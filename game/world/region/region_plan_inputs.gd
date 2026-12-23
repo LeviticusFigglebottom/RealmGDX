@@ -81,6 +81,9 @@ static func resolve_knobs(overrides: Dictionary = {}, schema_path := "") -> Dict
 	# Carried only when moved: a default plan is byte for byte the plan it was before overlays were wired.
 	if is_equal_approx(float(out.get("biome_overlay_rate", 1.0)), 1.0):
 		out.erase("biome_overlay_rate")
+	# A sea or a great lake (GreatWater): "auto" by the country's own draw, "always", "never". Carried only when it is said.
+	if overrides.has("world.great_water"):
+		out["great_water"] = String(overrides["world.great_water"])
 	return out
 
 

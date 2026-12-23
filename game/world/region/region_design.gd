@@ -175,6 +175,10 @@ var settlement_knobs := {}
 ## What has befallen houses (settlement id, house id) -> "" or a state (TownMarks.variant_of; SettlementPlanner.apply_marks).
 ## Read once, on the thread that calls setup (the main one in the game).
 var variant_of := Callable()
+## The great water to the south (GreatWater, plan "great_water"): {level, kind, side, salt, mouth, num, tab}; {} when this country has none.
+var great_water := {}
+var _gw := PackedFloat32Array()         # its numbers (GreatWater.G_*), empty without one
+var _gwt := PackedFloat32Array()        # its stations
 var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
@@ -223,6 +227,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	road_beds = {}
 	_lakes = PackedFloat64Array()
 	_falls_s = PackedFloat64Array()
+	great_water = plan.get("great_water", {})
+	_gw = great_water.get("num", PackedFloat32Array())
+	_gwt = great_water.get("tab", PackedFloat32Array())
 	_lfk[K_LF_ON] = 0.0                   # the roads' beds are laid on the ground without landforms
 	var t1 := Time.get_ticks_usec()
 	_setup_foot()
@@ -242,7 +249,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
 	data = _kernel_data()
 	native = null
-	if use_native and RegionPageField.kernel_ok():
+	if use_native and RegionPageField.kernel_ok() and (_gw.is_empty() or ClassDB.class_has_method(&"RegionDesignKernel", &"great_edge")):
 		native = ClassDB.instantiate(&"RegionDesignKernel")
 		native.call(&"setup", data)
 	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
@@ -265,7 +272,7 @@ func _kernel_data() -> Dictionary:
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
 		"gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
-		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s}
+		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s, "gw": _gw, "gwt": _gwt}
 
 
 ## The open pages: every page the plan's bounds touch (and one more ring when the bounds end near a page border),
@@ -510,6 +517,8 @@ func _setup_river() -> void:
 	var ws: Array[float] = []
 	var ss: Array[float] = []
 	for i in n:
+		if not _gw.is_empty() and float(pts[i].y) > float(_gw[GreatWater.G_MZ]) + 60.0:
+			break                          # the great water has it
 		xs.append(float(pts[i].x))
 		zs.append(float(pts[i].y))
 		var w := float(hw[i])
@@ -537,6 +546,8 @@ func _setup_river() -> void:
 		# the river with it.
 		var gi := _add_gap(float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94, 70.0, -1.0)
 		var w_end := float(hw[a])
+		if end == 1 and not _gw.is_empty():
+			continue
 		for k in range(1, steps + 1):
 			var d := float(k) * 16.0
 			var off := _gap_off(gi, d)
@@ -2350,6 +2361,14 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 	o[O_PAD] = pad
 	h += det * (1.0 - pad)
 	var rise := _rise(x, z)
+	# The great water's shore: no mountain stands in it, nor close over its strand, but where the shore is a fjord's.
+	var ge := GreatWater.FAR_M
+	var gf := PackedFloat64Array()
+	if not _gw.is_empty():
+		gf.resize(GreatWater.T_N)
+		ge = GreatWater.edge(_gw, _gwt, x, z, gf)
+		if ge < 460.0:
+			rise *= _ss(40.0 - 30.0 * gf[GreatWater.T_FJORD], 460.0, ge)
 	o[O_RISE] = rise
 	# The biome's landforms, faded out by roads, the river, pads, the mountains' shoulders and over the skirt.
 	var lf_on := _lfk[K_LF_ON] > 0.0
@@ -2414,6 +2433,12 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5 - bar, BANK_M - bar, edge)
 	if lf_on:
 		h = _basins(x, z, h, o)
+	if ge < GreatWater.NEAR_M:
+		h = GreatWater.shape(_gw, gf, h, ge, _vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed_val + 601), _vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed_val + 603), _ss(0.0, 14.0, edge))
+		if ge < 8.0 or gf[GreatWater.T_MARSH] > 0.4 and ge < 95.0 and h < float(_gw[GreatWater.G_LEVEL]):
+			o[O_WATER] = float(_gw[GreatWater.G_LEVEL])
+		if ge < o[O_EDGE]:
+			o[O_EDGE] = ge
 	if t < 1.0:
 		# Over the skirt: from Belorgard's border value to the region's own. Along the river the region's channel
 		# holds to within 14 m of the border (Belorgard's north rim stands over its own river: the stream ends at a
@@ -2548,6 +2573,8 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 func sample_vista_height(x: float, z: float) -> float:
 	var h := design_height(x, z)
 	var d := maxf(absf(x), absf(z)) - ext
+	if not _gw.is_empty():
+		d *= _ss(60.0, 700.0, great_edge(x, z))          # over the great water the world ends in open water and haze
 	if d > RIM_FROM_M:
 		# Peaks and saddles stand on it, so that the end of the world has a mountain's outline and never a wall's.
 		var ridge := 1.0 - absf(2.0 * _fb(x * 0.0052 - 3.1, z * 0.0052 + 8.4, 3, 389) - 1.0)
@@ -2757,6 +2784,8 @@ func _pads_at(x: float, z: float) -> PackedFloat64Array:
 
 ## Water surface (m) of the river at a point, or NO_WATER away from it.
 func water_at(x: float, z: float) -> float:
+	if not _gw.is_empty() and great_edge(x, z) < 0.0:
+		return float(_gw[GreatWater.G_LEVEL])
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_river(x, z, o)
@@ -2781,7 +2810,38 @@ func _query_river_info(x: float, z: float) -> Vector2:
 	for l in range(0, _lakes.size(), LAKE_N):
 		var dl := Vector2(x - _lakes[l], z - _lakes[l + 1]).length() - _lakes[l + 2] * 1.2
 		e = minf(e, dl)
+	if not _gw.is_empty():
+		e = minf(e, great_edge(x, z))
 	return Vector2(e, o[O_HW])
+
+
+## Metres to the great water's shoreline, negative on the water; GreatWater.FAR_M in a country without one. True out to its far haze,
+## two kilometres and more past the pages.
+func great_edge(x: float, z: float) -> float:
+	if _gw.is_empty():
+		return GreatWater.FAR_M
+	var form := PackedFloat64Array()
+	form.resize(GreatWater.T_N)
+	return GreatWater.edge(_gw, _gwt, x, z, form)
+
+
+## The shore at a place, for what dresses it: {edge (as `great_edge`), form, second (GreatWater.FORM_NAMES), weight (the first's
+## share, 1 inside a stretch), high (how tall its rock stands, m)}. {} without a great water.
+func shore_at(x: float, z: float) -> Dictionary:
+	if _gw.is_empty():
+		return {}
+	var form := PackedFloat64Array()
+	form.resize(GreatWater.T_N)
+	var e := GreatWater.edge(_gw, _gwt, x, z, form)
+	var a := 0
+	var b := -1
+	for f in range(1, GreatWater.FORMS):
+		if form[GreatWater.T_BEACH + f] > form[GreatWater.T_BEACH + a]:
+			b = a
+			a = f
+		elif b < 0 or form[GreatWater.T_BEACH + f] > form[GreatWater.T_BEACH + b]:
+			b = f
+	return {"edge": e, "form": GreatWater.FORM_NAMES[a], "second": GreatWater.FORM_NAMES[b], "weight": form[GreatWater.T_BEACH + a], "high": form[GreatWater.T_HIGH]}
 
 
 func _query_road_info(x: float, z: float) -> Vector2:

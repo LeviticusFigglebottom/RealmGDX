@@ -1,0 +1,180 @@
+extends SceneTree
+## Gates for the great water (GreatWater): about four countries in ten have one and the player may ask for or against it; the river
+## reaches it and is level with it; its shore has more than one kind, in the cold a fjord's; one can stand on the strand, swim a few
+## strokes out, and a boat floats further out; no settlement, road or site stands in it; it goes on past the pages, with no
+## mountain and no rim behind it; the kernel's ground is the script's, bit for bit; a country without one is what it was.
+## godot --headless --path game --script res://world/region/tests/test_great_water.gd -- [seeds=N] [map=DIR] [plant=mountain|puddle|dry]
+
+const D := preload("res://world/region/region_design.gd")
+var fails := 0
+var plant := ""
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("PASS " if c else "FAIL ") + what)
+	fails += 0 if c else 1
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+static func _plan(seed_v: int, climate: String, size: String, ask: String) -> Dictionary:
+	return D.make_plan(seed_v, [], 0, {"world.climate": climate, "world.size": size, "world.great_water": ask})
+
+
+func _run() -> void:
+	var seeds := 3
+	var map := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("seeds="):
+			seeds = int(a.trim_prefix("seeds="))
+		elif a.begins_with("map="):
+			map = a.trim_prefix("map=")
+		elif a.begins_with("plant="):
+			plant = a.trim_prefix("plant=")
+	var have := 0
+	for s in range(1, 61):
+		have += 1 if GreatWater._f01(s, 0, 0) < 0.4 else 0
+	_ok(have >= 15 and have <= 33, "its own draw gives one to %d countries of 60" % have)
+	_ok(not _plan(2, "temperate", "small", "never").has("great_water") and not _plan(2, "temperate", "small", "").has("great_water"), "none where none is asked for")
+	var forms := {}
+	var native_n := 0
+	var kinds := {}
+	for climate: String in ["frozen", "temperate", "hot"]:
+		for s in range(1, seeds + 1):
+			var size: String = ["small", "medium", "large"][s % 3]
+			var label := "%s %s seed %d" % [climate, size, s]
+			var bel := ValleyLandscapeBuilder.new()
+			bel.prepare(s)
+			var plan := _plan(s, climate, size, "always")
+			_ok(plan.has("great_water") and String(plan["digest"]) == String(_plan(s, climate, size, "always")["digest"]), "%s: it is laid, and twice the same" % label)
+			var d := RegionDesign.new()
+			d.setup(bel, s, plan, false)
+			var lv := float(d.great_water["level"])
+			kinds[String(d.great_water["kind"])] = true
+			# the ground, on a lattice of 13 m over the south half, and past the pages
+			var wet := 0
+			var all := 0
+			var dry_in_it := 0
+			var under := 0
+			var steep_out := 0.0
+			var strand := 0
+			var swim := 0
+			var boat := 0
+			var h_of := func(x: float, z: float) -> float:
+				var h := d.design_height(x, z)
+				if plant == "mountain" and d.great_edge(x, z) < -400.0:
+					h = 40.0
+				if plant == "puddle" and d.great_edge(x, z) < 0.0:
+					h = maxf(h, lv - 0.4)
+				return h
+			var x := -d.half
+			while x <= d.half:
+				var z := 0.0
+				while z <= d.half:
+					var e := d.great_edge(x, z)
+					var sh := d.shore_at(x, z)
+					all += 1
+					if maxf(absf(x), absf(z)) > 300.0:
+						var h: float = h_of.call(x, z)
+						if e < 0.0:
+							wet += 1
+							dry_in_it += 1 if h > lv - 0.05 else 0
+							if absf(d.water_at(x, z) - lv) > 0.001:
+								under += 1
+							swim += 1 if e > -40.0 and h < lv - 1.4 else 0
+							boat += 1 if e < -45.0 and h < lv - 2.0 else 0
+						elif e < 30.0:
+							forms[sh["form"]] = true
+							strand += 1 if h > lv and h < lv + 2.5 else 0
+					z += 13.0
+				x += 13.0
+			_ok(wet > all / 40 and dry_in_it == 0 and under == 0, "%s: %.0f%% of the south is water, everywhere over its bed (%d places not) and at one level (%d not)" % [label, 100.0 * wet / all, dry_in_it, under])
+			_ok(strand > 10 and swim > 10 and boat > 100, "%s: strand to land on (%d), water to swim in near it (%d), to sail on further out (%d)" % [label, strand, swim, boat])
+			# past the pages: open water to the haze
+			for k in 40:
+				var q := GreatWater.STEP_M * float(k - 20) * 12.0
+				var far := Vector2(float(d.great_water["mouth"].x) + q, d.ext + 900.0)
+				if d.great_edge(far.x, far.y) < -300.0:
+					var vh: float = d.sample_vista_height(far.x, far.y) if plant != "mountain" else h_of.call(far.x, far.y)
+					steep_out = maxf(steep_out, vh - lv)
+			_ok(steep_out <= 0.0, "%s: past the pages there is no land in it (%.1f m over the water)" % [label, steep_out])
+			# the river comes down to it
+			var mouth: Vector2 = d.great_water["mouth"]
+			var up := d.water_at(mouth.x, mouth.y - 60.0)
+			var rx := d._rx
+			var gap := INF
+			for i in rx.size():
+				if absf(d._rz[i] - mouth.y) < 14.0:
+					gap = minf(gap, absf(rx[i] - mouth.x))
+			if plant == "dry":
+				gap = 99.0
+			_ok(gap < 14.0 and absf(d.water_at(mouth.x, mouth.y + 25.0) - lv) < 0.01 and up <= lv + 0.76, "%s: the river runs into it, level with it (%.1f m aside, %.2f over it 60 m before)" % [label, gap, up - lv])
+			# nobody lives, rides or digs in it
+			var drowned := 0
+			for hm: Dictionary in plan["hamlets"]:
+				drowned += 1 if not bool(hm["hub"]) and d.great_edge(hm["pos"].x, hm["pos"].y) < float(hm["radius_m"]) else 0
+			for st: Dictionary in plan["sites"]:
+				drowned += 1 if d.great_edge(st["pos"].x, st["pos"].y) < 20.0 else 0
+			for rd: Dictionary in plan["roads"]:
+				for p: Vector2 in rd["points"]:
+					drowned += 1 if d.great_edge(p.x, p.y) < 8.0 else 0
+			for rec: Dictionary in d.settlement_recs:
+				for b: Dictionary in rec["buildings"]:
+					drowned += 1 if d.great_edge(b["pos"].x, b["pos"].y) < 4.0 else 0
+			_ok(drowned == 0 and (plan["hamlets"] as Array).size() >= 4, "%s: %d places, no town, road, site or house in the water (%d)" % [label, (plan["hamlets"] as Array).size() - 1, drowned])
+			var v := RegionPlanValidatorT.validate(plan, RegionPlanInputs.build(s, [], 0, {"world.climate": climate, "world.size": size, "world.great_water": "always"}))
+			_ok((v["errors"] as Array).is_empty(), "%s: the plan is sound %s" % [label, (v["errors"] as Array).slice(0, 3)])
+			if RegionPageField.kernel_ok() and ClassDB.class_has_method(&"RegionDesignKernel", &"great_edge"):
+				var nat := RegionDesign.new()
+				nat.setup(bel, s, plan, true)
+				var off := 0
+				for k in 3000:
+					var a := (GreatWater._f01(s, 90, k) * 2.0 - 1.0) * (d.ext + 300.0)
+					var b := GreatWater._f01(s, 91, k) * (d.ext + 300.0)
+					if maxf(absf(a), absf(b)) > 257.0:
+						off += 1 if nat.design_height(a, b) != d.design_height(a, b) or nat.water_at(a, b) != d.water_at(a, b) else 0
+				_ok(off == 0, "%s: the kernel's ground and water are the script's in 3000 places (%d not)" % [label, off])
+				native_n += 1
+			if map != "":
+				_map(d, map.path_join("gw_%s_%d.png" % [climate, s]))
+	_ok(forms.size() == 4, "all four kinds of shore are met: %s; %s" % [forms.keys(), kinds.keys()])
+	print("     kernel compared in %d countries" % native_n)
+	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	quit(0 if fails == 0 else 1)
+
+
+const RegionPlanValidatorT := preload("res://world/region/region_plan_validator.gd")
+
+
+## From above: water by its depth, land by its height, shaded from the north-west; roads and places on it.
+func _map(d: RegionDesign, path: String) -> void:
+	const N := 640
+	var img := Image.create_empty(N, N, false, Image.FORMAT_RGB8)
+	var step := d.ext * 2.0 / float(N)
+	var lv := float(d.great_water["level"])
+	for j in N:
+		var last := 0.0
+		for i in N:
+			var x := -d.ext + (float(i) + 0.5) * step
+			var z := -d.ext + (float(j) + 0.5) * step
+			var h := d.design_height(x, z)
+			var w := d.water_at(x, z)
+			var c := Color(0.45, 0.55, 0.32).lerp(Color(0.72, 0.66, 0.52), clampf((h - lv) / 60.0, 0.0, 1.0))
+			var e := d.great_edge(x, z)
+			if e > 0.0 and e < 40.0:
+				c = {"beach": Color(0.9, 0.82, 0.58), "cliff": Color(0.5, 0.47, 0.44), "marsh": Color(0.4, 0.5, 0.25), "fjord": Color(0.36, 0.38, 0.42)}[d.shore_at(x, z)["form"]]
+			c = c.lightened(clampf((h - last) * 0.12, 0.0, 0.4)) if h > last else c.darkened(clampf((last - h) * 0.12, 0.0, 0.4))
+			if w > h:
+				c = Color(0.45, 0.68, 0.75).lerp(Color(0.08, 0.2, 0.36), clampf((w - h) / 8.0, 0.0, 1.0))
+			last = h
+			img.set_pixel(i, j, c)
+	for rd: Dictionary in d.plan["roads"]:
+		for p: Vector2 in rd["points"]:
+			img.set_pixel(clampi(int((p.x + d.ext) / step), 0, N - 1), clampi(int((p.y + d.ext) / step), 0, N - 1), Color(0.85, 0.3, 0.15))
+	for rec: Dictionary in d.settlement_recs:
+		for b: Dictionary in rec["buildings"]:
+			img.set_pixel(clampi(int((b["pos"].x + d.ext) / step), 0, N - 1), clampi(int((b["pos"].y + d.ext) / step), 0, N - 1), Color(0.1, 0.05, 0.05))
+	img.save_png(path)

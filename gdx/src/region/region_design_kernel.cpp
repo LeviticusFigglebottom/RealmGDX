@@ -46,6 +46,12 @@ enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POO
 	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
 	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_N };
 
+// GreatWater's enums (great_water.gd).
+enum { G_LEVEL, G_MX, G_MZ, G_UX, G_UZ, G_V0, G_STEP, G_COUNT, G_HOT, G_SEED, G_N };
+enum { T_LAND, T_TRUE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_N };
+constexpr double GW_NEAR_M = 420.0, GW_FAR_M = 1.0e6;
+inline double mind(double a, double b) { return a < b ? a : b; }
+
 } // namespace
 
 void RegionDesignKernel::setup(const Dictionary &p) {
@@ -69,6 +75,80 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 	gtab = p["gtab"]; gnt = p["gnt"]; gstep = p["gstep"];
 	foot = p["foot"]; fn = p["fn"]; forg = p["forg"]; fcell = p["fcell"]; foot_max = p["foot_max"];
 	floor_ = p["floor"];
+	gw = p.get("gw", PackedFloat32Array());
+	gwt = p.get("gwt", PackedFloat32Array());
+	if (gw.size() < G_N || gwt.size() < 2 * T_N) gw = PackedFloat32Array();
+}
+
+// GreatWater.edge: metres to the shoreline, negative on the water.
+double RegionDesignKernel::gw_edge(double x, double z, double form[7]) const {
+	const float *g = gw.ptr(), *tab = gwt.ptr();
+	double rx_ = x - (double)g[G_MX], rz_ = z - (double)g[G_MZ];
+	double t = rx_ * (double)g[G_UX] + rz_ * (double)g[G_UZ];
+	double v = rx_ * (double)g[G_UZ] - rz_ * (double)g[G_UX];
+	double p = clampd((v - (double)g[G_V0]) / (double)g[G_STEP], 0.0, (double)g[G_COUNT] - 1.001);
+	int i = (int)std::floor(p);
+	double f = p - (double)i;
+	int a = i * T_N, b = a + T_N;
+	for (int q = 0; q < T_N; q++) form[q] = (double)tab[a + q] + ((double)tab[b + q] - (double)tab[a + q]) * f;
+	return (form[T_LAND] - t) * form[T_TRUE];
+}
+
+// GreatWater.shape: the ground near the water, form by form.
+double RegionDesignKernel::gw_shape(const double form[7], double h, double e, double n1, double n2, double riv) const {
+	const double lv = (double)gw.ptr()[G_LEVEL];
+	if (e >= GW_NEAR_M) return h;
+	if (e <= 0.0) {
+		double s = -e;
+		double bar = ss(24.0, 38.0, s) * (1.0 - ss(46.0, 62.0, s)) * ss(0.45, 0.75, n1);
+		double d_beach = (s < 8.0 ? 0.15 * s : 1.2 + mind((s - 8.0) * 0.115, 6.3)) - 2.2 * bar;
+		double d_cliff = mind(2.2 + s * 0.45, 8.0);
+		double d_marsh = mind(0.25 + s * 0.022 + maxd(s - 28.0, 0.0) * 0.10, 6.0);
+		double d_fjord = mind(2.0 + s * 0.9, 14.0);
+		double d = d_beach * form[T_BEACH] + d_cliff * form[T_CLIFF] + d_marsh * form[T_MARSH] + d_fjord * form[T_FJORD] - (n2 - 0.5) * 0.4;
+		double bed = lv - maxd(d, 0.12);
+		return riv > 0.0 || h > bed ? bed : h;
+	}
+	double hs = 0.0;
+	if (form[T_BEACH] > 0.0) {
+		double cap = e < 16.0 ? lv + 0.2 + 0.05 * e : lv + 1.0 + maxd(e - 44.0, 0.0) * 0.17;
+		double b = mind(h, cap);
+		double low = lv + 0.2 + 0.05 * mind(e, 16.0);
+		b = maxd(b, low);
+		double ridge = ss(13.0, 24.0, e) * (1.0 - ss(27.0, 42.0, e)) + 0.45 * ss(40.0, 52.0, e) * (1.0 - ss(54.0, 70.0, e));
+		b += ridge * (1.3 + 1.9 * n2) * ss(0.34, 0.52, n1);
+		hs += b * form[T_BEACH];
+	}
+	if (form[T_CLIFF] > 0.0) {
+		double top = form[T_HIGH] * (0.75 + 0.5 * n1);
+		double foot_ = 1.0 + 3.0 * n2;
+		double up = maxd(h, lv + top * (1.0 - ss(30.0, 210.0, e)));
+		up = mind(up, lv + top + 5.0 + maxd(e - 6.0, 0.0) * 0.4);
+		double ledge = lv + 0.35 + 0.5 * n2;
+		hs += (ledge + (up - ledge) * ss(foot_, foot_ + 2.5, e)) * form[T_CLIFF];
+	}
+	if (form[T_MARSH] > 0.0) {
+		double m = mind(h, lv + 0.3 + e * 0.006 + maxd(e - 90.0, 0.0) * 0.13 + 0.35 * (n2 - 0.4));
+		m = maxd(m, lv + 0.12);
+		double creek = 1.0 - ss(0.018, 0.05, std::fabs(n1 - 0.5));
+		m -= creek * (1.0 - ss(60.0, 95.0, e)) * (m - lv + 0.55);
+		hs += m * form[T_MARSH];
+	}
+	if (form[T_FJORD] > 0.0) {
+		double tall = form[T_HIGH] * (0.8 + 0.4 * n1);
+		double side = lv + 0.4 + tall * ss(1.0, 64.0, e) + 3.0 * ss(0.5, 3.0, e);
+		double y = maxd(h, lv + (side - lv) * (1.0 - ss(110.0, 300.0, e)));
+		y = mind(y, side + maxd(e - 40.0, 0.0) * 0.5);
+		hs += y * form[T_FJORD];
+	}
+	double out = h + (hs - h) * riv;
+	return out + (h - out) * ss(GW_NEAR_M - 120.0, GW_NEAR_M, e);
+}
+
+double RegionDesignKernel::great_edge(double x, double z) const {
+	if (gw.size() == 0) return GW_FAR_M;
+	double form[7];
+	return gw_edge(x, z, form);
 }
 
 double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) const {
@@ -573,6 +653,11 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	o.pad = pad;
 	h += det * (1.0 - pad);
 	double rs_ = rise(x, z);
+	double ge = GW_FAR_M, gf[7];
+	if (gw.size() > 0) {
+		ge = gw_edge(x, z, gf);
+		if (ge < 460.0) rs_ *= ss(40.0 - 30.0 * gf[T_FJORD], 460.0, ge);
+	}
 	o.rise = rs_;
 	const double *K = lfk.ptr();
 	const bool lf_on = K[K_LF_ON] > 0.0;
@@ -631,6 +716,12 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 		}
 	}
 	if (lf_on) h = basins(x, z, h, o);
+	if (ge < GW_NEAR_M) {
+		const double lv = (double)gw.ptr()[G_LEVEL];
+		h = gw_shape(gf, h, ge, vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed + 601), vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed + 603), ss(0.0, 14.0, edge));
+		if (ge < 8.0 || (gf[T_MARSH] > 0.4 && ge < 95.0 && h < lv)) o.water = lv;
+		if (ge < o.edge) o.edge = ge;
+	}
 	if (t < 1.0) {
 		double tr = t;
 		if (edge < 18.0) tr = t + (ss(0.0, 14.0, bd) - t) * (1.0 - ss(BANK_M, 18.0, edge));
@@ -720,5 +811,6 @@ void RegionDesignKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("heights", "xs", "zs"), &RegionDesignKernel::heights);
 	ClassDB::bind_method(D_METHOD("node_values", "x", "z"), &RegionDesignKernel::node_values);
 	ClassDB::bind_method(D_METHOD("height_at", "x", "z"), &RegionDesignKernel::height_at);
+	ClassDB::bind_method(D_METHOD("great_edge", "x", "z"), &RegionDesignKernel::great_edge);
 	ClassDB::bind_method(D_METHOD("height_values", "x", "z"), &RegionDesignKernel::height_values);
 }

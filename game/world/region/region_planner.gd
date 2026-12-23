@@ -98,8 +98,10 @@ func run(inputs: Dictionary) -> Dictionary:
 	_reach_in = inputs.get("basin_reach", {})
 
 	_setup_extent()
+	_setup_great_water()
 	_build_river()
 	_build_elevation()
+	_lay_great_water()
 	var biome_field := _build_biomes()
 	var hamlets := _place_hamlets(biome_field)
 	var net := _build_roads(hamlets)
@@ -188,6 +190,49 @@ func _setup_extent() -> void:
 	n = int(roundf(size_m / cell)) + 1
 	basin_half = float(basin["half_m"])
 	relief = 0.3 + 0.7 * clampf(float(knobs.get("mountainousness", 1.0)), 0.0, 3.0)
+
+
+# ===================================================================== The great water
+
+var gw_mouth_z := 0.0                  # where the river meets it on its way south; 0: this country has none
+var gw_level := 0.0
+var gw: Dictionary = {}                # GreatWater.lay's record
+var g_shore := PackedFloat64Array()    # metres from every node to its shoreline, negative on the water; empty without one
+
+
+## Has this country a sea or a great lake to the south? Its own draw says so, or what the player asked for.
+func _setup_great_water() -> void:
+	gw = {}
+	gw_mouth_z = 0.0
+	g_shore = PackedFloat64Array()
+	var asked := String(knobs.get("great_water", "none"))
+	if not asked in ["always", "auto"] or asked == "auto" and _f01(RealmRng.STREAM_WG_RIVERS, GreatWater.KEY, 0) >= float((rules["great_water"] as Dictionary)["p"]):
+		return
+	gw_mouth_z = P.q16(maxf(half * (0.60 + 0.12 * _f01(RealmRng.STREAM_WG_RIVERS, GreatWater.KEY, 1)), basin_half + 230.0))
+
+
+func _lay_great_water() -> void:
+	if gw_mouth_z <= 0.0:
+		return
+	var at := _river_at_z(gw_mouth_z)
+	var high := func(x: float, z: float) -> float:
+		return g_elev[clampi(int(roundf((z + half) / cell)), 0, n - 1) * n + clampi(int(roundf((x + half) / cell)), 0, n - 1)] - gw_level
+	gw = GreatWater.lay(seed, half, basin_half, float(knobs.get("climate_c", 9.0)), Vector2(P.q16(float(at[0])), gw_mouth_z), gw_level, high)
+	var num: PackedFloat32Array = gw["num"]
+	var tab: PackedFloat32Array = gw["tab"]
+	var form := PackedFloat64Array()
+	form.resize(GreatWater.T_N)
+	g_shore.resize(n * n)
+	var wet := 0
+	for j in n:
+		for i in n:
+			var o := j * n + i
+			var e := GreatWater.edge(num, tab, _gx(i), _gx(j), form)
+			g_shore[o] = e
+			wet += 1 if e < 0.0 else 0
+			if g_redge[o] > 0.0 or e < 0.0:
+				g_elev[o] = GreatWater.shape(num, form, g_elev[o], e, 0.4, 0.4, _sstep(0.0, 14.0, g_redge[o]))
+	stats["great_water_share"] = P.q1024(float(wet) / float(n * n))
 
 
 # ===================================================================== River
@@ -296,6 +341,13 @@ func _build_river() -> void:
 	var sy_last := _basin_step(sy_steps, float(last.y), "surface_y")
 	var grade_up := float(rr["grade_up"]) * relief
 	var grade_down := float(rr["grade_down"])
+	var wide_south := float(rr["half_width_south_edge"])
+	var south := half
+	if gw_mouth_z > 0.0:                     # down to the great water by quarter metres, and level from there
+		gw_level = sy_last - 0.25 * maxf(roundf(grade_down * (gw_mouth_z - float(last.y)) * 4.0), 1.0)
+		grade_down = (sy_last - gw_level) / (gw_mouth_z - float(last.y))
+		wide_south += 4.0
+		south = gw_mouth_z
 	# Belorgard's reach above its falls (planner_rev 3): the water covers the highest bed from each point down to
 	# the falls by reach_depth_m, so it only falls, and the river above comes in at that level.
 	_setup_reach_cover(_reach_in, float(rr.get("reach_depth_m", P.REACH_DEPTH_M)))
@@ -312,9 +364,9 @@ func _build_river() -> void:
 			r_hw[i] = P.q16(_basin_step(hw_steps, pz, "half_width"))
 			r_sy[i] = P.q16(maxf(_basin_step(sy_steps, pz, "surface_y"), _reach_cover(pz)))
 		else:
-			var t := clampf((pz - float(last.y)) / maxf(half - float(last.y), 1.0), 0.0, 1.0)
-			r_hw[i] = P.q16(hw_last + (float(rr["half_width_south_edge"]) - hw_last) * t)
-			r_sy[i] = P.q16(sy_last - grade_down * (pz - float(last.y)))
+			var t := clampf((pz - float(last.y)) / maxf(south - float(last.y), 1.0), 0.0, 1.0)
+			r_hw[i] = P.q16(hw_last + (wide_south - hw_last) * t)
+			r_sy[i] = P.q16(sy_last - grade_down * (minf(pz, south) - float(last.y)))
 
 	# The river at each grid row.
 	row_x.resize(n)
@@ -545,6 +597,8 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 	var river_mode := String(d.get("river", "any"))
 	var mode := 1 if river_mode == "required" else (2 if river_mode == "prefer" else 0)
 	var out: PackedFloat64Array = into if into != null else PackedFloat64Array()
+	var by_shore := String(d.get("coast", "any")) == "required" and not g_shore.is_empty()
+	var shore_m := float((rules["great_water"] as Dictionary)["reach_m"]) if by_shore else 1.0
 	for j in range(0, n, stride):
 		var z := _gx(j)
 		for i in range(0, n, stride):
@@ -572,6 +626,10 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 				var q2 := maxf(g_redge[o], 0.0) / pref_m
 				fit *= 1.0 + pref_gain / (1.0 + q2 * q2)
 			var sb := patch.at(_gx(i), z)
+			if by_shore:                       # a land of the coast, and nowhere else
+				var q3 := maxf(g_shore[o] - 40.0, 0.0) / shore_m
+				fit *= 1.0 / (1.0 + q3 * q3 * q3 * q3)
+				sb = minf(sb, fit)
 			var s := (sb + (fit - sb) * fidelity) * w
 			if into != null:
 				out[o] = s
@@ -917,7 +975,9 @@ func _build_biomes() -> Dictionary:
 		var w := float(d["default_weight"]) * clampf(float(user_w.get(id, 1.0)), 0.0, 10.0)
 		var is_basin := id == basin_biome
 		if String(d.get("coast", "any")) == "required" and not is_basin:
-			continue
+			var gr: Dictionary = rules["great_water"]
+			if gw.is_empty() or (gr["lands_owed"] as Array).has(id) or (gr["salt_lands"] as Array).has(id) and not bool(gw["salt"]):
+				continue
 		if is_basin:
 			elig.append(d)
 			elig_w.append(maxf(w, 0.5))
@@ -1325,7 +1385,7 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 					if cheb + radius + edge_margin > half or cheb - radius < basin_half + basin_clear:
 						continue
 					var o := j * n + i
-					if g_redge[o] < radius + river_clear:
+					if g_redge[o] < radius + river_clear or not g_shore.is_empty() and g_shore[o] < radius + 34.0:
 						continue
 					if _slope(i, j) > max_slope * relax:
 						continue
@@ -1678,6 +1738,8 @@ func _prepare_road_grids(hamlets: Array) -> void:
 					+ float(rr["basin_shy_cost"]) * (1.0 - _sstep(0.0, shy_m, cheb - basin_half - cell))
 			g_block[o] = 1 if (cheb < basin_half + cell + 0.5 or cheb > half - margin + 0.5) else 0
 			g_water[o] = 1 if g_redge[o] < band else 0
+			if not g_shore.is_empty() and g_shore[o] < 30.0:
+				g_block[o] = 1                 # no road into the great water, nor on its beach
 			g_pad[o] = 0.0
 	for hi in range(1, hamlets.size()):
 		var h: Dictionary = hamlets[hi]
@@ -1729,7 +1791,7 @@ func _build_roads(hamlets: Array) -> Dictionary:
 				o = t * n + ((n - 1 - edge_idx) if float(dir.x) > 0.0 else edge_idx)
 			else:
 				o = (((n - 1 - edge_idx) if float(dir.y) > 0.0 else edge_idx)) * n + t
-			if g_water[o] == 0 and absf(_gx(t)) < half - margin - 0.5:
+			if g_water[o] == 0 and g_block[o] == 0 and absf(_gx(t)) < half - margin - 0.5:
 				targets[o] = 1
 		var trunk := _route(start, targets, true, false, false, 1.0e30)
 		if trunk.size() >= 2:
@@ -1932,7 +1994,7 @@ func _place_sites(biome_field: Dictionary, hamlets: Array, _net: Dictionary) -> 
 					var cheb := maxf(absf(x), absf(z))
 					if cheb > half - float(dr["edge_margin_m"]) or cheb < basin_half + float(dr["basin_clear_m"]):
 						continue
-					if g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0:
+					if g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0 or not g_shore.is_empty() and g_shore[o] < 46.0:
 						continue
 					var road_m := float(rdist[o]) * cell
 					if road_m < float(dr["road_clear_m"]):
@@ -2251,5 +2313,7 @@ func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net:
 		"sites": sites,
 		"stats": stats,
 	}
+	if not gw.is_empty():
+		plan["great_water"] = gw
 	plan["digest"] = P.compute_digest(plan)
 	return plan

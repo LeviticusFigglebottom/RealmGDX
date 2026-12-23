@@ -444,7 +444,7 @@ func _run() -> void:
 	for p: Dictionary in inputs["pois"]:
 		nouns.append(String(p["id"]))
 	var hits := ""
-	for file: String in ["region_plan.gd", "region_planner.gd", "region_plan_validator.gd"]:
+	for file: String in ["region_plan.gd", "region_planner.gd", "region_plan_validator.gd", "great_water.gd"]:
 		var src := FileAccess.get_file_as_string("res://world/region/" + file)
 		var code := ""
 		for line: String in src.split("\n"):

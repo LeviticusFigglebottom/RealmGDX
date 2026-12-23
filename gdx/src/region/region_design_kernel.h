@@ -29,6 +29,8 @@ class RegionDesignKernel : public RefCounted {
 	// Landforms (RegionDesign._lfk, _lf_has, _lakes).
 	PackedFloat64Array lfk, lakes, falls_s;
 	PackedByteArray lf_has;
+	// The great water (GreatWater, great_water.gd: its numbers G_* and its stations T_*); empty in a country without one.
+	PackedFloat32Array gw, gwt;
 	double s_mid = 0, s_in = 0, s_out = 0, up_base = 0, dn_base = 0;
 	PackedInt32Array rb_start, rb_items, sb_start, sb_items;
 	double bk0 = 0;
@@ -63,6 +65,8 @@ public:
 	double basins(double x, double z, double h, Out &o) const;
 	void pool_centre(double cx, double cz, double out[5]) const;
 	double level_f(double s) const;
+	double gw_edge(double x, double z, double form[7]) const;
+	double gw_shape(const double form[7], double h, double e, double n1, double n2, double riv) const;
 	double height(double x, double z, Out &o) const;
 	double node(double x, double z, Out &o) const;
 
@@ -71,6 +75,7 @@ public:
 	PackedFloat64Array heights(const PackedFloat64Array &xs, const PackedFloat64Array &zs) const;
 	PackedFloat64Array node_values(double x, double z) const;
 	double height_at(double x, double z) const;
+	double great_edge(double x, double z) const;
 	PackedFloat64Array height_values(double x, double z) const;
 };
 
