@@ -171,7 +171,7 @@ func _run_orders() -> void:
 
 func _run_habit(m: Dictionary) -> void:
 	var keep := ValleyLand.keep_of(m, "stone", 1)
-	var lot := Callable(ValleyLand, &"lot_sum")
+	var lot := Callable(self, &"lot_of")
 	var f := habit_faults(m, keep, lot)
 	_ok("HABIT", "the same goods day after day pay less, down to about half; a cartload is not paid at the first unit's price", f.is_empty(),
 		"%s | three a day %s" % [str(f), str(habit(m, "stone", 3, 7, keep, lot).map(func(x: float) -> String: return "%.2f" % x))])
@@ -182,16 +182,21 @@ func _run_habit(m: Dictionary) -> void:
 	_ok("HABIT", "a dearth and a trader's luxury ease as before (half a day)", ValleyLand.keep_of(m, "stone", -1) == 0.5 and ValleyLand.keep_of(m, "luxury", 1) == 0.5)
 	_ok("PLANTED", "the old rule (half gone overnight, the lot at the first price) is caught on every count",
 		habit_faults(m, 0.5, func(unit: int, qty: int, _b: int, _g: int, _s: int, _m: int, _band: float) -> int: return unit * qty).size() == 3)
-	_ok("HABIT", "a lot pays what the same units sold one by one would", _one_by_one(m) == ValleyLand.lot_sum(1000, 5, 10000, 0, 300, 5000, 4.0), str(_one_by_one(m)))
-
-
-static func _one_by_one(_m: Dictionary) -> int:
-	var sum := 0
-	var g := 0
+	var land := ValleyLand.new()
+	var one_by_one := 0
 	for _i in 5:
-		sum += int(1000.0 * float(ValleyLand.glutted_bp(10000, g, 4.0)) / 10000.0)
-		g = ValleyLand.glut_after_sale(g, 1, 300, 5000)
-	return sum
+		one_by_one = land._glut_after(&"sell", "stone", one_by_one, 1, 10000)
+	_ok("HABIT", "a lot leaves the glut the same units sold one by one would", land._glut_after(&"sell", "stone", 0, 5, 10000) == one_by_one and one_by_one > 0, "%d bp" % one_by_one)
+	land.free()
+
+
+## A lot by the one rule (ValleyLand.unit_bp): each unit fetches the price it leaves.
+static func lot_of(unit: int, qty: int, base: int, glut: int, step: int, top: int, band: float) -> int:
+	var first := maxi(1, ValleyLand.glutted_bp(base, glut, band))
+	var total := 0
+	for k in qty:
+		total += int(float(unit) * float(ValleyLand.glutted_bp(base, ValleyLand.glut_after_sale(glut, k + 1, step, top), band)) / float(first))
+	return total
 
 
 func _run() -> void:

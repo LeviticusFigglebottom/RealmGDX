@@ -604,6 +604,8 @@ func _week(eid: int) -> Dictionary:
 		"grain_index_bp": int(est["grain_index_bp"]), "wages_cp": wages, "wage_from": wage_from, "net_cp": net,
 		"treasury_cp": int(est["treasury_cp"]), "risk_bp": int(m["risk_bp"]), "sheet": sheet}
 	m["last"] = last
+	ValleyManorDues.begin(self, eid, int(rep.get("collected_rent_cp", 0)) + produce_cp)      # cloud W: it is brought to the lord
+	last["treasury_cp"] = int(est["treasury_cp"])
 	_notice(owner, "event.PolicyEnacted", sheet, 0.76)
 	return last
 

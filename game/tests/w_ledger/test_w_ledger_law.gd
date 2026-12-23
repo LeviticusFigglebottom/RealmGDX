@@ -139,7 +139,7 @@ func _rest() -> int:
 
 
 ## Waits for a manned stall `want` accepts (score >= 0, best first). {i, front, keeper, obs} or {}.
-func _manned_stall(want: Callable, timeout_s := 240.0) -> Dictionary:
+func _manned_stall(want: Callable, timeout_s := 700.0) -> Dictionary:      # the day must come round to the stalls' hours, by the living clock
 	var t0 := Time.get_ticks_msec()
 	var seen := {}
 	while float(Time.get_ticks_msec() - t0) / 1000.0 < timeout_s:
@@ -337,7 +337,7 @@ func _run() -> void:
 	said11 += "; stall %s at %d, sold %s: %s" % [str(st11.get("i", "none")), posmod(tick(), 1440), str(sold), v.hud._status_toast_lbl.text]
 	await _clear_cards()
 	_gate("WL11", bool(col.get("ok", false)) and int(w11.honest) == 1 and int(w11.stolen) == 0 and sold and int(wares().honest) == 0 and purse() > c11,
-		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d, %s" % [int(w11.honest), c11, purse(), said11])
+		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d, at %02d:%02d stall %s, offered %s, collected %s, '%s'" % [int(w11.honest), c11, purse(), life().minute_of_day(v) / 60, life().minute_of_day(v) % 60, str(st11.keys()), sold, str(col.get("error", "ok")), v.hud._status_toast_lbl.text.left(120)])
 
 	# ---- WL12: PLANTED FAULT ----
 	led().add_goods(slot, ValleyLaw.GOODS_ID, 1, {"src": ValleyLaw.GOODS_SRC})    # a lifted ware whose mark was stripped

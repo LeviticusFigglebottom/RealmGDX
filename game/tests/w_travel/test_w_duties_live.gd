@@ -1,0 +1,110 @@
+extends "res://tests/w_travel/test_w_travel_live.gd"
+## Cloud W: a town's duties by role (TownDuties; lead, INBOX_W 2026-12-23 08:01 ET), the wide country on, from New Journey.
+##   TD1  every generated town of the country has a house for each duty of towns/duties.json (forge, kitchen, still)
+##   TD2  by the waystone's trip to another town; at the house that serves as its forge E opens the house's card with the row
+##   TD3  the row opens the forge's card in that house's name, without the home smith's orders or the walk to his anvil
+##   TD4  stock bought, a knife made and sold there: the coin is his, and the books are that town's, not home's
+##   TD5  planted: with the row's kinds emptied the town has no forge, and TD1's count says so
+##   godot --headless --path game --script res://tests/w_travel/test_w_duties_live.gd
+
+
+func _run() -> void:
+	print("== W duties: the forge, the kitchen and the still in another town, by role ==")
+	_tmp_root = OS.get_user_data_dir().path_join("w_duties_tmp")
+	_rm_tree(_tmp_root)
+	DirAccess.make_dir_recursive_absolute(_tmp_root)
+	OS.set_environment("REALM_REGION", "1")
+	var la := _make_launcher("d")
+	await _frames(3)
+	var j: Dictionary = await _wizard_journey(la, "old_empire", 11, 0)
+	var v: LivingValley = j.get("valley") as LivingValley
+	_gate("TD0", v != null, "New Journey boots the valley, the country on")
+	if v != null:
+		await _dismiss_start_question(v)
+		await _frames(10)
+		await _duties(v)
+	la.return_to_menu()
+	await _frames(3)
+	_rm_tree(_tmp_root)
+	print("W_DUTIES_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+static func _lacking(tl: TownLife, v: LivingValley) -> Array:
+	var out: Array = []
+	for t: Dictionary in tl.towns(v):
+		var sid := int((t["town"] as Dictionary).get("settlement_id", 0))
+		if sid == 0:
+			continue
+		for r: Dictionary in TownDuties.rows():
+			if not bool(TownDuties.at(tl, v, sid, String(r["id"]))["ok"]):
+				out.append("%s: %s" % [String((t["town"] as Dictionary)["name"]), String(r["id"])])
+	return out
+
+
+func _duties(v: LivingValley) -> void:
+	var s := v.session
+	var slot := v.local_slot
+	var tl := ValleyLife.of(v).provider("townlife") as TownLife
+	var towns := tl.towns(v).filter(func(t: Dictionary) -> bool: return int((t["town"] as Dictionary).get("settlement_id", 0)) != 0)
+	var lack := _lacking(tl, v)
+	for t: Dictionary in towns:
+		print("    %s (%s): %s" % [t["town"]["name"], t["town"].get("tier", ""), ", ".join(TownDuties.rows().map(func(r: Dictionary) -> String:
+			var h := TownDuties.house_of(tl, v, String(t["town"]["sid"]), String(r["id"]))
+			return "%s by %s" % [r["id"], h.get("kind", "nobody")]))])
+	_gate("TD1", towns.size() >= 2 and lack.is_empty(), "each of %d towns has a house for every duty" % towns.size(), str(lack))
+	_set_purse(v, 1200)
+	var idx := -1
+	var forge := {}
+	for i in range(1, s.valley_map.hamlets.size()):
+		forge = TownDuties.at(tl, v, int((s.valley_map.hamlets[i] as Dictionary)["settlement_id"]), "forge") if v.world.hamlet_in_country(i) else {}
+		if bool(forge.get("ok", false)):
+			idx = i
+			break
+	if idx < 0:
+		_gate("TD2", false, "a town with a forge can be travelled to")
+		return
+	var home_sid := s.active_settlement_id
+	var rt := ValleyRoadTravel.find(v)
+	await _trip_via_waystone(v, idx)
+	await _settle_road(v, rt, slot)
+	var sid := int((s.valley_map.hamlets[idx] as Dictionary)["settlement_id"])
+	# by day, so that the house is open
+	for _i in 30:
+		var h := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
+		if h >= 8 and h < 15:
+			break
+		v.living_clock.call(&"advance_minutes", 60)
+		await _frames(2)
+	forge = TownDuties.at(tl, v, sid, "forge")
+	var at: Vector3 = forge["pos"]
+	await _stand(v, at + Vector3(0.0, 0.0, 1.0), at)
+	await _press_action(&"interact")
+	var ids := _card_ids(v)
+	_gate("TD2", s.active_settlement_id == sid and "duty:forge" in ids, "in %s, E at %s opens its card with the forge's row" % [s.settlement_name(sid), forge["name"]], str(ids))
+	_click(v, "duty:forge")
+	await _frames(4)
+	var cs := ValleyCraftStations.of(v)
+	ids = _card_ids(v)
+	_gate("TD3", cs.is_open() and cs.open_station == "forge" and _card_text(v).contains(String(forge["name"])) and "make" in ids and not "order:open" in ids,
+		"the forge's card opens in the house's name", "%s | %s" % [str(ids), _card_text(v).left(120)])
+	var sc := StationCraft.of(s)
+	var p0 := s.purse.coin(slot)
+	_click(v, "buy")
+	await _frames(3)
+	var t0 := int(s.chronicle.call(&"get_tick"))
+	_click(v, "make")
+	await _frames(6)
+	var made := sc.last_by_slot.get(slot, {}) as Dictionary
+	_click(v, "sell")
+	await _frames(4)
+	var there: Dictionary = (sc.buyers.get(str(sid), {}) as Dictionary).get("forge", {})
+	var home: Dictionary = (sc.buyers.get(str(home_sid), {}) as Dictionary).get("forge", {})
+	_gate("TD4", int(made.get("item_id", 0)) != 0 and int(there.get("spent_cp", 0)) > 0 and home.is_empty() and int(s.chronicle.call(&"get_tick")) - t0 >= 60,
+		"a knife made and sold there, in that town's books", "purse %d -> %d, there %s, home %s, took %d min" % [p0, s.purse.coin(slot), str(there), str(home), int(s.chronicle.call(&"get_tick")) - t0])
+	cs.close()
+	var r := TownDuties.row_of("forge")
+	var kinds: Array = r["kinds"]
+	r["kinds"] = []
+	_gate("TD5", _lacking(tl, v).size() == towns.size(), "planted: a duty no kind serves is missed in every town", "%d" % _lacking(tl, v).size())
+	r["kinds"] = kinds

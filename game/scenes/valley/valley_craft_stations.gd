@@ -8,7 +8,8 @@ extends Node
 ## the same InteractPick as everything else. The card speaks StationCraft only through SIM commands sent with the
 ## player's slot (ValleySession.submit_sim_command -> CommandBus -> ValleySimCommandRouter -> StationCraft):
 ##   simple    one choice: make the station's plain piece ("Forge a knife: 1 iron, 1 timber")
-##   standard  pick the recipe, the material and the process (quench / fire / flame), then make it
+##   standard  pick the recipe, the material and the process (quench / fire / flame), then make it; at the forge he makes
+##             it with his own hands at the anvil (ValleyAnvil: heat, strike, quench) and the card says what came of it
 ##   deep      the hands-on loop: the forge's heat, hammer and quench, the pot's heat, stir and pull, the still's
 ##             warm, cool, stir and decant
 ## The mode starts at the journey's `crafting.complexity` (simple by default) and the card can change it.
@@ -23,6 +24,8 @@ const FORGE_OFFSET := Vector3(1.2, 0.0, -2.4)
 var host: Node = null
 var card: InteractionCardPresenter = null
 var open_station := ""
+var house: Dictionary = {}          # {title, body}: the town's house the station is in (TownDuties); empty: the valley's own, in the open
+var ordering := false               # the card shows the smith's order page
 var picks: Dictionary = {}          # slot -> {station: {recipe, material, process}}
 var last_result: Dictionary = {}
 var last_line := ""
@@ -88,11 +91,13 @@ func pick(station: String) -> Dictionary:
 	return by[station]
 
 
-## Opens the station's card for the local slot. True when shown.
-func open(station: String) -> bool:
+## Opens the station's card for the local slot, at the valley's own station or `in_house` of another town. True when shown.
+func open(station: String, in_house: Dictionary = {}) -> bool:
 	if not StationCraft.STATION_SPECS.has(station) or _session() == null:
 		return false
 	open_station = station
+	house = in_house
+	ordering = false
 	if card == null or not is_instance_valid(card):
 		card = InteractionCardPresenter.new()
 		card.name = "CraftCard"
@@ -140,6 +145,8 @@ func choices(station: String) -> Array:
 	var mode := sc.mode_of(sess, slot)
 	var pk := pick(station)
 	var out: Array = []
+	if ordering and station == "forge":
+		return _order_choices(sess, sc, slot)
 	var deep := sc.deep_state(slot)
 	if mode == "deep" and not deep.is_empty() and String(deep.get("station", "")) == station:
 		match station:
@@ -161,7 +168,11 @@ func choices(station: String) -> Array:
 		return out
 	var r := StationCraft.recipe_of(station, String(pk["recipe"]))
 	var m := StationCraft.material_of(station, String(pk["material"]))
-	if mode == "simple":
+	if station == "forge" and String(deep.get("station", "")) == station:
+		var waits := String(StationCraft.recipe_of(station, String(deep["recipe"])).get("label", "it"))
+		out.append({"id": "anvil:resume", "text": "Go back to the anvil", "hint": "%s waits there as you left it, and cold" % _first_up(waits),
+			"enabled": house.is_empty()})        # it lies on the anvil it was begun at
+	elif mode == "simple":
 		var r0: Dictionary = (StationCraft.RECIPES[station] as Array)[0]
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
 		var need0 := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(r0["id"]), String(m0["id"])))  # cloud SK
@@ -176,7 +187,9 @@ func choices(station: String) -> Array:
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
 		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"])))  # cloud SK
 		var short := sc.shortfall(sess, slot, need)
-		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it (%s)" % [_verb(station), _time_words(station)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station),
+		var by_hand := mode == "standard" and station == "forge" and house.is_empty()      # the hero's places at the anvil are the home smithy's (ValleyAnvil)
+		out.append({"id": "anvil:begin" if by_hand else ("make" if mode == "standard" else "deep:begin"),
+			"text": "Work it at the anvil (%s)" % _time_words(station) if by_hand else ("%s it (%s)" % [_verb(station), _time_words(station)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station),
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
 	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
@@ -189,12 +202,14 @@ func choices(station: String) -> Array:
 	if best != null:
 		var q := sc.quote(sess, slot, station, best)
 		out.append({"id": "sell", "text": "Sell %s your %s (%s)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, VoiceWords.money(int(q["price"]))],
-			"hint": "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
+			"hint": ("It is worth %s, but that is all the coin he has for your work today." % VoiceWords.money(int(q["fair"]))) if bool(q.get("short", false)) else "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
 			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
+	if station == "forge" and house.is_empty():      # orders are the home smith's (valley_smith_orders.json names him)
+		_order_rows(out, sess, sc, slot)
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
-				"hint": {"simple": "One choice", "standard": "Recipe, material and process", "deep": "The hammer, the pot or the still, step by step"}[md]})
+				"hint": {"simple": "One choice", "standard": "Recipe, material and quench, and your own hammer at the anvil" if station == "forge" else "Recipe, material and process", "deep": "The hammer, the pot or the still, step by step"}[md]})
 	out.append({"id": "leave", "text": "Leave", "hint": ""})
 	return out
 
@@ -247,9 +262,9 @@ func _present(notice: Dictionary) -> void:
 		return
 	var spec: Dictionary = StationCraft.STATION_SPECS[st]
 	card.present({
-		"title": String(spec["title"]),
+		"title": String(house.get("title", spec["title"])),
 		"subtitle": "Forging, cooking and brewing" if st == "" else {"forge": "Smithing", "kitchen": "Cooking", "bench": "Alchemy"}[st],
-		"body": {"forge": "The hearth glows under its hood; the anvil stands ready on its stump and the trough is full.",
+		"body": String(house["body"]) if house.has("body") else {"forge": "The hearth glows under its hood; the anvil stands ready on its stump and the trough is full.",
 			"kitchen": "A scrubbed table under the Flagon's eaves, a pail of water, stores in a barrel and a crate.",
 			"bench": "Bunches of herbs hang over a worn table; a small still sits on a charcoal pan beside the lantern."}[st],
 		"facts": facts(st),
@@ -301,7 +316,18 @@ func _on_choice(id: String) -> void:
 		pk[what] = String(table[(cur + 1) % table.size()]["id"])
 		_present({})
 		return
+	if id.begins_with("order:"):
+		_on_order(id)
+		return
 	match id:
+		"anvil:begin", "anvil:resume":
+			res = {"ok": true}
+			if id == "anvil:begin":
+				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "process": pk["process"], "mode": "standard", "step": "begin"})
+			if bool(res.get("ok", false)):
+				close()
+				_to_anvil()
+				return
 		"make":
 			res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "process": pk["process"],
 				"mode": sc.mode_of(sess, _slot()), "timing": 0.75})
@@ -312,6 +338,107 @@ func _on_choice(id: String) -> void:
 		_:
 			if id.begins_with("deep:"):
 				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "mode": "deep", "step": id.substr(5)})
+	_say_made(st, id, res)
+
+
+# ------------------------------------------------------------------ ordering from the smith
+
+func _order_word(k: String, a: Dictionary = {}) -> String:
+	return String((StationCraft.orders_doc()["words"] as Dictionary).get(k, k)).format(a)
+
+
+static func _days(minutes: int) -> String:
+	return VoiceWords.count(int(ceil(float(minutes) / 1440.0)), "day") if minutes >= 1440 else ValleyLand.span_words(maxi(1, minutes))
+
+
+static func _piece_of(recipe_id: String) -> String:
+	return String(StationCraft.recipe_of("forge", recipe_id).get("label", "it"))
+
+
+## On the forge's card: the pieces he has for you, and the way to order one.
+func _order_rows(out: Array, sess: ValleySession, sc: StationCraft, slot: int) -> void:
+	for o: Dictionary in sc.orders_of(sess, slot):
+		var wait := StationCraft.order_wait(sess, o)
+		var due := int(o["due_cp"])
+		out.append({"id": "order:take:%d" % int(o["commission_id"]), "text": _order_word("take", {"piece": _piece_of(String((o["spec"] as Dictionary)["recipe"])), "due": VoiceWords.money(due)}),
+			"hint": _order_word("not_ready", {"days": _days(wait)}) if wait > 0 else _order_word("ready_hint") + ("" if sess.surfaces.coin_of(slot) >= due else _order_word("poor")),
+			"enabled": wait == 0 and sess.surfaces.coin_of(slot) >= due})
+	var no := sc.order_refusal(sess, slot)
+	out.append({"id": "order:open", "text": _order_word("open"), "hint": _order_word(no if no != "" else "open_hint"), "enabled": no == ""})
+
+
+func _order_pick() -> Dictionary:
+	var pk := pick("forge")
+	if not pk.has("quality"):
+		pk["quality"] = String((StationCraft.orders_doc()["qualities"] as Array)[0]["id"])
+		pk["order"] = String((StationCraft.RECIPES["forge"] as Array)[0]["id"])
+	return pk
+
+
+func _order_choices(sess: ValleySession, sc: StationCraft, slot: int) -> Array:
+	var pk := _order_pick()
+	var out: Array = [
+		{"id": "order:piece", "text": _order_word("piece", {"piece": _piece_of(String(pk["order"]))}), "hint": _order_word("piece_hint")},
+		{"id": "order:quality", "text": _order_word("quality", {"quality": String(StationCraft.order_quality(String(pk["quality"]))["label"])}), "hint": _order_word("quality_hint")}]
+	var q := sc.order_quote(sess, slot, String(pk["order"]), String(pk["quality"]))
+	if not q.is_empty():
+		var can := sess.surfaces.coin_of(slot) >= int(q["deposit_cp"])
+		out.append({"id": "order:place", "text": _order_word("place", {"price": VoiceWords.money(int(q["price_cp"])), "deposit": str(int(q["deposit_cp"]))}),
+			"hint": _order_word("place_hint", {"days": _days(int(q["days"]) * 1440)}) + ("" if can else _order_word("poor")), "enabled": can and sc.order_refusal(sess, slot) == ""})
+	out.append({"id": "order:back", "text": _order_word("back"), "hint": ""})
+	out.append({"id": "leave", "text": "Leave", "hint": ""})
+	return out
+
+
+func _on_order(id: String) -> void:
+	var pk := _order_pick()
+	var res: Dictionary = {}
+	match id:
+		"order:open", "order:back":
+			ordering = id == "order:open"
+			_present({})
+			return
+		"order:piece", "order:quality":
+			var table: Array = StationCraft.RECIPES["forge"] if id == "order:piece" else StationCraft.orders_doc()["qualities"]
+			var key := "order" if id == "order:piece" else "quality"
+			var ids := table.map(func(row: Dictionary) -> String: return String(row["id"]))
+			pk[key] = ids[(ids.find(String(pk[key])) + 1) % ids.size()]
+			_present({})
+			return
+		"order:place":
+			res = send(&"station_order", {"station": "forge", "recipe": pk["order"], "quality": pk["quality"]})
+			ordering = not bool(res.get("ok", false))
+			last_line = _order_word("ordered", {"deposit": VoiceWords.money(int(res.get("deposit_cp", 0))), "due": VoiceWords.money(int(res.get("due_cp", 0))),
+				"piece": _first_up(_piece_of(String(pk["order"]))), "days": _days(int(res.get("days", 0)) * 1440)})
+		_:
+			res = send(&"station_collect", {"station": "forge", "order_id": int(id.get_slice(":", 2))})
+			last_line = _order_word("taken", {"piece": String(res.get("display_name", "")), "band": String(res.get("band", "")), "due": VoiceWords.money(int(res.get("paid_cp", 0)))})
+	if not bool(res.get("ok", false)):
+		last_line = _order_word(String(res["error"])) if String(res["error"]) in ["away", "full"] else outcome_line("forge", id, res)
+	_present({"title": "Done" if bool(res.get("ok", false)) else "Not yet", "text": last_line})
+
+
+static func _first_up(s: String) -> String:
+	return s.left(1).to_upper() + s.substr(1)
+
+
+## He goes to the anvil with the open work; the card comes back with the piece when it is quenched.
+func _to_anvil() -> void:
+	var a := ValleyAnvil.start(host)
+	if a == null:
+		return
+	a.finished.connect(func(res: Dictionary) -> void:
+		last_result = res
+		if open("forge"):
+			_say_made("forge", "anvil:finish", res))
+	a.left.connect(func() -> void:
+		var hud: Variant = host.get(&"hud")
+		if hud is ValleyHUD:
+			(hud as ValleyHUD).show_toast(String((ValleyAnvil.doc()["words"] as Dictionary)["left"])))
+
+
+## Puts what came of a choice on the card; a piece made takes its hours.
+func _say_made(st: String, id: String, res: Dictionary) -> void:
 	last_line = outcome_line(st, id, res)
 	if bool(res.get("ok", false)) and res.has("fair_cp"):
 		# Audit 1 round 2: a piece takes its hours; the walked clock runs them on (the land's own way of passing time).
@@ -338,6 +465,8 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 				return "You cannot pay for it."
 			"alembic_underheated":
 				return "The still is too cold to draw anything. Feed the flame."
+			"already working":
+				return "Your other work still waits for you. Finish that first."
 			"no_strikes_performed":
 				return "You have not struck the iron yet."
 		return "That did not work (%s)." % String(res.get("error", "?"))
@@ -346,11 +475,22 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 	if id == "buy":
 		return "You buy %s for %s." % [String(res.get("lot", "it")), VoiceWords.money(int(res["price_cp"]))]
 	if res.has("fair_cp"):
-		return "You made %s: %s, worth about %s (the materials cost %d)." % [String(res.get("display_name", "it")),
-			StationCraft._band_word(float(res.get("quality01", 0.0))), VoiceWords.money(int(res["fair_cp"])), int(res.get("cost_cp", 0))]
+		return "You made %s: %s, worth about %s (the materials cost %d).%s" % [String(res.get("display_name", "it")),
+			StationCraft._band_word(float(res.get("quality01", 0.0))), VoiceWords.money(int(res["fair_cp"])), int(res.get("cost_cp", 0)),
+			hammer_line(res) if id == "anvil:finish" else ""]
 	if res.has("strike"):
 		var s: Dictionary = res["strike"]
 		return "Strike: %s, the iron %s." % [String(s.get("grade", "")), "in its heat" if bool(s.get("in_heat_window", false)) else String(s.get("heat_zone", ""))]
 	if id == "deep:begin":
 		return "The work is on the fire."
 	return "Done."
+
+
+## What his hammer had to do with it: " 4 of 5 blows rang true."
+static func hammer_line(res: Dictionary) -> String:
+	var g: Dictionary = (res.get("hammer", {}) as Dictionary).get("grades", {})
+	var n := 0
+	for k: String in g:
+		n += int(g[k])
+	var good := int(g.get("perfect", 0)) + int(g.get("good", 0))
+	return " %s of %d blows rang true." % ["None" if good == 0 else str(good), n]

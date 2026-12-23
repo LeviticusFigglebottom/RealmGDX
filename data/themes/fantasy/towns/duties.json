@@ -1,0 +1,16 @@
+{
+ "format": "realm-town-duties",
+ "schema_version": 1,
+ "doc": "Cloud W (lead, 2026-12-23: services by role in every town): which house of a town serves which duty. `kinds` are tried in order: the first kind the town has serves it, so a hamlet without an apothecary has its remedies brewed at the inn. TownDuties (game/world/townlife/parts/town_duties.gd) finds the house and puts the duty's row on its card; `station` is StationCraft's. {keeper} is the house's own keeper. In the home valley the stations stand in the open with prompts of their own, so no row is added there.",
+ "duties": [
+  {"id": "forge", "kinds": ["smith", "armourer", "general_shop"], "station": "forge",
+   "row": "Work at the forge", "hint": "Your own hands, {keeper}'s fire and anvil.",
+   "title": "{house}", "body": "{keeper} makes room at the hearth. The anvil stands ready on its stump and the trough is full."},
+  {"id": "kitchen", "kinds": ["cookshop", "inn", "tavern", "general_shop"], "station": "kitchen",
+   "row": "Cook in the kitchen", "hint": "{keeper} lends you a pot and a corner of the fire.",
+   "title": "{house}", "body": "{keeper} points you to a scrubbed table, a pail of water and the end of the fire nobody is using."},
+  {"id": "bench", "kinds": ["apothecary", "alchemist", "hospital", "inn", "general_shop"], "station": "bench",
+   "row": "Brew at the still", "hint": "Herbs, a small still, and nobody hurrying you.",
+   "title": "{house}", "body": "{keeper} clears a worn table under the drying herbs. A small still sits ready on its pan of charcoal."}
+ ]
+}

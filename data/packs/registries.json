@@ -451,6 +451,16 @@
    ]
   },
   {
+   "id": "ai.valley_anvil",
+   "match": "ai/valley_anvil.json",
+   "collections": []
+  },
+  {
+   "id": "ai.valley_smith_orders",
+   "match": "ai/valley_smith_orders.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_clock",
    "match": "ai/valley_clock.json",
    "collections": []
@@ -3953,6 +3963,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.towns.duties",
+   "match": "themes/*/towns/duties.json",
+   "collections": []
   },
   {
    "id": "themes.towns.own",

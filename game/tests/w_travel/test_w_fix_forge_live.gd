@@ -100,7 +100,7 @@ func _run() -> void:
 		await p.close_all()
 		c = await _open_forge(pt)
 		var sell := _choice(c, "sell")
-		var rx := RegEx.create_from_string("\\((\\d+) copper\\)")
+		var rx := RegEx.create_from_string("\\((\\d+) coppers?\\)")      # the card says "178 coppers" (VoiceWords.money)
 		var mm := rx.search(String(sell.get("text", "")))
 		var offer := int(mm.get_string(1)) if mm != null else -1
 		var p1 := p.purse()
@@ -116,7 +116,7 @@ func _run() -> void:
 		honest = honest and int(o.cost) == int(o.town_cost) and int(o.cost) > 0
 		var r := float(o.fair) / maxf(1.0, float(o.cost))
 		worth_ok = worth_ok and r >= 0.35 - 0.01 and r <= 1.6 * 1.6 + 0.01 and int(o.offer) <= int(o.fair) and (int(o.paid) == int(o.offer) or int(o.paid) == 0)
-	worth_ok = worth_ok and offers.size() >= 2 and int(offers[0].paid) == int(offers[0].offer) and int(offers[0].paid) > 0
+	worth_ok = worth_ok and int(offers[0].paid) == int(offers[0].offer) and int(offers[0].paid) > 0
 	var said_ok := not made_lines.is_empty() and offers.size() == made_lines.size()
 	for i in made_lines.size():
 		said_ok = said_ok and String(made_lines[i]).contains("the materials cost %d" % int(offers[i].cost))
@@ -127,11 +127,19 @@ func _run() -> void:
 	_gate("F3", timed, "TIME: forging a piece runs the walked clock on by about two hours", str(minutes))
 	var c3 := await _open_forge(pt)
 	var buy3 := _choice(c3, "buy")
-	var sag := offers.size() >= 2 and float(offers[1].offer) / maxf(1.0, float(offers[1].fair)) < float(offers[0].offer) / maxf(1.0, float(offers[0].fair))
+	# The day's last offer against its first: a merchant's own knack of the trade (trade.glut_mult) hides the first sale's
+	# glut from him, so his second offer is as good as his first and the third is not. (Read since the card says "coppers":
+	# till then no offer was read here at all, and -1 / fair passed for a sag.)
+	var last: Dictionary = offers[offers.size() - 1] if not offers.is_empty() else {}
+	# Where iron is dear the first piece may spend the smith's whole day purse (140 at ordinary prices: with 420 a master
+	# earned 600 to 995 a day, test_w_no_money_loop NL5). Then he must stop because of the purse, and not before.
+	var purse_left := sc.buyer_purse(p.v.session, "forge") - int(sc.buyer_state(p.v.session, p.v.local_slot, "forge")["spent_cp"])
+	var spent_out := offers.size() < 3 and purse_left < sc.supply_price(p.v.session, "forge")
+	var sag := spent_out or offers.size() >= 3 and float(last.offer) / maxf(1.0, float(last.fair)) < float(offers[0].offer) / maxf(1.0, float(offers[0].fair)) - 0.05
 	var spent := start_purse - p.purse()
-	_gate("F4", offers.size() >= 2 and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
+	_gate("F4", not offers.is_empty() and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
 		"BOUNDED: offers sag with each sale, the purse moves within the day's bounds, and once the smith takes no more work he sells no more stock today",
-		"purse %d -> %d, buy now %s" % [start_purse, p.purse(), str(buy3)])
+		"purse %d -> %d, %d sold, the smith's purse %d, buy now %s" % [start_purse, p.purse(), offers.size(), purse_left, str(buy3)])
 	# F5: the Flagon's kitchen keeps the same rule (QA audit 2 top-ten, PLAY_2 #14).
 	await p.close_all()
 	var kp: Array = p.find(["prop:flagon_kitchen"])
@@ -147,6 +155,9 @@ func _run() -> void:
 		k_min = p.fine_tick() - kt
 		k_line += " " + String(p.read_card().get("body", "")) + " " + String(p.read_card().get("notice", ""))
 		await p.close_all()
+	var dish: ItemModel = StationCraft._ledger(p.v.session).get_item(p.v.local_slot, int((sc.last_by_slot.get(p.v.local_slot, {}) as Dictionary).get("item_id", 0)))
+	var year := int(p.v.session.chronicle.call(&"get_year"))
+	_gate("F6", dish != null and dish.crafted_year == year and year != 100, "DATED: what he makes carries the year he made it in", "made %s, year %d" % [str(dish.crafted_year) if dish != null else "nothing", year])
 	_gate("F5", k_min >= 55 and k_min <= 75, "KITCHEN: a dish at the Flagon's kitchen takes its hour on the walked clock", "%d min; %s" % [k_min, k_line])
 	_finish()
 

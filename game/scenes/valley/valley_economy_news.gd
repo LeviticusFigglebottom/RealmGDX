@@ -243,6 +243,16 @@ func price_reasons(settlement_id: int) -> Dictionary:
 			if not cause_cache.has(shock):
 				cause_cache[shock] = event_body(shock)
 			cause = cause_line(band, String(cause_cache[shock]))
+		if session.trade_flow != null and absf(pct) >= STEADY_PCT:      # cloud W: his own trade is the nearer reason
+			var own := session.trade_flow.cause(settlement_id, tid, pct, float(g.get("demand", 0.0)))
+			cause = own if own != "" else cause
+		if cause == "":      # cloud W (spec G059): what the dear good is short of
+			var want := want_behind(raw.get("goods", []), tid)
+			var stalls := ValleyRoadTravel.cfg("stalls")
+			if want == tid:
+				cause = String(stalls.get("want_self", ""))
+			elif want != "":
+				cause = String(stalls.get("want", "")).format({"input": ValleySurfaces.display_name(StringName(want)).to_lower()})
 		out[tid] = {
 			"trend_pct": pct,
 			"trend_arrow": trend_arrow(pct),
@@ -257,6 +267,28 @@ func price_reasons(settlement_id: int) -> Dictionary:
 			"shock_event": shock,
 		}
 	return out
+
+
+## The short good behind a dear one on `goods` (the Chronicle's own board): the dearest of what its makers use up, when
+## that is dear and the town holds less of it than it wants; the good itself when nothing behind it is short; "" when it
+## is not dear. The chain is data (road_travel_live.json stalls.chain), as sys_economy.cpp has it.
+static func want_behind(goods: Array, tid: String) -> String:
+	var c := ValleyRoadTravel.cfg("stalls")
+	var at := float(c.get("dear_at", 1.5))
+	var by := {}
+	for g: Variant in goods:
+		if g is Dictionary:
+			by[String((g as Dictionary).get("theme_id", ""))] = g
+	if not by.has(tid) or float((by[tid] as Dictionary).get("index_ratio", 1.0)) < at:
+		return ""
+	var best := tid
+	var top := at
+	for input: Variant in ((c.get("chain", {}) as Dictionary).get(tid, []) as Array):
+		var r: Dictionary = by.get(String(input), {})
+		if float(r.get("index_ratio", 0.0)) >= top and float(r.get("stock", 0.0)) < float(r.get("demand", 0.0)):
+			best = String(input)
+			top = float(r.index_ratio)
+	return best
 
 
 static func trend_arrow(pct: float) -> String:

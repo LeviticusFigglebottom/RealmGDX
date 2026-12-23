@@ -1373,7 +1373,7 @@ func bank_state(slot: int) -> Dictionary:
 		loans.append((l as Dictionary).duplicate())
 	var deps: Dictionary = bs.get("deposits_by_branch", {})
 	return {"deposit_here": float(deps.get(_here(slot), 0.0)), "letters": letters, "loans": loans,
-		"bounty": m8.civic.get_slot_total_bounty(slot), "debts": (bs.get("debt_situations", []) as Array).size()}
+		"bounty": m8.civic.get_slot_total_bounty(slot), "debts": ValleyDebtCollector.open_count(_session(), slot)}
 
 
 func open_bank(slot: int) -> Dictionary:
@@ -1478,38 +1478,51 @@ func bank_act(slot: int, choice: String) -> Dictionary:
 	return _done({"ok": ok, "op": String(op), "args": args, "result": r.get("result", {}), "text": text, "error": String(r.get("error", ""))})
 
 
-## A loan gone past its day (M8 debt situation) becomes a fine on the slot's name (the watch then wants it).
+## A loan gone past its day (M8 debt situation): the counting house sends its collector (ValleyDebtCollector). Refused or
+## not met in two days, it becomes a fine on the slot's name (the watch then wants it).
 func check_defaults(slot: int) -> int:
 	var s := _session()
 	if s == null or s.hub_m8 == null or s.hub_m8.civic == null:
 		return 0
 	var bs := s.hub_m8.civic.get_slot_bank_state(slot)
 	var debts: Array = bs.get("debt_situations", [])
-	if not _debts_seen.has(slot):
-		_debts_seen[slot] = debts.size() if s.surfaces.has_player(slot) and _had_fine_for(slot, debts) else 0
+	if not _debts_seen.has(slot):      # a loaded journey: a debt from before the collectors stands on the name already
+		_debts_seen[slot] = debts.size()
+		for old: Dictionary in ValleyDebtCollector.debts(s, slot):
+			if not old.has("call"):
+				old["call"] = {"stage": "posted"}
 	var seen := int(_debts_seen[slot])
 	var posted := 0
-	for i in range(seen, debts.size()):
-		var d: Dictionary = debts[i]
-		var amt := int(d.get("bounty_coin", 0))
-		if _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), amt, "loan #%d in default" % int(d.get("loan_id", 0))):
-			posted += 1
-			_toast(word("bank_default", {"place": s.settlement_name(int(d.get("branch_id", 0))), "bounty": amt}))
-	_debts_seen[slot] = debts.size()
+	var own := ValleyDebtCollector.debts(s, slot)
+	for i in range(seen, own.size()):
+		if not (own[i] as Dictionary).has("call"):
+			ValleyDebtCollector.begin(s, own[i])
+			_toast(ValleyDebtCollector.word("sent", {"place": s.settlement_name(int((own[i] as Dictionary).get("branch_id", 0))), "name": ValleyDebtCollector.name_of(s, own[i])}))
+	_debts_seen[slot] = own.size()
+	for d: Dictionary in ValleyDebtCollector.overdue(s, slot):
+		var left := ValleyDebtCollector.owed(d)
+		posted += int(post_debt(slot, d))
+		_toast(ValleyDebtCollector.word("missed", {"sum": left}))
 	return posted
 
 
-## True when the slot's fines already carry its debts (a loaded journey): no second fine for them.
-func _had_fine_for(slot: int, debts: Array) -> bool:
-	if debts.is_empty():
-		return true
-	var st := _session().surfaces.player_state(slot)
-	var jur := String(cfg("bank").get("default_jurisdiction", "counting_house"))
-	var n := 0
-	for f: Variant in (st.get("fines", []) as Array):
-		if f is Dictionary and String((f as Dictionary).get("jurisdiction", "")) == jur:
-			n += 1
-	return n >= debts.size()
+## The player's answer to the collector (RealmArrivalsView's card).
+func answer_collector(slot: int, choice: String) -> Dictionary:
+	var s := _session()
+	var d := ValleyDebtCollector.calling(s, slot)
+	var r := ValleyDebtCollector.act(s, slot, choice)
+	if String(r.get("outcome", "")) == "refused":
+		post_debt(slot, d)
+	if bool(r.get("ok", false)):
+		_journal(slot, ValleyDebtCollector.name_of(s, d), String(r.text))
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, "The collector", false)
+	return r
+
+
+## The debt goes on the slot's name: what is still owed, as a fine the watch asks for.
+func post_debt(slot: int, d: Dictionary) -> bool:
+	(d["call"] as Dictionary)["stage"] = "posted"
+	return _fine(slot, String(cfg("bank").get("default_jurisdiction", "counting_house")), ValleyDebtCollector.owed(d), "loan #%d in default" % int(d.get("loan_id", 0)))
 
 
 # ------------------------------------------------------------------ the ferry
@@ -1558,8 +1571,10 @@ func ferry_status(slot: int) -> Dictionary:
 	var ends := _ferry_ends()
 	if ends[0] < 0 or ends[1] < 0:
 		return {"open": false, "why": "no crossing"}
-	var cur := int(host.get(&"_hamlet_idx")) if host != null else 0
-	var dest_idx := ends[1] if cur != ends[1] else ends[0]
+	# From the town he stands in: who walked home from the far shore was offered a crossing to where he was (the scene's
+	# own index knows trips only; follow_place keeps the slot's town).
+	var far_sid := int((s.valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"])
+	var dest_idx := ends[1] if int(s.slot_locations.get(slot, s.active_settlement_id)) != far_sid else ends[0]
 	var dsid := int((s.valley_map.hamlets[dest_idx] as Dictionary)["settlement_id"])
 	var plan := s.plan_settlement_travel(slot, dsid, "trot")
 	var hours := maxf(0.5, snappedf(float(plan.get("travel_hours", 2.0)) * float(int(fc.get("hours_bp", 5000))) / 10000.0, 0.5))

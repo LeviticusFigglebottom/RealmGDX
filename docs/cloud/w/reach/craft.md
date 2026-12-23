@@ -71,6 +71,9 @@ Every command it sends is a SIM command with the player's slot over the CommandB
   quality, and for deep work the hammer precision / doneness / still temperature). Saved in `LDGR`.
 - **Practice**: each piece adds 2 to the station's hand (30 .. 80, bounded), which feeds the process skill.
 
+- *Since the forge game (section 6)*: at the forge, **standard** is worked by hand at the anvil itself; the button that
+  made the piece with a fixed `timing` of 0.75 is gone from the forge's card (kitchen and bench keep it).
+
 ### What goes in matters (measured in `test_w_craft_live`)
 
 - Silver vs plain bloom iron (standard): value multiplier 0.85 -> 0.91, fair worth 47 -> 151 copper.
@@ -149,3 +152,82 @@ All in Belorgard on a fresh New Journey (old_empire, seed 11 works; the journey 
 - **Materials in the world**: iron and timber come from the smith's lots or the Market page; the old quarry / mining
   output is not connected to the forge's iron.
 - The old `sell_crafted_item` op (panel) is bounded for the three crafts' kinds (round 2); kinds no craft buyer takes and fence sales keep the old flat rule.
+
+## 6. The forge game at the anvil, and pieces ordered from the smith (A112, P146, A111, P81)
+
+Branch `claude/cloud-w-forge-game`. Checked headless only; nothing here was seen.
+
+### What E at the forge did before (at fda238712)
+
+| Mode | What it did | Of the forge game |
+|---|---|---|
+| simple | one press makes a knife (`valley_craft_stations.gd:164-169`, `station_craft.gd:468`) | none |
+| standard | recipe, material and quench picked, then one press; the hammer's `timing` was a constant 0.75 (`valley_craft_stations.gd:179, 305-307`, `station_craft.gd:502`) | hidden: the timing that CRAFTING.md 5.2 gives to the player's hammer was never his |
+| deep | four card buttons, one step each: bellows (6 s), strike, let it sit (1 s), quench (`valley_craft_stations.gd:147-150`, `station_craft.gd:624, 695`) | all of the model (SimpleCraftSim: billet heat, working window, swing gauge, graded blows), but as a list on a page: time stood still between presses |
+
+The same model also sits behind the Realm Ledger's workshop page (`ledger_specs.gd:646-648`).
+
+### Now
+
+- **Simple** is as it was: one press.
+- **Standard** at the forge: pick recipe, material and quench on the card, "Work it at the anvil". The card closes and
+  `ValleyAnvil` (`game/scenes/valley/valley_anvil.gd`) takes him to the anvil:
+  - hold **block** (right mouse, LT): he steps to the hearth and works the bellows; the billet heats in the fire bed;
+  - let go: he steps back to the anvil with the billet in the tongs; it cools as he stands;
+  - **attack** (left mouse, RT): a blow. The swing runs to and fro (0.8 s a pass); the blow is best as it crosses the
+    middle, on iron between its marks. Five blows and the shape is there; a sixth is not taken, so a miss stays a miss;
+  - **interact** (E, X): he takes it to the trough and quenches it; the card comes back with the piece, its worth and
+    how many blows rang true. Two hours pass, as for any piece;
+  - **pause** (Esc, Start) or menu back (B): he steps back; the work waits, cold, with its blows, and is saved.
+  The panel at the foot of the view (`game/ui/hud/anvil_gauge.gd`) reads the keys from the InputMap for keys or pad and
+  puts a word beside every bar. A block key set to toggle toggles the bellows.
+- **Deep** is as it was. An open work can be taken up in either way.
+- **No new craft rule.** The hammer's precision (SimpleCraftSim) is standard's `timing` (half the hand, half the hammer,
+  CRAFTING.md 5.2) and the mean heat at the blows is the forge's measured `peak_c`. Heat can only cost: a piece worked
+  in its window is worked as before.
+- Measured (knife, plain iron, practice 30, materials 157 copper): five clean blows 0.698 "fine work", worth 192; five
+  misses on cold iron 0.373 "rough work", worth 128, and still a knife. The one press of simple gives about 0.63. The old
+  fixed 0.75 lay between. Costs, lots, the smith's three a day, his purse, the glut and the two hours are untouched.
+- **Ordering from the smith**: "Order a piece from the smith" on the same card (both simple and standard): the piece, the
+  work (plain and sound, 1 day; good work, 2 days; his best, 4 days), half paid now. It is a commission of the M13 book
+  (`EnchantingReservedCrafts.open_commission`), so the ledger page lists it and the save holds it; it is fetched at the
+  forge only, the rest paid then, and waits for as long as it takes. At most two at a time; none while he is away with
+  the levy (what is done can be fetched). Measured at Belorgard: a knife 245 / 288 / 349 copper, against 175 for the lot
+  he makes his own from. The price is never under the piece's fair worth x 1.35, his lot, or what a shop asks, so buying
+  to sell loses. Tunables: `data/ai/valley_smith_orders.json`, `data/ai/valley_anvil.json`.
+
+Tests: `test_w_forge_game_live` (keys from New Journey, planted deaf hammer, save and load mid-work, 22 checks),
+`test_w_smith_order_live` (planted early hand-over, save and load, 14 checks). `test_w_craft_live` now hammers its standard
+pieces at the anvil, because the forge's card has no button that makes them any more; its bounds are unchanged.
+
+### Photograph (PC, GPU)
+
+New Journey, "A Merchant's Life", seed 11; sleep a night at the Flagon; 07:00 to 09:00, and once after dusk (20:00). Forge
+yard, stand at about (23.2, 13.6), E, buy a lot, "Choose the recipe and materials", "Work it at the anvil".
+
+1. **At the anvil**, before heating: he stands east of it at (21.74, 15.8) facing west. The hammer in the right hand, the
+   tongs from the left hand to the billet's end, the billet flat on the anvil's face (about 1 m up). Do hand, tongs and
+   billet join? Does the hammer pass through the anvil, the sleeve or the head as he raises it?
+2. **At the hearth** (hold right mouse) at (23.4, 14.3): the poker, the stoking arms, the billet inside the fire bed and
+   not inside its stone. Its colour from dull to orange to near white: does it read as heat?
+3. **The blow** (left mouse): the head should land on the billet (measured 2 cm off), sparks from it, the ring with it. Is
+   the stroke too quick or stiff? The arm goes from half raised down in 0.09 s.
+4. **The quench** at the trough (20.4, 18.4): the billet in the right hand's tongs at the water, a puff of steam. The puff is
+   plain fading squares; it may want a better one.
+5. **The view**: it swings to look north from the yard's open side. Does the roof's edge, a post or the smith's own shop get
+   between? In first person it goes to third for the work and back after.
+6. **The panel** at 1920x1080 and 2560x1080, keys and pad: readable over the glow, not over his hands.
+7. **The smith himself** hammers at the same anvil by day (he is at the inn by 18:00), from its west side. Two at one anvil may
+   look like smith and striker, or like a muddle. Not solved here; say which.
+8. The order page of the card, and the row with a piece that is ready.
+
+Owner (P146): does he like the forge game: the speed of the swing, five blows, the heat in words only?
+
+### One more craft: what it needs (not built)
+
+The nearest is **weaving**: `EnchantingReservedCrafts.craft_reserved_item` ("weaving": fibre, pattern, product, quality) makes a
+real ledger item, more ready than the tannery sim (12-month pits, no goods in the walked purse). But it takes no materials,
+no time and no place, and its cloaks cannot be worn (`weave.travel_cloak` is not in GearCatalog) or sold to a craft buyer.
+A true station needs: fibre taken from the purse (the `cloth` good, or a new wool or flax good with a price: the money
+lane's word), a buyer with StationCraft's bounds, a wearable product row, and a loom model (none in `voxel_props.json`).
+With those it is one row each in `STATION_SPECS`, `RECIPES`, `MATERIALS`, `SUPPLY`, `REHOSTS` and `ValleyGroundedProps.SPECS`.

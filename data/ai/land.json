@@ -28,8 +28,8 @@
     "rent_cp": 20, "rent_days": 90, "biome": "temperate_meadow",
     "till_min": 60, "till_stamina": 25, "plant_min": 30, "water_min": 15, "harvest_min": 45, "harvest_stamina": 15,
     "seed_cp": {"wheat": 4, "turnip": 3, "barley": 4, "flax": 6, "winter_rye": 4, "moonherb": 10},
-    "goods": {"grain": "grain", "food": "grain", "cloth": "cloth", "reagent": "luxury"}, "per_measure": {"luxury": 5},
-    "doc": "Crops, their seasons, growth and yield are FarmingFishingSim's (game/livelihoods/farming_fishing.gd); the strip is the slot's plot `strip`. A harvest goes into the purse's goods as the crop's market good (goods); a luxury's measure is several bunches (per_measure), at least one a harvest."
+    "goods": {"grain": "grain", "food": "grain", "cloth": "cloth", "reagent": "luxury"}, "per_measure": {"luxury": 12, "cloth": 5},
+    "doc": "Crops, their seasons, growth and yield are FarmingFishingSim's (game/livelihoods/farming_fishing.gd); the strip is the slot's plot `strip`. A harvest goes into the purse's goods as the crop's market good (goods); a measure of luxury or a bolt of cloth is several bunches (per_measure); what is over is kept in the barn for the next harvest (the slot's `bunches`), so ten days of the strip never pay twice ten shifts at the forge (test_w_no_money_loop NL12)."
   },
   "fishing": {
     "cast_min": 20, "cast_stamina": 6, "water_body": "river", "biome": "temperate_meadow",
@@ -57,23 +57,27 @@
     "doc": "Lane N weave: eating from your own goods through the land's eat path (the livelihoods' eat op, which player.needs = full takes off hunger): a measure of grain at the field, eggs, milk or meat at the pen."
   },
   "market": {
-    "glut_step_bp": 500, "glut_max_bp": 5000, "glut_keep_per_day": 0.8, "glut_ease_min_bp": 150, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 2000, "purse_step_cp": 160,
-    "glut_step_bp_by_good": {"luxury": 1500},
-    "glut_max_bp_by_good": {"luxury": 6000},
-    "glut_keep_per_day_by_good": {"luxury": 0.5},
+    "glut_step_bp": 500, "glut_max_bp": 5000, "glut_keep_per_day": 0.8, "glut_ease_min_bp": 150, "decay_per_day": 0.5, "notice_at_bp": 1200, "purse_mean_cp": 1000, "purse_step_cp": 160,
+    "glut_step_bp_by_good": {"luxury": 2400, "tools_weapons": 1700, "iron": 1000, "cloth": 900, "meat_fish": 600, "stone": 600, "timber": 450},
+    "glut_max_bp_by_good": {"luxury": 9000, "tools_weapons": 9000, "iron": 9000, "cloth": 9000, "timber": 9000},
+    "glut_keep_per_day_by_good": {"luxury": 0.5, "tools_weapons": 0.5, "iron": 0.5, "cloth": 0.5, "timber": 0.5},
     "dearth_step_bp": 300,
     "dearth_max_bp": 3000,
-    "dearth_step_bp_by_good": {"luxury": 1800,
+    "dearth_step_bp_by_good": {"luxury": 1800, "tools_weapons": 1000,
       "grain": 500},
-    "dearth_max_bp_by_good": {"luxury": 6000,
+    "dearth_max_bp_by_good": {"luxury": 6000, "tools_weapons": 6000,
       "grain": 10000},
     "day_stock_goods": ["grain"],
     "short_at_bp": 15000,
     "short_glut_step_bp": 1500,
     "short_glut_max_bp": 8000,
+    "chronicle_units": {"grain": 50, "meat_fish": 50, "timber": 40, "stone": 12, "iron": 4, "tools_weapons": 6, "cloth": 20, "luxury": 2},
+    "own_trade": {"sold": "cheaper since you sold yours here", "bought": "dearer since you bought it up"},
+    "doc_chronicle_units": "Cloud W: how much of the Chronicle's own stock one measure at a market is (ValleyTradeFlow sends every trade there as the player's command). Wares: about a fiftieth of what a town of two thousand uses in a month, so a load of sixteen is felt in a small town's own price for weeks and hardly in a city's. Food: the fiftieth of a stock the stalls show.",
     "doc_day_stock": "Cloud W (QA 2026-12-23, the burnt granary): a stall sells a day_stock good until its dearth is full (grain: 10000 / 500 = 20 measures), then no more that day; half comes back each dawn with the dearth. A town in want (the board's price at short_at_bp of the base or more) pays its price for the first measures only: each one sold there lowers it by short_glut_step_bp, down to short_glut_max_bp under it. Buying grain for a town in want is not limited (the relief of a famine).",
     "doc_dearth": "Cloud W (AUDIT_2 #3, the luxury run): each unit the player buys makes the good dearer at that town's stalls by dearth_step_bp (a negative glut, at most dearth_max_bp above the board's mean); it eases by decay_per_day like a glut. Luxury is a thin market: its steps are larger, so carrying it between towns pays about twice a day's work, not five times.",
-    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). Units sold together each lower the price for the next. Of a glut, glut_keep_per_day is left the next day (it falls by at least glut_ease_min_bp), so the same goods brought day after day pay less and less, down to about half, while another trade's goods still fetch their price; left alone, the price comes back to the board's mean over a week or two (luxury, a trader's thin market, halves each day: glut_keep_per_day_by_good). The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
+    "doc_lots": "Cloud W (docs/cloud/w/MONEY_IN.md): each unit of a lot goes at its own price: a buyer pays the price before his unit is gone, a seller gets the one it leaves, at the country's stalls too (ValleyLand.unit_bp). A dear good's glut steps are large, so that one cart of any good brings at most about two honest days; the town's own prices still differ as they did. Loosen a step or the purse and test_w_no_money_loop says so.",
+    "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). Units sold together each lower the price for the next (doc_lots). Of a glut, glut_keep_per_day is left the next day (it falls by at least glut_ease_min_bp), so the same goods brought day after day pay less and less, down to about half, while another trade's goods still fetch their price; left alone, the price comes back to the board's mean over a week or two (a trader's thin wares, luxury, tools, iron, cloth and carted timber, halve each day: glut_keep_per_day_by_good). The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
   },
   "orders": {
     "first_after_days": 2, "gap_days": 2, "recent": 5, "open_days": 6, "pay_over_bp": 500, "thanks_after_days": 3, "thanks_keep_days": 12, "reach_m": 6.0,
@@ -143,6 +147,8 @@
     "short": "Your purse holds %d copper; that costs %d.",
     "spoilt": "A fish in your creel has gone off. You throw it out.",
     "glut": "%s is cheap at Belorgard's market today: the stalls are full of it.",
+    "field_kept": "You bring in %d of %s and hang it in the barn. A measure for the market takes %d; you have %d.",
+    "field_over": " %d bunches hang over in the barn for the next time.",
     "glut_hint": "The stalls are full of it. It fetches more if you leave it be some days, or bring something else.",
     "buyer_glut": "\"%s again? Half the square is selling it today. It is %d each now, and I will not go higher until the stalls clear.\"",
     "recovered": "The market has taken up the slack: %s fetches its price again."
