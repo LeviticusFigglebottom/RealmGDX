@@ -96,6 +96,7 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0) -> void:
 		for id2: Variant in ids:
 			if (moods.get("fey_in", []) as Array).has(String(id2)):
 				seen[String(((data["biomes"] as Dictionary).get(String(id2), {}) as Dictionary).get("fey_tree", "blossom"))] = true
+				seen["giant_cap_teal"] = true
 			if (moods.get("stark_in", []) as Array).has(String(id2)):
 				seen["oak_dead"] = true
 				seen["charred_snag"] = true
@@ -338,7 +339,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			var md := nature.mood(x, z)
 			var mu := _h2(gi, gj, s + 507)
 			if mu < md.x * 0.55 and (moods.get("fey_in", []) as Array).has(bid):
-				v = String(e.get("fey_tree", "blossom"))
+				v = String(e.get("fey_tree", "blossom")) if mu < md.x * 0.47 else "giant_cap_teal"
 			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
 				v = "oak_dead" if mu < md.y * 0.42 else "charred_snag"
 		return [v, true] if v != "" else [""]

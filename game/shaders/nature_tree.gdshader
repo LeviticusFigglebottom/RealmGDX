@@ -35,6 +35,7 @@ varying float kind;
 varying float leafy;
 varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float cleared;                       // 0 a whole leaf .. 1 none
+varying vec4 snow_on;                        // the snow a face carries: its colour, how much
 varying flat float hold;                     // how far a leaf holds out: gone where `cleared` is over it
 
 #include "res://shaders/canopy_cut.gdshaderinc"
@@ -153,13 +154,15 @@ void vertex() {
 	} else if (kind > 2.5) {
 		cc *= 0.86 + 0.28 * h1;
 	}
+	snow_on = vec4(0.0);
 	if (snowy && region_look) {
-		// Snow lies on what looks up: whole boughs where the ground is white, a leaf here and there where it is patchy.
+		// Snow lies on what looks up: most boughs where the ground is white, a leaf here and there where it is patchy, less in under the crown.
 		vec4 sn = snow_here(org);
 		if (sn.a > 0.01) {
 			float up_k = smoothstep(0.05, 0.55, normalize(mat3(MODEL_MATRIX) * NORMAL).y);
-			float held = leafy > 0.5 ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 1.1) : sn.a * 0.8;
-			cc = mix(cc, sn.rgb * 0.96, up_k * held);
+			bool own = dot(UV2, UV2) > 1e-6;               // a far tree's sides are no single leaves
+			float held = leafy > 0.5 && own ? smoothstep(hold - 0.15, hold + 0.05, sn.a * 0.92) * smoothstep(0.15, 0.65, openness) : sn.a * (own ? 0.8 : 0.62);
+			snow_on = vec4(sn.rgb * 0.96, up_k * held);
 		}
 	}
 	COLOR.rgb = cc;
@@ -174,6 +177,12 @@ void fragment() {
 		if (leaf ? max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, true)) > hold : cleared > canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01) {
 			discard;
 		}
+	}
+	if (snow_on.a > 0.003) {
+		// From below a bough is dark: snow only on the side that looks up.
+		vec3 face = normalize(cross(dFdx(world_pos), dFdy(world_pos)));
+		face *= sign(dot(face, CAMERA_POSITION_WORLD - world_pos));
+		shade_c = mix(shade_c, snow_on.rgb, snow_on.a * smoothstep(-0.02, 0.22, face.y));
 	}
 	ALBEDO = shade_c * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;

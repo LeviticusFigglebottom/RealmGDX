@@ -596,6 +596,7 @@ func _spire() -> void:
 	var girth := 0.12 + h * 0.013
 	var taper := num("taper", 1.0)
 	var snow := num("snow", 0.0) if has("snow") else 0.0
+	var gaps := num("gaps", 0.0)                         # how thin the lowest whorls have grown
 	tiers = maxi(tiers, int((h - bole) / 0.40))          # no gaps: a frond hides the root of the one above
 	w = maxf(w, h * 0.17 if taper > 0.7 else h * 0.075)
 	stream(50)
@@ -631,6 +632,8 @@ func _spire() -> void:
 		var turn := r() * TAU
 		var lit := lerpf(0.80, 1.14, t)
 		for k in nf:
+			if gaps > 0.0 and r() < gaps * (1.0 - t * 1.7):
+				continue
 			var a := turn + TAU * (float(k) + rr(-0.25, 0.25)) / float(nf)
 			var u := Vector3(cos(a), 0, sin(a))
 			var side := Vector3(-u.z, 0, u.x)
