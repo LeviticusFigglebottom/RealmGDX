@@ -51,8 +51,8 @@ On these two runs 11 of 39 and 14 of 48 walks were finished by stepping the body
 ## For the PC to look at (no frames were taken here)
 
 Seed 11, old_empire. Everything stands by `StandIns`, so only with a display.
-1. Day two, 07:10, west road (-46, 3): oil on the stones, a lantern prop. The same after 20:00: **there is no light on the hill to
-   see yet.** The words say one; it needs a small far light at the place, blinking (the barrow, about (-220, -166)).
+1. Day two, west road (-46, 3), after 20:00, looking north-west: the light at the barrow (about (-220, -166)), on for 12 s, dark
+   for 10 (`beacon` in the data: colour, size, reach). Is it seen from the road, and does it look like a lamp? By day: oil, a lantern prop.
 2. The barrow (-220, -166) at 18:50 and after dark: the old woman, the lamp between her feet.
 3. Day three, the town green (-3, -3), 07:20: the one who tells of it, and whether she stands clear of passers-by.
 4. Seed 13: Gallows hill, the child in front of the sleeping soldier. **The soldier has no body**: a person lying under a cloak.
@@ -61,5 +61,5 @@ Seed 11, old_empire. Everything stands by `StandIns`, so only with a display.
 ## Not proved
 
 - Lapsing after days left alone, and the dangers an end leaves on the road, are proved by rules only, not walked.
-- The Dog in the Wire was played to "walk on" only; its place was not visited in a played run. The other three were.
+- Each thread was played through its place at least once (the dog on seed 5, freed by the call), but not every one of the 16 ends.
 - Other worlds than old_empire, and `REALM_REGION=1`, were not played.

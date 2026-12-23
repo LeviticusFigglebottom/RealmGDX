@@ -26,6 +26,7 @@ var _card: InteractionCardPresenter = null
 var _open: Dictionary = {}          # {id, later: bool} of the card that is up
 var _bodies: StandIns = null
 var _body_key := ""
+var _beacon: Node3D = null          # the light at the place a thread leads to (its data's "beacon")
 
 
 # ------------------------------------------------------------------ readers
@@ -172,6 +173,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_begin(lv, st)
 		_watch(lv, st)
 	_sync_bodies(lv, st)
+	_sync_beacon(lv, st)
 
 
 ## Nothing new while something else has him: an encounter on the road, an open card, a great story taken up today.
@@ -738,3 +740,48 @@ func _sync_bodies(lv: Node, st: Dictionary) -> void:
 			_bodies.beast(String(stand["beast"]), StandIns.low_ground(w, bp), face)
 		if stand.has("prop"):
 			_bodies.prop(String(stand["prop"]), StandIns.low_ground(w, at, 0.2), face)
+
+
+## A thread with a "beacon" shows its light at the place from the moment it is offered until it ends, after dark: a flame with
+## its small pool of light, and a spark of one size on the screen, so that it is seen from the road. It burns, and goes dark
+## while one counts to ten. The nodes are made without a display too (the test asks for them); nothing else reads them.
+func _sync_beacon(lv: Node, st: Dictionary) -> void:
+	var l := live(lv) if at_home(lv, st) else {}
+	var b: Dictionary = OnwardThreads.thread(String(l["id"])).get("beacon", {}) if not l.is_empty() else {}
+	if b.is_empty() or not night(lv):
+		if _beacon != null and is_instance_valid(_beacon):
+			_beacon.queue_free()
+		_beacon = null
+		return
+	var at := _v3(lv, l["run"]["spot"]) + Vector3(0.0, float(b.get("height", 0.9)), 0.0)
+	if _beacon == null or not is_instance_valid(_beacon):
+		_beacon = _make_beacon(b)
+		lv.add_child(_beacon)
+	_beacon.global_position = at
+	var on := float(b.get("on_s", 12.0))
+	_beacon.visible = fmod(Time.get_ticks_msec() / 1000.0, on + float(b.get("off_s", 10.0))) < on
+
+
+static func _make_beacon(b: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "OnwardBeacon"
+	var hue := Color(String(b.get("color", "#ffb45a")))
+	var lamp := OmniLight3D.new()
+	lamp.light_color = hue
+	lamp.omni_range = float(b.get("range", 11.0))
+	lamp.light_energy = float(b.get("energy", 2.2))
+	root.add_child(lamp)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = hue
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.fixed_size = true                                  # the same on the screen from the road as from beside it
+	mat.disable_fog = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * float(b.get("spark", 0.008))
+	quad.material = mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = quad
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	return root

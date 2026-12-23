@@ -13,6 +13,7 @@ extends SceneTree
 ##   OJ9  F5 and F9 after the end: it stays ended, nothing is paid twice
 ##   OJ10 no card told a tag, a doubled article or an unfilled word; planted: a brace is caught
 ##   OJ11 no SCRIPT ERROR
+##   OJ12 the lamp on the hill (seed 11's first thread) burns after dark only, goes dark and comes back, at its place
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_onward_journey.gd   (a few minutes)
 
@@ -120,6 +121,8 @@ func _run() -> void:
 		"spoiled %s, %.2f m off%s" % [spoiled, o.on().spot_now(p.v).distance_to(spot), "" if after == before else "\n    was " + before + "\n    is  " + after])
 
 	var dusk: bool = await o.wait_for_dusk()
+	var dark := await _beacon_after_dark(id)
+	_gate("OJ12", dark == "", "a thread that promises a light on the hill shows one, after dark only, at the place it leads to", dark)
 	var c0 := _count()
 	var m: Dictionary = await o.meet([])
 	var run: Dictionary = o.st()["runs"][id]
@@ -170,6 +173,29 @@ func _run() -> void:
 	_gate("OJ10", slips.is_empty() and PC.slip("Here is {nobody}.") != "", "no slip in the words", str(slips.slice(0, 3)))
 	_gate("OJ11", p.trap.count == 0, "no SCRIPT ERROR", str(p.trap.lines.slice(0, 5)))
 	await _end()
+
+
+## Waits by the road for the dark (the clock runs) and looks for the light. "" when it is as the thread's data says.
+func _beacon_after_dark(id: String) -> String:
+	var wants := OnwardThreads.thread(id).has("beacon")
+	if not wants:
+		return ""
+	if not ValleyOnward.night(p.v) and p.v.get_node_or_null("OnwardBeacon") != null:
+		return "it burns by day"
+	for _i in 60:
+		if ValleyOnward.night(p.v):
+			break
+		await p.idle(3.0)
+	await p.idle(1.5)
+	var b := p.v.get_node_or_null("OnwardBeacon") as Node3D
+	if not ValleyOnward.night(p.v) or b == null:
+		return "night %s, light %s" % [ValleyOnward.night(p.v), b != null]
+	var at: Vector3 = o.on().spot_now(p.v)
+	var seen := {}
+	for _i in 26:
+		seen[b.visible] = true
+		await p.idle(1.0)
+	return "" if b.global_position.distance_to(at) < 2.0 and seen.size() == 2 else "%.1f m off, seen %s" % [b.global_position.distance_to(at), str(seen)]
 
 
 func run_of(id: String) -> Dictionary:

@@ -284,6 +284,7 @@
         "son": ["Corin", "Aldo", "Matthy", "Evan"]
       },
       "high": 5.0,
+      "beacon": {"color": "#ffb45a", "height": 0.9, "range": 11.0, "energy": 2.2, "spark": 0.008, "on_s": 12.0, "off_s": 10.0},
       "place": ["grave", "wonder", "ruin", "shrine", "haunt", "bridge", "spring", "work", "dweller"],
       "tease": "And there's a light on the high ground again, out past {road}. Ask anyone who can't sleep.",
       "start": {
