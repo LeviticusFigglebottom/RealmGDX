@@ -2,6 +2,7 @@
 - branch: claude/prod-weapons-saddle-alone @ 056f638a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 9 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs, 244 objects in 2 runs, 366 objects in 2 runs, 632 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+- **All suites green. The planted run (launcher.gd without `_inn_build`) is green too, orphans=0, 47 of 47: in one run the ORPHANS row did not catch the plant.** As you wrote, it can only be red if the inn is still being built when the program ends, and here it seems to have been done by then. So this run does not prove the repair, nor speak against it. To make the row sure, the test would have to end while `_inn_build` is set.
 - `test_valley_economy` does not exist on this branch; the nearest, `test_ws7_economy`, was run.
 
 test_valley_saddle, every line:
