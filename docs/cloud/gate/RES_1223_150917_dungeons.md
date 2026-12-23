@@ -1,4 +1,4 @@
-# Result 1223_150917_dungeons (part, 22 to come, 17:02 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 22 to come, 17:03 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -126,5 +126,9 @@ byhand_pure is the test as pushed with REALM_PZ_PURE=1 (PH0 to PH5). PH6 runs on
 
 
 op_lint: 0 open operators. **test_near_things: 4 of 4 green. With `--plant=tube` only NT1 goes red; NT3, which the request wants red too, stays green** (the head of the test names NT1 alone).
+
+**The roofs are closed:** test_site_closed with seeds=6 is green in the four parts done (barrow to siege_tunnel, 20 kinds; beast_nest, cave, dragon_roost, fey_hollow, lair, sewer and the hand-made borrowed_supper among them, all open on fddef41d); the last five kinds still run. test_tight_camera, test_vault_interior_cut green.
+
+**test_site_puzzles_by_hand: last_shift cannot be finished.** On level 0 the scales `pz1` (counterweight_scales, room L0R04) want `weight1`, and nobody can get to it: "not to be got at: L0 pz1/weight1 (27 places near it)". So lock3 stays shut and room L0R06 is never seen. borrowed_supper, drowned_choir and house_that_counts are played to the end.
 
 
