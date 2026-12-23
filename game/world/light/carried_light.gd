@@ -1,0 +1,168 @@
+class_name CarriedLight
+extends Node3D
+## The light a hero carries in his off hand: it burns down, it lights his way, and the world's LightHere knows it (so foes
+## see him by it). One node to a scene, for every player's body; the item is the ledger's (off_hand), its fuel is the item's
+## own wear, so it is saved with him. What a light can do stands with the thing in items.json: `light` {reach_m, strength,
+## burn_s, energy, color, belt (it burns on at the belt when both hands hold a weapon), fuel (the thing that fills it again;
+## without one it is used up)}.
+## The hand's pose and the body of the torch are the weapons' lane's; `flame_at` is where the flame stands.
+
+const HOLD := Vector3(-0.42, 1.45, 0.45)    # from the feet, in the body's own axes: the left hand held up and forward
+const BELT := Vector3(-0.24, 0.95, 0.12)
+const BELT_REACH := 0.75
+
+signal burned_out(slot: int, base_id: String, next: bool)
+
+var host: Node                              # LivingValley
+var _lamps: Dictionary = {}                 # slot -> OmniLight3D
+var _spent: Dictionary = {}                 # item id -> seconds burned since its last hit of wear
+var _t := 0.0
+var burn_k := 1.0                           # how fast it burns (tests plant 0)
+var _held_out := {}                         # slot -> true: he has been told that both his hands are full
+
+
+func bind(p_host: Node) -> CarriedLight:
+	host = p_host
+	name = "CarriedLight"
+	return self
+
+
+static func row_of(it: ItemModel) -> Dictionary:
+	return GearCatalog.thing_row(it.base_id).get("light", {}) if it != null else {}
+
+
+## The light burning in slot `gear`'s off hand now: {item, row, belt}, or {}.
+static func burning(gear: PlayerGear) -> Dictionary:
+	if gear == null or not gear.active():
+		return {}
+	var it := gear.worn("off_hand")
+	var row := row_of(it)
+	if row.is_empty() or String(it.condition.get("state", "sound")) == "broken":
+		return {}
+	var hand := gear.in_hand()
+	var both := hand != null and GearCatalog.hands_of(hand) == 2
+	if both and not bool(row.get("belt", false)):
+		return {}                                       # both hands hold the weapon: the torch is stamped out till he has one free
+	return {item = it, row = row, belt = both}
+
+
+## Where the flame stands, for a body.
+static func flame_at(actor: RigActor, belt := false) -> Vector3:
+	return actor.global_position + actor.global_basis.orthonormalized() * (BELT if belt else HOLD)
+
+
+func _here() -> LightHere:
+	var w: Variant = host.get(&"world") if is_instance_valid(host) else null
+	return (w as ValleyWorld).light_here if w is ValleyWorld and is_instance_valid(w) else null
+
+
+func _physics_process(dt: float) -> void:
+	var here := _here()
+	if here == null:
+		return
+	_t += dt
+	var seen := {}
+	for a: RigActor in (host.get(&"world") as ValleyWorld).players:
+		if a == null or not is_instance_valid(a) or a.slot < 0 or seen.has(a.slot):
+			continue
+		seen[a.slot] = true
+		step(a, PlayerGear.of(host.get(&"session"), a.slot), here, dt)
+	for s: int in _lamps.keys():
+		if not seen.has(s):
+			_out(s, here)
+
+
+## One body's light for `dt` seconds.
+func step(a: RigActor, gear: PlayerGear, here: LightHere, dt: float) -> void:
+	var b := burning(gear)
+	_full_hands(a.slot, gear, b.is_empty())
+	if b.is_empty() or a.is_down() or a.is_swimming:
+		_out(a.slot, here)
+		return
+	var row: Dictionary = b.row
+	var it: ItemModel = b.item
+	var reach := float(row.get("reach_m", 7.0)) * (BELT_REACH if bool(b.belt) else 1.0)
+	var left := float(it.condition.get("durability_hits", 1)) / maxf(1.0, float(it.condition.get("max_durability_hits", 1)))
+	var low := clampf(left / 0.12, 0.45, 1.0)            # the last eighth of it sinks: he is warned by the light itself
+	var at := flame_at(a, bool(b.belt))
+	here.carry(a.slot, at, reach * low, float(row.get("strength", 1.0)))
+	var lamp := _lamps.get(a.slot, null) as OmniLight3D
+	if lamp == null:
+		lamp = OmniLight3D.new()
+		lamp.name = "Carried_%d" % a.slot
+		lamp.omni_attenuation = 1.3
+		lamp.light_specular = 0.3
+		add_child(lamp)
+		_lamps[a.slot] = lamp
+	lamp.light_color = Color.html(String(row.get("color", "ff9446")))
+	lamp.omni_range = reach * 1.25 * low
+	lamp.light_energy = float(row.get("energy", 2.4)) * low * (1.0 + 0.08 * sin(_t * 9.3 + a.slot) + 0.05 * sin(_t * 17.9))
+	lamp.global_position = at
+	_burn(a.slot, gear, it, row, dt)
+
+
+func _full_hands(slot: int, gear: PlayerGear, dark: bool) -> void:
+	var it := gear.worn("off_hand") if dark and gear != null and gear.active() else null
+	if it == null or row_of(it).is_empty() or String(it.condition.get("state", "sound")) == "broken":
+		_held_out.erase(slot)
+	elif not _held_out.has(slot):
+		_held_out[slot] = true
+		_say(slot, "Both your hands are full: the torch is out.")
+
+
+func _burn(slot: int, gear: PlayerGear, it: ItemModel, row: Dictionary, dt: float) -> void:
+	var hit_s := float(row.get("burn_s", 420.0)) / maxf(1.0, float(it.condition.get("max_durability_hits", 1)))
+	var s := float(_spent.get(it.item_id, 0.0)) + dt * burn_k
+	var hits := floori(s / hit_s)
+	_spent[it.item_id] = s - hits * hit_s
+	if hits <= 0:
+		return
+	var r := gear.ledger.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": hits, "durability_scale": 1.0})
+	if String(r.get("state", "")) != "broken":
+		return
+	_spent.erase(it.item_id)
+	var fuel := String(row.get("fuel", ""))
+	var next: ItemModel = null
+	for o: ItemModel in gear.ledger.list_items(slot):
+		if o.item_id != it.item_id and gear.slot_of(o.item_id) == "" and o.base_id == ("kit." + fuel if fuel != "" else it.base_id) \
+				and String(o.condition.get("state", "sound")) != "broken" and not gear.ledger.is_away(slot, o.item_id):
+			next = o
+			break
+	if fuel != "":
+		if next != null:
+			gear.ledger.submit_command(slot, "repair_item", {"item_id": it.item_id})
+			_use_up(slot, gear, next)
+		_say(slot, "The candle in your lantern is burned down. You set another in it." if next != null else "The candle in your lantern is burned down, and you have no other.")
+	else:
+		var cell := gear.quick_cell_of(it.item_id)
+		gear.unequip("off_hand")
+		_use_up(slot, gear, it)
+		if next != null:
+			gear.equip(next.item_id, "off_hand")
+			if cell != 0:
+				gear.set_quick(cell, {"kind": "item", "item_id": next.item_id})
+		_say(slot, "Your torch is burned down. You light the next from its last flame." if next != null else "Your torch is burned down. You have no other.")
+	burned_out.emit(slot, it.base_id, next != null)
+
+
+func _use_up(slot: int, gear: PlayerGear, it: ItemModel) -> void:
+	if gear.submit.is_valid():
+		gear.submit.call(&"consume_item", {"item_id": it.item_id})
+	else:
+		gear.ledger.remove_item(slot, it.item_id)
+
+
+func _out(slot: int, here: LightHere) -> void:
+	here.put_out(slot)
+	var lamp: Variant = _lamps.get(slot, null)
+	if lamp is OmniLight3D and is_instance_valid(lamp):
+		(lamp as OmniLight3D).queue_free()
+	_lamps.erase(slot)
+
+
+func _say(slot: int, line: String) -> void:
+	if not is_instance_valid(host) or slot != int(host.get(&"local_slot")):
+		return
+	var h: Variant = host.get(&"hud")
+	if h is Object and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
+		(h as Object).call(&"show_toast", line)
