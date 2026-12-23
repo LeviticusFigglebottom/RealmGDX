@@ -1,4 +1,4 @@
-# Result 1222_201004_homeland (part; the named suites done, 20:57 UTC, by GT3)
+# Result 1222_201004_homeland (final for GT3's share, 23:56 UTC, by GT3)
 - branch: claude/prod-home-land @ bf8dbfa4 (on trial-s4b b0ed0215); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, 3 other jobs beside; SCRIPT ERROR 0
 - core: the 5 Python checks are green; shared with GT4, see the end
 
@@ -78,4 +78,6 @@ SUMMARY: 20/21 PASS, 1 FAIL
 | test_valley_mounts PERF | 198 us (limit 100) | PASS, 86.4 us | load |
 | test_hamlet_resident_lod | ratio 17.6 (limit 16) | PASS, 11.1 and 11.7 | load; trial-s4b alone 12.4 12.9 10.3 |
 | test_ai_round_three R3-PERF-02 | p95 4.5 ms (limit 4) | not repeated | known, red on every tree here, the base too |
-| test_valley_site_dungeon_mount SM14 | 1911 and 706 ms, red twice | to come after 220425_dungeons, base too | open |
+| test_valley_site_dungeon_mount SM14 | 1911 and 706 ms, red twice | PASS here and on the base b0ed0215, 43 and 39 ms (the order of the two not kept) | load: what is built ahead is not ready in time when four jobs share four cores; a slow PC may feel it |
+
+**In short: no red here belongs to this branch by these suites.** One thing they did not cover: GT4 found P6B-08 (the staff's bolt and wolf 2, test_overhaul_p6b_live_combat) red since the merge of this branch, see STATUS_GT4 23:02 UTC.

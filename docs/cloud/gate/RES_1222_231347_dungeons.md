@@ -1,4 +1,4 @@
-# Result 1222_231347_dungeons (final, 23:52 UTC, by GT3): 9 of 11 suites green, test_home_land red, valley_mounts a time
+# Result 1222_231347_dungeons (final, 23:52 UTC, by GT3): 10 of 11 suites green (valley_mounts when alone), test_home_land red
 - branch: claude/prod-dungeon-ends @ d934385a; 13 runs, up to 3 other jobs beside, own XDG_DATA_HOME
 
 **test_home_land will print script errors on this commit too (read from the code, the run follows):** `_in_the_mouth` makes the lambda `on`, which captures `w` by value, the first world. The loop closes that journey and opens another; `w = lv.world` afterwards does not reach the lambda. From the second spot ("at its wall") on, `on.call()` reads `barrow_pos` of a freed world (272955ec: test_home_land.gd:112, called from 116, 144 and 145). Taking `var mouth := w.barrow_pos` once before the lambda and using that in it would cure it; the place is the same in every load.
@@ -12,7 +12,7 @@ FAIL the old save: its own ground but for the barrow's stair: without the stair 
 - The 24 cells beside the stair's box and 1 of 8 steps are as on 272955ec.
 - test_home_land's end (806 s): `saved on the passage's floor: the hero stands on the stair (0.31 m over it, 0.01 m from its middle, 0.69 m from where he was)` is measured before the lambda breaks, so it counts: 0.31 m where 0.15 is allowed. Together with "1 of 8 steps" it says that the ground's steps do not lie at their pads' heights where the test measures them. The three script errors and the two reds after it (`at its wall`, `what he laid down`) are the lambda's, as written above.
 - The plants of test_home_land: `cell` is seen (25 cells outside, not 24), `stay` too (1.00 m over the stair where it is 0.31 without it, and what he laid down 10.0 high at z 137.5). Both only by numbers, as the check is red without them. `a horse left in the passage stands before the arch (136.00 m out)` is red in all three runs and uses the same lambda.
-- test_valley_mounts: PERF alone (159.9 us with 3 jobs beside, limit 100); it is being repeated with nothing beside it.
+- test_valley_mounts: PERF alone (159.9 us with 3 jobs beside, limit 100); alone it passes with 87.0 us.
 
 ## Every run on d934385a (23:49 UTC, 13 of 13; a plant must be red)
 | run | verdict | seconds | what is red |
@@ -32,3 +32,9 @@ FAIL the old save: its own ground but for the barrow's stair: without the stair 
 | test_home_land, plant=stay | red, as it must be | 849 | FAIL the old save: its own ground but for the barrow's stair: without the stair b14cbf9f30d9b383 (was 2b7e99e4c1439093), 264 cells cut in [P: (-15.5, 136.25), S: (3.0, 5.5)], 24 changed outside it [(-15.375, 136.125), (-15.125, 13 <br> FAIL saved again and loaded: its own ground but for the barrow's stair: without the stair b14cbf9f30d9b383 (was 2b7e99e4c1439093), 264 cells cut in [P: (-15.5, 136.25), S: (3.0, 5.5)], 24 changed outside it [(-15.375, 136.125), (- <br> FAIL saved on the passage's floor: the hero stands on the stair (1.00 m over it, 0.00 m from its middle, 0.00 m from where he was) <br> FAIL and what he laid down lies on the step in his reach ((-14.0, 10.0, 137.5)) <br> FAIL saved at its wall: the hero stands on the stair (-3.27 m over it, 14.00 m from its middle, 0.02 m from where he was) <br> FAIL and what he laid down lies on the step in his reach ((0.0, 0.0, 0.0)) <br> FAIL a horse left in the passage stands before the arch (136.00 m out) |
 
 SCRIPT ERROR 9
+
+## 00:05 UTC, beyond the request: test_valley_site_dungeon_mount on d934385a, alone on the box: 20/21, SM2 red
+```
+[FAIL] SM2 at the entry the key is the way out (prompt '[E] Climb back up', out at (8184.634, 1.508895, 533.0581))
+```
+- The words stand there, but after the key he is still below: that place is in the dungeon's space. On 924cbb6b the same check brought him out at (-880.0, 53.0, 70.05). One run so far; it is repeated twice here and once on 924cbb6b.
