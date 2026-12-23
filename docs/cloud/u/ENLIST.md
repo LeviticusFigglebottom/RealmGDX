@@ -78,23 +78,69 @@ Shared files touched, each by a few lines:
 ## Tests
 
 - `res://tests/war/test_service_rules.gd`: 15 checks, seconds.
-- `res://tests/war/test_enlist_journey.gd`: five journeys; `U_ENLIST_ONLY=serve|field|peace|walk|absent` runs one.
+- `res://tests/war/test_enlist_journey.gd`: seven journeys; `U_ENLIST_ONLY=serve|field|miss|fell|peace|walk|absent`
+  runs one. All of them: about 25 minutes on a shared 4-core box; one: 3 to 7.
 
-RESULTS
+| Journey | World | Played | Checks |
+| --- | --- | --- | --- |
+| SERVE | A Land at War, seed 7 | terms, sign, F5/F9, the drum, the march, F5/F9 on the road, the sally, pay, file-leader, two men and a shout | 21/21 (one more when he falls) |
+| FIELD | seed 2, a foreign banner | the field of two hosts; he runs: a deserter, wanted; serves on; stands in the next field and is paid | 17/17 |
+| MISS | seed 7 | two drums not answered: a fine, then desertion | 9/9 |
+| FELL | seed 7 | brought down in the line: no desertion, paid, a day at the inn | 7/7 |
+| PEACE | The Open World, seed 11 | roll, pay, a full term, the discharge | 12/12 |
+| WALK | seed 11 | walks out, the guard's warrant, F5/F9, the fine, the treasury 25830 to 25837 | 11/11 |
+| ABSENT | seed 11 | never answers the roll: warned, struck off | 6/6 |
+
+The last run of all seven together was 83/85. Both failures were the test's own guesses about a fight that is not the same every
+run: STAND took a purse robbed after a fall for no pay, and FELL took a field lost before he was brought down for the end of
+its try. Both were corrected (the pay must now be named on the card; FELL answers up to four drums) and those two journeys run
+again alone: 17/17 and 7/7. The seven were not run together once more after that.
+
+Once, on a box running three Godots, SERVE stood still for 25 minutes at the inn after a fall and was ended by its time limit. The cause
+was not found and it did not come back (FELL plays the same stretch). The test now names what the inn answered if it does.
+
+Also run: `test_war_campaign_journey` MARCH 22/22 (the campaign's changed lines), `test_z_belorgard_fit` 9/9 (the post is a
+key owner), `test_journey_experiences` 9/9, `tools/ci/data_tools_ci.sh` 86/86. Setup that is not a player act: only
+WALK, when the purse is short of the fine (it was not).
 
 ## Planted faults
 
-FAULTS
+Each put in by hand, run, and taken out again.
+
+| Fault | Caught by |
+| --- | --- |
+| The fine no longer above the bounty | unit DESERT (2) |
+| Kills above WarTip's cap counted | unit LINE |
+| Entity ids saved as plain numbers | unit SAVE |
+| Rank without battles | unit LINE |
+| Wages past the term's end | unit PAY |
+| Desertion leaves no deed | WALK: wanted, WATCH |
+| The fine never reaches the treasury | WALK: AMEND |
+| Pay handed over but still owed | PEACE: ROLL (2) |
+| No bound on absence; the warning repeated | ABSENT (2) |
+| The terms' desertion line without its price in copper | TERMS |
+| The second missed drum forgiven | MISS (2) |
+| Leaving the field not seen | FIELD (4), AMEND, STAND |
+| No men join the file-leader | SERVE: RISE |
+| Pay said but not put in the purse | SERVE: PAY |
+| A sally's kills not bounded by standing | SERVE: LINE |
+| The march not in the save | SERVE: SAVE, BATTLE |
+| The drum with no warning | SERVE: DRUM. The first form of this check let it through; it now reads the hour the drum itself named |
+
+No fault of their own: the REGARD, DISCHARGE and FELL checks.
 
 ## Not proved, limits
 
 - **The Chronicle's siege does not move for a sally** at the lines: this branch has no operation for it. The lead's
   `RealmBattle.siege_day` (`claude/cloud-u-siege`) is that operation; `ValleyService._sally_closed` is where to call it.
 - The road is time passing at the muster field's edge, and the field opens by the town (as the ruler's campaign).
-- No journey plays: late pay and the serjeant's voice, a missed drum, the rank of serjeant, being carried off the field, the
+- No journey plays: late pay and the serjeant's voice, the rank of serjeant, a drum called off, the
   service ended by a realm's fall. Their rules are in code; only the thresholds are unit-tested.
 - The arrest itself is X's (`test_fix_crime`); here the test sees the guard take the warrant.
 - A town other than Belorgard has the post at the same offset from its yard; not looked at.
+
+- **`game/shipped_cache` is stale** (`shipped_cache_check.sh`): the new words change the data key. It must be baked again after the merge;
+  not done here, because any other data change of the lead's stales it again.
 
 ## Photograph (PC, GPU)
 

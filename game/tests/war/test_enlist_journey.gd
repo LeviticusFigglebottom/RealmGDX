@@ -498,7 +498,7 @@ func _journey_field() -> void:
 	await _frames(60)
 	st = _st()
 	_ok("STAND", "he stands in the line of a true field; the Chronicle's own hosts take the losses", bool(h.get("ok", false)) and int(h.get("ours", 0)) != 0 and int(st.battles) == 1 and int(st.marks) >= 2, "%s | marks %d" % [str(h).left(500), int(st.marks)])
-	_ok("STAND", "and is paid for it, or told the pay is late", p.purse() > coin0 or bool(st.late), "purse %d -> %d; %s" % [coin0, p.purse(), _card_text().left(400)])
+	_ok("STAND", "and is paid for it, or told the pay is late", _card_text().contains("The serjeant pays on the drumhead: ") and (p.purse() > coin0 or _card_text().contains("You were carried off it senseless")) or bool(st.late), "purse %d -> %d; %s" % [coin0, p.purse(), _card_text().left(400)])
 	await _click("go_on")
 
 
@@ -527,13 +527,22 @@ func _journey_miss() -> void:
 func _journey_fell() -> void:
 	if await _war_boot("fell", "FELL", WAR_SEED) == 0:
 		return
-	if not _ok("FELL", "the drum", await _await_drum("FELL")):
-		return
-	await _click("call_go")
-	if not _ok("FELL", "the battle opens", await _await_battle()):
-		return
-	var vb := ValleyBattle.of(v)
 	var falls0 := v._defeat_seq
+	for go in 4:                                       # the line may break before he is brought down: then the next drum
+		if v._defeat_seq == falls0 and _ok("FELL", "the drum, and the battle opens", await _await_drum("FELL") and (await _click("call_go")) != "" and await _await_battle(), "field %d" % (go + 1)):
+			await _stand_among_them(falls0)
+	_ok("FELL", "brought down in the line and carried off: no desertion, a battle stood, the card says so", v._defeat_seq > falls0 and String(_st().status) == "serving" and int(_st().battles) >= 1
+		and _card_text().contains("You were carried off it senseless"), "falls %d, battles %d, %s" % [v._defeat_seq - falls0, int(_st().battles), _card_text().left(400)])
+	await _click("go_on")
+	var t0 := p.tick()
+	await _wait(func() -> bool: return p.tick() - t0 >= 26 * 60, 30)
+	_ok("FELL", "and a day goes by at the inn as for any man", p.tick() - t0 >= 26 * 60 and String(_st().status) == "serving", p.clock())
+
+
+## Walks into their line and stands there, striking nobody, until he is brought down or the field is decided; then the
+## card after the battle, left open when he fell.
+func _stand_among_them(falls0: int) -> void:
+	var vb := ValleyBattle.of(v)
 	var t_end := Time.get_ticks_msec() + 240000
 	while vb.is_active() and v._defeat_seq == falls0 and Time.get_ticks_msec() < t_end:
 		var c: Vector3 = vb.battle.center + (vb.battle.dir as Vector3) * 5.0
@@ -544,12 +553,9 @@ func _journey_fell() -> void:
 		await _frames(1)
 		if _sv().card_kind() == "notice":
 			break
-	_ok("FELL", "brought down in the line and carried off: no desertion, a battle stood, the card says so", v._defeat_seq > falls0 and String(_st().status) == "serving" and int(_st().battles) == 1
-		and _card_text().contains("You were carried off it senseless"), "falls %d, %s, %s" % [v._defeat_seq - falls0, str(vb.history.back()).left(260), _card_text().left(400)])
-	await _click("go_on")
-	var t0 := p.tick()
-	await _wait(func() -> bool: return p.tick() - t0 >= 26 * 60, 30)
-	_ok("FELL", "and a day goes by at the inn as for any man", p.tick() - t0 >= 26 * 60 and String(_st().status) == "serving", p.clock())
+	if v._defeat_seq == falls0:
+		print("  the field was decided before he fell: %s" % str(vb.history.back()).left(200))
+		await _click("go_on")
 
 
 func _journey_peace() -> void:
