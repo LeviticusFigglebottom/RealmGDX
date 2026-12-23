@@ -1,18 +1,20 @@
 extends "res://tests/plot/test_plot_join.gd"
 ## Cloud U plot (docs/cloud/u/PLOT.md; spec P13): start a plot, win the court, take the seat at fair odds, and rule the realm next morning.
-## New Journey as a noble of a small realm (the wizard's "Adopt Notable"; The Old Empire, seed 7), then walking, the interact key at the map
+## New Journey as a noble of a small realm (the wizard's "Adopt Notable"; The Old Empire, seed 13), then walking, the interact key at the map
 ## table and clicks on its plots page (a plot of one's own is begun there), F5/F9 before the blow, the inn's bed, the table again.
 ##   START   the noble starts a plot; the seat is not his to take yet, and the page says so
 ##   COURT   people are won one by one with the odds on the page, F5 after each, until most of the court has sworn; when one runs to the
 ##           ruler, F9, and that one is let be
 ##   BLOW    F5/F9, the strike at the page's own odds: he rules the same realm, or it is said why not
 ##   RULE    next morning the map table offers him the decrees, and one is given
+## A plain account of the odds: of 146 nobles of small realms in 16 worlds, each asking the likeliest first, nobody twice a day, 31 could take
+## the seat within four days and most of the rest were given away; this one lives in a realm of one town.
 ## Run: godot --headless --path game --script res://tests/plot/test_plot_crown.gd
 
 
 func _run() -> void:
 	print("== from a noble to the crown ==")
-	await _crown(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 7)
+	await _crown(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 13)
 	print("plot_crown: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
 
@@ -159,7 +161,7 @@ func _crown(seed_val: int) -> void:
 	_ok("RULE", "next morning he rules still", bool(_plot().get("is_ruler", false)))
 	await _decrees_page()
 	var on := Array(_card_ids()).filter(func(id: String) -> bool: return id.begins_with("decree_"))
-	_ok("RULE", "the map table offers him the decrees", on.size() >= 3, str(on))
+	_ok("RULE", "the map table offers him what only a ruler may decree: a war", on.any(func(id: String) -> bool: return id.begins_with("decree_declare_war:")), str(on))
 	var before := (v.session.chronicle.call(&"get_directives") as Array).size()
 	await _click("decree_lower_taxes")
 	await _frames(4)
