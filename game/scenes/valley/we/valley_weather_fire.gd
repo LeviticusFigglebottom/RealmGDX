@@ -175,6 +175,7 @@ func _tick_sky(s: ValleySession) -> void:
 	var chance := WeatherActs.lightning_chance_h(s)
 	if chance <= 0.0:
 		return
+	_ready_bolt()
 	for h in range(prev / 60, now / 60 + 1):
 		var m := strike_minute(s.world_seed, h, chance)
 		var at := h * 60 + m
@@ -288,11 +289,16 @@ func trees(me: Vector3) -> Array[Dictionary]:
 	return out
 
 
-func _bolt(at: Vector3) -> void:
+## The bolt's own nodes, made when a storm begins, so that the strike itself costs no frame.
+func _ready_bolt() -> void:
 	if fx == null:
 		fx = LightningFX.new()
 		fx.name = "Lightning"
 		add_child(fx)
+
+
+func _bolt(at: Vector3) -> void:
+	_ready_bolt()
 	fx.strike_at(at)
 	var ab: Variant = host.get(&"audio_bridge")
 	if ab is WorldAudioBridge and is_instance_valid(ab):

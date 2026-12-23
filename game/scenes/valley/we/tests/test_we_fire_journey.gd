@@ -26,10 +26,10 @@ func _run() -> void:
 	slot = v.local_slot
 	await _frames(30)
 	await _esc()
-	await _wet_granary()
-	await _bow()
-	await _bolt()
-	await _dry_granary()
+	var only := OS.get_environment("WE_ONLY")               # one part alone, while working on it
+	for part: String in ["_wet_granary", "_bow", "_bolt", "_dry_granary"]:
+		if only == "" or only.contains(part):
+			await call(part)
 	var errs: Array = _log.get(&"errors") if _log.get(&"errors") is Array else []
 	_gate("WF6", errs.is_empty(), "no script errors", str(errs.slice(0, 3)))
 	await LJ.finish(self, j)
@@ -128,7 +128,8 @@ func _bow() -> void:
 	var off: Vector2 = v.hud.wind_mark_offset()
 	_gate("WF2", v._bow_draw_t > 0.5, "the attack key draws the bow", "%.2f" % v._bow_draw_t)
 	_gate("WF2", not m.is_empty() and v.hud.is_wind_mark_visible() and (m["drift"] as Vector3).x > 0.1 and off.length() > 2.0,
-		"the feather hangs downwind of the crosshair", "drift %s, %s on the screen" % [m.get("drift"), off])
+		"the feather hangs downwind of the crosshair", "drift %s, %s on the screen; hud held back %s, modal %s, on %s, seen %s, ahead %s, looks %s, window %s, land %s" % [m.get("drift"), off, v.aim_hud._suppressed,
+			v._is_any_modal_open(), v.hud._wind_on, v.hud._wind_mark.visible, not v.player_ctrl.cam.is_position_behind(m.get("land", far)), -v.player_ctrl.cam.global_basis.z, root.size, (m.get("land", far) as Vector3) - v.player_ctrl.cam.global_position])
 	var p := await _loose()
 	_gate("WF2", p != null and p.wind.x > 1.0, "the arrow he looses takes the wind", str(p.wind) if p != null else "none")
 	# `landing` against the flown arrow is test_we_wind_shot W5; here: the game's own arrow has the mark's wind.
@@ -157,7 +158,14 @@ func _bolt() -> void:
 	var deeds: int = v.session.deeds.log.size()
 	# The first hour whose draw names a tree here; the clock itself brings a strike at the hour's own minute.
 	var me := v.player_actor.global_position
+	# A headless valley draws no wood, so it keeps no list of its trees: three stand where the drawing would have noted them.
+	var ow := v.world.overworld as VoxelOverworld
+	for off: Vector3 in [Vector3(20.0, 0.0, 6.0), Vector3(-24.0, 0.0, 9.0), Vector3(5.0, 0.0, 2.0)]:
+		var at := LJ.ground(v, me + off)
+		var ck := Vector2i(floori(at.x / VoxelOverworld.SHADOW_CELL_M), floori(at.z / VoxelOverworld.SHADOW_CELL_M))
+		ow._tree_hash.get_or_add("oak_0", {}).get_or_add(ck, []).append(Transform3D(Basis.IDENTITY, at))
 	var woods := wf.trees(me)
+	_gate("WF4", woods.size() in [1, 2] and woods.all(func(t: Dictionary) -> bool: return Vector2((t["at"] as Vector3).x - me.x, (t["at"] as Vector3).z - me.z).length() >= ValleyWeatherFire.NEAR_M.x), "the tree five metres from him is not among those a bolt may take (%d)" % woods.size())
 	var roofs := wf.thatches(me)
 	var hour := 0
 	while hour < 200 and String(ValleyWeatherFire.pick(v.session.world_seed, hour, roofs, woods).get("kind", "")) != "tree":
@@ -187,7 +195,7 @@ func _dry_granary() -> void:
 	_sky("overcast", 160, 313)
 	var hint := dp().burn_hint()
 	_gate("WF5", open and hint.contains("sparks"), "the card warns that the wind blows toward the next roof", hint)
-	_sky("overcast", 160, 133)
+	_sky("overcast", 160, 43)                       # toward the south-west: open ground
 	_gate("WF5", not dp().burn_hint().contains("sparks"), "PLANTED: with the wind the other way it does not")
 	_sky("overcast", 160, 313)
 	await _press_card("burn")
