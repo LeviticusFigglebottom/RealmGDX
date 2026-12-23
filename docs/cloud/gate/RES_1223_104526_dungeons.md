@@ -1,9 +1,10 @@
-# Result 1223_104526_dungeons (part, 9 to come, 11:11 UTC, by GT8)
+# Result 1223_104526_dungeons (part, 3 to come, 11:14 UTC, by GT8)
 - branch: claude/prod-light@93747f90; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | BASE_test_barrow_end | 0 | 286 | 0 | 1 |
+| BASE_test_crafting_integrated | 1 | 2 | 0 | 0 |
 | again_test_barrow_end | 1 | 153 | 0 | 1 |
 | carried_light | 0 | 107 | 0 | 1 |
 | carried_light_plant_eternal | 1 | 100 | 0 | 1 |
@@ -19,16 +20,36 @@
 | test_crafting_integrated | 1 | 2 | 0 | 0 |
 | test_goldsmith_lapidary_integrated | 0 | 69 | 0 | 0 |
 | test_horology_bells_integrated | 0 | 70 | 0 | 0 |
+| test_item_loop | 0 | 39 | 0 | 0 |
+| test_items_valley_live | 0 | 145 | 0 | 1 |
 | test_luthiers_pipe_organs_integrated | 0 | 70 | 0 | 0 |
 | test_optics_integrated | 0 | 70 | 0 | 0 |
 | test_papermill_vellum_integrated | 0 | 63 | 0 | 0 |
 | test_review_loot_provenance_text | 0 | 0 | 0 | 0 |
 | test_royal_armoury_integrated | 0 | 31 | 0 | 0 |
 | test_sculptor_foundry_integrated | 0 | 34 | 0 | 0 |
+| test_start_gear | 0 | 64 | 0 | 0 |
+| test_tannery_saddlery_integrated | 0 | 61 | 0 | 0 |
+| test_wheelwright_integrated | 0 | 55 | 0 | 0 |
 
 **BASE_test_barrow_end** (rc=0, 286 s)
 ```
 SUMMARY test_barrow_end: 10 passed, 0 failed
+```
+
+**BASE_test_crafting_integrated** (rc=1, 2 s)
+```
+  [FAIL] [C1] examples.json derivation parity: 7/7 worked examples match across heat, precision, 15 axes, essences, stats & quirks (Example C: bog iron alone, peat hearth, water quench, no temper (what a poor fen village makes): stats.light_damage 11.3 != 9.3; Example F: obsidian knife (knapped; no fire, no quench): stats.light_damage 14.4 != 11.8; Example G: bronze spearhead from copper + tin (1/8), wood fire with bellows, water quench (barely matters): stats.light_damage 25.9 != 22.5)
+INTEGRATED CRAFTING GATES: FAIL (42/43 passed, 622 ms)
+(tail)
+  [PASS] [C7] LootRoller edge cases & NaN/Inf fallback hashes deterministic & distinct
+-- Gate C8: Per-Slot (slot, seq) ID Minting, CommandOps & Format-3 SaveGame LDGR Round-Trip --
+  [PASS] [C8] Per-slot (slot, seq) item ID minting: 10/10 unique >2^53 $i64 IDs, exact (slot, seq) decoding & Slot 1 100%% independent of Slot 0 mints
+  [PASS] [C8] CommandOps & GameCommand dispatch (&'craft' + &'give_item' + registered crafting ops) verified
+  [PASS] [C8] Format-3 SaveGame LDGR direct write/validate/read round-trip bit-identical (slot0=6aeb128d1f5cb006, slot1=a5958093c9826536)
+  [PASS] [C8] GameSession Format-3 .rlmsav LDGR subsystem round-trip bit-identical across both slots
+CRAFTING_DIGEST=73461b7daa5928e4a5d65c84298a8b14f7dc15e3f7be0e6d68ac988d54c26cb3
+INTEGRATED CRAFTING GATES: FAIL (42/43 passed, 622 ms)
 ```
 
 **again_test_barrow_end** (rc=1, 153 s)
@@ -141,6 +162,14 @@ INTEGRATED CRAFTING GATES: FAIL (42/43 passed, 427 ms)
 === HOROLOGY & BELL FOUNDRIES GATE SUMMARY: 26 passed, 0 failed (25500 ms) -> PASS ===
 ```
 
+**test_item_loop** (rc=0, 39 s)
+```
+```
+
+**test_items_valley_live** (rc=0, 145 s)
+```
+```
+
 **test_luthiers_pipe_organs_integrated** (rc=0, 70 s)
 ```
 === LUTHIERS & CATHEDRAL PIPE-ORGANS GATE SUMMARY: 27 passed, 0 failed (25849 ms) -> PASS ===
@@ -169,6 +198,20 @@ RESULT: 2 passed, 0 failed
 **test_sculptor_foundry_integrated** (rc=0, 34 s)
 ```
 === MASTER SCULPTORS & BRONZE FOUNDRY GATE SUMMARY: 30 passed, 0 failed (25255 ms) -> PASS ===
+```
+
+**test_start_gear** (rc=0, 64 s)
+```
+```
+
+**test_tannery_saddlery_integrated** (rc=0, 61 s)
+```
+=== TANNERY & SADDLERY GATE SUMMARY: 29 passed, 0 failed (24962 ms) -> PASS ===
+```
+
+**test_wheelwright_integrated** (rc=0, 55 s)
+```
+=== WHEELWRIGHT GATE SUMMARY: 30 passed, 0 failed (19155 ms) -> PASS ===
 ```
 
 `test_site_dungeon_play` in two processes with `--seeds 2` over all 25 kinds: at its default of 8 seeds it needs some two hours here.
