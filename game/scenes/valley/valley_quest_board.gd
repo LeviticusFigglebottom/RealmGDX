@@ -104,6 +104,7 @@ func on_sync(q_sync: Dictionary) -> void:
 					_proclaim(q2, st, "m5")
 		if int(density.current_tick) + TICKS_PER_DAY <= now:
 			density.current_tick = now          # a long jump (travel): the M5 clock rejoins the Chronicle's
+	WishPleas.tend(session)
 	errand_book().refresh()
 	for kind: String in ["newly_moot", "newly_resolved", "newly_failed"]:
 		for qid_v: Variant in q_sync.get(kind, []):
@@ -239,7 +240,7 @@ func far_wants() -> Array[Dictionary]:
 
 
 ## What the notice board shows `slot`'s player: open work first (most urgent first), then the proclamations.
-## Each notice: {quest_id, source ("chronicle" | "m5"), title, offer, objective, clock, days_remaining, stage,
+## Each notice: {quest_id, source ("chronicle" | "m5" | "wish" | "errand"), title, offer, objective, clock, days_remaining, stage,
 ## settlement_id, accepted}.
 func notices(slot: int, settlement_id: int = 0) -> Array:
 	var out: Array = []
@@ -255,6 +256,10 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
 			if _to_end(session.quest_log.get_entry(slot, String(q.quest_id)), q, sid):
 				out.append(_with_way(_notice(q, "m5", acc.has(String(q.quest_id)), sid), slot, q))
+	for q: Dictionary in WishPleas.quests(session):          # the town's own people, stopped by one another (spec G047)
+		var e: Dictionary = session.quest_log.get_entry(slot, String(q["quest_id"]))
+		if _to_end(e, q, sid):
+			out.append(_with_way(_notice(q, "wish", not e.is_empty(), sid), slot, q))
 	for q3: Dictionary in errand_book().open_for(slot, out.size()):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
@@ -318,6 +323,10 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 			_pin(slot, String(row.get("title", quest_id)), int(errand_book().quest_of(row).get("settlement_id", 0)))
 		r3["source"] = "errand"
 		return r3
+	if WishPleas.is_wish(quest_id):
+		var qw := WishPleas.quest(session, quest_id)
+		var ok: bool = not qw.is_empty() and session.quest_log.accept_quest(slot, qw, int(session.chronicle.call(&"get_tick")))
+		return {"ok": ok, "quest_id": quest_id, "source": "wish", "error": "" if ok else "no such notice"}
 	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
 		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
 		if bool(res.get("ok", false)):

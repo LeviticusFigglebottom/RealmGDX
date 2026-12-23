@@ -28,6 +28,11 @@ func _q(kind: String, n := 7) -> Dictionary:
 
 func _run(kind: String, variant := "", sd := 11, n := 7) -> Dictionary:
 	var b := PleaBook.new()
+	if kind.begins_with(WishPleas.QID):          # a townsman's own stopped wish: who stands in the way is given, not drawn
+		var q := _q("ambition_blocked", n)
+		q["scene"] = kind
+		return b.begin(0, q, {"seed": sd, "day": 3, "names": {"a": "Old Wendel Marsh", "b": "Ser Aldric"}, "firsts": {"a": "Wendel", "b": "Aldric"}, "ids": {"a": 5, "b": 9}, "keys": {"a": "wendel_marsh", "b": variant},
+			"variant": variant, "wish": kind.trim_prefix(WishPleas.QID), "third": "Marta", "place": "Belorgard", "urgency": 0.0})
 	var sub := 1 if kind == "threat_wolves" else 0
 	var k := "threat" if sub == 1 else kind
 	for i in 200:
@@ -117,7 +122,7 @@ func _theme(th: String) -> void:
 				if t.contains("{") or t.length() > 200 or (one == String(pair[1]) and ("Wilmot: " + t).length() > 58):
 					faults.append("left %s/%s: %s" % [k, how, t])
 	if th != "fantasy":                      # its own words: nobody there has a loom, a mill, a wagon or a reeve
-		for w: String in ["loom", " mill ", "wagon", "copper", "reeve", "ledger", "smith", "axle", "sheep", "pedlar", "watch,", "chest", "calf", "geese", "Item"]:
+		for w: String in ["loom", " mill ", "wagon", "copper", "reeve", "ledger", "smith", "axle", "sheep", "pedlar", "watch,", "chest", "calf", "geese", "Item", " bell", "captain", "harvest", "barley", "barn", "purse", "wage", "sergeant", "Flagon", "temple"]:
 			for t: String in all:
 				if t.contains(w):
 					faults.append("%s: '%s' in %s" % [th, w, t])

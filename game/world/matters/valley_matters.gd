@@ -1750,6 +1750,7 @@ static func stall_row(lv: Node, key: String) -> Dictionary:
 	on = on or (not t.ev.is_empty() and TownMatters.side_of(String(t.ev["id"]), key) != "")
 	var slot := _slot(lv)
 	on = on or (t.task_of(slot) != "" and not (t.cur["worked"] as Dictionary).has(str(slot)) and not (key in t.names_on(slot)) and not (key in t.asked(slot)))
+	on = on or WishPleas.at_stall(lv, key)
 	var res := _res(lv)
 	var a := res.agent(key) if res != null else null
 	return _choice("talk", TownMatters.word("stall_talk", {"who": a.speaker}), TownMatters.word("stall_talk_hint")) if on and a != null else {}
