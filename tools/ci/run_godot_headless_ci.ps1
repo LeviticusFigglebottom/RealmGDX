@@ -71,6 +71,7 @@ $godotSuites = @(
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
+    @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
@@ -258,6 +259,7 @@ $godotSuites = @(
     # tick cost); and in the valley: Harrow's Stable, buying with the one purse or earning her, mount/ride/dismount,
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
+    @{ Name = "test_horse_river"; Script = "res://mounts/tests/test_horse_river.gd" },
     @{ Name = "test_ride_pose"; Script = "res://mounts/tests/test_ride_pose.gd" },
     @{ Name = "test_valley_mounts"; Script = "res://scenes/valley/tests/test_valley_mounts.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
@@ -290,6 +292,7 @@ $godotSuites = @(
     @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
     @{ Name = "test_orientation_save_and_multislot"; Script = "res://quests/tests/test_orientation_save_and_multislot.gd" },
     @{ Name = "test_orientation_never_sticks"; Script = "res://quests/tests/test_orientation_never_sticks.gd" },
+    @{ Name = "test_flagon_night_counts"; Script = "res://tests/prod_quest/test_flagon_night_counts.gd" },
     @{ Name = "test_orientation_card_moves_on"; Script = "res://tests/prod_quest/test_orientation_card_moves_on.gd" },
     @{ Name = "test_leaving_asks"; Script = "res://tests/ui/test_leaving_asks.gd" },
     @{ Name = "test_onboarding_card_height"; Script = "res://ui/tests/test_onboarding_card_height.gd" },
@@ -325,6 +328,7 @@ $godotSuites = @(
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
+    @{ Name = "test_vault_way_up"; Script = "res://scenes/dungeon/tests/test_vault_way_up.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },
     @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
@@ -391,6 +395,9 @@ if ($Profile -eq "full") {
         # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
         # WS8b: a live arrow in the crypt and Continue after a fight, on the live valley (two boots, about a minute).
+        @{ Name = "test_way_back"; Script = "res://world/dungeons/tests/test_way_back.gd" },
+        @{ Name = "test_barrow_end"; Script = "res://scenes/valley/tests/test_barrow_end.gd" },
+        @{ Name = "test_barrow_mouth"; Script = "res://scenes/valley/tests/test_barrow_mouth.gd" },
         @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).

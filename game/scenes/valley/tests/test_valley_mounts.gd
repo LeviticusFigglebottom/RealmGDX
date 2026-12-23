@@ -12,6 +12,9 @@ extends SceneTree
 ##   NPC      residents step out of the horse's way and remark on it; a galloping rider sends deer running
 ##   COMBAT   attack, guard and dodge asked for in the saddle are refused with the prompt, and the rider stays up
 ##   DISMOUNT interact steps down beside her, on the ground, with room for a standing body (not inside geometry)
+##   SWING    mounted while she faces him: view and body turn softly to her heading (never in one frame), forward meanwhile
+##            rides her on; his own hand, a blow, getting off and an open page each end the turn where it is; with
+##            "Reduce Camera Motion" it is one cut (which is also the plant: the measure of the steps must see it)
 ##   CALL     the whistle brings her from 60 m within 3 m in under 20 s over the valley's ground
 ##   STABLING stabling puts her in her stall, saddling leads her out
 ##   SAVE     save -> Continue gives back the horse byte-exact (owned, at large, position, stamina); a quick save with
@@ -165,6 +168,7 @@ func _run() -> void:
 	await _gate_npc(sc, vm, slot)
 	await _gate_combat(sc, vm, slot)
 	await _gate_dismount(sc, vm, slot)
+	await _gate_swing(sc, vm, slot)
 	await _gate_call(sc, vm, slot)
 	await _gate_stabling(sc, vm, slot)
 	await _gate_solid(sc, vm, slot)
@@ -441,6 +445,125 @@ func _gate_dismount(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	var wall := _wall_point(sc, p)
 	if wall != Vector3.INF:
 		_ok("DISMOUNT", "a point inside a wall has no room", not vm._room_at(wall, hb), str(wall))
+
+
+## In the saddle of a horse that faced him: true when he got on.
+func _mount_facing(sc: LivingValley, vm: ValleyMounts, slot: int) -> bool:
+	var pc := sc.player_ctrl
+	var hb := vm.body(slot)
+	if vm.is_mounted(slot):
+		vm.dismount(slot, true)
+	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
+	_stand(sc, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
+	pc.input_enabled = true
+	pc.cam_yaw = hb.heading                          # he looks against her heading (a body's yaw is the view's + PI)
+	sc.player_actor.face_yaw = hb.heading + PI
+	sc.player_actor.rotation.y = hb.heading + PI
+	await _frames(75)
+	pc.cam_yaw = hb.heading
+	return bool(vm.mount(slot)["ok"])
+
+
+## The view over `secs`: the greatest step of one frame (as at 60 frames a second), and the body's (its hips, posed by the tick).
+func _watch_view(sc: LivingValley, secs: float) -> Array[float]:
+	var pc := sc.player_ctrl
+	var hips := sc.player_actor.rig.bones[&"hips"] as Node3D
+	var most := 0.0
+	var most_body := 0.0
+	var was := pc.cam_yaw
+	var was_body := hips.global_rotation.y
+	while secs > 0.0:
+		await process_frame
+		var dt := maxf(root.get_process_delta_time(), 0.0001)
+		secs -= dt
+		most = maxf(most, absf(angle_difference(was, pc.cam_yaw)) / (dt * 60.0))
+		most_body = maxf(most_body, absf(angle_difference(was_body, hips.global_rotation.y)) / maxf(dt * 60.0, 1.0))
+		was = pc.cam_yaw
+		was_body = hips.global_rotation.y
+	return [most, most_body]
+
+
+func _gate_swing(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
+	var pc := sc.player_ctrl
+	var a := sc.player_actor
+	var hb := vm.body(slot)
+	var told := _events.size()
+	var stood := a.global_position
+	var reduced := pc.motion_reduction
+	pc.motion_reduction = false
+	for eye: StringName in [&"tp", &"fp"]:
+		pc.set_view(eye)
+		var on: bool = await _mount_facing(sc, vm, slot)
+		var began := absf(angle_difference(pc.cam_yaw, hb.heading + PI))
+		var m := await _watch_view(sc, 2.4)
+		var off := absf(angle_difference(pc.cam_yaw, hb.heading + PI))
+		var body := absf(angle_difference(a.global_rotation.y, hb.heading))
+		_ok("SWING", "%s: mounted while she faces him, view and body end on her heading" % eye, on and began > 2.8 and off < 0.2 and body < 0.2 and not pc.swinging(), "view %.2f -> %.2f rad off, body %.2f" % [began, off, body])
+		_ok("SWING", "%s: and turn softly, no frame more than 0.15 rad" % eye, m[0] < 0.15 and m[0] > 0.01, "view %.3f rad in a frame, hips %.3f" % [m[0], m[1]])
+	pc.set_view(&"tp")
+	# Forward held from the first frame: she goes on, she does not turn back to where he looked.
+	await _mount_facing(sc, vm, slot)
+	var h0 := hb.heading
+	var turned := 0.0
+	Input.action_press(&"move_forward")
+	var from := hb.global_position
+	while pc.swinging():
+		await process_frame
+		turned = maxf(turned, absf(angle_difference(h0, hb.heading)))
+	_release_keys()
+	_ok("SWING", "forward held meanwhile rides her on the way she faces", turned < 0.35 and (hb.global_position - from).dot(hb.forward()) > 0.5, "she turned %.2f rad at most and went %.2f m" % [turned, (hb.global_position - from).dot(hb.forward())])
+	# His hand wins.
+	await _mount_facing(sc, vm, slot)
+	await _frames(20)
+	pc.force_captured_input_for_test = true
+	var before := pc.cam_yaw
+	var went := pc.swinging()
+	var ev := InputEventMouseMotion.new()
+	ev.relative = Vector2(-60.0, 0.0)
+	pc._input(ev)
+	var by := angle_difference(before, pc.cam_yaw)
+	var at := pc.cam_yaw
+	await _frames(60)
+	_ok("SWING", "the mouse turns the view meanwhile, and from then on it is his", went and by > 0.03 and not pc.swinging() and absf(angle_difference(at, pc.cam_yaw)) < 0.001, "by hand %.3f rad, afterwards %.4f" % [by, angle_difference(at, pc.cam_yaw)])
+	pc.force_captured_input_for_test = false
+	# A blow, getting off, a page.
+	for what: String in ["a blow", "getting off", "an open page"]:
+		await _mount_facing(sc, vm, slot)
+		await _frames(20)
+		went = pc.swinging()
+		match what:
+			"a blow":
+				a.anim.hit_react(Vector3(0, 0, -1), 1.0)
+			"getting off":
+				vm.dismount(slot, true)
+			_:
+				sc.pause_menu.open()
+		await _frames(4)
+		at = pc.cam_yaw
+		var over := not pc.swinging()
+		await _frames(60)
+		_ok("SWING", "%s ends the turn where it is" % what, went and over and absf(angle_difference(at, pc.cam_yaw)) < 0.001 and is_finite(pc.cam_yaw), "afterwards %.4f rad" % angle_difference(at, pc.cam_yaw))
+		if what == "an open page":
+			sc.pause_menu.close()
+			await _frames(30)
+			_ok("SWING", "and closing the page does not start it again", not pc.swinging() and absf(angle_difference(at, pc.cam_yaw)) < 0.001 and pc.input_enabled)
+	# Reduce Camera Motion: one cut.
+	pc.motion_reduction = true
+	await _mount_facing(sc, vm, slot)
+	_ok("SWING", "Reduce Camera Motion: the view is on her heading at once", absf(angle_difference(pc.cam_yaw, hb.heading + PI)) < 0.01 and not pc.swinging())
+	pc.motion_reduction = false
+	await _mount_facing(sc, vm, slot)
+	var planted: Array = [0.0]
+	var w0 := pc.cam_yaw
+	pc._swing_t = pc._swing_s
+	pc.cam_yaw += pc._swing_by
+	planted[0] = absf(angle_difference(w0, pc.cam_yaw))
+	_ok("SWING", "planted: a view that jumps is over the measure", float(planted[0]) > 0.15, "%.2f rad" % float(planted[0]))
+	pc.motion_reduction = reduced
+	vm.dismount(slot, true)
+	await _frames(70)
+	_stand(sc, stood)
+	_events.resize(told)
 
 
 ## A point just behind the first world collision found by a ray from the player (INF when there is none near).

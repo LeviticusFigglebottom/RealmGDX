@@ -113,10 +113,16 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 			await _both(2)
 			lv.player_actor.command(&"attack_release", {})
 		var met := {}
+		var rests := {}                      # what the crosshair rested on before anything left
+		var touch := false
 		for _i in 75:
 			lv.player_actor.vitals.reset()
 			if lv.last_projectile_fired.is_empty():
 				_lay_on(lv, _heart(t))
+				if OS.get_environment("EF_TRACE") != "" and spell:
+					var ray := lv._player_aim_ray()
+					rests = AimSolver.aim_point(lv.world.get_world_3d().direct_space_state, ray["origin"], (ray["forward"] as Vector3).normalized(), lv._player_shot_exclude(), lv.player_actor.global_position + Vector3(0, 1.2, 0))
+					touch = touch or lv.spell_touch_wanted()
 			else:
 				var bolt: Variant = lv.last_projectile_fired.get("projectile")
 				if is_instance_valid(bolt) and not (bolt as RangedArrowProjectile).last_hit_info.is_empty():
@@ -125,6 +131,8 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 			if give_back:
 				t["hp"] = hp0
 		if OS.get_environment("EF_TRACE") != "":
+			if spell:
+				print("      a bolt left %s, touch wanted %s, crosshair on %s at %s" % [not lv.last_projectile_fired.is_empty(), touch, rests.get("collider"), rests.get("point")])
 			print("    %s %s try %d: hp %.1f -> %.1f, state %s, he %s, me %s, met %s" % [id, "bolt" if spell else "cut", tries, before, float(t["hp"]), t.get("state"), t["pos"],
 				lv.player_actor.global_position, met])
 	return hp0 - float(t["hp"])
@@ -243,7 +251,7 @@ func _run() -> void:
 	await _both(4)
 	var foes: Array[String] = []
 	for t: Dictionary in lv.combat_encounters._all_targets():
-		if String(t.get("kind", "")) in ["dummy", "duelist", "stag"] or bool(t.get("friendly", false)) or not bool(t.get("alive", false)):
+		if String(t.get("kind", "")) in (["dummy", "duelist", "stag"] if OS.get_environment("EF_STAGS") == "" else ["dummy", "duelist", "bandit", "wolf"]) or bool(t.get("friendly", false)) or not bool(t.get("alive", false)):
 			continue
 		foes.append(String(t["id"]))
 	print("foes: ", foes)

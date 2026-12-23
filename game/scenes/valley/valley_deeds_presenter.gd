@@ -255,7 +255,7 @@ func open_stall(keeper: int) -> Dictionary:
 	return _card.present({"title": "%s's Stall" % dl.store.first_name(keeper), "subtitle": "The market square",
 		"body": "%s is busy with another customer. Coin and wares sit within easy reach." % nm,
 		"choices": [
-			{"id": "buy_grain", "text": "Buy a measure of grain", "enabled": true, "hint": "At the market's price today."},
+			{"id": "buy_grain", "text": "Buy a measure of grain", "enabled": true, "hint": grain_offer()},
 			{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
 				"hint": "Theft is a deed. Eyes in the square may be on you."},
 			{"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."},
@@ -328,6 +328,12 @@ func _on_choice(id: String) -> void:
 				_toast(String(r.lines[0]))
 			if bool(r.get("paid", false)):
 				_toast("You count %d %s into the guard's hand. Your purse holds %d." % [int(r.fine), ValleyDeeds.COIN_WORD, int(r.purse)])
+
+
+## What the stall says beside the offer: today's price and the purse, before he pays, so that no coin leaves it unasked.
+func grain_offer() -> String:
+	var s := _session()
+	return "%d coppers at today's price. Your purse holds %d." % [int(s.surfaces.buy_price(&"grain")), int(s.surfaces.coin_of(player_slot))]
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors

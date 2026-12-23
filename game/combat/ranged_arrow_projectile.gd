@@ -259,7 +259,7 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 		var q := PhysicsRayQueryParameters3D.create(pos_from, pos_to, collision_mask, exclude_rids)
 		q.collide_with_areas = true
 		q.collide_with_bodies = true
-		var hit: Dictionary = space.intersect_ray(q)
+		var hit := shot_ray(space, q)
 		if not hit.is_empty():
 			var hit_pos: Vector3 = hit.get("position", pos_to)
 			var hit_norm: Vector3 = hit.get("normal", Vector3.UP)
@@ -331,7 +331,7 @@ func _after_blow(info: Dictionary) -> void:
 func _fall(from: Vector3, to: Vector3, space: PhysicsDirectSpaceState3D) -> bool:
 	if space != null and from.distance_squared_to(to) > 1e-10:
 		var q := PhysicsRayQueryParameters3D.create(from, to, 1, exclude_rids)      # the world only
-		var hit := space.intersect_ray(q)
+		var hit := shot_ray(space, q)
 		if not hit.is_empty():
 			var n: Vector3 = hit.normal
 			_bounces += 1
@@ -428,6 +428,20 @@ func lodge_at(
 	if Throwing.ROWS.has(variant):
 		_after_blow(last_hit_info)
 	return last_hit_info
+
+
+## What a shot meets on its way: the first thing that is not a shrub. A shrub's collision box is a wide block of mostly
+## air (measure_flora_shots.gd: 51 to 84 % of the shots it stopped met nothing drawn), so the bodies that hold only
+## shrubs carry SHOTS_PASS and a missile, the crosshair and the aim assist go through them. Walking and the lens do not.
+const SHOTS_PASS := &"shots_pass"
+static func shot_ray(space: PhysicsDirectSpaceState3D, q: PhysicsRayQueryParameters3D) -> Dictionary:
+	var hit := space.intersect_ray(q)
+	while not hit.is_empty() and hit["collider"] is Object and (hit["collider"] as Object).has_meta(SHOTS_PASS):
+		var past := q.exclude
+		past.append(hit["rid"] as RID)
+		q.exclude = past
+		hit = space.intersect_ray(q)
+	return hit
 
 
 ## WS8b: the nearest TARGET_GROUP body the segment passes through (with "node" added), or {}.

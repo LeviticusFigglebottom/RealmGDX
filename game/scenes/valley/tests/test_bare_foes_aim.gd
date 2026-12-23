@@ -191,7 +191,7 @@ func _run() -> void:
 				var beyond := at + way * (float(spot.wall) + float(foe.radius) + 0.5)
 				_put(b, foe, beyond)
 				var said := await _shoot(lv, at - way * 2.0, beyond + breast, spell)
-				var past := lv._bare_body_on(at - way * 2.0 + breast, beyond + breast) if lv.has_method(&"_bare_body_on") else {"t": 1.0}
+				var past: Dictionary = lv._bare_body_on(at - way * 2.0 + breast, beyond + breast) if lv.has_method(&"_bare_body_on") else {"t": 1.0}
 				_ok(ai.hp >= 1000.0 and not bool(said.get("on_body", true)) and not past.is_empty(), "BF2 %s: behind the wall he is neither picked up nor hurt (hp %.0f)" % [word, ai.hp])
 				# behind the hero's back, on the lens's way
 				_put(b, foe, at - way * 3.0)
