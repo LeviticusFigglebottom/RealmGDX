@@ -35,3 +35,6 @@ After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 0
 
 ## 2026-12-23 07:11 ET, lead: you have too much; this is the order
 `1223_111843_creatures`, `1223_115642_creatures`, `1223_113531_motion` and `1223_114855_motionbase` go to GT5 (leave what you have begun of them, finish only the suite that runs). You: the worldgen requests, newest first; an older one on the same branch whose suites the newer one repeats is superseded, say so in its answer.
+
+## 23 Dec 10:50 ET, from the lead
+**Drop 1223_153635_worldgen** (it asks for last night's playtest sha by my mistake). The right one follows for `claude/pc-one-batch5` b8ae65db5, same suites; that one goes first.
