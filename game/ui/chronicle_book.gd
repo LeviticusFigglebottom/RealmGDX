@@ -47,6 +47,12 @@ var current_chapter: int = 0
 var current_page: int = 0
 var active_slot: int = 0
 var _quest_log: _PlayerQuestLog = null
+## (book_data, player_slot) -> Array: whose hands the open book is told in (ChroniclerShelf.hands_for bound to a session):
+## the town's own chronicler first, then the books of the same years this reader owns. Unset or [] = the plain voice.
+var hands_source := Callable()
+var hands: Array = []
+var hand := 0                      # which of `hands` lies open
+var asking_why := false            # the plain record of the open hand's matters, with their causes (what the rolls hold)
 
 var _ui_built := false
 var _title_label: Label
@@ -57,6 +63,10 @@ var _page_label: Label
 var _prev_btn: Button
 var _next_btn: Button
 var _slot_label: Label
+var _hand_row: HBoxContainer
+var _hand_label: Label
+var _why_btn: Button
+var _other_btn: Button
 
 
 func _ready() -> void:
@@ -99,47 +109,43 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	var local_annals: Array[Dictionary] = []
 	var wl_valley_annals: Array[Dictionary] = []
 	var valley_annals: Array[Dictionary] = []
-	var seen_dedup := {}
 	var resolved_threat_ticks := {}
 
 	# Pre-index resolved/moot threat ticks so standalone intermediate CLEARED glue isn't duplicated next to it.
 	for ev_v in all_events:
 		if ev_v is Dictionary:
-			var t_raw := String(ev_v.get("text", "")).strip_edges()
+			var t_raw := String(ev_v.get("text", ""))
 			if t_raw.begins_with("SITUATION threat resolved ") or t_raw.begins_with("SITUATION threat moot "):
 				resolved_threat_ticks["%d|%d" % [int(ev_v.get("place", 0)), int(ev_v.get("tick", 0))]] = true
 
+	# Newest first. The cheap questions come first (which list, is there room), so that a history of 300 years asks the
+	# Chronicle for causes only where an entry can still go in (order G025: the page's build time).
 	for idx in range(all_events.size() - 1, -1, -1):
 		var ev: Dictionary = all_events[idx]
-		var eid := int(ev.get("id", 0))
 		var place := int(ev.get("place", 0))
-		var ev_tick := int(ev.get("tick", 0))
 		var imp := float(ev.get("importance", 0.0))
-		var txt := String(ev.get("text", "")).strip_edges()
-		var is_wl: bool = bool(view.worldline(eid))
-		var is_arrival := txt.begins_with("PLAYER ")
-		if is_arrival or bool(ev.get("secret", false)):
-			continue  # lane M: a secret plot (EF_SECRET) is no annal
+		var txt := String(ev.get("text", ""))
 		var is_deed_ev := txt.begins_with("DEED ")
-		var is_cleared_glue := txt.begins_with("CLEARED ") and resolved_threat_ticks.has("%d|%d" % [place, ev_tick])
-		if is_cleared_glue:
+		var here := place == settlement_id
+		var wl_room := not here and wl_valley_annals.size() < 10 and (is_deed_ev or imp >= 0.30)
+		var valley_room := not here and imp >= 0.45 and valley_annals.size() < 18
+		if not (wl_room or valley_room or (here and local_annals.size() < 20)):
 			continue
-
+		if not _is_annal(ev, resolved_threat_ticks):
+			continue
+		var is_wl: bool = bool(view.worldline(int(ev.get("id", 0))))
+		if not here and not (is_wl and (is_deed_ev or imp >= 0.30)) and not valley_room:
+			continue
 		# Deduplicate repeated identical-month non-worldline situation bursts (e.g. 8x shortage opens/failed in one month).
-		@warning_ignore("integer_division")
-		var month_bucket := ev_tick / _ChronicleFormat.TICKS_PER_MONTH
-		var dedup_key := "%d|%d|%s" % [month_bucket, place, _ChronicleFormat.collapse_spaces(txt)]
-		if not is_wl and seen_dedup.has(dedup_key):
+		if not is_wl and _told_later_that_month(all_events, idx, resolved_threat_ticks):
 			continue
-		seen_dedup[dedup_key] = true
 
-		if place == settlement_id:
-			if local_annals.size() < 20:
-				local_annals.append(_decorate_event(ev, view, setl_names, is_wl))
+		if here:
+			local_annals.append(_decorate_event(ev, view, setl_names, is_wl))
 		elif is_wl and (is_deed_ev or imp >= 0.30):
-			if wl_valley_annals.size() < 10:
+			if wl_room:
 				wl_valley_annals.append(_decorate_event(ev, view, setl_names, is_wl))
-		elif imp >= 0.45 and valley_annals.size() < 18:
+		else:
 			valley_annals.append(_decorate_event(ev, view, setl_names, is_wl))
 	var annals: Array[Dictionary] = []
 	for e in local_annals:
@@ -346,10 +352,38 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	}
 
 
+## An event the annals may tell: no arrival, no secret plot (lane M: EF_SECRET), and not the bare CLEARED line that
+## stands beside a threat resolved at the same tick.
+static func _is_annal(ev: Dictionary, resolved_threat_ticks: Dictionary) -> bool:
+	var txt := String(ev.get("text", ""))
+	if txt.begins_with("PLAYER ") or bool(ev.get("secret", false)):
+		return false
+	return not (txt.begins_with("CLEARED ") and resolved_threat_ticks.has("%d|%d" % [int(ev.get("place", 0)), int(ev.get("tick", 0))]))
+
+
+## True when the same line stands later in the same month for the same place (that one is told instead).
+static func _told_later_that_month(all_events: Array, idx: int, resolved_threat_ticks: Dictionary) -> bool:
+	var ev: Dictionary = all_events[idx]
+	@warning_ignore("integer_division")
+	var month := int(ev.get("tick", 0)) / _ChronicleFormat.TICKS_PER_MONTH
+	var txt := _ChronicleFormat.collapse_spaces(String(ev.get("text", "")))
+	for j in range(idx + 1, all_events.size()):
+		var other: Dictionary = all_events[j]
+		@warning_ignore("integer_division")
+		if int(other.get("tick", 0)) / _ChronicleFormat.TICKS_PER_MONTH != month:
+			return false
+		if int(other.get("place", 0)) == int(ev.get("place", 0)) and _ChronicleFormat.collapse_spaces(String(other.get("text", ""))) == txt and _is_annal(other, resolved_threat_ticks):
+			return true
+	return false
+
+
 func open_for_settlement(chronicle: Object, settlement_id: int, player_slot: int = 0, quest_log: _PlayerQuestLog = null) -> void:
 	active_slot = player_slot
 	_quest_log = quest_log
 	book_data = build_book_data(chronicle, settlement_id, player_slot, quest_log)
+	hands = hands_source.call(book_data, player_slot) if hands_source.is_valid() else []
+	hand = 0
+	asking_why = false
 	if _quest_log != null:
 		var bm := _quest_log.get_chronicle_bookmark(player_slot, int(book_data.get("settlement_id", settlement_id)))
 		current_chapter = clampi(int(bm.get("chapter", 0)), 0, CHAPTER_KEYS.size() - 1)
@@ -398,7 +432,10 @@ func set_page(page_idx: int, player_slot: int = -1) -> void:
 
 ## Lane b-pad: the shoulder buttons (menu_tab_prev / menu_tab_next) step the chapter ribbons, wrapping.
 func step_chapter(delta: int, player_slot: int = -1) -> void:
-	set_chapter(posmod(current_chapter + delta, CHAPTER_KEYS.size()), player_slot)
+	var to := posmod(current_chapter + delta, CHAPTER_KEYS.size())
+	while not _has_chapter(to):
+		to = posmod(to + (1 if delta >= 0 else -1), CHAPTER_KEYS.size())
+	set_chapter(to, player_slot)
 
 
 ## Lane b-pad: the right stick / Page Up and Page Down (menu_scroll_up / menu_scroll_down) turn a folio.
@@ -427,14 +464,75 @@ func get_page_count() -> int:
 	var key := CHAPTER_KEYS[current_chapter]
 	if key == "ledger":
 		return 1
-	var ch_map: Dictionary = book_data.get("chapters", {})
-	var items: Array = ch_map.get(key, [])
+	var items := chapter_items(key)
 	var per := int(ITEMS_PER_PAGE.get(key, 5))
 	return maxi(1, int(ceil(float(items.size()) / float(per))))
 
 
+## The open hand ({} = the plain voice).
+func open_hand() -> Dictionary:
+	return hands[hand] if hand >= 0 and hand < hands.size() else {}
+
+
+## A bought book tells the annals and the people; stores, roads and matters stand only in the town's own.
+func _has_chapter(ci: int) -> bool:
+	return String(open_hand().get("id", "home")) == "home" or CHAPTER_KEYS[ci] in ["annals", "notables"]
+
+
+## What stands in a chapter as the page now reads: the plain record (no hand, or while asking why), or the open hand's.
+func chapter_items(key: String) -> Array:
+	var plain: Array = (book_data.get("chapters", {}) as Dictionary).get(key, [])
+	var h := open_hand()
+	if h.is_empty():
+		return plain
+	match key:
+		"annals":
+			if not asking_why:
+				return (h["rows"] as Array).filter(func(e: Dictionary) -> bool: return not bool(e["omitted"]))
+			if String(h["id"]) == "home":
+				return plain
+			var by_time: Array = (h["rows"] as Array).duplicate()
+			by_time.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return int(a["tick"]) > int(b["tick"]) if int(a["tick"]) != int(b["tick"]) else int(a["id"]) > int(b["id"]))
+			return by_time
+		"notables":
+			return plain if asking_why and String(h["id"]) == "home" else h["people"]
+	return plain
+
+
+## Turns between the writer's words and the plain record, or to another hand, and keeps the matter on the open leaf open.
+func set_reading(p_hand: int, p_why: bool) -> void:
+	var key := CHAPTER_KEYS[current_chapter]
+	var per := int(ITEMS_PER_PAGE.get(key, 5))
+	var before := chapter_items(key)
+	var at := current_page * per
+	var eid := int((before[at] as Dictionary).get("id", 0)) if key == "annals" and at < before.size() else 0
+	hand = posmod(p_hand, maxi(1, hands.size()))
+	asking_why = p_why and not hands.is_empty()
+	if not _has_chapter(current_chapter):
+		current_chapter = 0
+		current_page = 0
+	elif eid != 0:
+		var now := chapter_items("annals")
+		for i in now.size():
+			if int((now[i] as Dictionary).get("id", 0)) == eid:
+				@warning_ignore("integer_division")
+				current_page = i / per
+	current_page = clampi(current_page, 0, maxi(0, get_page_count() - 1))
+	if _ui_built:
+		_render_ui()
+
+
+func toggle_why() -> void:
+	set_reading(hand, not asking_why)
+
+
+func next_hand() -> void:
+	set_reading(hand + 1, false)
+
+
 func _save_bookmark(slot: int) -> void:
-	if _quest_log != null and not book_data.is_empty():
+	if _quest_log != null and not book_data.is_empty() and hand == 0:
 		_quest_log.set_chronicle_bookmark(slot, int(book_data.get("settlement_id", 0)), current_chapter, current_page)
 
 
@@ -588,6 +686,27 @@ func _ensure_ui() -> void:
 	_slot_label.add_theme_color_override(&"font_color", Color("#7c3424"))
 	hdr_row.add_child(_slot_label)
 
+	# Whose hand it is, the other hand and the plain record (hidden while the book speaks in the plain voice)
+	_hand_row = HBoxContainer.new()
+	_hand_row.name = "HandRow"
+	_hand_row.add_theme_constant_override(&"separation", 10)
+	vbox.add_child(_hand_row)
+	_hand_label = Label.new()
+	_hand_label.name = "HandLabel"
+	_hand_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hand_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hand_row.add_child(_hand_label)
+	_why_btn = Button.new()
+	_why_btn.name = "AskWhyButton"
+	_why_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_why_btn.pressed.connect(toggle_why)
+	_hand_row.add_child(_why_btn)
+	_other_btn = Button.new()
+	_other_btn.name = "OtherHandButton"
+	_other_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_other_btn.pressed.connect(next_hand)
+	_hand_row.add_child(_other_btn)
+
 	# Chapter ribbon tabs
 	var tab_row := HBoxContainer.new()
 	tab_row.add_theme_constant_override(&"separation", 6)
@@ -669,6 +788,8 @@ func _render_ui() -> void:
 		var b: Button = _tab_buttons[ci]
 		var active := (ci == current_chapter)
 		b.theme_type_variation = &"TabButtonActive" if active else &"TabButton"
+		b.visible = _has_chapter(ci)
+	_render_hand()
 
 	for child in _body_box.get_children():
 		child.queue_free()
@@ -677,18 +798,40 @@ func _render_ui() -> void:
 	var chapters: Dictionary = book_data.get("chapters", {})
 	match key:
 		"annals":
-			_render_annals(chapters.get("annals", []))
+			_render_annals(chapter_items("annals"))
 		"ledger":
 			_render_ledger(chapters.get("ledger", {}))
 		"deeds_rumors":
 			_render_deeds_rumors(chapters.get("deeds_rumors", []))
 		"notables":
-			_render_notables(chapters.get("notables", []))
+			_render_notables(chapter_items("notables"))
 
 	var total_pages := get_page_count()
 	_page_label.text = "Leaf %d of %d" % [current_page + 1, total_pages]
 	_prev_btn.disabled = (current_page <= 0)
 	_next_btn.disabled = (current_page >= total_pages - 1)
+
+
+## The line that says who writes, for whom and in what temper; the buttons to ask what the rolls hold and to turn to the
+## other book. In the plain voice the row is not there.
+func _render_hand() -> void:
+	var h := open_hand()
+	_hand_row.visible = not h.is_empty()
+	if h.is_empty():
+		return
+	if String(h["title"]) != "":
+		_title_label.text = String(h["title"])
+	var words := PackedStringArray([_Words.dated(String(h["byline"])), String(h["stands"])])
+	if asking_why:
+		words = PackedStringArray([_ScreenWords.w("screen.annals.rolls_say")])
+	elif current_chapter == 0 and current_page == 0 and String(h["preface"]) != "":
+		words.append("“%s”" % String(h["preface"]))
+	_hand_label.text = " ".join(words)
+	_why_btn.text = _ScreenWords.w("screen.annals.back_to_writer" if asking_why else "screen.annals.ask_why", {"name": String((h["writer"] as Dictionary)["name"])})
+	_other_btn.visible = hands.size() > 1
+	if hands.size() > 1:
+		var nh: Dictionary = hands[(hand + 1) % hands.size()]
+		_other_btn.text = String(nh["title"]) if String(nh["title"]) != "" else _ScreenWords.w("screen.annals.towns_own")
 
 
 ## One entry of the book: a red heading line, the sentence, and quieter lines under it, with a hairline after.
@@ -733,17 +876,30 @@ func _render_annals(items: Array) -> void:
 		_quiet("The chronicler has written nothing of this place yet.")
 		return
 	var here := String(book_data.get("settlement_name", ""))
+	var h := open_hand()
+	var passed: Dictionary = {}                      # the matters the open hand leaves out
+	for e: Dictionary in h.get("rows", []):
+		if bool(e["omitted"]):
+			passed[int(e["id"])] = true
 	for i in range(start, mini(items.size(), start + per)):
 		var e: Dictionary = items[i]
 		var head := _Words.date_words(String(e.get("date", "")))
 		var place_nm := String(e.get("place_name", ""))
 		if place_nm != "" and place_nm != here:
 			head += " · " + place_nm
+		var mark := _ScreenWords.w("screen.annals.your_doing") if bool(e.get("worldline", false)) else ""
+		if not h.is_empty() and not asking_why:
+			_entry(head, String(e["told"]), [_Words.dated(String(e["under"]))], mark)
+			continue
+		if passed.has(int(e.get("id", 0))):
+			head += " · " + _ScreenWords.w("screen.annals.not_in", {"name": String((h["writer"] as Dictionary)["name"])})
 		var why: Array = []
 		var why_arr: Array = e.get("why", [])
 		for wi in range(1, mini(3, why_arr.size())):
 			why.append("Because of this: %s" % _Words.dated(_ChronicleFormat.format_why_prose(String(why_arr[wi]))))
-		_entry(head, String(e.get("prose", e.get("body", ""))), why, "Your doing" if bool(e.get("worldline", false)) else "")
+		_entry(head, String(e.get("prose", e.get("body", ""))), why, mark)
+	if not h.is_empty() and not asking_why and not passed.is_empty() and start + per >= items.size():
+		_quiet(_ScreenWords.wp("screen.annals.passed_over", passed.size()))
 
 
 func _render_ledger(ledger: Dictionary) -> void:
@@ -807,7 +963,7 @@ func _render_notables(items: Array) -> void:
 	var start := current_page * per
 	for i in range(start, mini(items.size(), start + per)):
 		var n: Dictionary = items[i]
-		var nature := RegEx.create_from_string("\\s*\\([+-]?\\d+\\)").sub(String(n["trait_summary"]), "", true).to_lower()
+		var nature := String(n["nature"]) if n.has("nature") else RegEx.create_from_string("\\s*\\([+-]?\\d+\\)").sub(String(n["trait_summary"]), "", true).to_lower()
 		_entry("", "%s, %s of %s, aged %d." % [String(n["name"]), String(n["role"]).replace("_", " "), String(n["residence_name"]), int(n["age"])],
 			["Known as %s." % nature] if nature != "" else [])
 
@@ -831,6 +987,7 @@ static func _decorate_event(ev: Dictionary, view: Object, setl_names: Dictionary
 		"place": place,
 		"place_name": String(setl_names.get(place, "")),
 		"worldline": is_wl,
+		"realms": Array(ev.get("realms", PackedInt64Array())),
 		"why": _formatted_why_array(view.why(eid)),
 	}
 

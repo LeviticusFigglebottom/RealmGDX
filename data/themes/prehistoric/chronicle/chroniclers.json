@@ -1,0 +1,738 @@
+{
+ "format": "realm-chroniclers/1",
+ "schema_version": 1,
+ "layer": "over_default",
+ "doc": "The chroniclers of this theme: they tell round a fire and keep no pages. Only what differs from the default theme's copy (ThemeData.over_default); word sets by kind id under kind_words.",
+ "page": {
+  "byline": "Told by {name}, {role} of {home}: {leaning}.",
+  "succession": "{old} told this before me, and is dead. I have tried not to change too much. I did not try hard.",
+  "jibe": [
+   "I have heard what {rival} makes of these years. It has a good tune.",
+   "{Rival} tells it otherwise. {Rival} would.",
+   "If you have heard {rival} as well, good. Now rest your ears on this.",
+   "{Rival} and I agree on the winters."
+  ],
+  "jibe_home": [
+   "They teach strangers {rival}'s telling these days. We agree on the winters.",
+   "If you have {rival}'s telling too, keep it. Winters are long, and one must laugh at something.",
+   "{Rival} tells it all as well. People will do anything rather than work."
+  ]
+ },
+ "sale": {
+  "bought": [
+   "That is how they tell it over there. Do not tell it aloud in here.",
+   "A wanderer taught it to me. Half of this camp hates it, and the other half is in it.",
+   "Mind who hears you with that. It is not kind about us."
+  ],
+  "journal_title": "Learned {title}",
+  "journal_body": "{name} tells these years from the other side. You keep it beside the town's own Chronicle now, and the two do not agree on much but the winters.",
+  "toast": "You keep {title} beside the town's Chronicle now."
+ },
+ "voices": {
+  "devout": {
+   "label": "spirit-minded, and sees them in most things",
+   "title": "The Spirits' Hand on {place}",
+   "preface": [
+    "I tell this to thank the spirits, and to remind them.",
+    "I tell what the spirits allowed. Why they allowed it, I leave out."
+   ],
+   "war": [
+    "The spirits weigh both sides, and not as we do.",
+    "Pray for the ones who did not choose it.",
+    "Every war paint says the spirits are with it. They cannot all be right."
+   ],
+   "loss": [
+    "The spirits keep what we cannot.",
+    "There is a meaning in it. I have not found it yet.",
+    "I burned a little fat for it. It is what I do."
+   ],
+   "foe_loss": [
+    "The spirits are slow, but they do get round to it.",
+    "I would not call it a judgement. Others may."
+   ],
+   "crown": [
+    "The spirits lend a high place. They never give one.",
+    "I prayed over that longer than usual.",
+    "Power is a loan, and the spirits cut the notches."
+   ],
+   "trade": [
+    "The spirits made the herds. Folk made the haggling.",
+    "Nobody has yet carried a full pack to where the good dead go.",
+    "Give a tenth of it away and you will not miss it. I have said so before."
+   ],
+   "quarrel": [
+    "There is a song about forgiving. It is short. Nobody ever has time for it.",
+    "Swallow it, I say, and let the spirits sort it.",
+    "The spirits hear both sides, and I expect they are tired."
+   ],
+   "trouble": [
+    "We are watched over. I hold to that.",
+    "The spirits send trials. I could do with fewer.",
+    "I sang the night song twice."
+   ],
+   "joy": [
+    "Thanks where thanks are due, and that is upward.",
+    "The spirits do smile. It is as well to say it out loud.",
+    "I beat the drum for it myself."
+   ],
+   "deed": [
+    "The spirits use whatever hand is nearest.",
+    "A stranger came, and things were different after. That is how the old stories start."
+   ],
+   "blame": [
+    "If there is a sin in it, it is {who}'s.",
+    "I name {who}, and I asked the spirits first."
+   ],
+   "shrug": [
+    "I lay it at nobody's hearth. The spirits know whose hearth it is."
+   ]
+  },
+  "scoffer": {
+   "title": "{place}, Without the Spirits",
+   "preface": [
+    "There are no wonders in this telling. I looked for one.",
+    "You will find no omens here. Omens are what people remember afterwards."
+   ],
+   "war": [
+    "Each side was told the spirits were with it. The spirits have not said so.",
+    "I am told there were blessings beforehand. I am told they helped.",
+    "I looked for the glory in it. I looked quite hard."
+   ],
+   "foe_loss": [
+    "The spirit-talkers say it was a judgement. I say it was weather.",
+    "Smoke and singing were tried, no doubt."
+   ],
+   "crown": [
+    "Chosen by the spirits, they say, and by whoever was standing nearest.",
+    "The horns change heads. Watch the horns.",
+    "First there is ochre and singing. Then somebody wants your meat."
+   ],
+   "trade": [
+    "No wonder in it. Somebody gave and somebody took.",
+    "The spirit-talkers will want their share.",
+    "Count it twice and leave out the blessing."
+   ],
+   "quarrel": [
+    "Each swore by the spirits. The spirits must have been confused.",
+    "It began with a word and will end with a limp.",
+    "I have seen crows settle things faster."
+   ],
+   "trouble": [
+    "Some blame spirits. I would look for tracks first.",
+    "It is no curse. It never is.",
+    "A good dog does more than a charm."
+   ],
+   "joy": [
+    "No wonder. People did it, which is better.",
+    "They thanked the spirits. I thanked the ones with dirty hands.",
+    "I tell that too, or nobody would believe it of me."
+   ],
+   "deed": [
+    "Not a spirit. A stranger, with sore feet.",
+    "Give it ten years, and they will say there was a light in the sky."
+   ]
+  },
+  "gentle": {
+   "preface": [
+    "I tell it slowly, because there are so many people to fit in.",
+    "I have tried to remember everybody. If I left you out, come and tell me."
+   ],
+   "war": [
+    "I think of the ones who waited up, on both sides.",
+    "I would give every song about it for one quiet year.",
+    "They never sing about who cooked, or who dug."
+   ],
+   "trade": [
+    "If there is any over, you know whose hearth to try.",
+    "A fair swap is a kindness too.",
+    "I always put in one extra. It has not ruined me yet."
+   ],
+   "quarrel": [
+    "They will be old one day, and sorry.",
+    "Somebody has to say it first. It costs less than they think.",
+    "I took them both marrow broth. It did not work, but it was good broth."
+   ],
+   "trouble": [
+    "We keep the fire high on such nights.",
+    "If you are frightened, come in. Any hearth.",
+    "Nobody should have to count their children twice."
+   ]
+  },
+  "hard": {
+   "preface": [
+    "No weeping while I tell this, please. It puts the fire out.",
+    "I was asked to tell it kindly. I am telling it."
+   ],
+   "loss": [
+    "People die. The herds still move.",
+    "Tears do not mend a hide.",
+    "Bury what is dead and get on."
+   ],
+   "crown": [
+    "A soft hand drops the spear.",
+    "Somebody must be feared, or nobody is safe.",
+    "Smile less, rule more. Nobody has asked for my advice."
+   ],
+   "trade": [
+    "Give back what you owe. It used to be simple.",
+    "A thief with clean hands is still a thief.",
+    "Hunger teaches people to count."
+   ],
+   "quarrel": [
+    "Put them in a pit until one climbs out.",
+    "I have a cure for that. It has a flint on the end.",
+    "Talk is what people do when they are afraid to hit."
+   ],
+   "trouble": [
+    "Loose the dogs and go to sleep.",
+    "Fewer questions and more spears, I say.",
+    "Stake one at the ford. The rest will take the point."
+   ],
+   "deed": [
+    "I have seen worse from people with bigger feathers.",
+    "Quick hands. I would keep an eye on them."
+   ],
+   "blame": [
+    "{Who}. Say it loudly.",
+    "I would start with {who}, and a deep pit."
+   ]
+  },
+  "purse": {
+   "label": "thinks with the storehouse",
+   "title": "{place}: Who Owes Whom",
+   "preface": [
+    "Everything here is true, and worth more than you gave for it.",
+    "I tell what it cost. Others will tell you what it meant."
+   ],
+   "war": [
+    "War is the dearest way there is to get a hunting ground.",
+    "Everybody wants flint, and nobody gives it back.",
+    "I asked who was paying. It went quiet."
+   ],
+   "loss": [
+    "There are not enough knots for that. I tried.",
+    "The work stops and the hunger does not.",
+    "I swapped nothing for a day, which is not like me."
+   ],
+   "foe_loss": [
+    "There go some good swaps.",
+    "Some of them owed me hides."
+   ],
+   "crown": [
+    "New face, new gifts to give.",
+    "I sent a haunch. One should always send a haunch.",
+    "Ask what it cost, and who got it."
+   ],
+   "trade": [
+    "Swap when the herds come. I say it every year.",
+    "One pack that arrives is worth two that are promised.",
+    "Somebody did well out of that. It was not me, this time."
+   ],
+   "quarrel": [
+    "Both will spend more on it than it is worth.",
+    "Half a haunch each and nobody has to shout. But no.",
+    "Bad for work. People stand about and watch."
+   ],
+   "trouble": [
+    "Nobody swaps well when they are worried.",
+    "I have buried the good flints.",
+    "A night watch costs less than the morning after."
+   ],
+   "joy": [
+    "Good for everybody's stores, that.",
+    "Everybody gained by it, which is rare.",
+    "I gave a little extra. Once."
+   ],
+   "deed": [
+    "And never asked for anything. That will come, depend on it.",
+    "I would lend to that one. A little."
+   ],
+   "blame": [
+    "Follow the hides, and you get to {who}.",
+    "Let {who} make it good."
+   ],
+   "shrug": [
+    "There is nobody to make it good. That is what hurts."
+   ]
+  },
+  "careful": {
+   "preface": [
+    "Nothing in here is meant as an opinion. Please tell them so, if they ask.",
+    "I offend nobody in this telling. If I do, I heard it from somebody else."
+   ],
+   "loss": [
+    "I have washed my hands twice since saying that.",
+    "One hears things at night. I try not to.",
+    "I do not say it was anybody's fault."
+   ],
+   "foe_loss": [
+    "I mean no offence to anyone who may hear of this.",
+    "I would not laugh. They might hear."
+   ],
+   "trade": [
+    "I kept a little back, in case. I always do.",
+    "They say it will settle. They said that before.",
+    "I counted mine under my furs."
+   ],
+   "quarrel": [
+    "I went home the back way that week.",
+    "I agreed with both of them. Separately.",
+    "Please do not say you heard it from me."
+   ],
+   "trouble": [
+    "I have a big stone that fits the way in. I recommend it.",
+    "It may be nothing. It is never nothing.",
+    "I hear a noise as I tell this. It is only the dog."
+   ],
+   "blame": [
+    "Some say {who}. I only repeat it.",
+    "I would never say that it was {who}. Others do."
+   ]
+  },
+  "hot": {
+   "preface": [
+    "I will be told to calm down. I have been told before!",
+    "I have started this three times. I walked out of two."
+   ],
+   "war": [
+    "And they wonder why I shout!",
+    "Cowards start them, and better folk finish them!",
+    "I would have gone myself, if my knee allowed it."
+   ],
+   "loss": [
+    "It makes me want to break something. I have broken something.",
+    "Do not tell me nothing could be done!",
+    "I am too angry to talk straight."
+   ],
+   "crown": [
+    "Nobody asked me! Nobody ever asks me!",
+    "Give me one night in that circle. One.",
+    "I have known boar with more sense, and better manners."
+   ],
+   "trade": [
+    "Robbery! With a smile!",
+    "I said what I thought of it, and the whole camp heard.",
+    "If I ever learn who shorted that pack..."
+   ],
+   "quarrel": [
+    "Quite right too! I forget which side.",
+    "I would have thrown a rock.",
+    "Somebody should knock their heads together. I have offered."
+   ],
+   "trouble": [
+    "Give me a stick and ten good people!",
+    "Let it come to my hearth. Just once.",
+    "It makes my blood boil, and I have none to spare."
+   ],
+   "joy": [
+    "At last! Something a person can dance to!",
+    "I kissed a stranger over it. It is not like me.",
+    "Good! Good! More of that!"
+   ]
+  },
+  "dry": {
+   "preface": [
+    "Do not expect heroes. I was not given any.",
+    "I leave out the shouting. There was a good deal."
+   ],
+   "loss": [
+    "There is no remark to make, so I make none.",
+    "This is the sort of thing one says quickly.",
+    "The living went on being short of firewood."
+   ],
+   "foe_loss": [
+    "My sympathy is a small animal, and easily tired.",
+    "I mention it. I do not raise my voice."
+   ],
+   "crown": [
+    "The sitting-stone will not notice the difference.",
+    "Such things are decided on merit, by cousins.",
+    "There will be a feast, and then there will be the bones to clear."
+   ],
+   "trade": [
+    "What things cost goes up like smoke and comes down like snails.",
+    "This will interest those whom it interests.",
+    "I have the knots for it. Nobody has ever asked for the knots."
+   ],
+   "quarrel": [
+    "I could explain how it began, but it would only start again.",
+    "They discussed it, as wolves discuss things.",
+    "It was about a carcass. It is always about a carcass."
+   ],
+   "trouble": [
+    "This was not the improvement we had hoped for.",
+    "One gets used to it, which is the worst of it.",
+    "I tell it so that somebody may be surprised later."
+   ],
+   "joy": [
+    "I record it without comment, smiling.",
+    "This happens too. I had nearly forgotten how to say it.",
+    "There was singing. I have forgiven it."
+   ]
+  },
+  "sly": {
+   "preface": [
+    "Every word is true. I do not say it is every true word.",
+    "Believe all of it. Then ask me what is missing."
+   ],
+   "war": [
+    "I could tell you who knew beforehand. I could.",
+    "There is more to it. Ask me when the others sleep.",
+    "Officially, it was a matter of honour."
+   ],
+   "crown": [
+    "Everyone agreed, once the others had gone to bed.",
+    "I always knew it, and I shall always have known the next one too.",
+    "If anyone asks you, you were surprised."
+   ],
+   "trade": [
+    "Some of it was even counted.",
+    "It fell off a sled, and so did my cousin.",
+    "I know where the rest of it is."
+   ],
+   "quarrel": [
+    "I told each what the other said. I thought it would help.",
+    "There are two sides to it, and I have eaten with both.",
+    "The truth is somewhere in the middle, hiding."
+   ],
+   "joy": [
+    "Everyone was honest for nearly a day.",
+    "A happy ending, so long as nobody lifts the hide.",
+    "I was delighted. I had a small interest in it."
+   ]
+  },
+  "exact": {
+   "preface": [
+    "Where I did not know, I asked. Where nobody knew, I say nothing.",
+    "You may not like it. I do not tell it to be liked."
+   ],
+   "war": [
+    "I have this from two people who agree on nothing else.",
+    "I tell what happened, not what was shouted.",
+    "If anyone tells it better than this, be careful of them."
+   ],
+   "loss": [
+    "There is no good side to it, so I offer none.",
+    "I asked again, to be sure. I was sorry to be sure.",
+    "I would rather have had nothing to tell."
+   ],
+   "foe_loss": [
+    "I do not like them. It is still a loss, and I call it one.",
+    "True is true, even when it happens to them."
+   ],
+   "crown": [
+    "That is who, and that is when. For the reasons you must ask them.",
+    "Some call it rightful. I call it done.",
+    "I leave out the boasting. It was long."
+   ],
+   "trade": [
+    "I went and counted it.",
+    "I give the thing as it was, and not as it was boasted.",
+    "If you were told otherwise, somebody wanted something."
+   ],
+   "quarrel": [
+    "Both were wrong. I told them so, and now neither greets me.",
+    "I know what it was about, and it is not worth the telling.",
+    "I heard them both out. It took all day."
+   ],
+   "deed": [
+    "I say that name because it was that name.",
+    "Praise it or curse it, but get it right."
+   ]
+  },
+  "climber": {
+   "label": "ambitious, and talks to those above",
+   "war": [
+    "Such times make a name, if one stands in the right place.",
+    "I have offered my services. I expect a reply.",
+    "Whoever wins will need somebody who tells it well."
+   ],
+   "loss": [
+    "One feels for the great at such a time.",
+    "I wore ash, and was seen to.",
+    "There will be places to fill."
+   ],
+   "trade": [
+    "The better hearths were hardly troubled by it.",
+    "I know somebody who could see to that. They have my name.",
+    "A small matter, but one must be seen to care."
+   ],
+   "quarrel": [
+    "Among the great it is done with gifts.",
+    "I offered to preside.",
+    "I took neither side, and both have noticed."
+   ],
+   "joy": [
+    "I stood quite near the fire.",
+    "A song was wanted, and I happened to have one.",
+    "Let it be remembered who was there."
+   ]
+  },
+  "homely": {
+   "title": "{place} from Beside the Fire",
+   "preface": [
+    "I began telling this on a wet day, and it stayed wet.",
+    "It is only what we all remember, but I have it in order."
+   ],
+   "war": [
+    "The hides still wanted scraping.",
+    "I finished the basket. There was nothing else I could do about it.",
+    "They never fight in the wet, I notice, when we could spare them."
+   ],
+   "foe_loss": [
+    "They had little ones too, I expect.",
+    "I was sorry, and then the pot boiled over."
+   ],
+   "crown": [
+    "My hut leaks the same under all of them.",
+    "It makes no odds to the berries.",
+    "I could not pick one of them out of a row."
+   ],
+   "trade": [
+    "We had roots. We generally have roots.",
+    "My mother gave half that, and complained.",
+    "Wait for the leaf fall. Everybody has too much, and you can feel the furs."
+   ],
+   "quarrel": [
+    "There was marrow, and nobody touched it. That is how bad it was.",
+    "Give it till the thaw.",
+    "A carcass, a cave or a mate. It is always one of the three."
+   ],
+   "trouble": [
+    "We brought the little ones in.",
+    "I sat up with a club, and nothing came but the morning.",
+    "It keeps you from your sleep, and there are hides to soak."
+   ],
+   "joy": [
+    "I wore my good furs.",
+    "A day like that keeps you going till spring.",
+    "We had the big pot out."
+   ],
+   "deed": [
+    "Nice enough to speak to, I am told.",
+    "I hope they brought their own wood."
+   ],
+   "blame": [
+    "They say {who}. I say people should stay at home.",
+    "It comes back to {who}, like smoke to the eyes."
+   ],
+   "shrug": [
+    "No use asking who. The fire wants feeding either way."
+   ]
+  },
+  "bluff": {
+   "war": [
+    "I would have gone in from the left.",
+    "Say what you like, it beats sitting still.",
+    "I still have my war paint. Some of it."
+   ],
+   "loss": [
+    "Stand up straight when you hear that.",
+    "Beat the drum. Then beat it again.",
+    "I do not like it, and I have liked most things."
+   ],
+   "foe_loss": [
+    "They should have had me on their side.",
+    "I will dance to that, and I do not dance."
+   ],
+   "crown": [
+    "If you want a thing, take it in daylight. That is all I say.",
+    "I would have done it off a cliff.",
+    "It is nerve. It is nine parts nerve."
+   ],
+   "trade": [
+    "I won as much as that once, on a race between two beetles.",
+    "I never count it. It spoils the evening.",
+    "Put it all on the big one!"
+   ],
+   "quarrel": [
+    "Fists, then meat. It works.",
+    "I offered to hold the spears.",
+    "One good punch would have saved a year of that."
+   ],
+   "trouble": [
+    "I slept outside. Let them try.",
+    "I have chased worse than that in no furs at all.",
+    "Give me a torch and I will go and look."
+   ],
+   "joy": [
+    "I danced on the big rock. It is a good rock.",
+    "Three cheers, and I gave four.",
+    "Now that is worth getting out of the furs for."
+   ],
+   "deed": [
+    "I could not have done it better. I could have done it louder.",
+    "Give that one my place by the fire."
+   ],
+   "blame": [
+    "{Who}, plain as a mammoth.",
+    "Ask {who}, and stand well back."
+   ]
+  }
+ },
+ "kind_words": {
+  "annexed": {
+   "own": [
+    "{B} comes under {a}, and not a spear thrown. That is how grown folk do it."
+   ]
+  },
+  "claim_blood": {
+   "own": [
+    "{A} claims {b} by the blood of {p}, child of {q}. It is a good claim. Our elders say so."
+   ],
+   "foe": [
+    "{A} claims {b} by the blood of {p}, child of {q}. By that count I am owed a valley."
+   ]
+  },
+  "sacked": {
+   "foe": [
+    "{A} put {place} to the torch. Remember that, when their talkers come smiling.",
+    "{A} burned {place}. There is a word for people who do that, and it is not 'realm'."
+   ]
+  },
+  "raid_near": {
+   "own": [
+    "A caravan of {place} was robbed by {a} on the road near {near}. Those were our packs."
+   ],
+   "foe": [
+    "A caravan of {place} was robbed by {a} on the road near {near}. They will want it back from us, see if they do not."
+   ]
+  },
+  "crown": {
+   "foe": [
+    "{R} has found itself another one: {a}, after {b}{how}.",
+    "{A} follows {b} in {r}{how}. The sitting-stone is still warm and they still argue."
+   ]
+  },
+  "ruler_dead": {
+   "own": [
+    "{A}, who ruled us, is dead at {place}, aged {n}. We shall not soon see the like.",
+    "{A}, who ruled us, died at {place}, aged {n}. Put your spears down a moment."
+   ]
+  },
+  "office": {
+   "own": [
+    "{R} has given {a} the lands of {place}. A good choice, and nobody fed me to say so."
+   ]
+  },
+  "court_moved": {
+   "own": [
+    "The court of {r} has moved to {place}. I hope they shake out the furs."
+   ]
+  },
+  "fealty": {
+   "foe": [
+    "{Place} has sworn itself to {r}. One hopes they slept on it."
+   ]
+  },
+  "host_gone": {
+   "own": [
+    "The host of {r} has broken up. They have herds to follow."
+   ],
+   "foe": [
+    "The host of {r} has broken up. Watch your stores on their road home."
+   ]
+  },
+  "taxes_down": {
+   "own": [
+    "{P} has lowered the taxes of {r}. I had it said three times to be sure."
+   ]
+  },
+  "levies": {
+   "own": [
+    "{P} has called the levies of {r} to arms. Up we get, then."
+   ]
+  },
+  "walls": {
+   "own": [
+    "{P} has ordered the walls of {place} raised at the cost of {r}. Well stacked, too."
+   ]
+  },
+  "pact": {
+   "none": [
+    "{A} and {b} are bound by marriage. Two hearths, one pot."
+   ]
+  },
+  "plague": {
+   "own": [
+    "There was pestilence in the province of {place}, and we do not speak of it when we eat.",
+    "Pestilence came to the province of {place}. We know the names. That is enough."
+   ]
+  },
+  "famine": {
+   "foe": [
+    "There was hunger in {place}{how}. People who are well led have full stores. I only mention it.",
+    "{Place} went hungry{how}. I would have sent a haunch, if they had asked nicely."
+   ]
+  },
+  "great_fire": {
+   "own": [
+    "The great fire of {place} left {n} homes in ashes. I can still smell it in my furs."
+   ]
+  },
+  "rebuilt": {
+   "own": [
+    "{Place} stands again, out of its own ashes. Go and lean on it, if you doubt me."
+   ]
+  },
+  "prices": {
+   "own": [
+    "The price of {g} jumped in {place}. We give it, and we remember."
+   ]
+  },
+  "deed_goods": {
+   "own": [
+    "{A} brought {n} measures of {g} to {place} when we could use it. I do not care where {a1} comes from.",
+    "{A} came with {n} measures of {g} for {place}. There are chiefs who have done less."
+   ]
+  },
+  "deed_raid": {
+   "own": [
+    "{A} robbed a caravan bound for {place}. A thief is a thief, whatever they sing about it afterwards."
+   ]
+  },
+  "deed_burn": {
+   "own": [
+    "{A} burned the granary in {place}. May everything {a1} ever eats taste of it."
+   ]
+  },
+  "cleared": {
+   "own": [
+    "The threat to {place} is over. We can sleep with both eyes shut."
+   ]
+  },
+  "trouble_nothing": {
+   "own": [
+    "The {k} at {place} came to nothing. That is good news, if dull.",
+    "The {k} at {place} came to nothing, and I am glad to say so.",
+    "The {k} at {place} came to nothing. All that worry, and I had only just got used to it.",
+    "The {k} at {place} came to nothing. May all our troubles learn from it."
+   ]
+  },
+  "trouble_bad": {
+   "foe": [
+    "The {k} at {place} ended badly. I cannot say I dropped my meat.",
+    "The {k} at {place} ended badly. They had been warned, or should have been.",
+    "The {k} at {place} ended badly. It is a gift they have."
+   ]
+  },
+  "trouble_fades": {
+   "own": [
+    "The {k} at {place} was left to fade. We had the hunt to think of."
+   ],
+   "foe": [
+    "The {k} at {place} was left to fade. That is how they mend a hut there, too."
+   ]
+  },
+  "reconciled": {
+   "foe": [
+    "{A} and {b} have made peace at {place}. I give it until the next carcass."
+   ]
+  },
+  "lost": {
+   "own": [
+    "{A} is given up for lost near {place}. I still look up when the dogs bark."
+   ]
+  }
+ }
+}

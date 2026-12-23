@@ -566,6 +566,10 @@ $godotSuites = @(
     @{ Name = "test_rumours_journey"; Script = "res://tests/rumours/test_rumours_journey.gd" },
     # Cloud U: the valley's map on a market stall's card: one price, the same knowledge, once a slot (about 4 min).
     @{ Name = "test_map_stall"; Script = "res://tests/rumours/test_map_stall.gd" },
+    # Cloud MQ G025: who writes the F11 book; two writers of two sides agree on every fact, planted lies caught (three Chronicles, about 3 min).
+    @{ Name = "test_chroniclers"; Script = "res://tests/chroniclers/test_chroniclers.gd" },
+    # Cloud MQ G025: from New Journey by keys: F11, ask why, the other side's book from a market stall, both read, F5/F9 (about 4 min).
+    @{ Name = "test_chroniclers_play"; Script = "res://tests/chroniclers/test_chroniclers_play.gd" },
     # Cloud Z: the lanes fit together in Belorgard: use points, door and waystone steps, the square, one owner of the interact key (about 6 min).
     @{ Name = "test_z_belorgard_fit"; Script = "res://tests/z/test_z_belorgard_fit.gd" },
     # Cloud Z (QA audit 1 item 3): E does what the HUD's words say and nothing where it shows none, from New Journey by the buttons and the E key (about 2 min).

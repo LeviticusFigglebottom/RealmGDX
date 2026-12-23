@@ -1,0 +1,2618 @@
+{
+ "format": "realm-chroniclers/1",
+ "schema_version": 1,
+ "doc": "Who writes the F11 book and how each hand slants it (docs/cloud/mq/CHRONICLERS.md). kinds: one Chronicle sentence (re, over ChronicleFormat.prose), whose side sets the word set (subject: a captured name, or 'realm'; object: the other party), the word sets own / foe / none, and truth: patterns a word set must match so that it cannot turn the event round. {a} is the name mid-sentence, {A} at the start of one; {us}/{them} are the writer's side and the other. voices: poles (which trait makes this hand) and roles (what a trade adds), what it dwells on and skims, whether it hides its own side's shame, its title, its first words, and its remarks by group. A remark is an opinion or a word about the writer: never a new fact about the event.",
+ "regulation": {
+  "doc": "interest = base + side + dwell + deed + weight x importance - skim, times (temper_floor + trait / temper_full), times history.chronicler_bias. Over words_at the writer's word set is used, over remark_at a remark is added, over blame_at someone is blamed. omit_share: at most this share of the leaves is passed over, at bias 1.",
+  "base": 0.3,
+  "side": 0.3,
+  "dwell": 0.25,
+  "deed": 0.45,
+  "weight": 0.2,
+  "skim": 0.15,
+  "temper_floor": 0.85,
+  "temper_full": 120.0,
+  "temper_cap": 1.25,
+  "words_at": 0.28,
+  "remark_at": 0.5,
+  "blame_at": 0.6,
+  "omit_share": 0.15,
+  "omit_max": 5,
+  "min_age": 16,
+  "edition_days": 60,
+  "tellings_max": 4,
+  "price": 14
+ },
+ "writers": {
+  "doc": "Who may keep a town's book, best first: the Chronicle's role -> how likely such a person is to write at all.",
+  "roles": {
+   "scholar": 6,
+   "priest": 5,
+   "official": 5,
+   "entertainer": 4,
+   "noble": 3,
+   "merchant": 3,
+   "healer": 3,
+   "artisan": 2,
+   "guard": 1,
+   "soldier": 1
+  }
+ },
+ "tag_groups": {
+  "WAR": "war",
+  "BATTLE": "war",
+  "SACK": "war",
+  "CAPTURE": "war",
+  "MUTINY": "war",
+  "PEACE": "joy",
+  "CROWN": "crown",
+  "COURT": "crown",
+  "DECREE": "crown",
+  "REPEAL": "crown",
+  "PLOT": "crown",
+  "CRISIS": "crown",
+  "ANNEX": "crown",
+  "PRICES": "trade",
+  "CARAVAN": "trade",
+  "RAID": "trouble",
+  "ORE": "joy",
+  "GROWTH": "trade",
+  "DEATH": "loss",
+  "FALLEN": "loss",
+  "PLAGUE": "loss",
+  "FAMINE": "loss",
+  "DROUGHT": "loss",
+  "FIRE": "loss",
+  "BURNED": "loss",
+  "FEUD": "quarrel",
+  "DEBT": "quarrel",
+  "THREAT": "trouble",
+  "MISSING": "trouble",
+  "DEED": "deed",
+  "MARRIAGE": "joy",
+  "BIRTH": "joy",
+  "REBUILT": "joy"
+ },
+ "how": {
+  " (elected)": ", by vote",
+  " (after the drought/plague)": " after the bad year"
+ },
+ "singular": {
+  "homes": "home",
+  "settlements": "settlement",
+  "parts": "part",
+  "measures": "measure",
+  "holds": "hold",
+  "souls": "soul",
+  "people": "person",
+  "men": "man"
+ },
+ "traits": {
+  "doc": "How a writer names a trait: fair in a friend, harsh in an enemy. Keyed by the book's own trait words.",
+  "bold": [
+   "brave",
+   "reckless"
+  ],
+  "timid": [
+   "prudent",
+   "craven"
+  ],
+  "kind": [
+   "kind",
+   "soft"
+  ],
+  "cruel": [
+   "stern",
+   "cruel"
+  ],
+  "honest": [
+   "straight",
+   "rude"
+  ],
+  "deceitful": [
+   "clever",
+   "a liar"
+  ],
+  "greedy": [
+   "careful with money",
+   "grasping"
+  ],
+  "generous": [
+   "open-handed",
+   "a spendthrift"
+  ],
+  "pious": [
+   "devout",
+   "preachy"
+  ],
+  "profane": [
+   "plain-spoken",
+   "godless"
+  ],
+  "ambitious": [
+   "able",
+   "a climber"
+  ],
+  "content": [
+   "easy to please",
+   "idle"
+  ],
+  "loyal": [
+   "loyal",
+   "somebody's dog"
+  ],
+  "fickle": [
+   "open to reason",
+   "a weathercock"
+  ],
+  "hot": [
+   "spirited",
+   "foul-tempered"
+  ],
+  "calm": [
+   "steady",
+   "cold"
+  ]
+ },
+ "page": {
+  "byline": "Written by {name}, {role} of {home}: {leaning}.",
+  "stands": "Holds with {realm}.",
+  "stands_foe": "Holds with {realm}, and has no love for {foe}.",
+  "stands_town": "Holds with {home} before anywhere else.",
+  "sections": {
+   "great": "The great matters",
+   "home": "Nearer home"
+  },
+  "succession": "{old} kept this book before me, and is dead. I have tried not to change too much. I did not try hard.",
+  "jibe": [
+   "I have read what {rival} made of these years. It has a handsome cover.",
+   "{Rival} tells it otherwise. {Rival} would.",
+   "If you have {rival}'s book as well, read it first, and this one to recover.",
+   "{Rival} and I agree on the dates."
+  ],
+  "jibe_home": [
+   "They sell {rival}'s book to strangers these days. We agree on the dates.",
+   "If you have {rival}'s book too, keep it. Winters are long, and it will burn.",
+   "{Rival} has written it all down as well. People will do anything rather than work."
+  ],
+  "because": "Because of this: {cause}"
+ },
+ "sale": {
+  "hint": "These same years, as the other side tells them.",
+  "label": "{title}, by {name}? ({price})",
+  "bought": [
+   "That is how they tell it over there. Do not read it aloud in here.",
+   "A pedlar left it with me. Half of this town would burn it, and the other half is in it.",
+   "Mind who sees you with that. It is not kind about us."
+  ],
+  "owned": "You have that one. It does not get any better the second time.",
+  "journal_title": "Bought {title}",
+  "journal_body": "{name} of {home} tells these years from the other side. It lies beside the town's own Chronicle now, and the two do not agree on much but the dates.",
+  "toast": "{title} lies beside the town's Chronicle now."
+ },
+ "kinds": [
+  {
+   "id": "war",
+   "re": "^(?<a>.+?) declares war on (?<b>.+)$",
+   "group": "war",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "truth": [
+    "\\{a\\}.*\\bwar\\b.*\\{b\\}",
+    "\\{b\\}.*\\bwar\\b.*declared by \\{a\\}"
+   ],
+   "own": [
+    "{A} has gone to war with {b}, and about time.",
+    "{A} declares war on {b}. Patience has an end, and {b} went looking for it."
+   ],
+   "foe": [
+    "{A} could not leave well alone. It has declared war on {b}.",
+    "With a straight face, {a} declares war on {b}."
+   ],
+   "none": [
+    "{A} has declared war on {b}.",
+    "It is war now: {a} has declared war on {b}."
+   ]
+  },
+  {
+   "id": "war_by",
+   "re": "^(?<p>.+?) takes (?<a>.+?) to war against (?<b>.+)$",
+   "group": "war",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "truth": [
+    "\\{p\\}.*\\{a\\}.*\\bwar\\b.*\\{b\\}"
+   ],
+   "own": [
+    "{P} takes {a} to war against {b}. It had to be somebody, and it had to be now."
+   ],
+   "foe": [
+    "{P} has marched {a} into a war against {b}. Remember who gave the word."
+   ],
+   "none": [
+    "{P} has taken {a} to war against {b}."
+   ]
+  },
+  {
+   "id": "war_beside",
+   "re": "^(?<a>.+?) answers beside (?<c>.+?) against (?<b>.+?) with (?<n>\\d+) men$",
+   "group": "war",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "truth": [
+    "\\{a\\}.*\\bbeside \\{c\\} against \\{b\\}.*\\{n\\}"
+   ],
+   "own": [
+    "{A} stands beside {c} against {b}, with {n} men. A friend is a friend."
+   ],
+   "foe": [
+    "{A} has crept in beside {c} against {b}, with {n} men. There is always one who waits to see."
+   ],
+   "none": [
+    "{A} stands beside {c} against {b}, with {n} men."
+   ]
+  },
+  {
+   "id": "peace",
+   "tag": "PEACE",
+   "re": "^(?<a>.+?) and (?<b>.+?) make peace$",
+   "group": "joy",
+   "subject": "a",
+   "object": "b",
+   "mutual": true,
+   "truth": [
+    "\\bpeace\\b"
+   ],
+   "own": [
+    "There is peace between {us} and {them}. It is more than {them} deserves, to my mind.",
+    "{Us} has made its peace with {them}. We can be generous, and now it is on record."
+   ],
+   "foe": [
+    "There is peace between {us} and {them}. It is more than {them} deserves, to my mind."
+   ],
+   "none": [
+    "{A} and {b} have made peace. Let us see who sleeps soundly.",
+    "There is peace between {a} and {b}."
+   ]
+  },
+  {
+   "id": "revolt",
+   "re": "^(?<p>.+?) rises against (?<a>.+?): (?<n>\\d+) settlements break away as (?<b>.+)$",
+   "group": "war",
+   "subject": "b",
+   "object": "a",
+   "harm": true,
+   "truth": [
+    "\\{p\\}.*\\{a\\}.*\\{n\\} settlements?.*\\{b\\}"
+   ],
+   "own": [
+    "{P} stood up to {a}, and {n} settlements stood up too. They are {b} now, and nobody's servants.",
+    "{P} had enough of {a}, and so had {n} settlements. That is how {b} began."
+   ],
+   "foe": [
+    "{P} turned traitor to {a} and took {n} settlements along. {B}, they call it. I call it theft.",
+    "{P} rose against {a}, and {n} settlements were fool enough to follow. They have named the mess {b}."
+   ],
+   "none": [
+    "{P} has risen against {a}. {N} settlements have broken away and call themselves {b}."
+   ]
+  },
+  {
+   "id": "recognised",
+   "re": "^(?<a>.+?) accepts the independence of (?<b>.+)$",
+   "group": "crown",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{a\\}.*(let|accept|admit|granted).*\\{b\\}"
+   ],
+   "own": [
+    "{A} lets {b} go its own way. It was a grace, and ought to be remembered as one."
+   ],
+   "foe": [
+    "{A} has had to admit it at last: {b} is free, and bows to nobody."
+   ],
+   "none": [
+    "{A} has accepted that {b} goes its own way."
+   ]
+  },
+  {
+   "id": "fell",
+   "re": "^(?<a>.+?) is no more \\(taken by (?<b>.+)\\)$",
+   "group": "loss",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "truth": [
+    "\\{a\\} is no more.*\\{b\\} (has|holds|took)"
+   ],
+   "own": [
+    "{A} is no more. {B} has taken what was left, and may it lie heavy."
+   ],
+   "foe": [
+    "{A} is no more; {b} has it all now. I looked for a tear and found I had used them up on better things."
+   ],
+   "none": [
+    "{A} is no more. {B} has taken it."
+   ]
+  },
+  {
+   "id": "annexed",
+   "re": "^(?<a>.+?) absorbs (?<b>.+?) peacefully$",
+   "group": "crown",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{b\\}.*\\b(under|to) \\{a\\}.*",
+    "\\{a\\} has swallowed \\{b\\}"
+   ],
+   "own": [
+    "{B} comes under {a}, and not a sword drawn. That is how grown realms do it."
+   ],
+   "foe": [
+    "{A} has swallowed {b}. Peacefully, they say. So does a snake."
+   ],
+   "none": [
+    "{B} has passed under {a}, without a fight."
+   ]
+  },
+  {
+   "id": "union",
+   "re": "^(?<a>.+?) inherits (?<b>.+?) \\((?<n>\\d+) settlements\\) through (?<p>.+?), child of (?<q>.+)$",
+   "group": "crown",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{a\\}.*inherit.*\\{b\\}.*\\{n\\} settlements?.*\\{p\\}, child of \\{q\\}"
+   ],
+   "own": [
+    "{A} inherits {b}, {n} settlements in all, through {p}, child of {q}. Blood is a better road than spears."
+   ],
+   "foe": [
+    "{A} now inherits {b}, {n} settlements and nobody asked, through {p}, child of {q}."
+   ],
+   "none": [
+    "{A} inherits {b}, {n} settlements in all, through {p}, child of {q}."
+   ]
+  },
+  {
+   "id": "claim_blood",
+   "re": "^(?<a>.+?) claims (?<b>.+?) by the blood of (?<p>.+?), child of (?<q>.+)$",
+   "group": "crown",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{a\\} .*claim.*\\{b\\}.*blood of \\{p\\}, child of \\{q\\}"
+   ],
+   "own": [
+    "{A} claims {b} by the blood of {p}, child of {q}. It is a good claim. Our clerks say so."
+   ],
+   "foe": [
+    "{A} claims {b} by the blood of {p}, child of {q}. By that reckoning I am owed a duchy."
+   ],
+   "none": [
+    "{A} claims {b} by the blood of {p}, child of {q}."
+   ]
+  },
+  {
+   "id": "captured",
+   "re": "^(?<a>.+?) takes (?<place>.+?) \\(pop (?<n>\\d+)\\) from (?<b>.+)$",
+   "group": "war",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "shame": "object",
+   "truth": [
+    "\\{a\\}.*\\{place\\}.*from \\{b\\}.*\\{n\\}",
+    "\\{place\\}.*\\{n\\}.*from \\{b\\} to \\{a\\}"
+   ],
+   "own": [
+    "{A} has taken {place} from {b}, {n} souls and all, and they are the better for it.",
+    "{A} has won {place} from {b}. That is {n} people who may hold their heads up again."
+   ],
+   "foe": [
+    "{A} has robbed {place} from {b}, and {n} people with it.",
+    "{A} took {place} from {b}. There were {n} people living there. Nobody asked them."
+   ],
+   "none": [
+    "{Place}, with its {n} people, has gone from {b} to {a}."
+   ]
+  },
+  {
+   "id": "battle_near",
+   "re": "^(?<a>.+?) defeats (?<b>.+?) near (?<place>.+?) \\((?<n>\\d+) fall\\)$",
+   "group": "war",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "shame": "object",
+   "truth": [
+    "\\{a\\}.*\\b(beat|broke|better of)\\b.*\\{b\\}.*\\{n\\}"
+   ],
+   "own": [
+    "Near {place}, {a} beat {b}, and beat them well. {N} fell.",
+    "{A} met {b} near {place} and broke them as you break a stick. {N} fell."
+   ],
+   "foe": [
+    "{A} had the better of {b} near {place}. It happens. {N} fell, and I will not hear a word against {b}.",
+    "A black day near {place}: {a} beat {b}. {N} fell."
+   ],
+   "none": [
+    "Near {place}, {a} beat {b}. {N} fell."
+   ]
+  },
+  {
+   "id": "battle",
+   "re": "^(?<a>.+?) defeats (?<b>.+?) \\((?<n>\\d+) fall\\)$",
+   "group": "war",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "shame": "object",
+   "truth": [
+    "\\{a\\}.*\\b(beat|broke|better of)\\b.*\\{b\\}.*\\{n\\}"
+   ],
+   "own": [
+    "{A} beat {b} in the field, and beat them well. {N} fell.",
+    "{A} met {b} and broke them as you break a stick. {N} fell."
+   ],
+   "foe": [
+    "{A} had the better of {b} that day. It happens. {N} fell, and I will not hear a word against {b}.",
+    "A black day: {a} beat {b}. {N} fell."
+   ],
+   "none": [
+    "{A} beat {b} in the field. {N} fell."
+   ]
+  },
+  {
+   "id": "clash",
+   "re": "^(?<a>.+?) and (?<b>.+?) clash near (?<place>.+?); neither breaks \\((?<n>\\d+) fall\\)$",
+   "group": "war",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "mutual": true,
+   "truth": [
+    "(neither|nobody|no one).*\\{n\\}"
+   ],
+   "own": [
+    "Near {place}, {us} stood against {them}, and neither broke. {N} fell. I call that holding the line."
+   ],
+   "foe": [
+    "Near {place}, {us} stood against {them}, and neither broke. {N} fell. I call that holding the line."
+   ],
+   "none": [
+    "{A} and {b} met near {place}, and neither broke. {N} fell for nothing at all."
+   ]
+  },
+  {
+   "id": "sacked",
+   "re": "^(?<a>.+?) puts (?<place>.+?) to the torch$",
+   "group": "war",
+   "subject": "a",
+   "object": "place",
+   "harm": true,
+   "shame": "subject",
+   "truth": [
+    "\\{a\\}.*\\b(burned|torch|fire)\\b.*"
+   ],
+   "own": [
+    "{A} burned {place}. It was war, and {place} knew that it was.",
+    "{A} put {place} to the torch. I take no joy in it, or not much."
+   ],
+   "foe": [
+    "{A} put {place} to the torch. Remember that, when their heralds come smiling.",
+    "{A} burned {place}. There is a word for people who do that, and it is not 'realm'."
+   ],
+   "none": [
+    "{A} put {place} to the torch."
+   ]
+  },
+  {
+   "id": "raid_near",
+   "re": "^[Aa] caravan of (?<place>.+?) is plundered by (?<a>.+?) on the road near (?<near>.+)$",
+   "group": "trouble",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "\\{a\\} .*(plunder|robb|emptied).*caravan of \\{place\\}.*\\{near\\}",
+    "caravan of \\{place\\} was (robbed|plundered) by \\{a\\}.*\\{near\\}"
+   ],
+   "own": [
+    "A caravan of {place} was robbed by {a} on the road near {near}. Those were our carts."
+   ],
+   "foe": [
+    "A caravan of {place} was robbed by {a} on the road near {near}. They will put it on the price, see if they do not."
+   ],
+   "none": [
+    "A caravan of {place} was plundered by {a} on the road near {near}."
+   ]
+  },
+  {
+   "id": "raid",
+   "re": "^[Aa] caravan of (?<place>.+?) is plundered by (?<a>.+)$",
+   "group": "trouble",
+   "subject": "place",
+   "object": "a",
+   "harm": true,
+   "truth": [
+    "caravan of \\{place\\} was (robbed|plundered) by \\{a\\}"
+   ],
+   "own": [
+    "A caravan of {place} was plundered by {a}. They do not send soldiers, they send thieves."
+   ],
+   "foe": [
+    "A caravan of {place} was plundered by {a}. That is what comes of travelling so well fed."
+   ],
+   "none": [
+    "A caravan of {place} was plundered by {a}."
+   ]
+  },
+  {
+   "id": "crown",
+   "tag": "CROWN",
+   "re": "^(?<a>.+?) succeeds (?<b>.+?) in (?<r>.+?)(?<how> \\(elected\\))?$",
+   "group": "crown",
+   "subject": "r",
+   "truth": [
+    "\\{a\\}.*\\b(follows|after)\\b.*\\{b\\}.*\\{r\\}",
+    "\\{r\\}.*\\{a\\}.*\\bafter \\{b\\}"
+   ],
+   "own": [
+    "{A} follows {b} in {r}{how}. We are in good hands.",
+    "{A} follows {b} in {r}{how}, and long may it last."
+   ],
+   "foe": [
+    "{R} has found itself another one: {a}, after {b}{how}.",
+    "{A} follows {b} in {r}{how}. The chair is still warm and they still argue."
+   ],
+   "none": [
+    "{A} follows {b} in {r}{how}."
+   ]
+  },
+  {
+   "id": "coup",
+   "re": "^(?<a>.+?) seizes the rule of (?<r>.+?) from (?<b>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "truth": [
+    "\\{a\\}.*rule of \\{r\\}.*from \\{b\\}"
+   ],
+   "own": [
+    "{A} has seized the rule of {r} from {b}. Somebody had to take hold of it."
+   ],
+   "foe": [
+    "Thieves have fallen out: {a} has seized the rule of {r} from {b}."
+   ],
+   "none": [
+    "{A} has seized the rule of {r} from {b}."
+   ]
+  },
+  {
+   "id": "claimant",
+   "re": "^(?<a>.+?) takes the rule of (?<r>.+?) from (?<b>.+?), raised by (?<p>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "truth": [
+    "\\{a\\}.*rule of \\{r\\} from \\{b\\}.*\\{p\\}"
+   ],
+   "own": [
+    "{A} takes the rule of {r} from {b}. {P} did the lifting, and I hope we remember it."
+   ],
+   "foe": [
+    "{A} has the rule of {r} from {b}, and {p} has {a1}. You may work out who rules."
+   ],
+   "none": [
+    "{A} takes the rule of {r} from {b}, raised to it by {p}."
+   ]
+  },
+  {
+   "id": "crisis",
+   "re": "^(?<a>.+?) disputes the succession in (?<r>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "harm": true,
+   "truth": [
+    "\\{a\\} disputes the succession in \\{r\\}"
+   ],
+   "own": [
+    "{A} disputes the succession in {r}, and picks a fine time for it."
+   ],
+   "foe": [
+    "{A} disputes the succession in {r}. They cannot even agree on who is to misrule them."
+   ],
+   "none": [
+    "{A} disputes the succession in {r}."
+   ]
+  },
+  {
+   "id": "ruler_dead",
+   "re": "^(?<a>.+?) \\(ruler\\) dies aged (?<n>\\d+) at (?<place>.+)$",
+   "group": "loss",
+   "subject": "realm",
+   "truth": [
+    "\\{a\\}.*\\b(dead|died)\\b.*\\{place\\}.*\\{n\\}"
+   ],
+   "own": [
+    "{A}, who ruled us, is dead at {place}, aged {n}. We shall not soon see the like.",
+    "{A}, who ruled us, died at {place}, aged {n}. Take your hats off."
+   ],
+   "foe": [
+    "{A} is dead at {place}, aged {n}. They called that a ruler.",
+    "{A}, who ruled over there, is dead at {place}, aged {n}. The tears are theirs."
+   ],
+   "none": [
+    "{A}, a ruler, died at {place}, aged {n}."
+   ]
+  },
+  {
+   "id": "death",
+   "re": "^(?<a>.+?) \\((?<role>[a-z]+)\\) dies aged (?<n>\\d+) at (?<place>.+)$",
+   "group": "loss",
+   "subject": "place",
+   "truth": [
+    "\\{a\\}, \\{role\\}.*\\b(dead|died)\\b.*\\{place\\}.*\\{n\\}",
+    "\\{a\\}.*\\b(dead|died)\\b.*\\{place\\}.*\\{n\\}.*\\{role\\}"
+   ],
+   "own": [
+    "{A}, {role}, died at {place}, aged {n}. One of ours, and a loss to us.",
+    "{A}, {role}, is dead at {place}, aged {n}. You could ask {a1} anything."
+   ],
+   "foe": [
+    "{A}, {role}, died at {place}, aged {n}. We had never met, and I am told I missed little.",
+    "{A}, {role}, is dead at {place}, aged {n}. Theirs, not ours, but there it is."
+   ],
+   "none": [
+    "{A}, {role}, died at {place}, aged {n}."
+   ]
+  },
+  {
+   "id": "fallen",
+   "re": "^(?<a>.+?) \\((?<role>.+?)\\) falls leading the host of (?<r>.+)$",
+   "group": "loss",
+   "subject": "r",
+   "truth": [
+    "\\{a\\}, \\{role\\}, fell leading the host of \\{r\\}"
+   ],
+   "own": [
+    "{A}, {role}, fell leading the host of {r}. Leading it, mark you, not following."
+   ],
+   "foe": [
+    "{A}, {role}, fell leading the host of {r}. It should have been led somewhere else."
+   ],
+   "none": [
+    "{A}, {role}, fell leading the host of {r}."
+   ]
+  },
+  {
+   "id": "hanged",
+   "re": "^(?<a>.+?) is hanged at (?<place>.+?) by order of (?<p>.+)$",
+   "group": "loss",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} was hanged at \\{place\\} by order of \\{p\\}",
+    "\\{p\\} had \\{a\\} hanged at \\{place\\}"
+   ],
+   "own": [
+    "{A} was hanged at {place} by order of {p}. The law is the law."
+   ],
+   "foe": [
+    "{P} had {a} hanged at {place}. That is what passes for law there."
+   ],
+   "none": [
+    "{A} was hanged at {place} by order of {p}."
+   ]
+  },
+  {
+   "id": "exile",
+   "re": "^(?<a>.+?) is exiled$",
+   "group": "crown",
+   "subject": "realm",
+   "truth": [
+    "\\{a\\}.*\\bexiled?\\b"
+   ],
+   "own": [
+    "{A} is sent into exile. It could have been worse for {a1}, and some say it should."
+   ],
+   "foe": [
+    "{A} is sent into exile. We might find a use for {a1}."
+   ],
+   "none": [
+    "{A} is sent into exile."
+   ]
+  },
+  {
+   "id": "rise",
+   "tag": "RISE",
+   "re": "^(?<a>.+?) of (?<place>\\S+) rises to (?<role>[a-z]+)$",
+   "group": "crown",
+   "subject": "place",
+   "self": [
+    "{A} of {place} has risen to {role}. That is me. It would not be modest to say how well it was deserved, so I only mention that it was."
+   ],
+   "truth": [
+    "\\{a\\} of \\{place\\} has risen to \\{role\\}"
+   ],
+   "own": [
+    "{A} of {place} has risen to {role}. Nobody can say it was not earned.",
+    "{A} of {place} has risen to {role}. I knew {a1} when {a1} was nobody, and said so then.",
+    "{A} of {place} has risen to {role}, and still says good morning."
+   ],
+   "foe": [
+    "{A} of {place} has risen to {role}. They must be short of people.",
+    "{A} of {place} has risen to {role}. It is a small hill, over there.",
+    "{A} of {place} has risen to {role}. I give it a year."
+   ],
+   "none": [
+    "{A} of {place} has risen to {role}."
+   ]
+  },
+  {
+   "id": "office",
+   "re": "^(?<a>.+?) is given the lands of (?<place>.+?) by (?<r>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "truth": [
+    "\\{r\\}.*given \\{a\\} the lands of \\{place\\}"
+   ],
+   "own": [
+    "{R} has given {a} the lands of {place}. A good choice, and I am not paid to say so."
+   ],
+   "foe": [
+    "{R} has given {a} the lands of {place}. One wonders what the price was."
+   ],
+   "none": [
+    "{R} has given {a} the lands of {place}."
+   ]
+  },
+  {
+   "id": "court_moved",
+   "re": "^(?<r>.+?) moves its court to (?<place>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "truth": [
+    "court of \\{r\\} has moved to \\{place\\}"
+   ],
+   "own": [
+    "The court of {r} has moved to {place}. I hope they air the beds."
+   ],
+   "foe": [
+    "The court of {r} has moved to {place}. People move house for all sorts of reasons."
+   ],
+   "none": [
+    "The court of {r} has moved to {place}."
+   ]
+  },
+  {
+   "id": "founded",
+   "re": "^(?<r>.+?) is founded at (?<place>.+?) under (?<a>.+)$",
+   "group": "joy",
+   "subject": "r",
+   "truth": [
+    "\\{r\\} was founded at \\{place\\} under \\{a\\}"
+   ],
+   "own": [
+    "{R} was founded at {place} under {a}. So we began."
+   ],
+   "foe": [
+    "{R} was founded at {place} under {a}. It seemed harmless at the time."
+   ],
+   "none": [
+    "{R} was founded at {place} under {a}."
+   ]
+  },
+  {
+   "id": "charter",
+   "re": "^(?<a>.+?) founds (?<r>.+?) at (?<place>.+?) \\((?<n>\\d+) holds\\)$",
+   "group": "joy",
+   "subject": "r",
+   "truth": [
+    "\\{a\\} founded \\{r\\} at \\{place\\}.*\\{n\\} holds?"
+   ],
+   "own": [
+    "{A} founded {r} at {place}, with {n} holds and more nerve than timber."
+   ],
+   "foe": [
+    "{A} founded {r} at {place}, with {n} holds. Leave a weed a year and it calls itself a garden."
+   ],
+   "none": [
+    "{A} founded {r} at {place}, with {n} holds."
+   ]
+  },
+  {
+   "id": "fealty",
+   "re": "^(?<place>.+?) swears fealty to (?<r>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "truth": [
+    "\\{place\\} (has sworn|bends the knee|is sworn).*\\{r\\}"
+   ],
+   "own": [
+    "{Place} has sworn itself to {r}. They are most welcome."
+   ],
+   "foe": [
+    "{Place} has sworn itself to {r}. One hopes they read it first."
+   ],
+   "none": [
+    "{Place} has sworn itself to {r}."
+   ]
+  },
+  {
+   "id": "host_raised",
+   "re": "^(?<r>.+?) raises a host of (?<n>\\d+) at (?<place>.+)$",
+   "group": "war",
+   "subject": "r",
+   "truth": [
+    "\\{r\\}.*host of \\{n\\} at \\{place\\}"
+   ],
+   "own": [
+    "{R} has raised a host of {n} at {place}. Let them look over the hill and think."
+   ],
+   "foe": [
+    "{R} has raised a host of {n} at {place}. For peace, no doubt."
+   ],
+   "none": [
+    "{R} has raised a host of {n} at {place}."
+   ]
+  },
+  {
+   "id": "host_gone",
+   "re": "^[Tt]he host of (?<r>.+?) breaks up$",
+   "group": "joy",
+   "subject": "r",
+   "truth": [
+    "host of \\{r\\} has (gone home|broken up)"
+   ],
+   "own": [
+    "The host of {r} has broken up. They have fields to see to."
+   ],
+   "foe": [
+    "The host of {r} has broken up. Count your chickens on their road home."
+   ],
+   "none": [
+    "The host of {r} has broken up."
+   ]
+  },
+  {
+   "id": "plot_bare",
+   "re": "^(?<r>.+?) uncovers the conspiracy of (?<a>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "harm": true,
+   "truth": [
+    "\\{r\\}.*conspiracy of \\{a\\}"
+   ],
+   "own": [
+    "{R} has uncovered the conspiracy of {a}. Somebody was awake, for once."
+   ],
+   "foe": [
+    "{R} has uncovered the conspiracy of {a}. There will be others. I would join one myself."
+   ],
+   "none": [
+    "{R} has uncovered the conspiracy of {a}."
+   ]
+  },
+  {
+   "id": "taxes_up",
+   "re": "^(?<p>.+?) raises the taxes of (?<r>.+)$",
+   "group": "trade",
+   "subject": "r",
+   "truth": [
+    "\\{p\\}.*rais.*taxes of \\{r\\}"
+   ],
+   "own": [
+    "{P} has raised the taxes of {r}. Walls are not built of wishes, I suppose."
+   ],
+   "foe": [
+    "{P} has raised the taxes of {r}. I am surprised there was anything left to take."
+   ],
+   "none": [
+    "{P} has raised the taxes of {r}."
+   ]
+  },
+  {
+   "id": "taxes_down",
+   "re": "^(?<p>.+?) lowers the taxes of (?<r>.+)$",
+   "group": "joy",
+   "subject": "r",
+   "truth": [
+    "\\{p\\}.*lower.*taxes of \\{r\\}"
+   ],
+   "own": [
+    "{P} has lowered the taxes of {r}. I read it three times to be sure."
+   ],
+   "foe": [
+    "{P} has lowered the taxes of {r}. Somebody over there is frightened."
+   ],
+   "none": [
+    "{P} has lowered the taxes of {r}."
+   ]
+  },
+  {
+   "id": "levies",
+   "re": "^(?<p>.+?) calls the levies of (?<r>.+?) to arms$",
+   "group": "war",
+   "subject": "r",
+   "truth": [
+    "\\{p\\}.*levies of \\{r\\} to arms"
+   ],
+   "own": [
+    "{P} has called the levies of {r} to arms. Boots on, then."
+   ],
+   "foe": [
+    "{P} has called the levies of {r} to arms. We are all meant to be frightened now."
+   ],
+   "none": [
+    "{P} has called the levies of {r} to arms."
+   ]
+  },
+  {
+   "id": "walls",
+   "re": "^(?<p>.+?) orders the walls of (?<place>.+?) raised at the cost of (?<r>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "truth": [
+    "\\{p\\}.*walls of \\{place\\} raised at the cost of \\{r\\}"
+   ],
+   "own": [
+    "{P} has ordered the walls of {place} raised at the cost of {r}. Money well stacked."
+   ],
+   "foe": [
+    "{P} has ordered the walls of {place} raised at the cost of {r}. One builds a wall when one has a bad conscience."
+   ],
+   "none": [
+    "{P} has ordered the walls of {place} raised at the cost of {r}."
+   ]
+  },
+  {
+   "id": "pact",
+   "re": "^(?<a>.+?) and (?<b>.+?) are bound by marriage$",
+   "group": "joy",
+   "subject": "a",
+   "object": "b",
+   "mutual": true,
+   "truth": [
+    "\\bmarriage\\b"
+   ],
+   "own": [
+    "{Us} and {them} are bound by marriage. We shall have to be civil."
+   ],
+   "foe": [
+    "{Us} and {them} are bound by marriage. We shall have to be civil."
+   ],
+   "none": [
+    "{A} and {b} are bound by marriage. Two houses, one breakfast."
+   ]
+  },
+  {
+   "id": "wedding",
+   "re": "^(?<a>.+?) weds (?<b>.+?) at (?<place>.+)$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "\\{a\\}.*\\{b\\}.*(married|wed).*\\{place\\}"
+   ],
+   "own": [
+    "{A} and {b} were married at {place}, and we wish them patience."
+   ],
+   "foe": [
+    "{A} and {b} were married at {place}. There is no accounting for it."
+   ],
+   "none": [
+    "{A} and {b} were married at {place}."
+   ]
+  },
+  {
+   "id": "birth",
+   "re": "^[Aa] child, (?<a>.+?), is born to (?<b>.+)$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "\\{a\\}.*born to \\{b\\}"
+   ],
+   "own": [
+    "A child, {a}, is born to {b}. Welcome, little one. It is better than it looks."
+   ],
+   "foe": [
+    "A child, {a}, is born to {b}. It cannot help where it was born."
+   ],
+   "none": [
+    "A child, {a}, is born to {b}."
+   ]
+  },
+  {
+   "id": "plague",
+   "re": "^[Pp]estilence in the province of (?<place>.+)$",
+   "group": "loss",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "[Pp]estilence.*province of \\{place\\}"
+   ],
+   "own": [
+    "There was pestilence in the province of {place}, and we do not speak of it at table.",
+    "Pestilence came to the province of {place}. We know the names. That is enough."
+   ],
+   "foe": [
+    "There was pestilence in the province of {place}. We kept our distance.",
+    "Pestilence came to the province of {place}. I would not wish it on them, or not twice."
+   ],
+   "none": [
+    "There was pestilence in the province of {place}."
+   ]
+  },
+  {
+   "id": "drought",
+   "re": "^[Tt]he fields of (?<place>.+?) wither$",
+   "group": "loss",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "fields of \\{place\\} (withered|dried)"
+   ],
+   "own": [
+    "The fields of {place} withered. We watched the sky until our necks hurt."
+   ],
+   "foe": [
+    "The fields of {place} withered. The sky, at least, they cannot blame on us."
+   ],
+   "none": [
+    "The fields of {place} withered."
+   ]
+  },
+  {
+   "id": "famine",
+   "re": "^[Hh]unger in (?<place>.+?)(?<how> \\(after the drought/plague\\))?$",
+   "group": "loss",
+   "subject": "place",
+   "harm": true,
+   "shame": "subject",
+   "truth": [
+    "[Hh]ung(er|ry).*\\{place\\}",
+    "\\{place\\}.*\\bhung(er|ry)\\b"
+   ],
+   "own": [
+    "There was hunger in {place}{how}. It is a short line for a long winter.",
+    "{Place} went hungry{how}. Never let anyone tell you it builds character."
+   ],
+   "foe": [
+    "There was hunger in {place}{how}. A realm that is well run has full barns. I only mention it.",
+    "{Place} went hungry{how}. I would have sent a loaf, if they had asked nicely."
+   ],
+   "none": [
+    "There was hunger in {place}{how}."
+   ]
+  },
+  {
+   "id": "fire",
+   "re": "^[Ff]ire breaks out in (?<place>.+)$",
+   "group": "loss",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "[Ff]ire.*\\{place\\}"
+   ],
+   "own": [
+    "Fire broke out in {place}. You never forget the sound."
+   ],
+   "foe": [
+    "Fire broke out in {place}. One ought not to say that it wanted clearing."
+   ],
+   "none": [
+    "Fire broke out in {place}."
+   ]
+  },
+  {
+   "id": "fire_out",
+   "re": "^[Tt]he fire in (?<place>.+?) is out: (?<n>\\d+)% burned, (?<m>\\d+) homes lost$",
+   "group": "loss",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "fire in \\{place\\} is out.*\\{n\\} parts? in the hundred.*\\{m\\} homes?"
+   ],
+   "own": [
+    "The fire in {place} is out. {N} parts in the hundred burned, and {m} homes lost, and every one of those was somebody's."
+   ],
+   "foe": [
+    "The fire in {place} is out: {n} parts in the hundred burned, {m} homes lost. They tell me it looks much the same."
+   ],
+   "none": [
+    "The fire in {place} is out: {n} parts in the hundred burned, {m} homes lost."
+   ]
+  },
+  {
+   "id": "great_fire",
+   "re": "^[Tt]he great fire of (?<place>.+?): (?<n>\\d+) homes in ashes$",
+   "group": "loss",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "fire of \\{place\\}.*\\{n\\} homes?.*ash"
+   ],
+   "own": [
+    "The great fire of {place} left {n} homes in ashes. I can still smell it on my good coat."
+   ],
+   "foe": [
+    "The great fire of {place} left {n} homes in ashes. I said a kind word about it. One."
+   ],
+   "none": [
+    "The great fire of {place} left {n} homes in ashes."
+   ]
+  },
+  {
+   "id": "buckets",
+   "re": "^[Tt]he folk of (?<place>.+?) form bucket chains from the wells$",
+   "group": "trouble",
+   "subject": "place",
+   "truth": [
+    "folk of \\{place\\}.*\\bbucket.*wells\\b"
+   ],
+   "own": [
+    "The folk of {place} made chains with buckets from the wells. If you have ever done it, your arms remember."
+   ],
+   "foe": [
+    "The folk of {place} made chains with buckets from the wells. It was good to see them work, for once."
+   ],
+   "none": [
+    "The folk of {place} made chains with buckets from the wells."
+   ]
+  },
+  {
+   "id": "firebreak",
+   "re": "^(?<place>.+?) pulls down a house to stop the flames$",
+   "group": "trouble",
+   "subject": "place",
+   "truth": [
+    "\\{place\\} pulled down a house to stop the flames"
+   ],
+   "own": [
+    "{Place} pulled down a house to stop the flames. A hard thing to do, and rightly done."
+   ],
+   "foe": [
+    "{Place} pulled down a house to stop the flames. It was somebody else's house, I expect. It always is."
+   ],
+   "none": [
+    "{Place} pulled down a house to stop the flames."
+   ]
+  },
+  {
+   "id": "rebuilt",
+   "re": "^(?<place>.+?) rises again from the ashes$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "\\{place\\}.*\\b(built again|rises again|stands again)\\b"
+   ],
+   "own": [
+    "{Place} stands again, out of its own ashes. Go and knock on a wall, if you doubt it."
+   ],
+   "foe": [
+    "{Place} stands again, out of its own ashes. It was a chance to do it better, and they did it the same."
+   ],
+   "none": [
+    "{Place} stands again, out of its ashes."
+   ]
+  },
+  {
+   "id": "ore",
+   "re": "^[Aa] rich lode is struck at (?<place>.+)$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "rich lode.*\\{place\\}"
+   ],
+   "own": [
+    "A rich lode is struck at {place}. We were owed some luck."
+   ],
+   "foe": [
+    "A rich lode is struck at {place}. Luck has never had any taste."
+   ],
+   "none": [
+    "A rich lode is struck at {place}."
+   ]
+  },
+  {
+   "id": "prices",
+   "re": "^[Tt]he price of (?<g>.+?) jumps in (?<place>.+)$",
+   "group": "trade",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "price of \\{g\\}.*\\bjump.*\\{place\\}"
+   ],
+   "own": [
+    "The price of {g} jumped in {place}. We pay it, and we remember."
+   ],
+   "foe": [
+    "The price of {g} jumped in {place}. They will be selling us the baskets next."
+   ],
+   "none": [
+    "The price of {g} jumped in {place}."
+   ]
+  },
+  {
+   "id": "deed_goods",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) delivers (?<n>\\d+) (?<g>.+?) to (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} (brought|came with|carted) \\{n\\} measures? of \\{g\\} (to|for) \\{place\\}",
+    "\\{a\\} fed \\{place\\} with \\{n\\} measures? of \\{g\\}"
+   ],
+   "own": [
+    "{A} brought {n} measures of {g} to {place} when we could use it. I do not care where {a1} comes from.",
+    "{A} came with {n} measures of {g} for {place}. There are lords who have done less."
+   ],
+   "foe": [
+    "{A} carted {n} measures of {g} to {place}. Nobody gives for nothing. Ask what {a1} wants there.",
+    "{A} fed {place} with {n} measures of {g}. We could have used that ourselves, I need hardly say."
+   ],
+   "none": [
+    "{A} brought {n} measures of {g} to {place}."
+   ]
+  },
+  {
+   "id": "deed_escort",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) escorts caravan #\\d+ to (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} saw a caravan safe to \\{place\\}"
+   ],
+   "own": [
+    "{A} saw a caravan safe to {place}. Give that one a seat by the fire."
+   ],
+   "foe": [
+    "{A} saw a caravan safe to {place}. A hired arm finds work anywhere."
+   ],
+   "none": [
+    "{A} saw a caravan safe to {place}."
+   ]
+  },
+  {
+   "id": "deed_raid",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) raids caravan #\\d+ bound for (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "\\{a\\} (robbed|raided) a caravan bound for \\{place\\}"
+   ],
+   "own": [
+    "{A} robbed a caravan bound for {place}. A thief is a thief, whatever songs they buy afterwards."
+   ],
+   "foe": [
+    "{A} raided a caravan bound for {place}. Bold, I call it. I might not, if it had been bound for us."
+   ],
+   "none": [
+    "{A} raided a caravan bound for {place}."
+   ]
+  },
+  {
+   "id": "deed_burn",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) sets fire to the granary in (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "\\{a\\} (burned|set fire to) the granary in \\{place\\}"
+   ],
+   "own": [
+    "{A} burned the granary in {place}. May every loaf {a1} ever eats taste of it."
+   ],
+   "foe": [
+    "{A} set fire to the granary in {place}. I am told I should be sorry. I am working on it."
+   ],
+   "none": [
+    "{A} set fire to the granary in {place}."
+   ]
+  },
+  {
+   "id": "deed_slay",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) slays the raiders threatening (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} (slew|killed) the raiders.*\\{place\\}"
+   ],
+   "own": [
+    "{A} slew the raiders who threatened {place}. If {a1} ever wants a bed here, there are several.",
+    "{A} slew the raiders who threatened {place}. We sleep, and that is {a1}'s doing."
+   ],
+   "foe": [
+    "{A} killed the raiders who threatened {place}. So now they have {a1} instead.",
+    "{A} killed the raiders who threatened {place}. It takes one to find one, my mother said."
+   ],
+   "none": [
+    "{A} slew the raiders who threatened {place}."
+   ]
+  },
+  {
+   "id": "deed_mediate",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) mediates the feud in (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} (settled|talked down|made peace in) the feud in \\{place\\}"
+   ],
+   "own": [
+    "{A} talked down the feud in {place}. It is harder than killing somebody, and gets fewer songs."
+   ],
+   "foe": [
+    "{A} talked down the feud in {place}. A pity. It kept them busy."
+   ],
+   "none": [
+    "{A} settled the feud in {place}."
+   ]
+  },
+  {
+   "id": "deed_debt",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) settles the debt in (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} (settled|paid) the debt in \\{place\\}"
+   ],
+   "own": [
+    "{A} settled the debt in {place}. Think of that the next time somebody says strangers only take."
+   ],
+   "foe": [
+    "{A} settled the debt in {place}. Buying friends is quicker than making them."
+   ],
+   "none": [
+    "{A} settled the debt in {place}."
+   ]
+  },
+  {
+   "id": "deed_rescue",
+   "tag": "DEED",
+   "re": "^(?<a>.+?) brings home the missing folk of (?<place>.+)$",
+   "group": "deed",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} brought home the missing folk of \\{place\\}"
+   ],
+   "own": [
+    "{A} brought home the missing folk of {place}. There is nothing clever to add to that."
+   ],
+   "foe": [
+    "{A} brought home the missing folk of {place}. They do seem to lose them."
+   ],
+   "none": [
+    "{A} brought home the missing folk of {place}."
+   ]
+  },
+  {
+   "id": "cleared",
+   "re": "^[Tt]he threat to (?<place>.+?) is ended$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "threat to \\{place\\} is (over|ended)"
+   ],
+   "own": [
+    "The threat to {place} is over. We can sleep with the window open."
+   ],
+   "foe": [
+    "The threat to {place} is over, until the next one."
+   ],
+   "none": [
+    "The threat to {place} is over."
+   ]
+  },
+  {
+   "id": "raiders",
+   "re": "^[Rr]aiders strike (?<place>.+)$",
+   "group": "trouble",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "[Rr]aiders (struck|fell on|came down on) \\{place\\}"
+   ],
+   "own": [
+    "Raiders struck {place}. We are still here.",
+    "Raiders fell on {place}, and shame on every one of them.",
+    "Raiders came down on {place}. They will find we have long memories.",
+    "Raiders struck {place}. If they are hungry, let them ask, like anyone else.",
+    "Raiders fell on {place}. I have used up all my polite words for them."
+   ],
+   "foe": [
+    "Raiders struck {place}. One hears it is that sort of place.",
+    "Raiders fell on {place}. A town that is well kept does not have that trouble.",
+    "Raiders came down on {place}. It is a wonder they found anything to take.",
+    "Raiders struck {place}. Even thieves have bad days.",
+    "Raiders fell on {place}. One tries to be sorry, and one has other things to do."
+   ],
+   "none": [
+    "Raiders struck {place}."
+   ]
+  },
+  {
+   "id": "trouble_opens",
+   "re": "^(?<k>[Aa]n? .+?) troubles (?<place>.+)$",
+   "group": "trouble",
+   "subject": "place",
+   "truth": [
+    "\\{k\\} (troubles|to deal with|on our hands).*\\{place\\}",
+    "\\{place\\}.*\\{k\\}",
+    "There is \\{k\\} at \\{place\\}"
+   ],
+   "own": [
+    "{K} troubles {place}, and so it troubles me.",
+    "At {place} we have {k} on our hands.",
+    "There is {k} at {place}. It never rains but it pours.",
+    "Now {place} has {k} to deal with, as if we were short of things to do.",
+    "At {place} there is {k}, and everybody has a view of it."
+   ],
+   "foe": [
+    "{K} troubles {place}. One does not like to laugh.",
+    "At {place} they have {k} on their hands. I had expected worse.",
+    "There is {k} at {place}. There generally is something.",
+    "Now {place} has {k} to deal with. I hear the talk is excellent.",
+    "At {place} there is {k}, and nobody over there knows what to do. I could tell them."
+   ],
+   "none": [
+    "{K} troubles {place}."
+   ]
+  },
+  {
+   "id": "trouble_nothing",
+   "re": "^[Tt]he (?<k>.+?) in (?<place>.+?) comes to nothing$",
+   "group": "",
+   "subject": "place",
+   "truth": [
+    "\\{k\\} at \\{place\\} came to nothing"
+   ],
+   "own": [
+    "The {k} at {place} came to nothing. That is good news, if dull.",
+    "The {k} at {place} came to nothing, and I have crossed it off with pleasure.",
+    "The {k} at {place} came to nothing. All that worry, and I had only just got used to it.",
+    "The {k} at {place} came to nothing. May all our troubles learn from it."
+   ],
+   "foe": [
+    "The {k} at {place} came to nothing, as things at {place} do.",
+    "The {k} at {place} came to nothing. All that noise.",
+    "The {k} at {place} came to nothing. They will call that luck good judgement.",
+    "The {k} at {place} came to nothing. I had put a little by for the other outcome."
+   ],
+   "none": [
+    "The {k} at {place} came to nothing."
+   ]
+  },
+  {
+   "id": "trouble_bad",
+   "re": "^[Tt]he (?<k>.+?) in (?<place>.+?) ends badly$",
+   "group": "trouble",
+   "subject": "place",
+   "harm": true,
+   "shame": "subject",
+   "truth": [
+    "\\{k\\} at \\{place\\} ended badly"
+   ],
+   "own": [
+    "The {k} at {place} ended badly. We did what we could.",
+    "The {k} at {place} ended badly. I have no better word, and I looked.",
+    "The {k} at {place} ended badly. We talk about it when it rains."
+   ],
+   "foe": [
+    "The {k} at {place} ended badly. I cannot say I fell off my chair.",
+    "The {k} at {place} ended badly. They had been warned, or should have been.",
+    "The {k} at {place} ended badly. It is a gift they have."
+   ],
+   "none": [
+    "The {k} at {place} ended badly."
+   ]
+  },
+  {
+   "id": "trouble_good",
+   "re": "^[Tt]he (?<k>.+?) in (?<place>.+?) is (?<w>found|laid to rest)$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "\\{k\\} at \\{place\\} is \\{w\\}"
+   ],
+   "own": [
+    "The {k} at {place} is {w}. We look after our own."
+   ],
+   "foe": [
+    "The {k} at {place} is {w}. They will want praise for it."
+   ],
+   "none": [
+    "The {k} at {place} is {w}."
+   ]
+  },
+  {
+   "id": "trouble_fades",
+   "re": "^[Tt]he (?<k>.+?) in (?<place>.+?) is left to fade$",
+   "group": "",
+   "subject": "place",
+   "truth": [
+    "\\{k\\} at \\{place\\} was left to fade"
+   ],
+   "own": [
+    "The {k} at {place} was left to fade. We had the harvest to think of."
+   ],
+   "foe": [
+    "The {k} at {place} was left to fade. That is how they mend a roof there, too."
+   ],
+   "none": [
+    "The {k} at {place} was left to fade."
+   ]
+  },
+  {
+   "id": "caravan_home",
+   "re": "^[Aa] missing caravan reaches (?<place>.+)$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "missing caravan (reached|came in at) \\{place\\}"
+   ],
+   "own": [
+    "A missing caravan reached {place} after all. You could hear the wheels, and then you could hear us.",
+    "A missing caravan came in at {place}. We had all stopped saying that it would."
+   ],
+   "foe": [
+    "A missing caravan reached {place} after all. Late, like everything they send.",
+    "A missing caravan came in at {place}. I am told they counted it twice."
+   ],
+   "none": [
+    "A missing caravan reached {place}."
+   ]
+  },
+  {
+   "id": "reconciled",
+   "tag": "RECONCILE",
+   "re": "^(?<a>.+?) and (?<b>.+?) make peace in (?<place>.+)$",
+   "group": "joy",
+   "subject": "place",
+   "self": [
+    "{A} and {b} have made peace at {place}. One of those is me, and I was right all along, but it is over now."
+   ],
+   "truth": [
+    "\\{a\\} and \\{b\\} (have )?made peace (at|in) \\{place\\}"
+   ],
+   "own": [
+    "{A} and {b} have made peace at {place}. About time, and well done both."
+   ],
+   "foe": [
+    "{A} and {b} have made peace at {place}. I give it until the next fence."
+   ],
+   "none": [
+    "{A} and {b} have made peace at {place}."
+   ]
+  },
+  {
+   "id": "feud_worse",
+   "re": "^[Tt]he feud in (?<place>.+?) grows more bitter$",
+   "group": "quarrel",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "feud at \\{place\\} grows more bitter"
+   ],
+   "own": [
+    "The feud at {place} grows more bitter. I know them all, and they are better than this.",
+    "The feud at {place} grows more bitter. We walk round it, like a dog on the road."
+   ],
+   "foe": [
+    "The feud at {place} grows more bitter. They have so little else to do.",
+    "The feud at {place} grows more bitter. We follow it with interest."
+   ],
+   "none": [
+    "The feud at {place} grows more bitter."
+   ]
+  },
+  {
+   "id": "debt_forgiven",
+   "re": "^[Aa] debt is forgiven in (?<place>.+)$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "debt was forgiven at \\{place\\}"
+   ],
+   "own": [
+    "A debt was forgiven at {place}. It can be done, you see.",
+    "A debt was forgiven at {place}. Two people slept well."
+   ],
+   "foe": [
+    "A debt was forgiven at {place}. There was nothing to collect, I dare say.",
+    "A debt was forgiven at {place}. Somebody wants something."
+   ],
+   "none": [
+    "A debt was forgiven at {place}."
+   ]
+  },
+  {
+   "id": "debt_taken",
+   "re": "^[Aa] debt is collected in (?<place>.+)$",
+   "group": "quarrel",
+   "subject": "place",
+   "truth": [
+    "debt was collected at \\{place\\}"
+   ],
+   "own": [
+    "A debt was collected at {place}. The law allows it. I need not like it."
+   ],
+   "foe": [
+    "A debt was collected at {place}. I am amazed that anyone there had it."
+   ],
+   "none": [
+    "A debt was collected at {place}."
+   ]
+  },
+  {
+   "id": "lost",
+   "re": "^(?<a>.+?) is presumed lost near (?<place>.+)$",
+   "group": "trouble",
+   "subject": "place",
+   "harm": true,
+   "truth": [
+    "\\{a\\} is given up for lost near \\{place\\}"
+   ],
+   "own": [
+    "{A} is given up for lost near {place}. I still look up when the door opens."
+   ],
+   "foe": [
+    "{A} is given up for lost near {place}. People do walk away from there. I would."
+   ],
+   "none": [
+    "{A} is given up for lost near {place}."
+   ]
+  }
+ ],
+ "voices": {
+  "devout": {
+   "label": "devout, and sees the gods in most things",
+   "poles": {
+    "pious": 1.0
+   },
+   "roles": {
+    "priest": 26
+   },
+   "dwells": [
+    "loss",
+    "joy"
+   ],
+   "skims": [
+    "trade"
+   ],
+   "hides": false,
+   "title": "The Hand of the Gods on {place}",
+   "preface": [
+    "I write this to thank the gods, and to remind them.",
+    "I set down what the gods allowed. Why they allowed it is not in here."
+   ],
+   "war": [
+    "The gods weigh both sides, and they do not use our scales.",
+    "Pray for the ones who did not choose it.",
+    "Every banner says the gods are with it. They cannot all be right."
+   ],
+   "loss": [
+    "The gods keep what we cannot.",
+    "There is a meaning in it. I have not found it yet.",
+    "I lit a lamp. It is little, and it is what I do."
+   ],
+   "foe_loss": [
+    "The gods are slow, but they do get round to it.",
+    "I would not call it a judgement. Others may."
+   ],
+   "crown": [
+    "The gods lend a high seat. They never give one.",
+    "I prayed over that longer than usual.",
+    "Power is a loan, and the gods keep the tally."
+   ],
+   "trade": [
+    "The gods made bread. Folk made the price of it.",
+    "I have not yet seen a purse get in where the good dead go.",
+    "Give a tenth of it away and you will not miss it. I have said so before."
+   ],
+   "quarrel": [
+    "There is a prayer about forgiveness. It is short. Nobody ever has time for it.",
+    "Swallow it, I say, and let the gods judge.",
+    "The gods hear both sides, and I expect they are tired."
+   ],
+   "trouble": [
+    "We are watched over. I hold to that.",
+    "The gods send trials. I could do with fewer.",
+    "I said the evening prayer twice."
+   ],
+   "joy": [
+    "Thanks where thanks are due, and that is upward.",
+    "The gods do smile. It is as well to have it in writing.",
+    "I rang the bell for it myself."
+   ],
+   "deed": [
+    "The gods use whatever hand is nearest.",
+    "A stranger came, and things were different after. That is how the old stories start."
+   ],
+   "blame": [
+    "If there is a sin in it, it is {who}'s.",
+    "I name {who}, and I prayed about it first."
+   ],
+   "shrug": [
+    "I lay it at nobody's door. The gods know whose door it is."
+   ]
+  },
+  "scoffer": {
+   "label": "believes in nothing that cannot be kicked",
+   "poles": {
+    "profane": 1.0
+   },
+   "roles": {},
+   "dwells": [
+    "war",
+    "crown"
+   ],
+   "skims": [
+    "joy"
+   ],
+   "hides": false,
+   "title": "{place}, Without the Miracles",
+   "preface": [
+    "There are no miracles in this book. I looked for one.",
+    "You will find no omens here. Omens are what people remember afterwards."
+   ],
+   "war": [
+    "Each side was told the gods were with it. The gods have not commented.",
+    "I am told there were blessings beforehand. I am told they helped.",
+    "I looked for the glory in it. I looked quite hard."
+   ],
+   "loss": [
+    "Somebody will call it a sign. It is a sign that things go wrong.",
+    "They will say it was meant. Ask them by whom.",
+    "No omen came first. One never does, until afterwards."
+   ],
+   "foe_loss": [
+    "The devout say it was a judgement. I say it was weather.",
+    "Prayer was tried, no doubt."
+   ],
+   "crown": [
+    "Chosen by the gods, they say, and by whoever was standing nearest.",
+    "A hat changes heads. Watch the hat.",
+    "First there is oil and singing. Then there is a bill."
+   ],
+   "trade": [
+    "No miracle in it. Somebody bought and somebody sold.",
+    "The temple will want its share.",
+    "Count it twice and leave out the blessing."
+   ],
+   "quarrel": [
+    "Each swore by the gods. The gods must have been confused.",
+    "It began with a word and will end with a bill.",
+    "I have seen hens settle things faster."
+   ],
+   "trouble": [
+    "Some blame spirits. I would look to the lock first.",
+    "It is no curse. It never is.",
+    "A good dog does more than a charm."
+   ],
+   "joy": [
+    "No miracle. People did it, which is better.",
+    "They thanked the gods. I thanked the ones with dirty hands.",
+    "I put that down too, or nobody would believe it of me."
+   ],
+   "deed": [
+    "Not a spirit and not a saint. A stranger, with boots.",
+    "Give it ten years, and they will say there was a light in the sky."
+   ],
+   "blame": [
+    "It was no curse. It was {who}.",
+    "You need no omen to see {who} behind it."
+   ],
+   "shrug": [
+    "Nobody's fault and nobody's plan. That is most of history."
+   ]
+  },
+  "gentle": {
+   "label": "soft-hearted, and counts the people",
+   "poles": {
+    "kind": 1.0,
+    "generous": 0.7
+   },
+   "roles": {
+    "healer": 26
+   },
+   "dwells": [
+    "loss",
+    "joy",
+    "trouble"
+   ],
+   "skims": [
+    "crown"
+   ],
+   "hides": false,
+   "title": "The People of {place}",
+   "preface": [
+    "I write small, because there are so many people to fit in.",
+    "I have tried to remember everybody. If I left you out, knock and tell me."
+   ],
+   "war": [
+    "I think of the ones who waited up, on both sides.",
+    "I would give every song about it for one quiet year.",
+    "They never write down who cooked, or who dug."
+   ],
+   "loss": [
+    "May it be quiet where they are.",
+    "I know no better word than sorry, so I say sorry.",
+    "Be kind this week. Somebody near you is carrying it."
+   ],
+   "foe_loss": [
+    "They bury their dead as we do.",
+    "I will not be glad of it. I tried once, and could not."
+   ],
+   "crown": [
+    "Whoever sits up there, I hope they eat well and shout little.",
+    "It looks very grand from below. I expect it is lonely.",
+    "Great folk trip like anyone. They only fall on more people."
+   ],
+   "trade": [
+    "If there is any over, you know whose door to try.",
+    "A fair price is a kindness too.",
+    "I always put in one extra. It has not ruined me yet."
+   ],
+   "quarrel": [
+    "They will be old one day, and sorry.",
+    "Somebody has to say it first. It costs less than they think.",
+    "I took them both soup. It did not work, but it was good soup."
+   ],
+   "trouble": [
+    "We leave a lamp in the window on such nights.",
+    "If you are frightened, knock. Any door.",
+    "Nobody should have to count their children twice."
+   ],
+   "joy": [
+    "I cried a little. I am not sorry.",
+    "Let there be more of this and less of the rest.",
+    "There. You see. It does happen."
+   ],
+   "deed": [
+    "I hope somebody asked them in to eat.",
+    "People remember a hand longer than a face."
+   ],
+   "blame": [
+    "I do not like to blame, but {who} had the choice.",
+    "{Who} could have been kinder. That is all I will say, and it is plenty."
+   ],
+   "shrug": [
+    "It helps nobody to ask whose fault it was."
+   ]
+  },
+  "hard": {
+   "label": "hard, and proud of it",
+   "poles": {
+    "cruel": 1.0
+   },
+   "roles": {
+    "guard": 14,
+    "soldier": 20,
+    "executioner": 26
+   },
+   "dwells": [
+    "war",
+    "trouble"
+   ],
+   "skims": [
+    "joy"
+   ],
+   "hides": false,
+   "title": "{place}: The Hard Years",
+   "preface": [
+    "No weeping on the pages, please. They are the only copy.",
+    "I was asked to write it kindly. I have written it."
+   ],
+   "war": [
+    "That is what spears are for.",
+    "Nobody ever won by being sorry.",
+    "Clean work or dirty, it is still work."
+   ],
+   "loss": [
+    "People die. The fields still want ploughing.",
+    "Tears do not mend a roof.",
+    "Bury what is dead and get on."
+   ],
+   "foe_loss": [
+    "Good.",
+    "I slept well."
+   ],
+   "crown": [
+    "A soft hand drops the reins.",
+    "Somebody must be feared, or nobody is safe.",
+    "Smile less, rule more. Nobody has asked for my advice."
+   ],
+   "trade": [
+    "Pay what you owe. It used to be simple.",
+    "A thief with clean scales is still a thief.",
+    "Hunger teaches people to count."
+   ],
+   "quarrel": [
+    "Lock them in a barn until one comes out.",
+    "I have a cure for that. It hangs by the door.",
+    "Talk is what people do when they are afraid to hit."
+   ],
+   "trouble": [
+    "Bar the gate, loose the dogs, go to bed.",
+    "Fewer questions and more rope, I say.",
+    "Hang one at the crossroads. The rest will take the point."
+   ],
+   "joy": [
+    "Very nice. Now back to work.",
+    "Enjoy it. It makes people slow.",
+    "I am told this is the good part."
+   ],
+   "deed": [
+    "I have seen worse from people with titles.",
+    "Quick hands. I would keep an eye on them."
+   ],
+   "blame": [
+    "{Who}. Write it large.",
+    "I would start with {who}, and a rope."
+   ],
+   "shrug": [
+    "Blame is for people with time."
+   ]
+  },
+  "purse": {
+   "label": "thinks with the purse",
+   "poles": {
+    "greedy": 1.0
+   },
+   "roles": {
+    "merchant": 16
+   },
+   "dwells": [
+    "trade",
+    "trouble"
+   ],
+   "skims": [
+    "loss"
+   ],
+   "hides": false,
+   "title": "{place}: The Reckoning",
+   "preface": [
+    "Everything here is true, and costs what it says on the front.",
+    "I have put down what it cost. Others will tell you what it meant."
+   ],
+   "war": [
+    "War is the dearest way there is to buy land.",
+    "Iron goes up, boots go up, and nobody pays on time.",
+    "I asked who was paying. It went quiet."
+   ],
+   "loss": [
+    "There is no way to reckon that. I tried.",
+    "The work stops and the rent does not.",
+    "I closed the shutters for a day, which is not a thing I do."
+   ],
+   "foe_loss": [
+    "There go some customers.",
+    "Some of them owed me money."
+   ],
+   "crown": [
+    "New face, new fees.",
+    "I sent a cheese. One should always send a cheese.",
+    "Ask what it cost, and who got it."
+   ],
+   "trade": [
+    "Buy in spring. I say it every year.",
+    "One cart that arrives is worth two that are promised.",
+    "Somebody did well out of that. It was not me, this time."
+   ],
+   "quarrel": [
+    "Both will spend more on it than it is worth.",
+    "Half a loaf each and nobody pays a judge. But no.",
+    "Bad for trade. People stand about and watch."
+   ],
+   "trouble": [
+    "Worry is bad for business.",
+    "I have moved the good stock upstairs.",
+    "A night watch costs less than the morning after."
+   ],
+   "joy": [
+    "Good for trade, that.",
+    "Everybody gained by it, which is rare.",
+    "I gave a discount. Once."
+   ],
+   "deed": [
+    "And never named a price. There is one, depend on it.",
+    "I would lend to that one. A little."
+   ],
+   "blame": [
+    "Follow the money, and you get to {who}.",
+    "Send the bill to {who}."
+   ],
+   "shrug": [
+    "There is nobody to send the bill to. That is what hurts."
+   ]
+  },
+  "careful": {
+   "label": "careful, and would rather not be quoted",
+   "poles": {
+    "timid": 1.0
+   },
+   "roles": {},
+   "dwells": [
+    "trouble",
+    "loss"
+   ],
+   "skims": [
+    "quarrel"
+   ],
+   "hides": true,
+   "title": "{place}, So Far as One May Say",
+   "preface": [
+    "Nothing in here is meant as an opinion. Please tell them so, if they ask.",
+    "I have offended nobody in these pages. If I have, it was the copyist."
+   ],
+   "war": [
+    "I was not there, and I am glad of it.",
+    "I say nothing against either side. I should like that noted.",
+    "It was a long way off. Not long enough."
+   ],
+   "loss": [
+    "I have washed my hands twice since writing that.",
+    "One hears things at night. I try not to.",
+    "I do not say it was anybody's fault."
+   ],
+   "foe_loss": [
+    "I mean no offence to anyone who may read this later.",
+    "I would not laugh. They might hear."
+   ],
+   "crown": [
+    "I wish everyone concerned a long life, including me.",
+    "I bowed to all of them, to be safe.",
+    "It is not for the likes of me to say more."
+   ],
+   "trade": [
+    "I kept a little back, in case. I always do.",
+    "They say it will settle. They said that before.",
+    "I counted mine under the table."
+   ],
+   "quarrel": [
+    "I went home the back way that week.",
+    "I agreed with both of them. Separately.",
+    "Please do not say you read it here."
+   ],
+   "trouble": [
+    "I have a stool that fits under the door latch. I recommend it.",
+    "It may be nothing. It is never nothing.",
+    "I heard a noise while I wrote this. It was the cat."
+   ],
+   "joy": [
+    "It will not last, but it was nice.",
+    "I clapped when I saw the others clapping.",
+    "I asked twice. It is true."
+   ],
+   "deed": [
+    "I would be polite to that one. I suggest you are too.",
+    "I have only heard about it, and that was near enough."
+   ],
+   "blame": [
+    "Some say {who}. I only repeat it.",
+    "I would never write that it was {who}. Others do."
+   ],
+   "shrug": [
+    "I do not know who is to blame, and I would not tell you if I did."
+   ]
+  },
+  "hot": {
+   "label": "hot-tempered, and it shows",
+   "poles": {
+    "hot": 1.0
+   },
+   "roles": {},
+   "dwells": [
+    "war",
+    "quarrel",
+    "crown"
+   ],
+   "skims": [],
+   "hides": false,
+   "title": "{place}, and Who Is to Blame for It",
+   "preface": [
+    "I will be told to calm down. I have been told before!",
+    "This is the third copy. I tore up two."
+   ],
+   "war": [
+    "And they wonder why I shout!",
+    "Cowards start them, and better folk finish them!",
+    "I would have gone myself, if my knee allowed."
+   ],
+   "loss": [
+    "It makes me want to break something. I have broken something.",
+    "Do not tell me nothing could be done!",
+    "I am too angry to spell."
+   ],
+   "foe_loss": [
+    "Ha!",
+    "And not before time!"
+   ],
+   "crown": [
+    "Nobody asked me! Nobody ever asks me!",
+    "Give me one hour in that hall. One.",
+    "I have known geese with more sense, and better manners."
+   ],
+   "trade": [
+    "Robbery! With scales!",
+    "I said what I thought of it, and the whole market heard.",
+    "If I ever learn whose thumb was on that scale..."
+   ],
+   "quarrel": [
+    "Quite right too! I forget which side.",
+    "I would have thrown the bench.",
+    "Somebody should knock their heads together. I have offered."
+   ],
+   "trouble": [
+    "Give me a stick and ten good people!",
+    "Let it come to my door. Just once.",
+    "It makes my blood boil, and I have none to spare."
+   ],
+   "joy": [
+    "At last! Something a person can drink to!",
+    "I kissed a stranger over it. It is not like me.",
+    "Good! Good! More of that!"
+   ],
+   "deed": [
+    "That is how you do a thing! In or out, no dithering!",
+    "Say what you like, that one does not sit still."
+   ],
+   "blame": [
+    "{Who}! Who else?",
+    "I say {who}, and I will say it to any face you like!"
+   ],
+   "shrug": [
+    "Somebody is to blame, and when I find out who, there will be words!"
+   ]
+  },
+  "dry": {
+   "label": "dry, and seldom surprised",
+   "poles": {
+    "calm": 1.0
+   },
+   "roles": {
+    "scholar": 10
+   },
+   "dwells": [
+    "crown",
+    "war"
+   ],
+   "skims": [
+    "trouble"
+   ],
+   "hides": false,
+   "title": "Some Account of {place}",
+   "preface": [
+    "The reader is asked not to expect heroes. I was not issued any.",
+    "I have left out the shouting. There was a good deal."
+   ],
+   "war": [
+    "It had several causes and no reason.",
+    "I expect both sides will describe it as a success.",
+    "It is the usual way to find out who has more spears."
+   ],
+   "loss": [
+    "There is no remark to make, so I make none.",
+    "This is the sort of line one writes quickly.",
+    "The living went on being short of firewood."
+   ],
+   "foe_loss": [
+    "My sympathy is a small animal, and easily tired.",
+    "I note it. I do not underline it."
+   ],
+   "crown": [
+    "The chair will not notice the difference.",
+    "Such things are decided on merit, by cousins.",
+    "There will be a feast, and then there will be the washing up."
+   ],
+   "trade": [
+    "Prices go up like smoke and come down like snails.",
+    "This will interest those whom it interests.",
+    "I have the sums. Nobody has ever asked for the sums."
+   ],
+   "quarrel": [
+    "I could explain how it began, but it would only start again.",
+    "They discussed it, as cats discuss things.",
+    "It was about a fence. It is always about a fence."
+   ],
+   "trouble": [
+    "This was not the improvement we had hoped for.",
+    "One gets used to it, which is the worst of it.",
+    "I put it here so that somebody may be surprised later."
+   ],
+   "joy": [
+    "I record it without comment, smiling.",
+    "This happens too. I had nearly forgotten how to write it.",
+    "There was singing. I have forgiven it."
+   ],
+   "deed": [
+    "I am told it was done on purpose.",
+    "An unusual use of an afternoon."
+   ],
+   "blame": [
+    "It would be unjust to blame only {who}. I shall begin there, however.",
+    "One does notice {who}, whenever this happens."
+   ],
+   "shrug": [
+    "I have looked into the blame. There was enough for everyone."
+   ]
+  },
+  "sly": {
+   "label": "sly, and leaves things out",
+   "poles": {
+    "deceitful": 1.0,
+    "fickle": 0.4
+   },
+   "roles": {
+    "entertainer": 10,
+    "criminal": 20
+   },
+   "dwells": [
+    "quarrel",
+    "crown"
+   ],
+   "skims": [
+    "loss"
+   ],
+   "hides": true,
+   "title": "What They Will Not Tell You about {place}",
+   "preface": [
+    "Every word is true. I will not say it is every true word.",
+    "Believe all of it. Then ask me what is missing."
+   ],
+   "war": [
+    "I could tell you who knew beforehand. I could.",
+    "There is more to it. Ask me over a drink.",
+    "Officially, it was a matter of honour."
+   ],
+   "loss": [
+    "Very sad. Ask who gains by it.",
+    "I say what I was told to say: very sad.",
+    "Some things are better not looked at closely. This, for one."
+   ],
+   "foe_loss": [
+    "A dreadful thing, and I have practised saying so.",
+    "I sent my regrets. I had some left over."
+   ],
+   "crown": [
+    "Everyone agreed, once the doors were shut.",
+    "I always knew it, and I shall always have known the next one too.",
+    "If anyone asks you, you were surprised."
+   ],
+   "trade": [
+    "Some of it was even weighed.",
+    "It fell off a cart, and so did my cousin.",
+    "I know where the rest of it is."
+   ],
+   "quarrel": [
+    "I told each what the other said. I thought it would help.",
+    "There are two sides to it, and I have sold to both.",
+    "The truth is somewhere in the middle, hiding."
+   ],
+   "trouble": [
+    "I was elsewhere. Several people will say so.",
+    "It is remarkable who was not at home that night.",
+    "Do not ask me how I know."
+   ],
+   "joy": [
+    "Everyone was honest for nearly a day.",
+    "A happy ending, so long as nobody lifts the lid.",
+    "I was delighted. I had a small interest in it."
+   ],
+   "deed": [
+    "I could use somebody like that.",
+    "Call it good, call it wicked. I call it useful."
+   ],
+   "blame": [
+    "You did not hear it from me, but {who}.",
+    "{Who} would deny it. That is how you know."
+   ],
+   "shrug": [
+    "Nobody did anything. I have that on good authority."
+   ]
+  },
+  "exact": {
+   "label": "exact, and will not flatter",
+   "poles": {
+    "honest": 1.0
+   },
+   "roles": {
+    "scholar": 14,
+    "official": 10
+   },
+   "dwells": [
+    "war",
+    "loss"
+   ],
+   "skims": [],
+   "hides": false,
+   "title": "{place}, As It Happened",
+   "preface": [
+    "Where I did not know, I asked. Where nobody knew, I say nothing.",
+    "You may not like it. I did not write it to be liked."
+   ],
+   "war": [
+    "I have this from two people who agree on nothing else.",
+    "I write what happened, not what was shouted.",
+    "If anyone tells it better than this, be careful of them."
+   ],
+   "loss": [
+    "There is no good side to it, so I do not offer one.",
+    "I asked again, to be sure. I was sorry to be sure.",
+    "I would rather have written nothing here."
+   ],
+   "foe_loss": [
+    "I do not like them. It is still a loss, and I put it down as one.",
+    "True is true, even when it happens to them."
+   ],
+   "crown": [
+    "That is who, and that is when. For the reasons you must ask them.",
+    "Some call it rightful. I call it done.",
+    "I leave out the speeches. They were long."
+   ],
+   "trade": [
+    "I went and looked at the scales.",
+    "I give the thing as it was, and not as the seller told it.",
+    "If you were told otherwise, you were being sold something."
+   ],
+   "quarrel": [
+    "Both were wrong. I told them so, and now neither greets me.",
+    "I know what it was about, and it is not worth the writing.",
+    "I heard them both out. It took all day."
+   ],
+   "trouble": [
+    "It was as bad as that and no worse.",
+    "I do not guess at what I did not see.",
+    "People will add to this. Do not let them."
+   ],
+   "joy": [
+    "This is true as well, and deserves the same care.",
+    "I have nothing to correct.",
+    "It went as I say, and I was as pleased as anyone."
+   ],
+   "deed": [
+    "I put that name down because it was that name.",
+    "Praise it or curse it, but get it right."
+   ],
+   "blame": [
+    "As far as I can find out, the fault is {who}'s.",
+    "It was {who}. I take no pleasure in it."
+   ],
+   "shrug": [
+    "I do not know who was at fault, and so I do not say."
+   ]
+  },
+  "climber": {
+   "label": "ambitious, and writes for those above",
+   "poles": {
+    "ambitious": 1.0
+   },
+   "roles": {
+    "noble": 14,
+    "official": 10
+   },
+   "dwells": [
+    "crown",
+    "war"
+   ],
+   "skims": [
+    "trouble",
+    "quarrel"
+   ],
+   "hides": true,
+   "title": "The Great Days of {place}",
+   "preface": [
+    "Any likeness to the great is meant as a compliment.",
+    "I hope this may come to the notice of the right people."
+   ],
+   "war": [
+    "Such times make a name, if one stands in the right place.",
+    "I have offered my services. I expect a reply.",
+    "Whoever wins will need somebody who writes well."
+   ],
+   "loss": [
+    "One feels for the great at such a time.",
+    "I wore grey, and was seen to.",
+    "There will be places to fill."
+   ],
+   "foe_loss": [
+    "It is so important to be on the right side.",
+    "I shall not say I foresaw it. Others may say it for me."
+   ],
+   "crown": [
+    "I was among the first to bow.",
+    "Talent rises. I mention it in passing.",
+    "I have always admired whoever it turns out to be."
+   ],
+   "trade": [
+    "The better houses were hardly troubled by it.",
+    "I know somebody who could see to that. They have my name.",
+    "A small matter, but one must be seen to care."
+   ],
+   "quarrel": [
+    "In good houses it is done with letters.",
+    "I offered to preside.",
+    "I took neither side, and both have noticed."
+   ],
+   "trouble": [
+    "It was spoken of in high places. By me.",
+    "A firm hand is wanted. I have two.",
+    "I have a plan for that. It is with the right people."
+   ],
+   "joy": [
+    "I stood quite near the front.",
+    "A speech was wanted, and I happened to have one.",
+    "Let it be remembered who was there."
+   ],
+   "deed": [
+    "I must be introduced.",
+    "A useful person to have met early."
+   ],
+   "blame": [
+    "The right people agree that it was {who}.",
+    "I would not say {who}. But I would nod."
+   ],
+   "shrug": [
+    "It helps nobody's prospects to ask who did it."
+   ]
+  },
+  "homely": {
+   "label": "homely, and happiest indoors",
+   "poles": {
+    "content": 1.0
+   },
+   "roles": {
+    "artisan": 18,
+    "farmer": 20,
+    "herder": 20,
+    "laborer": 14
+   },
+   "dwells": [
+    "joy",
+    "trade",
+    "loss"
+   ],
+   "skims": [
+    "crown"
+   ],
+   "hides": false,
+   "title": "{place} from the Back Step",
+   "preface": [
+    "I began this on a wet day, and it stayed wet.",
+    "It is only what we all remember, but I have it in order."
+   ],
+   "war": [
+    "The cow still wanted milking.",
+    "I finished the bench. There was nothing else I could do about it.",
+    "They never fight in the wet, I notice, when we could spare them."
+   ],
+   "loss": [
+    "Eat something. It helps, a bit.",
+    "The evenings are longer after a thing like that.",
+    "We put the big pot away for a while."
+   ],
+   "foe_loss": [
+    "They had gardens too, I expect.",
+    "I was sorry, and then the pot boiled over."
+   ],
+   "crown": [
+    "My roof leaks the same under all of them.",
+    "It makes no odds to the beans.",
+    "I could not pick one of them out of a row."
+   ],
+   "trade": [
+    "We had turnips. We generally have turnips.",
+    "My mother paid half that, and complained.",
+    "Wait for autumn. Everything is cheaper, and you can feel the cloth."
+   ],
+   "quarrel": [
+    "There was pie, and nobody touched it. That is how bad it was.",
+    "Give it till shearing.",
+    "A fence, a pig or a wedding. It is always one of the three."
+   ],
+   "trouble": [
+    "We brought the hens in.",
+    "I sat up with the poker, and nothing came but the morning.",
+    "It keeps you from your sleep, and there is bread to set."
+   ],
+   "joy": [
+    "I wore my good shirt.",
+    "A day like that keeps you going till spring.",
+    "We had the big pot out."
+   ],
+   "deed": [
+    "Nice enough to speak to, I am told.",
+    "I hope they wiped their boots."
+   ],
+   "blame": [
+    "They say {who}. I say people should stay at home.",
+    "It comes back to {who}, like mud on a floor."
+   ],
+   "shrug": [
+    "No use asking who. The floor wants sweeping either way."
+   ]
+  },
+  "bluff": {
+   "label": "bold, and always nearly there",
+   "poles": {
+    "bold": 1.0
+   },
+   "roles": {
+    "soldier": 16,
+    "guard": 12,
+    "miner": 10
+   },
+   "dwells": [
+    "war",
+    "deed"
+   ],
+   "skims": [
+    "trade"
+   ],
+   "hides": false,
+   "title": "{place}, and My Part in It",
+   "preface": [
+    "I was nearly at most of these.",
+    "If it sounds too good to be true, I was standing further back that day."
+   ],
+   "war": [
+    "I would have gone in from the left.",
+    "Say what you like, it beats sitting still.",
+    "I still have my helmet. It nearly fits."
+   ],
+   "loss": [
+    "Stand up straight when you read that line.",
+    "Raise a cup. Then raise another.",
+    "I do not like it, and I have liked most things."
+   ],
+   "foe_loss": [
+    "They should have had me on their side.",
+    "I will drink to that, and I will even pay for it."
+   ],
+   "crown": [
+    "If you want a thing, take it in daylight. That is all I say.",
+    "I would have done it on a horse.",
+    "It is nerve. It is nine parts nerve."
+   ],
+   "trade": [
+    "I won as much as that once, on a goose.",
+    "I never count it. It spoils the evening.",
+    "Put it all on the grey!"
+   ],
+   "quarrel": [
+    "Fists, then beer. It works.",
+    "I offered to hold the coats.",
+    "One good punch would have saved a year of that."
+   ],
+   "trouble": [
+    "I slept with the door open. Let them try.",
+    "I have chased worse than that in my shirt.",
+    "Give me a lantern and I will go and look."
+   ],
+   "joy": [
+    "I danced on the table. It was a good table.",
+    "Three cheers, and I gave four.",
+    "Now that is worth getting out of bed for."
+   ],
+   "deed": [
+    "I could not have done it better. I could have done it louder.",
+    "Buy that one a drink from me."
+   ],
+   "blame": [
+    "{Who}, plain as a boot.",
+    "Ask {who}, and stand well back."
+   ],
+   "shrug": [
+    "Blame? Bad luck, and not enough of us running at it."
+   ]
+  }
+ }
+}
