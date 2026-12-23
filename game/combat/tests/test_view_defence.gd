@@ -6,6 +6,8 @@ extends SceneTree
 ##   VD2  the parry window is the table's (as the vault and the valley ask it), for every weapon in both views
 ##   VD3  the window a body without a judge falls back to (CombatRules.parry_window: the bots that measured the bosses)
 ##        is printed beside it: it is not what a player has
+##   VD4  the guard is the table's: first person's covers 140 degrees where third's covers 120, and a blow on it costs
+##        and lets through as much less as profiles.json says, for every weapon
 ##   VDF  planted: a body bound to the other view is noticed
 ## godot --headless --fixed-fps 60 --path game --script res://combat/tests/test_view_defence.gd
 
@@ -85,6 +87,51 @@ func _parry(win: float) -> int:
 	return n
 
 
+## One blow of 20 on the raised guard from `deg` off his front: {how, wind, lost}.
+func _guard(deg: float) -> Dictionary:
+	_calm()
+	a.parry_judge = func() -> bool: return false
+	a._set_block(true, &"")
+	a.tick(DT)
+	var from := a.global_transform.basis.z.rotated(Vector3.UP, deg_to_rad(deg))
+	var wind := a.vitals.stamina
+	var hp := a.vitals.hp
+	var how := a.receive_hit({attacker = null, attacker_id = 0, target = a, target_id = a.actor_id, zone = &"torso", bone = &"", point = a.global_position + Vector3.UP,
+		local_point = Vector3.UP, zone_gap = 0.0, from = a.global_position + from, dir = -from, push = -from, swing = &"right", heavy = false, family = &"blade",
+		kind = &"swing", style = &"simple", stance = &"guard", from_back = false, damage = 20.0, dtype = "cut", knock = 0.0, guard_break = false, poise = 0.0,
+		riposte = false, clip_t = 0.0, counter = false, attack_id = "t", attacker_name = "t"})
+	a.parry_judge = Callable()
+	return {how = how, wind = wind - a.vitals.stamina, lost = hp - a.vitals.hp}
+
+
+func _guards() -> void:
+	var bad: Array[String] = []
+	print("| weapon | wind tp / fp | goes through tp / fp | from 65 degrees tp / fp |\n|---|---|---|---|")
+	for arch: String in CombatProfiles.archetype_keys():
+		var t: Dictionary = CombatProfiles.resolve(arch, "tp").block
+		var f: Dictionary = CombatProfiles.resolve(arch, "fp").block
+		_bind(arch, "tp")
+		var g := _guard(0.0)
+		var side := _guard(65.0)
+		_bind(arch, "fp")
+		var h := _guard(0.0)
+		var side_f := _guard(65.0)
+		var past := _guard(75.0)
+		print("| %s | %.1f / %.1f | %.2f / %.2f | %s / %s |" % [arch, g.wind, h.wind, g.lost, h.lost, side.how, side_f.how])
+		var kw := float(f.stamina) / float(t.stamina) if t.has("stamina") else 1.0
+		var kc := float(f.chip) / float(t.chip) if t.has("chip") else 1.0
+		if g.how != &"blocked" or h.how != &"blocked" or absf(float(h.wind) - float(g.wind) * kw) > 0.02 or absf(float(h.lost) - float(g.lost) * kc) > 0.02:
+			bad.append("%s: %s" % [arch, str([g, h])])
+		if side.how != &"hit" or side_f.how != &"blocked" or past.how != &"hit":
+			bad.append("%s: from the side %s, %s, %s" % [arch, side.how, side_f.how, past.how])
+	_ok("VD4", bad.is_empty(), "the guard is worth what the table says in both views %s" % str(bad))
+	_bind("arming_sword", "fp")
+	(a.fsm.tuning["block"] as Dictionary)["arc_cos"] = 0.5
+	var blind := _guard(65.0)
+	CombatProfiles.reload()
+	_ok("VDF", blind.how == &"hit", "planted: a guard that does not read its view's arc is noticed")
+
+
 func _run() -> void:
 	PlayerController._ensure_actions()
 	var arena := RigArena.new()
@@ -118,6 +165,7 @@ func _run() -> void:
 			print("| %s | %s | %.2f | %.2f | %.2f / %.2f | %.0f | %.2f | %.2f | %.2f | %.2f |" % [arch, view, int(d.n) * DT, want_d * DT, d.moved, d.whole, d.cost, d.again, p * DT, want_p, q * DT])
 	_ok("VD1", bad_d.is_empty(), "the dodge protects as long as the table says %s" % str(bad_d))
 	_ok("VD2", bad_p.is_empty(), "the parry window is the table's %s" % str(bad_p))
+	_guards()
 	_bind("rondel_dagger", "tp")
 	var wrong := _dodge()
 	_ok("VDF", absi(int(wrong.n) - int((CombatProfiles.resolve("rondel_dagger", "fp").dodge as Dictionary).iframes_f)) > 1, "planted: the other view's body is noticed (%d ticks)" % int(wrong.n))

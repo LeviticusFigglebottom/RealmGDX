@@ -58,7 +58,6 @@ const JUMP_BUFFER_TIME := 0.12  # pre-landing jump input buffer window (s)
 const LANDING_ABSORB_SEC := 0.08 # brief horizontal velocity absorption after hard landings (s)
 const SLOPE_MAX_ANGLE_DEG := 48.0
 const FLOOR_SNAP_LEN := 0.35
-const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guard.back_and_flanks)
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
 
@@ -1781,7 +1780,8 @@ func receive_hit(info: Dictionary) -> StringName:
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z
 	var to_attacker := -push
 	var faces := global_transform.basis.z if saddle == null else global_transform.basis.z.rotated(Vector3.UP, saddle.twist)   # a rider guards where he has turned to
-	var front := faces.dot(to_attacker) > FRONT_ARC_COS
+	var worth := CombatProfiles.guard_of(fsm.tuning)      # the view's own: how far round, how much wind, how much goes through
+	var front := faces.dot(to_attacker) > float(worth.arc_cos)
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
 	if armour_turn.is_valid():
@@ -1812,6 +1812,8 @@ func receive_hit(info: Dictionary) -> StringName:
 				hit_taken.emit(info)
 				return &"parried"
 			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
+			bc.cost = float(bc.cost) * float(worth.stamina)
+			bc.pass_frac = float(bc.pass_frac) * float(worth.chip)
 			if info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina:
 				vitals.spend(float(bc.cost))
 				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))

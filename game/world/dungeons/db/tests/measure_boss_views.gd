@@ -6,6 +6,9 @@ extends SceneTree
 ## put into the resolved tables of this run only, no data changed). The hero stays on the spot when he dodges: only the
 ## roll's own protection counts, not where it takes him.
 ##   V|boss|phase|blow|shown s|weapon|way|parry from s|to s|dodge from s|to s|chance parry %|chance dodge %
+## And the guard, in three ways: `tp`, `was` first person before its table was read (third person's worth), `fp` as its
+## table has it; with a sword and heater shield too (--only_guard=1: nothing else):
+##   G|boss|phase|blow|weapon|way|what came of it|health lost %|wind lost %
 ## The chance: a hand that aims at the middle of the open time and errs by HAND_S (one standard deviation) meets it.
 ##   BV1 (tp and eq) every blow can be dodged            BV2 every blow a guard holds can be parried
 ##   BV3 the last moment to answer comes REACT_S or more after it is shown
@@ -43,7 +46,7 @@ func _arg(n: String) -> String:
 
 
 ## The weapon `arch` in his hand, and his tables as `way` has them.
-static func arm(bot: DelveBot, arch: String, way: String) -> void:
+static func arm(bot: DelveBot, arch: String, way: String, shield := "") -> void:
 	for _k in 200:                                # out of whatever he was doing: a table changes only at rest
 		bot.hero.command(&"block", {"on": false, "dir": &""})
 		bot.hero.tick(STEP)
@@ -51,7 +54,7 @@ static func arm(bot: DelveBot, arch: String, way: String) -> void:
 			break
 	var w: Dictionary = bot.cfg["weapon"]
 	w["profile"] = "tp" if way == "tp" else "fp"
-	bot.loadout.equip_slot(1, arch, String(w.get("tier", "")), "")
+	bot.loadout.equip_slot(1, arch, String(w.get("tier", "")), shield)
 	bot.loadout.select_slot(1)
 	CombatProfiles.reload()
 	if way == "eq":
@@ -61,6 +64,10 @@ static func arm(bot: DelveBot, arch: String, way: String) -> void:
 		f["parry_ms"] = t["parry_ms"]
 		(f["dodge"] as Dictionary)["iframes_f"] = (t["dodge"] as Dictionary)["iframes_f"]
 		(f["dodge"] as Dictionary)["iframes_ms"] = (t["dodge"] as Dictionary)["iframes_ms"]
+	if way == "was":
+		var b: Dictionary = CombatProfiles.resolve(bot._key(), "fp")["block"]
+		b.merge(CombatProfiles.resolve(bot._key(), "tp")["block"] as Dictionary, true)
+		b["arc_cos"] = 0.5
 	bot.hero.fsm.tuning_key = ""
 	bot._tune()
 
@@ -138,6 +145,13 @@ func _run() -> void:
 				if String(sh.name) == "gaze":
 					continue                              # turned from, in either view alike
 				var nm := "%s%s" % [sh.name, " (dark)" if bool(sh.dark) else ""]
+				for g: Array in [["arming_sword", "shd.heater"], ["arming_sword", ""], ["rondel_dagger", ""], ["great_dane_axe", ""], ["ash_spear", ""]]:
+					for way: String in ["tp", "was", "fp"]:
+						arm(bot, String(g[0]), way, String(g[1]))
+						var r := A.meet(bot, bl, home, spot, i, sh, "guard", 0.45)
+						print("G|%s|%d|%s|%s%s|%s|%s|%.1f|%.1f" % [id, i + 1, nm, g[0], "+shield" if String(g[1]) != "" else "", way, r.result, float(r.hp) * 100.0, float(r.get("wind", 0.0)) * 100.0])
+				if _arg("only_guard") != "":
+					continue
 				for arch: String in ARMS:
 					for way: String in WAYS:
 						arm(bot, arch, way)

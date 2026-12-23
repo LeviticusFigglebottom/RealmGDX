@@ -109,6 +109,20 @@ static func view_rules(profile: String) -> Dictionary:
 	return (doc().get("profiles", {}) as Dictionary).get(profile, {}) as Dictionary
 
 
+## What the raised guard of a body with table `table` is worth beside third person's with the same weapon: {arc_cos: how
+## far round it covers, stamina: share of the wind a blow costs, chip: share of what goes through}. What a blow costs and
+## lets through at all is CombatRules.block_cost's; the view only leans on it (families.<f>.<view>.block, block_arc_cos).
+static func guard_of(table: Dictionary) -> Dictionary:
+	var view := String(table.get("profile", "tp"))
+	var own: Dictionary = table.get("block", {})
+	var out := {"arc_cos": float(own.get("arc_cos", view_rules(view).get("block_arc_cos", 0.5))), "stamina": 1.0, "chip": 1.0}
+	if view != "tp" and own.has("stamina") and own.has("chip"):
+		var tp: Dictionary = resolve(String(table.get("key", "")), "tp").get("block", {})
+		out.stamina = float(own.stamina) / maxf(float(tp.get("stamina", own.stamina)), 0.01)
+		out.chip = float(own.chip) / maxf(float(tp.get("chip", own.chip)), 0.001)
+	return out
+
+
 ## The enemy telegraph floor in seconds. data/combat/feedback.json is the source (`telegraph_min_ms`).
 static func telegraph_min_sec() -> float:
 	var fb := CombatData.combat("feedback")
