@@ -1,6 +1,6 @@
 extends SceneTree
 ## Everything on the valley's fixed lists finds clear ground: the props, the travel places, the waystones, the lord's places, the stable, the
-## plots. On twenty home lands of today, one of them rolled, and on one from before the natural slopes; seven in one running valley, as a load of
+## plots. On twenty-one home lands of today, one of them rolled, and on one from before the natural slopes; seven or eight in one running valley, as a load of
 ## another journey lays them (this file, _b and _c). The ferry stands by its jetty, as near the water as it always did. A finder says
 ## "no clear ground for ..." when it gives up; that word is heard here, and the lists are counted too.
 ##   godot --headless --path game --script res://tests/saves/test_every_place_stands.gd
