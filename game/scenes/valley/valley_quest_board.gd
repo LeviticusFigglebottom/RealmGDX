@@ -377,6 +377,20 @@ func _accept(slot: int, quest_id: String) -> Dictionary:
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
 
 
+## The work `giver` (a cast key) alone gives and asks `slot` for now, as a notice row with their own words (`ask`), {} when
+## none. It never stands in `notices`: only a talk with them has it (ValleyErrands, giver_work.json).
+func own_work(slot: int, giver: String) -> Dictionary:
+	if session == null:
+		return {}
+	var q := errand_book().offer_of(slot, giver)
+	if q.is_empty():
+		return {}
+	var n := _notice(slot, q, "errand", false, int(session.active_settlement_id))
+	n["ask"] = n["offer"]
+	n["clock"] = ValleyErrands.giver_word("days").replace("{n}", str(int(n["days_remaining"])))
+	return n
+
+
 ## Hands an accepted errand in at the board (its goal in the player's pack): the reward is paid and the journal
 ## entry closes. Returns ValleyErrands.turn_in's result plus `source`.
 func turn_in(slot: int, quest_id: String) -> Dictionary:

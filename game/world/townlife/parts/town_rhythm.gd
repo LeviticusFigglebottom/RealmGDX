@@ -355,6 +355,9 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if s == null or (TownLifeLog.of(s).slot(slot)["biz"] as Dictionary).is_empty():
 		return
 	var hud: Variant = lv.get(&"hud")
+	var vis: Object = (tl.get(&"handlers") as Dictionary).get("visitors", null)
+	if String(ring["id"]) == "dusk" and vis != null and String(vis.call(&"eve_line", tl, lv)) != "":
+		ring["words"] = vis.call(&"eve_line", tl, lv)      # the evening before a market: one line, not two
 	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast") and String(ring.get("words", "")) != "":
 		(hud as Object).call(&"show_toast", String(ring["words"]))
 
@@ -469,6 +472,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var res := act_effects(TownLife._seed(s), slot, biz, what, day,
 		String(rhythm_at(tl, lv, String(biz.get("sid", ""))).get("feast_kept", "")) == "rich")
 	var st: Dictionary = tl.call(&"state_of", lv, biz) as Dictionary
+	tl.call(&"_pass_time", lv, 60)            # an hour at the stall, or at the feast's tables
 	var applied: Array = tl.call(&"apply_effects", lv, biz, st, res["effects"]) as Array
 	TownLifeLog.of(s).set_biz(slot, String(biz["bid"]), st)
 	var rec := TownLifeLog.of(s).part(slot, PART)
