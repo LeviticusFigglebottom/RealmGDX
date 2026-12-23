@@ -2,8 +2,8 @@
  "tiers": {
   "1": {
    "rooms": [
-    5,
-    7
+    8,
+    11
    ],
    "levels": 1,
    "secrets": [
@@ -174,8 +174,8 @@
    },
    "rules": {
     "rooms": [
-     2,
-     3
+     3,
+     4
     ],
     "levels": 1,
     "secrets": [

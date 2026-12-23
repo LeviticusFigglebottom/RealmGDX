@@ -1,0 +1,62 @@
+class_name SiteKept
+extends RefCounted
+## A dungeon somebody has been in, or has an errand to, keeps the plan it was made by: its rooms, doors, chests and foes stand
+## where they stood, whatever the planner has learnt since. The save keeps, beside the site's record, {rev, plan}
+## (SiteDungeonSave.kept, DUNG[255] `plans`): the plan itself, packed, so that no later planner has to know the earlier ones.
+## Three cases when a world is loaded:
+##   the save has the plan          it is that plan
+##   a record, but no plan by it    a save of the playtest of 21 December 2026 or before: that planner makes it (site/first)
+##   no record                      nobody has been there: today's planner, and the plan is kept from the first step on
+## A site's plan before what has happened there since (SiteAfter lays that over it anew each time).
+
+const REV := 2                                 # 1: the planner of site/first; raise it when the planner changes
+const First := preload("res://world/dungeons/site/first/first_planner.gd")
+const MOST := 8 * 1024 * 1024                  # bytes a plan may unpack to
+
+
+static func pack(plan: Dictionary) -> String:
+	var raw := JSON.stringify(JSON.from_native(plan), "", false, true).to_utf8_buffer()
+	return "%d:%s" % [raw.size(), Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_ZSTD))]
+
+
+## {} when `s` is not a plan (a damaged save: the planner then makes one).
+static func unpack(s: String) -> Dictionary:
+	var n := s.get_slice(":", 0).to_int()
+	if n <= 0 or n > MOST:
+		return {}
+	var raw := Marshalls.base64_to_raw(s.get_slice(":", 1)).decompress(n, FileAccess.COMPRESSION_ZSTD)
+	if raw.size() != n:
+		return {}
+	var v: Variant = JSON.to_native(JSON.parse_string(raw.get_string_from_utf8()))
+	if not (v is Dictionary) or not ((v as Dictionary).get("levels") is Array) or not ((v as Dictionary).get("mission") is Dictionary):
+		return {}
+	return v
+
+
+## Puts the kept plans into a roster just made (ValleySession.ensure_site_dungeon_roster), and makes sure that every site with a
+## record has one from now on.
+static func lay(session: Object, roster: Dictionary) -> void:
+	var save := SiteDungeonSave.of(session)
+	var plans: Variant = roster.get("plans_by_site_id")
+	if save == null or not (plans is Dictionary):
+		return
+	var recs: Dictionary = roster.get("records_by_site_id", {})
+	var base: Dictionary = roster.get("after_base", {})
+	for id: String in save.site_ids():
+		if not (plans as Dictionary).has(id) or (roster.get("kept", {}) as Dictionary).has(id):
+			continue
+		var row: Dictionary = save.kept.get(id, {})
+		var was := unpack(String(row.get("plan", ""))) if row.has("plan") else {}
+		if was.is_empty() and int(row.get("rev", 1)) < REV and recs.has(id):
+			was = First.plan(recs[id], ((plans as Dictionary)[id] as Dictionary).get("knobs", {}))
+			was["size"] = String((plans as Dictionary)[id].get("size", "hold")) if int(was.get("tier", 1)) > 2 else "hold"   # (it knew no dens)
+		if not was.is_empty():
+			base.erase(id)                      # (laid over a plan that is not this place's)
+			(plans as Dictionary)[id] = was
+		(roster.get_or_add("kept", {}) as Dictionary)[id] = true
+		if not row.has("plan"):
+			save.kept[id] = {"rev": int(row.get("rev", 1)) if not was.is_empty() else REV, "plan": pack(was if not was.is_empty() else _bare(roster, id))}
+
+
+static func _bare(roster: Dictionary, id: String) -> Dictionary:
+	return (roster.get("after_base", {}) as Dictionary).get(id, (roster.plans_by_site_id as Dictionary)[id])

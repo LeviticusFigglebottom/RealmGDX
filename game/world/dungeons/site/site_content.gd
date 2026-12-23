@@ -31,24 +31,38 @@ static func of(plan: Dictionary) -> Dictionary:
 	var pz: Array = SitePuzzles.generate(plan).puzzles
 	for p: Dictionary in pz:
 		fam[String(p.family)] = true
+	var h := built_in(plan)
+	h.merge({riddles = pz.size(), families = fam.size(), own = int(not (plan.mission.get("own", {}) as Dictionary).is_empty())})
+	return h
+
+
+## What the planner itself lays: {hidden, finds, ways}.
+static func built_in(plan: Dictionary) -> Dictionary:
 	var m: Dictionary = plan.mission
 	var finds := 0
 	for r: Dictionary in m.get("rewards", []):
 		finds += int(not bool(r.get("boss", false)) and String(r.get("room", "")) != "")
-	return {riddles = pz.size(), families = fam.size(), hidden = (m.get("secrets", []) as Array).size(), finds = finds, ways = ways(plan), own = int(not (m.get("own", {}) as Dictionary).is_empty())}
+	return {hidden = (m.get("secrets", []) as Array).size(), finds = finds, ways = ways(plan)}
 
 
-## How many steps of the main way have another way round (no hidden door, none that opens from the far side only).
+## How many stretches of the main way can be gone round (by no hidden door, and none that opens from the far side only).
 static func ways(plan: Dictionary) -> int:
 	var spine: Array = plan.mission.get("spine", [])
 	var n := 0
+	var before := false
 	for i in range(1, spine.size()):
 		var a := String(spine[i - 1])
 		var b := String(spine[i])
 		var lv := SiteMission._lvl(a)
-		if lv == SiteMission._lvl(b) and _round(plan.levels[lv], a, b):
-			n += 1
+		var here := lv == SiteMission._lvl(b) and _round(plan.levels[lv], a, b)
+		n += int(here and not before)
+		before = here
 	return n
+
+
+## Can this edge be gone round?
+static func round_about(plan: Dictionary, e: Dictionary) -> bool:
+	return _round(plan.levels[SiteMission._lvl(String(e.a))], String(e.a), String(e.b))
 
 
 static func _round(level: Dictionary, a: String, b: String) -> bool:
@@ -78,6 +92,6 @@ static func lacks(plan: Dictionary, have: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	var want: Dictionary = (rules().get("floor", {}) as Dictionary).get(String(plan.size), {})
 	for k: String in want:
-		if int(h.get(k, 0)) < int(want[k]):
-			out.append("%s %d of %d" % [k, int(h.get(k, 0)), int(want[k])])
+		if h.has(k) and int(h[k]) < int(want[k]):
+			out.append("%s %d of %d" % [k, int(h[k]), int(want[k])])
 	return out

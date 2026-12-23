@@ -85,8 +85,28 @@ static func biome_family(biome: String) -> String:
 	return String(_family_cache[biome])
 
 
-## Plans one site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
+const TRIES := 10           # drawings of one site before the best of them is taken as it is
+
+## Plans one site, and draws its rooms again until it stands on the floor of content (SiteContent: what is hidden, the finds, a
+## choice of way). Kind, people, history and size stay the same from one drawing to the next.
 static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}, theme: Dictionary = {}) -> Dictionary:
+	var best := {}
+	var least := 1 << 20
+	for t in TRIES:
+		var p := _draw(record, knobs, p_rules, theme, t)
+		if String(p.get("preset", "")) != "" or (p.get("levels", []) as Array).is_empty():
+			return p
+		var lacks := SiteContent.lacks(p, SiteContent.built_in(p)).size()
+		if lacks < least:
+			least = lacks
+			best = p
+		if lacks == 0:
+			break
+	return best
+
+
+## One drawing of a site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
+static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, theme: Dictionary, again: int) -> Dictionary:
 	var RU: Dictionary = p_rules if not p_rules.is_empty() else rules()
 	var TH: Dictionary = theme if not theme.is_empty() else theme_kinds()
 	if String(record.get("preset", "")) != "":          # a dungeon laid out by hand (SitePreset): the same plan, authored
@@ -124,6 +144,8 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		else R.fork(K_FACTION).pick_w(K.get("factions", {}))
 
 	# size: rooms from the tier, levels from the tier clamped into dungeon.depth, storeys for the stacked kinds
+	if again > 0:                    # another drawing: other rooms, the same place
+		R = R.fork(9000 + again)
 	var RS := R.fork(K_SIZE)
 	var total := maxi(5, int(round(RS.ir(TR.rooms) * float(K.get("room_scale", 1.0)))))
 	var depth: Array = knobs.get("depth", [1, 3])
@@ -190,6 +212,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
+	SiteOwn.give(p, seed)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
 	p.digest = digest(p)
