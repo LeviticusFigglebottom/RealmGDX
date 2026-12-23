@@ -1245,9 +1245,10 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_dir := -(hit_info.get("normal", Vector3.FORWARD) as Vector3)
 	if hit_dir.length_squared() < 1e-6:
 		hit_dir = Vector3.FORWARD
+	var iron: Dictionary = SpellField.on_iron(SpellField.school_of(String(hit_info.get("element", ""))), String(target.get("armor_type", ""))) if variant == "spell_bolt" else {}   # cloud SK magic
 	return _apply_damage_to_target(target, {
-		"raw_damage": float(hit_info.get("damage", 22.0)),
-		"armor_pierce": float(hit_info.get("armor_pierce", 0.25)),
+		"raw_damage": float(hit_info.get("damage", 22.0)) * float(iron.get("mult", 1.0)),
+		"armor_pierce": maxf(float(hit_info.get("armor_pierce", 0.25)), float(iron.get("pierce", 0.0))),
 		"poise_damage": float(SpellCraft.known_bolt("poise", 22.0)) if variant == "spell_bolt" else 16.0,   # cloud SK magic
 		"guard_break": variant == "spell_bolt" and bool(SpellCraft.known_bolt("breaks_guard", true)),
 		"hit_stop_ms": 50,

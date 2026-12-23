@@ -19,6 +19,7 @@ extends SceneTree
 ##   BK14 runes and wards on open ground are saved and loaded with the bridge, their clocks run, they run out
 ##   BK15 an aura pulses about its caster and ends
 ##   BK16 a known bolt lays its school's status and deals nothing twice
+##   BK18 iron draws the storm: ten Storm bolts at a man in mail and at one in leather, the known and a written one
 ##   BK17 two players of two slots in one field: each one's spell leaves his own body, bites him, mends him, is told as
 ##        his, and his ward turns an arrow at the other's body too (the walked valley seats one: test_sk_magic_seat)
 ## Planted faults: SK_MAGIC_FAULT=<paths under "bodies" in data/magic/walked.json, comma between> takes those rules out
@@ -203,10 +204,11 @@ func _run() -> void:
 	_saves()
 	_aura()
 	_known_bolt()
+	_iron()
 	_two()
 	print("sk_magic_bodies_keys: %d checks, %d failed" % [checks, fails])
 	lv.free()
-	quit(1 if fails > 0 or checks < 17 else 0)
+	quit(1 if fails > 0 or checks < 18 else 0)
 
 
 func _fan() -> void:
@@ -632,6 +634,32 @@ func _known_bolt() -> void:
 	field.bolt_landed(0, {"element": "fire", "position": (f.pos as Vector3) + Vector3(0.0, 1.0, 0.0), "target_id": f.id, "dir": Vector3.FORWARD, "variant": "spell_bolt"})
 	_gate("BK16", nothing and leapt and field.has_status(String(f.id), "burning"), "a known bolt's hurt is its projectile's; the field adds only what the school lays",
 		"cast alone %s, leap %.1f, burning %s" % [nothing, _lost(b), field.statuses(String(f.id))])
+
+
+func _iron() -> void:
+	_field()
+	var kits := {"mail": 0.35, "leather": 0.12}
+	# ten of each at each: the known bolt as its projectile reports it, and a written one by the field
+	var hurt := func(element: String, school: String, kit: String, known: bool) -> float:
+		var f := _foe(hero.global_position + Vector3(0.0, 0.0, -5.0), {"armor_type": kit, "armor_dr": kits[kit]})
+		for _i in 10:
+			if known:
+				enc.register_projectile_hit({"position": (f.pos as Vector3) + Vector3(0.0, 1.0, 0.0), "damage": 10.0, "armor_pierce": 0.3,
+					"element": element, "variant": "spell_bolt", "normal": Vector3.BACK})
+			else:
+				field._hurt(SpellField._row(enc, f), 0, school, 10.0, Vector3.FORWARD, (f.pos as Vector3) + Vector3.UP, SpellField.SRC_HIT, 0.0, false, float(SpellField.school_rule(school).get("pierce", 0.0)))
+		var lost := _lost(f)
+		enc._wolves.erase(f)
+		enc._targets_by_id.erase(f.id)
+		return lost
+	var element := String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE["charge"])
+	var fire := String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE["heat"])
+	var k := [hurt.call(element, "charge", "mail", true), hurt.call(element, "charge", "leather", true)]
+	var w := [hurt.call(element, "charge", "mail", false), hurt.call(element, "charge", "leather", false)]
+	var flame := [hurt.call(fire, "heat", "mail", true), hurt.call(fire, "heat", "leather", true)]
+	var was: Array = _without("schools", "charge", "iron", func() -> Array: return [hurt.call(element, "charge", "mail", true), hurt.call(element, "charge", "leather", true)])
+	_gate("BK18", float(k[0]) >= float(k[1]) * 1.33 and float(w[0]) >= float(w[1]) * 1.33 and float(flame[0]) < float(flame[1]) and float(was[0]) < float(was[1]),
+		"Storm hurts a man in mail a third more than one in leather; Flame does not", "ten bolts, mail and leather: the known %s, written %s; Flame %s; planted, without the rule %s" % [k, w, flame, was])
 
 
 func _two() -> void:

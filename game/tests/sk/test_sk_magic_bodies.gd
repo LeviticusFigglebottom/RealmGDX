@@ -15,6 +15,7 @@ extends SceneTree
 ##   MB6  a Stone Wall stops the marksman's arrows, which hurt him when it is gone
 ##   MB7  quick save and quick load with a sigil and a wall standing: both stand where they stood, are drawn, and run on
 ##   MB8  the hand that used rot today: Sanctity is refused, its Will is not paid
+##   MB10 five casts of Flame in the yard and five in the barrow take the same Will
 ##   MB9  in the barrow, a hand clean again: Sanctity strikes one of the dead far harder than Flame, and it does not rise
 ## Planted faults: SK_MAGIC_FAULT=<paths under "bodies" in data/magic/walked.json, comma between> takes those rules out:
 ## statuses.burning fails MB1, schools.rot.bite_hp MB4, shapes.rune MB5, turns.solid MB6, schools.sanctity.hurt_dead MB9.
@@ -28,6 +29,27 @@ var checks := 0
 var fails := 0
 var v: LivingValley
 var keep_well := false
+var five_up: Array = []
+
+
+## What five casts of one spell ask of his Will, one after another from a full bar: what each took as it left the hand.
+func _five(spell: String, at: Variant) -> Array:
+	await J.ready(self, v, spell)
+	_fill()
+	var took: Array = []
+	var will := v._valley_spells().will_of(v.player_actor.actor_id)
+	for _i in 5:
+		await J.look(self, v, at.call() if at is Callable else at)
+		var had := [float(will.cur)]
+		var see := func(_s: int, r: Dictionary) -> void: took.append(snappedf(float(had[0]) - float(r.get("will", had[0])), 0.1) if bool(r.get("ok", false)) else -1.0)
+		var note := func() -> void: had[0] = float(will.cur)
+		process_frame.connect(note)
+		v._valley_spells().cast_submitted.connect(see)
+		await J.cast(self, v)
+		v._valley_spells().cast_submitted.disconnect(see)
+		process_frame.disconnect(note)
+	_fill()
+	return took
 
 
 func _initialize() -> void:
@@ -52,7 +74,7 @@ func _end(j: Dictionary) -> void:
 	keep_well = false
 	await LJ.finish(self, j)
 	print("sk_magic_bodies: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 10 else 0)
+	quit(1 if fails > 0 or checks < 11 else 0)
 
 
 func _rec(id: String) -> Dictionary:
@@ -68,9 +90,13 @@ func _fill() -> void:
 func _cast(spell: String, at: Variant) -> Dictionary:
 	if not await J.ready(self, v, spell):
 		return {"why": "not in his book: " + spell}
-	_fill()
-	await J.look(self, v, at.call() if at is Callable else at)
-	return await J.cast(self, v)
+	for _try in 3:                               # (a blow he reels from swallows the key: he presses it again)
+		_fill()
+		await J.look(self, v, at.call() if at is Callable else at)
+		var r := await J.cast(self, v, 6000)
+		if not r.is_empty():
+			return r
+	return {}
 
 
 func _until(fn: Callable, s: float) -> bool:
@@ -131,6 +157,7 @@ func _yard(field: SpellField) -> void:
 	_gate("MB1", good.call(yard[&"tp"]) and good.call(yard[&"fp"]), "a written fan strikes all three posts and they burn on, in both views", str(yard))
 	await J.press(self, &"toggle_view")
 	await J.frames(self, 20)
+	five_up = await _five("Flame", mid + Vector3(0.0, 1.0, 0.0))
 
 	var ald := _rec("duelist_ser_aldric")
 	var ap: Vector3 = ald.pos
@@ -381,6 +408,12 @@ func _run() -> void:
 		return
 	var hurt := {}
 	var o: Dictionary = dead[0]
+	for other: Dictionary in df.occupants:
+		other.reel_t = 60.0
+	var five_down := await _five("Flame", hero.global_position + hero.global_basis.z * 3.0 + Vector3(0.0, 0.5, 0.0))
+	var sum := func(a: Array) -> float: return a.reduce(func(x: float, y: float) -> float: return x + y, 0.0)
+	_gate("MB10", five_up.size() == 5 and five_down.size() == 5 and float(five_up.min()) > 3.0 and absf(sum.call(five_up) - sum.call(five_down)) < 3.0,
+		"five casts in the yard and five in the barrow empty his Will alike", "yard %s, barrow %s" % [five_up, five_down])
 	var ai: MonsterAI = o.ai
 	for spell: String in ["Flame", "Sanctity Palm", "Sanctity Palm"]:
 		var last_blow := hurt.has(spell)

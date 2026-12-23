@@ -381,15 +381,18 @@ func _matter_below(ctx: Dictionary, at: Vector3, dir: Vector3) -> void:
 			(host as DungeonBestiary)._spell_matter(at, dir, String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE.get(String(ctx.school), "")), int(ctx.slot))
 
 
+## The school of a bolt's element word ("" for none).
+static func school_of(element: String) -> String:
+	for s: String in ValleySpellCaster.ELEMENT_OF_SUBSTANCE:
+		if String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE[s]) == element:
+			return s
+	return element if not school_rule(element).is_empty() else ""
+
+
 ## A known bolt's projectile struck home (LivingValley._on_player_projectile_impacted): it has dealt its own damage, so
 ## only what the school lays on a body is done here.
 func bolt_landed(slot: int, info: Dictionary) -> void:
-	var school := ""
-	for s: String in ValleySpellCaster.ELEMENT_OF_SUBSTANCE:
-		if String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE[s]) == String(info.get("element", "")):
-			school = s
-	if school == "" and not school_rule(String(info.get("element", ""))).is_empty():
-		school = String(info["element"])
+	var school := school_of(String(info.get("element", "")))
 	if school == "":
 		return
 	var at: Vector3 = info.get("position", Vector3.ZERO)
@@ -455,10 +458,34 @@ func _hurt(row: Dictionary, slot: int, school: String, raw: float, dir: Vector3,
 			rec.lurk = false                     # what clings to the ceiling lets go when it is hurt
 		return (row.host as DungeonBestiary)._damage_occupant(rec, raw, _dtype(rec, school), slot, push, stop, source, poise, at)
 	var a := _actor(slot)
+	var iron := on_iron(school, String((row.rec as Dictionary).get("armor_type", "")))
+	raw *= float(iron.get("mult", 1.0))
+	pierce = maxf(pierce, float(iron.get("pierce", 0.0)))
 	return (row.host as ValleyCombatEncounters)._apply_damage_to_target(row.rec, {
 		"raw_damage": raw, "armor_pierce": pierce, "poise_damage": poise, "guard_break": breaks_guard, "hit_stop_ms": stop,
 		"hit_pos": at, "hit_dir": push, "is_headshot": false, "source": source, "archetype": "spell_staff", "attacker_slot": slot,
 		"attacker_pos": a.global_position if a != null else at - push})
+
+
+## What iron on a body does to a school (charge: it is a road for it, so no plate counts and it bites deeper): {mult,
+## pierce}, or {} for a school iron means nothing to and for a body in anything else. The known bolts ask it as well
+## (ValleyCombatEncounters.register_projectile_hit), and a foe's spell at a hero in iron (FoeCaster.strike).
+const IRON := ["mail", "plate", "scale", "iron"]
+
+static func on_iron(school: String, armour: String) -> Dictionary:
+	var rule := school_rule(school)
+	return {"mult": float(rule["iron"]), "pierce": float(rule.get("iron_pierce", 0.0))} if rule.has("iron") and armour in IRON else {}
+
+
+## Whether a player wears iron on his trunk, by the matter-and-magic armour list, which follows what he has on.
+static func wears_iron(lv: Node, slot: int) -> bool:
+	var s: Variant = lv.get(&"session") if lv != null else null
+	var m9: Variant = (s as Object).get(&"m9_world") if is_instance_valid(s) and s is Object else null
+	var sim := (m9 as Object).get(&"armour") as M9ArmourMaterials if is_instance_valid(m9) and m9 is Object else null
+	if sim == null or not sim.has_slot(slot):
+		return false
+	var trunk: Dictionary = (sim.get_slot_armour(slot).get("pieces", {}) as Dictionary).get("torso", {})
+	return String(trunk.get("gear_id", "")).begins_with("gear.ferrous")
 
 
 ## The damage word of a school as this creature's own data knows it.
