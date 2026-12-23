@@ -20,7 +20,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_answers.gd [-- --only=<boss id>,...] [--tier=N]
 
 const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
-const DT := 1.0 / 40.0
+const DT := 1.0 / 60.0                    # the step the game runs at: a parry of four such steps is not to fall between two
 const REACT_S := 0.25                    # a quick hand on a thing it waits for: nothing shorter can be answered by seeing it
 const TELL_S := 0.51
 const TELL_DARK_S := 0.55
