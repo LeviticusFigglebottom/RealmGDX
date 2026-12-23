@@ -40,9 +40,12 @@ static func clear_cache() -> void:
 
 static func spec_of(id: String, outfits: Array = []) -> Dictionary:
 	var k := key_of(id, outfits)
+	_lock.lock()                      # the same thread may hold it already (get_model): a Mutex here counts
 	if not _specs.has(k):
 		_specs[k] = CreatureSpec.dressed(id, outfits)
-	return _specs[k] as Dictionary
+	var d := _specs[k] as Dictionary
+	_lock.unlock()
+	return d
 
 
 ## Whether there is such a species (game data or a mod pack).

@@ -41,6 +41,13 @@ const FAR_SUFFIX := "@far"      # trees also get a 1/4 m mesh for regions far fr
 ## clearance (30 voxels) is a real 2.55 m and the hero walks under every bough.
 const TREE_SCALE := 1.36
 const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "thicket", "rocks", "deadfall"]
+## Shrubs a bolt, an arrow or a thrown weapon flies through: their boxes are far wider than their leaves. They still
+## stop bodies and the lens. Such boxes hang on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for
+## a shot goes on past such a body.
+const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket"]
+## Of these only the wood stops a shot: their old boxes stay for bodies and the lens, and narrow ones inside them take the shot.
+const SHOTS_MEET_WOOD: Array[String] = ["deadfall", "apple_wild"]
+const SHOTS_PASS := &"shots_pass"
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
 const FINE_SPECS := {
@@ -78,12 +85,14 @@ var _grp := -1
 var _out: Array = []
 var _names: Array = []
 var _t0 := 0
+var _held_set: GDScript = null
 
 
 func start() -> void:
 	if _grp >= 0:
 		return
 	_t0 = Time.get_ticks_msec()
+	_held_set = _set_script()         # compiled here and held: its first asker was a worker, while the main thread may wait for him
 	pal = VoxelPalette.new()
 	var names: Array = SPECS.keys()
 	for tn in TREES:
@@ -97,6 +106,11 @@ func start() -> void:
 		names.size(), -1, true, "voxel flora bank")
 
 
+## BiomeFloraSet, which preloads this script and so cannot be preloaded by it.
+static func _set_script() -> GDScript:
+	return load("res://world/foliage/biome_flora_set.gd") as GDScript
+
+
 func finish(mat: Material) -> void:
 	if _grp < 0:
 		return
@@ -107,6 +121,7 @@ func finish(mat: Material) -> void:
 		arrays[_names[i]] = res[0]
 		if String(_names[i]) in SOLID:
 			boxes[_names[i]] = Fine.boxes(res[0], String(_names[i]) in TREES) if res.size() > 2 else boxes_of(res[0], 5)
+			boxes[_names[i]] = for_shots(_names[i], res[0], boxes[_names[i]], res.size() > 2)
 		meshes[_names[i]] = Kit.to_mesh(res[0], mat)
 		if res.size() > 1:
 			voxels[_names[i]] = res[1]
@@ -154,7 +169,7 @@ func home_flora(design: RegionDesign) -> RegionFloraT:
 func lone_home_flora(seed_v: int, flora_k: float, mat: Material, glow_mat: Material) -> RegionFloraT:
 	_rmutex.lock()
 	if not is_instance_valid(region):
-		region = load("res://world/foliage/biome_flora_set.gd").new()
+		region = _set_script().new()
 	_rmutex.unlock()
 	var ch: RegionFloraT = RegionFloraT.new(null, region.get(&"data"), seed_v)
 	ch.flora_k = flora_k
@@ -169,7 +184,7 @@ func ensure_region() -> void:
 func _chooser(design: RegionDesign) -> RegionFloraT:
 	_rmutex.lock()
 	if not is_instance_valid(region):
-		region = load("res://world/foliage/biome_flora_set.gd").new()
+		region = _set_script().new()
 	var key := design.get_instance_id()
 	if not _choosers.has(key):
 		_choosers[key] = RegionFloraT.new(design, region.get(&"data"))
@@ -319,7 +334,7 @@ func boxes_for(v: String) -> Array:
 
 ## [arrays] of a shared variant as a fine mesh; a tree's near mesh rides along under its own name (finish()).
 func _fine_variant(v: String, far: bool) -> Array:
-	var fs: RefCounted = load("res://world/foliage/biome_flora_set.gd").new()
+	var fs: RefCounted = _set_script().new()
 	var lv: Array = fs.call(&"fine_levels", v)
 	if far:
 		return [lv[2]["arrays"]]
@@ -417,6 +432,24 @@ func _build_variant(vname: String) -> Array:
 					list.append(z - c)
 					list.append(id)
 	return [arr, list]
+
+
+## Whether a box of boxes_for() lets a shot through.
+static func lets_through(bx: Array) -> bool:
+	return bx.size() > 2 and bool(bx[2])
+
+
+## The boxes `bl` of a plant, each with a third entry where shots are told apart: true, a shot flies through; false, wood added for
+## shots alone, inside the others (Fine.wood_boxes).
+static func for_shots(v: String, arr: Array, bl: Array, fine: bool) -> Array:
+	var wood: Array = Fine.wood_boxes(v, arr, bl) if fine and v in SHOTS_MEET_WOOD else []
+	if not v in SHOTS_FLY_THROUGH and wood.is_empty():
+		return bl
+	var out: Array = []
+	for bx: Array in bl:
+		out.append([bx[0], bx[1], true])
+	out.append_array(wood)
+	return out
 
 
 ## Collision boxes of a mesh: its triangles are binned into quarter-metre slices, each slice's footprint is one

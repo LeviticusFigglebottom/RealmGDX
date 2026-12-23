@@ -23,6 +23,7 @@ var runs: Array[Dictionary] = []        # field boundaries: {type: wall|hedge|fe
 ## The barrow's forecourt lies level with the trail that passes its mouth (its own hill is 1.25 m higher: the mouth
 ## stood on a bank over the road). The mound is cut into the slope behind.
 const BARROW_FLOOR_Y := 10.0
+const BARROW_STEPS := 8                 # VoxelCraft.BARROW_STEPS: the stair in its mouth
 ## No fence stands within this of the mouth: posts and rails crossed the only way in (m).
 const BARROW_OPEN_M := 18.0
 var extra_pads: Array = []              # ground only (forecourt, mill dam, the dry spit at the falls): VoxelTerrainField pads
@@ -50,6 +51,21 @@ const MILL_WALL_R := 0.5            # half its thickness: two half-metre blocks,
 ## The road above the race stood on a sheer wall 3 m high. Its shoulder is a bank now, down to the water: points along the road's
 ## edge, the bank falling away from each.
 const ROAD_BANK: PackedVector2Array = [Vector2(-78.4, 11.0), Vector2(-81.2, 11.0), Vector2(-84.0, 11.2), Vector2(-86.4, 8.4), Vector2(-86.8, 11.2), Vector2(-88.0, 10.0), Vector2(-89.0, 11.4), Vector2(-90.0, 12.6), Vector2(-91.0, 13.8), Vector2(-91.9, 15.0), Vector2(-92.7, 16.2)]
+## The watering place on the river's west bank under the bridge: a trodden path down from the road's bend to damp earth a hand over the
+## water, and across the bridge's foot a few washing stones. A swimmer comes ashore on both (he climbs 1.5 m at most, the bank stands 2.6).
+## [place, radius (its ground shows to half a metre inside that), ground, metres over the water, apron], from the top down.
+const WATERING: Array = [
+	[Vector2(-83.6, 8.1), 1.2, F.Mat.DIRT, 3.35, 0.3], [Vector2(-83.0, 8.7), 1.1, F.Mat.DIRT, 3.35, 0.3], [Vector2(-82.3, 9.3), 1.15, F.Mat.DIRT, 3.35, 0.3], [Vector2(-81.4, 9.8), 1.35, F.Mat.DIRT, 3.35, 0.4], [Vector2(-80.4, 10.3), 1.3, F.Mat.DIRT, 3.35, 0.5], [Vector2(-79.3, 10.9), 1.2, F.Mat.DIRT, 2.85, 0.6], [Vector2(-78.2, 11.5), 1.1, F.Mat.DIRT, 2.35, 0.6], [Vector2(-77.4, 11.9), 0.7, F.Mat.DIRT, 1.85, 0.6],
+	[Vector2(-76.7, 11.9), 0.7, F.Mat.DIRT, 1.35, 0.7], [Vector2(-76.1, 11.5), 0.8, F.Mat.DIRT, 0.85, 0.7],
+	[Vector2(-75.0, 9.5), 0.6, F.Mat.MUD, 0.35, 0.8], [Vector2(-75.3, 12.3), 0.5, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-74.7, 11.4), 0.8, F.Mat.MUD, 0.35, 0.8],
+	[Vector2(-75.3, 10.5), 0.9, F.Mat.MUD, 0.35, 0.8],
+	[Vector2(-76.9, 1.9), 0.5, F.Mat.ROCK, 2.35, 0.5], [Vector2(-76.1, 2.3), 0.5, F.Mat.ROCK, 1.35, 0.5],
+	[Vector2(-75.1, 1.7), 0.6, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-75.2, 2.6), 0.8, F.Mat.MUD, 0.35, 0.7]]
+## What lies and grows round it: [kind, place, scale].
+const WATERING_DRESS: Array = [["rocks", Vector2(-76.0, 9.2), 0.45], ["rocks", Vector2(-75.9, 12.9), 0.5], ["rocks", Vector2(-74.1, 10.0), 0.3], ["rocks", Vector2(-77.3, 12.8), 0.35],
+	["rocks", Vector2(-78.6, 10.3), 0.3], ["rocks", Vector2(-75.9, 1.1), 0.45], ["rocks", Vector2(-74.4, 3.0), 0.3],
+	["reeds", Vector2(-74.6, 13.0), 1.1], ["reeds", Vector2(-75.0, 13.5), 1.25], ["reeds", Vector2(-75.8, 13.9), 0.95], ["reeds", Vector2(-74.2, 12.6), 0.9], ["reeds", Vector2(-74.3, 8.7), 1.15],
+	["reeds", Vector2(-74.5, 8.2), 0.9], ["reeds", Vector2(-75.0, 0.7), 1.2], ["reeds", Vector2(-74.6, 0.2), 1.0], ["reeds", Vector2(-75.1, -0.3), 1.1], ["ferns", Vector2(-77.0, 10.4), 0.9], ["ferns", Vector2(-77.6, 13.0), 1.0]]
 ## The trough beside the road west of the stone bridge, from the parapet along the hedge.
 const BRIDGE_VERGE: PackedVector2Array = [Vector2(-85.5, -0.4), Vector2(-89.0, 0.7), Vector2(-92.0, 2.2), Vector2(-95.5, 4.0), Vector2(-98.0, 6.6), Vector2(-99.2, 8.6)]
 ## Where the road stands straight over the race and the mill's yard: a dressed wall (VoxelCraft.mill_quay), its face toward the
@@ -178,7 +194,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_prop("waygate", "waygate", Vector2(14.0, 22.0), 0, 57, 2.0)
 	_prop("quarry_crane", "quarry_crane", Vector2(3.0, -150.0), 1, 58, 5.5, F.Mat.SCREE)
 	_prop("barrow_arch", "barrow_arch", Vector2(-14.0, 136.0), 2, 59, 0.0)
+	sites[-1]["y"] = BARROW_FLOOR_Y           # its forecourt's level: at its middle the ground already goes down
 	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, BARROW_FLOOR_Y, Vector2(5.5, 6.5), 1.0])      # its apron ends short of the trail
+	# The stair behind its inner door (VoxelCraft._barrow_stair): the ground is cut to its steps, the last out to the foot's wall.
+	extra_pads.append_array(barrow_stair_pads())
 	# The three-arch bridge and the jetty are placed by height, not by the ground under them.
 	_prop("stone_bridge", "stone_bridge", ValleyLandscapeBuilder.BRIDGE_CENTER, 0, 60, 0.0)
 	sites[-1]["y"] = 0.02                     # a finger over the paving that reaches under its ends
@@ -206,7 +225,15 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			extra_pads.append([BRIDGE_VERGE[k].lerp(BRIDGE_VERGE[k + 1], float(q) / 3.0), 1.4, -1, ValleyLandscapeBuilder.BRIDGE_END_Y - 0.25, Vector2.ZERO, 0.5])
 	for bp: Vector2 in ROAD_BANK:                         # halfway down, turf too
 		var down := Vector2(0.75, 0.75) if bp.x < -86.0 else Vector2(0.0, 1.0)
-		extra_pads.append([bp + down * 2.5, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
+		var at := bp + down * 2.5
+		var moved := 0.0
+		while landscape._query_road_info(at.x, at.y).x < 1.9 and moved < 2.0:      # beside the road, its apron too: in the bend one dug a pit into the bed
+			at += down.normalized() * 0.25
+			moved += 0.25
+		if moved < 2.0:
+			extra_pads.append([at, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
+	for wp: Array in WATERING:
+		extra_pads.append([wp[0], wp[1], wp[2], wl + float(wp[3]), Vector2.ZERO, wp[4], true])
 	for k in RACE.size() - 1:
 		# Cut as overlapping scoops, a bank sloping up on each side; the wheel's own stone channel is laid after.
 		var len := RACE[k].distance_to(RACE[k + 1])
@@ -216,6 +243,18 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			if k > 4 and landscape.sample_height(rp.x, rp.y) < wl - 0.9:
 				continue                                  # the pond is deeper here already
 			extra_pads.append([rp, maxf(lerpf(RACE_HALF[k], RACE_HALF[k + 1], t) - 0.45, 0.3), -1, wl - 1.0, Vector2.ZERO, 2.8 if k < 5 else 1.7])
+	# The road's own bed round the bend, level from verge to verge, or to the quay where that stands nearer: the river's bank, the pads
+	# on it and the race's scoops bit into its outer half.
+	var way: PackedVector2Array = landscape.road_splines["west_bridge_mill"]
+	for k in way.size() - 1:
+		for q in 4:
+			var bed := way[k].lerp(way[k + 1], float(q) / 4.0)
+			if bed.x > -84.0 or bed.x < -96.5:
+				continue
+			var room := 3.2
+			for m in MILL_QUAY.size() - 1:
+				room = minf(room, Geometry2D.get_closest_point_to_segment(bed, MILL_QUAY[m], MILL_QUAY[m + 1]).distance_to(bed) - 0.3)
+			extra_pads.append([bed, room, -1, ValleyLandscapeBuilder.BRIDGE_END_Y, Vector2.ZERO, 0.5])
 	# Outside it the pond is dug down to the wall's foot, so it stands in water and not on a beach.
 	for k in range(1, MILL_WALL.size() - 1):
 		var we: Vector2 = MILL_WALL[k][0]
@@ -338,6 +377,55 @@ func _town_fringe() -> void:
 			[Vector2(-20.0, -46.5), "oak_a"], [Vector2(36.5, 39.5), "birch_a"], [Vector2(24.5, -46.0), "oak_b"],
 			[Vector2(44.5, 37.0), "oak_a"], [Vector2(-36.5, -42.5), "birch_a"]]:
 		town_trees.append({"pos": (t[0] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(t[1])})
+
+
+## The ground of the stair in the barrow's mouth, a pad a step. A journey begun before there was a stair gets it too: it is
+## the only thing its ground does not keep (test_home_land.gd).
+static func barrow_stair_pads() -> Array:
+	var out: Array = []
+	for k in BARROW_STEPS:
+		var deep := 0.25 if k < BARROW_STEPS - 1 else 1.0
+		out.append([Vector2(-14.0, 136.25 + 0.5 * k + deep), 0.0, F.Mat.FLAG, BARROW_FLOOR_Y - 0.25 * (k + 1), Vector2(1.5, deep), 0.001])
+	return out
+
+
+## Where the ground is no longer what an earlier journey was played on, by the number (ValleySession.GROUND_REV) it changed with:
+## squares of 16 m by their low corner (x, z in m), and why. Whoever changes Belorgard's ground raises that number by one and adds
+## his squares under it: a load sets right who stood there (ValleyWorld.settled), looking only at numbers newer than the save's, and
+## test_home_land.gd holds the old ground to the last cell everywhere else. Differences in height are new less old.
+const MOVED_GROUND: Dictionary[int, Dictionary] = {
+	1: {
+		Vector2i(-80, 0): "03d50cde6, 247dcdadd: the watering place under the bridge (-2.75 to 1.0 m)",
+		Vector2i(-96, 0): "03d50cde6, 247dcdadd: the mill road's level bend, the path down from it (-0.5 to 1.5 m)",
+		Vector2i(-96, 16): "03d50cde6: the bank beside the bend, moved off the road's bed (0 to 4.0 m)",
+		Vector2i(-32, 112): "03d50cde6: the switchback under the crag, made less steep (-1.5 to 1.0 m)",
+		Vector2i(-16, 112): "03d50cde6: the same (-1.5 to 1.5 m)",
+		Vector2i(-32, 128): "03d50cde6: the same (-1.25 to 0 m)",
+		Vector2i(-16, 128): "03d50cde6: the same, and the stair under the arch (-2.25 to 0 m)",
+	},
+}
+const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
+
+
+## Has the ground at (x, z) changed since a save that says `since`?
+static func ground_moved(x: float, z: float, since: int) -> bool:
+	var low := Vector2i(floori(x / 16.0) * 16, floori(z / 16.0) * 16)
+	for rev: int in MOVED_GROUND:
+		if rev > since and MOVED_GROUND[rev].has(low):
+			return true
+	return false
+
+
+## The ground those pads cut (x, z in m): VoxelTerrainField measures a pad on half-metre squares, by their middles.
+static func barrow_cut() -> Rect2:
+	var pads_v := barrow_stair_pads()
+	var first: Array = pads_v[0]
+	var box := Rect2((first[0] as Vector2) - (first[4] as Vector2), (first[4] as Vector2) * 2.0)
+	for p: Array in pads_v:
+		box = box.merge(Rect2((p[0] as Vector2) - (p[4] as Vector2), (p[4] as Vector2) * 2.0))
+	var lo := ((box.position - Vector2(0.25, 0.25)) * 2.0).ceil() * 0.5
+	var hi := ((box.end + Vector2(0.25, 0.25)) * 2.0).floor() * 0.5
+	return Rect2(lo, hi - lo)
 
 
 ## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].

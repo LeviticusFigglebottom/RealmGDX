@@ -21,6 +21,7 @@ signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
+## A spider on the ceiling too, DROP_WARN_S before it may let go.
 signal stirring(id: String, world_pos: Vector3)
 
 const S := 1.0 / 16.0
@@ -70,6 +71,9 @@ const WEB_SHOT_MIN_M := 3.0          # nearer than this the spider bites instead
 const WEB_SHOT_COOL_S := 5.0
 const WEB_SHOT_SPAN := 3             # the silk a spit lays: a small sheet at the quarry's feet (MatterSim mon_web)
 const DROP_MIN_M := 2.0              # a lurking spider whose quarry is already this near simply comes down
+const DROP_WARN_S := 1.6             # it moves on its web this long, seen and heard, before it may let go
+const DROP_WARN_M := 2.0             # and it begins to while he is still this far outside its reach
+const DROP_NEXT_S := 7.0             # one at a time: the next of that room lets go this long after, or when the first is dead
 const LURK_UP_M := 1.7               # how high a lurking spider clings above its stand cell
 const BURN_EVERY_S := 0.5            # a body standing in a burning lair takes BURN_DMG this often
 const BURN_DMG := 6.0
@@ -1199,7 +1203,7 @@ func _roll_loot(rec: Dictionary, slot: int) -> Dictionary:
 			"Hollowbone Barrow", 300, int(sim_time * 10.0), {
 				"looter_id": 1001 + slot,
 				"looter_name": "player %d" % slot,
-				"found_place": "the Hollowbone Barrow",
+				"found_place": "Hollowbone Barrow",
 			})
 	var entry := {
 		"ok": bool(r.get("ok", false)),
@@ -2030,6 +2034,26 @@ func _nearest_quarry(rec: Dictionary, rows: Array) -> Dictionary:
 	return best
 
 
+## The last spider of each room to let go: room -> {t, uid}.
+var _dropped: Dictionary = {}
+
+
+## Another of its room has come down within DROP_NEXT_S and lives: this one stays up, still and quiet.
+func _another_down(rec: Dictionary) -> bool:
+	var last: Dictionary = _dropped.get(String(rec.room_id), {}) as Dictionary
+	if last.is_empty() or String(last.uid) == String(rec.id) or sim_time - float(last.t) >= DROP_NEXT_S:
+		return false
+	for o: Dictionary in occupants:
+		if String(o.id) == String(last.uid):
+			return bool(o.alive)
+	return false
+
+
+## It may let go: he has had his warning.
+func _may_drop(rec: Dictionary) -> bool:
+	return float(rec.get("stir_t", -1.0)) >= 0.0 and sim_time - float(rec["stir_t"]) >= DROP_WARN_S
+
+
 ## Starts a ranged or ambush move instead of MonsterAI's step: a lurking spider waits on the ceiling and drops on a
 ## quarry within its `drop` reach; an awake spider spits silk (`web_shot`) at a quarry beyond biting range.
 ## Returns true when this AI step is spent on it.
@@ -2041,10 +2065,21 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 			return true
 		var drop := _attack(ai.species_data, "drop")
 		var d := float(q.dist)
+		if _another_down(rec):
+			rec["stir_t"] = -1.0                # its turn comes later, with a warning of its own
+			return true
+		if d <= float(drop.get("reach_m", 6.0)) + DROP_WARN_M and float(rec.get("stir_t", -1.0)) < 0.0:
+			rec["stir_t"] = sim_time
+			stirring.emit(String(rec.id), _body_pos(rec))
+			_say("stir", "Something moves on the web above you.")
 		if d <= DROP_MIN_M:
+			if not _may_drop(rec):
+				return true
 			rec.lurk = false                    # already beneath it: it simply comes down
+			_dropped[String(rec.room_id)] = {t = sim_time, uid = String(rec.id)}
 			return false
-		if d <= float(drop.get("reach_m", 6.0)):
+		if d <= float(drop.get("reach_m", 6.0)) and _may_drop(rec):
+			_dropped[String(rec.room_id)] = {t = sim_time, uid = String(rec.id)}
 			_face(rec, (q.actor as RigActor).global_position)
 			rec.special = "drop"
 			rec.special_slot = int(q.slot)

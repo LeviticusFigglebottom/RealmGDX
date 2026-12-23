@@ -104,6 +104,13 @@ const RUNE_SPECS := {
 }
 
 const RING_NAMES: Array[String] = ["outer", "middle", "inner"]
+## What a player is told of the machine: its own words are ids and numbers (mm, degrees, plate_a), which never go on screen.
+const TURNS: Array[String] = ["", "one place", "two places", "three places", "four places", "five places"]
+const PLATE_WORDS := {"plate_a": "the first plate", "plate_b": "the second plate"}
+const CRATE_WORDS := {"ashlar_crate": "a stone crate", "heavy_block": "a granite block", "bronze_ballast": "a bronze ingot"}
+const WATER_WORDS := {"cistern_upper": "the upper cistern", "cistern_canal": "the canal", "cistern_grate": "the grate"}
+const BEAM_WORDS := {"wall": "falls on the bare wall", "wax_seal": "falls on the red wax", "pillar": "breaks on a pillar", "brazier_return": "comes back to the brazier",
+	"mirror_back": "dies on the back of a mirror", "mirror_loop": "runs in a ring and goes nowhere"}
 
 ## Coupled lower-triangular gear matrix (det = 1 mod 6 -> strictly invertible & always solvable):
 ##   Turning outer  (ring 0) by d -> shifts outer +d, middle +d, inner +0
@@ -265,11 +272,13 @@ const FLAGSTONE_SPECS := {
 	},
 }
 
+## What the saint kept: real things of the items catalogue (items.json `things`, the same ids and prices). 900 pence by the
+## book, about 495 in a market's hand: three times the purse a journey begins with, what a hard place should pay.
 const VAULT_TREASURE_TABLE := [
-	{"item_id": "saint_aldric_reliquary_chalice", "label": "Gilded Reliquary Chalice of Saint Aldric", "value_pence": 4800, "rarity": "relic"},
-	{"item_id": "sunforged_ward_signet", "label": "Sunforged Bronze Ward-Signet", "value_pence": 2400, "rarity": "masterwork"},
-	{"item_id": "barony_chronicle_codex", "label": "Illuminated Barony Vault Codex", "value_pence": 1850, "rarity": "lore"},
-	{"item_id": "silver_groat_coffer", "label": "Sealed Coffer of Silver Groats", "value_pence": 1600, "rarity": "coin"},
+	{"item_id": "saint_aldric_reliquary_chalice", "label": "Gilded Reliquary Chalice of Saint Aldric", "value_pence": 420, "rarity": "relic"},
+	{"item_id": "sunforged_ward_signet", "label": "Sunforged Bronze Ward-Signet", "value_pence": 150, "rarity": "masterwork"},
+	{"item_id": "barony_chronicle_codex", "label": "Illuminated Barony Vault Codex", "value_pence": 190, "rarity": "lore"},
+	{"item_id": "silver_groat_coffer", "label": "Coffer of Worn Silver Groats", "value_pence": 140, "rarity": "coin"},
 ]
 
 # ==============================================================================
@@ -656,17 +665,17 @@ func turn_rune_ring(slot_id: int, ring_index: int, delta_steps: int = 1) -> Dict
 			var next_v := posmod(int(rings[i]) + delta_steps * ratio, RUNE_SYMBOLS.size())
 			rings[i] = next_v
 			var sym := RUNE_SYMBOLS[next_v]
-			shifted.append("%s->%s(%s)" % [RING_NAMES[i], sym, String((RUNE_SPECS[sym] as Dictionary)["glyph"])])
+			shifted.append("the %s to the %s" % [RING_NAMES[i], sym.to_lower()])
 
 	ob["turns_count"] = int(ob["turns_count"]) + 1
 	var aligned := _rings_match(rings, ob["target_rings"] as Array)
 
-	var dir_lbl := "CW" if delta_steps > 0 else "CCW"
 	_emit_audio_caption(
 		sid,
 		String(actor["actor_name"]),
 		"spell_earth_cast",
-		"Turns %s rune drum %s (%+d): %s." % [RING_NAMES[ring_index], dir_lbl, delta_steps, ", ".join(shifted)],
+		"%s turns the %s ring %s%s: %s." % [String(actor["actor_name"]), RING_NAMES[ring_index], TURNS[clampi(posmod(absi(delta_steps), 6), 0, 5)] if posmod(absi(delta_steps), 6) != 0 else "full round",
+			" back" if delta_steps < 0 else "", " and ".join(shifted)],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -680,7 +689,7 @@ func turn_rune_ring(slot_id: int, ring_index: int, delta_steps: int = 1) -> Dict
 			sid,
 			"Rune Obelisk",
 			"spell_sanctity_cast",
-			"Concentric rune bands lock in unison — stone seal #1 retracts with a luminous chime!",
+			"The three rings stand as the frieze has them. The first seal draws back into the stone.",
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -758,7 +767,7 @@ func place_counterweight_crate(slot_id: int, plate_id: String, crate_kind: Strin
 	var prev_jam := bool(pc["jammed"])
 	var prev_solved := bool(pc["solved"])
 	_recompute_portcullis_state()
-	return _emit_portcullis_feedback(sid, [sid], "Places %s (%s) onto %s." % [crate_kind, format_milli_kg(mass), plate_id], prev_jam, prev_solved)
+	return _emit_portcullis_feedback(sid, [sid], "%s sets %s on %s." % [String(actor["actor_name"]), CRATE_WORDS.get(crate_kind, "a weight"), PLATE_WORDS.get(plate_id, "a plate")], prev_jam, prev_solved)
 
 
 func remove_counterweight_crate(slot_id: int, plate_id: String) -> Dictionary:
@@ -779,7 +788,7 @@ func remove_counterweight_crate(slot_id: int, plate_id: String) -> Dictionary:
 	var prev_jam := bool(pc["jammed"])
 	var prev_solved := bool(pc["solved"])
 	_recompute_portcullis_state()
-	return _emit_portcullis_feedback(sid, [sid], "Lifts %s off %s." % [String(removed["kind"]), plate_id], prev_jam, prev_solved)
+	return _emit_portcullis_feedback(sid, [sid], "%s lifts %s off %s." % [String(actor["actor_name"]), CRATE_WORDS.get(String(removed["kind"]), "a weight"), PLATE_WORDS.get(plate_id, "a plate")], prev_jam, prev_solved)
 
 
 func step_on_portcullis_plate(slot_id: int, plate_id: String) -> Dictionary:
@@ -806,7 +815,7 @@ func step_on_portcullis_plate(slot_id: int, plate_id: String) -> Dictionary:
 	return _emit_portcullis_feedback(
 		sid,
 		participants if not participants.is_empty() else [sid],
-		"%s steps onto %s (%s)." % [String(actor["actor_name"]), plate_id, format_milli_kg(int(actor["weight_milli_kg"]))],
+		"%s steps onto %s." % [String(actor["actor_name"]), PLATE_WORDS.get(plate_id, "a plate")],
 		prev_jam,
 		prev_solved
 	)
@@ -826,7 +835,7 @@ func step_off_portcullis_plate(slot_id: int) -> Dictionary:
 	return _emit_portcullis_feedback(
 		sid,
 		[sid],
-		"%s steps off %s." % [String(actor["actor_name"]), old_plate if old_plate != "" else "pressure plate"],
+		"%s steps off %s." % [String(actor["actor_name"]), PLATE_WORDS.get(old_plate, "the plate")],
 		prev_jam,
 		prev_solved
 	)
@@ -843,10 +852,7 @@ func reset_portcullis_jam(slot_id: int) -> Dictionary:
 			sid,
 			"Portcullis Ratchet",
 			"door_locked",
-			"Cannot unjam chain pawl while overloaded (%s > %s) — remove weight first!" % [
-				format_milli_kg(int(pc["total_load_milli_kg"])),
-				format_milli_kg(int(pc["overload_milli_kg"])),
-			],
+			"The ratchet will not come free with so much on the plates. Something must come off first.",
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -859,7 +865,7 @@ func reset_portcullis_jam(slot_id: int) -> Dictionary:
 		sid,
 		"Portcullis Ratchet",
 		"clang_metal",
-		"Releases jammed iron ratchet pawl — counterweight chains hang free (%d%% lift)." % [int(pc["lift_pct_milli"]) / 10],
+		"The ratchet comes free, and the chain runs again.",
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -885,7 +891,7 @@ func clear_portcullis_plates(slot_id: int) -> Dictionary:
 	pc["latched_open"] = false
 	pc["coop_synchronized"] = false
 	_recompute_portcullis_state()
-	_emit_audio_caption(sid, "Portcullis", "bars_rattle", "Clears counterweight plates; iron grate lowers to sill.", "info", SoundBank.BUS_SFX)
+	_emit_audio_caption(sid, "Portcullis", "bars_rattle", "The plates are bare. The gate comes down to the sill.", "info", SoundBank.BUS_SFX)
 	return _portcullis_result_dict(sid, true, false)
 
 
@@ -973,7 +979,6 @@ func _recompute_portcullis_state() -> void:
 func _emit_portcullis_feedback(acting_slot: int, notify_slots: Array[int], action_text: String, prev_jam: bool, prev_solved: bool) -> Dictionary:
 	var pc: Dictionary = _mechanisms["counterweight_portcullis"]
 	var total := int(pc["total_load_milli_kg"])
-	var lift_pct := int(pc["lift_pct_milli"]) / 10
 	var is_jam := bool(pc["jammed"])
 	var is_solved := bool(pc["solved"])
 	var newly_solved := is_solved and not prev_solved
@@ -983,17 +988,16 @@ func _emit_portcullis_feedback(acting_slot: int, notify_slots: Array[int], actio
 			notify_slots,
 			"Portcullis Chain",
 			"bars_rattle",
-			"%s OVERLOAD JAM at %s — iron ratchet pin locks at %d%%!" % [action_text, format_milli_kg(total), lift_pct],
+			"%s It is too much: the ratchet jams with the gate a third of the way up." % action_text,
 			"warning",
 			SoundBank.BUS_SFX
 		)
 	elif bool(pc["latched_open"]):
-		var coop_tag := " [CO-OP DUAL-PLATE SYNC]" if bool(pc["coop_synchronized"]) else " [BALLAST BALANCED]"
 		_emit_audio_caption_many(
 			notify_slots,
 			"Portcullis Gate",
 			"door_open",
-			"%s Counterweight balanced at %s%s — portcullis hoists to 100%% and latches!" % [action_text, format_milli_kg(total), coop_tag],
+			"%s The weights balance. The gate goes up and catches." % action_text,
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1004,7 +1008,7 @@ func _emit_portcullis_feedback(acting_slot: int, notify_slots: Array[int], actio
 			acting_slot,
 			"Portcullis Chain",
 			"clang_metal",
-			"%s Load: %s / %s (%d%% gate lift)." % [action_text, format_milli_kg(total), format_milli_kg(int(pc["target_milli_kg"])), lift_pct],
+			"%s The chain carries %d kg; it wants %d." % [action_text, roundi(total * 0.001), roundi(int(pc["target_milli_kg"]) * 0.001)],
 			"info",
 			SoundBank.BUS_SFX
 		)
@@ -1057,7 +1061,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 			sid,
 			String(vspec["label"]),
 			"door_locked",
-			"Brass sluice wheel strains — %s cannot push more water into %s." % [src, dst],
+			"The wheel strains and stops. No more water will go from %s to %s." % [WATER_WORDS[src], WATER_WORDS[dst]],
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -1101,10 +1105,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 		sid,
 		String(vspec["label"]),
 		"water_stream",
-		"Sluice shifts %d mm (%s -> %s): Upper=%dmm Canal=%dmm Grate=%dmm." % [
-			moved_mm, src, dst,
-			int(heights["cistern_upper"]), int(heights["cistern_canal"]), int(heights["cistern_grate"]),
-		],
+		"%d cm of water run from %s to %s." % [roundi(moved_mm * 0.1), WATER_WORDS[src], WATER_WORDS[dst]],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1112,9 +1113,9 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 	if quench_triggered:
 		_emit_audio_caption(
 			sid,
-			"MatterSim Quench",
+			"The burning grate",
 			"matter_quench_steam",
-			"Floodwater surges into the oil-fire sump — blazing fire curtain quenches into billowing white steam (680°C -> 98°C)!",
+			"The water reaches the burning oil. The fire goes out in a wall of white steam.",
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1124,7 +1125,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 			sid,
 			"Sluice Cistern",
 			"splash",
-			"Timber raft floats level with the upper vault ledge above the quenched fire-grate — sluice seal #3 releases!",
+			"The raft floats level with the ledge, over a drowned fire. The third seal lets go.",
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1160,10 +1161,7 @@ func board_timber_raft(slot_id: int) -> Dictionary:
 		sid,
 		String(actor["actor_name"]),
 		"step_water_1",
-		"Boards timber raft at %d mm (%s)." % [
-			int(fl["raft_height_mm"]),
-			"upper vault ledge REACHABLE" if bool(fl["upper_ledge_reachable"]) else "canal too low for ledge",
-		],
+		"%s steps onto the raft. %s" % [String(actor["actor_name"]), "The ledge is an easy step away." if bool(fl["upper_ledge_reachable"]) else "It lies too low: the ledge is out of reach."],
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1198,7 +1196,7 @@ func ignite_brazier(slot_id: int) -> Dictionary:
 		sid,
 		"Sacred Brazier",
 		"matter_ignite",
-		"Ignites sacred oil brazier at (%d,%d) — golden sun-beam shoots North toward bronze mirrors." % [BRAZIER_POS_X, BRAZIER_POS_Y],
+		"The oil in the brazier takes, and a beam of gold runs to the first mirror.",
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1241,7 +1239,7 @@ func rotate_mirror(slot_id: int, mirror_id: String, step_delta: int = 1) -> Dict
 		sid,
 		String(target_mirror["label"]),
 		"clang_metal",
-		"Turns %s to %d° (beam terminates at %s)." % [mirror_id, int(target_mirror["angle_deg"]), String(trace["hit_type"])],
+		"The mirror turns. %s" % ("The light %s." % BEAM_WORDS.get(String(trace["hit_type"]), "is lost in the dark") if bool(bm["brazier_lit"]) else "There is no light yet for it to catch."),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1286,7 +1284,7 @@ func _check_mirror_wax_melt(slot_id: int, prev_solved: bool) -> bool:
 				slot_id,
 				"Reliquary Clasp",
 				"spell_heat_impact",
-				"Reflected golden beam converges on the wax-sealed reliquary clasp — crimson wax melts away, releasing seal #4!",
+				"The light finds the clasp, and the red wax runs. The fourth seal lets go.",
 				"success",
 				SoundBank.BUS_SFX
 			)
@@ -1429,7 +1427,7 @@ func inspect_acoustic_frieze(slot_id: int) -> Dictionary:
 	var cue_cards: Array[Dictionary] = []
 	for st_id: String in seq:
 		var sp: Dictionary = FLAGSTONE_SPECS[st_id]
-		glyphs.append("%s (%s)" % [String(sp["glyph"]), String(sp["note"])])
+		glyphs.append(String(sp["glyph"]))
 		cue_cards.append({
 			"stone_id": st_id,
 			"glyph": String(sp["glyph"]),
@@ -1438,7 +1436,7 @@ func inspect_acoustic_frieze(slot_id: int) -> Dictionary:
 			"visual_cue": String(sp["visual_cue"]),
 			"accessible_tag": String(sp["accessible_tag"]),
 		})
-	var caption := "Choir Frieze [G-33 Visual Sequence]: %s" % " -> ".join(glyphs)
+	var caption := "The frieze gives the order: %s." % ", then ".join(glyphs)
 	_emit_audio_caption(sid, "Bell Frieze", "ui_notice_chime", caption, "info", SoundBank.BUS_SFX)
 	return {
 		"ok": true,
@@ -1467,7 +1465,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 	ac["last_visual_cue"] = visual_cue
 
 	if bool(ac["solved"]):
-		_emit_audio_caption(sid, String(sp["label"]), sfx_cue, "%s Resonates softly (already unlocked)." % visual_cue, "info", SoundBank.BUS_SFX)
+		_emit_audio_caption(sid, String(sp["label"]), sfx_cue, "%s  The stone hums softly. Its seal is open already." % glyph, "info", SoundBank.BUS_SFX)
 		return {
 			"ok": true,
 			"slot_id": sid,
@@ -1494,7 +1492,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 			sid,
 			String(sp["label"]),
 			sfx_cue,
-			"%s Harmonic step %d/%d lights carved stone rune!" % [visual_cue, prog, seq.size()],
+			"%s  The stone rings true and its mark lights: %d of %d." % [glyph, prog, seq.size()],
 			"info",
 			SoundBank.BUS_SFX
 		)
@@ -1507,7 +1505,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 				sid,
 				"Bell Choir",
 				"ui_level_unlock",
-				"[✦ FULL CHORD · 4/4 GLYPHS LIT] Acoustic flagstones resonate in harmony — seal #5 unlocks!",
+				"All four marks are lit, and the stones ring together. The fifth seal lets go.",
 				"success",
 				SoundBank.BUS_SFX
 			)
@@ -1533,9 +1531,9 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 		ac["last_visual_cue"] = reset_visual
 		_emit_audio_caption(
 			sid,
-			"Stone Flagstones",
+			"The bell stones",
 			"spell_earth_cast",
-			"%s Wrong flagstone (%s) — stone choir resets with a warning rumble!" % [reset_visual, stone_id],
+			"%s  The wrong stone: the floor growls and every mark goes dark." % glyph,
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -1558,6 +1556,18 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 # ==============================================================================
 # Master Reliquary Vault Seal & Chronicle Discovery Record
 # ==============================================================================
+
+## A vault that was emptied on an earlier visit: the seals stay broken and nothing lies in it.
+func open_emptied() -> void:
+	for id: String in _mechanisms:
+		(_mechanisms[id] as Dictionary)["solved"] = true
+	_vault["engaged_locks"] = MECHANISM_IDS.duplicate()
+	_vault["locks_engaged_count"] = MECHANISM_IDS.size()
+	_vault["vault_unlocked"] = true
+	_vault["emptied"] = true
+	_vault["chronicle_record"] = {"relics": [], "total_treasure_pence": 0,
+		"chronicle_summary": "The seals are broken and the coffer is empty. What the saint kept went home with you."}
+
 
 func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
 	var engaged: Array = _vault["engaged_locks"]
@@ -1598,15 +1608,15 @@ func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
 			acting_slot,
 			"Master Vault",
 			"door_open",
-			"ALL 5 SEALS ENGAGED — the iron-bound door of %s grinds open!" % vault_name,
+			"The last seal lets go. The iron door of the %s grinds open." % vault_name,
 			"success",
 			SoundBank.BUS_SFX
 		)
 		_emit_audio_caption(
 			acting_slot,
-			"Chronicle Discovery",
+			"The coffer",
 			"ui_coin_clink",
-			"Chronicle recorded: %s unsealed (%d relics, %d pence treasure)." % [vault_name, loot_copy.size(), total_pence],
+			"What the saint kept lies open: %d things, worth %d copper together." % [loot_copy.size(), total_pence],
 			"success",
 			SoundBank.BUS_SFX
 		)

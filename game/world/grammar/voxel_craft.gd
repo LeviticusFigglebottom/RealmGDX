@@ -12,6 +12,7 @@ const S := 1.0 / 16.0
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
+const FineMesh := preload("res://world/nature/fine_mesh.gd")
 
 var pal: VoxelPalette
 var _cache := {}
@@ -36,7 +37,9 @@ class Pen:
 	var cx: int
 	var cz: int
 	var gy := 8                 # ground level inside the volume (first air voxel); below it is footing
+	var foot := -1              # how deep the footing goes (-1: all the way down)
 	var lights: Array = []
+	var poles: Array = []               # [group, from, to, radius, radius]: pole()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
 	var hooks: Array = []
 	var sd := 0
@@ -135,13 +138,19 @@ class Pen:
 					for dz in thick:
 						set_v(group, int(round(p.x)) + dx, int(round(p.y)) + dy, int(round(p.z)) + dz)
 
+	## A straight round pole from `a` to `b` (prop coords, y from the ground), `ra` and `rb` thick at its ends: a shaft, a haft.
+	## A sloped beam of voxels is a stair. It is drawn with the prop's own surface (_finish) and stands in its collision.
+	func pole(group: StringName, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
+		poles.append([group, a, b, ra, rb])
+
 	## Footing: extend whatever stands on the ground plane down into the terrain, so nothing floats on a step.
+	## With `foot` set (a pen that has its own things below the ground) it goes that deep, and only under what has none.
 	func footing() -> void:
 		for z in size.z:
 			for x in size.x:
 				var id0 := vol.get_voxel(x, gy, z)
-				if id0 != 0:
-					vol.fill_column(x, z, 0, gy - 1, id0)
+				if id0 != 0 and (foot < 0 or vol.get_voxel(x, gy - 1, z) == 0):
+					vol.fill_column(x, z, 0 if foot < 0 else gy - foot, gy - 1, id0)
 
 	func light(x: int, y: int, z: int, col: Color, energy := 1.6, rng := 6.0) -> void:
 		lights.append({"pos": Vector3(float(x) + 0.5, float(y) + 0.5, float(z) + 0.5) * (1.0 / 16.0), "color": col, "energy": energy, "range": rng})
@@ -174,7 +183,7 @@ class Pen:
 ## fewer vertices, which a town pays for once a building in memory and again in every shadow pass. Sway and glow
 ## faces are emitted voxel by voxel as before. On by default (see merged_on); REALM_NO_MERGED_MESH=1,
 ## or a native library without the merged mesher, keeps one quad a voxel face.
-static var _merged := -1
+static var _merged := -1      # op_lint: static ok, a number, the same whoever writes it
 
 
 static func merged_on() -> bool:
@@ -243,8 +252,47 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	if faces is PackedVector3Array:
 		col = faces
 	solid_slices(p.vol, off, col)
+	if not p.poles.is_empty():
+		_add_poles(p, mesh, col)
 	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
+
+
+## The pen's poles as one more surface of the mesh (whoever merges props merges it with the rest), and as faces of its collision.
+func _add_poles(p: Pen, mesh: ArrayMesh, col: PackedVector3Array) -> void:
+	var fm := FineMesh.new()
+	fm.sd = p.sd
+	for i in p.poles.size():
+		var q: Array = p.poles[i]
+		var group: StringName = q[0]
+		var cols: Array = []
+		for id: int in pal.groups[group]:
+			cols.append(pal._entries[id][0])
+		fm.set_groups({String(group): cols})
+		fm.stream(i)
+		var a: Vector3 = q[1]
+		var b: Vector3 = q[2]
+		var ra: float = q[3]
+		var rb: float = q[4]
+		var d := (b - a).normalized()
+		var side := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
+		for s in 6:
+			var u0 := side.rotated(d, TAU * (float(s) - 0.5) / 6.0)
+			var u1 := side.rotated(d, TAU * (float(s) + 0.5) / 6.0)
+			var out := (u0 + u1).normalized()
+			var cc := fm.col(String(group), VoxelVolume.hash3(s, i, p.sd + 3))
+			var m2 := Vector2(a.x + b.x, a.z + b.z) * 0.5 * S
+			fm.tri((a + u0 * ra) * S, (b + u0 * rb) * S, (a + u1 * ra) * S, out, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+			fm.tri((a + u1 * ra) * S, (b + u0 * rb) * S, (b + u1 * rb) * S, out, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+			fm.tri(a * S, (a + u0 * ra) * S, (a + u1 * ra) * S, -d, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+			fm.tri(b * S, (b + u0 * rb) * S, (b + u1 * rb) * S, d, cc, cc, cc, Vector3.ZERO, FineMesh.WOOD, m2)
+	var arr: Array = fm.result()["arrays"]
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
+		col.append(v[k])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if mesh.get_surface_count() > 1:
+		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
 
 
 ## Pen lights are written in volume voxels; a prefab's are in metres from its origin.
@@ -787,13 +835,14 @@ func _campfire(sd: int) -> Dictionary:
 	return _finish(p)
 
 
+## A spoked wheel that rolls along X, as every cart here is drawn. (They stood across their carts, through the beds.)
 func _wheel(p: Pen, x: int, y: int, z: int, rad: int) -> void:
 	for dy in range(-rad, rad + 1):
-		for dz in range(-rad, rad + 1):
-			var d := sqrt(float(dy * dy + dz * dz))
-			if d <= float(rad) + 0.3 and (d >= float(rad) - 1.2 or absi(dy) <= 0 or absi(dz) <= 0 or absi(absi(dy) - absi(dz)) <= 0):
-				p.set_v(&"oak" if d >= float(rad) - 1.2 else &"plank", x, y + dy, z + dz)
-	p.box(&"iron", x, y - 1, z - 1, x, y + 1, z + 1)
+		for dx in range(-rad, rad + 1):
+			var d := sqrt(float(dy * dy + dx * dx))
+			if d <= float(rad) + 0.3 and (d >= float(rad) - 1.2 or dy == 0 or dx == 0 or absi(dy) == absi(dx)):
+				p.set_v(&"oak" if d >= float(rad) - 1.2 else &"plank", x + dx, y + dy, z)
+	p.box(&"iron", x - 1, y - 1, z, x + 1, y + 1, z)
 
 
 ## Covered trade wagon, tether post, trough, brazier, crates: a carter's stop.
@@ -1067,8 +1116,9 @@ func _hay_rick(sd: int) -> Dictionary:
 	_wheel(p, 24, 8, -12, 8)
 	_wheel(p, 24, 8, 12, 8)
 	p.box(&"oak", 24, 8, -11, 24, 8, 11)
-	p.beam(&"oak", Vector3(50, 10, -4), Vector3(62, 0, -4), 2)
-	p.beam(&"oak", Vector3(50, 10, 3), Vector3(62, 0, 3), 2)
+	p.pole(&"oak", Vector3(40, 13.5, -11.7), Vector3(68, 0.9, -8), 1.3, 0.9)
+	p.pole(&"oak", Vector3(40, 13.5, 11.7), Vector3(68, 0.9, 8), 1.3, 0.9)
+	p.pole(&"oak", Vector3(65, 2.3, -9.8), Vector3(65, 2.3, 9.8), 0.7, 0.7)
 	p.dome(&"hay", 34, 0, 12, 8, 9.0)
 	p.beam(&"wood", Vector3(-4, 0, 22), Vector3(-10, 30, 12))
 	p.hook("work_station:farmhand", 0, 26)
@@ -1504,14 +1554,11 @@ func _handcart(sd: int) -> Dictionary:
 	_wheel(p, -4, 8, -12, 8)
 	_wheel(p, -4, 8, 12, 8)
 	p.box(&"oak", -4, 8, -11, -4, 8, 11)
-	# The shafts run on level from the bed, as they stand when she rests on her prop, with the bar he pushes between them. (Sloping
-	# to the ground they were cut into steps and looked like a broken stair.)
-	var ash := p.one(&"plank", 1)
-	p.fill(ash, 6, 7, -8, 33, 8, -7)
-	p.fill(ash, 6, 7, 7, 33, 8, 8)
-	p.fill(p.one(&"plank", 0), 31, 7, -6, 32, 8, 6)
-	p.box(&"oak", 11, 0, -8, 12, 6, -7)
-	p.box(&"oak", 11, 0, 7, 12, 6, 8)
+	# Two shafts bolted to the bed's sides, resting on the ground, and the bar to pull by.
+	p.pole(&"oak", Vector3(7, 12.5, -11.6), Vector3(35, 0.8, -8), 1.2, 0.8)
+	p.pole(&"oak", Vector3(7, 12.5, 11.6), Vector3(35, 0.8, 8), 1.2, 0.8)
+	p.pole(&"oak", Vector3(32, 2.1, -9.8), Vector3(32, 2.1, 9.8), 0.7, 0.7)
+	p.box(&"oak", 12, 0, -1, 13, 8, 0)
 	p.fill(p.one(&"canvas", 0), -16, 11, -6, -8, 16, 0)
 	p.fill(p.one(&"canvas", 1), -15, 11, 2, -7, 15, 7)
 	p.fill(p.one(&"canvas", 2), -6, 11, -5, 2, 15, 3)
@@ -2033,19 +2080,27 @@ func _quarry_crane(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## The Sunken Barrow's mouth: a long grassed mound with a stone portal in its end, a slab-lined passage going back
-## into the dark, uprights stepping down on both sides of a forecourt, two fire bowls, candles left along the
-## passage and a dead thorn on the crown. The front is +Z.
+## The stair in the barrow's mouth: BARROW_STEPS steps of 4 voxels down and 8 back, the first edge at z -4.
+const BARROW_STEPS := 8
+const BARROW_DEEP := 40
+const BOWL_LIGHT := Color(1.0, 0.58, 0.22)     # the barrow's fire bowls and its first torch
+
+
+## A barrow's mouth: a long grassed mound with a stone portal in its end, a slab-lined passage going back to a low
+## inner door and a stair down behind it, a torch burning at its foot, uprights stepping down on both sides of a
+## forecourt, two fire bowls, candles left along the passage and a dead thorn on the crown. The front is +Z. The stair
+## shows where the ground under it is cut to its steps (ValleySitePlan does for Belorgard's); elsewhere it is in the earth.
 func _barrow_arch(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 192, 150, 208, sd)
+	var p := Pen.new(pal, 192, 150 + BARROW_DEEP, 208, sd)
+	p.gy += BARROW_DEEP
+	p.foot = 8
 	_barrow_mound(p)
-	# The passage: cleared through the earth, lined and roofed with slabs, black at the back.
-	p.clear(-32, 0, -30, 32, 87, 80)
-	p.fill(p.one(&"dark", 0), -33, 0, -36, 33, 84, -31)
-	p.fill(p.one(&"dstone", 1), -32, 77, -30, 31, 87, 62)
-	for k in 3:
-		for side: int in [-1, 1]:
-			_orthostat(p, side * 33, -23 + k * 14, 6, 6, 76, k + side + 3)
+	# The passage: cleared through the earth, lined and roofed with slabs.
+	p.clear(-32, 0, -3, 32, 87, 80)
+	p.fill(p.one(&"dstone", 1), -32, 77, -3, 31, 87, 62)
+	_barrow_stair(p)
+	for side: int in [-1, 1]:
+		_orthostat(p, side * 33, 9, 6, 6, 76, side + 5)
 	# The portal: two great uprights, the capstone across them, and a second slab let into the earth above.
 	for side: int in [-1, 1]:
 		_orthostat(p, side * 40, 38, 13, 27, 87, side + 1)
@@ -2082,18 +2137,63 @@ func _barrow_arch(sd: int) -> Dictionary:
 		p.drum(&"iron", fx, 92, 16, 17, 6.0)
 		p.drum(&"ember", fx, 92, 18, 18, 4.5)
 		p.flame(fx + 0.5, 19.0, 92.5, 2.3)
-		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, Color(1.0, 0.58, 0.22), 1.5, 8.5)
-		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 8, 4], [22, -14, 6], [19, -11, 3]]:
+		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, BOWL_LIGHT, 1.5, 8.5)
+		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 19, 4], [22, 10, 6], [19, 8, 3]]:
 			var cx2 := side * int(c[0]) + (2 if side < 0 else 0)
 			p.fill(p.one(&"straw", 0), cx2, 0, c[1], cx2 + 1, int(c[2]) - 1, int(c[1]) + 1)
 			p.flame(cx2 + 1.0, float(c[2]), float(c[1]) + 1.0, 0.36)
-	p.light(p.cx, 14 + p.gy, p.cz, Color(1.0, 0.66, 0.34), 0.9, 4.0)
+	p.light(p.cx, 14 + p.gy, p.cz + 14, Color(1.0, 0.66, 0.34), 0.9, 4.0)
 	# A dead thorn on the crown.
 	p.beam(&"deadwood", Vector3(-22, 88, -34), Vector3(-17, 116, -30), 4)
 	for b: Array in [[-17, 114, -30, -34, 134, -26, 3], [-17, 116, -30, -4, 138, -36, 3], [-28, 127, -28, -46, 132, -20, 2], [-10, 128, -33, 12, 132, -28, 2], [-34, 134, -26, -36, 146, -34, 2],
 			[-4, 138, -36, -12, 147, -30, 2], [2, 130, -30, 14, 142, -26, 2], [-40, 130, -22, -52, 142, -18, 2]]:
 		p.beam(&"deadwood", Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]), b[6])
 	return _finish(p)
+
+
+## The barrow's inner door and the stair behind it: a low lintel, eight steps between dressed walls under slabs that go
+## down with them, and at the foot a way on into the dark with a torch beside it.
+func _barrow_stair(p: Pen) -> void:
+	var last := BARROW_STEPS - 1
+	var foot := -4 * BARROW_STEPS
+	var back := -4 - 8 * BARROW_STEPS - 16                                     # the wall at the foot of it
+	p.fill(p.one(&"dstone", 0), -40, -8, -12, 39, 86, -4)                      # the mass it is cut in
+	for k in 13:
+		var i := mini(k, last)
+		p.fill(p.one(&"dstone", 0), -40, -4 * i - 8, -11 - 8 * k, 39, 52 - 4 * i, -4 - 8 * k)
+	for k in 10:                                                               # the way through, its roof going down with it
+		var f := -4 * (mini(k, last) + 1)
+		p.clear(-22, f, -11 - 8 * k, 21, f + 45, -4 - 8 * k)
+	for side: int in [-1, 1]:                                                  # its walls in courses
+		var x := -23 if side < 0 else 22
+		for c in 10:
+			var y := 36 - c * 8
+			for n in 6:
+				var z1 := -9 - n * 16 - (c & 1) * 8
+				var z0 := maxi(z1 - 14, back + 1)
+				if z0 < z1:
+					p.fill(p.one(&"stone", c * 3 + n * 5 + side), x, y + 1, z0, x, y + 7, z1)
+	for i in BARROW_STEPS:                                                     # the treads
+		var f := -4 * (i + 1)
+		var z1 := -4 - i * 8
+		var z0 := z1 - 7 if i < last else back + 1
+		p.fill(p.one(&"stone", i + 1), -22, f, z0, 21, f, z1)
+		p.fill(p.one(&"dstone", i), -22, f, z1, 21, f, z1)
+		p.fill(p.one(&"moss", i), -22, f, z0, -19 + (i & 1) * 2, f, z0 + 3)
+	# The inner door: two uprights and a lintel.
+	for side: int in [-1, 1]:
+		_orthostat(p, side * 28, -2, 6, 6, 46, side + 2)
+	p.fill(p.one(&"stone", 2), -40, 47, -9, 39, 60, 5)
+	p.fill(p.one(&"dstone", 2), -36, 61, -7, 37, 76, 3)
+	p.fill(p.one(&"moss", 1), -30, 61, 4, -12, 61, 5)
+	# The foot: the way on, black, and the first torch.
+	p.clear(-11, foot, back - 3, 10, foot + 33, back)
+	p.fill(p.one(&"dark", 0), -12, foot, back - 6, 11, foot + 34, back - 4)
+	p.fill(p.one(&"stone", 3), -15, foot + 34, back, 14, foot + 39, back + 2)
+	p.fill(p.one(&"dark", 1), 16, foot + 20, back + 1, 16, foot + 21, back + 3)
+	p.fill(p.one(&"plank", 1), 16, foot + 18, back + 3, 16, foot + 25, back + 3)
+	p.flame(16.5, float(foot + 26), float(back) + 3.5, 0.8)
+	p.light(p.cx + 14, foot + 27 + p.gy, p.cz + back + 9, BOWL_LIGHT, 2.4, 7.0)
 
 
 ## The barrow's earth: one long grassed back, highest over the chamber, in 2-voxel steps. Its greens are the
@@ -2611,8 +2711,10 @@ func _tavern_frame(p: Pen, y0: int, y1: int, upper := false) -> void:
 		p.box(&"oak", -96, ry, fz1, 95, ry + 1, fz1)
 		p.box(&"oak", -96, ry, -72, -96, ry + 1, fz1)
 		p.box(&"oak", 95, ry, -72, 95, ry + 1, fz1)
+	# The front is braced in its two corner bays: in the others the braces ran across the door's head and over the windows.
+	for sg: int in [-1, 1]:
+		p.beam(&"oak", Vector3(93 * sg, mid + 2, fz1), Vector3(75 * sg, y1, fz1), 2)
 	for x2 in range(-96, 72, 48):
-		p.beam(&"oak", Vector3(x2 + 3, mid + 2, fz1), Vector3(x2 + 22, y1, fz1), 2)
 		p.beam(&"oak", Vector3(x2 + 3, mid + 2, -72), Vector3(x2 + 22, y1, -72), 2)
 	if upper:
 		# Jetty: joist ends and a bressumer under the overhang.
@@ -2717,8 +2819,8 @@ func _hay_wagon(sd: int) -> Dictionary:
 		for x in range(wx + 2 + k * 2, wx + 51 - k * 2):
 			var zr := int(r + p.r(x + k * 61) * 2.0)
 			p.fill(p.one(&"hay", (x / 3 + k) % 4), x, y, -mini(zr, 13), x, y + 3, mini(zr, 13))
-	p.beam(&"oak", Vector3(wx + 52, 12, -5), Vector3(wx + 76, 1, -5), 1)
-	p.beam(&"oak", Vector3(wx + 52, 12, 5), Vector3(wx + 76, 1, 5), 1)
+	p.pole(&"oak", Vector3(wx + 46, 11.2, -6), Vector3(wx + 77, 0.9, -5), 1.3, 0.9)
+	p.pole(&"oak", Vector3(wx + 46, 11.2, 6), Vector3(wx + 77, 0.9, 5), 1.3, 0.9)
 	# The fork, left standing in the load: tines down in the hay, only the shaft and its grip to be seen.
 	p.beam(&"oak", Vector3(wx + 20, 38, 2), Vector3(wx + 16, 54, 3), 2)
 	return _finish(p)

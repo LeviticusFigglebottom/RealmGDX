@@ -35,6 +35,9 @@ const Layout := preload("res://ui/kit/hud_layout.gd")
 ## The card lives in the HUD layout's `onboarding` region (left column, above the vitals; HudLayout): it never
 ## grows past the region and is anchored to its bottom edge.
 const CARD_MAX_H := 332.0
+## The card stays under 220 du at the usual text size: its body, checklist and hint take this many lines together, and a
+## body that is longer gives up whole sentences from its end (a quest's full words are in the journal).
+const TEXT_LINES := 4
 
 const SCHEMA_VERSION := 1
 const MAX_SLOT := 254
@@ -61,7 +64,7 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 		"id": "boiling_situation",
 		"eyebrow": "First evening · things owed",
 		"title": "Trouble Turns on a Clock",
-		"body": "Drink runs dear because the east road has gone quiet. Every promise and rumour you gather stays in your journal — and every trouble keeps ticking whether you answer it or not.",
+		"body": "Drink runs dear because the east road has gone quiet. What you are told stays in your journal, and every trouble there keeps ticking.",
 		"hint_template": "◆ Check your Journal ({open_journal}) or Satchel ({open_inventory}).",
 		"actions": ["open_journal", "open_inventory", "accept_quest", "hear_rumour", "boiling_situation"],
 	},
@@ -69,7 +72,7 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 		"id": "dark_poi_world",
 		"eyebrow": "First evening · the realm",
 		"title": "Cold Iron on the Hill",
-		"body": "Beyond the warm thatch and well-yard stands the gibbet on the ridge, where cold light keeps a grimmer ledger. Fire catches dry straw, water quenches flame, and the realm remembers.",
+		"body": "Beyond the warm thatch the gibbet stands on its ridge. Fire catches dry straw, water quenches it, and the realm remembers.",
 		"hint_template": "◆ Inspect the Map ({open_map}) or Chronicle ({open_chronicle}).",
 		"actions": ["open_map", "open_chronicle", "inspect_dark_poi", "poke_matter", "dark_poi_world"],
 	},
@@ -77,8 +80,8 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 		"id": "first_deed",
 		"eyebrow": "First evening · tomorrow's talk",
 		"title": "Give the Town Something to Remember",
-		"body": "Forge a blade, strike a wager, answer an errand, or test an unguarded purse. Whatever you dare under watchful eyes becomes a deed — by tomorrow's dusk, strangers will name you for it.",
-		"hint_template": "◆ Forge ({craft}) or commit one deed, then rest ({rest_wait}) to hear the aftermath.",
+		"body": "Forge a blade, strike a wager, test an unguarded purse. What you dare under watchful eyes is a deed, and strangers will name you for it.",
+		"hint_template": "◆ Do one deed ({craft}: forge), then rest ({rest_wait}).",
 		"actions": ["submit_deed", "first_deed", "craft", "craft_item", "complete_quest", "steal", "rest_wait"],
 	},
 ]
@@ -90,7 +93,7 @@ const CONTEXTUAL_HINTS: Dictionary = {
 		"eyebrow": "Matter and hearth · note",
 		"title": "Fire Spreads by Material",
 		"body": "Dry thatch, oil, and timber catch quickly; water or cold stone stops a blaze. Watchers remember who struck the spark.",
-		"hint": "◆ Flame leaves scorch and blame — douse with water or step back.",
+		"hint": "◆ Douse it with water, or step well back.",
 	},
 	"first_theft": {
 		"id": "first_theft",
@@ -104,14 +107,14 @@ const CONTEXTUAL_HINTS: Dictionary = {
 		"eyebrow": "Locks and keys · note",
 		"title": "Iron Has Two Answers",
 		"body": "Every locked chest or door belongs to someone nearby who carries its key. Picks work quietly; breaking timber draws the whole street.",
-		"hint": "◆ Find the holder's key, pick the tumbler, or seek another way in.",
+		"hint": "◆ Find the key, pick the lock, or go round.",
 	},
 	"first_craft": {
 		"id": "first_craft",
 		"eyebrow": "Bench and anvil · note",
 		"title": "Metal Remembers the Heat",
 		"body": "Material purity, forge heat, quench medium, and culture style shape weight, edge, and quirks — and stamp your Maker's Tag for good.",
-		"hint": "◆ Every forged piece carries its full provenance into your satchel.",
+		"hint": "◆ Each piece carries its history with it.",
 	},
 	"first_dark_place": {
 		"id": "first_dark_place",
@@ -156,6 +159,8 @@ const READ_WPS := 3.8
 const READ_MIN_S := 6.0
 const READ_MAX_S := 30.0
 var compact_quest := false
+var _in_fight := false                   # in a fight the step is its one line (`set_in_fight`)
+var _unread := false                     # a step that began in the fight: it has its reading time after it
 var _quest_sig: Dictionary = {}          # slot -> quest id and step of the beat last shown in full
 var _full_left_s := 0.0
 var _foot_row: HBoxContainer
@@ -321,15 +326,16 @@ func set_quest_beat(slot: int, beat: Dictionary) -> void:
 	if not is_valid_slot(slot):
 		return
 	_quest_beats[slot] = beat.duplicate(true)
-	var sig := "%s|%s|%s" % [String(beat.get("quest_line", beat.get("quest_id", ""))), String(beat.get("step_id", "")),
-		String(beat.get("title", ""))]
+	var sig := "%s|%s|%s|%s" % [String(beat.get("quest_line", beat.get("quest_id", ""))), String(beat.get("step_id", "")),
+		String(beat.get("title", "")), String(beat.get("lesson", ""))]          # a new lesson in the yard is new words to read
 	if not beat.is_empty() and String(_quest_sig.get(slot, "")) != sig:
 		_quest_sig[slot] = sig
 		if slot == player_slot:
-			_full_left_s = reading_seconds(String(beat.get("title", "")) + " " + String(beat.get("body", "")) + " "
+			_full_left_s = reading_seconds(String(beat.get("title", "")) + " " + String(beat.get("card", beat.get("body", ""))) + " "
 				+ String(beat.get("checklist", "")) + " " + String(beat.get("hint_resolved", "")))
-			compact_quest = false
-			set_process(true)
+			_unread = _in_fight
+			compact_quest = _in_fight
+			set_process(not _in_fight)
 	if slot == player_slot:
 		_render_slot()
 
@@ -338,6 +344,23 @@ func clear_quest_beat(slot: int) -> void:
 	_quest_beats.erase(slot)
 	if slot == player_slot:
 		_render_slot()
+
+
+## A fight begins: the step folds to its one line, out of the way of who stands before him, and stays folded after it (the
+## journal has it in full). Only a step that began in the fight is shown in full once the fight is over.
+func set_in_fight(on: bool) -> void:
+	if on == _in_fight:
+		return
+	_in_fight = on
+	if not has_quest_beat(player_slot) or String((_quest_beats[player_slot] as Dictionary).get("next_action", "")) == "begin":
+		return
+	if on:
+		compact_quest = true
+	elif _unread:
+		compact_quest = false
+		_unread = false
+	set_process(not compact_quest)
+	_render_slot()
 
 
 ## A player's reading time for `text`: about 230 words a minute, never under 6 s nor over 30 s.
@@ -793,7 +816,7 @@ func _ensure_ui() -> void:
 	vb.custom_minimum_size = Vector2(360.0, 0.0)
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	vb.add_theme_constant_override("separation", 4)
+	vb.add_theme_constant_override("separation", 3)
 	_card.add_child(vb)
 	_column_vb = vb
 
@@ -900,7 +923,7 @@ func _refresh_theme() -> void:
 	# A HUD hint (docs/UI_GODOT_AUDIT_SPEC.md 3.3): hud_iron words on a soft wash, no bordered or parchment panel.
 	active_theme = Art.theme("hud_iron", text_scale)
 	var wash_mod := Color(0.8, 0.86, 1.0, 1.0) if active_skin_id == "dark" else Color.WHITE
-	var card_sb := Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(24.0, 12.0, 24.0, 14.0)})
+	var card_sb := Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(24.0, 10.0, 24.0, 12.0)})
 
 	if _card != null:
 		_card.theme = active_theme
@@ -1027,13 +1050,14 @@ func _render_slot() -> void:
 		_progress_lbl.text = "%d of %d" % [qi + 1, qn]
 		_next_btn.text = String(beat.get("next_label", "Journal"))
 		_dismiss_btn.text = String(beat.get("dismiss_label", "Hide"))
-		_title_lbl.text = String(beat.get("title", ""))
+		var note := String(beat.get("title_note", ""))      # the yard's lesson, also on the one line
+		_title_lbl.text = String(beat.get("title", "")) + ("  ·  " + note if note != "" else "")
 		var cl := String(beat.get("checklist", "")).strip_edges()
-		_body_lbl.text = String(beat.get("body", "")) + ("\n" + cl if cl != "" else "")
 		_hint_lbl.text = String(beat.get("hint_resolved", ""))
+		_fit_body(String(beat.get("card", beat.get("body", ""))), cl)
 		_show_parts(not compact_quest)
 		if compact_quest:
-			_title_lbl.text = "%s  ·  %d of %d" % [String(beat.get("title", "")), qi + 1, qn]
+			_title_lbl.text += "  ·  %d of %d" % [qi + 1, qn]
 		_layout()
 		_sync_visibility()
 		return
@@ -1051,10 +1075,49 @@ func _render_slot() -> void:
 
 	_show_parts(true)
 	_title_lbl.text = String(beat.get("title", ""))
-	_body_lbl.text = String(beat.get("body", ""))
 	_hint_lbl.text = String(beat.get("hint_resolved", ""))
+	_fit_body(String(beat.get("body", "")), "")
 	_layout()
 	_sync_visibility()
+
+
+## `body` on the card, cut at the end of a sentence so that it, the checklist and the hint keep to TEXT_LINES. The first
+## sentence always stands; a cut never leaves an open quotation.
+func _fit_body(body: String, checklist: String) -> void:
+	var tail := "\n" + checklist if checklist != "" else ""
+	_body_lbl.text = body + tail
+	if embed_mode:
+		return
+	var w := maxf(240.0, Layout.region(Layout.ONBOARDING, _effective_viewport_size()).size.x - 48.0)
+	var room := TEXT_LINES - _lines_of(_hint_lbl, _hint_lbl.text, w)
+	var ends := sentence_ends(body)
+	for i in range(ends.size() - 1, -1, -1):
+		_body_lbl.text = body.left(ends[i]).strip_edges() + tail
+		if _lines_of(_body_lbl, _body_lbl.text, w) <= room:
+			return
+
+
+static func _lines_of(lbl: Label, text: String, w: float) -> int:
+	var font := lbl.get_theme_font(&"font")
+	if font == null:
+		return 1
+	var px := lbl.get_theme_font_size(&"font_size")
+	return roundi(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w, px, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y / font.get_height(px))
+
+
+## Where a sentence of `t` ends outside an open quotation (the index after it), the text's own end last.
+static func sentence_ends(t: String) -> Array[int]:
+	var out: Array[int] = []
+	var quoted := false
+	for i in t.length():
+		if t[i] == "\"":
+			quoted = not quoted
+		var stop := t[i] in [".", "!", "?"] or (t[i] == "\"" and i > 0 and t[i - 1] in [".", "!", "?"])
+		if stop and not quoted and (i + 1 >= t.length() or t[i + 1] == " "):
+			out.append(i + 1)
+	if out.is_empty() or out[-1] < t.length():
+		out.append(t.length())
+	return out
 
 
 ## Full card (eyebrow row, body, hint, choices) or the one-line tracker (the title row alone, a little fainter).

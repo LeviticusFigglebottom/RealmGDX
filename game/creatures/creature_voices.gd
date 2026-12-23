@@ -127,6 +127,10 @@ func warning(species: String, at: Vector3, how: String) -> bool:
 		sp = _monster(species)
 	var kind := how if sp.has(how) else "windup"
 	return _say(AiData.key_id("%s@%d,%d" % [species, int(at.x), int(at.z)]), species, sp, kind, at, at.distance_to(_ear), "fight")
+## One call by name (a spider moving on its web, before it lets go). False when that kind has no such call or it is too far.
+func cry(kind: String, call: String, at: Vector3) -> bool:
+	var sp: Dictionary = _species.get(kind, {}) as Dictionary
+	return not sp.is_empty() and _say(AiData.key_id("%s|%s" % [kind, call]), kind, sp, call, at, at.distance_to(_ear), "fight")
 
 
 ## A monster's calls: its kin's row (animal_voices.json `kin`), as deep as its own figure says (data/creatures `voice`).

@@ -281,8 +281,8 @@
  },
  "home": {
   "": {"trees": {"oak_a": 4, "oak_b": 2, "beech": 3, "lime_tree": 2, "ash_tree": 2, "elm": 1, "birch_a": 1, "maple": 1, "apple_wild": 0.6, "amber_maple": 0.3}, "under": {"hazel": 4, "thicket": 2, "holly": 1.5, "hawthorn": 2, "deadfall": 2, "briar": 1}, "rocks": {"mossy_stones": 2, "rocks": 1}, "waterside": {"willow": 1}, "cluster": "copse", "lone_tree": 0.004, "under_mul": 1.2, "rock_share": 0.14},
-  "pine": {"trees": {"pine_a": 3, "pine_b": 2, "scots_pine": 2, "larch": 1.5, "birch_a": 1, "rowan": 1}, "under": {"juniper_low": 2, "holly": 1, "hazel": 1, "deadfall": 2, "heather": 1}, "rocks": {"mossy_stones": 2, "rocks": 1}, "waterside": {"bog_alder": 1}, "cluster": "copse", "lone_tree": 0.004, "under_mul": 1.0, "rock_share": 0.2},
-  "spruce": {"trees": {"pine_b": 3, "pine_a": 2, "larch": 1.5, "rowan": 0.6}, "under": {"juniper_low": 2, "heather": 1, "deadfall": 2}, "rocks": {"rocks": 2, "mossy_stones": 1}, "waterside": {"bog_alder": 1}, "cluster": "copse", "lone_tree": 0.004, "under_mul": 0.9, "rock_share": 0.25},
+  "pine": {"trees": {"pine_a": 3, "pine_b": 2, "scots_pine": 2, "larch": 1.5, "birch_a": 1, "rowan": 1}, "far_trees": {"pine_a": 4, "pine_b": 4, "scots_pine": 2, "larch": 0.2, "birch_a": 0.15}, "under": {"juniper_low": 2, "holly": 1, "hazel": 1, "deadfall": 2, "heather": 1}, "rocks": {"mossy_stones": 2, "rocks": 1}, "waterside": {"bog_alder": 1}, "cluster": "copse", "lone_tree": 0.004, "under_mul": 1.0, "rock_share": 0.2},
+  "spruce": {"trees": {"pine_b": 3, "pine_a": 2, "larch": 1.5, "rowan": 0.6}, "far_trees": {"pine_b": 4, "pine_a": 3, "larch": 0.15}, "under": {"juniper_low": 2, "heather": 1, "deadfall": 2}, "rocks": {"rocks": 2, "mossy_stones": 1}, "waterside": {"bog_alder": 1}, "cluster": "copse", "lone_tree": 0.004, "under_mul": 0.9, "rock_share": 0.25},
   "willow": {"trees": {"willow": 3, "bog_alder": 1.5, "ash_tree": 1, "poplar": 1, "birch_a": 1}, "under": {"hazel": 2, "hawthorn": 1, "reed_clump": 1, "thicket": 1}, "rocks": {"mossy_stones": 1}, "waterside": {"willow": 1}, "cluster": "copse", "lone_tree": 0.004, "under_mul": 1.1, "rock_share": 0.12}
  },
  "biomes": {

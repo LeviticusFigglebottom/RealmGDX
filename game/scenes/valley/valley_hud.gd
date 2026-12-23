@@ -907,7 +907,7 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		var anchors_v: Variant = world_v.get("anchors")
 		if anchors_v is Dictionary and world_v.has_method(&"world_pos"):
 			var ad: Dictionary = anchors_v as Dictionary
-			for ak: String in ["tavern_door", "smithy_yard", "dungeon_portal"]:
+			for ak: String in ["tavern_door", "smithy_yard", "barrow_mouth"]:
 				if ad.has(ak):
 					var wp: Vector3 = _anchor_point(world_v, ad, ak)
 					var delta := wp - actor.global_position
@@ -918,13 +918,19 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		_compass_ribbon.set_heading(yaw, landmarks)
 
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
-	if not _manual_prompt_active and not _in_dungeon:
+	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
+		if _prompt_text != "":
+			_apply_prompt("")           # on the ground there is nothing to use until he is up
+	elif not _manual_prompt_active and not _in_dungeon:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
 		_prompt_to_target_side(p, actor.global_position)
-	elif _in_dungeon and not _manual_prompt_active and _prompt_text != "":
-		_apply_prompt("")               # what stood beside him above ground does not follow him down
+	elif _in_dungeon and not _manual_prompt_active:
+		# Below, what is in reach, and the way out where he came down; elsewhere the key does nothing and says nothing.
+		var below := String(p.call(&"dungeon_prompt")) if p.has_method(&"dungeon_prompt") else ""
+		if below != _prompt_text:
+			_apply_prompt(below)
 
 
 ## First-look round nine: the prompt stands at the side of its band where the thing it names is, never over the hero.
@@ -1018,30 +1024,11 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 					best_d = d
 					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
-	var world_v: Variant = parent_scene.get("world")
-	if world_v != null and is_instance_valid(world_v) and world_v.has_method(&"world_pos"):
-		var anchors_v: Variant = world_v.get("anchors")
-		if anchors_v is Dictionary:
-			var ad: Dictionary = anchors_v as Dictionary
-			# The market board had no act behind it (WS3: the stall's card sells grain), so it offers none.
-			var anchor_prompts := [
-				["tavern_door", "[E] Rest at the Tavern"],
-				["smithy_yard", "[E] Work at the Smithy"],
-				["dungeon_portal", "[E] Descend into Hollowbone Barrow"],
-			]
-			for ap: Array in anchor_prompts:
-				var k := String(ap[0])
-				if ad.has(k):
-					var wp: Vector3 = _anchor_point(world_v, ad, k)
-					if k == "tavern_door":
-						wp = FlagonDoor.rest_point_for(parent_scene, wp)  # WS2: the rest is offered at the Flagon's door
-					var d := Vector2(player_pos.x - wp.x, player_pos.z - wp.z).length()
-					# The smithy is a building: its work is offered anywhere along its front, not at one point.
-					if k == "smithy_yard":
-						d = maxf(0.0, d - (SMITHY_REACH_M - PROXIMITY_PROMPT_RADIUS_M))
-					if d <= best_d:
-						best_d = d
-						best_txt = String(ap[1])
+	# The old Flagon, smithy and barrow uses: the scene's own table, the one the key acts by.
+	if parent_scene.has_method(&"legacy_use"):
+		var lu: Dictionary = parent_scene.call(&"legacy_use", player_pos)
+		if not lu.is_empty() and float(lu["distance_m"]) <= best_d:
+			best_txt = String(lu["words"])
 	return best_txt
 
 
@@ -1435,7 +1422,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		_apply_skins()
 
 	# Trigger transient 3.5 s Location / Time-of-Day banner on arrival or transition
-	var loc_name := (dungeon_name if dungeon_name != "" else "Hollowbone Barrow") if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
+	var loc_name := (dungeon_name if dungeon_name != "" else String(BarrowEnd.text()["name"])) if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
 	var loc_sub := "Beneath the Stones" if in_dungeon else _banner_time_of_day(session.chronicle)
 	var banner_key := "%s|%s" % [loc_name, "dungeon" if in_dungeon else "surface"]
 	if banner_key != _last_banner_key:

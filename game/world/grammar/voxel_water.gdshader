@@ -186,7 +186,11 @@ void fragment() {
 		}
 		// The bank's own turf hangs down over the top of it.
 		float grown = smoothstep(0.0, 0.16, over - mix(0.07, 0.36, beach) + (n1 - 0.5) * mix(0.16, 0.40, beach) + (n2 - 0.5) * 0.14);
-		bed = mix(bed, turf * (0.80 + 0.34 * n2), grown * (1.0 - peb));
+		// Where feet go down to the water (COLOR.g) it is trodden off: earth, damp below and dry above, with a ragged edge.
+		float trod = smoothstep(0.30, 0.62, COLOR.g + (n1 - 0.5) * 0.35 + (n2 - 0.5) * 0.30);
+		vec3 earth = mix(mud * 0.90, mud * 1.10 + vec3(0.055, 0.022, 0.0), smoothstep(0.2, 1.3, over + (n1 - 0.5) * 0.6)) * (0.80 + 0.34 * n2);
+		bed = mix(bed, earth, trod * (1.0 - peb) * smoothstep(-0.1, 0.15, over));
+		bed = mix(bed, turf * (0.80 + 0.34 * n2), grown * (1.0 - peb) * (1.0 - trod));
 		col = bed;
 		float wash = lapping + 0.05;
 		float wet = 1.0 - smoothstep(wash, wash + 0.20 + 0.10 * n2, over);

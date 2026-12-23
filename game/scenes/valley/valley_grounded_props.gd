@@ -616,6 +616,8 @@ func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
 
 func _add_wreck(tid: int, note: Dictionary) -> void:
 	var pos := Vector3(roundi(float(note.get("x_mm", 0))), roundi(float(note.get("y_mm", 0))), roundi(float(note.get("z_mm", 0)))) / 1000.0
+	if world.ground_moved_since(pos.x, pos.z):
+		pos.y = world.terrain_y_at(pos.x, pos.z)      # the verge it lay on has changed since the save
 	var yaw := float(note.get("yaw_mrad", 0)) / 1000.0
 	var rec := {"pos": pos, "yaw": yaw, "use": pos + Basis(Vector3.UP, yaw) * use_local("cart_raided"), "node": null, "note": note.duplicate()}
 	rec["body"] = _make_body("RaidedCartBody_%d" % tid, "cart_raided", Transform3D(Basis(Vector3.UP, yaw), pos))

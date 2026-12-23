@@ -26,6 +26,17 @@ static func mesh_for(kind: StringName) -> ArrayMesh:
 ## A node to hang on a hand socket (origin = the fist, +z out of the fist). Props cast no shadow: at this size
 ## the shadow is noise and each would cost up to four more draw calls.
 static func make_prop(kind: StringName) -> Node3D:
+	var n := _make(kind)
+	if n != null and TAKES_OFF.has(kind):
+		n.set_meta(&"takes_off", TAKES_OFF[kind])
+	return n
+
+
+## (people lane) Who has one of these in his hands does not wear another: the worn part it hides (FigureOps.EXTRA).
+const TAKES_OFF := {&"hoe": &"worn_tool", &"scythe": &"worn_tool", &"hammer": &"worn_hammer"}
+
+
+static func _make(kind: StringName) -> Node3D:
 	if kind == &"spear":
 		return _spear()
 	var mi := AiVoxelModels.make(String(ALIAS.get(kind, kind)))
@@ -86,7 +97,7 @@ const FIT := {
 	&"lantern": {size = 0.55, hang = true},
 	&"pail": {size = 0.45, hang = true},
 	&"broom": {down = true, thin = 0.6, grip_l = 0.46, up = 0.5},
-	&"hoe": {down = true, grip_l = -0.22},
+	&"hoe": {down = true, grip_l = -ResidentPoses.HOE_HANDS / 16.0, roll = 90.0},
 	&"scythe": {down = true, grip_l = 0.44, up = 0.375, roll = 90.0},
 	&"hammer": {},
 	&"poker": {thin = 0.6},

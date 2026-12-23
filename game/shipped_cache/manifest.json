@@ -1,5 +1,5 @@
 {
-	"bytes": 30807280,
+	"bytes": 30824513,
 	"content_version": 2,
 	"files": {
 		"craft_04f76a27003f339eb5911d3d.bin": {
@@ -51,16 +51,16 @@
 			"sha256": "2f559a501c3da94b8758e0e4dbbca2a441fbecc87a5a02a90c98f6894c34982a"
 		},
 		"dungeon_b2986078674efe0dea24994b.bin": {
-			"bytes": 1661513,
-			"sha256": "ec475422d440e9b011b2bc3987d4f4896a541fdd49049673d532d9bf61e877ca"
+			"bytes": 1658646,
+			"sha256": "a4f7aaf4605125d5cdc456e474bb3ef284b555049f6adf3078c72c8dce134de9"
 		},
-		"field_198024c2ff15b5c4afaffaa8.bin": {
-			"bytes": 3423907,
-			"sha256": "d149af9176e350eb45eb507e1a701efcdc5beecf5d1267caadc47765867cd25a"
+		"field_304054234fd69f86f06e9836.bin": {
+			"bytes": 3424314,
+			"sha256": "d09cbe574f3d668ca8f539de0a3e36069113c01a25402622032b24c6c0f85b0c"
 		},
-		"terrain_55d3f1241f7f9f7a48fef638.bin": {
-			"bytes": 24938195,
-			"sha256": "2a5d6545aec202cd58859e3787ba7555bc51863861c0033ce1bd2a249492d586"
+		"terrain_79513e85376030a49f89ea9c.bin": {
+			"bytes": 24957888,
+			"sha256": "1f52dceadb7e76610a2c7bf1af742251d180a89dca7bbce3b99c25f7e8ddaede"
 		}
 	},
 	"seed": 1

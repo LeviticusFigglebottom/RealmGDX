@@ -1,0 +1,103 @@
+class_name LeaveQuestion
+extends VBoxContainer
+## "Return to Title" and "Quit to Desktop" ask before play is lost (QA AUDIT_PLAYTEST_2): Save and leave / Leave / Stay.
+## One question for every pause menu (the valley's, the vault's, the Flagon's): the menu builds it with its own buttons, puts
+## it in the place of its button list while it asks, and gets that list back on Stay or the back key.
+##
+##   q.build(make_button)                 # make_button(text, node_name, callback, primary) -> Button, the menu's own
+##   if not q.ask(scene, view, leave): leave.call()
+##
+## The scene answers: `unsaved_play_s()` seconds of play since the journey was last written or opened, `save_before_leaving()`
+## {ok}, and, where the place keeps no save, `keeps_no_save()` true (then there is no "Save and leave").
+
+const NOTHING_LOST_S := 2.0          # just saved, or just opened: nothing to ask
+
+var save_btn: Button
+var leave_btn: Button
+var stay_btn: Button
+var words: Label
+var _scene: Object = null
+var _view: Control = null
+var _leave := Callable()
+
+
+func _init() -> void:
+	name = "LeaveQuestion"
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	visible = false
+
+
+func build(make: Callable) -> void:
+	words = Label.new()
+	words.name = "LeaveWords"
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(words)
+	save_btn = make.call("Save and leave", "SaveAndLeaveButton", _on_save, true)
+	leave_btn = make.call("Leave", "LeaveButton", _on_leave, false)
+	stay_btn = make.call("Stay", "StayButton", stay, false)
+	for b: Button in [save_btn, leave_btn, stay_btn]:
+		add_child(b)
+
+
+## Puts the question in the place of `view`, or returns false when nothing would be lost: then the menu leaves at once.
+func ask(scene: Object, view: Control, leave: Callable) -> bool:
+	if scene == null or not scene.has_method(&"unsaved_play_s"):
+		return false
+	var played := float(scene.call(&"unsaved_play_s"))
+	if played <= NOTHING_LOST_S:
+		return false
+	_scene = scene
+	_view = view
+	_leave = leave
+	var keeps := not (scene.has_method(&"keeps_no_save") and bool(scene.call(&"keeps_no_save")))
+	save_btn.visible = keeps
+	words.text = played_words(played) + " If you leave now, it is gone." if keeps \
+		else "This place keeps no save. If you leave now, your journey goes on from where it was last saved."
+	if not keeps and scene.get("leave_words") is String and String(scene.get("leave_words")) != "":
+		words.text = String(scene.get("leave_words"))
+	view.visible = false
+	visible = true
+	var first := save_btn if keeps else stay_btn
+	if first.is_inside_tree():
+		first.grab_focus()
+	return true
+
+
+static func played_words(s: float) -> String:
+	var m := floori(s / 60.0)
+	if m <= 1:
+		return "The last minute of play is not saved."
+	if m < 60:
+		return "The last %d minutes of play are not saved." % m
+	var h := floori(m / 60.0)
+	return "The last hour of play and more is not saved." if h == 1 else "The last %d hours of play and more are not saved." % h
+
+
+func is_asking() -> bool:
+	return visible
+
+
+func stay() -> void:
+	if not visible:
+		return
+	visible = false
+	_leave = Callable()
+	if _view != null and is_instance_valid(_view):
+		_view.visible = true
+
+
+func _on_save() -> void:
+	var r: Variant = _scene.call(&"save_before_leaving") if is_instance_valid(_scene) else {}
+	if r is Dictionary and bool((r as Dictionary).get("ok", false)):
+		_on_leave()
+		return
+	words.text = "The journey could not be saved. If you leave now, what you did since your last save is gone."
+
+
+func _on_leave() -> void:
+	var go := _leave
+	stay()
+	if go.is_valid():
+		go.call()

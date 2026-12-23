@@ -9,6 +9,7 @@ uniform int form = 1;                 // 0 touch 1 bolt 2 cone 3 wave 4 rune 5 w
 uniform float t = 0.0;                // seconds since the cast
 uniform float life = 1.0;             // a standing form's end: it goes out over the last half second (< 0: no end)
 uniform vec3 aim = vec3(0.0, 0.0, 1.0);   // from the hand to the point struck
+uniform vec3 seen_from = vec3(0.0);     // where the staff's head stands, from the shot's true start: drawn from there, on the true line within JOIN metres
 uniform vec3 up_n = vec3(0.0, 1.0, 0.0);  // the struck surface's normal
 uniform float flight = 0.4;           // bolt: seconds in the air; wave: seconds to run its length
 uniform float radius = 1.0;
@@ -34,6 +35,12 @@ const float TAU_ = 6.2831853;
 
 varying vec3 v_col;
 varying float v_heat;
+
+const float JOIN = 1.8;
+vec3 on_line(float k) {
+	float left = max(1.0 - length(aim) * k / (min(JOIN, length(aim) * 0.8) + 0.001), 0.0);
+	return aim * k + seen_from * left * left;
+}
 
 float h11(float p) { return fract(sin(p * 127.1) * 43758.5453); }
 vec3 h13(float p) { return vec3(h11(p), h11(p + 17.3), h11(p + 41.9)) * 2.0 - 1.0; }
@@ -83,7 +90,7 @@ void vertex() {
 			float at = r.x;
 			float age = t - at * 0.07;
 			float u = age / 0.22;
-			place = aim * at + h13(id) * 0.02 + h13(id + tick) * jag * 0.5;
+			place = on_line(at) + h13(id) * 0.02 + h13(id + tick) * jag * 0.5;
 			along = dir;
 			s = step(0.0, age) * (1.0 - u);
 			heat = u;
@@ -108,7 +115,7 @@ void vertex() {
 		float land = t - flight;
 		if (r.w < 0.16) {
 			float u = clamp(t / flight, 0.0, 1.0);
-			place = aim * u + h13(id) * 0.055 - dir * r.x * 0.16 + h13(id + tick) * jag * 0.4;
+			place = on_line(u) + h13(id) * 0.055 - dir * r.x * 0.16 + h13(id + tick) * jag * 0.4;
 			along = dir;
 			s = (land < 0.0 ? 1.0 : 0.0) * (1.45 - 0.5 * r.x);
 			heat = r.x * 0.3;
@@ -117,7 +124,7 @@ void vertex() {
 			float age = t - born;
 			float u = age / (0.24 + 0.34 * r.z);
 			vec3 v = (side * (r.y - 0.5) + over * (r.z - 0.5)) * 0.9 + dir * 1.6;
-			place = aim * r.x + carried(v, max(age, 0.0), r) + h13(id + tick) * jag;
+			place = on_line(r.x) + carried(v, max(age, 0.0), r) + h13(id + tick) * jag;
 			along = normalize(v + dir);
 			s = step(0.0, age) * (1.0 - u) * 0.95;
 			heat = 0.15 + u * 0.85;

@@ -307,8 +307,8 @@ func _cart(broken: bool, v: int) -> Dictionary:
 			if absi(z) == 8 or x == -14 or x == 12:
 				p.set_v(_group(&"dplank", &"wood"), x, y + 1, z)
 				p.set_v(_group(&"dplank", &"wood"), x, y + 2, z)
-	for z2: int in [-5, 5]:
-		p.beam(&"oak", Vector3(12, 8 if not broken else 6, z2), Vector3(28, 0, z2), 1)
+	for z2: float in [-9.6, 9.6]:         # shafts bolted to the bed's sides, their ends on the ground
+		p.pole(&"oak", Vector3(9, 9.8 if not broken else 5.8 - z2 * 0.31, z2), Vector3(29, 0.8, z2 * 0.7), 1.1, 0.8)
 	if not broken:
 		p.dome(&"canvas", -6, -2, 9, 5, 4.0, 1.0)
 		p.dome(&"canvas", 2, 3, 9, 4, 3.5, 1.0)

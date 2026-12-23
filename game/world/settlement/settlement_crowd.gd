@@ -83,6 +83,8 @@ class Agent extends RefCounted:
 	var age := "adult"
 	var by_hour := PackedInt32Array()   # hour -> schedule entry index (SettlementPlaces.where's rule)
 	var stag := PackedInt32Array()      # hour -> departure minutes after the hour
+	var hour_at := -1                   # the hour hour_from was asked for
+	var hour_from := 0                  # the hour in which what they do at hour_at began; -1: they do the same all day
 	var spots: Array = []               # entry -> {anchor, pt: Vector2, yaw, indoors, kind}
 	var routes: Dictionary = {}         # "from>to" entry pair -> {pts: PackedVector2Array, cum: PackedFloat32Array}
 	var phase: StringName = &"indoors"
@@ -405,7 +407,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0, a.rig.bearing_of(a.look))
 	ResidentPoses.apply(pose, &"", a.t, a.rig.leg_drop_m)
 	if a.speed_now < 0.05:
-		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null)
+		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null, a.rig)
 	var want_head := 0.0
 	if not is_nan(a.talk_look):
 		want_head = clampf(wrapf(a.talk_look - a.yaw, -PI, PI), -HEAD_YAW_MAX, HEAD_YAW_MAX)
@@ -492,12 +494,11 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var m := fposmod(minute, 1440.0)
 	var h := int(m / 60.0)
 	var cur := a.by_hour[h]
-	var h0 := h
-	var back := 0
-	while back < 23 and a.by_hour[posmod(h0 - 1, 24)] == cur:
-		h0 = posmod(h0 - 1, 24)
-		back += 1
-	if back >= 23:
+	if a.hour_at != h:                  # asked by everyone in every frame, and another only once an hour
+		a.hour_at = h
+		a.hour_from = _since(a.by_hour, h)
+	var h0 := a.hour_from
+	if h0 < 0:
 		return {"entry": cur}
 	var prev := a.by_hour[posmod(h0 - 1, 24)]
 	var dep := float(h0 * 60 + a.stag[h0])
@@ -515,6 +516,16 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	if walked >= length:
 		return {"entry": cur}
 	return {"entry": cur, "key": "%d>%d" % [prev, cur], "route": rt, "walked": walked, "length": length}
+
+
+## The hour in which the entry of hour `h` began, going back round the clock; -1 when it is the same all day.
+static func _since(by_hour: PackedInt32Array, h: int) -> int:
+	var h0 := h
+	var back := 0
+	while back < 23 and by_hour[posmod(h0 - 1, 24)] == by_hour[h]:
+		h0 = posmod(h0 - 1, 24)
+		back += 1
+	return -1 if back >= 23 else h0
 
 
 ## Who is near enough to be given room: the other drawn residents and every viewer.
