@@ -20,6 +20,11 @@ const NEAR_M := 420.0                  # further inland than this no height is c
 const FAR_M := 1.0e6                   # the edge where a country has no great water
 const REACH_M := 2600.0                # the table goes on so far past the country's bounds
 const KEY := 70                        # these draws' keys in the river stream
+const WORDS: Array[String] = ["auto", "always", "never"]      # what a journey may say of it; "" none is known of (one from before)
+
+
+static func known(word: String) -> String:
+	return word if WORDS.has(word) else ""
 
 
 static func _ss(a: float, b: float, x: float) -> float:

@@ -2513,6 +2513,10 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var over: Dictionary = {}
 			if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 				over = (gs as Object).get("config_overrides")
+			var water: Variant = session.get("great_water")
+			if water is String and String(water) != "":      # the journey's own word; one from before it has none
+				over = over.duplicate()
+				over["world.great_water"] = String(water)
 			var rows: Array = (ch as Object).call(&"get_settlements")
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
 			if lay != null:
