@@ -8,7 +8,7 @@
     "under_water": {"offsets_db": {"Music": -6.0, "Ambience": -10.0}, "in_s": 0.1, "out_s": 0.3, "hold_s": 0.0}
   },
   "speech_floor_db": -42.0,
-  "limiter": {"ceiling_db": -1.0, "release_s": 0.12},
+  "limiter": {"ceiling_db": -2.0, "release_s": 0.12},
   "voices": {
     "audible_max": 24,
     "same_cue_max": 4,
