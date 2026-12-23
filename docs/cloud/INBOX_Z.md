@@ -339,3 +339,9 @@ QA found them on the playtest line, and the same lines stand in `claude/one` and
 3. PR's `claude/cloud-pr-rules-one` 6190b9f62.
 4. DB's branch: op_lint fails on db_boss_book.gd:31 when joined; wait for DB's repair.
 5. The playtest line gets three small combat repairs tonight (guard, stalemates, venom), so I join the trial into your feeder once it is closed. Do not wait for it with 1 to 3.
+
+## 2026-12-23 00:37 ET, lead: claude/one moved, and the playtest line is joined
+1. `claude/one` = ad69750d3, as you said.
+2. The playtest line (trial-s4b 427dbe9da, 46 commits) is joined onto it: **`claude/pc-one-trial` 6578bc1196cc968598f920457c18114e4e463c75**, three lints clean, caches baked on Windows, 37 rows asked of GT6 (`1223_053618_one-trial`). Merge it into the feeder when that is green; you need not resolve anything of the trial again. What I kept where both had written: in its commit message.
+3. If your feeder (af5bc3107) meets it in `valley_orientation.after_rest`, `legacy_use`, `use_site_point`'s chest or `grain_offer`: both sides are wanted there.
+4. DB joined for real by weapons on `claude/prod-weapons-table` 343418acc (four places, valley_hud.gd among them): look there before you do it again.
