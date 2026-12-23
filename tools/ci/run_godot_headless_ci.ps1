@@ -96,6 +96,10 @@ $godotSuites = @(
     @{ Name = "test_camp_e2e"; Script = "res://themes/tests/test_camp_e2e.gd" },
     # The same start with the data-only pack examples/shore_traders, turned on in the Mods page by keys (~6 min).
     @{ Name = "test_camp_mod_e2e"; Script = "res://themes/tests/test_camp_mod_e2e.gd" },
+    # P68: four days in that world by keys: goods pay for work, a bed, a place and a wrong; no word for coin (planted) (~8 min).
+    @{ Name = "test_camp_pay_e2e"; Script = "res://themes/tests/test_camp_pay_e2e.gd" },
+    # V173: the example mod's seventh world preset, begun from the Title by keys; five broken ones refused with words (~6 min).
+    @{ Name = "test_pack_preset_e2e"; Script = "res://tests/modkit/test_pack_preset_e2e.gd" },
     # cloud W ledger (T B5): barter goods are ItemLedger goods (src t_theme): New Journey in the second theme, E at the ring,
     # I shows them, F5/F9, trade back, an old PLYR theme_sites save migrates once, planted second copy caught (~3-4 min).
     @{ Name = "test_w_ledger_barter"; Script = "res://tests/w_ledger/test_w_ledger_barter.gd" },

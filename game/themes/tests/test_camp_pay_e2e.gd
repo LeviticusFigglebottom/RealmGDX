@@ -1,0 +1,188 @@
+extends SceneTree
+## P68: goods are the only pay in the second theme's small world. Four days there by real key events from the Title
+## (themes/tests/camp_drive.gd), and the word for coin is never seen.
+##   P1  a wage: the clan's work is paid in hides and meat, and the button says so before
+##   P2  a place to sleep (the inn): the first night is a guest's; after that a night costs the fire something the
+##       sleeper carries; one night may be owed, then the furs are shut until the debt is paid in goods
+##   P3  a rent: two hides buy a sleeping-place of one's own, and no night costs anything after
+##   P4  a wrong and its penance (the fine): baskets taken from the racks are counted in the night; nobody trades; it is
+##       put right in goods before Nira's lodge, and the ring trades again
+##   P5  the default town's own law never comes: a deed it would hunt a man for opens no arrest card and names no fine
+##   P6  no coin is ever in the purse, and of all texts drawn none holds a word for coin; the debt survives F5 and F9
+##   Planted: a line with a coin in it is caught; without the theme's list of offers the arrest card is back
+##   godot --headless --path game --script res://themes/tests/test_camp_pay_e2e.gd   (exit = failures)
+
+const U := preload("res://people/tests/t_util.gd")
+const Drive := preload("res://themes/tests/camp_drive.gd")
+const Words := preload("res://themes/tests/default_words.gd")
+const HEARTH := "long_hearth"
+
+var u: Object
+var d: Drive
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_go.call_deferred()
+
+
+func _has(good: String) -> int:
+	return int(ThemeSitesLedger.of(d.v.session).carried(0, good))
+
+
+func _flag(f: String) -> bool:
+	return ThemeLife.has(d.v.session, 0, f)
+
+
+func _last() -> Dictionary:
+	return (d.v.get_node(ThemeSites.NODE_NAME) as ThemeSites).last_result
+
+
+func _do(gid: String, what: String, site: String, ids: Array) -> bool:
+	var r := await d.at_site(site, ids)
+	u.check(bool(r.ok), "%s: %s" % [gid, what], [r, d.prompt(), d.at()])
+	return bool(r.ok)
+
+
+func _no_coin(when: String) -> void:
+	u.check(d.v.session.surfaces.coin_of(0) == 0 and d.v.session.purse.coin(0) == 0, "P6: no coin %s" % when)
+
+
+## Opens the card at `site` by key and reads the choice `id`: its words, "" when it is not there; the card stays open.
+func _reads(site: String, id: String) -> String:
+	await d.go_to(site)
+	await d.open_here()
+	return d.choice_text(id)
+
+
+func _evening() -> void:
+	if not ValleyOrientation.may_sleep(d.v):
+		await _do("P2", "sitting until dusk", HEARTH, ["dusk"])
+
+
+func _arrest_card(sec: float) -> bool:
+	return await d.until(func() -> bool:
+		var g: Dictionary = (d.v.session.deeds as Object).call(&"arrest_goal", 0)
+		var a: ValleyResidents.Agent = d.v.ai_director.residents.agent(String(g.get("guard_key", ""))) if not g.is_empty() else null
+		if a != null:
+			a.pos = d.at() + Vector3(1.0, 0.0, 0.0)      # the guard is at his side: the default town's card opens at 3 m
+		return d.v._deeds_presenter().is_card_open(), sec)
+
+
+func _go() -> void:
+	u = U.new("camp_pay_e2e")
+	d = Drive.new(self)
+	var theme_id := ""
+	for id: String in ThemeRegistry.data_theme_ids():
+		if ThemeRegistry.has_world(id) and id != ThemeData.DEFAULT_ID:
+			theme_id = id
+	var words := Words.new(theme_id)
+	u.check(words.terms.has("coin") and words.terms.has("purse"), "the words for coin are looked for")
+	var r := await d.new_journey(theme_id, "camppay", "9")
+	u.check(bool(r.ok), "New Journey by keys", r)
+	if not bool(r.ok):
+		quit(u.finish())
+		return
+	d.seen.clear()
+	d.read_card()
+	_no_coin("at the start")
+
+	# day 1: a wage in goods, a wrong, a guest's night
+	await _do("P1", "the work is taken", "bone_lodge", ["take:bare_racks"])
+	await _do("P1", "three baskets", "fish_weir", ["gather", "gather", "gather"])
+	var hides := _has("mammoth_hide")
+	var meat := _has("smoked_meat")
+	await _do("P1", "and hung", "racks_bare", ["end:hang"])
+	u.check(_has("mammoth_hide") == hides + 1 and _has("smoked_meat") == meat + 2, "P1: the wage is a hide and two bundles of meat")
+	await d.until(func() -> bool: return bool(d.site("racks_hung").get("on", false)), 5.0)
+	await _do("P4", "two baskets go under the cloak", "racks_hung", ["act:rob"])
+	u.check(_flag("robbed_racks") and _has("river_fish") == 2, "P4: he carries what is not his")
+	await _evening()
+	await _do("P2", "the first night", HEARTH, ["sleep"])
+	u.check((_last().get("paid", {"-": 1}) as Dictionary).is_empty() and _has("river_fish") == 2, "P2: a guest's night costs nothing")
+
+	# day 2: the wrong is known, and put right in goods
+	await d.until(func() -> bool: return d.v.hud.goal_text().contains("Nira"), 5.0)
+	u.check(d.v.hud.goal_text().contains("counted"), "P4: in the morning everybody knows: %s" % d.v.hud.goal_text())
+	await d.go_to("barter_ring")
+	await d.open_here()
+	u.check(d.choice_ids().filter(func(i: String) -> bool: return i.begins_with("barter:")).is_empty(), "P4: nobody trades with him", d.choice_ids())
+	await d.shut()
+	hides = _has("mammoth_hide")
+	await _do("P4", "he owns up, and lays two hides down", "bone_lodge", ["take:make_good", "end:lay_hides"])
+	u.check(_flag("made_good") and _has("mammoth_hide") == hides - 2, "P4: the penance was two hides")
+	u.check((await _reads("barter_ring", "barter:1")) != "", "P4: and the ring trades with him again", d.choice_ids())
+	await d.shut()
+	_no_coin("after the penance")
+	await _evening()
+	var row := await _reads(HEARTH, "sleep")
+	u.check(row.contains("1 fish basket"), "P2: the second night has its price in goods: %s" % row)
+	await d.shut()
+	await _do("P2", "it is paid and slept", HEARTH, ["sleep"])
+	u.check(_has("river_fish") == 1, "P2: a basket went to the fire", _last())
+
+	# day 3: nothing left to give (the test empties the pack of all the fire takes): a night on trust
+	for g: String in ["river_fish", "peat_charcoal", "bone_poles", "smoked_meat", "flint"]:
+		ThemeSitesLedger.of(d.v.session).take_good(0, g, float(_has(g)))
+	await _evening()
+	await _do("P2", "with nothing to give he sleeps on trust", HEARTH, ["sleep"])
+	u.check(_flag("owes_fire"), "P2: and owes the fire")
+	await d.tap(KEY_F5)
+	await d.frames(30)
+	ThemeLife.unmark(d.v.session, 0, "owes_fire")
+	await d.tap(KEY_F9)
+	await d.until(func() -> bool: return _flag("owes_fire"), 60.0)
+	await d.frames(20)
+	u.check(_flag("owes_fire") and _flag("made_good"), "P6: F5 and F9 keep what is owed and what was put right")
+
+	# day 4: the debt is paid in fish, and two hides buy a place
+	await _evening()
+	await d.go_to(HEARTH)
+	await d.open_here()
+	u.check(d.choice_ids().has("sleep (shut)") and d.choice_ids().has("act:settle_fire (shut)"), "P2: the furs are shut to one who owes", d.choice_ids())
+	await d.shut()
+	await _do("P2", "one basket from the weir", "fish_weir", ["gather"])
+	await _do("P2", "settles it", HEARTH, ["act:settle_fire"])
+	u.check(not _flag("owes_fire") and _has("river_fish") == 0, "P2: the debt is gone, and the basket")
+	hides = _has("mammoth_hide")
+	await _do("P3", "two hides for a place of his own", HEARTH, ["act:keep_place"])
+	u.check(_flag("place_kept") and _has("mammoth_hide") == hides - 2, "P3: the rent was two hides", hides)
+	await _do("P3", "the night in it", HEARTH, ["sleep"])
+	u.check((_last().get("paid", {"-": 1}) as Dictionary).is_empty() and not _flag("owes_fire"), "P3: his own place costs him nothing more")
+
+	# P5: what the default town's law would come for
+	var dl: Object = d.v.session.deeds
+	var rec: Dictionary = {}
+	for k: String in ["ser_aldric", "rowan_ash", "odile_vane", "torwald_reed", "garren_pike", "dain_copper"]:      # before people who see it
+		var a: ValleyResidents.Agent = d.v.ai_director.residents.agent(k)
+		if a == null or a.phase != ValleyResidents.PH_AT or not (dl.call(&"arrest_goal", 0) as Dictionary).is_empty():
+			continue
+		await d.walk(a.pos, 1.7, 60.0)
+		for _i in 3:
+			rec = dl.call(&"record", 0, &"Assault", {"victim_key": k, "pos": d.at(), "observers": d.v._deeds_presenter().observers()})
+			await d.frames(40)
+	u.check(not (await _arrest_card(6.0)), "P5: no arrest card opens in the camp", [rec, dl.call(&"arrest_goal", 0)])
+
+	# P6
+	_no_coin("after four days")
+	var bad := {}
+	for t: String in d.seen:
+		if not words.found_in(t).is_empty():
+			bad[t.left(140)] = words.found_in(t)
+	u.check(bad.is_empty(), "P6: %d different texts drawn, none names coin or the default town" % d.seen.size(), bad)
+	if not (dl.call(&"arrest_goal", 0) as Dictionary).is_empty():
+		var list: Variant = ThemeTown.doc()["offers"]
+		ThemeTown.doc().erase("offers")
+		u.check(await _arrest_card(20.0), "planted: without the theme's list the arrest card is back")
+		ThemeTown.doc()["offers"] = list
+		await d.shut()
+	else:
+		u.check(false, "planted: the deed gave the default law nothing to come for, so P5 proves nothing", rec)
+	d.v.hud.show_toast("That will be two coppers from your purse.")
+	ThemeWording.forget()
+	await d.frames(4)
+	d.seen.clear()
+	d.look()
+	u.check(d.seen.keys().any(func(t: String) -> bool: return words.found_in(t).size() >= 2), "planted: a line with coin in it is caught", d.seen.keys())
+	print("%d key presses" % d.keys)
+	quit(u.finish())

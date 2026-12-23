@@ -20,7 +20,13 @@ extends Node3D
 ##             quest board hook (ValleyQuestBoard.accept_from_hook)
 ##   gather    "gather" {good, count, minutes, per_day, text, line, none}: the hours pass and the goods are carried
 ##   eat       "eat" {give: {good: n}, text, hint, line, short}: a meal by the fire (hunger, thirst, warmth)
-##   sleep     "sleep" {text, line, day}: the night, from dusk; {"dusk", "dusk_line"} to sit until then
+##   sleep     "sleep" {text, line, day}: the night, from dusk; {"dusk", "dusk_line"} to sit until then. With "pay"
+##             ([{good: n}, ...]) a night costs the first of these the sleeper carries ("pay_text", {give}: the goods), but
+##             for the nights one of the conditions in "free" holds; with nothing to give he may "owe" {text, hint, line, flag}
+##             once, and the furs are shut ("shut") until the flag is gone
+##   acts      "acts" [{id, when, text, hint, take: [{good: n}, ...], give: {good: n}, short, flags, unflags, line}]: things
+##             done here once each time they are offered: a debt settled, a place kept, a wrong. `take`: the first the
+##             player can pay; {take} in the text is what that is
 ##   look      the keeper's words
 ## An end of the work in hand that is reached here is a button here too (ThemeLife.ends_at).
 ## The keeper's words: `lines.greet`, or the first row of `says` ([{when, text}]) that holds; with `tales` one a day.
@@ -498,10 +504,19 @@ func card_spec(site_id: String) -> Dictionary:
 		choices.append({"id": "eat", "text": String(ea.get("text", "")), "enabled": _has_goods(ea.get("give", {})),
 			"hint": String(ea.get("hint", "")) if _has_goods(ea.get("give", {})) else String(ea.get("short", ""))})
 		goods_seen = true
+	for a: Dictionary in spec.get("acts", []) if uses.has("acts") else []:
+		if not ThemeLife.holds(ses, slot, a.get("when")):
+			continue
+		var price := ThemeLife.can_pay(ses, slot, a.get("take"))
+		var can := not a.has("take") or not price.is_empty()
+		var asked: Dictionary = price if can else ((a["take"] as Array)[0] as Dictionary)
+		choices.append({"id": "act:" + String(a["id"]), "text": String(a.get("text", "")).replace("{take}", ThemeLife.goods_words(ses, asked)),
+			"enabled": can, "hint": String(a.get("hint", "")) if can else String(a.get("short", ""))})
+		goods_seen = goods_seen or a.has("take") or a.has("give")
 	if uses.has("sleep"):
 		var sl: Dictionary = spec.get("sleep", {})
 		if ValleyOrientation.may_sleep(host):
-			choices.append({"id": "sleep", "text": String(sl.get("text", "")), "enabled": true, "hint": String(sl.get("hint", ""))})
+			choices.append(_bed_row(sl).merged({"id": "sleep"}))
 		else:
 			choices.append({"id": "sleep", "text": String(sl.get("text", "")), "enabled": false, "hint": String(sl.get("day", ""))})
 			choices.append({"id": "dusk", "text": String(sl.get("dusk", "")), "enabled": true, "hint": ""})
@@ -511,6 +526,10 @@ func card_spec(site_id: String) -> Dictionary:
 		title = String(words.get("card_title", title))
 		goods_seen = true
 		var offers: Array = ex.get("offers", [])
+		var shut: Dictionary = ex.get("closed", {})             # {when, text}: nobody trades with the player while it holds
+		if not shut.is_empty() and ThemeLife.holds(ses, slot, shut.get("when")):
+			body = String(shut.get("text", "")).replace("{keeper}", String(s.get("keeper", "")))
+			offers = []
 		for i in offers.size():
 			if l == null or not ThemeLife.holds(ses, slot, (offers[i] as Dictionary).get("when")):
 				continue
@@ -529,6 +548,26 @@ func card_spec(site_id: String) -> Dictionary:
 			have.append(l.good_count_words(l.good_index(String(g.id)), float(g.qty)))
 		facts.append({"k": String(xw.get("you_carry", "")), "v": ", ".join(PackedStringArray(have)) if not have.is_empty() else String(xw.get("nothing", ""))})
 	return {"title": title, "subtitle": String(s.get("keeper", "")), "body": body.strip_edges(), "facts": facts, "choices": choices, "show_hints": true}
+
+
+## The row for the night: {text, enabled, hint, pay: what it costs, owe: slept on trust}.
+func _bed_row(sl: Dictionary) -> Dictionary:
+	var ses := _session()
+	var slot := local_slot()
+	var row := {"text": String(sl.get("text", "")), "enabled": true, "hint": String(sl.get("hint", "")), "pay": {}, "owe": false}
+	var free: Array = sl.get("free", [])
+	if not sl.has("pay") or free.any(func(c: Variant) -> bool: return ThemeLife.holds(ses, slot, c)):
+		return row
+	var owe: Dictionary = sl.get("owe", {})
+	if not owe.is_empty() and ThemeLife.has(ses, slot, String(owe.get("flag", ""))):
+		return row.merged({"enabled": false, "hint": String(sl.get("shut", ""))}, true)
+	var price := ThemeLife.can_pay(ses, slot, sl["pay"])
+	if not price.is_empty():
+		return row.merged({"text": String(sl.get("pay_text", row.text)).replace("{give}", ThemeLife.goods_words(ses, price)),
+			"hint": String(sl.get("pay_hint", "")), "pay": price}, true)
+	if owe.is_empty():
+		return row.merged({"enabled": false, "hint": String(sl.get("shut", ""))}, true)
+	return row.merged({"text": String(owe.get("text", row.text)), "hint": String(owe.get("hint", "")), "owe": true}, true)
 
 
 func _has_goods(give: Variant) -> bool:
@@ -571,6 +610,9 @@ func choose(id: String) -> Dictionary:
 	elif id.begins_with("end:"):
 		res = ThemeLife.finish(ses, slot, id.substr(4))
 		_toast(String(res.get("line", _words(s, "short", ""))).replace("{keeper}", String(s.get("keeper", ""))))
+		close = bool(res.get("ok", false))
+	elif id.begins_with("act:"):
+		res = _act(spec.get("acts", []) as Array, id.substr(4))
 		close = bool(res.get("ok", false))
 	elif id == "gather":
 		res = _gather(s, spec.get("gather", {}) as Dictionary)
@@ -615,6 +657,25 @@ func _gather(s: Dictionary, g: Dictionary) -> Dictionary:
 	return {"ok": ok, "good": String(g.get("good", "")), "count": float(g.get("count", 1))}
 
 
+func _act(acts: Array, act_id: String) -> Dictionary:
+	var ses := _session()
+	var slot := local_slot()
+	for a: Dictionary in acts:
+		if String(a.get("id", "")) != act_id or not ThemeLife.holds(ses, slot, a.get("when")):
+			continue
+		var price := ThemeLife.can_pay(ses, slot, a.get("take"))
+		if (a.has("take") and price.is_empty()) or not ThemeLife.settle(ses, slot, price, a.get("give", {}) as Dictionary):
+			_toast(String(a.get("short", "")))
+			return {"ok": false, "error": "short"}
+		for f: Variant in a.get("unflags", []):
+			ThemeLife.unmark(ses, slot, String(f))
+		for f: Variant in a.get("flags", []):
+			ThemeLife.mark(ses, slot, String(f))
+		_toast(String(a.get("line", "")).replace("{keeper}", String(site(_card_site).get("keeper", ""))))
+		return {"ok": true, "act": act_id, "paid": price}
+	return {"ok": false, "error": "not offered"}
+
+
 func _eat(e: Dictionary) -> Dictionary:
 	var slot := local_slot()
 	if not _has_goods(e.get("give", {})):
@@ -629,24 +690,32 @@ func _eat(e: Dictionary) -> Dictionary:
 
 
 ## The night by the theme's own fire: the same rest as a bed's (the surfaces' rest, the clock to first light, the body
-## mended, needs met, the autosave), with nothing to pay.
+## mended, needs met, the autosave), paid in goods where the place asks for it.
 func _sleep(sl: Dictionary) -> Dictionary:
 	var slot := local_slot()
 	var ses := _session()
 	if not ValleyOrientation.may_sleep(host):
 		return {"ok": false, "error": "not_night"}
+	var bed := _bed_row(sl)
+	if not bool(bed["enabled"]):
+		_toast(String(bed["hint"]))
+		return {"ok": false, "error": "owes"}
 	var sf: ValleySurfaces = ses.get(&"surfaces")
 	var before := int(sf.player_state(slot).get("rest_count", 0))
 	var r: Dictionary = sf.rest_at_home(slot, StringName("camp:" + String(last_result.get("site", "fire"))), 8)
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("reason", "rest"))}
+	ThemeLife.settle(ses, slot, bed["pay"] as Dictionary, {})
+	var owe: Dictionary = sl.get("owe", {})
+	if bool(bed["owe"]):
+		ThemeLife.mark(ses, slot, String(owe.get("flag", "")))
 	var moved := ValleyOrientation.after_rest(host, before)
 	ValleyNeeds.of(host).after_sleep(slot, before)
 	ThemeLife.mark(ses, slot, "slept")
-	_toast(String(sl.get("line", "")))
+	_toast(String((owe if bool(bed["owe"]) else sl).get("line", sl.get("line", ""))))
 	if host.has_method(&"request_valley_autosave"):
 		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, String(sl.get("save", "")), true)
-	return {"ok": bool(moved.get("ok", false)), "slept": moved}
+	return {"ok": bool(moved.get("ok", false)), "slept": moved, "paid": bed["pay"], "owes": bed["owe"]}
 
 
 func _settlement_id() -> int:

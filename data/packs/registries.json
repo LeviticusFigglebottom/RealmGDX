@@ -223,8 +223,26 @@
   "l10n/",
   "packs/"
  ],
+ "add_only": [
+  "config/presets/"
+ ],
+ "add_only_doc": "Folders under a closed one where a pack may put new files of its own: a world preset (New Journey's cards; game/core/pack_presets.gd). The files the game ships there stay as they are.",
  "closed_doc": "Paths under these folders never take pack or theme overlays: config/ drives world generation in C++ and its knob ids are compiled in, input/ is the player's key bindings, l10n/ and packs/ are reserved for a later format.",
  "registries": [
+  {
+   "id": "config.presets",
+   "match": "config/presets/*.json",
+   "document": {
+    "required": [
+     "id",
+     "label",
+     "pitch",
+     "overrides"
+    ],
+    "id_field": "id"
+   },
+   "collections": []
+  },
   {
    "id": "biomes.biome",
    "match": "biomes/*.json",

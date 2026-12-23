@@ -12,6 +12,14 @@
  },
  "goals": [
   {
+   "id": "put_right",
+   "when": {
+    "days": {"robbed_racks": 1},
+    "not": ["made_good", "taken:make_good"]
+   },
+   "text": "The baskets were counted in the night, and nobody meets your eye. Go to Nira at the bone lodge."
+  },
+  {
    "id": "find_mara",
    "when": {
     "not": ["met:long_hearth"]
@@ -89,7 +97,7 @@
      "id": "hang",
      "at": "racks_bare",
      "text": "Hang all three baskets for the clan",
-     "hint": "The old ones eat this winter.",
+     "hint": "The old ones eat this winter. The clan gives a hide and two bundles of meat for the work.",
      "short": "Three baskets are needed.",
      "take": {"river_fish": 3},
      "give": {"mammoth_hide": 1, "smoked_meat": 2},
@@ -108,6 +116,46 @@
      "flags": ["fed_outcasts"],
      "line": "The girl has eaten half a fish before the basket is on the ground. Ketu folds two black blades into your hand and closes your fingers over them.",
      "outcome": "You gave three baskets to Ketu's child, and the clan's racks stayed bare."
+    }
+   ]
+  },
+  {
+   "id": "make_good",
+   "giver": "bone_lodge",
+   "when": {
+    "days": {"robbed_racks": 1},
+    "not": ["made_good"]
+   },
+   "title": "What You Owe the Racks",
+   "days": 5,
+   "ask": "\"Two baskets,\" she says, and lets that stand between you for a while. \"Ukko counts them every night. He did not say a name. He only looked at your tent-place. You will put it right, and then nobody will say it again.\"",
+   "accept": "I took them. I will put it right",
+   "taken": "\"Good,\" says {keeper}. \"That was the hard half.\"",
+   "need": {"good": "river_fish", "count": 3},
+   "objective": "Bring Ukko three baskets from the weir ({have} of {count}), or lay two hides before Nira's lodge.",
+   "ready": "Hang the three baskets on Ukko's racks, and say what they are for.",
+   "ends": [
+    {
+     "id": "lay_hides",
+     "at": "bone_lodge",
+     "text": "Lay two mammoth hides before the lodge",
+     "hint": "A cold camp can always use hides.",
+     "short": "Two hides are asked, and you have not got them.",
+     "take": {"mammoth_hide": 2},
+     "flags": ["made_good"],
+     "line": "{keeper} turns the hides over, slowly, where everybody can see. \"It is put right,\" she says, loud enough for the whole camp.",
+     "outcome": "You laid two hides before the lodge for the baskets you took."
+    },
+    {
+     "id": "hang_three",
+     "at": "racks_hung",
+     "text": "Hang three baskets for the two you took",
+     "hint": "He will count them.",
+     "short": "Three baskets are asked. The weir has them.",
+     "take": {"river_fish": 3},
+     "flags": ["made_good", "ukko_told"],
+     "line": "{keeper} counts them. Then he counts them again, for the pleasure of it. \"Three,\" he says. \"I was only missing two. You must be bad at counting.\"",
+     "outcome": "You hung three baskets for the two you took."
     }
    ]
   },
@@ -253,6 +301,23 @@
   }
  ],
  "mentions": [
+  {
+   "id": "robbed",
+   "when": {
+    "days": {"robbed_racks": 1},
+    "not": ["made_good"]
+   },
+   "text": "Two baskets gone, and every tent knows it. I am not saying who. I am only not lending anybody my knife.",
+   "bark": "Count your baskets."
+  },
+  {
+   "id": "righted",
+   "when": {
+    "has": ["made_good"]
+   },
+   "text": "So you put it right. Most only put it off. Here, sit nearer.",
+   "bark": "It was put right. Leave it."
+  },
   {
    "id": "home",
    "when": {

@@ -80,6 +80,49 @@ static func mark(session: Object, slot: int, flag: String) -> void:
 	li["last"][flag] = now(session)
 
 
+## Takes `flag` back (a debt settled, a place let go): the next `mark` is its first again.
+static func unmark(session: Object, slot: int, flag: String) -> void:
+	var li := state(session, slot)
+	if not li.is_empty():
+		(li["flags"] as Dictionary).erase(flag)
+		(li["last"] as Dictionary).erase(flag)
+
+
+## The first of `prices` ([{good: n}, ...]) the slot can pay with what is carried ({} when none). Goods are the only pay.
+static func can_pay(session: Object, slot: int, prices: Variant) -> Dictionary:
+	var l := _ledger(session)
+	if l == null or not (prices is Array):
+		return {}
+	for p: Dictionary in prices:
+		var enough := not p.is_empty()
+		for g: Variant in p:
+			enough = enough and l.carried(slot, String(g)) + 0.001 >= float(p[g])
+		if enough:
+			return p
+	return {}
+
+
+## `goods` ({good: n}) in words: "1 fish basket, 2 mammoth hides".
+static func goods_words(session: Object, goods: Dictionary) -> String:
+	var l := _ledger(session)
+	var out := PackedStringArray()
+	for g: Variant in goods:
+		out.append(l.good_count_words(l.good_index(String(g)), float(goods[g])) if l != null else String(g))
+	return ", ".join(out)
+
+
+## Moves goods between the slot and the camp: `take` from the slot, `give` to it. False (nothing moved) when he is short.
+static func settle(session: Object, slot: int, take_goods: Dictionary, give: Dictionary) -> bool:
+	var l := _ledger(session)
+	if l == null or (not take_goods.is_empty() and can_pay(session, slot, [take_goods]).is_empty()):
+		return false
+	for g: Variant in take_goods:
+		l.take_good(slot, String(g), float(take_goods[g]))
+	for g: Variant in give:
+		l.give_good(slot, String(g), float(give[g]))
+	return true
+
+
 static func holds(session: Object, slot: int, cond: Variant) -> bool:
 	if not (cond is Dictionary):
 		return true

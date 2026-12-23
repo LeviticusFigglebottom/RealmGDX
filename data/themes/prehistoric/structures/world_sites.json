@@ -51,6 +51,10 @@
    "reach": 3.0,
    "says": [
     {
+     "when": {"days": {"robbed_racks": 1}, "not": ["made_good"]},
+     "text": "{keeper} does not ask you to sit."
+    },
+    {
      "when": {
       "has": ["fed_outcasts"],
       "until": {"fed_outcasts": 1}
@@ -157,7 +161,7 @@
    "keeper": "Mara Hearth-Keeper",
    "keeper_role": "hearth-keeper",
    "prompt": "Sit down with {keeper} at the long hearth",
-   "uses": ["eat"],
+   "uses": ["eat", "acts"],
    "spot": [0.9, 2.4],
    "reach": 3.0,
    "prompts": [
@@ -173,7 +177,7 @@
      "when": {
       "not": ["ate"]
      },
-     "text": "{keeper} looks you up and down and moves a log with her foot. \"A walker, and thin. There are guest furs along that side. Nobody pays for sleep here. Put something in the pot if you have it, and eat.\""
+     "text": "{keeper} looks you up and down and moves a log with her foot. \"A walker, and thin. There are guest furs along that side. The first night is a guest's. Put something in the pot if you have it, and eat.\""
     },
     {
      "when": {
@@ -204,12 +208,45 @@
     "short": "You have no smoked meat to put in. Ama trades it at the ring.",
     "line": "You eat with the camp until the bowl is warm and empty."
    },
+   "acts": [
+    {
+     "id": "settle_fire",
+     "when": {"has": ["owes_fire"]},
+     "text": "Give the fire what you owe it: {take}",
+     "hint": "Then it is forgotten.",
+     "short": "You carry nothing the fire can use. The weir gives fish to anybody.",
+     "take": [{"river_fish": 1}, {"bone_poles": 1}, {"peat_charcoal": 2}, {"smoked_meat": 1}],
+     "unflags": ["owes_fire"],
+     "line": "{keeper} takes it without looking up, and moves your furs a little nearer."
+    },
+    {
+     "id": "keep_place",
+     "when": {"has": ["slept"], "not": ["place_kept"]},
+     "text": "Give {take} for a place of your own by the fire",
+     "hint": "Nobody else lies there, and no night costs you anything more.",
+     "short": "A place of your own is two hides.",
+     "take": [{"mammoth_hide": 2}],
+     "flags": ["place_kept"],
+     "line": "{keeper} hangs your hides along the wall behind one sleeping-place. \"That is where you are, then,\" she says."
+    }
+   ],
    "sleep": {
     "text": "Lie down on the guest furs until first light",
     "hint": "The night by the fire.",
     "day": "The furs are for the night. They are aired by day.",
     "dusk": "Sit by the fire until dusk",
     "dusk_line": "You mend a strap and watch the shadows cross the camp. The light goes.",
+    "free": [{"not": ["slept"]}, {"has": ["place_kept"]}],
+    "pay": [{"peat_charcoal": 2}, {"river_fish": 1}, {"bone_poles": 1}, {"smoked_meat": 1}, {"flint": 1}],
+    "pay_text": "Give {give} to the fire, and lie down until first light",
+    "pay_hint": "The first night is a guest's. After that everybody brings the fire something.",
+    "owe": {
+     "text": "Lie down with nothing to give, until first light",
+     "hint": "You may, once. Mara will remember it.",
+     "flag": "owes_fire",
+     "line": "You sleep by a fire that others fed. Nobody says a word about it. You notice them not saying it."
+    },
+    "shut": "You slept on others' wood last time. Bring the fire something first. The weir gives fish to anybody.",
     "line": "You sleep among the others, warm on one side. The fire is still going when you wake.",
     "save": "A night at the long hearth"
    },
@@ -242,6 +279,28 @@
    "type": "racks_hung",
    "offset": [24.0, -20.0],
    "use": "work",
+   "uses": ["acts"],
+   "acts": [
+    {
+     "id": "rob",
+     "when": {"has": ["racks_full"], "not": ["robbed_racks"]},
+     "text": "Lift two baskets while he looks the other way",
+     "hint": "They are not yours. He counts them.",
+     "give": {"river_fish": 2},
+     "flags": ["robbed_racks"],
+     "line": "Two baskets go under your cloak. Behind the fish, {keeper} goes on humming."
+    }
+   ],
+   "says": [
+    {
+     "when": {"days": {"robbed_racks": 1}, "not": ["made_good"]},
+     "text": "{keeper} is counting out loud. He gets to the end, and looks at you, and begins again."
+    },
+    {
+     "when": {"has": ["ukko_told"], "until": {"ukko_told": 2}},
+     "text": "{keeper} moves along the pole to make room for you. \"Hold this,\" he says, and gives you the good knife."
+    }
+   ],
    "keeper": "Old Ukko",
    "keeper_role": "rack-keeper",
    "prompt": "Look over the drying racks with {keeper}",
@@ -276,7 +335,7 @@
     "line": "You stand to the thighs in snowmelt and turn the stakes. A basket fills.",
     "none": "The baskets are empty. The fish come back with the morning."
    },
-   "lines": {"greet": "The river leans on the stakes. Baskets sway where the wattle narrows, and something silver turns over in one of them."}
+   "lines": {"greet": "The river leans on the stakes. Baskets sway where the wattle narrows, and something bright turns over in one of them."}
   },
   {
    "id": "birch_stand",

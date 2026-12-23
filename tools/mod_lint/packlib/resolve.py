@@ -97,6 +97,10 @@ class Resolver:
         for info in usable:
             layer = Layer("pack", "pack:" + info.id, info.priority, info.version)
             layer.files = dict(info.files)
+            for rel in list(layer.files):
+                if self.spec.is_add_only(rel) and os.path.isfile(self._core_path(rel)):
+                    del layer.files[rel]
+                    self.setup.add("reject", layer.id, rel, reason=merge.ADD_ONLY_REASON)
             # A file the game ships is never removed. Decided here, once, so that folder lists, `has_overlay`
             # and the fingerprint all agree with what `load` answers.
             for rel in info.remove_files:
