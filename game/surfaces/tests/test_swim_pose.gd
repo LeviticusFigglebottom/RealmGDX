@@ -65,6 +65,23 @@ func _man(at: Vector3, kg := 0.0) -> RigActor:
 	return a
 
 
+const LOWER := 0.05
+
+
+## How low and how high his head's joint rides in five seconds, treading water in this state (two seconds to come to it).
+func _afloat(a: RigActor, state: StringName) -> Vector2:
+	var out := Vector2(99.0, -99.0)
+	var st := _swim._npc_states[SwimController.actor_key(a.slot, a.actor_id)] as Dictionary
+	for i in 420:
+		a.vitals.stamina = 2.0 if state != &"" else a.vitals.max_stamina
+		st["breath"] = 0.5 if state == &"drown" else 100.0
+		await _tick(a)
+		if i > 120:
+			var y := (a.rig.bones[&"head"] as Node3D).global_position.y - WATER
+			out = Vector2(minf(out.x, y), maxf(out.y, y))
+	return out
+
+
 ## How far his trunk lies from upright, degrees.
 func _lie(a: RigActor) -> float:
 	return rad_to_deg((a.rig.bones[&"torso"] as Node3D).global_transform.basis.y.normalized().angle_to(Vector3.UP))
@@ -132,6 +149,15 @@ func _run() -> void:
 			worst = maxf(worst, _lie(still))
 			face = minf(face, (still.rig.bones[&"head"] as Node3D).global_position.y - WATER)
 	_ok("SP2", worst < 25.0 and face > 0.02, "still, %.0f degrees from upright at most, the head's joint %.2f m over the water at least" % [worst, face])
+	# Out of wind he is seen to be: lower in the water than when he is fresh, and with no breath left lower again, yet his
+	# head comes up each time. Planted: a fresh one measured the same way passes for neither.
+	var fresh := await _afloat(still, &"")
+	var tired := await _afloat(still, &"spent")
+	var gone := await _afloat(still, &"drown")
+	_ok("SP12", tired.x < fresh.x - LOWER and gone.x < tired.x - LOWER and tired.y > 0.0 and gone.y > -0.12,
+		"the head's joint over the water, lowest and highest: fresh %.2f %.2f, tired %.2f %.2f, no breath %.2f %.2f" % [fresh.x, fresh.y, tired.x, tired.y, gone.x, gone.y])
+	var again := await _afloat(still, &"")
+	_ok("SP12", again.x > fresh.x - LOWER, "planted, rested again he is not taken for tired (%.2f)" % again.x)
 
 	for fast: bool in [false, true]:
 		_told.clear()

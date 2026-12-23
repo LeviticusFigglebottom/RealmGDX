@@ -42,7 +42,7 @@ void fragment() {
 	float hollow = smoothstep(wide, 0.0, abs(r - 0.84 + wide * 1.3));
 	float gone = (1.0 - age) * (1.0 - age) * mix(0.30, 1.0, off);
 	float foam = white * smoothstep(1.0, 0.25, r + (n - 0.5) * 0.7) * smoothstep(0.30 + age * 0.5, 0.62 + age * 0.4, n);     // open from the start: froth, not a patch of paint
-	float light = max(crest * smoothstep(0.15, 0.75, n) * 0.20 * (1.0 - white), foam * 0.46) * gone;
+	float light = max(crest * smoothstep(0.15, 0.75, n) * 0.20 * (1.0 - white), foam * 0.40 * smoothstep(0.0, 0.16, age)) * gone;     // (white water wells up, it is not there at once)
 	float dark = hollow * 0.18 * (1.0 - white) * gone;
 	float a = max(light, dark);
 	if (a < 0.01) {

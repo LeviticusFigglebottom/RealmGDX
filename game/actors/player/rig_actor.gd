@@ -1341,7 +1341,7 @@ func _stroke(dt: float) -> float:
 	var fast := smoothstep(0.35, 0.8, sprint_blend)
 	var kg := float(_swim_info.get("armour_mass_kg", 0.0))
 	var was := stroke_ph
-	stroke_ph += dt / lerpf(STROKE_TREAD_S, lerpf(STROKE_BREAST_S, STROKE_CRAWL_S, fast), going) * (1.0 + 0.25 * smoothstep(15.0, 45.0, kg))
+	stroke_ph += dt / lerpf(STROKE_TREAD_S * (1.0 - 0.28 * anim.swim_spent), lerpf(STROKE_BREAST_S, STROKE_CRAWL_S, fast), going) * (1.0 + 0.25 * smoothstep(15.0, 45.0, kg))
 	var crawls := fast > 0.5 and going > 0.5
 	var enters := SwimPose.ENTERS_CRAWL if crawls else SwimPose.ENTERS_BREAST
 	for i in enters.size():

@@ -84,7 +84,8 @@ static func pose(u: float, t: float, flat: float, crawl: float, back: float, spe
 		over += Vector3(-0.8, 0.0, -0.8) * seen
 		var c := u * TAU * 2.0 + (0.0 if left else 0.5)
 		# low and to the sides, out and in, a flat eight; the palm leans into each sweep
-		var scull := Vector3(10.4 + 2.2 * sin(c), 0.9 + 0.5 * cos(c * 2.0) + 0.3 * br, 2.6 + 1.8 * cos(c))
+		var hard := 1.0 + 0.7 * spent                        # tired he works for it: wider sweeps that press down
+		var scull := Vector3(10.4 + 2.2 * hard * sin(c), 0.9 + (0.5 + 1.6 * spent) * cos(c * 2.0) + 0.3 * br, 2.6 + 1.8 * hard * cos(c))
 		var fore := bump(u * 0.5 + 0.5 * float(turn % 2) + (0.0 if left else 0.5), 0.5, 0.42)
 		scull = scull.lerp(Vector3(6.4 + 2.0 * sin(c), 7.4, 8.0), eyes * fore)
 		scull = scull.lerp(ring(AWAY, u), back)
@@ -118,10 +119,10 @@ static func pose(u: float, t: float, flat: float, crawl: float, back: float, spe
 	var p := RigPoseKit.pose(spec)
 	p.merge(legs)
 	p[&"hips"] = Vector3(pitch, roll * 0.7, -bank)
-	p[&"torso"] = Vector3(-arch + (3.0 + 1.5 * br) * still + 6.0 * back, roll * 0.5, sin(u * TAU) * 2.0 * still)
+	p[&"torso"] = Vector3(-arch + (3.0 + (1.5 + 2.5 * spent) * br) * still + 6.0 * back, roll * 0.5, sin(u * TAU) * 2.0 * still)
 	# He looks where he goes: up out of the trunk's line, less of it under water. In the crawl he turns for air at every third stroke.
 	var up := pitch - arch
 	var n := u + float(turn % 3)
 	var breath := (bump_in(n, 0.78, 0.2, 3.0) - bump_in(n, 2.28, 0.2, 3.0)) * crawl * flat * (1.0 - under)
-	p[&"head"] = Vector3(-minf(up * lerpf(0.80, 0.45, under), 62.0) - 22.0 * maxf(drown, spent * 0.5) * still + 8.0 * crawl * flat, -roll * 0.9 + 48.0 * breath, 0.0)
+	p[&"head"] = Vector3(-minf(up * lerpf(0.80, 0.45, under), 62.0) - 24.0 * maxf(drown, spent * 0.7) * still + 8.0 * crawl * flat, -roll * 0.9 + 48.0 * breath, 0.0)
 	return p

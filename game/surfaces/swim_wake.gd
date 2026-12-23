@@ -80,7 +80,7 @@ func _ready() -> void:
 
 ## A foot beats the surface: a small patch of white, a few low drops thrown back.
 func kick(at: Vector3, strength: float) -> void:
-	_ring_at(at, lerpf(0.16, 0.30, strength), 1.0)
+	_ring_at(at, lerpf(0.24, 0.34, strength), lerpf(0.45, 1.0, strength))
 	_throw(at, int(7.0 * strength), 0.45)
 
 
@@ -170,7 +170,7 @@ func _process(dt: float) -> void:
 			_rings.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		else:
 			_live += 1
-			_rings.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * _size[i] * (0.25 + 0.95 * sqrt(u))), Vector3(r.x, r.y, r.z)))
+			_rings.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * _size[i] * (lerpf(0.25, 0.6, _white[i]) + lerpf(0.95, 0.6, _white[i]) * sqrt(u))), Vector3(r.x, r.y, r.z)))
 			_rings.multimesh.set_instance_custom_data(i, Color(u, _size[i], _white[i], smoothstep(0.35, 2.2, eye.distance_to(Vector3(r.x, r.y, r.z)))))
 		_ring[i] = r
 	for i in DROPS:

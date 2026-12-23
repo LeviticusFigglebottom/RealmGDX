@@ -756,7 +756,10 @@ func _stance(p: Dictionary, dt: float) -> void:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
 	var wsp := _stance_solved
-	var free_w := 1.0 - sit_w
+	# Put away, his hands hold nothing: the arms hang and swing as anybody's (RigActor._put_away).
+	var full := 0.0 if stowed and not attacking and not blocking else 1.0
+	_full_w = move_toward(_full_w, full, dt / FILL_S) if dt > 0.0 and not attacking and not blocking else full
+	var free_w := (1.0 - sit_w) * smoothstep(0.0, 1.0, _full_w)
 	if ws == &"fists":
 		free_w *= maxf(ready_w, maxf(block_w, attack_w))      # out of a fight empty hands hang and swing as anybody's do
 	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
@@ -783,7 +786,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	var slide := (spec.get("gear_ik", Vector3.ZERO) as Vector3).z * free_w * (1.0 - attack_w)
 	# The off hand is on a two-handed haft as far as the stance says (a carry out of the fight may leave it free:
 	# the greatsword on the shoulder, the spear upright); a stance that does not say holds it.
-	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0)
+	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0) * (0.0 if stowed else 1.0)
 	if fsm != null and fsm.is_attack():
 		two = 1.0
 	p[&"gear_ik"] = Vector3(two if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
@@ -1693,7 +1696,9 @@ func begin_mount(kind: StringName, from: Vector3, armed := false) -> void:
 const REACH_S := 0.42
 var reach_t := -1.0
 var reach_back := false
-var stowed := false                # nothing in the hands: they have the reins
+var stowed := false                # nothing in the hands: they have the reins, or swing empty
+const FILL_S := 0.22                # from empty hands to the carry, and back
+var _full_w := 1.0
 var _mclip_waits := false
 
 
@@ -1782,7 +1787,7 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 	swim_flat = lerpf(swim_flat, flat, k)
 	_swim_crawl = lerpf(_swim_crawl, smoothstep(0.35, 0.8, swim_fast) * (1.0 - swim_low * 0.6) * (1.0 - _swim_deep), k)
 	_swim_back = lerpf(_swim_back, smoothstep(0.25, 0.8, -swim_v.z), k)
-	var lie := lerpf(lerpf(80.0, 83.0, _swim_crawl), 58.0, swim_low)
+	var lie := lerpf(lerpf(80.0, 83.0, _swim_crawl), 58.0, swim_low) - 11.0 * swim_spent      # (tired, the legs hang)
 	if _swim_deep > 0.01 and way.length() > 0.2:
 		lie = lerpf(lie, clampf(rad_to_deg(atan2(way.x, way.y)), 8.0, 150.0), _swim_deep)
 	var upright := lerpf(9.0, -4.0, maxf(swim_drown, swim_spent * 0.5)) - 32.0 * _swim_back
@@ -1806,7 +1811,10 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 		if not SWIM_ARMS.has(b):
 			p[b] = _lerp_near(p.get(b, Vector3.ZERO), q[b], swim_w)
 	# (Under way in cloth the shoulders and the upper back are out of the water, the seat just under; plate lies a hand deeper.)
-	var under_top := lerpf(0.40, 0.11, swim_flat) + lerpf(0.10, 0.21, swim_flat) * swim_low + 0.05 * swim_spent * (1.0 - swim_flat) + 0.10 * swim_drown
+	var under_top := lerpf(0.40, 0.11, swim_flat) + lerpf(0.10, 0.21, swim_flat) * swim_low \
+		+ 0.04 * swim_spent + 0.06 * swim_drown
+	# Tired he sinks a hand's breadth and works himself up again; with no breath left the mouth goes under each time.
+	under_top += (0.5 - 0.5 * cos(t * 2.1)) * (0.09 * swim_spent * (1.0 - swim_flat) + 0.05 * swim_drown)
 	var bob := 0.018 * sin(swim_ph * TAU * 2.0) * (1.0 - swim_flat) + 0.05 * SwimPose.bump(swim_ph, 0.44, 0.2) * swim_flat * (1.0 - _swim_crawl)
 	var hips := lerpf(swim_top - under_top + bob, hips_rest + 0.06, _swim_deep)
 	p[&"hips_offset"] = had.lerp(Vector3(0.0, hips - hips_rest, -0.18 * swim_flat * sin(deg_to_rad(swim_pitch))), swim_w)
