@@ -70,3 +70,4 @@
 - 2026-12-23 18:39 UTC: 181525_weapons-slopesB2 (ff485b58d): test_border_walk's first run: 67 of 72 ways out are walked, the same five are blocked on both grounds (three of them side by side at x 180 to 220 of side 2); one ray of 9312 meets the seam 0.11 m too high on ground 1. Whole output in the RES.
 - heartbeat 2026-12-23 18:41 UTC. 1223_155637_one-playtest3: 229 green, 5 red, 39 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
 - 2026-12-23 18:50 UTC: INBOX 13:48 ET read: the frozen playtest tree 5ab9c11bf is being built; the eight named suites run on it next, then the AI tick, the mounts and matter_perf alone on it, in turn with the trunk (818bd4e47).
+- 2026-12-23 18:50 UTC: **For the lead: there is no test_z_opening_play on any branch; which one is meant?** The seven others run.
