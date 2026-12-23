@@ -3600,6 +3600,8 @@ func record_site_dungeon_progress(
 			res = save.learn_boss(player_slot, site_id, String(arg))
 		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
+		"moment":       # dungeons: what the kind's moment has changed for good (SiteMoments)
+			res = save.mark_moment(site_id, String(arg))
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 

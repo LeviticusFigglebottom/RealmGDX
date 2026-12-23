@@ -1849,11 +1849,11 @@ func _schedule_rise(rec: Dictionary, dtype: String) -> void:
 
 
 ## Lane scenes (the Sunken Vault): every body that can reassemble lies as bones, fully fallen, until wake_dormant.
-## Bones broken meanwhile (a crushing blow, fire) stay down. Returns how many lie dormant.
-func lie_dormant() -> int:
+## Bones broken meanwhile (a crushing blow, fire) stay down. Returns how many lie dormant. `ids`: only these.
+func lie_dormant(ids: Array[String] = []) -> int:
 	var n := 0
 	for rec: Dictionary in occupants:
-		if not bool(rec.alive) or float(rec.rise_s) <= 0.0:
+		if not bool(rec.alive) or float(rec.rise_s) <= 0.0 or (not ids.is_empty() and not ids.has(String(rec.id))):
 			continue
 		rec.alive = false
 		rec.dormant = true
@@ -1867,11 +1867,11 @@ func lie_dormant() -> int:
 
 
 ## Wakes the dormant bones: they stir for STIR_S (the `stirring` signal, once each), then stand after `delay_s`, at
-## full health, keeping their one reassembly for later. Returns how many were woken.
-func wake_dormant(delay_s: float = STIR_S) -> int:
+## full health, keeping their one reassembly for later. Returns how many were woken. `ids`: only these.
+func wake_dormant(delay_s: float = STIR_S, ids: Array[String] = []) -> int:
 	var n := 0
 	for rec: Dictionary in occupants:
-		if not bool(rec.get("dormant", false)) or bool(rec.get("waking", false)) or bool(rec.bones_broken):
+		if not bool(rec.get("dormant", false)) or bool(rec.get("waking", false)) or bool(rec.bones_broken) or (not ids.is_empty() and not ids.has(String(rec.id))):
 			continue
 		rec.waking = true
 		rec.rise_at = sim_time + maxf(delay_s, STIR_S)
@@ -1921,7 +1921,7 @@ func _rise(rec: Dictionary) -> void:
 ## A fallen body waiting to rise, in a melee blow's reach and arc (or the one named by `want_id`).
 func _bones_in_reach(attacker_pos: Vector3, fwd: Vector3, reach: float, cone_cos: float, want_id: String) -> Dictionary:
 	for rec: Dictionary in occupants:
-		if bool(rec.alive) or float(rec.rise_at) < 0.0:
+		if bool(rec.alive) or float(rec.rise_at) < 0.0 or bool(rec.get("unseen", false)):
 			continue
 		if want_id != "" and String(rec.id) != want_id:
 			continue
@@ -2923,7 +2923,7 @@ func _sync_crowds(dt: float) -> void:
 			var nv := variants_of(String(key)).size()
 			key = "%s#%d" % [key, posmod(int(rec.uid), maxi(nv, 1))]
 		var crowd: CreatureCrowd = _crowds.get(key, null)
-		if crowd == null:
+		if crowd == null or bool(rec.get("unseen", false)):     # (unseen: a stage shows it in its own way, SiteStage)
 			continue
 		var pos := (Vector3(rec.cell) + local_off) * S
 		if not rec.has("play"):
