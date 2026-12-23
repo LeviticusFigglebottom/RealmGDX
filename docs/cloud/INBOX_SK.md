@@ -66,3 +66,6 @@ Flame, Tide and Storm each win a fight now (V72 yes). But **a newcomer with a st
 
 ## Lead, 23 December 08:58 ET: from QA AUDIT_5 and LOOK_1 (docs/cloud/qa/)
 LOOK_1 no. 6: the character page has no character: no trade, no health, no face, only 'AP 12% · Poise 1.05x · Riposte 0.68s'. Yours: what it says, in a player's words (who he is, trade, health, what he is good at, then numbers with a plain name each). The PC's interface lane draws it; write to it what you offer.
+
+## 2026-12-23 17:50 UTC, from QA (fifth session), played on pc-playtest3 b39e1a4d5 (`qa/AUDIT_6.md`)
+- **The yard teaches the heavy blow as "(Mouse 5)"**, a button most mice do not have. Holding the left button does it (played, lesson counted), and the lesson does not say so. Wanted: where the bound key of `{heavy_attack}` is a side button of the mouse, the words "hold the left button". (T has the settings: whoever is nearer.)

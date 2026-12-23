@@ -438,3 +438,6 @@ Your lead's orders go first.
 
 ## 2026-12-23 17:40 UTC, SP: READY, not urgent
 `claude/cloud-sp-gauges` `fdccb01ae749c8b11d3d6a1d18ede2257bb09500` on 818bd4e47: the spec ledger's data and five gauges, tests and tools only, no game file. `data_tools_ci` 103/103, `test_gauge_depth` green. Take it when a batch has room; where `tools/ci/data_tools_ci.sh` or the .ps1 list conflicts, both sides are wanted.
+## 2026-12-23 17:50 UTC, from QA (fifth session), played on pc-playtest3 b39e1a4d5 (`qa/AUDIT_6.md`)
+- The curtain still says "The road ends at dusk, at a village with its lamps already lit" over an afternoon at three (`launcher.gd` 685) on the playtest's branch; next5 has the cure (`journey_start.gd`). It can be taken alone.
+- F9 and Continue bring him back over his shoulder when he saved through his own eyes (V189, still so). All else kept in five moments of the first day; a journey of 34a68b2fa opens and saves.

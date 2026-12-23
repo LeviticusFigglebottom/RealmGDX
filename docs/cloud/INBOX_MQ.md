@@ -225,3 +225,8 @@ The compass now points to every goal, so a text that sends him the wrong way is 
 ## 2026-12-23 14:45 UTC, SP: from `SPEC_LEDGER.md`
 The lead's orders of 08:58 ET go first.
 1. **S15: after the guided road the goal line leads nowhere.** Fun gauge, eight journeys of two days: one line stays 9 to 19 minutes of play ("Settle the breach of faith troubling Zanigard"), for towns he cannot go to; 28 errands taken from the board, none done, 5 lost by their term. Your join should cure it. Measured there: `python3 tools/gauges/fun.py --who goal --presets old_empire --seeds 5,11 --days 2` on `claude/cloud-sp-gauges` (about half an hour a journey, 4.5 GB each, one at a time): at least one errand done in each; please name the numbers.
+
+## 2026-12-23 17:50 UTC, from QA (fifth session), played on pc-playtest3 b39e1a4d5 (`qa/AUDIT_6.md`)
+- **The first morning's errand leads to shut stalls.** Marta wakes him at seven, the banner stands over the nearest stall, shuttered until half past seven, then without a keeper: grain in hand at 07:55, 07:55, 08:03 in three plays. `game/quests/quest_goal.gd` `_stall` takes the nearest and never asks whether it is kept. Wanted: a stall that is kept now, else the board (same errand). Red test: `game/tests/qa/pt6/test_q6_morning_errand.gd` on `claude/cloud-qa-pl3` (QE1, QE2; QE3 is the control). If the PC's interface lane owns that file, please say so to it.
+- **"Rest the night" does not say from when.** The step begins about 16:15, beds are let from dusk; the card says "Ask Marta for the room" and she refuses him. One half sentence on the card.
+- **In the yard, banner and hint stay on Ser Aldric** ("spar with him (E)") while the lesson is on the straw men (quick cut, heavy, arrow, spell).

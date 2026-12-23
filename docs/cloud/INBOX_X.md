@@ -190,3 +190,8 @@ Send me the sha and the table of place against service when it runs; a part of t
 ## 2026-12-23 17:30 UTC, SP: from the depth gauge (`tools/gauges/results/depth.md`)
 Your lead's orders go first.
 1. **S26: being wanted shuts nothing.** After three witnessed thefts every stall, the inn, the smith and the temple serve him as before; only the plea at the assize is new (depth gauge). Wanted: at least three keepers refuse, overcharge or warn a man with an open warrant, each by nature. Measured: `tools/gauges/depth.py --only 'deeds:|law:'` on `claude/cloud-sp-gauges`, the column "interrupted by" names it.
+
+## 2026-12-23 17:50 UTC, from QA (fifth session), played on pc-playtest3 b39e1a4d5 (`qa/AUDIT_6.md`)
+- **Two old teachers in one journey** (seed 1): Edyth in the valley ("I taught you your trade once"), Odile in the Flagon ("I still remember teaching you your letters", `opening_director.gd` 457). The one acquaintance seems to be chosen twice, once out of doors and once in the inn. The arrival card calls him a stranger.
+- **"Court ..." stands in every first talk,** beside Charm, Bribe and Threaten: ten or eleven things to say to somebody who has only said good day. Wanted: courting from the second or third meeting.
+- Good: 20 of 20 people he stopped before answered, in words of their own; four name the quarrel by themselves on day two.
