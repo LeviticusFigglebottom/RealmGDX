@@ -303,6 +303,7 @@ static func _add_packs(dirs: Array) -> void:
 		var layer := _new_layer("pack", "pack:" + info.id, info.priority, info.version)
 		layer["files"] = info.files.duplicate()
 		layer["themes"] = info.themes.duplicate()
+		layer["title"] = info.title if info.title != "" else info.id
 		for rel_a: Variant in info.files:
 			if _spec.is_add_only(String(rel_a)) and FileAccess.file_exists(DataRoot.path(String(rel_a))):
 				(layer["files"] as Dictionary).erase(rel_a)
@@ -530,13 +531,13 @@ static func touched() -> Array[String]:
 	return out
 
 
-## The topmost layer that holds the file at `rel`: {id, themes: the settings its pack is for, [] for all}; {} for none.
+## The topmost layer that holds the file at `rel`: {id, title, themes: the settings its pack is for, [] for all}; {} for none.
 static func layer_with(rel: String) -> Dictionary:
 	_ensure()
 	for i: int in range(_layers.size() - 1, -1, -1):
 		var layer := _layers[i] as Dictionary
 		if (layer["files"] as Dictionary).has(rel):
-			return {"id": String(layer["id"]), "themes": (layer.get("themes", []) as Array).duplicate()}
+			return {"id": String(layer["id"]), "title": String(layer.get("title", "")), "themes": (layer.get("themes", []) as Array).duplicate()}
 	return {}
 
 

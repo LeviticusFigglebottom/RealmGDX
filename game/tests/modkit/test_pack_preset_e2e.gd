@@ -7,6 +7,9 @@ extends SceneTree
 ##   S4  the game's own six are as they were; a pack cannot change one of them (planted: refused with words)
 ##   S5  broken presets (planted: unreadable, a rule that does not exist, a value out of its list, no name, a missing
 ##       parent) are not offered, the page says of each what is wrong, and the seven that are right can still be begun
+##   S7  the pack is switched off and the journey opened again: it goes on by the rules its save kept, says that the mod is
+##       off, is begun by nobody new, and keeps the rules when it is saved and opened once more (planted: without what the
+##       save kept there are no rules to go on by)
 ##   S6  the preset of a mod for another setting is not offered under this one
 ##   godot --headless --path game --script res://tests/modkit/test_pack_preset_e2e.gd   (exit = failures)
 
@@ -138,6 +141,31 @@ func _go() -> void:
 	await d.frames(4)
 	await _close()
 
+	# S7
+	_next_start([])
+	u.check(_rules_of(PRESET) == str({}) and not FileAccess.file_exists(DataRoot.preset_path(PRESET)), "S7 planted: with the pack off and nothing kept there are no rules to go on by")
+	var off := await _page("preset1")
+	u.check(off == six, "S7: with the pack off nobody new begins in it", off)
+	await _close()
+	for turn: String in ["S7: the pack is off", "S7: saved and opened again without it"]:
+		_forget_rules()
+		d.launcher = Drive.FD.make_launcher(self, OS.get_user_data_dir().path_join("camp_drive"), "preset1")
+		d.seen.clear()
+		back = await d.continue_journey()
+		u.check(back, "%s: Continue opens the journey" % turn)
+		if not back:
+			break
+		_has_rules(turn, doc)
+		await d.until(func() -> bool: return _said_off() != "", 10.0)
+		u.check(_said_off().contains(String(doc.label)), "%s: %s" % [turn, _said_off()])
+		u.check(FileAccess.file_exists(DataRoot.preset_path(PRESET)), "%s: a trip that builds the world anew finds its preset" % turn)
+		await d.shut()
+		await d.tap(KEY_F5)
+		await d.frames(30)
+		d.launcher.return_to_menu()
+		await d.frames(4)
+		await _close()
+
 	# S4
 	_put("t_meddler/pack.json", JSON.stringify({"format": "realm-pack/1", "id": "t_meddler", "name": "Meddler", "version": "1.0.0"}))
 	_put("t_meddler/data/config/presets/%s.json" % PARENT, JSON.stringify({"id": PARENT, "label": "Mine now", "pitch": "x", "overrides": {}}))
@@ -174,6 +202,13 @@ func _go() -> void:
 	_next_start([])
 	print("%d key presses" % d.keys)
 	quit(u.finish())
+
+
+func _said_off() -> String:
+	for t: String in d.seen:
+		if t.contains("which is off"):
+			return t.get_slice("\n", 0)
+	return ""
 
 
 ## The world that stands has the preset's own rules and, where it says nothing, its parent's.

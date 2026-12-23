@@ -711,6 +711,7 @@ func _ready() -> void:
 
 	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
+	_say_pack_preset_off()
 	_warm_spell_looks()
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
@@ -3722,6 +3723,13 @@ func action_quick_load(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
 	return res
+
+
+## V173: a journey begun in a mod's world goes on without the mod, and says so when it is opened.
+func _say_pack_preset_off() -> void:
+	var said := PackPresets.off_words(session.preset_name, session.pack_preset) if session != null else ""
+	if said != "" and hud != null:
+		hud.show_toast(said, 8.0)
 
 
 ## A journey was loaded over a down or its lost hours: that defeat belongs to the journey left behind. The hero stands

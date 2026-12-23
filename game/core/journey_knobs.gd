@@ -135,6 +135,17 @@ static func preset_rules(preset: String) -> Dictionary:
 	return out.duplicate(true)
 
 
+## The rules of a preset whose pack is off, as the journey's save has them (PackPresets.keep). Returns them typed.
+static func keep_preset_rules(preset: String, rules: Dictionary) -> Dictionary:
+	var defs := _knob_defs()
+	var out := {}
+	for k: Variant in rules:
+		if defs.has(String(k)):
+			out[String(k)] = _typed(String((defs[String(k)] as Dictionary).get("type", "")), rules[k])
+	_preset_cache[preset] = out
+	return out.duplicate(true)
+
+
 ## The whole rules of a journey: the chosen world's own, with the player's changed rows (`own`) over them. This is what
 ## GameSession.config_overrides holds, so every live reader sees the world that was picked.
 static func world_rules(preset: String, own: Dictionary) -> Dictionary:

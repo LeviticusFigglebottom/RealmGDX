@@ -286,7 +286,8 @@ the rules in `data/config/schema.json`. A preset that cannot be read, names a ru
 that is not allowed is not offered, and the page says which and why. A pack with `"themes"` offers it under those
 settings only, and only when the default setting is one of them (the page is drawn before another is chosen).
 `mod_lint` checks the file's shape; which rules exist and what they may be is checked by the game's page.
-Keep the pack on while you play a journey begun in it: the save names the preset, and reads its rules from the pack.
+A journey begun in your preset does not need the pack to go on: its save keeps the preset whole. With the pack off the
+journey opens by the rules it kept and says so; with the pack on it follows the pack, also when you have changed it since.
 
 ## 9. Conflicts, refusals and load order in practice
 
