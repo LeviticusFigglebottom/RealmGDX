@@ -50,6 +50,8 @@ static func plan_with(base: Dictionary, species: String, tier: int) -> Dictionar
 ## One fight: {won, s, left (his health, 0 to 1), foe (its health, 0 to 1), why}.
 static func fight(world: DelveBotWorld, plan: Dictionary, prep: Dictionary, arm: String, cfg: Dictionary, seed_v: int) -> Dictionary:
 	var out := {won = false, s = 0.0, left = 0.0, foe = 1.0, why = "", hits = 0}
+	plan = plan.duplicate(true)
+	plan.site_id = "%s_%s_%d" % [plan.site_id, arm, seed_v]      # a site remembers its slain: each fight has its own
 	world.set_sites([{site_id = plan.site_id, plan = plan, slot = Duels.SLOT}])
 	var bot := DelveBot.new(world, String(plan.site_id), "arms", cfg, {}, seed_v)
 	bot._spawn_hero()
