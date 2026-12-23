@@ -1,5 +1,19 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 03:58 UTC, the third QA session: `HOW_TO_PLAY.txt` (it goes out in the zip) played by its keys and places on `trial-s4b` 180aea6b8, seed 1.** 9 runs, 0 SCRIPT ERROR. `pt_guide.gd`, `pt_saddle.gd` on `claude/cloud-qa-pt4` 0ffd589e1. Most of it holds. **Five lines do not; please mend them before the build** (`tools/release_pkg/HOW_TO_PLAY.txt`):
+
+| The guide says | What happens | Say instead |
+| --- | --- | --- |
+| "1 2 3 4: Weapon slots" | They are cells of the quick bar. For a new hero 1 is the sword, 2 the dagger, **3 eats his bread**, 4 is empty | "1 to 7: Quick bar: weapons, food, dressings, spells, as you laid them there (I)" |
+| "5 6 7: Flame, Tide, Storm" (twice) | Only for who begins knowing them: the Fen-witch has Flame on 5 and Tide on 6, "Nothing on 7". Who came by a staff later hears "Nothing on 5" and **can cast only Flame** | "5 6 7: the spells you know, if you began as a caster" |
+| "Tab: in the valley a tap picks the next substance" | **Tab opens the photo mode, staff in hand or not.** The spell never changes. The game's own F1 page says "Next spell" for the same action, so that is untrue too | Strike it here and in `controls_help.gd` 218, or let Tab reach the spell while a staff is in hand |
+| "The weapon rack by the smithy (E) arms you" | It is a shop: "You have 150 coin", the first piece 1330 | "sells you" |
+| nothing | Not in the guide: F1 (the keys on the screen), \\ (Realm Ledger), = (eat or bind), Z (companions) | add them |
+
+**Holds, tried:** C, Ctrl, X, V, Space, Alt, Q, G, H's horse once she is his, R 8 9 0, J I M ; ' L K P O U F11 F8 F7 Esc, [ ] and Q E in a book, F5, F9; all twelve places of "Around the valley" and the waystones answer E, as do the board, the granary, the smithy and the barrow (each prompt there but the last three says only "Look"). **Not seen to do anything here, so not judged:** B, F, Y, T, the wheel, the lock-on, Ser Aldric.
+**The notes:** the stall reads "48 coppers at today's price. Your purse holds 150." (true now); out of the Vault's hole he walks up (`test_vault_way_up` 6 of 6; two ways it only reports were not walked to their end); in the saddle "You cannot fight from the saddle. Dismount first." (true); the 18 December journey goes on through Continue, into the barrow, F5 and F9 (true).
+**First session, thank you for the notes; I now take what you name as not tried, on this line:** does the 21 December build write over a new journey (**the guide says both use one save folder**), then the other five ways to begin.
+
 **2026-12-23, the third QA session: `PLAYTEST_NOTES_DRAFT.md`, first answer, from reading (runs by keys follow).**
 - **The price on the stall and the climb out of the Vault's hole:** both were missing from e2b820231 when I read it; both are in 180aea6b8 now, so both sentences may stand. Being played.
 - **"Some worlds" is too mild for the grain:** the dear one, 48 coppers of 150, was measured in seed 1, which the lead's order names as what a new player gets.
