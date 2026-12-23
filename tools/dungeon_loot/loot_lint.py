@@ -40,7 +40,8 @@ CAP_INTS = ["room_things", "room_goods_stacks", "room_goods_count", "site_unique
             "boss_cp_max", "boss_goods_stacks", "ceiling_hoard_cp", "ceiling_hoard_things", "ceiling_hoard_uniques",
             "ceiling_goods_count", "ceiling_site_cp", "keepsake_reward_max"]
 SECTIONS = [("uniques", "unique"), ("relics", "relic"), ("keepsakes", "keepsake"), ("lore", "lore"),
-            ("tools", "tool"), ("charts", "chart"), ("sets", "set"), ("trophies", "trophy")]
+            ("tools", "tool"), ("charts", "chart"), ("sets", "set"), ("trophies", "trophy"),
+            ("history", "history")]
 
 
 def _load(path):
@@ -205,6 +206,13 @@ def lint(docs):
     for t in _ids(cat.get("tools", {})):
         if cat["tools"][t].get("tool") not in TOOLS:
             e.append(("L06", "tools.%s: unknown tool %s" % (t, cat["tools"][t].get("tool"))))
+    hist = cat.get("history", {})
+    for h in _ids(hist):
+        line = hist[h].get("past" if h == "h_plain" else "line", "")
+        if not line or (h != "h_plain" and ("{victim}" not in line or "{killer}" not in line)):
+            e.append(("L06", "history.%s: its line must say whom and by whom" % h))
+    if "h_plain" not in hist:
+        e.append(("L06", "history.h_plain missing"))
     # L07
     wear = docs["items"].get("wear", {})
     things = docs["items"].get("things", {})
@@ -222,7 +230,7 @@ def lint(docs):
             return b in wear
         return b in things
 
-    for sec in ["uniques", "tools", "keepsakes"]:
+    for sec in ["uniques", "tools", "keepsakes", "history"]:
         for rid in _ids(cat.get(sec, {})):
             b = cat[sec][rid].get("base", "")
             if not base_ok(b):

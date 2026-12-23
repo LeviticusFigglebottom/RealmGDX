@@ -61,6 +61,34 @@ before the kind's own), then a relic, a set piece, a book.
 | keepsake | 8 things a named person of the town wants back (Harl Tenpenny's brother's whistle, Old Wendel Marsh's wife's ring, Sister Odile's beads, ...) | 8 | a promise in the save; the owner asks in talk; returning it: the thanks (30..70 cp) into the purse, a Gift deed (standing with them and the town), a journal line; sold or lost: a Betray deed and the town hears; kept past 12 days: the owner stops asking (a lesser Betray deed), the thing is yours |
 | relic | 9 relics by who lived there (a saint's finger-bone, a drowned idol, a dragon's shed scale) | 9 | valuable curios, worn at the neck or sold |
 
+### The thing with a true line (class `history`, spec ledger P24)
+
+One a dungeon, of every kind and size: a thing that has killed, and its line is a killing of **this** world's own
+generated past. `SiteHistory` (game/world/dungeons/db/site_history.gd) reads the Chronicle's event log
+(`events_since`, and `why_events` for the battle a commander fell in or the raid that killed a caravan's master) up to
+the moment the first player joined, takes killer, victim, year, place and number out of the log's own sentence and puts
+them into the row of `loot.json` `history` for that way of dying. Nothing is made up: a sentence that names no killer
+gives no thing. The best kind the world has is told: a named person first (a caravan's master slain, a commander fallen,
+a man hanged), then a battle or a plundered caravan, then a town put to the torch or a realm taken.
+
+> The Axe That Killed Juta of Selunholt. Year 12: It killed Juta of Selunholt, a master of caravans from Dunarmar, when
+> the Kingdom of Norawyn plundered the wagons.
+
+- The card shows it under its year (`ItemCard.story`); the item carries `craft_profile.db` {event, how, killer, victim,
+  year, place}, and "Named in the chronicle".
+- Which killing: drawn by the site (RealmRng), among those not told yet; told ones stand in the one registry
+  (`SiteLootBook.taken`, `hist:<event>`), so two dungeons of one world never tell the same.
+- Where it lies: `SiteLootRoller._history_find`, inside the caps: it takes the place of a relic of nobody in particular,
+  else the free place farthest in, else the boss's, else that of a set piece, book or chart.
+- **A world without a killing** gives the catalogue's line (`h_plain`: "A Sword That Has Killed"). A New Journey begins in
+  year 2 of an `old_empire`: of seeds 1 to 10 five have no killing by then (4, 5, 7, 8, 10); three tell of a realm taken
+  (1, 2, 6), one of a plundered caravan (3), one of a burned town (9), none of a named person. After 20 years all ten
+  have one, four of them a named person's.
+- **In the default game** (no region) it lies with what the saint kept in the Sunken Vault: `VaultJourney.pack_for` takes
+  the find down with the traveller, for the vault has no Chronicle, and `come_home` marks it told.
+- For another place outside the roster, one call: `SiteHistory.give(session, slot, "<id>", "<the place's name>")` (once a
+  world for that id; its result has `line` for a message).
+
 ## Bounds (data/dungeons/db/loot_rules.json)
 
 Retuned by the ten-dungeon play test (docs/cloud/db/LOOT_TEN.md, `test_db_loot_ten`): ten ordinary dungeons find a
@@ -148,6 +176,7 @@ blocks that name, so the bosses part should claim `"Wyrmbane"` too when it mints
 | `game/scenes/valley/valley_site_dungeons.gd` | `use_point` | `SiteLoot.tool_steps`: the key ring and the grapnel; `text` in the result |
 | `game/scenes/valley/living_valley.gd` | `site_dungeon_interact` | `SiteLoot.on_reward`: the toast, charts on the map; the old chest only when no DB loot answered |
 | `game/scenes/valley/living_valley.gd` | `_site_level_visited` | `SiteLoot.lantern_line` toast |
+| `game/scenes/dungeon/vault_journey.gd` | `pack_for`, `_on_unsealed`, `come_home` | the thing with a true line goes down with him, into the pack with the saint's things, and is marked told |
 | `game/scenes/valley/valley_talk.gd` | `_decorate`, `_scene_choice` | `SiteLoot.talk_decorate`, `SiteLoot.talk_choice` |
 | `game/items/player_gear.gd` | `turned` | `+ SiteLoot.ward(...)` |
 | `game/crafting/item_ledger.gd` | `register_command_ops`, `submit_command` | the two commands |
@@ -170,6 +199,9 @@ LG6); LDGR items carry `craft_profile.db`.
   warding; a tool not twice; a keepsake promised, returned (Gift) and sold (Betray); the save round trip and the old
   shape; the key ring once a site, the grapnel, the lantern; the boss hoard once (boss_slain, then the room); the
   uniques registry API (a name claimed elsewhere is never minted by a site).
+- `test_db_history` 10/10: ten seeds, ten things, ten lines, every name, year and place searched in the log's raw text;
+  the same seed the same thing; eight dungeons of one world tell eight killings; saved and loaded; 600 dungeons with
+  exactly one each inside the caps; a killing after a player joined is not told; planted: a made-up victim, a wrong year.
 - `test_db_trophy`: every boss has one; three bosses felled on real levels, saved, a week on, taken by the key road;
   a body fielded dead and alone, with a stand-in for `LordShow`;
   planted faults: a lost taken mark (had twice), a save without the row, a point that hangs on the body, a damaged row.

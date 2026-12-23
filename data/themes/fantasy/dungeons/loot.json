@@ -121,6 +121,17 @@
   "t_vault_crest": {"name": "The helm-crest of {boss}", "bosses": ["vault_warden"], "value": 0.9, "past": "Stone, and yet it was worn. The masons' mark on it is older than the vault."},
   "t_token": {"name": "A token of {boss}", "bosses": [], "value": 0.5, "past": "Cut from what ruled below, so that nobody need take your word for it."}
  },
+ "history": {
+  "_doc": "The thing with a true line, one a dungeon (docs/cloud/db/LOOT.md, SiteHistory): its names, place and year are read out of this world's Chronicle. `h_<how>`: how the killing was done (slain: the master of a plundered caravan; fallen: a commander in battle; hanged; battle; raid: a caravan plundered; sack: a town put to the torch; realm: a realm taken). {victim} {killer} {place} {realm} {n} come from the log and nowhere else; `line_no_place` when the log names no place. h_plain: a world whose past holds no killing.",
+  "h_fallen": {"name": "The Sword That Killed {victim}", "base": "wpn.blade.arming", "tier": "iron", "value": 1.0, "line": "It killed {victim}, who fell leading the host of {realm} against {killer}."},
+  "h_slain": {"name": "The Axe That Killed {victim}", "base": "wpn.heavy.axe", "tier": "iron", "value": 1.0, "line": "It killed {victim}, a master of caravans from {place}, when {killer} plundered the wagons."},
+  "h_hanged": {"name": "The Rope That Hanged {victim}", "base": "rope", "value": 1.0, "line": "{victim} was hanged with it at {place}, by order of {killer}."},
+  "h_battle": {"name": "The Axe That Broke the Host of {victim}", "base": "wpn.heavy.axe", "tier": "iron", "value": 1.0, "line": "It was carried by {killer} against {victim}. {n} fell that day."},
+  "h_raid": {"name": "The Axe That Took the Caravan of {victim}", "base": "wpn.heavy.axe", "tier": "iron", "value": 1.0, "line": "{killer} plundered a caravan of {victim}, and this did the killing."},
+  "h_sack": {"name": "The Sword That Burned {victim}", "base": "wpn.blade.chopper", "tier": "iron", "value": 1.0, "line": "It was drawn when {killer} put {victim} to the torch."},
+  "h_realm": {"name": "The Sword That Ended {victim}", "base": "wpn.blade.arming", "tier": "iron", "value": 1.0, "line": "{killer} took {place} with it, and {victim} was no more.", "line_no_place": "{killer} took {victim} with it, and {victim} was no more."},
+  "h_plain": {"name": "A Sword That Has Killed", "base": "wpn.blade.arming", "tier": "iron", "value": 1.0, "past": "The notches are old and somebody counted them. Whose they were, nobody wrote down."}
+ },
  "relics": {
   "r_bone_saint": {"name": "A finger-bone of a saint in a silver reliquary", "dwellers": ["cult", "dead"], "value": 3.0, "past": "Stolen from the old shrine at the ford and kept to mock the saint."},
   "r_drowned_idol": {"name": "A drowned idol of green stone", "dwellers": ["cult", "drowned"], "value": 2.5, "past": "Worshipped in the dark by those who went into the water and did not come out."},
@@ -199,6 +210,7 @@
   "vault_library": {"cp": [8, 17], "goods": 1, "things": 2, "line": "The vault behind the last shelf."}
  },
  "text": {
+  "vault_history": "Behind the saint's things lay one more: {name}.",
   "trophy_left": "One thing is left to be taken from the body by hand: {item}.",
   "trophy_prompt": "[@interact] Take {item}",
   "trophy_took": "You take {item}. {past}",

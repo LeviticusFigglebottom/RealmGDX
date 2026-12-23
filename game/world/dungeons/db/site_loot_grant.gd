@@ -101,6 +101,11 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 		name = name.replace("{site}", String(f.get("chart_name", "")))
 	elif cls == "trophy":
 		name = name.replace("{boss}", String(f.get("boss_name", "")))
+	var told := {}                         # the thing with a true line: {killing, name, line}
+	if cls == "history":
+		told = SiteHistory.words(row, f.get("killing", {}))
+		told["killing"] = f.get("killing", {})
+		name = String(told.name)
 	var it: ItemModel = null
 	if base == "curio" or base == "":
 		it = ItemModel.create_loot_unique(0, id, {"doc": String(row.get("past", "")), "value": float(row.get("value", 1.0)),
@@ -120,13 +125,15 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 		if int(row.get("made_ago", 0)) > 0:
 			it.crafted_year = maxi(1, led.current_year - int(row.get("made_ago", 0)))
 		it.craft_profile["value"] = float(row.get("value", 1.0))
-	it.custom_name = name if cls in ["unique", "set"] else ""
+	it.custom_name = name if cls in ["unique", "set", "history"] else ""
 	it.holder_id = holder
 	it.owner_of_record = holder if cls != "keepsake" else 0
 	var past := String(row.get("past", ""))
 	if cls == "lore":
 		past = String(row.get("text", past))
-	if not (base == "curio" or base == ""):
+	if cls == "history":
+		_true_line(it, led, told, holder, holder_name, place)
+	elif not (base == "curio" or base == ""):
 		it.record_event("looted", led.current_tick, led.current_year, holder, holder_name, place, past if past != "" else name)
 	if cls == "unique":
 		it.promote("unique_find", led.current_tick, led.current_year, holder, holder_name, place)
@@ -147,5 +154,29 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 			m["owner"] = String(f.get("owner", ""))
 		"chart":
 			m["chart_site"] = String(f.get("chart_site", ""))
+		"history":
+			var k: Dictionary = told.killing
+			if not k.is_empty():             # who, whom, when, and the event of the log it stands in
+				m["event"] = RealmRng.to_hex64(int(k.event))
+				m["how"] = String(k.how)
+				m["killer"] = String(k.killer)
+				m["victim"] = String(k.victim)
+				m["year"] = str(int(k.year))
+				m["place"] = String(k.place)
 	it.craft_profile[DB_KEY] = m
 	return it
+
+
+## The two entries of a thing with a true line: where it was found, and last (the card shows the last ones) what it did,
+## under the year it did it. It is no older than its deed, and nobody knows who made it.
+static func _true_line(it: ItemModel, led: ItemLedger, told: Dictionary, holder: int, holder_name: String, place: String) -> void:
+	var k: Dictionary = told.killing
+	it.maker_name = ""
+	if not k.is_empty():
+		it.crafted_year = int(k.year)
+		it.promote("in the event log", led.current_tick, led.current_year, holder, holder_name, place)
+	it.record_event("looted", led.current_tick, led.current_year, holder, holder_name, place, "Found in %s." % place)
+	if k.is_empty():
+		it.record_event("history", led.current_tick, led.current_year, 0, "", place, String(told.line))
+		return
+	it.record_event("history", int(k.year) * SiteHistory.TICKS_PER_YEAR, int(k.year), 0, String(k.killer), String(k.place), String(told.line))
