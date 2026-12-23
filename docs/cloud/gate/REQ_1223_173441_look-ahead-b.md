@@ -1,0 +1,5 @@
+# Request 1223_173441_look-ahead-b
+- lane: look-ahead-b
+- branch: claude/prod-ui-build-ahead
+- commit: b141cf1086ec771f9f8fa930f653e35ff9565fc7
+- suites: test_pages_ahead test_map_old_save test_map_truth test_player_screens test_ten_screens_host test_z_first_hour test_every_script_loads test_atlas_sheet test_overhaul_p1_ui_detox test_playable_wave4_wiring test_playable_wave5_integrated test_mouse_capture_modals test_m_deeds_live test_journey_card test_continue_there

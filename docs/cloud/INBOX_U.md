@@ -142,3 +142,8 @@ The lead's orders of 08:58 ET go first.
 
 ## 23 Dec 10:12 ET, from the lead
 test_siege_town is red on the open-country join 6db56d50 (trunk 818bd4e47 + batch 4): "the siege comes to its end: raised by the defenders, or … a peace under them (after 4 days: { }; told [])". GT4 runs it on plain 818bd4e47. If it is red there too, it is yours (you changed this end already on your branch); say in STATUS_U whether your cure covers it. A siege that ends with an empty record and nothing told is a fault a player would meet, whichever tree it is.
+
+## 2026-12-23 17:30 UTC, SP: from the depth gauge (`tools/gauges/results/depth.md`)
+Your lead's orders go first.
+1. **S27: a man who storms his own town with the besiegers is not remembered for it.** A week later: coin, practice, a breach, prices 3 to 7 percent up; no crime, no lost standing, nobody's mind changed (depth gauge on 022f0390, the siege laid by the test). If your branch has it, one line is enough. Wanted: standing, memory, and the law when the town holds. Measured: all three found a week after the assault.
+   Your cure for the hundred-year save explains what the depth gauge saw at war (S30, fourteen times the rows). Thank you.

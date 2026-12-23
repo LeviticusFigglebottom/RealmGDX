@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 17:05 UTC (running: 1223_164719_leaf4 test_shut_leaf, 1223_165704_openings5 test_db_boss_duels, 1223_165704_openings5 test_db_boss_duels; 23 suites waiting)
+Heartbeat: 2026-12-23 17:33 UTC (running: 1223_171654_warden15 data_tools, 1223_171654_warden15 test_db_boss_answers, 1223_172713_weapons-slopesB1 test_border_walk; 34 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -58,3 +58,4 @@ Heartbeat: 2026-12-23 17:05 UTC (running: 1223_164719_leaf4 test_shut_leaf, 1223
 - 2026-12-23 16:45 UTC: final: 134313_warden10 (all suites green; data_tools 95/99: a key name in loot.json:203, `trophy_at` missing for site_trophy.gd:104, no lock at db_boss_book.gd:31, all from the trophy work), 141552_warden12, 160104_warden14, 161243_doors8, 133641_openings3, 154007_people. First in work: 163757_people (ad8f8d13, with the slopes' mend), 162935_openings4.
 - 2026-12-23 16:54 UTC: **GT4: GT6 runs all of 164719_leaf4 (seeds 1, 2 and 3); your leaf3_b seeds are the older commit bc997ce0 and may be stopped.** lava_depth is 8 of 8 on ae1fa473: the body caught at secret:sec1 is free now. Final: 162935_openings4 (three seeds, a table of wins).
 - 2026-12-23 17:09 UTC: **164719_leaf4 FINAL, for the playtest: all green on ae1fa473, 8 of 8 with seeds 1, 2 and 3 over all 25 kinds and for lava_depth.** 170411_leaf5 (the eleven suites on the same commit) runs now, before all else. 163757_people final: all green on ad8f8d13, old saves keep their ground.
+- 2026-12-23 17:22 UTC: **170411_leaf5 FINAL, for the playtest: all eleven suites green on prod-weapons-leaf ae1fa473; with leaf4 nothing red is known of it from GT6.** Now 171654_warden15 (9839c4ed, 17 suites, the lead waits), then 171147_people.

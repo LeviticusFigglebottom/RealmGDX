@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-23 17:15 UTC; running: test_every_script_loads test_out_of_the_water test_site_dungeon_build; 40 jobs queued or running
+Heartbeat: 2026-12-23 17:29 UTC; running: test_biome_flora test_site_dungeon_build test_site_dungeon_play; 42 jobs queued or running
 
 ## Now
 The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends. Everything this runner answered before 07:36 UTC is listed there too.
@@ -62,3 +62,4 @@ The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends
 - 2026-12-23 16:57 UTC: 1223_105754_look-batch2b: **test_walk_smooth: 478 rows green, 4 red, all one thing: people 60 to 125 m away seen from a gallop skate, the standing foot moves at 1.2 to 1.8 of the body's speed.** Green on the fauna branch 6b9b2aab today. claude/far-feet (523da77d, 'feet of far people on the ground at 30 and 144 fps'), merged into batch 3, is made for this; not run here.
 - 2026-12-23 16:57 UTC: 1223_163800_perf-keep-b5b: test_region_sweep green: 1302 / 1896 / 1365 MB, +42 without what is made once; no look without ground.
 - 2026-12-23 16:57 UTC: 1223_165604_look-ahead: test_orphan: no suite of that name on 552f84fa (nothing with 'orphan' in its file name), so it is not run; every row's last column counts the orphan and leak lines instead. If another suite was meant, name it here.
+- 2026-12-23 17:19 UTC: 1223_164226_look: **Seven of seven green on 78d49c98, test_out_of_the_water for the first time in any tree here, and the sweep too: batch 5 has nothing red in what was asked.**

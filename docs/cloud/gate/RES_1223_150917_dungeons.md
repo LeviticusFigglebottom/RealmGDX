@@ -1,4 +1,4 @@
-# Result 1223_150917_dungeons (part, 5 to come, 17:18 UTC, by GT8)
+# Result 1223_150917_dungeons (final, 17:28 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -32,8 +32,13 @@
 | near_things | 0 | 64 | 0 | 0 |
 | near_things_plant_tube | 1 | 71 | 0 | 0 |
 | op_lint | 0 | 82 | 0 | 0 |
+| play_2seeds_a | 0 | 435 | 0 | 0 |
+| play_2seeds_b | 0 | 388 | 0 | 0 |
+| test_db_bots | 0 | 571 | 0 | 0 |
+| test_site_presets | 0 | 315 | 0 | 0 |
 | test_site_puzzles | 0 | 109 | 0 | 0 |
 | test_tight_camera | 0 | 65 | 0 | 0 |
+| test_valley_site_dungeon_mount | 0 | 240 | 0 | 3 |
 | test_vault_interior_cut | 0 | 43 | 0 | 0 |
 
 **byhand_again_last** (rc=1, 103 s)
@@ -281,6 +286,26 @@ SUMMARY: 3/4 PASS, 1 FAIL
 ```
 ```
 
+**play_2seeds_a** (rc=0, 435 s)
+```
+SUMMARY: 15/15 PASS, 0 FAIL
+```
+
+**play_2seeds_b** (rc=0, 388 s)
+```
+SUMMARY: 14/14 PASS, 0 FAIL
+```
+
+**test_db_bots** (rc=0, 571 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL (531379 ms)
+```
+
+**test_site_presets** (rc=0, 315 s)
+```
+SUMMARY: 65/65 PASS, 0 FAIL, 276.0 s
+```
+
 **test_site_puzzles** (rc=0, 109 s)
 ```
 === 23 passed, 0 failed ===
@@ -288,6 +313,11 @@ SUMMARY: 3/4 PASS, 1 FAIL
 
 **test_tight_camera** (rc=0, 65 s)
 ```
+```
+
+**test_valley_site_dungeon_mount** (rc=0, 240 s)
+```
+SUMMARY: 23/23 PASS, 0 FAIL
 ```
 
 **test_vault_interior_cut** (rc=0, 43 s)
@@ -307,5 +337,9 @@ op_lint: 0 open operators. **test_near_things: 4 of 4 green. With `--plant=tube`
 **test_site_closed is done and green: 648 levels of all 25 kinds and the 17 hand-made ones, six seeds, no hole.** byhand_pure (PH0 to PH5): 17 of 17; the three scales with no way on (18e7a09f) are mended.
 
 **PH6, one more that is not finished: s5_site_2 (mine), pz0 counterweight_scales in L0R05.** Like last_shift it is a pair of scales; here the bot names no thing it could not get at. Both run once more (byhand_again_). Seeds 1 to 4, 6 and 7, tower_downward and widows_light are played to the end.
+
+**PH6 in all: 40 of 42 places played to the end.** The two that are not, last_shift and s5_site_2, fail again in the same way, so it is not chance; both at counterweight_scales. test_site_puzzles green.
+
+**Final.** Green: roofs, near things, puzzles, presets 65, mount 23, bots 21, play 29 (`--seeds 2`), camera, vault cut, op_lint. **Red: only PH6 at the two scales, last_shift and s5_site_2.**
 
 

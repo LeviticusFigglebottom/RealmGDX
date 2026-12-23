@@ -1,4 +1,4 @@
-# Result 1223_160845_worldgen (part, 4 to come, 16:36 UTC, by GT3)
+# Result 1223_160845_worldgen (final, 17:26 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5e8b96115; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 
@@ -24,7 +24,7 @@ FAIL borders change colour over >= 20 m, one in fifteen may be steeper, none und
 FAIL: 137 passed, 6 failed
 ```
 
-Suites whose names end in on_f115f6dc run on the branch's newer commit (1223_163523).
+Suites whose names end in on_f115f6dc or on_03c93834 run on the newer commits of the branch (1223_163523, 1223_172411, 1223_172447); a suite of this list that 1223_172411 or 1223_172447 repeats has its answer there, not here.
 
 3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_kept_ground
 
