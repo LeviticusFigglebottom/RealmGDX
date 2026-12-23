@@ -14,8 +14,10 @@
      "props": [["basket", -0.5, 0.2, 1]], "doc": "Still water, deep and brown. Pike lie under the lilies, and it freezes hard."},
     {"id": "quarry", "keeper": {"who": "The foreman", "hours": [6, 20], "look": {"role": "miner", "sex": "m"}, "holds": "hammer", "at": [-0.1, -1.4]}, "kind": "quarry", "near": "old_quarry", "offset": [3.5, 3.5], "reach_m": 2.8, "label": "The quarry face", "prompt": {"own": "Work the quarry face", "trade": "Buy a pick from the foreman", "shut": "Look over the quarry face"},
      "props": [["hammer", 0.4, 0.0, 0], ["crate", -0.8, 0.3, 1]], "doc": "A working face of the old quarry. Loose stone lies along its foot."},
-    {"id": "hunt", "keeper": {"who": "The warden", "hours": [6, 20], "look": {"role": "hunter", "sex": "f"}, "holds": "spear", "at": [1.0, -0.6]}, "kind": "hunt", "near": "prop:hunters_trailhead", "offset": [2.0, 1.5], "reach_m": 2.6, "label": "The hunting ground", "prompt": {"own": "Hunt the wood", "trade": "Buy a bow from the warden", "shut": "Look over the hunting ground"},
+    {"id": "hunt", "keeper": {"who": "The warden", "hours": [6, 20], "look": {"role": "hunter", "sex": "f"}, "holds": "spear", "at": [1.0, -0.6]}, "kind": "hunt", "near": "prop:hunters_trailhead", "offset": [0.8, 0.8], "reach_m": 3.2, "label": "The hunting ground", "prompt": {"own": "Hunt the wood", "trade": "Buy a bow from the warden", "shut": "Read the tracks at the spoor post"},
      "props": [["spear", 0.3, 0.0, 0]], "doc": "The edge of the wood the spoor post watches."},
+    {"id": "blind", "kind": "hunt", "near": "prop:hunters_blind", "offset": [0.4, 0.4], "reach_m": 3.2, "label": "The hunter's blind", "prompt": {"own": "Hunt from the blind", "shut": "Look out from the hunter's blind"},
+     "props": [], "doc": "Pine boughs woven into a wall, a bench behind it, and the wood going about its business in front."},
     {"id": "buyer", "keeper": {"who": "The buyer", "hours": [6, 20], "look": {"role": "merchant", "wealth": "wealthy", "sex": "f"}, "holds": "ledger", "at": [0.1, -1.35]}, "kind": "buyer", "near": "market_cross", "offset": [2.5, 2.5], "reach_m": 2.6, "label": "The produce buyer", "prompt": {"trade": "Sell your produce", "shut": "Look over the buyer's empty stand"},
      "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."}
   ],
@@ -23,7 +25,7 @@
     "doc": "What each work needs, who sells it, and its price. A bought tool is a thing in the pack (ItemLedger item `kit.<thing>`, items.json things): carried, it does the work; sold, lost or left in a chest, it does not.",
     "rod": {"name": "a hazel rod and a tin of worms", "price_cp": 12, "seller": "The miller's boy", "gear": "rod_worm", "thing": "fishing_rod"},
     "pick": {"name": "a quarry pick", "price_cp": 30, "seller": "The quarry's foreman", "thing": "quarry_pick"},
-    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow"},
+    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow", "gives": "wpn.ranged.shortbow", "doc": "Hers is a real shortbow, held in the hand and shot (ValleyHunt); any bow of his own does as well. An older save's kit.hunting_bow still counts for the two hours in the wood. She never sells it for less than a shop would pay for it that day (ValleyLand.tool_price)."},
     "hoe": {"name": "a hoe", "price_cp": 0, "seller": "The barn's farmer", "doc": "Comes with the strip."}
   },
   "field": {
@@ -54,7 +56,7 @@
     "night_mult": 0.5, "doc": "Two hours in the wood with a bow: a deer brings 1-2 of meat while the wood has game; every kill takes one, and the wood gets one back a day."
   },
   "stalk": {
-    "unseen_mult": 2.0, "wary_mult": 1.3, "bleed_s": 24.0, "bleed_hp_s": 1.4, "noise_m": 14.0, "reach_m": 2.4, "gone_days": 24, "parts_per_measure": 3,
+    "unseen_mult": 2.0, "wary_mult": 1.3, "bleed_s": 24.0, "bleed_hp_s": 1.4, "noise_m": 14.0, "tracks_m": 260.0, "reach_m": 2.4, "gone_days": 24, "parts_per_measure": 3,
     "beasts": {
       "deer": {"name": "deer", "model": "deer", "hp": 36, "r": 0.42, "tall": 1.25, "meat": [6, 9], "dress_min": 40, "game": true},
       "boar": {"name": "boar", "model": "boar", "hp": 52, "r": 0.42, "tall": 0.85, "meat": [6, 9], "dress_min": 40, "game": true},
@@ -166,6 +168,12 @@
     "fish_thin": "The fish are wary here today.",
     "quarry_need_pick": "The foreman sells picks to anyone who will work the face.",
     "quarry_out": "The loose stone is all taken. The face wants a day or two of weather before it gives more.",
+    "hunt_wood": "Spend two hours in the wood",
+    "hunt_wood_hint": "Or go after them yourself, bow in hand: walk softly, and shoot before they lift their heads",
+    "hunt_no_bow": "You have no bow. The warden sells them at the spoor post.",
+    "tracks": "The tracks",
+    "tracks_none": "Nothing fresh",
+    "tracks_v": "%s, %d paces to the %s",
     "stalk_hit": "The %s is hard hit. Follow it.",
     "stalk_down": "The %s is down.",
     "stalk_dress": "Dress the %s",

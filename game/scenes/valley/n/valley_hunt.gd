@@ -45,6 +45,23 @@ func herds() -> WildlifeHerds:
 	return w as WildlifeHerds if w is WildlifeHerds and is_instance_valid(w) else null
 
 
+## What the tracks say at `from`: the nearest herd of each kind of game, how far and which way.
+func tracks(from: Vector3) -> String:
+	var w := herds()
+	var said: Array[String] = []
+	if w != null and from.is_finite():
+		for species: String in ["deer", "boar"]:
+			var a := w.nearest(species, from)
+			if a == null:
+				continue
+			var d := a.pos - Vector2(from.x, from.z)
+			if d.length() > float(cfg()["tracks_m"]):
+				continue
+			var deg := int(round(rad_to_deg(atan2(d.x, -d.y))))
+			said.append(ValleyLand.line("tracks_v") % [String(kind(species)["name"]), int(round(d.length() / 7.5)) * 10, ValleyActivityStations.compass_word(posmod(deg, 360))])
+	return "; ".join(said) if not said.is_empty() else ValleyLand.line("tracks_none")
+
+
 # ------------------------------------------------------------------ the rules (pure)
 
 ## Where a shot's step from `from` to `to` first comes within `r` of a beast standing at `foot`, `tall` metres high:

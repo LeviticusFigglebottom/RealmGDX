@@ -8,6 +8,8 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   HU04 GONE     F5 and F9: the beasts killed do not stand there again; when their days are over they do
 ##   HU05 SMALL    three rabbits fill one measure
 ##   HU06 OTHERS   the rest of the herd takes fright; a songbird is no game
+##   HU07 BOW      the spoor post reads the tracks to the nearest herd and sells a bow that can be shot, never cheaper than a shop pays
+##   HU08 ONE      the blind opens the same card; neither place has another
 ##   WK06 ERRORS   0 script errors
 ## Planted (N_HUNT_PLANT=air): the beasts are air to an arrow, as they were: HU02 must go red.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_hunt_e2e.gd
@@ -89,6 +91,32 @@ func _run() -> void:
 	await _frames(30)
 	var w := land.hunt.herds()
 	var deer := _beast("deer")
+	v.session.surfaces.credit_coin(sl, 300)           # code: this is no test of the purse
+	await sleep()
+	var opened := await open("hunt")
+	var ask := land.tool_price("bow")
+	var fact := ""
+	for f: Dictionary in land.card_spec(sl, "hunt")["facts"]:
+		if String(f["k"]) == ValleyLand.line("tracks"):
+			fact = String(f["v"])
+	var c0 := purse()
+	var had := land.has_tool(sl, "bow")
+	await pick("buy:bow")
+	var it := land.tool_item(sl, "bow")
+	var paid := c0 - purse()
+	await leave()
+	var hand := PlayerGear.of(v.session, sl).equip(int(it.item_id)) if it != null else {}
+	var trade := ItemTrade.SHOP_PAYS * float(GearCatalog.price_cp(it)) * float(v.session.surfaces.market["price_mult_bp"].get(&"tools_weapons", 10000)) / 10000.0
+	var near := w.nearest("deer", land.place_pos("hunt"))
+	var say := ValleyActivityStations.compass_word(int(round(rad_to_deg(atan2(near.pos.x - land.place_pos("hunt").x, land.place_pos("hunt").z - near.pos.y))))) if near != null else "-"
+	_ok("HU07", "the spoor post reads the tracks to the nearest deer and sells a bow that is a bow: into the hand it goes, and no shop pays what it cost", opened and not had and it != null and it.base_id.begins_with("wpn.ranged.") and paid == ask and float(paid) > trade
+		and bool(hand.get("ok", false)) and fact.contains("deer") and fact.contains(say), "%s for %d, a shop gives %.0f; tracks: %s" % [it.display_name if it != null else "", paid, trade, fact])
+	var blind := await open("blind")
+	var same := offered("hunt")
+	await leave()
+	var other := ValleyEconomyBinding.REHOSTS.filter(func(r0: Dictionary) -> bool: return String(r0["id"]) in ["hunters_trailhead", "wildlife_tracking_blind"])
+	_ok("HU08", "the blind opens the same card, and neither place has a second one", blind and same and other.is_empty())
+	deer = _beast("deer")
 	var n0 := w.animals.size() if w != null else 0
 	var fright0 := w.flee_events
 	var stock0 := land.stock("hunt")

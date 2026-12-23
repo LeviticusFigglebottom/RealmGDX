@@ -357,8 +357,9 @@ func tool_item(slot: int, tool_id: String) -> ItemModel:
 	var thing := String(tool_row(tool_id).get("thing", ""))
 	if thing == "" or not _ledger_on(slot):
 		return null
+	var arm := "wpn.ranged." if tool_id == "bow" else ""      # any bow of his own does
 	for it: ItemModel in _ledger().list_items(slot):
-		if it.base_id == "kit." + thing:
+		if it.base_id == "kit." + thing or (arm != "" and it.base_id.begins_with(arm) and it.base_id != "wpn.ranged.sling"):
 			return it
 	return null
 
@@ -372,10 +373,27 @@ func _mint_tool(slot: int, tool_id: String) -> bool:
 	var led := _ledger()
 	var g := PlayerGear.of(s, slot)
 	var ctx := GearMaker.context(s, int(led.slot_state(slot).get("person_id", 0)), "poor", posmod(_tick_now(), 100000))
-	var it := GearMaker.make(led.data, "kit." + thing, ctx)
+	var it := GearMaker.make(led.data, String(tool_row(tool_id).get("gives", "kit." + thing)), ctx)
 	if it == null or g == null:
 		return false
 	return bool(g.take_new(it, false).get("ok", false))
+
+
+## What the seller asks for a tool today: the data's price, but for a real arm never less than a shop pays for it (bought
+## here and sold there it must not bring a copper).
+func tool_price(tool_id: String) -> int:
+	var row := tool_row(tool_id)
+	var ask := int(row.get("price_cp", 10))
+	var s := _session()
+	if not row.has("gives") or s == null or not _ledger_on(_slot()):
+		return ask
+	if not _tool_worth.has(tool_id):
+		var it := GearMaker.make(_ledger().data, String(row["gives"]), GearMaker.context(s, 0, "poor", 0))
+		_tool_worth[tool_id] = GearCatalog.price_cp(it)
+	return maxi(ask, ceili(float(_tool_worth[tool_id]) * ItemTrade.SHOP_PAYS * float(s.surfaces.market.get("price_mult_bp", {}).get(&"tools_weapons", BP)) / float(BP)) + 1)
+
+
+var _tool_worth: Dictionary = {}
 
 
 func rented(slot: int) -> bool:
@@ -1574,11 +1592,16 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			facts.append({"k": "Game in the wood", "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})
 			if not has_tool(slot, "bow"):
 				var tb := tool_row("bow")
+				var bow_cp := tool_price("bow")
 				body = line("hunt_need_bow")
-				choices.append({"id": "buy:bow", "text": "Buy %s (%d)" % [String(tb.get("name", "a bow")), int(tb.get("price_cp", 45))],
-					"enabled": purse >= int(tb.get("price_cp", 45)), "hint": String(tb.get("seller", ""))})
+				if _keeper_row(place_id).is_empty():
+					choices.append({"id": "none", "text": line("hunt_wood"), "enabled": false, "hint": line("hunt_no_bow")})
+				else:
+					choices.append({"id": "buy:bow", "text": "Buy %s (%d)" % [String(tb.get("name", "a bow")), bow_cp],
+						"enabled": purse >= bow_cp, "hint": String(tb.get("seller", ""))})
 			else:
-				choices.append({"id": "hunt", "text": "Hunt the wood", "enabled": true, "hint": "The deer feed at dawn and dusk"})
+				choices.append({"id": "hunt", "text": line("hunt_wood"), "enabled": true, "hint": line("hunt_wood_hint")})
+			facts.append({"k": line("tracks"), "v": hunt.tracks(place_pos(place_id))})
 		"pen":
 			var pc := cfg("pen")
 			var hens := int(rec["hens"])
@@ -1820,7 +1843,7 @@ func _buy(slot: int, what: String) -> Dictionary:
 		return {"ok": false, "line": ""}
 	if has_tool(slot, what):
 		return {"ok": false, "line": "You have one already."}
-	var price := int(tr.get("price_cp", 10))
+	var price := tool_price(what)
 	if not _pay(slot, price):
 		return {"ok": false, "line": line("short") % [_purse(slot), price]}
 	if not _mint_tool(slot, what):

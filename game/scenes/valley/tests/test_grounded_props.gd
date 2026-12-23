@@ -171,6 +171,8 @@ func _close_all(sc: LivingValley) -> void:
 	sc.action_close_activity_station(false)
 	sc.action_close_wilderness_site(false)
 	sc.action_close_road_encounter(false)
+	if ValleyLand.of(sc).card_open():
+		ValleyLand.of(sc).card().dismiss()
 	ValleyCraftStations.of(sc).close()   # cloud W craft
 	await _frames(1)
 
@@ -208,10 +210,12 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 				is_open = sc.is_wilderness_site_open()
 			"encounter":
 				is_open = sc.is_road_encounter_open()
+			"land":    # the hunting ground is one trade with one card (ValleyLand), at the spoor post and at the blind
+				is_open = ValleyLand.of(sc).card_open() and String((ValleyLand.of(sc).places.get(ValleyLand.of(sc)._card_place, {}) as Dictionary).get("kind", "")) == "hunt"
 			"craft":   # cloud W craft: the crafting card
 				is_open = ValleyCraftStations.of(sc).is_open() and ValleyCraftStations.of(sc).open_station == mech
 		var rh := ValleyEconomyBinding.of(sc).nearest_rehost(stand)
-		var right := String(rh.get("id", "")) == mech
+		var right := String(rh.get("id", "")) == mech or String(rec["kind"]) == "land"
 		if is_open and right:
 			opened += 1
 		_ok("OPEN", "%s opens from %s (stood %.1f m from it, pressed interact)" % [mech, String(rec["prop"]), reach], is_open and right,
