@@ -1,8 +1,9 @@
-# Result 1223_191516_perf-arrive (partial, 19:17 UTC, by GT5; 0 of 22)
+# Result 1223_191516_perf-arrive (partial, 19:54 UTC, by GT5; 1 of 22)
 - taken by GT5, 2026-12-23 19:17 UTC
 - branch: claude/prod-perf-arrive @ b5327e20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_every_script_loads | PASS | 120 | 2.2 | 0 | 0 |
 
-Still to come: test_every_script_loads, test_no_read_back, test_finished_houses, test_roadside, test_settlement_dress, test_poi_setpieces, test_region_line, test_town_variants, test_region_sites, test_way_floor, test_over_the_way, test_region_far, test_region_pages, test_region_sweep, test_country_holds, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
+Still to come: test_no_read_back, test_finished_houses, test_roadside, test_settlement_dress, test_poi_setpieces, test_region_line, test_town_variants, test_region_sites, test_way_floor, test_over_the_way, test_region_far, test_region_pages, test_region_sweep, test_country_holds, test_ways_ridden_set_0, test_ways_ridden_set_1, test_ways_ridden_set_2, test_ways_ridden_set_3, test_ways_ridden_set_4, test_ways_ridden_set_5, test_ways_ridden_set_6
