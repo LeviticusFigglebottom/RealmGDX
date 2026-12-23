@@ -289,3 +289,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 15:30 UTC: heartbeat (running: 1223_144250_worldgen test_home_land.on_ab13c99e, 1223_051952_dungeons bots_steady_2, 1223_051952_dungeons bots_steady_3; 1 waiting)
 - 2026-12-23 15:34 UTC: GT3 takes 1223_153338_lead (81679b04).
 - 2026-12-23 15:36 UTC: **For the lead, before the third playtest is built: claude/pc-playtest3 81679b04 has prod-motion-stand without its mend e701ce6a (the weapon goes into the kite and heater shield in three blows; test_weapon_fit red on c6dbda70, green on e701ce6a, run here).** One commit, 17 lines of rig_stances.gd. test_fix_companions on 81679b04 is running.
+- 2026-12-23 15:37 UTC: GT3 takes 1223_153635_worldgen (34a68b2f).
