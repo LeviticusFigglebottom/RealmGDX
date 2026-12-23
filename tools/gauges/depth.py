@@ -51,14 +51,17 @@ MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/c
                   r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
                   r"((^|/|_)tick(_i64)?|/day|_day|_days?_left|/date|/ms)$|persons/\d+/wealth")
 # Records: what happened is written down. Alone they are not a change that lasts.
-RECORD = re.compile(r"town_life/(biz/[^/]+/(done/|serial$)|parts/own/(serial|v)$)|rumours/told/|journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
+RECORD = re.compile(r"town_life/(biz/[^/]+/(done/|serial$)|parts/own/(serial|v)$)|rumours/told/|road_life/met/[^/]+/did|"
+                    r"wild_places/(hunts|used|boons)/|_log(/|$)|journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
                     r"met_by|_by_encounter|investigation_notes|rest_count|skill_book/log|store/(events|info)/|people/log|dialogue/memor|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
 # Owner of a changed row, first match wins.
 OWNERS = [
     ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/coin|realm_collectors/slot|ledger/coin"),
-    ("crime and law", r"valley_law|crime_page|warrant|bounty|crim_|/court|valley_court|infamy"),
+    ("crime and law", r"valley_law|crime_page|warrant|bounty|crim_|/court|valley_court|infamy|sub_sims/stealth"),
     ("skills", r"sub_sims/combat|activity_stations_state/slots"),                   # practice at the ring, the stables and the trail
     ("home and land owned", r"property_deeds|valley_homes|homestead|manor|estate|stash"),
+    ("buildings and ground", r"structure_states|voxel_hashes"),
+    ("nature", r"farming_fishing"),
     ("quests and stories", r"^QDIR|quest|map_pins|valley_board|errand|stories|villains"),
     ("family", r"family|spouse|heir|/pets"),
     ("companions and band", r"war_band|warband|companion|retinue|sellsword|/party/"),
@@ -204,10 +207,16 @@ class Reader:
         """The changed rows that count, without the records."""
         return {k: v for k, v in self.kept(diff).items() if not RECORD.search(k)}
 
+    def past(self, when):
+        """A tick, or a day (the world is some thousand days old), before the end of the week."""
+        n = int(when) if re.fullmatch(r"\d+", str(when)) else 0
+        return 0 < n <= (self.end if n > 100000 else self.end // 1440)
+
     def week(self, diff):
         """The same a week later, without what is written down but over: a blessing whose hour has passed, a rumour that has faded."""
         over = {k.rsplit("/", 1)[0] + "/" for k, v in (diff or {}).items()
-                if k.endswith("/until") and re.fullmatch(r"\d+", str(v[1])) and int(v[1]) <= self.end or k.endswith("/state") and v[1] == "faded"}
+                if k.endswith("/until") and self.past(v[1]) or k.endswith("/state") and v[1] == "faded"}
+        over |= {k for k, v in (diff or {}).items() if k.endswith("_until") and self.past(v[1])}
         return {k: v for k, v in self.world(diff).items() if k.rsplit("/", 1)[0] + "/" not in over and not any(k.startswith(o) for o in over)}
 
 
@@ -300,6 +309,11 @@ def tables(runs):
         if key not in seen:
             seen.add(key)
             uniq.append(m)
+    leafed = collections.Counter()                          # a page's buttons that only turn it or mark a line are no choices
+    for m in uniq:
+        for c in [c for c in m["choices"] if c["id"].startswith("page:") and not c["now"]]:
+            leafed[m["point"][5:]] += 1
+            m["choices"].remove(c)
     dis = disrupted([r for tag, rows in runs.items() if walk_of(tag) == "variants" for r in rows])
     out = ["| System | Moments with a choice | Choices tried | Real decisions (two or more different results) | Take it or leave it | Still different after a week | ... beyond purse, pack, shop and practice | Other systems touched | Interrupted by | Put right |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -327,7 +341,8 @@ def tables(runs):
     out += ["", "Not measured:", ""]
     for s in missing:
         out.append(f"- {s}: {WHY_NOT.get(s, 'no point of the walk opened a choice of it')}.")
-    dead = [(m, c) for m in uniq for c in m["choices"] if not c["now"]]
+    opens = {(m["point"], tuple(m["at"])[:n]) for m in uniq for n in range(1, len(m["at"]) + 1)}
+    dead = [(m, c) for m in uniq for c in m["choices"] if not c["now"] and (m["point"], (*m["at"], c["id"])) not in opens]
     gone = [(m, c) for m in uniq for c in m["choices"] if c["now"] and not c["week"]]
     alike = []
     for m in uniq:
@@ -337,14 +352,21 @@ def tables(runs):
                 g[result(c["week"])].append(c["id"])
         alike += [(m, v) for k, v in g.items() if len(v) > 1 and k]
     unreached = sorted({r["point"] + (f" ({r['why']})" if r.get("why") else "") for rows in runs.values() for r in rows if r["kind"] == "point" and not r["reached"]})
-    lost = [r for rows in runs.values() for r in rows if r["kind"] == "choice" and (not r.get("pressed") or r.get("left_valley"))]
+    lost, pages = [], collections.Counter()
+    for r in [r for rows in runs.values() for r in rows if r["kind"] == "choice" and (not r.get("pressed") or r.get("left_valley"))]:
+        if r["choice"].startswith("page:"):
+            pages[r["point"][5:]] += 1
+        else:
+            lost.append(r)
     twins = sorted({p for rows in runs.values() for r in rows if r["kind"] == "ids" for p in r["alike"]})
     lab = lambda m, c="": f"{m['point']}" + (" > " + " > ".join(m["at"]) if m["at"] else "") + (f" > {c}" if c else "")
-    out += ["", f"Choices that changed nothing at all, pages and words apart ({len(dead)}):", "", ", ".join(f"`{lab(m, c['id'])}`" for m, c in dead) or "none",
+    out += ["", "Buttons on the hub's pages that only turned a page or marked a line, not counted above: " + (", ".join(f"{k} {v}" for k, v in sorted(leafed.items())) or "none") + ".",
+            "", f"Choices that changed nothing that lasts beyond the word on the card: a refusal, an answer, a setting ({len(dead)}):", "", ", ".join(f"`{lab(m, c['id'])}`" for m, c in dead) or "none",
             "", f"Choices that changed something, of which nothing was left after a week ({len(gone)}):", "", ", ".join(f"`{lab(m, c['id'])}`" for m, c in gone) or "none",
             "", f"Choices with the same world a week later ({len(alike)} groups):", "", "; ".join(f"`{lab(m)}`: {', '.join(v)}" for m, v in alike) or "none",
             "", f"Points the walk could not open ({len(unreached)}): " + (", ".join(f"`{u}`" for u in unreached) or "none") + ".",
-            "", f"Choices seen that could not be measured ({len(lost)}): " + (", ".join(f"`{lab(r, r['choice'])}` ({'left the valley' if r.get('left_valley') else 'not there on the second visit'})" for r in lost) or "none") + ".",
+            "", f"Choices seen that could not be measured ({len(lost)}): " + (", ".join(f"`{lab(r, r['choice'])}` ({'left the valley' if r.get('left_valley') else 'not there on the second visit'})" for r in lost) or "none") + ". "
+            "On the hub's pages, which open again where they were left: " + (", ".join(f"{k} {v} buttons" for k, v in sorted(pages.items())) or "none") + ".",
             "", f"Points left out as the same card with another face ({len(twins)}): " + (", ".join(f"`{t}`" for t in twins) or "none") + "."]
     return "\n".join(out), uniq
 
@@ -446,8 +468,8 @@ def self_test(folder, with_godot=True):
             "halves of two different walks": {"t.1": [quiet, ids, at[0], at[1], end], "t.2": [quiet, dict(ids, all=["a"]), end]}}.items():
         said(len(faults(runs)) == 1, f"{what}: {faults(runs)}")
     blessed = {"kind": "choice", "point": "x", "at": [], "title": "x", "choice": "pray", "pressed": True, "now": {"T/blessed/label": [None, "Blessed"]},
-               "week": {"T/blessed/label": [None, "Blessed"], "T/blessed/until": [None, "50"], "T/ill/label": [None, "Ill"], "T/ill/until": [None, "99999"]}}
-    said(set(moments([dict(quiet, tick=0), blessed])[0]["choices"][0]["week"]) == {"T/ill/label", "T/ill/until"}, "a blessing that is over does not last the week, one that is not does")
+               "week": {"T/blessed/label": [None, "Blessed"], "T/blessed/until": [None, "2875160"], "T/ill/label": [None, "Ill"], "T/ill/until": [None, "2975140"]}}
+    said(set(moments([dict(quiet, tick=2875140), blessed])[0]["choices"][0]["week"]) == {"T/ill/label", "T/ill/until"}, "a blessing that is over does not last the week, one that is not does")
     half = [quiet, ids, at[0], {"kind": "choice", "point": "a"}, at[1], {"kind": "choice", "point": "b"}]
     said([r["point"] for r in whole_points(half) if "point" in r] == ["a", "a"], "a killed run loses the point it was at, no other")
     said(any("no other finished" in f for f in faults({"t.1": whole_points(half)})), "a killed run that nobody finished is a fault")

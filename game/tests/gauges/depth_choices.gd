@@ -81,18 +81,18 @@ func save_as(name: String) -> String:
 
 ## The quick load without raising the same town again (that alone takes half a minute). When the choice took the player to
 ## another town or below ground, the whole quick load runs. The save it gives back is checked against the start's.
-func restore(path: String) -> void:
+func restore(path: String, anew := false) -> void:
 	var t0 := Time.get_ticks_msec()
-	await _restore(path)
+	await _restore(path, anew)
 	spent.restore += Time.get_ticks_msec() - t0
 
 
-func _restore(path: String) -> void:
+func _restore(path: String, anew: bool) -> void:
 	await p.close_all()
 	if launcher_left():
 		await boot()
 	var same_place := int(v._hamlet_idx) == base_hamlet and not bool(v._in_dungeon)
-	if not same_place:
+	if anew or not same_place:
 		DirAccess.copy_absolute(path, v.quick_save_path())
 		v.action_quick_load(true)
 	else:
@@ -460,8 +460,11 @@ func explore(id: String) -> void:
 		for c: String in to_try(m.offers):
 			var path: Array = (m.path as Array) + [c]
 			var ok := false
-			for _try in 3:                # what moves (a cart, a walker) may be out of reach for once
-				await restore(base_path)
+			for n in 3:                   # what moves (a cart, a walker) may be out of reach: the last time the town is raised anew
+				await restore(base_path, n == 2)
+				if n == 2 and not diff(base_snap, snap()).is_empty():
+					print("DEPTH the town raised anew for %s is not the start" % id)
+					break
 				ok = await walk(id, path)
 				if ok:
 					break
