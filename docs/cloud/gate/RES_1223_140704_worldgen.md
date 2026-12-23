@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 11 to come, 14:16 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 11 to come, 14:17 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -7,12 +7,17 @@ op_lint green, test_settlement_people green.
 **test_region_lands, medium, 40 seeds, two red rows:** the old one, tundra with 0.56 of its country (frozen, seed 22), and one that ecc5410d did not have: a warm world with only 6 lands (7 wanted; 8.4 on the mean). It came after ecc5410d, most likely with c2b7f20c, by whose rule "a world with room for every land does without one or two". The squares are written out: no pow() in the planner any more.
 **test_region_plan: only the three RGN-D3 digests differ; RGN-H1 is green again.** Values below, a second run follows.
 
-7 pass, 4 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
+**test_home_land_climate PASS, the frozen mill's bay has its ice. But plant=thin PASSES too, and it must fail:** every line of the two runs is the same, the count of places that bear among them. The plant shifts only the first ice box by 40 m, and that box seems not to lie in the patch the test looks at. A scratch copy that shifts all boxes follows, to see whether the row can bite at all.
+**test_region_lands huge, 40 seeds: PASS. test_land_of: PASS.**
+**test_settlement_actors: the three known rows, nobody walks from 07:00 to 08:00 in seeds 1 and 4;** the duty branch's 3a37f108 says it mends that (1223_140739).
+
+7 pass, 5 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | land_lint | PASS | 4 | 0 | 1 |
 | op_lint | PASS | 83 | 1.2 | 0 |
+| test_biome_looks | **red** | 91 | 1.9 | 3 |
 | test_home_land_climate | PASS | 405 | 3.3 | 3 |
 | test_home_land_climate_plant_thin | PASS | 408 | 3.3 | 3 |
 | test_land_of | PASS | 32 | 2.1 | 3 |
@@ -22,6 +27,13 @@ op_lint green, test_settlement_people green.
 | test_settlement_actors | **red** | 72 | 1.9 | 3 |
 | test_settlement_people | PASS | 75 | 1.9 | 3 |
 | theme_lint | **red** | 5 | 0.0 | 2 |
+
+test_biome_looks:
+```
+FAIL border fen/deepwood: near monotone (worst step back 84 %)
+FAIL border mixed_forest/witchwood: the colour changes over >= 20 m (13 m)
+FAIL: 29 passed, 2 failed
+```
 
 test_region_lands_seeds_40_sizes_medium:
 ```
