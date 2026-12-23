@@ -108,3 +108,25 @@ the same look; down the barrow with E and up again; Esc, "Return to Title", "Con
 
 So on that tree the barrow did not follow the world: its builder (`ValleyWorld._start_dungeon_prefetch`) read none of `dungeon.depth`, `dungeon.set_pieces` or
 `monsters.undead`. Since 0d0bb6cb2 its people follow the world, and its halls stay the same on purpose.
+
+# Pass 3: the first evening and the night, `claude/cloud-pr-barrow` 0d0bb6cb2
+
+Asked with QA's `qa/WORLDS_1.md` in mind (grade D): does a newcomer who reads no board and compares no prices know on the first evening which world he
+chose? Three days each, with one night outside the walls (20:00 to 23:30, the deepwood trail out and back). One run a world, seed 11, 0 script errors.
+
+| | Dark Age | The Old Empire | Shattered Provinces |
+|---|---|---|---|
+| The first strangers, unasked | "What walks out there is hungry"; "There are more dens than farms now" | "My grandfather said the Empire of Caeliabrook would last for ever. He said it less often towards the end"; "Nothing out there that a good dog can't smell" | "War. Yvain of Ithilholt decides, and we pay"; "There's a war on with the Duchy of Varenwick" |
+| The night: metres walked | 1,121 | 1,113 | 1,099 |
+| health lost | 14 | 13 | 16 |
+| fights | 1, the wolf den | 1, the wolf den | 1, the wolf den |
+| strangers and scenes met | a caravaneer, wolves on a kill, hunters after werewolves | a carter with a broken wheel | three caravaneers, five refugees |
+| Verdict on the first evening | Told apart | Told apart | Told apart |
+
+**Yes by talk, no by danger.** The people now tell him where he is before the first bed. The night differs in who is met, not in what it costs: in all three the health
+goes in the same fight at the same den. One run each, so the few points between them say nothing. A Dark Age's dark is not yet hungry.
+
+- The arrival card holds a sentence of the world also for a chosen way to begin; read by the player in the Provinces ("There is a war on. You met more carts leaving than
+  coming..."). The two other runs were played before the driver asked for the card.
+- The Provinces keep their promise but for "work for any sword": in three days the board offers wolves, a quarrel and debts, and nothing for the war.
+- Slips: "Morning. If it is still morning" at 20:13 (mended since); "There's war on the wind" when it has already come.
