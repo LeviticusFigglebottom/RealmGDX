@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial (part, 33 to come, by GT6)
+# Result 1223_053618_one-trial (part, 32 to come, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **4 pass, 0 red, 33 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
+- **5 pass, 0 red, 32 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks
 
 Names that are not on the branch, and what was run for them: test_released_formats = test_save_released_formats; test_flagon_night = test_flagon_night_counts; test_realm_travel = test_wave9_realm_travel; **test_wide_bodies is not on this branch (claude/prod-wide-bodies is not merged)**: on that branch it is green (1223_045124). op_lint runs alone and inside data_tools.
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
@@ -12,4 +12,5 @@ op_lint, overhaul (report only: rig_scale and road_vignettes PASS; gear_clearanc
 | overhaul | pass | 10 | 0 |
 | caches | pass | 84 | 0 |
 | test_launcher --fixed-fps 60 | pass | 174 | 0 |
+| test_leaving_asks | pass | 244 | 0 |
 
