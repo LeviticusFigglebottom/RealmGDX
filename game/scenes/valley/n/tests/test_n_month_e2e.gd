@@ -10,11 +10,16 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   MO04 BOUNDED   the last ten days' work earns no more than the first ten's by a quarter (with two paid hands by half, their wages taken off), and at least MONTH_KEEP of it
 ##   MO05 SHOP      a shop of his own opened and paid something into its till
 ##   MO06 ORDERS    he keeps at least three promises to neighbours who asked for something by name
+##   MO08 SHARE     from the stall on he puts coin on the cart that goes round the hamlets, and some of it comes home
+##   MO09 MORNING   "on day 30, does he still have a reason to get up?": on at least MORNINGS_MIN of the last ten days
+##                  somebody or something waits for him (a neighbour's order open, his cart, a wage due, news of his hands),
+##                  besides the day's work
 ##   WK06 ERRORS    0 script errors
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_month_e2e.gd (N_DAYS=30)
 
 const STEP_MAX_DAYS := 7
 const MONTH_KEEP := 0.4
+const MORNINGS_MIN := 7
 const HANDS_TOP := 1.5       # with a hand on the land and one at the stall, each paid: half again his own work, not more
 const LADDER_FURNISH: Array[String] = ["bed", "hearth", "chest", "shelves", "workbench"]
 
@@ -128,6 +133,10 @@ func _wishes() -> void:
 					_step("a produce stall of his own", 0)
 
 
+var share_out := 0
+var share_in := 0
+var waits: Array = []          # [day, what waits for him this morning]
+var heard_hands := 0
 var wages := 0
 var late_wages := 0
 var shed_goods := 0
@@ -152,6 +161,45 @@ func _hands() -> void:
 			var paid := int(hd.choose(sl, "pay:" + String(h["key"])).get("paid", 0))
 			wages += paid
 			late_wages += paid if day_no > 20 else 0
+
+
+## The loader's stand by day: what came home is taken, and a new share goes on while the purse can spare it (N_HANDS=0: not).
+func _cart() -> void:
+	if OS.get_environment("N_HANDS") == "0" or hs.phase(v.local_slot) != "home" or hs.business(v.local_slot).is_empty() or hour() >= 19.0:
+		return
+	if not await open("carter"):
+		return
+	var c0 := purse()
+	if offered("share:valley:collect"):
+		await pick("share:valley:collect")
+		share_in += purse() - c0
+		_news("the cart came home with %d" % (purse() - c0))
+	c0 = purse()
+	for c: Dictionary in land.card_choices.duplicate():
+		if String(c["id"]).begins_with("share:valley:coin:") and bool(c.get("enabled", true)) and c0 > 400:
+			await pick(String(c["id"]))
+			share_out += c0 - purse()
+			_news("%d of his on the cart" % (c0 - purse()))
+			break
+	await leave()
+
+
+func _news(what: String) -> void:
+	waits.append([day_no, what])
+
+
+## What waits for him this morning besides the work (his own records, as the cards and toasts told them).
+func _what_waits() -> void:
+	var rec := land._ensure_slot(v.local_slot)
+	var o: Dictionary = rec.get("order", {})
+	if not o.is_empty():
+		_news("%s of %s" % ["a promise to keep" if int(o["taken"]) == 1 else "a wish", String(ValleyOrders.kind(String(o["id"]))["who"])])
+	for h: Dictionary in land.hands.rec_of(v.local_slot)["list"]:
+		if int(h["since"]) >= 7:
+			_news("%s's wage" % String(h["key"]))
+	if land.hands.log_lines.size() > heard_hands:
+		_news(land.hands.log_lines[-1])
+	heard_hands = land.hands.log_lines.size()
 
 
 ## In the morning, while folk sit on the bench: one for the land, one for the stall.
@@ -246,6 +294,7 @@ func _run() -> void:
 		var c0 := purse()
 		await _answer_morning()
 		await drink()
+		_what_waits()
 		await _hire()
 		var h0 := hour()
 		if not land.has_tool(v.local_slot, "rod"):
@@ -267,6 +316,7 @@ func _run() -> void:
 		var h1 := hour()
 		if h1 - h0 < 0.5:
 			print("      idle day %d: modal %s, pick %s, prompt '%s', hero %s down %s, dungeon %s, foes %s, mounted %s" % [day_no, v._is_any_modal_open(), str(v.key_use().get("pick", {})), v.interact_prompt(), str(v.player_actor.global_position.round()), v.player_actor.is_down(), v._in_dungeon, ValleyRest.fight_refusal(v, v.local_slot), ValleyMounts.of(v).is_mounted(v.local_slot)])
+		await _cart()
 		var inc := await sell_all()
 		earned.append(inc)
 		await _wishes()
@@ -299,6 +349,14 @@ func _run() -> void:
 	print("  hands: %s %s; wages %d, %d measures from the shed; told: %s" % [str(hired), str(brought), wages, shed_goods, " | ".join(land.hands.log_lines)])
 	if OS.get_environment("N_HANDS") != "0":
 		_ok("MO07", "a hand for the land and one for the stall, paid on the day, still with him at the end; each brings in something every week", hired.size() >= 2 and wages > 0 and brought.size() >= 2 and brought.values().all(func(x: int) -> bool: return x >= 3) and (land.hands.rec_of(v.local_slot)["list"] as Array).size() >= 2, "%s, wages %d" % [str(brought), wages])
+	var late := {}
+	for w: Array in waits:
+		if int(w[0]) > days - 10:
+			late[int(w[0])] = (late.get(int(w[0]), []) as Array) + [String(w[1])]
+	print("  the last ten mornings: %s" % str(late))
+	if OS.get_environment("N_HANDS") != "0":
+		_ok("MO08", "he has a share in the cart, and some of it came home", share_out > 0 and share_in > 0, "%d out, %d home" % [share_out, share_in])
+		_ok("MO09", "on most of the last mornings something waits for him besides the work", late.size() >= MORNINGS_MIN, "%d of 10" % late.size())
 	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
 	print("test_n_month_e2e: %d passed, %d failed" % [_passed, _failed])
 	await LJ.finish(self, j)

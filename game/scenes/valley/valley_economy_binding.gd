@@ -37,9 +37,9 @@ const REHOSTS: Array[Dictionary] = [
 	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "the drill ring's tilting pell", "prompt": "Practise at the pell"},
 	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "the guild's practice strongbox", "prompt": "Try the practice strongbox"},
 	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table", "prompt": "Study the map table: the band, decrees and plots"},
-	# The hunter's spoor post and the hunter's blind are not here: they are ValleyLand's hunting ground (kind "hunt"), one
-	# trade with one card, which also reads the tracks (ledger G150: four entries for one trade).
+	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "the hunter's spoor post", "prompt": "Read the spoor post"},
 	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "the herbalist's beds", "prompt": "Tend the herb beds"},
+	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind", "prompt": "Watch from the hunter's blind"},
 	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "the road watch's checkpoint", "prompt": "Speak with the road watch"},
 	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "the minstrel's stool", "prompt": "Hear the minstrel"},
 	# polish-r4: the five waystones (ValleyPillarHub) on their standing stones (ValleyWaystoneStones, anchor
