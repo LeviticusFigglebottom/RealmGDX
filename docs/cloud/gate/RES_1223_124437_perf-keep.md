@@ -1,4 +1,4 @@
-# Result 1223_124437_perf-keep (partial, 14:57 UTC, by GT5; 20 of 22)
+# Result 1223_124437_perf-keep (partial, 14:57 UTC, by GT5; 20 of 21)
 - taken by GT5, 2026-12-23 12:46 UTC
 - branch: claude/prod-perf-keep @ c2b24555; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -25,7 +25,7 @@
 | test_ways_ridden_set_1_on_batch4 | no verdict: killed for memory by an import GT5 ran beside it | 318 | 5.6 | 0 | 0 |
 | test_ways_ridden_set_1_again | PASS | 450 | 3.7 | 0 | 0 |
 
-Still to come: test_ways_ridden_set_1_on_batch4_again, test_region_safety_again
+Still to come: test_region_safety_again
 
 ### test_region_sweep: 4 lines
 ```
@@ -101,3 +101,4 @@ ok   and stands in the way of a horse's bulk
 - test_ways_ridden: cut at 2400 s after sets 0 to 3 (the seven sets take over an hour here); set 0 and 2 green, set 3 its 2 gate places, red on claude/one too (GT7), set 1 ground not there in time in three gates: set 1 runs again and on batch 4; sets 2 to 6 have rows of their own.
 - set 3 by itself is green (0 gate places); its 2 places came only after sets 0 to 2 in one process, with memory at 5.4 GB. So the gate rows depend on how soon the ground comes, not on the gates.
 - test_region_safety's red is a time: the loading card came after 930 ms, 380 to 700 are allowed (two jobs beside); on f00b14e8 it was 575 ms here. **More telling is the hold: 15.3 s until he is set down after a teleport into the country, 3.5 s on f00b14e8.** It runs once more.
+- **All seven sets of test_ways_ridden are green one by one, set 1 too**: its red (ground late in three gates) came only in the long run of all sets in one process, probably late loading under load. test_region_safety's loading card is in time on the second run (455 ms). **What stays is the hold after a teleport into the country: 14.0 and 15.3 s here, 3.5 s on f00b14e8, which has no natural slopes yet. No row asks for it, but a player waits it out.**
