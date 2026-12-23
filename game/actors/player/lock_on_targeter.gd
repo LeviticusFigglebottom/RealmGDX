@@ -15,6 +15,9 @@ extends RefCounted
 ## on world collision (layer 1) from the camera. Score = angle in degrees + 2 x metres; lowest wins; ties
 ## go to the smaller id, never to chance. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
 ## (then the nearest valid one within 8 m is taken, else the lock drops), or the button again.
+## A foe whose gaze is winding up (`gaze_s` > 0 in its row: seconds left) cannot be locked, and a lock on it lets go by
+## itself: who is locked faces it, and turning away is the answer. When the gaze is over the lock comes back, unless he has
+## locked another meanwhile or the foe is out of reach or sight.
 
 signal target_changed(slot: int, target_id: String)
 
@@ -41,6 +44,7 @@ var side_sign := 1.0             # which side the locked camera sits on (kept fo
 var _current: Dictionary = {}
 var _los_lost_t := 0.0
 var _fell_t := 0.0
+var _averted := ""              # whom the lock let go of for his gaze
 var _flick_x := 0.0
 var _flick_t := 0.0
 var _switch_cool := 0.0
@@ -65,6 +69,7 @@ func target_point() -> Vector3:
 
 
 func clear() -> void:
+	_averted = ""
 	if target_id == "":
 		return
 	target_id = ""
@@ -108,6 +113,11 @@ func candidates(tree: SceneTree) -> Array[Dictionary]:
 	return out
 
 
+## Whether a row may be locked now.
+static func lockable(r: Dictionary) -> bool:
+	return bool(r.get("valid", true)) and float(r.get("gaze_s", 0.0)) <= 0.0
+
+
 static func _flat(v: Vector3) -> Vector3:
 	var f := Vector3(v.x, 0.0, v.z)
 	return f.normalized() if f.length_squared() > 0.000001 else Vector3.ZERO
@@ -142,7 +152,7 @@ func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vec
 	var best: Dictionary = {}
 	var best_score := INF
 	for r: Dictionary in rows:
-		if not bool(r.get("valid", true)) or String(r["id"]) == skip_id:
+		if not lockable(r) or String(r["id"]) == skip_id:
 			continue
 		var pt: Vector3 = r["point"]
 		var dist := Vector2(pt.x - hero.x, pt.z - hero.z).length()
@@ -188,6 +198,7 @@ func _set_target(row: Dictionary) -> void:
 	_current = row
 	_los_lost_t = 0.0
 	_fell_t = 0.0
+	_averted = ""
 	target_changed.emit(slot, target_id)
 
 
@@ -202,7 +213,7 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 	var best: Dictionary = {}
 	var best_ang := INF
 	for r: Dictionary in candidates(tree):
-		if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+		if not lockable(r) or String(r["id"]) == target_id:
 			continue
 		var pt: Vector3 = r["point"]
 		if Vector2(pt.x - hero.x, pt.z - hero.z).length() > BREAK_RANGE_M:
@@ -259,6 +270,8 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 	_flick_t = maxf(0.0, _flick_t - dt)
 	_switch_cool = maxf(0.0, _switch_cool - dt)
 	if target_id == "":
+		if _averted != "":
+			_come_back(candidates(tree), hero, cam_pos, space, exclude)
 		return
 	var rows := candidates(tree)
 	var row: Dictionary = {}
@@ -266,6 +279,11 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		if String(r["id"]) == target_id:
 			row = r
 			break
+	if float(row.get("gaze_s", 0.0)) > 0.0 and bool(row.get("valid", true)):
+		var whom := target_id
+		clear()
+		_averted = whom
+		return
 	if not row.is_empty() and bool(row.get("fallen", false)) and _fell_t < FELL_HOLD_SEC:
 		_fell_t += dt
 		_current = row
@@ -275,7 +293,7 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		var near: Dictionary = {}
 		var near_d := INF
 		for r: Dictionary in rows:
-			if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+			if not lockable(r) or String(r["id"]) == target_id:
 				continue
 			var pt: Vector3 = r["point"]
 			var d := Vector2(pt.x - hero.x, pt.z - hero.z).length()
@@ -301,6 +319,19 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		_los_lost_t += dt
 		if _los_lost_t >= LOS_BREAK_SEC:
 			clear()
+
+
+func _come_back(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> void:
+	for r: Dictionary in rows:
+		if String(r["id"]) != _averted:
+			continue
+		if float(r.get("gaze_s", 0.0)) > 0.0:
+			return
+		var p: Vector3 = r["point"]
+		if bool(r.get("valid", true)) and Vector2(p.x - hero.x, p.z - hero.z).length() <= BREAK_RANGE_M and _has_los(space, cam_pos, p, exclude):
+			_set_target(r)
+		break
+	_averted = ""
 
 
 ## Soft-lock for aiming (spec 5.3): the valid candidate nearest the aim ray within `deg` degrees and 40 m,
