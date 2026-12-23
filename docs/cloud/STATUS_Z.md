@@ -40,6 +40,8 @@ On 48e000a1, by the lead's order of 18:05 ET: travellers f6bc2139, prop solids 1
 
 **Red so far in the batch, and settled:** X's voice moved words that three tests had pinned (compared line by line, only words); `test_fix_companions` FC8 (the helper pressed E when a follower stood in the way). To run alone: `test_ws5b_watch_pursuit` (a wall clock under load).
 **For W's join:** `claude/cloud-z-trial` d5c80eff already holds `trial-stage3` 4822f529 merged with the tree of this afternoon: its answers for `living_valley.gd` (L's `PoiHooks` through `key_use`), `journey_knobs.gd`, `shipped_cache.gd`, SAVES and the theme baseline (three-way per file) can be taken from it.
+**00:35 UTC, a crash named better:** "The caller thread can't call `propagate_notification()` on /root" with signal 11 (`test_life_property`, `test_war_band_journey`, now `test_sk_lore`) is not a thread touching the scene root: Godot's crash handler sends NOTIFICATION_CRASH to the root from the thread that has just crashed, so the line comes **after** the fault. The fault is in a worker thread, rare, under load; it fits the operator race on untyped values, whose cure (`op_lint`, typed workers) is on the playtest line and comes with W's join. Until then such a suite is run again, and said so.
+**Found and repaired in the batch since e779bc2c:** a stall said one price and took another once a trade perk was learnt (cards, country stalls, the homestead's market, the produce buyer, the waystone's word: `5eba9717`). Tests moved to the new facts, each with its reason in the file: trips only with the country on, the watch that comes at once for a fire, 160 to 300 coppers for the bread, X's coppers.
 
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
