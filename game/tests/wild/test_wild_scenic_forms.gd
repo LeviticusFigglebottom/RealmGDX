@@ -204,7 +204,7 @@ func _run() -> void:
 			g.append(x * 0.12 + z * 0.06)
 	for id: String in made:
 		var share := _stray(Forms.make_form(id, 11, g), 0.12) - _stray(made[id], 0.0)      # what is sunk on the level is meant to be
-		if share > 0.06:
+		if share > (0.12 if (made[id] as Dictionary).has("kit") else 0.06):      # the second kit has a cliff and an islet whose foot goes into the hill
 			bad.append("%s %.0f%% sunk" % [id, share * 100.0])
 	var flat := _stray(made["scarecrow_wedding"], 0.35)
 	_gate("SF4", bad.is_empty() and flat > 0.06, "on a slope each follows the ground", "%s; laid flat on a steep one %.0f%%" % [str(bad), flat * 100.0])
