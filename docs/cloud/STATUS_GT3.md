@@ -317,3 +317,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 17:03 UTC: 1223_165221_motion: **test_line_climb LC3 is the same 0.105 m on d5905cf0**: the jump is in the very tick he takes the ladder (t = 0.000), so TAKE_S does not touch it (RES file).
 - 2026-12-23 17:04 UTC: heartbeat (running: 1223_164224_worldgen test_every_place_stands, 1223_164224_worldgen test_every_place_stands_b, 1223_165221_motion test_n_water_e2e; 244 waiting)
 - 2026-12-23 17:16 UTC: 1223_165221_motion done: line_climb LC3 and n_water_e2e SADDLE red, three green. **The lance fails because a wall stops her at x -19.1, z 14.1, 26 m before the man**; the new lane check looks only 7.5 m round a point near him (RES file).
+- 2026-12-23 17:17 UTC: GT3 takes 1223_171547_motion-draw (a41a60a6).
