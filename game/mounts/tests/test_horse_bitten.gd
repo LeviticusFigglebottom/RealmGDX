@@ -11,6 +11,7 @@ extends SceneTree
 ##   HB7  Maud dresses her wounds for coin; a night in the stall does it without
 ##   HB8  in a lair: what is lower than her belly has the horse, a bear or a troll has him
 ##   HB10 the spring at a rider is a leap, at a man on foot the low lunge
+##   HB11 thrown, in the open, before a fence and in a corner: two and a half seconds later she is 12 m off
 ##   HBP  planted: a jaw that passes over her back or a yard before her nose has nothing
 ##   godot --headless --path game --script res://mounts/tests/test_horse_bitten.gd
 
@@ -281,6 +282,30 @@ func _run() -> void:
 	var ahead := [mid + hb.forward() * 2.6 + Vector3.UP * 0.6, mid + hb.forward() * 2.3 + Vector3.UP * 0.6]
 	var side := [mid + Vector3(-0.9, 1.1, 0.0), mid + Vector3(-0.4, 1.1, 0.0)]
 	_ok("HBP", not hb.wounds.met(over, over, 0.16).is_finite() and not hb.wounds.met(ahead, ahead, 0.16).is_finite() and hb.wounds.met(side, side, 0.16).is_finite(), "over her and before her: nothing; at her flank: her")
+	# she is gone after the throw, wherever it was: in the open, a fence before her nose, a corner of two
+	for place: String in ["open", "a fence at her nose", "a corner"]:
+		await _meet(true)
+		await _ticks(30)
+		var f := hb.forward()
+		var side := Vector3(f.z, 0.0, -f.x)
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		for w: Array in ([] if place == "open" else [[f * 2.3, 12.0]] if place != "a corner" else [[f * 2.3, 12.0], [side * 1.6, 8.0]]):
+			var cs := CollisionShape3D.new()
+			var bx := BoxShape3D.new()
+			bx.size = Vector3(float(w[1]), 3.0, 0.3)
+			cs.shape = bx
+			var at: Vector3 = w[0]
+			cs.transform = Transform3D(Basis(Vector3.UP, atan2(at.x, at.z)), hb.global_position + at)
+			body.add_child(cs)
+		root.add_child(body)
+		await _ticks(2)
+		var was := hb.global_position
+		vm._throw_rider(0, hb, f)
+		await _ticks(150)
+		var gone := Vector2(hb.global_position.x - was.x, hb.global_position.z - was.z).length()
+		_ok("HB11", gone >= 12.0, "thrown, %s: two and a half seconds later she is %.1f m off, at %.1f m/s, turned by %.1f rad" % [place, gone, hb.speed, absf(angle_difference(atan2(f.x, f.z), hb.heading))])
+		body.queue_free()
 	print("SUMMARY: %d passed, %d failed" % [_pass, _fail])
 	lv.prepare_for_teardown()
 	lv.queue_free()

@@ -275,6 +275,18 @@ func call_to(target: Vector3, caller: Node3D = null) -> void:
 	mode = &"called"
 
 
+## Frightened off: she whips round and is at her full pace in a second, whatever hurts her.
+const BOLT_S := 4.0
+const BOLT_TURN := 4.2               # rad/s, and how fast she gets to it (rad/s per s) ...
+const BOLT_TURN_A := 26.0
+const BOLT_A := 9.0                  # m/s per s
+var _bolt_t := 0.0
+
+func bolt_to(target: Vector3) -> void:
+	call_to(target)
+	_bolt_t = BOLT_S
+
+
 func _call_intent(dt: float) -> Vector3:
 	call_t += dt
 	comes.step(dt)
@@ -335,6 +347,11 @@ func clear_run(from_p: Vector3, dir: Vector3, most: float) -> float:
 		if _blocked_along(dir, 1.0, p) != &"":
 			return gone
 		gone += 1.5
+	if is_inside_tree():                               # (and at her own width: a post beside the line stops a shoulder)
+		var side := Vector3(dir.z, 0.0, -dir.x)
+		for k: float in [-0.42, 0.42]:
+			if _stands(from_p + side * k, dir, most):
+				most = minf(most, maxf(0.0, _hit_m - BODY_HALF))
 	return most
 
 
@@ -483,6 +500,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var gathered := false
 	var max_turn := MountData.turn_rate_at(speed) * gear_turn
 	var pos := global_position
+	_bolt_t = maxf(0.0, _bolt_t - dt) if comes != null else 0.0
+	if _bolt_t > 0.0:
+		max_turn = lerpf(BOLT_TURN, maxf(max_turn, 1.6), clampf(speed / 7.0, 0.0, 1.0))
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
 		var along := dir.dot(fwd)
@@ -515,7 +535,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			want = MountData.gait_speed(g) * gear_speed * rider_speed * wounds.pace()
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
-			want_rate = clampf(err * 2.5, -max_turn, max_turn)
+			want_rate = clampf(err * (6.0 if _bolt_t > 0.0 else 2.5), -max_turn, max_turn)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
 				if is_finite(comes.rate):
@@ -575,12 +595,12 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				want *= 1.0 - 0.45 * clampf(grade / tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))), 0.0, 1.0)
 	# Speed with momentum.
 	if want > speed:
-		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
+		speed = minf(want, speed + (BOLT_A if _bolt_t > 0.0 else MountData.rf("accel", 2.6)) * dt)
 	else:
 		var dec := MountData.rf("brake", 5.5) if reining or gathered else comes.brake if comes != null else MountData.rf("coast", 2.4)
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
-	var ta := MountData.rf("turn_accel", 4.0) * dt
+	var ta := (BOLT_TURN_A if _bolt_t > 0.0 else MountData.rf("turn_accel", 4.0)) * dt
 	yaw_rate = clampf(move_toward(yaw_rate, want_rate, ta), -max_turn, max_turn)
 	heading = wrapf(heading + yaw_rate * dt, -PI, PI)
 	fwd = forward()

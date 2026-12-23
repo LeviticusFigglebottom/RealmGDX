@@ -774,14 +774,17 @@ func _throw_rider(slot: int, hb: HorseBody, push: Vector3) -> void:
 	var far := HorseWounds.rf("bolt_m", 28.0)
 	var best := way
 	var best_v := -INF
+	var run := far
 	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.2, -2.2]:
 		var d := way.rotated(Vector3.UP, turn)
-		var v := hb.clear_run(hb.global_position, d, far) - absf(turn) * 3.0
+		var free := hb.clear_run(hb.global_position, d, far)
+		var v := free - absf(turn) * 3.0 - hb.forward().angle_to(d) * 2.0
 		if v > best_v:
 			best_v = v
 			best = d
-	var to := hb.global_position + best * far
-	hb.call_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
+			run = free
+	var to := hb.global_position + best * clampf(run - 1.0, 6.0, far)
+	hb.bolt_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
 	_toast(MountData.prompt("threw"))
 	thrown.emit(slot, hb.horse_id)
 

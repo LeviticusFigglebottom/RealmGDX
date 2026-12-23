@@ -55,7 +55,10 @@ func _lens(view: String, at: Vector3) -> void:
 	if view != "side":
 		var pc := lv.player_ctrl
 		var to := at - a.global_position
-		pc.cam_yaw = lerp_angle(pc.cam_yaw, atan2(to.x, to.z) + PI, 0.15)
+		var look := atan2(to.x, to.z)
+		if view == "fp" and thrown_n == 0:                      # her neck and ears stay in the picture
+			look = hb.heading + clampf(angle_difference(hb.heading, look), -0.7, 0.7)
+		pc.cam_yaw = lerp_angle(pc.cam_yaw, look + PI, 0.15)
 		pc.cam_pitch = lerpf(pc.cam_pitch, -0.35 if view == "fp" else -0.2, 0.15)
 		return
 	# from the side the wolf comes from, a little before them, looking at the two
@@ -94,6 +97,8 @@ func _fight(view: String) -> void:
 			if not seen.has(k):
 				seen[k] = true
 				await _shot("%s_1_spring%d_%02d_bites%d" % [view, springs + 1, int(u * 100.0), _n])
+				var rel := (w["pos"] as Vector3) - hb.global_position
+				print("HORSE FILM %s spring %d %.2f: the wolf %.2f m before her middle, %.2f m beside; the view %.0f degrees off her line" % [view, springs + 1, u, rel.dot(hb.forward()), absf(rel.dot(Vector3(hb.forward().z, 0.0, -hb.forward().x))), rad_to_deg(angle_difference(hb.heading, lv.player_ctrl.cam_yaw + PI))])
 		elif not seen.is_empty() and w.is_empty():
 			springs += 1 if seen.keys().any(func(q: String) -> bool: return q.begins_with("%d_" % springs)) else 0
 		if thrown_n > 0:
