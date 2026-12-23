@@ -2417,6 +2417,11 @@
    "collections": []
   },
   {
+   "id": "themes.dialogue.people",
+   "match": "themes/*/dialogue/people.json",
+   "collections": []
+  },
+  {
    "id": "themes.dialogue.quirks",
    "match": "themes/*/dialogue/quirks.json",
    "collections": []

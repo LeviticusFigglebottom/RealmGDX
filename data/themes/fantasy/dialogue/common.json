@@ -29,14 +29,22 @@
       "Plainly:", "I'll not dress it up.", "Straight answer:", "Truth is,", "I'll tell you true.", "No sense lying:"
     ],
     "common.greedy_aside": [
-      "Not that there's coin in it for me.", "And nobody's paid me for saying so.", "Mind, that's worth a penny, that is.",
-      "Information isn't free, mind.", "A crown would jog my memory further.", "If there were profit in it, I'd say more.",
-      "Course, a coin or two never hurt the telling.", "I'm only saying it because I'm generous like that."
+      "Not that there's coin in it for me.", "And nobody's paid me for saying so.", "Mind, that's worth a copper, that is.",
+      "Information isn't free, mind.", "A copper would jog my memory further.", "If there were profit in it, I'd say more.",
+      "Course, a coin or two never hurt the telling.", "I'm only saying it because I'm generous like that.",
+      "There. I'd charge for that in the next town.",
+      "I could have sold you that.",
+      "If it turns out useful, you know where I am, and you know I've expenses.",
+      "That's free. The next one might not be."
     ],
     "common.self_regard": [
       "But then, I always knew it.", "I've said as much to better folk than you.", "Remember who told you, mind.",
       "You'll find I'm usually right.", "One day they'll listen to me.", "I'll have a seat at that table before long.",
-      "Not that anyone asks my opinion. Yet.", "Mark me, I saw that coming before anyone."
+      "Not that anyone asks my opinion. Yet.", "Mark me, I saw that coming before anyone.",
+      "They'll be asking me to say that at the hall one day.",
+      "I don't mind who hears me say it, either.",
+      "I'd have made a good reeve.",
+      "Somebody ought to be writing these down."
     ],
     "common.measured": [
       "Let us be sensible.", "Calmly, now.", "Think on it.", "Let me consider.", "One thing at a time.", "Slowly does it."
@@ -46,12 +54,30 @@
       "In my day we'd have had them in the stocks, you know.", "Mind you, my knees told me rain was coming.",
       "It wasn't like this when the old lord was alive.", "I've buried two husbands and a goat, so I know trouble.",
       "Not that the young ever listen.", "You mark an old body's words.", "Now, where was I? Oh, yes.",
-      "My father used to say the same, rest him."
+      "My father used to say the same, rest him.",
+      "I've had these boots longer than you've had teeth.",
+      "Speak up, there's a wind in this ear.",
+      "I've seen it done worse, and by people who were praised for it.",
+      "There were more trees then.",
+      "I forget names. I don't forget what they did.",
+      "I'll be sitting down now, don't mind me."
     ],
     "common.child_aside": [
       "Is that a real sword?", "My mam says I'm not to talk to strangers.", "Guess what, I found a frog this morning!",
       "Are you a hero or a robber?", "I can whistle with my fingers, watch.", "Have you got any sweets?",
-      {"t": "There's a ghost in the well, everyone knows.", "tags": ["whimsy"]}, "When I'm big I'm going to have a horse."
+      {"t": "There's a ghost in the well, everyone knows.", "tags": ["whimsy"]}, "When I'm big I'm going to have a horse.",
+      "I can count to a hundred, but I miss out some.",
+      "We've got a new cat. It's under there.",
+      "My tooth's loose. Look. You're not looking.",
+      "I'm not supposed to be here.",
+      "Can you whistle? I can nearly.",
+      "Your boots are really big.",
+      "My brother ate a beetle and he was all right.",
+      "I've got a stone that looks like a potato.",
+      "Do you know any giants?",
+      "I've been awake since it was dark.",
+      "You talk funny. It's nice, though.",
+      "I could beat you to that wall."
     ],
 
     "common.yes": ["Aye.", "Yes.", "That's so.", "True enough.", "Right you are.", "Course."],
