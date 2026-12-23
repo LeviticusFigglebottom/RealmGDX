@@ -96,7 +96,7 @@ func _lay_out() -> void:
 
 
 func ledger() -> ItemLedger:
-	return session.m9_world.item_ledger
+	return session.m9_world.item_ledger.keep_time(session.chronicle)
 
 
 func ask(it: ItemModel) -> int:

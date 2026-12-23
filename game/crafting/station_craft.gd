@@ -1298,7 +1298,7 @@ static func _surfaces(session: Object) -> ValleySurfaces:
 
 static func _ledger(session: Object) -> ItemLedger:
 	var m9: Variant = session.get(&"m9_world") if session != null else null
-	return (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
+	return (m9 as M9WorldState).item_ledger.keep_time(session.get(&"chronicle")) if m9 is M9WorldState and (m9 as M9WorldState).item_ledger != null else null
 
 
 static func _alchemy(session: Object) -> M9AlchemyForge:
