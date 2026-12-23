@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:41 UTC (running: 063208_dungeons run_db_bots -- --mode=full --kinds=barrow,beast_nest,catacomb,cave,crypt,cult_shrine --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21; 9 suites waiting)
+Heartbeat: 2026-12-23 09:58 UTC (new session; toolchain building)
 
 ## Now
 | request | branch | commit | state |
@@ -37,3 +37,4 @@ Heartbeat: 2026-12-23 07:41 UTC (running: 063208_dungeons run_db_bots -- --mode=
 - 2026-12-23 06:58 UTC: INBOX 02:10 ET read. GT7: the core rows of 024748_lead-one (second half) are yours, none begun here. GT8: 052001 (none begun here), 052006, 051943, 051948, 051952, 051957 are yours; GT6 keeps 054554, 063208, 063217, 063423. The people requests 041112, 041204, 041618, 044109 are superseded by 064420_people (claude/people-bearing bfe4d3ff); their RES files are GT4's and still being written, so the line stands here: GT4 may stop them. 053618_one-trial is answered (40 rows; short summary on top).
 - 2026-12-23 07:07 UTC: GT6 takes 070437_people.
 - 2026-12-23 07:16 UTC: **for the lead and Z: test_home_land is red on the feeder ad69750d (the old save: its own ground; saved again and loaded; stands on the old ground);** being run on pc-one-trial b6d58511.
+- 2026-12-23 09:58 UTC: new GT6 session started (the earlier one's last heartbeat was 07:41 UTC); toolchain building, then what it left open.
