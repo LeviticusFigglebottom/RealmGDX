@@ -10,6 +10,7 @@ extends "res://tests/w_travel/test_w_court_live.gd"
 ##   D7  the talk of the evening knows the verdict: the accused, the wronged one, the town
 ##   D8  a newcomer's town holds its bench by itself on the second day; the player may speak for the accused
 ##   D10 the player may give gaol; it holds after a load, and they stay within reach
+##   D11 the town's clock runs on while the bench sits, and neither the call nor the verdict makes it jump
 ##   D9  at the end nobody is held, nobody is staged
 ##   godot --headless --path game --script res://tests/w_travel/test_court_day.gd
 
@@ -92,6 +93,17 @@ func _held_right(day: ValleyCourtDay) -> bool:
 	return n == day._held.size() and day._held.values().all(func(a: ValleyResidents.Agent) -> bool: return r.external_hold.has(a.eid))
 
 
+## Does the town's clock move on by itself within twenty seconds of real frames?
+func _clock_runs(_v: LivingValley, ct: ValleyCourt) -> bool:
+	var from := ct._tick()
+	var until := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < until:
+		await process_frame
+		if ct._tick() > from:
+			return true
+	return false
+
+
 func _first_case(ct: ValleyCourt) -> Dictionary:
 	for cs: Dictionary in ct.docket():
 		if ct.day._agent(int(cs["accused"])) != null:
@@ -161,13 +173,23 @@ func _with_a_seat(v: LivingValley) -> void:
 	_reload(v)
 	await _pump(day, 0.3)
 	_gate("D3", day.step() == "sitting" and day._there.size() == day._everyone().size() and _held_right(day), "loaded while they stand: they stand", "%s, %d there" % [day.step(), day._there.size()])
+	var t0 := ct._tick()
+	var ran := await _clock_runs(v, ct)
+	var still := day.step()
+	v.process_mode = Node.PROCESS_MODE_DISABLED
+	var held := await _clock_runs(v, ct)
+	v.process_mode = Node.PROCESS_MODE_INHERIT
+	_gate("D11", ran and still == "sitting", "the town's clock runs on while the bench sits", "%d minutes, %s" % [ct._tick() - t0, still])
+	_gate("D11", not held, "planted, a valley that stands still is caught")
 	var bench: Dictionary = day._bench()
 	await _stand(v, (bench["use"] as Vector3) + Vector3(0.0, 0.0, 0.4), bench["pos"])
 	var opened := await _pump(day, 40.0, func() -> bool: return ct.is_card_open())
 	await _frames(2)
 	_gate("D2", opened and _card_ids(v).has("v_acquit"), "when both have spoken the case's card opens by itself", str(_card_ids(v)))
+	var t1 := ct._tick()
 	_click(v, "v_acquit")
 	await _frames(2)
+	_gate("D11", ct._tick() - t1 <= 2, "the verdict takes no time out of the day: no jump of the clock", "%d minutes" % (ct._tick() - t1))
 	_click(v, "ok")
 	await _pump(day, 6.0)
 	_gate("D2", day.step() == "verdict" and day._as.now.outcome == "free", "the verdict is seen", day.step())

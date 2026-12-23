@@ -339,7 +339,9 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 			at_b[i] = to_b[i];
 		} else {
 			v_a[i] += ((to_a[i] - at_a[i]) * 150.0f - v_a[i] * 21.0f) * dt;
-			v_b[i] += ((to_b[i] - at_b[i]) * 85.0f - v_b[i] * 13.0f) * dt;
+			// what lay spread over a lap drops when they rise: slower than the legs, it stood out like a board
+			const float drops = clampf((at_b[i] - to_b[i] - 0.3f) / 0.3f, 0.0f, 1.0f) * lifted;
+			v_b[i] += ((to_b[i] - at_b[i]) * (85.0f + 175.0f * drops) - v_b[i] * (13.0f + 11.0f * drops)) * dt;
 			at_a[i] = clampf(std::max(at_a[i] + v_a[i] * dt, a[i]), -0.5f, 1.9f);
 			at_b[i] = clampf(std::max(at_b[i] + v_b[i] * dt, b[i]), -0.5f, flat[i]);
 		}
