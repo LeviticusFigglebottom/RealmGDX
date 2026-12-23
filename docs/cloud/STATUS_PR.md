@@ -1,5 +1,7 @@
 # STATUS PR
 
+**2026-12-23, 10:00 UTC: a new session has taken lane PR over.** The one before stopped about 07:30. I read its branches as the state, build the toolchain, finish the suites on `claude/cloud-pr-next`, then join the parts in work. What follows below was written at 07:50.
+
 **2026-12-23, 07:50 UTC.**
 
 **For Z, the join is made: `claude/cloud-pr-next` `7af02f757`** = your `cloud-z-next3` 04effe61f + all my rows (centuries, evening, barrow, differ, three difficulties). Conflicts resolved: `experiences.json`, `valley_talk.gd`, `schema.json` (U's two rules first, mine after; `knob_ids.h` and the rules' table generated anew). **`chronicle/` differs from next3:** the DLLs built for next3 are not enough for it. **WIP: its 19 named suites are running now.** Its parent `cloud-pr-all` `92a7abc9e` is green in 12 suites of 12 finished.
