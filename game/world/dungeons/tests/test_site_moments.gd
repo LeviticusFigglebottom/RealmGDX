@@ -278,6 +278,10 @@ func _mine(plan: Dictionary) -> void:
 		(X.hero as RigActor).global_position = at
 		var sd: ValleySiteDungeons = X.sd
 		var u := sd.nearest_use(SLOT, at)
+		for _k in 8:                                    # a trap or a chest beside the heap may be nearer: a step along it
+			if String(u.get("id", "")) != "m|dig":
+				at = S_._way_at(S_.way) + Vector3(way.out as Vector3i) * (1.4 - 0.1 * _k) * float(z.side) + Vector3(0.0, 0.1, 0.0)
+				u = sd.nearest_use(SLOT, at)
 		var said := sd.use_prompt(SLOT, u)
 		var pulls := 0
 		var last := {}

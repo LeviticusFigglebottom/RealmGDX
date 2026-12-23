@@ -32,6 +32,7 @@
    "line": "Water runs in under the rock. The tide has turned.",
    "after": "The wreck lifts off the sand, and floats.",
    "rise_s": 14.0,
+   "shore": ["#7a6c4c", "#8a7a56", "#6a5e44"],
    "near_m": 6.0,
    "wait_s": 5.0,
    "sounds": {"warn": ["spell_water_cast", 0.6, -4.0], "rise": ["water_stream", 0.9, 0.0], "creak": ["door_open", 0.4, -3.0]}
