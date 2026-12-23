@@ -342,6 +342,28 @@ func _planted_boxes() -> void:
 	await _wide_rows()
 
 
+## A planted pair that never settles: a control that changes its own width each time its width changes, by a deferred
+## call. Unbraked it fills the engine's message queue inside one frame and the game goes down; LayoutGuard holds it.
+func _brake() -> void:
+	var guard := preload("res://ui/kit/layout_guard.gd")
+	var c := Control.new()
+	_vp.add_child(c)
+	var calls := [0]
+	var flip := func() -> void:
+		calls[0] += 1
+		c.custom_minimum_size.x = 100.0 if c.custom_minimum_size.x < 50.0 else 10.0
+	c.minimum_size_changed.connect(func() -> void:
+		if guard.may(c, &"flip"):
+			flip.call_deferred())
+	c.custom_minimum_size.x = 10.0
+	var before := Engine.get_process_frames()
+	await _frames(3)
+	var frames := Engine.get_process_frames() - before + 1
+	_ok(int(calls[0]) >= guard.MOST - 1 and int(calls[0]) <= guard.MOST * (frames + 1),
+		"TF7 planted: a layout that answers itself for ever is held to %d calls a frame (%d calls in %d frames)" % [guard.MOST, int(calls[0]), frames])
+	c.queue_free()
+
+
 ## At text 1.0 nothing moves: with room enough the wrapping row places its children where an HBoxContainer does.
 func _wide_rows() -> void:
 	var rects := []
@@ -368,5 +390,6 @@ func _wide_rows() -> void:
 		var a: Rect2 = rects[0][i]
 		var b: Rect2 = rects[1][i]
 		same = same and a.position.distance_to(b.position) <= 1.5 and a.size.distance_to(b.size) <= 1.5
+	await _brake()
 	_ok(same, "TF6 with room to spare the wrapping row stands as the plain row did (%s)" % str(rects))
 	await _frames(1)
