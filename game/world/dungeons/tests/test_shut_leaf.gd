@@ -24,6 +24,7 @@ var shots := 0
 var lurks := 0
 var held := 0
 var thin := 0
+var bars := 0
 var plant_ways := 0
 var plant_shots := 0
 var plant_lurks := 0
@@ -69,7 +70,7 @@ func _run() -> void:
 				await process_frame
 	_ok("SL1", leaves > 0 and (bad.SL1 as Array).is_empty(), "%d doors, gates and seals of %d kinds (%d of them thinner than a step): %d ways through %s" % [leaves, kinds.size(), thin, (bad.SL1 as Array).size(), _few("SL1")])
 	_ok("SL2", sides > 0 and (bad.SL2 as Array).is_empty(), "%d sides pressed on at paces of 0.06 to 1.9 m: %d got through %s" % [sides, (bad.SL2 as Array).size(), _few("SL2")])
-	_ok("SL3", (bad.SL3 as Array).is_empty(), "%d places one sees through %s" % [(bad.SL3 as Array).size(), _few("SL3")])
+	_ok("SL3", (bad.SL3 as Array).is_empty(), "%d doors and seals one sees through %s (and %d gates of bars, which one may)" % [(bad.SL3 as Array).size(), _few("SL3"), bars])
 	_ok("SL4", shots > 0 and plant_shots > 0 and (bad.SL4 as Array).is_empty(), "%d shots stuck in the leaf, %d hurt who stood behind %s; with the door gone %d did" % [shots, (bad.SL4 as Array).size(), _few("SL4"), plant_shots])
 	_ok("SL5", lurks > 0 and plant_lurks > 0 and (bad.SL5 as Array).is_empty(), "%d lurkers, %d stirred or dropped %s; with the door gone %d did" % [lurks, (bad.SL5 as Array).size(), _few("SL5"), plant_lurks])
 	_ok("SL6", held > 0 and (bad.SL6 as Array).is_empty(), "%d bodies held by a leaf, %d not free on their own side %s" % [held, (bad.SL6 as Array).size(), _few("SL6")])
@@ -176,6 +177,9 @@ func _leaf(label: String, b: DungeonBestiary, one: Dictionary, bk: Dictionary, o
 	if not both:
 		return
 	for k in range(int(-absf(Vector3(hi - lo).dot(along)) * 0.5) + 2, int(absf(Vector3(hi - lo).dot(along)) * 0.5) - 1):
+		if String(bk.kind) in ["gate", "valve"]:
+			bars += 1                                       # iron bars: one sees through them, and an arrow finds its way
+			break
 		if not b.wall_between(spots[0] + along * k, spots[1] + along * k):
 			bad.SL3.append("%s at %d" % [name, k])
 			break

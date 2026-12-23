@@ -279,6 +279,11 @@ func wall_between(a: Vector3, b: Vector3) -> bool:
 	return false
 
 
+## A wall or anything shut between two places: bars too, which one sees and shoots through, but which stop a body.
+func parted(a: Vector3, b: Vector3) -> bool:
+	return wall_between(a, b) or (paths != null and paths.shut_between(a, b))
+
+
 ## A post or a corner stands between it and a hero in arm's reach: it steps round to where it has a clear line,
 ## instead of striking at the stone. True when it did (or when there is no way round from here: it only waits).
 const ROUND_M := 3.0
@@ -2128,7 +2133,7 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 	if bool(rec.lurk):
 		if q.is_empty():
 			return true
-		if wall_between(Vector3(rec.cell), world_to_cell((q.actor as RigActor).global_position)):
+		if parted(Vector3(rec.cell), world_to_cell((q.actor as RigActor).global_position)):
 			return true                         # he is behind a door or a wall: it stays up
 		var drop := _attack(ai.species_data, "drop")
 		var d := float(q.dist)
@@ -2181,7 +2186,7 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 	rec.special_slot = -1
 	var row := _row_for(rows, slot)
 	var actor := row.get("actor") as RigActor if not row.is_empty() else null
-	if actor != null and is_instance_valid(actor) and wall_between(Vector3(rec.cell), world_to_cell(actor.global_position)):
+	if actor != null and is_instance_valid(actor) and parted(Vector3(rec.cell), world_to_cell(actor.global_position)):
 		return                               # a door fell shut between them while it gathered itself
 	if kind == "drop":
 		rec.lurk = false
@@ -2324,7 +2329,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 				continue
 			var dd := Vector2(hit_pos.x - tp.x, hit_pos.z - tp.z).length() - float(r.radius)
 			# (not one who stands behind the door or the wall it stuck in)
-			if dd < best_d and not wall_between(Vector3(from_c.x, float(r.cell.y), from_c.z), Vector3(r.cell)):
+			if dd < best_d and not parted(Vector3(from_c.x, float(r.cell.y), from_c.z), Vector3(r.cell)):
 				best_d = dd
 				rec = r
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
@@ -2342,7 +2347,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		if String(ELEMENT_DTYPE.get(element, "")) == "heat":
 			for b: Dictionary in occupants:
 				if not bool(b.alive) and float(b.rise_at) >= 0.0 and cell_to_world(b.cell).distance_to(hit_pos) <= BONES_REACH_M + 0.6 \
-						and not wall_between(Vector3(world_to_cell(hit_pos - dir * 0.25).x, b.cell.y, world_to_cell(hit_pos - dir * 0.25).z), Vector3(b.cell)):
+						and not parted(Vector3(world_to_cell(hit_pos - dir * 0.25).x, b.cell.y, world_to_cell(hit_pos - dir * 0.25).z), Vector3(b.cell)):
 					res["bones"] = _break_bones(b, "burned", slot)
 	return res
 
