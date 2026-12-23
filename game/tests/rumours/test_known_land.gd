@@ -132,9 +132,9 @@ func _run() -> void:
 		kl[o["id"]] = o["klass"]
 	_gate("KL2", roads_ok(ops) and kl == {"walked": "arterial", "told": "lane", "bought": "trail"}, "roads by class and by how they are known",
 		str([styles(ops, "walked"), styles(ops, "told"), styles(ops, "bought")]))
-	var lie := mk.snapshot(0)["marks"].filter(func(m: Dictionary) -> bool: return m["id"] == "rumoured")
+	var lie: Array = mk.snapshot(0)["marks"].filter(func(m: Dictionary) -> bool: return m["id"] == "rumoured")
 	mk.mark(0, {"id": "rumoured", "truth": "true"})
-	var so := mk.snapshot(0)["marks"].filter(func(m: Dictionary) -> bool: return m["id"] == "rumoured")
+	var so: Array = mk.snapshot(0)["marks"].filter(func(m: Dictionary) -> bool: return m["id"] == "rumoured")
 	_gate("KL3", shapes_ok(ops) and lie == so and not (lie[0] as Dictionary).has("truth"), "each state has its shape, and hearsay does not give its truth away", str(lie))
 
 	var bad: Array[String] = []

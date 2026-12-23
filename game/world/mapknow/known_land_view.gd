@@ -22,6 +22,7 @@ class SignButton:
 	const ChartT := preload("res://world/mapknow/known_land_chart.gd")
 	var shape := ""
 	var colour := Color.BLACK
+	var chosen := false: set = set_chosen
 	static var _room: ImageTexture = null
 
 	func _init() -> void:
@@ -30,6 +31,33 @@ class SignButton:
 		if _room == null:
 			_room = ImageTexture.create_from_image(Image.create(22, 22, false, Image.FORMAT_RGBA8))
 		icon = _room                      # room for the sign, which is drawn
+		_dress()
+
+	func set_chosen(on: bool) -> void:
+		if on != chosen:
+			chosen = on
+			_dress()
+
+	## A line of the page, not a plaque: the sheet needs the room. The focused one is boxed, the chosen one tinted.
+	func _dress() -> void:
+		var ink: Color = UiArt.ink("manuscript")
+		for st: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(ink, 0.0 if st == &"focus" else (0.16 if chosen else (0.09 if st in [&"hover", &"hover_pressed"] else 0.03)))
+			sb.border_color = ink
+			sb.set_border_width_all(2 if st == &"focus" else 0)
+			sb.set_corner_radius_all(3)
+			sb.content_margin_left = 5
+			sb.content_margin_right = 7
+			sb.content_margin_top = 3
+			sb.content_margin_bottom = 3
+			add_theme_stylebox_override(st, sb)
+		for c: StringName in [&"font_color", &"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+			add_theme_color_override(c, ink)
+
+	func set_words_px(px: int) -> void:
+		add_theme_font_override(&"font", UiSkin.load_font(UiArt.FONT_BODY))
+		add_theme_font_size_override(&"font_size", px)
 
 	func _draw() -> void:
 		var ink: Color = UiArt.ink("manuscript")
@@ -87,6 +115,13 @@ func set_text_scale(s: float) -> void:
 		_scale = s
 		theme = UiArt.theme("manuscript", s)
 		chart.set(&"text_scale", s)
+		for b: SignButton in _toggles.values():
+			b.set_words_px(_px())
+		_list_seen = 0
+
+
+func _px() -> int:
+	return Metrics.font(17.0, _scale, 16)
 
 
 func _enter_tree() -> void:
@@ -94,7 +129,7 @@ func _enter_tree() -> void:
 
 
 func _on_shown() -> void:
-	if _timer == null or not is_inside_tree():
+	if _timer == null or not _timer.is_inside_tree():
 		return
 	if is_visible_in_tree():
 		if _timer.is_stopped():
@@ -136,6 +171,7 @@ func _build() -> void:
 		b.shape = String(TOGGLE_SHAPES.get(id, Plan.MARK_SHAPES.get(id, "")))
 		b.colour = Chart.ink_of("signs", id)
 		b.toggled.connect(_on_toggle.bind(id))
+		b.set_words_px(_px())
 		flow.add_child(b)
 		_toggles[id] = b
 	_farther = _button(flow, "MapFarther", "screen.known_land.farther", func() -> void: _zoom(-1))
@@ -265,7 +301,7 @@ func _fill_side(snap: Dictionary) -> void:
 		_list_seen = key
 		_fill_list()
 	for b: Node in _list.get_children():
-		(b as Button).theme_type_variation = &"PrimaryButton" if String(b.get_meta(&"mark_key")) == selected else &""
+		(b as SignButton).chosen = String(b.get_meta(&"mark_key")) == selected
 
 
 func _fill_list() -> void:
@@ -286,6 +322,7 @@ func _fill_list() -> void:
 		b.set_meta(&"mark_key", String(e["key"]))
 		b.pressed.connect(pick.bind(String(e["key"])))
 		b.focus_entered.connect(pick.bind(String(e["key"])))
+		b.set_words_px(_px())
 		_list.add_child(b)
 		if held == String(e["key"]):
 			b.grab_focus.call_deferred()
