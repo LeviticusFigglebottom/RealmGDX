@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_f (partial, 19:26 UTC, by GT5; 39 of 44)
+# Result 1223_155637_one-playtest3_f (partial, 19:28 UTC, by GT5; 40 of 44)
 - taken by GT5, 2026-12-23 18:27 UTC
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 - **The lead's share for GT5 (INBOX 13:24 ET): core rows 420 (test_db_loot_rules) to 457 (test_n_month_e2e)**, counted as in the other parts: the list of b39e1a4d, 457 rows, the five static checks first. The long suites go first. A red one runs once more alone, then on claude/one 818bd4e47.
@@ -45,8 +45,9 @@
 | test_n_battle_rest_e2e | PASS | 82 | 3.2 | 0 | 1 |
 | test_n_fix_barrel_dog_on_818bd4e4 | **red** (exit 5) | 111 | 3.1 | 0 | 1 |
 | test_n_orders_e2e | PASS | 139 | 3.4 | 0 | 1 |
+| test_n_audit2_e2e_on_818bd4e4 | **red** (exit 5) | 131 | 3.1 | 1 | 1 |
 
-Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_audit2_e2e_on_818bd4e4, test_n_audit2_e2e_again_alone, test_n_fix_barrel_dog_again_alone
+Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_audit2_e2e_again_alone, test_n_fix_barrel_dog_again_alone
 
 ### test_n_fix_barrel_dog: failing lines
 ```
@@ -79,6 +80,16 @@ Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_
   [FAIL] AGREE :: arriving at the barrel and pressing E at once (2): the card is the one the HUD named, no time passes -- HUD '' card '' clock +0
   [FAIL] AGREE :: arriving at the stray cat and pressing E at once (2): the card is the one the HUD named, no time passes -- HUD '' card '' clock +1
   [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+```
+
+### test_n_audit2_e2e_on_818bd4e4: failing lines
+```
+  [FAIL] BARREL_E :: under the barrel's words E opens the barrel, though somebody stepped nearer as the key went down -- no barrel words: '[@interact] Speak with Emeric of Pellenford'
+  [FAIL] BARREL_E :: planted: the old rule eats the press -- no barrel words: '[@interact] Speak with Emeric of Pellenford'
+  [FAIL] SET :: E at the barrel opens its card -- HUD '[@interact] Speak with Emeric of Pellenford' card 'A name you put down'
+  [FAIL] SET :: after the click the set plays: its first line on the card, less than the hour gone -- clock +0 lines 0 card 'A name you put down'
+  [FAIL] SET :: at its end: the hour passed, 4 lines said, tips paid -- clock +0 over 0.0 s, lines [], purse +0
+  [PASS] ERRORS :: 0 SCRIPT ERROR -- []
 ```
 
 ## Notes
