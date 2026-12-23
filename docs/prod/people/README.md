@@ -113,6 +113,21 @@ The gait now sets the feet from the hips as they are drawn, in every frame, and 
 - **A strap ends under the belt** (`FigureBody.band`, `to_belt`), or at a ring where there is no belt.
 - **A square with five callings in it:** `settlement_photos.gd ranks=1 folk=...`; it looks from the side on which they are least hidden.
 
+## Round eight (2026-12-22): sitting down to a table, and silence in danger
+
+- **Seats and tables** have the heights of SCALE.md: seat 7 voxels, board 12 (`DungeonKit.SEAT_H`, `TABLE_H`). Whoever sits is let down
+  by his own legs' length (`RigAnimator`, the sit pose), so the hips lie on the seat and the soles on the floor, long legs or short.
+- **What stands on a table** is drawn at its true size: tankards, loaves, cheeses, plates, stew, dice, coins (`tools/ai_props/aip_things.py`,
+  `table_things`). `DungeonKit.lay` lists it in the builder's `anchors.laid`; the scene makes one `TableThings` of the list. A host without that
+  list gets the old whole voxels. A thing falls when the table under it is gone. It is only looks: nothing of it is saved.
+- **A resting hand lies somewhere** (`HandRests`): on the thigh, on the table's edge, or round the tankard. The tankard he lifts is the one from the
+  table, gone while he holds it and back where it stood.
+- **`Trouble`** is told of a fire (heard 45 m), a fight (22 m) and a corpse (11 m). Near one, ordinary talk, sayings and habits stop, and people
+  stand and look that way. Whoever makes a new danger calls `Trouble.tell(kind, key, at, secs)`, and `over` when it ends.
+- **A save remembers only the player's own place** in the inn. Whoever saved where a bench or table stands now is put on top of it
+  (`InnEvening._out_of_furniture`).
+- Tests: `test_seats` (ST0 to ST9), `test_trouble` (TR0 to TR6), `test_m2_fixes` part `wake`.
+
 ## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
 
 Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.png`, `crowd.png`, `walk.png`
@@ -255,7 +270,6 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 ## Not done
 
 - Generated towns cast households and trades only: a ruler, priest, soldier or beggar of their own is not among them yet.
-- Ordinary talk goes on beside a fire, a fight or a corpse; the state that silences it is still to be written.
 - Peoples meet in one valley as single persons too: a guard of another people keeps that people's arms.
 - The Linux library of `gdx_figure` builds (`build.sh linux template_debug`) but is not committed.
 - Toes come up to the shin in `sneak` (the pose is the motion lane's); bare legs therefore wear no calf straps.

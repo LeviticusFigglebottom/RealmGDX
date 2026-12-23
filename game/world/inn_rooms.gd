@@ -223,8 +223,11 @@ func _company(r: Dictionary) -> void:
 	b.put(tx + 11, top + 3, tz + 6, &"brass", 1)
 	k.mug(Vector3i(tx + 21, top, tz + 4))
 	k.mug(Vector3i(tx + 2, top, tz + 10), false)
-	b.put(tx + 20, top, tz + 10, &"bone", 2)
-	b.put(tx + 21, top, tz + 11, &"bone", 2)
+	if k.lay("laid_die", Vector3(tx + 20.5, top, tz + 10.5), 0.4):
+		k.lay("laid_die", Vector3(tx + 21.4, top, tz + 11.1), 1.2)
+	else:
+		b.put(tx + 20, top, tz + 10, &"bone", 2)
+		b.put(tx + 21, top, tz + 11, &"bone", 2)
 	b.put(tx + 15, top, tz + 12, &"bone", 2)
 	k.candle(Vector3i(tx + 22, top, tz + 9), 3)
 	for kk in range(0, 3):
