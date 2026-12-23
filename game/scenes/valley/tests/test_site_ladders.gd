@@ -100,13 +100,15 @@ func _run() -> void:
 	hero = Rig.hero(v, 0, 9001)
 	hero.set_physics_process(true)
 	sd = w.site_dungeons
-	await _climbs(w, SLOT, 0, ["LA2", "LA3", "LA4"], plant)
+	await _climbs(w, SLOT, 0, 1, ["LA2", "LA3", "LA4"], plant)
 	var upper := -1
+	var under := -1                                 # (a tower counts its levels upward: the one under is not always the next)
 	for k: Dictionary in light.links:
 		if String(k.kind) == "ladder":
 			upper = int(k.from_level)
+			under = int(k.to_level)
 	sd.unmount(SLOT)
-	await _climbs(w, SLOT + 1, upper, ["LA5", "LA6", ""], plant)
+	await _climbs(w, SLOT + 1, upper, under, ["LA5", "LA6", ""], plant)
 	print("SUMMARY test_site_ladders: %d passed, %d failed" % [_p, _f])
 	w.release()
 	v.queue_free()
@@ -114,14 +116,14 @@ func _run() -> void:
 	quit(int(_f > 0))
 
 
-## Down the ladder of level `upper` and up the one of the level under it; `ids` the rows: down, up, dropped before it.
-func _climbs(w: DelveBotWorld, slot: int, upper: int, ids: Array, plant: bool) -> void:
+## Down the ladder of level `upper` and up the one of level `under`; `ids` the rows: down, up, dropped before it.
+func _climbs(w: DelveBotWorld, slot: int, upper: int, under: int, ids: Array, plant: bool) -> void:
 	for down: bool in [true, false]:
 		for _wait in 180:                            # he may still be climbing out over an edge from the row before: it would carry him on
 			if hero.climb.is_empty() and hero.on_line == null:
 				break
 			await physics_frame
-		var level := upper if down else upper + 1
+		var level := upper if down else under
 		w.mount(slot, level)
 		sd = w.site_dungeons
 		var best: Variant = (sd.state(slot) as Dictionary).get("bestiary", null)
@@ -157,7 +159,7 @@ func _climbs(w: DelveBotWorld, slot: int, upper: int, ids: Array, plant: bool) -
 		var back := true
 		if down:
 			back = await _go(hero.global_position - out * 30.0, 60 * 14, func() -> bool: return hero.on_line == null and hero.is_on_floor() and hero.global_position.y > c.at(c.high).y - 0.2)
-		_ok(id, took and arrived and leads == (upper + 1 if down else upper) and back, "level %d: takes it %s, reaches its end %s, the key there leads to level %d%s" % [level, took, arrived, leads, ", and out again %s" % back if down else ""])
+		_ok(id, took and arrived and leads == (under if down else upper) and back, "level %d: takes it %s, reaches its end %s, the key there leads to level %d%s" % [level, took, arrived, leads, ", and out again %s" % back if down else ""])
 		if not down and not plant and String(ids[2]) != "":
 			hero.on_line = null
 			var drop := c.at(0.0, 1.0)
