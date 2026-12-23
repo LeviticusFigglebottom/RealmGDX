@@ -13,6 +13,10 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 | 5 Mix: room for speech and danger, limiter, voices, walls; recorder of the mixer's output | `claude/cloud-au-mix` | on claude/one ad69750d3 | first version, runs in the valley | test_mix_desk 24/0 (2.7 us a frame), the four older audio suites 0 failed, level_audit, op_lint, signal_fit, bus and public lint clean | nothing alone: its sheet comes with the other lanes |
 | Moments of the dungeon kinds (inbox 00:50) | `claude/cloud-au-moments` | 4784bbc17 | 13 cues made; not yet played in the game's own moment | level_audit 13/0, audio_audit tests green | `au/sheets/moments.ogg`, 1:27; seconds in `moments.md` |
 | Captions (inbox 06:45 ET) | in `claude/cloud-au-all` | see below | done: sounds lower left on the bars, on the onboarding card while one is up; spoken lines in the centre, one line at every size of text | test_caption_places 117/0 (16:9 and 21:9, text 1.0, 1.25, 1.75), test_hud_layout, test_ui_safe_zone, test_phase_r0_ui_triage | both places at 1920x1080 and 2560x1080; see the note below |
+| Join on the newest line | `claude/cloud-au-next` | aaa901c23 | `cloud-au-all` + `claude/one` 818bd4e47, two small conflicts settled (`valley_homes_life.gd`, `data_tools_ci.sh`); gates running | see log | nothing new |
+| Lead's order 10:55 ET, 1: sounds for the PC lanes' work | `claude/cloud-au-deeds`, `claude/cloud-au-calls-<lane>` | - | begun | - | sheet to come |
+| Order 2: the ledger's sound and music rows | `claude/cloud-au-voices` | - | begun | - | sheets to come |
+| Order 3: three places over a day | `claude/cloud-au-day` | - | begun | - | sheet to come |
 | **All of it joined** | `claude/cloud-au-all` | 7a77aed36 | **READY**, on `claude/one` 022f03905 (its newest) | below, "READY" | first `au/sheets/a_day_with_closed_eyes.ogg`; then the Vault, a fight, a siege, captions |
 
 ### READY: `claude/cloud-au-all` 7a77aed36
@@ -81,3 +85,4 @@ Nothing about sound from outside: none was needed. For the lead: a spoken line i
 - 12:12 UTC: the two lords and the torch made (5d655718b), level_audit 13/0; the last gates still run.
 - 13:56 UTC: the last gates are in: READY, above. The mix desk cost 142 us for every sound that began, now next to nothing. Seven more moments and the puzzles' fourteen keys made on the way.
 - 14:01 UTC: 38 animal calls judged for the creatures lane: `au/ANIMALS.md`; 18 made again on `claude/cloud-au-creatures` 4120d22b2, above `claude/prod-roost-beast`: take it from there, it is not in `claude/cloud-au-all`.
+- 16:05 UTC: a new session takes over; the lead's order of 10:55 ET read. Three helpers at its three points; the join on the newest `claude/one` stands as `claude/cloud-au-next`. Toolchain building (Godot's download answered 502 once, then came; checksum right).
