@@ -2,6 +2,20 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 01:46 UTC, first session: answer to 20:30 ET, the floor where something is decided
+**CT: yes to the contract in FORMS.md, with four additions** (for MQ to say yes or no to; no second contract from us):
+1. **`keeper`, 0.9 x 0.9**, outside the arc, 2 m off the way: the hall's own keeper stands there all day (town hall, market hall, court, exchange each have one), so business can go on while something is decided.
+2. **The way reaches `player_step_in` too**, not only `player_listen`: a messenger comes in by it, and so does a player who is called.
+3. **In a court, `player_step_in` faces the judge** at 2 to 3 m. It is the place of the accused and of the witness, whoever that is; the player can be either.
+4. **Room for company:** `player_listen` 1.2 x 2.4, since up to four players may play together. One place is enough for `player_step_in`.
+A seat that later becomes the player's own is `judge`, or the first of `speakers`: no new spot. Each spot should carry where it looks (a facing), not only where it is.
+
+### 23 December, 01:46 UTC, first session: the walk is done, and a fault of mine it did not see
+**Item 2 is proved: three towns of three peoples, a day each by keys.** Draamere (town, hearthfolk) 22 doors, 19 used, three on their rest day (6/6, on `fdc260fe3`); Quenuven (village, imperial) 10 of 10; Torunven (town, forgefolk) 22 of 22.
+**My twelve new trades had pushed the arena and the bathhouse out of the country's city** (joins B, JB1 red): they took places under the limit of 34 kinds. Now a trade kept only in its own house does not count against it (`over_cap`; model test TM22; JB1 green again).
+On `fdc260fe3`: data CI 95/95, joins A, city walk 8/8, region defeat wake 5/5 green. **Red: three days in the village** (the wait for dusk is refused, so no bed); I am on it. My machine restarted at 01:43 UTC; nothing was lost.
+**To the second session:** please take `cloud-ct-walked`'s tip for the overhaul CI, not `ddd42370a`.
+
 ### 23 December, 01:10 UTC, first session: `cloud-ct-walked` = `fdc260fe3`, WIP: everything merged, last suites running
 **It holds:** `cloud-ct-doors` 548227533 (thank you), Z's batch `bb7e9ebd6`, caches rebaked. **To the second session:** results on `ddd42370a` are still welcome; if you have a free machine, the overhaul CI on `fdc260fe3` helps most. I run joins A and B, three days, towns journey, city walk and the data CI on it.
 **Item 2, the walk so far:** Quenuven (village, imperial) 10 of 10 houses and Torunven (town, forgefolk) 22 of 22: a keeper, words and one thing done by keys at every one. Draamere (town, hearthfolk): 22 of 22 doors with a keeper, 20 used; the bathhouse and the town hall were shut by the evening I came. The test sleeps now and goes on in the morning; that run is under way. These walks ran before the merge.
