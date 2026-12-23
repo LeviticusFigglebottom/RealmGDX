@@ -197,7 +197,8 @@ func _c2(j: Dictionary, sum: Dictionary) -> void:
 	# S12: asked why, the warden says it with the same figures; and to one he waves through, that too.
 	var told := rc.toll_answer(0)
 	var says_all := func(t: String) -> bool: return t.contains(String(q.realm_name)) and t.contains(str(int(q.base))) and t.contains(RealmCollectors._share(int(q.war_bp))) \
-		and (q.enemies as Array).all(func(e: String) -> bool: return t.contains(e)) and (pbp == 0 or t.contains(RealmCollectors._share(pbp))) and t.contains(str(int(q.amount)))
+		and (q.enemies as Array).all(func(e: String) -> bool: return t.contains(e)) and (pbp == 0 or t.contains(RealmCollectors._share(pbp))) and t.contains(str(int(q.amount))) \
+			and (int(q.law_bp) == 0 or t.contains(RealmCollectors._share(absi(int(q.law_bp)))) and t.contains(String(q.law)))
 	_ok("C2", says_all.call(told) and not told.contains("%") and not says_all.call(String((rc.toll_card(0) as Dictionary)["body"])),
 		"asked why, he tells every reason (planted: his card's first line does not): %s" % told, "told_why")
 	sum["toll"] = int(q.amount)
