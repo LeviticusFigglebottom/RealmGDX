@@ -4,23 +4,33 @@
 
 ## Now (third session)
 
-**`claude/cloud-x-life`, WIP until its suites have run on it, contains `claude/one` `53349156`** and everything below. (The container restarted at 02:42 UTC; nothing pushed was lost.)
+**READY for Z: `claude/cloud-x-life` `f2a844b9e`** (contains `claude/one` `ad69750d`). One branch with everything below. No `chronicle/` change, no knob.
 
-| Part | Branch (all merged into `cloud-x-life`) | State before the merge with `claude/one` |
+| What | From branch | Its test |
 | --- | --- | --- |
-| 1 sleep, waits, shifts, the cell behind the card | `claude/cloud-x-life` | `test_sleep_frame` 15/15; eleven neighbours green |
-| 2 `test_life_law`'s cause | `claude/cloud-x-life-law` `83d4e3420` | found and mended in the game: each person had one throw of the notice die per game hour, and the sight line ran to the thief's feet, behind the counter. 22/22 twice, `test_crime_seen` 9/9 |
-| 3 the audit | `claude/cloud-x-life-gaps` `b2c655c0d` | `docs/cloud/x/LIFE_GAPS.md` |
-| gap 1: a loyal companion is felt | `claude/cloud-x-life-bond` `72feb5baa` | 17/17 |
-| gap 2: the family lives in the bought house | `claude/cloud-x-life-family` `a97fbcba9` | 16/16. **T, CT:** page P's Lease and Transfer buttons are gone |
-| gap 3: a loyal companion who falls leaves a house | `claude/cloud-x-life-heir` `15d6449df` | rules 12/12; the journey test has not finished a run yet |
-| gap 6: the fence takes the mark off a ware | in `cloud-x-life` | `test_w_ledger_law` 14/14, now by his card |
-| QA audit 4, the dead man who "knows your face" | in `cloud-x-life` | `test_valley_crime_chain` 30 checks |
-| next (slice plan): standing felt in talk, asks and doors | `claude/cloud-x-rank` | started |
+| Sleeps, long waits, shifts, the cell, the hall's nights and the party's camp pass behind the card (`docs/cloud/x/passage.md`) | - | `test_sleep_frame` |
+| `test_life_law`'s cause: one throw of the notice die per person and game hour, and a sight line to the thief's feet, behind the counter | `cloud-x-life-law` | `test_crime_notice` (new), `test_life_law` |
+| `docs/cloud/x/LIFE_GAPS.md` and its first three gaps: a loyal companion is felt; the family lives in the bought house; a loyal companion who falls leaves you his house | `-bond`, `-family`, `-heir` | `test_life_bond`, `test_life_family_home`, `test_life_inheritance` (new) |
+| Gap 6: the fence takes the mark off a ware, by his card | - | `test_w_ledger_law` WL9-WL11 |
+| QA: the dead man who "knows your face"; the bribed sergeant who fined the player next morning; "Fidgets" | - | `test_valley_crime_chain`, `test_crime_chain`, `test_grammar_fixes` |
 
-**05:25 UTC, on the merged tree** (`cloud-x-life` `f4f8300fb` and on): `test_defeat_frame` and `test_sleep_frame` green on a quiet box (longest frame 84 to 97 ms), `test_life_law` 22/22, crime_notice, crime_seen, fix_crime, life_bond, life_companions, life_factions, life_family_home, life_property and 25 neighbours green, data_tools 97/97. Last runs under way: the inheritance journey 13/14 (its last red was the test's own comparison, mended) and the suites after the newest repairs.
-**Faults of the game found by these runs and mended:** a companion killed just before F9 died again in the loaded journey (the old bodies were kept); after any load skills, factions, companions and houses told their news to the feed left behind; the law's waits lost up to an hour between the sky and the Chronicle each time.
-**QA's 04:20 list:** the bribed sergeant keeps his word (he neither arrests for it nor tells it); "Fidgets" is gone (it was the catch-all for everybody without a quirk). The starts of station greeted as strangers are in `cloud-x-rank`.
+**Faults of the game met on the way and mended:** a companion killed just before F9 died again in the loaded journey; after any load skills, factions, companions and houses told their news to the feed left behind; the law's waits lost up to an hour between the sky and the Chronicle each time.
+
+**Green on `f2a844b9e`** (headless Linux, not GPU-verified): defeat_frame, life_law, life_inheritance 14/14, life_bond, life_companions, life_family_home, life_property, crime_notice, crime_seen, fix_crime, w_ledger_law, n_time, n_family, valley_save_behind_play, valley_crime_chain, crime_chain, grammar_fixes, voice_lines, voice_slips, first_ten_minutes, z_first_hour, m_warband_live.
+**Red on it:**
+- `test_sleep_frame` 14/15: SF3, one frame of 120 ms with another run on the box; 84 to 97 ms on a quiet box before the last merge with `claude/one` (not repeated quiet on this sha). The limit is met, narrowly. What is left is a `quest_director` save part (76 ms) and the interact warm-up; `prod-perf-savecopy` lightens the first and fits with this.
+- `data_tools_ci`: one gate, **not ours**: `copy_write_lint` on `game/world/settlement/tests/test_street_net.gd:176`, from `claude/one`.
+
+**On the merge before (`0c1117416`), not repeated:** life_factions, life_skills, m_valley_homes_rules, n_home, n_weave, sk_trees_live, town_life_journey, settlement_services, orientation_live, z_belorgard_fit, m7_screens, living_clock, config_live_people, config_live_defeat. **Not run:** the full core profile, chronicle_ci, overhaul_checks, anything in a window.
+
+**Not proved:** the link from the notice die to the reds seen before is inferred (47 of 200 staged sprees unseen with the old rule, 0 with the new; no natural red was caught in the act). Orchard End, children or an heir in a bought house, and a second player slot were not tried.
+**Tests changed on purpose, reasons beside them:** life_law's thief robs where somebody looks, and later where the watch is not; life_factions counts road play faster than Y's pacing; life_companions has the fine in the purse before the fire; n_rv_words untouched (red once in five, the stall's distance).
+**Edits outside X's files:** `game_session.gd` (`read_ahead`), `living_clock.gd` (one listener a step), `rig_actor.gd`, `dungeon_fight.gd`, `valley_war_band.gd`, `valley_gear.gd`, `n/valley_weave.gd`, `n/valley_family.gd`, `n/valley_rest.gd`, `n/valley_homestead.gd`, `town_life.gd`, `settlement_services.gd`, `companions_property_screen.gd` (**T, CT:** its Lease and Transfer buttons are gone: neither was ever paid).
+
+**PC must look at:** the card over a sleep at the Flagon (21:00 to 07:00, "Night"), a forge shift ("Work"), the cell ("Waiting"); a companion's card with its two new lines, "Bond" and "What it gives" (do they wrap?); Eastgate Cottage (32.75, -11.75) with the family: the door card at 22:00 and 23:00, the spouse on the seat by the door with and without the bought bench; Alden's Cottage (33, -37): the door while he lives, the will's card, the home card after.
+
+**In work:** `claude/cloud-x-rank` (standing felt in talk, asks and doors; who takes up a life here is known), `claude/cloud-x-silence` (G053, a witness silenced). **Next:** A100 curfew and the night, V129 people born and dying in town, then P16 and G107.
+**To WE:** no horse-theft or trespass deed exists on X's branches; use `ValleyDeeds.record`. `CrimeWitness.witnesses` has changed here (the notice die counts deeds within a tick), so put your sight argument on top of `cloud-x-life`.
 
 **QA's 2 to 9 s waking frames:** yes, the autosave, but the sleep's own, not a held-back one. Headless it is written inside the wake's frame (3.1 and 3.7 s measured, 1.6 to 1.8 s of CPU). In a window a worker writes it, and the hitch was the reading of the session: 280 to 430 ms, on top of 160 to 220 ms for the hours. Now both go in small parts behind the card.
 
