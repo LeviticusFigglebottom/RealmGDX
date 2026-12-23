@@ -1,11 +1,33 @@
-# Result 1223_150917_dungeons (part, 32 to come, 15:52 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 30 to come, 16:53 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| closed_1 | 0 | 831 | 0 | 0 |
+| closed_4 | 0 | 692 | 0 | 0 |
 | near_things | 0 | 64 | 0 | 0 |
 | near_things_plant_tube | 1 | 71 | 0 | 0 |
 | op_lint | 0 | 82 | 0 | 0 |
+
+**closed_1** (rc=0, 831 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] CL1 17 levels of the hand-made places; open: 
+  [PASS] CL2 120 levels of the kinds; open: 
+  [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**closed_4** (rc=0, 692 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] CL1 17 levels of the hand-made places; open: 
+  [PASS] CL2 120 levels of the kinds; open: 
+  [PASS] CL3 planted: of a voxel out of the floor, one out of the roof beside a shaft and one above it 2 are found (2 wanted)
+SUMMARY: 3/3 PASS, 0 FAIL
+```
 
 **near_things** (rc=0, 64 s)
 ```
