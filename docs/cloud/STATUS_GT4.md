@@ -100,3 +100,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 01:44 UTC: **for the lead: data_tools is green, 78 of 78, on 06fad1b3, a commit whose `region_pager.gd` does not compile. No gate of it loads the game's scripts. One that loads every .gd once and fails on "Parse Error" would have caught this in the lane.**
 - 2026-12-23 01:47 UTC: GT4 takes 014358_weapons-careful7 at once (trial-s4b-next 9685a4aa); 011850_worldgen waits meanwhile.
 - 2026-12-23 01:50 UTC: 014358_weapons-careful7: as it came the driver ends with "CAREFUL did not get in": on 9685a4aa `dungeon_portal` is a point on the green and the way down is `barrow_mouth` (valley_world.gd:612). GT4 mends that one word in its scratch clone and runs on.
+- 2026-12-23 02:00 UTC: GT4 takes 015353_worldgen (cbc5deff; replaces 011850). **region_pager.gd compiles there.** test_finished_houses runs now; the heavy ones begin after 014358_weapons-careful7, which needs a quiet box.
