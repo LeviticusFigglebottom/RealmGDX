@@ -1,5 +1,5 @@
 # Draws pose_dump.gd's triangles, flat-shaded, as one sheet.
-#   python pose_view.py <dump> <out.jpg> [columns] [cell width] [views: lock,foe,right,front (third person)]
+#   python pose_view.py <dump> <out.jpg> [columns] [cell width] [views: lock,foe,right,front (third person); rside,lside,rfront: a rider]
 import sys, struct, numpy as np
 from PIL import Image, ImageDraw
 src, out = sys.argv[1:3]
@@ -25,6 +25,7 @@ def look(eye, at):
     return np.array([x, np.cross(z, x), z, eye])
 
 VIEW = {'lock': (look((-2.1, 2.45, -2.9), (-0.2, 1.05, 1.0)), 38), 'foe': (look((1.6, 1.4, 3.1), (0, 1.0, 0.2)), 40),
+        'rside': (look((-5.4, 2.3, 1.6), (0, 1.45, 0.9)), 46), 'lside': (look((5.4, 2.3, 1.6), (0, 1.45, 0.9)), 46), 'rfront': (look((-2.8, 2.3, 5.6), (0, 1.35, 0.6)), 42),
         'right': (look((-3.4, 1.3, 0.4), (0, 1.0, 0.4)), 38), 'front': (look((0, 1.5, 3.6), (0, 1.05, 0)), 36)}
 
 def draw(tri, col, cam, fov, w, h):

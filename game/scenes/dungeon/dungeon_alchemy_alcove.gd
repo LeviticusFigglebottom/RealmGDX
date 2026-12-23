@@ -147,28 +147,28 @@ const TABLET_SPECS := {
 		"title": "The Builder's Mirror Axiom",
 		"subtitle": "Reliquary Prism Geometry & Vault Sightlines",
 		"inscription": "\"Fire travels straight where masonry stands proud. From the southern bronze brazier, send the beam due North, deflect East past the corner column, then bend South onto the crimson wax clasp.\"",
-		"tactical_hint": "RELIQUARY HINT (Mechanism 4): Rotate bronze mirrors in 45° steps around pillars (1,1), (4,4), (5,3) & (7,1) to melt the wax seal at (4,6). Igniting the 4 Sunken Braziers grants +15% sightline each.",
+		"tactical_hint": "The mirrors: turn each a little at a time until the brazier's light falls on the red wax. Each brazier you light lets you see further.",
 	},
 	"song_of_five_flagstones": {
 		"numeral": "II",
 		"title": "Song of the Five Flagstones",
 		"subtitle": "Acoustic Bell Cadence & Coupled Rune Gears",
 		"inscription": "\"Strike the inlaid apron bells in ascending choir, whether by ear or by carved glyph crest. On the Rune Dial turret, outer teeth drive the middle ring and middle teeth drive the inner; align Outer first, then Middle, then Inner.\"",
-		"tactical_hint": "RELIQUARY HINT (Mechanisms 1 & 5): The 3-ring Rune Dial is lower-triangular — solve Outer -> Middle -> Inner in order. Every Acoustic Flagstone carries a G-33 visual glyph so silent delvers match the cadence cleanly.",
+		"tactical_hint": "The rune dial: set the outer ring first, then the middle, then the inner. The bell stones each carry a mark, so they can be read by eye as well as by ear.",
 	},
 	"oath_of_iron_warden": {
 		"numeral": "III",
 		"title": "Oath of the Iron Warden",
 		"subtitle": "Crypt Sentinel Halberd Cadence & Poise Discipline",
 		"inscription": "\"The Sentinel opens with a High Overhead sweep that yields to a crisp Timed Parry, leaving his stone cuirass staggered for a Riposte. Beware every fourth beat: his Unblockable Heavy shatters any raised shield and must be evaded by Sidestep Dodge.\"",
-		"tactical_hint": "WARDEN DUEL HINT: Timed Parry the opening HIGH [UP-TRI] sweep -> punish with Heavy Overhead Riposte (1.75x) -> Sidestep Dodge UNBLOCKABLE HEAVY [OCTAGON!]. Mix Ironbark Tincture here for +25 Poise.",
+		"tactical_hint": "The Warden: parry his high opening sweep and strike back hard while he staggers. Step aside from the heavy blow he cannot be stopped with. An ironbark tincture from the still steadies you.",
 	},
 	"seal_of_sunken_reliquary": {
 		"numeral": "IV",
 		"title": "Seal of the Sunken Reliquary",
 		"subtitle": "Counterweight Tolerance, Cistern Quench & Relics",
-		"inscription": "\"Load the counterweight arch to exactly 150 kg within five — beyond 175 kg the iron ratchet jams fast. Open the sluice valves to float the raft at 1400 mm and drown the 680°C oil grate at 500 mm, unsealing Saint Aldric's four sacred relics.\"",
-		"tactical_hint": "RELIQUARY HINT (Mechanisms 2 & 3): Hit 150 kg (±5 kg) on the Portcullis plates without crossing 175 kg. Transfer upper cistern water to float the raft (>= 1400 mm) and steam-quench the fire grate (>= 500 mm) for 10,650p in relics.",
+		"inscription": "\"Load the counterweight to 150 kg, give or take five; past 175 the iron ratchet jams. Open the sluices until the raft floats at the ledge and the water drowns the burning grate, and Saint Aldric's four relics are unsealed.\"",
+		"tactical_hint": "The portcullis wants 150 kg on its plates, give or take five, and jams past 175. Let the upper cistern's water down until the raft floats at the ledge and the grate is drowned. Behind it lies what the saint kept.",
 	},
 }
 
@@ -752,9 +752,8 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 				TORCH_OIL_SIGHTLINE_CAP_MILLI,
 				int(prof["sightline_bonus_milli"]) + TORCH_OIL_SIGHTLINE_STEP_MILLI
 			)
-			cap_txt = "Distilled Torch-Oil Flask (+2 oil charges · +%d%% sightline · %s)" % [
+			cap_txt = "You distil a flask of torch oil. Your light reaches %d%% further in the dark." % [
 				int(prof["sightline_bonus_milli"]) / 10,
-				DeterministicRng.to_hex64(item_id),
 			]
 
 		"venom_ward_antidote":
@@ -771,9 +770,8 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 			prof["venom_antidotes"] = int(prof["venom_antidotes"]) + 1
 			prof["venom_ward_charges"] = int(prof["venom_ward_charges"]) + 2
 			prof["venom_ward_active"] = true
-			cap_txt = "Brewed Venom-Ward Antidote (%d charges active vs Needle Trap venom · %s)" % [
-				int(prof["venom_ward_charges"]),
-				DeterministicRng.to_hex64(item_id),
+			cap_txt = "You brew an antidote against the needle trap's venom. You carry %s." % [
+				VoiceWords.count(int(prof["venom_ward_charges"]), "dose"),
 			]
 
 		"ironbark_tincture":
@@ -792,10 +790,8 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 			prof["ironbark_poise_bonus_milli"] = IRONBARK_POISE_BONUS_MILLI
 			prof["ironbark_duel_beats_remaining"] = IRONBARK_DUEL_BEATS
 			warden_poise_synced = _sync_ironbark_poise_to_warden(sid)
-			cap_txt = "Mixed Ironbark Tincture (+%d Poise for %d Vault Warden duel beats%s)" % [
-				IRONBARK_POISE_BONUS_MILLI / 1000,
-				IRONBARK_DUEL_BEATS,
-				" · synced live" if warden_poise_synced else "",
+			cap_txt = "You mix an ironbark tincture. It will steady you against the Warden for %s." % [
+				VoiceWords.count(IRONBARK_DUEL_BEATS, "blow"),
 			]
 
 	var item_hex := DeterministicRng.to_hex64(item_id)
@@ -911,10 +907,9 @@ func action_font_drink_spring(slot_id: int = -1) -> Dictionary:
 	_station_stats["total_spring_drinks"] = int(_station_stats["total_spring_drinks"]) + 1
 	_font_pulse_timer = 1.2
 
-	var cap_txt := "Drank from Sanctified Vault Spring: HP %d->%d · STAM %d->%d%s" % [
+	var cap_txt := "You drink from the spring. Your health goes from %d to %d, and your wind from %d to %d." % [
 		hp_before / 1000, hp_after / 1000,
 		stam_before / 1000, stam_after / 1000,
-		" (synced to Warden duel)" if synced_to_warden else "",
 	]
 	prof["last_receipt_text"] = cap_txt
 	var fpos: Vector3 = _station_positions["sanctified_font"]
@@ -953,7 +948,7 @@ func action_font_anoint_blade(slot_id: int = -1) -> Dictionary:
 	_station_stats["total_blade_anointings"] = int(_station_stats["total_blade_anointings"]) + 1
 	_font_pulse_timer = 1.4
 
-	var cap_txt := "Anointed blade with consecrated spring water (+20% sanctified strike edge · 5 strikes)."
+	var cap_txt := "You dip your blade in the blessed water. Its edge bites deeper for the next five blows."
 	prof["last_receipt_text"] = cap_txt
 	var fpos: Vector3 = _station_positions["sanctified_font"]
 	var au := _play_3d_cue(&"spell_sanctity_impact", fpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Sanctified Font")
@@ -1000,8 +995,8 @@ func action_font_offer_silver_coin(slot_id: int = -1) -> Dictionary:
 	_font_pulse_timer = 1.6
 
 	var tier_label := BLESSING_TIER_NAMES[tier]
-	var cap_txt := "Offered %dp silver coin into the Font -> %s granted (%dp left)!" % [
-		SILVER_OFFERING_PENCE, tier_label, int(prof["silver_purse_pence"])
+	var cap_txt := "You drop %s into the spring, and the saints grant you the %s. You have %s left for offerings." % [
+		VoiceWords.money(SILVER_OFFERING_PENCE), tier_label.get_slice(" (", 0), VoiceWords.money(int(prof["silver_purse_pence"]))
 	]
 	prof["last_receipt_text"] = cap_txt
 	var au := _play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Sanctified Font")
@@ -1064,19 +1059,19 @@ func action_decipher_tablet(tablet_id: String, slot_id: int = -1) -> Dictionary:
 			"lore_insight_bonus_milli": 150,
 		}
 
-	var cap_txt := "Deciphered Tablet %s: %s (%d/%d)%s" % [
+	var cap_txt := "You read tablet %s: %s (%d of %d)%s" % [
 		String(spec["numeral"]),
 		String(spec["title"]),
 		disc.size(),
 		TABLET_ORDER.size(),
-		" — CRYPT SCHOLAR BONUS EARNED (+%dp)!" % CRYPT_SCHOLAR_BONUS_PENCE if scholar_just_awarded else "",
+		". You have read them all, and the vault will remember it" if scholar_just_awarded else "",
 	]
 	prof["last_receipt_text"] = cap_txt
 
 	var lpos: Vector3 = _station_positions["crypt_lectern"]
 	var au := _play_3d_cue(&"page_turn", lpos + Vector3(0.0, 1.1, 0.0), sid, cap_txt, "Crypt Lore Lectern")
 	if scholar_just_awarded:
-		_play_ui_cue(&"ui_level_unlock", sid, "Crypt Scholar mastery unlocked! All 4 Vault Tablets deciphered (+%dp valor)." % CRYPT_SCHOLAR_BONUS_PENCE, "Crypt Lore Lectern")
+		_play_ui_cue(&"ui_level_unlock", sid, "You have read all four tablets in the vault.", "Crypt Lore Lectern")
 
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
@@ -1216,6 +1211,11 @@ func _activate_slot_ui(sid: int) -> void:
 		var st: CaptionStrip = _slot_caption_strips[k_sid]
 		if is_instance_valid(st):
 			st.set_suppressed(k_sid != active_slot_id)
+
+
+## The slot's own record here (not a copy): VaultJourney keeps the real purse in it.
+func purse_of(slot_id: int) -> Dictionary:
+	return _slot_profiles.get(slot_id, {}) as Dictionary
 
 
 func _resolve_live_vitals(slot_id: int) -> Dictionary:
@@ -2042,7 +2042,7 @@ func _build_overlay_ui() -> void:
 	_pill_panel_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr.add_child(_pill_panel_status)
 
-	var close_btn := _make_action_button("CLOSE [ESC]", "BtnAlcoveClose", false)
+	var close_btn := _make_action_button("Close", "BtnAlcoveClose", false)
 	close_btn.pressed.connect(func() -> void: close_panel())
 	hdr.add_child(close_btn)
 
@@ -2552,7 +2552,7 @@ func _present_card(prof: Dictionary, vitals: Dictionary, read: Array, sight_pct:
 				{"k": "Your blade", "v": "blessed for %d blows" % int(prof.get("anointed_strikes_remaining", 0)) if bool(prof.get("blade_anointed", false)) else "plain steel"},
 				{"k": "Blessing", "v": BLESSING_TIER_NAMES[clampi(int(prof.get("blessing_tier", 0)), 0, 3)].get_slice(" (", 0)}]
 			choices = [{"id": "drink", "text": "Drink", "hint": "It mends you"}, {"id": "anoint", "text": "Dip your blade", "hint": "The edge bites deeper for a while"},
-				{"id": "offer", "text": "Give a silver coin", "hint": "The old custom, and the saints keep count",
+				{"id": "offer", "text": "Drop a coin in the spring (%s)" % VoiceWords.money(SILVER_OFFERING_PENCE), "hint": "The old custom, and the saints keep count",
 					"enabled": int(prof.get("silver_purse_pence", 0)) >= SILVER_OFFERING_PENCE}]
 		_:
 			var sp: Dictionary = TABLET_SPECS.get(active_tablet_id, TABLET_SPECS[TABLET_ORDER[0]]) as Dictionary

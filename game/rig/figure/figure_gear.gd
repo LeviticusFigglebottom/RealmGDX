@@ -13,6 +13,9 @@ var s: Dictionary
 var b: FigureBody
 var hd: FigureHead
 var h := 18.0
+var tool := ""                         # pick, spade or axe on the back (FigureSculpt._lay_tool)
+const HAFT_R := 0.34
+var drop := 0.0                        # how much lower along the haft than usual it hangs
 
 
 func _init(ops: FigureOps, spec: Dictionary, body: FigureBody, head: FigureHead) -> void:
@@ -67,6 +70,8 @@ func _wrap_head(mat: int, thick: float, opt := {}, brow := 5.55, low := -0.6) ->
 func headwear() -> void:
 	var kind: String = s.hat
 	var g := m(&"hat") if b.has(&"hat") else m(&"tunic")
+	if FigureGarb.hat(self, kind):
+		kind = ""
 	match kind:
 		"cap":
 			_dome(g, 5.5, 8.05, 3.1, {pat = FigureOps.FOLDS, pf = 6.0, ps = 0.3})
@@ -84,14 +89,14 @@ func headwear() -> void:
 			_brim(g, kind == "straw")
 		"kerchief", "coif":
 			_wrap_head(g, 0.3, {}, 5.5, 1.6 if kind == "kerchief" else 0.6)
-			_ring(m(&"trim") if b.has(&"trim") else g, 5.4, 5.9, 2.9, {mode = FigureOps.SHELL, thick = 0.3, shade = 0.9})      # the fold over the brow
+			o.box(HEAD, m(&"trim") if b.has(&"trim") and kind == "kerchief" else g, v(0, 5.65, 0), Vector3(7, 0.25, 7), 0.0, {mode = FigureOps.SHELL, thick = 0.14, shade = 0.4})      # the fold over the brow
 			if kind == "kerchief":
 				o.ell(HEAD, g, v(0, 3.0, -3.45), Vector3(0.6, 0.5, 0.5), {shade = 0.2})
 				for sd: int in [-1, 1]:
 					o.tube(HEAD, g, [[0, h + 2.9, -3.5, 0.32], [sd * 0.5, h + 1.8, -3.7, 0.38], [sd * 0.7, h + 0.9, -3.5, 0.22]], {shade = 0.15 * sd})
 			else:
 				for sd: int in [-1, 1]:
-					o.tube(HEAD, g, [[sd * 2.5, h + 1.7, 0.9, 0.22], [sd * 1.4, h + 0.75, 1.9, 0.22], [0, h + 0.45, 2.3, 0.22]], {shade = 0.2})
+					o.tube(HEAD, g, [[sd * 2.35, h + 2.1, 0.8, 0.26], [sd * 1.75, h + 1.0, 1.5, 0.26], [0, h + 0.55, 2.0, 0.28]], {shade = 0.2})
 		"circlet":
 			o.box(HEAD, g, v(0, 5.625, 0), Vector3(6, 0.25, 6), 0.0, {mode = FigureOps.SHELL, thick = 0.42, shade = -0.3})      # over the hair, whatever hair it is
 			o.ell(HEAD, o.mat(&"gem", [Color("#e05a5a"), Color("#a02838"), Color("#6a1624")], VoxelPalette.Surface.GLASS), v(0, 5.75, 3.0), Vector3(0.35, 0.42, 0.3))
@@ -208,7 +213,7 @@ func _hood(g: int, pointed: bool) -> void:
 	_ring(g, 5.6, 6.1, 2.7, {mode = FigureOps.SHELL, thick = 0.7, shade = -0.35})
 	# Round the neck the hood is drawn in to it (a hand's breadth of air there was a collar standing off: test_cover); it
 	# opens out again only above the jaw, round the face.
-	var nr := FigureHead.neck_r(b.fem, b.child, b.st)
+	var nr := FigureHead.neck_r(b.fem, b.child, b.st) * float(o.physique.get("neck_k", 1.0))
 	o.loft(HEAD, g, 0, 2, [[h - 1.1, 0, -0.3, nr + 0.5, nr + 0.42], [h - 0.2, 0, -0.32, nr + 0.55, nr + 0.46], [h + 0.5, 0, -0.4, 2.35, 2.25]], op)
 	o.loft(TORSO, g, 0, 3, [[h - 2.6, 0, -0.15, b.half - 0.7, 2.85], [h - 1.1, 0, -0.2, b.half - 1.4, 2.5], [h + 0.2, 0, -0.3, b.neck() + 0.5, b.neck() + 0.42]], {mode = FigureOps.SHELL, thick = 0.36, pat = FigureOps.FOLDS, pf = 9.0, ps = 0.45})
 	if pointed:
@@ -231,9 +236,6 @@ func _mask(g: int) -> void:
 		o.box(HEAD, g, v(sd * 4.2, 3.9, 0), Vector3(2.1, 0.9, 6), 0.0, op)
 		o.box(HEAD, -1, v(sd * 1.2, 3.9, 2.4), Vector3(0.95, 0.9, 1.2), 0.0, {mode = FigureOps.PAINT, shade = 0.9, only = hd.skin})
 	o.loft(TORSO, g, 0, 3, [[h - 2.0, 0, -0.1, b.half - 1.0, 2.75], [h + 0.2, 0, -0.3, 2.4, 2.1]], {mode = FigureOps.SHELL, thick = 0.3})
-	var k := {"W": FigureOps.code(hd.white), "I": FigureOps.code(hd.pupil), "H": FigureOps.code(hd.glint), "L": FigureOps.code(hd.lash)}
-	o.stamp(HEAD, 0, -1.75, h + 4.25, 5, 3, FigureOps.codes(["LLLLL", "WIHW.", ".WIW."], k), 1.0)
-	o.stamp(HEAD, 0, 0.5, h + 4.25, 5, 3, FigureOps.codes(["LLLLL", ".WIHW", ".WIW."], k), 1.0)
 
 
 func _brim(g: int, straw: bool) -> void:
@@ -255,8 +257,9 @@ func _brim(g: int, straw: bool) -> void:
 # ---------- on the face ----------
 
 func face_items() -> void:
+	var my := h + float((s.face.num as Dictionary).mouth_y)      # what is held in the teeth starts behind the lips, wherever this face has them
 	for it: String in s.face_items:
-		if it in ["pipe", "straw"] and s.face.get("beard", "") in ["short", "full", "long", "forked"]:
+		if ["pipe", "straw"].has(it) and ["short", "full", "long", "forked"].has(s.face.get("beard", "")):
 			continue                   # lost in a beard it is only a brown scrap
 		match it:
 			"spectacles":
@@ -272,11 +275,11 @@ func face_items() -> void:
 					o.tube(HEAD, br, [[sd * 2.15, h + 3.95, 2.95, 0.17], [sd * 2.45, h + 3.95, 2.2, 0.17], [sd * 2.5, h + 3.9, 0.2, 0.17]])
 				o.tube(HEAD, br, [[-0.4, h + 3.95, 3.1, 0.17], [0.4, h + 3.95, 3.1, 0.17]])
 			"pipe":
-				o.tube(HEAD, wood(), [[0.6, h + 1.9, 2.5, 0.15], [1.0, h + 1.65, 3.2, 0.15], [1.35, h + 1.35, 3.9, 0.17]])
+				o.tube(HEAD, wood(), [[0.5, my, 1.9, 0.15], [1.0, h + 1.65, 3.2, 0.15], [1.35, h + 1.35, 3.9, 0.17]])
 				o.cone(HEAD, wood(), v(1.4, 1.3, 4.05), 0.26, v(1.4, 1.8, 4.1), 0.33)
 				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.4, 2.06, 4.1), Vector3(0.2, 0.12, 0.2))
 			"straw":
-				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.7, h + 1.95, 2.7, 0.12], [1.5, h + 1.7, 4.2, 0.12], [2.0, h + 1.9, 5.0, 0.12]])
+				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.5, my, 1.9, 0.17], [1.3, my - 0.2, 3.6, 0.17], [1.9, my, 4.6, 0.16]])      # (thinner than a cell it fell into scraps in the air)
 			"flower":
 				var pk := _ramp(&"g_petal", ["#f0808a", "#d05462", "#a03844"])
 				for k in 5:
@@ -310,8 +313,8 @@ func _belt_item(it: String, _slot: int) -> void:
 	var strap := m(&"belt") if b.has(&"belt") else m(&"leather")
 	match it:
 		"hammer":
-			o.cone(HIPS, wood(), Vector3(r, y + 0.2, z + 0.6), 0.22, Vector3(r - 0.1, y - 2.6, z + 0.7), 0.24)
-			o.box(HIPS, steel(), Vector3(r, y + 0.6, z + 0.65), Vector3(0.95, 0.42, 0.42), 0.1)
+			o.cone(&"worn_hammer", wood(), Vector3(r, y + 0.2, z + 0.6), 0.22, Vector3(r - 0.1, y - 2.6, z + 0.7), 0.24)
+			o.box(&"worn_hammer", steel(), Vector3(r, y + 0.6, z + 0.65), Vector3(0.95, 0.42, 0.42), 0.1)
 		"tongs":
 			for sd: int in [-1, 1]:
 				o.tube(HIPS, steel(), [[r + sd * 0.4, y + 0.6, z + 0.6, 0.18], [r, y - 0.4, z + 0.7, 0.18], [r - sd * 0.35, y - 2.4, z + 0.8, 0.18]], {shade = 0.4})
@@ -349,7 +352,7 @@ func _chest() -> void:
 		o.box(TORSO, mat, Vector3(x, yy, 3.5), Vector3(hx, hy, 3.0), 0.0, {mode = FigureOps.SHELL, thick = thick, shade = shade})
 	match s.chest as String:
 		"pendant", "beads":
-			var beads: bool = s.chest == "beads"
+			var beads: bool = str(s.chest) == "beads"
 			var cm := wood() if beads else m(&"metal")
 			for sd: int in [-1, 1]:
 				for k in 5:
@@ -377,12 +380,12 @@ func _back() -> void:
 	if kind == "":
 		return
 	var z := -2.6 - b.st * 0.2
-	if s.over in ["cloak", "fur_cloak"]:
+	if ["cloak", "fur_cloak"].has(s.over):
 		z = -3.5
 	var strap := m(&"belt") if b.has(&"belt") else m(&"leather")
 	var mid := (b.ty + b.tt) * 0.5 + 0.6
 	# what it hangs by
-	b.band(strap, 0.36, 1, 0.3, {pat = 0, shade = 0.2})
+	b.band(strap, 0.36, 1, 0.3, {pat = 0, shade = 0.2}, true)
 	match kind:
 		"shield":
 			var fm := m(&"trim") if b.has(&"trim") else wood()
@@ -406,17 +409,14 @@ func _back() -> void:
 			o.loft(TORSO, sw, 0, 3, [[mid - 3.0, 0, z - 1.3, 2.1, 1.35], [mid + 1.4, 0, z - 1.4, 2.9, 1.7], [mid + 2.6, 0, z - 1.4, 2.6, 1.5]], {pat = FigureOps.MAIL, pf = 1.1, ps = 0.6, pd = 0.07})
 			o.loft(TORSO, sw, 0, 3, [[mid + 2.3, 0, z - 1.4, 3.0, 1.85], [mid + 2.75, 0, z - 1.4, 3.0, 1.85]], {shade = 0.6})
 		"pick", "spade", "axe":
-			var lo := Vector3(2.6, b.ty + 1.4, z - 0.3)
-			var hi := Vector3(-2.9, b.tt + 2.4, z - 0.9)
-			o.cone(TORSO, wood(), lo, 0.32, hi, 0.3)
-			if kind == "pick":
-				o.tube(TORSO, steel(), [[-5.4, b.tt + 0.9, z - 0.9, 0.16], [-4.2, b.tt + 2.2, z - 0.9, 0.38], [-2.8, b.tt + 2.7, z - 0.9, 0.46], [-1.6, b.tt + 3.3, z - 0.9, 0.36], [-0.5, b.tt + 3.3, z - 0.9, 0.16]])
-			elif kind == "spade":
-				o.box(TORSO, steel(), hi + Vector3(-0.8, 1.2, 0), Vector3(1.15, 1.6, 0.22), 0.2, {rot = Vector3(0, 0, 0.6)})
-				o.box(TORSO, wood(), hi + Vector3(-0.35, 0.5, 0), Vector3(0.9, 0.7, 0.3), 0.2, {rot = Vector3(0, 0, 0.6)})
-			else:
-				o.box(TORSO, steel(), hi + Vector3(-1.35, -0.55, 0), Vector3(1.0, 1.0, 0.24), 0.1, {rot = Vector3(0, 0, 0.6)})
-				o.box(TORSO, steel(), hi + Vector3(-2.2, -0.95, 0), Vector3(0.3, 1.45, 0.2), 0.1, {rot = Vector3(0, 0, 0.6), shade = -0.8})
+			wood()                     # (the stuffs are told to the sculptor before the tool is laid on)
+			steel()
+			tool = kind
+		"satchel":
+			var lt := m(&"leather")
+			o.box(HIPS, lt, Vector3(-3.5 * b.kw, b.ty + 0.6, -0.6), Vector3(0.75, 1.25, 1.35), 0.25, {shade = -0.2})
+			o.box(HIPS, lt, Vector3(-3.6 * b.kw, b.ty + 1.3, -0.6), Vector3(0.8, 0.6, 1.42), 0.2, {shade = 0.3})
+			o.box(HIPS, m(&"metal"), Vector3(-4.35 * b.kw, b.ty + 0.9, -0.6), Vector3(0.1, 0.2, 0.2), 0.0)
 		"lute":
 			o.ell(TORSO, wood(), Vector3(0.5, mid - 1.0, z - 0.8), Vector3(2.0, 2.5, 1.2), {shade = -0.2, rot = Vector3(0, 0, -0.25)})
 			o.ell(TORSO, m(&"dark"), Vector3(0.4, mid - 0.6, z - 2.0), Vector3(0.6, 0.6, 0.3), {mode = FigureOps.PAINT})
@@ -436,8 +436,62 @@ func _back() -> void:
 				o.box(TORSO, m(&"linen"), tip, Vector3(0.36, 0.6, 0.2), 0.0, {shade = -0.2 + 0.4 * (i % 2), rot = Vector3(0, 0, 0.3)})
 
 
+## The haft from its butt, under the belt, to where the head sits: across the strap, over the right shoulder.
+func tool_lo() -> Vector3:
+	return Vector3(2.5 + drop * 0.5, b.ty + 0.7 - drop * 0.87, 0.0).lerp(tool_hi(), 0.12 if tool == "spade" else 0.0)
+
+
+func tool_hi() -> Vector3:
+	return Vector3(-2.9 + drop * 0.5, b.tt + 1.7 - drop * 0.87, 0.0)
+
+
+## Its head hangs behind the shoulder, not beside the ear: a spade's blade is the longest.
+func least_drop() -> float:
+	return 3.9 if tool == "spade" else 2.6
+
+
+## The box of its head, seen from behind.
+func tool_box() -> AABB:
+	var hi := tool_hi()
+	match tool:
+		"pick":
+			return AABB(Vector3(hi.x - 2.6, hi.y - 1.6, 0), Vector3(5.1, 2.7, 0))
+		"spade":
+			return AABB(Vector3(hi.x - 2.3, hi.y - 0.6, 0), Vector3(3.2, 3.6, 0))
+	return AABB(Vector3(hi.x - 2.5, hi.y - 2.2, 0), Vector3(3.0, 3.0, 0))
+
+
+## The tool, its haft's middle at depth z0 at the butt and z1 at the head. It is held where it is worn: a loop on the
+## belt, and a thong round haft and strap where they cross.
+func lay_tool(z0: float, z1: float) -> void:
+	const BONE := &"worn_tool"
+	var lo := tool_lo()
+	var hi := tool_hi()
+	lo.z = z0
+	hi.z = z1
+	o.cone(BONE, wood(), lo, HAFT_R, hi, HAFT_R, {shade = -0.9})        # ash, worn pale by hands: no second strap in the shade
+	var strap := m(&"belt") if b.has(&"belt") else m(&"leather")
+	var mid := (b.tt + b.ty) * 0.5 + 1.2                # the strap's own line (FigureBody.band): x = 0.5 + (y - mid) * tan 0.62
+	var cross := 0.5
+	for i in 12:
+		var p := lo.lerp(hi, cross)
+		cross = clampf(cross + (p.x - 0.5 - (p.y - mid) * 0.714) / (lo.x - hi.x + (hi.y - lo.y) * 0.714), 0.1, 0.9)
+	var belt := (b.ty + 1.9 - lo.y) / (hi.y - lo.y)
+	for t: float in [belt, cross]:
+		o.cone(BONE, strap, lo.lerp(hi, t - 0.035), HAFT_R + 0.24, lo.lerp(hi, t + 0.035), HAFT_R + 0.24, {shade = 0.35})
+	match tool:
+		"pick":
+			o.tube(BONE, steel(), [[hi.x - 2.5, hi.y - 1.5, z1, 0.16], [hi.x - 1.3, hi.y - 0.2, z1, 0.38], [hi.x + 0.1, hi.y + 0.3, z1, 0.46], [hi.x + 1.3, hi.y + 0.9, z1, 0.36], [hi.x + 2.4, hi.y + 0.9, z1, 0.16]])
+		"spade":
+			o.box(BONE, steel(), hi + Vector3(-0.8, 1.2, 0), Vector3(1.15, 1.6, 0.22), 0.2, {rot = Vector3(0, 0, 0.6)})
+			o.box(BONE, wood(), hi + Vector3(-0.35, 0.5, 0), Vector3(0.9, 0.7, 0.3), 0.2, {rot = Vector3(0, 0, 0.6)})
+		_:
+			o.box(BONE, steel(), hi + Vector3(-1.35, -0.55, 0), Vector3(1.0, 1.0, 0.24), 0.1, {rot = Vector3(0, 0, 0.6)})
+			o.box(BONE, steel(), hi + Vector3(-2.2, -0.95, 0), Vector3(0.3, 1.45, 0.2), 0.1, {rot = Vector3(0, 0, 0.6), shade = -0.8})
+
+
 func extras() -> void:
 	if s.wounds.get("sling", false):
 		b.band(m(&"linen"), 0.7, 1, 0.3, {pat = 0})
-	if s.wounds.get("bandage", false) and s.hat == "":
+	if s.wounds.get("bandage", false) and str(s.hat) == "":
 		_ring(m(&"linen"), 5.0, 6.0, 2.8, {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.ROWS, pf = 1.4, ps = 0.5})

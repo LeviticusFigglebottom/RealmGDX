@@ -23,6 +23,8 @@ var last_result: Dictionary = {}
 var _lv: Node = null
 var _card: InteractionCardPresenter = null
 var _card_bid := 0
+const CHEST_ROWS := 7                    # goods and item rows on one page of the chest's card
+var _chest_page := 0
 var _card_kind := ""                    # sale | home | chest | seized
 var _decor_sig := ""
 var _tick_acc := 0.0
@@ -150,7 +152,7 @@ func close_card() -> void:
 
 
 func _money(n: int) -> String:
-	return "%d %s" % [n, String(ValleyHomes.cfg().get("money_word", "money"))]
+	return VoiceWords.money(n)
 
 
 func open_sale(lv: Node, bid: int) -> Dictionary:
@@ -185,7 +187,7 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 	var hs := h.home_state(slot, bid)
 	var label := String(h.house_by_bid(bid).get("label", ""))
 	var sets := int(hs["sets"])
-	var max_sets := ValleyHomes.num("furnish.max_sets", 2)
+	var max_sets := ValleyHomes.max_sets_for(LoreSk.book(h.session), slot)   # cloud SK: stewardship's sets
 	var owed := int(h.deed(bid).get("tax_arrears_cp", 0))
 	var lodger := String(hs["lodger"])
 	var facts: Array = [
@@ -197,7 +199,7 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 		facts.append({"k": ValleyHomes.word("fact_lodger"), "v": "%s, %s" % [lodger, _money(h.rent_of(slot, bid))]})
 	if owed > 0:
 		facts.append({"k": ValleyHomes.word("fact_arrears"), "v": _money(owed)})
-	var fprice := ValleyHomes.num("furnish.price", 30)
+	var fprice := ValleyHomes.furnish_price_for(LoreSk.book(h.session), slot)   # cloud SK: stewardship's price
 	var choices: Array = [
 		{"id": "home_rest", "text": ValleyHomes.word("rest"), "enabled": true, "hint": ValleyHomes.word("rest_hint")},
 		{"id": "home_chest", "text": ValleyHomes.word("chest"), "enabled": true, "hint": ValleyHomes.word("chest_hint")},
@@ -249,14 +251,14 @@ func open_chest(lv: Node, bid: int) -> Dictionary:
 		{"id": "chest_put_money", "text": ValleyHomes.word("put_money", {"n": step}), "enabled": h.purse_of(slot) >= step, "hint": ""},
 		{"id": "chest_take_money", "text": ValleyHomes.word("take_money", {"n": mini(step, held) if held > 0 else step}), "enabled": held > 0, "hint": ""},
 	]
-	var surf: ValleySurfaces = lv.get(&"session").get(&"surfaces") as ValleySurfaces
-	for g: StringName in ValleyPurse.GOODS:
-		if choices.size() >= 10:
-			break
-		if surf != null and surf.goods_of(slot, g) > 0:
-			choices.append({"id": "chest_put:" + String(g), "text": ValleyHomes.word("put_good", {"good": String(g).replace("_", " ")}), "enabled": true, "hint": ""})
-		if int(stash.get(ValleyHomes.GOOD_PREFIX + String(g), 0)) > 0:
-			choices.append({"id": "chest_take:" + String(g), "text": ValleyHomes.word("take_good", {"good": String(g).replace("_", " ")}), "enabled": true, "hint": ""})
+	# Everything the slot owns goes in and out by the same rows (cloud W ledger): market goods, herbs, barter goods,
+	# stolen wares (their mark goes with them) and single items; a page at a time.
+	var rows := chest_rows(lv, bid)
+	var pages := maxi(1, int(ceil(float(rows.size()) / float(CHEST_ROWS))))
+	_chest_page = posmod(_chest_page, pages)
+	choices.append_array(rows.slice(_chest_page * CHEST_ROWS, (_chest_page + 1) * CHEST_ROWS))
+	if pages > 1:
+		choices.append({"id": "chest_more", "text": ValleyHomes.word("chest_more", {"page": _chest_page + 1, "pages": pages}), "enabled": true, "hint": ""})
 	choices.append({"id": "chest_back", "text": ValleyHomes.word("back"), "enabled": true, "hint": ""})
 	_card_kind = "chest"
 	_card_bid = bid
@@ -265,6 +267,55 @@ func open_chest(lv: Node, bid: int) -> Dictionary:
 		"body": ValleyHomes.word("chest_body"), "facts": [{"k": ValleyHomes.word("fact_stash"), "v": _stash_line(stash)},
 			{"k": ValleyHomes.word("fact_purse"), "v": _money(maxi(0, h.purse_of(slot)))}],
 		"choices": choices, "show_hints": true, "realm_material": "manuscript"})
+
+
+## The chest card's rows for goods and items: what lies in the chest and what is carried, one row each way.
+func chest_rows(lv: Node, bid: int) -> Array:
+	var out: Array = []
+	var h := _homes(lv)
+	var slot := _slot(lv)
+	var stash := h.stash_of(slot, bid)
+	var surf: ValleySurfaces = lv.get(&"session").get(&"surfaces") as ValleySurfaces
+	var carried := {}
+	var ids: Array[String] = []
+	for g: StringName in ValleyPurse.GOODS:
+		ids.append(String(g))
+		carried[String(g)] = surf.goods_of(slot, g) if surf != null else 0
+	var book := h.deeds_book()
+	var led: ItemLedger = book.item_ledger if book != null else null
+	var others := {}
+	if led != null and led.is_slot_active(slot):
+		for r: Dictionary in led.goods_rows(slot):
+			if not String(r["id"]) in ids:
+				carried[String(r["id"])] = int(carried.get(String(r["id"]), 0)) + int(r["count"])
+				others[String(r["id"])] = true
+	for k: Variant in stash:
+		var gid := String(k).trim_prefix(ValleyHomes.GOOD_PREFIX)
+		if String(k) != ValleyHomes.MONEY_KEY and not gid in ids:
+			others[gid] = true
+	var more: Array = others.keys()
+	more.sort()
+	for m: Variant in more:
+		ids.append(String(m))
+	for g2: String in ids:
+		if int(carried.get(g2, 0)) > 0:
+			out.append({"id": "chest_put:" + g2, "text": ValleyHomes.word("put_good", {"good": good_word(g2)}), "enabled": true, "hint": ""})
+		if int(stash.get(ValleyHomes.GOOD_PREFIX + g2, 0)) > 0:
+			out.append({"id": "chest_take:" + g2, "text": ValleyHomes.word("take_good", {"good": good_word(g2)}), "enabled": true, "hint": ""})
+	if led == null or not led.is_slot_active(slot):
+		return out
+	for it: ItemModel in book.stash_items(bid):
+		out.append({"id": "chest_take_item:%d" % it.item_id, "text": ValleyHomes.word("take_item", {"item": it.display_name}), "enabled": true, "hint": ""})
+	var worn: Array = (led.slot_state(slot).get("equipment", {}) as Dictionary).values()
+	for it2: ItemModel in led.list_items(slot):
+		if not led.is_away(slot, it2.item_id) and not it2.item_id in worn:
+			out.append({"id": "chest_put_item:%d" % it2.item_id, "text": ValleyHomes.word("put_item", {"item": it2.display_name}), "enabled": true, "hint": ""})
+	return out
+
+
+## A good's word on the chest's rows ("meat fish" stays as the card had it; the rest by their own names).
+static func good_word(id: String) -> String:
+	return id.trim_prefix("flora_").replace("_", " ")
 
 
 func _stash_line(stash: Dictionary) -> String:
@@ -301,6 +352,7 @@ func _on_choice(id: String) -> void:
 			close_card()
 			r = rest(lv, bid)
 		"home_chest":
+			_chest_page = 0
 			open_chest(lv, bid)
 			return
 		"chest_back":
@@ -332,8 +384,15 @@ func _on_choice(id: String) -> void:
 				qty = mini(step, int(h.stash_of(slot, bid).get(ValleyHomes.MONEY_KEY, 0)))
 			r = h.stash_move(slot, bid, ValleyHomes.MONEY_KEY, qty, id == "chest_put_money")
 			open_chest(lv, bid)
+		"chest_more":
+			_chest_page += 1
+			open_chest(lv, bid)
+			return
 		_:
-			if id.begins_with("chest_put:") or id.begins_with("chest_take:"):
+			if id.begins_with("chest_put_item:") or id.begins_with("chest_take_item:"):
+				r = h.stash_item(slot, bid, int(id.get_slice(":", 1)), id.begins_with("chest_put_item:"))
+				open_chest(lv, bid)
+			elif id.begins_with("chest_put:") or id.begins_with("chest_take:"):
 				var put := id.begins_with("chest_put:")
 				var good := id.trim_prefix("chest_put:") if put else id.trim_prefix("chest_take:")
 				r = h.stash_move(slot, bid, ValleyHomes.GOOD_PREFIX + good, 1, put)
@@ -431,9 +490,9 @@ func decor_count(lv: Node, site: String) -> int:
 	return g.get_child_count() if g != null else 0
 
 
-func _piece(parent: Node3D, world: Object, at: Vector3, model: String, yaw: float) -> void:
+func _furnish(parent: Node3D, world: Object, at: Vector3, model: String, yaw: float) -> void:
 	var mi := AiVoxelModels.make(model, true)
-	if mi == null:
+	if not is_instance_valid(mi):
 		return
 	mi.position = StandIns.low_ground(world, at)
 	mi.rotation.y = yaw
@@ -446,10 +505,10 @@ func _build_set(g: Node3D, world: Object, hs: Dictionary, sets: int) -> void:
 	var side: Vector3 = hs["side"]
 	var yaw := atan2(out.x, out.z)
 	# Against the front wall, either side of the door, and clear of the way in.
-	_piece(g, world, door + out * 0.30 + side * 1.75, "bench", yaw)
-	_piece(g, world, door + out * 0.28 - side * 1.25, "planter", yaw)
-	_piece(g, world, door + out * 0.28 - side * 2.55, "planter", yaw)
+	_furnish(g, world, door + out * 0.30 + side * 1.75, "bench", yaw)
+	_furnish(g, world, door + out * 0.28 - side * 1.25, "planter", yaw)
+	_furnish(g, world, door + out * 0.28 - side * 2.55, "planter", yaw)
 	if sets < 2:
 		return
-	_piece(g, world, door + out * 0.55 + side * 2.75, "patrol_lantern_pole", yaw)
-	_piece(g, world, door + out * 0.42 + side * 0.95, "barrel", yaw)
+	_furnish(g, world, door + out * 0.55 + side * 2.75, "patrol_lantern_pole", yaw)
+	_furnish(g, world, door + out * 0.42 + side * 0.95, "barrel", yaw)

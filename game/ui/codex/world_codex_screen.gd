@@ -84,6 +84,7 @@ func _init(p_model: WorldCodexModel = null, p_slot: int = 0, p_skin: String = "h
 
 func _ready() -> void:
 	_ensure_ui()
+	resized.connect(_fit_emblem)
 	apply_skin(active_skin_id, active_text_scale, active_viewport_h)
 	if model != null:
 		refresh_all()
@@ -118,6 +119,19 @@ func set_viewer_slot(p_slot: int) -> void:
 	viewer_slot = p_slot
 	if _ui_built and model != null:
 		refresh_all()
+
+
+## The woodcut plate gives way on a short canvas (UI scale 2.0, larger text), so the page's foot stays on the page
+## (CONTROLS_WORDS.md): on a codex shorter than SHORT_CANVAS_H, never over 30% of its height.
+const SHORT_CANVAS_H := 700.0
+
+
+func _fit_emblem() -> void:
+	if _emblem_tex == null or compact_inset_mode or size.y < 1.0:
+		return
+	var h := 268.0 if size.y >= SHORT_CANVAS_H else clampf(size.y * 0.3, 118.0, 268.0)
+	if not is_equal_approx(_emblem_tex.custom_minimum_size.y, h):
+		_emblem_tex.custom_minimum_size = Vector2(0, h)
 
 
 func apply_skin(p_skin_id: String, p_text_scale: float = 0.86, p_viewport_h: int = 900) -> Dictionary:
@@ -703,7 +717,7 @@ func _sync_chapter_tabs() -> void:
 		tb.size_flags_vertical = Control.SIZE_SHRINK_END
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cid_cap := cid
-		tb.pressed.connect(func() -> void: select_chapter(cid_cap))
+		tb.pressed.connect(func() -> void: select_chapter(cid_cap), CONNECT_DEFERRED)   # these build their own row again: after the press, not in it
 		_tab_row.add_child(tb)
 		_tab_buttons[cid] = tb
 
@@ -715,7 +729,7 @@ func _refresh_filter_pills() -> void:
 		var b := Button.new()
 		b.text = String(pair[1])
 		_style_word(b, filter_mode == mode_id)
-		b.pressed.connect(func() -> void: set_filter_mode(mode_id))
+		b.pressed.connect(func() -> void: set_filter_mode(mode_id), CONNECT_DEFERRED)
 		_filter_pills_box.add_child(b)
 	_chain_pills(_filter_pills_box)
 
@@ -735,7 +749,7 @@ func _refresh_sub_pills() -> void:
 		_style_word(b, sub_filter == key and (key != "" or rollout_filter == ""), 16.0)
 		b.pressed.connect(func() -> void:
 			rollout_filter = ""
-			set_sub_filter(key))
+			set_sub_filter(key), CONNECT_DEFERRED)
 		_sub_pills_box.add_child(b)
 	_chain_pills(_sub_pills_box)
 

@@ -172,13 +172,13 @@ static func _sort_apply(s: Object, cmds: Array) -> void:
 			return int(a.issuer) < int(b.issuer)
 		return int(a.seq) < int(b.seq))
 	for c: Dictionary in cmds:
-		match int(c.op):
-			OP_SCHED:
-				_apply_sched(s, c)
-			OP_TELL:
-				_apply_tell(s, c)
-			OP_GOAL:
-				_apply_goal(s, c)
+		var op := int(c.op)                    # if, not match: workers run this (tools/op_lint)
+		if op == OP_SCHED:
+			_apply_sched(s, c)
+		elif op == OP_TELL:
+			_apply_tell(s, c)
+		elif op == OP_GOAL:
+			_apply_goal(s, c)
 
 
 static func _npc_active(s: Object, id: int) -> bool:
@@ -189,7 +189,7 @@ static func _npc_active(s: Object, id: int) -> bool:
 
 
 static func _is_guard(s: Object, id: int) -> bool:
-	return s.token(int(s.persons[id].role)) == &"role.guard"
+	return StringName(s.token(int(s.persons[id].role))) == &"role.guard"
 
 
 static func _actor(ev: Dictionary, role: int) -> int:
@@ -205,10 +205,15 @@ static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 	if not Judge.is_crime(E.DEED_KINDS[int(ev.deed_kind)]):
 		return false
 	# A blow against an outlaw is no crime: nobody reports it and the watch does not act on it.
-	if s != null:
+	if is_instance_valid(s):
 		var victim := _actor(ev, E.R_VICTIM)
 		if victim != 0 and s.persons.has(victim) and (int(s.persons[victim].flags) & E.P_OUTLAW) != 0:
 			return false
+	# Nor is a blow in self-defence, when the deed says so (lane N): the road's toll-takers are no Persons of the town, so
+	# the rule above never saw them, and the watch hunted the traveller they had set upon.
+	var pay: Variant = ev.get("payload", [])
+	if pay is Array and (pay as Array).size() > 1 and (int((pay as Array)[1]) & E.DF_SELF_DEFENCE) != 0:
+		return false
 	return true
 
 
@@ -244,10 +249,10 @@ static func _schedule_intent(s: Object, id: int, h: int) -> Dictionary:
 		var jobs: Array = a.get("jobs", [])
 		if not jobs.is_empty() and not (String(job) in jobs):
 			continue
-		if String(job) in a.get("exclude_jobs", []):
+		if (a.get("exclude_jobs", []) as Array).has(String(job)):
 			continue
 		var home_place: Dictionary = s.places.get(int(ex.get("home", 0)), {})
-		if a.has("home_not") and String(home_place.get("key", "")) in a.home_not:
+		if a.has("home_not") and (a.home_not as Array).has(String(home_place.get("key", ""))):
 			continue
 		var town_only: Array = a.get("town_only", [])
 		if not town_only.is_empty() and not _town_has_any(reasons, town_only):
@@ -302,7 +307,7 @@ static func _apply_sched(s: Object, c: Dictionary) -> void:
 	var ex: Dictionary = s.extra.get(id, {})
 	var away := bool(a.get("away", false))
 	# Sleep happens at home unless you live here, or you are the kind who nods off over his mug (vice(drink)).
-	if StringName(a.id) == &"sleep" and int(ex.get("home", 0)) != int(s.venue) and not ("vice(drink)" in s.quirk_effects(id)):
+	if StringName(a.id) == &"sleep" and int(ex.get("home", 0)) != int(s.venue) and not (s.quirk_effects(id) as Array).has("vice(drink)"):
 		away = true
 	var place: int = int(ex.get("home", 0)) if away else int(s.venue)
 	s.schedule[id] = {"activity": StringName(a.id), "action": StringName(a.get("action", "")), "place": place,
@@ -325,7 +330,7 @@ static func _needs_and_mood(s: Object, id: int) -> void:
 				a = x
 		var nd: Array = a.get("needs", [0, 0, 0, 0, 0, 0])
 		for i in 6:
-			delta[i] += int(nd[i])
+			delta[i] = int(delta[i]) + int(nd[i])
 	var needs: Array = p.needs
 	var tot := 0
 	for i in 6:
@@ -382,7 +387,7 @@ static func _social_groups(s: Object) -> Dictionary:
 static func _tell_intent(s: Object, sp: int, members: Array, base_pm: int) -> Dictionary:
 	var others: Array = []
 	for m: int in members:
-		if m != sp and not s.is_player(m):
+		if m != sp and not bool(s.is_player(m)):
 			others.append(m)
 	if others.is_empty():
 		return {}
@@ -398,7 +403,7 @@ static func _tell_intent(s: Object, sp: int, members: Array, base_pm: int) -> Di
 	var guard_listener := _is_guard(s, listener)
 	for r: Dictionary in s.info.get(sp, []):
 		var ev: Dictionary = s.events.get(int(r.event), {})
-		if ev.is_empty() or not s.info_row(listener, int(r.event)).is_empty():
+		if ev.is_empty() or not (s.info_row(listener, int(r.event)) as Dictionary).is_empty():
 			continue
 		var agent := _actor(ev, E.R_AGENT)
 		if agent == sp and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)]):
@@ -445,7 +450,7 @@ static func _apply_tell(s: Object, c: Dictionary) -> void:
 # ------------------------------------------------------------------ guards
 
 static func _guard_intent(s: Object, g: int) -> Dictionary:
-	if not s.goals.get(g, {}).is_empty():
+	if not (s.goals.get(g, {}) as Dictionary).is_empty():
 		return {}
 	var best: Dictionary = {}
 	for r: Dictionary in s.info_of(g):
@@ -457,7 +462,7 @@ static func _guard_intent(s: Object, g: int) -> Dictionary:
 		if s.handled.has("%d:%d" % [g, int(r.event)]) or _warrant_holder(s, int(r.event)) != 0:
 			continue                                   # one warrant per crime, however many guards heard of it
 		var agent := _actor(ev, E.R_AGENT)
-		if agent == 0 or agent == g or not s.persons.has(agent):
+		if agent == 0 or agent == g or not (s.persons as Dictionary).has(agent):
 			continue
 		var af := int(s.persons[agent].flags)
 		if (af & E.P_ALIVE) == 0 or (af & E.P_CAPTIVE):
@@ -509,7 +514,7 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 	if agent != 0:
 		s.add_info(agent, ev_id, 0, 255, 0, 0, sal)
 	for tg in targets:
-		if int(tg) != 0:
+		if int(tg) != 0 and (dflags & E.DF_UNSEEN_BY_VICTIM) == 0:
 			s.add_info(int(tg), ev_id, 0, 255, 0, 0, mini(sal + 40, 255))
 	for w in witnesses:
 		var wid := int(w)

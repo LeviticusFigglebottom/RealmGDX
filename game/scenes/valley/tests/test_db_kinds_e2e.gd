@@ -115,7 +115,7 @@ func _run() -> void:
 	var prompt := lv.interact_prompt()
 	print("     prompt: %s" % prompt)
 	var title := SiteDungeonStory.title_name(plan, reader.site_for_slot(slot).get("near", {}))
-	_ok(prompt.begins_with("[E] Go down into %s" % title) and prompt.contains("\n") and names_kind_and_size(prompt.get_slice("\n", 1), plan),
+	_ok(prompt.begins_with("[@interact] Go down into %s" % title) and prompt.contains("\n") and names_kind_and_size(prompt.get_slice("\n", 1), plan),
 		"DK2 the mouth's prompt names the site by its title, and the kind and the size band in the reading under it")
 	# DK3: in by the key
 	var sd: ValleySiteDungeons = vw.site_dungeons

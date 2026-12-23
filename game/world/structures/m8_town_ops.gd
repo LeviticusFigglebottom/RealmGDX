@@ -57,7 +57,7 @@ static func _safe_int(v: Variant, fallback: int) -> int:
 
 
 static func place(op_name: StringName, vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opts: Dictionary = {}) -> Dictionary:
-	if vol == null or pal == null:
+	if not is_instance_valid(vol) or not is_instance_valid(pal):
 		return {}
 	match op_name:
 		&"windmill_sails": return windmill_sails(vol, pal, origin, opts)
@@ -104,7 +104,7 @@ class _Ctx:
 		vol = v
 		pal = p
 		origin = o
-		sz = v.get_size() if v != null else Vector3i.ZERO
+		sz = v.get_size() if is_instance_valid(v) else Vector3i.ZERO
 		var raw_fac: Variant = opts.get("facing", Vector3i(0, 0, 1))
 		var fac := Vector3i(0, 0, 1)
 		if raw_fac is Vector3i:
@@ -137,7 +137,7 @@ class _Ctx:
 		return &"stone"
 
 	func shade(group: StringName, idx: int) -> int:
-		if pal == null or not pal.groups.has(group):
+		if not is_instance_valid(pal) or not pal.groups.has(group):
 			return 1
 		var g: Array = pal.groups[group]
 		if g.is_empty():
@@ -145,13 +145,13 @@ class _Ctx:
 		return g[clampi(idx, 0, g.size() - 1)]
 
 	func pick(group: StringName, p: Vector3i) -> int:
-		if pal == null or not pal.groups.has(group):
+		if not is_instance_valid(pal) or not pal.groups.has(group):
 			return 1
 		return pal.pick(group, p.x, p.y, p.z)
 
 	func timber(p: Vector3i, vertical: bool, group := &"") -> int:
-		var gn: StringName = group if (group != &"" and pal != null and pal.groups.has(group)) else grp(&"timber", [&"oak", &"dtimber", &"wood"])
-		if pal == null or not pal.groups.has(gn):
+		var gn: StringName = group if (group != &"" and is_instance_valid(pal) and pal.groups.has(group)) else grp(&"timber", [&"oak", &"dtimber", &"wood"])
+		if not is_instance_valid(pal) or not pal.groups.has(gn):
 			return 1
 		var g: Array = pal.groups[gn]
 		var n := VoxelVolume.hash3(p.x, p.y / 5 if vertical else p.y, p.z) if vertical else VoxelVolume.hash3(p.x / 5, p.y, p.z / 5)
@@ -159,21 +159,21 @@ class _Ctx:
 		return g[idx]
 
 	func stone(p: Vector3i, group := &"") -> int:
-		var gn: StringName = group if (group != &"" and pal != null and pal.groups.has(group)) else grp(&"stone", [&"ashlar", &"dstone", &"stone"])
-		if pal == null or not pal.groups.has(gn):
+		var gn: StringName = group if (group != &"" and is_instance_valid(pal) and pal.groups.has(group)) else grp(&"stone", [&"ashlar", &"dstone", &"stone"])
+		if not is_instance_valid(pal) or not pal.groups.has(gn):
 			return 1
 		if pal.groups.has(&"mortar"):
 			return Masonry.ashlar(pal, p.x, p.y, p.z, gn)
 		return pal.pick(gn, p.x, p.y, p.z)
 
 	func brick(p: Vector3i, group := &"brick") -> int:
-		var gn: StringName = group if (pal != null and pal.groups.has(group)) else grp(&"hearth_stone", [&"brick", &"ashlar", &"stone"])
+		var gn: StringName = group if (is_instance_valid(pal) and pal.groups.has(group)) else grp(&"hearth_stone", [&"brick", &"ashlar", &"stone"])
 		if pal.groups.has(&"mortar") and gn == &"brick":
 			return Masonry.brick(pal, p.x, p.y, p.z, gn)
 		return stone(p, gn)
 
 	func put_w(p: Vector3i, id: int) -> void:
-		if vol == null or p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
+		if not is_instance_valid(vol) or p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
 		vol.set_voxel(p.x, p.y, p.z, id)
 		if id != 0:
@@ -543,7 +543,7 @@ static func cistern_basin(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i,
 	for lz in range(-10, 11):
 		for lx in range(-10, 11):
 			if absi(lx) + absi(lz) <= 14 and (absi(lx) >= 8 or absi(lz) >= 8 or absi(lx) + absi(lz) >= 12):
-				c.put_g(lx, 10, lz, st_g, 3 if pal.groups[st_g].size() > 3 else 0)
+				c.put_g(lx, 10, lz, st_g, 3 if float(pal.groups[st_g].size()) > 3 else 0)
 
 	# Twin timber windlass posts rising from east/west parapet (y=10..roof_h)
 	c.box_t(Vector3i(-10, 10, -1), Vector3i(-8, roof_h, 1), true, tim_g)
@@ -689,7 +689,7 @@ static func courtyard_arch(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i
 		var hi_x := maxi(x_a, x_b)
 		c.box_stone(Vector3i(lo_x, -2, -depth_h), Vector3i(hi_x, top_y, depth_h), st_g)
 		c.box_stone(Vector3i(lo_x - (1 if side < 0 else 0), -2, -depth_h - 1), Vector3i(hi_x + (1 if side > 0 else 0), 4, depth_h + 1), st_g)
-		c.box_g(Vector3i(lo_x - (1 if side < 0 else 0), spring_y - 1, -depth_h - 1), Vector3i(hi_x + (1 if side > 0 else 0), spring_y, depth_h + 1), st_g, 3 if pal.groups[st_g].size() > 3 else 0)
+		c.box_g(Vector3i(lo_x - (1 if float(side) < 0 else 0), spring_y - 1, -depth_h - 1), Vector3i(hi_x + (1 if float(side) > 0 else 0), spring_y, depth_h + 1), st_g, 3 if float(pal.groups[st_g].size()) > 3 else 0)
 
 	# Spandrel wall & voussoir semicircular/segmental arch ring (clear height >= spring_y >= 32 everywhere!)
 	var rx := float(open_hw) + 0.25
@@ -711,7 +711,7 @@ static func courtyard_arch(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i
 
 	# Cornice cap + proud front (+Z) central keystone & flanking wall torches (asymmetric +Z!)
 	if arch_rise >= open_hw:
-		c.box_g(Vector3i(-total_hw - 1, top_y + 1, -depth_h - 1), Vector3i(total_hw + 1, top_y + 2, depth_h + 1), st_g, 3 if pal.groups[st_g].size() > 3 else 0)
+		c.box_g(Vector3i(-total_hw - 1, top_y + 1, -depth_h - 1), Vector3i(total_hw + 1, top_y + 2, depth_h + 1), st_g, 3 if float(pal.groups[st_g].size()) > 3 else 0)
 	c.box_stone(Vector3i(-2, spring_y + arch_rise, depth_h + 1), Vector3i(2, mini(top_y, spring_y + arch_rise + 4), depth_h + 2), st_g)
 	for sx: int in [-open_hw - 3, open_hw + 3]:
 		c.box_g(Vector3i(sx, 20, depth_h + 1), Vector3i(sx, 23, depth_h + 2), iron_g, 0)
@@ -1314,7 +1314,7 @@ static func fountain_court(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i
 				var rim := absi(lx) >= rad - 1 or absi(lz) >= rad - 1 or absi(lx) + absi(lz) >= rad + rad * 2 / 3 - 2
 				if y <= 1 or rim:
 					if y == 7:
-						c.put_g(lx, y, lz, st_g, 3 if pal.groups[st_g].size() > 3 else 0)
+						c.put_g(lx, y, lz, st_g, 3 if float(pal.groups[st_g].size()) > 3 else 0)
 					else:
 						c.put_stone(lx, y, lz, st_g)
 				elif y <= 5:

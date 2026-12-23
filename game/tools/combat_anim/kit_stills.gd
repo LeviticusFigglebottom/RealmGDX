@@ -21,6 +21,8 @@ const KITS := {
 	"club": ["wpn.blunt.club", ""], "flail": ["wpn.blunt.flail", ""], "warhammer": ["wpn.blunt.warhammer", ""], "maul": ["wpn.blunt.maul", ""],
 	"boarspear": ["wpn.polearm.boar_spear", ""], "glaive": ["wpn.polearm.glaive", ""], "pitchfork": ["wpn.polearm.pitchfork", ""], "billhook": ["wpn.polearm.billhook", ""],
 	"crossbow": ["wpn.ranged.crossbow", ""], "sling": ["wpn.ranged.sling", ""], "javelin": ["wpn.thrown.javelin", ""], "flask": ["wpn.thrown.flask", ""],
+	"throwaxe": ["wpn.thrown.axe", ""], "throwknife": ["wpn.thrown.knife", ""], "round": ["arming_sword", "shd.round"], "lid": ["arming_sword", "shd.barrel_lid"],
+	"door": ["arming_sword", "shd.door"],
 }
 
 var _out := "user://kit_stills"
@@ -31,6 +33,7 @@ var _more: PackedStringArray = []
 var _strip := ""                         # strip=<kit>:<dir>: that heavy blow in eight pictures evenly through its clip, third person
 var _heavies := false                    # heavies=1: every blow of `blows` light and heavy
 var _full := false                       # full=1: also the coil, the follow-through and the way home of every blow
+var _open := false                       # open=1: also a man before him with no lock
 var _guards := false                     # guards=1: only the four side guards of combat.style = directional, with the HUD's mark
 var _lv: Node
 var _pc: PlayerController
@@ -59,6 +62,8 @@ func _initialize() -> void:
 			_heavies = true
 		elif a == "full=1":
 			_full = true
+		elif a == "open=1":
+			_open = true
 		elif a == "guards=1":
 			_guards = true
 	_main.call_deferred()
@@ -91,11 +96,22 @@ func _shot(view: String, moment: String) -> void:
 		_save(_qv.get_texture().get_image(), "qv_" + moment, QRES)
 
 
+## What he threw is replaced (the kit lends him one).
+func _rearm() -> void:
+	if String(KITS[_kit][0]).begins_with("wpn.thrown.") and (_a.weapon == null or not is_instance_valid(_a.weapon)):
+		_lv.call("action_equip_weapon_in_slot", 2, KITS[_kit][0], "steel", "")
+		_lv.call("action_select_weapon_slot", 2)
+		await _wait(40)
+
+
 ## One blow, saved at the end of its wind-up, at the middle of its live frames, at their end and on the way home.
 func _blow(view: String, dir: StringName, heavy: bool) -> void:
+	await _rearm()
 	_a.vitals.stamina = _a.vitals.max_stamina
 	_foe.vitals.hp = _foe.vitals.max_hp
 	_a.fsm.begin_attack(dir, false, heavy)
+	if dir == &"overhead" and Throwing.model(_a.weapon) != "":
+		_a.throwing = _a.fsm.swing_id           # it is thrown, and flies
 	var tag := ("h_" if heavy else "l_") + String(dir)
 	var done := {}
 	for i in 260:
@@ -279,7 +295,11 @@ func _main() -> void:
 			_pc.cam_yaw = -PI * 0.5
 			_pc.cam_pitch = -0.12 if view == "tp" else -0.04
 			_foe.visible = true
+			await _rearm()
 			await _wait(50)
+			if view == "tp" and _open:
+				await _wait(60)
+				await _shot(view, "open")             # not locked: the lens over a shoulder by itself
 			if view == "tp":
 				_pc.press_lock_on()
 			await _wait(60)

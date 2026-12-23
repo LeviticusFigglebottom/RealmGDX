@@ -52,7 +52,7 @@ enum Bond : u16 { BOND_KIN = 1, BOND_SPOUSE = 2, BOND_RIVAL = 4, BOND_OATH = 8, 
 // treaty's cause event (EK_ALLIANCE_CALL subkind AC_LEAGUE_FORMED). APPEND-ONLY.
 enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2 };
 // EK_ALLIANCE_CALL.subkind and EK_INHERITANCE.subkind (politics.model=living, sys_politics.cpp "Roads up"). APPEND-ONLY.
-enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2 };
+enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3 };
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
@@ -134,6 +134,9 @@ enum Op : u16 {
     // League against the strongest realm (politics.model=living, sys_politics.cpp "Roads up"): issuer = the realm,
     // target = the threat, a0 = 0 form or join with the partner a1 / 1 leave, a2 = the threat's share (fx).
     OP_LEAGUE,
+    // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
+    // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
+    OP_DEBUG_HOST,
 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
@@ -147,13 +150,25 @@ enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABAND
 // Directive kinds (OP_P_DIRECTIVE a0; Directive.kind; Event.subkind of EK_POLICY_ENACTED/REPEALED). APPEND-ONLY.
 enum DirectiveKind : u8 {
     DIR_NONE = 0, DIR_RAISE_TAXES = 1, DIR_LOWER_TAXES = 2, DIR_MAKE_PEACE = 3, DIR_MUSTER = 4, DIR_BUILD_WALL = 5,
-    DIR_DECLARE_WAR = 6, DIR_COUNT
+    DIR_DECLARE_WAR = 6,
+    // A ruler's terms of peace (cloud U, AUDIT_2 #1): applied at once, never held in World::directives. a1 = a town
+    // of the enemy realm (it names the realm; for DIR_TERMS_TAKE_TOWN it is the town taken). war_score decides which
+    // terms the enemy accepts (players.cpp terms_check).
+    DIR_TERMS_WHITE = 7, DIR_TERMS_TAKE_TRIBUTE = 8, DIR_TERMS_PAY_TRIBUTE = 9, DIR_TERMS_TAKE_TOWN = 10,
+    DIR_TERMS_CEDE_TOWN = 11,
+    // Before the hosts march the crown may call its heralds back (its standing pays). A peace dictated under the walls
+    // of a player's capital is never a directive anyone issues: it is only an event's subkind (players.cpp war_dictate).
+    DIR_RECALL_WAR = 12, DIR_TERMS_DICTATED = 13,
+    DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
 enum DirectiveReject : u8 {
     DR_OK = 0, DR_NO_ACTOR = 1, DR_BAD_KIND = 2, DR_BAD_REALM = 3, DR_NOT_SWORN = 4, DR_NOT_OFFICER = 5,
     DR_ACTIVE = 6, DR_AT_PEACE = 7, DR_TREASURY = 8, DR_BAD_SETTLEMENT = 9, DR_WALLS_MAX = 10,
-    DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14, DR_COUNT
+    DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14,
+    DR_CANT_FEED = 15,    // a second war while the treasury cannot keep the hosts (players.cpp war_feed_need)
+    DR_TERMS = 16,        // the enemy does not accept these terms (war_score), or there is nothing to give
+    DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the
 // subkind of the EK_PLOT_FORMED / EK_PLOT_JOINED events a player's plot emits.

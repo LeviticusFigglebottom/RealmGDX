@@ -1,0 +1,289 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Bows (and throwing, when a thrown weapon exists). Cloud SK part finesse.",
+  "skill": {
+    "kind": "weapon"
+  },
+  "sources": {
+    "weapon_hit:ranged": {
+      "skill": "ranged",
+      "xp": 1.0,
+      "max_per_use": 200,
+      "hook": "game/scenes/valley/sk/valley_skill_book_life.gd",
+      "token": "weapon_hit:",
+      "doc": "XP of a counted arrow that struck (WeaponSkills.use_recorded: the anti-cheese rules hold)"
+    }
+  },
+  "effect_keys": {
+    "ranged.arrow_speed_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.35,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/living_valley.gd",
+      "doc": "speed an arrow leaves the bow at (a flatter, farther shot; LivingValley.action_fire_recurve_bow)"
+    },
+    "ranged.snap_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 0.35,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/living_valley.gd",
+      "doc": "added to the damage share of an arrow loosed at the shortest draw (0.65 by default; full draw stays 1.25)"
+    },
+    "ranged.headshot_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.5,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/living_valley.gd",
+      "doc": "multiplies an arrow's head-shot bonus (x1.5 by default; RangedArrowProjectile.headshot_mult)"
+    }
+  },
+  "perks": [
+    {
+      "id": "ranged_1a",
+      "tier": 1,
+      "side": "a",
+      "legacy": "ranged_25",
+      "effects": []
+    },
+    {
+      "id": "ranged_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.snap_add",
+          "value": 0.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_2a",
+      "tier": 2,
+      "side": "a",
+      "legacy": "ranged_50",
+      "effects": []
+    },
+    {
+      "id": "ranged_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.arrow_speed_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_3a",
+      "tier": 3,
+      "side": "a",
+      "legacy": "ranged_75",
+      "effects": []
+    },
+    {
+      "id": "ranged_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.headshot_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_4a",
+      "tier": 4,
+      "side": "a",
+      "legacy": "ranged_100",
+      "effects": []
+    },
+    {
+      "id": "ranged_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.headshot_mult",
+          "value": 1.2,
+          "scope": "self"
+        },
+        {
+          "key": "ranged.arrow_speed_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "ranged.draw_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "ranged.headshot_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.stamina_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "ranged.arrow_speed_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.snap_add",
+          "value": 0.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "ranged.pierce_add",
+          "value": 0.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.draw_mult",
+          "value": 1.15,
+          "scope": "self"
+        },
+        {
+          "key": "ranged.stamina_mult",
+          "value": 0.9,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "ranged.snap_add",
+          "value": 0.1,
+          "scope": "self"
+        },
+        {
+          "key": "ranged.arrow_speed_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.headshot_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "ranged.draw_mult",
+          "value": 1.25,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "ranged_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "ranged.pierce_add",
+          "value": 0.12,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

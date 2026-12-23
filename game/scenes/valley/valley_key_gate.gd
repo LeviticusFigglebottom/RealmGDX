@@ -37,8 +37,8 @@ static func valley_pick(host: Object) -> Dictionary:
 ## The flat distance from the host's player to the valley's pick (INF when there is none).
 static func pick_distance(host: Object) -> float:
 	var t := valley_pick(host)
-	if t.is_empty():
-		return INF
+	if t.is_empty() or float(t.get("bias_deg", 0.0)) <= -InteractPick.PRIORITY_DEG:
+		return INF     # nothing, or a last resort (a drink where one wades, a shut stall): whatever else answers goes first
 	var a: Node3D = host.get(&"player_actor") as Node3D
 	if a == null or not (t.get("pos", null) is Vector3):
 		return INF
@@ -47,7 +47,40 @@ static func pick_distance(host: Object) -> float:
 
 
 ## True when the valley's own pick is nearer than `my_distance_m`: leave the key and the prompt to it.
-static func yields(host: Object, my_distance_m: float) -> bool:
+## `system` is the asker's name for the first hour's pacing (ValleyFirstHour.may_meet): while a new system may not come
+## up yet it yields too. Ask only when the player is in reach of it: not yielding is what counts as having met it.
+static func yields(host: Object, my_distance_m: float, system := "") -> bool:
 	if planted_off:
 		return false
-	return pick_distance(host) < my_distance_m
+	if pick_distance(host) < my_distance_m:
+		return true
+	var fh := (host as Node).get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour if host is Node else null
+	if fh == null or system == "":
+		return false
+	if not fh.may_meet(system):
+		return true
+	fh.meet(system)
+	return false
+
+
+# ------------------------------------------------------------------ the words of the systems that read the key
+
+## The one way those systems put their words on the HUD, called every frame from their own look (QA audit 2 #13: they
+## used to look five times a second, so for a few frames E acted under no words, or the words of the spot just left
+## stood over nothing). `txt` is what the key would do now ("" for nothing), `last` the words this system put up last,
+## `owned` whether they are still its own. Returns the new `owned`. Words another system has put up meanwhile are left
+## alone, and nothing is drawn again while nothing changed.
+static func put_words(host: Object, txt: String, last: String, owned: bool) -> bool:
+	var h: Variant = host.get(&"hud") if host != null else null
+	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
+		return owned
+	var o := h as Object
+	var up := String(o.call(&"prompt_text")) if o.has_method(&"prompt_text") else ""
+	var manual := bool(o.call(&"prompt_is_manual")) if o.has_method(&"prompt_is_manual") else owned
+	if txt != "":
+		if up != txt or not manual:
+			o.call(&"show_prompt", txt)
+		return true
+	if owned and manual and (up == last or up == ""):
+		o.call(&"clear_prompt")
+	return false

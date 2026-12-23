@@ -121,6 +121,9 @@ func _run() -> void:
 				_dump("%s %s" % [kit, b], actor, foe, vm, cam)
 				continue
 			actor.vitals.stamina = actor.vitals.max_stamina
+			actor.anim.throwing = Throwing.row(Throwing.model(actor.weapon)).get("pose", &"") if b.ends_with(":throw") else &""
+			if b.ends_with(":throw"):
+				b = b.get_slice(":", 0) + ":overhead"
 			actor.fsm.begin_attack(StringName(b.get_slice(":", 1)), b.begins_with("h"), false)
 			var done := {}
 			for i in 260:

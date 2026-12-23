@@ -254,8 +254,8 @@ func _run() -> void:
 
 	# ---- FF1/FF2: five presses of E at the forge
 	var via := await _go(v.world.smithy_pos, 4.5)   # the forge's work, as test_life_skills SK8 stands for it
-	if not _prompt().contains("Work at the Smithy"):
-		via += ", stepped round to '%s'" % await _find_prompt(v.world.smithy_pos, 4.5, "Work at the Smithy")
+	if not _prompt().contains("Work at the smithy"):
+		via += ", stepped round to '%s'" % await _find_prompt(v.world.smithy_pos, 4.5, "Work at the smithy")
 	print("  smithy at %s; at the forge by %s, %s, prompt '%s', purse %d, smithing %.1f" % [str(v.world.smithy_pos), via, _clock(_tick()), _prompt(), _purse(), _smithing()])
 	var presses: Array = []
 	for i in 5:
@@ -264,13 +264,13 @@ func _run() -> void:
 		print("  E #%d at the smithy (HUD '%s'): purse %+d clock %+d smithing %+.1f toast '%s'" % [i + 1, String(r["prompt"]), int(r["dp"]), int(r["dt"]), float(r["ds"]), String(r["toast"]).replace("\n", " / ")])
 	var r1: Dictionary = presses[0]
 	_gate("FF1", int(r1["dp"]) >= wage and int(r1["dp"]) <= wage + TradeSkills.MAX_SHIFT_BONUS_CP and absi(int(r1["dt"]) - hrs * 60) <= 30
-		and is_equal_approx(float(r1["ds"]), TradeSkills.SHIFT_GAIN) and String(r1["prompt"]).contains("Work at the Smithy"),
+		and is_equal_approx(float(r1["ds"]), TradeSkills.SHIFT_GAIN) and String(r1["prompt"]).contains("Work at the smithy"),
 		"the first E at the forge pays the wage once, runs the clock about %d hours and teaches one shift of smithing" % hrs,
 		"purse %+d clock %+d min smithing %+.1f" % [int(r1["dp"]), int(r1["dt"]), float(r1["ds"])])
 	_gate("FF2", repeat_ok(presses.slice(1)), "four more presses that night pay nothing, teach nothing, take no time, and say why and when",
 		str(presses.slice(1).map(func(r: Dictionary) -> String: return "%+d/%+dmin/%+.1f" % [int(r["dp"]), int(r["dt"]), float(r["ds"])])))
 	var pr_now := _prompt()
-	_gate("FF3", pr_now.contains("Work at the Smithy") and pr_now.contains("worked today") and pr_now.contains("after dawn (06:00)"),
+	_gate("FF3", pr_now.contains("Work at the smithy") and pr_now.contains("worked today") and pr_now.contains("after dawn (06:00)"),
 		"the forge's prompt says it is worked today and when there is work again", pr_now)
 
 	# ---- FF4/FF5: the Royal Stables, groom twice
@@ -315,8 +315,8 @@ func _run() -> void:
 	via = await _go(door + od * 2.0, 0.6)
 	_look_at(door + od * 10.0)
 	await _frames(3)
-	if not _prompt().contains("Rest at the Tavern"):
-		via += ", stepped round to '%s'" % await _find_prompt(door, 2.0, "Rest at the Tavern")
+	if not _prompt().contains("Rest at the tavern"):
+		via += ", stepped round to '%s'" % await _find_prompt(door, 2.0, "Rest at the tavern")
 	var t_sleep := _tick()
 	var sleep_pr := _prompt()
 	await _key(KEY_E)
@@ -325,8 +325,8 @@ func _run() -> void:
 	await _close_all()
 	print("  sleep at the Flagon by %s (HUD '%s'): clock %s -> %s" % [via, sleep_pr, _clock(t_sleep), _clock(_tick())])
 	via = await _go(v.world.smithy_pos, 4.5)
-	if not _prompt().contains("Work at the Smithy"):
-		via += ", stepped round to '%s'" % await _find_prompt(v.world.smithy_pos, 4.5, "Work at the Smithy")
+	if not _prompt().contains("Work at the smithy"):
+		via += ", stepped round to '%s'" % await _find_prompt(v.world.smithy_pos, 4.5, "Work at the smithy")
 	var morning := await _forge_press()
 	print("  the next morning at the forge by %s: purse %+d clock %+d smithing %+.1f prompt '%s'" % [via, int(morning["dp"]), int(morning["dt"]), float(morning["ds"]), String(morning["prompt"])])
 	_gate("FF6", posmod(_tick() - int(morning["dt"]), 1440) >= 6 * 60 and int(morning["dp"]) >= wage and absi(int(morning["dt"]) - hrs * 60) <= 30

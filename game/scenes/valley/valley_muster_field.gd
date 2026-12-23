@@ -181,7 +181,7 @@ func tick(dt: float) -> void:
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_props()
-		_sync_prompt()
+	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 
 ## The march is kept with the band (saved); after a load ValleyBattle hears of it again. A march with a host that is
@@ -217,13 +217,13 @@ func _sync_props() -> void:
 		add_child(field)
 		var at := field_pos()
 		var rgb: Array = doc().get("banner_rgb", [0.2, 0.3, 0.6])
-		ValleySiegeProps.banner(field, at, _field_yaw, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "MusterBanner")
+		ValleySiegeProps.camp_banner(field, at, _field_yaw, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "MusterBanner")
 		var fwd := Vector3(sin(_field_yaw), 0.0, cos(_field_yaw))
 		var side := Vector3(fwd.z, 0.0, -fwd.x)
 		for i in 2:
 			var p := at - fwd * 12.0 + side * (float(i) * 2.0 - 1.0) * 6.0
 			p.y = _ground(p.x, p.z, at.y)
-			ValleySiegeProps.tent(field, p, _field_yaw, "Tent%d" % i)
+			ValleySiegeProps.camp_tent(field, p, _field_yaw, "Tent%d" % i)
 	elif not out and field != null:
 		field.queue_free()
 		field = null
@@ -291,7 +291,7 @@ func near_banner() -> bool:
 		return false
 	var p := field_pos()
 	var d := Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length()
-	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
+	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d, "soldiers")   # cloud Z: one press, one owner
 
 
 func _card_open() -> bool:
@@ -300,16 +300,8 @@ func _card_open() -> bool:
 
 func _sync_prompt() -> void:
 	var txt := ("[@interact] %s" % words("prompt")) if near_banner() and not _card_open() else ""
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get(&"hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _unhandled_input(event: InputEvent) -> void:

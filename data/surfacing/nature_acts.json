@@ -1,0 +1,494 @@
+{
+ "format": "realm-nature-acts",
+ "schema_version": 1,
+ "doc": "Cloud Y (owner's order 2026-12-22 item 2, docs/cloud/y/PLACES.md 'Country'): a small act at the ten kinds of the country's set pieces that invite a hand (the PC nature lane's NaturePlaces, read duck-typed through RegionPager.places.items_in(Rect2) -> [{kind, pos: Vector2, yaw, radius, key, biome}]), and at the region's farmstead. `places` are entries of the same shape as wild_places.json places (template, title, prompt, line, ritual, boon, item, occupants), keyed 'n:<kind>' for a set piece and 'site:<kind>' for a region site; `templates` are cards of the same shape as wild_places.json templates. Their effects are read by wild_places.gd resolve, plus three that only these use: drink (thirst quenched by that much: ValleyNeeds), risk {p, hurt, boon, item, text} (drawn once a use from RealmRng; a luck boon makes it rarer by luck_risk_mult; on a hit its keys replace the act's and its text is told), trace (who camped here: one of `traces`, drawn; the road director is offered that kind near here for trace_days). once_per_day is per kind and player (a well drunk from is no limit: thirst is its own). The other kinds in `quiet` have no button: not everything is a button. All player-facing words live here.",
+ "kinds": [
+  "old_well",
+  "shrine",
+  "standing_stones",
+  "dolmen",
+  "cairn",
+  "fallen_giant",
+  "blossom_ring",
+  "glow_ring",
+  "hives",
+  "camp_ashes"
+ ],
+ "quiet": [
+  "mushroom_ring",
+  "boulders",
+  "root_arch",
+  "old_tree",
+  "stump_ring",
+  "ant_hill",
+  "old_wall",
+  "pool",
+  "orchard",
+  "hedgerow",
+  "bones",
+  "burnt",
+  "battle",
+  "thorn_arch",
+  "brook"
+ ],
+ "reach_m": {
+  "default": 5.0,
+  "standing_stones": 9.0,
+  "blossom_ring": 6.0,
+  "glow_ring": 6.0,
+  "fallen_giant": 7.0,
+  "camp_ashes": 5.0,
+  "site:farmstead": 10.0
+ },
+ "luck_risk_mult": 0.6,
+ "trace_days": 2,
+ "trace_m": 420.0,
+ "trace_weight": 1.4,
+ "traces": [
+  {
+   "kind": "highwaymen",
+   "w": 3,
+   "text": "Boot prints, a snapped arrow, a bone gnawed clean: men who did not want their fire seen. Highwaymen, a day ago, and not far. The road ahead may hold them."
+  },
+  {
+   "kind": "deserters",
+   "w": 2,
+   "text": "A torn strip of a soldier's coat and a buckle with the badge cut off. Deserters slept here, hungry. They are still about."
+  },
+  {
+   "kind": "refugees",
+   "w": 2,
+   "text": "Small shoes in the ash, a cracked bowl, a doll of rags. A family on the move, a day ahead of you on this road."
+  },
+  {
+   "kind": "pilgrims",
+   "w": 2,
+   "text": "A sprig of rue tied with a ribbon, and a prayer scratched on a stone. Pilgrims rested here; you may meet them yet."
+  },
+  {
+   "kind": "hunters",
+   "w": 2,
+   "text": "Feathers, a deer's hoof, a blood-stained rope. Hunters made camp here, and they will be back along the track."
+  }
+ ],
+ "words": {
+  "risk_title": "A price",
+  "drank": "Your thirst is gone."
+ },
+ "boons": {},
+ "items": {
+  "eggs": "dozen eggs",
+  "tinder_fungus": "a bracket of tinder fungus"
+ },
+ "places": {
+  "n:old_well": {
+   "template": "n_well",
+   "title": "the old well",
+   "prompt": "Draw water at the old well",
+   "line": "A ring of mossy stones round a black eye of water. The windlass still turns, just.",
+   "boon": "small_wish",
+   "occupants": {
+    "default": "nobody; a frog on the rim"
+   }
+  },
+  "n:shrine": {
+   "template": "shrine",
+   "title": "the little shrine",
+   "prompt": "Kneel at the little shrine",
+   "line": "A stone niche at a glade's edge, a figure worn faceless, a stub of candle in a cup.",
+   "ritual": "Leave an offering and light the candle",
+   "boon": "wayfarers_grace",
+   "lore": "story",
+   "occupants": {
+    "tended": "nobody, but the candle is fresh",
+    "neglected": "nobody; the candle is a stub of wax",
+    "default": "nobody"
+   }
+  },
+  "n:standing_stones": {
+   "template": "n_stones",
+   "title": "the standing stones",
+   "prompt": "Walk among the old stones",
+   "line": "A crooked ring of grey stones, lichened, leaning together as if to talk.",
+   "boon": "far_sight",
+   "lore": "story",
+   "occupants": {
+    "default": "nobody; sheep, now and then"
+   }
+  },
+  "n:dolmen": {
+   "template": "n_dolmen",
+   "title": "the dolmen",
+   "prompt": "Stoop at the dolmen",
+   "line": "Three uprights and a capstone the size of a cart: a door for the dead, or for something older.",
+   "boon": "ancestors_nod",
+   "lore": "death",
+   "occupants": {
+    "default": "nobody living"
+   }
+  },
+  "n:cairn": {
+   "template": "n_cairn",
+   "title": "the cairn",
+   "prompt": "Add a stone to the cairn",
+   "line": "A heap of stones as high as a man, each one carried here by someone passing.",
+   "boon": "careful_step",
+   "occupants": {
+    "default": "nobody"
+   }
+  },
+  "n:fallen_giant": {
+   "template": "n_giant",
+   "title": "the fallen giant",
+   "prompt": "Look into the fallen giant",
+   "line": "A tree that was old when the town was young lies where it fell, hollow, its roots a wall of earth.",
+   "item": "tinder_fungus",
+   "occupants": {
+    "default": "a woodpecker, somewhere"
+   }
+  },
+  "n:blossom_ring": {
+   "template": "n_blossom",
+   "title": "the blossom ring",
+   "prompt": "Step softly into the blossom ring",
+   "line": "Blossom lies in a perfect ring on the grass, though no tree stands over it.",
+   "boon": "fey_luck",
+   "occupants": {
+    "default": "nobody you can see"
+   }
+  },
+  "n:glow_ring": {
+   "template": "n_glow",
+   "title": "the glowing ring",
+   "prompt": "Look at the glowing ring",
+   "line": "Pale lights stand in a ring a hand above the moss, and the air inside is warmer.",
+   "boon": "fey_luck",
+   "occupants": {
+    "default": "nobody you can see; you feel watched"
+   }
+  },
+  "n:hives": {
+   "template": "n_hives",
+   "title": "the wild hives",
+   "prompt": "Reach for the wild honey",
+   "line": "Bees go in and out of a split trunk and a row of old skeps no one has tended in years.",
+   "item": "honey",
+   "occupants": {
+    "default": "the bees"
+   }
+  },
+  "n:camp_ashes": {
+   "template": "n_ashes",
+   "title": "the cold camp",
+   "prompt": "Crouch by the cold fire",
+   "line": "A ring of blackened stones, cold ash, the flattened grass where people slept.",
+   "occupants": {
+    "default": "nobody now"
+   }
+  },
+  "site:farmstead": {
+   "template": "work",
+   "title": "the farmstead",
+   "prompt": "Call at the farmstead",
+   "line": "A house, a byre and a yard of hens on their own beside the lane. The farmer is always one pair of hands short.",
+   "item": "eggs",
+   "pay": 5,
+   "occupants": {
+    "day": "the farmer and his wife, at the byre",
+    "night": "a dog on the step; the house is dark",
+    "default": "the farmer"
+   }
+  }
+ },
+ "templates": {
+  "n_well": {
+   "doc": "An old well: water (thirst) and a wish.",
+   "choices": [
+    {
+     "id": "draw",
+     "text": "Draw a bucket and drink",
+     "hint": "Quenches your thirst.",
+     "effect": {
+      "drink": 60.0
+     },
+     "result": "The rope creaks; the water is cold and tastes of stone. Your thirst is gone."
+    },
+    {
+     "id": "wish",
+     "text": "Drop a copper in and make a wish (1 copper)",
+     "hint": "A small luck for today. Once a day.",
+     "effect": {
+      "cost_cp": 1,
+      "boon": "{boon}",
+      "boon_days": 1,
+      "once_per_day": true
+     },
+     "result": "{boon_text}"
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_stones": {
+   "doc": "A ring of stones: touch one and see far; walk the ring and learn of a place.",
+   "choices": [
+    {
+     "id": "touch",
+     "text": "Lay your hand on the tallest stone",
+     "hint": "Far sight: places near are on your map. Once a day.",
+     "effect": {
+      "boon": "{boon}",
+      "boon_days": 1,
+      "once_per_day": true
+     },
+     "result": "The stone hums under your palm. {boon_text}"
+    },
+    {
+     "id": "walk",
+     "text": "Walk the ring and count the stones",
+     "hint": "What the place remembers.",
+     "effect": {
+      "lore": "{lore}",
+      "reveal": true
+     },
+     "result": "You count them twice and get two numbers. {lore_text}"
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_dolmen": {
+   "doc": "A dolmen: a coin for the dead (an omen, good or ill), or a look inside.",
+   "choices": [
+    {
+     "id": "coin",
+     "text": "Lay a coin on the capstone (1 copper)",
+     "hint": "An omen, mostly kind. Once a day.",
+     "effect": {
+      "cost_cp": 1,
+      "boon": "{boon}",
+      "boon_days": 1,
+      "once_per_day": true,
+      "risk": {
+       "p": 0.25,
+       "boon": "ill_omen",
+       "text": "The coin slides off into the dark under the stone. Crows lift from the trees: an ill omen. Trouble on the road is more likely to find you today."
+      }
+     },
+     "result": "The coin stays where you put it. {boon_text}"
+    },
+    {
+     "id": "look",
+     "text": "Look in under the capstone",
+     "hint": "Who lay here, and where to go next.",
+     "effect": {
+      "lore": "{lore}",
+      "reveal": true
+     },
+     "result": "Dry earth, a scatter of small bones, a smell of rain. {lore_text}"
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_cairn": {
+   "doc": "A cairn: add a stone for a careful road.",
+   "choices": [
+    {
+     "id": "add",
+     "text": "Find a flat stone and set it on top",
+     "hint": "A little luck for the day. Once a day.",
+     "effect": {
+      "boon": "{boon}",
+      "boon_days": 1,
+      "once_per_day": true
+     },
+     "result": "Your stone sits well. {boon_text}"
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_giant": {
+   "doc": "A fallen giant of a tree: a find in the hollow, or something living there.",
+   "choices": [
+    {
+     "id": "search",
+     "text": "Reach into the hollow",
+     "hint": "Something useful, or something that bites. Once a day.",
+     "effect": {
+      "item": "{item}",
+      "count": 1,
+      "once_per_day": true,
+      "risk": {
+       "p": 0.3,
+       "hurt": 0.1,
+       "item": "",
+       "text": "Something hisses in the dark of the trunk: an adder's nest. You pull your hand back bitten, and empty."
+      }
+     },
+     "result": "Your fingers close on {item_name}, dry as paper. Into the pack."
+    },
+    {
+     "id": "rest",
+     "text": "Sit on the trunk and rest",
+     "hint": "Heals a little. Once a day.",
+     "effect": {
+      "heal": 0.25,
+      "once_per_day": true
+     },
+     "result": "You sit a while on the old wood. Your breath slows and your hurts ease."
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_blossom": {
+   "doc": "A fey blossom ring: a healing sleep with a price, or a gift for luck.",
+   "choices": [
+    {
+     "id": "rest",
+     "text": "Lie down in the ring",
+     "hint": "Heals much; the fey may take a price. Once a day.",
+     "effect": {
+      "heal": 0.6,
+      "once_per_day": true,
+      "risk": {
+       "p": 0.4,
+       "boon": "ill_omen",
+       "boon_days": 1,
+       "text": "You wake with petals in your mouth and the light gone strange. You are healed, but the fey take their price: an ill omen follows you today."
+      }
+     },
+     "result": "You sleep a little and wake whole. Your hurts are much less."
+    },
+    {
+     "id": "gift",
+     "text": "Leave a gift on the grass (1 copper)",
+     "hint": "Fey luck for today. Once a day.",
+     "effect": {
+      "cost_cp": 1,
+      "boon": "{boon}",
+      "boon_days": 1,
+      "once_per_day": true
+     },
+     "result": "The copper is gone when you look back. {boon_text}"
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_glow": {
+   "doc": "A ring of fey light: step in (luck, or harm), or walk round it.",
+   "choices": [
+    {
+     "id": "step",
+     "text": "Step into the ring",
+     "hint": "Fey luck, or something worse. Once a day.",
+     "effect": {
+      "boon": "{boon}",
+      "boon_days": 1,
+      "heal": 0.2,
+      "once_per_day": true,
+      "risk": {
+       "p": 0.35,
+       "hurt": 0.15,
+       "heal": 0.0,
+       "boon": "ill_omen",
+       "text": "The lights rush in at you and the ground tips. You come to on the moss, sick and bruised, and the crows have found you: an ill omen today."
+      }
+     },
+     "result": "The lights part round you and the warmth goes into your bones. {boon_text}"
+    },
+    {
+     "id": "round",
+     "text": "Walk round it, not into it",
+     "hint": "Wise. And from the far side you may see something.",
+     "effect": {
+      "reveal": true
+     },
+     "result": "You keep to the outside of the ring and do not look back."
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_hives": {
+   "doc": "Wild hives: honey, and maybe stings.",
+   "choices": [
+    {
+     "id": "honey",
+     "text": "Take a comb of honey",
+     "hint": "Food for the pack; the bees may object. Once a day.",
+     "effect": {
+      "item": "{item}",
+      "count": 1,
+      "once_per_day": true,
+      "risk": {
+       "p": 0.5,
+       "hurt": 0.06,
+       "text": "The bees find you before you find the comb. Stung on the hands and neck, but the honey is yours."
+      }
+     },
+     "result": "You lift a dripping comb out slowly, and nothing stings. Into the pack."
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  },
+  "n_ashes": {
+   "doc": "A cold camp: who camped here (a trace for the road), or a rest.",
+   "choices": [
+    {
+     "id": "search",
+     "text": "Read the ashes and the ground",
+     "hint": "Who camped here, and whether they are still about. Once a day.",
+     "effect": {
+      "trace": true,
+      "once_per_day": true
+     },
+     "result": ""
+    },
+    {
+     "id": "rest",
+     "text": "Rest by the cold fire",
+     "hint": "Heals a little. Once a day.",
+     "effect": {
+      "heal": 0.3,
+      "once_per_day": true
+     },
+     "result": "You sit with your back to the stones and rest your feet."
+    },
+    {
+     "id": "leave",
+     "text": "Go on your way",
+     "effect": {}
+    }
+   ]
+  }
+ }
+}

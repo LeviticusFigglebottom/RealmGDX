@@ -8,6 +8,8 @@ extends SceneTree
 ##   FH2  new proper names on screen (toasts, notices, prompts, the cards E opened, the goal line, the place banner)
 ##        <= names_per_window (8)
 ##   FH3  a goal line on screen at every sample when no window or card is up, never empty
+##   FH5  at most one new system (companions, pets, the stage, land, crafts...: data/ui/first_hour.json new_systems) has
+##        its words come up in any gap_min (10) played minutes (QA audit 2 #5: three between 30 and 39)
 ##   FH4  0 SCRIPT ERROR, the hour played (>= 60 minutes) and the player moved by keys
 ## A name is a run of capitalised words (joined by "of"/"the": "Alden of Oakhaven") not the first of its sentence, or that begins one but never appears in lower
 ## case in the game's player strings and dialogue (ui/strings/en_ui.json, data/dialogue): "Vespera" is a name, "Look"
@@ -64,6 +66,7 @@ var _bar_seen_n := 0
 var _bar_seen := {}
 var tried_prompts := {}
 var keys_walks := 0
+var systems_seen := {}            # system -> played minute its words first came up
 var _limits := {}
 
 
@@ -227,6 +230,11 @@ func observe() -> void:
 	if pr != _last_prompt:
 		_last_prompt = pr
 		_note(pr, "prompt")
+	if pr != "" and not v._is_any_modal_open():
+		var sys := _system_up(pr)
+		if sys != "" and not systems_seen.has(sys):
+			systems_seen[sys] = played_min()
+			print("    NEW SYSTEM [+%dm] %s: '%s'" % [played_min(), sys, pr])
 	var ct := _card_text()
 	if ct != _last_card:
 		_last_card = ct
@@ -250,6 +258,20 @@ func observe() -> void:
 			goal_texts[gl.text] = played_min()
 			print("    GOAL [+%dm] %s" % [played_min(), gl.text])
 			_note(gl.text, "goal")
+
+
+## The system whose words are up: the valley's pick by its kind, or the system that reads the key itself by its own words.
+func _system_up(pr: String) -> String:
+	if not v.hud.prompt_is_manual():
+		return ValleyFirstHour.system_of(v.key_use().get("pick", {}) as Dictionary)
+	var fam := ValleyFamily.of(v)
+	var own := {"soldiers": [ValleyWarBand.of(v), ValleySellswords.of(v), ValleyMusterField.of(v)], "boats": [ValleyWater.of(v)],
+		"land": [ValleyHomestead.of(v)], "horses": [ValleyMounts.of(v)]}
+	for sys: String in own:
+		for n: Variant in own[sys]:
+			if n is Object and is_instance_valid(n) and String((n as Object).get(&"last_prompt")) == pr:
+				return sys
+	return String(ValleyFamily.PACED_AS.get(String(fam.key_target(v.local_slot).get("kind", "")), "")) if fam != null else ""
 
 
 func frames(n: int) -> void:
@@ -471,6 +493,14 @@ func _run() -> void:
 	_gate("FH1", worst_n <= cap_n, "at most %d notices in any ten minutes of the first hour" % cap_n, "worst %d" % worst_n)
 	_gate("FH2", worst_names <= cap_names, "at most %d new names in any ten minutes of the first hour" % cap_names, "worst %d" % worst_names)
 	_gate("FH3", samples > 100 and missing == 0, "a goal line on screen at every sample", "%d samples, %d without a goal" % [samples, missing])
+	var gap := int((_limits.get("new_systems", {}) as Dictionary).get("gap_min", 10))
+	var mins: Array = systems_seen.values().filter(func(m: int) -> bool: return m < 60)
+	mins.sort()
+	var close := 0
+	for i in range(1, mins.size()):
+		if int(mins[i]) - int(mins[i - 1]) < gap:
+			close += 1
+	_gate("FH5", close == 0, "at most one new system in any %d minutes of the first hour" % gap, str(systems_seen))
 	_gate("FH4", trap.count == 0 and played_min() >= 60 and keys_walks > 5, "the hour played by keys, 0 script errors",
 		"errors %d %s, played %d, walks %d" % [trap.count, str(trap.lines.slice(0, 5)), played_min(), keys_walks])
 	_end()

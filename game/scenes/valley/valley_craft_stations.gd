@@ -164,9 +164,9 @@ func choices(station: String) -> Array:
 	if mode == "simple":
 		var r0: Dictionary = (StationCraft.RECIPES[station] as Array)[0]
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
-		var need0 := StationCraft.needs(station, String(r0["id"]), String(m0["id"]))
+		var need0 := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(r0["id"]), String(m0["id"])))  # cloud SK
 		var short0 := sc.shortfall(sess, slot, need0)
-		out.append({"id": "make", "text": "%s %s" % [_verb(station), String(r0["label"])], "hint": "Takes " + needs_text(need0)
+		out.append({"id": "make", "text": "%s %s (%s)" % [_verb(station), String(r0["label"]), _time_words(station)], "hint": "Takes " + needs_text(need0)
 			+ ("" if short0.is_empty() else " (you are short)"), "enabled": short0.is_empty()})
 	else:
 		var p := StationCraft.process_of(station, String(pk["process"]))
@@ -174,19 +174,23 @@ func choices(station: String) -> Array:
 		out.append({"id": "cycle:material", "text": "From: %s" % String(m["label"]), "hint": "What it is made of changes its quality and worth"})
 		if mode == "standard":
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
-		var need := StationCraft.needs(station, String(pk["recipe"]), String(pk["material"]))
+		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"])))  # cloud SK
 		var short := sc.shortfall(sess, slot, need)
-		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it" % _verb(station)) if mode == "standard" else "Start the work by hand",
+		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it (%s)" % [_verb(station), _time_words(station)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station),
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
-	out.append({"id": "buy", "text": "Buy %s (%d copper)" % [String((StationCraft.SUPPLY[station] as Dictionary)["label"]), sc.supply_price(sess, station)],
-		"hint": "From %s's own store: %d more today" % [String(StationCraft.STATION_SPECS[station]["buyer"]), left], "enabled": left > 0})
+	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
+	var full := sc.buyer_full(sess, slot, station)
+	out.append({"id": "buy", "text": "Buy %s (%s)" % [String((StationCraft.SUPPLY[station] as Dictionary)["label"]), VoiceWords.money(sc.supply_price(sess, station))],
+		"hint": ("%s takes no more of your work today; come back tomorrow" % String(StationCraft.STATION_SPECS[station]["buyer"]).capitalize()) if full
+			else "From %s's own store: %d more today" % [String(StationCraft.STATION_SPECS[station]["buyer"]), left],
+		"enabled": left > 0 and not full})
 	var best := sc.best_piece(sess, slot, station)
 	if best != null:
 		var q := sc.quote(sess, slot, station, best)
-		out.append({"id": "sell", "text": "Sell %s your %s (%d copper)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, int(q["price"])],
-			"hint": "Fair worth %d; the town pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["town"]) * float(q["glut_factor"]), int(q["sold_today"]), StationCraft.SALES_PER_DAY],
-			"enabled": int(q["sold_today"]) < StationCraft.SALES_PER_DAY and int(q["price"]) <= int(q["purse_left"])})
+		out.append({"id": "sell", "text": "Sell %s your %s (%s)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, VoiceWords.money(int(q["price"]))],
+			"hint": "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
+			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
@@ -209,11 +213,12 @@ func facts(station: String) -> Array[Dictionary]:
 		"kitchen":
 			f.append({"k": "You carry", "v": "%d meat & fish, %d grain, %d luxury" % [surf.goods_of(slot, &"meat_fish"), surf.goods_of(slot, &"grain"), surf.goods_of(slot, &"luxury")]})
 		"bench":
-			var sg := StationCraft._gather(sess, slot)
-			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [sg.get_slot_item_qty(slot, "herbs") if sg != null else 0, sg.get_slot_item_qty(slot, "mushrooms") if sg != null else 0]})
+			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [StationCraft.flora_count(sess, slot, "herbs"), StationCraft.flora_count(sess, slot, "mushrooms")]})
 	var b := sc.buyer_state(sess, slot, station)
 	var purse := sc.buyer_purse(sess, station)
-	f.append({"k": "Buyer's purse today", "v": "%d of %d copper" % [purse - int(b["spent_cp"]), purse]})
+	if sc.keeper_on_levy(sess, station):
+		f.append({"k": "The smith", "v": "Away with the levy. The journeyman minds the forge and buys from half a purse."})
+	f.append({"k": "Buyer's purse today", "v": "%d of %s" % [purse - int(b["spent_cp"]), VoiceWords.money(purse)]})
 	var tel := sc.telemetry(sess, slot)
 	if not tel.is_empty():
 		match station:
@@ -266,6 +271,11 @@ func send(op: StringName, args: Dictionary) -> Dictionary:
 	return res
 
 
+## The time a piece takes, for its button (lane N, QA audit 2): the one number the work passes (StationCraft.WORK_MINUTES).
+static func _time_words(station: String) -> String:
+	return ValleyLand.span_words(int(StationCraft.WORK_MINUTES.get(station, 60)))
+
+
 func _on_choice(id: String) -> void:
 	var st := open_station
 	if st == "":
@@ -303,6 +313,13 @@ func _on_choice(id: String) -> void:
 			if id.begins_with("deep:"):
 				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "mode": "deep", "step": id.substr(5)})
 	last_line = outcome_line(st, id, res)
+	if bool(res.get("ok", false)) and res.has("fair_cp"):
+		# Audit 1 round 2: a piece takes its hours; the walked clock runs them on (the land's own way of passing time).
+		var mins := int(StationCraft.WORK_MINUTES.get(st, 60))
+		var land := ValleyLand.of(host) if host != null and is_instance_valid(host) else null
+		if land != null:
+			land.pass_time(mins)
+			last_line += " It took %s." % ("an hour" if mins == 60 else "%s hours" % str(snappedf(mins / 60.0, 0.5)).trim_suffix(".0"))
 	_present({"title": "Done" if bool(res.get("ok", false)) else "Not yet", "text": last_line})
 
 
@@ -314,7 +331,7 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 			"day cap":
 				return "That is all they will take from you today."
 			"buyer purse":
-				return "They have no more coin to spend today."
+				return "They have spent all they mean to spend today."
 			"nothing to sell":
 				return "You have nothing of this trade to sell."
 			"short of coin":
@@ -325,12 +342,12 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 				return "You have not struck the iron yet."
 		return "That did not work (%s)." % String(res.get("error", "?"))
 	if res.has("price_cp") and id == "sell":
-		return "Sold for %d copper." % int(res["price_cp"])
+		return "Sold for %s." % VoiceWords.money(int(res["price_cp"]))
 	if id == "buy":
-		return "You buy %s for %d copper." % [String(res.get("lot", "it")), int(res["price_cp"])]
+		return "You buy %s for %s." % [String(res.get("lot", "it")), VoiceWords.money(int(res["price_cp"]))]
 	if res.has("fair_cp"):
-		return "You made %s: %s, worth about %d copper (the materials cost %d)." % [String(res.get("display_name", "it")),
-			StationCraft._band_word(float(res.get("quality01", 0.0))), int(res["fair_cp"]), int(res.get("cost_cp", 0))]
+		return "You made %s: %s, worth about %s (the materials cost %d)." % [String(res.get("display_name", "it")),
+			StationCraft._band_word(float(res.get("quality01", 0.0))), VoiceWords.money(int(res["fair_cp"])), int(res.get("cost_cp", 0))]
 	if res.has("strike"):
 		var s: Dictionary = res["strike"]
 		return "Strike: %s, the iron %s." % [String(s.get("grade", "")), "in its heat" if bool(s.get("in_heat_window", false)) else String(s.get("heat_zone", ""))]
