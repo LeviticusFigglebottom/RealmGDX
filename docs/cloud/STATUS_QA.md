@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 03:35 UTC, a new (third) QA session started.** Takes, in order: `PLAYTEST_NOTES_DRAFT.md` against the candidate, sentence by sentence; then two presets, one first-timer each, on `cloud-z-one`'s next tip; then the open rows of `LATER.md` and S2's gate.
+
 **2026-12-23 03:10 UTC, the second QA session: S1's gate, QA's part. The players say YES to the one tree at `cloud-z-one` 471e85e2f.** No crash and 0 SCRIPT ERROR in the runs on 29a9e3fd2 (seven players) and on 471e85e2f (first-timer, chaos-maker, fighter, rider; explorer, trader and lord were not run again there). The suites are Z's to answer for.
 - **The river is cured** (0ae4f9763): from the bed at (-58, 24) she found the bank in 3 of 12 ways held for 12 s, and rode on 15 and 25 m over dry ground. A rider who holds one wrong way still stands at the bank: try another. Z's test passes here, 77 of 77 with a way out. Not ridden by me on `trial-s4b-next`; that is the first session's point 6.
 - **The barrow's goblins come now** on seed 5: in the first round, three killed (100 -> 54), a skeleton too, then down in the second.
