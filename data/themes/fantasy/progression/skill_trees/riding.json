@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Riding",
+    "doc": "The horse under you: her pace, her wind, your seat, and fighting from her back.",
+    "work": "horsemanship"
+  },
+  "perks": {
+    "riding_1a": {
+      "name": "Long Stride",
+      "doc": "She goes about an eighth faster at every gait while you ride her."
+    },
+    "riding_1b": {
+      "name": "Easy on Her",
+      "doc": "A canter or gallop costs her a fifth less wind while you ride her."
+    },
+    "riding_2a": {
+      "name": "Far Whistle",
+      "doc": "Your whistle carries twice as far: call her from 320 m, not 160."
+    },
+    "riding_2b": {
+      "name": "Deep Seat",
+      "doc": "A blow must hit 12 harder to throw you from the saddle."
+    },
+    "riding_3a": {
+      "name": "Rough Rider",
+      "doc": "Fight from any saddle: you no longer need a war saddle to strike from her back."
+    },
+    "riding_3b": {
+      "name": "Outriders",
+      "doc": "Leader's way: while you ride, your band closes up on you a quarter faster."
+    },
+    "riding_4a": {
+      "name": "Weight of the Horse",
+      "doc": "Blows struck from the saddle do a fifth more damage."
+    },
+    "riding_4b": {
+      "name": "Second Wind",
+      "doc": "She spends a fifth less wind at a canter or gallop again."
+    },
+    "riding_5a": {
+      "name": "Open Road",
+      "doc": "A tenth faster at every gait again."
+    },
+    "riding_5b": {
+      "name": "Knees Tight",
+      "doc": "A blow must hit 10 harder again to throw you."
+    },
+    "riding_6a": {
+      "name": "Mounted Column",
+      "doc": "Leader's way: your band keeps pace with your horse a fifth faster again."
+    },
+    "riding_6b": {
+      "name": "Rider's Reach",
+      "doc": "Blows from the saddle do 15% more."
+    },
+    "riding_7a": {
+      "name": "Patient Pace",
+      "doc": "She spends 15% less wind again."
+    },
+    "riding_7b": {
+      "name": "Light in the Saddle",
+      "doc": "A tenth faster again."
+    },
+    "riding_8a": {
+      "name": "Born in the Saddle",
+      "doc": "A blow must hit 10 harder again to throw you."
+    },
+    "riding_8b": {
+      "name": "Known Voice",
+      "doc": "Your whistle carries half as far again."
+    },
+    "riding_9a": {
+      "name": "Ride Them Down",
+      "doc": "Blows from the saddle do a fifth more again."
+    },
+    "riding_9b": {
+      "name": "Hard Riding Band",
+      "doc": "Leader's way: your band closes up on you a fifth faster again while you ride."
+    },
+    "riding_10a": {
+      "name": "Tireless Mare",
+      "doc": "An eighth faster and 15% less wind: the far road in a day."
+    },
+    "riding_10b": {
+      "name": "Thunder of Hooves",
+      "doc": "Blows from the saddle do a quarter more, and it takes 10 more to throw you."
+    }
+  }
+}

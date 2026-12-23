@@ -20,7 +20,11 @@ func _case() -> void:
 		# 2026-12-21: surfaces 29 -> 30 and geometry 27 -> 28, traced node by node against 2026-12-17: the only node added
 		# since is the barrow's second skeleton look (Occupants_skeleton became _mailed and _ragged, one MultiMesh each: one
 		# draw however many skeletons). The barrow's own budget below already had room for it, the scene's total did not.
-		"estimate_start_view": 22, "estimate_worst_heading": 28, "mesh_surfaces": 30, "geometry": 28,
+		# 2026-12-22 (Z): geometry 28 -> 49, traced by group: the people the lanes put in the square and at its edge: the six
+		# companions waiting to be asked (14 meshes: three for Vespera and Alden, two for each other), the sellswords' camp (4) and
+		# its captain (3), the faction hall's banner (1), less one of the barrow's looks. They cost most as sun shadows (29
+		# of the 35 in the start view). Bodies, not clutter: the budget follows them; the windowed 350 is the PC's gate.
+		"estimate_start_view": 35, "estimate_worst_heading": 48, "mesh_surfaces": 50, "geometry": 49,
 		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "RealmTravelWaypost3D.materials": 1,
 		"min_RealmTravelWaypost3D.baked_parts": 70,
 		"WS9BarrowFactionTwin.mesh_surfaces": 6, "WS9BarrowFactionTwin.shadow_surfaces": 6, "min_WS9BarrowFactionTwin.multimesh_instances": 8,

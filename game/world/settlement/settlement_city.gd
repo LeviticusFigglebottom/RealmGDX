@@ -1630,7 +1630,9 @@ class Build:
 	## The form this people gives a type (rules town_cultures.swap: a temple is a stave hall to the fjordfolk).
 	func form_of(type: String, model: String) -> String:
 		var f := String((cr.get("swap", {}) as Dictionary).get(type, ""))
-		return f if f != "" and (r["footprints"] as Dictionary).has(f) else model
+		if f != "" and (r["footprints"] as Dictionary).has(f):
+			return f
+		return String(StructureRegistry.model_of(StringName(model)))   # B8: a pack's type is raised as its model
 
 	# -------------------------------------------------------------- one building
 
@@ -2046,8 +2048,8 @@ class Build:
 		for row2: Array in rows:
 			x -= float(row2[1])
 			if x <= 0.0:
-				return String(row2[0])
-		return String(rows[0][0])
+				return String(StructureRegistry.model_of(StringName(String(row2[0]))))   # B8: a pack's home type as its model
+		return String(StructureRegistry.model_of(StringName(String(rows[0][0]))))
 
 	func fill_homes(want: int, trade: Dictionary, spread: float, on := "") -> int:
 		var cx := g.cx

@@ -1,6 +1,6 @@
 extends SceneTree
 ## WS4 living clock inside the real Living Valley scene (res://scenes/valley/living_valley.tscn):
-##   V1  the valley mounts the LivingClock, and a new journey's first frame is at 18:00 (Amber Dusk) on its start day;
+##   V1  the valley mounts the LivingClock, and a new journey's first frame is at 15:00 on its start day;
 ##   V2  the Chronicle Book and the player's Worldline open and close through their own input actions
 ##       (`open_chronicle_book`, `open_worldline`), never raw keys;
 ##   V3  a day rollover in the scene: the Chronicle crosses midnight with the sky, the price board, market and the
@@ -97,8 +97,8 @@ func _run() -> void:
 		_finish(sc, base_orphans)
 		return
 	var t := int(session.chronicle.call(&"get_tick"))
-	_ok("V1", posmod(t, 1440) == 1080 and rig.get_hour() >= 18.0 and rig.get_hour() < 18.1 and rig.get_time_of_day_label() == "Amber Dusk",
-		"a new journey's first frames are at dusk: Chronicle %02d:%02d, sky %.3f (%s), %s" % [
+	_ok("V1", posmod(t, 1440) == 900 and rig.get_hour() >= 15.0 and rig.get_hour() < 15.1 and rig.get_time_of_day_label() == AtmosphereRig.time_of_day_label_for_hour(15.0),
+		"a new journey's first frames are in the afternoon: Chronicle %02d:%02d, sky %.3f (%s), %s" % [
 			posmod(t, 1440) / 60, posmod(t, 1440) % 60, rig.get_hour(), rig.get_time_of_day_label(), String(session.chronicle.call(&"get_date"))],
 		"t=%d" % posmod(t, 1440))
 	_ok("V1", (clock.get("scene_refresh") as Callable).is_valid() and (clock.get("notice_poll") as Callable).is_valid(),

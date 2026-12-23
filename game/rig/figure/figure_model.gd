@@ -77,9 +77,15 @@ func _face() -> FaceMesh:
 	return face
 
 
-## A group's bones with the cloth that hangs from them.
+## A group's bones with the cloth and the tools that hang from them.
 static func _dressed(bones: PackedInt32Array) -> PackedInt32Array:
-	return bones + PackedInt32Array([FigureOps.bone_index(&"skirt")]) if bones.has(0) else bones
+	var out := bones.duplicate()
+	if bones.has(0):
+		out.append(FigureOps.bone_index(&"skirt"))
+		out.append(FigureOps.bone_index(&"worn_hammer"))
+	if bones.has(1):
+		out.append(FigureOps.bone_index(&"worn_tool"))
+	return out
 
 
 func bake_base(groups: Array) -> void:

@@ -1,0 +1,1076 @@
+class_name ValleyNeeds
+extends Node3D
+## Lane N needs: `player.needs = full` in the walked valley (docs/cloud/n/reach/needs.md).
+##
+## FullNeedsDiseaseSim (game/livelihoods/full_needs_disease.gd, LivelihoodsSession.needs_disease) holds the player's
+## hunger, thirst, fatigue, warmth and diseases and saves with the journey. This node is what makes them a part of
+## walking Belorgard:
+##   - the drain follows the game clock: every move the LivingClock makes (`chronicle_advanced`; 1 tick = 1 game
+##     minute: its hourly steps, a night's sleep, time inside the Flagon) is drained in game hours, with the exertion
+##     the player showed since the last move (sprinting, swimming, fighting) and the weather's warmth, rain and the
+##     hearth. Moves of the Chronicle made by anyone else are left alone, as the clock itself leaves them;
+##   - effects are felt and bounded: the hero's stamina regenerates slower (never below EFFECT_FLOOR of normal);
+##     nothing here downs or kills (hunger, thirst and fatigue alone never do);
+##   - a short readout joins the HUD's condition line only when a need matters (hud_parts);
+##   - ways to meet them: the village well (clean water, free), the river at the cove (water, not clean: it can give
+##     the ague), the Flagon's serving hatch beside its door (a hot meal and ale, or a room for the night: sleep runs
+##     the clock to morning and rests you), the hearth (warmth, as before), and Matron Edyth Barrow, Belorgard's
+##     healer, at her door or wherever she is about (remedies for what ails you);
+##   - Belorgard's fever (NeedsOutbreak): a bounded outbreak a day or two into the journey; a sick resident coughs
+##     and can pass it on; the healer's draught for it costs more while it lasts; notices tell its start and end.
+## With `player.needs` off or wet_cold this node does nothing: no drain, no prompts, no readout, no change to the
+## hero's stamina, no outbreak (test_n_needs_e2e proves it).
+##
+## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Per player slot; its places
+## are candidates of the valley's one interact pick (`interact_candidates`), which writes the HUD's words and takes
+## the key for them.
+
+const NODE_NAME := "ValleyNeeds"
+const HEALER_KEY := "edyth_barrow"
+const HEALER_HOME := "cottage_nw"
+const REACH_M := 2.2
+## The healer's offer before her talk (InteractPick bias) when the player is hurt or fevered: more than the pick's
+## sticky STICKY_DEG and a fixed thing's FIXED_BONUS_DEG, far below PRIORITY_DEG (combat props stay first).
+const HEALER_BIAS_DEG := 30.0
+const SICK_NEAR_M := 3.0
+const EFFECT_FLOOR := 0.5
+const EFFECT_CEIL := 1.25
+const MAX_STEP_H := 2.0
+const SAMPLE_S := 0.25
+const MEAL_PRICE := 8
+const HATCH_SIDE_M := 3.2
+const OUTBREAK_PRICE_MULT := 1.5
+const CATCH_PROB := 0.45
+## Remedies Matron Edyth sells (FullNeedsDiseaseSim.REMEDIES ids), price in the valley's money (copper).
+const REMEDY_PRICES := {
+	"willow_bark_tonic": 6,
+	"hearth_broth_tincture": 6,
+	"yarrow_poultice": 5,
+	"silverleaf_draught": 10,
+	"apothecary_purge": 18,
+}
+const SICK_LINES: Array[String] = [
+	"*cough* Keep back, friend. This fever's got hold of me.",
+	"Matron Edyth says rest and her draught. *cough*",
+	"Mind yourself near me, I'm spotted with the fever.",
+]
+const L := {
+	"prompt_well": "Drink from the well",
+	"prompt_river": "Drink from the river (the water is not clean)",
+	"prompt_hatch": "Order at the Flagon's serving hatch",
+	"prompt_healer": "Ask Matron Edyth, the healer, for a remedy",
+	"prompt_healer_hurt": "Matron Edyth, the healer: have your wounds seen to",
+	"talk_dress": "Would you dress my wounds? (%d copper, half an hour)",
+	"talk_remedy": "I have a fever. Have you something for it?",
+	"talk_dressed": "\"There. Keep it clean and dry, and you'll mend.\"",
+	"drank_well": "You draw a bucket and drink. Cold and clean.",
+	"drank_river": "You cup the river water and drink. It tastes of mud.",
+	"hatch_title": "The Sunken Flagon",
+	"hatch_sub": "The serving hatch",
+	"hatch_body": "Marta's girl leans out of the hatch: \"Stew's hot, ale's cold. Or a bed, if you're done in.\"",
+	"meal": "A hot meal and a mug of ale (%s)",
+	"meal_hint": "Fills you and warms you for hours",
+	"room": "Take a room and sleep till morning",
+	"room_hint": "Rest, warmth, and the night passes",
+	"room_day": "Rooms are let from dusk (18:00)",
+	"leave": "Leave",
+	"ate": "You eat a bowl of stew by the hatch and wash it down with ale.",
+	"short": "Your purse is too light for that.",
+	"healer_title": "Matron Edyth Barrow",
+	"healer_sub": "Belorgard's healer",
+	"healer_well": "\"You look hale enough to me. Come back if a fever takes you.\"",
+	"healer_sick": "\"Let me look at you. Aye, I know this one. I have something for it.\"",
+	"healer_outbreak": " There's a fever going round the village; keep clear of the coughers.",
+	"healer_hurt": "\"Sit down before you fall down. Let me see to those cuts.\"",
+	"dress": "Have your wounds cleaned and dressed (%d copper, half an hour)",
+	"dress_hint": "Back on your feet whole",
+	"dressed": "Edyth cleans and binds your wounds with a poultice that stings like fire. You stand up whole.",
+	"cured": "You take the remedy. Before long the fever loosens its grip.",
+	"buy_remedy": "%s (%s)",
+	"broad_remedy": "%s, for anything that ails you (%s)",
+	"outbreak_start": "A spotted fever is going round Belorgard. Matron Edyth has draughts for it.",
+	"outbreak_end": "Belorgard's fever has passed. Those who had it are up and about again.",
+	"recovered": "%s is up and about again after the fever.",
+	"thirsty": "Your mouth is dry. Find water: a well, a river, an inn.",
+	"symptoms_seen": "You feel the fever coming on: %s",
+}
+
+var host: Node = null
+var world: ValleyWorld = null
+var visuals := true
+var outbreak := NeedsOutbreak.new()
+var last_prompt := ""
+var last_toast := ""
+var last_remark := ""
+var last_exertion := 1.0
+var drained_minutes := 0           # game minutes drained since build (all slots, for tests and perf notes)
+var drain_steps := 0
+var caught_from_resident := 0
+var remarks_said := 0
+var restored_echo: Dictionary = {}
+
+var _points: Dictionary = {}       # id -> {pos: Vector3, kind: String}
+var _pending_min := 0              # game minutes the living clock moved since the last drain
+var _clock: Node = null
+var _exert_sum: Dictionary = {}    # slot -> sum(exertion * dt)
+var _exert_t: Dictionary = {}      # slot -> sum(dt)
+var _work_min: Dictionary = {}     # slot -> game minutes of hard work since the last drain (lane N weave: note_work)
+var _work_sum: Dictionary = {}     # slot -> sum(exertion * minutes) of that work
+var _near_sick: Dictionary = {}    # slot -> true when near a sick resident since the last drain
+var _base_regen: Dictionary = {}   # slot -> the hero's own stamina regen before we touched it
+var _readout: Dictionary = {}      # slot -> last readout string
+var _warned: Dictionary = {}       # "slot:kind" -> true
+var _remark_cool: Dictionary = {}  # resident eid -> seconds
+var _card: InteractionCardPresenter = null
+var _card_slot := 0
+var _card_kind := ""
+var _accum := 0.0
+var _seen_load := 0
+var _prompt_owned := false
+var _last_day := -1
+
+
+static func of(p_host: Node) -> ValleyNeeds:
+	var n := p_host.get_node_or_null(NODE_NAME)
+	if n is ValleyNeeds:
+		return n as ValleyNeeds
+	var nb := ValleyNeeds.new()
+	nb.name = NODE_NAME
+	nb.host = p_host
+	p_host.add_child(nb)
+	return nb
+
+
+func _slot() -> int:
+	return int(host.get("local_slot")) if host != null else 0
+
+
+func _session() -> ValleySession:
+	var s: Variant = host.get("session") if host != null else null
+	return s as ValleySession if s is ValleySession else null
+
+
+func _actor(slot: int) -> RigActor:
+	if host == null or slot != _slot():
+		return null
+	var a: Variant = host.get("player_actor")
+	return a as RigActor if (a is RigActor and is_instance_valid(a)) else null
+
+
+func _sim() -> FullNeedsDiseaseSim:
+	var s := _session()
+	return s.livelihoods.needs_disease if (s != null and s.livelihoods != null) else null
+
+
+## Lane N (QA audit 2, PLAY_1 B8): Matron Edyth dresses wounds in every journey, whatever `player.needs` says (the
+## fighter at hp 30 in a default journey met only her talk). Her remedies and everything else here wait on active().
+func healer_open() -> bool:
+	return _session() != null and host != null
+
+
+## True when `slot` has something for the healer: hurt (a dressing to pay for) or a fever they can feel.
+func wants_healer(slot: int) -> bool:
+	if not healer_open():
+		return false
+	if dressing_price(slot) > 0:
+		return true
+	return active() and not _shown_diseases(_state(slot)).is_empty()
+
+
+## True only for a `player.needs = full` journey with its livelihoods up: everything here waits on this.
+func active() -> bool:
+	var s := _session()
+	return s != null and s.player_needs_mode == FullNeedsDiseaseSim.MODE_FULL and s.livelihoods != null and s.chronicle != null
+
+
+func _tick_now() -> int:
+	var s := _session()
+	return int(s.chronicle.call(&"get_tick")) if (s != null and s.chronicle != null) else 0
+
+
+# ------------------------------------------------------------------ building
+
+## Finds the well, the cove, the Flagon's hatch and the healer's door on `p_world`, wires the save capture and puts
+## back what the last load restored. Cheap and idempotent; nothing is drawn (the places are the world's own).
+func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	if p_world == null or p_world.landscape == null:
+		return
+	world = p_world
+	visuals = p_visuals
+	var sess := _session()
+	var ad := ValleyNeedsSave.adapter_of(sess) if sess != null else null
+	if ad != null:
+		ad.capture_shared = Callable(self, &"capture_shared")
+		if ad.load_seq != _seen_load:
+			_seen_load = ad.load_seq
+			apply_restored(ad.take_restored())
+	_pending_min = 0          # a load or a new world: drain from now, never across the jump
+	var lc: Variant = host.get("living_clock") if host != null else null
+	if lc is Node and is_instance_valid(lc) and (lc as Node).has_signal(&"chronicle_advanced"):
+		if _clock != null and is_instance_valid(_clock) and _clock != lc and _clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
+			_clock.disconnect(&"chronicle_advanced", _on_clock_advanced)
+		_clock = lc as Node
+		if not _clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
+			_clock.connect(&"chronicle_advanced", _on_clock_advanced)
+	_exert_sum.clear()
+	_exert_t.clear()
+	_work_min.clear()
+	_work_sum.clear()
+	_place_points()
+
+
+func _place_points() -> void:
+	_points.clear()
+	var lm: Variant = world.landscape.get(&"landmarks")
+	if lm is Dictionary and (lm as Dictionary).has("village_well"):
+		_points["well"] = {"pos": (lm as Dictionary)["village_well"] as Vector3, "kind": "well"}
+	if world.anchors.has("cove_shore"):
+		_points["river"] = {"pos": world.world_pos(Vector3(world.anchors["cove_shore"])), "kind": "river"}
+	var door := FlagonDoor.of(host) if host != null else null
+	var e: Dictionary = door.entry() if door != null else {}
+	if not e.is_empty():
+		var od: Vector3 = e["out_dir"]
+		var side := Vector3(-od.z, 0.0, od.x).normalized()
+		_points["hatch"] = {"pos": (e["outside"] as Vector3) + side * HATCH_SIDE_M, "kind": "hatch"}
+	var res := _residents()
+	if res != null and res.places != null:
+		var h: Dictionary = res.places.home(HEALER_HOME)
+		if h.has("door") and h.has("out"):
+			# 2 m out: clear of the cottage's door step (test_z_belorgard_fit FIT2 keeps 1.5 m), within reach from it.
+			_points["healer_door"] = {"pos": res.places.ground((h["door"] as Vector2) + (h["out"] as Vector2) * 2.0), "kind": "healer"}
+
+
+func point(id: String) -> Vector3:
+	return (_points.get(id, {}) as Dictionary).get("pos", Vector3.INF)
+
+
+func _exit_tree() -> void:
+	var sess := _session()
+	var ad := ValleyNeedsSave.adapter_of(sess) if sess != null else null
+	if ad != null:
+		ad.capture_shared = Callable()
+	_restore_regen_all()
+	if _clock != null and is_instance_valid(_clock) and _clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
+		_clock.disconnect(&"chronicle_advanced", _on_clock_advanced)
+	if _card != null and is_instance_valid(_card):
+		_card.dismiss()
+	_clear_prompt()
+
+
+# ------------------------------------------------------------------ the clock
+
+func _process(dt: float) -> void:
+	if not active():
+		if not _base_regen.is_empty():
+			_restore_regen_all()
+		if _readout.size() > 0:
+			_readout.clear()
+			_poke_hud()
+		return
+	var slot := _slot()
+	var a := _actor(slot)
+	if a == null:
+		return
+	_sample_exertion(slot, a, dt)
+	if _pending_min > 0:
+		drain_to_now(slot, false)
+	_accum += dt
+	if _accum < SAMPLE_S:
+		return
+	_accum = 0.0
+	_watch_outbreak(slot, a)
+	_apply_effects(slot, a)
+	_sync_readout(slot)
+	_sync_prompt()
+
+
+## How hard the player is working right now: 0.7 idle, 1 walking, 2 sprinting or fighting, 2.2 swimming.
+func exertion_now(slot: int, a: RigActor) -> float:
+	var s := _session()
+	var sst: Dictionary = s.swim.state_of(slot) if (s != null and s.swim != null) else {}
+	if bool(sst.get("swimming", false)):
+		return 2.2
+	if ValleyWeave.rowing(host, slot, a):  # lane N weave: pulling the oars is work
+		return ValleyWeave.row_exertion()
+	var fighting := a.fsm != null and a.fsm.is_attack()
+	var ce: Variant = host.get("combat_encounters")
+	if ce != null and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat"):
+		fighting = fighting or bool((ce as Object).call(&"is_player_in_combat", slot))
+	var speed := Vector2(a.velocity.x, a.velocity.z).length()
+	if fighting or (a.sprint and speed > 2.0):
+		return 2.0
+	return 1.0 if speed > 0.4 else 0.7
+
+
+func _sample_exertion(slot: int, a: RigActor, dt: float) -> void:
+	var e := exertion_now(slot, a)
+	_exert_sum[slot] = float(_exert_sum.get(slot, 0.0)) + e * dt
+	_exert_t[slot] = float(_exert_t.get(slot, 0.0)) + dt
+
+
+func _env(slot: int, exertion: float) -> Dictionary:
+	var s := _session()
+	var in_dungeon := bool(host.get("_in_dungeon")) if host != null else false
+	var amb := 8.0 if in_dungeon else (float(s.weather_sim.ambient_temp_dc) / 10.0 if s.weather_sim != null else 12.0)
+	var rain := 0.0
+	if not in_dungeon and s.weather_sim != null and (s.weather_sim.weather_state in ["rain", "storm"]):
+		rain = clampf(float(s.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
+	var sst: Dictionary = s.swim.state_of(slot) if s.swim != null else {}
+	var near_h := false
+	var a := _actor(slot)
+	if a != null and world != null and not in_dungeon:
+		near_h = a.global_position.distance_to(ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)) < 4.5
+	return {
+		"exertion": exertion,
+		"ambient_temp_c": amb,
+		"rain": rain,
+		"in_water": bool(sst.get("in_water", false)),
+		"submersion": float(sst.get("submersion", 0.0)),
+		"near_hearth": near_h,
+		"hearth_strength": 1.5 if near_h else 0.0,
+		"biome_id": "temperate_meadow",
+		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
+		"tick": _tick_now(),
+		"settlement_id": maxi(1, s.active_settlement_id),
+	}
+
+
+## LivingClock.chronicle_advanced: the game minutes it moved wait for the next drain (only with needs full).
+func _on_clock_advanced(from_tick: int, to_tick: int, _days: int) -> void:
+	if active() and to_tick > from_tick:
+		_pending_min += to_tick - from_tick
+
+
+## Drains `slot`'s needs by the game minutes the living clock moved since the last drain, in steps of at most
+## MAX_STEP_H game hours. `resting`: the time was spent asleep (exertion 0.4, whatever was sampled).
+func drain_to_now(slot: int, resting: bool) -> Dictionary:
+	var sim := _sim()
+	if sim == null or not active():
+		return {"ok": false, "minutes": 0}
+	var now := _tick_now()
+	var minutes := _pending_min
+	_pending_min = 0
+	if minutes <= 0:
+		return {"ok": true, "minutes": 0}
+	var t := float(_exert_t.get(slot, 0.0))
+	var ex := (float(_exert_sum.get(slot, 0.0)) / t) if t > 0.001 else 1.0
+	# lane N weave: the game minutes spent at hard work on the land count at that work's exertion
+	var wk := ValleyWeave.blend_exertion(ex, minutes, float(_work_min.get(slot, 0.0)), float(_work_sum.get(slot, 0.0)))
+	ex = wk[0]
+	_work_min[slot] = wk[1]
+	_work_sum[slot] = wk[2]
+	if resting:
+		ex = 0.4
+	last_exertion = ex
+	_exert_sum[slot] = 0.0
+	_exert_t[slot] = 0.0
+	var env := _env(slot, ex)
+	var left := float(minutes) / 60.0
+	while left > 0.0001:
+		var h := minf(left, MAX_STEP_H)
+		sim.tick_hours(slot, h, env)
+		left -= h
+		drain_steps += 1
+	drained_minutes += minutes
+	if bool(_near_sick.get(slot, false)) and outbreak.is_active():
+		_near_sick[slot] = false
+		var r := sim.expose_slot(slot, NeedsOutbreak.DISEASE_ID, catch_prob_for(LoreSk.book(_session()), slot), now, int(env["settlement_id"]))
+		if bool(r.get("contracted", false)):
+			caught_from_resident += 1
+			outbreak.caught_by[str(slot)] = int(outbreak.caught_by.get(str(slot), 0)) + 1
+	_after_drain(slot)
+	return {"ok": true, "minutes": minutes, "exertion": ex}
+
+
+## Lane N weave: `minutes` of the game clock were spent at work as hard as `exertion` (tilling, harvesting, quarrying,
+## hunting: ValleyWeave hears the land's work); the next drain counts those minutes at that exertion.
+func note_work(slot: int, exertion: float, minutes: float) -> void:
+	if not active() or minutes <= 0.0:
+		return
+	_work_min[slot] = float(_work_min.get(slot, 0.0)) + minutes
+	_work_sum[slot] = float(_work_sum.get(slot, 0.0)) + exertion * minutes
+
+
+func _after_drain(slot: int) -> void:
+	var st := _state(slot)
+	var thirst := float(st.get("thirst", 0.0))
+	var k := "%d:thirst" % slot
+	if thirst >= 70.0 and not _warned.has(k):
+		_warned[k] = true
+		_toast(L["thirsty"])
+	elif thirst < 40.0:
+		_warned.erase(k)
+	for did: String in _shown_diseases(st):
+		var dk := "%d:dis:%s" % [slot, did]
+		if not _warned.has(dk):
+			_warned[dk] = true
+			_toast(L["symptoms_seen"] % String(FullNeedsDiseaseSim.DISEASES[did]["name"]))
+	var day := _tick_now() / 1440
+	if day != _last_day:
+		_last_day = day
+		_advance_outbreak(day)
+	var a := _actor(slot)
+	if a != null:
+		_apply_effects(slot, a)
+	_sync_readout(slot)
+
+
+## cloud SK: the chance to catch Belorgard's fever from a sick resident, with the slot's medicine.catch_mult.
+static func catch_prob_for(b: SkillBook, slot: int) -> float:
+	return CATCH_PROB * LoreSk.fx(b, slot, "medicine.catch_mult", 1.0)
+
+
+## cloud SK: the stamina pace the needs leave, with the slot's medicine.sick_slow_mult: only the share of a slowdown
+## below normal is eased (a pace at or above normal is unchanged).
+static func pace_for(b: SkillBook, slot: int, mult: float) -> float:
+	if mult >= 1.0:
+		return mult
+	return 1.0 - (1.0 - mult) * LoreSk.fx(b, slot, "medicine.sick_slow_mult", 1.0)
+
+
+## cloud SK: Matron Edyth's price to a slot that knows the craft (medicine.remedy_price_mult), at least 1.
+static func price_for(b: SkillBook, slot: int, base: int) -> int:
+	return maxi(1, int(round(float(base) * LoreSk.fx(b, slot, "medicine.remedy_price_mult", 1.0)))) if base > 0 else base
+
+
+## cloud SK: the remedy a night's sleep works on the slot's own felt sickness (medicine.night_cure), "" when none:
+## the gentlest remedy Edyth sells that the sickness answers to is what the sleeper knows to take.
+static func night_cure_for(b: SkillBook, slot: int, shown: Array[String]) -> String:
+	if shown.is_empty() or LoreSk.fx(b, slot, "medicine.night_cure", 0.0) < 0.5:
+		return ""
+	for rid: Variant in (FullNeedsDiseaseSim.DISEASES[shown[0]]["remedies"] as Array):
+		if REMEDY_PRICES.has(String(rid)) and String(rid) != "apothecary_purge":
+			return String(rid)
+	return ""
+
+
+func _state(slot: int) -> Dictionary:
+	var sim := _sim()
+	return sim.state_of(slot) if sim != null else {}
+
+
+## The diseases the player can tell they have (incubating ones are not felt yet), sorted.
+static func _shown_diseases(st: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var dis: Dictionary = st.get("diseases", {})
+	for k: Variant in dis.keys():
+		var stg := String((dis[k] as Dictionary).get("stage", ""))
+		if stg == "symptomatic" or stg == "acute":
+			out.append(String(k))
+	out.sort()
+	return out
+
+
+# ------------------------------------------------------------------ effects and readout
+
+## The hero's stamina regenerates at the needs' pace (FullNeedsDiseaseSim.stamina_regen_mult), bounded to
+## [EFFECT_FLOOR, EFFECT_CEIL] of the hero's own rate. Untouched when the pace is normal.
+func _apply_effects(slot: int, a: RigActor) -> void:
+	if a.vitals == null:
+		return
+	var mult := clampf(pace_for(LoreSk.book(_session()), slot, float(_state(slot).get("stamina_regen_mult", 1.0))), EFFECT_FLOOR, EFFECT_CEIL)   # cloud SK
+	if is_equal_approx(mult, 1.0):
+		_restore_regen(slot)
+		return
+	if not _base_regen.has(slot):
+		_base_regen[slot] = a.vitals.regen_per_s
+	a.vitals.regen_per_s = float(_base_regen[slot]) * mult
+
+
+func _restore_regen(slot: int) -> void:
+	if not _base_regen.has(slot):
+		return
+	var a := _actor(slot)
+	if a != null and a.vitals != null:
+		a.vitals.regen_per_s = float(_base_regen[slot])
+	_base_regen.erase(slot)
+
+
+func _restore_regen_all() -> void:
+	for s: Variant in _base_regen.keys():
+		_restore_regen(int(s))
+	_base_regen.clear()
+
+
+## The words the HUD's condition line adds for `slot` (empty unless a need matters, and always empty unless the
+## journey's needs are full). LivingValley's HUD calls this with its valley node.
+static func hud_parts(valley: Node, slot: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	if valley == null or not is_instance_valid(valley):
+		return out
+	var n := valley.get_node_or_null(NODE_NAME)
+	if not (n is ValleyNeeds) or not (n as ValleyNeeds).active():
+		return out
+	return (n as ValleyNeeds).readout_parts(slot)
+
+
+func readout_parts(slot: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not active():
+		return out
+	var st := _state(slot)
+	var hunger := float(st.get("hunger", 0.0))
+	var thirst := float(st.get("thirst", 0.0))
+	var fatigue := float(st.get("fatigue", 0.0))
+	if hunger >= 70.0:
+		out.append("Famished")
+	elif hunger >= 45.0:
+		out.append("Hungry")
+	if thirst >= 70.0:
+		out.append("Parched")
+	elif thirst >= 45.0:
+		out.append("Thirsty")
+	if fatigue >= 75.0:
+		out.append("Exhausted")
+	elif fatigue >= 50.0:
+		out.append("Weary")
+	for did: String in _shown_diseases(st):
+		out.append(String(FullNeedsDiseaseSim.DISEASES[did]["name"]))
+	return out
+
+
+func readout(slot: int) -> String:
+	return " · ".join(readout_parts(slot))
+
+
+func _sync_readout(slot: int) -> void:
+	var r := readout(slot)
+	if String(_readout.get(slot, "")) != r:
+		_readout[slot] = r
+		_poke_hud()
+
+
+func _poke_hud() -> void:
+	if host != null and "_hud_last_sig" in host:
+		host.set(&"_hud_last_sig", "")
+
+
+# ------------------------------------------------------------------ Belorgard's fever
+
+func _residents() -> ValleyResidents:
+	var ai: Variant = host.get("ai_director") if host != null else null
+	if ai is AiDirector and (ai as AiDirector).residents != null and is_instance_valid((ai as AiDirector).residents):
+		return (ai as AiDirector).residents
+	return null
+
+
+func _world_seed() -> int:
+	var s := _session()
+	return s.world_seed if s != null else 1
+
+
+func _advance_outbreak(day: int) -> void:
+	if outbreak.phase == "none":
+		outbreak.plan(_world_seed(), day)
+	var keys: Array = []
+	var res := _residents()
+	if res != null:
+		for a: ValleyResidents.Agent in res.agents:
+			if a.age == "adult" and a.key != HEALER_KEY and a.key != "":
+				keys.append(a.key)
+	for ev: String in outbreak.advance(day, keys, _world_seed()):
+		if ev == "started":
+			_notice(L["outbreak_start"])
+		elif ev == "ended":
+			_notice(L["outbreak_end"])
+		elif ev.begins_with("recovered:"):
+			var who := ev.substr(10)
+			var ag: ValleyResidents.Agent = res.by_key.get(who) if res != null else null
+			_notice(L["recovered"] % (ag.speaker if ag != null and ag.speaker != "" else who.capitalize()))
+
+
+## While the fever lasts: a sick resident out of doors near the player coughs a line now and then, and being near
+## one marks the player for an exposure draw at the next drain.
+func _watch_outbreak(slot: int, a: RigActor) -> void:
+	if not outbreak.is_active():
+		return
+	var res := _residents()
+	if res == null:
+		return
+	for key: String in outbreak.sick_keys():
+		var ag: ValleyResidents.Agent = res.by_key.get(key)
+		if ag == null or (ag.phase != ValleyResidents.PH_AT and ag.phase != ValleyResidents.PH_WALK):
+			continue
+		var d := Vector2(ag.pos.x - a.global_position.x, ag.pos.z - a.global_position.z).length()
+		var cool := maxf(0.0, float(_remark_cool.get(ag.eid, 0.0)) - SAMPLE_S)
+		_remark_cool[ag.eid] = cool
+		if d <= SICK_NEAR_M:
+			_near_sick[slot] = true
+			if cool <= 0.0:
+				_remark_cool[ag.eid] = 20.0
+				var line := SICK_LINES[posmod(ag.eid + remarks_said, SICK_LINES.size())]
+				remarks_said += 1
+				last_remark = "%s: %s" % [ag.speaker, line]
+				if res.gate != null:
+					res.gate.say(ag.speaker, line, {"speaker_pos": ag.pos, "listener_pos": a.global_position,
+						"listener_forward": Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw)), "priority": AmbientBarkGate.PRIORITY_BARK})
+
+
+func is_resident_sick(key: String) -> bool:
+	return outbreak.is_sick(key)
+
+
+func remedy_price(remedy_id: String, slot := -1) -> int:
+	var base := price_for(LoreSk.book(_session()), slot, int(REMEDY_PRICES.get(remedy_id, 0)))   # cloud SK
+	if outbreak.is_active() and remedy_id in ["silverleaf_draught", "apothecary_purge"]:
+		return int(ceil(float(base) * OUTBREAK_PRICE_MULT))
+	return base
+
+
+func capture_shared() -> Dictionary:
+	return {} if outbreak.phase == "none" else outbreak.to_dict()
+
+
+func apply_restored(d: Dictionary) -> void:
+	outbreak = NeedsOutbreak.new()
+	_last_day = -1
+	if not d.is_empty():
+		outbreak.from_dict(d)
+		_last_day = _tick_now() / 1440
+	restored_echo = d.duplicate(true)
+
+
+# ------------------------------------------------------------------ the places
+
+## Tests only (test_n_wading_e2e, the planted fault): the drink out of the water at one's feet wins the pick again.
+static var planted_wading_wins := false
+
+
+## The needs' places as candidates of the valley's one pick (LivingValley.interact_candidates; kind "needs", ref the
+## place's kind: well, river, hatch, healer). Lane N (QA audit 1 round 2): the needs used to read the interact key and
+## write the HUD prompt themselves with their own chooser, so the HUD could say "Talk to Pip Marsh" while E opened the
+## healer's card. Now one pick decides the words and the act, as for lane N's land places.
+func interact_candidates(pos: Vector3) -> Array:
+	var out: Array = []
+	if host == null or not healer_open() or bool(host.get("_in_dungeon")):
+		return out
+	var full := active()
+	# Lane N (QA audit 2, PLAY_1 B8): the hurt (or the fevered) come to the healer, and her offer comes before her
+	# talk where both are in reach: her door's point and Edyth herself say "the healer: dress your wounds" (ref
+	# healer_hurt) and win the pick by HEALER_BIAS_DEG.
+	var ref_h := "healer_hurt" if wants_healer(_slot()) else "healer"
+	var bias := HEALER_BIAS_DEG if ref_h == "healer_hurt" else 0.0
+	for id: String in _points.keys():
+		var pt: Dictionary = _points[id]
+		if not full and String(pt["kind"]) != "healer":
+			continue     # needs not full: only the healer (she dresses wounds in every journey)
+		var at: Vector3 = pt["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M + 0.5:
+			continue
+		var c := {"id": "needs:" + id, "kind": "needs", "ref": String(pt["kind"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true}
+		if String(pt["kind"]) == "healer":
+			c["ref"] = ref_h
+			c["bias_deg"] = bias
+		out.append(c)
+	var res := _residents()
+	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
+	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
+			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
+		out.append({"id": "needs:healer", "kind": "needs", "ref": ref_h, "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false,
+			"bias_deg": bias})
+	if not full:
+		return out
+	var s := _session()
+	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
+		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true,
+			"bias_deg": 0.0 if planted_wading_wins else -InteractPick.PRIORITY_DEG})     # the water is all around: anything that stands in it goes first
+	return out
+
+
+## What the interact key reaches from where `slot` stands, when the valley's pick is one of ours:
+## {"id", "kind" (well, river, hatch, healer), "pos", ...} or {}.
+func interact_target(slot: int) -> Dictionary:
+	if host == null or slot != _slot() or not active() or not host.has_method(&"interact_target"):
+		return {}
+	var t := ValleyKeyGate.valley_pick(host)      # the frame's one pick, shared (asking anew costs the whole list again)
+	if String(t.get("kind", "")) != "needs":
+		return {}
+	var out := t.duplicate()
+	out["kind"] = String(t.get("ref", ""))
+	return out
+
+
+static func prompt_of(kind: String) -> String:
+	match kind:
+		"well":
+			return "[@interact] %s" % L["prompt_well"]
+		"river":
+			return "[@interact] %s" % L["prompt_river"]
+		"hatch":
+			return "[@interact] %s" % L["prompt_hatch"]
+		"healer":
+			return "[@interact] %s" % L["prompt_healer"]
+		"healer_hurt":
+			return "[@interact] %s" % L["prompt_healer_hurt"]
+	return ""
+
+
+func prompt_for(slot: int) -> String:
+	return prompt_of(String(interact_target(slot).get("kind", "")))
+
+
+## The valley's key on a candidate of ours (LivingValley.use_interact_target).
+func interact(t: Dictionary) -> bool:
+	return _use(_slot(), String(t.get("ref", "")))
+
+
+func try_interact(slot: int) -> bool:
+	return _use(slot, String(interact_target(slot).get("kind", "")))
+
+
+func _use(slot: int, kind: String) -> bool:
+	match kind:
+		"well":
+			drink(slot, true)
+			return true
+		"river":
+			drink(slot, false)
+			return true
+		"hatch":
+			open_card(slot, "hatch")
+			return true
+		"healer", "healer_hurt":
+			open_card(slot, "healer")
+			return true
+	return false
+
+
+## Water: the well is clean; the river is not (FullNeedsDiseaseSim may give the ague).
+func drink(slot: int, clean: bool) -> Dictionary:
+	var s := _session()
+	if s == null or not active():
+		return {"ok": false}
+	drain_to_now(slot, false)
+	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
+	_toast(L["drank_well"] if clean else L["drank_river"])
+	_after_drain(slot)
+	return r
+
+
+func _charge(slot: int, price: int) -> bool:
+	var s := _session()
+	if s == null or s.surfaces == null or not s.surfaces.has_player(slot):
+		return false
+	if s.purse != null:
+		s.purse.reconcile(slot)
+	if s.surfaces.coin_of(slot) < price:
+		return false
+	s.surfaces.credit_coin(slot, -price)
+	if s.purse != null:
+		s.purse.reconcile(slot)
+	var deeds: Variant = s.get(&"deeds")
+	if deeds != null and (deeds as Object).has_method(&"reconcile_purse"):
+		(deeds as Object).call(&"reconcile_purse", slot)
+	return true
+
+
+func buy_meal(slot: int) -> Dictionary:
+	var s := _session()
+	if s == null or not active():
+		return {"ok": false, "error": "inactive"}
+	if not _charge(slot, MEAL_PRICE):
+		return {"ok": false, "error": "short", "line": L["short"]}
+	drain_to_now(slot, false)
+	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
+		"cooked_buff": {"id": "hearty_stew", "label": "Hearty Stew", "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0}})
+	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
+	_after_drain(slot)
+	return {"ok": bool(r.get("ok", false)), "paid": MEAL_PRICE, "line": L["ate"]}
+
+
+## LivingValley.action_rest_tavern's hook: when the rest went through (the surfaces' rest count grew), the night is
+## drained as sleep and then the sleep rests the player (FullNeedsDiseaseSim.sleep_rest, warm and dry by the fire).
+func after_sleep(slot: int, rest_count_before: int) -> Dictionary:
+	var s := _session()
+	if s == null or not active():
+		return {"ok": false}
+	var ps: Dictionary = s.surfaces.player_state(slot) if s.surfaces.has_player(slot) else {}
+	if int(ps.get("rest_count", 0)) <= rest_count_before:
+		return {"ok": false, "reason": "no rest"}
+	var d := drain_to_now(slot, true)
+	var r := s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 1.2, "near_hearth": true})
+	# cloud SK: medicine.night_cure: the sleeper doses their own felt sickness (night_cure_for), free.
+	var self_rem := night_cure_for(LoreSk.book(s), slot, _shown_diseases(_state(slot)))
+	if self_rem != "":
+		var cr := s.submit_sim_command(slot, &"cure_disease", {"remedy_id": self_rem})
+		for did: Variant in (cr.get("result", {}) as Dictionary).get("cured", []):
+			_warned.erase("%d:dis:%s" % [slot, String(did)])
+	_after_drain(slot)
+	return {"ok": bool(r.get("ok", false)), "slept_min": int(d.get("minutes", 0))}
+
+
+func buy_remedy(slot: int, remedy_id: String) -> Dictionary:
+	var s := _session()
+	if s == null or not active() or not REMEDY_PRICES.has(remedy_id):
+		return {"ok": false, "error": "unavailable"}
+	var price := remedy_price(remedy_id, slot)
+	if not _charge(slot, price):
+		return {"ok": false, "error": "short", "line": L["short"]}
+	drain_to_now(slot, false)
+	var r := s.submit_sim_command(slot, &"cure_disease", {"remedy_id": remedy_id})
+	if not bool(r.get("ok", false)):
+		s.surfaces.credit_coin(slot, price)     # nothing it could cure: Edyth gives the money back
+		if s.purse != null:
+			s.purse.reconcile(slot)
+		return {"ok": false, "error": String(r.get("error", "")), "line": L["healer_well"]}
+	for did: Variant in (r.get("result", {}) as Dictionary).get("cured", []):
+		_warned.erase("%d:dis:%s" % [slot, String(did)])
+	_after_drain(slot)
+	return {"ok": true, "paid": price, "line": L["cured"], "cured": (r.get("result", {}) as Dictionary).get("cured", [])}
+
+
+## Lane N (QA audit 1 round 2: "You look hale enough to me" at hp 25 of 100, no buttons): what the healer asks to
+## clean and dress `slot`'s wounds, 0 when the body is whole. A copper for every DRESS_HP_PER_CP missing, at least
+## DRESS_MIN_CP; half an hour of the clock (DRESS_MIN).
+const DRESS_HP_PER_CP := 5.0
+const DRESS_MIN_CP := 3
+const DRESS_MIN := 30
+
+
+func _vitals(slot: int) -> Object:
+	var a := _actor(slot)
+	return a.get(&"vitals") as Object if a != null and a.get(&"vitals") is Object else null
+
+
+func dressing_price(slot: int) -> int:
+	var vit := _vitals(slot)
+	if vit == null:
+		return 0
+	var missing := float(vit.get(&"max_hp")) - float(vit.get(&"hp"))
+	if missing < 1.0:
+		return 0
+	return maxi(DRESS_MIN_CP, int(ceil(missing / DRESS_HP_PER_CP)))
+
+
+## Cleans and dresses the wounds: paid, half an hour passes, the body (and the purse's record of it) whole again.
+func dress_wounds(slot: int) -> Dictionary:
+	var price := dressing_price(slot)
+	if price <= 0:
+		return {"ok": false, "error": "whole", "line": L["healer_well"]}
+	if not _charge(slot, price):
+		return {"ok": false, "error": "short", "line": L["short"]}
+	if host != null:
+		ValleyLand.of(host).pass_time(DRESS_MIN)
+	var vit := _vitals(slot)
+	vit.set(&"hp", float(vit.get(&"max_hp")))
+	var s := _session()
+	if s != null and s.surfaces != null and s.surfaces.has_player(slot):
+		s.surfaces.set_hp(slot, int(s.surfaces.player_state(slot).get("max_hp", 100)))
+	return {"ok": true, "paid": price, "line": L["dressed"]}
+
+
+# ------------------------------------------------------------------ her talk
+
+## ValleyTalk._decorate's hook (lane N, QA audit 2, PLAY_1 B8): talking with Matron Edyth while hurt or fevered, her
+## menu offers what the healer does ("Would you dress my wounds? (N copper, half an hour)"; with needs full and a fever
+## felt, "I have a fever..." opens her card). Not in a sub-menu of another system's (a "family:back" row).
+func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int) -> Dictionary:
+	if npc == 0 or bool(resp.get("closed", false)) or not healer_open() or _talk_key(talk, npc) != HEALER_KEY:
+		return resp
+	var menu: Array = resp.get("menu", [])
+	for r: Variant in menu:
+		var rid := String((r as Dictionary).get("id", ""))
+		if rid == "family:back" or rid.begins_with("needs:"):
+			return resp
+	var rows: Array = []
+	var slot := talk.player_slot
+	var dp := dressing_price(slot)
+	if dp > 0:
+		rows.append({"id": "needs:dress", "label": L["talk_dress"] % dp})
+	if active() and not _shown_diseases(_state(slot)).is_empty():
+		rows.append({"id": "needs:remedy", "label": L["talk_remedy"]})
+	if rows.is_empty():
+		return resp
+	var m := menu.duplicate()
+	var at := 0     # first: what she is for, before small talk
+	for row: Dictionary in rows:
+		m.insert(at, row)
+		at += 1
+	resp["menu"] = m
+	return resp
+
+
+static func _talk_key(talk: ResidentTalk, npc: int) -> String:
+	if talk.has_method(&"_resident_key"):
+		return String(talk.call(&"_resident_key", npc))
+	return talk.talking_key
+
+
+## ValleyTalk._scene_choice's hook: the "needs:*" rows. {} when not ours.
+func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
+	var npc := talk.talking
+	var slot := talk.player_slot
+	if npc == 0 or not choice.begins_with("needs:"):
+		return {}
+	var s := _session()
+	var deeds: Variant = s.get(&"deeds") if s != null else null
+	var store: Object = (deeds as Object).call(&"ensure") if deeds != null else null
+	var pid := int(talk.call(&"_player_person"))
+	var speaker := String(store.call(&"display_name", npc)) if store != null else String(L["healer_title"])
+	if choice == "needs:remedy":
+		_card_from_talk.call_deferred(talk, slot)
+		return {"npc": npc, "player": pid, "speaker": speaker, "lines": [], "menu": [], "closed": true, "outcome": "healer"}
+	if choice != "needs:dress":
+		return {}
+	var r := dress_wounds(slot)
+	var lines: Array = []
+	if bool(r.get("ok", false)):
+		lines.append({"who": npc, "text": L["healer_hurt"], "kind": "needs"})
+		lines.append({"who": npc, "text": L["talk_dressed"], "kind": "needs"})
+		_toast(String(r.get("line", "")))
+	else:
+		lines.append({"who": npc, "text": String(r.get("line", L["short"])), "kind": "needs"})
+	var menu: Array = []
+	var svc: Object = (deeds as Object).get(&"dialogue") if deeds != null else null
+	if svc != null and store != null:
+		var c: Dictionary = ResidentTalk.Ctx.build(store, npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+		var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+		menu = svc.call(&"_menu", pid, npc, c, sess)
+	var out := {"npc": npc, "player": pid, "speaker": speaker, "lines": lines, "menu": menu, "closed": false, "outcome": "dressed" if bool(r.get("ok", false)) else ""}
+	return decorate_talk(talk, out, npc)
+
+
+func _card_from_talk(talk: ResidentTalk, slot: int) -> void:
+	if talk != null and is_instance_valid(talk) and talk.is_open():
+		talk.close()
+	open_card(slot, "healer")
+
+
+# ------------------------------------------------------------------ the cards
+
+func open_card(slot: int, kind: String) -> void:
+	_card_slot = slot
+	_card_kind = kind
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "NeedsCard"
+		add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(host.get("hud_orchestrator"), slot)
+	_present_card({})
+	if host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+func card_open_kind() -> String:
+	return _card_kind if (_card != null and is_instance_valid(_card) and bool(_card.get(&"_open"))) else ""
+
+
+func card_choices(slot: int) -> Array:
+	var out: Array = []
+	var s := _session()
+	var have := s.surfaces.coin_of(slot) if (s != null and s.surfaces.has_player(slot)) else 0
+	if _card_kind == "hatch":
+		out.append({"id": "meal", "text": L["meal"] % VoiceWords.money(MEAL_PRICE), "hint": L["meal_hint"], "enabled": have >= MEAL_PRICE})
+		var night := host == null or ValleyOrientation.may_sleep(host)   # lane N time: rooms by night (QA audit 1 item 8)
+		out.append({"id": "room", "text": L["room"], "hint": L["room_hint"] if night else L["room_day"], "enabled": night})
+	elif _card_kind == "healer":
+		var st := _state(slot)
+		var shown := _shown_diseases(st)
+		for did: String in shown:
+			for rid: Variant in (FullNeedsDiseaseSim.DISEASES[did]["remedies"] as Array):
+				var rem := String(rid)
+				if REMEDY_PRICES.has(rem) and rem != "apothecary_purge":
+					var p := remedy_price(rem, slot)
+					out.append({"id": "rem:" + rem, "text": L["buy_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES[rem]["name"]), VoiceWords.money(p)],
+						"hint": String(FullNeedsDiseaseSim.DISEASES[did]["name"]), "enabled": have >= p})
+		if not shown.is_empty():
+			var pp := remedy_price("apothecary_purge", slot)
+			out.append({"id": "rem:apothecary_purge", "text": L["broad_remedy"] % [String(FullNeedsDiseaseSim.REMEDIES["apothecary_purge"]["name"]), VoiceWords.money(pp)],
+				"hint": "", "enabled": have >= pp})
+		var dp := dressing_price(slot)
+		if dp > 0:     # lane N (QA audit 1 round 2): she sees to the hurt too, not only the fevered
+			out.append({"id": "dress", "text": L["dress"] % dp, "hint": L["dress_hint"], "enabled": have >= dp})
+	out.append({"id": "leave", "text": L["leave"], "hint": "", "enabled": true})
+	return out
+
+
+func _present_card(notice: Dictionary) -> void:
+	var slot := _card_slot
+	var spec := {"notice": notice, "choices": card_choices(slot), "show_hints": true}
+	if _card_kind == "hatch":
+		spec["title"] = L["hatch_title"]
+		spec["subtitle"] = L["hatch_sub"]
+		spec["body"] = L["hatch_body"]
+	else:
+		spec["title"] = L["healer_title"]
+		spec["subtitle"] = L["healer_sub"]
+		var sick := not _shown_diseases(_state(slot)).is_empty()
+		var body := String(L["healer_sick"] if sick else (L["healer_hurt"] if dressing_price(slot) > 0 else L["healer_well"]))
+		spec["body"] = body + (String(L["healer_outbreak"]) if outbreak.is_active() else "")
+	_card.present(spec)
+
+
+## The card's buttons call this (and tests, as a player choosing).
+func choose(slot: int, choice_id: String) -> Dictionary:
+	if choice_id == "meal":
+		return buy_meal(slot)
+	if choice_id == "room":
+		if host != null and not ValleyOrientation.may_sleep(host):
+			return {"ok": false, "error": "not_night", "line": L["room_day"]}
+		if host != null and host.has_method(&"action_rest_tavern"):
+			return {"ok": true, "rest": host.call(&"action_rest_tavern")}
+		return {"ok": false}
+	if choice_id.begins_with("rem:"):
+		return buy_remedy(slot, choice_id.substr(4))
+	if choice_id == "dress":
+		return dress_wounds(slot)
+	return {"ok": false}
+
+
+func _on_card_choice(choice_id: String) -> void:
+	if choice_id == "leave" or choice_id == "":
+		_card.dismiss()
+		return
+	if choice_id == "room":
+		_card.dismiss()
+		choose(_card_slot, choice_id)
+		return
+	var out := choose(_card_slot, choice_id)
+	_present_card({"title": String(L["hatch_title"] if _card_kind == "hatch" else L["healer_title"]), "text": String(out.get("line", ""))})
+
+
+func _on_card_dismissed() -> void:
+	if host != null and host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+# ------------------------------------------------------------------ prompt, toasts, notices
+
+func _sync_prompt() -> void:
+	last_prompt = prompt_for(_slot())     # the HUD shows it through the valley's one pick (interact_prompt)
+	if _prompt_owned:
+		_clear_prompt()
+
+
+func _clear_prompt() -> void:
+	if not _prompt_owned:
+		return
+	_prompt_owned = false
+	var h: Variant = host.get("hud") if host != null else null
+	if h != null and is_instance_valid(h) and (h as Object).has_method(&"clear_prompt"):
+		(h as Object).call(&"clear_prompt")
+
+
+func _toast(line: String) -> void:
+	if line == "":
+		return
+	last_toast = line
+	var h: Variant = host.get("hud") if host != null else null
+	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
+		(h as Object).call(&"show_toast", line)
+
+
+var notices_sent: Array[String] = []
+
+
+func _notice(text: String) -> void:
+	notices_sent.append(text)
+	var s := _session()
+	var tick := _tick_now()
+	if s != null and s.notice_feed != null:
+		for sl: int in s.notice_feed.slot_ids():
+			s.notice_feed.push_event(sl, "event.FeastSickness", {"tick": tick, "settlement_id": maxi(1, s.active_settlement_id),
+				"text": text, "is_actor": false, "in_settlement": true, "now_ms": tick * 4000})
+	_toast(text)

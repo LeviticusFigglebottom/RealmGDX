@@ -91,7 +91,7 @@ All of these run on the Linux headless toolchain (Godot 4.8-beta5).
 4. **Re-hosted stations (4 frames).** Third person, standing within 2.5 m of each prop, card open:
    - the forge (`ValleyWorld.smithy_pos`) with "Coaching Stables Post & Farrier Anvil";
    - the nearest roadside campfire (`world.campfires`) with "Traveller's Campfire & Cauldron";
-   - the wayside shrine (`shrine_pos`) with "Elder Moss Standing-Stone Wayshrine";
+   - (the wayside shrine is cloud Y's place since 22 December; the reading of the sky is on its card);
    - the old quarry (`quarry_pos`) with "Old Quarry Ore Outcrop & Prospector's Cairn".
 5. **Continue.** Quick-save off the road (e.g. 3 m east of the green), quit to menu, Continue. The frame must show the player at that spot holding the saved weapon (e.g. halberd in slot 2), not at the road spawn.
 

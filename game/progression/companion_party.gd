@@ -64,7 +64,11 @@ var notice_feed: NoticeFeed = null
 var _judgement_deeds: Dictionary = {}
 var _default_ids: Dictionary = {}       # companion_id -> true (for separating Chronicle extra catalog on save)
 var catalog: Dictionary = {}            # companion_id -> template Dictionary
-var _slots: Dictionary = {}             # player_slot (0..254) -> {player_slot, roster, departed, banter_log, last_order}
+var _slots: Dictionary = {}             # player_slot (0..254) -> {player_slot, roster, departed, banter_log, last_order[, earned]}
+## Audit 1 item 7 (cloud X): the host's terms for a recruit. (player_slot, companion_id) -> {ok, error}; refused
+## recruits are not taken on. The walked valley sets it (ValleyCompanionLife: a companion is asked in person, and only
+## when their terms are met), so every way to recruit (the card, the Realm Ledger's verb) keeps one rule. Unset: no terms.
+var recruit_gate: Callable = Callable()
 
 
 func _init(seed_val: int = 1) -> void:
@@ -160,11 +164,11 @@ func _init_default_catalog() -> void:
 			"traits": {"bold": 75, "kind": 80, "honest": 85, "greedy": -60, "pious": 75, "ambitious": -10, "loyal": 85, "hot": -20},
 			"loyalty_perk": {"id": "shield_oath", "name": "Shield Oath", "desc": "Block stamina -15%, guard poise +20% when fighting beside Alden", "block_stamina_mult": 0.85, "guard_poise_add": 0.20},
 			"barks": {
-				"loyal": "My blade and my name are yours until the last watch falls.",
-				"strained": "Tread lightly, friend. One more dishonourable act and I ride alone.",
-				"broken": "Enough! I swore an oath to protect folk, not butcher them. We are finished.",
-				"approve": "Well struck — that is how folk of honour act.",
-				"disapprove": "You stain both our names with work like that.",
+				"loyal": ["My blade and my name are yours until the last watch falls.", "I would ride into any fire beside you now.", "My vow-book has one more name in it. Yours.", "Command me. I am yours to the end."],
+				"strained": ["Tread lightly, friend. One more dishonourable act and I ride alone.", "My oath strains, friend. Do not break it.", "I pray tonight for both of us. Mostly for you.", "One more stain and my vow-book closes."],
+				"broken": ["Enough! I swore an oath to protect folk, not butcher them. We are finished.", "I will not ride with you another league. Farewell.", "My oath was to the realm's folk, not to you. We are done.", "I strike your name from my book. Go your way."],
+				"approve": ["Well struck — that is how folk of honour act.", "That was honest work.", "The saints saw that. So did I.", "Well done. My oath sits lighter."],
+				"disapprove": ["You stain both our names with work like that.", "That was beneath us both.", "There is no honour in that.", "I will pray for whoever paid for that."],
 			},
 		},
 		{
@@ -178,11 +182,11 @@ func _init_default_catalog() -> void:
 			"traits": {"bold": 55, "kind": -70, "honest": -80, "greedy": 90, "pious": -65, "ambitious": 65, "loyal": -35, "hot": 40},
 			"loyalty_perk": {"id": "cutthroat_flank", "name": "Cutthroat Flank", "desc": "Backstab damage +25%, looted coin +20%", "backstab_bonus": 0.25, "loot_coin_mult": 1.20},
 			"barks": {
-				"loyal": "Heh. You play the game sharper than any guild-boss. Count me in for the big scores.",
-				"strained": "Keep handing out charity like a soft-headed priest and I'll find a sharper crew.",
-				"broken": "You're bleeding silver and wasting my blade. I'm taking my share and vanishing.",
-				"approve": "Now that's a payday! Quick hands and fewer witnesses.",
-				"disapprove": "Ugh. Soft hearts die poor, captain.",
+				"loyal": ["Heh. You play the game sharper than any guild-boss. Count me in for the big scores.", "You're the sharpest captain I've had. I'm staying.", "My blade's yours, captain. Don't make it soppy.", "Partners, then. Proper ones."],
+				"strained": ["Keep handing out charity like a soft-headed priest and I'll find a sharper crew.", "You're making me poor, captain. I don't like poor.", "Another kindness like that and I'm gone.", "I can find a crew that likes money. Remember that."],
+				"broken": ["You're bleeding silver and wasting my blade. I'm taking my share and vanishing.", "I'm off. Don't bother counting the purse.", "You're no captain of mine. I'm gone by morning.", "Too soft by half. Find another blade."],
+				"approve": ["Now that's a payday! Quick hands and fewer witnesses.", "That's a payday.", "Now you're thinking like me.", "Quick and quiet. Lovely."],
+				"disapprove": ["Ugh. Soft hearts die poor, captain.", "Charity. How very poor of you.", "We could have kept that, you know.", "Soft hearts and empty purses, captain."],
 			},
 		},
 		{
@@ -196,11 +200,11 @@ func _init_default_catalog() -> void:
 			"traits": {"bold": 85, "kind": 25, "honest": 55, "greedy": -20, "pious": 20, "ambitious": 15, "loyal": 90, "hot": 10},
 			"loyalty_perk": {"id": "iron_formation", "name": "Iron Formation", "desc": "Stagger resistance +25%, braced polearm extends to player", "stagger_resist_add": 0.25, "shared_brace": true},
 			"barks": {
-				"loyal": "You hold the line, I hold the flank. Nothing breaks this square.",
-				"strained": "A soldier follows orders, not arsonists. Mind your footing.",
-				"broken": "No banner of mine marches under treachery. Keep your silver.",
-				"approve": "Solid work. The line holds.",
-				"disapprove": "That's bad discipline and worse honour.",
+				"loyal": ["You hold the line, I hold the flank. Nothing breaks this square.", "I'd stand in any line with you, and hold it.", "You've my pole and my word. Both are good.", "The square stands with you. Always."],
+				"strained": ["A soldier follows orders, not arsonists. Mind your footing.", "I've seen captains go bad. Don't be one.", "Mind yourself. A soldier has limits.", "One more like that and I march alone."],
+				"broken": ["No banner of mine marches under treachery. Keep your silver.", "I'm done. I'll find a line that's honest.", "No more. I'll not hold your flank.", "This square breaks here. Goodbye."],
+				"approve": ["Solid work. The line holds.", "Good work. Steady.", "That's how it's done.", "The line holds better for that."],
+				"disapprove": ["That's bad discipline and worse honour.", "Bad business, that.", "No soldier's work, that.", "I'll not stand for that twice."],
 			},
 		},
 		{
@@ -214,17 +218,17 @@ func _init_default_catalog() -> void:
 			"traits": {"bold": -10, "kind": 90, "honest": 70, "greedy": -75, "pious": 95, "ambitious": -35, "loyal": 60, "hot": -65},
 			"loyalty_perk": {"id": "sanctuary_poultice", "name": "Sanctuary Poultice", "desc": "Stamina regen +18%, wound recovery speed +35%", "stamina_regen_mult": 1.18, "wound_recovery_mult": 1.35},
 			"barks": {
-				"loyal": "Mercy walked with us today. As long as you mend more than you break, I stay.",
-				"strained": "My hands are for healing, not cleaning ash off innocent thresholds.",
-				"broken": "May the bells forgive you — I cannot walk another league beside cruelty.",
-				"approve": "Bless you. Folk will remember that kindness when winter bites.",
-				"disapprove": "Please... there was no need for that cruelty.",
+				"loyal": ["Mercy walked with us today. As long as you mend more than you break, I stay.", "I'll walk with you wherever the road goes.", "You mend more than you break. I'm staying.", "Bless you. I'm with you to the end."],
+				"strained": ["My hands are for healing, not cleaning ash off innocent thresholds.", "I'm frightened of what you're becoming.", "Please. No more cruelty.", "I can't keep mending what you break."],
+				"broken": ["May the bells forgive you — I cannot walk another league beside cruelty.", "I must go. I can't watch this any more.", "I'll pray for you. I can't walk with you.", "Goodbye. I hope you find mercy again."],
+				"approve": ["Bless you. Folk will remember that kindness when winter bites.", "That was kind. Thank you.", "Bless you for that.", "There. The world's a little mended."],
+				"disapprove": ["Please... there was no need for that cruelty.", "That was cruel.", "Someone will be hurting for that.", "Please don't do that again."],
 			},
 		},
 		{
 			"companion_id": "comp_torin",
 			"person_id": 72057594037928005,
-			"name": "Torin Blackbow",
+			"name": "Torin Fairley",
 			"archetype": "pragmatic_ranger",
 			"weapon_family": "ranged",
 			"quirk": "counts crow flights before setting camp",
@@ -232,17 +236,17 @@ func _init_default_catalog() -> void:
 			"traits": {"bold": 45, "kind": 15, "honest": 20, "greedy": 30, "pious": -15, "ambitious": 25, "loyal": 40, "hot": -40},
 			"loyalty_perk": {"id": "fletcher_eye", "name": "Fletcher's Eye", "desc": "Ranged draw sway -25%, arrow recovery +15%", "sway_mult": 0.75, "arrow_recover_add": 0.15},
 			"barks": {
-				"loyal": "Best trail partner I've had in ten winters. My quiver's yours.",
-				"strained": "You're drawing too much heat on our tracks.",
-				"broken": "Trail's gone sour. I'm fading back into the pines.",
-				"approve": "Clean move. Keeps us breathing.",
-				"disapprove": "Messy. That'll bring the watch down on us.",
+				"loyal": ["Best trail partner I've had in ten winters. My quiver's yours.", "You've a good head on the trail. I'm staying.", "Quiver's yours. That's all I'll say.", "We work well, you and I."],
+				"strained": ["You're drawing too much heat on our tracks.", "Too many eyes on us now.", "You're leaving tracks a child could follow.", "Keep this up and I'm gone."],
+				"broken": ["Trail's gone sour. I'm fading back into the pines.", "I'm off. Don't follow.", "Trail ends here for us.", "Too much heat. I'm going alone."],
+				"approve": ["Clean move. Keeps us breathing.", "Good. Less trouble behind us.", "Sensible.", "That'll keep folk friendly."],
+				"disapprove": ["Messy. That'll bring the watch down on us.", "Messy.", "That's trouble on our tracks.", "Folk will remember that. Not well."],
 			},
 		},
 		{
 			"companion_id": "comp_hilda",
 			"person_id": 72057594037928006,
-			"name": "Hilda Hearthguard",
+			"name": "Hilda Brennick",
 			"archetype": "fierce_shieldmaiden",
 			"weapon_family": "heavy",
 			"quirk": "carves notches on her axe haft after tough fights",
@@ -250,11 +254,11 @@ func _init_default_catalog() -> void:
 			"traits": {"bold": 80, "kind": 35, "honest": 45, "greedy": -15, "pious": 30, "ambitious": 30, "loyal": 75, "hot": 65},
 			"loyalty_perk": {"id": "axe_surge", "name": "Axe Surge", "desc": "Heavy poise break +20%, charge momentum bonus", "poise_break_add": 0.20},
 			"barks": {
-				"loyal": "Ha! Now you fight like a jarl! Lead on!",
-				"strained": "Watch yourself — cowardice and treachery make my axe itch.",
-				"broken": "I'll not swing beside a snake! Find another shield.",
-				"approve": "Hah! That had backbone!",
-				"disapprove": "Weak work. Not my kind of fight.",
+				"loyal": ["Ha! Now you fight like a jarl! Lead on!", "My axe is yours till the end.", "Now there's a captain worth following.", "I'll carve your name on the haft."],
+				"strained": ["Watch yourself — cowardice and treachery make my axe itch.", "Watch yourself. My temper's short.", "Cowardice makes my axe itch.", "Once more and we'll have words. Loud ones."],
+				"broken": ["I'll not swing beside a snake! Find another shield.", "I'm done with you. Find another axe.", "No more. I fight for better than you.", "I'll not swing beside you again."],
+				"approve": ["Hah! That had backbone!", "That had backbone.", "Good. Plainly done.", "There's a heart in you after all."],
+				"disapprove": ["Weak work. Not my kind of fight.", "Weak work.", "No glory in that.", "That turned my stomach."],
 			},
 		},
 	]
@@ -307,11 +311,11 @@ func bind_chronicle(chronicle: Object, limit: int = 12) -> Dictionary:
 				"poise_break_add": 0.15,
 			},
 			"barks": {
-				"loyal": "You have proven yourself across the realm. My oath stands with you.",
-				"strained": "Folk are talking — watch the path you walk.",
-				"broken": "I cannot lend my name to such deeds. Farewell.",
-				"approve": "Well done.",
-				"disapprove": "That will not sit well with folk.",
+				"loyal": ["You have proven yourself across the realm. My oath stands with you.", "I am with you, whatever comes.", "My name goes with yours, gladly.", "You have my trust."],
+				"strained": ["Folk are talking — watch the path you walk.", "People talk. Mind what they say.", "I am not easy about this.", "Think before you do that again."],
+				"broken": ["I cannot lend my name to such deeds. Farewell.", "I am leaving. I wish you well, mostly.", "Our roads part here.", "I cannot stay. Farewell."],
+				"approve": ["Well done.", "That was decently done.", "Folk will speak well of that.", "Good. That sits well with me."],
+				"disapprove": ["That will not sit well with folk.", "I'd rather you hadn't.", "That was poorly done.", "Folk will talk, and not kindly."],
 			},
 		}
 		bound_ids.append(cid)
@@ -391,6 +395,10 @@ func recruit_companion(player_slot: int, companion_id: String, tick: int = 0) ->
 			"max_party_size": companion_cap,
 			"current_size": roster.size(),
 		}
+	if recruit_gate.is_valid():
+		var g: Variant = recruit_gate.call(player_slot, companion_id)
+		if g is Dictionary and not bool((g as Dictionary).get("ok", false)):
+			return {"ok": false, "error": String((g as Dictionary).get("error", "terms_unmet")), "companion_id": companion_id}
 
 	var tpl: Dictionary = catalog[companion_id]
 	var init_app := int(tpl.get("initial_approval", 20))
@@ -627,6 +635,17 @@ func _compute_approval_delta(deed_kind: String, traits: Dictionary, magnitude: f
 	return {"ok": true, "canonical": canon, "judgement": snappedf(j, 0.01), "delta": delta}
 
 
+## One of a companion's barks for `key`: a pool (Array, docs/cloud/x/VOICE.md: four lines or more) is taken in turn
+## by how many reactions the member has had, so a line does not come back at once; a String (an older save's
+## Chronicle notable) is said as it is. No RNG.
+static func _bark_line(barks: Dictionary, key: String, fallback: String, member: Dictionary) -> String:
+	var v: Variant = barks.get(key, fallback)
+	if v is Array:
+		var a: Array = v
+		return String(a[(member.get("reaction_history", []) as Array).size() % a.size()]) if not a.is_empty() else fallback
+	return String(v)
+
+
 func apply_deed(player_slot: int, deed_kind: String, magnitude: float = 1.0, context: Dictionary = {}) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered or invalid player_slot"}
@@ -663,20 +682,20 @@ func apply_deed(player_slot: int, deed_kind: String, magnitude: float = 1.0, con
 		var bark := ""
 		var event_tag := "reaction"
 		if new_tier == "broken":
-			bark = String(barks.get("broken", "I'm done following you."))
+			bark = _bark_line(barks, "broken", "I'm done following you.", m)
 			event_tag = "walked_out"
 		elif new_tier == "loyal" and prev_tier != "loyal":
-			bark = String(barks.get("loyal", "You have earned my full loyalty."))
+			bark = _bark_line(barks, "loyal", "You have earned my full loyalty.", m)
 			event_tag = "loyalty_unlocked"
 			newly_loyal.append(cid)
 		elif new_tier == "strained" and (prev_tier != "strained" or delta < 0):
-			bark = String(barks.get("strained", "One more act like that and I walk."))
+			bark = _bark_line(barks, "strained", "One more act like that and I walk.", m)
 			event_tag = "warning_bark"
 			warned.append(cid)
 		elif delta > 0:
-			bark = String(barks.get("approve", "Good work."))
+			bark = _bark_line(barks, "approve", "Good work.", m)
 		elif delta < 0:
-			bark = String(barks.get("disapprove", "I don't care for that."))
+			bark = _bark_line(barks, "disapprove", "I don't care for that.", m)
 		else:
 			bark = "Hmph."
 
@@ -892,6 +911,111 @@ func get_banter_log(player_slot: int) -> Array:
 	return (_slots[player_slot]["banter_log"] as Array).duplicate(true)
 
 
+## B2 companions (cloud X): how many banter/reaction lines the slot has, without copying the log (the walked valley
+## voices the lines past a cursor every frame).
+func banter_count(player_slot: int) -> int:
+	if not has_slot(player_slot):
+		return 0
+	return (_slots[player_slot]["banter_log"] as Array).size()
+
+
+## The banter/reaction lines from index `from` on (copies).
+func banter_since(player_slot: int, from: int) -> Array:
+	if not has_slot(player_slot):
+		return []
+	var log_a: Array = _slots[player_slot]["banter_log"]
+	return log_a.slice(clampi(from, 0, log_a.size())).duplicate(true)
+
+
+## Audit 1 item 7: `companion_id`'s terms (a deed, a talk) were earned by `player_slot`'s player; `why` says how. Kept
+## per slot under "earned" (written only once something is earned, so an untouched slot saves and hashes as before).
+func earn_terms(player_slot: int, companion_id: String, why: String) -> bool:
+	if not has_slot(player_slot) or not catalog.has(companion_id) or why == "":
+		return false
+	var sd: Dictionary = _slots[player_slot]
+	if not sd.has("earned"):
+		sd["earned"] = {}
+	if (sd["earned"] as Dictionary).has(companion_id):
+		return false
+	(sd["earned"] as Dictionary)[companion_id] = why.left(48)
+	return true
+
+
+## How `companion_id`'s terms were earned by `player_slot`'s player ("" when not yet).
+func terms_earned(player_slot: int, companion_id: String) -> String:
+	if not has_slot(player_slot):
+		return ""
+	return String((_slots[player_slot].get("earned", {}) as Dictionary).get(companion_id, ""))
+
+
+## B2 companions: the weapon a companion carries for the player ({} takes it back). `gear`: {item_id: int, base_id,
+## name, family, archetype: String}. Kept on the member (saved with the roster in the PROG chunk).
+func set_companion_gear(player_slot: int, companion_id: String, gear: Dictionary) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	var why := _gear_error(gear)
+	if why != "":
+		return {"ok": false, "error": why}
+	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
+		var m: Dictionary = m_v
+		if String(m["companion_id"]) == companion_id:
+			var prev: Dictionary = (m.get("gear", {}) as Dictionary).duplicate(true)
+			if gear.is_empty():
+				m.erase("gear")
+			else:
+				m["gear"] = _clean_gear(gear)
+			return {"ok": true, "companion_id": companion_id, "previous": prev, "gear": (m.get("gear", {}) as Dictionary).duplicate(true)}
+	return {"ok": false, "error": "companion_not_in_party", "companion_id": companion_id}
+
+
+static func _gear_error(g: Variant) -> String:
+	if not (g is Dictionary):
+		return "gear must be a Dictionary"
+	var gd: Dictionary = g
+	if gd.is_empty():
+		return ""
+	if not _is_valid_int(gd.get("item_id")) or int(gd["item_id"]) < 0:
+		return "gear item_id must be a whole number >= 0"
+	for k: String in ["base_id", "name", "family", "archetype"]:
+		if not (gd.get(k, "") is String) or String(gd.get(k, "")).length() > 96:
+			return "gear %s must be a short String" % k
+	return ""
+
+
+static func _clean_gear(gd: Dictionary) -> Dictionary:
+	return {"item_id": int(gd["item_id"]), "base_id": String(gd.get("base_id", "")), "name": String(gd.get("name", "")),
+		"family": String(gd.get("family", "")), "archetype": String(gd.get("archetype", ""))}
+
+
+## B2 companions: a night at a camp fire. Every companion who has not camped this day (camp_tick / 1440) gains
+## `nudge` approval, never past `ceiling` (camping alone never makes a companion loyal, and never undoes a strained
+## one's grudge past neutral either: below STRAINED_THRESHOLD the nudge is halved). Returns {ok, rested: [{companion_id,
+## name, delta, approval, tier}]}.
+func camp_rest(player_slot: int, camp_tick: int, nudge: int = 3, ceiling: int = 50) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not _is_valid_int(camp_tick) or camp_tick < 0:
+		return {"ok": false, "error": "invalid camp_tick"}
+	var day := camp_tick / 1440
+	var n := clampi(nudge, 0, 10)
+	var top := clampi(ceiling, 0, LOYAL_THRESHOLD - 1)
+	var rested: Array = []
+	for m_v: Variant in (_slots[player_slot]["roster"] as Array):
+		var m: Dictionary = m_v
+		if int(m.get("last_camp_day", -1)) == day:
+			continue
+		m["last_camp_day"] = day
+		var app := int(m["approval"])
+		var step := n if app > STRAINED_THRESHOLD else n / 2
+		var to := app if app >= top else mini(top, app + step)
+		m["approval"] = to
+		m["tier"] = approval_tier(to)
+		m["loyalty_perk_active"] = to >= LOYAL_THRESHOLD
+		rested.append({"companion_id": String(m["companion_id"]), "name": String(m["name"]), "delta": to - app,
+			"approval": to, "tier": String(m["tier"])})
+	return {"ok": true, "player_slot": player_slot, "day": day, "rested": rested}
+
+
 # ---- Deterministic Hashing via Canonical RealmRng ----
 
 func slot_hash(player_slot: int) -> String:
@@ -1046,6 +1170,18 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 			m["downed_tick"] = int(m["downed_tick"])
 		if m.has("wounded"):
 			m["wounded"] = bool(m["wounded"])
+		if m.has("gear"):
+			var gwhy := _gear_error(m["gear"])
+			if gwhy != "":
+				return {"ok": false, "error": gwhy}
+			if (m["gear"] as Dictionary).is_empty():
+				m.erase("gear")
+			else:
+				m["gear"] = _clean_gear(m["gear"] as Dictionary)
+		if m.has("last_camp_day"):
+			if not _is_valid_int(m["last_camp_day"]) or int(m["last_camp_day"]) < -1:
+				return {"ok": false, "error": "invalid companion last_camp_day"}
+			m["last_camp_day"] = int(m["last_camp_day"])
 		clean_roster.append(m)
 
 	var clean_dep: Dictionary = {}
@@ -1093,16 +1229,27 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 	if not (sd.get("last_order", "follow") is String) or not VALID_ORDERS.has(String(sd.get("last_order", "follow"))):
 		return {"ok": false, "error": "invalid last_order: %s" % str(sd.get("last_order", ""))}
 	var lo := String(sd.get("last_order", "follow"))
+	var st := {
+		"player_slot": slot_id,
+		"roster": clean_roster,
+		"departed": clean_dep,
+		"banter_log": clean_bl,
+		"last_order": lo,
+	}
+	if sd.has("earned"):
+		if not (sd["earned"] is Dictionary):
+			return {"ok": false, "error": "earned must be a Dictionary"}
+		var ce: Dictionary = {}
+		for ek: Variant in (sd["earned"] as Dictionary).keys():
+			var ev: Variant = (sd["earned"] as Dictionary)[ek]
+			if not (ek is String) or not ref_catalog.has(String(ek)) or not (ev is String) or String(ev) == "" or String(ev).length() > 48:
+				return {"ok": false, "error": "invalid earned entry for %s" % str(ek)}
+			ce[String(ek)] = String(ev)
+		st["earned"] = ce
 
 	return {
 		"ok": true,
-		"slot_state": {
-			"player_slot": slot_id,
-			"roster": clean_roster,
-			"departed": clean_dep,
-			"banter_log": clean_bl,
-			"last_order": lo,
-		},
+		"slot_state": st,
 	}
 
 

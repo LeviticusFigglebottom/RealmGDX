@@ -78,7 +78,8 @@ Ignore `origin/claude/cloud-b-ws6b` (stale). Older `claude/duet-*` branches (`-i
 
 Known failures that are not Stage 3's: `people/tests/test_crime_chain.gd` 4 checks (sight line, a rumour to Rusk),
 `slice_ws2 test_first_ten_minutes` TM04 (gallows line of sight), `test_grand_full_game_e2e` G34 (inn camera 2.25 m,
-Linux only), `chronicle world_sites_test` 10 v2 failures (worldgen lane).
+Linux only). (`chronicle world_sites_test`'s "10 v2 failures" were the binary run from the repository root; fixed by cloud V,
+`claude/cloud-v-work`: run `bash chronicle/tests/world_sites.sh`.)
 
 ## 3. What Stage 3 built (cloud, Linux, 2026-12-20/21)
 
@@ -142,17 +143,28 @@ Every milestone ships live-playable in the release EXE with GPU captures and per
 What Stage 3 changes in that plan:
 
 - **Already done headless (needs only the GPU look):** B8's in-game Mod Manager screen (C5); B2's ruler verbs now
-  include war (C21); P2/P4's ways to begin and take-overs (C12-C15); P8's living economy (C16).
+  include war (C21); P2/P4's ways to begin and take-overs (C12-C15); P8's living economy (C16); levers to overturn a
+  ruler, scaled by standing (`claude/cloud-r-plot`: `OP_P_PLOT`, SIM_CONTRACT §20.12, the war-council table's plots
+  page; `chronicle/` changed, so the Windows DLLs must be rebuilt before it runs on the PC).
 - **Open design gaps found by the soak and the town tests (cloud-able, see section 6):**
-  - Kingdoms fall often but rarely rise from small to dominant (Rise and fall table in `WORLD_VITALITY.md`): a
-    small realm's way up (alliances, conquest snowballing, a strong ruler) is thin outside the classic preset.
-  - The player can declare war as a ruler but has no lever to overturn a ruler (join or incite a plot, back a
-    claimant, lead a revolt) scaled by standing (owner, 2026-12-21: realistic control that scales with renown,
-    relationships, power and resources).
+  - Kingdoms rise and fall (C23, cloud R, `WORLD_VITALITY.md` run F): with `politics.model = living` a small realm
+    has six legible roads up (leagues against the strongest, a conquest's momentum, an able or beloved ruler, claims
+    and unions by marriage, rich towns' hired swords, a breakaway that keeps going), each with a loop back and its
+    cause in `why()`. All 6 presets hold every band; the per-realm rise target (a quarter to a half of runs) is met
+    in dark_age and shattered_provinces, not yet in old_empire and frontier_colonies (too often, as before),
+    free_cities (6 of 10) or daggerfall_classic (2 of 10). **`chronicle/` changed (sys_politics, apply, core_tokens:
+    `OP_LEAGUE`, `TK_LEAGUE`; theme; gdx story text): rebuild the Windows `chronicle` DLLs (debug and release).**
+    Goldens unchanged (classic and v2 politics untouched).
+  - Done on `claude/cloud-r-plot` (2026-12-21): the player can overturn a ruler, scaled by standing (start or join a
+    plot, back a claimant, win the court by persuasion or a gift, strike for the seat of the same realm, raise a
+    rising, expose a plot for favour; failure brings the gallows, a year in prison, or exile with a price on the
+    head). Still open: in the soak a lord of standing 2 never takes a cohesive realm's seat; whether a great lord's
+    way to standing 3 (fame, office, wealth, friends) is reachable in play is for the owner to judge on the PC.
   - The walked town now feels a crisis (`PersonStore.town_reasons`), but barks and dialogue do not yet name it
     ("the granary burned", "the siege"); faces show mood already.
-  - The v2 map: cold presets (dark_age, frontier_colonies) lose people; shattered provinces' fire reach too large;
-    10 `world_sites_test` v2 failures. Needed before `world.generator=v2` becomes the default.
+  - The v2 map: done on `claude/cloud-v-work` (cloud V): 6 of 6 presets within every band with living politics and
+    economy (`WORLD_VITALITY.md` run F), world_sites_test fixed, organic map sheets to judge in
+    `docs/prod/worldgen/pics/`. The default flips after the PC judges the frames.
   - A long-play soak of the walked valley's own layer (P9, P10).
 - **PC-only in Phase B:** every visual, rig, animation, VFX, shader, lighting, camera and audio-balance item; the
   region/streaming default; Windows DLLs; release builds; perf on the RX 9070 XT.

@@ -1,0 +1,1153 @@
+class_name StoryEngine
+extends RefCounted
+## Cloud MQ part 1: the story engine (docs/cloud/mq/STORIES.md). Long quest lines with acts, branches, clocks,
+## failure that goes on, and a cast drawn from the living world (StoryCast). Lines are data
+## (data/stories/lines/<id>.json, schema "realm-story-line/1"); this file is the pure, deterministic model that runs
+## them. ValleyStories (the ValleyLife provider "stories") reads the Chronicle into a snapshot, puts the cast where the
+## player meets them, shows the cards and applies the effects this model hands back.
+##
+## Pure: nothing here reads the scene or the Chronicle. The same snapshots and the same choices give the same state
+## (randomness only through RealmRng keyed by world seed, line, slot, day; STREAM_QST_TWIST for checks).
+##
+## A line run (per player slot) moves through stages. A stage is a meeting: a cast member at an anchor of the valley
+## (data/stories/stories.json "anchors"), a short scene and choices. A choice may cost coin (shown before it is
+## taken), need something learned earlier (vars), set vars, carry effects, move to another stage or end the line in
+## one of its endings. A stage may run a clock: if the player does nothing for so many days the story moves on
+## without them (to a worse stage, never to a dead end: failure goes on). A stage may wait some days before its
+## meeting is offered (a march, a week in camp).
+##
+## The living world answers (VISION 2.1: regulated, disruptable, bounded): every day each run checks its cast and its
+## world against the snapshot. A cast person dead -> the line's adapt rule (go to a stage, end, or recast; default
+## recast by the same rule, else the line's "orphan" ending); the valley's town fallen, a war begun or peace made with
+## the cast enemy, the realm's ruler changed -> the line's adapt rule if it has one. Bounded: MAX_ACTIVE runs per slot,
+## one lead offered at a time (LEAD_GAP_DAYS apart), history and songs capped, the shared mood and price terms clamped.
+##
+## Lasting changes (endings) are shared world state: marks (key -> value, read by the other systems and the cast's
+## words), the town's mood term (TownPressure "story"), the market's price term, the songs the inn sings, and the
+## Chronicle effects the provider submits (deeds, deaths, trait nudges, plots).
+##
+## Saved as LAIR (mixed; docs/SAVES.md): section 255 the shared marks, endings and songs; each slot's section its runs.
+
+const SUB_NAME := "stories"
+const SCHEMA_VERSION := 1
+const WORDS_PATH := "stories/stories.json"
+const LINES_DIR := "stories/lines"
+const LINE_SCHEMA := "realm-story-line/1"
+const TICKS_PER_DAY := 1440
+
+const MAX_ACTIVE := 3            # lines a slot may carry at once (never a crowd of leads)
+const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
+const MAX_HISTORY := 40          # choices kept per run
+const MAX_NOTES := 6             # recent world notes per run (the card's "since we last spoke")
+const MAX_ENDINGS := 64          # shared record of endings
+const MAX_SONGS := 12
+const MAX_CATCHUP_DAYS := 400
+const MOOD_CAP := 30             # the town's story mood term stays within +-MOOD_CAP
+const PRICE_CAP_BP := 2500       # the market's story price term stays within +-25%
+const STAGES_MIN := 8
+const STAGES_MAX := 12
+const ENDINGS_MIN := 3
+const BUILTIN_ENDS: Array[String] = ["refused", "left"]
+const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
+## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
+## bounty, rumour, notice, proclaim, pin, plot, fight).
+const PURE_EFFECTS: Array[String] = ["mark", "mood", "price", "song", "renown", "var"]
+const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+const WHEN_KINDS: Array[String] = ["dead", "town_fallen", "war", "peace", "ruler_changed"]
+const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost"]
+
+var day := -1
+var seed_v := 0
+var marks: Dictionary = {}        # shared lasting world marks, "line.key" -> value
+var endings: Array = []           # shared [{line, ending, day, slot, names}]
+var songs: Array = []             # shared [{line, ending, day}] newest first
+var mood := 0                     # shared town mood term (sum of endings' "mood")
+var price_bp := 0                 # shared market price term in basis points
+var names: Dictionary = {}        # {home, realm}: the snapshot's names (for words)
+var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or "", next_lead_day, renown, outbox: [], you}
+var session: Object = null        # set by register(); never read by the pure model
+
+static var _words: Dictionary = {}
+static var _lines: Dictionary = {}       # op_lint: static ok, the main thread's alone (a worker's own `ready` only shares StoryEngine.ready's name)
+static var _line_order: Array[String] = []       # op_lint: static ok, as _lines
+
+
+# ------------------------------------------------------------------ registry (GameSession subsystem)
+
+static func register(p_session: Object) -> StoryEngine:
+	var gs: Object = p_session.get(&"game_session") as Object if p_session != null else null
+	if gs == null:
+		return null
+	var cur: Object = gs.call(&"get_subsystem", SUB_NAME)
+	if cur is StoryEngine:
+		(cur as StoryEngine).session = p_session
+		return cur as StoryEngine
+	var e := StoryEngine.new()
+	e.session = p_session
+	gs.call(&"register_subsystem", SUB_NAME, e)
+	return e
+
+
+static func of(p_session: Object) -> StoryEngine:
+	var gs: Object = p_session.get(&"game_session") as Object if p_session != null else null
+	if gs == null:
+		return null
+	var cur: Object = gs.call(&"get_subsystem", SUB_NAME)
+	return cur as StoryEngine if cur is StoryEngine else register(p_session)
+
+
+# ------------------------------------------------------------------ data
+
+static func words() -> Dictionary:
+	if _words.is_empty():
+		var raw: Variant = DataRoot.load_json(WORDS_PATH)
+		_words = raw if raw is Dictionary else {}
+	return _words
+
+
+static func word(path: String, args: Dictionary = {}) -> String:
+	var cur: Variant = words()
+	for part in path.split("."):
+		if not (cur is Dictionary):
+			return path
+		cur = (cur as Dictionary).get(part, null)
+	return String(cur).format(args) if cur is String else path
+
+
+static func reload() -> void:
+	_words = {}
+	_lines = {}
+	_line_order.clear()
+
+
+## Every line in data/stories/lines, by id. A file that does not parse or has the wrong schema is skipped here and
+## reported by validate_all().
+static func lines() -> Dictionary:
+	if _lines.is_empty():
+		var dir := DataRoot.path(LINES_DIR)
+		var files: Array[String] = []
+		var da := DirAccess.open(dir)
+		if is_instance_valid(da):
+			for f: String in da.get_files():
+				if f.ends_with(".json"):
+					files.append(f)
+		files.sort()
+		for f: String in files:
+			var raw: Variant = DataRoot.load_json(LINES_DIR.path_join(f))
+			if raw is Dictionary and String((raw as Dictionary).get("schema", "")) == LINE_SCHEMA:
+				var id := String((raw as Dictionary).get("id", ""))
+				if id != "" and not _lines.has(id):
+					_lines[id] = raw
+					_line_order.append(id)
+	return _lines
+
+
+## Tests only: adds (or replaces) a line definition in memory, as if it were a data file.
+static func inject(def: Dictionary) -> void:
+	lines()
+	var id := String(def.get("id", ""))
+	if id == "":
+		return
+	if not _lines.has(id):
+		_line_order.append(id)
+	_lines[id] = def
+
+
+static func line_ids() -> Array[String]:
+	lines()
+	return _line_order.duplicate()
+
+
+static func line(id: String) -> Dictionary:
+	return lines().get(id, {})
+
+
+static func anchors() -> Dictionary:
+	return words().get("anchors", {})
+
+
+# ------------------------------------------------------------------ validation (pure; the data check and the tests)
+
+static func _targets(def: Dictionary, stage: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for c_v: Variant in stage.get("choices", []):
+		var c: Dictionary = c_v
+		for k: String in ["next", "win", "lose"]:
+			if c.has(k):
+				out.append(String(c[k]))
+		var chk: Dictionary = c.get("check", {})
+		for k: String in ["win", "lose"]:
+			if chk.has(k):
+				out.append(String(chk[k]))
+		var fight: Dictionary = c.get("fight", {})
+		for k: String in ["win", "lose"]:
+			if fight.has(k):
+				out.append(String(fight[k]))
+	var clock: Dictionary = stage.get("clock", {})
+	if clock.has("next"):
+		out.append(String(clock["next"]))
+	return out
+
+
+static func _adapt_targets(def: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for a_v: Variant in def.get("adapt", []):
+		var a: Dictionary = a_v
+		if a.has("goto"):
+			out.append(String(a["goto"]))
+		if a.has("end"):
+			out.append("end:" + String(a["end"]))
+	if def.has("orphan"):
+		out.append("end:" + String(def["orphan"]))
+	return out
+
+
+static func _placeholders(text: String) -> Array[String]:
+	var out: Array[String] = []
+	var i := text.find("{")
+	while i >= 0:
+		var j := text.find("}", i)
+		if j < 0:
+			break
+		out.append(text.substr(i + 1, j - i - 1))
+		i = text.find("{", j)
+	return out
+
+
+## Every problem with one line definition, as readable strings ([] = sound). Checks the schema, 8-12 stages, three
+## or more endings besides refusal, every target known, every stage reachable from the start, every ending reachable,
+## no stage that cannot reach an ending, every speaker a role, every anchor known, every placeholder a role or a
+## built-in word, adapt rules and clocks well formed, a way to refuse at the lead and to leave later.
+static func validate_line(def: Dictionary) -> Array[String]:
+	var errs: Array[String] = []
+	var id := String(def.get("id", ""))
+	if String(def.get("schema", "")) != LINE_SCHEMA:
+		errs.append("%s: schema is not %s" % [id, LINE_SCHEMA])
+	if id == "":
+		errs.append("?: no id")
+	for k: String in ["title", "summary", "start", "orphan"]:
+		if String(def.get(k, "")) == "":
+			errs.append("%s: no %s" % [id, k])
+	var stages: Dictionary = def.get("stages", {})
+	var ends: Dictionary = def.get("endings", {})
+	var roles: Dictionary = def.get("roles", {})
+	var anc := anchors()
+	if stages.size() < STAGES_MIN or stages.size() > STAGES_MAX:
+		errs.append("%s: %d stages (want %d-%d)" % [id, stages.size(), STAGES_MIN, STAGES_MAX])
+	var real_ends := 0
+	for e: String in ends.keys():
+		if not (e in BUILTIN_ENDS):
+			real_ends += 1
+	if real_ends < ENDINGS_MIN:
+		errs.append("%s: %d endings (want %d or more)" % [id, real_ends, ENDINGS_MIN])
+	if not stages.has(String(def.get("start", ""))):
+		errs.append("%s: start stage %s missing" % [id, String(def.get("start", ""))])
+	if not ends.has(String(def.get("orphan", ""))):
+		errs.append("%s: orphan ending %s missing" % [id, String(def.get("orphan", ""))])
+	var known_args: Array[String] = BUILTIN_ARGS.duplicate()
+	for r: String in roles.keys():
+		known_args.append(r)
+		var spec: Dictionary = roles[r]
+		var rule := String(spec.get("rule", ""))
+		if not StoryCast.PERSON_RULES.has(rule) and not StoryCast.PLACE_RULES.has(rule) and not rule.begins_with("figure:") and rule != "past":
+			errs.append("%s: role %s has unknown rule %s" % [id, r, rule])
+	for k: String in (def.get("args", {}) as Dictionary).keys():
+		known_args.append(k)
+	var check_text := func(where: String, t: String) -> void:
+		for ph: String in _placeholders(t):
+			if not (ph in known_args):
+				errs.append("%s: %s uses {%s}, not a role or known word" % [id, where, ph])
+	var check_target := func(where: String, t: String) -> void:
+		if t.begins_with("end:"):
+			var en := t.substr(4)
+			if not ends.has(en) and not (en in BUILTIN_ENDS):
+				errs.append("%s: %s ends in unknown %s" % [id, where, en])
+		elif not stages.has(t):
+			errs.append("%s: %s goes to unknown stage %s" % [id, where, t])
+	var check_effects := func(where: String, effs: Variant) -> void:
+		if not (effs is Array):
+			errs.append("%s: %s effects is not a list" % [id, where])
+			return
+		for ef_v: Variant in effs:
+			var ef: Dictionary = ef_v if ef_v is Dictionary else {}
+			var kind := String(ef.get("do", ""))
+			if not (kind in PURE_EFFECTS) and not (kind in WORLD_EFFECTS):
+				errs.append("%s: %s has unknown effect %s" % [id, where, kind])
+			for k: String in ["on", "role"]:
+				if ef.has(k) and not roles.has(String(ef[k])):
+					errs.append("%s: %s effect %s names unknown role %s" % [id, where, kind, String(ef[k])])
+			for k: String in ["text"]:
+				if ef.has(k):
+					check_text.call(where, String(ef[k]))
+	var refusable := false
+	for sid: String in stages.keys():
+		var st: Dictionary = stages[sid]
+		var where := "stage %s" % sid
+		if not anc.has(String(st.get("at", ""))):
+			errs.append("%s: %s at unknown anchor %s" % [id, where, String(st.get("at", ""))])
+		if not roles.has(String(st.get("who", ""))):
+			errs.append("%s: %s speaker %s is not a role" % [id, where, String(st.get("who", ""))])
+		for k: String in ["title", "body", "journal"]:
+			if String(st.get(k, "")) == "":
+				errs.append("%s: %s has no %s" % [id, where, k])
+			check_text.call(where, String(st.get(k, "")))
+		var choices: Array = st.get("choices", [])
+		if choices.is_empty():
+			errs.append("%s: %s has no choices" % [id, where])
+		var seen := {}
+		var can_leave := false
+		for c_v: Variant in choices:
+			var c: Dictionary = c_v
+			var cid := String(c.get("id", ""))
+			if cid == "" or seen.has(cid):
+				errs.append("%s: %s has an empty or repeated choice id %s" % [id, where, cid])
+			seen[cid] = true
+			if String(c.get("text", "")) == "":
+				errs.append("%s: %s choice %s has no text" % [id, where, cid])
+			check_text.call(where, String(c.get("text", "")))
+			check_text.call(where, String(c.get("hint", "")))
+			check_text.call(where, String(c.get("result", "")))
+			var n_targets := 0
+			for k: String in ["next"]:
+				if c.has(k):
+					n_targets += 1
+					check_target.call("%s choice %s" % [where, cid], String(c[k]))
+			for part: String in ["check", "fight"]:
+				if c.has(part):
+					n_targets += 1
+					var p: Dictionary = c[part]
+					for k: String in ["win", "lose"]:
+						if not p.has(k):
+							errs.append("%s: %s choice %s %s has no %s" % [id, where, cid, part, k])
+						else:
+							check_target.call("%s choice %s" % [where, cid], String(p[k]))
+					if part == "fight" and not roles.has(String(p.get("role", ""))):
+						errs.append("%s: %s choice %s fights unknown role" % [id, where, cid])
+			if n_targets != 1 and not bool(c.get("stay", false)):
+				errs.append("%s: %s choice %s needs exactly one of next/check/fight (or stay)" % [id, where, cid])
+			if String(c.get("next", "")) in ["end:refused", "end:left"]:
+				can_leave = true
+			check_effects.call("%s choice %s" % [where, cid], c.get("effects", []))
+		if sid == String(def.get("start", "")):
+			refusable = can_leave
+		var clock: Dictionary = st.get("clock", {})
+		if not clock.is_empty():
+			if int(clock.get("days", 0)) <= 0:
+				errs.append("%s: %s clock has no days" % [id, where])
+			check_target.call("%s clock" % where, String(clock.get("next", "")))
+			check_text.call(where, String(clock.get("text", "")))
+			check_effects.call("%s clock" % where, clock.get("effects", []))
+	if not refusable:
+		errs.append("%s: the first stage offers no way to refuse (end:refused)" % id)
+	for en: String in ends.keys():
+		var e: Dictionary = ends[en]
+		for k: String in ["title", "text"]:
+			if String(e.get(k, "")) == "":
+				errs.append("%s: ending %s has no %s" % [id, en, k])
+			check_text.call("ending %s" % en, String(e.get(k, "")))
+		check_text.call("ending %s" % en, String(e.get("later", "")))
+		check_effects.call("ending %s" % en, e.get("effects", []))
+	for a_v: Variant in def.get("adapt", []):
+		var a: Dictionary = a_v
+		var w := String(a.get("when", ""))
+		var head := w.split(":")[0]
+		if not (head in WHEN_KINDS):
+			errs.append("%s: adapt when %s unknown" % [id, w])
+		if head == "dead" and not roles.has(w.substr(5)):
+			errs.append("%s: adapt %s names unknown role" % [id, w])
+		var n_do := int(a.has("goto")) + int(a.has("end")) + int(a.has("recast")) + int(a.has("note"))
+		if n_do == 0:
+			errs.append("%s: adapt %s does nothing" % [id, w])
+		if a.has("goto"):
+			check_target.call("adapt %s" % w, String(a["goto"]))
+		if a.has("end"):
+			check_target.call("adapt %s" % w, "end:" + String(a["end"]))
+		check_text.call("adapt %s" % w, String(a.get("note", "")))
+		check_effects.call("adapt %s" % w, a.get("effects", []))
+	# reachability: every stage from the start; every ending from some stage; every stage can reach an ending
+	if stages.has(String(def.get("start", ""))):
+		var reach := {String(def["start"]): true}
+		var queue: Array[String] = [String(def["start"])]
+		var ends_hit := {}
+		while not queue.is_empty():
+			var s: String = queue.pop_front()
+			for t: String in _targets(def, stages[s]):
+				if t.begins_with("end:"):
+					ends_hit[t.substr(4)] = true
+				elif stages.has(t) and not reach.has(t):
+					reach[t] = true
+					queue.append(t)
+		for t: String in _adapt_targets(def):
+			if t.begins_with("end:"):
+				ends_hit[t.substr(4)] = true
+		for sid: String in stages.keys():
+			if not reach.has(sid):
+				errs.append("%s: stage %s cannot be reached from the start" % [id, sid])
+		for en: String in ends.keys():
+			if not ends_hit.has(en):
+				errs.append("%s: ending %s is never reached" % [id, en])
+		# backwards: which stages reach an ending
+		var good := {}
+		var changed := true
+		while changed:
+			changed = false
+			for sid: String in stages.keys():
+				if good.has(sid):
+					continue
+				for t: String in _targets(def, stages[sid]):
+					if t.begins_with("end:") or good.has(t):
+						good[sid] = true
+						changed = true
+						break
+		for sid: String in stages.keys():
+			if not good.has(sid):
+				errs.append("%s: stage %s can never reach an ending" % [id, sid])
+	return errs
+
+
+## Every line and every problem: {ok, lines: n, errors: [..]}. Also catches files that do not parse.
+static func validate_all() -> Dictionary:
+	reload()
+	var errs: Array[String] = []
+	var dir := DataRoot.path(LINES_DIR)
+	var da := DirAccess.open(dir)
+	var n := 0
+	if da == null:
+		errs.append("no %s" % dir)
+	else:
+		for f: String in da.get_files():
+			if not f.ends_with(".json"):
+				continue
+			var raw: Variant = DataRoot.load_json(LINES_DIR.path_join(f))
+			if not (raw is Dictionary):
+				errs.append("%s: does not parse" % f)
+				continue
+			n += 1
+			errs.append_array(validate_line(raw))
+	return {"ok": errs.is_empty(), "lines": n, "errors": errs}
+
+
+# ------------------------------------------------------------------ slots and runs
+
+func _slot(s: int) -> Dictionary:
+	if not slots.has(s):
+		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": ""}
+	return slots[s]
+
+
+func run_of(s: int, line_id: String) -> Dictionary:
+	return (_slot(s)["runs"] as Dictionary).get(line_id, {})
+
+
+func runs(s: int) -> Dictionary:
+	return _slot(s)["runs"]
+
+
+func active_count(s: int) -> int:
+	var n := 0
+	for r: Dictionary in (_slot(s)["runs"] as Dictionary).values():
+		if String(r.get("state", "")) == "active":
+			n += 1
+	return n
+
+
+func set_player_name(s: int, nm: String) -> void:
+	_slot(s)["you"] = nm
+
+
+## The words a run's texts are formatted with: every role's name, the town, the realm, the player, extra args.
+func args_of(s: int, run: Dictionary) -> Dictionary:
+	var a := {"home": String(names.get("home", "")), "realm": String(names.get("realm", "")), "you": String(_slot(s).get("you", ""))}
+	var def := line(String(run.get("line", "")))
+	for k: String in (def.get("args", {}) as Dictionary).keys():
+		a[k] = String((def["args"] as Dictionary)[k])
+	for r: String in (run.get("cast", {}) as Dictionary).keys():
+		a[r] = String(((run["cast"] as Dictionary)[r] as Dictionary).get("name", ""))
+	if a["you"] == "":
+		a["you"] = word("you")
+	return a
+
+
+func fmt(s: int, run: Dictionary, text: String, extra: Dictionary = {}) -> String:
+	var a := args_of(s, run)
+	a.merge(extra, true)
+	return text.format(a)
+
+
+# ------------------------------------------------------------------ casting and the world each run watches
+
+func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
+	var def := line(line_id)
+	var cast := {}
+	var taken := {}
+	var role_ids: Array = (def.get("roles", {}) as Dictionary).keys()
+	role_ids.sort()
+	for r: String in role_ids:
+		var spec: Dictionary = (def["roles"] as Dictionary)[r]
+		var e := StoryCast.cast_role(snap, line_id, r, spec, taken)
+		if String(spec.get("rule", "")) == "past":
+			e = _past_entry(snap, line_id, r)
+		cast[r] = e
+		if String(e.get("kind", "")) == "person":
+			taken[int(e["ref"])] = true
+	return cast
+
+
+## "Your own past": the person the player was, from the creator's chosen life (snap.past).
+func _past_entry(snap: Dictionary, line_id: String, role: String) -> Dictionary:
+	var past: Dictionary = snap.get("past", {})
+	var key := String(past.get("family", ""))
+	var pid := int(past.get("partner_id", 0))
+	if pid != 0 and StoryCast.alive(snap, pid):
+		var pe := StoryCast._person_entry(StoryCast.notable(snap, pid), "past")
+		pe["past"] = key
+		return pe
+	var e := StoryCast.figure(int(snap.get("seed", 0)), line_id, role, "past_" + key if key != "" else "townsfolk")
+	e["rule"] = "past"
+	e["past"] = key
+	return e
+
+
+func _watch_state(snap: Dictionary, cast: Dictionary) -> Dictionary:
+	var ours := int(snap.get("realm", 0))
+	var enemy := 0
+	for e: Dictionary in cast.values():
+		if String(e.get("rule", "")) == "enemy_realm":
+			enemy = int(e.get("ref", 0))
+	var home := StoryCast.settlement(snap, int(snap.get("home", 0)))
+	return {"realm": ours, "enemy": enemy, "at_war": StoryCast.at_war(snap, ours, enemy),
+		"ruler": int(StoryCast.realm_row(snap, ours).get("leader", 0)), "owner": int(home.get("owner", 0)),
+		"fallen": int(home.get("ruined", 0)) != 0}
+
+
+## Is a line offered in this world? Its "requires" list must all hold (tokens: war, peace, realm, enemy, dungeon...).
+static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
+	var ours := int(snap.get("realm", 0))
+	for t_v: Variant in def.get("requires", []):
+		match String(t_v):
+			"realm":
+				if StoryCast.realm_row(snap, ours).is_empty():
+					return false
+			"enemy":
+				if StoryCast.enemy_realm(snap) == 0:
+					return false
+			"war":
+				if not StoryCast.at_war(snap, ours, StoryCast.enemy_realm(snap)):
+					return false
+			_:
+				return false
+	return true
+
+
+# ------------------------------------------------------------------ the day
+
+## Brings the model up to the snapshot's day. Returns the days stepped (bounded by MAX_CATCHUP_DAYS).
+func advance(snap: Dictionary) -> int:
+	seed_v = int(snap.get("seed", seed_v))
+	names = {"home": String(snap.get("home_name", "")), "realm": String(snap.get("realm_name", ""))}
+	StoryCast.index(snap)
+	var to := int(snap.get("day", 0))
+	if day < 0:
+		day = to
+		step_day(snap, to)
+		return 1
+	var n := 0
+	var from := maxi(day + 1, to - MAX_CATCHUP_DAYS + 1)
+	for d in range(from, to + 1):
+		step_day(snap, d)
+		n += 1
+	day = maxi(day, to)
+	return n
+
+
+## One day for every slot: the world's answer first (cast deaths, the town, war and peace), then clocks, then leads.
+func step_day(snap: Dictionary, d: int) -> void:
+	day = d
+	var slot_ids: Array = slots.keys()
+	slot_ids.sort()
+	for s_v: Variant in slot_ids:
+		var s := int(s_v)
+		var ids: Array = (runs(s)).keys()
+		ids.sort()
+		for lid: String in ids:
+			var run: Dictionary = runs(s)[lid]
+			if not (String(run.get("state", "")) in ["lead", "active"]):
+				continue
+			_watch(snap, s, run, d)
+			if String(run.get("state", "")) == "active":
+				_tick_clock(s, run, d)
+		_offer_lead(snap, s, d)
+
+
+## Ensures a slot exists (the provider calls it for the local slot before the first advance).
+func join(s: int) -> void:
+	_slot(s)
+
+
+func _watch(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
+	var def := line(String(run["line"]))
+	var cast: Dictionary = run["cast"]
+	var events: Array[String] = []
+	var role_ids: Array = cast.keys()
+	role_ids.sort()
+	for r: String in role_ids:
+		var e: Dictionary = cast[r]
+		if String(e.get("kind", "")) == "person" and not StoryCast.alive(snap, int(e.get("ref", 0))):
+			events.append("dead:" + r)
+	var now := _watch_state(snap, cast)
+	var was: Dictionary = run.get("world", {})
+	if (bool(now["fallen"]) and not bool(was.get("fallen", false))) or (int(was.get("owner", 0)) != 0 and int(now["owner"]) != int(was.get("owner", 0))):
+		events.append("town_fallen")
+	if int(now["enemy"]) != 0 and int(now["enemy"]) == int(was.get("enemy", 0)):
+		if bool(now["at_war"]) and not bool(was.get("at_war", false)):
+			events.append("war")
+		elif not bool(now["at_war"]) and bool(was.get("at_war", false)):
+			events.append("peace")
+	if int(was.get("ruler", 0)) != 0 and int(now["ruler"]) != int(was.get("ruler", 0)):
+		events.append("ruler_changed")
+	run["world"] = now
+	for ev: String in events:
+		if not (String(run.get("state", "")) in ["lead", "active"]):
+			return
+		_answer(snap, s, run, def, ev, d)
+
+
+## The line's rule for one world event, else the default (a dead cast member is recast by the same rule; if the
+## line forbids it or nobody fits, the line ends in its orphan ending).
+func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: String, d: int) -> void:
+	var rule := {}
+	for a_v: Variant in def.get("adapt", []):
+		var a: Dictionary = a_v
+		if String(a.get("when", "")) == ev:
+			rule = a
+			break
+	var lead := String(run.get("state", "")) == "lead"
+	if ev.begins_with("dead:"):
+		var role := ev.substr(5)
+		var old_name := String(((run["cast"] as Dictionary).get(role, {}) as Dictionary).get("name", ""))
+		if lead or rule.is_empty() or rule.has("recast"):
+			var spec: Dictionary = (def.get("roles", {}) as Dictionary).get(role, {})
+			var taken := {}
+			for e: Dictionary in (run["cast"] as Dictionary).values():
+				if String(e.get("kind", "")) == "person":
+					taken[int(e["ref"])] = true
+			var ne := StoryCast.cast_role(snap, String(run["line"]), role, spec, taken)
+			if not bool(spec.get("no_recast", false)) and String(ne.get("kind", "")) != "" and String(ne.get("name", "")) != old_name:
+				(run["cast"] as Dictionary)[role] = ne
+				if not lead:
+					_note(s, run, d, word("notes.recast", {"old": old_name, "new": String(ne.get("name", "")), "role": String(spec.get("label", role))}))
+					if rule.has("effects"):
+						_queue(s, run, rule["effects"], d)
+				return
+			if lead:
+				_close(s, run, "refused", d, false)
+				return
+			_note(s, run, d, word("notes.dead", {"old": old_name}))
+			_finish(s, run, String(def.get("orphan", "")), d)
+			return
+	if lead:
+		# a lead that has not been taken up only re-reads the world
+		return
+	if rule.is_empty():
+		return
+	if rule.has("note"):
+		_note(s, run, d, fmt(s, run, String(rule["note"])))
+	if rule.has("effects"):
+		_queue(s, run, rule["effects"], d)
+	if rule.has("goto"):
+		_enter(s, run, String(rule["goto"]), d)
+	elif rule.has("end"):
+		_finish(s, run, String(rule["end"]), d)
+
+
+func _tick_clock(s: int, run: Dictionary, d: int) -> void:
+	var due := int(run.get("clock_due", -1))
+	if due < 0 or d < due:
+		return
+	var st := stage_of(run)
+	var clock: Dictionary = st.get("clock", {})
+	if clock.is_empty():
+		run["clock_due"] = -1
+		return
+	_note(s, run, d, fmt(s, run, String(clock.get("text", ""))))
+	_queue(s, run, clock.get("effects", []), d)
+	_hist(run, d, String(run["stage"]), "clock")
+	_go(s, run, String(clock["next"]), d)
+
+
+func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
+	var sl := _slot(s)
+	var cur := String(sl.get("lead", ""))
+	if cur != "" and String(run_of(s, cur).get("state", "")) == "lead":
+		return
+	sl["lead"] = ""
+	if active_count(s) >= MAX_ACTIVE or d < int(sl.get("next_lead_day", -1)):
+		return
+	var best := ""
+	var best_p := 1 << 30
+	for lid: String in line_ids():
+		if not run_of(s, lid).is_empty():
+			continue
+		var def := line(lid)
+		if not requires_met(snap, def):
+			continue
+		var p := int((def.get("lead", {}) as Dictionary).get("priority", 50))
+		if p < best_p:
+			best_p = p
+			best = lid
+	if best == "":
+		return
+	var def := line(best)
+	var cast := cast_line(snap, best)
+	var past: Dictionary = snap.get("past", {})
+	var vars := {"past": String(past.get("preset", "")), "tie": String(past.get("tie", "")), "family": String(past.get("family", ""))}
+	var run := {"line": best, "state": "lead", "stage": String(def["start"]), "cast": cast, "vars": vars, "started": d, "stage_day": d,
+		"clock_due": -1, "history": [], "ending": "", "notes": [], "world": _watch_state(snap, cast), "seen": d}
+	runs(s)[best] = run
+	sl["lead"] = best
+
+
+# ------------------------------------------------------------------ stages
+
+func stage_of(run: Dictionary) -> Dictionary:
+	return (line(String(run.get("line", ""))).get("stages", {}) as Dictionary).get(String(run.get("stage", "")), {})
+
+
+## Is this run's current meeting offered today? (active or lead, and its wait is over)
+func ready(run: Dictionary) -> bool:
+	if not (String(run.get("state", "")) in ["lead", "active"]):
+		return false
+	return day >= int(run.get("stage_day", 0)) + int(stage_of(run).get("wait_days", 0))
+
+
+## The meetings offered to a slot today: [{line, stage, at, who: cast entry, lead}] (one lead at most).
+func meetings(s: int) -> Array:
+	var out: Array = []
+	var ids: Array = runs(s).keys()
+	ids.sort()
+	for lid: String in ids:
+		var run: Dictionary = runs(s)[lid]
+		if not ready(run):
+			continue
+		var st := stage_of(run)
+		out.append({"line": lid, "stage": String(run["stage"]), "at": String(st.get("at", "")), "who": (run["cast"] as Dictionary).get(String(st.get("who", "")), {}),
+			"role": String(st.get("who", "")), "lead": String(run["state"]) == "lead"})
+	return out
+
+
+func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
+	run["stage"] = sid
+	run["stage_day"] = d
+	var st := stage_of(run)
+	var clock: Dictionary = st.get("clock", {})
+	run["clock_due"] = d + int(st.get("wait_days", 0)) + int(clock.get("days", 0)) if not clock.is_empty() else -1
+
+
+func _go(s: int, run: Dictionary, target: String, d: int) -> void:
+	if target.begins_with("end:"):
+		var en := target.substr(4)
+		if en in BUILTIN_ENDS:
+			_close(s, run, en, d, true)
+		else:
+			_finish(s, run, en, d)
+	else:
+		_enter(s, run, target, d)
+
+
+func _hist(run: Dictionary, d: int, stage: String, choice: String) -> void:
+	var h: Array = run["history"]
+	h.append([d, stage, choice])
+	if h.size() > MAX_HISTORY:
+		h.remove_at(0)
+
+
+func _note(_s: int, run: Dictionary, d: int, text: String) -> void:
+	if text == "":
+		return
+	var n: Array = run["notes"]
+	n.append({"day": d, "text": text})
+	if n.size() > MAX_NOTES:
+		n.remove_at(0)
+
+
+## Effects a clock or the world fired while the player was elsewhere: the provider drains and applies them.
+func _queue(s: int, run: Dictionary, effects: Variant, d: int) -> void:
+	if not (effects is Array) or (effects as Array).is_empty():
+		return
+	var world := _apply_pure(s, run, effects)
+	if not world.is_empty():
+		(_slot(s)["outbox"] as Array).append({"line": String(run["line"]), "day": d, "effects": world, "cast": (run["cast"] as Dictionary).duplicate(true)})
+
+
+func drain(s: int) -> Array:
+	var out: Array = (_slot(s)["outbox"] as Array).duplicate(true)
+	(_slot(s)["outbox"] as Array).clear()
+	return out
+
+
+## Applies the effects this model owns and returns the rest (with their role resolved to a cast entry).
+func _apply_pure(s: int, run: Dictionary, effects: Array) -> Array:
+	var out: Array = []
+	var lid := String(run.get("line", ""))
+	for ef_v: Variant in effects:
+		var ef: Dictionary = (ef_v as Dictionary).duplicate(true)
+		match String(ef.get("do", "")):
+			"mark":
+				marks[String(ef.get("key", lid))] = ef.get("value", true)
+			"mood":
+				mood = clampi(mood + int(ef.get("by", 0)), -MOOD_CAP, MOOD_CAP)
+			"price":
+				price_bp = clampi(price_bp + int(ef.get("by", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)
+			"song":
+				songs.push_front({"line": lid, "text": fmt(s, run, String(ef.get("text", ""))), "day": day})
+				if songs.size() > MAX_SONGS:
+					songs.resize(MAX_SONGS)
+			"renown":
+				_slot(s)["renown"] = int(_slot(s)["renown"]) + int(ef.get("by", 0))
+			"var":
+				(run["vars"] as Dictionary).merge(ef.get("set", {}), true)
+				for k: String in (ef.get("add", {}) as Dictionary).keys():   # a counter: fragments found, men raised
+					(run["vars"] as Dictionary)[k] = int((run["vars"] as Dictionary).get(k, 0)) + int(ef["add"][k])
+			_:
+				for k: String in ["on", "role"]:
+					if ef.has(k):
+						ef["cast"] = ((run.get("cast", {}) as Dictionary).get(String(ef[k]), {}) as Dictionary).duplicate()
+				if ef.has("text"):
+					ef["text"] = fmt(s, run, String(ef["text"]))
+				out.append(ef)
+	return out
+
+
+func _close(s: int, run: Dictionary, how: String, d: int, by_player: bool) -> void:
+	run["state"] = how
+	run["ending"] = how
+	run["clock_due"] = -1
+	run["ended"] = d
+	var sl := _slot(s)
+	if String(sl.get("lead", "")) == String(run["line"]):
+		sl["lead"] = ""
+	sl["next_lead_day"] = d + LEAD_GAP_DAYS
+	if by_player:
+		_hist(run, d, String(run["stage"]), how)
+
+
+## The line ends in one of its endings: the ending's effects (marks, mood, songs, and the world effects queued for
+## the provider), the shared record, and the next lead after a pause.
+func _finish(s: int, run: Dictionary, en: String, d: int) -> void:
+	var def := line(String(run["line"]))
+	var e: Dictionary = (def.get("endings", {}) as Dictionary).get(en, {})
+	run["state"] = "done"
+	run["ending"] = en
+	run["clock_due"] = -1
+	run["ended"] = d
+	_queue(s, run, e.get("effects", []), d)
+	var nm := {}
+	for r: String in (run["cast"] as Dictionary).keys():
+		nm[r] = String(((run["cast"] as Dictionary)[r] as Dictionary).get("name", ""))
+	endings.push_front({"line": String(run["line"]), "ending": en, "day": d, "slot": s, "names": nm})
+	if endings.size() > MAX_ENDINGS:
+		endings.resize(MAX_ENDINGS)
+	marks["%s.ending" % String(run["line"])] = en
+	var sl := _slot(s)
+	sl["next_lead_day"] = d + LEAD_GAP_DAYS
+	if String(sl.get("lead", "")) == String(run["line"]):
+		sl["lead"] = ""
+
+
+# ------------------------------------------------------------------ choices
+
+## Does the slot meet a choice's needs? Returns "" or the reason key (purse, var, alive, dead, renown, mark).
+func unmet(s: int, run: Dictionary, c: Dictionary, ctx: Dictionary) -> String:
+	var cost := int(c.get("cost", 0))
+	if cost > 0 and int(ctx.get("purse", 0)) < cost:  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+		return "purse"  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	var needs: Dictionary = c.get("needs", {})
+	var vars: Dictionary = run.get("vars", {})
+	for k: String in (needs.get("var", {}) as Dictionary).keys():
+		if vars.get(k, null) != (needs["var"] as Dictionary)[k]:
+			return "var"
+	for k: String in (needs.get("var_min", {}) as Dictionary).keys():
+		if int(vars.get(k, 0)) < int((needs["var_min"] as Dictionary)[k]):
+			return "var"
+	for k: String in (needs.get("not_var", {}) as Dictionary).keys():
+		if vars.get(k, null) == (needs["not_var"] as Dictionary)[k]:
+			return "var"
+	if needs.has("renown") and int(_slot(s).get("renown", 0)) < int(needs["renown"]):
+		return "renown"
+	for k: String in (needs.get("mark", {}) as Dictionary).keys():
+		if marks.get(k, null) != (needs["mark"] as Dictionary)[k]:
+			return "mark"
+	if needs.has("purse") and int(ctx.get("purse", 0)) < int(needs["purse"]):  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+		return "purse"  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	return ""
+
+
+## The choices a slot sees at the run's current stage: [{id, text, hint, enabled, why, cost}] (hidden ones left out).
+func choices_of(s: int, run: Dictionary, ctx: Dictionary) -> Array:
+	var out: Array = []
+	for c_v: Variant in stage_of(run).get("choices", []):
+		var c: Dictionary = c_v
+		var why := unmet(s, run, c, ctx)
+		if why != "" and bool(c.get("hidden", false)) and why != "purse":  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+			continue
+		var cost := int(c.get("cost", 0))
+		var hint := fmt(s, run, String(c.get("hint", "")), {"cost": cost})
+		if cost > 0:
+			hint = (hint + " " if hint != "" else "") + word("costs", {"cost": cost})
+		if c.has("check"):
+			hint = (hint + " " if hint != "" else "") + word("odds", {"odds": "%d%%" % int(round(odds(run, c["check"]) * 100.0))})
+		out.append({"id": String(c["id"]), "text": fmt(s, run, String(c.get("text", "")), {"cost": cost}), "hint": hint,
+			"enabled": why == "", "why": why, "cost": cost})
+	return out
+
+
+## The odds of a check: base + per-var weights, clamped 0.05..0.95.
+func odds(run: Dictionary, chk: Dictionary) -> float:
+	var p := float(chk.get("base", 0.5))
+	var vars: Dictionary = run.get("vars", {})
+	for k: String in (chk.get("vars", {}) as Dictionary).keys():
+		p += float((chk["vars"] as Dictionary)[k]) * float(vars.get(k, 0))
+	return clampf(p, 0.05, 0.95)
+
+
+## The player takes a choice at a run's current stage. ctx: {purse}. Returns {ok, why, text, effects (for the
+## provider to apply, cost first), next, ending, fight}. A choice the stage does not offer, a run not ready, or an
+## unmet need is refused and changes nothing.
+func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) -> Dictionary:
+	var run := run_of(s, line_id)
+	if run.is_empty() or not ready(run):
+		return {"ok": false, "why": "not_ready"}
+	var c := {}
+	for c_v: Variant in stage_of(run).get("choices", []):
+		if String((c_v as Dictionary).get("id", "")) == choice_id:
+			c = c_v
+	if c.is_empty():
+		return {"ok": false, "why": "bad_choice"}
+	var why := unmet(s, run, c, ctx)
+	if why != "":
+		return {"ok": false, "why": why}
+	var d := day
+	var stage_id := String(run["stage"])
+	var lead := String(run["state"]) == "lead"
+	var target := String(c.get("next", ""))
+	var res := {"ok": true, "why": "", "line": line_id, "stage": stage_id, "choice": choice_id, "effects": [], "fight": {}}
+	if lead and target != "end:refused" and not bool(c.get("stay", false)):
+		run["state"] = "active"
+		run["started"] = d
+		var sl := _slot(s)
+		if String(sl.get("lead", "")) == line_id:
+			sl["lead"] = ""
+		sl["next_lead_day"] = d + LEAD_GAP_DAYS
+	if c.has("check"):
+		var chk: Dictionary = c["check"]
+		var p := odds(run, chk)
+		var h := RealmRng.hash_string("%s:%s:%s" % [line_id, stage_id, choice_id]) & 0x7fffffff
+		var won := RealmRng.draw_chance(seed_v, h, RealmRng.STREAM_QST_TWIST, d, s, p)
+		if ctx.has("force_check"):        # bots and tests only: play a chosen side of the draw
+			won = bool(ctx["force_check"])
+		target = String(chk["win"] if won else chk["lose"])
+		res["won"] = won
+		res["odds"] = p
+	if c.has("fight"):
+		var f: Dictionary = (c["fight"] as Dictionary).duplicate(true)
+		f["cast"] = ((run["cast"] as Dictionary).get(String(f.get("role", "")), {}) as Dictionary).duplicate()
+		run["fight"] = {"choice": choice_id, "stage": stage_id, "win": String(f["win"]), "lose": String(f["lose"])}
+		res["fight"] = f
+		target = ""
+	var effs: Array = []
+	if int(c.get("cost", 0)) > 0:
+		effs.append({"do": "purse", "by": -int(c["cost"])})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	effs.append_array(c.get("effects", []))
+	(run["vars"] as Dictionary).merge(c.get("set", {}), true)
+	res["effects"] = _apply_pure(s, run, effs)
+	res["text"] = fmt(s, run, String(c.get("result", "")), {"cost": int(c.get("cost", 0))})
+	_hist(run, d, stage_id, choice_id)
+	if target != "" and not bool(c.get("stay", false)):
+		_go(s, run, target, d)
+	res["next"] = target
+	res["state"] = String(run["state"])
+	res["ending"] = String(run.get("ending", ""))
+	if String(run["state"]) == "done":
+		res["effects"].append_array(drain_line(s, line_id))
+	return res
+
+
+## The fight a choice started was won or lost: the run moves on.
+func fight_over(s: int, line_id: String, won: bool) -> Dictionary:
+	var run := run_of(s, line_id)
+	var f: Dictionary = run.get("fight", {})
+	if run.is_empty() or f.is_empty():
+		return {"ok": false, "why": "no_fight"}
+	run.erase("fight")
+	_hist(run, day, String(f["stage"]), "won" if won else "lost")
+	_go(s, run, String(f["win"] if won else f["lose"]), day)
+	var effs := drain_line(s, line_id) if String(run["state"]) == "done" else []
+	return {"ok": true, "won": won, "state": String(run["state"]), "ending": String(run.get("ending", "")), "effects": effs}
+
+
+## Takes the queued world effects of one line out of the outbox (an ending reached by a choice is applied at once).
+func drain_line(s: int, line_id: String) -> Array:
+	var keep: Array = []
+	var out: Array = []
+	for o: Dictionary in (_slot(s)["outbox"] as Array):
+		if String(o.get("line", "")) == line_id:
+			out.append_array(o.get("effects", []))
+		else:
+			keep.append(o)
+	_slot(s)["outbox"] = keep
+	return out
+
+
+## The player puts a line down (the journal's "leave this"): it closes as "left"; nothing nags.
+func leave(s: int, line_id: String) -> Dictionary:
+	var run := run_of(s, line_id)
+	if run.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
+		return {"ok": false, "why": "not_open"}
+	_close(s, run, "refused" if String(run["state"]) == "lead" else "left", day, true)
+	return {"ok": true, "state": String(run["state"])}
+
+
+# ------------------------------------------------------------------ the journal
+
+## One entry per line the slot has met: {line, title, who, where, why, state, stage, clock_days, ending, ending_text,
+## notes}. Who and where are the current meeting's; why is the stage's journal line.
+func journal(s: int) -> Array:
+	var out: Array = []
+	var ids: Array = runs(s).keys()
+	ids.sort()
+	for lid: String in ids:
+		var run: Dictionary = runs(s)[lid]
+		var def := line(lid)
+		var st := stage_of(run)
+		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
+		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
+			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": word("anchors.%s.name" % String(st.get("at", ""))),
+			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": maxi(0, int(run.get("clock_due", -1)) - day) if int(run.get("clock_due", -1)) >= 0 else -1,
+			"waiting_days": maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
+		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
+		if not en.is_empty():
+			e["ending_title"] = fmt(s, run, String(en.get("title", "")))
+			e["ending_text"] = fmt(s, run, String(en.get("text", "")))
+		out.append(e)
+	return out
+
+
+## What the world looks like after the stories (the bots' "a year later" and the doc): marks, mood, price, songs.
+func world_report() -> Dictionary:
+	return {"marks": marks.duplicate(true), "mood": mood, "price_bp": price_bp, "songs": songs.size(), "endings": endings.size()}
+
+
+# ------------------------------------------------------------------ save (LAIR, mixed; docs/SAVES.md)
+
+func save_chunk_tag() -> String:
+	return "LAIR"
+
+
+func save_chunk_scope() -> String:
+	return "mixed"
+
+
+func on_join_slot(slot_i: int, _person_id: int = 0, _tick: int = 0) -> void:
+	_slot(slot_i)
+
+
+func on_leave_slot(slot_i: int) -> void:
+	slots.erase(slot_i)
+
+
+func save_shared_dict() -> Dictionary:
+	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "day": day, "seed": seed_v, "marks": marks.duplicate(true),
+		"endings": endings.duplicate(true), "songs": songs.duplicate(true), "mood": mood, "price_bp": price_bp, "names": names.duplicate()}, false)
+
+
+func load_shared_dict(d_in: Variant) -> Dictionary:
+	var dec: Dictionary = RealmRng.decode_json_safe_checked(d_in) if d_in is Dictionary else {"ok": false}
+	var d: Variant = dec["value"] if bool(dec.get("ok", false)) else (d_in if d_in is Dictionary else null)
+	if not (d is Dictionary) or int((d as Dictionary).get("schema_version", 0)) != SCHEMA_VERSION:
+		return {"ok": false, "error": "LAIR.stories: bad schema"}
+	var dd: Dictionary = d
+	day = int(dd.get("day", -1))
+	seed_v = int(dd.get("seed", 0))
+	marks = (dd.get("marks", {}) as Dictionary).duplicate(true)
+	endings = (dd.get("endings", []) as Array).duplicate(true)
+	for e: Variant in endings:
+		if e is Dictionary:
+			(e as Dictionary)["day"] = int((e as Dictionary).get("day", 0))
+			(e as Dictionary)["slot"] = int((e as Dictionary).get("slot", 0))
+	songs = (dd.get("songs", []) as Array).duplicate(true)
+	for sg: Variant in songs:
+		if sg is Dictionary:
+			(sg as Dictionary)["day"] = int((sg as Dictionary).get("day", 0))
+	mood = clampi(int(dd.get("mood", 0)), -MOOD_CAP, MOOD_CAP)
+	price_bp = clampi(int(dd.get("price_bp", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)
+	names = (dd.get("names", {}) as Dictionary).duplicate()
+	return {"ok": true, "error": ""}
+
+
+func to_dict(slot_i: int = -1) -> Dictionary:
+	if slot_i < 0 or not slots.has(slot_i):
+		return {}
+	var sl: Dictionary = slots[slot_i]
+	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "runs": (sl["runs"] as Dictionary).duplicate(true), "lead": String(sl["lead"]),
+		"next_lead_day": int(sl["next_lead_day"]), "renown": int(sl["renown"]), "outbox": (sl["outbox"] as Array).duplicate(true), "you": String(sl.get("you", ""))}, false)
+
+
+const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen"]
+
+
+func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
+	if not (slot_v is int):
+		return {"ok": false, "error": "LAIR.stories needs a slot"}
+	var s := int(slot_v)
+	if not (d_in is Dictionary):
+		return {"ok": false, "error": "LAIR[%d].stories is not a Dictionary" % s}
+	if (d_in as Dictionary).is_empty():
+		slots.erase(s)
+		return {"ok": true, "error": ""}
+	var dec: Dictionary = RealmRng.decode_json_safe_checked(d_in)
+	var dd: Dictionary = dec["value"] if bool(dec.get("ok", false)) and dec["value"] is Dictionary else d_in
+	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
+		return {"ok": false, "error": "LAIR[%d].stories: bad schema" % s}
+	var rs := {}
+	for k: Variant in (dd.get("runs", {}) as Dictionary).keys():
+		var r: Dictionary = ((dd["runs"] as Dictionary)[k] as Dictionary).duplicate(true)
+		var lid := String(k)
+		if not (String(r.get("state", "")) in RUN_STATES):
+			return {"ok": false, "error": "LAIR[%d].stories: bad state for %s" % [s, lid]}
+		var def := line(lid)
+		if def.is_empty():
+			return {"ok": false, "error": "LAIR[%d].stories: unknown line %s" % [s, lid]}
+		if String(r.get("state", "")) in ["lead", "active"] and not (def.get("stages", {}) as Dictionary).has(String(r.get("stage", ""))):
+			return {"ok": false, "error": "LAIR[%d].stories: unknown stage %s in %s" % [s, String(r.get("stage", "")), lid]}
+		for f: String in _RUN_INTS:
+			if r.has(f):
+				r[f] = int(r[f])
+		for role: Variant in (r.get("cast", {}) as Dictionary).keys():
+			var ce: Dictionary = (r["cast"] as Dictionary)[role]
+			ce["ref"] = int(ce.get("ref", 0))
+		var w: Dictionary = r.get("world", {})
+		for f: String in ["realm", "enemy", "ruler", "owner"]:
+			if w.has(f):
+				w[f] = int(w[f])
+		var h: Array = []
+		for e: Variant in r.get("history", []):
+			var row: Array = e
+			h.append([int(row[0]), String(row[1]), String(row[2])])
+		r["history"] = h
+		for n: Variant in r.get("notes", []):
+			(n as Dictionary)["day"] = int((n as Dictionary).get("day", 0))
+		rs[lid] = r
+	var ob: Array = (dd.get("outbox", []) as Array).duplicate(true)
+	for o: Variant in ob:
+		(o as Dictionary)["day"] = int((o as Dictionary).get("day", 0))
+	slots[s] = {"runs": rs, "lead": String(dd.get("lead", "")), "next_lead_day": int(dd.get("next_lead_day", -1)),
+		"renown": int(dd.get("renown", 0)), "outbox": ob, "you": String(dd.get("you", ""))}
+	return {"ok": true, "error": ""}
+
+
+## A digest of the whole state (determinism and save checks).
+func digest() -> String:
+	var ps: Dictionary = {}
+	for s: Variant in slots.keys():
+		ps[str(s)] = to_dict(int(s))
+	return RealmRng.canonical_json({"w": save_shared_dict(), "s": ps}).sha256_text()

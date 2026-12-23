@@ -99,10 +99,30 @@ std::string describe(const World& w, const Event& e) {
                           realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]);
         else std::snprintf(b, sizeof b, "BATTLE    %s defeats %s (%lld fall)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
         break;
-    case EK_SUCCESSION: std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
-                                      realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : ""); break;
+    case EK_SUCCESSION:
+        if (e.subkind == SH_COUP)   // a plot seated a new ruler by force (players.cpp, §20.12)
+            std::snprintf(b, sizeof b, "COUP      %s seizes the rule of %s from %s", person_name(w, A(1)).c_str(), realm_name(w, A(0)).c_str(),
+                          person_name(w, A(2)).c_str());
+        else std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
+                           realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : "");
+        break;
     case EK_SUCCESSION_CRISIS: std::snprintf(b, sizeof b, "CRISIS    %s disputes the succession in %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
-    case EK_PLOT_REVEALED: std::snprintf(b, sizeof b, "PLOT      %s uncovers the conspiracy of %s", realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+    case EK_PLOT_REVEALED:
+        switch (e.subkind) {    // PlotReveal: how it came to light (§20.12)
+        case PRV_INFORMER: std::snprintf(b, sizeof b, "PLOT      %s betrays the conspiracy of %s to %s", person_name(w, A(2)).c_str(),
+                                         person_name(w, A(1)).c_str(), realm_name(w, A(0)).c_str()); break;
+        case PRV_BETRAYED: std::snprintf(b, sizeof b, "PLOT      %s, sounded out by the plotters, tells %s of the conspiracy of %s",
+                                         person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+        case PRV_CRUSHED: std::snprintf(b, sizeof b, "PLOT      the blow struck by %s against %s fails; the conspiracy of %s is crushed",
+                                        person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+        default: std::snprintf(b, sizeof b, "PLOT      %s uncovers the conspiracy of %s", realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+        }
+        break;
+    case EK_VERDICT: std::snprintf(b, sizeof b, "PRISON    %s is held in %s at the pleasure of %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(),
+                                   person_name(w, A(1)).c_str()); break;
+    case EK_PARDON: std::snprintf(b, sizeof b, "RELEASED  %s walks free from the prison of %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
+    case EK_BOUNTY_POSTED: std::snprintf(b, sizeof b, "BOUNTY    %s sets a price of %lld on the head of %s", realm_name(w, A(1)).c_str(),
+                                         (long long)e.payload[0], person_name(w, A(0)).c_str()); break;
     case EK_EXECUTION: std::snprintf(b, sizeof b, "GALLOWS   %s is hanged at %s by order of %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(), person_name(w, A(1)).c_str()); break;
     case EK_EXILE: std::snprintf(b, sizeof b, "EXILE     %s is exiled", person_name(w, A(0)).c_str()); break;
     case EK_PLAGUE: std::snprintf(b, sizeof b, "PLAGUE    pestilence in the province of %s", place_name(w.province(A(0)).name_seed).c_str()); break;
@@ -125,8 +145,16 @@ std::string describe(const World& w, const Event& e) {
     case EK_ARMY_RAISED: std::snprintf(b, sizeof b, "ARMY      %s raises a host of %lld at %s", realm_name(w, A(0)).c_str(), (long long)e.payload[0],
                                        town(w, e.place).c_str()); break;
     case EK_ARMY_DISBANDED: std::snprintf(b, sizeof b, "ARMY      the host of %s breaks up", realm_name(w, A(0)).c_str()); break;
-    case EK_PLOT_FORMED: std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
-    case EK_PLOT_JOINED: std::snprintf(b, sizeof b, "PLOT      %s joins a plot in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
+    case EK_PLOT_FORMED:
+        if (A(2)) std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s for %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(),
+                                person_name(w, A(2)).c_str());
+        else std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str());
+        break;
+    case EK_PLOT_JOINED:
+        if (A(2)) std::snprintf(b, sizeof b, "PLOT      %s is won to the plot of %s by %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(),
+                                person_name(w, A(2)).c_str());
+        else std::snprintf(b, sizeof b, "PLOT      %s joins a plot in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+        break;
     case EK_PLOT_ABANDONED: std::snprintf(b, sizeof b, "PLOT      %s gives up a plot in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_DEBUG_NUDGE: std::snprintf(b, sizeof b, "NUDGE     %s: %s %+lld", person_name(w, A(0)).c_str(), kTrait[e.payload[0] & 7], (long long)e.payload[1]); break;
     case EK_MARRIED: std::snprintf(b, sizeof b, "MARRIAGE  %s weds %s at %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(), town(w, e.place).c_str()); break;
@@ -142,6 +170,24 @@ std::string describe(const World& w, const Event& e) {
     case EK_COLONY_FOUNDED: std::snprintf(b, sizeof b, "CHARTER   %s founds %s at %s (%lld holds)", person_name(w, A(1)).c_str(),
                                           realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]); break;
     case EK_COLONY_JOINED: std::snprintf(b, sizeof b, "FEALTY    %s swears fealty to %s", town(w, e.place).c_str(), realm_name(w, A(0)).c_str()); break;
+    case EK_ALLIANCE_CALL:      // politics.model=living: leagues against the strongest realm (sys_politics.cpp "Roads up")
+        if (e.subkind == AC_LEAGUE_DISBANDED)
+            std::snprintf(b, sizeof b, "LEAGUE    the league against %s disbands (%lld realms)", realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        else if (e.subkind == AC_WAR_ANSWERED)
+            std::snprintf(b, sizeof b, "WAR       %s answers beside %s against %s with %lld men", realm_name(w, A(2)).c_str(),
+                          realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        else
+            std::snprintf(b, sizeof b, "LEAGUE    %s and %s league against %s, who holds %lld%% of the towns (%lld realms)", realm_name(w, A(0)).c_str(),
+                          realm_name(w, A(2)).c_str(), realm_name(w, A(1)).c_str(), (long long)(e.payload[0] * 100 / 65536), (long long)e.payload[1]);
+        break;
+    case EK_INHERITANCE:
+        if (e.subkind == IK_UNION)
+            std::snprintf(b, sizeof b, "UNION     %s inherits %s (%lld settlements) through %s, child of %s", realm_name(w, A(0)).c_str(),
+                          realm_name(w, A(1)).c_str(), (long long)e.payload[0], person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
+        else
+            std::snprintf(b, sizeof b, "CLAIM     %s claims %s by the blood of %s, child of %s", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(),
+                          person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
+        break;
     case EK_SACKED: std::snprintf(b, sizeof b, "SACK      %s puts %s to the torch", realm_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_CARAVAN_LOST:
         if (e.subkind == CH_BANDITS || e.subkind == CH_BEASTS)   // a road raid while a player is joined (§20.11)
@@ -183,8 +229,12 @@ std::string describe(const World& w, const Event& e) {
             std::snprintf(b, sizeof b, "DEED      %s brings home the missing folk of %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
             break;
         default:
-            std::snprintf(b, sizeof b, "DEED      %s commits %s at %s", person_name(w, A(0)).c_str(),
-                          deed_kind_token(e.deed_kind), town(w, e.place).c_str());
+            if (e.origin == EO_PLAYER && (e.deed_kind == DK_RECRUIT || e.deed_kind == DK_BRIBE))   // a plotter's approach (§20.12)
+                std::snprintf(b, sizeof b, "PLOT      %s %s %s to the plot: %s", person_name(w, A(0)).c_str(),
+                              e.deed_kind == DK_BRIBE ? "offers a gift to win" : "tries to win", person_name(w, A(1)).c_str(),
+                              e.payload[0] == 1 ? "won" : (e.payload[0] == 2 ? "refused, and told" : "refused"));
+            else std::snprintf(b, sizeof b, "DEED      %s commits %s at %s", person_name(w, A(0)).c_str(),
+                               deed_kind_token(e.deed_kind), town(w, e.place).c_str());
             break;
         }
         break;
@@ -231,6 +281,26 @@ std::string describe(const World& w, const Event& e) {
                                            town(w, e.place).c_str(), realm.c_str()); break;
         case DIR_DECLARE_WAR: std::snprintf(b, sizeof b, "DECREE    %s takes %s to war against %s", who.c_str(), realm.c_str(),
                                             realm_name(w, A(2)).c_str()); break;
+        case DIR_TERMS_WHITE: std::snprintf(b, sizeof b, "PEACE     %s makes peace for %s with %s; nothing changes hands", who.c_str(),
+                                            realm.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_TERMS_TAKE_TRIBUTE: std::snprintf(b, sizeof b, "PEACE     %s makes peace for %s: %s pays a tribute of %lld coin", who.c_str(),
+                                                   realm.c_str(), realm_name(w, A(2)).c_str(), (long long)e.payload[1]); break;
+        case DIR_TERMS_PAY_TRIBUTE: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with a tribute of %lld coin", who.c_str(),
+                                                  realm.c_str(), realm_name(w, A(2)).c_str(), (long long)e.payload[1]); break;
+        case DIR_TERMS_TAKE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s makes peace for %s: %s gives up %s", who.c_str(),
+                                                realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
+        case DIR_TERMS_CEDE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with the town of %s", who.c_str(),
+                                                realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
+        case DIR_RECALL_WAR: std::snprintf(b, sizeof b, "PEACE     %s calls the heralds of %s back from %s before a blow is struck", who.c_str(),
+                                           realm.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_TERMS_DICTATED:                 // payload 1: coin; actor 3: the town given up (0: none)
+            if (A(3))
+                std::snprintf(b, sizeof b, "PEACE     under the walls of %s, %s dictates peace to %s: the town of %s and %lld coin", town(w, e.place).c_str(),
+                              realm_name(w, A(2)).c_str(), realm.c_str(), town(w, A(3)).c_str(), (long long)e.payload[1]);
+            else
+                std::snprintf(b, sizeof b, "PEACE     under the walls of %s, %s dictates peace to %s for %lld coin", town(w, e.place).c_str(),
+                              realm_name(w, A(2)).c_str(), realm.c_str(), (long long)e.payload[1]);
+            break;
         default: std::snprintf(b, sizeof b, "DECREE    %s issues a decree for %s", who.c_str(), realm.c_str()); break;
         }
         break;
@@ -238,7 +308,7 @@ std::string describe(const World& w, const Event& e) {
     case EK_POLICY_REPEALED: {
         static const char* what[] = {"decree", "higher taxes", "lower taxes", "call for peace", "muster", "wall-building", "war"};
         std::snprintf(b, sizeof b, "REPEAL    the decree of %s for %s (%s) comes to an end", person_name(w, A(0)).c_str(),
-                      realm_name(w, A(1)).c_str(), e.subkind < DIR_COUNT ? what[e.subkind] : "decree");
+                      realm_name(w, A(1)).c_str(), e.subkind <= DIR_DECLARE_WAR ? what[e.subkind] : "decree");
         break;
     }
     case EK_PLAYER_JOINED:

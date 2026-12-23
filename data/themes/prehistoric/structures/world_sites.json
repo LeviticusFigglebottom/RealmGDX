@@ -1,0 +1,93 @@
+{
+  "format": "realm-theme-world-sites/1",
+  "schema_version": 1,
+  "theme": "prehistoric",
+  "doc": "The theme's own places in the walked world (ThemeSites, game/world/theme_sites/): each is one of the theme's building types (theme.json structures.types), built by ThemePlannerCore with the theme's ops beside the landmark `anchor`, on the first clear ground found outward from `offset` (metres). `use` is what the interact key does there: exchange (barter, economy/exchange.json), work (the clan's work: a quest into the journal), look (the place's story). Words: `prompt` and `lines` ({keeper} is the keeper's name).",
+  "anchor": "village_center",
+  "sites": [
+    {
+      "id": "barter_ring",
+      "type": "barter_ring",
+      "use": "exchange",
+      "offset": [
+        -26.0,
+        30.0
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "keeper": "Ama Two-Rivers",
+      "keeper_role": "barter-runner",
+      "prompt": "Barter with {keeper}",
+      "lines": {
+        "greet": "{keeper} turns a flint core in her fingers. \"Nothing here is bought. Everything is traded. What do you carry?\"",
+        "done": "{keeper} weighs it in both hands and nods. \"A fair trade. The ring remembers.\"",
+        "short": "{keeper} shakes her head. \"You have not enough of that to trade.\""
+      }
+    },
+    {
+      "id": "bone_lodge",
+      "type": "mammoth_bone_lodge",
+      "use": "work",
+      "offset": [
+        -44.0,
+        14.0
+      ],
+      "facing": [
+        1,
+        0,
+        0
+      ],
+      "keeper": "Hunt-Mother Nira",
+      "keeper_role": "elder",
+      "prompt": "Ask {keeper} what the clan needs",
+      "lines": {
+        "greet": "{keeper} sits under the great ribs, mending a spear-thong. \"The clan always needs hands. Hear what is asked.\"",
+        "taken": "{keeper} presses an ochre mark on your wrist. \"Now the clan knows you carry it.\"",
+        "none": "{keeper} looks at the sky. \"The clan asks nothing of you today. Come back after the next sleep.\""
+      }
+    },
+    {
+      "id": "pit_dwelling",
+      "type": "pit_dwelling",
+      "use": "look",
+      "offset": [
+        -40.0,
+        40.0
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "keeper": "Old Ukko",
+      "keeper_role": "fire-keeper",
+      "prompt": "Sit by {keeper}'s fire",
+      "lines": {
+        "greet": "{keeper} shifts to make room on the furs. \"Warm yourself. The night is long in the pit, and the old ones talk.\""
+      }
+    },
+    {
+      "id": "totem_ring",
+      "type": "totem_hearth_ring",
+      "use": "look",
+      "offset": [
+        -60.0,
+        30.0
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "keeper": "Bone-Seer Kael",
+      "keeper_role": "drum-speaker",
+      "prompt": "Listen to {keeper} at the totems",
+      "lines": {
+        "greet": "{keeper} strikes the drum once. \"Each post is a mother of the clan. The red ones walked here from the ice.\""
+      }
+    }
+  ]
+}

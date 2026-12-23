@@ -86,6 +86,7 @@ class FigureSculptor : public RefCounted {
 	void bounds(const Op &o, Vector3 &lo, Vector3 &hi) const;
 	float pattern(const Op &o, const Vector3 &p, float along) const;
 	void run(const Op &o, int number);
+	void make_room(const std::vector<Op> &list);
 	const std::vector<Op> *live = nullptr; // the list being run
 	Vector3 facing(const Op &o, const Vector3 &p) const;
 	Vector3 norm(Grid &g, size_t i) const;

@@ -92,7 +92,8 @@ each the size of one person's act: a ruler's temperament shifted (`--nudge ruler
 alight (`--ignite hamlet@y5`); and, since 2026-12-21, a player's first year: someone arrives in the first town at
 year 5, kills its bandit captain, settles a feud, brings 200 grain, pays off a debt and leaves at year 6
 (`chronicle_cli --players`); and a ruler's year: the same town's ruler, taken over at year 5, declares war on a
-neighbouring realm. The current numbers: `docs/WORLD_VITALITY.md`.
+neighbouring realm; and a claimant's year: the realm's most famous office holder, taken over at year 5, backs a
+claimant, works on the court and strikes for the seat (SIM_CONTRACT §20.12). The current numbers: `docs/WORLD_VITALITY.md`.
 
 ### 4.2 The bands
 
@@ -115,6 +116,7 @@ A preset passes a band when at most one of its ten seeds misses it.
 |---|---:|
 | Before Stage 3, what New Journey made (`world.generator = classic`, classic politics) | 0 of 6 |
 | The v2 map (`world.generator = v2`), with the living stores | 3 of 6 (was 1 of 6) |
+| The v2 map with `politics.model = living` and `economy.model = living` (cloud V: cold lands feed fewer people, the organic map) | **6 of 6** (was 3 of 6) |
 | Classic map, `politics.model = living`, the economy as it was (with the markets band) | see `docs/WORLD_VITALITY.md` |
 | **Now, what New Journey makes (classic map, `politics.model = living`, `economy.model = living`)** | **6 of 6** |
 
@@ -141,17 +143,38 @@ A preset passes a band when at most one of its ten seeds misses it.
   `game/world/realm/tests/test_ruler_war.gd`), and the war's "why" leads back to the decree. In the soak a ruler's war
   in year 5 moves more of the realm map than a newcomer's year in most presets (year 100: 17-77% against 13-76%),
   and within five years adds a war and, in most seeds, captured towns.
+- **Overturning a ruler, by standing** (SIM_CONTRACT §20.12, `OP_P_PLOT`). A player can start or join a plot, back
+  a claimant, win the court by persuasion or a gift, strike for the seat of the same realm, raise a rising, or tell
+  the ruler for favour. Odds are sums of the plotters' share of the people and of the court, the player's standing
+  and the court's regard against legitimacy, cohesion and the ruler's support; the ruler's own kin always tell. A
+  nobody may carry a plot's messages and hangs if it is found; a lord of standing 2 may seat a claimant and goes to
+  prison for a year if the blow fails; from standing 3 a great lord may take the seat himself, and flees into exile
+  with a price on his head if he loses. A seat taken by force costs legitimacy and the old court's regard, which
+  invites the next plot. With the claimant probe (a lord backs a claimant in year 5), all 6 presets stay within every
+  band; at year 100 it has changed who rules in every preset and moved 14-75% of the realm map (median by preset)
+  while population moves 1-3%. In the soak no such lord took a cohesive realm's seat: most strikes were crushed.
 - **A player's first year matters, in proportion.** With the player probe, all 6 presets stay within every band.
   By year 100 a player's year of deeds in one town has changed who rules in every preset and moved 13-76% of the
   realm map (median by preset), while population moves 1-4% and no preset becomes another kind of world.
+- **Kingdoms rise as well as fall (C23, run F).** Measured per realm (a realm under a quarter of the towns at some
+  decade, over 0.4 for two decades later), small realms already rose often before (8, 2, 9, 4, 6, 4 of 10 by preset);
+  run E's "3 of 60" was the checkpoint column's blind spot. What was missing were causes and loops back: with
+  `politics.model = living` a small realm now rises through leagues against the strongest (`EK_ALLIANCE_CALL`), a
+  conquest's momentum, an able or beloved ruler, claims and unions by marriage (`EK_INHERITANCE`), rich towns' hired
+  swords and a breakaway that keeps going, each readable in `why()`, and a riser meets the league, resentment in its
+  own towns past 40% of the world, admin load and spent claims (`chronicle/src/sys_politics.cpp` "Roads up"). All 6
+  presets stay in every band; a rise in 8, 3, 10, 6, 3, 2 of 10 runs: the quarter-to-a-half target is met in
+  dark_age and shattered_provinces only (old_empire and frontier_colonies over, as before; free_cities just over;
+  daggerfall_classic under). An Old Empire without the strong court now breaks within its first decade.
 - **Small causes**: everywhere they change who rules and which realm holds which town, and no cause shifts what
   kind of world grows (two standard errors, ten seeds).
-- **Still open: the v2 map loses its people** over centuries and its event rate falls with them (P9 below). The v2
-  map becomes the default only after its pictures are approved on the PC, so this is not yet in a shipped world.
-  Part of the cause was v2's surplus sink, which wore timber and fuel down to a 40-day store so burnt towns could
-  not rebuild; v2 now holds the living stores (`kHoldDaysLiving`) and passes 3 of 6 presets (was 1). Still open:
-  the cold presets (dark_age, frontier_colonies) lose people on the v2 map's colder climates, and shattered
-  provinces' realm shares move too far after a burnt hamlet.
+- **The v2 map keeps its people** (cloud V, run F of `docs/WORLD_VITALITY.md`). On v2 a low staple yield lowered every
+  farmer's output, so a cold town had no size at which it fed itself, and its new households drifted out of farming
+  while it went hungry. Poor land now feeds fewer people rather than hungrier ones (three quarters of a field's
+  shortfall under 0.9 becomes land it cannot hold hands on, a quarter stays in the yield), poor land draws households to
+  food trades, and a hungry town's new households take to the fields. With living politics and economy all 6 presets
+  stay within every band on v2; cold towns are smaller (540 against 650 people in dark_age at year 100) and live closer
+  to the land. The default generator flips only after the PC judges the map sheets (`docs/prod/worldgen/pics/`).
 - **The walked town over 60 days** (`tests/world/test_valley_vitality.gd`, Belorgard's own PersonStore): moods stay
   in a living band every noon (the town's mean 13-29 on the -100..100 scale, spread 24 or more, nobody stuck at an
   extreme), the town's mood moves on most days, memory stays within its caps while rumours travel, and a petty
@@ -171,7 +194,7 @@ headless on Linux. PC = needs Vulkan frames, a Windows DLL rebuild, art, animati
 | P4 | (a) "The Road In" ends with earning Bramble the mare (`game/scenes/valley/valley_orientation.gd`, `valley_mounts.gd`); (b) "I know these roads" sets it aside; (c) arrival after a watched history in a chosen place; (d) take over anyone alive who lives there, ruler to beggar (origin step "Or live as someone who is already here", `SpawnPicker.takeover_candidates` / `choose_takeover`, `tests/slice_ws1/test_takeover_anyone.gd`). A take-over arrives as "Your Place": who you are, whom you answer to and what your place lets you do (a ruler's decrees at the War Council Table, `DirectiveDesk`; a servant's work; a merchant's trade), with an opening tie to their own lord or counsellor (`ValleyOrientation.road_offer`, `JourneyStart.resolve_opening_tie`, `tests/slice_ws1/test_your_place.gd`). | The cards' and panel's look and the opening's feel (PC). |
 | P5 | The walked world is the 512 m valley with Belorgard plus linked scenes; 2 km and 3–5 hamlets is the next milestone (`docs/GAPS.md` §2.1). Cities of hundreds of buildings are not walkable yet. | Settlement scale-up: layouts and data CLOUD; streaming, draw calls and look PC. |
 | P6 | Audited 2026-12-21. The walked town's people (`PersonStore` via `ValleyPeople`, `game/people/`): six needs and an hourly mood from them plus what they recently learned (`PeopleSim._needs_and_mood`); eight traits and two quirks choose their evening (`PeopleSim` activity scoring with `quirk_bonus`); memory of facts and deeds (Info, cap 32), rumours that spread at shared tables, opinion and familiarity toward the player that conversation and deeds move (`DeedJudge`, `DialogueService`), faces that show their mood while they talk (`ValleyTalk._speak`). The realm's notables carry traits that drive plots, wars and tolls in the Chronicle. Opinions of the player fade slowly (owner decision 2026-12-21, `PeopleSim._fade_opinions_of_players`): a petty grudge or kindness wears off over a couple of months; a deed that cannot be undone (a killing, a fire, a rescue) keeps half its weight while it is remembered. The town feels what happens to it (C22, `TownPressure`): a siege, famine, fire, ruins, war or unrest in the Chronicle's Belorgard pulls every mood down within a day and lifts over a week once it ends (`test_valley_vitality` VV7-VV9, `test_valley_town_crisis`). | Barks and dialogue that name the crisis (`PersonStore.town_reasons`) (CLOUD); faces and moods under Vulkan (PC). |
-| P7 | Chronicle realms, wars, battles, captures, successions, uprisings and living politics on any map (`politics.model`, Stage 3), warbands. A player's deeds carry by standing and a ruler can declare war on a bordering realm (C21, `test_ruler_war`). Realms fall often, rarely rise from small to dominant (`WORLD_VITALITY.md` Rise and fall). | Levers to overturn a ruler (plots, claimants, revolt) scaled by standing, and a small realm's way up (CLOUD); PC: rebuild the Windows `chronicle` DLLs from this source (the old DLLs refuse the 324-knob schema). |
+| P7 | Chronicle realms, wars, battles, captures, successions, uprisings and living politics on any map (`politics.model`, Stage 3), warbands. A player's deeds carry by standing and a ruler can declare war on a bordering realm (C21, `test_ruler_war`). A player can overturn a ruler, by standing: start or join a plot, back a claimant, win the court, strike for the seat of the same realm or raise a rising, or tell the ruler for favour; failure means the gallows, prison or exile with a price on the head (`OP_P_PLOT`, SIM_CONTRACT §20.12; the war-council table's plots page, `PlotDesk`; `chronicle/tests/plots.sh`, `test_plot_live` 34/34; the soak's claimant probe keeps all 6 presets within every band). Realms fall and rise: a small realm's roads up (leagues against the strongest, a conquest's momentum, an able or beloved ruler, claims and unions by marriage, rich towns' hired swords, a breakaway that keeps going), each with a loop back and its cause in `why()` (C23, `chronicle/tests/rise_test.cpp`; `WORLD_VITALITY.md` run F: all bands held, rise target met in 2 of 6 presets). | the rise rate in old_empire, frontier_colonies (too often) and daggerfall_classic (too rare) (CLOUD, soak); PC: rebuild the Windows `chronicle` DLLs from this source (the old DLLs refuse the 324-knob schema and lack `submit_plot`); the plots page's look and feel (PC). |
 | P8 | Chronicle prices, caravans, famines; valley economy binding (`docs/CHRONICLE_BALANCE_REPORT.md`). Living economy on in New Journey (`economy.model`, section 4.3): glutted prices fall from about 70% of town goods to 10-25%, tools leave the floor, all 6 presets keep their people over 300 years (`tests/config_live/test_world_living_economy.gd`). | The v2 map's sink with the living hold days (CLOUD); PC: rebuild the Windows `chronicle` DLLs (the 324-knob schema). |
 | P9 | Section 4.3: New Journey's worlds pass every band in all 6 presets, markets included (`politics.model` and `economy.model` living; `tests/config_live/test_world_living_politics.gd`, `test_world_living_economy.gd`). The v2 map passes 3 of 6. | The v2 map's cold presets and shattered provinces' fire reach (CLOUD source + soak, before v2 becomes the default); a long-play soak of the walked valley's own layer (CLOUD); PC DLL rebuild as P7. |
-| P10 | Deeds, witnesses, bounties, reputation, quests from situations (`docs/GAPS.md` §2.1, `docs/DYNAMIC_QUESTS.md`); the valley's causal ripples (`ValleyCausalRipples`, loops 1-10: elections, bounties, companions, heirs, trials, prices). Over centuries: a player's first year of deeds (bandit captain, feud, grain, debt) reaches every preset's history without changing its kind (section 4.3, the soak's player probe). | A long-play soak of the walked valley's own answer to the player (CLOUD); how it reads on screen (PC). |
+| P10 | Deeds, witnesses, bounties, reputation, quests from situations (`docs/GAPS.md` §2.1, `docs/DYNAMIC_QUESTS.md`); the valley's causal ripples (`ValleyCausalRipples`, loops 1-10: elections, bounties, companions, heirs, trials, prices). Over centuries: a player's first year of deeds (bandit captain, feud, grain, debt) reaches every preset's history without changing its kind (section 4.3, the soak's player probe). A plot against a ruler is felt: a notice and a journal line for each act, the realm's talk when it comes out (a coup, a crushed plot, a betrayal, a rising), a price on the player's head reaches the walked town's watch as a bounty (`PlotDesk`, SIM_CONTRACT §20.12). | A long-play soak of the walked valley's own answer to the player (CLOUD); how it reads on screen (PC). |

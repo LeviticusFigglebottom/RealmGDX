@@ -1,0 +1,331 @@
+extends SceneTree
+## Cloud U part 1 (RL): the pure road-life model, no scene. RoadLifeMix (who sets out, how many, from the world's
+## state) and RoadParties (where each party is, from the valley time, the world and the saved deltas), and
+## RoadLifeView's pure rules (in sight, caps). Every check runs once on the real data and once with a planted fault
+## (a broken doc or input) that it must catch.
+##
+## Run: godot --headless --path game --script res://tests/roadlife/test_road_life_model.gd
+
+const DAYS := 30
+const LONG_M := 3000.0
+
+var checks := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	_run()
+	print("RESULT road_life_model %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+
+
+## A check and its planted fault: `ok` on the real data must hold, `fault_ok` (the same check on the broken input)
+## must not.
+func _pair(id: String, what: String, ok: bool, fault_ok: bool, detail := "") -> void:
+	_gate(id, ok, what, detail)
+	_gate(id + "p", not fault_ok, "planted fault caught: " + what)
+
+
+func _road(klass: String, id := "test_road", len_m := LONG_M) -> Dictionary:
+	return {"id": id, "key": RoadParties.road_key(id), "klass": klass, "len": len_m, "s0": 0.0, "s1": len_m, "tags": ["*"],
+		"inner_words": "Belorgard", "outer": [{"tag": "*", "words": "Wilimere", "dist_m": len_m}]}
+
+
+func _peace() -> Dictionary:
+	return {"war": 0.0, "armies_near": 0.0, "storm": 0.0, "season_summer": 1.0}
+
+
+func _ctx(T: float, facts: Dictionary, extra := {}) -> Dictionary:
+	var c := {"seed": 11, "T": T, "knob": 1.0, "facts": facts, "market_every": 7, "market_offset": 6, "danger": [], "pauses": [],
+		"rain_now": false, "halts": {}, "fled": {}, "chronicle": []}
+	c.merge(extra, true)
+	return c
+
+
+## Parties per km (both directions) measured at hour `h` on `days` ordinary days (no fair, no market day).
+func _measure(d: Dictionary, road: Dictionary, h: float, facts: Dictionary, extra := {}, days := DAYS, day_filter := Callable()) -> float:
+	var n := 0
+	var k := 0
+	var day := 0
+	while k < days and day < days * 40:
+		day += 1
+		if day_filter.is_valid():
+			if not bool(day_filter.call(d, day)):
+				continue
+		elif RoadLifeMix.is_fair(d, day) or posmod(day, 7) == 6:
+			continue
+		k += 1
+		n += RoadParties.parties_on(d, road, _ctx(float(day) * 1440.0 + h * 60.0, facts, extra)).size()
+	return float(n) / float(maxi(k, 1)) / (float(road["len"]) / 1000.0)
+
+
+func _states(d: Dictionary, road: Dictionary, T: float, facts: Dictionary, extra := {}) -> Dictionary:
+	var out: Dictionary = {}
+	for p: Dictionary in RoadParties.parties_on(d, road, _ctx(T, facts, extra)):
+		out[String(p["state"])] = int(out.get(String(p["state"]), 0)) + 1
+	return out
+
+
+func _broken(path: Array, value: Variant) -> Dictionary:
+	var d: Dictionary = RoadLifeMix.doc().duplicate(true)
+	var cur: Dictionary = d
+	for i in path.size() - 1:
+		cur = cur[path[i]]
+	cur[path[-1]] = value
+	return d
+
+
+func _run() -> void:
+	var d := RoadLifeMix.doc()
+	_gate("RL0", not d.is_empty() and not RoadLifeMix.kinds(d).is_empty(), "data/surfacing/road_life.json loads with its kinds", str(RoadLifeMix.kinds(d).size()))
+	# ---- RL1 the named mean: midday bands per road class
+	var bands: Dictionary = (d["density"] as Dictionary)["bands_check"]
+	for klass: String in ["arterial", "lane", "trail"]:
+		var b: Array = bands[klass]
+		var m := _measure(d, _road(klass), 12.0, _peace())
+		var in_band := func(x: float) -> bool: return x >= float(b[0]) and x <= float(b[1])
+		var bad := _broken(["density", "classes", klass], [{"from": 0, "per_km": float(b[1]) * 2.5}])
+		var mb := _measure(bad, _road(klass), 12.0, _peace())
+		_pair("RL1" + klass.substr(0, 1), "%s road at midday: %.1f parties per km, band %s" % [klass, m, str(b)], in_band.call(m), in_band.call(mb),
+			"fault (base x2.5) measures %.1f" % mb)
+	# ---- RL2 determinism
+	var road := _road("arterial")
+	var a := RoadParties.parties_on(d, road, _ctx(3.0 * 1440.0 + 700.0, _peace()))
+	var b2 := RoadParties.parties_on(d, road, _ctx(3.0 * 1440.0 + 700.0, _peace()))
+	var c2 := RoadParties.parties_on(d, road, _ctx(3.0 * 1440.0 + 700.0, _peace(), {"seed": 12}))
+	_pair("RL2", "same seed, time and world: the same parties, in the same places (%d)" % a.size(),
+		RealmRng.canonical_json(a) == RealmRng.canonical_json(b2) and not a.is_empty(), RealmRng.canonical_json(a) == RealmRng.canonical_json(c2) and not a.is_empty())
+	# ---- RL3 a party walks on: same id a little later, further along, by its speed
+	var moved_ok := false
+	var later := RoadParties.parties_on(d, road, _ctx(3.0 * 1440.0 + 710.0, _peace()))
+	var detail := ""
+	for p: Dictionary in a:
+		for q: Dictionary in later:
+			if int(q["id"]) == int(p["id"]) and String(p["state"]) == "moving" and String(q["state"]) == "moving":
+				var want := RoadLifeMix.m_per_game_min(float(p["speed_mps"])) * 10.0
+				var got := (float(q["s"]) - float(p["s"])) * float(p["heading"])
+				moved_ok = absf(got - want) < 0.01
+				detail = "%s %.2f m in 10 valley min (want %.2f)" % [String(p["kind"]), got, want]
+				break
+		if detail != "":
+			break
+	_gate("RL3", moved_ok, "a party walks on at its kind's speed", detail)
+	# ---- RL4 war empties the everyday roads, brings the watch and the levy
+	var war := _peace()
+	war["war"] = 1.0
+	war["armies_near"] = 1.0
+	var m_peace := _measure(d, road, 12.0, _peace())
+	var m_war := _measure(d, road, 12.0, war)
+	var m_war_bad := _measure(_broken(["density", "multipliers", "war"], 1.0), road, 12.0, war)
+	var w_war := RoadLifeMix.weights(d, "arterial", 12.0, war, ["*"], 0)
+	var w_peace := RoadLifeMix.weights(d, "arterial", 12.0, _peace(), ["*"], 0)
+	_pair("RL4", "war empties the road: %.1f -> %.1f per km" % [m_peace, m_war], m_war < m_peace * 0.5, m_war_bad < m_peace * 0.5,
+		"fault (war x1) %.1f" % m_war_bad)
+	_gate("RL4b", float(w_war.get("levy", 0.0)) > 0.0 and float(w_peace.get("levy", 0.0)) == 0.0 and float(w_war["patrol"]) > float(w_peace["patrol"]),
+		"war brings the levy and more of the watch", "levy %.2f, watch %.2f -> %.2f" % [float(w_war.get("levy", 0.0)), float(w_peace["patrol"]), float(w_war["patrol"])])
+	# ---- RL5 a fair fills it
+	var fair_day := func(dd: Dictionary, day: int) -> bool: return RoadLifeMix.is_fair(dd, day)
+	var short := _road("arterial", "test_short", 600.0)
+	var m_morning := _measure(d, short, 12.0, _peace(), {}, 60)
+	var m_fair := _measure(d, short, 12.0, _peace(), {}, 10, fair_day)
+	var m_fair_bad := _measure(_broken(["density", "multipliers", "fair"], 1.0), short, 12.0, _peace(), {}, 10, fair_day)
+	_pair("RL5", "a fair fills a 600 m road at midday: %.1f -> %.1f per km" % [m_morning, m_fair], m_fair > m_morning * 1.35, m_fair_bad > m_morning * 1.35,
+		"fault (fair x1) %.1f" % m_fair_bad)
+	# ---- RL6 night: almost nobody on the move, the rest camp by the road
+	var night_moving := 0.0
+	var camped := 0
+	for day in range(1, 11):
+		var st := _states(d, road, float(day) * 1440.0 + 60.0, _peace())
+		night_moving += float(st.get("moving", 0))
+		camped += int(st.get("camp", 0))
+	night_moving /= 10.0 * LONG_M / 1000.0
+	var bad_night := _broken(["time", "camp_from_h"], 2.0)
+	var bad_camped := 0
+	for day in range(1, 11):
+		bad_camped += int(_states(bad_night, road, float(day) * 1440.0 + 60.0, _peace()).get("camp", 0))
+	_pair("RL6", "night: %.2f per km on the move, %d parties camped by the road (10 nights)" % [night_moving, camped], night_moving < 0.8 and camped > 0,
+		bad_camped > 0, "fault (camps from 02:00) camped %d" % bad_camped)
+	# ---- RL7 rain: who shelters stands still, who does not goes on
+	var T0 := 5.0 * 1440.0 + 600.0
+	var rain := {"rain_now": true, "pauses": [[T0, INF]]}
+	var r0 := RoadParties.parties_on(d, road, _ctx(T0 + 1.0, _peace(), rain))
+	var r1 := RoadParties.parties_on(d, road, _ctx(T0 + 30.0, _peace(), rain))
+	var still := 0
+	var went := 0
+	var sheltering := 0
+	for p: Dictionary in r0:
+		var spec: Dictionary = RoadLifeMix.kinds(d)[String(p["kind"])]
+		for q: Dictionary in r1:
+			if int(q["id"]) != int(p["id"]):
+				continue
+			if bool(spec.get("shelters", false)):
+				sheltering += 1 if String(q["state"]) == "shelter" else 0
+				still += 1 if absf(float(q["s"]) - float(p["s"])) < 0.001 else 0
+			else:
+				went += 1 if absf(float(q["s"]) - float(p["s"])) > 1.0 else 0
+	var r1b := RoadParties.parties_on(d, road, _ctx(T0 + 30.0, _peace(), {"rain_now": true, "pauses": []}))
+	var still_bad := 0
+	for p: Dictionary in r0:
+		for q: Dictionary in r1b:
+			if int(q["id"]) == int(p["id"]) and bool((RoadLifeMix.kinds(d)[String(p["kind"])] as Dictionary).get("shelters", false)) and absf(float(q["s"]) - float(p["s"])) < 0.001:
+				still_bad += 1
+	_pair("RL7", "rain: %d sheltering stand still (%d say so), %d others go on" % [still, sheltering, went], still > 0 and sheltering == still and went > 0,
+		still_bad > 0, "fault (no rain spell given) still %d" % still_bad)
+	# ---- RL8 flee: a fled party runs back the way it came and leaves the road
+	var mid: Dictionary = {}
+	for p: Dictionary in a:
+		if String(p["state"]) == "moving":
+			mid = p
+			break
+	var Tf := 3.0 * 1440.0 + 700.0
+	var fled := {mid["sid"]: {"road": "test_road", "t": Tf, "s": float(mid["s"]), "heading": -float(mid["heading"])}}
+	var f1 := RoadParties.parties_on(d, road, _ctx(Tf + 5.0, _peace(), {"fled": fled}))
+	var f_found: Dictionary = {}
+	for q: Dictionary in f1:
+		if String(q["sid"]) == String(mid["sid"]):
+			f_found = q
+	var fv := RoadLifeMix.m_per_game_min(float((d["talk"] as Dictionary)["flee_speed_mps"]))
+	var flee_ok := String(f_found.get("state", "")) == "flee" and absf((float(f_found.get("s", 0.0)) - float(mid["s"])) * -float(mid["heading"]) - fv * 5.0) < 0.01
+	var gone := true
+	for q: Dictionary in RoadParties.parties_on(d, road, _ctx(Tf + 2.0 * LONG_M / fv, _peace(), {"fled": fled})):
+		gone = gone and String(q["sid"]) != String(mid["sid"])
+	var f_bad := RoadParties.parties_on(d, road, _ctx(Tf + 5.0, _peace(), {"fled": {}}))
+	var bad_flee := false
+	for q: Dictionary in f_bad:
+		bad_flee = bad_flee or (String(q["sid"]) == String(mid["sid"]) and String(q["state"]) == "flee")
+	_pair("RL8", "a fled %s runs back the way it came and leaves the road" % String(mid.get("kind", "")), flee_ok and gone, bad_flee,
+		"s %.1f -> %.1f" % [float(mid.get("s", 0.0)), float(f_found.get("s", -1.0))])
+	# ---- RL9 danger reported on a road thins it (the loop back), and fades
+	var Td := 8.0 * 1440.0 + 720.0
+	var dr := {"danger": [[Td - 30.0, 1.0]]}
+	var mix_d := RoadLifeMix.per_km(d, "arterial", 12.0, RoadParties.facts_at(d, _peace(), _ctx(Td, _peace(), dr), Td), 1.0)
+	var mix_0 := RoadLifeMix.per_km(d, "arterial", 12.0, RoadParties.facts_at(d, _peace(), _ctx(Td, _peace()), Td), 1.0)
+	var later_d := RoadParties.danger_at(d, dr["danger"], Td + 13.0 * 60.0)
+	var bad_d := RoadLifeMix.per_km(_broken(["density", "multipliers", "danger_full"], 1.0), "arterial", 12.0,
+		RoadParties.facts_at(d, _peace(), _ctx(Td, _peace(), dr), Td), 1.0)
+	_pair("RL9", "danger reported here thins the road (%.1f -> %.1f per km) and fades (%.2f after 13 h)" % [mix_0, mix_d, later_d],
+		mix_d < mix_0 * 0.5 and later_d == 0.0, bad_d < mix_0 * 0.5)
+	# ---- RL10 hard bounds: the knob 0..3, the cap per km
+	var crowd := _peace()
+	crowd["fair"] = 1.0
+	var per3 := RoadLifeMix.per_km(d, "arterial", 12.0, crowd, 3.0)
+	var per9 := RoadLifeMix.per_km(d, "arterial", 12.0, crowd, 9.0)
+	var cap := RoadLifeMix.cap_per_km(d, "arterial")
+	var worst := 0
+	for day in range(1, 8):
+		var ps := RoadParties.parties_on(d, road, _ctx(float(day) * 1440.0 + 720.0, crowd, {"knob": 3.0}))
+		for km in int(LONG_M / 1000.0):
+			var n := 0
+			for p: Dictionary in ps:
+				if float(p["s"]) >= float(km) * 1000.0 and float(p["s"]) < float(km + 1) * 1000.0:
+					n += 1
+			worst = maxi(worst, n)
+	var zero := RoadParties.parties_on(d, road, _ctx(720.0 + 1440.0, _peace(), {"knob": 0.0})).size()
+	var per_bad := RoadLifeMix.per_km(_broken(["density", "cap_per_km", "arterial"], 999.0), "arterial", 12.0, crowd, 3.0)
+	_pair("RL10", "bounds: knob 3 + a fair stays under the cap (%.1f / %.0f per km; knob 9 = knob 3; busiest km %d), knob 0 = nobody (%d)" % [per3, cap, worst, zero],
+		per3 <= cap and per9 == per3 and worst <= int(cap) + 1 and zero == 0, per_bad <= cap)
+	# ---- RL11 a farmer to market and home again: the same party both ways
+	var lane := _road("lane", "test_lane", 600.0)
+	var seen_in: Dictionary = {}
+	var both := ""
+	for day in range(1, 20):
+		for h in range(5, 21):
+			for p: Dictionary in RoadParties.parties_on(d, lane, _ctx(float(day) * 1440.0 + float(h) * 60.0, _peace())):
+				if not bool(p["round_trip"]):
+					continue
+				if float(p["heading"]) < 0.0:
+					seen_in[String(p["sid"])] = String(p["kind"])
+				elif seen_in.has(String(p["sid"])) and both == "":
+					both = "%s %s" % [String(p["kind"]), String(p["sid"])]
+		if both != "":
+			break
+	_gate("RL11", both != "", "a round trip (to market and home again) is the same party both ways", both)
+	# ---- RL12 real places: the party is bound from a real place to a real place
+	var named := true
+	for p: Dictionary in a:
+		named = named and String(p["from"]) != "" and String(p["to"]) != "" and String(p["from"]) != String(p["to"]) and not (p["names"] as Array).is_empty()
+	_gate("RL12", named and not a.is_empty(), "every party comes from a named place, is bound for another, and has names")
+	# ---- RL13 the Chronicle's own: a caravan at its true distance on the road that bears its way
+	var vroad := _road("arterial", "east_caravan_highroad", 250.0)
+	vroad["bearing"] = Vector2(1, 0)
+	var home := Vector2(1000, 1000)
+	var cv := {"id": 77, "kind": "caravan", "x": 1000 + 120 * 16, "z": 1000, "origin": 5, "destination": 9, "troops": 3}
+	var near := RoadParties.chronicle_on_road(d, vroad, cv, home, 5, 100.0, {5: "Belorgard", 9: "Wilimere"})
+	var far := RoadParties.chronicle_on_road(d, vroad, {"id": 78, "kind": "caravan", "x": 1000 + 4000 * 16, "z": 1000}, home, 5, 100.0, {})
+	var wrong := RoadParties.chronicle_on_road(d, vroad, {"id": 79, "kind": "caravan", "x": 1000 - 120 * 16, "z": 1000}, home, 5, 100.0, {})
+	var on := RoadParties.parties_on(d, vroad, _ctx(110.0, _peace(), {"chronicle": [near], "knob": 0.0}))
+	_gate("RL13", not near.is_empty() and absf(float(near["s_at"]) - 120.0) < 0.01 and String(near["to"]) == "Wilimere" and far.is_empty() and wrong.is_empty()
+		and on.size() == 1 and float(on[0]["s"]) > 120.0, "a Chronicle caravan 120 m out on the highroad's bearing is on the road, outbound to its goal; 4 km off or behind, it is not",
+		str(on))
+	var army := RoadParties.chronicle_on_road(d, vroad, {"id": 80, "kind": "army", "x": 1000 + 60 * 16, "z": 1000 + 5 * 16, "goal": 5}, home, 5, 100.0, {})
+	_gate("RL13b", not army.is_empty() and float(army["heading"]) < 0.0 and int(army["people"]) >= 8, "a Chronicle army marching on the home settlement comes down the road toward it")
+	# ---- RL14 the view's rules: nothing appears in plain sight; caps on bodies
+	var v: Dictionary = d["view"]
+	var eye := Vector3.ZERO
+	var fwd := Vector3(0, 0, 1)
+	var sight_ok := RoadLifeView.in_sight(v, eye, fwd, Vector3(0, 0, 40)) and not RoadLifeView.in_sight(v, eye, fwd, Vector3(0, 0, -40)) \
+		and not RoadLifeView.in_sight(v, eye, fwd, Vector3(0, 0, 140))
+	var bad_v := v.duplicate()
+	bad_v["view_cone_deg"] = 0.0
+	_pair("RL14", "in sight: ahead within hide_m; not behind, not far", sight_ok, RoadLifeView.in_sight(bad_v, eye, fwd, Vector3(10, 0, 40)))
+	var many: Array = []
+	for i in 30:
+		many.append({"sid": "p%d" % i, "pos": Vector3(float(i), 0, 10), "people": 3, "animals": 4, "rides": i % 5 == 0})
+	var chosen := RoadLifeView.choose(v, many, eye)
+	var ppl := 0
+	var anim := 0
+	var riders := 0
+	for sid: String in chosen:
+		var i := int(sid.substr(1))
+		ppl += 3
+		anim += 4
+		riders += 3 if i % 5 == 0 else 0
+	var bad_caps := v.duplicate()
+	bad_caps["max_people"] = 999
+	bad_caps["max_parties_drawn"] = 999
+	bad_caps["max_animals"] = 999
+	var chosen_bad := RoadLifeView.choose(bad_caps, many, eye)
+	var under := func(n: int, pp: int, an: int) -> bool: return n <= int(v["max_parties_drawn"]) and pp <= int(v["max_people"]) and an <= int(v["max_animals"])
+	_pair("RL15", "body caps hold: %d parties, %d people, %d animals, %d riders" % [chosen.size(), ppl, anim, riders],
+		under.call(chosen.size(), ppl, anim) and riders <= int(v["max_riders"]) and chosen.size() > 0, under.call(chosen_bad.size(), chosen_bad.size() * 3, chosen_bad.size() * 4))
+	# ---- RL16 the pedlar's pack: bounded, and what was bought is gone
+	var pack := RoadParties.pack_of(d, 11, 12345, {})
+	var bought: Dictionary = {}
+	if not pack.is_empty():
+		bought[String(pack[0]["id"])] = int(pack[0]["stock"])
+	var pack2 := RoadParties.pack_of(d, 11, 12345, bought)
+	var gone_ok := true
+	for it: Dictionary in pack2:
+		gone_ok = gone_ok and (pack.is_empty() or String(it["id"]) != String(pack[0]["id"]))
+	_gate("RL16", not pack.is_empty() and pack.size() <= int((d["goods"] as Dictionary)["per_pack"]) and gone_ok, "a pedlar's pack is bounded and what was bought out is gone",
+		str(pack))
+	# ---- RL17 cost: one road's parties worked out in well under a millisecond-scale budget
+	var t0 := Time.get_ticks_usec()
+	for i in 20:
+		RoadParties.parties_on(d, _road("arterial", "valley_like", 250.0), _ctx(3.0 * 1440.0 + 700.0 + float(i), _peace()))
+	var per := float(Time.get_ticks_usec() - t0) / 20.0
+	_gate("RL17", per < 4000.0, "a 250 m road's parties cost %.0f us to work out (headless)" % per)
+	# ---- RL18 every kind reads differently: each has its own pace, size, load or carriage, and every pose is known
+	var sigs: Dictionary = {}
+	var poses_ok := true
+	var ks := RoadLifeMix.kinds(d)
+	for id: String in ks.keys():
+		var k: Dictionary = ks[id]
+		for f: String in ["walk_pose", "night_pose"]:
+			poses_ok = poses_ok and ResidentPoses.is_known(StringName(String(k.get(f, ""))))
+		sigs["%s|%s|%s|%s|%s|%s" % [str(k.get("speed_mps")), str(k.get("people")), str(k.get("animals", {}).get("species", "")), str(k.get("prop", "")),
+			str(k.get("walk_pose", "")), str(k.get("rides", false))]] = id
+	var bad_k: Dictionary = ks.duplicate(true)
+	(bad_k["pedlar"] as Dictionary)["walk_pose"] = "moonwalk"
+	var bad_ok := true
+	for id: String in bad_k.keys():
+		bad_ok = bad_ok and ResidentPoses.is_known(StringName(String((bad_k[id] as Dictionary).get("walk_pose", ""))))
+	_pair("RL18", "%d kinds, %d distinct looks (pace, size, animals, prop, carriage, mount); every pose known" % [ks.size(), sigs.size()],
+		poses_ok and sigs.size() == ks.size(), bad_ok)

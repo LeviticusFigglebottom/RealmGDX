@@ -70,7 +70,6 @@ const InteractionCardT := preload("res://ui/interaction_card.gd")
 const SURFACE_WINDOW_MAX := Vector2(1180.0, 780.0)
 const SURFACE_WINDOW_MATERIAL := "forge_iron"   # the hub's frame (PlayerScreensHost.WINDOW_MATERIAL)
 const SURFACE_SCRIM_ALPHA := 0.45
-const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 
 const DEV_CONSOLE_ACTION := &"dev_console"
 const PHOTO_MODE_ACTION := &"debug_freecam_toggle"
@@ -134,7 +133,7 @@ var dynasty_sim: NobleDynastySim = null
 var road_director: RoadEncounterDirector = null
 
 var theme_registry: ThemeRegistry = null
-var active_theme_id: String = "fantasy"
+var active_theme_id: String = ThemeData.DEFAULT_ID
 var m9_world: M9WorldState = null
 var livelihoods: LivelihoodsSession = null
 var m13_session: M13Session = null
@@ -751,7 +750,7 @@ func bind_world(ctx: Dictionary) -> void:
 		theme_registry = ctx["theme_registry"] as ThemeRegistry
 	var req_theme := String(ctx.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if req_theme == "":
-		req_theme = "fantasy"
+		req_theme = ThemeData.DEFAULT_ID
 	_pm("bw.dev_console")
 	# P1 perf: ctx "defer_acoustics" true leaves the theme, the soundscape and the season ribbon to
 	# finish_deferred_bind() (the caller runs them, one a call); "auto" leaves only the soundscape, run by our own
@@ -1029,24 +1028,7 @@ func bind_sound_bank(sb: SoundBank) -> void:
 func _ensure_theme_registry() -> ThemeRegistry:
 	if theme_registry != null:
 		return theme_registry
-	var reg := ThemeRegistry.new()
-	var fpack := FantasyThemeAdapter.build_pack()
-	if not fpack.is_empty():
-		reg.register_pack(fpack)
-	PrehistoricThemePack.register_into(reg)
-	if ResourceLoader.exists(STEAMPUNK_PACK_PATH):
-		var sp_res: Variant = ResourceLoader.load(STEAMPUNK_PACK_PATH)
-		if sp_res is Script:
-			var sp_scr := sp_res as Script
-			if sp_scr.has_method(&"register_into"):
-				sp_scr.call(&"register_into", reg)
-			elif sp_scr.has_method(&"build_pack"):
-				var sp_pack: Variant = sp_scr.call(&"build_pack")
-				if sp_pack is Dictionary and not (sp_pack as Dictionary).is_empty():
-					reg.register_pack(sp_pack as Dictionary)
-	if reg.has_pack("fantasy"):
-		reg.switch_theme("fantasy")
-	theme_registry = reg
+	theme_registry = ThemeRegistry.build_default()
 	return theme_registry
 
 
@@ -1058,7 +1040,7 @@ func bind_theme_registry(p_reg: ThemeRegistry, p_theme_id: String = "") -> Dicti
 		_ensure_theme_registry()
 	var tid := p_theme_id.strip_edges().to_lower()
 	if tid == "":
-		tid = active_theme_id if active_theme_id != "" else "fantasy"
+		tid = active_theme_id if active_theme_id != "" else ThemeData.DEFAULT_ID
 	if theme_registry != null and theme_registry.has_pack(tid):
 		theme_registry.switch_theme(tid)
 		active_theme_id = tid
@@ -1343,8 +1325,20 @@ func set_culture_context(
 	_ensure_built()
 	if p_text_scale > 0.0:
 		text_scale = clampf(p_text_scale, 0.75, 1.75)
+	dress_screens(p_origin_culture, p_settlement_culture, p_dark_place, p_rot_site)
+	dress_hud(p_origin_culture, p_settlement_culture, p_dark_place, p_rot_site)
+
+
+## set_culture_context in two halves of some 25 ms each, for a caller that gives each a frame of its own (the valley's
+## doors): the ten screens, then what stands on the HUD.
+func dress_screens(p_origin_culture: String, p_settlement_culture: String, p_dark_place: bool, p_rot_site: bool) -> void:
+	_ensure_built()
+	screens_host.set_culture_context(p_origin_culture, p_settlement_culture, p_dark_place, p_dark_place and p_rot_site, text_scale)
+
+
+func dress_hud(p_origin_culture: String, p_settlement_culture: String, p_dark_place: bool, p_rot_site: bool) -> void:
+	_ensure_built()
 	var rot_eff: bool = p_dark_place and p_rot_site
-	screens_host.set_culture_context(p_origin_culture, p_settlement_culture, p_dark_place, rot_eff, text_scale)
 	calendar_hud.set_text_scale(text_scale)
 	calendar_hud.set_dark_override(p_dark_place, rot_eff)
 	notice_toast_bar.text_scale = text_scale
@@ -2151,6 +2145,7 @@ func ensure_rumour_engine() -> RumourContractEngine:
 	if rumour_engine == null:
 		rumour_engine = RumourContractEngineT.new(_world_seed_for_sims(), _current_tick_for_sims())
 		rumour_engine.attach_notice_feed(_notice_feed)
+		rumour_engine.apply_knobs(preload("res://core/journey_knobs.gd").overrides_of(_valley_session_ref))   # cloud T config: systems.rumor_delay
 	if not rumour_engine.is_slot_active(player_slot):
 		var pid := (0x14 << 56) | (player_slot + 1)
 		rumour_engine.join_slot(player_slot, pid, "Slot_%d" % player_slot, 250)

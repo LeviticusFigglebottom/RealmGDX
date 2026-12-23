@@ -1,0 +1,122 @@
+{
+ "id": "cookshop",
+ "doc": "A hatch on the street with a cauldron behind it: pottage by the ladle, sausages on a stick, a pie for the porter on his way. Where the poor and the busy eat. Buys meat, fish and grain.",
+ "types": ["shambles", "shop_house", "tenement"],
+ "frontage": true,
+ "districts": ["market", "slum", "docks", "works"],
+ "tier_min": "village",
+ "rarity": 0.4,
+ "needs": {},
+ "why": "The working folk of {town} eat on their feet, and somebody has to feed them.",
+ "words": {
+  "noun": "cookshop",
+  "verb": "Eat at",
+  "names": ["{owner}'s Pot", "The Ladle", "The Steaming Hatch", "{owner}'s Cookhouse", "The Greasy Spoon", "Hot Pies, {owner}"],
+  "greet": ["\"Pottage, pease or pie? Bowl's a copper extra if you're not bringing it back.\"", "\"Hot, hot, all hot! Step up!\"", "\"Eat it here or take it, just don't block the hatch.\""],
+  "crisis": {
+   "siege": "\"Horse stew. Don't ask whose horse.\"",
+   "fire": "\"We cook over the street fires now. Same pot, less roof.\"",
+   "plague": "\"Boiled through and through. Nothing lives in my pot but the meat.\"",
+   "famine": "\"Nettle pottage and a crust. It's that or nothing.\"",
+   "war": "\"Soldiers eat first and pay last. You're next after them.\"",
+   "unrest": "\"Hatch shuts at the first stone thrown. Quick.\""
+  }
+ },
+ "staff": [
+  {"role": "cook", "shift": "day", "n": 1},
+  {"role": "pot boy", "shift": "day", "n": [1, 2]},
+  {"role": "night cook", "shift": "evening", "n": [0, 1]}
+ ],
+ "hours": {"open": 6, "close": 21},
+ "stock": [
+  {"id": "pottage", "words": "a bowl of pease pottage", "price": 3, "qty": [12, 30], "use": {"eat": {"nutrition": 40.0, "buff": {"id": "fed_warm", "label": "Hot pottage inside you", "hours": 3, "stamina": 0.05, "warmth": 0.1}}}},
+  {"id": "sausage_stick", "words": "two sausages on a stick", "price": 4, "qty": [8, 20], "use": {"eat": {"nutrition": 35.0}}},
+  {"id": "pie_porter", "words": "a mutton pie, porter's size", "price": 6, "qty": [6, 14], "use": {"eat": {"nutrition": 55.0, "buff": {"id": "fed_warm", "label": "A porter's pie", "hours": 5, "stamina": 0.12, "warmth": 0.08}}}},
+  {"id": "roast_plate", "words": "a plate of roast with dripping bread", "price": 8, "qty": [4, 10], "use": {"eat": {"nutrition": 70.0, "buff": {"id": "fed_full", "label": "Full as a tick", "hours": 6, "stamina": 0.15, "warmth": 0.1}}}},
+  {"id": "broth_cup", "words": "a cup of bone broth", "price": 1, "qty": [10, 24], "use": {"drink": 25.0, "heal": 0.03}}
+ ],
+ "buys": ["meat_fish", "grain"],
+ "buy_bp": 9000,
+ "till": [60, 140, 280, 500],
+ "acts": [
+  {
+   "id": "pie_eating",
+   "label": "Enter the pie-eating contest (4 copper)",
+   "hint": "Six pies, one bell. Finish before the bell and eat free for the day and win the pot; fail and you've paid for a bellyache.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {"p": 0.35, "friend_bp": 0, "busy_bp": -500,
+    "win": [{"eat": {"nutrition": 100.0, "buff": {"id": "fed_full", "label": "Six pies deep", "hours": 10, "stamina": 0.2, "warmth": 0.15}}}, {"coin": 12}, {"fame": 3}],
+    "lose": [{"eat": {"nutrition": 60.0}}, {"tire": 30.0}, {"fame": -1}],
+    "win_text": "The sixth pie goes down as the bell rings. The street cheers and the cook, sourly, hands over the pot.",
+    "lose_text": "Pie four. Pie four and a half. You sit down on the kerb and consider your life."}
+  },
+  {
+   "id": "mystery_stew",
+   "label": "Order the cook's mystery stew (2 copper)",
+   "hint": "Two copper, no questions. Sometimes it's the best thing in town. Sometimes it isn't.",
+   "cost": 2,
+   "chance": {"p": 0.6, "friend_bp": 20,
+    "win": [{"eat": {"nutrition": 60.0, "buff": {"id": "fed_warm", "label": "A stew of unknown glory", "hours": 6, "stamina": 0.12, "warmth": 0.15}}}],
+    "lose": [{"eat": {"nutrition": 30.0}}, {"buff": {"id": "queasy", "label": "Your stomach regrets the stew", "hours": 4}}],
+    "win_text": "Rich, dark, peppery. You don't ask. You go back for the bowl's last smear.",
+    "lose_text": "Something in it had eyes. Your stomach files a complaint."}
+  },
+  {
+   "id": "turn_the_spit",
+   "label": "Turn the spit through the noon rush",
+   "hint": "Hot, greasy work. A meal and a few coppers, and the cook saves you the crackling.",
+   "once_per_day": true,
+   "effects": [{"eat": {"nutrition": 45.0}}, {"coin": 3}, {"friend": 3}, {"tire": 40.0}],
+   "text": "Round and round. By the end you smell like a roast and have three copper and a bowl to show for it."
+  }
+ ],
+ "thief": {
+  "id": "snatch_pie",
+  "label": "Snatch a pie off the hatch and run",
+  "hint": "The noon crowd hides you. The pot boy is faster than he looks.",
+  "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -40}, {"law": "Theft"}, {"fame": -2}],
+   "win_text": "Gone into the crowd, hot pastry in your fist.",
+   "lose_text": "The pot boy has you by the ankle before you've gone ten steps."}
+ },
+ "lord": {
+  "id": "feed_the_watch",
+  "label": "Order the watch fed at the cookshop's cost",
+  "hint": "Your right to feed the men who keep the peace. The cook pays in pottage and grudges.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.2}, {"friend": -8}, {"standing": "Threaten"}],
+  "text": "Twelve bowls ladled for the watch. The cook's ladle hits the pot harder each time."
+ },
+ "friend": {
+  "id": "scraps_for_later",
+  "label": "Ask for a parcel of the day's leftovers",
+  "hint": "What's left at closing goes to friends rather than pigs.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"eat": {"nutrition": 60.0, "buff": {"id": "fed_warm", "label": "The cook's leftovers", "hours": 6, "stamina": 0.1, "warmth": 0.1}}}, {"keep": "food_parcel"}],
+  "text": "A greasy parcel tied with string, and a wink. \"Don't tell the pigs.\""
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 8000, "drop": ["roast_plate"], "add": [{"id": "gruel", "words": "a bowl of oat gruel", "price": 1, "qty": [10, 30], "use": {"eat": {"nutrition": 25.0}}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11500, "stock_bp": 11000, "add": [{"id": "spiced_pasty", "words": "a spiced beef pasty", "price": 7, "qty": [4, 10], "use": {"eat": {"nutrition": 55.0, "buff": {"id": "fed_warm", "label": "A spiced pasty", "hours": 5, "stamina": 0.1, "warmth": 0.15}}}}]},
+  {"price_bp": 13000, "stock_bp": 12000, "drop": ["broth_cup"], "add": [{"id": "pigeon_pie", "words": "a pigeon pie with a gilded crust", "price": 12, "qty": [2, 6], "use": {"eat": {"nutrition": 65.0, "buff": {"id": "fed_rich", "label": "A gilded pie", "hours": 7, "stamina": 0.15, "warmth": 0.1}}}}]}
+ ],
+ "culture": {
+  "latin": {"drop": ["sausage_stick"], "add": [{"id": "flatbread_wrap", "words": "a flatbread rolled round grilled meat", "price": 4, "qty": [8, 20], "use": {"eat": {"nutrition": 40.0}}}], "words": {"greet": ["\"Grilled, wrapped, with sauce or without. The sauce is the point.\""]}},
+  "norse": {"drop": ["pottage"], "add": [{"id": "fish_porridge", "words": "a bowl of fish-and-barley porridge", "price": 3, "qty": [12, 30], "use": {"eat": {"nutrition": 45.0, "buff": {"id": "fed_warm", "label": "Fish porridge", "hours": 4, "stamina": 0.05, "warmth": 0.15}}}}], "words": {"greet": ["\"Fish porridge or fish on bread. It's a fishing town.\""]}},
+  "steppe_riders": {"add": [{"id": "dumplings", "words": "a bowl of mutton dumplings in broth", "price": 5, "qty": [8, 18], "use": {"eat": {"nutrition": 55.0, "buff": {"id": "fed_warm", "label": "Mutton dumplings", "hours": 6, "stamina": 0.1, "warmth": 0.2}}}}], "words": {"greet": ["\"Dumplings, ten to a bowl. Count them if you like.\""]}},
+  "fenfolk": {"add": [{"id": "eel_jelly", "words": "a cup of jellied eels", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0}}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 20000, "stock_bp": 4000, "drop": ["roast_plate", "pie_porter"]},
+  "fire": {"stock_bp": 6000},
+  "plague": {"price_bp": 11000, "hours": {"open": 8, "close": 16}},
+  "famine": {"price_bp": 18000, "stock_bp": 4000, "drop": ["roast_plate", "sausage_stick"]},
+  "war": {"price_bp": 13000, "stock_bp": 8000},
+  "unrest": {"hours": {"open": 7, "close": 15}}
+ }
+}

@@ -34,6 +34,14 @@ var property_upkeep_mult: float = 1.0
 var notice_feed: NoticeFeed = null
 var properties: Dictionary = {}   # building_id (int64) -> Dictionary
 var _slots: Dictionary = {}       # player_slot (0..254) -> {player_slot, coin_cp, hearth_building_id, deed_ids, history}
+## cloud W ledger (one inventory): when an ItemLedger is bound, a house's chest is the owner's ItemLedger AWAY
+## container `storage_chest_id`. Goods put in it move out of the carried stacks (a transfer, not a copy) and weigh
+## nothing; money lies in it as a goods row STASH_COIN_ID taken from the ledger purse; unique items are put away /
+## taken up with the ledger's own commands. The deed's `stash` Dictionary is then always empty: it is only the store
+## of a PropertyDeeds that has no ledger (the bare model tests) and the shape an old save brings, migrated once.
+const STASH_COIN_ID := "money_cp"
+const _LEGACY_GOOD_PREFIX := "good:"   # how the valley's house card keyed a market good in the old stash
+var item_ledger: ItemLedger = null
 
 
 func _init() -> void:
@@ -461,6 +469,7 @@ func unregister_slot(player_slot: int) -> Dictionary:
 				prop["tax_status"] = "exempt"
 				prop["tax_arrears_cp"] = 0
 				(prop["stash"] as Dictionary).clear()
+				_empty_chest(player_slot, prop)   # the house is lost: what lay in its chest is lost with it
 				prop["available_for_sale"] = (int(prop["npc_owner_id"]) == 0 and String(prop["condition"]) != "ruined")
 	_slots.erase(player_slot)
 	return {"ok": true, "player_slot": player_slot}
@@ -699,7 +708,9 @@ func set_hearth_home(player_slot: int, building_id: int) -> Dictionary:
 	return {"ok": true, "player_slot": player_slot, "hearth_building_id": building_id}
 
 
-func run_upkeep_cycle(player_slot: int, months: int = 1) -> Dictionary:
+## Charges `months` cycles of upkeep (upkeep_cp x property_upkeep_mult each) on the slot's deeds, or only on
+## `only_building_ids` when given (B2: the walked town's homes run their own weekly cycle, the manor its own sheet).
+func run_upkeep_cycle(player_slot: int, months: int = 1, only_building_ids: Array = []) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered player_slot"}
 	if not _is_valid_int(months) or months <= 0 or months > 120:
@@ -711,6 +722,8 @@ func run_upkeep_cycle(player_slot: int, months: int = 1) -> Dictionary:
 	var delinquent_ids: Array[int] = []
 	for bid_v: Variant in sdata["deed_ids"]:
 		var bid := int(bid_v)
+		if not only_building_ids.is_empty() and not only_building_ids.has(bid):
+			continue
 		var prop: Dictionary = properties[bid]
 		var cost := int(round(float(prop["upkeep_cp"]) * property_upkeep_mult)) * months
 		total_due += cost
@@ -736,16 +749,27 @@ func run_upkeep_cycle(player_slot: int, months: int = 1) -> Dictionary:
 	}
 
 
+## Puts `qty` of `item_id` in the owner's house chest. With a ledger bound it is moved out of what the owner carries
+## (STASH_COIN_ID: out of the ledger purse) into the chest container, and refused when he carries fewer; without one
+## the bare model's stash counts it.
 func stash_deposit(player_slot: int, building_id: int, item_id: String, qty: int = 1) -> Dictionary:
-	if not has_slot(player_slot):
-		return {"ok": false, "error": "unregistered player_slot"}
-	if not _is_valid_int(building_id) or not properties.has(building_id):
-		return {"ok": false, "error": "unknown building_id"}
-	if item_id.strip_edges().is_empty() or not _is_valid_int(qty) or qty <= 0:
-		return {"ok": false, "error": "invalid item_id or qty"}
+	var chk := _stash_check(player_slot, building_id, item_id, qty)
+	if not bool(chk["ok"]):
+		return chk
 	var prop: Dictionary = properties[building_id]
-	if int(prop["owner_slot"]) != player_slot:
-		return {"ok": false, "error": "stash_access_denied_not_owner"}
+	if _ledger_on(player_slot):
+		var cid := _chest(player_slot, prop)
+		var have := _carried(player_slot, item_id)
+		if have < qty:
+			return {"ok": false, "error": "stash_short_carried", "have": have}
+		if item_id == STASH_COIN_ID:
+			var st := item_ledger.slot_state(player_slot)
+			st["coin"] = have - qty
+			item_ledger.add_goods(player_slot, STASH_COIN_ID, qty, {"unit_kg": 0.0}, cid)
+		elif item_ledger.move_goods(player_slot, item_id, qty, "", cid) != qty:
+			return {"ok": false, "error": "stash_move_failed"}
+		return {"ok": true, "building_id": building_id, "storage_chest_id": cid, "item_id": item_id,
+			"qty": item_ledger.goods_count(player_slot, item_id, cid)}
 	var stash: Dictionary = prop["stash"]
 	var cur_qty := int(stash.get(item_id, 0))
 	var next_qty := _add_int_safe(cur_qty, qty)
@@ -759,6 +783,195 @@ func stash_deposit(player_slot: int, building_id: int, item_id: String, qty: int
 		"item_id": item_id,
 		"qty": int(stash[item_id]),
 	}
+
+
+## B2: takes `qty` of `item_id` back out of the owner's stash (refuses a stranger, an unknown item or more than is
+## there). The entry is erased when it reaches zero. With a ledger bound the goods move from the chest container back
+## into what the owner carries (STASH_COIN_ID: into the ledger purse), keeping their marks.
+func stash_withdraw(player_slot: int, building_id: int, item_id: String, qty: int = 1) -> Dictionary:
+	var chk := _stash_check(player_slot, building_id, item_id, qty)
+	if not bool(chk["ok"]):
+		return chk
+	var prop: Dictionary = properties[building_id]
+	if _ledger_on(player_slot):
+		var cid := _chest(player_slot, prop)
+		var in_chest := item_ledger.goods_count(player_slot, item_id, cid)
+		if in_chest < qty:
+			return {"ok": false, "error": "stash_short", "have": in_chest}
+		if item_id == STASH_COIN_ID:
+			item_ledger.take_goods(player_slot, STASH_COIN_ID, qty, cid)
+			var st := item_ledger.slot_state(player_slot)
+			st["coin"] = int(st.get("coin", 0)) + qty
+		elif item_ledger.move_goods(player_slot, item_id, qty, cid, "") != qty:
+			return {"ok": false, "error": "stash_move_failed"}
+		return {"ok": true, "building_id": building_id, "item_id": item_id, "qty": in_chest - qty, "taken": qty}
+	var stash: Dictionary = prop["stash"]
+	var cur_qty := int(stash.get(item_id, 0))
+	if cur_qty < qty:
+		return {"ok": false, "error": "stash_short", "have": cur_qty}
+	if cur_qty == qty:
+		stash.erase(item_id)
+	else:
+		stash[item_id] = cur_qty - qty
+	return {"ok": true, "building_id": building_id, "item_id": item_id, "qty": cur_qty - qty, "taken": qty}
+
+
+func _stash_check(player_slot: int, building_id: int, item_id: String, qty: int) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered player_slot"}
+	if not _is_valid_int(building_id) or not properties.has(building_id):
+		return {"ok": false, "error": "unknown building_id"}
+	if item_id.strip_edges().is_empty() or not _is_valid_int(qty) or qty <= 0:
+		return {"ok": false, "error": "invalid item_id or qty"}
+	if int((properties[building_id] as Dictionary)["owner_slot"]) != player_slot:
+		return {"ok": false, "error": "stash_access_denied_not_owner"}
+	migrate_stashes()
+	return {"ok": true}
+
+
+## Puts one of the owner's unique items (a minted ItemModel) in the house chest (ItemLedger `put_away`).
+func stash_put_item(player_slot: int, building_id: int, item_id: int) -> Dictionary:
+	var chk := _stash_check(player_slot, building_id, "item", 1)
+	if not bool(chk["ok"]):
+		return chk
+	if not _ledger_on(player_slot):
+		return {"ok": false, "error": "no_item_ledger"}
+	var prop: Dictionary = properties[building_id]
+	var cid := _chest(player_slot, prop)
+	return item_ledger.submit_command(player_slot, "put_away", {"item_id": item_id, "container_id": cid,
+		"place": _chest_place(prop)})
+
+
+## Takes a unique item that lies in this house's chest back up (ItemLedger `take_up`).
+func stash_take_item(player_slot: int, building_id: int, item_id: int) -> Dictionary:
+	var chk := _stash_check(player_slot, building_id, "item", 1)
+	if not bool(chk["ok"]):
+		return chk
+	if not _ledger_on(player_slot):
+		return {"ok": false, "error": "no_item_ledger"}
+	var cid := _chest(player_slot, properties[building_id] as Dictionary)
+	var here := false
+	for it: ItemModel in item_ledger.list_away(player_slot, cid):
+		if int(it.item_id) == item_id:
+			here = true
+	if not here:
+		return {"ok": false, "error": "stash_short", "have": 0}
+	return item_ledger.submit_command(player_slot, "take_up", {"item_id": item_id})
+
+
+## What lies in a house's chest as {id: count} (the owner's view; the ledger container when bound, else the stash).
+func stash_view(building_id: int) -> Dictionary:
+	if not properties.has(building_id):
+		return {}
+	var prop: Dictionary = properties[building_id]
+	var slot := int(prop["owner_slot"])
+	if slot < 0 or not _ledger_on(slot):
+		return (prop["stash"] as Dictionary).duplicate(true)
+	migrate_stashes()
+	var out := {}
+	for r: Dictionary in item_ledger.goods_rows(slot, String(prop["storage_chest_id"])):
+		out[String(r["id"])] = int(out.get(String(r["id"]), 0)) + int(r["count"])
+	return out
+
+
+## The unique items lying in a house's chest (ledger bound; else none).
+func stash_items(building_id: int) -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	if not properties.has(building_id):
+		return out
+	var prop: Dictionary = properties[building_id]
+	var slot := int(prop["owner_slot"])
+	if slot >= 0 and _ledger_on(slot):
+		out = item_ledger.list_away(slot, String(prop["storage_chest_id"]))
+	return out
+
+
+## Binds the owners' ItemLedger: the house chests become its containers and any old stash is moved into them.
+func bind_ledger(led: ItemLedger) -> void:
+	item_ledger = led
+	migrate_stashes()
+
+
+## Old saves (and a stash filled before the ledger was bound) carry chest goods in the deed's `stash`: they move once
+## into the owner's chest container (a "good:<id>" key becomes the goods id <id>) and the stash is emptied. A stash
+## whose owner has no active ledger slot yet waits. Returns the count moved.
+func migrate_stashes() -> int:
+	if item_ledger == null:
+		return 0
+	var moved := 0
+	for bid: Variant in properties:
+		var prop: Dictionary = properties[bid]
+		var slot := int(prop["owner_slot"])
+		var stash: Dictionary = prop["stash"]
+		if stash.is_empty() or slot < 0 or not _ledger_on(slot):
+			continue
+		var cid := _chest(slot, prop)
+		var ks := stash.keys()
+		ks.sort()
+		for k: Variant in ks:
+			var id := String(k).trim_prefix(_LEGACY_GOOD_PREFIX)
+			var opts := {"unit_kg": 0.0} if id == STASH_COIN_ID else {}
+			moved += item_ledger.add_goods(slot, id, int(stash[k]), opts, cid)
+		stash.clear()
+	return moved
+
+
+func _ledger_on(player_slot: int) -> bool:
+	return item_ledger != null and item_ledger.is_slot_active(player_slot)
+
+
+## The owner's chest container for `prop` (made on first use).
+func _chest(player_slot: int, prop: Dictionary) -> String:
+	var cid := String(prop["storage_chest_id"])
+	item_ledger.ensure_away(player_slot, cid, _chest_place(prop))
+	return cid
+
+
+static func _chest_place(prop: Dictionary) -> Dictionary:
+	return {"kind": "house_chest", "building_id": int(prop["building_id"]), "settlement_id": int(prop["settlement_id"])}
+
+
+func _carried(player_slot: int, item_id: String) -> int:
+	if item_id == STASH_COIN_ID:
+		return int(item_ledger.slot_state(player_slot).get("coin", 0))
+	return item_ledger.goods_count(player_slot, item_id)
+
+
+## The house is lost to its owner: its chest's goods and items leave the owner's ledger. Returns the counts removed.
+func _empty_chest(player_slot: int, prop: Dictionary) -> Dictionary:
+	if not _ledger_on(player_slot):
+		return {"goods": 0, "items": 0}
+	var cid := String(prop["storage_chest_id"])
+	var goods := 0
+	for r: Dictionary in item_ledger.goods_rows(player_slot, cid):
+		for t: Dictionary in item_ledger.take_goods(player_slot, String(r["id"]), int(r["count"]), cid):
+			goods += int(t["count"])
+	var items := 0
+	for it: ItemModel in item_ledger.list_away(player_slot, cid):
+		if item_ledger.remove_item(player_slot, int(it.item_id)) != null:
+			items += 1
+	return {"goods": goods, "items": items}
+
+
+## B2: pays a house's upkeep arrears in full from the slot's coin and brings its tax status back to current.
+func settle_arrears(player_slot: int, building_id: int) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered player_slot"}
+	if not _is_valid_int(building_id) or not properties.has(building_id):
+		return {"ok": false, "error": "unknown building_id"}
+	var prop: Dictionary = properties[building_id]
+	if int(prop["owner_slot"]) != player_slot:
+		return {"ok": false, "error": "not_property_owner"}
+	var owed := int(prop["tax_arrears_cp"])
+	if owed <= 0:
+		return {"ok": true, "paid_cp": 0, "remaining_coin_cp": int(_slots[player_slot]["coin_cp"])}
+	var purse := int(_slots[player_slot]["coin_cp"])
+	if purse < owed:
+		return {"ok": false, "error": "insufficient_funds", "required_cp": owed, "available_cp": purse}
+	_slots[player_slot]["coin_cp"] = purse - owed
+	prop["tax_arrears_cp"] = 0
+	prop["tax_status"] = "current"
+	return {"ok": true, "paid_cp": owed, "remaining_coin_cp": purse - owed}
 
 
 func get_property(building_id: int) -> Dictionary:
@@ -799,7 +1012,7 @@ func _public_deed(prop: Dictionary) -> Dictionary:
 		"storage_chest_id": String(prop["storage_chest_id"]),
 		"tax_status": String(prop["tax_status"]),
 		"tax_arrears_cp": int(prop["tax_arrears_cp"]),
-		"stash": (prop["stash"] as Dictionary).duplicate(true),
+		"stash": stash_view(int(prop["building_id"])),
 		"npc_owner_name": String(prop["npc_owner_name"]),
 		"npc_alive": bool(prop["npc_alive"]),
 		"probate_open": bool(prop["probate_open"]),

@@ -69,6 +69,10 @@
     "companions_text": "Call your companions into the band",
     "dismiss_text": "Send %s home",
     "leave_text": "Leave",
+    "pay_text": "Pay the wages you owe (%d copper)",
+    "pay_hint": "%d copper a day for the band; unpaid swords desert after %d days.",
+    "pay_ahead_text": "Pay the band's wages ahead (%d copper for %d days)",
+    "pay_ahead_hint": "%d copper a day, taken at dawn; paid ahead for %d of %d days.",
     "prompt": "Hire swords"
   },
   "retainer_kinds": [
@@ -76,6 +80,7 @@
       "id": "yard_sword",
       "title": "sword and shield",
       "cost_cp": 40,
+      "wage_cp_day": 6,
       "archetype": "arming_sword",
       "tier": "iron",
       "shield": "heater_shield",
@@ -92,6 +97,7 @@
       "id": "yard_axe",
       "title": "two-handed axe",
       "cost_cp": 55,
+      "wage_cp_day": 9,
       "archetype": "great_dane_axe",
       "tier": "iron",
       "shield": "",
@@ -112,7 +118,7 @@
     "default": {"archetype": "arming_sword", "tier": "steel", "shield": "", "hp": 95.0, "attack_damage": 13.0, "armor_pierce": 0.12, "poise_damage": 16.0, "move_speed": 3.4}
   },
   "names": {
-    "first": ["Aldo", "Brenna", "Cobb", "Derwen", "Edric", "Falla", "Garret", "Hild", "Ivo", "Jory", "Kester", "Linnet", "Madoc", "Nell", "Osric", "Perrin", "Quenna", "Rafe", "Sabe", "Tamsin", "Ulric", "Wenna"],
+    "first": ["Aldo", "Brenna", "Cobb", "Derwen", "Eudo", "Falla", "Garret", "Elfled", "Ingram", "Wulf", "Kester", "Linnet", "Madoc", "Nesta", "Oswy", "Perrin", "Quenna", "Rafe", "Selwyn", "Tilda", "Ulric", "Wenna"],
     "by": ["of the Yard", "Longstride", "Ashford", "the Younger", "Brook", "Thatch", "Millward", "Redhand", "Crane", "Oakes"]
   },
   "fight": {
@@ -152,5 +158,53 @@
     "calm_radius_m": 25.0,
     "wavering_cooldown_mult": 1.5,
     "doc": "Battle morale is CompanionRetinueSim's per-slot gauge (0..100000 milli, steady/shaken/wavering/routed). A member falling is its ally_downed shock; a hostile killed by the band lifts it (war_banner_proximity); a FALL BACK shout to a routed band is the rally horn; calm_rest_s with no hostile within calm_radius_m is a campfire rest. Routed members drop their order and run from the nearest hostile until morale is back to wavering or better."
+  },
+  "wages": {
+    "doc": "A retainer's daily wage (retainer_kinds wage_cp_day x mult, fixed at hire) falls due each dawn out of the one purse (WarBand.settle_days). Unpaid: the wage is owed, the band loses unpaid_morale_milli of morale for the day, and a retainer unpaid desert_after_days days deserts. Paying what is owed (the muster card) lifts morale by paid_morale_milli; the muster card also pays the band's wages ahead (up to max_ahead_days days, taken at the dawns before the purse; half the paid morale lift). At most max_days_per_settle days are settled at once. A host may override mult with player.warband_wage_mult in its config overrides (0 = no wages).",
+    "mult": 1.0,
+    "desert_after_days": 3,
+    "unpaid_morale_milli": 12000,
+    "paid_morale_milli": 8000,
+    "max_days_per_settle": 30,
+    "max_ahead_days": 7,
+    "captions": {
+      "paid": "Wages paid at dawn: %d copper.",
+      "short": "Your purse cannot cover the band's wages: you owe %d copper.",
+      "deserted": "%s deserted in the night, unpaid.",
+      "settled": "You pay %d copper of wages owed.",
+      "cannot": "You cannot pay the %d copper you owe.",
+      "none": "You owe your band nothing.",
+      "ahead": "You pay %d copper of wages ahead: the band is paid for %d days.",
+      "ahead_full": "Your band is paid %d days ahead already.",
+      "no_wages": "Nobody in your band draws a wage."
+    }
+  },
+  "muster_field": {
+    "doc": "The realm's host gathering at the muster field (game/scenes/valley/valley_muster_field.gd, ValleyMusterField). While the valley realm's host is in the field a banner stands at a field edge dist_m from the town's middle (the flattest open spot on a ring, off water and landmarks); its card offers \"March with the levy\" as the yard's muster card does. When a slot marches with the host, a line of levy bodies (one per troops_per_body of the host's troops, between bodies_min and bodies_max, named from the valley's levy roll where it has names) stands dressed behind the banner until the battle opens (they then fight in its line) or the march ends. The march is kept with the band (saved).",
+    "dist_m": [64.0, 56.0, 72.0, 48.0],
+    "reach_m": 2.6,
+    "troops_per_body": 60,
+    "bodies_min": 4,
+    "bodies_max": 12,
+    "file_m": 1.6,
+    "line_back_m": 4.0,
+    "banner_rgb": [0.2, 0.32, 0.62],
+    "words": {
+      "prompt": "The muster field",
+      "title": "The Muster Field",
+      "subtitle": "The host of %s under %s",
+      "body": "%s men of the levy are in the field. The banner marks where the valley's own fall in.",
+      "body_marching": "You are with the host. The levy stands dressed in its line, waiting for word of the enemy.",
+      "gather": "The levy of %s gathers on the muster field.",
+      "leave": "Leave"
+    }
+  },
+  "war_tip": {
+    "doc": "How far the player's own blade and war band may tip a battle of the realm's hosts (ValleyBattle.close_battle, WarTip). The enemy losses the player and his band cause count toward the slice sent to the Chronicle only up to cap_frac of the enemy's slice, cap_frac = min(max_frac, per_standing x standing) x mult, where standing (1..4) mirrors the Chronicle's deed_standing (fame, office or rule, wealth). A slice won only by kills above the cap is sent undecided (the host did not break: no retreat). A host may override mult with player.war_tip_mult in its config overrides (0 = the band's kills never count).",
+    "per_standing": 0.1,
+    "max_frac": 0.4,
+    "mult": 1.0,
+    "line_capped": "Your band carried its corner of the field, but the host's line did not break on its own: the day is undecided.",
+    "line_counted": "Your band's work counts in the reckoning of the day."
   }
 }

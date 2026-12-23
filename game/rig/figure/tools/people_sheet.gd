@@ -6,6 +6,7 @@ extends "res://rig/figure/tools/trade_sheet.gd"
 ##   moods     strips: six people through the moods, and one through a second of speech
 ##   bodies    a row of grown people, children and old ones side by side, as tall as they are
 ##   cultures  the ten peoples: poor, common, rich, ruler (man and woman), and priest, soldier, merchant, beggar
+##   twenty    twenty villagers of common means side by side, by trade (who=<people>)
 ##   crowd     a market crowd of one people after another (who=hearthfolk,wellfolk), from 10 m and from among them
 ##   shawl     a clanfolk miner in a shawl over rolled sleeves (test_cover's stranger 1003), arms down and wound up to strike
 ##   walk      cloaks, hair, skirts and scarves in a walk and a turn, eight moments
@@ -36,6 +37,7 @@ func _run() -> void:
 			"moods": await _moods(stage, cam)
 			"bodies": await _bodies(stage, cam)
 			"cultures": await _cultures(stage, cam)
+			"twenty": await _twenty(stage, cam)
 			"crowd": await _crowd(stage, cam)
 			"walk": await _walk(stage, cam)
 			"shawl": await _shawl(stage, cam)
@@ -234,6 +236,36 @@ func _cultures(stage: Node3D, cam: Camera3D) -> void:
 			r.queue_free()
 		await process_frame
 	await _grid("cultures", cells, 1)
+
+
+func _twenty(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 30.0
+	var cells: Array = []
+	var roles := [&"farmer", &"commoner", &"smith", &"farmer", &"baker", &"commoner", &"miner", &"farmer", &"innkeeper", &"commoner",
+		&"woodcutter", &"farmer", &"commoner", &"herder", &"smith", &"commoner", &"artisan", &"farmer", &"fisher", &"commoner"]
+	for folk: String in (_who if not _who.is_empty() else PackedStringArray(["hearthfolk"])):
+		for row in 2:
+			var rigs: Array = []
+			for x in 10:
+				var i: int = row * 10 + x
+				var rig := _person({person_seed = 3000 + i * 631, culture = folk, role = roles[i], sex = &"m" if i % 3 != 1 else &"f", age_band = &"elder" if i % 7 == 6 else &"adult"})
+				stage.add_child(rig)
+				rig.position = Vector3(-4.0 + x * 0.89, 0, 0)
+				rig.rotation.y = -0.25 + 0.05 * (x - 5)
+				rigs.append(rig)
+			for k in 24:
+				for r: CrowdRig in rigs:
+					_stand(r, -1.0)
+				await process_frame
+			cam.look_at_from_position(Vector3(0, 1.25, 10.0), Vector3(0, 0.98, 0))
+			for k in 8:
+				await process_frame
+			var im: Image = await _shot()
+			cells.append([im.get_region(Rect2i(0, 270, 1920, 550)), folk + ": " + ", ".join(roles.slice(row * 10, row * 10 + 10))])
+			for r: Node in rigs:
+				r.queue_free()
+			await process_frame
+	await _grid("twenty", cells, 1)
 
 
 ## People about their business in an open place: knots that talk, some who walk through, sellers behind their boards.

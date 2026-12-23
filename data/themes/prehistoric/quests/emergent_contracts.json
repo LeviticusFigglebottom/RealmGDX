@@ -1,0 +1,94 @@
+{
+ "format": "realm-theme-emergent-contracts/1",
+ "theme": "prehistoric",
+ "doc": "The prehistoric theme's quests/emergent_contracts.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
+ "specs": {
+  "bounty_hunt": {
+   "id": "bounty_hunt",
+   "badge": "BLOOD-DEBT MARK",
+   "seal_color": "#a4471f",
+   "notice_event": "event.BountyPosted",
+   "base_escrow_cp": 7,
+   "hush_mult_bps": 14500,
+   "standing_gain": 22,
+   "reputation_gain": 18,
+   "reward_loot_id": "elder_bone_toggle",
+   "reward_title": "Elder's Bone Toggle",
+   "reward_tags": [
+    "toggle",
+    "kin",
+    "provenance",
+    "blood_debt"
+   ],
+   "headline_tpl": "Blood Owed: Who Ambushes the Hunters of #place#?",
+   "brief_tpl": "Elder #issuer# paints a red hand on the speaking stone: someone among #faction# leads the ambushes on #place#'s hunters.",
+   "culprit_trait_idx": 7,
+   "culprit_trait_sign": 1,
+   "motive_pool": [
+    "Holds an old blood-feud against #faction#'s hunters.",
+    "Trades stolen hides beyond the ridge.",
+    "Wants the ford's fishing rights for their own hearth."
+   ],
+   "alibi_pool": [
+    "Says they sat by the north fire all night.",
+    "Swears they were knapping flint at the river bank.",
+    "Claims a fever kept them under the hides.",
+    "Says they tracked deer two valleys away."
+   ]
+  }
+ },
+ "clues": {
+  "bounty_hunt": {
+   "red_herring": {
+    "title": "Fireside Boast",
+    "loc": "The Long Fire",
+    "tpl": "A boaster says #herring# was seen grinding a spear point outside #place# before the ambush."
+   },
+   "witness": {
+    "title": "Lookout's Word",
+    "loc": "The Ridge Lookout",
+    "tpl": "The lookout swears #herring# never left #place#; the masked hunter matched #culprit# or #inn2#."
+   },
+   "ledger": {
+    "title": "Tally-Stick Count",
+    "loc": "The Elders' Hut",
+    "tpl": "The tally sticks clear #inn2# and show #culprit# took more hides than any hunt explains."
+   },
+   "physical": {
+    "title": "Torn Hide Strip",
+    "loc": "The Ambush Rocks",
+    "tpl": "A strip of hide on a thorn bush carries #culprit#'s ochre mark, not #inn3#'s."
+   },
+   "corroborate": {
+    "title": "Night Sighting",
+    "loc": "The Ford",
+    "tpl": "A child saw #culprit# come back wet from the ford past moonset."
+   }
+  }
+ },
+ "anchors": {
+  "bounty_hunt": {
+   "situation_kinds": [
+    "threat",
+    "feud"
+   ],
+   "keywords": [
+    "raid",
+    "hunt",
+    "blood",
+    "kill",
+    "feud",
+    "threat"
+   ]
+  }
+ },
+ "issuer_roles": [
+  "elder",
+  "shaman",
+  "official"
+ ],
+ "prose": {
+  "rumour_line": "Fireside talk in %s ties recent trouble (%s) to a hidden hand.",
+  "issuer_fallback": "Elder of %s"
+ }
+}

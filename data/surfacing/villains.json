@@ -1,0 +1,185 @@
+{
+  "format": "realm-villains/1",
+  "theme": "fantasy",
+  "area": "wild",
+  "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here.",
+  "kinds": {
+    "tyrant": {
+      "title": "Tyrant",
+      "goal": "squeeze {realm} for every penny and every bended knee",
+      "band": "the ruler's men",
+      "haunt": "the seat of {realm}"
+    },
+    "usurper": {
+      "title": "Usurper",
+      "goal": "take the seat of {realm}",
+      "band": "the claimant's party",
+      "haunt": "a hall of sworn friends"
+    },
+    "bandit_chief": {
+      "title": "Bandit chief",
+      "goal": "own the roads around {home} and the purses on them",
+      "band": "the Crag Hands",
+      "haunt": "the watchtower crag"
+    },
+    "outlaw_lord": {
+      "title": "Robber baron",
+      "goal": "turn a noble's name into a toll on every road",
+      "band": "the Baron's Riders",
+      "haunt": "the watchtower crag"
+    },
+    "cult_leader": {
+      "title": "Cult leader",
+      "goal": "gather the lost into a faith that answers only to them",
+      "band": "the Hollow Chorus",
+      "haunt": "the quarry hollow"
+    }
+  },
+  "states": {
+    "rising": "rising",
+    "peak": "at the height of their power",
+    "waning": "waning",
+    "fallen": "fallen",
+    "slain": "slain",
+    "captured": "held captive",
+    "overthrown": "overthrown"
+  },
+  "board": {
+    "prompt": "[@interact] Read the wanted notices",
+    "title": "Wanted",
+    "subtitle": "The notice board of {home}",
+    "empty": "No one is wanted today. The board says the roads are quiet.",
+    "body": "{title}: {name}. {name} means to {goal}. {band} number about {followers}; they are {state}.",
+    "expose": "Expose {name} to the watch",
+    "expose_hint": "Needs evidence: a letter, a witness, a look at their hold.",
+    "expose_none": "Expose {name} (you have no evidence yet)",
+    "bounty": "Take up the bounty on {name}",
+    "bounty_hint": "The lair goes on your map; the watch pays {cost} when the deed is done.",
+    "handover": "Hand {name} to the watch",
+    "handover_hint": "Your captive goes to the gallows; the bounty is {cost}.",
+    "ransom": "Ransom {name} back to {band}",
+    "ransom_hint": "{band} pay {cost} to have their chief back; they will remember who held him.",
+    "next": "Next notice",
+    "leave": "Leave the board"
+  },
+  "hold": {
+    "prompt": "[@interact] Parley with {name}",
+    "title": "{name}",
+    "subtitle": "{title} of {band}",
+    "body": "{name} sits among {band}. They want to {goal}.",
+    "talk": "Talk",
+    "talk_hint": "Learn what they want, who they hate, and see their hold with your own eyes.",
+    "pay": "Pay them off ({cost})",
+    "pay_hint": "The road is safe for you a while; the band grows on your money.",
+    "join": "Join {band}",
+    "join_hint": "You ride with them; the watch puts a price on your head.",
+    "leave_band": "Leave {band}",
+    "leave_band_hint": "They let you go, and they remember it.",
+    "seize": "Seize {name}",
+    "seize_hint": "The band is too weak to stop you; take them captive.",
+    "seize_strong": "Seize {name} (the band is too strong)",
+    "fight": "Challenge {name}",
+    "fight_hint": "Fight them here. Win and the Chronicle records the deed.",
+    "leave": "Walk away",
+    "talk_result": "{name} boasts of {band} and hates {rival}. You note faces, goods and a seal: evidence.",
+    "pay_result": "{name} takes {cost} and lets you pass.",
+    "join_result": "You join {band}. The watch of {home} will not forget it.",
+    "leave_result": "You leave {band}. {name} does not forgive it.",
+    "seize_result": "You take {name} captive. Bring them to the notice board.",
+    "fight_result": "{name} draws steel."
+  },
+  "patrol": {
+    "prompt": "[@interact] Face the ruler's patrol",
+    "title": "The ruler's patrol",
+    "subtitle": "{ruler}'s men on the road",
+    "body": "{ruler} wants a levy of {cost} from everyone on this road. The townsfolk keep their eyes down.",
+    "pay": "Pay the levy ({cost})",
+    "pay_hint": "The patrol lets you through for a week.",
+    "refuse": "Refuse",
+    "refuse_hint": "They take your name to {ruler}.",
+    "paid": "You have paid this week; the patrol waves you on.",
+    "leave": "Walk on",
+    "pay_result": "You pay {cost}. The sergeant marks your name as paid.",
+    "refuse_result": "You refuse. The sergeant writes your name down for {ruler}."
+  },
+  "resistance": {
+    "prompt": "[@interact] Speak with the quiet man by the well",
+    "title": "A quiet word",
+    "subtitle": "Those who would see {ruler} fall",
+    "body": "Under {ruler}, the town pays and fears. A few meet at night. They have {support} of what they need to rise.",
+    "hear": "Hear them out",
+    "hear_hint": "Names, ledgers and grievances: evidence against {ruler}.",
+    "give": "Give to the cause ({cost})",
+    "give_hint": "Money buys blades and silence.",
+    "rise": "Rise against {ruler}",
+    "rise_hint": "Odds about {odds}. Fail and you are hunted.",
+    "rise_plot": "Plot against {ruler} (the court's levers)",
+    "leave": "Leave",
+    "hear_result": "They show you the ledgers of {ruler}'s men: evidence.",
+    "give_result": "You give {cost}. The cause grows.",
+    "rise_won": "The town rises. {ruler}'s men are driven from the gate; the grip on {home} is broken.",
+    "rise_lost": "The rising fails. {ruler}'s men hunt the leaders, and your name is among them."
+  },
+  "notices": {
+    "risen": "{name}, {title}, gathers {band} near {home}.",
+    "fallen": "{name} has fallen; {band} scatter.",
+    "slain": "{name} is dead, slain by {by}.",
+    "exposed": "{name} is exposed; the watch hunts {band}.",
+    "captured": "{name} is taken captive.",
+    "ransomed": "{name} is ransomed back to {band}.",
+    "overthrown": "The grip of {name} on {home} is broken.",
+    "grudge": "{name} holds a grudge against you; watch the roads.",
+    "by_you": "you"
+  },
+  "facts": {
+    "kind": "Who",
+    "goal": "Wants",
+    "band": "Followers",
+    "state": "Now",
+    "rival": "Rival",
+    "grudge": "Grudge",
+    "evidence": "Your evidence",
+    "money": "Money",
+    "fear": "Fear in town",
+    "support": "Support"
+  },
+  "looks": {
+    "doc": "Who is drawn at a villain's hold (NpcAssembler.look_for fields, what they hold) and the voxel prop behind them; cult for cult leaders, band for the rest.",
+    "band": {
+      "chief": {
+        "role": "bandit",
+        "gear_kit": "outlaw",
+        "wealth": "common"
+      },
+      "chief_holds": "",
+      "follower": {
+        "role": "guard",
+        "gear_kit": "outlaw",
+        "wealth": "poor"
+      },
+      "follower_holds": [
+        "spear",
+        "lantern"
+      ],
+      "stands": "banner_red",
+      "stands_back_m": 2.8
+    },
+    "cult": {
+      "chief": {
+        "role": "priest",
+        "wealth": "wealthy"
+      },
+      "chief_holds": "staff",
+      "follower": {
+        "role": "priest",
+        "wealth": "poor"
+      },
+      "follower_holds": [
+        "staff",
+        "lantern"
+      ],
+      "stands": "altar",
+      "stands_back_m": 4.2
+    }
+  }
+}

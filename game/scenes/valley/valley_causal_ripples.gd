@@ -323,7 +323,7 @@ static func on_trial_resolved(
 					"tick": _current_tick(session),
 					"importance": 0.85,
 					"player_caused": true,
-					"text": "Sentence carried out: %d days confined (%s)." % [gaol_days, jurisdiction],
+					"text": "You served %s in the lock-up." % VoiceWords.count(gaol_days, "day"),
 				})
 				details["notice_pushed"] = notice_ok
 				details["companion"] = _apply_companion_deed(session, slot, "convicted", 0.9, {
@@ -350,7 +350,7 @@ static func on_trial_resolved(
 				"tick": tick,
 				"importance": 0.72,
 				"player_caused": true,
-				"text": "Court ruling recorded: %s (%d/%d cp paid)." % [verdict, fine_paid_cp, fine_due_cp],
+				"text": "The court %s %s. You paid %s." % ["put you in the stocks and fined you" if verdict == "stocks_pillory" else "fined you", VoiceWords.money(fine_due_cp), VoiceWords.money(fine_paid_cp)],
 			})
 			if fine_due_cp > 0 and fine_paid_cp < fine_due_cp:
 				var shortfall := fine_due_cp - fine_paid_cp
@@ -391,7 +391,7 @@ static func on_trial_resolved(
 				"tick": tick,
 				"importance": 0.90,
 				"player_caused": true,
-				"text": "Banishment decree proclaimed (%s)." % jurisdiction,
+				"text": "The court proclaimed you banished.",
 			})
 			if not pushed_ex:
 				pushed_ex = _push_notice_event(session, slot, "Verdict", {
@@ -399,7 +399,7 @@ static func on_trial_resolved(
 					"tick": tick,
 					"importance": 0.90,
 					"player_caused": true,
-					"text": "Outlaw verdict proclaimed (%s)." % jurisdiction,
+					"text": "The court proclaimed you an outlaw.",
 				})
 			details["notice_pushed"] = pushed_ex
 			details["companion"] = _apply_companion_deed(session, slot, "convicted", 1.1, {
@@ -415,7 +415,7 @@ static func on_trial_resolved(
 				"tick": tick,
 				"importance": 0.72,
 				"player_caused": true,
-				"text": "Cleared of charges by the bench (%s)." % jurisdiction,
+				"text": "The bench cleared you of the charges.",
 			})
 			details["notice_pushed"] = pushed_p
 			details["companion"] = _apply_companion_deed(session, slot, "acquitted", 0.35, {
@@ -482,7 +482,7 @@ static func on_election_event(
 			"tick": tick,
 			"importance": 0.88,
 			"player_caused": true,
-			"text": "Council election won; elevated to high standing (%s)." % String(promo.get("rank_id", "elder")),
+			"text": "You won the council's vote and now hold the rank of %s." % String(promo.get("rank_id", "elder")).capitalize(),
 		})
 		details["notice_pushed"] = pushed
 		details["companion"] = _apply_companion_deed(session, slot, "election_won", 0.85, {
@@ -581,7 +581,7 @@ static func on_site_dungeon_event(
 	var act_low := action.strip_edges().to_lower()
 
 	# 3A. Loot Reward -> Deterministic LootRoller ItemModel + Coin Hoard (40..120 cp)
-	if act_low == "loot_reward" and (is_first or rewarded or ("looted" in events)):
+	if act_low == "loot_reward" and not res.has("loot") and (is_first or rewarded or ("looted" in events)):   # cloud DB loot answered: no second roll
 		var led := _ensure_item_ledger_slot(session, slot)
 		var loot_eid := RealmRng.hash_string("site_loot:%s:%s:%d" % [site_id, String(arg), slot])
 		var hoard_cp := RealmRng.draw_int_range(wseed, loot_eid, RealmRng.STREAM_CNT_LOOT, tick, slot, 40, 120)
@@ -641,6 +641,11 @@ static func on_site_dungeon_event(
 	var cleared := "cleared" in events
 	if boss_slain or cleared:
 		var bounty_cp := (150 if boss_slain else 0) + (100 if cleared else 0)
+		# cloud DB life after: a place cleared before (now retaken, haunted or reinforced) pays the town's thanks once
+		# per clearing, not the first bounty again (SiteAfter caps a site at 4 changes, so this stays bounded).
+		if int(SiteAfterLive.row(session, site_id).get("clears", 0)) >= 1:
+			bounty_cp = int(SiteAfter.cap("reclear_thanks_cp")) if cleared else 0
+			details["reclear"] = true
 		var led2 := _ensure_item_ledger_slot(session, slot)
 		if led2 != null:
 			var st: Dictionary = led2.slot_state(slot)
@@ -650,6 +655,9 @@ static func on_site_dungeon_event(
 				var it_eq: ItemModel = led2.get_item(slot, main_iid)
 				var was_promoted := it_eq.promoted if it_eq != null else false
 				var victim_name := String(arg).strip_edges()
+				var boss_name := _db_boss_victim(session, site_id, action, String(arg))   # cloud DB: the boss's own name
+				if boss_name != "":
+					victim_name = boss_name
 				if victim_name == "":
 					victim_name = "Site Guardian of %s" % site_id
 				var slay_res := led2.submit_command(slot, "record_slay", {
@@ -811,7 +819,13 @@ static func on_craft_camp_gather(
 	if op in [&"gather_forage", &"gather_mine", &"gather_hunt"]:
 		var raw_item := String(res.get("item_id", "")).strip_edges().to_lower()
 		var qty := maxi(0, int(res.get("qty", 0)))
-		if qty > 0:
+		if bool(res.get("in_ledger", false)):
+			# Cloud W ledger: the pick already lies in the ItemLedger as goods; crediting a market good for it too
+			# would count it twice (one thing owned, one place).
+			details["gathered_item"] = raw_item
+			details["in_ledger_qty"] = qty
+			ripples.append("gather_into_ledger")
+		elif qty > 0:
 			var good_sn := _map_gather_good(op, raw_item)
 			var surf: Object = _get_obj(session, &"surfaces")
 			if surf != null and surf.has_method(&"has_player") and bool(surf.call(&"has_player", slot)) and surf.has_method(&"credit_goods"):
@@ -1208,7 +1222,7 @@ static func on_stealth_caught(
 		"importance": 0.84,
 		"player_caused": true,
 		"toast_when_override": true,
-		"text": "Caught during %s; watch notified (+%d cp bounty)." % [String(op), bounty_delta],
+		"text": "You were seen %s. The watch knows, and the bounty on you rose by %s." % ["picking a pocket" if is_pickpocket else "stealing", VoiceWords.money(bounty_delta)],
 	})
 	if not notice_pushed:
 		notice_pushed = _push_notice_deed(session, slot, deed_kind, {
@@ -1217,7 +1231,7 @@ static func on_stealth_caught(
 			"importance": 0.84,
 			"player_caused": true,
 			"toast_when_override": true,
-			"text": "Caught during %s; watch notified (+%d cp bounty)." % [String(op), bounty_delta],
+			"text": "You were seen %s. The watch knows, and the bounty on you rose by %s." % ["picking a pocket" if is_pickpocket else "stealing", VoiceWords.money(bounty_delta)],
 		})
 	details["notice_pushed"] = notice_pushed
 	ripples.append("stealth_caught_crime_recorded")
@@ -1441,7 +1455,7 @@ static func on_heir_succession(
 		"tick": tick,
 		"importance": 0.90,
 		"player_caused": true,
-		"text": "Lineage passes to %s (Generation %d)." % [heir_name, generation],
+		"text": "The family line passes to %s (generation %d)." % [heir_name, generation],
 	})
 	if not claimed_buildings.is_empty():
 		_push_notice_event(session, slot, "Inheritance", {
@@ -1449,7 +1463,7 @@ static func on_heir_succession(
 			"tick": tick,
 			"importance": 0.72,
 			"player_caused": true,
-			"text": "%s claimed %d inherited property deed(s)." % [heir_name, claimed_buildings.size()],
+			"text": "%s claimed the deeds to %s." % [heir_name, VoiceWords.count(claimed_buildings.size(), "inherited building")],
 		})
 	details["notice_pushed"] = notice_ok
 	ripples.append("heir_succession_completed")
@@ -1694,6 +1708,16 @@ static func _credit_coin(session: Object, slot: int, delta_cp: int) -> void:
 	var surf: Object = _get_obj(session, &"surfaces")
 	if surf != null and surf.has_method(&"has_player") and bool(surf.call(&"has_player", slot)) and surf.has_method(&"credit_coin"):
 		surf.call(&"credit_coin", slot, delta_cp)
+
+
+## Cloud DB: the name a slay of the boss pack (or a boss ending that slays) records on the weapon, "" otherwise.
+static func _db_boss_victim(session: Object, site_id: String, action: String, arg: String) -> String:
+	var r: Variant = session.get(&"site_dungeon_roster") if session != null else null
+	if not (r is Dictionary):
+		return ""
+	var plan: Dictionary = ((r as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site_id, {})
+	var near: Dictionary = ((r as Dictionary).get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	return DbBossLive.victim_name(plan, near, action, arg) if not plan.is_empty() else ""
 
 
 static func _append_deed_history(session: Object, entry: Dictionary) -> void:
@@ -1964,7 +1988,7 @@ static func _on_legendary_item_promoted(
 		"importance": 0.90,
 		"player_caused": true,
 		"toast_when_override": true,
-		"text": "Renowned work entered into legend: %s." % item_name,
+		"text": "Word of your work spreads: %s is spoken of as a masterpiece." % item_name,
 	}
 	var pushed_art := _push_notice_event(session, slot, "ArtifactForged", notice_ctx)  # theme-lint: ok (canonical event lookup)
 	var pushed_craft := false
