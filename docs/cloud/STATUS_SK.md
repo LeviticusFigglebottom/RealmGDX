@@ -28,6 +28,8 @@ and stopped my own suites on `-next`. I push to `-next` only to merge a green pa
 - The ledger's **spells page** was on the out-of-play list ("no key casts it"); it is back in play there.
 - **Two reds on `ee6e11d3` for you** (seen once each, three other Godots running beside them): `test_sk_balance` BL5 (fighters lost 21, casters 7: the axe lost 78 to the bones in its one seed);
   `test_sk_magic_saves` MS2 (his Will 16.2 at the save, 6.6 after the load: he may have begun a spell between the load and the reading; ten is what a bolt costs him; not proved).
+- 07:10 UTC: `-magic-weather` holds your `-magic-iron` (413669d6; its rule stands): rules 21/21, live `test_sk_magic_rain` 5/5 (Storm 21 dry, 29 in rain; mail keeps 1.38 of it; Flame takes no hold in rain).
+  Your BK18 stays BK18; mine are BK19 to BK21. Begun: `-magic-enchant` (P27, A113: a written spell bound to a weapon). Next of mine: the magic words of the second theme.
 
 ## Now (2026-12-23, session 3; 04:10 UTC): magic on the one tree
 
