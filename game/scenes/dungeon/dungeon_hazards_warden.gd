@@ -727,10 +727,7 @@ func ignite_brazier(brazier_id: String, slot_id: int = 0) -> Dictionary:
 		)
 
 	var lit_now := get_lit_brazier_count()
-	var bonus_pct := get_sightline_bonus_milli() / 10
-	var cap_txt := "Ignited %s (%d/%d lit · +%d%% vault sightline)" % [
-		String(b["label"]), lit_now, BRAZIER_ORDER.size(), bonus_pct
-	]
+	var cap_txt := "The brazier takes. %s" % ("All four burn, and the hall lies open to its corners." if lit_now >= BRAZIER_ORDER.size() else "The dark draws back; %d of %d burn." % [lit_now, BRAZIER_ORDER.size()])
 	prof["last_receipt_text"] = cap_txt
 
 	var au := _play_3d_cue(&"matter_ignite", wpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Vault Brazier")
@@ -978,7 +975,7 @@ func action_trap_salvage(trap_id: String, slot_id: int = -1) -> Dictionary:
 	var prof: Dictionary = _slot_profiles[sid]
 	prof["bronze_dart_parts"] = int(prof["bronze_dart_parts"]) + 2
 	prof["salvage_pence"] = int(prof["salvage_pence"]) + BRONZE_SALVAGE_PENCE
-	var cap_txt := "Salvaged +2 Bronze Dart Parts (+%dp) from %s" % [BRONZE_SALVAGE_PENCE, String(tr["label"])]
+	var cap_txt := "You take the bronze out of the trap. It is worth %d copper." % BRONZE_SALVAGE_PENCE
 	prof["last_receipt_text"] = cap_txt
 	_play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Trap Salvage")
 	_refresh_overlay_ui()
@@ -1397,7 +1394,7 @@ func action_warden_reset_sparring(slot_id: int = -1) -> Dictionary:
 		"last_outcome": "SPARRING_RESET",
 		"last_hitstop_ticks": 0,
 		"last_audio_cue": "clang_metal",
-		"last_summary": "Sparring Challenge reset! Vault Warden raises his halberd into high guard.",
+		"last_summary": "The warden raises his halberd and waits for you to begin again.",
 		"exchange_log": [],
 	}
 	_prime_warden_telegraph(sid)

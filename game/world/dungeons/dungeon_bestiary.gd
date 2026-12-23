@@ -1080,7 +1080,7 @@ func _roll_loot(rec: Dictionary, slot: int) -> Dictionary:
 			"Hollowbone Barrow", 300, int(sim_time * 10.0), {
 				"looter_id": 1001 + slot,
 				"looter_name": "player %d" % slot,
-				"found_place": "the Hollowbone Barrow",
+				"found_place": "Hollowbone Barrow",
 			})
 	var entry := {
 		"ok": bool(r.get("ok", false)),
