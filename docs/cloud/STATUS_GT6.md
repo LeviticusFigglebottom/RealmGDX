@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:59 UTC (running: 063423_dungeons test_site_moments -- --only=smugglers_cove, 063208_dungeons run_db_bots -- --mode=full --kinds=mine,barrow --sizes=den,hold --skills=looker,steady --setting=wayfarer --seeds=21; 24 suites waiting)
+Heartbeat: 2026-12-23 07:00 UTC (running: 063217_dungeons test_db_bots, 054125_people test_home_land, 054125_people test_ws3_talk; 19 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -9,7 +9,7 @@ Heartbeat: 2026-12-23 06:59 UTC (running: 063423_dungeons test_site_moments -- -
 | 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 8/8 done, 1 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 053618_one-trial | claude/pc-one-trial | 6578bc11 | 40/40 done, 11 red |
-| 054125_people | claude/people-bearing | 66df3d8f | 1/7 done, 0 red |
+| 054125_people | claude/people-bearing | 66df3d8f | 3/7 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 5/5 done, 3 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
@@ -17,9 +17,9 @@ Heartbeat: 2026-12-23 06:59 UTC (running: 063423_dungeons test_site_moments -- -
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 13/13 done, 2 red |
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
-| 063208_dungeons | claude/prod-looker | c99b5ec2 | 0/6 done, 0 red |
+| 063208_dungeons | claude/prod-looker | c99b5ec2 | 1/6 done, 0 red |
 | 063217_dungeons | claude/prod-looker | c99b5ec2 | 0/1 done, 0 red |
-| 063423_dungeons | claude/prod-moments | 1a8cc440 | 10/11 done, 4 red |
+| 063423_dungeons | claude/prod-moments | 1a8cc440 | 11/11 done, 5 red |
 | 064420_people | claude/people-bearing | bfe4d3ff | 13/13 done, 1 red |
 
 ## Log

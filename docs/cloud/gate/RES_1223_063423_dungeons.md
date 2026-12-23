@@ -1,6 +1,6 @@
-# Result 1223_063423_dungeons (part, 1 to come, by GT6)
+# Result 1223_063423_dungeons (final, by GT6)
 - branch: claude/prod-moments @ 1a8cc440; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **6 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 4; leaks at exit: none
+- **6 pass, 5 red, 0 to come**; SCRIPT ERROR lines: 4; leaks at exit: none
 
 crypt: SCRIPT ERROR twice, `append_array` given a Dictionary, at //world/dungeons/site/site_moments.gd:658; MO10 gets -nan from it. Whole outputs below.
 
@@ -16,6 +16,7 @@ crypt: SCRIPT ERROR twice, `append_array` given a Dictionary, at //world/dungeon
 | test_site_moments -- --only=crypt --plant=stiff | **FAIL** rc=1 | 140 | 2 |
 | test_site_moments -- --only=ruin_hideout --plant=deaf | **FAIL** rc=1 | 96 | 0 |
 | test_site_moments -- --only=barrow | pass | 110 | 0 |
+| test_site_moments -- --only=smugglers_cove | **FAIL** rc=1 | 128 | 0 |
 
 **test_site_moments -- --only=crypt** (rc=1, 136 s)
 ```
@@ -48,6 +49,12 @@ SUMMARY test_site_moments: 2 passed, 2 failed
 **test_site_moments -- --only=ruin_hideout --plant=deaf** (rc=1, 96 s)
 ```
   [FAIL] MO11 ruin_hideout: 1 in the room and 4 near; 0 called, 0 of them came nearer; 3 boards over: true; 0 stood in them
+SUMMARY test_site_moments: 3 passed, 1 failed
+```
+
+**test_site_moments -- --only=smugglers_cove** (rc=1, 128 s)
+```
+  [FAIL] MO7 loaded while it rose: it stands at 38.8
 SUMMARY test_site_moments: 3 passed, 1 failed
 ```
 
@@ -322,5 +329,15 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] MO7 loaded in the middle of the fight: 3 of them are up
   [PASS] MO5 all down: it is over (true), written true, and they are not there again after a load (0)
 SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
+## whole output: test_site_moments -- --only=smugglers_cove
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] MO1 9 kinds with a stage []
+  [PASS] MO2 smugglers_cove: staged in 5 of 6 levels, new faults of the walk [], no room in ["den 0 (chasm (414, 72, 414))"]
+  [PASS] MO6 the water rises 0.48 m (30.8, 32.1, 38.6), the hull 0.32 m
+  [FAIL] MO7 loaded while it rose: it stands at 38.8
+SUMMARY test_site_moments: 3 passed, 1 failed
 ```
 
