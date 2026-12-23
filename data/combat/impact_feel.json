@@ -102,7 +102,7 @@
     "doc": "Impact class by the material a blow lands on. Dark fantasy, no gore: flesh takes a white-hot flash and ash-and-ember motes, never red droplets. count/speed/life scale with the blow's weight (weight_scale). Every class also draws a short streak along the swing.",
     "material_class": {
       "metal": "sparks", "plate": "sparks", "mail": "sparks", "iron": "sparks", "steel": "sparks",
-      "wood": "chips", "timber": "chips", "shield_wood": "chips",
+      "wood": "chips", "timber": "chips", "shield_wood": "chips", "tree": "bark",
       "bone": "shards", "bone_chitin": "shards", "chitin": "shards",
       "leather": "dust", "hide": "dust", "fur": "dust", "cloth": "dust",
       "stone": "grit", "earth": "grit",
@@ -113,6 +113,7 @@
     "classes": {
       "sparks": {"count": 6, "cone_deg": 110, "speed": 4.2, "life_s": 0.34, "size_vox": 2.0, "gravity": 9.0, "colors": ["#ffe9a0", "#ffb040", "#ff7a1a"]},
       "chips":  {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.5, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
+      "bark":   {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.5, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
       "shards": {"count": 5, "cone_deg": 120, "speed": 2.8, "life_s": 0.45, "size_vox": 2.0, "gravity": 8.0, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
       "dust":   {"count": 5, "cone_deg": 150, "speed": 1.6, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#e8dcc0", "#b8a88c", "#9c8c74"]},
       "grit":   {"count": 5, "cone_deg": 120, "speed": 2.4, "life_s": 0.4, "size_vox": 2.0, "gravity": 8.0, "colors": ["#b8b0a2", "#8c857a", "#ffd470"]},
@@ -137,7 +138,7 @@
       "heavy_attack_vol_add_db": 1.5
     },
     "impact_material": {
-      "sparks": "hit_plate", "chips": "impact_wood", "shards": "hit_bone_chitin", "dust": "hit_leather",
+      "sparks": "hit_plate", "chips": "impact_wood", "bark": "axe_tree", "shards": "hit_bone_chitin", "dust": "hit_leather",
       "grit": "spell_earth_impact", "flash": "hit_flesh", "runes": "spell_sanctity_impact"
     },
     "weight_layer": {

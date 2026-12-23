@@ -41,6 +41,14 @@
       "minutes": 40,
       "stamina": 25.0,
       "crush": { "foe": 90.0, "hero": 40.0, "half_width_m": 0.8 },
+      "sounds": {
+        "doc": "when -> [cue, pitch, dB, heard to so many metres] (game/audio/deed_sounds.json). The blow itself is impact_feel.json's (material tree). goes_s: how long tree_goes is; it is pitched so that it ends as the tree lands. lands is pitched by sqrt(10 / height).",
+        "creaks": ["tree_creaks", 1.0, 0.0, 40.0],
+        "goes": ["tree_goes", 1.0, 0.0, 70.0],
+        "goes_s": 3.6,
+        "lands": ["tree_crash", 1.0, 0.0, 120.0],
+        "taken": ["tree_trim", 1.0, 0.0, 40.0]
+      },
       "text": {
         "no_room": "There is no room for it to come down: a roof, a wall or somebody stands on every side.",
         "creaks": "It creaks. Stand clear.",

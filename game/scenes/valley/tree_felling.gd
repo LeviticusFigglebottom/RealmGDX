@@ -15,6 +15,7 @@ const DRESS_M := 140.0
 const BARE_M := 200.0
 const LANES := 24
 const TAKE_REACH_M := 1.3
+const START_TURN := 0.05             # rad/s as the last fibres go
 const NOTCH := Color(0.78, 0.6, 0.38)
 
 signal came_down(slot: int, id: String, at: Vector3)      # whose wood it was is not this node's business (law, nature)
@@ -134,7 +135,7 @@ func _fighting() -> bool:
 
 ## One blow of the axe: {bites, broken, share} as SiteBreak.blow answers.
 func blow(slot: int, row: Dictionary, wid: String, heavy: bool, at: Vector3) -> Dictionary:
-	var out := {bites = false, broken = false, bound = false, found = "", spoiled = false, share = 1.0}
+	var out := {bites = false, broken = false, bound = false, found = "", spoiled = false, share = 1.0, material = "tree"}
 	var t: Dictionary = row.tree
 	var id := String(row.id)
 	var a := _hero()
@@ -156,6 +157,7 @@ func blow(slot: int, row: Dictionary, wid: String, heavy: bool, at: Vector3) -> 
 	if float(_hewn[id]) < full - 0.001:
 		if float(out.share) <= 0.34 and float(out.share) > 0.0:
 			_say(text("creaks"))
+			_sound("creaks", (t["pos"] as Vector3) + Vector3.UP * 1.5)
 		return out
 	out.broken = _fell(slot, t, way)
 	return out
@@ -289,10 +291,28 @@ func _leaves(t: Dictionary, size: float) -> void:
 	_burst(top, Vector3.DOWN, "chips", ["#5f7a3a", "#486230", "#7c8d45"], size)
 
 
-func _sound(cue: StringName, at: Vector3, pitch: float, db: float) -> void:
+## destruction.json places.tree.sounds: when -> [cue, pitch, dB, heard to so many metres].
+func _sound(when: String, at: Vector3, pitch := 1.0) -> void:
 	var b: Variant = host.get(&"audio_bridge")
-	if is_instance_valid(b):
-		(b as WorldAudioBridge).play_layer(cue, at, int(host.get(&"local_slot")), pitch, db)
+	var row: Array = (rules().get("sounds", {}) as Dictionary).get(when, [])
+	if is_instance_valid(b) and row.size() >= 4:
+		(b as WorldAudioBridge).play_deed(StringName(String(row[0])), at, int(host.get(&"local_slot")), float(row[1]) * pitch, float(row[2]), float(row[3]), 0.0)
+
+
+## How long it takes from upright to the ground: the sound of its going ends as it lands, whatever its height.
+static func fall_s(height: float, end: float) -> float:
+	var angle := 0.0
+	var turn := START_TURN
+	var t := 0.0
+	while angle < end and t < 12.0:
+		turn += _pull(height, angle) / 60.0
+		angle += turn / 60.0
+		t += 1.0 / 60.0
+	return t
+
+
+static func _pull(height: float, angle: float) -> float:
+	return 1.5 * 9.8 / maxf(height, 1.0) * sin(maxf(angle, 0.03))
 
 
 func _say(words: String) -> void:
@@ -320,7 +340,7 @@ func _fell(slot: int, t: Dictionary, way: Vector3) -> bool:
 	_dress(id, t["xf"], float(t["radius_m"]), float(t["height_m"]), _store().felled[id], true)
 	if lying.has(id):
 		(lying[id] as Dictionary).slot = slot
-	_sound(&"land_wood", t["pos"], 0.5, -3.0)
+		_sound("goes", (t["pos"] as Vector3) + Vector3.UP * 2.0, float((rules()["sounds"] as Dictionary).get("goes_s", 3.6)) / fall_s(float(t["height_m"]), float(lying[id].end)))
 	return true
 
 
@@ -339,7 +359,7 @@ func _dress(id: String, xf: Transform3D, radius: float, height: float, row: Dict
 	var yaw := deg_to_rad(float(row["yaw"]) * 0.1)
 	var way := Vector3(sin(yaw), 0.0, cos(yaw))
 	var hinge := xf.origin + Vector3(0.0, cut, 0.0)
-	var rec := {slot = -1, way = way, radius = radius, height = height, foot = xf.origin, hinge = hinge, angle = 0.0, turn = 0.05, falling = falling,
+	var rec := {slot = -1, way = way, radius = radius, height = height, foot = xf.origin, hinge = hinge, angle = 0.0, turn = START_TURN, falling = falling,
 		left = int(row["left"]), all = lengths_of(height), xf = xf}
 	var node := Node3D.new()
 	add_child(node)
@@ -422,7 +442,7 @@ func _process(dt: float) -> void:
 		if not bool(rec.falling):
 			continue
 		var step := minf(dt, 0.05)
-		rec.turn = float(rec.turn) + 1.5 * 9.8 / maxf(float(rec.height), 1.0) * sin(maxf(float(rec.angle), 0.03)) * step
+		rec.turn = float(rec.turn) + _pull(float(rec.height), float(rec.angle)) * step
 		var angle := float(rec.angle) + float(rec.turn) * step
 		if angle >= float(rec.end):
 			if float(rec.turn) > 0.5 and not rec.has("landed"):
@@ -447,8 +467,7 @@ func _land(id: String, rec: Dictionary) -> void:
 	var way: Vector3 = rec.way
 	var butt: Vector3 = rec.butt
 	var h := float(rec.height)
-	_sound(&"spell_earth_impact", butt + way * h * 0.5, 0.5, 2.0)
-	_sound(&"land_wood", butt + way * h * 0.4, 0.55, 2.0)
+	_sound("lands", butt + way * h * 0.4, clampf(sqrt(10.0 / h), 0.6, 1.5))
 	for i in 6:
 		var p := butt + way * (h * (0.12 + 0.15 * float(i)))
 		p.y = world.ground_y_at(p.x, p.z) + 0.15
@@ -544,7 +563,7 @@ func interact(c: Dictionary) -> bool:
 	var b := (rec.pivot as Node3D).global_transform
 	var end := b * Vector3(0.0, keep_m(rec), 0.0)
 	_chips(end, a.global_position - end, 1.6)
-	_sound(&"impact_wood", end, 0.8, 0.0)
+	_sound("taken", end)
 	_show_left(id, rec)
 	_bed(rec)
 	_say(text("got") if int(rec.left) > 0 else text("last"))

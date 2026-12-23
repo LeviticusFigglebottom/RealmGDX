@@ -155,18 +155,20 @@ func _run() -> void:
 	# creature_sounds.json (Lead ruling 2026-12-18: the wolf's growl and the spider's hiss live in the creatures'
 	# file, and the wind-up tells name them so CreatureVoices does not say them a second time).
 	var cat := {}
-	for cat_path: String in ["res://audio/sounds.json", "res://audio/creature_sounds.json"]:
+	for cat_path: String in ["res://audio/sounds.json", "res://audio/creature_sounds.json", "res://audio/deed_sounds.json"]:
 		var sj: Variant = JSON.parse_string(FileAccess.get_file_as_string(cat_path))
 		var sl: Array = (sj as Dictionary).get("sounds", []) if sj is Dictionary else (sj if sj is Array else [])
 		for e_v: Variant in sl:
 			cat[String((e_v as Dictionary).get("name", ""))] = true
+			if cat_path.ends_with("deed_sounds.json"):      # (taken in by SoundBank.add_manifest: the base name picks a take)
+				cat[String((e_v as Dictionary).get("name", "")).rstrip("0123456789").trim_suffix("_")] = true
 	var missing := PackedStringArray()
 	var n_layers := {}
 	for w: String in ["light", "medium", "heavy", "colossal"]:
 		for l: Dictionary in CombatImpactFeel.whoosh(w, false) + CombatImpactFeel.whoosh(w, true):
 			if not cat.has(String(l.cue)):
 				missing.append(String(l.cue))
-		for m: String in ["metal", "wood", "bone", "leather", "stone", "flesh"]:
+		for m: String in ["metal", "wood", "tree", "bone", "leather", "stone", "flesh"]:
 			for kind: String in ["hit_dealt", "hit_taken", "player_blocked", "player_guard_broken", "parry", "blocked_by_enemy", "guard_break_dealt"]:
 				for flags: Dictionary in [{}, {"riposte": true}, {"kill": true}, {"heavy": true}]:
 					var ev := {"kind": kind, "weight": w, "material": m}

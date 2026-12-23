@@ -466,7 +466,7 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 		if material_class == "dust":
 			c["drag"] = 4.0
 			c["cool"] = Color(0.36, 0.32, 0.28)
-		elif material_class == "chips" or material_class == "shards" or material_class == "grit":
+		elif material_class in ["chips", "bark"] or material_class == "shards" or material_class == "grit":
 			c["cool"] = (c["color"] as Color).darkened(0.45)
 		elif material_class == "runes":
 			c["cool"] = Color(0.30, 0.50, 0.70)

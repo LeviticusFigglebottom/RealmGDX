@@ -226,7 +226,7 @@ static func audio(ev: Dictionary) -> Array:
 		out.append_array(_layers(a.get("heavy_layer", [])))
 	if bool(ev.get("riposte", false)):
 		out.append_array(_layers(a.get("riposte_layer", [])))
-	if bool(ev.get("kill", false)):
+	if bool(ev.get("kill", false)) and not bool(ev.get("thing", false)):      # (a tree and a door do not groan as a man does)
 		out.append_array(_layers(a.get("bone_kill_layer" if cls == "shards" else "kill_layer", [])))
 	# An animal's own cry under the blow (audio.creature_voice: kind -> {hurt, kill}); a kill takes the groan's place.
 	var voices: Dictionary = a.get("creature_voice", {})

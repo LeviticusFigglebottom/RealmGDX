@@ -110,6 +110,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		"heavy": bool(ctx.get("heavy", false)),
 		"riposte": bool(ctx.get("riposte", false)) and kind == "hit_dealt",
 		"kill": bool(hit_info.get("defeated", false)) or bool(hit_info.get("spar_yielded", false)),
+		"thing": bool(hit_info.get("thing", false)),
 		"crit": bool(hit_info.get("is_headshot", false)),
 		"staggered": bool(hit_info.get("staggered", false)),
 		"material": String(hit_info.get("impact_material", "flesh")),
