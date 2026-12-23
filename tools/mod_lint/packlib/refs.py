@@ -86,7 +86,7 @@ def choice(row, ch: dict) -> str:
         return "there is no %s '%s' (%s); there are: %s" % (ch["what"], got, ch["field"], ", ".join(ch["of"]))
     for need in ch["of"][got]:
         if at.get(need) is None or at.get(need) == "":
-            return "a row of the %s '%s' needs \"%s\" (%s)" % (ch["what"], got, need, ".".join(way))
+            return "the %s '%s' needs \"%s\" (%s)" % (ch["what"], got, need, ".".join(way))
     return ""
 
 

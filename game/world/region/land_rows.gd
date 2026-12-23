@@ -5,6 +5,7 @@ extends RefCounted
 ## silence. Every land of the game's has its rows, so without packs a table is handed back as it is.
 
 static var _said := {}
+static var _lock := Mutex.new()            # looks and plants may ask from workers
 ## Tests only (the planted fault): true lends nothing, as before.
 static var planted_off := false
 
@@ -20,8 +21,11 @@ static func whole(doc: Dictionary, ids: Array, what: String, key := "biomes") ->
 		var from := neighbour(id, table)
 		if from != "":
 			lent[id] = table[from]
-			if not _said.has(id + what):
-				_said[id + what] = from
+			_lock.lock()
+			var first := not _said.has(id + what)
+			_said[id + what] = from
+			_lock.unlock()
+			if first:
 				push_warning("The land '%s' brings no row for %s: those of its neighbour '%s' are used." % [id, what, from])
 	if lent.is_empty():
 		return doc
@@ -44,7 +48,10 @@ static func neighbour(id: String, table: Dictionary) -> String:
 
 ## What the log has been told: {id + what: the neighbour} (tests).
 static func said() -> Dictionary:
-	return _said.duplicate()
+	_lock.lock()
+	var out := _said.duplicate()
+	_lock.unlock()
+	return out
 
 
 ## A land's own name, for a place no list names ("" when it has none).

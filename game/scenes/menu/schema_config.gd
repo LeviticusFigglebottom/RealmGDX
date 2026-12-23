@@ -171,6 +171,8 @@ func _load_biomes(path: String) -> Dictionary:
 	if not (parsed["data"] is Dictionary):
 		return {"ok": false, "error": "biomes index root must be JSON object"}
 	var data: Dictionary = parsed["data"]
+	if path == DataRoot.path("biomes/_index.json") and DataRoot.load_json("biomes/_index.json") is Dictionary:
+		data = DataRoot.load_json("biomes/_index.json")      # the registry with packs' lands and the country's
 	var raw_biomes: Variant = data.get("biomes", [])
 	if not (raw_biomes is Array):
 		return {"ok": false, "error": "biomes index missing biomes[] array"}

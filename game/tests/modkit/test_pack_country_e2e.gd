@@ -17,7 +17,7 @@ const PACK := "heathland_kit"
 const PEOPLE := "heathkin"
 const LAND := "ember_heath"
 const SEED := 5
-const KNOBS := {"world.generator": "v2", "culture.weights": {PEOPLE: 8.0}, "biomes.weights": {LAND: 6.0}}
+const KNOBS := {"world.generator": "v2", "culture.enabled": [PEOPLE], "biomes.weights": {LAND: 6.0}}
 
 var u: Object
 var d: TD

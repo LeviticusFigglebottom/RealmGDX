@@ -43,21 +43,21 @@ static var planted := ""
 ## The culture ids by number, for the journey that is on.
 static func order() -> Array:
 	_lock.lock()
-	var out := _order_of(_plan)
+	var out := _order_of_locked(_plan)
 	_lock.unlock()
 	return out
 
 
 static func order_of(plan_in: Dictionary) -> Array:
 	_lock.lock()
-	var out := _order_of(plan_in)
+	var out := _order_of_locked(plan_in)
 	_lock.unlock()
 	return out
 
 
-static func _order_of(plan_in: Dictionary) -> Array:
+static func _order_of_locked(plan_in: Dictionary) -> Array:
 	var o: Variant = plan_in.get("order")
-	return o as Array if o is Array and not (o as Array).is_empty() else _shipped_ids(String(plan_in.get("gen", CLASSIC)))
+	return o as Array if o is Array and not (o as Array).is_empty() else _shipped_ids_locked(String(plan_in.get("gen", CLASSIC)))
 
 
 ## The culture id of the Chronicle's number, "" for a number that names none.
@@ -82,7 +82,7 @@ static func builders_of(spec: Variant) -> StringName:
 		var o := order()
 		spec = o[clampi(int(spec), 0, o.size() - 1)] if not o.is_empty() else ""
 	var id := str(spec)
-	if _shipped_ids_locked().has(id):
+	if _own_ids().has(id):
 		return StringName(id)
 	var doc: Variant = DataRoot.load_json("cultures/%s.json" % id) if id.is_valid_filename() and id != "" else null
 	if doc is Dictionary and (doc as Dictionary).get("architecture") is Dictionary and not ((doc as Dictionary)["architecture"] as Dictionary).is_empty():
@@ -93,12 +93,12 @@ static func builders_of(spec: Variant) -> StringName:
 
 ## The people everything falls back to: the first of the game's own.
 static func plain() -> StringName:
-	return StringName(String(_shipped_ids_locked()[0])) if not _shipped_ids_locked().is_empty() else &""
+	return StringName(String(_own_ids()[0])) if not _own_ids().is_empty() else &""
 
 
 ## Tells the log, once for each people and matter, that the data does not say `what` ("how it builds").
 static func say_plain(id: String, what: String) -> void:
-	if id == "" or planted == "silent" or _shipped_ids_locked().has(id):
+	if id == "" or planted == "silent" or _own_ids().has(id):
 		return
 	_lock.lock()
 	var key := id + "|" + what
@@ -116,15 +116,15 @@ static func said() -> Array:
 	return _said.keys()
 
 
-static func _shipped_ids_locked() -> Array:
+static func _own_ids() -> Array:
 	_lock.lock()
-	var out := _shipped_ids(CLASSIC)
+	var out := _shipped_ids_locked(CLASSIC)
 	_lock.unlock()
 	return out
 
 
 ## The game's own ids, never a pack's: in the index's order (classic) or sorted by text (v2).
-static func _shipped_ids(gen: String) -> Array:
+static func _shipped_ids_locked(gen: String) -> Array:
 	if _shipped_dir != DataRoot.dir() or _shipped.is_empty():
 		var ids := _rows(DataRoot.load_core_json(INDEX), "cultures").map(func(r: Dictionary) -> String: return String(r["id"]))
 		var by_text := ids.duplicate()

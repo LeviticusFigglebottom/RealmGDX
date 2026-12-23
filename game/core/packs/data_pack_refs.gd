@@ -98,7 +98,7 @@ static func _choice(row: Variant, ch: Dictionary) -> String:
 	for need: String in of[got]:
 		var v: Variant = (at as Dictionary).get(need)
 		if typeof(v) == TYPE_NIL or (v is String and String(v) == ""):
-			return "a row of the %s '%s' needs \"%s\" (%s)" % [ch["what"], got, need, ".".join(parts.slice(0, -1))]
+			return "the %s '%s' needs \"%s\" (%s)" % [ch["what"], got, need, ".".join(parts.slice(0, -1))]
 	return ""
 
 
