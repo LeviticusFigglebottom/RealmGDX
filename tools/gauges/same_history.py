@@ -142,7 +142,7 @@ def main():
             res = valley(tmp)
             print("\nThe walked town, ten days with a player who trades, works, talks and steals:\n\n| Way | Result |\n| --- | --- |")
             for l, v in res:
-                print(f"| {l} | {v or 'same'} |")
+                print(f"| {l} | {v or ('caught' if l.startswith('planted') else 'same')} |")
                 bad += bool(v)
     print(f"\n{bad} difference(s).")
     return 1 if bad else 0
