@@ -109,4 +109,17 @@ SUMMARY: 3/5 PASS, 2 FAIL
 
 To have more than that to tell, the MENDED_ rows run a copy with `var lit: bool = ...` in the first place, and `var bel := ValleyLandscapeBuilder.new()` followed by `bel.prepare(s)` in the second. Nothing else is changed, and the branch is untouched. test_site_dungeon_story says 112 of 112 even with the script errors: its green says nothing for the puzzles.
 
+**op_lint: FAIL,** all in the new puzzle code:
+```
+op_lint: MORE  world/dungeons/blueprint/site_live.gd::points: 1, was 0
+            world/dungeons/blueprint/site_live.gd:57  ==
+op_lint: MORE  world/dungeons/puzzles/site_puzzle_pieces.gd::lay: 2, was 0
+            world/dungeons/puzzles/site_puzzle_pieces.gd:51  ==
+            world/dungeons/puzzles/site_puzzle_pieces.gd:51  ==
+op_lint: MORE  world/dungeons/puzzles/site_puzzle_pieces.gd::lay:lambda: 1, was 0
+            world/dungeons/puzzles/site_puzzle_pieces.gd:46  ==
+op_lint: MORE  world/dungeons/puzzles/site_puzzle_shapes.gd::_cut: 1, was 0
+            world/dungeons/puzzles/site_puzzle_shapes.gd:705  != object
+```
+
 
