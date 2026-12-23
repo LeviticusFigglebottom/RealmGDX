@@ -426,6 +426,13 @@ func _walk(task: Dictionary) -> bool:
 				if not await _keys_to(bot._world_of(bot._nodes[path[k]]), 0.3):
 					fine = false
 					break
+			for side: float in [0.8, -0.8, 1.4, -1.4]:      # QA: round what he stands against (a pit prop held him for a minute)
+				if fine:
+					break
+				var off := to - _me()
+				off = Vector3(-off.z, 0.0, off.x).normalized() * side - Vector3(off.x, 0.0, off.z).normalized() * 0.3
+				await _keys_to(_me() + off, 0.2)
+				fine = await _keys_to(to, 0.45)
 			if not fine:
 				out["blocked"] = int(out.get("blocked", 0)) + 1
 				return false
@@ -477,6 +484,15 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 			print("PLAY_STUCK in %s at %s, wants %s (%.2f m, %.2f up), on floor %s, wall %s, busy %s, water %s, %s" % [sd.room_at(slot, _me()), _me(), to, Vector2(to.x - _me().x, to.z - _me().z).length(),
 				to.y - _me().y, str(a.is_on_floor()), str(a.is_on_wall()), str(a.fsm.is_busy()), str(a.in_water), _doing])
 			_profile(to)
+			var hits: Array = []
+			for ci in a.get_slide_collision_count():
+				var kc := a.get_slide_collision(ci)
+				hits.append("%s %s" % [str((kc.get_collider() as Node).name) if kc.get_collider() is Node else "?", str(kc.get_normal().snapped(Vector3.ONE * 0.01))])
+			var by: Array = []
+			for f: Dictionary in p.foes():
+				if (f.feet as Vector3).distance_to(_me()) < 4.0:
+					by.append("%s %.1f m %s" % [String(f.name), (f.feet as Vector3).distance_to(_me()), String(f.get("state", ""))])
+			print("PLAY_AGAINST %s; near him: %s" % [str(hits), str(by)])
 	return ok
 
 
