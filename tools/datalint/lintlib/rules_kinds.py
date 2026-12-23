@@ -133,6 +133,9 @@ def rule_theme_tokens(repo, reg):
 
 # ------------------------------------------------------------------ R108 content tokens used anywhere
 COMBAT_TOKEN = re.compile(r"^(wpn|ammo|shd|kit)\.[a-z0-9_.*]+$")
+# The book of voices also holds cues that belong to no one species: the stone that grates when a hoard's keeper is roused
+# (living_valley.gd cries it for whichever species keeps the hoard). Known in that one file only.
+VOICES_OF_NO_SPECIES = {"hoard_keeper"}
 SPECIES_KEYS = {"species", "prey", "species_set", "members_species", "spawn_species"}
 
 
@@ -151,6 +154,8 @@ def rule_content_tokens(repo, reg):
         if key in SPECIES_KEYS and ".flora[" not in path and not (rel in ("monsters/species.json", "themes/fantasy/monsters/species.json")
                                         and path == "$.species"):
             for t in _idents(val, dict_keys=True):
+                if rel == "ai/animal_voices.json" and t in VOICES_OF_NO_SPECIES:
+                    continue
                 if t not in reg.species and t not in reg.animal_bodies and t not in SENTINELS:
                     out.append(Finding("R108", "error", rel, f"species:{t}", f"unknown species token '{t}' (not in "
                                        "monsters/species.json nor a data/creatures/<id>.json body)", path))

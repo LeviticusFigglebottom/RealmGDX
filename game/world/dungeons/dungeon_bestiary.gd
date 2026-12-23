@@ -169,6 +169,8 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 		_bounds_lo = cell_to_world(Vector3.ZERO) - Vector3.ONE
 		_bounds_hi = cell_to_world(Vector3(vsz)) + Vector3.ONE
 		_vol = vol_v as VoxelVolume
+	if built.has("entrance_pos"):
+		_door_c = Vector3((built["entrance_pos"] as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i))
 	if paths != null and _walls != null:
 		var org: Vector3i = built.get("origin", Vector3i.ZERO)
 		for bk: Dictionary in built.get("blockers", []):
@@ -211,6 +213,7 @@ func summary() -> Dictionary:
 		species = DungeonOccupants.species_of(layout.get("occupants", [])),
 		layout_hash = String(layout.get("layout_hash", "")),
 		arenas = arenas.size(),
+		cramped = cramped,
 		errors = layout.get("errors", []),
 		draw_calls = get_draw_call_estimate(),
 	}
@@ -314,9 +317,9 @@ func _way_to(rec: Dictionary, hero: Vector3) -> Dictionary:
 		return {way = PackedVector3Array(), i = 0, len = INF, t = -INF, to = hero, whole = false, later = true}
 	if old:
 		_ways_sought += 1
-		var pts := paths.way(Vector3(rec.cell), hero)
+		var pts := paths.way(Vector3(rec.cell), hero, _wide(rec))
 		w = {way = pts, i = 0, len = (DungeonPaths.length_of(pts) + (pts[0].distance_to(Vector3(rec.cell)) if not pts.is_empty() else 0.0)) * S, t = sim_time, to = hero,
-			whole = not pts.is_empty() and pts[-1].distance_to(hero) * S < 2.0}
+			whole = not pts.is_empty() and pts[-1].distance_to(hero) * S < 2.0 + float(_wide(rec) - DungeonPaths.TIGHT) * 1.5 * S}
 		rec["way"] = w
 	return w
 
@@ -399,7 +402,7 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["round"] = false
 		rec.erase("way")
 		return false
-	if not walled and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short):
+	if not walled and paths.walk_clear(me, hero, 0.0 if held or bool(rec.get("round", false)) else short, _wide(rec)):
 		rec["round"] = false
 		rec.erase("way")
 		return false
@@ -426,15 +429,21 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var me := Vector3(rec.cell)
 	var at := me
 	if not pts.is_empty():
-		w.i = paths.ahead(at, pts, int(w.i))
+		w.i = paths.ahead(at, pts, int(w.i), _wide(rec))
 	while left > 0.01 and not pts.is_empty():
 		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
-			w.i = paths.ahead(at, pts, int(w.i) + 1)
+			w.i = paths.ahead(at, pts, int(w.i) + 1, _wide(rec))
 		var to := pts[int(w.i)] - at
 		to.y = 0.0
 		if to.length() < 0.5:
 			break
-		var next := _move_clamped(rec, at, at + to.normalized() * minf(minf(left, STRIDE_CELLS), to.length()))
+		var step := to.normalized() * minf(minf(left, STRIDE_CELLS), to.length())
+		var next := _move_clamped(rec, at, at + step)
+		if next.distance_to(at) < 0.01 and _wide(rec) > DungeonPaths.TIGHT:
+			var own := _wide(rec)                # between two places with room for it there is a corner without: it squeezes by
+			rec["room_c"] = DungeonPaths.TIGHT
+			next = _move_clamped(rec, at, at + step)
+			rec["room_c"] = own
 		if next.distance_to(at) < 0.01:
 			break
 		rec.yaw = atan2(next.x - at.x, next.z - at.z)
@@ -454,7 +463,7 @@ func _search(rec: Dictionary) -> void:
 	if h.is_empty():
 		if Vector3(rec.cell).distance_to(Vector3(rec.home)) * S < 0.5:
 			return
-		h = {way = paths.way(Vector3(rec.cell), Vector3(rec.home)), i = 0, back = true, look = 0.0}
+		h = {way = paths.way(Vector3(rec.cell), Vector3(rec.home), _wide(rec)), i = 0, back = true, look = 0.0}
 		rec["hunt"] = h
 	if not bool(h.back):
 		if _along(rec, h, AI_WALK_MPS * maxf(float(rec.pace), 1.0)):
@@ -565,6 +574,7 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 
 func _spawn_occupants() -> void:
 	occupants.clear()
+	cramped.clear()
 	var led := {}                             # the first body of a hero-room line leads it, and wears its leader's look
 	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
 		led[String(ln.species)] = String(ln.get("where", "")) != "hero_room"
@@ -582,7 +592,7 @@ func _spawn_occupants() -> void:
 		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
 		var cell: Vector3i = o.cell
 		if paths != null and paths.graph.get_point_count() > 0 and not paths.room_at(Vector3(cell)):
-			var roomy := paths.graph.get_point_position(paths.graph.get_closest_point(Vector3(cell)))
+			var roomy := paths.roomy(Vector3(cell))
 			if roomy.distance_to(Vector3(cell)) * S < 2.5:
 				cell = Vector3i(roomy)       # set down where it could not take a step: to the nearest place it can
 		var attacks: Array = resolved.get("attacks", [])
@@ -647,7 +657,65 @@ func _spawn_occupants() -> void:
 		if String(rec.age) != "" and String(rec.age) != "grown":
 			_apply_age(rec, ai)
 		DelveWits.tune(rec, ai, delve, WAKE_M, LEASH_M)   # cloud DB: the journey's delve setting (no-op when {})
+		_give_room(rec)
 		occupants.append(rec)
+
+
+## Bodies that stand in a place too tight for them: [{id, species, room, wants, has}] (cells of DungeonPaths.width_of).
+var cramped: Array[Dictionary] = []
+var by_width := true                      # tests: false plants the old rule, every body as narrow as a man
+
+## How wide it goes, by its own radius (its figure's `stature`, as large as this one is). It is set down where it has room;
+## where its hall has none within ROOM_NEAR_M, or would shut it in (a narrower one gets nearer to the door of the level by
+## more than SHUT_IN_M), it goes by the most there is, and is named in `cramped`.
+const ROOM_NEAR_M := 2.5
+const SHUT_IN_M := 2.5
+var _door_c := Vector3.INF               # where the level is come into (cells)
+
+func _give_room(rec: Dictionary) -> void:
+	var wants := DungeonPaths.width_of(float(rec.radius))
+	rec["room_c"] = DungeonPaths.TIGHT
+	if not by_width or wants <= DungeonPaths.TIGHT or paths == null or paths.graph.get_point_count() == 0 or bool(rec.lurk):
+		return
+	var w := wants
+	while w > DungeonPaths.TIGHT:
+		var at := Vector3(rec.cell)
+		if not paths.room_at(at, w):
+			at = paths.roomy(at, w)
+		if at.is_finite() and at.distance_to(Vector3(rec.cell)) * S < ROOM_NEAR_M and _gets_out(at, w):
+			rec.cell = at
+			rec.home = at
+			break
+		w -= DungeonPaths.TIGHT
+	rec["room_c"] = w
+	if w < wants:
+		cramped.append({id = String(rec.id), species = String(rec.species), room = String(rec.room_id), wants = wants, has = w})
+
+
+func _gets_out(at: Vector3, w: int) -> bool:
+	if not _door_c.is_finite():
+		return true
+	var free := paths.way(at, _door_c)
+	var own := paths.way(at, _door_c, w)
+	return free.is_empty() or (not own.is_empty() and own[-1].distance_to(_door_c) * S < free[-1].distance_to(_door_c) * S + SHUT_IN_M)
+
+
+## A door, gate or seal of the level has opened: the ways lead on, and whoever is too wide for what lies behind is told apart anew.
+func door_opened(id: String) -> void:
+	if paths == null:
+		return
+	paths.open_door(id)
+	for rec: Dictionary in occupants:
+		if bool(rec.alive) and _wide(rec) > DungeonPaths.TIGHT and not _gets_out(Vector3(rec.cell), _wide(rec)):
+			var was := Vector3(rec.cell)
+			var home := Vector3(rec.home)
+			_give_room(rec)
+			rec.cell = was
+			rec.home = home
+
+
+static func _wide(rec: Dictionary) -> int:
+	return int(rec.get("room_c", DungeonPaths.TIGHT))
 
 
 ## Metres from the middle of a long body to its jaws, of what its figure states; 0 for one about as long as it is wide.
@@ -1173,6 +1241,12 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 			rec.seen_t += dt
 			if float(rec.seen_t) > NOTICE_S or int(rec.hurt_by_slot) >= 0:
 				rec.seen_t = -1.0
+		if float(rec.get("rouse_t", -1.0)) >= 0.0:
+			rec.rouse_t = float(rec.rouse_t) + dt
+			if float(rec.rouse_t) > ROUSE_S or int(rec.hurt_by_slot) >= 0:
+				rec.rouse_t = -1.0                        # up, and it knows who it was (a blow in the meantime ends the pause)
+				if int(rec.hurt_by_slot) < 0:
+					rec.hurt_by_slot = int(rec.rouse_slot)
 		if float(rec.hurt_t) >= 0.0:
 			rec.hurt_t += dt
 			if float(rec.hurt_t) > 0.25:
@@ -1249,6 +1323,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if String(rec.special) != "":
 		_resolve_special(rec, rows, out)    # its wind-up has run: the spit flies, or it drops
 		return false
+	if float(rec.get("rouse_t", -1.0)) >= 0.0:
+		if float(rec.rouse_t) >= ROUSE_TURN_S:
+			_face(rec, _actor_pos(int(rec.rouse_slot), rows, rec))
+		return false
 	var ai: MonsterAI = rec.ai
 	var arena: Dictionary = arenas.get(String(rec.arena), {}) if String(rec.arena) != "" else {}
 	var a_off := Vector3(arena.origin as Vector3i) if not arena.is_empty() else Vector3.ZERO
@@ -1287,7 +1365,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		any = false
 	if not any:
 		if bool(rec.awake) and rec.has("last_hero") and paths != null:
-			rec["hunt"] = {way = paths.way(Vector3(rec.cell), rec.last_hero), i = 0, back = false, look = 0.0}
+			rec["hunt"] = {way = paths.way(Vector3(rec.cell), rec.last_hero, _wide(rec)), i = 0, back = false, look = 0.0}
 			rec["astray"] = false
 		rec.awake = false
 		rec["lost_t"] = -1.0
@@ -1427,8 +1505,13 @@ func _nearest_pos(rec: Dictionary, rows: Array) -> Vector3:
 
 
 ## MonsterAI walks straight at its quarry (the near surface of the player's body, so it stops at contact); here
-## the step is kept on the walkable flood, sliding along walls by trying the step turned ±45° and ±90°.
+## the step is kept on the walkable flood, sliding along walls by trying the step turned ±45° and ±90°. A wide body goes
+## only where it has room for its shoulders; one that stands in a tight place (an old save, a shove) may go on to where it
+## has as much or more, and toward the way out.
 func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
+	var w := _wide(_rec) if paths != null else DungeonPaths.TIGHT
+	var has := paths.room(from, w) if w > DungeonPaths.TIGHT else w
+	var way_out := paths.out_of(from, w) if has < w else Vector3.INF
 	var delta := Vector3(to.x - from.x, 0.0, to.z - from.z)
 	if delta.length() < 0.01:
 		var s0 := _stand_at(from)
@@ -1439,7 +1522,11 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 		var s := _stand_at(cand)
 		if s.x >= 0 and _stand_at(Vector3(s) + Vector3(3, 0, 0)).x >= 0 and _stand_at(Vector3(s) - Vector3(3, 0, 0)).x >= 0 \
 				and _stand_at(Vector3(s) + Vector3(0, 0, 3)).x >= 0 and _stand_at(Vector3(s) - Vector3(0, 0, 3)).x >= 0:
-			return Vector3(cand.x, float(s.y), cand.z)
+			var next := Vector3(cand.x, float(s.y), cand.z)
+			if w > DungeonPaths.TIGHT and not paths.room_at(next, w) and (has >= w or (paths.room(next, w) < has
+					and not (way_out.is_finite() and next.distance_squared_to(way_out) < from.distance_squared_to(way_out)))):
+				continue
+			return next
 	return from
 
 
@@ -1864,6 +1951,48 @@ func lie_dormant(ids: Array[String] = []) -> int:
 		(rec.ai as MonsterAI).state = &"idle"
 		n += 1
 	return n
+
+
+# ---- whoever opens a hoard wakes the one who keeps it
+const ROUSE_S := 2.0                  # from the first grating of stone until it may come for the robber: his time to choose
+const ROUSE_TURN_S := 0.7             # it has heard it; now it turns
+const KEEPS_M := 12.0                 # a leader keeps the hoard of its own hall, this near
+
+## `slot` has opened a hoard at `at` for the first time (the caller's to know). Its keeper, if it sleeps: in a site level
+## (`room` given) the boss of that room, else the first body of the pack that lives there; in the barrow the leader near by.
+## `stirring` is sent at once (the sound), then it turns to him, and after ROUSE_S it is awake. Returns its id, "" for nobody.
+func rouse_keeper(slot: int, at: Vector3, room := "") -> String:
+	var best := {}
+	var best_rank := INF
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or bool(rec.get("dormant", false)) or bool(rec.get("lurk", false)) or float(rec.get("rouse_t", -1.0)) >= 0.0:
+			continue
+		var off := cell_to_world(rec.cell as Vector3) - at
+		var boss := rec.has("db_boss")
+		if room != "":
+			if String(rec.room_id) != room or not (boss or String(rec.id).ends_with("#0")):
+				continue
+		elif not (boss or bool(rec.get("leads", false))) or off.length() > KEEPS_M or absf(off.y) > 3.0:
+			continue
+		var rank := off.length() - (1000.0 if boss else 0.0)
+		if rank < best_rank:
+			best_rank = rank
+			best = rec
+	if best.is_empty() or bool(best.awake) or int(best.hurt_by_slot) >= 0:
+		return ""                             # nobody, or it is after him already
+	best.rouse_t = 0.0
+	best.rouse_slot = slot
+	stirring.emit(String(best.id), cell_to_world(best.cell as Vector3))
+	return String(best.id)
+
+
+## Where the player in `slot` is; what the body looks at when he is gone.
+func _actor_pos(slot: int, rows: Array, rec: Dictionary) -> Vector3:
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if int(row.get("slot", 0)) == slot and actor != null and is_instance_valid(actor):
+			return actor.global_position
+	return _nearest_pos(rec, rows)
 
 
 ## Wakes the dormant bones: they stir for STIR_S (the `stirring` signal, once each), then stand after `delay_s`, at
@@ -2674,7 +2803,7 @@ func _capture_awareness(rec: Dictionary) -> Dictionary:
 	return {
 		"awake": aware,
 		"target_slot": ai.target_slot if aware else -1,
-		"hurt_by_slot": int(rec.hurt_by_slot) if alive else -1,
+		"hurt_by_slot": (int(rec.rouse_slot) if float(rec.get("rouse_t", -1.0)) >= 0.0 else int(rec.hurt_by_slot)) if alive else -1,      # (the hoard is open: it wakes after a load too)
 		"ai_state": st if aware else "idle",
 		"aggro_milli": aggro,
 		"seen": seen,
@@ -2982,9 +3111,12 @@ func _sync_crowds(dt: float) -> void:
 		elif float(rec.seen_t) >= 0.0:
 			clip = "notice"
 			phase = clampf(float(rec.seen_t) / NOTICE_S, 0.0, 1.0)
+		elif float(rec.get("rouse_t", -1.0)) >= ROUSE_TURN_S and crowd.has_clip("notice"):
+			clip = "notice"
+			phase = clampf((float(rec.rouse_t) - ROUSE_TURN_S) / (ROUSE_S - ROUSE_TURN_S), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
-		elif kit and not bool(rec.awake):
+		elif kit and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it
 		# lands, and carried on past him.

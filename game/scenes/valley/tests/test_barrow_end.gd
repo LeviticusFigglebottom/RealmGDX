@@ -182,7 +182,7 @@ func _run() -> void:
 	var got := [await _go(lv, by_chest), await _go(lv, by_stone), await _go(lv, before), await _go(lv, by_door), await _go(lv, far)]
 	var behind := [end.use_at(end.stone_at - end.facing * 1.0 - Vector3(0.0, 1.2, 0.0)), end.use_at(end.stone_at + end.facing * 1.0 - Vector3(0.0, 1.2, 0.0))]
 	_ok("BE2b", behind == ["", "stone"], "a metre behind the stone nothing to read, a metre before it the stone: %s" % str(behind))
-	_ok("BE2", got == ["[E] %s" % words["chest"], "[E] %s" % words["stone"], "", "[E] %s" % words["way_out"], ""], "chest, stone, between, way out, 34 m from it: %s" % str(got))
+	_ok("BE2", got == ["[@interact] %s" % words["chest"], "[@interact] %s" % words["stone"], "", "[@interact] %s" % words["way_out"], ""], "chest, stone, between, way out, 34 m from it: %s" % str(got))
 
 	lv.action_context_interact()
 	await _settle()

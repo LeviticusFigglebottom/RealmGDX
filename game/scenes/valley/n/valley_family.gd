@@ -836,6 +836,7 @@ func hold_wedding(slot: int) -> Dictionary:
 	_notice(slot, "event.Wedding", word("notice_wed") % [String(live.get("full_name", "")), name])
 	_toast(word("toast_wed") % [name, _first(npc), home_label(slot)])
 	_crowd_remark("wedding", green_pos)
+	WorldSound.tell(host, "wedding", green_pos)   # cloud AU: the bells, and people cheer
 	return r
 
 
