@@ -1,6 +1,6 @@
-# Result 1223_002530_weapons-shrubs (part, 00:33 UTC)
+# Result 1223_002530_weapons-shrubs (final)
 - branch: claude/fix-bare-foes @ 2bfa65bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 6 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 4 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 9 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 7 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 test_shots_and_shrubs, every line:
 ```
@@ -56,17 +56,18 @@ foes: ["stag_hart", "stag_buck", "stag_yearling"]
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | STAGS_test_every_foe_hurts | **FAIL** (exit 1) | 108 | 2.4 |  |
+| test_bare_foes_aim | PASS | 191 | 2.4 |  |
 | test_every_foe_hurts | PASS | 103 | 2.4 |  |
+| test_overhaul_p6b_live_combat | PASS | 102 | 4.8 |  |
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_shots_and_shrubs | PASS | 59 | 2.3 |  |
 | test_shots_fly_through | PASS | 288 | 2.2 |  |
 | test_throwing | PASS | 78 | 2.3 |  |
 | test_ws8b_ranged_spells | PASS | 22 | 0.7 |  |
+| test_yard_lessons_near | PASS | 277 | 2.4 |  |
 
 ```
 STAGS_test_every_foe_hurts
   [FAIL] EF1 the bolt takes health from every foe: { "stag_buck": 29.0, "stag_yearling": 29.1 }
   [FAIL] EF2 the cut takes health from every foe: { "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 0.0 } UNHURT ["stag_hart", "stag_buck", "stag_yearling"]
 ```
-
-To come: test_bare_foes_aim, test_overhaul_p6b_live_combat, test_yard_lessons_near
