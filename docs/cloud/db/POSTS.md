@@ -57,7 +57,42 @@ field each), `DbBossLive` (a boss who has not noticed is not met yet; its book k
 Skills in `bots.json` `posts`: `creep`, `pay`, `round`, `rest_at` (share of health), `den`, `riddle` (chances). A row lists
 what the bot did in `posts`. `run_db_bots.gd --posts=0` plays the same places without any of this: the row before.
 
-<!-- posts:results -->
+## Measured, before and after (2026-12-23, wayfarer, seeds 11 and 12, plans of the old planner: holds of 5 to 7 rooms)
+
+Dens and holds: mine, ruin_hideout, lair, cave. Delves: mine, warren. The bots draw their decisions apart from their luck in a
+fight, so both runs of a place roll alike until something is decided. Shares: walk / fight / solve / look / the rest.
+
+| size | skill | | runs | minutes (median) | shares of the seconds, % | cleared | falls | chests |
+|---|---|---|---|---|---|---|---|---|
+| den | looker | before | 8 | 1.4 | 19 / 39 / 8 / 20 / 15 | 8 | 0 | 1 |
+| den | looker | after | 8 | 1.1 | 22 / 33 / 7 / 25 / 14 | 8 | 0 | 2 |
+| den | steady | before | 8 | 1.1 | 22 / 50 / 7 / 0 / 20 | 8 | 0 | 1 |
+| den | steady | after | 8 | 0.9 | 29 / 44 / 8 / 0 / 20 | 8 | 0 | 2 |
+| hold | looker | before | 8 | 3.8 | 25 / 18 / 15 / 30 / 12 | 8 | 2 | 9 |
+| hold | looker | after | 8 | 3.7 | 24 / 18 / 15 / 30 / 13 | 8 | 0 | 12 |
+| hold | steady | before | 8 | 2.5 | 39 / 27 / 15 / 0 / 20 | 8 | 2 | 11 |
+| hold | steady | after | 8 | 2.7 | 39 / 25 / 15 / 0 / 20 | 8 | 3 | 15 |
+| delve | looker | before | 4 | 17.1 | 38 / 17 / 13 / 19 / 12 | 3 | 5 | 14 |
+| delve | looker | after | 4 | 26.2 | 47 / 15 / 10 / 15 / 12 | 3 | 7 | 15 |
+
+Delves, one by one (looker):
+
+| kind | before | after | what he did |
+|---|---|---|---|
+| mine | 18.0 min, 0 falls, cleared | 32.4 min, 3 falls, gave up | sleeper:low, rest, sleeper:up, rest |
+| mine | 26.4 min, 5 falls, gave up | 32.0 min, 3 falls, cleared | sleeper:low, rest, held:round, plate:paid, rest |
+| warren | 14.9 min, 0 falls, cleared | 15.0 min, 0 falls, cleared | rest, light:paid, sleeper:up |
+| warren | 16.2 min, 0 falls, cleared | 20.4 min, 1 falls, cleared | sleeper:up, sleeper:up, rest |
+
+What it says, plainly:
+- **It adds decisions, not minutes.** A hold is as long as it was. A den is shorter: a stone or a crawl shortens its one fight. The
+  targets of the size table are not met by this; rooms and riddles are the other lanes' halves.
+- **A delve gets longer where he falls**, and much of that is walking back. Four rows are too few to say whether the watch is too
+  strong: play mine seed 11 (won without a fall before) by hand.
+- Most lookers find the sleeper awake (`sleeper:up`): the bot walks once round every room upright before it decides anything.
+- A bot's run ends when the place is cleared, so what lies beyond is not in its row (a prize it had not reached yet).
+- **Held rooms are rare on the old planner**: 9 of 150 holds, 44 of 150 delves, 18 of 25 deep delves have a level with one. They
+  come with the ways round of `claude/prod-content`, with no change here. None was met in the hold rows above.
 
 ## What the PC must look at
 
