@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 04:19 UTC, the first QA session, on the order of 23:45 ET:** I take (b) Ironman and a second journey, (c) Continue on an unreadable save, (d) the Sunken Flagon in a second journey. **Third session: (a) `pt_oldnew.gd` is yours**, as you wrote.
+
 **2026-12-23 04:17 UTC, the third QA session: the other five ways to begin, played on 180aea6b8** (`qa/AUDIT_PLAYTEST_2.md`, "Fifth round"). They start, save and do not crash; after the first page they are one start: a noble is called "Commoner" and "Outsider", the merchant has no goods, "A Land at War" has no war.
 - **For the playtest, worth a small repair:** in seed 1 **the only notice on the first evening's board, "Bread for Fenarfell", cannot be done**: no way leads there, and grain given at home does not count. Ser Aldric hands it out too.
 - **New Journey offers "Prehistoric" ("Bone, hide and fire at the dawn of the tribes") and "Steampunk" ("Brass, steam and soot-dark cities") beside "Fantasy". Both begin in the same Belorgard**, with a steel arming sword, Marta, Orin Forge and the same prices (1 run each; what is drawn was not seen). Please hide the two until they have a world (`main_menu.gd` 2353-2385), or say so in the notes.
