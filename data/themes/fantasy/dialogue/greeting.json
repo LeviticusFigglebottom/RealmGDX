@@ -18,7 +18,7 @@
     "address.pupil": ["pupil", "my student", "young one"],
     "address.hostile": ["you", "you swine", "murderer", "{listener.epithet}", "outlander", {"t": "you walking gallows-bait", "tags": ["dark", "sneer"]}],
     "address.outlaw": ["outlaw", "wolf's-head", "{listener.epithet}"],
-    "address.ranked": ["{listener.rank|title}", "sir", "madam"],
+    "address.ranked": ["{listener.rank_title}", "sir", "madam"],
     "address.famous": ["{listener.epithet}", "hero", "the famous one", {"t": "your worship", "tags": ["flatter"]}],
     "address.infamous": ["{listener.epithet}", {"t": "you", "tags": ["cold"]}, {"t": "...you", "tags": ["nervous"]}],
     "address.friend": ["friend", "my friend", "pet", "duck", "old sock", "{listener.name}"],

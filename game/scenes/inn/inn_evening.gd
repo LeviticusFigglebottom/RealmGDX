@@ -3266,9 +3266,9 @@ func _room_choice(choice: String) -> void:
 	var sf: ValleySurfaces = vs.surfaces if vs != null else null
 	var jp := InnJourneyPurse.find(self)
 	var minute := int((launcher.get(&"active_interior") as Dictionary).get("minute", 1080)) + interior_elapsed_minutes()
-	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID) if sf != null else ValleySurfaces.INN_ROOM_RATE,
+	panel.show_response(FlagonRoom.answer(_marta_resp, choice, _marta_resp.get("menu", []), sf.room_rate(FlagonRoom.INN_ID, local_slot) if sf != null else ValleySurfaces.INN_ROOM_RATE,
 		int(jp.readings()["authority"]) if jp != null and jp.is_active() else (sf.coin_of(local_slot) if sf != null else 0), FlagonRoom.wake_at(minute),
-		FlagonRoom.refusal(vs, local_slot, minute)))
+		FlagonRoom.refusal(vs, local_slot, minute), ValleyRegard.room_words(vs, local_slot, "room_said") if vs != null else ""))
 
 
 ## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).

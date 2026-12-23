@@ -162,7 +162,7 @@ func card_spec() -> Dictionary:
 	var body := ""
 	if _mode == "inn":
 		var s := _session()
-		var rate := int(s.surfaces.room_rate(&"sunken_flagon")) if s != null and s.surfaces != null else 0
+		var rate := int(s.surfaces.room_rate(&"sunken_flagon", _slot())) if s != null and s.surfaces != null else 0
 		var purse := int(s.surfaces.coin_of(_slot())) if s != null and s.surfaces != null and s.surfaces.has_player(_slot()) else 0
 		facts.append({"k": word("fact_purse"), "v": "%d" % purse})
 		title = word("inn_title")
@@ -172,6 +172,9 @@ func card_spec() -> Dictionary:
 			# instead of offering a room action_rest_tavern would refuse (one rule, ValleyLaw.refuses_rest).
 			var law := ValleyLaw.of(s) if s != null else null
 			var wanted := law != null and law.refuses_rest(_slot())
+			var terms := ValleyRegard.room_words(s, _slot(), "room_card") if s != null else ""   # cloud X rank: said at the door
+			if terms != "":
+				body += " " + terms
 			choices.append({"id": "sleep", "text": word("inn_sleep", {"rate": rate, "wake": clock_text(ValleyOrientation.WAKE_HOUR * 60)}),
 				"enabled": purse >= rate and not wanted,
 				"hint": word("inn_wanted") if wanted else ("" if purse >= rate else word("inn_short", {"rate": rate, "purse": purse}))})

@@ -1,0 +1,886 @@
+{
+ "schema_version": 1,
+ "doc": "Cloud X rank (docs/cloud/x/rank.md): how people speak to a slot by what it is in the realm that holds the place (its regard: nobody, born, known, sworn, warden, elder, councillor, ruler, fallen, wanted), what they ask of it and what that costs. Read by game/scenes/valley/valley_regard.gd. talk = the opening line of a talk, street = a word in passing (short: the caption with its speaker is at most 48 characters), news = the first word after a rise, a fall or a recovery, said once, asks = what people bring to somebody they know. Under a regard: one pool a kind of speaker (common, trader, guard, child, old; a kind without a pool speaks as common; sour = somebody whose own opinion of the player is at most sour_opinion). A pool may be written as '@name' (the sour pool of that name) or '@@regard' (the same kind of speaker's pool under that regard). 'nobody' has no pools: the town greets a stranger as it always did (the dialogue grammar).",
+ "rules": {
+  "known_standing": 50,
+  "sour_opinion": -20,
+  "street_chance": 0.65,
+  "road_chance": 0.35,
+  "road_regards": [
+   "warden",
+   "elder",
+   "councillor",
+   "ruler"
+  ],
+  "news_days": 10,
+  "flip_days": 3,
+  "asks_per_day": 2,
+  "ask_chance": {
+   "board": 0.45,
+   "motion_put": 0.6,
+   "motion_back": 0.5,
+   "watch": 0.7
+  },
+  "ask_order": [
+   "watch",
+   "motion_put",
+   "motion_back",
+   "board"
+  ],
+  "ask_opinion": -10,
+  "yes_opinion_pm": 40,
+  "no_opinion_pm": -40,
+  "kept_opinion_pm": 60,
+  "broken_opinion_pm": -80,
+  "room_share_bp": 5000,
+  "rations": {
+   "item": "kit.bread",
+   "per_day": 1
+  }
+ },
+ "talk": {
+  "known": {
+   "common": [
+    "There you are. I've heard your name twice this week, and neither time in a curse.",
+    "You're the one who lends a hand. Sit, stand, as you like.",
+    "I know that face now. It took {place} a while, but it gets there.",
+    "Back again? Good. We were running short of useful people.",
+    "They say you did right by us. I'd sooner hear it from you, but I'll take it.",
+    "You'll find folk nod first, these days. That's how it starts here."
+   ],
+   "trader": [
+    "You're good for it, I hear. That's worth more to me than a full purse.",
+    "A face I know. I'll skip the speech I give to strangers.",
+    "Look all you like. I've stopped watching your hands.",
+    "Someone spoke well of you at this very counter. I didn't argue.",
+    "Ah. I was told to deal straight with you. I would have anyway, mostly.",
+    "You again. I put less on the scale with my thumb for people I know."
+   ],
+   "guard": [
+    "I've seen you stand a watch. Go on, what is it?",
+    "You're no trouble. I keep a list, and you're not on it.",
+    "The road watch knows you. That saves us both some questions.",
+    "Evening, morning, whatever it is. You're one who turns up.",
+    "You could do worse than take the oath. We could do worse too.",
+    "Speak up. I've time for people who've done something."
+   ],
+   "child": [
+    "You're the helping one. My mother said.",
+    "I know you! You're not a stranger, so I'm allowed.",
+    "Did you really stand all night with the watch? Weren't you cold?",
+    "We play you sometimes. I'm usually you. It's a short game.",
+    "My gran says you've got kind hands. Show me.",
+    "Are you going to live here now? You should."
+   ],
+   "old": [
+    "I thought you'd move on with the weather. I was wrong, and I don't mind it.",
+    "You've been useful. At my age one notices who is.",
+    "Come closer, I hear better of people than I hear them.",
+    "I've seen a hundred come through that gate. I remember six. You're getting on for seven.",
+    "They've begun saying your name without asking whose it is.",
+    "Good. Someone who comes back. Most only promise it."
+   ],
+   "sour": "@low"
+  },
+  "born": {
+   "common": [
+    "There you are. I was beginning to think you'd forgotten where you live.",
+    "Same lane, same face. What's kept you?",
+    "I was talking to your people only the other day. Well, about them.",
+    "You look as if you slept somewhere strange. Home's where you left it.",
+    "I've known you since you could carry a bucket. You spilt it.",
+    "No need to knock, you know that. What is it?"
+   ],
+   "guard": [
+    "Morning, neighbour. Nothing's burning, if that's what you came to ask.",
+    "You I don't need to ask for a name.",
+    "Your folk are all well, last I passed the door.",
+    "Local, sober and up early. The watch likes all three.",
+    "If you've seen anything odd, tell me. You know what's odd here.",
+    "I'd stop you at the gate, but we'd only end up talking."
+   ],
+   "child": [
+    "You live here too! I know which door.",
+    "You said you'd show me. You said it last week.",
+    "My father says you were worse than me when you were small.",
+    "I saw your cat. It isn't sorry.",
+    "Are you busy? You look busy. You don't look very busy.",
+    "I can say your whole name. Do you want to hear?"
+   ],
+   "sour": "@low",
+   "trader": "@@known"
+  },
+  "sworn": {
+   "common": [
+    "You took the oath, then. That's more than most of them do, and most of them talk about it.",
+    "One of the realm's own at my elbow. I'll mind my tongue. A little.",
+    "I feel safer for it, if I'm honest. Don't let it go to your head.",
+    "My brother swore the same words. He said the feet hurt more than the danger.",
+    "Now you've sworn, folk will ask you things. I'm only saying hello.",
+    "You stood up and said it aloud before the reeve. I couldn't have."
+   ],
+   "trader": [
+    "The oath, is it? Good. I like to know who comes running when I shout.",
+    "Sworn folk pay what they owe. I've checked.",
+    "I've had two quiet weeks at this counter. I give you a share of the credit.",
+    "You'll want your boots to last, in that trade. I know a man.",
+    "Trade follows good order. Come in, good order.",
+    "My mother told me never to argue price with someone on duty. Are you on duty?"
+   ],
+   "guard": [
+    "Ours. Good. What have you seen?",
+    "You swore the same oath as me. That makes the short answers the honest ones.",
+    "Grab a wall and lean on it. What do you need?",
+    "I'd rather have you at my back than two with better boots.",
+    "Quiet so far. Say otherwise and I'll fetch the others.",
+    "You're one of us now. That means you get the jokes and the night turns."
+   ],
+   "child": [
+    "Did you swear on a sword? A real one?",
+    "Do you have to do everything the realm says? Even bedtime?",
+    "I'm going to be sworn too. When I'm nine.",
+    "If I'm lost, I'm to find someone like you. I'm not lost. I'm practising.",
+    "Say the oath. Say it in the deep voice.",
+    "Can you arrest my brother? He knows what he did."
+   ],
+   "old": [
+    "I knew the ones who swore before you. Some of them were worth the ink.",
+    "An oath's a small thing to say and a long thing to carry. How's your back?",
+    "So you're ours. I'll complain to you, then. I've been saving it.",
+    "They wrote your name in the book. Books burn. Behave as if it didn't matter.",
+    "You've straightened up since I saw you. It suits you.",
+    "In my day the sworn came round and asked after the wood pile. I mention it for no reason."
+   ],
+   "sour": "@low"
+  },
+  "warden": {
+   "common": [
+    "Warden. I didn't look for you at this end of the lane.",
+    "It's a comfort, seeing you about. I sleep on the road side of the house.",
+    "I'll not keep you. I know half the watch waits on your word.",
+    "Is something wrong? No? People only see you coming when something's wrong.",
+    "I told them you'd come. I didn't know when. I just say it, and it comes true.",
+    "They stopped shouting in the square when you turned the corner. Did you notice?"
+   ],
+   "trader": [
+    "Warden. My weights are honest, and you're welcome to lift them.",
+    "I've moved the barrels off the lane. Nobody asked. I saw you coming.",
+    "My carter sleeps at night now, on that road. That's your doing, he says.",
+    "What can I do for you? And it's only a question, there's nothing under the counter.",
+    "There were two men here with foreign coin and no manners. They left when they heard your name.",
+    "If you want the best of it, say so. I keep it back for people I'd hate to lose."
+   ],
+   "guard": [
+    "Warden. Posts are manned, lamps are trimmed, and only one of us complained.",
+    "Straight answer, then: all quiet, two men short, no one hurt.",
+    "I was hoping you'd pass. It's easier to say to a face than to write down.",
+    "The lads stand straighter when you're near. I've told them it's not magic, it's fear.",
+    "Where do you want us? I'd have said the ford, but it's yours to say.",
+    "Ask me anything but how the dice went."
+   ],
+   "child": [
+    "Are you the one the bad men are scared of?",
+    "I counted the lamps for you. There are eleven. One's out.",
+    "Mother said stand up straight, the Warden's coming. Is this straight?",
+    "I wasn't on the wall. Who told you I was on the wall?",
+    "Can I hold your sword? Can I hold the bit that isn't sharp?",
+    "If I see a robber, do I tell you or do I bite him?"
+   ],
+   "old": [
+    "Warden, is it. I remember when that was a man with one eye and a bad dog. You're a gain.",
+    "Sit with me a moment. You carry the whole wall in your shoulders.",
+    "I'll tell you what I told the last one: count them out, and count them back in.",
+    "You have my son-in-law on nights. Leave him there. The house is peaceful.",
+    "They'll thank you when it's quiet and curse you when it isn't. Same work.",
+    "I could sleep with the door open. I don't. But I could."
+   ],
+   "sour": "@high"
+  },
+  "elder": {
+   "common": [
+    "I hadn't thought to speak to you myself. Forgive the apron.",
+    "You sit with those who decide. Then you'll know if it's true about the tolls.",
+    "My neighbour says you listen. My neighbour is seldom right, so I came to see.",
+    "I'd have combed my hair, had I known an Elder walked down our lane.",
+    "You put your name to things. It's a rare habit in {place}.",
+    "There's a chair, if you want it. Nobody important has ever sat in it, so mind the leg."
+   ],
+   "trader": [
+    "Elder. When you people move a toll, I feel it here by noon.",
+    "I'd offer you a gift, but then we'd both have to explain it.",
+    "You know what the council says of the market. I know what the market says of the council. Shall we trade?",
+    "I've read every word you put before them. I had it read to me, rather.",
+    "Please, stand on this side of the counter. The other side drips.",
+    "A word from you is worth a cartload. I only wish you gave them out by the cartload."
+   ],
+   "guard": [
+    "Elder. I'll walk with you, if you like. It's no trouble and it looks well.",
+    "Nobody's to bother you while I stand here. That includes me. What do you need?",
+    "You asked for men and we got men. The night turn drinks your health, in water.",
+    "I'm told you speak for us up there. We don't know how to say thank you, so we polish things.",
+    "The door's yours, any hour. I'll square it with the others.",
+    "I'd sooner take an order from someone who has stood in the rain. Go on."
+   ],
+   "child": [
+    "You're the one who decides things. Can you decide about porridge?",
+    "Father took his hat off to you. He doesn't do that for anyone. He's bald.",
+    "Do you have a big chair? Does it spin?",
+    "I'm not to ask you for anything. So I'm only telling you I like plums.",
+    "Is it true you just say it and then it's the law?",
+    "You don't look old. They said Elder."
+   ],
+   "old": [
+    "Elder. I have that name by years and you have it by work. We might swap.",
+    "They used to choose the loudest. I'm glad they've grown out of it.",
+    "I voted with my feet for forty years, and here you are doing it with a pen.",
+    "One thing, since you have their ear. No, let me look at you first.",
+    "I've buried four of the council. Eat something. It's the sitting that does it.",
+    "Decide slowly. That's all I know, and it took me seventy years."
+   ],
+   "sour": "@high"
+  },
+  "councillor": {
+   "common": [
+    "I was told a Councillor would come by one day. I'd pictured more horses.",
+    "Whatever you people settled last week, my wall stopped shaking. So thank you, or thank the mason.",
+    "You've a vote. I've an opinion. It seems a pity they never meet.",
+    "I won't bow, my back's bad. Take it as done.",
+    "It's odd. You look just like someone who'd help with a cart.",
+    "Half of {place} wants a word with you. I only want to say good day."
+   ],
+   "trader": [
+    "Councillor. Every price on this board has your thumbprint on it somewhere.",
+    "I shan't ask how you'll vote. I shall just stand here and look worried.",
+    "I shut the shop when the council sits. No one buys until they know.",
+    "They say you can't be bought. It's made you very expensive to know.",
+    "Whatever you need. And I'd say the same to your face or behind it.",
+    "My grandfather sold a hat to a councillor. We still talk of it. How are you for hats?"
+   ],
+   "guard": [
+    "Councillor. Two of us can walk behind you, or one of us can pretend not to.",
+    "We hold the walls and you hold the purse. I'd say we need each other.",
+    "The seat's empty till you're in it, Councillor. The square is quiet, take your time.",
+    "I've orders to stop anyone who runs at you. If you know them, say so early.",
+    "If it's about the garrison, sit down, it's a long tale. If it's not, I'm all yours.",
+    "You remembered my name last time. The whole watch-house heard about it."
+   ],
+   "child": [
+    "Are you the king? You're nearly the king.",
+    "I drew you. That's you, that's the hall, and that's a horse, because I can do horses.",
+    "My teacher says you're why there's bread. I thought it was the baker.",
+    "Can you make a law that dogs can come in?",
+    "They told me to say something polite. That was it.",
+    "How many people do you know? I know nineteen."
+   ],
+   "old": [
+    "So that's what a councillor looks like without the table in front.",
+    "I've lived under eleven councils. This one has kept the roof on.",
+    "Your seat was old Harrin's. He slept in it. Don't.",
+    "You'll be tired of being asked. I'll ask nothing. There, that's my gift.",
+    "Power's like the oven. Useful, and you don't lean on it.",
+    "When you vote, think of someone cold. That's how I'd do it."
+   ],
+   "sour": "@high"
+  },
+  "ruler": {
+   "common": [
+    "I didn't know you walked about like this. I'd have swept the lane.",
+    "We say your name at the end of the prayers. It's strange to see it standing there.",
+    "I'll tell them at supper that you stopped. They'll say I dreamed it.",
+    "I have nothing ready to say to you. I had something ready for years, too.",
+    "The roof held this winter. I thought you'd want to know that someone's did.",
+    "You're shorter than on the coin. I beg your pardon. You're just the right height."
+   ],
+   "guard": [
+    "At your word. The gate is held, and so is my breath.",
+    "You should have more than one of us with you. I'll say no more about it.",
+    "Everything's where you left it. We counted.",
+    "I swore to you before I ever saw you. I'm glad it's turned out all right.",
+    "No trouble today. If there were, you'd have heard it from me first.",
+    "Speak and it's done. If it can't be done, I'll come back and say so."
+   ],
+   "child": [
+    "Is it heavy, being you?",
+    "You're on the coins! Do the face.",
+    "I'm not scared. I'm standing behind this because I like it.",
+    "Do you have to say please?",
+    "Is the whole hill yours? Even the bit I dug?",
+    "My father can lift a calf. What can you do?"
+   ],
+   "sour": "@high"
+  },
+  "fallen": {
+   "common": [
+    "I still call you by the title. I'm not sure whether I'm being polite or slow.",
+    "You used to come by with your head up. I liked it better.",
+    "There's talk. I don't join in. I don't stop it, either.",
+    "They haven't struck you out of the book. They've stopped opening it at your page.",
+    "I'd not take it too hard. {place} forgets the bad as well, given enough work.",
+    "People aren't sure of you now. It's the not being sure that does it."
+   ],
+   "trader": [
+    "I'd keep a tab for you once. We'll say coin on the counter for now.",
+    "Title or no title, the price is the price. It used to come with a smile.",
+    "I heard. I hear everything, it's the counter. I'm sorry for it.",
+    "Someone asked me if you were still good for your word. I said I'd think.",
+    "Things go up and things go down. I'd know. Do something useful and you'll go up.",
+    "You'll notice I'm watching your hands again. Habit."
+   ],
+   "guard": [
+    "You have the name still. I'd need more than the name to open a door for you.",
+    "The lads don't get up when you come in now. I'd not make a thing of it.",
+    "Stand a watch with us. Nobody's going to say no to that, and it mends more than talk.",
+    "I'll hear you. I just won't jump.",
+    "I vouched for you once. I'd like to be able to again.",
+    "It's not my place to say. So I'm not saying it, and you can see me not saying it."
+   ],
+   "child": [
+    "Mother says I'm not to ask what you did. What did you do?",
+    "I was you in the game. Now nobody wants to be.",
+    "Are you still the important one, or is it somebody else's turn?",
+    "You look sad. I've got half an apple.",
+    "Did you say sorry? You have to say what for, or it doesn't count.",
+    "Father didn't take his hat off. He said it was the wind."
+   ],
+   "old": [
+    "I fell off a roof once. You lie there, then you get up. It's the same.",
+    "I've seen better than you brought lower, and worse than you brought back.",
+    "Don't explain it to me. Mend a fence where people can see.",
+    "Nobody's taken your name down. They've only turned it to the wall.",
+    "You want to know how long it lasts? Until you've done something else.",
+    "Pride went first, I hope. That's the part you don't need back."
+   ],
+   "sour": "@fallen"
+  },
+  "wanted": {
+   "common": [
+    "Keep your voice down. They've been asking for you.",
+    "I haven't seen you. I'm looking straight at you, and I haven't seen you.",
+    "Whatever you did, don't do it here.",
+    "They read your name out in the square. I dropped my eggs.",
+    "Say it quickly. I've children, and the watch has good ears.",
+    "You should settle it, or run. Standing about talking is neither."
+   ],
+   "trader": [
+    "Not at my counter. Not with your name on a warrant.",
+    "Your coin's as round as anyone's, but it draws the watch. Be quick.",
+    "I have a licence, and I'm fond of it. What do you want?",
+    "There's money on you. I'm telling you so that you know I know.",
+    "If they ask, you paid full price and I was frightened.",
+    "I'd serve you round the back, if I had a back."
+   ],
+   "guard": [
+    "You've a nerve, walking up to me. There's a warrant with your name on it.",
+    "I know what you're called and what you're called for. Pay it or answer it.",
+    "Don't run. I hate it when they run, and I always catch them.",
+    "Rank won't cover it. The warrant doesn't have a line for rank.",
+    "Hands where I can see them. Now say what you came to say.",
+    "I could take you in where you stand. Give me a reason to finish my bread first."
+   ],
+   "child": [
+    "You're the one on the notice. They drew your nose wrong.",
+    "I'm supposed to scream if I see you. Should I?",
+    "Are you going to be put in the lock-up? Can I look?",
+    "I won't tell. I'm very bad at it, though.",
+    "Did you really do it? All of it?",
+    "Mother! It's... nobody. It's nobody, Mother."
+   ],
+   "old": [
+    "I'm too old to run from you and too old to fetch the watch. So sit.",
+    "I hid a man once, in the hay. He was guilty. The hay never recovered.",
+    "Pay what you owe. A fine's cheap. I've seen the other prices.",
+    "You'll be the one, then. You look tired. They always do.",
+    "The assize is dull and it passes. Being hunted's dull and it doesn't.",
+    "Go on, before I remember my duty. It takes me a while, these days."
+   ],
+   "sour": "@wanted"
+  }
+ },
+ "street": {
+  "known": {
+   "common": [
+    "Good to see you about.",
+    "There's our helper.",
+    "You're up early. Again.",
+    "Ah, a face I know.",
+    "Mind yourself. We need you.",
+    "Come by for a bite."
+   ],
+   "guard": [
+    "All well? Good.",
+    "You're no trouble. Pass on.",
+    "Standing a watch tonight?",
+    "Good work, the other night.",
+    "Eyes open, friend.",
+    "I know this one. Let by."
+   ],
+   "child": [
+    "It's you! It's them!",
+    "Hello! I know you!",
+    "Watch me jump!",
+    "Are you going far?",
+    "Tag! You're it.",
+    "Look, look who it is!"
+   ],
+   "sour": "@low"
+  },
+  "born": {
+   "common": [
+    "Morning, neighbour.",
+    "Home before dark, mind.",
+    "Your roof wants looking at.",
+    "Tell your folk I asked.",
+    "Still here, both of us.",
+    "Same boots as ever."
+   ],
+   "guard": "@@known",
+   "child": "@@known",
+   "sour": "@low"
+  },
+  "sworn": {
+   "common": [
+    "Safe watch to you.",
+    "There goes good order.",
+    "Glad you're one of ours.",
+    "The oath sits well on you.",
+    "Quiet night, thanks to you.",
+    "Watch the ford for us."
+   ],
+   "guard": [
+    "Ours. Pass on.",
+    "Save me a seat after.",
+    "My turn's over. Yours?",
+    "Cold wall tonight.",
+    "Boots holding up?",
+    "Two by the gate. Fine."
+   ],
+   "child": [
+    "I swear too! I swear!",
+    "Show us the badge!",
+    "Halt! Who goes there?",
+    "Left, right, left, right.",
+    "Is there a robber? Where?",
+    "I can salute. See?"
+   ],
+   "sour": "@low"
+  },
+  "warden": {
+   "common": [
+    "Warden.",
+    "Make way, there.",
+    "Hush, it's the Warden.",
+    "Road's safe. I tell them why.",
+    "Bless your watch, Warden.",
+    "See? They do walk the lanes."
+   ],
+   "guard": [
+    "Warden. All quiet.",
+    "Straighten up, you lot.",
+    "Nothing to report. Truly.",
+    "Lamps lit, Warden.",
+    "Gate's yours, Warden.",
+    "We counted twice."
+   ],
+   "child": [
+    "The Warden! Look busy!",
+    "I wasn't on the wall!",
+    "Are there wolves, Warden?",
+    "Can I carry something?",
+    "It's the brave one!",
+    "Stand straight. Straighter."
+   ],
+   "sour": "@high"
+  },
+  "elder": {
+   "common": [
+    "Good day, Elder.",
+    "That's the one who speaks up.",
+    "Remember the well, Elder.",
+    "Hats off. That's an Elder.",
+    "A fair hand, that one.",
+    "Put in a word for us."
+   ],
+   "guard": [
+    "Clear the way for the Elder.",
+    "Elder. This way's dry.",
+    "I'll walk behind a while.",
+    "Elder. All's in order.",
+    "Let the Elder by.",
+    "We got the men. Thank you."
+   ],
+   "child": [
+    "That's who makes the rules!",
+    "Bow! No, lower!",
+    "You don't look old.",
+    "Can we have a holiday?",
+    "Is it about the plums?",
+    "I'm being good. Look."
+   ],
+   "sour": "@high"
+  },
+  "councillor": {
+   "common": [
+    "The Councillor, on foot!",
+    "There goes a vote.",
+    "How will it go, Councillor?",
+    "I've seen one now. Up close.",
+    "Kind of you to walk it.",
+    "Speak for us up there."
+   ],
+   "guard": [
+    "Councillor. At your back.",
+    "Make a lane, there!",
+    "Nobody near the Councillor.",
+    "The hall's lit for you.",
+    "Councillor passing!",
+    "One pace back, all of you."
+   ],
+   "child": [
+    "Are you nearly the king?",
+    "I drew you! With a horse!",
+    "Make it a holiday!",
+    "Do you have a crown?",
+    "That's a whole Councillor!",
+    "Can the dog come in too?"
+   ],
+   "sour": "@high"
+  },
+  "ruler": {
+   "common": [
+    "Is that... it is.",
+    "Kneel. No? Stand, then.",
+    "Long may you, and so on.",
+    "On foot! Among us!",
+    "I'd have swept the step.",
+    "Bless you, and this roof."
+   ],
+   "guard": [
+    "Eyes front! Eyes front!",
+    "Way there! Way!",
+    "At your word.",
+    "All held, all quiet.",
+    "Hats, you lot. Hats.",
+    "The square's yours."
+   ],
+   "child": [
+    "Off the coins! It's you!",
+    "You waved! At me!",
+    "Where's the crown?",
+    "Do they let you out?",
+    "Is that all your hill?",
+    "I bowed. Did you see?"
+   ],
+   "sour": "@high"
+  },
+  "fallen": {
+   "common": [
+    "Still about, are you?",
+    "That was somebody, once.",
+    "Head up. It passes.",
+    "Don't stare, it's rude.",
+    "Hm. Good day, I suppose.",
+    "Used to be all smiles here."
+   ],
+   "guard": [
+    "Pass on, then.",
+    "No salute today.",
+    "Stand a watch. It helps.",
+    "I'll not say it.",
+    "Doors are shut to you.",
+    "We were proud of you."
+   ],
+   "child": [
+    "Is that still them?",
+    "Don't wave. Or do. Quick.",
+    "What did they do?",
+    "You can have my apple.",
+    "I still like you.",
+    "Father says look away."
+   ],
+   "sour": "@fallen"
+  },
+  "wanted": {
+   "common": [
+    "Don't look at me.",
+    "That's the one. Hush.",
+    "Inside, children.",
+    "I saw nothing.",
+    "Not here. Please.",
+    "They're looking for you."
+   ],
+   "guard": [
+    "You! Stay where you are.",
+    "I know that face.",
+    "Warrant's still open.",
+    "Pay it or answer it.",
+    "One step more. Try it.",
+    "There you are, at last."
+   ],
+   "child": [
+    "It's the one on the notice!",
+    "Run! No, you run!",
+    "I'm telling!",
+    "Are you a robber?",
+    "I didn't see you!",
+    "They drew your nose wrong."
+   ],
+   "sour": "@wanted"
+  },
+  "road": {
+   "common": [
+    "Your road's safe, Warden?",
+    "We were told to greet you.",
+    "So that's who keeps it.",
+    "You're spoken of in {to}.",
+    "Good road, well kept.",
+    "Stand by, let them pass."
+   ]
+  }
+ },
+ "sour": {
+  "talk": {
+   "low": [
+    "Oh. You. They speak well of you, some of them. I wasn't asked.",
+    "I know who you are. That's not a welcome.",
+    "You may have {place} nodding along. My neck doesn't bend that way.",
+    "Is this going to take long?",
+    "Folk forget quickly here. I keep a better account.",
+    "Say your piece. I've a pot on, and I like the pot."
+   ],
+   "high": [
+    "They can give you any title they please. I'll go on calling you what I call you at home.",
+    "I step aside for the rank. Don't mistake it.",
+    "They raised you. Well, they raised a scaffold once, too.",
+    "You'll want me to smile. It isn't in the oath.",
+    "I remember you before they wrote you up in that book. I'd have left the page blank.",
+    "Go on, order me about. I'll do it slowly."
+   ],
+   "fallen": [
+    "So they've seen it too. It took them long enough.",
+    "How's the view from down here?",
+    "I said it when you rose. Nobody writes down what I say.",
+    "I won't pretend I'm sorry. You'd know, and I'd have to do it twice.",
+    "Still answering to the title? Someone should.",
+    "I'd buy a drink on the strength of it, if I weren't careful with my coin."
+   ],
+   "wanted": [
+    "I hope they find you. I'd point, but it's rude.",
+    "The watch is that way. Do us both a kindness and walk into it.",
+    "Thief, is it? Or worse? I never had you down for less.",
+    "I've a good loud voice. Give me a reason.",
+    "I slept badly when they liked you. I sleep well now.",
+    "Stand there a while longer. Someone's sure to come along."
+   ]
+  },
+  "street": {
+   "low": [
+    "Oh, you.",
+    "Hmph.",
+    "Keep walking.",
+    "Not everyone's fooled.",
+    "I'd rather not.",
+    "Plenty of road. Use it."
+   ],
+   "high": [
+    "Title or no title.",
+    "Hmph. Your worship.",
+    "I step aside. That's all.",
+    "They'll raise anyone.",
+    "Mind the mud, your honour.",
+    "Bowing's extra."
+   ],
+   "fallen": [
+    "Ha.",
+    "Down here with us now?",
+    "Told them. I told them.",
+    "Long way down, is it?",
+    "Mind the step.",
+    "How's the mighty?"
+   ],
+   "wanted": [
+    "Watch! Over here!",
+    "Hope they hang you.",
+    "That way to the lock-up.",
+    "There's money on you.",
+    "I'd run, if I were you.",
+    "About time, too."
+   ]
+  }
+ },
+ "news": {
+  "rise": {
+   "known": [
+    "I hear you've sworn in at the hall. Initiate. It's the lowest step, but it's a step.",
+    "So the reeve wrote your name down at last. He's slow, and he spells badly. Check it.",
+    "You've joined the realm's own. My sister cried when I did. Did anyone cry?",
+    "Initiate, is it? They'll have you carrying things. Carry them well.",
+    "Word is you said the oath without stumbling. That's better than most.",
+    "A few dues and an oath. That's how it begins, and I never heard of a better bargain."
+   ],
+   "sworn": [
+    "They've made you Sworn. The doors at the back of the hall are yours now, so I'm told.",
+    "Sworn, already? I'd only just got used to nodding at you.",
+    "I hear the reeve turned a fresh page for you. Sworn of the realm. Well, well.",
+    "You're Sworn now. That's when they start expecting it of you. Good luck.",
+    "The news came round with the milk. Sworn. I had them say it twice.",
+    "So it's Sworn. I said you'd manage it. I also bet against you, so we're both out of pocket."
+   ],
+   "warden": [
+    "Warden! It was all over {place} before you'd left the hall.",
+    "They've given you the watch to lead. I slept better before I'd even checked it was true.",
+    "Warden, now. You'll find your friends count themselves again. Most will still be there.",
+    "It was a good choice. I don't often say so of the hall.",
+    "I hear it's Warden from today. I practised saying it. How was that?",
+    "The night men drank to you. Then they went and stood where you'd told them to."
+   ],
+   "elder": [
+    "An Elder of the realm, and you still came down our lane. I'll remember that.",
+    "They've made you an Elder. Then somebody up there can count.",
+    "I had it from the clerk himself: you may put words before the council. Use short ones.",
+    "Elder. My mother would have baked something. I've only got the news.",
+    "It's yours, then, the right to say a thing and have it written. Frightening, isn't it?",
+    "We heard. The square went quiet, and then it went loud. You should have been there."
+   ],
+   "councillor": [
+    "A seat on the council. You, who came through that gate with one good boot.",
+    "Councillor. There's no higher rank in the book. What does one do on the day after?",
+    "They say there's a chair with your name to it now. Sit up straight in it for us.",
+    "I heard the crier say your name and I looked round for you. Councillor. There you are.",
+    "One vote out of a handful, and one of them yours. I'll sleep on that, and well.",
+    "So you've gone as high as the hall goes. Mind you still look down now and then."
+   ]
+  },
+  "fall": [
+   "I heard your name's gone cold at the hall. You keep the title, they say. That's all you keep.",
+   "They're saying you're not what you were. I thought you should have it from someone's face.",
+   "It's come round to us that the realm has cooled on you. I'm sorry. It mends, mostly.",
+   "The door-ward's had his orders about you, I hear. He didn't like getting them.",
+   "So you've slipped. Everyone does it once. It's the second time they write down.",
+   "People have stopped finishing the sentence when you walk in. You'll have noticed."
+  ],
+  "recovery": [
+   "They're saying your name properly again. I noticed it this morning.",
+   "I hear the hall has thawed. Good. I never liked the cold side of you.",
+   "You've mended it, then. I wasn't sure you would. I'm glad I didn't say so.",
+   "The door-ward has new orders about you, better ones. He told everyone himself.",
+   "Well. Back where you belong. Try to stay, this time.",
+   "It took work, I expect. It shows. In a good way."
+  ],
+  "sour_rise": [
+   "So they've raised you. I expect they ran out of other names.",
+   "I heard. I was having a good day until then.",
+   "Another step up. Mind you don't get dizzy.",
+   "They read it out in the square. I went on with my shopping.",
+   "Congratulations. There, I've said it, and it cost me nothing, which is what it's worth.",
+   "You'll be wanting a different voice from me now. I've only the one."
+  ],
+  "sour_fall": [
+   "I heard you'd slipped. I had an extra slice of pie.",
+   "So the shine's off. I never saw it, myself.",
+   "They've cooled on you, at the hall. Welcome. It's draughty out here.",
+   "It's all over the lanes. I may have helped it along.",
+   "The higher they put you, the better the thump. I heard it from here.",
+   "I was right about you. It's a small pleasure, and I'm having it."
+  ]
+ },
+ "asks": {
+  "board": {
+   "who": "any",
+   "yes": "I'll take it on.",
+   "no": "Not this time.",
+   "refused": [
+    "No? Then I'll ask someone else, and tell them you were busy.",
+    "As you like. It isn't my roof.",
+    "Fair enough. I only thought, since it was you.",
+    "Then it'll wait. Things do.",
+    "I'd hoped for better. Never mind.",
+    "No harm asking. Some harm in the answer, but no matter."
+   ],
+   "lines": [
+    "You've done right by people here, so I'll say it. There's work on the board that wants doing.",
+    "I wouldn't trouble a stranger with this. You're not one.",
+    "Nobody's taken this up, and it's been bothering me. I thought of you.",
+    "I said to them, ask that one. They wouldn't. So I am.",
+    "You're known for turning up. There's something that needs turning up to.",
+    "I read the board for my neighbours. One of those notices should have your name under it."
+   ]
+  },
+  "motion_put": {
+   "yes": "I'll put it to the council.",
+   "no": "I won't put my name to that.",
+   "lower_tariff": [
+    "You may put a thing before the council. Then put this: the market toll is eating us. Bring it down.",
+    "I'm asking you because an Elder can. Get them to lower the market tariff. My table would thank you.",
+    "Every cart pays at the gate and every one of us pays for it after. Would you move to lower it?",
+    "I can't go before the council. You can. The market tariff, that's all I'd say, and then I'd sit down."
+   ],
+   "fund_watch": [
+    "You may put a thing before the council. Then put this: the watch goes short. Pay for it properly.",
+    "I'm asking you because an Elder can. Get them to fund the watch. The road's dark and they're too few.",
+    "It's half pay and bad soup, out there on the road. Would you move to fund the town watch?",
+    "I can't go before the council. You can. Money for the watch, that's all I'd say, and then I'd sit down."
+   ],
+   "done": [
+    "You'd do that? Then I'll tell nobody, and by supper they'll all know.",
+    "Good. I'll be in the square when the crier comes.",
+    "There. That's more than the last one did for us."
+   ],
+   "refused": [
+    "Then I don't know what we raised you for.",
+    "No. Well. I'll know who to thank, when the next bill comes.",
+    "I see. It's different, I suppose, from where you sit."
+   ]
+  },
+  "motion_back": {
+   "yes": "I'll speak for it.",
+   "no": "I'll not meddle in it.",
+   "lines": [
+    "The council has '{title}' before it. A word from you would carry. Will you speak for it?",
+    "They'll vote on '{title}' before the week's out. You could have a quiet word with one of them.",
+    "I want '{title}' to pass, and I'm nobody. You're not. Would you speak up for it?",
+    "You know those people at the hall. '{title}' needs a friend among them."
+   ],
+   "done": [
+    "Then it has a chance. Thank you.",
+    "That's all I wanted. One of them will listen, if it's you.",
+    "Good. I'll sleep better, whichever way it goes."
+   ],
+   "refused": [
+    "Then who will? Never mind. I know. Nobody.",
+    "It would have cost you a word. It'll cost me more.",
+    "I see. I'll hope quietly, then."
+   ]
+  },
+  "watch": {
+   "yes": "I'll stand it.",
+   "no": "Find somebody else.",
+   "title": "A turn for the watch",
+   "objective": "Take a paid guard shift at the road watch's checkpoint before tomorrow night.",
+   "journal": "{name} is short of a man for the road watch and asked you, as Warden, to stand a shift at the checkpoint by tomorrow night.",
+   "lines": [
+    "Warden, I'm a man short at the road watch. Would you stand a shift yourself, by tomorrow night? The others would see it.",
+    "Two of mine are down with a fever. A shift at the checkpoint, before tomorrow's out. I wouldn't ask anyone lower.",
+    "The new ones are jumpy out on the road. If the Warden stood a shift with them by tomorrow night, they'd settle.",
+    "I'll be plain. The checkpoint's thin and I've no one left to send. Would you take a shift there by tomorrow night?"
+   ],
+   "done": [
+    "Thank you, Warden. I'll tell them who's coming. They'll shave.",
+    "Good. The checkpoint, by tomorrow night. The pay's the same as anyone's.",
+    "That's what I hoped you'd say. By tomorrow night, then."
+   ],
+   "refused": [
+    "Understood. I'll stand it twice, then.",
+    "As you say, Warden. I'll tell them it's me again.",
+    "Right. It was only a question."
+   ],
+   "kept": "{name} counted you in at the checkpoint. The watch thinks the better of you.",
+   "kept_note": "You stood the shift you had promised.",
+   "broken": "Nobody stood the shift you promised {name}. The watch covered it, and remembers.",
+   "broken_note": "You said you would stand it, and nobody came."
+  }
+ },
+ "words": {
+  "room_card": "The room is kept at half the price for a {rank} of the realm.",
+  "room_said": "Half, for a {rank}. You keep the road quiet, and that's my trade walking in unhurt."
+ }
+}

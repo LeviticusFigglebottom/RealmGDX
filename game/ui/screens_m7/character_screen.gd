@@ -93,6 +93,7 @@ var _selected_family: String = "blade"
 var _selected_faction: String = ""
 var _error_message: String = ""
 var _status_message: String = ""
+var _hall_word := ""                 # what the hall asks, said on this page when a higher rank is asked for here
 
 var _cached_display_name: String = ""
 var _cached_skills: Array[Dictionary] = []
@@ -312,6 +313,14 @@ func request_promote_rank(faction_id: String = "") -> Dictionary:
 		var err2 := "Select a valid faction to request rank promotion."
 		set_error(err2)
 		return {"ok": false, "error": err2}
+
+	# Cloud X rank: in the walked valley rank is given at the realm's hall, with its oath and dues; the page says where.
+	if _prog.faction_ledger.hall_fn.is_valid():
+		var said: Dictionary = _prog.faction_ledger.hall_fn.call(player_slot, fid)
+		clear_error()
+		_hall_word = String(said.get("text", ""))
+		_render_current_view()
+		return said
 
 	var args := {"faction": fid, "step_all": false}
 	var cmd: GameCommand = _make_command(&"promote_rank", args)
@@ -1013,8 +1022,10 @@ func _render_factions_tab() -> void:
 	_right_box.add_child(_make_small_label(stats_line, "", -1))
 
 	var verbs: Array = sel_f["unlocked_verbs"]
+	var in_valley := _prog != null and _prog.faction_ledger.hall_fn.is_valid()      # the P5 lines below say it in words
 	var v_text := "Unlocked Verbs: " + (", ".join(verbs) if not verbs.is_empty() else "None (reach Initiate)")
-	_right_box.add_child(_make_small_label(v_text, "SubtitleLabel", -2))
+	if not in_valley:
+		_right_box.add_child(_make_small_label(v_text, "SubtitleLabel", -2))
 
 	var next_r: Dictionary = sel_f.get("next_rank", {})
 	if not next_r.is_empty():
@@ -1037,7 +1048,12 @@ func _render_factions_tab() -> void:
 	pbtn.pressed.connect(request_promote_rank.bind(String(sel_f["faction_id"])))
 	act_row.add_child(pbtn)
 
-	if "requisition_supplies" in verbs:
+	if in_valley and _hall_word != "":
+		var hl := _make_small_label(_hall_word, "", -1)
+		hl.name = "HallWord"
+		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_right_box.add_child(hl)
+	if "requisition_supplies" in verbs and not in_valley:      # the realm's bread is drawn at the hall, by hand
 		var ibtn := Button.new()
 		ibtn.name = "InvokeSupplyBtn"
 		ibtn.text = "REQUISITION"

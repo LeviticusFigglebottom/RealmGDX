@@ -138,6 +138,11 @@ var _slots: Dictionary = {}             # player_slot (0..254) -> per-slot isola
 var _next_motion_seq: int = 1
 ## P5: (player_slot, faction_id) -> Array of the standing page's rank-verb lines (set by ValleyRankVerbs).
 var page_lines_provider: Callable = Callable()
+## Cloud X rank, set by ValleyRankVerbs in the walked valley: hall_fn(player_slot, faction_id) -> {text}: rank is given at
+## the realm's hall, with its oath and dues, and this is what a page says instead of giving it; rations_fn(player_slot,
+## faction_id) -> {ok, outcome}: "requisition_supplies" gives the realm's real bread. Unset (a model alone): as before.
+var hall_fn: Callable = Callable()
+var rations_fn: Callable = Callable()
 
 # Cross-cutting faction density knobs (aligned to data/config/schema.json)
 var knob_factions_guilds: String = "normal"
@@ -1154,12 +1159,17 @@ func invoke_rank_verb(player_slot: int, faction_id: String, verb_id: String, arg
 			String(args.get("vote", ""))
 		)
 
+	if verb_id == "requisition_supplies" and rations_fn.is_valid():
+		var got: Dictionary = rations_fn.call(player_slot, faction_id)
+		if not bool(got.get("ok", false)):
+			return {"ok": false, "error": String(got.get("error", "refused")), "verb_id": verb_id, "outcome": String(got.get("outcome", ""))}
+		args = {"outcome": String(got.get("outcome", ""))}
 	var vused: Dictionary = frep["verbs_used"]
 	vused[verb_id] = int(vused.get(verb_id, 0)) + 1
 	var outcome := ""
 	match verb_id:
 		"requisition_supplies":
-			outcome = "Issued 3 days field rations, bandages, and iron whetstone from %s depot." % String((factions[faction_id] as Dictionary)["name"])
+			outcome = String(args["outcome"]) if rations_fn.is_valid() else "Issued 3 days field rations, bandages, and iron whetstone from %s depot." % String((factions[faction_id] as Dictionary)["name"])
 		"call_escort":
 			outcome = "Two sworn outriders assigned to escort Slot %d across province roads." % player_slot
 		"inspect_vault":

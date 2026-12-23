@@ -12,6 +12,7 @@ extends ResidentTalk
 ## Mounted per local slot: `ValleyTalk.of(valley)`; the valley's interact key calls `try_interact` (one-line hook).
 
 const NODE_NAME := "ValleyTalk"
+const E := preload("res://people/people_enums.gd")
 ## The people who post Belorgard's work: the clerk keeps the notice board, the captain the watch's errands, Ser
 ## Aldric the lord's. Each asks the player about the first work on the board.
 const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
@@ -22,6 +23,7 @@ const ACCEPT_LABEL := "I'll take it on."
 
 var host: Node = null
 var _offer: Dictionary = {}          # Person id -> the notice row they asked about this conversation
+var _ask: Dictionary = {}            # cloud X rank: Person id -> what they bring to one they know (ValleyRegard.ask_for)
 ## talk-face: the held resident's pose while they stand facing the player (restored when they go back to work).
 var _held_eid := 0
 var _held_pose: StringName = &""
@@ -70,7 +72,13 @@ func _player_person() -> int:
 		return 0
 	var op := ValleyOpening.of(host).apply_slot(player_slot)
 	var pid := int(op.get("person", 0))
-	return pid if pid != 0 else d.join_slot(player_slot)
+	pid = pid if pid != 0 else d.join_slot(player_slot)
+	var me: Dictionary = (_store().get(&"extra") as Dictionary).get(pid, {})
+	if not me.is_empty():                # cloud X rank: the grammar's own forms of address ("listener.rank") know his rank too
+		var rg := ValleyRegard.of(_session(), player_slot)
+		me["rank"] = 5 if rg == "ruler" else maxi(0, ValleyRegard.BY_RANK.find(rg))
+		me["rank_title"] = ValleyRegard.title(_session(), player_slot)
+	return pid
 
 
 func _residents() -> ValleyResidents:
@@ -189,12 +197,16 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		return out
 	if opening:
 		_offer.erase(npc)
+		_ask.erase(npc)
+		_regard_opening(out, npc)
 		_consequence_line(out, npc)
 		if _is_giver(npc):
 			var n := _hook_quest(npc)
 			if not n.is_empty():
 				_offer[npc] = n
 				_hook_lines(out, npc, n)
+		else:
+			_regard_ask(out, npc)
 	if _resident_key(npc) == "marta_quillfeather" and not String(out.get("outcome", "")).begins_with("room"):
 		out["menu"] = FlagonRoom.with_row(out.get("menu", []))
 	if _offer.has(npc):
@@ -206,10 +218,137 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 				break
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
+	if _ask.has(npc):
+		out["menu"] = _ask_rows(out.get("menu", []), npc)
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
+
+
+# ------------------------------------------------------------------ cloud X rank (ValleyRegard, docs/cloud/x/rank.md)
+
+func _kind_of_speaker(npc: int) -> String:
+	var st := _store()
+	var x: Dictionary = (st.get(&"extra") as Dictionary).get(npc, {})
+	return ValleyRegard.kind_of(String(st.call(&"token", int((st.get(&"persons") as Dictionary)[npc].role))), String(x.get("age_band", "adult")))
+
+
+## What `npc` thinks of this slot's player, -100 to 100.
+func _opinion_of(npc: int) -> int:
+	return int(_store().call(&"opinion", npc, _player_person())) / 10
+
+
+## The greeting said to who the player is, in place of the grammar's: by his regard, the speaker and what they think of
+## him. A stranger, somebody's own family, an open enemy and a guard who has come to take him are greeted as before.
+func _regard_opening(resp: Dictionary, npc: int) -> void:
+	var lines: Array = resp.get("lines", [])
+	var at := -1
+	for i in lines.size():
+		if String((lines[i] as Dictionary).get("kind", "")) == "greet":
+			at = i
+			break
+	var op := _opinion_of(npc)
+	if at < 0 or op <= -70 or _is_family(npc):
+		return
+	var said := ValleyRegard.opening(_session(), player_slot, npc, _kind_of_speaker(npc), op, LineMemory.moment_of(host))
+	if said.is_empty():
+		return
+	var l: Dictionary = (lines[at] as Dictionary).duplicate()
+	l["text"] = String(said["text"])
+	l["regard"] = String(said["regard"])
+	l["news"] = String(said["news"])
+	l.erase("feel")
+	lines[at] = l
+	resp["lines"] = lines
+
+
+func _is_family(npc: int) -> bool:
+	return (int(_store().call(&"bonds", npc, _player_person())) & (E.B_SPOUSE | E.B_KIN | E.B_LOVER)) != 0
+
+
+## One thing this person would not ask of a stranger (ValleyRegard.ask_for): the board's work, a motion for the council,
+## a word for one that lies there, a shift for the watch. Nothing in the journey's first hour, and nothing beside a hook
+## the speaker already has.
+func _regard_ask(resp: Dictionary, npc: int) -> void:
+	var fh := host.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
+	if fh != null and fh.played_min() < int(ValleyFirstHour.rules().get("first_hour_min", 60)):
+		return
+	var lines: Array = resp.get("lines", [])
+	if _is_family(npc) or lines.any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) in ["hook", "arrest"]):
+		return
+	var n := _hook_quest(npc)
+	var a := ValleyRegard.ask_for(_session(), player_slot, npc, _kind_of_speaker(npc), _opinion_of(npc), not n.is_empty())
+	if a.is_empty():
+		return
+	ValleyRankVerbs.of(_session()).note_ask(player_slot)
+	_ask[npc] = a
+	lines.append({"who": npc, "text": String(a["text"]), "kind": "hook"})
+	resp["lines"] = lines
+	if String(a["kind"]) == "board":
+		_offer[npc] = n
+		_hook_lines(resp, npc, n)
+
+
+## The menu with the answers to what they asked, where a giver's "I'll take it on" stands.
+func _ask_rows(menu: Array, npc: int) -> Array:
+	var cfg := ValleyRegard.ask_cfg(String((_ask[npc] as Dictionary)["kind"]))
+	var out: Array = menu.duplicate()
+	var at := out.size()
+	for i in out.size():
+		var id := String((out[i] as Dictionary).get("id", ""))
+		if id == "farewell" or id.begins_with("attitude:"):
+			at = i
+			break
+	if not _offer.has(npc):
+		out.insert(at, {"id": "regard:yes", "label": String(cfg.get("yes", "Yes."))})
+		at += 1
+	out.insert(at, {"id": "regard:no", "label": String(cfg.get("no", "No."))})
+	return out
+
+
+## His answer. Yes does what the hall's card or the journal would (a motion put, a councillor spoken to, a shift
+## promised); no costs some of the asker's good opinion, which greets him next time (sour).
+func _regard_choice(choice: String) -> Dictionary:
+	var npc := talking
+	var a: Dictionary = _ask.get(npc, {})
+	if a.is_empty():
+		return {}
+	_ask.erase(npc)
+	_offer.erase(npc)
+	var s := _session()
+	var rv := ValleyRankVerbs.of(s)
+	var kind := String(a["kind"])
+	var yes := choice == "regard:yes"
+	var lines: Array = []
+	var res: Dictionary = {"ok": not yes}
+	var note := ""
+	if yes:
+		var c := ValleyCouncil.of(s)
+		match kind:
+			"motion_put":
+				res = c.propose(player_slot, String(a["motion"]))
+				note = String(res.get("text", ""))
+			"motion_back":
+				var cid := c.unheard_councillor(player_slot, String(a["motion_id"]))
+				res = c.lobby(player_slot, String(a["motion_id"]), cid) if cid != 0 else {"ok": false}
+				note = String(res.get("text", ""))
+			"watch":
+				res = rv.make_promise(player_slot, npc, _giver_name(npc))
+				note = "Written in your journal: %s" % String(res.get("title", ""))
+	var good := yes and bool(res.get("ok", false))
+	if good or not yes:
+		rv.opinion_moves(player_slot, npc, int(ValleyRegard.rule("yes_opinion_pm" if good else "no_opinion_pm", 0)))
+	lines.append({"who": npc, "text": ValleyRegard.ask_say(s, player_slot, npc, kind, "done" if good else "refused"), "kind": "request"})
+	var hud: Variant = host.get(&"hud")
+	if yes and note != "" and hud != null and is_instance_valid(hud):
+		hud.call(&"show_toast", note)
+	var svc := _service()
+	var pid := _player_person()
+	var c2: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": svc.call(&"_menu", pid, npc, c2, sess), "closed": false,
+		"outcome": "asked:%s:%s" % [kind, "yes" if good else "no"], "accept": res}
 
 
 ## Cloud M part 4 (docs/cloud/m/DEEDS.md): the town talks about what the player's newest deed here did, with
@@ -328,9 +467,13 @@ func _scene_choice(choice: String) -> Dictionary:
 		return _maud_choice(choice)
 	if choice.begins_with(FlagonRoom.ASK) and _resident_key(talking) == "marta_quillfeather":
 		return _room_choice(choice)
+	if choice.begins_with("regard:"): return _regard_choice(choice)  # cloud X rank: his answer to what they asked
 	if choice != "hook:accept":
 		return {}
 	var npc := talking
+	if _ask.has(npc):
+		_ask.erase(npc)
+		ValleyRankVerbs.of(_session()).opinion_moves(player_slot, npc, int(ValleyRegard.rule("yes_opinion_pm", 0)))
 	var s := _session()
 	var svc := _service()
 	var pid := _player_person()
@@ -369,8 +512,8 @@ func _room_choice(choice: String) -> Dictionary:
 		return resp
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var now := ValleyOrientation.visible_minute(host)
-	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID), sf.coin_of(player_slot),
-		FlagonRoom.wake_at(now), FlagonRoom.refusal(s, player_slot, now))
+	var out := FlagonRoom.answer(resp, choice, svc.call(&"_menu", pid, talking, c, sess), sf.room_rate(FlagonRoom.INN_ID, player_slot), sf.coin_of(player_slot),
+		FlagonRoom.wake_at(now), FlagonRoom.refusal(s, player_slot, now), ValleyRegard.room_words(s, player_slot, "room_said"))
 	out["outcome"] = "room"
 	return out
 

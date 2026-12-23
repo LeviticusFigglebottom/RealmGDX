@@ -76,7 +76,7 @@ static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dict
 	var d := {
 		"id": player_id, "name": store.display_name(player_id), "epithet": "the stranger",
 		"fame": clampf(float(p.fame) / 65536.0, 0.0, 1.0), "infamy": clampf(float(p.infamy) / 65536.0, 0.0, 1.0),
-		"rank": 0, "bounty": 0, "background": String(ex.get("background", "nobody")),
+		"rank": int(ex.get("rank", 0)), "rank_title": String(ex.get("rank_title", "")), "bounty": 0, "background": String(ex.get("background", "nobody")),
 		"morph.soot": bool(morph.get("soot", false)), "morph.glow": bool(morph.get("glow", false)),
 		"morph.scars": int(morph.get("scars", 0)), "armed": bool(look.get("armed", false)),
 		"armour": String(look.get("armour", "none")), "bloodied": bool(look.get("bloodied", false)),
