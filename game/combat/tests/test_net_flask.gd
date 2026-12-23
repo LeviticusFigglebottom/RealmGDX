@@ -284,7 +284,10 @@ func _flasks(g: PlayerGear) -> void:
 	var hits: Array = []
 	var on_hit := func(h: Dictionary) -> void: hits.append(h)
 	ce.combat_hit.connect(on_hit)
+	var pace: float = _foe()["move_speed"]
+	_foe()["move_speed"] = 0.0                         # (he stands: a step aside would let the glass by, and it is the glass that is looked at)
 	await _throw(_foe_at)
+	_foe()["move_speed"] = pace
 	await _settle(3)
 	u.check(works.fires.size() == 1, "NF8 it breaks and burns", works.fires.size())
 	u.check(_count("wpn.thrown.flask") == 2 and _heaps().size() == before and lv.valley_gear._flying.is_empty(), "NF8 it is used up", [_count("wpn.thrown.flask"), _heaps().size() - before])
@@ -379,15 +382,15 @@ func _flasks(g: PlayerGear) -> void:
 			roof.global_position = open + Vector3(0.0, 4.0, 0.0)
 			await _settle(2)
 		works.register_projectile_hit({"variant": "oil_flask", "position": open + Vector3(0.0, 0.05, 0.0), "normal": Vector3.UP, "dir": Vector3.DOWN})
-		var n := 0
+		var secs := 0.0                                # (the clock's seconds, not frames: a slow machine shows fewer of them)
 		var seen := {}
-		while not works.fires.is_empty() and n < 600:
+		while not works.fires.is_empty() and secs < 10.0:
 			await process_frame
-			n += 1
-			if n == 60 and not works.fires.is_empty():
+			secs += root.get_process_delta_time()
+			if secs >= 1.0 and seen.is_empty() and not works.fires.is_empty():
 				var f0: Dictionary = works.fires[0]
 				seen = {"open": f0.open_sky, "rain": f0.rain, "tall": (f0.flames[0] as Node3D).scale.y, "light": (f0.light as OmniLight3D).light_energy, "steam": (f0.steam as GPUParticles3D).emitting}
-		last[how] = {"s": n / 60.0, "at_1s": seen, "state": lv.session.weather_sim.weather_state, "bps": lv.session.weather_sim.precipitation_bps}
+		last[how] = {"s": secs, "at_1s": seen, "state": lv.session.weather_sim.weather_state, "bps": lv.session.weather_sim.precipitation_bps}
 	roof.free()
 	lv.session.set_weather_mode("clear")
 	u.check(last.clear.s > 5.0 and last.rain.s < last.clear.s * 0.7, "NF10 rain has it out sooner", last)
