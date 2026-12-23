@@ -190,6 +190,15 @@ func _go() -> void:
 	await _frames(3)
 	var first := _look()
 	u.check(not first.is_empty(), "CG1: the mark is there in the first minute, with nothing pressed", first)
+	# In a window he sees the village first and is then asked how he will go: card and line wait for his answer
+	var until := Time.get_ticks_msec() + 30000
+	while ValleyArrival.is_arriving(v) and Time.get_ticks_msec() < until:
+		await process_frame
+	await _frames(5)
+	if ValleyOrientation.is_asking(v):
+		(ValleyOrientation.of(v).get(&"_choice") as Object).emit_signal(&"chosen", "told")
+	await _frames(10)
+	u.check(not ValleyArrival.is_arriving(v) and not ValleyOrientation.is_asking(v), "CG0: he has arrived and has chosen his way")
 
 	# CG1
 	for sid: String in OrientationLine.step_ids():
