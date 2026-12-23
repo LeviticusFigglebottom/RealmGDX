@@ -95,6 +95,9 @@ var _active_filter: StringName = &"all"
 var _selected_item_id: int = 0
 var _error_message: String = ""
 
+## The walked world's answer (slot) -> bool: is there water near this player (ValleyWater)? Unbound: the page warns anywhere.
+static var water_near_fn: Callable = Callable()
+
 var _cached_items: Array[ItemModel] = []
 var _cached_filtered: Array[ItemModel] = []
 var _cached_commodities: Array[Dictionary] = []
@@ -497,6 +500,8 @@ func refresh() -> void:
 				_cached_commodities.append((c_v as Dictionary).duplicate(true))
 
 		_swim_warning_active = (_cached_equipped_kg > SWIM_WEIGHT_THRESHOLD_KG) or (_cached_total_kg > SWIM_WEIGHT_THRESHOLD_KG)
+		if _swim_warning_active and water_near_fn.is_valid():
+			_swim_warning_active = bool(water_near_fn.call(player_slot))      # said where he could swim, not on dry land
 		_overloaded_active = _cached_load_frac > 1.0 or _cached_total_kg > ItemLedger.CARRY_CAPACITY_KG
 
 	_rebuild_filtered_list()

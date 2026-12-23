@@ -684,6 +684,10 @@ func open_companion_card(lv: Node, cid: String, notice: Dictionary = {}) -> void
 		{"k": _line("card.bond", "Bond"), "v": _line("card." + bond, "%s") % String(perk.get("name", ""))},
 		{"k": _line("card.bond_gives", "What it gives"), "v": String(perk.get("desc", ""))},
 	]
+	var tick_ch: Variant = _session(lv).get(&"chronicle") if _session(lv) != null else null
+	var falls := WarBand.falls_today(bm, int((tick_ch as Object).call(&"get_tick"))) if tick_ch != null else 0
+	if falls > 0:
+		facts.append({"k": _line("card.wounds", "Hurt"), "v": _line("card.wounds_%d" % mini(falls, 2), "")})
 	# Their first words about you wait for something you did (a deed they judged): until then there is nothing to say.
 	var seen := not (m.get("reaction_history", []) as Array).is_empty()
 	var choices: Array = [

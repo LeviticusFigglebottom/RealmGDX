@@ -140,6 +140,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	var ad := ValleyWaterSave.adapter_of(sess) if sess != null else null
 	if ad != null:
 		ad.capture_boats = Callable(self, &"capture_slot")
+	InventoryScreen.water_near_fn = water_near
 	if p_world != world:
 		_clear()
 		world = p_world
@@ -167,7 +168,24 @@ func _clear() -> void:
 	_post_node = null
 
 
+## Cloud X (LOOK_1 no. 4): is there water within WATER_NEAR_M of this player? The pack speaks of swimming only then.
+const WATER_NEAR_M := 20.0
+
+func water_near(slot: int) -> bool:
+	var a := _actor(slot)
+	if a == null or world == null or not is_instance_valid(world):
+		return false
+	var at := a.global_position
+	for r: float in [0.0, WATER_NEAR_M * 0.5, WATER_NEAR_M]:
+		for k in (1 if r == 0.0 else 12):
+			if is_finite(world.query_water_y(at + Vector3(cos(TAU * k / 12.0), 0.0, sin(TAU * k / 12.0)) * r)):
+				return true
+	return false
+
+
 func _exit_tree() -> void:
+	if InventoryScreen.water_near_fn == Callable(self, &"water_near"):
+		InventoryScreen.water_near_fn = Callable()
 	var sess := _session()
 	var ad := ValleyWaterSave.adapter_of(sess) if sess != null else null
 	if ad != null:
