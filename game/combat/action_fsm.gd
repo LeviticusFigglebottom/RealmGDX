@@ -25,7 +25,7 @@ signal state_changed(from: State, to: State)
 
 enum State { IDLE, WINDUP, ACTIVE, RECOVER, BLOCK, DODGE, SHOVE, HITSTUN, STAGGER, DEAD, DOWNED, YIELDED }
 
-const LIE_AT := 0.78          # the moment of the knockdown clip at which the body lies (rig_style_defaults: kd_down)
+const LAID_OUT_T := 2.0       # struck down for this long or longer: flat on his back (clip `laid_out`), not sat down
 const HOLD_T := 0.22          # held longer than this: a heavy (movesets.heavy_mods.hold_threshold)
 const MAX_CHARGE := 1.1       # a heavy fires by itself after this long held
 const COMBO_AT := 0.45        # fraction of the recover after which the next attack may start
@@ -329,6 +329,8 @@ func stagger(t := 0.85) -> void:
 	heavy = false
 	# A long stagger (a knockdown) plays the fall-and-rise clip when the style has one (combat-anim).
 	clip = &"knockdown" if t >= RigCombatMotion.KNOCKDOWN_T and style.clips.has(&"knockdown") else &"stagger"
+	if t >= LAID_OUT_T and style.clips.has(&"laid_out"):
+		clip = &"laid_out"
 	clip_t = 0.0
 	stagger_len = t
 	_enter(State.STAGGER)
@@ -462,11 +464,12 @@ func tick(dt: float) -> void:
 				_end_clip()
 				_enter(State.IDLE)
 		State.STAGGER:
-			# The stagger clip plays at a rate that fits the stagger's length. A fall takes the time a fall takes: what a
-			# knockdown lasts longer than its clip, he lies there.
+			# The stagger clip plays at a rate that fits the stagger's length. A fall takes the time a fall takes: what it
+			# lasts longer than its clip, he lies there.
 			var full := float(style.clip(clip).get("length", 0.85))
-			if clip == &"knockdown" and stagger_len > full:
-				clip_t = state_t if state_t < LIE_AT else maxf(LIE_AT, state_t - (stagger_len - full))
+			var lie := float(style.clip(clip).get("lie", 0.0))
+			if lie > 0.0 and stagger_len > full:
+				clip_t = state_t if state_t < lie else maxf(lie, state_t - (stagger_len - full))
 			else:
 				clip_t += dt * full / maxf(stagger_len, 0.05)
 			if state_t >= stagger_len:

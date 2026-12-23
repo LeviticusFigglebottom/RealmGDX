@@ -438,6 +438,8 @@ func evaluate(dt: float) -> Dictionary:
 	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
 	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
 	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
+	if fsm != null and fsm.state == ActionFSM.State.STAGGER and fsm.clip == &"laid_out":
+		standing = 0.0                     # flat on his back
 	_step_legs(p, dead)
 	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 if plant_on else 0.0)
 	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))

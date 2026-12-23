@@ -304,64 +304,69 @@ func _saddle(lv: LivingValley) -> void:
 	_ok("SADDLE", "a man stands in it", not man.is_empty())
 	dpos = man["pos"]
 	_man = man
-	hb.place(Vector3(field.x - RUN_M, 0.0, lane_z), PI * 0.5)
-	await _seconds(1.0)
-	Input.action_press(&"move_forward")
-	var st0 := hb.stamina
-	Input.action_press(&"sprint")
-	var charges0 := vs.charges
-	var strikes0 := vs.strikes
-	t = 0.0
-	var peak := 0.0
-	var a_touch := INF
 	var measure := func(_slot: int, _res: Dictionary) -> void:
 		var row := {"feet": _man["pos"], "radius": 0.45, "height": 1.7, "node": _man.get("actor")}
 		_touch = float(MeleeContact.blade_gap(lv.player_actor.weapon_segment(), row, MeleeContact.boxes_of(row))[0])
 	vs.struck.connect(measure)
-	while t < 20.0 and vs.strikes == strikes0:
-		dpos = man["pos"]
-		# Past him a metre off, on his right hand.
-		var aim := Vector2(dpos.x + 3.0, dpos.z - 0.85)
-		_look(lv, aim - Vector2(hb.global_position.x, hb.global_position.z))
-		await _seconds(0.05)
-		t += 0.05
-		peak = maxf(peak, hb.speed)
-		var to := Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z)
-		if _film_name == "" and to.length() < 14.0:
-			_film_at(dpos, "lance")
-		if to.length() < 9.0 or int(t * 20.0) % 8 == 0:
-			_trace(lv, hb, "charge")
-		if to.length() < 5.5 and to.x > 0.6:
-			Input.action_press(&"attack")
-			await _frames(2)
-			Input.action_release(&"attack")
-			await _frames(1)
-	_release_keys()
+	var charges0 := vs.charges
+	var st0 := hb.stamina
+	var peak := await _gallop_at(lv, vs, hb, man)
+	var wind := _wind
 	var stood: Vector3 = man["pos"]
-	var clear := INF                     # from her body to him, and to where he stood (planted: not thrown aside)
-	var clear_there := INF
-	var down := false
 	var body := man.get("actor") as EncounterActor
-	a_touch = _touch
+	var clear := INF                     # from her body to him, and to where he stood (planted: not thrown aside)
+	var track: Array[Vector3] = []       # the line she ran
+	_film_him = body                     # (the lens stays with the fallen man)
+	_film_at(man["pos"], "fallen")
+	var down := false
+	var a_touch := _touch
 	for _i in 90:
 		await _frames(1)
 		var f := hb.forward()
 		var ends := [hb.global_position - f * HorseBody.BODY_HALF, hb.global_position + f * HorseBody.BODY_HALF]
 		var him: Vector3 = man["pos"]
 		clear = minf(clear, _flat(Geometry3D.get_closest_point_to_segment(Vector3(him.x, ends[0].y, him.z), ends[0], ends[1]), him))
-		clear_there = minf(clear_there, _flat(Geometry3D.get_closest_point_to_segment(Vector3(stood.x, ends[0].y, stood.z), ends[0], ends[1]), stood))
-		down = down or (body.fsm.clip == &"knockdown" and body.fsm.clip_t >= ActionFSM.LIE_AT)
+		track.append(ends[0])
+		track.append(ends[1])
+		down = down or (body.fsm.clip == &"laid_out" and body.fsm.clip_t >= 0.7)
 	_ok("LANCE", "the blow throws him down", down)
-	_ok("LANCE", "and out of her way: she passes him", clear > 0.75, "%.2f m from her middle line to him" % clear)
-	_ok("LANCE", "planted: where he stood she would have run him through", clear_there < 0.75, "%.2f m" % clear_there)
+	_ok("LANCE", "horse and man are never in one another", clear > 0.75, "%.2f m from her middle line to him" % clear)
+	var lies: Vector3 = man["pos"]
+	var off := INF
+	var off_there := INF
+	for q in track:
+		off = minf(off, _flat(q, lies))
+		off_there = minf(off_there, _flat(q, stood))
+	_ok("LANCE", "he lies well clear of the line she ran", off > LIES_CLEAR_M, "%.2f m" % off)
+	_ok("LANCE", "planted: where he stood he would not have", off_there < LIES_CLEAR_M, "%.2f m" % off_there)
 	await _seconds(2.0)
+	_film_him = lv.player_actor
+	_film_at(hb.global_position, "")
 	_ok("LANCE", "and he gets up again", body.fsm.state != ActionFSM.State.STAGGER and bool(man["alive"]))
 	print("    (charge: peak %.1f m/s, run-up %.1f m)" % [peak, float(vs.run_up.get(slot, 0.0))])
 	_ok("SADDLE", "a gallop's run-up with the spear couches a lance that strikes him", vs.charges > charges0 and String(vs.last_strike.get("kind", "")) == "lance"
 		and bool(vs.last_strike.get("hit", false)) and float(vs.last_strike.get("damage_mult", 0.0)) > 1.5, str(vs.last_strike))
 	_ok("SADDLE", "its point is in him when it strikes", a_touch < 0.12, "%.2f m from his body" % a_touch)
-	_ok("SADDLE", "the charge costs her stamina; the rider stays up", hb.stamina < st0 and vm.is_mounted(slot), "%.1f -> %.1f" % [st0, hb.stamina])
+	_ok("SADDLE", "the charge costs her stamina; the rider stays up", wind < st0 and vm.is_mounted(slot), "%.1f -> %.1f" % [st0, wind])
 	var lance_dmg := float(vs.last_strike.get("damage", 0.0))
+	# The same again at a man with a bandit's health: that is the end of him, and he lies out of her way too.
+	await _seconds(1.5)
+	man["max_hp"] = 80.0                 # (left alone he recovers to his full health while she rides out)
+	man["hp"] = 80.0
+	body.vitals.max_hp = 80.0
+	body.vitals.hp = 80.0
+	man["pos"] = stood
+	body.global_position = stood
+	hb.stamina = st0
+	await _gallop_at(lv, vs, hb, man)
+	_film_him = body
+	_film_at(stood, "slain")
+	await _seconds(3.0)
+	var rests: Vector3 = man["pos"]
+	_ok("LANCE", "one with a bandit's health does not get up again", not bool(man["alive"]) and body.fsm.is_down(), "health %.0f" % float(man["hp"]))
+	_ok("LANCE", "and he too is thrown out of her way", _flat(rests, stood) > 0.45, "%.2f m" % _flat(rests, stood))
+	_film_him = lv.player_actor
+	_film_at(dpos, "")
 	# Turn her to the straw man at a walk and strike: a swing from the saddle, with the spear and with a sword.
 	await _seconds(1.5)
 	_film_at(dpos, "")
@@ -586,9 +591,45 @@ func _film_at(dpos: Vector3, name: String) -> void:
 
 var _lane_z := 0.0
 var _man := {}                     # the man in the lane
+var _wind := 0.0                   # her stamina as the last charge struck
 var _t := 0.0                     # (members: a lambda has only copies of its function's own)
 var _hit := false
 var _touch := INF                 # how far the steel was from the straw man as the last blow was told
+
+
+## From RUN_M west of him at the gallop, a metre off on his right hand, the attack pressed as she comes to him. Her greatest speed;
+## `_touch` is how far the point was from him as it struck.
+func _gallop_at(lv: LivingValley, vs: ValleySaddle, hb: HorseBody, man: Dictionary) -> float:
+	_man = man
+	var dpos: Vector3 = man["pos"]
+	hb.place(Vector3(dpos.x - RUN_M, 0.0, dpos.z), PI * 0.5)
+	await _seconds(1.0)
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	var strikes0 := vs.strikes
+	var t := 0.0
+	var peak := 0.0
+	while t < 20.0 and vs.strikes == strikes0:
+		dpos = man["pos"]
+		# Past him a metre off, on his right hand.
+		var aim := Vector2(dpos.x + 3.0, dpos.z - 0.85)
+		_look(lv, aim - Vector2(hb.global_position.x, hb.global_position.z))
+		await _seconds(0.05)
+		t += 0.05
+		peak = maxf(peak, hb.speed)
+		var to := Vector2(dpos.x - hb.global_position.x, dpos.z - hb.global_position.z)
+		if _film_name == "" and to.length() < 14.0:
+			_film_at(dpos, "lance")
+		if to.length() < 9.0 or int(t * 20.0) % 8 == 0:
+			_trace(lv, hb, "charge")
+		if to.length() < 5.5 and to.x > 0.6:
+			Input.action_press(&"attack")
+			await _frames(2)
+			Input.action_release(&"attack")
+			await _frames(1)
+	_release_keys()
+	_wind = hb.stamina
+	return peak
 
 
 ## Rides by the straw man with him on the rider's `side` (- right, + left) and strikes as he comes alongside; round again if she missed.
@@ -647,6 +688,7 @@ func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+const LIES_CLEAR_M := 1.25           # her half breadth and his, and room to see between them
 const RUN_M := 32.0
 ## Open, even, dry ground to gallop on, RUN_M west of the place to twelve metres east of it, the nearest to `near`.
 func _meadow(lv: LivingValley, near: Vector2) -> Vector2:

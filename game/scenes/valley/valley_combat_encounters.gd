@@ -1777,7 +1777,7 @@ func nudge_target(id: String, delta: Vector3) -> void:
 ## taller than THROWN_MAX_M): he reels.
 const THROWN_MAX_M := 2.2
 const THROWN_REEL_S := 1.2
-func throw_down(id: String, way: Vector3, metres: float, secs := 2.4) -> bool:
+func throw_down(id: String, way: Vector3, metres: float, secs := 2.9) -> bool:
 	var t: Dictionary = _targets_by_id.get(id, {})
 	if t.is_empty() or String(t.get("kind", "")) == "dummy" or String(t.get("state", "")) in ["yielded", "parted"]:
 		return false
