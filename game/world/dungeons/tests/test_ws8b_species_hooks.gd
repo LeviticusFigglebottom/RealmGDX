@@ -223,7 +223,7 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- S4d he leaves while she comes, twice
 	var kept: Array[WeakRef] = []
-	var orphans: Array[int] = []
+	var strays: Array[int] = []
 	var again := true
 	for visit in 3:                             # (the first fills what is kept for good; the next two must add nothing)
 		var bv := Rig.bestiary(holder, main)
@@ -246,10 +246,10 @@ func _run() -> void:
 		holder.remove_child(bv)
 		bv.free()
 		await process_frame
-		orphans.append(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
+		strays.append(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
 	var alive := kept.filter(func(w: WeakRef) -> bool: return w.get_ref() != null).size()
-	_ok("S4d", again and alive == 0 and orphans[1] == orphans[0] and orphans[2] == orphans[1], "Her shadow goes with the place when he leaves while she comes, and is there anew at the next visit",
-		"%d of 3 visits showed it, %d still alive, orphans %s" % [kept.size(), alive, str(orphans)])
+	_ok("S4d", again and alive == 0 and strays[1] == strays[0] and strays[2] == strays[1], "Her shadow goes with the place when he leaves while she comes, and is there anew at the next visit",
+		"%d of 3 visits showed it, %d still alive, orphans %s" % [kept.size(), alive, str(strays)])
 
 	# ---------------------------------------------------------------- S5b a bite that misses leaves no venom, one that lands does
 	for lands: bool in [false, true]:
