@@ -6,7 +6,7 @@ extends "res://tests/wild/test_wild_scenic_reach.gd"
 ##   ST2  on foot by day: found from farther than a cairn would be, reached, its prompt, its card, an act that changes something
 ##   ST3  in the saddle: he rides up to it, gets down by E, and has its prompt
 ##   ST4  by night: reached and read
-##   ST7  from the road itself, looking up the gap: made out and found without leaving it, when it lies within its sight
+##   ST7  from the road itself (within 16 m along it), looking up the gap: made out and found without leaving it, when it lies within its sight
 ##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
 ##   ST8  a horse gets up to three in four of them; where the planner found no straight way for her in the whole land, he walks the last of it
 ##   ST6  no SCRIPT ERROR, never through the floor
@@ -172,6 +172,18 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 			await p.frames(1)
 		p.look_at(at)
 		await p.frames(90)
+		# He is walking the road: a bank beside it hides a thing from one step and not from the next.
+		var along := (Vector2(at.x, at.z) - road).normalized().orthogonal()
+		for k: float in [8.0, -8.0, 16.0, -16.0]:
+			if found.has(id):
+				break
+			var step := road + along * k
+			if not v.world.ground_live_at(step.x, step.y):
+				continue
+			LJ.stand(v, Vector3(step.x, v.world.ground_y_at(step.x, step.y), step.y), at)
+			await p.frames(5)
+			p.look_at(at)
+			await p.frames(60)
 		_gate("ST7 " + f, found.has(id), "made out from the road, %.0f m off" % far, str(pl.sees(v, at, ScenicStand.seen_m("sc:" + f), ScenicStand.tall_m("sc:" + f))))
 		if not found.has(id):                           # what stands between: the land, or a thing
 			var eye := v.player_actor.global_position + Vector3(0, 1.6, 0)
