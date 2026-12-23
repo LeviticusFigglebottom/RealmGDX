@@ -52,6 +52,7 @@ func _greet() -> Array:
 		await p.key(KEY_E)
 		await p.frames(6)
 		if ValleyTalk.of(p.v).is_open():
+			print("  greets %s: %s" % [key, ValleyTalk.of(p.v).last_response.get("lines", []).map(func(l: Dictionary) -> String: return String(l.get("kind", "")))])
 			for l: Dictionary in ValleyTalk.of(p.v).last_response.get("lines", []):
 				if String(l.get("kind", "")) == "pleas":
 					out.append([key, l["text"]])

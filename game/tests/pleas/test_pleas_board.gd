@@ -8,6 +8,7 @@ extends SceneTree
 ##   PN3  the same seed draws the same work of the town's; saved and read back it stands; a save with the old `ends_state` loads
 ##   PN4  the town's own work: a good from the stall, handed in: paid once, in the Chronicle's stock, "completed"
 ##   PN5  PLANTED: a board that lets everything through, and a town that asks for nothing: both are caught
+##   PN6  a robbed caravan of the Chronicle's is posted on the days a cart for the town is on the road, and on no other
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_board.gd      (about two minutes)
 
 const SEEDS := [1, 2, 3, 7, 11, 13, 21, 34, 42, 55]
@@ -33,6 +34,7 @@ func _initialize() -> void:
 	var t0 := Time.get_ticks_msec()
 	_first_evenings()
 	_planted()
+	_late_wagons()
 	print("PLEAS BOARD: %d/%d passed in %d s" % [_checks - _failed, _checks, (Time.get_ticks_msec() - t0) / 1000])
 	quit(1 if _failed > 0 else 0)
 
@@ -216,4 +218,20 @@ func _planted() -> void:
 	bare.errands = AsksNothing.new(s)
 	var f2 := _faults(s, bare, bare.errand_book().open_for(0))
 	_ok("PN5", not rows.is_empty() and not f1.is_empty() and f2.has("the board is empty"), "planted: an errand without an end, and an empty board, are both caught", [rows.size(), f1, f2])
+	s.release()
+
+
+func _late_wagons() -> void:
+	var s := _world("old_empire", 6)
+	var home := AwayTown.home_of(s)
+	var q := {"quest_id": "q_1", "situation_kind": "caravan_missing", "settlement_id": home, "subject_ids": [0]}
+	var seen := {true: 0, false: 0}
+	var wrong: Array = []
+	for day in 120:
+		var cart: bool = (s.chronicle.call(&"view").call(&"get_active_caravans") as Array).any(func(c: Dictionary) -> bool: return int(c["destination"]) == home and String(c["order_token"]) in ["trade", "return"])
+		seen[cart] += 1
+		if s.quest_board.doable(q, home) != cart:
+			wrong.append(day)
+		s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 1440)
+	_ok("PN6", wrong.is_empty() and seen[true] > 0 and seen[false] > 0, "late wagons are asked for only while some can come in", [seen, wrong])
 	s.release()

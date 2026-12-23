@@ -129,6 +129,7 @@ func _run(only: Array) -> void:
 		print("F %s %d %s" % [v.session.preset_name, v.session.world_seed, got])
 		return
 	var ended: Array = []
+	_used.clear()                                        # another world, the same numbers
 	for kind: String in String(only[0]).split(","):
 		if not WAYS.has(kind) or (String(only[0]) in ["feud, one house", "wolves, the den"]):
 			continue
@@ -193,7 +194,8 @@ func _run(only: Array) -> void:
 		_ok("PC6", before == "asked" and String(r3.get("scene", "")) == "threat_wolves" and String(r3.get("end", "")) == "other" and String(st3.get("state_token", "")) == "resolved" and bool(st3.get("player_linked", false)),
 			"the den emptied ends the wolves' notice", [before, r3.get("scene", ""), r3.get("sum", ""), st3.get("state_token", ""), st3.get("why", [])])
 		ended.append(qid3)
-	_ok("PC5", _unposted.values().all(func(c: int) -> bool: return c == 0), "what was not posted had no cart left", _unposted)
+	if not _unposted.is_empty():                         # (the rule itself: test_pleas_board PN6)
+		_ok("PC5", _unposted.values().all(func(c: int) -> bool: return c == 0), "what was not posted had no cart left", _unposted)
 	var last_id: String = ended[-1] if not ended.is_empty() else ""
 	var said := ""
 	for _d in 9:
