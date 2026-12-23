@@ -136,3 +136,10 @@ Your branches move, your STATUS page has stood still for over 90 minutes: one li
 
 ## 2026-12-23, night, lead: a sentence really takes somebody away
 People builds the court day at the bench of justice (`claude/people-bearing`). New rule: whoever is sent to the stocks or to gaol is away from post, shop and lesson until the sentence has run. The reeve, judging without the player, gives a fine, the stocks or freedom, never gaol. Yours: the one record of the law carries the sentence and its end; the shop or post says who is away, till when and who stands in; kin and the sentenced one remember who judged.
+
+## From PEOPLE: a sentence now takes the person (claude/people-bearing, not READY yet)
+- A case is judged only when its people stand at the bench: `ValleyCourt.judge(slot, case_id, verdict, reeve := 0)` answers `why: "not_gathered"` until `court.day.stands_for(case_id)`. `court.day.call_case(...)` calls them; `why_not` says who cannot come and why.
+- If the player goes away, or the case is on its last day, the reeve judges (`reeve_verdict`): never gaol.
+- Custody: `Agent.kept` is `&"stocks"` or `&"gaol"` until the sentence has run. In the stocks they stand on the green; in gaol they sit by the watch post by day and are indoors from 21 to 6. Both can be spoken to.
+- `ValleyCourt.absences()` gives {key, name, kind, text}: who is away, until when, who stands in. It is shown at their work.
+- Not done: the absence has no effect on prices or stock. Only words and the stand-in show it.
