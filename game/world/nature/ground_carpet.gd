@@ -224,6 +224,7 @@ func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if bloom != null and overworld != null:
+		# signal_fit: ok home_ground_material comes with worldgen's join; till then the ground has one material
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty():
@@ -720,6 +721,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	step = CELL / float(n)
 	var design: RegionDesign = region.design if is_instance_valid(region) else null
 	var look: RegionBiomeLook = region.look if is_instance_valid(region) and (not home or _climate) else null
+	# signal_fit: ok home_look comes with worldgen's join; till then home has the temperate look
 	if home and _climate and not is_instance_valid(look) and overworld.has_method(&"home_look"):
 		look = overworld.call(&"home_look")              # the country is closed: Belorgard's climate has a table of its own
 	var ringed := 1 if ring == "near" else (2 if ring == "mid" else 3)
