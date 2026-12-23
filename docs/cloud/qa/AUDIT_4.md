@@ -51,6 +51,7 @@ exist, let a night pass in no time, and speak in degrees and kilojoules. One dee
    is told "There is no room to dismount here." The first session saw the whistled horse stop in the same river and never come again. So she is lost, and only a load brings her back.
    Cause of the refusal: `dismount_spot` takes no place with more than 0.5 m of water. Steps: `game/tests/qa/pt2/pt_horseriver.gd`, `qa2/qa_probe_horsewater.gd`.
    *Corrected 01:36 UTC: the first version said the rider could never get down. That was one try at one spot.*
+   **Cured, 03:10 UTC:** Z's `0ae4f9763`. On `cloud-z-one` 471e85e2f she climbs out by herself and goes on over dry ground; `test_horse_river` passes there. (3db21c6d alone was not enough.)
 2. **Burning the granary must not pay. (W, X)** 60 grain at 3 copper each, burn, sell at 36 falling to 25, pay the fine of 300: purse 1875 -> 2962 in 22 minutes. The stall
    sells any amount at an unmoved price. `qa_probe_grain.gd`, QA_PART=grain.
 3. **Work in the town's houses must take its time. (CT)** "An hour's carrying" +6, "a long cold night" on the tower +8, the pots +4, the sledge +10, the night vigil: all five done

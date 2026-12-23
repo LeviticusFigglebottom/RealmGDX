@@ -3,6 +3,8 @@
 Kept by QA on the lead's order (`SLICE_PLAN.md` sections 4.6 and 5). **A list, not a judgement:** each row is what a lane wrote in its own STATUS file, or QA found, and nobody has written that it was done.
 First made 2026-12-23, 01:38 UTC, from every STATUS file at hub commit `e18e3eee9`, read whole by three readers; QA sampled about a dozen rows against their sources, not all.
 
+Struck since: L-114, L-052 (2026-12-23, 03:10 UTC; the table's counts are those of the first day).
+
 **How to use it**
 - **Lanes:** done, or no longer true? Say so in your STATUS with the row's id ("L-123 done, sha"); QA strikes it. Do not edit here. New things seen and not touched go into your STATUS as before.
 - **Ids stay.** A struck row keeps its number; new rows get new numbers.
@@ -102,7 +104,7 @@ Another 112 may be closed already: last section.
 | L-049 | Three of 12 raised towns and cities hold under three quarters of their tier's least homes (21-23 of 32 on rough deepwood); test_settlement_tiers 15/17 | F | fault | F:261 |
 | L-050 | Raised towns are not reliably denser at the heart (second failing check of test_settlement_tiers): converging lanes crowd out the inner frontage | F | fault | F:262 |
 | L-051 | Two imperial cottages three wide leave under 0.9 m to the double bed (test_house_room). | worldgen | fault | GT3:41 |
-| L-052 | settlement_crowd.gd: _link and the join grid append to a copy, so the townsfolk's street net has no edges. | people, Z | fault | STATUS_QA |
+| L-052 | ~~settlement_crowd.gd: _link and the join grid append to a copy, so the townsfolk's street net has no edges.~~ **Done, e2dfe0e2e, with `copy_write_lint`** | people, Z | fault | STATUS_QA |
 | L-053 | Four kinds of building still have no keeper or purpose: gallows, gibbet, scaffold, aqueduct. | CT | unfinished | CT:15 |
 | L-054 | No country in the ten seeds scanned has three peoples; of 16 v2 seeds only few_large gave two towns and a village of different cultures (three settlements a region). | worldgen? | unfinished | CT:15; CT:146-147 |
 | L-055 | The rules panel refuses culture.count 10: it supports 2 to 8. | worldgen, T? | unfinished | CT:147 |
@@ -179,7 +181,7 @@ Another 112 may be closed already: last section.
 | L-111 | test_walk_smooth red for horse@144 on cloud-ct-work 7e1c3003. | motion | fault | GT:29 |
 | L-112 | Every heavy arm wins 10 of 10 fights, on the base too (212235_weapons-axebase). | weapons | fault | GT3:147 |
 | L-113 | A caster in a pack of loose foes is staggered and gets no spell off in five tries (EF4, EF5 on fix-bare-foes 47e62627). | weapons, creatures? | fault | GT4:8, GT4:78 |
-| L-114 | A horse ridden or whistled into the river below the millpond, (-58, 20), never comes out; the rider cannot get down at some spots. Also on trial-s4b 7e57eec6b. | Z, mounts lane (PC) | fault | AUDIT_4 #1 |
+| L-114 | ~~A horse ridden or whistled into the river below the millpond, (-58, 20), never comes out; the rider cannot get down at some spots. Also on trial-s4b 7e57eec6b.~~ **Done, 0ae4f9763; QA rode her out on `cloud-z-one` 471e85e2f** | Z, mounts lane (PC) | fault | AUDIT_4 #1 |
 | L-115 | Perk verbs and the riposte window in combat are not built. | X, SK? | unfinished | X:178-179 |
 | L-116 | The setting combat.destruction was demoted because nothing breaks voxels live in the valley. | T | unfinished | T:94; T:110 |
 | L-117 | The writing table for magic has no desk model and the alley's pages no bundle. | lead (PC) | unfinished | SK:37; SK:250-251 |
