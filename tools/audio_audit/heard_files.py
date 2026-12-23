@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -24,12 +25,23 @@ HOLE_DB = 12.0
 WIN_S = 0.004
 
 
+def level_of(f: Path) -> float:
+    x = k.read(f)
+    return round(k.lufs(x), 1) if x.size else -200.0
+
+
+def files() -> list[Path]:
+    return sorted(p for d in ("amb", "music", "sfx") for p in (AUDIO / d).iterdir() if p.suffix in (".mp3", ".ogg", ".wav"))
+
+
 def levels() -> dict:
-    out = {}
-    for f in sorted(p for d in ("amb", "music", "sfx") for p in (AUDIO / d).iterdir() if p.suffix in (".mp3", ".ogg", ".wav")):
-        x = k.read(f)
-        out[f.name] = round(k.lufs(x), 1) if x.size else -200.0
-    return out
+    with ProcessPoolExecutor() as pool:
+        return {f.name: v for f, v in zip(files(), pool.map(level_of, files(), chunksize=16))}
+
+
+def unlisted(known: dict) -> list[str]:
+    """Shipped sounds HeardGauge has no loudness for: it would guess, and a low bed comes out 14 dB too loud."""
+    return [f.name for f in files() if f.name not in known]
 
 
 def joint(x: np.ndarray, rate: float, at_s: float) -> dict:
