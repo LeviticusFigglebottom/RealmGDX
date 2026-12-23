@@ -225,10 +225,20 @@ func _worldline(lv: LivingValley) -> void:
 
 
 func _card_nav(lv: LivingValley, label: String, open_pad: bool) -> bool:
-	if open_pad:
-		await _pad(JOY_BUTTON_X)
-	else:
-		await _key(KEY_E)
+	# Somebody who steps into the way has the key first (ValleyKeyGate's rule): a farewell, a step back to the spot, again.
+	var at := lv.player_actor.global_position
+	for _t in 6:
+		if open_pad:
+			await _pad(JOY_BUTTON_X)
+		else:
+			await _key(KEY_E)
+		var talk := ValleyTalk.of(lv)
+		if not talk.is_open():
+			break
+		talk.close()
+		await create_timer(1.5).timeout
+		_stand(lv, at.x, at.z)
+		await _settle(2)
 	var card: Control = lv.hud_orchestrator.interaction_card
 	var open := lv.hud_orchestrator.is_interaction_card_open()
 	u.check(open, "%s: %s opens the card" % [label, "X" if open_pad else "E"])
@@ -283,6 +293,9 @@ func _cards(lv: LivingValley) -> void:
 			break
 		await _pad(JOY_BUTTON_DPAD_DOWN)
 	u.check(_focus() != null and String(_focus().get_meta(&"choice_id", "")) == "steal", "stall: the d-pad reaches the theft", _fname())
+	# Whether somebody looks just then hangs on where the townsfolk stand (test_crime_seen, test_fix_crime judge that); this
+	# suite needs the watch's card, so here the theft is seen.
+	dl.store.knobs["player.crime_witnesses"] = "omniscient"
 	var thefts_before := s.deeds.log.filter(func(r): return String(r.kind) == "Theft").size()
 	await _pad(JOY_BUTTON_A)
 	await _settle(2)

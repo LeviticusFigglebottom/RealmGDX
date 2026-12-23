@@ -196,8 +196,11 @@ func _first_evening() -> void:
 		await p.close_all()
 		await p.frames(40)
 	var out_of_doors := not v.world.landscape.in_tavern(v.player_actor.global_position)
-	_gate("ZA4", talked and out_of_doors and _step() == "welcome", "a word with Marta in the street does not meet 'Go into the Flagon ...'",
-		"%s, talked %s ('%s'), step %s, goal '%s'" % [p.clock(), talked, said, _step(), _goal()])
+	# The night went by while he waited for her, and the line passes the evening's steps then (playtest 2, "the first day's
+	# card never sticks"): so it is asked whether her word in the street was counted, not which step stands.
+	var counted := LineT.of(v.session).count(v.local_slot, "welcome", "welcomed")
+	_gate("ZA4", talked and out_of_doors and counted == 0, "a word with Marta in the street does not meet 'Go into the Flagon ...'",
+		"%s, talked %s ('%s'), counted %d, step %s, goal '%s'" % [p.clock(), talked, said, counted, _step(), _goal()])
 	await p.close_all()
 	await _go(door + od * 1.4, door)
 	await p.press(&"interact")

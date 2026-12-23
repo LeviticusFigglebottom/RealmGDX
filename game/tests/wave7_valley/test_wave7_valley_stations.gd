@@ -436,27 +436,34 @@ func _run() -> void:
 		"bond=%d->%d" % [bond_before, int(m_after_g.get("bond_milli", 0))]
 	)
 
+	# QA audit 4 item 5: the farrier's button sold shoes for "24 silver" of a purse nobody holds, for a horse nobody rides.
+	# In a journey it is gone (NOT_IN_A_JOURNEY): the card has two buttons, and asking for the shoes changes nothing. The
+	# simulator's own shoeing is still pinned here, on a bare node with no journey bound.
+	var shoes_before := RealmRng.hash_variant(ast.horsemanship_sim.get_slot_state(0))
+	var r_refused := ast.perform_station_action("royal_stables", "fit_winter_calkins", 0)
+	_ok(ast.get_action_button(2) == null and not bool(r_refused.get("ok", true)) and String(r_refused.get("reason_text", "")) != ""
+		and RealmRng.hash_variant(ast.horsemanship_sim.get_slot_state(0)) == shoes_before,
+		"W7-18a No farrier's button that sells what is not there; the card keeps the grooming and the ring", str(r_refused))
+	var bare := ValleyActivityStations.new(4242)
+	bare.build_stations(valley.world, false)
+	var r_bare := bare.perform_station_action("royal_stables", "fit_winter_calkins", 0)
+	var bare_shoes := String(bare.horsemanship_sim.get_mount_state(0).get("shoe_type", ""))
+	bare.free()
 	ast.get_action_button(1).pressed.emit()
-	await _render_frames(1)
-	var r_shoe := ast.get_last_action_receipt()
-	ast.get_action_button(2).pressed.emit()
 	await _render_frames(1)
 	var r_charge := ast.get_last_action_receipt()
 	var m_after_c := ast.horsemanship_sim.get_mount_state(0)
 	var hs_s0 := ast.horsemanship_sim.get_slot_state(0)
-	if String((r_shoe.get("audio_receipt", {}) as Dictionary).get("source", "")) != "disk":
-		disk_audio_ok = false
-	verified_cues.append(String(r_shoe.get("audio_cue", "")))
 	station_receipts["royal_stables"] = {
 		"bond_milli": int(m_after_c.get("bond_milli", 0)),
-		"shoe_type": String(m_after_c.get("shoe_type", "")),
+		"shoe_type": bare_shoes,
 		"charges": int((hs_s0.get("stats", {}) as Dictionary).get("charges_executed", 0)),
 		"shock_kj": int((r_charge.get("sim_result", {}) as Dictionary).get("shock_power_milli_j", 0)) / 1000000,
 	}
 	_ok(
-		bool(r_shoe.get("ok", false)) and bool(r_charge.get("ok", false))
-		and String(m_after_c.get("shoe_type", "")) == "winter_calkin_shoes"
-		and String(r_shoe.get("audio_cue", "")) == "clang_metal"
+		bool(r_bare.get("ok", false)) and bool(r_charge.get("ok", false))
+		and bare_shoes == "winter_calkin_shoes"
+		and String(r_bare.get("audio_cue", "")) == "clang_metal"
 		and int((hs_s0.get("stats", {}) as Dictionary).get("charges_executed", 0)) >= 1
 		and int((r_charge.get("sim_result", {}) as Dictionary).get("shock_power_milli_j", 0)) > 0,
 		"W7-19 Royal Stables Farrier fits Winter Calkin Shoes (clang_metal MP3) & executes Couched Lance Charge",
@@ -603,7 +610,7 @@ func _run() -> void:
 	ast.perform_station_action("sparring_ring", "perfect_parry", 1)
 	ast.perform_station_action("travellers_hearth", "brew_pottage", 1)
 	ast.perform_station_action("guild_strongbox", "disarm_crossbow_trap", 1)
-	ast.perform_station_action("royal_stables", "fit_winter_calkins", 1)
+	ast.perform_station_action("royal_stables", "groom_destrier", 1)      # was the farrier's shoes, no longer sold (W7-18a)
 	ast.perform_station_action("war_council_table", "sound_rally_horn", 1)
 	ast.perform_station_action("hunters_trailhead", "inspect_spoor", 1)
 	var s0_unchanged := (

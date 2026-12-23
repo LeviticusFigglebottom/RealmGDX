@@ -75,6 +75,19 @@ Trap     {id, room String, level int, kind String (data), dc int}
 Mechanic {id, kind "lever_bridge"|"collapse_floor"|"water_level"|"portcullis"|"lift", room String, level int, ...}
 ```
 
+## Plans laid out by hand
+
+A record with a `preset` (an id of the theme's `dungeons/handmade/index.json`) is planned by `SitePreset`
+(docs/cloud/db/HANDMADE.md) into this same format, with four more keys, absent from every generated plan:
+
+```
+preset String                      the document's id
+Room.name String                   the author's name of the room
+Level.entries [room ids]           rooms a link sets a body down in beside `entry` (the walk lint and the clue check
+                                   start from them as well: level 0 may hold the beginning and the end of the way round)
+Level.views [{id, kind "well"|"window", from, to, lo Vector3i, hi Vector3i}]   openings one room is seen through from another
+```
+
 ## Invariants (SiteDungeonLint)
 
 - Every room of every level is reachable from the entrance by walking open, door, bridge and flooded edges, by

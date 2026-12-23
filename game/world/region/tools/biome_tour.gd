@@ -50,7 +50,7 @@ func _run() -> void:
 	_want["water"] = 1                       # region_tour's hook for a list made from the design
 	for k: String in RULES:
 		_sets.append([k, RULES[k]])
-	_sets.append(["biomes.enabled", _group])
+	_sets.append(["biomes.enabled", ["temperate_meadow"] + _group if not _group.has("temperate_meadow") else _group])      # folk must be able to live there
 	for id: String in _group:
 		if OVERLAYS.has(id):                 # laid over a host by a draw: here it is sure to come
 			_sets.append(["biomes.overlay_rate", 4.0])

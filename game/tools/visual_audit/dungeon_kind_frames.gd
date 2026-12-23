@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --path game --script res://tools/visual_audit/dungeon_kind_frames.gd -- out=<dir> [kinds=barrow,cave]
 ##       [seed=4242] [tier=3] [biome=<id>] [level=-1 (each level that has something to show)] [shots=entry,hall,...]
 ##       [hud] [rows (every room of the level)] [perf]
+##       a dungeon laid out by hand by its id: kinds=borrowed_supper,widows_light (docs/cloud/db/HANDMADE.md)
 ##   walk=<s>  instead: the hero walks the level by the move and attack actions (no teleports after the entry), room by
 ##       room toward the deepest, fighting what comes within reach; a frame at each new room, fight and trap.
 ##       kinds=home walks the barrow of slot 0 itself.
@@ -119,9 +120,11 @@ func _kind(kind: String) -> void:
 	var sd := _lv.world.site_dungeons
 	var sid := _sid()
 	var seed := int(_args.get("seed", "4242"))
-	var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = sid, seed = seed, kind = kind,
-		tier = int(_args.get("tier", "3")), biome = String(_args.get("biome", HOME.get(kind, _home_of(kind))))}),
-		DungeonRoster.resolve_knobs({}))
+	var rec := SiteDungeonRecord.from_dict({site_id = sid, seed = seed, kind = kind,
+		tier = int(_args.get("tier", "3")), biome = String(_args.get("biome", HOME.get(kind, _home_of(kind))))})
+	if SitePreset.ids().has(kind):                    # kinds=borrowed_supper: a dungeon laid out by hand (docs/cloud/db/HANDMADE.md)
+		rec["preset"] = kind
+	var plan := SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 	(_lv.session.site_dungeon_roster.plans_by_site_id as Dictionary)[sid] = plan
 	var nl := (plan.levels as Array).size()
 	print("dungeon_frames: %s seed %d levels %d faction %s built by %s eras %d" % [kind, seed, nl, plan.get("faction", ""),
