@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 19:51 UTC, renewed by a script every quarter of an hour)
+(state of 20:06 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -38,7 +38,7 @@
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 64 green, 5 not | test_war_recall.on_5ab9c11b | test_enlist_absent.on_5ab9c11b, test_enlist_fell.on_5ab9c11b, test_enlist_field.on_5ab9c11b, test_enlist_miss.on_5ab9c11b, test_enlist_peace.on_5ab9c11b, test_enlist_serve.on_5ab9c11b, test_enlist_walk.on_5ab9c11b, test_ledger_as_player.on_5ab9c11b, test_service_rules.on_5ab9c11b, test_siege_host.on_5ab9c11b, test_siege_town.on_5ab9c11b, test_small_crown.on_5ab9c11b, test_three_crowns.on_5ab9c11b, test_toll_takers_strike.on_5ab9c11b, test_town_arena.on_5ab9c11b, test_town_bank.on_5ab9c11b, test_town_brew_live.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_crises.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_matter.on_5ab9c11b, test_town_own_card.on_5ab9c11b, test_town_sizes.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_war_brought.on_5ab9c11b, test_war_lose.on_5ab9c11b, test_war_walls.on_5ab9c11b, test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_data.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
+| 1223_155637_one-playtest3_b | claude/pc-playtest3 5ab9c11bf | 69 green, 5 not | test_war_brought.on_5ab9c11b, test_siege_host.on_5ab9c11b, test_siege_town.on_5ab9c11b | test_enlist_absent.on_5ab9c11b, test_enlist_fell.on_5ab9c11b, test_enlist_field.on_5ab9c11b, test_enlist_miss.on_5ab9c11b, test_enlist_peace.on_5ab9c11b, test_enlist_serve.on_5ab9c11b, test_enlist_walk.on_5ab9c11b, test_ledger_as_player.on_5ab9c11b, test_service_rules.on_5ab9c11b, test_three_crowns.on_5ab9c11b, test_town_arena.on_5ab9c11b, test_town_bank.on_5ab9c11b, test_town_brew_live.on_5ab9c11b, test_town_credit.on_5ab9c11b, test_town_crises.on_5ab9c11b, test_town_life_journey.on_5ab9c11b, test_town_matter.on_5ab9c11b, test_town_own_card.on_5ab9c11b, test_town_sizes.on_5ab9c11b, test_town_work_time.on_5ab9c11b, test_wild_country_data.on_5ab9c11b, test_wild_country_encounters.on_5ab9c11b, test_wild_country_nests.on_5ab9c11b, test_wild_country_places.on_5ab9c11b, test_wild_encounter_save.on_5ab9c11b, test_wild_nests.on_5ab9c11b, test_wild_places_change.on_5ab9c11b, test_wild_places_data.on_5ab9c11b, test_wild_places_journey.on_5ab9c11b, test_wild_places_reach.on_5ab9c11b, test_wild_road_party.on_5ab9c11b, test_wild_scenic.on_5ab9c11b |
 | 1223_161446_motion | claude/prod-motion-swim-one f133c89ee | 25 green, 4 not | - | test_config_live_camera.on_78f6c796, test_defeat_frame.on_78f6c796, test_items_valley_live.on_78f6c796, test_shipped_cache_fresh.on_78f6c796, test_sleep_frame.on_78f6c796, test_strike_window.on_78f6c796, test_tight_camera.on_78f6c796 |
 | 1223_162523_worldgen | claude/prod-worldgen-water 4a4ee9105 | 1 green, 0 not | - | test_great_water_plant_dry.on_43174f3a, test_great_water_plant_mountain.on_43174f3a, test_great_water_plant_puddle.on_43174f3a, test_great_water_seeds_4.on_43174f3a |
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 4 green, 2 not | - | test_n_water_rules.on_78f6c796 |
@@ -47,8 +47,8 @@
 | 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 4 green, 0 not | - | test_region_far.on_3229fadb, test_region_sweep.on_3229fadb |
 | 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 2 green, 0 not | - | test_biome_flora.on_3229fadb, test_every_place_stands.on_3229fadb, test_every_place_stands_b.on_3229fadb, test_home_land_climate.on_3229fadb |
 | 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 32 green, 1 not | - | test_horse_river, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_valley_mounts, test_valley_saddle |
-| 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 7 green, 0 not | test_beast_hunt | test_biome_fauna, test_db_judge, test_db_judge_live, test_db_site_after, test_dungeon_roost, test_roost_beast, test_site_dungeon_plan |
-| 1223_194009_worldgen | claude/prod-worldgen-home 3229fadb9 | 2 green, 2 not | test_region_pages | test_settlement_planner.on_cc6e5360, test_settlement_planner.on_ecc5410d |
+| 1223_191548_creatures | claude/prod-roost-beast 999af14f6 | 9 green, 0 not | - | test_db_judge, test_db_judge_live, test_db_site_after, test_dungeon_roost, test_roost_beast, test_site_dungeon_plan |
+| 1223_194009_worldgen | claude/prod-worldgen-home 3229fadb9 | 2 green, 7 not | - | test_region_pages.on_trunk_5db69a54 |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
