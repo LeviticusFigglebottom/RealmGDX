@@ -91,16 +91,17 @@ COUNTRY HOLDS: PASS (20/20)
 
 ## Continued by the new GT3 session
 
-# Result 1223_062155_worldgen (part, 5 to come, 14:01 UTC, by GT3)
+# Result 1223_062155_worldgen (part, 1 to come, 14:04 UTC, by GT3)
 - branch: claude/prod-worldgen-near @ f108f742f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-4 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
+5 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | mem_r1_held1 | PASS | 170 | 6.1 | 0 |
 | mem_r1_held3 | PASS | 173 | 6.0 | 0 |
 | mem_r1_held8 | PASS | 172 | 6.1 | 0 |
+| mem_r2_held1 | PASS | 171 | 5.7 | 0 |
 | mem_r2_held8 | PASS | 179 | 6.2 | 0 |
 
 mem_r1_held1:
@@ -152,6 +153,23 @@ G round 1 jump to (287.0, -610.0): live after 1.7 s, 244 frames, longest 15 ms; 
 G    static memory 3668 MB when its ground was in, 4429 at most after that, 3941 when whole
 G    let go after 3.7 s (in), 0 houses grown in that time; whole round about after 26.5 s (whole)
 PEAK_RSS_KB 6400692
+```
+
+mem_r2_held1:
+```
+G round 0 jump to (-72.0, 858.0): live after 2.0 s, 263 frames, longest 205 ms; { "page ready": 906, "block asked for": 906, "block built": 2003 }; its job 249.54 ms by { "ground": 38.311, "water": 0.284, "heights": 2.607, "flora": 193.233, "cover": 0.009, "roadside": 9.49 }
+G    static memory 2203 MB when its ground was in, 4313 at most after that, 4287 when whole
+G    let go after 2.1 s (in), 1 houses grown in that time; whole round about after 37.5 s (whole)
+G round 0 jump to (287.0, -610.0): live after 1.2 s, 163 frames, longest 15 ms; { "page ready": 957, "block asked for": 957, "block built": 1172 }; its job 140.554 ms by { "ground": 17.349, "water": 0.458, "heights": 2.655, "flora": 112.462, "cover": 0.011, "roadside": 0.067 }
+G    static memory 3124 MB when its ground was in, 4178 at most after that, 3959 when whole
+G    let go after 10.6 s (in), 24 houses grown in that time; whole round about after 33.7 s (whole)
+G round 1 jump to (-72.0, 858.0): live after 1.0 s, 139 frames, longest 15 ms; { "page ready": 799, "block asked for": 799, "block built": 1033 }; its job 232.329 ms by { "ground": 41.139, "water": 0.139, "heights": 2.539, "flora": 179.048, "cover": 0.008, "roadside": 8.468 }
+G    static memory 3097 MB when its ground was in, 4945 at most after that, 4933 when whole
+G    let go after 1.1 s (in), 0 houses grown in that time; whole round about after 29.8 s (whole)
+G round 1 jump to (287.0, -610.0): live after 1.6 s, 217 frames, longest 16 ms; { "page ready": 863, "block asked for": 863, "block built": 1561 }; its job 100.095 ms by { "ground": 16.447, "water": 0.112, "heights": 1.981, "flora": 80.551, "cover": 0.008, "roadside": 0.049 }
+G    static memory 3883 MB when its ground was in, 4429 at most after that, 4025 when whole
+G    let go after 3.1 s (in), 0 houses grown in that time; whole round about after 26.0 s (whole)
+PEAK_RSS_KB 6008564
 ```
 
 mem_r2_held8:
