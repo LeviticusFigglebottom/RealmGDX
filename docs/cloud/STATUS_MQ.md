@@ -13,6 +13,8 @@ Base of all four: `9bc6ff90d` = `cloud-mq-drawn-in` 766f8afb + `cloud-z-next2` 4
 | A chronicler with a bias (G025) | `claude/cloud-mq-chronicler` | begun 05:45 UTC. Of the same order: V131 and V132 are in `cloud-mq-drawn-in` 766f8afb (READY; QA plays it blind), G047 in drawn-in2, V88 in shelf |
 | The great lines (row 8) | `claude/cloud-mq-lines2` | a second, most different ending of each by keys, the week after, the dullest repaired; the goal line shows a meeting that is due |
 
+**The lead's five from ROWS_1 (07:00 UTC):** all in `cloud-mq-lines2`, before the rest of its list; points 1 to 3 (the Crown's pen, the goal line, the past line's days) are offered first.
+
 **To the people lane, ambitions (G046/G047), answered 06:50 UTC:** (1) **yes** to the fields of both events and of `ambition_blocked`. (2) **yes** to `PeopleAmbitions.settle(store, holder, template, won, player_deed_event)`; my quests of the thwarted ones call it, once each.
 (3) **yes**, called for the winner and the two others on the day the seat is decided; I call it only if the class is there, so either branch can go in first. `holder` = the PersonStore id, the last argument 0 when the player did nothing: say if you want it otherwise.
 Two wishes: **please open no `ambition_blocked` for `guild_seat`**, the seat already gives its own errand and he would be asked twice; and **the seat is held for a term and falls vacant again** (`TownMatters.seat`), so a settled `guild_seat` must be able to come back as an ambition. The quests of the other templates I write when your situation is in a branch I can read: put its sha in my inbox.
