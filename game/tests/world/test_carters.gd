@@ -166,6 +166,14 @@ func _run() -> void:
 	v.atmosphere_rig.set_hour(12.0, true)
 	v.living_clock.flush_jobs()
 	LJ.stand(v, Vector3(4.0, 0.0, -5.0))
+	# The town comes to him once a day (ValleyMatters._may_come): a quarrel of its own today would have the word wait for tomorrow.
+	var tm := TownMatters.of(v.session)
+	tm.cur = {}
+	tm.ev = {}
+	tm.first_day = 1 << 30
+	tm.rest_until = 1 << 30
+	tm.came = {}
+	vm._let_go(v)
 	vm._run_cool = 0.0
 	Engine.time_scale = 4.0
 	for t in 1200:

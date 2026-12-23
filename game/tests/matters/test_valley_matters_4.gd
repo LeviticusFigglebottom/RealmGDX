@@ -237,7 +237,7 @@ func _run_four() -> void:
 	if teller != v.session:
 		teller.release()
 	var lost_found := ValleyMatters.events(v).any(func(e: Dictionary) -> bool: return String(e["id"]) == "caravan_lost")
-	t.day = _day() + 30
+	t.day = maxi(_day(), t.day) + 30
 	var old := ValleyMatters.events(v).filter(func(e: Dictionary) -> bool: return String(e["id"]) != "feast_soon")
 	var want := ["war_goes_on", "peace_made", "new_ruler", "two_claimants", "host_near", "refugees"]
 	_ok("VM35", want.all(func(x: String) -> bool: return found.has(x) and String(found[x]) != "") and not str(found).contains("Hear ye") and not lost_ev.is_empty() and lost_found and old.is_empty(),
