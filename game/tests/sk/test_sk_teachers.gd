@@ -67,7 +67,10 @@ func _run() -> void:
 
 
 static func _slots_in(s: String) -> Array:
-	return RegEx.create_from_string("\\{(\\w+)\\}").search_all(s).map(func(m: RegExMatch) -> String: return m.get_string(1))
+	var out := {}
+	for m: RegExMatch in RegEx.create_from_string("\\{(\\w+)\\}").search_all(s):
+		out[m.get_string(1)] = true
+	return out.keys()
 
 
 ## Every text of `a` that `b` lacks, or fills in other places.
@@ -216,7 +219,7 @@ func _balance() -> void:
 	var best := 0.0
 	for i in int(SkillTeachers.rules()["per_day"]):
 		best += float(xps[xps.size() - 1 - i])
-	_gate("TR5", bad.is_empty() and best / least <= 0.4, "a lesson is a third of a day's doing at most, and slower than doing it", "outside %s; the %d best lessons %.0f xp of the leanest path's day %.0f: %.0f%%" % [bad, int(SkillTeachers.rules()["per_day"]), best, least, best / least * 100.0])
+	_gate("TR5", bad.is_empty() and best / least <= 0.36, "a lesson is a third of a day's doing at most, and slower than doing it", "outside %s; the %d best lessons %.0f xp of the leanest path's day %.0f: %.0f%%" % [bad, int(SkillTeachers.rules()["per_day"]), best, least, best / least * 100.0])
 
 
 func _saves() -> void:
@@ -286,7 +289,7 @@ func _heirs() -> void:
 	var says := func(k: String) -> Array: return SkillTeachers.taught_by(k, alive).map(func(t: Dictionary) -> String: return "%s %d" % [t["row"]["skill"], t["level"]])
 	var before: Array = [says.call("edyth_barrow"), says.call("odile_vane")]
 	var there: Array = [says.call(AwayTown.key_in(4, "edyth_barrow")), says.call(AwayTown.key_in(4, "odile_vane"))]
-	dead = ["edyth_barrow"]
+	dead.append("edyth_barrow")
 	var after: Array = says.call("odile_vane")
 	var still: Array = says.call(AwayTown.key_in(4, "odile_vane"))
 	_gate("TR9", before == [["medicine 75"], []] and there == before and after == ["medicine 45"] and still.is_empty() and says.call("wendel_marsh") == [] and says.call("") == [],

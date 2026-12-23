@@ -1,7 +1,8 @@
 extends "res://tests/sk/test_sk_magic_tutor.gd"
 ## Cloud SK teachers and books, lived (docs/cloud/sk/reach/teachers.md): New Journey by its buttons, then by the keys: E
 ## on a person, the row in their talk, the card's buttons, the pack, F5 and F9. (The hands, the pack and the stall's
-## boards are the tutor test's own.)
+## boards are the tutor test's own.) In this world the realm is at war as he comes, and the smith has marched with the
+## levy: nobody teaches smithing until he is back. The test sends the levy home first, as peace does.
 ## Helps, said here: the purse is filled; the hour is moved on (pass_minutes, the clock every wait uses) until a person is
 ## out of doors; the regard is set where a check is about regard; berries and herbs are put in the pack as gathered; the
 ## mark of a charge is put on the law's record and taken off again; his Lore is 3 before the shelf, 2 to be refused there.
@@ -22,6 +23,7 @@ extends "res://tests/sk/test_sk_magic_tutor.gd"
 const TFault := preload("res://tests/sk/sk_teach_fault.gd")
 
 var b: SkillBook
+var _DBG := OS.get_environment("SK_TEACH_DBG") != ""
 
 
 func _t() -> ValleyTeachers:
@@ -47,6 +49,10 @@ func _run() -> void:
 	b = SkillBook.of(v.session)
 	b.rules = b.rules.duplicate(true)
 	TFault.plant(b.rules)
+	var rw: Object = v.session.get(&"realm_watch")
+	print("INFO away with the levy: %s" % [rw.get(&"absent_keys")])
+	(rw.get(&"absent_keys") as Dictionary).clear()
+	rw.call(&"_apply_absence")
 	var only := OS.get_environment("SK_TEACH_ONLY")      # one part by itself, while working on it (then it cannot pass)
 	for part: String in ["_quiet", "_smith", "_regarded", "_kind", "_all", "_stall_book", "_shelf", "_kept"]:
 		if only == "" or part in only.split(","):
@@ -95,12 +101,22 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 		for side: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 			var at := _where(key)
 			if at == Vector3.INF:
+				if _DBG and side == Vector3.RIGHT:
+					var ag := talk._residents().agent(key)
+					print("DBG %s not out: %s min %d tick %d cards %s modal %s" % [key, [ag.phase, ag.zone, ag.activity] if ag != null else null, ValleyLawLife.of(v).minute_of_day(v), _tick(), LJ.card_ids(v), v._is_any_modal_open()])
 				break
 			await LJ.walk_to(self, v, at + side * 1.1, 0.0)
 			LJ.face(v, _where(key) if _where(key) != Vector3.INF else at)
 			await J.frames(self, 3)
+			var t := v.interact_target()
+			if key != ValleyMounts.MASTER_KEY and String(t.get("key", "")) != key and String(t.get("id", "")) != "needs:healer":
+				if _DBG:
+					print("DBG %s at %s min %d: the key is for '%s'" % [key, at, ValleyLawLife.of(v).minute_of_day(v), v.interact_prompt()])
+				continue
 			await J.press(self, &"interact")
 			await J.frames(self, 3)
+			if _DBG:
+				print("DBG  after: talk %s with '%s' cards %s" % [talk.is_open(), talk._resident_key(talk.talking), LJ.card_ids(v)])
 			var row := ""
 			if talk.is_open() and talk._resident_key(talk.talking) == key:
 				out["met"] = true
@@ -120,8 +136,8 @@ func _ask(key: String, skill: String, tries := 60) -> Dictionary:
 			if talk.is_open():
 				talk.close()
 			if not bool(out["card"]):
-				for id: String in ["leave", "close", "skip"]:
-					LJ.press_card(v, id)
+				if not LJ.card_ids(v).is_empty():
+					await _code(KEY_ESCAPE)
 			await J.frames(self, 2)
 			if bool(out["met"]):
 				return out
@@ -163,7 +179,7 @@ func _smith() -> void:
 	var t0 := _tick()
 	var would := int(b.lesson_would(slot, "smithing", 90, 660.0)["level"])
 	var took := await _click("learn")
-	_gate("TL1", bool(met.card) and String(met.row).contains("Would you show me") and String(price.get("hint", "")).contains("45 coppers") and facts.contains("about %d" % would) and facts.contains("90")
+	_gate("TL1", bool(met.card) and String(met.row).contains("Would you show me") and String(price.get("hint", "")).contains("45 coppers") and facts.contains("about %d" % would) and facts.contains("%d, your own limit" % b.limit(slot, "smithing"))
 		and took and _coin() == 455 and b.level(slot, "smithing") == would and would >= 13 and _tick() - t0 >= 110 and _t().last_line.contains("nail"),
 		"the smith is met on foot, asked by a row in his talk, and teaches for coin and two hours", [met, price, facts, _coin(), b.level(slot, "smithing"), _tick() - t0, _t().last_line])
 
@@ -250,7 +266,13 @@ func _all() -> void:
 			bad.append([sk, met, _spec().get("body", "")])
 		_t().close_card()
 		await J.frames(self, 2)
-	_gate("TL6", bad.is_empty() and trail.size() == 12, "every lesson has its person, met on foot and asked by the key", "wrong %s; %s" % [bad, trail])
+	var heir := func() -> int: return ValleyTeachers._asks(v, "odile_vane").size()
+	var before: int = heir.call()
+	_store().extra[_npc("edyth_barrow")]["away"] = "levy"
+	var while_away: int = heir.call()
+	(_store().extra[_npc("edyth_barrow")] as Dictionary).erase("away")
+	_gate("TL6", bad.is_empty() and trail.size() == 12 and before == 0 and while_away == 1, "every lesson has its person, met on foot and asked by the key; the next one stands in for one the war has called away",
+		"wrong %s; %s; heir %d -> %d" % [bad, trail, before, while_away])
 	b.seed_slot(slot, {"levels": {"stewardship": 50}})
 	var done := await _ask("rowan_ash", "stewardship", 80)
 	b.seed_slot(slot, {"levels": {"stewardship": 5}})

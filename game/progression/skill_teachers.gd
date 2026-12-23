@@ -42,9 +42,9 @@ static func time_words(minutes: int) -> String:
 
 # ------------------------------------------------------------------ who
 
-## What the holder of the post `key` teaches: [{row, level}], in data order. `alive(key) -> bool` says who else of a
-## row still lives: the first one alive teaches it. A town's prefix on the key (AwayTown) stays on the others'.
-static func taught_by(key: String, alive: Callable) -> Array[Dictionary]:
+## What the holder of the post `key` teaches: [{row, level}], in data order. `here(key) -> bool` says who else of a
+## row lives and is in town: the first one who is teaches it. A town's prefix on the key (AwayTown) stays on the others'.
+static func taught_by(key: String, here: Callable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if key == "":
 		return out
@@ -55,7 +55,7 @@ static func taught_by(key: String, alive: Callable) -> Array[Dictionary]:
 			if String(w[0]) == post:
 				out.append({"row": r, "level": int(w[1])})
 				break
-			if bool(alive.call(town + String(w[0]))):
+			if bool(here.call(town + String(w[0]))):
 				break
 	return out
 
@@ -136,6 +136,6 @@ static func book_of(base_id: String) -> String:
 	return String(GearCatalog.thing_row(base_id).get("book", ""))
 
 
-## The books that can be read where they stand in the home `site`.
-static func shelf(site: String) -> Array:
-	return (rules().get("shelves", {}) as Dictionary).get(site, [])
+## The books that can be read where they stand: `at` = "<home>:<piece>".
+static func shelf(at: String) -> Array:
+	return (rules().get("shelves", {}) as Dictionary).get(at, [])

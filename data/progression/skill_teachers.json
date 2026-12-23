@@ -1,6 +1,6 @@
 {
  "schema": "realm-skill-teachers/1",
- "doc": "Cloud SK: who in the walked town teaches a skill, asked in their own talk (game/progression/skill_teachers.gd, game/scenes/valley/sk/valley_teachers.gd; docs/cloud/sk/reach/teachers.md). who: [[resident key, the level they know it to]..], the first one alive teaches; in another town whoever holds the same post. price_cp and per_level_cp x his level is what a lesson costs, times the row of pace [[from regard, mult]..] reached (regard: their opinion of him, -1000..1000); regard: the least a row is taught at. Nobody teaches below refuse_below or while the watch wants him. One lesson a day of one person and per_day in all; a day turns at dawn_hour. xp: practice before his own rate, 0.6 of an hour of doing the thing (skill_trees/bots.json xp_per_hour), so doing it always pays more. favour: gathered goods taken in place of the coin. shelves: a home's books that can be read where they stand (HomeVisits, by the home): book ids of skill_trees/rules.json books.",
+ "doc": "Cloud SK: who in the walked town teaches a skill, asked in their own talk (game/progression/skill_teachers.gd, game/scenes/valley/sk/valley_teachers.gd; docs/cloud/sk/reach/teachers.md). who: [[resident key, the level they know it to]..], the first one alive and not away with the levy teaches; in another town whoever holds the same post. price_cp and per_level_cp x his level is what a lesson costs, times the row of pace [[from regard, mult]..] reached (regard: their opinion of him, -1000..1000); regard: the least a row is taught at. Nobody teaches below refuse_below or while the watch wants him. One lesson a day of one person and per_day in all; a day turns at dawn_hour. xp: practice before his own rate, at most 0.6 of an hour of doing the thing (skill_trees/bots.json xp_per_hour), so doing it always pays more. favour: gathered goods taken in place of the coin. shelves: a home's books that can be read where they stand (HomeVisits, home:piece): book ids of skill_trees/rules.json books.",
  "refuse_below": -120,
  "pace": [
   [-120, 1.5],
@@ -93,7 +93,7 @@
    ],
    "price_cp": 30,
    "minutes": 90,
-   "xp": 840
+   "xp": 660
   },
   {
    "skill": "leadership",
@@ -136,7 +136,7 @@
   }
  ],
  "shelves": {
-  "cottage_n": [
+  "cottage_n:books": [
    "estate_rolls"
   ]
  }

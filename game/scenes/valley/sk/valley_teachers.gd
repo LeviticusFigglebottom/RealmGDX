@@ -38,9 +38,11 @@ static func _store(lv: Node) -> PersonStore:
 
 # ------------------------------------------------------------------ who they are to him
 
-static func _alive(st: PersonStore, key: String) -> bool:
-	var p: Dictionary = st.persons.get(int(st.person_by_key(StringName(key))), {})
-	return not p.is_empty() and (int(p["flags"]) & PersonStore.E.P_ALIVE) != 0
+## Alive, and not gone to the war with the levy (RealmWatch writes `away` on the person).
+static func _here(st: PersonStore, key: String) -> bool:
+	var id := int(st.person_by_key(StringName(key)))
+	var p: Dictionary = st.persons.get(id, {})
+	return not p.is_empty() and (int(p["flags"]) & PersonStore.E.P_ALIVE) != 0 and not (st.extra.get(id, {}) as Dictionary).has("away")
 
 
 ## How `key` stands to this player for a lesson out of `row`, as SkillTeachers.check asks it.
@@ -67,7 +69,7 @@ static func _asks(lv: Node, key: String) -> Array[Dictionary]:
 	var st := _store(lv) if b != null else null
 	if st == null:
 		return out
-	for t: Dictionary in SkillTeachers.taught_by(key, func(k: String) -> bool: return _alive(st, k)):
+	for t: Dictionary in SkillTeachers.taught_by(key, func(k: String) -> bool: return _here(st, k)):
 		var row: Dictionary = t["row"]
 		var skill := String(row["skill"])
 		if float(b.lesson_would(int(lv.get(&"local_slot")), skill, int(t["level"]), float(row["xp"]))["gained"]) > 0.0:
@@ -131,7 +133,7 @@ static func open_lesson(lv: Node, key: String, skill: String) -> void:
 ## {row, level, terms, check} of the lesson the card is about; {} when nobody gives it (any more).
 func _offer(lv: Node) -> Dictionary:
 	var st := _store(lv)
-	for t: Dictionary in SkillTeachers.taught_by(_key, func(k: String) -> bool: return _alive(st, k)):
+	for t: Dictionary in SkillTeachers.taught_by(_key, func(k: String) -> bool: return _here(st, k)):
 		var row: Dictionary = t["row"]
 		if String(row["skill"]) == _skill:
 			var p := _terms(lv, _key, row, int(t["level"]))
@@ -212,11 +214,15 @@ static func open_book(lv: Node, book_id: String, on_shelf := false) -> bool:
 	return true
 
 
-## The first book of the home `site` that he has not read (HomeVisits asks), "" when there is none.
-static func shelf_book(lv: Node, site: String) -> String:
+static func shelf_prompt(book_id: String) -> String:
+	return SkillTeachers.word("book.prompt", {"title": SkillTeachers.word("book.names." + book_id)})
+
+
+## The first book on `shelf` ("<home>:<piece>", HomeVisits asks) that he has not read, "" when there is none.
+static func shelf_book(lv: Node, shelf: String) -> String:
 	var b := _book_of(lv)
 	if b != null and not AwayTown.is_away(lv):
-		for id: String in SkillTeachers.shelf(site):
+		for id: String in SkillTeachers.shelf(shelf):
 			if not String(b.check_book(int(lv.get(&"local_slot")), id)["reason"]) in ["read_before", "unknown"]:
 				return id
 	return ""
