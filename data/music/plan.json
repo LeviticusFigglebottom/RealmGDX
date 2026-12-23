@@ -1,0 +1,5 @@
+{
+ "_doc": "Which pieces are rendered, and how they are written to disk.",
+ "encode": {"rate": 32000, "quality": 0.0, "quality_mono": 1.0},
+ "pieces": ["home"]
+}

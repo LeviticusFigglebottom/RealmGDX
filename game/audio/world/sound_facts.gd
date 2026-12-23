@@ -42,11 +42,21 @@ var danger := 0.0                     # 0..1 what hunts near him, fight or no fi
 var siege := false
 var hearth := false                   # a fire near him
 var paused := false
+# What the music asks for (cloud AU, lane music; read once a second by _read_occasion):
+var people := ""                      # whose settlement it is: the culture's id
+var road_m := 99.0                    # metres to the road's edge, 0 on it
+var holy := 0.0                       # 1 beside a shrine or in a chapel .. 0
+var down := false                     # he lies on the ground
+var vault := false                    # in the Sunken Vault
+var sitting := ""                     # "council" or "court" while he sits in it
+var news := ""                        # the newest notice told to him ("event.Death"), and its number
+var news_seq := -1
 
 var _dirs: Array[Vector3] = []
 var _free: PackedFloat32Array = []
 var _ray := 0
 var _was := Vector3.INF
+var _occasion_in := 0.0
 
 
 func _init(p_slot := 0) -> void:
@@ -92,6 +102,11 @@ func read(lv: Node, dt: float) -> void:
 	_measure()
 	_read_place(lv, below)
 	_read_danger(lv, below)
+	down = actor.has_method(&"is_down") and actor.call(&"is_down") == true
+	_occasion_in -= dt
+	if _occasion_in <= 0.0:
+		_occasion_in = 1.0
+		_read_occasion(lv, below)
 
 
 func _read_time_and_sky(lv: Node, below: bool) -> void:
@@ -208,6 +223,44 @@ func _read_danger(lv: Node, below: bool) -> void:
 	var sg := lv.get_node_or_null(^"ValleySiege")
 	siege = sg != null and bool(sg.call(&"is_besieged"))
 	danger = 1.0 if in_fight else maxf(danger - 0.02, 0.0)      # it takes a while till the birds sing again
+
+
+## Whose place it is, the road, the holy places, what he sits in and what was told him last. Looks up, never makes.
+func _read_occasion(lv: Node, below: bool) -> void:
+	var world := lv.get(&"world") as Object
+	var region: Object = world.get(&"region") if world != null else null
+	var design: Object = region.get(&"design") if region != null else null
+	road_m = 99.0
+	if design != null and not below:
+		road_m = maxf(0.0, (design.call(&"_query_road_info", pos.x, pos.z) as Vector2).x)
+	holy = 0.0
+	if world != null and not below and world.get(&"shrines") is Array:
+		for at: Variant in (world.get(&"shrines") as Array):
+			if at is Vector3:
+				holy = maxf(holy, 1.0 - clampf((pos.distance_to(at as Vector3) - 6.0) / 8.0, 0.0, 1.0))
+	var session := lv.get(&"session") as Object
+	people = ""
+	if town == "home" and session != null and session.has_method(&"settlement_culture"):
+		people = String(session.call(&"settlement_culture", int(session.get(&"active_settlement_id"))))
+	elif town != "":
+		var crowd := SettlementTalk.crowd_of(lv)
+		if crowd != null:
+			for tw: SettlementCrowd.Town in crowd.towns:
+				if tw.live and String(tw.rec.get("id", tw.idx)) == town:
+					people = String(tw.rec.get("culture", "hearthfolk"))
+	sitting = ""
+	if lv.has_meta(ValleyLife.META):
+		var hall := (lv.get_meta(ValleyLife.META) as ValleyLife).provider("factions")
+		if hall != null and hall.call(&"is_card_open") == true:
+			sitting = "council"
+	var court := lv.get_node_or_null(^"ValleyCourt")
+	if court != null and court.call(&"is_card_open") == true:
+		sitting = "court"
+	var feed: Object = session.get(&"notice_feed") as Object if session != null else null
+	if feed != null:
+		var last: Dictionary = feed.call(&"newest", slot)
+		news = String(last.get("entry_key", ""))
+		news_seq = int(last.get("seq", -1))
 
 
 ## What it was read as, for the gauge and the tests.

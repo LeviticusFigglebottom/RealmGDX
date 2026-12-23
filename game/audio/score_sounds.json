@@ -1,0 +1,6 @@
+{
+ "_doc": "The score (tools/music_synth): pieces written in data/music and played by our own instruments. Taken in by score_voice.gd; bars_ms are the bar lines in the file, exits the bars at which a phrase has ended, loop from, to and end are bars.",
+ "sounds": [
+  {"name": "sc_home", "kind": "music", "seconds": 87.57, "prompt": "The Pump on the Green: home, by day: a flute and a fiddle over a lute, in three, warm and unhurried", "category": "score", "covers": ["score:home"], "ext": "ogg", "generator": "tools/music_synth/render.py", "score": {"id": "home", "mode": "D dorian", "meter": "3/4", "beats_a_bar": 3, "lufs": -22, "bars_ms": [80, 2125, 4171, 6216, 8262, 10307, 12353, 14398, 16480, 18525, 20570, 22616, 24697, 26743, 28788, 30834, 32915, 34960, 37006, 39051, 41133, 43178, 45224, 47269, 49350, 51396, 53441, 55487, 57568, 59613, 61659, 63704, 65786, 67831, 69877, 71922, 74003, 76049, 78094, 80237, 82613, 85326], "exits": [8, 12, 16, 20, 24, 28, 32, 36, 41], "marks": [["intro", 0, 4], ["A", 4, 12], ["A2", 12, 20], ["B", 20, 28], ["A3", 28, 36], ["coda", 36, 41]], "layers": []}}
+ ]
+}
