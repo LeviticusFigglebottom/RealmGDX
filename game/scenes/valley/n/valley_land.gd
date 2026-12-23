@@ -849,7 +849,7 @@ func unit_bp(op: StringName, good: StringName, market_id: StringName, mult_bp: i
 ## The settlement a country market (SettlementServices) belongs to.
 func town_of(market_id: StringName) -> int:
 	var m: Dictionary = (_surfaces_bound as ValleySurfaces).market_of(market_id) if _surfaces_bound != null else {}
-	var sid := int(m.get("sid", 0))
+	var sid := int(m.get("settlement", 0))
 	return sid if sid != 0 else RealmRng.hash_string(String(market_id)) & 0x7FFFFFFF
 
 
