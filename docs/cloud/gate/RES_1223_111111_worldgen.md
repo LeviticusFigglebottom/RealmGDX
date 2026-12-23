@@ -1,14 +1,24 @@
-# Result 1223_111111_worldgen (part, 7 to come, 11:21 UTC, by GT3)
+# Result 1223_111111_worldgen (part, 6 to come, 11:23 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 9d396fd33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-0 pass, 4 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_region_lands_seeds_40_large | **red** | 305 | - | 4 |
 | test_region_lands_seeds_40_medium | **red** | 336 | - | 4 |
 | test_region_lands_seeds_40_small | **red** | 294 | - | 4 |
 | test_region_lands_seeds_40_tiny | **red** | 217 | - | 4 |
 | test_region_plan | **red** | 102 | 1.9 | 3 |
+
+test_region_lands_seeds_40_large:
+```
+FAIL the smallest land's whole piece is 0.09 km2 (birch_hills in large temperate seed 34)
+FAIL temperate: a fen in 5 of 27 worlds with a wet side
+FAIL a strange land is a place in its country: 0.50 of it at most (necropolis_plain in large temperate seed 5)
+FAIL no land takes half a country of five lands and more: 0.57 (taiga in large cold seed 15)
+SUMMARY 4 FAILED (200 worlds)
+```
 
 test_region_lands_seeds_40_medium:
 ```
@@ -42,6 +52,51 @@ test_region_plan:
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got fadcdd973f750a582bb1ad560936152ab0ffe24f135fa78d050b633fe7829f19
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got d5f7ba8acea06a03a8e00509073d48a175b1766d9b3aae7a4588fbcb4a7984c8
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e28c1e1
+```
+
+test_region_lands_seeds_40_large, all L, T, W, Q and S lines:
+```
+L large   frozen    lands 4 to 7, mean 5.5; 5 different sets in 40; smallest whole piece 0.13 km2; in every one: ["glacier", "taiga", "temperate_meadow", "tundra"] (1183 ms a world)
+L         { "alpine": 31, "crystal_barrens": 26, "glacier": 40, "taiga": 40, "temperate_meadow": 40, "tundra": 40, "skyshard_reach": 3 }
+L large   cold      lands 8 to 10, mean 9.2; 16 different sets in 40; smallest whole piece 0.13 km2; in every one: ["glacier", "pine_upland", "taiga", "temperate_meadow"] (1503 ms a world)
+L         { "alpine": 38, "crystal_barrens": 26, "fen": 11, "glacier": 40, "highland_moor": 34, "lakeland": 11, "pine_upland": 40, "taiga": 40, "temperate_meadow": 40, "tundra": 39, "birch_hills": 37, "necropolis_plain": 8, "skyshard_reach": 3 }
+L large   temperate lands 9 to 11, mean 9.6; 39 different sets in 40; smallest whole piece 0.09 km2; in every one: ["pine_upland", "temperate_meadow"] (1018 ms a world)
+L         { "alpine": 25, "deepwood": 20, "fungal_forest": 22, "highland_moor": 38, "karst": 34, "lakeland": 2, "mixed_forest": 21, "pine_upland": 40, "temperate_meadow": 40, "witchwood": 6, "birch_hills": 31, "fen": 5, "necropolis_plain": 8, "badlands": 5, "steppe": 26, "crystal_barrens": 10, "blossom_vale": 14, "taiga": 15, "ashlands": 11, "chalk_downs": 9, "skyshard_reach": 3 }
+L large   warm      lands 9 to 11, mean 9.7; 39 different sets in 40; smallest whole piece 0.10 km2; in every one: ["karst", "temperate_meadow"] (851 ms a world)
+L         { "ashlands": 19, "blossom_vale": 14, "deepwood": 5, "fungal_forest": 18, "karst": 40, "laurel_forest": 27, "olive_terraces": 38, "pine_upland": 23, "steppe": 33, "temperate_meadow": 40, "badlands": 21, "cactus_scrub": 11, "desert_dunes": 4, "savanna": 34, "highland_moor": 9, "obsidian_fields": 6, "crystal_barrens": 7, "necropolis_plain": 3, "oasis": 4, "redrock_canyon": 19, "chalk_downs": 5, "mixed_forest": 3, "birch_hills": 2, "skyshard_reach": 3, "jungle": 1 }
+L large   hot       lands 8 to 12, mean 9.7; 34 different sets in 40; smallest whole piece 0.10 km2; in every one: ["karst", "savanna", "temperate_meadow"] (1180 ms a world)
+L         { "ashlands": 12, "fungal_forest": 6, "jungle": 30, "karst": 40, "laurel_forest": 21, "olive_terraces": 35, "redrock_canyon": 35, "savanna": 40, "temperate_meadow": 40, "obsidian_fields": 15, "badlands": 22, "cactus_scrub": 35, "desert_dunes": 30, "crystal_barrens": 8, "oasis": 14, "skyshard_reach": 3 }
+T alpine             frozen 31  cold 38  temperate 25  warm 0  hot 0
+T ashlands           frozen 0  cold 0  temperate 11  warm 19  hot 12
+T badlands           frozen 0  cold 0  temperate 5  warm 21  hot 22
+T birch_hills        frozen 0  cold 37  temperate 31  warm 2  hot 0
+T blossom_vale       frozen 0  cold 0  temperate 14  warm 14  hot 0
+T cactus_scrub       frozen 0  cold 0  temperate 0  warm 11  hot 35
+T chalk_downs        frozen 0  cold 0  temperate 9  warm 5  hot 0
+T crystal_barrens    frozen 26  cold 26  temperate 10  warm 7  hot 8
+T deepwood           frozen 0  cold 0  temperate 20  warm 5  hot 0
+T desert_dunes       frozen 0  cold 0  temperate 0  warm 4  hot 30
+T fen                frozen 0  cold 11  temperate 5  warm 0  hot 0
+T fungal_forest      frozen 0  cold 0  temperate 22  warm 18  hot 6
+T glacier            frozen 40  cold 40  temperate 0  warm 0  hot 0
+T highland_moor      frozen 0  cold 34  temperate 38  warm 9  hot 0
+T jungle             frozen 0  cold 0  temperate 0  warm 1  hot 30
+T karst              frozen 0  cold 0  temperate 34  warm 40  hot 40
+T lakeland           frozen 0  cold 11  temperate 2  warm 0  hot 0
+T laurel_forest      frozen 0  cold 0  temperate 0  warm 27  hot 21
+T mixed_forest       frozen 0  cold 0  temperate 21  warm 3  hot 0
+T necropolis_plain   frozen 0  cold 8  temperate 8  warm 3  hot 0
+T obsidian_fields    frozen 0  cold 0  temperate 0  warm 6  hot 15
+T olive_terraces     frozen 0  cold 0  temperate 0  warm 38  hot 35
+T pine_upland        frozen 0  cold 40  temperate 40  warm 23  hot 0
+T redrock_canyon     frozen 0  cold 0  temperate 0  warm 19  hot 35
+T savanna            frozen 0  cold 0  temperate 0  warm 34  hot 40
+T steppe             frozen 0  cold 0  temperate 26  warm 33  hot 0
+T taiga              frozen 40  cold 40  temperate 15  warm 0  hot 0
+T temperate_meadow   frozen 40  cold 40  temperate 40  warm 40  hot 40
+T tundra             frozen 40  cold 39  temperate 0  warm 0  hot 0
+T witchwood          frozen 0  cold 0  temperate 6  warm 0  hot 0
+W worlds with a wet side [all, fen, lakeland]: { "frozen": [14, 0, 0], "cold": [18, 10, 7], "temperate": [27, 5, 2], "warm": [18, 0, 0], "hot": [11, 0, 0] }
 ```
 
 test_region_lands_seeds_40_medium, all L, T, W, Q and S lines:
