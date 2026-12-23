@@ -38,7 +38,7 @@
  "effects": {
   "heat": "It burns on after it lands, longest in iron. A foe wet with rain or water will not catch.",
   "cold": "It slows. A foe wet with rain or water freezes where he stands.",
-  "charge": "It leaps to whoever stands near, and further in the rain. Iron does not stop it but draws it.",
+  "charge": "It leaps to whoever stands near, and further in the rain. Iron draws it: mail and plate make it worse.",
   "water": "It soaks and shoves, and puts fires out. Wet leather drags at the legs.",
   "earth": "It knocks a foe off balance. Raised as a wall it stops arrows and feet.",
   "rot": "It eats armour and weakens the arm. It takes its share from you as well.",

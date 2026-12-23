@@ -191,7 +191,8 @@ func _clear(a: Vector3, row: Dictionary) -> bool:
 
 ## Is it soaked: by a spell, or by the rain it stands in?
 func is_wet(row: Dictionary) -> bool:
-	return has_status(String(row.id), "wet") or rained_on((row.pos as Vector3) + Vector3(0.0, float(row.h), 0.0))
+	# (a training post is a piece of the world: the look at the sky starts clear of its own wood)
+	return has_status(String(row.id), "wet") or rained_on((row.pos as Vector3) + Vector3(0.0, float(row.h) + (0.6 if String(row.side) == "post" else 0.0), 0.0))
 
 
 ## Does rain fall on a head at `at`? Not below ground, not in a drizzle, not under a roof.
@@ -210,9 +211,9 @@ func rained_on(at: Vector3) -> bool:
 	return _wall(at + Vector3(0.0, 0.15, 0.0), at + Vector3(0.0, float(rule.get("roof_m", 0.0)), 0.0)).is_empty()
 
 
-## What it wears, by the host's own word for the armour: metal carries a charge and holds heat, soft stuff drinks water.
+## What it wears, by the host's own word for the armour: iron holds heat, soft stuff drinks water.
 static func _in_metal(row: Dictionary) -> bool:
-	return String((row.rec as Dictionary).get("armor_type", "")) in (rules().get("metal", []) as Array)
+	return String((row.rec as Dictionary).get("armor_type", "")) in IRON
 
 
 static func _in_soft(rec: Dictionary) -> bool:
@@ -233,11 +234,7 @@ func conducts(target: RigActor, school: String) -> Dictionary:
 		var needs: Variant = (ses as Object).get(&"needs")
 		if is_instance_valid(needs) and needs is NeedsSim:
 			out.wet = bool(out.wet) or float((needs as NeedsSim).state_of(slot).get("wetness", 0.0)) >= float((rules().get("rain", {}) as Dictionary).get("soaked_from", INF))
-		var m9: Variant = (ses as Object).get(&"m9_world")
-		var worn: Variant = (m9 as Object).get(&"armour") if is_instance_valid(m9) and m9 is Object else null
-		if is_instance_valid(worn) and worn is M9ArmourMaterials:
-			var chest: Dictionary = ((worn as M9ArmourMaterials).get_slot_armour(slot).get("pieces", {}) as Dictionary).get("torso", {})
-			out.metal = String(chest.get("construction", "")) in (rules().get("metal_made", []) as Array)
+	out.metal = wears_iron(lv(), slot)
 	for k: String in ["wet", "metal"]:
 		if bool(out[k]):
 			out.hurt *= float(t.get(k, 1.0))
@@ -440,11 +437,12 @@ func _matter_below(ctx: Dictionary, at: Vector3, dir: Vector3) -> void:
 			(host as DungeonBestiary)._spell_matter(at, dir, String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE.get(String(ctx.school), "")), int(ctx.slot))
 
 
-static func _school_of(info: Dictionary) -> String:
+## The school of a bolt's element word ("" for none).
+static func school_of(element: String) -> String:
 	for s: String in ValleySpellCaster.ELEMENT_OF_SUBSTANCE:
-		if String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE[s]) == String(info.get("element", "")):
+		if String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE[s]) == element:
 			return s
-	return String(info["element"]) if not school_rule(String(info.get("element", ""))).is_empty() else ""
+	return element if not school_rule(element).is_empty() else ""
 
 
 ## The body a known bolt's projectile has met, {} for none.
@@ -467,25 +465,21 @@ func _struck(info: Dictionary) -> Dictionary:
 	return best
 
 
-## A known bolt about to deal its projectile's damage: `info` with what water and metal on that body make of it.
+## A known bolt about to deal its projectile's damage: `info` with what water on that body makes of it (iron: on_iron).
 func bolt_meets(info: Dictionary) -> Dictionary:
-	var school := _school_of(info)
+	var school := school_of(String(info.get("element", "")))
 	var row := _struck(info) if school != "" else {}
 	if row.is_empty():
 		return info
-	var rule := school_rule(school)
 	var out := info.duplicate()
-	var k := (float(rule.get("on_wet", 1.0)) if is_wet(row) else 1.0) * (float(rule.get("on_metal", 1.0)) if _in_metal(row) else 1.0)
-	out["damage"] = float(info.get("damage", 22.0)) * k
-	if _in_metal(row) and rule.has("pierce_metal"):
-		out["armor_pierce"] = float(rule.pierce_metal)
+	out["damage"] = float(info.get("damage", 22.0)) * (float(school_rule(school).get("on_wet", 1.0)) if is_wet(row) else 1.0)
 	return out
 
 
 ## A known bolt's projectile struck home (LivingValley._on_player_projectile_impacted): it has dealt its own damage, so
 ## only what the school lays on a body is done here.
 func bolt_landed(slot: int, info: Dictionary) -> void:
-	var school := _school_of(info)
+	var school := school_of(String(info.get("element", "")))
 	if school == "":
 		return
 	var ctx := _ctx(slot, {"substance": school, "form": "bolt", "plain": true})
@@ -509,12 +503,8 @@ func _hit(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: fl
 	(ctx.hit as Dictionary)[String(row.id)] = true
 	var raw := float((rules().get("base", {}) as Dictionary).get(String(ctx.form), 0.0)) * float(ctx.k) * share
 	raw *= float(rule.get("hurt_dead", rule.get("hurt", 0.0))) if _is_dead(row) else float(rule.get("hurt", 0.0))
-	var pierce := float(rule.get("pierce", 0.0))
 	if is_wet(row):
 		raw *= float(rule.get("on_wet", 1.0))
-	if _in_metal(row):
-		raw *= float(rule.get("on_metal", 1.0))
-		pierce = float(rule.get("pierce_metal", pierce))     # what runs through metal is not stopped by it
 	if String(ctx.form) == "bolt" and _caster() != null:
 		raw *= ValleySpellCaster.sk_school_fx(_caster().sk_book(), int(ctx.slot), school, ".bolt_damage_mult", 1.0)
 	if String(row.side) == "friend":
@@ -524,7 +514,8 @@ func _hit(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: fl
 		raw *= ff
 	var source := SRC_HIT if int(ctx.n) == 0 else SRC_SPREAD
 	ctx["n"] = int(ctx.n) + 1
-	var res := _hurt(row, int(ctx.slot), school, raw, dir, at, source, float(rule.get("poise", 0.0)) * share, bool(rule.get("breaks_guard", false)), pierce)
+	var res := _hurt(row, int(ctx.slot), school, raw, dir, at, source, float(rule.get("poise", 0.0)) * share, bool(rule.get("breaks_guard", false)),
+		float(rule.get("pierce", 0.0)))
 	(ctx.log.hits as Array).append(String(row.id))
 	if bool((row.rec as Dictionary).get("alive", false)):
 		_lay(ctx, row, dir)
@@ -545,10 +536,34 @@ func _hurt(row: Dictionary, slot: int, school: String, raw: float, dir: Vector3,
 			rec.lurk = false                     # what clings to the ceiling lets go when it is hurt
 		return (row.host as DungeonBestiary)._damage_occupant(rec, raw, _dtype(rec, school), slot, push, stop, source, poise, at)
 	var a := _actor(slot)
+	var iron := on_iron(school, String((row.rec as Dictionary).get("armor_type", "")))
+	raw *= float(iron.get("mult", 1.0))
+	pierce = maxf(pierce, float(iron.get("pierce", 0.0)))
 	return (row.host as ValleyCombatEncounters)._apply_damage_to_target(row.rec, {
 		"raw_damage": raw, "armor_pierce": pierce, "poise_damage": poise, "guard_break": breaks_guard, "hit_stop_ms": stop,
 		"hit_pos": at, "hit_dir": push, "is_headshot": false, "source": source, "archetype": "spell_staff", "attacker_slot": slot,
 		"attacker_pos": a.global_position if a != null else at - push})
+
+
+## What iron on a body does to a school (charge: it is a road for it, so no plate counts and it bites deeper): {mult,
+## pierce}, or {} for a school iron means nothing to and for a body in anything else. The known bolts ask it as well
+## (ValleyCombatEncounters.register_projectile_hit), and a foe's spell at a hero in iron (FoeCaster.strike).
+const IRON := ["mail", "plate", "scale", "iron"]
+
+static func on_iron(school: String, armour: String) -> Dictionary:
+	var rule := school_rule(school)
+	return {"mult": float(rule["iron"]), "pierce": float(rule.get("iron_pierce", 0.0))} if rule.has("iron") and armour in IRON else {}
+
+
+## Whether a player wears iron on his trunk, by the matter-and-magic armour list, which follows what he has on.
+static func wears_iron(lv: Node, slot: int) -> bool:
+	var s: Variant = lv.get(&"session") if lv != null else null
+	var m9: Variant = (s as Object).get(&"m9_world") if is_instance_valid(s) and s is Object else null
+	var sim := (m9 as Object).get(&"armour") as M9ArmourMaterials if is_instance_valid(m9) and m9 is Object else null
+	if sim == null or not sim.has_slot(slot):
+		return false
+	var trunk: Dictionary = (sim.get_slot_armour(slot).get("pieces", {}) as Dictionary).get("torso", {})
+	return String(trunk.get("gear_id", "")).begins_with("gear.ferrous")
 
 
 ## The damage word of a school as this creature's own data knows it.
@@ -619,21 +634,22 @@ func _leap(ctx: Dictionary, row: Dictionary) -> void:
 		return
 	ctx["leapt"] = true
 	var reach := float(rule.get("leap_wet_m" if is_wet(row) else "leap_m", 0.0))
-	var from := _mid(row)
+	var mid := _mid(row)
 	var best: Dictionary = {}
 	var bd := INF
 	for r: Dictionary in _rows(row.pos, reach):
 		if (ctx.hit as Dictionary).has(r.id) or not (r.side in ["foe", "game", "post"]):
 			continue
 		var d := _flat(r.pos, row.pos)
+		var from := mid + (Vector3(r.pos.x, mid.y, r.pos.z) - mid).normalized() * (float(row.r) + 0.15)   # (from his skin, not from inside him)
 		if d < bd and _clear(from, r):
 			bd = d
 			best = r
 	if best.is_empty():
 		return
 	ctx.log["leapt"] = String(best.id)
-	_show("charge", "bolt", from, _mid(best))
-	_hit(ctx, best, _mid(best) - from, _mid(best), float(rule.get("leap_hurt", 0.0)))
+	_show("charge", "bolt", mid, _mid(best))
+	_hit(ctx, best, _mid(best) - mid, _mid(best), float(rule.get("leap_hurt", 0.0)))
 
 
 ## Fallen bones that wait to rise, within `reach` of a sanctity or heat spell: they do not.

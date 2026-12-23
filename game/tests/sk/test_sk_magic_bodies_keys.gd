@@ -19,20 +19,21 @@ extends SceneTree
 ##   BK14 runes and wards on open ground are saved and loaded with the bridge, their clocks run, they run out
 ##   BK15 an aura pulses about its caster and ends
 ##   BK16 a known bolt lays its school's status and deals nothing twice
+##   BK18 iron draws the storm: ten Storm bolts at a man in mail and at one in leather, the known and a written one
 ##   BK17 two players of two slots in one field: each one's spell leaves his own body, bites him, mends him, is told as
 ##        his, and his ward turns an arrow at the other's body too (the walked valley seats one: test_sk_magic_seat)
-##   BK18 rain is water: under the open sky fire takes no hold, cold freezes and charge leaps far with nobody soaked by a
+##   BK19 rain is water: under the open sky fire takes no hold, cold freezes and charge leaps far with nobody soaked by a
 ##        spell; not under a roof, not in a drizzle, not in fine weather
-##   BK19 metal: charge goes through mail that turns fire, hurts the man in it more, and a burn holds longer in it; soft
+##   BK20 a burn holds longer in iron, storm bites deeper there and fire does not; soft
 ##        stuff stays wet longer and drags
-##   BK20 a foe's spell asks the hero's body the same: charge hurts and jolts more in a wet mail shirt, fire takes no hold on a
+##   BK21 a foe's spell asks the hero's body the same: charge hurts and jolts more in a wet mail shirt, fire takes no hold on a
 ##        soaked one, and a school water and metal say nothing of lands as it was
 ## Planted faults: SK_MAGIC_FAULT=<paths under "bodies" in data/magic/walked.json, comma between> takes those rules out
 ## before the run; the gate named here must then fail: shapes.cone.reach_m BK1, statuses.burning.raw BK2, statuses.frozen.s
 ## BK3, schools.charge.leap_wet_m BK4, schools.water.shove_m BK5, schools.earth.poise BK6, schools.rot.bite_hp BK7,
 ## schools.sanctity.hurt_dead BK8, schools.sanctity.hush_s BK9, shapes.bolt.reach_m BK10, shapes.rune.reach_m BK11,
-## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16, rain.states BK18, schools.charge.on_metal or
-## metal BK19, rain.soaked_from BK20. BK17 fails with SpellField._bind_judge asking the local seat's body alone.
+## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16, rain.states BK19, statuses.burning.metal_lasts
+## or statuses.wet.soft_lasts BK20, rain.soaked_from BK21. BK17 fails with SpellField._bind_judge asking the local seat's body alone.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_bodies_keys.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -213,13 +214,14 @@ func _run() -> void:
 	_saves()
 	_aura()
 	_known_bolt()
+	_iron()
 	_two()
 	await _rain(sess)
 	_metal()
 	_on_him(sess)
 	print("sk_magic_bodies_keys: %d checks, %d failed" % [checks, fails])
 	lv.free()
-	quit(1 if fails > 0 or checks < 20 else 0)
+	quit(1 if fails > 0 or checks < 21 else 0)
 
 
 func _fan() -> void:
@@ -647,6 +649,32 @@ func _known_bolt() -> void:
 		"cast alone %s, leap %.1f, burning %s" % [nothing, _lost(b), field.statuses(String(f.id))])
 
 
+func _iron() -> void:
+	_field()
+	var kits := {"mail": 0.35, "leather": 0.12}
+	# ten of each at each: the known bolt as its projectile reports it, and a written one by the field
+	var hurt := func(element: String, school: String, kit: String, known: bool) -> float:
+		var f := _foe(hero.global_position + Vector3(0.0, 0.0, -5.0), {"armor_type": kit, "armor_dr": kits[kit]})
+		for _i in 10:
+			if known:
+				enc.register_projectile_hit({"position": (f.pos as Vector3) + Vector3(0.0, 1.0, 0.0), "damage": 10.0, "armor_pierce": 0.3,
+					"element": element, "variant": "spell_bolt", "normal": Vector3.BACK})
+			else:
+				field._hurt(SpellField._row(enc, f), 0, school, 10.0, Vector3.FORWARD, (f.pos as Vector3) + Vector3.UP, SpellField.SRC_HIT, 0.0, false, float(SpellField.school_rule(school).get("pierce", 0.0)))
+		var lost := _lost(f)
+		enc._wolves.erase(f)
+		enc._targets_by_id.erase(f.id)
+		return lost
+	var element := String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE["charge"])
+	var fire := String(ValleySpellCaster.ELEMENT_OF_SUBSTANCE["heat"])
+	var k := [hurt.call(element, "charge", "mail", true), hurt.call(element, "charge", "leather", true)]
+	var w := [hurt.call(element, "charge", "mail", false), hurt.call(element, "charge", "leather", false)]
+	var flame := [hurt.call(fire, "heat", "mail", true), hurt.call(fire, "heat", "leather", true)]
+	var was: Array = _without("schools", "charge", "iron", func() -> Array: return [hurt.call(element, "charge", "mail", true), hurt.call(element, "charge", "leather", true)])
+	_gate("BK18", float(k[0]) >= float(k[1]) * 1.33 and float(w[0]) >= float(w[1]) * 1.33 and float(flame[0]) < float(flame[1]) and float(was[0]) < float(was[1]),
+		"Storm hurts a man in mail a third more than one in leather; Flame does not", "ten bolts, mail and leather: the known %s, written %s; Flame %s; planted, without the rule %s" % [k, w, flame, was])
+
+
 func _two() -> void:
 	_field()
 	var br := lv.session.m9_spell_bridge
@@ -730,7 +758,7 @@ func _rain(sess: FakeSession) -> void:
 	var roofed: Array = await under.call("rain", 7000, true)
 	var drizzle: Array = await under.call("rain", 500, false)
 	var dry := [true, false, false]
-	_gate("BK18", fine.slice(0, 3) == dry and rain.slice(0, 3) == [false, true, true] and roofed.slice(0, 3) == dry and drizzle.slice(0, 3) == dry
+	_gate("BK19", fine.slice(0, 3) == dry and rain.slice(0, 3) == [false, true, true] and roofed.slice(0, 3) == dry and drizzle.slice(0, 3) == dry
 		and float(rain[3]) > float(fine[3]) * 1.2, "rain on a body is water on it; a roof keeps it off",
 		"[burns, freezes, leaps 6.5 m, charge hurt] fine %s, rain %s, roofed %s, drizzle %s" % [fine, rain, roofed, drizzle])
 	sky.set_weather_override("clear", null, -1, -1, -1, -99999, 0)
@@ -749,7 +777,7 @@ func _metal() -> void:
 	var h_hide: Array = hurt.call("heat", "leather")
 	var w_mail: Array = hurt.call("water", "mail")
 	var w_hide: Array = hurt.call("water", "leather")
-	_gate("BK19", float(c_mail[0]) > float(c_hide[0]) * 1.25 and absf(float(h_mail[0]) - float(h_hide[0])) < 0.01 and float(h_mail[1]) > float(h_hide[1]) * 1.2
+	_gate("BK20", float(c_mail[0]) > float(c_hide[0]) * 1.25 and absf(float(h_mail[0]) - float(h_hide[0])) < 0.01 and float(h_mail[1]) > float(h_hide[1]) * 1.2
 		and float(w_hide[1]) > float(w_mail[1]) * 1.2 and float(w_hide[2]) < 1.0 and float(w_mail[2]) == 1.0,
 		"iron draws charge and holds heat; leather stays wet and drags",
 		"[hurt, seconds, pace] charge mail %s leather %s; heat mail %s leather %s; water mail %s leather %s" % [c_mail, c_hide, h_mail, h_hide, w_mail, w_hide])
@@ -783,6 +811,6 @@ func _on_him(sess: FakeSession) -> void:
 	var fire: Array = ask.call("heat", 0.0, "")
 	var fire_wet: Array = ask.call("heat", 0.9, "")
 	var hide: Array = ask.call("cold", 0.0, "con.mail")
-	_gate("BK20", float(plain[0]) == 1.0 and float(both[0]) >= 1.45 and float(both[2]) < float(plain[2]) and int(fire[1]) == 1 and int(fire_wet[1]) == 0
+	_gate("BK21", float(plain[0]) == 1.0 and float(both[0]) >= 1.45 and float(both[2]) < float(plain[2]) and int(fire[1]) == 1 and int(fire_wet[1]) == 0
 		and float(fire_wet[0]) < 0.75 and float(hide[0]) == 1.0, "a foe's spell finds the water and the iron on the hero too",
 		"[times hurt, burns, stamina, result] charge %s, wet in mail %s; heat %s, wet %s; cold in mail %s" % [plain, both, fire, fire_wet, hide])
