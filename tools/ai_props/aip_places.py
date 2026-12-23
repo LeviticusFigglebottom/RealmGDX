@@ -748,8 +748,59 @@ def reed_hide():
     return s
 
 
+# ------------------------------------------------------------------ cloud WE: the hitching rail, the hunting post
+
+def hitching_rail():
+    """A hitching rail before a house door: two hewn posts, a rail polished by reins, a ring on each post, the ground
+    before it trodden bare by standing horses. The horse stands on +z with her head over the rail."""
+    s = _place()
+    for x in range(-22, 22):
+        for z in range(-5, 44):
+            edge = min(x + 22, 21 - x, z + 5, 43 - z)
+            if edge > 2 or hash3(x // 2, 0, z // 2, 3) % 3 < edge:
+                s.put(x, 0, z, "earth" if hash3(x // 3, 1, z // 3, 2) % 4 else "earth_d")
+    for x in (-17, 15):
+        s.box(x, 0, 0, x + 1, 17, 1, "wood_d")
+        s.box(x, 18, 0, x + 1, 18, 1, "wood_l")
+        s.box(x, 11, 2, x + 1, 11, 2, "iron")
+        s.box(x, 9, 2, x, 10, 2, "iron")
+        s.box(x + 1, 9, 2, x + 1, 10, 2, "iron")
+    for x in range(-20, 20):
+        s.box(x, 14, 0, x, 15, 1, "wood_l" if -8 < x < 8 else "wood")
+    s.markers = {"use": (22, 0, 4), "horse": (0, 0, 24)}
+    return s
+
+
+def hunting_post():
+    """The post at the edge of a kept hunting ground: a squared oak post, a board under a small roof with a stag's head
+    cut in it and painted, a red band below that anyone may read who cannot read words."""
+    s = _place()
+    for (a, b, d) in disc_cells(6.0):
+        s.put(a, 0, b, "earth" if hash3(a // 2, 0, b // 2, 1) % 3 else "earth_d")
+    s.box(-1, 0, -1, 1, 34, 1, "wood_d")
+    s.box(-2, 6, -2, 2, 8, 2, "red")
+    s.box(-8, 17, 2, 8, 30, 2, "wood_l")
+    s.box(-8, 17, 2, 8, 17, 3, "wood_d")
+    s.box(-8, 30, 2, 8, 30, 3, "wood_d")
+    s.box(-8, 17, 2, -8, 30, 3, "wood_d")
+    s.box(8, 17, 2, 8, 30, 3, "wood_d")
+    for k in range(0, 6):
+        s.box(-10 + k, 31 + k // 2, -1, 10 - k, 31 + k // 2, 5 - k // 2, "thatch_d" if k % 2 else "thatch")
+    s.box(-1, 19, 3, 1, 23, 3, "dark")                 # the stag: muzzle, brow, ears, tines
+    s.box(-2, 23, 3, 2, 24, 3, "dark")
+    for sg in (-1, 1):
+        s.box(sg * 3, 24, 3, sg * 3, 26, 3, "dark")
+        s.box(sg * 5, 26, 3, sg * 5, 28, 3, "dark")
+        s.box(sg * 4, 26, 3, sg * 4, 26, 3, "dark")
+        s.box(sg * 3, 27, 3, sg * 3, 28, 3, "dark")
+        s.put(sg * 3, 23, 3, "dark")
+    s.markers = {"use": (0, 0, 14)}
+    return s
+
+
 def build():
     out = {
+        "hitching_rail": hitching_rail(), "hunting_post": hunting_post(),
         "camp_tent": camp_tent(), "palisade": palisade(), "trebuchet": trebuchet(), "ram_shed": ram_shed(),
         "banner_red": _banner("red", "wine_d", CHEVRON), "banner_blue": _banner("blue", "blue_d", TOWER),
         "banner_grey": _banner("grey", "grey_d", HELM), "rubble": rubble(), "lockup": lockup(),
@@ -766,6 +817,7 @@ SHEETS = [
     ("pl_banners", "Banners: the besiegers, the realm's muster, the free company", ["banner_red", "banner_blue", "banner_grey"]),
     ("pl_town", "Town: lock-up, wanted post, planter, dice, Wade's board", ["lockup", "wanted_post", "planter", "dice_table", "boat_hire"]),
     ("pl_wild_a", "Wild places: cairn, gibbet, altar, barrow, tower", ["waycairn", "gibbet", "altar", "barrow_mouth", "tower_stump"]),
+    ("pl_we", "Hitching rail, hunting post", ["hitching_rail", "hunting_post"]),
     ("pl_wild_b", "Wild places: hut, mine, ring, old spears", ["hut", "mine_mouth", "fairy_ring", "old_spears", "windmill"]),
     ("pl_nests", "Nests and grounds: den, wallow, warren, reeds", ["den", "wallow", "warren", "reed_hide"]),
 ]

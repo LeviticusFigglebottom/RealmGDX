@@ -300,6 +300,7 @@ func open_fence(lv: Node) -> Dictionary:
 		{"id": "fence_sell", "text": "Sell him your stolen goods (%d)" % goods.size(), "enabled": not goods.is_empty(),
 			"hint": ("He offers %s for the lot." % VoiceWords.money(lw.fence_quote(slot))) if not goods.is_empty() else "You carry nothing he would want."},
 	]
+	choices.append_array(ValleyHorseDealings.of(lv).fence_rows(lv, slot))   # cloud WE: a horse that is not his
 	if not owned:
 		choices.append({"id": "buy_disguise", "text": "Buy a hood and coat (%s)" % VoiceWords.money(ValleyLaw.DISGUISE_PRICE_CP), "enabled": true,
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
@@ -381,6 +382,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.take_job(slot)
 				"collect_job":
 					r2 = lw.collect_job(slot)
+				_:
+					if id.begins_with("horse_sell:"):
+						r2 = ValleyHorseDealings.of(lv).fence_sell(lv, slot, id.trim_prefix("horse_sell:"))
 			_say(lv, String(r2.get("line", "")))
 
 

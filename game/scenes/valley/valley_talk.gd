@@ -184,6 +184,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		if opening and _mounts() != null:
 			var lines: Array = out.get("lines", [])
 			lines.append({"who": npc, "text": _mounts().master_greeting(), "kind": "maud"})
+			var warn := ValleyHorseDealings.of(host).maud_warning(host, player_slot)   # cloud WE
+			if warn != "":
+				lines.append({"who": npc, "text": warn, "kind": "maud"})
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
 		return out
@@ -209,6 +212,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
+	out = ValleyHorseDealings.of(host).decorate_talk(host, player_slot, _resident_key(npc), npc, out, opening)  # cloud WE: a horse and whose she is
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
@@ -326,6 +330,7 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
 	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home
+	if choice.begins_with("horse:"): return _horse_choice(choice)  # cloud WE
 	if choice.begins_with("maud:") and _is_maud(talking):
 		return _maud_choice(choice)
 	if choice.begins_with(FlagonRoom.ASK) and _resident_key(talking) == "marta_quillfeather":
@@ -354,6 +359,18 @@ func _scene_choice(choice: String) -> Dictionary:
 	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
 	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
 		"outcome": "accepted" if bool(res.get("ok", false)) else "", "accept": res}
+
+
+## Cloud WE: a horse row (whose horse the player has, or who heard of his own): the answer, and the talk goes on.
+func _horse_choice(choice: String) -> Dictionary:
+	var npc := talking
+	var svc := _service()
+	var pid := _player_person()
+	var ans := ValleyHorseDealings.of(host).talk_answer(host, player_slot, _resident_key(npc), npc, choice)
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": [{"who": npc, "text": String(ans.get("line", "")), "kind": "horse"}],
+		"menu": svc.call(&"_menu", pid, npc, c, sess), "closed": false, "outcome": "horse"}
 
 
 ## Marta's room, asked for in the village: her price and hour, then the night itself.

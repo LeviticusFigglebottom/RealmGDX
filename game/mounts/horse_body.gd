@@ -74,6 +74,10 @@ var gear_drain := 1.0                # lane N water: the gear's multiplier on th
 var gear_turn := 1.0                 # lane N water: the gear's multiplier on how fast she turns
 var rider_speed := 1.0               # cloud SK: the rider's riding.speed_mult (ValleyMounts sets it while ridden)
 var rider_drain := 1.0               # cloud SK: the rider's riding.drain_mult on what a gait costs her
+var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
+var breed_drain := 1.0
+var breed_turn := 1.0
+var laden := 0.0                     # cloud WE: how full her saddlebags are, 0..1 (ValleyHorseDealings)
 var gait := &"halt"
 var sprint_t := 0.0
 var on_road := false
@@ -131,6 +135,11 @@ func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
 	visuals = p_visuals
 	var hd := MountData.horse(p_id)
 	species = String(hd.get("species", "horse"))
+	if hd.has("breed"):
+		var br := HorseStock.breed(p_id)
+		breed_speed = float(br.get("speed", 1.0))
+		breed_drain = float(br.get("drain", 1.0))
+		breed_turn = float(br.get("turn", 1.0))
 	tack = hd.get("tack", []) as Array
 	rig = CreatureRig.new()
 	rig.name = "Horse"
@@ -314,7 +323,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var want := 0.0
 	var want_rate := 0.0
 	var reining := false
-	var max_turn := MountData.turn_rate_at(speed) * gear_turn
+	var max_turn := MountData.turn_rate_at(speed) * gear_turn * breed_turn
 	var pos := global_position
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
@@ -336,7 +345,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
-			want = MountData.gait_speed(g) * gear_speed * rider_speed
+			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
@@ -405,7 +414,10 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 func _stamina(dt: float) -> void:
 	var g := MountData.gait(gait)
 	var drain := float(g.get("drain", 0.0))
-	drain *= gear_drain * rider_drain if drain > 0.0 else 1.0
+	if drain > 0.0:
+		drain *= gear_drain * rider_drain
+		if breed_drain != 1.0 or laden > 0.0:
+			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
 	if stamina <= 0.0:
 		blown = true
