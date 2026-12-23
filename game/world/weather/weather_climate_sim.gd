@@ -1170,6 +1170,18 @@ func _dried(st: String) -> String:
 	return "overcast" if dry_spell and st in ["rain", "storm"] else st
 
 
+## The season on day `d` of this journey's calendar (it may have begun in any season, or keep one for good): lower case.
+## Whoever wants a season asks here, or adds season_shift_days() to the day it reckons with.
+func season_on_day(d: int) -> String:
+	@warning_ignore("integer_division")
+	return SEASONS[_season_at_block(d * 4)].to_lower()
+
+
+## The days a reckoning from the first of spring on day 0 is behind this calendar.
+func season_shift_days() -> int:
+	return posmod(_season_offset, 4) * DAYS_PER_SEASON if knob_seasons else 0
+
+
 ## The land under the open sky whose weather and ground this is (below ground: the one above).
 func surface_land() -> String:
 	return land_id if land_id != "" else biome_id
