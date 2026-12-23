@@ -10,7 +10,7 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
   git add -u -- docs/cloud/gate docs/cloud/STATUS_GT6.md     # what another thread wrote meanwhile would stop the pull
   git diff --cached --quiet || git commit -qm "$m
 
-${GT_ATTRIBUTION:-}
+${GT_ATTRIBUTION:-}"
 
   if git pull -q --rebase origin claude/cloud-hub 2>/tmp/gt6pull.err; then
     git push -q origin claude/cloud-hub 2>/tmp/gt6push.err && { echo "pushed $(git rev-parse --short HEAD)"; exit 0; }
