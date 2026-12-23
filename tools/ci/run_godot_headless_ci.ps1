@@ -156,6 +156,7 @@ $godotSuites = @(
     @{ Name = "test_score_voice"; Script = "res://audio/world/tests/test_score_voice.gd" },
     @{ Name = "test_score_in_inn"; Script = "res://audio/world/tests/test_score_in_inn.gd" },
     @{ Name = "test_score_in_vault"; Script = "res://audio/world/tests/test_score_in_vault.gd" },
+    @{ Name = "test_hero_voice_place"; Script = "res://audio/world/tests/test_hero_voice_place.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
     @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },
