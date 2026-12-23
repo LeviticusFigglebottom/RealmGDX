@@ -132,7 +132,7 @@ func _run() -> void:
 	var a: String = await _click("What is it between you")
 	await p.close_all()
 	await p.idle(1.5)
-	var moved := not _pin("Aldric").is_empty() and p.v.session.quest_log.get_entry(p.v.local_slot, qid)["objective"].contains("Aldric")
+	var moved: bool = not _pin("Aldric").is_empty() and p.v.session.quest_log.get_entry(p.v.local_slot, qid)["objective"].contains("Aldric")
 	await _find("Aldric", "Aldric")
 	var b: String = await _click("What is it between you")
 	await p.close_all()
