@@ -9,15 +9,14 @@ extends SceneTree
 ##   PRR04 a row the player changed wins over the preset's, and only it is kept as his own
 ##   PRR05 saved and continued in a fresh session (another preset, as the title does): the same rules, the same readers
 ##   PRR06 loading an Old Empire over a Dark Age puts the readers back to the defaults
-##   PRR07 a save from before the rules were kept still gets its preset's
-##   PRR08 planted fault: with only the player's rows, as before, the readers of Dark Age and Old Empire are the same
+##   PRR07 a save from before the rules were kept plays on by the rules it had, and is not given the field when saved
+##   (rule by rule: test_preset_rules_by_rule.gd)
 ##
 ##   godot --headless --path game --script res://tests/config_live/test_preset_rules_reach.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
 const JK := preload("res://core/journey_knobs.gd")
 const PRESETS: Array[String] = ["old_empire", "shattered_provinces", "free_cities", "frontier_colonies", "daggerfall_classic", "dark_age"]
-
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
@@ -26,7 +25,7 @@ func _initialize() -> void:
 
 func _boot(preset: String, own := {}) -> ValleySession:
 	var vs := ValleySession.new()
-	var r := vs.boot({"preset": preset, "seed": 11, "jump_in_year": 1, "config_overrides": own})
+	var r := vs.boot({"preset": preset, "seed": 11, "jump_in_year": 8, "config_overrides": own})
 	if not bool(r.get("ok", false)):
 		push_error("boot %s: %s" % [preset, str(r.get("error", ""))])
 	return vs
@@ -81,13 +80,12 @@ func _go() -> void:
 	old_d.erase("own_rules")
 	old_d["preset_name"] = "dark_age"
 	var lr: Dictionary = ad.load_shared_dict(old_d)
-	u.check(bool(lr.get("ok", false)) and back.own_rules.is_empty() and JK.world_rules(back.preset_name, back.own_rules)["factions.cults"] == "many",
-		"PRR07 an older save still gets its preset's rules", [lr, back.preset_name])
-	var fault := _boot("dark_age")
-	fault.game_session.config_overrides = fault.own_rules.duplicate(true)   # the fault: only the player's rows, as before
-	fault.lair_sim = null
-	fault.progression.faction_ledger.apply_knobs({"factions.cults": "normal"})
-	var fr := _read(fault)
-	u.check(fr.pressure == oe.pressure and fr.roads == oe.roads, "PRR08 planted fault: without them Dark Age reads as The Old Empire", [fr, oe])
+	var p_old := OS.get_user_data_dir().path_join("preset_rules_reach_old.rlmsav")
+	var sv_old := back.save_valley(p_old)
+	var old_s := _boot("dark_age")
+	var ld_old := old_s.load_valley(p_old)
+	u.check(bool(lr.get("ok", false)) and bool(sv_old.get("ok", false)) and bool(ld_old.get("ok", false)) and old_s.preset_name == "dark_age"
+		and not old_s.rules_kept and str(_read(old_s)) == str(oe) and not (old_s._valley_adapter.save_shared_dict() as Dictionary).has("own_rules"),
+		"PRR07 an older save plays on by the rules it had", [lr, sv_old.get("error", ""), ld_old.get("error", ""), old_s.preset_name, _read(old_s)])
 	await process_frame
 	quit(u.finish())
