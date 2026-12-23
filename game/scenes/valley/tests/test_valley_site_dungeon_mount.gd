@@ -23,7 +23,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 300000
-const ROWS := 21                 # so many checks a whole run makes: fewer means a script error cut it short
+const ROWS := 22                 # so many checks a whole run makes: fewer means a script error cut it short
 
 var fails := 0
 var passes := 0
@@ -434,6 +434,21 @@ func _region_on() -> void:
 		"SM7 slot 0 is still the Hollowbone Barrow (same root and built dict, no site meta)")
 
 	# SM8: orphans
+	# (The level's own foes come for him while the rows above are tried: for these two they are held, and he stands whole.)
+	var foes2 := lv._dungeon_foes()
+	for r2: Dictionary in foes2.occupants if foes2 != null else []:
+		r2.hold_t = 1e9
+	lv.player_actor.get_up(1.0)
+	lv._downed_t = -1.0
+	lv.player_actor._down()
+	await _frames(3)
+	var lies := lv.player_actor.is_down()
+	lv.action_context_interact()
+	await _frames(3)
+	_ok(foes2 != null and lies and lv._in_dungeon and lv.hud.prompt_text() == "", "SM2 while he lies there the key does nothing, and the HUD shows no words (down %s, words '%s')" % [lies, lv.hud.prompt_text()])
+	lv.player_actor.get_up(1.0)
+	lv._downed_t = -1.0
+	await _frames(3)
 	var prompt_at_entry := lv.interact_prompt()
 	lv.action_context_interact()        # at level 0's entry the key is the way out, before any stair or point in reach
 	await _frames(5)
