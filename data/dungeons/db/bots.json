@@ -27,7 +27,8 @@
    "pick": "wander", "wander_back": 0.2, "peek_dead_ends": 0.0,
    "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0,
    "read_clues": 0.3, "puzzle": ["force", "skip"], "max_puzzle_len": 0, "search": 0.1, "spot_traps": 0.2, "loot": 0.8,
-   "swing_gap_s": 0.45
+   "swing_gap_s": 0.45,
+   "posts": {"creep": 0.1, "pay": 0.3, "round": 0.2, "rest_at": 0.2, "den": 0.5, "riddle": 0.4}
   },
   "steady": {
    "doc": "Plays as most do: reads most tells and blocks them, sometimes parries; goes to the nearest room not seen, binds wounds after a fight, drinks at a third, catches breath before a known fight, goes back up at a tenth with nothing left; reads most clues, solves short puzzles and forces or skips the rest, searches walls that show a tell.",
@@ -35,7 +36,8 @@
    "pick": "nearest", "wander_back": 0.0, "peek_dead_ends": 0.5,
    "drink_at": 0.33, "bind_at": 0.7, "breath": true, "retreat_at": 0.12,
    "read_clues": 0.8, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 6, "search": 0.5, "spot_traps": 0.6, "loot": 1.0,
-   "swing_gap_s": 0.3
+   "swing_gap_s": 0.3,
+   "posts": {"creep": 0.5, "pay": 0.6, "round": 0.6, "rest_at": 0.5, "den": 0.8, "riddle": 0.75}
   },
   "expert": {
    "doc": "Plays as a veteran: reads nearly every tell and parries most (riposte), picks the main way and looks into side rooms from the door, binds early, drinks at two fifths, goes back up rather than die; reads every clue, solves every puzzle by its logic, searches every wall with a tell, sees most plates.",
@@ -43,9 +45,10 @@
    "pick": "main_way", "wander_back": 0.0, "peek_dead_ends": 0.9,
    "drink_at": 0.4, "bind_at": 0.8, "breath": true, "retreat_at": 0.2,
    "read_clues": 1.0, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 99, "search": 0.9, "spot_traps": 0.9, "loot": 1.0,
-   "swing_gap_s": 0.2, "patient": true, "keep_breath": 0.3
+   "swing_gap_s": 0.2, "patient": true, "keep_breath": 0.3,
+   "posts": {"creep": 0.9, "pay": 0.5, "round": 0.9, "rest_at": 0.55, "den": 1.0, "riddle": 0.95}
   },
-  "looker": {"doc": "The steady player who looks round: he stops inside each door, turns to the lights, walks round the room to its far end at an easy pace, stands before its great piece, opens every chest, reads every sign and tries every riddle to the end. His minutes are the ones the size bands are measured by.", "read_tell": 0.7, "parry_share": 0.3, "choose_weapon": 0.6, "dodge_share": 0.2, "react_jitter_s": 0.12, "pick": "nearest", "wander_back": 0.0, "peek_dead_ends": 0.0, "drink_at": 0.33, "bind_at": 0.7, "breath": true, "retreat_at": 0.12, "read_clues": 1.0, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 12, "search": 0.8, "spot_traps": 0.6, "loot": 1.0, "swing_gap_s": 0.3, "look": {"door_s": 2.0, "light_s": 0.8, "lights_a_look": 3, "max_looks": 5, "piece_s": 6.0, "corners": 2, "pace": 0.7, "think_s": 25.0}}
+  "looker": {"doc": "The steady player who looks round: he stops inside each door, turns to the lights, walks round the room to its far end at an easy pace, stands before its great piece, opens every chest, reads every sign and tries every riddle to the end. His minutes are the ones the size bands are measured by.", "read_tell": 0.7, "parry_share": 0.3, "choose_weapon": 0.6, "dodge_share": 0.2, "react_jitter_s": 0.12, "pick": "nearest", "wander_back": 0.0, "peek_dead_ends": 0.0, "drink_at": 0.33, "bind_at": 0.7, "breath": true, "retreat_at": 0.12, "read_clues": 1.0, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 12, "search": 0.8, "spot_traps": 0.6, "loot": 1.0, "swing_gap_s": 0.3, "posts": {"creep": 0.7, "pay": 0.7, "round": 0.8, "rest_at": 0.6, "den": 1.0, "riddle": 0.8}, "look": {"door_s": 2.0, "light_s": 0.8, "lights_a_look": 3, "max_looks": 5, "piece_s": 6.0, "corners": 2, "pace": 0.7, "think_s": 25.0}}
  },
  "duels": {
   "doc": "Every boss fought in its own room by the same hero (game/world/dungeons/db/tests/test_db_boss_duels.gd, docs/cloud/db/BOSSES.md): readers, who know its weakness and heed its tells, each with one answer of their own (parry, dodge, guard; a stroke shown in the unguardable colour is dodged by all three), and a stranger, who reads nothing and never raises his guard. Every reader wins, the stranger loses. tier: the site's tier unless tiers names another for that boss; seconds: how long a won fight may last.",

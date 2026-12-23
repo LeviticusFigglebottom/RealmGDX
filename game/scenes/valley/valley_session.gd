@@ -3610,6 +3610,8 @@ func record_site_dungeon_progress(
 			res = save.set_boss_phase(site_id, String(arg).to_int())
 		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
 			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
+		"post":         # cloud DB: a price paid or pried past, a rest taken, what a den asked settled (SitePostsSave)
+			res = SitePostsSave.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 
@@ -3652,6 +3654,8 @@ func record_site_dungeon_progress(
 	}
 	if res.has("why"):
 		out_sd["why"] = String(res.why)   # cloud DB: why a boss ending was refused
+	if res.has("post"):
+		out_sd["post"] = (res.post as Dictionary).duplicate()   # cloud DB: what was left as a price
 	var sd_loot := SiteLoot.after_progress(self, player_slot, site_id, action, arg, plan, res)   # cloud DB loot (docs/cloud/db/LOOT.md)
 	if not sd_loot.is_empty():
 		out_sd["loot"] = sd_loot

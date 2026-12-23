@@ -95,6 +95,7 @@ var _waits: Dictionary = {}        # riddle point id -> true: looked at, its ans
 var _no_waiting := false            # nothing else is left to do: he forces or skips what waits
 var _first_on := false
 var only_first := false              # the run ends with the first fight (test_db_first_room)
+var decides: DelveBotPosts = null   # what a dungeon asks him to decide (POSTS.md)
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -128,6 +129,7 @@ func _init(p_world: DelveBotWorld, p_site_id: String, p_skill_id: String, p_cfg:
 	for id: String in (cfg.get("kit", {}) as Dictionary).keys():
 		kit[id] = int(cfg.kit[id])
 	out = _blank_result()
+	decides = DelveBotPosts.new(self)
 
 
 func _blank_result() -> Dictionary:
@@ -139,7 +141,7 @@ func _blank_result() -> Dictionary:
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0, puzzles_far = 0, own_used = 0,
 		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
-		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", first_fight = {}, spent = {}, notes = []}
+		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", first_fight = {}, spent = {}, posts = [], notes = []}
 
 
 # ------------------------------------------------------------------ the run
@@ -207,6 +209,9 @@ func _step() -> bool:
 		if hero.is_down():
 			return true
 	_look_next = ""
+	# 0. what the place asks him to decide: a price, a post, a fire, a den's question
+	if decides.step():
+		return true
 	# 1. a usable point in reach of the room he is in (or a room he can reach and knows of)
 	var task := _next_task()
 	if not task.is_empty():
@@ -630,6 +635,8 @@ func _tick_now(dt: float) -> void:
 			if bl.finished and boss_done_at < 0.0:
 				boss_done_at = t
 			bl.step()                             # what its _process does each frame of play: no frame runs in here
+		if decides.live() != null:
+			decides.live().step()
 	var keep := hero.global_position
 	var yaw := hero.face_yaw
 	hero.tick(dt)
@@ -992,7 +999,7 @@ func _next_task() -> Dictionary:
 		if (m.used as Dictionary).has(id):
 			continue
 		var kind := id.split(":", true, 1)[0]
-		if not (kind in ValleySiteDungeons.USABLE) or not reached.has(id):
+		if not (kind in ValleySiteDungeons.USABLE) or not reached.has(id) or decides.asks(id):
 			continue
 		var mp: Dictionary = mps[id]
 		var room := _room_of_point(mp)
@@ -1031,7 +1038,7 @@ func _next_task() -> Dictionary:
 	var b := _best()
 	if b != null:
 		for row: Dictionary in b.get_lock_on_candidates(pslot, false):
-			if not bool(row.get("valid", false)) or bool(row.get("aggro", false)) or _ignored.has(String(row.id)):
+			if not bool(row.get("valid", false)) or bool(row.get("aggro", false)) or _ignored.has(String(row.id)) or decides.lets_sleep(String(row.id)):
 				continue
 			var fr := sd.room_at(slot, row.feet as Vector3)
 			if fr == "" or not (m.visited as Dictionary).has(fr) or not _can_reach(row.feet as Vector3):

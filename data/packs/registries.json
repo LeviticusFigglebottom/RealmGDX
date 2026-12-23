@@ -3123,6 +3123,16 @@
    ]
   },
   {
+   "id": "dungeons.db.posts",
+   "match": "dungeons/db/posts.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.posts_text",
+   "match": "themes/*/dungeons/posts_text.json",
+   "collections": []
+  },
+  {
    "id": "dungeons.db.after_rules",
    "match": "dungeons/db/after_rules.json",
    "collections": []

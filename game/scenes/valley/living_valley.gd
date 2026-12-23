@@ -2833,7 +2833,7 @@ func site_dungeon_prompt() -> String:
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return WAY_OUT_WORDS
-	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, local_slot))
 
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
@@ -2856,7 +2856,7 @@ func site_dungeon_interact() -> bool:
 	var pos := player_actor.global_position
 	if sd.at_mouth(slot, pos):
 		return false                # where the mouth set them down, the key is the way out (B1)
-	var u := sd.nearest_use(slot, pos)
+	var u := sd.nearest_use(slot, pos, local_slot)
 	if u.is_empty():
 		return false
 	if String(u.kind) == "link":
@@ -2870,6 +2870,8 @@ func site_dungeon_interact() -> bool:
 				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
+	if SitePostsLive.after_use(self, slot, String(u.id), res):
+		return true                # cloud DB: a price paid, a crawl, a rest by the fire: said and done there
 	var st: Dictionary = sd.slots[slot]
 	var chest := "%s|%s" % [String(st.site_id), String(u.id)]
 	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)) and SiteLoot.on_reward(self, slot, res):

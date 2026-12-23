@@ -217,6 +217,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	SiteOwn.give(p, seed)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
+	SitePosts.apply(p)   # cloud DB posts: a price, a held room, a fire, what a den asks (POSTS.md)
 	p.digest = digest(p)
 	return p
 

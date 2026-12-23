@@ -862,7 +862,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 
 ## How near this player may come before the body notices him.
 func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
-	return float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+	var base := float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+	return PostHold.wake(self, _rec, _row, base) if _rec.has("asleep") or _rec.has("unaware") or _rec.has("post") else base   # cloud DB: a sleeper, a back turned
 
 
 ## A species' looks as [name, outfits, coat, two-handed], or none.
@@ -1476,6 +1477,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if float(rec.seen_t) >= 0.0:
 		_face(rec, _nearest_pos(rec, rows))
 		return false
+	if rec.has("post") and PostHold.step(self, rec, rows):      # cloud DB: one that keeps a post stands to it, and looses from there
+		return false
 	# (no spitting through a wall: who has one before him goes round it first)
 	var walled := not bool(rec.get("lurk", false)) and wall_between(Vector3(rec.cell), world_to_cell(_nearest_pos(rec, rows)))
 	if not walled and _begin_special(rec, rows):
@@ -1618,6 +1621,8 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 		if s.x >= 0 and _stand_at(Vector3(s) + Vector3(3, 0, 0)).x >= 0 and _stand_at(Vector3(s) - Vector3(3, 0, 0)).x >= 0 \
 				and _stand_at(Vector3(s) + Vector3(0, 0, 3)).x >= 0 and _stand_at(Vector3(s) - Vector3(0, 0, 3)).x >= 0:
 			var next := Vector3(cand.x, float(s.y), cand.z)
+			if _rec.has("post") and not PostHold.may_step(_rec, from, next):
+				continue                         # cloud DB: it does not leave its post
 			if w > DungeonPaths.TIGHT and not paths.room_at(next, w) and (has >= w or (paths.room(next, w) < has
 					and not (way_out.is_finite() and next.distance_squared_to(way_out) < from.distance_squared_to(way_out)))):
 				continue
@@ -2015,6 +2020,8 @@ static func _hook_unless(resolved: Dictionary, kind: String) -> Array:
 ## The wind-up the body is holding now: its special's, or its first attack's.
 func _cur_windup(rec: Dictionary) -> float:
 	if String(rec.special) != "":
+		if rec.has("special_s"):
+			return float(rec["special_s"])       # cloud DB: a holder's bow (PostHold)
 		return maxf(0.05, float(_attack((rec.ai as MonsterAI).species_data, String(rec.special)).get("windup_s", 0.5)))
 	return float(rec.windup_s)
 
@@ -2274,6 +2281,8 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 	if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
 		return
 	match kind:
+		"post_shot":
+			PostHold.loose(self, rec, actor, out)      # cloud DB
 		"drop":
 			# It lets go of the ceiling and lands at the quarry's side, fangs first.
 			var pc := world_to_cell(actor.global_position)
