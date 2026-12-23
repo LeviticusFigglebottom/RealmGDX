@@ -36,6 +36,11 @@ var org := Vector3.ZERO               # added to every vertex: where the piece b
 var turn_y := 0.0                     # ... and how it is turned
 var _k := 0
 var _stream := 0
+var bark_skin := ""                   # what a trunk's bark is marked with near by: "furrow", "plate", "scar" or nothing
+var _bole := false                    # the limb being built is a trunk: _skin() lays its moss, not limb()
+var _rings: Array = []                # the last limb's rings and its sides' colours and normals, for _skin()
+var _side_c := PackedColorArray()
+var _side_n := PackedVector3Array()
 
 
 func set_groups(groups: Dictionary) -> void:
@@ -177,6 +182,9 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 			var q := rad[i] * (1.0 + (VoxelVolume.hash3(s * 13 + i * 5, sd, _stream + 31) - 0.5) * bump)
 			ring.append(pts[i] + (side * cos(a) + up * sin(a)) * q)
 		rings.append(ring)
+	_rings = rings
+	_side_c = PackedColorArray()
+	_side_n = PackedVector3Array()
 	for i in pts.size() - 1:
 		var lo: PackedVector3Array = rings[i]
 		var hi: PackedVector3Array = rings[i + 1]
@@ -190,19 +198,28 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 			var nm := (b - a).cross(e - a) + (f - e).cross(f - b)      # the side's two halves, turning the same way
 			var mid := (a + b + e + f) * 0.25
 			if nm.length() < 1e-9:
+				_side_c.append(Color.BLACK)
+				_side_n.append(Vector3.UP)
 				continue
 			nm = nm.normalized()
 			if nm.dot(mid - axis) < 0.0:
 				nm = -nm
-			var h := VoxelVolume.hash3(s * 7 + _stream, i * 11 + 3, sd + 5)
-			var cc := col(role, h, bark_gain * (1.0 + 0.26 * VoxelVolume.hash3(s, i + 40, sd)))
-			if moss > 0.0 and has("moss"):
+			var tone_i := 0 if _bole else i                # a trunk's side keeps its tone all the way up: no level line at a ring
+			var h := VoxelVolume.hash3(s * 7 + _stream, tone_i * 11 + 3, sd + 5)
+			var cc := col(role, h, bark_gain * (1.0 + 0.26 * VoxelVolume.hash3(s, tone_i + 40, sd)))
+			_side_c.append(cc)
+			_side_n.append(nm)
+			if moss > 0.0 and has("moss") and not _bole:
 				# Moss on the shaded side and on whatever lies level.
 				var m := clampf(moss * (0.20 + nm.y * 1.1 + (0.45 if nm.z < -0.2 else 0.0)) - maxf(mid.y - 0.8, 0.0) * 0.45, 0.0, 1.0)
 				if h < m:
 					cc = cc.lerp(col("moss", VoxelVolume.hash3(s, i, sd + 9), 0.62), 0.45 + 0.4 * h / maxf(m, 0.01))
 			var top := Color(cc.r, cc.g, cc.b, open)
 			var foot := Color(cc.r * 0.72, cc.g * 0.72, cc.b * 0.72, open * 0.8) if i == 0 and pts[0].y < 0.1 else top
+			if _bole and lod != NEAR and i == 0 and moss > 0.0 and has("moss"):
+				# From some way off the moss is a green breath round the foot that fades upward: no line, no more triangles.
+				var gm := col("moss", h, 0.5)
+				foot = foot.lerp(Color(gm.r, gm.g, gm.b, foot.a), clampf(moss * (1.2 if nm.z < -0.2 else 0.7), 0.0, 0.8))
 			var m2 := Vector2(mid.x, mid.z)
 			tri(a, e, b, nm, foot, top, foot, Vector3.ZERO, WOOD, m2)
 			tri(b, e, f, nm, foot, top, top, Vector3.ZERO, WOOD, m2)
@@ -373,8 +390,108 @@ func trunk(h: float, r0: float, r1: float, lean: Vector3, kink: float, role: Str
 		var off := (bow * sin(t * 4.4 + ph) - bow * sin(ph) + Vector3((r() - 0.5) * kink, 0, (r() - 0.5) * kink) * 0.22) * minf(t * 2.0, 1.0)
 		pts.append(Vector3(0, -0.12 if i == 0 else h * t, 0) + lean * t * t + off)
 		rad.append(lerpf(r0, r1, pow(t, 0.85)) * (1.30 if i == 0 else 1.0))
+	_bole = true
 	limb(pts, rad, role, sides, 0.20, moss)
+	_bole = false
+	if lod == NEAR:
+		var was := Vector2i(_stream, _k)              # the limbs grown after it draw the numbers they always drew
+		_skin(h / float(steps), moss if has("moss") else 0.0)
+		_stream = was.x
+		_k = was.y
 	return pts
+
+
+## A point on side `s` of the last limb: `u` across it, `at` along the limb in rings, `lift` metres off the wood.
+func _on_bark(s: int, u: float, at: float, lift: float) -> Vector3:
+	var i := clampi(int(at), 0, _rings.size() - 2)
+	var t := clampf(at - float(i), 0.0, 1.0)
+	var lo: PackedVector3Array = _rings[i]
+	var hi: PackedVector3Array = _rings[i + 1]
+	var s2 := posmod(s + 1, lo.size())
+	var q := lo[s] + (lo[s2] - lo[s]) * u + (hi[s] - lo[s]) * t if u + t <= 1.0 else hi[s2] + (hi[s] - hi[s2]) * (1.0 - u) + (lo[s2] - hi[s2]) * (1.0 - t)
+	return q + _side_n[i * lo.size() + s] * lift
+
+
+## A patch on side `s`, `u` its left and right edge below and above, from `a0` to `a1` along the limb. It is cut at each ring, so it lies
+## on the wood where the trunk bends.
+func _patch(s: int, below: Vector2, above: Vector2, a0: float, a1: float, c0: Color, c1: Color, lift: float) -> void:
+	var at := maxf(a0, 0.0)
+	var end := minf(a1, float(_rings.size() - 1) - 0.01)
+	while at < end - 0.001:
+		var next := minf(floorf(at + 0.001) + 1.0, end)
+		var f0 := (at - a0) / maxf(a1 - a0, 0.001)
+		var f1 := (next - a0) / maxf(a1 - a0, 0.001)
+		var e0 := below.lerp(above, f0)
+		var e1 := below.lerp(above, f1)
+		var nm := _side_n[int(at + 0.001) * (_rings[0] as PackedVector3Array).size() + s]
+		var p0 := _on_bark(s, e0.x, at + 0.0005, lift)
+		var p1 := _on_bark(s, e0.y, at + 0.0005, lift)
+		var p2 := _on_bark(s, e1.x, next - 0.0005, lift)
+		var p3 := _on_bark(s, e1.y, next - 0.0005, lift)
+		var k0 := c0.lerp(c1, f0)
+		var k1 := c0.lerp(c1, f1)
+		var m := Vector2((p0.x + p3.x) * 0.5, (p0.z + p3.z) * 0.5)
+		tri(p0, p2, p1, nm, k0, k1, k0, Vector3.ZERO, WOOD, m)
+		tri(p1, p2, p3, nm, k0, k1, k1, Vector3.ZERO, WOOD, m)
+		at = next
+
+
+## The bark's own quiet marks, and the moss that climbs it: tongues of two tones, each to a height of its own, higher on the side
+## the sun does not reach. `ring_m` metres from ring to ring.
+func _skin(ring_m: float, moss: float) -> void:
+	var sides: int = (_rings[0] as PackedVector3Array).size()
+	var high := minf(float(_rings.size() - 1) * 0.72, 4.2 / ring_m)       # where one stands before it
+	stream(150)
+	var count: int = {"furrow": 46, "plate": 38, "scar": 18}.get(bark_skin, 0)
+	for i in count:
+		var s := int(r() * 0.999 * float(sides))
+		var at := rr(0.12, high)
+		var base := _side_c[int(at) * sides + s]
+		var u := r()
+		var tone := r()
+		var wide := r()
+		var long := r()
+		if bark_skin == "furrow":
+			var w := lerpf(0.10, 0.20, wide)
+			var u0 := lerpf(0.06, 0.94 - w, u)
+			var k := 0.46 if tone < 0.6 else 1.55
+			var cc := Color(base.r * k, base.g * k, base.b * k, 0.8)
+			_patch(s, Vector2(u0, u0 + w), Vector2(u0 + w * 0.25, u0 + w * 0.7), at, at + lerpf(0.30, 0.85, long) / ring_m, cc, cc, 0.010)
+		elif bark_skin == "plate":
+			var w2 := lerpf(0.34, 0.62, wide)
+			var u1 := lerpf(0.04, 0.96 - w2, u)
+			var k2 := 0.58 if tone < 0.55 else 1.36
+			var c2 := Color(base.r * k2, base.g * k2, base.b * k2, 0.82)
+			_patch(s, Vector2(u1, u1 + w2), Vector2(u1 + 0.05, u1 + w2 - 0.04), at, at + lerpf(0.14, 0.34, long) / ring_m, c2, c2, 0.010)
+		else:
+			var w3 := lerpf(0.30, 0.66, wide)
+			var u2 := lerpf(0.05, 0.95 - w3, u)
+			var c3 := Color(base.r * 0.58, base.g * 0.58, base.b * 0.58, 0.8)
+			var half := lerpf(0.018, 0.045, long) / ring_m
+			_patch(s, Vector2(u2 + w3 * 0.3, u2 + w3 * 0.7), Vector2(u2, u2 + w3), at, at + half, c3, c3, 0.010)
+			_patch(s, Vector2(u2, u2 + w3), Vector2(u2 + w3 * 0.35, u2 + w3 * 0.65), at + half, at + half * 2.0, c3, c3, 0.010)
+	if moss <= 0.0:
+		return
+	stream(170)
+	for s in sides:
+		var shade := clampf(0.5 - _side_n[s].z * 0.7, 0.0, 1.0)
+		var cut := rr(0.36, 0.64)
+		for j in 2:
+			var up := moss * lerpf(0.55, 2.3, shade) * rr(0.45, 1.45)
+			var span := Vector2(0.0, cut) if j == 0 else Vector2(cut, 1.0)
+			var wood := _side_c[s]
+			var g0 := col("moss", r(), 0.62)
+			var g1 := col("moss", r(), 0.84)
+			var c0 := Color(g0.r, g0.g, g0.b, 0.62)
+			var c1 := wood.lerp(g1, 0.72)
+			c1.a = 0.8
+			var c4 := wood.lerp(g1, 0.42)
+			c4.a = 0.85
+			var wide_m := span.y - span.x
+			var mid_a := Vector2(span.x + wide_m * rr(0.02, 0.20), span.y - wide_m * rr(0.02, 0.20))
+			var tip := span.x + wide_m * rr(0.30, 0.70)
+			_patch(s, span, mid_a, 0.0, up * 0.52 / ring_m, c0, c1, 0.014)
+			_patch(s, mid_a, Vector2(tip - wide_m * 0.09, tip + wide_m * 0.09), up * 0.52 / ring_m, up / ring_m, c1, c4, 0.012)
 
 
 static func along(pts: PackedVector3Array, t: float) -> Vector3:

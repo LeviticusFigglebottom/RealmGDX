@@ -193,6 +193,7 @@ func _broad() -> void:
 	var lean := Vector3(r() - 0.5, 0, r() - 0.5) * h * num("tilt", 0.16)
 	var bole := h * num("bole", 0.70)
 	var moss := num("moss", 0.55)
+	bark_skin = "furrow"
 	var pts := trunk(bole, girth, girth * 0.55, lean, num("kink", 0.35), "bark", 8, 5 if h < 5.0 else 7, moss)
 	roots(int(num("roots", 5.0)), girth * 2.6, girth, girth * 2.2, "bark", moss)
 	var top := pts[pts.size() - 1]
@@ -267,6 +268,7 @@ func _habit(hb: Dictionary) -> void:
 	var moss := num("moss", 0.55)
 	stream(50)
 	var bole := h * 0.86
+	bark_skin = "scar" if String(p.get("habit", "")) == "beech" else "furrow"
 	var pts := trunk(bole, girth, girth * 0.26, Vector3(r() - 0.5, 0, r() - 0.5) * h * float(hb["lean"]) * 2.0, float(hb["kink"]) * h * 0.13, "bark", 9, 7, moss)
 	roots(int(num("roots", 6.0)), girth * 2.4, girth, girth * 2.0, "bark", moss)
 	var rings: Array = hb["rings"]
@@ -370,6 +372,7 @@ func _spire() -> void:
 	tiers = maxi(tiers, int((h - bole) / 0.40))          # no gaps: a frond hides the root of the one above
 	w = maxf(w, h * 0.17 if taper > 0.7 else h * 0.075)
 	stream(50)
+	bark_skin = "plate"
 	var pts := trunk(h, girth, 0.02, Vector3(r() - 0.5, 0, r() - 0.5) * 0.5, 0.10, "bark", 7, 6, 0.35)
 	roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
 	stream(200)
@@ -497,6 +500,7 @@ func _weeping() -> void:
 	var h := num("height", 84.0) / 16.0
 	const G := 0.30
 	stream(50)
+	bark_skin = "furrow"
 	var pts := trunk(h * 0.62, G, G * 0.6, Vector3(r() - 0.5, 0, r() - 0.5) * 0.9, 0.4, "bark", 8, 5, 0.8)
 	roots(6, 0.8, G, 0.55, "bark", 0.8)
 	stream(200)
