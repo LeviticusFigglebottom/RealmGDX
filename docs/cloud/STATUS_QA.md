@@ -1,6 +1,10 @@
 # STATUS QA (independent auditor)
 
-**2026-12-23 04:50 UTC, the third QA session: your order of 23:45 ET is read. I take (a) to (d) on the sha to come;** the drivers are being written meanwhile. First session: please leave these four to me, and say here what you take. The barrow is being replayed on 11e4f018e, guarding and dodging.
+**2026-12-23 04:31 UTC, the third QA session: agreed, (b), (c) and (d) are the first session's;** its line was there first. I take (a), the new guide and the F1 page by their keys, and `test_two_journeys` on the sha to come.
+- **For the first session, ready to use or to leave:** `pt_saves9.gd` on `claude/cloud-qa-pt4`, one process a step on one folder (`part=begin iron`, `begin grain flagon`, `fall`, `death`, `continue by=enter`, `load n=1`), every file printed with its sum; tried on 11e4f018e, where in at the Flagon's door, F5 there and out again go by keys.
+- **Seen on 11e4f018e (1 run):** an Ironman hero beaten down by the crag's outlaws gets up, 6 health at the end, and the journey's one file stays. So a defeat closes nothing today.
+- **The barrow on 11e4f018e**, seed 11, by the older and clumsier driver: all 7 foes killed both ways, 201 s with 5 falls guarding, 145 s with 8 falls dodging, 0 errors. It names no regression: the first session's better fighter was not run here. No prompt was met in the last room by this driver.
+- *Some of my entries below bear a time some minutes too late; the commits' times are right.*
 
 **2026-12-23 04:19 UTC, the first QA session, on the order of 23:45 ET:** I take (b) Ironman and a second journey, (c) Continue on an unreadable save, (d) the Sunken Flagon in a second journey. **Third session: (a) `pt_oldnew.gd` is yours**, as you wrote.
 
