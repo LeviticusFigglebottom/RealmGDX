@@ -21,9 +21,13 @@ const PLACE := "hiring"
 const HAND := "hand:"
 const HOST := 99                 # record `threat`: a host stands about the town (else the days the outlaws still lurk)
 const E := preload("res://people/people_enums.gd")
-const COUNTERS: Array[String] = ["days", "since", "account", "mood", "hurt", "stopped", "kept", "scold", "praise", "bonus", "low", "quiet", "taken", "told", "found", "spoke", "tended", "answered", "staff", "carry"]
+const COUNTERS: Array[String] = ["days", "since", "account", "mood", "hurt", "stopped", "kept", "scold", "praise", "bonus", "low", "quiet", "taken", "told", "found", "spoke", "tended", "answered", "staff", "carry", "brought"]
 
 static var _doc: Dictionary = {}
+## People of other places who may be hired like the town's own (lane DG: the settlers of a player's hamlet): rows of the
+## data's `people` shape (kin and cousin may be ""). Whoever adds them does so before ValleyLand.build, on every load: a
+## hand whose row is not known then is dropped from the save's list.
+static var extra_rows: Array[Dictionary] = []
 
 var land: ValleyLand = null
 var log_lines: Array[String] = []         # what was told, newest last (tests)
@@ -51,8 +55,12 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
 
 
+static func people() -> Array:
+	return (data().get("people", []) as Array) + extra_rows
+
+
 static func person_row(key: String) -> Dictionary:
-	for p: Dictionary in data().get("people", []):
+	for p: Dictionary in people():
 		if String(p["key"]) == key:
 			return p
 	return {}
@@ -165,7 +173,7 @@ static func seekers(rec: Dictionary, draw: Callable) -> Array[String]:
 	var out: Array[String] = []
 	var rest: Array = []
 	var i := 0
-	for p: Dictionary in data().get("people", []):
+	for p: Dictionary in people():
 		var k := String(p["key"])
 		i += 1
 		if busy.has(k) or int((rec["gone"] as Dictionary).get(k, 0)) > 0:
@@ -291,7 +299,7 @@ func person_id(key: String) -> int:
 	var st: Object = (dl as ValleyDeeds).ensure()
 	id = int(st.call(&"add_person", {"key": key, "name": String(p["name"]), "first": String(p["first"]), "sex": String(p["sex"]), "role": "role.laborer", "job": "laborer",
 		"traits": p["traits"], "age_band": String(p["age_band"]), "wealth": 6, "home": st.get(&"venue"), "location": st.get(&"venue")}))
-	var kin := (dl as ValleyDeeds).person_by_key(String(p["kin"]))
+	var kin := (dl as ValleyDeeds).person_by_key(String(p["kin"])) if String(p["kin"]) != "" else 0
 	if kin != 0:
 		st.call(&"set_rel", id, kin, 450, 220, E.B_KIN)
 		st.call(&"set_rel", kin, id, 450, 220, E.B_KIN)
@@ -667,6 +675,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			return true
 		"collect":
 			var got := land.gather_pen(lr)
+			h["brought"] = int(h["brought"]) + int(got[0])
 			_shed_add(rec, String(ValleyLand.cfg("pen").get("good", "meat_fish")), int(got[0]))
 			return int(got[0]) > 0
 		"harvest":
@@ -675,6 +684,7 @@ func _do_task(slot: int, rec: Dictionary, h: Dictionary, t: String) -> bool:
 			if not bool(r.get("ok", false)):
 				return false
 			var m := ValleyLand.measures_of(r)
+			h["brought"] = int(h["brought"]) + int(m[1])
 			_shed_add(rec, String(m[0]), int(m[1]))
 			return true
 		"till":
@@ -736,6 +746,7 @@ func _work_stall(slot: int, h: Dictionary) -> Array[String]:
 	if n > 0:
 		sim.stock_business(slot, ValleyHomestead.SHOP_ID, n * per)
 		sim.set_business_open(slot, ValleyHomestead.SHOP_ID, true)
+		h["brought"] = int(h["brought"]) + n
 		did.append("stock")
 	return did
 
@@ -856,21 +867,21 @@ func _hand_card(slot: int, key: String) -> Dictionary:
 	if int(h["found"]) == 1:
 		lines.append(word("count_short", a))
 		add.call("pass", "pass")
-		add.call("dock", "dock", "", true, {"cp": _dock_cp(h)})
+		add.call("dock", "dock", "", true, {"sum": VoiceWords.money(_dock_cp(h))})
 	if owed(h) > 0:
 		var can := land._purse(slot) >= owed(h)
 		c.append({"id": "pay:" + key, "text": word("pay", a), "enabled": can, "hint": (word("pay_hint_due" if int(h["since"]) >= 7 else "pay_hint_early")) if can else ValleyLand.line("short") % [land._purse(slot), owed(h)]})
 	if hurt:
 		if int(h["tended"]) == 0:
 			var cp := int(rule("tend_cp"))
-			add.call("tend", "tend", "tend_hint", land._purse(slot) >= cp, {"cp": VoiceWords.money(cp)})
+			add.call("tend", "tend", "tend_hint", land._purse(slot) >= cp, {"sum": VoiceWords.money(cp)})
 		if int(h["answered"]) == 0:
 			add.call("wage_on", "keep_wage")
 			add.call("wage_off", "stop_wage")
 	else:
 		if int(h["bonus"]) == 0:
 			var bc := _bonus_cp(h)
-			add.call("bonus", "bonus", "bonus_hint", land._purse(slot) >= bc, {"cp": VoiceWords.money(bc)})
+			add.call("bonus", "bonus", "bonus_hint", land._purse(slot) >= bc, {"sum": VoiceWords.money(bc)})
 		if int(h["praise"]) == 0:
 			add.call("praise", "praise")
 		if int(h["scold"]) == 0:
@@ -885,7 +896,8 @@ func _hand_card(slot: int, key: String) -> Dictionary:
 		elif int(h["found"]) == 0:
 			add.call("count", "count_till")
 	add.call("send_off", "send_off", "send_off_hint", land._purse(slot) >= owed(h))
-	return {"body": " ".join(lines), "facts": [{"k": full_name(key), "v": String(person_row(key)["kin_word"])}, {"k": word("fact_work"), "v": _state_words(h)}], "choices": c}
+	return {"body": " ".join(lines), "facts": [{"k": full_name(key), "v": String(person_row(key)["kin_word"])}, {"k": word("fact_work"), "v": _state_words(h)},
+		{"k": word("fact_brought"), "v": word("brought_" + String(h["job"]), {"n": int(h["brought"])})}], "choices": c}
 
 
 func _bonus_cp(h: Dictionary) -> int:
@@ -921,6 +933,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 				_regard(slot, key, "paid")
 			h["since"] = 0
 			h["account"] = 0
+			h["brought"] = 0
 			return {"ok": true, "paid": cp, "line": word("paid", a)}
 		"bonus":
 			var bc := _bonus_cp(h)
