@@ -163,6 +163,11 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId factio
 // count_fame = false: only office, crown, heir or a ruler/heir/noble/official role (the "station" of the person).
 bool directive_officer(const World& w, EntityId person, EntityId faction, bool count_fame = true);
 void apply_directive(World& w, const Command& c);
+// What a decree takes from the treasury when enacted (0: nothing at once); `host` gets the men it calls up. The one
+// price: apply_directive charges by it and the bindings quote it.
+fxl directive_cost(const World& w, EntityId faction, u8 kind, i64* host = nullptr);
+constexpr i64 HOST_MIN_TROOPS = 40;                                                    // fewer never take the field
+inline fxl host_cost(u32 troops) { return fxl_from_int(troops * 2); }                  // raising a host, coin a man
 // The instanced battle (apply.cpp, OP_P_BATTLE open/close; GAME_PLAN §4.5). Diagnostics reason = 200 + code.
 void apply_player_battle(World& w, const Command& c);
 void expire_directives(World& w, Tick t);
@@ -179,6 +184,7 @@ bool war_host_holds(const World& w, const Party& army);        // a decree war's
 EntityId war_intercept(const World& w, const Party& army);     // the enemy host a defender marches to meet (0: none)
 Tick war_march_tick(const World& w, Tick since);                // the morning a decree war's hosts march
 i64 war_power(const World& w, EntityId faction);               // men under arms, else the men it could call out in defence
+i64 war_answer_men(const World& w, EntityId faction);         // the men it sends to a neighbour's side
 // The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
 std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);
 i64 war_levy_cost(const World& w, EntityId faction, Tick since);   // coin its hosts cost to raise since then

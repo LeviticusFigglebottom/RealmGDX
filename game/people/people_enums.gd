@@ -75,6 +75,7 @@ const DF_FALSE_ACCUSATION := 2
 const DF_AIDING_FUGITIVE := 4
 const DF_PUBLIC := 8
 const DF_SELF_DEFENCE := 16
+const DF_UNSEEN_BY_VICTIM := 32   # the victim was not there: wronged, but with no memory of who did it
 
 # Situation state
 const S_OPEN := 0
@@ -104,9 +105,9 @@ static func situation_kind(token: StringName) -> int:
 ## Pole strength for a pole name given the 8 traits (positive pole = t, negative pole = -t).
 static func pole(traits: Array, name: StringName) -> int:
 	for i in TRAIT_POLES.size():
-		if TRAIT_POLES[i][0] == name:
+		if StringName(TRAIT_POLES[i][0]) == name:
 			return int(traits[i])
-		if TRAIT_POLES[i][1] == name:
+		if StringName(TRAIT_POLES[i][1]) == name:
 			return -int(traits[i])
 	return 0
 

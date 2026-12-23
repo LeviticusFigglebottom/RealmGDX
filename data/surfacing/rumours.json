@@ -156,7 +156,7 @@
   },
   "sign": {
     "doc": "Reading a signpost (a junction signpost RoadTraffic's travellers stop at) names the roads that meet there and the places along them.",
-    "prompt": "[E] Read the signpost",
+    "prompt": "[@interact] Read the signpost",
     "toast": "The signpost names {roads}.",
     "journal_title": "Read a signpost",
     "journal_body": "The arms point along {roads}; they are on your map now.",

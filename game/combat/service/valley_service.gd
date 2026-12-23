@@ -262,7 +262,7 @@ func tick(dt: float) -> void:
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_post()
-		_sync_prompt()
+	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 	_watch_line()
 	var now := _now()
 	if now != _last_tick:
@@ -548,11 +548,15 @@ func _sally(slot: int, st: Dictionary) -> bool:
 	var c := ServiceTerms.sub("call")
 	var n := vb.realm_battle().slice_sizes(int(war.troops), maxi(int(war.garrison), int(c.get("sally_min", 20))))
 	var r := vb.open_local(slot, {"why": SALLY, "names": [String(st.realm_name), W("garrison") % String(war.lines_name)], "n": n,
-		"realms": [int(st.realm), int(war.enemy)], "open_text": W("sally_open") % String(war.lines_name), "on_close": _sally_closed})
+		"realms": [int(st.realm), int(war.enemy)], "open_text": W("sally_open") % String(war.lines_name), "on_battle_over": _sally_closed.bind(slot, int(war.army), int(war.lines))})
 	return bool(r.get("ok", false))
 
 
-func _sally_closed(outcome: int, _lost: Array, _b: Dictionary) -> String:
+## The sally's end moves the Chronicle's own siege, a third as far as a ruler's fight would (RealmBattle.siege_day).
+func _sally_closed(outcome: int, lost: Array, b: Dictionary, slot: int, army: int, town: int) -> String:
+	if int(ValleySiege.town_row(_session(), town).get("besieger", 0)) == army:
+		ValleyBattle.of(host).realm_battle().siege_day(slot, army, town, SiegeCommand.ACT_SALLY, outcome, false,
+			RealmBattle.pack_counts(int(b.n[0]), int(lost[0]), int(b.n[1]), int(lost[1])))
 	return W("sally_won" if outcome == RealmBattle.OUT_OURS else ("sally_lost" if outcome == RealmBattle.OUT_THEIRS else "sally_even"))
 
 
@@ -992,16 +996,8 @@ func near_post() -> bool:
 
 func _sync_prompt() -> void:
 	var txt := ("[@interact] %s" % W("prompt")) if near_post() and not is_card_open() else ""
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get(&"hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _unhandled_input(event: InputEvent) -> void:

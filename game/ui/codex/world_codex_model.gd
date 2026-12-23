@@ -425,7 +425,8 @@ func _register_entry(entry: Dictionary) -> void:
 	]
 	for t_v in (entry.get("tags", []) as Array):
 		blob_parts.append(String(t_v).to_lower())
-	entry["search_blob"] = " ".join(blob_parts)
+	# Search finds the key the action has now as well as its words ("F7" finds the waypost): markers filled.
+	entry["search_blob"] = InputPrompt.fill(" ".join(blob_parts)).to_lower() + " " + " ".join(blob_parts)
 
 	_entries[eid] = entry
 	(_chapter_entries[chap] as Array).append(eid)
@@ -613,12 +614,12 @@ func _index_biomes(data_dir: String) -> Dictionary:
 			"Freezes in Winter; snow & gale fronts" if freezes else "Open-sky seasonal weather fronts"
 		)
 		var fauna_txt := ", ".join(fauna_list) if not fauna_list.is_empty() else "Sparse local fauna"
-		var field_notes := "%s\nClimate Band: %s (Day %.1f°C / Night %.1f°C, ±%.1f°C seasonal swing, %d%% humidity, %d%% wind).\nAcoustic Bed: %s · Reverb: %s · %s.\nNative Wildlife: %s." % [
+		var field_notes := "%s\nClimate Band: %s (%s by day, %s by night, %s through the year, %d%% humidity, %d%% wind).\nAcoustic Bed: %s · Reverb: %s · %s.\nNative Wildlife: %s." % [
 			tagline,
 			_titleize_slug(band),
-			day_c,
-			night_c,
-			swing_c,
+			_weather_words(day_c),
+			_weather_words(night_c),
+			"much the same" if swing_c < 6.0 else "changing with the seasons" if swing_c < 14.0 else "hot summers and hard winters",
 			hum_pct,
 			wind_pct,
 			bed_label,
@@ -722,7 +723,7 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 		if mat_qty > 0 and mat_lbl != "":
 			yields.append("%dx %s" % [mat_qty, _titleize_slug(mat_lbl)])
 		if bounty > 0:
-			yields.append("%d cp ranger bounty" % bounty)
+			yields.append("%s ranger bounty" % VoiceWords.money(bounty))
 		var yield_txt := ", ".join(yields) if not yields.is_empty() else "Forage only"
 
 		var summary := "%s %s active %s across %d biomes; yields %s." % [
@@ -1362,8 +1363,8 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 		var hi_c := int(hc[1]) if hc.size() >= 2 else 100
 		var hazard := String(prow.get("hazard", "Standard workshop ventilation."))
 		var base_note := String(brow.get("notes", ""))
-		var summary := "Alchemical %s via %s (%d–%d°C) on %s for %s delivery." % [
-			_titleize_slug(akey), _titleize_slug(proc_id), lo_c, hi_c, _titleize_slug(base_id), delivery,
+		var summary := "Alchemical %s via %s (%s to %s) on %s for %s delivery." % [
+			_titleize_slug(akey), _titleize_slug(proc_id), _heat_words(lo_c), _heat_words(hi_c), _titleize_slug(base_id), delivery,
 		]
 		var field_notes := "%s\nExtraction: %.2f · Concentration: %.2f · Base Notes: %s.\nDeep-Mode Hazard: %s" % [
 			summary,
@@ -1380,7 +1381,7 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"chapter": CHAPTER_ARCANA,
 			"kind": "alchemy_formula",
 			"title": "Alchemical %s" % _titleize_slug(akey),
-			"subtitle": "Alchemy Formula · %s · %d–%d°C" % [_titleize_slug(delivery), lo_c, hi_c],
+			"subtitle": "Alchemy Formula · %s · %s to %s" % [_titleize_slug(delivery), _heat_words(lo_c), _heat_words(hi_c)],
 			"rollout": "M9",
 			"group": "alchemy",
 			"dark": false,
@@ -1411,8 +1412,8 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 		var min_sk := int(frow.get("min_skill", 30))
 		var site_tag := String(frow.get("requires_site_tag", ""))
 		var label := String(frow.get("label", _titleize_slug(fkey)))
-		var summary := "Exotic forge hearth (%s) reaching %d°C; requires %s & skill %d+." % [
-			hs_id, peak_c, _titleize_slug(site_tag), min_sk,
+		var summary := "Exotic forge hearth (%s), %s; requires %s & skill %d+." % [
+			hs_id.trim_prefix("hs.").replace("_", " "), _heat_words(peak_c), _titleize_slug(site_tag), min_sk,
 		]
 		var field_notes := "%s\nStation: %s · Heat Source: %s · Site Requirement: %s · Minimum Smithing Skill: %d." % [
 			summary, String(frow.get("station", "")), hs_id, _titleize_slug(site_tag), min_sk,
@@ -1425,7 +1426,7 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"chapter": CHAPTER_ARCANA,
 			"kind": "exotic_forge",
 			"title": label,
-			"subtitle": "Exotic Forge · %d°C · Skill %d+" % [peak_c, min_sk],
+			"subtitle": "Exotic Forge · %s · Skill %d+" % [_heat_words(peak_c), min_sk],
 			"rollout": "M9",
 			"group": "exotic_forge",
 			"dark": false,
@@ -1434,7 +1435,7 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"fog_hint": "Rumoured exotic hearth. Discover a compatible forge site to unlock metallurgical notes.",
 			"tags": ["arcana", "alchemy", "forge", fkey, hs_id, site_tag, "M9"],
 			"badge_primary": "Exotic Forge",
-			"badge_secondary": "%d°C" % peak_c,
+			"badge_secondary": _heat_words(peak_c).capitalize(),
 			"accent_hex": "#b04c24",
 			"meta": {
 				"forge_key": fkey,
@@ -1583,8 +1584,8 @@ func _index_institutions() -> void:
 		var summary := "%s chartered craft brotherhood (%s hallmark) regulating %s and commercial workshop licences." % [
 			_titleize_slug(cult), prefix, good_lbl,
 		]
-		var notes := "Hallmark Assay Prefix: %s · Staple Good: %s (%d cp/unit).\nApprentice Tuition: %d cp · Weekly Dues: %d cp · Unlicensed Tariff Fine: %d cp.\nJourneyman Trials: %s." % [
-			prefix, good_lbl, int(g.get("base_good_unit_cp", 25)), tuition, dues, fine,
+		var notes := "Hallmark Assay Prefix: %s · Staple Good: %s (%s a unit).\nApprentice Tuition: %s · Weekly Dues: %s · Unlicensed Tariff Fine: %s.\nJourneyman Trials: %s." % [
+			prefix, good_lbl, VoiceWords.money(int(g.get("base_good_unit_cp", 25))), VoiceWords.money(tuition), VoiceWords.money(dues), VoiceWords.money(fine),
 			", ".join(tasks),
 		]
 		_register_entry({
@@ -1674,8 +1675,8 @@ func _index_institutions() -> void:
 		var fence_pct := int(s.get("base_fence_cut_bp", 2000)) / 100
 		var tithe_pct := float(int(s.get("tithe_rate_bp", 800))) / 100.0
 		var summary := "Clandestine underworld syndicate specializing in %s, marked in Thieves' Cant by the %s." % [spec, cant]
-		var notes := "Syndicate Specialty: %s · Thieves' Cant Sign: %s.\nFence Cut: %d%% · Syndicate Tithe: %.1f%% · Masterwork Skeleton Pick: %d cp.\nKnown Safehouse Archetype: %s." % [
-			spec, cant, fence_pct, tithe_pct, int(s.get("masterwork_pick_cost_cp", 220)),
+		var notes := "Syndicate Specialty: %s · Thieves' Cant Sign: %s.\nFence Cut: %d%% · Syndicate Tithe: %.1f%% · Masterwork Skeleton Pick: %s.\nKnown Safehouse Archetype: %s." % [
+			spec, cant, fence_pct, tithe_pct, VoiceWords.money(int(s.get("masterwork_pick_cost_cp", 220))),
 			_titleize_slug(String(s.get("den_diorama", "cellar"))),
 		]
 		_register_entry({
@@ -1723,8 +1724,8 @@ func _index_institutions() -> void:
 		var summary := "%s mineral deposit anchored in %s regions (%s), assayed at %d%% base purity." % [
 			oname, terrain, strat_lbl, purity_pct,
 		]
-		var notes := "Preferred Stratum: %s · Host Terrain: %s · Craft Material: %s.\nBase Purity: %d%% · Typical Reserve: %d tons · Assay Valuation: %d cp/ton.\nFiredamp Add: +%d%% · Seepage Add: +%d%%." % [
-			strat_lbl, terrain, String(o.get("craft_material", "")), purity_pct, res_tons, val_cp,
+		var notes := "Preferred Stratum: %s · Host Terrain: %s · Craft Material: %s.\nBase Purity: %d%% · Typical Reserve: %d tons · Assay Valuation: %s a ton.\nFiredamp Add: +%d%% · Seepage Add: +%d%%." % [
+			strat_lbl, terrain, String(o.get("craft_material", "")), purity_pct, res_tons, VoiceWords.money(val_cp),
 			int(o.get("methane_add_bp", 0)) / 100, int(o.get("water_add_bp", 0)) / 100,
 		]
 		_register_entry({
@@ -1734,7 +1735,7 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "ore",
 			"title": oname,
-			"subtitle": "Ore Stratum · %s · %d cp/ton" % [strat_lbl, val_cp],
+			"subtitle": "Ore Stratum · %s · %s a ton" % [strat_lbl, VoiceWords.money(val_cp)],
 			"rollout": "W4",
 			"group": "ore",
 			"dark": strat_id == "deep_seam",
@@ -1815,8 +1816,8 @@ func _index_institutions() -> void:
 		var summary := "Wayfarer highway encounter along Chronicle trade corridors (threat %d%%, map pin: %s)." % [
 			threat_pct, _titleize_slug(pin_t),
 		]
-		var notes := "Threat Rating: %d%% · Clear Bounty: %d cp · Base Toll: %d cp · Cartography Pin: %s.\nResolution Approaches: %s." % [
-			threat_pct, bounty, toll, _titleize_slug(pin_t), ", ".join(apps),
+		var notes := "Threat Rating: %d%% · Clear Bounty: %s · Base Toll: %s · Cartography Pin: %s.\nResolution Approaches: %s." % [
+			threat_pct, VoiceWords.money(bounty), VoiceWords.money(toll), _titleize_slug(pin_t), ", ".join(apps),
 		]
 		_register_entry({
 			"id": "inst:road_%s" % aid,
@@ -1858,11 +1859,11 @@ func _index_institutions() -> void:
 		var val_cp := int(b.get("base_value_cp", 600))
 		var traits: Dictionary = b.get("base_traits", {}) as Dictionary
 		var morphs: Array = b.get("morph_pool", []) as Array
-		var summary := "%s pedigree breed line valued at %d cp baseline, bred for noble stables, hawking mews, and royal chases." % [
-			bcat, val_cp,
+		var summary := "%s pedigree breed line valued at %s, bred for noble stables, hawking mews, and royal chases." % [
+			bcat, VoiceWords.money(val_cp),
 		]
-		var notes := "Breed Class: %s · Base Valuation: %d cp · Daily Fodder: %d units · Winter Ailment: %s.\nBaseline Genetics — Speed %d%% · Stamina %d%% · Courage %d%% · Temperament %d%%.\nCoat / Plumage Morphs: %s." % [
-			bcat, val_cp, int(b.get("daily_fodder", 1)), _titleize_slug(String(b.get("winter_ailment", ""))),
+		var notes := "Breed Class: %s · Base Valuation: %s · Daily Fodder: %d units · Winter Ailment: %s.\nBaseline Genetics — Speed %d%% · Stamina %d%% · Courage %d%% · Temperament %d%%.\nCoat / Plumage Morphs: %s." % [
+			bcat, VoiceWords.money(val_cp), int(b.get("daily_fodder", 1)), _titleize_slug(String(b.get("winter_ailment", ""))),
 			int(traits.get("speed_bp", 7000)) / 100, int(traits.get("stamina_bp", 7000)) / 100,
 			int(traits.get("courage_bp", 7000)) / 100, int(traits.get("temperament_bp", 7000)) / 100,
 			", ".join(morphs),
@@ -1874,7 +1875,7 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "breed",
 			"title": blbl,
-			"subtitle": "Breed Line · %s · Base %d cp" % [bcat, val_cp],
+			"subtitle": "Breed Line · %s · Base %s" % [bcat, VoiceWords.money(val_cp)],
 			"rollout": "W4",
 			"group": "breed",
 			"dark": false,
@@ -1915,16 +1916,16 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "estate",
 			"title": tname,
-			"subtitle": "Manor Estate Tier · Deed %d cp · %d Rooms" % [price, rooms],
+			"subtitle": "Manor Estate Tier · Deed %s · %d Rooms" % [VoiceWords.money(price), rooms],
 			"rollout": "W4",
 			"group": "estate",
 			"dark": false,
 			"summary": "Freehold deed tier (%d rooms, %d tenant holdings) supporting hearths, retainers, and heirloom halls." % [rooms, tenants],
-			"field_notes": "Deed Valuation: %d cp · Room Slots: %d · Tenant Holdings: %d.\nSteward reduces upkeep waste by 20%%; Groom discounts caravan deliveries by 30%%." % [price, rooms, tenants],
+			"field_notes": "Deed Valuation: %s · Room Slots: %d · Tenant Holdings: %d.\nSteward reduces upkeep waste by 20%%; Groom discounts caravan deliveries by 30%%." % [VoiceWords.money(price), rooms, tenants],
 			"fog_hint": "Landed freehold tier. Inspect a manor charter or speak with a bailiff to record its upkeep terms.",
 			"tags": ["institution", "estate", "manor", tid],
 			"badge_primary": "Estate Tier",
-			"badge_secondary": "%d cp Deed" % price,
+			"badge_secondary": "Deed %s" % VoiceWords.money(price),
 			"accent_hex": "#7a5b32",
 			"meta": {"category": "Manor Estate Tier", "tier_id": tid, "deed_price_cp": price, "room_slot_cap": rooms, "tenant_holdings": tenants},
 		})
@@ -1946,16 +1947,16 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "press",
 			"title": glbl,
-			"subtitle": "Printed Treatise Genre · %s (+%d Study XP)" % [sk, xp],
+			"subtitle": "Printed Treatise Genre · %s (%d to study)" % [sk, xp],
 			"rollout": "W4",
 			"group": "press",
 			"dark": gid == "satirical_pamphlet",
 			"summary": "Movable-type & scriptorium genre printed across Chronicle presses, advancing literacy and %s mastery." % sk,
-			"field_notes": "Skill Family: %s · Base Study XP: +%d (+25%% when bound as gold-leaf manuscript).\nBanned underground pamphlets command 3.0x black-market margins under watch raid risk." % [sk, xp],
+			"field_notes": "Skill Family: %s · Study: %d (a quarter more when bound as gold-leaf manuscript).\nBanned underground pamphlets command 3.0x black-market margins under watch raid risk." % [sk, xp],
 			"fog_hint": "Printed literary tradition. Visit a Chronicle library or printshop to catalogue its editions.",
 			"tags": ["institution", "press", "library", gid],
 			"badge_primary": "Press Genre",
-			"badge_secondary": "+%d XP" % xp,
+			"badge_secondary": "Study %d" % xp,
 			"accent_hex": "#3d586e",
 			"meta": {"category": "Literary Genre", "genre_id": gid, "skill_family": sk, "base_study_xp": xp},
 		})
@@ -1977,16 +1978,16 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "merc",
 			"title": ulbl,
-			"subtitle": "Free Company Arm · Wage %d cp/day · Power %d" % [wage, pwr],
+			"subtitle": "Free Company Arm · Wage %s a day · Power %d" % [VoiceWords.money(wage), pwr],
 			"rollout": "W4",
 			"group": "merc",
 			"dark": false,
 			"summary": "Chartered mercenary company arm mustered for Chronicle realm campaigns, sieges, and road escorts.",
-			"field_notes": "Daily Wage: %d cp/soldier · Combat Power: %d · Mutiny Floor: 25%% morale.\nUnpaid companies risk desertion, camp mutiny, or turncoat bribes from rival sovereigns." % [wage, pwr],
+			"field_notes": "Daily Wage: %s a soldier · Combat Power: %d · Mutiny Floor: 25%% morale.\nUnpaid companies risk desertion, camp mutiny, or turncoat bribes from rival sovereigns." % [VoiceWords.money(wage), pwr],
 			"fog_hint": "Mercenary arm of the Free Companies. Inspect a war contract or muster camp to record its pay scale.",
 			"tags": ["institution", "merc", "mercenary", uid],
 			"badge_primary": "Free Company",
-			"badge_secondary": "%d cp/day" % wage,
+			"badge_secondary": "%s a day" % VoiceWords.money(wage),
 			"accent_hex": "#6c3024",
 			"meta": {"category": "Mercenary Unit Arm", "arm_id": uid, "daily_wage_cp": wage, "combat_power": pwr},
 		})
@@ -2346,7 +2347,7 @@ func _index_craftworks_and_arts() -> void:
 			"group": "valley_stations",
 			"dark": false,
 			"summary": "Iron-bound locksmith's practice chest and sprung crossbow frame on the Village Green for shear-line tension drills and trap salvage.",
-			"field_notes": "Mounted along the Living Valley Village Green perimeter by the Master Locksmiths' Ward.\nInteract with [E] to practice setting 5-pin Treasury Wardlock shear lines, probe false-set spool counter-rotation without snapping picks, and disarm rigged tripwire crossbows for salvaged Bowstring Coils.\nBacked live by LockpickTrapStealthSim with strict per-slot progress isolation.",
+			"field_notes": "Mounted along the Living Valley Village Green perimeter by the Master Locksmiths' Ward.\nPractise setting 5-pin Treasury Wardlock shear lines, probe false-set spool counter-rotation without snapping picks, and disarm rigged tripwire crossbows for salvaged Bowstring Coils.\nBacked live by LockpickTrapStealthSim with strict per-slot progress isolation.",
 			"fog_hint": "Seek the iron-strapped guild strongbox beside the Village Green perimeter to study 5-pin wardlocks.",
 			"tags": ["valley", "living_valley", "guild_strongbox", "wardlock", "lockpicking", "tripwire", "station"],
 			"badge_primary": "Valley Station",
@@ -2357,7 +2358,7 @@ func _index_craftworks_and_arts() -> void:
 				"pillar_title": "Living Valley RPG Stations",
 				"sim_class": "ValleyActivityStations",
 				"realm": "The Living Valley",
-				"controls": "Press E near Village Green bench",
+				"controls": "Press [@interact] near Village Green bench",
 				"milestone": "Wave 7",
 			},
 		},
@@ -2383,7 +2384,7 @@ func _index_craftworks_and_arts() -> void:
 				"pillar_title": "%s Village Stations" % _HN,
 				"sim_class": "HamletActivityStations",
 				"realm": "%s" % _HT,
-				"controls": "Press E at Anvil or Hearth",
+				"controls": "Press [@interact] at Anvil or Hearth",
 				"milestone": "Wave 7",
 			},
 		},
@@ -2397,8 +2398,8 @@ func _index_craftworks_and_arts() -> void:
 			"rollout": "W8",
 			"group": "inn_activities",
 			"dark": false,
-			"summary": "Heavy oak gaming table inside The Sunken Flagon where patrons wager 5, 10, or 20 silver casting carved bone 2d6 dice under Hazard press-double rules.",
-			"field_notes": "Lit by guttering tallow beside the taproom pillars, the Knucklebones Table invites travellers to set a silver stake, shake the hammered brass dice cup, press doubles up to twice a hand while risking a Hazard 2-3 bust, or stand against the House Challenger.\nEvery cast draws deterministically from RealmRng STREAM_PLR_GAMBLE with isolated per-slot purses and win streaks.",
+			"summary": "A heavy oak table in the Sunken Flagon where patrons stake %s, %s or %s on two bone dice, and may double the pot before they stand." % [VoiceWords.money(5), VoiceWords.money(10), VoiceWords.money(20)],
+			"field_notes": "Lit by guttering tallow beside the taproom pillars, the Knucklebones Table invites travellers to set a stake, shake the brass dice cup, double the pot up to twice a hand at the risk of a bust on two or three, or stand against the house.",
 			"fog_hint": "Listen for the rattle of carved sheep-knuckle dice in the south taproom of The Sunken Flagon Inn.",
 			"tags": ["inn", "sunken_flagon", "knucklebones", "hazard", "dice", "tavern", "wager"],
 			"badge_primary": "Tavern Game",
@@ -2409,7 +2410,7 @@ func _index_craftworks_and_arts() -> void:
 				"pillar_title": "Sunken Flagon Hearthside Arts",
 				"sim_class": "InnHearthActivities",
 				"realm": "The Sunken Flagon Inn",
-				"stakes": "5 / 10 / 20 silver (2d6 Hazard)",
+				"stakes": "%s, %s or %s (two dice)" % [VoiceWords.money(5), VoiceWords.money(10), VoiceWords.money(20)],
 				"milestone": "Wave 8C",
 			},
 		},
@@ -2450,7 +2451,7 @@ func _index_craftworks_and_arts() -> void:
 			"group": "dungeon_landmarks",
 			"dark": true,
 			"summary": "Stepped ashlar stone altar in the Sunken Vault nave binding five ancient mechanisms around the crimson-sealed Reliquary Coffer of Saint Aldric.",
-			"field_notes": "Press [E] at the Sunken Reliquary Altar to engage all five linked vault mechanisms in dark-stone folio view: the 3-Ring Rune Dial Obelisk, Counterweight Balance Arch, Brass Sluice Valve & Steam Grate, Sacred Lantern & Bronze Mirror Beam, and G-33 Acoustic Bell Flagstones.\nBreaking all 5 seals swings open the iron-bound coffer lid to unveil the Gilded Chalice and a 10,650-pence 4-relic Chronicle treasure ledger.",
+			"field_notes": "At the Sunken Reliquary Altar you can work all five linked vault mechanisms in dark-stone folio view: the 3-Ring Rune Dial Obelisk, Counterweight Balance Arch, Brass Sluice Valve & Steam Grate, Sacred Lantern & Bronze Mirror Beam, and the Acoustic Bell Flagstones.\nBreaking all five seals swings open the iron-bound coffer to show the Gilded Chalice and three more relics, which go into your pack.",
 			"fog_hint": "Descend into the main hall of Sunken Vault Dungeon and approach the glowing stepped altar beneath the vaulted nave.",
 			"tags": ["dungeon", "sunken_vault", "reliquary", "altar", "5_chamber", "puzzle", "saint_aldric", "coffer"],
 			"badge_primary": "Vault Altar",
@@ -2461,7 +2462,7 @@ func _index_craftworks_and_arts() -> void:
 				"pillar_title": "Sunken Vault Reliquary",
 				"sim_class": "DungeonReliquaryBridge",
 				"realm": "The Sunken Vault Dungeon",
-				"reward": "4-Relic Coffer (10,650 pence)",
+				"reward": "A coffer of four relics, worth about %s" % VoiceWords.money(900),
 				"milestone": "Wave 7",
 			},
 		},
@@ -2476,7 +2477,7 @@ func _index_craftworks_and_arts() -> void:
 			"group": "dungeon_landmarks",
 			"dark": true,
 			"summary": "Four cold wrought-iron nave braziers (+15% tactical sightline each when lit) and three carved stone pressure-plate traps guarding the Sunken Vault flagstones.",
-			"field_notes": "Kindling the four ashlar-plinth braziers (West-North, West-South, East-North, East-South) floods the crypt with flickering ember light and raises vault sightline clarity up to +60%.\nBetween the columns lie three armed floor hazards — Bronze Dart Plate, Venom Needle Plate, and Spring-Latch Portcullis Plate — that spring when stepped upon or can be carefully inspected, disarmed, and salvaged for 140-pence bronze dart coils via [E].",
+			"field_notes": "Kindling the four ashlar-plinth braziers (West-North, West-South, East-North, East-South) floods the crypt with flickering ember light and raises vault sightline clarity up to +60%%.\nBetween the columns lie three armed floor hazards — Bronze Dart Plate, Venom Needle Plate, and Spring-Latch Portcullis Plate — that spring when stepped upon or can be carefully inspected, disarmed, and salvaged for their bronze dart coils (%s)." % VoiceWords.money(DungeonHazardsWarden.BRONZE_SALVAGE_PENCE),
 			"fog_hint": "Carry flame through the dark nave of Sunken Vault Dungeon and watch the flagstones for brass dart-slits.",
 			"tags": ["dungeon", "sunken_vault", "braziers", "traps", "pressure_plate", "disarm", "sightline", "salvage"],
 			"badge_primary": "Vault Hazards",
@@ -2528,7 +2529,7 @@ func _index_craftworks_and_arts() -> void:
 			"group": "dungeon_landmarks",
 			"dark": true,
 			"summary": "Paired vault sanctuaries: a spring-fed consecrated limestone basin restoring delve vigour alongside an iron lectern holding four carved crypt lore tablets.",
-			"field_notes": "The Sanctified Restorative Font channels cool filtered groundwater through silver-inlaid runnels to mend bruised stamina and cleanse crypt poison between warden bouts.\nNearby, the Carved Crypt Lore Lectern preserves four chiseled slate tablets recounting the consecration of Saint Aldric's reliquary, the forging of the Vault Warden, and the floodgate seal.",
+			"field_notes": "The Sanctified Restorative Font channels cool filtered groundwater through inlaid runnels to mend bruised stamina and cleanse crypt poison between warden bouts.\nNearby, the Carved Crypt Lore Lectern preserves four chiseled slate tablets recounting the consecration of Saint Aldric's reliquary, the forging of the Vault Warden, and the floodgate seal.",
 			"fog_hint": "Listen for trickling spring water and read the chiseled slate inscriptions inside Sunken Vault Dungeon.",
 			"tags": ["dungeon", "sunken_vault", "sanctified_font", "font", "lore_lectern", "tablets", "crypt_lore"],
 			"badge_primary": "Vault Sanctuary",
@@ -2684,7 +2685,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "valley_stations",
 			"dark": false,
 			"summary": "Sawdust-strewn timber sparring ring on the Village Green with a bound oak tilting pell for practicing directional parries, poise-break ripostes, and G-33 arc drills.",
-			"field_notes": "Presided over by the valley's militia captain, the Sparring Ring bridges CombatFeelDirector directly into live 3D play via [E].\nDuelists rehearse matching incoming HIGH, LEFT, RIGHT, and THRUST guard arcs to trigger golden Perfect Parry sparks, follow up with critical poise-break ripostes, and test steel-on-plate hit-stop across weapon stances.",
+			"field_notes": "Presided over by the valley's militia captain, the Sparring Ring bridges CombatFeelDirector directly into live 3D play.\nDuelists rehearse matching incoming HIGH, LEFT, RIGHT, and THRUST guard arcs to trigger golden Perfect Parry sparks, follow up with critical poise-break ripostes, and test steel-on-plate hit-stop across weapon stances.",
 			"fog_hint": "Look for the banded oak pell and timber railing along the west edge of the Living Valley Village Green.",
 			"tags": ["valley", "living_valley", "sparring_ring", "pell", "parry", "riposte", "combat", "station"],
 			"badge_primary": "Valley Station",
@@ -2710,7 +2711,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "valley_stations",
 			"dark": false,
 			"summary": "Ringed stone campfire and iron tripod cauldron on the Living Valley commons for stoking low-smoke oak, simmering venison pottage, and honing steel.",
-			"field_notes": "Press [E] beside the Traveller's Campfire & Cauldron to drive live CampcraftHearthSim warmth and gear maintenance.\nStoke seasoned split oak for extended burn hours, ladle steaming venison pottage for sustained stamina and morale buffs, and dress dull sword edges across an oiled sandstone whetstone before setting out along the valley roads.",
+			"field_notes": "Beside the Traveller's Campfire & Cauldron you can warm yourself and mend your gear.\nStoke seasoned split oak for extended burn hours, ladle steaming venison pottage for sustained stamina and morale buffs, and dress dull sword edges across an oiled sandstone whetstone before setting out along the valley roads.",
 			"fog_hint": "Follow the scent of oak smoke and venison broth near the south-west margin of the Living Valley Green.",
 			"tags": ["valley", "living_valley", "travellers_hearth", "campfire", "cauldron", "pottage", "campcraft", "station"],
 			"badge_primary": "Valley Station",
@@ -2762,7 +2763,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "hamlet_stations",
 			"dark": false,
 			"summary": "%s's civic square hub combining the Village Notice Board for timber-wolf bounties and harvest hauls with the Canopied Market Stall's live staple pricing." % _HT,
-			"field_notes": "Pinned under a shingled eaves-roof, %s's Village Notice Board posts live Chronicle rumours, wolf-pack bounties, and harvest wagon escorts whose payouts shift after regional crises.\nAcross the cobbles, the Canopied Market Stall & Grain Slate trades upland barley, seasoned pine timber, smoked venison, Hearthfolk wool, and bog-smelted iron — visibly reflecting Control versus Year-20 Fire scarcity when toggled with [F5]." % _HN,
+			"field_notes": "Pinned under a shingled eaves-roof, %s's Village Notice Board posts live Chronicle rumours, wolf-pack bounties, and harvest wagon escorts whose payouts shift after regional crises.\nAcross the cobbles, the Canopied Market Stall & Grain Slate trades upland barley, seasoned pine timber, smoked venison, Hearthfolk wool, and bog-smelted iron — visibly reflecting Control versus Year-20 Fire scarcity when toggled with [@debug_toggle_history]." % _HN,
 			"fog_hint": "Walk %s's central square to inspect the shingled notice board and striped market canopy." % _HT,
 			"tags": ["hamlet", "belorgard", "notice_board", "market_stall", "grain_slate", "bounties", "staples", "trade"],
 			"badge_primary": "Hamlet Civic",
@@ -2788,7 +2789,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "hamlet_fair",
 			"dark": false,
 			"summary": "Crimson-and-ochre tabard Town Crier ringing a brass hand-bell around %s's Proclamation Post amid festive fair bunting and a lively courtyard goose and village hound." % _HN,
-			"field_notes": "Pacing a measured square around the timber Proclamation Post, %s's Town Crier calls out seasonal fair decrees and regional caravan price rumours.\nTravellers may press [E] to hear today's Chronicle proclamation, inquire after harvest word, or drop 5 silver into the Harvest Charity Box (+15 Goodwill toward Patron of %s) while the courtyard goose and hound patrol the green." % [_HN, _HN],
+			"field_notes": "Pacing a measured square around the timber Proclamation Post, %s's Town Crier calls out seasonal fair decrees and regional caravan price rumours.\nTravellers may stop to hear today's Chronicle proclamation, inquire after harvest word, or drop %s into the Harvest Charity Box (the village of %s remembers who gave) while the courtyard goose and hound patrol the green." % [_HN, VoiceWords.money(HamletLivingEvents.CHARITY_DONATION_SILVER), _HN],
 			"fog_hint": "Listen for a brass hand-bell and calls of 'Oyez!' beneath the overhead fair bunting in %s." % _HT,
 			"tags": ["hamlet", "belorgard", "town_crier", "proclamation", "charity_box", "fair", "goose", "hound"],
 			"badge_primary": "Seasonal Fair",
@@ -2814,7 +2815,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "hamlet_fair",
 			"dark": false,
 			"summary": "Woven straw target butt mounted on an oak tripod with painted rings, quiver rack, and chalk score-slate hosting 3-arrow fairground archery contests.",
-			"field_notes": "Backed live by ArcheryMilitiaSim and deterministic RealmRng wind-profile ballistics (Calm Upland Air through Crisp Valley Gust), the %s Archery Butts invite bowmen to pay 5 silver for a 3-arrow round.\nChoose between Steady Aim for tight grouping or Quick Snap for +2 bullseye flair, then claim your Marksman Ribbon and silver purse tracked cleanly per player slot." % _HN,
+			"field_notes": "Backed live by ArcheryMilitiaSim and deterministic RealmRng wind-profile ballistics (Calm Upland Air through Crisp Valley Gust), the %s Archery Butts invite bowmen to pay %s for a 3-arrow round.\nChoose between Steady Aim for tight grouping or Quick Snap for +2 bullseye flair, then claim your Marksman Ribbon and its purse." % [_HN, VoiceWords.money(HamletLivingEvents.ARCHERY_ENTRY_SILVER)],
 			"fog_hint": "Spot the concentric red-and-gold straw target butt and bow stand on the fairground verge of %s." % _HT,
 			"tags": ["hamlet", "belorgard", "archery_butts", "fairground", "archery", "marksman", "ribbon", "militia"],
 			"badge_primary": "Seasonal Fair",
@@ -2840,7 +2841,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "inn_activities",
 			"dark": false,
 			"summary": "Steaming copper hearth-kettle and oak mead casks beside Marta's bar serving Spiced Hearth Ale, Roasted Mutton Stew, and evening rounds for all nine regulars.",
-			"field_notes": "Press [E] at the Taproom Kettle & Mead Cask inside The Sunken Flagon Inn to order Spiced Hearth Ale (3 silver) for instant warmth and morale, sup Roasted Mutton Stew (6 silver) backed by CampcraftHearthSim, or buy a 12-silver round for the Flagon's nine regular patrons to raise goodwill and spark fresh Chronicle gossip.",
+			"field_notes": "At the taproom kettle and mead cask in the Sunken Flagon you can order a spiced hearth ale (%s) to warm you and lift your spirits, eat a bowl of mutton stew (%s), or stand the Flagon's nine regulars a round (%s) for their goodwill and a story told about you." % [VoiceWords.money(InnHearthActivities.PRICE_SPICED_ALE), VoiceWords.money(InnHearthActivities.PRICE_MUTTON_STEW), VoiceWords.money(InnHearthActivities.PRICE_BUY_ROUND)],
 			"fog_hint": "Approach the steaming hearth-kettle and tapped mead casks near Marta's bar in The Sunken Flagon Inn.",
 			"tags": ["inn", "sunken_flagon", "taproom", "kettle", "mead", "spiced_ale", "mutton_stew", "marta"],
 			"badge_primary": "Tavern Hearth",
@@ -2866,7 +2867,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "inn_activities",
 			"dark": false,
 			"summary": "The Sunken Flagon's doorway Bounty & Rumour Post paired with Marta's leather-bound Guest-Book and iron-banded Wayfarer Chest for road notices and stashed kit.",
-			"field_notes": "Tackled with Belongard road-salt escort notices, east-road caravan watches, and Marta's 10-silver warmth provision, the Hearthside Bounty Post wires directly into PlayerQuestLog and RumourContractEngine.\nBeside the entry bench rests the Flagon Guest-Book & Wayfarer Chest where passing travellers sign their Chronicle arrival date and keep road provisions dry between journeys.",
+			"field_notes": "Pinned with Belorgard road-salt escort notices, east-road caravan watches, and Marta's warmth provision (%s), the Hearthside Bounty Post is where the Flagon's work is found.\nBeside the entry bench rests the Flagon Guest-Book & Wayfarer Chest, where passing travellers sign their names and keep road provisions dry between journeys." % VoiceWords.money(InnHearthActivities.PROVISION_SILVER_STIPEND),
 			"fog_hint": "Check the pinned timber bounty post and iron-banded wayfarer chest beside the entrance of The Sunken Flagon Inn.",
 			"tags": ["inn", "sunken_flagon", "bounty_post", "guest_book", "wayfarer_chest", "contracts", "rumours"],
 			"badge_primary": "Inn Ledger",
@@ -2918,7 +2919,7 @@ func _index_civic_and_livelihoods() -> void:
 			"group": "dungeon_landmarks",
 			"dark": true,
 			"summary": "Towering stone-and-iron Crypt Sentinel standing watch over Sunken Vault's basalt plinth with tower shield, halberd, and telegraphed directional guard bouts.",
-			"field_notes": "Approaching the Vault Warden and pressing [E] opens a per-slot isolated CombatFeelDirector duel featuring G-33 colour-blind-safe shape-glyph telegraphs across HIGH, LEFT, RIGHT, THRUST, and UNBLOCKABLE_HEAVY arcs.\nChoose Quick Slash, Heavy Overhead, Timed Parry, Sidestep Dodge, or Yield; besting the Sentinel awards the 450-pence Warden's Iron Seal trophy with clean sparring reset for rematches.",
+			"field_notes": "Speaking to the Vault Warden opens a per-slot isolated CombatFeelDirector duel featuring G-33 colour-blind-safe shape-glyph telegraphs across HIGH, LEFT, RIGHT, THRUST, and UNBLOCKABLE_HEAVY arcs.\nChoose Quick Slash, Heavy Overhead, Timed Parry, Sidestep Dodge, or Yield; besting the Sentinel awards the Warden's Iron Seal with clean sparring reset for rematches.",
 			"fog_hint": "Seek the amber-visored armoured sentinel mounted on the basalt plinth inside Sunken Vault Dungeon.",
 			"tags": ["dungeon", "sunken_vault", "vault_warden", "crypt_sentinel", "duel", "parry", "iron_seal", "boss"],
 			"badge_primary": "Crypt Duel",
@@ -2929,7 +2930,7 @@ func _index_civic_and_livelihoods() -> void:
 				"pillar_title": "Sunken Vault Guardian",
 				"sim_class": "DungeonHazardsWarden",
 				"realm": "The Sunken Vault Dungeon",
-				"reward": "Warden's Iron Seal (450 pence valor)",
+				"reward": "The Warden's iron seal",
 				"milestone": "Wave 8B",
 			},
 		},
@@ -3118,24 +3119,24 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w9_cross_realm_waypost",
 			"aliases": ["cross_realm_waypost", "waypost", "carriage_routes", "realm_travel_signpost", "f7_waypost"],
 			"kind": "wayfaring",
-			"title": "Cross-Realm Waypost & Carriage Routes (F7)",
+			"title": "Cross-Realm Waypost & Carriage Routes ([@open_travel])",
 			"subtitle": "All 4 Playable Realms · 4-Arm Timber Signpost & Journey Itinerary Log",
 			"rollout": "W9",
 			"group": "realm_travel",
 			"dark": false,
-			"summary": "Carved four-arm oak fingerpost and [F7] Waypost overlay linking The Living Valley, %s, The Sunken Flagon Inn, and Sunken Vault Dungeon seamlessly." % _HT,
-			"field_notes": "Mounted at a grounded crossroads in every playable realm, the 4-Arm Waypost Signpost (and compact top-center `WAYPOST [F7]` pill) opens the upright Waypost & Carriage Route Overlay via canonical `open_travel`.\nRoute cards show league distances (2 to 7 leagues), carriage times, and current HERE markers, auto-switching between Hearthfolk parchment and Sunken Vault dark-stone registers while recording lossless `$i64` hop logs per player slot.",
-			"fog_hint": "Press [F7] or approach the lantern-lit 4-arm timber fingerpost standing at any realm's crossroads.",
+			"summary": "Carved four-arm oak fingerpost and [@open_travel] Waypost overlay linking The Living Valley, %s, The Sunken Flagon Inn, and Sunken Vault Dungeon seamlessly." % _HT,
+			"field_notes": "Mounted at a grounded crossroads in every playable realm, the 4-Arm Waypost Signpost (and the small waypost pill at the top centre) opens the upright Waypost & Carriage Route Overlay via canonical `open_travel`.\nRoute cards show league distances (2 to 7 leagues), carriage times, and current HERE markers, auto-switching between Hearthfolk parchment and Sunken Vault dark-stone registers while recording lossless `$i64` hop logs per player slot.",
+			"fog_hint": "Press [@open_travel] or approach the lantern-lit 4-arm timber fingerpost standing at any realm's crossroads.",
 			"tags": ["waypost", "fast_travel", "f7", "signpost", "carriage", "routes", "cross_realm", "open_travel"],
 			"badge_primary": "Fast Travel",
-			"badge_secondary": "F7 · 4 Realms",
+			"badge_secondary": "[@open_travel] · 4 Realms",
 			"accent_hex": "#c8963e",
 			"meta": {
 				"pillar_id": "realm_travel",
 				"pillar_title": "Cross-Realm Fast-Travel",
 				"sim_class": "RealmTravelSignpost",
 				"realms": "Valley · %s · Flagon · Vault" % _HN,
-				"hotkey": "F7 (`open_travel`) or 4-Arm Signpost [E]",
+				"hotkey": "[@open_travel] or the signpost itself [@interact]",
 				"milestone": "Wave 9B",
 			},
 		},
@@ -3150,7 +3151,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"group": "valley_stations",
 			"dark": false,
 			"summary": "Timber hitching bay and hot-shoeing farrier anvil on the Village Green for bonding your Destrier, forging winter calkin shoes, and testing lance charge momentum.",
-			"field_notes": "Interact with [E] at the Coaching Stables Post & Farrier Anvil to run live HorsemanshipStablesSim care and riding drills.\nCurry-comb your Ironclad Destrier to lift mount Bond Tier, hammer winter calkin horseshoes (+270 snow and mud traction grip), and clock fixed-point `$i64` couched-lance charge shock in kilojoules.",
+			"field_notes": "At the Coaching Stables Post & Farrier Anvil you can tend your horse and ride drills.\nCurry-comb your Ironclad Destrier to lift mount Bond Tier, hammer winter calkin horseshoes (+270 snow and mud traction grip), and clock fixed-point `$i64` couched-lance charge shock in kilojoules.",
 			"fog_hint": "Follow the smell of hoof-horn and glowing farrier coals along the east side of the Living Valley Green.",
 			"tags": ["valley", "living_valley", "royal_stables", "stables", "farrier", "destrier", "calkins", "horsemanship"],
 			"badge_primary": "Valley Station",
@@ -3176,7 +3177,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"group": "valley_stations",
 			"dark": false,
 			"summary": "Carved woodland ranger post at the north-east edge of the Village Green charting Red Stag & Dire Wolf G-33 spoor glyphs, wind-scent cones, and predator raids.",
-			"field_notes": "Press [E] at the Woodland Hunter's Spoor Post to query live WildlifeEcologySim tracking models.\nRead colour-blind-safe G-33 hoofprint and claw-bark glyphs, calculate upwind versus downwind olfactory detection radii across the active wind vector, and survey Lotka-Volterra herd balances affecting caravan road-raid risk.",
+			"field_notes": "At the Woodland Hunter's Spoor Post you can learn to read tracks.\nRead colour-blind-safe G-33 hoofprint and claw-bark glyphs, calculate upwind versus downwind olfactory detection radii across the active wind vector, and survey Lotka-Volterra herd balances affecting caravan road-raid risk.",
 			"fog_hint": "Seek the antler-topped timber spoor post at the north-east woodland margin of the Living Valley Green.",
 			"tags": ["valley", "living_valley", "hunters_trailhead", "spoor", "g33", "wildlife", "scent", "food_web"],
 			"badge_primary": "Valley Station",
@@ -3202,7 +3203,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"group": "valley_encounters",
 			"dark": false,
 			"summary": "Canvas-hooded salt wain and pack-mules resting at the East Caravan Pullout, offering cured rations, pelt barter, trade rumours, and live cargo manifests.",
-			"field_notes": "Anchored along the Belorgard trade corridor and wired into CaravanRouteSim, ItemLedger, and RumourContractEngine.\nTravellers may purchase cured mine-salt provisions, barter valley pelts at live road-factor silver rates, buy a 12-cp Chronicle trade lead, or audit wagon tonnage and escort strength.",
+			"field_notes": "Anchored along the Belorgard trade corridor and wired into CaravanRouteSim, ItemLedger, and RumourContractEngine.\nTravellers may buy cured mine-salt provisions, sell valley pelts at the road's going rate, buy a trade lead for %s, or look over the wagons and their escort." % VoiceWords.money(12),
 			"fog_hint": "Walk the East Caravan Pullout road beyond the Living Valley commons to spot amber-lantern salt wagons.",
 			"tags": ["valley", "living_valley", "encounter", "roadside", "salt_caravan", "caravan", "barter", "trade"],
 			"badge_primary": "Road Encounter",
@@ -3223,13 +3224,13 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"aliases": ["road_patrol", "hearthguard_patrol", "hearthguard_road_patrol"],
 			"kind": "wayfaring",
 			"title": "Hearthguard Road Patrol",
-			"subtitle": "The Living Valley · Twin Belongard Watchmen, Wolf-Raid Reports & Bounties",
+			"subtitle": "The Living Valley · Twin Belorgard Watchmen, Wolf-Raid Reports & Bounties",
 			"rollout": "W8",
 			"group": "valley_encounters",
 			"dark": false,
-			"summary": "Pair of kettle-helmed Hearthguard spear-and-shield watchmen pacing the Belongard East Road to guard merchant wains against wolf packs and poachers.",
-			"field_notes": "Stepping deterministically along grounded valley road waypoints, the Hearthguard Road Patrol connects WildlifeEcologySim predator pressure with MercenaryCompanySim musters.\nHail them with [E] to read live wolf-raid threat odds, claim road-clearance bounty stipends, file poaching spoor sightings, or run an escort rally check.",
-			"fog_hint": "Watch for twin spears and hooded road-lanterns patrolling the Belongard East Road in The Living Valley.",
+			"summary": "Pair of kettle-helmed Hearthguard spear-and-shield watchmen pacing the Belorgard East Road to guard merchant wains against wolf packs and poachers.",
+			"field_notes": "Stepping deterministically along grounded valley road waypoints, the Hearthguard Road Patrol connects WildlifeEcologySim predator pressure with MercenaryCompanySim musters.\nHail them to read live wolf-raid threat odds, claim road-clearance bounty stipends, file poaching spoor sightings, or run an escort rally check.",
+			"fog_hint": "Watch for twin spears and hooded road-lanterns patrolling the Belorgard East Road in The Living Valley.",
 			"tags": ["valley", "living_valley", "encounter", "roadside", "hearthguard", "patrol", "wolves", "bounty"],
 			"badge_primary": "Road Encounter",
 			"badge_secondary": "Road Watch",
@@ -3239,7 +3240,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 				"pillar_title": "Living Valley Roadside Encounters",
 				"sim_class": "ValleyRoadEncounters",
 				"realm": "The Living Valley",
-				"location": "Belongard East Road",
+				"location": "Belorgard East Road",
 				"milestone": "Wave 8A",
 			},
 		},
@@ -3306,7 +3307,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"group": "valley_wilderness",
 			"dark": false,
 			"summary": "Weathered lichen-draped standing stone overlooking the Living Valley hills where travellers pause for seasonal blessings, omens, and older-age boundary inscriptions.",
-			"field_notes": "Older than Belongard's timber palisades, the Elder Moss Standing-Stone Wayshrine marks an ancient shire boundary aligned to the solstice ridge.\nWayfarers who kindle a pine-twig offering or study its weathered spiral carvings receive quiet hearth-morale steadiness and Chronicle omen notes.",
+			"field_notes": "Older than Belorgard's timber palisades, the Elder Moss Standing-Stone Wayshrine marks an ancient shire boundary aligned to the solstice ridge.\nWayfarers who kindle a pine-twig offering or study its weathered spiral carvings receive quiet hearth-morale steadiness and Chronicle omen notes.",
 			"fog_hint": "Look along the mossy upland knolls of The Living Valley for a tall lichen-veined monolith.",
 			"tags": ["valley", "living_valley", "wilderness", "elder_moss", "standing_stone", "wayshrine", "omen"],
 			"badge_primary": "Wilderness Site",
@@ -3352,24 +3353,24 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w7_perf_telemetry_hud",
 			"aliases": ["perf_telemetry_hud", "perf_hud", "min_spec_monitor", "debug_render_overlay"],
 			"kind": "calendar",
-			"title": "Live Perf Telemetry HUD (F3 / F12 Min-Spec Monitor)",
+			"title": "Live Perf Telemetry HUD ([@debug_render_overlay] Min-Spec Monitor)",
 			"subtitle": "Chronicle Observatory · $i64 p50/p95/p99 Frame Pacing & 60 FPS Budget Grade",
 			"rollout": "W8",
 			"group": "telemetry_observatory",
 			"dark": false,
-			"summary": "Obsidian-and-gold telemetry HUD toggled via [F3]/[F12] (`debug_render_overlay`) or `perf toggle`, measuring `$i64` microsecond p50/p95/p99 pacing, memory MB, and orphan nodes.",
+			"summary": "Obsidian-and-gold telemetry HUD toggled via [@debug_render_overlay] or `perf toggle`, measuring `$i64` microsecond p50/p95/p99 pacing, memory MB, and orphan nodes.",
 			"field_notes": "Mounted unobtrusively beneath CalendarHud inside WorldHudOrchestrator and auto-suppressed cleanly during Photo Mode and blocking modals, PerfTelemetryHud maintains a per-slot deterministic `$i64` microsecond ring buffer.\nGrades live frame pacing against min-spec thresholds (`GOLD_60FPS` <= 16.67 ms, `SILVER_30FPS` <= 33.33 ms, `WARN_SPIKE` > 50 ms) with live sparkline, active pillar count, and zero-orphan verification.",
-			"fog_hint": "Press [F3] or [F12] (`debug_render_overlay`) or type `perf status` in the Dev Console during any realm session.",
+			"fog_hint": "Press [@debug_render_overlay] or type `perf status` in the Dev Console during any realm session.",
 			"tags": ["perf", "perf_telemetry_hud", "telemetry", "fps", "60fps", "min_spec", "f3", "f12", "debug_render_overlay"],
 			"badge_primary": "Perf Monitor",
-			"badge_secondary": "F3 / F12 · 60 FPS",
+			"badge_secondary": "[@debug_render_overlay] · 60 FPS",
 			"accent_hex": "#d4b06a",
 			"meta": {
 				"pillar_id": "perf_telemetry",
 				"pillar_title": "Perf Telemetry HUD (60 FPS)",
 				"sim_class": "PerfTelemetryHud",
 				"grades": "GOLD_60FPS / SILVER_30FPS / WARN_SPIKE",
-				"hotkey": "F3 / F12 (`debug_render_overlay`)",
+				"hotkey": "[@debug_render_overlay]",
 				"milestone": "Wave 7 / 8D",
 			},
 		},
@@ -3804,6 +3805,15 @@ func get_entry_for_slot(slot: int, raw_entry_id: String, preferred_chapter: Stri
 	view["visible_field_notes"] = String(view["field_notes"]) if disc_flag else (
 		"FOG OF LORE — UNCHARTED ENTRY\n" + String(view["fog_hint"])
 	)
+	# Action markers ("[@interact]") read as the slot's present key or pad button (InputPrompt).
+	for k: String in ["title", "summary", "field_notes", "fog_hint", "badge_secondary", "visible_summary", "visible_field_notes"]:
+		if view.get(k) is String:
+			view[k] = InputPrompt.fill(String(view[k]), slot)
+	if view.get("meta") is Dictionary:
+		var meta: Dictionary = view["meta"]
+		for mk: Variant in meta.keys():
+			if meta[mk] is String:
+				meta[mk] = InputPrompt.fill(String(meta[mk]), slot)
 	return view
 
 
@@ -4045,3 +4055,13 @@ static func unpack_format3_envelope(bytes: PackedByteArray, chronicle: Object = 
 		"header": env.get("header", {}),
 		"chunks_by_tag": by_tag,
 	}
+
+
+## Heat in words for the codex (VOICE: no degrees): a forge or a still is "hot", "red-hot", "white-hot".
+static func _heat_words(c: int) -> String:
+	return "warm" if c < 60 else "hot" if c < 250 else "searing" if c < 600 else "red-hot" if c < 1000 else "white-hot"
+
+
+## Weather in words: "mild", "cold", "hot".
+static func _weather_words(c: float) -> String:
+	return "bitter cold" if c <= -10.0 else "freezing" if c <= 0.0 else "cold" if c <= 8.0 else "cool" if c <= 14.0 else "mild" if c <= 21.0 else "warm" if c <= 29.0 else "hot"

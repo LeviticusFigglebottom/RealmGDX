@@ -85,10 +85,16 @@ static func wait_to_night(tree: SceneTree, v: LivingValley) -> void:
 		if rq.card_open():
 			break
 		await tree.process_frame
-	if rq.card_open() and not rq.choice_ids().has("sleep") and rq.choice_ids().has("wait_dusk"):
-		rq._card.choice_selected.emit("wait_dusk")
+	for _n in 4:                           # until the room is let: dusk where it is offered, else the hour before it
+		if not rq.card_open() or rq.choice_ids().has("sleep"):
+			return
+		var id := "wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour"
+		if not rq.choice_ids().has(id):
+			return
+		rq._card.choice_selected.emit(id)
 		for _f in 3:
 			await tree.process_frame
+		await stand_for_rest(tree, v)      # somebody may have stepped into the way meanwhile
 		await press(tree, v, &"interact")
 		for _f in 3:
 			await tree.process_frame
@@ -105,6 +111,26 @@ static func answer_inn(tree: SceneTree, v: LivingValley) -> bool:
 		for _f in 3:
 			await tree.process_frame
 		return true
+	return false
+
+
+## Stands where the HUD offers the Flagon's room: a few spots before its door, again a moment later when somebody in the
+## way has the key (a player steps aside, or waits; pressing E on the door step without the words walks in). False when
+## the words never came.
+static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> bool:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	for _t in tries:
+		for dist: float in [2.0, 1.5, 2.6]:
+			await walk_to(tree, v, door + od * dist, 0.0)
+			face(v, door + od * (dist + 4.0))
+			for _f in 2:
+				await tree.process_frame
+			if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
+				return true
+		for _f in 60:
+			await tree.process_frame
 	return false
 
 

@@ -177,8 +177,13 @@ int main() {
         const EntityId pid = setup_player(ch, fid, T0);
         const World& w = ch.world();
         const bool had_army = w.faction(fid).army && (w.party(w.faction(fid).army).flags & PTF_ALIVE);
+        i64 host = 0;
+        const fxl quote = directive_cost(w, fid, DIR_MUSTER, &host), before = w.faction(fid).treasury;
         directive(ch, pid, 1, fid, DIR_MUSTER);
         const EntityId army = w.faction(fid).army;
+        check(quote > 0 && before - w.faction(fid).treasury == quote && army && (i64)w.party(army).troops == host,
+              "muster.charged_as_quoted", std::to_string(fxl_floor(quote)) + " for " + std::to_string(host) + " men");
+        check(directive_cost(w, fid, DIR_MUSTER) == 0, "muster.host_under_arms_costs_nothing_more");
         const bool up = army && (w.party(army).flags & PTF_ALIVE);
         check(!had_army && up && w.faction(fid).wars.empty(), "muster.host_raised_in_peace",
               up ? std::to_string(w.party(army).troops) + " troops" : "none");
@@ -205,7 +210,9 @@ int main() {
         for (EntityId sid : w.faction(fid).settlements) if (sid != w.faction(fid).capital && w.settlement(sid).walls < 3) { town = sid; break; }
         const u8 walls0 = town ? w.settlement(town).walls : 0;
         const fxl t0 = w.faction(fid).treasury;
+        const fxl quote = directive_cost(w, fid, DIR_BUILD_WALL);
         directive(ch, pid, 1, fid, DIR_BUILD_WALL, town);
+        check(quote > 0 && w.faction(fid).treasury == t0 - quote, "wall.charged_as_quoted", std::to_string(fxl_floor(quote)));
         check(town && w.settlement(town).walls == walls0 + 1 && w.faction(fid).treasury == t0 - w.P.dir_wall_cost,
               "wall.walls_rise_treasury_pays", std::to_string(walls0) + "->" + std::to_string(town ? w.settlement(town).walls : 0));
         const Event* en = last_event(w, EK_POLICY_ENACTED);

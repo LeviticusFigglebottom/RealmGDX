@@ -48,11 +48,14 @@ var _symbol_last: Dictionary = {}  # symbol -> t
 var _seen: Dictionary = {}         # "hearer:speaker" -> t first in earshot
 var _next_idle: Dictionary = {}    # speaker -> t
 var log: Array = []                # [{t, speaker, text, kind, priority, hearer}] (tests, captions)
+## The hearer's DialogueMemory (hearer id -> object with set_day/note_fragment/heard_today), so a bark is not said to
+## the same player twice in a game day (docs/cloud/x/VOICE.md); none: barks as before.
+var memory_of: Callable = Callable()
 
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
 	store = p_store
-	grammar = p_grammar if p_grammar != null else Grammar.shared()
+	grammar = p_grammar if is_instance_valid(p_grammar) else Grammar.shared()
 	var b: Variant = D.data("dialogue/barks.json")
 	if b is Dictionary:
 		var g: Dictionary = (b as Dictionary).get("global", {})
@@ -229,10 +232,13 @@ func _drain(hearers: Array, speakers: Dictionary) -> void:
 		var ctx: Dictionary = Ctx.bark_ctx(store, sid, int(q.hearer), ov)
 		var seed := R.mix64(sid ^ R.hash_str(String(q.symbol)) ^ int(t * 4.0))
 		var text := ""
+		var mem: Object = memory_of.call(int(q.hearer)) if memory_of.is_valid() and int(q.hearer) != 0 else null
+		if mem != null and mem.has_method(&"set_day"):
+			mem.call(&"set_day", int(store.day_of(int(store.tick))))
 		if String(q.symbol) == TOWN_SYMBOL:
-			text = String(Town.line(store, grammar, sid, int(q.hearer), "bark", seed, null, ov).get("text", ""))
+			text = String(Town.line(store, grammar, sid, int(q.hearer), "bark", seed, mem, ov).get("text", ""))
 		else:
-			text = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": q.kind != "quirk", "address": false})
+			text = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": q.kind != "quirk", "address": false, "memory": mem})
 		if text == "":
 			continue
 		var dur := QUIRK_BARK_S if q.kind == "quirk" else BARK_S

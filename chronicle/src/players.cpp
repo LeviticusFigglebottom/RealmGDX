@@ -661,6 +661,7 @@ void resolve_directive_params(World& w, const Knobs& k) {
     P.war_tribute = fx_clamp(k.fixed(KnobId::politics_war_tribute_share, F(1, 10)), 0, F(3, 10));
     P.war_answer_max = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_answer_max, fx_from_int(2))), 0, 6);
     P.war_siege_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_siege_days, fx_from_int(6))), 1, 360);
+    P.war_floor = fx_clamp(k.fixed(KnobId::politics_war_levy_floor_share, 0), 0, F(3, 10));
     P.war_fear = fx_clamp(k.fixed(KnobId::politics_war_answer_fear, F(3, 2)), FX_ONE, fx_from_int(10));
 }
 
@@ -758,6 +759,30 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
     return DR_OK;
 }
 
+// The host a decree calls up at once (a war decree by war_levy_estimate, a muster at politics.directive_muster_levy, at
+// most half the treasury's worth of men), 0 when the realm's host is already under arms or too few would answer.
+static i64 directive_host(const World& w, const Faction& f, u8 kind) {
+    if (kind != DIR_MUSTER && kind != DIR_DECLARE_WAR) return 0;
+    if (kind == DIR_DECLARE_WAR) return war_levy_estimate(w, f.id);    // cloud U: a small crown calls out its townsfolk, as its card says
+    if (f.army && id_index(f.army) < w.parties.size() && (w.party(f.army).flags & PTF_ALIVE)) return 0;
+    fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
+    levy = fx_mul(levy, w.P.dir_muster_levy);
+    const i64 troops = fxl_floor(fxl_mul(fxl_from_int(w.realm_population(f.id) * 25 / 1000), levy));
+    const i64 host = std::min<i64>(troops, fxl_floor(f.treasury) / 2);
+    return host >= HOST_MIN_TROOPS ? host : 0;
+}
+
+// What a decree takes from the treasury the moment it is enacted: the one price, charged by apply_directive below
+// (the masons; raise_realm_army for a host) and quoted by the binding's directive_check.
+fxl directive_cost(const World& w, EntityId fid, u8 kind, i64* host) {
+    if (host) *host = 0;
+    if (!fid || id_type(fid) != T_FACTION || id_index(fid) >= w.factions.size()) return 0;
+    if (kind == DIR_BUILD_WALL) return w.P.dir_wall_cost;
+    const i64 n = directive_host(w, w.faction(fid), kind);
+    if (host) *host = n;
+    return host_cost((u32)n);
+}
+
 // OP_P_DIRECTIVE (P0, a PlayerCommand): target = faction, a0 = DirectiveKind, a1 = target settlement (build_wall).
 void apply_directive(World& w, const Command& c) {
     if (c.op != OP_P_DIRECTIVE) return;
@@ -802,7 +827,7 @@ void apply_directive(World& w, const Command& c) {
     if (alive_person(w, c.issuer)) w.learn(w.person(c.issuer), w.event(ev), 0, 200);
     if (kind == DIR_BUILD_WALL) {                                    // the treasury pays and the walls rise at once
         Settlement& s = w.settlement(target);
-        f.treasury -= w.P.dir_wall_cost;
+        f.treasury -= directive_cost(w, fid, kind);
         s.walls = (u8)(s.walls + 1);
     }
     if (kind == DIR_DECLARE_WAR) {                                   // the crown's own war: the decree is its cause
@@ -812,16 +837,8 @@ void apply_directive(World& w, const Command& c) {
     // Muster, and a war the crown declares: the host is called up at once (a war decree at the plain levy, a muster
     // at politics.directive_muster_levy), paid from the treasury (at most half of it), unless one is under arms.
     if (kind == DIR_MUSTER || kind == DIR_DECLARE_WAR) {
-        if (!(f.army && id_index(f.army) < w.parties.size() && (w.party(f.army).flags & PTF_ALIVE))) {
-            const u32 pop = w.realm_population(fid);
-            fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
-            if (kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);
-            i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
-            const i64 afford = fxl_floor(f.treasury) / 2;
-            if (troops > afford) troops = afford;
-            if (kind == DIR_DECLARE_WAR) troops = war_levy_estimate(w, fid);   // a small crown calls out its townsfolk, as its card says
-            if (troops > 0) raise_realm_army(w, fid, (u32)troops, ev);
-        }
+        const i64 troops = directive_host(w, f, kind);
+        if (troops > 0) raise_realm_army(w, fid, (u32)troops, ev);
     }
     // Their realm answers in arms (cloud U, AUDIT_2 #1): a decree war's enemy calls up its host at once, as the
     // decree card says, at its plain levy (at least 40 of its townsfolk), paid or not: its treasury may go into debt, and an
@@ -1517,17 +1534,29 @@ EntityId cede_town(const World& w, EntityId loser, EntityId winner) {
 }
 } // namespace
 
+// The fewest hands a declared war calls out: 40, or politics.war_levy_floor_share of the realm's people up to
+// kLevyFloorMost (townsfolk with bills, not a trained host: a great realm's own levy is larger).
+static constexpr i64 kLevyFloorLeast = 40, kLevyFloorMost = 120;
+static i64 war_levy_floor(const World& w, u32 people) {
+    return std::clamp<i64>(fxl_floor(fxl_mul(fxl_from_int(people), w.P.war_floor)), kLevyFloorLeast, kLevyFloorMost);
+}
+
+static i64 plain_levy(const World& w, EntityId fid) {
+    const fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), w.faction(fid).cohesion));
+    return fxl_floor(fxl_mul(fxl_from_int(w.realm_population(fid) * 25 / 1000), levy));
+}
+
 i64 war_levy_estimate(const World& w, EntityId fid, bool defend) {
     if (!faction_alive_u(w, fid)) return 0;
     const Faction& f = w.faction(fid);
     if (party_alive_u(w, f.army)) return 0;
     const u32 pop = w.realm_population(fid);
-    const fx levy = fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion));
-    i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
+    i64 troops = plain_levy(w, fid);
     const i64 afford = fxl_floor(f.treasury) / 2;
     if (troops > afford && !defend) troops = afford;            // a realm attacked calls out every hand, paid or not
-    if (troops < 40) troops = 40;                               // the townsfolk are called out, paid or not
-    return troops > 0 ? troops : 0;
+    const i64 least = war_levy_floor(w, pop);
+    if (troops < least) troops = least;                         // the townsfolk are called out, paid or not
+    return troops;
 }
 
 i64 war_upkeep_day(const World& w, EntityId fid) {
@@ -1683,6 +1712,14 @@ i64 war_power(const World& w, EntityId fid) {
     return party_alive_u(w, a) ? (i64)w.party(a).troops : war_levy_estimate(w, fid, true);
 }
 
+// What `fid` sends to a neighbour's side: its host, or its levy at the plain 40; townsfolk called out by
+// politics.war_levy_floor_share hold their own walls and march for nobody else's.
+i64 war_answer_men(const World& w, EntityId fid) {
+    if (!faction_alive_u(w, fid)) return 0;
+    if (party_alive_u(w, w.faction(fid).army)) return war_power(w, fid);
+    return std::max<i64>(kLevyFloorLeast, plain_levy(w, fid));
+}
+
 // Who would stand beside `enemy` if `fid` marches on it: realms bordering either, at peace with everyone, bound by no
 // pact to `fid` and with no warm feeling for its ruler, that `fid` outweighs by politics.war_answer_fear. An enemy that
 // is not itself outweighed so needs no help and gets none. The strongest come first, then the lowest id. No draw.
@@ -1731,7 +1768,7 @@ void war_answer(World& w, Tick t) {
         const EntityId host = w.faction(enemy).army;
         if (w.party(host).flags & PTF_IN_BUBBLE) continue;
         for (EntityId x : war_answerers(w, d.faction, enemy)) {
-            const i64 men = war_power(w, x);
+            const i64 men = war_answer_men(w, x);
             if (men <= 0) continue;
             w.faction(x).treasury -= fxl_from_int(men * 2);
             Party& p = w.party(host);

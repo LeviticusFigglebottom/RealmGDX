@@ -28,6 +28,25 @@ func _ok(gate: String, label: String, cond: bool, detail: String = "") -> void:
 		printerr("  [FAIL] %s :: %s%s" % [gate, label, (" -- " + detail) if detail != "" else ""])
 
 
+## What is wrong with a purse rule `fn` (Callable(coin, mean, step) -> int): from empty and from double it must reach
+## the mean within mean/step + 1 days and never move by more than a step.
+static func purse_faults(fn: Callable, mean: int, step: int) -> Array:
+	var out: Array = []
+	if mean <= 0 or step <= 0:
+		return ["no purse in the data"]
+	for start: int in [0, mean * 2]:
+		var c := start
+		for d in int(mean / step) + 1:
+			var nx := int(fn.call(c, mean, step))
+			if absi(nx - c) > step:
+				out.append("moved %d in a day" % absi(nx - c))
+				break
+			c = nx
+		if c != mean:
+			out.append("from %d it stands at %d" % [start, c])
+	return out
+
+
 ## Violations of the price bound by `fn` (Callable(base, glut, band) -> int) over a sweep.
 static func bound_violations(fn: Callable, glut_max: int) -> Array:
 	var out: Array = []
@@ -66,6 +85,12 @@ func _run() -> void:
 	_ok("LOOP", "a sale's glut is capped at glut_max", capped == gmax, "%d" % capped)
 	var d := days_to_clear(Callable(ValleyLand, &"glut_after_day"), gmax, float(m.get("decay_per_day", 0.5)))
 	_ok("LOOP", "a full glut eases to nothing within days", d > 0 and d <= 20, "days=%d" % d)
+	var pm := int(m.get("purse_mean_cp", 0))
+	var ps := int(m.get("purse_step_cp", 0))
+	_ok("PURSE", "the market's purse comes back from empty and from full to its mean, by at most a day's step", purse_faults(Callable(ValleyLand, &"purse_after_day"), pm, ps).is_empty(),
+		str(purse_faults(Callable(ValleyLand, &"purse_after_day"), pm, ps)))
+	_ok("PLANTED", "a purse nobody fills, and one filled at a stroke, are both caught", not purse_faults(func(c: int, _m: int, _s: int) -> int: return c, pm, ps).is_empty()
+		and not purse_faults(func(_c: int, mm: int, _s: int) -> int: return mm, pm, ps).is_empty())
 	_ok("LOOP", "even with no decay set the glut still falls", days_to_clear(Callable(ValleyLand, &"glut_after_day"), 50, 1.0) > 0)
 
 	var doc := ValleyLand.data()

@@ -228,7 +228,7 @@ func _hanging(v: LivingValley, ws: WaysideLife, rum: FakeRumours) -> void:
 	for t: String in ws.toast_log:
 		if t.contains("Wat Longknife"):
 			toast = t
-	_gate("WJ10", toast != "" and LJ.prompt(v) == "[E] Watch the hanging", "coming near: it is announced, and the prompt is there", "%s | %s" % [toast, LJ.prompt(v)])
+	_gate("WJ10", toast != "" and LJ.prompt(v) == "[@interact] Watch the hanging", "coming near: it is announced, and the prompt is there", "%s | %s" % [toast, LJ.prompt(v)])
 	await LJ.press(self, v, &"interact")
 	LJ.press_card(v, "watch")
 	for _i in 3:

@@ -168,6 +168,7 @@ var _last_viewport_h: int = 900
 # UI nodes
 var _backdrop: Control = null
 var _backdrop_3d: Control = null
+var _backdrop_rests := false
 var _title_vignette: TextureRect = null
 var _title_edge_vignette: TextureRect = null
 var _root_margin: MarginContainer = null
@@ -217,6 +218,7 @@ var creator_enabled: bool = true
 ## VISION P2: the way this journey begins (data/config/experiences.json, JourneyExperiences): the opening's road,
 ## optionally the world preset and whose life to take over. Applied to the place once per choice (`_experience_applied`).
 var experience_id: String = JourneyExperiences.default_id()
+var _experience_rules: Dictionary = {}      # rule -> {before, set}: the realm rules the chosen way to begin has set
 var _experience_applied := ""
 ## "Rule a Realm": the realm chosen of the three this world offers (CrownPicker; docs/cloud/u/CROWNS.md), counted once
 ## per grown world (`_crowns_key`) and never per frame.
@@ -433,8 +435,13 @@ func _apply_responsive_title_sizing() -> void:
 	_title_column.offset_left = NAV_INSET
 	_title_column.offset_right = NAV_INSET + nav_w
 	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
+	# Larger text: the wordmark (a logo, not words to read) and the air between plaques give way, so the five plaques
+	# still stand on a 720-high canvas at text 1.75 (CONTROLS_WORDS.md).
+	var big_text := _effective_text_scale() >= 1.5
+	if _nav_vb != null:
+		_nav_vb.add_theme_constant_override(&"separation", 6 if big_text else 10)
 	if _wordmark_lbl != null:
-		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if is_pseudo else 72)
+		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if is_pseudo else (60 if big_text else 72))
 	if _title_subtitle_lbl != null:
 		_title_subtitle_lbl.add_theme_font_size_override(&"font_size", _fs(16 if is_pseudo else 19, Metrics.FLOOR_BODY))
 	if _continue_sub_lbl != null:
@@ -568,7 +575,7 @@ func _effective_text_scale() -> float:
 	if prefs_store != null:
 		var ts_v: Variant = prefs_store.get_pref(player_slot, "accessibility.text_size")
 		if (ts_v is float or ts_v is int) and not (ts_v is bool):
-			tscale = clampf(float(ts_v), 0.75, 1.50)
+			tscale = clampf(float(ts_v), 0.75, 1.75)   # the largest text size Settings offers (client_prefs 0.85..1.75)
 	return tscale
 
 func _build_theme_ui_for_pack(pack: Dictionary, tscale: float = -1.0) -> Theme:
@@ -860,6 +867,8 @@ func select_preset(preset_id: String) -> Dictionary:
 	ensure_initialized()
 	var res := schema_config.apply_preset(preset_id)
 	if bool(res.get("ok", false)):
+		_experience_rules = {}          # a preset puts every rule back to its own
+		_sync_experience_rules()
 		_sync_preset_cards()
 		_update_preset_forecast_label()
 	return res
@@ -1026,6 +1035,7 @@ func select_experience(id: String) -> Dictionary:
 	if id == "":
 		experience_id = ""
 		_experience_applied = ""
+		_sync_experience_rules()
 		return {"ok": true, "error": "", "experience": {}}
 	var exp := JourneyExperiences.find(id)
 	if exp.is_empty():
@@ -1034,9 +1044,26 @@ func select_experience(id: String) -> Dictionary:
 	_experience_applied = ""
 	if String(exp.get("preset", "")) != "":
 		select_preset(String(exp["preset"]))
-	for key: String in (exp.get("set", {}) as Dictionary):     # cloud U enlist: rules the way to begin needs over its preset
-		schema_config.set_knob(key, exp["set"][key], true)
+	_sync_experience_rules()
 	return {"ok": true, "error": "", "experience": exp}
+
+
+## The realm rules a way to begin brings (experiences.json `rules`) are set while it is chosen and put back when it no
+## longer is. A rule the player changed stays as the player set it.
+func _sync_experience_rules() -> void:
+	for key: String in _experience_rules.keys():
+		var row: Dictionary = _experience_rules[key]
+		if is_equal_approx(float(schema_config.get_value(key)), float(row["set"])):
+			schema_config.set_knob(key, row["before"])
+	_experience_rules = {}
+	var mine := schema_config.get_user_overrides()
+	var rules: Dictionary = JourneyExperiences.find(experience_id).get("rules", {})
+	for key: String in rules:
+		if mine.has(key):
+			continue
+		var before: Variant = schema_config.get_value(key)
+		if bool(schema_config.set_knob(key, rules[key], true).get("ok", false)):
+			_experience_rules[key] = {"before": before, "set": rules[key]}
 
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
@@ -1081,7 +1108,7 @@ func launch_new_world() -> Dictionary:
 		"ok": true,
 		"mode": "new_game",
 		"scene": "valley",
-		# Lead decision Q4: the journey opens at dusk on the OPENING date (valley_session / WS4 living clock read it).
+		# Lead decision Q4: the journey opens at JourneyStart.START_HOUR on the OPENING date (valley_session / WS4 living clock read it).
 		"start_hour": float(JourneyStartT.START_HOUR),
 		"theme_id": active_theme_id,
 		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),
@@ -1513,13 +1540,7 @@ func _on_settings_pref_changed(key: String, value: Variant) -> void:
 # UI Construction
 # ------------------------------------------------------------------------------
 
-func _build_root_layout() -> void:
-	_teardown_3d_backdrop()
-	for child in get_children():
-		child.queue_free()
-
-	# The backdrop: the live Belorgard green (title_backdrop.gd checks its own camera pose and falls back to its
-	# painted still, which is also what headless runs and `enable_backdrop = false` show).
+func _raise_backdrop() -> void:
 	var backdrop: Control = TitleBackdropT.new()
 	backdrop.name = "TitleBackdrop"
 	backdrop.set("want_live", enable_backdrop)
@@ -1530,6 +1551,30 @@ func _build_root_layout() -> void:
 	_backdrop_3d = backdrop
 	if prefs_store != null and prefs_store.has_pref("accessibility.motion_reduction"):
 		backdrop.set("motion_scale", 0.0 if bool(prefs_store.get_pref(player_slot, "accessibility.motion_reduction")) else 1.0)
+
+
+## While a world is played the title's 3D green is let go (some 220 MB of video memory, which a 4 GB card needs for the country);
+## it is built again when the menu comes back.
+func rest_backdrop(resting: bool) -> void:
+	if resting:
+		if _backdrop_3d != null and is_instance_valid(_backdrop_3d) and bool(_backdrop_3d.get("live")):
+			_backdrop_3d.call(&"teardown")
+			_backdrop_rests = true
+	elif _backdrop_rests:
+		_backdrop_rests = false
+		_teardown_3d_backdrop()
+		_raise_backdrop()
+		move_child(_backdrop, 0)
+
+
+func _build_root_layout() -> void:
+	_teardown_3d_backdrop()
+	for child in get_children():
+		child.queue_free()
+
+	# The backdrop: the live Belorgard green (title_backdrop.gd checks its own camera pose and falls back to its
+	# painted still, which is also what headless runs and `enable_backdrop = false` show).
+	_raise_backdrop()
 
 	# Soft corner falloff on every screen, and a left-hand shade behind the title column on the title only.
 	_title_edge_vignette = _create_edge_vignette()
@@ -2150,9 +2195,10 @@ func _build_new_game_view() -> void:
 	_wizard_status_lbl = _label("", &"SubtitleLabel")
 	_wizard_status_lbl.name = "WizardStatusLabel"
 	_wizard_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_wizard_status_lbl.clip_text = true
-	_wizard_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_wizard_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # wraps at large text, never cut short with "..."
+	_wizard_status_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(_wizard_status_lbl)
+	preload("res://ui/kit/whole_words.gd").keep(_wizard_status_lbl)
 
 	_wizard_advanced_toggle_btn = Button.new()
 	_wizard_advanced_toggle_btn.name = "AdvancedWorldRulesButton"
@@ -2692,7 +2738,7 @@ func _build_origin_page() -> void:
 			var gear_names: Array[String] = []
 			for g in gear:
 				gear_names.append(String(g).replace("_", " "))
-			var carry := "You carry %d coin" % int(bg.get("starting_coin", 0))
+			var carry := "You carry %s" % VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN)
 			if not gear_names.is_empty():
 				carry += ", " + ", ".join(gear_names)
 			cvb.add_child(_label(carry + ".", &"SubtitleLabel", true))
@@ -2850,7 +2896,7 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 	var gear: Array[String] = []
 	for g: Variant in bg.get("starting_gear", []):
 		gear.append(String(g).to_lower())
-	vb.add_child(_label("You have %d coin%s." % [int(bg.get("starting_coin", 0)), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
+	vb.add_child(_label("You have %s%s." % [VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
@@ -3074,7 +3120,7 @@ func _rebuild_load_list_ui() -> void:
 	if valid_n > 0:
 		sub = "%d saved journey%s, newest first" % [valid_n, "" if valid_n == 1 else "s"]
 	if bad_n > 0:
-		sub += " · %d file%s could not be read" % [bad_n, "" if bad_n == 1 else "s"]
+		sub += " · %s could not be read" % VoiceWords.count(bad_n, "file")
 	if _load_view != null:
 		(_load_view as UiWindowT).set_title("Load Journey", sub)
 
@@ -3363,7 +3409,7 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 		row.add_child(state)
 
 	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
-		var head := "%d traveller%s here, %d ready." % [here, "" if here == 1 else "s", ready_n]
+		var head := "%s here, %d ready." % [VoiceWords.count(here, "traveller"), ready_n]
 		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."] if coop_dev_details_open \
 			else UiPanelModel.shared_strings().tr_key("title.coop_not_yet")
 	if _coop_lobby_parts != null and is_instance_valid(_coop_lobby_parts):

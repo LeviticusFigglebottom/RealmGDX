@@ -71,7 +71,7 @@ static func surface_at(world: ValleyWorld, at: Vector3) -> int:
 
 ## Ground height (m) at world (x, z).
 static func height_at(world: ValleyWorld, x: float, z: float) -> float:
-	if world == null:
+	if not is_instance_valid(world):
 		return 0.0
 	return world.ground_y_at(x, z)
 

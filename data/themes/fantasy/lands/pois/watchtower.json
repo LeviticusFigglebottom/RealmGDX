@@ -1,0 +1,752 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "watchtower",
+ "registry_poi": "ruined_tower",
+ "dark": false,
+ "place": "rise",
+ "road_m": [
+  10,
+  110
+ ],
+ "half": [
+  8.5,
+  8.5
+ ],
+ "height": 18,
+ "relief_max": 3.0,
+ "weight": 1.0,
+ "biomes": {
+  "families": {
+   "highland": 1.6,
+   "temperate": 1.0,
+   "cold": 1.2,
+   "arid": 1.0,
+   "coastal": 1.3,
+   "dark": 1.1
+  },
+  "default": 0.9
+ },
+ "states": {
+  "intact": 0.8,
+  "ruined": 3.0,
+  "occupied": 1.2,
+  "abandoned": 1.4
+ },
+ "hooks": {
+  "loot": 1.0,
+  "person": 0.8,
+  "clue": 1.2
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 3.0
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.6,
+  "quest": 1.0,
+  "none": 0.8
+ },
+ "causes": {
+  "ruined": {
+   "siege": 2,
+   "fire": 1,
+   "frontier_moved": 1,
+   "lightning": 0.5
+  },
+  "abandoned": {
+   "frontier_moved": 2,
+   "garrison_recalled": 2,
+   "plague": 1
+  },
+  "occupied": {
+   "outlaws_moved_in": 2,
+   "garrisoned": 1.5,
+   "shepherds_shelter": 1
+  },
+  "intact": {
+   "garrisoned": 2,
+   "beacon_kept": 1
+  }
+ },
+ "layouts": [
+  {
+   "id": "round_keep",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "tower",
+     "at": [
+      0,
+      -0.15
+     ],
+     "params": {
+      "plan": "round",
+      "r": [
+       2.3,
+       3.1
+      ],
+      "storeys": [
+       3,
+       4
+      ],
+      "storey_h": [
+       2.4,
+       2.9
+      ],
+      "crown": {
+       "crenel": 3,
+       "cone": 2,
+       "platform": 1
+      }
+     }
+    },
+    {
+     "sym": "wall_ring",
+     "at": [
+      0,
+      0
+     ],
+     "p": 0.75,
+     "params": {
+      "shape": "round",
+      "r": [
+       6.4,
+       7.4
+      ],
+      "h": [
+       1.2,
+       1.9
+      ],
+      "thick": [
+       0.5,
+       0.75
+      ]
+     }
+    },
+    {
+     "sym": "well",
+     "scatter": "side",
+     "n": 1,
+     "p": 0.5,
+     "params": {}
+    },
+    {
+     "sym": "logpile",
+     "scatter": "side",
+     "n": 1,
+     "p": 0.6,
+     "params": {
+      "len": [
+       1.5,
+       2.5
+      ],
+      "rows": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "tent",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "crates",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "n": [
+       2,
+       4
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "banner",
+     "scatter": "edge",
+     "n": 1,
+     "params": {
+      "h": [
+       2.4,
+       3.2
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "bedroll",
+     "scatter": "front",
+     "n": [
+      1,
+      3
+     ],
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "square_yard",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "tower",
+     "at": [
+      -0.3,
+      -0.3
+     ],
+     "params": {
+      "plan": "square",
+      "r": [
+       2.0,
+       2.7
+      ],
+      "storeys": [
+       2,
+       3
+      ],
+      "storey_h": [
+       2.5,
+       3.0
+      ],
+      "crown": {
+       "hip": 2,
+       "crenel": 2,
+       "gable": 1
+      }
+     }
+    },
+    {
+     "sym": "wall_ring",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "shape": "rect",
+      "hx": [
+       6.8,
+       7.6
+      ],
+      "hz": [
+       6.8,
+       7.6
+      ],
+      "h": [
+       1.6,
+       2.4
+      ],
+      "thick": [
+       0.5,
+       0.75
+      ]
+     }
+    },
+    {
+     "sym": "hut",
+     "at": [
+      0.42,
+      -0.42
+     ],
+     "params": {
+      "w": [
+       3.0,
+       4.0
+      ],
+      "d": [
+       2.6,
+       3.2
+      ],
+      "h": [
+       2.0,
+       2.4
+      ],
+      "roof": {
+       "lean": 2,
+       "gable": 1
+      },
+      "walls": "stone"
+     }
+    },
+    {
+     "sym": "crates",
+     "scatter": "side",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "n": [
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "tent",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "crates",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "n": [
+       2,
+       4
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "banner",
+     "scatter": "edge",
+     "n": 1,
+     "params": {
+      "h": [
+       2.4,
+       3.2
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "bedroll",
+     "scatter": "front",
+     "n": [
+      1,
+      3
+     ],
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "motte_timber",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "mound",
+     "at": [
+      0,
+      -0.1
+     ],
+     "params": {
+      "r": [
+       5.0,
+       6.2
+      ],
+      "h": [
+       1.8,
+       2.6
+      ],
+      "mat": "earth"
+     }
+    },
+    {
+     "sym": "stilt_tower",
+     "at": [
+      0,
+      -0.1
+     ],
+     "params": {
+      "w": [
+       2.6,
+       3.4
+      ],
+      "h": [
+       5.5,
+       7.5
+      ],
+      "roof": {
+       "hip": 2,
+       "gable": 1,
+       "none": 1
+      }
+     }
+    },
+    {
+     "sym": "palisade",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "shape": "round",
+      "r": [
+       7.4,
+       7.9
+      ],
+      "h": [
+       2.0,
+       2.8
+      ]
+     }
+    },
+    {
+     "sym": "logpile",
+     "scatter": "front",
+     "n": 1,
+     "p": 0.5,
+     "params": {
+      "len": [
+       1.5,
+       2.5
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "tent",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "crates",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "n": [
+       2,
+       4
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "banner",
+     "scatter": "edge",
+     "n": 1,
+     "params": {
+      "h": [
+       2.4,
+       3.2
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "bedroll",
+     "scatter": "front",
+     "n": [
+      1,
+      3
+     ],
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "signal_spire",
+   "weight": 0.8,
+   "slots": [
+    {
+     "sym": "tower",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "plan": "octagon",
+      "r": [
+       1.8,
+       2.3
+      ],
+      "storeys": [
+       4,
+       5
+      ],
+      "storey_h": [
+       2.3,
+       2.6
+      ],
+      "crown": {
+       "brazier": 3,
+       "crenel": 1
+      }
+     }
+    },
+    {
+     "sym": "rock",
+     "scatter": "any",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "r": [
+       0.6,
+       1.3
+      ],
+      "h": [
+       0.5,
+       1.1
+      ]
+     }
+    },
+    {
+     "sym": "hut",
+     "at": [
+      0.5,
+      0.45
+     ],
+     "p": 0.6,
+     "params": {
+      "w": [
+       2.6,
+       3.4
+      ],
+      "d": [
+       2.4,
+       3.0
+      ],
+      "h": [
+       1.9,
+       2.3
+      ],
+      "roof": {
+       "gable": 2,
+       "lean": 1
+      },
+      "walls": "timber"
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "tent",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "crates",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "n": [
+       2,
+       4
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "banner",
+     "scatter": "edge",
+     "n": 1,
+     "params": {
+      "h": [
+       2.4,
+       3.2
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "bedroll",
+     "scatter": "front",
+     "n": [
+      1,
+      3
+     ],
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "squatter",
+   "outlaw",
+   "keeper",
+   "shepherd"
+  ],
+  "loot": [
+   "old_weapon",
+   "coin_purse",
+   "provisions"
+  ],
+  "clue": [
+   "old_seal",
+   "map_scrap",
+   "carved_name"
+  ]
+ }
+}

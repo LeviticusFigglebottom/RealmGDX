@@ -13,6 +13,11 @@ var checks := 0
 var fails := 0
 
 
+class BareValley extends Node:
+	var local_slot := 0
+	var session: Object = null
+
+
 func _initialize() -> void:
 	_run()
 	print("WILD DIRECTOR: %d/%d passed" % [checks - fails, checks])
@@ -50,7 +55,10 @@ func _run() -> void:
 	_determinism(d)
 	_hooks(d)
 	_odds()
+	_hour(d)
+	_country(d)
 	_travel(d)
+	_quiet_play(d)
 
 
 # ------------------------------------------------------------------ the world decides who
@@ -271,6 +279,163 @@ func _odds() -> void:
 	_fault("WD10", D.odds_of({"base": 0.5}, {}, 0) == 0.5, "odds without terms are their base")
 
 
+# ------------------------------------------------------------------ no kind again within an hour of play
+
+## Walks `metres` as _walk does with a play clock: `mps` metres a real second, so each check is check_m / mps seconds of
+## play. Returns the encounters with their play second.
+func _walk_played(d: Dictionary, facts: Dictionary, metres: float, rate: float, seed: int, mps: float) -> Array:
+	var p := D.pacing(d)
+	var cm := float(p["check_m"])
+	var st := {"walked_m": 0.0, "now_min": 0.0, "last_m": 0.0, "last_min": 0.0, "checks": 0, "memory": [], "recent": {}, "play_s": 0.0}
+	var out: Array = []
+	while float(st["walked_m"]) < metres:
+		st["walked_m"] = float(st["walked_m"]) + cm
+		st["now_min"] = float(st["now_min"]) + cm / 5.0
+		st["play_s"] = float(st["play_s"]) + cm / mps
+		var r := D.draw(d, facts, [], st, rate, seed, 0)
+		st["checks"] = int(st["checks"]) + 1
+		if String(r["kind"]) == "":
+			continue
+		out.append({"kind": r["kind"], "play_s": st["play_s"]})
+		var mem: Array = st["memory"]
+		mem.append(r["kind"])
+		while mem.size() > int(p["memory"]):
+			mem.pop_front()
+		(st["recent"] as Dictionary)[String(r["kind"])] = st["play_s"]
+		st["last_m"] = st["walked_m"]
+		st["last_min"] = st["now_min"]
+		st["last_play_s"] = st["play_s"]
+	return out
+
+
+## Pairs of the same kind met less than `window_s` of play apart.
+static func _repeats_within(encs: Array, window_s: float) -> int:
+	var n := 0
+	for i in encs.size():
+		for j in range(0, i):
+			if encs[j]["kind"] == encs[i]["kind"] and float(encs[i]["play_s"]) - float(encs[j]["play_s"]) < window_s:
+				n += 1
+	return n
+
+
+func _hour(d: Dictionary) -> void:
+	var p := D.pacing(d)
+	var win_min := float(p.get("repeat_window_play_min", 0.0))
+	var win_s := win_min * 60.0
+	_gate("WD13", win_min >= 60.0, "the no-repeat window is an hour of play or more (pacing.repeat_window_play_min %.0f)" % win_min)
+	# barred(): the short memory, and a kind met 10 min of play ago; not one met 61 min ago.
+	var rec := {"pilgrims": 1000.0, "patrol": 1000.0 - 51.0 * 60.0}
+	var b := D.barred(p, ["duel"], rec, 1000.0 + 600.0)
+	_gate("WD13b", "duel" in b and "pilgrims" in b and not ("patrol" in b), "a kind met within the hour is barred, one met over an hour ago is not", str(b))
+	var p0 := p.duplicate()
+	p0["repeat_window_play_min"] = 0.0
+	_fault("WD13b", not ("pilgrims" in D.barred(p0, ["duel"], rec, 1600.0)), "with no window only the short memory bars")
+	# A busy road walked at a run (5 m a second of play, rate 3: an encounter every minute or two) for three hours.
+	var encs := _walk_played(d, _busy_world(), 5.0 * 3.0 * 3600.0, 3.0, 11, 5.0)
+	var reps := _repeats_within(encs, win_s)
+	_gate("WD13c", encs.size() >= 12 and reps == 0, "no kind comes back within %.0f min of play (%d encounters in 3 h at rate 3)" % [win_min, encs.size()], "repeats %d" % reps)
+	var d0 := d.duplicate(true)
+	d0["pacing"]["repeat_window_play_min"] = 0.0
+	var reps0 := _repeats_within(_walk_played(d0, _busy_world(), 5.0 * 3.0 * 3600.0, 3.0, 11, 5.0), win_s)
+	_fault("WD13c", reps0 > 0, "with the window off the same kinds come back within the hour", "repeats %d" % reps0)
+	# After the hour they may come back: the road is not emptied for good.
+	var kinds_after := {}
+	for e: Dictionary in encs:
+		kinds_after[e["kind"]] = int(kinds_after.get(e["kind"], 0)) + 1
+	var again := 0
+	for k: Variant in kinds_after:
+		again += 1 if int(kinds_after[k]) > 1 else 0
+	_gate("WD13d", again > 0, "past the hour a kind can be met again (the window does not empty the road)", str(kinds_after))
+	# The log: stamps on remember, keeps them over a save, and an old save (without them) loads with nothing barred.
+	var lg := WildEncounterLog.new()
+	lg.add_play(0, 0.5)
+	for _i in 120:
+		lg.add_play(0, 1.0)
+	lg.remember(0, "pilgrims", p)
+	lg.add_play(0, 600.0)                         # one frame counts a second at most
+	lg.slot(0)["last_play_s"] = 120.5
+	var saved := JSON.parse_string(JSON.stringify(lg.to_dict(0))) as Dictionary
+	var lg2 := WildEncounterLog.new()
+	var ok2 := bool(lg2.from_dict(0, saved)["ok"])
+	var old := saved.duplicate(true)
+	old.erase("play_ms")
+	old.erase("recent_ms")
+	old["memory"] = []
+	var lg3 := WildEncounterLog.new()
+	var ok3 := bool(lg3.from_dict(0, old)["ok"])
+	_gate("WD13e", ok2 and absf(lg2.play_s(0) - 121.5) < 0.01 and "pilgrims" in lg2.barred(0, p) and ok3 and lg3.play_s(0) == 0.0
+		and lg3.barred(0, p).is_empty(), "the play clock and the stamps survive a save; an old save loads with nothing barred",
+		"play %.2f barred %s old ok %s" % [lg2.play_s(0), str(lg2.barred(0, p)), ok3])
+	_gate("WD13f", absf(float(lg2.slot(0)["last_play_s"]) - 120.5) < 0.01 and float(lg3.slot(0)["last_play_s"]) >= 0.0,
+		"the play-time quiet stretch survives a save (a load is not a way to meet someone sooner)")
+	var no_last := saved.duplicate(true)
+	no_last.erase("last_play_ms")
+	var lg5 := WildEncounterLog.new()
+	lg5.from_dict(0, no_last)
+	_fault("WD13f", float(lg5.slot(0)["last_play_s"]) == 0.0, "a save without it starts the road as if nobody had just been met")
+	var cut := saved.duplicate(true)
+	cut.erase("recent_ms")
+	cut["memory"] = []
+	var lg4 := WildEncounterLog.new()
+	lg4.from_dict(0, cut)
+	_fault("WD13e", not ("pilgrims" in lg4.barred(0, p)), "a save without the stamps forgets the hour")
+
+
+# ------------------------------------------------------------------ the country: facts by position
+
+func _country(d: Dictionary) -> void:
+	var base := {"on_road": true, "klass": "arterial", "road": "", "in_town": false}
+	var near := base.duplicate()
+	near.merge({"country": true, "biome": "taiga", "town_sid": 0, "town_m": 10.0})
+	var far := base.duplicate()
+	far.merge({"country": true, "biome": "taiga", "town_sid": 0, "town_m": 900.0})
+	var clock := {"hour": 12.0, "now_min": 720.0}
+	var fn: Dictionary = WildWorldRead.read(null, 0, near, clock, {}, d)["facts"]
+	var ff: Dictionary = WildWorldRead.read(null, 0, far, clock, {}, d)["facts"]
+	var fv: Dictionary = WildWorldRead.read(null, 0, base, clock, {}, d)["facts"]
+	var ctx_far: Dictionary = WildWorldRead.read(null, 0, far, clock, {}, d)["ctx"]
+	_gate("WD15", float(fn["near_town"]) > 0.9 and float(fn["far_from_town"]) == 0.0 and float(ff["far_from_town"]) == 1.0
+		and float(ff["near_town"]) == 0.0 and (ctx_far["biomes"] as Array) == ["taiga"] and float(ff.get("biome_taiga", 0.0)) == 1.0,
+		"the country's facts: near a town / far from every town, and the biome of the ground itself",
+		"near %s far %s biomes %s" % [str([fn["near_town"], fn["far_from_town"]]), str([ff["near_town"], ff["far_from_town"]]), str(ctx_far["biomes"])])
+	var wn := D.weights(d, fn)
+	var wf := D.weights(d, ff)
+	var near_kinds := ["patrol", "pilgrims", "broken_cart"]
+	var far_kinds := ["ghost", "deserters", "beast_on_kill"]
+	var ok := true
+	var why: Array = []
+	for k: String in near_kinds:
+		if not (float(wn[k]) > float(wf[k])):
+			ok = false
+			why.append(k)
+	var fw := _busy_world()
+	fw.merge({"night": 1.0, "crossroads": 1.0, "spirits_near": 1.0}, true)
+	var fwn := fw.duplicate()
+	fwn["near_town"] = 1.0
+	var fwf := fw.duplicate()
+	fwf["far_from_town"] = 1.0
+	for k2: String in far_kinds:
+		if not (float(D.weights(d, fwf)[k2]) > float(D.weights(d, fwn)[k2])):
+			ok = false
+			why.append(k2)
+	_gate("WD15b", ok, "near a town patrols, pilgrims and carts weigh more; far out the dead, deserters and beasts", str(why))
+	var stripped := fv.duplicate()
+	stripped.erase("near_town")
+	stripped.erase("far_from_town")
+	var same := str(D.weights(d, fv)) == str(D.weights(d, stripped))
+	_gate("WD15c", float(fv["near_town"]) == 0.0 and float(fv["far_from_town"]) == 0.0 and not fv.has("biome_taiga") and same,
+		"the valley (region off) reads neither fact: its weights are as before")
+	var bad := d.duplicate(true)
+	for k4: String in near_kinds:
+		(bad["kinds"][k4]["weight"]["add"] as Dictionary).erase("near_town")
+	var bw := D.weights(bad, fn)
+	var bwf := D.weights(bad, ff)
+	var caught := false
+	for k5: String in near_kinds:
+		caught = caught or not (float(bw[k5]) > float(bwf[k5]))
+	_fault("WD15b", caught, "a table without the near_town weights makes no difference near a town")
+
+
 # ------------------------------------------------------------------ fast travel draws from the same director
 
 func _boot(rate: float) -> ValleySession:
@@ -325,6 +490,10 @@ func _travel(d: Dictionary) -> void:
 				reps += 1
 	_gate("WD11", ok and kinds.size() >= 2 and logged.size() == kinds.size() and reps == 0,
 		"fast travel meets the director's kinds (with a text), logged for the slot, none repeated in memory", str(kinds))
+	var uniq := {}
+	for k: Variant in kinds:
+		uniq[k] = true
+	_gate("WD14", uniq.size() == kinds.size(), "twenty trips in a row (minutes of play) never meet a kind twice", str(kinds))
 	s.release()
 	var s0 := _boot(0.0)
 	var none := true
@@ -333,3 +502,54 @@ func _travel(d: Dictionary) -> void:
 	_gate("WD12", none and WildEncounterLog.of(s0).entries(0).is_empty(), "rate 0: fast travel meets nobody")
 	_fault("WD12", not kinds.is_empty(), "rate 3 does meet someone", str(kinds.size()))
 	s0.release()
+
+
+## COUNTRY.md: on foot at a sprint the road met someone about once a minute. The play-time stretch keeps it nearer one
+## meeting in three minutes at rate 1 (no two closer than quiet_play_s of play).
+func _quiet_play(d: Dictionary) -> void:
+	var facts := {"on_road": 1.0}
+	var q := D.quiet_bounds(d, 1.0)
+	var encs := _walk_played(d, facts, 12000.0, 1.0, 11, 6.0)
+	var gap := _min_gap(encs)
+	_gate("WD16", float(q["play_s"]) >= 120.0 and encs.size() >= 3 and gap >= float(q["play_s"]) - 0.01,
+		"at rate 1 two meetings are at least %.0f s of play apart (%d in 12 km at 6 m/s, closest %.0f s)" % [float(q["play_s"]), encs.size(), gap])
+	var d0 := d.duplicate(true)
+	(d0["pacing"] as Dictionary)["quiet_play_s"] = 0.0
+	(d0["pacing"] as Dictionary)["floor_play_s"] = 0.0
+	var encs0 := _walk_played(d0, facts, 12000.0, 1.0, 11, 6.0)
+	_fault("WD16", _min_gap(encs0) < float(q["play_s"]), "with no play-time stretch meetings come closer than that",
+		"closest %.0f s, %d meetings" % [_min_gap(encs0), encs0.size()])
+
+	# WD18: a den near the road sends its own beasts, by their name.
+	var enc := WildEncounters.new()
+	var hk := {"kind": "beast_on_kill", "weight": 2.0, "ref": "x", "facts": {"species": "dire_boar", "beasts": "great boars", "den": "the wallow"}}
+	var c18 := D.cast_hook({"count": 2, "species": "wolf", "monster": "wolf", "tribe": ""}, hk)
+	var nobody := BareValley.new()                   # a valley without a session: the words need none
+	var v18: Dictionary = enc._vars(nobody, "beast_on_kill", (d["kinds"] as Dictionary)["beast_on_kill"], c18, {"world": {}, "facts": {}, "ctx": {}}, hk)
+	nobody.free()
+	_gate("WD18", String(c18["species"]) == "dire_boar" and String(v18["species"]) == String(D.species_words("dire_boar")["name"]) and not String(v18["species"]).contains("_")
+		and String(D.cast_hook({"species": "bandit"}, hk)["species"]) == "bandit", "a den's hook casts the den's own species, told by its name", str(v18["species"]))
+	_fault("WD18", String(D.cast_hook({"species": "wolf", "monster": "wolf"}, {"facts": {"species": "no_such"}})["species"]) == "wolf", "an unknown species in a hook is ignored")
+	# WD17: a find or a town just left holds the road quiet for a while, then lets go; rate 3 shortens it.
+	var st17 := {"walked_m": 5000.0, "last_m": 0.0, "now_min": 5000.0, "last_min": 0.0, "play_s": 1000.0, "last_play_s": 0.0, "checks": 0}
+	var hold := D.hold_s(d, "place", 1.0)
+	var lg17 := WildEncounterLog.new()
+	lg17.add_play(0, 1.0)
+	lg17.hold(0, hold)
+	var held := st17.duplicate()
+	held["hold_until_s"] = 1000.0 + hold - 1.0
+	var over := st17.duplicate()
+	over["hold_until_s"] = 999.0
+	_gate("WD17", hold >= 45.0 and D.hold_s(d, "town", 1.0) >= 30.0 and is_equal_approx(D.hold_s(d, "place", 3.0), hold / 3.0)
+		and String(D.due(d, held, 1.0, 11, 0)["reason"]) == "quiet" and String(D.due(d, over, 1.0, 11, 0)["reason"]) != "quiet"
+		and is_equal_approx(float(lg17.slot(0)["hold_until_s"]), 1.0 + hold),
+		"after a find nobody is met for %.0f s of play, then the road is open again" % hold)
+	held.erase("hold_until_s")
+	_fault("WD17", String(D.due(d, held, 1.0, 11, 0)["reason"]) != "quiet", "without the hold the next check may bring someone at once")
+
+
+static func _min_gap(encs: Array) -> float:
+	var g := INF
+	for i in range(1, encs.size()):
+		g = minf(g, float(encs[i]["play_s"]) - float(encs[i - 1]["play_s"]))
+	return g

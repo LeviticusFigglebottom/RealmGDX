@@ -173,7 +173,7 @@ func _exit_tree() -> void:
 	if ad != null:
 		ad.capture_boats = Callable()
 	for slot: Variant in aboard.keys():
-		_release_rider(int(slot))
+		_release_rider(int(slot), false)      # the valley is going: nothing to take up again
 	aboard.clear()
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
@@ -508,7 +508,14 @@ func _seat(slot: int, bid: int) -> void:
 	a.carrier = c
 	c.rider = a
 	aboard[slot] = bid
+	_stow_hands(true)
 	place_rider(c)
+
+
+## Play review item 29: the rower's weapon and shield are put away while he is at the oars, taken up on landing.
+func _stow_hands(on: bool) -> void:
+	if host != null and host.has_method(&"set_hands_stowed"):
+		host.call(&"set_hands_stowed", &"boat", on)
 
 
 ## The rower on his seat (the boat's origin is its keel; he faces the bow, the oars to either side).
@@ -530,7 +537,7 @@ func place_rider(c: BoatCarrier) -> void:
 		a.anim.ride_turn = 0.0
 
 
-func _release_rider(slot: int) -> void:
+func _release_rider(slot: int, take_up_arms := true) -> void:
 	var bid := int(aboard.get(slot, 0))
 	var c: BoatCarrier = _carriers.get(bid)
 	if c != null and is_instance_valid(c):
@@ -538,6 +545,8 @@ func _release_rider(slot: int) -> void:
 	var a := _actor(slot)
 	if a == null:
 		return
+	if take_up_arms:
+		_stow_hands(false)
 	a.carrier = null
 	a.velocity = Vector3.ZERO
 	var saved: Variant = _saved_layers.get(a.get_instance_id())
@@ -663,6 +672,11 @@ func _physics_process(dt: float) -> void:
 		var step := _accum
 		_accum = 0.0
 		_tick_swim(_slot(), step)
+
+
+## The words follow the body every frame, after it has moved (ValleyKeyGate.put_words).
+func _process(_dt: float) -> void:
+	if world != null and rowboats() != null:
 		_sync_prompt()
 
 
@@ -722,7 +736,7 @@ func _warn(slot: int, kind: String, text: String) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "boats"):
 		return {}
 	return t
 
@@ -800,15 +814,8 @@ func prompt_for(slot: int) -> String:
 
 func _sync_prompt() -> void:
 	var txt := prompt_for(_slot())
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get("hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_clear_prompt()
 
 
 func _clear_prompt() -> void:

@@ -177,7 +177,7 @@ func _play(lv: LivingValley) -> void:
 	await _to_mouth(lv, e_pick)
 	var p0 := lv.interact_prompt()
 	print("     prompt before: %s" % p0)
-	_ok("AR2", "the mouth's prompt has no note before anything happened", p0.begins_with("[E] Go down") and not p0.contains("("), p0)
+	_ok("AR2", "the mouth's prompt has no note before anything happened", p0.begins_with("[@interact] Go down") and not p0.contains("("), p0)
 	_ok("AR2", "the mouth's key takes the player down", await _go_down(lv, slot))
 	# AR3: clear it over the CommandBus, as the combat-hit handler does for each pack that falls
 	var plan: Dictionary = vw.site_dungeons.site_for_slot(slot).plan

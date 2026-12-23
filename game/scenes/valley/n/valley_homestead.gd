@@ -56,6 +56,7 @@ var last_remark := ""
 var remarks_said := 0
 var last_day_report: Dictionary = {}     # slot -> {sold, revenue, stock, ...} of the last shop day
 var days_seen := 0
+var last_salvage: Dictionary = {}        # cloud SK: slot -> {good: n} the last stage gave back (engineering.salvage_frac; not saved)
 var _seen_load := -1
 var _landscape_id := 0
 var _accum := 0.0
@@ -90,7 +91,7 @@ static func word(key: String, args: Dictionary = {}) -> String:
 	var v: Variant = (cfg().get("words", {}) as Dictionary).get(key, key)
 	if v is Array:
 		return String((v as Array)[0]) if not (v as Array).is_empty() else key
-	return String(v).format(args)
+	return VoiceWords.fill(String(v), args)
 
 
 static func lines(key: String) -> Array:
@@ -138,6 +139,43 @@ static func stage_days(plan_id: String, stage: int) -> int:
 
 func _slot() -> int:
 	return int(host.get("local_slot")) if host != null else 0
+
+
+## Cloud SK (engineering): a perk of `slot` (SkillBook.fx); `ident` with no book.
+static func eng_fx(session: Object, slot: int, key: String, ident: float) -> float:
+	var bk := SkillBook.of(session) if session != null else null
+	return bk.fx(slot, key) if bk != null else ident
+
+
+## The builders' days for a stage: the plan's, x engineering.days_mult (rounded, at least one).
+static func build_days(session: Object, slot: int, plan_id: String, stg: int) -> int:
+	return maxi(1, roundi(float(stage_days(plan_id, stg)) * eng_fx(session, slot, "engineering.days_mult", 1.0)))
+
+
+## The builders' wage for a stage: the plan's, x engineering.wage_mult.
+static func build_wage(session: Object, slot: int, plan_id: String, stg: int) -> int:
+	return roundi(float(stage_wage(plan_id, stg)) * eng_fx(session, slot, "engineering.wage_mult", 1.0))
+
+
+## What the mason asks for a plan: its fee x engineering.plan_fee_mult.
+static func plan_fee(session: Object, slot: int, plan_id: String) -> int:
+	return roundi(float(int(plan_def(plan_id).get("fee", 0))) * eng_fx(session, slot, "engineering.plan_fee_mult", 1.0))
+
+
+## What a furnishing costs: its price x engineering.furnish_mult.
+static func furnish_cost(session: Object, slot: int, item: String) -> int:
+	return roundi(float(int((HomesteadBusinessSim.FURNISHINGS.get(item, {}) as Dictionary).get("cost_cp", 0))) * eng_fx(session, slot, "engineering.furnish_mult", 1.0))
+
+
+## Offcuts of a finished stage's `bill` that come back to the pack: floor(n x engineering.salvage_frac) a good.
+static func salvage_of(session: Object, slot: int, bill: Dictionary) -> Dictionary:
+	var f := eng_fx(session, slot, "engineering.salvage_frac", 0.0)
+	var out := {}
+	for g: Variant in bill.keys():
+		var n := int(floor(float(int(bill[g])) * f))
+		if n > 0:
+			out[String(g)] = n
+	return out
 
 
 func _session() -> ValleySession:
@@ -630,21 +668,21 @@ func table_choices(slot: int) -> Array:
 				"hint": word("buy_plot_hint_ok" if have >= price else "buy_plot_hint_short", {"have": have, "price": price})})
 		"plans":
 			for pid: String in plan_ids():
-				var pd := plan_def(pid)
 				var bill := {}
 				var wage := 0
 				var days := 0
 				for i in stage_count(pid):
 					for g: Variant in stage_bill(pid, i).keys():
 						bill[String(g)] = int(bill.get(String(g), 0)) + int(stage_bill(pid, i)[g])
-					wage += stage_wage(pid, i)
-					days += stage_days(pid, i)
+					wage += build_wage(_session(), slot, pid, i)
+					days += build_days(_session(), slot, pid, i)
 				var parts: Array[String] = []
 				for g2: String in ValleyHomesteadSave.GOODS:
 					if bill.has(g2):
 						parts.append("%d %s" % [int(bill[g2]), word(g2)])
-				out.append({"id": "plan:" + pid, "text": word("plan_choice", {"name": word(pid), "fee": int(pd.get("fee", 0))}),
-					"enabled": have >= int(pd.get("fee", 0)), "hint": word("plan_hint", {"bill": ", ".join(parts), "labour": wage, "days": days})})
+				var fee := plan_fee(_session(), slot, pid)
+				out.append({"id": "plan:" + pid, "text": word("plan_choice", {"name": word(pid), "fee": fee}),
+					"enabled": have >= fee, "hint": word("plan_hint", {"bill": ", ".join(parts), "labour": wage, "days": days})})
 			out.append({"id": "camp", "text": word("camp"), "enabled": _night(), "hint": word("camp_hint") if _night() else word("sleep_hint_day")})
 		"building":
 			var st: Dictionary = state[slot]
@@ -659,13 +697,13 @@ func table_choices(slot: int) -> Array:
 				var carry := _goods(slot, g)
 				out.append({"id": "carry:" + g, "text": word("carry", {"good": word(g), "n": mini(carry, want)}), "enabled": carry > 0,
 					"hint": word("carry_hint", {"have": carry, "want": want})})
-				var each := s.surfaces.buy_price(StringName(g)) if s != null else 99
+				var each := s.surfaces.buy_price_for(slot, StringName(g)) if s != null else 99
 				var avail := market_has(g)
 				var afford := mini(mini(want, avail), have / maxi(1, each))
 				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": maxi(afford, 0), "cost": afford * each}),
 					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each}) if avail > 0 else word("market_out", {"good": word(g)})})
 			if int(st.get("paid_stage", -1)) != stg:
-				var wage := stage_wage(plan_id, stg)
+				var wage := build_wage(s, slot, plan_id, stg)
 				out.append({"id": "hire", "text": word("hire", {"next": word("next_stage_%d" % (stg + 1)), "wage": wage}),
 					"enabled": have >= wage, "hint": word("hire_hint")})
 			out.append({"id": "camp", "text": word("camp"), "enabled": _night(), "hint": word("camp_hint") if _night() else word("sleep_hint_day")})
@@ -679,7 +717,7 @@ func table_choices(slot: int) -> Array:
 				out.append({"id": "stock", "text": word("stock", {"good": word(good), "n": n}), "enabled": n > 0,
 					"hint": word("stock_hint", {"units": units})})
 				var s2 := _session()
-				var each := s2.surfaces.buy_price(StringName(good)) if s2 != null else 99
+				var each := s2.surfaces.buy_price_for(slot, StringName(good)) if s2 != null else 99
 				var nb := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good)), have / maxi(1, each))
 				out.append({"id": "buy_stock", "text": word("buy_stock", {"good": word(good), "n": nb, "cost": nb * each}), "enabled": nb > 0,
 					"hint": word("buy_good_hint", {"each": each})})
@@ -710,7 +748,7 @@ func door_choices(slot: int) -> Array:
 		if String(furn[sk]) != "" or not fmap.has(String(sk)):
 			continue
 		var item := String(fmap[String(sk)])
-		var cost := int((HomesteadBusinessSim.FURNISHINGS.get(item, {}) as Dictionary).get("cost_cp", 0))
+		var cost := furnish_cost(_session(), slot, item)
 		out.append({"id": "furnish:" + String(sk), "text": word("furnish", {"item": word(item), "slot": word(String(sk)), "cost": cost}),
 			"enabled": have >= cost, "hint": word("furnish_hint")})
 	if business(slot).is_empty():
@@ -785,12 +823,13 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		"plan":
 			if phase(slot) != "plans" or plan_def(arg).is_empty():
 				return {"ok": false, "error": "no_plan"}
-			if not _pay(slot, int(plan_def(arg).get("fee", 0))):
+			var fee := plan_fee(s, slot, arg)
+			if not _pay(slot, fee):
 				return {"ok": false, "error": "short", "line": word("short")}
 			var r := s.submit_sim_command(slot, &"homestead_start", {"homestead_id": HOME_ID, "plan_id": arg,
 				"site_name": word("plot_title")})
 			if not bool(r.get("ok", false)):
-				s.surfaces.credit_coin(slot, int(plan_def(arg).get("fee", 0)))
+				s.surfaces.credit_coin(slot, fee)
 				_reconcile(slot)
 				return {"ok": false, "error": String(r.get("error", "start"))}
 			(state[slot] as Dictionary)["plan"] = arg
@@ -809,7 +848,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			var want2 := int(missing(slot).get(arg, 0))
 			if phase(slot) != "building" or want2 <= 0:
 				return {"ok": false, "error": "nothing"}
-			var each := s.surfaces.buy_price(StringName(arg))
+			var each := s.surfaces.buy_price_for(slot, StringName(arg))
 			var n2 := mini(mini(want2, market_has(arg)), _coin(slot) / maxi(1, each))
 			if n2 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
@@ -829,14 +868,14 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			var stg := stage(slot)
 			if phase(slot) != "building" or int(st.get("paid_stage", -1)) == stg:
 				return {"ok": false, "error": "nothing"}
-			if not _pay(slot, stage_wage(String(st["plan"]), stg)):
+			if not _pay(slot, build_wage(s, slot, String(st["plan"]), stg)):
 				return {"ok": false, "error": "short", "line": word("short")}
 			st["paid_stage"] = stg
 			st["work_days"] = 0
 			return {"ok": true, "line": word("hired", {"next": word("next_stage_%d" % (stg + 1))})}
 		"furnish":
 			var item := String((cfg().get("furnish", {}) as Dictionary).get(arg, ""))
-			var cost := int((HomesteadBusinessSim.FURNISHINGS.get(item, {}) as Dictionary).get("cost_cp", 0))
+			var cost := furnish_cost(s, slot, item)
 			if phase(slot) != "home" or item == "":
 				return {"ok": false, "error": "nothing"}
 			if not _pay(slot, cost):
@@ -856,7 +895,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			if biz3.is_empty():
 				return {"ok": false, "error": "no_shop"}
 			var good3 := shop_good(String(biz3["kind"]))
-			var each3 := s.surfaces.buy_price(StringName(good3))
+			var each3 := s.surfaces.buy_price_for(slot, StringName(good3))
 			var n4 := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot) / maxi(1, each3))
 			if n4 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
@@ -970,7 +1009,7 @@ func _work_day(slot: int) -> void:
 	if int(st.get("paid_stage", -1)) != stg or not missing(slot).is_empty():
 		return
 	st["work_days"] = int(st.get("work_days", 0)) + 1
-	if int(st["work_days"]) < stage_days(plan_id, stg):
+	if int(st["work_days"]) < build_days(_session(), slot, plan_id, stg):   # cloud SK: engineering.days_mult
 		return
 	var bill := stage_bill(plan_id, stg)
 	var r := _session().submit_sim_command(slot, &"homestead_deliver", {"homestead_id": HOME_ID, "materials": bill})
@@ -982,6 +1021,13 @@ func _work_day(slot: int) -> void:
 		pile[String(g)] = maxi(0, int(pile.get(String(g), 0)) - int(bill[g]))
 	st["paid_stage"] = -1
 	st["work_days"] = 0
+	# cloud SK: engineering.salvage_frac: offcuts of the stage come back to the pack.
+	var back := salvage_of(_session(), slot, bill)
+	if not back.is_empty():
+		for g2: Variant in back.keys():
+			_session().surfaces.credit_goods(slot, StringName(String(g2)), int(back[g2]))
+		_reconcile(slot)
+		last_salvage[slot] = back.duplicate()
 	if bool(home(slot).get("completed", false)):
 		_tell(slot, word("built_done", {"name": word(plan_id)}))
 		_journal(slot, word("journal_built"))
@@ -1024,7 +1070,7 @@ func _tell(slot: int, line: String) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "land"):
 		return {}
 	return t
 
@@ -1087,15 +1133,8 @@ func prompt_for(slot: int) -> String:
 
 func _sync_prompt() -> void:
 	var txt := prompt_for(_slot())
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get("hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_clear_prompt()
 
 
 func _clear_prompt() -> void:
@@ -1317,7 +1356,12 @@ func _physics_process(dt: float) -> void:
 	_accum = 0.0
 	_poll_houses()
 	_react_residents(step)
-	_sync_prompt()
+
+
+## The words follow the body every frame, after it has moved (ValleyKeyGate.put_words).
+func _process(_dt: float) -> void:
+	if world != null:
+		_sync_prompt()
 
 
 # ------------------------------------------------------------------ save

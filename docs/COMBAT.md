@@ -97,7 +97,7 @@ Quality (crude/common/fine/masterwork) and durability states (sound → worn →
 | | `simple` (default) | `directional` |
 |---|---|---|
 | Attack | tap = next light in the family chain; hold = family heavy; E = thrust | the mouse direction in the 0.15 s before the click picks right / left / overhead / thrust; hold = heavy in that direction |
-| Block | omnidirectional, stamina ×1.25, 10 % chip through | must match the incoming direction; ×1.0; no chip; a mismatch is a clean hit |
+| Block | omnidirectional, stamina ×1.25, no chip | must match the incoming direction; ×1.0; no chip; a mismatch is a clean hit |
 | Parry | block inside the stance parry window | the same, but the direction must match; perk `blade_100` adds the M&B **chamber** |
 | Feint | windup-cancel into block | change direction during windup, or RMB-cancel (+6 stamina) |
 | Damage by direction | the chain order sets it | per-family `direction_bias` (overhead chops hit harder, axe thrusts are haft jabs) |

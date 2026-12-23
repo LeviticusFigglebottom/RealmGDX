@@ -144,11 +144,11 @@ player's acts before LC2 and checks the earned terms survive quick save and load
 1. **The training yard, New Journey at dusk (18:00):** Bram Ironheel stands 6 m west and 5 m north (world -x, -z) of
    the yard centre, clear of Ser Aldric and the rack. Face him; the prompt reads `[E] Ask Bram Ironheel to join you`.
    Press E for the card (terms: a lesson at the drill ring; join shut with the reason, Leave first).
-2. **The Sunken Flagon's door, dusk:** Hilda Hearthguard (6 m to one side of the door, 2 m out) and Ser Alden (6 m to the other side, 2 m out); moved at the merge so neither stands on the inn's rest step.
+2. **The Sunken Flagon's door, dusk:** Hilda Brennick (6 m to one side of the door, 2 m out) and Ser Alden (6 m to the other side, 2 m out); moved at the merge so neither stands on the inn's rest step.
    Ask Hilda: join is shut, its hint "wants 300 copper up front. Your purse holds 130".
 3. **The square by the notice board (6.5, -22.5):** Sister Maren (+3.5, +3.5) and Vespera (-4.0, +3.0). Recruit Vespera
    ("Hear her out", the third answer) and photograph the four followers behind you in formation.
-4. **The tithe granary (24.25, -19.75):** Torin Blackbow waits at (+6, +3) (min standing 25). With four followers,
+4. **The tithe granary (24.25, -19.75):** Torin Fairley waits at (+6, +3) (min standing 25). With four followers,
    burn the granary from its card and photograph the barks over their heads and the toasts naming them.
 5. **Anywhere outdoors after 18:00 with the party:** E on a follower, then "Make camp here for the night". Photograph
    the voxel fire 1.6 m ahead with the party round it. The scene wakes at 07:00 with the banter on the toast strip.

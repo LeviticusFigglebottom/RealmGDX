@@ -15,6 +15,12 @@ extends SceneTree
 ##       (M8) and a fine on the slot's name (the watch then wants it).
 ##   T6  the ferry by the jetty: tied up at night; by day the crossing to the lakeland hamlet costs its fare,
 ##       is shorter than the road and meets nothing on the way.
+## Two journeys (QA audit 2 #2: a trip that ends on Belorgard's own square under another town's name is no trip).
+##   The first with the wide country on (REALM_REGION=1), the only place a player has trips: T1-T4 and the ferry (T6).
+##       The trip ends at that town (`T2` measures where the body stands), and the way on or back is from its road post.
+##   The second with the country off, as shipped, for the counting house (T5): the valley's waystone offers no trip
+##       (T7), and the other branch's table is reached by the developer's rebuild (ValleyRoadTravel.rebuild_trips), since
+##       only Belorgard's market has a table a player can stand at, whichever way the switch is.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_travel_live.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
@@ -99,6 +105,17 @@ func _wizard_journey(launcher: RealmLauncher, preset: String, seed_val: int, ros
 
 
 # ------------------------------------------------------------------ the player's means
+
+## Esc until no card or panel is open (Esc is bound to ui_cancel, menu_back and dialogue_close).
+func _esc_out(v: LivingValley) -> void:
+	for _i in 6:
+		if not v._is_any_modal_open():
+			return
+		for act: StringName in [&"dialogue_close", &"ui_cancel"]:
+			await _press_action(act)
+			if not v._is_any_modal_open():
+				return
+
 
 func _press_action(action: StringName) -> void:
 	var ev := InputEventAction.new()
@@ -190,7 +207,11 @@ func _set_purse(v: LivingValley, cp: int) -> void:
 	s.purse.reconcile(v.local_slot)
 
 
+## Where the roads are read from: the road post of the country's town he is in, else Belorgard's wayfarers' waystone.
 func _wayfarer_use(v: LivingValley) -> Dictionary:
+	var post := ValleyRoadTravel.of(v).town_post(v.world.hamlet_index_at(v.player_actor.global_position)) if v.world.region != null else {}
+	if not post.is_empty():
+		return post
 	var st := ValleyWaystoneStones.find(v)
 	if st == null or not st.placed.has("waystone_wayfarer"):
 		return {}
@@ -213,7 +234,11 @@ func _trip_via_waystone(v: LivingValley, idx: int) -> Dictionary:
 		await _frames(1)
 		if rt.last_trip != before and not rt.last_trip.is_empty():
 			break
-	await _frames(6)
+	for _i in 1800:                                  # the country holds him until the ground there is live
+		if not v.world.is_held(v.player_actor):
+			break
+		await _frames(1)
+	await _frames(20)
 	return {"ok": rt.last_trip != before, "trip": rt.last_trip.duplicate(true), "ids": ids}
 
 
@@ -230,8 +255,8 @@ func _rest_at_inn(v: LivingValley) -> int:
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the
 	# common room's "until dusk" comes first.
 	var rq := ValleyRest.of(v)
-	if rq.card_open() and not rq.choice_ids().has("sleep") and rq.choice_ids().has("wait_dusk"):
-		rq._card.choice_selected.emit("wait_dusk")
+	if rq.card_open() and not rq.choice_ids().has("sleep") and (rq.choice_ids().has("wait_dusk") or rq.choice_ids().has("wait_hour")):
+		rq._card.choice_selected.emit("wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour")   # in the hour before dusk only the hour is offered
 		await _frames(3)
 		await _press_action(&"interact")
 		await _frames(3)
@@ -276,13 +301,24 @@ func _run() -> void:
 	_tmp_root = OS.get_user_data_dir().path_join("w_travel_tmp")
 	_rm_tree(_tmp_root)
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
+	OS.set_environment("REALM_REGION", "1")
+	if not OS.get_cmdline_user_args().has("--bank"):      # -- --bank: the second journey only, while working on it
+		await _the_roads()
+	OS.set_environment("REALM_REGION", "0")
+	await _the_bank()
+	_rm_tree(_tmp_root)
+	print("W_TRAVEL_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _the_roads() -> void:
+	print("-- the wide country on --")
 	var la := _make_launcher("a")
 	await _frames(3)
 	var j: Dictionary = await _wizard_journey(la, "old_empire", 11, 0)
 	var v: LivingValley = j.get("valley") as LivingValley
 	_gate("T0", bool(j.get("ok", false)) and bool((j.get("knob", {}) as Dictionary).get("ok", true)), "New Journey boots the valley (encounter rate set in the wizard)", j.get("cfg", {}).get("error", ""))
 	if v == null:
-		quit(1)
 		return
 	await _dismiss_start_question(v)
 	await _frames(10)
@@ -291,7 +327,11 @@ func _run() -> void:
 	var rt := ValleyRoadTravel.find(v)
 	_set_purse(v, 600)
 	var home_sid := s.active_settlement_id
-	var town_idx := _hamlet_idx_of(v, "north_upland")
+	var lake_idx := int(rt._ferry_ends()[1])      # the ferry's town; the trip goes to another
+	var town_idx := -1
+	for i in s.valley_map.hamlets.size():
+		if i != 0 and i != lake_idx and v.world.hamlet_in_country(i) and town_idx < 0:
+			town_idx = i
 	var home_idx := _hamlet_idx_of(v, "hub_meadow")
 	var town_sid := int((s.valley_map.hamlets[town_idx] as Dictionary)["settlement_id"])
 
@@ -307,11 +347,11 @@ func _run() -> void:
 	await _frames(3)
 
 	# ---- T2/T3 a trip and its news
-	var tick0 := int(s.chronicle.call(&"get_tick"))
+	var tick0 := ValleyOrientation.visible_minute(v)      # the minute the player sees; the Chronicle steps by the hour
 	var hist0 := (s.travel_history_by_slot.get(slot, []) as Array).size()
 	var r := await _trip_via_waystone(v, town_idx)
 	var trip: Dictionary = r.get("trip", {})
-	var tick1 := int(s.chronicle.call(&"get_tick"))
+	var tick1 := ValleyOrientation.visible_minute(v)
 	var hist: Array = s.travel_history_by_slot.get(slot, [])
 	_gate("T2", bool(r.get("ok", false)) and s.active_settlement_id == town_sid and int(s.slot_locations.get(slot, 0)) == town_sid,
 		"the trip from the card brings the slot to %s" % s.settlement_name(town_sid), r.get("error", ""))
@@ -320,7 +360,10 @@ func _run() -> void:
 	var stone := _wayfarer_use(v)
 	var at := v.player_actor.global_position
 	_gate("T2", not stone.is_empty() and Vector2(at.x - (stone["pos"] as Vector3).x, at.z - (stone["pos"] as Vector3).z).length() < 6.0,
-		"the body stands on the destination's road in, by its wayfarers' stone", "%s vs %s" % [str(at), str(stone.get("pos"))])
+		"the body stands on the destination's road in, by its road post", "%s vs %s" % [str(at), str(stone.get("pos"))])
+	var town_at: Vector2 = RegionPlaces.by_idx(v.world.hamlet_places, town_idx)["pos"]
+	_gate("T2", v.world.region != null and v.world.hamlet_index_at(at) == town_idx and Vector2(at.x, at.z).distance_to(town_at) < 400.0 and Vector2(at.x, at.z).length() > 400.0,
+		"and that is at %s itself, not on Belorgard's square" % s.settlement_name(town_sid), "%s, the town at %s, Belorgard %.0f m away" % [str(at), str(town_at), Vector2(at.x, at.z).length()])
 	_gate("T2", hist.size() == hist0 + 1 and String((hist.back() as Dictionary).get("mode", "")) == "road" and int((hist.back() as Dictionary).get("to_id", 0)) == town_sid,
 		"the TRVL history keeps the trip (mode road)", hist.back() if not hist.is_empty() else {})
 	var met: Array[Dictionary] = []
@@ -331,18 +374,18 @@ func _run() -> void:
 	var cur_trip := trip
 	while legs < 10:
 		var enc := String(cur_trip.get("encounter", "none"))
-		# Cloud Z: the wild director (lane Y) chooses who is met; the road stages its scene for that kind
-		# (director_stage, e.g. refugees -> pilgrim_news). A kind with no scene gives the News on Arrival card instead.
-		var staged := String(cur_trip.get("stage", ""))
-		if enc != "none" and staged != "":
-			enc = staged
+		# Cloud Z: the wild director (cloud Y) chooses who is met; W stages its road scene for the director's kind through
+		# director_stage (data/travel/road_travel_live.json). A kind W does not stage (a duel, a beast) is the News
+		# card's line only, so the road is met in the walked world when the director's kind maps onto a W scene.
+		var want := String(ValleyRoadTravel.cfg("director_stage").get(enc, enc))
+		if enc != "none" and want in ValleyRoadTravel.ENCOUNTER_KINDS:
 			var party := rt.party_of(slot)
 			var kind := String(party.get("kind", ""))
 			var card_ids := _card_ids(v)
 			var pos_ok := not party.is_empty() and Vector2((party["pos"] as Vector3).x - v.player_actor.global_position.x, (party["pos"] as Vector3).z - v.player_actor.global_position.z).length() < 16.0
 			var fighters_ok := kind != "road_bandits" or (party["fighters"] as Array).size() >= 1
-			_gate("T4", kind == enc and pos_ok and fighters_ok and not card_ids.is_empty(),
-				"the road is met in the walked world: %s stands on the road with its card" % enc, "%s %s" % [str(card_ids), str(party)])
+			_gate("T4", kind == want and String(cur_trip.get("stage", "")) == want and pos_ok and fighters_ok and not card_ids.is_empty(),
+				"the road is met in the walked world: the director's %s stands on the road as %s with its card" % [enc, want], "%s %s" % [str(card_ids), str(party)])
 			# The card closed and opened again with the interact key at the party.
 			rt.close_card()
 			await _frames(2)
@@ -366,6 +409,8 @@ func _run() -> void:
 		var t := _card_text(v)
 		if t.contains("News on arrival") and t.contains(s.settlement_name(s.active_settlement_id)):
 			news_seen = true
+			# AUDIT_2 #9: "It is y  5 m07." on the card: the date is said in words.
+			_gate("T3", t.contains("Year") and RegEx.create_from_string("(?i)\\by ?\\s*\\d+ m\\d").search(t) == null, "the card's date is in words", t.left(160))
 		rt.close_card()
 		await _frames(2)
 		if road_resolved:
@@ -373,92 +418,18 @@ func _run() -> void:
 		var back_idx := home_idx if s.active_settlement_id == town_sid else town_idx
 		var r2 := await _trip_via_waystone(v, back_idx)
 		cur_trip = r2.get("trip", {})
+		print("    leg %d: %s enc=%s %s" % [legs + 1, str(cur_trip.get("to_name", "?")), str(cur_trip.get("encounter", "?")), str(r2.get("error", ""))])
 		legs += 1
 	_gate("T3", news_seen, "a News on arrival card names the place, the date, what was heard and the market")
 	_gate("T4", road_resolved, "over %d legs the road was met and resolved" % (legs + 1), str(met))
-
-	# ---- T5 the counting house (in a place with a branch: go to the town when here has none)
-	if not bool(rt.branch_info(slot).get("has", false)):
-		var tgt := home_idx if s.active_settlement_id != home_sid else town_idx
-		await _trip_via_waystone(v, tgt)
-		rt.close_card()
-		await _frames(2)
-	var branch_a := s.active_settlement_id
-	_set_purse(v, 600)
-	var tp := rt.ensure_places()
-	var ch_use: Variant = tp.use_point("counting_house") if tp != null else null
-	_gate("T5", ch_use is Vector3, "the counting house stands in the market of %s" % s.settlement_name(branch_a))
-	if ch_use is Vector3:
-		await _stand(v, (ch_use as Vector3) + Vector3(0.0, 0.0, 0.6), tp.placed["counting_house"]["pos"])
-		await _press_action(&"interact")
-		var bids := _card_ids(v)
-		_gate("T5", bids.has("bank_dep_200") and bids.has("bank_loan"), "the interact key opens the counting house's card", str(bids))
-		var p0 := s.purse.coin(slot)
-		_click(v, "bank_dep_200")
-		await _frames(3)
-		var st := rt.bank_state(slot)
-		_gate("T5", s.purse.coin(slot) == p0 - 200 and int(st.get("deposit_here", 0.0)) == 200, "deposit 200 cp: purse down, the branch holds it",
-			"%d -> %d, deposit %s" % [p0, s.purse.coin(slot), str(st.get("deposit_here"))])
-		_click(v, "bank_loc")
-		await _frames(3)
-		st = rt.bank_state(slot)
-		var letters: Array = st.get("letters", [])
-		_gate("T5", letters.size() == 1 and int(st.get("deposit_here", 0.0)) == 100, "a letter of credit is drawn on the deposit", str(st))
-		var p1 := s.purse.coin(slot)
-		_click(v, "bank_loan")
-		await _frames(3)
-		st = rt.bank_state(slot)
-		_gate("T5", s.purse.coin(slot) == p1 + 200 and (st.get("loans", []) as Array).size() == 1, "a loan of 200 cp is taken", "%d -> %d" % [p1, s.purse.coin(slot)])
-		rt.close_card()
-		await _frames(2)
-		# The letter is cashed at the other branch, after the road.
-		var other_idx := home_idx if s.active_settlement_id != home_sid else town_idx
-		await _trip_via_waystone(v, other_idx)
-		if not rt.party_of(slot).is_empty():
-			rt.road_act(slot, "flee" if String(rt.party_of(slot)["kind"]) == "road_bandits" else _resolve_choice(String(rt.party_of(slot)["kind"]), ["pay", "flee", "escort", "ride", "refuse", "listen", "help"]))
-		rt.close_card()
-		await _frames(2)
-		tp = rt.ensure_places()
-		ch_use = tp.use_point("counting_house")
-		if ch_use is Vector3 and not letters.is_empty():
-			await _stand(v, (ch_use as Vector3) + Vector3(0.0, 0.0, 0.6), tp.placed["counting_house"]["pos"])
-			await _press_action(&"interact")
-			var lid := int((letters[0] as Dictionary)["id"])
-			var p2 := s.purse.coin(slot)
-			var clicked := _click(v, "bank_redeem_%d" % lid)
-			await _frames(3)
-			_gate("T5", clicked and s.purse.coin(slot) == p2 + int((letters[0] as Dictionary)["net_payout"]) and (rt.bank_state(slot).get("letters", []) as Array).is_empty(),
-				"the letter is cashed at %s's branch (net of the fee)" % s.settlement_name(s.active_settlement_id), "%d -> %d" % [p2, s.purse.coin(slot)])
-			rt.close_card()
-			await _frames(2)
-		# The loan's day passes unpaid: nights at the inn (the tavern door, the interact key).
-		var fines0 := (s.surfaces.player_state(slot).get("fines", []) as Array).size()
-		var nights := 0
-		for _n in 30:
-			nights += 1
-			await _rest_at_inn(v)
-			rt.tick()
-			if int(rt.bank_state(slot).get("debts", 0)) > 0:
-				break
-		print("    %d nights at the inn: sim_day %d, loans %s" % [nights, s.hub_m8.civic.sim_day, str(rt.bank_state(slot).get("loans", []))])
-		rt.tick()
-		var st2 := rt.bank_state(slot)
-		var fines1 := s.surfaces.player_state(slot).get("fines", []) as Array
-		var dfine := false
-		for f: Dictionary in fines1:
-			if String(f.get("jurisdiction", "")) == "counting_house":
-				dfine = true
-		_gate("T5", int(st2.get("debts", 0)) == 1 and int(st2.get("bounty", 0)) > 0 and dfine and fines1.size() > fines0,
-			"the unpaid loan defaults: a bounty is posted (M8) and a fine stands on the slot's name", "debts %d bounty %d fines %d->%d" % [int(st2.get("debts", 0)), int(st2.get("bounty", 0)), fines0, fines1.size()])
 
 	# ---- T6 the ferry (from Belorgard to the lakeland hamlet and back)
 	if s.active_settlement_id != home_sid:
 		await _trip_via_waystone(v, home_idx)
 		await _settle_road(v, rt, slot)
 	_set_purse(v, 300)
-	var lake_idx := _hamlet_idx_of(v, "west_lakeland")
 	var lake_sid := int((s.valley_map.hamlets[lake_idx] as Dictionary)["settlement_id"])
-	# By day: the ferry runs (a road trip or two passes the hours until it does).
+	# By day: the ferry runs (nights at the inn until it does).
 	var guard := 0
 	while not bool(rt.ferry_status(slot).get("open", false)) and guard < 4:
 		await _rest_at_inn(v)
@@ -489,8 +460,8 @@ func _run() -> void:
 		await _frames(2)
 		# Into the evening: road trips run the hours on until the ferryman has tied up.
 		var legs6 := 0
-		while bool(rt.ferry_status(slot).get("open", true)) and legs6 < 4:
-			var tgt6 := town_idx if s.active_settlement_id != town_sid else lake_idx
+		while (bool(rt.ferry_status(slot).get("open", true)) or s.active_settlement_id != home_sid) and legs6 < 10:
+			var tgt6 := home_idx if s.active_settlement_id != home_sid else town_idx
 			await _trip_via_waystone(v, tgt6)
 			await _settle_road(v, rt, slot)
 			legs6 += 1
@@ -509,6 +480,138 @@ func _run() -> void:
 	root.remove_child(la)
 	la.free()
 	await _frames(3)
-	_rm_tree(_tmp_root)
-	print("W_TRAVEL_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
-	quit(0 if _failed == 0 else 1)
+
+
+func _the_bank() -> void:
+	print("-- the wide country off, as shipped --")
+	var la := _make_launcher("b")
+	await _frames(3)
+	var j: Dictionary = await _wizard_journey(la, "old_empire", 11, 0)
+	var v: LivingValley = j.get("valley") as LivingValley
+	_gate("T0", bool(j.get("ok", false)), "New Journey boots the valley, the country off", j.get("cfg", {}).get("error", ""))
+	if v == null:
+		return
+	await _dismiss_start_question(v)
+	await _frames(10)
+	var s := v.session
+	var slot := v.local_slot
+	var rt := ValleyRoadTravel.find(v)
+	_set_purse(v, 600)
+	var home_sid := s.active_settlement_id
+	var town_idx := _hamlet_idx_of(v, "north_upland")
+	var home_idx := _hamlet_idx_of(v, "hub_meadow")
+
+	# ---- T7 no trip while the towns are not there
+	var rec := _wayfarer_use(v)
+	await _stand(v, rec["use"], rec["pos"])
+	await _press_action(&"interact")
+	var ids := _card_ids(v)
+	_gate("T7", not ids.is_empty() and not ids.any(func(i: String) -> bool: return i.begins_with("trip_")) and _card_text(v).contains(ValleyRoadTravel.word("roads_shut")),
+		"the waystone offers no trip and says the roads are shut", "%s | %s" % [str(ids), _card_text(v).replace("\n", " | ").left(200)])
+	v.pillar_hub.close_card()
+	await _frames(3)
+	rt.rebuild_trips = true      # the developer's way to another town's ground, for the other branch's table
+
+	# ---- T5 the counting house (in a place with a branch: go to the town when here has none)
+	if not bool(rt.branch_info(slot).get("has", false)):
+		var tgt := home_idx if s.active_settlement_id != home_sid else town_idx
+		await _trip_via_waystone(v, tgt)
+		rt.close_card()
+		await _frames(2)
+	# A player leaves whatever card is still open with Esc before walking to the counting house (cloud W 12:45 UTC: an
+	# open waystone card took the interact key here).
+	await _esc_out(v)
+	var branch_a := s.active_settlement_id
+	_set_purse(v, 600)
+	var tp := rt.ensure_places()
+	var ch_use: Variant = tp.use_point("counting_house") if tp != null else null
+	_gate("T5", ch_use is Vector3, "the counting house stands in the market of %s" % s.settlement_name(branch_a))
+	if ch_use is Vector3:
+		await _stand(v, (ch_use as Vector3) + Vector3(0.0, 0.0, 0.6), tp.placed["counting_house"]["pos"])
+		await _press_action(&"interact")
+		var bids := _card_ids(v)
+		_gate("T5", bids.has("bank_dep_200") and bids.has("bank_loan"), "the interact key opens the counting house's card", str(bids))
+		var p0 := s.purse.coin(slot)
+		_click(v, "bank_dep_200")
+		await _frames(3)
+		var st := rt.bank_state(slot)
+		_gate("T5", s.purse.coin(slot) == p0 - 200 and int(st.get("deposit_here", 0.0)) == 200, "deposit 200 cp: purse down, the branch holds it",
+			"%d -> %d, deposit %s" % [p0, s.purse.coin(slot), str(st.get("deposit_here"))])
+		_click(v, "bank_loc")
+		await _frames(3)
+		st = rt.bank_state(slot)
+		var letters: Array = st.get("letters", [])
+		_gate("T5", letters.size() == 1 and int(st.get("deposit_here", 0.0)) == 100, "a letter of credit is drawn on the deposit", str(st))
+		var p1 := s.purse.coin(slot)
+		_click(v, "bank_loan")
+		await _frames(3)
+		st = rt.bank_state(slot)
+		_gate("T5", s.purse.coin(slot) == p1 + 200 and (st.get("loans", []) as Array).size() == 1, "a loan of 200 cp is taken", "%d -> %d" % [p1, s.purse.coin(slot)])
+		rt.close_card()
+		await _frames(2)
+		# The letter is cashed at the other branch, after the road. Not every place keeps a branch (a town, city or
+		# castle does: M8's world, has_counting_house; the clerk's table stands in every market and says where the
+		# nearest branch is). The merged world's tiers can move (cloud Z), so the player picks a road to a place with
+		# a branch other than the issuer's, as the table's card names them (read here from the same M8 world).
+		var other_idx := home_idx if s.active_settlement_id != home_sid else town_idx
+		var m8w: Variant = s.hub_m8.world if s.hub_m8 != null else null
+		var branch_names: Array[String] = []
+		for d: Dictionary in rt.destinations(slot):
+			var dsid := int(d["settlement_id"])
+			var has_b: bool = m8w != null and m8w.settlements.has(dsid) and bool((m8w.settlements[dsid] as Dictionary).get("has_counting_house", false))
+			if has_b:
+				branch_names.append(String(d["name"]))
+			if m8w != null and m8w.settlements.has(dsid):
+				print("      %s: %s (tier %s, population %s)" % [String(d["name"]), String((m8w.settlements[dsid] as Dictionary).get("archetype", "")),
+					str((m8w.settlements[dsid] as Dictionary).get("tier", "")), str((m8w.settlements[dsid] as Dictionary).get("population", ""))])
+		print("    places with a branch on the roads from %s: %s" % [s.settlement_name(s.active_settlement_id), str(branch_names)])
+		var oth_sid := int((s.valley_map.hamlets[other_idx] as Dictionary)["settlement_id"])
+		if m8w == null or not m8w.settlements.has(oth_sid) or not bool((m8w.settlements[oth_sid] as Dictionary).get("has_counting_house", false)):
+			for d: Dictionary in rt.destinations(slot):
+				if String(d["name"]) in branch_names:
+					other_idx = int(d["idx"])
+					break
+		await _trip_via_waystone(v, other_idx)
+		if not rt.party_of(slot).is_empty():
+			rt.road_act(slot, "flee" if String(rt.party_of(slot)["kind"]) == "road_bandits" else _resolve_choice(String(rt.party_of(slot)["kind"]), ["pay", "flee", "escort", "ride", "refuse", "listen", "help"]))
+		rt.close_card()
+		await _frames(2)
+		tp = rt.ensure_places()
+		ch_use = tp.use_point("counting_house")
+		if ch_use is Vector3 and not letters.is_empty():
+			await _stand(v, (ch_use as Vector3) + Vector3(0.0, 0.0, 0.6), tp.placed["counting_house"]["pos"])
+			await _press_action(&"interact")
+			var lid := int((letters[0] as Dictionary)["id"])
+			var p2 := s.purse.coin(slot)
+			var redeem_ids := _card_ids(v)
+			var clicked := _click(v, "bank_redeem_%d" % lid)
+			await _frames(3)
+			_gate("T5", clicked and s.purse.coin(slot) == p2 + int((letters[0] as Dictionary)["net_payout"]) and (rt.bank_state(slot).get("letters", []) as Array).is_empty(),
+				"the letter is cashed at %s's branch (net of the fee)" % s.settlement_name(s.active_settlement_id), "%d -> %d; card %s; out %s" % [p2, s.purse.coin(slot), str(redeem_ids), str(rt.last_outcome).left(300)])
+			rt.close_card()
+			await _frames(2)
+		# The loan's day passes unpaid: nights at the inn (the tavern door, the interact key).
+		var fines0 := (s.surfaces.player_state(slot).get("fines", []) as Array).size()
+		var nights := 0
+		for _n in 30:
+			nights += 1
+			await _rest_at_inn(v)
+			rt.tick()
+			if int(rt.bank_state(slot).get("debts", 0)) > 0:
+				break
+		print("    %d nights at the inn: sim_day %d, loans %s" % [nights, s.hub_m8.civic.sim_day, str(rt.bank_state(slot).get("loans", []))])
+		rt.tick()
+		var st2 := rt.bank_state(slot)
+		var fines1 := s.surfaces.player_state(slot).get("fines", []) as Array
+		var dfine := false
+		for f: Dictionary in fines1:
+			if String(f.get("jurisdiction", "")) == "counting_house":
+				dfine = true
+		_gate("T5", int(st2.get("debts", 0)) == 1 and int(st2.get("bounty", 0)) > 0 and dfine and fines1.size() > fines0,
+			"the unpaid loan defaults: a bounty is posted (M8) and a fine stands on the slot's name", "debts %d bounty %d fines %d->%d" % [int(st2.get("debts", 0)), int(st2.get("bounty", 0)), fines0, fines1.size()])
+
+	la.return_to_menu()
+	await _frames(3)
+	root.remove_child(la)
+	la.free()
+	await _frames(3)

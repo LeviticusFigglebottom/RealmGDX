@@ -261,7 +261,7 @@ func _go() -> void:
 	v.player_actor.face_yaw = PI
 	await _frames(2)
 	var bp := v.interact_prompt()
-	u.check(bp == "[E] %s" % String(town_words.get("prompt.board", "?")), "J11: the town's board is offered in the theme's words: %s" % bp)
+	u.check(bp == "[@interact] %s" % String(town_words.get("prompt.board", "?")), "J11: the town's board is offered in the theme's words: %s" % bp)
 
 	# J7: save and load
 	var qs: Dictionary = v.action_quick_save(true)

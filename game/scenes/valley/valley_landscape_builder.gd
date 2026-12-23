@@ -55,6 +55,7 @@ var max_height: float = 0.0
 ## The voxel ground: every ground query answers from it once prepare() has run.
 var voxel_field: _VoxelFieldT
 var site_plan: _SitePlanT = null
+var burnt: Array = []                          # site ids to stand burnt out; set before prepare()
 var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
 
 ## Pre-sampled Catmull-Rom polylines for river and roads.
@@ -141,6 +142,9 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_cr
 	lt = Time.get_ticks_usec()
 	site_plan = _SitePlanT.new()
 	site_plan.compute(self, seed_val)
+	for st: Dictionary in site_plan.sites:         # houses a siege burnt (ValleySiege.burnt_sites): grown as shells
+		if burnt.has(String(st.get("id", ""))):
+			st["style"] = {"state": "burnt"}
 	LoadTrace.add("prepare.site_plan", lt)
 	lt = Time.get_ticks_usec()
 	craft_job = null
@@ -651,7 +655,7 @@ func sample_vista_height(x: float, z: float) -> float:
 
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
-	if voxel_field != null:
+	if is_instance_valid(voxel_field):
 		return voxel_field.height_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
@@ -691,7 +695,7 @@ func ground_y_at(x: float, z: float) -> float:
 	var terr_y := sample_grid_height(x, z)
 	if is_finite(br_y):
 		return maxf(br_y, terr_y)
-	if site_plan != null:
+	if is_instance_valid(site_plan):
 		for d: Dictionary in site_plan.decks:
 			if (d["rect"] as Rect2).has_point(Vector2(x, z)):
 				return maxf(float(d["y"]), terr_y)
@@ -949,7 +953,7 @@ func _populate_landmarks_and_anchors() -> void:
 		"fishing_jetty": g.call(-66.0, 29.0),
 		"waterfall_cascade": g.call(WATERFALL_CENTER.x, WATERFALL_CENTER.y),
 		"old_quarry": g.call(12.0, -148.0),
-		"farmland_barn": g.call(112.0, 18.0),
+		"farmland_barn": g.call(112.0, 18.0),       # the farm: on its lane, before the barn (ValleySitePlan has the barn beside it)
 		# North of the east highroad, clear of the carriageway (it used to stand on the centre line).
 		"wayside_shrine": g.call(88.0, -16.0),
 		"wheat_terraces": g.call(136.0, 48.0),

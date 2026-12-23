@@ -1640,7 +1640,8 @@ New player commands (v0.3; ops appended, names as exposed):
   Building rows owned by the actor (§6.5, §6.9).
 - `directive {faction, kind, settlement}` (`OP_P_DIRECTIVE`, 2026-12-18): a leader's directive (§20.8). GDExtension:
   `submit_directive(actor_id, slot, kind, settlement_id, client_seq)` (faction = the actor's liege), with the reads
-  `directive_check(actor_id, kind, settlement_id)`, `get_directives()`, `get_realm_policy(faction_id)`,
+  `directive_check(actor_id, kind, settlement_id)` (also `cost`, what the decree takes from the treasury at once, and
+  `host`, the men it calls up: `directive_cost`, the figure the applier charges), `get_directives()`, `get_realm_policy(faction_id)`,
   `directive_rejections(since)` and `directive_kinds()`.
 
 There is no setter on any view. GDScript code that needs to change world state goes through `submit`; a missing op
@@ -1890,7 +1891,8 @@ At that hour at most `politics.war_answer_max` neighbours join the named realm's
 either side, are at peace with everyone, hold no pact with the declaring realm, whose ruler thinks no better than +300 of
 its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
 help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
-payload its men). Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
+payload its men). A decree war calls out at least 40 hands a realm, or `politics.war_levy_floor_share` of its people, up to
+120; a neighbour that answers sends its plain levy only. Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
 `war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
 a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
 50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;

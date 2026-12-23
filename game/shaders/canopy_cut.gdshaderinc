@@ -1,7 +1,7 @@
 // The one rule for what may be cut out of a tree's crown (game/world/canopy/canopy_fade.gd sets it and keeps the same
 // sums in GDScript, tested): a fragment is dropped when it stands between the lens and the hero or a foe he fights,
-// in the same dither grain as InteriorView's walls (world/interior_cut.gdshader). Trunks are never cut (nothing
-// lower than `canopy_trunk_m` above the tree's foot), and shadows are cast by the whole tree.
+// in the same dither grain as InteriorView's walls (world/interior_cut.gdshader). Trunks are never cut (no wood
+// lower than `canopy_trunk_m` above the tree's foot; a leaf is cut at any height), and shadows are cast by the whole tree.
 // A shader that includes this sets canopy_foot_y = canopy_foot(MODEL_MATRIX) in vertex() and canopy_cut_test(world position,
 // FRAGCOORD.xy, CAMERA_POSITION_WORLD, IN_SHADOW_PASS) first thing in fragment(), and discards when it answers true.
 
@@ -9,7 +9,7 @@ uniform float canopy_cut = 0.0;                        // 0: whole crowns (and n
 uniform vec3 canopy_hero = vec3(0.0);                  // his chest
 uniform vec4 canopy_foes[4];                           // xyz a foe's chest, w 1 when the row is used
 uniform vec2 canopy_radius = vec2(1.6, 2.2);           // metres from the line of sight: all gone inside x, whole beyond y
-uniform float canopy_trunk_m = 2.0;                    // nothing this near the ground is cut
+uniform float canopy_trunk_m = 2.0;                    // no wood this near the ground is cut
 
 varying float canopy_foot_y;         // the tree's foot: vertex() sets it, canopy_foot_y = canopy_foot(MODEL_MATRIX)
 
@@ -31,9 +31,10 @@ float canopy_grain(vec2 p) {
 	return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715))));
 }
 
-bool canopy_cut_test(vec3 p, vec2 frag, vec3 lens, bool shadow_pass) {
-	if (canopy_cut <= 0.0 || shadow_pass || p.y - canopy_foot_y < canopy_trunk_m) {
-		return false;
+// How far p gives way, 0 whole .. 1 gone (CanopyFade.amount). `leaf`: it hangs, so it is cut at any height.
+float canopy_amount(vec3 p, vec3 lens, bool leaf) {
+	if (canopy_cut <= 0.0 || (!leaf && p.y - canopy_foot_y < canopy_trunk_m)) {
+		return 0.0;
 	}
 	float a = canopy_between(p, lens, canopy_hero);
 	for (int i = 0; i < 4; i++) {
@@ -41,5 +42,9 @@ bool canopy_cut_test(vec3 p, vec2 frag, vec3 lens, bool shadow_pass) {
 			a = max(a, canopy_between(p, lens, canopy_foes[i].xyz));
 		}
 	}
-	return a * canopy_cut > canopy_grain(frag) * 0.98 + 0.01;
+	return a * canopy_cut;
+}
+
+bool canopy_cut_test(vec3 p, vec2 frag, vec3 lens, bool shadow_pass) {
+	return !shadow_pass && canopy_amount(p, lens, false) > canopy_grain(frag) * 0.98 + 0.01;
 }

@@ -191,6 +191,8 @@ Array Chronicle::get_settlements() const {
         d["besieged"] = s.besieger != 0 && (w.party(s.besieger).flags & chr::PTF_ALIVE) && w.party(s.besieger).goal == s.id;
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
+        d["besieger"] = bool(d["besieged"]) ? (int64_t)s.besieger : (int64_t)0;     // cloud U: the host before it, and how far its siege is
+        d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         out.push_back(d);
     }
@@ -1161,6 +1163,8 @@ Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t se
     d["officer"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid);
     d["station"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid, false);   // officer without fame
     d["fame"] = p ? fxd(p->fame) : 0.0; d["min_fame"] = fxd(w.P.dir_min_fame);
+    chr::i64 host = 0;                                       // the price in the treasury's coin, and the men it calls up
+    d["cost"] = (int64_t)chr::fxl_floor(chr::directive_cost(w, fid, k, &host)); d["host"] = (int64_t)host;
     if (const chr::Directive* a = fid ? w.directive_of(fid, k) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
     return d;
 }
@@ -1191,6 +1195,8 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         d["at_war"] = w.at_war(fid, kv.first); d["pacted"] = w.pacted(fid, kv.first);
         const chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, chr::DIR_DECLARE_WAR, kv.second);
         d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r));
+        chr::i64 host = 0;
+        d["cost"] = (int64_t)chr::fxl_floor(chr::directive_cost(w, fid, chr::DIR_DECLARE_WAR, &host)); d["host"] = (int64_t)host;
         // cloud U: the price in numbers, before the click (the host raised now at 2 coin a man; its upkeep a week;
         // the treasury a second war needs; the enemy's own levy, which answers in arms).
         const int64_t levy = chr::war_levy_estimate(w, fid);
@@ -1202,7 +1208,7 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         Array answer;
         for (chr::EntityId x : chr::war_answerers(w, fid, kv.first)) {
             Dictionary a;
-            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
             answer.push_back(a);
         }
         d["answer"] = answer; d["own_men"] = men;
@@ -1252,7 +1258,7 @@ Array Chronicle::war_terms(int64_t actor_id) const {
                 if (w.tick < chr::war_march_tick(w, dv.since))
                     for (chr::EntityId x : chr::war_answerers(w, fid, e)) {
                         Dictionary a;
-                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
                         answer.push_back(a);
                     }
             }
@@ -1353,10 +1359,10 @@ bool Chronicle::submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, 
 Array Chronicle::battle_rejections(int64_t since_index) const {
     Array out;
     if (!ok()) return out;
-    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open"};
+    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open", "no_siege", "refused"};
     const std::vector<chr::i64>& g = ch_->world().diagnostics;
     for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
-        if (g[i + 3] < 200 || g[i + 3] > 205) continue;     // battle rejections carry 200 + code
+        if (g[i + 3] < 200 || g[i + 3] > 207) continue;     // battle rejections carry 200 + code
         Dictionary d;
         d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
         d["reason_code"] = (int64_t)(g[i + 3] - 200); d["reason"] = String(why[g[i + 3] - 200]);

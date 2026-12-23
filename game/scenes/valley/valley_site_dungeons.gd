@@ -129,7 +129,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var wat := water_of(built)
 	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
 		wf = DungeonGrammar.build_water_field(wat, S)
-		if wf != null:
+		if is_instance_valid(wf):
 			wf.set(&"offset", off)
 			_wet_cells(wf, wat)
 			if want_vis:
@@ -156,7 +156,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3) -> ArrayMesh:
 	var sz := vol.get_size()
 	var m: ArrayMesh = vol.build_mesh_merged(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off)
-	return m if m != null and m.get_surface_count() > 0 else null
+	return m if is_instance_valid(m) and m.get_surface_count() > 0 else null
 
 
 ## The bestiary's roster lines for a site level's occupant rows (SiteDungeonOccupants.plan), without the packs in
@@ -208,7 +208,7 @@ static func layout_of(rows: Array, slain: Array, md: MonsterData) -> Dictionary:
 		var sid := String(r.species)
 		var display := sid.capitalize()
 		var hoard := ""
-		var res: Dictionary = md.resolve_species(sid) if md != null and md.loaded else {}
+		var res: Dictionary = md.resolve_species(sid) if is_instance_valid(md) and md.loaded else {}
 		if bool(res.get("ok", false)):
 			display = String(res.get("display_name", display))
 			hoard = DungeonOccupants._hoard_of(res)
@@ -832,15 +832,15 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
-		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
+		return "[@interact] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
 	match String(u.id).split(":", true, 1)[0]:
-		"key": return "[E] Take it"
-		"lock": return "[E] Try the lock"
-		"secret": return "[E] Search the wall"
-		"oneway": return "[E] Work the door"
-		"reward": return "[E] Open it"
-		"trap": return "[E] Make it safe"
-	return "[E] Use"
+		"key": return "[@interact] Take it"
+		"lock": return "[@interact] Try the lock"
+		"secret": return "[@interact] Search the wall"
+		"oneway": return "[@interact] Work the door"
+		"reward": return "[@interact] Open it"
+		"trap": return "[@interact] Make it safe"
+	return "[@interact] Use"
 
 
 # ------------------------------------------------------------------ play
@@ -986,6 +986,9 @@ func sync_blockers(slot: int) -> Array:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
 			done.append(String(id))
+			var foes: Variant = st.get("bestiary", null)
+			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
+				(foes as DungeonBestiary).paths.open_door(String(id))
 			for b: Dictionary in built.blockers:
 				if String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin

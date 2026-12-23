@@ -187,7 +187,7 @@ class MatterArena extends RefCounted:
 			sim.call(&"set_focus_points", pts, safe_r)
 
 	func build_stone_floor(thickness := 2) -> void:
-		if sim == null or thickness <= 0:
+		if not is_instance_valid(sim) or thickness <= 0:
 			return
 		var th := mini(thickness, arena_size.y)
 		sim.call(&"set_op_blame", 0)

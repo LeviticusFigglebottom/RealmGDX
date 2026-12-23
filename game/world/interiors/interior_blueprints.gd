@@ -1098,7 +1098,7 @@ class _Lint:
 			var ew := float(e.get("w", 1.0))
 			if label == "min base":
 				if ew + EPS < float(b.door_w):
-					f("I04", bid, "entrance %s %.2f m wide < door_w %.2f" % [s, ew, float(b.door_w)])
+					f("I04", bid, "entrance %s %.2f m wide < door_w %.2f" % [s, ew, float(b.door_w)])   # voice-lint: ok (the blueprint lint's own report)
 				if lo < 0.1 - EPS or hi > float(o[3]) - 0.1 + EPS:
 					f("I04", bid, "entrance %s does not fit its wall at the smallest size" % s)
 			var leaves := maxi(1, int(e.get("leaves", 1)))

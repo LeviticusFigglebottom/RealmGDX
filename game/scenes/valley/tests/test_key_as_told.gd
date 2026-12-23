@@ -1,0 +1,207 @@
+extends SceneTree
+## A key never does what the screen does not say (QA playtest 2, row 4: E 4.4 m before the Flagon's door, nothing on the
+## HUD, and the night and 12 copper were gone). The live valley, a real E key through the viewport, the HUD's own words:
+##   KT1  4.4 m before the Flagon's door the HUD is empty, and E does nothing: no hour, no copper, no card
+##   KT2  where the words "Rest at the Tavern" stand, E asks: a card with the price and the hour he wakes; "Not now"
+##        and Esc cost nothing
+##   KT3  "sleep" takes the room's price once and he wakes at the hour the card named
+##   KT4  by day no bed is offered; by night a purse too light for the room cannot press "sleep"
+##   KT5  all round the Flagon's door, the forge and the barrow's stair, 1 to 9 m out: wherever the HUD is empty, E changes
+##        nothing (hour, purse, goods, windows, above or below ground)
+##   KT6  the smithy and the barrow still answer where their words stand; below, the HUD names the way out and E takes it
+##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
+
+var _p := 0
+var _f := 0
+var lv: LivingValley
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(id: String, ok: bool, what: String, detail := "") -> void:
+	print("  [%s] [%s] %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+	_p += int(ok)
+	_f += int(not ok)
+
+
+func _settle(n := 3) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = down
+		root.push_input(e)
+	await _settle(2)
+
+
+func _stand(p: Vector3, look: Vector3) -> void:
+	var y := float(lv.world.landscape.ground_y_at(p.x, p.z)) + 0.1
+	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
+	lv.player_actor.velocity = Vector3.ZERO
+	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
+	await _settle(3)
+
+
+func _words() -> String:
+	return lv.hud.prompt_text() if lv.hud.is_prompt_visible() else ""
+
+
+func _tick() -> int:
+	return int(lv.session.chronicle.call(&"get_tick"))
+
+
+func _purse() -> int:
+	return lv.session.surfaces.coin_of(0)
+
+
+func _card() -> Control:
+	var c: Control = lv.hud_orchestrator.interaction_card
+	return c if c != null and lv.hud_orchestrator.is_interaction_card_open() else null
+
+
+## What a deed would change: the hour, the purse, the nights slept, windows, above or below ground.
+func _state() -> String:
+	return "%d min, %d copper, %s nights, window %s, below %s" % [_tick(), _purse(), str(lv.session.surfaces.player_state(0).get("rest_count", 0)),
+		str(lv.hud_orchestrator.is_any_modal_open()), str(lv._in_dungeon)]
+
+
+## Nothing open: no card, no pause menu.
+func _clear() -> void:
+	lv.hud_orchestrator.close_interaction_card()
+	for _i in 3:
+		if not lv.pause_menu.visible:
+			break
+		await _key(KEY_ESCAPE)
+	await _settle(2)
+
+
+func _choose(id: String) -> bool:
+	var b := _card().call(&"choice_button", id) as Button if _card() != null else null
+	if b == null or b.disabled:
+		return false
+	b.pressed.emit()
+	await _settle(3)
+	return true
+
+
+func _run() -> void:
+	root.size = Vector2i(1600, 900)
+	var base := OS.get_user_data_dir().path_join("test_key_as_told")
+	DirAccess.make_dir_recursive_absolute(base)
+	lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
+	lv.valley_seed = 42
+	lv.autosave_root = base
+	lv.prefs_dir = base
+	lv.enable_autosave = false
+	root.add_child(lv)
+	await _settle(6)
+	lv.atmosphere_rig.set_hour(lv.atmosphere_rig.get_hour(), true)     # the hour moves only when something spends it
+	var e := FlagonDoor.of(lv).entry()
+	var door: Vector3 = e["door"]
+	var out: Vector3 = e["out_dir"]
+
+	await _stand(door + out * 4.4, door)
+	var w1 := _words()
+	var s1 := _state()
+	await _key(KEY_E)
+	_ok("KT1", w1 == "" and _state() == s1, "4.4 m before the Flagon the HUD is empty and E does nothing", "'%s' | %s -> %s" % [w1, s1, _state()])
+
+	if _card() != null:
+		await _key(KEY_ESCAPE)
+	await _stand(door + out * 2.4, door)
+	var w2 := _words()
+	var s2 := _state()
+	var t2 := _tick()
+	var c2 := _purse()
+	await _key(KEY_E)
+	var card := _card()
+	var spec: Dictionary = card.get(&"_spec") if card != null else {}
+	var said := JSON.stringify(spec)
+	var rate := lv.session.surfaces.room_rate(&"sunken_flagon")
+	_ok("KT2", w2.ends_with("Rest at the Tavern") and card != null and _tick() == t2 and _purse() == c2 and said.contains("%d copper" % rate) and said.contains("07:00"),
+		"at the words E asks first, with the price and the hour of waking", "'%s' | %s" % [w2, said.left(420)])
+	await _choose("leave")
+	var s2b := _state()
+	await _key(KEY_E)
+	await _key(KEY_ESCAPE)
+	_ok("KT2b", card != null and s2b == s2 and _state() == s2, "\"Not now\" and Esc cost nothing", "%s | %s | %s" % [s2, s2b, _state()])
+
+	await _key(KEY_E)
+	var slept := await _choose("sleep")
+	var hour := FlagonDoor.valley_minute_of_day(lv)
+	_ok("KT3", slept and _purse() == c2 - rate and _tick() > t2 and hour == 7 * 60 and _card() == null, "he sleeps when he says so: one price, awake at the hour named",
+		"%d -> %d copper, %d min on, %02d:%02d" % [c2, _purse(), _tick() - t2, hour / 60, hour % 60])
+
+	await _stand(door + out * 2.4, door)
+	await _key(KEY_E)
+	_ok("KT4", _card() != null and _card().call(&"choice_button", "sleep") == null, "by day the card offers no bed (ValleyRest: rooms are let by night)", _state())
+	await _choose("leave")
+	ValleyOrientation.pass_minutes(lv, 12 * 60)          # to 19:00: the rooms are let again
+	var have := _purse()
+	(lv.session.surfaces._players[0] as Dictionary)["coin"] = rate - 1
+	await _stand(door + out * 2.4, door)
+	await _key(KEY_E)
+	var bed := _card().call(&"choice_button", "sleep") as Button if _card() != null else null
+	var shut := bed != null and bed.disabled
+	_ok("KT4", shut, "a purse of %d cannot press sleep" % (rate - 1), _state())
+	await _choose("leave")
+	(lv.session.surfaces._players[0] as Dictionary)["coin"] = have
+	await _clear()
+	ValleyOrientation.pass_minutes(lv, 12 * 60)          # to 07:00, the forge's working day
+
+	var forge: Vector3 = lv.world.smithy_pos
+	var stair := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))
+	var silent := 0
+	var bad: Array[String] = []
+	for place: Array in [["the Flagon", door], ["the forge", forge], ["the stair", stair]]:
+		for r: float in [1.0, 2.5, 3.5, 4.5, 5.5, 6.8, 7.8, 9.0]:
+			for k in 6:
+				var a := TAU * k / 6.0 + r
+				var c: Vector3 = place[1]
+				await _stand(c + Vector3(sin(a), 0.0, cos(a)) * r, c)
+				if _words() != "" or lv.pause_menu.visible or lv.hud_orchestrator.is_any_modal_open():
+					continue
+				silent += 1
+				var s0 := _state()
+				await _key(KEY_E)
+				if _state() != s0:
+					bad.append("%.1f m from %s: %s -> %s" % [r, place[0], s0, _state()])
+					if lv._in_dungeon:
+						lv.action_toggle_dungeon()
+					await _clear()
+	_ok("KT5", silent > 30 and bad.is_empty(), "where the HUD is empty E changes nothing (%d such spots)" % silent, "%d bad: %s" % [bad.size(), "; ".join(bad.slice(0, 5))])
+
+	var worked := false
+	for k in 12:
+		await _stand(forge + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 5.0, forge)
+		if _words().ends_with("Work at the Smithy"):
+			var c6 := _purse()
+			await _key(KEY_E)
+			worked = _purse() > c6
+			break
+	_ok("KT6", worked, "at \"Work at the Smithy\" E works a paid shift", _state())
+	await _stand(stair + Vector3(1.0, 0.0, 0.0), stair)
+	var w6 := _words()
+	await _key(KEY_E)
+	await _settle(6)
+	var below := lv._in_dungeon
+	var w7 := _words()
+	await _key(KEY_E)
+	_ok("KT6b", w6.contains("Hollowbone Barrow") and below and w7.ends_with("Leave Hollowbone Barrow") and not lv._in_dungeon,
+		"the stair goes down where it says so; below the HUD names the way out and E takes it", "'%s' | '%s'" % [w6, w7])
+
+	lv.prepare_for_teardown()
+	root.remove_child(lv)
+	lv.free()
+	await _settle(2)
+	print("KEY AS TOLD: %d passed, %d failed" % [_p, _f])
+	quit(_f)

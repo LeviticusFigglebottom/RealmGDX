@@ -225,7 +225,7 @@ func _run() -> void:
 	_gate("FIT6", double.is_empty(), "one press, one owner: no spot where two key readers both answer", "%d pairs" % double.size())
 	print("   E acts with no words on the HUD (grid spots): %s e.g. %s" % [str(silent), str(silent_eg)])
 	print("   planted (the old reach back): E would act with no words at %s" % str(planted_silent))
-	var caught8 := words_contradict(planted_words, "[E] Descend into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
+	var caught8 := words_contradict(planted_words, "[@interact] Descend into Hollowbone Barrow")   # planted: E takes the stair where the HUD named another act
 	var caught8s := not planted_silent.is_empty()
 	_gate("FIT8", words_wrong_n == 0 and silent.is_empty() and caught8 and caught8s,
 		"E does what the HUD's words say: %d contradictions, %d silent spots (planted: '%s' vs the barrow caught=%s, the old reach caught=%s)"

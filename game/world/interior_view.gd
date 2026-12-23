@@ -117,10 +117,25 @@ static func light_body(n: Node, on: bool) -> void:
 const GROUP_M := 4.8             # foes this near the hero are part of the picture
 
 
+## The nearest foe within arm's length before him, from him, flat; ZERO: none.
+static func foe_before(hero: Vector3, rows: Array, face_yaw: float) -> Vector3:
+	var best := Vector3.ZERO
+	for r: Dictionary in rows:
+		if not bool(r.get("valid", true)):
+			continue
+		var p: Vector3 = r.get("feet", r.get("point", hero))
+		var to := Vector3(p.x - hero.x, 0.0, p.z - hero.z)
+		if to.length() > 2.4 or to.length() <= 0.2 or absf(p.y - hero.y) > 2.0:
+			continue
+		if absf(angle_difference(face_yaw, atan2(to.x, to.z))) < 0.7 and (best == Vector3.ZERO or to.length() < best.length()):
+			best = to
+	return best
+
+
 ## Where the lens centres for the foes about the hero (lock-on candidate rows) and how far back it stands. The foe he
 ## is locked on counts double. {shift: Vector3 (from the hero), back: metres}
 func frame_group(hero: Vector3, rows: Array, locked_id: String, face_yaw := INF) -> Dictionary:
-	var facing := Vector3.ZERO               # the nearest foe within arm's length before him
+	var facing := foe_before(hero, rows, face_yaw) if is_finite(face_yaw) else Vector3.ZERO
 	var sum := Vector3.ZERO
 	var w := 0.0
 	var far := 0.0
@@ -131,9 +146,6 @@ func frame_group(hero: Vector3, rows: Array, locked_id: String, face_yaw := INF)
 		var to := Vector3(p.x - hero.x, 0.0, p.z - hero.z)
 		if to.length() > GROUP_M or absf(p.y - hero.y) > 2.0:
 			continue
-		if is_finite(face_yaw) and to.length() < 2.4 and absf(angle_difference(face_yaw, atan2(to.x, to.z))) < 0.7 \
-				and (facing == Vector3.ZERO or to.length() < facing.length()):
-			facing = to
 		var k := 2.0 if String(r.get("id", "")) == locked_id else 1.0
 		sum += to * k
 		w += k

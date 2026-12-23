@@ -39,6 +39,7 @@ const RUNE_R := 0.86                 # m; the bridge springs a rune at 0.85 m
 const WARD_R := 1.6                  # m; the ward's own radius in the bridge
 const MAX_LIVE := 24                 # casts drawn at once; the oldest moving one goes first
 const TABLE := 1024
+const SEEN_OFF_M := 2.0              # a start further from the true one than an arm and a staff is no staff's head
 
 static var _looks: Dictionary = {}
 static var _table: PackedColorArray = []
@@ -91,7 +92,10 @@ func _ready() -> void:
 
 ## Draws a cast of `form` in `school` from `origin` (the hand or the staff's head) to `point` (what it struck, the end of
 ## a cone or wave, or the ground under a rune, ward or aura). opts: normal (the struck surface, up), follow (Node3D an
-## aura goes with), life (s, standing forms), scale (1), speed (bolt m/s), quiet (no `staged`).
+## aura goes with), life (s, standing forms), scale (1), speed (bolt m/s), quiet (no `staged`),
+## seen_from (Callable -> where a touch or bolt is seen to start, the staff's head: it joins the true line within the first
+## metre or two; a stroke or a jet hangs on it while the staff swings on, a flame keeps the place it was let go at),
+## marks (false: it struck a body or nothing at all, and leaves no scorch lying there).
 ## Returns the id spring(), turn_blow() and end() take, or 0.
 func play(school: String, form: String, origin: Vector3, point: Vector3, opts: Dictionary = {}) -> int:
 	if not FORMS.has(form) or not origin.is_finite() or not point.is_finite():
@@ -130,7 +134,14 @@ func play(school: String, form: String, origin: Vector3, point: Vector3, opts: D
 				flight = clampf(aim.length() / maxf(1.0, float(opts.get("speed", BOLT_MPS))), 0.04, 2.0)
 			elif f == 3:
 				flight = clampf(aim.length() / WAVE_MPS, 0.25, 1.4)
+			var off: Vector3 = ((opts["seen_from"] as Callable).call() as Vector3) - origin if f <= 1 and opts.has("seen_from") else Vector3.ZERO
+			if not off.is_finite() or off.length() > SEEN_OFF_M:
+				off = Vector3.ZERO
 			m.set_shader_parameter(&"aim", aim)
+			m.set_shader_parameter(&"seen_from", off)
+			out["off"] = off
+			if k != "heat" and opts.has("seen_from"):
+				out["staff_head"] = opts["seen_from"]
 			m.set_shader_parameter(&"up_n", n)
 			m.set_shader_parameter(&"flight", maxf(flight, 0.01))
 			m.set_shader_parameter(&"radius", {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc)
@@ -139,11 +150,11 @@ func play(school: String, form: String, origin: Vector3, point: Vector3, opts: D
 			out["fly"] = flight
 			out["land"] = flight if f == 1 else (0.07 if f == 0 else flight * 0.6)
 			var floor_at := point.y - origin.y - 0.02 if n.y > 0.7 else -1000.0
-			SpellBody.dress(out, look, {aim = aim, normal = n, flight = flight if f in [1, 3] else (0.07 if f == 0 else 0.01),
+			SpellBody.dress(out, look, {aim = aim, seen_from = off, normal = n, flight = flight if f in [1, 3] else (0.07 if f == 0 else 0.01),
 				radius = {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc, floor_y = floor_at}, _rand)
 			out["end"] = flight + maxf(float(LIFE[f]), SpellBody.SHARD_S + 0.1 if k in ["cold", "earth"] else 1.9)
 			out["normal"] = n
-			out["leaves"] = {0: 0.3, 1: 0.55, 2: 0.0, 3: 0.0}[f] * sc
+			out["leaves"] = {0: 0.3, 1: 0.55, 2: 0.0, 3: 0.0}[f] * sc if bool(opts.get("marks", true)) else 0.0
 			if f == 3:
 				out["trail"] = true
 	if not bool(opts.get("quiet", false)):
@@ -444,6 +455,12 @@ func _process(dt: float) -> void:
 		var f: Variant = e.get("follow", null)
 		if f is Node3D and is_instance_valid(f):
 			(e.node as Node3D).position = (f as Node3D).global_position
+		if e.has("staff_head") and (e["staff_head"] as Callable).is_valid() and t < float(e.get("fly", 0.0)) + 0.5:
+			var o := ((e["staff_head"] as Callable).call() as Vector3) - (e.node as Node3D).position
+			if o.is_finite() and o.length() <= SEEN_OFF_M:
+				e["off"] = o
+				for mt: ShaderMaterial in e.mats:
+					mt.set_shader_parameter(&"seen_from", o)
 		if e.has("land") and t >= float(e.land):
 			var at: Vector3 = (e.node as Node3D).position + (e.aim as Vector3)
 			e.erase("land")
@@ -470,6 +487,7 @@ func _shine(e: Dictionary, t: float) -> void:
 		1:
 			var fl := float(e.fly)
 			o.position = (e.aim as Vector3) * clampf(t / maxf(fl, 0.01), 0.0, 1.0) + (e.normal as Vector3) * 0.2
+			o.position += (e.get("off", Vector3.ZERO) as Vector3) * (1.0 - smoothstep(0.0, 1.8, (e.aim as Vector3).length() * t / maxf(fl, 0.01)))
 			k = 0.55 if t < fl else 1.25 * exp(-(t - fl) * 5.0)
 		2:
 			o.position = (e.aim as Vector3) * clampf(t * 2.2, 0.1, 0.7)

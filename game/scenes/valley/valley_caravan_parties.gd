@@ -213,7 +213,7 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 		var pb := session.price_board(dest)
 		for r: Dictionary in pb.get("goods", []):
 			if String(r.get("band", "fair")) in ["dear", "scarce"]:
-				news.append("They say %s is dear in %s just now (%d cp)." % [String(r["label"]).to_lower(), _place_name(dest), int(r["shop_buy_cp"])])
+				news.append("They say %s is dear in %s just now (%s)." % [String(r["label"]).to_lower(), _place_name(dest), VoiceWords.money(int(r["shop_buy_cp"]))])
 				break
 	var eta := String(p.get("eta_text", ""))
 	if eta != "" and dest != 0:
@@ -303,7 +303,7 @@ func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
 		if session.purse != null:
 			session.purse.reconcile(slot)
 	var rep := _faction_deed(slot, "escort_caravan")
-	_journal(slot, "Saw a caravan safely on", "Walked beside the cart until the road was safe. The carters paid %d copper." % paid)
+	_journal(slot, "Saw a caravan safely on", "Walked beside the cart until the road was safe. The carters paid %s." % VoiceWords.money(paid))
 	return _done({"ok": true, "action": "escort", "outcome": "escort_completed", "traffic_id": tid, "caravan_id": cid,
 		"fee_cp": paid, "chronicle_deed_ok": bool(deed.get("ok", false)), "faction": rep})
 
@@ -331,27 +331,29 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 	var plundered := roll < odds
 	var out := {"ok": true, "action": "raid", "traffic_id": traffic_id, "caravan_id": cid, "guards": guards,
 		"power": power, "odds": snappedf(odds, 0.0001), "roll": snappedf(roll, 0.0001)}
-	if session != null and session.surfaces != null and session.surfaces.has_player(slot):
-		session.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "valley_road", "amount": RAID_BOUNTY_CP, "reason": "falling on a caravan"})
-		session.surfaces.flush()
-		out["bounty_cp"] = RAID_BOUNTY_CP
 	out["faction"] = _faction_deed(slot, "raid_caravan")
 	if not plundered:
 		if session != null and session.surfaces != null and session.surfaces.has_player(slot):
 			var hp := int(session.surfaces.player_state(slot).get("hp", 100))
 			session.surfaces.set_hp(slot, hp - RAID_WOUND_HP * guards)
+		out["bounty_cp"] = _guards_word(slot)
 		out["outcome"] = "raid_repelled"
 		_journal(slot, "Driven off from a caravan", "The guards closed ranks and drove you off. They will remember your face.")
 		return _done(out)
 	st["status"] = "raided"
 	st["raided_by"] = slot
 	var deed: Dictionary = {}
+	var posted := _posted(slot)
 	if session != null and cid != 0:
 		var ropts := {"caravan_id": cid, "advance_days": 0}
 		if SettlementReasons.region_settlement(session, int(p["destination"])) != 0:   # B1: region on, the market it was bound for hears
 			ropts["settlement_id"] = int(p["destination"])
 		deed = session.perform_deed(slot, "raid_caravan", ropts)
 	out["chronicle_deed_ok"] = bool(deed.get("ok", false))
+	# One act, one charge: a Chronicle caravan's raid that was seen is already on the wanted record as the theft it is;
+	# the guards' own word is the charge only where that deed brought none (a local carter, nobody else about).
+	var charged := _posted(slot) - posted
+	out["bounty_cp"] = charged if charged > 0 else _guards_word(slot)
 	var loot: Dictionary = {}
 	var led: ItemLedger = session.m9_world.item_ledger if (session != null and session.m9_world != null) else null
 	if led != null and led.is_slot_active(slot):
@@ -367,6 +369,20 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 	out["outcome"] = "raid_plundered"
 	_journal(slot, "Plundered a caravan", "You stripped the cart on the valley road. Word will reach the market before you do.")
 	return _done(out)
+
+
+## The copper on the slot's name in the one wanted record.
+func _posted(slot: int) -> int:
+	return int(session.surfaces.player_state(slot).get("bounty", 0)) if session != null and session.surfaces != null and session.surfaces.has_player(slot) else 0
+
+
+## The guards who saw it name the raider: a fine on the road's list, in the one wanted record. Returns the copper.
+func _guards_word(slot: int) -> int:
+	if session == null or session.surfaces == null or not session.surfaces.has_player(slot):
+		return 0
+	session.surfaces.submit(slot, &"issue_fine", {"jurisdiction": "valley_road", "amount": RAID_BOUNTY_CP, "reason": "falling on a caravan"})
+	session.surfaces.flush()
+	return RAID_BOUNTY_CP
 
 
 func _raider_power(slot: int) -> float:

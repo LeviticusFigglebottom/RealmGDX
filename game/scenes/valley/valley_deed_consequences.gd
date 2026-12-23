@@ -138,7 +138,7 @@ static func _badge_text(badges: Array) -> String:
 
 
 static func _cp(n: int) -> String:
-	return "%d copper%s" % [n, "" if n == 1 else "s"]
+	return VoiceWords.money(n)
 
 
 ## The deed's consequences by surface, with the Chronicle's numbers at the deed and today:
@@ -179,7 +179,7 @@ static func effects_now(session: Object, d: Dictionary, slot: int = 0) -> Array[
 				var sh := shortage(session, sid)
 				out.append({"surface": "people", "text": "The granary holds grain for %s days (it was %s); %d days lift the shortage%s." % [
 					_days(float(a.get("days_of_grain", 0.0))), _days(float(b.get("days_of_grain", 0.0))), LIFT_DAYS,
-					(", %d more measure%s today" % [int(sh.measures), "" if int(sh.measures) == 1 else "s"]) if bool(sh.get("open", false)) else ", and it is lifted now"]})
+					(", %s more today" % VoiceWords.count(int(sh.measures), "measure")) if bool(sh.get("open", false)) else ", and it is lifted now"]})
 			else:
 				out.append({"surface": "people", "text": "The granary holds grain for %s days (it was %s)." % [
 					_days(float(a.get("days_of_grain", 0.0))), _days(float(b.get("days_of_grain", 0.0)))]})
@@ -257,8 +257,8 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 			var lead2 := "The grain you brought" if knows else "The grain someone brought the granary"
 			if bool(now.get("shortage", false)):
 				var sh := shortage(session, sid)
-				return "%s gave us bread for %s days. It's still %s a measure; %d more measure%s and the shortage is over." % [
-					lead2, _days(float(now.get("days_of_grain", 0.0))), _cp(gn), int(sh.get("measures", 0)), "" if int(sh.get("measures", 0)) == 1 else "s"]
+				return "%s gave us bread for %s days. It's still %s a measure; %s more and the shortage is over." % [
+					lead2, _days(float(now.get("days_of_grain", 0.0))), _cp(gn), VoiceWords.count(int(sh.get("measures", 0)), "measure")]
 			return "%s ended the shortage. A measure of grain is %s now, and there's bread for %s days." % [
 				lead2, _cp(gn), _days(float(now.get("days_of_grain", 0.0)))]
 		"kill_bandit_captain":

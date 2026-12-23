@@ -1,0 +1,368 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Stewardship: houses kept, furnished and let in the walked town, their upkeep, and decrees at the war council table. Cloud SK part lore.",
+  "skill": {
+    "kind": "social"
+  },
+  "sources": {
+    "steward_buy": {
+      "skill": "stewardship",
+      "xp": 60,
+      "max_per_use": 60,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a house bought at its door (ValleyHomes: a new deed for the slot)"
+    },
+    "steward_furnish": {
+      "skill": "stewardship",
+      "xp": 15,
+      "max_per_use": 15,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a furnishing set bought for a house you own"
+    },
+    "steward_let": {
+      "skill": "stewardship",
+      "xp": 20,
+      "max_per_use": 20,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "the spare room let to a lodger"
+    },
+    "steward_week": {
+      "skill": "stewardship",
+      "xp": 20,
+      "max_per_use": 80,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a week of keeping houses reckoned on the living clock; amount = houses kept (not repossessed)"
+    },
+    "steward_arrears": {
+      "skill": "stewardship",
+      "xp": 10,
+      "max_per_use": 10,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "upkeep owed paid off at the door"
+    },
+    "steward_decree": {
+      "skill": "stewardship",
+      "xp": 25,
+      "max_per_use": 25,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_lore.gd",
+      "doc": "a decree issued at the war council table (station_action_executed decree_<id> that went through); at most 3 a game day count"
+    }
+  },
+  "effect_keys": {
+    "stewardship.rent_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 30.0,
+      "min_step": 3.0,
+      "scopes": [
+        "town"
+      ],
+      "consumer": "game/scenes/valley/valley_homes.gd",
+      "doc": "coppers more a lodger pays a week in a house you own"
+    },
+    "stewardship.upkeep_mult": {
+      "op": "mul",
+      "min": 0.3,
+      "max": 1.0,
+      "scopes": [
+        "town"
+      ],
+      "consumer": "game/scenes/valley/valley_homes.gd",
+      "doc": "the weekly upkeep charged on a house you own"
+    },
+    "stewardship.grace_weeks_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 4.0,
+      "min_step": 1.0,
+      "scopes": [
+        "town"
+      ],
+      "consumer": "game/scenes/valley/valley_homes.gd",
+      "doc": "more weeks of owed upkeep before a house is repossessed (3 + this)"
+    },
+    "stewardship.furnish_price_mult": {
+      "op": "mul",
+      "min": 0.4,
+      "max": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_homes.gd",
+      "doc": "price of a furnishing set"
+    },
+    "stewardship.max_sets_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 2.0,
+      "min_step": 1.0,
+      "scopes": [
+        "town"
+      ],
+      "consumer": "game/scenes/valley/valley_homes.gd",
+      "doc": "more furnishing sets a house may hold (each raises the rent)"
+    }
+  },
+  "perks": [
+    {
+      "id": "stewardship_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.rent_add",
+          "value": 4,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.upkeep_mult",
+          "value": 0.8,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.furnish_price_mult",
+          "value": 0.7,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.grace_weeks_add",
+          "value": 1,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.max_sets_add",
+          "value": 1,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.rent_add",
+          "value": 5,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.upkeep_mult",
+          "value": 0.8,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.furnish_price_mult",
+          "value": 0.75,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.grace_weeks_add",
+          "value": 1,
+          "scope": "town"
+        },
+        {
+          "key": "stewardship.upkeep_mult",
+          "value": 0.9,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.rent_add",
+          "value": 6,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.max_sets_add",
+          "value": 1,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.upkeep_mult",
+          "value": 0.75,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.rent_add",
+          "value": 5,
+          "scope": "town"
+        },
+        {
+          "key": "stewardship.furnish_price_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.grace_weeks_add",
+          "value": 2,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.upkeep_mult",
+          "value": 0.8,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.rent_add",
+          "value": 6,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.furnish_price_mult",
+          "value": 0.7,
+          "scope": "self"
+        },
+        {
+          "key": "stewardship.max_sets_add",
+          "value": 1,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.grace_weeks_add",
+          "value": 1,
+          "scope": "town"
+        },
+        {
+          "key": "stewardship.rent_add",
+          "value": 4,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "stewardship.rent_add",
+          "value": 8,
+          "scope": "town"
+        }
+      ]
+    },
+    {
+      "id": "stewardship_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "stewardship.upkeep_mult",
+          "value": 0.6,
+          "scope": "town"
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@ extends RefCounted
 ##          "terms_refused|<war>", "peace|<war>"); capped at ValleyWarCampaign.TOLD_CAP (the oldest goes first)
 ##   cost0  war key -> the realm's treasury when the war was first seen (the peace says what the war cost)
 ##   march  {army, h, t0, realm}: a march with the host in progress ({} = none); realm 0 is the town's own
+##   word   {text, since}: news a messenger carries and has not told yet (WarMessenger; absent in older saves)
 ##   cards  [{kind, key, text}]: the cards asked and not yet answered, oldest first; a load asks them again (absent in older
 ##          saves: none)
 ## The object lives on the session (meta), so a scene rebuild keeps it. No player singletons.
@@ -40,7 +41,7 @@ static func of(session: Object) -> WarCampaignLog:
 
 func slot(s: int) -> Dictionary:
 	if not _slots.has(s):
-		_slots[s] = {"told": {}, "cost0": {}, "march": {}, "cards": []}
+		_slots[s] = {"told": {}, "cost0": {}, "march": {}, "cards": [], "word": {}}
 	return _slots[s]
 
 
@@ -67,7 +68,7 @@ func to_dict(s: int = -1) -> Dictionary:
 		return {}
 	var st: Dictionary = _slots[s]
 	return {"schema_version": SCHEMA_VERSION, "told": (st["told"] as Dictionary).duplicate(), "cost0": (st["cost0"] as Dictionary).duplicate(),
-		"march": (st["march"] as Dictionary).duplicate(), "cards": (st["cards"] as Array).duplicate(true)}
+		"march": (st["march"] as Dictionary).duplicate(), "cards": (st["cards"] as Array).duplicate(true), "word": (st.get("word", {}) as Dictionary).duplicate()}
 
 
 func from_dict(s: Variant, d: Variant = null) -> Dictionary:
@@ -101,5 +102,9 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			if q is Dictionary and cards.size() < CARDS_CAP:
 				cards.append({"kind": String((q as Dictionary).get("kind", "")), "key": String((q as Dictionary).get("key", "")),
 					"text": String((q as Dictionary).get("text", "")).left(TEXT_CAP)})
-	_slots[si] = {"told": told, "cost0": cost0, "march": march, "cards": cards}
+	var word := {}
+	var w_v: Variant = dd.get("word", {})
+	if w_v is Dictionary and String((w_v as Dictionary).get("text", "")) != "":
+		word = {"text": String(w_v["text"]).left(TEXT_CAP), "since": int((w_v as Dictionary).get("since", 0))}
+	_slots[si] = {"told": told, "cost0": cost0, "march": march, "cards": cards, "word": word}
 	return {"ok": true, "error": ""}

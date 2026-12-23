@@ -387,11 +387,11 @@ Real names already in code:
 
 | Person | Job | Source |
 |---|---|---|
-| Mastersmith Orin Forge | smith, guildmaster | `faction_ledger.gd:253-263` (Belorgard Free Merchants' Guild) |
-| Factor Maelis Coin | guild syndic, trader | same |
-| Mistress Vela Loom | cloth factor, trader | same |
-| Broker Dain Copper | broker, trader | same |
-| Caravaner Tessa Road | outfitter; runs caravans | same |
+| Mastersmith Orin Hartley | smith, guildmaster | `faction_ledger.gd:253-263` (Belorgard Free Merchants' Guild) |
+| Factor Maelis Pryor | guild syndic, trader | same |
+| Mistress Vela Ashcombe | cloth factor, trader | same |
+| Broker Dain Holloway | broker, trader | same |
+| Caravaner Tessa Merrow | outfitter; runs caravans | same |
 | Ser Aldric of Belorgard | knight, training yard | `valley_combat_encounters.gd` (duelist) |
 | Captain Torwald Reed | Hearth Watch captain | Hearth Watch faction |
 | Sergeant Garren Pike | watch drillmaster | Hearth Watch faction |
@@ -432,12 +432,12 @@ each NpcBrain state to a zone and an activity.
 
 | Resident | Role (NpcBrain) | 06:00 | 12:00 | 18:00 | 00:00 |
 |---|---|---|---|---|---|
-| Orin Forge | blacksmith | forge: dawn chores, lights the forge, sweeps | forge: hammering at the anvil | inn_tables: seated, drinking | home: asleep |
+| Orin Hartley | blacksmith | forge: dawn chores, lights the forge, sweeps | forge: hammering at the anvil | inn_tables: seated, drinking | home: asleep |
 | Marta Quillfeather | tavernkeep | home: asleep (sleeps 23:30-07:00) | market: buying from stalls | inn_bar: tending bar, walks to tables | inn_bar: last orders, wiping down (closes 23:30) |
-| Maelis Coin | merchant | home: asleep | market: stall front, haggling | market: closing stall, counting | home: asleep |
-| Vela Loom | merchant | home: dressing | market: haggle pair with Dain Copper | inn_tables: seated with guild | home: asleep |
-| Dain Copper | merchant | home: asleep | market: haggle pair with Vela Loom | market → inn walk | home: asleep |
-| Tessa Road | merchant (outfitter) | granary: loading cart bay | crossroads: checking a caravan in | inn_tables | home: asleep |
+| Maelis Pryor | merchant | home: asleep | market: stall front, haggling | market: closing stall, counting | home: asleep |
+| Vela Ashcombe | merchant | home: dressing | market: haggle pair with Dain Holloway | inn_tables: seated with guild | home: asleep |
+| Dain Holloway | merchant | home: asleep | market: haggle pair with Vela Ashcombe | market → inn walk | home: asleep |
+| Tessa Merrow | merchant (outfitter) | granary: loading cart bay | crossroads: checking a caravan in | inn_tables | home: asleep |
 | Wendel Marsh | farmer | fields: walking to the rows | fields: working a row | market → home (market 13:30-15:00 earlier) | home: asleep |
 | Harl Tenpenny | carter (merchant variant) | granary: hitching mule | east road: with his cart (road traffic, section 3) | inn_tables | home: asleep |
 | Odile Vane | priest | shrine: dawn prayer, kneeling | market: almsgiving at a bench | shrine: evening prayer | home: asleep |
@@ -1029,7 +1029,7 @@ All at 1080p High in the Living Valley, with the debug overlay off unless stated
 
 | Id | What | Pass |
 |---|---|---|
-| C1 | Market and forge at 06:00 | Orin Forge at the forge on chores; stalls closed; Odile at the shrine (second shot) |
+| C1 | Market and forge at 06:00 | Orin Hartley at the forge on chores; stalls closed; Odile at the shrine (second shot) |
 | C2 | Market at 12:00 | Haggling pairs at stalls; Orin at the anvil mid-strike; patrol visible |
 | C3 | Inn and well at 18:00 | Marta at the bar; guild members seated; Ser Aldric on the well bench |
 | C4 | Streets at 00:00 | Night watch with lantern on patrol; Marta closing; streets otherwise empty |

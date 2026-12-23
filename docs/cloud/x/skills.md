@@ -23,9 +23,16 @@ Branch `claude/cloud-x-skills`. Test: `game/tests/life/test_life_skills.gd` (fro
   family (newest level wins), each waits 2 s after the event (the game's own line is read first) and toasts are 4 s
   apart. A load swaps the WeaponSkills object, so the snapshot is retaken silently (restored levels never toast).
 - **Lessons**: price `10 + 2 x level` copper (was `20 + 4 x level` until AUDIT_1 round 2, R7) from the one purse (ValleySurfaces authority, then `purse.reconcile`);
-  2 a Chronicle day over all families; none at or past level 30; about one level of XP, recorded as a sparring use
+  one a day over all families, an hour of the clock each (below); none at or past level 30; about one level of XP, recorded as a sparring use
   (the model's sparring rate and its level-35 cap stay; the training-dummy anti-cheese rule is untouched). A refusal
   (broke, today's lessons used, cap) pays nothing and teaches nothing, and the card says why.
+- **A lesson's hour (AUDIT_2 #6)**: the day's bound `lesson` in `ValleySkillLessons`, taken and paid on the clock like the
+  forge's shift (`_pay_owed_time` -> `ValleyLawLife.pass_minutes`): 60 minutes, then refused until the dawn after it
+  ("Your arms are lead. Come back after dawn (06:00)."). Why one a day and not one an hour: the purse was the only other
+  brake, and a trader's purse would buy level 30 in five hours of standing still; a day's work, a day's lesson. The
+  bound is saved with the others (`bounds`); a save from before it holds that day's lesson to the next dawn.
+  `test_fix_lessons`. Who else uses the class: the forge's shift and the grooming (already bound); no other teacher sells
+  a lesson (the timber post teaches by blows, Ser Aldric's yard is the first hour's own lesson and pays no level).
 - **Trades**: a forge shift (six world hours on the living clock, once a day until the dawn after it ends: the day's bound in `ValleySkillLessons`, AUDIT_1 item 4, test_fix_forge; the smith's wage 24) teaches smithing +1.5, never past 60 by plain work
   (crafting discoveries still go to 100); the smith adds `floor((level - 20) / 8)` copper, 0..12, for the level you
   worked at.
@@ -34,7 +41,7 @@ Branch `claude/cloud-x-skills`. Test: `game/tests/life/test_life_skills.gd` (fro
 
 | Where | Chunk | What |
 | --- | --- | --- |
-| `ValleySkillLessons` (`skill_lessons`, new row in `docs/SAVES.md`) | `PLYR` slot | day of the last lesson, lessons that day, lessons taken, copper spent |
+| `ValleySkillLessons` (`skill_lessons`, new row in `docs/SAVES.md`) | `PLYR` slot | day of the last lesson, lessons that day, lessons taken, copper spent, the day's bounds (shift, groom, lesson) |
 | WeaponSkills (existing) | `PROG` | levels, XP, perks |
 | ItemLedger knowledge (existing) | `LDGR` | smithing (`craft`) |
 
@@ -71,7 +78,7 @@ Edited outside my files (all small, function-scoped):
 | SK4 | dagger blows on the post: short-blade XP 0 -> 27, level 0 -> 1 |
 | SK5 | HUD toast "Your short-blade work improves: level 1." |
 | SK6 | the drill-master (E at the drill ring): a blade lesson costs 120, purse 130 -> 10, blade 25 -> 26, toast |
-| SK7 | planted fault: a short-blade lesson (24) with 10 in the purse is refused (`broke`): nothing paid, nothing learned |
+| SK7 | a second lesson the same day (short blades, then blades) is refused (`today`): nothing paid, nothing learned |
 | SK8 | forge shift (E at 4.5 m from the forge): smithing 40 -> 41.5, purse +24 wage +2 bonus, toast |
 | SK9 | Character model: six families, blade 26 with "Felt now: ..." and the next perk's doc; smithing "Forge shifts pay 2 copper more" |
 | SK10 | quick save, the forge refuses a second shift that evening, a night at the Flagon and the morning's shift, quick load: blade/short XP, smithing, purse, lessons back as saved; no level toasts from the load; felt numbers back on the body |
@@ -118,4 +125,4 @@ level toast (SK5, SK6) and is listed below as a follow-up.
   `ignores_shield_riposte` are not yet read by `CombatSys`.
 - Bow armour pierce (arrows take `mv.armor_pierce`; only draw speed is felt for ranged today) and thrown weapons.
 - More trades: the travellers' hearth (cooking) and the herbalist's beds (alchemy) can call `practise_trade` the same way.
-- A lesson costs no time; it could take an hour of the clock.
+- (done, AUDIT_2 #6) A lesson takes its hour.

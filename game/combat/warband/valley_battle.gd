@@ -126,6 +126,51 @@ func _leader_pos(slot: int) -> Vector3:
 	return a.global_position if a != null and is_instance_valid(a) else Vector3.ZERO
 
 
+## Cloud SK (tactics): a perk of the slot who leads the player's side, at band scope (SkillBook.fx); `ident` with no book.
+static func tactic(s: Object, slot: int, key: String, ident: float) -> float:
+	var bk := SkillBook.of(s) if s != null else null
+	return bk.fx(slot, key, "band") if bk != null else ident
+
+
+func _fx(slot: int, key: String, ident: float) -> float:
+	return tactic(_session(), slot, key, ident)
+
+
+## The share of side `si`'s men down at which it breaks when `slot` leads side 0: half, held longer by
+## tactics.hold_add (his side) or broken sooner by tactics.break_add (theirs).
+static func rout_loss_of(s: Object, slot: int, si: int) -> float:
+	if si == 0:
+		return clampf(ROUT_LOSS + tactic(s, slot, "tactics.hold_add", 0.0), 0.1, 0.9)
+	return clampf(ROUT_LOSS - tactic(s, slot, "tactics.break_add", 0.0), 0.1, 0.9)
+
+
+func rout_loss_for(slot: int, si: int) -> float:
+	return rout_loss_of(_session(), slot, si)
+
+
+## Men on the slot's side when a field is set: `n` + tactics.slice_add, never past `cap`.
+static func slice_of(s: Object, slot: int, n: int, cap: int) -> int:
+	return clampi(n + roundi(tactic(s, slot, "tactics.slice_add", 0.0)), n, maxi(n, cap))
+
+
+func slice_bonus(slot: int, n: int, cap: int) -> int:
+	return slice_of(_session(), slot, n, cap)
+
+
+## Of `lost` men of the slot's side, how many the Chronicle is told were lost (tactics.spared_frac come home wounded).
+static func lost_sent_of(s: Object, slot: int, lost: int) -> int:
+	return lost - int(floor(float(lost) * tactic(s, slot, "tactics.spared_frac", 0.0)))
+
+
+## Seconds the enemy line (side b) stands dressing before it comes on: DRESS_S + tactics.ambush_s.
+static func enemy_dress_of(s: Object, slot: int) -> float:
+	return DRESS_S + tactic(s, slot, "tactics.ambush_s", 0.0)
+
+
+func lost_sent(slot: int, lost: int) -> int:
+	return lost_sent_of(_session(), slot, lost)
+
+
 func is_active() -> bool:
 	return not battle.is_empty() and not bool(battle.get("closed", false))
 
@@ -221,6 +266,7 @@ func open_battle(slot: int, m: Dictionary) -> Dictionary:
 		return op
 	_seq += 1
 	var sizes := rb.slice_sizes(int(a.troops), int(b.troops))
+	sizes[0] = slice_bonus(slot, int(sizes[0]), int(a.troops))   # cloud SK: tactics.slice_add
 	var lp := _leader_pos(slot)
 	var field := pick_field(lp)
 	var center: Vector3 = field[0]
@@ -237,7 +283,8 @@ func open_battle(slot: int, m: Dictionary) -> Dictionary:
 			String((realms.get(int(b.owner), {}) as Dictionary).get("name", "the enemy"))],
 		"leaders": [RealmWatch._leader_name(a), RealmWatch._leader_name(b)], "routed": "", "closed": false,
 		"player_kills": 0, "band_kills": 0, "soldier_kills": 0, "deeds": [], "levy": [],
-		"ch_id": (_session().chronicle as Object).get_instance_id(), "tick0": int(_session().chronicle.call(&"get_tick"))}
+		"ch_id": (_session().chronicle as Object).get_instance_id(), "tick0": int(_session().chronicle.call(&"get_tick")),
+		"rout_at": [rout_loss_for(slot, 0), rout_loss_for(slot, 1)], "dress_b": enemy_dress_of(_session(), slot)}
 	soldiers.clear()
 	_slot_of_row.clear()
 	# The valley's own levy marches in the player's line, by name (RealmWatch's roll for this host).
@@ -267,8 +314,8 @@ func open_battle(slot: int, m: Dictionary) -> Dictionary:
 
 ## A local fight with no Chronicle host on one side (a siege's assault on the walls, ValleySiege): the same field,
 ## soldiers, rows, rout and deeds as an instanced battle, but nothing is held or sent through OP_P_BATTLE; when it
-## closes `d.on_close` (outcome, lost, battle) is called and the caller writes the consequence. d: {names [a, b],
-## leaders [a, b], n [a, b], realms [a, b], why, center (Vector3, optional), dir (optional), on_close (Callable)}.
+## closes `d.on_battle_over` (outcome, lost, battle) is called and the caller writes the consequence. d: {names [a, b],
+## leaders [a, b], n [a, b], realms [a, b], why, center (Vector3, optional), dir (optional), on_battle_over (Callable)}.
 ## Side "a" is the player's side.
 func open_local(slot: int, d: Dictionary) -> Dictionary:
 	if is_active():
@@ -282,14 +329,16 @@ func open_local(slot: int, d: Dictionary) -> Dictionary:
 	var center: Vector3 = field[0]
 	var dir: Vector3 = field[1]
 	var names: Array = d.get("names", ["the town", "the enemy"])
-	var n: Array = d.get("n", [4, 4])
+	var n: Array = (d.get("n", [4, 4]) as Array).duplicate()
+	n[0] = slice_bonus(slot, int(n[0]), int(n[0]) + 4)   # cloud SK: tactics.slice_add (an assault's militia or company)
 	var realms: Array = d.get("realms", [0, 0])
 	battle = {"seq": _seq, "slot": slot, "ours": 0, "theirs": 0, "why": String(d.get("why", "local")), "local": true,
 		"our_realm": int(realms[0]), "their_realm": int(realms[1]), "troops": [int(n[0]), int(n[1])], "morale": [1.0, 1.0],
 		"n": [int(n[0]), int(n[1])], "center": center, "dir": dir, "t0": sim_time, "realm_names": [String(names[0]), String(names[1])],
 		"leaders": d.get("leaders", ["", ""]), "routed": "", "closed": false, "player_kills": 0, "band_kills": 0, "soldier_kills": 0,
 		"deeds": [], "levy": [], "ch_id": (_session().chronicle as Object).get_instance_id() if _session().chronicle != null else 0,
-		"tick0": int(_session().chronicle.call(&"get_tick")) if _session().chronicle != null else 0, "on_close": d.get("on_close", Callable())}
+		"tick0": int(_session().chronicle.call(&"get_tick")) if _session().chronicle != null else 0, "on_battle_over": d.get("on_battle_over", Callable()),
+		"rout_at": [rout_loss_for(slot, 0), rout_loss_for(slot, 1)], "dress_b": enemy_dress_of(_session(), slot)}
 	soldiers.clear()
 	_slot_of_row.clear()
 	var cult_b := _culture_for(int(realms[1]))
@@ -437,14 +486,21 @@ func _tick_field(dt: float) -> void:
 	if enc == null:
 		return
 	var b := battle
-	if not bool(b.get("advanced", false)) and sim_time - float(b.t0) >= DRESS_S:
-		b["advanced"] = true
+	# cloud SK: tactics.ambush_s: the enemy line (side b) stands dressing longer after the player's goes (dress_b).
+	for si in 2:
+		var flag := "advanced" if si == 0 else "advanced_b"
+		if bool(b.get(flag, false)) or sim_time - float(b.t0) < (DRESS_S if si == 0 else float(b.get("dress_b", DRESS_S))):
+			continue
+		b[flag] = true
 		for sid: String in soldiers:
+			if int(soldiers[sid].side) != si:
+				continue
 			var g: Dictionary = enc._targets_by_id.get(sid, {})
 			if not g.is_empty() and bool(g.get("alive", false)):
 				g["aggro"] = true
 				g["state"] = "chase"
-		_caption("The lines advance.")
+		if si == 0:
+			_caption("The lines advance.")
 	if bool(b.closed):
 		b["clear_t"] = float(b.get("clear_t", 0.0)) + dt
 		if float(b.clear_t) >= CORPSE_CLEAR_S:
@@ -488,7 +544,8 @@ func _tick_field(dt: float) -> void:
 	b["left"] = left
 	# Rout: half a side down breaks the rest.
 	for si in 2:
-		if String(b.routed) == "" and int(b.n[si]) > 0 and float(lost[si]) / float(b.n[si]) >= ROUT_LOSS and left[si] > 0:
+		var rl := float((b.get("rout_at", [ROUT_LOSS, ROUT_LOSS]) as Array)[si])   # cloud SK: tactics.hold_add / break_add
+		if String(b.routed) == "" and int(b.n[si]) > 0 and float(lost[si]) / float(b.n[si]) >= rl and left[si] > 0:
 			_rout(enc, si)
 	var lp := _leader_pos(int(b.slot))
 	if left[0] == 0 or left[1] == 0:
@@ -617,7 +674,8 @@ func close_battle(outcome: int) -> Dictionary:
 	var tip := WarTip.bound(_session(), rb.person_of(int(b.slot)), int(b.n[1]), lost[1], by_player, outcome, ROUT_LOSS)
 	b["tip"] = tip
 	outcome = int(tip.outcome)
-	var res := rb.close(int(b.slot), int(b.ours), int(b.theirs), outcome, int(b.n[0]), lost[0], int(b.n[1]), int(tip.lost_theirs))
+	b["lost_sent"] = lost_sent(int(b.slot), int(lost[0]))   # cloud SK: tactics.spared_frac
+	var res := rb.close(int(b.slot), int(b.ours), int(b.theirs), outcome, int(b.n[0]), int(b.lost_sent), int(b.n[1]), int(tip.lost_theirs))
 	b["closed"] = true
 	b["outcome"] = outcome
 	b["result"] = res
@@ -690,7 +748,7 @@ func _close_local(outcome: int, lost: Array) -> Dictionary:
 				enc._release_tokens(sid)
 				f["aggro"] = false
 				f["state"] = "idle"
-	var cb: Callable = b.get("on_close", Callable())
+	var cb: Callable = b.get("on_battle_over", Callable())
 	var text := ""
 	if cb.is_valid():
 		text = String(cb.call(outcome, lost.duplicate(), b))
@@ -719,6 +777,15 @@ func abandon_on_load() -> int:
 		"outcome": "abandoned_by_load", "n": was.get("n", [0, 0]), "lost": was.get("lost", [0, 0]), "ok": true, "text": ""})
 	var rb := realm_battle()
 	return rb.release_orphans(local_slot()) if rb != null else 0
+
+
+## A shout of someone who has no men of his own but stands in side "a"'s line (cloud U, QA 2026-12-23): the charge
+## carries down it, and the line goes now; for the rest it keeps to its captains.
+func line_shout(order: String) -> Dictionary:
+	if order == "charge" and not bool(battle.get("advanced", false)):
+		battle["t0"] = sim_time - DRESS_S
+		return {"ok": true, "line": "The line takes up the shout and goes."}
+	return {"ok": order == "charge", "line": "They are already in it." if order == "charge" else "The line keeps to its own captains; only a charge carries down it."}
 
 
 ## Takes every soldier off the field (the corpses' time is up, or a test).

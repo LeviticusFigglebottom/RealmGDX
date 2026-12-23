@@ -292,6 +292,52 @@ static func refusal_line(why: String) -> String:
 	return "The spell fizzles."
 
 
+# ------------------------------------------------------------------ cloud SK: the magic skills' perks
+
+## cloud SK: the bound session's skill book (null in a rig with no session: every perk then reads as none).
+func sk_book() -> SkillBook:
+	var s: Object = _session_w.get_ref() if is_instance_valid(_session_w) else null
+	return LoreSk.book(s)
+
+
+## cloud SK: the tree skill ("elements" or "mysteries") whose data lists `substance` among its schools, or "".
+static func sk_skill_of(b: SkillBook, substance: String) -> String:
+	if b == null or substance == "":
+		return ""
+	for sid: Variant in b.skills:
+		var sk: Dictionary = b.skills[sid]
+		if String(sk.get("kind", "")) == "magic" and (sk.get("schools", []) as Array).has(substance):
+			return String(sid)
+	return ""
+
+
+## cloud SK: the slot's value of the key `<skill of substance><suffix>` (".will_cost_mult", ".overcast_add",
+## ".backlash_mult", ".bolt_damage_mult"); `ident` when there is no book or the substance belongs to no magic skill.
+static func sk_school_fx(b: SkillBook, player_slot: int, substance: String, suffix: String, ident: float) -> float:
+	var sk := sk_skill_of(b, substance)
+	if sk == "" or not b.effect_keys.has(sk + suffix):
+		return ident
+	return b.fx(player_slot, sk + suffix)
+
+
+## cloud SK: how deep into Will debt a cast of `substance` may go, as a share of the pool (0.5 without a perk).
+static func sk_debt_floor(b: SkillBook, player_slot: int, substance: String) -> float:
+	return 0.5 + sk_school_fx(b, player_slot, substance, ".overcast_add", 0.0)
+
+
+## cloud SK: Will's comeback for a slot: {rate_mult (mysteries.will_regen_mult), wait_s (3 s x
+## mysteries.regen_wait_mult)}.
+static func sk_regen(b: SkillBook, player_slot: int) -> Dictionary:
+	if not is_instance_valid(b) or player_slot < 0:
+		return {"rate_mult": 1.0, "wait_s": 3.0}
+	return {"rate_mult": b.fx(player_slot, "mysteries.will_regen_mult"), "wait_s": 3.0 * b.fx(player_slot, "mysteries.regen_wait_mult")}
+
+
+## cloud SK: the size of a slot's Will pool: MagicSystem's 74 x mysteries.will_pool_mult.
+static func sk_pool_max(b: SkillBook, player_slot: int) -> float:
+	return 74.0 * (b.fx(player_slot, "mysteries.will_pool_mult") if is_instance_valid(b) and player_slot >= 0 else 1.0)
+
+
 # ------------------------------------------------------------------ sites
 
 ## Adds a matter site for one valley building. opts as ValleyMatterSite.build (id, seed, xf, owner, ...).
@@ -560,8 +606,10 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1
 	_seq[player_slot] = n
+	# cloud SK: the slot's backlash_mult for this school scales the overspend MagicSystem rolls backlash on.
+	var sk_over := float(out.will_over) * sk_school_fx(sk_book(), player_slot, String(data.spell(spell).get("substance", sp.school)), ".backlash_mult", 1.0)
 	var args := {spell = spell, point = site.to_local(world_point), origin = site.to_local(world_origin), site = site.site_id,
-		will_over = float(out.will_over)}
+		will_over = sk_over}
 	var why := bus.submit(GameCommand.make(int(p.actor), &"cast", args, player_slot, n))
 	if why == "":
 		bus.flush()
@@ -607,7 +655,7 @@ func cast_composed(
 	var body := site.actors.body(actor_id) if (site != null and site.actors != null) else {}
 	var pre := m9_bridge.validate_recipe(recipe, knobs, body)
 	if pre == "":
-		var charged := _charge_will_cost(actor_id, float(recipe.get("will_cost", 1.0)))
+		var charged := _charge_will_cost(actor_id, float(recipe.get("will_cost", 1.0)), sub)
 		pre = String(charged.why)
 		out["will_over"] = float(charged.get("over", 0.0))
 	out["will"] = float(will_of(actor_id).cur)
@@ -634,7 +682,8 @@ func cast_composed(
 		"point": site.to_local(world_point),
 		"origin": site.to_local(world_origin),
 		"site": site.site_id,
-		"will_over": float(out.get("will_over", 0.0)),
+		# cloud SK: the slot's backlash_mult for this school scales the overspend the bridge rolls backlash on.
+		"will_over": float(out.get("will_over", 0.0)) * sk_school_fx(sk_book(), player_slot, sub, ".backlash_mult", 1.0),
 	}
 	_last_composed_exec = {}
 	var why := bus.submit(GameCommand.make(actor_id, _M9Bridge.OP_CAST_COMPOSED, args, player_slot, n))
@@ -653,10 +702,14 @@ func cast_composed(
 	return out
 
 
-func _charge_will_cost(actor_id: int, base_cost: float) -> Dictionary:
+func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dictionary:
 	var w := will_of(actor_id)
 	var cost := maxf(0.0, base_cost) * float(knobs["magic.cost_scale"])
-	if float(w.cur) - cost < -0.5 * float(w.max):
+	# cloud SK: the caster's magic skill (by the school) prices the cast and sets how deep into debt it may go.
+	var b := sk_book()
+	var ps := _slot_of_actor(actor_id)
+	cost *= sk_school_fx(b, ps, substance, ".will_cost_mult", 1.0)
+	if float(w.cur) - cost < -sk_debt_floor(b, ps, substance) * float(w.max):
 		return {why = "not enough will", cost = cost, over = 0.0}
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
@@ -692,7 +745,13 @@ func _execute(cmd: GameCommand) -> void:
 func will_of(actor_id: int) -> Dictionary:
 	if not will.has(actor_id):
 		will[actor_id] = {cur = 74.0, max = 74.0, last_cast = -1e9}   # MagicSystem.will_of's default pool
-	return will[actor_id]
+	# cloud SK: the caster's mysteries.will_pool_mult sets the pool's size (sk_pool_max); Will held is kept within it.
+	var w: Dictionary = will[actor_id]
+	var mx := sk_pool_max(sk_book(), _slot_of_actor(actor_id))
+	if not is_equal_approx(float(w.max), mx):
+		w.max = mx
+		w.cur = minf(float(w.cur), mx)
+	return w
 
 
 ## True when the slot's readied bolt would be refused for Will (charge_will's own rule), so the staff strikes instead.
@@ -701,8 +760,13 @@ func will_short(player_slot: int) -> bool:
 	if p.is_empty():
 		return false
 	var w := will_of(int(p.actor))
-	var cost := float(data.spell(String(spell_of(player_slot).bolt)).get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
-	return float(w.cur) - cost < -0.5 * float(w.max)
+	var row := data.spell(String(spell_of(player_slot).bolt))
+	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	# cloud SK: the same price and debt floor charge_will uses.
+	var b := sk_book()
+	var sub := String(row.get("substance", ""))
+	cost *= sk_school_fx(b, player_slot, sub, ".will_cost_mult", 1.0)
+	return float(w.cur) - cost < -sk_debt_floor(b, player_slot, sub) * float(w.max)
 
 
 ## Spends a spell's Will for `actor_id` (MagicSystem's rule: overcast into debt down to -50 % of the pool, refused
@@ -711,7 +775,12 @@ func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var row := data.spell(spell_id)
 	var w := will_of(actor_id)
 	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
-	if float(w.cur) - cost < -0.5 * float(w.max):
+	# cloud SK: the caster's magic skill (by the school) prices the cast and sets how deep into debt it may go.
+	var b := sk_book()
+	var ps := _slot_of_actor(actor_id)
+	var sub := String(row.get("substance", ""))
+	cost *= sk_school_fx(b, ps, sub, ".will_cost_mult", 1.0)
+	if float(w.cur) - cost < -sk_debt_floor(b, ps, sub) * float(w.max):
 		return {why = "not enough will", cost = cost, over = 0.0}
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
@@ -737,10 +806,13 @@ func _validate_free(spell_id: String) -> String:
 ## Will comes back 3 s after the last cast at 1.5 % of the pool per second (MagicSystem's rule), wherever the caster is.
 func _regen_will(dt: float) -> void:
 	_will_t += dt
+	var b := sk_book()
 	for id: int in will:
-		var w: Dictionary = will[id]
-		if _will_t - float(w.last_cast) >= 3.0 and float(w.cur) < float(w.max):
-			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * dt)
+		var w: Dictionary = will_of(id)   # cloud SK: will_of keeps the pool's size (mysteries.will_pool_mult)
+		# cloud SK: the caster's mysteries perks (sk_regen): how soon and how fast Will comes back.
+		var rg := sk_regen(b, _slot_of_actor(id))
+		if _will_t - float(w.last_cast) >= float(rg.wait_s) and float(w.cur) < float(w.max):
+			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * float(rg.rate_mult) * dt)
 
 
 # ------------------------------------------------------------------ stepping
@@ -981,14 +1053,14 @@ func _post_step(stepped: Array, results: Dictionary) -> void:
 		t = _part("watch_" + wk, t)
 		s.fire.step(STEP_DT)
 		t = _part("fire", t)
-		if m9_bridge != null:
+		if is_instance_valid(m9_bridge):
 			var trig := m9_bridge.step_site(s, knobs)
 			for ev: Dictionary in trig:
 				rune_triggered.emit(ev)
 		s.deeds.tick = s.region.tick
 		if results.has(s.site_id):
 			var v: Node = views.get(s.site_id, null)
-			if v != null and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
+			if is_instance_valid(v) and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
 				(v.get_child(0) as ValleyMatterView).queue_built(results[s.site_id])
 		_part("meshes_queued", t)
 	if crew_sync.is_valid():
