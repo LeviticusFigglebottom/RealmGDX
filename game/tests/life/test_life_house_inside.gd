@@ -322,8 +322,8 @@ func _run() -> void:
 	await _frames(30)
 	_gate("HI10", gone and _life().room.piece_count("cottage_e") == 3, "planted fault: a save without the pieces is a bare room (and an older save loads)")
 
-	await _other_houses()
 	_ledger()
+	await _other_houses()
 	await _the_will(bid)
 	await _end(j)
 
@@ -386,7 +386,7 @@ func _ledger() -> void:
 	var ghosts := 0
 	for p: Dictionary in _homes().deeds_book().properties.values():
 		ghosts += int(bool(p["available_for_sale"]) and _homes().house_by_bid(int(p["building_id"])).is_empty())
-	_gate("HI12", ghosts > 0 and sale.all(func(c: Dictionary) -> bool: return not _homes().house_by_bid(int(c["building_id"])).is_empty()),
+	_gate("HI12", ghosts > 0 and sale.size() == 1 and String(sale[0]["title"]) == "Orchard End" and sale.all(func(c: Dictionary) -> bool: return not _homes().house_by_bid(int(c["building_id"])).is_empty()),
 		"the civic page offers only houses with a door; planted: the roll names %d without one" % ghosts, "%d offered" % sale.size())
 
 
