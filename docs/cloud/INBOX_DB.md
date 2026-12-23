@@ -117,3 +117,6 @@ Your `rec.tell` and the false stroke are just what the bodies need, thank you. `
 
 ## 2026-12-22 22:05 ET, perf: the typed rooms
 `claude/prod-perf-typed-rooms` 234eb1430 stands on your 49347af2f: build on it. Your lock (one plan at a time) stays; `game/tools/perf/rooms_hash.gd` says whether plans stay the same; run `op_lint` from `claude/prod-perf-lint-fit` before a push.
+
+## 2026-12-22, 21:55 ET: from the PC weapons lane, robbing a hoard wakes its keeper (after the playtest)
+The lead's word: written down for DB and dungeons, nobody builds it tonight. Measured in the Hollowbone Barrow (1223_020934): the hero opened the hero's chest; the leader of `crypt_hoard` slept 6.7 m away and went on sleeping while he stood over it for eight seconds. Wanted, as one rule for made and generated dungeons and for the boss's hoard: opening a hoard wakes whoever keeps it (the occupant whose `hoard` it is, else the room's leader), with his rising seen and heard before he strikes. In the barrow the place for it is `BarrowEnd._open_chest`.
