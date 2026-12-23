@@ -32,7 +32,7 @@ def test_shipped_fair_is_clean():
     ("F03", lambda d, v: d["butts"]["marks"][2].update(points=1)),
     ("F04", lambda d, v: d["butts"]["rivals"].update(nobody=3)),
     ("F04", lambda d, v: d["ring"]["rivals"]["orin_forge"].update(habit="sleeper")),
-    ("F05", lambda d, v: d["prize"].update(purse=4000)),
+    ("F05", lambda d, v: d["prize"].update(sum=4000)),
     ("F05", lambda d, v: d.update(entry=0)),
     ("F06", lambda d, v: d["words"].pop("hit_peg")),
     ("F06", lambda d, v: d["stand"]["ring"].append("a_thing_nobody_made")),

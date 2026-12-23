@@ -166,7 +166,7 @@ static func field(seed: int, day: int, names: Dictionary) -> Array:
 	for r: Array in rows.slice(0, int(b["field"])):
 		var pts := 0
 		for n in int(b["arrows"]):
-			var m := _mark("ring" if n == int(b["arrows"]) - 1 else "gold")
+			var m := _mark("ring" if n == int(b["arrows"]) - 1 else "inner")
 			if _draw(seed, 10 + int(r[2]), 21 + n, day) < hit_chance(m, float(b["rivals"][r[1]]), wind_of(seed, day, n)):
 				pts += int(m["points"])
 		out.append({"key": r[1], "name": String(names[r[1]]), "n": pts})
@@ -499,7 +499,7 @@ func _butts_page(lv: Node, rec: Dictionary, day: int) -> Dictionary:
 		facts.append({"k": word("fact_yours"), "v": word("fact_yours_done", {"n": total(shots)})})
 	else:
 		choices.append(_enter_choice(lv, "butts", "enter"))
-	return {"body": word("done") if bool(rec["paid"]) and left == 0 else word("body_butts", {"purse": int((doc()["prize"] as Dictionary)["purse"])}), "facts": facts, "choices": choices}
+	return {"body": word("done") if bool(rec["paid"]) and left == 0 else word("body_butts", {"sum": int((doc()["prize"] as Dictionary)["sum"])}), "facts": facts, "choices": choices}
 
 
 ## A chance in words' tenths, to the half ("4.5 in 10" reads as "4 or 5"): never told better than it is.
@@ -514,7 +514,7 @@ func _ring_page(lv: Node, rec: Dictionary, day: int) -> Dictionary:
 	var d: Dictionary = rec["duel"]
 	var facts: Array = []
 	var choices: Array = []
-	var body := word("body_ring", {"opp": opp["name"], "habit": word("habit_" + String(opp["habit"])), "purse": int((doc()["prize"] as Dictionary)["purse"])})
+	var body := word("body_ring", {"opp": opp["name"], "habit": word("habit_" + String(opp["habit"])), "sum": int((doc()["prize"] as Dictionary)["sum"])})
 	if bool(rec["ring_paid"]) and not d.is_empty() and not bool(d["over"]):
 		var cd: Dictionary = ring_cfg()["duel"]
 		facts.append({"k": word("fact_grip"), "v": word("fact_grip_v", {"me": maxi(0, int(d["hp"])), "opp": opp["name"], "them": maxi(0, int(d["opp_hp"]))})})
@@ -589,7 +589,7 @@ func _shoot(tl: Object, lv: Node, rec: Dictionary, a: PackedStringArray) -> Dict
 	if shots.size() == int(b["arrows"]):
 		var best := field(seed, day, _names(lv))
 		var won := _took_butts(rec, best)
-		text += " " + (word("won_butts", {"n": total(shots), "purse": int(doc()["prize"]["purse"])}) if won else word("lost_butts", {"n": total(shots), "who": best[0]["name"], "best": int(best[0]["n"])}))
+		text += " " + (word("won_butts", {"n": total(shots), "sum": int(doc()["prize"]["sum"])}) if won else word("lost_butts", {"n": total(shots), "who": best[0]["name"], "best": int(best[0]["n"])}))
 		_over(tl, lv, rec, "butts", won)
 	return {"ok": true, "text": text, "hit": hit}
 
@@ -608,7 +608,7 @@ func _wrestle(tl: Object, lv: Node, rec: Dictionary, a: PackedStringArray) -> Di
 	var text := word("round", {"mine": word("move_" + String(r["mine"])), "opp": d["opp_name"], "theirs": word("move_" + String(r["theirs"])),
 		"what": word("what_both" if dealt > 0 and taken > 0 else ("what_me" if dealt > 0 else ("what_them" if taken > 0 else "what_none")))})
 	if bool(r["over"]):
-		text += " " + word("won_ring" if bool(r["won"]) else "lost_ring", {"opp": d["opp_name"], "purse": int(doc()["prize"]["purse"])})
+		text += " " + word("won_ring" if bool(r["won"]) else "lost_ring", {"opp": d["opp_name"], "sum": int(doc()["prize"]["sum"])})
 		rec["ring_won"] = bool(r["won"])
 		_over(tl, lv, rec, "ring", bool(r["won"]))
 	return {"ok": true, "text": text, "round": r}
@@ -620,7 +620,7 @@ func _over(tl: Object, lv: Node, rec: Dictionary, g: String, won: bool) -> void:
 		var pz: Dictionary = doc()["prize"]
 		var slot := TownLife._slot(lv)
 		var log := TownLifeLog.of(lv.get(&"session"))
-		tl.call(&"pay", lv, int(pz["purse"]))
+		tl.call(&"pay", lv, int(pz["sum"]))
 		log.add_bag(slot, String((doc()[g] as Dictionary)["keep"]), 1)
 		log.add_fame(slot, TownLife.VALLEY_SID, int(pz["fame"]))
 		(rec["wins"] as Dictionary)[g] = int((rec["wins"] as Dictionary).get(g, 0)) + 1
