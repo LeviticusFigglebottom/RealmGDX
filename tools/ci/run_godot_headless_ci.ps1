@@ -148,6 +148,7 @@ $godotSuites = @(
     @{ Name = "test_config_live_wave12_rng_salts"; Script = "res://tests/config_live/test_config_live_wave12_rng_salts.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_buses"; Script = "res://audio/tests/test_audio_buses.gd" },
+    @{ Name = "test_caption_places"; Script = "res://audio/tests/test_caption_places.gd" },
     @{ Name = "test_world_sound"; Script = "res://audio/world/tests/test_world_sound.gd" },
     @{ Name = "test_mix_desk"; Script = "res://audio/world/tests/test_mix_desk.gd" },
     @{ Name = "test_heard_gauge"; Script = "res://tools/audio/tests/test_heard_gauge.gd" },
