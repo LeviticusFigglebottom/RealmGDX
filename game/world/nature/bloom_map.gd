@@ -124,7 +124,7 @@ func bloom_of(list: Array, x: float, z: float, glade: float) -> Color:
 		b += c.b * lead
 		w += lead
 	if w <= 0.0:
-		return Color(0.5, 0.5, 0.4, 0.0)
+		return Color(0.5, 0.5, 0.4, 0.0)     # theme-lint: ok (the empty texel, alpha 0)
 	return Color(r / w, g / w, b / w, clampf(thick * glade, 0.0, 1.0) * THICK)
 
 
