@@ -14,6 +14,9 @@ var places: BelorgardPlaces = null
 var nav: TownNav = null
 var table: ResidentScheduleTable = null
 var gate: AmbientBarkGate = null
+var greetings: Greetings = null       # who greets the player as they pass
+var _wanted_in := 0.0
+var _is_wanted := false
 var residents: ValleyResidents = null
 var traffic: RoadTraffic = null
 var wildlife: WildlifeHerds = null
@@ -77,6 +80,12 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	gate.clock = clock
 	gate.bind_strip(opts.get("caption_strip", null) as Object)
 	gate.overhead_labels = visuals and bool(opts.get("ai_bark_labels", true))
+	if bool(opts.get("ai_greetings", true)):
+		greetings = Greetings.new()
+		greetings.world_seed = world_seed
+		greetings.gate = gate
+		greetings.regard_of = _regard_of
+		greetings.known_to = _known_to
 
 	places = BelorgardPlaces.new()
 	places.setup(world)
@@ -307,6 +316,56 @@ func _mood_of(key: String) -> int:
 	return int(((store as PersonStore).persons.get(id, {}) as Dictionary).get("mood", 0)) if id != 0 else 0
 
 
+func _store() -> PersonStore:
+	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
+	var deeds: Variant = (ses as Object).get(&"deeds") if ses is Object and is_instance_valid(ses) else null
+	return (deeds as Object).get(&"store") as PersonStore if deeds is Object and is_instance_valid(deeds) else null
+
+
+## The player's own Person in the store, 0 without one.
+func _own_person() -> int:
+	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
+	var deeds: Variant = (ses as Object).get(&"deeds") if ses is Object and is_instance_valid(ses) else null
+	return int((deeds as Object).call(&"person_of", local_slot)) if deeds is Object and is_instance_valid(deeds) else 0
+
+
+## What a resident thinks of this screen's player (Greetings): the PersonStore's opinion; 0 for who is not in it.
+func _regard_of(key: String) -> int:
+	var st := _store()
+	var id := st.person_by_key(StringName(key)) if st != null else 0
+	return st.opinion(id, _own_person()) if id != 0 else 0
+
+
+## Have they ever had to do with each other?
+func _known_to(key: String) -> bool:
+	var st := _store()
+	var id := st.person_by_key(StringName(key)) if st != null else 0
+	return id != 0 and not st.rel(id, _own_person()).is_empty()
+
+
+## This screen's player as somebody sees him who comes the other way (Greetings.tick), {} without one.
+func _passer_by(dt: float) -> Dictionary:
+	var l := _listener()
+	if l.is_empty():
+		return {}
+	_wanted_in -= dt
+	if _wanted_in <= 0.0:                       # the record is long to read, and a warrant does not come and go
+		_wanted_in = 2.0
+		var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
+		var law := ValleyLaw.of(ses as Object) if ses is Object and is_instance_valid(ses) else null
+		_is_wanted = bool(law.record(local_slot).get("wanted", false)) if law != null else false
+	for a_v: Variant in _players():
+		var a := a_v as Node3D
+		var slot: Variant = a.get(&"slot")
+		if slot == null or int(slot) < 0 or int(slot) == local_slot:
+			l["gait"] = WildlifeHerds.gait_of(a)
+			l["crept"] = bool(a.get(&"crouched"))
+			l["armed"] = a.get(&"weapon") != null and is_instance_valid(a.get(&"weapon"))
+			break
+	l["wanted"] = _is_wanted
+	return l
+
+
 func teardown() -> void:
 	if _torn_down:
 		return
@@ -341,6 +400,7 @@ func teardown() -> void:
 	nav = null
 	table = null
 	gate = null
+	greetings = null
 	rigs = null
 	clock = null
 	valley = null
@@ -449,6 +509,9 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat)
 				break
 	tp = _part(parts, "voices", tp)
+	if greetings != null and visuals:
+		greetings.tick(dt, _passer_by(dt), [residents.agents if residents != null else [], settlements.drawn_ones() if settlements != null else []],
+			clock.hour_f(), String(gate.weather_fn.call()) if gate.weather_fn.is_valid() else "clear", _mood_of)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
 	var listener := _listener()
 	if not listener.is_empty():

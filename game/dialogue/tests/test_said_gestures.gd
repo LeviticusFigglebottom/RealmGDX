@@ -133,7 +133,7 @@ func _run() -> void:
 	_ok("SG3 every habit and every thing is there", gone.is_empty(), str(gone))
 
 	_ok("SG7 the check bites: an elbow lifted out to the side", _sideways({&"plant": {r = [Vector3(-3.3, 7.7, -0.6), Vector3(-1.0, 0.0, -0.1)]}}).size() == 1)
-	var side := _sideways(IdleManners.HABITS) + _sideways(IdleManners.SAID)
+	var side := _sideways(IdleManners.HABITS) + _sideways(IdleManners.SAID) + _sideways(Greetings.GESTURES)
 	_ok("SG7 no arm is lifted sideways above its shoulder", side.is_empty(), str(side))
 
 	var look := NpcAssembler.look_for({person_seed = 4242, lineage_seed = 3, culture = &"hearthfolk", role = &"farmer", wealth = &"common", sex = &"m", age_band = &"adult"},

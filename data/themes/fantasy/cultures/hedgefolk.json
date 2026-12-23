@@ -1291,6 +1291,25 @@
   "Wipe your feet and keep your name to yourself.",
   "Kettle's on. Don't touch the jars."
  ],
+ "passing": [
+  "Well now. Who's this?",
+  "No names, dear.",
+  "Step round the ring.",
+  "The hedge says hello.",
+  {"t": "Dew's best for warts.", "tags": ["dawn"]},
+  {"t": "Bees are out. Mind them.", "tags": ["dry", "day"]},
+  {"t": "Dry. The toads complain.", "tags": ["dry"]},
+  {"t": "Lovely weather for snails.", "tags": ["rain"]},
+  {"t": "Someone upset the wind.", "tags": ["storm"]},
+  {"t": "Snow. Tracks tell tales.", "tags": ["snow"]},
+  {"t": "Thin hour, this.", "tags": ["dusk"]},
+  {"t": "The owl said you'd come.", "tags": ["night"]},
+  {"t": "You wiped your feet. Good.", "to": "known"},
+  {"t": "Back for the other jar?", "to": "known"},
+  {"t": "Even the crows like you.", "to": "high"},
+  {"t": "My left knee says luck.", "tags": ["warm"]},
+  {"t": "Shoo. Not you. The day.", "tags": ["strained"]}
+ ],
  "eras": {
   "war": [
    [

@@ -270,6 +270,11 @@ func tick(dt: float, viewers: Array) -> void:
 			g.synced = g.synced and g.tier != TIER_C
 
 
+## The residents in the picture now (Greetings).
+func drawn_ones() -> Array:
+	return _drawn
+
+
 func _dist(a: Agent, viewers: Array) -> float:
 	var d := INF
 	for v: Variant in viewers:
@@ -413,6 +418,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	if absf(a.head_yaw) > 0.001:
 		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
 		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+	Greetings.lay(pose, a.rig, a.look, pdt, a.pos, a.yaw, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null)
 	a.rig.glide(wait + dt if wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pose(pose)
 	a.draws += 1

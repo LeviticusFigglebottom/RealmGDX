@@ -15,6 +15,7 @@ const HABITS := {
 	&"folded": {r = [Vector3(1.1, 2.2, 3.1), Vector3(-1.0, -0.7, 0.2)], l = [Vector3(-0.8, 1.6, 3.7), Vector3(1.0, -0.8, 0.2)], soft = true},
 	&"behind": {both = [Vector3(1.3, -1.7, -2.9), Vector3(1.0, 0.0, -0.8)], trunk = Vector3(-2.5, 0, 0), soft = true},
 	&"clasped": {both = [Vector3(1.0, -1.5, 3.1), Vector3(1.0, -0.6, -0.2)], soft = true},
+	&"sleeves": {r = [Vector3(1.2, 0.5, 3.4), Vector3(-1.0, -0.7, 0.1)], l = [Vector3(-1.2, 0.1, 3.9), Vector3(1.0, -0.7, 0.1)], soft = true},
 	&"prayer": {both = [Vector3(0.75, 2.4, 3.6), Vector3(1.0, -0.8, 0.1)], head = Vector3(14, 0, 0)},
 	&"chin": {r = [Vector3(-0.7, 4.1, 3.6), Vector3(-0.6, -1.0, 0.2)], l = [Vector3(-1.4, 1.0, 3.2), Vector3(1.0, -0.8, 0.1)], head = Vector3(6, 6, 3), soft = true},
 	&"brow": {r = [Vector3(-1.9, 8.7, 3.6), Vector3(-1.0, 0.1, 0.4)], head = Vector3(-4, 0, 0)},
@@ -47,6 +48,19 @@ const BY_ROLE := {
 	"innkeeper": [&"hips", &"rub", &"look", &"belt"], "baker": [&"brow", &"hips", &"rub"], "bard": [&"breast", &"hip_one", &"look", &"chin"],
 	"child": [&"rock", &"look", &"head", &"behind", &"stretch"], "elder": [&"back", &"clasped", &"chin", &"droop", &"look"],
 	"": [&"hips", &"folded", &"look", &"behind", &"hip_one", &"head", &"clasped", &"chin", &"stretch", &"look_far"],
+}
+## How a people stands: `stand` the trunk's and the head's set (degrees), `ways` the habits it has before all others.
+## The valley's own people are the measure and have none.
+const BY_FOLK := {
+	"fjordfolk": {stand = [Vector3(-2.0, 0, 0), Vector3(-1.0, 0, 0)], ways = [&"folded", &"belt", &"look_far"]},
+	"wellfolk": {stand = [Vector3(-1.5, 0, 0), Vector3(-1.0, 0, 0)], ways = [&"sleeves", &"clasped", &"behind"]},
+	"fenfolk": {stand = [Vector3(1.0, 0, 0), Vector3(2.0, 0, 0)], ways = [&"clasped", &"behind", &"folded"]},
+	"canopy_kin": {stand = [Vector3(0.0, 0, 2.5), Vector3(-1.0, 0, -2.0)], ways = [&"hip_one", &"head", &"stretch"]},
+	"forgefolk": {stand = [Vector3(2.0, 0, 0), Vector3(-2.0, 0, 0)], ways = [&"hips", &"folded", &"rub"]},
+	"imperial": {stand = [Vector3(-2.5, 0, 0), Vector3(-2.0, 0, 0)], ways = [&"regal", &"behind", &"chin"]},
+	"clanfolk": {stand = [Vector3(-1.0, 0, 0), Vector3(-1.0, 0, 0)], ways = [&"hips", &"belt", &"look_far"]},
+	"hedgefolk": {stand = [Vector3(4.0, 0, 1.5), Vector3(-2.0, 0, 5.0)], ways = [&"rub", &"chin", &"head"]},
+	"steppe_riders": {stand = [Vector3(-2.5, 0, 0), Vector3(0.0, 0, 0)], ways = [&"behind", &"look_far", &"belt"]},
 }
 const EASE_S := 0.75
 ## What a line on the panel says the speaker does (SaidGestures), written as the habits are. `things`: what comes into the
@@ -106,6 +120,10 @@ static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left :=
 	var lean := sin(at * 0.31) * 1.6
 	_plus(p, &"torso", Vector3(0, 0, lean))
 	_plus(p, &"head", Vector3(0, 0, -lean * 0.7))
+	var folk: Dictionary = BY_FOLK.get(String(look.recipe.get(&"culture", "")), {}) if age != "child" else {}
+	if not folk.is_empty():
+		_plus(p, &"torso", (folk.stand as Array)[0])
+		_plus(p, &"head", (folk.stand as Array)[1])
 	if rig != null and Trouble.any() and rig.is_inside_tree():
 		var bad := Trouble.near(rig.global_position)
 		if not bad.is_empty():               # he stands and looks that way
@@ -120,6 +138,8 @@ static func apply(p: Dictionary, look: NpcLook, t: float, right := true, left :=
 	# a habit is a person's own: of the calling's, three or so
 	var mine := list.size() if list.size() <= 3 else 3
 	var h: Dictionary = HABITS[list[(int(pick * 97.0) % mine + sd) % list.size()]]
+	if not folk.is_empty() and FigureFaces.roll(sd + turn * 6151, 804) < (0.6 if list == BY_ROLE[""] else 0.35):
+		h = HABITS[(folk.ways as Array)[int(FigureFaces.roll(sd + turn * 4099, 805) * 2.999)]]
 	var w := smoothstep(0.0, EASE_S, u) * (1.0 - smoothstep(beat - EASE_S, beat, u))
 	lay(p, h, look, u, w, right, left, 1.0 if turn % 2 == 0 or not h.has("l") else 0.8)
 	return p

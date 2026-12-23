@@ -1100,6 +1100,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	if a.held_l == &"lantern":
 		ResidentPoses.apply(pose, &"lantern", a.t)
 	_head_look(a, pose, pdt, pts)
+	Greetings.lay(pose, a.rig, a.look, pdt, a.pos, a.yaw, a.held_r == &"", a.held_l == &"", sitting)
 	a.rig.glide(a.pose_wait + dt if a.pose_wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pose(pose)
 	a.draws += 1

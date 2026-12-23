@@ -1412,6 +1412,25 @@
   "Health and good fortune to you, citizen.",
   "Wipe your sandals; this is a respectable street."
  ],
+ "passing": [
+  "Good health, citizen.",
+  "Health to you.",
+  "Keep to the right.",
+  "Good fortune.",
+  {"t": "The baths open at dawn.", "tags": ["dawn"]},
+  {"t": "A fine day for the forum.", "tags": ["dry", "day"]},
+  {"t": "Dry roads. As built.", "tags": ["dry"]},
+  {"t": "The drains will take it.", "tags": ["rain"]},
+  {"t": "Loose tiles. Look up.", "tags": ["storm"]},
+  {"t": "Snow, on marble. Ha.", "tags": ["snow"]},
+  {"t": "The courts have risen.", "tags": ["dusk"]},
+  {"t": "Carry a light, citizen.", "tags": ["night"]},
+  {"t": "Ah. Health to you, friend.", "to": "known"},
+  {"t": "Your case went well?", "to": "known"},
+  {"t": "The city is in your debt.", "to": "high"},
+  {"t": "Splendid. Simply splendid.", "tags": ["warm"]},
+  {"t": "Yes, yes. Good health.", "tags": ["strained"]}
+ ],
  "eras": {
   "reign": [
    [

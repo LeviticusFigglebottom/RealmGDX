@@ -1051,6 +1051,25 @@
   "Whose are you, then?",
   "Sit, sit. The kettle's on and the dog won't bite. Much."
  ],
+ "passing": [
+  "Aye.",
+  "Fair day to you.",
+  "Whose are you, then?",
+  "Mind the bog.",
+  {"t": "Aye. You're up, then.", "tags": ["dawn"]},
+  {"t": "Grand day for the hill.", "tags": ["dry", "day"]},
+  {"t": "That sun'll not last.", "tags": ["dry"]},
+  {"t": "Just a wee damp.", "tags": ["rain"]},
+  {"t": "Bit of a breeze.", "tags": ["storm"]},
+  {"t": "Bring your sheep down.", "tags": ["snow"]},
+  {"t": "Kettle's on, I'd say.", "tags": ["dusk"]},
+  {"t": "Mind the edge, it's dark.", "tags": ["night"]},
+  {"t": "Aye, it's yourself.", "to": "known"},
+  {"t": "How's your mother keeping?", "to": "known"},
+  {"t": "The clan drinks to you.", "to": "high"},
+  {"t": "Is it not a grand world?", "tags": ["warm"]},
+  {"t": "Aye. So they say.", "tags": ["strained"]}
+ ],
  "eras": {
   "war": [
    [

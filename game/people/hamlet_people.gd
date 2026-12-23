@@ -45,6 +45,7 @@ static func build(seed: int, start_tick: int, residents: Array, site: Dictionary
 	s.venue = s.add_place(E.T_SITE, &"green", "the green", s.settlement_id, &"green")
 	var families: Dictionary = {}       # household_id -> [Person ids]
 	var family_name: Dictionary = {}    # household_id -> family name
+	var fathers: Dictionary = {}        # household_id -> the given name of its first grown man
 	for r: Dictionary in residents:
 		var rid := String(r.get("resident_id", ""))
 		if rid == "":
@@ -59,7 +60,14 @@ static func build(seed: int, start_tick: int, residents: Array, site: Dictionary
 			if not family_name.has(hh):
 				family_name[hh] = generate(culture, "family", seed, _key_id("hh%d" % hh))
 			first = generate(culture, "given_f" if sex == "f" else "given_m", seed, eid)
-			nm = "%s %s" % [first, family_name[hh]]
+			var grown := not age in ["child", "youth"]
+			if grown and sex == "m" and not fathers.has(hh):
+				fathers[hh] = first
+			nm = PeopleNames.full(culture, sex, {"given": first, "family": family_name[hh],
+				"parent": fathers[hh] if not grown and fathers.has(hh) else generate(culture, "given_m", seed, _key_id("father of " + rid)),
+				"cognomen": generate(culture, "cognomen_random", seed, eid) if culture == "imperial" else "",
+				"ordinal_f": PeopleNames.ORDINALS[posmod(eid, PeopleNames.ORDINALS.size())]})
+			first = nm.get_slice(" ", 0)
 		var traits: Array = []
 		for i in 8:
 			traits.append(RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_TRAITS, i, 0, -45, 65))
@@ -112,6 +120,16 @@ static func _rules(culture: String) -> Dictionary:
 	if not (d is Dictionary) or not ((d as Dictionary).get("names") is Dictionary):
 		d = D.data(DataPacks.theme_rel("cultures/hearthfolk.json"))
 	return (d as Dictionary).get("names", {}) if d is Dictionary else {}
+
+
+## A list of a culture's own lines (`passing`: greetings to a passer-by, `greetings`: at the door), [] when it has none.
+static func culture_lines(culture: String, list: String) -> Array:
+	var rel := DataPacks.theme_rel("cultures/%s.json" % culture)
+	if not DataPacks.file_exists(D.root().path_join(rel)):
+		rel = DataPacks.theme_rel("cultures/hearthfolk.json")
+	var d: Variant = D.data(rel)
+	var out: Variant = (d as Dictionary).get(list, []) if d is Dictionary else []
+	return out if out is Array else []
 
 
 ## One name from a culture's name rules (`given_m`, `given_f`, `family`): weighted picks by RealmRng, re-drawn
