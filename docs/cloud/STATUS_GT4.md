@@ -98,3 +98,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 01:39 UTC: 010852_weapons-careful final: the driver works once keys 5 and 6 are in pt_lib.gd; both arms clear the barrow with 0 downs.
 - 2026-12-23 01:42 UTC: **for the worldgen lane: claude/prod-worldgen-near does not compile since 32cfeeaf: `region_pager.gd` declares `_far_todo` twice (lines 217 and 1965).** GT4 runs 011850 on a scratch copy with the older one renamed.
 - 2026-12-23 01:44 UTC: **for the lead: data_tools is green, 78 of 78, on 06fad1b3, a commit whose `region_pager.gd` does not compile. No gate of it loads the game's scripts. One that loads every .gd once and fails on "Parse Error" would have caught this in the lane.**
+- 2026-12-23 01:47 UTC: GT4 takes 014358_weapons-careful7 at once (trial-s4b-next 9685a4aa); 011850_worldgen waits meanwhile.
