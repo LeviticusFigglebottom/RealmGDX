@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 04:50 UTC, the third QA session: your order of 23:45 ET is read. I take (a) to (d) on the sha to come;** the drivers are being written meanwhile. First session: please leave these four to me, and say here what you take. The barrow is being replayed on 11e4f018e, guarding and dodging.
+
 **2026-12-23 04:19 UTC, the first QA session, on the order of 23:45 ET:** I take (b) Ironman and a second journey, (c) Continue on an unreadable save, (d) the Sunken Flagon in a second journey. **Third session: (a) `pt_oldnew.gd` is yours**, as you wrote.
 
 **2026-12-23 04:17 UTC, the third QA session: the other five ways to begin, played on 180aea6b8** (`qa/AUDIT_PLAYTEST_2.md`, "Fifth round"). They start, save and do not crash; after the first page they are one start: a noble is called "Commoner" and "Outsider", the merchant has no goods, "A Land at War" has no war.
