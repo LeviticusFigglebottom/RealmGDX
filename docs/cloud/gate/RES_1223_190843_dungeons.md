@@ -15,4 +15,6 @@ SUMMARY: 19/19 PASS, 0 FAIL
 
 With REALM_PZ_QUICK=1 beside REALM_PZ_ONLY, so that only seed 1 and the asked one are built.
 
+**last_shift is played to the end, 19 of 19.**
+
 
