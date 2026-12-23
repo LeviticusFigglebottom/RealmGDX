@@ -2867,9 +2867,25 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
+	if String(u.kind) == "d" and bool(res.ok):
+		return true                # he sees and hears the door
 	if hud != null:
 		hud.show_toast(_site_use_line(res))
 	return true
+
+
+## A door of the dungeon was worked, by him or by one of its people (SiteDoors): it is heard where it stands.
+func _on_site_door(_slot: int, _id: String, what: String, at: Vector3) -> void:
+	if audio_bridge == null:
+		return
+	match what:
+		"open": audio_bridge.play_layer(&"impact_wood", at, local_slot, 1.25, -9.0)
+		"shut": audio_bridge.play_layer(&"impact_wood", at, local_slot, 0.8, -3.0)
+		"beaten": audio_bridge.play_layer(&"impact_wood", at, local_slot, 0.6, 3.0)
+		"broken":
+			audio_bridge.play_layer(&"impact_wood", at, local_slot, 0.5, 5.0)
+			if hud != null and site_dungeon_slot_here() == _slot:
+				hud.show_toast(String((SiteBreak.rules().get("text", {}) as Dictionary).get("broken_door", "")))
 
 
 static func _site_use_line(res: Dictionary) -> String:
@@ -2915,6 +2931,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
 		return ""
+	if not world.site_dungeons.door_worked.is_connected(_on_site_door):
+		world.site_dungeons.door_worked.connect(_on_site_door)
 	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:

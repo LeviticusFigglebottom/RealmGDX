@@ -81,7 +81,7 @@ func _one(kind: String, bound: bool, nm: String) -> void:
 			if i > 20 and a.fsm.state == ActionFSM.State.IDLE:
 				break
 		n += 1
-		if n == 2 or n == 6:
+		if n <= 4 or n == 6:
 			await _shot("%s_b_blow_%d" % [nm, n])
 	await _look(f, 6)
 	await _shot(nm + "_c_after")

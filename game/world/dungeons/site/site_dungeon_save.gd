@@ -20,8 +20,9 @@ const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled); delve_marks (supplies found,
 ## falls of this player, DelveRecord), boss_known (where its boss's weakness was learnt)
-## broken: crates and barrels a blow has broken (SiteBreak; ids of the level's `breakables`), and "open:<id>" those looked into.
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "broken", "moment"]
+## broken: crates and barrels a blow has broken (SiteBreak; ids of the level's `breakables`), and "open:<id>" those looked into; a door broken
+## down ("lock:<id>", "oneway:<id>") is there too. shut: doors unlocked and shut again by hand (SiteDoors).
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "broken", "moment", "shut"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
@@ -190,7 +191,23 @@ func open_oneway(player_slot: int, site_id: String, edge_id: String) -> Dictiona
 func break_thing(player_slot: int, site_id: String, thing_id: String) -> Dictionary:
 	if not is_valid_slot(player_slot) or site_id == "" or thing_id == "":
 		return _r(false, false)
+	shut_door(site_id, thing_id, false)
 	return _r(true, _add(_site(site_id).get_or_add("broken", []), thing_id))
+
+
+## An unlocked door pulled to (`shut`), or opened again: so it stands for everyone.
+func shut_door(site_id: String, door_id: String, shut: bool) -> Dictionary:
+	if site_id == "" or not SiteDoors.may_swing(site_state(site_id), door_id):
+		return _r(false, false)
+	var site := _site(site_id)
+	if shut:
+		return _r(true, _add(site.get_or_add("shut", []), door_id))
+	var had: Array = site.get("shut", [])
+	var was := had.has(door_id)
+	had.erase(door_id)
+	if had.is_empty():
+		site.erase("shut")
+	return _r(true, was)
 
 
 func spring_trap(site_id: String, trap_id: String) -> Dictionary:

@@ -35,6 +35,8 @@ const USABLE := ["key", "lock", "secret", "oneway", "reward", "trap"]
 
 var world: Node3D = null
 ## slot -> {site_id, plan, near, level, built, reach_n, walk_ok, occupants, lights, local_off, node, cleared}
+signal door_worked(slot: int, id: String, what: String, at: Vector3)      # SiteDoors: shut, open, beaten, broken
+
 var slots := {}
 ## slot -> {level -> job}: levels on their way or standing by, none of them in the tree. A job is {task, out: [prep],
 ## slain (the packs it left out), steps (what is left to assemble, null until the worker is done), ctx, ready}.
@@ -253,6 +255,10 @@ static func clear_blocker(built: Dictionary, id: String) -> bool:
 				return true
 			var lo: Vector3i = (b.lo as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i)
 			var hi: Vector3i = (b.hi as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i) - Vector3i.ONE
+			if SiteDoors.is_door(b):        # he may shut it behind him: the leaf is kept as it stands, with its gashes
+				var leaf := SiteDoors.leaf_kept(built["volume"] as VoxelVolume, lo, hi + Vector3i.ONE)
+				if not leaf.is_empty():
+					b["leaf"] = leaf
 			(built["volume"] as VoxelVolume).fill_box(lo, hi, 0)
 			return true
 	return false
@@ -406,8 +412,9 @@ static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
 	for pair: Array in [["lock", "locks_opened"], ["secret", "secrets_opened"], ["oneway", "oneways_opened"]]:
 		for id: Variant in st.get(pair[1], []):
 			out.append("%s:%s" % [pair[0], String(id)])
+	out = out.filter(func(id: Variant) -> bool: return not SiteDoors.is_shut(st, String(id)))
 	for id: Variant in st.get("broken", []):
-		if not String(id).begins_with(SiteBreak.LOOKED):
+		if not String(id).begins_with(SiteBreak.LOOKED) and not out.has(String(id)):
 			out.append(String(id))
 	for tag: Variant in st.get("moment", []):
 		out.append("moment:%s" % String(tag))
@@ -770,7 +777,10 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	var mps: Dictionary = built.get("mission_points", {})
 	var ids := mps.keys()
 	ids.sort()
+	var site := SiteDoors._site(self, slot)
 	for id: Variant in ids:
+		if SiteDoors.may_swing(site, String(id)) and not SiteDoors.door(self, slot, String(id)).is_empty():
+			continue                                 # unlocked: it opens and shuts (SiteDoors), nothing is left to try
 		if in_fight and not ValleyKeyGate.fight_keeps_point(String(id), mps[id]):
 			continue                                 # in a fight: doors, gates, the boss's own points and the ways out
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
@@ -820,6 +830,9 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 		if d <= LINK_REACH_M and d < bd:
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
+	var swing := SiteDoors.near(self, slot, w)
+	if not swing.is_empty() and float(swing.d) + (0.0 if in_fight or bool(swing.shut) else SiteDoors.ASIDE_M) < bd:
+		best = swing
 	return best if not best.is_empty() else SiteBreak.unlooked_near(self, slot, w)
 
 
@@ -866,6 +879,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
+	if String(u.kind) == "d":
+		return SiteDoors.words("open" if bool(u.get("shut", false)) else "shut")
 	if String(u.kind) == "thing":
 		return String((SiteBreak.rules().get("text", {}) as Dictionary).get("look", ""))
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
@@ -948,6 +963,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with("d|"):
+		return SiteDoors.work(self, slot, player_slot, point_id.substr(2))
 	if point_id.begins_with("t|"):
 		return SiteBreak.look_in(self, slot, player_slot, point_id.substr(2))
 	if point_id.begins_with("m|"):
@@ -1069,8 +1086,29 @@ func sync_blockers(slot: int) -> Array:
 					for cz in range(floori(float(lo.z - 1) / CHUNK), floori(float(hi.z) / CHUNK) + 1):
 						for cx in range(floori(float(lo.x - 1) / CHUNK), floori(float(hi.x) / CHUNK) + 1):
 							chunks[Vector2i(maxi(cx, 0), maxi(cz, 0))] = true
-	if not done.is_empty():
+	# a door somebody shut again goes back into its frame
+	var site := save.site_state(String(st.site_id))
+	var shut_now: Array = []
+	var back := false
+	for b: Dictionary in built.blockers:
+		var did := String(b.id)
+		if not SiteDoors.is_door(b) or not SiteDoors.is_shut(site, did):
+			continue
+		shut_now.append(did)
+		if cleared.has(did) and b.has("leaf"):
+			var lo: Vector3i = (b.lo as Vector3i) - origin
+			var hi: Vector3i = (b.hi as Vector3i) - origin
+			SiteDoors.leaf_back(built.volume as VoxelVolume, lo, hi, b.leaf as PackedInt32Array)
+			cleared.erase(did)
+			back = true
+			for c: Vector2i in chunks_of(lo, hi):
+				chunks[c] = true
+	SiteDoors.tell(self, slot, shut_now)
+	if not done.is_empty() or back:
 		_rebuild_chunks(slot, chunks.keys())
+		var lights: Variant = world.get(&"light_here")       # what stood in the light behind it is asked again
+		if lights is Object and (lights as Object).has_method(&"forget"):
+			(lights as Object).call(&"forget", "site%d" % slot)
 	return done
 
 
