@@ -100,7 +100,6 @@ class Agent extends RefCounted:
 	var hidden_as_duelist := false
 	## Called away from their day (a court, the watch, an errand by night), held in external_hold: no plan, no passing word.
 	var summoned := false
-	var kept: StringName = &""     # &"stocks", &"gaol": there until the sentence has run (ValleyCustody), one may talk with them
 
 
 var clock: ValleyClock = null

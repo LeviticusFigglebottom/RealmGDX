@@ -1663,8 +1663,8 @@ static func verdict_words(v: String) -> String:
 # ------------------------------------------------------------------ the town's people under a sentence (docs/cloud/x/night.md)
 
 ## The one record of the law carries a townsman's sentence as it carries the player's: who, to what, from when until
-## when, who judged. ValleyCourt's bench, the reeve (ValleyNight) and the watch write it here; the bench's `stocks` and
-## `gaol` are read from it (ValleyCourt.town), ValleyCustody keeps the body there and the post says who is away.
+## when, who judged. ValleyCourt's bench and the watch write it here; the bench's `stocks` and `gaol` are read from it
+## (ValleyCourt.town), and so whatever keeps the body there and speaks at the empty post (the people lane's court day).
 ## Shared by all players of the session (the town's), saved with the court (CRIM, valley_court "sentences").
 const HELD := "held"            # in the lock-up until the bench sits: no sentence yet
 const STOCKS := "stocks"
@@ -1685,7 +1685,7 @@ func sentence_person(person: int, what: String, minutes: int, opts: Dictionary =
 		return {}
 	var rows := _people()
 	for i in range(rows.size() - 1, -1, -1):
-		if int(rows[i].person) == person:
+		if int(rows[i].person) == person or int(rows[i].until) <= now_tick():      # (and whose time has run)
 			rows.remove_at(i)
 	var judge := int(opts.get("judge", 0))
 	var from := int(opts.get("from", now_tick()))
@@ -1733,19 +1733,6 @@ func end_sentence_of(person: int) -> Dictionary:
 			rows.remove_at(i)
 			return r
 	return {}
-
-
-## Whose sentence has run out since the last call: taken off the record and returned, each once.
-func served_out() -> Array:
-	var now := now_tick()
-	var rows := _people()
-	var out: Array = []
-	for i in range(rows.size() - 1, -1, -1):
-		if int(rows[i].until) <= now:
-			out.append(rows[i])
-			rows.remove_at(i)
-	out.reverse()
-	return out
 
 
 # ------------------------------------------------------------------ the loop back to the mean

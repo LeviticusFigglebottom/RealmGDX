@@ -93,7 +93,7 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
-		if a.summoned and a.kept == &"":
+		if a.summoned:
 			continue                   # led by the watch, or out on business nobody is to see: not now
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:

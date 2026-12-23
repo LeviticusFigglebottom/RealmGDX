@@ -6,8 +6,7 @@ extends RefCounted
 ##     the player out in its hours (CrimeWitness, the law's own eyes) walks up (ValleyWatchPursuit, as with a warrant) and
 ##     asks: a word, coin, the lock-up, or the player's heels. Once a night. Without a curfew the watch says a word;
 ##   - the affair: some nights one of the town's people is at a keeper's shutters or carries a parcel from the alley to the
-##     well. E stops, reports, follows or lets go; what is told goes to the bench (ValleyNight.report);
-##   - the reeve: hears a reported case in the morning when no player has.
+##     well. E stops, reports, follows or lets go; what is told goes to the bench of justice (ValleyNight.report).
 ## Nothing begins while the player sleeps or waits behind a card, serves, is sought by the watch, fights or is below ground.
 ## Per player slot (lv.local_slot); bodies are the residents' own, held as the watch's pursuit holds them, never saved.
 
@@ -59,6 +58,18 @@ static func _session(lv: Node) -> Object:
 	return lv.get(&"session")
 
 
+static func residents_of(lv: Node) -> ValleyResidents:
+	var d: Variant = lv.get(&"ai_director") if lv != null and is_instance_valid(lv) else null
+	if d == null or not is_instance_valid(d):
+		return null
+	var r: Variant = (d as Object).get(&"residents")
+	return r as ValleyResidents if r != null and is_instance_valid(r) else null
+
+
+static func law_of(lv: Node) -> ValleyLaw:
+	return ValleyLaw.of(lv.get(&"session")) if lv != null and is_instance_valid(lv) else null
+
+
 static func _slot(lv: Node) -> int:
 	return int(lv.get(&"local_slot"))
 
@@ -85,7 +96,7 @@ func _store(lv: Node) -> Object:
 
 
 func _agent(lv: Node, person: int) -> ValleyResidents.Agent:
-	var r := ValleyCustody.residents_of(lv)
+	var r := residents_of(lv)
 	var s := _store(lv)
 	return r.agent(String((s.extra.get(person, {}) as Dictionary).get("key", ""))) if r != null and s != null else null
 
@@ -105,7 +116,7 @@ func _say(lv: Node, line: String) -> void:
 
 ## Whether anything of the night may begin with the player now: out of doors in the town, awake, free, unhunted, no fight.
 func _abroad(lv: Node) -> bool:
-	var law := ValleyCustody.law_of(lv)
+	var law := law_of(lv)
 	var p := _pos(lv)
 	if law == null or p == Vector3.INF or bool(lv.get(&"_in_dungeon")) or bool(lv.get(&"on_the_road")) or law.serving(_slot(lv)) or ValleyPassage.is_running(lv):
 		return false
@@ -121,7 +132,7 @@ func _seen_by_watch(lv: Node, within: float) -> Dictionary:
 	var s := _store(lv)
 	var p := _pos(lv)
 	var pid := (_session(lv).get(&"deeds") as ValleyDeeds).join_slot(_slot(lv))
-	var res := ValleyCustody.residents_of(lv)
+	var res := residents_of(lv)
 	var watch := dp.observers().filter(func(o: Dictionary) -> bool:
 		var a := res.agent(String(o.key))
 		return a != null and String(a.person.get("role", "")) == "guard" and not a.summoned and not res.external_hold.has(a.eid) and _flat(o.pos, p) <= within)
@@ -197,7 +208,7 @@ func _post(lv: Node, ev: Dictionary, t: int) -> void:
 
 
 func _journal(lv: Node, title: String, body: String) -> void:
-	ValleyCustody.law_of(lv)._journal(_slot(lv), title, body)
+	law_of(lv)._journal(_slot(lv), title, body)
 
 
 # ------------------------------------------------------------------ the watchman
@@ -240,7 +251,7 @@ func _tick_watch(lv: Node, dt: float) -> void:
 		_end_stop(lv, "off")
 		return
 	var p := _pos(lv)
-	var r := _pursuit.tick(dt, _errand, ValleyCustody.residents_of(lv), p)
+	var r := _pursuit.tick(dt, _errand, residents_of(lv), p)
 	if not bool(r.get("pursuing", false)):
 		_end_stop(lv, "lost")
 		return
@@ -270,7 +281,7 @@ func _fine() -> int:
 
 func _open_stop(lv: Node, notice: String, again := false) -> void:
 	var s := _session(lv)
-	var law := ValleyCustody.law_of(lv)
+	var law := law_of(lv)
 	var slot := _slot(lv)
 	var purse := law.purse(slot)
 	var a := {"name": _name(lv, _guard), "from": ValleyNight.clock(ValleyNight.from_hour()), "until": ValleyNight.clock(ValleyNight.until_hour()), "fine": _fine(), "purse": purse,
@@ -298,7 +309,7 @@ func _open_stop(lv: Node, notice: String, again := false) -> void:
 
 func _answer(lv: Node, id: String) -> void:
 	var s := _session(lv)
-	var law := ValleyCustody.law_of(lv)
+	var law := law_of(lv)
 	var slot := _slot(lv)
 	var night := ValleyNight.night_of(now(lv))
 	var a := {"fine": _fine(), "bribe": int(ValleyNight.cfg("curfew", "bribe_cp", 9)), "title": ValleyRegard.title(s, slot)}
@@ -352,7 +363,7 @@ func _done(lv: Node, how: String, line: String) -> void:
 
 
 func _end_stop(lv: Node, how: String) -> void:
-	_pursuit.release(ValleyCustody.residents_of(lv))
+	_pursuit.release(residents_of(lv))
 	_errand.guard_key = ""
 	if mode == "card":
 		close_card()
@@ -368,7 +379,7 @@ func _run(lv: Node) -> void:
 
 
 func _caught(lv: Node) -> void:
-	var law := ValleyCustody.law_of(lv)
+	var law := law_of(lv)
 	var slot := _slot(lv)
 	_dear = int(ValleyNight.cfg("curfew", "caught_mult", 2))
 	var a := {"fine": _fine(), "until": ValleyNight.clock(ValleyNight.until_hour())}
@@ -382,7 +393,7 @@ func _caught(lv: Node) -> void:
 func _got_away(lv: Node) -> void:
 	var s := _session(lv)
 	var slot := _slot(lv)
-	if ValleyCustody.law_of(lv).disguised(slot):
+	if law_of(lv).disguised(slot):
 		_done(lv, "away_hood", ValleyNight.word("run_away_hood"))
 		return
 	var fine := int(ValleyNight.cfg("curfew", "ran_fine_cp", 20))
@@ -396,7 +407,7 @@ func _got_away(lv: Node) -> void:
 func _cell(lv: Node, how: String, line: String) -> void:
 	var left := posmod(ValleyNight.until_hour() * 60 - now(lv), ValleyNight.DAY)
 	_done(lv, how, "")
-	ValleyCustody.law_of(lv).start_sentence(_slot(lv), ceili(float(left) / 60.0), ValleyNight.word("go_reason"))
+	law_of(lv).start_sentence(_slot(lv), ceili(float(left) / 60.0), ValleyNight.word("go_reason"))
 	ValleyLawLife.of(lv)._place_in_cell(lv)
 	_say(lv, line)
 
@@ -425,7 +436,7 @@ func _tick_affair(lv: Node, dt: float) -> void:
 		if _acc == 0.0:                    # (twice a second)
 			_maybe_begin(lv)
 		return
-	var res := ValleyCustody.residents_of(lv)
+	var res := residents_of(lv)
 	var a := _agent(lv, int(af["who"]))
 	if res == null or a == null:
 		_end_affair(lv, "lost")
@@ -535,7 +546,7 @@ func begin(lv: Node, kind: String, who: int, victim: int) -> Dictionary:
 	var s := _session(lv)
 	var af := ValleyNight.open_affair(s, kind, who, victim, now(lv))
 	var a := _agent(lv, who)
-	var res := ValleyCustody.residents_of(lv)
+	var res := residents_of(lv)
 	if kind == "theft":
 		var n := maxi(1, res.places.anchor_count("market", "stall_front"))
 		af["stall"] = posmod(victim + int(af["night"]), n)
@@ -548,9 +559,9 @@ func begin(lv: Node, kind: String, who: int, victim: int) -> Dictionary:
 ## Who is in bed at home and could get up: grown, of the town's own people, no kin, sweetheart or companion of the player.
 func _at_home(lv: Node) -> Array:
 	var out: Array = []
-	var res := ValleyCustody.residents_of(lv)
+	var res := residents_of(lv)
 	var s := _store(lv)
-	var law := ValleyCustody.law_of(lv)
+	var law := law_of(lv)
 	var pid := (_session(lv).get(&"deeds") as ValleyDeeds).join_slot(_slot(lv))
 	for a: ValleyResidents.Agent in res.agents:
 		if a.phase != ValleyResidents.PH_INDOORS or a.summoned or a.age == "child" or res.external_hold.has(a.eid) or res.table.absent.has(a.key):
@@ -582,7 +593,7 @@ func _keeper_for(lv: Node, thief: int, night: int) -> int:
 func _take(lv: Node, person: int) -> Dictionary:
 	if _held.has(person):
 		return _held[person]
-	var res := ValleyCustody.residents_of(lv)
+	var res := residents_of(lv)
 	var a := _agent(lv, person)
 	if a == null:
 		return {}
@@ -609,7 +620,7 @@ func _send(lv: Node, person: int, to: Vector3, pace: float) -> void:
 	var a := h["a"] as ValleyResidents.Agent
 	var here := Vector2(a.pos.x, a.pos.z)
 	var goal := Vector2(to.x, to.z)
-	var nav: TownNav = ValleyCustody.residents_of(lv).nav
+	var nav: TownNav = residents_of(lv).nav
 	var path := nav.find_path(here, goal) if nav != null else PackedVector2Array([goal])
 	(h["walk"] as PathWalk).start(path if not path.is_empty() else PackedVector2Array([goal]), here)
 	h["pace"] = pace
@@ -652,7 +663,7 @@ func _still(lv: Node, person: int, on: bool) -> void:
 
 func _go_home(lv: Node, af: Dictionary, pace: float) -> void:
 	var a := _agent(lv, int(af["who"]))
-	var door: Vector2 = ValleyCustody.residents_of(lv).places.home(String(a.person.get("home", "")))["door"]
+	var door: Vector2 = residents_of(lv).places.home(String(a.person.get("home", "")))["door"]
 	_still(lv, int(af["who"]), false)
 	_send(lv, int(af["who"]), Vector3(door.x, a.pos.y, door.y), pace)
 
@@ -673,11 +684,24 @@ func _end_affair(lv: Node, how: String) -> void:
 	_release(lv)
 
 
+## Back to their own day, from where they stand.
+static func _free(res: ValleyResidents, a: ValleyResidents.Agent) -> void:
+	a.summoned = false
+	a.speed_now = 0.0
+	a.pose_kind = &""
+	a.zone = ""                        # the schedule plans them again on its next pass
+	a.activity = ""
+	res.external_hold.erase(a.eid)
+	if not res._torn_down:
+		a.phase = ValleyResidents.PH_WALK
+		res._route(a, Vector2(a.pos.x, a.pos.z))
+
+
 func _release(lv: Node) -> void:
-	var res := ValleyCustody.residents_of(lv)
+	var res := residents_of(lv)
 	for id: int in _held:
 		if res != null:
-			ValleyCustody._free(res, (_held[id] as Dictionary)["a"] as ValleyResidents.Agent)
+			_free(res, (_held[id] as Dictionary)["a"] as ValleyResidents.Agent)
 	_held.clear()
 
 
@@ -738,8 +762,8 @@ static func _share(af: Dictionary) -> int:
 
 
 func _guard_near(lv: Node, at: Vector3, who: int) -> int:
-	var law := ValleyCustody.law_of(lv)
-	var res := ValleyCustody.residents_of(lv)
+	var law := law_of(lv)
+	var res := residents_of(lv)
 	var free := _dp(lv).observers().filter(func(o: Dictionary) -> bool:
 		var a := res.agent(String(o.key))
 		return a != null and not a.summoned and not res.external_hold.has(a.eid))
@@ -815,7 +839,7 @@ func _choose(lv: Node, id: String) -> void:
 				ValleyNight.syndicate(s, slot, int(ValleyNight.cfg("affair", "parcel_standing", 5)), ValleyNight.num("affair", "parcel_heat", 0.05))
 				ValleyNight.move_coin(s, 0, who, int(ValleyNight.cfg("affair", "parcel_pay_cp", 10)))
 			if id == "share":
-				ValleyCustody.law_of(lv).pay(slot, ValleyNight.move_coin(s, who, 0, int(w.share)))
+				law_of(lv).pay(slot, ValleyNight.move_coin(s, who, 0, int(w.share)))
 				_forget(lv)                        # he is in it now
 			_settled(lv, af, id, ValleyNight.word("share" if id == "share" else "away_" + kind, w))
 		_:                                          # step back: they go on with it
@@ -861,8 +885,8 @@ func _take_in(lv: Node, af: Dictionary) -> void:
 	_to(lv, af, "led")
 	var line := ValleyNight.word("taken", w)
 	if bool(r.get("ok", false)):
-		w["hour"] = ValleyNight.when(int(r.hear_at))
-		line += " " + ValleyNight.word("held_bench" if bool(r.bench) else "held_reeve", w)
+		w["hour"] = ValleyNight.when(int(r.until))
+		line += " " + ValleyNight.word("held_bench" if bool(r.bench) else "held_town", w)
 	_say(lv, line)
 	_journal(lv, ValleyNight.word("journal_title"), line)
 
@@ -896,7 +920,7 @@ func _stash(lv: Node, id: String) -> void:
 		ValleyNight.feel(s, int(af["victim"]), slot, int(ValleyNight.cfg("affair", "thanks_pm", 120)))
 		line = ValleyNight.word("returned", w)
 	elif String(af["kind"]) == "theft":
-		ValleyCustody.law_of(lv).pay(slot, ValleyNight.move_coin(s, who, 0, int(af["coin"])))
+		law_of(lv).pay(slot, ValleyNight.move_coin(s, who, 0, int(af["coin"])))
 		line = ValleyNight.word("kept_theft", w)
 	else:
 		ValleyNight.parcel_to(s, slot, af)
@@ -912,7 +936,7 @@ func _stash(lv: Node, id: String) -> void:
 ## The assize card's row for a player who saw something in the night (ValleyLawLife.open_court).
 func court_choices(lv: Node) -> Array:
 	var k := knows(lv)
-	if k.is_empty() or not ValleyCustody.law_of(lv).sentence_of(int(k["who"])).is_empty():
+	if k.is_empty() or not law_of(lv).sentence_of(int(k["who"])).is_empty():
 		return []
 	return [{"id": "report_night", "text": ValleyNight.word("c_report", {"name": _name(lv, int(k["who"]))}), "enabled": true, "hint": ValleyNight.word("h_report")}]
 
@@ -926,33 +950,17 @@ func report_at_court(lv: Node) -> String:
 	_forget(lv)
 	if not bool(r.get("ok", false)):
 		return ""
-	var line := ValleyNight.word("reported_bench" if bool(r.bench) else "reported", {"name": _name(lv, int(af["who"])), "charge": String(r.charge), "hour": ValleyNight.when(int((r.case as Dictionary)["hear_at"]))})
+	var line := ValleyNight.word("reported_bench" if bool(r.bench) else "reported", {"name": _name(lv, int(af["who"])), "charge": String(r.charge)})
 	_journal(lv, ValleyNight.word("journal_title"), line)
 	_say(lv, line)
 	return line
 
 
-## The reeve hears what is due; the verdict is cried, and who told of it is told.
+## The bench has judged somebody he told of (ValleyNight.on_verdict): what became of it is said to him.
 func _tick_bench(lv: Node) -> void:
-	var s := _session(lv)
-	for v: Dictionary in ValleyNight.hear_due(s, ValleyCourt.of(lv)):
-		var slot := _slot(lv)
-		var line := String(v.line)
-		var nf: Variant = s.get(&"notice_feed")
-		if nf is Object and nf != null and bool((nf as Object).call(&"has_slot", slot)):
-			var sid := int(s.get(&"active_settlement_id"))
-			(nf as Object).call(&"push_notice", slot, "event.Verdict", {"text": line, "settlement_id": sid, "player_settlement_id": sid, "in_settlement": true,
-				"tick": now(lv), "now_ms": now(lv) * 1000, "importance": 0.5, "player_caused": int(v.slot) == slot, "event_id": int(v.event)})
-		if int(v.slot) == slot:
-			var af := affair(lv)
-			var victim := int(af.get("victim", 0)) if int(af.get("who", 0)) == int(v.person) else 0
-			if victim != 0 and String(v.verdict) != "acquit":
-				var got := ValleyNight.move_coin(s, victim, 0, maxi(1, int(af["coin"]) * int(ValleyNight.cfg("affair", "reward_bp", 2500)) / 10000))
-				if got > 0:
-					ValleyCustody.law_of(lv).pay(slot, got)
-					line += " " + ValleyNight.word("reward", {"victim": _name(lv, victim), "reward": got})
-			_say(lv, line)
-			_journal(lv, ValleyNight.word("journal_title"), line)
+	for line: String in ValleyNight.take_news(_session(lv), _slot(lv)):
+		_say(lv, line)
+		_journal(lv, ValleyNight.word("journal_title"), line)
 
 
 # ------------------------------------------------------------------ the card

@@ -2,7 +2,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ## Cloud X, the night (docs/cloud/x/night.md): a curfew that is kept, and somebody met in the dark. From New Journey, by keys,
 ## card buttons and walking; time passes by the valley's one way (ValleyLawLife.pass_minutes, what a wait runs).
 ## PLANTED for the journey: 60 coppers more in the purse. The granary is set alight by its own card, where nobody sees it.
-##   CF0  New Journey boots
+##   BOOT New Journey boots
 ##   CF1  a night without a curfew: the watch says a word, once, and asks nothing
 ##   CF2  after the fire a curfew is proclaimed: the board says from when to when, how many nights and which morning ends it;
 ##        nobody is stopped in its first hour
@@ -57,7 +57,7 @@ func _aside() -> void:
 
 
 func _watchman() -> ValleyResidents.Agent:
-	var res := ValleyCustody.residents_of(v)
+	var res := ValleyNightLife.residents_of(v)
 	for a: ValleyResidents.Agent in res.agents:
 		if String(a.person.get("role", "")) == "guard" and (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and not res.external_hold.has(a.eid):
 			return a
@@ -95,14 +95,18 @@ func _stopped() -> bool:
 	return night().card_kind() == "stop"
 
 
+func _journey() -> Dictionary:
+	return await LJ.begin(self, TAG)
+
+
 func _run() -> void:
 	_log = _Log.new()
 	OS.add_logger(_log)
 	await _frames(2)
 	var base := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	var j: Dictionary = await LJ.begin(self, TAG)
+	var j: Dictionary = await _journey()
 	v = j.get("v")
-	if _gate("CF0", bool(j.get("ok", false)) and law() != null and night() != null, "New Journey boots the valley", String(j.get("error", ""))):
+	if _gate("BOOT", bool(j.get("ok", false)) and law() != null and night() != null, "New Journey boots the valley", String(j.get("error", ""))):
 		slot = v.local_slot
 		await _frames(4)
 		law().pay(slot, 60)
@@ -246,7 +250,7 @@ func _live() -> void:
 
 
 func _guard_pos() -> Vector3:
-	var a := ValleyCustody.residents_of(v).agent(night()._errand.guard_key)
+	var a := ValleyNightLife.residents_of(v).agent(night()._errand.guard_key)
 	return a.pos if a != null else Vector3.ZERO
 
 

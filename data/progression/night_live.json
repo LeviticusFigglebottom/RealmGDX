@@ -1,9 +1,13 @@
 {
   "schema_version": 1,
-  "doc": "Cloud X, the night (docs/cloud/x/night.md): the curfew of the walked town and what the watch does about it, the one theft or parcel a night may hold, and the reeve who judges a reported townsman without the player. Read by game/scenes/valley/valley_night.gd (rules), valley_night_life.gd (the walked town) and valley_custody.gd (who is away under a sentence). Sums are the copper of the one purse; pm = permille; m = metres; hours are the town's clock. The hours of a curfew itself are the town rhythm's (themes/<theme>/towns/rhythm.json curfew.from / until), so the bell, the taverns and the watch agree.",
+  "doc": "Cloud X, the night (docs/cloud/x/night.md): the curfew of the walked town and what the watch does about it, and the one theft or parcel a night may hold, which, told, is a case for the bench of justice (ValleyCourt). Read by game/scenes/valley/valley_night.gd (rules) and valley_night_life.gd (the walked town). Sums are the copper of the one purse; pm = permille; m = metres; hours are the town's clock. The hours of a curfew itself are the town rhythm's (themes/<theme>/towns/rhythm.json curfew.from / until), so the bell, the taverns and the watch agree.",
   "curfew": {
     "enabled": true,
-    "reasons": ["unrest", "siege", "fire"],
+    "reasons": [
+      "unrest",
+      "siege",
+      "fire"
+    ],
     "reasons_doc": "TownPressure tokens that bring a proclamation. A war far off is none: it lasts for months.",
     "nights": 4,
     "gap_days": 7,
@@ -30,8 +34,18 @@
     "bribe_p": 0.7,
     "bribe_honest": 0.008,
     "bribe_greedy": 0.004,
-    "pass_regards": ["sworn", "warden", "elder", "councillor", "ruler"],
-    "known_regards": ["born", "known", "fallen"],
+    "pass_regards": [
+      "sworn",
+      "warden",
+      "elder",
+      "councillor",
+      "ruler"
+    ],
+    "known_regards": [
+      "born",
+      "known",
+      "fallen"
+    ],
     "word_from_hour": 22,
     "word_until_hour": 5,
     "word_m": 7.0
@@ -44,8 +58,16 @@
     "from_hour": 22,
     "until_hour": 4,
     "near_m": 60.0,
-    "roles": ["role.merchant", "role.artisan", "role.laborer", "role.farmer"],
-    "jobs_never": ["innkeeper", "smith"],
+    "roles": [
+      "role.merchant",
+      "role.artisan",
+      "role.laborer",
+      "role.farmer"
+    ],
+    "jobs_never": [
+      "innkeeper",
+      "smith"
+    ],
     "rest_days": 14,
     "rest_doc": "Whom the bench sentenced keeps his hands to himself for so long.",
     "theft_share": 6,
@@ -81,16 +103,27 @@
     "reward_bp": 2500,
     "report_days": 2
   },
-  "reeve": {
-    "hear_hour": 8,
-    "seat_days": 2,
-    "proof": {"caught": 90, "shown": 70, "word": 45, "word_rank": 25},
-    "guilty_from": 50,
-    "stocks_from": 80
+  "told": {
+    "hold_until_hour": 8,
+    "proof": {
+      "caught": 90,
+      "shown": 70,
+      "word": 45,
+      "word_rank": 25
+    },
+    "proof_doc": "How sure the bench may be (0..100): the watch had them, he saw where it went, his word alone, and what a rank adds to it. Rides in ValleyCourt's case as `proof`."
   },
   "charges": {
-    "theft": {"deed": "Theft", "words": "theft by night from {victim}", "fine_cp": 30},
-    "parcel": {"deed": "Theft", "words": "carrying stolen goods by night", "fine_cp": 25}
+    "theft": {
+      "deed": "Theft",
+      "words": "theft by night from {victim}",
+      "fine_cp": 30
+    },
+    "parcel": {
+      "deed": "Theft",
+      "words": "carrying stolen goods by night",
+      "fine_cp": 25
+    }
   },
   "words": {
     "procl_title": "Curfew",
@@ -143,8 +176,18 @@
     "run_caught": "A hand closes on your collar. \"That's {fine|money}, for making me run.\"",
     "run_caught_cell": "A hand closes on your collar. You cannot pay {fine|money}, so you go to the lock-up until {until}.",
     "ran_reason": "running from the night watch",
-    "word_calm": ["{name} lifts a lantern at you and lets it sink. \"Late, isn't it?\"", "{name} of the watch nods as you pass. \"Quiet night. Keep it so.\"", "\"Mind the puddles,\" says {name} of the watch. \"There's no light past the well.\"", "{name} looks you over. \"Nothing's open but the Flagon. Off home.\""],
-    "word_rank": ["{name} straightens up. \"{title}. All quiet.\"", "\"{title}. Nothing to report but the cold,\" says {name}.", "{name} touches his cap. \"{title}. Will you be out long?\"", "\"All doors tried and shut, {title},\" says {name} of the watch."],
+    "word_calm": [
+      "{name} lifts a lantern at you and lets it sink. \"Late, isn't it?\"",
+      "{name} of the watch nods as you pass. \"Quiet night. Keep it so.\"",
+      "\"Mind the puddles,\" says {name} of the watch. \"There's no light past the well.\"",
+      "{name} looks you over. \"Nothing's open but the Flagon. Off home.\""
+    ],
+    "word_rank": [
+      "{name} straightens up. \"{title}. All quiet.\"",
+      "\"{title}. Nothing to report but the cold,\" says {name}.",
+      "{name} touches his cap. \"{title}. Will you be out long?\"",
+      "\"All doors tried and shut, {title},\" says {name} of the watch."
+    ],
     "hear_theft": "Wood scrapes in the dark. Somebody is at the shutters of the market stalls.",
     "hear_parcel": "Somebody comes out of the alley behind the Flagon with something under a coat, keeping off the light.",
     "p_theft": "Step up to the one at the stalls",
@@ -183,7 +226,6 @@
     "called_far": "You shout for the watch. Nobody comes, and {name} is gone. You can say what you saw at the assize.",
     "taken": "{guard} takes {name} by the arm. \"You'll tell it to the bench.\"",
     "held_bench": "{name} sits in the lock-up. The case is on the roll at your bench.",
-    "held_reeve": "{name} sits in the lock-up. The bench hears it at {hour}.",
     "hidden_theft": "{name} pushes something behind the rain butt in the alley and goes home.",
     "hidden_parcel": "{name} leaves the parcel under the ledge of the well and goes home.",
     "t_stash_theft": "Behind the rain butt",
@@ -201,26 +243,14 @@
     "kept_parcel": "Two wares go into your pack. They bear other people's marks.",
     "c_report": "Say what you saw in the night ({name})",
     "h_report": "The clerk writes it down and the bench hears it.",
-    "reported": "The clerk writes down {name} and {charge}. The bench hears it at {hour}.",
+    "reported": "The clerk writes down {name} and {charge}. It is on the town's roll.",
     "reported_bench": "The clerk writes down {name} and {charge}. It is on the roll at your bench.",
     "reward": "{victim} has {reward|money} for whoever called the watch, and thanks you.",
     "journal_title": "In the night",
-    "verdict_free": "{judge} heard the case of {name}, {charge}: nothing holds, and {name} goes home.",
-    "verdict_fine": "{judge} heard the case of {name}, {charge}: a fine of {fine|money}.",
-    "verdict_stocks": "{judge} heard the case of {name}, {charge}: the stocks on the green until {until}.",
-    "roll_free": "acquitted",
-    "roll_fine": "fined {fine|money}",
-    "roll_stocks": "to the stocks for {hours} hours",
     "until": "{hour} on {day}",
-    "away_prompt": "Ask after {name}",
-    "away_title": "{name} is away",
-    "away_held": "{name} is in the lock-up by the checkpoint until {until}, when the bench sits.",
-    "away_stocks": "{name} is in the stocks on the green until {until}.",
-    "away_gaol": "{name} is in the lock-up by the checkpoint until {until}.",
-    "away_judge": "{judge} judged it.",
-    "stands_in": "{other} looks after the work.",
-    "nobody_stands_in": "The work waits.",
-    "back": "{name} has served the time and is back at work.",
-    "leave": "Leave"
+    "leave": "Leave",
+    "held_town": "{name} sits in the lock-up until {hour}. The case is on the town's roll.",
+    "told_free": "The bench has heard {name}, {charge}: nothing held.",
+    "told_guilty": "The bench has heard {name}, {charge}, and found it proved."
   }
 }

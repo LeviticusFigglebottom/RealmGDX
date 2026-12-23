@@ -377,7 +377,7 @@ func _add_case(t: Dictionary, store: Object, day: int, accused: int, victim: int
 
 
 ## A townsman reported to the bench (ValleyNight): his case is on the docket at once, before the day's draw. `more` rides in
-## the case ({proof 0..100, report_slot, hear_at (tick the reeve hears it, when nobody else has)}). Returns the case.
+## the case ({proof 0..100, report_slot, coin taken}). Returns the case.
 func add_report(accused: int, victim: int, charge: String, deed: String, fine_cp: int, ev_id: int, more: Dictionary) -> Dictionary:
 	var store := _store()
 	if store == null or not _alive_resident(store, accused):
@@ -556,7 +556,7 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	if rt != null and int(c.get("sit_minutes", 60)) > 0:
 		rt._advance_clock(int(c.get("sit_minutes", 60)))
 	refresh_visuals()
-	ValleyNight.on_verdict(s, cs, verdict)
+	ValleyNight.on_verdict(s, cs, verdict, slot)
 	last_verdict = {"ok": true, "case": cs.duplicate(), "verdict": verdict, "verdict_words": vword, "coin": coin, "event": ev_id,
 		"deed": dk, "kin": kin.duplicate(), "kin_delta": kin_delta, "kin_names": ", ".join(kin_names), "terms": tm,
 		"accused_delta": int(store.opinion(accused, judge_pid)) - int(before.get(accused, 0)),
@@ -603,7 +603,7 @@ func refresh_visuals() -> void:
 	var st: Dictionary = t["stocks"]
 	var lp := ValleyLordPlaces.find_lord(host)
 	var spot: Variant = lp.placed["stocks"]["pos"] if lp != null and lp.placed.has("stocks") else null
-	if st.is_empty() or not (spot is Vector3) or ValleyCustody.in_person(host, int(st["accused"])):      # (their own body is there)
+	if st.is_empty() or not (spot is Vector3):
 		if _prisoner != null and is_instance_valid(_prisoner):
 			_prisoner.queue_free()
 		_prisoner = null
@@ -644,15 +644,9 @@ func refresh_visuals() -> void:
 ## Who is in the stocks now: {name, accused, until, pos} or {}.
 func in_stocks() -> Dictionary:
 	var st: Dictionary = town(_sid())["stocks"]
-	if st.is_empty():
+	if st.is_empty() or _prisoner == null or not is_instance_valid(_prisoner):
 		return {}
 	var out := st.duplicate()
-	var body := ValleyCustody.body_of(host, int(st["accused"]))
-	if body != Vector3.INF:
-		out["pos"] = body
-		return out
-	if _prisoner == null or not is_instance_valid(_prisoner):
-		return {}
 	out["pos"] = _prisoner.global_position
 	return out
 

@@ -1,15 +1,15 @@
 class_name ValleyNight
 extends RefCounted
 ## Cloud X, the night (docs/cloud/x/night.md): the rules. The curfew the town proclaims and what it costs to be out in it,
-## the one theft or parcel a night may hold, and the reeve who judges a reported townsman where no player does. The walked
-## town (who comes, who walks, the cards) is ValleyNightLife; who is away under a sentence is ValleyLaw.sentenced.
+## the one theft or parcel a night may hold, and how what is told of it becomes a case for the bench (ValleyCourt). The walked
+## town (who comes, who walks, the cards) is ValleyNightLife; who is under a sentence is ValleyLaw.sentenced.
 ##
 ## Bounded (docs/VISION.md 2.1): a curfew stands `nights` nights and none is proclaimed for `gap_days` after; one stop a
 ## night; at most one affair a night, never two nights running; coin moves between purses that exist (the keeper's, the
 ## thief's, the player's); whom the bench sentenced keeps his hands to himself for `rest_days`.
 ##
 ## State: ValleyCourt.state_of(session)["night"], saved with the court (CRIM valley_court, optional):
-##   curfew {reason, at, until}, curfew_over (tick), slots {slot: {stop, word, bell, knows {...}}}, rolled (night), on,
+##   curfew {reason, at, until}, curfew_over (tick), slots {slot: {stop, word, bell, knows {...}, news [...]}}, rolled (night), on,
 ##   last (night of the last affair), affair {...}, unknown [store deed ids nobody told of], done {person: tick sentenced}
 ## Per player slot where a slot acts; no singletons. The one roll of a night is a counter draw (RealmRng), the answers of
 ## a watchman or a thief hash the night, so asking again is no new throw.
@@ -25,8 +25,6 @@ const SALT_WHO := 0x7C02
 const SALT_KIND := 0x7C03
 const FREE := ["acquit", "pardon"]
 
-## Tests only: the reeve who never sits (test_life_sentence).
-static var planted_no_reeve := false
 static var _data: Dictionary = {}
 
 
@@ -345,11 +343,11 @@ static func syndicate(session: Object, slot: int, standing: int, heat: float) ->
 		c.underworld.set_syndicate_heat(ValleyLaw.SYNDICATE, clampf(float(c.underworld.get_syndicate(ValleyLaw.SYNDICATE).get("heat", 0.0)) + heat, 0.0, 0.7))
 
 
-# ------------------------------------------------------------------ told: the bench, the reeve
+# ------------------------------------------------------------------ told: the bench
 
 ## `slot` tells the law of the affair `af`; `how` "caught" (the watch has them), "shown" (he saw where it went) or "word".
-## The case goes on ValleyCourt's docket; caught, they are held in the lock-up until the bench sits. Returns
-## {ok, bench (the player judges himself), hear_at, case}.
+## The case goes on ValleyCourt's docket; caught, the law's record holds them until the bench opens. Returns
+## {ok, bench (the player judges himself), until, case, charge}.
 static func report(session: Object, court: ValleyCourt, slot: int, af: Dictionary, how: String) -> Dictionary:
 	var who := int(af["who"])
 	var victim := int(af["victim"])
@@ -358,16 +356,16 @@ static func report(session: Object, court: ValleyCourt, slot: int, af: Dictionar
 	var law := ValleyLaw.of(session)
 	var now := now_of(session)
 	var words := VoiceWords.fill(String(ch.get("words", "")), {"victim": s.display_name(victim) if victim != 0 else ""})
-	var proof_of: Dictionary = cfg("reeve", "proof", {})
+	var proof_of: Dictionary = cfg("told", "proof", {})
 	var proof := int(proof_of.get(how, 45))
 	if how != "caught" and ValleyRegard.of(session, slot) in (cfg("curfew", "pass_regards", []) as Array):
 		proof += int(proof_of.get("word_rank", 25))
-	var hear := now - posmod(now, DAY) + int(cfg("reeve", "hear_hour", 8)) * 60
+	var hear := now - posmod(now, DAY) + int(cfg("told", "hold_until_hour", 8)) * 60
 	if hear <= now:
 		hear += DAY
 	var bench := bool(court.may_judge(slot).get("ok", false))
 	var case := court.add_report(who, victim, words, String(ch.get("deed", "Theft")), int(ch.get("fine_cp", 25)), int(af["ev"]),
-		{"proof": mini(proof, 95), "report_slot": slot, "hear_at": hear + (int(cfg("reeve", "seat_days", 2)) * DAY if bench else 0), "coin": int(af["coin"])})
+		{"proof": mini(proof, 95), "report_slot": slot, "coin": int(af["coin"])})
 	if case.is_empty():
 		return {"ok": false}
 	(state(session)["unknown"] as Array).erase(int(af["ev"]))
@@ -380,81 +378,34 @@ static func report(session: Object, court: ValleyCourt, slot: int, af: Dictionar
 		feel(session, victim, slot, int(cfg("affair", "victim_told_pm", 90)))
 	# What the town can say of it afterwards: he accused them, and they know it.
 	(session.get(&"deeds") as ValleyDeeds).record(slot, &"Accuse", {"victim": who, "observers": [], "subkind": "night"})
-	return {"ok": true, "bench": bench, "hear_at": hear, "case": case, "charge": words}
+	return {"ok": true, "bench": bench, "until": hear, "case": case, "charge": words}
 
 
-## The reeve: who judges when no player does (the town's clerk, its noble, its priest; never a party or their kin). 0 when none.
-static func reeve_of(session: Object, court: ValleyCourt, cs: Dictionary) -> int:
-	var s := store_of(session)
-	var ids: Array = s.persons.keys()
-	ids.sort()
-	var kin := court.kin_of(int(cs["accused"]))
-	for role: String in ["role.official", "role.noble", "role.priest"]:
-		for id: int in ids:
-			var p: Dictionary = s.persons[id]
-			if String(s.token(int(p.role))) == role and (int(p.flags) & E.P_ALIVE) != 0 and (int(p.flags) & (E.P_PLAYER | E.P_OUTLAW)) == 0 \
-					and not id in kin and id != int(cs["accused"]) and id != int(cs["plaintiff"]):
-				return id
-	return 0
-
-
-## What the reeve gives: freedom, a fine or the stocks. Never gaol: only a player sends a neighbour there.
-static func reeve_verdict(cs: Dictionary, purse: int, fine: int) -> String:
-	var proof := int(cs.get("proof", 45))
-	if proof < int(cfg("reeve", "guilty_from", 50)):
-		return "acquit"
-	return "stocks" if proof >= int(cfg("reeve", "stocks_from", 80)) or purse < fine else "fine"
-
-
-## Hears every reported case whose hour has come and that nobody has judged. Returns [{line, verdict, name, slot, until}].
-static func hear_due(session: Object, court: ValleyCourt) -> Array:
-	var out: Array = []
-	if planted_no_reeve or court.get(&"day") != null:            # the people lane's court day has its own reeve
-		return out
-	var t := court.town(court._sid())
-	var now := now_of(session)
-	for cs: Dictionary in (t["docket"] as Array).duplicate():
-		if not cs.has("hear_at") or now < int(cs["hear_at"]):
-			continue
-		(t["docket"] as Array).erase(cs)
-		var judge := reeve_of(session, court, cs)
-		if judge == 0 or not court._alive_resident(store_of(session), int(cs["accused"])):
-			ValleyLaw.of(session).end_sentence_of(int(cs["accused"]))
-			continue
-		out.append(_judge(session, court, t, cs, judge, now))
-	return out
-
-
-static func _judge(session: Object, court: ValleyCourt, t: Dictionary, cs: Dictionary, judge: int, now: int) -> Dictionary:
-	var s := store_of(session)
-	var law := ValleyLaw.of(session)
-	var who := int(cs["accused"])
-	var tm := court.terms(cs)
-	var v := reeve_verdict(cs, int(tm["purse"]), int(tm["fine"]))
-	var args := {"judge": s.display_name(judge), "name": String(cs["name"]), "charge": String(cs["charge"]), "fine": int(tm["fine"]), "hours": int(tm["hours"]), "until": ""}
-	law.end_sentence_of(who)
-	var kin := court.kin_of(who)
-	var ev := _deed(session, {"acquit": "Free", "fine": "Accuse", "stocks": "Imprison"}[v], judge, who, kin.slice(0, 8), [0, E.DF_PUBLIC if v == "stocks" else 0], "court_" + v)
-	if v == "stocks":
-		var rec := law.sentence_person(who, ValleyLaw.STOCKS, int(tm["hours"]) * 60, {"charge": String(cs["charge"]), "judge": judge})
-		args["until"] = when(int(rec["until"]))
-	elif v == "fine":
-		move_coin(session, who, int(cs["plaintiff"]), int(tm["fine"]))
-	if int(cs["plaintiff"]) != 0:
-		s.nudge_rel(int(cs["plaintiff"]), judge, int((ValleyCourt.cfg().get("plaintiff_pm", {}) as Dictionary).get(v, 0)), 2)
-	var roll: Array = t["roll"]
-	roll.append({"tick": now, "name": String(cs["name"]), "charge": String(cs["charge"]), "verdict": word("roll_" + ("free" if v == "acquit" else v), args), "judge_slot": -1})
-	while roll.size() > int(ValleyCourt.cfg().get("roll_keep", 12)):
-		roll.remove_at(0)
-	on_verdict(session, cs, v)
-	return {"line": word("verdict_" + ("free" if v == "acquit" else v), args), "verdict": v, "name": String(cs["name"]), "slot": int(cs.get("report_slot", -1)), "event": ev, "person": who}
-
-
-## A reported case was judged (by the reeve, or by the player at the bench: ValleyCourt.judge): what was stolen goes back
-## to whom it was taken from when guilt was found, and the guilty one stays at home for a while.
-static func on_verdict(session: Object, cs: Dictionary, verdict: String) -> void:
-	if not cs.has("report_slot") or verdict in FREE:
+## A reported case was judged (ValleyCourt.judge; `judge_slot` the player who judged, -1 the town's reeve). Guilt found, what was
+## stolen goes back to whom it was taken from, the keeper thanks the one who told with a part of it, and the guilty one
+## keeps his hands to himself for a while. Who told is told either way (`take_news`).
+static func on_verdict(session: Object, cs: Dictionary, verdict: String, judge_slot: int) -> void:
+	if not cs.has("report_slot"):
 		return
-	(state(session)["done"] as Dictionary)[str(int(cs["accused"]))] = now_of(session)
-	if int(cs.get("coin", 0)) > 0 and int(cs["plaintiff"]) != 0:
-		move_coin(session, int(cs["accused"]), int(cs["plaintiff"]), int(cs["coin"]))
+	var slot := int(cs["report_slot"])
+	var victim := int(cs["plaintiff"])
+	var got := 0
+	if not verdict in FREE:
+		(state(session)["done"] as Dictionary)[str(int(cs["accused"]))] = now_of(session)
+		var back := move_coin(session, int(cs["accused"]), victim, int(cs.get("coin", 0))) if victim != 0 and int(cs.get("coin", 0)) > 0 else 0
+		if back > 0 and judge_slot != slot:
+			got = move_coin(session, victim, 0, maxi(1, back * int(cfg("affair", "reward_bp", 2500)) / 10000))
+			ValleyLaw.of(session).pay(slot, got)
+	if judge_slot == slot:
+		return                                  # he has just said it himself
+	var line := word("told_" + ("free" if verdict in FREE else "guilty"), {"name": String(cs["name"]), "charge": String(cs["charge"])})
+	if got > 0:
+		line += " " + word("reward", {"victim": store_of(session).display_name(victim), "reward": got})
+	(slot_of(session, slot).get_or_add("news", []) as Array).append(line)
+
+
+## The lines waiting for `slot`, each once.
+static func take_news(session: Object, slot: int) -> Array:
+	var out: Array = slot_of(session, slot).get("news", [])
+	slot_of(session, slot)["news"] = []
+	return out
