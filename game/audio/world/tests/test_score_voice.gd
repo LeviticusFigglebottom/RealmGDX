@@ -432,10 +432,10 @@ func _lands() -> void:
 		by.get_or_add(ids[0] if not ids.is_empty() else "", []).append(b["id"])
 	_check(by.size() == 8 and (by["wild"] as Array).has("temperate_meadow") and (by["wild@cold"] as Array).has("tundra"), "eight lands by ear: %s" % [by.keys()])
 	_set_facts(st["f"], {"biome": "a_mods_own"})
-	_check(s.ids_for("wild") == ["wild"] as Array[String], "a biome nobody knows has the score as it is written")
+	_check(",".join(s.ids_for("wild")) == "wild", "a biome nobody knows has the score as it is written")
 	s._lands["tundra"] = "no_such_land"                   # planted
 	_set_facts(st["f"], {"biome": "tundra"})
-	_check(s.ids_for("wild") == ["wild"] as Array[String], "planted: a land without its file does not make the wild silent")
+	_check(",".join(s.ids_for("wild")) == "wild", "planted: a land without its file does not make the wild silent")
 	_set_facts(st["f"], {"biome": "temperate_meadow"})
 	st["host"].queue_free()
 
