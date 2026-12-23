@@ -105,7 +105,7 @@ static func _became(st: Object, sit: Dictionary, a: int, b: int, template: Strin
 	for e: int in st.events:
 		var ev: Dictionary = st.events[e]
 		if E.EVENT_KINDS[int(ev["kind"])] in [&"AmbitionFulfilled", &"AmbitionThwarted"] and String(st.token(int(ev["subkind"]))) == template \
-				and int(ev["actors"][0][0]) == a and int(ev["tick"]) >= int(sit["due"]) - 40 * TPD and e > int(last.get("id", 0)):
+				and int(ev["actors"][0][0]) == a and e > maxi(int(sit["event"]), int(last.get("id", 0))):       # since it was opened
 			last = ev
 	if last.is_empty():
 		return "free"
@@ -235,7 +235,8 @@ static func _rows(lv: Node, run: Dictionary, role: String) -> Array:
 		for w: Dictionary in PleaBook.ways(run, role, ValleyPleas.purse(lv)):
 			if not PleaBook.has_all(run, PleaBook.way(run, String(w["id"])).get("if", [])):
 				continue                           # not yet: the other side has not been heard, and the journal says so
-			rows.append({"id": "%sway:%s:%s" % [ROW, qid, w["id"]], "label": PleaBook.word("wish_way", {"label": w["label"], "hint": w["hint"]})})
+			var price := PleaBook.fill(run, String(PleaBook.way(run, String(w["id"]))["hint"])) + ("" if bool(w["enabled"]) else "; " + PleaBook.word("wish_short"))
+			rows.append({"id": "%sway:%s:%s" % [ROW, qid, w["id"]], "label": PleaBook.word("wish_way", {"label": w["label"], "hint": price})})
 	return rows
 
 

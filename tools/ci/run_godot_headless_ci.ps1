@@ -572,6 +572,8 @@ $godotSuites = @(
     @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
     @{ Name = "test_pleas_play_2"; Script = "res://tests/pleas/test_pleas_play_2.gd" },
     @{ Name = "test_pleas_left"; Script = "res://tests/pleas/test_pleas_left.gd" },
+    @{ Name = "test_wishes_live"; Script = "res://tests/pleas/test_wishes_live.gd" },
+    @{ Name = "test_wishes_play"; Script = "res://tests/pleas/test_wishes_play.gd" },
     # The same, and the town's own work: ten seeds, two presets, no notice without an end, no empty board (about 2 min).
     @{ Name = "test_pleas_board"; Script = "res://tests/pleas/test_pleas_board.gd" },
     # Cloud MQ: the residents' ten errands: both ends of each, what comes of them days later, three planted faults (about half a minute).

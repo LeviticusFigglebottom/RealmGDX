@@ -28,7 +28,8 @@
    "town": "about the camp"
   },
   "wish_no": "Well. You know where I am. I'm generally here.",
-  "wish_over": "That? No, that's over and done with."
+  "wish_over": "That? No, that's over and done with.",
+  "wish_short": "you have not that many on you"
  },
  "names": {
   "rough": [

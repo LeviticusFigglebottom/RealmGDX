@@ -45,7 +45,7 @@
   "days_none": "less than a day",
   "zones": {
    "market": "at the market",
-   "east_road": "on the east road",
+   "east_road": "on the caravan road",
    "forge": "at the forge",
    "fields": "in the fields",
    "yard": "in the drill yard",
@@ -69,7 +69,8 @@
   "wish_won": "{a} has it at last, without your help.",
   "wish_lost": "{a} has given it up. {b} did not move, and nobody moved {b}.",
   "wish_gone": "There is nobody left to settle it with.",
-  "objective_in": "{who}, {where} just now; out and about by day. {why}"
+  "objective_in": "{who}, {where} just now; out and about by day. {why}",
+  "wish_short": "you have not that much on you"
  },
  "kinds": {
   "debt": {
