@@ -415,6 +415,10 @@ void fragment() {
 	}
 	if (region_look) {
 		alb = look_ground(alb, ms, world_pos, world_nrm, face_kind, white) * under_lip;   // region pages only (RegionBiomeLook)
+		if (far_ground) {
+			// Snow in a hill's folds sees half the sky and lies blue; without it a white mountain is one flat sheet.
+			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
+		}
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 6.5) {
 		// Earth laid open by a step: its turf hangs over it. Bare, the moor's black peat lay on the hill like holes.
