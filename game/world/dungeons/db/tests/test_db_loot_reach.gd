@@ -66,9 +66,17 @@ func _enter(lv: LivingValley, vw: ValleyWorld, e: Dictionary) -> bool:
 	lv.action_context_interact()
 	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door or stair while the level is finished (SiteDescent)
 	while (SiteDescent.is_waiting(lv) or vw.is_held(lv.player_actor)) and Time.get_ticks_msec() - t_hold < 180000:
+		_on_his_feet(lv)
 		await physics_frame
 	await _frames(20)
 	return lv._in_dungeon and ValleyWorld.dungeon_slot_at(lv.player_actor.global_position) == slot
+
+
+## The foes come for him while he waits at a stair, and a full machine makes the wait long: beaten, he woke outside and the
+## chest's key did nothing (DL5, now and then). How he fares in a fight is other suites' matter.
+func _on_his_feet(lv: LivingValley) -> void:
+	if lv.player_actor != null and lv.player_actor.vitals != null:
+		lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp
 
 
 ## Stands at mission point `pid` of the slot's current level and presses the interact key. The site_dungeon_interact
@@ -80,13 +88,14 @@ func _use(lv: LivingValley, vw: ValleyWorld, slot: int, pid: String) -> Dictiona
 	await _frames(3)
 	var t_ground := Time.get_ticks_msec()      # he is held until the ground there is live: seconds on a full machine
 	while vw.is_held(lv.player_actor) and Time.get_ticks_msec() - t_ground < 60000:
+		_on_his_feet(lv)
 		await physics_frame
 	if lv.has_meta(&"db_loot_last"):
 		lv.remove_meta(&"db_loot_last")
 	var near := sd.nearest_use(slot, lv.player_actor.global_position)
 	var used := lv.site_dungeon_interact()
 	if not used:
-		print("     the key does nothing: slot here %d, at the mouth %s, prompt '%s', held %s, in the dungeon %s, he at %s" % [lv.site_dungeon_slot_here(), sd.at_mouth(slot, lv.player_actor.global_position), sd.use_prompt(slot, near), vw.is_held(lv.player_actor), lv._in_dungeon, str(lv.player_actor.global_position)])
+		print("     the key does nothing: slot here %d, at the mouth %s, prompt '%s', held %s, in the dungeon %s, he at %s, last defeat %s" % [lv.site_dungeon_slot_here(), sd.at_mouth(slot, lv.player_actor.global_position), sd.use_prompt(slot, near), vw.is_held(lv.player_actor), lv._in_dungeon, str(lv.player_actor.global_position), str(lv.last_defeat).left(300)])
 	await _frames(2)
 	return {used = used, nearest = String(near.get("id", "")), loot = lv.get_meta(&"db_loot_last", {})}
 
@@ -235,6 +244,7 @@ func _run() -> void:
 		lv.site_dungeon_interact()
 		var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door or stair while the level is finished (SiteDescent)
 		while (SiteDescent.is_waiting(lv) or vw.is_held(lv.player_actor)) and Time.get_ticks_msec() - t_hold < 180000:
+			_on_his_feet(lv)
 			await physics_frame
 		await _frames(20)
 	var on1 := int(sd.state(kslot).level) == int(keep.level)
