@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 12 to come, 12:46 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 11 to come, 12:49 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -24,6 +24,7 @@
 | test_db_site_after | 0 | 81 | 0 | 0 |
 | test_s_site_dungeon_reach | 1 | 125 | 0 | 1 |
 | test_save_behind_play | 0 | 93 | 0 | 0 |
+| test_save_long_war | 0 | 598 | 0 | 1 |
 | test_save_memory | 1 | 311 | 0 | 1 |
 | test_save_released_formats | 0 | 89 | 0 | 0 |
 | test_save_scale_recovery_and_migration | 0 | 7 | 0 | 0 |
@@ -208,6 +209,10 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 ```
 
 **test_save_behind_play** (rc=0, 93 s)
+```
+```
+
+**test_save_long_war** (rc=0, 598 s)
 ```
 ```
 
