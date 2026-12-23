@@ -87,3 +87,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 00:42 UTC: GT4 takes 004141_weapons-stagcuts (twelve runs).
 - 2026-12-23 00:47 UTC: GT4 takes 004319_weapons-stagcuts2, which replaces 004141.
 - 2026-12-23 00:58 UTC: 004319 final. GT4 takes 005525_worldgen (six measurements one after the other, then four ways). GT3: 005525_dungeons is yours; if you have no slot for it, write it and GT4 takes it at once.
+- 2026-12-23 01:04 UTC: GT4 takes 010342_weapons-lance.
