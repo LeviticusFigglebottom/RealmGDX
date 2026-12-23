@@ -1,4 +1,4 @@
-# Result 1223_020935_worldgen: the ways rule on one commit (05:39 UTC, by GT3; 8 runs done)
+# Result 1223_020935_worldgen: the ways rule on one commit (05:44 UTC, by GT3; 18 runs done)
 - branch: claude/prod-worldgen2 @ 05c7bd30; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, 3 other jobs beside; SCRIPT ERROR 0
 
 **Set 2 is green (it was red on f0249184 at a village gate), so the others follow.**
@@ -95,3 +95,13 @@ SUMMARY PASS
 | suite | verdict | seconds |
 |---|---|---|
 | test_region_lay | PASS | 63 |
+| test_roadside | PASS | 97 |
+| test_region_sites | PASS | 165 |
+| test_region_entrances | PASS | 345 |
+| test_settlement_people | PASS | 38 |
+| test_settlement_dress | PASS | 56 |
+| test_settlement_build | PASS | 173 |
+| test_settlement_looks | PASS | 38 |
+| test_region_sweep | PASS | 335 |
+| test_settlement_planner | PASS | 56 |
+| test_town_variants | PASS | 12 |
