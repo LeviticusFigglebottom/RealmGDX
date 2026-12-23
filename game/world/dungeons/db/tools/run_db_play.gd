@@ -365,6 +365,7 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 	Input.action_press(&"move_forward")
 	var best := INF
 	var since := 0
+	var jumped := false
 	var ok := false
 	for _i in 900:
 		var d := Vector2(to.x - _me().x, to.z - _me().z).length()
@@ -375,17 +376,28 @@ func _keys_to(to: Vector3, stop: float) -> bool:
 			best = d
 			since = 0
 		since += 1
-		if since > 90 or not p.v._in_dungeon:
+		# something waist-high in the way, a pit, a pool's rim: he jumps at it
+		if since > 20 and since % 24 == 0:
+			Input.action_press(&"jump")
+			jumped = true
+		elif since % 24 == 3:
+			Input.action_release(&"jump")
+		if since > (240 if jumped and _me().y < to.y - 0.25 else 120) or not p.v._in_dungeon:
 			break
 		p.look_at(to)
 		await _step()
 	Input.action_release(&"move_forward")
+	Input.action_release(&"jump")
+	if jumped:
+		out["jumps"] = int(out.get("jumps", 0)) + 1
+		if ok:
+			out["jumped_over"] = int(out.get("jumped_over", 0)) + 1
 	if not ok:
 		out.step_fallbacks = int(out.step_fallbacks) + 1
 		if int(out.step_fallbacks) <= 12:
 			var a := p.v.player_actor
-			print("PLAY_STUCK in %s at %s, wants %s (%.2f m, %.2f up), on floor %s, wall %s, busy %s, %s" % [sd.room_at(slot, _me()), _me(), to, Vector2(to.x - _me().x, to.z - _me().z).length(),
-				to.y - _me().y, str(a.is_on_floor()), str(a.is_on_wall()), str(a.fsm.is_busy()), _doing])
+			print("PLAY_STUCK in %s at %s, wants %s (%.2f m, %.2f up), on floor %s, wall %s, busy %s, water %s, %s" % [sd.room_at(slot, _me()), _me(), to, Vector2(to.x - _me().x, to.z - _me().z).length(),
+				to.y - _me().y, str(a.is_on_floor()), str(a.is_on_wall()), str(a.fsm.is_busy()), str(a.in_water), _doing])
 	return ok
 
 
