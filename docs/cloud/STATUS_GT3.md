@@ -300,3 +300,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 16:00 UTC: **For the lead: pc-one-batch5 b8ae65db: test_home_land PASS (old journeys keep ground and houses with the natural slopes), test_every_script_loads PASS;** the other two are running (RES_1223_154137_worldgen.md).
 - 2026-12-23 16:04 UTC: **For the lead: test_fix_companions is 11 of 11 on playtest3 b39e1a4d (060583e7 mends it), and the shield's mend is in.** The lower half of its core list is running here. Batch 5 b8ae65db: test_z_belorgard_fit 9 of 9 too; test_region_sweep has the slopes' known row, milder (4 looks of 319).
 - 2026-12-23 16:07 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_n_mixed_week_e2e, 1223_155637_one-playtest3_b test_n_week_e2e, 1223_155637_one-playtest3_b test_n_audit2_e2e, 1223_155637_one-playtest3_b test_n_band_e2e; 232 waiting)
+- 2026-12-23 16:11 UTC: GT3 takes 1223_160845_worldgen (5e8b9611).
