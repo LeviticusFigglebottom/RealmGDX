@@ -429,7 +429,7 @@ func _run() -> void:
 	v.action_context_interact()
 	await _physics(6)
 	var up := v.player_actor.global_position.distance_to(v.world.barrow_way_up()["pos"])
-	_gate("OQ11b", off_horse and not_the_horse and words == "[E] " + String(BarrowEnd.text()["prompts"]["mouth"]) and below and blade and not v._in_dungeon and up < 1.0
+	_gate("OQ11b", off_horse and not_the_horse and words == "[@interact] " + String(BarrowEnd.text()["prompts"]["mouth"]) and below and blade and not v._in_dungeon and up < 1.0
 		and hb.global_position.distance_to(horse_at) < 0.5 and mounts.owns_horse(slot),
 		"off the horse, E at the archway goes down, the hero's chest gives his sword, and he comes up at the archway where the horse stands",
 		[off_horse, not_the_horse, words, below, blade, up, hb.global_position.distance_to(horse_at)])
