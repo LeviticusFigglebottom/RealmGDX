@@ -39,6 +39,7 @@ var _pg_goal := ""
 var _hp := -1.0
 var _defeats := -1
 var _inn_panel := false
+var let_be_until := -99.0          # a foe that only howls from its ground (it turns back before it bites) is let be until then
 var _spar_t := -99.0               # the last second in which Ser Aldric's bout was on
 var _toast_t := 0.0
 var _toast_was := ""
@@ -147,7 +148,7 @@ func _foe_on_him() -> bool:
 
 ## Nobody strolls on with a wolf at his heels.
 func foe_stops() -> bool:
-	return _fighting
+	return _fighting and (sim_s > let_be_until or not nearest_foe(5.0).is_empty())
 
 
 ## What changed for him since the last look: words on the screen, his purse and pack, his errands, his health, his foes.

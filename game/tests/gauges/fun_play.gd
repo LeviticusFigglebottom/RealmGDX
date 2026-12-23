@@ -476,9 +476,11 @@ func below() -> void:
 
 ## On the way a foe has seen him: he fights, with his guard up. (The wanderer strikes about him.)
 func trouble() -> bool:
-	if not p._foe_on_him():
+	if not p.foe_stops():
 		return false
 	var r: Dictionary = await p.duel("guard" if String(opt.who) == "goal" else "mash", 60.0, "on the way", 18.0)
+	if int(r.swings) == 0 and int(r.kills) == 0 and int(r.hurt_times) == 0:
+		p.let_be_until = p.sim_s + 60.0          # nobody came to blows: he goes on his way
 	p.ev("fight", {"downed": r.downed, "hp0": r.hp0, "hp1": r.hp1, "kills": r.kills, "secs": r.secs})
 	return true
 
