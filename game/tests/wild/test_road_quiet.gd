@@ -167,9 +167,8 @@ func _run() -> void:
 		for i in int(who[1]) * 30:
 			wx += WALK * DT
 			wait.tick(Vector3(wx, 0, 0), DT)
-			if i > 20 or String(who[0]) == "roadlife":     # the words outlive the offer by some frames
-				wait.filter([_c(String(who[0]), "w", Vector3(wx, 0, 0))] if String(who[0]) != "" else [], Vector3(wx, 0, 0))
-			wait.heard()
+			wait.filter([_c(String(who[0]), "w", Vector3(wx, 0, 0))] if String(who[0]) != "" else [], Vector3(wx, 0, 0))
+			wait.heard(not wait.offered.is_empty())
 		seen.append(roundi(wait.since_deed()))
 		if String(who[0]) == "wild":
 			for i in 300:

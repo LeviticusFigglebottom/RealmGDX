@@ -199,7 +199,7 @@ func watch() -> void:
 		var why := String(wild.last_draw.get("reason", ""))
 		if why != _why:
 			_why = why
-			print("COUNT ASKED %.1f s: %s at %s" % [played_s(), why, str(xz.round())])     # why the road is empty just now
+			print("COUNT ASKED %.1f s: %s at %s, %.0f s since a deed" % [played_s(), why, str(xz.round()), ValleyLife.of(v).quiet.since_deed()])     # why the road is empty just now
 		var e := wild.live_of(slot)
 		if not e.is_empty():
 			var id := str(e.get("id", ""))

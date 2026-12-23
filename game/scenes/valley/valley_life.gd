@@ -20,6 +20,7 @@ const KIND := "life"
 
 var _providers: Dictionary = {}   # name -> Object
 var _order: Array[String] = []
+var _passing_text := ""
 var quiet := RoadQuiet.new()      # cloud Y (G137): the road's everyday life does not ask at every step
 
 
@@ -100,6 +101,14 @@ func use(lv: Node, t: Dictionary) -> bool:
 	return bool(p.call(&"use_interact_target", lv, t))
 
 
+## Whether the words on the screen are a passer-by's or a beast's (they stand there a moment longer than the offer).
+func _passing(lv: Node, text: String) -> bool:
+	for c: Dictionary in quiet.offered:
+		if _passing_text != text and prompt(lv, c) == text:
+			_passing_text = text
+	return _passing_text == text
+
+
 func tick(lv: Node, dt: float) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a != null and is_instance_valid(a):
@@ -112,7 +121,7 @@ func tick(lv: Node, dt: float) -> void:
 		quiet.ahead(ms)
 		var hud: Variant = lv.get(&"hud")
 		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
-			quiet.heard()
+			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for n: String in _order:
 		var p: Object = _providers[n]
 		if p != null and p.has_method(&"on_valley_tick"):
