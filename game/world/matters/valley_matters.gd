@@ -557,18 +557,6 @@ static func _free(lv: Node) -> bool:
 	return not (ce is Object and is_instance_valid(ce) and bool((ce as Object).call(&"is_player_in_combat", _slot(lv))))
 
 
-## A messenger of the realm's (cloud U's WarMessenger, when this build has it) is on his way to him, or stands before him: he
-## goes first, and nobody of the town runs up meanwhile.
-static func other_runner(lv: Node) -> bool:
-	var camp := lv.get_node_or_null(^"ValleyWarCampaign") if lv != null else null
-	if camp == null:
-		return false
-	var m: Variant = camp.get(&"messenger")
-	if m is Object and is_instance_valid(m) and String((m as Object).get(&"state")) in ["coming", "here"]:
-		return true
-	return camp.has_method(&"slot_state") and not ((camp.call(&"slot_state", _slot(lv)) as Dictionary).get("word", {}) as Dictionary).is_empty()
-
-
 ## Tonight the council sits (or the matter is settled tomorrow): they stand at the hall's door.
 func hearing_now(lv: Node) -> bool:
 	var t := _tm(lv)
@@ -911,13 +899,21 @@ static func word3(key: String, id: String, args: Dictionary = {}) -> String:
 
 # ------------------------------------------------------------------ the runner
 
+## Somebody of the town is on his way to the player now (WarMessenger waits for him).
+static func runner_out(lv: Node) -> bool:
+	if lv == null or not lv.has_meta(ValleyLife.META):
+		return false
+	var vm := ValleyLife.of(lv).provider(NAME) as ValleyMatters
+	return vm != null and vm._run != null
+
+
 func _send_runner(lv: Node) -> void:
 	var t := _tm(lv)
 	var res := _res(lv)
-	if t == null or res == null or not _free(lv) or not _ctx.is_empty():
+	if t == null or res == null or not _free(lv) or not _ctx.is_empty() or WarMessenger.afoot(lv, _slot(lv)):
 		return
 	var n := t.next_news(_slot(lv))
-	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0 or other_runner(lv) or _phase != "" or (String(n["kind"]) != "sits" and not _may_run(lv, t)):
+	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0 or _phase != "" or (String(n["kind"]) != "sits" and not _may_run(lv, t)):
 		return                                        # the day of a sitting cannot wait; the rest of the news can
 	var me := _player(lv)
 	var best := RUN_LEASH_M
@@ -954,7 +950,7 @@ func _tick_runner(lv: Node, dt: float) -> void:
 	var res := _res(lv)
 	var t := _tm(lv)
 	var me := _player(lv)
-	if res == null or t == null or (_now(lv) - _run_since > STALE_MIN and _ctx.is_empty()) or not _held(res, _run) or (not _free(lv)) or (other_runner(lv) and _ctx.is_empty()) or t.next_news(_slot(lv)).is_empty() and String(_ctx.get("kind", "")) != "news":
+	if res == null or t == null or (_now(lv) - _run_since > STALE_MIN and _ctx.is_empty()) or not _held(res, _run) or (not _free(lv)) or t.next_news(_slot(lv)).is_empty() and String(_ctx.get("kind", "")) != "news":
 		_end_run(lv)
 		return
 	var a := res.agent(_run.key)

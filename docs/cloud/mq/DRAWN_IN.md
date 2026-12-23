@@ -118,10 +118,16 @@ Bounds: none in the first two days, at most two in seven days and three days apa
 At the hall the sworn may take a councillor aside, for or against. Whoever is Sworn or more is sent for by a runner when a matter begins.
 
 **One strong voice a day.** A quarrel, a great event and a runner each count as the town coming to him of itself (`TownMatters.came`), and it comes once a day: two at odds or a runner, not both. On a day of his own great
-line, or when a sign by the road has come to him while a line is open, it does not come at all (`OneVoice`). Two things do not wait: the word that the matter he is in is settled tomorrow, and that evening's hearing.
+line, or when a sign by the road has come to him while a line is open, it does not come at all (`OneVoice`). Two things do not wait: the word that the matter he is in is settled tomorrow, and that evening's hearing; on that day nobody else has anything out before him.
 What is held back comes another day (a runner's word within `news_days`); who has already heard the quarrel out is not asked to any more.
 
-**One runner at a time.** While cloud U's `WarMessenger` is on the road to him or has not been heard, nobody of the town sets out, and one on his way turns back and keeps his word. It is read by name, so it holds with and without their code.
+**One runner at a time.** While cloud U's `WarMessenger` has a word for him (`WarMessenger.afoot`) nobody of the town sets out; one of the town's who is on his way already finishes, and the war's man waits for him (`ValleyMatters.runner_out`).
+
+**Who is not there.** A matter or an event whose people marched with the levy, or fell with it (`RealmWatch.absent_keys`), does not begin (found in the thirty days: Rowan was away for a whole quarrel of his, and nobody heard a word of it).
+
+**What QA's blind play asked for (2026-12-23).** Whoever is asked says who has the paper and what to do with it (or that a hand is wanted there); asked again he does not repeat himself but says how it stands, who would sign, and where he may be heard.
+The rows about the matter stand among the first of the talk's list, with a number key. A keeper who is a side (or who may be asked for a name on the paper he carries) has "A word with ..." on the stall's card.
+Full barns are not praised while bread is short or dear in the town, or while the notice board tells of hunger (`ValleyDeeds.bread_short`).
 
 ## 4. Proof: thirty days by keys
 

@@ -162,7 +162,7 @@ func _attacked(lv: Node, s: ValleySession, g: GrainCarts, l: Dictionary) -> void
 	if foes.is_empty():
 		g.resolve(s.world_seed, l, g.guards_hold(s.world_seed, l))
 		return
-	_fight = {"load": int(l["id"]), "foes": foes, "at": at}
+	_fight = {"fall": lv.get(&"last_defeat"), "load": int(l["id"]), "foes": foes, "at": at}
 	_toast(lv, GrainCarts.word("ambush", _args(l)))
 
 
@@ -180,7 +180,7 @@ func _watch_fight(lv: Node, s: ValleySession, g: GrainCarts) -> void:
 		var st := enc.get_target_status(f) if enc != null and is_instance_valid(enc) else {}
 		standing += int(not st.is_empty() and bool(st.get("alive", true)))
 	var gone := body == null or body.global_position.distance_to(_fight["at"]) > GrainCarts.rule("fight_m") * 1.3
-	var downed := lv.has_method(&"player_is_down") and bool(lv.call(&"player_is_down"))
+	var downed := not is_same(lv.get(&"last_defeat"), _fight.get("fall"))   # a fall is a new record, wherever he wakes
 	if l.is_empty() or standing == 0 or gone or downed:
 		_fight = {}
 		if not l.is_empty():

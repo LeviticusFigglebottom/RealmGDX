@@ -373,6 +373,8 @@ $godotSuites = @(
     @{ Name = "test_valley_life_hook"; Script = "res://tests/life/test_valley_life_hook.gd" },
     # B2 cloud X part 3: companions recruited in town, following, spoken approval, camp, gear, save (about 3 min).
     @{ Name = "test_life_companions"; Script = "res://tests/life/test_life_companions.gd" },
+    # Cloud X LIFE_GAPS plan 1: a loyal companion is felt (Alden's guard at the crag, near and 20 m off; the others; F5/F9; faults).
+    @{ Name = "test_life_bond"; Script = "res://tests/life/test_life_bond.gd" },
     # Audit 1 item 7 (cloud X): companions earned by a deed, a price or a talk; one free follower; no remark before a deed (about 4 min).
     @{ Name = "test_fix_companions"; Script = "res://tests/life/test_fix_companions.gd" },
     # Cloud X voice (docs/cloud/x/VOICE.md 5-6): pools of four or more, Maren heard through a day, travellers by where they
@@ -380,6 +382,10 @@ $godotSuites = @(
     @{ Name = "test_voice_lines"; Script = "res://tests/voice/test_voice_lines.gd" },
     # B2 cloud X part 4 (property): buy a house in the walked town at its door, sleep, chest, furnish, lodger, upkeep.
     @{ Name = "test_life_property"; Script = "res://tests/life/test_life_property.gd" },
+    # B2 cloud X (LIFE_GAPS plan 2): wed, the family lives in the house bought in town; repossession and return; page P's two buttons gone.
+    @{ Name = "test_life_family_home"; Script = "res://tests/life/test_life_family_home.gd" },
+    # Cloud X LIFE_GAPS plan 3: a loyal companion killed at the crag leaves you their house (will, tenth, bed, F5/F9, upkeep); at 25 it is sold; faults.
+    @{ Name = "test_life_inheritance"; Script = "res://tests/life/test_life_inheritance.gd" },
     # B2 cloud X part 4: the houses' arrears, repossession, recovery, catch-up cap and save section (headless session).
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
     # Cloud W ledger (house chest): New Journey -> buy a house, goods/money/item into its ItemLedger chest (weigh nothing), sleep, F5/F9, out again; old stash migrates (about 3 min).
@@ -448,6 +454,9 @@ $godotSuites = @(
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
+    # Cloud X sleep frame: a sleep and a long wait behind the card: the same world and save as in one call, the sleep's save read a
+    # part a frame, no frame over 0.1 s, and a save, a load and leaving in the middle (about 5 min; 10 on a shared box).
+    @{ Name = "test_sleep_frame"; Script = "res://tests/life/test_sleep_frame.gd" },
     # Cloud X voice item 3: no two living people of Belorgard share a first name; names spelled as data/names/canon.json (about 1.5 min).
     @{ Name = "test_voice_names"; Script = "res://tests/voice/test_voice_names.gd" },
     # Audit 2 item 9 (cloud X): what the screen shows for "[@interact]", doubled articles, raw Chronicle lines and dates, strangers missed (about 3 min).
@@ -547,6 +556,8 @@ $godotSuites = @(
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
     @{ Name = "test_story_fight_fall"; Script = "res://tests/stories/test_story_fight_fall.gd" },
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
+    # Cloud MQ: every ending of the great lines has a way by choices or is the world's own (seconds; one played by keys with line= end=).
+    @{ Name = "test_story_ends_by_keys"; Script = "res://tests/stories/test_story_ends_by_keys.gd" },
     # Cloud MQ: with the country closed the board posts only what can be done; grain goes to the hungry on a real cart: the rules (seconds), then
     # by the board's card, the granary's key, a save on the way, an ambush, the arrival and the word brought back (about 2.5 min).
     @{ Name = "test_grain_carts"; Script = "res://tests/world/test_grain_carts.gd" },
@@ -628,6 +639,8 @@ $godotSuites = @(
     @{ Name = "test_z_e_rule"; Script = "res://tests/z/test_z_e_rule.gd" },
     # Cloud Z first hour (QA audit 1 item 7): a first-timer's first 60 minutes by keys, E only under a prompt: at most 4 notices and 8 new names in any ten minutes, a goal line always on screen (about 2 min).
     @{ Name = "test_z_first_hour"; Script = "res://tests/z/test_z_first_hour.gd" },
+    # Cloud Z, V198: of the companions, strays, story and barrel on the way to the Flagon one comes up before Marta's welcome, after a load too (2 min).
+    @{ Name = "test_z_one_on_the_way"; Script = "res://tests/z/test_z_one_on_the_way.gd" },
     # Cloud Z, QA audit 2: no trip while the country is off, the first evening, one shrine, the words at every frame.
     @{ Name = "test_z_audit2"; Script = "res://tests/z/test_z_audit2.gd" },
     @{ Name = "test_z_leftovers"; Script = "res://tests/z/test_z_leftovers.gd" },

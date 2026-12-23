@@ -4,6 +4,7 @@
   "title": "The Wild",
   "summary": "The land's own side against the axe and the plough: a farmer needs fields, a buyer needs timber, the wood needs nobody, and the land answers.",
   "lead": {"priority": 60},
+  "hook": {"call": "Come and look at this dirt.", "town": ["Somebody pulls {farmer}'s stakes up every night, and stacks them. Neatly! That's what gets me.", "There's a man been measuring the deepwood with a string. The trees didn't like it. Don't ask me how I know.", "{farmer} says it's a field. The woodfolk say it's a wood. I say it's raining, and I went home."]},
   "requires": [],
   "material": "forge_iron",
   "orphan": "plough",

@@ -57,9 +57,25 @@ func _without(snap: Dictionary, pid: int) -> Dictionary:
 	return s
 
 
+var _base: Dictionary = {}         # the world the meetings wait in
+
+
+## Waits for the line's next meeting: its day, and an hour it keeps.
+func _wait(e: StoryEngine, line_id: String) -> void:
+	for _n in 60:
+		var run := e.run_of(0, line_id)
+		if not (String(run.get("state", "")) in ["lead", "active"]) or e.ready(run):
+			return
+		var m := e.now_min + maxi(e.minutes_to_meeting(run), 60)
+		var sn := _at(_base, m / StoryEngine.TICKS_PER_DAY)
+		sn["tick"] = m
+		e.advance(sn)
+
+
 func _play(e: StoryEngine, line_id: String, seq: Array, ctx := {"purse": 9999}) -> Dictionary:
 	var last := {}
 	for c: Variant in seq:
+		_wait(e, line_id)
 		last = e.choose(0, line_id, String(c), ctx)
 		if not bool(last.get("ok", false)):
 			return last
@@ -74,6 +90,7 @@ func _run() -> void:
 		_end(s)
 		return
 	var snap := ValleyStories.snapshot(s)
+	_base = snap
 	var d0 := int(snap["day"])
 
 	# ---- SE1 cast
@@ -139,21 +156,22 @@ func _run() -> void:
 	for c: Dictionary in e2.choices_of(0, e2.run_of(0, "past"), {"purse": 0}):
 		shown.append(String(c["id"]))
 	var r1 := _play(e2, "past", ["listen"], {"purse": 0})
+	_wait(e2, "past")
 	var poor := e2.choose(0, "past", "pay", {"purse": 10})
 	var paid := e2.choose(0, "past", "pay", {"purse": 100})
 	var purse_eff := false
 	for ef: Dictionary in paid.get("effects", []):
 		purse_eff = purse_eff or (String(ef.get("do", "")) == "purse" and int(ef.get("by", 0)) == -60)
 	_gate("SE3", not ("sellsword" in shown) and "listen" in shown and bool(r1.get("ok", false)) and String(poor.get("why", "")) == "purse"
-		and bool(paid.get("ok", false)) and purse_eff and String(e2.run_of(0, "past")["stage"]) == "s3" and String(e2.run_of(0, "past")["state"]) == "active",
+		and bool(paid.get("ok", false)) and purse_eff and String(e2.run_of(0, "past")["stage"]) == "door" and String(e2.run_of(0, "past")["state"]) == "active",
 		"a cost the purse cannot meet is refused; another life's choice is hidden; paying moves on and costs 60", "%s %s" % [str(shown), str(poor)])
 
 	# ---- SE4 a clock
-	_play(e2, "past", ["truth", "thank", "forgive"])
+	_play(e2, "past", ["scrub", "truth", "thank", "forgive"])
 	var at6 := String(e2.run_of(0, "past")["stage"]) == "s6"
 	var mood0 := e2.mood
 	var dd := e2.day
-	for k in range(1, 7):
+	for k in range(1, 9):              # two days' wait, then the five of the clock
 		e2.advance(_at(snap, dd + k))
 	var ob: Array = e2.drain(0)
 	var rumour := false
@@ -210,8 +228,8 @@ func _run() -> void:
 	var e4 := StoryEngine.new()
 	e4.join(0)
 	e4.advance(snap)
-	var fin := _play(e4, "past", ["listen", "time", "truth", "thank", "forgive", "talk"], {"purse": 9999, "force_check": true})
-	fin = _play(e4, "past", ["say"])
+	var fin := _play(e4, "past", ["listen", "time", "scrub", "truth", "thank", "forgive", "talk"], {"purse": 9999, "force_check": true})
+	fin = _play(e4, "past", ["say", "both"])
 	var marked := String(e4.marks.get("past.ending", "")) == "named" and String(e4.marks.get("past.name", "")) == "spoken"
 	var world_effs: Array[String] = []
 	for ef: Dictionary in fin.get("effects", []):
@@ -279,7 +297,7 @@ func _run() -> void:
 	var se := StoryEngine.of(s)
 	se.join(0)
 	se.advance(snap)
-	_play(se, "past", ["listen", "time", "truth"])
+	_play(se, "past", ["listen", "time", "scrub", "truth"])
 	var path := ProjectSettings.globalize_path("user://story_engine_test.rlmsav")
 	var dg := se.digest()
 	var sv: Dictionary = s.save_valley(path)
@@ -296,7 +314,7 @@ func _run() -> void:
 	for x: StoryEngine in [ea, eb]:
 		x.join(0)
 		x.advance(snap)
-		_play(x, "past", ["listen", "time", "truth", "thank", "cast_out", "talk"])
+		_play(x, "past", ["listen", "time", "leave", "truth", "thank", "cast_out", "talk"])
 		x.advance(_at(snap, d0 + 5))
 	_gate("SE8", ea.digest() == eb.digest(), "the same snapshots and choices give the same state")
 

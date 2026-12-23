@@ -30,7 +30,7 @@
     "Eliminating rivals to seize toll rights on the approaches to #place#."
    ],
    "alibi_pool": [
-    "Claims to have stood watch by the south mill gate all evening.",
+    "Claims to have stood watch by the mill gate all evening.",
     "Swears three carters shared ale with them at the Hearth & Barrel.",
     "Insists they were auditing horseshoes at the smithy until bell-ring.",
     "Maintains they spent the night nursing a fever behind bolted shutters."
@@ -65,7 +65,7 @@
    "alibi_pool": [
     "Claims to have been tallying salt barrels at the wharf all afternoon.",
     "Swears the customs clerk signed their gate-pass before dusk.",
-    "Insists their mule cart threw a wheel two leagues north of #place#.",
+    "Insists their mule cart threw a wheel two leagues out of #place#.",
     "Maintains they attended the guild-hall auction in plain sight."
    ]
   },
@@ -131,7 +131,7 @@
    "alibi_pool": [
     "Claims their warehouse keys stayed locked in the reeve's strongbox.",
     "Swears every cask in their yard bears the proper excise chalk-mark.",
-    "Insists they paid double toll at the east bridge before witnesses.",
+    "Insists they paid double toll at the toll bridge before witnesses.",
     "Maintains they were settling wool accounts at the counting-house."
    ]
   },
@@ -210,8 +210,8 @@
     "tpl": "A tipsy drover whispers that #herring# was seen sharpening a notched blade outside #place# before the ambush."
    },
    "witness": {
-    "title": "South-Gate Watch Log",
-    "loc": "South Watchtower",
+    "title": "Gate Watch Log",
+    "loc": "The Watchtower",
     "tpl": "Gatekeeper swears #herring# never left #place# walls; the masked rider who slipped out matched the height and cloak of #culprit# or #inn2#."
    },
    "ledger": {
@@ -238,7 +238,7 @@
    },
    "witness": {
     "title": "Toll-Keeper's Slate",
-    "loc": "East Bridge Tollhouse",
+    "loc": "Bridge Tollhouse",
     "tpl": "Toll-keeper confirms #herring# waited openly at the bridge all dusk; the hooded courier riding toward the ambush spoke with #culprit# or #inn2#."
    },
    "ledger": {
@@ -253,7 +253,7 @@
    },
    "corroborate": {
     "title": "Drover's Escaped Mule",
-    "loc": "North Mill Track",
+    "loc": "Mill Track",
     "tpl": "A stray pack-mule trotted straight back to #culprit#'s grain loft, confirming who bought off the road-scouts."
    }
   },
@@ -266,7 +266,7 @@
    "witness": {
     "title": "Bell-Ringer's Testimony",
     "loc": "Belfry Stair",
-    "tpl": "Bell-ringer verifies #herring# sang vespers in full view; only #culprit# or #inn2# stepped into the north cloister passage."
+    "tpl": "Bell-ringer verifies #herring# sang vespers in full view; only #culprit# or #inn2# stepped into the cloister passage."
    },
    "ledger": {
     "title": "Vestry Key & Wax Audit",
@@ -334,7 +334,7 @@
    },
    "corroborate": {
     "title": "Night-Watch Lantern Witness",
-    "loc": "West Postern Gate",
+    "loc": "Postern Gate",
     "tpl": "Postern guard logged #culprit# returning from the standing stones with chalk-dusted sleeves past curfew."
    }
   },

@@ -40,6 +40,7 @@ const AFTER_DAYS := 7            # a week after an ending somebody who lives wit
 const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
 const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
 const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
+const HOOK_DAYS := 12           # so long after somebody has begun to ask for him the town talks of the trouble ("hook")
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
 const LEAD_GAP_DAYS := 2         # after a lead is taken up or turned down the next waits this long
 const MAX_HISTORY := 40          # choices kept per run
@@ -78,6 +79,8 @@ var names: Dictionary = {}        # {home, realm}: the snapshot's names (for wor
 var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or "", next_lead_day, renown, outbox: [], you,
                                   #          quiet_until (game minute; -1 not begun), asked}
 var now_min := -1                 # the game clock (Chronicle tick: minutes) as of the last snapshot; -1 unknown
+var market_every := 7             # the town keeps market every so many days,
+var market_at := 6                # on the days that leave this remainder (snapshot "market": ValleyClock.is_market_day)
 var session: Object = null        # set by register(); never read by the pure model
 
 static var _words: Dictionary = {}
@@ -172,7 +175,7 @@ static func lines() -> Dictionary:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop", "won", "lost"]
+const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop", "won", "lost", "call"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), reload(): a worker may ask for a word while the main thread does
@@ -428,7 +431,7 @@ static func validate_line(def: Dictionary) -> Array[String]:
 				if String(al.get(k, "")) == "":
 					errs.append("%s: %s along has no %s" % [id, where, k])
 				check_text.call("%s along" % where, String(al.get(k, "")))
-			if int(st.get("wait_days", 0)) <= 0:
+			if int(st.get("wait_days", 0)) <= 0 or bool(span(String(st.get("hours", ""))).get("market_day", false)):
 				errs.append("%s: %s has an along and nothing to wait for" % [id, where])
 		var clock: Dictionary = st.get("clock", {})
 		if not clock.is_empty():
@@ -472,6 +475,17 @@ static func validate_line(def: Dictionary) -> Array[String]:
 				errs.append("%s: ending %s mark has no %s" % [id, en, k])
 			check_text.call("ending %s mark" % en, String(mk.get(k, "")))
 		check_effects.call("ending %s" % en, e.get("effects", []))
+	var hk: Dictionary = def.get("hook", {}) if def.get("hook") is Dictionary else {}
+	if not bool((def.get("lead", {}) as Dictionary).get("first_hour", false)):      # that one stands at the Flagon's door on the first evening
+		if String(hk.get("call", "")) == "" or (String(hk.get("call", "")).length() > 30 and not bool(hk.get("told", false))):
+			errs.append("%s: hook has no call, or one over 30 characters (called out when he comes by; the strip holds 48 with the name)" % id)
+		if not (hk.get("town") is Array) or (hk["town"] as Array).size() < 2:
+			errs.append("%s: hook has not two town words (what people say of the trouble before he has met it)" % id)
+	check_text.call("hook call", String(hk.get("call", "")))
+	for x: Variant in hk.get("town", []):
+		if String(x).length() > 160:
+			errs.append("%s: a hook's town words are over 160 characters" % id)
+		check_text.call("hook town", String(x))
 	for a_v: Variant in def.get("adapt", []):
 		var a: Dictionary = a_v
 		var w := String(a.get("when", ""))
@@ -483,6 +497,9 @@ static func validate_line(def: Dictionary) -> Array[String]:
 		var n_do := int(a.has("goto")) + int(a.has("end")) + int(a.has("recast")) + int(a.has("note"))
 		if n_do == 0:
 			errs.append("%s: adapt %s does nothing" % [id, w])
+		for ns: Variant in a.get("not_at", []):
+			if not stages.has(String(ns)):
+				errs.append("%s: adapt %s not_at names no stage %s" % [id, w, str(ns)])
 		if a.has("goto"):
 			check_target.call("adapt %s" % w, String(a["goto"]))
 		if a.has("end"):
@@ -713,6 +730,9 @@ func advance(snap: Dictionary) -> int:
 ## Reads the game clock from a snapshot: the minute of the day from snap.tick on snap.day (a snapshot without a tick
 ## leaves the clock unknown: every hour fits). A slot that has not begun its first hour begins it now.
 func see_clock(snap: Dictionary) -> void:
+	if snap.get("market") is Array:
+		market_every = maxi(1, int(snap["market"][0]))
+		market_at = posmod(int(snap["market"][1]), market_every)
 	if not snap.has("tick"):
 		return
 	now_min = int(snap.get("day", 0)) * TICKS_PER_DAY + posmod(int(snap["tick"]), TICKS_PER_DAY)
@@ -913,13 +933,44 @@ func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
 			best = {"line": lid, "n": n, "text": text}
 			newest = ended
 			break
-	return best
+	return best if not best.is_empty() else _hook_line(s, snap, speaker)
+
+
+## Before he has met the one who asks for him, people of the town talk of the trouble itself ("hook": "town"): so a line comes to
+## him in a greeting and not only as a mark on the map. Not in the first hour's quiet.
+func _hook_line(s: int, snap: Dictionary, speaker: String) -> Dictionary:
+	for lid: String in runs(s).keys():
+		var run: Dictionary = runs(s)[lid]
+		if String(run.get("state", "")) != "lead" or quiet(s) or day - int(run.get("started", day)) > HOOK_DAYS:
+			continue
+		var says: Array = (line(lid).get("hook", {}) as Dictionary).get("town", [])
+		for n in range(int(run.get("hook_n", 0)), says.size()):
+			var text := fmt(s, run, String(says[n]))
+			if (speaker != "" and text.contains(speaker)) or not _still_so(snap, run, {}, String(says[n])):
+				continue
+			return {"line": lid, "n": n, "text": text, "hook": true}
+	return {}
+
+
+## What the one who asks for him calls out the first time he comes by ("hook": "call"); "" when it has been called, or for a
+## line he has taken up.
+func call_line(s: int, line_id: String) -> String:
+	var run := run_of(s, line_id)
+	if String(run.get("state", "")) != "lead" or bool(run.get("called", false)):
+		return ""
+	return fmt(s, run, String((line(line_id).get("hook", {}) as Dictionary).get("call", "")))
+
+
+func called(s: int, line_id: String) -> void:
+	var run := run_of(s, line_id)
+	if not run.is_empty():
+		run["called"] = true
 
 
 func town_told(s: int, t: Dictionary) -> void:
 	var run := run_of(s, String(t.get("line", "")))
 	if not run.is_empty():
-		run["town_n"] = int(t["n"]) + 1
+		run["hook_n" if bool(t.get("hook", false)) else "town_n"] = int(t["n"]) + 1
 		run["town_day"] = day
 
 
@@ -969,7 +1020,7 @@ func story_day(s: int) -> bool:
 		match String(run.get("state", "")):
 			"active":
 				if int(run.get("started", -1)) == day or (not h.is_empty() and int(h[-1][0]) == day) \
-						or int(run.get("stage_day", -1)) + int(stage_of(run).get("wait_days", 0)) == day:
+						or int(run.get("stage_day", -1)) >= 0 and due_day(run) == day:
 					return true
 			"done":
 				if int(run.get("ended", -1)) == day or (int(run.get("ended", -1)) + AFTER_DAYS == day and String(run.get("after", "")) in ["waiting", "met"]):
@@ -1052,6 +1103,8 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 		_note(s, run, d, fmt(s, run, String(rule["note"])))
 	if rule.has("effects"):
 		_queue(s, run, rule["effects"], d)
+	if String(run.get("stage", "")) in (rule.get("not_at", []) as Array):
+		return                                   # past the point where it would send him ("not_at": [stages]): it is only told
 	if rule.has("goto"):
 		_enter(s, run, String(rule["goto"]), d)
 	elif rule.has("end"):
@@ -1118,12 +1171,26 @@ func stage_of(run: Dictionary) -> Dictionary:
 	return (line(String(run.get("line", ""))).get("stages", {}) as Dictionary).get(String(run.get("stage", "")), {})
 
 
+## The day this run's meeting is offered: its wait over, and for a stage whose hours are the market's ("hours": "market") the
+## market day from then on. Missed, it is the next one's.
+func due_day(run: Dictionary) -> int:
+	var st := stage_of(run)
+	var d := int(run.get("stage_day", 0)) + int(st.get("wait_days", 0))
+	var sp := span(String(st.get("hours", "")))
+	if not bool(sp.get("market_day", false)):
+		return d
+	d = maxi(d, day)
+	if d == day and hour() >= float(sp.get("to", 24.0)):
+		d += 1
+	return d + posmod(market_at - d, market_every)
+
+
 ## Is this run's current meeting offered today? (active or lead, and its wait is over)
 func ready(run: Dictionary) -> bool:
 	if not (String(run.get("state", "")) in ["lead", "active"]):
 		return false
 	var st := stage_of(run)
-	if day < int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)):
+	if day < due_day(run):
 		return false
 	return minutes_to_hours(st) == 0
 
@@ -1135,7 +1202,7 @@ func minutes_to_meeting(run: Dictionary) -> int:
 		return 0
 	var st := stage_of(run)
 	var from := MEET_HOUR if String(st.get("hours", "")) == "" else float(span(String(st["hours"])).get("from", MEET_HOUR)) + 0.25
-	var d := int(run.get("stage_day", 0)) + int(st.get("wait_days", 0))
+	var d := due_day(run)
 	return maxi(d * TICKS_PER_DAY + int(from * 60.0) - now_min, minutes_to_hours(st))
 
 
@@ -1144,6 +1211,8 @@ func meetings(s: int) -> Array:
 	var out: Array = []
 	var ids: Array = runs(s).keys()
 	ids.sort()
+	# what he has agreed to comes first: two at one place share it, and a new asker must not stand before the one he is to meet
+	ids = ids.filter(func(l: String) -> bool: return String(runs(s)[l].get("state", "")) != "lead") + ids.filter(func(l: String) -> bool: return String(runs(s)[l].get("state", "")) == "lead")
 	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
 		if not ready(run):
@@ -1167,7 +1236,7 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 	run["stage_day"] = d
 	var st := stage_of(run)
 	var clock: Dictionary = st.get("clock", {})
-	run["clock_due"] = d + int(st.get("wait_days", 0)) + int(clock.get("days", 0)) if not clock.is_empty() else -1
+	run["clock_due"] = due_day(run) + int(clock.get("days", 0)) if not clock.is_empty() else -1
 
 
 func _go(s: int, run: Dictionary, target: String, d: int) -> void:
@@ -1453,7 +1522,7 @@ func journal(s: int) -> Array:
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
 			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": maxi(0, int(run.get("clock_due", -1)) - day) if int(run.get("clock_due", -1)) >= 0 else -1,
-			"waiting_days": maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
+			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():
 			e["ending_title"] = fmt(s, run, String(en.get("title", "")))
@@ -1524,7 +1593,7 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
 
 
-const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day"]
+const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n"]
 
 
 func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:

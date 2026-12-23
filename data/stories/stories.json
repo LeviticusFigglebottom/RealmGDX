@@ -44,7 +44,8 @@
     "noon": {"from": 11, "to": 14, "when": "about noon"},
     "dusk": {"from": 17.5, "to": 21, "when": "at dusk"},
     "night": {"from": 21, "to": 5, "when": "after dark"},
-    "midnight": {"from": 23, "to": 2, "when": "about midnight"}
+    "midnight": {"from": 23, "to": 2, "when": "about midnight"},
+    "market": {"from": 8, "to": 18, "when": "on market day", "market_day": true}
   },
   "ask": {
     "label": "Anyone need a hand?",

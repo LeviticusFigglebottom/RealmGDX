@@ -122,10 +122,10 @@
         ],
         "mid": [
           "#occupant# took the Ashby cows. Bold as you like, at noon.",
-          "Nobody walks the north road alone anymore.",
+          "Nobody goes past #site# alone anymore.",
           "The shepherd's boy won't talk since he came down off the hill.",
           "They've started putting torches on the fence posts at #place#.",
-          "A cart came back from the north road with nobody on it and the horse shaking."
+          "A cart came back down the road with nobody on it and the horse shaking."
         ],
         "high": [
           "They burned a farm outside #place#. The family got out. Most of them.",
@@ -189,7 +189,7 @@
           "They've been out with lanterns two nights looking for #subject#.",
           "They found #subject#'s shoe by the mill race. Just the one.",
           "The searchers dragged the pond. Found an old cart and a lot of eels.",
-          "Someone says #subject# was seen with strangers on the east road."
+          "Someone says #subject# was seen with strangers, out on the road."
         ],
         "high": [
           "#subject#'s mother has candles in every window.",
@@ -369,7 +369,7 @@
     "siege": {
       "rumour": {
         "low": [
-          "Banners on the ridge, south of #place#.",
+          "Banners on the ridge above #place#.",
           "Soldiers buying all the oats at the market. All of them.",
           "Scouts on the hill, with their shiny helmets catching the sun.",
           "Folk from the outlying farms are bringing their pigs inside the walls."
@@ -406,7 +406,7 @@
         ],
         "mid": [
           "A fence in #place# has been showing a fine #item# around.",
-          "A pedlar was trying to sell a #item# on the north road. Wouldn't say where he got it.",
+          "A pedlar was trying to sell a #item# on the road out of #place#. Wouldn't say where he got it.",
           "#giver#'s maid was let go. Tearfully. Accused, they say.",
           "The pawnbroker's got a new piece in his back room. Won't show it to just anyone."
         ],
@@ -546,7 +546,7 @@
     "clear_threat": {
       "title": [
         "Torches on the Hill",
-        "The North Road",
+        "The Road by #site#",
         "#occupant# at #site#"
       ],
       "objective": "End the danger from #site#.",
@@ -607,7 +607,7 @@
       "moot_clock_lines": {
         "simmer": "A notice on the board: the #giver# reward stands until the #due_day#.",
         "boil": "#good# is up again on the board. #giver# paces outside his shop.",
-        "crisis": "#giver# has hired #rival#. You see him ride out of the north gate.",
+        "crisis": "#giver# has hired #rival#. You see him ride out of the gate.",
         "rival_success": "#rival# rolls in with the wagons. #giver# counts coins into his hand in the middle of the market."
       },
       "thanks": [

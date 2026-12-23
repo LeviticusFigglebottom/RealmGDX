@@ -4,6 +4,7 @@
   "title": "The Faith",
   "summary": "A hungry town, a full granary, and a barefoot saint handing out bread from a basket that never empties. Whether it is a miracle is never settled; who eats is.",
   "lead": {"priority": 50},
+  "hook": {"call": "You. Do you believe in things?", "town": ["Bread's gone up again. {farmer}'s youngest came home with half a loaf, though, and won't say from where. Well. Will say. That's the trouble.", "There's somebody barefoot out at the shrine, giving out bread. In this weather. Without shoes!", "You should ask {farmer} about the loaf. Up at the terraces. I had a bit of the crust. It was good."]},
   "requires": [],
   "orphan": "starved",
   "args": {},

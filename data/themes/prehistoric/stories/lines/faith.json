@@ -4,6 +4,7 @@
   "_doc": "Prehistoric words for data/stories/lines/faith.json (StoryEngine.themed). Words only.",
   "title": "The Sign",
   "summary": "A hungry camp, a full winter store, and a barefoot dreamer handing out meat from a hide bag that never empties. Whether it is a sign from the spirits is never settled; who eats is.",
+  "hook": {"call": "You. Do you believe in signs?", "town": {"0": "Meat's gone up again. {farmer}'s youngest came home with half a strip, though, and won't say from where. Well. Will say. That's the trouble.", "1": "There's somebody barefoot out at the spirit stone, giving out meat. In this weather. Without hides!", "2": "You should ask {farmer} about the strip. Up at the terraces. I had a bit of the end. It was good."}},
   "roles": {
     "zealot": {"label": "the barefoot dreamer"},
     "cleric": {"label": "the old drum-speaker"},

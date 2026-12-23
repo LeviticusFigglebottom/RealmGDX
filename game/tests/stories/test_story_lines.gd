@@ -41,7 +41,7 @@ static func good_line() -> Dictionary:
 	st["s9"] = {"act": 2, "at": "yard", "who": "b", "title": "Nine", "body": "{b}", "journal": "j",
 		"choices": [{"id": "two", "text": "Two", "next": "end:two"}, {"id": "three", "text": "Three", "next": "end:three"}],
 		"clock": {"days": 3, "next": "s8", "text": "late"}}
-	return {"schema": StoryEngine.LINE_SCHEMA, "id": "fixture_good", "title": "Fixture", "summary": "s", "start": "s1", "orphan": "one",
+	return {"schema": StoryEngine.LINE_SCHEMA, "id": "fixture_good", "title": "Fixture", "summary": "s", "start": "s1", "orphan": "one", "hook": {"call": "You there.", "town": ["a", "b"]},
 		"roles": {"a": {"rule": "elder"}, "b": {"rule": "soldier"}},
 		"stages": st, "endings": {"one": {"title": "One", "text": "1", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}, "two": {"title": "Two", "text": "2", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}, "three": {"title": "Three", "text": "3", "after": {"at": "flagon", "who": "a", "title": "A", "body": "a"}, "town": ["a"], "mark": MARK}},
 		"adapt": [{"when": "dead:b", "goto": "s8"}]}

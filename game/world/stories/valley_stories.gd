@@ -18,8 +18,10 @@ const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
 const REACH_M := 2.6
 const MARK_REACH_M := 2.4
+const MEET_FIRST_DEG := 25.0      # who has a meeting with him goes before a passer-by or a companion who has stopped beside them
 const MARK_LAST_DEG := 40.0       # a thing to look at gives way to anybody who stands there to be spoken to (InteractPick score)
 const POLL_S := 1.0
+const CALL_M := 11.0              # so near, the one who asks for him calls out, once
 ## DeedKind (chronicle/src/core_tokens.h): the names a line's "deed" effect may use.
 const DK := {"KILL": 1, "WOUND": 2, "ASSAULT": 3, "THEFT": 4, "ARSON": 5, "VANDALISM": 6, "RESCUE": 8, "HEAL": 9, "GIFT": 10,
 	"TRADE": 11, "BRIBE": 12, "THREATEN": 13, "LIE": 14, "DESECRATE": 15, "CONSECRATE": 16, "FREE": 17, "IMPRISON": 18,
@@ -109,6 +111,11 @@ func sync(lv: Node) -> int:
 	var snap := snapshot(lv.get(&"session"))
 	if snap.is_empty():
 		return 0
+	var ad: Variant = lv.get(&"ai_director")
+	var ck: Variant = (ad as Object).get(&"clock") if ad is Object and is_instance_valid(ad) else null
+	if ck is ValleyClock:                # the town's market day, which the sky's clock counts, in the Chronicle's days
+		var every := (ck as ValleyClock).market_day_every
+		snap["market"] = [every, int(snap["day"]) + posmod((ck as ValleyClock).market_day_offset - (ck as ValleyClock).day(), every)]
 	var n := 0
 	if e.day < 0 or int(snap["day"]) > e.day:
 		n = e.advance(snap)
@@ -128,7 +135,37 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_poll_t = POLL_S
 		sync(lv)
 		_sync_bodies(lv)
+		_call_out(lv)
 	_watch_fight(lv)
+
+
+## The one who asks for him calls out the first time he comes by, in the bark strip's own rules (never over another's words, not
+## in a talk or over a card). A hook that is "told" is not said by anybody: the small hand in his purse.
+func _call_out(lv: Node) -> void:
+	var body := lv.get(&"player_actor") as Node3D
+	var ai: Variant = lv.get(&"ai_director")
+	var e := _engine(lv)
+	if body == null or e == null or planted_no_way or not (ai is AiDirector) or (_card != null and is_instance_valid(_card)):
+		return
+	var slot := int(lv.get(&"local_slot"))
+	for s: Dictionary in spots(lv):
+		if not bool(s.get("lead", false)):
+			continue
+		var lid := String(s["line"])
+		var text := e.call_line(slot, lid)
+		var at := Vector3((s["pos"] as Vector3).x, body.global_position.y, (s["pos"] as Vector3).z)
+		if text == "" or at.distance_to(body.global_position) > CALL_M:
+			continue
+		var who := String((s.get("who", {}) as Dictionary).get("name", ""))
+		if who.length() + text.length() + 2 > 48:            # the strip's width: then by the first name
+			who = who.get_slice(" ", 0)
+		if bool((StoryEngine.line(lid).get("hook", {}) as Dictionary).get("told", false)):
+			if at.distance_to(body.global_position) > REACH_M * 1.5:
+				continue
+			ValleyFirstHour.tell(lv, text, "story")
+		elif (ai as AiDirector).residents == null or not (ai as AiDirector).residents.gate.say(who, text, {"exchange": true, "speaker_pos": at, "listener_pos": body.global_position}):
+			continue
+		e.called(slot, lid)
 
 
 ## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is
@@ -189,7 +226,7 @@ static func when_words(days: int) -> String:
 ## What a pin says of the hour: ", in 2 days", ", after dark" when the meeting keeps hours that are not now, else "".
 static func pin_when(e: StoryEngine, run: Dictionary) -> String:
 	var st := e.stage_of(run)
-	var days := maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - e.day)
+	var days := maxi(0, e.due_day(run) - e.day)
 	if days > 0:
 		return when_words(days)
 	if e.minutes_to_hours(st) > 0:
@@ -302,10 +339,28 @@ static func due_goal(lv: Node) -> String:
 		var q: Dictionary = acc.get("story:" + lid, {})
 		if String(run.get("state", "")) != "active" or not e.ready(run) or String(q.get("status", "")) != "active":
 			continue
-		var day_due := -1 if "story:" + lid == pin else int(run.get("stage_day", 0)) + int(e.stage_of(run).get("wait_days", 0))
+		var day_due := -1 if "story:" + lid == pin else e.due_day(run)
 		if day_due < since:
 			since = day_due
 			best = String(q.get("objective", ""))
+	return best
+
+
+## The soonest meeting he has agreed to that is not held yet: {who, minutes}, {} when there is none (the wait card).
+static func next_meeting_in(lv: Node) -> Dictionary:
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return {}
+	var slot := int(lv.get(&"local_slot"))
+	var best := {}
+	for run: Dictionary in (e.runs(slot) as Dictionary).values() if e.slots.has(slot) else []:
+		if String(run.get("state", "")) != "active":
+			continue
+		if e.ready(run):
+			return {}                                 # somebody waits for him already
+		var m := e.minutes_to_meeting(run)
+		if m > 0 and (best.is_empty() or m + 5 < int(best["minutes"])):
+			best = {"minutes": m + 5, "who": String(((run["cast"] as Dictionary).get(String(e.stage_of(run).get("who", "")), {}) as Dictionary).get("name", ""))}
 	return best
 
 
@@ -406,7 +461,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
 			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
-			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true,
+			"bias_deg": 0.0 if bool(s.get("singer", false)) else MEET_FIRST_DEG})
 	for m: Dictionary in marks(lv):
 		var at: Vector3 = m["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= MARK_REACH_M:
@@ -634,7 +690,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 			var was: Dictionary = ((StoryEngine.line(line_id).get("stages", {}) as Dictionary).get(String(res.get("stage", "")), {}) as Dictionary)
 			var spk: Dictionary = (nrun["cast"] as Dictionary).get(String(was.get("who", "")), {})
 			var where := StoryEngine.where_of(nst)
-			var wait_left := maxi(0, int(nrun.get("stage_day", 0)) + int(nst.get("wait_days", 0)) - e.day)
+			var wait_left := maxi(0, e.due_day(nrun) - e.day)
 			var j := next_words(spk, ncast, where, when_words(wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})

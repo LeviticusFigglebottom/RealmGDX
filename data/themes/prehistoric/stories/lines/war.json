@@ -4,6 +4,7 @@
   "_doc": "Prehistoric words for data/stories/lines/war.json (StoryEngine.themed; docs/cloud/mq/STORIES.md \"Theme words\"). Words only: structure stays the base line's.",
   "title": "The Raid-War",
   "summary": "Press your hand in the ochre and join the war band: the spear ground, the long walk, a fight in the open, a siege at a palisade from both sides, orders you may refuse, the cold road for runaways, and a peace you can make or wreck.",
+  "hook": {"call": "You! Two arms? Over here.", "town": {"0": "They've beaten that drum since first light. I know there's a war on. I'd like to know there's food on.", "1": "My sister's boy put his hand in the ochre yesterday. He's never even won at stones.", "2": "{sergeant} wants forty hands, and has got nineteen, and one of them's a paw. Somebody was drunk."}},
   "roles": {
     "captain": {"label": "the war leader"},
     "sergeant": {"label": "the old spear"},

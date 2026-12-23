@@ -13,6 +13,7 @@ extends SceneTree
 ##   SJ7  the bridge: the old company's oath (sellsword only) settles the collector; at the Flagon the player speaks
 ##        both names: the ending settles the journal, proclaims on the board, marks the world, and the singer on the
 ##        Flagon's porch now sings it
+##   SJ12 the wait card waits into a meeting's hours in one go
 ##   SJ8  planted fault: a forged choice id is refused and changes nothing
 ##   godot --headless --path game --script res://tests/stories/test_stories_journey.gd   (exit = failures)
 
@@ -45,6 +46,20 @@ func _vs(v: LivingValley) -> ValleyStories:
 	return ValleyLife.of(v).provider("stories") as ValleyStories
 
 
+## Lets the days pass until the past line's next meeting is held (its wait, its hours), as the game passes them.
+func _until_due(v: LivingValley) -> void:
+	for _n in 12:
+		var e := StoryEngine.of(v.session)
+		var run := e.run_of(0, "past")
+		if String(run.get("state", "")) != "active" or e.ready(run):
+			return
+		ValleyPassage.go(v, maxi(e.minutes_to_meeting(run), 10), "", "", func() -> void: pass)
+		while ValleyPassage.is_running(v):
+			await _frames(1)
+		LJ.press_card(v, "close")
+		await _frames(70)
+
+
 ## Walks to the anchor of the line's current meeting, faces it and says what the interact key would use.
 func _meet(v: LivingValley, anchor: String) -> Dictionary:
 	var at := ValleyStories.anchor_pos(anchor)
@@ -62,6 +77,9 @@ func _talk(v: LivingValley, anchor: String) -> Dictionary:
 	var t := await _meet(v, anchor)
 	if String(t.get("provider", "")) == "stories":
 		await LJ.press(self, v, &"interact")
+	var e := StoryEngine.of(v.session)
+	print("  AT %s: he %s, they %s; key: %s %s; meetings %s; card %s; hour %.1f" % [anchor, v.player_actor.global_position, ValleyStories.anchor_pos(anchor), t.get("id", ""), t.get("line", ""),
+		str(e.meetings(0).map(func(m: Dictionary) -> String: return "%s:%s@%s" % [m["line"], m["stage"], m["at"]])), str(LJ.card_ids(v)), e.hour()])
 	return t
 
 
@@ -109,6 +127,8 @@ func _run() -> void:
 	var hunter := String(((e.run_of(0, "past")["cast"] as Dictionary)["hunter"] as Dictionary).get("name", ""))
 	_gate("SJ3", String(q.get("status", "")) == "active" and String(q.get("objective", "")).contains(hunter) and String(q.get("objective", "")).contains("green"),
 		"the line is in the journal: who, where, why", q.get("objective", ""))
+	var first_evening: bool = not e.ready(e.run_of(0, "past"))
+	await _until_due(v)
 	var road := ValleyOrientation.of(v)
 	var on_road := road.choose("begin")                  # the guided road is on, with its own errand
 	await _frames(70)
@@ -118,7 +138,7 @@ func _run() -> void:
 	var road_goal := v.hud.goal_text()
 	ValleyStories.planted_no_way = false
 	await _frames(70)
-	_gate("SJ3b", on_road and due_goal.contains(hunter) and road_goal == road.goal_line() and not road_goal.contains(hunter) and v.hud.goal_text() == due_goal, "the goal line names the meeting that is due, before the guided road's errand; planted: without it the road's stands", [due_goal, road_goal])
+	_gate("SJ3b", first_evening and on_road and due_goal.contains(hunter) and road_goal == road.goal_line() and not road_goal.contains(hunter) and v.hud.goal_text() == due_goal, "the goal line names the meeting that is due, before the guided road's errand; planted: without it the road's stands", [due_goal, road_goal])
 
 	# ---- SJ4 the collector
 	var purse0 := ValleyManor.of(s).purse_of(0)
@@ -127,7 +147,7 @@ func _run() -> void:
 	var paid := LJ.press_card(v, "pay")
 	await _frames(2)
 	var purse1 := ValleyManor.of(s).purse_of(0)
-	_gate("SJ4", paid and purse1 == purse0 - 60 and String(e.run_of(0, "past")["stage"]) == "s3", "paying the collector takes 60 from the purse",
+	_gate("SJ4", paid and purse1 == purse0 - 60 and String(e.run_of(0, "past")["stage"]) == "door", "paying the collector takes 60 from the purse",
 		"%s %d -> %d %s" % [str(ids), purse0, purse1, LJ.prompt(v)])
 	LJ.press_card(v, "close")
 	await _frames(2)
@@ -135,7 +155,8 @@ func _run() -> void:
 	# ---- SJ5 the hall, the cottage, the Flagon
 	var path_ok := true
 	var trail: Array[String] = []
-	for step: Array in [["hall", "truth", "s4"], ["cottage", "thank", "s5"], ["flagon", "forgive", "s6"]]:
+	for step: Array in [["flagon", "leave", "s3"], ["hall", "truth", "s4"], ["cottage", "thank", "s5"], ["flagon", "forgive", "s6"]]:
+		await _until_due(v)
 		t = await _talk(v, String(step[0]))
 		var pressed := LJ.press_card(v, String(step[1]))
 		await _frames(2)
@@ -158,6 +179,7 @@ func _run() -> void:
 	s2.release()
 
 	# ---- SJ7 the bridge and the ending
+	await _until_due(v)
 	t = await _talk(v, "bridge")
 	ids = LJ.card_ids(v)
 	var oath := LJ.press_card(v, "comrade")
@@ -169,10 +191,19 @@ func _run() -> void:
 	await _frames(2)
 	LJ.press_card(v, "close")
 	await _frames(70)
+	await _until_due(v)
+	var market := e.ready(e.run_of(0, "past")) and v.ai_director.clock.is_market_day()
+	t = await _talk(v, "fountain")
+	said = LJ.press_card(v, "both") and said and market
+	await _frames(2)
+	LJ.press_card(v, "close")
+	await _frames(70)
 	q = _quest(s)
 	var on_board := false
 	for p: Dictionary in s.quest_board.proclamations:
 		on_board = on_board or String(p.get("source", "")) == "stories"
+	_gate("SJ7m", market and v.ai_director.clock.day() == e.day and bool(TownRhythm.day_of(s.world_seed, {"sid": TownLife.VALLEY_SID, "tier": "town", "entity": 1}, TownLife.today(v), 10.0)["market_day"]),
+		"nights slept through count: the town's market day comes, the same for its people, its stalls and the story", [market, v.ai_director.clock.day(), e.day])
 	_gate("SJ7a", oath and said and String(e.run_of(0, "past")["ending"]) == "named" and String(q.get("status", "")) != "active" and on_board
 		and String(e.marks.get("past.name", "")) == "spoken", "the oath and both names: the journal is settled, the board proclaims, the world is marked",
 		"%s status=%s marks=%s" % [str(ids), String(q.get("status", "")), str(e.marks)])
@@ -245,6 +276,22 @@ func _run() -> void:
 		and v.hud.goal_text().contains(sergeant), "he falls in with the column: three days on he stands before the sergeant, and nobody went by the Flagon", [ways, d0, e.day, LJ.prompt(v), v.hud.goal_text(), str(full).left(300)])
 	var once := vs.choose(v, "story:along")
 	_gate("SJ11p", not bool(once.get("ok", true)) and e.day == d0 + 3, "planted: the same words without the card pass no time", once)
+
+	# ---- SJ12 a meeting after dark is one wait away, not fourteen
+	var nrun := e.run_of(0, "war")
+	nrun["stage"] = "eve"
+	nrun["stage_day"] = e.day - 9
+	LJ.press_card(v, "close")
+	await _frames(70)
+	var rest := ValleyRest.of(v)
+	var opened := rest.open_wait()
+	var offered: Array = rest.card_choices.map(func(c: Dictionary) -> String: return String(c["text"]))
+	var ready0 := e.ready(nrun)
+	var w := rest.choose("wait_meeting")
+	while ValleyPassage.is_running(v):
+		await _frames(1)
+	await _frames(70)
+	_gate("SJ12", opened and not ready0 and bool(w.get("ok", false)) and e.ready(nrun) and ValleyStories.next_meeting_in(v).is_empty(), "the wait card offers to wait until the one he is to meet is there", [offered, w, e.hour()])
 	_end(j)
 
 

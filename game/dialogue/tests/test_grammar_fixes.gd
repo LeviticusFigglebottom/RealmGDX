@@ -217,6 +217,13 @@ func _check_first_person_helpful(u: Object) -> void:
 		"9. assault 'knocked down me' rewrites to 'knocked me down'")
 	u.check(Svc._first_person_rewrite("You cut down me at Brackenford.") == "You cut me down at Brackenford.",
 		"9. kill 'cut down me' rewrites to 'cut me down'")
+	# 9e. A quirk tic is the speaker's own or none (QA audit: "Fidgets" from most of the town)
+	var c_tic: Dictionary = Ctx.build(s, mags, player, svc.memory(player))
+	c_tic.speaker.quirks = []
+	var none := String(svc.grammar.realise("quirk.tic", c_tic, 7, {"transforms": false}))
+	c_tic.speaker.quirks = ["habit(hum)"]
+	var own := String(svc.grammar.realise("quirk.tic", c_tic, 7, {"transforms": false}))
+	u.check(none == "" and own != "", "9. no quirk, no tic; one who hums has his own", [none, own])
 	# 9d. Negative control: third-party witness Marta talking about the player healing Mags MUST name Mags (3rd person)
 	var heal_ev := 0
 	for id in s.events_since(0, {"kind": "Deed"}, 999):

@@ -9,6 +9,7 @@
     "mother": "the Green Mother",
     "slope": "the deepwood slope"
   },
+  "hook": {"call": "Come and look at this dirt.", "town": {"0": "Somebody pulls {farmer}'s stakes up every night, and stacks them. Neatly! That's what gets me.", "1": "There's a man been measuring the deepwood with a cord. The trees didn't like it. Don't ask me how I know.", "2": "{farmer} says it's a field. The wood-people say it's a wood. I say it's raining, and I went home."}},
   "roles": {
     "farmer": {"label": "the sower"},
     "speaker": {"label": "the one who speaks for the wood"},

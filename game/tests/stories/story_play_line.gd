@@ -29,6 +29,7 @@ var path := ""
 var asked := true                  # its lead has to be asked for (false: it comes of itself on the first evening)
 var save_after := 3
 var live_days := 8
+var last_run: Dictionary = {}      # the run as it stood when the line ended
 var checks := 0
 var fails := 0
 
@@ -105,6 +106,7 @@ func _play() -> void:
 	_gate("P4", bool(r.get("saved", false)), "a quick save and load (F5, F9) in the middle, and the line went on", str(r))
 	var not_named: Array = p.lost.filter(func(x: Dictionary) -> bool: return String(x["missing"]).contains("is due and"))
 	_gate("P10", not stages.is_empty() and not_named.is_empty(), "the goal line names the meeting that is due", str(not_named))
+	last_run = run
 	for c: Array in path_checks(stages):
 		_gate(String(c[0]), bool(c[1]), String(c[2]), c[3])
 	var en: Dictionary = (StoryEngine.line(line_id).get("endings", {}) as Dictionary).get(ending, {})

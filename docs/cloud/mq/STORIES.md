@@ -20,7 +20,8 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    8-18, `noon` 11-14, `dusk` 17.5-21, `night` 21-5, `midnight` 23-2, game hours on the Chronicle's clock). Outside
    them the person is not at the anchor and there is no prompt; the card's When row and the journal say it ("the
    mill, after dark"). Every stage whose words are set at night, dawn, dusk or noon keeps the matching span; waits
-   and clocks count days as before (a clock of 4 days gives four nights).
+   and clocks count days as before (a clock of 4 days gives four nights). `market` is the town's market day (by day, the day
+   the valley's clock keeps: `ValleyClock.is_market_day`): the meeting waits for the next one, and missed it is the one after.
 5. **The first hour** (AUDIT1_ORDERS item 7). For `FIRST_HOUR_MIN` = 2880 game minutes from a slot's first day in
    the stories (one real hour at the default 30-minute day) no lead is offered except a line whose `lead` says
    `"first_hour": true` (only "Your own past"), so nothing of the other lines speaks (no notice, rumour,
@@ -38,7 +39,8 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    (journal note "X is dead. Y stands where they stood.") unless the line's `adapt` says otherwise or the role is
    `no_recast`, in which case the line ends in its `orphan` ending. `town_fallen` (the valley's town ruined or taken),
    `war` / `peace` (with the cast `enemy_realm`), `ruler_changed` (the realm's leader changed) fire the line's
-   `adapt` rule if it has one (`goto` a stage, `end` in an ending, a `note`, `effects`).
+   `adapt` rule if it has one (`goto` a stage, `end` in an ending, a `note`, `effects`; `not_at`: stages from which the
+   `goto` or `end` is not taken, only told).
 8. **Endings change the world** for good: shared `marks` (`"<line>.ending"` is set automatically), the town's mood
    term (TownPressure "story", within +-30), the market's price term (+-25%), songs sung at the Flagon's porch,
    and the Chronicle (deeds, a death, trait nudges, R's plot desk).
@@ -178,6 +180,13 @@ palisade; the chief's staff, a rival claimant and the chief's hard hunter; an ol
 barefoot dreamer and a hungry camp; the Flint Ring and the Knife at the trading ground; the wood against the axe and
 the first fields; the name you had before the clan took you in. Shells for coin, the long hearth for the Flagon,
 the fish weir for the mill, the drying racks for the granary.
+
+## How a line comes to him in ordinary play
+
+Every line but the first evening's has a `hook` (the validator refuses one without): `{call, town: [2 or 3], told?}`. From the day somebody
+asks for him, a townsman has a word about the trouble in his own talk (`town`, one a day, `StoryEngine.town_line`), and the one
+who asks calls out the first time he comes within 11 m (`call`; `told`: nobody says it, it is only told). Leads come at least
+`LEAD_GAP_DAYS` apart, so the hooks do.
 
 ## A week later, and a year later
 

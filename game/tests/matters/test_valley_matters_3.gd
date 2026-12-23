@@ -328,7 +328,7 @@ func _run_three() -> void:
 	var then := await _until(func() -> bool: return String(vm.state()["runner"]) != "", 60.0)
 	(camp.slot_state(slot))["word"] = {"text": "Another.", "since": int(v.session.chronicle.call(&"get_tick"))}
 	await _until(func() -> bool: return String(vm.state()["runner"]) == "", 5.0)
-	var stood_back := String(vm.state()["runner"]) == "" and not t.next_news(slot).is_empty()
+	var goes_on := String(vm.state()["runner"]) != "" and ValleyMatters.runner_out(v)      # what the war's man waits for (WarMessenger.frame)
 	(camp.slot_state(slot)).erase("word")
-	_ok("VM28", not ran and then and stood_back, "one runner at a time: the realm's goes first, the town's keeps his word for later", [ran, then, stood_back])
+	_ok("VM28", not ran and then and goes_on, "one runner at a time: the realm's goes first; one of the town's who is on his way already finishes, and the realm's waits", [ran, then, goes_on])
 	await LJ.finish(self, j)

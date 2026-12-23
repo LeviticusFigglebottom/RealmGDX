@@ -198,11 +198,13 @@ func card_spec() -> Dictionary:
 		for o: Dictionary in wait_options(now):
 			if String(o["id"]) == "wait_hour" or String(o["id"]) == "wait_dusk":
 				choices.append(_wait_choice(o, true))
+		choices.append_array(_meeting_choice(now))
 	else:
 		title = word("wait_title")
 		body = word("wait_body")
 		for o: Dictionary in wait_options(now):
 			choices.append(_wait_choice(o, false))
+		choices.append_array(_meeting_choice(now))
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": title, "subtitle": "", "body": body, "facts": facts, "choices": choices}
 
@@ -210,6 +212,15 @@ func card_spec() -> Dictionary:
 func _wait_choice(o: Dictionary, inn: bool) -> Dictionary:
 	var key := String(o["id"]) + ("_inn" if inn else "")
 	return {"id": String(o["id"]), "text": word(key, {"until": String(o["until"])}), "enabled": true, "minutes": int(o["minutes"])}
+
+
+## Cloud MQ (QA ROWS_5: fourteen waits of an hour for a meeting after dark): one wait until the next meeting of a great line he
+## has agreed to is held, when that is within MAX_WAIT_MIN. [] when none is.
+func _meeting_choice(now: int) -> Array:
+	var m := ValleyStories.next_meeting_in(host)
+	if m.is_empty() or int(m["minutes"]) > MAX_WAIT_MIN:
+		return []
+	return [{"id": "wait_meeting", "text": word("wait_meeting", {"who": String(m["who"]), "until": clock_text(now + int(m["minutes"]))}), "enabled": true, "minutes": int(m["minutes"])}]
 
 
 func _present() -> void:
@@ -253,14 +264,17 @@ func wait(minutes: int) -> Dictionary:
 		_toast(why)
 		return {"ok": false, "error": why}
 	var m := clampi(minutes, 0, MAX_WAIT_MIN)
-	var res := ValleyOrientation.pass_minutes(host, m)
+	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(m))
+	res["id"] = "wait"
+	return res
+
+
+func _waited(m: int) -> void:
 	var now := ValleyOrientation.visible_minute(host)
 	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))
 	var hud: Variant = host.get(&"hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"refresh") and host.has_method(&"current_camera_label"):
 		(hud as Object).call(&"refresh", _session(), host.get(&"world"), host.call(&"current_camera_label"), bool(host.get("_in_dungeon")))
-	res["id"] = "wait"
-	return res
 
 
 func _on_dismissed() -> void:

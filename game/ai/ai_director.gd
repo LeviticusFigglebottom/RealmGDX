@@ -284,6 +284,11 @@ func _read_sky_clock() -> Dictionary:
 		var h := float((rig as Object).call(&"get_hour"))
 		if (rig as Object).has_method(&"get_day"):
 			day = int((rig as Object).call(&"get_day"))
+		# The day is the Chronicle's, as the town's shops keep it (TownLife.today). The rig counts only midnights that pass
+		# while its clock runs, so whoever slept the nights through never saw a market day.
+		var ch: Variant = (session as Object).get(&"chronicle") if session is Object and is_instance_valid(session) else null
+		if ch is Object and is_instance_valid(ch):
+			day = ValleyOrientation.visible_minute(valley) / 1440
 		var len_v: Variant = (rig as Object).get(&"day_length_min")      # real minutes a day: the pace walks are timed at
 		return {"minute": h * 60.0, "day": day, "rate": 1440.0 / maxf(float(len_v), 0.01) if len_v != null else 0.0}
 	if rig is Object and is_instance_valid(rig) and (rig as Object).has_method(&"get_rig_telemetry"):
