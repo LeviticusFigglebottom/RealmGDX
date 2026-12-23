@@ -414,7 +414,7 @@ func open_haggle_card(pt: Dictionary, talk: Dictionary = {}, said := "haggle.ope
 	var mid := market_id(pt["rec"])
 	var c := ValleyHaggle.talk_card(sf, slot, t, nm, tradable((pt["stall"] as Dictionary).get("goods", []), pt["rec"]), ValleyHaggle.plain(said), mid)
 	var res := _card.present(_with_material({"title": String(ValleyHaggle.cfg().get("title", "%s")) % nm, "subtitle": place_name(pt["rec"]), "body": c["body"],
-		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}], "choices": c["choices"], "show_hints": true}))
+		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}], "choices": c["choices"], "show_hints": true}))      # theme-lint: ok (a word's key)
 	_sync_modal()
 	return res
 
