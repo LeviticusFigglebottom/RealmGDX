@@ -69,6 +69,7 @@ const BURN_UNLESS := ["heat"]        # a skeleton whose bones were burned does n
 const BONES_REACH_M := 1.0           # Flame landing this near a fallen skeleton burns its bones
 const WEB_SHOT_MIN_M := 3.0          # nearer than this the spider bites instead of spitting
 const WEB_SHOT_COOL_S := 5.0
+const WEB_CATCH_M := 1.0             # it spits at where he stood when it took aim: this far aside, he is not caught
 const WEB_SHOT_SPAN := 3             # the silk a spit lays: a small sheet at the quarry's feet (MatterSim mon_web)
 const DROP_MIN_M := 2.0              # a lurking spider whose quarry is already this near simply comes down
 const DROP_WARN_S := 1.2             # it moves on its web this long, seen and heard, before it may let go
@@ -1323,6 +1324,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		reactor = arena.get("reactor", null)
 		rec.ai_steps = 0
 		sensed = true
+	var venom := {}                         # slot -> what it had in its blood before this step (_blow: a bite that misses adds none)
+	for vs: int in ai.debuffs_by_slot:
+		venom[vs] = int((ai.debuffs_by_slot[vs] as Dictionary).get("venom", 0))
+	rec["venom_was"] = venom
 	var res := ai.step_tick(reactor)
 	var wanted := ai.cell_pos + a_off
 	if is_equal_approx(float(rec.pace), 1.0):
@@ -1441,6 +1446,10 @@ func _consume_events(rec: Dictionary, rows: Array, out: Dictionary, reactor: Sim
 				if actor != null and is_instance_valid(actor):
 					var info := _blow(rec, actor, float(ev.get("dmg", 10.0)), bool(ev.get("guard_break", false)))
 					(out.events as Array).append(info)
+					# MonsterAI poisons whoever it bites at: only fangs that went in do (not a dodged bite, a miss or a guard).
+					var bitten: Dictionary = ai.debuffs_by_slot.get(slot, {})
+					if not bitten.is_empty() and not String(info.get("result", "")) in ["hit", "downed", "killed"]:
+						bitten["venom"] = mini(int(bitten.get("venom", 0)), maxi(0, int((rec.get("venom_was", {}) as Dictionary).get(slot, 0)) - 1))
 					out.player_damage_applied = float(out.player_damage_applied) + float(info.get("hp_lost", 0.0))
 			"exploit_matter_web", "exploit_matter_torch_throw", "exploit_matter_fire_breath":
 				_matter_dirty = true
@@ -1988,6 +1997,7 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 		return false
 	_face(rec, (q.actor as RigActor).global_position)
 	rec.special = "web_shot"
+	rec["web_at"] = (q.actor as RigActor).global_position
 	rec.special_slot = int(q.slot)
 	rec.hold_t = _cur_windup(rec)
 	rec.web_cool_t = sim_time + WEB_SHOT_COOL_S
@@ -2034,16 +2044,18 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 			if d > float(atk.get("reach_m", 10.0)) + 1.0:
 				return                           # the quarry got away before the silk flew
 			rec.attack_t = 0.0
+			var aimed: Vector3 = rec.get("web_at", actor.global_position)
+			var caught := Vector2(aimed.x - actor.global_position.x, aimed.z - actor.global_position.z).length() <= WEB_CATCH_M
 			if not ai.actors_by_slot.has(slot):
 				ai.set_actor_slot(slot, world_to_cell(actor.global_position), maxf(actor.hp, 0.0))
 			var deb: Dictionary = ai.debuffs_by_slot.get(slot, {})
-			if not deb.is_empty():
+			if caught and not deb.is_empty():
 				deb["snared"] = maxi(int(deb.get("snared", 0)), 3)   # MonsterAI: a snared quarry takes +35 %
 			var placed := 0
 			var arena: Dictionary = arenas.get(String(rec.arena), {}) if String(rec.arena) != "" else {}
 			if not arena.is_empty():
-				# The silk is live matter where the spider's lair has it: a small sheet at the quarry's feet.
-				var lc := world_to_cell(actor.global_position) - Vector3(arena.origin as Vector3i)
+				# The silk is live matter where the spider's lair has it: a small sheet where it was aimed.
+				var lc := world_to_cell(aimed) - Vector3(arena.origin as Vector3i)
 				var c := Vector3i(roundi(lc.x), roundi(lc.y), roundi(lc.z))
 				if c.x >= 0 and c.y >= 0 and c.z >= 0 and c.x < ARENA_SIZE.x and c.y < ARENA_SIZE.y and c.z < ARENA_SIZE.z:
 					placed = (arena.reactor as SimReactor).spin_spider_web(c, WEB_SHOT_SPAN, 3, ai.blame_slot)
@@ -2051,7 +2063,7 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 			matter_events.append({"kind": "web_shot", "species": String(rec.species), "occupant_id": String(rec.id),
 				"slot": slot, "placed": placed, "blame_slot": ai.blame_slot, "room_id": String(rec.arena)})
 			_matter_dirty = true
-			_say("web_shot", "The spider spits a rope of silk. It clings to your legs.")
+			_say("web_shot" if caught else "web_missed", "The spider spits a rope of silk. It clings to your legs." if caught else "The spider spits a rope of silk. It strikes the floor beside you.")
 
 
 ## It lets go of the ceiling and lands beside the place where its quarry stood when it did.

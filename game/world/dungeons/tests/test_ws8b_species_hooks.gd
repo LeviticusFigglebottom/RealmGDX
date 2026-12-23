@@ -213,6 +213,41 @@ func _run() -> void:
 		b4b.free()
 	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
 
+	# ---------------------------------------------------------------- S5b a bite and a spit that miss do nothing
+	for what: String in ["bite", "spit"]:
+		var bm := Rig.bestiary(holder, main)
+		var sm: Dictionary = Rig.first(bm, "giant_spider")
+		Rig.freeze_others(bm, [String(sm.id)])
+		sm.lurk = false
+		sm.web_cool_t = 1e9 if what == "bite" else 0.0
+		var by := bm.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sm.cell), 0.9 if what == "bite" else 4.0, 1.8 if what == "bite" else 8.0, 1.3 if what == "bite" else 5.0)))
+		hero.global_position = by
+		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
+		var hm := hero.hp
+		var tried := false
+		var snare := 0
+		for _i in 60:
+			bm.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+			var on := String(sm.special) == "web_shot" if what == "spit" else (sm.ai as MonsterAI).state == &"telegraph"
+			if on and not tried:
+				tried = true
+				var from := (by - bm.cell_to_world(sm.cell)) * Vector3(1, 0, 1)
+				hero.global_position = by + (from.normalized() * 2.5 if what == "bite" else from.normalized().rotated(Vector3.UP, PI / 2.0) * 1.5)
+			elif tried and not on:
+				break
+		for _i in 8 if what == "bite" else 1:
+			sm.hold_t = 1e9 if what == "bite" else float(sm.hold_t)
+			bm.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+		for deb: Dictionary in (sm.ai as MonsterAI).debuffs_by_slot.values():
+			snare = maxi(snare, maxi(int(deb.get("snared", 0)), int(deb.get("venom", 0))))
+		_ok("S5b", tried and snare == 0 and hero.hp >= hm, "A %s he stepped away from leaves no venom and no snare" % what,
+			"tried %s, health %.1f to %.1f, steps left of venom or snare %d" % [tried, hm, hero.hp, snare])
+		bm.prepare_for_teardown()
+		holder.remove_child(bm)
+		bm.free()
+
 	# ---------------------------------------------------------------- S5 the spider's web-spit
 	var b5 := Rig.bestiary(holder, main)
 	var sp5: Dictionary = Rig.first(b5, "giant_spider")

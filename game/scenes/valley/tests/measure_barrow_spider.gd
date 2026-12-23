@@ -45,6 +45,7 @@ func _spot(want: float) -> Vector3:
 
 
 func _fresh(me: Vector3, lurk: bool, cell: Vector3) -> void:
+	await _phys(30)                       # (a guard let go under a blow stays up: a fault of its own, 2026-12-23)
 	a.command(&"block", {"on": false})
 	a.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
 	lv._downed_t = -1.0
@@ -179,7 +180,8 @@ func _silk(what: String) -> void:
 			a.command(&"move", {"dir": _off().rotated(Vector3.UP, PI / 2.0), "sprint": false})
 		spat = wind >= 0.0 and String(g.special) == ""
 	await _phys(3)
-	print("  [SILK] %s: wind-up at %.2f s, spat %s at %.2f; he had gone %.1f m; snared: %s; said: %s" % [what, wind, spat, t, a.global_position.distance_to(from), (g.ai as MonsterAI).debuffs_by_slot, " / ".join(said)])
+	var bad := (g.ai as MonsterAI).debuffs_by_slot.values().map(func(d: Dictionary) -> int: return int(d.get("snared", 0)))
+	print("  [SILK] %s: wind-up at %.2f s, spat %s at %.2f; he had gone %.1f m; snared for %s steps; said: %s" % [what, wind, spat, t, a.global_position.distance_to(from), bad, " / ".join(said)])
 
 
 func _run() -> void:
