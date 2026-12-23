@@ -7,7 +7,7 @@ in `ValleyRankVerbs` (PLYR `rank_verbs`, key `regard`, optional in old saves).
 | Regard | When |
 | --- | --- |
 | nobody | no rank and little standing, or a wanted man under his hood. The town greets him as before |
-| born | New Journey took up the life of somebody of this place, without a rank |
+| born | New Journey took up the life of somebody of this place, without a rank (a merchant, a farmer). A noble begins as Elder, the ruler as Councillor, a guard or a soldier as Sworn |
 | known | Initiate, or no rank and a standing of 50 |
 | sworn, warden, elder, councillor | the rank, while the standing holds it |
 | ruler | the realm's own ruler, in his realm |
@@ -17,7 +17,8 @@ in `ValleyRankVerbs` (PLYR `rank_verbs`, key `regard`, optional in old saves).
 **How they speak.** The opening line of a talk and a word in passing are picked by regard and by who speaks (common, trader, guard, child,
 old). Somebody whose own opinion is -20 or lower speaks as he pleases, whatever the rank. Six lines a pool, through `LineMemory`; when a
 pool is spent for the day the grammar's greeting serves. Family, open enemies and a guard come to arrest are greeted as before. After a
-rise, a fall or a recovery the first adult spoken to says so, once. The grammar's own forms of address know the title too.
+rise, a fall or a recovery the first adult spoken to says so, once. The grammar's own forms of address know
+the title too, and that a life taken up here is no newcomer's: nobody asks who he is, no lord calls him commoner (QA, 04:20).
 
 **What they ask** (one a talk, two a day, never in the first hour, never of a wanted or fallen man). Yes and no are both in the menu; a no
 costs some of the asker's good opinion, a yes earns some.
@@ -36,6 +37,7 @@ dues. K's REQUISITION button is gone; the op itself now gives the real loaf, onc
 are each told once, on the day's turn (never two within three days).
 
 **Test.** `game/tests/life/test_life_regard.gd` (RG0 to RG16). Standing, the warrant and one man's dislike are set by code; the rest is played.
+`test_life_regard_station.gd` (RS1 to RS7): four journeys begun as a ruler, a noble, a guard and a merchant of the place.
 
 **Not here.** The Flagon's inside (its people have their own greetings; only the room's price and Marta's word follow rank). Lobbying for a
 motion is for the player's own, since nobody else puts one yet. Children never tell the news. Hamlets' people do not read regard.
@@ -48,4 +50,5 @@ motion is for the player's own, since nobody else puts one yet. Children never t
 5. The hall's card for a fallen member (standing below the rank's).
 6. The Flagon's door after 18:00 as a Warden: the line about the price.
 7. Page K, factions, after "Ask for a higher rank": the hall's words wrap inside the page.
-8. The notice of a fall, the morning after standing drops.
+8. A journey begun as a noble ("Rule a Realm"): Ser Aldric's and Lyra's first words.
+9. The notice of a fall, the morning after standing drops.

@@ -107,8 +107,7 @@
     "Are you busy? You look busy. You don't look very busy.",
     "I can say your whole name. Do you want to hear?"
    ],
-   "sour": "@low",
-   "trader": "@@known"
+   "sour": "@low"
   },
   "sworn": {
    "common": [
