@@ -1,6 +1,6 @@
-# Result 1223_124338_weapons-batch4b (part, 13:12 UTC)
+# Result 1223_124338_weapons-batch4b (final)
 - branch: claude/pc-one-batch4 @ cef96a0f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 5 pass, 2 red; SCRIPT ERROR 0
+- 5 pass, 3 red; SCRIPT ERROR 0
 
 **test_db_boss_duels: only DD1, the known old red:** ["barrow_king/dodge:fell boss 32%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
 On 6578bc11 five fights were lost (1223_095739_netflask).
@@ -16,6 +16,7 @@ On 6578bc11 five fights were lost (1223_095739_netflask).
 | test_saddle_fight | --fixed-fps 60 | PASS | 32 | 0.3 | 0 | - | cef96a0f |
 | test_n_water_e2e | - | RED (exit 1) | 322 | 3.6 | 0 | 366 | cef96a0f |
 | test_strike_window | --fixed-fps 60 | PASS | 305 | 3.0 | 0 | 122 | cef96a0f |
+| test_valley_saddle | - | RED (exit 1) | 259 | 3.5 | 0 | 366 | cef96a0f |
 
 test_db_boss_duels, the failing lines:
 ```
@@ -34,4 +35,8 @@ test_n_water_e2e, the failing lines:
 N_WATER_E2E_SUMMARY: passed=54 failed=6
 ```
 
-To come: test_valley_saddle
+test_valley_saddle, the failing lines:
+```
+  [FAIL] FIND :: up in the riding saddle the attack key is refused and he is told of the war saddle
+VALLEY_SADDLE_SUMMARY: passed=54 failed=1
+```
