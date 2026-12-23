@@ -263,6 +263,7 @@ func _visit(b: Dictionary) -> void:
 
 ## A night at the city's inn: buy its bed (the one rest) and wake at first light.
 func _sleep_at(inn: Dictionary) -> bool:
+	await D.to_dusk()
 	await D.go_to(inn)
 	await D.press(&"interact")
 	var slept := false

@@ -175,6 +175,7 @@ func _legs(tl: TownLife, v: LivingValley) -> Array:
 
 
 func _sleep_at_inn(v: LivingValley, inn: Dictionary) -> bool:
+	await D.to_dusk()
 	var t0 := TownLife.now_min(v)
 	await D.go_to(inn)
 	await D.press(&"interact")
