@@ -8,7 +8,7 @@ ok   saved again and loaded: (the same)
 ```
 The red of 073d6f85 to d934385a is gone: 0 cells outside the stair's box, 8 of 8 steps, and every other change of an old journey's ground is one of the seven named squares.
 
-## Every run on 9c2107a4 (01:05 UTC, 9 of 16; a plant must be red)
+## Every run on 9c2107a4 (01:08 UTC, 10 of 16; a plant must be red)
 | run | verdict | seconds | what is red |
 |---|---|---|---|
 | test_barrow_mouth | PASS | 361 |  |
@@ -20,5 +20,6 @@ The red of 073d6f85 to d934385a is gone: 0 cells outside the stair's box, 8 of 8
 | test_home_land, plant=cell | caught, then stopped to free the slot | 570 | FAIL the old save: its own ground but for the places repaired since: 7 of 7 named squares changed, others changed: []; the stair: 288 cells cut in [P: (-15.5, 136.0), S: (3.0, 6.0)], 1 changed outside it [(-16.375, 136.125)], 8 of |
 | test_home_land | PASS | 1361 |  |
 | test_way_back | PASS | 1142 |  |
+| test_vault_journey | PASS | 350 |  |
 
 SCRIPT ERROR 0
