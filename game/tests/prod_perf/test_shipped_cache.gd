@@ -135,6 +135,9 @@ func _room_gate(cfg: DungeonSceneConfig) -> void:
 		return FileAccess.get_file_as_string(p) + ("\nconst PLANTED := 1\n" if p.ends_with("dungeon_inn.gd") else ""))
 	var said: String = RoomMarkT.mark_of(func(p: String) -> String:
 		return FileAccess.get_file_as_string(p) + ("\n# only a word\n" if p.ends_with("dungeon_inn.gd") else ""))
+	var cut: String = RoomMarkT.mark_of(func(p: String) -> String:
+		return FileAccess.get_file_as_string(p) + ("\nint planted = 1;\n" if p.ends_with(".cpp") else ""))
+	var ends: String = RoomMarkT.mark_of(func(p: String) -> String: return FileAccess.get_file_as_string(p).replace("\r", "").replace("\n", "\r\n"))
 	var plan := cfg.build_dungeon_plan()
 	var id: String = DungeonT._ship_identity(cfg)
 	var path := OS.get_user_data_dir().path_join("planted_room.bin")
@@ -146,8 +149,8 @@ func _room_gate(cfg: DungeonSceneConfig) -> void:
 		DungeonT._write_volume(path, key, data.size(), data.compress(FileAccess.COMPRESSION_ZSTD), {})
 		took[key] = DungeonT._read_volume(path, id, DungeonBuilder.new(plan), plan)
 	DirAccess.remove_absolute(path)
-	_gate("SC08", took.values() == [true, false, false] and planted != now and said == now, "a room of another generator is refused",
-		"taken %s; one line more in dungeon_inn.gd gives %s, a comment more %s" % [took.values(), planted, said])
+	_gate("SC08", took.values() == [true, false, false] and planted != now and said == now and cut != now and ends == now, "a room of another generator is refused",
+		"taken %s; one line more in dungeon_inn.gd gives %s, a comment more %s; one more in the voxel library %s, other line endings %s (%d library files)" % [took.values(), planted, said, cut, ends, RoomMarkT.library_files().size()])
 
 
 ## SC05: copies the generators' data folders to user://, changes one structure and one biome file as a mod would,

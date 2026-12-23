@@ -1,6 +1,6 @@
 extends RefCounted
-## Which generator made a kept room (the inn's volume, scenes/dungeon/dungeon.gd): the mark of the scripts that lay it out. It is
-## part of the shipped file's name and of its head, and of the key of the player's own kept copy, so a room of another
+## Which generator made a kept room (the inn's volume, scenes/dungeon/dungeon.gd): the mark of the scripts that lay it out and of
+## the voxel library's own sources (gdx/src), which cut it. It is part of the shipped file's name and of its head, and of the key of the player's own kept copy, so a room of another
 ## generator is refused and the room is built.
 ##
 ## MARK is written down, because an exported game carries no sources to read. of_sources() reads them where they are (the
@@ -11,16 +11,19 @@ extends RefCounted
 
 const MARK := "none"
 const FIRST := "res://world/dungeon_builder.gd"
+const LIBRARY := "../gdx/src"           # from the game's folder
 
 static var _found := ""
+static var _asked := false
 static var _lock := Mutex.new()
 
 
 ## The mark of the sources as they lie here, or "" where they cannot be read (an exported game).
 static func of_sources() -> String:
 	_lock.lock()
-	if _found == "":
-		_found = mark_of(func(p: String) -> String: return FileAccess.get_file_as_string(p) if FileAccess.file_exists(p) else "")
+	if not _asked:
+		_asked = true
+		_found = mark_of(read_file)
 	var out := _found
 	_lock.unlock()
 	return out
@@ -32,8 +35,26 @@ static func current() -> bool:
 	return now == "" or now == MARK
 
 
+static func read_file(p: String) -> String:
+	return FileAccess.get_file_as_string(p) if FileAccess.file_exists(p) else ""
+
+
+## Every source of the voxel library, by its whole path, sorted.
+static func library_files(dir := "") -> PackedStringArray:
+	if dir == "":
+		dir = ProjectSettings.globalize_path("res://").path_join(LIBRARY).simplify_path()
+	var out := PackedStringArray()
+	for f: String in DirAccess.get_files_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray():
+		if f.get_extension() in ["cpp", "h"]:
+			out.append(dir.path_join(f))
+	for d: String in DirAccess.get_directories_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray():
+		out.append_array(library_files(dir.path_join(d)))
+	out.sort()
+	return out
+
+
 ## `read`: path -> text. The builder's script and every script it names, and those they name; comment lines and the kind of
-## line ending do not count.
+## line ending do not count. With them the library's sources, comments and all.
 static func mark_of(read: Callable) -> String:
 	var path_of := {}
 	for c: Dictionary in ProjectSettings.get_global_class_list():
@@ -64,4 +85,10 @@ static func mark_of(read: Callable) -> String:
 	ctx.start(HashingContext.HASH_SHA256)
 	for p: String in names:
 		ctx.update(("%s\n%s\n" % [p, texts[p]]).to_utf8_buffer())
+	var library := library_files()
+	if library.is_empty():
+		return ""
+	var root := ProjectSettings.globalize_path("res://").path_join(LIBRARY).simplify_path()
+	for p: String in library:
+		ctx.update(("%s\n%s\n" % [p.trim_prefix(root), String(read.call(p)).replace("\r", "")]).to_utf8_buffer())
 	return ctx.finish().hex_encode().substr(0, 16)

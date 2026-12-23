@@ -33,7 +33,7 @@ func _run() -> void:
 	RigBake.material()
 	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	for w: Array in WHO:
-		var p := {person_seed = 4100 + checks * 7, role = &"commoner", wealth = &"common", age_band = &"adult"}
+		var p := {person_seed = 4100 + WHO.find(w) * 77, role = &"commoner", wealth = &"common", age_band = &"adult"}
 		p.merge(w[1], true)
 		var rd := NpcAssembler.build_rig_desc(NpcAssembler.look_for(p, {culture = p.culture}))
 		rd["figure_model"] = FigureModel.make(rd, false)
@@ -81,7 +81,7 @@ func _run() -> void:
 		var by_measure := FigureSculpt.new()
 		by_measure.plan(rig.desc)
 		var m: PackedFloat32Array = by_measure.cloth().measures
-		var long := m[2] < -0.6
+		var long := m[2] < _legs(rig)[2].y * 0.8      # it reaches the shins, on a child as on a man
 		var got := _hem(rig, style, w[1], p, m, 1.0)
 		# (the feet of a stride are apart themselves: a robe that reaches them cannot stay as narrow as a tunic)
 		check(got[0] < (1.8 if long else 1.5) and got[1] < (2.0 if long else 1.75), "%s: at a walk the hem is %.2f times as wide as it is cut on the mean, %.2f at most" % [w[0], got[0], got[1]])
@@ -113,9 +113,41 @@ func _run() -> void:
 		check(up < 0.01, "%s: who kneels has the hem on the ground, not standing up round them (%.2f m over the bend)" % [w[0], up])
 		rig.queue_free()
 		await process_frame
+	for k: int in [5, 8, 11, 17, 20, 29, 32]:
+		var rd := NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 4100 + k * 173, lineage_seed = 4100 + k * 173, sex = &"f", role = &"commoner", wealth = &"common", age_band = &"adult", culture = &"hearthfolk"}, {culture = &"hearthfolk"}))
+		rd["figure_model"] = FigureModel.make(rd, false)
+		var rig := VoxelRig.new()
+		rig.build(rd, null, null)
+		root.add_child(rig)
+		await process_frame
+		var out := _hips_out(rig, 1.0)
+		check(out < 0.002, "a dress of the hearthfolk (%d): the thighs do not stand out through it at the hips (%.0f mm)" % [k, out * 1000.0])
+		if k == 8:
+			out = _hips_out(rig, 1.2)
+			check(out > 0.006, "planted, thighs a fifth wider are caught (%.0f mm)" % (out * 1000.0))
+		rig.queue_free()
 	FigureModel.settle()
 	print("SKIRTS: %d checks, %d failed" % [checks, fails])
 	quit(fails)
+
+
+## How far the thighs stand out of the skirt's own surface where the body stands at rest, by direction and height. `wide`: planted.
+func _hips_out(rig: VoxelRig, wide: float) -> float:
+	var hips := (rig.bones[&"hips"] as Node3D).global_transform.affine_inverse()
+	var cloth := {}
+	for v: Vector3 in _arrays(rig)[0]:
+		var key := Vector2i(posmod(roundi(atan2(v.x, v.z) / TAU * 32), 32), floori(v.y / 0.025))
+		cloth[key] = maxf(cloth.get(key, 0.0), Vector2(v.x, v.z).length())
+	var skin := _skin(rig, 1)
+	var worst := -1.0
+	for b: StringName in [&"upper_leg_r", &"upper_leg_l"]:
+		var t := hips * (rig.bones[b] as Node3D).global_transform
+		for v0: Vector3 in skin[b]:
+			var v := t * v0
+			var key := Vector2i(posmod(roundi(atan2(v.x, v.z) / TAU * 32), 32), floori(v.y / 0.025))
+			if v.y < -0.02 and cloth.has(key):
+				worst = maxf(worst, Vector2(v.x, v.z).length() * wide - float(cloth[key]))
+	return worst
 
 
 ## The legs' joints in the hips' space, as the cloth is given them.
@@ -128,7 +160,7 @@ func _legs(rig: VoxelRig) -> PackedVector3Array:
 
 
 ## The legs' own surface, bone by bone, every seventh corner.
-func _skin(rig: VoxelRig) -> Dictionary:
+func _skin(rig: VoxelRig, every := 7) -> Dictionary:
 	var f := FigureSculpt.new()
 	f.plan(rig.desc)
 	f.sculpt()
@@ -137,7 +169,7 @@ func _skin(rig: VoxelRig) -> Dictionary:
 		var a: Array = f.sculptor.call(&"bake", PackedInt32Array([FigureOps.bone_index(b)]), 1, PackedInt32Array(), true)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var keep := PackedVector3Array()
-		for i in range(0, v.size(), 7):
+		for i in range(0, v.size(), every):
 			keep.append(v[i])
 		skin[b] = keep
 	return skin

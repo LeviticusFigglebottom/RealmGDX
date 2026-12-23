@@ -92,6 +92,8 @@ func _legs() -> void:
 	var bare := not has(&"boot")
 	var bare_shin: bool = kind in ["kilt", "wrap_skirt"] or s.get("bare_legs", false) or (kind == "dress" and not has(&"trous"))
 	var r := minf(limb, 0.96) if bare_shin else limb        # (a bare knee must stay inside its own skirt)
+	# under a skirt cut close over the hips the thigh's head stays within it: its dark hose stood out through a light one
+	var in_skirt := 3.62 * kw - 0.45 if kind in ["dress", "robe", "wrap_skirt"] else 99.0
 	for side: int in [-1, 1]:
 		var b := "_r" if side < 0 else "_l"
 		var up := StringName("upper_leg" + b)
@@ -100,7 +102,7 @@ func _legs() -> void:
 		var x := (s.joints[up] as Vector3).x
 		var tm := m(&"trous")
 		var leg := {shade = 0.1}
-		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r, 1.74 * r], [ty + 0.9, x * 0.8, -0.1, 1.6 * r, 1.8 * r]], leg)
+		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, minf(1.55 * r, in_skirt - absf(x) * 0.94), 1.74 * r], [ty + 0.9, x * 0.8, -0.1, minf(1.6 * r, in_skirt - absf(x) * 0.8), 1.8 * r]], leg)
 		var sm := m(&"skin") if bare_shin else tm
 		var shin := {shade = 0.1} if bare_shin else leg
 		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee + 0.3, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.75, x, 0.02, 0.9 * r, 1.0 * r]], shin)

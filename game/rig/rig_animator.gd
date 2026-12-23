@@ -641,7 +641,7 @@ static func cross_legged() -> Dictionary:
 		for side: int in [-1, 1]:
 			var k := "_r" if side < 0 else "_l"
 			var thigh := Vector3(0.78 * side, 0.1, 0.62).normalized()
-			var shin := Vector3(-0.97 * side, -0.2, 0.12 if side < 0 else 0.3).normalized()      # one before the other
+			var shin := Vector3(-0.97 * side, -0.13, 0.12 if side < 0 else 0.3).normalized()      # one before the other
 			var hinge := thigh.cross(shin).normalized()
 			var up := Basis(hinge, -thigh, hinge.cross(-thigh))
 			var low := Basis(hinge, -shin, hinge.cross(-shin))
