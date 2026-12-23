@@ -94,14 +94,19 @@ func _held_right(day: ValleyCourtDay) -> bool:
 
 
 ## Does the town's clock move on by itself within twenty seconds of real frames?
-func _clock_runs(_v: LivingValley, ct: ValleyCourt) -> bool:
-	var from := ct._tick()
+## (The clock the player sees. The Chronicle's own tick stands until its next hour, whoever sits.)
+func _clock_runs(v: LivingValley) -> bool:
+	var from := _minute(v)
 	var until := Time.get_ticks_msec() + 20000
 	while Time.get_ticks_msec() < until:
 		await process_frame
-		if ct._tick() > from:
+		if _minute(v) >= from + 1.0:
 			return true
 	return false
+
+
+func _minute(v: LivingValley) -> float:
+	return v.atmosphere_rig.get_hour() * 60.0
 
 
 func _first_case(ct: ValleyCourt) -> Dictionary:
@@ -173,13 +178,13 @@ func _with_a_seat(v: LivingValley) -> void:
 	_reload(v)
 	await _pump(day, 0.3)
 	_gate("D3", day.step() == "sitting" and day._there.size() == day._everyone().size() and _held_right(day), "loaded while they stand: they stand", "%s, %d there" % [day.step(), day._there.size()])
-	var t0 := ct._tick()
-	var ran := await _clock_runs(v, ct)
+	var t0 := _minute(v)
+	var ran := await _clock_runs(v)
 	var still := day.step()
 	v.process_mode = Node.PROCESS_MODE_DISABLED
-	var held := await _clock_runs(v, ct)
+	var held := await _clock_runs(v)
 	v.process_mode = Node.PROCESS_MODE_INHERIT
-	_gate("D11", ran and still == "sitting", "the town's clock runs on while the bench sits", "%d minutes, %s" % [ct._tick() - t0, still])
+	_gate("D11", ran and still == "sitting", "the town's clock runs on while the bench sits", "%.1f minutes, %s" % [_minute(v) - t0, still])
 	_gate("D11", not held, "planted, a valley that stands still is caught")
 	var bench: Dictionary = day._bench()
 	await _stand(v, (bench["use"] as Vector3) + Vector3(0.0, 0.0, 0.4), bench["pos"])
@@ -187,9 +192,10 @@ func _with_a_seat(v: LivingValley) -> void:
 	await _frames(2)
 	_gate("D2", opened and _card_ids(v).has("v_acquit"), "when both have spoken the case's card opens by itself", str(_card_ids(v)))
 	var t1 := ct._tick()
+	var m1 := _minute(v)
 	_click(v, "v_acquit")
 	await _frames(2)
-	_gate("D11", ct._tick() - t1 <= 2, "the verdict takes no time out of the day: no jump of the clock", "%d minutes" % (ct._tick() - t1))
+	_gate("D11", ct._tick() - t1 <= 2 and absf(_minute(v) - m1) <= 2.0, "the verdict takes no time out of the day: no jump of the clock", "%d minutes, %.1f by the sun" % [ct._tick() - t1, _minute(v) - m1])
 	_click(v, "ok")
 	await _pump(day, 6.0)
 	_gate("D2", day.step() == "verdict" and day._as.now.outcome == "free", "the verdict is seen", day.step())
