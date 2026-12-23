@@ -1,6 +1,24 @@
 # STATUS PR
 
-**2026-12-23, 10:00 UTC: a new session has taken lane PR over.** The one before stopped about 07:30. I read its branches as the state, build the toolchain, finish the suites on `claude/cloud-pr-next`, then join the parts in work. What follows below was written at 07:50.
+**2026-12-23, 11:20 UTC (a new session holds the lane since 10:00).**
+
+**`claude/cloud-pr-whole` `155fe408a` = `cloud-pr-next` + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, errand, household. NOT READY: do not take it yet.** `cloud-pr-next` 7af02f757 stands; its named suites were not finished by the last session and are being run on the joined tree instead.
+
+| On the joined tree | State |
+| --- | --- |
+| Same seed and deeds, same history, 1 and 8 threads, across a save | 24 of 24; planted fault caught. A fourth seed was added: of 18 saves only 2 fell in a war of the players' own |
+| `feast.sh`, `lairs.sh` | green; longest famine in the Dark Age test 368 days |
+| Goldens | free_cities blessed (1 and 3 files), for `world.resource_richness` 1.3; without that row all 24 are as before |
+| **Soak, 6 presets, 10 seeds, 300 years, all probes** | **3 of 6 within every band.** Each part alone held. dark_age and daggerfall_classic: too many prices at the ceiling up to year 10 in 2 seeds of 10 (one is allowed). free_cities and daggerfall_classic: a small fire moves the realm map at year 100. Cause sought on seeds not used before; no band is changed |
+| Green so far | town_feast, watch_and_century, world_opening |
+| Red, the test's own fault, mended, to run again | household_service HS04, living_den LD02 and LD09, errand_can_be_done ED01 |
+| Killed for memory, no verdict | first_evening |
+
+**In work:** a relative or creditor greets him (G023, `cloud-pr-kin`); fallen rulers are remembered (S07, `cloud-pr-memory`); take over anyone (V15, `cloud-pr-anyone`). **SP:** the events gauge runs on the joined tree now (plots, coups, longest famine), the breadth gauge after it.
+
+**Dens, measured (6 seeds a preset):** 51 % of towns have one in the Dark Age, 6 % in The Old Empire, and about half of those are raided within a year. The largest town had one in 1 of 72 samples: a strong watch hunts it down. So a player who lives there seldom meets a raid.
+
+What follows was written at 07:50.
 
 **2026-12-23, 07:50 UTC.**
 
