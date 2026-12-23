@@ -532,6 +532,9 @@ def _rime_clips(k, D):
     # ---- the false stroke: up goes the arm, a crack runs down it, and it breaks; what is left of it comes round low
     f1, f2 = "sway_fore_r1", "sway_fore_r2"
     lie = lambda c, **q: S(**dict(high, right=(-15.5, 54.6, -2), crack=c, **q))      # noqa: E731
+    # and one sees it in its outline: the arm does not stand up over it, it reaches out aside and the whole block hangs after it
+    apart = dict(high, trunk=(-1, 27, -1), lean=(-4, -10, 9), brow=(-4, 0, -2), head=(-6, 8, -5), left=(25, 5.2, 7), pole_r=(-.4, .6, -.6))
+    lie = lambda c, **q: S(**dict(apart, right=(-30, 52.5, -2), crack=c, **q))      # noqa: E731
     fell = lambda w, y1, y2, a=0, **q: dict({f1: (w, (-27, y1, -3), (4, 30, -86 - a)), f2: (w, (-34, y2, 9), (10, -30, -94 - a)), "sway_splinter1": (w, (-20, max(1.0, y1 - 1), 9), (0, 30, -84)), "sway_splinter2": (w, (-15, max(1.0, y1 - 1), 15), (0, -40, -80))}, **q)      # noqa: E731
     stump = dict(brow=(-4, 0, 0), flat_r=(0,), flat_l=(1,), crack=(1, 1, 1))
     low = S(free=fell(1, 2.0, 2.2), trunk=(1, 25, 3), tip=(0, -2, 1), lean=(20, -34, -4), head=(-14, 24, 0), left=(20, 5.2, 8), right=(-50, 24, -8), pole_r=(-.2, .2, -1), **stump)
@@ -548,7 +551,7 @@ def _rime_clips(k, D):
     off = S(free=gone(0), trunk=(2.5, 24.6, 3), lean=(14, -4, 13), brow=(2, 0, 0), head=(4, -4, 6), **rest_)
     E = .62
     L_ = E + (1 - E) * LAND
-    D.keys("feint", [s0, (.14, S(**side)), (.25, lie((0, 0, 0))), (.28, lie((0, 0, 1))), (.31, lie((0, 1, 1))), (.34, lie((1, 1, 1))), (.40, lie((1, 1, 1))),
+    D.keys("feint", [s0, (.14, S(**dict(side, lean=(-5, -8, -2), right=(-37.2, 36.8, 4.5)))), (.25, lie((0, 0, 0))), (.28, lie((0, 0, 1))), (.31, lie((0, 1, 1))), (.34, lie((1, 1, 1))), (.40, lie((1, 1, 1))),
                      (.47, S(free=fell(.7, 14, 12, 30), **dict(high, trunk=(1, 26, 1), lean=(4, -16, -6), right=(-36, 44, -8), pole_r=(-.6, -.3, -.8), crack=(1, 1, 1)))), (.54, low), (.57, low), (E, low1), (L_, swept), (L_ + .03, over), (L_ + .075, flies), (.965, down_), (1, off)], 2.6, near_enough=.6)
     k.extra["feint"] = {"turn": .40, "end": E}
     _mend(k, D, off, gone(0), rest_, end)

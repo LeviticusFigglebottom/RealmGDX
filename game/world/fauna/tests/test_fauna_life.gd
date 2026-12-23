@@ -161,7 +161,8 @@ func _warmth() -> void:
 		for j in range(0, pl.n, 7):
 			for i in range(0, pl.n, 7):
 				off = maxf(off, absf(w.at(Vector2(pl._gx(i), pl._gx(j))) - pl.g_t[j * pl.n + i]))
-		_ok(off < 0.05, "%s: the warmth is the planner's own, %.3f C off at most" % [climate, off])
+		# (the planner levels the hamlets' ground after it has drawn up its table: 2.6 m there is a tenth of a degree)
+		_ok(off < 0.2, "%s: the warmth is the planner's own, %.3f C off at most" % [climate, off])
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(4, &"temperate_meadow", false)
 		var d := RegionDesign.new()
