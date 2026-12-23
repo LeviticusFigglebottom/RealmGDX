@@ -1,4 +1,4 @@
-# Result 1223_105754_look-batch2b (partial, 14:15 UTC, by GT5; 5 of 18)
+# Result 1223_105754_look-batch2b (partial, 14:15 UTC, by GT5; 6 of 18)
 - taken by GT5, 2026-12-23 10:59 UTC
 - branch: claude/pc-one-batch2 @ 9f1d60db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,5 +9,6 @@
 | test_settlement_looks | PASS | 69 | 1.9 | 0 | 0 |
 | test_shots_fly_through | PASS | 112 | 2.8 | 0 | 0 |
 | test_voxel_threads | PASS | 1 | 0.0 | 0 | 0 |
+| test_muted_music | PASS | 1 | 0.0 | 0 | 1 |
 
-Still to come: test_valley_site_dungeon_mount, test_muted_music, test_herds_unseen, test_biome_fauna, test_settlement_actors, test_stealth_gather_integrated, test_wild_keep_out, test_wildlife_ecology_integrated, test_horse_ride, test_out_of_the_water, test_nature, test_settlement_reasons, test_walk_smooth
+Still to come: test_valley_site_dungeon_mount, test_herds_unseen, test_biome_fauna, test_settlement_actors, test_stealth_gather_integrated, test_wild_keep_out, test_wildlife_ecology_integrated, test_horse_ride, test_out_of_the_water, test_nature, test_settlement_reasons, test_walk_smooth
