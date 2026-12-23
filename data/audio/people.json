@@ -576,6 +576,9 @@
  "works": {
   "doc": "Work behind a wall, where no hand is drawn: while somebody is at work there by the day's plan. cue, strokes in one bout, seconds between strokes, seconds between bouts (from, to). A well is worked by whoever stands at it.",
   "near_m": 40.0,
+  "indoors": {
+   "baking": "bakery"
+  },
   "smithy": [
    "pe_tool_anvil",
    [
@@ -892,6 +895,10 @@
    "db": -10
   },
   "inn": {
+   "zones": [
+    "inn_bar",
+    "inn_tables"
+   ],
    "from": 17,
    "until": 23,
    "min": 2,
@@ -936,9 +943,9 @@
   "home": [
    "chapel",
    "church",
-   "shrine",
-   "tavern",
-   "notice_board"
+   "wayside_shrine",
+   "market_cross",
+   "tavern"
   ],
   "size_by_tier": {
    "farmstead": "",

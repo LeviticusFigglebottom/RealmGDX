@@ -570,8 +570,8 @@ func _feet(dt: float) -> void:
 static func pose_of(a: Object) -> String:
 	var kind := String(a.get(&"pose_kind")) if a.get(&"pose_kind") != null else ""
 	if a.get(&"phase") == ValleyResidents.PH_WALK:
-		var act: Dictionary = a.get(&"act")
-		return "hoe" if act.has("rows") and not bool(a.get(&"cycle_main")) and String(a.get(&"held_r")) == "hoe" else ""
+		var act: Variant = a.get(&"act")               # (a townsman of the country has none)
+		return "hoe" if act is Dictionary and (act as Dictionary).has("rows") and not bool(a.get(&"cycle_main")) and String(a.get(&"held_r")) == "hoe" else ""
 	return kind if a.get(&"talk_look") == null or is_nan(float(a.get(&"talk_look"))) else ""
 
 

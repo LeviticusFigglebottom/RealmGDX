@@ -28,6 +28,7 @@ var curfew := false
 var load := {"weight": "common", "gear": ""}
 var near_m := 26.0
 var wide_m := 55.0
+var inn_zones: Array = []
 var _in: Dictionary = {}              # agent id -> was indoors
 var _bell: Dictionary = {}            # town id -> [size, Vector3]
 var _slow := 0
@@ -36,6 +37,7 @@ var _slow := 0
 ## `every` fourth call also reads what changes slowly (towns, hosts, events).
 func read(lv: Node, f: SoundFacts, cfg: Dictionary) -> void:
 	var cr: Dictionary = cfg.get("crowd", {})
+	inn_zones = (cr.get("inn", {}) as Dictionary).get("zones", [])
 	near_m = float(cr.get("near_m", near_m))
 	wide_m = float(cr.get("wide_m", wide_m))
 	doors.clear()
@@ -77,8 +79,8 @@ func _read_folk(res: Object, crowd: SettlementCrowd, f: SoundFacts) -> void:
 			if a.phase == ValleyResidents.PH_AWAY:
 				continue
 			_one(a, a.phase == ValleyResidents.PH_INDOORS, a.pos, f, rows)
-			if a.zone == "tavern" and a.phase == ValleyResidents.PH_AT:
-				_seat(inside, "tavern", a.pos)
+			if a.phase == ValleyResidents.PH_AT and a.zone in inn_zones:
+				_seat(inside, "home", a.pos)
 	if crowd != null:
 		for tw: SettlementCrowd.Town in crowd.towns:
 			if not tw.live or f.town_near <= 0.0:
@@ -167,10 +169,16 @@ func _read_towns(lv: Node, crowd: SettlementCrowd, f: SoundFacts, cfg: Dictionar
 			var s: Object = _obj(lv, &"session")
 			towns.append({"id": "home", "pos": _bell["home"][1], "tier": "village", "size": _bell["home"][0], "bell": _bell["home"][1],
 				"culture": String(s.call(&"settlement_culture")) if s != null and s.has_method(&"settlement_culture") else ""})
-	if crowd == null:
-		return
 	var w: Dictionary = cfg.get("works", {})
 	var near := float(w.get("near_m", 40.0))
+	var res := _obj(_obj(lv, &"ai_director"), &"residents")
+	if res != null:                                    # who works indoors in the start town: nobody sees his hands
+		var ind: Dictionary = w.get("indoors", {})
+		for a: ValleyResidents.Agent in res.get(&"agents"):
+			if ind.has(a.activity) and a.phase == ValleyResidents.PH_INDOORS and a.pos.distance_to(f.pos) <= near:
+				works.append({"id": a.key, "kind": String(ind[a.activity]), "pos": a.pos + Vector3.UP, "n": 1})
+	if crowd == null:
+		return
 	for tw: SettlementCrowd.Town in crowd.towns:
 		var at: Vector2 = tw.rec.get("pos", Vector2.INF)
 		if not at.is_finite() or at.distance_to(Vector2(f.pos.x, f.pos.z)) > reach:
