@@ -2608,6 +2608,25 @@
    ]
   },
   {
+   "id": "themes.quests.giver_work",
+   "match": "themes/*/quests/giver_work.json",
+   "collections": [
+    {
+     "path": "errands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "giver",
+      "title",
+      "offer",
+      "goal",
+      "reward"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.quests.names",
    "match": "themes/*/quests/names.json",
    "collections": []
