@@ -9,6 +9,9 @@ extends SceneTree
 ##   godot --headless --path game --script res://mounts/tests/test_horse_river.gd      (about 1 min)
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const DT := 1.0 / 30.0
+const WAYS := 12
+const TRY_S := 20.0
 const REACH := 1200                  # metres of ground looked over before she counts as caught
 
 var fails := 0
@@ -35,19 +38,49 @@ func _depth(hb: HorseBody, x: float, z: float) -> float:
 
 ## Whether she reaches dry ground from `p`: every metre she may go to is tried from every metre she has come to, by her own
 ## answer to "may I go that way" (HorseBody._blocked_along), as a patient rider would find the way out.
-func _gets_out(hb: HorseBody, p: Vector2) -> bool:
+## "" when she does; else the first way in from outside ("a -> b"): a pool she cannot step into is no trap ("closed").
+func _trap(hb: HorseBody, p: Vector2) -> String:
 	var seen := {Vector2i(roundi(p.x), roundi(p.y)): true}
 	var open: Array[Vector2i] = [Vector2i(roundi(p.x), roundi(p.y))]
 	while not open.is_empty() and seen.size() < REACH:
 		var c: Vector2i = open.pop_front()
 		if _depth(hb, c.x, c.y) < 0.1:
-			return true
+			return ""
 		hb.global_position = Vector3(c.x, hb.terrain.ground_y(c.x, c.y), c.y)
 		for k in 8:
 			var n := c + Vector2i(roundi(sin(TAU * k / 8.0)), roundi(cos(TAU * k / 8.0)))
 			if not seen.has(n) and hb._blocked_along(Vector3(n.x - c.x, 0.0, n.y - c.y).normalized(), 1.0) == &"":
 				seen[n] = true
 				open.append(n)
+	for c: Vector2i in seen.keys():
+		for k in 8:
+			var o := c + Vector2i(roundi(sin(TAU * k / 8.0)), roundi(cos(TAU * k / 8.0)))
+			if seen.has(o):
+				continue
+			hb.global_position = Vector3(o.x, hb.terrain.ground_y(o.x, o.y), o.y)
+			if hb._blocked_along(Vector3(c.x - o.x, 0.0, c.y - o.y).normalized(), 1.0) == &"":
+				return "%s -> %s" % [str(o), str(c)]
+	return "closed"
+
+
+## Whether she reaches dry ground from `p` ridden straight on in one of WAYS directions, as a rider in a hurry tries.
+func _rides_out(hb: HorseBody, p: Vector2) -> bool:
+	for k in WAYS:
+		var a := TAU * float(k) / WAYS
+		hb.global_position = Vector3(p.x, hb.terrain.ground_y(p.x, p.y), p.y)
+		hb.heading = a
+		hb.speed = 0.0
+		hb.yaw_rate = 0.0
+		hb.stamina = 100.0
+		var d := Vector3(sin(a), 0.0, cos(a))
+		var t := 0.0
+		while t < TRY_S:
+			hb._step(d, false, false, DT, true, true)
+			t += DT
+			if hb.water_depth < 0.1:
+				return true
+			if hb.speed == 0.0 and hb.refusal != &"" and t > 0.3:
+				break                  # she balks here: another way
 	return false
 
 
@@ -79,11 +112,20 @@ func _run() -> void:
 				wet += 1
 				pts.append(Vector2(x, z))
 	_gate("HR0", pts.size() >= 20, "there is water to stand in", "%d spots on a 4 m grid, %d asked" % [wet, pts.size()])
-	var caught: Array[Vector2] = []
+	var caught: Array[String] = []
+	var pool: Array[Vector2] = []
+	var held: Array[Vector2] = []
 	for p: Vector2 in pts:
-		if not _gets_out(hb, p):
-			caught.append(p)
-	_gate("HR1", caught.is_empty(), "from every one some way leads out onto dry ground", "%d of %d caught: %s" % [caught.size(), pts.size(), str(caught.slice(0, 12))])
+		var way_in := _trap(hb, p)
+		if way_in == "closed":
+			pool.append(p)
+			continue
+		if way_in != "":
+			caught.append("%s, in by %s" % [str(p), way_in])
+		if not _rides_out(hb, p):
+			held.append(p)
+	_gate("HR1", caught.is_empty() and held.is_empty(), "wherever she can get in she finds a way out, ridden straight on as well",
+		"of %d: no way out %s; not straight on %s; pools she cannot step into %s" % [pts.size(), str(caught), str(held), str(pool)])
 	# From dry land nothing changed: the same answer with and without the new rule.
 	var differs := 0
 	var asked := 0
@@ -105,7 +147,7 @@ func _run() -> void:
 	HorseBody.scramble = false
 	var old: Array[Vector2] = []
 	for p: Vector2 in pts:
-		if not _gets_out(hb, p):
+		if not pool.has(p) and not _rides_out(hb, p):
 			old.append(p)
 	HorseBody.scramble = true
 	_gate("HR3", not old.is_empty(), "planted: with the old rule she is caught", "%d of %d: %s" % [old.size(), pts.size(), str(old.slice(0, 8))])
