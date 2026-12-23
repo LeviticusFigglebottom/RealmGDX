@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 5 to come, 10:37 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 3 to come, 10:41 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -8,14 +8,16 @@
 
 **test_region_plan:** only the three RGN-D3 digests are red, and the branch has left the expected values empty; the new ones stand below, not blessed here.
 
-2 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 4 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | data_tools | **red** | 1015 | 2.1 | 3 |
 | test_culture_forms | PASS | 49 | 1.9 | 3 |
 | test_region_lay | PASS | 96 | 1.9 | 2 |
+| test_region_pages | **red** | 495 | 3.2 | 2 |
 | test_region_plan | **red** | 58 | 1.9 | 3 |
+| test_settlement_tiers | **red** | 417 | 2.0 | 3 |
 
 data_tools:
 ```
@@ -37,9 +39,20 @@ FAILED: theme_lint check (no new hardcoded theme nouns/palettes)
 FAILED: op_lint check (no open operators in worker code)
 ```
 
+test_region_pages:
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (a361ccbc14d5c859; shipped -; read this run: on false, off false, user:voxel_field_6c0f2325527d6827f56e2045.bin and user:voxel_field_6c0f2325527d6827f56e2045.bin)
+REGION PAGES: 1 FAILED
+```
+
 test_region_plan:
 ```
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected  got 8504d1222d54211fc508de311977cd86ed0ea2d658f977f5a37633880be7a343
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected  got 058eb652f7445188d0d78f6e740b813473f304a90a0ba16e80f3b513904051fa
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected  got 88af352b57419fcb66b5b7e3fcf2719c6e308bcf7732560c028af0718f2bd737
+```
+
+test_settlement_tiers:
+```
+FAIL every town, city and metropolis of seeds 1 to 4 is sound (7 faults)
 ```
