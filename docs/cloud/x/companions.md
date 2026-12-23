@@ -242,11 +242,12 @@ later commits touch tests and docs only.
 
 **Reds known**: none left on this branch. The first whole `data_tools_ci.sh` was 96 of 99 (config_lint, op_lint, datalint, all from this work); each was mended and is green alone.
 
-**Not run yet (queued)**: `test_life_births_deaths`, `test_life_stealth`, `test_life_lock_purse`, `test_m7_progression_integrated`, `test_life_inheritance`, `test_life_law`; the whole
-`data_tools_ci.sh` again; `test_life_friends` and `test_friends_rules` again on the last data.
+Run since on `f1590e8b3` or later, green: `test_life_births_deaths`, `test_life_stealth`, `test_life_friends` and `test_friends_rules` again, and the whole `data_tools_ci.sh`.
+
+**Not run yet (queued)**: `test_life_lock_purse`, `test_m7_progression_integrated`, `test_life_inheritance`, `test_life_law`.
 
 **Next three steps**
-1. Run what is not run. The first five touch what was changed: `TownLives.plan`, `ValleyStealth.share`, `CompanionParty`'s save, `ValleyLaw.inform`.
+1. Run what is not run: they touch `ValleyStealth.share`, `CompanionParty`'s save and `ValleyLaw`.
 2. Merge the newest `claude/cloud-x-join` and run the two journeys and `test_fix_companions` again.
 3. The PC's photographs above; then A44's rest (doors, ladders, sharing what is found), which is not begun.
 
