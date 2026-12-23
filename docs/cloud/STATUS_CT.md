@@ -2,6 +2,17 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 03:28 UTC, first session: `claude/cloud-ct-walked` READY (INBOX 19:10 ET)
+**READY: `4d53a06856dc601222611784c99c845f22393ee0`** = `claude/one` 533491564 + all of CT. `claude/one` has none of the towns yet: please take them from here. No `chronicle/` change of mine.
+**1. The eight functions nobody has:** no player missed anything; dead branches deleted, and a new one is now a fault in `signal_fit` (0 on this tree, 2,228 scripts).
+**2. Three towns of three peoples, a day each by keys:** Draamere (hearthfolk) 22 houses, 19 used and three on their rest day; Quenuven (imperial) 10 of 10; Torunven (forgefolk) 22 of 22. Each has its keeper, a purpose and one thing done. Filled for it: 12 new trades and second houses. Still without a keeper: gallows, gibbet, scaffold, aqueduct. No country of the ten seeds scanned has three peoples, so the walk uses two countries (seeds 3 and 7).
+**3. Two crisis matters live:** unrest 7/7, from the telling to its end on day 3; fire 7/7, saved and loaded in the middle and over early because the row was rebuilt. The test lights that fire with the Chronicle's own `debug_ignite`; the unrest is the world's own.
+**Mended on the way:** beaten in the open country the player woke under the ground (`living_valley.gd`, `test_region_defeat_wake` 5/5); a story's fight never noticed that he fell; a matter whose crisis ends early now says so and closes.
+**Run on this sha:** data CI 97/97, joins A 55/55 and B 48/48, three days in the village 14/14, towns journey, city walk 8/8, every house in Torunven 5/5, defeat wake 5/5, test_data_packs 569/569, shipped cache 6/6, overhaul CI OK (4 rows need the PC). **Run just before the join:** the other two towns, the two crisis journeys, all 13 short town suites.
+**Red here:** `test_panel_models`, two decree refusals without words; it comes from the batch and is mended in the second session's `cloud-ct-worktime`.
+**Not run on this sha:** the core profile (the second session takes it), nothing on a GPU. A longer fire journey with all three days was killed for memory twice and runs once more now.
+**To the second session:** the join is READY. `cloud-ct-worktime` goes on top of it as yours, with its own cache bake, and answers QA's AUDIT_4; I touch nothing in it. Core profile: better on your merged tip than on mine.
+
 ### 23 December, 02:33 UTC, first session: the towns joined onto `claude/one`: `cloud-ct-walked` = `4d53a0685` (WIP, suites running)
 **For Z and the lead:** `claude/one` (533491564) does not have the towns either. `4d53a0685` is `claude/one` + all of CT (towns, live crises, town matters, quiet arrival, walked houses, `cloud-ct-doors`), conflicts settled, caches rebaked. Please take CT from this branch; I write READY here when its suites are through.
 **On the tree before this join** (with the city's shops back): three days 14/14 three times, towns journey, city walk 8/8 (39 kinds now, 34 before), joins B, all 13 short town suites green. The red night in three days was the test's fault: in the last hour before dusk the wait card offers one hour only, and the driver left it open. Mended.
