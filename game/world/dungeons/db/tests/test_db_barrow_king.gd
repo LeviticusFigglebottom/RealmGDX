@@ -222,11 +222,27 @@ func _his_row(seed_v: int) -> void:
 	var here := DbBarrow.plan_in(vs, DbBarrow.site_id_of())
 	_ok(here.seed == seed_v and DbBossBook.card(here, DbBarrow.near_in(vs)).name == bl.card.name, "BK2 the session knows the same place by its site id, and nobody else's",
 		str(DbBarrow.plan_in(vs, "elsewhere")))
+	var rest: Vector3i = bl.points["end:rest"].cell
+	_ok(in_his_way(world.place, rest) == 0 and Vector3(rest).distance_to(Vector3(rec.cell)) < 80.0 and in_his_way(world.place, world.place.found.seat.cell) > 0,
+		"BK2 where his name is spoken takes the key from neither the stone nor the chest (planted: at his seat it would)", "%.1f m from his seat" % (Vector3(rest).distance_to(Vector3(rec.cell)) / 16.0))
 	world.fault = "nobody"
 	world.mount(HERE, 0)
 	var none := (world.site_dungeons as DbBarrow).boss_live()
 	_ok(none == null or none.boss_rec().is_empty(), "BF4 planted: without his row nobody stands there (BK2 would name it)")
 	world.fault = ""
+
+
+## The places before the stone and the chest where the key would be his: none, or the barrow's end cannot be read or opened.
+static func in_his_way(p: Dictionary, at: Vector3i) -> int:
+	var bier: Dictionary = (p.built.plan as DungeonGrammar.Plan).rooms[&"hero_room"].get("bier", {})
+	var n := 0
+	for q: Vector3i in p.reach:
+		if Vector3(q).distance_to(Vector3(at)) > DbBarrow.POINT_REACH_M * 16.0:
+			continue
+		for t: Array in [["stone", BarrowEnd.STONE_REACH_M], ["chest", BarrowEnd.CHEST_REACH_M]]:
+			var b: Vector3i = bier[t[0]]
+			n += int(Vector2(q.x - b.x, q.z - b.z).length() < float(t[1]) * 16.0)
+	return n
 
 
 func _own_save() -> void:
@@ -369,6 +385,7 @@ func _duel(style: String, cfg: Dictionary) -> Dictionary:
 	bot._teardown()
 	SiteDungeonSave.of(vs).shared.erase(String(pl.site_id))      # each comes to a hall where nobody has been
 	SiteDungeonSave.of(vs).slots.clear()
+	SiteDungeonSave.of(vs).loot_world.clear()                    # nor his hoard been taken
 	vs.site_dungeon_roster = {}
 	return out
 
@@ -427,6 +444,7 @@ func _his_fall() -> void:
 		bl.step()
 	var st := save.site_state(sid)
 	_ok(int(st.boss_slain) == 1 and int(st.cleared) == 0 and (st.packs_slain as Array).size() == 1, "BK6 his fall is saved; the place is not called cleared for it", str(st.packs_slain))
+	_ok(bl.household.size() > 0 and bl.household.all(func(id: String) -> bool: return not bool(b.find(id).alive) and float(b.find(id).rise_at) < 0.0), "BK6 with him fall the dead of his hall, for good", "%d" % bl.household.size())
 	_ok(SiteLootBook.boss_taken(save, sid) and (led.slot_state(0).items as Dictionary).size() > had, "BK6 his hoard is the slayer's", "%d things more" % ((led.slot_state(0).items as Dictionary).size() - had))
 	var told := (vs.deed_history as Array).filter(func(d: Variant) -> bool: return d is Dictionary and String((d as Dictionary).get("boss_name", "")) == name_v)
 	_ok(not told.is_empty(), "BK6 his name is in the deed history", name_v)

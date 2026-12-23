@@ -569,7 +569,28 @@ func _finish(_rec: Dictionary) -> void:
 		var a := best.find(id)
 		if not a.is_empty() and bool(a.get("db_held", false)):
 			a.reel_t = 0.0                    # the held escort comes out to a dead master
+	if hosted:
+		_household_falls()
 	_leave_trophy()
+
+
+## The dead of his hall stood at his word: with him they fall, and stay down.
+func _household_falls() -> void:
+	var n := 0
+	for id: String in household:
+		var a := best.find(id)
+		if a.is_empty():
+			continue
+		a.bones_broken = true
+		a.rise_at = -1.0
+		if bool(a.alive):
+			a.alive = false
+			a.corpse_t = 0.0
+			a.hold_t = 0.0
+			a.special = ""
+			n += 1
+	if n > 0:
+		_say(String((DbBarrow.text().get("lines", {}) as Dictionary).get("fall_with_him", "")))
 
 
 static func _bones_whole(rec: Dictionary) -> bool:
@@ -892,6 +913,8 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 			points["record"] = {kind = "record", cell = c3}
 			avoid.append(c3)
 	var dais: Vector3i = ((built.get("mission_points", {}) as Dictionary).get("boss", {}) as Dictionary).get("pos", (rooms.get(String(card.room), {}) as Dictionary).get("centre", Vector3i.ZERO))
+	if (built.get("mission_points", {}) as Dictionary).has("rest"):
+		dais = (built.mission_points["rest"] as Dictionary).pos      # (a hall where other things have the key by his seat: DbBarrow)
 	var k := 0
 	for e: Variant in def.get("endings", []):
 		var ed: Dictionary = e
