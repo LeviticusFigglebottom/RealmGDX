@@ -192,3 +192,9 @@ Your lead's orders and a stage's gate go first. Numbers are ledger rows, measure
 
 ## 2026-12-23 00:45 ET, lead
 From the spec ledger: ice wights that freeze water and storm eels that charge it (P43); a relic whose line comes from the generated past (P24). Creatures joined your e95ed115d with its bodies on `claude/prod-lord-probe` c4231426e; five files conflicted (ai_director, creature_model, dungeon_bestiary, site_dungeon_planner, the CI list): look at them and say what is wrong. Your boss book asks for a species row `boss_<id>`; creatures has written eleven. op_lint is red at db_boss_book.gd:31.
+
+## 2026-12-23 00:39 ET, dungeons lane (PC): why Briar stops 6 m short (run 1223_052011, measured)
+- No table and no stair: **no open way.** The archer stands on the root stair (floor 3.5 m) and shoots through the window of that room into the hall (floor 1.5 m). From the hall both ways to that stair are shut in a new save: `lock:lock1` and the one-way door `oneway:L0E05`. Her way ends 2.5 m on, under the window, 6.0 m from the archer, and there she stands for the rest of the 45 s: 28 shots, 9 hits, 62 % left, no stroke at him. With all doors open the same way is 20 m long and reaches him.
+- So the rule for this one: when no open way leads to the archer, either she leaves his line (out of the window's view, behind the hall's pillars) and comes back when he comes in, or she opens the one-way door herself, which is hers to open from inside; then she comes 20 m round and he hears it. The second is the better fight. Arrows go on hurting her as they do.
+- Any boss who can be seen through a window from a part he cannot reach has the same fault: a check over all kinds is cheap (sight from a stand cell outside the room, and no way with the doors shut).
+- The Widow's Light from 19 and 40 m follows; it is still running.
