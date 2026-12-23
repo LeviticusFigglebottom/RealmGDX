@@ -67,6 +67,8 @@ func _run() -> void:
 	var rate := v.session.surfaces.room_rate(&"sunken_flagon")
 	var e := FlagonDoor.of(v).entry()
 	v.player_actor.face_yaw = atan2(-(e["out_dir"] as Vector3).x, -(e["out_dir"] as Vector3).z)
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(3)
 	v.action_context_interact()             # in by the door, as the key does it: his purse goes in with him
 	await _until(la, "inn")

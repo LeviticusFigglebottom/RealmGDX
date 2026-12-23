@@ -52,6 +52,8 @@ func _stand(p: Vector3, look: Vector3) -> void:
 	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
 	lv.player_actor.velocity = Vector3.ZERO
 	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _settle(3)
 
 
@@ -59,6 +61,8 @@ func _stand_below(p: Vector3, look: Vector3) -> void:
 	lv.world.teleport_player(lv.player_actor, p + Vector3(0.0, 0.1, 0.0))
 	lv.player_actor.velocity = Vector3.ZERO
 	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _settle(8)
 
 

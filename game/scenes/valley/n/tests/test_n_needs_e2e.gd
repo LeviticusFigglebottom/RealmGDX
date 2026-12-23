@@ -113,6 +113,8 @@ func _put(v: LivingValley, at: Vector3, look_at: Vector3) -> void:
 	a.global_position = Vector3(at.x, at.y + 0.05, at.z)
 	a.velocity = Vector3.ZERO
 	a.face_yaw = atan2(look_at.x - at.x, look_at.z - at.z)
+	a.rotation.y = a.face_yaw
+	v.player_ctrl.cam_yaw = a.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 ## Stands the hero `back_m` from `target` (on the side of `from`), facing it.

@@ -144,6 +144,8 @@ func _stand(lv: LivingValley, p: Vector3, yaw := 0.0) -> void:
 	var y := float(lv.world.ground_y_at(p.x, p.z)) + 0.05
 	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
 	lv.player_actor.face_yaw = yaw
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 func _release_keys() -> void:

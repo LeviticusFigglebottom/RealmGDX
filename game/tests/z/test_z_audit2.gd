@@ -166,6 +166,8 @@ func _first_evening() -> void:
 			for off: float in [0.0, 0.6, -0.6]:
 				LJ.stand(v, door + od * along + side * across)
 				v.player_actor.face_yaw = atan2(-od.x, -od.z) + off
+				v.player_actor.rotation.y = v.player_actor.face_yaw
+				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 				await p.frames(2)
 				if _words() != "[@interact] Enter the Sunken Flagon":
 					bad.append("%.1f/%.1f/%.1f '%s'" % [along, across, off, _words()])

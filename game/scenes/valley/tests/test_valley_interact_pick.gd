@@ -27,6 +27,8 @@ func _settle(n := 3) -> void:
 func _face(lv: LivingValley, at: Vector3) -> void:
 	var p := lv.player_actor.global_position
 	lv.player_actor.face_yaw = atan2(at.x - p.x, at.z - p.z)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 func _run() -> void:
@@ -81,9 +83,13 @@ func _run() -> void:
 	var yaw_r := atan2(stand.x - me.x, stand.z - me.z)
 	var toward := signf(wrapf(yaw_r - yaw_b, -PI, PI))
 	lv.player_actor.face_yaw = yaw_b + deg_to_rad(6.0) * toward
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	u.check(String(lv.interact_target().get("kind", "")) == "deeds_board", "a small turn toward the resident keeps the board", lv.interact_target())
 	# Turned square to the resident (who is nearer): the key talks.
 	lv.player_actor.face_yaw = yaw_r + deg_to_rad(20.0) * toward
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	var t2 := lv.interact_target()
 	u.check(String(t2.get("kind", "")) == "talk" and String(t2.get("key", "")) == who.key, "turned away from the board to the resident: the key talks to them", t2)
 	u.check(lv.interact_prompt().begins_with("[@interact] Talk to"), "and the prompt names the talk", lv.interact_prompt())
@@ -100,6 +106,8 @@ func _run() -> void:
 	lv.world.teleport_player(lv.player_actor, Vector3(board.x, gy, board.z + 2.7))
 	await _settle(1)
 	lv.player_actor.face_yaw = atan2(me.x - board_at.x, me.z - board_at.z)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	var t3 := lv.interact_target()
 	u.check(String(t3.get("kind", "")) != "deeds_board", "with the board behind the player beyond arm's length the key does not reach it", t3)
 	# ---- teardown ----

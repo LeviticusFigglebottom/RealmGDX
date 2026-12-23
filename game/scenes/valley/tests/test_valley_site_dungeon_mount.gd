@@ -174,6 +174,8 @@ func _region_on() -> void:
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	var kind := String(lv.interact_target().get("kind", ""))
 	lv.action_context_interact()
 	await _through_door(lv)

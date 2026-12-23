@@ -47,6 +47,8 @@ func _walk_to(v: LivingValley, s: Dictionary) -> void:
 	at.y = v.world.ground_y_at(at.x, at.z) + 0.1
 	v.player_actor.global_position = at
 	v.player_actor.face_yaw = PI
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(2)
 
 

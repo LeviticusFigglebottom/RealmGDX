@@ -44,6 +44,8 @@ static func stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -
 static func face(v: LivingValley, to: Vector3) -> void:
 	var p := v.player_actor.global_position
 	v.player_actor.face_yaw = atan2(to.x - p.x, to.z - p.z)
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 ## Walks to `to` (stopping `stop_short` metres before it) and faces it.

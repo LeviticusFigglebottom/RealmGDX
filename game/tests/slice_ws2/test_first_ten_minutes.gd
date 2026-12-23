@@ -159,6 +159,8 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 	v.player_actor.global_position = (e.get("outside", Vector3.ZERO) as Vector3) + Vector3(0.0, 0.05, 0.0)
 	v.player_actor.velocity = Vector3.ZERO
 	v.player_actor.face_yaw = atan2(-od.x, -od.z)
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	var stall := func() -> void: OS.delay_msec(stall_ms)
 	if stall_ms > 0:
 		process_frame.connect(stall)

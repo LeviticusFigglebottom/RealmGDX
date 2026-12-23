@@ -99,6 +99,8 @@ func _open(id: String) -> bool:
 			break
 	await p.run_to(at + back)
 	p.v.player_actor.face_yaw = atan2(-back.x, -back.z)
+	p.v.player_actor.rotation.y = p.v.player_actor.face_yaw
+	p.v.player_ctrl.cam_yaw = p.v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await p.frames(3)
 	await p.press(&"interact")
 	await p.frames(2)

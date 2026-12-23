@@ -193,6 +193,8 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 		sc.world.teleport_player(sc.player_actor, stand)
 		sc.player_actor.global_position = stand
 		sc.player_actor.face_yaw = atan2(-out.x, -out.z)   # looking at it: the interact key uses what the player looks at (InteractPick)
+		sc.player_actor.rotation.y = sc.player_actor.face_yaw
+		sc.player_ctrl.cam_yaw = sc.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await _frames(1)
 		var reach := Vector2(stand.x - use.x, stand.z - use.z).length()
 		sc.action_context_interact()

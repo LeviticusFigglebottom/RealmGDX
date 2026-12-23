@@ -222,6 +222,8 @@ func _gate_open(sc: LivingValley, st: ValleyWaystoneStones) -> void:
 		# stone's reading spot is a candidate too, so a hero left facing north there takes the stall, not the stone
 		# (test_prop_collision's REACH gate turns the hero the same way).
 		sc.player_actor.face_yaw = atan2(-out.x, -out.z)
+		sc.player_actor.rotation.y = sc.player_actor.face_yaw
+		sc.player_ctrl.cam_yaw = sc.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await _frames(1)
 		sc.last_waystone_receipt.clear()
 		var slot := sc.local_slot

@@ -184,6 +184,8 @@ func _run() -> void:
 	a.global_position = outside + Vector3(0.0, 0.05, 0.0)
 	a.velocity = Vector3.ZERO
 	a.face_yaw = atan2(-od.x, -od.z)   # facing the door
+	a.rotation.y = a.face_yaw
+	v.player_ctrl.cam_yaw = a.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _physics(2)
 	var prompt := FlagonDoor.prompt_for(v, a.global_position)
 	_gate("FD02", not e.is_empty() and Vector2(door_p.x - tavern_site.x, door_p.z - tavern_site.z).length() < 6.0

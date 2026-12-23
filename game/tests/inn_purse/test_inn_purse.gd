@@ -138,6 +138,8 @@ func _door_in_and_out(launcher: RealmLauncher, v: LivingValley) -> LivingValley:
 	v.player_actor.global_position = (e["outside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
 	v.player_actor.velocity = Vector3.ZERO
 	v.player_actor.face_yaw = atan2(-od.x, -od.z)
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _physics(2)
 	v.action_context_interact()
 	var inn: Node = await _wait_inn(launcher)
@@ -232,6 +234,8 @@ func _run() -> void:
 	v.player_actor.global_position = (e["outside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
 	v.player_actor.velocity = Vector3.ZERO
 	v.player_actor.face_yaw = atan2(-od.x, -od.z)
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _physics(2)
 	v.action_context_interact()
 	var inn: Node = await _wait_inn(launcher)
@@ -373,6 +377,8 @@ func _run() -> void:
 	v3.player_actor.global_position = (e3["outside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
 	v3.player_actor.velocity = Vector3.ZERO
 	v3.player_actor.face_yaw = atan2(-od3.x, -od3.z)
+	v3.player_actor.rotation.y = v3.player_actor.face_yaw
+	v3.player_ctrl.cam_yaw = v3.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _physics(2)
 	v3.action_context_interact()
 	var inn3: Node = await _wait_inn(launcher)

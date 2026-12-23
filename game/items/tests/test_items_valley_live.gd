@@ -94,6 +94,8 @@ func _run() -> void:
 		var at: Vector3 = ce.get_target_status("bandit_skirmisher")["pos"]
 		lv.world.teleport_player(lv.player_actor, at + Vector3(0.0, 0.2, 1.1))
 		lv.player_actor.face_yaw = PI
+		lv.player_actor.rotation.y = lv.player_actor.face_yaw
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		lv.player_actor.rotation.y = PI
 	var hp0 := float(ce.get_target_status("bandit_skirmisher")["hp"])
 	var blows := 0
@@ -110,6 +112,8 @@ func _run() -> void:
 	await _settle(2)
 	lv.world.teleport_player(lv.player_actor, sk + Vector3(0.0, 0.2, 0.7))
 	lv.player_actor.face_yaw = PI
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _settle(2)
 	var tgt := lv.interact_target()
 	var n0 := led.list_items(0).size()

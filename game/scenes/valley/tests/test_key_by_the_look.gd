@@ -1,0 +1,174 @@
+extends SceneTree
+## In the village the interact key is for what he looks at, not for what stands at his elbow or before his feet
+## (KeyChoice; the same in a dungeon: test_site_puzzles_by_hand PH5). Headless, in the real LivingValley at ten o'clock.
+##   KL1  before every person and thing of the village, from eight sides and three distances, the view on it and his feet
+##        turned a quarter away: the key is its own
+##   KL2  of two people an arm's length apart the one he looks at answers, by the key and by the words alike
+##   KL3  a fallen man's things at his elbow do not take the key from the person he looks at; looked at, they have it
+## Planted: the key by his feet again, and people by nearness again: KL1 and KL2 must find it.
+##   godot --headless --path game --script res://scenes/valley/tests/test_key_by_the_look.gd
+
+const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
+const U := preload("res://people/tests/t_util.gd")
+
+var lv: LivingValley
+var u: Object
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _settle(n: int) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+func _stand(at: Vector3, look: Vector3, feet := PI * 0.5) -> void:
+	var yaw := atan2(look.x, look.z)
+	lv.player_actor.global_position = at
+	lv.player_actor.rotation.y = yaw + feet
+	lv.player_actor.face_yaw = yaw + feet
+	lv.player_ctrl.cam_yaw = yaw + PI
+
+
+func _key() -> Dictionary:
+	return InteractPick.choose(lv.interact_candidates(), lv.player_actor.global_position, lv.interact_forward())
+
+
+static func _off(a: Vector3, b: Vector3) -> Vector3:
+	return Vector3(a.x - b.x, 0.0, a.z - b.z)
+
+
+## id -> place of everything the key finds in the village; what has no place of its own (the river goes along with him) is out.
+func _things() -> Dictionary:
+	var at := {}
+	var gone := {}
+	for x in range(-60, 61, 2):
+		for z in range(-60, 61, 2):
+			var p := Vector3(x, lv.world.ground_y_at(x, z) + 0.05, z)
+			for k in 4:
+				_stand(p, Vector3.FORWARD.rotated(Vector3.UP, k * PI * 0.5))
+				for c: Dictionary in lv.interact_candidates():
+					var id := String(c["id"])
+					if at.has(id) and _off(at[id], c["pos"]).length() > 0.05:
+						gone[id] = true
+					at[id] = c["pos"]
+	for id: String in gone:
+		at.erase(id)
+	return at
+
+
+func _wrongs(at: Dictionary) -> Array:
+	var n := 0
+	var bad: Array[String] = []
+	for id: String in at:
+		var to: Vector3 = at[id]
+		for k in 8:
+			for m: float in [0.8, 1.1, 1.4]:
+				var from := to + Vector3(sin(k * PI / 4.0), 0.0, cos(k * PI / 4.0)) * m
+				from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+				var look := _off(to, from).normalized()
+				var out := false
+				for o: String in at:               # nobody stands inside another; one nearer in the same line may have it
+					var off := _off(at[o], from)
+					out = out or o != id and (off.length() < 0.45 or off.length() < m + 0.3 and look.dot(off.normalized()) > 0.95)
+				if out:
+					continue
+				_stand(from, look)
+				if not lv.interact_candidates().any(func(c: Dictionary) -> bool: return String(c["id"]) == id) and at.keys().all(func(o: String) -> bool: return o == id or _off(at[o], from).length() > 3.4):
+					continue                       # not in reach from this side (a wall's height, a bank)
+				n += 1
+				var got := _key()
+				if String(got.get("id", "")) != id:
+					bad.append("%s from %d, %.1f m: %s, %.2f m, %.0f degrees" % [id, k * 45, m, got.get("id", "nothing"), float(got.get("distance_m", 0.0)), float(got.get("angle_deg", 0.0))])
+	return [n, bad]
+
+
+func _run() -> void:
+	u = U.new("key_by_the_look")
+	var tmp := OS.get_user_data_dir().path_join("key_by_the_look")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	lv = (ResourceLoader.load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
+	lv.valley_seed = 1
+	lv.autosave_root = tmp
+	lv.prefs_dir = tmp
+	lv.enable_autosave = false
+	root.add_child(lv)
+	while lv.world == null or lv.player_actor == null or not bool(lv.get(&"_ready_done")):
+		await process_frame
+	await _settle(10)
+	while lv.atmosphere_rig.get_hour() < 10.0 or lv.atmosphere_rig.get_hour() > 11.0:
+		ValleyOrientation.pass_minutes(lv, 30)
+		await _settle(60)
+	await _settle(200)
+	var at := _things()
+	var w := _wrongs(at)
+	u.check(at.size() > 12 and int(w[0]) > 100 and (w[1] as Array).is_empty(), "KL1 the key is for what he looks at (%d things, %d places)" % [at.size(), w[0]], "%d wrong %s" % [(w[1] as Array).size(), str((w[1] as Array).slice(0, 12))])
+	print("    ", at.keys())
+	LivingValley.planted_feet_look = true
+	var feet := _wrongs(at)
+	LivingValley.planted_feet_look = false
+	u.check((feet[1] as Array).size() > 20, "KL1 planted: by his feet it is often another's", (feet[1] as Array).size())
+	_two()
+	KeyChoice.planted_elbow = true
+	var near := _pair()
+	KeyChoice.planted_elbow = false
+	u.check(near > 0, "KL2 planted: weighed as before, the neighbour answers", near)
+	_fallen()
+	lv.prepare_for_teardown()
+	root.remove_child(lv)
+	lv.free()
+	await _settle(3)
+	quit(u.finish())
+
+
+var _a: ValleyResidents.Agent
+var _b: ValleyResidents.Agent
+
+
+## Two of the village an arm's length apart on the green; how often the one he does not look at gets the key.
+func _pair() -> int:
+	var bad := 0
+	for pair: Array in [[_a, _b], [_b, _a]]:
+		var one: ValleyResidents.Agent = pair[0]
+		for deg: int in [-50, -25, 0, 25, 50]:
+			for m: float in [0.8, 1.1, 1.4]:
+				var from := one.pos + Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(deg)) * m
+				var o := _off((pair[1] as ValleyResidents.Agent).pos, from)
+				var look := _off(one.pos, from).normalized()
+				if o.length() < 0.45 or o.length() < m and look.dot(o.normalized()) > 0.95:
+					continue
+				_stand(from, look)
+				var got := lv.interact_target()
+				bad += int(String(got.get("key", "")) != one.key or not lv.interact_prompt().contains(String(got.get("name", "?"))))
+	return bad
+
+
+func _two() -> void:
+	var out := (ValleyTalk.of(lv).call(&"_residents") as ValleyResidents).agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and a.activity != "stall_front")
+	var there: Array = ValleyTalk.of(lv).call(&"_candidates").map(func(c: Dictionary) -> String: return String(c["key"]))
+	out = out.filter(func(a: ValleyResidents.Agent) -> bool: return there.has(a.key))
+	_a = out[0]
+	_b = out[1]
+	var g := Vector3(0.0, 0.0, 30.0)
+	g.y = lv.world.ground_y_at(g.x, g.z)
+	_a.pos = g
+	_b.pos = g + Vector3(0.7, 0.0, 0.0)
+	(ValleyFirstHour.of(lv) as ValleyFirstHour).set(&"_still_s", 5.0)
+	var bad := _pair()
+	u.check(bad == 0, "KL2 of two side by side the one he looks at answers, words and key alike", bad)
+
+
+func _fallen() -> void:
+	var ce := lv.combat_encounters
+	var from := _a.pos + Vector3(0.0, 0.05, 1.2)
+	var drop: Dictionary = ce.call(&"_spawn_loot_drop", {"archetype": "arming_sword", "material_tier": "iron", "pos": from + Vector3(-0.9, 0.0, 0.0)})
+	_stand(from, _off(_a.pos, from).normalized())
+	var t := lv.interact_target()
+	u.check(String(t.get("key", "")) == _a.key, "KL3 a fallen man's things at his elbow do not take the key", t)
+	_stand(from, Vector3.LEFT)
+	t = lv.interact_target()
+	u.check(String(t.get("kind", "")) == "combat", "KL3 looked at, they have it", [t, drop])

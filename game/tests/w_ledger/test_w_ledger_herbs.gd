@@ -153,6 +153,8 @@ func _stand(lv: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	var yaw := atan2(look_at.x - p.x, look_at.z - p.z)
 	lv.player_actor.rotation.y = yaw
 	lv.player_actor.face_yaw = yaw
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 ## Presses an input action the way the key does; `done` says whether it took (the headless viewport may not route
@@ -190,6 +192,8 @@ func _goto_glade(lv: LivingValley) -> Dictionary:
 	lv.world.teleport_player(lv.player_actor, stand)
 	lv.player_actor.global_position = stand
 	lv.player_actor.face_yaw = atan2(-out.x, -out.z)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(1)
 	var prompt := lv.interact_prompt()
 	await _press(lv, &"interact", func() -> bool: return lv.is_wilderness_site_open())

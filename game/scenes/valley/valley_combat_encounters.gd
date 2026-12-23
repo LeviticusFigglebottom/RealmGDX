@@ -3231,7 +3231,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 		var dp: Vector3 = d["pos"] as Vector3
 		var dist := _flat_dist(player_pos, dp)
 		if dist <= max_dist:
-			var sc := dist - _facing_bonus(player_pos, dp, fwd)
+			var sc := KeyChoice.eyed(_flat_to(player_pos, dp), fwd)
 			if sc < best_score:
 				best_score = sc
 				best = {
@@ -3247,7 +3247,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 	# 2. Smithy Armory Weapon Rack
 	var rack_d := _flat_dist(player_pos, _armory_rack_pos)
 	if rack_d <= max_dist:
-		var r_sc := rack_d - _facing_bonus(player_pos, _armory_rack_pos, fwd)
+		var r_sc := KeyChoice.eyed(_flat_to(player_pos, _armory_rack_pos), fwd)
 		if r_sc < best_score:
 			best_score = r_sc
 			best = {
@@ -3265,7 +3265,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 		var dpos: Vector3 = duelist["pos"] as Vector3
 		var dd := _flat_dist(player_pos, dpos)
 		if dd <= max_dist:
-			var d_sc := dd - _facing_bonus(player_pos, dpos, fwd)
+			var d_sc := KeyChoice.eyed(_flat_to(player_pos, dpos), fwd)
 			if d_sc < best_score:
 				best_score = d_sc
 				best = {
@@ -3610,11 +3610,8 @@ static func _flat_dist(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-static func _facing_bonus(from_p: Vector3, to_p: Vector3, fwd: Vector3) -> float:
-	var d := Vector3(to_p.x - from_p.x, 0.0, to_p.z - from_p.z)
-	if d.length_squared() < 1e-5:
-		return 0.5
-	return clampf(d.normalized().dot(fwd), -1.0, 1.0) * 0.45
+static func _flat_to(from_p: Vector3, to_p: Vector3) -> Vector3:
+	return Vector3(to_p.x - from_p.x, 0.0, to_p.z - from_p.z)
 
 
 static func _lerp_angle_step(cur: float, tgt: float, max_step: float) -> float:

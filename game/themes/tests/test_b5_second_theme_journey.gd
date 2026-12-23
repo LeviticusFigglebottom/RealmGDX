@@ -46,6 +46,8 @@ func _walk_to(v: LivingValley, s: Dictionary) -> void:
 	at.y = v.world.ground_y_at(at.x, at.z) + 0.1
 	v.player_actor.global_position = at
 	v.player_actor.face_yaw = PI   # +Z -> facing -Z, toward the site
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(2)
 
 
@@ -259,6 +261,8 @@ func _go() -> void:
 	var town_words: Dictionary = (DataRoot.load_json("themes/%s/words/town.json" % theme_id) as Dictionary).get("words", {})
 	v.player_actor.global_position = Vector3(ValleyDeeds.NOTICE_BOARD_POS.x, v.world.ground_y_at(ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0) + 0.1, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0)
 	v.player_actor.face_yaw = PI
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(2)
 	var bp := v.interact_prompt()
 	u.check(bp == "[@interact] %s" % String(town_words.get("prompt.board", "?")), "J11: the town's board is offered in the theme's words: %s" % bp)

@@ -183,6 +183,8 @@ func _region_on() -> void:
 		var here := lv.player_actor.global_position
 		lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
+		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 		print("     %s (%s, slot %d) mouth %s y %.2f: held %d ms, stands %s, ground %.2f" % [e["id"], e["poi"], int(e["slot"]), m, float(e["y"]), held_ms, here, vw.ground_y_at(m.x, m.y)])
 		_ok(rel and vw.region.collision_live(m.x, m.y) and absf(vw.ground_y_at(m.x, m.y) - float(e["y"])) < 0.6 and Vector2(here.x, here.z).distance_to(m) < 1.5
 				and absf(here.y - float(e["y"])) < 1.5,

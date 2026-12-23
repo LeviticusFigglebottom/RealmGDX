@@ -3206,12 +3206,25 @@ var _interact_pick := InteractPick.new()
 
 
 ## Which way the player looks for the interact rule: the body's facing.
+## Which way he looks, for the interact key: the lens's way, as in the hamlet and in the Flagon (KeyChoice.looks): he stands
+## still and turns the view to somebody, and it is they who are meant, not whoever his feet point at.
 func interact_forward() -> Vector3:
+	if player_actor != null and is_instance_valid(player_ctrl) and not planted_feet_look:
+		return KeyChoice.looks(player_actor, player_ctrl.cam_yaw)
 	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
 
 
+static var planted_feet_look := false      # tests only: the key goes by his feet again
+
+
+static func _looks_at(p: Vector3, from: Vector3, fwd: Vector3) -> bool:
+	var to := Vector3(p.x - from.x, 0.0, p.z - from.z)
+	return to.length() < 0.05 or rad_to_deg(to.angle_to(fwd)) <= InteractPick.CENTRE_DEG
+
+
 ## Everything the interact key can use from where the player stands, as InteractPick candidates (one rule for the
-## whole game, lane scenes round seven). The combat props in the cone keep their hard priority (bias_deg).
+## whole game, lane scenes round seven). The combat props before him keep their hard priority (bias_deg); one at his elbow
+## does not take the key from what he looks at.
 func interact_candidates() -> Array:
 	var out: Array = []
 	if player_actor == null or world == null or _in_dungeon:
@@ -3222,7 +3235,7 @@ func interact_candidates() -> Array:
 		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
 		if not ce.is_empty():
 			out.append({"id": "combat:" + String(ce["id"]), "kind": "combat", "ref": String(ce["id"]), "pos": _flat_at(ce.get("pos", pos), pos),
-				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG, "prompt": String(ce.get("prompt", ""))})
+				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG if _looks_at(ce.get("pos", pos), pos, fwd) else 0.0, "prompt": String(ce.get("prompt", ""))})
 	var eco := ValleyEconomyBinding.of(self)
 	if eco != null and eco.session != null:
 		if eco.caravans != null:

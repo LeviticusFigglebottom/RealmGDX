@@ -108,6 +108,8 @@ func _go_to(lv: LivingValley, land: ValleyLand, id: String) -> void:
 	var stand := at + back
 	lv.world.teleport_player(lv.player_actor, Vector3(stand.x, lv.world.ground_y_at(stand.x, stand.z) + 0.05, stand.z))
 	lv.player_actor.face_yaw = atan2(-back.x, -back.z)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(3)
 
 

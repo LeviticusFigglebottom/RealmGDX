@@ -132,6 +132,8 @@ func _run() -> void:
 				var ans: Array = []
 				for yaw: float in [0.0, PI * 0.5, PI, PI * 1.5]:     # the four ways the player could be looking
 					v.player_actor.face_yaw = yaw
+					v.player_actor.rotation.y = v.player_actor.face_yaw
+					v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 					var here: Array = side_answers(v)      # each already yields to a nearer pick (ValleyKeyGate)
 					if not here.is_empty():
 						var main := v.interact_target()
@@ -236,6 +238,8 @@ func _run() -> void:
 	if not planted_spot.is_empty():
 		LJ.stand(v, Vector3(float(planted_spot["x"]), 0.0, float(planted_spot["z"])))
 		v.player_actor.face_yaw = float(planted_spot["yaw"])
+		v.player_actor.rotation.y = v.player_actor.face_yaw
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await _frames(1)
 		var gated := side_answers(v)
 		ValleyKeyGate.planted_off = true

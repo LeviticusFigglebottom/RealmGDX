@@ -137,6 +137,8 @@ func _stand(v: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	var yaw := atan2(look_at.x - p.x, look_at.z - p.z)
 	v.player_actor.rotation.y = yaw
 	v.player_actor.face_yaw = yaw
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(2)
 
 

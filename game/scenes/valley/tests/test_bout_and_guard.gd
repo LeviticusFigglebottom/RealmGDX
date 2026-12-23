@@ -72,6 +72,8 @@ func _stand() -> void:
 	var at: Vector3 = _aldric()["pos"]
 	lv.world.teleport_player(a, at + Vector3(0.0, 0.2, 1.7))
 	a.face_yaw = PI
+	a.rotation.y = a.face_yaw
+	lv.player_ctrl.cam_yaw = a.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _phys(5)
 
 

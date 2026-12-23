@@ -187,6 +187,8 @@ func survey(label := "") -> Dictionary:
 					points[sid] = {"id": sid, "kind": "side", "prompt": hp, "stand": Vector3(x, 0.0, z), "at": Vector3(x, 0.0, z), "yaw": 0.0, "d": 0.0}
 			for yaw: float in [0.0, PI * 0.5, PI, PI * 1.5]:
 				v.player_actor.face_yaw = yaw
+				v.player_actor.rotation.y = v.player_actor.face_yaw
+				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 				var t := v.interact_target()
 				if t.is_empty():
 					continue
@@ -220,6 +222,8 @@ func survey(label := "") -> Dictionary:
 				LJ.stand(v, Vector3(sx, 0.0, sz))
 				for yaw: float in [0.0, PI * 0.5, PI, PI * 1.5]:
 					v.player_actor.face_yaw = yaw
+					v.player_actor.rotation.y = v.player_actor.face_yaw
+					v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 					var t := v.interact_target()
 					if t.is_empty():
 						continue
@@ -275,6 +279,8 @@ func run_to(to: Vector3, stop_short := 0.0) -> float:
 func go_to_point(p: Dictionary) -> bool:
 	await run_to(p.stand)
 	v.player_actor.face_yaw = float(p.yaw)
+	v.player_actor.rotation.y = v.player_actor.face_yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await frames(2)
 	if String(p.kind) == "side":
 		return ZF.side_answers(v).has(String(p.id))
@@ -289,6 +295,8 @@ func go_to_point(p: Dictionary) -> bool:
 			LJ.stand(v, here + toward.normalized() * step)
 		for yaw: float in [0.0, PI * 0.5, PI, PI * 1.5]:
 			v.player_actor.face_yaw = yaw
+			v.player_actor.rotation.y = v.player_actor.face_yaw
+			v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 			if String(v.interact_target().get("id", "")) == String(p.id):
 				return true
 		LJ.face(v, at)

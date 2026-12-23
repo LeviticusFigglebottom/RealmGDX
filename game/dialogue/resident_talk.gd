@@ -161,10 +161,12 @@ static func yaw_toward(from: Vector3, to: Vector3) -> float:
 
 # ------------------------------------------------------------------ who is in reach
 
-## The candidate the interact key would talk to from `pos` facing `fwd` (flat), {} when nobody is in reach.
+## The candidate the interact key would talk to from `pos` looking along `fwd` (flat; ZERO: the nearest), {} when nobody is
+## in reach.
 func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 	var best := {}
 	var best_d := INF
+	var best_s := INF
 	var f2 := Vector2(fwd.x, fwd.z)
 	f2 = f2.normalized() if f2.length() > 0.01 else Vector2.ZERO
 	for c: Dictionary in _candidates():
@@ -176,7 +178,9 @@ func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 		var in_front := f2 == Vector2.ZERO or d < 0.05 or to.normalized().dot(f2) >= FRONT_DOT
 		if d > CLOSE_REACH_M and not in_front:
 			continue
-		if d < best_d or (is_equal_approx(d, best_d) and String(c.key) < String(best.get("key", ""))):
+		var s := KeyChoice.eyed(Vector3(to.x, 0.0, to.y), Vector3(f2.x, 0.0, f2.y))      # of two at one table, the one he looks at
+		if s < best_s or (is_equal_approx(s, best_s) and String(c.key) < String(best.get("key", ""))):
+			best_s = s
 			best_d = d
 			best = c
 	if not best.is_empty():

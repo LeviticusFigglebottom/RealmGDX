@@ -63,6 +63,8 @@ func _enter(lv: LivingValley, vw: ValleyWorld, e: Dictionary) -> bool:
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	lv.action_context_interact()
 	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door or stair while the level is finished (SiteDescent)
 	while (SiteDescent.is_waiting(lv) or vw.is_held(lv.player_actor)) and Time.get_ticks_msec() - t_hold < 180000:

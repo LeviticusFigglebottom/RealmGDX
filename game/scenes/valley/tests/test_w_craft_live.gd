@@ -119,6 +119,8 @@ func _stand(lv: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	var yaw := atan2(look_at.x - p.x, look_at.z - p.z)
 	lv.player_actor.rotation.y = yaw
 	lv.player_actor.face_yaw = yaw
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 func _press(lv: LivingValley, action: StringName) -> void:
