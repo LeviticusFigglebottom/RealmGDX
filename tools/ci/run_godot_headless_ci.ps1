@@ -759,6 +759,7 @@ if ($Profile -eq "full") {
         # WS8b: a live arrow in the crypt and Continue after a fight, on the live valley (two boots, about a minute).
         @{ Name = "test_way_back"; Script = "res://world/dungeons/tests/test_way_back.gd" },
         @{ Name = "test_barrow_end"; Script = "res://scenes/valley/tests/test_barrow_end.gd" },
+        @{ Name = "test_site_ladders"; Script = "res://scenes/valley/tests/test_site_ladders.gd" },
         @{ Name = "test_barrow_mouth"; Script = "res://scenes/valley/tests/test_barrow_mouth.gd" },
         @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },

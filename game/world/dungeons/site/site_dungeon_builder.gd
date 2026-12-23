@@ -141,6 +141,7 @@ class _B extends RefCounted:
 	var doors: Array = []
 	var stairs: Array = []
 	var link_points := {}
+	var ladders: Array = []          # what a body can climb: [{link, down, foot, top, face, w, rung}] (cells of the volume)
 	var mission_points := {}
 	var blockers: Array = []
 	var water_pools: Array = []
@@ -1392,7 +1393,7 @@ class _B extends RefCounted:
 				pt = _shaft(rm, r, down)
 				access = pt
 			"ladder":
-				pt = _ladder(rm, r, down)
+				pt = _ladder(rm, r, down, id)
 				access = pt
 			"drop":
 				pt = _sinkhole(rm, r) if down else _rubble_mound(rm, r)
@@ -1666,30 +1667,40 @@ class _B extends RefCounted:
 			put(c.x + out.x * 3, y, c.y + out.y * 3, &"rope")
 		return Vector3i(c.x - out.x * 8, fy, c.y - out.y * 8)
 
-	func _ladder(rm: Dictionary, r: Rect2i, down: bool) -> Vector3i:
+	## A shaft with a ladder a body can climb (`ladders`: ClimbLine's measures, in cells): 14 cells square, the rungs five
+	## wide and a quarter of a metre apart from the foot on. One that leads down has them under the edge he walks over; one
+	## that leads up has them on the far wall, before him.
+	const PIT := 44                      # how deep a shaft goes down, where the level has so much rock under it
+
+	func _ladder(rm: Dictionary, r: Rect2i, down: bool, id := "") -> Vector3i:
 		var fy := int(rm.fy)
 		var out := _wall_dir(rm, r)
 		var c := r.get_center()
-		var s := Rect2i(c.x - 4 + out.x * 5, c.y - 4 + out.y * 5, 8, 8)
+		var s := Rect2i(c.x - 7 + out.x * 3, c.y - 7 + out.y * 3, 14, 14)
+		var y0 := maxi(5, fy - PIT) if down else fy
+		var y1 := fy if down else mini(size.y - 2, fy + 90)
 		if down:
-			carve(Vector3i(s.position.x, fy - 20, s.position.y), Vector3i(s.end.x, fy, s.end.y))
+			carve(Vector3i(s.position.x, y0, s.position.y), Vector3i(s.end.x, fy, s.end.y))
 			for x in range(s.position.x - 1, s.end.x + 1):
 				for z in range(s.position.y - 1, s.end.y + 1):
 					if not s.has_point(Vector2i(x, z)) and solid(x, fy - 1, z):
 						put(x, fy - 1, z, &"iron")
+					if solid(x, y0 - 1, z):
+						put(x, y0 - 1, z, &"dmortar")
 		else:
 			carve(Vector3i(s.position.x, fy + HEAD, s.position.y), Vector3i(s.end.x, size.y - 1, s.end.y))
-		var wx := (s.position.x + (s.size.x if out.x > 0 else -1)) if out.x != 0 else c.x + out.x * 5
-		var wz := (s.position.y + (s.size.y if out.y > 0 else -1)) if out.y != 0 else c.y + out.y * 5
-		var y0 := fy - 20 if down else fy + 4
-		var y1 := fy if down else mini(size.y - 2, fy + 90)
-		for y in range(y0, y1, 4):
+		var at := -out if down else out                         # the wall that bears the rungs
+		var wx := (s.end.x - 1 if at.x > 0 else s.position.x) if at.x != 0 else c.x
+		var wz := (s.end.y - 1 if at.y > 0 else s.position.y) if at.y != 0 else c.y
+		for y in range(y0 + 4, y1, 4):
 			for q in range(-2, 3):
-				var x := wx - out.x if out.x != 0 else wx + q
-				var z := wz - out.y if out.y != 0 else wz + q
+				var x := wx + (q if at.x == 0 else 0)
+				var z := wz + (q if at.x != 0 else 0)
 				if air(x, y, z):
 					put(x, y, z, &"iron")
-		return Vector3i(c.x - out.x * 7, fy, c.y - out.y * 7)
+		var plane := Vector3(wx + 0.5 - at.x * 0.5, 0.0, wz + 0.5 - at.y * 0.5)      # the face of the rungs, toward him
+		ladders.append({link = id, down = down, foot = plane + Vector3(0.0, y0, 0.0), top = plane + Vector3(0.0, y1, 0.0), face = Vector3(at.x, 0.0, at.y), w = 5, rung = 0.25})
+		return Vector3i(c.x - out.x * 8, fy, c.y - out.y * 8)
 
 	func _sinkhole(rm: Dictionary, r: Rect2i) -> Vector3i:
 		var fy := int(rm.fy)
@@ -3704,5 +3715,5 @@ class _B extends RefCounted:
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
 			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
-			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof,
+			ladders = ladders, link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof,
 		}

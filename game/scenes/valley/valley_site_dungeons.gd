@@ -545,11 +545,34 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+	slots[slot]["lines"] = _put_ladders(n, built, off)
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+
+
+## The level's ladders, for bodies to climb: [[ClimbLine, link id, the end that leads on (m up it)]].
+static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
+	var out: Array = []
+	for l: Dictionary in built.get("ladders", []):
+		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
+		out.append([c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP])
+	return out
+
+
+## The link whose far end somebody at `w` has reached by climbing, or "".
+func climbed_to(slot: int, w: Vector3) -> String:
+	for l: Array in (slots.get(slot, {}) as Dictionary).get("lines", []):
+		var c := l[0] as ClimbLine
+		if not is_instance_valid(c) or link_target(slot, String(l[1])).is_empty():
+			continue
+		var p := c.of(w)
+		if absf(p.x - float(l[2])) <= 0.35 and absf(p.y) <= 0.6 and p.z > -0.1 and p.z < 1.0:
+			return String(l[1])
+	return ""
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -778,6 +801,9 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 			if d <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	var at_end := climbed_to(slot, w)               # at the far end of a ladder: nothing else is nearer
+	if at_end != "":
+		return {kind = "link", id = at_end, pos = w}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
