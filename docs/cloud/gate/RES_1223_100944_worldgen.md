@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 1 to come, 11:08 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 1 to come, 11:09 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -25,6 +25,8 @@ seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 
 **On the parent 837751e2 test_settlement_tiers is green (21 of 21, 0 faults): the seven places above come with f3d5b9bd.**
 A second run of test_settlement_tiers gives the same seven.
+
+**test_settlement_placement: 250 faults, all one kind:** every piece of a harbour (quay_stone, quay_wattle, quay_log, lamp_post, crates, barrels, harbour_crane ...) names an owner that is not there, `harbour`. The check's list of owners does not know the harbour, or the planner writes no such owner; nothing else is loose or askew.
 
 3 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
 
