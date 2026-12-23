@@ -160,11 +160,25 @@ A theme other than the default re-words the lines without touching their structu
   real word of its base, the themed lines pass `validate_line`, every word of every line is covered, no fantasy-only
   word (the theme's `forbidden_fantasy_terms` and a list in the test), the engine serves it and returns to the base.
 
-The prehistoric theme ("Age of Ochre & Mammoth") words all seven lines: a raid-war between clans and a hill-fort
+The prehistoric theme ("Age of Ochre & Mammoth") words all eight lines: a raid-war between clans and a hill-fort
 palisade; the chief's staff, a rival claimant and the chief's hard hunter; an old thing in the deepest cave; a
 barefoot dreamer and a hungry camp; the Flint Ring and the Knife at the trading ground; the wood against the axe and
 the first fields; the name you had before the clan took you in. Shells for coin, the long hearth for the Flagon,
 the fish weir for the mill, the drying racks for the granary.
+
+## A matter of the town itself (cloud PR, `lines/halls.json`)
+
+"Two Halls, One Town" is the first line of its kind: a quarrel of two guilds, over within three days, offered on the first evening
+and only where the world is such (`requires: ["guild_town"]`: the realm is a free city or a council, and `factions.guilds` is many).
+
+- `sets`: `[{"id", "args"}]`, one of which this world has (by its seed; `run.set`): the two guilds, the matter, both cases, the
+  proof, who was behind it and the good whose price it moves. Every set names the same words. A theme words them by `id`.
+- `lead.notice` `{title, text, objective}`: the lead hangs on the notice board (`StoryEngine.board`), first, and is taken up there.
+- `lead.settles` `{days, end}`: a lead nobody took up ends by itself. `town_talk: true`: the townsfolk speak of it, open and for
+  `TALK_DAYS` after (`town_facts`, `TownWorld` facts `quarrel*`, pools `world.quarrel.open` / `.settled`).
+- Effects: `price` with a `good` moves that good only (`good_bp`, saved; absent in older saves); `standing` `{deed, by}` is heard by the
+  realm (FactionLedger); `expose` `{on}` puts the watch after a villain (VillainRoll). Role rule `trade_master`: the guild master the
+  villains cast, so story and wanted post name one man; while a story meets him, nobody sits at his table.
 
 ## A week later, and a year later
 

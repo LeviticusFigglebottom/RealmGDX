@@ -15,6 +15,7 @@ extends SceneTree
 ##   FC08 left alone it is settled on the third day without him, and a refused lead is not offered again
 ##   FC09 planted fault: the same world with a crown over it, or with few guilds, has no quarrel; without the preset's rules the
 ##        roads are The Old Empire's
+##   FC11 sixty seeds: each of the three quarrels is met, and the hearing's odds are as the card says
 ##   FC10 0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pr/test_free_cities.gd   (exit = failures)
 ##   --planted: the line asks for nothing of the world and hangs on no board (FC03 and FC09 must fail)
@@ -22,7 +23,7 @@ extends SceneTree
 const U := preload("res://people/tests/t_util.gd")
 const SP := preload("res://tests/stories/story_play_lib.gd")
 const TITLE := "Two Halls, One Town"
-const WANT := ["first_a", "hear", "broker", "supper", "share", "tell", "name"]
+const WANT := ["first_a", "hear", "broker", "supper", "share", "tell", "settle", "name"]
 const AVOID := ["no", "later", "side", "other", "give_up", "take", "silent", "without"]
 const TRADE_KINDS := ["toll_clerk", "rival_carters", "factor"]
 const RULES := {"factions.guilds": "many", "economy.caravan_density": 1.6}
@@ -98,7 +99,7 @@ func _first_evening(p: Variant) -> void:
 	var said := _open_words(v, 8)
 	var told: Array = said.filter(func(t: String) -> bool: return t.contains(String(facts.get("quarrel_a", "?"))) or t.contains(String(facts.get("quarrel_b", "?"))))
 	print("  first words: %s" % str(said))
-	u.check(String(facts.get("quarrel", "")) == "open" and not told.is_empty() and str(said[0]).contains(String(facts.get("quarrel_a", "?"))), "FC02 the first townsman names the two guilds", [facts, said[0]])
+	u.check(String(facts.get("quarrel", "")) == "open" and told.size() >= 3 and str(said[0]).contains(String(facts.get("quarrel_a", "?"))), "FC02 the first townsman names the two guilds", [facts, told.size(), said[0]])
 	# FC03 the board
 	await p.close_all()
 	await p.go(ValleyDeeds.NOTICE_BOARD_POS, 1.8)
@@ -116,7 +117,7 @@ func _first_evening(p: Variant) -> void:
 		await p.press_card(top)
 	await p.idle(1.5)
 	await p.close_all()
-	u.check(top == "accept:story:halls" and words.contains(String(facts["quarrel_a"])) and p.journal_state("halls") == "active", "FC03 the quarrel is the first notice, and is taken up from there", [ids, words, p.journal_state("halls")])
+	u.check(top == "accept:story:halls" and words.containsn(String(facts["quarrel_a"])) and p.journal_state("halls") == "active", "FC03 the quarrel is the first notice, and is taken up from there", [ids, words, p.journal_state("halls")])
 	# FC04 the guild master's table
 	var vv: ValleyVillains = ValleyLife.of(v).provider("villains")
 	var counter: Array = vv.spots(v).filter(func(s: Dictionary) -> bool: return s["at"] == ValleyVillains.COUNTER_POS)
@@ -179,12 +180,32 @@ func _alone(v: LivingValley, a: StoryEngine) -> void:
 	at.call(b, 0)
 	b.choose(0, "halls", "no", {})
 	at.call(b, 3)
+	a.drain(0)
 	var c := StoryEngine.new()
 	c.load_shared_dict(JSON.parse_string(JSON.stringify(a.save_shared_dict())))
 	c.from_dict(0, JSON.parse_string(JSON.stringify(a.to_dict(0))))
-	u.check(first == "lead" and String(run.get("state", "")) == "done" and String(run.get("ending", "")) == "alone" and a.good_bp.size() == 1 and c.digest() == a.digest()
+	u.check(first == "lead" and String(run.get("state", "")) == "done" and String(run.get("ending", "")) == "alone" and ValleySurfaces.BASE_PRICES.has(StringName(String(a.good_bp.keys()[0]))) and c.digest() == a.digest()
 		and String(b.run_of(0, "halls").get("state", "")) == "refused" and b.board(0).is_empty() and String(a.town_facts().get("quarrel_end", "")) == "alone",
 		"FC08 left alone it is settled without him; refused it is over; kept in a save", [first, run.get("ending", ""), a.good_bp, b.run_of(0, "halls").get("state", "")])
+	# sixty worlds: each of the three quarrels is met, and a broker with proof is believed about as often as the card says
+	var sets := {}
+	var won := 0
+	for sd in 60:
+		var w := StoryEngine.new()
+		w.join(0)
+		var s2 := snap.duplicate()
+		s2["seed"] = 1000 + sd
+		s2["tick"] = int(snap["day"]) * 1440 + 600
+		w.advance(s2)
+		var rn := w.run_of(0, "halls")
+		sets[int(rn["set"])] = true
+		rn["state"] = "active"
+		rn["stage"] = "h8"
+		rn["stage_day"] = w.day - 1
+		(rn["vars"] as Dictionary).merge({"table": 1, "proof": 1})
+		w.choose(0, "halls", "settle", {})
+		won += int(String(rn["ending"]) == "peace")
+	u.check(sets.size() == 3 and won >= 42 and won <= 59, "FC11 three quarrels, and the odds are as told (0.85)", [sets.keys(), won])
 	var crown := snap.duplicate(true)
 	for r: Dictionary in crown["realms"]:
 		r["government"] = "monarchy"
@@ -217,7 +238,7 @@ func _played(p: Variant) -> void:
 	var was := int(m[StringName(good)])
 	e.good_bp = bp
 	v.session._sync_market_prices_from_chronicle(v.session.active_settlement_id)
-	u.check(String(run.get("state", "")) == "done" and p.journal_state("halls") == "completed" and "h8:name" in hist and int(r["days"]) <= 3 and bool(r["saved"]),
+	u.check(String(run.get("state", "")) == "done" and p.journal_state("halls") == "completed" and ("h8:name" in hist or "h8:settle" in hist) and int(r["days"]) <= 3 and bool(r["saved"]),
 		"FC06a played by keys from the first evening to the hearing by the third day, a save and load on the way", [hist, run.get("ending", ""), r])
 	var lost: Array = p.lost.filter(func(x: Dictionary) -> bool: return bool(x["due"]))
 	u.check(procs.any(func(x: Dictionary) -> bool: return String(x["title"]) == "The council has heard") and now != was and bp.has(good)

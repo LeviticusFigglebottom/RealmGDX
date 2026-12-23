@@ -395,7 +395,7 @@
    {
     "t": "The council fined {world.quarrel_a} and {world.quarrel_b} both. Somebody's done well out of that.",
     "when": [
-     "world.quarrel_end in [bought, alone]"
+     "world.quarrel_end in [bought, alone, unheard]"
     ],
     "w": 4
    },
@@ -409,14 +409,21 @@
     "when": [
      "world.quarrel == open"
     ],
-    "w": 14
+    "w": 40
+   },
+   {
+    "t": "If you've cousins here, tell me now, before I say anything. No? #world.quarrel.open#",
+    "when": [
+     "world.quarrel == open"
+    ],
+    "w": 40
    },
    {
     "t": "You'll hear it from somebody, so hear it from me. #world.quarrel.open#",
     "when": [
      "world.quarrel == open"
     ],
-    "w": 14
+    "w": 40
    },
    {
     "t": "A stranger. You missed the hearing, then. #world.quarrel.settled#",

@@ -1130,7 +1130,7 @@ func _apply_pure(s: int, run: Dictionary, effects: Array) -> Array:
 			"mood":
 				mood = clampi(mood + int(ef.get("by", 0)), -MOOD_CAP, MOOD_CAP)
 			"price" when ef.has("good"):
-				var g := fmt(s, run, String(ef["good"]))
+				var g := String(ef["good"]).format(args_of(s, run))      # an id, not a word: fmt would write it large
 				good_bp[g] = clampi(int(good_bp.get(g, 0)) + int(ef.get("by", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)
 			"price":
 				price_bp = clampi(price_bp + int(ef.get("by", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)

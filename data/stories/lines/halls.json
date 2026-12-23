@@ -454,7 +454,7 @@
           "text": "Send to the Flagon for supper first.",
           "hint": "People quarrel worse on an empty stomach.",
           "result": "Marta's pie arrives. For a while nobody can say anything unforgivable.",
-          "next": "h6",
+          "stay": true,
           "cost": 15,
           "hidden": true,
           "needs": {
@@ -601,7 +601,7 @@
               "proof": 0.4
             },
             "win": "end:peace",
-            "lose": "end:alone"
+            "lose": "end:unheard"
           }
         },
         {
@@ -621,7 +621,7 @@
               "told": 0.35
             },
             "win": "end:named",
-            "lose": "end:alone"
+            "lose": "end:unheard"
           }
         },
         {
@@ -858,6 +858,46 @@
         {
           "do": "rumour",
           "text": "Both halls were fined, and {hand} is buying. The stranger who was to speak had a cough."
+        }
+      ]
+    },
+    "unheard": {
+      "title": "Heard, and Thanked",
+      "text": "The council hears you to the end, politely, which is how you know. Then somebody asks for the next matter. Both halls are found at fault and fined alike. {hand} holds the door for you on the way out. By morning {good_word} costs more.",
+      "after": {
+        "at": "flagon",
+        "who": "master_b",
+        "title": "It Was True",
+        "body": "\"It was true, what you said,\" says {master_b}. \"I knew it when I heard it. So did half the council, I think. You could see them working out what it would cost them to say so.\" The cup is pushed across to you. \"Next time I shall stand up as well. There's always a next time.\""
+      },
+      "effects": [
+        {
+          "do": "price",
+          "good": "{good}",
+          "by": 700
+        },
+        {
+          "do": "mood",
+          "by": -1
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 0.5
+        },
+        {
+          "do": "mark",
+          "key": "halls.hand",
+          "value": "master"
+        },
+        {
+          "do": "proclaim",
+          "title": "The council has heard",
+          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault. It thanks the stranger for speaking."
+        },
+        {
+          "do": "rumour",
+          "text": "A stranger stood up before the council and told it straight. The council said thank you, and fined both halls."
         }
       ]
     },

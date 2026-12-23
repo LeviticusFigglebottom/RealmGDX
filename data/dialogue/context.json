@@ -273,7 +273,7 @@
       "quarrel_a": "the first of the two guilds, as people say it (the Weavers)",
       "quarrel_b": "the second",
       "quarrel_over": "what they quarrel about (the cloth contract)",
-      "quarrel_end": "how it was settled: guild_a | guild_b | peace | named | bought | alone",
+      "quarrel_end": "how it was settled: guild_a | guild_b | peace | named | bought | unheard | alone",
       "magic": "culture | free | licensed | feared | banned",
       "climate": "frozen | cold | temperate | warm | hot"
     },

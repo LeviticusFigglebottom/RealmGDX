@@ -394,6 +394,23 @@
         }
       }
     },
+    "unheard": {
+      "title": "Heard, and Thanked",
+      "text": "The elders hear you to the end, politely, which is how you know. Then somebody asks for the next matter. Both sides are found at fault and give up a share alike. {hand} makes room for you on the way out. By morning {good_word} costs more.",
+      "after": {
+        "title": "It Was True",
+        "body": "\"It was true, what you said,\" says {master_b}. \"I knew it when I heard it. So did half the elders, I think. You could see them working out what it would cost them to say so.\" The cup is pushed across to you. \"Next time I shall stand up as well. There's always a next time.\""
+      },
+      "effects": {
+        "4": {
+          "title": "The elders have heard",
+          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault. They thank the stranger for speaking."
+        },
+        "5": {
+          "text": "A stranger stood up before the elders and told it straight. The elders said thank you, and took a share from both fires."
+        }
+      }
+    },
     "alone": {
       "title": "Settled Without a Stranger",
       "text": "The elders sit until noon and find both sides at fault. Each goes home sure that the other was let off. {hand} calls on one of them the same evening, with a pouch and an air of regret, and by morning {good_word} costs more.",
