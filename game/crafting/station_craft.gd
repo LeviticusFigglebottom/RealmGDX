@@ -9,10 +9,15 @@ extends RefCounted
 ##                                                   `crafting.complexity` knob, simple when unset)
 ##   station_craft  {station, recipe, material, finish, step}
 ##                  simple/standard: one call makes the thing; deep: step = begin | heat | strike | stir | warm |
-##                  cool | finish (the forge's hammer loop through SimpleCraftSim forge_start/step/strike/quench,
+##                  cool | finish; {dt} seconds of it at the anvil (the forge's hammer loop through SimpleCraftSim forge_start/step/strike/quench,
 ##                  the kitchen's pot loop through cook_start/step/stir/pull, the bench's brew loop through
-##                  M9AlchemyForge.brew_alchemy in deep mode)
+##                  M9AlchemyForge.brew_alchemy in deep mode). Standard at the forge takes the same steps, played
+##                  live at the anvil (ValleyAnvil): the hammer's precision is standard's timing, and the heat the
+##                  iron was struck at is the heat it was worked at.
 ##   station_sell   {station}                        the station's buyer takes your best piece of its trade
+##   station_order  {station, recipe, quality}       a piece ordered from the forge's own smith: part paid now, booked
+##                                                   with the M13 commissions (EnchantingReservedCrafts), saved with them
+##   station_collect {station, order_id}             fetched there once it is ready, the rest paid
 ##   station_buy    {station}                        the bench's keeper sells a bunch of herbs (bounded)
 ##
 ## What goes in matters: materials come out of the player's own goods (ValleySurfaces: iron, timber, grain,
@@ -37,7 +42,8 @@ const SCHEMA_VERSION := 1
 const NODE_META := &"w_station_craft"
 const MODES: Array[String] = ["simple", "standard", "deep"]
 const STATIONS: Array[String] = ["forge", "kitchen", "bench"]
-const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy"]
+const OPS: Array[StringName] = [&"station_mode", &"station_craft", &"station_sell", &"station_buy", &"station_order", &"station_collect"]
+const ORDERS_DATA := "ai/valley_smith_orders.json"
 
 const SALES_PER_DAY := 3
 const GLUT_DECAY_PER_DAY := 2
@@ -61,6 +67,8 @@ const SKILL_PER_CRAFT := 2
 ## on (ValleyLand.pass_time) when the piece is made.
 const WORK_MINUTES := {"forge": 120, "kitchen": 60, "bench": 90}
 const TICKS_PER_DAY := 1440
+## The most seconds one anvil step may carry: the billet and the swing are read between steps, not run by the sender.
+const ANVIL_DT_MAX_S := 30.0
 
 ## Each station: its CraftingData station and heat, the buyer, and the market good whose town price its trade
 ## follows. `domain` is the ItemLedger craft (forge_item / cook_dish / brew_potion).
@@ -140,6 +148,7 @@ const FLORA_UNIT_KG := 0.1
 const SRC_GATHER := "w_gather"
 const SRC_BENCH := "w_bench"
 
+static var planted_deaf_hammer := false   # the planted fault of test_w_forge_game_live: the piece does not hear the blows
 var mode_by_slot: Dictionary = {}       # slot -> mode chosen at a station ("" = the knob's default)
 var day_by_slot: Dictionary = {}        # slot -> day index of the counters below
 var sales_by_slot: Dictionary = {}      # slot -> {station: n sold today}
@@ -169,6 +178,8 @@ static func register_ops() -> void:
 	CommandOps.register(&"station_craft", CommandOps.Route.SIM, ["station"])
 	CommandOps.register(&"station_sell", CommandOps.Route.SIM, ["station"])
 	CommandOps.register(&"station_buy", CommandOps.Route.SIM, ["station"])
+	CommandOps.register(&"station_order", CommandOps.Route.SIM, ["station", "recipe", "quality"])
+	CommandOps.register(&"station_collect", CommandOps.Route.SIM, ["station", "order_id"])
 
 
 # ------------------------------------------------------------------ reads (card, tests)
@@ -427,6 +438,10 @@ func handle(session: Object, cmd: GameCommand) -> Dictionary:
 			res = _cmd_sell(session, cmd.slot, cmd.args)
 		&"station_buy":
 			res = _cmd_buy(session, cmd.slot, cmd.args)
+		&"station_order":
+			res = _cmd_order(session, cmd.slot, cmd.args)
+		&"station_collect":
+			res = _cmd_collect(session, cmd.slot, cmd.args)
 		_:
 			res = {"ok": false, "error": "unknown station op"}
 	last_by_slot[cmd.slot] = res
@@ -471,8 +486,8 @@ func _cmd_craft(session: Object, slot: int, a: Dictionary) -> Dictionary:
 		material_id = String((MATERIALS[station] as Array)[0]["id"])
 	if recipe_of(station, recipe_id).is_empty() or material_of(station, material_id).is_empty():
 		return {"ok": false, "error": "unknown recipe or material"}
-	if mode == "deep":
-		return _deep(session, slot, station, recipe_id, material_id, a)
+	if mode == "deep" or (mode == "standard" and station == "forge" and a.has("step")):
+		return _deep(session, slot, station, recipe_id, material_id, a, mode)
 	var need := needs(station, recipe_id, material_id)
 	var take := forge_need(session, slot, station, need)   # cloud SK: fuel saved
 	var short := shortfall(session, slot, take)
@@ -513,18 +528,9 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 	var res: Dictionary
 	match String(spec_s["domain"]):
 		"forge":
-			var inputs: Array = []
-			for pr: Array in (m["inputs"] as Array):
-				inputs.append({"material": String(pr[0]), "share": float(pr[1])})
-			var spec := {
-				"base": String(r["base"]), "inputs": inputs,
-				"process": {"hs": String(spec_s["hs"]), "bellows": true, "quench": String(p.get("quench", "q.oil")),
-					"temper": String(p.get("temper", "t.straw")), "folds": 0, "skill": skill, "tool_q": 0.5,
-					"station": String(spec_s["station"])},
-				"station_present": true, "settlement": origin["settlement"], "biome": origin["biome"],
-			}
-			if origin["culture"] != "":
-				spec["culture"] = origin["culture"]
+			var spec := _forge_spec(r, m, p, skill, origin)
+			if hands.has("peak_c"):
+				spec["measured"] = {"peak_c": float(hands["peak_c"])}
 			res = led.submit_command(slot, "forge_item", spec)
 		"cook":
 			var inputs_c: Array = []
@@ -589,6 +595,24 @@ func _make(session: Object, slot: int, station: String, recipe_id: String, mater
 	return res
 
 
+## What the ledger's forge is told to make: the recipe's piece of the material, worked by `skill` with the process.
+static func _forge_spec(r: Dictionary, m: Dictionary, p: Dictionary, skill: float, origin: Dictionary) -> Dictionary:
+	var spec_s: Dictionary = STATION_SPECS["forge"]
+	var inputs: Array = []
+	for pr: Array in (m["inputs"] as Array):
+		inputs.append({"material": String(pr[0]), "share": float(pr[1])})
+	var spec := {
+		"base": String(r["base"]), "inputs": inputs,
+		"process": {"hs": String(spec_s["hs"]), "bellows": true, "quench": String(p.get("quench", "q.oil")),
+			"temper": String(p.get("temper", "t.straw")), "folds": 0, "skill": skill, "tool_q": 0.5,
+			"station": String(spec_s["station"])},
+		"station_present": true, "settlement": origin["settlement"], "biome": origin["biome"],
+	}
+	if origin["culture"] != "":
+		spec["culture"] = origin["culture"]
+	return spec
+
+
 func _finish_made(session: Object, slot: int, station: String, made: Dictionary, cost: int, mode: String,
 		recipe_id: String, material_id: String, extra: Dictionary = {}) -> Dictionary:
 	var led := _ledger(session)
@@ -621,7 +645,7 @@ func _finish_made(session: Object, slot: int, station: String, made: Dictionary,
 
 # ------------------------------------------------------------------ deep: the hands-on loops
 
-func _deep(session: Object, slot: int, station: String, recipe_id: String, material_id: String, a: Dictionary) -> Dictionary:
+func _deep(session: Object, slot: int, station: String, recipe_id: String, material_id: String, a: Dictionary, mode := "deep") -> Dictionary:
 	var step := String(a.get("step", "begin"))
 	var d: Dictionary = deep_by_slot.get(slot, {})
 	if step == "begin":
@@ -634,6 +658,12 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 			return {"ok": false, "error": "short", "short": short, "station": station}
 		var cost := town_cost(session, need)
 		d = {"station": station, "recipe": recipe_id, "material": material_id, "cost_cp": cost, "steps": 0}
+		var proc := process_of(station, String(a.get("process", ""))) if mode == "standard" else {}
+		if mode == "standard":
+			if proc.is_empty():
+				proc = (PROCESS_CHOICES[station] as Array)[0]
+			d["mode"] = "standard"
+			d["process"] = String(proc["id"])
 		match station:
 			"forge":
 				var cc := _cc(session, slot)
@@ -642,7 +672,7 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 				var m := material_of(station, material_id)
 				var r := recipe_of(station, recipe_id)
 				var st := cc.craft.start_forge_session(slot, {"material_id": String((m["inputs"] as Array)[0][0]), "base_id": String(r["base"]),
-					"station_id": "st.forge", "heat_source_id": "hs.charcoal", "quench_id": "q.oil", "temper_id": "t.straw",
+					"station_id": "st.forge", "heat_source_id": "hs.charcoal", "quench_id": String(proc.get("quench", "q.oil")), "temper_id": String(proc.get("temper", "t.straw")),
 					"skill": hand_of(session, slot, station), "tool_q": 0.5, "bellows": true,
 					"target_strikes": 5 + int(sk_fx(session, slot, "smithing.strikes_add"))}, _tick(session))  # cloud SK
 				if not bool(st.get("ok", false)):
@@ -682,7 +712,7 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 	var out: Dictionary
 	match station:
 		"forge":
-			out = _deep_forge(session, slot, d, step)
+			out = _deep_forge(session, slot, d, step, a)
 		"kitchen":
 			out = _deep_kitchen(session, slot, d, step)
 		_:
@@ -692,14 +722,21 @@ func _deep(session: Object, slot: int, station: String, recipe_id: String, mater
 	return out
 
 
-func _deep_forge(session: Object, slot: int, d: Dictionary, step: String) -> Dictionary:
+func _deep_forge(session: Object, slot: int, d: Dictionary, step: String, a: Dictionary) -> Dictionary:
 	var cc := _cc(session, slot)
+	var standard := String(d.get("mode", "deep")) == "standard"
+	var dt := float(a.get("dt", 6.0 if step == "heat" else 1.0))
+	if step in ["heat", "rest"] and (not is_finite(dt) or dt <= 0.0):
+		return {"ok": false, "error": "bad time"}
+	dt = minf(dt, ANVIL_DT_MAX_S)
 	match step:
 		"heat":
-			return cc.craft.step_forge(slot, 6.0, "bellows")
+			return cc.craft.step_forge(slot, dt, "bellows")
 		"rest":
-			return cc.craft.step_forge(slot, 1.0, "anvil")
+			return cc.craft.step_forge(slot, dt, "anvil")
 		"strike":
+			if standard and forge_struck(session, slot):      # so many blows and the shape is there: no washing out a miss
+				return {"ok": false, "error": "shape is there"}
 			return cc.craft.hammer_strike(slot)
 		"finish":
 			var q := cc.craft.quench_and_finish(slot)
@@ -709,11 +746,13 @@ func _deep_forge(session: Object, slot: int, d: Dictionary, step: String) -> Dic
 			# The hammer loop's precision becomes the hands that made the ledger item (40 % practice, 60 % hammer).
 			var hp := float(res_item.get("hammer_precision_score", 0.0))
 			var eff := clampf(100.0 * (0.4 * hand_of(session, slot, "forge") / 100.0 + 0.6 * hp), 0.0, 100.0)
-			var made := _make(session, slot, "forge", String(d["recipe"]), String(d["material"]), "oil", "deep", {"skill_override": eff})
+			var mode := "standard" if standard else "deep"
+			var hands := {"timing": 1.0} if planted_deaf_hammer else {"timing": hp, "peak_c": _mean_heat(res_item.get("strikes", []))} if standard else {"skill_override": eff}
+			var made := _make(session, slot, "forge", String(d["recipe"]), String(d["material"]), String(d.get("process", "oil")), mode, hands)
 			deep_by_slot.erase(slot)
 			if not bool(made.get("ok", false)):
 				return made
-			var fin := _finish_made(session, slot, "forge", made, int(d["cost_cp"]), "deep", String(d["recipe"]), String(d["material"]),
+			var fin := _finish_made(session, slot, "forge", made, int(d["cost_cp"]), mode, String(d["recipe"]), String(d["material"]),
 				{"hammer_precision_x1000": int(round(hp * 1000.0)), "strikes": int(res_item.get("total_strikes", 0))})
 			fin["finished"] = true
 			fin["hammer"] = {"precision": hp, "grades": res_item.get("grade_counts", {}), "quality_u8": int(res_item.get("quality_u8", 0))}
@@ -782,6 +821,20 @@ func _deep_bench(session: Object, slot: int, d: Dictionary, step: String) -> Dic
 	return {"ok": true, "step": step, "temp_c": float(d["temp_c"]), "in_window": float(d["temp_c"]) >= lo and float(d["temp_c"]) <= hi}
 
 
+## True once the open forge work has had its blows.
+func forge_struck(session: Object, slot: int) -> bool:
+	var t := _telemetry(session, slot)
+	return t.has("target") and int(t["strikes"]) >= int(t["target"])
+
+
+## The iron's mean heat over its blows: what it was worked at.
+static func _mean_heat(strikes: Array) -> float:
+	var sum := 0.0
+	for s: Dictionary in strikes:
+		sum += float(s.get("billet_temp_c", 0.0))
+	return sum / float(maxi(1, strikes.size()))
+
+
 ## The open loop's live numbers for the card: forge {temp, window, gauge, strikes}, kitchen {pot, doneness},
 ## bench {temp, window, good stirs}.
 func _telemetry(session: Object, slot: int) -> Dictionary:
@@ -792,7 +845,9 @@ func _telemetry(session: Object, slot: int) -> Dictionary:
 		"forge":
 			var fs := _cc(session, slot).craft.get_forge_session(slot)
 			return {"temp_c": int(round(float(fs.get("billet_temp_c", 0.0)))), "lo_c": int(fs.get("work_c_lo", 0)), "hi_c": int(fs.get("work_c_hi", 0)),
-				"gauge": snappedf(float(fs.get("gauge_pos", 0.0)), 0.01), "strikes": (fs.get("strikes", []) as Array).size(), "target": int(fs.get("target_strikes", 5))}
+				"gauge": snappedf(float(fs.get("gauge_pos", 0.0)), 0.01), "strikes": (fs.get("strikes", []) as Array).size(), "target": int(fs.get("target_strikes", 5)),
+				"billet_temp_c": float(fs.get("billet_temp_c", 25.0)), "source_max_c": float(fs.get("source_max_c", 1100.0)),
+				"optimal_c": float(fs.get("optimal_c", 1000.0)), "gauge_phase": float(fs.get("gauge_phase", 0.0)), "gauge_speed": float(fs.get("gauge_speed", 1.25))}
 		"kitchen":
 			var ks := _cc(session, slot).craft.get_cook_session(slot)
 			return {"pot_c": int(round(float(ks.get("pot_temp_c", 0.0)))), "done": snappedf(float(ks.get("doneness_progress", 0.0)), 0.01), "stirs": int(ks.get("stir_count", 0))}
@@ -822,7 +877,7 @@ func best_piece(session: Object, slot: int, station: String) -> ItemModel:
 		if equipped.has(it.item_id) or not (String(it.template_kind) in kinds):
 			continue
 		var w: Variant = it.craft_profile.get("w_station") if it.craft_profile is Dictionary else null
-		if not (w is Dictionary) or String((w as Dictionary).get("station", "")) != station:
+		if not (w is Dictionary) or String((w as Dictionary).get("station", "")) != station or String((w as Dictionary).get("mode", "")) == "ordered":
 			continue
 		var v := fair_value(it)
 		if v > best_v or (v == best_v and best != null and it.item_id < best.item_id):
@@ -922,6 +977,143 @@ func buyer_full(session: Object, slot: int, station: String) -> bool:
 func supply_left_today(session: Object, slot: int, station: String) -> int:
 	_roll_day(session, slot)
 	return int((SUPPLY[station] as Dictionary)["per_day"]) - int((bought_by_slot.get(slot, {}) as Dictionary).get(station, 0))
+
+
+# ------------------------------------------------------------------ ordering from the smith
+
+static func orders_doc() -> Dictionary:
+	var d: Variant = DataRoot.load_json(ORDERS_DATA)
+	return d if d is Dictionary else {}
+
+
+static func order_quality(id: String) -> Dictionary:
+	for q: Dictionary in orders_doc().get("qualities", []):
+		if String(q["id"]) == id:
+			return q
+	return {}
+
+
+static func _commissions(session: Object, slot: int) -> EnchantingReservedCrafts:
+	var m13: Variant = session.get(&"m13_session") if session != null else null
+	var c: EnchantingReservedCrafts = (m13 as M13Session).crafts if m13 is M13Session else null
+	return c if c != null and c.active_slots().has(slot) else null
+
+
+## The slot's orders at the forge of the town it is in, not yet fetched: [{commission_id, spec, due_cp, ready_tick, ...}].
+func orders_of(session: Object, slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cm := _commissions(session, slot)
+	if cm == null:
+		return out
+	for c: Dictionary in cm.open_commissions(slot, String((orders_doc()["maker"] as Dictionary)["key"])):
+		if int(c.get("settlement_id", 0)) == _settlement(session, slot):
+			out.append(c)
+	return out
+
+
+## Minutes until an order is ready (0: it waits).
+static func order_wait(session: Object, order: Dictionary) -> int:
+	return maxi(0, int(order["ready_tick"]) - _tick(session))
+
+
+## Why the smith takes no order now ("" when he does): away | full.
+func order_refusal(session: Object, slot: int) -> String:
+	if keeper_on_levy(session, "forge"):
+		return "away"
+	return "full" if orders_of(session, slot).size() >= int(orders_doc()["most_waiting"]) else ""
+
+
+## The piece as the smith makes it, not yet anybody's: the ledger's own forge rule with his hand. null when it cannot be.
+func _ordered_piece(session: Object, slot: int, recipe_id: String, quality_id: String, cost_cp: int) -> ItemModel:
+	var doc := orders_doc()
+	var r := recipe_of("forge", recipe_id)
+	var q := order_quality(quality_id)
+	var led := _ledger(session)
+	if r.is_empty() or q.is_empty() or led == null or led.data == null or not led.is_slot_active(slot):
+		return null
+	var origin := _origin(session, slot)
+	var spec := _forge_spec(r, material_of("forge", String(doc["material"])), process_of("forge", String(doc["process"])), float(q["skill"]), origin)
+	var prof := CraftProfile.derive_forge(led.data, spec)
+	if not bool(prof.get("ok", false)):
+		return null
+	var maker: Dictionary = doc["maker"]
+	var me := int(led.slot_state(slot).get("person_id", 0))
+	var it := ItemModel.create_forged(led.data, 0, spec, prof, {"maker_id": int(maker["maker_id"]), "maker_name": String(maker["name"]),
+		"origin_settlement": origin["settlement"], "origin_biome": origin["biome"], "year": led.current_year, "tick": _tick(session),
+		"owner_of_record": me, "holder_id": me})
+	var pr: Dictionary = it.craft_profile
+	pr["w_station"] = {"station": "forge", "mode": "ordered", "recipe": recipe_id, "material": String(doc["material"]), "cost_cp": cost_cp,
+		"fair_cp": value_from("forge", prof, cost_cp), "quality01_x1000": int(round(quality01("forge", prof) * 1000.0))}
+	return it
+
+
+## What the smith asks for a piece now: {price_cp, deposit_cp, due_cp, days, cost_cp}, {} when it cannot be made.
+func order_quote(session: Object, slot: int, recipe_id: String, quality_id: String) -> Dictionary:
+	var doc := orders_doc()
+	var need := needs("forge", recipe_id, String(doc["material"]))
+	var cost := town_cost(session, need)
+	var it := _ordered_piece(session, slot, recipe_id, quality_id, cost)
+	if it == null:
+		return {}
+	var q := order_quality(quality_id)
+	var price := ceili(maxf(maxf(float(fair_value(it)), float(cost) * SUPPLY_MARKUP) * float(q["markup"]), float(GearCatalog.price_cp(it)) * ItemTrade.SHOP_ASKS))
+	var dep := ceili(float(price) * float(doc["deposit_share"]))
+	return {"price_cp": price, "deposit_cp": dep, "due_cp": price - dep, "days": int(q["days"]), "cost_cp": cost}
+
+
+func _cmd_order(session: Object, slot: int, a: Dictionary) -> Dictionary:
+	if String(a.get("station", "")) != "forge":
+		return {"ok": false, "error": "nobody takes orders here"}
+	var cm := _commissions(session, slot)
+	if cm == null:
+		return {"ok": false, "error": "no order book"}
+	var why := order_refusal(session, slot)
+	if why != "":
+		return {"ok": false, "error": why}
+	var recipe_id := String(a.get("recipe", ""))
+	var quality_id := String(a.get("quality", ""))
+	var q := order_quote(session, slot, recipe_id, quality_id)
+	if q.is_empty():
+		return {"ok": false, "error": "unknown piece or quality"}
+	var surf := _surfaces(session)
+	if surf == null or surf.coin_of(slot) < int(q["deposit_cp"]):
+		return {"ok": false, "error": "short of coin", "price_cp": int(q["deposit_cp"])}
+	surf.credit_coin(slot, -int(q["deposit_cp"]))
+	var maker: Dictionary = orders_doc()["maker"]
+	var now := _tick(session)
+	var cid := cm.open_commission(slot, {"master_id": String(maker["key"]), "master_name": String(maker["name"]), "guild": String(maker["guild"]),
+		"settlement": String(session.call(&"settlement_name", _settlement(session, slot))), "settlement_id": _settlement(session, slot), "culture": String(_origin(session, slot)["culture"]),
+		"craft": "smithing", "spec": {"recipe": recipe_id, "quality": quality_id}, "inscription": "",
+		"fee_paid": int(q["deposit_cp"]), "due_cp": int(q["due_cp"]), "cost_cp": int(q["cost_cp"]),
+		"placed_tick": now, "ready_tick": now + int(q["days"]) * TICKS_PER_DAY})
+	_reconcile(session, slot)
+	q.merge({"ok": true, "order_id": cid, "recipe": recipe_id, "quality": quality_id})
+	return q
+
+
+func _cmd_collect(session: Object, slot: int, a: Dictionary) -> Dictionary:
+	var order: Dictionary = {}
+	for o: Dictionary in orders_of(session, slot):
+		if int(o["commission_id"]) == int(a.get("order_id", 0)):
+			order = o
+	if String(a.get("station", "")) != "forge" or order.is_empty():
+		return {"ok": false, "error": "no such order"}
+	if order_wait(session, order) > 0:
+		return {"ok": false, "error": "not ready", "minutes": order_wait(session, order)}
+	var due := int(order.get("due_cp", 0))
+	var surf := _surfaces(session)
+	if surf == null or surf.coin_of(slot) < due:
+		return {"ok": false, "error": "short of coin", "price_cp": due}
+	var sp: Dictionary = order["spec"]
+	var it := _ordered_piece(session, slot, String(sp["recipe"]), String(sp["quality"]), int(order["cost_cp"]))
+	if it == null:
+		return {"ok": false, "error": "the piece cannot be made"}
+	surf.credit_coin(slot, -due)
+	var iid := int(_ledger(session).add_item(slot, it).get("item_id", 0))
+	_commissions(session, slot).close_commission(slot, int(order["commission_id"]), iid)
+	_reconcile(session, slot)
+	return {"ok": true, "station": "forge", "ordered": true, "order_id": int(order["commission_id"]), "item_id": iid, "paid_cp": due,
+		"display_name": it.display_name, "recipe": String(sp["recipe"]), "band": _band_word(quality01("forge", it.craft_profile))}
 
 
 # ------------------------------------------------------------------ helpers

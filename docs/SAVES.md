@@ -432,7 +432,7 @@ folders) to a chunk.
 | `game/livelihoods/full_needs_disease.gd` | `PLYR` | slot | M11 per-slot `player.needs = full` vitals, buffs & disease state |
 | `game/livelihoods/homestead_business.gd` | `ECON` | mixed | M11 homestead plans, furnishings & Chronicle-driven player businesses |
 | `game/livelihoods/livelihoods_session.gd` | `ECON` | mixed | M11 composite livelihoods & home coordinator (`GameSession` `ECON` chunk) |
-| `game/depth/enchanting_crafts.gd` | `LDGR` | slot | M13 enchanting runes, 6 reserved crafts & NPC commissions ledger |
+| `game/depth/enchanting_crafts.gd` | `LDGR` | slot | M13 enchanting runes, 6 reserved crafts & NPC commissions ledger; the pieces ordered from the town's smith are commissions too (`master_id` orin_forge, `craft` smithing, `spec` {recipe, quality}, `due_cp`, `cost_cp`, `settlement_id`; StationCraft `station_order` / `station_collect`) |
 | `game/depth/lord_election_modding.gd` | `NOTB` | mixed | M13 lord play holdings/edicts, signed elections, free voxel lots & mod DAG state |
 | `game/depth/m13_session.gd` | `ENVELOPE` | - | M13 composite depth coordinator (`TRVL`, `LDGR`, `NOTB`, `VOXD`, `PLYR`) |
 | `game/depth/mounted_combat.gd` | `TRVL` | mixed | M13 mount barding, saddlebags, lance poise & directional horseback combat state |
@@ -454,7 +454,7 @@ folders) to a chunk.
 | `game/world/dungeons/site/site_dungeon_record.gd` | `none:plan-cache` | - | frozen site dungeon record (plan input) normalised from a world site row; regenerated from the world records, never saved |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | cloud DB loot: items found in site dungeons carry `craft_profile.db` = {cls (unique/set/tool/lore/chart/keepsake/relic), id, site, and by class set + ward, tool, book_teaches, owner, chart_site} (strings only; saved with the item's craft_profile, no new field); commands `add_site_find` and `return_keepsake` (SiteLootGrant) |
-| `game/crafting/station_craft.gd` | `ECON` | mixed | cloud W craft (subsystem `valley_craft`, typed canonical JSON, no `var_to_bytes`): section 255 each town's station buyers (glut, copper spent today, day); each slot's section its way of working (simple / standard / deep), practice per station, the day's sales and keeper lots, pieces made and an open hands-on loop (forge, pot or still); the pieces themselves are `LDGR` items carrying `craft_profile.w_station` |
+| `game/crafting/station_craft.gd` | `ECON` | mixed | cloud W craft (subsystem `valley_craft`, typed canonical JSON, no `var_to_bytes`): section 255 each town's station buyers (glut, copper spent today, day); each slot's section its way of working (simple / standard / deep), practice per station, the day's sales and keeper lots, pieces made and an open hands-on loop (forge, pot or still; the forge's also `mode` and `process`: the work at the anvil that waits, its billet, swing and blows in `simple_craft_sim`); the pieces themselves are `LDGR` items carrying `craft_profile.w_station` |
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
 | `game/gather/forage_hunt.gd` | `GATH` | mixed | forage nodes, wildlife tracks, and gathering cooldowns |
