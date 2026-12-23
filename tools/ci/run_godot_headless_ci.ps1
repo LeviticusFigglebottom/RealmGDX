@@ -558,6 +558,11 @@ $godotSuites = @(
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
+    # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
+    # runner with the outcome; and a week later, the paper for names, the hearing at the hall and the council's vote (about 2 min each).
+    @{ Name = "test_town_matters"; Script = "res://tests/matters/test_town_matters.gd" },
+    @{ Name = "test_valley_matters"; Script = "res://tests/matters/test_valley_matters.gd" },
+    @{ Name = "test_valley_matters_2"; Script = "res://tests/matters/test_valley_matters_2.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
     # Cloud MQ: night scenes at night (through a save), the first hour's quiet, asking the innkeeper for work (about 15 s).
