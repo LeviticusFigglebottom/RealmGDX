@@ -216,7 +216,7 @@ func _block_one(at: Vector3, label: String) -> Dictionary:
 
 
 func _want() -> float:
-	return float(CombatRules.block_cost(1.0, v.player_actor.family, v.player_actor.stance, &"simple").cost)
+	return float(CombatRules.block_cost(1.0, v.player_actor.family, v.player_actor.stance, &"simple", v.player_actor.caught_on()).cost)
 
 
 func _eased(b: Dictionary) -> bool:
