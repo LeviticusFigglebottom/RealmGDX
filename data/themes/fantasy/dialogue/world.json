@@ -356,7 +356,75 @@
    "Nobody's fool enough to raise a banner against {place.ruler}. Not this year.",
    "Say what you like about {place.ruler}, the seal still means something."
   ],
+  "world.quarrel.open": [
+   "It's {world.quarrel_a} against {world.quarrel_b}, over {world.quarrel_over}. Don't sit between them.",
+   "{world.quarrel_a} and {world.quarrel_b} have stopped greeting each other. All that over {world.quarrel_over}.",
+   "The council's to hear {world.quarrel_a} and {world.quarrel_b}. Until it does, buy your bread and say nothing.",
+   "Somebody ought to talk to {world.quarrel_a} and {world.quarrel_b}. Somebody with no cousins here.",
+   "There's a notice up about {world.quarrel_over}. If you ask me, somebody's getting paid by it."
+  ],
+  "world.quarrel.settled": [
+   {
+    "t": "{world.quarrel_a} had the council on their side. {world.quarrel_b} walk home by the back lane now.",
+    "when": [
+     "world.quarrel_end == guild_a"
+    ],
+    "w": 4
+   },
+   {
+    "t": "{world.quarrel_b} were heard, for once. {world.quarrel_a} are still working out what it cost them.",
+    "when": [
+     "world.quarrel_end == guild_b"
+    ],
+    "w": 4
+   },
+   {
+    "t": "{world.quarrel_a} and {world.quarrel_b} made it up over supper. I saw it, and I still don't believe it.",
+    "when": [
+     "world.quarrel_end == peace"
+    ],
+    "w": 4
+   },
+   {
+    "t": "It wasn't {world.quarrel_a} or {world.quarrel_b} at all. Somebody was paying for the quarrel, and got named for it.",
+    "when": [
+     "world.quarrel_end == named"
+    ],
+    "w": 4
+   },
+   {
+    "t": "The council fined {world.quarrel_a} and {world.quarrel_b} both. Somebody's done well out of that.",
+    "when": [
+     "world.quarrel_end in [bought, alone]"
+    ],
+    "w": 4
+   },
+   "That business of {world.quarrel_over} is settled, they say. Look at the faces before you believe it.",
+   "I never want to hear about {world.quarrel_over} again. And I shall, every day till I die.",
+   "They talk of {world.quarrel_over} as if it were a war. Nobody died of it. Some of them moved."
+  ],
   "world.hello": [
+   {
+    "t": "You're new, so nobody's told you. #world.quarrel.open#",
+    "when": [
+     "world.quarrel == open"
+    ],
+    "w": 14
+   },
+   {
+    "t": "You'll hear it from somebody, so hear it from me. #world.quarrel.open#",
+    "when": [
+     "world.quarrel == open"
+    ],
+    "w": 14
+   },
+   {
+    "t": "A stranger. You missed the hearing, then. #world.quarrel.settled#",
+    "when": [
+     "world.quarrel == settled"
+    ],
+    "w": 6
+   },
    {
     "t": "One banner over all of it, and still a war. #world.rule.vast#",
     "when": [

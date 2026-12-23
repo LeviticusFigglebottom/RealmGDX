@@ -31,6 +31,11 @@
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - seven sleeps on"
   },
+  "board_clock": {
+    "one": "It will be settled by tomorrow",
+    "many": "{days} sleeps until it is settled, with you or without",
+    "none": "It is being settled now"
+  },
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
   "proclaim_title": "By the camp's word",

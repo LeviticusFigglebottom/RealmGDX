@@ -17,6 +17,7 @@ const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 
 const TICKS_PER_DAY := 1440
 const MAX_PROCLAMATIONS := 12
+const STORY_PREFIX := "story:"
 
 ## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
 var session: Object:
@@ -186,6 +187,11 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
 		out.append(n3)
+	var st := StoryEngine.of(session)                    # cloud PR: a matter of the town itself (StoryEngine.board), above the realm's work
+	for m: Dictionary in st.board(slot) if st != null and not AwayTown.is_away(session) else []:
+		out.append({"quest_id": STORY_PREFIX + String(m.line), "source": "story", "title": String(m.title), "offer": String(m.offer), "objective": String(m.objective),
+			"clock": StoryEngine.word("board_clock.%s" % ("one" if int(m.days) == 1 else ("many" if int(m.days) > 1 else "none")), {"days": int(m.days)}), "days_remaining": int(m.days),
+			"stage": "simmer", "settlement_id": sid, "settlement_name": session.settlement_name(sid), "local": true, "accepted": bool(m.taken)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a.local) != bool(b.local):
 			return bool(a.local)
@@ -222,6 +228,8 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 			_pin(slot, String(row.get("title", quest_id)), int(errand_book().quest_of(row).get("settlement_id", 0)))
 		r3["source"] = "errand"
 		return r3
+	if quest_id.begins_with(STORY_PREFIX):               # the one who posted it tells the rest: the journal and the map say where
+		return {"ok": StoryEngine.of(session).take_up(slot, quest_id.trim_prefix(STORY_PREFIX)), "quest_id": quest_id, "source": "story"}
 	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
 		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
 		if bool(res.get("ok", false)):

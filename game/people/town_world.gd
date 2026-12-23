@@ -12,6 +12,9 @@ extends RefCounted
 ##   realms   how many realms stand      share   the part of the held towns this town's realm holds (0..1)
 ##   wars     how many wars the town's realm is in
 ##   wild     0..4, monsters.pressure    undead, bandits, cults, guilds   0..3 (off, few, normal, many)
+##   trade    0..1: a land that lives by trade (trade_level: many guilds, a council or a free city, many caravans)
+##   quarrel  open | settled, with quarrel_a, quarrel_b (the two guilds), quarrel_over and quarrel_end: the quarrel of the
+##            town's guilds, while the stories hold one (StoryEngine.town_facts); absent otherwise
 ##   magic    culture | free | licensed | feared | banned        climate   frozen .. hot
 ##
 ## Keyed to facts and rules, never to a preset's name: a world of the player's own making speaks the same way.
@@ -63,6 +66,7 @@ static func refresh(store: Object, session: Object, row: Dictionary) -> Dictiona
 		si["faction"] = String(realm.get("name", ""))
 		si["ruler"] = String(realm.get("leader_name", "")) if String(realm.get("leader_name", "")) != "" else "an empty seat"
 	si["policies"] = policies(policy, w)
+	w.merge(_quarrel(session))
 	si["world"] = w
 	store.settlement_info = si
 	return w
@@ -84,6 +88,7 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
 	out.merge(levels(ov))
+	out["trade"] = trade_level(ov, gov if not realm.is_empty() else "")
 	if int(out["wars"]) == 0:                                      # others' war: the largest realm in one, and its foe
 		var a := {}
 		for r: Dictionary in all:
@@ -102,6 +107,22 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary, all
 static func levels(ov: Dictionary) -> Dictionary:
 	return {"wild": _level(ov, "monsters.pressure", 1), "undead": _level(ov, "monsters.undead", 2), "bandits": _level(ov, "factions.bandits", 2),
 		"cults": _level(ov, "factions.cults", 1), "guilds": _level(ov, "factions.guilds", 2)}
+
+
+## How far the land lives by trade, 0 (the usual) .. 1: many guilds, a realm without a throne, more caravans than usual.
+## Rules, never a preset's name: a player who sets them himself gets the same roads.
+static func trade_level(ov: Dictionary, government: String) -> float:
+	var t := 0.4 if _level(ov, "factions.guilds", 2) >= 3 else 0.0
+	t += 0.4 if government in ["free_city", "council"] else 0.0
+	t += 0.5 * clampf(float(ov.get("economy.caravan_density", 1.0)) - 1.0, 0.0, 1.0)
+	return snappedf(clampf(t, 0.0, 1.0), 0.01)
+
+
+## What the townsfolk know of the quarrel of their guilds ({} without one).
+static func _quarrel(session: Object) -> Dictionary:
+	var gs: Object = session.get(&"game_session") as Object
+	var e: Variant = gs.call(&"get_subsystem", StoryEngine.SUB_NAME) if gs != null else null
+	return (e as StoryEngine).town_facts() if e is StoryEngine else {}
 
 
 ## The facts of the town the session is in now ({} without a living world).

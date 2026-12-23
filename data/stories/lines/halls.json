@@ -1,0 +1,905 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "halls",
+  "title": "Two Halls, One Town",
+  "summary": "Two guilds of {home} are at odds over {matter}, and somebody is paid by the quarrel. Offered only where a council or a free city rules and the guilds are many.",
+  "lead": {
+    "priority": 5,
+    "first_hour": true,
+    "notice": {
+      "title": "{guild_a} and {guild_b}: a stranger's word wanted",
+      "text": "The council hears the quarrel over {matter} in two days. Anyone with no cousin in either hall may speak. Ask {teller}, by the fountain.",
+      "objective": "Hear what {teller} has to say, by the fountain."
+    },
+    "settles": {
+      "days": 2,
+      "end": "alone"
+    }
+  },
+  "requires": [
+    "guild_town"
+  ],
+  "town_talk": true,
+  "material": "forge_iron",
+  "orphan": "alone",
+  "sets": [
+    {
+      "id": "cloth",
+      "args": {
+        "guild_a": "the Weavers",
+        "guild_b": "the Carters",
+        "matter": "the cloth contract",
+        "good": "cloth",
+        "good_word": "cloth",
+        "story": "For thirty years the Carters have hauled the Weavers' cloth. This spring the Weavers signed with a stranger at half the price, and since Tuesday there has been a wagon parked across the Weavers' gate.",
+        "case_a": "Thirty years, and every year they asked more. We signed with somebody cheaper. That is all we did. Cloth will cost less in this town, and I am told that is a crime.",
+        "case_b": "They signed in secret. Sixty families eat from those wagons. The Weavers will save a copper a bolt, and in a year the stranger will ask what he likes, because we shall be gone.",
+        "proof_a": "The old contract. It ran out in the winter. They were free to sign with anybody.",
+        "proof_b": "The new contract. It was signed in the winter, while the old one still had a month to run.",
+        "truth": "the stranger who hauls at half the price is a clerk of mine"
+      }
+    },
+    {
+      "id": "journeyman",
+      "args": {
+        "guild_a": "the Smiths",
+        "guild_b": "the Cutlers",
+        "matter": "a poached journeyman",
+        "good": "tools_weapons",
+        "good_word": "a good knife",
+        "story": "The Cutlers had one journeyman who could temper a long blade, and the Smiths have him now. He went over the wall on Tuesday with his hammer and the Cutlers' way of doing it.",
+        "case_a": "He is not a cow. He walked. We pay better, we have more work, and with two shops making long blades a knife will cost less in this town. Ask the Cutlers what they fed him.",
+        "case_b": "Seven years we taught him, and he had two still to serve. If a sworn man can be bought in the night, nobody will ever teach a trade again. Knives cheap this year, and none in ten.",
+        "proof_a": "His indenture. It says seven years, and somebody has made it nine in another ink.",
+        "proof_b": "His indenture. Nine years, and his own mark under it. He had two to serve.",
+        "truth": "the purse that bought the journeyman was mine"
+      }
+    },
+    {
+      "id": "weight",
+      "args": {
+        "guild_a": "the Bakers",
+        "guild_b": "the Millers",
+        "matter": "the town weight",
+        "good": "grain",
+        "good_word": "grain",
+        "story": "On Tuesday a Baker dropped the town weight, and it bounced. It is hollow. Every sack the Millers have sold by it since harvest was a fist short, or so the Bakers say. The Millers say that it was sound when they had it.",
+        "case_a": "A fist short on every sack, since harvest. We want it back in flour, and then bread can cost what it ought to. I don't say who bored it. I say who sold by it.",
+        "case_b": "The weight hangs in the town's own house. We never had the key. If we pay for this we close two mills, and then see what a sack costs. Somebody wanted that weight found.",
+        "proof_a": "The house book. The Millers borrowed the weight at harvest for three days, and signed for it.",
+        "proof_b": "The house book. The weight went out for mending after harvest, and no Miller signed for it.",
+        "truth": "the hollow weight was cast for me"
+      }
+    }
+  ],
+  "roles": {
+    "teller": {
+      "rule": "labourer",
+      "fallback": "figure:townsfolk",
+      "label": "a townsman with news",
+      "look": {
+        "role": "commoner",
+        "wealth": "common"
+      },
+      "pose": "idle_look"
+    },
+    "master_a": {
+      "rule": "merchant",
+      "fallback": "figure:merchant",
+      "label": "the head of the first hall",
+      "look": {
+        "role": "merchant",
+        "wealth": "wealthy"
+      }
+    },
+    "master_b": {
+      "rule": "artisan",
+      "fallback": "figure:townsfolk",
+      "label": "the head of the second hall",
+      "look": {
+        "role": "artisan",
+        "wealth": "common"
+      }
+    },
+    "clerk": {
+      "rule": "official",
+      "fallback": "figure:official",
+      "label": "the council's clerk",
+      "look": {
+        "role": "official",
+        "wealth": "common"
+      },
+      "holds": "ledger"
+    },
+    "hand": {
+      "rule": "trade_master",
+      "fallback": "figure:merchant",
+      "label": "somebody with money",
+      "look": {
+        "role": "merchant",
+        "wealth": "rich"
+      }
+    },
+    "chair": {
+      "rule": "realm_ruler",
+      "fallback": "figure:official",
+      "label": "the head of the council",
+      "look": {
+        "role": "noble",
+        "gear_kit": "noble",
+        "wealth": "rich"
+      }
+    }
+  },
+  "start": "h1",
+  "stages": {
+    "h1": {
+      "act": 1,
+      "at": "fountain",
+      "who": "teller",
+      "title": "Told Unasked",
+      "body": "{teller} has been waiting by the fountain for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The council hears it in two days, and until then half the town won't eat with the other half. Somebody ought to go and talk to both. Nobody who lives here can.\"",
+      "journal": "{guild_a} and {guild_b} are at odds over {matter}. The council hears it in two days. The heads of both halls will talk to a stranger.",
+      "choices": [
+        {
+          "id": "first_a",
+          "text": "I'll talk to {guild_a} first.",
+          "hint": "{master_a} speaks for them, at the hall door.",
+          "result": "\"At the hall door,\" says {teller}. \"Mind your feet. They have been standing there since it began.\"",
+          "next": "h2"
+        },
+        {
+          "id": "first_b",
+          "text": "I'll talk to {guild_b} first.",
+          "hint": "{master_b} speaks for them, outside the Flagon.",
+          "result": "\"Outside the Flagon,\" says {teller}. \"Buy nothing. They'll think you're bought.\"",
+          "next": "h3"
+        },
+        {
+          "id": "later",
+          "text": "Let me get my boots off first.",
+          "stay": true
+        },
+        {
+          "id": "no",
+          "text": "It is no quarrel of mine.",
+          "hint": "The council will settle it without you.",
+          "next": "end:refused"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "h8",
+        "text": "The day of the hearing has come. You have heard neither side."
+      }
+    },
+    "h2": {
+      "act": 1,
+      "at": "hall",
+      "who": "master_a",
+      "title": "The First Hall",
+      "body": "{master_a} speaks for {guild_a}, standing, one hand flat on a paper. \"{case_a}\" The hand stays where it is. \"Tell the council so. A stranger's word is worth four of ours. You have no cousin in it.\"",
+      "journal": "{master_a} wants you to speak for {guild_a}. If they win, {good_word} will cost less, and {guild_b} will pay for it.",
+      "choices": [
+        {
+          "id": "side",
+          "text": "I'll speak for {guild_a}.",
+          "hint": "Fifteen coppers now, for your trouble. {guild_b} will not thank you. The council's clerk has the papers.",
+          "result": "{master_a} takes the hand off the paper at last. \"Then you'll want to see the council's own copy. The clerk keeps the papers behind the granary, where it's dry.\"",
+          "next": "h4",
+          "set": {
+            "side": "a"
+          },
+          "effects": [
+            {
+              "do": "purse",
+              "by": 15
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "text": "Your paper is good. I have promised {guild_b} all the same.",
+          "hint": "No money now: they have none to spare. The council's clerk has the papers.",
+          "result": "\"Then I am sorry for you,\" says {master_a}, not unkindly.",
+          "next": "h5",
+          "set": {
+            "side": "b"
+          },
+          "hidden": true,
+          "needs": {
+            "var": {
+              "heard_b": 1
+            }
+          }
+        },
+        {
+          "id": "hear",
+          "text": "First I'll hear {guild_b}.",
+          "hint": "You promise nothing yet.",
+          "result": "\"Do,\" says {master_a}. \"Count how often they mention their children.\"",
+          "next": "h3",
+          "set": {
+            "heard_a": 1
+          },
+          "hidden": true,
+          "needs": {
+            "not_var": {
+              "heard_b": 1
+            }
+          }
+        },
+        {
+          "id": "broker",
+          "text": "I'll speak for neither. Come to one table.",
+          "hint": "A broker's place. It pays less, and both may thank you.",
+          "result": "\"One table,\" says {master_a}, as if you had said one bed. \"On the green, then, where people can see who gets up first.\"",
+          "next": "h6",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "heard_b": 1
+            }
+          }
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "h8",
+        "text": "The day of the hearing has come, and you have promised nobody anything."
+      }
+    },
+    "h3": {
+      "act": 1,
+      "at": "flagon",
+      "who": "master_b",
+      "title": "The Second Hall",
+      "body": "{master_b} speaks for {guild_b} and has not slept. \"{case_b}\" A long breath. \"You could say that before the council. If one of us says it, it's only noise.\"",
+      "journal": "{master_b} wants you to speak for {guild_b}. If they win, {good_word} will cost more, and their people will keep their bread.",
+      "choices": [
+        {
+          "id": "side",
+          "text": "I'll speak for {guild_b}.",
+          "hint": "They have no money to give you. {guild_a} will not thank you. The council's clerk has the papers.",
+          "result": "{master_b} nods, and goes on nodding. \"The clerk keeps the papers behind the granary. Look at the dates. We can't get near the shelf.\"",
+          "next": "h5",
+          "set": {
+            "side": "b"
+          }
+        },
+        {
+          "id": "other",
+          "text": "I am sorry. I shall speak for {guild_a}.",
+          "hint": "Fifteen coppers, sent round by {master_a}. The council's clerk has the papers.",
+          "result": "{master_b} looks at you for a while. \"They told you about the price,\" says {master_b}. \"They always tell about the price.\"",
+          "next": "h4",
+          "set": {
+            "side": "a"
+          },
+          "effects": [
+            {
+              "do": "purse",
+              "by": 15
+            }
+          ],
+          "hidden": true,
+          "needs": {
+            "var": {
+              "heard_a": 1
+            }
+          }
+        },
+        {
+          "id": "hear",
+          "text": "First I'll hear {guild_a}.",
+          "hint": "You promise nothing yet.",
+          "result": "\"They'll be very reasonable,\" says {master_b}. \"That's how you'll know.\"",
+          "next": "h2",
+          "set": {
+            "heard_b": 1
+          },
+          "hidden": true,
+          "needs": {
+            "not_var": {
+              "heard_a": 1
+            }
+          }
+        },
+        {
+          "id": "broker",
+          "text": "I'll speak for neither. Come to one table.",
+          "hint": "A broker's place. It pays less, and both may thank you.",
+          "result": "{master_b} thinks about it for longer than you expected. \"On the green. If they come, we'll come.\"",
+          "next": "h6",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "heard_a": 1
+            }
+          }
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "h8",
+        "text": "The day of the hearing has come, and you have promised nobody anything."
+      }
+    },
+    "h4": {
+      "act": 2,
+      "at": "granary",
+      "who": "clerk",
+      "wait_days": 1,
+      "title": "The Council's Copy",
+      "body": "{clerk} knows why you have come. Everybody does. \"{proof_a}\" It is on the shelf, in reach. So is {clerk}'s hand, which has come to rest there palm upwards, as if by accident.",
+      "journal": "{clerk} keeps the council's papers behind the granary. One of them speaks for {guild_a}.",
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay for a fair copy.",
+          "hint": "Dear, and certain.",
+          "result": "{clerk} copies it out in a beautiful hand and adds the seal without being asked.",
+          "next": "h7",
+          "cost": 25,
+          "effects": [
+            {
+              "do": "deed",
+              "kind": "BRIBE",
+              "on": "clerk"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "text": "Read it while the clerk looks for a candle.",
+          "hint": "If you are caught you go to the hearing with nothing.",
+          "result": "You have read as far as the names when the light comes back.",
+          "check": {
+            "base": 0.55,
+            "win": "h7",
+            "lose": "h8"
+          }
+        },
+        {
+          "id": "without",
+          "text": "Go without it.",
+          "hint": "Your bare word before the council.",
+          "result": "{clerk} takes the hand away, not at all offended.",
+          "next": "h8"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "h8",
+        "text": "The day of the hearing has come, and the paper is still on its shelf."
+      }
+    },
+    "h5": {
+      "act": 2,
+      "at": "granary",
+      "who": "clerk",
+      "wait_days": 1,
+      "title": "The Date on the Paper",
+      "body": "{clerk} has the shelf open before you say whose side you are on. \"{proof_b}\" The paper is held up just long enough for you to see that it is the right one. \"I am badly paid,\" says {clerk}, to the wall.",
+      "journal": "{clerk} keeps the council's papers behind the granary. One of them speaks for {guild_b}.",
+      "choices": [
+        {
+          "id": "pay",
+          "text": "Pay for a fair copy.",
+          "hint": "Dear, and certain.",
+          "result": "{clerk} copies it out in a beautiful hand and adds the seal without being asked.",
+          "next": "h7",
+          "cost": 25,
+          "effects": [
+            {
+              "do": "deed",
+              "kind": "BRIBE",
+              "on": "clerk"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "text": "Learn it by heart from where you stand.",
+          "hint": "If you have it wrong, the council will laugh.",
+          "result": "Your lips move. {clerk} is kind enough to turn the page.",
+          "check": {
+            "base": 0.55,
+            "win": "h7",
+            "lose": "h8"
+          }
+        },
+        {
+          "id": "without",
+          "text": "Go without it.",
+          "hint": "Your bare word before the council.",
+          "result": "\"Honesty,\" says {clerk}, and shuts the shelf. \"It'll be a change for them.\"",
+          "next": "h8"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "h8",
+        "text": "The day of the hearing has come, and the paper is still on its shelf."
+      }
+    },
+    "h6": {
+      "act": 2,
+      "at": "green",
+      "who": "master_b",
+      "wait_days": 1,
+      "title": "One Table",
+      "body": "They have both come, which is something. {master_a} is at one end of the bench and {master_b} at the other, and the whole town finds that it has business on the green. \"Well,\" says {master_b}. \"You wanted us to sit. We're sitting.\"",
+      "journal": "The heads of both halls have come to the green to hear what you propose about {matter}.",
+      "choices": [
+        {
+          "id": "share",
+          "text": "Put it to them: each gives up the half that hurts least.",
+          "hint": "It may hold, or it may end the talking. Supper helps.",
+          "result": "You say it plainly. Nobody gets up. That is the first good sign in a week.",
+          "check": {
+            "base": 0.45,
+            "vars": {
+              "fed": 0.3
+            },
+            "win": "h7",
+            "lose": "h8"
+          },
+          "set": {
+            "table": 1
+          }
+        },
+        {
+          "id": "supper",
+          "text": "Send to the Flagon for supper first.",
+          "hint": "People quarrel worse on an empty stomach.",
+          "result": "Marta's pie arrives. For a while nobody can say anything unforgivable.",
+          "next": "h6",
+          "cost": 15,
+          "hidden": true,
+          "needs": {
+            "not_var": {
+              "fed": 1
+            }
+          },
+          "set": {
+            "fed": 1
+          }
+        },
+        {
+          "id": "give_up",
+          "text": "Let the council have it.",
+          "hint": "You go to the hearing with nothing to offer.",
+          "result": "{master_b} shrugs. \"It was a nice bench.\"",
+          "next": "h8"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "h8",
+        "text": "They sat on the green without you for an hour, and then they went home by different streets. The day of the hearing has come."
+      }
+    },
+    "h7": {
+      "act": 2,
+      "at": "cottage",
+      "who": "hand",
+      "title": "A Third Chair",
+      "body": "{hand} is waiting where the lane is narrow, alone, and in no hurry. \"You have been asking. So you know by now that {truth}.\" There is no shame in it at all. \"I buy from whichever hall loses. I don't mind which. Here are forty coppers. You have a cough on the day, and you stay in bed.\"",
+      "journal": "{hand} set {guild_a} and {guild_b} at each other, and means to buy the loser. You have been offered forty coppers to say nothing.",
+      "choices": [
+        {
+          "id": "keep",
+          "text": "Keep your money.",
+          "hint": "You go to the council with what you know, and speak as you promised.",
+          "result": "\"As you like,\" says {hand}, and looks at you as one looks at a price.",
+          "next": "h8",
+          "set": {
+            "proof": 1
+          }
+        },
+        {
+          "id": "tell",
+          "text": "Tell both halls tonight.",
+          "hint": "They will stop looking at each other. {hand} will not forget it.",
+          "result": "You knock at two doors. At the second one they have already sent for the first.",
+          "next": "h8",
+          "set": {
+            "proof": 1,
+            "told": 1
+          }
+        },
+        {
+          "id": "take",
+          "text": "Take the forty, and cough.",
+          "hint": "Both halls lose. {good_word} grows dear, and you are the richer for it.",
+          "result": "The money is counted twice. \"Mind that chest,\" says {hand}.",
+          "next": "end:bought",
+          "effects": [
+            {
+              "do": "purse",
+              "by": 40
+            },
+            {
+              "do": "deed",
+              "kind": "BETRAY",
+              "on": "master_b"
+            }
+          ]
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "h8",
+        "text": "{hand} waited a while in the lane and then stopped waiting. The day of the hearing has come."
+      }
+    },
+    "h8": {
+      "act": 3,
+      "at": "hall",
+      "who": "chair",
+      "wait_days": 1,
+      "hours": "day",
+      "title": "The Hearing",
+      "body": "The council sits in the open, before the hall, because the hall would not hold everybody. {guild_a} stand on the left and {guild_b} on the right with a street's width between them. {chair} has both petitions and looks tired of them. \"Is there anybody here with something to say who is not related to the other half?\"",
+      "journal": "The council hears {guild_a} and {guild_b} before the hall, by day. {chair} will ask whether anybody has a word to say.",
+      "choices": [
+        {
+          "id": "speak_a",
+          "text": "Speak for {guild_a}.",
+          "hint": "If the council believes you, {good_word} grows cheaper and {guild_b} pay for it. Proof helps.",
+          "result": "You say what you know. It takes less time than you feared.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "side": "a"
+            }
+          },
+          "check": {
+            "base": 0.45,
+            "vars": {
+              "proof": 0.4
+            },
+            "win": "end:guild_a",
+            "lose": "end:guild_b"
+          }
+        },
+        {
+          "id": "speak_b",
+          "text": "Speak for {guild_b}.",
+          "hint": "If the council believes you, {good_word} grows dearer and their people keep their bread. Proof helps.",
+          "result": "You say what you know. Somebody on the right begins to cry, quietly, with relief.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "side": "b"
+            }
+          },
+          "check": {
+            "base": 0.45,
+            "vars": {
+              "proof": 0.4
+            },
+            "win": "end:guild_b",
+            "lose": "end:guild_a"
+          }
+        },
+        {
+          "id": "settle",
+          "text": "Read out what they agreed on the green.",
+          "hint": "If both nod, nobody has lost.",
+          "result": "You read it slowly. The street between the two halls seems narrower than it was.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "table": 1
+            }
+          },
+          "check": {
+            "base": 0.45,
+            "vars": {
+              "proof": 0.4
+            },
+            "win": "end:peace",
+            "lose": "end:alone"
+          }
+        },
+        {
+          "id": "name",
+          "text": "Say who set them at each other.",
+          "hint": "It is {hand}'s name against yours. It helps if the halls know already.",
+          "result": "You say the name. It is very quiet, and then it is not.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "proof": 1
+            }
+          },
+          "check": {
+            "base": 0.5,
+            "vars": {
+              "told": 0.35
+            },
+            "win": "end:named",
+            "lose": "end:alone"
+          }
+        },
+        {
+          "id": "silent",
+          "text": "Say nothing.",
+          "hint": "It will be settled as such things are.",
+          "result": "{chair} waits a little longer than is comfortable, and then goes on.",
+          "next": "end:alone"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "end:alone",
+        "text": "The council heard {guild_a} and {guild_b}. Nobody spoke who was not a cousin."
+      }
+    }
+  },
+  "endings": {
+    "guild_a": {
+      "title": "The First Hall Is Heard",
+      "text": "The council finds for {guild_a}. They cheer, and then see the faces across the street and stop. By evening there is a lower price on the stalls. {guild_b} go home without speaking, by the long way.",
+      "after": {
+        "at": "flagon",
+        "who": "master_b",
+        "title": "The Long Way Home",
+        "body": "{master_b} has a cup and is not drinking it. \"You spoke well. I thought so at the time.\" A thumb goes round the rim. \"Eleven of ours have gone to look for work over the hill. I tell them it is only for a season. You can say it so often that it begins to sound like a date.\""
+      },
+      "effects": [
+        {
+          "do": "price",
+          "good": "{good}",
+          "by": -1200
+        },
+        {
+          "do": "mood",
+          "by": -2
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 1.0
+        },
+        {
+          "do": "renown",
+          "by": 1
+        },
+        {
+          "do": "proclaim",
+          "title": "The council has heard",
+          "text": "In the matter of {matter} the council finds for {guild_a}. {guild_b} shall bear the cost."
+        },
+        {
+          "do": "rumour",
+          "text": "{guild_a} won before the council. A stranger stood up at the hearing, and nobody talks of anything else."
+        }
+      ]
+    },
+    "guild_b": {
+      "title": "The Second Hall Is Heard",
+      "text": "The council finds for {guild_b}. Nobody cheers; they only breathe out, all of them together. By evening the stalls have marked {good_word} up, and nobody on the right of the street complains of it.",
+      "after": {
+        "at": "hall",
+        "who": "master_a",
+        "title": "What It Costs",
+        "body": "{master_a} bows, exactly as far as is polite. \"That hearing cost me a good deal of money. I have been working out how much, and I find I respect the sum.\" The gloves go on. \"Buy your {good_word} somewhere else for a while. I hear it's dear here.\""
+      },
+      "effects": [
+        {
+          "do": "price",
+          "good": "{good}",
+          "by": 900
+        },
+        {
+          "do": "mood",
+          "by": 4
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 1.0
+        },
+        {
+          "do": "renown",
+          "by": 1
+        },
+        {
+          "do": "proclaim",
+          "title": "The council has heard",
+          "text": "In the matter of {matter} the council finds for {guild_b}. {guild_a} shall make it good."
+        },
+        {
+          "do": "rumour",
+          "text": "{guild_b} won before the council. They sat down in the street afterwards, all of them, as if their strings had been cut."
+        }
+      ]
+    },
+    "peace": {
+      "title": "Neither Hall Lost",
+      "text": "{master_a} nods. After a time {master_b} nods too. {chair} strikes the matter out with something like joy. By evening there is one long table before the Flagon, and at the middle of it, where the two halls meet, nobody has quite sat down yet.",
+      "after": {
+        "at": "green",
+        "who": "master_a",
+        "title": "The Middle of the Table",
+        "body": "\"We still don't like them,\" says {master_a}. \"But it turns out they don't like the same people.\" There are two sorts of apron on the green, and they are carrying the same bench. \"You might have made more out of it. I hope somebody has told you that. I would have.\""
+      },
+      "effects": [
+        {
+          "do": "price",
+          "good": "{good}",
+          "by": -600
+        },
+        {
+          "do": "purse",
+          "by": 20
+        },
+        {
+          "do": "mood",
+          "by": 6
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 2.0
+        },
+        {
+          "do": "renown",
+          "by": 2
+        },
+        {
+          "do": "deed",
+          "kind": "MEDIATE",
+          "on": "master_b"
+        },
+        {
+          "do": "proclaim",
+          "title": "The council has heard",
+          "text": "In the matter of {matter} {guild_a} and {guild_b} have come to terms of their own, and the council thanks them for its afternoon."
+        },
+        {
+          "do": "rumour",
+          "text": "{guild_a} and {guild_b} ate at one table. A stranger paid for nothing and got the credit."
+        },
+        {
+          "do": "song",
+          "text": "Oh, two halls stood in a one-street town, and neither would sit till the other sat down."
+        }
+      ]
+    },
+    "named": {
+      "title": "The Third Chair",
+      "text": "Two hundred people turn round to look at {hand}, who has stopped smiling. Both halls begin to shout, and it takes the council a while to understand that they are shouting the same thing. The matter is struck out. {hand} is asked to stay behind.",
+      "after": {
+        "at": "fountain",
+        "who": "teller",
+        "title": "Told to Everybody",
+        "body": "\"I tell it to everyone who comes through,\" says {teller}. \"I do you taller than you are. I hope that's all right.\" A look over one shoulder, from habit. \"Funny thing. The two halls had a hundred years of reasons to fight, and the one they had last week wasn't theirs.\""
+      },
+      "effects": [
+        {
+          "do": "price",
+          "good": "{good}",
+          "by": -900
+        },
+        {
+          "do": "purse",
+          "by": 25
+        },
+        {
+          "do": "mood",
+          "by": 5
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 2.0
+        },
+        {
+          "do": "renown",
+          "by": 3
+        },
+        {
+          "do": "expose",
+          "on": "hand"
+        },
+        {
+          "do": "mark",
+          "key": "halls.hand",
+          "value": "named"
+        },
+        {
+          "do": "proclaim",
+          "title": "The council has heard",
+          "text": "The council finds no fault between {guild_a} and {guild_b}. It would like a word with {hand}, who made the quarrel."
+        },
+        {
+          "do": "rumour",
+          "text": "It was {hand} behind it all along, paying both halls to hate each other."
+        },
+        {
+          "do": "song",
+          "text": "Who sold the stick to the one that was struck, and who sold the salve to the other?"
+        }
+      ]
+    },
+    "bought": {
+      "title": "A Bad Chest",
+      "text": "You are in bed on the day, as agreed. The council finds that both halls are at fault and fines them both. Within the hour somebody has offered to buy what neither can now afford to keep. {good_word} is dearer by evening, and nobody says why.",
+      "after": {
+        "at": "cottage",
+        "who": "hand",
+        "title": "How Is the Cough?",
+        "body": "{hand} asks after your chest, and seems to mean it. \"I have both their doors now, or as good as. I keep the old signs up. People like a sign.\" A coin turns over between two fingers. \"If you should ever hear of two brothers who are fond of each other, do let me know.\""
+      },
+      "effects": [
+        {
+          "do": "price",
+          "good": "{good}",
+          "by": 1500
+        },
+        {
+          "do": "mood",
+          "by": -6
+        },
+        {
+          "do": "mark",
+          "key": "halls.hand",
+          "value": "master"
+        },
+        {
+          "do": "proclaim",
+          "title": "The council has heard",
+          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault, and fines both."
+        },
+        {
+          "do": "rumour",
+          "text": "Both halls were fined, and {hand} is buying. The stranger who was to speak had a cough."
+        }
+      ]
+    },
+    "alone": {
+      "title": "Settled Without a Stranger",
+      "text": "The council sits for an hour and finds both halls at fault. Each goes home sure that the other was let off. {hand} calls on one of them the same evening, with a purse and an air of regret, and by morning {good_word} costs more.",
+      "after": {
+        "at": "fountain",
+        "who": "teller",
+        "title": "Nobody Told You Wrong",
+        "body": "\"Well, it's settled,\" says {teller}. \"Nobody's happy, so it must have been fair.\" There is a space at the fountain where people of one hall used to stand. \"I still say somebody ought to have talked to both of them. I said so at the time. I said so to you.\""
+      },
+      "effects": [
+        {
+          "do": "price",
+          "good": "{good}",
+          "by": 700
+        },
+        {
+          "do": "mood",
+          "by": -2
+        },
+        {
+          "do": "proclaim",
+          "title": "The council has heard",
+          "text": "In the matter of {matter} the council finds {guild_a} and {guild_b} both at fault. Neither may appeal."
+        },
+        {
+          "do": "rumour",
+          "text": "The council blamed both halls over {matter}. Somebody will do well out of that, and it won't be either of them."
+        }
+      ]
+    }
+  },
+  "adapt": [
+    {
+      "when": "ruler_changed",
+      "note": "There is a new head of the council. The hearing stands."
+    },
+    {
+      "when": "town_fallen",
+      "end": "alone"
+    }
+  ]
+}

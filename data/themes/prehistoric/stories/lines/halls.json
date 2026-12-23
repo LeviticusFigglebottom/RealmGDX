@@ -1,0 +1,420 @@
+{
+  "schema": "realm-story-words/1",
+  "id": "halls",
+  "_doc": "Prehistoric words for data/stories/lines/halls.json (StoryEngine.themed). Words only.",
+  "title": "Two Fires, One Camp",
+  "summary": "Two bands of makers in {home} are at odds over {matter}, and somebody is fed by the quarrel.",
+  "lead": {
+    "notice": {
+      "title": "{guild_a} and {guild_b}: a stranger's word wanted",
+      "text": "The elders hear the quarrel over {matter} in two days. Anyone with no cousin at either fire may speak. Ask {teller}, by the spring.",
+      "objective": "Hear what {teller} has to say, by the spring."
+    }
+  },
+  "sets": {
+    "cloth": {
+      "args": {
+        "guild_a": "the Hide-stitchers",
+        "guild_b": "the Sled-pullers",
+        "matter": "the hide road",
+        "good": "cloth",
+        "good_word": "a good hide",
+        "story": "For thirty winters the Sled-pullers have hauled the Hide-stitchers' hides. This spring the Hide-stitchers struck hands with a stranger at half the share, and there has been a sled lying across their path ever since.",
+        "case_a": "Thirty winters, and every winter they wanted more. We struck hands with somebody cheaper. That is all we did. Hides will cost fewer shells here, and I am told that is a wrong.",
+        "case_b": "They did it in the dark. Sixty mouths eat from those sleds. The Hide-stitchers will save a shell a hide, and in a winter the stranger will ask what he likes, because we shall be gone.",
+        "proof_a": "The old knot-string. It ran out before the thaw. They were free to strike hands with anybody.",
+        "proof_b": "The new knot-string. It was tied before the thaw, while the old one had a moon to run.",
+        "truth": "the stranger who hauls at half the share is a runner of mine"
+      }
+    },
+    "journeyman": {
+      "args": {
+        "guild_a": "the Axe-makers",
+        "guild_b": "the Blade-knappers",
+        "matter": "a stolen learner",
+        "good": "tools_weapons",
+        "good_word": "a good blade",
+        "story": "The Blade-knappers had one learner who could strike a long blade, and the Axe-makers have him now. He went over the bank by night with his hammerstone and the Blade-knappers' way of doing it.",
+        "case_a": "He is not a beast on a thong. He walked. We feed better, we have more work, and with two shelters striking long blades a blade will cost fewer shells. Ask the Blade-knappers what they fed him.",
+        "case_b": "Seven winters we taught him, and he had two still to give. If a sworn learner can be bought in the night, nobody will ever teach a craft again. Blades cheap this winter, and none in ten.",
+        "proof_a": "His tally stick. It says seven winters, and somebody has cut two more with another edge.",
+        "proof_b": "His tally stick. Nine winters, and his own mark under them. He had two to give.",
+        "truth": "the shells that bought the learner were mine"
+      }
+    },
+    "weight": {
+      "args": {
+        "guild_a": "the Hearth-mothers",
+        "guild_b": "the Seed-grinders",
+        "matter": "the measuring stone",
+        "good": "grain",
+        "good_word": "seed",
+        "story": "A Hearth-mother dropped the measuring stone, and it broke, and it was clay inside. Every basket the Seed-grinders have shared out by it since harvest was a fist short, or so the Hearth-mothers say. The Seed-grinders say that it was sound when they had it.",
+        "case_a": "A fist short on every basket, since harvest. We want it back in meal. I don't say who made it. I say who measured by it.",
+        "case_b": "The stone lies in the elders' own shelter. We never kept it. If we give all that back we eat our own sowing seed, and then see what a basket costs. Somebody wanted that stone broken.",
+        "proof_a": "The elders' knot-string. The Seed-grinders had the stone for three days at harvest. There is their knot.",
+        "proof_b": "The elders' knot-string. The stone was away after harvest, and there is no Seed-grinder's knot by it.",
+        "truth": "the clay stone was baked for me"
+      }
+    }
+  },
+  "roles": {
+    "teller": {
+      "label": "one of the camp with news"
+    },
+    "master_a": {
+      "label": "the head of the first fire"
+    },
+    "master_b": {
+      "label": "the head of the second fire"
+    },
+    "clerk": {
+      "label": "the keeper of knots"
+    },
+    "hand": {
+      "label": "somebody with many shells"
+    },
+    "chair": {
+      "label": "the first of the elders"
+    }
+  },
+  "stages": {
+    "h1": {
+      "title": "Told Unasked",
+      "body": "{teller} has been waiting by the spring for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The elders hear it in two days, and until then half the camp won't eat with the other half. Somebody ought to go and talk to both. Nobody who sleeps here can.\"",
+      "journal": "{guild_a} and {guild_b} are at odds over {matter}. The elders hear it in two days. The heads of both fires will talk to a stranger.",
+      "choices": {
+        "first_a": {
+          "text": "I'll talk to {guild_a} first.",
+          "hint": "{master_a} speaks for them, before the chief's lodge.",
+          "result": "\"Before the lodge,\" says {teller}. \"Mind your feet. They have been standing there since it began.\""
+        },
+        "first_b": {
+          "text": "I'll talk to {guild_b} first.",
+          "hint": "{master_b} speaks for them, by the long hearth.",
+          "result": "\"By the long hearth,\" says {teller}. \"Take nothing. They'll think you're bought.\""
+        },
+        "later": {
+          "text": "Let me sit down first."
+        },
+        "no": {
+          "text": "It is no quarrel of mine.",
+          "hint": "The elders will settle it without you."
+        }
+      },
+      "clock": {
+        "text": "The day of the hearing has come. You have heard neither side."
+      }
+    },
+    "h2": {
+      "title": "The First Fire",
+      "body": "{master_a} speaks for {guild_a}, standing, one hand closed round a knotted string. \"{case_a}\" The hand stays closed. \"Tell the elders so. A stranger's word is worth four of ours. You have no cousin in it.\"",
+      "journal": "{master_a} wants you to speak for {guild_a}. If they win, {good_word} will cost less, and {guild_b} will bear it.",
+      "choices": {
+        "side": {
+          "text": "I'll speak for {guild_a}.",
+          "hint": "Fifteen shells now, for your trouble. {guild_b} will not thank you. The keeper of knots has the strings.",
+          "result": "{master_a} opens the hand at last. \"Then you'll want to see the elders' own string. The keeper has it behind the drying racks.\""
+        },
+        "other": {
+          "text": "Your string is good. I have promised {guild_b} all the same.",
+          "hint": "No shells now: they have none to spare. The keeper of knots has the strings.",
+          "result": "\"Then I am sorry for you,\" says {master_a}, not unkindly."
+        },
+        "hear": {
+          "text": "First I'll hear {guild_b}.",
+          "hint": "You promise nothing yet.",
+          "result": "\"Do,\" says {master_a}. \"Count how often they speak of their children.\""
+        },
+        "broker": {
+          "text": "I'll speak for neither. Come and sit at one fire.",
+          "hint": "A peacemaker's place. It pays less, and both may thank you.",
+          "result": "\"One fire,\" says {master_a}, as if you had said one bed. \"In the open, then, where people can see who gets up first.\""
+        }
+      },
+      "clock": {
+        "text": "The day of the hearing has come, and you have promised nobody anything."
+      }
+    },
+    "h3": {
+      "title": "The Second Fire",
+      "body": "{master_b} speaks for {guild_b} and has not slept. \"{case_b}\" A long breath. \"You could say that before the elders. If one of us says it, it's only noise.\"",
+      "journal": "{master_b} wants you to speak for {guild_b}. If they win, {good_word} will cost more, and their people will eat.",
+      "choices": {
+        "side": {
+          "text": "I'll speak for {guild_b}.",
+          "hint": "They have no shells to give you. {guild_a} will not thank you. The keeper of knots has the strings.",
+          "result": "{master_b} nods, and goes on nodding. \"The keeper sits behind the drying racks. Look at the knots. We can't get near them.\""
+        },
+        "other": {
+          "text": "I am sorry. I shall speak for {guild_a}.",
+          "hint": "Fifteen shells, sent round by {master_a}. The keeper of knots has the strings.",
+          "result": "{master_b} looks at you for a while. \"They told you how cheap it would be,\" says {master_b}. \"They always tell that.\""
+        },
+        "hear": {
+          "text": "First I'll hear {guild_a}.",
+          "hint": "You promise nothing yet.",
+          "result": "\"They'll be very reasonable,\" says {master_b}. \"That's how you'll know.\""
+        },
+        "broker": {
+          "text": "I'll speak for neither. Come and sit at one fire.",
+          "hint": "A peacemaker's place. It pays less, and both may thank you.",
+          "result": "{master_b} thinks about it for longer than you expected. \"In the open. If they come, we'll come.\""
+        }
+      },
+      "clock": {
+        "text": "The day of the hearing has come, and you have promised nobody anything."
+      }
+    },
+    "h4": {
+      "title": "The Elders' String",
+      "body": "{clerk} knows why you have come. Everybody does. \"{proof_a}\" It hangs in reach. So does {clerk}'s hand, which has come to rest there palm upwards, as if by accident.",
+      "journal": "{clerk} keeps the elders' strings behind the drying racks. One of them speaks for {guild_a}.",
+      "choices": {
+        "pay": {
+          "text": "Pay for one tied just like it.",
+          "hint": "Dear, and certain.",
+          "result": "{clerk} ties it knot for knot and rubs it with the elders' ochre without being asked."
+        },
+        "read": {
+          "text": "Feel along it while the keeper looks for a torch.",
+          "hint": "If you are caught you go to the hearing with nothing.",
+          "result": "You have got as far as the third knot when the light comes back."
+        },
+        "without": {
+          "text": "Go without it.",
+          "hint": "Your bare word before the elders.",
+          "result": "{clerk} takes the hand away, not at all offended."
+        }
+      },
+      "clock": {
+        "text": "The day of the hearing has come, and the string is still on its peg."
+      }
+    },
+    "h5": {
+      "title": "The Knot That Is Missing",
+      "body": "{clerk} has the strings down before you say whose side you are on. \"{proof_b}\" It is held up just long enough for you to see that it is the right one. \"I am badly fed,\" says {clerk}, to the sky.",
+      "journal": "{clerk} keeps the elders' strings behind the drying racks. One of them speaks for {guild_b}.",
+      "choices": {
+        "pay": {
+          "text": "Pay for one tied just like it.",
+          "hint": "Dear, and certain.",
+          "result": "{clerk} ties it knot for knot and rubs it with the elders' ochre without being asked."
+        },
+        "read": {
+          "text": "Learn it by heart from where you stand.",
+          "hint": "If you have it wrong, the elders will laugh.",
+          "result": "Your lips move. {clerk} is kind enough to turn the string."
+        },
+        "without": {
+          "text": "Go without it.",
+          "hint": "Your bare word before the elders.",
+          "result": "\"Honesty,\" says {clerk}, and hangs the strings up. \"It'll be a change for them.\""
+        }
+      },
+      "clock": {
+        "text": "The day of the hearing has come, and the string is still on its peg."
+      }
+    },
+    "h6": {
+      "title": "One Fire",
+      "body": "They have both come, which is something. {master_a} is on one side of the fire and {master_b} on the other, and the whole camp finds that it has work nearby. \"Well,\" says {master_b}. \"You wanted us to sit. We're sitting.\"",
+      "journal": "The heads of both fires have come to hear what you propose about {matter}.",
+      "choices": {
+        "share": {
+          "text": "Put it to them: each gives up the half that hurts least.",
+          "hint": "It may hold, or it may end the talking. Meat helps.",
+          "result": "You say it plainly. Nobody gets up. That is the first good sign in a week."
+        },
+        "supper": {
+          "text": "Send to the long hearth for meat first.",
+          "hint": "People quarrel worse on an empty belly.",
+          "result": "The meat comes. For a while nobody can say anything unforgivable."
+        },
+        "give_up": {
+          "text": "Let the elders have it.",
+          "hint": "You go to the hearing with nothing to offer.",
+          "result": "{master_b} shrugs. \"It was a nice fire.\""
+        }
+      },
+      "clock": {
+        "text": "They sat there without you until the fire went down, and then they went home by different paths. The day of the hearing has come."
+      }
+    },
+    "h7": {
+      "title": "The Third at the Fire",
+      "body": "{hand} is waiting where the path is narrow, alone, and in no hurry. \"You have been asking. So you know by now that {truth}.\" There is no shame in it at all. \"I take in whichever fire loses. I don't mind which. Here are forty shells. You have a cough on the day, and you stay under your furs.\"",
+      "journal": "{hand} set {guild_a} and {guild_b} at each other, and means to have the loser. You have been offered forty shells to say nothing.",
+      "choices": {
+        "keep": {
+          "text": "Keep your shells.",
+          "hint": "You go to the elders with what you know, and speak as you promised.",
+          "result": "\"As you like,\" says {hand}, and looks at you as one looks at a lame deer."
+        },
+        "tell": {
+          "text": "Tell both fires tonight.",
+          "hint": "They will stop looking at each other. {hand} will not forget it.",
+          "result": "You go to two shelters. At the second they have already sent for the first."
+        },
+        "take": {
+          "text": "Take the forty, and cough.",
+          "hint": "Both fires lose. {good_word} grows dear, and you are the richer for it.",
+          "result": "The shells are counted twice. \"Mind that chest,\" says {hand}."
+        }
+      },
+      "clock": {
+        "text": "{hand} waited a while on the path and then stopped waiting. The day of the hearing has come."
+      }
+    },
+    "h8": {
+      "title": "The Hearing",
+      "body": "The elders sit in the open, before the lodge, because the lodge would not hold everybody. {guild_a} stand on the left and {guild_b} on the right with a sled's length between them. {chair} has heard both and looks tired of them. \"Is there anybody here with something to say who is not cousin to the other half?\"",
+      "journal": "The elders hear {guild_a} and {guild_b} before the lodge, by day. {chair} will ask whether anybody has a word to say.",
+      "choices": {
+        "speak_a": {
+          "text": "Speak for {guild_a}.",
+          "hint": "If the elders believe you, {good_word} grows cheaper and {guild_b} bear it. Proof helps.",
+          "result": "You say what you know. It takes less time than you feared."
+        },
+        "speak_b": {
+          "text": "Speak for {guild_b}.",
+          "hint": "If the elders believe you, {good_word} grows dearer and their people eat. Proof helps.",
+          "result": "You say what you know. Somebody on the right begins to cry, quietly, with relief."
+        },
+        "settle": {
+          "text": "Say what they agreed at the fire.",
+          "hint": "If both nod, nobody has lost.",
+          "result": "You say it slowly. The space between the two sides seems narrower than it was."
+        },
+        "name": {
+          "text": "Say who set them at each other.",
+          "hint": "It is {hand}'s name against yours. It helps if both fires know already.",
+          "result": "You say the name. It is very quiet, and then it is not."
+        },
+        "silent": {
+          "text": "Say nothing.",
+          "hint": "It will be settled as such things are.",
+          "result": "{chair} waits a little longer than is comfortable, and then goes on."
+        }
+      },
+      "clock": {
+        "text": "The elders heard {guild_a} and {guild_b}. Nobody spoke who was not a cousin."
+      }
+    }
+  },
+  "endings": {
+    "guild_a": {
+      "title": "The First Fire Is Heard",
+      "text": "The elders find for {guild_a}. They shout for joy, and then see the faces across from them and stop. By dusk fewer shells are asked. {guild_b} go home without speaking, by the long way.",
+      "after": {
+        "title": "The Long Way Home",
+        "body": "{master_b} has a cup and is not drinking from it. \"You spoke well. I thought so at the time.\" A thumb goes round the rim. \"Eleven of ours have gone to look for work over the hill. I tell them it is only until the thaw. You can say it so often that it begins to sound true.\""
+      },
+      "effects": {
+        "4": {
+          "title": "The elders have heard",
+          "text": "In the matter of {matter} the elders find for {guild_a}. {guild_b} shall bear the cost."
+        },
+        "5": {
+          "text": "{guild_a} won before the elders. A stranger stood up at the hearing, and nobody talks of anything else."
+        }
+      }
+    },
+    "guild_b": {
+      "title": "The Second Fire Is Heard",
+      "text": "The elders find for {guild_b}. Nobody shouts; they only breathe out, all of them together. By dusk more shells are asked for {good_word}, and nobody on the right side complains of it.",
+      "after": {
+        "title": "What It Costs",
+        "body": "{master_a} nods, exactly as far as is polite. \"That hearing cost me a great many shells. I have been working out how many, and I find I respect it.\" The furs are pulled close. \"Get your {good_word} somewhere else for a while. I hear it's dear here.\""
+      },
+      "effects": {
+        "4": {
+          "title": "The elders have heard",
+          "text": "In the matter of {matter} the elders find for {guild_b}. {guild_a} shall make it good."
+        },
+        "5": {
+          "text": "{guild_b} won before the elders. They sat down on the ground afterwards, all of them, as if their strings had been cut."
+        }
+      }
+    },
+    "peace": {
+      "title": "Neither Fire Lost",
+      "text": "{master_a} nods. After a time {master_b} nods too. {chair} throws the knot in the fire with something like joy. By dusk there is one long row of people before the hearth, and at the middle of it, where the two sides meet, nobody has quite sat down yet.",
+      "after": {
+        "title": "The Middle of the Row",
+        "body": "\"We still don't like them,\" says {master_a}. \"But it turns out they don't like the same people.\" Two sorts of people are crossing the camp, and they are carrying the same log. \"You might have made more out of it. I hope somebody has told you that. I would have.\""
+      },
+      "effects": {
+        "6": {
+          "title": "The elders have heard",
+          "text": "In the matter of {matter} {guild_a} and {guild_b} have come to terms of their own, and the elders thank them for the quiet."
+        },
+        "7": {
+          "text": "{guild_a} and {guild_b} ate at one fire. A stranger brought nothing and got the thanks."
+        },
+        "8": {
+          "text": "Oh, two fires burned in a one-fire camp, and neither would sit till the other sat down."
+        }
+      }
+    },
+    "named": {
+      "title": "The Third at the Fire",
+      "text": "The whole camp turns round to look at {hand}, who has stopped smiling. Both sides begin to shout, and it takes the elders a while to understand that they are shouting the same thing. The matter is thrown out. {hand} is asked to stay behind.",
+      "after": {
+        "title": "Told to Everybody",
+        "body": "\"I tell it to everyone who comes through,\" says {teller}. \"I do you taller than you are. I hope that's all right.\" A look over one shoulder, from habit. \"Strange thing. The two fires had a hundred winters of reasons to fight, and the one they had last moon wasn't theirs.\""
+      },
+      "effects": {
+        "7": {
+          "title": "The elders have heard",
+          "text": "The elders find no fault between {guild_a} and {guild_b}. They would like a word with {hand}, who made the quarrel."
+        },
+        "8": {
+          "text": "It was {hand} behind it all along, feeding both fires so that they would hate each other."
+        },
+        "9": {
+          "text": "Who sold the stick to the one that was struck, and who sold the salve to the other?"
+        }
+      }
+    },
+    "bought": {
+      "title": "A Bad Chest",
+      "text": "You lie under your furs on the day, as agreed. The elders find that both sides are at fault and take a share from both. Before the sun is down somebody has offered to feed the ones who can no longer feed themselves. {good_word} is dearer by dusk, and nobody says why.",
+      "after": {
+        "title": "How Is the Cough?",
+        "body": "{hand} asks after your chest, and seems to mean it. \"I have both their fires now, or as good as. I let them keep their own names. People like a name.\" A shell turns over between two fingers. \"If you should ever hear of two brothers who are fond of each other, do let me know.\""
+      },
+      "effects": {
+        "3": {
+          "title": "The elders have heard",
+          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault, and take a share from both."
+        },
+        "4": {
+          "text": "Both fires paid, and {hand} is taking them in. The stranger who was to speak had a cough."
+        }
+      }
+    },
+    "alone": {
+      "title": "Settled Without a Stranger",
+      "text": "The elders sit until noon and find both sides at fault. Each goes home sure that the other was let off. {hand} calls on one of them the same evening, with a pouch and an air of regret, and by morning {good_word} costs more.",
+      "after": {
+        "title": "Nobody Told You Wrong",
+        "body": "\"Well, it's settled,\" says {teller}. \"Nobody's happy, so it must have been fair.\" There is a space by the spring where people of one fire used to stand. \"I still say somebody ought to have talked to both of them. I said so at the time. I said so to you.\""
+      },
+      "effects": {
+        "2": {
+          "title": "The elders have heard",
+          "text": "In the matter of {matter} the elders find {guild_a} and {guild_b} both at fault. There is an end of it."
+        },
+        "3": {
+          "text": "The elders blamed both fires over {matter}. Somebody will do well out of that, and it won't be either of them."
+        }
+      }
+    }
+  },
+  "adapt": {
+    "ruler_changed": {
+      "note": "There is a new first among the elders. The hearing stands."
+    }
+  }
+}

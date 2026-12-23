@@ -129,6 +129,11 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 	f["wild_night"] = f["wild_world"] * float(f.get("night", 0.0))
 	f["dead_walk"] = 1.0 if int(lv.get("undead", 2)) >= 3 else 0.0   # theme-lint: ok (a level of TownWorld, not shown)
 	f["outlaw_world"] = 1.0 if int(lv.get("bandits", 2)) >= 3 else 0.0
+	f["trade_world"] = TownWorld.trade_level(JourneyKnobsT.overrides_of(session), String(names.get("government", ""))) if session != null else 0.0
+	names.erase("government")
+	var q: Dictionary = TownWorld._quarrel(session) if session != null else {}
+	names["guild_a"] = String(q.get("quarrel_a", (d.get("words", {}) as Dictionary).get("guild_a", "")))  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+	names["guild_b"] = String(q.get("quarrel_b", (d.get("words", {}) as Dictionary).get("guild_b", "")))  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 	f["war_elsewhere"] = 0.0
 	if ch != null and ch.has_method(&"get_realms") and (ch.call(&"get_realms") as Array).any(func(r: Variant) -> bool:
 			return r is Dictionary and bool((r as Dictionary).get("alive", true)) and int((r as Dictionary).get("wars", 0)) > 0):
@@ -178,6 +183,7 @@ static func _read_chronicle(ch: Object, valley_sid: int, reach_km: float, tick: 
 			continue
 		var r: Dictionary = r_v
 		names["realm"] = String(r.get("name", "the realm"))
+		names["government"] = String(r.get("government", ""))      # read() takes it off again: a rule, not a word
 		var en: Array = Array(r.get("enemies", PackedInt64Array()))
 		if not en.is_empty():
 			f["war"] = 1.0
