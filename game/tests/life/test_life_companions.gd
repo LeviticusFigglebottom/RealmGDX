@@ -220,6 +220,7 @@ func _run() -> void:
 	var before := {}
 	for m: Dictionary in cp.get_party(slot):
 		before[String(m["companion_id"])] = int(m["approval"])
+	LJ.dry_sky(v)                             # this is of what they think of a fire, not of rain
 	var n5 := life.spoken.size()
 	await LJ.walk_to(self, v, ValleyDeeds.GRANARY_POS, 2.0)
 	await LJ.press(self, v, &"interact")
