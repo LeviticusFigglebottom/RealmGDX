@@ -340,4 +340,6 @@ op_lint: 0 open operators. **test_near_things: 4 of 4 green. With `--plant=tube`
 
 **PH6 in all: 40 of 42 places played to the end.** The two that are not, last_shift and s5_site_2, fail again in the same way, so it is not chance; both at counterweight_scales. test_site_puzzles green.
 
+**Final.** Green: roofs, near things, puzzles, presets 65, mount 23, bots 21, play 29 (`--seeds 2`), camera, vault cut, op_lint. **Red: only PH6 at the two scales, last_shift and s5_site_2.**
+
 
