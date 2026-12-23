@@ -1164,6 +1164,7 @@ func _mount_hud_and_pause() -> void:
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	LoadTrace.add("hud.spell_refresh", lt)
+	hud_orchestrator.screens_host.build_first()          # journal, pack and map stand ready before the card lifts
 
 
 func _bind_activity_stations() -> void:
@@ -1572,11 +1573,25 @@ func _fill_map_page() -> void:
 	if world == null or hud_orchestrator == null or hud_orchestrator.screens_host == null:
 		return
 	var host := hud_orchestrator.screens_host
+	hud_orchestrator.chart_says = _chart_says
 	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
 	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
 	ChartSource.Ground.of(world, "valley")
 	ChartSource.Ground.of(world, "country")      # null with the region off; its drawing begins now, long before he opens the page
 	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
+
+
+## What the old sheet of survey and sky may say of the ground: the chart's words, the towns on its roads, and no sea (the
+## planner lays an inland valley, no coast: region_planner.gd).
+func _chart_says() -> Dictionary:
+	if world == null or session == null:
+		return {}
+	var sites := _build_orchestrator_sites()
+	var towns: Array[String] = []
+	for s: Dictionary in sites:
+		if String(s["kind"]) == "settlement":
+			towns.append(String(s["name"]))
+	return {"where": MapScreen.where_of(ChartSource.read(self, local_slot, sites)), "towns": towns, "sea": false}
 
 
 ## The map page draws the ground he walks, himself on it, the goal and his pin (ui/map/chart_source.gd).

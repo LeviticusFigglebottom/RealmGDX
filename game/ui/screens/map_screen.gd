@@ -1156,13 +1156,18 @@ func _say_where() -> void:
 
 
 func where_words() -> String:
-	var hero: Dictionary = _chart.get("hero", {})
+	return where_of(_chart)
+
+
+## Where he stands, said by a chart (ui/map/chart_source.gd read()).
+static func where_of(chart: Dictionary) -> String:
+	var hero: Dictionary = chart.get("hero", {})
 	if hero.is_empty():
 		return ""
 	var town := ""
 	var best := {}
 	var best_m := INF
-	for p: Dictionary in _chart.get("places", []):
+	for p: Dictionary in chart.get("places", []):
 		var m := (p["at"] as Vector2).distance_to(hero["at"])
 		if String(p["kind"]) == "town" and m < TOWN_M:
 			town = String(p["name"])

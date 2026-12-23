@@ -1,6 +1,7 @@
 extends SceneTree
 ## The map tells the truth (owner's playtest, 12-23: "the visible map looked bad"). A guided journey begun through the
 ## real launcher, the page opened by the map's own key; what the page draws is held against the ground itself.
+##   MT11 the old sheet of survey and sky speaks of the ground in the chart's words, and of no sea
 ##   MT1  the map's key opens this page and no other; it says first where he stands
 ##   MT2  water, land, roads and houses: sampled points of the sheet against the world
 ##   MT3  he, the goal and the Flagon stand on the chart at their true places; the goal in the compass's own shape
@@ -270,6 +271,19 @@ func _go() -> void:
 	cost.erase(&"map")
 	u.check(map_ms <= (cost.values().max() as float), "MT9: the drawn page opens as quickly as the others: %.1f ms" % map_ms, cost)
 	print("      the ground: read in %.0f ms on a worker, handed over in %.1f ms" % [ground.get(&"build_ms"), ground.get(&"hand_ms")])
+
+	# MT11
+	host.open_screen(&"map")
+	await _frames(3)
+	(host.map_screen.find_child("AtlasButton", true, false) as Button).pressed.emit()
+	await _frames(6)
+	var sheet := v.hud_orchestrator.atlas_overlay
+	var said := sheet.find_child("SurveyCoordsLabel", true, false) as Label
+	var tide := sheet.find_child("TideStateLabel", true, false) as Label
+	u.check(v.hud_orchestrator.is_atlas_open() and said.text == host.map_screen.where_words() and said.text != "", "MT11: the sheet of survey and sky says the chart's words of where he stands", said.text)
+	u.check(not tide.is_visible_in_tree(), "MT11: and nothing of a sea in a valley that has none", tide.text)
+	v.hud_orchestrator.close_atlas()
+	await _frames(3)
 
 	# MT8: and so does Continue, from the title
 	Source.set_pin(v, 0, Vector2(40, 60), "")
