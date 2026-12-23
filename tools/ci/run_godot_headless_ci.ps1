@@ -594,6 +594,7 @@ $godotSuites = @(
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_fight"; Script = "res://scenes/dungeon/tests/test_vault_fight.gd" },
     @{ Name = "test_vault_lodgers"; Script = "res://scenes/dungeon/tests/test_vault_lodgers.gd" },
+    @{ Name = "test_vault_fire"; Script = "res://scenes/dungeon/tests/test_vault_fire.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },

@@ -6,6 +6,8 @@
   "ooze_clue": "A sword lies by the gate, eaten as thin as a leaf. The flags under it are pitted.",
   "ooze_bites_blade": "The slime clings to your {item} and hisses. The metal is pitting.",
   "ooze_bites_armour": "The slime runs down your {item}, and the metal smokes.",
-  "ooze_no_bite": "The slime slides off your {item}. There is no metal in it to eat."
+  "ooze_no_bite": "The slime slides off your {item}. There is no metal in it to eat.",
+  "drake_clue": "Warm air comes under this door, and the smell of singed straw.",
+  "drake_draws": "Its throat glows. It is drawing breath."
  }
 }

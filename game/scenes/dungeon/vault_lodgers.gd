@@ -9,23 +9,32 @@ extends Node
 ##   command (corrode_item -> ItemModel.apply_corrosion, five steps at most) and wear with it; wood, bone, leather and
 ##   cloth take none. Before it, by the guardroom's gate, lies what it left of a sword, and a line says so once.
 ##
+##   The hearth drake (P41) has nested in the straw of the question room behind the block. It draws breath at him for as
+##   long as its attack says, seen, and breathes fire along that line (VaultBestiary); the straw catches, the fire goes on
+##   by itself through MatterSim, and burns the drake too when it stands in it. Warm air under the door says so before.
+##
 ## The pack is the journey's own (VaultJourney), so what it has eaten is eaten at home too. No number of the fight is
 ## written here (data/combat/encounter_tuning.json has them); randomness is RealmRng's, by the vault's seed.
 
 const FY := DungeonBuilder.FY
 const LINES_REL := "dungeons/vault_lodgers.json"
 const OOZE := "ooze"
+const DRAKE := "hearth_drake"
 ## The rooms they keep to, as the bestiary reads a level's rooms: {lo, hi, floor_y, kind}.
-static var WALKS: Array = [DungeonPrison.CORR]          # and all the floor they may walk
+static var WALKS: Array = [DungeonPrison.CORR, DungeonPrison.INTERRO]          # and all the floor they may walk
 static var ROOMS := {
 	&"block": {lo = Vector3i(DungeonPrison.CORR.lo.x, FY, 536), hi = DungeonPrison.CORR.hi, floor_y = FY, kind = "hero_room"},   # its far end: from the gate it sleeps out of earshot
+	&"question": {lo = DungeonPrison.INTERRO.lo, hi = DungeonPrison.INTERRO.hi, floor_y = FY, kind = "side_room"},
 }
 const ROSTER: Array = [
 	{species = OOZE, count = [1, 1], where = "hero_room", matter = ""},
+	{species = DRAKE, count = [1, 1], where = "side_room", matter = "warren_bedding"},      # straw pallets, live matter
 ]
 const GATE_VOX := Vector3i(514, FY, 390)       # the barred gate from the guardroom into the block
 const CLUE_VOX := Vector3(496.0, FY, 382.0)    # what it left of a sword, on the guardroom's side of the gate
 const CLUE_M := 2.4                            # so near, the clue is told (once a visit)
+const DOOR_VOX := Vector3(514.0, FY, 594.0)    # before the question room's door
+const DOOR_M := 1.8
 const WEAR_SHARE := 0.08                       # of a thing's whole durability, gone with each step of corrosion
 const METALS: Array[String] = ["ferrous.", "cuprous."]
 const TOUCHED: Array[String] = ["hit", "downed", "killed"]
@@ -33,7 +42,7 @@ const TOUCHED: Array[String] = ["hit", "downed", "killed"]
 static var fault := ""                          # planted fault (tests/test_vault_lodgers.gd): "eats_all" makes it eat wood too
 
 var dungeon: Node3D = null
-var bestiary: DungeonBestiary = null
+var bestiary: VaultBestiary = null
 var summary: Dictionary = {}
 var said: Array[String] = []                    # every line told, in order (tests, tools)
 var corroded: Array = []                        # [{item_id, name, steps, by: "blade"|"block"|"armour"}]
@@ -62,20 +71,19 @@ func _setup(vault_seed: int, build_visuals: bool) -> bool:
 	var reach := {}
 	for r: Dictionary in WALKS:
 		reach.merge(VaultFight._hall_reach(b, r.lo, r.hi))
-	bestiary = _new_bestiary()
+	bestiary = VaultBestiary.new()
 	add_child(bestiary)
 	summary = bestiary.setup({"volume": b.volume, "origin": Vector3i.ZERO, "entrance_pos": GATE_VOX, "rooms": ROOMS}, reach,
 		vault_seed, dungeon.global_position, _cfg.voxel_offset, build_visuals, ROSTER)
 	summary["reach_cells"] = reach.size()
 	bestiary.combat_hit.connect(_on_struck)
 	bestiary.enemy_attack_resolved.connect(_on_touched)
+	bestiary.breath_drawn.connect(_on_breath_drawn)
+	bestiary.breathed.connect(_on_breathed)
+	bestiary.burn_told.connect(tell_once)
 	if build_visuals:
 		_lay_clue()
 	return not bestiary.occupants.is_empty()
-
-
-func _new_bestiary() -> DungeonBestiary:
-	return DungeonBestiary.new()
 
 
 func to_world(v: Vector3) -> Vector3:
@@ -90,6 +98,8 @@ func tick(dt: float, rows: Array, frozen: bool) -> void:
 	for r: Dictionary in rows:
 		if (r.actor as Node3D).global_position.distance_to(to_world(CLUE_VOX)) <= CLUE_M:
 			tell_once("ooze_clue")
+		if (r.actor as Node3D).global_position.distance_to(to_world(DOOR_VOX)) <= DOOR_M:
+			tell_once("drake_clue")
 
 
 # ------------------------------------------------------------------ words
@@ -103,7 +113,8 @@ func tell_once(key: String, item := "") -> void:
 	if _told.has(key + item):
 		return
 	_told[key + item] = true
-	tell(line(key).replace("{item}", item))
+	var words := line(key)
+	tell((words if words != "" else key).replace("{item}", item))       # (the bestiary's own sentences come as they are)
 
 
 func tell(text: String) -> void:
@@ -220,6 +231,59 @@ static func _worn_metal(g: PlayerGear) -> ItemModel:
 	return best
 
 
+# ------------------------------------------------------------------ it breathes fire
+
+func _on_breath_drawn(rec: Dictionary) -> void:
+	tell_once("drake_draws")
+	if DisplayServer.get_name() == "headless":
+		return
+	var glow := OmniLight3D.new()                 # its throat lights before it lets go
+	glow.light_color = Color(1.0, 0.5, 0.15)
+	glow.omni_range = 2.5
+	glow.light_energy = 0.0
+	add_child(glow)
+	glow.global_position = bestiary.cell_to_world(rec.cell as Vector3) + Vector3(0.0, 0.45, 0.0)
+	var tw := glow.create_tween()
+	tw.tween_property(glow, "light_energy", 3.0, maxf(0.1, float(rec.hold_t)))
+	tw.tween_property(glow, "light_energy", 0.0, 0.4)
+	tw.tween_callback(glow.queue_free)
+
+
+## The flame itself, half a second of it, along the line that took the heat. [NEEDS PC GPU REVIEW] its look.
+func _on_breathed(_rec: Dictionary, from: Vector3, to: Vector3) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var f := CPUParticles3D.new()
+	f.one_shot = true
+	f.amount = 90
+	f.lifetime = 0.55
+	f.explosiveness = 0.25
+	f.direction = (to - from).normalized()
+	f.spread = VaultBestiary.CONE_DEG * 0.5
+	f.gravity = Vector3(0.0, 1.2, 0.0)
+	f.initial_velocity_min = from.distance_to(to) * 1.4
+	f.initial_velocity_max = from.distance_to(to) * 2.0
+	f.scale_amount_min = 0.08
+	f.scale_amount_max = 0.24
+	var q := QuadMesh.new()
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	f.mesh = q
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.85, 0.45, 0.9))
+	g.set_color(1, Color(0.8, 0.2, 0.05, 0.0))
+	f.color_ramp = g
+	add_child(f)
+	f.global_position = from
+	f.emitting = true
+	get_tree().create_timer(1.5).timeout.connect(f.queue_free)
+
+
 # ------------------------------------------------------------------ what it left by the gate
 
 ## A sword eaten thin, on flags it has pitted, and the wet way it went under the gate. [NEEDS PC GPU REVIEW] its look.
@@ -253,8 +317,3 @@ func _lay_clue() -> void:
 		root.add_child(pit)
 		pit.global_position = to_world(at + Vector3((VoxelVolume.hash3(i, 1, 9) - 0.5) * 6.0, 0.0, 0.0)) + Vector3(0.0, 0.006, 0.0)
 
-
-# ------------------------------------------------------------------ as the fight asks (VaultFoes)
-
-func has_foe(id: String) -> bool:
-	return not bestiary.find(id).is_empty()
