@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 11 to come, 18:06 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 9 to come, 18:09 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -25,8 +25,10 @@
 | moments_vault_library | 0 | 130 | 0 | 0 |
 | test_barrow_halls | 0 | 386 | 0 | 0 |
 | test_db_site_after | 0 | 39 | 0 | 0 |
+| test_save_released_formats | 0 | 43 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 178 | 0 | 0 |
 | test_site_puzzles | 0 | 105 | 0 | 0 |
+| test_valley_site_dungeon_mount | 0 | 207 | 0 | 3 |
 
 **again_mine** (rc=1, 180 s)
 ```
@@ -212,6 +214,11 @@ SUMMARY: 11/11 PASS, 0 FAIL
 DB_SITE_AFTER_SUMMARY: passed=36 failed=0 total=36
 ```
 
+**test_save_released_formats** (rc=0, 43 s)
+```
+RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
+```
+
 **test_site_dungeon_plan** (rc=0, 178 s)
 ```
 SUMMARY: 109/109 PASS, 0 FAIL
@@ -220,6 +227,11 @@ SUMMARY: 109/109 PASS, 0 FAIL
 **test_site_puzzles** (rc=0, 105 s)
 ```
 === 23 passed, 0 failed ===
+```
+
+**test_valley_site_dungeon_mount** (rc=0, 207 s)
+```
+SUMMARY: 21/21 PASS, 0 FAIL
 ```
 
 Kept short as in 1223_113102: dungeon_play with `--seeds 2`, build and entrance in parts at their own seeds. "The site save suites": no suite of that name exists; test_save_released_formats and test_save_memory run in their place.
