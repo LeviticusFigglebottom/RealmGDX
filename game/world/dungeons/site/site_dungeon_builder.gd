@@ -143,6 +143,7 @@ class _B extends RefCounted:
 	var link_points := {}
 	var mission_points := {}
 	var blockers: Array = []
+	var breakables: Array = []         # crates and barrels a blow breaks: [{id, room, kind, lo, hi}] (hi exclusive), as blockers
 	var water_pools: Array = []
 	var dark_anchors: Array = []
 	var corr_boxes: Array = []
@@ -2748,13 +2749,19 @@ class _B extends RefCounted:
 		put(p.x + 4, p.y + 1, p.z + 4, &"ember", 1)
 		(anchors.hearth as Array).append(Vector3(p.x + 4.5, p.y + 2, p.z + 4.5))
 
+	## Notes a thing of wood that a blow breaks (SiteBreak). It changes no voxel.
+	func breakable(kind: String, rm: Dictionary, lo: Vector3i, hi: Vector3i) -> void:
+		breakables.append({id = "%s:%d/%s/%d" % [kind, level, String(rm.id), breakables.size()], room = String(rm.id), kind = kind, lo = lo, hi = hi})
+
 	func _crates(rm: Dictionary) -> void:
 		var p := spot(rm, 8, 8, 14, true)
 		if p == NONE:
 			return
 		box(Vector3i(p.x, p.y, p.z), Vector3i(p.x + 7, p.y + 7, p.z + 7), &"dplank")
-		if R.chance(0.6):
+		var two := R.chance(0.6)
+		if two:
 			box(Vector3i(p.x + 1, p.y + 7, p.z + 1), Vector3i(p.x + 6, p.y + 12, p.z + 6), &"dplank")
+		breakable("crate", rm, p, p + Vector3i(7, 12 if two else 7, 7))
 		for y in range(p.y, p.y + 7):
 			put(p.x, y, p.z, &"dtimber", 0)
 			put(p.x + 6, y, p.z + 6, &"dtimber", 0)
@@ -3662,6 +3669,12 @@ class _B extends RefCounted:
 			b2.lo = (b.lo as Vector3i) + origin
 			b2.hi = (b.hi as Vector3i) + origin
 			bl.append(b2)
+		var br: Array = []
+		for b: Dictionary in breakables:
+			var b2 := b.duplicate()
+			b2.lo = (b.lo as Vector3i) + origin
+			b2.hi = (b.hi as Vector3i) + origin
+			br.append(b2)
 		var wp: Array = []
 		for w: Dictionary in water_pools:
 			var w2 := w.duplicate()
@@ -3703,6 +3716,6 @@ class _B extends RefCounted:
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
-			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
+			doors = dr, stair_links = st, blockers = bl, breakables = br, water_pools = wp, dark_anchors = da, anchors = an,
 			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof,
 		}

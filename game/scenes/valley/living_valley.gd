@@ -2881,8 +2881,8 @@ static func _site_use_line(res: Dictionary) -> String:
 	if not (res.get("opened", []) as Array).is_empty():
 		return "Something gives way."
 	match String(res.get("why", "")):
-		"no_key": return "It is locked. The key must be somewhere below."
-		"barred_from_this_side": return "It is barred from the other side."
+		"no_key": return "It is locked. The key must be somewhere below. An axe or a hammer would open it too, and be heard."
+		"barred_from_this_side": return "It is barred from the other side. An axe or a hammer would get through, and be heard."
 		"the_mechanism_holds_it": return "It will not move. The mechanism in this room holds it."
 		"already_open": return "It already stands open."
 		"already_held": return "You already carry that key."
@@ -4394,6 +4394,43 @@ func fight_weapon_key(_slot: int) -> String:
 
 func fight_archetype(_slot: int) -> String:
 	return _active_archetype()
+
+
+## A shut door, a crate or a barrel of the site dungeon he is in, in reach of the swing (SiteBreak).
+func fight_things(_slot: int, reach: float) -> Dictionary:
+	var place := site_dungeon_slot_here()
+	if place < 0 or world.site_dungeons == null or player_actor == null or not blows_break():
+		return {}
+	return SiteBreak.row_near(world.site_dungeons, place, player_actor.global_position, Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)), reach)
+
+
+## The world rule combat.destruction ("off": weapons never change the place).
+func blows_break() -> bool:
+	var ov: Variant = session.game_session.config_overrides if session != null and session.game_session != null else null
+	return not (ov is Dictionary) or String((ov as Dictionary).get("combat.destruction", "full")) != "off"
+
+
+func fight_break(slot: int, row: Dictionary, wid: String, dir: StringName, heavy: bool, at: Vector3) -> Dictionary:
+	var res := SiteBreak.blow(world.site_dungeons, site_dungeon_slot_here(), slot, row, wid, dir, heavy)
+	var T: Dictionary = SiteBreak.rules().get("text", {})
+	var door := String(row.get("thing", "")) == "door"
+	var say := ""
+	if bool(res.broken):
+		say = String(T.get("broken_door", "")) if door else (String(T.get("found", "%s")) % res.found if String(res.found) != "" else "")
+		if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
+			var back := (player_actor.global_position - at) * Vector3(1.0, 0.0, 1.0)
+			var spec: Dictionary = ((CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("classes", {}) as Dictionary).get("chips", {})
+			for up: float in [-0.5, 0.1, 0.6]:
+				combat_feedback_vfx.spawn_impact(at + Vector3(0.0, up, 0.0), back.normalized(), "chips", spec, 2.2)
+	elif door and not bool(res.bites):
+		say = String(T.get("stout", ""))
+	elif door and float(res.share) <= 0.5 and float(res.share) > 0.0:
+		say = String(T.get("splits", ""))
+	if say != "" and hud != null:
+		hud.show_toast(say)
+	if bool(res.bites) and valley_gear != null:
+		valley_gear.on_blow_landed()              # wood wears an edge as a body does
+	return res
 
 
 func fight_aim_ray(_slot: int) -> Dictionary:

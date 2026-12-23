@@ -20,7 +20,8 @@ const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled); delve_marks (supplies found,
 ## falls of this player, DelveRecord), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end"]
+## broken: crates and barrels a blow has broken (SiteBreak; ids of the level's `breakables`).
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "broken"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
@@ -183,6 +184,13 @@ func open_oneway(player_slot: int, site_id: String, edge_id: String) -> Dictiona
 	if not is_valid_slot(player_slot) or site_id == "" or edge_id == "":
 		return _r(false, false)
 	return _r(true, _add(_site(site_id).oneways_opened, edge_id))
+
+
+## A crate or a barrel broken: it stays so for everyone.
+func break_thing(player_slot: int, site_id: String, thing_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or thing_id == "":
+		return _r(false, false)
+	return _r(true, _add(_site(site_id).get_or_add("broken", []), thing_id))
 
 
 func spring_trap(site_id: String, trap_id: String) -> Dictionary:

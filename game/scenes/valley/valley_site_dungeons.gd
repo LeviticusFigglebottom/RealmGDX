@@ -237,7 +237,7 @@ static func local_off_of(sz: Vector3i) -> Vector3:
 
 ## Clears blocker `id`'s voxel box (hi exclusive) in `built.volume`. False when the level has no such blocker.
 static func clear_blocker(built: Dictionary, id: String) -> bool:
-	for b: Dictionary in built.get("blockers", []):
+	for b: Dictionary in (built.get("blockers", []) as Array) + (built.get("breakables", []) as Array):
 		if String(b.id) == id:
 			var lo: Vector3i = (b.lo as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i)
 			var hi: Vector3i = (b.hi as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i) - Vector3i.ONE
@@ -394,6 +394,8 @@ static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
 	for pair: Array in [["lock", "locks_opened"], ["secret", "secrets_opened"], ["oneway", "oneways_opened"]]:
 		for id: Variant in st.get(pair[1], []):
 			out.append("%s:%s" % [pair[0], String(id)])
+	for id: Variant in st.get("broken", []):
+		out.append(String(id))
 	out.sort()
 	return out
 
@@ -1006,7 +1008,7 @@ func sync_blockers(slot: int) -> Array:
 			var foes: Variant = st.get("bestiary", null)
 			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
 				(foes as DungeonBestiary).paths.open_door(String(id))
-			for b: Dictionary in built.blockers:
+			for b: Dictionary in (built.blockers as Array) + (built.get("breakables", []) as Array):
 				if String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin
 					var hi: Vector3i = (b.hi as Vector3i) - origin

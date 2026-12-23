@@ -19,6 +19,9 @@ extends RefCounted
 ##   fight_trail(slot) -> WeaponTrailVfx or null  fight_weapons(slot) -> [view-model weapon, world weapon]
 ##   fight_combat_sys() -> CombatSys or null    fight_audio(slot) -> WorldAudioBridge or null
 ##   fight_hitstop(slot, seconds)              (the scene's own freeze, when no CombatFeelHooks takes the blow)
+## and, where a blow may break the place itself (SiteBreak), also:
+##   fight_things(slot, reach) -> row of the nearest door, crate or barrel before him, {} = none
+##   fight_break(slot, row, weapon id, swing dir, heavy, point) -> {bites, broken, ...}
 ## State is per slot (swing in flight, its contact record, the last swing's report).
 
 const LUNGE_TO_FOE_M := 0.3
@@ -138,6 +141,8 @@ func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> v
 	if ctx.is_empty() or int(rec.get("swing_id", -1)) != fsm.swing_id or bool(rec["landed"]) or bool(rec["over"]):
 		return
 	var row := pick_target(slot, float(ctx["reach"]), float(ctx["arc_cos"]))
+	if row.is_empty() and actor.saddle == null and host.has_method(&"fight_things"):
+		row = host.call(&"fight_things", slot, float(ctx["reach"]))      # nobody there: the door, the crate
 	var ctrl: PlayerController = host.call(&"fight_ctrl", slot)
 	# (From the saddle a cut goes down to the side, not to the crosshair: the body's own blade says when, in either view.)
 	var fp := ctrl != null and is_instance_valid(ctrl) and ctrl.view == &"fp" and actor.saddle == null
@@ -150,7 +155,34 @@ func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> v
 			var off := Vector2(t_feet.x - actor.global_position.x, t_feet.z - actor.global_position.z)
 			last["contact_dist_m"] = off.length()
 			last["contact_off_deg"] = rad_to_deg(angle_difference(actor.rotation.y, atan2(off.x, off.y)))
-		land_swing(slot, ctx, row, rec["point"] as Vector3)
+		if row.has("thing"):
+			land_on_thing(slot, ctx, row, rec["point"] as Vector3)
+		else:
+			land_swing(slot, ctx, row, rec["point"] as Vector3)
+
+
+## The blow meets wood: what it does to it is the host's (SiteBreak), how it feels is any blow's on wood. One that does
+## not bite is thrown back as a shield throws it.
+func land_on_thing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) -> Dictionary:
+	var actor: RigActor = host.call(&"fight_actor", slot)
+	var feel: CombatFeelHooks = host.call(&"fight_feel", slot)
+	var mv: Dictionary = sw["mv"]
+	var heavy := bool(sw["heavy"])
+	var res: Dictionary = host.call(&"fight_break", slot, row, String(mv.get("weapon_id", "")), StringName(sw["swing_dir"]), heavy, contact)
+	var bites := bool(res.get("bites", false))
+	actor.notify_contact(&"hit" if bites else &"blocked", contact, String(row["id"]))
+	var face := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
+	if feel != null:
+		feel.on_player_hit({"hit": true, "blocked": not bites, "impact_material": "wood", "spark_pos": contact, "defeated": bool(res.get("broken", false))},
+			{"archetype": String(sw["arch"]), "weapon_id": String(mv.get("weapon_id", "")), "heavy": heavy, "dir": face, "swing_dir": Vector3.UP})
+	else:
+		host.call(&"fight_hitstop", slot, 0.06)
+		actor.fsm.hitstop = 0.06
+	var last: Dictionary = _st(slot).last
+	last["hit"] = false                    # (no foe was struck)
+	last["thing"] = String(row["id"])
+	last["thing_blow"] = res
+	return res
 
 
 ## A couched lance has gone home (SaddleFight): the same blow, feel and all, at the speed she came. `mult`: what the charge

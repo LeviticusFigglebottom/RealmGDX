@@ -3024,8 +3024,10 @@
         "light",
         "full"
       ],
-      "reach": "pending",
-      "reach_waits_on": "weapon blows on matter-site voxels (destruction.json applier in the valley)"
+      "reach": "live",
+      "proof": [
+        "res://scenes/valley/tests/test_site_break.gd"
+      ]
     },
     {
       "key": "combat.hit_stop",
