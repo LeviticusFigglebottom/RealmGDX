@@ -1,5 +1,5 @@
-# Result 1223_051932_dungeons (part, 06:44 UTC, by GT5; 5 parts ended)
-- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=lantern_lit; Linux headless, no GPU, up to 3 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 132
+# Result 1223_051932_dungeons (part, 07:29 UTC, by GT5; 6 parts ended)
+- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=lantern_lit; Linux headless, no GPU, up to 3 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 150
 - Not a pass or fail run. All BOT_ROW lines stand whole in `RES_1223_051932_dungeons_rows.md` (GT5 may write only RES_ files, so not in gate/rows/). A part is cut at 100 minutes (exit 124).
 
 | part | exit | seconds | what |
@@ -9,12 +9,15 @@
 | steady_2 | 0 | 1640 | steady hold,den,delve delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern |
 | steady_1a | 0 | 695 | steady hold,den,delve seeds 21,22 barrow,beast_nest,catacomb |
 | steady_1b | 0 | 812 | steady hold,den,delve seeds 21,22 cave,crypt,cult_shrine |
+| steady_3b | 0 | 969 | steady hold,den,delve seeds 21,22 mine,oubliette,ruin_hideout |
 
 ```
 steady_1a: BOT_SUMMARY {"steady":{"boss_slain":18,"bosses":18,"cleared":18,"deaths":2,"minutes":76.7,"runs":18,"skipped":6,"supplies":118,"untold_deaths":0}}
 steady_1b: BOT_FAULT {"class":"dull","kind":"crypt","site_id":"bot_crypt_hold_t1_s22_steady","size":"hold","skill":"steady","what":"13 rooms entered again for 8 seen"}
 steady_1b: BOT_SUMMARY {"steady":{"boss_slain":18,"bosses":18,"cleared":18,"deaths":1,"minutes":73.4,"runs":18,"skipped":4,"supplies":105,"untold_deaths":0}}
 steady_2: BOT_SUMMARY {"steady":{"boss_slain":36,"bosses":36,"cleared":36,"deaths":1,"minutes":159.7,"runs":36,"skipped":6,"supplies":224,"untold_deaths":0}}
+steady_3b: BOT_FAULT {"class":"unfair","kind":"mine","site_id":"bot_mine_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 7 deaths)"}
+steady_3b: BOT_SUMMARY {"steady":{"boss_slain":17,"bosses":18,"cleared":17,"deaths":9,"minutes":96.7,"runs":18,"skipped":3,"supplies":115,"untold_deaths":0}}
 steady_4: BOT_FAULT {"class":"unfair","kind":"vault_library","site_id":"bot_vault_library_delve_t3_s22_steady","size":"delve","skill":"steady","what":"steady could not clear it (gave_up, 4 deaths)"}
 steady_4: BOT_SUMMARY {"steady":{"boss_slain":41,"bosses":42,"cleared":41,"deaths":6,"minutes":197.0,"runs":42,"skipped":6,"supplies":224,"untold_deaths":0}}
 ```
