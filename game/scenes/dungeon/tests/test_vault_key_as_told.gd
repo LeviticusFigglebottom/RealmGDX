@@ -87,9 +87,15 @@ func _stand(at: Vector3, look: Vector3) -> void:
 	var to := look - (at + Vector3(0.0, 1.55, 0.0))
 	d.vault_hero_pc.cam_yaw = atan2(-to.x, -to.z)
 	d.vault_hero_pc.cam_pitch = 0.0
-	for _i in 6:                           # the lens comes round, and the vault's walker with it
+	var still := 0                         # until the lens has come round, and the vault's walker with it
+	var was := Transform3D()
+	for _i in 90:
 		await physics_frame
 		await process_frame
+		still = still + 1 if d._cam.global_transform.is_equal_approx(was) else 0
+		was = d._cam.global_transform
+		if still >= 5:
+			break
 	d._vault_prompt_accum = 1.0            # the HUD's next look, now
 	await _frames(2)
 

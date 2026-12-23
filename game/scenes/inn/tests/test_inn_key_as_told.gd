@@ -45,6 +45,18 @@ func _look(at: Vector3) -> void:
 	sc.pc.cam_pitch = clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.6, 0.6)
 
 
+## Waits until the lens has come round to where he looks (five frames without a move).
+func _still() -> void:
+	var still := 0
+	var was := Transform3D()
+	for _i in 90:
+		await _frames(1)
+		still = still + 1 if (sc.pc.cam as Camera3D).global_transform.is_equal_approx(was) else 0
+		was = (sc.pc.cam as Camera3D).global_transform
+		if still >= 5:
+			break
+
+
 ## The words the HUD gives the interact key ("" when it offers it nothing).
 func _told() -> String:
 	if sc.hud.prompt_text() == "" or not String(sc.hud._prompt_sig).begins_with("interact:"):
@@ -136,7 +148,7 @@ func _run() -> void:
 					_place(a, at)
 					var toward := Vector3(c.x, a.global_position.y + 1.4, c.z)
 					_look(toward if facing > 0.0 else a.global_position * 2.0 - toward + Vector3(0.0, 2.8, 0.0))
-					await _frames(5)           # the lens comes round
+					await _still()
 					if Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() > 0.3:
 						continue               # inside a wall: the inn has just put him back on the floor
 					var told := _told()
