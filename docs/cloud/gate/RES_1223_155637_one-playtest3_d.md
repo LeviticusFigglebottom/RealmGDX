@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_d (part, 8 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 7 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **33 pass, 9 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 32
+- **33 pass, 10 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 33
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 From 18:52 UTC on everything runs on the frozen tree **5ab9c11b** (lead, 13:48 ET); each row says its commit.
@@ -57,6 +57,7 @@ From 18:52 UTC on everything runs on the frozen tree **5ab9c11b** (lead, 13:48 E
 | test_ws9_census_valley (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 76 | 3.3 | 0 |
 | test_ws9_census_hamlet (trunk_818bd4e4) | 818bd4e4 | pass | 120 | 5.3 | 0 |
 | test_w_fix_forge_live (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 138 | 3.2 | 0 |
+| test_inn_purse (trunk_818bd4e4) | 818bd4e4 | **FAIL** rc=1 | 122 | 5.0 | 0 |
 
 **test_health_and_minute (row 357)** @ c6f5dee3 (rc=1, 267 s)
 ```
@@ -122,4 +123,10 @@ HEALTH AND MINUTE: FAIL (5 checks, 1 failed)
 **test_w_fix_forge_live (trunk_818bd4e4)** @ 818bd4e4 (rc=1, 138 s)
 ```
   [FAIL] [F2] WORTH: the piece's worth follows that cost and its quality; the smith pays the offer on the card -- [{ "offer": -1, "paid": 178, "fair": 178, "cost": 157, "town_cost": 157, "q": 0.627 }, { "offer": -1, "paid": 177, "fair": 177, "cost": 157, "town_cost": 157, "q": 0.62 }, { "offer": -1, "paid": 133, "fair": 179, "cost": 157, "town_cost": 157, "q": 0.631 }]
+```
+
+**test_inn_purse (trunk_818bd4e4)** @ 818bd4e4 (rc=1, 122 s)
+```
+  [FAIL] [IP09] a theft in the Flagon is known in Belorgard the next day: a second-hand line naming its source (control trip: none) -- control: 0 holders, warrant false | inn theft from Tobble Brask -> Belorgard deed (victim 0, witnesses []); a day later 0 holders;  (hops 0, from ): ""; warrant: none
+  FAILURE: [IP09] a theft in the Flagon is known in Belorgard the next day: a second-hand line naming its source (control trip: none) -- control: 0 holders, warrant false | inn theft from Tobble Brask -> Belorgard deed (victim 0, witnesses []); a day later 0 holders;  (hops 0, from ): ""; warrant: none
 ```
