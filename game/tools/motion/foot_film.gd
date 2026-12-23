@@ -85,25 +85,33 @@ func _run() -> void:
 	quit()
 
 
-## The nearest crag he can climb: level ground before it, a face of 2.4 to 6 m, ground on it to stand on.
+## Crags of the valley (the steepest steps of its own ground, seed 1): before the first of them he can stand at he begins.
+const CRAGS := [[Vector2(-47.5, 134.5), Vector3(0, 0, 1)], [Vector2(-77.5, -166.0), Vector3(0, 0, -1)], [Vector2(-86.0, -166.0), Vector3(0, 0, -1)], [Vector2(-50.5, 136.0), Vector3(0, 0, 1)]]
+
+
 func _find_crag() -> void:
 	var w: Variant = _lv.world
-	var best := INF
-	for x in range(-230, 230):
-		for z in range(-230, 230):
-			var g: float = w.ground_y_at(x, z)
-			for way: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-				var up: float = w.ground_y_at(x + way.x, z + way.y) - g
-				if up < 2.4 or up > 6.0 or absf(w.ground_y_at(x + way.x * 2.2, z + way.y * 2.2) - g - up) > 0.5:
-					continue
-				if absf(w.ground_y_at(x - way.x * 2.0, z - way.y * 2.0) - g) > 0.6 or absf(w.ground_y_at(x + way.y * 1.5, z - way.x * 1.5) - g) > 0.6:
-					continue
-				if is_finite(w.query_water_y(Vector3(x, g, z))) or absf(Vector2(x, z).length() * 0.02 - up * 0.5) >= best:
-					continue
-				best = absf(Vector2(x, z).length() * 0.02 - up * 0.5)
-				_crag = Vector3(x - way.x * 0.6, g + 0.05, z - way.y * 0.6)
-				_crag_way = Vector3(way.x, 0.0, way.y)
-	print("FOOT: the crag at %s toward %s" % [_crag, _crag_way])
+	for c: Array in CRAGS:
+		for back: float in [1.0, 1.6, 2.2]:
+			var at := Vector3(c[0].x, 0.0, c[0].y) - (c[1] as Vector3) * back
+			at.y = w.ground_y_at(at.x, at.z) + 0.05
+			await _go_to(at)
+			var from := _a.global_position + Vector3.UP * 1.3
+			var hit := _a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + (c[1] as Vector3) * 3.5, 1, [_a.get_rid()]))
+			print("FOOT: sent to %s he stands at %s, before him %s" % [at, _a.global_position, hit.get("position", "nothing")])
+			if Vector2(_a.global_position.x - at.x, _a.global_position.z - at.z).length() < 1.0 and not hit.is_empty():
+				_crag = _a.global_position
+				_crag_way = c[1]
+				return
+
+
+## There, and the ground live under him.
+func _go_to(p: Vector3) -> void:
+	_lv.world.teleport_player(_a, p)
+	for i in 900:
+		await process_frame
+		if i > 10 and not _lv.world.is_held(_a):
+			break
 
 
 ## The most level straight way near where he arrives, with room for him and for a camera beside him.
@@ -148,12 +156,13 @@ func _clip(clip: String, eye: String) -> void:
 	var keep := [_start, _way]
 	if clip == "rock":
 		if _crag == Vector3.INF:
-			_find_crag()
+			await _find_crag()
 		if _crag == Vector3.INF:
+			print("FOOT: no crag he can stand at: nothing filmed")
 			return
 		_start = _crag
 		_way = _crag_way
-	_lv.world.teleport_player(_a, _start)
+	await _go_to(_start)
 	_a.vitals.stamina = _a.vitals.max_stamina
 	var snap: Dictionary = (_lv.session.sync_weather_to_world(String(_lv.world.biome_id), -1, true) as Dictionary).duplicate(true)
 	snap["hour"] = 13
