@@ -22,6 +22,8 @@ const DECOR_NODE := "ValleyHomesDecor"
 const DOOR_REACH_M := 2.4
 const NEAR_M := 8.0
 const DOOR_BIAS_DEG := 12.0             # the way in before the deed beside it, unless he looks at the deed
+const ON_IT_M := 0.6
+const ON_IT_BIAS_DEG := 40.0
 const ROOM_BIAS_DEG := 60.0             # "furnish the room" answers only where nothing else does
 
 var last_text := ""                     # the last thing said (toast), for tests and tools
@@ -133,7 +135,9 @@ func _inside_candidates(lv: Node, h: ValleyHomes, site: String, bid: int, f: Dic
 		var lp: Vector3 = lk["pos"]
 		var m := Vector2(lp.x - pos.x, lp.z - pos.z).length()
 		if kind in ["bed", "chest", "hearth"] and absf(lp.y - pos.y) < HomeVisits.FLOOR_H_M and m <= HomeVisits.LOOK_REACH_M:
-			add.call(kind, lp, HomeVisits.LOOK_REACH_M, HomeVisits.NEAR_BIAS_DEG * (1.0 - m / HomeVisits.LOOK_REACH_M))
+			# Standing on its spot it answers whichever way he looks, except at somebody he would speak to.
+			var on_it := m < ON_IT_M
+			add.call(kind, pos + fwd * 0.1 if on_it else lp, HomeVisits.LOOK_REACH_M, -ON_IT_BIAS_DEG if on_it else 0.0)
 	for p: Dictionary in room.pieces_near(f, h.pieces_of(_slot(lv), bid), pos):
 		add.call("piece", p["at"], float(p["reach"]), 0.0, {"id": "home_piece:%s:%d" % [site, int(p["i"])], "i": int(p["i"]), "piece": String(p["kind"])})
 	for c: Dictionary in room.kids:
