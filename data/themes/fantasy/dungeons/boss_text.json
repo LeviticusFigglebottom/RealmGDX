@@ -44,7 +44,8 @@
    "ward": "A ward rises about {name}."
   },
   "gaze_hit": "You met its eyes. Your limbs turn to lead.",
-  "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
+  "from_afar": "{name} has marked where the shots come from, and will not be worn down from out there. Go in.",
+    "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
     "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",
   "what": "a torn record"

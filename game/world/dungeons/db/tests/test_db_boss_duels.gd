@@ -8,6 +8,7 @@ extends SceneTree
 ##   DD3 no boss is only a number: in a won fight it passed through every phase and showed a signature or a named
 ##       stroke, and it does something with its room or offers another way out
 ##   DD4 a won fight lasts between duels.seconds
+##   DD7 shot at from outside his room he is not worn down past his first phase
 ##   DD5 the false strokes of the later phases are seen      DD6 a gaze has its two answers: the guard and the turned face
 ## Planted faults: DF1 a boss whose blows weigh nothing does not fell the stranger; DF2 one phase, no room and no ending
 ## is only a number.
@@ -129,6 +130,10 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 			at = w
 	if at.is_finite():
 		bot.hero.global_position = at
+	if style == "afar":
+		out["afar"] = _shot_from_outside(bl)
+		bot._teardown()
+		return out
 	if style == "gaze":
 		out["gaze"] = _three_gazes(bot, bl)
 		bot._teardown()
@@ -180,6 +185,27 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		print("    %s %s: %d ms, mount+refresh %d ms, %s" % [String(plan.site_id), String(out.ended), Time.get_ticks_msec() - w0, w1 - w0, str(bot.prof)])
 	bot._teardown()
 	return out
+
+
+## Forty heavy shots from somebody who has not stood in his room, then ten from one who has:
+## {afar: share of health left, phase, alive, near: share left after, said}
+static func _shot_from_outside(bl: DbBossLive) -> Dictionary:
+	bl.best._rows = []                                    # nobody in the level's rooms: the archer is at his window
+	var rec := bl.boss_rec()
+	var ai: MonsterAI = rec.ai
+	var said0 := bl.lines.size()
+	for _i in 40:
+		bl.best._damage_occupant(rec, 60.0, "pierce", 0, Vector3.FORWARD, 0, "ranged")
+	var got := {afar = ai.hp / ai.max_hp, phase = bl.fight.phase, alive = bool(rec.alive), said = bl.lines.slice(said0).any(func(l: String) -> bool: return l.contains("Go in"))}
+	bl.met = true
+	for _i in 10:
+		bl.best._damage_occupant(rec, 60.0, "pierce", 0, Vector3.FORWARD, 0, "ranged")
+	got["near"] = ai.hp / ai.max_hp
+	return got
+
+
+static func kept_from_afar(g: Dictionary) -> bool:
+	return not g.is_empty() and bool(g.alive) and int(g.phase) == 0 and float(g.afar) > 0.5 and bool(g.said) and float(g.near) < float(g.afar)
 
 
 ## The boss's gaze met three ways: {open, guard, away: [health lost, share of the wind left]}.
@@ -297,6 +323,10 @@ func _run() -> void:
 	_ok(feints[0] == 0 or feints[1] > 0 or not only.is_empty(), "DD5 false strokes come in the fights (%d in the duels of %d bosses that have one)" % [feints[1], feints[0]])
 	_ok(stares.is_empty(), "DD6 a gaze (%d bosses): met openly it hurts, a raised guard gives up wind and no health, a turned face nothing" % stared, str(stares))
 	_ok(not gazes_fair({open = [20.0, 0.5], guard = [20.0, 0.5], away = [0.0, 1.0]}), "DF3 planted: a gaze that hurts through the guard is named")
+	var archer := DbBossBook.def_of("bandit_captain")
+	var af: Dictionary = duel(world, plan_for(archer, 2, knobs), "afar", cfg, 7).get("afar", {})
+	_ok(kept_from_afar(af), "DD7 forty shots from outside his room do not take him past his first phase, and he says so; once he has been met they do", str(af))
+	_ok(not kept_from_afar({afar = 0.0, phase = 2, alive = false, said = false, near = 0.0}), "DF4 planted: a boss shot dead from a window is named")
 	# planted: a boss that cannot hurt, and one that is only health
 	var toy := DbBossBook.def_of("bandit_captain")
 	var pt := plan_for(toy, 1, knobs)

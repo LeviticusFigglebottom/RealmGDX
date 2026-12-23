@@ -249,6 +249,12 @@ func _descended() -> void:
 		await _frames(1)
 
 
+## True when one of the lines shown says what the hoard was (SiteLoot's own words for a find).
+static func hoard_told(lines: Array) -> bool:
+	var took := SiteLootCatalog.get_default().text("took").get_slice("{list}", 0).strip_edges()
+	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(" falls. "))
+
+
 func _live(slot: int) -> DbBossLive:
 	var b: Variant = vw.site_dungeons.state(slot).get("boss", null)
 	return b as DbBossLive if b is DbBossLive and is_instance_valid(b) else null
@@ -382,6 +388,16 @@ func _fight_site(e: Dictionary) -> void:
 	var named_ok := not bool(c.named) or lv.session.deed_history.any(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_named_slain" and String(h.get("boss_name", "")) == String(c.name))
 	_ok(not bool(rec.alive) and int(st.boss_slain) == 1 and named_ok and live.finished and live.lines.has(DbBossBook.line(live.card, "slain")),
 		"BE5 %s falls: slain in the save, %s, \"%s\"" % [String(c.name), "named in the deed history" if bool(c.named) else "unnamed", DbBossBook.line(live.card, "slain")])
+	# BE5b: what he kept goes into the pack with his fall, and the player is told
+	var told: Array[String] = []
+	var hook: Callable = lv.hud.shown_hook
+	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
+	var t_tell := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_tell < 30000 and not hoard_told(told):
+		await process_frame
+	lv.hud.shown_hook = hook
+	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.back() if not told.is_empty() else ""))
+	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
 	var sim: BossEncounterSim = lv.session.boss_sim
 	var simb := {}

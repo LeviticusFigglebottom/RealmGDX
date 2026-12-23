@@ -313,6 +313,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			var fe: Dictionary = (ph[i] as Dictionary).get("feint", {}) if ph[i] is Dictionary else {}
 			if fe.is_empty():
 				continue
+			if bool(b.get("beginner", false)):
+				errs.append("%s:phase_%d_feint_on_a_beginners_boss" % [id, i])
 			var row: Dictionary = ph[i]
 			var shown: Array = [String(row.get("sig", "")), String(row.get("sig2", ""))] if (row.get("strokes", []) as Array).is_empty() else row.strokes
 			var into := String(fe.get("into", ""))

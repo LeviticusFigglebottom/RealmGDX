@@ -20,6 +20,7 @@ var slot := 1
 var frames_below := 0
 var last_progress := 0
 var _doing := ""
+var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
 	drinks = 0, swings = 0, guards = 0, way_out = false, out_by_mouth = false, moment = "", toasts = 0, ended = ""}
 
@@ -238,6 +239,7 @@ func _run() -> void:
 		if await _seek_foe():
 			continue
 		out.ended = "stood_not_knowing"
+		out["left_standing"] = p.foes().map(func(f: Dictionary) -> String: return "%s %.0f m off" % [String(f.name), (f.pos as Vector3).distance_to(_me())])
 		break
 	if _cleared():
 		out.ended = "cleared"
@@ -252,12 +254,23 @@ func _run() -> void:
 	_finish(kind, size, tier, plan)
 
 
+## A blow of his that landed: counted by whom it hit, with what it did.
+func _landed(hit: Dictionary) -> void:
+	var h: Dictionary = out.get_or_add("hits", {})
+	var row: Array = h.get_or_add(String(hit.get("target_name", "")), [0, 0.0])
+	row[0] = int(row[0]) + 1
+	row[1] = snappedf(float(row[1]) + float(hit.get("damage", 0.0)), 0.1)
+
+
 func _cleared() -> bool:
 	return int(bot.save.site_state(bot.site_id).get("cleared", 0)) == 1
 
 
 func _enter() -> void:
 	bot.level = int(sd.state(slot).level)
+	var best: Variant = sd.state(slot).get("bestiary", null)
+	if best is DungeonBestiary and not (best as DungeonBestiary).combat_hit.is_connected(_landed):
+		(best as DungeonBestiary).combat_hit.connect(_landed)
 	if not bot.mem.has(bot.level):
 		bot.mem[bot.level] = {visited = {}, peeked = {}, used = {}, searched = {}, spotted = {}, read = {}, dead_ends = {}}
 	bot._dirty = true
@@ -378,7 +391,7 @@ func _use(id: String, kind: String) -> void:
 
 func _near_foe(r: float) -> bool:
 	for f: Dictionary in p.foes():
-		if bool(f.get("aggro", false)) and (f.pos as Vector3).distance_to(_me()) < r:
+		if bool(f.get("aggro", false)) and (f.pos as Vector3).distance_to(_me()) < r and frames_below >= int(_let_be.get(String(f.id), 0)):
 			return true
 	return false
 
@@ -407,6 +420,7 @@ func _fight() -> bool:
 	var guard := false
 	var quiet := 0
 	var start := frames_below
+	var swings0 := int(out.swings)
 	var last_foe := ""
 	var tried_drink := 0
 	var near_best := INF
@@ -418,7 +432,7 @@ func _fight() -> bool:
 		var td := INF
 		var threat := {}
 		for f: Dictionary in p.foes():
-			if not bool(f.get("aggro", false)):
+			if not bool(f.get("aggro", false)) or frames_below < int(_let_be.get(String(f.id), 0)):
 				continue
 			var d := (f.feet as Vector3).distance_to(a.global_position)
 			if d < td:
@@ -497,6 +511,7 @@ func _fight() -> bool:
 				var g := bot._key_of(tgt.feet as Vector3)
 				if not (fl.dist as Dictionary).has(g):
 					out["out_of_reach"] = int(out.get("out_of_reach", 0)) + 1
+					_let_be[String(tgt.id)] = frames_below + 1800
 					break                                   # nobody he can get at: on with the place
 				var path: Array = bot._path_to(fl, g)
 				for i in range(3, mini(path.size(), 13), 3):
@@ -510,9 +525,16 @@ func _fight() -> bool:
 			await p.click_left(3)
 			frames_below += 4
 			out.swings = int(out.swings) + 1
+			if int(out.swings) % 25 == 0:
+				print("PLAY_SWING %d at %s %.2f m (%.2f up), health %.0f of %.0f, state %s, he: busy %s, wind %.0f, in water %s; landed %s" % [int(out.swings), String(tgt.name), td, (tgt.feet as Vector3).y - a.global_position.y,
+					float(tgt.hp), float(tgt.max_hp), str(tgt.state), str(a.fsm.is_busy()), a.vitals.stamina, str(a.get("in_water")), str(out.get("hits", {}))])
 			await _step(10)
 	Input.action_release(&"move_forward")
 	Input.action_release(&"block")
+	if int(out.swings) == swings0 and frames_below - start > 300:      # five seconds without a blow: he lets them be
+		for f: Dictionary in p.foes():
+			if (f.pos as Vector3).distance_to(_me()) < 14.0:
+				_let_be[String(f.id)] = frames_below + 1800
 	if a.downed_t >= 0.0 or int(p.v.get(&"_defeat_seq")) != defeats:
 		out.falls = int(out.falls) + 1
 		(out.killed_by as Array).append(last_foe)
@@ -579,12 +601,45 @@ func _back_in(ent: Dictionary) -> bool:
 			p.hud_prompt().replace("\n", " / "), p.panel(), str(SiteDescent.is_waiting(p.v))])
 		return false
 	_enter()
+	bot._hunted.clear()                        # he looks for them all again
+	bot._tries.clear()
 	return true
+
+
+## The one thing left on the boss's body, by W and E.
+func _take_trophy() -> void:
+	var bl := bot.boss_live()
+	if bl == null or not bl.use_points().has("trophy"):
+		return
+	bot._dirty = true
+	bot._refresh()
+	var at: Vector3 = bl.use_points()["trophy"]
+	var fl := bot._flood_from(bot._key_of(_me()))
+	var g := Vector3i(-999, -999, -999)
+	var bd := INF
+	for k: Vector3i in (fl.dist as Dictionary).keys():
+		var d := bot._world_of(bot._nodes[k]).distance_to(at)
+		if d < bd:
+			bd = d
+			g = k
+	if bd > 1.0 or not await _walk({goal = g, fl = fl, id = "trophy", kind = "point"}):
+		out["trophy"] = "could not get to it (%.1f m)" % bd
+		return
+	await _step(6)
+	var words := p.hud_prompt()
+	if words != "":
+		await p.key("E")
+		await _step(30)
+	out["trophy"] = words if not bl.use_points().has("trophy") else "still there after: " + words
 
 
 ## After the clear: the kind's way out from the boss room if he can reach it, then out by the mouth.
 func _leave(plan: Dictionary) -> void:
 	var t0 := frames_below
+	if sd.state(slot).is_empty() or not p.v._in_dungeon:
+		out.out_by_mouth = not p.v._in_dungeon
+		return
+	await _take_trophy()
 	var lid := String(((plan.get("mission", {}) as Dictionary).get("way_out", {}) as Dictionary).get("link", ""))
 	bot._dirty = true
 	bot._refresh()
@@ -600,8 +655,16 @@ func _leave(plan: Dictionary) -> void:
 			out.way_out = int(sd.state(slot).level) == 0
 			_enter()
 	var fl2 := bot._flood_from(bot._key_of(_me()))
-	var g2 := bot._key_of(sd.entry_world(slot))
-	if (fl2.dist as Dictionary).has(g2) and await _walk({goal = g2, fl = fl2, id = "mouth", kind = "room"}):
+	# the reached spot nearest to where the mouth set him down
+	var mouth := sd.entry_world(slot)
+	var g2 := bot._key_of(mouth)
+	var gd := INF
+	for k: Vector3i in (fl2.dist as Dictionary).keys():
+		var dm := bot._world_of(bot._nodes[k]).distance_to(mouth)
+		if dm < gd:
+			gd = dm
+			g2 = k
+	if gd < 3.0 and await _walk({goal = g2, fl = fl2, id = "mouth", kind = "room"}):
 		await _step(6)
 		out["mouth_out_prompt"] = p.hud_prompt()
 		await p.key("E")

@@ -19,6 +19,8 @@ const BITE_M := 0.06            # how deep the edge is in the body when the blow
 const SAMPLES := 6              # poses tested per physics tick of the strike
 const PASSED_M := 0.04          # the edge has drawn this much away from its closest pass: it has gone by
 const MISS_M := 0.30            # a strike whose edge never came nearer than this is a miss, whatever the reach rule says
+const STOOP_M := 1.05           # a fighter bends to what lies low: a body is met by the edge as if it stood this tall
+static var stoop_m := STOOP_M   # (tests set it to 0 to show what it was: every swing passed over a rat, a leech, a drake)
 const FP_MID := 0.5             # share of the strike's arc (RigCombatMotion.key_at) at the middle key
 const FP_THRUST := 0.8          # ... a thrust lands near full extension
 
@@ -50,7 +52,7 @@ static func blade_gap(seg: Array, row: Dictionary, boxes: Array) -> Array:
 		return [best, at]
 	var feet: Vector3 = row.get("feet", row.get("pos", Vector3.ZERO))
 	var rad := float(row.get("radius", 0.45)) * 0.8
-	var h := maxf(float(row.get("height", 1.6)), 0.4)
+	var h := maxf(float(row.get("height", 1.6)), maxf(0.4, stoop_m))
 	var lo := feet + Vector3(0.0, minf(rad, h * 0.4), 0.0)
 	var hi := feet + Vector3(0.0, maxf(h - rad, h * 0.6), 0.0)
 	var pair := Geometry3D.get_closest_points_between_segments(seg[0], seg[1], lo, hi)
@@ -133,4 +135,4 @@ static func _on_body(row: Dictionary, p: Vector3) -> Vector3:
 	var r := float(row.get("radius", 0.45)) * 0.8
 	if out.length() > r:
 		out = out.normalized() * r
-	return Vector3(feet.x + out.x, clampf(p.y, feet.y + 0.2, feet.y + h * 0.95), feet.z + out.z)
+	return Vector3(feet.x + out.x, clampf(p.y, feet.y + minf(0.2, h * 0.5), feet.y + h * 0.95), feet.z + out.z)
