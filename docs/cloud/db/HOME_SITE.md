@@ -33,7 +33,8 @@ Data: `data/dungeons/db/home_site.json` (numbers and ids), `data/themes/<theme>/
 All in `SiteDungeonSave` (DUNG `site_dungeons`) under the site id `hollowbone_barrow`: `boss_slain`, `packs_slain`,
 `boss_end`, `trophy`; per slot `boss_known`. No new section and no new version: an older save has no row for the place
 and finds the king on his seat, though the barrow about him may be long empty. A save made in the middle of the fight
-finds him whole and seated again, as every boss of a site dungeon. His fall alone does not mark the place `cleared`.
+finds him on his seat in the phase the fight had come to, with the health that phase begins at (BOSSES.md "A save in the
+middle of the fight"), as every boss of a site dungeon; who leaves the barrow or falls in it finds him whole. His fall alone does not mark the place `cleared`.
 
 ## Checks
 

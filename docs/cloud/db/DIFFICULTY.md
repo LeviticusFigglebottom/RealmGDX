@@ -70,13 +70,32 @@ Shown in three places:
    old bones, fresh claw marks, a warning post with a skull, a whole party's bones; one for who lives there: banners and
    a watch-fire for outlaws, chalk signs for a cult, a breath of the grave for the dead...), how big it is (a single
    den, a small place under the hour, N levels deep), how dangerous for you, and the setting's name when it is not the
-   default. Example from the e2e: `[E] Go down into the Haunted Manor near Draunbrook` /
+   default. Example from the e2e: `[E] Go down into Padruig's Hall` /
    `A cold hearth by the mouth, long out, a tattered banner on a pole and the ash of a watch-fire: a small place, under
    the hour; well within your strength (Lantern lit)`.
 2. **In town**: the people of the settlement nearest a dungeon tell of it when you talk to them (SettlementTalk's
-   news: one rumour per dungeon in the quest log of that settlement): `They say Padruig's Hall, the haunted manor by
+   news: one rumour per dungeon in the quest log of that settlement): `They say Padruig's Hall, by
    Draunbrook, is a small place, under the hour, and nothing a careful soul need fear.`
 3. The reading counts your best weapon skill: a master reads a place two bands safer than a novice (DS07).
+
+### One place, one name
+
+A place has the name its dungeon bears (`SiteDungeonStory.name`): in the mouth's prompt, on the card at the door, in the toasts
+going in and coming out, on the banner, on the map, in the town's talk, in the story of a fall and where a road leads
+(`SettlementEntrances.said_name`). The POI's name ("Haunted Manor") is said only of a site without a dungeon.
+`test_db_kinds_e2e` DK8, `test_region_entrances` N1.
+
+### The reading and the first room
+
+The reading went by the tier alone, and the dwellers' band (site_rules `dweller_band`) by health and plain blow alone. A giant
+termite's venom (6 health after each bite) came on top of a blow already near the band. Now:
+- **venom counts**: the bite and what it takes afterwards are together no heavier than the band's blow (`DelveNumbers.dweller_band`);
+- **the reading looks at who lives there**: threat x `DelveNumbers.worst_pack`, how much more the worst pack but the boss's
+  takes from a hero who only strikes than a full pack of the tier's own band, by the weapon in the reader's hand: an edge is
+  little to the dead and to stone, so two mummies or two golems in the first hall read "a fair match" to one who carries it
+  and "well within your strength" to one with a mace.
+- `test_db_first_room`: the first fight in all 25 kinds at tier 1, by a hero who reads no tell and never guards: where the
+  mouth says "well within your strength" he is still standing after it.
 
 ## Supplies: what you find
 
@@ -102,8 +121,8 @@ merges it into the valley's plan (the wound drawn by the valley's rules is kept)
 Weights by setting (Lantern lit mostly rescues you; No quarter mostly robs or keeps you). Every story sets you down a
 step out of the mouth you went in by and is **remembered**: the bus action `delve_fall` writes `fall:nn:<story>` for
 you and `s<slot>:nn:<story>` for the place (save), a journal entry ("Fallen in the ..."), a `Defeat` deed on the notice
-feed, and a rumour in the nearest settlement (`They say one of ours found a delver half dead at the mouth of the
-Haunted Manor.`). Bounded: never death (permadeath is the ironman rule, not this), at most 14 hours, the purse share at
+feed, and a rumour in the nearest settlement (`They say one of ours found a delver half dead at the mouth of
+Padruig's Hall.`). Bounded: never death (permadeath is the ironman rule, not this), at most 14 hours, the purse share at
 most half. The draw is SiteRng on the site's seed and the fall's number: the same fall tells the same story.
 
 ## Saves

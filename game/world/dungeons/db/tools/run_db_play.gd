@@ -205,7 +205,7 @@ func _run() -> void:
 					(bot.mem[bot.level].used as Dictionary)[String(task.id)] = true
 					(bot.mem[bot.level].read as Dictionary)[String(task.id)] = true
 			continue
-		var room := bot._pick_room().get_slice("|", 0)      # ("room|the spot it was seen from")
+		var room := bot._pick_room()
 		_doing = "room %s" % room
 		if room != "":
 			var here := bot._key_of(_me())

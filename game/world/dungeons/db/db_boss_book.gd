@@ -217,7 +217,9 @@ static func body_band(health: float, damage: float, site_tier: int, R: Dictionar
 ## boss_h_min: the clear height) and the walk flood `reach` (volume-local stand cells): the room box is at least
 ## boss_clear_m across and the disc of half that round its middle is mostly walkable. An unfair room keeps the fight
 ## but drops the room actions that need floor (arena.drop_when_tight): {ok, across_m, h_m, share, drop}.
-static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dictionary = {}) -> Dictionary:
+## `stands_m`: how high he stands at his tallest (of_body "needs"; 0: nobody has said). A hall under it is low too: a place
+## entered before its hall was raised keeps the old one, and the fight goes on there without what would need the height.
+static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dictionary = {}, stands_m := 0.0) -> Dictionary:
 	var A: Dictionary = (R if not R.is_empty() else rules()).get("arena", {})
 	var room: Dictionary = (built.get("rooms", {}) as Dictionary).get(room_id, {})
 	if room.is_empty():
@@ -244,9 +246,26 @@ static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dict
 					have += 1
 					break
 	var share := float(have) / float(maxi(1, total))
-	var ok := across >= need * 0.999 and h >= float(A.get("boss_h_min_m", 4.0)) * 0.999 and share >= float(A.get("reach_share_min", 0.45))
+	var high := maxf(float(A.get("boss_h_min_m", 4.0)), stands_m)
+	var ok := across >= need * 0.999 and h >= high * 0.999 and share >= float(A.get("reach_share_min", 0.45))
 	return {ok = ok, across_m = across, h_m = h, share = snappedf(share, 0.01), drop = [] if ok else A.get("drop_when_tight", []),
-		why = "" if ok else ("narrow" if across < need * 0.999 else ("low" if h < float(A.get("boss_h_min_m", 4.0)) * 0.999 else "cluttered"))}
+		why = "" if ok else ("narrow" if across < need * 0.999 else ("low" if h < high * 0.999 else "cluttered"))}
+
+
+## What a creature's own file says of its body in a fight, metres at size 1: "reach" {plain, heavy, sweep}, how far each of
+## its blows is drawn from its middle; "needs" {high, half}, its tallest moment and its widest to a side. {} for a body whose
+## file says nothing, and while MonsterLook has no such word (it comes with the bosses' bodies).
+static var look: Object = null            # (tests put their own in)
+
+static func of_body(what: String, creature: String) -> Dictionary:
+	var src: Object = look if look != null else (MonsterLook as Object)
+	if creature == "" or src == null:
+		return {}
+	var known := src.has_method(StringName(what))
+	if src is GDScript:
+		known = (src as GDScript).get_script_method_list().any(func(m: Dictionary) -> bool: return String(m.name) == what)
+	var v: Variant = src.call(StringName(what), creature) if known else {}
+	return v if v is Dictionary else {}
 
 
 # ------------------------------------------------------------------ lint
@@ -328,6 +347,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			var gone := sigs if (row.get("strokes", []) as Array).is_empty() else strokes
 			if i == 0 or not shown.has(String(fe.get("of", ""))) or not gone.has(into) or into in ["gaze", String(fe.get("of", ""))] or String(fe.get("of", "")) == "gaze":
 				errs.append("%s:phase_%d_feint_unknown" % [id, i])
+			if fe.has("reach_m") and (float(fe.reach_m) < 0.5 or float(fe.reach_m) > 8.0) or fe.has("cone_deg") and (float(fe.cone_deg) < 60.0 or float(fe.cone_deg) > 360.0):
+				errs.append("%s:phase_%d_feint_reach" % [id, i])
 			if float(fe.get("turns_s", 0.0)) < float((R.get("feint", {}) as Dictionary).get("turns_min_s", 0.6)):
 				errs.append("%s:phase_%d_feint_too_late" % [id, i])
 		var last := 2.0

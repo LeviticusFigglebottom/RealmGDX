@@ -5,7 +5,7 @@
  "rules": {
   "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included). `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
   "tell_s": [0.45, 2.6],
-  "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min; a boss a beginner meets (`beginner`) has none at all. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
+  "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands; reach_m and cone_deg (either may be left out) say how far from his middle and how wide before him the false one lands when he wears his own body, where that is less than the true one (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min; a boss a beginner meets (`beginner`) has none at all. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
   "feint": {"tier_min": 2, "turns_min_s": 0.6, "show_min_s": 0.5},
   "signature_every": 3,
   "reads_doc": "What a signature or a named stroke asks for (read): parry (a guard holds it at a price, a parry opens the boss parry_reel_k times as long), dodge (no guard and no parry holds it: its wind-up is shown in the unguardable colour), turn (look away). Every boss has at least one parry and one dodge (lint no_parry_read, no_dodge_read); a phase's sig2 takes turns with its sig.",
@@ -396,7 +396,7 @@
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8, "reach_m": 2.41, "cone_deg": 150.0}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]

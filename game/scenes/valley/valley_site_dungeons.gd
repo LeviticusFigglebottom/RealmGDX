@@ -1151,6 +1151,7 @@ func take_link(slot: int, link_id: String, player_slot := 0) -> Dictionary:
 	var root: Node3D = st.root
 	var rel: Vector3 = st.rel
 	if int(t.level) != int(st.level):
+		DbBossLive.forget(world.get(&"session"))   # cloud DB: a boss left by the stair in mid-fight has rested
 		mount(slot, root, rel, int(t.level))
 	if not slots.has(slot):
 		return {ok = false, level = -1, at = Vector3.INF}

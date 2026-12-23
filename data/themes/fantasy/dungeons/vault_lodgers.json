@@ -8,6 +8,13 @@
   "ooze_bites_armour": "The slime runs down your {item}, and the metal smokes.",
   "ooze_no_bite": "The slime slides off your {item}. There is no metal in it to eat.",
   "drake_clue": "Warm air comes under this door, and the smell of singed straw.",
-  "drake_draws": "Its throat glows. It is drawing breath."
+  "drake_draws": "Its throat glows. It is drawing breath.",
+  "crypt_clue": "Rime lies on the lower steps, and your breath smokes. Nothing down there should be this cold.",
+  "eel_clue": "A dead rat turns in the water, its fur on end. The water ticks like a pan taken off the fire.",
+  "wight_draws": "The dead thing draws the cold in. Get out of its line.",
+  "eel_gathers": "The water lights from below. Get your feet out of it!",
+  "eel_strikes": "The water strikes you. Dry stone would have carried nothing.",
+  "eel_strikes_wight": "The water strikes the wight where it wades, and it reels.",
+  "eel_caught": "The wight's cold has shut the eel in ice. It cannot gather there."
  }
 }

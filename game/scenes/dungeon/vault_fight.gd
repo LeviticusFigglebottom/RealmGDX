@@ -38,6 +38,7 @@ var dust_puffs := 0                    # the visible warnings shown (tests)
 var captions_shown := 0                # the rattle's caption, pushed to a shown strip (tests)
 var fight: DungeonFight = null
 var lodgers: VaultLodgers = null        # cloud DB (P42, P41): what lives in the gaol; `bestiary` stays the bones alone
+var crypt: VaultCrypt = null            # cloud DB (P43): who keeps the crypt under the chapel
 var foes: VaultFoes = null              # both, as the hero's swing, lock and feel ask for them
 var _hitstop_t := 0.0
 var _said_this_wake := false
@@ -158,6 +159,9 @@ func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionar
 	var parts: Array[DungeonBestiary] = [bestiary]
 	if lodgers != null:
 		parts.append(lodgers.bestiary)
+	crypt = VaultCrypt.mount(self, vault_seed, build_visuals)
+	if crypt != null:
+		parts.append(crypt.bestiary)
 	foes = VaultFoes.new(parts)
 	fight = DungeonFight.new(self)
 	_bind_strike()
@@ -559,6 +563,8 @@ func _process(dt: float) -> void:
 	bestiary.tick_combat(0.0 if frozen else dt, rs, frozen)
 	if lodgers != null:
 		lodgers.tick(dt, rs, frozen)
+	if crypt != null:
+		crypt.tick(dt, rs, frozen)
 	if feel != null:
 		feel.tick(dt, foes.get_lock_on_candidates(int(dungeon.get(&"local_slot"))), frozen)
 	if combat_feedback_vfx != null:
