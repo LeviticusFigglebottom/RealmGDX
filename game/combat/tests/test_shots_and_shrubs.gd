@@ -90,7 +90,7 @@ func _run() -> void:
 		var shrub := n < SHRUBS.size() * 2
 		var at := Vector3(n * 20.0, UP_M, 0.0)
 		n += 1
-		var boxes := bank.boxes_for(kind)
+		var boxes := bank.boxes_for(kind).filter(func(bx: Array) -> bool: return shrub or not Bank.lets_through(bx))
 		if boxes.is_empty():
 			_ok(false, "SP1 the bank has boxes for " + kind)
 			continue
@@ -158,7 +158,7 @@ func _standing(lv: LivingValley, bank: Bank) -> void:
 		for bx: Array in bank.boxes_for(v):
 			var z: Vector3 = bx[1]
 			var key := "%d|%d" % [roundi(z.x / z.y * 2000.0), roundi(z.z / z.y * 2000.0)]
-			var who := v if v in SHRUBS or (bx[0] as Vector3).y - z.y * 0.5 < 1.0 else ""      # (of a tree the trunk; its crown may be marked)
+			var who := v if v in SHRUBS or not Bank.lets_through(bx) else ""      # (of a tree what stops a shot; its crown may be marked)
 			of[key] = "" if of.has(key) and of[key] != who else who          # two plants of one proportion: not judged
 	var right := {}
 	var wrong := {}
