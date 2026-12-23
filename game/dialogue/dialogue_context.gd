@@ -7,6 +7,7 @@ extends RefCounted
 
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
+const D := preload("res://people/people_data.gd")
 
 ## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
 ## extras, key "player_look" = {morph: {soot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
@@ -67,28 +68,28 @@ static func speaker(store: Object, id: int) -> Dictionary:
 	}
 
 
-## What this person is after ("the guild seat"), as they say it.
-static func ambition_target(_store: Object, _id: int) -> String:
-	return "the guild seat"
+## What this person is after, as they say it (people/data/wants.json): the guild seat only for those who compete for it,
+## the others a thing of their own, by who they are or by their trade.
+static func ambition_target(store: Object, id: int) -> String:
+	var w: Dictionary = D.local("wants.json")
+	var key := String((store.extra.get(id, {}) as Dictionary).get("key", ""))
+	if key in (w.seat.rivals as Array):
+		return String(w.seat.want)
+	var role := String(store.token(int((store.persons[id] as Dictionary).role)))
+	return String((w.people as Dictionary).get(key, (w.by_role as Dictionary).get(role, w["else"])))
 
 
-const AMBITION_FLOOR := 30           # DialogueService._topic_self: from here on they speak of their ambition
-
-
-## First name of the most ambitious other townsman who is after the same thing, "" when there is none.
+## Whom this person has against them in it: the next living one of the guild seat's rivals, "" for everybody else.
 static func ambition_rival(store: Object, id: int) -> String:
-	var best := 0
-	var best_v := AMBITION_FLOOR - 1
-	var want := ambition_target(store, id)
-	for o: int in store.persons:
-		var p: Dictionary = store.persons[o]
-		if o == id or store.is_player(o) or (int(p.flags) & E.P_ALIVE) == 0 or (int(p.flags) & E.P_OUTLAW) != 0:
-			continue
-		var v := E.pole(p.traits, &"ambitious")
-		if v > best_v and ambition_target(store, o) == want:
-			best_v = v
-			best = o
-	return store.first_name(best) if best != 0 else ""
+	var rivals: Array = D.local("wants.json").seat.rivals
+	var at := rivals.find(String((store.extra.get(id, {}) as Dictionary).get("key", "")))
+	if at < 0:
+		return ""
+	for k in range(1, rivals.size()):
+		var o: int = store.person_by_key(StringName(String(rivals[(at + k) % rivals.size()])))
+		if o != 0 and (int(store.persons[o].flags) & E.P_ALIVE) != 0:
+			return store.first_name(o)
+	return ""
 
 
 static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dictionary:

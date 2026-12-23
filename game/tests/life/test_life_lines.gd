@@ -13,7 +13,8 @@ extends SceneTree
 ##   LN3  P34: guard idle, weather and quirk barks have twelve lines of their own or more
 ##   LN4  V126: who tells a nature gives the reason: every resident has lines that hold for them, and only while they hold;
 ##        no "is never", no "my the"
-##   LN5  one trade each: whoever says what they are says the same word all day, and it is their own
+##   LN5  everybody over four days: one trade noun each, the one that goes with their title, in the town they live in (at the
+##        Flagon's bar too); the guild seat is wanted by its three rivals only, each naming another
 ##   LN6  P32: charm on the skill page moves the odds of Charm; the same try is likelier on the vain than on the honest
 ##   LN7  F5, F9: what was heard today is still known
 ##
@@ -295,20 +296,63 @@ func _natures(svc: Object, st: Object, said: Array) -> void:
 		"thin=%s stay=%s slips=%s" % [bare, fell, slips])
 
 
+const TITLES := {"Mastersmith": "smith", "Factor": "merchant", "Mistress": "weaver", "Broker": "broker", "Caravaner": "caravaner", "Sister": "priest", "Ser": "knight",
+	"Captain": "guard", "Sergeant": "guard", "Warden": "guard", "Clerk": "clerk", "Matron": "healer"}
+
+
+## Everybody in town over four days, asked who they are eight times a day: the trade in it is one word, their own; the only town
+## named is this one; and only the guild seat's rivals want it, each with another of them by name.
 func _trades(svc: Object, st: Object) -> void:
 	var g: Object = svc.get(&"grammar")
+	var nouns := {}
+	for cat: String in ["roles", "jobs"]:
+		for k: String in g.get(&"lexicon")[cat]:
+			for n: String in g.get(&"lexicon")[cat][k]["noun"]:
+				nouns[n.to_lower()] = true
+	var claims := RegEx.create_from_string("(?i)(?:\\bI'm an? |\\bI'm the |the best |^|, )([a-z-]+)(?: of \\w+|\\.|$|, and I'm)")
+	var town := String((st.get(&"settlement_info") as Dictionary)["name"])
+	var rivals: Array = PeopleData.local("wants.json").seat.rivals
 	var bad: Array = []
 	var words := {}
-	for key: String in ["marta_quillfeather", "harl_tenpenny", "vela_loom", "maelis_coin", "dain_copper", "tessa_road", "orin_forge", "torwald_reed", "rowan_ash"]:
-		var id: int = st.call(&"person_by_key", StringName(key))
+	var seat: Array = []
+	var now := int(st.get(&"tick"))
+	for id: int in (st.get(&"persons") as Dictionary):
+		if bool(st.call(&"is_player", id)):
+			continue
+		var key := String((st.get(&"extra") as Dictionary)[id].get("key", ""))
 		var c: Dictionary = DialogueContext.build(st, id, 0)
 		var got := {}
-		for s in 24:
-			got[String(g.call(&"realise_text", "{speaker.trade|noun}", c, s * 7919))] = true
+		var wish := {}
+		for day in 4:
+			for s in 8:
+				var seed: int = hash("%s %d %d" % [key, day, s])
+				got[String(g.call(&"realise_text", "{speaker.trade|noun}", c, seed)).to_lower()] = true
+				for sym: String in ["self.role", "greet.first_meeting"]:
+					var t: String = g.call(&"realise", sym, c, seed, {"transforms": false})
+					if t.contains("Brackenford"):
+						bad.append("%s: %s" % [key, t])
+					for m: RegExMatch in claims.search_all(t):
+						if nouns.has(m.get_string(1).to_lower()):
+							got[m.get_string(1).to_lower()] = true
+				wish[String(g.call(&"realise", "self.ambition", c, seed, {"transforms": false}))] = true
 		words[key] = got.keys()
-		if got.size() != 1:
-			bad.append(key)
-	_gate("LN5", bad.is_empty() and words["marta_quillfeather"] == ["Innkeeper"] and words["harl_tenpenny"] == ["Carter"], "one trade each, all day long", str(words))
+		var title := String(st.call(&"display_name", id)).get_slice(" ", 0)
+		if got.size() != 1 or (TITLES.has(title) and got.keys()[0] != TITLES[title]):
+			bad.append("%s: %s" % [key, got.keys()])
+		var wants := wish.keys().filter(func(w: String) -> bool: return w.contains("guild"))
+		if key in rivals:
+			seat.append(key)
+			var names: Array = rivals.filter(func(r: String) -> bool: return r != key).map(func(r: String) -> String: return String(st.call(&"first_name", st.call(&"person_by_key", StringName(r)))))
+			if wants.size() != wish.size() or not wish.keys().all(func(w: String) -> bool: return names.any(func(n: String) -> bool: return w.contains(n))):
+				bad.append("%s names no rival: %s" % [key, wish.keys()])
+		elif not wants.is_empty():
+			bad.append("%s wants the seat too" % key)
+	# the same town inside the Flagon, whose people come from a table of their own
+	var inn: Object = load("res://people/inn_seed.gd").call(&"build", 7)
+	var ci: Dictionary = DialogueContext.build(inn, inn.call(&"person_by_key", &"marta"), 0, null, {"settlement": town})
+	var at_bar := String(g.call(&"realise_text", "{speaker.trade|noun} of {place.settlement}", ci, 3))
+	_gate("LN5", now > 0 and bad.is_empty() and seat.size() == 3 and words.size() >= 18 and at_bar == "Innkeeper of Belorgard",
+		"%d people, four days: one trade each, the one of their title, in this town; three rivals for the guild seat, each naming another" % words.size(), "%s %s %s" % [bad, words, at_bar])
 
 
 func _odds(svc: Object, st: Object, pid: int, slot: int) -> void:

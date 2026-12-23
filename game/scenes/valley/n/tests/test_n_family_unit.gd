@@ -125,6 +125,36 @@ func _run() -> void:
 	var rr := talk.choose("family:retire")
 	_ok("RETIRE", "the heir is the player now", String(rr.get("outcome", "")) == "succeeded" and int(vf.state(slot).get("generation", 1)) == 2
 		and String(vf.state(slot).get("given_name", "")) == String(heir.get("given_name", "?")), String(vf.state(slot).get("full_name", "")))
+	# QA rows 3: "Court Orin", said to Orin's own child.
+	talk.talk_to(npc)
+	var pid_h: int = vf._player_person(slot)
+	_ok("KIN", "the heir's own parent is kin: not courted, no row for it, no longer a spouse", vf.court_status(slot, npc)["why"] == "kin" and not ValleyFamily.has_menu_row(talk.last_response, "family:court")
+		and (int(vf._store().call(&"bonds", npc, pid_h)) & PeopleEnums.B_SPOUSE) == 0, str(vf.court_status(slot, npc)))
+	var forward := talk.choose("family:court")
+	_ok("KIN", "asked all the same, it comes to nothing", vf._suitor(slot, npc).is_empty() or String(forward.get("outcome", "")) != "courted")
+	var others := 0
+	var blood := 0
+	for o: ValleyResidents.Agent in lv.ai_director.residents.agents:
+		var oid: int = lv.session.deeds.person_by_key(o.key)
+		others += 1 if oid != 0 and oid != npc and bool(vf.court_status(slot, oid)["ok"]) else 0
+	for k_id: int in (vf._store().get(&"persons") as Dictionary):
+		if vf._npc_key(k_id).begins_with("family_"):
+			blood += 1 if bool(vf.court_status(slot, k_id)["ok"]) else 0
+	_ok("KIN", "others may still be courted, no brother, sister or child", others > 0 and blood == 0, "%d, %d" % [others, blood])
+	var hist: Array = vf._live_state(slot)["lineage_history"]
+	var keep_bonds: Dictionary = vf._store().call(&"rel", npc, pid_h).duplicate()
+	var keep_sp := int((hist[-1] as Dictionary)["spouse_id"])
+	(hist[-1] as Dictionary)["spouse_id"] = 0
+	var keep_wed := int((vf._store().get(&"persons") as Dictionary)[npc]["spouse"])
+	(vf._store().get(&"persons") as Dictionary)[npc]["spouse"] = 0
+	vf._store().call(&"set_rel", npc, pid_h, 300, 80, 0)
+	_ok("KIN", "planted: the record without the spouse, and the parent could be courted", bool(vf.court_status(slot, npc)["ok"]), str(vf.court_status(slot, npc)))
+	(vf._store().get(&"persons") as Dictionary)[npc]["spouse"] = pid_h
+	_ok("KIN", "a journey saved before the record kept it: still kin", String(vf.court_status(slot, npc)["why"]) == "kin")
+	(vf._store().get(&"persons") as Dictionary)[npc]["spouse"] = keep_wed
+	(hist[-1] as Dictionary)["spouse_id"] = keep_sp
+	vf._store().call(&"set_rel", npc, pid_h, int(keep_bonds["opinion"]), int(keep_bonds["familiarity"]), int(keep_bonds["bonds"]))
+	talk.close()
 	_ok("RETIRE", "the purse passes on (less the tax)", vf.coin(slot) <= c0, "%d -> %d" % [c0, vf.coin(slot)])
 	talk.close()
 	await _frames(20)

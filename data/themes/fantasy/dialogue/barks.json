@@ -51,7 +51,8 @@
       {"t": "Is it evening yet?", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["whimsy"]},
       {"t": "Just the one. Then home.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["folksy"]},
       {"t": "My mouth's as dry as a lime pit.", "tags": ["weary"]},
-      {"t": "I'm not thirsty. I'm only thinking of it.", "tags": ["sly"]}
+      {"t": "I'm not thirsty. I'm only thinking of it.", "tags": ["sly"]},
+      {"t": "Somebody say ale?", "tags": ["merry"]}
     ],
     "bark.quirk.gamble": [
       "#quirk.gamble#",
@@ -77,16 +78,22 @@
       {"t": "Who's put that lamp out?", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["nervous"]},
       {"t": "There's an hour of light left. A good hour.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["nervous"]},
       {"t": "I'll walk with you, if you're going by the lane.", "when": ["place.time in [dusk, evening, night, small_hours]"], "tags": ["humble"]},
-      {"t": "Trim the wicks early tonight.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["folksy"]}
+      {"t": "Trim the wicks early tonight.", "when": ["place.time in [dawn, morning, noon, afternoon]"], "tags": ["folksy"]},
+      {"t": "Keep that lamp by you.", "tags": ["nervous"]},
+      {"t": "What was that? Say it was the cat.", "tags": ["nervous"]},
+      {"t": "I'll go when you go.", "tags": ["humble"]}
     ],
     "bark.quirk.fear_any": [
       "#quirk.fear_any#",
       {"t": "Has anybody looked behind that?", "tags": ["nervous"]},
-      {"t": "I'm all right. I'm quite all right.", "tags": ["nervous"]}
+      {"t": "I'm all right. I'm quite all right.", "tags": ["nervous"]},
+      {"t": "You go first. I'll hold the bag.", "tags": ["whimsy"]}
     ],
     "bark.quirk.love_any": [
       "#quirk.love_any#",
-      {"t": "There's nothing like {quirk.arg}.", "tags": ["merry"]}
+      {"t": "There's nothing like {quirk.arg}.", "tags": ["merry"]},
+      {"t": "I could look at {quirk.arg} all day.", "tags": ["content"]},
+      {"t": "Have you brought any {quirk.arg}?", "tags": ["merry"]}
     ],
     "bark.quirk.hate_any": [
       "#quirk.hate_any#",
@@ -118,7 +125,9 @@
     ],
     "bark.quirk.phobia_place": [
       "#quirk.phobia_place#",
-      {"t": "We'll go round. We'll go right round.", "tags": ["nervous"]}
+      {"t": "We'll go round. We'll go right round.", "tags": ["nervous"]},
+      {"t": "Not that way. Any other way.", "tags": ["nervous"]},
+      {"t": "I'll wait here, thank you.", "tags": ["formal"]}
     ],
     "bark.quirk.oath": [
       "#quirk.oath#",

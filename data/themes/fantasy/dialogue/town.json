@@ -1203,8 +1203,11 @@
     "tags": [
      "folksy"
     ]
-   }
-  ],
+   },
+      {"t": "What's left is dear, and what's dear is nearly gone.", "tags": ["gloomy"]},
+      {"t": "I gave a good cloak for a bad cheese. That's what things cost.", "tags": ["whimsy"]},
+      {"t": "You don't ask what it costs now. You ask if there is any.", "tags": ["weary"]}
+    ],
   "town.price.famine": [
    {
     "t": "Bread costs ten times what it did. I'm not making it up.",
@@ -1224,8 +1227,9 @@
     "tags": [
      "calm"
     ]
-   }
-  ],
+   },
+      {"t": "A loaf costs more than the basket, the cloth and the table.", "tags": ["gloomy"]}
+    ],
   "town.price.hunger": [
    "Food's dear this month. Everything else is the same.",
    {
