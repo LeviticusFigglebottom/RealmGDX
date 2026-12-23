@@ -184,6 +184,28 @@ func _hoof_gate(b: Bank) -> void:
 		for _i in 40:
 			hb.animate(DT)
 		_gate("HOOF %s" % row[0], _off_floor(hb, true) < 0.05, "a sole is %.2f m from what is under it at most" % _off_floor(hb, true))
+	# Full tilt onto boards: her fore feet are on them in the tick in which they come over them. Planted: not feeling for them.
+	b.rise = 0.0
+	for blind: bool in [false, true]:
+		hb.place(Vector3(-8.0, 0, 0), PI * 0.5)
+		hb.speed = 12.0
+		var late := 0.0
+		var on := 0
+		for _i in 150:
+			hb._step(Vector3(1, 0, 0), true, false, DT, true)
+			if blind:
+				hb._built = false
+				hb._built_at = hb.global_position
+				hb._built_t = Engine.get_physics_frames()
+			var fx := hb.global_position.x + HorseBody.FORE
+			if fx > 2.05 and fx < 5.95:
+				on += 1
+				late = maxf(late, 0.3 - hb._fore_y)
+		_gate("HOOF at the gallop onto boards%s" % (", planted: not felt for" if blind else ""), on > 8 and (late < 0.02) != blind, "%d ticks over them, a fore foot %.2f m in the wood at most" % [on, late])
+	hb.mode = &"idle"
+	hb.place(Vector3(-10.0, 0, 0), PI * 0.5)
+	for _i in 40:
+		hb.animate(DT)
 	# The planted fault, there: her feet left where the clip puts them.
 	hb.rig.under.fill(0.0)
 	hb.rig.advance(DT, false)
