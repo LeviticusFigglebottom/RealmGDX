@@ -394,8 +394,9 @@ static func keeper_id(pt: Dictionary) -> int:
 
 
 func _day() -> int:
+	var ch := _chronicle()
 	@warning_ignore("integer_division")
-	return int(_chronicle().call(&"get_tick")) / 1440
+	return int(ch.call(&"get_tick")) / 1440 if ch != null and ch.has_method(&"get_tick") else 0
 
 
 ## The talk over his prices, once a day with each seller.
