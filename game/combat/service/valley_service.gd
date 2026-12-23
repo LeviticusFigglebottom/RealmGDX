@@ -980,7 +980,7 @@ func _sync_post() -> void:
 	var rgb: Array = pd.get("banner_rgb", [0.2, 0.3, 0.6])
 	var bp := at - Vector3(sin(face), 0.0, cos(face)) * 1.3 + Vector3(cos(face), 0.0, -sin(face)) * 1.0
 	bp.y = _ground(bp.x, bp.z, at.y)
-	ValleySiegeProps.banner(post, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "PostBanner")
+	ValleySiegeProps.camp_banner(post, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "PostBanner")
 	var kit: Dictionary = pd.get("kit", {})
 	serjeant = ValleySiegeProps.figure(post, "RecruitingSerjeant", (sid & 0xFFFF) * 31 + 7, String(kit.get("gear_kit", "sergeant")),
 		String(kit.get("archetype", "arming_sword")), String(kit.get("tier", "iron")), String(kit.get("shield", "")), at, face)
