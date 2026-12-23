@@ -254,7 +254,10 @@ static func shut_stall_line(d: AiDirector) -> String:
 		var plan := d.table.at_person(a.person, d.clock.minute_of_day(), d.clock.is_market_day())
 		if String(plan.get("was", "")) == "stall_front" and String(plan.get("source", "")) in ["town:plague", "town:sick", "town:sick_in"]:
 			gone.append(a.speaker.get_slice(" ", 0))
-	return "" if gone.is_empty() else String(doc().get("stall_shut", "")).format([" and ".join(PackedStringArray(gone))])
+	if gone.is_empty():
+		return ""
+	var last := String(gone.pop_back())
+	return String(doc().get("stall_shut", "")).format([last if gone.is_empty() else ", ".join(PackedStringArray(gone)) + " and " + last])
 
 
 # ------------------------------------------------------------------ the sick heard
@@ -308,7 +311,7 @@ func _shun(hero: RigActor, s: ValleySession) -> void:
 			aside.shove = aside.at + away
 			aside.shove_s = float(r.get("back_s", 2.2))
 			stepped_back += 1
-	var line := _shun_line(d, best, tick)
+	var line := _shun_line(d, best, tick) if d.gate.has_room() else ""
 	if line == "":
 		return
 	var rig: Variant = best["rig"]

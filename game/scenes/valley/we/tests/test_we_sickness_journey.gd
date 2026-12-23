@@ -97,12 +97,11 @@ func _row() -> bool:
 	return ValleySickness.plagued(v.session.chronicle).has(v.session.active_settlement_id)
 
 
-## The living clock runs on by `minutes`, an hour at a time.
+## The valley's clock and its sky run on by `minutes`, an hour at a time.
 func _pass(minutes: int) -> void:
 	var left := minutes
 	while left > 0:
-		(v.living_clock as LivingClock).advance_minutes(mini(60, left))
-		(v.living_clock as LivingClock).flush_jobs()
+		ValleyOrientation.pass_minutes(v, mini(60, left))
 		left -= 60
 		await _frames(2)
 	await _frames(4)
@@ -226,9 +225,9 @@ func _story() -> void:
 	await _among_people(4, 6)
 	_ok("SJ4", ws.barks.size() >= 2 and ws.stepped_back >= 1, "they step back and say so", [ws.stepped_back, ws.barks])
 	var told_way := ""
-	for tick in range(0, 400):
-		var l := ws._shun_line(v.ai_director, {"child": false, "eid": 7, "home": true, "pos": v.player_actor.global_position, "name": "Orin"}, tick)
-		if l.to_lower().contains("healer"):
+	for i in 60:
+		var l: String = ws.barks[i] if i < ws.barks.size() else ws._shun_line(v.ai_director, {"child": false, "eid": 700 + i, "home": true, "pos": v.player_actor.global_position, "name": "Orin"}, i)
+		if l.to_lower().contains("healer") and (ValleySickness.doc()["ways"] as Array).any(func(w: String) -> bool: return l.contains(w)):
 			told_way = l
 			break
 	_ok("SJ4", told_way != "" and not told_way.contains("Edyth") and not told_way.contains("{"), "a kind one says where the healer is", told_way)

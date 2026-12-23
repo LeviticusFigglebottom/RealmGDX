@@ -5,7 +5,7 @@
     "went": "The sickness has left {town}. The shutters are open again."
   },
   "chilled": "You are wet and chilled through. Get dry and warm, or a fever may come of it.",
-  "stall_shut": "The stall is covered. {0} shut at noon while the sickness lasts.",
+  "stall_shut": "The stall is covered. {0} shut early while the sickness lasts.",
   "cough": ["*cough* Not so close.", "It's in my chest. *cough*", "*cough* Four days, they say.", "Leave the bowl on the step.", "*cough* I've had worse."],
   "back": ["Stay back!", "Keep off. You're sick.", "Not another step!", "Cough the other way!", "You've got it. Keep off!", "Don't touch anything!", "Go home. Go to bed.", "That's near enough.", "Heavens, the look of you.", "Breathe over there!", "I've children at home!"],
   "kind": ["You poor soul. The healer's {where}.", "See the healer, {where} of here.", "Healer's {where}. Go, now.", "Healer, {where}. Go."],

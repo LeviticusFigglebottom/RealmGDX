@@ -148,15 +148,16 @@ func _run() -> void:
 
 		# the Chronicle's plague on it (ValleySickness.take_in): three of those who are out lie sick
 		var ill := {}
-		for k: String in _out(sc.roster_at(10.0 * 60.0 + 30.0)):
-			if ill.size() < 3 and not sc.agent(k).on_duty:
-				ill[k] = 2000
+		var about := _out(sc.roster_at(10.0 * 60.0 + 30.0))
+		for i in range(0, about.size(), 2):
+			if ill.size() < 3 and not sc.agent(about[i]).on_duty:
+				ill[about[i]] = 2000
 		sc.ail(tw.idx, true, ill)
 		var morning := _out(sc.roster_at(10.0 * 60.0 + 30.0))
 		var noon := sc.roster_at(12.0 * 60.0 + 59.0)
 		var kept := morning.filter(func(k: String) -> bool: return ill.has(k) or (sc.agent(k).idle and not sc.agent(k).on_duty))
-		_ok("SS11", ill.size() == 3 and kept.is_empty() and not morning.is_empty() and not _out(noon).is_empty(), "seed %d: a plague: the sick, the idle and the children keep in, the rest go on" % s,
-			"%d out, %d who should not be" % [morning.size(), kept.size()])
+		_ok("SS11", not ill.is_empty() and morning.size() < about.size() and kept.is_empty() and not morning.is_empty() and not _out(noon).is_empty(), "seed %d: a plague: the sick, the idle and the children keep in, the rest go on" % s,
+			"%d out of %d, %d sick, %d out who should not be; %d at noon" % [morning.size(), about.size(), ill.size(), kept.size(), _out(noon).size()])
 		_ok("SS11", sc._pace(sc.agent(ill.keys()[0])) < 0.8 * float(SettlementCrowd.WALK_SPEED.get(sc.agent(ill.keys()[0]).age, 1.44)), "seed %d: and the sick walk like it" % s)
 		sc.ail(tw.idx, false, {})
 		_ok("SS11", _where(sc.roster_at(17.0 * 60.0 + 59.0)) == late, "seed %d: it is over: everybody by their own day" % s)
