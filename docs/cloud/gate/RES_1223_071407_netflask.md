@@ -2,6 +2,8 @@
 - branch: claude/prod-weapons-netflask @ 69aff63f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+**test_net_flask green, every NF10 row:** burning on open ground 6.03 s in the clear, 2.32 s in rain, 6.02 s in rain under a roof.
+
 test_net_flask, NF10:
 ```
 NF10 the spot of before: (35.375, 2.483696, 31.3125), ground 2.25, over it CraftCollision_64_83 at (35.375, 2.6875, 31.3125)

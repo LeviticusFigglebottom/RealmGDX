@@ -1,4 +1,4 @@
-# Result 1223_062949_netflask (part, 07:21 UTC)
+# Result 1223_062949_netflask (part, 07:23 UTC)
 - branch: claude/prod-weapons-netflask @ 7ad38912; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 14 pass, 3 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 8 runs, 244 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
