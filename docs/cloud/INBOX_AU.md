@@ -76,3 +76,7 @@ The light in the hand (`claude/prod-light`; game/world/light/carried_light.gd; n
 | `torch_low` | 1.2 s | the last half minute: it spits and sinks |
 | `torch_out` | 1.0 s | gone: a hiss, a thread of smoke |
 | `lantern_lit`, `lantern_out` | 0.5 s | a small glass door, a wick; the door again, a breath |
+
+## 23 December, creatures: sounds for two lords
+- rime_wight (`boss_rime_wight`): (1) the crack that runs down the raised arm, then the break: a dry report, and pieces falling on stone. (2) While he is open: old ice grating under load. (3) The arm grows back, about one second (clip `mend`, from the phase in `mend.open` to 1): ice pushing out of ice, thick to thin, and a hard set-down of the hand at the end. (4) Outside the fight: ice creaking under load as he goes.
+- hive_queen (`boss_hive_queen`): one hum of the whole hive under everything she does. It STOPS when her false stroke begins, before she is let drop, and again at the start of `dead`. In the end single wings, fewer and fewer, then nothing.
