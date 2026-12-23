@@ -125,7 +125,7 @@ func use_at(pos: Vector3) -> String:
 func prompt(pos: Vector3) -> String:
 	show_state()                           # a load may have shut the chest again
 	var u := use_at(pos)
-	return "[E] %s" % String((text()["prompts"] as Dictionary)[u]) if u != "" else ""
+	return "[@interact] %s" % String((text()["prompts"] as Dictionary)[u]) if u != "" else ""
 
 
 ## True when the key did something here (the way out is the caller's).
