@@ -299,8 +299,12 @@ func _dig_by_hand(at: Vector3) -> int:
 	var e := EarthWaysEarth.node(v)
 	if e == null or not e.has_method(&"hand") or not InputMap.has_action(&"dig_tool"):
 		return 0
-	await close_all()
-	await go(at, 1.5)
+	for _i in 5:                             # he robbed a grave today: the captain may walk up and stop him on the way
+		await close_all()
+		await go(at, 1.5)
+		if v.player_ctrl.input_enabled:
+			break
+		print("  (info) stopped by '%s'" % card_title())
 	var h: Object = e.call(&"hand", slot)
 	for _i in 4:
 		if StringName(h.get(&"held")) == &"spade":
