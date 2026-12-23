@@ -12,9 +12,17 @@ var _touch := Vector2.ZERO           # at the wall itself: from where plate begi
 
 func _belorgard(_ai: AiDirector) -> void:
 	_hour(12.5)
-	for earth: bool in [false, true]:                 # a jetty or a wall, then an earth bank
+	for earth: bool in [false, true]:                 # a jetty, then the mill race's earth dyke
+		if ("only=bank" if not earth else "only=jetty") in OS.get_cmdline_user_args():
+			continue
 		_from = Vector2.INF
-		await _find_bank(earth)
+		if earth:
+			_level = _world.water_level
+			_from = Vector2(-83.85, 23.2)
+			_touch = Vector2(-83.85, 22.1)
+			_bank = Vector2(-83.85, 21.3)
+		else:
+			await _find_bank()
 		print("CLIMB: from %s to the bank %s, the water at %.2f" % [_from, _bank, _level])
 		if _from == Vector2.INF:
 			continue
@@ -24,7 +32,7 @@ func _belorgard(_ai: AiDirector) -> void:
 
 
 ## The first wall by the valley's own river he can climb straight up out of deep water, by the game's own rule.
-func _find_bank(earth: bool) -> void:
+func _find_bank() -> void:
 	var spots := []
 	for c: Vector2 in _world.landscape.river_spline:
 		for k in 16:
@@ -37,8 +45,7 @@ func _find_bank(earth: bool) -> void:
 					var back := q - way * 0.45
 					var gb: float = _world.ground_y_at(back.x, back.y)
 					if g > w + 0.4 and w - gb > 1.1:
-						if not earth or q.distance_to(_bank) > 6.0:      # the second place is another one than the jetty
-							spots.append([back, way, w])
+						spots.append([back, way, w])
 					break
 	print("CLIMB: ", spots.size(), " walls over deep water")
 	for s: Array in spots:

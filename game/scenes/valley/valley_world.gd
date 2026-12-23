@@ -357,6 +357,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			carpet.name = "GroundCarpet"
 			carpet.setup(overworld, region, world_seed_val, String(biome_id), overworld.flora_k)
 			carpet.focus_fn = _overworld_focus_points
+			carpet.heads_fn = player_heads
 			_terrain_root.add_child(carpet)
 			ground_carpet = carpet
 		if build_visuals_enabled and DisplayServer.get_name() != "headless":
@@ -442,6 +443,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+		session.swim.drawn_ground = func(x: float, z: float) -> float: return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
@@ -516,6 +518,16 @@ func _overworld_focus_points() -> Array[Vector3]:
 			var vp := a.get_viewport()
 			var cam := vp.get_camera_3d() if vp != null else null
 			out.append(cam.global_position if cam != null else a.global_position)
+	return out
+
+
+## Where the players' heads are, on foot or in the saddle: leaves give way between them and the lens (GroundCarpet).
+func player_heads() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for a in players:
+		if is_instance_valid(a) and a.is_inside_tree():
+			var bone: Node3D = a.rig.bones.get(&"head") as Node3D if a.rig != null else null
+			out.append(bone.global_position if bone != null else a.global_position + Vector3(0.0, 1.5, 0.0))
 	return out
 
 

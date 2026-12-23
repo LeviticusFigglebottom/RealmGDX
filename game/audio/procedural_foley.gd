@@ -169,6 +169,15 @@ static func synthesize(cue_name: StringName, seed: int = 0, duration_override: f
 
 
 ## Synthesizes a deterministic medieval gibberish bark voice stream from MaterialAudio.voice_bark() notes.
+static func _bark_cadence(cadence_s: float) -> float:
+	return clampf(cadence_s if is_finite(cadence_s) else 0.08, 0.04, 0.20)
+
+
+## How long the bark of so many syllables is.
+static func bark_seconds(syllables: int, cadence_s: float = 0.08) -> float:
+	return clampf(float(syllables) * (_bark_cadence(cadence_s) + 0.03) + 0.08, 0.22, 1.8)
+
+
 static func synthesize_bark(notes_hz: Array, cadence_s: float = 0.08, seed: int = 0) -> AudioStreamWAV:
 	var syls: Array[float] = []
 	for nv: Variant in notes_hz:
@@ -177,8 +186,8 @@ static func synthesize_bark(notes_hz: Array, cadence_s: float = 0.08, seed: int 
 			syls.append(clampf(f, 75.0, 620.0))
 	if syls.is_empty():
 		syls = [195.0, 220.0, 185.0]
-	var cad := clampf(cadence_s if is_finite(cadence_s) else 0.08, 0.04, 0.20)
-	var dur := clampf(float(syls.size()) * (cad + 0.03) + 0.08, 0.22, 1.8)
+	var cad := _bark_cadence(cadence_s)
+	var dur := bark_seconds(syls.size(), cadence_s)
 	var n_samples := int(round(dur * float(SAMPLE_RATE)))
 	var buf := PackedFloat32Array()
 	buf.resize(n_samples)
@@ -1140,7 +1149,7 @@ static func _add_vocal_formant(buf: PackedFloat32Array, total_n: int, start_s: f
 			f0 *= 1.0 + 0.09 * sin(TWO_PI * growl_hz * t)
 		phase += f0 * inv_sr
 		if phase >= 1.0:
-			phase -= floor(phase)
+			phase -= floorf(phase)
 		# Soft glottal sawtooth + breath noise
 		st += -7046029254386353131
 		var z: int = st

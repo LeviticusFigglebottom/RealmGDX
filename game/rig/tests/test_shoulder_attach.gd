@@ -12,8 +12,10 @@ extends SceneTree
 const S := 1.0 / 16.0
 const DT := 1.0 / 60.0
 ## The most a shoulder joint may move off its rest place, in voxels (6 cm): about what a real shoulder girdle
-## gives when it reaches or braces. The shield shoulder's deliberate brace is 1.4.
-const LIMIT_VOX := 1.6
+## gives when it reaches or braces (the lead, 12-22). What the pose ASKS for is measured too: the rig cuts anything
+## beyond VoxelRig.SOCKET, and a pose that is cut has its hand off its hold.
+const LIMIT_VOX := 1.02
+const GAITS: Array[StringName] = [&"halt", &"walk", &"trot", &"canter", &"gallop", &"back"]
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
 
 var fails := 0
@@ -61,6 +63,17 @@ func _run() -> void:
 		_hold(actor, WeaponKit.make_archetype("arming_sword"), &"blade", &"shield_guard")
 		actor.rig.hold(&"weapon_l", WeaponKit.make_shield(kind))
 		_item(actor, kind, true)
+	if _only == "" or _only == "ride":
+		_hold(actor, WeaponKit.make_archetype("arming_sword"), &"blade", &"blade_1h")
+		actor.rig.hold(&"weapon_l", null)
+		_ride(actor)
+	# Planted: a pose that asks for two voxels of roll is seen here, though the rig cuts it.
+	var asked := {"l": [0.0, -1], "r": [0.0, -1]}
+	var bad := actor.anim.evaluate(DT)
+	bad[&"shoulder_l"] = Vector3(0.0, 0.0, 2.0 * S)
+	actor._pose(bad)
+	_note(actor, bad, 0, asked)
+	check(float(asked["l"][0]) > LIMIT_VOX, "planted: a roll of two voxels must be seen")
 	stage.free()
 	print("SHOULDER ATTACH: %d checks, %d failed (limit %.1f voxels)" % [checks, fails, LIMIT_VOX])
 	quit(fails)
@@ -91,6 +104,41 @@ func _item(actor: RigActor, name: String, shield: bool) -> void:
 			var w: Array = worst[side]
 			check(float(w[0]) <= LIMIT_VOX, "%s %s: the %s upper arm sits %.2f voxels off its shoulder at tick %d (limit %.1f)" % [
 				name, sc, "left" if side == "l" else "right", float(w[0]), int(w[1]), LIMIT_VOX])
+
+
+## The larger of what the pose asks and what the rig shows, kept as the worst.
+func _note(actor: RigActor, pose: Dictionary, i: int, worst: Dictionary) -> void:
+	for side: String in ["l", "r"]:
+		var b := StringName("upper_arm_" + side)
+		var off := maxf(((actor.rig.bones[b] as Node3D).position - (actor.rig.rest[b] as Vector3)).length(),
+			(pose.get(StringName("shoulder_" + side), Vector3.ZERO) as Vector3).length()) / S
+		if off > float(worst[side][0]):
+			worst[side] = [off, i]
+
+
+## In the saddle: every gait, and every blow at the canter.
+func _ride(actor: RigActor) -> void:
+	var anim: RigAnimator = actor.anim
+	anim.ride = true
+	var scen: Array = []
+	for g: StringName in GAITS:
+		scen.append([g, &""])
+	for d: StringName in DIRS:
+		scen.append([&"canter", d])
+	for sc: Array in scen:
+		anim.ride_gait = sc[0]
+		if sc[1] != &"":
+			actor.fsm.begin_attack(sc[1], false, false)
+		var worst := {"l": [0.0, -1], "r": [0.0, -1]}
+		for i in 120:
+			anim.ride_phase = fposmod(anim.ride_phase + DT * 1.5, 1.0)
+			actor.fsm.tick(DT)
+			var pose := anim.evaluate(DT)
+			actor._pose(pose)
+			_note(actor, pose, i, worst)
+		for side: String in ["l", "r"]:
+			check(float(worst[side][0]) <= LIMIT_VOX, "ride %s %s: the %s upper arm %.2f voxels off its shoulder at tick %d" % [sc[0], sc[1], side, float(worst[side][0]), int(worst[side][1])])
+	anim.ride = false
 
 
 func _scenario(actor: RigActor, sc: String, shield: bool) -> Dictionary:
@@ -126,12 +174,9 @@ func _scenario(actor: RigActor, sc: String, shield: bool) -> Dictionary:
 	var worst := {"l": [0.0, -1], "r": [0.0, -1]}
 	for i in ticks:
 		fsm.tick(DT)
-		actor._pose(anim.evaluate(DT))
-		for side: String in ["l", "r"]:
-			var b := StringName("upper_arm_" + side)
-			var off := ((actor.rig.bones[b] as Node3D).position - (actor.rig.rest[b] as Vector3)).length() / S
-			if off > float(worst[side][0]):
-				worst[side] = [off, i]
+		var pose := anim.evaluate(DT)
+		actor._pose(pose)
+		_note(actor, pose, i, worst)
 	fsm.set_block(false)
 	anim.speed = 0.0
 	anim.bow_draw_weight = 0.0

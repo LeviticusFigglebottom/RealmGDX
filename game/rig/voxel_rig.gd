@@ -42,6 +42,7 @@ extends Node3D
 ## simulation reads any of it.
 
 const S := 1.0 / 16.0
+const SOCKET := 1.0 * S                      # the most a shoulder leaves its socket, in any pose (6 cm)
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
 const GRIP_REACH := 10.9         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.4)
 const PLANT_FULL := 2.5          # gear_ik.z at which a staff is wholly planted (RigStances._STAFF_PLANTED)
@@ -122,6 +123,7 @@ var reins := false       # in the saddle: an empty hand closes on the reins (Rig
 var _soft := false       # an idle hand with bent fingers (IdleManners)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
+var haft_out := 0.0      # metres a couched lance is run forward through the hand, which then holds it by the butt (RigActor._pose, SaddleFight)
 var slide_l := 0.0       # 0..1: the forward hand slid down the haft toward the rear one (RigActor._pose, a swing key's `slide_l`)
 var fists := false       # bare hands on guard: closed (RigActor._pose)
 
@@ -138,9 +140,9 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
-	# A sculpted person of the crowd brings the two coarse parts anybody still measures (the trunk, for what is slung on
-	# it), made on the worker; the other thirteen were made here, on the main thread, and never drawn.
-	var made: Dictionary = d.get("coarse", {}) if d.get("figure_model") != null else {}
+	# A sculpted person of the crowd brings the boxes of the two coarse parts anybody still measures (the trunk, for what
+	# is slung on it), found on the worker; the fifteen part meshes were made here, on the main thread, and never drawn.
+	var boxes: Dictionary = d.get("coarse", {}) if d.get("figure_model") != null else {}
 	for b: StringName in RigParts.BONES:
 		var n := Node3D.new()
 		n.name = String(b)
@@ -150,10 +152,10 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		rest[b] = n.position
 		(_body if parent == &"" else bones[parent] as Node3D).add_child(n)
 		bones[b] = n
-		if (d.parts as Dictionary).has(b) and (made.is_empty() or made.has(b)):
+		if (d.parts as Dictionary).has(b) and boxes.is_empty():
 			var mi := MeshInstance3D.new()
 			mi.name = "Mesh"
-			mi.mesh = made[b] if made.has(b) else RigPhysique.part_mesh(d.parts[b])
+			mi.mesh = RigPhysique.part_mesh(d.parts[b])
 			mi.visible = false               # a source for the bake and a box for tools; never drawn
 			n.add_child(mi)
 			meshes[b] = mi
@@ -177,7 +179,7 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		sh.basis = VoxelGear.FOREARM_FRAME
 		(bones[&"lower_arm_l"] as Node3D).add_child(sh)
 		sockets[&"shield_l"] = sh
-	_make_sling_sockets()
+	_make_sling_sockets(boxes)
 	eye_local = ((d.eye as Vector3) - (joints[&"head"] as Vector3)) * S
 	for b: StringName in RigParts.BONES:
 		_bone_list.append(bones[b] as Node3D)
@@ -971,9 +973,9 @@ func _pose_script(pose: Dictionary, far: bool) -> void:
 		ho.z = maxf(step_room, 0.0)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r") and not far:
-		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
+		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3).limit_length(SOCKET)
 	if pose.has(&"shoulder_l") and not far:
-		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3)
+		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3).limit_length(SOCKET)
 	var rr: Vector3 = pose.get(&"root_rot", Vector3.ZERO)
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
@@ -992,19 +994,21 @@ func _pose_script(pose: Dictionary, far: bool) -> void:
 ## The two sling places, from the drawn parts' boxes: "shield_back", the top of the back's middle, item +Z (the
 ## face) out behind him, a little across along the strap; "buckler_belt", the left of the belt, a little behind the
 ## hip, out of the swing of the left arm, the face out to his left.
-func _make_sling_sockets() -> void:
-	var torso := meshes.get(&"torso") as MeshInstance3D
-	var hips := meshes.get(&"hips") as MeshInstance3D
-	if torso != null and torso.mesh != null and not sockets.has(&"shield_back"):
-		var tb := torso.mesh.get_aabb()
+func _make_sling_sockets(boxes: Dictionary) -> void:
+	for b: StringName in [&"torso", &"hips"]:
+		var mi := meshes.get(b) as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			boxes = boxes.merged({b: mi.mesh.get_aabb()}, true)
+	if boxes.has(&"torso") and not sockets.has(&"shield_back"):
+		var tb: AABB = boxes[&"torso"]
 		var sb := Node3D.new()
 		sb.name = "shield_back"
 		sb.position = Vector3(tb.get_center().x, tb.end.y - SLING_DROP * S, tb.position.z - SLING_GAP * S)
 		sb.basis = Basis(Vector3.UP, PI)
 		(bones[&"torso"] as Node3D).add_child(sb)
 		sockets[&"shield_back"] = sb
-	if hips != null and hips.mesh != null and not sockets.has(&"buckler_belt"):
-		var hb := hips.mesh.get_aabb()
+	if boxes.has(&"hips") and not sockets.has(&"buckler_belt"):
+		var hb: AABB = boxes[&"hips"]
 		var bb := Node3D.new()
 		bb.name = "buckler_belt"
 		bb.position = Vector3(hb.end.x + SLING_GAP * S, hb.get_center().y, hb.position.z + hb.size.z * 0.3)
@@ -1103,6 +1107,7 @@ func _stow_step() -> void:
 		var away := it.has_meta(&"in_hand")
 		if stowed == away:
 			continue
+		TickSmooth.carries_anew(get_parent())
 		if stowed:
 			var rest := ArmsWorn.rest(self, it)
 			if rest.is_empty():
@@ -1163,6 +1168,7 @@ func sling(stance: StringName) -> void:
 		return
 	sh.get_parent().remove_child(sh)
 	at.add_child(sh)
+	TickSmooth.carries_anew(get_parent())
 	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
 
 
@@ -1451,7 +1457,7 @@ func _gear_ik(g: Vector3) -> void:
 			if up > 0.5:
 				var hand_h := (global_transform.affine_inverse() * sock.origin).y
 				slide = clampf(float(carried.get_meta(&"butt_m")) - hand_h / up, -0.4, 0.4) * minf(g.z / PLANT_FULL, 1.0)
-		carried.position = Vector3(0.0, slide, 0.0)
+		carried.position = Vector3(0.0, slide + haft_out, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		if main != null and main.has_meta(&"in_hand"):
@@ -1665,7 +1671,7 @@ func eye_global() -> Vector3:
 ## `protract` metres toward the target first, the way a shoulder rolls forward on a two-handed grip.
 ## When the pose just set carried &"gear_ik" the hands already hold what the stance says they hold (or are
 ## deliberately free, like a caster's left hand): a reach asked from outside is then ignored.
-func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, protract := 3.0 * S) -> void:
+func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, protract := SOCKET) -> void:
 	if _hands_posed and not _in_gear_ik:
 		return
 	var up: Node3D = bones[StringName("upper_arm" + side)]

@@ -174,7 +174,7 @@ class Pen:
 ## fewer vertices, which a town pays for once a building in memory and again in every shadow pass. Sway and glow
 ## faces are emitted voxel by voxel as before. On by default (see merged_on); REALM_NO_MERGED_MESH=1,
 ## or a native library without the merged mesher, keeps one quad a voxel face.
-static var _merged := -1
+static var _merged := -1      # op_lint: static ok, a number, the same whoever writes it
 
 
 static func merged_on() -> bool:
@@ -1504,9 +1504,14 @@ func _handcart(sd: int) -> Dictionary:
 	_wheel(p, -4, 8, -12, 8)
 	_wheel(p, -4, 8, 12, 8)
 	p.box(&"oak", -4, 8, -11, -4, 8, 11)
-	p.beam(&"oak", Vector3(14, 10, -8), Vector3(34, 2, -8), 1)
-	p.beam(&"oak", Vector3(14, 10, 8), Vector3(34, 2, 8), 1)
-	p.box(&"oak", 12, 0, -1, 13, 8, 0)
+	# The shafts run on level from the bed, as they stand when she rests on her prop, with the bar he pushes between them. (Sloping
+	# to the ground they were cut into steps and looked like a broken stair.)
+	var ash := p.one(&"plank", 1)
+	p.fill(ash, 6, 7, -8, 33, 8, -7)
+	p.fill(ash, 6, 7, 7, 33, 8, 8)
+	p.fill(p.one(&"plank", 0), 31, 7, -6, 32, 8, 6)
+	p.box(&"oak", 11, 0, -8, 12, 6, -7)
+	p.box(&"oak", 11, 0, 7, 12, 6, 8)
 	p.fill(p.one(&"canvas", 0), -16, 11, -6, -8, 16, 0)
 	p.fill(p.one(&"canvas", 1), -15, 11, 2, -7, 15, 7)
 	p.fill(p.one(&"canvas", 2), -6, 11, -5, 2, 15, 3)

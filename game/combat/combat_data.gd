@@ -10,6 +10,8 @@ const DataRoot := preload("res://core/data_root.gd")
 
 static var root := ""
 static var _cache := {}
+## Workers read this too: a cache several threads write without a lock is freed twice or read half made.
+static var _lock := Mutex.new()
 
 ## Rig spike fallbacks (identical to data/combat at the time of the M2 port).
 const FALLBACK_MOVES := {
@@ -27,6 +29,13 @@ static func data_dir() -> String:
 
 
 static func file(rel: String) -> Dictionary:
+	_lock.lock()
+	var d := _file_locked(rel)
+	_lock.unlock()
+	return d
+
+
+static func _file_locked(rel: String) -> Dictionary:
 	if _cache.has(rel):
 		return _cache[rel]
 	var path := data_dir().path_join(rel)

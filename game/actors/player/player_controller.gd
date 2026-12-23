@@ -1117,6 +1117,9 @@ func poll(dt: float) -> void:
 	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
 	var lock_dir := Vector3.ZERO
+	var seat := actor.saddle
+	if seat != null:
+		seat.locked_id = lock.target_id if is_locked() else ""
 	actor.rival_at = lock.target_point() if is_locked() else Vector3.INF      # whose blows ask for the right side (directional style)
 	if view == &"tp" and is_locked():
 		lock_dir = lock.target_point() - actor.global_position
@@ -1129,6 +1132,12 @@ func poll(dt: float) -> void:
 			lock_dir = Vector3.ZERO
 	var ax := _strength(&"move_right") - _strength(&"move_left")
 	var az := _strength(&"move_forward") - _strength(&"move_back")
+	if seat != null and (seat.hands_busy() or is_locked()):
+		# Both hands and his eyes are on the foe: the reins lie on her neck. She keeps her way; the stick leans her off it,
+		# and does not turn her toward the view (a rider shooting to his left would be carried left).
+		fwd = Vector3(sin(actor.rotation.y), 0.0, cos(actor.rotation.y))
+		right = Vector3(-fwd.z, 0.0, fwd.x)
+		ax *= 0.55 if az > 0.0 else 1.0
 	var d := fwd * az + right * ax
 	var move_dir := d.normalized() if d.length() > 0.01 else Vector3.ZERO
 	var sprint := sprint_active and az > 0.0
@@ -1163,7 +1172,7 @@ func poll(dt: float) -> void:
 		# Locked: the hero faces the target; holding sprint lets him turn and run (as in Souls).
 		yaw = atan2(lock_dir.x, lock_dir.z)
 		rate = 16.0
-	elif first_person_picture() or fighting or ranged_aiming:
+	elif first_person_picture() or fighting or ranged_aiming or seat != null:
 		# (his own view indoors is first person: the body squares to the lens, so the hands and the blow go where he looks)
 		yaw = cam_yaw + PI
 		rate = 40.0 if first_person_picture() else 14.0
@@ -1247,7 +1256,7 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	_dodge_recentre_t = maxf(0.0, _dodge_recentre_t - eff_dt)
 	var tp_pt := lock.target_point()
 	var flat := Vector3(tp_pt.x - body_origin.x, 0.0, tp_pt.z - body_origin.z)
-	if interior != null and _group.has("facing"):      # he is at blows with another than the one he watches: never hide that one
+	if interior != null and _group.has("facing") and _group["facing"] != Vector3.ZERO:      # he is at blows with another than the one he watches: never hide that one
 		flat = _group["facing"]
 	var dist := flat.length()
 	if dist < 0.2:
@@ -1311,6 +1320,8 @@ const FP_DOWN_EYE_M := 0.38               # first person, downed: the lens is at
 ## Only the view turns, never cam_yaw: his aim and his steps stay the player's.
 const INTERIOR_FIGHT_TURN := 0.30
 const INTERIOR_FIGHT_RATE := 1.2          # rad/s
+const OPEN_FIGHT_HOLD_S := 1.2            # a foe who steps out of reach and in again does not swing the view each time
+var _open_hold := 0.0
 var _fight_side := 0.0                    # +1 right, -1 left, 0 nobody on him
 var _fight_turn := 0.0
 const INTERIOR_SIDE_M := 0.70             # pulled in by a wall, the lens stands this far right of his head and looks past it
@@ -1345,6 +1356,23 @@ func _track_interior(feet: Vector3, eff_dt: float, inside: bool) -> void:
 	if _group_t <= 0.0 and lock != null and is_inside_tree():
 		_group_t = 0.1
 		_group = interior.frame_group(feet, lock.candidates(get_tree()), lock.target_id, actor.face_yaw)
+
+
+## Outdoors: only the foe before him counts, and only while he is on his guard (a neighbour he talks to moves no lens).
+func _track_open(feet: Vector3, eff_dt: float) -> void:
+	_open_hold = maxf(0.0, _open_hold - eff_dt)
+	_group_t -= eff_dt
+	if _group_t > 0.0:
+		return
+	_group_t = 0.1
+	var foe := Vector3.ZERO
+	if lock != null and is_inside_tree() and actor.anim != null and actor.anim.ready and not actor.is_riding() and not is_locked():
+		foe = InteriorView.foe_before(feet, lock.candidates(get_tree()), actor.face_yaw)
+	if foe != Vector3.ZERO:
+		_open_hold = OPEN_FIGHT_HOLD_S
+	_group = {"shift": Vector3.ZERO, "back": 0.0}
+	if _open_hold > 0.0 and actor.anim.ready and not actor.is_riding():
+		_group["facing"] = foe
 
 
 ## The side of him with the more room for the lens (his own shoulder when both have it).
@@ -1615,6 +1643,8 @@ func update_camera(dt: float = -1.0) -> void:
 		_track_interior(body.origin, eff_dt, inside)
 		interior.follow(body.origin, inside, -1.0 if snap else eff_dt, cam_yaw,
 			lock.target_point() if is_locked() else Vector3.INF)
+	else:
+		_track_open(body.origin, maxf(eff_dt, 0.0))
 	var prof: Dictionary = TP_PROFILES[tp_profile]
 	var want_pivot_h := float(prof["pivot"]) + (tp_height - TP_PIVOT_HEIGHT)
 	var want_dist := tp_distance if (tp_profile == &"explore" or tp_profile == &"tight") else float(prof["distance"])
@@ -1625,14 +1655,15 @@ func update_camera(dt: float = -1.0) -> void:
 		want_shoulder = float(prof["shoulder"]) * (_lock_side if lock_tight else lock.side_sign)
 	elif tp_profile == &"tight":
 		want_shoulder = 0.0
-	var on_him := inside and tp_profile == &"explore" and not ranged_aiming and _group.has("facing")
+	var on_him := tp_profile == &"explore" and not ranged_aiming and _group.has("facing")
 	if not on_him:
 		_fight_side = 0.0
 	elif _fight_side == 0.0:
 		_fight_side = _roomier_side(body.origin)
 	if on_him:
 		want_shoulder = float(TP_PROFILES[&"locked"]["shoulder"]) * _fight_side
-	_fight_turn = INTERIOR_FIGHT_TURN * _fight_side if snap else move_toward(_fight_turn, INTERIOR_FIGHT_TURN * _fight_side, INTERIOR_FIGHT_RATE * (5.0 if ranged_aiming else 1.0) * eff_dt)
+	var turn := INTERIOR_FIGHT_TURN * _fight_side
+	_fight_turn = turn if snap else move_toward(_fight_turn, turn, INTERIOR_FIGHT_RATE * (5.0 if ranged_aiming else 1.0) * eff_dt)
 	if inside and tp_profile != &"locked":
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
 		want_shoulder = lerpf(want_shoulder, maxf(want_shoulder, INTERIOR_SIDE_M), near)

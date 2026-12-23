@@ -9,7 +9,7 @@ extends SceneTree
 ##   godot --fixed-fps 60 --path game --script res://combat/feel/tools/fight_log.gd -- enc=aldric policy=skilled runs=1 frames=1 out=<dir>
 ##
 ## enc and view take comma lists (enc=bandits,aldric,crypt view=tp,fp: one boot; the barrow's fights go last).
-## enc: bandits | aldric | crypt | goblins | spider     policy: careless | new | skilled | all
+## enc: bandits | aldric | crypt | goblins | spider     policy: careless | new | skilled | flank (skilled, and he goes round to the back of whoever cannot turn on him: what a short blade is for) | all
 ## Policies (deterministic: RealmRng on STREAM_SYS_DIAG keyed by seed, run and frame):
 ##   careless  walks in, swings whenever it can at the nearest foe, never guards, dodges or turns to a tell.
 ##   new       a first-time player: reacts to a wind-up 60% of the time after 0.30-0.60 s (often early, so mostly
@@ -643,7 +643,9 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 
 # ------------------------------------------------------------------------------------------------ the scripted player
 
-func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
+func _drive(p_policy: String, run: int, a: Object, alive: Array) -> void:
+	var flank := p_policy == "flank"
+	var policy := "skilled" if flank else p_policy
 	var hero: Vector3 = a.get("global_position")
 	# The target: the nearest; the threat: the nearest one winding up at him.
 	var tgt: Dictionary = {}
@@ -728,6 +730,8 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 			a.call("command", &"attack_release", {})
 			_heavy_hold = -1.0
 		return
+	if flank and td < 2.6 and threat.is_empty() and _go_round(a, tgt, to):
+		return
 	# Close the distance.
 	var reach := _arm_reach
 	if td > reach:
@@ -741,7 +745,7 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 	var idle := int(fsm.get("state")) in [ActionFSM.State.IDLE, ActionFSM.State.RECOVER]
 	if not idle or _t < _rest_until:
 		return
-	var opening := st in ["recover", "staggered"] or (_lv.get("combat_feel") as CombatFeelHooks).riposte_window_open()
+	var opening := st in ["recover", "staggered"] or (flank and _at_his_back(tgt, to)) or (_lv.get("combat_feel") as CombatFeelHooks).riposte_window_open()
 	var stam := float(vit.get("stamina"))
 	var go := false
 	var heavy := false
@@ -785,6 +789,26 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 		_swings_left -= 1
 		if _swings_left <= 0:
 			_rest_until = _t + 0.6 + _rand(run, 8) * 0.6
+
+
+## Whether the hero stands in the arc where a dagger counts double (DungeonFight's backstab rule).
+func _at_his_back(tgt: Dictionary, to: Vector3) -> bool:
+	var yaw := float(tgt.get("yaw", 0.0))
+	return Vector3(sin(yaw), 0.0, cos(yaw)).dot(to.normalized()) >= 0.5
+
+
+## flank: a man who is getting over his own blow, reeling, or busy with somebody else is walked round, an arm's length
+## off, by the shorter way. True while he walks.
+func _go_round(a: Object, tgt: Dictionary, to: Vector3) -> bool:
+	if _at_his_back(tgt, to) or not (String(tgt.get("state", "")) in ["recover", "staggered"]):
+		return false
+	var yaw := float(tgt.get("yaw", 0.0))
+	var dir := to.normalized()
+	var round_him := Vector3(dir.z, 0.0, -dir.x)
+	if round_him.dot(Vector3(sin(yaw), 0.0, cos(yaw))) > 0.0:
+		round_him = -round_him
+	a.call("command", &"move", {"dir": (round_him + dir * clampf(to.length() - 1.1, -0.6, 0.6)).normalized(), "sprint": true})
+	return true
 
 
 ## A guard from `at` to `until`; a second wind-up while one is planned or held widens it (the guard stays up).
@@ -891,13 +915,14 @@ func _write() -> void:
 	lines.append("## per policy")
 	var by: Dictionary = {}
 	for r: Dictionary in _summary:
-		var p := String(r.policy)
+		var p := String(r.policy) + ("|" + String(r.arm) if String(r.get("arm", "")) != "" and _arms.size() > 1 else "")
 		if not by.has(p):
-			by[p] = {"n": 0, "win": 0, "time": 0.0, "hp": 0.0, "parries": 0, "ripostes": 0, "staggers": 0, "taken": 0, "guard_breaks": 0, "hits": 0, "swings": 0}
+			by[p] = {"n": 0, "win": 0, "time": 0.0, "wt": 0.0, "hp": 0.0, "parries": 0, "ripostes": 0, "staggers": 0, "taken": 0, "guard_breaks": 0, "hits": 0, "swings": 0}
 		var b: Dictionary = by[p]
 		b.n += 1
 		b.win += 1 if String(r.outcome) == "win" else 0
 		b.time += float(r.time_s)
+		b.wt += float(r.time_s) if String(r.outcome) == "win" else 0.0
 		b.hp += float(r.hero_hp_frac)
 		for k: String in ["parries", "ripostes", "staggers", "taken", "guard_breaks", "hits"]:
 			b[k] = int(b[k]) + int(r[k])
@@ -906,8 +931,8 @@ func _write() -> void:
 	for p: String in by.keys():
 		var b: Dictionary = by[p]
 		var n := maxf(1.0, float(b.n))
-		var row := {"enc": _enc, "policy": p, "runs": int(b.n), "win_rate": snappedf(float(b.win) / n, 0.01),
-			"mean_time_s": snappedf(float(b.time) / n, 0.1), "mean_hp_left": snappedf(float(b.hp) / n, 0.01),
+		var row := {"enc": _enc, "policy": p.get_slice("|", 0), "arm": p.get_slice("|", 1) if p.contains("|") else String(_arms[0]), "runs": int(b.n), "win_rate": snappedf(float(b.win) / n, 0.01),
+			"mean_time_s": snappedf(float(b.time) / n, 0.1), "mean_win_s": snappedf(float(b.wt) / maxf(1.0, float(b.win)), 0.1), "mean_hp_left": snappedf(float(b.hp) / n, 0.01),
 			"parries_per_fight": snappedf(float(b.parries) / n, 0.1), "ripostes_per_fight": snappedf(float(b.ripostes) / n, 0.1),
 			"staggers_per_fight": snappedf(float(b.staggers) / n, 0.1), "hits_taken_per_fight": snappedf(float(b.taken) / n, 0.1),
 			"guard_breaks_per_fight": snappedf(float(b.guard_breaks) / n, 0.1), "hits_per_fight": snappedf(float(b.hits) / n, 0.1),

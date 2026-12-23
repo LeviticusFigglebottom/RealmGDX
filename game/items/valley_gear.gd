@@ -65,6 +65,7 @@ func sync(now := true, sfx := false) -> void:
 		host.call(&"_apply_active_weapon_loadout_to_player", sfx)
 	else:
 		host.call(&"_sync_hud_weapon_bar")
+	_hang_arms()
 	var look := WornLook.signature(gear)
 	if look != _look_sig:
 		_look_sig = look
@@ -73,6 +74,35 @@ func sync(now := true, sfx := false) -> void:
 	var actor: RigActor = host.get("player_actor")
 	if actor != null and is_instance_valid(actor):
 		actor.armour_turn = _armour_turn
+
+
+var _arms_sig := ""
+
+
+## The weapons he keeps to hand hang on him: of those on his quick keys the first short one at the hip and the first long one
+## on the back, and the empty scabbard of the sword he has drawn.
+func _hang_arms() -> void:
+	var actor: RigActor = host.get("player_actor")
+	if actor == null or not is_instance_valid(actor) or actor.rig == null:
+		return
+	var held := gear.in_hand()
+	var rows: Array[ItemModel] = []
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
+		if it != null and it != held and GearCatalog.kind(it) == &"weapon" and String(it.condition.get("state", "")) != "broken" and GearCatalog.archetype_of(it) != WeaponLoadoutController.UNARMED:
+			rows.append(it)
+	var sig := "%d|%s|%d" % [held.item_id if held != null else 0, ",".join(rows.map(func(i: ItemModel) -> String: return str(i.item_id))), actor.rig.get_instance_id()]
+	if sig == _arms_sig:
+		return
+	_arms_sig = sig
+	var away: Array = rows.map(func(i: ItemModel) -> Node3D:
+		var v := GearCatalog.weapon_view(i)
+		return WeaponMeshFactory.build_item(String(v["model"]), String(v["archetype"]), String(v["material_tier"])))
+	var hung := ArmsWorn.hang(actor.rig, away, actor.weapon)
+	var pc: PlayerController = host.get("player_ctrl")
+	if pc != null and is_instance_valid(pc) and pc.cameras:
+		for n in hung:
+			PlayerController._layer_all(n, PlayerController.FP_HIDE_LAYER)
 
 
 ## The matter-and-magic armour list (M9ArmourMaterials: fire, frost, soak, the boss fights) follows what is really worn, so
@@ -130,6 +160,14 @@ func _process(_dt: float) -> void:
 	_rebind()
 	if gear == null:
 		return
+	var thrower: RigActor = host.get("player_actor")
+	if thrower != null and is_instance_valid(thrower) and thrower.fsm != null and thrower.fsm.is_attack() and thrower.throwing == thrower.fsm.swing_id:
+		return                                         # his arm is still following the throw: the empty hand is filled after it
+	if _next_in_hand != 0:
+		var next := gear.item(_next_in_hand)
+		_next_in_hand = 0
+		if next != null and gear.in_hand() == null:
+			gear.equip(next.item_id)
 	if gear.ledger.revision != _rev:
 		sync(true, true)
 	if not _want_look.is_empty():
@@ -376,6 +414,52 @@ func drop(iid: int) -> Dictionary:
 	return gear.drop(iid, {"settlement": RealmRng.to_hex64(s.active_settlement_id) if s != null else "", "mm": [roundi(at.x * 1000.0), roundi(at.y * 1000.0), roundi(at.z * 1000.0)]}, heap)
 
 
+var _flying := {}                   # heap id -> true: it is still in the air (or was thrown this moment)
+
+
+## What is in his hand is thrown: it is his no longer, but it is not lost. From this moment it lies in a heap of its own at
+## his feet (so a save in that second keeps it), and thrown_rests() lays it where it came down. "" = nothing to throw.
+## The next like it in the pack comes to hand, on the same quick key.
+func throw_in_hand() -> String:
+	var it := gear.in_hand() if gear != null and gear.active() else null
+	var actor: RigActor = host.get("player_actor")
+	if it == null or actor == null:
+		return ""
+	var cell := gear.quick_cell_of(it.item_id)
+	var r := gear.drop(it.item_id, _place(actor.global_position))
+	if not bool(r.get("ok", false)):
+		return ""
+	var heap := String(r.get("container_id", ""))
+	_flying[heap] = true
+	var next := gear.next_alike(it)
+	if next != null:
+		if cell != 0:
+			gear.set_quick(cell, {"kind": "item", "item_id": next.item_id})
+		_next_in_hand = next.item_id
+	return heap
+
+
+var _next_in_hand := 0
+
+
+func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
+	_flying.erase(heap)
+	if gear == null:
+		return
+	for it: ItemModel in gear.ledger.list_away(slot, heap):
+		gear.take_up(it.item_id)
+		var e := turn.get_euler()
+		var place := _place(at)
+		place["turn"] = [roundi(e.x * 1000.0), roundi(e.y * 1000.0), roundi(e.z * 1000.0)]
+		place["stuck"] = stuck
+		gear.drop(it.item_id, place)
+
+
+func _place(at: Vector3) -> Dictionary:
+	var s: ValleySession = host.get("session")
+	return {"settlement": RealmRng.to_hex64(s.active_settlement_id) if s != null else "", "mm": [roundi(at.x * 1000.0), roundi(at.y * 1000.0), roundi(at.z * 1000.0)]}
+
+
 static func _heap_at(h: Dictionary) -> Vector3:
 	var mm: Variant = (h.get("place", {}) as Dictionary).get("mm", [])
 	return Vector3(float(mm[0]), float(mm[1]), float(mm[2])) / 1000.0 if mm is Array and (mm as Array).size() == 3 else Vector3(INF, 0.0, 0.0)
@@ -385,6 +469,8 @@ func heap_near(pos: Vector3) -> Dictionary:
 	var best := {}
 	var best_d := HEAP_REACH_M
 	for h: Dictionary in (gear.heaps() if gear != null else []):
+		if _flying.has(String(h["id"])):
+			continue
 		var d := _heap_at(h).distance_to(pos)
 		if d < best_d:
 			best_d = d
@@ -498,13 +584,15 @@ func _sync_heaps() -> void:
 	for h: Dictionary in gear.heaps():
 		var id := String(h["id"])
 		var sig := ",".join((h["items"] as Array).map(func(it: ItemModel) -> String: return str(it.item_id)))
+		if _flying.has(id):
+			continue
 		seen[id] = true
 		var old: Node3D = _heap_nodes.get(id, null)
 		if old != null and is_instance_valid(old) and String(old.get_meta(&"sig", "")) == sig:
 			continue
 		if old != null and is_instance_valid(old):
 			old.queue_free()
-		var n := heap_node(h["items"])
+		var n := heap_node(h["items"]) if not (h["place"] as Dictionary).has("turn") else thrown_node(h["items"], h["place"])
 		n.set_meta(&"sig", sig)
 		world.add_child(n)
 		n.global_position = _heap_at(h)
@@ -514,6 +602,20 @@ func _sync_heaps() -> void:
 			if is_instance_valid(_heap_nodes[id]):
 				(_heap_nodes[id] as Node3D).queue_free()
 			_heap_nodes.erase(id)
+
+
+## A thrown thing as it came down: standing where it stuck, else flat on its side.
+static func thrown_node(items: Array, place: Dictionary) -> Node3D:
+	if items.size() != 1:
+		return heap_node(items)
+	var v := GearCatalog.weapon_view(items[0])
+	var n := Throwing.flying(String(v["model"]), String(v["material_tier"]))
+	var t: Array = place["turn"]
+	n.basis = Basis.from_euler(Vector3(float(t[0]), float(t[1]), float(t[2])) / 1000.0)
+	var root := Node3D.new()
+	root.name = "ThrownThing"
+	root.add_child(n)
+	return root
 
 
 ## Things laid on the ground: weapons and shields flat on their sides, each a little turned from the last.

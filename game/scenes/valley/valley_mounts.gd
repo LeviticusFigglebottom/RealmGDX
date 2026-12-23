@@ -663,6 +663,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	var op := cmd.op
 	if op == &"sit":
 		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
+	if a.saddle != null and op in [&"attack_press", &"block"]:
+		return                            # he may fight up there (SaddleFight): the body has it
 	var refused := false
 	match op:
 		&"attack_press", &"shove":

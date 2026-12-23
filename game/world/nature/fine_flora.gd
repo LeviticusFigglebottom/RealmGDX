@@ -28,6 +28,26 @@ const BOLE_M := 1.15                 # a bole's post is as wide as the bole is h
 const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
 
 
+## nature_tree.gdshader's `leaf_cleared`: how far a leaf at `p` gives way to the view (0 whole, 1 gone) for a lens at `lens` and
+## players whose heads are at `heads`. Leaves collide with nothing below a rider's head, so the lens may stand among them.
+const CLEAR_LINE := Vector2(0.7, 1.25)
+const CLEAR_LENS := Vector2(0.9, 1.7)
+
+static func cleared(p: Vector3, lens: Vector3, heads: Array[Vector3]) -> float:
+	var a := 1.0 - smoothstep(CLEAR_LENS.x, CLEAR_LENS.y, p.distance_to(lens))
+	for i in heads.size() * 2:
+		var d := heads[i >> 1] + Vector3(0.0, 0.0 if (i & 1) == 0 else -1.0, 0.0) - lens
+		var len := d.length()
+		if len < 1.0 or len > 12.0:
+			continue
+		d /= len
+		var t := (p - lens).dot(d)
+		var off := (p - lens - d * t).length()
+		if t >= 0.0:
+			a = maxf(a, (1.0 - smoothstep(CLEAR_LINE.x, CLEAR_LINE.y, off)) * (1.0 - smoothstep(len - 0.1, len + 0.1, t)))
+	return a
+
+
 static func knows(form: String) -> bool:
 	return FINE.has(form)
 
