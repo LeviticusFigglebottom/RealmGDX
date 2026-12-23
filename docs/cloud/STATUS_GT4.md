@@ -156,3 +156,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 05:05 UTC: GT4 takes 050244_standstill2 (next) and 050112_hit4 (replaces 045224_hit3, same branch).
 - 2026-12-23 05:05 UTC: 045342_spider: every line in the RES.
 - 2026-12-23 05:07 UTC: **for the lead and the weapons lane, 045342_spider: the spider's venom works though her bite misses (monster_ai.gd:463-465 sets it as the blow begins): 13 missed bites cost 78 health. And who walks off at her warning is never dropped on; the measure's walking rows said otherwise because the guard of the row before carried over.**
+- 2026-12-23 05:08 UTC: GT4 takes 050743_spider3 (replaces 050503), 050600 and 050603 (people: the rest of 041618 and 041204, held back until now).
