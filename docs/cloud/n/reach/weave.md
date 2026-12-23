@@ -50,8 +50,8 @@ water merged). One new node, `ValleyWeave` (`game/scenes/valley/n/valley_weave.g
 
 ## Still missing
 
-- The spouse walks to the house's door lot; the interior is not walkable, so at night they stand at the door seat.
-- Children still have no bodies; remarks are text barks only (no voice); timber has no source on the land.
+- The spouse walks to the house's door lot. Since V118 (`home_inside.md`) they stand in the hall when the player is in.
+- Children have bodies only inside the house (V118); remarks are text barks only (no voice); timber has no source on the land.
 
 ## For the PC to photograph (llvmpipe / NOT GPU-verified; headless draws nothing)
 

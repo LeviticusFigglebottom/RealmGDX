@@ -17,6 +17,7 @@ extends Node3D
 ##   HOME     at the finished door: furnish the plan's slots (bed, hearth, chest, workbench, shelves: bought from the
 ##            joiner, &"homestead_furnish"), sleep in your own bed (ValleySurfaces.rest_at_home, then the living
 ##            clock runs to morning as the Flagon's rest does).
+##   INSIDE   the finished house is walked into (ValleyHouseInside; its rooms and places: HomesteadRooms).
 ##   SHOP     a workshop or shopfront opens a small shop (&"business_open", stocked by hand): goods from the pack go on
 ##            the counter (one good makes units_per_good units), the player sets the price within the town's price
 ##            band (economy.price_band around the town stalls' price for that good), and every day the shop sells
@@ -481,11 +482,29 @@ func _refresh_house(slot: int) -> void:
 			{culture = "hearthfolk", biome = String(world.biome_id) if world != null else "temperate_meadow"})
 		if CottageGrammar.plan_refused(bp) != "":
 			bp = CottageGrammar.plan_for({type = "cottage", plan_seed = int(home(slot).get("plan_seed", 1))}, {culture = "hearthfolk", biome = "temperate_meadow"})
+		# V118: the house is his to furnish (HomesteadRooms: a fixed place a slot, nobody else's furniture)
+		bp.interior = {"rooms": HomesteadRooms, "slots": (home(slot).get("furnishings", {}) as Dictionary).keys(), "door_clear": 24,
+			"seed": int(home(slot).get("plan_seed", 1))}
 		hv = {"plan": plan_id, "out": {}, "stage_shown": -1, "nodes": {}}
 		var out: Dictionary = hv["out"]
-		hv["task"] = WorkerThreadPool.add_task(func() -> void: out["pf"] = CottageGrammar.prefab(bp), false, "homestead house")
+		hv["task"] = WorkerThreadPool.add_task(func() -> void: _build_house(bp, out), false, "homestead house")
 		houses[slot] = hv
 	_show_stage(slot)
+
+
+## On the worker: the house's voxels, and the solid faces of the finished one (its rooms are walked in, V118).
+static func _build_house(bp: BuildingPlan, out: Dictionary) -> void:
+	var pf := CottageGrammar.prefab(bp)
+	var sz: Vector3i = pf["size"]
+	out["faces"] = (pf["vol"] as VoxelVolume).build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, house_off(pf) / S)     # (offsets count in voxels)
+	out["pf"] = pf
+
+
+## Where the house's voxel (0, 0, 0) lies from the plot's middle.
+static func house_off(pf: Dictionary) -> Vector3:
+	var lo: Vector3i = pf["lo"]
+	var hi: Vector3i = pf["hi"]
+	return Vector3(-float(lo.x + hi.x + 1) * 0.5, -float(int(pf["y0"])), -float(lo.z + hi.z + 1) * 0.5) * S
 
 
 ## True once the slot's house voxels are built (headless included).
@@ -550,14 +569,14 @@ func _show_stage(slot: int) -> void:
 	(hv["nodes"] as Dictionary).clear()
 	hv["stage_shown"] = stg
 	var c: CottageBuilder = pf["c"]
-	var lo: Vector3i = pf["lo"]
-	var hi: Vector3i = pf["hi"]
 	var y0 := int(pf["y0"])
-	var off := Vector3(-float(lo.x + hi.x + 1) * 0.5, -float(y0), -float(lo.z + hi.z + 1) * 0.5) * S
+	var off := house_off(pf)
 	hv["off"] = off
 	var xf: Transform3D = site["xf"]
-	# the front door: the middle of the +z wall, a step out
-	site["door"] = _ground(xf * Vector3(off.x + float(c.x0 + c.x1) * 0.5 * S, 0.0, off.z + float(c.z1) * S + 0.9))
+	# the front door (its own bay of the +z wall), a step out
+	var leaf: Dictionary = (c.anchors.get(&"home", {}) as Dictionary).get("door", {})
+	var door_x := float((leaf["hinge"] as Vector3i).x) + 1.0 + float(leaf["w"]) * 0.5 if not leaf.is_empty() else float(c.x0 + c.x1) * 0.5
+	site["door"] = _ground(xf * Vector3(off.x + door_x * S, 0.0, off.z + float(c.z1) * S + 0.9))
 	hv["cut_y"] = cut_y(pf, stg)
 	if stg >= 3:
 		var body := StaticBody3D.new()
@@ -569,7 +588,13 @@ func _show_stage(slot: int) -> void:
 		var box := BoxShape3D.new()
 		box.size = Vector3(float(c.x1 - c.x0 + 1) * S, float(c.wall_top - y0) * S, float(c.z1 - c.z0 + 1) * S)
 		cs.shape = box
-		cs.position = off + Vector3(float(c.x0 + c.x1 + 1) * 0.5 * S, float(c.wall_top + y0) * 0.5 * S, float(c.z0 + c.z1 + 1) * 0.5 * S)
+		if stg >= stage_count(String(hv.get("plan", ""))):       # finished: its rooms stand open (ValleyHouseInside)
+			var sh := ConcavePolygonShape3D.new()
+			sh.set_faces((hv["out"] as Dictionary)["faces"])
+			sh.backface_collision = true
+			cs.shape = sh
+		else:
+			cs.position = off + Vector3(float(c.x0 + c.x1 + 1) * 0.5 * S, float(c.wall_top + y0) * 0.5 * S, float(c.z0 + c.z1 + 1) * 0.5 * S)
 		body.add_child(cs)
 		add_child(body)
 		(hv["nodes"] as Dictionary)["walls"] = body
@@ -607,7 +632,8 @@ func stage_mesh(slot: int) -> ArrayMesh:
 		(pf["pal"] as VoxelPalette).apply_to(cut)
 		cut.set_data(v.get_data())
 		cut.fill_box(Vector3i(0, cy + 1, 0), sz - Vector3i.ONE, 0)
-	var m: Variant = cut.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, hv.get("off", Vector3.ZERO))
+	# build_mesh counts its offset in voxels; given metres, the drawn house stood 3 m beside its own walls (V118)
+	var m: Variant = cut.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, (hv.get("off", Vector3.ZERO) as Vector3) / S)
 	return m as ArrayMesh if m is ArrayMesh else null
 
 
@@ -741,6 +767,8 @@ func door_choices(slot: int) -> Array:
 	var out: Array = []
 	if phase(slot) != "home":
 		return [{"id": "leave", "text": word("leave"), "hint": "", "enabled": true}]
+	if host != null and slot == _slot() and ValleyHouseInside.find(host) != null and not ValleyHouseInside.sheltered(host):
+		out.append({"id": "go_in", "text": word("go_in"), "enabled": true, "hint": word("go_in_hint")})
 	var h := home(slot)
 	var furn: Dictionary = h.get("furnishings", {})
 	var has_bed := String(furn.get("bed", "")) != ""
@@ -763,6 +791,25 @@ func door_choices(slot: int) -> Array:
 				"hint": word("open_shop_hint", {"good": word(shop_good(String(kind)))}) if ok else word("furnish", {"item": word(String(fmap.get(req, req))), "slot": word(req), "cost": int((HomesteadBusinessSim.FURNISHINGS.get(String(fmap.get(req, "")), {}) as Dictionary).get("cost_cp", 0))})})
 	out.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	return out
+
+
+## Which of its two places in the house the piece stands in (HomesteadRooms: 0 its first, 1 the other).
+func place_of(slot: int, slot_key: String) -> int:
+	return int(((state.get(slot, {}) as Dictionary).get("places", {}) as Dictionary).get(slot_key, 0))
+
+
+func set_place(slot: int, slot_key: String, which: int) -> bool:
+	if phase(slot) != "home" or not slot_key in ValleyHomesteadSave.PLACES or not which in [0, 1]:
+		return false
+	var st: Dictionary = state[slot]
+	var pl: Dictionary = (st.get("places", {}) as Dictionary).duplicate()
+	pl.erase(slot_key)
+	if which == 1:
+		pl[slot_key] = 1
+	st.erase("places")
+	if not pl.is_empty():
+		st["places"] = pl
+	return true
 
 
 ## The stuff still wanted on site for the stage the builders are on: {good: n}.
@@ -888,6 +935,8 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 				_reconcile(slot)
 				return {"ok": false, "error": String(rf.get("error", "furnish"))}
 			return {"ok": true, "line": word("furnished", {"item": word(item)})}
+		"go_in":
+			return {"ok": ValleyHouseInside.of(host).go(true)}
 		"sleep":
 			return sleep_at_home(slot)
 		"camp":
@@ -1105,6 +1154,8 @@ func _own_interact_target(slot: int) -> Dictionary:
 	if site.is_empty() or not here(slot):
 		return {}
 	var p := a.global_position
+	if ValleyHouseInside.takes_door(host, p):       # V118: on his step E goes in; inside, the house answers
+		return {}
 	var best := {}
 	var best_d := REACH_M
 	for k: String in ["table", "door"]:
@@ -1288,7 +1339,7 @@ func _on_card_choice(choice_id: String) -> void:
 		return
 	var out := choose(_card_slot, choice_id)
 	var line := String(out.get("line", ""))
-	if choice_id in ["sleep", "camp"] and bool(out.get("ok", false)):
+	if choice_id in ["sleep", "camp", "go_in"] and bool(out.get("ok", false)):
 		_card.dismiss()
 		_toast(line)
 		return
@@ -1394,7 +1445,7 @@ func capture_slot(slot: int) -> Dictionary:
 	if st.is_empty():
 		return {}
 	return ValleyHomesteadSave.make_slot(int(st["site"]), String(st["plan"]), st["pile"], int(st["paid_stage"]), int(st["work_days"]), String(st["shop"]),
-		int(st.get("settlement", 0)))
+		int(st.get("settlement", 0)), st.get("places", {}))
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
@@ -1402,5 +1453,5 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		state.erase(slot)
 		return
 	state[slot] = ValleyHomesteadSave.make_slot(int(d.get("site", 0)), String(d.get("plan", "")), d.get("pile", {}),
-		int(d.get("paid_stage", -1)), int(d.get("work_days", 0)), String(d.get("shop", "")), int(d.get("settlement", 0)))
+		int(d.get("paid_stage", -1)), int(d.get("work_days", 0)), String(d.get("shop", "")), int(d.get("settlement", 0)), d.get("places", {}))
 	_drop_house(slot)
