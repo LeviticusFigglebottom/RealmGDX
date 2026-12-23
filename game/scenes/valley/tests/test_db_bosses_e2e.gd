@@ -41,8 +41,12 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## He does not fight back here and the levels' foes are awake: on a slow machine they had him down (and out at the mouth)
+## before he stood at the point. These tests prove what the key does there, not that he lives: he is kept whole.
 func _frames(n: int) -> void:
 	for _i in n:
+		if lv != null and lv.player_actor != null and lv.player_actor.vitals != null:
+			lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp
 		await physics_frame
 
 
@@ -202,7 +206,7 @@ func _enter(e: Dictionary) -> bool:
 	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
-		await physics_frame
+		await _frames(1)
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
@@ -233,7 +237,7 @@ func _go_to_level(slot: int, want: int) -> bool:
 		var t0 := Time.get_ticks_msec()
 		await _descended()
 		while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
-			await physics_frame
+			await _frames(1)
 		await _frames(6)
 	return int(sd.state(slot).level) == want
 
@@ -242,7 +246,7 @@ func _go_to_level(slot: int, want: int) -> bool:
 func _descended() -> void:
 	var t0 := Time.get_ticks_msec()
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 180000:
-		await physics_frame
+		await _frames(1)
 
 
 func _live(slot: int) -> DbBossLive:
@@ -437,7 +441,7 @@ func _leave_dungeon() -> void:
 	lv.action_context_interact()
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and (vw.is_held(lv.player_actor) or lv._in_dungeon):
-		await physics_frame
+		await _frames(1)
 	await _frames(10)
 
 
@@ -466,8 +470,8 @@ func _end_site(e: Dictionary) -> void:
 	var prompt := lv.site_dungeon_prompt()
 	if prompt == "":
 		var h := lv.player_actor.global_position
-		print("     no prompt: he is at %s, %.2f m from the point (slot %d, hp %.0f, held %s, finished %s, points %s), boss at %s" % [h, h.distance_to(pts[pid] as Vector3), lv.site_dungeon_slot_here(),
-			lv.player_actor.vitals.hp, vw.is_held(lv.player_actor), live.finished, str(live.use_points()), str(live.best.cell_to_world(live.boss_rec().cell)) if not live.boss_rec().is_empty() else "none"])
+		print("     no prompt: he is at %s, %.2f m from the point (slot %d, hp %.0f, held %s, finished %s, points %s), boss at %s, last beaten: %s" % [h, h.distance_to(pts[pid] as Vector3), lv.site_dungeon_slot_here(),
+			lv.player_actor.vitals.hp, vw.is_held(lv.player_actor), live.finished, str(live.use_points()), str(live.best.cell_to_world(live.boss_rec().cell)) if not live.boss_rec().is_empty() else "none", str(lv.last_defeat).left(300)])
 	lv.action_context_interact()
 	await _frames(3)
 	var save := SiteDungeonSave.of(lv.session)
