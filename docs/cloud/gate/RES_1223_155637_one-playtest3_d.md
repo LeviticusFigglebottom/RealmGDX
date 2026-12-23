@@ -1,8 +1,10 @@
-# Result 1223_155637_one-playtest3_d (part, 21 to come, by GT6)
+# Result 1223_155637_one-playtest3_d (part, 23 to come, by GT6)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **16 pass, 1 red, 21 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **16 pass, 1 red, 23 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
+
+- **Row 357, test_health_and_minute: HM2 red, "the Chronicle's next hour comes at 19:00 [900, 960, 960, 1141.0]"**, 4 of 5. The trunk 818bd4e4 is running; once more alone comes after the last row.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
