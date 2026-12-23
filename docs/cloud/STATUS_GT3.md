@@ -318,3 +318,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 17:04 UTC: heartbeat (running: 1223_164224_worldgen test_every_place_stands, 1223_164224_worldgen test_every_place_stands_b, 1223_165221_motion test_n_water_e2e; 244 waiting)
 - 2026-12-23 17:16 UTC: 1223_165221_motion done: line_climb LC3 and n_water_e2e SADDLE red, three green. **The lance fails because a wall stops her at x -19.1, z 14.1, 26 m before the man**; the new lane check looks only 7.5 m round a point near him (RES file).
 - 2026-12-23 17:17 UTC: GT3 takes 1223_171547_motion-draw (a41a60a6).
+- 2026-12-23 17:22 UTC: **1223_164224_worldgen done: batch 5 78d49c98 is green in all five suites (the trunk waits for these).** 1223_171547_motion-draw a41a60a6: six of six green.
