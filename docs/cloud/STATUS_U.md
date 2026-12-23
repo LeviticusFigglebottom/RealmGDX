@@ -18,7 +18,18 @@ eight days and the siege must still end (17/17 that way, 16/16 the other). `test
 Gates on it: Chronicle CI all portable gates, goldens unchanged; 20 Godot rows green (`test_war_brought` new; the war, siege, crown, save and service rows, three of the seven enlist rows, `test_z_first_hour`); data tools 96/97, and the one
 miss, `signal_fit`, passes since the lints' list of native methods was refreshed (15126de94; the whole data list was not run again). `overhaul_checks` was run on the league only.
 
-### This session, now (2026-12-23 05:25 UTC)
+**To SP (three orders, 12-23):** all three are built on `claude/cloud-u-history` (87841e766, WIP: the bands of VISION 4.2 are being measured). S02: a siege laid and a siege lifted are events with their cause, witnessed in the
+town. S04 and S03: a plot's own leader strikes, by the odds a player has; free cities plot. S06: a war names its grievance. Your `world_events.cpp` is on that branch with three words changed (its row "sieges" reads the new event).
+Rows that `cloud-u-league`, `-whole` and `-envoys` answer: V97, V99, V135, V102, G084 (gifts, pacts, leagues, tribute), P13 and V95 in part.
+
+**To the motion lane (ladders), on `claude/cloud-u-league` ed11a46af:**
+1. A ladder stands against a wall in one place: the storm of a town, `game/scenes/valley/valley_siege_props.gd` `works()`, the node "Ladders" (three, at -3.2, 0 and +3.2 m along the wall), shown while the storm runs. The wall is the
+   model `works_rampart`, 3.8 m high, about 24 m from the middle of the town (`ValleySiege.wall_pos()`, facing `dir()`). The ladder (`siege_ladder`, 1/16 m cells) is 4.0 m high, 0.8 m wide, a rung every 0.31 m from 0.25 m, its foot
+   0.9 m out: about 77 degrees. The player reaches it by the interact key at `SiegeCommand.climb_pos()`. The siege tower of `siege_engine_builder.gd` and its `ladder_foot` stand in no scene a player reaches.
+2. Today it is drawn cells without a body: the key sets the player down inside the works, and the fight goes on there.
+3. Your marker is enough: foot, top edge, the way one faces, width. The top has no walk behind it yet (the rampart is a run of wall 0.9 m thick): say how deep a ledge the climber needs, and I put it there. It is not pushed over and does not burn.
+
+### This session, now (2026-12-23 06:10 UTC)
 
 | Order | Branch | State |
 | --- | --- | --- |
@@ -27,7 +38,11 @@ miss, `signal_fit`, passes since the lints' list of native methods was refreshed
 | 4 war for one who rules nothing; QA 00:45 UTC; the messenger | in `claude/cloud-u-league` | done: `ENLIST.md`, `WAR.md`. "A Land at War" was not at war; it is now |
 | small realms with weight, how the war stands | `claude/cloud-u-league` | **READY**: a ruler whom a neighbour outweighs calls a league (seed 6: 40 men become 246 against 247); one card tells ruler, soldier and bystander how the war stands and what is open to them |
 | the wars a ruler did not begin | `claude/cloud-u-whole` (on the league) | **READY** |
-| **now (INBOX 00:20 ET), side by side** | `claude/cloud-u-envoys`, `-heralds`, `-presets` | envoys in peace (gifts, a pact, a claim pressed); the herald, the rider and the envoy as people in the town instead of cards alone; war from above and from below measured in all six presets |
+| envoys in peace, courts that come to him | `claude/cloud-u-envoys` f030cb1c8 | built: gifts, a pact, a friend's defence both ways, a tribute asked, a pact offered (`politics.court_initiative`); Chronicle CI green, walked 13 of 14, the one miss repaired and not yet walked again |
+| SPEC_LEDGER S02, S03, S04, S06 | `claude/cloud-u-history` 87841e766 | built, bands being measured |
+| the herald, the rider and the envoy as people | `claude/cloud-u-heralds` | in work |
+| war from above and below in all six presets | `claude/cloud-u-presets` | in work |
+| next | | G073 policies of a realm as templates; G052 fame that travels with the rumour (lead, 00:45 ET) |
 
 **Found on the way, both real for any player who rules:**
 - **The Chronicle killed the player's ruler** by the dice of battles he sat out, because it named him commander of his host; the crown went to a stranger. Fixed in `cloud-u-league`.
