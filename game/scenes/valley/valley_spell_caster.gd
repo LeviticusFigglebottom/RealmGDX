@@ -788,7 +788,9 @@ func will_of(actor_id: int) -> Dictionary:
 		will[actor_id] = {cur = 74.0, max = 74.0, last_cast = -1e9}   # MagicSystem.will_of's default pool
 	# cloud SK: the caster's mysteries.will_pool_mult sets the pool's size (sk_pool_max); Will held is kept within it.
 	var w: Dictionary = will[actor_id]
-	var mx := sk_pool_max(sk_book(), _slot_of_actor(actor_id))
+	# cloud SK magic: less what the spells bound to his blades keep back (SpellBinding).
+	var ps := _slot_of_actor(actor_id)
+	var mx := maxf(1.0, sk_pool_max(sk_book(), ps) - SpellBinding.held_will(_session_w.get_ref() if _session_w != null else null, ps))
 	if not is_equal_approx(float(w.max), mx):
 		w.max = mx
 		w.cur = minf(float(w.cur), mx)

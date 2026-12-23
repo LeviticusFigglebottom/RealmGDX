@@ -20,6 +20,8 @@ var _school := ""
 var _form := ""
 var _at: Dictionary = {}           # place -> Vector3
 var _at_world := 0
+var silent_day := -1               # the day a hallowed blade was last said to be silent (SpellBinding.on_blow)
+var _blade_t := 0.0                # seconds until the town next looks at the blade in his hand (SpellBinding.mind)
 
 
 static func of(lv: Node) -> ValleyMagicLife:
@@ -125,6 +127,9 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 func on_valley_tick(lv: Node, dt: float) -> void:
 	SpellField.of(lv).tick(dt)
 	MagicLaw.tick(lv, dt)
+	_blade_t -= dt
+	if _blade_t <= 0.0:
+		_blade_t = SpellBinding.mind(lv)
 
 
 static func plain_recipe(school: String, form: String) -> Dictionary:
@@ -278,6 +283,8 @@ func open_place(lv: Node) -> void:
 			"hint": "%s %s" % [tells, _cost(c, r) if bool(r["ok"]) else refusal(c, r)]})
 	if _place == "table" and not c.bridge().spellbook_of(slot).is_empty():
 		choices.append({"id": "strike", "text": c.word("strike_menu", ""), "enabled": true, "hint": ""})
+	if _place == "table":
+		choices.append_array(SpellBindingCard.rows(c, slot))
 	_present(lv, "place", {"title": _place_word(c, _place, "title"), "subtitle": _place_word(c, _place, "subtitle"),
 		"body": _place_word(c, _place, "body"), "choices": choices,
 		"facts": [{"k": c.word("know", ""), "v": _names_line(c, slot)}, {"k": c.word("book", ""), "v": _book_line(c, slot)},
@@ -341,6 +348,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 	var c := craft(lv)
 	var slot := int(lv.get(&"local_slot"))
 	close_card()
+	if id.get_slice("|", 0) in SpellBindingCard.IDS:
+		SpellBindingCard.choose(self, lv, id)
+		return
 	var part := id.split(":")
 	match part[0]:
 		"staff":

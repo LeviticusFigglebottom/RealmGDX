@@ -362,6 +362,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	last["hit_stop_ms"] = hit_stop_ms
 	if actor.saddle != null and actor.fsm.is_attack() and not sw.has("lance"):
 		actor.saddle.on_landed(res)
+	last["bound"] = SpellBinding.on_blow(host, slot, res, dir)   # cloud SK magic: the spell bound to the blade
 	return res
 
 

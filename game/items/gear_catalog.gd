@@ -220,7 +220,7 @@ static func title(it: ItemModel) -> String:
 	if not is_instance_valid(it):
 		return ""
 	var n := it.display_name.strip_edges()
-	return n.substr(0, 1).to_upper() + n.substr(1) if n != "" else "Something"
+	return SpellBinding.titled(it, n.substr(0, 1).to_upper() + n.substr(1)) if n != "" else "Something"   # cloud SK magic: with the spell bound in it
 
 
 ## A fair price in copper pennies: what a shop asks before its own margin.

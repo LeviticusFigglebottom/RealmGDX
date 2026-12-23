@@ -140,6 +140,7 @@ var purse := {"earned": 0, "spent": 0, "lessons_min": 0, "bought": []}
 
 var cost: Array[int] = [0, 0, 0, 0, 0]         # microseconds: the bot, the hero's body, the fight, the spells; ticks
 
+var binding := ""                              # a school bound to the fighter's weapon, fresh at the first blow of each `fight` (SpellBinding)
 var hear := false                              # tell every blow (a job's `hear=1`)
 
 signal _over
@@ -459,10 +460,20 @@ func fight(fight_id: String, p_seed: int, style := {}) -> Dictionary:
 	w["hushed_until"] = -1e9
 	sp.selection[SLOT] = 0
 	(craft._st(SLOT))["rot_day"] = -1
+	if binding != "":
+		bind_weapon(binding)
 	_res = {}
 	bot = Bot.new(self, style)
 	await _over
 	return _res
+
+
+## The table's work without its price: `school` in the weapon in his hand, full.
+func bind_weapon(school: String) -> ItemModel:
+	var it := SpellBinding.in_hand(craft, SLOT)
+	craft.let_go(SLOT, String(SpellBinding.of_item(it).get("seal", "")))
+	SpellBinding._write(craft, SLOT, it, {"school": school, "left": int(SpellBinding.rules().charges), "seal": craft.new_seal(SLOT, school)})
+	return it
 
 
 ## The next fight of the chain takes the field.
@@ -645,7 +656,7 @@ func _judge() -> void:
 		return
 	var w := lv._valley_spells().will_of(hero.actor_id)
 	_res = {"win": end == "won", "end": end, "t": _fought, "lost": clampf(hero.vitals.max_hp - hero.vitals.hp, 0.0, 100.0), "will": float(w.cur) / float(w.max),
-		"stam": bot.stam_sum / maxf(1.0, bot.stam_n), "casts": bot.casts.duplicate(), "swings": bot.swings, "left": left}
+		"stam": bot.stam_sum / maxf(1.0, bot.stam_n), "casts": bot.casts.duplicate(), "swings": bot.swings, "left": left, "bound": int(SpellBinding.of_item(SpellBinding.in_hand(craft, SLOT)).get("left", 0))}
 	bot = null
 	_over.emit.call_deferred()
 

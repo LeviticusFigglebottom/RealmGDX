@@ -526,6 +526,58 @@ func _hit(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: fl
 	return res
 
 
+## A blade with a spell bound in it has struck the body `id` (SpellBinding.on_blow; the blow has dealt its own): a little of
+## the school's hurt, then what it lays on a body. A share of the blow, not a second one: no freeze, no poise, no wear.
+## False when the touch is nothing to that body: what is made of the stuff, the living under sanctity, one rotted through.
+func blow(slot: int, recipe: Dictionary, id: String, dir: Vector3) -> bool:
+	_journey()
+	var a := _actor(slot)
+	var school := String(recipe.get("substance", ""))
+	var rule := school_rule(school)
+	if a == null or rule.is_empty():
+		return false
+	var host: Object = null
+	var row: Dictionary = {}
+	var rec: Dictionary = {}
+	for h: Object in _hosts(a.global_position):
+		rec = (h as DungeonBestiary).find(id) if h is DungeonBestiary else (h as ValleyCombatEncounters)._targets_by_id.get(id, {})
+		if not rec.is_empty():
+			host = h
+			row = _row(h, rec)
+			break
+	if row.is_empty():                           # the steel itself has felled him: hallowed steel keeps the dead down
+		if school != "sanctity" or not (host is DungeonBestiary) or float(rec.get("rise_at", -1.0)) < 0.0:
+			return false
+		_price(slot, rule)
+		_still(host, rec, slot)
+		return true
+	if not (row.side in ["foe", "game"]) or not _takes(row, school):
+		return false
+	_price(slot, rule)
+	var b: Dictionary = rules().get("blow", {})
+	var ctx := _ctx(slot, recipe)
+	ctx["shove"] = float(b.get("shove", 1.0))
+	last = {"slot": slot, "school": school, "form": "blow", "hits": [id], "bones": 0, "leapt": ""}
+	_show(school, "touch", _mid(row), _mid(row))
+	var raw := float(b.get("raw", 0.0)) * float(ctx.k) * float(rule.get("hurt_dead", rule.get("hurt", 0.0)) if _is_dead(row) else rule.get("hurt", 0.0))
+	if raw > 0.0:
+		_hurt(row, slot, school, raw * (float(rule.get("on_wet", 1.0)) if is_wet(row) else 1.0), dir, _mid(row), SRC_TICK, 0.0, false, float(rule.get("pierce", 0.0)))
+	if bool(rec.get("alive", false)):
+		_lay(ctx, row, dir)
+	elif school == "sanctity":
+		_still(host, rec, slot)
+	return true
+
+
+## Whether the school's touch is anything to this body now.
+func _takes(row: Dictionary, school: String) -> bool:
+	if row.host is DungeonBestiary and (row.rec.ai as MonsterAI).damage_multiplier(_dtype(row.rec, school)) <= 0.0:
+		return false
+	if school == "sanctity":
+		return _is_dead(row)
+	return school != "rot" or float((row.rec as Dictionary).get("sf_bare", 0.0)) < float(status_rule("rotted").get("bare_max", 0.0)) - 0.001
+
+
 func _hurt(row: Dictionary, slot: int, school: String, raw: float, dir: Vector3, at: Vector3, source: String, poise: float, breaks_guard: bool, pierce: float) -> Dictionary:
 	var push := Vector3(dir.x, 0.0, dir.z)
 	push = push.normalized() if push.length_squared() > 1e-6 else Vector3.FORWARD
@@ -601,7 +653,7 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 		"water":
 			_drop(id, "burning")
 			_put(row, slot, "wet", lasts * (float(status_rule("wet").get("soft_lasts", 1.0)) if _in_soft(row.rec) else 1.0))
-			_shove(row, dir, float(school_rule(school).get("shove_m", 0.0)))
+			_shove(row, dir, float(school_rule(school).get("shove_m", 0.0)) * float(ctx.get("shove", 1.0)))
 		"earth":
 			_put(row, slot, "off_balance", lasts)
 		"rot":
