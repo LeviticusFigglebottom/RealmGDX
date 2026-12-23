@@ -23,7 +23,7 @@ const SCALE_STEP := 0.05
 
 ## THE LIMIT, one row per text size, smallest text first: the smallest canvas the pages keep their words on at that
 ## text size. A text size between two rows uses the larger one's row. Measured 2026-12-22 (UI_SCALE.md): no page of the
-## Title side or the world cuts a word on 1066x600 at text 1.0, 1.25, 1.5 or 1.75, so the interface goes to 150%.
+## Title side or the world cuts a word on 914x514 at text 1.0, 1.25, 1.5 or 1.75, so the interface goes to 175%.
 ## To loosen the limit once the pages fit a smaller canvas: measure with tests/ui/ui_scale_grid.gd, change the row, run
 ## test_text_fit_largest, test_text_fit_in_world and test_text_fit_world_cards (each walks every row) and
 ## test_ui_scale_limit.

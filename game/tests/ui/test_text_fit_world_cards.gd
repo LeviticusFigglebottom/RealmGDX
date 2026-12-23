@@ -305,7 +305,7 @@ func _longest_card() -> void:
 	# The longest title any card in the world has (the Quarry's), over the longest words: on a low canvas words and choices
 	# then share one scroll. Nothing cut, every choice reached. (A title of twice that fills the card by itself at 1.75.)
 	v.hud_orchestrator.open_interaction_card({"title": "Old Quarry Ore Outcrop and Prospector's Cairn",
-		"subtitle": "The Empire of Norunric", "body": String(offer["body"]), "choices": choices, "show_hints": true, "footer": "Step away to leave it for another day."})
+		"subtitle": "Collector of the realm's tax for the Empire of Norunric", "body": String(offer["body"]), "choices": choices, "show_hints": true, "footer": "Step away to leave it for another day."})
 	await h.settle(4)
 	await _fit_card("TC3 longest title")
 	c.call(&"focus_first_choice")
