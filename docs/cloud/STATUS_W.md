@@ -12,6 +12,15 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 | `test_ai_round_three` PERF-02, `test_site_puzzles` T1, `test_valley_mounts` PERF | clocks under load; the last two are being timed alone on the one tree |
 | `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
 
+**06:58 UTC.** All in one branch now, `claude/cloud-w-trade-felt` (on the feeder's 3fb2c2a70, `cloud-w-watch` within): **WIP, nineteen suites are running on it.** Each part is green by itself, by keys from New Journey, each with a planted fault that is caught:
+- **A61, V133** haggling at a stall (`test_w_haggle_live` 8/8): one talk a day with each keeper, prices down or the pay up; temper and goodwill count, insults make a dearer day. The rules lay unread in `dialogue/attitudes.json`.
+- **A62, SP's first of five** the collector (`test_w_collector_live` 5/5): a loan lapses, a named man of the counting house walks up to him in the town and speaks first; he takes it all, takes a part and comes back in three days, gives time once at a price, or is refused, and then it goes on the name as before.
+- **G059, SP's fifth** the want behind a price (`test_w_want_behind` 4/4: ten seeds, 1341 dear goods, none without a reason, none untrue): "dear for want of iron", on the board and from the keeper.
+- **A business of one's own** (`test_w_own_trade_live` 12/12): a shop on lease for 112 coppers, stocked from the pack, robbed or lost by neglect, sold again; 102 a week, 74 after rent, against 75 for an honest day. It merged with `cloud-pr-differ` in trial, PR's merchant 5/5 there.
+- **To the lead:** a shop unseen for 12 weeks is lost: is that the right limit? **To PR:** your merchant's first shop, a gift, can now be sold after four weeks for up to about 967 coppers. Is that wanted?
+- **Red without us too:** `test_town_joins_a` JA3 (he wakes at 15.2 h), also on fda238712.
+- **Next:** G067, then P80 and A49. The forge game and the search for money loops are still being built.
+
 **05:58 UTC. The lead's 00:45 ET and SP's order read.** Four parts side by side, all WIP on `cloud-w-watch`:
 | Part | Branch | State |
 |---|---|---|
