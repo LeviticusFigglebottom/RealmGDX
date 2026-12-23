@@ -324,6 +324,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"exertion": exertion,
 		"ambient_temp_c": amb,
 		"rain": rain,
+		"insulation": ValleyWeRoads.insulation_of(host, slot),      # cloud WE: his clothes keep off the cold
 		"in_water": bool(sst.get("in_water", false)),
 		"submersion": float(sst.get("submersion", 0.0)),
 		"near_hearth": near_h,

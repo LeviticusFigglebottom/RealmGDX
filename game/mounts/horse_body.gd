@@ -73,6 +73,7 @@ var gear_speed := 1.0                # lane N water: the fitted gear's speed mul
 var gear_drain := 1.0                # lane N water: the gear's multiplier on the stamina a gait costs
 var gear_turn := 1.0                 # lane N water: the gear's multiplier on how fast she turns
 var rider_speed := 1.0               # cloud SK: the rider's riding.speed_mult (ValleyMounts sets it while ridden)
+var ground_pace := 1.0               # cloud WE: the share of her pace mud or lying snow leaves her (ValleyWeRoads sets it)
 var rider_drain := 1.0               # cloud SK: the rider's riding.drain_mult on what a gait costs her
 var gait := &"halt"
 var sprint_t := 0.0
@@ -356,6 +357,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	on_road = terrain.on_road(pos.x, pos.z)
 	if want > 0.0 and on_road and comes == null:
 		want *= MountData.rf("road_bonus", 1.15)
+	if want > 0.0 and comes == null:
+		want *= ground_pace
 	if water_depth > MountData.rf("wade_m", 0.35):
 		want = clampf(want, -MountData.rf("wade_speed", 1.6), MountData.rf("wade_speed", 1.6))
 	# What lies ahead in the direction of travel: refuse it, or climb it slower.

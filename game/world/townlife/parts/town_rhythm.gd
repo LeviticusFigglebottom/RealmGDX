@@ -65,7 +65,7 @@ static func _clock() -> Dictionary:
 ## feast_name, rest_day, curfew (bool), curfew_from (hour or -1), hours {kind: {open, close[, shut]}} (only the kinds
 ## the rhythm changes; TownModel.hours_of lays them over a kind's crisis hours), bell (rung this hour or ""), bells
 ## [{id, hour, words}], watch {shift, words, posts, kinds, change}, season, day_of_year, culture}.
-static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: Array = []) -> Dictionary:
+static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: Array = [], year_shift := 0) -> Dictionary:
 	var d := doc()
 	var cid := String(town.get("culture", ""))
 	if cid == "" or _culture(cid).is_empty():
@@ -74,7 +74,7 @@ static func day_of(seed: int, town: Dictionary, day: int, hour: float, crises: A
 	var cal: Dictionary = d.get("calendar", {}) as Dictionary
 	var dpy := maxi(1, int(cal.get("days_per_year", 360)))
 	var dps := maxi(1, int(cal.get("days_per_season", 90)))
-	var doy := posmod(day, dpy) + 1
+	var doy := posmod(day + year_shift, dpy) + 1      # cloud WE: a journey begun in another season has its feasts there too
 	var si := clampi((doy - 1) / dps, 0, 3)
 	var seasons: Array = cal.get("seasons", []) as Array
 	var season := String(seasons[si]) if si < seasons.size() else ""
@@ -277,6 +277,12 @@ static func curb(h: Dictionary, from: int, until: int) -> Dictionary:
 # ------------------------------------------------------------------ TownLife's part
 
 ## The town's rhythm now (TownLife.rhythm_at): today's day_of for `sid`, cached for the hour.
+## The days the calendar's season stands off the plain count of days (time.start_season).
+static func year_shift(s: Object) -> int:
+	var ws := WeatherActs.sim_of(s)
+	return ws._season_offset * WeatherClimateSim.DAYS_PER_SEASON if ws != null else 0
+
+
 func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	if tl == null or lv == null:
 		return {}
@@ -294,7 +300,7 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 	if String(town.get("culture", "")) == "" and s != null and s.has_method(&"settlement_culture"):
 		town = town.duplicate()
 		town["culture"] = String(s.call(&"settlement_culture"))
-	_cache = day_of(seed, town, day, hour, crises)
+	_cache = day_of(seed, town, day, hour, crises, year_shift(s))
 	_cache_key = key
 	return _cache
 

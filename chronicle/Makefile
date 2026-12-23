@@ -112,3 +112,10 @@ build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/caravan_delay_test.cpp $(LIB_LOBJ) -o $@ -pthread
 caravan_delay_test: build/linux/caravan_delay_test
 .PHONY: caravan_delay_test
+
+# The host's own sky on the roads (OP_ROAD_WEATHER, §20.13): shut passes, mud, hosts in snow, save/delta (tests/road_weather.sh)
+build/linux/road_weather_test: tests/road_weather_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/road_weather_test.cpp $(LIB_LOBJ) -o $@ -pthread
+road_weather_test: build/linux/road_weather_test
+.PHONY: road_weather_test

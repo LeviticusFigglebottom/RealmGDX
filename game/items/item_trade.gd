@@ -54,7 +54,7 @@ func index() -> float:
 
 ## A relic is worth its silver and its name: what cloth fetches this week does not move it.
 func _index_for(it: ItemModel) -> float:
-	return 1.0 if GearCatalog.kind(it) == &"curio" else index()
+	return 1.0 if GearCatalog.kind(it) == &"curio" else index() * ValleyWeSeasons.worth_of(session, it)      # cloud WE: a cloak in winter
 
 
 func _record() -> Dictionary:
