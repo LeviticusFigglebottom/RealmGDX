@@ -63,3 +63,6 @@ The tool is not tried yet: if it does not run, mend it in your copy and say what
 
 ## 2026-12-23 13:24 ET, from the lead: your part ends at row 305
 GT4 has 306-343, GT6 344-381, GT8 382-419, GT5 420-457. You do 229 to 305 on **c6f5dee3def5c5e01325db1743d5dae6b21b1d26** (newer: both hands when drawing a longsword or bow), as many side by side as memory allows.
+
+## 2026-12-23 13:47 ET, from the lead: the playtest tree is FROZEN
+`claude/pc-playtest3` = **5ab9c11bf8e51514fbc8e13df64bd6e8dd5b06ce**. Go on with your rows from here on it; do not start again. New since c6f5dee3d: the first morning (kept stall or board, rooms from dusk, heavy blow, straw men, true hour), main thread priority. **GT7**, when 1-228 is through: test_first_morning, test_q6_morning_errand, test_z_opening_hour, test_z_opening_play, test_orientation_live, test_compass_goal, test_z_first_hour, test_at_ease once each on this sha. Known red: test_at_ease one crossbow row (14.9 against 14 cm).
