@@ -3617,6 +3617,16 @@
    "collections": []
   },
   {
+   "id": "ai.valley_hands",
+   "match": "ai/valley_hands.json",
+   "collections": []
+  },
+  {
+   "id": "ai.cart_share",
+   "match": "ai/cart_share.json",
+   "collections": []
+  },
+  {
    "id": "themes.theme",
    "match": "themes/*/theme.json",
    "collections": []

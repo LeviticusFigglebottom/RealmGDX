@@ -10,7 +10,7 @@ extends RefCounted
 ##                    him in the wild), with placeholder bodies when the valley draws (never headless).
 ##   interact         "[E] Speak with the toll-takers" (the kind's prompt) opens the card: the scene, the facts
 ##                    (money carried, their number, the hour), 3-5 choices with their price and risk in the hint.
-##   a choice         money (the one ledger of it), time (the Chronicle runs on: ValleyDeeds.advance_minutes), wounds,
+##   a choice         money (the one ledger of it), time (the clock runs on: ValleyOrientation.pass_minutes), wounds,
 ##                    goods, standing with the realm that holds the place (FactionLedger via
 ##                    ProgressionWorld.dispatch_deed), a deed in Belorgard's PersonStore (ValleyDeeds.record, told to
 ##                    the watch captain, the innkeeper or the priest, so the law and the town's talk answer), a
@@ -830,9 +830,7 @@ func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: D
 	# Time on the road: the Chronicle runs on.
 	var mins := int(eff.get("minutes", 0))
 	if mins > 0:
-		var dl2: Object = s.get(&"deeds")
-		if dl2 != null and dl2.has_method(&"advance_minutes"):
-			dl2.call(&"advance_minutes", mins)
+		ValleyOrientation.pass_minutes(lv, mins)          # the sky with the Chronicle (lane N: it moved the Chronicle alone)
 		out["minutes"] = mins
 	return out
 
