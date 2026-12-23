@@ -6,9 +6,9 @@ extends RefCounted
 ## the day and the bell, the same for every player and after a load; nothing of it is saved.
 ##
 ##   away(rows, seed, tick)       on a worker, before the level is built: the rows of SiteDungeonOccupants.plan less those out
-##   set_watch(best, built, ..)   on a bestiary that has just been set up: each at his place for this hour
-##   change(best, built, ..)      at a bell while a hero is in the level: who is not awake gets up and walks to his new place
-##                                (one who is out comes back with the next hero who enters; none goes while one is there)
+##   on_the_hour(best, built, ..) on a bestiary that has just been set up: each at his place for this hour; and at a bell while
+##                                a hero is in the level: who is not awake gets up and walks to his new place (one who is
+##                                out comes back with the next hero who enters; none goes while one is there)
 
 const TABLE := "dungeons/watch.json"
 const GUARD := "guard"
@@ -82,13 +82,30 @@ static func _keeps_no_day(r: Dictionary) -> bool:
 	return String(r.get("role", "")) == "boss" or bool(r.get("boss", false)) or String(r.get("moment", "")) != ""
 
 
-## `keep`: ids that keep no day here (the boss's own). Returns {role: how many}.
-static func set_watch(best: DungeonBestiary, built: Dictionary, p_seed: int, tick: int, keep: Array = []) -> Dictionary:
-	return _deal(best, built, p_seed, tick, keep, true)
+## The ids among `rows` that keep no day here (the boss and his own).
+static func keepers(rows: Array) -> Array:
+	return rows.filter(_keeps_no_day).map(func(r: Dictionary) -> String: return String(r.id))
 
 
-static func change(best: DungeonBestiary, built: Dictionary, p_seed: int, tick: int, keep: Array = []) -> Dictionary:
-	return _deal(best, built, p_seed, tick, keep, false)
+## Which watch stands for everybody in `best`: another text at every bell of anyone's rhythm.
+static func bells(best: DungeonBestiary, tick: int) -> String:
+	var seen := {}
+	for rec: Dictionary in best.occupants:
+		var rh := rhythm_of(String(rec.species))
+		if not rh.is_empty():
+			seen[String(rec.species)] = int(bell_at(rh, tick)[1])
+	return str(seen)
+
+
+## Ask as often as you like: the first time it sets the watch of the hour (each at his place), at a bell it changes it (they
+## walk there), otherwise nothing. `keep`: ids that keep no day here. Returns {role: how many} when it did something.
+static func on_the_hour(best: DungeonBestiary, built: Dictionary, p_seed: int, tick: int, keep: Array = []) -> Dictionary:
+	var now := bells(best, tick)
+	if now == best.watch_bells:
+		return {}
+	var first := best.watch_bells == ""
+	best.watch_bells = now
+	return _deal(best, built, p_seed, tick, keep, first)
 
 
 static func _deal(best: DungeonBestiary, built: Dictionary, p_seed: int, tick: int, keep: Array, at_once: bool) -> Dictionary:
