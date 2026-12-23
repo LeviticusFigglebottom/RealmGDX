@@ -170,7 +170,7 @@ The whole pack is refused when:
 One file is rejected (the rest of the pack still loads) when:
 
 - it is not valid UTF-8 JSON, is over 2 MiB, or nests deeper than 16 levels;
-- its path is not lower case, or lies in a closed folder (`config/`, `input/`, `l10n/`, `packs/`);
+- its path is not lower case, or lies in a closed folder (`config/` but for `config/presets/`, `input/`, `l10n/`, `packs/`);
 - any text in it holds a resource path (`res://`, `user://`, `uid://`, `file://`), an `[img` or `[font`
   tag, a `..` path step, or an absolute path such as `/home/...` or `C:\...`. The one exception is a font
   the game ships, written exactly as `res://fonts/<name>.ttf`.
@@ -271,6 +271,22 @@ into the journal, buys or brings the goods, and hands them in at the board for t
 3. Teach it: name it in an errand's `reward.spell`. A player who finished the errand finds it on the spell key's
    cycle, after the three spells every player has. The game's casting rules (will, rank, cell caps) apply.
 
+### 8.7 A world to begin in (a preset)
+
+`config/presets/<id>.json` in your pack stands on New Journey's page after the game's six. It is the one thing under
+`config/` a pack may bring, and only as a new file: the game's own presets stay as they are.
+
+```json
+{"format": "realm-config-preset", "schema_version": 2, "id": "burnt_moors", "label": "The Burnt Moors",
+ "inherits": "dark_age", "pitch": "One line under the name.", "overrides": {"world.climate": "warm"}}
+```
+
+`id` is the file's name. `inherits` names a preset of the game or of your pack; `overrides` lists only what differs, by
+the rules in `data/config/schema.json`. A preset that cannot be read, names a rule that does not exist, or gives a value
+that is not allowed is not offered, and the page says which and why. A pack with `"themes"` offers it under those
+settings only, and only when the default setting is one of them (the page is drawn before another is chosen).
+Keep the pack on while you play a journey begun in it: the save names the preset, and reads its rules from the pack.
+
 ## 9. Conflicts, refusals and load order in practice
 
 - Two packs that change the same row: both load, the later one (higher `priority`, then id) wins field by field,
@@ -297,6 +313,8 @@ document. The worked example is `tools/mod_lint/examples/shore_traders`: no code
 | the person | `ai/belorgard_residents.json`, `ai/belorgard_places.json` | `residents[]` (key, `speaker`, home, hours) and the `zones` they stand in |
 | a good told anew, a trade at the ring | `themes/<theme>/theme.json` `goods.items[]`, `themes/<theme>/economy/exchange.json` `offers[]` | by `id`; `when` shuts an offer until something is done |
 | work with a choice | `themes/<theme>/quests/work.json` | `works[]`: `giver` (a site), `need`, and `ends[]`, each with what it takes, gives and marks (`flags`) |
+| what a night or a place costs, a wrong and its price | `themes/<theme>/structures/world_sites.json` | `sleep.pay`, `free`, `owe`; `acts[]` (`take`: the first price the player can pay, `give`, `flags`, `unflags`) |
+| when nobody trades | `themes/<theme>/economy/exchange.json` | `closed` (`when`, `text`) |
 | what people say of it later | the same file | `mentions[]` (`when`, `text`, `bark`), `talk[]` (questions a person can be asked) |
 | the camp's feasts and small days | `themes/<theme>/cultures/<culture>.json`, `_observances.json` | `holidays.<id>.name`; with `"layer": "over_default"` a theme names only what it changes |
 

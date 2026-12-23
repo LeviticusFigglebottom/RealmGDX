@@ -21,6 +21,20 @@ pit-house, drying racks, birch stand and the outcasts' fire by the path.
 | Work, day 2 | Ukko, or Nira | racks full: the outcasts' fire is dead, "small tracks" lead north (bring them home, or leave them). Child fed: raise a roof, in the camp or out by the path |
 | After | weir, birch stand | a day's catch, rack poles (repeat); Ketu's blades at the ring once he has a tent |
 
+**Goods are the only pay** (SPEC P68, `test_camp_pay_e2e`):
+
+| In the default town | In the camp |
+|---|---|
+| wages | the clan's work is paid in hides and meat; the button says how much |
+| the inn's bed | the first night is a guest's; after that a night costs the fire something you carry (peat, fish, poles, meat or flint). One night may be owed; then the furs are shut until a basket or the like settles it |
+| rent | two hides buy a sleeping-place of your own by the fire; no night costs anything after |
+| fines | take two baskets off Ukko's racks and they are counted in the night: nobody trades with you until you lay two hides before Nira's lodge, or hang three baskets |
+| horses | **off**: there is no horse, stable or horse price in the camp |
+
+Also off, so nothing there can name or take coin: the market stalls, the default town's inn, its watch with arrest and
+fines, the assize, taxes and collectors, caravans, the counting house and the ferry, buying a house. The words for coin
+are on the sweep's list whatever the theme's own files say.
+
 What was chosen shows: other racks stand, a fire is dead or a mended tent stands, one more offer is at the ring,
 keepers' words change, and people bring it up in talk and call it across the camp.
 
