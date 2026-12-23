@@ -192,6 +192,21 @@ func _run() -> void:
 					if table.has(String(r.purpose)):
 						own += 1
 		_ok("K4:%s" % k, bad == 0 and own == all and all > 0, "30 seeds x tiers 1-6 lint clean, every room of its own levels has one of its purposes", first if bad > 0 else "%d rooms" % all)
+	# K5: no dragon below its least tier, and nobody else's draw is touched by the rule
+	var free_th: Dictionary = TH.duplicate(true)
+	(free_th.kinds.dragon_roost as Dictionary).erase("tier_min")
+	var roosts := {}                       # [tier, ruled] -> how many of 400 lava tubes are roosts
+	var other := 0
+	for tier5: int in [1, 4]:
+		for sd5 in 400:
+			var r5 := SiteDungeonRecord.from_dict({site_id = "k5", seed = 9000 + sd5, poi = "lava_tube", tier = tier5, biome = "ashlands"})
+			var ruled := SiteDungeonPlanner.choose_kind(r5, "volcanic", TH, SiteRng.new(9000 + sd5, 0x51D3))
+			var free := SiteDungeonPlanner.choose_kind(r5, "volcanic", free_th, SiteRng.new(9000 + sd5, 0x51D3))
+			roosts[[tier5, true]] = int(roosts.get([tier5, true], 0)) + int(ruled == "dragon_roost")
+			roosts[[tier5, false]] = int(roosts.get([tier5, false], 0)) + int(free == "dragon_roost")
+			other += int(ruled != free and free != "dragon_roost")
+	_ok("K5", int(roosts[[1, true]]) == 0 and int(roosts[[4, true]]) > 0 and other == 0, "no dragon at tier 1 (%d of 400 lava tubes; tier 4: %d), no other site's kind moved (%d)" % [int(roosts[[1, true]]), int(roosts[[4, true]]), other])
+	_ok("F6", int(roosts[[1, false]]) > 0, "planted: without the rule %d of 400 tier 1 lava tubes hold a dragon" % int(roosts[[1, false]]))
 	# planted faults
 	var T2: Dictionary = T.duplicate(true)
 	(T2.sizes as Dictionary).erase("delve")

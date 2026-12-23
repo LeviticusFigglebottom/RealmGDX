@@ -12,6 +12,7 @@ extends SceneTree
 ##   VJ10 back to the title out of the vault: he stands where he set out, without the relics and without their mark
 ##   VJ11 the menu's way out asks first, in the vault's own words: Esc and Stay leave him there, Leave is the title
 ##   VJ7  a second visit: the coffer stands open and empty, and gives nothing twice
+##   VJ12 the Warden: what he holds of the purse, what he gives, and beaten he stays, over the road, a save and a load
 ## Plant: `-- plant=handover` (the altar tells nobody) turns VJ3 red.
 ##   godot --headless --path game --script res://scenes/dungeon/tests/test_vault_journey.gd
 
@@ -166,6 +167,19 @@ func _run() -> void:
 	await _frames(2)
 	_ok("VJ9", hero.hp > 1.0 and relics_in(vj.ledger, 0).size() == 4 and vj.coin() == after_coin, "struck down and up again with %.0f health: %d of the four, purse %d" % [hero.hp, relics_in(vj.ledger, 0).size(), vj.coin()])
 
+	# the Warden: struck down by him a third of the purse lies on his plinth; beaten he gives it back, and more, and his seal
+	var purse0 := vj.coin()
+	var held := vj.lay_surety(VaultWardenFight.SURETY_SHARE, VaultWardenFight.SURETY_MOST_CP)
+	var purse1 := vj.coin()
+	var gave := vj.warden_done("beaten", VaultWardenFight.LEFT_BEHIND_CP)
+	var twice := vj.warden_done("beaten", VaultWardenFight.LEFT_BEHIND_CP)
+	var seals := vj.ledger.list_items(0).filter(func(it: ItemModel) -> bool: return it.base_id == "kit." + VaultJourney.SEAL)
+	_ok("VJ12", held > 0 and purse1 == purse0 - held and gave == held and twice == 0 and vj.coin() == purse0 + VaultWardenFight.LEFT_BEHIND_CP and seals.size() == 1 and vj.warden == "beaten",
+		"of %d he holds %d; beaten he gives it back and %d more; %d seal in the pack, once" % [purse0, held, VaultWardenFight.LEFT_BEHIND_CP, seals.size()])
+	vj._set_coin(after_coin)
+	for it: ItemModel in seals:
+		vj.ledger.remove_item(0, it.item_id)
+
 	vj.set("_secs", 600.0)          # ten real minutes below: eight hours of the day
 	r = launcher.travel_to_realm("valley")
 	await _frames(10)
@@ -206,6 +220,14 @@ func _run() -> void:
 	d = launcher.active_world
 	vj = d.get("vault_journey") as VaultJourney
 	altar = d.get("reliquary_bridge") as DungeonReliquaryBridge
+	d.call("mount_vault_fight", false)
+	var vfight := d.get("vault_fight") as VaultFight
+	for _i in 200:
+		if vfight.warden != null:
+			break
+		await process_frame
+	_ok("VJ12", vj.warden == "beaten" and vfight.warden != null and vfight.warden.done == "beaten" and not bool(vfight.warden.begin(0).ok),
+		"home, saved, loaded and down again: he is beaten still (%s)" % vj.warden)
 	var open := bool(altar.puzzle_engine.get_master_vault_state()["vault_unlocked"])
 	break_seals(altar)
 	await _frames(2)

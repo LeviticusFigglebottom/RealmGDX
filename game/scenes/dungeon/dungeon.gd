@@ -2250,7 +2250,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_released(&"block"):
 			_look = false
 			return
-	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
+	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact") and foe_on_him():
+		_use_door()                             # in a fight E is the way out and nothing else
+	elif _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
 		var probe_i := _walker.global_position if is_instance_valid(_walker) else Vector3.ZERO
 		if _alcove_is_closest_interactable(probe_i) and _alcove_try_interact():
 			pass
@@ -2351,6 +2353,11 @@ func _sync_interior_cut() -> void:
 		m.set_shader_parameter(&"canopy_trunk_m", hero.y - global_position.y + 0.15)
 
 
+## A foe is awake and close: nothing in the vault offers itself for use, and E uses nothing.
+func foe_on_him() -> bool:
+	return vault_fight != null and is_instance_valid(vault_fight) and vault_fight.foe_near(VaultFight.ENGAGED_M)
+
+
 func _process(delta: float) -> void:
 	_sync_interior_cut()
 	var hud_blocked := is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open() \
@@ -2361,6 +2368,8 @@ func _process(delta: float) -> void:
 	if vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open():
 		return
 	var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	if foe_on_him():
+		prompt_pos = Vector3(1.0e6, 0.0, 1.0e6)      # a fight offers no E: every prompt is out of reach until it is over
 	var alcove_priority := _alcove_is_closest_interactable(prompt_pos)
 	var reliquary_prompt := false
 	if is_instance_valid(reliquary_bridge):

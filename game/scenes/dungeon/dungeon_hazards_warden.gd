@@ -48,6 +48,14 @@ signal trap_disarmed(trap_id: String, slot_id: int, receipt: Dictionary)
 signal warden_exchange_resolved(slot_id: int, receipt: Dictionary)
 signal warden_defeated(slot_id: int, reward_record: Dictionary)
 
+## Where there is a hero with a sword (VaultFight), the duel is fought: begin(slot) -> {ok}. The card then holds only the
+## words before it. Unset (a panel shown without a hero), the card's own duel stands in.
+var live_duel := Callable()
+var live_words := Callable()             # (slot) -> {title, body, choices, prompt}: what he says on the card
+var live_choice := Callable()            # (choice id, slot): any answer on it but "live" and "leave"
+var plates_asleep := false             # he has bidden the plates in the floor be still: nobody fights him on a live trap
+var live_posed := false                # the fight draws the statue now
+
 const SCHEMA_FORMAT := "realm_dungeon_hazards_warden/1"
 const SCHEMA_VERSION := 1
 const DEFAULT_SEED := 8842884288428842
@@ -168,6 +176,7 @@ var _warden_visor_mat: StandardMaterial3D = null
 var _warden_visor_light: OmniLight3D = null
 var _warden_weapon_arm: Node3D = null
 var _warden_shield_arm: Node3D = null
+var _warden_shield: Node3D             # held, so the baker leaves it a part of its own: it falls from his arm
 var _warden_seal_ring: MeshInstance3D = null
 
 # Upright Dark-Stone UiSkin Overlay handles (`CanvasLayer`)
@@ -777,6 +786,8 @@ func check_step_hazards(world_pos: Vector3, slot_id: int = 0) -> Dictionary:
 	if not _slot_profiles.has(sid):
 		register_slot(sid)
 
+	if plates_asleep:
+		return {"ok": true, "triggered": false, "reason": "asleep"}
 	for tid: String in TRAP_ORDER:
 		var tpos: Vector3 = _trap_positions[tid]
 		var dx := world_pos.x - tpos.x
@@ -1047,6 +1058,33 @@ func get_warden_duel_state(slot_id: int = -1) -> Dictionary:
 static func _stroke_words(arc: String) -> String:
 	return String({"HIGH": "the overhead blow", "LEFT": "the cut from the left", "RIGHT": "the cut from the right", "THRUST": "the thrust",
 		"UNBLOCKABLE_HEAVY": "the great sweep"}.get(arc, "the blow"))
+
+
+## The fight with the sword has ended (VaultWardenFight): "victory", "defeat" or "retreated". A victory gives the seal
+## by the same record the card's duel gave it by, so saves read the same.
+func record_live_duel(sid: int, status: String, turns: int) -> void:
+	if not _warden_duels.has(sid):
+		register_slot(sid)
+	var duel: Dictionary = _warden_duels[sid]
+	duel["status"] = status
+	duel["turn_index"] = turns
+	var prof: Dictionary = _slot_profiles[sid]
+	if status == "victory":
+		prof["iron_seal_awarded"] = true
+		prof["warden_victories"] = int(prof["warden_victories"]) + 1
+		prof["last_receipt_text"] = "The warden goes down on one knee and holds out his iron seal. The vault is yours."
+		duel["last_summary"] = prof["last_receipt_text"]
+		warden_defeated.emit(sid, {"seal_id": "wardens_iron_seal", "label": "Warden's Iron Seal", "slot_id": sid,
+			"valor_pence": IRON_SEAL_VALOR_PENCE, "turns": turns, "perfect_parries": int(duel.get("perfect_parries", 0)), "lit_braziers": get_lit_brazier_count()})
+	_sync_warden_visual(sid)
+
+
+func set_plates_asleep(on: bool) -> void:
+	if plates_asleep == on:
+		return
+	plates_asleep = on
+	for tid: String in TRAP_ORDER:
+		_sync_trap_visual(tid)
 
 
 func _choose_next_warden_arc(slot_id: int, turn_idx: int) -> String:
@@ -1465,7 +1503,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 		prompt_words = ("Look at the %s · made safe" if tst == "disarmed" else "Disarm the %s") % String(tr["label"]).to_lower()
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
-		prompt_words = "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
+		prompt_words = String((live_words.call(active_slot_id) as Dictionary).get("prompt", "")) if live_words.is_valid() else "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
 	_prompt_label.text = "[%s] %s" % [key_hint, prompt_words]
 	_prompt_panel.visible = not host_prompt
 	return true
@@ -2097,6 +2135,7 @@ func _build_vault_warden(world_pos: Vector3) -> void:
 	_add_box(_warden_shield_arm, "ArmL", Vector3(0.16, 0.44, 0.16), Vector3(0.0, -0.22, 0.08), iron_dark)
 	var shield_p := Node3D.new()
 	shield_p.name = "TowerShield"
+	_warden_shield = shield_p
 	shield_p.position = Vector3(-0.12, -0.34, 0.24)
 	shield_p.rotation.y = deg_to_rad(-22.0)
 	_warden_shield_arm.add_child(shield_p)
@@ -2132,7 +2171,7 @@ func _build_vault_warden(world_pos: Vector3) -> void:
 	_warden_seal_ring = MeshInstance3D.new()
 	_warden_seal_ring.name = "WardenIronSealHalo"
 	_warden_seal_ring.mesh = seal_mesh
-	_warden_seal_ring.position = Vector3(0.0, 2.46, 0.0)
+	_warden_seal_ring.position = Vector3(0.0, 3.12, 0.0)      # clear of his crest: he is 2.6 m and stands on the plinth
 	_warden_seal_ring.material_override = _mat_glow(Color("#4ae8a4"), 1.6)
 	_warden_seal_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_warden_seal_ring.visible = false
@@ -2179,6 +2218,9 @@ func _sync_trap_visual(trap_id: String) -> void:
 	if not _trap_nodes.has(trap_id) or not _traps.has(trap_id):
 		return
 	var st := String((_traps[trap_id] as Dictionary).get("state", "armed"))
+	var asleep := plates_asleep and st != "disarmed"
+	if asleep:
+		st = "disarmed"                     # down flush and its darts drawn in, but without the light of one made safe
 	var tn: Dictionary = _trap_nodes[trap_id]
 	var plate: Node3D = tn["plate"] as Node3D
 	var smat: StandardMaterial3D = tn["status_mat"] as StandardMaterial3D
@@ -2190,7 +2232,7 @@ func _sync_trap_visual(trap_id: String) -> void:
 		if st == "disarmed":
 			smat.albedo_color = Color("#72f0b4")
 			smat.emission = Color("#34d88c")
-			smat.emission_energy_multiplier = 1.15
+			smat.emission_energy_multiplier = 0.0 if asleep else 1.15
 		elif st == "triggered":
 			smat.albedo_color = Color("#ffe086")
 			smat.emission = Color("#ff9828")
@@ -2205,7 +2247,7 @@ func _sync_trap_visual(trap_id: String) -> void:
 	if is_instance_valid(flt):
 		if st == "disarmed":
 			flt.light_color = Color("#4ae89e")
-			flt.light_energy = 0.45
+			flt.light_energy = 0.0 if asleep else 0.45
 		elif st == "triggered":
 			flt.light_color = Color("#ffaa38")
 			flt.light_energy = 2.2
@@ -2247,7 +2289,7 @@ func _sync_warden_visual(slot_id: int) -> void:
 			_warden_visor_light.light_color = Color("#66ccff")
 			_warden_visor_light.light_energy = 1.75
 
-	if is_instance_valid(_warden_weapon_arm):
+	if is_instance_valid(_warden_weapon_arm) and not live_posed:
 		if status == "victory":
 			_warden_weapon_arm.rotation_degrees = Vector3(24.0, 0.0, -8.0)
 		elif staggered:
@@ -2263,7 +2305,7 @@ func _sync_warden_visual(slot_id: int) -> void:
 		else:
 			_warden_weapon_arm.rotation_degrees = Vector3(18.0, 0.0, 0.0)
 
-	if is_instance_valid(_warden_shield_arm):
+	if is_instance_valid(_warden_shield_arm) and not live_posed:
 		if status == "victory":
 			_warden_shield_arm.rotation_degrees = Vector3(14.0, 16.0, 10.0)
 		elif staggered:
@@ -2272,7 +2314,7 @@ func _sync_warden_visual(slot_id: int) -> void:
 			_warden_shield_arm.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 
 	if is_instance_valid(_warden_seal_ring):
-		_warden_seal_ring.visible = seal_ok
+		_warden_seal_ring.visible = seal_ok and not live_posed
 
 
 func step_visuals(delta: float) -> void:
@@ -2330,11 +2372,11 @@ func step_visuals(delta: float) -> void:
 				fl.light_energy = 0.75 + 2.2 * (float(tr["flash_timer_s"]) / 0.75)
 
 	# 3. Vault Warden subtle breathing sway & floating Iron Seal halo
-	if is_instance_valid(_warden_body_pivot):
+	if is_instance_valid(_warden_body_pivot) and not live_posed:
 		_warden_body_pivot.position.y = 0.26 + 0.012 * sin(t * 2.2)
 	if is_instance_valid(_warden_seal_ring) and _warden_seal_ring.visible:
 		_warden_seal_ring.rotation.y = t * 0.85
-		_warden_seal_ring.position.y = 2.46 + 0.03 * sin(t * 2.9)
+		_warden_seal_ring.position.y = 3.12 + 0.03 * sin(t * 2.9)
 
 
 # ==============================================================================
@@ -2950,6 +2992,9 @@ func _present_card(prof: Dictionary) -> void:
 			{"k": "It has fired", "v": VoiceWords.count(int(tr.get("times_triggered", 0)), "time")}]
 		spec["choices"] = [{"id": "look", "text": "Look it over", "hint": "Find the catch before you touch it"}, {"id": "undo", "text": "Work at the catch", "hint": "Slowly", "enabled": not safe},
 			{"id": "salvage", "text": "Take the workings", "hint": "Good bronze, once it is safe", "enabled": safe and not taken}]
+	elif live_duel.is_valid():
+		spec.merge(live_words.call(active_slot_id) as Dictionary, true)
+		last = ""
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
 		var status := String(duel.get("status", "active"))
@@ -2984,7 +3029,18 @@ func _on_card_choice(id: String) -> void:
 		"undo": action_trap_disarm_step(active_trap_id, active_slot_id)
 		"salvage": action_trap_salvage(active_trap_id, active_slot_id)
 		"again": action_warden_reset_sparring(active_slot_id)
-		_: action_warden_duel_move(id, active_slot_id)
+		"leave": close_panel()
+		"live":
+			var sid := active_slot_id
+			close_panel()
+			live_duel.call(sid)
+		_:
+			if live_choice.is_valid() and active_panel_mode == "warden":
+				live_choice.call(id, active_slot_id)
+				if is_panel_open:
+					_refresh_overlay_ui()
+			else:
+				action_warden_duel_move(id, active_slot_id)
 
 
 # ==============================================================================

@@ -40,7 +40,7 @@ CAP_INTS = ["room_things", "room_goods_stacks", "room_goods_count", "site_unique
             "boss_cp_max", "boss_goods_stacks", "ceiling_hoard_cp", "ceiling_hoard_things", "ceiling_hoard_uniques",
             "ceiling_goods_count", "ceiling_site_cp", "keepsake_reward_max"]
 SECTIONS = [("uniques", "unique"), ("relics", "relic"), ("keepsakes", "keepsake"), ("lore", "lore"),
-            ("tools", "tool"), ("charts", "chart"), ("sets", "set")]
+            ("tools", "tool"), ("charts", "chart"), ("sets", "set"), ("trophies", "trophy")]
 
 
 def _load(path):

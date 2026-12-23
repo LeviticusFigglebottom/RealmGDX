@@ -269,12 +269,27 @@ func _spawn_hero() -> void:
 	_choose_weapon()
 	_fit_for_tier()
 	out.weapon = _arch()
+	_tune()
+	fight = DungeonFight.new(self)
+
+
+## The weapon in his hand sets his pace, his dodge and his parry, by the rule a player has (LivingValley, VaultFight).
+func _tune() -> void:
 	var fam := SceneGear.family_of(loadout)
 	if fam != &"":
 		hero.family = fam
 		hero.fsm.family = fam
-	CombatProfiles.bind(hero.fsm, _arch(), StringName(String(wcfg.get("profile", "tp"))))
-	fight = DungeonFight.new(self)
+	CombatProfiles.bind(hero.fsm, _key(), StringName(fight_profile(pslot)))
+	hero.parry_judge = func() -> bool: return hero._block_t <= _parry_s()
+
+
+func _key() -> String:
+	return CombatProfiles.held_key(_arch(), String(loadout.get_active_moveset().get("weapon_id", "")))
+
+
+## How long a fresh guard of his parries: the player's own window (it was CombatRules.parry_window, which no player has).
+func _parry_s() -> float:
+	return CombatProfiles.parry_window_sec(_key(), fight_profile(pslot), hero.stance)
 
 
 func _teardown() -> void:
@@ -1406,7 +1421,7 @@ func _fight() -> void:
 	var cap := t + float(pace.get("fight_cap_s", 240.0))
 	var wcfg: Dictionary = cfg.get("weapon", {})
 	var reach := float(CombatProfiles.resolve(_arch(), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
-	var pw := CombatRules.parry_window(hero.family, hero.stance)
+	var pw := _parry_s()
 	_last_exchange = t
 	var verbose := OS.get_environment("REALM_BOTS_VERBOSE") == "1"
 	var n_it := 0
@@ -1498,6 +1513,8 @@ func _incoming(foes: Array, pw: float) -> String:
 			continue
 		var id := String(row.id)
 		var left := float(row.windup_sec) * (1.0 - float(row.windup_frac))
+		if _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false)):
+			_answer.erase(id)                      # the stroke has turned into another: he reads it anew, or does not
 		if not _answer.has(id):
 			var read := R.chance(float(skill.get("read_tell", 0.5)))
 			var how := "block"
@@ -1509,13 +1526,13 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit}
+			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false))}
 		var a: Dictionary = _answer[id]
 		if not bool(a.read):
 			continue
 		_threat_s = minf(_threat_s, left)
 		var dt := float(pace.get("fight_dt", 0.05))
-		var lead := pw * 0.6 + dt if String(a.how) == "parry" else (0.2 + dt if String(a.how) == "dodge" else 0.45)
+		var lead := pw * 0.6 + dt if String(a.how) == "parry" else (minf(0.2, hero.fsm.iframes_sec() * 0.8) + dt if String(a.how) == "dodge" else 0.45)
 		if left <= lead + float(a.jit) and left < left_min:
 			left_min = left
 			soonest = id

@@ -1812,6 +1812,17 @@
    "collections": []
   },
   {
+   "id": "monsters.remains",
+   "match": "monsters/remains.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "monsters.species",
    "match": "monsters/species.json",
    "collections": [

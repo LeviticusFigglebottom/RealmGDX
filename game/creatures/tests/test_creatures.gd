@@ -70,7 +70,7 @@ func _species(id: String) -> void:
 		var key := CreatureLibrary.key_of(id, outfits)
 		# A monster's mesh carries every look's own pieces (a band's hoods, helms and weapons), one draw for them all.
 		var monster := spec.has("stature")
-		_ok("BUILD", "%s builds" % key, tris > 60 and tris < (4200 if monster else 3000) and cm.size <= (448 if monster else 384) and mo.clip_list.size() <= CreatureLibrary.MAX_CLIPS and not mo.clip_list.is_empty(),
+		_ok("BUILD", "%s builds" % key, tris > 60 and tris < ((24000 if bool(spec.get("grand", false)) else (14000 if cm.is_fine() else 4200)) if monster else 3000) and cm.size <= ((896 if bool(spec.get("grand", false)) else 448) if monster else 384) and mo.clip_list.size() <= CreatureLibrary.MAX_CLIPS and not mo.clip_list.is_empty(),
 			"%d triangles, %d bones, atlas %d, %d clips, %.2f m high" % [tris, cm.bones.size(), cm.size, mo.clip_list.size(), cm.bounds().end.y])
 		_mirror(key, cm, spec)
 		_tack(key, cm, spec)
@@ -209,6 +209,16 @@ func _plant(id: String, m: CreatureMotion) -> void:
 		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.03, "short by %.1f mm" % (short * 1000.0))
 
 
+## How high a point is drawn: smooth skin bends between two bones, as creature_body.gdshaderinc does it with CUSTOM0.
+static func _drawn_y(m: CreatureMotion, p: Vector3, bone: int, cu: PackedFloat32Array, v: int) -> float:
+	var y := (m.xf[bone] * p).y
+	if cu.is_empty():
+		return y
+	var to := cu[v * 4 + 3]
+	var share := fposmod(to + 0.0005, 1.0) / 0.96
+	return lerpf(y, (m.xf[int(to + 0.0005)] * (p + Vector3(cu[v * 4], cu[v * 4 + 1], cu[v * 4 + 2]))).y, share) if share > 0.01 else y
+
+
 ## Every vertex but the legs', in every clip done on the ground (a bat's are not), against the ground at 0. Legs are left
 ## out: a toe rolls under as it leaves the ground, and a beast that lies down has its legs folded beneath it.
 func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
@@ -217,6 +227,7 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var arr: Array = CreatureMesh.new(spec).arrays({})
 	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var cu: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0] if arr[Mesh.ARRAY_CUSTOM0] != null else PackedFloat32Array()
 	var deep: Array[String] = []
 	var worst := 0.0
 	# A monster (it states its `stature`): what its fist holds may touch the ground, a hem may lie on it, a big one presses
@@ -249,10 +260,10 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 			m.solve()
 			for v in vs.size():
 				if aloft and c.name == "dead" and i >= from and not held.has(v) and not worn.has(v):
-					touch = minf(touch, (m.xf[bi[v * 4]] * vs[v]).y)
+					touch = minf(touch, _drawn_y(m, vs[v], bi[v * 4], cu, v))
 				if m.leg_bone[bi[v * 4]] == 1 or held.has(v) or (monster and (m.names[bi[v * 4]].begins_with("sway") or m.names[bi[v * 4]].ends_with("bone"))):
 					continue
-				var y := (m.xf[bi[v * 4]] * vs[v]).y + (crush if lies and worn.has(v) else 0.0)
+				var y := _drawn_y(m, vs[v], bi[v * 4], cu, v) + (crush if lies and worn.has(v) else 0.0)
 				if y < lo:
 					lo = y
 					at = bi[v * 4]
@@ -324,7 +335,23 @@ func _baked() -> void:
 				stale.append(key)
 			else:
 				n += 1
+	_ok("BAKED", "no number too long to be read back alike by every build", _long_numbers().is_empty(), "%s (tools/creatures/tidy.py rounds them)" % str(_long_numbers()))
 	_ok("BAKED", "every creature is baked from its present data", stale.is_empty(), "%d baked, stale %s (run tools/creatures/bake_creatures.gd)" % [n, stale])
+
+
+## Files of data/creatures with a number of more than five decimals: read a last digit apart on another system, such a one
+## calls a good bake stale there (shard_wraith, 2026-12-22).
+func _long_numbers() -> Array:
+	var rx := RegEx.create_from_string("(?<![\\w#\".])-?\\d+\\.\\d{6,}")
+	var bad: Array = []
+	for sub: String in ["creatures", "creatures/outfits"]:
+		var dir := DataRoot.dir().path_join(sub)
+		for f: String in DirAccess.get_files_at(dir):
+			if f.ends_with(".json"):
+				var m := rx.search(FileAccess.get_file_as_string(dir.path_join(f)))
+				if m != null:
+					bad.append("%s %s" % [f, m.get_string()])
+	return bad
 
 
 func _names() -> void:
@@ -384,7 +411,7 @@ static func _held_vertices(spec: Dictionary, parts: Dictionary) -> Dictionary:
 	var out := {}
 	var at := 0
 	for st in CreatureMesh.new(spec).strips:
-		var n := ((st["a"] as PackedVector3Array).size() - 1) * 4 * (2 if bool(st["two"]) else 1)
+		var n := CreatureMesh.vertices_of(st)
 		if parts.has(st["part"]) or parts.has(CreatureSpec.other(String(st["part"]))):
 			for i in n:
 				out[at + i] = true

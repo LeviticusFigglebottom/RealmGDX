@@ -20,6 +20,7 @@ const WAIT_MS := 300000
 
 var fails := 0
 var passes := 0
+var hero: RigActor = null
 var _tmp_dirs: Array[String] = []
 
 
@@ -39,8 +40,12 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## He does not fight back here and the levels' foes are awake: on a slow machine they had him down (and out at the mouth)
+## before he stood at the point. These tests prove what the key does there, not that he lives: he is kept whole.
 func _frames(n: int) -> void:
 	for _i in n:
+		if hero != null and hero.vitals != null:
+			hero.vitals.hp = hero.vitals.max_hp
 		await physics_frame
 
 
@@ -59,7 +64,7 @@ func _enter(lv: LivingValley, vw: ValleyWorld, e: Dictionary) -> bool:
 	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
-		await physics_frame
+		await _frames(1)
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
@@ -127,6 +132,7 @@ func _run() -> void:
 		return
 	vw.arrival_timeout_s = 280.0
 	var sess: ValleySession = lv.session
+	hero = lv.player_actor
 	var ps_slot := lv.local_slot
 	var led: ItemLedger = sess.m9_world.item_ledger
 	var save := SiteDungeonSave.of(sess)
@@ -262,6 +268,8 @@ func _run() -> void:
 	var pr := SiteLootBook.promises(save, ps_slot)
 	var prom: Dictionary = pr.get(kid, {})
 	print("     out %s in %s level %d want level %d room %s point '%s' nearest '%s' used %s" % [out_ok, in2, int(sd.state(kslot).level), int(keep.level), keep.room, kpid, kl.get("nearest", "?"), kl.get("used", "?")])
+	if not bool(kl.get("used", false)):
+		print("     not used: he is at %s, hp %.0f, in a dungeon %s, last beaten: %s" % [lv.player_actor.global_position, lv.player_actor.vitals.hp, lv._in_dungeon, str(lv.last_defeat).left(300)])
 	print("     toast: " + " ".join(PackedStringArray((kl.loot as Dictionary).get("lines", []))))
 	_ok(out_ok and in2 and on1 and kid != "" and led.get_item(ps_slot, kitem) != null and String(prom.get("state", "")) == "open" and String(prom.get("name", "")) != "",
 		"DL5 out by the mouth, into slot %d, down its stair: %s found; %s is promised it in the save" % [kslot, cat.row("keepsakes", kid).get("name", kid), prom.get("name", "?")])

@@ -9,14 +9,17 @@ extends Node
 ## Home (FlagonDoor.after_world_ready): `come_home(host, road)` puts purse, pack, mark and hours into the valley.
 ## Per player slot; no RNG.
 
-const MARK := "vault"                         # session.journey[MARK]: {"taken": true}; saved with the valley
+const MARK := "vault"                         # session.journey[MARK]: {taken, warden, surety_cp}; saved with the valley
 const MINUTES_PER_SECOND := 0.8               # 30 real minutes are a day (AtmosphereRig's default)
 const SAINT := "Saint Aldric"
+const SEAL := "wardens_iron_seal"
 
 var scene: Node3D = null
 var slot := 0
 var taken := false                            # what the saint kept has been carried off, now or on an earlier visit
 var took_now := false
+var warden := ""                               # what became of the Warden: "" he keeps his watch, "beaten", "relieved"
+var surety_cp := 0                            # what he holds of the traveller's purse, from a fight lost to him
 var coin_in := 0
 var ledger_in := {}
 var ledger: ItemLedger = null
@@ -34,7 +37,7 @@ static func pack_for(session: Object, p_slot: int) -> Dictionary:
 		return {}
 	var j: Dictionary = session.get("journey") if session.get("journey") is Dictionary else {}
 	var mark: Dictionary = j.get(MARK, {}) if j.get(MARK) is Dictionary else {}
-	return {"purse": purse, "taken": bool(mark.get("taken", false))}
+	return {"purse": purse, "taken": bool(mark.get("taken", false)), "warden": String(mark.get("warden", "")), "surety_cp": int(mark.get("surety_cp", 0))}
 
 
 ## The valley as he comes home: his purse and pack as they are now, the vault's mark, and the hours gone.
@@ -44,8 +47,12 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 	var res := {}
 	if road.get("purse_out") is Dictionary and not (road["purse_out"] as Dictionary).is_empty():
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
-		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
-			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+		var mark := mark_of(road)
+		if session.get("journey") is Dictionary:
+			if mark.is_empty():
+				(session.get("journey") as Dictionary).erase(MARK)
+			else:
+				(session.get("journey") as Dictionary)[MARK] = mark
 	var gone := int(road.get("minutes", 0))
 	if gone > 0:
 		res["clock"] = FlagonDoor.of(host).pass_time(int(road.get("left_minute", -1)), gone)
@@ -53,6 +60,18 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 	if host.has_method(&"request_valley_autosave"):
 		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Home from the Sunken Vault", true)
 	return res
+
+
+## What is kept of a visit: only what is so. {} when he left everything as it was.
+static func mark_of(road: Dictionary) -> Dictionary:
+	var out := {}
+	if bool(road.get("taken", false)):
+		out["taken"] = true
+	if String(road.get("warden", "")) != "":
+		out["warden"] = String(road["warden"])
+	if int(road.get("surety_cp", 0)) > 0:
+		out["surety_cp"] = int(road["surety_cp"])
+	return out
 
 
 static func _say_the_hour(host: Node, minute: int, gone: int) -> void:
@@ -77,6 +96,8 @@ static func mount(p_scene: Node3D, road: Dictionary, p_ledger: ItemLedger, p_slo
 func _take_in(road: Dictionary) -> void:
 	var purse: Dictionary = road.get("purse", {}) if road.get("purse") is Dictionary else {}
 	taken = bool(road.get("taken", false))
+	warden = String(road.get("warden", ""))
+	surety_cp = int(road.get("surety_cp", 0))
 	if ledger == null:
 		return
 	if purse.get("ledger") is Dictionary and not (purse["ledger"] as Dictionary).is_empty():
@@ -162,6 +183,39 @@ static func relics(data: CraftingData) -> Array[ItemModel]:
 		it.record_event("found", 0, it.crafted_year, 0, "", "The Sunken Vault", String(GearCatalog.thing_row(String(row["item_id"])).get("story", "")))
 		out.append(it)
 	return out
+
+
+## The Warden has struck him down: a part of the purse is laid on the plinth. Returns what he took.
+func lay_surety(share: float, most: int) -> int:
+	var c := mini(floori(coin() * share), most - surety_cp)
+	if c <= 0:
+		return 0
+	_set_coin(coin() - c)
+	_purse_seen = -1
+	surety_cp += c
+	return c
+
+
+## The Warden is done with his watch: "beaten" or "relieved". The seal goes into the pack, what he held of the purse comes
+## back with `more` on top of it. Once in a journey. Returns what he gave back of the traveller's own.
+func warden_done(how: String, more: int) -> int:
+	if warden != "":
+		return 0
+	warden = how
+	var back := surety_cp
+	surety_cp = 0
+	_set_coin(coin() + back + more)
+	_purse_seen = -1
+	if ledger != null and ledger.is_slot_active(slot):
+		var it := GearMaker.make(ledger.data, SEAL, {"seed": 1, "person": 0, "salt": 9, "place": "the Sunken Vault", "wealth": "middling"})
+		if it == null:
+			push_error("VaultJourney: items.json does not know %s" % SEAL)
+		else:
+			it.record_event("found", 0, it.crafted_year, 0, "", "The Sunken Vault", String(GearCatalog.thing_row(SEAL).get("story", "")))
+			var r := ledger.add_item(slot, it)
+			if not bool(r.get("ok", false)):
+				push_error("VaultJourney: the seal did not come into the pack: %s" % String(r.get("error", "")))
+	return back
 
 
 ## One health and one purse. The panels' own fighter carries the hero's health; what the Warden takes from him there, the
