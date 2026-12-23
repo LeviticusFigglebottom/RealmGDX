@@ -1,4 +1,4 @@
-# Result 1223_113221_dungeons-batch3c (part, 1 to come, 12:21 UTC, by GT8)
+# Result 1223_113221_dungeons-batch3c (final, 12:42 UTC, by GT8)
 - branch: claude/pc-one-batch3@31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -15,6 +15,7 @@
 | test_shipped_cache_fresh | 0 | 160 | 0 | 1 |
 | test_stealth_gather_integrated | 0 | 3 | 0 | 0 |
 | test_voxel_threads | 0 | 1 | 0 | 0 |
+| test_walk_smooth | 124 | 1501 | 0 | 0 |
 | test_wildlife_ecology_integrated | 0 | 2 | 0 | 1 |
 
 **test_biome_fauna** (rc=0, 103 s)
@@ -80,6 +81,14 @@ SUMMARY: 31/31 PASS, 0 FAIL (1204 ms)
 
 **test_voxel_threads** (rc=0, 1 s)
 ```
+```
+
+**test_walk_smooth** (rc=124, 1501 s)
+```
+  [FAIL] hamlet@30 rows -- no measurement came back: Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [FAIL] hamlet@60 rows -- no measurement came back: Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [FAIL] hamlet@144 rows -- no measurement came back: Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+== test_walk_smooth: 434 passed, 3 failed ==
 ```
 
 **test_wildlife_ecology_integrated** (rc=0, 2 s)
