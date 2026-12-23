@@ -1,8 +1,10 @@
-# Result 1223_022205_weapons-breath (part, 02:57 UTC)
+# Result 1223_022205_weapons-breath (part, 03:01 UTC)
 - branch: claude/fix-defeat-breath @ 2fbc6d7b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
-B. `arm=staff bandages=4 still=1`; `with` = 2fbc6d7b, `without` = its parent a62d002e, driver of 2c4da24d in both:
+Part A is GT3's (its own answer). **Part B is stopped and measures nothing, by the lane's word (025743): the driver stood nine seconds after every fall and so slept through the whole breath.** It is replaced by 1223_025743_weapons-breath3. What had run stands below for the record only.
+
+B (void). `arm=staff bandages=4 still=1`; `with` = 2fbc6d7b, `without` = its parent a62d002e, driver of 2c4da24d in both:
 
 | run | downs | by whom | alive at the end | seconds below | bandages, food |
 |---|---|---|---|---|---|

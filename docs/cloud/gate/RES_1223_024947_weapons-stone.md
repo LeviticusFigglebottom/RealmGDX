@@ -1,22 +1,11 @@
-# Result 1223_024947_weapons-stone (part, 03:00 UTC)
+# Result 1223_024947_weapons-stone (final)
 - branch: claude/fix-barrow-stone @ d32fce20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 1 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
-**On seed 11, the bots' seed, NS1 is RED: 35 places so far where the leader never strikes him.** It is awake, 2.6 to 3.2 m off on the far side of the bier, stands still 14 to 19 s of the 20, its way has one point (its own cell), in "stalk" or "idle". From most of them the staff's aim ends on something solid, not on its body.
+**On seed 11, the bots' seed, NS1 is RED: at 37 of 61 places the leader never strikes him within 20 s.** In all of them it is awake, 2.4 to 5.8 m off, has not begun one blow, has stood still for 14 to 19 s, and its way has one point, its own cell. It says "stalk" in most and "idle" in the rest; the staff's aim ends on its body at about a quarter of the places, on something solid at the others (`on body` in each line).
 
-**On seed 42, as the test is written, NS1 is GREEN, though the request expects it red.** 66 places tried round the bier, none of them safe from the leader. Exit 0, SCRIPT ERROR 0, `--fixed-fps 60`, d32fce20 in its own checkout, nothing mended.
-- **It runs on seed 42; the bots of 014358 and 020701 played seed 11,** and the hero's room lies elsewhere there: here the leader's post is cell (159, 24, 239), there (138, 24, 622). So the place where staff1 stood, (8180.2, 1.5, 10.4), is not beside this bier. GT4 runs a scratch copy with `valley_seed = 11` too; its lines come below.
-
-Whole output:
-```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-  [PASS] [NS0] the leader at the hoard, and the bier
-  bier (8178.5, 1.5, -12.875), stone (8178.531, 2.75, -13.71875), chest (8180.656, 1.8125, -11.96875), leader at home (159.0, 24.0, 239.0) = (8180.438, 1.5, -7.0625)
-  [PASS] [NS1] 66 places tried round the bier; it never struck him at 0: 
-BARROW_NOWHERE_SAFE_SUMMARY: passed=2 failed=0
-WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
-```
+**On seed 42, as the test is written, NS1 is GREEN, though the request expects it red:** 66 places, none safe. `--fixed-fps 60`, d32fce20 in its own checkout, SCRIPT ERROR 0, nothing mended.
+- **It runs on seed 42; the bots of 014358 and 020701 played seed 11,** and the hero's room lies elsewhere there: here the leader's post is cell (159, 24, 239), there (138, 24, 622). So the place where staff1 stood, (8180.2, 1.5, 10.4), is not beside this bier. The test wants seed 11, or both.
 
 Whole output, scratch copy with `valley_seed = 11`:
 ```
@@ -58,10 +47,31 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   SAFE (8178.25, 1.5, 8.63) cell (124.0, 24.0, 490.0): leader (8178.38, 1.5, 14.44) cell (126.0, 24.0, 583.0) 5.8 m off, idle awake true, blows 0 | wall true, clear false, room for him true, near nodes 9600 and 9089, way 1 points ends (126.0, 24.0, 583.0), still 15.0 s | aims at (8178.3, 2.0, 12.1) on body false, touch false
   SAFE (8179.81, 1.5, 8.94) cell (149.0, 24.0, 495.0): leader (8179.63, 1.5, 14.38) cell (146.0, 24.0, 582.0) 5.4 m off, stalk awake true, blows 0 | wall false, clear false, room for him true, near nodes 9524 and 8925, way 1 points ends (146.0, 24.0, 582.0), still 18.5 s | aims at (8179.6, 2.2, 14.4) on body true, touch false
   SAFE (8181.19, 1.5, 9.809999) cell (171.0, 24.0, 509.0): leader (8179.63, 1.5, 14.38) cell (146.0, 24.0, 582.0) 4.8 m off, stalk awake true, blows 0 | wall false, clear false, room for him true, near nodes 9524 and 8896, way 1 points ends (146.0, 24.0, 582.0), still 18.8 s | aims at (8179.7, 2.7, 14.2) on body true, touch false
+  SAFE (8182.06, 1.5, 11.19) cell (185.0, 24.0, 531.0): leader (8179.63, 1.5, 14.38) cell (146.0, 24.0, 582.0) 4.0 m off, stalk awake true, blows 0 | wall false, clear false, room for him true, near nodes 9524 and 8934, way 1 points ends (146.0, 24.0, 582.0), still 18.7 s | aims at (8179.8, 2.5, 14.1) on body true, touch false
+  SAFE (8180.19, 1.5, 10.38) cell (155.0, 24.0, 518.0): leader (8179.63, 1.5, 14.38) cell (146.0, 24.0, 582.0) 4.0 m off, stalk awake true, blows 0 | wall false, clear false, room for him true, near nodes 9524 and 9096, way 1 points ends (146.0, 24.0, 582.0), still 18.8 s | aims at (8178.9, 2.0, 19.2) on body false, touch false
+  [FAIL] [NS1] 61 places tried round the bier; it never struck him at 37: (8177.4, 1.6, 11.9), (8177.7, 1.5, 11.6), (8178.2, 1.5, 11.5), (8178.7, 1.5, 11.6), (8179.1, 1.6, 11.9), (8177.1, 1.5, 11.5), (8177.6, 1.5, 11.2), (8178.2, 1.5, 11.1), (8178.9, 1.5, 11.2), (8179.4, 1.5, 11.6), (8176.7, 1.5, 11.2), (8177.5, 1.5, 10.9), (8178.2, 1.5, 10.7), (8179.0, 1.5, 10.9), (8179.7, 1.5, 11.3), (8180.1, 1.5, 12.0), (8176.4, 1.5, 10.9), (8177.3, 1.5, 10.4), (8178.2, 1.5, 10.2), (8179.2, 1.5, 10.4), (8180.0, 1.5, 11.0), (8180.6, 1.5, 11.8), (8175.1, 1.5, 11.4), (8175.9, 1.5, 10.4), (8177.0, 1.5, 9.7), (8178.2, 1.5, 9.5), (8179.5, 1.5, 9.7), (8180.6, 1.5, 10.4), (8181.2, 1.5, 11.5), (8174.3, 1.5, 11.2), (8175.3, 1.5, 9.8), (8176.7, 1.5, 8.900001), (8178.2, 1.5, 8.6), (8179.8, 1.5, 8.900001), (8181.2, 1.5, 9.8), (8182.1, 1.5, 11.2), (8180.2, 1.5, 10.4)
+BARROW_NOWHERE_SAFE_SUMMARY: passed=1 failed=1
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+Whole output as it is (seed 42):
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] [NS0] the leader at the hoard, and the bier
+  bier (8178.5, 1.5, -12.875), stone (8178.531, 2.75, -13.71875), chest (8180.656, 1.8125, -11.96875), leader at home (159.0, 24.0, 239.0) = (8180.438, 1.5, -7.0625)
+  [PASS] [NS1] 66 places tried round the bier; it never struck him at 0: 
+BARROW_NOWHERE_SAFE_SUMMARY: passed=2 failed=0
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | test_barrow_nowhere_safe | PASS | 115 | 2.3 |  |
+| test_barrow_nowhere_safe_seed_11 | **FAIL** (exit 1) | 220 | 2.4 |  |
 
-To come: test_barrow_nowhere_safe_seed_11
+```
+test_barrow_nowhere_safe_seed_11
+  [FAIL] [NS1] 61 places tried round the bier; it never struck him at 37: (8177.4, 1.6, 11.9), (8177.7, 1.5, 11.6), (8178.2, 1.5, 11.5), (8178.7, 1.5, 11.6), (8179.1, 1.6, 11.9), (8177.1, 1.5, 11.5), (8177.6, 1.5, 11.2), (8178.2, 1.5, 11.1), (8178.9, 1.5, 11.2), (8179.4, 1.5, 11.6), (8176.7, 1.5, 11.2), (8177.5, 1.5, 10.9), (8178.2, 1.5, 10.7), (8179.0, 1.5, 10.9), (8179.7, 1.5, 11.3), (8180.1, 1.5, 12.0), (8176.4, 1.5, 10.9), (8177.3, 1.5, 10.4), (8178.2, 1.5, 10.2), (8179.2, 1.5, 10.4), (8180.0, 1.5, 11.0), (8180.6, 1.5, 11.8), (8175.1, 1.5, 11.4), (8175.9, 1.5, 10.4), (8177.0, 1.5, 9.7), (8178.2, 1.5, 9.5), (8179.5, 1.5, 9.7), (8180.6, 1.5, 10.4), (8181.2, 1.5, 11.5), (8174.3, 1.5, 11.2), (
+```
