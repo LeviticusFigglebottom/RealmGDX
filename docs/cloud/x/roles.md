@@ -7,8 +7,9 @@ The branch holds `claude/cloud-x-join` 6932c0b3b (all of X, `claude/one` 5db69a5
 
 **Proved**
 - After the join, on 14bca0919 or later: `test_every_script_loads`, `test_life_wanted` 9/9, `test_valley_mounts` 112/112.
-- `test_life_law_country`: on the commit before 6d6aedb99 every check to LC8 was green but LC4b (new: the keepers and a wanted man), where the price of a dear
-  stall was compared wrongly and the shops asked less than half as much again. 6d6aedb99 mends both. Its run is the first thing to look at.
+- `test_life_law_country` 14/14 on 6d6aedb99, LC4b (the keepers and a wanted man, with its planted fault) among them.
+- The gate's second ten, on 6d6aedb99: Gwyniford (hearthfolk, town, seed 9) whole; Yrumund (fjordfolk, village, seed 9) all but the lock-up, where no theft was charged
+  (few people about). The test now waits the hour in which a robbed keeper counts the till; to be run again.
 - Before the join, about 6b2c1a0cd: law_country 13/13, home_country 11/11, and the gate's first ten places, one of each people, every service used
   (seeds 5, 6 and 7 whole, seed 8 `settlement_hamlet_1`); the planted fault is caught by name.
 
@@ -26,8 +27,8 @@ reds of the first run did not come back in any of the three; their cause was not
 PC should look at snow at a biome's border and at far ground. `test_town_every_house` was killed for memory twice.
 
 **Next three steps**
-1. `test_life_law_country` green on 6d6aedb99 or later.
-2. The gate's second ten: `GATE_BOOTS` of part 2 in `test_town_services_gate.gd`, one place a run with `GATE_ONLY=settlement_hamlet_1` (then `_2`, `_3`; of seed 12 only
+1. Seed 9 `settlement_hamlet_2` again, then
+2. the rest of the gate's second ten: `GATE_BOOTS` of part 2 in `test_town_services_gate.gd`, one place a run with `GATE_ONLY=settlement_hamlet_1` (then `_2`, `_3`; of seed 12 only
    `_1`). Print the table. Parts 3 and 4 are the last twenty.
 3. `test_life_home_country`, `test_life_law` and the settlement tests on the joined tree.
 

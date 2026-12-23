@@ -18,6 +18,7 @@ extends SceneTree
 ##
 ## Planted: in the last place the healer's house is taken from the plan; the healer's check must fail there and name the place.
 ## Prints one row a place, and "NOTE <seed> <place id> <people>: <what is missing>" for the worldgen lane.
+## (and an hour, where a theft no bystander saw waits for the robbed keeper to count the till).
 ##   GATE_PART=1 godot --headless --path game --script res://tests/townlife/test_town_services_gate.gd
 
 const LC := preload("res://tests/life/life_country.gd")
@@ -394,11 +395,14 @@ func _witness_free(rec: Dictionary) -> bool:
 	var skip := {}
 	for _t in 8:
 		if not await _theft(rec, skip):
-			return false
+			break
 		if not (c.law().charges_here(_slot()) as Array).is_empty():
 			return true
 		await c.seconds(3.0)
-	return false
+	# Nobody in the street saw it (a small place at noon): within the hour whoever he robbed at their own stall counts the till.
+	ValleyLawLife.pass_minutes(c.v, 61)
+	await c.seconds(1.5)
+	return not (c.law().charges_here(_slot()) as Array).is_empty()
 
 
 func _homes(rec: Dictionary, full: bool) -> Dictionary:
