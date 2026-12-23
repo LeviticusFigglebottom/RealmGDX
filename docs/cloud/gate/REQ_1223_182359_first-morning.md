@@ -1,0 +1,5 @@
+# Request 1223_182359_first-morning
+- lane: first-morning
+- branch: claude/prod-ui-first-morning
+- commit: 2077447b61ad1c7cf9e154cc0916f30e84674a19
+- suites: test_first_morning test_q6_morning_errand test_z_opening_hour test_compass_goal test_map_truth test_player_words test_martas_room test_flagon_night_counts test_orientation_card_moves_on test_orientation_live test_z_first_hour test_z_audit2 test_z_leftovers test_z_one_on_the_way test_pad_first_hour test_w_dear_morning test_journey_experiences test_first_look test_l10n_string_table test_l10n_runtime_leak_audit every_script_loads
