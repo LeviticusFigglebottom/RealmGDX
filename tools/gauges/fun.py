@@ -315,6 +315,12 @@ def table(js):
     rows.append(["not play: helped, minutes; times"] + [f"{j.secs['helped'] / 60:.1f}; {len(j.of('helped'))}" for j in js])
     rows.append(["on foot by keys, km; speed m/s"] + [f"{j.metres['walking'] / 1000:.1f}; {j.metres['walking'] / max(1, j.secs['walking']):.1f}" for j in js])
     rows.append(["script errors; run complete"] + [f"{j.end['errors'] if j.end else '?'}; {'yes' if j.end else 'NO'}" for j in js])
+    if len(js) > 1:
+        names.append("least to most")
+        for r in rows:
+            cells = [[float(x) for x in re.findall(r"\d+\.?\d*", c)] for c in r[1:]]
+            few = [c for c in cells if c]                      # "never" is said, not counted
+            r.append("; ".join(f"{min(c[i] for c in few):g} to {max(c[i] for c in few):g}" for i in range(min(map(len, few)))) + (f"; never {len(cells) - len(few)}" if len(few) < len(cells) else "") if few else "never")
     out = ["| | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
     return "\n".join(out + ["| " + " | ".join(r) + " |" for r in rows])
 
@@ -380,14 +386,18 @@ def play(who, preset, seed, days, out, plant="", max_s=5400, fps=60):
 
 
 def self_test(out):
-    """The same twelve minutes three times: clean, with a notice that repeats, with a stretch in which nothing is offered."""
+    """The same twelve minutes three times: clean, with a notice that repeats, with a stretch in which nothing is offered.
+
+    The clean run must not name what is planted in the others. It may name a notice the game itself repeats: on 022f03905
+    "The notice is yours. It is written in your journal." comes five times in ten minutes, which is a finding, not a slip.
+    """
     want = {"": None, "repeat": "the same notice", "empty": "nothing new for"}
     ok = True
     for plant, words in want.items():
         j = Journey(play("goal", "old_empire", 11, 1, out, plant, max_s=700))
         named = [f for f in j.faults() if (words or "") in f]
         if plant == "":
-            good = j.began and j.end is not None and not [f for f in j.faults() if want["repeat"] in f or want["empty"] in f]
+            good = j.began and j.end is not None and not [f for f in j.faults() if "planted crier" in f or want["empty"] in f]
         else:
             good = j.end is not None and any("planted crier" in f for f in named) if plant == "repeat" else j.end is not None and bool(named)
         ok &= good
