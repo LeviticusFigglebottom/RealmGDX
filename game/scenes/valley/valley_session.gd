@@ -2484,6 +2484,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
+	ValleyVillains.apply_market(self, settlement_id)   # cloud PR: a guild master who has bought up a trade
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
 

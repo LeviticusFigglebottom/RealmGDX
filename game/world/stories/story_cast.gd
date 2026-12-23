@@ -51,6 +51,7 @@ const PERSON_RULES := {
 	"realm_ruler": {"special": "ruler"},
 	"realm_heir": {"special": "heir"},
 	"claimant": {"special": "claimant"},
+	"trade_master": {"special": "trade_master"},
 	"enemy_ruler": {"special": "enemy_ruler"},
 	"enemy_captain": {"special": "enemy_captain"},
 	"army_captain": {"special": "army_captain"},
@@ -226,6 +227,9 @@ static func cast_person(snap: Dictionary, rule: String, taken: Dictionary) -> Di
 			return _person_entry(notable(snap, p), rule) if not taken.has(p) else {}
 		"heir":
 			var p := int(rrow.get("heir", 0))
+			return _person_entry(notable(snap, p), rule) if not taken.has(p) else {}
+		"trade_master":      # the villain who buys up the town's trade (VillainRoll), so that story and wanted post name one man
+			var p := int(snap.get("trade_master", 0))
 			return _person_entry(notable(snap, p), rule) if not taken.has(p) else {}
 		"claimant":
 			var p := int(rrow.get("crisis_claimant", 0))
