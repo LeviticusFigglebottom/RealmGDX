@@ -24,6 +24,14 @@ Press E at a house's door by its hours. The card has the house's own shelf, and 
 The wait key works anywhere. With full needs the well on a town's square gives clean water.
 The fever's sentences take the home town's name and its healer's from the world's records.
 
+## Counted: 42 generated towns of ten peoples (`test_n_roles_count`)
+
+Fourteen hamlets, villages and towns each, in 14 worlds. None lacks a healer, a meal, a bed, a table, a barrel or a buyer.
+Who does it: healer: temple 15, apothecary 11, hospital 8, alchemist 1, and in 7 hamlets only the taverner; meal and bed: inn 28, in all
+14 hamlets the tavern (a bench, not an inn's bed); table and barrel: tavern 42; buyer: general shop 42. 19 squares have no well
+(the test names them); a well is no duty of anybody yet. Worldgen's duty list (`prod-worldgen-duty`) gives villages an apothecary
+or a hospital of their own; the kinds here are the same, so nothing has to change when it comes in.
+
 ## What is bounded
 
 One promise at a time, one gap between wishes, eight rounds and 100 copper a night and one paid set a night, all towns together.

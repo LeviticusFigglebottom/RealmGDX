@@ -91,6 +91,8 @@ func _run() -> void:
 			var h := TownDuties.house_in(t["houses"], duty)
 			by[h.get("kind", "NOBODY")] = int(by.get(h.get("kind", "NOBODY"), 0)) + 1
 		print("    %s: %s" % [duty, str(by)])
+	var makeshift := towns.filter(func(t: Dictionary) -> bool: return not String(TownDuties.house_in(t["houses"], "healer").get("kind", "")) in ["hospital", "apothecary", "alchemist", "temple"])
+	print("    no healer of its own, a neighbour of another trade does it: %d of %d: %s" % [makeshift.size(), towns.size(), ", ".join(PackedStringArray(makeshift.map(func(t2: Dictionary) -> String: return String(t2["name"]))))])
 	var dry := towns.filter(func(t: Dictionary) -> bool: return int(t["wells"]) == 0).map(func(t2: Dictionary) -> String: return String(t2["name"]))
 	print("    no well on the square: %d of %d: %s" % [dry.size(), towns.size(), ", ".join(PackedStringArray(dry))])
 	for duty2: String in DUTIES:
