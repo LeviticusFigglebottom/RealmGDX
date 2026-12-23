@@ -2,6 +2,8 @@
 - branch: claude/prod-ui-compass-one @ 1565df36; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 16 pass, 2 red; SCRIPT ERROR 0
 
+**Final on 1565df36: 16 of 18 green, test_ten_screens_host among them (red on 832dc3fa). Red: test_map_truth, one row, new and seen by the player (the page does not say where he stands), and test_overhaul_p1_ui_detox, one old row.**
+
 **test_overhaul_p1_ui_detox 19 of 20: old, not this branch's.** "Vitals auto-fade cleanly (calm=0.75 -> combat=1.00 -> calm=0.75)": red with the same line on the base 6fe9ba0c (GT8, 1223_152642_look-map).
 
 **test_map_truth 19 of 20, and this one is new and the player sees it: the opened map does not say where he stands.** MT1 "it says first where he stands": the words are right ("Belorgard. 20 paces west of The Smithy."), but **the label `WhereYouStand` is not on the page at all** (a copy of the test that looks for it finds no such label ten frames after the key).
