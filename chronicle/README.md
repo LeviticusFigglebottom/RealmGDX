@@ -117,6 +117,12 @@ mismatch; `spikes/chronicle_view/hash_check.gd` + `tests/compare_dll.sh`). The e
 - tax at the collector (`tests/tax.sh`, `tests/tax_test.cpp`, SIM_CONTRACT §20.10): `OP_P_TAX` paid cp reach the
   treasury as cp / `politics.tax_cp_per_coin` coin, a refusal raises the town's unrest and lowers the officers'
   opinion of the refuser, rejections (300 + code), staged knobs neutral, save/load and `DLT2` round trips;
+- roads up for a small realm (`tests/rise.sh`, `tests/rise_test.cpp`, `politics.model=living` only): classic politics
+  never forms a league, claim or union; `OP_LEAGUE` binds the members (`TK_LEAGUE`, `EK_ALLIANCE_CALL` naming the
+  threat and caused by its war), survives save/load, takes a third member and disbands; a capture's momentum
+  (treasury share, legitimacy, a breakaway's claim, spent at peace); claims and unions by marriage (`EK_INHERITANCE`
+  caused by the succession and the pact); an able ruler's wider court; rich towns' hired swords; leagues and their
+  wars in a 300-year living world, each with its why() chain;
 - live caravan hazards (`tests/caravan_delay.sh`, `tests/caravan_delay_test.cpp`, §20.11): no player = every chunk but
   `KNOB` unchanged at any `economy.caravan_*` value; with a player, weather / war / road hold-ups move arrivals by
   whole days and caravans land no earlier, road raids name a town, threads 1 = 6, save/load and delta mid-hazard, a

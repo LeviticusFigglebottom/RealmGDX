@@ -392,6 +392,42 @@
             1.8,
             13.9
           ]
+        ],
+        "quarrel": [
+          [
+            -4.0,
+            -4.0
+          ],
+          [
+            -2.8,
+            -4.0
+          ],
+          [
+            4.0,
+            3.6
+          ],
+          [
+            5.2,
+            3.6
+          ]
+        ],
+        "quarrel_face": [
+          [
+            -2.8,
+            -4.0
+          ],
+          [
+            -4.0,
+            -4.0
+          ],
+          [
+            5.2,
+            3.6
+          ],
+          [
+            4.0,
+            3.6
+          ]
         ]
       },
       "seats": [
@@ -573,6 +609,32 @@
           [
             -9.4,
             5.6
+          ]
+        ],
+        "queue": [
+          [
+            -6.3,
+            6.1
+          ],
+          [
+            -7.0,
+            6.8
+          ],
+          [
+            -7.8,
+            7.5
+          ],
+          [
+            -8.5,
+            8.2
+          ],
+          [
+            -9.2,
+            8.9
+          ],
+          [
+            -9.9,
+            9.6
           ]
         ]
       },
@@ -1078,6 +1140,29 @@
     "fishing": {
       "anchor": "rod",
       "pose": "idle_look"
+    },
+    "queuing": {
+      "anchor": "queue",
+      "face": "door",
+      "pose": "idle_look",
+      "doc": "town_acts (famine, hunger): a line out from the granary door, each facing it"
+    },
+    "quarrelling": {
+      "anchor": "quarrel",
+      "face": "quarrel_face",
+      "pose": "talk",
+      "doc": "town_acts (famine, hunger): two pairs on the square west and south-east of the cross, each facing the other"
+    },
+    "fire_watch": {
+      "anchor": "ruin",
+      "pose": "idle_look",
+      "doc": "town_acts (fire): the crowd before the burning home (the plan's `lot`), in rows facing its door (ValleyResidents._begin)"
+    },
+    "rebuilding": {
+      "anchor": "ruin",
+      "pose": "carry",
+      "prop": "sack",
+      "doc": "town_acts (ruins): carrying at the burned home (the plan's `lot`) until it is rebuilt"
     }
   }
 }

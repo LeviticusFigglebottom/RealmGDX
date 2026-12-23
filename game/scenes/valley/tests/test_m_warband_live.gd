@@ -203,8 +203,14 @@ func _gate_hire(sc: LivingValley, wb: ValleyWarBand, slot: int) -> void:
 	var cp: CompanionParty = sc.session.progression.companion_party
 	if not cp.has_slot(slot):
 		cp.register_slot(slot)
+	# Audit 1 item 7: in the walked valley a companion is taken on in person once their terms are met (CompanionParty.
+	# recruit_gate, set by ValleyCompanionLife; proven by tests/life/test_fix_companions.gd). This gate is about the
+	# band's muster, so the two are taken on by the model's own command with the gate lifted for the two calls.
+	var gate := cp.recruit_gate
+	cp.recruit_gate = Callable()
 	cp.recruit_companion(slot, "comp_alden")
 	cp.recruit_companion(slot, "comp_bram")
+	cp.recruit_gate = gate
 	var mu := wb.muster_companions(slot)
 	var names: Array = []
 	for m: Dictionary in b.living(slot):

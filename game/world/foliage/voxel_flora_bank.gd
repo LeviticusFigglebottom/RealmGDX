@@ -41,6 +41,13 @@ const FAR_SUFFIX := "@far"      # trees also get a 1/4 m mesh for regions far fr
 ## clearance (30 voxels) is a real 2.55 m and the hero walks under every bough.
 const TREE_SCALE := 1.36
 const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "thicket", "rocks", "deadfall"]
+## Shrubs a bolt, an arrow or a thrown weapon flies through: their boxes are far wider than their leaves. They still
+## stop bodies and the lens. Such boxes hang on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for
+## a shot goes on past such a body.
+const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket"]
+## Of these only the wood stops a shot: their old boxes stay for bodies and the lens, and narrow ones inside them take the shot.
+const SHOTS_MEET_WOOD: Array[String] = ["deadfall", "apple_wild"]
+const SHOTS_PASS := &"shots_pass"
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
 const FINE_SPECS := {
@@ -114,6 +121,7 @@ func finish(mat: Material) -> void:
 		arrays[_names[i]] = res[0]
 		if String(_names[i]) in SOLID:
 			boxes[_names[i]] = Fine.boxes(res[0], String(_names[i]) in TREES) if res.size() > 2 else boxes_of(res[0], 5)
+			boxes[_names[i]] = for_shots(_names[i], res[0], boxes[_names[i]], res.size() > 2)
 		meshes[_names[i]] = Kit.to_mesh(res[0], mat)
 		if res.size() > 1:
 			voxels[_names[i]] = res[1]
@@ -424,6 +432,24 @@ func _build_variant(vname: String) -> Array:
 					list.append(z - c)
 					list.append(id)
 	return [arr, list]
+
+
+## Whether a box of boxes_for() lets a shot through.
+static func lets_through(bx: Array) -> bool:
+	return bx.size() > 2 and bool(bx[2])
+
+
+## The boxes `bl` of a plant, each with a third entry where shots are told apart: true, a shot flies through; false, wood added for
+## shots alone, inside the others (Fine.wood_boxes).
+static func for_shots(v: String, arr: Array, bl: Array, fine: bool) -> Array:
+	var wood: Array = Fine.wood_boxes(v, arr, bl) if fine and v in SHOTS_MEET_WOOD else []
+	if not v in SHOTS_FLY_THROUGH and wood.is_empty():
+		return bl
+	var out: Array = []
+	for bx: Array in bl:
+		out.append([bx[0], bx[1], true])
+	out.append_array(wood)
+	return out
 
 
 ## Collision boxes of a mesh: its triangles are binned into quarter-metre slices, each slice's footprint is one

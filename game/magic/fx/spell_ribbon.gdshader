@@ -9,6 +9,7 @@ uniform float t = 0.0;
 uniform float life = -1.0;
 uniform float spent_t = -1.0;
 uniform vec3 aim = vec3(0.0, 0.0, 1.0);
+uniform vec3 seen_from = vec3(0.0);     // where the staff's head stands, from the shot's true start: drawn from there, on the true line within JOIN metres
 uniform vec3 up_n = vec3(0.0, 1.0, 0.0);
 uniform float flight = 0.01;
 uniform float radius = 1.0;
@@ -23,6 +24,12 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat
 varying float v_v;
 varying float v_age;
 varying float v_seed;
+
+const float JOIN = 1.8;
+vec3 on_line(float k) {
+	float left = max(1.0 - length(aim) * k / (min(JOIN, length(aim) * 0.8) + 0.001), 0.0);
+	return aim * k + seen_from * left * left;
+}
 
 float h1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
 vec3 h3(float n) { return vec3(h1(n), h1(n + 17.3), h1(n + 41.9)) - 0.5; }
@@ -42,7 +49,7 @@ vec3 curve(float v, vec4 r, float id) {
 	float tick = floor(t * 18.0 + r.w);
 	vec3 p;
 	if (mode == 0) {
-		p = aim * v;
+		p = on_line(v);
 		if (kind == 0) {
 			float amp = 0.16 + 0.035 * len;
 			vec3 main = (jag(v, tick * 3.0, 9.0) + 0.4 * jag(v, tick * 5.0 + 9.0, 27.0)) * amp * smoothstep(0.0, 0.12, v) * (1.0 - smoothstep(0.93, 1.0, v));
@@ -50,7 +57,7 @@ vec3 curve(float v, vec4 r, float id) {
 				p += main;
 			} else {                              // a fork: leaves the main stroke somewhere and dies away from it
 				float v0 = 0.12 + 0.7 * r.y;
-				vec3 at = aim * v0 + (jag(v0, tick * 3.0, 9.0) + 0.4 * jag(v0, tick * 5.0 + 9.0, 27.0)) * amp;
+				vec3 at = on_line(v0) + (jag(v0, tick * 3.0, 9.0) + 0.4 * jag(v0, tick * 5.0 + 9.0, 27.0)) * amp;
 				vec3 d = normalize(dir + (side * cos(a) + over * sin(a)) * 0.9);
 				p = at + d * v * len * (0.16 + 0.2 * r.z) + jag(v, tick * 7.0 + id * 13.0, 7.0) * 0.16;
 			}
@@ -238,7 +245,7 @@ void fragment() {
 	} else {
 		float band = 0.5 + 0.5 * sin(v_v * 90.0 + UV.x * 6.28 + v_seed);
 		ALBEDO = mix(c2, c1, band * 0.6 + 0.25 * v_v) * 0.9;
-		EMISSION = c0 * pow(v_v, 5.0) * 0.8 + c1 * fres * 0.35;      // the tips glow a sick green
+		EMISSION = c0 * pow(clamp(v_v, 0.0, 1.0), 5.0) * 0.8 + c1 * fres * 0.35;      // the tips glow a sick green
 		ROUGHNESS = 0.45;
 	}
 }

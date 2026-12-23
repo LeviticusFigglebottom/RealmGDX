@@ -1,0 +1,5404 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "barrow",
+ "programme": {
+  "built_for": "a clan's chieftain and his house, laid under a mound with their gifts and guards",
+  "rooms": [
+   {
+    "purpose": "forecourt",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "entry_passage",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "pyre_chamber",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "offering_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "processional",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "hall"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "burial_chamber",
+    "count": [
+     1,
+     8
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "burial_niche",
+    "count": [
+     0,
+     8
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "ancestor_shelf",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "grave_goods",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "collapsed_niche",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "warden_tomb",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "seal_wheel",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "antechamber",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room",
+     "hall"
+    ]
+   },
+   {
+    "purpose": "grave_hoard",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "hidden_cist",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "deeper_passage",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "ship_burial",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "horse_burial",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "chieftain_tomb",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "entry_passage",
+    "forecourt"
+   ],
+   [
+    "pyre_chamber",
+    "forecourt"
+   ],
+   [
+    "offering_hall",
+    "forecourt"
+   ],
+   [
+    "antechamber",
+    "chieftain_tomb"
+   ],
+   [
+    "grave_goods",
+    "chieftain_tomb"
+   ],
+   [
+    "burial_chamber",
+    "processional"
+   ],
+   [
+    "warden_tomb",
+    "processional"
+   ],
+   [
+    "horse_burial",
+    "chieftain_tomb"
+   ]
+  ],
+  "far": [
+   [
+    "forecourt",
+    "chieftain_tomb"
+   ],
+   [
+    "hidden_cist",
+    "forecourt"
+   ],
+   [
+    "grave_hoard",
+    "forecourt"
+   ],
+   [
+    "pyre_chamber",
+    "grave_goods"
+   ]
+  ],
+  "reuse": {
+   "restless_dead": {
+    "burial_chamber": "risen_chamber",
+    "chieftain_tomb": "barrow_king_court",
+    "processional": "dead_march"
+   },
+   "grave_robbers": {
+    "forecourt": "dig_camp",
+    "grave_goods": "loot_sorting",
+    "burial_chamber": "opened_graves"
+   },
+   "cult": {
+    "offering_hall": "rite_hall",
+    "chieftain_tomb": "altar_of_the_rite"
+   }
+  }
+ },
+ "props": {
+  "grave_goods": {
+   "size": [
+    1.6,
+    1.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "burial_ship": {
+   "size": [
+    3.2,
+    10.0,
+    1.8
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "horse_bones": {
+   "size": [
+    1.2,
+    2.4,
+    0.3
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "standing_stone": {
+   "size": [
+    1.0,
+    0.8,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "stone_cist": {
+   "size": [
+    1.0,
+    2.0,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "pyre_bed": {
+   "size": [
+    2.6,
+    2.0,
+    0.9
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": true
+  }
+ },
+ "blueprints": [
+  {
+   "id": "barrow_forecourt",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "forecourt"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "daylight",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.08,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.92,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.2
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.8
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.35
+    ],
+    [
+     0.7,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.15
+     ],
+     "kind": "behind_stone"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.35,
+      0.08
+     ],
+     "kind": "offering"
+    },
+    {
+     "at": [
+      0.65,
+      0.08
+     ],
+     "kind": "offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "kind": "relief"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.35
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.35
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.35
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         1.0,
+         0.35
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kerbed",
+     "weight": 3
+    },
+    {
+     "id": "cairned",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.35
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    {
+     "id": "stone_avenue",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "standing_stone"
+      },
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "standing_stone"
+      }
+     ]
+    }
+   ],
+   "doc": "The forecourt before the mound: a kerb of standing stones (round both sides once the court is wide), carved door-stones flanking the passage, bowls for the last gifts."
+  },
+  {
+   "id": "barrow_passage",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "entry_passage",
+    "deeper_passage"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     7
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.7,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.98,
+      0.15
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.7,
+      1.0
+     ],
+     [
+      0.7,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.7,
+     0.85
+    ],
+    [
+     0.7,
+     0.15
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.05
+     ],
+     "kind": "niche"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.75,
+      0.5
+     ],
+     "kind": "offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "kind": "relief"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "offering_bowl"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "lintelled",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "timber_frame"
+      }
+     ]
+    }
+   ],
+   "doc": "The passage into (or down through) the mound: a stepped floor along one wall, the procession of the dead carved on the other."
+  },
+  {
+   "id": "barrow_processional",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "processional",
+    "antechamber"
+   ],
+   "roles": [
+    "hall",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.8,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "offering_bowl"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.15,
+      0.03
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.85,
+      0.03
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.2
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.8
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.1
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.08,
+      0.27
+     ],
+     "kind": "behind_stone"
+    },
+    {
+     "at": [
+      0.92,
+      0.73
+     ],
+     "kind": "behind_stone"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.95
+     ],
+     "kind": "offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "kind": "relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "kind": "relief"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.27,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.27,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.27,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.27,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "fallen_stone",
+     "weight": 1,
+     "remove": [
+      "standing_stone"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    {
+     "id": "bowl_lined",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "offering_bowl"
+      },
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "offering_bowl"
+      }
+     ]
+    }
+   ],
+   "doc": "The processional way through the mound: paired stones (both flanks once it is wide), the carved procession on both walls, chambers opening off the flanks."
+  },
+  {
+   "id": "barrow_burial_chamber",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "burial_chamber",
+    "burial_niche"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "sarcophagus"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "sarcophagus"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "sarcophagus"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "sarcophagus"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "candles"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.7,
+      0.03
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.15
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.06,
+      0.85
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "sarcophagus_lid"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "grave_goods"
+    },
+    {
+     "at": [
+      0.12,
+      0.15
+     ],
+     "kind": "sarcophagus"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "relief"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.8,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "sarcophagi",
+     "weight": 2
+    },
+    {
+     "id": "cists",
+     "weight": 2,
+     "remove": [
+      "sarcophagus"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.15
+       ],
+       "facing": "n",
+       "anchor": "wall:w",
+       "prop": "stone_cist"
+      },
+      {
+       "at": [
+        0.0,
+        0.85
+       ],
+       "facing": "n",
+       "anchor": "wall:w",
+       "prop": "stone_cist"
+      },
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "n",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "stone_cist"
+      }
+     ]
+    },
+    {
+     "id": "bone_strewn",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      },
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "bone_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "A burial chamber off the passage: the dead of one house laid along the walls (both sides once the chamber is wide), their gifts at the far end."
+  },
+  {
+   "id": "barrow_ancestor_shelf",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "ancestor_shelf",
+    "burial_niche"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "niche_wall"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "niche_wall"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "niche_wall"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "niche_wall"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bone_shelf"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bone_shelf"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.8,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.8,
+      0.97
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "niche"
+    },
+    {
+     "at": [
+      0.2,
+      0.08
+     ],
+     "kind": "skull_shelf"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "names"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "slab_on_floor",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "n",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "The ancestors' shelves: skulls of the remembered dead in niches down both walls, the oldest on the far shelves."
+  },
+  {
+   "id": "barrow_grave_goods",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "grave_goods"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.65,
+      0.03
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.06
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.92,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.08
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.15,
+      0.1
+     ],
+     "kind": "grave_goods"
+    },
+    {
+     "at": [
+      0.85,
+      0.1
+     ],
+     "kind": "grave_goods"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "banner"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.15,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.15,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "grave_goods",
+       "chest"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.15,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "untouched",
+     "weight": 2
+    },
+    {
+     "id": "picked_over",
+     "weight": 2,
+     "remove": [
+      "chest"
+     ],
+     "add": [
+      {
+       "at": [
+        0.3,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "sack_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The room of gifts sent with the dead: weapons, chests and heaped goods against the walls, a war-shirt on its stand once the room is wide."
+  },
+  {
+   "id": "barrow_offering_hall",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "offering_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.2,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "altar"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "plinth"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "plinth"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.03
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.8,
+      0.03
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "altar"
+    },
+    {
+     "at": [
+      0.35,
+      0.06
+     ],
+     "kind": "offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "kind": "relief"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.4
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.4
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.4
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.4
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "offering_bowl"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "stone_ringed",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "standing_stone"
+      },
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "standing_stone"
+      }
+     ]
+    }
+   ],
+   "doc": "The offering hall where the living came at the turn of the year: fire bowls, gift bowls, the reliefs of the feast, the stone table once the hall is wide."
+  },
+  {
+   "id": "barrow_pyre_chamber",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "pyre_chamber"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.15,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.87,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "pyre_bed"
+    },
+    {
+     "at": [
+      0.22,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.6,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "basin"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "stone_cist"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.22,
+      0.05
+     ],
+     "kind": "embers",
+     "h": 0.8
+    },
+    {
+     "at": [
+      0.02,
+      0.7
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.22,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "smoke_shadow"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.22,
+      0.12
+     ],
+     "kind": "ash"
+    },
+    {
+     "at": [
+      0.9,
+      0.75
+     ],
+     "kind": "cist"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "soot_line"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.45
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.45
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.45
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         1.0,
+         0.45
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "cold",
+     "weight": 1,
+     "remove": [
+      "pyre_bed"
+     ],
+     "add": [
+      {
+       "at": [
+        0.88,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 10.5,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The pyre chamber near the forecourt, where the dead were burned before their ash went into the cists: an ember bowl by the door-wall; the pyre bed in the corner and the cists once the chamber is wide; soot to the roof."
+  },
+  {
+   "id": "barrow_collapsed_niche",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "collapsed_niche"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     7,
+     10
+    ],
+    "h": [
+     3,
+     4
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.4,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
+    },
+    {
+     "at": [
+      0.0,
+      0.72
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "root_mass"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "collapsed_beam"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bones_named"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.4,
+      0.1
+     ],
+     "kind": "light_through_roots",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.55,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.15
+     ],
+     "kind": "under_earth"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.6,
+      0.45
+     ],
+     "kind": "under_rubble"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.85,
+      0.05
+     ],
+     "kind": "bones"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "bones_named"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "offering_bowl"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "crawl",
+     "weight": 1,
+     "remove": [
+      "collapsed_beam"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "A niche the mound pressed in: roots through the roof, a fallen lintel, a hand of bone under the earth."
+  },
+  {
+   "id": "barrow_grave_hoard",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "grave_hoard",
+    "hidden_cist"
+   ],
+   "roles": [
+    "reward",
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     7,
+     10
+    ],
+    "h": [
+     3,
+     4
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stone_cist"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.03
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cist"
+    },
+    {
+     "at": [
+      0.15,
+      0.15
+     ],
+     "kind": "chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "loose_slab"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "root_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "offering_bowl"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "hoard",
+     "weight": 2
+    },
+    {
+     "id": "lone_cist",
+     "weight": 1,
+     "remove": [
+      "chest"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "The hoard laid apart from the dead, or a cist sealed in the mound's side with one more body and its gold."
+  },
+  {
+   "id": "barrow_warden_tomb",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "warden_tomb"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "prop": "sarcophagus"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "candles"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.35,
+      0.03
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.8,
+      0.05
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.12
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.15,
+      0.08
+     ],
+     "kind": "sarcophagus"
+    },
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "weapon_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "inscription"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.2
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.2
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.2
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.2
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "armed_guard",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "armour_stand"
+      },
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "armour_stand"
+      }
+     ]
+    }
+   ],
+   "doc": "The warden's tomb: the chieftain's sworn guard lies in the corner by the way to his lord, the key to the inner seal on his breast; his stone likeness stands watch once the room is wide."
+  },
+  {
+   "id": "barrow_seal_wheel",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "seal_wheel"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.2,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "seal_stone"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.97,
+      0.75
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.03
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.08,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "kind": "lever_ledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "wheel_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.8,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "two_wheels",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.2
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "seal_stone"
+      }
+     ]
+    }
+   ],
+   "doc": "The seal room: a carved stone wheel in the far wall, rolled by its counterweight (in its corner once the room is wide) when the right lever is pulled."
+  },
+  {
+   "id": "barrow_chieftain_tomb",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "chieftain_tomb"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.22,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.22,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "prop": "sarcophagus"
+    },
+    {
+     "at": [
+      0.06,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.0,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.78,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.0,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.34,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.66,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 14.5,
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 14.5,
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.0,
+      0.92
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.92
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 14.5,
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.88,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.34,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.66,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.22,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.22,
+      0.04
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.04,
+      0.75
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.08
+     ],
+     "kind": "behind_statue"
+    },
+    {
+     "at": [
+      0.9,
+      0.08
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.22,
+      0.08
+     ],
+     "kind": "tomb"
+    },
+    {
+     "at": [
+      0.08,
+      0.25
+     ],
+     "kind": "grave_goods"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "inscription"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 14.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 14.5,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 14.5,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "ring_of_stones",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 14.5,
+       "prop": "standing_stone"
+      },
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 14.5,
+       "prop": "standing_stone"
+      }
+     ]
+    }
+   ],
+   "doc": "The chieftain's tomb at the head of the mound: his coffin on a dais against the far wall between braziers, his gifts down the walls, his stone guards once the tomb is wide."
+  },
+  {
+   "id": "barrow_ship_burial",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "ship_burial"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.25,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "collapsed_beam"
+    },
+    {
+     "at": [
+      0.19,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.81,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.04,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.96,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.04,
+      0.03
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.96,
+      0.03
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.19,
+      0.06
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.15
+     ],
+     "kind": "behind_hull"
+    },
+    {
+     "at": [
+      0.85,
+      0.15
+     ],
+     "kind": "behind_hull"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "ship_hold"
+    },
+    {
+     "at": [
+      0.19,
+      0.08
+     ],
+     "kind": "grave_goods"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "prow_carving"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "whole",
+     "weight": 2
+    },
+    {
+     "id": "earth_fallen",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "A ship dragged under the mound and buried with its lord's crew of gifts, rotted now to its ribs against the walls and its keel along the far side (once the chamber is wide); shields on the walls, the carved prow at the head."
+  },
+  {
+   "id": "barrow_horse_burial",
+   "kinds": [
+    "barrow"
+   ],
+   "purposes": [
+    "horse_burial"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.45,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "facing": "n",
+     "repeat": {
+      "along": "u",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "prop": "horse_bones"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "grave_goods"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "standing_stone"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.02,
+      0.8
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.98,
+      0.8
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.18,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "behind_stone"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "chariot"
+    },
+    {
+     "at": [
+      0.18,
+      0.08
+     ],
+     "kind": "grave_goods"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "harness"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.7
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "candles",
+      "offering_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "grave_goods"
+     ]
+    },
+    "occupant": {
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.7
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles"
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.7
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "grave_goods"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         1.0,
+         0.7
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "team",
+     "weight": 2
+    },
+    {
+     "id": "scattered",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      },
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "bone_pile"
+      },
+      {
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "bone_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The horses killed to carry their lord: laid in a row in harness, his gifts in the far corners, his chariot against the far wall once the chamber is wide."
+  }
+ ]
+}

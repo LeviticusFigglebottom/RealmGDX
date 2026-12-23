@@ -429,6 +429,7 @@ func interactive_session_card() -> Dictionary:
 				"temp": int(round(temp)),
 				"lo": int(round(lo)),
 				"hi": int(round(hi)),
+				"heat": t(_heat_key(temp, lo, hi)),
 			}),
 			t("workshop.interactive.metal_strikes_line", {
 				"done": strikes,
@@ -481,6 +482,7 @@ func interactive_session_card() -> Dictionary:
 				"temp": int(round(temp)),
 				"lo": int(round(lo)),
 				"hi": int(round(hi)),
+				"heat": t(_heat_key(temp, lo, hi)),
 			}),
 			t("workshop.interactive.cook_progress_line", {
 				"done_pct": done_pct,
@@ -547,7 +549,7 @@ func commission_cards() -> Array:
 				"craft": _label_for("workshop.reserved", craft_k),
 				"place": place,
 			}),
-			t("workshop.commission.fee_paid_line", {"fee": fee_paid}),
+			t("workshop.commission.fee_paid_line", {"fee": VoiceWords.money(int(fee_paid))}),
 		]
 		var badge := status("active", "workshop.commission.in_progress")
 		var can_collect := false
@@ -819,3 +821,14 @@ func snapshot() -> Dictionary:
 		"patterns": known_pattern_cards(),
 		"discovery_mode": String(kn.get("discovery_mode", "journal")),
 	}
+
+
+## A heat in words, against the window the work wants (no degrees on the page: docs/cloud/ct/LEDGER.md).
+static func _heat_key(temp: float, lo: float, hi: float) -> String:
+	if temp > hi:
+		return "workshop.heat.too_hot"
+	if temp >= lo:
+		return "workshop.heat.right"
+	if temp >= lo * 0.6:
+		return "workshop.heat.warming"
+	return "workshop.heat.cold"

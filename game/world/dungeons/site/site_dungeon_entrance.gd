@@ -15,7 +15,7 @@ extends RefCounted
 ## world y = terrain_height - ground_y / 16. `door_pos` stands on the floor in front of the dark way down, and
 ## `trigger_box` (inclusive voxel box) covers the dark end: stepping into it goes down to level 0.
 
-const DATA_REL := "themes/fantasy/dungeons/entrances.json"
+const DATA_SUB := "dungeons/entrances.json"   # in the active theme (ThemeData; the default theme's when it has none)
 const RISE := 4
 const GOING := 6
 const CLEAR_W := 20
@@ -23,6 +23,7 @@ const CLEAR_H := 40
 const K_ENTRANCE := 0xE471
 
 static var _data: Dictionary = {}
+static var _data_theme := ""
 static var _cultures: Dictionary = {}
 static var _lock := Mutex.new()
 
@@ -30,9 +31,10 @@ static var _lock := Mutex.new()
 ## The entrance recipes (entrances.json), loaded once.
 static func data() -> Dictionary:
 	_lock.lock()
-	if _data.is_empty():
-		var v: Variant = DataRoot.load_json(DATA_REL)
+	if _data.is_empty() or _data_theme != ThemeData.active_id():
+		var v: Variant = ThemeData.load_json(DATA_SUB)
 		_data = v if v is Dictionary else {}
+		_data_theme = ThemeData.active_id()
 	var d := _data
 	_lock.unlock()
 	return d
@@ -54,7 +56,7 @@ static func culture_architecture(culture: String) -> Dictionary:
 ## The generator styles this code builds.
 static func styles() -> Array:
 	return ["mound", "crypt_house", "outcrop", "adit", "ruin_stair", "steps", "rock_gate", "tower_base", "grate",
-		"burrow", "well_head", "cone", "maw"]
+		"burrow", "well_head", "cone", "maw"] + SiteEntranceKinds.STYLES      # cloud DB: the twelve new kinds' pieces
 
 
 ## The builder culture of a plan ("" for a natural place).
@@ -89,6 +91,8 @@ static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 		"well_head": b.well_head()
 		"cone": b.cone()
 		"maw": b.maw()
+		_: SiteEntranceKinds.build(b, String(rec.style))
+	SiteEntranceKinds.marks(b, SiteSize.entrance_marks(plan, D))      # cloud DB: the size band read from outside
 	var out := b.result()
 	out["build_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return out
@@ -131,6 +135,8 @@ class _B:
 	var keep: Array[Rect2i] = []
 	var anchors := {torches = [], braziers = [], lamps = [], smoke = [], glow = [], drips = []}
 	var _dark_of := {}
+	var band_scale := 1.0
+	var mark_count := 0             # cloud DB: waymark cairns set for the size band (SiteEntranceKinds.marks)
 
 	func _init(p: Dictionary, r: Dictionary, d: Dictionary, id: String) -> void:
 		plan = p
@@ -141,7 +147,8 @@ class _B:
 		R = SiteRng.new(seed, K_ENTRANCE + absi(eid.hash()) % 100000)
 		salt = absi(seed * 7919 + eid.hash()) % 100003
 		tier = clampi(int(p.get("tier", 1)), 1, 6)
-		s = 1.0 + float(r.get("grow", 0.06)) * (tier - 1)
+		band_scale = SiteSize.entrance_scale(p, d)       # cloud DB: a den stands smaller, a deep delve bigger
+		s = (1.0 + float(r.get("grow", 0.06)) * (tier - 1)) * band_scale
 		var wl: Array = (D.get("tier", {}) as Dictionary).get("wear", [0.1, 0.2, 0.32, 0.45, 0.58, 0.7])
 		wear = clampf(float(wl[tier - 1]) + R.f() * 0.12 - 0.06, 0.0, 0.95)
 		family = String(p.get("family", ""))
@@ -177,7 +184,8 @@ class _B:
 
 	func rr(key: String, dflt: Array) -> int:
 		var a: Array = rec.get(key, dflt)
-		return int(round(R.i(int(a[0]), int(a[1])) * s))
+		var k := s if key == "w" else s / band_scale      # the band scales the width only: depth and height keep the way
+		return int(round(R.i(int(a[0]), int(a[1])) * k))
 
 	func m(role: String) -> StringName:
 		var v := String((rec.get("materials", {}) as Dictionary).get(role, role))
@@ -559,7 +567,7 @@ class _B:
 			facing = Vector3i(0, 0, 1), rot = 0, trigger_box = {lo = trig_lo, hi = trig_hi}, anchors = anchors,
 			voxel_hash = hc.finish().hex_encode().substr(0, 16), entrance_id = eid, style = String(rec.style),
 			mood = String(rec.get("mood", "plain")), tier = tier, wear = wear, family = family, culture = culture,
-			arch = arch_kind, way_w = 2 * hw, way_h = wh,
+			arch = arch_kind, way_w = 2 * hw, way_h = wh, size_band = String(plan.get("size", "")), marks = mark_count, scale = s,
 		}
 
 	# ---------------------------------------------------------------- the styles

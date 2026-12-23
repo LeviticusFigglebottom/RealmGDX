@@ -224,7 +224,7 @@ func _build() -> void:
 
 	var eyebrow := Label.new()
 	eyebrow.name = "PauseEyebrow"
-	eyebrow.text = "THE REALM · PAUSED"
+	eyebrow.text = "The realm · paused"
 	eyebrow.theme_type_variation = "SectionLabel"
 	v.add_child(eyebrow)
 
@@ -416,32 +416,32 @@ func _build() -> void:
 
 	_resume_btn = Button.new()
 	_resume_btn.name = "ResumeButton"
-	_resume_btn.text = "RESUME"
+	_resume_btn.text = "Resume"
 	_resume_btn.theme_type_variation = "PrimaryButton"
 	_resume_btn.pressed.connect(close)
 	row.add_child(_resume_btn)
 
 	_rest_btn = Button.new()
 	_rest_btn.name = "RestButton"
-	_rest_btn.text = "REST UNTIL EVENING"
+	_rest_btn.text = "Rest until evening"
 	_rest_btn.pressed.connect(_rest)
 	row.add_child(_rest_btn)
 
 	_photo_btn = Button.new()
 	_photo_btn.name = "PhotoModeButton"
-	_photo_btn.text = "PHOTO MODE"
+	_photo_btn.text = "Photo mode"
 	_photo_btn.pressed.connect(_open_photo_mode)
 	row.add_child(_photo_btn)
 
 	_quit_btn = Button.new()
 	_quit_btn.name = "QuitButton"
-	_quit_btn.text = "QUIT"
+	_quit_btn.text = "Quit"
 	_quit_btn.pressed.connect(func() -> void: get_tree().quit())
 	row.add_child(_quit_btn)
 
 	var foot := Label.new()
 	foot.name = "PauseFooter"
-	foot.text = "Esc resumes. F1 in game lists the controls."
+	InputPrompt.live(foot, "[@menu_back] resumes. [@toggle_help] in game lists the controls.")
 	foot.theme_type_variation = "SubtitleLabel"
 	v.add_child(foot)
 
@@ -457,6 +457,15 @@ func _arch_button(txt: String, node_name: String, cb: Callable, primary: bool = 
 	b.pressed.connect(cb)
 	_arch_buttons.append(b)
 	return b
+
+
+## Leaves at once when nothing would be lost, else asks in the place of the buttons.
+var _leave_q: LeaveQuestion = null
+
+func _ask_to_leave(leave: Callable) -> void:
+	_show_settings(false)
+	if not _leave_q.ask(scene, _arch_buttons[0].get_parent() as Control, leave):
+		leave.call()
 
 
 func _arch_rule(width: float) -> HSeparator:
@@ -513,19 +522,22 @@ func _build_arch() -> void:
 	btns.add_child(_arch_button("Rest until evening", "ArchRest", _rest))
 	btns.add_child(_arch_button("Save journey", "ArchSave", func() -> void:
 		if scene != null and scene.has_method(&"quicksave"):
-			scene.call(&"quicksave")
-			_arch_feedback.text = "Your journey has been recorded."))
+			var r: Variant = scene.call(&"quicksave")
+			_arch_feedback.text = "Your journey has been recorded." if r is Dictionary and bool((r as Dictionary).get("ok", false)) else "The journey could not be saved here."))
 	btns.add_child(_arch_button("Photo mode", "ArchPhoto", _open_photo_mode))
 	btns.add_child(_arch_rule(140.0))
-	btns.add_child(_arch_button("Return to title", "ArchTitle", func() -> void:
+	btns.add_child(_arch_button("Return to title", "ArchTitle", _ask_to_leave.bind(func() -> void:
 		close()
 		if scene != null and scene.has_signal(&"return_to_menu_requested"):
 			scene.emit_signal(&"return_to_menu_requested")
 		elif scene != null and scene.has_method(&"request_return_to_menu"):
-			scene.call(&"request_return_to_menu")))
-	btns.add_child(_arch_button("Quit to desktop", "ArchQuit", func() -> void:
+			scene.call(&"request_return_to_menu"))))
+	btns.add_child(_arch_button("Quit to desktop", "ArchQuit", _ask_to_leave.bind(func() -> void:
 		get_tree().paused = false
-		get_tree().quit(0)))
+		get_tree().quit(0))))
+	_leave_q = LeaveQuestion.new()
+	_leave_q.build(_arch_button)
+	_arch_col.add_child(_leave_q)
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -565,6 +577,8 @@ func _layout_arch() -> void:
 			b.add_theme_font_size_override(&"font_size", px + (2 if primary else 0))
 		for sep: HSeparator in _arch_seps:
 			sep.add_theme_constant_override(&"separation", 6 if tight else 12)
+		_leave_q.add_theme_constant_override(&"separation", 6 if tight else 14)
+		_leave_q.words.add_theme_font_size_override(&"font_size", Metrics.font(18, eff, Metrics.FLOOR_BODY))
 		var bp := _arch_buttons[0].get_parent() as VBoxContainer
 		bp.add_theme_constant_override(&"separation", 4 if tight else 8)
 		_arch_title.add_theme_font_size_override(&"font_size", Metrics.font(30, eff))
@@ -784,6 +798,7 @@ func open() -> void:
 
 func close() -> void:
 	_show_settings(false)
+	_leave_q.stay()
 	visible = false
 	get_tree().paused = false
 	if scene != null and scene.get("hud") != null:
@@ -862,6 +877,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if visible and (e.is_action_pressed(&"menu_back") or e.is_action_pressed(&"pause")):
 		if is_settings_open():
 			_show_settings(false)
+		elif _leave_q.is_asking():
+			_leave_q.stay()
+			_arch_buttons[0].grab_focus()
 		else:
 			close()
 		get_viewport().set_input_as_handled()

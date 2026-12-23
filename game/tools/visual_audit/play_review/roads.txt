@@ -1,0 +1,108 @@
+# Every kind met on the road, on the caravan highroad, by day; the dead by night
+coin 200
+hour 10
+at 150 -9 190 -14 -0.12 0.5
+stage highwaymen
+shot en_highwaymen
+walk 155 -10 4
+key interact
+shot en_highwaymen_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage deserters
+shot en_deserters
+walk 155 -10 4
+key interact
+shot en_deserters_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage refugees
+shot en_refugees
+walk 155 -10 4
+key interact
+shot en_refugees_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage pilgrims
+shot en_pilgrims
+walk 155 -10 4
+key interact
+shot en_pilgrims_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage hunters
+shot en_hunters
+walk 155 -10 4
+key interact
+shot en_hunters_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage patrol
+shot en_patrol
+walk 155 -10 4
+key interact
+shot en_patrol_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage duel
+shot en_duel
+walk 155 -10 4
+key interact
+shot en_duel_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage broken_cart
+shot en_broken_cart
+walk 155 -10 4
+key interact
+shot en_broken_cart_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage caravan
+shot en_caravan
+walk 155 -10 4
+key interact
+shot en_caravan_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage looters
+shot en_looters
+walk 155 -10 4
+key interact
+shot en_looters_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage beast_on_kill
+shot en_beast_on_kill
+walk 155 -10 4
+key interact
+shot en_beast_on_kill_card
+pick avoid|leave
+unstage
+hour 22.5
+at 150 -9 190 -14 -0.12 0.5
+stage ghost
+shot en_ghost
+walk 155 -10 4
+key interact
+shot en_ghost_card
+pick avoid|leave
+unstage
+at 150 -9 190 -14 -0.12 0.5
+stage cultists
+shot en_cultists
+walk 155 -10 4
+key interact
+shot en_cultists_card
+pick avoid|leave
+unstage

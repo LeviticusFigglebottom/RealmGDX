@@ -140,7 +140,7 @@ func _work() -> void:
 			m.surface_set_material(m.get_surface_count() - 1, gmat)
 			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		var fm: ArrayMesh = Kit.to_mesh(res["far"], mat) if res.has("far") else null
-		var bx: Array = Bank.boxes_of(res["arrays"], 5) if is_solid(v) and not (res["arrays"] as Array).is_empty() else []
+		var bx: Array = Bank.for_shots(v, res["arrays"], Bank.boxes_of(res["arrays"], 5), false) if is_solid(v) and not (res["arrays"] as Array).is_empty() else []
 		_mutex.lock()
 		arrays[v] = res["arrays"]
 		meshes[v] = m
@@ -171,7 +171,7 @@ func _store_fine(v: String, mat: Material, gmat: Material) -> void:
 			m.surface_set_material(m.get_surface_count() - 1, gmat)
 			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		ms.append(m)
-	var bx: Array = Fine.boxes(lv[1]["arrays"], is_tree(v)) if is_solid(v) else []
+	var bx: Array = Bank.for_shots(v, lv[1]["arrays"], Fine.boxes(lv[1]["arrays"], is_tree(v)), true) if is_solid(v) else []
 	_mutex.lock()
 	arrays[v] = lv[1]["arrays"]
 	meshes[v] = ms[1]

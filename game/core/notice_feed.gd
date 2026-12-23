@@ -14,6 +14,13 @@ const SCHEMA_VERSION := 1
 const DEFAULT_TOAST_MIN_INTERVAL_MS := 3000
 const DEFAULT_MERGE_WINDOW_MS := 10000
 const DEFAULT_MAX_ARRIVAL_ITEMS := 5
+## Bounded per-slot state (docs/WORLD_VITALITY.md section P2, the walked valley's soak: a year of play grew this slot's
+## save by 115 KB, a tenth of a kilobyte more each day, for as long as the game ran). Toasts already shown, the oldest
+## notices on a board, news waiting for a place the player never visits and the oldest journal lines are let go.
+const TOASTS_KEEP := 64
+const BOARD_KEEP := 32
+const ARRIVAL_KEEP := 48
+const JOURNAL_KEEP := 200
 
 var channels_meta: Dictionary = {}
 var urgencies_meta: Dictionary = {}
@@ -434,6 +441,7 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 	if not queues.has(settlement_id):
 		queues[settlement_id] = []
 	(queues[settlement_id] as Array).append(item)
+	_trim(queues[settlement_id], ARRIVAL_KEEP)
 
 	if "notice_board" in channels and settlement_id != 0:
 		_post_notice_board(st, settlement_id, entry_key, event_id, tick, text)
@@ -499,6 +507,7 @@ func _enqueue_toast(
 	if (now_ms - last_ms) >= toast_min_interval_ms:
 		st["last_toast_ms"] = now_ms
 		toasts.append(toast)
+		_trim(toasts, TOASTS_KEEP)
 		_append_journal(st, toast, "now")
 		return {"ok": true, "routed": "now", "entry_key": entry_key, "toast": toast}
 
@@ -522,6 +531,7 @@ func flush_pending_toasts(player_slot: int, now_ms: int) -> Array[Dictionary]:
 		toast["shown_ms"] = now_ms
 		st["last_toast_ms"] = now_ms
 		(st["toasts"] as Array).append(toast)
+		_trim(st["toasts"], TOASTS_KEEP)
 		_append_journal(st, toast, "now")
 		released.append(toast)
 	return released
@@ -538,6 +548,16 @@ func _post_notice_board(st: Dictionary, settlement_id: int, entry_key: String, e
 		"tick": tick,
 		"text": text,
 	})
+	_trim(boards[settlement_id], BOARD_KEEP)
+
+
+## Drops the oldest entries of `arr` (in place) beyond `keep`.
+static func _trim(arr: Array, keep: int) -> void:
+	if arr.size() > keep:
+		var cut := arr.size() - keep
+		for i in keep:
+			arr[i] = arr[i + cut]
+		arr.resize(keep)
 
 
 func _append_journal(st: Dictionary, item: Dictionary, source: String) -> void:
@@ -555,6 +575,7 @@ func _append_journal(st: Dictionary, item: Dictionary, source: String) -> void:
 		"text": String(item.get("text", "")),
 		"count": int(item.get("count", 1)),
 	})
+	_trim(j, JOURNAL_KEEP)
 
 
 func _update_journal_merge(st: Dictionary, seq: int, new_count: int, event_id: int) -> void:

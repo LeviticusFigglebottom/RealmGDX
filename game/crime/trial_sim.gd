@@ -249,6 +249,50 @@ func pay_bounty(slot: int, amount_cp: int, jurisdiction: String = "", tick: int 
 	}
 
 
+## Valley law (cloud X B2, docs/cloud/x/law.md): the crimes `crime_ids` are answered outside a trial (a fine paid to
+## the watch, a sentence served): resolved, and their bounty taken off. Returns the bounty removed (cp).
+func resolve_crimes(slot: int, crime_ids: Array) -> int:
+	var removed := 0
+	for c_v: Variant in (crimes_by_slot.get(slot, []) as Array):
+		var c: Dictionary = c_v
+		if bool(c.get("resolved", false)) or not crime_ids.has(int(c.get("crime_id", 0))):
+			continue
+		c["resolved"] = true
+		if bool(c.get("traced", true)):
+			removed += int(c.get("bounty_delta", 0))
+	if removed > 0 or crime_ids.size() > 0:
+		bounty_by_slot[slot] = maxi(0, int(bounty_by_slot.get(slot, 0)) - removed)
+		wanted_by_slot[slot] = int(bounty_by_slot[slot]) > 0 or not (exiled_factions_by_slot.get(slot, []) as Array).is_empty()
+	return removed
+
+
+## Valley law: a bounty wears off with time (the mean is "nobody is wanted"): every open crime of `slot` loses
+## `per_crime_cp` of its bounty; a crime whose bounty reaches 0 is resolved, the watch has let it go. Returns the
+## resolved crime ids.
+func decay_bounties(slot: int, per_crime_cp: int) -> Array[int]:
+	var out: Array[int] = []
+	if per_crime_cp <= 0:
+		return out
+	var removed := 0
+	for c_v: Variant in (crimes_by_slot.get(slot, []) as Array):
+		var c: Dictionary = c_v
+		if bool(c.get("resolved", false)):
+			continue
+		var b := int(c.get("bounty_delta", 0))
+		var cut := mini(b, per_crime_cp)
+		c["bounty_delta"] = b - cut
+		c["fine_cp"] = b - cut
+		if bool(c.get("traced", true)):
+			removed += cut
+		if b - cut <= 0:
+			c["resolved"] = true
+			out.append(int(c.get("crime_id", 0)))
+	if removed > 0:
+		bounty_by_slot[slot] = maxi(0, int(bounty_by_slot.get(slot, 0)) - removed)
+		wanted_by_slot[slot] = int(bounty_by_slot[slot]) > 0 or not (exiled_factions_by_slot.get(slot, []) as Array).is_empty()
+	return out
+
+
 static func _validate_judge(judge: Variant, p_data: CcData = null) -> Dictionary:
 	if not (judge is Dictionary):
 		return {"ok": false, "error": "judge_not_dict"}

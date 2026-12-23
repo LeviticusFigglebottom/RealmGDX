@@ -322,6 +322,7 @@ func register_op(op_id: StringName, handler: Callable, meta: Dictionary = {}) ->
 		"handler": handler,
 		"pack_id": String(meta.get("pack_id", "core")),
 		"doc": String(meta.get("doc", "")),
+		"data_defined": bool(meta.get("data_defined", false)),
 	}
 	return {"ok": true, "op_id": String(op_id)}
 
@@ -356,6 +357,7 @@ func get_op_meta(op_id: StringName) -> Dictionary:
 		"op_id": String(row["op_id"]),
 		"pack_id": String(row["pack_id"]),
 		"doc": String(row["doc"]),
+		"data_defined": bool(row.get("data_defined", false)),
 	}
 
 
@@ -370,10 +372,15 @@ func list_ops() -> Array[StringName]:
 ## Fixed theme-module interface: a pack names its script in `ops_module`; the module exposes
 ## `static func register_into(registry: ThemeOpRegistry) -> Dictionary` and `unregister_from`.
 ## Core never imports a theme module by path or class name.
+## A pack may also name a data file of builder ops in `structures.data_ops` (relative to its manifest's folder):
+## those are registered through `register_data_ops`, with no script at all.
 func register_pack_module(pack: Dictionary) -> Dictionary:
+	var data_res := register_pack_data_ops(pack)
+	if not bool(data_res.get("ok", true)):
+		return {"ok": false, "error": "bad_data_ops:%s" % ", ".join(PackedStringArray(data_res.get("errors", [])))}
 	var path := String(pack.get("ops_module", ""))
 	if path.is_empty():
-		return {"ok": true, "pack_id": String(pack.get("id", "")), "registered": []}
+		return {"ok": true, "pack_id": String(pack.get("id", "")), "registered": data_res.get("registered", [])}
 	if not ResourceLoader.exists(path):
 		return {"ok": false, "error": "missing_ops_module:%s" % path}
 	var scr: Variant = load(path)
@@ -381,8 +388,25 @@ func register_pack_module(pack: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "invalid_ops_module:%s" % path}
 	var res: Variant = (scr as Script).call("register_into", self)
 	if res is Dictionary:
-		return res
+		var d: Dictionary = res
+		if not (data_res.get("registered", []) as Array).is_empty():
+			var all: Array = (d.get("registered", []) as Array).duplicate()
+			all.append_array(data_res["registered"] as Array)
+			d["registered"] = all
+		return d
 	return {"ok": false, "error": "ops_module_bad_return:%s" % path}
+
+
+## The pack's data-defined ops (`structures.data_ops`, a file beside the pack's manifest), {ok, registered, errors}.
+func register_pack_data_ops(pack: Dictionary) -> Dictionary:
+	var rel := String((pack.get("structures", {}) as Dictionary).get("data_ops", "")) if pack.get("structures") is Dictionary else ""
+	if rel == "":
+		return {"ok": true, "registered": []}
+	var src := String(pack.get("pack_source", ""))
+	var doc: Variant = DataRoot.load_json(src.get_base_dir().path_join(rel) if src != "" else rel)
+	if not (doc is Dictionary):
+		return {"ok": false, "registered": [], "errors": ["missing_data_ops:%s" % rel]}
+	return register_data_ops(String(pack.get("id", "")), doc as Dictionary)
 
 
 func unregister_pack_module(pack: Dictionary) -> int:
@@ -401,6 +425,122 @@ func execute_op(op_id: StringName, ctx: Dictionary) -> Dictionary:
 		d["op_id"] = String(op_id)
 		return d
 	return {"ok": true, "op_id": String(op_id)}
+
+
+# ===================================================================== Data-defined ops
+
+## Registers the builder ops a theme declares in data (`data/themes/<theme>/structures/ops.json`, read by the caller):
+##   {"ops": {"<op_id>": {"doc": "...", "params": {<name>: <default>}, "steps": [<step>, ...]}}}
+## No theme is named in code: every op is the same interpreter (`_run_data_op`) over the canvas. Steps (lot-local
+## voxel coordinates; every `y` counts from the lot's ground, so y 0 is the first voxel above the pad; a number may be
+## written "$name" to take the op's param):
+##   {"box": [x0, y0, z0, x1, y1, z1], "role": r}             solid box
+##   {"clear": [x0, y0, z0, x1, y1, z1]}                       emptied box
+##   {"disc": [cx, cz, radius, y0, y1], "role": r}             solid upright cylinder
+##   {"ring": [cx, cz, radius, width, y0, y1], "role": r}      annulus (a wall ring)
+##   {"posts": [cx, cz, radius, count, height, thick], "role": r, "cap_role": r2, "gap_at": i}  posts round a circle
+##   {"line": [x0, y0, z0, x1, y1, z1, thick], "role": r}      6-connected line (a lintel, a pole, a rib)
+##   {"light": [x, y, z, energy, range]}                       a fire light
+##   {"anchor": [x, y, z], "name": n}                          a named anchor (door, interior, hearth...)
+## Returns {ok, registered: [op ids], errors: [..]}. A step kind it does not know is an error at registration.
+func register_data_ops(pack_id: String, doc: Dictionary) -> Dictionary:
+	var out: Array[String] = []
+	var errs: Array[String] = []
+	var ops_v: Variant = doc.get("ops", {})
+	if not (ops_v is Dictionary):
+		return {"ok": false, "registered": out, "errors": ["ops_not_a_dictionary"]}
+	for op_k: Variant in (ops_v as Dictionary):
+		var spec: Variant = (ops_v as Dictionary)[op_k]
+		var steps: Variant = (spec as Dictionary).get("steps", []) if spec is Dictionary else null
+		if not (steps is Array) or (steps as Array).is_empty():
+			errs.append("op_without_steps:%s" % String(op_k))
+			continue
+		var bad := ""
+		for st: Variant in steps:
+			if not (st is Dictionary) or _data_step_kind(st as Dictionary) == "":
+				bad = str(st).substr(0, 60)
+				break
+		if bad != "":
+			errs.append("op_unknown_step:%s:%s" % [String(op_k), bad])
+			continue
+		var defaults: Dictionary = ((spec as Dictionary).get("params", {}) as Dictionary).duplicate(true)
+		var steps_c: Array = (steps as Array).duplicate(true)
+		register_op(StringName(String(op_k)), func(ctx: Dictionary) -> Dictionary:
+			return _run_data_op(ctx, steps_c, defaults), {
+			"pack_id": pack_id, "doc": String((spec as Dictionary).get("doc", "")), "data_defined": true})
+		out.append(String(op_k))
+	out.sort()
+	return {"ok": errs.is_empty(), "registered": out, "errors": errs}
+
+
+const _DATA_STEP_KINDS := ["box", "clear", "disc", "ring", "posts", "line", "light", "anchor"]
+
+
+static func _data_step_kind(st: Dictionary) -> String:
+	for k: String in _DATA_STEP_KINDS:
+		if st.has(k) and st[k] is Array:
+			return k
+	return ""
+
+
+static func _dnum(v: Variant, params: Dictionary) -> float:
+	if v is String and String(v).begins_with("$"):
+		v = params.get(String(v).substr(1), 0)
+	if v is float or v is int:
+		return float(v)
+	return 0.0
+
+
+func _run_data_op(ctx: Dictionary, steps: Array, defaults: Dictionary) -> Dictionary:
+	var c: VoxelCanvas = ctx["canvas"]
+	var params := defaults.duplicate(true)
+	var given: Dictionary = ctx.get("params", {})
+	for k: Variant in given:
+		params[k] = given[k]
+	var gy := c.ground_y + 1
+	var before := c.voxels_written
+	for st_v: Variant in steps:
+		var st: Dictionary = st_v
+		var kind := _data_step_kind(st)
+		var a: Array = []
+		for x: Variant in (st[kind] as Array):
+			a.append(_dnum(x, params))
+		var role := String(st.get("role", "stone_primary"))
+		match kind:
+			"box":
+				c.fill_box(int(a[0]), gy + int(a[1]), int(a[2]), int(a[3]), gy + int(a[4]), int(a[5]), role)
+			"clear":
+				c.clear_box(int(a[0]), gy + int(a[1]), int(a[2]), int(a[3]), gy + int(a[4]), int(a[5]))
+			"disc":
+				c.fill_cylinder(int(a[0]), gy + int(a[3]), gy + int(a[4]), int(a[1]), a[2], role)
+			"ring":
+				var ri := int(ceil(a[2] + a[3]))
+				for y in range(gy + int(a[4]), gy + int(a[5]) + 1):
+					for dz in range(-ri, ri + 1):
+						for dx in range(-ri, ri + 1):
+							var d := sqrt(float(dx * dx + dz * dz))
+							if d >= a[2] and d < a[2] + a[3]:
+								c.set_role(int(a[0]) + dx, y, int(a[1]) + dz, role)
+			"posts":
+				var n := maxi(1, int(a[3]))
+				var gap := int(st.get("gap_at", -1))
+				for i in n:
+					if i == gap:
+						continue
+					var ang := TAU * float(i) / float(n)
+					var px := int(round(a[0] + cos(ang) * a[2]))
+					var pz := int(round(a[1] + sin(ang) * a[2]))
+					c.fill_cylinder(px, gy, gy + int(a[4]) - 1, pz, a[5], role)
+					if st.has("cap_role"):
+						c.fill_cylinder(px, gy + int(a[4]), gy + int(a[4]), pz, a[5] + 0.6, String(st["cap_role"]))
+			"line":
+				c.draw_line3d(Vector3i(int(a[0]), gy + int(a[1]), int(a[2])), Vector3i(int(a[3]), gy + int(a[4]), int(a[5])),
+					role, int(a[6]) if a.size() > 6 else 0)
+			"light":
+				c.add_light(Vector3(a[0], gy + a[1], a[2]), &"FIRE", a[3] if a.size() > 3 else 1.6, a[4] if a.size() > 4 else 6.0)
+			"anchor":
+				c.set_anchor(String(st.get("name", "anchor")), Vector3i(int(a[0]), gy + int(a[1]), int(a[2])))
+	return {"ok": true, "data_defined": true, "voxels_written": c.voxels_written - before}
 
 
 # ===================================================================== Universal Theme-Agnostic Ops

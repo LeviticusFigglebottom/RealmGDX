@@ -401,10 +401,17 @@ struct Params {
     fx dir_tax_raise = FX_ONE, dir_tax_lower = FX_ONE, dir_unrest_raise = 0, dir_unrest_lower = 0,
        dir_peace_bonus = 0, dir_muster_levy = FX_ONE, dir_min_fame = FX_ONE;
     fxl dir_wall_cost = 0;
+    // A ruler's war (politics.war_*, staged like the directive knobs; players.cpp "a ruler's war").
+    fx war_upkeep = FX_ONE, war_tribute = FXR(1, 10), war_fear = FXR(3, 2);
+    i32 war_feed_days = 90, war_white_days = 7, war_march_hour = 8, war_answer_max = 2, war_siege_days = 6;
     // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
     bool gen_v2 = false;
     bool economy_living = false;  // economy.model=living: surplus wears down and glutted trades move (sys_economy, sys_people)
     bool politics_v2 = false;   // living politics (uprisings, wars for a few towns, share cap in play): v2 or politics.model=living
+    // politics.model=living only (not the v2 map alone, so the v2 goldens keep their meaning): the roads up for a
+    // small realm and their loops back (leagues against the strongest, a conquest's momentum, an able or beloved
+    // ruler, claims by marriage, rich towns hiring swords, a breakaway that keeps going; sys_politics.cpp "Roads up").
+    bool politics_living = false;
     fx climate_c = 0, climate_spread = FX_ONE, river_density = FX_ONE, lake_density = FX_ONE;
     fx patch_km = FX_ONE, climate_fidelity = FX_ONE;
     std::string climate_axis;
@@ -452,7 +459,7 @@ struct World {
     std::vector<JournalEntry> journal;   // external input (sorted by arrival, slot, seq)
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
-    std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction
+    std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
@@ -744,9 +751,10 @@ struct World {
     PlayerSlot* slot_row(u8 slot);
     const PlayerSlot* slot_row(u8 slot) const;
     u8 slot_of(EntityId person) const;               // 255 = not a player
-    // The faction's active directive (DIRV), or null. The table holds at most one row per faction.
-    const Directive* directive_of(EntityId faction) const {
-        for (const Directive& d : directives) if (d.faction == faction) return &d;
+    // The faction's active directive of `kind` (DIRV), or null; kind 0: its first. The table holds at most one row
+    // per faction and kind (per town for build_wall and declare_war); raise and lower taxes never hold together.
+    const Directive* directive_of(EntityId faction, u8 kind = 0) const {
+        for (const Directive& d : directives) if (d.faction == faction && (!kind || d.kind == kind)) return &d;
         return nullptr;
     }
     // A player slot is active (joined and not left): the live cadence knobs apply (§20.9).

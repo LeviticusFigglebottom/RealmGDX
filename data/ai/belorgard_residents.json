@@ -60,6 +60,14 @@
       "activity": "innkeeper_tending"
     },
     {
+      "role": "merchant",
+      "brain_zone": "market_square",
+      "state": "MARKET_BROWSE",
+      "zone": "market",
+      "activity": "stall_front",
+      "doc": "Audit 1 item 5 (cloud W): NpcBrain's midday market (11:00-16:00, 09:00-16:30 on a market day) is a merchant's own trading hours: they keep their stall, so a stall is manned from half past seven to six (spec 12:00: stall front, haggling)."
+    },
+    {
       "brain_zone": "market_square",
       "state": "MARKET_BROWSE",
       "zone": "market",
@@ -138,7 +146,7 @@
   "residents": [
     {
       "key": "orin_forge",
-      "name": "Mastersmith Orin Forge",
+      "name": "Mastersmith Orin Hartley",
       "role": "blacksmith",
       "pious": 15,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -178,7 +186,7 @@
         "age_band": "adult",
         "wealth": "common"
       },
-      "speaker": "Orin Forge"
+      "speaker": "Orin Hartley"
     },
     {
       "key": "marta_quillfeather",
@@ -243,7 +251,7 @@
     },
     {
       "key": "maelis_coin",
-      "name": "Factor Maelis Coin",
+      "name": "Factor Maelis Pryor",
       "role": "merchant",
       "pious": -15,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -292,11 +300,11 @@
         "age_band": "adult",
         "wealth": "wealthy"
       },
-      "speaker": "Maelis Coin"
+      "speaker": "Maelis Pryor"
     },
     {
       "key": "vela_loom",
-      "name": "Mistress Vela Loom",
+      "name": "Mistress Vela Ashcombe",
       "role": "merchant",
       "pious": 10,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -313,7 +321,7 @@
           "zone": [
             "market"
           ],
-          "text": "haggle pair with Dain Copper"
+          "text": "haggle pair with Dain Holloway"
         },
         "18:00": {
           "zone": [
@@ -336,11 +344,11 @@
         "age_band": "adult",
         "wealth": "wealthy"
       },
-      "speaker": "Vela Loom"
+      "speaker": "Vela Ashcombe"
     },
     {
       "key": "dain_copper",
-      "name": "Broker Dain Copper",
+      "name": "Broker Dain Holloway",
       "role": "merchant",
       "pious": -30,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -357,7 +365,7 @@
           "zone": [
             "market"
           ],
-          "text": "haggle pair with Vela Loom"
+          "text": "haggle pair with Vela Ashcombe"
         },
         "18:00": {
           "zone": [
@@ -381,11 +389,11 @@
         "age_band": "adult",
         "wealth": "wealthy"
       },
-      "speaker": "Dain Copper"
+      "speaker": "Dain Holloway"
     },
     {
       "key": "tessa_road",
-      "name": "Caravaner Tessa Road",
+      "name": "Caravaner Tessa Merrow",
       "role": "merchant",
       "pious": 5,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -442,7 +450,7 @@
         "age_band": "adult",
         "wealth": "common"
       },
-      "speaker": "Tessa Road"
+      "speaker": "Tessa Merrow"
     },
     {
       "key": "wendel_marsh",
@@ -923,8 +931,8 @@
         "wealth": "common"
       },
       "name_pool": [
-        "Watchman Bram Holt",
-        "Watchman Osric Thorn",
+        "Watchman Ansel Holt",
+        "Watchman Wat Thorn",
         "Watchman Hale Dunmore",
         "Watchman Jory Wick"
       ],
@@ -1124,9 +1132,9 @@
         "wealth": "common"
       },
       "name_pool": [
-        "Goodwife Hilde Crumb",
-        "Goodwife Annis Oatley",
-        "Goodwife Berta Rye"
+        "Goodwife Agnes Pruett",
+        "Goodwife Annis Tull",
+        "Goodwife Berta Lowe"
       ],
       "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
     },
@@ -1176,12 +1184,264 @@
         "wealth": "common"
       },
       "name_pool": [
-        "Pip Marsh",
+        "Kit Marsh",
         "Wren Marsh",
         "Tam Barrow",
         "Nell Barrow"
       ],
       "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
     }
-  ]
+  ],
+  "town_acts": {
+    "doc": "What the people do about a crisis the town feels (ResidentScheduleTable._town_act; the reason tokens are TownPressure's, PersonStore.town_reasons, worst first). For each reason, the first rule whose window holds the minute and whose `when` lists the planned activity takes share_pm per mille of the people (one RealmRng STREAM_PPL_SCHEDULE draw per person and rule: the same people every day) to its zone and activity; `not_roles` are never taken. A siege keeps people in and thins the market, a fire draws a crowd to the burning home and ruins set them rebuilding it (`at_ruin`: the plan carries `lot`, ruin_lot below, the home the burned dwelling stands for: the people do not know which house the Chronicle counts as ruined), famine and hunger queue them at the granary in the morning and set them quarrelling on the square in the afternoon, plenty fills the market by day and keeps them late at the Flagon. The watch (`not_roles` guard) keeps its posts, and the keeper and the away are never in a `when` list. A calm town (no reasons) is exactly the base schedule (docs/ai-schedules/golden.json).",
+    "ruin_lot": "cottage_s",
+    "rules": [
+      {
+        "reason": "siege_shut",
+        "doc": "lane N item 26: while a siege shuts the market (ValleySiegeLook adds this token while ValleySiege.market_shut) the stall keepers, their customers and the road's traders all stay indoors.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall",
+          "browsing",
+          "checking_caravan",
+          "loading_cart",
+          "hitching_mule",
+          "road_traffic"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "siege",
+        "from": "06:00",
+        "to": "22:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "stall_front",
+          "closing_stall",
+          "seated_drinking",
+          "checking_caravan",
+          "loading_cart",
+          "hitching_mule"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 700,
+        "zone": "homes",
+        "activity": "at_home"
+      },
+      {
+        "reason": "fire",
+        "from": "06:00",
+        "to": "23:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "stall_front",
+          "closing_stall",
+          "seated_drinking",
+          "smith_hammering",
+          "tallying"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 600,
+        "zone": "homes",
+        "activity": "fire_watch",
+        "at_ruin": true
+      },
+      {
+        "reason": "ruins",
+        "from": "07:00",
+        "to": "18:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "smith_hammering"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 450,
+        "zone": "homes",
+        "activity": "rebuilding",
+        "at_ruin": true
+      },
+      {
+        "reason": "famine",
+        "from": "07:00",
+        "to": "12:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "stall_front"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 600,
+        "zone": "granary",
+        "activity": "queuing"
+      },
+      {
+        "reason": "famine",
+        "from": "12:00",
+        "to": "18:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "home_doors",
+          "stall_front",
+          "closing_stall"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 350,
+        "zone": "market",
+        "activity": "quarrelling"
+      },
+      {
+        "reason": "hunger",
+        "from": "07:00",
+        "to": "12:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "bench_tending",
+          "home_doors",
+          "seated_home_door",
+          "children_playing",
+          "fishing",
+          "farmer_rows",
+          "kneeling_prayer",
+          "tending_shrine",
+          "at_home",
+          "stall_front"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 400,
+        "zone": "granary",
+        "activity": "queuing"
+      },
+      {
+        "reason": "hunger",
+        "from": "12:00",
+        "to": "18:00",
+        "when": [
+          "browsing",
+          "bench_sitting",
+          "bench_alms",
+          "home_doors",
+          "stall_front",
+          "closing_stall"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 250,
+        "zone": "market",
+        "activity": "quarrelling"
+      },
+      {
+        "reason": "plenty",
+        "from": "10:00",
+        "to": "16:00",
+        "when": [
+          "at_home",
+          "bench_sitting",
+          "seated_home_door",
+          "farmer_rows",
+          "tending_shrine",
+          "smith_hammering"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 450,
+        "zone": "market",
+        "activity": "browsing"
+      },
+      {
+        "reason": "plenty",
+        "from": "17:00",
+        "to": "23:30",
+        "when": [
+          "at_home",
+          "seated_home_door",
+          "bench_sitting",
+          "kneeling_prayer",
+          "tending_shrine",
+          "smith_hammering",
+          "farmer_rows",
+          "asleep"
+        ],
+        "not_roles": [
+          "child",
+          "guard"
+        ],
+        "share_pm": 550,
+        "zone": "inn_tables",
+        "activity": "seated_drinking"
+      }
+    ]
+  }
 }

@@ -362,7 +362,11 @@ func _gate_caravans(sc: LivingValley, econ: ValleyEconomyBinding, sess: ValleySe
 		String(raid.get("outcome", "")) == "raid_plundered" and bool(loot.get("ok", false))
 		and (led.list_items(slot).size() > items0 or (led.slot_state(slot)["commodities"] as Dictionary).size() > comm0 or int(loot.get("coin_cp", 0)) > 0),
 		str(raid))
-	_ok("CARAV", "raid: the guards' word puts a bounty on the raider", int(sess.surfaces.player_state(slot).get("bounty", 0)) == bounty0 + ValleyCaravanParties.RAID_BOUNTY_CP)
+	var law := ValleyLaw.of(sess)
+	var b_after := int(sess.surfaces.player_state(slot).get("bounty", 0))
+	_ok("CARAV", "raid: the raider is wanted for it, one act and one charge", b_after > bounty0 and b_after - bounty0 == int(raid.get("bounty_cp", 0))
+		and (law.cc(slot).trials.crimes_by_slot.get(slot, []) as Array).filter(func(c: Dictionary) -> bool: return not bool(c.get("resolved", false))).size() == 1,
+		"bounty %d -> %d, raid says %d, record %s" % [bounty0, b_after, int(raid.get("bounty_cp", 0)), str(law.record(slot))])
 	_ok("CARAV", "raid: the Chronicle took the raid deed when the cart is a Chronicle caravan",
 		int(raid.get("caravan_id", 0)) == 0 or bool(raid.get("chronicle_deed_ok", false)),
 		"caravan=%d" % int(raid.get("caravan_id", 0)))

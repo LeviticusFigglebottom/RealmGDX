@@ -105,12 +105,19 @@ var places: BelorgardPlaces = null
 var nav: TownNav = null
 var table: ResidentScheduleTable = null
 var gate: AmbientBarkGate = null
+## The town's own talk (cloud P): Callable(resident key: String, max_chars: int) -> String, a line about the town's
+## troubles (or its quiet) that this resident would say now, "" to fall back to the gate's activity lines. The valley
+## sets it to ValleyDeeds.town_bark; unset, nothing changes.
+var town_line_fn: Callable = Callable()
 var world: Object = null
 var world_seed := 1
 var visuals := true
 var culture: StringName = &"hearthfolk"
 ## Set by the director when a combat encounter stands Ser Aldric on his post: the resident is then not drawn there.
 var duelist_proxy := false
+## Walking pace factor: people out in a besieged town hurry (lane N item 26; the town's reasons, read with the plan).
+var hurry := 1.0
+const SIEGE_HURRY := 1.6
 
 var agents: Array[Agent] = []
 var by_key: Dictionary = {}
@@ -394,6 +401,14 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 			var cnt := maxi(1, places.anchor_count(zone, sa))
 			target = places.anchor(zone, sa, _slot_claim(a, zone, sa, cnt))
 			a.pose_kind = StringName(String(a.act.get("stand_pose", "idle_look")))
+	elif String(a.act.get("anchor", "")) == "ruin":
+		# town_acts: the crowd at a burned home (plan "lot"), in rows before its door, facing it.
+		var ruin := places.home(String(plan.get("lot", a.person.get("home", ""))))
+		var rdoor := ruin["door"] as Vector2
+		var ri := _slot_claim(a, "ruin", "ruin", 12)
+		target = rdoor + (ruin["out"] as Vector2) * (2.2 + 1.2 * float(ri >> 2)) + (ruin["side"] as Vector2) * (-2.7 + 1.8 * float(ri & 3))
+		a.target_yaw = atan2(rdoor.x - target.x, rdoor.y - target.y)
+		a.face_yaw_set = true
 	elif String(a.act.get("anchor", "")) == "home_door":
 		var side := home["side"] as Vector2
 		var out2 := home["out"] as Vector2
@@ -554,6 +569,7 @@ func tick(dt: float, players: Array = []) -> void:
 		_plan_t = 0.0
 		_last_minute = minute
 		var market := clock.is_market_day()
+		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else 1.0
 		for a: Agent in agents:
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
@@ -644,7 +660,8 @@ func _pose_rate(a: Agent, eyes: Array) -> void:
 	a.pose_every = 1 if a.pose_wait <= 0.0 or d <= POSE_FULL_M else (2 if d <= POSE_THIRD_M else 3)
 
 
-const LEGS_BEYOND_S := 0.08         # a walker posed this seldom (past 60 m) has no legs of their own between poses
+const FAR_POSE_S := 0.08           # a walker past 60 m is posed this often
+const LEGS_BEYOND_S := 0.09         # somebody posed more seldom than this has no legs of their own between poses (nobody who walks)
 
 
 ## Seconds between two poses of somebody `dist` metres off (0: every frame). A walker's legs are seen to stutter
@@ -655,7 +672,7 @@ static func pose_step(dist: float, walking: bool) -> float:
 	if dist <= POSE_THIRD_M:
 		return 0.047
 	if walking:
-		return 0.064 if dist <= 60.0 else LEGS_BEYOND_S
+		return 0.064 if dist <= 60.0 else FAR_POSE_S
 	return 0.064 if dist <= 45.0 else 0.097
 
 
@@ -774,6 +791,7 @@ func _live(a: Agent, dt: float) -> void:
 		var spd := float(WALK_SPEED.get(a.age, 1.44))
 		if a.act.has("speed_mps") and a.final_phase == PH_AT and (a.row.is_empty() or not a.cycle_main):
 			spd = float(a.act["speed_mps"])
+		spd *= hurry
 		if a.walk.pos.distance_to(a.base) > 0.02:       # another hand moved them: on from here
 			a.walk.start(a.path.slice(a.path_i), a.base)
 			a.path = a.path.slice(a.path_i)
@@ -1062,7 +1080,9 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		kind = &""
 		if a.held_r == &"spear":
 			kind = &"patrol"
-		elif a.held_r in [&"sack", &"tankard"]:
+		elif a.held_r == &"sack":
+			kind = &"sack"
+		elif a.held_r == &"tankard":
 			kind = &"carry"
 		elif a.act.has("rows") and not a.cycle_main:
 			kind = &"hoe"
@@ -1076,7 +1096,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		kind = &""
 	ResidentPoses.apply(pose, kind, a.t, a.rig.leg_drop_m)
 	if kind == &"" and a.speed_now < 0.05 and not sitting:
-		IdleManners.apply(pose, a.look, a.t, a.held_r == &"", a.held_l == &"")
+		IdleManners.apply(pose, a.look, a.t, a.held_r == &"", a.held_l == &"", a.rig)
 	if a.held_l == &"lantern":
 		ResidentPoses.apply(pose, &"lantern", a.t)
 	_head_look(a, pose, pdt, pts)
@@ -1149,7 +1169,11 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 				a.bark_t = 0.0
 				fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, (int(a.t) & 0xFFFF) + 7, float(rule.get("chance", 0.12)))
 		if fire:
-			var line := gate.pick_line(a.speaker, a.activity, clock.hour_f(), a.eid)
+			var line := ""
+			if town_line_fn.is_valid():
+				line = String(town_line_fn.call(a.key, gate.max_chars - a.speaker.length() - 2))
+			if line == "":
+				line = gate.pick_line(a.speaker, a.activity, clock.hour_f(), a.eid)
 			if line != "":
 				gate.say(a.speaker, line, {
 					"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,

@@ -48,7 +48,7 @@ static func live_cfg() -> Dictionary:
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
-	return String((live_cfg().get("words", {}) as Dictionary).get(key, key)).format(args)
+	return VoiceWords.fill(String((live_cfg().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 # ------------------------------------------------------------------ registry
@@ -597,7 +597,7 @@ func _week(eid: int) -> Dictionary:
 	var sheet := word("sheet", {"who": who, "estate": String(est["name"]), "week": int(m["weeks"]), "rent": int(rep.get("collected_rent_cp", 0)),
 		"grain": int(est["grain_index_bp"]) / 100, "produce": produce_cp, "units": units, "good": good, "price": price,
 		"upkeep": int(rep.get("upkeep_cp", 0)), "tax": tax, "tax_pct": "%d.%02d" % [int(est["tax_rate_bp"]) / 100, int(est["tax_rate_bp"]) % 100],
-		"wages": wages, "wage_from": wage_from, "net": ("%+d" % net), "treasury": int(est["treasury_cp"]),
+		"wages": wages, "wage_from": wage_from, "net": "%+d %s" % [net, VoiceWords.unit(net)], "treasury": int(est["treasury_cp"]),
 		"risk": "%d.%02d" % [int(m["risk_bp"]) / 100, int(m["risk_bp"]) % 100], "extra": extra})
 	var last := {"week": int(m["weeks"]), "rent_cp": int(rep.get("collected_rent_cp", 0)), "produce_cp": produce_cp, "produce_units": units,
 		"produce_price_cp": price, "upkeep_cp": int(rep.get("upkeep_cp", 0)), "tax_cp": tax, "tax_rate_bp": int(est["tax_rate_bp"]),
@@ -629,7 +629,7 @@ func _sync_page(eid: int) -> void:
 	var last: Dictionary = m.get("last", {})
 	var p: Dictionary = book.properties[bid]
 	p["label"] = word("label", {"estate": String(est["name"]), "treasury": int(est["treasury_cp"]),
-		"net": ("%+d" % int(last.get("net_cp", 0))) if not last.is_empty() else "-",
+		"net": ("%+d %s" % [int(last.get("net_cp", 0)), VoiceWords.unit(int(last.get("net_cp", 0)))]) if not last.is_empty() else "-",
 		"risk": "%d.%02d" % [int(m.get("risk_bp", 0)) / 100, int(m.get("risk_bp", 0)) % 100]})
 	if not last.is_empty():
 		p["upkeep_cp"] = maxi(0, (int(last.get("upkeep_cp", 0)) + int(last.get("wages_cp", 0))) * 4)
@@ -646,7 +646,7 @@ func card(slot: int) -> Dictionary:
 	var eid := estate_here(slot)
 	var r := _rank().rep(slot)
 	var fid := _rank().home_faction(slot)
-	facts.append({"k": "Your purse", "v": "%d cp" % maxi(0, purse_of(slot))})
+	facts.append({"k": "Your purse", "v": VoiceWords.money(maxi(0, purse_of(slot)))})
 	if not r.is_empty():
 		facts.append({"k": "Your rank", "v": "%s of %s (standing %d)" % [RankPrivileges.rank_label(int(r.get("rank_index", 0))),
 			_rank().realm_name(fid), int(r.get("standing", 0))]})
@@ -667,16 +667,16 @@ func card(slot: int) -> Dictionary:
 	var m: Dictionary = meta[eid]
 	var last: Dictionary = m.get("last", {})
 	facts.append({"k": "Estate", "v": "%s (%s)" % [String(est["name"]), String((ManorEstateSim.ESTATE_TIERS[String(est["tier_id"])] as Dictionary)["name"])]})
-	facts.append({"k": "Treasury", "v": "%d cp · last week %s cp" % [int(est["treasury_cp"]), ("%+d" % int(last.get("net_cp", 0))) if not last.is_empty() else "-"]})
+	facts.append({"k": "Treasury", "v": "%s · last week %s" % [VoiceWords.money(int(est["treasury_cp"])), (("%+d" % int(last.get("net_cp", 0))) + " " + VoiceWords.unit(int(last.get("net_cp", 0)))) if not last.is_empty() else "-"]})
 	facts.append({"k": "Tax and grain", "v": "tax %d.%02d%% · grain index %d%%" % [int(est["tax_rate_bp"]) / 100, int(est["tax_rate_bp"]) % 100, int(est["grain_index_bp"]) / 100]})
 	var out: Dictionary = m.get("outlook", {})
-	facts.append({"k": "Raid risk", "v": "%d.%02d%% a day · raiders %d · %d hostile band(s) near · unrest %d%%" % [int(m.get("risk_bp", 0)) / 100,
-		int(m.get("risk_bp", 0)) % 100, int(m.get("strength", 0)), int(out.get("hostile_parties", 0)), int(out.get("unrest_bp", 0)) / 100]})
+	facts.append({"k": "Raid risk", "v": "%d.%02d%% a day · raiders %d · %s near · unrest %d%%" % [int(m.get("risk_bp", 0)) / 100,
+		int(m.get("risk_bp", 0)) % 100, int(m.get("strength", 0)), VoiceWords.count(int(out.get("hostile_parties", 0)), "hostile band"), int(out.get("unrest_bp", 0)) / 100]})
 	var staff: Array[String] = []
 	for rid_v: Variant in (est["retainer_ids"] as Array):
 		var rr := sim.get_retainer(int(rid_v))
 		if bool(rr.get("active", false)):
-			staff.append("%s (%s, %d cp/wk)" % [String(rr["name"]), String(rr["role"]), int(rr["weekly_wage_cp"])])
+			staff.append("%s (%s, %s a week)" % [String(rr["name"]), String(rr["role"]), VoiceWords.money(int(rr["weekly_wage_cp"]))])
 	facts.append({"k": "Household", "v": ", ".join(staff) if not staff.is_empty() else "no one"})
 	if _levy_active(eid):
 		facts.append({"k": "Levy", "v": "garrison until day %d (defence %d)" % [int(m["levy_until_day"]), int(m["levy_defence"])]})
@@ -709,7 +709,7 @@ func perform(choice_id: String, slot: int) -> Dictionary:
 	if c.begins_with("buy_"):
 		res = acquire(slot, c.substr(4))
 		title = "Deed sealed" if bool(res.get("ok", false)) else "Refused"
-		text = ("%s is yours for %d cp." % [String((res.get("estate", {}) as Dictionary).get("name", "")), int(res.get("price_cp", 0))]) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+		text = ("%s is yours for %s." % [String((res.get("estate", {}) as Dictionary).get("name", "")), VoiceWords.money(int(res.get("price_cp", 0)))]) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
 	elif c.begins_with("hire_"):
 		res = hire(slot, c.substr(5))
 		title = "Hired" if bool(res.get("ok", false)) else "Refused"
@@ -717,7 +717,7 @@ func perform(choice_id: String, slot: int) -> Dictionary:
 	elif c == "collect":
 		res = collect(slot)
 		title = "Treasury" if bool(res.get("ok", false)) else "Refused"
-		text = ("%d cp into your purse." % int(res.get("collected_cp", 0))) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+		text = ("You put %s from the treasury into your purse." % VoiceWords.money(int(res.get("collected_cp", 0)))) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
 	elif c == "levy":
 		res = call_levy(slot)
 		title = "The levy" if bool(res.get("ok", false)) else "Refused"

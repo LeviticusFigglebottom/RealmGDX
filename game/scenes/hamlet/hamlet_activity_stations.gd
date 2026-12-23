@@ -1186,7 +1186,7 @@ func _build_station_visual(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "StationLabel3D"
-		lbl.text = "%s\n%s" % [String(rec["short_label"]), _KeyCapKit.prompt_line(&"interact", String(rec["prompt_verb"]))]
+		InputPrompt.live(lbl, "%s\n[@interact] %s" % [String(rec["short_label"]), String(rec["prompt_verb"])])
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1271,7 +1271,7 @@ func update_proximity(world_pos: Vector3, suppressed: bool = false) -> Dictionar
 		var show_prompt := (not suppressed) and (not _modal_open) and (_nearest_station_id != "") and not _is_pause_open()
 		_prompt_panel.visible = show_prompt
 		if show_prompt and _prompt_label != null:
-			_prompt_label.text = _KeyCapKit.prompt_line(&"interact", "%s · %s" % [String(near["short_label"]), String(near["prompt_verb"])])
+			_prompt_label.text = InputPrompt.fill("[@interact] %s · %s" % [String(near["short_label"]), String(near["prompt_verb"])])
 	return near
 
 
@@ -1413,7 +1413,7 @@ func _build_ui() -> void:
 	for sid_k: String in STATION_ORDER:
 		var cbtn := Button.new()
 		cbtn.name = "StationChip_%s" % sid_k
-		cbtn.text = String((STATION_DEFS[sid_k] as Dictionary)["short_label"]).to_upper()
+		cbtn.text = String((STATION_DEFS[sid_k] as Dictionary)["short_label"])
 		cbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cbtn.focus_mode = Control.FOCUS_NONE
 		cbtn.rotation = 0.0
@@ -1495,7 +1495,7 @@ func _build_ui() -> void:
 	# 3 Real Interactive Action Buttons
 	var actions_hdr := Label.new()
 	actions_hdr.name = "StationActionsHeading"
-	actions_hdr.text = "VILLAGE STATION ACTIONS"
+	actions_hdr.text = "What you can do here"
 	actions_hdr.theme_type_variation = &"SectionLabel"
 	actions_hdr.rotation = 0.0
 	col.add_child(actions_hdr)
@@ -1542,7 +1542,7 @@ func _build_ui() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseStationButton"
-	_modal_close_btn.text = "CLOSE [ESC]"
+	_modal_close_btn.text = "Close" + (" [%s]" % _KeyCapKit.action_text(&"menu_back") if _KeyCapKit.action_text(&"menu_back") != "" else "")
 	_modal_close_btn.rotation = 0.0
 	_modal_close_btn.pressed.connect(func() -> void: close_modal(true))
 	footer.add_child(_modal_close_btn)
@@ -1815,7 +1815,7 @@ func _act_notice_board(sid: int, st: Dictionary, act: String) -> Dictionary:
 						"objective": String(tpl["objective"]),
 					},
 				}, _current_tick())
-			var summary := "Accepted contract: %s (+%d silver bounty)." % [String(contract["title"]), int(contract["reward_silver"])]
+			var summary := "You took on the work: %s. It pays %s when done." % [String(contract["title"]), VoiceWords.money(int(contract["reward_silver"]))]
 			var audio_rec := _dispatch_verified_audio(sid, "ui_notice_chime", "hamlet_notice_board", summary, false)
 			return {
 				"ok": true,
@@ -1835,7 +1835,7 @@ func _act_notice_board(sid: int, st: Dictionary, act: String) -> Dictionary:
 			var causes: Array[String] = []
 			for st_id: String in STAPLE_ORDER:
 				var q := compute_staple_quote(sid, st_id)
-				causes.append("%s %ds [%s]" % [st_id.capitalize(), int(q["price_silver"]), String(q["demand_tag"])])
+				causes.append("%s %s (%s)" % [st_id.capitalize(), VoiceWords.money(int(q["price_silver"])), _demand_word(String(q["demand_tag"]))])
 			var line := "%s Price Causes: %s — %s." % [
 				settlement_name,
 				", ".join(causes),
@@ -1989,8 +1989,8 @@ func _act_market_stall(sid: int, st: Dictionary, act: String, params: Dictionary
 			pack[staple_id] = int(pack.get(staple_id, 0)) + 1
 			st["trades_bought"] = int(st["trades_bought"]) + 1
 			var q_after := compute_staple_quote(sid, staple_id)
-			var summary := "Bought 1 %s of %s for %d silver (pouch %ds · market %s)." % [
-				String(q["unit"]), String(q["label"]), price, int(st["silver_coins"]), String(q_after["demand_tag"])
+			var summary := "You bought %s of %s for %s. Your purse holds %s; %s is %s now." % [
+				_a(String(q["unit"])), String(q["label"]).to_lower(), VoiceWords.money(price), VoiceWords.money(int(st["silver_coins"])), String(q["label"]), _demand_word(String(q_after["demand_tag"]))
 			]
 			var audio_rec := _dispatch_verified_audio(sid, "ui_coin_clink", "hamlet_market_stall", summary, false)
 			return {
@@ -2021,8 +2021,8 @@ func _act_market_stall(sid: int, st: Dictionary, act: String, params: Dictionary
 			st["silver_coins"] = int(st["silver_coins"]) + sell_p
 			st["trades_sold"] = int(st["trades_sold"]) + 1
 			var q_after := compute_staple_quote(sid, staple_id)
-			var summary := "Sold 1 %s of %s for +%d silver (pouch %ds · market %s)." % [
-				String(q["unit"]), String(q["label"]), sell_p, int(st["silver_coins"]), String(q_after["demand_tag"])
+			var summary := "You sold %s of %s for %s. Your purse holds %s; %s is %s now." % [
+				_a(String(q["unit"])), String(q["label"]).to_lower(), VoiceWords.money(sell_p), VoiceWords.money(int(st["silver_coins"])), String(q["label"]), _demand_word(String(q_after["demand_tag"]))
 			]
 			var audio_rec := _dispatch_verified_audio(sid, "ui_coin_clink", "hamlet_market_stall", summary, false)
 			return {
@@ -2046,8 +2046,8 @@ func _act_market_stall(sid: int, st: Dictionary, act: String, params: Dictionary
 			st["selected_staple_idx"] = nxt
 			var nkey := STAPLE_ORDER[nxt]
 			var q := compute_staple_quote(sid, nkey)
-			var summary := "Grain Slate focus: %s — %ds buy / %ds sell [%s]." % [
-				String(q["label"]), int(q["price_silver"]), int(q["sell_silver"]), String(q["demand_tag"])
+			var summary := "The slate shows %s: %s to buy, %s to sell (%s)." % [
+				String(q["label"]).to_lower(), VoiceWords.money(int(q["price_silver"])), VoiceWords.money(int(q["sell_silver"])), _demand_word(String(q["demand_tag"]))
 			]
 			var audio_rec := _dispatch_verified_audio(sid, "page_turn", "hamlet_market_stall", summary, false)
 			return {
@@ -2082,10 +2082,9 @@ func _act_wayfarer_hearth(sid: int, st: Dictionary, act: String) -> Dictionary:
 			var eat_res := campcraft_sim.eat_meal(sid, int(meal["meal_id"]))
 			st["stews_brewed"] = int(st["stews_brewed"]) + 1
 			var buffs: Dictionary = eat_res.get("buffs", {}) as Dictionary
-			var summary := "Simmered & supped %s [%s]: +%s warmth, +%d%% stamina." % [
-				String(meal["label"]),
-				String(meal["quality"]).to_upper(),
-				CampcraftSimT.format_milli_c(int(buffs.get("warmth_milli_c", 0))),
+			var summary := "You cooked and ate %s (%s). It warms you through, and gives you %d%% more wind." % [
+				String(meal["label"]).to_lower(),
+				String(meal["quality"]).replace("_", " ").to_lower(),
 				int(buffs.get("stamina_buff_milli", 0)) / 10,
 			]
 			var audio_rec := _dispatch_verified_audio(sid, "fire_hearth", "hamlet_wayfarer_hearth", summary, false)
@@ -2182,11 +2181,11 @@ func _refresh_modal() -> void:
 			var latest_c := "none yet"
 			if not contracts.is_empty():
 				var last_c: Dictionary = contracts[contracts.size() - 1]
-				latest_c = "%s (+%d silver · %s)" % [String(last_c["title"]), int(last_c["reward_silver"]), String(last_c["status"]).to_upper()]
+				latest_c = "%s (%s, %s)" % [String(last_c["title"]), VoiceWords.money(int(last_c["reward_silver"])), String(last_c["status"]).replace("_", " ").to_lower()]
 			var gossip_s := String(st["last_gossip_line"])
 			if gossip_s == "":
 				gossip_s = "%s has %d people under %d roofs." % [settlement_name, resident_count, building_count]
-			_modal_telemetry_title.text = "CHRONICLE BULLETINS & ACTIVE CONTRACTS (%d SIGNED)" % contracts.size()
+			_modal_telemetry_title.text = "News and work on the board (%s taken)" % VoiceWords.count(contracts.size(), "job")
 			_modal_telemetry_body.text = "Gossip: %s\nYour job: %s" % [gossip_s, latest_c]
 			var cause_s := String(st["last_price_cause_line"])
 			_modal_slate_label.text = cause_s if cause_s != "" else ""
@@ -2218,18 +2217,18 @@ func _refresh_modal() -> void:
 			var sel_idx := int(st["selected_staple_idx"]) % STAPLE_ORDER.size()
 			var active_s := STAPLE_ORDER[sel_idx]
 			var q := compute_staple_quote(_active_slot_id, active_s)
-			_modal_telemetry_title.text = "GRAIN SLATE · %s [%s]" % [String(q["label"]).to_upper(), String(q["demand_tag"]).to_upper()]
+			_modal_telemetry_title.text = "The price slate: %s (%s)" % [String(q["label"]), _demand_word(String(q["demand_tag"]))]
 			_modal_telemetry_body.text = (
-				"To buy: %d silver\nTo sell: %d silver\nOn the stall: %d\nIn your pack: %d\n"
+				"To buy: %s\nTo sell: %s\nOn the stall: %d\nIn your pack: %d\n"
 				+ "Why: %s."
 			) % [
-				int(q["price_silver"]), int(q["sell_silver"]), int(q["stock"]), int(q["owned"]), String(q["cause"])
+				VoiceWords.money(int(q["price_silver"])), VoiceWords.money(int(q["sell_silver"])), int(q["stock"]), int(q["owned"]), String(q["cause"])
 			]
 			var slate_parts: Array[String] = []
 			for sk: String in STAPLE_ORDER:
 				var sq := compute_staple_quote(_active_slot_id, sk)
 				var mark := ">" if sk == active_s else ""
-				slate_parts.append("%s%s %ds(%d)" % [mark, sk.capitalize(), int(sq["price_silver"]), int(sq["stock"])])
+				slate_parts.append("%s%s %s (%d)" % [mark, sk.capitalize(), VoiceWords.money(int(sq["price_silver"])), int(sq["stock"])])
 			_modal_slate_label.text = ""
 
 		"hamlet_wayfarer_hearth":
@@ -2239,13 +2238,13 @@ func _refresh_modal() -> void:
 			if meal_lbl == "":
 				meal_lbl = "None yet"
 			var st_pct := (int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1000)))
-			_modal_telemetry_title.text = "COURTYARD HEARTH & HITCHING POST · STEW & STEED"
+			_modal_telemetry_title.text = "The courtyard hearth and the hitching post"
 			_modal_telemetry_body.text = (
 				"The brazier: %s (%s)\nYou ate: %s, %d%% more wind\n"
 				+ "%s: trusts you %d%% (%s), %d%% fresh, lathered %d%%"
 			) % [
-				CampcraftSimT.format_milli_c(int(th.get("net_camp_temp_milli_c", 18000))),
-				String(th.get("exposure_status", "cozy")).to_upper(),
+				_warmth_word(int(th.get("net_camp_temp_milli_c", 18000))),
+				String(th.get("exposure_status", "cosy")).replace("_", " ").replace("cozy", "cosy").to_lower(),
 				meal_lbl,
 				int(buffs.get("stamina_buff_milli", 0)) / 10,
 				String(m.get("name", "Bramble")),
@@ -2273,12 +2272,12 @@ func _refresh_modal() -> void:
 			var active_sk := STAPLE_ORDER[int(st["selected_staple_idx"]) % STAPLE_ORDER.size()]
 			var qm := compute_staple_quote(_active_slot_id, active_sk)
 			if i == 0:
-				btn_label = "Buy 1 %s (-%d silver)" % [active_sk.capitalize(), int(qm["price_silver"])]
+				btn_label = "Buy %s of %s (%s)" % [_a(String(qm["unit"])), String(qm["label"]).to_lower(), VoiceWords.money(int(qm["price_silver"]))]
 			elif i == 1:
-				btn_label = "Sell 1 %s (+%d silver)" % [active_sk.capitalize(), int(qm["sell_silver"])]
+				btn_label = "Sell %s of %s (%s)" % [_a(String(qm["unit"])), String(qm["label"]).to_lower(), VoiceWords.money(int(qm["sell_silver"]))]
 		_modal_action_buttons[i].text = "%s  ·  %s" % [btn_label, String(ad["hint"])]
 
-	_modal_footer_label.text = "Actions taken: %d · [%s] Close" % [int(st["actions_taken"]), _KeyCapKit.action_text(&"menu_back")]
+	InputPrompt.live(_modal_footer_label, "Actions taken: %d · [@menu_back] Close" % int(st["actions_taken"]))
 	if ModalCard.active():
 		var choices: Array = []
 		for i in mini(3, acts.size()):
@@ -2299,9 +2298,9 @@ func hud_status_summary(slot_id: int = -1) -> String:
 	var blade_pct := int((cs.get("gear", {}) as Dictionary).get("blade_durability_milli", 62000)) / 1000
 	var m := horsemanship_sim.get_mount_state(sid) if horsemanship_sim != null else {}
 	var bond_pct := int(m.get("bond_milli", 380)) / 10
-	return "Stations: %d | Silver: %d | Contracts: %d | Blade: %d%% | Steed: %d%%" % [
+	return "Stations: %d | Purse: %s | Contracts: %d | Blade: %d%% | Steed: %d%%" % [
 		_stations.size(),
-		int(st["silver_coins"]),
+		VoiceWords.money(int(st["silver_coins"])),
 		contracts_n,
 		blade_pct,
 		bond_pct,
@@ -2457,3 +2456,18 @@ static func _restore_slot_int_types(sd: Dictionary, sid: int) -> void:
 
 func state_digest() -> String:
 	return RealmRng.hash_variant(export_state_dict())
+
+
+## Heat in words (VOICE: no degrees): the brazier is "cold", "warm", "hot".
+static func _warmth_word(milli_c: int) -> String:
+	var c := milli_c / 1000
+	return "cold" if c < 8 else "cool" if c < 15 else "warm" if c < 30 else "hot"
+
+
+static func _a(noun: String) -> String:
+	return ("an " if noun.left(1).to_lower() in ["a", "e", "i", "o", "u"] else "a ") + noun
+
+
+## The stall's demand tag in words: "scarce", "in demand", "plentiful", "steady".
+static func _demand_word(tag: String) -> String:
+	return {"Scarce": "scarce", "High Demand": "in demand", "Surplus": "plentiful"}.get(tag, "steady")

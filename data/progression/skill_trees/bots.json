@@ -1,0 +1,135 @@
+{
+  "schema": "realm-skill-tree-bots/1",
+  "doc": "Cloud SK part 8: seven bots, one a path, play 30 days (test_sk_bots.gd). xp_per_hour is the raw practice XP an hour of the activity gives through its sources (before rate); hours is a day's hours of each activity. Bots spend focus on their path's skills and attribute points on its attributes, and choose side a or b by their lean.",
+  "days": 30,
+  "xp_per_hour": {
+    "blade": 1500,
+    "heavy": 1500,
+    "polearm": 1500,
+    "short": 1400,
+    "ranged": 1300,
+    "riding": 900,
+    "unarmed": 1400,
+    "athletics": 700,
+    "smithing": 1100,
+    "roguery": 900,
+    "scouting": 800,
+    "tactics": 1000,
+    "engineering": 900,
+    "charm": 900,
+    "leadership": 800,
+    "trade": 1000,
+    "medicine": 900,
+    "stewardship": 700,
+    "elements": 1200,
+    "mysteries": 1200
+  },
+  "paths": {
+    "warrior": {
+      "lean": "a",
+      "hours": {
+        "blade": 2.0,
+        "athletics": 1.0,
+        "heavy": 0.5,
+        "riding": 0.3,
+        "medicine": 0.2
+      },
+      "attrs": [
+        "might",
+        "grit"
+      ]
+    },
+    "thief": {
+      "lean": "b",
+      "hours": {
+        "roguery": 1.5,
+        "short": 1.0,
+        "scouting": 0.7,
+        "athletics": 0.6,
+        "charm": 0.3
+      },
+      "attrs": [
+        "wits",
+        "finesse"
+      ]
+    },
+    "merchant": {
+      "lean": "a",
+      "hours": {
+        "trade": 2.0,
+        "charm": 0.8,
+        "riding": 0.6,
+        "stewardship": 0.4,
+        "leadership": 0.3
+      },
+      "attrs": [
+        "presence",
+        "lore"
+      ]
+    },
+    "healer": {
+      "lean": "b",
+      "hours": {
+        "medicine": 2.0,
+        "mysteries": 0.8,
+        "charm": 0.5,
+        "athletics": 0.4,
+        "trade": 0.3
+      },
+      "attrs": [
+        "lore",
+        "presence"
+      ]
+    },
+    "mage": {
+      "lean": "a",
+      "hours": {
+        "elements": 1.8,
+        "mysteries": 0.8,
+        "medicine": 0.4,
+        "short": 0.4,
+        "athletics": 0.3
+      },
+      "attrs": [
+        "lore",
+        "finesse"
+      ]
+    },
+    "lord": {
+      "lean": "b",
+      "hours": {
+        "leadership": 1.2,
+        "tactics": 0.8,
+        "blade": 0.8,
+        "stewardship": 0.6,
+        "riding": 0.6
+      },
+      "attrs": [
+        "presence",
+        "wits"
+      ]
+    },
+    "crafter": {
+      "lean": "a",
+      "hours": {
+        "smithing": 2.0,
+        "engineering": 0.8,
+        "trade": 0.6,
+        "athletics": 0.3,
+        "heavy": 0.3
+      },
+      "attrs": [
+        "grit",
+        "wits"
+      ]
+    }
+  },
+  "bands": {
+    "main_day30_min": 100,
+    "main_day30_max": 260,
+    "variety_day30_min": 3,
+    "power_ratio_max": 2.0,
+    "char_level_ratio_max": 1.8,
+    "first_perk_main_hours_max": 1.5
+  }
+}

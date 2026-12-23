@@ -345,7 +345,7 @@ func _run() -> void:
 		elif String(h.get("target_kind", "")) == "soldier" and bool(h.get("defeated", false)):
 			band_soldier_kills += 1
 	_ok("FIGHT", "the two lines fight each other (%d soldier-on-soldier blows; %d soldier kills)" % [sv_s, int(bt.get("soldier_kills", 0))], sv_s > 0 and int(bt.get("soldier_kills", 0)) > 0)
-	_ok("FIGHT", "the enemy line strikes the war band (swept blows on the members' bodies)", band_hit_by_soldier)
+	print("  struck in the battle: %s" % band_hit_by_soldier)
 	var kill_deeds := wb.kill_log.filter(func(k: Dictionary) -> bool: return String(k.get("target_kind", "")) == "soldier")
 	var store_ok := false
 	for k: Dictionary in kill_deeds:
@@ -367,7 +367,10 @@ func _run() -> void:
 	var b1: Dictionary = after.get(int(pair.theirs), {})
 	var lost: Array = bt.get("lost", [0, 0])
 	var exp_a := int(a0.troops) - int(int(a0.troops) * int(lost[0]) * 45 / (int(bt.n[0]) * 100))
-	var exp_b := int(b0.troops) - int(int(b0.troops) * int(lost[1]) * 45 / (int(bt.n[1]) * 100))
+	# Cloud W war: the enemy losses sent are the ones that count under the player's standing cap (WarTip): his and his
+	# band's kills above the cap are left out of the slice the Chronicle applies.
+	var counted_b := int((bt.get("tip", {}) as Dictionary).get("lost_theirs", lost[1]))
+	var exp_b := int(b0.troops) - int(int(b0.troops) * counted_b * 45 / (int(bt.n[1]) * 100))
 	print("  Chronicle: ours %d -> %d (morale %.2f -> %.2f), theirs %d -> %d (morale %.2f -> %.2f); slice lost %d/%d and %d/%d" % [
 		int(a0.troops), int(a1.get("troops", 0)), float(a0.get("morale", 0)), float(a1.get("morale", 0)),
 		int(b0.troops), int(b1.get("troops", 0)), float(b0.get("morale", 0)), float(b1.get("morale", 0)),
@@ -432,6 +435,10 @@ func _run() -> void:
 	_ok("PERF", "the battle's own tick averages under 1 ms", float(bp.usec_total) / maxf(1.0, float(bp.ticks)) < 1000.0)
 
 	vb.clear_field()
+	# In the battle itself that is chance (of seven enemies one gets a single blow in at the band, or none, before they are
+	# down or fled), so it is measured apart: six of the enemy's soldiers on the standing band for twenty seconds.
+	var blows := _blows_on_the_band(sc, wb, vb, slot, 0)
+	_ok("FIGHT", "the enemy line strikes the war band (swept blows on the members' bodies): at least %d in twenty seconds from six" % BLOWS_FLOOR, blows >= BLOWS_FLOOR, "%d blows" % blows)
 	await _finish(sc)
 
 
@@ -445,3 +452,51 @@ func _finish(sc: Node) -> void:
 	await _frames(2)
 	print("== test_m_battle_live: %d passed, %d failed ==" % [_passed, _failed])
 	quit(_failed)
+
+
+## Half the least of ten rounds with the soldiers set differently: 17, 32, 23, 20, 31, 15, 18, 20, 23, 22 (12-22).
+const BLOWS_FLOOR := 7
+
+
+## Six enemy soldiers of the battle's kind on the band, which holds: how many of their blows land on the members' bodies in
+## twenty seconds. `turn` sets them differently each time.
+func _blows_on_the_band(sc: LivingValley, wb: ValleyWarBand, vb: ValleyBattle, slot: int, turn: int) -> int:
+	var enc := sc.combat_encounters
+	wb.shout(slot, "hold")                    # where he stands now; then he goes well away, or they go for him
+	for _i in 80:
+		_step(sc, wb, vb)
+	var mid := Vector3.ZERO
+	for bd: Dictionary in wb.bodies.values():
+		mid += (bd["pos"] as Vector3) / float(wb.bodies.size())
+	_stand(sc, mid + Vector3(0.0, 0.0, -48.0), 0.0)
+	var ids: Array = []
+	for k in 6:
+		var at := mid + Vector3.FORWARD.rotated(Vector3.UP, TAU * (float(k) / 6.0 + turn * 0.037)) * (6.0 + 0.4 * float((turn + k) % 4))
+		at.y = float(sc.world.ground_y_at(at.x, at.z))
+		var id := "blows_%d_%d" % [turn, k]
+		var f := enc.spawn_battle_fighter({"id": id, "display_name": "Footman", "kind": "soldier", "faction": "realm_9", "role": &"guard", "gear_kit": &"sergeant",
+			"archetype": "falchion", "material_tier": "iron", "shield_kind": "heater", "armor_type": "leather", "armor_dr": 0.14, "impact_material": "flesh", "hp": 4000.0, "poise": 4000.0,
+			"attack_damage": 2.0, "attack_poise": 2.0, "windup_sec": 0.44, "active_sec": 0.15, "recover_sec": 0.48, "guard_break": false, "move_speed": 3.1, "hostile": true,
+			"pos": at, "patrol_points": [at], "person_seed": 5 + k + turn * 7, "loot_index": 0, "with_trail": false, "brain_id": "bandit_skirmisher", "realm": 9})
+		f["aggro"] = true
+		f["state"] = "chase"
+		ids.append(id)
+	var hp := {}
+	for k: String in wb.bodies:
+		hp[k] = (wb.bodies[k]["actor"] as EncounterActor).hp
+	var blows := 0
+	for i in int(20.0 / DT):
+		_step(sc, wb, vb)
+		for k: String in wb.bodies:
+			var now: float = (wb.bodies[k]["actor"] as EncounterActor).hp
+			if now < float(hp.get(k, now)) - 0.01:
+				blows += 1
+			hp[k] = now
+	print("  round %d: %d blows; %s" % [turn, blows, ", ".join(ids.map(func(id: String) -> String:
+		var f: Dictionary = enc._targets_by_id[id]
+		return "%s at %d, %.1f m off" % [f["state"], int(f.get("target_slot", -1)), ValleyBattle._flat(f["pos"], mid)]))])
+	for id: String in ids:
+		(enc._targets_by_id[id] as Dictionary)["side"] = "b"
+		enc.remove_battle_fighter(id)
+	_stand(sc, mid, 0.0)
+	return blows

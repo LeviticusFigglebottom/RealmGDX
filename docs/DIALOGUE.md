@@ -160,6 +160,31 @@ There are <!-- count: dialogue.core.bark_triggers -->67<!-- /count --> triggers 
 
 Other groups: crime and witnesses, combat, guards, the market crier, hawkers, price shocks, dark events (execution crowds, plague carts, funerals, passing the gallows, crypt nerves, NPCs cleaning event gore), reactions to the player's morphology, fame and infamy, situation pressure, weather, night, festival, tavern, temple, eerie or fair wilderness, children, an idle for each of the <!-- count: dialogue.core.idle_roles -->20<!-- /count --> roles, quirk tics, and companion approval, disapproval and leaving.
 
+### 8.1 The town's troubles (cloud P)
+
+The walked town says what it feels (`game/dialogue/town_talk.gd`, `game/people/town_story.gd`,
+`data/themes/<theme>/dialogue/town.json` for `fantasy` and `prehistoric`). `TownStory` follows each TownPressure
+matter (siege, famine, fire, ruins, war, hunger, unrest, want, plenty) through four stages: **coming** (TownPressure
+`looming`: a realm at war fears a siege, a thin larder fears hunger), **here**, **easing** (5 days after it lifts) and
+**over** (21 days more, "since the fire..."). Plenty and want ease and drop, and after 10 days of them the town is back
+to its quiet talk. `TownTalk` picks what each speaker talks of: here over coming over easing over over, worst first,
+weighted by role (a guard and the siege, a merchant and hunger), temper (the timid of what is coming, the bold of what
+is here) and losses (kin dead in the last 60 days, named in the line). The lines name the Chronicle's settlement,
+realm, ruler, the realm it is at war with and the burned building (`town.*` context); a line needing a name the town
+lacks is skipped.
+
+| Symbol | Said by | Where |
+|---|---|---|
+| `town.bark.<reason>.<stage>`, `town.bark.quiet` | passers-by, short enough for a caption | `ValleyDeeds.town_bark` through `ValleyResidents.town_line_fn`; BarkDirector idle barks |
+| `town.<reason>.<stage>`, `town.quiet` | a resident greeting the player, the "How are things here?" topic | `DialogueService._open`, `_topic_town` |
+| `town.price.<reason>` | a shopkeeper, before the price board | `DialogueService._topic_prices` |
+| `town.notice.<reason>.<stage>`, `town.notice.title.<reason>` | the notice board, when a stage begins (once a week at most) | `ValleyDeeds._post_town_notice` |
+| `town.deed.<key>` | whoever knows (an Info row) what the player did: fought_fire, rebuilt, set_fire, brought_grain, stole_in_need, gave, left | greetings and the town topic |
+
+Symbol names are the localisation keys. Lines say it the way a person would, never a status code; guard and
+merchant lines are role-gated (`when`) and weighted up. The player's DialogueMemory keeps a line from coming back
+within its window. A quiet town adds nothing to a conversation (no town line, no town topic).
+
 ## 9. Documents
 
 All <!-- count: dialogue.core.document_generators -->14<!-- /count --> generators draw from Events. They use a **planner-side** stream so a book reads the same every time it is opened. An author bias makes traits readable centuries later:

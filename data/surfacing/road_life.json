@@ -1,0 +1,945 @@
+{
+  "format": "realm-road-life/1",
+  "doc": "Cloud U part 1: everyday traffic on every road (docs/cloud/u/TRAFFIC.md). Read by game/world/roadlife/road_life_mix.gd (who travels, how many, from the world's state), road_parties.gd (where each party is: a pure function of the valley time, the world's state and the saved deltas) and road_life.gd (the ValleyLife provider 'roadlife': bodies near the player, the talk card, trade, memory). Distances metres, speeds metres per real second (as RoadTraffic), times valley-clock minutes; the valley clock runs time_scale game seconds per real second (data/ai/valley_clock.json).",
+  "density": {
+    "doc": "The named mean: parties per km of road, both directions together, by road class and hour band, before the world's multipliers and the knob. Arterial midday 8 (band 6..10), lanes 3.5 (2..5), trails 1.5 (0.5..2.5); night near none on the move (couriers, the watch, a rider) while the parties already out camp by the road. A band's 'from' is the hour it starts (0..24); the last band wraps past midnight.",
+    "classes": {
+      "arterial": [
+        {
+          "from": 0,
+          "per_km": 0.4
+        },
+        {
+          "from": 5,
+          "per_km": 3.0
+        },
+        {
+          "from": 7,
+          "per_km": 9.5
+        },
+        {
+          "from": 17,
+          "per_km": 7.0
+        },
+        {
+          "from": 19,
+          "per_km": 2.5
+        },
+        {
+          "from": 21,
+          "per_km": 0.4
+        }
+      ],
+      "lane": [
+        {
+          "from": 0,
+          "per_km": 0.15
+        },
+        {
+          "from": 5,
+          "per_km": 1.5
+        },
+        {
+          "from": 7,
+          "per_km": 4.4
+        },
+        {
+          "from": 17,
+          "per_km": 3.0
+        },
+        {
+          "from": 19,
+          "per_km": 1.0
+        },
+        {
+          "from": 21,
+          "per_km": 0.15
+        }
+      ],
+      "trail": [
+        {
+          "from": 0,
+          "per_km": 0.0
+        },
+        {
+          "from": 5,
+          "per_km": 2.0
+        },
+        {
+          "from": 7,
+          "per_km": 2.0
+        },
+        {
+          "from": 17,
+          "per_km": 1.2
+        },
+        {
+          "from": 19,
+          "per_km": 0.3
+        },
+        {
+          "from": 21,
+          "per_km": 0.0
+        }
+      ]
+    },
+    "bands_check": {
+      "doc": "What the model test holds the measured midday mean to (knob 1, peace, fair weather, no fair, no danger).",
+      "arterial": [
+        6.0,
+        10.0
+      ],
+      "lane": [
+        2.0,
+        5.0
+      ],
+      "trail": [
+        0.5,
+        2.5
+      ]
+    },
+    "cap_per_km": {
+      "doc": "Hard bound: never more parties than this on any km of road (both directions), whatever the multipliers and the knob.",
+      "arterial": 18.0,
+      "lane": 9.0,
+      "trail": 5.0
+    },
+    "multipliers": {
+      "doc": "The loop back: the world's state scales the mean. war and armies_near empty the roads of the everyday kinds (the watch and the levy go up through the kinds' own weights); a fair or market day fills them; a storm keeps new parties at home; danger the travellers reported on this road (they fled) thins it until it fades; winter shortens the days. Applied to the departures (who sets out), so a party already on the road finishes its way.",
+      "war": 0.45,
+      "armies_near": 0.6,
+      "fair": 1.7,
+      "market_day": 1.3,
+      "storm": 0.5,
+      "winter": 0.75,
+      "danger_full": 0.25,
+      "min_total": 0.05
+    },
+    "scale": {
+      "doc": "Traffic density scale, 0..3 (0 = no road life, 1 = the named mean, 3 = crowded, still under cap_per_km). Read from the journey's overrides under 'override_key' when present, else 'default'. A data value, not a schema knob: a schema knob needs chronicle/src/knob_ids.h regenerated (chronicle/ is read-only for this lane). Request in docs/cloud/u/TRAFFIC.md.",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 3.0,
+      "override_key": "travel.traffic_density"
+    }
+  },
+  "time": {
+    "doc": "Night camps: from camp_from to camp_to the parties that camp stand still by the road (a fire, a bedroll); couriers, riders and the watch go on. Rain: the parties that shelter stand under the trees at the verge while it rains and go on when it stops.",
+    "camp_from_h": 21.0,
+    "camp_to_h": 5.0,
+    "headway_cap_per_km": 18.0,
+    "lookback_extra_min": 960,
+    "fair_every_days": 28,
+    "fair_offset": 13,
+    "fair_doc": "A fair at Belorgard every fair_every_days-th valley day (day % every == offset): carters, pedlars, minstrels and farmers crowd the roads (the 'fair' multiplier and the kinds' fair weights). Market day is the valley clock's own (ValleyClock.is_market_day)."
+  },
+  "kinds": {
+    "carter": {
+      "words": "carter",
+      "plural": "carters",
+      "speed_mps": 1.1,
+      "people": [
+        1,
+        2
+      ],
+      "animals": {
+        "species": "mule",
+        "outfit": "pack_load",
+        "count": [
+          1,
+          2
+        ]
+      },
+      "roads": {
+        "arterial": 3.0,
+        "lane": 1.0
+      },
+      "camps": true,
+      "shelters": false,
+      "places": [
+        "settlement",
+        "mill",
+        "quarry"
+      ],
+      "mult": {
+        "fair": 1.5,
+        "market_day": 1.3,
+        "war": 0.7
+      },
+      "role": "merchant",
+      "prop": "sack",
+      "teller": "traveller",
+      "walk_pose": "carry",
+      "lantern": true,
+      "night_pose": "lantern"
+    },
+    "farmer": {
+      "words": "farmer",
+      "plural": "farmers",
+      "speed_mps": 1.2,
+      "people": [
+        1,
+        3
+      ],
+      "animals": {
+        "species": "mule",
+        "outfit": "pack_load",
+        "count": [
+          0,
+          1
+        ]
+      },
+      "roads": {
+        "arterial": 2.5,
+        "lane": 3.0
+      },
+      "camps": true,
+      "shelters": true,
+      "round_trip": true,
+      "dwell_min": 300,
+      "inbound": true,
+      "places": [
+        "hamlet",
+        "fields"
+      ],
+      "depart_h": [
+        4.5,
+        9.0
+      ],
+      "mult": {
+        "market_day": 2.5,
+        "fair": 2.0,
+        "winter": 0.5
+      },
+      "role": "commoner",
+      "prop": "sack",
+      "teller": "traveller",
+      "walk_pose": "carry",
+      "walk_pose_all": true
+    },
+    "shepherd": {
+      "words": "shepherd",
+      "plural": "shepherds",
+      "speed_mps": 0.8,
+      "people": [
+        1,
+        1
+      ],
+      "animals": {
+        "species": "sheep",
+        "count": [
+          6,
+          12
+        ],
+        "dog": true
+      },
+      "roads": {
+        "lane": 2.0,
+        "trail": 2.0,
+        "arterial": 0.5
+      },
+      "camps": true,
+      "shelters": false,
+      "round_trip": true,
+      "dwell_min": 360,
+      "places": [
+        "pasture"
+      ],
+      "depart_h": [
+        5.0,
+        9.0
+      ],
+      "mult": {
+        "winter": 0.2,
+        "war": 0.8
+      },
+      "role": "commoner",
+      "prop": "staff",
+      "teller": "traveller",
+      "night_pose": "lantern",
+      "lantern": true
+    },
+    "pedlar": {
+      "words": "pedlar",
+      "plural": "pedlars",
+      "speed_mps": 1.0,
+      "people": [
+        1,
+        1
+      ],
+      "animals": {
+        "species": "mule",
+        "outfit": "pack_load",
+        "count": [
+          1,
+          1
+        ]
+      },
+      "roads": {
+        "arterial": 1.5,
+        "lane": 1.0
+      },
+      "camps": true,
+      "shelters": true,
+      "trades": true,
+      "places": [
+        "settlement",
+        "hamlet"
+      ],
+      "mult": {
+        "fair": 2.5,
+        "market_day": 1.5,
+        "war": 0.5
+      },
+      "role": "merchant",
+      "prop": "sack",
+      "teller": "pedlar",
+      "walk_pose": "carry",
+      "night_pose": "lantern",
+      "lantern": true
+    },
+    "pilgrim": {
+      "words": "pilgrim",
+      "plural": "pilgrims",
+      "speed_mps": 0.9,
+      "people": [
+        1,
+        3
+      ],
+      "roads": {
+        "arterial": 1.5,
+        "lane": 1.0
+      },
+      "camps": true,
+      "shelters": true,
+      "places": [
+        "shrine",
+        "settlement"
+      ],
+      "mult": {
+        "season_spring": 1.6,
+        "war": 0.6
+      },
+      "role": "priest",
+      "prop": "staff",
+      "teller": "pilgrim",
+      "night_pose": "lantern",
+      "lantern": true
+    },
+    "courier": {
+      "words": "courier",
+      "plural": "couriers",
+      "speed_mps": 4.2,
+      "people": [
+        1,
+        1
+      ],
+      "rides": true,
+      "roads": {
+        "arterial": 0.8,
+        "lane": 0.2
+      },
+      "camps": false,
+      "shelters": false,
+      "night_weight": 3.0,
+      "places": [
+        "settlement"
+      ],
+      "mult": {
+        "war": 3.0,
+        "armies_near": 2.0
+      },
+      "role": "commoner",
+      "teller": "courier",
+      "lantern": true
+    },
+    "rider": {
+      "words": "rider",
+      "plural": "riders",
+      "speed_mps": 3.2,
+      "people": [
+        1,
+        1
+      ],
+      "rides": true,
+      "roads": {
+        "arterial": 0.8,
+        "lane": 0.4
+      },
+      "camps": false,
+      "shelters": false,
+      "night_weight": 1.0,
+      "places": [
+        "settlement",
+        "hamlet"
+      ],
+      "mult": {},
+      "role": "merchant",
+      "teller": "traveller"
+    },
+    "hunter": {
+      "words": "hunter",
+      "plural": "hunters",
+      "speed_mps": 1.4,
+      "people": [
+        1,
+        2
+      ],
+      "animals": {
+        "species": "dog",
+        "count": [
+          0,
+          1
+        ]
+      },
+      "roads": {
+        "trail": 3.0,
+        "lane": 1.0,
+        "arterial": 0.3
+      },
+      "camps": true,
+      "shelters": false,
+      "round_trip": true,
+      "dwell_min": 240,
+      "places": [
+        "woods"
+      ],
+      "depart_h": [
+        4.0,
+        8.0
+      ],
+      "mult": {
+        "season_autumn": 1.5,
+        "beasts_near": 1.4
+      },
+      "role": "hunter",
+      "prop": "spear",
+      "teller": "hunter",
+      "walk_pose": "patrol"
+    },
+    "monk": {
+      "words": "brother of the road",
+      "plural": "brothers of the road",
+      "speed_mps": 0.9,
+      "people": [
+        1,
+        2
+      ],
+      "roads": {
+        "arterial": 0.7,
+        "lane": 0.5
+      },
+      "camps": true,
+      "shelters": true,
+      "places": [
+        "shrine",
+        "settlement"
+      ],
+      "mult": {
+        "famine_near": 1.8
+      },
+      "role": "priest",
+      "prop": "staff",
+      "teller": "pilgrim",
+      "night_pose": "lantern",
+      "lantern": true
+    },
+    "minstrel": {
+      "words": "minstrel",
+      "plural": "minstrels",
+      "speed_mps": 1.1,
+      "people": [
+        1,
+        2
+      ],
+      "roads": {
+        "arterial": 0.6,
+        "lane": 0.3
+      },
+      "camps": true,
+      "shelters": true,
+      "places": [
+        "settlement",
+        "hamlet"
+      ],
+      "mult": {
+        "fair": 3.0,
+        "war": 0.4
+      },
+      "role": "commoner",
+      "prop": "sack",
+      "teller": "traveller"
+    },
+    "family": {
+      "words": "family on the move",
+      "plural": "families on the move",
+      "speed_mps": 0.8,
+      "people": [
+        3,
+        5
+      ],
+      "animals": {
+        "species": "mule",
+        "outfit": "pack_load",
+        "count": [
+          0,
+          1
+        ]
+      },
+      "roads": {
+        "arterial": 0.4,
+        "lane": 0.3
+      },
+      "camps": true,
+      "shelters": true,
+      "places": [
+        "settlement",
+        "hamlet"
+      ],
+      "mult": {
+        "famine_near": 4.0,
+        "refugees_recent": 4.0,
+        "war": 3.0,
+        "siege_near": 3.0
+      },
+      "role": "commoner",
+      "prop": "sack",
+      "teller": "traveller",
+      "walk_pose": "carry"
+    },
+    "patrol": {
+      "words": "the watch on patrol",
+      "plural": "the watch",
+      "speed_mps": 1.3,
+      "people": [
+        2,
+        4
+      ],
+      "roads": {
+        "arterial": 1.0,
+        "lane": 0.6,
+        "trail": 0.3
+      },
+      "camps": false,
+      "shelters": false,
+      "night_weight": 1.5,
+      "round_trip": true,
+      "dwell_min": 30,
+      "places": [
+        "waypost"
+      ],
+      "mult": {
+        "war": 3.0,
+        "bandit_lairs_near": 2.0,
+        "patrol_strength": 1.5
+      },
+      "role": "guard",
+      "prop": "spear",
+      "teller": "guard",
+      "walk_pose": "patrol",
+      "walk_pose_all": true,
+      "night_pose": "lantern",
+      "lantern": true
+    },
+    "levy": {
+      "words": "levy marching to the muster",
+      "plural": "levies",
+      "speed_mps": 1.2,
+      "people": [
+        4,
+        7
+      ],
+      "roads": {
+        "arterial": 1.0,
+        "lane": 0.3
+      },
+      "camps": true,
+      "shelters": false,
+      "places": [
+        "settlement"
+      ],
+      "needs": "war",
+      "mult": {
+        "armies_near": 2.0
+      },
+      "role": "guard",
+      "prop": "spear",
+      "teller": "guard",
+      "walk_pose": "patrol",
+      "walk_pose_all": true
+    }
+  },
+  "chronicle": {
+    "doc": "The Chronicle's own parties as real parties: an in-transit caravan whose origin or goal is the valley's settlement, and an army in the field, are put on the road whose outward bearing best matches theirs, at their true distance from the market cross (Chronicle x,z, 16 voxels per metre), when that distance lies on the road. Further off, they are not on these roads (and the fast-travel map shows them).",
+    "caravan": {
+      "words": "caravan",
+      "people": [
+        2,
+        4
+      ],
+      "animals": {
+        "species": "mule",
+        "outfit": "pack_load",
+        "count": [
+          2,
+          3
+        ]
+      },
+      "speed_mps": 1.0,
+      "role": "merchant",
+      "teller": "traveller",
+      "trades": true
+    },
+    "army": {
+      "words": "army on the march",
+      "people": [
+        8,
+        12
+      ],
+      "speed_mps": 1.2,
+      "role": "guard",
+      "teller": "guard"
+    },
+    "bearing_dot_min": 0.3
+  },
+  "places": {
+    "doc": "Where the valley's roads lead. 'outer' places of each road: a hamlet of the valley map by key (its real Chronicle name, at its true distance from the road's end), a landmark word, or the Chronicle settlement whose bearing from the valley matches the road's ('settlement'). Region roads (REALM_REGION=1) are named from the region plan's nodes (the hamlets' names, a pass for a gate).",
+    "valley_roads": {
+      "west_bridge_mill": {
+        "outer": [
+          {
+            "tag": "mill",
+            "words": "the mill",
+            "beyond_m": 30
+          },
+          {
+            "tag": "hamlet",
+            "hamlet": "west_lakeland"
+          },
+          {
+            "tag": "settlement"
+          },
+          {
+            "tag": "pasture",
+            "words": "the river meadows",
+            "beyond_m": 260
+          }
+        ]
+      },
+      "east_caravan_highroad": {
+        "outer": [
+          {
+            "tag": "hamlet",
+            "hamlet": "east_forest"
+          },
+          {
+            "tag": "settlement"
+          },
+          {
+            "tag": "shrine",
+            "words": "the wayside shrine",
+            "beyond_m": 0,
+            "at_m": 120
+          },
+          {
+            "tag": "fields",
+            "words": "the east fields",
+            "beyond_m": 120
+          },
+          {
+            "tag": "waypost",
+            "words": "the east waypost",
+            "beyond_m": 40
+          }
+        ]
+      },
+      "north_quarry_road": {
+        "outer": [
+          {
+            "tag": "quarry",
+            "words": "the quarry",
+            "beyond_m": 40
+          },
+          {
+            "tag": "hamlet",
+            "hamlet": "north_upland"
+          },
+          {
+            "tag": "pasture",
+            "words": "the upland pastures",
+            "beyond_m": 300
+          },
+          {
+            "tag": "settlement"
+          }
+        ]
+      },
+      "south_watchtower_switchback": {
+        "outer": [
+          {
+            "tag": "waypost",
+            "words": "the watchtower",
+            "beyond_m": 20
+          },
+          {
+            "tag": "pasture",
+            "words": "the crag pastures",
+            "beyond_m": 120
+          },
+          {
+            "tag": "woods",
+            "words": "the crag woods",
+            "beyond_m": 160
+          }
+        ]
+      },
+      "east_farmland_lane": {
+        "outer": [
+          {
+            "tag": "fields",
+            "words": "the farmsteads",
+            "beyond_m": 60
+          },
+          {
+            "tag": "hamlet",
+            "hamlet": "deepwood_grove"
+          },
+          {
+            "tag": "pasture",
+            "words": "the lane's meadows",
+            "beyond_m": 140
+          }
+        ]
+      },
+      "deepwood_glade_trail": {
+        "outer": [
+          {
+            "tag": "woods",
+            "words": "the deepwood",
+            "beyond_m": 120
+          },
+          {
+            "tag": "pasture",
+            "words": "the glade",
+            "beyond_m": 30
+          }
+        ]
+      }
+    },
+    "inner_words": "the market cross",
+    "gate_words": "the pass",
+    "junction_words": "the crossroads",
+    "region_road_words": "the road to {to}",
+    "fallback_settlement_words": "the next valley",
+    "region_classes": {
+      "1": "arterial",
+      "2": "lane"
+    }
+  },
+  "view": {
+    "doc": "Bodies only near the player: a party becomes bodies inside build_ring_m and stops being drawn beyond drop_ring_m. No pop in view: a party that comes into being (or ends) inside hide_m of the player and inside view_cone_deg of where the camera looks waits (or keeps its bodies walking) until it is out of sight. Hard caps on bodies.",
+    "build_ring_m": 150.0,
+    "drop_ring_m": 190.0,
+    "hide_m": 95.0,
+    "view_cone_deg": 75.0,
+    "max_parties_drawn": 6,
+    "max_people": 16,
+    "max_animals": 28,
+    "max_riders": 3,
+    "catch_up_mps": 6.0,
+    "mount": [
+      "horse",
+      "riding_tack"
+    ],
+    "lane_offset_m": 1.0,
+    "aside_m": 1.6,
+    "verge_m": 4.5,
+    "camp_m": 6.0
+  },
+  "talk": {
+    "reach_m": 4.0,
+    "halt_m": 3.0,
+    "flee_radius_m": 70.0,
+    "flee_speed_mps": 2.6,
+    "flee_from": [
+      "highwaymen",
+      "deserters",
+      "beast_on_kill",
+      "ghost"
+    ],
+    "danger_hours": 12,
+    "danger_level": 1.0,
+    "remember_cap": 64,
+    "danger_cap": 24,
+    "prompt": "[@interact] Talk to {name}, {kind} bound for {to}",
+    "prompt_camp": "[@interact] Talk to {name}, {kind} camped on the way to {to}",
+    "prompt_shelter": "[@interact] Talk to {name}, {kind} sheltering from the rain",
+    "title": "{name}",
+    "subtitle": "{kind_cap}, from {from} to {to}",
+    "body_first": "{name} stops and looks you over. \"{greet}\"",
+    "body_again_helped": "{name} knows you at once. \"You again, and welcome. {greet}\"",
+    "body_again_met": "{name} nods. \"We met on the road before. {greet}\"",
+    "body_again_harmed": "{name} backs away from you. \"Not you again. Keep your distance.\"",
+    "fact_from": "From",
+    "fact_to": "Bound for",
+    "fact_state": "Now",
+    "fact_count": "Their number",
+    "state_words": {
+      "moving": "on the road",
+      "camp": "camped for the night",
+      "shelter": "sheltering from the rain",
+      "flee": "fleeing",
+      "halt": "stopped to talk"
+    },
+    "choices": {
+      "greet": {
+        "label": "Greet them",
+        "hint": "A word and a nod"
+      },
+      "news": {
+        "label": "Ask for news",
+        "hint": "What is said on the road"
+      },
+      "way": {
+        "label": "Ask the way",
+        "hint": "Where this road leads"
+      },
+      "trade": {
+        "label": "See the wares",
+        "hint": "Buy from the pack"
+      },
+      "help": {
+        "label": "Share your food ({help_cost})",
+        "hint": "Help them on their way; they will remember it"
+      },
+      "threaten": {
+        "label": "Threaten them",
+        "hint": "They will flee and remember you"
+      },
+      "leave": {
+        "label": "Farewell",
+        "hint": "Let them go on"
+      }
+    },
+    "greet": [
+      "Good day to you. Fair road so far.",
+      "Well met, traveller. Mind the ruts past the bend.",
+      "Morning. If it is still morning; the road makes the hours long.",
+      "Peace on your way."
+    ],
+    "greet_night": [
+      "Sit by the fire if you like; it is a long night.",
+      "Quiet. Others are sleeping."
+    ],
+    "greet_rain": [
+      "Wet enough for you? We'll go on when it eases."
+    ],
+    "greet_fair": [
+      "Off to the fair, are you? So is half the valley."
+    ],
+    "greet_war": [
+      "Keep your eyes open. There's war on the wind."
+    ],
+    "reply_greet": "\"And to you. We are bound for {to}, out of {from}.\"",
+    "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, some {dist} on.\"",
+    "reply_news_none": "\"Nothing worth the telling. The road's been quiet.\"",
+    "news_war": "\"There's fighting: {realm} against {enemy}. The roads empty when the levy's called.\"",
+    "news_famine": "\"They're hungry in {place}. Families on the road with all they own.\"",
+    "news_danger": "\"Folk came running back down {road} not long since. Something on the road. Watch yourself.\"",
+    "news_fair": "\"There's a fair at {home}. Everybody's going.\"",
+    "news_peace": "\"Peace, the harvest, the price of salt. The usual.\"",
+    "reply_help": "\"That's kind. We won't forget it.\"",
+    "reply_threaten": "They scatter back the way they came.",
+    "reply_harmed": "\"We want no trouble.\"",
+    "trade_title": "{name}'s pack",
+    "trade_body": "{name} unbuckles the pack and lays out what is left.",
+    "trade_buy": "Buy {good} ({price})",
+    "trade_bought": "\"{good}, yours. Safe roads.\"",
+    "trade_none": "\"Sold out, I'm afraid. Next time.\"",
+    "trade_poor": "\"You'll need more than that.\"",
+    "toast_fled": "Travellers flee down {road}: {what}.",
+    "danger_words": {
+      "highwaymen": "toll-takers with drawn blades",
+      "deserters": "deserters on the road",
+      "beast_on_kill": "a beast at its kill",
+      "ghost": "something pale at the crossroads"
+    },
+    "distance_words": {
+      "near": "a short walk",
+      "far": "{km} km"
+    },
+    "count_one": "one"
+  },
+  "money_word": "pieces",
+  "help_cost": 3,
+  "help_effect": {
+    "standing": "help_poor",
+    "standing_mag": 0.5,
+    "law": "Gift",
+    "law_report": "marta_quillfeather",
+    "law_mag": 0.4
+  },
+  "threaten_effect": {
+    "standing": "steal",
+    "standing_mag": 0.6,
+    "law": "Theft",
+    "law_report": "torwald_reed",
+    "law_mag": 0.8
+  },
+  "threaten_take": [
+    2,
+    6
+  ],
+  "goods": {
+    "doc": "What a pedlar or a caravan carries: goods ids the one ledger knows (ValleySurfaces.BASE_PRICES, credit_goods), the words, a price in the smallest money, and how many each pack holds. Stock is per party; what a slot bought is remembered (saved).",
+    "list": [
+      {
+        "id": "grain",
+        "words": "a sack of meal",
+        "price": 14,
+        "stock": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "cloth",
+        "words": "a bolt of cloth",
+        "price": 26,
+        "stock": [
+          0,
+          2
+        ]
+      },
+      {
+        "id": "tools_weapons",
+        "words": "a knife and an awl",
+        "price": 50,
+        "stock": [
+          0,
+          2
+        ]
+      },
+      {
+        "id": "luxury",
+        "words": "a twist of spice",
+        "price": 84,
+        "stock": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "meat_fish",
+        "words": "smoked fish",
+        "price": 17,
+        "stock": [
+          1,
+          3
+        ]
+      }
+    ],
+    "per_pack": 3
+  },
+  "look_doc": "Each kind reads differently at a distance: walk_pose (ResidentPoses carriage over the walk cycle: 'carry' under a load, 'patrol' the march with a spear), walk_pose_all (every member, else the first), night_pose and lantern (a lantern held up after dark: the AiProps lantern in the left hand, shown only at night), prop (sack, staff, spear in the right hand), animals (a flock, pack mules, a mount), pace (speed_mps) and size. The rest of the look is the PC's: TRAFFIC.md 'Look spec'."
+}

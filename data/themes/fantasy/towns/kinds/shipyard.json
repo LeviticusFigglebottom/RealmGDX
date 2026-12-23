@@ -1,0 +1,478 @@
+{
+ "id": "shipyard",
+ "doc": "Ribs of a hull on the slipway, the smell of pitch and sawdust, a master shipwright shouting at apprentices. They sell offcuts, build to order, and launch with a feast.",
+ "types": [
+  "shipyard"
+ ],
+ "tier_min": "town",
+ "rarity": 0.1,
+ "needs": {
+  "facts": [
+   "coast"
+  ]
+ },
+ "why": "{town} has deep water, good timber and enough trade to need its own boats.",
+ "words": {
+  "noun": "shipyard",
+  "verb": "Visit",
+  "names": [
+   "{owner}'s Slip",
+   "The {town} Shipwrights",
+   "The Keel and Adze",
+   "The Pitch Yard",
+   "{owner} and Sons, Boatbuilders"
+  ],
+  "greet": [
+   "\"Mind your head, that's a keel-beam swinging. What can I build you?\"",
+   "\"Smell that? Pine pitch. Best smell in the world.\"",
+   "\"She'll launch at the spring tide, if the apprentices stop sawing their own fingers.\""
+  ],
+  "crisis": {
+   "siege": "\"Every plank goes to the walls and the gates. No boats till it's over.\"",
+   "fire": "\"Pitch and sawdust and a spark. Get the buckets, or there won't be a yard.\"",
+   "plague": "\"Half the apprentices are abed. The hull just sits there.\"",
+   "famine": "\"Building fishing boats only, as fast as we can. Folk need to eat.\"",
+   "war": "\"The lord wants war galleys. Six of them. By midsummer. Ha.\"",
+   "unrest": "\"Somebody set fire to the timber stack last night. We sleep in the yard now.\""
+  }
+ },
+ "staff": [
+  {
+   "role": "master shipwright",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "shipwright",
+   "shift": "day",
+   "n": [
+    1,
+    3
+   ]
+  },
+  {
+   "role": "apprentice",
+   "shift": "day",
+   "n": [
+    2,
+    4
+   ]
+  },
+  {
+   "role": "pitch-boiler",
+   "shift": "day",
+   "n": 1
+  },
+  {
+   "role": "yard watchman",
+   "shift": "night",
+   "n": 1
+  }
+ ],
+ "hours": {
+  "open": 6,
+  "close": 18
+ },
+ "stock": [
+  {
+   "id": "timber_offcuts",
+   "words": "a bundle of oak offcuts",
+   "price": 7,
+   "qty": [
+    4,
+    12
+   ],
+   "use": {
+    "good": [
+     "timber",
+     1
+    ]
+   }
+  },
+  {
+   "id": "pitch_pot",
+   "words": "a pot of pine pitch",
+   "price": 6,
+   "qty": [
+    2,
+    8
+   ],
+   "use": {
+    "keep": "pitch_pot"
+   }
+  },
+  {
+   "id": "oar",
+   "words": "a stout ash oar",
+   "price": 14,
+   "qty": [
+    2,
+    6
+   ],
+   "use": {
+    "good": [
+     "tools_weapons",
+     0
+    ],
+    "keep": "oar"
+   }
+  },
+  {
+   "id": "coracle",
+   "words": "a coracle, hide on willow",
+   "price": 40,
+   "qty": [
+    0,
+    2
+   ],
+   "use": {
+    "keep": "coracle"
+   }
+  }
+ ],
+ "buys": [
+  "timber",
+  "iron",
+  "cloth"
+ ],
+ "buy_bp": 9500,
+ "till": [
+  200,
+  450,
+  900,
+  1700
+ ],
+ "acts": [
+  {
+   "id": "launch_hull",
+   "label": "Help launch a hull down the slipway",
+   "hint": "Knock out the chocks, haul on the ropes, and pray. A launch feast after, if she floats.",
+   "once_per_day": true,
+   "chance": {
+    "p": 0.7,
+    "friend_bp": 15,
+    "win": [
+     {
+      "coin": 6
+     },
+     {
+      "tire": 90.0
+     },
+     {
+      "eat": {
+       "nutrition": 40.0,
+       "buff": {
+        "id": "launch_feast",
+        "label": "Fed at a launch feast",
+        "hours": 6,
+        "stamina": 0.06
+       }
+      }
+     },
+     {
+      "fame": 2
+     },
+     {
+      "friend": 3
+     }
+    ],
+    "lose": [
+     {
+      "tire": 120.0
+     },
+     {
+      "friend": 1
+     },
+     {
+      "toast": "She sticks on the ways."
+     }
+    ],
+    "win_text": "A groan of timber, a rush, a great white splash. She floats! Ale and roast pork on the slip.",
+    "lose_text": "She slides halfway and stops dead. Two hours of hauling and swearing and the tide goes out."
+   }
+  },
+  {
+   "id": "commission_model",
+   "label": "Commission a boat model from the master (15 copper)",
+   "hint": "The master carves a perfect little hull of your own design, rigged and painted. Something to keep.",
+   "cost": 15,
+   "once_per_day": true,
+   "effects": [
+    {
+     "keep": "boat_model"
+    },
+    {
+     "friend": 4
+    }
+   ],
+   "text": "A week of evenings in a day, and there she is: a hand-long hull with your name on the stern."
+  },
+  {
+   "id": "caulk_seams",
+   "label": "Caulk seams for an afternoon",
+   "hint": "Oakum and a mallet along every seam. Hot, sticky work; the apprentices will teach you the songs.",
+   "once_per_day": true,
+   "effects": [
+    {
+     "coin": 8
+    },
+    {
+     "tire": 180.0
+    },
+    {
+     "friend": 2
+    }
+   ],
+   "text": "Tap, tap, tap, and a song with a very rude second verse. Eight copper and pitch in your hair."
+  }
+ ],
+ "thief": {
+  "id": "pinch_tools",
+  "label": "Pinch something while the yard is busy",
+  "hint": "Tools left lying everywhere. The apprentices will get the blame. Unless they see you.",
+  "chance": {
+   "p": 0.55,
+   "friend_bp": 0,
+   "busy_bp": 1500,
+   "win": [
+    {
+     "steal": 1
+    }
+   ],
+   "lose": [
+    {
+     "friend": -45
+    },
+    {
+     "law": "Theft"
+    },
+    {
+     "fame": -3
+    }
+   ],
+   "win_text": "Into your bag while everyone stares at the keel. Easy.",
+   "lose_text": "\"OI!\" Six apprentices with mallets turn around at once."
+  }
+ },
+ "lord": {
+  "id": "commission_warship",
+  "label": "Requisition the slipway for the realm's ships",
+  "hint": "Your right as lord: the yard builds for you now. The shipwright's private orders can wait.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [
+   {
+    "till_take": 0.15
+   },
+   {
+    "good": [
+     "timber",
+     2
+    ]
+   },
+   {
+    "friend": -8
+   },
+   {
+    "standing": "Build"
+   }
+  ],
+  "text": "The master rolls up a merchant's plans and unrolls yours. \"As my lord commands.\" Through his teeth."
+ },
+ "friend": {
+  "id": "sail_trial",
+  "label": "Ride along on a new boat's trial sail",
+  "hint": "Only friends get a berth on a trial: a fast run round the bay and back.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [
+   {
+    "buff": {
+     "id": "sea_legs",
+     "label": "Wind-blown and grinning",
+     "hours": 8
+    }
+   },
+   {
+    "fame": 2
+   },
+   {
+    "rumour": true
+   }
+  ],
+  "text": "Spray in your face, the sail drum-tight, the master laughing at the tiller. Out by the point, he tells you a secret."
+ },
+ "wealth": [
+  {
+   "price_bp": 9500,
+   "stock_bp": 6000,
+   "drop": [
+    "coracle"
+   ]
+  },
+  {
+   "price_bp": 10000,
+   "stock_bp": 10000
+  },
+  {
+   "price_bp": 11000,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "rowing_skiff",
+     "words": "a small rowing skiff",
+     "price": 120,
+     "qty": [
+      0,
+      1
+     ],
+     "use": {
+      "keep": "skiff"
+     }
+    }
+   ]
+  },
+  {
+   "price_bp": 12500,
+   "stock_bp": 14000,
+   "add": [
+    {
+     "id": "rowing_skiff",
+     "words": "a small rowing skiff",
+     "price": 120,
+     "qty": [
+      1,
+      2
+     ],
+     "use": {
+      "keep": "skiff"
+     }
+    },
+    {
+     "id": "carved_figurehead",
+     "words": "a carved and gilded figurehead",
+     "price": 90,
+     "qty": [
+      0,
+      1
+     ],
+     "use": {
+      "good": [
+       "luxury",
+       1
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "culture": {
+  "norse": {
+   "price_bp": 9000,
+   "stock_bp": 12000,
+   "add": [
+    {
+     "id": "clinker_strakes",
+     "words": "a bundle of clinker strakes",
+     "price": 11,
+     "qty": [
+      3,
+      8
+     ],
+     "use": {
+      "good": [
+       "timber",
+       1
+      ]
+     }
+    }
+   ],
+   "words": {
+    "greet": [
+     "\"Clinker-built, iron-riveted, she'll ride a whale's back. What do you need?\""
+    ]
+   }
+  },
+  "fjordfolk": {
+   "price_bp": 9000,
+   "words": {
+    "greet": [
+     "\"Every family on the fjord has a boat from this slip. Yours could be next.\""
+    ]
+   }
+  },
+  "latin": {
+   "price_bp": 11000,
+   "words": {
+    "greet": [
+     "\"Mortise and tenon, every plank. Not like those northern rivet-boats.\""
+    ]
+   }
+  },
+  "fey": {
+   "drop": [
+    "pitch_pot"
+   ],
+   "add": [
+    {
+     "id": "leaf_boat",
+     "words": "a folded leaf-boat that holds one",
+     "price": 35,
+     "qty": [
+      0,
+      2
+     ],
+     "use": {
+      "keep": "leaf_boat"
+     }
+    }
+   ],
+   "words": {
+    "greet": [
+     "\"We grow our hulls. It takes a century. Would you like to wait?\""
+    ]
+   }
+  }
+ },
+ "crisis": {
+  "siege": {
+   "price_bp": 16000,
+   "stock_bp": 3000,
+   "drop": [
+    "coracle",
+    "oar"
+   ]
+  },
+  "fire": {
+   "stock_bp": 4000,
+   "drop": [
+    "pitch_pot",
+    "timber_offcuts"
+   ]
+  },
+  "plague": {
+   "hours": {
+    "open": 8,
+    "close": 14
+   }
+  },
+  "famine": {
+   "price_bp": 12000
+  },
+  "war": {
+   "price_bp": 14000,
+   "stock_bp": 6000,
+   "drop": [
+    "coracle"
+   ]
+  },
+  "unrest": {
+   "hours": {
+    "open": 7,
+    "close": 16
+   },
+   "price_bp": 11000
+  }
+ },
+ "frontage": false
+}

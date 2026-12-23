@@ -1593,7 +1593,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 			var bl: Array = overworld.bank.boxes_for(vname)
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
-				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot, xf * (bl[k][0] as Vector3))])
+				(boxes[tk] as Array).append(["%s|%d|%.2f" % [vname, k, qs], (bl[k][1] as Vector3) * qs, Transform3D(rot, xf * (bl[k][0] as Vector3)), VoxelOverworld.Bank.lets_through(bl[k])])
 		if not visuals or (fine and not is_tree):
 			continue
 		if not is_tree:
@@ -2357,16 +2357,24 @@ func _plan_commit(b: Block) -> void:
 	var tks := boxes.keys()
 	tks.sort()
 	for tk: int in tks:
-		var list: Array = boxes[tk]
-		for c0 in range(0, list.size(), SHAPES_PER_BODY):
-			var body := StaticBody3D.new()
-			body.name = "Flora_%d_%d" % [tk, c0 / SHAPES_PER_BODY]
-			body.collision_mask = 0
-			made.append(body)
-			var part := list.slice(c0, mini(c0 + SHAPES_PER_BODY, list.size()))
-			for k in range(0, part.size(), SHAPES_PER_STEP):
-				b.steps.append(_step_flora_shapes.bind(body, part, k))
-			b.steps.append(_step_add_body.bind(b, body))
+		var firm: Array = []
+		var open: Array = []                 # what a shot flies through hangs on bodies of its own (VoxelFloraBank.SHOTS_PASS)
+		for rec: Array in boxes[tk]:
+			(open if rec.size() > 3 and bool(rec[3]) else firm).append(rec)
+		var nth := 0
+		for list: Array in [firm, open]:
+			for c0 in range(0, list.size(), SHAPES_PER_BODY):
+				var body := StaticBody3D.new()
+				body.name = "Flora_%d_%d" % [tk, nth]
+				nth += 1
+				body.collision_mask = 0
+				if is_same(list, open):
+					body.set_meta(VoxelOverworld.Bank.SHOTS_PASS, true)
+				made.append(body)
+				var part := list.slice(c0, mini(c0 + SHAPES_PER_BODY, list.size()))
+				for k in range(0, part.size(), SHAPES_PER_STEP):
+					b.steps.append(_step_flora_shapes.bind(body, part, k))
+				b.steps.append(_step_add_body.bind(b, body))
 	if b.out.get("roadside_body") is StaticBody3D:     # cloud L roadside: its props' body, as a flora body
 		var rb: StaticBody3D = b.out["roadside_body"]
 		made.append(rb)

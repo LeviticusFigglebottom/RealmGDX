@@ -32,12 +32,30 @@
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
 #  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
-#                                       planners and UI must not rise above tools/theme_lint/baseline.json
+#                                       planners and UI must not rise above tools/theme_lint/baseline.json;
+#                                       `branches` (B5 hard gate): no theme branch and no non-default theme
+#                                       named in any scope, gated or report-only
+#  (21b) voice_lint self test + check  docs/cloud/x/VOICE.md section 7 (V01-V07: all caps, raw ids, lab units, old
+#                                       money words, twin/misspelt names, (s) plurals and [E] keys, one-line pools)
+#                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
+#  (21) signal_fit tests + check        handlers, callbacks and calls by name that do not fit what calls them
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
+#  (21) copy_write_lint tests + check   no write through a cast to a packed array: it fills a copy
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
-#  (22) mod_lint tests + example pack   pack resolver twin, hostile fixtures; example pack lints clean (--strict)
+#  (22) mod_lint tests + example packs  pack resolver twin, hostile fixtures; example_pack and heathland_kit lint clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
+#  (23) world_vitality tests            the Rise and fall table's per-realm rise measure (planted histories)
+#  (24) town_life tests + check         the business catalogue (docs/cloud/ct/TOWN_LIFE.md): rules C01-C12,
+#                                       planted faults, and the lane's coverage floor (--min-kinds)
+#  (24) dungeon_blueprints tests + lint room blueprints B01-B10 (planted faults; docs/cloud/s/BLUEPRINTS.md) and the
+#                                       shipped programmes and blueprints lint clean
+#  (24b) dungeon_loot tests + lint      site dungeon loot L01-L09: caps per room, site, tier and hoard (planted faults;
+#                                       docs/cloud/db/LOOT.md)
+#  (25) interior_blueprints tests + check  settlement room blueprints (docs/cloud/s/INTERIORS.md): rules I01-I12,
+#                                       planted faults, and the GDScript parity fixture is current
+#  (26) skill_trees_lint tests + check  cloud SK: six attributes, twenty skills, ten paired tiers; every key bounded and
+#                                       read by its consumer, every skill learned by doing, both themes' words
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -273,6 +291,17 @@ gate "world_grammar tests"                                        pytest_suite t
 gate "world_grammar check"                                        $PY -I -B tools/world_grammar/plan_vignettes.py check
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
+gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "town_life tests (planted faults C01-C12)"                    pytest_suite tools/town_life/tests
+gate "town_life --check (rules C01-C12, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
+gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
+gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
+gate "dungeon_loot tests (planted faults L01-L09)"                pytest_suite tools/dungeon_loot/tests
+gate "dungeon_loot lint (no showers of junk; docs/cloud/db/LOOT.md)" $PY -I -B tools/dungeon_loot/loot_lint.py --root "$ROOT" --report "$OUT/dungeon_loot.md"
+gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
+gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"
+gate "skill_trees_lint tests (planted faults)"                    pytest_suite tools/skill_trees/tests
+gate "skill_trees_lint (cloud SK: every perk wired, bounded, a real choice)" $PY -I -B tools/skill_trees/skill_trees_lint.py
 gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
 gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
 gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests
@@ -284,6 +313,7 @@ gate "ai_props check"                                             $PY -I -B tool
 gate "ai_props export --check"                                    $PY -I -B tools/ai_props/ai_props.py export --check
 gate "mouse_capture_lint check"                                   $PY -I -B tools/input_lint/mouse_capture_lint.py check
 gate "shortcut_clash_lint check"                                  $PY -I -B tools/input_lint/shortcut_clash_lint.py check
+gate "key_text_lint check (no key name in a player sentence: [@action])" $PY -I -B tools/input_lint/key_text_lint.py check
 gate "camera_framing tests"                                       pytest_suite tools/camera_framing/tests
 gate "camera_framing check"                                       $PY -I -B tools/camera_framing/framing.py check
 gate "determinism_lint tests"                                     pytest_suite tools/determinism_lint/tests
@@ -294,20 +324,31 @@ gate "ai_budget check"                                            $PY -I -B tool
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
 gate "theme_lint tests"                                           pytest_suite tools/theme_lint/tests
 gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tools/theme_lint/theme_lint.py check
+gate "theme_lint branches (B5: no theme branch, no theme named)" $PY -I -B tools/theme_lint/theme_lint.py branches
+gate "voice_lint self test (a planted fault per rule V01-V07)"    $PY -I -B tools/voice_lint/test_voice_lint.py
+gate "voice_lint check (VOICE.md 7: no new findings per file)"    $PY -I -B tools/voice_lint/voice_lint.py check
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
+gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
+gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
+gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests
+gate "copy_write_lint check (no write lost in a cast)"            $PY -I -B tools/copy_write_lint/copy_write_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
 gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
 gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests
 gate "mod_lint example pack (--strict)"                           $PY -I -B tools/mod_lint/mod_lint.py tools/mod_lint/examples/example_pack --strict --out "$OUT/mod_lint_example.txt" --json "$OUT/mod_lint_example.json"
+gate "mod_lint heathland_kit example (--strict)"                 $PY -I -B tools/mod_lint/mod_lint.py tools/mod_lint/examples/heathland_kit --strict --out "$OUT/mod_lint_heathland.txt" --json "$OUT/mod_lint_heathland.json"
 gate "mod_lint parity fixture --check"                            $PY -I -B tools/mod_lint/tests/gen_expected.py --check
 gate "worldgen_audit tests"                                       pytest_suite tools/worldgen_audit/tests
 gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict
 gate "chronicle_balance tests"                                    pytest_suite tools/chronicle_balance/tests
 gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
+gate "test_list_guard tests (planted faults)"                       pytest_suite tools/ci/test_list_guard/tests
+gate "test_list_guard (every listed test can run and end)"           $PY -I -B tools/ci/test_list_guard/test_list_guard.py
 gate "l10n_lint check (G-35 en_ui & panel model keys)"            $PY -I -B tools/l10n_lint/l10n_lint.py --strict --json "$OUT/l10n_lint.json"
+gate "l10n key_usage (B9: every en_ui key used or allow-listed)"   $PY -I -B tools/l10n_lint/key_usage.py --json "$OUT/l10n_key_usage.json"
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"

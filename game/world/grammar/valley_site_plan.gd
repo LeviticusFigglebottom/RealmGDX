@@ -171,8 +171,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_prop("barrels_tavern", "barrels", Vector2(-15.25, -19.5), 1, 46, 0.0)
 	_prop("crates_granary", "crates", Vector2(21.0, -15.25), 0, 50, 0.0)
 	_prop("crates_square", "crates", Vector2(-13.5, -14.5), 1, 51, 0.0)
-	# By the last stall, off the straight way from the square to Ser Aldric's yard (it stood on it at (11.5, 7.0)).
-	_prop("handcart", "handcart", Vector2(15.0, 3.5), 1, 55, 0.0)
+	# By the last stall, off the straight way from the square to Ser Aldric's yard (it stood on it at (11.5, 7.0)),
+	# and west of the guild waystone's approach (the stone stands at (16, 6) and is read from x = 16, z ~ 4: at
+	# (15.0, 3.5) the cart's east side at x ~ 15.75 stopped the player 2 m short and kept the stone out of reach).
+	_prop("handcart", "handcart", Vector2(13.5, 3.5), 1, 55, 0.0)
 	_prop("woodpile_flagon", "woodpile", Vector2(-32.5, -16.75), 0, 81, 0.0)
 	_prop("woodpile_nw", "woodpile", Vector2(-27.5, 16.5), 0, 82, 0.0)
 	_prop("woodpile_n", "woodpile", Vector2(-15.5, -33.5), 1, 83, 0.0)
