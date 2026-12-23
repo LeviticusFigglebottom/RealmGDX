@@ -1,6 +1,6 @@
 extends SceneTree
 ## A shot goes through a shrub and stops at a trunk (RangedArrowProjectile.shot_ray, meta `shots_pass`). In the valley:
-##   SP1  for hazel, hawthorn, holly, briar, young oak and thicket: the plant's own boxes, marked, between the shooter and a foe:
+##   SP1  for every bush on SHRUBS, those of other lands too (made as their pages make them): the plant's own boxes, marked, between the shooter and a foe:
 ##        an arrow and a bolt strike the foe, the crosshair rests on him, the aim assist's line is free
 ##   SP2  planted: the same boxes without the mark stop the shot
 ##   SP3  the trunk of an old oak, a pine and a birch stops it
@@ -13,8 +13,10 @@ const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const SHRUBS: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
 const WOOD_WITHIN: Array[String] = ["deadfall", "apple_wild"]      # their wide boxes are marked, narrow ones round the wood are not
 const TRUNKS: Array[String] = ["oak_old", "pine_a", "birch_a"]
+const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const UP_M := 400.0             # over the valley, where nothing else stands
 
+var _lands: RefCounted = null    # BiomeFloraSet
 var passes := 0
 var fails := 0
 
@@ -72,6 +74,19 @@ func _fly(host: Node3D, muzzle: Vector3, at: Vector3, bolt: bool) -> Object:
 	return met
 
 
+## A plant's own boxes: the valley's, or for a bush that does not grow here what the page of its land would make of it.
+func _boxes(bank: Bank, kind: String) -> Array:
+	var its := bank.boxes_for(kind)
+	if not its.is_empty():
+		return its
+	if _lands == null:
+		_lands = FloraSet.new()
+	if not (_lands.get(&"variants") as Dictionary).has(kind):
+		return []
+	var lv: Array = _lands.call(&"fine_levels", kind)
+	return [] if lv.is_empty() else Bank.for_shots(kind, lv[1]["arrays"], Bank.Fine.boxes(lv[1]["arrays"], false), true)
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var lv := (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
@@ -90,7 +105,7 @@ func _run() -> void:
 		var shrub := n < SHRUBS.size() * 2
 		var at := Vector3(n * 20.0, UP_M, 0.0)
 		n += 1
-		var boxes := bank.boxes_for(kind).filter(func(bx: Array) -> bool: return shrub or not Bank.lets_through(bx))
+		var boxes := _boxes(bank, kind).filter(func(bx: Array) -> bool: return shrub or not Bank.lets_through(bx))
 		if boxes.is_empty():
 			_ok(false, "SP1 the bank has boxes for " + kind)
 			continue
