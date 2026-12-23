@@ -135,6 +135,14 @@ static func placed(st: Dictionary, kind: String) -> void:
 		(st["evening"] as Dictionary).merge({"due": false, "wait": 0, "kind": kind}, true)
 
 
+## The ordinary meeting the road would have brought here instead: its place is taken, so it counts as met and does not come
+## within the no-repeat hour either. Without this an hour of play held one meeting more (a road brings each fitting kind
+## once an hour, and this is one kind more).
+static func stands_for(st: Dictionary, ordinary: String) -> void:
+	if ordinary != "":
+		(st["recent"] as Dictionary)[ordinary] = float(st.get("play_s", 0.0))
+
+
 ## They went their way. Never spoken with: still owed.
 static func left(st: Dictionary, e: Dictionary) -> void:
 	if is_own(String(e.get("kind", ""))) and not bool(e.get("met", false)) and not (st.get("evening", {}) as Dictionary).is_empty():

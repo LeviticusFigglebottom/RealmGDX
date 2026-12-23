@@ -116,7 +116,7 @@
         "prompt": "[@interact] Speak with the woman carrying fire",
         "title": "Fire, carried by hand",
         "body": "A woman comes along {road} with both arms round an iron pot, walking as if a child slept in it. It holds one live coal from a hearth in {home}. Her own fire has been out for two nights, and there is not another to borrow from within a day's walk. Well behind her something stops each time she stops.",
-        "travel": "Passed a woman carrying a live coal in a pot.",
+        "travel": "Passed a woman carrying fire home in her arms.",
         "rumour_seen": "A woman was out on {road} with a live coal in a pot, and something was keeping pace with her."
       },
       "choices": [
@@ -140,7 +140,7 @@
             "hp": -14,
             "trace": "helped",
             "outcome": "It comes in low, for the pot and not for her. You put your arm in the way. The coal is still red when you reach the door, and so is your sleeve.",
-            "rumour": "There is smoke again from the farm beyond {road}. Somebody bled for it on the way.",
+            "rumour": "The farm beyond {road} has its fire back. Somebody bled for it on the way.",
             "echo": "There is a lit window out there again, they say, and blood on the road all the way up to it."
           }
         },
@@ -227,7 +227,7 @@
         "title": "A table in the road",
         "body": "Two factors have unfolded a table in the middle of {road}, a comfortable distance from any clerk who might want his share. One deals in dyed cloth, the other in the hulls that carry it. The bill wants a third name. While the dyer warms the wax, the shipper leans across and tells you, very kindly, what a small mistake of yours would be worth.",
         "travel": "Passed two factors doing business at a table in the road.",
-        "rumour_seen": "Two guild factors were seen at a table in the middle of {road}, waiting for somebody honest."
+        "rumour_seen": "Two guild factors have set up shop on {road} and are waiting for somebody honest."
       },
       "choices": [
         {

@@ -176,14 +176,16 @@ static func _runs(text: String) -> Array:
 static func _copied(kinds: Dictionary, others: Dictionary) -> Array:
 	var seen := {}
 	var out: Array = []
+	var line := 0
 	for k: String in kinds:
 		for t: String in _lines(kinds[k]):
+			line += 1
 			for r: Variant in _runs(t):
-				if seen.has(r) and seen[r] != t:
+				if seen.has(r) and int(seen[r]) != line:
 					out.append("%s: '%s'" % [k, r])
 				elif others.has(r):
 					out.append("%s: '%s' of %s" % [k, r, others[r]])
-				seen[r] = t
+				seen[r] = line
 	return out
 
 
@@ -251,6 +253,8 @@ static func _walk(world: String, world_seed: int, seconds: float, mode: String, 
 		var kind := String(own["kind"]) if String(own["kind"]) != "" else D.pick(D.weights(d, facts, [], barred), world_seed, 0, n)
 		if kind == "":
 			continue
+		if mode == "now" and String(own["kind"]) != "":
+			EV.stands_for(st, D.pick(D.weights(d, facts, [], barred), world_seed, 0, n))
 		EV.placed(st, kind)
 		(st["recent"] as Dictionary)[kind] = float(st["play_s"])
 		st["memory"] = ((st["memory"] as Array) + [kind]).slice(-int(p["memory"]))

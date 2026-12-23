@@ -14,8 +14,8 @@ extends SceneTree
 ##   EJ6  no SCRIPT ERROR
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_evenings_journey.gd [-- preset=dark_age,free_cities seed=11]
-##      (EVENING_WORLDS=... does the same; every world without it: about 5 minutes each in real time. With --fixed-fps 60 the
-##      frames run as fast as the machine does and the player sees the same seconds.)
+##      (EVENING_WORLDS=... does the same. Without either: two worlds here, the other four in test_wild_evenings_journey_2
+##      and _3, so that a suite keeps inside the runner's half hour; a world takes 5 to 10 minutes.)
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const EV := preload("res://world/wild/wild_evening.gd")
@@ -45,6 +45,11 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 	print("%s %s %s: %s%s" % ["PASS" if ok else "FAIL", id, world, what, ("  [" + detail + "]") if detail != "" else ""])
 
 
+## The worlds this suite plays when it is not told which.
+func _worlds() -> Array:
+	return ["old_empire", "dark_age"]
+
+
 func _run() -> void:
 	var want := OS.get_environment("EVENING_WORLDS")
 	var seed_val := 11
@@ -53,7 +58,7 @@ func _run() -> void:
 			want = a.trim_prefix("preset=")
 		elif a.begins_with("seed="):
 			seed_val = int(a.trim_prefix("seed="))
-	var list: Array = Array(want.split(",", false)) if want != "" else WORLDS.keys()
+	var list: Array = Array(want.split(",", false)) if want != "" else _worlds()
 	for w: String in list:
 		world = w
 		if not WORLDS.has(w):

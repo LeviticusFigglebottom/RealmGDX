@@ -188,7 +188,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var hooks := collect_hooks(lv, pos)
 	var barred := log.barred(slot, _pacing())
 	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, barred)
-	var kind := String(own["kind"]) if String(own["kind"]) != "" else WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var ordinary := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var kind := String(own["kind"]) if String(own["kind"]) != "" else ordinary
 	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"],
 		"barred": barred, "ground": ground_of(here, at, pos)}
 	if kind == "":
@@ -199,6 +200,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 		return last_draw
 	e["ground"] = last_draw["ground"]
 	WildEvening.placed(st, kind)
+	if kind != ordinary:
+		WildEvening.stands_for(st, ordinary)
 	log.remember(slot, kind, _pacing())
 	st["last_m"] = st["walked_m"]
 	st["last_min"] = now
