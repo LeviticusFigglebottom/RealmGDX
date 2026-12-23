@@ -95,6 +95,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	now = _sync_live(lv, log, slot, now)             # a load brings its own encounter, or nobody
 	if float(st["last_min"]) < 0.0 or now < float(st["last_min"]):
 		st["last_min"] = now                         # a new journey, or the valley clock went back (a load)
+	WildEvening.seen(st, now)
 	var p := _pacing()
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
@@ -163,7 +164,9 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 		"hold_until_s": float(st.get("hold_until_s", 0.0))}
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
-	var du := WildEncounterDirector.due(d, view, rate, seed, slot)
+	var own := WildEvening.turn(st, WildEncounterDirector.due(d, view, rate, seed, slot), WildEncounterDirector.check_p(d, rate),
+		_JourneyKnobs.overrides_of(s), seed, log.barred(slot, _pacing()))      # the world's own meeting, while it is owed
+	var du := own
 	st["checks"] = int(st["checks"]) + 1
 	if not bool(du["due"]):
 		last_draw = {"kind": "", "reason": du["reason"]}
@@ -185,7 +188,8 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var hooks := collect_hooks(lv, pos)
 	var barred := log.barred(slot, _pacing())
 	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, barred)
-	var kind := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var ordinary := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
+	var kind := String(own["kind"]) if String(own["kind"]) != "" else ordinary
 	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"],
 		"barred": barred, "ground": ground_of(here, at, pos)}
 	if kind == "":
@@ -195,6 +199,9 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 		last_draw["reason"] = "nothing_to_cast"
 		return last_draw
 	e["ground"] = last_draw["ground"]
+	WildEvening.placed(st, kind)
+	if kind != ordinary:
+		WildEvening.stands_for(st, ordinary)
 	log.remember(slot, kind, _pacing())
 	st["last_m"] = st["walked_m"]
 	st["last_min"] = now
@@ -304,6 +311,10 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 	var tx: Dictionary = spec.get("texts", {})
 	v["wanted"] = String(tx.get("wanted", "")) if float(facts.get("infamy", 0.0)) > 0.0 else String(tx.get("not_wanted", ""))
 	v["news"] = _news(w, facts, v)
+	var told := WildEvening.echo_of(WildEncounterLog.of(s).slot(_slot(lv)))      # what came of the world's own meeting
+	if told != "" and not WildEvening.is_own(kind):
+		v["news"] = told
+		v["echo"] = told
 	for k: Variant in (hook.get("facts", {}) as Dictionary).keys():
 		if String(k) == "species":                     # an id, not a word: cast_hook has cast it, its name is set above
 			continue
@@ -756,6 +767,10 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		e["odds"] = p
 	var out := apply_effects(lv, slot, e, choice_id, eff)
 	out["won"] = won
+	if String(eff.get("place", "")) != "":
+		v["place"] = _tell_place(lv, e, String(eff["place"]))
+	if bool(eff.get("news", false)) and String(v.get("echo", "")) != "":
+		WildEvening.set_echo(WildEncounterLog.of(s).slot(slot), "")              # told: once is enough
 	if bool(eff.get("fight", false)) and _spec(String(e["kind"])).has("fighters"):
 		if _start_fight(lv, slot, e, c):
 			out["fight"] = true
@@ -860,6 +875,16 @@ func _law(lv: Node, slot: int, e: Dictionary, kind: String, report_to: String, m
 	return {"ok": bool(rec.get("ok", false)), "kind": kind, "event": int(rec.get("event", 0)), "report_to": report_to}
 
 
+## A real place near, told as a teller of `kind` tells one (ValleyRumours: his map, his journal). The teller's line.
+static func _tell_place(lv: Node, e: Dictionary, kind: String) -> String:
+	var vl := ValleyLife.of(lv)
+	var p: Object = vl.provider("rumours") if vl != null else null
+	var r: Variant = p.call(&"tell", lv, {"kind": kind, "id": "road:%d" % int(e["id"]), "pos": e["pos"], "name": String(_spec(String(e["kind"])).get("who", ""))}) \
+		if p != null and p.has_method(&"tell") else {}
+	var line := String((r as Dictionary).get("line", "")) if r is Dictionary else ""
+	return line if line != "" else String((WildEvening.doc().get("pacing", {}) as Dictionary).get("place_none", ""))
+
+
 ## The card closes on an outcome: the trace, the words, the hook's source told.
 func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary, out: Dictionary) -> void:
 	var v: Dictionary = e["vars"]
@@ -867,6 +892,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	var rum := WildEncounterDirector.fill(String(eff.get("rumour", "")), v)
 	out["text"] = text
 	out["rumour"] = rum
+	if WildEvening.is_own(String(e["kind"])):
+		WildEvening.set_echo(WildEncounterLog.of(lv.get(&"session")).slot(slot), WildEncounterDirector.fill(String(eff.get("echo", "")), v))
 	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text)
 	if not bool(eff.get("quiet", false)):
 		_toast(lv, text)
@@ -878,6 +905,8 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 
 func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
 	var s: Object = lv.get(&"session")
+	if trace == "passed":
+		WildEvening.left(WildEncounterLog.of(s).slot(slot), e)
 	var tick := _tick(s)
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
 	var c: Dictionary = e.get("cast", {})
@@ -1100,6 +1129,11 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 			parts.append([String(r["model"]), Vector3(float(o[0]), float(o[1]), float(o[2])) / 16.0, 0.0])
 		var cp := at - fwd * 2.4 + side * 1.9
 		si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+	for th: Array in row.get("things", []):
+		si.prop(String(th[0]), StandIns.low_ground(world, at + fwd * float(th[1]) + side * float(th[2])), face + float(th[3]), true)
+	if row.has("watcher"):
+		var wt: Array = row["watcher"]
+		si.beast(String(wt[0]), StandIns.low_ground(world, at - fwd * float(wt[4]) + side * 2.0), face, String(wt[3]), int(wt[1]), float(wt[2]))
 	if row.has("kill"):
 		si.beast(String(row["kill"]), StandIns.low_ground(world, at + fwd * 0.9 + side * 1.6), face + 1.6, "dead")
 

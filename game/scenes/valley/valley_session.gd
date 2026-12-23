@@ -918,6 +918,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		start["date"] = String(chronicle.call(&"get_date"))
 		start["hour_set_by"] = "living_clock" if by_clock else "journey_start"
 		journey["start"] = start
+		for sl_e: Variant in join_slots:
+			WildEncounterLog.of(self).begin_journey(int(sl_e))   # cloud Y: owed the world's own meeting on the road
 	elif bool(opts.get("advance_join_day", true)):
 		chronicle.call(&"advance_days", 1)
 
