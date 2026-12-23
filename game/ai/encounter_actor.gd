@@ -81,6 +81,26 @@ func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: Stri
 	_pose(anim.evaluate(0.016))
 
 
+## Another weapon into his hand in the middle of a fight (an archer without arrows draws his knife).
+func take_in_hand(arch: String, tier: String) -> void:
+	if weapon != null and is_instance_valid(weapon):
+		if weapon.get_parent() != null:
+			weapon.get_parent().remove_child(weapon)
+		weapon.queue_free()
+	archetype = arch
+	weapon = WeaponMeshFactory.build_item("", arch, tier)
+	if weapon != null:
+		rig.hold(&"weapon_r", weapon)
+	var mv := WeaponLoadoutController.get_moveset_profile(arch, "", shield != null, tier)
+	family = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+	fsm.family = family
+	anim.family = family
+	anim.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
+	CombatProfiles.bind(fsm, arch, &"tp", true)
+	base_table = fsm.tuning
+	shared_table = fsm.tuning_shared
+
+
 func is_ranged() -> bool:
 	return base_table.has("draw_full_f")
 

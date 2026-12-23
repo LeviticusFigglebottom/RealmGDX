@@ -4198,6 +4198,7 @@ func _active_combat_profile() -> String:
 
 
 var _reload_s := 0.0             # ... and how long winding it takes
+var _told_shots := false         # where arrows come from
 var _shot_asked := -1            # the draw for which the quiver has been looked into
 var _reload_t := 0.0             # s until the crossbow in hand is wound again
 
@@ -4544,7 +4545,8 @@ func _has_shot(spend: bool) -> bool:
 	var what := ArrowStock.feeds(g.in_hand().base_id)
 	if n == 0 or (spend and not ArrowStock.spend(g)):
 		if hud != null:
-			hud.show_toast("You have no %s left." % ArrowStock.noun(what, 2))
+			hud.show_toast(("You have no %s left." if _told_shots else "You have no %s left. Every smith and every market stall sells them, and those you loosed stand where they fell.") % ArrowStock.noun(what, 2))
+			_told_shots = true
 		return false
 	if spend and hud != null and n - 1 in [ArrowStock.FEW, 0]:
 		hud.show_toast("%d %s left." % [n - 1, ArrowStock.noun(what, 2)] if n > 1 else "That was your last %s." % ArrowStock.noun(what, 1))

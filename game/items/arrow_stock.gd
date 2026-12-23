@@ -106,7 +106,7 @@ static func put_back(g: PlayerGear, what: String, n: int) -> int:
 
 ## Whole after it struck? By the shaft's own number, so a day played again is the same day.
 static func whole(number: int, what: String) -> bool:
-	return absi(hash("shaft|%d" % number)) % 100 < int(100.0 * chance(what))
+	return absi(hash([number, "shaft"])) % 100 < int(100.0 * chance(what))
 
 
 static func chance(what: String) -> float:

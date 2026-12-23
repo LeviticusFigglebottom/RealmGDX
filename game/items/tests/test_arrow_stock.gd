@@ -7,6 +7,8 @@ extends SceneTree
 ##   AQ5  what struck a foe he draws from him when he has fallen
 ##   AQ6  a crossbow's bolt has its whole force however short the press; taken away half wound it comes back half wound
 ##   AQ7  a bolt goes through a raised shield that stops an arrow, and through mail
+##   AQ8  every smith and every market stall of a hamlet has arrows, at a price a poor man can pay
+##   AQ9  a foe's archer has as many as he has: then he draws his knife and comes; planted: with a full quiver he shoots on
 ##   godot --headless --fixed-fps 60 --path game --script res://items/tests/test_arrow_stock.gd
 
 var _p := 0
@@ -170,6 +172,50 @@ func _run() -> void:
 		return float(r.damage)
 	var v := [struck.call("arrow", 0.25, true, 0.0), struck.call("bolt", 0.6, true, 0.0), struck.call("arrow", 0.25, false, 0.45), struck.call("bolt", 0.6, false, 0.45)]
 	_ok("AQ7", is_equal_approx(v[0], 11.2) and is_equal_approx(v[1], 28.0) and v[3] > v[2] + 4.0, "of 40: through a shield arrow %.1f, bolt %.1f; through mail arrow %.1f, bolt %.1f" % v)
+	# every village sells them, and a poor man can pay
+	var without := 0
+	var only_by_rule := 0
+	for keeper: String in ["smith", "market"]:
+		for place in 60:
+			var shop := ItemSources.shop_plan(keeper, place, 3 + place % 5, 42, 90)
+			var on: Array = shop.filter(func(e: Dictionary) -> bool: return String(e["base"]) == "arrow_quiver")
+			without += int(on.is_empty())
+			only_by_rule += int(on.size() == 1 and int(on[0]["salt"]) >= 900)
+	var price := int(GearCatalog.thing_row("kit.arrow_quiver")["price_cp"])
+	var loaf := int(GearCatalog.thing_row("kit.bread")["price_cp"])
+	_ok("AQ8", without == 0 and only_by_rule > 20 and price <= loaf * 6, "of 120 boards in hamlets %d are without arrows; planted, but for the rule %d would be; two dozen cost %d copper, a loaf %d" % [without, only_by_rule, price, loaf])
+	# the foe's archer lives by the same count
+	for few: bool in [true, false]:
+		var f: Dictionary = (ce.get(&"_targets_by_id") as Dictionary)["bandit_marksman"]
+		for o: Dictionary in ce.get(&"_fighters") as Array:
+			if String(o["kind"]) == "bandit" and not is_same(o, f):
+				o["alive"] = false
+		f["rallied"] = true
+		f["hp"] = f["max_hp"]
+		var had := int(f["quiver"]) if few else 0
+		f["quiver"] = 2 if few else 24
+		f["aggro"] = true
+		var ea := f["actor"] as EncounterActor
+		var loosed := 0
+		var stabs := 0
+		var was := String(f["state"])
+		var secs := 0.0
+		lv.world.teleport_player(a, (f["pos"] as Vector3) + Vector3(12.0, 0.5, 0.0))
+		while secs < 30.0 and (stabs == 0 if few else loosed < 4):
+			a.vitals.reset()
+			await _settle(1)
+			secs += 1.0 / 60.0
+			var now := String(f["state"])
+			if now == "active" and was != "active":
+				loosed += int(String(f["attack_id"]) == "bow_loose")
+				stabs += int(String(f["attack_id"]) == "stab")
+			was = now
+		if few:
+			_ok("AQ9", had >= 9 and had <= 16 and loosed == 2 and stabs > 0 and ea.archetype == "rondel_dagger" and not ea.is_ranged(), "he had %d; with two he looses %d, then comes with a %s: %d stabs after %.1f s" % [had, loosed, ea.archetype, stabs, secs])
+			ea.take_in_hand("recurve_bow", "steel")
+			f["reach_m"] = 24.0
+		else:
+			_ok("AQ9", loosed >= 4 and ea.is_ranged(), "planted, a full quiver: he shoots on, %d" % loosed)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_p, _p + _f, _f])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
