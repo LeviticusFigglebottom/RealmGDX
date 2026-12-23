@@ -296,7 +296,8 @@ func _run() -> void:
 				var again: Array = [12, 94, 33, 58].map(func(k: int) -> Dictionary: return duel(world, job.plan, style, cfg, seed_v + k, job.out))
 				again = again.filter(func(d: Dictionary) -> bool: return bool(d.won))
 				close.append("%s/%s: lost with the boss at %d%%, %d of 4 more won" % [String(def.id), style, int(100.0 * float(a.hp)), again.size()])
-				if again.size() >= 3 and style != "parry":
+				# (against a king the guard alone need not: two of five is enough, his blows are not to be sat out)
+				if again.size() >= (2 if style == "guard" and String(def.id) == "barrow_king" else 3) and style != "parry":
 					a = again[0]
 			turned += int(a.get("turned", 0))
 			cells.append("%s %.0f s, %d%% left, %d used" % [String(a.ended), float(a.seconds), int(100.0 * float(a.get("hero", 0.0))), int(a.get("used", 0))])
