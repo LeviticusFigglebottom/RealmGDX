@@ -1,6 +1,6 @@
-# Result 1223_155637_one-playtest3_c (part, 18:59 UTC)
+# Result 1223_155637_one-playtest3_c (part, 19:01 UTC)
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 23 pass, 0 red; SCRIPT ERROR 0
+- 25 pass, 0 red; SCRIPT ERROR 0
 
 **The lead's share for GT4 (INBOX 13:22 ET): core rows 306 (test_wild_scenic_reach) to 343 (test_z_stations_purse) on claude/pc-playtest3 c6f5dee3.** Counted as in the list of b39e1a4d (457 rows, the five static checks first), where test_sk_might is 229. In the list of c6f5dee3 every row stands one lower (test_town_at_peace is new), so whoever counts there: GT4 has 307 to 344.
 
@@ -31,5 +31,7 @@ From 18:55 UTC on the rows run on **5ab9c11b**, the frozen playtest tree (lead, 
 | test_wayside_model | - | PASS | 2 | 0.0 | 0 | - | 5ab9c11b |
 | test_story_anchor_reach | - | PASS | 907 | 3.1 | 0 | 122 | c6f5dee3 |
 | test_rumours_model | - | PASS | 2 | 0.0 | 0 | - | 5ab9c11b |
+| test_story_play_crown | - | PASS | 688 | 4.7 | 0 | 122 | c6f5dee3 |
+| test_wayside_journey | - | PASS | 446 | 3.3 | 0 | 122 | 5ab9c11b |
 
-To come: test_story_play_war, test_story_play_below, test_story_play_faith, test_story_play_guilds, test_story_play_wild, test_rumours_journey, test_map_stall, test_z_belorgard_fit, test_z_first_hour, test_z_one_on_the_way, test_z_audit2, test_z_leftovers, test_z_stations_purse, test_story_play_crown, test_wayside_journey
+To come: test_story_play_war, test_story_play_below, test_story_play_faith, test_story_play_guilds, test_story_play_wild, test_z_first_hour, test_z_one_on_the_way, test_z_audit2, test_z_leftovers, test_z_stations_purse, test_rumours_journey, test_map_stall, test_z_belorgard_fit

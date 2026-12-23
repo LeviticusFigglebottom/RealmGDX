@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_b (part, 60 to come, 18:58 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 57 to come, 19:01 UTC, by GT3)
 - branch: claude/pc-playtest3 @ 5ab9c11bf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **My part since 13:24 ET (lead): rows 229 to 305, test_sk_might to test_wild_scenic, on c6f5dee3, since 18:50 UTC on the frozen 5ab9c11b (13:47 ET).** (test_town_at_peace is a new row 110, so in the list of c6f5dee3 these are 230 to 306. GT4's part then begins with test_wild_scenic_reach if you count by the old list.) Rows without a suffix ran on b39e1a4d; the others name their commit.
@@ -17,14 +17,17 @@
 
 **test_n_rv_words_e2e 22 of 23, ASSIZE:** "a shout from the stall is heard at the stall and not at the court", the keeper was 10 m from the player, twice alike. A shout carries 14 m (`barks.hearing`, valley_deeds_presenter.gd:747), and after the verdict he stands 10 m from the stall: by its own rule the game is right to let him hear it, the row wants a place further off than he is here. Not seen in another answer; whether it is new I have not tested.
 
-44 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_fix_forge.on_5ab9c11b, test_fix_lessons.on_5ab9c11b, test_life_factions.on_c6f5dee3, test_life_law.on_c6f5dee3, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e, test_sk_finesse.on_c6f5dee3, test_sk_lore.on_c6f5dee3, test_sk_might.on_c6f5dee3, test_sk_wits.on_c6f5dee3, test_w_ledger_law.on_5ab9c11b
+47 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_fix_forge.on_5ab9c11b, test_fix_lessons.on_5ab9c11b, test_groom_bound.on_5ab9c11b, test_life_factions.on_c6f5dee3, test_life_law.on_c6f5dee3, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e, test_sk_finesse.on_c6f5dee3, test_sk_lore.on_c6f5dee3, test_sk_might.on_c6f5dee3, test_sk_wits.on_c6f5dee3, test_w_ledger_law.on_5ab9c11b
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_crime_notice.on_5ab9c11b | PASS | 32 | 2.1 | 3 |
 | test_db_bosses_unit | PASS | 29 | 2.2 | 3 |
 | test_fix_companions | PASS | 201 | 3.1 | 3 |
 | test_fix_forge.on_5ab9c11b | PASS | 148 | 3.2 | 3 |
 | test_fix_lessons.on_5ab9c11b | PASS | 233 | 3.4 | 3 |
+| test_grammar_fixes.on_5ab9c11b | PASS | 5 | 0.2 | 3 |
+| test_groom_bound.on_5ab9c11b | PASS | 88 | 3.0 | 3 |
 | test_life_factions.on_c6f5dee3 | PASS | 905 | 3.4 | 3 |
 | test_life_law.on_c6f5dee3 | PASS | 463 | 3.3 | 3 |
 | test_m_caravan_road | PASS | 30 | 2.1 | 3 |
