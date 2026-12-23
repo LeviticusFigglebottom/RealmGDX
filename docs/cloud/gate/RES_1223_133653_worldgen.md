@@ -1,4 +1,4 @@
-# Result 1223_133653_worldgen (part, 2 to come, 13:47 UTC, by GT3)
+# Result 1223_133653_worldgen (final, 13:48 UTC, by GT3)
 - branch: claude/prod-worldgen-duty @ 9c3e31a85; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_actors, three red rows:** in seeds 1 and 4 nobody walks between 07:00 and 08:00 (0 walking samples), and so the planted net without links catches nobody either. On the lead's batch 3 only that planted row was red, with 46 samples. The same three in a second run and on the parent ecc5410d: **not from the duty work, older.** One run on the home branch 5f10b7bc follows, to tell from which side it came.
@@ -10,15 +10,17 @@
 
 **test_town_kinds1, one row:** PLAN, "no kind of batch 1 in every town": inn, smith and stable are in every town now, which the new duties want (smith and stable at least). As with kinds2, the row and the duties contradict each other.
 
-6 pass, 10 not; SCRIPT ERROR 0; leaks at exit: none
+6 pass, 12 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_settlement_actors | **red** | 74 | 1.9 | 3 |
+| test_settlement_actors.on_forms_58325f1f | **red** | 57 | 1.9 | 3 |
 | test_settlement_actors.on_home_5f10b7bc | **red** | 74 | 1.9 | 3 |
 | test_settlement_actors.on_parent_ecc5410d | **red** | 71 | 1.9 | 3 |
 | test_settlement_actors.run2 | **red** | 72 | 2.0 | 3 |
 | test_settlement_tiers | **red** | 247 | 2.0 | 3 |
+| test_settlement_tiers.on_parent_ecc5410d | **red** | 261 | 2.0 | 3 |
 | test_town_duties_REPAIRED_COPY_seeds_2 | PASS | 151 | 2.0 | 3 |
 | test_town_duties_plant_healer | **red** | 103 | 1.9 | 2 |
 | test_town_duties_plant_unbuilt | **red** | 105 | 1.9 | 3 |
@@ -37,6 +39,12 @@ FAIL seed 1: 0 walking samples between 07:00 and 08:00, 0 off the streets
 FAIL seed 4: 0 walking samples between 07:00 and 08:00, 0 off the streets 
 FAIL planted: a net without links leaves walkers off the streets ()
 FAILED (3)
+```
+
+test_settlement_actors.on_forms_58325f1f:
+```
+FAIL seed 4: 35 walking samples between 07:00 and 08:00, 2 off the streets (-1.802232, 640.1429)
+FAILED (1)
 ```
 
 test_settlement_actors.on_home_5f10b7bc:
@@ -65,6 +73,11 @@ FAILED (3)
 ```
 
 test_settlement_tiers:
+```
+FAIL every town, city and metropolis of seeds 1 to 4 is sound (2 faults)
+```
+
+test_settlement_tiers.on_parent_ecc5410d:
 ```
 FAIL every town, city and metropolis of seeds 1 to 4 is sound (2 faults)
 ```
