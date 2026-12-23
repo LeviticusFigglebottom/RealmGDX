@@ -57,10 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| answered | claude/prod-dungeon-ends | 9c2107a4 | 003304_dungeons | green | - |
-| answered | claude/prod-vault-walk | f8bf9518 | 005525_dungeons | **red**: he does not fall through B2's opening | the opening in the Vault's B2 floor |
-| running | claude/prod-creatures-2 | 277c968c | 010344_creatures | 3 green | - |
-| queued | claude/prod-worldgen2 | f0249184 | 011143_worldgen | - | - |
+| answered | claude/prod-vault-walk | 9b16c359 | 012249_dungeons | VW2, VW3 red | can he climb out of the drain under B2's hole (x 343 to 363, z 349 to 370)? |
+| answered | claude/prod-creatures-2 | 277c968c | 010344_creatures | theme_lint, mod_lint red | - |
+| running | claude/prod-worldgen2 | f0249184 | 011143_worldgen | 4 of 7 ways green, 2 running | - |
 | queued | claude/trial-s4b | 731db32f | idle: rows 128 to 212, full profile's own | - | - |
 | queued | claude/prod-roost | 66a0541c | 192747: 2 kinds of site_dungeon_play left | 11 green | - |
 
@@ -170,3 +169,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 01:15 UTC: **003304_dungeons final: prod-dungeon-ends 9c2107a4 is green (valley_mounts PERF is load), test_home_land with it; all plants caught.** Next: 010344_creatures, 011143_worldgen.
 - 2026-12-23 01:19 UTC: INBOX (road to the full slice) and SLICE_PLAN.md read. Order here from now: the playtest's requests, then claude/one, then the lanes' own. claude/one does not exist on origin yet (01:22 UTC). Running: 010344_creatures (suites green, data_tools and save_memory left), 011143_worldgen.
 - 2026-12-23 01:23 UTC: GT3 takes 1223_012249_dungeons (prod-vault-walk 9b16c359, URGENT playtest), at once.
+- 2026-12-23 01:33 UTC: 012249_dungeons final: he falls through the Vault's hole now, but the test's walker finds no way out of the 408 cells under it (steps of half a metre; whether a player climbs out is open). 010344_creatures final: suites green, data_tools 3 red (theme_lint, mod_lint). 011143: ways 0, 3, 5, 6 without a red.
