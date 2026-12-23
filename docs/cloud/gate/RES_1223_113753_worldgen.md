@@ -1,4 +1,4 @@
-# Result 1223_113753_worldgen (part, 3 to come, 13:02 UTC, by GT3)
+# Result 1223_113753_worldgen (part, 2 to come, 13:04 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
@@ -10,7 +10,9 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 
 **test_region_far 27 of 28:** on page (-1, 1) one far cell lies level with the field cell it should lie under (-0.00 m, at (-420, 572); 1.42 m under on average). It is green on 31a91c20. A run on 1f092a55, which contains this branch, follows (RES_1223_125532_worldgen.md).
 
-5 pass, 6 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_two_journeys
+**test_shipped_cache_fresh 1 of 2: the same thing as test_shipped_cache, 15 files** made otherwise today than they are shipped. One rebake, once the look of the land is settled, mends both.
+
+5 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_shipped_cache_fresh, test_two_journeys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -24,6 +26,7 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 | test_region_far | **red** | 367 | 4.3 | 2 |
 | test_save_behind_play | PASS | 44 | 2.1 | 2 |
 | test_shipped_cache | **red** | 47 | 2.2 | 2 |
+| test_shipped_cache_fresh | **red** | 132 | 3.3 | 3 |
 | test_two_journeys | PASS | 458 | 3.5 | 2 |
 
 test_biome_looks:
@@ -67,4 +70,9 @@ test_shipped_cache:
   [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key 8d4c3936 -> ef2f777e
   [FAIL] [SC06] the shipped terrain meshes read back equal the mesher's output for the shipped field -- field=field_4b538a5644053c463eed7c2f.bin terrain=terrain_08f662bfab8e63017b2ae393.bin tiles [0, 9, 27, 63]
   [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_f2c3918f099fdcf6d49f2480.bin, built in 10.9 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
+```
+
+test_shipped_cache_fresh:
+```
+  [FAIL] [SF02] the rebaked files equal the shipped ones -- 15 files; STALE, rebake with tools/ci/shipped_cache_check.sh --write: craft_00b04764ff50abcaf66164a6.bin shipped but no longer made, craft_0fafa6229d0879eb45d5deda.bin made but not shipped, craft_175750f866d49de991d003fe.bin made but not shipped, craft_183283c9fef6520fcafee316.bin made but not shipped, craft_1ebe0f5d21af026dfaef72de.bin s
 ```
