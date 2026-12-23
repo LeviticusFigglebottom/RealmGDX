@@ -387,7 +387,7 @@ func _run() -> void:
 	_check(
 		target_seq.size() == 4 and visual_glyphs.size() == 4
 		and int(ac_reset["reset_count"]) == 1 and int(ac_reset["progress_index"]) == 0
-		and String(ac_reset["last_visual_cue"]).contains("RESET"),
+		and String(ac_reset["last_visual_cue"]).contains("starts again"),
 		"3G. Chamber 5 exposes 4 G-33 visual glyphs & wrong flagstone triggers visual RESET cue",
 		"glyphs=%s cue=%s" % [str(visual_glyphs), String(ac_reset["last_visual_cue"])]
 	)

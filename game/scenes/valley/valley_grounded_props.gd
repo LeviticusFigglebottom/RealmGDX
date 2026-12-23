@@ -48,6 +48,11 @@ const SPECS: Array[Dictionary] = [
 		"want": Vector2(56.0, -10.0), "search": 14.0, "face": "road", "road_min": 0.3, "road_max": 2.0},
 	{"id": "wandering_minstrel", "kind": "encounter", "mech": "wandering_minstrel", "prop": "the minstrel's stool",
 		"want": Vector2(-36.0, 9.5), "search": 12.0, "face": "road", "road_min": 0.6, "road_max": 3.0},
+	# Cloud W craft: crafting stations that had no place in the town (ValleyCraftStations opens them).
+	{"id": "flagon_kitchen", "kind": "craft", "mech": "kitchen", "prop": "the Flagon's yard kitchen",
+		"want": Vector2(-16.5, -22.0), "search": 7.0, "face": "point", "face_at": Vector2(-14.5, -14.5), "road_min": 1.0},
+	{"id": "wise_bench", "kind": "craft", "mech": "bench", "prop": "the wise-woman's bench",
+		"want": Vector2(-22.0, 15.0), "search": 9.0, "face": "point", "face_at": Vector2(-8.5, 6.5), "road_min": 1.5},
 ]
 
 var host: Node = null
@@ -245,7 +250,7 @@ static func boxes_of(prop: String) -> Array[AABB]:
 		var m := AiVoxelModels.model(String(p["model"]))
 		var o: Array = m.get("origin", [0, 0, 0])
 		var xf: Transform3D = p["xf"]
-		for v_v: Variant in (m.get("voxels", []) as Array):
+		for v_v: Variant in AiVoxelModels.cells_of(String(p["model"])):
 			var v: Array = v_v
 			var c := xf * (Vector3(float(v[0]) - float(o[0]) + 0.5, float(v[1]) - float(o[1]) + 0.5, float(v[2]) - float(o[2]) + 0.5) * S)
 			if c.y < S:

@@ -1267,6 +1267,708 @@
    ],
    "water": "#5a5c40",
    "line": "Mind the bones"
+  },
+  "crypt": {
+   "ambient": [
+    "#4c4a50",
+    0.45
+   ],
+   "fog": [
+    "#16151a",
+    0.012
+   ],
+   "vfog": [
+    "#4a4656",
+    0.012
+   ],
+   "fill": [
+    "#c8c0d8",
+    0.5,
+    7.5
+   ],
+   "lights": {
+    "torches": [
+     "#ffb070",
+     1.6,
+     5.0
+    ],
+    "candles": [
+     "#ffd8a0",
+     1.2,
+     4.0
+    ],
+    "braziers": [
+     "#ffa860",
+     2.0,
+     6.0
+    ]
+   },
+   "tints": {
+    "dcobble": [
+     "#8c8890",
+     "#7e7a84",
+     "#706c76",
+     "#9a96a0",
+     "#a8a4ae"
+    ],
+    "sashlar": [
+     "#8c8890",
+     "#7e7a84",
+     "#706c76",
+     "#9a96a0",
+     "#a8a4ae"
+    ],
+    "sbrick": [
+     "#8c8890",
+     "#7e7a84",
+     "#706c76",
+     "#9a96a0",
+     "#a8a4ae"
+    ],
+    "dplaster": [
+     "#8c8890",
+     "#7e7a84",
+     "#706c76",
+     "#9a96a0",
+     "#a8a4ae"
+    ]
+   },
+   "air": [
+    "dust",
+    "#d0c8d8",
+    90
+   ],
+   "line": "Every generation in its own vault"
+  },
+  "dragon_roost": {
+   "ambient": [
+    "#5e3c2c",
+    0.72
+   ],
+   "fog": [
+    "#22100a",
+    0.012
+   ],
+   "vfog": [
+    "#5a3018",
+    0.016
+   ],
+   "fill": [
+    "#f0a060",
+    0.8,
+    10.0
+   ],
+   "lights": {
+    "torches": [
+     "#ff8a40",
+     1.8,
+     5.5
+    ],
+    "braziers": [
+     "#ff7a30",
+     2.4,
+     7.5
+    ],
+    "vents": [
+     "#ff6424",
+     2.2,
+     6.0
+    ],
+    "sky": [
+     "#ffd8b0",
+     4.0,
+     13.0
+    ]
+   },
+   "air": [
+    "ember",
+    "#ffb050",
+    80
+   ],
+   "flame": "#ffb040",
+   "line": "It sleeps on everything it ever took"
+  },
+  "beast_nest": {
+   "ambient": [
+    "#4a4436",
+    0.5
+   ],
+   "fog": [
+    "#16130c",
+    0.012
+   ],
+   "vfog": [
+    "#4c4430",
+    0.012
+   ],
+   "fill": [
+    "#c0b088",
+    0.55,
+    8.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffa45c",
+     1.8,
+     5.5
+    ],
+    "sky": [
+     "#e0dcc0",
+     3.6,
+     11.0
+    ]
+   },
+   "air": [
+    "dust",
+    "#d8c8a0",
+    80
+   ],
+   "water": "#4a4a30",
+   "line": "It smells of the pack before you see it"
+  },
+  "insect_hive": {
+   "ambient": [
+    "#5a4a2c",
+    0.6
+   ],
+   "fog": [
+    "#1c150a",
+    0.014
+   ],
+   "vfog": [
+    "#5c4820",
+    0.018
+   ],
+   "fill": [
+    "#e0b860",
+    0.65,
+    8.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffb060",
+     1.6,
+     5.0
+    ],
+    "fungus": [
+     "#d8c060",
+     1.6,
+     5.5
+    ],
+    "wglow": [
+     "#e8b040",
+     1.8,
+     7.0
+    ]
+   },
+   "tints": {
+    "drock": [
+     "#6a5434",
+     "#76603c",
+     "#826c44",
+     "#8e784c"
+    ],
+    "ddirt": [
+     "#6a5434",
+     "#76603c",
+     "#826c44",
+     "#8e784c"
+    ]
+   },
+   "air": [
+    "spore",
+    "#f0d890",
+    120
+   ],
+   "line": "The walls hum"
+  },
+  "oubliette": {
+   "ambient": [
+    "#3e3e3a",
+    0.38
+   ],
+   "fog": [
+    "#121210",
+    0.016
+   ],
+   "vfog": [
+    "#3c3c34",
+    0.014
+   ],
+   "fill": [
+    "#a8a490",
+    0.4,
+    6.5
+   ],
+   "lights": {
+    "torches": [
+     "#ff9e50",
+     1.8,
+     5.0
+    ],
+    "braziers": [
+     "#ff9040",
+     2.0,
+     6.0
+    ]
+   },
+   "tints": {
+    "dcobble": [
+     "#6e6c66",
+     "#64625c",
+     "#5a5852",
+     "#78766f",
+     "#827f78"
+    ],
+    "sashlar": [
+     "#6e6c66",
+     "#64625c",
+     "#5a5852",
+     "#78766f",
+     "#827f78"
+    ],
+    "sbrick": [
+     "#6e6c66",
+     "#64625c",
+     "#5a5852",
+     "#78766f",
+     "#827f78"
+    ],
+    "dplaster": [
+     "#6e6c66",
+     "#64625c",
+     "#5a5852",
+     "#78766f",
+     "#827f78"
+    ]
+   },
+   "air": [
+    "dust",
+    "#b8b4a0",
+    70
+   ],
+   "water": "#3a3a30",
+   "line": "Where people were put to be forgotten"
+  },
+  "smugglers_cove": {
+   "ambient": [
+    "#3a5058",
+    0.58
+   ],
+   "fog": [
+    "#0e181c",
+    0.012
+   ],
+   "vfog": [
+    "#2e4c58",
+    0.016
+   ],
+   "fill": [
+    "#8cc0d0",
+    0.7,
+    10.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffb070",
+     1.8,
+     5.5
+    ],
+    "lamps": [
+     "#ffd090",
+     2.0,
+     7.0
+    ],
+    "sky": [
+     "#d0e4ec",
+     3.8,
+     12.0
+    ],
+    "wglow": [
+     "#4cb0c8",
+     1.8,
+     8.0
+    ]
+   },
+   "air": [
+    "mist",
+    "#b0d8e0",
+    70
+   ],
+   "water": "#2a6a78",
+   "line": "Lights out, and mind the tide"
+  },
+  "haunted_manor": {
+   "ambient": [
+    "#44404c",
+    0.45
+   ],
+   "fog": [
+    "#141218",
+    0.012
+   ],
+   "vfog": [
+    "#3e3854",
+    0.014
+   ],
+   "fill": [
+    "#b8b0d0",
+    0.45,
+    8.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffb878",
+     1.5,
+     5.0
+    ],
+    "candles": [
+     "#e0e8ff",
+     1.2,
+     4.2
+    ],
+    "lamps": [
+     "#c8c0ff",
+     1.8,
+     6.5
+    ],
+    "moon": [
+     "#a8bcf4",
+     1.8,
+     7.5
+    ]
+   },
+   "tints": {
+    "dcobble": [
+     "#7a7480",
+     "#706a76",
+     "#66606c",
+     "#847e8a",
+     "#8e8894"
+    ],
+    "sashlar": [
+     "#7a7480",
+     "#706a76",
+     "#66606c",
+     "#847e8a",
+     "#8e8894"
+    ],
+    "sbrick": [
+     "#7a7480",
+     "#706a76",
+     "#66606c",
+     "#847e8a",
+     "#8e8894"
+    ],
+    "dplaster": [
+     "#7a7480",
+     "#706a76",
+     "#66606c",
+     "#847e8a",
+     "#8e8894"
+    ]
+   },
+   "air": [
+    "mote",
+    "#d8d0ff",
+    70
+   ],
+   "flame": "#c8d0ff",
+   "line": "The family is still at home"
+  },
+  "ice_cavern": {
+   "ambient": [
+    "#4c6a7c",
+    0.78
+   ],
+   "fog": [
+    "#0e1a22",
+    0.012
+   ],
+   "vfog": [
+    "#3c6a84",
+    0.018
+   ],
+   "fill": [
+    "#a8d8f0",
+    0.85,
+    11.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffc890",
+     1.5,
+     5.0
+    ],
+    "crystal": [
+     "#8ad0ff",
+     2.2,
+     8.0
+    ],
+    "sky": [
+     "#e0f0ff",
+     4.0,
+     13.0
+    ]
+   },
+   "tints": {
+    "drock": [
+     "#7aa4bc",
+     "#86b0c8",
+     "#92bcd4",
+     "#9ec8e0"
+    ],
+    "ddirt": [
+     "#8aa8b8",
+     "#96b4c4",
+     "#a2c0d0",
+     "#aeccdc"
+    ]
+   },
+   "air": [
+    "snow",
+    "#e8f4ff",
+    90
+   ],
+   "water": "#4a9ac0",
+   "line": "Whatever falls in is kept"
+  },
+  "fey_hollow": {
+   "ambient": [
+    "#3c5444",
+    0.62
+   ],
+   "fog": [
+    "#0e1a12",
+    0.012
+   ],
+   "vfog": [
+    "#2e5a40",
+    0.018
+   ],
+   "fill": [
+    "#a0e0b0",
+    0.7,
+    9.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffd890",
+     1.4,
+     5.0
+    ],
+    "fungus": [
+     "#80f0a8",
+     1.8,
+     6.0
+    ],
+    "wisps": [
+     "#c8ffd8",
+     1.6,
+     6.5
+    ],
+    "glowworms": [
+     "#a8f0ff",
+     1.4,
+     7.0
+    ]
+   },
+   "air": [
+    "mote",
+    "#c8ffd8",
+    120
+   ],
+   "flame": "#a8ffc8",
+   "water": "#3a8a6a",
+   "line": "Mind your manners and your name"
+  },
+  "cult_shrine": {
+   "ambient": [
+    "#4c3a3a",
+    0.45
+   ],
+   "fog": [
+    "#1a0e0e",
+    0.014
+   ],
+   "vfog": [
+    "#562a2a",
+    0.016
+   ],
+   "fill": [
+    "#d89a8a",
+    0.5,
+    7.5
+   ],
+   "lights": {
+    "torches": [
+     "#ff9050",
+     1.8,
+     5.0
+    ],
+    "candles": [
+     "#ffc080",
+     1.2,
+     4.0
+    ],
+    "braziers": [
+     "#ff5a3a",
+     2.4,
+     7.0
+    ]
+   },
+   "tints": {
+    "dcobble": [
+     "#7a6662",
+     "#705c58",
+     "#66524e",
+     "#84706c",
+     "#8e7a76"
+    ],
+    "sashlar": [
+     "#7a6662",
+     "#705c58",
+     "#66524e",
+     "#84706c",
+     "#8e7a76"
+    ],
+    "sbrick": [
+     "#7a6662",
+     "#705c58",
+     "#66524e",
+     "#84706c",
+     "#8e7a76"
+    ],
+    "dplaster": [
+     "#7a6662",
+     "#705c58",
+     "#66524e",
+     "#84706c",
+     "#8e7a76"
+    ]
+   },
+   "air": [
+    "mote",
+    "#ffb0a0",
+    80
+   ],
+   "flame": "#ff6a4a",
+   "line": "Another god in the dark"
+  },
+  "siege_tunnel": {
+   "ambient": [
+    "#4a4234",
+    0.45
+   ],
+   "fog": [
+    "#16120c",
+    0.014
+   ],
+   "vfog": [
+    "#4a3e2c",
+    0.014
+   ],
+   "fill": [
+    "#c8a87c",
+    0.5,
+    7.5
+   ],
+   "lights": {
+    "torches": [
+     "#ffa058",
+     1.8,
+     5.0
+    ],
+    "braziers": [
+     "#ff9448",
+     2.2,
+     6.5
+    ]
+   },
+   "air": [
+    "dust",
+    "#c8b08c",
+    120
+   ],
+   "water": "#4a4030",
+   "line": "Both sides are still down there"
+  },
+  "vault_library": {
+   "ambient": [
+    "#4a4436",
+    0.5
+   ],
+   "fog": [
+    "#16130c",
+    0.01
+   ],
+   "vfog": [
+    "#4a4030",
+    0.01
+   ],
+   "fill": [
+    "#e0cc98",
+    0.55,
+    8.0
+   ],
+   "lights": {
+    "torches": [
+     "#ffc080",
+     1.5,
+     5.0
+    ],
+    "lamps": [
+     "#a8e0a0",
+     1.8,
+     6.5
+    ],
+    "candles": [
+     "#ffe0a8",
+     1.1,
+     4.0
+    ],
+    "crystal": [
+     "#b0a8ff",
+     1.8,
+     6.5
+    ]
+   },
+   "tints": {
+    "dcobble": [
+     "#867c68",
+     "#7c725e",
+     "#726854",
+     "#908672",
+     "#9a907c"
+    ],
+    "sashlar": [
+     "#867c68",
+     "#7c725e",
+     "#726854",
+     "#908672",
+     "#9a907c"
+    ],
+    "sbrick": [
+     "#867c68",
+     "#7c725e",
+     "#726854",
+     "#908672",
+     "#9a907c"
+    ],
+    "dplaster": [
+     "#867c68",
+     "#7c725e",
+     "#726854",
+     "#908672",
+     "#9a907c"
+    ]
+   },
+   "air": [
+    "mote",
+    "#f0e0b0",
+    90
+   ],
+   "line": "Quiet, and the first rule is about fire"
   }
  }
 }

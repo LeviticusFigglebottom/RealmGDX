@@ -110,6 +110,9 @@ func _run() -> void:
 	s.hub_cc.advance_ticks(90)
 	_ok("a deposit at a counting house (Council page)", deposited)
 
+	# The save reconciles every purse mirror first (player_save.pre_save): the deposit above changed the Council's
+	# copy, and the Crime page's copy follows at that reconcile. Take "before" from the same reconciled state.
+	s.reconcile_purses()
 	var before := _state(s)
 	var t0 := Time.get_ticks_usec()
 	var cap := ValleyPeopleSave.capture_people(dl)

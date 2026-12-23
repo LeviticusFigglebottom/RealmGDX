@@ -1,0 +1,131 @@
+{
+  "schema": "realm-valley-weave/1",
+  "id": "valley_weave",
+  "version": 1,
+  "doc": "Lane N weave (docs/cloud/n/reach/weave.md): where the lane's parts answer each other and the living world. The family lives in the player's finished homestead; residents near the player remark once a day per kind on the player's livelihoods (a catch, a harvest, a hunt, a glut at the market, a boat, war gear for the horse, the shop); hard work on the land and rowing count as exertion for player.needs = full. Words the player reads and the bounds; theme words live here, not in code.",
+  "home": {
+    "lot_prefix": "homestead_",
+    "seat_side_m": 1.5,
+    "doc": "The finished house becomes a home lot the residents' routines can walk to (BelorgardPlaces.homes); the spouse and children live there instead of the Flagon."
+  },
+  "remark": {
+    "reach_m": 6.0,
+    "every_s": 20.0,
+    "max_per_day": 6,
+    "fresh_days": 1,
+    "order": ["catch", "harvest", "hunt", "glut", "shop", "boat", "gear"],
+    "standing": ["shop", "boat", "gear"],
+    "doc": "A resident out and about within reach_m of the player says one line about the first kind in order that is due: an event kind (catch, harvest, hunt, glut) for fresh_days after it happened, a standing kind (shop, boat, gear) while the player has it. Each kind at most once a day per player, at most max_per_day lines a day, and every_s seconds between lines."
+  },
+  "work": {
+    "exertion": 2.0,
+    "row_exertion": 1.8,
+    "kinds": {
+      "till": ["field", "till_min"],
+      "harvest": ["field", "harvest_min"],
+      "dig": ["quarry", "dig_min"],
+      "hunt": ["hunt", "hunt_min"]
+    },
+    "doc": "Land work that tires the body (till, harvest, dig, hunt) counts as this exertion for the game minutes it took (the land's own minutes for it, data/ai/land.json); pulling the oars counts as row_exertion while the rower moves."
+  },
+  "words": {
+    "house_label": "your {plan}",
+    "moved_in_toast": "{spouse} carries the last bundle in. Your family lives in {house} now.",
+    "moved_in_notice": "{player} and {spouse} have made their home in {house} south of Belorgard.",
+    "child_home_notice": "A child, {child}, is born to {player} and {spouse} in {house}.",
+    "door_spouse": "{spouse} meets you at the door.",
+    "door_children": "{children} run out to meet you."
+  },
+  "remarks": {
+    "catch": [
+      "Saw you at the race with your rod. Something biting?",
+      "Fresh fish today, I hear. You've the knack.",
+      "That's a fine catch you landed."
+    ],
+    "harvest": [
+      "Your strip came in well. Good soil, that.",
+      "Saw you bringing in the harvest. Hard work, but worth it.",
+      "A full basket from your own field. Well done."
+    ],
+    "hunt": [
+      "Venison on your back again? The wood's been kind.",
+      "A clean shot, they say. You've a steady hand."
+    ],
+    "glut": [
+      "The buyer says the market's swimming in your goods. Prices are down.",
+      "You've flooded the square. Cheap for us, less for you!"
+    ],
+    "shop": [
+      "Your counter's the talk of the lane.",
+      "I'll stop by your shop tomorrow."
+    ],
+    "boat": [
+      "A boat of your own! Take me out on the pond some day.",
+      "Saw your skiff at the jetty. She looks sound."
+    ],
+    "gear": [
+      "That's proper war gear on your horse. Expecting trouble?",
+      "A war saddle! You'll be riding with the patrol next."
+    ]
+  },
+  "rest": {
+    "doc": "Lane N time and sleep (QA audit 1 item 8; ValleyRest, docs/cloud/n/reach/fix_time.md): the wait key's card and the Flagon's question before a room. Beds are let from dusk to an hour before first light, so a night holds one sleep.",
+    "words": {
+      "wait_title": "Pass the time",
+      "wait_body": "You find somewhere to sit and let the time go by. Waiting is not sleeping: you will be as tired and hungry as the hours make you.",
+      "wait_hour": "Wait an hour",
+      "wait_midday": "Wait until midday ({until})",
+      "wait_dusk": "Wait until dusk ({until})",
+      "wait_dawn": "Wait until first light ({until})",
+      "wait_hour_inn": "Sit an hour in the common room",
+      "wait_dusk_inn": "Sit in the common room until dusk ({until})",
+      "waited": "You wait {h} h {m} min. It is {now}.",
+      "waited_h": "You wait {h} h. It is {now}.",
+      "no_wait_fight": "Not with a fight on your hands.",
+      "no_wait_below": "Down here there is no telling the hour. Get out first.",
+      "inn_title": "The Sunken Flagon",
+      "inn_night": "A room for the night is {rate} copper. You will sleep until first light ({wake}).",
+      "inn_sleep": "Take a room and sleep until {wake} ({rate} copper)",
+      "inn_short": "{purse} in your purse; a room is {rate}",
+      "inn_wanted": "The watch is asking after you: no room here until that's settled",
+      "inn_day": "The rooms are made up for the night and let from dusk ({from}). It is {now}. You can sit in the common room, or wait anywhere with the rest key.",
+      "fact_time": "Time",
+      "fact_purse": "Your purse",
+      "leave": "Not now"
+    }
+  },
+  "band": {
+    "doc": "Lane N review (INBOX_Z 03:00 ET; ValleyBandView, docs/cloud/n/reach/review_band.md): the companions' panel in words, shown when it matters (a change, a fight, an order key), and where followers stand. Counts: 'count' up to twelve, then the number.",
+    "show_s": 6.0,
+    "hurt_frac": 0.45,
+    "count": ["Nobody", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"],
+    "words": {
+      "with_you": "{count} with you",
+      "order_follow": "following",
+      "order_hold": "holding where you left them",
+      "order_charge": "charging",
+      "order_fall_back": "falling back to you",
+      "morale_steady": "in good heart",
+      "morale_shaken": "shaken",
+      "morale_wavering": "wavering",
+      "morale_routed": "running for their lives",
+      "line": "{with}, {order}; {morale}.",
+      "down": "{name} is down.",
+      "two_down": "{a} and {b} are down.",
+      "many_down": "{n} of them are down.",
+      "hurt": "{name} is hurt.",
+      "owed": "They are owed {due|money}.",
+      "wages": "Their wages are {wage|money} a day.",
+      "contract": "Sworn to you with {company} until day {day}."
+    },
+    "place": {
+      "doc": "Follow: members stand behind and to the side, side_m or more out from the hero's line, never in it. When the hero has stood still still_s with a prompt offered, or a card is open, the band turns its places to the one met: back_m behind the hero, aside_m and more to either side, each place kept clear_m off the lines camera -> the one met and hero -> the one met.",
+      "side_m": 1.6,
+      "still_s": 0.4,
+      "still_speed": 0.6,
+      "back_m": 1.4,
+      "aside_m": 2.6,
+      "clear_m": 1.4
+    }
+  }
+}

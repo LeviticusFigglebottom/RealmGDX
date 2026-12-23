@@ -1,0 +1,6371 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "ruin_hideout",
+ "programme": {
+  "built_for": "a border keep's garrison round its yard; fallen to ruin, it is now an outlaw band's hold",
+  "rooms": [
+   {
+    "purpose": "broken_gate",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "watch_post",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "gate_winch",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "kennels",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "cellar_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "yard",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "hall"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "barracks",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "mess",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "kitchen",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "storeroom",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "well_house",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "armoury",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "collapsed_wing",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "lieutenant_quarters",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "feast_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "cells",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "ransom_cell",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "loot_pile",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "smugglers_tunnel",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "undercroft_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "chieftain_hall",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "kitchen",
+    "mess"
+   ],
+   [
+    "kitchen",
+    "storeroom"
+   ],
+   [
+    "kitchen",
+    "well_house"
+   ],
+   [
+    "armoury",
+    "barracks"
+   ],
+   [
+    "watch_post",
+    "broken_gate"
+   ],
+   [
+    "gate_winch",
+    "broken_gate"
+   ],
+   [
+    "kennels",
+    "yard"
+   ],
+   [
+    "feast_hall",
+    "kitchen"
+   ],
+   [
+    "lieutenant_quarters",
+    "chieftain_hall"
+   ]
+  ],
+  "far": [
+   [
+    "cells",
+    "broken_gate"
+   ],
+   [
+    "ransom_cell",
+    "broken_gate"
+   ],
+   [
+    "smugglers_tunnel",
+    "broken_gate"
+   ],
+   [
+    "chieftain_hall",
+    "broken_gate"
+   ],
+   [
+    "loot_pile",
+    "broken_gate"
+   ],
+   [
+    "kennels",
+    "kitchen"
+   ]
+  ],
+  "reuse": {
+   "bandits": {
+    "mess": "drinking_hall",
+    "cells": "ransom_pens",
+    "armoury": "loot_store",
+    "barracks": "bunk_room"
+   },
+   "cult": {
+    "feast_hall": "rite_hall",
+    "cells": "sacrifice_pens",
+    "chieftain_hall": "altar_of_the_rite"
+   },
+   "goblins": {
+    "kennels": "wolf_pens",
+    "barracks": "warren",
+    "storeroom": "hoard"
+   }
+  }
+ },
+ "props": {
+  "feed_trough": {
+   "size": [
+    2.0,
+    0.6,
+    0.7
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "straw_pile": {
+   "size": [
+    1.6,
+    1.2,
+    0.4
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "blueprints": [
+  {
+   "id": "ruin_broken_gate",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "broken_gate"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "palisade"
+    },
+    {
+     "at": [
+      0.0,
+      0.72
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "palisade"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "palisade"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "campfire"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.15,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "daylight",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.95,
+      0.25
+     ],
+     "kind": "campfire",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.15,
+      0.97
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.35
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.72
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.2
+     ],
+     "kind": "behind_rubble"
+    },
+    {
+     "at": [
+      0.92,
+      0.6
+     ],
+     "kind": "behind_palisade"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.85,
+      0.08
+     ],
+     "kind": "weapon_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "kind": "old_arms"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.85
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "palisaded",
+     "weight": 3
+    },
+    {
+     "id": "open_breach",
+     "weight": 1,
+     "remove": [
+      "palisade"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "The gatehouse of the old keep, its gate long gone: the breach stopped with a palisade; fallen masonry and a guard fire by the wall once the gatehouse is wide."
+  },
+  {
+   "id": "ruin_yard",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "yard"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.8,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.15,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "training_dummy"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "target_butt"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "well"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stocks"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "campfire"
+    },
+    {
+     "at": [
+      0.0,
+      0.9
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      1.0,
+      0.95
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "daylight",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.03,
+      0.55
+     ],
+     "kind": "campfire",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.15
+     ],
+     [
+      1.0,
+      0.8
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.03
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.03,
+      0.75
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ],
+    [
+     0.5,
+     0.15
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.05,
+      0.05
+     ],
+     "kind": "corner"
+    },
+    {
+     "at": [
+      0.95,
+      0.95
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.85,
+      0.25
+     ],
+     "kind": "cage"
+    },
+    {
+     "at": [
+      0.06,
+      0.9
+     ],
+     "kind": "cart"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.3
+     ],
+     "kind": "well_rope"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.5,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.5,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.5,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "camp",
+     "weight": 3
+    },
+    {
+     "id": "drill_yard",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "weapon_rack"
+      },
+      {
+       "at": [
+        0.92,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "training_dummy"
+      }
+     ]
+    },
+    {
+     "id": "overgrown",
+     "weight": 1,
+     "remove": [
+      "cage"
+     ],
+     "add": [
+      {
+       "at": [
+        0.85,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "root_mass"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "The keep's yard, open to the sky: the stocks for whoever crossed the chief, targets for practice; a well, a cage and a fire once the yard is wide."
+  },
+  {
+   "id": "ruin_barracks",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "barracks"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.15
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.06,
+      0.85
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.3
+     ],
+     "kind": "behind_bunk"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.08
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.12,
+      0.15
+     ],
+     "kind": "under_bunk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "kind": "carved_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "straw_pile"
+       }
+      ],
+      "remove": [
+       "bunk"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "bunks",
+     "weight": 2
+    },
+    {
+     "id": "bedrolls",
+     "weight": 1,
+     "remove": [
+      "bunk"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "repeat": {
+        "along": "v",
+        "n": [
+         3,
+         4
+        ],
+        "span": 0.6
+       },
+       "prop": "bedroll"
+      },
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "repeat": {
+        "along": "v",
+        "n": [
+         3,
+         4
+        ],
+        "span": 0.6
+       },
+       "prop": "bedroll"
+      }
+     ]
+    }
+   ],
+   "doc": "The garrison's barracks, slept in again: bunks down the long walls (both, once the room is wide), the arms rack at the end, a chest of someone's winnings."
+  },
+  {
+   "id": "ruin_mess",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "mess"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.9,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "long_table"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "long_table"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.03,
+      0.15
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.25,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "table"
+    },
+    {
+     "at": [
+      0.95,
+      0.15
+     ],
+     "kind": "barrel"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.75,
+      0.05
+     ],
+     "kind": "knife_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.62
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.62
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         1.0,
+         0.62
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.62
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "overturned",
+     "weight": 1,
+     "remove": [
+      "long_table"
+     ],
+     "add": [
+      {
+       "at": [
+        0.17,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "table"
+      },
+      {
+       "at": [
+        0.8,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The garrison mess: benches down the sides, trestles along the far wall and a barrel of whatever the bandits drink once the room is wide."
+  },
+  {
+   "id": "ruin_feast_hall",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "feast_hall"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.15,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "throne"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "long_table"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "long_table"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 11.0,
+     "prop": "hearth"
+    },
+    {
+     "at": [
+      0.8,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 11.0,
+     "prop": "barrel_rack"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.3,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.7,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.2,
+      0.97
+     ],
+     "kind": "hearth",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.04
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.2
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.04,
+      0.8
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.25
+    ],
+    [
+     0.3,
+     0.55
+    ],
+    [
+     0.7,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "behind_banner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "throne"
+    },
+    {
+     "at": [
+      0.8,
+      0.9
+     ],
+     "kind": "barrel_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "kind": "old_arms_under_paint"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.83,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.83,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.83,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner",
+       "long_table"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.83,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "feast",
+     "weight": 2
+    },
+    {
+     "id": "aftermath",
+     "weight": 1,
+     "remove": [
+      "barrel_rack"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      },
+      {
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "barrel"
+      }
+     ]
+    }
+   ],
+   "doc": "The old lord's hall turned feasting hall: benches down the walls and the middle cleared for the fights; the stolen chair on the dais, the tables, hearth and barrels once the hall is wide."
+  },
+  {
+   "id": "ruin_kitchen",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "kitchen"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.85,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "hearth"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "cauldron"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "oven"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "butcher_block"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "meat_hooks"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 11.0,
+     "prop": "sack_pile"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.8,
+      0.04
+     ],
+     "kind": "cauldron_fire",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "hearth",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.1
+     ],
+     "kind": "cauldron"
+    },
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "block"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "kind": "flue_draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.65
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.65
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.65
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.65
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "well_stocked",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.15
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "barrel"
+      },
+      {
+       "at": [
+        0.0,
+        0.45
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "crate"
+      }
+     ]
+    }
+   ],
+   "doc": "The keep's kitchen, by the mess and the stores: a cauldron, a block and the hooks over it; the hearth, the bread oven and the stores once the kitchen is wide."
+  },
+  {
+   "id": "ruin_armoury",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "armoury"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "anvil"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "workbench"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "lantern_hung",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.1
+     ],
+     "kind": "behind_stand"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.08
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.06,
+      0.3
+     ],
+     "kind": "weapon_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "kind": "maker_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "armour_stand"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "stocked",
+     "weight": 2
+    },
+    {
+     "id": "stripped",
+     "weight": 1,
+     "remove": [
+      "armour_stand"
+     ],
+     "add": [
+      {
+       "at": [
+        0.15,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "crate"
+      }
+     ]
+    }
+   ],
+   "doc": "The armoury near the barracks: racks of spears and bows, the keep's old mail on a stand (a row of them once the room is wide), a bench for mending."
+  },
+  {
+   "id": "ruin_storeroom",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "storeroom",
+    "loot_pile"
+   ],
+   "roles": [
+    "room",
+    "reward"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "crate"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.65,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.15
+     ],
+     "kind": "behind_crates"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.15,
+      0.1
+     ],
+     "kind": "crate"
+    },
+    {
+     "at": [
+      0.08,
+      0.8
+     ],
+     "kind": "sack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "merchant_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.2,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "stores",
+     "weight": 2
+    },
+    {
+     "id": "loot_heaped",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "chest"
+      },
+      {
+       "at": [
+        1.0,
+        0.85
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "loot_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The stores by the kitchen: crates stacked high, sacks of grain, a barrel rack once the room is wide; where the band heaps what it takes."
+  },
+  {
+   "id": "ruin_kennels",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "kennels"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "feed_trough"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bones_named"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "meat_hooks"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "straw_pile"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.97
+     ],
+     "kind": "lantern_by_door",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.1
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.05,
+      0.25
+     ],
+     "kind": "pen_door"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "kind": "bones"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.8
+     ],
+     "kind": "claw_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "stable",
+     "weight": 1,
+     "remove": [
+      "cage"
+     ],
+     "add": [
+      {
+       "at": [
+        0.15,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "feed_trough"
+      },
+      {
+       "at": "wall",
+       "prop": "straw_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The kennels off the yard: barred pens along the walls, a trough, the bones thrown in at feeding; dog cages in the corners once the room is wide."
+  },
+  {
+   "id": "ruin_watch_post",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "watch_post",
+    "gate_winch"
+   ],
+   "roles": [
+    "room",
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.55,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "facing": "n",
+     "prop": "murder_hole"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "barrel"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.97,
+      0.7
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.82,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.05,
+      0.3
+     ],
+     "kind": "ladder_top"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.7,
+      0.1
+     ],
+     "kind": "lever_ledge"
+    },
+    {
+     "at": [
+      0.94,
+      0.3
+     ],
+     "kind": "weapon_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "chain_wear"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.5
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "lookout",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "table"
+      },
+      {
+       "at": [
+        0.35,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "chair"
+      }
+     ]
+    }
+   ],
+   "doc": "The watch room over the gate: the winch that raised the portcullis (its counterweight once the room is wide), a murder hole in the floor, crossbows racked by the ladder up."
+  },
+  {
+   "id": "ruin_cells",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "cells"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       2
+      ],
+      "span": 0.6
+     },
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       2
+      ],
+      "span": 0.6
+     },
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stocks"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 11.0,
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.8,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "in_cell"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.85
+     ],
+     "kind": "jailer_desk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "scratched_days"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.8,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.8,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "occupied",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "bones_named"
+      },
+      {
+       "at": "wall",
+       "prop": "straw_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The cells, as far from the gate as the keep allows: barred cells down both walls, chains, the stocks, the jailer's desk by the door once the room is wide."
+  },
+  {
+   "id": "ruin_ransom_cell",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "ransom_cell"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.12,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.78,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "stocks"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 11.0,
+     "prop": "table"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "campfire"
+    },
+    {
+     "at": [
+      0.55,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.04,
+      0.4
+     ],
+     "kind": "campfire",
+     "h": 0.5
+    },
+    {
+     "at": [
+      0.55,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.78,
+      0.04
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.15,
+      0.06
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.92,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.08
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.9,
+      0.6
+     ],
+     "kind": "stall"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.2,
+      0.92
+     ],
+     "kind": "ransom_letter"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.45,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.45,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "noble_guest",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "e",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "bed"
+      },
+      {
+       "at": "wall",
+       "prop": "tapestry"
+      }
+     ]
+    }
+   ],
+   "doc": "Where the band keeps the people worth a ransom: barred stalls, the stocks, a chest of their goods; cages round a guard fire and the letters on the table once the room is wide."
+  },
+  {
+   "id": "ruin_collapsed_wing",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "collapsed_wing"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     12
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.8,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "rubble_heap"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "collapsed_beam"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "root_mass"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "rubble"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.2
+     ],
+     "kind": "sky_through_roof",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.45,
+     0.8
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.85
+     ],
+     "kind": "behind_beam"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "under_rubble"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "kind": "draught"
+    }
+   ],
+   "change": {
+    "age": {
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "offering_bowl"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "burnt",
+     "weight": 1,
+     "remove": [
+      "root_mass"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "A wing of the keep that fell in: heaped masonry, a roof beam across the floor, roots and daylight through the gap."
+  },
+  {
+   "id": "ruin_lieutenant_quarters",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "lieutenant_quarters"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "bed"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.78,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chair"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "map_table"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "tapestry"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.03
+     ],
+     "kind": "candles",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.15
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.45,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.9
+     ],
+     "kind": "behind_door"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.78,
+      0.08
+     ],
+     "kind": "desk"
+    },
+    {
+     "at": [
+      0.08,
+      0.8
+     ],
+     "kind": "chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.78,
+      0.05
+     ],
+     "kind": "orders"
+    },
+    {
+     "at": [
+      0.92,
+      0.4
+     ],
+     "kind": "map"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "hoarder",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "loot_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The lieutenant's room, the old steward's chamber: a real bed, a desk with the chief's orders, the map of the roads they rob on its table once the room is wide."
+  },
+  {
+   "id": "ruin_chieftain_hall",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "chieftain_hall"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "throne"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.0,
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.0,
+     "prop": "loot_pile"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 14.5,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.85,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 14.0,
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.06,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.94,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.06,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 14.5,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.94,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 14.5,
+     "prop": "pillar"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.35,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.65,
+      0.03
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.04
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.55
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.96,
+      0.55
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.08
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.94,
+      0.08
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.1
+     ],
+     "kind": "loot_pile"
+    },
+    {
+     "at": [
+      0.85,
+      0.94
+     ],
+     "kind": "chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "old_arms_under_paint"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 14.5,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.3,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 14.5,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "loot_pile"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         1.0
+        ],
+        "facing": "n",
+        "anchor": "wall:s",
+        "min_side": 14.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "pillared",
+     "weight": 2
+    },
+    {
+     "id": "open",
+     "weight": 1,
+     "remove": [
+      "pillar"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.82
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "palisade"
+      }
+     ]
+    }
+   ],
+   "doc": "The chief's hall in the old keep's great room: the dais between braziers under the band's colours, pillars at the corners; the chief's chair, the best of the loot, a cage and a chest once the hall is wide."
+  },
+  {
+   "id": "ruin_cellar_stair",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "cellar_stair",
+    "undercroft_stair"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.6,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      1.0,
+      0.72
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.05
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.98,
+      0.05
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.6,
+      1.0
+     ],
+     [
+      0.6,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.6,
+     0.85
+    ],
+    [
+     0.6,
+     0.2
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.05
+     ],
+     "kind": "stair_head"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.4
+     ],
+     "kind": "barrel"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "offering_bowl"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "cobwebbed",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "web_mass"
+      }
+     ]
+    }
+   ],
+   "doc": "The stair between the keep and its cellars, barrels pushed against the wall where the steps come down."
+  },
+  {
+   "id": "ruin_smugglers_tunnel",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "smugglers_tunnel"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     9
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     3,
+     4
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.7,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.95,
+      0.7
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.55,
+      1.0
+     ],
+     [
+      0.55,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.55,
+     0.85
+    ],
+    [
+     0.55,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.15
+     ],
+     "kind": "dark_end"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.12,
+      0.2
+     ],
+     "kind": "crate"
+    },
+    {
+     "at": [
+      0.15,
+      0.5
+     ],
+     "kind": "sack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "hollow_wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "offering_bowl"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "abandoned",
+     "weight": 1,
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "A tunnel the keep's last steward dug to the river, found again by the band: contraband stacked along it, a ladder to a hatch."
+  },
+  {
+   "id": "ruin_well_house",
+   "kinds": [
+    "ruin_hideout"
+   ],
+   "purposes": [
+    "well_house"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.15,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "well"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "basin"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      1.0,
+      0.72
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.77,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "feed_trough"
+    },
+    {
+     "at": [
+      1.0,
+      0.88
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.97,
+      0.88
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.77,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.18,
+      0.12
+     ],
+     "kind": "well_bucket"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.18,
+      0.05
+     ],
+     "kind": "rope_down_the_well"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "tapestry",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "bedroll",
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry",
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.8
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "facing": "n",
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.0,
+         0.8
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "idol"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.8
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "sack_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "fouled",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      },
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "bone_pile"
+      }
+     ],
+     "remove": [
+      "barrel"
+     ]
+    }
+   ],
+   "doc": "The keep's well house, the water that made a siege bearable: a trough, barrels being filled, the well head in its corner once the house is wide."
+  }
+ ]
+}

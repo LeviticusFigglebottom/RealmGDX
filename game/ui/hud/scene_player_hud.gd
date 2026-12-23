@@ -204,7 +204,8 @@ func set_loadout(lo: WeaponLoadoutController, keys: bool) -> void:
 func set_prompt(pairs: Array) -> void:
 	if _prompt == null:
 		return
-	var sig := ""
+	_prompt_pairs = pairs.duplicate()
+	var sig := str(KeyCapT.glyph_stamp()) + "#"   # pad <-> keys redraws the caps
 	for p: Array in pairs:
 		sig += String(p[0]) + ":" + String(p[1]) + "|"
 	if sig != _prompt_sig:
@@ -268,7 +269,12 @@ func set_crosshair_wanted(on: bool) -> void:
 
 
 ## The prompt and crosshair step aside while the game is paused (the scene's own process stops then).
+var _prompt_pairs: Array = []
+
+
 func _process(_dt: float) -> void:
+	if not _prompt_pairs.is_empty() and not _prompt_sig.begins_with(str(KeyCapT.glyph_stamp()) + "#"):
+		set_prompt(_prompt_pairs)
 	var p := get_tree().paused
 	if p != _was_paused:
 		_was_paused = p

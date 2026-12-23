@@ -49,6 +49,7 @@ var swing_id := 0             # +1 per swing: hit de-duplication key
 var hitstop := 0.0            # freeze-frames after a hit lands (seconds left)
 var state_t := 0.0            # real seconds in the current state
 var block_stun := 0.0
+var drop_guard := false        # the guard was let go while a blow still held it up: it comes down when that is over
 var speed := 1.0              # attack speed (stance attack_speed x weapon speed); divides clip time
 var stagger_len := 0.85       # how long the current stagger lasts (guard break 0.9, recoil 0.45, ...)
 var next_windup := 1.0        # one-shot windup multiplier for the next attack (guard stance counter: 0.6)
@@ -56,6 +57,9 @@ var _queued: Array = []       # [dir, heavy] started during a combo window
 var tuning: Dictionary = {}   # CombatProfiles.resolve() table in use; empty = clip timings (legacy)
 var tuning_key := ""          # "archetype|profile" of the table in use or pending
 var tuning_shared: Dictionary = {}   # profiles.json shared.<profile> (dodge cooldown and stamina, shove, swap)
+## B2 skills (cloud X): how much faster than the table this body draws a bow (WeaponSkills.felt_combat_mods draw_mult,
+## 1.0..1.6; the host sets it for its own player only).
+var draw_speed_mult := 1.0
 var is_npc := false           # NPC actors: third-person table and the telegraph floor
 var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
 var patient := false          # the wind-up is held as long as the button is down (a throw being aimed)
@@ -139,7 +143,7 @@ func is_ranged_draw() -> bool:
 func draw_amount() -> float:
 	if not is_ranged_draw():
 		return 0.0
-	return clampf(hold / maxf(float(tuning["draw_full_f"]) * FRAME, 0.05), 0.0, 1.0)
+	return clampf(hold * draw_speed_mult / maxf(float(tuning["draw_full_f"]) * FRAME, 0.05), 0.0, 1.0)
 
 
 ## The table's [windup, active, recovery] frames for the swing in progress ({} with no table).
@@ -275,6 +279,7 @@ func feint() -> bool:
 
 
 func set_block(on: bool) -> void:
+	drop_guard = not on and state == State.BLOCK and block_stun > 0.0
 	if on and (state == State.IDLE or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"block"))):
 		_end_clip()
 		_enter(State.BLOCK)
@@ -415,6 +420,10 @@ func tick(dt: float) -> void:
 		return
 	state_t += dt
 	block_stun = maxf(0.0, block_stun - dt)
+	if drop_guard and block_stun <= 0.0:
+		drop_guard = false
+		if state == State.BLOCK:
+			_enter(State.IDLE)
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	if charging:
 		hold += dt

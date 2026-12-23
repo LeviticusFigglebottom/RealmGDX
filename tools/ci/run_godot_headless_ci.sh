@@ -22,6 +22,7 @@
 #   --timeout SECONDS    per-test hang guard (default 900)
 #   --logs DIR           keep each test's output in DIR/<name>.log (default: a fresh mktemp dir)
 #   -q|--quiet           do not stream test output; print the tail of the log only on failure
+#   --allow-script-errors  do not fail a Godot suite that exits 0 but printed "SCRIPT ERROR" (default: it fails)
 #
 # User data (user://): Godot's ~/.local/share/godot/app_userdata/<project> is shared by every checkout on
 # the machine, so concurrent runs collided (saves, prefs, caches). When XDG_DATA_HOME is unset, each run
@@ -42,6 +43,7 @@ LIST=0
 QUIET=0
 TIMEOUT=900
 LOGS=""
+ALLOW_SE=0
 ONLY=()
 
 while [ $# -gt 0 ]; do
@@ -56,7 +58,8 @@ while [ $# -gt 0 ]; do
     --timeout) TIMEOUT="$2"; shift 2 ;;
     --logs) LOGS="$2"; shift 2 ;;
     -q|--quiet) QUIET=1; shift ;;
-    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
+    --allow-script-errors) ALLOW_SE=1; shift ;;
+    -h|--help) sed -n '2,33p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1 (see --help)" >&2; exit 2 ;;
   esac
 done
@@ -184,6 +187,12 @@ for i in "${!NAMES[@]}"; do
   secs=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b-a}')
   if [ $rc -eq 0 ]; then st=PASS; else st=FAIL; failed=$((failed + 1)); fi
   [ $rc -eq 124 ] && st="FAIL (timeout ${TIMEOUT}s)"
+  # Invariant (PC_HANDOFF section 6): 0 SCRIPT ERROR. A suite that exits 0 but printed runtime script errors did not
+  # run what it claims (cloud T found 13 hidden in a green test); it fails unless --allow-script-errors.
+  if [ $rc -eq 0 ] && [ "$kind" != py ] && [ $ALLOW_SE = 0 ]; then
+    se=$(grep -c "^SCRIPT ERROR" "$log" 2>/dev/null); se=${se:-0}
+    if [ "$se" -gt 0 ]; then st="FAIL ($se SCRIPT ERROR)"; rc=99; failed=$((failed + 1)); grep -m3 -A1 "^SCRIPT ERROR" "$log" | sed 's/^/   | /'; fi
+  fi
   R_STATUS[$i]="$st"; R_RC[$i]=$rc; R_SECS[$i]=$secs
   echo "-- $st: $name (exit $rc, ${secs}s)"
   if [ "$st" != PASS ] && [ $QUIET = 1 ]; then tail -25 "$log" | sed 's/^/   | /'; fi

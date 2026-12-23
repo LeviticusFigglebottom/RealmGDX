@@ -1,0 +1,26 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Spear",
+    "doc": "The long spear and the hafted point: reach, and the hunters standing together.",
+    "work": "spear work"
+  },
+  "perks": {
+    "polearm_4b": {
+      "name": "Spear Drill"
+    },
+    "polearm_8a": {
+      "name": "Hedge of Spears"
+    },
+    "polearm_9b": {
+      "name": "Spear's Hook"
+    },
+    "polearm_9a": {
+      "name": "Flint Point"
+    },
+    "polearm_10b": {
+      "name": "Wall of Hunters"
+    }
+  }
+}

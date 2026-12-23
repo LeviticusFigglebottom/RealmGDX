@@ -951,3 +951,27 @@ func from_dict(snap: Variant) -> Dictionary:
 	_next_action_seq = int(p_nseq["value"])
 	_slots = new_slots
 	return {"ok": true}
+
+
+# ==============================================================================
+# Lane N water: the walked valley's hook (ValleySaddle)
+# ==============================================================================
+
+## Sets the active mount's speed and gait from a body that moves itself (the valley's HorseBody), so the swing and
+## lance rules read the speed she is really going. Speed is clamped to 0..MAX_MOUNT_SPEED_MPS; a lance stays couched
+## only at MIN_COUCH_SPEED_MPS or more.
+func sync_mount_motion(slot: int, speed_mps: float, gait: String = "") -> Dictionary:
+	if not _slots.has(slot):
+		return {"ok": false, "error": "unregistered_slot"}
+	var st: Dictionary = _slots[slot]
+	if not bool(st["mounted"]):
+		return {"ok": false, "error": "rider_not_mounted"}
+	if not is_valid_finite(speed_mps):
+		return {"ok": false, "error": "invalid_speed"}
+	var m: Dictionary = (st["mounts"] as Dictionary)[int(st["active_mount_id"])]
+	m["speed_mps"] = snappedf(clampf(speed_mps, 0.0, MAX_MOUNT_SPEED_MPS), 0.01)
+	if GAIT_SPEED_FRAC.has(gait):
+		m["gait"] = gait
+	if float(m["speed_mps"]) < MIN_COUCH_SPEED_MPS:
+		m["lance_couched"] = false
+	return {"ok": true, "speed_mps": float(m["speed_mps"])}

@@ -7,12 +7,12 @@
     {
       "id": "A1",
       "ok": true,
-      "msg": "zero-core-fork: 4 core files, 109 theme nouns -> 0 hits, 0 pack-import hits "
+      "msg": "zero-core-fork: 4 core files, 110 theme nouns -> 0 hits, 0 pack-import hits "
     },
     {
       "id": "A2",
       "ok": true,
-      "msg": "hygiene across 9 scripts in game/themes/**: 0 raw RNG, 0 raw keys/mouse, 0 forbidden serialization (hits=[])"
+      "msg": "hygiene across 20 scripts in game/themes/**: 0 raw RNG, 0 raw keys/mouse, 0 forbidden serialization (hits=[])"
     },
     {
       "id": "B1",
@@ -32,7 +32,7 @@
     {
       "id": "C2",
       "ok": true,
-      "msg": "identical Chronicle price vector under fantasy (coin) & prehistoric (barter, minted=0); Chronicle hash untouched 0xce85d0ceb3358e06"
+      "msg": "identical Chronicle price vector under fantasy (coin) & prehistoric (barter, minted=0); Chronicle hash untouched 0x63018c3acfbff0fe"
     },
     {
       "id": "C3",
@@ -52,7 +52,7 @@
     {
       "id": "D1",
       "ok": true,
-      "msg": "core=4 neutral ops; fantasy +2, prehistoric +6 (rib_arch, hearth_stones, flint_knap_pit, ...) -> total 12 ops"
+      "msg": "core=4 neutral ops; fantasy +2, prehistoric +6 script + 1 data op (rib_arch, ..., post_ring) -> total 13 ops"
     },
     {
       "id": "D2",
@@ -92,22 +92,22 @@
     {
       "id": "D3",
       "ok": true,
-      "msg": "unload prehistoric removed 6 ops; mammoth_bone_lodge fails 'unknown_op:bone_lodge'; fantasy 3/3 hashes bit-identical"
+      "msg": "unload prehistoric removed 7 ops; mammoth_bone_lodge fails 'unknown_op:bone_lodge'; fantasy 3/3 hashes bit-identical"
     },
     {
       "id": "F1",
       "ok": true,
-      "msg": "mammoth_bone_lodge RigActor walk ((3.78,0.97,6.16) -> (3.78,0.95,4.47)): arrived=true, dist=1.69m, falls=0, ground_steps=0, air_steps=0"
+      "msg": "mammoth_bone_lodge RigActor walk ((3.78,0.97,6.16) -> (3.78,0.95,4.49)): arrived=true, dist=1.67m, falls=0, ground_steps=0, air_steps=0"
     },
     {
       "id": "F2",
       "ok": true,
-      "msg": "pit_dwelling RigActor walk ((3.78,0.97,6.03) -> (3.78,0.67,4.36)): arrived=true, dist=1.68m, falls=0, ground_steps=0, air_steps=0"
+      "msg": "pit_dwelling RigActor walk ((3.78,0.97,6.03) -> (3.78,0.66,4.37)): arrived=true, dist=1.66m, falls=0, ground_steps=0, air_steps=0"
     },
     {
       "id": "F3",
       "ok": true,
-      "msg": "totem_hearth_ring RigActor walk ((4.03,0.97,6.59) -> (4.03,0.95,4.99)): arrived=true, dist=1.60m, falls=0, ground_steps=0, air_steps=0"
+      "msg": "totem_hearth_ring RigActor walk ((4.03,0.97,6.59) -> (4.03,0.95,4.97)): arrived=true, dist=1.63m, falls=0, ground_steps=0, air_steps=0"
     },
     {
       "id": "G1",
@@ -132,7 +132,7 @@
     {
       "id": "H4",
       "ok": true,
-      "msg": "20 prehistoric lines: 0 fantasy hits, 0 unresolved tokens; negatives: fantasy=30 hits, planted=2 hits"
+      "msg": "20 prehistoric lines: 0 fantasy hits, 0 unresolved tokens; negatives: fantasy=27 hits, planted=2 hits"
     },
     {
       "id": "I1",

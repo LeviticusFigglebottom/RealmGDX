@@ -1,0 +1,7719 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "delve_hold",
+ "programme": {
+  "built_for": "a mountain clan's hold, hewn to live, work and rule under the rock",
+  "rooms": [
+   {
+    "purpose": "gatehall",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "guard_niche",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "entry",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "barracks",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "armoury",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "great_hall",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "hall"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "feast_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "kitchen",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "brewhall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "stores",
+    "count": [
+     1,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "cistern_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "well_room",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "forge",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "smithy",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "smelter",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "great_forge",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "ancestor_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "cells",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "thanes_hall",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "bridge_winch",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "chasm_bridge",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "vault_antechamber",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "hold_vault",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "runesmith_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "high_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "deep_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "throne_hall",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "kitchen",
+    "great_hall"
+   ],
+   [
+    "kitchen",
+    "stores"
+   ],
+   [
+    "brewhall",
+    "kitchen"
+   ],
+   [
+    "feast_hall",
+    "kitchen"
+   ],
+   [
+    "forge",
+    "smelter"
+   ],
+   [
+    "great_forge",
+    "smelter"
+   ],
+   [
+    "armoury",
+    "barracks"
+   ],
+   [
+    "barracks",
+    "gatehall"
+   ],
+   [
+    "guard_niche",
+    "gatehall"
+   ],
+   [
+    "bridge_winch",
+    "chasm_bridge"
+   ],
+   [
+    "vault_antechamber",
+    "hold_vault"
+   ],
+   [
+    "thanes_hall",
+    "throne_hall"
+   ],
+   [
+    "cistern_hall",
+    "kitchen"
+   ]
+  ],
+  "far": [
+   [
+    "cells",
+    "gatehall"
+   ],
+   [
+    "hold_vault",
+    "gatehall"
+   ],
+   [
+    "throne_hall",
+    "gatehall"
+   ],
+   [
+    "forge",
+    "stores"
+   ],
+   [
+    "cells",
+    "great_hall"
+   ]
+  ],
+  "reuse": {
+   "goblins": {
+    "great_hall": "war_camp",
+    "barracks": "warband_den",
+    "stores": "plunder_heap",
+    "kitchen": "cook_pit",
+    "throne_hall": "chieftains_seat"
+   },
+   "restless_dead": {
+    "ancestor_hall": "honour_watch",
+    "barracks": "dead_garrison",
+    "throne_hall": "dead_kings_court"
+   },
+   "beasts": {
+    "forge": "warm_den",
+    "cistern_hall": "watering_hole",
+    "great_hall": "hunting_ground"
+   },
+   "constructs": {
+    "great_forge": "foundry_of_guardians",
+    "bridge_winch": "warded_machine",
+    "hold_vault": "warded_vault"
+   }
+  }
+ },
+ "props": {
+  "rune_ward": {
+   "size": [
+    3.0,
+    3.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "doc": "a ring of runes cut in the floor that glows when a construct wakes"
+  },
+  "rune_door": {
+   "size": [
+    2.4,
+    0.4,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a sealed stone door carved with clan runes, set against a wall"
+  },
+  "furnace": {
+   "size": [
+    3.0,
+    2.4,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": true,
+   "climb": false,
+   "doc": "a smelting furnace with a hood and a tapping spout"
+  },
+  "ore_chute": {
+   "size": [
+    1.6,
+    1.0,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a timber chute that drops ore from the workings above"
+  },
+  "hearth_fire": {
+   "size": [
+    0.6,
+    0.6,
+    0.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "doc": "the embers in a hearth or forge mouth"
+  }
+ },
+ "blueprints": [
+  {
+   "id": "hold_gatehall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "gatehall"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.5,
+      0.75
+     ],
+     "prop": "murder_hole"
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "prop": "murder_hole"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.08,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.92,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.05,
+      0.5
+     ],
+     [
+      0.95,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.25,
+      0.05
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.75,
+      0.05
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.25
+    ],
+    [
+     0.2,
+     0.5
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.08
+     ],
+     "kind": "behind_statue"
+    },
+    {
+     "at": [
+      0.5,
+      0.65
+     ],
+     "kind": "murder_hole"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.05,
+      0.35
+     ],
+     "kind": "weapon_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "clan_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner",
+      "brazier"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.18,
+         0.88
+        ],
+        "min_side": 11.0,
+        "prop": "palisade"
+       },
+       {
+        "at": [
+         0.88,
+         0.12
+        ],
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "pillared",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.62
+       ],
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        1.0,
+        0.62
+       ],
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "pillar"
+      }
+     ]
+    },
+    {
+     "id": "killing_floor",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.3,
+        0.65
+       ],
+       "prop": "murder_hole"
+      },
+      {
+       "at": [
+        0.7,
+        0.65
+       ],
+       "prop": "murder_hole"
+      },
+      {
+       "at": [
+        0.9,
+        0.08
+       ],
+       "prop": "lever"
+      }
+     ]
+    }
+   ],
+   "doc": "The hold gate: a high hall behind the doors, holes in the vault over the floor, the clan's founders in stone at the far end."
+  },
+  {
+   "id": "hold_great_hall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "great_hall",
+    "feast_hall"
+   ],
+   "roles": [
+    "hall",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.3,
+     "w": 3.0
+    },
+    {
+     "side": "w",
+     "at": 0.3,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 2.2,
+     "optional": true
+    },
+    {
+     "side": "w",
+     "at": 0.75,
+     "w": 2.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.14,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "hearth"
+    },
+    {
+     "at": [
+      0.14,
+      0.05
+     ],
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.0,
+      0.54
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "table"
+    },
+    {
+     "at": [
+      1.0,
+      0.54
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "table"
+    },
+    {
+     "at": [
+      0.12,
+      0.15
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.15
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.38
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.38
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.62
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.62
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.85
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.85
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.14,
+      0.05
+     ],
+     "kind": "hearth",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "hanging_lamps",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.3
+     ],
+     [
+      1.0,
+      0.3
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.38
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.88,
+      0.62
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.96,
+      0.54
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.2,
+     0.5
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.07,
+      0.62
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.93,
+      0.15
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.45
+     ],
+     "kind": "table"
+    },
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "high_seat"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.14,
+      0.0
+     ],
+     "kind": "hearth_carving"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.06,
+         0.94
+        ],
+        "min_side": 12.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": [
+         0.35,
+         0.6
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.4,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_rows",
+     "weight": 3
+    },
+    {
+     "id": "fallen_pillar",
+     "weight": 1,
+     "remove": [
+      "pillar"
+     ],
+     "add": [
+      {
+       "at": [
+        0.12,
+        0.15
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.88,
+        0.15
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.88,
+        0.38
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.12,
+        0.62
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.88,
+        0.62
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.12,
+        0.85
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.88,
+        0.85
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.12,
+        0.38
+       ],
+       "facing": "e",
+       "min_side": 13.0,
+       "prop": "collapsed_beam"
+      }
+     ]
+    },
+    {
+     "id": "statued",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.7,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "statue"
+      },
+      {
+       "at": [
+        0.86,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "statue"
+      }
+     ]
+    }
+   ],
+   "doc": "The great hall: the hearth at the far end, tables down the aisles and two rows of pillars up into the dark where it is wide; the nave between them is open."
+  },
+  {
+   "id": "hold_forge",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "forge",
+    "smithy"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.26,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bellows"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "anvil"
+    },
+    {
+     "at": [
+      0.86,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "workbench"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "quench_trough"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "forge"
+    },
+    {
+     "at": [
+      0.1,
+      0.05
+     ],
+     "min_side": 10.5,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "weapon_rack"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.05
+     ],
+     "kind": "forge_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.7,
+      0.03
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.55,
+     0.35
+    ],
+    [
+     0.25,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.65
+     ],
+     "kind": "tool_rack"
+    },
+    {
+     "at": [
+      0.86,
+      0.08
+     ],
+     "kind": "workbench"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "kind": "makers_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "hearth_fire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_forge",
+     "weight": 3
+    },
+    {
+     "id": "two_anvils",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.55,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "prop": "anvil"
+      }
+     ]
+    },
+    {
+     "id": "racked",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.06,
+        0.85
+       ],
+       "prop": "armour_stand"
+      },
+      {
+       "at": [
+        1.0,
+        0.2
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "weapon_rack"
+      }
+     ]
+    }
+   ],
+   "doc": "A clan smithy: the bellows and the anvil on the back wall, the forge in the corner where there is room, the trough and the racks round the sides."
+  },
+  {
+   "id": "hold_great_forge",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "great_forge"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.9,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.31,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "anvil"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "anvil"
+    },
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.6,
+      0.45
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.88,
+      0.6
+     ],
+     "prop": "rails"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "winch"
+    },
+    {
+     "at": [
+      1.0,
+      0.87
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "quench_trough"
+    },
+    {
+     "at": [
+      0.1,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "forge"
+    },
+    {
+     "at": [
+      0.1,
+      0.92
+     ],
+     "min_side": 10.5,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.125,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "furnace"
+    },
+    {
+     "at": [
+      0.125,
+      0.1
+     ],
+     "min_side": 12.0,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 13.0,
+     "prop": "furnace"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "min_side": 13.0,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.85,
+      0.85
+     ],
+     "facing": "n",
+     "min_side": 14.0,
+     "prop": "cart"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.125,
+      0.1
+     ],
+     "kind": "furnace_glow",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "furnace_glow",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.1,
+      0.92
+     ],
+     "kind": "forge_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.6
+     ],
+     [
+      1.0,
+      0.6
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.31,
+      0.03
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.03,
+      0.5
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.45,
+     0.85
+    ],
+    [
+     0.45,
+     0.3
+    ],
+    [
+     0.3,
+     0.55
+    ],
+    [
+     0.6,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.05
+     ],
+     "kind": "behind_furnace"
+    },
+    {
+     "at": [
+      0.3,
+      0.08
+     ],
+     "kind": "between_furnaces"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "masterwork"
+    },
+    {
+     "at": [
+      0.94,
+      0.5
+     ],
+     "kind": "ingots"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "furnace_runes"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "hearth_fire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.75
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": [
+         0.45,
+         0.6
+        ],
+        "prop": "rune_ward"
+       },
+       {
+        "at": [
+         0.0,
+         0.25
+        ],
+        "anchor": "wall:w",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.0,
+         0.75
+        ],
+        "anchor": "wall:w",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_furnaces",
+     "weight": 3
+    },
+    {
+     "id": "cold",
+     "weight": 1,
+     "remove": [
+      "hearth_fire"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.4
+       ],
+       "anchor": "wall:w",
+       "min_side": 12.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    {
+     "id": "crane",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.695,
+        0.0
+       ],
+       "facing": "e",
+       "anchor": "wall:n",
+       "min_side": 13.0,
+       "prop": "winding_drum"
+      }
+     ]
+    }
+   ],
+   "doc": "The great forge: anvils and a trough round a rail to the stores; forges, then twin furnaces up the back wall and a crane over the floor as the hall grows."
+  },
+  {
+   "id": "hold_smelter",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "smelter"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.6,
+     "w": 3.0
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.18
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "ore_chute"
+    },
+    {
+     "at": [
+      0.75,
+      0.5
+     ],
+     "prop": "rails"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.5,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.125,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "furnace"
+    },
+    {
+     "at": [
+      0.125,
+      0.15
+     ],
+     "min_side": 12.0,
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.82,
+      0.18
+     ],
+     "facing": "n",
+     "min_side": 12.0,
+     "prop": "cart"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.125,
+      0.15
+     ],
+     "kind": "furnace_glow",
+     "h": 1.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.82,
+      0.18
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.95,
+      0.18
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.4,
+     0.35
+    ],
+    [
+     0.6,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "behind_furnace"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.3
+     ],
+     "kind": "ore"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "kind": "tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "hearth_fire"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "tallied",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.25
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "tally_board"
+      }
+     ]
+    }
+   ],
+   "doc": "The smelter: ore comes down the chute, the rail runs past, the furnace and the carts where the room is big enough."
+  },
+  {
+   "id": "hold_brewhall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "brewhall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "cauldron"
+    },
+    {
+     "at": [
+      0.8,
+      0.04
+     ],
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      0.95,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "blocks": false,
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.62,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "cauldron"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.8,
+      0.05
+     ],
+     "kind": "brew_fire",
+     "h": 0.8
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "kind": "sconce",
+     "h": 2.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.95,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.85
+     ],
+     "kind": "behind_barrels"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.18,
+      0.08
+     ],
+     "kind": "cask"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "kind": "cask_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "barrel"
+       },
+       {
+        "at": [
+         0.4,
+         0.5
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.85,
+         0.88
+        ],
+        "min_side": 11.0,
+        "prop": "campfire"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "tapped",
+     "weight": 2,
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.2
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "barrel_rack"
+      },
+      {
+       "at": [
+        1.0,
+        0.8
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "barrel_rack"
+      }
+     ]
+    }
+   ],
+   "doc": "The brewhall: a rack of casks on the back wall and more down one wall where it is long, the mash coppers beside them."
+  },
+  {
+   "id": "hold_kitchen",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "kitchen"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.86,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "hearth"
+    },
+    {
+     "at": [
+      0.86,
+      0.04
+     ],
+     "prop": "hearth_fire"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "butcher_block"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "meat_hooks"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "table"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "oven"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.86,
+      0.04
+     ],
+     "kind": "hearth",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.92,
+      0.2
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.45,
+     0.3
+    ],
+    [
+     0.25,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.25
+     ],
+     "kind": "shelf"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 10.5,
+        "prop": "cauldron"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_tables",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.85
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 10.5,
+       "prop": "table"
+      }
+     ]
+    }
+   ],
+   "doc": "The hold kitchen: the hearth on the back wall, an oven beside it where there is room, the butcher's block and hooks on one side, shelves on the other."
+  },
+  {
+   "id": "hold_barracks",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "barracks"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "anchor": "wall:w",
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "anchor": "wall:w",
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.22,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "torch_sconce"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.8,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "kind": "sconce",
+     "h": 2.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.05,
+      0.15
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.05,
+      0.85
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.2
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.33
+     ],
+     "kind": "between_bunks"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.92
+     ],
+     "kind": "footlocker"
+    },
+    {
+     "at": [
+      0.8,
+      0.92
+     ],
+     "kind": "footlocker"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.22,
+      0.0
+     ],
+     "kind": "duty_roll"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "drill_floor",
+     "weight": 1,
+     "remove": [
+      "chest"
+     ],
+     "add": [
+      {
+       "at": [
+        0.25,
+        1.0
+       ],
+       "anchor": "wall:s",
+       "min_side": 10.5,
+       "prop": "training_dummy"
+      },
+      {
+       "at": [
+        0.75,
+        1.0
+       ],
+       "anchor": "wall:s",
+       "min_side": 10.5,
+       "prop": "training_dummy"
+      }
+     ]
+    }
+   ],
+   "doc": "The barracks: bunks down the long walls, footlockers by the door, the racks at the far end; the middle kept for drill."
+  },
+  {
+   "id": "hold_armoury",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "armoury"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "anchor": "wall:e",
+     "prop": "torch_sconce"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "workbench"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "kind": "sconce",
+     "h": 2.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.05,
+      0.85
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.25
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.06
+     ],
+     "kind": "behind_stands"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "armour"
+    },
+    {
+     "at": [
+      0.08,
+      0.4
+     ],
+     "kind": "weapon_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "inventory_plate"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "armour_stand"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "full",
+     "weight": 2
+    },
+    {
+     "id": "stripped",
+     "weight": 2,
+     "remove": [
+      "armour_stand"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "chest"
+      }
+     ]
+    }
+   ],
+   "doc": "The armoury: racks down both walls, the clan's harness on stands at the far end, a bench for repairs."
+  },
+  {
+   "id": "hold_cells",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "cells"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "cell_bars"
+    },
+    {
+     "at": [
+      0.95,
+      0.3
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "stocks"
+    },
+    {
+     "at": [
+      0.75,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "desk"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.75,
+      0.9
+     ],
+     "kind": "lantern",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.95,
+      0.8
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.05
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.75,
+      0.92
+     ],
+     "kind": "gaoler_desk"
+    },
+    {
+     "at": [
+      0.05,
+      0.25
+     ],
+     "kind": "cell"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.05,
+      0.6
+     ],
+     "kind": "scratched_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "cage"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "cage",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.85,
+        0.12
+       ],
+       "min_side": 12.0,
+       "prop": "cage"
+      }
+     ]
+    }
+   ],
+   "doc": "The hold's cells: barred cells round two walls, stocks and chains, the gaoler's desk by the door."
+  },
+  {
+   "id": "hold_stores",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "stores",
+    "vault_antechamber"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.06,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.0,
+      0.18
+     ],
+     "anchor": "wall:w",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      0.6,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "tally_board"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "barrel_rack"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "kind": "sconce",
+     "h": 2.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.1,
+      0.06
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.75,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.2,
+      0.15
+     ],
+     "kind": "behind_crates"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.6,
+      0.05
+     ],
+     "kind": "shelf"
+    },
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "sacks"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "kind": "tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.3,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "stocked",
+     "weight": 3
+    },
+    {
+     "id": "emptied",
+     "weight": 1,
+     "remove": [
+      "crate_stack",
+      "sack_pile"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "crate"
+      }
+     ]
+    },
+    {
+     "id": "guarded",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.6,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "rune_door"
+      }
+     ],
+     "remove": [
+      "shelf"
+     ]
+    }
+   ],
+   "doc": "Hold stores and the antechamber before the vault: crates stacked in a corner, sacks and casks along a wall, the tally board."
+  },
+  {
+   "id": "hold_ancestor_hall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "ancestor_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.22,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.78,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.2,
+      0.05
+     ],
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "statue"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.22,
+      0.94
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.78,
+      0.94
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.45
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.96,
+      0.45
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.15
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.33
+     ],
+     "kind": "behind_statue"
+    },
+    {
+     "at": [
+      0.9,
+      0.58
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.06
+     ],
+     "kind": "offering"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "kind": "lineage_relief"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "kind": "lineage_relief"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "fire_bowl"
+     ],
+     "add": [
+      {
+       "at": [
+        0.25,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "fire_bowl"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.75,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.5,
+         0.1
+        ],
+        "prop": "candles"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "six_ancestors",
+     "weight": 3
+    },
+    {
+     "id": "toppled",
+     "weight": 1,
+     "remove": [
+      "statue"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.2
+       ],
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "statue"
+      },
+      {
+       "at": [
+        0.0,
+        0.45
+       ],
+       "anchor": "wall:w",
+       "min_side": 12.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The ancestor hall: their lineage cut on the far wall, fire bowls at the door, and where the hall is wide the clan's founders in stone down both walls."
+  },
+  {
+   "id": "hold_cistern_hall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "cistern_hall",
+    "well_room"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "cistern_lip"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "cistern_lip"
+    },
+    {
+     "at": [
+      0.45,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.88,
+      0.2
+     ],
+     "min_side": 11.0,
+     "prop": "well"
+    },
+    {
+     "at": [
+      0.06,
+      0.88
+     ],
+     "min_side": 11.0,
+     "prop": "basin"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "sconce",
+     "h": 2.2
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "kind": "sconce",
+     "h": 2.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.03
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.4
+    ],
+    [
+     0.25,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.3
+     ],
+     "kind": "behind_well"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.88,
+      0.3
+     ],
+     "kind": "well_ledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.45,
+      0.0
+     ],
+     "kind": "water_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.6,
+     "remove": [
+      "drain_grate"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "pillared",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.1,
+        0.3
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      },
+      {
+       "at": [
+        0.9,
+        0.75
+       ],
+       "min_side": 12.0,
+       "prop": "pillar"
+      }
+     ]
+    }
+   ],
+   "doc": "The cistern hall: the hold's water behind a stone lip on the back wall, a well and its winch, a drain in the floor."
+  },
+  {
+   "id": "hold_guard_niche",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "guard_niche"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     7
+    ],
+    "d": [
+     5,
+     7
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.85,
+      0.2
+     ],
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "murder_hole"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.2
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.25,
+      0.97
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.15
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "weapon_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "arrow_slit",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.65
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "target_butt"
+      }
+     ]
+    }
+   ],
+   "doc": "A guard niche off the way: a bench, a rack, a brazier, a slit onto the passage."
+  },
+  {
+   "id": "hold_vault",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "hold_vault"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     11
+    ],
+    "d": [
+     8,
+     11
+    ],
+    "h": [
+     4,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.06
+     ],
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.7,
+      0.06
+     ],
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "prop": "plinth"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "prop": "rune_ward"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "kind": "rune_glow",
+     "h": 0.1
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.25,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "heirloom"
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "kind": "strongbox"
+    },
+    {
+     "at": [
+      0.7,
+      0.1
+     ],
+     "kind": "strongbox"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "ledger_plate"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "loot_pile"
+       }
+      ],
+      "remove": [
+       "strongbox"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "sealed",
+     "weight": 3
+    },
+    {
+     "id": "gold_heap",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.15
+       ],
+       "prop": "loot_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The hold vault: strongboxes against the back wall, chests to the sides, the clan's heirloom on a plinth in a ring of runes."
+  },
+  {
+   "id": "hold_thanes_hall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "thanes_hall"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "prop": "chair"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "tapestry"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "tapestry"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "throne"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "map_table"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.25,
+      0.06
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.75,
+      0.06
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.4
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.96,
+      0.04
+     ],
+     "kind": "behind_strongbox"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.92,
+      0.08
+     ],
+     "kind": "key_box"
+    },
+    {
+     "at": [
+      0.06,
+      0.4
+     ],
+     "kind": "map_table"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.06,
+      0.4
+     ],
+     "kind": "map"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "kind": "tapestry"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "guarded",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.38,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 10.5,
+       "prop": "armour_stand"
+      },
+      {
+       "at": [
+        0.62,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 10.5,
+       "prop": "armour_stand"
+      }
+     ]
+    }
+   ],
+   "doc": "The thane's hall: the lesser lord's seat on a dais, his map table and strongbox, where the key to the deep doors was kept."
+  },
+  {
+   "id": "hold_bridge_winch",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "bridge_winch"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.75,
+      0.2
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.88,
+      0.25
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.6,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "winding_drum"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "sconce",
+     "h": 2.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.95,
+      0.2
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.25
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.06
+     ],
+     "kind": "behind_drum"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.6,
+      0.05
+     ],
+     "kind": "tool_rack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "kind": "gear_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.4,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_drum",
+     "weight": 3
+    },
+    {
+     "id": "two_levers",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.2,
+        0.06
+       ],
+       "prop": "lever"
+      }
+     ]
+    }
+   ],
+   "doc": "The winch room of the chasm bridge: the winch, the winding drum and its counterweight where there is room, and the lever that runs the bridge out."
+  },
+  {
+   "id": "hold_chasm_bridge",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "chasm_bridge"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.15,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 4.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "bridge_deck"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.08,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.92,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.2,
+      0.18
+     ],
+     "min_side": 13.0,
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.8,
+      0.18
+     ],
+     "min_side": 13.0,
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.2,
+      0.82
+     ],
+     "min_side": 14.0,
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.8,
+      0.82
+     ],
+     "min_side": 14.0,
+     "prop": "chasm_rail"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.8,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "chasm_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.05
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.88,
+      0.95
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.1
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.2,
+      0.1
+     ],
+     "kind": "behind_statue"
+    },
+    {
+     "at": [
+      0.8,
+      0.9
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "ledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "deck_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "brazier"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.85
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.15
+        ],
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_span",
+     "weight": 3
+    },
+    {
+     "id": "broken_rail",
+     "weight": 1,
+     "remove": [
+      "chasm_rail"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        0.18
+       ],
+       "min_side": 13.0,
+       "prop": "chasm_rail"
+      }
+     ]
+    },
+    {
+     "id": "lit_span",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.06,
+        0.3
+       ],
+       "prop": "lantern_post"
+      },
+      {
+       "at": [
+        0.06,
+        0.7
+       ],
+       "prop": "lantern_post"
+      }
+     ]
+    }
+   ],
+   "doc": "The chasm: a landing at each end, the span across the drop between them, founders' statues at the bridgeheads; where the cavern is wide, rails along the landings' edges."
+  },
+  {
+   "id": "hold_throne_hall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "throne_hall"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     17
+    ],
+    "h": [
+     5.5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.8,
+     "w": 2.2,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.06,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.94,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.13,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.6
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "repeat": {
+      "along": "v",
+      "n": [
+       3,
+       3
+      ],
+      "span": 0.36
+     },
+     "min_side": 14.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "throne"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.13,
+      0.04
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "throne_lamp",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.03
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.03
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.25
+    ],
+    [
+     0.3,
+     0.55
+    ],
+    [
+     0.7,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.04,
+      0.12
+     ],
+     "kind": "behind_pillar"
+    },
+    {
+     "at": [
+      0.96,
+      0.88
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "throne"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "royal_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.12
+       ],
+       "anchor": "wall:w",
+       "min_side": 15.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         1.0,
+         0.12
+        ],
+        "facing": "e",
+        "anchor": "wall:e",
+        "min_side": 15.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": [
+         0.0,
+         0.12
+        ],
+        "anchor": "wall:w",
+        "min_side": 15.0,
+        "prop": "bone_pile"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.0,
+         0.12
+        ],
+        "anchor": "wall:w",
+        "min_side": 15.0,
+        "prop": "bone_pile"
+       }
+      ],
+      "remove": [
+       "brazier"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         1.0,
+         0.12
+        ],
+        "anchor": "wall:e",
+        "min_side": 15.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       },
+       {
+        "at": [
+         0.87,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "prop": "plinth"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "six_pillars",
+     "weight": 3
+    },
+    {
+     "id": "broken_throne",
+     "weight": 1,
+     "remove": [
+      "throne"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 15.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The king's throne hall: the dais at the far end between the pillars, the throne on it under the founders where the hall is wide, a long open floor before it."
+  },
+  {
+   "id": "hold_runesmith_cache",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "runesmith_cache"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     8
+    ],
+    "d": [
+     6,
+     8
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "workbench"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      0.88,
+      0.5
+     ],
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "prop": "rune_ward"
+    },
+    {
+     "at": [
+      0.2,
+      0.08
+     ],
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.08
+     ],
+     "kind": "candles",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "rune_glow",
+     "h": 0.1
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.88,
+      0.5
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.88
+     ],
+     "kind": "behind_door"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.88,
+      0.5
+     ],
+     "kind": "strongbox"
+    },
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "rune_tools"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "unfinished_rune"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "anvil",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        0.85
+       ],
+       "prop": "anvil"
+      }
+     ]
+    }
+   ],
+   "doc": "A runesmith's hidden workshop: a bench under an unfinished rune, a shelf of blanks, a strongbox."
+  },
+  {
+   "id": "hold_stair_hall",
+   "kinds": [
+    "delve_hold"
+   ],
+   "purposes": [
+    "high_stair",
+    "deep_stair"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.7,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "banner"
+    },
+    {
+     "at": [
+      0.2,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "statue"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.94
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.15,
+      0.1
+     ],
+     "kind": "stair_lamp",
+     "h": 3.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.1,
+      0.6
+     ],
+     [
+      0.6,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.92,
+      0.05
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.4
+    ],
+    [
+     0.15,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.12
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.92,
+      0.6
+     ],
+     "kind": "landing"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "kind": "level_runes"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "banner"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.2,
+     "remove": [
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "banner",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "sack_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.35
+        ],
+        "prop": "bedroll"
+       },
+       {
+        "at": [
+         0.7,
+         0.35
+        ],
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "banner"
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "brazier",
+       "hearth_fire"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 12.0,
+        "prop": "bone_midden"
+       }
+      ],
+      "remove": [
+       "banner",
+       "tapestry"
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       },
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "rune_ward"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "dog_leg",
+     "weight": 3
+    },
+    {
+     "id": "straight",
+     "weight": 1,
+     "remove": [
+      "stair_flight"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.4
+       ],
+       "facing": "n",
+       "anchor": "wall:w",
+       "prop": "stair_flight"
+      }
+     ]
+    }
+   ],
+   "doc": "A stair hall between the hold's levels: a dog-leg stair up two walls round a landing, the clan's mark at each turn."
+  }
+ ]
+}

@@ -46,6 +46,12 @@ const STATION_STATE_TAG := 0x6B00000000000000
 const DECREES_OPEN := "realm_decrees"
 const DECREES_BACK := "decrees_back"
 const DECREE_PREFIX := "decree_"
+## Plots against the ruler (PlotDesk, SIM_CONTRACT §20.12): a third page of choices at the map-table.
+const PLOTS_OPEN := "realm_plots"
+const PLOTS_BACK := "plots_back"
+const PLOT_PREFIX := "plot_"
+const PLOTS_PAGE := "plots_page:"     # play review item 25: claimant | court | blow
+const PLOTS_COURT_EACH := 3          # the court's page: the three most willing to persuade, and to take a gift
 
 const STATION_ORDER: Array[String] = [
 	"sparring_ring",
@@ -142,7 +148,7 @@ const STATION_SPECS: Array[Dictionary] = [
 			{
 				"id": "disarm_crossbow_trap",
 				"label": "3. Disarm the crossbow trap",
-				"hint": "Find the wire, ease the latch, keep the string",
+				"hint": "Find the wire, ease the latch, hang the string back up",
 				"cue": "ui_coin_clink",
 			},
 		],
@@ -239,6 +245,11 @@ const STATION_SPECS: Array[Dictionary] = [
 	},
 ]
 
+## Actions a journey does not offer (QA audit 4 item 5). The farrier's winter shoes cost "24 silver" of a purse nobody
+## holds and went on a horse nobody rides: the player's own horse (ValleyMounts) wears no shoe and no going asks for one,
+## so there is nothing real to sell. The simulator keeps them for the node on its own.
+const NOT_IN_A_JOURNEY: Array[String] = ["fit_winter_calkins"]
+
 const FORMATION_CYCLE: Array[String] = ["shield_wall", "wedge_charge", "ambush_crescent"]
 const SPARRING_ARCS: Array[String] = ["HIGH", "LEFT", "RIGHT", "THRUST"]
 const SPARRING_WEAPONS: Array[String] = ["blade", "polearm", "blunt"]
@@ -255,6 +266,8 @@ var retinue_sim: CompanionRetinueSim = null
 var wildlife_sim: WildlifeEcologySim = null
 
 ## Optional scene bindings (never static / singleton).
+## Play review item 25: which page of the plots page each slot reads (claimant | court | blow); presentation, not saved.
+var _plot_page: Dictionary = {}
 var _session: ValleySession = null
 var _sound_bank: SoundBank = null
 var _audio_bridge: WorldAudioBridge = null
@@ -364,7 +377,9 @@ func bind_context(ctx: Dictionary) -> void:
 		campcraft_sim.attach_sound_bank(_sound_bank)
 		stealth_sim.attach_sound_bank(_sound_bank)
 		horsemanship_sim.attach_sound_bank(_sound_bank)
-	if _caption_strip != null and is_instance_valid(_caption_strip):
+	# In a journey the simulators' own captions stay off the screen (perform_station_action hushes the bank as well): they
+	# speak in pins, torque and metres a second. What happened is said once, in the station's own plain line.
+	if _session == null and _caption_strip != null and is_instance_valid(_caption_strip):
 		combat_sim.attach_caption_strip(default_slot, _caption_strip)
 		campcraft_sim.attach_caption_strip(default_slot, _caption_strip)
 		stealth_sim.attach_caption_strip(default_slot, _caption_strip)
@@ -665,7 +680,7 @@ func _build_station_mesh(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		lbl.text = "%s\n%s" % [String(rec["short_label"]), _KeyCapKit.prompt_line(&"interact", "Approach")]
+		InputPrompt.live(lbl, "%s\n[@interact] Approach" % String(rec["short_label"]))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -931,6 +946,12 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 	var detail_text := ""
 	var notice_line := ""
 
+	if _session != null and act_id in NOT_IN_A_JOURNEY:
+		return {"ok": false, "error": "not_offered", "reason_text": "The farrier shoes the horses of the coach road, and has none of yours in hand."}
+
+	var hush := _session != null and _sound_bank != null and is_instance_valid(_sound_bank)
+	if hush:
+		_sound_bank.captions_hushed = true
 	match st_id:
 		"sparring_ring":
 			result = _exec_sparring_action(sid, slot_rec, act_id, opts)
@@ -945,7 +966,9 @@ func perform_station_action(station_id: String, action_id: String, slot_id: int 
 		"hunters_trailhead":
 			result = _exec_trailhead_action(sid, slot_rec, act_id, opts)
 		_:
-			return {"ok": false, "error": "unsupported_station:" + st_id}
+			result = {"ok": false, "error": "unsupported_station:" + st_id}
+	if hush:
+		_sound_bank.captions_hushed = false
 
 	if not bool(result.get("ok", false)):
 		if was_muted or DisplayServer.get_name() == "headless":
@@ -1028,19 +1051,15 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var outcome := String(clash.get("outcome", "PERFECT_PARRY"))
 			var vfx: Dictionary = clash.get("vfx", {}) as Dictionary
 			var sparks := int(vfx.get("spark_count", 14))
-			var hitstop := int(clash.get("hitstop_ticks", 8))
-			var glyph := String((CombatFeelDirector.TELEGRAPH_SPECS[arc] as Dictionary)["shape_glyph"])
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "%s (%s) parried! Riposte window open · %d golden sparks · %dt hit-stop" % [
-				arc, glyph, sparks, hitstop,
-			]
+			var detail := "You met the blow %s and turned it cleanly. The post is open for an answer." % _arc_words(arc)
 			return {
 				"ok": bool(clash.get("ok", false)) and outcome == "PERFECT_PARRY",
 				"audio_cue": "combat_parry",
-				"badge": "PERFECT PARRY!",
+				"badge": "Clean parry",
 				"detail": detail,
-				"notice_line": "Sparring Ring: PERFECT PARRY! (%s) — %d sparks, riposte staggered!" % [arc, sparks],
+				"notice_line": "At the pell you turned a blow %s cleanly. Strike back while it is open." % _arc_words(arc),
 				"sim_result": clash,
 			}
 
@@ -1058,18 +1077,16 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 				combat_sim.begin_telegraph(sid, "THRUST", {"is_crit": true})
 			var clash := combat_sim.resolve_clash(sid, dummy_sid, {"auto_advance_to_active": true})
 			var outcome := String(clash.get("outcome", "RIPOSTE_STRIKE"))
-			var dmg := int(clash.get("damage_milli", 0)) / 1000
-			var kb := int(clash.get("knockback_mm_tick", 0))
 			var sparks := int((clash.get("vfx", {}) as Dictionary).get("spark_count", 10))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "%s landed for %d dmg · %d mm/t knockback · %d steel sparks" % [outcome, dmg, kb, sparks]
+			var detail := "Your thrust went into the opening and rocked the post."
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": outcome.replace("_", " "),
+				"badge": "An answer",
 				"detail": detail,
-				"notice_line": "Sparring Ring: %s — %d dmg, %d mm/t impulse!" % [outcome, dmg, kb],
+				"notice_line": "At the pell your answer landed: %s." % _said(outcome),
 				"sim_result": clash,
 			}
 
@@ -1089,15 +1106,13 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var sparks := int((clash.get("vfx", {}) as Dictionary).get("spark_count", 8))
 			slot_rec["last_sparring_outcome"] = outcome
 			slot_rec["last_sparring_sparks"] = sparks
-			var detail := "Weapon %s · Arc %s [%s] -> %s (%d sparks)" % [
-				wfam.to_upper(), arc, String(hud_desc.get("shape_glyph", "")), outcome, sparks,
-			]
+			var detail := "You worked the post with the %s, %s: %s." % [_said(wfam), _arc_words(arc), _said(outcome)]
 			return {
 				"ok": bool(clash.get("ok", false)),
 				"audio_cue": "clang_metal",
-				"badge": "DRILL · %s" % wfam.to_upper(),
+				"badge": "%s drill" % wfam.capitalize(),
 				"detail": detail,
-				"notice_line": "Sparring Ring Drill: %s %s (%s) -> %s" % [wfam, arc, String(hud_desc.get("shape_glyph", "")), outcome],
+				"notice_line": "You drilled with the %s at the pell, %s: %s." % [_said(wfam), _arc_words(arc), _said(outcome)],
 				"sim_result": {"clash": clash, "hud_descriptor": hud_desc, "weapon_family": wfam},
 			}
 		_:
@@ -1112,7 +1127,7 @@ func _exec_rank_verb(sid: int, slot_rec: Dictionary, st_id: String, act_id: Stri
 		return {"ok": false, "error": "no_session"}
 	var res := rv.perform(act_id, sid)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = "REFUSED"
+		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = "Not now"
 		(slot_rec["last_summary_by_station"] as Dictionary)[st_id] = String(res.get("reason_text", res.get("error", "")))
 		if _modal_open and _active_station_id == st_id and _active_slot_id == sid:
 			_refresh_modal()
@@ -1136,15 +1151,15 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 			var th: Dictionary = res.get("thermal", campcraft_sim.compute_thermal_balance(sid)) as Dictionary
 			var temp_c := float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0
 			var hrs := float(int(res.get("fire_hours_left_milli", 0))) / 1000.0
-			var detail := "Seasoned Oak burning at %.1f°C (%s) · %.1fh fuel · low smoke %d%%" % [
-				temp_c, String(th.get("exposure_status", "cozy")).to_upper(), hrs, int(res.get("smoke_plume_milli", 130)) / 10,
+			var detail := "Seasoned oak burns low and clean. The camp is %s (%s), with fuel for %s." % [
+				_warmth_word(temp_c), _exposure_word(String(th.get("exposure_status", "cozy"))), VoiceWords.count(roundi(hrs), "hour"),
 			]
 			return {
 				"ok": true,
 				"audio_cue": cue,
-				"badge": "HEARTH STOKED",
+				"badge": "Fire stoked",
 				"detail": detail,
-				"notice_line": "Traveller's Hearth: Seasoned Oak stoked (%.1f°C, %.1fh fuel)." % [temp_c, hrs],
+				"notice_line": "You stoked the travellers' fire with seasoned oak. The camp is %s, with fuel for %s." % [_warmth_word(temp_c), VoiceWords.count(roundi(hrs), "hour")],
 				"sim_result": res,
 			}
 
@@ -1161,18 +1176,16 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 				return eat_res
 			var buffs: Dictionary = eat_res.get("buffs", {}) as Dictionary
 			var w_c := float(int(buffs.get("warmth_milli_c", 0))) / 1000.0
-			var stam_pct := int(buffs.get("stamina_buff_milli", 0)) / 10
-			var mor_pct := int(buffs.get("morale_buff_milli", 0)) / 10
-			var qual := String(meal.get("quality", "hearty")).to_upper()
-			var detail := "Venison Pottage [%s] -> +%.1f°C warmth · +%d%% stamina · +%d%% morale" % [
-				qual, w_c, stam_pct, mor_pct,
+			var qual := String(meal.get("quality", "hearty")).to_lower()
+			var detail := "A %s venison pottage: it warms you%s, and puts heart and wind back in you." % [
+				qual, " through" if w_c >= 2.0 else "",
 			]
 			return {
 				"ok": true,
 				"audio_cue": "fire_hearth",
-				"badge": "POTTAGE [%s]" % qual,
+				"badge": "%s pottage" % qual.capitalize(),
 				"detail": detail,
-				"notice_line": "Traveller's Hearth: Brewed %s Venison Pottage (+%.1f°C, +%d%% stamina)!" % [qual, w_c, stam_pct],
+				"notice_line": "You cooked a %s venison pottage at the travellers' fire and ate it hot. You feel warmer and less weary." % qual,
 				"sim_result": {"cook": cook_res, "eat": eat_res},
 			}
 
@@ -1182,15 +1195,15 @@ func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts:
 				return h_res
 			var dur_pct := int(h_res.get("durability_after_milli", 0)) / 1000
 			var sharp_m := int(h_res.get("sharpness_after_milli", 1000))
-			var detail := "Blade honed on oiled whetstone -> %d%% durability · %d.%02dx edge" % [
-				dur_pct, sharp_m / 1000, (sharp_m % 1000) / 10,
+			var detail := "You honed your blade on the oiled whetstone. It is %s, with %s edge." % [
+				_soundness_word(dur_pct), "a keen" if sharp_m >= 1000 else "a fair",
 			]
 			return {
 				"ok": true,
 				"audio_cue": "fire_hearth",
-				"badge": "BLADE HONED",
+				"badge": "Blade honed",
 				"detail": detail,
-				"notice_line": "Traveller's Hearth: Broadsword honed (%d%% dur, %d.%02dx sharpness)." % [dur_pct, sharp_m / 1000, (sharp_m % 1000) / 10],
+				"notice_line": "You honed your blade at the travellers' fire. It is %s." % _soundness_word(dur_pct),
 				"sim_result": h_res,
 			}
 		_:
@@ -1219,15 +1232,15 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var pset := int(res.get("pins_set", pidx + 1))
 			var pcnt := int(res.get("pin_count", pins.size()))
 			var cue := "ui_coin_clink"
-			var detail := "%s (%d/%d pins set · shear %.1f° · torque %d)" % [
-				outcome, pset, pcnt, float(sweet_mdeg) / 1000.0, ideal_torque,
-			]
+			var opened := outcome == "UNLOCKED"
+			var detail := "The last pin lifts and the lid comes up. There is nothing inside; the guild will lock it again for the next pair of hands." if opened \
+				else "The pin clicks and stays up. %d of %d are set." % [pset, pcnt]
 			return {
 				"ok": true,
 				"audio_cue": cue,
-				"badge": "UNLOCKED!" if outcome == "UNLOCKED" else "PIN %d/%d SET" % [pset, pcnt],
+				"badge": "It opens" if opened else "A pin set",
 				"detail": detail,
-				"notice_line": "Guild Strongbox: %s (%d/%d Treasury Wardlock pins)." % [outcome, pset, pcnt],
+				"notice_line": "You opened the guild's practice lock." if opened else "You set a pin of the practice lock (%d of %d)." % [pset, pcnt],
 				"sim_result": res,
 			}
 
@@ -1247,14 +1260,16 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			if not bool(res.get("ok", false)):
 				return res
 			var outcome := String(res.get("outcome", "FALSE_SET"))
-			var dur := int(res.get("durability_milli", 0))
-			var detail := "Tension probe -> %s on pin %d (pick durability %d)" % [outcome, pidx + 1, dur]
+			var felt := {
+				"FALSE_SET": ["A false pin", "The pin gives a little and stops. It is a false set: ease the turn and try it again."],
+				"PICK_SNAP": ["The pick breaks", "You leaned on it too hard, and the pick broke. The guild leaves a tin of them beside the box."],
+			}.get(outcome, ["It binds", "The pin binds and will not lift. The pick bends: this is not the place."]) as Array
 			return {
 				"ok": true,
 				"audio_cue": "door_locked",
-				"badge": outcome.replace("_", " "),
-				"detail": detail,
-				"notice_line": "Guild Strongbox: Tension probe triggered %s (dur %d)." % [outcome, dur],
+				"badge": String(felt[0]),
+				"detail": String(felt[1]),
+				"notice_line": String(felt[1]),
 				"sim_result": res,
 			}
 
@@ -1271,21 +1286,20 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				last_step = stealth_sim.attempt_trap_disarm_step(sid, tid, {"tool_bonus_milli": 200})
 				if String(last_step.get("outcome", "")) == "DISARMED_SALVAGED":
 					break
-			var salv := String(last_step.get("salvaged_item", "bowstring_coil"))
-			var scnt := int(last_step.get("salvaged_count", 1))
-			var detail := "Tripwire Crossbow disarmed (glyph %s) · Salvaged %s (x%d)" % [
-				String(det.get("glyph_id", "warning_triangle_trap")), salv, scnt,
-			]
 			return {
 				"ok": bool(last_step.get("ok", false)) and String(last_step.get("outcome", "")) == "DISARMED_SALVAGED",
 				"audio_cue": "ui_coin_clink",
-				"badge": "TRAP DISARMED",
-				"detail": detail,
-				"notice_line": "Guild Strongbox: Rigged Crossbow disarmed — salvaged %s (x%d)!" % [salv, scnt],
+				"badge": "Trap disarmed",
+				"detail": "You found the wire, eased the latch and slipped the string. It is hung back on its nail: the trap is the guild's, for the next to learn on.",
+				"notice_line": "You disarmed the guild's practice trap.",
 				"sim_result": {"detect": det, "disarm": last_step},
 			}
 		_:
 			return {"ok": false, "error": "unknown_strongbox_action:" + act_id}
+
+
+func _groom_bound() -> ValleySkillLessons:
+	return ValleySkillLessons.of(_session) if _session != null else null
 
 
 func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
@@ -1295,19 +1309,23 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 		slot_rec["mount_id"] = mid
 	match act_id:
 		"groom_destrier":
+			# AUDIT_1 item 4: a grooming takes an hour and bonds once a day (ValleySkillLessons "groom", the bound the
+			# ledger's groom shares); refused, nothing changes and the card says when.
+			var bl := _groom_bound()
+			if bl != null and not bool(bl.bound_check(sid, "groom")["ok"]):
+				return {"ok": false, "error": "already groomed today", "text": bl.refusal_line(sid, "groom")}
 			var res := horsemanship_sim.groom_mount(sid, mid)
 			if not bool(res.get("ok", false)):
 				return res
-			var b_after := int(res.get("bond_after_milli", 0)) / 10
-			var tier := String(res.get("bond_tier", "steadied")).replace("_", " ").capitalize()
-			var sheen := int(res.get("coat_sheen_milli", 0)) / 10
-			var detail := "Destrier groomed · Bond %d%% (%s) · Coat Sheen %d%%" % [b_after, tier, sheen]
+			if bl != null:
+				bl.bound_take(sid, "groom", ValleySkillLessons.GROOM_MINUTES)
+			var tier := _bond_word(String(res.get("bond_tier", "steadied")))
 			return {
 				"ok": true,
 				"audio_cue": "step_dirt_1",
-				"badge": "BOND %d%%" % b_after,
-				"detail": detail,
-				"notice_line": "Royal Stables: Groomed Destrier — Bond %d%% (%s)!" % [b_after, tier],
+				"badge": "Groomed",
+				"detail": "An hour's work with brush and comb. The warhorse %s, and its coat shines." % tier,
+				"notice_line": "You groomed the warhorse, an hour's work. It %s." % tier,
 				"sim_result": res,
 			}
 
@@ -1315,16 +1333,12 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 			var res := horsemanship_sim.farrier_hot_shoe(sid, mid, "winter_calkin_shoes")
 			if not bool(res.get("ok", false)):
 				return res
-			var dur := int(res.get("shoe_durability_milli", 1350))
-			var spent := int(res.get("silver_spent", 24))
-			var rem := int(res.get("silver_remaining", 0))
-			var detail := "Hot-shod Winter Calkin Shoes (dur %d · +270 snow/mud grip · %d silver left)" % [dur, rem]
 			return {
 				"ok": true,
 				"audio_cue": "clang_metal",
-				"badge": "CALKINS FITTED",
-				"detail": detail,
-				"notice_line": "Royal Stables: Farrier fitted Winter Calkin Shoes (-%d silver, dur %d)." % [spent, dur],
+				"badge": "Winter shoes fitted",
+				"detail": "Studded iron, hot from the forge, for snow and mud.",
+				"notice_line": "The farrier fitted winter shoes to the warhorse.",
 				"sim_result": res,
 			}
 
@@ -1332,16 +1346,13 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 			var res := horsemanship_sim.execute_couched_lance_charge(sid, mid, "dirt_track", 600)
 			if not bool(res.get("ok", false)):
 				return res
-			var spd := float(int(res.get("charge_speed_milli_mps", 0))) / 1000.0
-			var kj := float(int(res.get("shock_power_milli_j", 0))) / 1000000.0
-			var defl := int(res.get("barding_deflection_milli", 0)) / 10
-			var detail := "Couched Lance Charge: %.1f m/s · %.1f kJ shock · %d%% barding deflection" % [spd, kj, defl]
+			var hard := int(res.get("shock_power_milli_j", 0)) >= 60000000
 			return {
 				"ok": true,
 				"audio_cue": "step_dirt_1",
-				"badge": "CHARGE %.1f kJ" % kj,
-				"detail": detail,
-				"notice_line": "Royal Stables: Destrier charged at %.1f m/s (%.1f kJ shock impact)!" % [spd, kj],
+				"badge": "At the ring",
+				"detail": "Lance down, full gallop. You %s." % ("struck it square, and the post shook to its foot" if hard else "caught it with the edge of the point"),
+				"notice_line": "You rode the warhorse at the ring, lance down.",
 				"sim_result": res,
 			}
 		_:
@@ -1351,6 +1362,8 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, opts: Dictionary) -> Dictionary:
 	if act_id.begins_with(DECREE_PREFIX):
 		return _exec_decree(sid, slot_rec, act_id.substr(DECREE_PREFIX.length()), opts)
+	if act_id.begins_with(PLOT_PREFIX):
+		return _exec_plot(sid, slot_rec, act_id.substr(PLOT_PREFIX.length()), opts)
 	match act_id:
 		"cycle_formation":
 			var target_form := String(opts.get("formation_id", "")).strip_edges().to_lower()
@@ -1361,17 +1374,14 @@ func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, op
 			var res := retinue_sim.set_formation(sid, target_form)
 			if not bool(res.get("ok", false)):
 				return res
-			var scode := String(res.get("short_code", target_form.to_upper()))
-			var fdef := int(res.get("frontal_defence_milli", 1000)) / 10
-			var cshk := int(res.get("charge_shock_milli", 1000)) / 10
-			var badge_tok := String(res.get("emblem_badge", "[#]"))
-			var detail := "%s %s active · Frontal Guard %d%% · Charge Shock %d%%" % [badge_tok, scode, fdef, cshk]
+			var form := _said(target_form)
+			var detail := "Your band draws up as a %s. %s" % [form, _formation_words(int(res.get("frontal_defence_milli", 1000)), int(res.get("charge_shock_milli", 1000)))]
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": scode,
+				"badge": form.capitalize(),
 				"detail": detail,
-				"notice_line": "War Council: Retinue shifted to %s (Guard %d%%, Shock %d%%)." % [scode, fdef, cshk],
+				"notice_line": "Your band draws up as a %s." % form,
 				"sim_result": res,
 			}
 
@@ -1379,16 +1389,13 @@ func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, op
 			var res := retinue_sim.restore_morale(sid, "rally_horn")
 			if not bool(res.get("ok", false)):
 				return res
-			var m_after := int(res.get("morale_after", 0)) / 1000
-			var m_state := String(res.get("state_after", "steady")).to_upper()
-			var gain := int(res.get("gain_milli", 0)) / 1000
-			var detail := "Brass Rally Horn sounded -> Battle Morale %d%% [%s] (+%d%%)" % [m_after, m_state, gain]
+			var m_state := _said(String(res.get("state_after", "steady")))
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": "MORALE %d%%" % m_after,
-				"detail": detail,
-				"notice_line": "War Council: Rally Horn lifted Retinue Morale to %d%% (%s)!" % [m_after, m_state],
+				"badge": "The horn sounded",
+				"detail": "Heads come up at the horn. Your band is %s." % m_state,
+				"notice_line": "You sounded the rally horn. Your band is %s." % m_state,
 				"sim_result": res,
 			}
 
@@ -1401,14 +1408,13 @@ func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, op
 			var quote := ""
 			if not lines.is_empty() and lines[0] is Dictionary:
 				var l0: Dictionary = lines[0] as Dictionary
-				quote = "%s: \"%s\"" % [String(l0.get("speaker", "Retinue")), String(l0.get("text", "")).substr(0, 72)]
-			var detail := "%s (%d lines) · %s" % [topic, lines.size(), quote]
+				quote = "%s: \"%s\"" % [String(l0.get("speaker", "Retinue")), String(l0.get("text", ""))]
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": "COUNCIL BANTER",
-				"detail": detail,
-				"notice_line": "War Council Banter: %s (%d lines)." % [topic, lines.size()],
+				"badge": "By the fire",
+				"detail": quote if quote != "" else "They talk late.",
+				"notice_line": "You sat with your companions a while.",
 				"sim_result": res,
 			}
 		_:
@@ -1430,14 +1436,45 @@ func _realm_tiles(slot_id: int) -> Array[Dictionary]:
 	var rs := desk.realm_state(slot_id)
 	if rs.is_empty() or int(rs.get("faction", 0)) == 0:
 		return []
-	var dec := "none"
-	if rs.get("directive") is Dictionary:
-		var d: Dictionary = rs["directive"]
-		dec = "%s (%d days left)" % [String(d.get("kind_token", "")).replace("_", " "), int(d.get("days_left", 0))]
+	var held: Array[String] = []
+	for d_v: Variant in desk.decrees_in_force(slot_id):
+		var d: Dictionary = d_v
+		held.append("%s (%s left)" % [_said(String(d.get("kind_token", ""))), VoiceWords.count(int(d.get("days_left", 0)), "day")])
+	var dec := ", ".join(held) if not held.is_empty() else "none"
 	return [
-		{"k": "THE TREASURY", "v": "%d coin, taxes at %.0f in the hundred" % [int(float(rs.get("treasury", 0.0))), float(rs.get("tax_rate", 0.0)) * 100.0]},
-		{"k": "THE REALM", "v": "%d under arms · %d wars · decree in force: %s" % [int(rs.get("army_troops", 0)), int(rs.get("wars", 0)), dec]},
+		{"k": "The treasury", "v": "%s, taxes at %.0f in the hundred" % [VoiceWords.money(int(float(rs.get("treasury", 0.0)))), float(rs.get("tax_rate", 0.0)) * 100.0]},
+		{"k": "The realm", "v": "%d under arms · %s · decrees in force: %s" % [int(rs.get("army_troops", 0)), VoiceWords.count(int(rs.get("wars", 0)), "war"), dec]},
 	]
+
+
+## §20.12: the session's PlotDesk (null without a Chronicle that takes plots).
+func _plot_desk() -> PlotDesk:
+	if _session == null or _session.chronicle == null or not _session.chronicle.has_method(&"submit_plot"):
+		return null
+	return _session.plot_desk()
+
+
+func _exec_plot(sid: int, slot_rec: Dictionary, option_id: String, opts: Dictionary) -> Dictionary:
+	var desk := _plot_desk()
+	if desk == null:
+		return {"ok": false, "error": "no_chronicle"}
+	var res := desk.issue(sid, option_id, opts)
+	if not bool(res.get("ok", false)):
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Not now"
+		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
+		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
+	var st: Dictionary = res.get("state", {}) as Dictionary
+	if not bool(st.get("in_plot", false)):
+		slot_rec["plot_mode"] = false
+	var line := String(res.get("notice_text", res.get("text", "")))
+	return {
+		"ok": true,
+		"audio_cue": "ui_notice_chime",
+		"badge": "PLOT",
+		"detail": line,
+		"notice_line": line,
+		"sim_result": res,
+	}
 
 
 func _exec_decree(sid: int, slot_rec: Dictionary, directive_id: String, opts: Dictionary) -> Dictionary:
@@ -1446,12 +1483,13 @@ func _exec_decree(sid: int, slot_rec: Dictionary, directive_id: String, opts: Di
 		return {"ok": false, "error": "no_chronicle"}
 	var res := desk.issue(sid, directive_id, opts)
 	if not bool(res.get("ok", false)):
-		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "DECREE REFUSED"
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "Not now"
 		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
 		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
 	slot_rec["decree_mode"] = false
+	slot_rec["plot_mode"] = false
 	var realm: Dictionary = res.get("realm", {}) as Dictionary
-	var detail := "%s · treasury %d · tax %.1f%% · %d under arms" % [String(res.get("text", "")), int(float(realm.get("treasury", 0.0))),
+	var detail := "%s The treasury holds %s, taxes stand at %.0f in the hundred, and %d are under arms." % [_full_stop(String(res.get("text", ""))), VoiceWords.money(int(float(realm.get("treasury", 0.0)))),
 		float(realm.get("tax_rate", 0.0)) * 100.0, int(realm.get("army_troops", 0))]
 	return {
 		"ok": true,
@@ -1478,24 +1516,15 @@ func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var insp := wildlife_sim.inspect_spoor_for_slot(sid, tid)
 			if not bool(insp.get("ok", false)):
 				return insp
-			var detail := "%s · %s [%s %s] · Fresh %d%% · Conf %d%%" % [
-				String(insp.get("species_name", sp_id)),
-				String(insp.get("label", raw_kind)),
-				String(insp.get("shape_glyph", "")),
-				String(insp.get("badge_token", "")),
-				int(insp.get("freshness_milli", 0)) / 10,
-				int(insp.get("id_confidence_milli", 0)) / 10,
-			]
+			var who := String(insp.get("species_name", sp_id)).to_lower()
+			var sign_word := String(insp.get("label", raw_kind)).to_lower()
+			var way := compass_word(int(insp.get("heading_deg", 45 + toggle * 37)))
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "SPOOR · %s" % String(insp.get("badge_token", "^V")),
-				"detail": detail,
-				"notice_line": "Hunter's Trailhead: Inspected %s %s (%s)." % [
-					String(insp.get("species_name", sp_id)),
-					String(insp.get("label", raw_kind)),
-					String(insp.get("shape_glyph", "")),
-				],
+				"badge": who.capitalize(),
+				"detail": "%s: %s, %s. They went %s." % [sign_word.left(1).to_upper() + sign_word.substr(1), who, _fresh_word(int(insp.get("freshness_milli", 0))), way],
+				"notice_line": "You read the tracks at the trailhead: %s, gone %s." % [who, way],
 				"sim_result": insp,
 			}
 
@@ -1507,15 +1536,15 @@ func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var dn_mm := int(dn.get("detection_distance_mm", 0))
 			slot_rec["last_scent_upwind_mm"] = up_mm
 			slot_rec["last_scent_downwind_mm"] = dn_mm
-			var detail := "Wind %d° -> Upwind Stag %.1fm vs Downwind Wolf %.1fm (stealth advantage)" % [
-				w_deg, float(up_mm) / 1000.0, float(dn_mm) / 1000.0,
+			var detail := "The wind is out of the %s. Into it, a stag would have your scent at %s; with it, a wolf at %s." % [
+				compass_word(w_deg), paces_words(up_mm), paces_words(dn_mm),
 			]
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "SCENT %.1fm/%.1fm" % [float(up_mm) / 1000.0, float(dn_mm) / 1000.0],
+				"badge": "The wind",
 				"detail": detail,
-				"notice_line": "Hunter's Trailhead: Wind %d° — Upwind %.1fm, Downwind %.1fm." % [w_deg, float(up_mm) / 1000.0, float(dn_mm) / 1000.0],
+				"notice_line": "The wind is out of the %s. Go into it, and the game will not smell you." % compass_word(w_deg),
 				"sim_result": {"upwind": up, "downwind": dn},
 			}
 
@@ -1534,15 +1563,12 @@ func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				"forage_pct": int(bstate.get("forage_stock", 0)) / 1000,
 			}
 			slot_rec["last_foodweb_survey"] = survey
-			var detail := "Woodland Web: %d Herbivores · %d Predators · Raid Pressure %d%% · Ambush %d%%" % [
-				herb, pred, raid_pct, amb_pct,
-			]
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "RAID RISK %d%%" % raid_pct,
-				"detail": detail,
-				"notice_line": "Hunter's Trailhead: Woodland Food-Web — %d prey, %d wolves, %d%% raid risk." % [herb, pred, raid_pct],
+				"badge": "The woods counted",
+				"detail": "%s of game and %s, by the tallies on the post. %d travellers in a hundred meet trouble on the road." % [VoiceWords.count(herb, "head", "head"), VoiceWords.count(pred, "wolf", "wolves"), raid_pct],
+				"notice_line": "You counted the woods: %s of game, %s." % [VoiceWords.count(herb, "head", "head"), VoiceWords.count(pred, "wolf", "wolves")],
 				"sim_result": {"biome_state": bstate, "ambush": ambush, "survey": survey},
 			}
 		_:
@@ -1627,6 +1653,9 @@ func open_station(station_id: String, slot_id: int = -1, skin_override: String =
 	_active_station_id = st_id
 	_active_slot_id = sid
 	_modal_open = true
+	# The map table opens on its own page (the band and the way to the decrees), not the page last left.
+	ensure_slot_initialized(sid)["decree_mode"] = false
+	ensure_slot_initialized(sid)["plot_mode"] = false
 	_refresh_modal()
 	if not is_modal_open():
 		_modal_open = false
@@ -1717,6 +1746,15 @@ func _on_card_choice(choice_id: String) -> void:
 		ensure_slot_initialized(_active_slot_id)["decree_mode"] = choice_id == DECREES_OPEN
 		_refresh_modal()
 		return
+	if choice_id == PLOTS_OPEN or choice_id == PLOTS_BACK:       # §20.12: the map-table's plots page
+		ensure_slot_initialized(_active_slot_id)["plot_mode"] = choice_id == PLOTS_OPEN
+		_plot_page[_active_slot_id] = "claimant"
+		_refresh_modal()
+		return
+	if choice_id.begins_with(PLOTS_PAGE):                         # play review item 25: the plots page's pages
+		_plot_page[_active_slot_id] = choice_id.trim_prefix(PLOTS_PAGE)
+		_refresh_modal()
+		return
 	perform_station_action(_active_station_id, choice_id, _active_slot_id)
 	_refresh_modal()   # a refused decree has no receipt; its reason shows on the card
 
@@ -1736,15 +1774,13 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 	match station_id:
 		"sparring_ring":
 			var ps := combat_sim.get_slot_state(slot_id)
-			var ds := combat_sim.get_slot_state(_sparring_dummy_slot(slot_id))
 			var sts: Dictionary = ps.get("stats", {}) as Dictionary
 			var cur_arc := SPARRING_ARCS[int(slot_rec["sparring_arc_idx"]) % SPARRING_ARCS.size()]
-			var glyph := String((CombatFeelDirector.TELEGRAPH_SPECS[cur_arc] as Dictionary)["shape_glyph"])
 			return [
-				{"k": "YOUR TALLY", "v": "%d clean parries · %d answers · %d hits" % [int(sts.get("perfect_parries", 0)), int(sts.get("ripostes_landed", 0)), int(sts.get("hits_landed", 0))]},
-				{"k": "NEXT DRILL", "v": "%s, %s guard [%s]" % [String(ps.get("weapon_family", "blade")).capitalize(), cur_arc.capitalize(), glyph]},
-				{"k": "YOUR BREATH", "v": "%d%% left; the post stands %d of %d" % [int(ps.get("stamina_milli", 0)) / 1000, int(ds.get("poise_milli", 0)) / 1000, int(ds.get("max_poise_milli", 60000)) / 1000]},
-				{"k": "LAST CLASH", "v": ("%s · %d sparks · %d drills" % [String(slot_rec.get("last_sparring_outcome", "")), int(slot_rec.get("last_sparring_sparks", 0)), act_cnt]) if act_cnt > 0 else ""},
+				{"k": "Your tally", "v": "%s · %s · %s" % [VoiceWords.count(int(sts.get("perfect_parries", 0)), "clean parry", "clean parries"), VoiceWords.count(int(sts.get("ripostes_landed", 0)), "answer"), VoiceWords.count(int(sts.get("hits_landed", 0)), "hit")]},
+				{"k": "Next drill", "v": "%s, %s" % [String(ps.get("weapon_family", "blade")).capitalize(), _arc_words(cur_arc)]},
+				{"k": "Your breath", "v": _breath_word(int(ps.get("stamina_milli", 0)) / 1000)},
+				{"k": "Last clash", "v": ("%s · %s" % [_said(String(slot_rec.get("last_sparring_outcome", ""))), VoiceWords.count(act_cnt, "drill")]) if act_cnt > 0 else ""},
 			]
 
 		"travellers_hearth":
@@ -1753,12 +1789,12 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var buffs: Dictionary = st.get("buffs", {}) as Dictionary
 			var gear: Dictionary = st.get("gear", {}) as Dictionary
 			var stats: Dictionary = st.get("stats", {}) as Dictionary
-			var fire_txt := "LIT (%.1fh)" % (float(int(st.get("fire_hours_left_milli", 0))) / 1000.0) if bool(st.get("fire_lit", false)) else "UNLIT"
+			var fire_txt := "burning, fuel for %s" % VoiceWords.count(roundi(float(int(st.get("fire_hours_left_milli", 0))) / 1000.0), "hour") if bool(st.get("fire_lit", false)) else "out"
 			return [
-				{"k": "THE FIRE", "v": "%.1f°C · %s · %s" % [float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0, String(th.get("exposure_status", "chilly")).to_upper(), fire_txt]},
-				{"k": "THE POT GIVES", "v": "+%.1f°C Warmth · +%d%% Stam · +%d%% Morale" % [float(int(buffs.get("warmth_milli_c", 0))) / 1000.0, int(buffs.get("stamina_buff_milli", 0)) / 10, int(buffs.get("morale_buff_milli", 0)) / 10]},
-				{"k": "YOUR BLADE", "v": "%d%% sound, edge %d.%02d" % [int(gear.get("blade_durability_milli", 0)) / 1000, int(gear.get("blade_sharpness_milli", 1000)) / 1000, (int(gear.get("blade_sharpness_milli", 1000)) % 1000) / 10]},
-				{"k": "SO FAR", "v": "%d meals · %d fires · %d blades honed" % [int(stats.get("meals_cooked", 0)), int(stats.get("fires_lit", 0)), int(stats.get("gear_actions", 0))]},
+				{"k": "The fire", "v": "%s; the camp is %s (%s)" % [fire_txt, _warmth_word(float(int(th.get("net_camp_temp_milli_c", 0))) / 1000.0), _exposure_word(String(th.get("exposure_status", "chilly")))]},
+				{"k": "The pot gives", "v": "warmth, wind and heart" if int(buffs.get("stamina_buff_milli", 0)) > 0 or int(buffs.get("warmth_milli_c", 0)) > 0 else "nothing yet: cook a pottage"},
+				{"k": "Your blade", "v": "%s, with %s edge" % [_soundness_word(int(gear.get("blade_durability_milli", 0)) / 1000), "a keen" if int(gear.get("blade_sharpness_milli", 1000)) >= 1000 else "a fair"]},
+				{"k": "So far", "v": "%s · %s · %s" % [VoiceWords.count(int(stats.get("meals_cooked", 0)), "meal"), VoiceWords.count(int(stats.get("fires_lit", 0)), "fire"), VoiceWords.count(int(stats.get("gear_actions", 0)), "blade honed", "blades honed")]},
 			]
 
 		"guild_strongbox":
@@ -1766,12 +1802,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var sts: Dictionary = sd.get("stats", {}) as Dictionary
 			var lk := stealth_sim.get_lock_state(_lock_id_for_slot(slot_id))
 			var tr := stealth_sim.get_trap_state(_trap_id_for_slot(slot_id))
-			var salv: Dictionary = sd.get("salvage_inventory", {}) as Dictionary
 			return [
-				{"k": "THE LOCK", "v": "%d of %d pins set · %s" % [int(lk.get("active_pin_index", 0)), int(lk.get("pin_count", 5)), "UNLOCKED" if bool(lk.get("unlocked", false)) else "LOCKED"]},
-				{"k": "YOUR PICK", "v": "worn to %d of %d · false pins: %d" % [int(sd.get("pick_durability_milli", 0)), int(sd.get("pick_max_durability_milli", 3000)), int(sts.get("false_sets", 0))]},
-				{"k": "THE TRAP", "v": "%s · disarmed: %d" % [String(tr.get("state", "armed")).to_upper(), int(sts.get("traps_disarmed", 0))]},
-				{"k": "KEPT", "v": "%d bowstrings · %d pins set in all" % [int(salv.get("bowstring_coil", 0)), int(sts.get("pins_set", 0))]},
+				{"k": "The lock", "v": "open" if bool(lk.get("unlocked", false)) else "%d of %s set" % [int(lk.get("active_pin_index", 0)), VoiceWords.count(int(lk.get("pin_count", 5)), "pin")]},
+				{"k": "Your pick", "v": "%s · %s felt" % [_soundness_word(int(sd.get("pick_durability_milli", 0)) * 100 / maxi(1, int(sd.get("pick_max_durability_milli", 3000)))), VoiceWords.count(int(sts.get("false_sets", 0)), "false pin")]},
+				{"k": "The trap", "v": "%s · disarmed %s" % ["set" if String(tr.get("state", "armed")) == "armed" else "sprung", VoiceWords.count(int(sts.get("traps_disarmed", 0)), "time")]},
 			]
 
 		"royal_stables":
@@ -1779,13 +1813,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var mid := int(slot_rec.get("mount_id", int(ss.get("active_mount_id", 0))))
 			var m := horsemanship_sim.get_mount_state(slot_id, mid)
 			var sts: Dictionary = ss.get("stats", {}) as Dictionary
-			var lcr: Dictionary = ss.get("last_charge_report", {}) as Dictionary
-			var kj := float(int(lcr.get("shock_power_milli_j", 0))) / 1000000.0
 			return [
-				{"k": "THE HORSE", "v": "%s, trust %d%% (%s)" % [String(m.get("name", "Destrier")), int(m.get("bond_milli", 0)) / 10, String(m.get("bond_tier", "steadied")).replace("_", " ").capitalize()]},
-				{"k": "SHOES", "v": "%s · wear left: %d" % [String(m.get("shoe_type", "iron_shoes")).replace("_", " ").capitalize(), int(m.get("shoe_durability_milli", 0))]},
-				{"k": "AT THE CHARGE", "v": ("%.1f force at the last · %d charges ridden · %s" if kj > 0.05 else "%.0f · %d charges ridden · %s") % [kj, int(sts.get("charges_executed", 0)), String(m.get("barding_tier", "mail_barding")).replace("_", " ").capitalize()]},
-				{"k": "CONDITION", "v": "%d%% fresh · lathered %d%% · %d silver in the box" % [(int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1100))), int(m.get("lather_milli", 0)) / 10, int(ss.get("silver_coins", 0))]},
+				{"k": "The warhorse", "v": "It %s" % _bond_word(String(m.get("bond_tier", "steadied")))},
+				{"k": "Its breath", "v": _breath_word((int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1100))))},
+				{"k": "At the ring", "v": "%s" % VoiceWords.count(int(sts.get("charges_executed", 0)), "ride")},
 			]
 
 		"war_council_table":
@@ -1796,30 +1827,33 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			for pk: Variant in pairs.keys():
 				banter_tot += int((pairs[pk] as Dictionary).get("banter_count", 0))
 			var tiles: Array[Dictionary] = [
-				{"k": "FORMATION", "v": "%s %s, %d sworn" % [String(tac.get("emblem_badge", "[#]")), String(tac.get("short_code", "SHIELD_WALL")).replace("_", " ").capitalize(), int(tac.get("active_companions", 6))]},
-				{"k": "THEIR HEART", "v": "%d%% · %s" % [int(rs.get("morale_milli", 78000)) / 1000, String(rs.get("morale_state", "steady")).to_upper()]},
-				{"k": "IT GIVES", "v": "guard %d%% · charge %d%% · cover %d%%" % [int(tac.get("frontal_defence_milli", 1000)) / 10, int(tac.get("charge_shock_milli", 1000)) / 10, int(tac.get("missile_evasion_milli", 1000)) / 10]},
-				{"k": "AT THE TABLE", "v": "%d talks · banner %s" % [banter_tot, "NEAR" if bool(rs.get("war_banner_near", true)) else "FAR"]},
+				{"k": "Formation", "v": "%s, %d sworn" % [_said(String(tac.get("short_code", "SHIELD_WALL"))), int(tac.get("active_companions", 6))]},
+				{"k": "Their heart", "v": _said(String(rs.get("morale_state", "steady")))},
+				{"k": "It gives", "v": _formation_words(int(tac.get("frontal_defence_milli", 1000)), int(tac.get("charge_shock_milli", 1000)))},
+				{"k": "At the table", "v": "%s; the banner is %s" % [VoiceWords.count(banter_tot, "talk"), "near" if bool(rs.get("war_banner_near", true)) else "far"]},
 			]
 			if band_size(slot_id) == 0:                # a stranger has nobody to order: only what the realm shows anyone
 				tiles.clear()
 			tiles.append_array(_realm_tiles(slot_id))
+			var pdesk := _plot_desk()
+			if pdesk != null:
+				var pt := pdesk.tile(slot_id)
+				if not pt.is_empty():
+					tiles.append(pt)
 			return tiles
 
 		_: # hunters_trailhead
 			var trails := wildlife_sim.get_slot_spoor_trails(slot_id)
 			var bstate := wildlife_sim.get_biome_state("temperate_woodland")
-			var up_m := float(int(slot_rec.get("last_scent_upwind_mm", 0))) / 1000.0
-			var dn_m := float(int(slot_rec.get("last_scent_downwind_mm", 0))) / 1000.0
-			var lead_spoor := "Red Stag ^V · Dire Wolf ///"
+			var lead_spoor := "stag and wolf"
 			if not trails.is_empty():
 				var last_t: Dictionary = trails[trails.size() - 1] as Dictionary
-				lead_spoor = "%s [%s] %d%%" % [String(last_t.get("species_name", "Red Deer")), String(last_t.get("shape_glyph", "chevron_hoof")).replace("_", " ").capitalize(), int(last_t.get("freshness_milli", 0)) / 10]
+				lead_spoor = "%s, %s" % [String(last_t.get("species_name", "Red Deer")).to_lower(), _fresh_word(int(last_t.get("freshness_milli", 0)))]
 			return [
-				{"k": "TRACKS", "v": "%d trails, the freshest %s" % [trails.size(), lead_spoor]},
-				{"k": "THE WIND", "v": "From %d degrees; scent carries %.0f m up, %.0f m down" % [wildlife_sim.wind_dir_deg, up_m, dn_m]},
-				{"k": "THE WOODS", "v": "%d head of game · %d wolves · forage %d%%" % [int(bstate.get("herbivore_pop", 0)) / 1000, int(bstate.get("predator_pop", 0)) / 1000, int(bstate.get("forage_stock", 0)) / 1000]},
-				{"k": "THE ROAD", "v": "%d in a hundred meet wolves · %d counts taken" % [int(bstate.get("road_raid_pressure", 0)) / 1000, act_cnt]},
+				{"k": "Tracks", "v": "%s; the freshest %s" % [VoiceWords.count(trails.size(), "trail"), lead_spoor]},
+				{"k": "The wind", "v": "out of the %s" % compass_word(wildlife_sim.wind_dir_deg)},
+				{"k": "The woods", "v": "%s of game · %s" % [VoiceWords.count(int(bstate.get("herbivore_pop", 0)) / 1000, "head", "head"), VoiceWords.count(int(bstate.get("predator_pop", 0)) / 1000, "wolf", "wolves")]},
+				{"k": "The road", "v": "%d in a hundred meet trouble" % (int(bstate.get("road_raid_pressure", 0)) / 1000)},
 			]
 
 
@@ -1846,7 +1880,44 @@ func _refresh_modal() -> void:
 	var desk := _directive_desk() if _active_station_id == "war_council_table" else null
 	var refusal := ""
 	var leads_nobody := _active_station_id == "war_council_table" and band_size(_active_slot_id) == 0
-	if desk != null and bool(slot_rec.get("decree_mode", false)):
+	var pdesk := _plot_desk() if _active_station_id == "war_council_table" else null
+	if pdesk != null and bool(slot_rec.get("plot_mode", false)):
+		# Play review item 25: the plot's acts in three pages, the claimant, then the court, then the blow (17 choices
+		# in one list before), and once a claimant has agreed to stand the others are no longer asked.
+		var pages := {"claimant": [], "court": [], "blow": []}
+		var standing := pdesk.state(_active_slot_id)
+		var claimant := int(standing.get("claimant", 0))
+		for o: Dictionary in pdesk.options(_active_slot_id):
+			var oid := String(o["id"])
+			var on := bool(o["enabled"])
+			var row := {"id": PLOT_PREFIX + oid, "text": String(o["label"]), "hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on}
+			if oid.begins_with("back:"):
+				if claimant != 0:
+					continue
+				pages["claimant"].append(row)
+			elif oid.begins_with("win_"):
+				var kind := oid.get_slice(":", 0)       # the three most willing of each kind (PlotDesk lists them so)
+				if (pages["court"] as Array).filter(func(r: Dictionary) -> bool: return String(r["id"]).begins_with(PLOT_PREFIX + kind + ":")).size() < PLOTS_COURT_EACH:
+					pages["court"].append(row)
+			elif oid in ["strike", "revolt"]:
+				pages["blow"].append(row)
+			elif oid in ["start", "join"]:
+				(pages["claimant"] as Array).push_front(row)
+			else:
+				pages["blow"].append(row)
+		if claimant != 0:
+			var cn := String(standing.get("claimant_name", ""))
+			pages["claimant"].append({"id": PLOTS_PAGE + "stands", "text": pdesk.text("plot.page.claimant_stands", {"name": cn}),
+				"hint": pdesk.text("plot.page.claimant_stands.hint", {"name": cn}), "enabled": false})
+		var page := String(_plot_page.get(_active_slot_id, "claimant"))
+		if not pages.has(page) or (pages[page] as Array).is_empty():
+			page = "claimant"
+		choices.append_array(pages[page])
+		for pg: String in ["claimant", "court", "blow"]:
+			if pg != page and not (pages[pg] as Array).is_empty():
+				choices.append({"id": PLOTS_PAGE + pg, "text": pdesk.text("plot.page." + pg), "hint": pdesk.text("plot.page.%s.hint" % pg), "enabled": true})
+		choices.append({"id": PLOTS_BACK, "text": pdesk.text("plot.page.back"), "hint": "", "enabled": true})
+	elif desk != null and bool(slot_rec.get("decree_mode", false)):
 		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])
 		for o: Dictionary in desk.options(_active_slot_id):
 			var on := bool(o["enabled"])
@@ -1860,7 +1931,7 @@ func _refresh_modal() -> void:
 		for c: Dictionary in choices:
 			if String(c["id"]) != DECREES_BACK:
 				why["" if bool(c["enabled"]) else String(c["hint"])] = true
-		var in_force: bool = desk.realm_state(_active_slot_id).get("directive") is Dictionary     # then they are locked, not refused
+		var in_force: bool = not desk.decrees_in_force(_active_slot_id).is_empty()     # then they are locked, not refused
 		if why.size() == 1 and not why.has("") and not in_force:
 			refusal = String(why.keys()[0])
 			choices = [choices[choices.size() - 1]]
@@ -1869,9 +1940,21 @@ func _refresh_modal() -> void:
 			var ad: Dictionary = ad_v as Dictionary
 			if leads_nobody:
 				continue
-			choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+			var a_id := String(ad.get("id", ""))
+			if _session != null and a_id in NOT_IN_A_JOURNEY:
+				continue
+			var a_hint := String(ad.get("hint", ""))
+			var a_on := true
+			if a_id == "groom_destrier" and _groom_bound() != null and not bool(_groom_bound().bound_check(_active_slot_id, "groom")["ok"]):
+				a_on = false            # groomed today: the button says when it can be done again
+				a_hint = _groom_bound().refusal_line(_active_slot_id, "groom")
+			choices.append({"id": a_id, "text": _choice_words(String(ad.get("label", ""))), "hint": a_hint, "enabled": a_on})
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
+		if pdesk != null:
+			var ruler := pdesk.is_ruler(_active_slot_id)
+			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open.ruler" if ruler else "plot.page.open"),
+				"hint": pdesk.text("plot.page.open.ruler.hint" if ruler else "plot.page.open.hint"), "enabled": true})
 		if _session != null:   # P5: rank verbs used here (the decrees have their own page above)
 			choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id).filter(
 				func(c: Dictionary) -> bool: return desk == null or not String(c["id"]).contains("decree")))
@@ -1888,7 +1971,7 @@ func _refresh_modal() -> void:
 	_presenter.present({
 		"title": String(spec["title"]),
 		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": (refusal if refusal != "" else "Your word goes out under the seal. One decree holds at a time.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
+		"body": (refusal if refusal != "" else "Your word goes out under the seal. Each decree holds for its season at its price; several may hold together, one of each kind.") if desk != null and bool(slot_rec.get("decree_mode", false)) else (String(spec["motto"]) if not leads_nobody else ScreenWords.w("screen.council_table.nobody")),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,
@@ -2043,3 +2126,93 @@ func state_digest() -> String:
 			"wildlife": wildlife_sim.state_digest(),
 		},
 	})
+
+
+# ------------------------------------------------------------------ words (docs/cloud/x/VOICE.md)
+
+## An id or token said as words: "PERFECT_PARRY" -> "perfect parry".
+static func _said(id: String) -> String:
+	return id.replace("_", " ").strip_edges().to_lower()
+
+
+## How warm the camp feels, in words, never degrees.
+static func _warmth_word(c: float) -> String:
+	if c < 0.0:
+		return "freezing"
+	if c < 8.0:
+		return "cold"
+	if c < 14.0:
+		return "chilly"
+	if c < 20.0:
+		return "mild"
+	if c < 30.0:
+		return "warm"
+	return "hot"
+
+
+static func _exposure_word(status: String) -> String:
+	return "cosy" if status == "cozy" else _said(status)
+
+
+## A blade's soundness (percent) in words.
+static func _soundness_word(pct: int) -> String:
+	if pct >= 90:
+		return "sound"
+	if pct >= 60:
+		return "a little worn"
+	if pct >= 30:
+		return "worn"
+	return "badly worn"
+
+
+## Breath left (percent) in words.
+static func _breath_word(pct: int) -> String:
+	if pct >= 80:
+		return "fresh"
+	if pct >= 50:
+		return "breathing hard"
+	if pct >= 20:
+		return "winded"
+	return "spent"
+
+
+static func _arc_words(arc: String) -> String:
+	return String({"HIGH": "from above", "LEFT": "from the left", "RIGHT": "from the right", "THRUST": "with the point"}.get(arc, _said(arc)))
+
+
+## The quarter a bearing in degrees points to: 65 -> "north-east".
+static func compass_word(deg: int) -> String:
+	return ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][posmod(roundi(float(deg) / 45.0), 8)]
+
+
+## A distance in millimetres as a person paces it: whole paces, by fives.
+static func paces_words(mm: int) -> String:
+	return VoiceWords.count(maxi(5, roundi(float(mm) / 5000.0) * 5), "pace")
+
+
+static func _fresh_word(milli: int) -> String:
+	if milli >= 900:
+		return "gone by within the hour"
+	if milli >= 600:
+		return "gone by this morning"
+	return "a day old or more"
+
+
+## How a horse takes to the one who tends it (HorsemanshipStablesSim's bond tiers).
+static func _bond_word(tier: String) -> String:
+	return String({"skittish": "shies from your hand", "broken": "stands for you", "steadied": "is easy with you",
+		"battle_trained": "trusts you", "bonded_steed": "comes at your voice"}.get(tier, "stands for you"))
+
+
+## What a formation is good for, from its guard and charge (1000 = as men stand anyhow).
+static func _formation_words(guard: int, charge: int) -> String:
+	if guard > charge:
+		return "It holds better than it strikes."
+	if charge > guard:
+		return "It strikes better than it holds."
+	return "It holds as well as it strikes."
+
+
+static func _full_stop(text: String) -> String:
+	var t := text.strip_edges()
+	return t if t == "" or t.right(1) in [".", "?", "!"] else t + "."

@@ -57,6 +57,13 @@ build/linux/directives_test: tests/directives_test.cpp $(LIB_LOBJ) $(HDR)
 directives_test: build/linux/directives_test
 .PHONY: directives_test
 
+# A ruler's war (cloud U): both hosts, the dawn hold, the meeting, upkeep, the feed rule, terms (tests/war_terms.sh)
+build/linux/war_terms_test: tests/war_terms_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/war_terms_test.cpp $(LIB_LOBJ) -o $@ -pthread
+war_terms_test: build/linux/war_terms_test
+.PHONY: war_terms_test
+
 # The instanced battle (OP_P_BATTLE): the hold, the close's numbers, save/load with a held pair, no draw (tests/battle.sh)
 build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
@@ -84,6 +91,20 @@ build/linux/tax_test: tests/tax_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/tax_test.cpp $(LIB_LOBJ) -o $@ -pthread
 tax_test: build/linux/tax_test
 .PHONY: tax_test
+
+# Plots against a ruler (OP_P_PLOT, §20.12): standing gates, coup, crushed, betrayed, a nobody's head, rising, save/load (tests/plots.sh)
+build/linux/plots_test: tests/plots_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/plots_test.cpp $(LIB_LOBJ) -o $@ -pthread
+plots_test: build/linux/plots_test
+.PHONY: plots_test
+
+# Roads up for a small realm (politics.model=living): leagues, momentum, claims by marriage, able rulers, rich towns (tests/rise.sh)
+build/linux/rise_test: tests/rise_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/rise_test.cpp $(LIB_LOBJ) -o $@ -pthread
+rise_test: build/linux/rise_test
+.PHONY: rise_test
 
 # Live caravan hazards (economy.caravan_*, staged): no player = no change, delays/raids with a player, save/load (tests/caravan_delay.sh)
 build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)

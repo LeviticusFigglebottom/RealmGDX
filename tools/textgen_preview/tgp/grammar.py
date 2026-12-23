@@ -100,13 +100,21 @@ class Theme:
         self.duplicates: list[tuple[str, str, str]] = []
         self.by_file: dict[str, list[str]] = {}
         self.lexicon: dict = {}  # lexicon.json: articles and plural rules for the `a` / `s` modifiers
+        self._appends: dict[str, list[dict]] = {}  # "+name" fragments waiting for (or added to) `name`
 
     def add_file(self, area: str, doc: dict):
         names = []
         for name, value in doc.get("symbols", {}).items():
+            if name.startswith("+"):
+                # "+name": fragments another file adds to a symbol it does not own (TextGrammar does the same)
+                base = name[1:]
+                self._appends.setdefault(base, []).extend(fragments(value))
+                if base in self.symbols:
+                    self.symbols[base] = self.symbols[base] + fragments(value)
+                continue
             if name in self.symbols:
                 self.duplicates.append((name, self.source[name], area))
-            self.symbols[name] = fragments(value)
+            self.symbols[name] = fragments(value) + self._appends.get(name, [])
             self.source[name] = area
             names.append(name)
         self.by_file.setdefault(area, []).extend(names)

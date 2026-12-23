@@ -124,7 +124,8 @@ func livelihood_card() -> Dictionary:
 	var pantry := 0
 	for v: Variant in (ff.get("harvest_pantry", {}) as Dictionary).values():
 		pantry += int(v)
-	var fish := (ff.get("fish_creel", []) as Array).size()
+	var led_creel := ValleyLand.ledger_creel(session, player_slot)   # cloud W: in the valley the catch is in the ledger
+	var fish := (ff.get("fish_creel", []) as Array).size() + int(led_creel["fresh"]) + int(led_creel["salted"])
 	var homes := (hb.get("homesteads", {}) as Dictionary).size()
 	var shops := (hb.get("businesses", {}) as Dictionary).size()
 	var lines: Array = [

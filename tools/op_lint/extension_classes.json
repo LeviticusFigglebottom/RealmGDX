@@ -972,6 +972,113 @@
      "return_value": {
       "type": "Dictionary"
      }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "target_id",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_plot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "target_id",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      }
+     ],
+     "name": "plot_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_state",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      }
+     ],
+     "name": "plot_targets",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "plot_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "plot_actions",
+     "return_value": {
+      "type": "PackedStringArray"
+     }
     }
    ],
    "name": "Chronicle",

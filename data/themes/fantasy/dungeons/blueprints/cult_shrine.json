@@ -1,0 +1,3387 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "cult_shrine",
+ "props": {
+  "shrine_veil": {
+   "size": [
+    3.0,
+    0.2,
+    3.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "shrine_defaced_saint": {
+   "size": [
+    1.2,
+    1.2,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "shrine_blood_basin": {
+   "size": [
+    1.6,
+    1.6,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "shrine_penitent_cage": {
+   "size": [
+    1.4,
+    1.4,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "a saint's shrine with a cloister for pilgrims, built honestly, until a cult moved in beneath it and found another god",
+  "rooms": [
+   {
+    "purpose": "shrine_door",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "processional_cloister",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "hall"
+    ]
+   },
+   {
+    "purpose": "initiates_dormitory",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "rite_scriptorium",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "votive_hall",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "set_piece"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "penitents_cells",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "robing_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "votive_niche",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "tithe_coffer",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "hierophants_cell",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "veil_rope",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "blood_altar",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "true_shrine",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "bell_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "undercroft_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "sacrifice_pit",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "robing_room",
+    "shrine_door"
+   ],
+   [
+    "hierophants_cell",
+    "blood_altar"
+   ],
+   [
+    "tithe_coffer",
+    "hierophants_cell"
+   ],
+   [
+    "veil_rope",
+    "processional_cloister"
+   ]
+  ],
+  "far": [
+   [
+    "blood_altar",
+    "shrine_door"
+   ],
+   [
+    "true_shrine",
+    "shrine_door"
+   ]
+  ],
+  "reuse": {
+   "bandits": {
+    "initiates_dormitory": "bandit_bunks",
+    "tithe_coffer": "loot_store"
+   },
+   "restless_dead": {
+    "votive_hall": "ossuary_hall"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "shrine_door_room",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "shrine_door"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shrine_defaced_saint",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "pew",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "chiselled_face"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The shrine's door: an altar with the saint's face chiselled off, and behind it the stair the pilgrims were never shown."
+  },
+  {
+   "id": "shrine_processional_cloister",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "processional_cloister"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "column_pair",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "carved_relief",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "overpainted_saints"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The cloister the pilgrims walked, its painted saints whitewashed over and new figures painted on the white."
+  },
+  {
+   "id": "shrine_initiates_dormitory",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "initiates_dormitory"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cot",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "cot",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "cot",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "chest",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "initiate_list"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The initiates' dormitory: rows of pallets, a robe folded on each, a list of names on the door."
+  },
+  {
+   "id": "shrine_rite_scriptorium",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "rite_scriptorium"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "scroll_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "lectern",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "rite_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The scriptorium where the rites are copied: desks, ink, a book whose pages are not in any letters you know."
+  },
+  {
+   "id": "shrine_votive_hall",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "votive_hall"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shrine_niche",
+     "at": "wall"
+    },
+    {
+     "prop": "shrine_niche",
+     "at": "wall"
+    },
+    {
+     "prop": "offering_bowl",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "new_votives"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A hall of votive offerings: hundreds of little figures of wax and clay, the old ones to the saint, the new ones to something else."
+  },
+  {
+   "id": "shrine_penitents_cells",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "penitents_cells"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shrine_penitent_cage",
+     "at": "wall",
+     "min_side": 11.0
+    },
+    {
+     "prop": "shrine_penitent_cage",
+     "at": "wall",
+     "min_side": 11.0
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "scratched_hymn"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The penitents' cells, where the doubters are kept to think: cages, and a hymn scratched into the bars."
+  },
+  {
+   "id": "shrine_robing_room",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "robing_room"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "weapon_rack",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "empty_peg"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The robing room: hooded robes on pegs, masks on a shelf, one peg empty."
+  },
+  {
+   "id": "shrine_votive_niche",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "votive_niche"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shrine_niche",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "relic_fragment"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "thrown_relics"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A niche where the saint's relics were kept, the relics thrown down and something else set up in their place."
+  },
+  {
+   "id": "shrine_tithe_coffer",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "tithe_coffer"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "strongbox",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "tithe"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "tithe_roll"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The coffer of the cult's tithes: the pilgrims' coin and the pilgrims' rings."
+  },
+  {
+   "id": "shrine_hierophants_cell",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "hierophants_cell"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bed",
+     "at": "wall"
+    },
+    {
+     "prop": "desk",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "patrons_letters"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The hierophant's cell: a bed, a desk, letters from people of standing in the country round, the undercroft key in a box."
+  },
+  {
+   "id": "shrine_veil_rope",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "veil_rope"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shrine_veil",
+     "at": "wall"
+    },
+    {
+     "prop": "counterweight",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "veil_rope"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The rope that draws the veil before the sanctum, and the counterweight that holds the sanctum door."
+  },
+  {
+   "id": "shrine_blood_altar",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "blood_altar"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shrine_defaced_saint",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "idol",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "ritual_circle",
+     "at": [
+      0.5,
+      0.45
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cult_relic"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "summoning_words"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    }
+   ],
+   "doc": "The blood altar: a sanctum dug under the old one, a basin, a ring, the hierophant and the thing they call down."
+  },
+  {
+   "id": "shrine_true_shrine",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "true_shrine"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sarcophagus",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "shrine_niche",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "saints_relic"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "walled_door"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The true shrine, walled up by the cult: the saint's tomb untouched, the candles the last pilgrim lit burned to nubs."
+  },
+  {
+   "id": "shrine_stairs",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "bell_stair",
+    "undercroft_stair"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "carved_relief",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "worn_steps"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A stair of the shrine: the bell tower's, or the one down into the undercroft, its steps worn into dishes by pilgrims."
+  },
+  {
+   "id": "shrine_sacrifice_pit",
+   "kinds": [
+    "cult_shrine"
+   ],
+   "purposes": [
+    "sacrifice_pit"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shrine_blood_basin",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    },
+    {
+     "prop": "candles",
+     "at": "wall"
+    },
+    {
+     "prop": "trapdoor",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "breathing_below"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "shrine_veil"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "candles"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "shrine_veil",
+      "pew",
+      "scroll_rack",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "candles",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The sacrifice pit: a shaft in the floor with a grate over it, a stain round the grate, and something breathing below."
+  }
+ ]
+}

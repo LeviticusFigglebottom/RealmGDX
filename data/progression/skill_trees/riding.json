@@ -1,0 +1,354 @@
+{
+  "schema": "realm-skill-tree/1",
+  "doc": "Riding: the horse under you, from the saddle. Cloud SK part finesse.",
+  "skill": {
+    "kind": "body"
+  },
+  "sources": {
+    "riding:ride": {
+      "skill": "riding",
+      "xp": 0.05,
+      "max_per_use": 5,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_finesse.gd",
+      "doc": "metres ridden in the saddle (canter and gallop count whole, walk and trot half; jumps over 8 m ignored; 4000 m a day)"
+    },
+    "riding:strike": {
+      "skill": "riding",
+      "xp": 8.0,
+      "max_per_use": 8,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_finesse.gd",
+      "doc": "a blow from the saddle that lands on a foe (ValleySaddle.struck; 30 a day)"
+    }
+  },
+  "effect_keys": {
+    "riding.speed_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.3,
+      "min_step": 0.08,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_mounts.gd",
+      "doc": "the speed every gait asks of your horse while you ride her (HorseBody.rider_speed)"
+    },
+    "riding.drain_mult": {
+      "op": "mul",
+      "min": 0.55,
+      "max": 1.0,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_mounts.gd",
+      "doc": "the stamina a canter or gallop costs your horse while you ride her (HorseBody.rider_drain)"
+    },
+    "riding.call_radius_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 3.0,
+      "min_step": 0.3,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/valley_mounts.gd",
+      "doc": "how far your whistle carries (mounts.json call_radius_m, 160 m by default; ValleyMounts.call_horse)"
+    },
+    "riding.seat_add": {
+      "op": "add",
+      "min": 0.0,
+      "max": 30.0,
+      "min_step": 6.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_saddle.gd",
+      "doc": "added to your seat when a blow could throw you from the saddle (MountGear.fall_check, seat 22 + gear)"
+    },
+    "riding.saddle_fight": {
+      "op": "add",
+      "min": 0.0,
+      "max": 1.0,
+      "min_step": 1.0,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_saddle.gd",
+      "doc": "1 = you fight from any saddle, not only a war saddle (ValleySaddle.can_fight)"
+    },
+    "riding.mounted_dmg_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.5,
+      "min_step": 0.1,
+      "scopes": [
+        "self"
+      ],
+      "consumer": "game/scenes/valley/n/valley_saddle.gd",
+      "doc": "damage of a blow struck from the saddle (ValleySaddle.strike_from_saddle)"
+    },
+    "riding.band_pace_mult": {
+      "op": "mul",
+      "min": 1.0,
+      "max": 1.5,
+      "min_step": 0.1,
+      "scopes": [
+        "band"
+      ],
+      "consumer": "game/combat/warband/valley_war_band.gd",
+      "doc": "how fast your war band closes up on you while you ride (ValleyWarBand._tick_member, the follow pace)"
+    }
+  },
+  "perks": [
+    {
+      "id": "riding_1a",
+      "tier": 1,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.speed_mult",
+          "value": 1.12,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_1b",
+      "tier": 1,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.drain_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_2a",
+      "tier": 2,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.call_radius_mult",
+          "value": 2.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_2b",
+      "tier": 2,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.seat_add",
+          "value": 12.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_3a",
+      "tier": 3,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.saddle_fight",
+          "value": 1.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_3b",
+      "tier": 3,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.band_pace_mult",
+          "value": 1.25,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "riding_4a",
+      "tier": 4,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.mounted_dmg_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_4b",
+      "tier": 4,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.drain_mult",
+          "value": 0.8,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_5a",
+      "tier": 5,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.speed_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_5b",
+      "tier": 5,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.seat_add",
+          "value": 10.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_6a",
+      "tier": 6,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.band_pace_mult",
+          "value": 1.2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "riding_6b",
+      "tier": 6,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.mounted_dmg_mult",
+          "value": 1.15,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_7a",
+      "tier": 7,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.drain_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_7b",
+      "tier": 7,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.speed_mult",
+          "value": 1.1,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_8a",
+      "tier": 8,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.seat_add",
+          "value": 10.0,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_8b",
+      "tier": 8,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.call_radius_mult",
+          "value": 1.5,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_9a",
+      "tier": 9,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.mounted_dmg_mult",
+          "value": 1.2,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_9b",
+      "tier": 9,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.band_pace_mult",
+          "value": 1.2,
+          "scope": "band"
+        }
+      ]
+    },
+    {
+      "id": "riding_10a",
+      "tier": 10,
+      "side": "a",
+      "effects": [
+        {
+          "key": "riding.speed_mult",
+          "value": 1.12,
+          "scope": "self"
+        },
+        {
+          "key": "riding.drain_mult",
+          "value": 0.85,
+          "scope": "self"
+        }
+      ]
+    },
+    {
+      "id": "riding_10b",
+      "tier": 10,
+      "side": "b",
+      "effects": [
+        {
+          "key": "riding.mounted_dmg_mult",
+          "value": 1.25,
+          "scope": "self"
+        },
+        {
+          "key": "riding.seat_add",
+          "value": 10.0,
+          "scope": "self"
+        }
+      ]
+    }
+  ]
+}

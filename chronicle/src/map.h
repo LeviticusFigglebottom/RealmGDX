@@ -26,6 +26,7 @@ struct Map {
     std::vector<u8> water;             // 0 land, 1 sea, 2 lake, 3 river
     std::vector<u8> rbiome;            // index into World::wd.biomes (255 = water)
     std::vector<u16> coast_d;          // cells to the nearest sea cell (capped)
+    std::vector<u8> road;              // road rank by caravan use: 0 none, 1 track, 2 road, 3 highway (genesis view)
     u32 river_min_flow = 0;            // flow at which a cell is a river
     u8 wind = 0;                       // prevailing wind: 0 from west, 1 from north, 2 from east, 3 from south
 
@@ -45,5 +46,6 @@ void cell_resources(const World& w, i32 cx, i32 cz, fx out[NUM_RES]);
 
 void generate_map_terrain(World& w);        // height, moisture, biome (dispatches to v2 when P.gen_v2)
 void generate_map_v2(World& w);             // map_v2.cpp
+void generate_roads_v2(World& w);           // map_v2.cpp: the `road` layer from routes and caravans (no draws)
 void assign_map_provinces(World& w);        // nearest settlement + province per cell (after provinces exist)
 } // namespace chr

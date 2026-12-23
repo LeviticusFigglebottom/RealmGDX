@@ -25,7 +25,6 @@ signal coop_lobby_updated(telemetry: Dictionary)
 signal locale_changed(slot: int, locale: String, rebound_count: int)
 signal quit_requested()
 
-const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
@@ -123,7 +122,7 @@ var schema_config: M6SchemaConfig
 var watch_mode: M6WatchMode
 var spawn_picker: M6SpawnPicker
 var theme_registry: ThemeRegistry
-var active_theme_id: String = "fantasy"
+var active_theme_id: String = ThemeData.DEFAULT_ID
 var sound_bank: SoundBank = null
 var l10n_bridge: L10nRuntimeBridge = null
 var _ui_foley_count: int = 0
@@ -140,6 +139,8 @@ var discovered_saves: Array[Dictionary] = []
 var latest_valid_save: Dictionary = {}
 ## Said under Continue when the newest save was damaged (a power cut, a full disk) and an earlier one is used; "" otherwise.
 var save_notice := ""
+## The launcher's word under Continue: the last journey asked for could not be opened ("" when it could).
+var load_notice := ""
 const SAVE_FELL_BACK := "Your last save was damaged. This is the one before it."
 var credits_text_loaded: String = ""
 var credits_source_path: String = ""
@@ -220,6 +221,14 @@ var creator_enabled: bool = true
 ## optionally the world preset and whose life to take over. Applied to the place once per choice (`_experience_applied`).
 var experience_id: String = JourneyExperiences.default_id()
 var _experience_applied := ""
+## "Rule a Realm": the realm chosen of the three this world offers (CrownPicker; docs/cloud/u/CROWNS.md), counted once
+## per grown world (`_crowns_key`) and never per frame.
+var crown_id := CrownPicker.GREAT
+var _crowns: Dictionary = {}
+var _crowns_key := ""
+var _crowns_asked := 0            # the newest request to count them; an older one that wakes later does nothing
+var _crown_home := 0              # the capital the slot was placed in by its realm (0: the first place on offer)
+var _crown_box: VBoxContainer = null
 ## Where this slot's journey begins (the value `start.place` takes; JourneyPlaces).
 var journey_places := JourneyPlaces.new()
 var _start_place: Dictionary = {}
@@ -359,6 +368,7 @@ func ensure_initialized() -> void:
 		prefs_store.load_slot(player_slot)
 		if is_host_caller:
 			prefs_store.load_host()
+	AccessibilityLive.apply_ui_scale(self, prefs_store, player_slot)   # B9: display.ui_scale on the Title too
 
 	if input_binder == null:
 		input_binder = InputBinder.new(true, "", prefs_dir)
@@ -386,7 +396,7 @@ func ensure_initialized() -> void:
 	if theme_registry != null:
 		if not theme_registry.has_pack(active_theme_id):
 			var ids := registered_theme_ids()
-			active_theme_id = ids[0] if not ids.is_empty() else "fantasy"
+			active_theme_id = ids[0] if not ids.is_empty() else ThemeData.DEFAULT_ID
 		if theme_registry.has_pack(active_theme_id):
 			theme_registry.switch_theme(active_theme_id)
 	schema_config.theme_id = active_theme_id
@@ -426,8 +436,13 @@ func _apply_responsive_title_sizing() -> void:
 	_title_column.offset_left = NAV_INSET
 	_title_column.offset_right = NAV_INSET + nav_w
 	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
+	# Larger text: the wordmark (a logo, not words to read) and the air between plaques give way, so the five plaques
+	# still stand on a 720-high canvas at text 1.75 (CONTROLS_WORDS.md).
+	var big_text := _effective_text_scale() >= 1.5
+	if _nav_vb != null:
+		_nav_vb.add_theme_constant_override(&"separation", 6 if big_text else 10)
 	if _wordmark_lbl != null:
-		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if is_pseudo else 72)
+		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if is_pseudo else (60 if big_text else 72))
 	if _title_subtitle_lbl != null:
 		_title_subtitle_lbl.add_theme_font_size_override(&"font_size", _fs(16 if is_pseudo else 19, Metrics.FLOOR_BODY))
 	if _continue_sub_lbl != null:
@@ -545,55 +560,33 @@ func _refresh_locale_toggle_chrome() -> void:
 	_locale_toggle_btn.theme_type_variation = &"PrimaryButton" if is_pseudo else &""
 
 
-## Builds the canonical multi-theme ThemeRegistry (Fantasy + Prehistoric + optional Steampunk auto-discovery).
+## Builds the game's ThemeRegistry: the default theme, every data theme (`data/themes/<id>/theme.json`) and every
+## script pack (ThemeRegistry.build_default; no theme but the default is named here).
 static func build_default_theme_registry() -> ThemeRegistry:
-	var reg := ThemeRegistry.new()
-	var fantasy_pack := FantasyThemeAdapter.build_pack()
-	if not fantasy_pack.is_empty():
-		reg.register_pack(fantasy_pack)
-	PrehistoricThemePack.register_into(reg)
-	if ResourceLoader.exists(STEAMPUNK_PACK_PATH):
-		var sp_res: Variant = ResourceLoader.load(STEAMPUNK_PACK_PATH)
-		if sp_res is Script:
-			var sp_scr := sp_res as Script
-			if sp_scr.has_method(&"register_into"):
-				sp_scr.call(&"register_into", reg)
-			elif sp_scr.has_method(&"build_pack"):
-				var sp_pack: Variant = sp_scr.call(&"build_pack")
-				if sp_pack is Dictionary and not (sp_pack as Dictionary).is_empty():
-					reg.register_pack(sp_pack as Dictionary)
-	if reg.has_pack("fantasy"):
-		reg.switch_theme("fantasy")
-	return reg
+	return ThemeRegistry.build_default()
 
-## Returns registered theme IDs in canonical display order (`fantasy`, `prehistoric`, then sorted extras).
+## Returns registered theme IDs in display order: the default theme first, then the others by id.
 func registered_theme_ids() -> Array[String]:
 	if theme_registry == null:
-		return ["fantasy"]
-	var raw := theme_registry.list_pack_ids()
-	var out: Array[String] = []
-	for preferred: String in ["fantasy", "prehistoric", "steampunk"]:
-		if preferred in raw:
-			out.append(preferred)
-	for tid: String in raw:
-		if not (tid in out):
-			out.append(tid)
-	return out
+		return [ThemeData.DEFAULT_ID]
+	return theme_registry.ordered_ids()
 
 func _effective_text_scale() -> float:
 	var tscale := 1.0
 	if prefs_store != null:
 		var ts_v: Variant = prefs_store.get_pref(player_slot, "accessibility.text_size")
 		if (ts_v is float or ts_v is int) and not (ts_v is bool):
-			tscale = clampf(float(ts_v), 0.75, 1.50)
+			tscale = clampf(float(ts_v), 0.75, 1.75)   # the largest text size Settings offers (client_prefs 0.85..1.75)
 	return tscale
 
 func _build_theme_ui_for_pack(pack: Dictionary, tscale: float = -1.0) -> Theme:
 	var eff_scale := tscale if tscale > 0.0 else _effective_text_scale()
-	var pid := String(pack.get("id", "fantasy"))
-	if pid == "fantasy":
-		return UiSkin.build_theme("hearthfolk", eff_scale, _last_viewport_h)
+	# A pack whose skin is one of the named skins gets that skin; any other pack's own skin spec is built (data, not
+	# a theme branch: the default theme's pack carries the named hearthfolk skin).
 	var skin_v: Variant = pack.get("ui_skin", {})
+	var named := String((skin_v as Dictionary).get("id", "")) if skin_v is Dictionary else ""
+	if named != "" and UiSkin.known_skin_ids().has(named):
+		return UiSkin.build_theme(named, eff_scale, _last_viewport_h)
 	if skin_v is Dictionary and not (skin_v as Dictionary).is_empty():
 		return UiSkin.build_theme_from_spec(skin_v as Dictionary, eff_scale, _last_viewport_h)
 	return UiSkin.build_theme("hearthfolk", eff_scale, _last_viewport_h)
@@ -912,19 +905,98 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 		"state_hash": String(watch_mode.ch.state_hash()),
 	}
 
+## True when the grown world is not the one now asked for (none yet, already joined, or another seed, realm or rules).
+func _world_is_another() -> bool:
+	return (not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch()
+		or watch_mode.active_preset_id != schema_config.active_preset_id or watch_mode.active_seed != schema_config.active_seed
+		or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
+
+
+## Grows the world New Journey asks for, once: the same world is kept until the seed, realm or rules change.
+func _grow_world_if_needed() -> Dictionary:
+	if not _world_is_another():
+		return {"ok": true, "error": ""}
+	spawn_picker.reset_slots()
+	_experience_applied = ""
+	return start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+
+
+# --- "Rule a Realm": three realms of this world (CrownPicker) ---------------------
+
+func _ruling() -> bool:
+	return String(JourneyExperiences.find(experience_id).get("takeover", "")) == "rule"
+
+
+func _crowns_known() -> bool:
+	return not _crowns.is_empty() and not _world_is_another() and _crowns_key == _crowns_world()
+
+
+func _crowns_world() -> String:
+	return "%d|%d|%s" % [watch_mode.ch.get_instance_id(), int(watch_mode.ch.get_tick()), get_active_locale()]
+
+
+## The realms on offer now (CrownPicker rows), growing the world first when it must.
+func crowns() -> Array:
+	if not bool(_grow_world_if_needed().get("ok", false)):
+		return []
+	if not _crowns_known():
+		_crowns = CrownPicker.pick(watch_mode.ch, player_slot, _crown_words)
+		_crowns_key = _crowns_world()
+	return _crowns["rows"]
+
+
+## The realm this journey will rule: the one chosen, or the first on offer when this world lacks it. {} when the way to
+## begin is another, or no ruler can be taken over (then Rule a Realm picks the largest town's highest-born, as before).
+func chosen_crown() -> Dictionary:
+	if not _ruling():
+		return {}
+	var rows := crowns()
+	for r: Dictionary in rows:
+		if String(r["id"]) == crown_id:
+			return r
+	return rows[0] if not rows.is_empty() else {}
+
+
+func choose_crown(id: String) -> void:
+	if id in CrownPicker.IDS:
+		crown_id = id
+
+
+func _crown_words(key: String, params: Dictionary = {}) -> String:
+	return UiPanelModel.shared_strings().tr_key(key, params)
+
+
+## Where the slot begins when it now stands in `sid`: its realm's capital; 0 (the first place on offer) once no realm
+## holds it there any more.
+func _begin_in(sid: int, crown: Dictionary) -> int:
+	if not crown.is_empty():
+		return int(crown["capital"])
+	return 0 if sid == _crown_home else sid
+
+
+## The places on offer, the ruled realm's capital first (JourneyPlaces makes the first the walked town).
+func _start_roster() -> Array[Dictionary]:
+	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
+	for i in roster.size():
+		if int(roster[i]["id"]) == _crown_home:
+			roster.push_front(roster.pop_at(i))
+			break
+	return roster
+
+
 ## Prepares the Spawn Picker for `player_slot` from the active Watch Mode Chronicle (booting one if needed).
 func prepare_spawn_picker() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
-		spawn_picker.reset_slots()
-		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
-		if not bool(booted.get("ok", false)):
-			return booted
-	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
+	var grown := _grow_world_if_needed()
+	if not bool(grown.get("ok", false)):
+		return grown
+	var crown := chosen_crown()
+	var cur_state := spawn_picker.get_slot_state(player_slot)
+	var sid := _begin_in(int(cur_state.get("settlement_id", 0)), crown)
+	_crown_home = int(crown.get("capital", 0))
+	var roster := _start_roster()
 	if roster.is_empty():
 		return {"ok": false, "error": "no settlements available in Chronicle world"}
-	var cur_state := spawn_picker.get_slot_state(player_slot)
-	var sid := int(cur_state.get("settlement_id", 0))
 	var found := false
 	for r: Dictionary in roster:
 		if int(r["id"]) == sid:
@@ -941,14 +1013,15 @@ func prepare_spawn_picker() -> Dictionary:
 ## VISION P2: the chosen way to begin takes over its person in `sid` once per (experience, place); the player may set
 ## it aside on the origin page and it stays aside.
 func _apply_experience(sid: int) -> void:
-	var key := "%s:%d" % [experience_id, sid]
+	var crown := chosen_crown()
+	var key := "%s:%s:%d" % [experience_id, String(crown.get("id", "")), sid]
 	if _experience_applied == key:
 		return
 	_experience_applied = key
 	if experience_id == "":
 		return                  # no way chosen: the place's lives stay as the player leaves them
 	var exp := JourneyExperiences.find(experience_id)
-	var pid := JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot))
+	var pid := int(crown["ruler"]) if not crown.is_empty() else JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot))
 	if pid > 0:
 		spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, pid)
 	elif _taking_over():
@@ -974,15 +1047,15 @@ func select_experience(id: String) -> Dictionary:
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
-		spawn_picker.reset_slots()
-		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
-		if not bool(booted.get("ok", false)):
-			return booted
+	var grown := _grow_world_if_needed()
+	if not bool(grown.get("ok", false)):
+		return grown
 
 	var st := spawn_picker.get_slot_state(player_slot)
 	var sid := int(st.get("settlement_id", 0))
-	if sid <= 0:
+	var crown := chosen_crown()
+	_crowns_asked += 1              # a count still waiting must not grow a world behind the journey
+	if sid <= 0 or sid != _begin_in(sid, crown):
 		var prep := prepare_spawn_picker()
 		if not bool(prep.get("ok", false)):
 			return prep
@@ -1014,7 +1087,7 @@ func launch_new_world() -> Dictionary:
 		"ok": true,
 		"mode": "new_game",
 		"scene": "valley",
-		# Lead decision Q4: the journey opens at dusk on the OPENING date (valley_session / WS4 living clock read it).
+		# Lead decision Q4: the journey opens at JourneyStart.START_HOUR on the OPENING date (valley_session / WS4 living clock read it).
 		"start_hour": float(JourneyStartT.START_HOUR),
 		"theme_id": active_theme_id,
 		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),
@@ -1036,8 +1109,10 @@ func launch_new_world() -> Dictionary:
 		"join_receipt": join_res,
 		"experience": {"id": experience_id, "road": String(JourneyExperiences.find(experience_id).get("road", ""))} if experience_id != "" else {},
 	}
+	if not crown.is_empty() and int(session_config["adopt_person"]) == int(crown["ruler"]):
+		session_config["experience"]["crown"] = String(crown["id"])   # theme-lint: ok (the journey's key, not shown)
 	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).
-	if start_place() != JourneyPlaces.HUB and open_start_places(spawn_picker.inspect_settlements(watch_mode.ch)).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
+	if start_place() != JourneyPlaces.HUB and open_start_places(_start_roster()).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
 		(session_config["overrides"] as Dictionary)["start.place"] = start_place()
 	HeroLook.set_creator_for_slot(player_slot, creator)
 	start_world.emit(session_config)
@@ -1114,7 +1189,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 			"header": hdr,
 			"label": str(hdr.get("label", path.get_file().get_basename())),
 			"world_id": str(hdr.get("world_id", "")),
-			"theme_id": str(hdr.get("theme_id", "fantasy")),
+			"theme_id": str(hdr.get("theme_id", ThemeData.DEFAULT_ID)),
 			"world_seed": int(hdr.get("world_seed", 0)),
 			"tick": int(hdr.get("tick", 0)),
 			"save_kind": kind_str,
@@ -1517,11 +1592,31 @@ func _build_root_layout() -> void:
 	_build_codex_view()
 	_build_settings_view()
 	_build_credits_view()
+	_attach_pad_navs()
 	# Realm Tools is a developer window: a release build never makes it (DevGate; UI spec S01, slice plan Q8).
 	if DevGateT.dev_tools_enabled():
 		_build_realm_tools_modal(_window_root)
 	_bind_title_l10n_controls()
 	_refresh_locale_toggle_chrome()
+
+
+## B9 pad reach (cloud T): each Title window takes focus when it opens, and takes it back on the first d-pad press
+## when nothing holds it, so a pad alone works the Title (PadNav). menu_back stays with _unhandled_input above.
+func _attach_pad_navs() -> void:
+	var pad_nav: GDScript = load("res://ui/kit/pad_nav.gd")
+	var title_first := func() -> Control:
+		return _continue_btn if (_continue_btn != null and _continue_btn.is_visible_in_tree()) else _new_game_btn
+	for v: Control in [_title_view, _new_game_view, _advanced_view, _load_view, _coop_view, _codex_view, _credits_view]:
+		if v != null and is_instance_valid(v) and v.get_node_or_null(^"PadNav") == null:
+			pad_nav.call(&"attach", v, {"preferred": title_first} if v == _title_view else {})
+	# New Journey's footer is one row: left and right stay on it (the geometric search jumped from Advanced up into
+	# the realm cards, so Begin Journey and Next were out of reach). Hidden buttons are stepped over by Godot.
+	var foot: Array[Control] = [_wizard_back_btn, _wizard_advanced_toggle_btn, _wizard_quick_begin_btn, _wizard_next_btn]
+	for i in foot.size():
+		if foot[i] == null:
+			continue
+		foot[i].focus_neighbor_left = foot[i].get_path_to(foot[i - 1]) if i > 0 and foot[i - 1] != null else NodePath(".")
+		foot[i].focus_neighbor_right = foot[i].get_path_to(foot[i + 1]) if i + 1 < foot.size() and foot[i + 1] != null else NodePath(".")
 
 
 func _create_title_vignette() -> TextureRect:
@@ -2002,6 +2097,8 @@ func _refresh_title_continue_state() -> void:
 				_continue_sub_lbl.text = "%s · %s" % [lbl, MenuFormat.format_calendar_tick(tick_v)]
 			if save_notice != "":
 				_continue_sub_lbl.text += "\n" + save_notice
+			if load_notice != "":
+				_continue_sub_lbl.text += "\n" + load_notice
 		else:
 			_continue_sub_lbl.text = ""
 	if _load_btn != null:
@@ -2079,9 +2176,10 @@ func _build_new_game_view() -> void:
 	_wizard_status_lbl = _label("", &"SubtitleLabel")
 	_wizard_status_lbl.name = "WizardStatusLabel"
 	_wizard_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_wizard_status_lbl.clip_text = true
-	_wizard_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_wizard_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # wraps at large text, never cut short with "..."
+	_wizard_status_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(_wizard_status_lbl)
+	preload("res://ui/kit/whole_words.gd").keep(_wizard_status_lbl)
 
 	_wizard_advanced_toggle_btn = Button.new()
 	_wizard_advanced_toggle_btn.name = "AdvancedWorldRulesButton"
@@ -2395,20 +2493,12 @@ func _sync_preset_cards() -> void:
 
 
 static func _theme_tagline_for_pack(pack: Dictionary) -> String:
-	var desc := String(pack.get("description", "")).strip_edges()
-	if desc != "":
-		return desc
-	match String(pack.get("id", "")):
-		"fantasy":
-			return "Castles, cobbled roads and old kingdoms."
-		"prehistoric":
-			return "Bone, hide and fire at the dawn of the tribes."
-		"steampunk":
-			return "Brass, steam and soot-dark cities."
-	return ""
+	# The tagline is the pack's own `description` (theme data); a pack without one shows its name only.
+	return String(pack.get("description", "")).strip_edges()
 
 
 func _update_preset_forecast_label(run_live := false) -> void:
+	_crowns_may_have_changed()
 	var preset_lbl := _preset_label(schema_config.active_preset_id)
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and not _on_origin_page():
 		_wizard_status_lbl.text = "%s · Seed %d" % [preset_lbl, schema_config.active_seed]
@@ -2438,7 +2528,8 @@ static func _thousands(n: int) -> String:
 ## The places this journey may begin in (JourneyPlaces), the hub first.
 func open_start_places(roster: Array) -> Array[Dictionary]:
 	var ch: Object = watch_mode.ch
-	return journey_places.open(roster, ch.call(&"get_settlements") if ch != null else [], schema_config.active_seed, schema_config.get_user_overrides(), schema_config.knobs_by_key)
+	var open := journey_places.open(roster, ch.call(&"get_settlements") if ch != null else [], schema_config.active_seed, schema_config.get_user_overrides(), schema_config.knobs_by_key)
+	return open if _crown_home == 0 else open.slice(0, 1)     # a ruler begins in the capital
 
 
 func start_place() -> String:
@@ -2534,7 +2625,7 @@ func _build_origin_page() -> void:
 	if not bool(prep.get("ok", false)):
 		_wizard_body.add_child(_label("This realm could not be prepared: %s" % String(prep.get("error", "")), &"", true))
 		return
-	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
+	var roster := _start_roster()
 	_town_name = TownNameT.swap(_town_name, String(roster[0].get("name", "")) if not roster.is_empty() else "")
 	var st := spawn_picker.get_slot_state(player_slot)
 	var sel_sid := int(st.get("settlement_id", 0))
@@ -2628,7 +2719,7 @@ func _build_origin_page() -> void:
 			var gear_names: Array[String] = []
 			for g in gear:
 				gear_names.append(String(g).replace("_", " "))
-			var carry := "You carry %d coin" % int(bg.get("starting_coin", 0))
+			var carry := "You carry %s" % VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN)
 			if not gear_names.is_empty():
 				carry += ", " + ", ".join(gear_names)
 			cvb.add_child(_label(carry + ".", &"SubtitleLabel", true))
@@ -2677,6 +2768,82 @@ func _build_experience_row() -> void:
 				_play_menu_foley(&"button_click")
 				select_experience("" if eid == experience_id else eid)   # pressing the chosen one again leaves it open
 				_rebuild_wizard_step_body()}))
+	_build_crown_row()
+
+
+## Under "Rule a Realm": the realms this world offers a ruler, each with what one takes on. Counting them grows the
+## world (seconds), so the page shows a line first and the cards when they are known; a new seed counts them again.
+func _build_crown_row() -> void:
+	_crown_box = null
+	if _wizard_quick_begin_btn != null:
+		_wizard_quick_begin_btn.tooltip_text = _crown_words("new_game.reign.begin_tip") if _ruling() else "Begin now in the realm's largest settlement."
+	if not _ruling():
+		return
+	_crown_box = VBoxContainer.new()
+	_crown_box.name = "CrownBox"
+	_crown_box.add_theme_constant_override(&"separation", 8)
+	_wizard_body.add_child(_crown_box)
+	_fill_crown_row()           # the page's own forecast update, last in _build_realm_page, starts the count
+
+
+func _fill_crown_row() -> void:
+	var fo := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var keep := String(fo.name) if fo != null and _crown_box.is_ancestor_of(fo) else ""
+	for c in _crown_box.get_children():
+		_crown_box.remove_child(c)
+		c.queue_free()
+	_crown_box.add_child(_label(_crown_words("new_game.reign.heading"), &"SectionLabel"))
+	var line := _label(_crown_words("new_game.reign.counting"), &"SubtitleLabel", true)
+	line.name = "CrownStatus"
+	_crown_box.add_child(line)
+	if not _crowns_known():
+		return
+	var chosen := chosen_crown()
+	var missing: Dictionary = _crowns["missing"]
+	line.text = String(missing[CrownPicker.GREAT]) if chosen.is_empty() else " ".join([_crown_words("new_game.reign.hint")] + missing.values())
+	if chosen.is_empty():
+		return
+	var row := GridContainer.new()
+	row.name = "CrownRow"
+	row.columns = 3
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override(&"h_separation", 12)
+	_crown_box.add_child(row)
+	for r: Dictionary in _crowns["rows"]:
+		var cid := String(r["id"])
+		var w: Dictionary = r["words"]
+		var card := CardButton.build("Crown_%s" % cid, String(w["title"]), w["lines"], {  # theme-lint: ok (a node name)
+			"selected": cid == String(chosen.get("id", "")), "subtitle": String(w["subtitle"]), "text_scale": _effective_text_scale(),
+			"on_press": func() -> void:
+				_play_menu_foley(&"button_click")
+				choose_crown(cid)
+				_fill_crown_row()})
+		row.add_child(card)
+		if keep == String(card.name):
+			card.grab_focus.call_deferred()
+
+
+## The seed, the realm or its rules changed under the row: say so now, count again once the player's hand rests.
+func _crowns_may_have_changed() -> void:
+	if _crown_box != null and is_instance_valid(_crown_box) and _crown_box.is_inside_tree() and not _crowns_known():
+		_fill_crown_row()
+		_count_crowns(0.3)
+
+
+func _count_crowns(wait_s: float) -> void:
+	_crowns_asked += 1
+	var asked := _crowns_asked
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(wait_s).timeout
+	if asked != _crowns_asked or not is_inside_tree() or not _ruling() or current_screen != SCREEN_NEW_GAME \
+			or _crown_box == null or not is_instance_valid(_crown_box) or not _crown_box.is_inside_tree():
+		return
+	crowns()
+	if _crowns_known():
+		_fill_crown_row()
+	else:
+		(_crown_box.get_node(^"CrownStatus") as Label).text = _crown_words("new_game.reign.failed")
 
 
 ## VISION P4(d): live as someone who already lives in the place you begin, from its ruler to its beggars. Each is a
@@ -2710,7 +2877,7 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 	var gear: Array[String] = []
 	for g: Variant in bg.get("starting_gear", []):
 		gear.append(String(g).to_lower())
-	vb.add_child(_label("You have %d coin%s." % [int(bg.get("starting_coin", 0)), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
+	vb.add_child(_label("You have %s%s." % [VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
@@ -2934,7 +3101,7 @@ func _rebuild_load_list_ui() -> void:
 	if valid_n > 0:
 		sub = "%d saved journey%s, newest first" % [valid_n, "" if valid_n == 1 else "s"]
 	if bad_n > 0:
-		sub += " · %d file%s could not be read" % [bad_n, "" if bad_n == 1 else "s"]
+		sub += " · %s could not be read" % VoiceWords.count(bad_n, "file")
 	if _load_view != null:
 		(_load_view as UiWindowT).set_title("Load Journey", sub)
 
@@ -3223,7 +3390,7 @@ func _refresh_coop_lobby_hud() -> Dictionary:
 		row.add_child(state)
 
 	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
-		var head := "%d traveller%s here, %d ready." % [here, "" if here == 1 else "s", ready_n]
+		var head := "%s here, %d ready." % [VoiceWords.count(here, "traveller"), ready_n]
 		_coop_status_lbl.text = "%s %s" % [head, "Everyone is in step." if synced else "Catching up with the host."] if coop_dev_details_open \
 			else UiPanelModel.shared_strings().tr_key("title.coop_not_yet")
 	if _coop_lobby_parts != null and is_instance_valid(_coop_lobby_parts):

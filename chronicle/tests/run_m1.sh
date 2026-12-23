@@ -99,6 +99,21 @@ bash tests/caravan_delay.sh > $OUT/m1_caravan_delay.txt; cdrc=$?
 cat $OUT/m1_caravan_delay.txt
 (( cdrc == 0 )) || fail "caravan_delay"
 
+echo "== (4h) plots against a ruler (tests/plots.sh): standing gates, coup, crushed, betrayed, a nobody's head, rising, save/load + delta, claimant probe threads 1 = 4"
+bash tests/plots.sh > $OUT/m1_plots.txt; plrc=$?
+cat $OUT/m1_plots.txt
+(( plrc == 0 )) || fail "plots"
+
+echo "== (4i) roads up for a small realm (tests/rise.sh): politics.model=living leagues, momentum, claims and unions, able rulers, hired swords, why() chains"
+bash tests/rise.sh > $OUT/m1_rise.txt; rirc=$?
+cat $OUT/m1_rise.txt
+(( rirc == 0 )) || fail "rise"
+
+echo "== (4j) world sites (tests/world_sites.sh): read-only POI/dungeon view, no wet sites, a dungeon in every v2 world, planted faults"
+bash tests/world_sites.sh > $OUT/m1_world_sites.txt; wsrc=$?
+tail -6 $OUT/m1_world_sites.txt
+(( wsrc == 0 )) || fail "world_sites"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 

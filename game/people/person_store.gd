@@ -30,6 +30,16 @@ const TIER_NOTABLE := 3
 const INFO_CAP_NOTABLE := 32
 const INFO_CAP_OTHER := 12
 const REL_CAP := 30
+## Bounded memory (docs/WORLD_VITALITY.md section P2, the walked valley's soak): an Event nobody holds a memory of any
+## more (no Info row, no warrant, no open Situation, and not a cause of one of those, up to the 12 hops of `why` and
+## `worldline`) is forgotten once it is this old, with the watch's "dealt with" marks for it. Without this the event
+## table grew with every deed for as long as the game ran.
+const EVENT_FORGET_TICKS := 60 * 1440
+## The journal (the replay source since the last keyframe) keeps the newest JOURNAL_KEEP entries; it is trimmed when it
+## reaches twice that. A save is a keyframe, so older entries are never replayed. Nothing else reads it.
+const JOURNAL_KEEP := 64
+## A deed is news for a month: heard of later, it no longer moves an opinion or holds off its fading (is_news).
+const OPINION_NEWS_TICKS := 30 * 1440
 
 # Serialisation / hash order of each table (§6.1: the field list is the order).
 const PERSON_FIELDS := ["id", "flags", "created", "origin_settlement", "origin_household_slot", "birth_tick", "twin_index",
@@ -66,6 +76,8 @@ var settlement_info: Dictionary = {}
 var town_pressure := 0             # TownPressure target the valley sets from the Chronicle settlement (crisis < 0)
 var town_mood := 0                 # the felt town mood in tenths, eased hourly toward town_pressure x 10 (PeopleSim)
 var town_reasons: Array = []       # TownPressure reason tokens behind town_pressure, worst first
+var town_story: Dictionary = {}    # TownStory: each matter's stage (coming, here, easing, over) and who left (presentation)
+var town_names: Dictionary = {}    # what the town's talk names: settlement, realm, ruler, enemy, building (Chronicle words)
 var quirk_reg: Array = []          # u16 quirk id -> registry entry (people/data/quirks.json)
 var activities: Array = []         # people/data/activities.json activities
 
@@ -331,11 +343,20 @@ func add_info(holder: int, event_id: int, hops: int, confidence: int, distortion
 	info[holder] = rows
 	_evict_info(holder)
 	_touch("info", holder)
-	# Opinion of the agent moves by the canonical judgement (DIALOGUE §6, deed_surfacing judgement doc).
+	# Opinion of the agent moves by the canonical judgement (DIALOGUE §6, deed_surfacing judgement doc), while the deed
+	# is news (OPINION_NEWS_TICKS).
 	var agent := _actor(ev, E.R_AGENT)
-	if agent != 0 and agent != holder and int(ev.kind) == E.event_kind(&"Deed"):
+	if agent != 0 and agent != holder and int(ev.kind) == E.event_kind(&"Deed") and is_news(ev):
 		nudge_rel(holder, agent, Judge.opinion_delta(self, holder, ev, hops), 4 if hops == 0 else 1)
 	return true
+
+
+## Whether `ev` is still news: a deed moves the opinion of whoever hears of it only within OPINION_NEWS_TICKS of the
+## deed. Old news moves no one: once memories are full, a fact pushed out of one and told again weeks later was judged
+## again on every return, and the soak's helper was loved by all at the 1000 clamp within three weeks of the town's
+## memories filling (docs/WORLD_VITALITY.md section P2).
+func is_news(ev: Dictionary) -> bool:
+	return tick - int(ev.get("tick", tick)) <= OPINION_NEWS_TICKS
 
 
 func _evict_info(holder: int) -> void:
@@ -628,7 +649,7 @@ func submit(actor_id: int, op: StringName, args: Dictionary, client_seq: int) ->
 	_journal_seq += 1
 	var e := {"kind": "cmd", "seq": _journal_seq, "arrival": _arrival, "slot": slot_of(actor_id), "actor_id": actor_id,
 		"op": op, "args": args.duplicate(true), "client_seq": client_seq}
-	journal.append(e)
+	_journal_append(e)
 	_inbox.append(e)
 	_arrival += 1
 	return _journal_seq
@@ -646,10 +667,61 @@ func submit_deed(deed: Dictionary) -> int:
 	var w: Array = d.get("witnesses", [])
 	d.witnesses = w.slice(0, 8)
 	var e := {"kind": "deed", "seq": _journal_seq, "arrival": _arrival, "deed": d}
-	journal.append(e)
+	_journal_append(e)
 	_inbox.append(e)
 	_arrival += 1
 	return _journal_seq
+
+
+func _journal_append(e: Dictionary) -> void:
+	journal.append(e)
+	if journal.size() >= JOURNAL_KEEP * 2:
+		journal = journal.slice(journal.size() - JOURNAL_KEEP)
+
+
+## Forgets the events nobody remembers (EVENT_FORGET_TICKS); run by the nightly pass. Returns how many went.
+func forget_events() -> int:
+	var keep := {}
+	for h: Variant in info:
+		for r: Dictionary in info[h]:
+			keep[int(r.event)] = true
+	for g: Variant in goals:
+		keep[int((goals[g] as Dictionary).get("cause", 0))] = true
+	for sid: Variant in situations:
+		var st: Dictionary = situations[sid]
+		keep[int(st.get("event", 0))] = true
+		for c: Variant in st.get("causes", []):
+			keep[int(c)] = true
+	for id: Variant in keep.keys():
+		var cur := int(id)
+		for i in 12:
+			if not events.has(cur):
+				break
+			cur = int(events[cur].causes[0])
+			if cur == 0 or keep.has(cur):
+				break
+			keep[cur] = true
+	var drop := {}
+	var ids: Array = events.keys()
+	ids.sort()
+	for id: int in ids:
+		if not keep.has(id) and tick - int(events[id].tick) > EVENT_FORGET_TICKS:
+			drop[id] = true
+	if drop.is_empty():
+		return 0
+	for id: int in drop:
+		events.erase(id)
+		# A forgotten row leaves no delta behind (a client's copy goes with its next keyframe), so the dirty set
+		# stays bounded by the rows that live.
+		if _dirty.has("events"):
+			(_dirty["events"] as Dictionary).erase(id)
+	var hk: Array = handled.keys()
+	hk.sort()
+	for k: Variant in hk:
+		var parts := String(k).split(":")
+		if parts.size() == 2 and drop.has(int(parts[1])):
+			handled.erase(k)
+	return drop.size()
 
 
 ## RequestCompression (§20.6): granted when every active slot has a request; the smallest factor wins.
@@ -867,7 +939,7 @@ func snapshot() -> PackedByteArray:
 	return var_to_bytes({"v": 1, "tick": tick, "seed": seed, "serial": _serial.duplicate(), "tags": Array(tags),
 		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "tables": t,
 		"meta": {"venue": venue, "settlement_id": settlement_id, "settlement_info": settlement_info.duplicate(true),
-			"town": [town_pressure, town_mood, town_reasons.duplicate()]}})
+			"town": [town_pressure, town_mood, town_reasons.duplicate(), town_story.duplicate(true), town_names.duplicate(true)]}})
 
 
 func load_snapshot(b: PackedByteArray) -> void:
@@ -891,6 +963,9 @@ func load_snapshot(b: PackedByteArray) -> void:
 	town_pressure = int(town[0])
 	town_mood = int(town[1])
 	town_reasons = (town[2] as Array).duplicate()
+	# appended later (TownStory, cloud P): older snapshots carry three entries and open on a town with no story yet
+	town_story = (town[3] as Dictionary).duplicate(true) if town.size() > 3 and town[3] is Dictionary else {}
+	town_names = (town[4] as Dictionary).duplicate(true) if town.size() > 4 and town[4] is Dictionary else {}
 	persons.clear(); info.clear(); rels.clear(); events.clear(); situations.clear(); slots.clear(); places.clear()
 	schedule.clear(); goals.clear()
 	for table: String in d.tables:

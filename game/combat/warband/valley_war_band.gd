@@ -29,8 +29,10 @@ const LOD_STEP_S := 0.1
 const CORPSE_S := 25.0
 const CALM_POSE_S := 0.05
 const YARD_FALLBACK := Vector3(34.0, 2.64, 16.0)
-## The muster: behind the recruits' drill line, clear of Ser Aldric's spot and the rack (their interact comes first).
-const MUSTER_OFFSET := Vector3(7.0, 0.0, 0.4)
+## The muster: at the yard's south rail, level with Ser Aldric's post (radius 8 m from the yard's centre). Cloud Z
+## (INBOX_Z, PC play review item 6): it stood 2.6 m from the drill-master west of the drill ring, and E there opened
+## one or the other by a step; the lesson keeps that ground.
+const MUSTER_OFFSET := Vector3(1.5, 0.0, 7.6)
 const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
@@ -45,9 +47,11 @@ var kill_log: Array = []             # {slot, member, target_id, deed}
 var fall_log: Array = []             # {slot, member, how}
 var caption_log: Array = []          # every line this node put on the caption strip
 var bark_log: Array = []             # {slot, member, line}
+var wage_log: Array = []             # {slot, day, paid, short, deserted, owed}
 var last_hud_text := ""
 var last_prompt := ""
 var hud_visible := true
+var debug_numbers := false           # lane N review: show the numbers line (hud_text) on screen; the player sees ValleyBandView's words
 
 var _style: RigStyle = null
 var _enc_bound: Object = null
@@ -116,6 +120,9 @@ func band() -> WarBand:
 		b.purse_coin_fn = _purse_coin
 		b.purse_debit_fn = _purse_debit
 		b.companions_fn = _companions
+		b.wage_mult_fn = _wage_mult
+		b.contract_price_mult_fn = _contract_price_mult
+		b.today_fn = today
 		if not b.member_left.is_connected(_on_member_left):
 			b.member_left.connect(_on_member_left)
 	return b
@@ -178,6 +185,58 @@ func _knob_max_size() -> int:
 			if (v is int or v is float) and not (v is bool):
 				return clampi(int(v), 0, WarBand.HARD_CAP)
 	return WarBand.data_max_size()
+
+
+## Wages: the host's `player.warband_wage_mult` config override when it has one, else the data's `wages.mult`.
+func _wage_mult() -> float:
+	var s := _session()
+	var gs: Variant = s.get(&"game_session") if s != null else null
+	if gs != null and gs is Object:
+		var ov: Variant = (gs as Object).get(&"config_overrides")
+		if ov is Dictionary and (ov as Dictionary).has("player.warband_wage_mult"):
+			var v: Variant = (ov as Dictionary)["player.warband_wage_mult"]
+			if (v is int or v is float) and not (v is bool):
+				return clampf(float(v), 0.0, 10.0)
+	return float(WarBand.wages_doc().get("mult", 1.0))
+
+
+## Sellsword prices: the host's `player.sellsword_price_mult` config override when it has one, else
+## data/combat/sellswords.json `price_mult` (0 = no contracts offered).
+func _contract_price_mult() -> float:
+	var s := _session()
+	var gs: Variant = s.get(&"game_session") if s != null else null
+	if gs != null and gs is Object:
+		var ov: Variant = (gs as Object).get(&"config_overrides")
+		if ov is Dictionary and (ov as Dictionary).has(WarBand.PRICE_KNOB):
+			var v: Variant = (ov as Dictionary)[WarBand.PRICE_KNOB]
+			if (v is int or v is float) and not (v is bool):
+				return clampf(float(v), 0.0, 10.0)
+	return float(SellswordContract.doc().get("price_mult", 1.0))
+
+
+## Today's day number on the Chronicle's clock (wages fall due at each new one); -1 without a Chronicle.
+func today() -> int:
+	var s := _session()
+	if s == null or s.get(&"chronicle") == null:
+		return -1
+	return int(s.chronicle.call(&"get_tick")) / 1440
+
+
+## Each new day: every slot's wages (WarBand.settle_days); the local slot hears of it on the caption strip.
+func _settle_wages(b: WarBand) -> void:
+	var d := today()
+	if d < 0:
+		return
+	for slot: int in b.slots():
+		var r := b.settle_days(slot, d)
+		if r.is_empty():
+			continue
+		wage_log.append({"slot": slot, "day": d, "paid": int(r.get("paid", 0)), "short": r.get("short", []),
+			"deserted": r.get("deserted", []), "owed": int(r.get("owed", 0))})
+		if slot == local_slot() and String(r.get("line", "")) != "":
+			_caption(&"warband_wages", String(r["line"]), "", false)
+			if not (r.get("deserted", []) as Array).is_empty() or not (r.get("contract", {}) as Dictionary).is_empty():
+				_toast(String(r["line"]))
 
 
 func _purse_coin(slot: int) -> int:
@@ -275,6 +334,19 @@ func muster_companions(slot: int) -> Dictionary:
 	return r
 
 
+## The muster card's "Pay the wages you owe": the band's warband_pay command.
+## Pays what is owed, or with `ahead_days` > 0 that many days of the band's wages ahead (the one purse).
+func pay_wages(slot: int, ahead_days: int = 0) -> Dictionary:
+	var b := band()
+	if b == null:
+		return {"ok": false, "error": "no session"}
+	var lead := leader(slot)
+	var r := b.submit(slot, &"warband_pay", {"ahead_days": ahead_days} if ahead_days > 0 else {}, lead.actor_id if lead != null else 0)
+	if slot == local_slot() and String(r.get("line", "")) != "":
+		_toast(String(r["line"]))
+	return r
+
+
 func dismiss(slot: int, member_id: String) -> Dictionary:
 	var b := band()
 	return b.submit(slot, &"warband_dismiss", {"member": member_id}) if b != null else {"ok": false}
@@ -310,6 +382,9 @@ func frame(dt: float) -> void:
 		tick(dt)
 	if host != null:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
+		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
+		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
+		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
 
 
 func tick(dt: float) -> void:
@@ -317,6 +392,7 @@ func tick(dt: float) -> void:
 	if b == null:
 		return
 	_bind_encounters()
+	_settle_wages(b)
 	var step := clampf(dt, 0.0, 0.1)
 	sim_time += step
 	_frame += 1
@@ -342,7 +418,7 @@ func tick(dt: float) -> void:
 	if _hud_acc >= 0.2:
 		_hud_acc = 0.0
 		_update_hud(b)
-		_sync_prompt()
+	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 
 func _foes() -> Array:
@@ -408,6 +484,7 @@ func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
 ## Each living member's place for the order: [Vector3 on the ground, yaw].
 func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: float) -> Array:
 	var out: Array = []
+	var taken: Array[Vector2] = []
 	var anchor := lp
 	var yaw := lyaw
 	var key := order
@@ -415,6 +492,7 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 		anchor = b.hold_point(slot)
 		yaw = b.hold_yaw(slot)
 	var fm := WarBandData.formation(key)
+	var side_m := ValleyBandView.place_f("side_m", 1.6) if order == "follow" else 0.0
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
 	for i in n:
@@ -431,12 +509,23 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 			var in_rank := mini(per, n - rank * per)
 			var file := i % per
 			var lateral := (float(file) - float(in_rank - 1) * 0.5) * float(fm.get("file_m", 1.7))
+			if order == "follow":                  # lane N review: behind and to the side, never in the hero's line
+				lateral = (1.0 if file % 2 == 0 else -1.0) * (side_m + float(file / 2) * float(fm.get("file_m", 1.7)))
 			var back := float(fm.get("first_rank_m", 2.6)) + float(rank) * float(fm.get("rank_m", 1.9))
 			if order == "hold":
 				back = float(rank) * float(fm.get("rank_m", 1.4))
 			p = anchor - fwd * back + right * lateral
+		var there := WalkRound.room(Vector2(p.x, p.z), taken, WarBandData.fight_f("apart_m", 1.1))
+		taken.append(there)
+		p = Vector3(there.x, p.y, there.y)
 		p.y = _ground(p.x, p.z, anchor.y)
 		out.append([p, yaw])
+	var view := ValleyBandView.find(host) if order == "follow" and slot == local_slot() else null
+	if view != null:                                # lane N review: aside from the one met (camera and hero lines)
+		view.place_spots(self, slot, b.living(slot), out, lp)
+		for e: Array in out:
+			var q: Vector3 = e[0]
+			e[0] = Vector3(q.x, _ground(q.x, q.z, anchor.y), q.z)
 	return out
 
 
@@ -496,11 +585,13 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		actor.move_speed_now = 0.0
 		actor.targets = []
 		actor.encounter_tick(dt)
-		if float(bd["down_t"]) >= WarBandData.fight_f("downed_get_up_s", 12.0):
+		# cloud SK: the leader's medicine for the band (getup_for): sooner up, and with more of their health.
+		var sk_up := getup_for(LoreSk.book(_session()), slot)
+		if float(bd["down_t"]) >= float(sk_up["after_s"]):
 			actor.stand_up(pos, yaw)
 			actor.collision_layer = 0
 			actor.vitals.max_hp = float(m["max_hp"])
-			actor.vitals.hp = float(m["max_hp"]) * WarBandData.fight_f("get_up_hp_frac", 0.35)
+			actor.vitals.hp = float(m["max_hp"]) * float(sk_up["hp_frac"])
 			m["down"] = false
 			bd["down_t"] = 0.0
 			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("stand_up"), b.world_seed, slot * 1000 + int(m["num"]), 3, 0))
@@ -531,24 +622,30 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 			away = Vector3(lp.x - pos.x, 0.0, lp.z - pos.z)
 		if away.length() > 0.05 and not attacking:
 			var dir := away.normalized()
-			var sp := speed * WarBandData.fight_f("run_speed_mult", 1.45)
-			pos += dir * sp * dt
-			moved = sp
-			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(8.0 * dt, 0.0, 1.0))
+			var go := _gather(bd, dir * speed * WarBandData.fight_f("run_speed_mult", 1.45), dt)
+			pos += go * dt
+			moved = go.length()
+			yaw = PathWalk.turn(yaw, atan2(dir.x, dir.z), dt, 8.0)
 	elif not tgt.is_empty():
 		state = "engage"
 		var fp: Vector3 = tgt["pos"]
 		var to := Vector3(fp.x - pos.x, 0.0, fp.z - pos.z)
 		var d := to.length()
 		var dir := to / d if d > 0.01 else Vector3(sin(yaw), 0.0, cos(yaw))
+		var round_foe := WalkRound.of(bd)
+		var by := round_foe.aim(Vector2(pos.x, pos.z), Vector2(fp.x, fp.z), dt)
+		if round_foe.bent and d > 1.5:
+			dir = Vector3(by.x - pos.x, 0.0, by.y - pos.z).normalized()
 		var reach := actor.reach_m() + float(tgt.get("radius", 0.45))
 		if not attacking:
 			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(10.0 * dt, 0.0, 1.0))
-		if not attacking and d > reach - 0.15:
-			var sp := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > 3.0 else 1.0)
-			pos += dir * minf(sp * dt, maxf(0.0, d - (reach - 0.35)))
-			moved = sp
-		elif not attacking and float(bd["cooldown"]) <= 0.0 and fs in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+		# Off the mark and up to reach at their own ease: the pace falls with the last strides, it is not cut off.
+		var short := maxf(0.0, d - (reach - 0.35))
+		var near := not attacking and d > reach - 0.15
+		var go := _gather(bd, dir * minf(speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > 3.0 else 1.0), 0.5 + short * 4.0) if near else Vector3.ZERO, dt)
+		pos += go.limit_length(short / maxf(dt, 0.001)) * dt
+		moved = go.length()
+		if not near and not attacking and float(bd["cooldown"]) <= 0.0 and fs in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
 			_begin_swing(b, slot, bd, m)
 	else:
 		var to_s := Vector3(spot_p.x - pos.x, 0.0, spot_p.z - pos.z)
@@ -559,6 +656,8 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		# They keep pace with their place in the line: its own speed and what they are short of it, eased. (At one set
 		# speed until they were there, and then none, they stopped and started behind a walking leader.)
 		var most := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > WarBandData.fight_f("catch_up_m", 6.0) else 1.0)
+		var lead := leader(slot)                 # cloud SK: riding.band_pace_mult, the band closes up on a rider
+		most *= band_pace(_sk_book(), slot, lead != null and is_instance_valid(lead.carrier) and lead.carrier is HorseBody)
 		var sv: Vector3 = bd.get("spot_v", Vector3.ZERO)
 		var sw: Vector3 = bd.get("spot_was", spot_p)
 		if dt > 0.0:
@@ -567,7 +666,11 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		bd["spot_was"] = spot_p
 		var go: Vector3 = bd.get("go", Vector3.ZERO)
 		var want := Vector3.ZERO if attacking or (d < 0.35 and sv.length() < 0.25 and go.length() < 0.2) else (sv + to_s * 1.8).limit_length(most)
-		go = go.move_toward(want, 7.0 * dt)
+		var round_it := WalkRound.of(bd)
+		var by := round_it.aim(Vector2(pos.x, pos.z), Vector2(spot_p.x, spot_p.z), dt)
+		if round_it.bent and want != Vector3.ZERO:
+			want = Vector3(by.x - pos.x, 0.0, by.y - pos.z).normalized() * maxf(want.length(), speed * 0.8)
+		go = go.move_toward(want, (7.0 if not round_it.bent else 14.0) * dt)
 		pos += go * dt
 		moved = go.length()
 		if moved > 0.3:
@@ -588,7 +691,9 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var lg := Vector3(pos.x - lp.x, 0.0, pos.z - lp.z)
 	if lg.length() < 1.0 and lg.length() > 0.001:
 		pos = Vector3(lp.x, pos.y, lp.z) + lg.normalized() * 1.0
-	pos.y = _ground(pos.x, pos.z, pos.y)
+	var kept := WalkRound.of(bd)._clear_of(Vector2((bd["pos"] as Vector3).x, (bd["pos"] as Vector3).z), Vector2(pos.x, pos.z), dt) if WalkRound.on else Vector2(pos.x, pos.z)
+	pos = Vector3(kept.x, pos.y, kept.y)
+	pos.y = PathWalk.climb((bd["pos"] as Vector3).y, _ground(pos.x, pos.z, pos.y), moved, dt)
 	bd["pos"] = pos
 	bd["yaw"] = yaw
 	bd["state"] = state
@@ -608,11 +713,19 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	bd["pose_acc"] = 0.0
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
-		bd["pos"] = actor.global_position
+		bd["pos"] = WalkRound.of(bd).next(pos, actor.global_position, 0.0)
+		actor.global_position = bd["pos"]
 	# The blow lands on the first ACTIVE frame of the swing.
 	if actor.fsm.state == ActionFSM.State.ACTIVE and not bool(bd.get("swing_done", true)):
 		bd["swing_done"] = true
 		_resolve_swing(b, slot, bd, m)
+
+
+## A member's own pace, eased toward `want` (m/s): nobody is at a run, or stock still, from one frame to the next.
+static func _gather(bd: Dictionary, want: Vector3, dt: float) -> Vector3:
+	var go: Vector3 = (bd.get("go", Vector3.ZERO) as Vector3).move_toward(want, 9.0 * dt)
+	bd["go"] = go
+	return go
 
 
 func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
@@ -631,6 +744,10 @@ func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
 	var c := RealmRng.draw_float_range(b.world_seed, slot * 1000 + int(m["num"]) + 1, WarBand.STREAM_FIGHT, n, 0, float(cd[0]), float(cd[1]))
 	if b.morale_state(slot) == "wavering":
 		c *= float(WarBandData.morale().get("wavering_cooldown_mult", 1.5))
+	# cloud SK: the leader's cutthroats strike sooner at a foe turned on him (short.band_flank_rate, scope band).
+	var enc := _enc()
+	var t_slot := int(enc.get_target_status(String(bd.get("target_id", ""))).get("target_slot", -1)) if enc != null else -1
+	c /= flank_rate(_sk_book(), slot, t_slot)
 	bd["cooldown"] = c + float(spec["windup_s"])
 
 
@@ -641,8 +758,11 @@ func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> voi
 		return
 	var actor := bd["actor"] as EncounterActor
 	var yaw := float(bd["yaw"])
+	# cloud SK: the leader's drill for this member's weapon family ("<family>.band_damage_mult", scope band; any family).
+	var drill := band_drill_mult(host, slot, String(actor.family))
+	bd["drill_mult"] = drill
 	var res := enc.apply_ally_melee_hit(tid, {
-		"damage": float(m["attack_damage"]), "armor_pierce": float(m["armor_pierce"]), "poise_damage": float(m["poise_damage"]),
+		"damage": float(m["attack_damage"]) * drill, "armor_pierce": float(m["armor_pierce"]), "poise_damage": float(m["poise_damage"]),
 		"guard_break": actor.family == &"heavy", "heavy": actor.family == &"heavy",
 		"from": bd["pos"], "dir": Vector3(sin(yaw), 0.0, cos(yaw)),
 		"reach_m": actor.reach_m() + WarBandData.fight_f("reach_slack_m", 0.35), "arc_deg": WarBandData.fight_f("arc_deg", 110.0),
@@ -650,6 +770,12 @@ func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> voi
 		"credit": {"slot": slot, "member": String(m["id"]), "name": String(m["name"]), "source": String(m["source"])},
 	})
 	bd["last_result"] = res
+
+
+## cloud SK: how much harder the leader's drill makes a band member fighting with `kit_family` (WeaponKit family:
+## blade, heavy, blunt, polearm, short, ...) hit: SkillBook.fx("<skill family>.band_damage_mult", "band"). 1 = none.
+static func band_drill_mult(p_host: Object, slot: int, kit_family: String) -> float:
+	return SkWeaponFx.family_fx(p_host, slot, SkWeaponFx.family_of(p_host, kit_family), ".band_damage_mult", "band")
 
 
 func _overlay(state: String) -> Dictionary:
@@ -891,6 +1017,13 @@ func _map_actor(id: int) -> int:
 	return 0
 
 
+## cloud SK: how a downed member of `slot`'s band gets up with the leader's medicine perks (band scope):
+## {after_s: downed_get_up_s x medicine.getup_s_mult, hp_frac: get_up_hp_frac + medicine.getup_hp_add (at most 0.9)}.
+static func getup_for(bk: SkillBook, slot: int) -> Dictionary:
+	return {"after_s": WarBandData.fight_f("downed_get_up_s", 12.0) * LoreSk.fx(bk, slot, "medicine.getup_s_mult", 1.0, "band"),
+		"hp_frac": minf(0.9, WarBandData.fight_f("get_up_hp_frac", 0.35) + LoreSk.fx(bk, slot, "medicine.getup_hp_add", 0.0, "band"))}
+
+
 func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: String) -> void:
 	var mid := String(m["id"])
 	fall_log.append({"slot": slot, "member": mid, "how": how, "name": String(m["name"])})
@@ -900,15 +1033,37 @@ func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: Str
 		_toast(WarBandData.caption("fallen") % String(m["name"]))
 	bd["corpse_t"] = CORPSE_S
 	if String(m["source"]) == "companion":
+		# B2 companions: a companion who falls in the field is gone (CompanionParty's defeat: dead under the
+		# player.companion_death knob, else downed and recovering); the valley's companion life voices it.
 		var s := _session()
 		var pr: Variant = s.get(&"progression") if s != null else null
 		if pr != null and (pr as Object).get(&"companion_party") != null:
-			((pr as Object).get(&"companion_party") as CompanionParty).dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
+			var cpp := (pr as Object).get(&"companion_party") as CompanionParty
+			var ch: Variant = s.get(&"chronicle")
+			var tk := maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null else 0
+			if not bool(cpp.resolve_companion_defeat(slot, String(m["companion_id"]), tk, true).get("ok", false)):
+				cpp.dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
 	b.member_died(slot, mid)
 
 
-func _on_member_left(_slot: int, _m: Dictionary, _why: String) -> void:
-	pass                                             # the body goes on the next tick (dead ones after CORPSE_S)
+## The body goes on the next tick (dead ones after CORPSE_S). A departure the player did not order at the card is
+## written in the slot's journal, so a member who deserted, fell or whose contract ran out at night is read later.
+const LEFT_WORDS := {"deserted": "deserted the band: wages unpaid", "fell": "fell in the fight",
+	"served": "went back to the company: the contract is served", "walked": "walked off: the company went unpaid",
+	"company_broke": "went home: the company broke"}
+
+
+func _on_member_left(slot: int, m: Dictionary, why: String) -> void:
+	if why == "dismissed" or why == "contract_broken":     # the player's own act at the card or the camp
+		return
+	var s := _session()
+	var sf: Variant = s.get(&"surfaces") if s != null else null
+	if sf == null or not (sf as Object).call(&"has_player", slot):
+		return
+	var nm := String(m.get("name", "A retainer"))
+	(sf as Object).call(&"submit", slot, &"add_journal", {"kind": &"warband", "title": "%s left your war band" % nm,
+		"body": "%s %s." % [nm, String(LEFT_WORDS.get(why, "left the band (%s)" % why.replace("_", " ")))]})
+	(sf as Object).call(&"flush")
 
 
 func _on_rout(slot: int) -> void:
@@ -941,11 +1096,12 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var seed_i := int(m.get("look_seed", 0))
-	var look: NpcLook = NpcAssembler.look_for({
-		person_seed = seed_i, lineage_seed = seed_i / 3, culture = &"hearthfolk", role = StringName(String(m.get("role", "guard"))),
-		gear_kit = StringName(String(m.get("gear_kit", "watch"))), wealth = &"common",
-		sex = &"f" if (seed_i & 3) == 1 else &"m", age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	var look: NpcLook = NpcAssembler.look_for(({
+		"person_seed": seed_i, "lineage_seed": seed_i / 3, "culture": &"hearthfolk", "role": StringName(String(m.get("role", "guard"))),
+		"gear_kit": StringName(String(m.get("gear_kit", "watch"))), "wealth": &"common",
+		"sex": &"f" if (seed_i & 3) == 1 else &"m", "age_band": &"adult",
+	} if ValleyCompanionLife.look_of(String(m["id"])).is_empty() else {"person_seed": seed_i, "lineage_seed": seed_i / 3,
+		"culture": &"hearthfolk", "wealth": &"common", "age_band": &"adult"}.merged(ValleyCompanionLife.look_of(String(m["id"])), true)), {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
 	actor.encounter_id = String(m["id"])
@@ -990,6 +1146,49 @@ func _free_body(key: String) -> void:
 
 func body_of(slot: int, member_id: String) -> Dictionary:
 	return bodies.get("%d:%s" % [slot, member_id], {})
+
+
+## B2 companions: the member's body stands at `at` now (a companion recruited where they stood comes from there, not
+## from the yard). True when a body exists afterwards.
+func spawn_member_at(slot: int, member_id: String, at: Vector3, yaw: float) -> bool:
+	var b := band()
+	var m := b.member(slot, member_id) if b != null else {}
+	if m.is_empty():
+		return false
+	var key := "%d:%s" % [slot, member_id]
+	if bodies.has(key):
+		var bd: Dictionary = bodies[key]
+		var a := bd.get("actor") as EncounterActor
+		if a != null and is_instance_valid(a):
+			var p := Vector3(at.x, _ground(at.x, at.z, at.y), at.z)
+			a.place(p, yaw)
+			bd["pos"] = p
+			bd["yaw"] = yaw
+		return true
+	_spawn_body(slot, m, at, yaw)
+	return bodies.has(key)
+
+
+## B2 companions: the member's body is built again where it stands, from the member's (changed) kit: a weapon handed
+## over shows in the hand and swings as its family does.
+func refit_body(slot: int, member_id: String) -> bool:
+	var bd := body_of(slot, member_id)
+	var at: Vector3 = bd.get("pos", Vector3.INF)
+	var yaw := float(bd.get("yaw", 0.0))
+	if bd.is_empty() or not at.is_finite():
+		return false
+	_free_body(String(bd["key"]))
+	return spawn_member_at(slot, member_id, at, yaw)
+
+
+## B2 companions: hands the member's body over to the caller (a companion walking out of the band walks away rather
+## than vanishing). The body stays a child of this node; the caller moves it and frees it.
+func detach_body(slot: int, member_id: String) -> EncounterActor:
+	var key := "%d:%s" % [slot, member_id]
+	var bd: Dictionary = bodies.get(key, {})
+	bodies.erase(key)
+	var a := bd.get("actor") as EncounterActor
+	return a if a != null and is_instance_valid(a) else null
 
 
 ## ValleyCombatEncounters.ally_rows_fn: every member who is on the field as a target row (spec 5.2's rows), with
@@ -1060,6 +1259,11 @@ func hud_text(slot: int) -> String:
 	var s := b.summary(slot)
 	var lines: Array = ["War band %d/%d  %s  Morale %s %d" % [int(s["members"]), int(s["cap"]), String(s["hud_order"]),
 		String(s["morale_state"]).capitalize(), int(s["morale"])]]
+	if int(s.get("wages_day", 0)) > 0 or int(s.get("owed", 0)) > 0:
+		lines[0] = String(lines[0]) + "  Wages %d a day%s" % [int(s["wages_day"]), ("  OWED %d" % int(s["owed"])) if int(s["owed"]) > 0 else ""]
+	var ct := SellswordContract.contract(b, slot)
+	if not ct.is_empty():
+		lines.append("  Contract: %s until day %d" % [String(SellswordContract.company(String(ct.company)).get("name", "")), int(ct.end_day)])
 	for e: Dictionary in s["list"]:
 		var tag := "down" if bool(e["down"]) else "%d/%d" % [ceili(float(e["hp"])), roundi(float(e["max_hp"]))]
 		if bool(s["routed"]) and not bool(e["down"]):
@@ -1071,7 +1275,8 @@ func hud_text(slot: int) -> String:
 func _update_hud(_b: WarBand) -> void:
 	var txt := hud_text(local_slot())
 	last_hud_text = txt
-	if not hud_visible or DisplayServer.get_name() == "headless":
+	# Lane N review: the numbers line is a debug line (debug_numbers); the player's panel is ValleyBandView's words.
+	if not hud_visible or not debug_numbers or DisplayServer.get_name() == "headless":
 		if _hud_label != null:
 			_hud_label.visible = false
 		return
@@ -1083,7 +1288,9 @@ func _update_hud(_b: WarBand) -> void:
 		_hud_label = Label.new()
 		_hud_label.name = "WarBandLines"
 		_hud_label.position = Vector2(18.0, 190.0)
-		_hud_label.add_theme_font_size_override(&"font_size", 15)
+		_hud_label.add_theme_font_override(&"font", UiSkin.load_font(UiSkin.FONT_BODY_SEMIBOLD))     # the HUD's own hand
+		_hud_label.add_theme_font_size_override(&"font_size", 19)
+		_hud_label.add_theme_constant_override(&"line_spacing", -2)
 		_hud_label.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.82))
 		_hud_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.04, 0.03, 0.9))
 		_hud_label.add_theme_constant_override(&"outline_size", 6)
@@ -1095,19 +1302,31 @@ func _update_hud(_b: WarBand) -> void:
 
 # ------------------------------------------------------------------ the muster at the training yard
 
+var _yard_at := Vector3.INF        # the yard of the ground it was read from (asked for every frame by the prompts)
+var _yard_ground := 0
+
+
 func _yard_pos() -> Vector3:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"get_combat_anchors"):
+		var ls: Variant = (w as Object).get(&"landscape")
+		var id := (ls as Object).get_instance_id() if ls is Object else 0
+		if id != 0 and id == _yard_ground:
+			return _yard_at
 		var anc: Dictionary = (w as Object).call(&"get_combat_anchors")
 		var ty: Dictionary = anc.get("village_training_yard", {})
 		if ty.get("center") is Vector3:
-			return (ty["center"] as Vector3) + MUSTER_OFFSET
+			_yard_at = (ty["center"] as Vector3) + MUSTER_OFFSET
+			_yard_ground = id
+			return _yard_at
 	return YARD_FALLBACK + MUSTER_OFFSET
 
 
 func near_muster(slot: int) -> bool:
 	var lead := leader(slot)
 	if lead == null or _flat(lead.global_position, _yard_pos()) > float(WarBandData.muster().get("reach_m", 2.2)):
+		return false
+	if ValleyKeyGate.yields(host, _flat(lead.global_position, _yard_pos()), "soldiers"):   # cloud Z: one press, one owner
 		return false
 	var enc := _enc()
 	var fwd := Vector3(sin(lead.rotation.y), 0.0, cos(lead.rotation.y))
@@ -1117,16 +1336,8 @@ func near_muster(slot: int) -> bool:
 func _sync_prompt() -> void:
 	var slot := local_slot()
 	var txt := ("[@interact] %s" % String(WarBandData.muster().get("prompt", "Hire swords"))) if near_muster(slot) and not _card_open() else ""
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get(&"hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _card_open() -> bool:
@@ -1142,11 +1353,14 @@ func muster_choices(slot: int) -> Array:
 	var coin := _purse_coin(slot)
 	var full := b.living(slot).size() >= b.cap_for(slot)
 	var num := int(b.ensure_slot(slot)["next_num"])
+	var in_use: Array = []
+	for lm: Dictionary in b.living(slot):
+		in_use.append(String(lm["name"]))
 	for k_v: Variant in WarBandData.retainer_kinds():
 		var k: Dictionary = k_v
-		var cost := int(k.get("cost_cp", 40))
+		var cost := b.hire_cost(slot, k)   # cloud SK: the slot's leadership perk
 		out.append({"id": "hire:" + String(k["id"]), "text": String(mu.get("hire_text", "Hire %s, %s (%d copper)")) % [
-			WarBandData.retainer_name(b.world_seed, slot, num), String(k.get("title", "")), cost],
+			WarBandData.retainer_name(b.world_seed, slot, num, in_use), String(k.get("title", "")), cost],
 			"hint": (WarBandData.caption("full") % b.cap_for(slot)) if full else ("Your purse holds %d copper." % coin),
 			"enabled": not full and coin >= cost})
 	var waiting := 0
@@ -1155,10 +1369,25 @@ func muster_choices(slot: int) -> Array:
 			waiting += 1
 	if waiting > 0:
 		out.append({"id": "muster", "text": String(mu.get("companions_text", "Call your companions")), "hint": "%d waiting" % waiting, "enabled": not full})
-	var live := b.living(slot)
+	var live: Array = []
+	for m: Dictionary in b.living(slot):
+		if String(m.get("source", "")) != SellswordContract.SOURCE:     # a company leaves whole, at its camp
+			live.append(m)
 	if not live.is_empty():
 		var last: Dictionary = live[live.size() - 1]
 		out.append({"id": "dismiss:" + String(last["id"]), "text": String(mu.get("dismiss_text", "Send %s home")) % String(last["name"]), "hint": "", "enabled": true})
+	var due := b.owed(slot)
+	var per := b.wages_per_day(slot)
+	if due > 0:
+		out.append({"id": "pay", "text": String(mu.get("pay_text", "Pay the wages you owe (%d copper)")) % due,
+			"hint": String(mu.get("pay_hint", "%d a day; desert after %d days")) % [per, int(WarBand.wages_doc().get("desert_after_days", 3))],
+			"enabled": coin > 0})
+	elif per > 0:      # nothing owed: the band's wages can be paid ahead from the purse, up to a week
+		var ahead_days := b.paid_ahead(slot) / per
+		var days := maxi(0, b.max_ahead_days() - ahead_days)
+		out.append({"id": "pay_ahead", "text": String(mu.get("pay_ahead_text", "Pay the band's wages ahead (%d copper for %d days)")) % [per * maxi(1, days), maxi(1, days)],
+			"hint": String(mu.get("pay_ahead_hint", "%d a day; paid ahead for %d of %d days")) % [per, ahead_days, b.max_ahead_days()],
+			"enabled": days > 0 and coin >= per * days})
 	var mh := march_choice(slot)
 	if not mh.is_empty():
 		out.append(mh)
@@ -1207,7 +1436,9 @@ func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
 	var b := band()
 	var mu := WarBandData.muster()
 	_card.present({"title": String(mu.get("title", "Muster")), "subtitle": String(mu.get("subtitle", "")), "body": String(mu.get("body", "")),
-		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)}],
+		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)},
+			{"k": "Wages", "v": "%d copper a day, paid at dawn%s" % [b.wages_per_day(slot), (" (%d copper paid ahead)" % b.paid_ahead(slot)) if b.paid_ahead(slot) > 0 else ""]},
+			{"k": "Owed", "v": "%d copper" % b.owed(slot)}],
 		"notice": notice, "choices": muster_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -1218,12 +1449,21 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		return hire(slot, choice_id.substr(5))
 	if choice_id == "muster":
 		return muster_companions(slot)
+	if choice_id == "pay":
+		return pay_wages(slot)
+	if choice_id == "pay_ahead":
+		var bb := band()
+		var per := bb.wages_per_day(slot) if bb != null else 0
+		return pay_wages(slot, bb.max_ahead_days() - bb.paid_ahead(slot) / per if per > 0 else 0)
 	if choice_id.begins_with("dismiss:"):
 		var r := dismiss(slot, choice_id.substr(8))
 		return r
 	if choice_id.begins_with("march:") and host != null:
 		var aid := int(choice_id.substr(6))
 		ValleyBattle.of(host).march_with(slot, aid)
+		var mb := band()
+		if mb != null:
+			mb.ensure_slot(slot)["march_army"] = aid        # kept with the band (saved); ValleyMusterField restores it
 		return {"ok": true, "line": "You fall in with the host." if aid != 0 else "You stay in the valley."}
 	return {"ok": false}
 
@@ -1242,3 +1482,25 @@ func _on_card_choice(choice_id: String) -> void:
 func _on_card_dismissed() -> void:
 	if host != null and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
+
+
+# ------------------------------------------------------------------ cloud SK: the leader's finesse
+
+func _sk_book() -> SkillBook:
+	var s := _session()
+	return SkillBook.of(s) if s != null else null
+
+
+## How much sooner a member strikes again at a foe whose target is the leader (`target_slot` == `slot`):
+## short.band_flank_rate at scope band; 1 otherwise, or with no book.
+static func flank_rate(b: SkillBook, slot: int, target_slot: int) -> float:
+	if b == null or target_slot != slot:
+		return 1.0
+	return maxf(1.0, b.fx(slot, "short.band_flank_rate", "band"))
+
+
+## The band's follow pace while the leader rides: riding.band_pace_mult at scope band; 1 on foot, or with no book.
+static func band_pace(b: SkillBook, slot: int, leader_riding: bool) -> float:
+	if b == null or not leader_riding:
+		return 1.0
+	return maxf(1.0, b.fx(slot, "riding.band_pace_mult", "band"))

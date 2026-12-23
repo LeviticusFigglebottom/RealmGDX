@@ -14,6 +14,7 @@ extends Control
 
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 
 signal close_requested
 signal tab_selected(id: String)
@@ -121,10 +122,11 @@ func _build() -> void:
 	subtitle_label = Label.new()
 	subtitle_label.name = "Subtitle"
 	subtitle_label.theme_type_variation = &"SubtitleLabel"
-	subtitle_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	subtitle_label.clip_text = true
+	# Larger text: the subtitle wraps under the title, its words whole, never ending in "..." (CONTROLS_WORDS.md).
+	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle_label.visible = false
 	titles.add_child(subtitle_label)
+	WholeWords.keep(subtitle_label)
 	header_extra = HBoxContainer.new()
 	header_extra.name = "HeaderExtra"
 	header_extra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -164,7 +166,16 @@ func _build() -> void:
 	var tab_margin := MarginContainer.new()
 	tab_margin.add_theme_constant_override(&"margin_left", 18)
 	tab_margin.add_theme_constant_override(&"margin_right", 18)
-	tab_margin.add_child(tab_row)
+	# Larger text: a tab is never narrower than its longest word; when the row is then wider than the window it
+	# scrolls sideways (focus follows the pad) instead of breaking a name in two (CONTROLS_WORDS.md).
+	var tab_scroll := ScrollContainer.new()
+	tab_scroll.name = "TabScroll"
+	tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	tab_scroll.follow_focus = true
+	tab_margin.add_child(tab_scroll)
+	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tab_scroll.add_child(tab_row)
 	_tab_box.add_child(tab_margin)
 
 	_content = VBoxContainer.new()
@@ -256,13 +267,33 @@ func set_tabs(tabs: Array, active_id: String = "") -> void:
 		b.text = String(t.get("text", t.get("id", "")))
 		b.tooltip_text = String(t.get("tooltip", ""))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.clip_text = true
+		# Larger text: a tab's words wrap onto a second line rather than being cut (CONTROLS_WORDS.md).
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_ALL
 		b.set_meta(&"tab_id", String(t.get("id", "")))
 		var id := String(t.get("id", ""))
 		b.pressed.connect(func() -> void: select_tab(id, true))
 		tab_row.add_child(b)
+		b.theme_changed.connect(_keep_tab_words.bind(b))
+		_keep_tab_words.call_deferred(b)
 	select_tab(active_id if active_id != "" else (String(_tabs[0].get("id", "")) if not _tabs.is_empty() else ""), false)
+
+
+## A tab never narrower than its longest word.
+func _keep_tab_words(b: Button) -> void:
+	if b == null or not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	var f := b.get_theme_font(&"font")
+	var fs := b.get_theme_font_size(&"font_size")
+	if f == null:
+		return
+	var w := 0.0
+	for word: String in b.text.split(" ", false):
+		w = maxf(w, f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var sb := b.get_theme_stylebox(&"normal")
+	w = ceilf(w + (sb.get_minimum_size().x if sb != null else 0.0) + 2.0)
+	if not is_equal_approx(b.custom_minimum_size.x, w):
+		b.custom_minimum_size.x = w
 
 
 func active_tab() -> String:

@@ -111,6 +111,7 @@ static func nightly(s: Object) -> void:
 				cmds.append(c)
 	_sort_apply(s, cmds)
 	_fade_opinions_of_players(s, ids)
+	s.forget_events()
 
 
 ## Opinions of a player fade (owner decision 2026-12-21, docs/VISION.md section 2.1): each night an NPC's opinion of a
@@ -118,7 +119,7 @@ static func nightly(s: Object) -> void:
 ## couple of months. Big deeds stay: while the NPC still remembers one of the player's deeds of a kind that cannot be
 ## undone (SEVERE_DEEDS: a killing, a wounding, a fire set, a rescue, a healing...), half of the opinion that deed
 ## gave them is the floor the opinion will not fade past. Nothing fades for a week after the NPC learns of a new deed
-## of that player's. Integer maths, ascending ids and keys (deterministic).
+## of that player's while it is still news (PersonStore.is_news). Integer maths, ascending ids and keys (deterministic).
 const FADE_DIV := 90
 const SEVERE_DEEDS: Array[StringName] = [&"Kill", &"Wound", &"Arson", &"Poison", &"Betray", &"Imprison", &"Desecrate",
 	&"Rescue", &"Heal", &"Free", &"Spared"]
@@ -146,7 +147,7 @@ static func _fade_opinions_of_players(s: Object, ids: Array) -> void:
 				var ev: Dictionary = s.events.get(int(r.event), {})
 				if ev.is_empty() or (int(ev.get("flags", 0)) & E.E_DEED) == 0 or _actor(ev, E.R_AGENT) != to:
 					continue
-				if int(s.tick) - int(r.learned) < FADE_QUIET_TICKS:
+				if int(s.tick) - int(r.learned) < FADE_QUIET_TICKS and s.is_news(ev):
 					recent = true
 					break
 				var dk := int(ev.get("deed_kind", 0))
@@ -208,6 +209,11 @@ static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 		var victim := _actor(ev, E.R_VICTIM)
 		if victim != 0 and s.persons.has(victim) and (int(s.persons[victim].flags) & E.P_OUTLAW) != 0:
 			return false
+	# Nor is a blow in self-defence, when the deed says so (lane N): the road's toll-takers are no Persons of the town, so
+	# the rule above never saw them, and the watch hunted the traveller they had set upon.
+	var pay: Variant = ev.get("payload", [])
+	if pay is Array and (pay as Array).size() > 1 and (int((pay as Array)[1]) & E.DF_SELF_DEFENCE) != 0:
+		return false
 	return true
 
 
@@ -235,6 +241,7 @@ static func _schedule_intent(s: Object, id: int, h: int) -> Dictionary:
 	var best_i := -1
 	var best_v := -(1 << 40)
 	var acts: Array = s.activities
+	var reasons: Array = s.town_reasons
 	for i in acts.size():
 		var a: Dictionary = acts[i]
 		if not _in_hours(h, a.get("hours", [0, 24])):
@@ -247,7 +254,13 @@ static func _schedule_intent(s: Object, id: int, h: int) -> Dictionary:
 		var home_place: Dictionary = s.places.get(int(ex.get("home", 0)), {})
 		if a.has("home_not") and (a.home_not as Array).has(String(home_place.get("key", ""))):
 			continue
+		var town_only: Array = a.get("town_only", [])
+		if not town_only.is_empty() and not _town_has_any(reasons, town_only):
+			continue
 		var v := int(a.get("base", 0))
+		var tw: Dictionary = a.get("town", {})
+		for r: Variant in reasons:
+			v += int(tw.get(String(r), 0))
 		var w: Dictionary = a.get("weights", {})
 		for k: String in w:
 			v += int(w[k]) * E.pole(t, StringName(k)) / 100
@@ -278,6 +291,14 @@ static func _schedule_intent(s: Object, id: int, h: int) -> Dictionary:
 	if String(act.id) == String(cur.get("activity", "")):
 		return {}
 	return {"op": OP_SCHED, "order": OP_SCHED, "issuer": id, "seq": 0, "activity": best_i}
+
+
+## True when any of `tokens` is among the town's TownPressure reasons.
+static func _town_has_any(reasons: Array, tokens: Array) -> bool:
+	for t: Variant in tokens:
+		if reasons.has(String(t)):
+			return true
+	return false
 
 
 static func _apply_sched(s: Object, c: Dictionary) -> void:
@@ -493,7 +514,7 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 	if agent != 0:
 		s.add_info(agent, ev_id, 0, 255, 0, 0, sal)
 	for tg in targets:
-		if int(tg) != 0:
+		if int(tg) != 0 and (dflags & E.DF_UNSEEN_BY_VICTIM) == 0:
 			s.add_info(int(tg), ev_id, 0, 255, 0, 0, mini(sal + 40, 255))
 	for w in witnesses:
 		var wid := int(w)

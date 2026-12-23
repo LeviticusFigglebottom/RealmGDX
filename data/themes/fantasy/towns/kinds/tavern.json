@@ -1,0 +1,126 @@
+{
+ "id": "tavern",
+ "doc": "The town's drinking room: ale, a pie, a fiddle in the corner and dice on the back table. Opens at noon, roars in the evening, shuts late. Buys grain for the brewing and meat for the pies.",
+ "types": ["tavern", "inn", "gaming_house"],
+ "frontage": true,
+ "districts": ["market", "docks", "slum"],
+ "tier_min": "hamlet",
+ "rarity": 0.1,
+ "needs": {},
+ "why": "Every evening in {town} ends somewhere, and this is where.",
+ "words": {
+  "noun": "tavern",
+  "verb": "Drink at",
+  "names": ["The {owner} Tap", "The Foaming Jug", "The Drowned Rat", "{owner}'s Alehouse", "The Three Barrels", "The Bent Nail", "The Hog in Armour"],
+  "greet": ["\"What'll it be? Ale's brown, the pie's hot, the fiddler's drunk.\"", "\"Coin on the bar, arse on the bench.\"", "\"Mind the step, it's been taking teeth all week.\"", "\"Pull up a stool. You look like a man who's earned one.\""],
+  "crisis": {
+   "siege": "\"Last barrel's on the trestle. When it's dry, it's water from the well for all of us.\"",
+   "fire": "\"Smoke in the thatch and still they come for a drink. Folk are odd.\"",
+   "plague": "\"No sharing cups. No singing. Drink, pay, go home.\"",
+   "famine": "\"No pies. Ale's thin. We've all had worse — no, we haven't.\"",
+   "war": "\"The recruiting sergeant buys rounds by the bar. Don't take his shilling.\"",
+   "unrest": "\"Talk quiet. Half this room is somebody's ear.\""
+  }
+ },
+ "staff": [
+  {"role": "taverner", "shift": "day", "n": 1},
+  {"role": "tapster", "shift": "day", "n": [0, 1]},
+  {"role": "evening server", "shift": "evening", "n": [1, 3]},
+  {"role": "fiddler", "shift": "evening", "n": [0, 1]},
+  {"role": "bouncer", "shift": "evening", "n": [0, 1]}
+ ],
+ "hours": {"open": 12, "close": 1},
+ "stock": [
+  {"id": "brown_ale", "words": "a pot of brown ale", "price": 2, "qty": [20, 40], "use": {"drink": 35.0}},
+  {"id": "strong_ale", "words": "a mug of the strong stuff from the back barrel", "price": 4, "qty": [8, 20], "use": {"drink": 30.0, "buff": {"id": "dutch_courage", "label": "Strong ale courage", "hours": 2}}},
+  {"id": "meat_pie", "words": "a hot meat pie", "price": 5, "qty": [6, 16], "use": {"eat": {"nutrition": 45.0, "buff": {"id": "fed_warm", "label": "A pie inside you", "hours": 4, "stamina": 0.05, "warmth": 0.1}}}},
+  {"id": "pickled_egg", "words": "a pickled egg from the jar", "price": 1, "qty": [6, 18], "use": {"eat": {"nutrition": 12.0}}},
+  {"id": "small_beer", "words": "a jug of small beer for the road", "price": 2, "qty": [6, 14], "use": {"drink": 50.0}}
+ ],
+ "buys": ["grain", "meat_fish"],
+ "buy_bp": 8500,
+ "till": [90, 200, 420, 800],
+ "acts": [
+  {
+   "id": "knucklebones",
+   "label": "Throw knucklebones at the back table (5 copper)",
+   "hint": "Five copper in the pot. Beat the carter's throw and take ten; lose and he buys his next round with your coin.",
+   "cost": 5,
+   "chance": {"p": 0.42, "friend_bp": 0, "busy_bp": 500,
+    "win": [{"coin": 10}, {"fame": 1}],
+    "lose": [],
+    "win_text": "Four sheep and a king! The carter swears and pushes the pot over.",
+    "lose_text": "The carter throws the vulture and grins. \"Again?\""}
+  },
+  {
+   "id": "arm_wrestle",
+   "label": "Arm-wrestle the champion of the bench",
+   "hint": "The blacksmith's lad hasn't lost all month. Beat him and the room drinks your health; lose and your arm aches till morning.",
+   "once_per_day": true,
+   "chance": {"p": 0.35, "friend_bp": 10, "busy_bp": 0,
+    "win": [{"fame": 3}, {"drink": 30.0}, {"buff": {"id": "bench_champion", "label": "Champion of the bench", "hours": 24}}],
+    "lose": [{"tire": 30.0}, {"fame": -1}],
+    "win_text": "His knuckles hit the boards. The room comes to its feet and a full pot slides down the bar to you.",
+    "lose_text": "Your knuckles hit the boards. He's polite about it, which is worse."}
+  },
+  {
+   "id": "sing_for_supper",
+   "label": "Stand on the bench and sing",
+   "hint": "In the evening crowd, a good song fills the hat. The fiddler might even keep up.",
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 30, "busy_bp": 2000,
+    "win": [{"coin": 9}, {"eat": {"nutrition": 30.0}}, {"fame": 2}, {"friend": 2}],
+    "lose": [{"fame": -1}],
+    "win_text": "By the third verse they're stamping. The hat comes back with nine copper and half a pie.",
+    "lose_text": "Someone throws a crust. It's a good crust; you eat it, at least."}
+  }
+ ],
+ "thief": {
+  "id": "skim_till",
+  "label": "Dip into the till while the taverner pours",
+  "hint": "Easy in the evening crush, if the bouncer's looking the other way.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 2000,
+   "win": [{"coin": 10}],
+   "lose": [{"friend": -45}, {"law": "Theft"}, {"fame": -3}, {"tire": 20.0}],
+   "win_text": "Ten copper, warm from the drawer, and nobody turned round.",
+   "lose_text": "A fist the size of a ham closes on your collar. You leave by the window, the hard way."}
+ },
+ "lord": {
+  "id": "ale_tax",
+  "label": "Collect the lord's tithe on ale",
+  "hint": "A copper on every barrel, by your right. The taverner pays, and waters the next one.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.25}, {"friend": -10}, {"standing": "Threaten"}],
+  "text": "The taverner counts the barrels for you, very slowly, and pays to the copper."
+ },
+ "friend": {
+  "id": "back_barrel",
+  "label": "Ask for a pull from the private barrel",
+  "hint": "The taverner's own brew, never sold. Only for friends of the house.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"drink": 40.0}, {"buff": {"id": "dutch_courage", "label": "The taverner's own brew", "hours": 6}}, {"rumour": true}],
+  "text": "\"Don't tell the others.\" It tastes of honey and smoke, and then the taverner tells you something worth knowing."
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 8000, "drop": ["strong_ale"], "add": [{"id": "rotgut", "words": "a cup of rotgut from a jar under the bar", "price": 1, "qty": [6, 14], "use": {"drink": 25.0}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 12000, "stock_bp": 12000, "add": [{"id": "cider_jug", "words": "a jug of sharp cider", "price": 4, "qty": [6, 12], "use": {"drink": 40.0}}]},
+  {"price_bp": 14000, "stock_bp": 13000, "drop": ["pickled_egg"], "add": [{"id": "fine_wine", "words": "a glass of red from over the sea", "price": 12, "qty": [3, 8], "use": {"drink": 25.0, "buff": {"id": "warmed", "label": "Fine wine glow", "hours": 3}}}, {"id": "game_pie", "words": "a raised game pie with a glazed crust", "price": 11, "qty": [2, 6], "use": {"eat": {"nutrition": 60.0, "buff": {"id": "fed_rich", "label": "A rich pie", "hours": 6, "stamina": 0.1, "warmth": 0.1}}}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["brown_ale"], "add": [{"id": "mead_horn", "words": "a horn of mead", "price": 3, "qty": [16, 30], "use": {"drink": 35.0}}], "words": {"greet": ["\"Horns on the hooks, mead in the vat. Skal, stranger.\"", "\"Sit on the bench. The skald starts when he's drunk enough.\""]}},
+  "latin": {"drop": ["strong_ale"], "add": [{"id": "watered_wine", "words": "a cup of watered wine", "price": 2, "qty": [16, 30], "use": {"drink": 35.0}}, {"id": "olives_bread", "words": "a dish of olives and flatbread", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0}}}], "words": {"greet": ["\"Wine, bread, olives. Dice are at the corner table and the gods watch them.\""]}},
+  "fenfolk": {"add": [{"id": "eel_pie", "words": "an eel pie", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 45.0}}}], "words": {"greet": ["\"Wipe the mud off. Eel pie's fresh — the eels were, this morning.\""]}},
+  "fey": {"add": [{"id": "dew_wine", "words": "a thimble of dew-wine", "price": 6, "qty": [3, 8], "use": {"drink": 20.0, "buff": {"id": "light_step", "label": "Light on your feet", "hours": 3}}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 17000, "stock_bp": 4000, "drop": ["meat_pie", "small_beer"]},
+  "fire": {"stock_bp": 6000},
+  "plague": {"price_bp": 11000, "hours": {"open": 16, "close": 21}},
+  "famine": {"price_bp": 15000, "drop": ["meat_pie", "pickled_egg"]},
+  "war": {"price_bp": 12000},
+  "unrest": {"hours": {"open": 12, "close": 20}}
+ }
+}

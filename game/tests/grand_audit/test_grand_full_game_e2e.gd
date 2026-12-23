@@ -1562,12 +1562,12 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 		and bool(p14_vas.get("ok", false)) and int(p14_tax.get("conservation_error", -1)) == 0
 		and bool(rf.get("ok", false)) and bool(rfo.get("ok", false)) and bool(rp.get("ok", false)) and bool(rs.get("ok", false))
 		and treg.list_pack_ids() == ["fantasy", "prehistoric", "steampunk"]
-		and tops.list_ops().size() == 21
+		and tops.list_ops().size() == 22   # B5: the prehistoric theme's post_ring is declared as data (22 = 21 + 1)
 		and int(fw_state.get("torque_mt", 0)) > 0
 		and bool(mnt0.get("ok", false)) and bool(mnt_up.get("ok", false))
 	)
 	_gate("G23", "Pillar 3", g23_ok,
-		"PostM14Session + Steampunk Pack #3 (3 themes, 21 ops, live steam torque) + M13 Depth (2P isolated)",
+		"PostM14Session + Steampunk Pack #3 (3 themes, 22 ops, live steam torque) + M13 Depth (2P isolated)",
 		"themes=%d ops=%d torque=%d tax_err=%d" % [
 			treg.list_pack_ids().size(), tops.list_ops().size(), int(fw_state.get("torque_mt", 0)), int(p14_tax.get("conservation_error", -1))
 		])
@@ -2595,7 +2595,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 	var inn_a: RigActor = inn_sc.pc.actor
 	var inn_dir: OpeningArrivalDirector = inn_sc.arrival_director
 	var marta_rig: RigActor = inn_b.npcs[inn_b.store.person_by_key(&"marta")]
-	var inn_dark: Dictionary = inn_sc.dark_poi_sightline_status(inn_b.spawn_at + Vector3(0.0, 1.55, 0.0))
+	var inn_dark: Dictionary = inn_sc.dark_poi_sightline_status(inn_sc.door_eye())   # the inn door, not the arrival spot (session P)
 	var inn_props: Dictionary = inn_sc.matter_prop_distances(inn_b.spawn_at)
 	var inn_responses := {}
 	var inn_pid := int(inn_b.players[0].person)

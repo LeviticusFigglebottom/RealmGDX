@@ -301,6 +301,16 @@ func skill_cards() -> Array:
 					"perk": String(next_perk["name"]),
 					"level": int(next_perk["required_level"]),
 				}))
+				var ndoc := String((ws.perks_by_id.get(String(next_perk["id"]), {}) as Dictionary).get("doc", ""))
+				next_perk["doc"] = ndoc
+				if ndoc != "":
+					lines.append(t("char.skill.next_perk_doc", {"perk": String(next_perk["name"]), "doc": ndoc}))
+			# B2 skills (cloud X): what the level and perks change in a fight now (WeaponSkills.felt_combat_mods, the
+			# same numbers the valley puts on the player's body), and how far the drill-master teaches.
+			var felt := ws.felt_combat_mods(player_slot, fam)
+			lines.append(_felt_line(felt, fam))
+			if lvl < ValleySkillLessons.LESSON_MAX_LEVEL:
+				lines.append(t("char.skill.lesson_cap", {"level": ValleySkillLessons.LESSON_MAX_LEVEL}))
 
 			var fam_key := "screen.character.family_%s" % fam
 			var title := t(fam_key) if strings.has_key(fam_key) else fam.capitalize()
@@ -314,6 +324,7 @@ func skill_cards() -> Array:
 			c["rank_tier"] = tier
 			c["unlocked_perks"] = unlocked_records
 			c["next_perk"] = next_perk
+			c["felt_mods"] = felt
 			c["live_uses"] = int(sk.get("live_uses", 0))
 			c["dummy_uses"] = int(sk.get("dummy_uses", 0))
 			c["actions"] = ["record_weapon_use"]
@@ -335,6 +346,15 @@ func skill_cards() -> Array:
 				lines2.append(tp("char.craft_skill.patterns", known_patterns_n))
 			elif sk_id == "alchemy":
 				lines2.append(tp("char.craft_skill.quirks", quirks_n))
+			var shift_bonus := -1
+			if TradeSkills.WORK_FOR_SKILL.values().has(sk_id):
+				# B2 skills (cloud X): what the trade is felt as (TradeSkills, the forge shift's pay) and how far plain work teaches.
+				shift_bonus = TradeSkills.shift_bonus_cp(lvl_f)
+				lines2.append(t("char.craft_skill.shift_bonus", {"money": VoiceWords.money(int(shift_bonus))}))
+				var nb := TradeSkills.next_bonus_level(lvl_f)
+				if nb > 0:
+					lines2.append(t("char.craft_skill.shift_next", {"level": nb}))
+				lines2.append(t("char.craft_skill.shift_teach", {"cap": int(TradeSkills.SHIFT_TEACH_CAP)}))
 			var sk_key := "char.craft_skill.%s" % sk_id
 			var c2 := card("char.skill.craft.%s" % sk_id, t(sk_key), lines2, _tier_status(tier), true)
 			c2["category"] = "non_combat"
@@ -342,9 +362,33 @@ func skill_cards() -> Array:
 			c2["level"] = lvl_i
 			c2["level_float"] = lvl_f
 			c2["rank_tier"] = tier
+			c2["shift_bonus_cp"] = shift_bonus
 			out.append(c2)
 
 	return out
+
+
+## "Felt now: 9% less stamina a swing, +0.12 m reach, ..." for one family's felt_combat_mods.
+func _felt_line(felt: Dictionary, fam: String) -> String:
+	var parts: PackedStringArray = []
+	var stam := roundi((1.0 - float(felt.get("stamina_mult", 1.0))) * 100.0)
+	if stam > 0:
+		parts.append(t("char.skill.felt.stamina", {"pct": stam}))
+	var reach := float(felt.get("reach_add_m", 0.0))
+	if reach >= 0.01:
+		parts.append(t("char.skill.felt.reach", {"m": "%.2f" % reach}))
+	var poise := roundi((float(felt.get("poise_mult", 1.0)) - 1.0) * 100.0)
+	if poise > 0:
+		parts.append(t("char.skill.felt.poise", {"pct": poise}))
+	var pierce := roundi(float(felt.get("pierce_add", 0.0)) * 100.0)
+	if pierce > 0:
+		parts.append(t("char.skill.felt.pierce", {"pct": pierce}))
+	var draw := roundi((float(felt.get("draw_mult", 1.0)) - 1.0) * 100.0)
+	if fam == "ranged" and draw > 0:
+		parts.append(t("char.skill.felt.draw", {"pct": draw}))
+	if parts.is_empty():
+		return t("char.skill.felt.none")
+	return t("char.skill.felt", {"effects": ", ".join(parts)})
 
 
 func equipment_cards() -> Array:

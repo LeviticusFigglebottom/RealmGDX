@@ -163,9 +163,34 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId factio
 // count_fame = false: only office, crown, heir or a ruler/heir/noble/official role (the "station" of the person).
 bool directive_officer(const World& w, EntityId person, EntityId faction, bool count_fame = true);
 void apply_directive(World& w, const Command& c);
+// What a decree takes from the treasury when enacted (0: nothing at once); `host` gets the men it calls up. The one
+// price: apply_directive charges by it and the bindings quote it.
+fxl directive_cost(const World& w, EntityId faction, u8 kind, i64* host = nullptr);
+constexpr i64 HOST_MIN_TROOPS = 40;                                                    // fewer never take the field
+inline fxl host_cost(u32 troops) { return fxl_from_int(troops * 2); }                  // raising a host, coin a man
 // The instanced battle (apply.cpp, OP_P_BATTLE open/close; GAME_PLAN §4.5). Diagnostics reason = 200 + code.
 void apply_player_battle(World& w, const Command& c);
 void expire_directives(World& w, Tick t);
+// A ruler's war (cloud U, AUDIT_2 #1; players.cpp). Only realms in a war a directive declared are touched, so a world
+// without directives (every golden) is unchanged.
+struct WarTerms { DirectiveReject why = DR_OK; i64 amount = 0; EntityId town = 0; };
+i64 war_levy_estimate(const World& w, EntityId faction, bool defend = false);   // the host a war decree raises now (0: one is out)
+i64 war_upkeep_day(const World& w, EntityId faction);          // coin a day its host costs in a directive war
+i64 war_feed_need(const World& w, EntityId faction);           // treasury a second war needs (0: no war yet)
+i32 war_score(const World& w, EntityId a, EntityId b, i32* won = nullptr, i32* lost = nullptr, i32* took = nullptr, i32* gave = nullptr);
+bool directive_war(const World& w, EntityId a, EntityId b);    // a and b are at war and a decree of either began it
+WarTerms terms_check(const World& w, EntityId faction, u8 kind, EntityId enemy_town);
+bool war_host_holds(const World& w, const Party& army);        // a decree war's host waits at home until 08:00 next morning
+EntityId war_intercept(const World& w, const Party& army);     // the enemy host a defender marches to meet (0: none)
+Tick war_march_tick(const World& w, Tick since);                // the morning a decree war's hosts march
+i64 war_power(const World& w, EntityId faction);               // men under arms, else the men it could call out in defence
+// The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
+std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);
+i64 war_levy_cost(const World& w, EntityId faction, Tick since);   // coin its hosts cost to raise since then
+void war_answer(World& w, Tick t);                              // hourly, serial: at the march the neighbours' men join
+bool war_dictate(World& w, EntityId winner, EntityId loser, EventId cause);   // a peace under a player's walls (false: nothing left)
+void war_upkeep(World& w, Tick t);                              // daily, serial: the hosts of decree wars are paid
+void drop_war_directives(World& w, EntityId a, EntityId b);   // at the peace: the decree war between a and b ends
 // Tax at the collector (players.cpp, OP_P_TAX, §20.10). Diagnostics reason = 300 + TaxReject.
 TaxReject tax_check(const World& w, EntityId issuer, EntityId faction, i64 paid_cp, i64 outcome, EntityId settlement);
 void apply_player_tax(World& w, const Command& c);
@@ -175,6 +200,32 @@ const char* tax_outcome_token(u8 outcome);        // "paid" | "pleaded" | "refus
 // holders, nobles and officials sworn to it; the person excluded), of -1000..1000.
 struct TaxStanding { i32 ruler = 0, mean = 0, officers = 0; };
 TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
+// Plots against a ruler (players.cpp, OP_P_PLOT, §20.12). plot_check is the whole validation rule, shared by the
+// applier and the bindings; the applier pushes {tick, slot, seq, 400 + PlotReject} to diagnostics.
+PlotReject plot_check(const World& w, EntityId actor, EntityId faction, u8 action, EntityId target, i64 amount);
+void apply_player_plot(World& w, const Command& c);
+const char* plot_action_token(u8 action);         // "start" | "join" | "back" | ...
+const char* plot_reject_token(u8 reason);         // "standing" | "no_plot" | ...
+// What a player's plot can do now (the binding's options and the odds the applier draws against). All fx in 0..1
+// except standing (1..4) and court (-1..1).
+struct PlotOdds {
+    EntityId plot = 0, leader = 0, claimant = 0, organizer = 0, seat = 0;
+    i32 members = 0, officers = 0, officers_in = 0;
+    fx standing = 0, share = 0, court = 0, might = 0, guard = 0, strike = 0, revolt = 0;
+    bool lands = false;
+};
+PlotOdds plot_odds(const World& w, EntityId actor, EntityId faction);
+// Winning a person over (persuade, pay `amount` cp, or a claimant asked to stand): the chance they say yes, and the
+// chance they tell the ruler if they say no. `kin`: the ruler's own family, who keep faith.
+struct PlotApproach { fx accept = 0, tell = 0; bool kin = false; };
+PlotApproach plot_approach_odds(const World& w, EntityId actor, EntityId faction, EntityId target, u8 action, i64 amount);
+bool plot_claimant_ok(const World& w, EntityId faction, EntityId person);
+bool plot_win_target_ok(const World& w, EntityId faction, EntityId actor, EntityId person);
+fx player_standing(const World& w, EntityId person);   // deed_standing (1..4): what a player's acts carry
+// OP_REVEAL_PLOT hook: players among the revealed plotters meet their fate by standing (death, prison, exile and a
+// price on their head). Returns true when the plot's leader is a player (the applier's own sentence is skipped).
+bool plot_reveal_players(World& w, EntityId faction, EntityId plot, EventId reveal, const std::vector<EntityId>& members, EntityId leader);
+void release_plot_prisoners(World& w, Tick t);    // daily, serial, only with player slots: prison terms end
 // Live caravan hazards (sys_economy.cpp, §20.11): serial, daily before the caravan pass, only while a player slot
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);

@@ -115,7 +115,7 @@ func use_at(pos: Vector3) -> String:
 	var ds: float = flat.call(stone_at)
 	if dc <= CHEST_REACH_M and (dc <= ds or not opened()):
 		return "chest"
-	if ds <= STONE_REACH_M:
+	if ds <= STONE_REACH_M and (pos - stone_at).dot(facing) > -0.5:      # (its words are on its face: from behind there is nothing to read)
 		return "stone"
 	if pos.distance_to(way_out_at) <= WAY_OUT_REACH_M:
 		return "way_out"

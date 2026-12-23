@@ -975,7 +975,7 @@ func action_trap_salvage(trap_id: String, slot_id: int = -1) -> Dictionary:
 	var prof: Dictionary = _slot_profiles[sid]
 	prof["bronze_dart_parts"] = int(prof["bronze_dart_parts"]) + 2
 	prof["salvage_pence"] = int(prof["salvage_pence"]) + BRONZE_SALVAGE_PENCE
-	var cap_txt := "You take the bronze out of the trap. It is worth %d copper." % BRONZE_SALVAGE_PENCE
+	var cap_txt := "You take the bronze out of the trap. It is worth %s." % VoiceWords.money(BRONZE_SALVAGE_PENCE)
 	prof["last_receipt_text"] = cap_txt
 	_play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Trap Salvage")
 	_refresh_overlay_ui()
@@ -2458,7 +2458,7 @@ func _build_overlay_ui() -> void:
 	_pill_panel_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr.add_child(_pill_panel_status)
 
-	var close_btn := _make_action_button("CLOSE [ESC]", "BtnHazardsClose", true)
+	var close_btn := _make_action_button("Close", "BtnHazardsClose", true)
 	close_btn.pressed.connect(func() -> void: close_panel())
 	hdr.add_child(close_btn)
 
@@ -2947,7 +2947,7 @@ func _present_card(prof: Dictionary) -> void:
 		spec["title"] = String(tr.get("label", "A trap")).replace(" Plate", "")
 		spec["body"] = "The plate lies still. Whatever it fed is spent." if safe else "One stone sits a finger lower than its neighbours, and there is a line of dark in the seam."
 		spec["facts"] = [{"k": "The trap", "v": "made safe" if safe else "%d of %d steps undone" % [int((tr.get("steps_done_by_slot", {}) as Dictionary).get(active_slot_id, 0)), int(tr.get("steps_required", 2))]},
-			{"k": "It has fired", "v": "%d times" % int(tr.get("times_triggered", 0))}]
+			{"k": "It has fired", "v": VoiceWords.count(int(tr.get("times_triggered", 0)), "time")}]
 		spec["choices"] = [{"id": "look", "text": "Look it over", "hint": "Find the catch before you touch it"}, {"id": "undo", "text": "Work at the catch", "hint": "Slowly", "enabled": not safe},
 			{"id": "salvage", "text": "Take the workings", "hint": "Good bronze, once it is safe", "enabled": safe and not taken}]
 	else:
@@ -3154,3 +3154,8 @@ func _make_action_button(text: String, btn_name: String, primary: bool) -> Butto
 	b.add_theme_color_override(&"font_hover_color", Color("#ffffff"))
 	b.add_theme_color_override(&"font_disabled_color", Color("#768280"))
 	return b
+
+
+## The Warden's swing in words: "HIGH" -> "high", "UNBLOCKABLE_HEAVY" -> "great sweeping".
+static func _arc_word(arc: String) -> String:
+	return {"UNBLOCKABLE_HEAVY": "great sweeping", "THRUST": "thrusting"}.get(arc, arc.to_lower().replace("_", " "))

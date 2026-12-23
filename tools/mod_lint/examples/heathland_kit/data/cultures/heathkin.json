@@ -1,0 +1,879 @@
+{
+ "schema": "realm-culture/1",
+ "id": "heathkin",
+ "kind": "people",
+ "rollout": "v1",
+ "playable_origin": true,
+ "style_family": "anglo",
+ "language_family": "lowland",
+ "theme_text": "data/themes/fantasy/cultures/hearthfolk.json",
+ "seeding": {
+  "default_weight": 1.0,
+  "homeland_biomes": {
+   "temperate_meadow": 3.0,
+   "mixed_forest": 2.0,
+   "chalk_downs": 2.0,
+   "blossom_vale": 1.0,
+   "lakeland": 1.0,
+   "birch_hills": 0.5
+  },
+  "tolerated_families": {
+   "temperate": 1.0,
+   "wetland": 0.6,
+   "coastal": 0.6,
+   "highland": 0.4
+  },
+  "avoid_families": [
+   "arid",
+   "hot",
+   "volcanic",
+   "tropical"
+  ],
+  "spread": "contiguous",
+  "coast_bias": 0.0,
+  "river_bias": 0.3
+ },
+ "values": {
+  "hospitality": 1.0,
+  "revelry": 0.8,
+  "thrift": 0.6,
+  "kinship": 0.5,
+  "piety": 0.4
+ },
+ "trait_means": [
+  0,
+  33,
+  2,
+  -11,
+  10,
+  -11,
+  18,
+  6
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "habit:sing": 1.4,
+  "habit:hum": 1.3,
+  "vice:drink": 1.2,
+  "collector": 1.1,
+  "appetite:food": 1.3,
+  "fear:water": 0.8
+ },
+ "role_bias": {
+  "farmer": 1.4,
+  "herder": 1.0,
+  "artisan": 1.1,
+  "entertainer": 1.2,
+  "soldier": 0.8
+ },
+ "names": {
+  "scheme": "family_surname",
+  "lineage_inherit": "paternal",
+  "female_takes_spouse_lineage": true,
+  "formats": {
+   "full": "{given} {family}",
+   "short": "{given}",
+   "epithet": "{given} {epithet}",
+   "formal": "{title} {given} {family}"
+  }
+ },
+ "epithet_bias": {
+  "rescuer": 1.3,
+  "fire_tamer": 1.2,
+  "slayer": 0.8
+ },
+ "architecture": {
+  "plan_shape": {
+   "long": 4,
+   "rect": 1
+  },
+  "proportions": {
+   "bay": 16,
+   "plate": 42,
+   "eave": 7,
+   "verge": 5,
+   "roof_pitch_deg": 45,
+   "plinth_h": 6,
+   "roof_thickness": 4,
+   "jetty": 0
+  },
+  "jitter": {
+   "bay": 0,
+   "plate": 1,
+   "crooked": 0.1
+  },
+  "masonry": {
+   "course": 3,
+   "block": 6,
+   "bond": 2
+  },
+  "motifs": {
+   "brace": {
+    "curved": 3,
+    "straight": 2,
+    "cross": 1
+   },
+   "gable": {
+    "plain": 4,
+    "jettied": 1,
+    "half_hip": 1
+   },
+   "arch": {
+    "none": 3,
+    "round": 1
+   },
+   "window": {
+    "leaded_diamond": 4,
+    "shuttered": 1
+   },
+   "door": {
+    "plank_strap": 1
+   },
+   "finial": {
+    "none": 3,
+    "cross_ridge": 1
+   },
+   "chimney": {
+    "gable_end": 4,
+    "central_stack": 1
+   }
+  },
+  "ornament_rates": {
+   "flower_box": 0.1,
+   "carved_bargeboard": 0.05,
+   "bunting": 0.3
+  },
+  "materials_default": {
+   "walls": [
+    "plast",
+    "oak"
+   ],
+   "frame": "oak",
+   "roof": "thatch",
+   "foundation_type": "stone_footing",
+   "roof_styles": [
+    {
+     "style": "thatch_steep",
+     "weight": 6
+    },
+    {
+     "style": "thatch_hipped",
+     "weight": 2
+    },
+    {
+     "style": "shingle",
+     "weight": 1
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "thatch",
+    "shingle",
+    "slate"
+   ],
+   "infill": [
+    "daub",
+    "plast",
+    "ashlar"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "painted_bay",
+     "oriel"
+    ],
+    "noble": [
+     "jetty",
+     "stone_ground_floor",
+     "carved_bay"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "paint"
+   ],
+   "shutters": [
+    "paint",
+    "tunic"
+   ],
+   "limewash": [
+    "plast",
+    "limewash_ochre",
+    "limewash_pink"
+   ]
+  },
+  "role_variants": {
+   "temple": "village_church",
+   "hall": "manor_hall",
+   "tavern": "sign_inn",
+   "well": "village_pump",
+   "market": "market_cross",
+   "gallows": "crossroads_gallows",
+   "crypt": "churchyard_crypt",
+   "mill": "watermill",
+   "granary": "tithe_barn",
+   "jail": "lockup_and_stocks"
+  },
+  "special_buildings": [
+   "village_green",
+   "maypole",
+   "bonfire_field",
+   "duck_pond"
+  ]
+ },
+ "settlement": {
+  "layout": {
+   "organic": 1,
+   "linear": 3
+  },
+  "walls_bias": 0.4,
+  "firebreak_bias": 1.0,
+  "green_space": "village_green",
+  "dark_places": {
+   "burial": {
+    "churchyard": 4,
+    "crypt": 2
+   },
+   "execution": {
+    "crossroads_gallows": 3,
+    "market_gallows": 1
+   },
+   "plague_pit": {
+    "pit": 2,
+    "pyre": 1
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "skin": 4,
+   "skin_fair": 3,
+   "skin_olive": 1,
+   "skin_brown": 0.5
+  },
+  "hair_groups": {
+   "hair": 4,
+   "blond": 2,
+   "ginger": 1.2,
+   "black": 1
+  },
+  "hair_styles": {
+   "short": 3,
+   "long": 2,
+   "tied": 2,
+   "bald": 1
+  },
+  "beards": {
+   "": 3,
+   "stubble": 2,
+   "full": 2,
+   "long": 1
+  },
+  "headwear": {
+   "": 3,
+   "cap": 3,
+   "brim": 2,
+   "hood": 1
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "undyed": 2.0,
+     "canvas": 2.0,
+     "rag": 1.0
+    },
+    "trous": {
+     "trous": 2.0,
+     "rag": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "": 3.0,
+     "apron": 1.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "tunic": 3.0,
+     "mustard": 2.0,
+     "wool": 2.0,
+     "linen": 1.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0,
+     "leather": 1.0
+    },
+    "over": {
+     "": 2.0,
+     "apron": 2.0,
+     "coat": 1.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "wool": 2.0,
+     "plum": 1.0,
+     "linen": 2.0
+    },
+    "trous": {
+     "trous": 1.0,
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "coat": 3.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "damask": 2.0,
+     "plum": 2.0
+    },
+    "trous": {
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "coat": 2.0,
+     "fur": 1.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "iron",
+   "common": "iron",
+   "wealthy": "brass",
+   "noble": "gold"
+  },
+  "signature_garment": {
+   "token": "smock",
+   "tiers": [
+    "poor",
+    "common"
+   ],
+   "rate": 0.3
+  },
+  "props": {
+   "pipe": 1.5,
+   "straw_in_mouth": 1.0,
+   "basket": 1.0,
+   "posy": 0.6
+  },
+  "body": {
+   "girth": [
+    0.95,
+    1.2
+   ],
+   "head_jitter": 1
+  },
+  "role_dress": {
+   "priest": {
+    "tunic": [
+     "black"
+    ],
+    "over": [
+     "linen"
+    ]
+   },
+   "guard": {
+    "tunic": [
+     "madder"
+    ],
+    "headwear": "cap"
+   },
+   "executioner": {
+    "tunic": [
+     "black"
+    ],
+    "headwear": "hood"
+   },
+   "healer": {
+    "over": [
+     "apron"
+    ]
+   }
+  }
+ },
+ "faith": {
+  "rollout": "M7",
+  "v1_fallback": {
+   "faith_tag": "faith.hearth_court",
+   "temple_variant": "village_church"
+  },
+  "structure": {
+   "pantheon": 3,
+   "monolatry": 1
+  },
+  "deity_count": [
+   4,
+   6
+  ],
+  "anchors": [
+   {
+    "slot": "hearth_mother",
+    "domains": [
+     "hearth",
+     "harvest"
+    ],
+    "substance": "heat",
+    "temperament": {
+     "kind": 60,
+     "hot": -20
+    },
+    "symbol": "banked_fire"
+   },
+   {
+    "slot": "green_jack",
+    "domains": [
+     "wild",
+     "growth"
+    ],
+    "substance": "earth",
+    "temperament": {
+     "hot": 30,
+     "honest": -20
+    },
+    "symbol": "leaf_mask"
+   },
+   {
+    "slot": "lantern_tom",
+    "domains": [
+     "death",
+     "roads"
+    ],
+    "substance": "sanctity",
+    "temperament": {
+     "kind": 20,
+     "bold": 40
+    },
+    "symbol": "lantern"
+   }
+  ],
+  "domain_bias": {
+   "harvest": 2.0,
+   "hearth": 2.0,
+   "weather": 1.2,
+   "healing": 1.2,
+   "sea": 0.5,
+   "war": 0.6
+  },
+  "temple": {
+   "form": "hall_tower",
+   "placement": "high_ground"
+  },
+  "clergy_role": "priest",
+  "rites": {
+   "offering": 3,
+   "procession": 2,
+   "blessing": 2,
+   "vigil": 1
+  },
+  "sanctified": [
+   "heat",
+   "water",
+   "sanctity"
+  ],
+  "abhorred": [
+   "rot"
+  ],
+  "tolerance": 0.7,
+  "taboos": [
+   "oath:no_work_on_holy_day",
+   "fear:salt_spilled"
+  ]
+ },
+ "holidays": [
+  {
+   "id": "plough_blessing",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.08,
+    "year_frac": 0.02
+   },
+   "duration_days": 1,
+   "activities": [
+    "blessing",
+    "procession",
+    "contest"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 4,
+    "demand": {
+     "drink": 1.3
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Ploughs dragged to the church and blessed; a ploughing match on the green."
+  },
+  {
+   "id": "mayfeast",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.9,
+    "year_frac": 0.225
+   },
+   "duration_days": 1,
+   "activities": [
+    "dance",
+    "feast",
+    "contest"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 8,
+    "demand": {
+     "food": 1.3,
+     "drink": 1.8
+    },
+    "crime_mult": 1.2,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Maypole raised; a May Queen chosen from the unmarried; lovers' bonds form at twice the rate.",
+   "requires_building": "maypole"
+  },
+  {
+   "id": "harvest_home",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.2,
+    "year_frac": 0.55
+   },
+   "duration_days": 2,
+   "activities": [
+    "feast",
+    "blessing",
+    "dance"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 10,
+    "demand": {
+     "food": 1.6,
+     "drink": 2.0
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Last sheaf carried in as a corn doll; in a lean year it becomes a quiet vigil and the doll is burned for luck.",
+   "gate": {
+    "metric": "food_security",
+    "min": 0.35,
+    "else": "lean_harvest"
+   }
+  },
+  {
+   "id": "bonfire_night",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.8,
+    "year_frac": 0.7
+   },
+   "duration_days": 1,
+   "activities": [
+    "bonfire",
+    "effigy_burn",
+    "feast"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 6,
+    "demand": {
+     "fuel": 2.5,
+     "drink": 1.6
+    },
+    "crime_mult": 1.3,
+    "fire_ignite_mult": 3.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "An effigy of the year's villain is burned. If the player's local infamy is the highest in the settlement, the effigy wears the player's look. Buckets are staged at the pump all evening.",
+   "effigy": "most_disliked_figure"
+  },
+  {
+   "id": "midwinter_wassail",
+   "anchor": {
+    "type": "season",
+    "season": "winter",
+    "at": 0.5,
+    "year_frac": 0.875
+   },
+   "duration_days": 2,
+   "activities": [
+    "procession",
+    "feast",
+    "vigil"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 8,
+    "demand": {
+     "drink": 2.2,
+     "food": 1.3
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Wassailers go door to door; doors that refuse them are remembered (opinion -) and their orchards are said to fail."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 1.3,
+   "council": 1.0,
+   "theocracy": 0.6,
+   "free_city": 0.8,
+   "chiefdom": 0.3
+  },
+  "succession_bias": {
+   "primogeniture": 2.0,
+   "elective": 1.0
+  },
+  "policy_bias": {
+   "tithes": 1.2,
+   "guild_charter": 1.2,
+   "forest_law": 1.3,
+   "fire_watch": 1.2,
+   "guest_right": 1.3,
+   "public_execution": 0.8,
+   "festival_tax": 0.7
+  },
+  "punishments": {
+   "1": {
+    "fine": 3,
+    "stocks": 2
+   },
+   "2": {
+    "stocks": 2,
+    "fine": 2,
+    "flogging": 1
+   },
+   "3": {
+    "exile": 2,
+    "branding": 1,
+    "flogging": 1
+   },
+   "4": {
+    "hanging": 2,
+    "exile": 1
+   },
+   "5": {
+    "hanging": 3
+   }
+  },
+  "crime_severity": {
+   "theft": 2,
+   "poaching": 2,
+   "smuggling": 1,
+   "brawling": 1,
+   "arson": 4,
+   "murder": 5,
+   "kinslaying": 5,
+   "necromancy": 4,
+   "blasphemy": 2,
+   "oathbreaking": 2,
+   "guest_harm": 4
+  },
+  "trial": {
+   "jury": 3,
+   "lord_judges": 2,
+   "ordeal": 0.3,
+   "combat": 0.3
+  },
+  "blood_price": false,
+  "guest_right_days": 1,
+  "magic_law": {
+   "default": "licensed",
+   "substances": {
+    "heat": "licensed",
+    "cold": "licensed",
+    "charge": "licensed",
+    "water": "free",
+    "earth": "free",
+    "rot": "banned",
+    "sanctity": "free",
+    "mind": "feared"
+   }
+  }
+ },
+ "fire_customs": {
+  "alarm": "bell",
+  "brigade_bias": 1.2,
+  "bucket_source": "village_pump",
+  "firebreak_willingness": 0.8,
+  "rebuild_upgrade": 0.35,
+  "dev_note": "Thatch fires are feared above all; after a fire the rebuilt roof is often shingle (visible fresh shingle among old thatch)."
+ },
+ "death_customs": {
+  "burial": {
+   "churchyard": 4,
+   "crypt": 2
+  },
+  "mourning_group": "black",
+  "plague_response": {
+   "pit": 2,
+   "pyre": 1
+  },
+  "undead_attitude": "ward",
+  "grave_goods": "low",
+  "wake": true
+ },
+ "reckoning": {
+  "mode": "regnal",
+  "fallback": "founding",
+  "chronicler_slant": "plain"
+ },
+ "heraldry": {
+  "tinctures": [
+   "paint",
+   "mustard",
+   "tunic",
+   "wool",
+   "linen",
+   "gold"
+  ],
+  "divisions": {
+   "plain": 2,
+   "per_pale": 2,
+   "quarterly": 1,
+   "bend": 1
+  },
+  "charge_families": {
+   "plant": 3,
+   "beast": 2,
+   "tool": 2,
+   "celestial": 1
+  }
+ },
+ "biome_variants": {
+  "lakeland": {
+   "foundation_type": "stilts_shore",
+   "roof": "reed",
+   "keep": [
+    "brace",
+    "window"
+   ],
+   "special_buildings": [
+    "boathouse",
+    "ferry"
+   ],
+   "dev_note": "Reed-thatched half-timber on piles; curved braces kept."
+  },
+  "fen": {
+   "foundation_type": "raised_mound",
+   "roof": "reed",
+   "walls": [
+    "plank",
+    "plast"
+   ],
+   "dev_note": "Dike cottages on mounds with tarred plank lower walls."
+  },
+  "chalk_downs": {
+   "walls": [
+    "flintwall",
+    "plast"
+   ],
+   "special_buildings": [
+    "dew_pond",
+    "sheep_fold"
+   ],
+   "dev_note": "Flint-panel infill between oak posts."
+  },
+  "pine_upland": {
+   "walls": [
+    "plank",
+    "plast"
+   ],
+   "roof": "shingle",
+   "dev_note": "Shingle replaces thatch where straw is scarce."
+  },
+  "birch_hills": {
+   "roof": "turf",
+   "colours": {
+    "door": [
+     "redpaint"
+    ]
+   },
+   "dev_note": "Borrowed turf roofs, painted doors."
+  }
+ },
+ "p3_surfaces": [
+  "thatch, curved braces and flower boxes: the reference look",
+  "names say trade and place (Miller, Underhill); epithets appear after deeds",
+  "Bonfire Night effigy can wear the player's likeness when infamy is highest",
+  "harvest_home turns into a quiet vigil in a lean year (food security visible as a holiday)",
+  "after a fire, rebuilt roofs are fresh shingle among old thatch",
+  "stocks and a lockup by the market cross; gallows at the crossroads outside the village"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

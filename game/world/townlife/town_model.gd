@@ -1,0 +1,480 @@
+class_name TownModel
+extends RefCounted
+## Cloud CT: the pure rules of a town's businesses (docs/cloud/ct/TOWN_LIFE.md). No node, no session: a town record
+## and a business's saved state in, records and outcomes out, so the model test runs it without a world.
+##
+## A town record: {sid (stable key), entity (int, the RNG entity), name, tier, wealth 0..3, culture, family (the
+## culture's style family), trades [..], facts {coast, river, temple, garrison, ..: bool}, crises [..],
+## buildings [{id, type, pos (Vector3), district}], places [{kind, pos (Vector3)}] (fixed, Belorgard's)}.
+## A business record: {bid, kind, sid, index, name, keeper, staff [{name, role, shift}], wealth, culture, family,
+## building_id, pos, why}.
+## A business's state (per player slot, TownLifeLog): {stock {id: n}, till, day, friend, done {act: day}, serial, debt}.
+##
+## Regulated, disruptable, bounded (VISION 2.1): each business's shelves and till have a mean (its stock rows, its
+## wealth, its culture); each day they move `restock.toward_mean_per_day` of the way back to it (the loop); a crisis
+## (siege, fire, plague, famine, war, unrest) moves the mean and the hours and prices while it lasts, never the loop;
+## prices stay inside `price_band` of the row's price; friendship is clamped to friend.min..max.
+
+const BP := 10000
+
+
+# ------------------------------------------------------------------ which businesses a town has
+
+## The businesses of `town`, in kinds_order. Fixed places first (Belorgard's), then one per building whose type can
+## host a kind the town may have, up to the tier's kinds_max; a kind with no building of its type takes a free
+## frontage building when its file says `frontage: true`. Each one says why it is here (its `why` words, filled).
+static func plan_town(seed: int, town: Dictionary) -> Array:
+	var top := TownCatalog.top()
+	var tiers: Dictionary = top.get("tiers", {}) as Dictionary
+	var ti := maxi(0, TownCatalog.tier_index(String(town.get("tier", "village"))))
+	var cap := int((tiers.get("kinds_max", [8]) as Array)[mini(ti, (tiers.get("kinds_max", [8]) as Array).size() - 1)])
+	var allowed: Array[String] = []
+	for id: String in TownCatalog.kind_ids():
+		if may_have(seed, town, id):
+			allowed.append(id)
+	var out: Array = []
+	var used_b: Dictionary = {}
+	var have: Dictionary = {}
+	for pl_v: Variant in (town.get("places", []) as Array):
+		var pl: Dictionary = pl_v
+		var kid := String(pl.get("kind", ""))
+		if TownCatalog.kind(kid).is_empty() or have.has(kid):
+			continue
+		out.append(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)))
+		have[kid] = true
+	var bs: Array = town.get("buildings", []) as Array
+	if allowed.size() > cap - out.size():
+		allowed = _by_lot(seed, town, allowed)
+	# Three passes, so a building goes to the kind it was built for: first each kind at a building of its first-named
+	# type (a gaming house's own hall, before a tavern that could also use it), then at any of its types, then at a
+	# free frontage (a shop front in its districts).
+	for pass_i in 3:
+		for kid: String in allowed:
+			if out.size() >= cap:
+				break
+			if have.has(kid):
+				continue
+			var types: Array = TownCatalog.kind(kid).get("types", []) as Array
+			var pick: Dictionary = {}
+			if pass_i < 2:
+				for b_v: Variant in bs:
+					var b: Dictionary = b_v
+					if used_b.has(String(b.get("id", ""))):
+						continue
+					var bt := String(b.get("type", ""))
+					if (pass_i == 0 and not types.is_empty() and bt == String(types[0])) or (pass_i == 1 and bt in types):
+						pick = b
+						break
+			elif bool(TownCatalog.kind(kid).get("frontage", true)):
+				pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
+			if pick.is_empty():
+				continue
+			used_b[String(pick.get("id", ""))] = true
+			out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
+			have[kid] = true
+	return out
+
+
+## Allowed kinds beyond the cap: the always-kinds first, the rest by their place in kinds_order plus a seeded lot per
+## town, so two villages with the same buildings do not keep the same eight kinds (no kind is in every town).
+static func _by_lot(seed: int, town: Dictionary, ids: Array[String]) -> Array[String]:
+	var always: Array = TownCatalog.top().get("always_kinds", []) as Array
+	var ent := int(town.get("entity", 0))
+	var order := TownCatalog.kind_ids()
+	var head: Array[String] = []
+	var rest: Array = []
+	for id: String in ids:
+		if id in always:
+			head.append(id)
+		else:
+			var i := order.find(id)
+			rest.append([0.5 * float(i) / float(maxi(1, order.size())) + RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x53, 0), id])
+	rest.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for r: Array in rest:
+		head.append(String(r[1]))
+	return head
+
+
+## A free frontage building for a kind with no building of its own type: the first of `fr`'s types (in that order of
+## preference) standing in one of the kind's `districts`, else anywhere.
+static func _frontage(bs: Array, used_b: Dictionary, fr: Array, districts: Array) -> Dictionary:
+	for pass_i in 2:
+		for t_v: Variant in fr:
+			for b_v: Variant in bs:
+				var b: Dictionary = b_v
+				if used_b.has(String(b.get("id", ""))) or String(b.get("type", "")) != String(t_v):
+					continue
+				if pass_i == 0 and not districts.is_empty() and not (String(b.get("district", "")) in districts):
+					continue
+				return b
+	return {}
+
+
+## Whether `town` may have kind `id`: its tier, its wealth, its trades and its facts (the Chronicle's reasons), then a
+## seeded rarity draw for kinds that are not in every town that could have them.
+static func may_have(seed: int, town: Dictionary, id: String) -> bool:
+	var k := TownCatalog.kind(id)
+	if k.is_empty():
+		return false
+	if TownCatalog.tier_index(String(town.get("tier", "village"))) < TownCatalog.tier_index(String(k.get("tier_min", "hamlet"))):
+		return false
+	var nd: Dictionary = k.get("needs", {}) as Dictionary
+	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):
+		return false
+	var tr: Array = nd.get("trades_any", []) as Array
+	if not tr.is_empty():
+		var hit := false
+		for t_v: Variant in (town.get("trades", []) as Array):
+			if t_v in tr:
+				hit = true
+		if not hit:
+			return false
+	var facts: Dictionary = town.get("facts", {}) as Dictionary
+	for f: String in (nd.get("facts", []) as Array):
+		if not bool(facts.get(f, false)):
+			return false
+	var tiers: Dictionary = TownCatalog.top().get("tiers", {}) as Dictionary
+	var rs: Array = tiers.get("rarity_scale", []) as Array
+	var ti := TownCatalog.tier_index(String(town.get("tier", "village")))
+	var rare := float(k.get("rarity", 0.0)) * (float(rs[clampi(ti, 0, rs.size() - 1)]) if not rs.is_empty() and ti >= 0 else 1.0)
+	if rare > 0.0:
+		var ent := int(town.get("entity", 0))
+		# Mixed through the string hash: neighbouring settlement ids draw close numbers on the raw entity.
+		if RealmRng.draw_f01(seed, _mix(ent, id), RealmRng.STREAM_TWN_LIFE, 0x52, 0) < rare:
+			return false
+	return true
+
+
+static func _make(seed: int, town: Dictionary, kid: String, index: int, building_id: String, pos: Variant) -> Dictionary:
+	var k := TownCatalog.kind(kid)
+	var ent := int(town.get("entity", 0))
+	var key := TownCatalog.kind_ids().find(kid) + 1
+	var names := _names_pool()
+	var fam := String(RealmRng.pick_from(names[1], seed, ent, RealmRng.STREAM_TWN_LIFE, key, 0))
+	var staff: Array = []
+	var si := 0
+	for st_v: Variant in (k.get("staff", []) as Array):
+		var st: Dictionary = st_v
+		var n_v: Variant = st.get("n", 1)
+		var n := int(n_v) if not (n_v is Array) else RealmRng.draw_int_range(seed, ent, RealmRng.STREAM_TWN_LIFE, key * 16 + si, 1, int(n_v[0]), int(n_v[1]))
+		for i in n:
+			var given := String(RealmRng.pick_from(names[0], seed, ent, RealmRng.STREAM_TWN_LIFE, key * 64 + si * 8 + i, 2))
+			staff.append({"name": "%s %s" % [given, fam] if staff.is_empty() else given, "role": String(st.get("role", "")), "shift": String(st.get("shift", "day"))})
+		si += 1
+	var keeper := String((staff[0] as Dictionary)["name"]) if not staff.is_empty() else fam
+	var forms: Array = (k.get("words", {}) as Dictionary).get("names", ["{owner}"]) as Array
+	var form := String(RealmRng.pick_from(forms, seed, ent, RealmRng.STREAM_TWN_LIFE, key, 3))
+	var nm := fill(form, {"owner": fam, "town": String(town.get("name", ""))})
+	var why := fill(String(k.get("why", "")), {"town": String(town.get("name", ""))})
+	return {"bid": "%s:%s" % [String(town.get("sid", "")), kid], "kind": kid, "sid": String(town.get("sid", "")), "index": index,
+		"name": nm, "keeper": keeper, "staff": staff, "wealth": clampi(int(town.get("wealth", 1)), 0, 3),
+		"culture": String(town.get("culture", "")), "family": String(town.get("family", "")), "building_id": building_id,
+		"pos": pos if pos is Vector3 else Vector3.ZERO, "why": why, "town": String(town.get("name", ""))}
+
+
+static func _names_pool() -> Array:
+	var rn: Dictionary = AiData.load_doc("ambient_barks").get("road_names", {}) as Dictionary
+	return [rn.get("given", ["Aldous"]) as Array, rn.get("family", ["Ashby"]) as Array]
+
+
+# ------------------------------------------------------------------ hours
+
+## {open, close} of a business today: the kind's, a crisis's over it (the first crisis in crisis_order that names
+## hours), and a rhythm override (`rhythm.hours[kind]`, TownRhythm's market days and curfew) last.
+static func hours_of(biz: Dictionary, crises: Array = [], rhythm: Dictionary = {}) -> Dictionary:
+	var k := TownCatalog.kind(String(biz.get("kind", "")))
+	var h: Dictionary = (k.get("hours", {"open": 8, "close": 18}) as Dictionary).duplicate()
+	for c: String in _ordered(crises):
+		var cr: Dictionary = (k.get("crisis", {}) as Dictionary).get(c, {}) as Dictionary
+		if cr.has("hours"):
+			h = (cr["hours"] as Dictionary).duplicate()
+			break
+	var rh: Variant = (rhythm.get("hours", {}) as Dictionary).get(String(biz.get("kind", "")), null)
+	if rh is Dictionary:
+		h = (rh as Dictionary).duplicate()
+	return h
+
+
+## Open at `hour` (0..24, fractional)? open == close, or 0..24, means always; close < open runs past midnight.
+static func is_open(biz: Dictionary, hour: float, crises: Array = [], rhythm: Dictionary = {}) -> bool:
+	var h := hours_of(biz, crises, rhythm)
+	var o := float(h.get("open", 0))
+	var c := float(h.get("close", 24))
+	if bool(h.get("shut", false)):
+		return false
+	if o == c or (o <= 0.0 and c >= 24.0):
+		return true
+	var x := fposmod(hour + 0.01, 24.0)   # waking at 06:59.99 for a 07:00 opening is 07:00
+	if o < c:
+		return x >= o and x < c
+	return x >= o or x < c
+
+
+# ------------------------------------------------------------------ stock and prices
+
+## The rows a business sells today: the kind's stock, its wealth row's add/drop, its culture's (by culture id, then
+## style family) add/drop, each crisis's drop. {id: row}, in order.
+static func rows_of(biz: Dictionary, crises: Array = []) -> Array:
+	var k := TownCatalog.kind(String(biz.get("kind", "")))
+	var rows: Array = (k.get("stock", []) as Array).duplicate(true)
+	var drops: Array = []
+	var w := _wealth_row(k, int(biz.get("wealth", 1)))
+	rows.append_array((w.get("add", []) as Array).duplicate(true))
+	drops.append_array(w.get("drop", []) as Array)
+	var cu := _culture_row(k, biz)
+	rows.append_array((cu.get("add", []) as Array).duplicate(true))
+	drops.append_array(cu.get("drop", []) as Array)
+	for c: String in crises:
+		drops.append_array(((k.get("crisis", {}) as Dictionary).get(c, {}) as Dictionary).get("drop", []) as Array)
+	var out: Array = []
+	for r: Dictionary in rows:
+		if not (String(r.get("id", "")) in drops):
+			out.append(r)
+	return out
+
+
+static func row_of(biz: Dictionary, id: String, crises: Array = []) -> Dictionary:
+	for r: Dictionary in rows_of(biz, crises):
+		if String(r["id"]) == id:
+			return r
+	return {}
+
+
+## The mean stock of each row (its seeded qty times the wealth, culture and crisis stock_bp): {id: n}.
+static func stock_mean(seed: int, biz: Dictionary, crises: Array = []) -> Dictionary:
+	var k := TownCatalog.kind(String(biz.get("kind", "")))
+	var bp := _bp(k, biz, crises, "stock_bp")
+	var out: Dictionary = {}
+	var i := 0
+	for r: Dictionary in rows_of(biz, crises):
+		var q: Array = r.get("qty", [1, 1]) as Array
+		var base := RealmRng.draw_int_range(seed, _ent(biz), RealmRng.STREAM_TWN_LIFE, 0x5700 + i, 4, int(q[0]), int(q[1]))
+		out[String(r["id"])] = maxi(0 if int(q[1]) == 0 else 1, (base * bp) / BP) if int(q[1]) > 0 else 0
+		i += 1
+	return out
+
+
+static func till_mean(biz: Dictionary) -> int:
+	var t: Array = TownCatalog.kind(String(biz.get("kind", ""))).get("till", [100, 200, 400, 800]) as Array
+	return int(t[clampi(int(biz.get("wealth", 1)), 0, t.size() - 1)]) if not t.is_empty() else 0
+
+
+## A fresh state for a business: shelves and till at their mean.
+static func fresh_state(seed: int, biz: Dictionary, day: int, crises: Array = []) -> Dictionary:
+	return {"stock": stock_mean(seed, biz, crises), "till": till_mean(biz), "day": day, "friend": 0, "done": {}, "serial": 0, "debt": 0}
+
+
+## The loop back: each day since st.day moves every shelf and the till `toward_mean_per_day` of the way to the mean
+## (at least one unit while it is off the mean). Rows no longer sold (a crisis dropped them) empty the same way.
+static func restock(seed: int, biz: Dictionary, st: Dictionary, day: int, crises: Array = []) -> void:
+	var days := day - int(st.get("day", day))
+	if days <= 0:
+		st["day"] = maxi(int(st.get("day", day)), day) if days < 0 else day
+		return
+	var rs := TownCatalog.top().get("restock", {}) as Dictionary
+	var f := clampf(float(rs.get("toward_mean_per_day", 0.34)), 0.0, 1.0)
+	var ft := clampf(float(rs.get("till_toward_mean_per_day", 0.5)), 0.0, 1.0)
+	var mean := stock_mean(seed, biz, crises)
+	var stock: Dictionary = st.get("stock", {}) as Dictionary
+	for id: String in mean.keys():
+		if not stock.has(id):
+			stock[id] = 0
+	for _d in mini(days, 30):
+		for id: String in stock.keys():
+			var m := int(mean.get(id, 0))
+			stock[id] = _toward(int(stock[id]), m, f)
+		st["till"] = _toward(int(st.get("till", 0)), till_mean(biz), ft)
+	st["stock"] = stock
+	st["day"] = day
+
+
+static func _toward(v: int, m: int, f: float) -> int:
+	if v == m:
+		return v
+	var step := maxi(1, roundi(absf(float(m - v)) * f))
+	return mini(v + step, m) if v < m else maxi(v - step, m)
+
+
+## What `row` costs this player now: its price times the wealth, culture and crisis price_bp, less the friend's
+## discount and the haggle buff (`buffs` holds buff ids), inside price_band. At least 1.
+static func price_of(biz: Dictionary, row: Dictionary, crises: Array = [], friend := 0, buffs: Array = []) -> int:
+	var k := TownCatalog.kind(String(biz.get("kind", "")))
+	var p := float(int(row.get("price", 1)))
+	var bp := float(_bp(k, biz, crises, "price_bp"))
+	var fr := TownCatalog.top().get("friend", {}) as Dictionary
+	if friend >= int(fr.get("discount_at", 30)):
+		bp -= float(int(fr.get("discount_bp", 1000)))
+	if "haggled" in buffs:
+		bp -= 1000.0
+	var band: Array = TownCatalog.top().get("price_band", [0.5, 2.5]) as Array
+	var m := clampf(bp / float(BP), float(band[0]), float(band[1]))
+	return maxi(1, roundi(p * m))
+
+
+## The product of the wealth, culture and crisis multipliers for `key` (price_bp or stock_bp), in basis points.
+static func _bp(k: Dictionary, biz: Dictionary, crises: Array, key: String) -> int:
+	var v := BP
+	v = (v * int(_wealth_row(k, int(biz.get("wealth", 1))).get(key, BP))) / BP
+	v = (v * int(_culture_row(k, biz).get(key, BP))) / BP
+	for c: String in crises:
+		v = (v * int(((k.get("crisis", {}) as Dictionary).get(c, {}) as Dictionary).get(key, BP))) / BP
+	return v
+
+
+static func _wealth_row(k: Dictionary, w: int) -> Dictionary:
+	var rows: Array = k.get("wealth", []) as Array
+	return rows[clampi(w, 0, rows.size() - 1)] as Dictionary if not rows.is_empty() else {}
+
+
+static func _culture_row(k: Dictionary, biz: Dictionary) -> Dictionary:
+	var c: Dictionary = k.get("culture", {}) as Dictionary
+	var by_id: Variant = c.get(String(biz.get("culture", "")), null)
+	if by_id is Dictionary:
+		return by_id
+	var by_fam: Variant = c.get(String(biz.get("family", "")), null)
+	return by_fam if by_fam is Dictionary else {}
+
+
+static func _ordered(crises: Array) -> Array:
+	var out: Array = []
+	for c_v: Variant in (TownCatalog.top().get("crisis_order", []) as Array):
+		if c_v in crises:
+			out.append(String(c_v))
+	return out
+
+
+## A town's entity and a kind id as one well-spread RNG entity.
+static func _mix(ent: int, id: String) -> int:
+	return absi(("%d:%s" % [ent, id]).hash())
+
+
+static func _ent(biz: Dictionary) -> int:
+	return absi(String(biz.get("bid", "")).hash())
+
+
+# ------------------------------------------------------------------ words
+
+## The keeper's greeting today: a crisis line when one is on (the first in crisis_order the kind has words for),
+## else a greet line by the culture's words then the kind's, picked by the day.
+static func greeting(biz: Dictionary, crises: Array, day: int) -> String:
+	var k := TownCatalog.kind(String(biz.get("kind", "")))
+	var w: Dictionary = k.get("words", {}) as Dictionary
+	for c: String in _ordered(crises):
+		var line := String((w.get("crisis", {}) as Dictionary).get(c, ""))
+		if line != "":
+			return line
+	var cw: Dictionary = _culture_row(k, biz).get("words", {}) as Dictionary
+	var lines: Array = cw.get("greet", w.get("greet", [])) as Array
+	if lines.is_empty():
+		return ""
+	return String(lines[posmod(day + int(biz.get("index", 0)), lines.size())])
+
+
+static func friend_words(friend: int) -> String:
+	var t := TownCatalog.top().get("words", {}) as Dictionary
+	var ws: Array = t.get("friend_words", []) as Array
+	var cuts: Array = t.get("friend_cuts", []) as Array
+	var i := 0
+	while i < cuts.size() and friend >= int(cuts[i]):
+		i += 1
+	return String(ws[mini(i, ws.size() - 1)]) if not ws.is_empty() else ""
+
+
+static func fill(t: String, v: Dictionary) -> String:
+	var out := t
+	for k: String in v.keys():
+		out = out.replace("{" + k + "}", str(v[k]))
+	return out
+
+
+# ------------------------------------------------------------------ acts
+
+## Does this act, effect list or stock row's use put the player to bed for the night?
+static func sleeps(v: Variant) -> bool:
+	if v is Array:
+		return (v as Array).any(func(x: Variant) -> bool: return sleeps(x))
+	if v is Dictionary:
+		return bool((v as Dictionary).get("sleep", false)) or (v as Dictionary).values().any(func(x: Variant) -> bool: return (x is Array or x is Dictionary) and sleeps(x))
+	return false
+
+
+## The acts on offer to a player at `biz`: [{act, role}] with role acts | thief | lord | friend. `ctx`: {open (bool),
+## friend (int), rank (int), day (int), done {act: day}}. An act already done today (once_per_day) or one that
+## needs the door open while it is shut is listed with `enabled` false and a `why`. An act with `crises` [..] is offered
+## only while one of those crises is on (ctx.crises: the town's crises today), and not listed otherwise.
+static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
+	var k := TownCatalog.kind(String(biz.get("kind", "")))
+	var out: Array = []
+	var lst: Array = []
+	for a_v: Variant in (k.get("acts", []) as Array):
+		lst.append({"act": a_v, "role": "acts"})
+	for role: String in ["thief", "lord", "friend"]:
+		if k.get(role, null) is Dictionary:
+			lst.append({"act": k[role], "role": role})
+	var day := int(ctx.get("day", 0))
+	var done: Dictionary = ctx.get("done", {}) as Dictionary
+	for e: Dictionary in lst:
+		var a: Dictionary = e["act"]
+		var role := String(e["role"])
+		if role == "lord" and int(ctx.get("rank", 0)) < int(a.get("rank_min", 3)):
+			continue
+		if role == "friend" and int(ctx.get("friend", 0)) < int(a.get("min_friend", int((TownCatalog.top().get("friend", {}) as Dictionary).get("favour_at", 50)))):
+			continue
+		if a.get("crises", null) is Array and not _any_in(a["crises"] as Array, ctx.get("crises", []) as Array):
+			continue
+		var why := ""
+		if bool(a.get("open_only", role != "thief")) and not bool(ctx.get("open", true)):
+			why = "shut"
+		elif bool(a.get("once_per_day", false)) and int(done.get(String(a.get("id", "")), -1)) == day:
+			why = "done_today"
+		elif int(a.get("cost", 0)) > int(ctx.get("money", 1 << 30)):
+			why = "short"
+		elif String(ctx.get("no_bed", "")) != "" and sleeps(a):
+			why = "bed"
+		out.append({"act": a, "role": role, "enabled": why == "", "why": why})
+	return out
+
+
+static func _any_in(want: Array, have: Array) -> bool:
+	for w: Variant in want:
+		if String(w) in have:
+			return true
+	return false
+
+
+static func act_by_id(biz: Dictionary, aid: String) -> Dictionary:
+	var k := TownCatalog.kind(String(biz.get("kind", "")))
+	for a_v: Variant in (k.get("acts", []) as Array):
+		if String((a_v as Dictionary).get("id", "")) == aid:
+			return {"act": a_v, "role": "acts"}
+	for role: String in ["thief", "lord", "friend"]:
+		var a: Variant = k.get(role, null)
+		if a is Dictionary and String((a as Dictionary).get("id", "")) == aid:
+			return {"act": a, "role": role}
+	return {}
+
+
+## The outcome of doing `act` (pure): {ok, won (bool or null when no chance), effects [..], text}. The chance is
+## p + friend * friend_bp / BP + busy * busy_bp / BP, clamped to 0.05..0.95, drawn on STREAM_TWN_ACT for this slot,
+## this business and the slot's act serial there, so a reload replays the same roll for the same serial.
+## `ctx`: {seed, slot, serial, friend, busy (0..1)}. The cost (act.cost) is an effect {coin: -cost} first.
+static func resolve(biz: Dictionary, act: Dictionary, ctx: Dictionary) -> Dictionary:
+	var eff: Array = []
+	var cost := int(act.get("cost", 0))
+	if cost > 0:
+		eff.append({"coin": -cost})  # theme-lint: ok (the effect schema key)
+	eff.append_array((act.get("effects", []) as Array).duplicate(true))
+	var text := String(act.get("text", ""))
+	var won: Variant = null
+	if act.get("chance", null) is Dictionary:
+		var c: Dictionary = act["chance"]
+		var p := float(c.get("p", 0.5)) + float(int(ctx.get("friend", 0)) * int(c.get("friend_bp", 0))) / float(BP) \
+			+ float(ctx.get("busy", 0.0)) * float(int(c.get("busy_bp", 0))) / float(BP) + float(ctx.get("bonus", 0.0))
+		p = clampf(p, 0.05, 0.95)
+		var ent := absi(("%d:%s" % [int(ctx.get("slot", 0)), String(biz.get("bid", ""))]).hash())
+		var roll := RealmRng.draw_f01(int(ctx.get("seed", 1)), ent, RealmRng.STREAM_TWN_ACT, int(ctx.get("serial", 0)), String(act.get("id", "")).hash() & 0xFFFF)
+		won = roll < p
+		eff.append_array(((c["win"] if won else c["lose"]) as Array).duplicate(true))
+		var t2 := String(c.get("win_text" if won else "lose_text", ""))
+		text = (text + " " + t2).strip_edges() if text != "" else t2
+	return {"ok": true, "won": won, "effects": eff, "text": text}
