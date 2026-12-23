@@ -26,7 +26,7 @@ laid over it (PO2). The planner's other parts, its packs and its rooms are only 
   (the least valued of 0.4 kg or more; never what is worn, on the quick bar, one of a kind, a tool or a keepsake).
 - *A dish* wants a light: every fire of the level goes out for good. Wind-ups are seen later (x 0.88, never under the telegraph
   floor), and he is noticed later too (x 0.75).
-- Plate and dish can be had for nothing by prying: up to three sleepers within 30 m hear it and come.
+- Plate and dish can be had for nothing by prying: up to three sleepers within 30 m hear it and come; they look for 25 s, or until he falls.
 
 **A held room**: its pack goes no step outside it. One body with hands for it has a bow: a wind-up of 1.1 s on the HUD, an arrow
 worth 0.7 of its blow that a wall stops, a raised guard holds and a roll escapes. When it first sees him he is told that there

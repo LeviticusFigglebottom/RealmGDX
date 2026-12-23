@@ -3,13 +3,14 @@
  "schema_version": 1,
  "doc": "Things to decide in a generated site dungeon (docs/cloud/db/POSTS.md): a side room with a price, a post that is held, a place to rest, and what each den asks before its boss. SitePosts deals them from the plan (nothing here changes a plan); game/world/dungeons/db/site_posts*.gd and post_hold.gd play them. Distances in metres, times in seconds unless named. Words: the theme's dungeons/posts_text.json.",
  "price": {
-  "doc": "How many side rooms with a price a size has, and which: sleeper (one of the room's own pack asleep against the chest: taken low he sleeps on, taken upright he wakes), plate (the lid is held by a plate that wants a weight: a thing of the player's pack, which stays), light (a dish that wants a light: the level's fires go out for good). plate and light can be had without paying by prying: noise_calls sleepers within noise_m come. `wild` are the layout styles nobody built: only sleepers there.",
+  "doc": "How many side rooms with a price a size has, and which: sleeper (one of the room's own pack asleep against the chest: taken low he sleeps on, taken upright he wakes), plate (the lid is held by a plate that wants a weight: a thing of the player's pack, which stays), light (a dish that wants a light: the level's fires go out for good). plate and light can be had without paying by prying: noise_calls sleepers within noise_m come, and look for him call_s long or until he falls. `wild` are the layout styles nobody built: only sleepers there.",
   "count": {"hold": 1, "delve": 2, "deep_delve": 3},
   "weights": {"sleeper": 4, "plate": 3, "light": 3},
   "wild": ["organic", "burrow", "den"],
   "plate_kg": 0.4,
   "noise_m": 30.0,
   "noise_calls": 3,
+  "call_s": 25.0,
   "dark": {"windup_k": 0.88, "wake_k": 0.75, "other_lights_k": 0.45}
  },
  "asleep": {

@@ -36,6 +36,7 @@ var _things: Dictionary = {}          # point id -> Node3D drawn for it
 var _arrow: MeshInstance3D = null
 var _arrow_t := 0.0
 var _said_trap := false
+var _called: Dictionary = {}          # body id -> {until, call_m (its own)}: those a noise, a light or an answer has called
 
 
 # ------------------------------------------------------------------ on the worker
@@ -482,6 +483,15 @@ func _process(dt: float) -> void:
 func step() -> void:
 	if best == null or not is_instance_valid(best):
 		return
+	if not _called.is_empty():
+		var fell := best._rows.any(func(r: Dictionary) -> bool: return r.get("actor") is RigActor and is_instance_valid(r.actor) and (r.actor as RigActor).is_down())
+		for id: String in _called.keys():
+			if fell or best.sim_time > float(_called[id].until):
+				var o := _rec(id)
+				if not o.is_empty():
+					o["called_slot"] = -1
+					o["call_m"] = float(_called[id].call_m)
+				_called.erase(id)
 	for s: Dictionary in laid.sleepers:
 		var rec := _rec(String(s.id))
 		if bool(rec.get("asleep", false)) and (bool(rec.awake) or not bool(rec.alive)):
@@ -794,7 +804,10 @@ func _noise(at: Vector3, player_slot: int) -> int:
 
 
 ## A body goes to look for `player_slot`'s player, however far (within the level's calls: DelveWits.call_for_help).
+## It looks for so long and no longer: a call is over after call_s, or when he has fallen (step), and then it is any body.
 func _call(o: Dictionary, player_slot: int) -> void:
+	if best != null and not _called.has(String(o.id)):
+		_called[String(o.id)] = {until = best.sim_time + float(SitePosts.rules("price").get("call_s", 25.0)), call_m = float(o.get("call_m", 0.0))}
 	o["called_slot"] = player_slot
 	o["cried_wake"] = true
 	o["call_m"] = maxf(float(o.get("call_m", 0.0)), 60.0)

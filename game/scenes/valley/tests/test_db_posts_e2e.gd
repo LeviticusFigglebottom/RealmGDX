@@ -328,6 +328,12 @@ func _hold(e: Dictionary, _plan: Dictionary) -> void:
 	_ok(pl.taken(price.room) and _things() > n0, "PE3 the find is in the pack (%d, %d)" % [n0, _things()])
 	var n1 := _things()
 	await _press()
+	var o: Dictionary = pl.best.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive) and not r.has("post"))[0]
+	pl._call(o, 0)
+	var was := int(o.called_slot)
+	pl.best.sim_time += 26.0
+	pl.step()
+	_ok(was == 0 and int(o.called_slot) == -1, "PE3 who is called by a noise looks for a while, not for ever (planted: before the while is over he still does)")
 	_ok(_things() == n1, "PE3 planted: a second hand in the box finds nothing")
 
 

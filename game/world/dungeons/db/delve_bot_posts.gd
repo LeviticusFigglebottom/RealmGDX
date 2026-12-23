@@ -9,6 +9,7 @@ extends RefCounted
 
 var bot: DelveBot
 var P: Dictionary = {}
+var R: SiteRng                        # a draw of its own: what he decides here does not shift his luck in a fight
 var _will: Dictionary = {}            # what he has made up his mind about: key -> bool
 var _done: Dictionary = {}            # what he has tried
 
@@ -16,6 +17,7 @@ var _done: Dictionary = {}            # what he has tried
 func _init(p_bot: DelveBot) -> void:
 	bot = p_bot
 	P = bot.skill.get("posts", {})
+	R = SiteRng.new(bot.R.seed, bot.R.key ^ 0x0B057)
 
 
 func live() -> SitePostsLive:
@@ -24,7 +26,7 @@ func live() -> SitePostsLive:
 
 func _wants(key: String, what: String) -> bool:
 	if not _will.has(key):
-		_will[key] = bot.R.chance(float(P.get(what, 0.0)))
+		_will[key] = R.chance(float(P.get(what, 0.0)))
 	return bool(_will[key])
 
 
@@ -254,8 +256,7 @@ func _den(pl: SitePostsLive) -> bool:
 				_note("den:trap:not reached")
 				return true
 			var b := pl._boss()
-			b["called_slot"] = bot.pslot                # he shouts: it comes to him by the way under the stone
-			b["call_m"] = maxf(float(b.get("call_m", 0.0)), 30.0)
+			pl._call(b, bot.pslot)                      # he shouts: it comes to him by the way under the stone
 			var until := bot.t + 20.0
 			while bot.t < until and not _gone(pl) and not pl.under() and not bot.hero.is_down() and not pl._boss().is_empty():
 				bot._tick(0.05)
