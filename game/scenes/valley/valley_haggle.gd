@@ -56,11 +56,13 @@ static func offer(t: Dictionary, bp: int) -> Dictionary:
 		"insult":
 			t["patience"] = int(t.patience) - 2
 			op = -30
+		"close":        # he comes half the way once, never under his lowest; to be pressed again tries his patience
+			t["patience"] = int(t.patience) - int(bool(t.get("met", false)))
+			t["met"] = true
+			@warning_ignore("integer_division")
+			t["ask"] = maxi(int(t.floor), (int(t.ask) + bp) / 2)
 		_:
 			t["patience"] = int(t.patience) - 1
-			if id == "close":        # he comes half the way, never under his lowest
-				@warning_ignore("integer_division")
-				t["ask"] = maxi(int(t.floor), (int(t.ask) + bp) / 2)
 	if int(t.patience) <= 0:
 		t["ask"] = int(cfg().get("sour_bp", 10500))      # he has had enough: today he asks a little more of this one
 		t["done"] = true

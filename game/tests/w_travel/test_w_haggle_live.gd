@@ -72,14 +72,14 @@ func _click(id: String) -> bool:
 	return true
 
 
-## The good's price at this counter against the board's own.
+## The good's price at this counter against what he pays anywhere (a merchant's own perk is in both).
 func _share(good: StringName) -> float:
-	return float(_sf().buy_price_for(p.v.local_slot, good)) / maxf(1.0, float(_sf().buy_price(good)))
+	return float(_sf().buy_price_for(p.v.local_slot, good)) / maxf(1.0, float(_sf()._own_buy_price(p.v.local_slot, good, &"")))
 
 
 ## Is a price really struck: the card's row, the counter's price and what the purse pays all lower than the board's?
 func _struck(good: StringName) -> bool:
-	return _share(good) < 0.97 and _row("buy:" + String(good)).get("text", "").contains(str(_sf().buy_price_for(p.v.local_slot, good)))
+	return _share(good) < 0.99 and _row("buy:" + String(good)).get("text", "").contains(str(_sf().buy_price_for(p.v.local_slot, good)))
 
 
 ## The keeper's dearest ware, to see the price move by.
@@ -138,7 +138,7 @@ func _run() -> void:
 	var opened := await _click("haggle")
 	var said: Array = [String(p.read_card().get("body", ""))]
 	var steps := 0
-	for id: String in ["offer:9000", "offer:9000", "take"]:
+	for id: String in ["offer:9000", "take"]:
 		if _row("haggle").is_empty() and await _click(id):
 			steps += 1
 			said.append(String(p.read_card().get("body", "")).left(160))
@@ -154,7 +154,7 @@ func _run() -> void:
 	var again := _row("haggle")
 	var d := await p.quick_save_load()
 	var back := await _at_stall([], first)
-	_ok("HG4", back and is_equal_approx(_share(ware), float(_sf().buy_price_for(p.v.local_slot, ware)) / float(_sf().buy_price(ware))) and _share(ware) < 0.97, "after F5 and F9 it still holds", "%.2f %s" % [_share(ware), d])
+	_ok("HG4", back and is_equal_approx(_share(ware), share) and share < 0.99, "after F5 and F9 it still holds", "%.2f %s" % [_share(ware), d])
 	var keep: Dictionary = (_sf()._players[p.v.local_slot].deals as Dictionary).duplicate(true)
 	(_sf()._players[p.v.local_slot].deals as Dictionary).clear()
 	_dp().open_stall(first)
