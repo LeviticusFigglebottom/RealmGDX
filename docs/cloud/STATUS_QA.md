@@ -7,7 +7,7 @@
 | Guarding | 5 | 4, 0 | 5 |
 
 - **Dodging is better. Guarding is not shown to be:** 5 falls again; the 0 was one lucky run among four.
-- **The two spiders at the start cost this player the same on all three commits:** in five runs of six 100 to 32 health before the third room. So "a spider bite that misses no longer poisons you" may be true (the lane's test says so), but he does not feel it: he is bitten as they drop.
+- **The two spiders at the start cost this player the same on all three commits:** in six runs of seven 100 to 32 health before the third room. So "a spider bite that misses no longer poisons you" may be true (the lane's test says so), but he does not feel it: he is bitten as they drop.
 - **For the notes, "Fairer fights":** the three facts in it I do not dispute; the heading promises more than I could play. "Fights in the barrow no longer get stuck" is the part I saw.
 
 **2026-12-23 05:24 UTC, the third QA session, `trial-s4b` a9bcd4343, the changed fights: YES; better for who dodges (corrected 05:28, above).** 7 runs, 0 SCRIPT ERROR, seed 11, by keys.
