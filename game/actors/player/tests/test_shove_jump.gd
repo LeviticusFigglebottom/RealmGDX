@@ -56,7 +56,7 @@ func _shove(family: StringName, stance: StringName, plain := false) -> Dictionar
 	var hand := a.rig.bones[&"hand_l"] as Node3D
 	var foot := a.rig.bones[&"foot_l"] as Node3D
 	var stands := foot.global_position
-	var r := {back = 99.0, out = -99.0, live = -99.0, step = 0.0, low = 99.0, lean = 0.0, ends = 0.0, high = 0.0}
+	var r := {back = 99.0, out = -99.0, live = -99.0, step = 0.0, low = 99.0, lean = 0.0, ends = 0.0, high = 0.0, face = Vector3.ZERO}
 	a.command(&"shove", {})
 	r.did = a.fsm.state == ActionFSM.State.SHOVE
 	for i in 50:
@@ -71,6 +71,7 @@ func _shove(family: StringName, stance: StringName, plain := false) -> Dictionar
 			r.out = maxf(r.out, z)
 			if a.fsm.is_active():
 				if z >= r.live:
+					r.face = hand.global_basis.x.normalized()       # the way the board looks
 					r.high = hand.global_position.y - (a.rig.bones[&"torso"] as Node3D).global_position.y
 				r.live = maxf(r.live, z)
 		r.step = maxf(r.step, foot.global_position.z - stands.z)
@@ -91,7 +92,7 @@ func _run() -> void:
 			"%s: driven %.2f m, the foot steps %.2f m and ends %.2f off, the trunk leans %.0f degrees" % [row[0], r.out - r.back, r.step, r.ends, r.lean])
 		_ok("SV2", r.live > r.out - 0.05 and r.low > -0.03, "%s: %.2f m of it while it can hit, the lowest sole %.3f m" % [row[0], r.live - r.back, r.low])
 		if row[0] == "shield":
-			_ok("SV5", r.high > SHOVE_HIGH_M, "the shield lands at the chest: the fist %.2f m over the trunk's foot" % r.high)
+			_ok("SV5", r.high > SHOVE_HIGH_M and r.face.z > 0.85 and absf(r.face.y) < 0.35, "the shield lands upright at the chest: the fist %.2f m over the trunk's foot, its face looks %s" % [r.high, r.face])
 	var bare := await _shove(&"blade", &"shield_guard", true)
 	_ok("SV4", bare.out - bare.back < DRIVE_M, "planted, the arm alone: %.2f m" % (bare.out - bare.back))
 	var c: Dictionary = (_man(&"blade", &"")).style.clip(&"blade_shove")

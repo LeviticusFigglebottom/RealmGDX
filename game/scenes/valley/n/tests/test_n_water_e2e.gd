@@ -715,13 +715,13 @@ func _drowns(lv: LivingValley, vw: ValleyWater, a: RigActor, slot: int) -> void:
 	_ok("DROWN", "he wakes to a rescue told as what it was", bool(d.get("water", false)) and not a.is_down() and a.vitals.hp > 0.0, str(d))
 	var fell_to_bank := Vector2(a.global_position.x - went_down.x, a.global_position.z - went_down.z).length()
 	_ok("DROWN", "on the bank by the place, as the words say, not in the town", String(d.get("woke", "")) == "bank" and fell_to_bank < 60.0, "%s, %.0f m from where he went down" % [d.get("woke", ""), fell_to_bank])
+	_ok("DROWN", "on dry land", not bool(sess.swim.state_of(slot).get("in_water", true)), str(a.global_position))
 	_ok("DROWN", "he sits on the ground there, his hands empty", a.sitting == &"sit_ground" and a.rig.stowed, "%s, put away %s" % [a.sitting, a.rig.stowed])
 	await _seconds(1.0)
 	Input.action_press(&"move_forward")
 	await _seconds(0.5)
 	Input.action_release(&"move_forward")
 	_ok("DROWN", "and walking gets him up", a.sitting == &"", String(a.sitting))
-	_ok("DROWN", "on dry land", not bool(sess.swim.state_of(slot).get("in_water", true)), str(a.global_position))
 	_ok("DROWN", "at a price: coin or health, and hours", int(d.get("hours", 0)) > 0 and (int(sess.surfaces.coin_of(slot)) < purse or float(d.get("hp", 1.0)) < 0.2), "%d -> %d" % [purse, int(sess.surfaces.coin_of(slot))])
 	a.vitals.hp = a.vitals.max_hp * 0.42
 	_hurt = a.vitals.hp / a.vitals.max_hp
