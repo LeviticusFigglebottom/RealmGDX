@@ -322,6 +322,13 @@ func seeker(slot: int, n: Dictionary) -> String:
 	return ""
 
 
+## A word that is nobody's quarrel (the carters' cart): the same runner brings it.
+func add_word(slot: int, title: String, text: String) -> void:
+	if not news.has(str(slot)):
+		news[str(slot)] = []
+	(news[str(slot)] as Array).append({"kind": "word", "id": "", "day": maxi(day, 0), "won": "", "title": title, "text": text})
+
+
 func news_told(slot: int) -> void:
 	(news.get(str(slot), []) as Array).pop_front()
 
@@ -453,7 +460,7 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 	past = (d.get("past", []) as Array).filter(func(p: Variant) -> bool: return p is Dictionary and not matter(String((p as Dictionary).get("id", ""))).is_empty())
 	news = {}
 	for k: Variant in (d.get("news", {}) as Dictionary if d.get("news") is Dictionary else {}).keys():
-		news[String(k)] = ((d["news"] as Dictionary)[k] as Array).filter(func(n: Variant) -> bool: return n is Dictionary and not matter(String((n as Dictionary).get("id", ""))).is_empty())
+		news[String(k)] = ((d["news"] as Dictionary)[k] as Array).filter(func(n: Variant) -> bool: return n is Dictionary and (String((n as Dictionary).get("kind", "")) == "word" or not matter(String((n as Dictionary).get("id", ""))).is_empty()))
 	return {"ok": true, "error": ""}
 
 

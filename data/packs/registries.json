@@ -340,6 +340,17 @@
    ]
   },
   {
+   "id": "carters",
+   "match": "carters/carters.json",
+   "collections": [
+    {
+     "path": "words",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "matters",
    "match": "matters/matters.json",
    "collections": [

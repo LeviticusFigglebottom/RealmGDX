@@ -166,18 +166,13 @@ var roads_shut := false
 
 
 ## Can the work of `q` be done from the town `sid`? With the roads shut only what is here, or a want of grain elsewhere:
-## the granary sends that on with the carters (ValleyDeeds.deliver_grain; QA AUDIT_PLAYTEST_2, fifth round).
+## the carters take that (ValleyCarters; QA AUDIT_PLAYTEST_2, fifth round).
 func doable(q: Dictionary, sid: int) -> bool:
 	return not roads_shut or int(q.get("settlement_id", 0)) in [0, sid] or wants_grain(q)
 
 
 static func wants_grain(q: Dictionary) -> bool:
 	return String(q.get("situation_kind", "")) == "shortage" and String(q.get("good_theme_id", "")) == "grain"
-
-
-## What the granary offers to send on: nothing while he can take it there himself.
-func sends() -> Array[Dictionary]:
-	return far_wants() if roads_shut else ([] as Array[Dictionary])
 
 
 ## The towns whose posted want of grain is open and not the slot's own: [{settlement_id, name, measures}].
@@ -228,8 +223,11 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:
 	var s: Dictionary = q.get("surfaces", {})
 	var c: Dictionary = q.get("clock", {})
+	var offer := String(s.get("notice", s.get("giver_offer", "")))
+	if wants_grain(q) and int(q.get("settlement_id", 0)) != sid:
+		offer = (offer + " " + ValleyCarters.way_words(roads_shut)).strip_edges()       # nobody stands before a closed road
 	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", "Work posted")),
-		"offer": String(s.get("notice", s.get("giver_offer", ""))), "objective": String(s.get("objective", "")),
+		"offer": offer, "objective": String(s.get("objective", "")),
 		"clock": clock_text(q), "days_remaining": int(c.get("days_remaining", 0)), "stage": String(c.get("stage", "simmer")),
 		"settlement_id": int(q.get("settlement_id", 0)), "settlement_name": String(q.get("settlement_name", "")),
 		"local": int(q.get("settlement_id", 0)) == sid, "accepted": accepted}

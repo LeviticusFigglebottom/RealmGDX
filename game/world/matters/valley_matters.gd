@@ -522,6 +522,7 @@ func _send_runner(lv: Node) -> void:
 	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0:
 		return
 	var m := TownMatters.matter(String(n["id"]))
+	var sides: Array = [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])] if not m.is_empty() else []
 	var me := _player(lv)
 	var best := RUN_LEASH_M
 	var key := ""
@@ -534,7 +535,7 @@ func _send_runner(lv: Node) -> void:
 		if String(n["kind"]) == "after":
 			break
 		if (a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK) or res.external_hold.has(a.eid) or a.seated or a.speaker == "" or a.age == "child" or a.key == _last_runner \
-				or String(a.person.get("role", "")) in ((TownMatters.data()["rules"] as Dictionary)["runner_not"] as Array) or a.activity == "stall_front" or a.key in [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])]:
+				or String(a.person.get("role", "")) in ((TownMatters.data()["rules"] as Dictionary)["runner_not"] as Array) or a.activity == "stall_front" or a.key in sides:
 			continue
 		var d := me.distance_to(Vector2(a.pos.x, a.pos.z))
 		if d < best:
@@ -592,6 +593,8 @@ static func news_text(t: TownMatters, n: Dictionary, slot: int) -> String:
 	if n.is_empty():
 		return ""
 	var id := String(n["id"])
+	if String(n["kind"]) == "word":
+		return String(n["text"])
 	if String(n["kind"]) == "after":
 		return "\"%s\"" % String(t.after_line(slot, t.seeker(slot, n)).get("text", ""))
 	var m := TownMatters.matter(id)
@@ -658,7 +661,7 @@ func use_interact_target(lv: Node, c: Dictionary) -> bool:
 			var n := t.next_news(_slot(lv))
 			if n.is_empty():
 				return false
-			_ctx = {"kind": "news", "who": String(c.get("who", "")), "text": news_text(t, n, _slot(lv)), "id": String(n["id"])}
+			_ctx = {"kind": "news", "who": String(c.get("who", "")), "text": news_text(t, n, _slot(lv)), "id": String(n["id"]), "title": String(n.get("title", ""))}
 			if String(n["kind"]) == "after":
 				var al := t.after_line(_slot(lv), t.seeker(_slot(lv), n))
 				t.told(_slot(lv), int(al.get("row", -1)), String(al.get("side", "a")))
@@ -719,7 +722,7 @@ static func leans(lv: Node) -> String:
 func card_spec(lv: Node) -> Dictionary:
 	var kind := String(_ctx.get("kind", ""))
 	if kind in ["news", "after"]:
-		return {"title": TownMatters.word("runner_title") if kind == "news" else String(_ctx["who"]), "subtitle": String(_ctx["who"]) if kind == "news" else _cap(String(names(String(_ctx["id"]))["title"])),
+		return {"title": (String(_ctx.get("title", "")) if String(_ctx.get("title", "")) != "" else TownMatters.word("runner_title")) if kind == "news" else String(_ctx["who"]), "subtitle": String(_ctx["who"]) if kind == "news" else _cap(String(names(String(_ctx["id"]))["title"])),
 			"body": String(_ctx["text"]), "choices": [_choice("close", TownMatters.word("runner_close", {"who": String(_ctx["who"]).get_slice(" ", 0)}))], "show_hints": true}
 	var t := _tm(lv)
 	if t.cur.is_empty():
