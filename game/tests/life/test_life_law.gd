@@ -95,6 +95,8 @@ func _rest() -> int:
 		await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 		await LJ.press(self, v, &"interact")
 		await _frames(2)
+		LJ.take_shift(v)          # the smith asks first
+		await _frames(4)
 	var t0 := tick()
 	if not await LJ.stand_for_rest(self, v):      # under the rest's words: no words, no act (QA audit 1 item 3)
 		print("  no words for a room: '%s' at %s, %02d:%02d" % [LJ.prompt(v), str(v.player_actor.global_position), life().minute_of_day(v) / 60, life().minute_of_day(v) % 60])

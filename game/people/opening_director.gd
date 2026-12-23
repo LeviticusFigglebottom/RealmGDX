@@ -56,6 +56,10 @@ func configure(p_store: Object, p_world_seed: int = 0x5EED) -> void:
 	world_seed = int(p_store.seed) if (p_store != null and p_store.get("seed") != null) else p_world_seed
 
 
+## Tests only (test_opening_habits: the planted fault): habits asked for after the arrival's half minute, as before.
+var planted_no_window := false
+
+
 func has_slot(slot: int) -> bool:
 	return _slots.has(slot)
 
@@ -246,8 +250,11 @@ func step_slot(slot: int, dt: float, barks_obj: Object = null, _hearer_pos: Vect
 
 	# Beat B (~3.5 s and ~8.0 s): Ensure >= 2 distinct visible quirk barks/tells within 30 s.
 	var distinct_ids: Array = st["distinct_quirk_ids"]
-	var need_second := distinct_ids.size() < MIN_DISTINCT_QUIRK_BARKS and t >= 3.5
-	var need_third := distinct_ids.size() < 3 and t >= 9.0
+	# Only inside the arrival's half minute: later habits are no longer counted (_record_quirk_event), so the same regular
+	# was asked for his at every step for as long as the player stayed (SP S14: 30 lines from Wendel in 70 s).
+	var arriving := t <= QUIRK_WINDOW_S or planted_no_window
+	var need_second := arriving and distinct_ids.size() < MIN_DISTINCT_QUIRK_BARKS and t >= 3.5
+	var need_third := arriving and distinct_ids.size() < 3 and t >= 9.0
 	if need_second or need_third:
 		var next_id := _next_unseen_quirk_notable(st, speaker_positions)
 		if next_id != 0:

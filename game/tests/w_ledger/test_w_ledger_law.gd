@@ -127,6 +127,8 @@ func _rest() -> int:
 		await LJ.walk_to(self, v, v.world.smithy_pos, 4.5)
 		await LJ.press(self, v, &"interact")
 		await _frames(2)
+		LJ.take_shift(v)          # the smith asks first
+		await _frames(4)
 	# 2 m out from the door, facing out (E acts only under the rest's words: QA audit 1 item 3).
 	await LJ.walk_to(self, v, door + od * 2.0, 0.0)
 	LJ.face(v, door + od * 9.0)

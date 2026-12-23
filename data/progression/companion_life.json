@@ -186,6 +186,9 @@
     "answer_title": "%s",
     "bond": "Bond",
     "bond_gives": "What it gives",
+    "wounds": "Hurt",
+    "wounds_1": "Went down once today. A night's rest mends it",
+    "wounds_2": "Badly. Another blade could be the last; a night's rest mends it",
     "bond_felt": "%s, felt now: you stand within fifteen paces of each other",
     "bond_away": "%s, not felt: they must be on their feet and within fifteen paces",
     "bond_locked": "%s, once they are loyal to you (approval 70)"

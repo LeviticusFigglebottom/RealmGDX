@@ -62,6 +62,8 @@ const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guar
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
 
+## Cloud X: what earlier falls of the same day add to a blow's overkill when an NPC goes down (ValleyWarBand sets it).
+var fall_wear := 0.0
 var actor_id := 0             # EntityId (Person id for players; promoted/local ids for NPCs)
 var slot := -1                # PlayerSlot that drives this actor (-1 = NPC); set by the host / tests
 var rig: VoxelRig
@@ -1905,7 +1907,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		var pv := DefeatRules.preview(vk, attacker.traits if attacker else {}, config.get("combat.defeat_outcomes", []), hash([actor_id, d.bubble_seq]), config)
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
-	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill, info.family, info.kind == &"shove")
+	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill + fall_wear, info.family, info.kind == &"shove")
 	if how == &"dead":
 		die(push)
 		var share := _damage_share(agent)

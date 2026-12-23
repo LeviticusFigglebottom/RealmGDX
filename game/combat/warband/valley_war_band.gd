@@ -111,6 +111,12 @@ func _session() -> Object:
 	return s as Object if s != null and is_instance_valid(s) else null
 
 
+func _tick_now() -> int:
+	var s := _session()
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	return maxi(0, int((ch as Object).call(&"get_tick"))) if ch != null and is_instance_valid(ch) else -1
+
+
 func band() -> WarBand:
 	var s := _session()
 	if s == null:
@@ -578,13 +584,17 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var speed := float(m["move_speed"])
 	var moved := 0.0
 	m["hp"] = maxf(0.0, actor.hp)
-	# Down or dead (the enemy's blow came through RigActor.receive_hit on this body).
+	# Down or dead (the enemy's blow came through RigActor.receive_hit on this body). Every fall since the morning makes
+	# the next blade's blow likelier to be the last one (cloud X: a friend knocked down five times never died).
+	actor.fall_wear = float(WarBand.falls_today(m, _tick_now())) * WarBandData.fight_f("fall_wear_overkill", 15.0)
 	if actor.dead:
 		_member_fell(b, slot, bd, m, "dead")
 		return
 	if actor.is_down():
 		if not bool(m["down"]):
 			b.member_downed(slot, String(m["id"]))
+			if b.count_fall(slot, String(m["id"]), _tick_now()) == int(WarBandData.fight_f("last_fall_warned_at", 2.0)) and slot == local_slot():
+				_toast(WarBandData.caption("badly_hurt") % String(m["name"]))
 			fall_log.append({"slot": slot, "member": String(m["id"]), "how": "downed"})
 			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("downed"), b.world_seed, slot * 1000 + int(m["num"]), fall_log.size(), 0))
 			bd["down_t"] = 0.0

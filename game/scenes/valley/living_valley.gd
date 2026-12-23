@@ -3563,7 +3563,15 @@ func action_context_interact() -> void:
 		&"rest":
 			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
-			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
+			action_forge_ask()     # lane X: once a day; the hours and the pay are asked on a card (SP S16)
+
+
+## E at the forge: six hours are never taken unasked. A card says the hours, the pay and when he is done; the yes is
+## action_forge_shift. Worked already today: the old toast says when again.
+func action_forge_ask() -> void:
+	var life := ValleyLife.of(self).provider("skills") as ValleySkillsLife
+	if life == null or not life.ask_shift(self):
+		action_forge_shift()
 
 
 ## A shift at the smithy's forge, as the HUD's "Work at the Smithy" offers it. The session's router holds the one

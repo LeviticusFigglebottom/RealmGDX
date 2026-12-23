@@ -225,8 +225,12 @@ func _forge_press() -> Dictionary:
 	var s0 := _smithing()
 	var pr := _prompt()
 	await _key(KEY_E)
+	await _frames(4)
+	var asked := LJ.card_ids(v).has("shift_yes")
+	var unasked := _tick() - c0 > 10 or _purse() != p0       # hours or pay before the yes (SP S16)
+	LJ.take_shift(v)
 	await _frames(20)
-	var out := {"dp": _purse() - p0, "dt": _tick() - c0, "ds": _smithing() - s0, "toast": _toast(), "prompt": pr}
+	var out := {"asked": asked, "unasked": unasked, "dp": _purse() - p0, "dt": _tick() - c0, "ds": _smithing() - s0, "toast": _toast(), "prompt": pr}
 	await _close_all()
 	return out
 
@@ -264,8 +268,9 @@ func _run() -> void:
 		print("  E #%d at the smithy (HUD '%s'): purse %+d clock %+d smithing %+.1f toast '%s'" % [i + 1, String(r["prompt"]), int(r["dp"]), int(r["dt"]), float(r["ds"]), String(r["toast"]).replace("\n", " / ")])
 	var r1: Dictionary = presses[0]
 	_gate("FF1", int(r1["dp"]) >= wage and int(r1["dp"]) <= wage + TradeSkills.MAX_SHIFT_BONUS_CP and absi(int(r1["dt"]) - hrs * 60) <= 30
-		and is_equal_approx(float(r1["ds"]), TradeSkills.SHIFT_GAIN) and String(r1["prompt"]).contains("Work at the smithy"),
-		"the first E at the forge pays the wage once, runs the clock about %d hours and teaches one shift of smithing" % hrs,
+		and is_equal_approx(float(r1["ds"]), TradeSkills.SHIFT_GAIN) and String(r1["prompt"]).contains("Work at the smithy")
+		and bool(r1["asked"]) and not bool(r1["unasked"]),      # planted: E calling action_forge_shift as before is red here
+		"the first E at the forge asks; the yes pays the wage once, runs the clock about %d hours and teaches one shift of smithing" % hrs,
 		"purse %+d clock %+d min smithing %+.1f" % [int(r1["dp"]), int(r1["dt"]), float(r1["ds"])])
 	_gate("FF2", repeat_ok(presses.slice(1)), "four more presses that night pay nothing, teach nothing, take no time, and say why and when",
 		str(presses.slice(1).map(func(r: Dictionary) -> String: return "%+d/%+dmin/%+.1f" % [int(r["dp"]), int(r["dt"]), float(r["ds"])])))
