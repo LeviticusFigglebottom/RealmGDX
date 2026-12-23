@@ -85,6 +85,16 @@ func _coin_words(drawn: Dictionary) -> Dictionary:
 	return out
 
 
+## Every line of the grammar's barks ({text: symbol}).
+func _called(symbols: Dictionary) -> Dictionary:
+	var out := {}
+	for s: Variant in symbols:
+		if String(s).begins_with("bark."):
+			for f: Dictionary in symbols[s]:
+				out[String(f.t)] = s
+	return out
+
+
 ## Every page a player can open here, by its key, read and shut again.
 func _pages() -> void:
 	for k: Key in [KEY_J, KEY_I, KEY_F1, KEY_ESCAPE]:
@@ -220,6 +230,16 @@ func _go() -> void:
 		if not words.found_in(t).is_empty():
 			bad[t.left(140)] = words.found_in(t)
 	u.check(bad.is_empty(), "P6: %d different texts drawn, none names coin or the default town" % d.seen.size(), bad)
+	var symbols: Dictionary = dl.dialogue.grammar.get(&"symbols")
+	var called := _called(symbols)
+	u.check(called.size() > 300 and _coin_words(called).is_empty(), "P6: of %d lines that may be called across the camp none names coin, drawn or not" % called.size(), _coin_words(called))
+	(symbols["bark.idle.any"] as Array).append({"t": "Spare a penny?", "when": []})
+	u.check(_coin_words(_called(symbols)).size() == 1, "planted: one coin word put back among them is found")
+	(symbols["bark.idle.any"] as Array).pop_back()
+	var hid := _coin_words(ThemeWording.overlaid)
+	for s: String in hid:
+		print("DEBT: the names-and-nouns overlay put right '%s'" % s.replace("\n", " / "))
+	u.check(hid.values().all(func(w: String) -> bool: return w.to_lower() == "purse") and hid.size() <= 3, "P6: under the overlay there is no coin word but the HUD's purse", hid)
 	if not (dl.call(&"arrest_goal", 0) as Dictionary).is_empty():
 		var list: Variant = ThemeTown.doc()["offers"]
 		ThemeTown.doc().erase("offers")
@@ -230,7 +250,7 @@ func _go() -> void:
 		u.check(false, "planted: the deed gave the default law nothing to come for, so P5 proves nothing", rec)
 	var ring_words: Dictionary = ThemeSitesLedger.exchange_rule()["words"]
 	var own_word: String = ring_words["you_carry"]
-	ring_words["you_carry"] = "Your purse"
+	ring_words["you_carry"] = "Your coin"
 	d.seen.clear()
 	await d.go_to("barter_ring")
 	await d.open_here()
