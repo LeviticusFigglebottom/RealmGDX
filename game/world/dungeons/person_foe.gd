@@ -81,8 +81,7 @@ func near(metres: float) -> bool:
 func _ask() -> void:
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-	if _warm == null:
-		_warm = CrowdRigFactory.new(false)          # fills on the main thread what the description code fills lazily
+	warm_up()
 	_reap()
 	if not _tasks.is_empty():
 		return                                        # one at a time: a band is cut over a few frames, not in one
@@ -91,6 +90,12 @@ func _ask() -> void:
 	var r := row
 	_task = WorkerThreadPool.add_task(func() -> void: got[0] = _describe(r, int(got[1])), false, "PersonFoe")
 	_tasks.append(_task)
+
+
+## Fills on the main thread what the description code fills lazily.
+static func warm_up() -> void:
+	if _warm == null:
+		_warm = CrowdRigFactory.new(false)
 
 
 ## Whether his worker has ended. Until then its answer is not even looked at; nobody ever waits for it in play.
@@ -125,8 +130,8 @@ static func working() -> int:
 	return _tasks.size()
 
 
-## Worker: who he is, what he wears, and his body.
-static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
+## Worker: who he is, what he wears, and his body (`full`: with the near one at once).
+static func _describe(r: Dictionary, seed_v: int, full := false) -> Dictionary:
 	var who: Dictionary = r.get("person", {})
 	var look := NpcAssembler.look_for({
 		person_seed = seed_v, lineage_seed = seed_v / 3 + 1, culture = StringName(String(who.get("culture", "hearthfolk"))),
@@ -145,7 +150,7 @@ static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
 	look.face[&"sculpt"] = face
 	var desc := NpcAssembler.build_rig_desc(look)
 	desc["kit_def"] = r["kit"]
-	var m := FigureModel.make(desc)
+	var m := FigureModel.make(desc, full)
 	if is_instance_valid(m):
 		desc["figure_model"] = m
 		desc["coarse"] = CrowdRig.coarse_of(desc)
