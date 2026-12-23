@@ -43,7 +43,7 @@ room do that.
 hints and option arrows count too). "Title side" is `test_text_fit_largest` (Title, New Journey, Load, Credits, World Codex, Co-op,
 Settings, Mod Manager, creator, Realm Ledger). "Hub" is `ui_scale_grid.gd`: pause menu, ten hub pages and every tab of their
 own, Chronicle Book, Worldline, in the real valley on `TextFitHost`'s screen. Title side / Hub, measured on the commit
-that set the table to 1066x600:
+before the one that set the table to 914x514 for good (`8749e515`):
 
 | Scale (canvas) | text 1.0 | text 1.25 | text 1.5 | text 1.75 |
 |---|---|---|---|---|
