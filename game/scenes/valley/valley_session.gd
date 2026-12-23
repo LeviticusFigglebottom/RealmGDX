@@ -80,7 +80,7 @@ var own_name_forms := true:
 ## Which state of the home valley's ground a save was made on. Whoever changes that ground raises it by one in the same commit and
 ## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
 ## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
-const GROUND_REV := 1
+const GROUND_REV := 2
 var ground_rev: int = GROUND_REV               # what a save writes
 var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var jump_in_year: int = 2
@@ -247,6 +247,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	RegionLay.register(self)  # what the country was laid from, kept with the save (TRVL "region_lay")
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
 	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
 	site_dungeon_roster = {}
@@ -271,6 +272,8 @@ func _wire_live_hooks() -> void:
 		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
 		if swim != null and livelihoods.water_field != null and not swim.water_query.is_valid():
 			swim.water_query = livelihoods.water_field.query_world_y
+	if progression != null:                    # a load brings a new feed: skills, factions, companions, houses told the old one
+		progression.attach_notice_feed(notice_feed)
 	if m13_session != null:
 		m13_session.attach_notice_feed(notice_feed)
 		if hub_notables != null:
@@ -714,14 +717,18 @@ func _register_session_subsystems() -> void:
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
+	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
+	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
 	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
 	WaysideLog.register(self)  # cloud U: life beside the road and animals seen, per slot (PLYR, wayside)
 	WarCampaignLog.register(self)  # cloud U war: what each slot was told of the realm's war, its march (PLYR, war_campaign)
+	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
@@ -2480,6 +2487,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
+	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
@@ -3095,6 +3103,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyNeedsSave.begin_load(self)  # lane N needs
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
+	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
@@ -3800,11 +3809,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
-			out["m9_world_json"] = _session.m9_world.save_json()
+			out["m9_world_json"] = RealmRng.json_text(_session.m9_world.to_dict(true))
 		if _session.m9_spell_bridge != null:
-			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+			out["m9_bridge_json"] = RealmRng.json_text(_session.m9_spell_bridge.export_state_dict())
 		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
-			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+			out["livelihoods_json"] = RealmRng.json_text(_session.livelihoods.export_state_dict())
 		if _session.maritime_sim != null:
 			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
 		elif not _session._staged_maritime_state.is_empty():
@@ -4143,6 +4152,7 @@ class _EconSaveAdapter extends RefCounted:
 		var raw_mult: Dictionary = md.get("price_mult_bp", {})
 		for mk in raw_mult:
 			s.market.price_mult_bp[StringName(String(mk))] = int(raw_mult[mk])
+		s.load_places(d)      # lane N: the outlying markets' purses and stocks, written since cloud F and never read back
 		var pc: Dictionary = d.get("pending_compression", {})
 		var sleepers := {}
 		for sk in pc.get("sleepers", {}):

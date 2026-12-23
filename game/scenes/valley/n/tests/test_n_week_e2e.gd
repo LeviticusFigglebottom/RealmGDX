@@ -105,6 +105,12 @@ func refuse(what: String) -> void:
 		refused.append(what)
 
 
+## Puts the hero at `p`, facing `to` (here by code; test_n_mixed_week_e2e walks there by keys).
+func be_at(p: Vector3, to: Vector3) -> void:
+	LJ.stand(v, p, to)
+	await _frames(3)
+
+
 ## Opens `id`'s card: beside it on level ground, E.
 func open(id: String) -> bool:
 	var at := land.place_pos(id)
@@ -114,8 +120,7 @@ func open(id: String) -> bool:
 			var p := at + Vector3(sin(a), 0.0, cos(a)) * r
 			if absf(v.world.ground_y_at(p.x, p.z) - at.y) >= 0.6:
 				continue
-			LJ.stand(v, p, at)
-			await _frames(3)
+			await be_at(p, at)
 			if String((v.key_use().get("pick", {}) as Dictionary).get("ref", "")) != id and String((v.key_use().get("pick", {}) as Dictionary).get("id", "")) != "land:" + id:
 				continue
 			await _press()
@@ -197,8 +202,7 @@ var _keep_grain := false
 
 func drink() -> void:
 	var w := n.point("well")
-	LJ.stand(v, w + Vector3(1.6, 0.0, 0.0), w)
-	await _frames(3)
+	await be_at(w + Vector3(1.6, 0.0, 0.0), w)
 	for _i in 2:
 		if need("thirst") > 15.0:
 			await _press()
@@ -208,9 +212,8 @@ func eat() -> void:
 	var h := n.point("hatch")
 	for _i in 2:
 		if need("hunger") < 30.0:
-			return
-		LJ.stand(v, h, h)
-		await _frames(3)
+			break
+		await be_at(h, h)
 		if n.card_open_kind() != "hatch":
 			await _press()
 		if n.card_open_kind() != "hatch" or not LJ.press_card(v, "meal"):
@@ -224,8 +227,7 @@ func eat() -> void:
 
 func sleep() -> bool:
 	var f: Dictionary = FlagonDoor.of(v).entry()
-	LJ.stand(v, (f.get("outside", n.point("hatch")) as Vector3) + (f.get("out_dir", Vector3.BACK) as Vector3) * 2.0, f.get("door", n.point("hatch")))
-	await _frames(3)
+	await be_at((f.get("outside", n.point("hatch")) as Vector3) + (f.get("out_dir", Vector3.BACK) as Vector3) * 2.0, f.get("door", n.point("hatch")))
 	var rq := ValleyRest.of(v)
 	for _i in 3:
 		if hour() >= float(ValleyOrientation.SLEEP_FROM_HOUR) or hour() < 5.0:
@@ -331,8 +333,7 @@ func day_all(d: int) -> void:
 
 func day_forge(_d: int) -> void:
 	var sm: Vector3 = v.world.smithy_pos if v.world.smithy_pos != Vector3.ZERO else v.world.world_pos(Vector3(v.world.anchors.smithy_yard))
-	LJ.stand(v, sm + Vector3(4.0, 0.0, 0.0), sm)
-	await _frames(3)
+	await be_at(sm + Vector3(4.0, 0.0, 0.0), sm)
 	var c0 := purse()
 	await _press()
 	await _frames(4)

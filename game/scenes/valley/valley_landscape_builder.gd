@@ -55,6 +55,7 @@ var max_height: float = 0.0
 ## The voxel ground: every ground query answers from it once prepare() has run.
 var voxel_field: _VoxelFieldT
 var site_plan: _SitePlanT = null
+var burnt: Array = []                          # site ids to stand burnt out; set before prepare()
 var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
 
 ## Pre-sampled Catmull-Rom polylines for river and roads.
@@ -141,6 +142,9 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_cr
 	lt = Time.get_ticks_usec()
 	site_plan = _SitePlanT.new()
 	site_plan.compute(self, seed_val)
+	for st: Dictionary in site_plan.sites:         # houses a siege burnt (ValleySiege.burnt_sites): grown as shells
+		if burnt.has(String(st.get("id", ""))):
+			st["style"] = {"state": "burnt"}
 	LoadTrace.add("prepare.site_plan", lt)
 	lt = Time.get_ticks_usec()
 	craft_job = null
@@ -652,7 +656,7 @@ func sample_vista_height(x: float, z: float) -> float:
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
 	if is_instance_valid(voxel_field):
-		return voxel_field.height_at(x, z)
+		return voxel_field.surface_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
 	var fx := clampf((x + PLAYABLE_HALF_EXTENT) / CELL_SIZE, 0.0, float(GRID_CELLS) - 0.0001)

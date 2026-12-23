@@ -10,10 +10,13 @@ extends SceneTree
 ##   SC05  a mod: a data folder whose terrain or prefab data differs (one structure and one biome file changed)
 ##         gets another data key, so no field, craft or dungeon name matches a shipped file (the default inn's
 ##         lookup misses); with the shipped data the inn finds its file again
-##   SC07  the shipped inn was made by the scripts that lie here (world/room_mark.gd): red after a change without a bake
+##   SC09  the shipped inn was made by the scripts that lie here (world/room_mark.gd): red after a change without a bake
 ##   SC08  a room of another generator is refused and built instead; planted: an older mark, and none
 ##   SC06  the shipped terrain meshes read back (VoxelOverworld's reader) equal the mesher's output for the shipped
 ##         field, on four tiles: the format round-trips and the file matches the field it ships with
+##   SC07  the inn's volume is the one its building scripts make today: built fresh here and compared byte for byte.
+##         (An edit of a building script does not rename the shipped file, so without this the game goes on showing the
+##         old level: the Vault's new stair and heap were in the code and nobody could have walked on them.)
 ##   godot --headless --path game --script res://tests/prod_perf/test_shipped_cache.gd
 
 const ShippedT := preload("res://core/shipped_cache.gd")
@@ -119,16 +122,17 @@ func _run() -> void:
 	_mod_gate(cfg)
 	_room_gate(cfg)
 	_terrain_gate(files)
+	_inn_gate(cfg, files)
 	print("PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
 	quit(0 if _failed == 0 else 1)
 
 
-## SC07: the shipped inn was made by the generator as it lies here. SC08: a room with another mark, of another generator, is refused
+## SC09: the shipped inn was made by the generator as it lies here. SC08: a room with another mark, of another generator, is refused
 ## and the room is built; planted: the file a careless copy leaves, the right name on an older room.
 func _room_gate(cfg: DungeonSceneConfig) -> void:
 	var now: String = RoomMarkT.of_sources()
 	var shipped := ShippedT.find("dungeon", DungeonT._ship_identity(cfg))
-	_gate("SC07", now != "" and now == RoomMarkT.MARK and shipped != "", "the inn that ships is of this generator",
+	_gate("SC09", now != "" and now == RoomMarkT.MARK and shipped != "", "the inn that ships is of this generator",
 		"mark %s, the scripts say %s, file '%s'%s" % [RoomMarkT.MARK, now, shipped.get_file(),
 			"" if now == RoomMarkT.MARK and shipped != "" else "; STALE, rebake with tools/ci/shipped_cache_check.sh --write"])
 	var planted: String = RoomMarkT.mark_of(func(p: String) -> String:
@@ -151,6 +155,22 @@ func _room_gate(cfg: DungeonSceneConfig) -> void:
 	DirAccess.remove_absolute(path)
 	_gate("SC08", took.values() == [true, false, false] and planted != now and said == now and cut != now and ends == now, "a room of another generator is refused",
 		"taken %s; one line more in dungeon_inn.gd gives %s, a comment more %s; one more in the voxel library %s, other line endings %s (%d library files)" % [took.values(), planted, said, cut, ends, RoomMarkT.library_files().size()])
+
+
+## SC07. The rebake of everything is test_shipped_cache_fresh; this one is short enough to run after every edit.
+func _inn_gate(cfg: DungeonSceneConfig, files: Dictionary) -> void:
+	var fname := ShippedT.file_name("dungeon", DungeonT._ship_identity(cfg))
+	var out := OS.get_user_data_dir().path_join("shipped_inn_now")
+	var t0 := Time.get_ticks_msec()
+	OS.set_environment("REALM_BAKE_SHIPPED", out)
+	DungeonT._generate_builder(cfg, true)
+	OS.unset_environment("REALM_BAKE_SHIPPED")
+	var now := FileAccess.get_sha256(out.path_join(fname))
+	var shipped := String((files.get(fname, {}) as Dictionary).get("sha256", ""))
+	_rm_tree(out)
+	_gate("SC07", now != "" and now == shipped, "the shipped inn is what its building scripts make today",
+		"%s, built in %.1f s%s" % [fname, (Time.get_ticks_msec() - t0) / 1000.0, "" if now == shipped
+			else "; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write"])
 
 
 ## SC05: copies the generators' data folders to user://, changes one structure and one biome file as a mod would,

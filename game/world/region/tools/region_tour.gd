@@ -285,8 +285,24 @@ func _live_loop(lv: Node, world: ValleyWorld, pc: PlayerController) -> void:
 			for f: Dictionary in biome_shots(_rg.design) + _poi_shots(_rg.design) + _water_shots(_rg.design, 5):
 				if (cmd["find"] as Array).any(func(o: String) -> bool: return String(f["name"]).contains(o)):
 					list.append(f)
+					for hk: int in (cmd.get("find_hide", []) as Array).size():
+						var f2 := f.duplicate()
+						f2["name"] = "%s_without_%d" % [f["name"], hk]
+						f2["hide"] = cmd["find_hide"][hk]
+						list.append(f2)
 		for s: Dictionary in list:
+			var hid: Array = []                 # "hide": names (their beginning) of what is left out of this picture, to see what a shape belongs to
+			if s.has("hide"):
+				await _shot(lv, world, pc, s, float(s.get("hour", 12.0)), _live)
+				for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+					if (n as GeometryInstance3D).visible and (s["hide"] as Array).any(func(h: String) -> bool: return String(n.name).begins_with(h) or String(n.get_parent().name).begins_with(h)):
+						(n as GeometryInstance3D).visible = false
+						hid.append(n)
+				print("region_tour: hidden %d of %s" % [hid.size(), str(s["hide"])])
 			await _shot(lv, world, pc, s, float(s.get("hour", 12.0)), _live)
+			for n2: Variant in hid:
+				if is_instance_valid(n2):
+					(n2 as GeometryInstance3D).visible = true
 		FileAccess.open(_live.path_join("done_" + last), FileAccess.WRITE).store_string("done")
 
 

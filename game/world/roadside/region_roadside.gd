@@ -627,7 +627,11 @@ func _signposts() -> void:
 			if spot != Vector2.INF:
 				break
 		if spot == Vector2.INF:
-			push_warning("roadside: no verge for the fingerpost at %s" % n)
+			spot = _spot_up_an_arm(p0, arms, radius)      # no corner is free: beside the first arm that has room, still in sight of the crossing
+		if spot == Vector2.INF:
+			var clear := float(_v("verge.hamlet_clear_m", 8.0))
+			if not places.values().any(func(pl: Dictionary) -> bool: return (pl["pos"] as Vector2).distance_to(p0) < float(pl["radius"]) + clear):
+				push_warning("roadside: no verge for the fingerpost at %s" % n)      # (a crossing in a village's own ground wants none)
 			continue
 		# Its kingdom: the place nearest the node by road.
 		var kb := ""
@@ -651,6 +655,19 @@ func _signposts() -> void:
 			"realm": places[kb]["realm"] if kb != "" else "", "radius": radius, "arms": arm_recs,
 			"prefab": "post|%s|%s" % [cs.get("post", "oak"), cs.get("cap", "none")], "arm_prefab": "arm|%s" % cs.get("arm", "plank"),
 			"text": "", "source": "rule"})
+
+
+## A place for a fingerpost beside one of the roads that meet at `p0`, as near the crossing as there is room, INF when none has.
+func _spot_up_an_arm(p0: Vector2, arms: Array, radius: float) -> Vector2:
+	for m in range(5, 19):
+		for a: Dictionary in arms:
+			var dir: Vector2 = (a["dir"] as Vector2).normalized()
+			var off := float(road_rec[String(a["road"])]["half_width"]) + float(_v("signposts.verge_m", 1.4)) + radius
+			for side: float in [1.0, -1.0]:
+				var p := (p0 + dir * float(m) + Vector2(-dir.y, dir.x) * side * off).snapped(Vector2(1.0 / 16.0, 1.0 / 16.0))
+				if spot_refusal(p, radius) == "":
+					return p
+	return Vector2.INF
 
 
 # ------------------------------------------------------------------ graves, cairns, carts

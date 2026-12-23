@@ -1559,7 +1559,8 @@ static func add_trees(sites: Array, gen: VoxelOverworld, buckets: Dictionary, r:
 			if hr.y - hr.x > 0.55:
 				continue
 			var xf: Transform3D = gen._xf(x, z, int(t[3]))
-			xf.origin.y = hr.x - (0.0 if hr.x == hr.y else 0.06)
+			var foot: Vector2 = gen.field.surface_range(x, z, 0.35, 0.35)
+			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06)
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / VoxelOverworld.REGION_M), int((z + 256.0) / VoxelOverworld.REGION_M), vname]
