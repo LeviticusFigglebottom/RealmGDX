@@ -8,12 +8,20 @@ extends RefCounted
 ##                         way out of its room and back into it by another), so that it can come from two sides
 ##   build(p)              every level built (SiteDungeonBuilder)
 ##   walk_faults / space_faults / view_faults(p, built)
+##   steps_of(p, built)    the last way down: into the boss's room by steps in it, measured in the voxels, with its faults
 ##   play(p, built)        one player from the mouth to the boss and out again with every door shut until it is opened, the
 ##                         puzzles solved move by move, no secret needed; then every secret opened; then the save there and back
 ##   alike(a, b)           how much of plan a's shape is plan b's (0..1)
 ## Pure; no nodes.
 
 const EYE := 26                      # voxels over the floor: a standing hero's eyes
+const FALL := [24, 40]               # how far over the floor he is fought on one comes in, where the way goes down
+const STEPS_W := 48                  # the steps' least width
+const STEPS_HEAD := 44               # the least height over every tread: the lens 2.35 m up, with room round it
+const RISER := 4
+const JUMP := 10                     # what a hero jumps up to
+const ARM := 20                      # a boss strikes this far (voxels, middle to middle): inside the 1.5 m he stands off at ...
+const ARM_UP := 18                   # ... and this far up or down (the shortest of their primary attacks reaches 1.2 m)
 
 
 static func plan_for(id: String, seed_v := 4242, biome := "mixed_forest", near := {}) -> Dictionary:
@@ -172,6 +180,204 @@ static func space_faults(p: Dictionary, built: Array) -> Array:
 		for x: Variant in DungeonSpace.check(built[li], p, li).get("violations", []):
 			v.append("L%d %s" % [li, str(x)])
 	return v
+
+
+## The boss's room come down into by steps, read from the voxels as they stand after dressing (doors open):
+## {faults, fall (voxels from the way in down to the fight), w (clear width of the steps), riser (the highest), head (least
+## height over a tread), disc (clear radius), stands (places a hero gets to in the room, on foot or by jumps), jumped (of
+## them off the walked floor), safe (of them out of the boss's reach), at}. A boss walks where DungeonBestiary lets him.
+static func steps_of(p: Dictionary, built: Array) -> Dictionary:
+	var lv := int((p.mission.boss as Dictionary).level)
+	var rid := String((p.mission.boss as Dictionary).room)
+	var L: Dictionary = (p.levels as Array)[lv]
+	var rm: Dictionary = L.rooms[rid]
+	var b: Dictionary = built[lv]
+	var sz := (b.volume as VoxelVolume).get_size()
+	var d := DungeonSpace.open_data(b)
+	var sol := DungeonSpace.solid_ids(b.pal)
+	var full := func(x: int, y: int, z: int) -> bool:
+		return x < 0 or y < 0 or z < 0 or x >= sz.x or y >= sz.y or z >= sz.z or sol[d[x + sz.x * (z + sz.z * y)]] != 0
+	var out := {faults = [], fall = 0, w = 0, riser = 0, head = 1 << 20, disc = 0, stands = 0, jumped = 0, safe = 0, at = Vector3i.ZERO}
+	var v: Array = out.faults
+	var fy := int(rm.floor_y)
+	var lo: Vector3i = rm.lo
+	var hi: Vector3i = rm.hi
+	var mid := Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)
+	# every lane of the way in, a voxel wide, followed from the door to the edge of the fight
+	for e: Dictionary in L.edges:
+		if String(e.a) != rid and String(e.b) != rid:
+			continue
+		var path: Array = e.path
+		var q: Vector3i = path[path.size() - 1] if String(e.b) == rid else path[0]
+		var q0: Vector3i = path[path.size() - 2] if String(e.b) == rid else path[1]
+		var n := Vector3i(signi(q.x - q0.x), 0, signi(q.z - q0.z))
+		var side := Vector3i(absi(n.z), 0, absi(n.x))
+		var run := (absi(q.x - mid.x) if n.x != 0 else absi(q.z - mid.y)) - DungeonSpace.BOSS_R
+		var wide := [0, 0]
+		for sg in 2:
+			for k in range(sg, int(e.w) / 2 + 1):
+				var c := q + side * (k if sg == 0 else -k)
+				var y := c.y
+				var first := -1
+				var worst := 0
+				var least := 1 << 20
+				for s in range(1, run):
+					var x := c.x + n.x * s
+					var z := c.z + n.z * s
+					var was := y
+					while y < was + 24 and full.call(x, y, z):
+						y += 1
+					while y > 1 and not full.call(x, y - 1, z):
+						y -= 1
+					if first < 0:
+						first = y
+					worst = maxi(worst, absi(y - was))
+					var h := 0
+					while h < 64 and not full.call(x, y + h, z):
+						h += 1
+					least = mini(least, h)
+				if k < STEPS_W / 2:
+					out.riser = maxi(int(out.riser), worst)
+					out.head = mini(int(out.head), least)
+				if k == 0:
+					out.fall = first - y
+				if worst > RISER or least < STEPS_HEAD:
+					break
+				wide[sg] += 1
+		out.w = int(wide[0]) + int(wide[1])
+	if int(out.fall) < int(FALL[0]) or int(out.fall) > int(FALL[1]):
+		v.append("ENTRY_LEVEL:%d over the floor, not %d to %d" % [int(out.fall), int(FALL[0]), int(FALL[1])])
+	if int(out.riser) > RISER:
+		v.append("RISER:%d>%d" % [int(out.riser), RISER])
+	if int(out.w) < STEPS_W:
+		v.append("STEPS_NARROW:%d<%d (least height %d)" % [int(out.w), STEPS_W, int(out.head)])
+	out.disc = int(DungeonSpace.clear_disc(d, sol, sz, rm).r)
+	if int(out.disc) < DungeonSpace.BOSS_R:
+		v.append("DISC:%d<%d" % [int(out.disc), DungeonSpace.BOSS_R])
+	_boss_reach(p, b, lv, rm, full, out)
+	if int(out.safe) > 0:
+		v.append("OUT_OF_HIS_REACH:%d of %d, one at %s" % [int(out.safe), int(out.stands), str(out.at)])
+	# nothing that lies over the room is cut into: rock between its roof and every floor above, but where one looks down
+	for o: Dictionary in (L.rooms as Dictionary).values():
+		var ol: Vector3i = o.lo
+		var oh: Vector3i = o.hi
+		if ol.y <= fy + STEPS_HEAD:
+			continue
+		var holes := 0
+		for z in range(maxi(lo.z, ol.z), mini(hi.z, oh.z), 2):
+			for x in range(maxi(lo.x, ol.x), mini(hi.x, oh.x), 2):
+				var seen := false
+				for vw: Dictionary in L.get("views", []):
+					seen = seen or (x >= (vw.lo as Vector3i).x - 4 and x < (vw.hi as Vector3i).x + 4 and z >= (vw.lo as Vector3i).z - 4 and z < (vw.hi as Vector3i).z + 4)
+				if seen:
+					continue
+				var rock := 0
+				for y in range(fy + STEPS_HEAD, ol.y):
+					rock += int(full.call(x, y, z))
+				holes += int(rock < 4)
+		if holes > 0:
+			v.append("ROOF_CUT:%s:%d" % [String(o.name), holes])
+	return out
+
+
+## Where a hero gets to in the boss's room (on foot, by jumps, on foot again up there), and how many of those places no
+## blow of the boss can reach from any place he can walk to.
+static func _boss_reach(p: Dictionary, b: Dictionary, lv: int, rm: Dictionary, full: Callable, out: Dictionary) -> void:
+	var lo: Vector3i = rm.lo
+	var hi: Vector3i = rm.hi
+	var o: Vector3i = b.get("origin", Vector3i.ZERO)
+	var reach: Dictionary = SiteDungeonWalk.lint(b, p, lv, {keep_reach = true}).get("reach", {})
+	var cols := {}                                    # Vector2i -> [heights one stands at]
+	var stands := {}                                  # place -> off the walked floor
+	for c: Vector3i in reach:
+		if c.x < lo.x - 16 or c.x >= hi.x + 16 or c.z < lo.z - 16 or c.z >= hi.z + 16 or c.y < lo.y - 8 or c.y >= hi.y:
+			continue
+		var k := Vector2i(c.x, c.z)
+		if not cols.has(k):
+			cols[k] = []
+		(cols[k] as Array).append(c.y)
+		if c.x >= lo.x and c.x < hi.x and c.z >= lo.z and c.z < hi.z:
+			stands[c] = false
+	var stand := func(x: int, cy: int, z: int, tol: int) -> int:
+		var best := -1
+		for y: int in cols.get(Vector2i(x, z), []):
+			if absi(y - cy) < tol:
+				tol = absi(y - cy)
+				best = y
+		return best
+	# his own ground: from his place, a step at a time, a stand three to every side (DungeonBestiary._move_clamped)
+	var at: Vector3i = ((b.mission_points as Dictionary).boss as Dictionary).pos - o
+	var y0: int = stand.call(at.x, at.y, at.z, 6)
+	var his := {}
+	if y0 >= 0:
+		his[Vector3i(at.x, y0, at.z)] = true
+	var todo: Array = his.keys()
+	while not todo.is_empty():
+		var c: Vector3i = todo.pop_back()
+		for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var y: int = stand.call(c.x + dv.x, c.y, c.z + dv.y, 6)
+			var q := Vector3i(c.x + dv.x, y, c.z + dv.y)
+			if y < 0 or his.has(q):
+				continue
+			if stand.call(q.x + 3, y, q.z, 6) >= 0 and stand.call(q.x - 3, y, q.z, 6) >= 0 and stand.call(q.x, y, q.z + 3, 6) >= 0 and stand.call(q.x, y, q.z - 3, 6) >= 0:
+				his[q] = true
+				todo.append(q)
+	# whatever else he gets to, looked for a quarter of a metre apart in the voxels: up a jump, about on foot from there and
+	# up again as far as it goes, and any floor the walk flood does not know (the boss walks on nothing else)
+	var from: Array = stands.keys().filter(func(c: Vector3i) -> bool: return posmod(c.x, 4) == 0 and posmod(c.z, 4) == 0)
+	while not from.is_empty():
+		var next: Array = []
+		for c: Vector3i in from:
+			for dx: int in [-8, -4, 0, 4, 8]:
+				for dz: int in [-8, -4, 0, 4, 8]:
+					for y in range(c.y + JUMP, c.y - RISER - 1, -1):
+						if not full.call(c.x + dx, y - 1, c.z + dz) or full.call(c.x + dx, y, c.z + dz):
+							continue
+						var q := Vector3i(c.x + dx, y, c.z + dz)
+						if q.x < lo.x or q.x >= hi.x or q.z < lo.z or q.z >= hi.z:
+							break                                   # (out of the room)
+						if not reach.has(q) and not stands.has(q) and _body_fits(q, full):
+							stands[q] = true
+							next.append(q)
+						break
+		from = next
+	var arms: Array[Vector2i] = []
+	for dx in range(-ARM, ARM + 1, 2):
+		for dz in range(-ARM, ARM + 1, 2):
+			if dx * dx + dz * dz <= ARM * ARM:
+				arms.append(Vector2i(dx, dz))
+	arms.sort_custom(func(a: Vector2i, c: Vector2i) -> bool: return a.length_squared() < c.length_squared())
+	for c: Vector3i in stands:
+		out.stands = int(out.stands) + 1
+		out.jumped = int(out.jumped) + int(bool(stands[c]))
+		var struck := his.has(c)
+		if not struck:
+			for a: Vector2i in arms:
+				var y: int = stand.call(c.x + a.x, c.y, c.z + a.y, ARM_UP + 1)
+				if y >= 0 and his.has(Vector3i(c.x + a.x, y, c.z + a.y)) and not _walled(c, Vector3i(c.x + a.x, y, c.z + a.y), full):
+					struck = true
+					break
+		if not struck:
+			out.safe = int(out.safe) + 1
+			out.at = c
+
+
+static func _body_fits(q: Vector3i, full: Callable) -> bool:
+	for y in range(0, 26, 5):
+		for d: Vector2i in [Vector2i.ZERO, Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3)]:
+			if full.call(q.x + d.x, q.y + y, q.z + d.y):
+				return false
+	return true
+
+
+## A wall between two stands, at the hip and at the shoulder (DungeonBestiary.wall_between).
+static func _walled(a: Vector3i, b: Vector3i, full: Callable) -> bool:
+	var n := maxi(absi(b.x - a.x), absi(b.z - a.z))
+	for i in range(1, n):
+		var q := Vector3(a).lerp(Vector3(b), float(i) / n)
+		if full.call(roundi(q.x), roundi(q.y) + 17, roundi(q.z)) and full.call(roundi(q.x), roundi(q.y) + 23, roundi(q.z)):
+			return true
+	return false
 
 
 ## The end from the beginning: from somewhere a hero can stand in the first room, his eye meets the middle of the boss's

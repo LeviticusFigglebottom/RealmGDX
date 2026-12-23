@@ -5,6 +5,9 @@ extends SceneTree
 ##   P1  the plan lint, the judge, the ways' sizes, a loop for every pack, the puzzles by the solver, fair clues, the boss
 ##       meant, the relic in the hoard, every room furnished, words for every line, over several seeds and biomes
 ##   P2  every level builds; the walk lint, room to fight, the end seen from the beginning
+##   PS  the four whose story goes down are come down into: the way into the boss's room lies 24 to 40 voxels over the
+##       floor he is fought on, by steps 48 or wider with risers of 4, 44 clear over them; the clear disc of 96 beside
+##       them; no place in the room, on foot or by a jump, out of his reach; no room above cut into. The other two are level
 ##   P3  played from the mouth to the boss and out with every door shut until it is opened, then every secret, then saved
 ##       and loaded; the way out from the boss is short
 ##   P4  no two are alike in plan
@@ -18,6 +21,7 @@ extends SceneTree
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
+const GO_DOWN := ["tower_downward", "last_shift", "drowned_choir", "house_that_counts"]
 const WATCHDOG_S := 1500.0
 
 var _pass := 0
@@ -101,6 +105,14 @@ func _voxels(id: String, p: Dictionary) -> Array:
 	var s := SitePresetProof.space_faults(p, built)
 	_ok(s.is_empty(), "P2b:" + id, "room to fight, clear height, ways wide enough, after dressing", str(s.slice(0, 5)))
 	_ok(SitePresetProof.view_faults(p, built).is_empty(), "P2c:" + id, "the boss's room is seen from the way in", "%d places" % SitePresetProof.sight(p, built[0]))
+	var st := SitePresetProof.steps_of(p, built)
+	var said := "%d down, %d wide, risers %d, %d high, disc %d, %d stands (%d off the walked floor), %d out of his reach" % [int(st.fall), int(st.w), int(st.riser), int(st.head),
+		int(st.disc), int(st.stands), int(st.jumped), int(st.safe)]
+	if GO_DOWN.has(id):
+		_ok((st.faults as Array).is_empty(), "PSa:" + id, "one comes down into the boss's room by steps, and nobody is out of his reach", "%s %s" % [said, str(st.faults) if not (st.faults as Array).is_empty() else ""])
+		_steps_planted(id, p, built, st)
+	else:
+		_ok(int(st.fall) == 0 and int(st.safe) == 0, "PSb:" + id, "this one is gone into level, and nobody is out of his reach", "%d stands (%d off the walked floor)" % [int(st.stands), int(st.jumped)])
 	var r := SitePresetProof.play(p, built)
 	_ok(bool(r.ok), "P3a:" + id, "played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded",
 		str((r.why as Array).slice(0, 5)) if not bool(r.ok) else "%d locks, puzzle moves %s, %d rounds, %.1f s" % [int(r.locks), str((r.puzzles as Dictionary).values()), int(r.rounds), (Time.get_ticks_msec() - t) / 1000.0])
@@ -302,6 +314,52 @@ func _bad_doc(id: String, change: Callable) -> Dictionary:
 	change.call(D)
 	var rec := SiteDungeonRecord.from_dict({site_id = "bad", seed = 4242, biome = "mixed_forest"})
 	return SitePreset.plan_of(D, rec, DungeonRoster.resolve_knobs({}), SiteDungeonPlanner.rules(), SiteDungeonPlanner.theme_kinds())
+
+
+## Each fault of the steps set into the voxels of a level and taken out again.
+func _steps_planted(id: String, p: Dictionary, built: Array, st: Dictionary) -> void:
+	if id != GO_DOWN[0]:
+		return                                     # once is enough: the checks are the same
+	var b0: Dictionary = built[0]
+	var o: Vector3i = b0.get("origin", Vector3i.ZERO)
+	var vol: VoxelVolume = b0.volume
+	var rm: Dictionary = (p.levels[0] as Dictionary).rooms[String(p.mission.boss.room)]
+	var lo: Vector3i = rm.lo
+	var hi: Vector3i = rm.hi
+	var fy := int(rm.floor_y)
+	var has := func(v: Array, what: String) -> bool:
+		for x: Variant in v:
+			if str(x).begins_with(what):
+				return true
+		return false
+	# a level entry: the same document without its steps
+	var D := SitePreset.doc(id).duplicate(true)
+	for nm: String in ["sanctum", "ante"]:
+		(D.levels[0].rooms[nm] as Dictionary).erase("steps")
+		(D.levels[0].rooms[nm] as Dictionary).floor = fy
+	var rec := SiteDungeonRecord.from_dict({site_id = "bad", seed = 4242, biome = "mixed_forest"})
+	var p1 := SitePreset.plan_of(D, rec, DungeonRoster.resolve_knobs({}), SiteDungeonPlanner.rules(), SiteDungeonPlanner.theme_kinds())
+	var s1 := SitePresetProof.steps_of(p1, [SiteDungeonBuilder.build_level(p1, 0)])
+	_ok(has.call(s1.faults, "ENTRY_LEVEL"), "PS-F1", "a level way in is caught", str(s1.faults))
+	# one tread two voxels too high: a riser of 6 (the one after it 2)
+	var link := {}
+	for x: Dictionary in b0.stair_links:
+		if String(x.id).ends_with(":steps"):
+			link = x
+	var foot := ((link.foot as Vector3i) - o).x + 5
+	var tread := foot + 3 * 6
+	vol.fill_box(Vector3i(tread, fy + 16, lo.z), Vector3i(tread + 5, fy + 17, hi.z - 1), 1)
+	var s2 := SitePresetProof.steps_of(p, built)
+	vol.fill_box(Vector3i(tread, fy + 16, lo.z), Vector3i(tread + 5, fy + 17, hi.z - 1), 0)
+	_ok(has.call(s2.faults, "RISER:6"), "PS-F2", "a riser of 6 is caught", str(s2.faults))
+	# a ledge a hero jumps up to and the boss does not: 9 high, 80 deep, on the fight's own floor
+	var c := Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)
+	vol.fill_box(Vector3i(c.x + 12, fy, c.y - 40), Vector3i(c.x + 90, fy + 8, c.y + 40), 1)
+	var s3 := SitePresetProof.steps_of(p, built)
+	vol.fill_box(Vector3i(c.x + 12, fy, c.y - 40), Vector3i(c.x + 90, fy + 8, c.y + 40), 0)
+	_ok(has.call(s3.faults, "OUT_OF_HIS_REACH") and has.call(s3.faults, "DISC"), "PS-F3", "a ledge nobody follows him onto is caught, and the floor it takes", str(s3.faults))
+	var s4 := SitePresetProof.steps_of(p, built)
+	_ok((s4.faults as Array).is_empty() and int(s4.fall) == int(st.fall), "PS-F4", "with the faults taken out it is sound again", str(s4.faults))
 
 
 func _planted(p0: Dictionary, built0: Array) -> void:
