@@ -37,4 +37,6 @@ SUMMARY test_site_ladders: 1 passed, 2 failed
 
 Run on claude/prod-ladders 1445cb19, as the text asks.
 
+**All four green: up and down are climbed.** `--plant=bare`: LA2 and LA3 red, as asked.
+
 
