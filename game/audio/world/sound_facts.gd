@@ -35,6 +35,7 @@ var town_people := 0                  # how many live there
 var town_near := 0.0                  # 0 out of hearing .. 1 inside
 var dungeon_kind := ""                # the site level's kind (themes' moods), "barrow" for Hollowbone
 var dungeon_level := 0
+var dungeon_site := -1                # the site's slot; -1 is Hollowbone, the hand-made barrow
 var in_water := false
 var head_under := false
 var in_fight := false
@@ -165,6 +166,7 @@ func _read_place(lv: Node, below: bool) -> void:
 		place = DUNGEON
 		dungeon_kind = "barrow"
 		var slot_here := int(lv.call(&"site_dungeon_slot_here"))
+		dungeon_site = slot_here
 		if slot_here >= 0:
 			var st: Dictionary = ((lv.get(&"world") as Object).get(&"site_dungeons") as Object).call(&"state", slot_here)
 			dungeon_kind = String((st.get("built", {}) as Dictionary).get("kind", "barrow"))

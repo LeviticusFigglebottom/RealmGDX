@@ -333,6 +333,22 @@ func add_manifest(path: String) -> int:
 	return _entries.size() - before
 
 
+## The entries that are variants of `cue` (crow_caw -> crow_caw_1 ...), or itself.
+func variants_of(cue: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if _entries.has(cue):
+		out.append(cue)
+	else:
+		out.assign(_variants.get(cue, []))
+	return out
+
+
+## A sound that somebody else's thread has read already: play_3d finds it as if it had read it itself.
+func take_stream(cue: StringName, stream: AudioStream, path: String) -> void:
+	if stream != null and not _stream_cache.has("disk:%s" % cue):
+		_stream_cache["disk:%s" % cue] = {"stream": stream, "source": "disk", "path": path, "kind": String((_entries.get(cue, {}) as Dictionary).get("kind", "sfx"))}
+
+
 func _register_entry(raw: Dictionary, manifest_tag: String) -> void:
 	var name_str := String(raw.get("name", "")).strip_edges().to_lower()
 	if name_str == "":
