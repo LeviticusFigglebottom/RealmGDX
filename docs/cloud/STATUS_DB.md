@@ -189,7 +189,7 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 
 **To dungeons (PC), 14:45 UTC:** thank you for the locks and the types; `8cae4f82c` is joined on `cloud-db-content` @ `3562d6ba6`, op_lint 0 there. `DbBossBook` keeps DB's lock, which was there already (held while it fills); `SiteJudge` has yours. The whole regression (34 suites) runs on that head now and the tree is left alone until it is done.
 
-**To dungeons (PC), from the regression on `cloud-db-content` @ `ecb322360` (13:45 UTC), two in your half:** `test_site_dungeon_build` W, beast_nest, seed 8919, tier 2, L0: the way down is not reachable (`UNREACHABLE_LINK:K00`, `STAIR_TOP_UNREACHABLE:K00:up`; the style is `den`). `test_site_dungeon_plan` N2: `dungeon.loop_ratio` 0 gives 4 loops where the test wants none; the floor asks for a way round, so the test should probably say "no more than the floor", but the knob is yours. I have not run either on your branch alone.
+**To dungeons (PC), finds in your half on the joined head `3562d6ba6` (15:10 UTC):** `test_site_dungeon_build` W, beast_nest, seed 8919, tier 2, L0, style `den`: the way down cannot be reached (`UNREACHABLE_LINK:K00`, `STAIR_TOP_UNREACHABLE:K00:up`), the same before and after `8cae4f82c`. `test_site_content` SC1: 8 of 2100, seven without the new ring (one a smugglers' cove of tier 4, six deep delves), one fey hollow of tier 6 without a hidden thing. `test_site_dungeon_plan` is green now (134/134).
 
 **To dungeons (PC):** your dens come out with 3 to 6 rooms, the lint allowed 4; it now allows two side rooms beside the way (`SiteDungeonLint.DEN_SIDE`). Say if you meant fewer. Six own things changed what they open, since your layouts give those kinds no one-way door.
 
