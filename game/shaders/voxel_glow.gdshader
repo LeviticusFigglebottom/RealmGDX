@@ -44,7 +44,10 @@ void fragment() {
 		float dusk = smoothstep(1.02, 1.45, energy);
 		float sky = clamp(0.35 + 0.5 * dir.y + 0.45 * (n - 0.5) * (1.0 - far), 0.0, 1.0);
 		vec3 day = mix(vec3(0.055, 0.060, 0.062), vec3(0.30, 0.37, 0.43), sky * sky) + COLOR.rgb * 0.05;
-		lit = mix(day * tint, lit, dusk);
+		// The light behind it is a candle's, not a white sheet: amber, each window's its own strength, fuller toward the sill.
+		float room = fract(sin(dot(floor(at.xz * 0.4 + 0.2) + floor(at.y * 0.4) * 7.0, vec2(41.3, 17.9))) * 9341.7);
+		vec3 candle = lit * vec3(0.86, 0.60, 0.33) * (0.62 + 0.34 * room) * (1.06 - 0.16 * fract(at.y * 0.4));
+		lit = mix(day * tint, candle, dusk);
 		lit = mix(lit, LEAD * tint, came);
 	}
 	ALBEDO = lit;
