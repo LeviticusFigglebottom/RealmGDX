@@ -1,4 +1,4 @@
-# Result 1223_133233_worldgen (part, 1 to come, 13:42 UTC, by GT3)
+# Result 1223_133233_worldgen (final, 13:47 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ ecc5410da; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 `game/dialogue/dialogue_context.gd` is still CRLF in all its 312 lines on this branch (since 1f092a55, no word changed).
@@ -16,7 +16,7 @@ seed424242_tiny_cold f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70
 
 **test_region_sweep: red as on the branch's earlier commits and on 5f10b7bc alone** (RES_1223_125532_worldgen.md: older than this work, GT5 has it); this run had three jobs beside it.
 
-2 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+3 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@ seed424242_tiny_cold f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70
 | test_region_lands_seeds_40_sizes_medium | **red** | 104 | 1.9 | 3 |
 | test_region_plan | **red** | 59 | 1.9 | 3 |
 | test_region_plan.run2 | **red** | 58 | 1.9 | 3 |
+| test_region_sites | PASS | 194 | 2.8 | 3 |
 | test_region_sweep | **red** | 389 | 3.8 | 3 |
 
 test_region_lands_seeds_40_sizes_huge:
