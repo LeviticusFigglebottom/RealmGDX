@@ -68,7 +68,7 @@ static func _in_valley(biz: Dictionary) -> bool:
 
 ## The home valley's ferry lands at this town, so the boat back is asked for here (nothing stood on the far shore to ask).
 static func _ferry_lands(lv: Node, biz: Dictionary) -> bool:
-	var far := ValleyRoadTravel.of(lv).ferry_far_town()
+	var far: int = ValleyRoadTravel.of(lv).ferry_far_town()
 	return far != 0 and String(biz["sid"]) == "s%d" % far
 
 
