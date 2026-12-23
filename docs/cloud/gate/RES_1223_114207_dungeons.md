@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 17 to come, 12:28 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 16 to come, 12:31 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | again_mine | 1 | 180 | 0 | 0 |
 | again_siege_tunnel | 1 | 190 | 0 | 0 |
 | crypt_plant_stiff | 1 | 194 | 0 | 0 |
+| cult_shrine_plant_deaf | 1 | 197 | 0 | 0 |
 | haunted_manor_plant_deaf | 1 | 189 | 0 | 0 |
 | mine_plant_forget | 1 | 174 | 0 | 0 |
 | mine_plant_harsh | 1 | 173 | 0 | 0 |
@@ -64,6 +65,20 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [PASS] MO2 crypt: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [FAIL] MO10 10 heads; off him by 0.73 and, when he has moved, 0.82; at the end off the door by 1.99
   [PASS] MO10 loaded again they still look at the door (0.00)
+SUMMARY test_site_moments: 3 passed, 1 failed
+```
+
+**cult_shrine_plant_deaf** (rc=1, 197 s)
+```
+  [FAIL] MO11 cult_shrine: 1 in the room and 4 near; 0 called, 0 of them came nearer; 0 boards over: true; 0 stood in them
+SUMMARY test_site_moments: 3 passed, 1 failed
+(tail)
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 17 kinds with a stage []
+  [PASS] MO2 cult_shrine: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [FAIL] MO11 cult_shrine: 1 in the room and 4 near; 0 called, 0 of them came nearer; 0 boards over: true; 0 stood in them
+  [PASS] MO11 cult_shrine: loaded again it does not begin a second time
 SUMMARY test_site_moments: 3 passed, 1 failed
 ```
 
