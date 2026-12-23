@@ -1,7 +1,9 @@
-# Result 1223_132731_worldgen (part, 5 to come, 13:32 UTC, by GT3)
+# Result 1223_132731_worldgen (final, 13:33 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 4a4f80a1a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Beside the tests, once more: `game/dialogue/dialogue_context.gd` is still CRLF in all 312 lines on this branch since 1f092a55 (no word changed); it will conflict with anybody's edit.
+
+**Closed: replaced by 1223_133233 (ecc5410d), which repeats these suites; test_region_sites and the huge worlds run there.** On 4a4f80a1: test_land_of PASS; test_region_lands medium, 40 seeds, one red row, the same as on 1f092a55: tundra with 0.56 of its country (frozen, seed 22; 0.5 allowed).
 
 1 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
 
