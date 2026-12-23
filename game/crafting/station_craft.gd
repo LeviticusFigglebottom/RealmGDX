@@ -43,8 +43,9 @@ const SALES_PER_DAY := 3
 const GLUT_DECAY_PER_DAY := 2
 const GLUT_FLOOR := 0.4
 const TOWN_BAND := Vector2(0.6, 1.6)
-## A buyer's day purse at the town's ordinary prices (scaled by the town's price index for its trade).
-const BUYER_PURSE_CP := {"forge": 240, "kitchen": 90, "bench": 120}
+## A buyer's day purse at the town's ordinary prices; it follows the town's price index for its trade half the way
+## (buyer_purse), so that stuff brought from a cheap town does not make a dear one's buyer a mint (test_w_no_money_loop NL5).
+const BUYER_PURSE_CP := {"forge": 140, "kitchen": 90, "bench": 120}
 ## What each station's keeper sells you from their own store (bounded a day): the smith a bar of iron and a sack of
 ## charcoal, the innkeeper a cut of meat and a measure of grain, the wise-woman a bunch of herbs. At the town's price
 ## plus SUPPLY_MARKUP, so buying a lot to sell its work back is never a free loop.
@@ -301,10 +302,10 @@ func town_cost(session: Object, need: Dictionary) -> int:
 	return maxi(1, c)
 
 
-## A buyer's purse for today at this town: the ordinary purse scaled by what the trade's materials cost here against
-## the realm's ordinary prices (price_index), so a buyer in a dear town can pay for work measured in its dear money.
+## A buyer's purse for today at this town: the ordinary purse raised (or lowered) by half of what the trade's materials cost
+## here above the realm's ordinary prices (price_index), so a buyer in a dear town can pay for a piece in its dear money.
 func buyer_purse(session: Object, station: String) -> int:
-	var full := float(BUYER_PURSE_CP[station]) * price_index(session, station)
+	var full := float(BUYER_PURSE_CP[station]) * (1.0 + price_index(session, station)) * 0.5
 	return int(round(full * (LEVIED_PURSE_SHARE if keeper_on_levy(session, station) else 1.0)))
 
 

@@ -109,7 +109,7 @@ var last_trade_cp := 0
 var market_closed_reason := ""
 var market: Dictionary = {
 	settlement_id = &"harrow_ford",
-	merchant_coin = 2000,
+	merchant_coin = 1000,          # as data/ai/land.json market.purse_mean_cp, to which it comes back
 	stock = {},
 	price_mult_bp = {},
 }
@@ -257,6 +257,11 @@ static func _qty_words(q: float) -> String:
 	return str(int(round(q))) if absf(q - round(q)) < 0.05 else "%.1f" % q
 
 
+## "12 each", or "about 12 each" when the units of one trade did not all cost the same.
+static func _each_words(total: int, qty: int) -> String:
+	return "%d each" % (total / qty) if total % qty == 0 else "about %d each" % roundi(float(total) / float(qty))
+
+
 ## True when the slot can pay `total_cp` at the market: its purse, or under a barter exchange its goods.
 func can_pay(player_slot: int, total_cp: int) -> bool:
 	if exchange != null:
@@ -295,24 +300,43 @@ func credit_goods(player_slot: int, good: StringName, delta: int) -> int:
 	return int(inv[good])
 
 
-func buy_price(good: StringName, market_id: StringName = &"") -> int:
+## Cloud W (no money loops): the board's multiplier for the `k`-th unit (0 the first) of one trade, with what the player's own
+## buying and selling did to that market: (op, good, market_id, mult_bp, k) -> bp. A buyer pays the price before his unit is
+## gone; a seller gets the price his unit leaves. ValleyLand sets it; unset, every unit costs what the first did.
+var unit_mult: Callable = Callable()
+## A good sold in this town elsewhere than at the stalls (a shop of the town took it): it gluts there all the same.
+signal sold_aside(player_slot: int, good: StringName, qty: int)
+
+
+func _mult(op: StringName, good: StringName, market_id: StringName, k: int) -> int:
+	var bp := int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
+	return int(unit_mult.call(op, good, market_id, bp, k)) if unit_mult.is_valid() else bp
+
+
+func buy_price(good: StringName, market_id: StringName = &"", k := 0) -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
-	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
+	return _board_cp(base, _mult(&"buy", good, market_id, k), market_id)
+
+
+func _board_cp(base: int, mult: int, market_id: StringName) -> int:
 	if market_id == &"" and policy_buy_relief_bp > 0:   # B2: a council's tariff relief at the home market
 		return maxi(1, (base * mult * (BP - clampi(policy_buy_relief_bp, 0, MAX_POLICY_RELIEF_BP))) / (BP * BP))
 	return maxi(1, (base * mult) / BP)
 
 
-func sell_price(good: StringName, market_id: StringName = &"") -> int:
+func sell_price(good: StringName, market_id: StringName = &"", k := 0) -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
-	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
+	var mult := _mult(&"sell", good, market_id, k)
 	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
 
 
 ## Cloud SK: what `player_slot` pays a unit: the board's price (with the council's relief) x the slot's trade perk,
 ## never under the board's floor (MIN_PRICE_MULT_BP of the base) nor over the board's price.
-func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
-	var unit := buy_price(good, market_id)
+func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &"", k := 0) -> int:
+	return _my_buy(player_slot, good, buy_price(good, market_id, k))
+
+
+func _my_buy(player_slot: int, good: StringName, unit: int) -> int:
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
 	var m := skill_book.fx(player_slot, "trade.buy_mult")
@@ -324,14 +348,35 @@ func buy_price_for(player_slot: int, good: StringName, market_id: StringName = &
 
 ## Cloud SK: what the stall pays `player_slot` a unit: the board's payout x the slot's trade perk, never above nine
 ## tenths of what the same slot would pay for it (no loop of buying and selling can make coin from the one purse).
-func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"") -> int:
-	var unit := sell_price(good, market_id)
+func sell_price_for(player_slot: int, good: StringName, market_id: StringName = &"", k := 0) -> int:
+	var base := int(BASE_PRICES.get(good, 10))
+	var mine := _my_buy(player_slot, good, _board_cp(base, _mult(&"sell", good, market_id, k), market_id))
+	var unit := mini(sell_price(good, market_id, k), mine)     # no stall pays him more than he would pay it
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
 	var m := skill_book.fx(player_slot, "trade.sell_mult")
 	if m <= 1.0:
 		return unit
-	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
+	return maxi(unit, mini(roundi(float(unit) * m), (mine * 9) / 10))
+
+
+## What `qty` units of `good` come to in one trade by `player_slot` (op &"buy" or &"sell"): each unit at the price the ones
+## before it left.
+func trade_total(player_slot: int, op: StringName, good: StringName, qty: int, market_id: StringName = &"") -> int:
+	var total := 0
+	for k in maxi(qty, 0):
+		total += buy_price_for(player_slot, good, market_id, k) if op == &"buy" else sell_price_for(player_slot, good, market_id, k)
+	return total
+
+
+## The most of `qty` units that `coin` copper covers in one trade (the buyer's purse, or the merchant's).
+func units_for(player_slot: int, op: StringName, good: StringName, qty: int, coin: int, market_id: StringName = &"") -> int:
+	var left := coin
+	for k in maxi(qty, 0):
+		left -= buy_price_for(player_slot, good, market_id, k) if op == &"buy" else sell_price_for(player_slot, good, market_id, k)
+		if left < 0:
+			return k
+	return maxi(qty, 0)
 
 
 ## What a stall whose board stands at `mult_bp` for `good` would pay `player_slot`: sell_price_for's rule for a market that
@@ -733,8 +778,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var avail: int = int(mk.stock.get(good, 0))
 			if avail < qty:
 				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
-			var unit := buy_price_for(s, good, mid)   # cloud SK: the slot's trade perk
-			var total := unit * qty
+			var total := trade_total(s, &"buy", good, qty, mid)   # cloud SK: the slot's trade perk
 			last_trade_cp = total
 			last_exchange = {}
 			if exchange != null:
@@ -751,7 +795,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			mk.stock[good] = avail - qty
 			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
 			var at_b := display_name(market.settlement_id) if mid == &"" else _place_name(mid)
-			_add_trade_entry(p, "Bought", good, qty, total, at_b, ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%d each) at %s." % [total, unit, at_b])
+			_add_trade_entry(p, "Bought", good, qty, total, at_b, ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%s) at %s." % [total, _each_words(total, qty), at_b])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
 			return {ok = true}
@@ -772,8 +816,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var smk := market_of(smid)
 			if smk.is_empty():
 				return {ok = false, reason = "unknown market %s" % smid}
-			var unit := sell_price_for(s, good, smid)   # cloud SK: the slot's trade perk
-			var payout := unit * qty
+			var payout := trade_total(s, &"sell", good, qty, smid)   # cloud SK: the slot's trade perk
 			last_trade_cp = payout
 			last_exchange = {}
 			if exchange != null:
@@ -790,7 +833,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			p.inventory[good] = have - qty
 			smk.stock[good] = int(smk.stock.get(good, 0)) + qty
 			var at_s := display_name(market.settlement_id) if smid == &"" else _place_name(smid)
-			_add_trade_entry(p, "Sold", good, qty, payout, at_s, ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%d each) at %s." % [payout, unit, at_s])
+			_add_trade_entry(p, "Sold", good, qty, payout, at_s, ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%s) at %s." % [payout, _each_words(payout, qty), at_s])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Always buying—here's your coin.")
 			return {ok = true}
