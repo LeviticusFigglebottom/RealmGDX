@@ -1,4 +1,4 @@
-# Result 1223_123238_worldgen (part, 4 to come, 12:53 UTC, by GT3)
+# Result 1223_123238_worldgen (part, 3 to come, 13:00 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_land_of cannot end on 83245ec2, by a fault of the test: line 53 calls `create_with(..., PackedStringArray())`, and the fourth argument is a Dictionary (`{}`; map_layers_check.gd:20 has it right).** The SCRIPT ERROR ends `_run`, nothing calls quit, and the run stands for ever; I stopped all three after 8 to 10 minutes (shown as red below, rc -15). Its first 16 rows are green; the atlas, the roads and the talk were not reached. (plant=word is caught before line 53, plant=atlas is not reached.)
@@ -22,7 +22,7 @@ save_audit and l10n_lint, red on the lead's batch 3, are green here.
 
 **test_home_land_climate PASS (360 s).**
 
-4 pass, 7 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words
+4 pass, 8 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words, test_z_belorgard_fit
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -37,6 +37,7 @@ save_audit and l10n_lint, red on the lead's batch 3, are green here.
 | test_land_of_plant_word | **red** | 587 | 2.1 | 2 |
 | test_player_words | **red** | 160 | 3.2 | 2 |
 | test_preset_rules_reach | PASS | 57 | 2.0 | 3 |
+| test_z_belorgard_fit | **red** | 713 | 3.0 | 3 |
 
 data_tools:
 ```
@@ -95,6 +96,11 @@ SCRIPT ERROR: Invalid type in function 'create_with (via call)' in base 'Chronic
 test_player_words:
 ```
   [FAIL] [PW3] the title's pages are in plain words -- 20 pages, 81 words
+```
+
+test_z_belorgard_fit:
+```
+FAIL FIT7 planted fault: the gate off, a key reader takes the key from the nearer pick  [{  }]
 ```
 
 test_home_land_climate, whole output:
