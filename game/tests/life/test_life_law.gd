@@ -221,9 +221,15 @@ func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {"pressed": true}
 
 
+## Nobody saw the last lift, but its keeper counted the till and the charge stands on the sheet: named as well (LW3 takes both;
+## three stalls in one morning with every head turned away came up on cloud-z-next4, and the captain's card before the fourth).
+var _by_till := false
+
+
 ## Lifts from stalls until someone sees it (whether a bystander notices is drawn per person and deed; each try goes to
 ## another manned stall, the best watched first). Returns the last deed record.
 func _named_theft(first: Dictionary, want := _in_view) -> Dictionary:
+	_by_till = false
 	var rec := await _at_stall(first, "steal")
 	var tried := {int(first.i): true}
 	for _try in 6:
@@ -237,6 +243,7 @@ func _named_theft(first: Dictionary, want := _in_view) -> Dictionary:
 		tried[int(nxt.i)] = true
 		var more := await _at_stall(nxt, "steal")
 		if more.is_empty() and not law().open_charges(slot).is_empty():
+			_by_till = true
 			break        # the watch came before the next stall: the last keeper counted the till and named the thief
 		rec = more
 	return rec
@@ -275,8 +282,9 @@ func _run() -> void:
 	var b1 := law().bounty(slot)
 	var stolen1 := law().stolen_goods(slot).size()
 	print("  purse after the theft: %d" % purse())
-	_gate("LW3", not (rec.get("witnesses", []) as Array).is_empty() and bool(rec.get("identified", false)) and b1 >= ValleyLaw.FINE_MIN_CP and b1 <= ValleyLaw.BOUNTY_CAP_CP and stolen1 >= 1,
-		"the theft is witnessed and named: a bounty, wares marked stolen", "witnesses=%d bounty=%d stolen=%d hue=%s" % [(rec.get("witnesses", []) as Array).size(), b1, stolen1, str(rec.get("hue_and_cry", ""))])
+	var seen := not (rec.get("witnesses", []) as Array).is_empty() and bool(rec.get("identified", false))
+	_gate("LW3", (seen or (_by_till and not law().open_charges(slot).is_empty())) and b1 >= ValleyLaw.FINE_MIN_CP and b1 <= ValleyLaw.BOUNTY_CAP_CP and stolen1 >= 1,
+		"the theft is witnessed and named: a bounty, wares marked stolen", "witnesses=%d by_till=%s bounty=%d stolen=%d hue=%s" % [(rec.get("witnesses", []) as Array).size(), str(_by_till), b1, stolen1, str(rec.get("hue_and_cry", ""))])
 
 	# ---- LW4-LW5: the watch comes; go quietly ----
 	var t0 := Time.get_ticks_msec()
