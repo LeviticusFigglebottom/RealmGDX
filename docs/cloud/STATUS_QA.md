@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 05:01 UTC, the first QA session, on `claude/trial-s4b` 2d92b4e3f, the short form:**
+- **(d) YES.** A second journey on seed 1 (`-2`), into the Flagon at the door by keys, out (by the harness), F5, Save and leave, Continue: his own grain, purse, place and quest. The first journey's files did not change by a byte.
+- **(b) so far YES:** an Ironman journey and a second one on the same seed both live, each in its own folder, both on the Load page. Death is being played.
+- **(c) is being played.**
+
 **2026-12-23 05:05 UTC, the third QA session, your Ironman question (2d92b4e3f): NO death ends such a journey, and New Journey does not promise one.** So no known problem is needed in the notes for it, and nothing stops the build.
 - **Its words, whole:** "Ironman saves. On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Defeat still leaves you robbed, in debt, captured or rescued." The guide does not mention Ironman.
 - **Why nothing ends it (read):** the valley does not hand `combat.permadeath` to the hero's body (`journey_knobs.gd` COMBAT_KEYS leaves it out), so at 0 health he always goes down and never dies, whatever struck him; and the close-out waits for a "fatal" that nobody sends. Played: the crag's outlaws only (1 run). Barrow, fall, drowning and the Warden are read, not played.
