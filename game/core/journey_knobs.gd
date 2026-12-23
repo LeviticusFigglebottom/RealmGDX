@@ -382,13 +382,16 @@ static func prologue_years(schema_config: Object) -> int:
 ## until the realm of the town New Journey begins in is at war on that very day. A journey begins a few days before a
 ## holiday, up to a season away (JourneyStart.opening_start), and a war can end in that time: here the war outranks the
 ## fair and any day will do (`near` 0, which the menu hands on), unless the player set start.near_holiday_days himself.
-## Returns {waits, tick, own, near}: the opening day to begin on, `own` when the war is his realm's. When none was, `tick` is the
+## Where no such day comes, the journey begins on the first day any realm was at war, in the largest town of a realm that
+## is (`home`; a big town is often a free city that keeps out of it), if that town has HOME_MIN_PEOPLE to fill the valley.
+## Returns {waits, tick, own, near, home}: the opening day to begin on, `own` when the war is his realm's. When none was, `tick` is the
 ## first day on which any realm was at war (0: none), which lies behind: the caller grows the world again up to it.
 const WAR_WAIT_YEARS := 3
+const HOME_MIN_PEOPLE := 150
 
 
 static func wait_for_war(ch: Object, schema_config: Object) -> Dictionary:
-	var out := {"waits": 0, "tick": 0, "own": false, "near": -1}
+	var out := {"waits": 0, "tick": 0, "own": false, "near": -1, "home": 0}
 	if ch == null or schema_config == null or not (String(schema_config.call(&"get_value", "politics.war_frequency")) in ["high", "constant"]):
 		return out
 	const Start := preload("res://scenes/valley/journey_start.gd")
@@ -408,16 +411,26 @@ static func wait_for_war(ch: Object, schema_config: Object) -> Dictionary:
 			if int((r as Dictionary).get("id", 0)) == int(town.get("owner", 0)):
 				return {"waits": out["waits"], "tick": int(ch.call(&"get_tick")), "own": true, "near": near}
 			if int(out["tick"]) == 0:
-				out["tick"] = int(ch.call(&"get_tick"))
+				var home := first_town(ch, true)
+				if int(home.get("population", 0)) >= HOME_MIN_PEOPLE:
+					out["tick"] = int(ch.call(&"get_tick"))
+					out["home"] = int(home["id"])
 		out["waits"] = int(out["waits"]) + 1
 		ch.call(&"advance_days", maxi(near + 1, 15))          # past this holiday, to the next
 	return out
 
 
-## The town a new journey begins in unless the player picks another: the largest (SpawnPicker's roster order).
-static func first_town(ch: Object) -> Dictionary:
+## The town a new journey begins in unless the player picks another: the largest (SpawnPicker's roster order);
+## `at_war`: the largest whose realm is at war.
+static func first_town(ch: Object, at_war := false) -> Dictionary:
 	var best := {}
+	var fighting := {}
+	for r: Variant in ch.call(&"get_realms") if at_war else []:
+		if r is Dictionary and bool((r as Dictionary).get("alive", false)) and int((r as Dictionary).get("wars", 0)) > 0:
+			fighting[int((r as Dictionary)["id"])] = true
 	for t: Variant in ch.call(&"get_settlements"):
+		if at_war and not (t is Dictionary and fighting.has(int((t as Dictionary).get("owner", 0)))):
+			continue
 		if t is Dictionary and (best.is_empty() or int((t as Dictionary).get("population", 0)) > int(best.get("population", 0))
 				or (int((t as Dictionary).get("population", 0)) == int(best.get("population", 0)) and int((t as Dictionary)["id"]) < int(best["id"]))):
 			best = t

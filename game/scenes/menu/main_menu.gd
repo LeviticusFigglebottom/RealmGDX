@@ -920,17 +920,20 @@ func _grow_world_if_needed() -> Dictionary:
 
 
 ## The history before the player, then, in a world of frequent wars, on until one has begun (JourneyKnobs.wait_for_war).
+var _war_home := 0                     # the first place on offer in a land at war, when the largest town keeps out of it
 var _opening_near := -1                 # days before a holiday this world's journey begins (-1: as the rule says)
 
 
 func _grow_prologue() -> Dictionary:
 	_opening_near = -1
+	_war_home = 0
 	var years := JourneyKnobsT.prologue_years(schema_config)
 	var res := start_watch_world(years)
 	if not bool(res.get("ok", false)):
 		return res
 	var war := JourneyKnobsT.wait_for_war(watch_mode.ch, schema_config)
 	_opening_near = int(war["near"]) if int(war["tick"]) > 0 else -1
+	_war_home = int(war["home"]) if not bool(war["own"]) else 0
 	if int(war["tick"]) > 0 and int(war["tick"]) < int(watch_mode.ch.get_tick()):
 		res = start_watch_world(years)                      # his own realm never was: the same world again, up to a day others were
 		if not bool(res.get("ok", false)):
@@ -998,7 +1001,7 @@ func _begin_in(sid: int, crown: Dictionary) -> int:
 func _start_roster() -> Array[Dictionary]:
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
 	for i in roster.size():
-		if int(roster[i]["id"]) == _crown_home:
+		if int(roster[i]["id"]) == (_crown_home if _crown_home != 0 else _war_home):
 			roster.push_front(roster.pop_at(i))
 			break
 	return roster
