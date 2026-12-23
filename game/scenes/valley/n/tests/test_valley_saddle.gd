@@ -452,6 +452,14 @@ func _foot_cut(lv: LivingValley, step := 0) -> float:
 		await physics_frame
 		least = minf(least, float(m.get("hp", 0.0)))
 	print("    (on foot: %.2f m off, took %.2f of %.0f; %s)" % [Vector2(a.global_position.x - (m["pos"] as Vector3).x, a.global_position.z - (m["pos"] as Vector3).z).length(), hp0 - least, hp0, str(lv.dungeon_fight().last_of(lv.local_slot)).left(260)])
+	if hp0 - least <= 0.0:                         # why he missed: what kept him from it, and what stood between
+		var hb := ValleyMounts.of(lv).body(lv.local_slot)
+		var from := a.global_position + Vector3.UP * 1.2
+		var ray := PhysicsRayQueryParameters3D.create(from, (m["pos"] as Vector3) + Vector3.UP * 1.2, 0xFFFFFFFF, [a.get_rid()])
+		var wall := lv.get_world_3d().direct_space_state.intersect_ray(ray)
+		print("    (missed: fsm %d, swing %d, stamina %.0f winded %s, down %s, riding %s, modal %s, input %s, face %.2f, man alive %s state %s, horse %.1f m from him, between them: %s)" % [a.fsm.state, a.fsm.swing_id,
+			a.vitals.stamina, a.vitals.is_winded(), a.is_down(), a.is_riding(), lv._is_any_modal_open(), lv.player_ctrl.input_enabled, a.face_yaw, m.get("alive"), m.get("state"),
+			hb.global_position.distance_to(m["pos"]) if hb != null else -1.0, (wall.collider as Node).name if not wall.is_empty() else "nothing"])
 	lv.combat_encounters.remove_battle_fighter(String(m["id"]))      # (or the next blow finds him)
 	await _seconds(0.3)
 	return hp0 - least
