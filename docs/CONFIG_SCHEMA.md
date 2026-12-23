@@ -505,7 +505,7 @@ Front variability, severity, biome specials.
 | `weather.severity` | float | 0.0..2.0 | `1.0` | advanced | weather | weather.fronts | Shifts front weights toward downpour/storm. |
 | `weather.biome_specials` | bool |  | `true` | advanced | weather | weather.fronts | Biome special weather (ashfall, sandstorm, aurora, spore bloom, mist banks...). |
 | `weather.seasons` | bool |  | `true` | advanced | weather, content.flora, chronicle.economy | - | Seasonal cycle (off = eternal default season). |
-| `weather.consequences` | float | 0.0..2.0 | `1.0` | advanced | weather | - | How hard the weather acts on fire, sight, arrows, roads and trade (0 = it is only seen and heard). |
+| `weather.consequences` | float | 0.0..2.0 | `1.0` | advanced | weather | - | How hard the weather acts on fire, sight, arrows, roads and trade (0 = it is only seen and heard). Staged: enters KNOB only when set. |
 
 ### Monsters (`monsters`)
 
