@@ -33,7 +33,7 @@ func _initialize() -> void:
 
 ## One swing at a body `tall` m high: {tip: the lowest the steel comes in the strike, gap: to a rat at arm's length, feet, path, after}
 func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float) -> Dictionary:
-	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0, low = INF, jump = 0.0, last = INF, stuck = 0, turns = 0, top = -INF, floor = INF, way = 0}
+	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0, low = INF, jump = 0.0, last = INF, stuck = 0, turns = 0, top = -INF, floor = INF, way = 0, off = 0.0}
 	a.strike_height = func() -> float: return tall
 	a.vitals.reset()
 	for i in 40:
@@ -52,6 +52,9 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float
 			if not a._earth_pose.is_empty():
 				out.stuck = int(out.stuck) + 1
 				out.jump = maxf(float(out.jump), absf(now - float(out.last)))
+				if int(out.stuck) == 1:                    # (and the animator goes on from the pose he is seen in)
+					var kept: Vector3 = RigAnimator._to_radians(a.anim._last).get(&"upper_arm_r", Vector3.INF)
+					out.off = kept.distance_to(a._earth_pose.get(&"upper_arm_r", Vector3.ZERO))
 				# (a turn: up and then down, or down and then up, by more than 5 cm: a weapon that shakes)
 				out.top = maxf(float(out.top), now)
 				out.floor = minf(float(out.floor), now)
@@ -127,6 +130,8 @@ func _run() -> void:
 					jerk.append("%s sticks at a man" % who)
 				if float(rat.jump) > 0.2:
 					jerk.append("%s %.2f m" % [who, rat.jump])
+				if float(rat.off) > 0.01:
+					jerk.append("%s: the next blow begins %.2f rad off" % [who, rat.off])
 				if int(rat.turns) > 2:
 					jerk.append("%s shakes, %d turns" % [who, rat.turns])
 				if absf(float(rat.feet) - float(man.feet)) > FEET_M:

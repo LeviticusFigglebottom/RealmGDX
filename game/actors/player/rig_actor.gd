@@ -1175,6 +1175,7 @@ var _earth_y := 0.0                  # how high it was in the last tick
 var _earth_out := Vector2.ZERO        # [share of the recovery, how far drawn out] in the last tick
 var _earth_pose := {}                # how he stood when it stuck; empty: it does not stick
 var _earth_was := {}
+var _earth_last := {}                # the same as the animator keeps it (degrees): the next clip fades in from there
 var _earth_lay := Transform3D.IDENTITY   # and how the weapon lay in his hands
 var _earth_on := false               # the steel was on the ground in the last live tick
 
@@ -1211,6 +1212,7 @@ func _earth(pose: Dictionary) -> void:
 		rig.set_pose(pose)
 	if fsm.state != ActionFSM.State.RECOVER:
 		_earth_was = pose
+		_earth_last = anim._last
 		_earth_lay = weapon.transform
 		if fsm.state == ActionFSM.State.ACTIVE:
 			_earth_on = on
@@ -1222,7 +1224,7 @@ func _earth(pose: Dictionary) -> void:
 		_earth_y = -EARTH_IN_M
 		weapon.transform = _earth_lay                 # (nor does the haft roll in his hands while it sticks)
 		rig.set_pose(_earth_pose)
-		anim._last = _earth_pose                      # whatever he does next begins from here
+		anim._last = _earth_last                      # whatever he does next begins from here
 		anim.strike_cut = 0.0                         # he comes up out of the bow: the way he recovers a blow at a man, over the ground
 		var seg := _segment()
 		var tip: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
@@ -1248,7 +1250,7 @@ func _earth(pose: Dictionary) -> void:
 		weapon.transform = _earth_lay.interpolate_with(rolled, out)
 		rig.set_pose(now)
 	_earth_y = _steel_y()
-	anim._last = now
+	anim._last = RigAnimator._lerp_pose(_earth_last, anim._last, out)
 	_earth_out = Vector2(u, out)
 
 
