@@ -5,25 +5,26 @@
 <!-- handoff-23-dec -->
 ## HANDOFF 23 Dec (fourth X session; kept true with every push)
 
-**Read this first, then the parts below, then the pages in `docs/cloud/x/` on `claude/cloud-x-join2`.** Everything is pushed. All runs were headless Linux; nothing was seen on a screen.
+**Read this first, then the parts below, then the pages in `docs/cloud/x/` on `claude/cloud-x-join3`.** Everything is pushed. All runs were headless Linux; nothing was seen on a screen.
 
 ### Branches
 
 | Branch | Sha | State |
 | --- | --- | --- |
-| `claude/cloud-x-town` | `d36a007766d9199b9fc1712f3872bd2459d6a8e9` | rank in talk + a witness silenced, on `claude/one` 818bd4e47. **`bd03f723b` (the same on 022f0390) is READY**, all its rows green. On the newer sha: data_tools 99/99, every_script_loads, data_packs, regard_station, life_silence green; life_law and flagon_night not finished. Wholly inside `cloud-x-join` |
-| **`claude/cloud-x-join`** | `6932c0b3b28c54fa6092e447d1f49660efda0484` | **the one to finish:** `claude/one` 5db69a54 + rank, silence, lives, stealth (with WE's sight), lines, night, falls, wanted. In test, list below. **Not READY** |
-| **`claude/cloud-x-join2`** | `2f74eb6f09339db9aaf89b68fdc66bea0d6cb36e` | `cloud-x-join` + the last words of `-wanted` + the house (with CT's `cloud-ct-trade` 81bbf2a05). Merged, **nothing run on it** |
-| `claude/cloud-x-defeat` | `f25d8c2929ccc239a9481ad73f5cdd87fb0239a9` | V85 a defeat below ground, G107 permadeath, captivity, the cell's price. In work, not merged; its page `docs/cloud/x/defeat.md` |
-| `claude/cloud-x-roles` | `6d6aedb99ff4224e442ed06a00367a1328d896a8` | law, homes, hall and stable by role in every town, worldgen's gate: 10 of 40 places. In work, not merged into the joins (16 files conflicted; its worker was told to merge `cloud-x-join` into it). Holds W's `cloud-w-duties` and `prod-worldgen-duty` |
+| `claude/cloud-x-town` | `d36a007766d9199b9fc1712f3872bd2459d6a8e9` | rank in talk + a witness silenced, on `claude/one` 818bd4e47. **`bd03f723b` (the same on 022f0390) is READY**, all its rows green. On the newer sha: data_tools 99/99, every_script_loads, data_packs, regard_station, life_silence green; life_law and flagon_night not finished. Wholly inside `cloud-x-join3` |
+| **`claude/cloud-x-join3`** | `ffca538dc64741817d99abaaf366535a085d8467` | **the one to finish:** `claude/one` 5db69a54 + every finished part: rank, silence, lives, stealth (with WE's sight), lines, night, falls, wanted, house (with CT's `cloud-ct-trade` 81bbf2a05), defeat. In test, list below. **Not READY** |
+| `claude/cloud-x-join`, `-join2` | `6932c0b3b28c54fa6092e447d1f49660efda0484`, `d845de2f4a5fe7a6f396dd095ecdbce34caa7f7b` | earlier steps of the same, inside `-join3` |
+| `claude/cloud-x-defeat` | `9a2eb9d3c8486d3ee3775d06e2f0a49dc5179582` | finished part, inside `-join3`: one fall one price below ground too, permadeath ends the journey (an heir plays on), taken by outlaws with five ways out, the cell no cheaper than the fine (both -97). `docs/cloud/x/defeat.md` has the sha for each test |
+| `claude/cloud-x-roles` | `2ea31907a8cd54fe4bdd0ac6da74a4e73ea60de1` | law, homes, hall and stable by role in every town, worldgen's gate: 10 of 40 places. In work, not merged into the joins (16 files conflicted; its worker was told to merge `cloud-x-join` into it). Holds W's `cloud-w-duties` and `prod-worldgen-duty` |
 | `claude/cloud-x-friends` | `3e5ff4dabe4ba9bb9a5f0a48d5894744ce266f00` | any resident may come along, companions object, one earned betrayal. In work, from an early `cloud-x-join` |
 | `-lives`, `-stealth`, `-lines`, `-night`, `-falls`, `-wanted`, `-house` | see below | finished parts; all inside the joins, nothing more to take from them |
 | `claude/cloud-x-base` | `923634b791ee3b4a61eeb6e7fcbbc5f2a3d6b7e8` | superseded by `cloud-x-join` |
 
-### Tests on `cloud-x-join` so far
-data_tools 99/99. Green: every_script_loads, life_silence, life_wanted 9/9, life_curfew, life_sentence. **Red: `test_life_stealth` SL8**, one of its two planted faults: "dark ignored: seen at 0 of 163" (it was caught on the branch; the rule itself, SL1 to SL7, holds). So on this tree the check does not prove that the dark counts: look whether the new trunk put something between him and the watchman, or whether the watchman stands elsewhere.
-Queued and not finished: lock_purse, births_deaths, lines, companion_falls, z_e_rule, life_law, save_released_formats, z_first_hour, life_family_home, valley_player_words, valley_polish, sk_grit, voice_slips, crime_seen, fix_crime, flagon_night_counts, regard_station, town_life_journey, z_belorgard_fit, defeat_frame.
-On `cloud-x-wanted`: life_family_home (courting from another day on), n_family_e2e, life_law, ws7_economy, w_grain_run, opening_g32 green.
+### Tests
+**On `cloud-x-join3` (34 rows and data_tools running since 19:45 UTC):** none finished yet when this was written. The list: every_script_loads, life_stealth, dungeon_defeat, fix_defeat, house_inside, lock_purse, births_deaths, life_lines, companion_falls, captive, permadeath, life_law, z_e_rule, save_released_formats, z_first_hour, family_home, property, inheritance, homes_enter, town_home_journey, trade_rooms, opening_g32, valley_player_words, valley_polish, sk_grit, voice_slips, crime_seen, fix_crime, flagon_night, regard_station, town_life_journey, z_belorgard_fit, first_ten_minutes, defeat_frame (times frames: judge it alone).
+**On its earlier step `cloud-x-join` 6932c0b3b:** data_tools 99/99; every_script_loads, life_silence, life_wanted, life_curfew, life_sentence green; `test_life_stealth` red in SL8 (a planted fault not caught). Suspected cause: the test waits nearly a day before it, and compared the dark in whatever weather came. It now clears the sky; **the new run is the proof, not there yet.**
+**On `cloud-x-wanted`:** family_home (courting from another day on), n_family_e2e, life_law, ws7_economy, w_grain_run, opening_g32 green.
+**On `cloud-x-defeat`:** permadeath 16/16, defeat_frame 19/19, life_law 22/22, n_family_e2e 64/64 on its last code; captive 21/21, dungeon_defeat 18/18, grain, vault, barrow, region_wake, fix_defeat 19/19 on earlier commits. Not finished there: `test_delve_e2e`, `test_ws8_dungeon_occupants`, `test_n_fights_e2e`; permadeath's fault `plant=spare` never run.
 
 ### Known red, and whose
 - `test_life_silence` 6/8 on the old base `8b64d269a` and on `-night`, `-roles`; green on `cloud-x-town` and on `cloud-x-join`.
@@ -32,8 +33,8 @@ On `cloud-x-wanted`: life_family_home (courting from another day on), n_family_e
 - `test_z_stations_purse` SE1, `test_z_long_play` LP1/LP4 on `-house`: not compared with a base.
 
 ### Next three steps
-1. **Finish `cloud-x-join`:** SL8's cause, then the queued rows. Done when all are green or proved not ours; then READY for Z, with "DLLs: rebuild, WE's knobs" beside it.
-2. **`cloud-x-join2`:** every_script_loads, life_house_inside, life_property, life_inheritance, homes_enter, town_home_journey, trade_rooms, voice_slips, opening_g32, data_tools. Then merge `-defeat` and `-friends`, each with its own tests.
+1. **Finish `cloud-x-join3`:** its 34 rows, then the three that `-defeat` left open. Done when all are green or proved not ours; then READY for Z, with "DLLs: rebuild, WE's knobs; the lead bakes: the house changes the caches" beside it.
+2. **`cloud-x-friends`** when its two tests are green: merge it on top.
 3. **`cloud-x-roles`:** join into it, the mounts' cause, ten more places of worldgen's gate, then the last twenty.
 After that: P16, a house struck by a rival (plan in `docs/cloud/x/lives.md`, waits for `prod-burnt`); A34 bounty hunters; A36 witnesses at the assize; A30 more real locks.
 
@@ -44,6 +45,7 @@ After that: P16, a house struck by a rival (plan in `docs/cloud/x/lives.md`, wai
 - The forge asks before six hours; so the trunk's rule "never before its words were seen" is not needed there and was dropped in the merge.
 - Two burials and three births a year in Belorgard; Marta and Ser Aldric never die.
 - A runner is lost at 12 paces in the dark (was 24). Lowered while a test's route was being fixed: judge it in play.
+- With permadeath on, any fall is a death except by fists and in the bout; the New Journey hint was changed to say so. The default stays a defeat.
 - The old debt is told as 120 coppers, its true sum in the books (12 crowns of 10).
 
 ### Traps
@@ -55,7 +57,7 @@ After that: P16, a house struck by a rival (plan in `docs/cloud/x/lives.md`, wai
 - A test that courts on the first day sets `ValleyFamily.court_at_first_sight`.
 
 ### Waiting for
-Z: to take `cloud-x-town` or, better, `cloud-x-join` when READY. PC: pictures (lists in the parts below), the runner's distance, the camera in the small rooms. U: whether the cell needs a longer term or a ransom row. Worldgen: nothing lacking at the first ten places.
+Z: to take `cloud-x-town` or, better, `cloud-x-join3` when READY. PC: pictures (lists in the parts below), the runner's distance, the camera in the small rooms. U: whether the cell needs a longer term or a ransom row. Worldgen: nothing lacking at the first ten places.
 <!-- /handoff-23-dec -->
 
 ## Now (fourth session, since 10:00 UTC)
