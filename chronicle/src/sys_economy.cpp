@@ -451,9 +451,23 @@ void intent_economy(Ctx& c) {
     c.emit_ext(OP_ECO_DAY, s.id, out, 4 * NUM_GOODS);
 }
 
+// Outlaws on the way to a town: half its province's danger and what it lacks of ordinary safety (lairs are the hazard
+// pass's own). A cart is plundered and held up by the same measure (caravan_hazards).
+fx outlaw_danger(const World& w, const Settlement& s) {
+    const size_t prov = id_index(s.province);
+    const fx d = prov < w.provinces.size() ? fx_mul(w.provinces[prov].danger, F(1, 2)) : 0;
+    return fx_clamp(fx_add(d, fx_max(0, fx_sub(F(1, 2), s.safety))), 0, FX_ONE);
+}
+
+// What a carter still reckons a trip worth on that road: two and a half times the danger is taken off, so to a town whose
+// safety is at its floor nobody goes
+// (while a player is in the world and economy.caravan_raid_rate is on, like the hazards themselves).
+fx cart_nerve(fx from, fx to) { return fx_clamp(fx_sub(FX_ONE, fx_mul(F(5, 2), fx_max(from, to))), 0, FX_ONE); }
+
 // ---------------------------------------------------------------- P5 daily: caravans (Parties)
 void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const EntityId* ids, size_t n,
                        Tick tick, u32 pass, fx caravan_q, bool any_hostile, CaravanSink& out) {
+    const bool wary = w.P.car_raid > 0 && w.live_player();
     for (size_t i = 0; i < n; ++i) {
         if (i + 6 < n) __builtin_prefetch(&w.parties[id_index(ids[i + 6])]);
         const EntityId pid = ids[i];
@@ -553,6 +567,7 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
                     v += cap_fast ? ((amt * (i64)margin + 0x8000) >> 16) : fxl_mul(amt, margin);
                 }
             }
+            if (wary) v = fxl_mul(v, cart_nerve(outlaw_danger(w, home), outlaw_danger(w, w.settlements[j])));
             v -= fxl_from_int(rdist[ri] / 4000);
             if (v > best_v) { best_v = v; best = (i32)j; best_dist = rdist[ri]; }
         }
@@ -666,7 +681,8 @@ void intent_caravan(Ctx& c) {
         if (!r.chance(F(1, 2))) return;
         const fx cap = fx_from_int(40 + 30 * home.tier);
         i32 best = -1; i64 best_dist = 0; fxl best_v = fxl_from_int(3);
-        const std::vector<u32>& rts = w.routes[id_index(home.id)];
+        const bool wary = w.P.car_raid > 0 && w.live_player();
+    const std::vector<u32>& rts = w.routes[id_index(home.id)];
         const std::vector<i64>& rdist = w.route_dist[id_index(home.id)];
         const bool home_at_war = home.owner && !w.faction(home.owner).wars.empty();
         const bool home_hostile_army = home_at_war && id_serial(home.owner) < w.faction_has_hostile_army.size() &&
@@ -701,6 +717,7 @@ void intent_caravan(Ctx& c) {
                     v += fxl_mul(amt, margin);
                 }
             }
+            if (wary) v = fxl_mul(v, cart_nerve(outlaw_danger(w, home), outlaw_danger(w, w.settlements[j])));
             v -= fxl_from_int(rdist[ri] / 4000);
             if (v > best_v) { best_v = v; best = (i32)j; best_dist = rdist[ri]; }
         }
@@ -778,6 +795,11 @@ void caravan_raided(World& w, Party& p, EntityId near, u8 why, EntityId agent) {
 constexpr u32 kPassWaitDays = 3;      // a caravan at a shut pass waits so long before it looks again
 void caravan_hazards(World& w, Tick t) {
     const Params& P = w.P;
+    // Outlaws once gone, a town's roads grow safe again: a twenty-fifth of what they lack of the ordinary (6/10) every ten days,
+    // most of it back within the year. While a threat stands open there it does not heal; who clears it breaks the chain.
+    if (P.car_raid > 0 && (t / TICKS_PER_DAY) % 10 == 0)
+        for (auto& s : w.settlements)
+            if (s.safety < F(6, 10) && !has_open_situation(w, s.id, SK_THREAT)) s.safety = fx_add(s.safety, fx_max(1, fx_mul(fx_sub(F(6, 10), s.safety), F(4, 100))));
     if (w.live_caravans.empty() || (P.car_weather <= 0 && P.car_war <= 0 && P.car_raid <= 0)) return;
     std::vector<EntityId> ids;
     for (EntityId pid : w.live_caravans) {

@@ -471,6 +471,7 @@ func run_daily_pass() -> Dictionary:
 	last_road = _tell_road()
 	last_arrivals = _diff_caravans()
 	last_news = _tell_news()
+	tell_feared_roads()
 	for a: Dictionary in last_arrivals:
 		_tell_arrival(a)
 	if (not last_arrivals.is_empty() or not last_news.is_empty() or not last_road.is_empty()) and clock != null and is_instance_valid(clock):
@@ -774,6 +775,75 @@ func _tell_road() -> Array[Dictionary]:
 		out.append(item)
 		road_told += 1
 	return out
+
+
+# ------------------------------------------------------------------ roads the carters will not take (cloud W, spec G067)
+
+const FEARED_AT := 0.25          # Chronicle road_danger: from here on hardly a cart sets out for the town (SIM_CONTRACT 20.11)
+const SAFE_AT := 0.12
+var _feared := {}                # settlement -> true, as last told; {} before the first look (nothing is told of that one)
+var _feared_seen := false
+
+
+## Which of the valley's towns the carters have given up, or go to again, since the last midnight: a word on every tongue.
+func tell_feared_roads() -> Array[String]:
+	var out: Array[String] = []
+	var ids := valley_ids()
+	for s: Dictionary in _ch().call(&"get_settlements"):
+		var sid := int(s.get("id", 0))
+		if not sid in ids or not s.has("road_danger"):
+			continue
+		var d := float(s["road_danger"])
+		var was := bool(_feared.get(sid, false))
+		var now := d >= FEARED_AT if not was else d > SAFE_AT
+		if now == was:
+			continue
+		_feared[sid] = now
+		if not _feared_seen:
+			continue
+		var txt := feared_text(sid, now, _bound_instead(sid) if now else 0)
+		out.append(txt)
+		for slot: int in session.notice_feed.slot_ids() if session.notice_feed != null else []:
+			_rumour(slot, "feared_%d_%d" % [sid, _tick()], sid, _tick(), txt)
+	_feared_seen = true
+	return out
+
+
+## The town the carters fear most now, in their own words ("" when they fear none): for the carter met on the road.
+func carters_fear() -> String:
+	var worst := 0
+	var top := FEARED_AT
+	var ids := valley_ids()
+	for s: Dictionary in _ch().call(&"get_settlements"):
+		if int(s.get("id", 0)) in ids and float(s.get("road_danger", 0.0)) >= top:
+			worst = int(s.id)
+			top = float(s.road_danger)
+	return feared_text(worst, true, _bound_instead(worst)) if worst != 0 else ""
+
+
+## Where most of the carts on the road now are bound, other than `sid` (0: none).
+func _bound_instead(sid: int) -> int:
+	var n := {}
+	for c: Dictionary in _ch().call(&"get_active_caravans"):
+		var to := int(c.get("destination", 0))
+		if to != 0 and to != sid and to != int(c.get("origin", 0)):
+			n[to] = int(n.get(to, 0)) + 1
+	var best := 0
+	var keys := n.keys()
+	keys.sort()
+	for k: int in keys:
+		if best == 0 or int(n[k]) > int(n[best]):
+			best = k
+	return best
+
+
+func feared_text(sid: int, feared: bool, instead: int) -> String:
+	var place := session.settlement_name(sid)
+	if not feared:
+		return "The carts are running to %s again. The road is quiet, they say." % place
+	if instead == 0:
+		return "No carter will take the road to %s now. Outlaws have it." % place
+	return "No carter will take the road to %s now. Outlaws have it, and the carts go to %s instead." % [place, session.settlement_name(instead)]
 
 
 # ------------------------------------------------------------------ small economy news
