@@ -1,10 +1,11 @@
-# Result 1223_020322_worldgen (02:23 UTC, 2 of 3, by GT3)
+# Result 1223_020322_worldgen (02:29 UTC, 3 of 3, by GT3)
 - branch: claude/prod-worldgen-near @ 5a25641f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB |
 |---|---|---|---|
 | test_finished_houses | PASS | 22 | 0.8 |
 | test_settlement_dress | PASS | 28 | 0.6 |
+| test_region_sweep~2 | PASS | 267 | 2.2 |
 
 test_finished_houses:
 ```
@@ -35,4 +36,9 @@ FINISHED HOUSES: PASS (21/21)
 test_settlement_dress:
 ```
 
+```
+
+test_region_sweep~2:
+```
+ok   static memory is back where it began: 1079 MB before, 1545 MB at the peak of the sweep, 1121 MB after
 ```
