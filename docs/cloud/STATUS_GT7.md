@@ -1,7 +1,7 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
 ## HANDOFF 23 Dec
-(kept true by GT7 while it runs; written 19:32 UTC)
+(kept true by GT7 while it runs; written 19:40 UTC)
 
 **What is where**
 | thing | state |
@@ -12,7 +12,7 @@
 **Finished today** (each in its `gate/RES_<name>.md`): 072905_one-batch1, 070900_z-next3 (closed), z-next4_core (818bd4e47, closed when the trunk moved), 124256, 132446, 145409, 145422, 150748, 181525 (prod-slopes-keep), 172749_motion-stand, and rows 1 to 228 of 155637_one-playtest3 with the lead's named suites on the frozen 5ab9c11bf.
 
 **Next three steps, in order**
-1. The rest of the series alone on the playtest 5ab9c11bf in turn with 818bd4e47, three a side: `test_valley_mounts` PERF, then `test_valley_matter_perf` (9 runs to go). Into RES_1223_155637_one-playtest3.md.
+1. The rest of the series alone on the playtest 5ab9c11bf in turn with 818bd4e47, three a side: `test_valley_mounts` PERF, then `test_valley_matter_perf` (8 runs to go). Into RES_1223_155637_one-playtest3.md.
 2. `1223_181726_one-trunk`: the whole core profile of `claude/one` 5db69a54a (468 rows to go; the green ones are listed in its RES, so leave those out); every red also on 818bd4e47.
 3. Then the queue as `gate/QUEUE.md` says: z*, one*, `claude/pc-one-*`, `claude/cloud-*`; requests on prod-slopes-keep, prod-motion-stand and prod-ui-compass first.
 
@@ -29,7 +29,7 @@
 - The box is wiped when the session ends: toolchain about 12 minutes from nothing, 1 to 2 for each further commit.
 - `gate/RES_*` is written from the runner's own results, never by hand, except the notes at its top.
 
-**Waiting for**: the lead's word which test is meant by `test_z_opening_play` (it exists on no branch).
+**Waiting for**: the new playtest sha (5ab9c11bf is thawed, lead 14:32 ET: no whole round on it anew); the lead's word which test is meant by `test_z_opening_play` (it exists on no branch).
 
 <!-- end of handoff -->
 
