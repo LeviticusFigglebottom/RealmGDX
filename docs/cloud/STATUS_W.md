@@ -1,6 +1,8 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-23 10:05 UTC: new session started.** The one before stopped at 07:29 with 31 suites of `cloud-w-trade-felt` c67a47461 unfinished. First: that branch on the newest feeder, its suites, READY.
+**2026-12-23, session of 10:05 UTC.** `claude/cloud-w-trade-felt` c67a47461 merged onto Z's next batch: **`claude/cloud-w-felt-next3`** (on `cloud-z-next3` ae3aa30aa), WIP, its suites follow the toolchain. No chronicle change of mine.
+- **Two rules for a lot's price had grown** (N's `lot_rule`, W's `unit_mult`); one is left, W's: every unit at its own price, buying and selling, home and away. N's lasting glut (0.8 a day) holds for the day's work, traders' wares (luxury, tools, iron, cloth) ease by half a day as W's search for money loops needs. N's unit test asks the one rule now.
+- Begun beside it: `claude/cloud-w-crafts-two` (A112: a loom and a second craft as stations), `claude/cloud-w-table` (A13, P79: what a cooked meal does, seen; spoiling; P26: mending a blade).
 
 **2026-12-22 23:02 UTC: new session started.** The lead's 18:05 ET order (join the two trees).
 
