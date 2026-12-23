@@ -431,7 +431,7 @@
    "health": [80, 125, 160, 210, 280, 370],
    "damage": [11, 15, 18, 21, 25, 29]
   },
-  "weapon_floor": 0.35,
+  "weapon_floor": 0.5,
   "weapon_floor_doc": "Below ground no dweller is past all steel: what a cut, a thrust or a crushing blow does to a body that would shrug it off (a haunting) is never less than this share, so a hero without a blessing can still win slowly (ValleySiteDungeons._as_occupants, DelveNumbers.weapon_floor).",
   "sense_floor_m": 14.0,
   "sense_floor_doc": "Every dweller below notices a hero this near, sight or none (a burrower has sight 0 and stood idle while it was cut down): DelveNumbers.sense_floor.",

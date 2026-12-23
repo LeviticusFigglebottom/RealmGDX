@@ -400,6 +400,7 @@ func _initialize() -> void:
 	var planted_feints := {
 		"feint_too_late": func(b: Dictionary) -> void: b.phases[2].feint["turns_s"] = 0.3,
 		"feint_unknown": func(b: Dictionary) -> void: b.phases[2].feint["into"] = "cartwheel",
+		"beginners_boss": func(b: Dictionary) -> void: b["beginner"] = true,
 		"phase_0_feint": func(b: Dictionary) -> void: b.phases[0]["feint"] = {of = "heavy", into = "sweep", turns_s = 0.8},
 	}
 	var caught_f := 0

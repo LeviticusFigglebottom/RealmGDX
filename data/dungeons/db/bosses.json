@@ -5,7 +5,7 @@
  "rules": {
   "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included). `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
   "tell_s": [0.45, 2.6],
-  "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
+  "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min; a boss a beginner meets (`beginner`) has none at all. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
   "feint": {"tier_min": 2, "turns_min_s": 0.6, "show_min_s": 0.5},
   "signature_every": 3,
   "reads_doc": "What a signature or a named stroke asks for (read): parry (a guard holds it at a price, a parry opens the boss parry_reel_k times as long), dodge (no guard and no parry holds it: its wind-up is shown in the unguardable colour), turn (look away). Every boss has at least one parry and one dodge (lint no_parry_read, no_dodge_read); a phase's sig2 takes turns with its sig.",
@@ -82,12 +82,12 @@
    "endings": [{"id": "bargain", "kind": "bargain", "needs_known": true, "cost_cp": 0, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "bandit_captain", "body": "boss_bandit_captain", "sim_archetype": "troll_matriarch", "kinds": ["ruin_hideout", "siege_tunnel", "mine"], "factions": ["bandits", "grave_robbers"], "bodies": ["bandit", "deserters", "raiders", "grave_robbers"],
+   "id": "bandit_captain", "beginner": true, "body": "boss_bandit_captain", "sim_archetype": "troll_matriarch", "kinds": ["ruin_hideout", "siege_tunnel", "mine"], "factions": ["bandits", "grave_robbers"], "bodies": ["bandit", "deserters", "raiders", "grave_robbers"],
    "named": true, "hp_k": 3.0, "poise": 55,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.65, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
-    {"at": 0.3, "windup_k": 0.85, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["fire"]}
+    {"at": 0.3, "windup_k": 0.85, "damage_k": 1.25, "sig": "heavy", "room": ["fire"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor", "rumour"]},
    "endings": [
@@ -227,12 +227,12 @@
    "endings": [{"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "goblin_warchief", "body": "boss_goblin_warchief", "sim_archetype": "troll_matriarch", "kinds": ["warren", "mine", "cave", "delve_hold"], "factions": ["goblins"], "bodies": ["goblin_tribe", "hedge_goblin"],
+   "id": "goblin_warchief", "beginner": true, "body": "boss_goblin_warchief", "sim_archetype": "troll_matriarch", "kinds": ["warren", "mine", "cave", "delve_hold"], "factions": ["goblins"], "bodies": ["goblin_tribe", "hedge_goblin"],
    "named": true, "hp_k": 3.4, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.65, "windup_k": 0.9, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds", "fire"]},
-    {"at": 0.3, "windup_k": 0.82, "damage_k": 1.2, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": []}
+    {"at": 0.3, "windup_k": 0.82, "damage_k": 1.2, "sig": "heavy", "room": []}
    ],
    "weakness": {"dtype": "pierce", "open": true, "from": ["rumour"]},
    "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 30, "forfeit_reward": true, "result": "gone"}]
@@ -252,7 +252,7 @@
    ]
   },
   {
-   "id": "rat_king", "body": "boss_rat_king", "kinds": ["sewer", "warren", "oubliette"], "factions": ["vermin"], "bodies": ["rat_king", "giant_rat"],
+   "id": "rat_king", "beginner": true, "body": "boss_rat_king", "kinds": ["sewer", "warren", "oubliette"], "factions": ["vermin"], "bodies": ["rat_king", "giant_rat"],
    "named": false, "hp_k": 3.0, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
@@ -262,7 +262,7 @@
    "endings": [{"id": "burn_the_stores", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
   },
   {
-   "id": "den_mother", "body": "boss_den_mother", "kinds": ["cave", "lair", "beast_nest"], "factions": ["beasts"], "bodies": ["cave_bear", "dire_boar", "lion", "werewolf"],
+   "id": "den_mother", "beginner": true, "body": "boss_den_mother", "kinds": ["cave", "lair", "beast_nest"], "factions": ["beasts"], "bodies": ["cave_bear", "dire_boar", "lion", "werewolf"],
    "named": false, "hp_k": 2.7, "poise": 80,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
