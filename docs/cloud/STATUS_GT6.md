@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 19:54 UTC (running: 1223_194320_key-looks-b test_bout_and_guard, 1223_194320_key-looks-b test_valley_mounts; 39 suites waiting)
+Heartbeat: 2026-12-23 20:08 UTC (running: 1223_194855_weapons-slopesB4 test_border_walk, 1223_194320_key-looks-b test_z_belorgard_fit; 31 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
