@@ -3710,6 +3710,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.kin",
+   "match": "themes/*/towns/kin.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.matters",
    "match": "themes/*/towns/matters.json",
    "collections": [
