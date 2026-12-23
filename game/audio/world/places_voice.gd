@@ -15,7 +15,8 @@ extends Node
 ## listen to this, or say `strike()` when it makes its own.
 signal struck(dist_m: float, dir: Vector3)
 
-const THINK_S := 0.1
+const THINK_S := 0.2
+const STAY := 0.35                         # a loop that sounds stays until it is this part of the floor: no coming and going
 const LOOKS_S := 1.0                       # how often it looks for the world's other voices to take over from
 const MANIFEST := "res://audio/place_sounds.json"
 const CREATURES := "res://audio/creature_sounds.json"
@@ -155,11 +156,14 @@ func _consider(f: SoundFacts) -> void:
 	var under := rule.is_under(place)
 	var floor_ := float(rule.rule.get("floor", 0.03))
 	var rows: Array = []
+	var on: Dictionary = {}
+	for l: Loop in loops:
+		on[l.layer] = true
 	_wants.clear()
 	for key: String in _own:
 		var g := rule.layer_level(key, x, f.season, f.weather, under)
 		var whole := g * float((_own[key] as Array)[0])
-		if whole >= floor_:
+		if whole >= (floor_ * STAY if on.has(key) else floor_):
 			_wants[key] = g
 			rows.append([whole, key])
 	if rows.size() > loops.size():
@@ -175,7 +179,8 @@ func _consider(f: SoundFacts) -> void:
 			l.level_to = float(_wants.get(l.layer, l.level_to))
 	_collect()
 	for key: String in _wants:
-		_begin(key)
+		if not on.has(key) and _begin(key):
+			break                                         # one a turn: a decoder is made in the frame that begins it
 	_calls = rule.calls_now(place, x, f.season, f.weather)
 	_active["life"] = 0.0
 	_active["land"] = 0.0
@@ -256,18 +261,17 @@ func _collect() -> void:
 
 
 # ------------------------------------------------------------------------------------------------ the loops
-func _begin(key: String) -> void:
+func _begin(key: String) -> bool:
 	var free: Loop = null
 	for l: Loop in loops:
-		if l.layer == key:
-			return
-		if l.layer == "" and free == null:
+		if l.layer == "":
 			free = l
+			break
 	var row: PlacesRule.Row = rule.layers[key]
 	var path := _path(row.cue)
 	_ask(path)
 	if free == null or _streams.get(path) == null:
-		return
+		return false
 	free.layer = key
 	free.weight = 0.0
 	free.weight_to = float((_own[key] as Array)[0])
@@ -279,9 +283,9 @@ func _begin(key: String) -> void:
 	free.player.bus = IN_BUS if row.inside and not rule.is_under(place) else OUT_BUS
 	free.player.pitch_scale = free.pitch
 	free.player.volume_db = -80.0
-	_n += 1
-	free.player.play(s.get_length() * NatureDesign.h2(_n, 3, 5503))      # never two in step
+	free.player.play()                                    # from its quiet joint: to seek in it costs milliseconds; the lengths differ, so none keeps step
 	_tell(row.cue, free.player.bus)
+	return true
 
 
 func _slew(dt: float) -> void:

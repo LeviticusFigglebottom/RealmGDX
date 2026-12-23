@@ -145,9 +145,9 @@ func _mount(doc: Dictionary = {}) -> void:
 
 
 func _unmount() -> void:
-	ws.free()
-	ws.bridge.free()
-	ws.bank.free()
+	var rest: Array[Node] = [ws, ws.bridge, ws.bank]
+	for n: Node in rest:
+		n.free()
 
 
 ## Lets `s` seconds of the layer's time go by, and as many real frames as the threads need.
@@ -276,6 +276,7 @@ func _play() -> void:
 	f.rain = 0.0
 	f.wind = 0.2
 	f.season = "summer"
+	f.temp_c = 22.0
 	f.hour = 14.0
 	await _go(20.0)
 	await _ready_streams()
@@ -348,6 +349,8 @@ func _play() -> void:
 func _border(to: String) -> float:
 	var worst := 0.0
 	var was: Dictionary = {}
+	for l: Variant in layer.loops:
+		was[l.player.get_instance_id()] = db_to_linear(l.player.volume_db) if l.layer != "" else 0.0
 	ws.facts.biome = to
 	for i in 900:
 		layer.tick(1.0 / 60.0, ws.facts)

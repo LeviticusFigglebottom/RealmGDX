@@ -542,8 +542,8 @@ def moan(r, v):                                                    # wind in a s
 def murmur(r, v):                                                  # words, if one goes nearer
     n = int(2.4 * SR)
     y = L.whispers(8 * SR, r)[:, 0]
-    e = np.convolve(y ** 2, np.ones(n), "valid")
-    i = int(np.argmax(e))                                          # the stretch in which somebody speaks
+    c = np.cumsum(y ** 2)
+    i = int(np.argmax(c[n:] - c[:-n]))                             # the stretch in which somebody speaks
     return room(y[i:i + n] / np.max(np.abs(y)) * av._line(av.SWELL, np.linspace(0, 1, n)), r, 2.0, 0.5, 5000)
 
 

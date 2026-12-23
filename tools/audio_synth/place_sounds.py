@@ -1,7 +1,7 @@
 """Makes the sounds of the places (lane AU places): every loop of place_loops.py and every call of place_calls.py, their
 manifest game/audio/place_sounds.json, and nothing else.  python tools/audio_synth/place_sounds.py [name ...] [--jobs 2]
 
-A loop with next to nothing above 4 kHz is written at 22050 Hz, resampled in a circle so that it still closes. A loop's
+A sound with next to nothing above 9 kHz is written at 22050 Hz; a loop is resampled in a circle so that it still closes. A loop's
 file begins where the sound on both sides of the joint is alike (a loop may begin anywhere).
 """
 from __future__ import annotations
@@ -22,8 +22,8 @@ import place_loops
 ROOT = Path(__file__).resolve().parents[2]
 AUDIO = ROOT / "game" / "audio"
 MANIFEST = AUDIO / "place_sounds.json"
-SHORTER = 0.8                      # of the lengths in LOOPS: the size of the lane
-LOW_DB = -36.0                     # share of the energy above 4 kHz below which half the rate is enough
+SHORTER = 0.75                     # of the lengths in LOOPS: the size of the lane
+LOW_DB = -36.0                     # share of the energy above 9 kHz below which half the rate is enough
 PEAK_LOOP, PEAK_CALL = -6.0, -3.0
 DOC = ("The sounds of the places (lane AU places): wind, water, small life, weather, a town from afar, the air under ground (loops), and birds, "
        "beasts, thunder, what lands and dungeons do now and then (sfx). Made by tools/audio_synth/place_sounds.py. Kept beside sounds.json, as "
@@ -82,8 +82,7 @@ def make(cue: str) -> dict:
     if name in place_loops.LOOPS:
         x = make_loop(name)
         path = AUDIO / "amb" / f"{cue}.ogg"
-        b = k.bands(x)
-        if max(b["4k-9k"], b[">9k"]) < LOW_DB:
+        if k.bands(x)[">9k"] < LOW_DB:
             size = encode(signal.resample(x, x.shape[0] // 2, axis=0), path, k.SR // 2, 1.5)
         else:
             size = encode(x, path, k.SR, 0.0)
@@ -91,7 +90,10 @@ def make(cue: str) -> dict:
     else:
         base, v = name.rsplit("_", 1)
         x = make_call(base, int(v))
-        size = encode(np.mean(x, axis=1)[:, None], AUDIO / "sfx" / f"{cue}.ogg", k.SR, 0.0)
+        y = np.mean(x, axis=1)[:, None]
+        path = AUDIO / "sfx" / f"{cue}.ogg"
+        dull = k.bands(x)[">9k"] < LOW_DB
+        size = encode(signal.resample_poly(y, 1, 2, axis=0), path, k.SR // 2, 1.5) if dull else encode(y, path, k.SR, 0.0)
         row = {"name": cue, "kind": "sfx", "seconds": round(x.shape[0] / k.SR, 3), "prompt": place_calls.CALLS[base][3]}
     return row | {"category": "place", "covers": [], "ext": "ogg", "generator": "tools/audio_synth/place_sounds.py", "bytes": size}
 
