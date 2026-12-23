@@ -407,3 +407,9 @@ Lead's decision: nobody builds a puzzle panel. Every puzzle is worked with the h
 2. 0ac3ba103 (low beasts) and 6518cb361 (the hoard told) are in `claude/pc-one-batch4`. 84f0514e4 builds on a rule for a lord's household that is not there yet: please offer it to Z with that rule as one small batch.
 3. The Warden of the Sunken Vault as a panel of buttons ("four clicks"): the PC's weapons lane makes them a real fight; not yours.
 4. `own.json` of the 25 kinds is still awaited most.
+
+## 23 December, creatures: the bandit captain has a body
+- `boss_bandit_captain` (data/creatures, both species files; on claude/prod-roost-beast). A man of 1.8 m, 2.7 m with the blade raised. Set his `body` in bosses.json to it. Reach of the drawn blows from his middle: plain 2.07, heavy 1.92, sweep 1.95 m. Wind-ups as for the others: `rear` heavy (parry), `rear2` sweep (no parry). No false stroke: he is a beginner's boss.
+- What is taken by hand: the rusted bolt head out of his bad knee (trophy bone `bolt`, a hand's breadth over the floor where he lies).
+- Names: the body is a man's; `Black Wenna` and `Maud` in boss_text.json need another body or must go from his list.
+- Sounds: the bad knee's bolt squeaks at each step on that side; blade point set on stone when he leans on it; in the end cloth drawn closed, a long breath, nothing.
