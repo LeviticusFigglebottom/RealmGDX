@@ -1,0 +1,1 @@
+{"req": "1223_180636_creatures", "name": "test_ws8b_species_hooks.on_999af14f", "wt": "/home/user/w/roost2", "cmd": "exec $G --headless --path game --script res://world/dungeons/tests/test_ws8b_species_hooks.gd", "guard": 1500, "mem": 2.7}

@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""set queued jobs' mem from the measured peaks (max over all RES of today plus 0.4)"""
+import glob,json,re
+pk={}
+for f in glob.glob('/home/user/w/hub/docs/cloud/gate/RES_*.md'):
+    t=open(f,errors='replace').read()
+    if 'peak GB' not in t: continue
+    for m in re.finditer(r'^\| ([\w.-]+)[^|]*\| [^|]*\| (\d+) \| ([\d.]+) \|',t,re.M): pk[m[1]]=max(pk.get(m[1],0),float(m[3]))
+for f in glob.glob('/home/user/w/res/*/*.json'):
+    d=json.load(open(f)); n=d['name'].split('.')[0]; pk[n]=max(pk.get(n,0),d['peak'] if d['peak']!='-' else 0)
+c=0
+for f in glob.glob('/home/user/w/q/*.json'):
+    try: d=json.load(open(f))
+    except Exception: continue
+    n=d['name'].split('.')[0]
+    if n in pk and pk[n]<12 and not d.get('alone'):
+        d['mem']=round(pk[n]+.4,1); c+=1
+        import os
+        if os.path.exists(f): json.dump(d,open(f+'.t','w')); os.replace(f+'.t',f)
+print(len(pk),'peaks,',c,'jobs set')

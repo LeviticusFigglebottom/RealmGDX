@@ -1,0 +1,1 @@
+{"req": "1223_155637_one-playtest3_b", "name": "test_town_sizes.on_5ab9c11b", "wt": "/home/user/w/land", "cmd": "exec $G --headless --path game --script res://world/townlife/tests/test_town_sizes.gd", "guard": 1800, "mem": 3.3}

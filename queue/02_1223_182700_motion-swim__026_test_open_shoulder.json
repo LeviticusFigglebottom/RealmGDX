@@ -1,0 +1,1 @@
+{"req": "1223_182700_motion-swim", "name": "test_open_shoulder", "wt": "/home/user/w/swim", "cmd": "exec $G --headless --path game --script res://actors/player/tests/test_open_shoulder.gd", "guard": 1500, "mem": 3.3}

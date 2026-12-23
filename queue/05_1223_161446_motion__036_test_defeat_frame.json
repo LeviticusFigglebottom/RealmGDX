@@ -1,0 +1,1 @@
+{"req": "1223_161446_motion", "name": "test_defeat_frame.on_78f6c796", "wt": "/home/user/w/swim", "cmd": "exec $G --headless --path game --script res://tests/life/test_defeat_frame.gd", "guard": 1500, "mem": 3.3}

@@ -1,0 +1,1 @@
+{"req": "1223_182700_motion-swim", "name": "test_n_water_e2e", "wt": "/home/user/w/swim", "cmd": "exec $G --headless --path game --script res://scenes/valley/n/tests/test_n_water_e2e.gd", "guard": 1500, "mem": 3.9}

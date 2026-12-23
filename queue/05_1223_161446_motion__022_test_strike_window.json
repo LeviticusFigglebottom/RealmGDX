@@ -1,0 +1,1 @@
+{"req": "1223_161446_motion", "name": "test_strike_window.on_78f6c796", "wt": "/home/user/w/swim", "cmd": "exec $G --headless --path game --script res://combat/feel/tests/test_strike_window.gd", "guard": 2700, "mem": 3.6}

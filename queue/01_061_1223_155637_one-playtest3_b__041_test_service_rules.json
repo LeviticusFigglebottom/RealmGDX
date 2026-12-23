@@ -1,0 +1,1 @@
+{"req": "1223_155637_one-playtest3_b", "name": "test_service_rules.on_5ab9c11b", "wt": "/home/user/w/land", "cmd": "exec $G --headless --path game --script res://tests/war/test_service_rules.gd", "guard": 1800, "mem": 3.3}

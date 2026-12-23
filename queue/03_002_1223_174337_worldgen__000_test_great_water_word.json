@@ -1,0 +1,1 @@
+{"req": "1223_174337_worldgen", "name": "test_great_water_word", "wt": "/home/user/w/water", "cmd": "exec $G --headless --path game --script res://tests/saves/test_great_water_word.gd", "guard": 1500, "mem": 3.3}

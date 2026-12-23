@@ -1,0 +1,1 @@
+{"req": "1223_163937_motion", "name": "test_n_water_rules.on_78f6c796", "wt": "/home/user/w/swim", "cmd": "exec $G --headless --path game --script res://scenes/valley/n/tests/test_n_water_rules.gd", "guard": 1500, "mem": 3.5}

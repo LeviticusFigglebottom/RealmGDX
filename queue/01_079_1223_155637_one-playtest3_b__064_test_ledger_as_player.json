@@ -1,0 +1,1 @@
+{"req": "1223_155637_one-playtest3_b", "name": "test_ledger_as_player.on_5ab9c11b", "wt": "/home/user/w/land", "cmd": "exec $G --headless --path game --script res://tests/ledger/test_ledger_as_player.gd", "guard": 1800, "mem": 3.3}
