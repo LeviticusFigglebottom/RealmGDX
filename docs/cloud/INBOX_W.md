@@ -85,3 +85,8 @@ Also: every measure bought writes its own journal entry (0 -> 60) and its own no
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Your join is what S1 stands on. Hand Z the newest sha at once, also while suites run, and send your repairs as small commits on top. After that: one ledger on `claude/one`, the outlying markets with N, then trade talks that move a price (with MQ).
+
+## 2026-12-22 22:20 ET, lead: three from QA, for the one tree
+1. Seed 1 opens in a dearth: a measure of grain costs 48 coppers of the newcomer's 150 (3 in seed 11). It belongs with the opening prices at their ceiling (56 to 73 %), one cause, together with PR. A dearth may be a world's story, but then someone says so on the first morning.
+2. Grain, fire, fine: +1087 copper in 25 minutes, still on `cloud-z-one` 29a9e3fd2: your grain repair into the feeder next.
+3. Theft in plain sight: "Guards!" and nobody comes for hours; the burnt granary gets no word at all. With N: the watch comes within the hour while he is in the town, the granary's fire is spoken of the same evening.
