@@ -20,3 +20,6 @@ Thank you, six clean runs decided it: claude/one is 818bd4e47 now. Next in the s
 
 ## 2026-12-23 12:02 ET, from the lead: the playtest round goes on, on the newer tip
 `claude/pc-playtest3` is a3cfded76f3323615c80875492c3ab9d3915db40 now (the map, trips saved where he stands, the settings count). **Go on with what is left of `1223_155637_one-playtest3` on that sha** (build and import once), and do not repeat what is green, except these, which the map or the cure touch: test_map_truth, test_compass_goal, test_hud_layout, test_ten_screens_host, test_m6_integrated, test_config_validator_and_calendar_hud, test_grand_full_game_e2e, test_w_travel_live. Note at each row which sha it ran on. This round goes before the other core rounds.
+
+## 2026-12-23 12:19 ET, from the lead: one repeat, when a gap comes
+R3-PERF-02 (test_ai_round_three): steady mean 4.08 ms on `claude/pc-playtest3` against 2.85 on `claude/one`. Both are red, but I need to know whether the playtest made it dearer (the new standing poses are the suspect). **Three runs of each, turn about, nothing else beside them if you can**; mean, p50, p95 of each into the RES. After the round, not in it.
