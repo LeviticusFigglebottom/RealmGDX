@@ -1569,6 +1569,11 @@ func _spawn_local_player() -> void:
 	_ensure_gear()
 	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
+	# cloud SK magic: a new body counts its swings from one. The numbers kept from the body before a load would read its
+	# first shot or spell as one already loosed, and swallow it (test_sk_magic_core MC7b).
+	_last_swing_id_resolved = -1
+	_staff_blow_id = -1
+	_cast_press_id = -1
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
 	player_actor.downed.connect(func(info: Dictionary) -> void: _down_info = info)   # cloud T config: who downed him
@@ -1863,6 +1868,8 @@ func _process(dt: float) -> void:
 	ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
+	else:
+		ValleyMagicLife.of(self).on_valley_tick(self, dt)  # cloud SK magic: spells on bodies run on underground too
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
@@ -4245,10 +4252,10 @@ func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3)
 		AudioServer.set_bus_mute(0, true)
 
 
-## A composed spell leaves a player's hand (ValleySpellCaster.form_cast). Runes and wards on a matter site are drawn from
+## A composed spell leaves a player's hand (ValleySpellCaster.form_cast). Runes and wards are drawn from
 ## the bridge's own records instead (sync_standing), so they are what a loaded game shows too.
 func _on_form_cast(_ps: int, school: String, form: String, origin: Vector3, point: Vector3, res: Dictionary) -> void:
-	if form in ["rune", "ward"] and bool(res.get("matter", false)):
+	if form in ["rune", "ward"] and bool(res.get("ok", false)):   # cloud SK magic: on open ground too (SpellField keeps them)
 		_form_sync_t = 0.0
 		return
 	var who: Node3D = player_actor if form == "aura" and _ps == local_slot else null
@@ -4263,6 +4270,7 @@ func _sync_form_vfx(dt: float) -> void:
 	var xf := {}
 	for s: ValleyMatterSite in _spells.sites:
 		xf[s.site_id] = s.xf
+	xf[ValleyM9SpellBridge.WORLD_SITE] = Transform3D.IDENTITY   # cloud SK magic
 	spell_form_vfx().sync_standing(_spells.m9_bridge, xf)
 
 
@@ -4291,6 +4299,10 @@ func action_cast_composed(index: int = -1) -> Dictionary:
 			from = _ground_under(feet)
 		"aura": to = feet
 	var res := sp.cast_composed(local_slot, from, to, recipe)
+	_set_staff_rig_charge(0.0)
+	_staff_charge_t = 0.0
+	if bool(res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, recipe, from, to, res)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	return res
@@ -4427,6 +4439,9 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 		if player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
 		return {"ok": false, "why": "no staff in hand"}
+	var readied := _valley_spells().spell_of(local_slot)
+	if readied.has("composed"):                # cloud SK magic: a spell out of his own book, in its own shape
+		return action_cast_composed(int(readied.composed))
 	if spell_touch_wanted():
 		return action_cast_spell_touch()
 	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
@@ -4465,6 +4480,7 @@ func action_cast_spell_touch() -> Dictionary:
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if bool(res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, ValleyMagicLife.plain_recipe(String(res.get("school", "heat")), "touch"), from, at, res)
 		# Seen and heard where it touches, also on bare stone that does not burn.
 		var el := String(res.get("element", "fire"))
 		spell_form_vfx().play(el, "touch", from, at, {quiet = true})
@@ -4521,6 +4537,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	if bool(spell_res.get("ok", false)):
+		ValleyMagicLife.left_hand(self, local_slot, ValleyMagicLife.plain_recipe(String(spell_res.get("school", element)), "bolt"),
+			shot["muzzle"], shot["aim_point"], spell_res)
 		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true})
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
@@ -4569,6 +4587,8 @@ func _set_staff_rig_charge(amount: float) -> void:
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.register_projectile_hit(hit_info)
+	if String(hit_info.get("variant", "")) == "spell_bolt":
+		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 
 
 func _tick_live_combat(dt: float) -> void:
@@ -4837,14 +4857,21 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
-	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy":
+	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
+	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
+	var sk_src := String(hit_info.get("source", "melee"))
+	if sk_src == SpellField.SRC_TICK:
+		_deeds_presenter().on_combat_hit(hit_info)
+		_hud_last_sig = ""
+		return
+	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy" and sk_src != SpellField.SRC_SPREAD:
 		valley_gear.on_blow_landed()
 	_deeds_presenter().on_combat_hit(hit_info)
 	if combat_feel != null:
 		# P3: a melee blow's feel is applied by action_perform_melee_swing (it knows the swing); an arrow's or a
 		# bolt's here. Either way the HUD line is the hooks' word, not a number.
 		if String(hit_info.get("source", "melee")) != "melee":
-			combat_feel.on_player_hit(hit_info, {"archetype": "spell_staff" if String(hit_info.get("source", "")) == "spell_bolt" else "recurve_bow",
+			combat_feel.on_player_hit(hit_info, {"archetype": "spell_staff" if sk_src in ["spell_bolt", SpellField.SRC_SPREAD] else "recurve_bow",
 				"dir": hit_info.get("hit_dir", Vector3.FORWARD)})
 		_hud_last_sig = ""
 		return

@@ -1,0 +1,163 @@
+extends RefCounted
+## Cloud SK magic: the player's own way into magic for the live tests (never run alone): New Journey by its buttons with
+## the creator's "hybrid" discipline (a sword and a staff), keys through Input.parse_input_event, card buttons pressed.
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+
+
+static func frames(tree: SceneTree, n: int) -> void:
+	for _i in n:
+		await tree.process_frame
+
+
+## Title -> New Journey by the buttons (audit 1 rule 1): New Journey, seed 11, "The Open World", the wizard's Next
+## until the creator opens ("Who You Are"), its Next to the discipline page, the "hybrid" discipline's card (a sword
+## and a staff: the default blade start carries no staff), Next to the end, which begins the journey.
+static func begin(tree: SceneTree, tag: String, discipline := "hybrid") -> Dictionary:
+	var tmp := OS.get_user_data_dir().path_join("life_tmp_" + tag)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag)
+	await frames(tree, 4)
+	var menu := launcher.menu_node
+	var fail := func(why: String) -> Dictionary: return {"ok": false, "launcher": launcher, "error": why}
+	var ng := menu.find_child("NewGameButton", true, false) as Button
+	if ng == null:
+		return fail.call("no New Journey button")
+	ng.pressed.emit()
+	await frames(tree, 3)
+	var spin := menu.find_child("SeedSpin", true, false)
+	if spin is SpinBox:
+		(spin as SpinBox).value = 11
+	await frames(tree, 2)
+	var eb := menu.find_child("Experience_sandbox", true, false) as Button
+	if eb == null:
+		return fail.call("no experience button")
+	eb.pressed.emit()
+	await frames(tree, 2)
+	var cv: CharacterCreator = null
+	for _i in 6:
+		cv = menu.find_child("CharacterCreatorView", true, false) as CharacterCreator
+		if cv != null and cv.visible:
+			break
+		var nx := menu.find_child("WizardNextButton", true, false) as Button
+		if nx == null:
+			return fail.call("no wizard Next")
+		nx.pressed.emit()
+		await frames(tree, 6)
+	if cv == null or not cv.visible:
+		return fail.call("the creator did not open")
+	var cnext := cv.find_child("CreatorNextButton", true, false) as Button
+	for _i in 12:
+		if cv.page == "discipline":
+			break
+		cnext.pressed.emit()
+		await frames(tree, 3)
+	var card := cv.find_child("Discipline_" + discipline, true, false)
+	var pick := card.find_child("Choose", true, false) as Button if card != null else null
+	if pick == null:
+		return fail.call("no such card on page %s" % cv.page)
+	pick.pressed.emit()
+	await frames(tree, 3)
+	for _i in 4:
+		if launcher.active_world != null:
+			break
+		cnext = cv.find_child("CreatorNextButton", true, false) as Button
+		cnext.pressed.emit()
+		await frames(tree, 6)
+	for _i in 30:
+		await tree.physics_frame
+	var v := launcher.active_world as LivingValley
+	if v == null or v.session == null:
+		return {"ok": false, "launcher": launcher, "v": v, "error": "no valley (page %s)" % cv.page}
+	return {"ok": true, "launcher": launcher, "v": v, "tmp": tmp}
+
+
+## A key, as the player presses it.
+static func press(tree: SceneTree, action: StringName, hold := 2) -> void:
+	Input.parse_input_event(LJ.action_event(action, true))
+	await frames(tree, hold)
+	Input.parse_input_event(LJ.action_event(action, false))
+	await frames(tree, 2)
+
+
+## The staff to hand by its quick key. True when it is there.
+static func staff(tree: SceneTree, v: LivingValley) -> bool:
+	if v._active_archetype() == "spell_staff":
+		return true
+	var g: PlayerGear = v.valley_gear.gear
+	for c in range(1, 8):
+		var it := g.item(int(g.quick(c).get("item_id", 0)))
+		if it != null and GearCatalog.is_focus(it):
+			await press(tree, QuickBar.action_of(c))
+			await frames(tree, 10)
+			break
+	return v._active_archetype() == "spell_staff"
+
+
+## Readies a spell by its name with the spell key alone.
+static func ready(tree: SceneTree, v: LivingValley, spell_name: String) -> bool:
+	var sp := v._valley_spells()
+	for _i in sp.spells_of(v.local_slot).size() + 1:
+		if String(sp.spell_of(v.local_slot).name) == spell_name:
+			return true
+		await press(tree, &"spell_radial")
+		await frames(tree, 3)
+	return false
+
+
+## Looks at a point in the world, from the camera the player has.
+static func look(tree: SceneTree, v: LivingValley, at: Vector3) -> void:
+	LJ.face(v, at)
+	await frames(tree, 3)
+	for _i in 4:
+		var cam := v.player_ctrl.cam
+		var d := at - cam.global_position
+		v.player_ctrl.cam_yaw = atan2(d.x, d.z) + PI
+		v.player_ctrl.cam_pitch = atan2(d.y, Vector2(d.x, d.z).length())
+		await frames(tree, 3)
+
+
+## One press of the cast key; the caster's report of that cast ({} when none came).
+static func cast(tree: SceneTree, v: LivingValley, wait_ms := 20000) -> Dictionary:
+	var got: Array[Dictionary] = []
+	var hear := func(_ps: int, r: Dictionary) -> void: got.append(r)
+	v._valley_spells().cast_submitted.connect(hear)
+	await press(tree, &"cast_bolt")
+	var t_end := Time.get_ticks_msec() + wait_ms
+	while got.is_empty() and Time.get_ticks_msec() < t_end:
+		await tree.process_frame
+	v._valley_spells().cast_submitted.disconnect(hear)
+	await frames(tree, 20)
+	return got[0] if not got.is_empty() else {}
+
+
+## Walks to one of the places of magic and presses the interact key. True when its card is open.
+static func open_place(tree: SceneTree, v: LivingValley, place: String) -> bool:
+	var ml := ValleyMagicLife.of(v)
+	var at: Vector3 = ml.places(v).get(place, Vector3.INF)
+	if at == Vector3.INF:
+		return false
+	await LJ.walk_to(tree, v, at, 0.9)
+	LJ.face(v, at)
+	await tree.physics_frame
+	await frames(tree, 3)
+	await press(tree, &"interact")
+	return ml.card() != null
+
+
+## Clicks a card's button by its choice id. False when it is not there or shut.
+static func click(tree: SceneTree, v: LivingValley, id: String) -> bool:
+	var ml := ValleyMagicLife.of(v)
+	var c := ml.card()
+	if c == null:
+		return false
+	for i in 24:
+		var b := c.choice_button_at(i)
+		if b != null and String(b.get_meta(&"choice_id", "")) == id:
+			if b.disabled:
+				return false
+			b.pressed.emit()
+			await frames(tree, 3)
+			return true
+	return false

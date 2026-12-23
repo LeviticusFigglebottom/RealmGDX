@@ -1448,6 +1448,11 @@
   {
    "id": "names.canon",
    "match": "names/canon.json",
+    "collections": []
+   },
+   {
+   "id": "magic.walked",
+   "match": "magic/walked.json",
    "collections": []
   },
   {
@@ -2532,6 +2537,11 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "themes.magic.walked",
+   "match": "themes/*/magic/walked.json",
+   "collections": []
   },
   {
    "id": "themes.magic.tomes",
@@ -3668,6 +3678,11 @@
   {
    "id": "dungeons.db.bosses",
    "match": "dungeons/db/bosses.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.boss_casts",
+   "match": "dungeons/db/boss_casts.json",
    "collections": []
   },
   {

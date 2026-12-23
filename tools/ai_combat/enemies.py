@@ -23,6 +23,7 @@ GROUP = ROOT / "data/combat/group_fights.json"
 BEHAVIOURS = ROOT / "data/monsters/behaviours.json"
 ARCHETYPES = ROOT / "data/monsters/archetypes.json"
 VALLEY = ROOT / "game/scenes/valley/valley_combat_encounters.gd"
+ROAD = ROOT / "data/surfacing/wild_encounters.json"
 TOKENS = {"melee", "ranged", "lunge"}
 ENCOUNTERS = {
     "bandit_camp": ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"],
@@ -103,6 +104,10 @@ def read_code(path: Path = VALLEY) -> dict:
                     if n is not None:
                         vals[k] = n
             out[wid] = vals
+    # Those met only on the road have their numbers in the encounters' fighter_kits.
+    for kid, kit in json.loads(ROAD.read_text())["fighter_kits"].items():
+        if isinstance(kit, dict) and kid not in out:
+            out[kid] = {k: float(v) for k, v in kit.items() if k in CODE_KEYS}
     homes = {}
     for var in ("bc_c", "wp_c"):
         h = re.search(rf"var {var} := Vector3\(([-\d.]+),.*?,\s*([-\d.]+)\)\n", text)

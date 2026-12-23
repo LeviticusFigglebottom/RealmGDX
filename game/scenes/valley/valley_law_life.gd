@@ -263,6 +263,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
+	MagicLaw.on_court_card(lv, slot, facts, choices)   # cloud SK magic: the casting licence
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "Belorgard's court", "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
@@ -342,6 +343,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				_say(lv, "An hour passes. %s left." % _hours(lw.minutes_left(slot)))
 			_check_release(lv, id == "wait_out")      # sat out: the sentence is over (no stale "hours left")
 		"court":
+			if id == "buy_licence":        # cloud SK magic
+				_say(lv, String(MagicLaw.buy_licence(lv, slot)["line"]))
+				return
 			if id == "pay_posted":
 				var pl := String(lw.pay_posted(slot).get("line", ""))
 				_say(lv, pl)

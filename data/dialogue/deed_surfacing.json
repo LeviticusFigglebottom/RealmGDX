@@ -408,6 +408,17 @@
           "timid": -15,
           "bold": 5
         },
+        "subkind_override": {
+          "casting.forbidden": {
+            "base": -30,
+            "poles": {
+              "pious": -20,
+              "loyal": -15,
+              "timid": -25,
+              "bold": 5
+            }
+          }
+        },
         "law_scaled": true,
         "note": "J *= -npc_penalty[class] of the local regime (magic/legality.json; 1 if absent). Free regime + benign cast = no deed."
       },

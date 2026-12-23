@@ -1,0 +1,133 @@
+{
+ "format": "realm-theme-magic/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "What the walked valley says about learning and writing spells (data/magic/walked.json).",
+ "coin": "coppers",
+ "foes": {
+  "tell": {
+   "heat": "{name} breathes on a coal that is not there, and it brightens.",
+   "cold": "{name} draws the warmth out of the air into one open hand: step out of its line!",
+   "charge": "The hair stands on your arms. {name} has raised a hand."
+  },
+  "broken": "The blow scatters what {name} was gathering.",
+  "turned": "Your ward takes it."
+ },
+ "places": {
+  "table": {
+   "prompt": "Sit at the wise-woman's writing table",
+   "title": "The Writing Table",
+   "subtitle": "By the wise-woman's bench",
+   "body": "Ink, a goose quill and a stack of scraped vellum. She lets anyone with a staff and a clean pair of hands copy from her pages."
+  },
+  "shrine": {
+   "vigil": "Keep a vigil for {name}",
+   "title": "A Vigil"
+  },
+  "alley": {
+   "prompt": "Look at the stained pages",
+   "title": "Stained Pages",
+   "subtitle": "Behind the Sunken Flagon",
+   "body": "A bundle of pages tied with gut, soft at the edges and smelling of wet leaves. Nobody will say whose they were. The town hangs charms against what is in them."
+  }
+ },
+ "learn": {
+  "schools": "Learn {name}",
+  "forms": "Copy the {name}"
+ },
+ "effects": {
+  "heat": "It burns on after it lands. A wet foe will not catch.",
+  "cold": "It slows. A wet foe freezes where he stands.",
+  "charge": "It leaps to whoever stands near, and further if they are wet.",
+  "water": "It soaks and shoves, and puts fires out.",
+  "earth": "It knocks a foe off balance. Raised as a wall it stops arrows and feet.",
+  "rot": "It eats armour and weakens the arm. It takes its share from you as well.",
+  "sanctity": "The dead fear it and stay down. It mends the living. Afterwards your will is slow to return."
+ },
+ "forms": {
+  "touch": "One foe, at arm's length.",
+  "bolt": "One foe, far off.",
+  "cone": "Everyone close in front of you.",
+  "wave": "A line along the ground.",
+  "rune": "A trap that waits for the next foot.",
+  "ward": "A wall that stands for a minute.",
+  "aura": "About you, for a few breaths."
+ },
+ "statuses": {
+  "burning": "Alight",
+  "chilled": "Chilled",
+  "frozen": "Frozen fast",
+  "wet": "Soaked",
+  "off_balance": "Off balance",
+  "rotted": "Armour eaten",
+  "awed": "Recoils"
+ },
+ "stilled": "The bones lie quiet. This one will not rise again.",
+ "staff": "Buy a plain ash staff",
+ "staff_hint": "Without a staff no spell leaves the hand. {price} {coin}.",
+ "staff_bought": "The staff is yours. Take it up from your quick bar and cast with [@cast_bolt].",
+ "hint": "The wise-woman by the north-west cottage lets staff-bearers copy from her pages.",
+ "plain": "Leave it plain",
+ "write": "Write a new spell",
+ "strike_out": "Strike out {name}",
+ "strike_menu": "Strike out a spell",
+ "back": "Back",
+ "learned": "You know {name} now.",
+ "written": "{name} is written. Ready it with [@spell_radial].",
+ "struck": "{name} is struck out.",
+ "know": "What you know",
+ "book": "Your book",
+ "book_empty": "nothing written yet",
+ "purse": "Your purse",
+ "cost": "{price} {coin}, {time}",
+ "law": {
+  "ask": "Read the town's rule on magic",
+  "title": "The Town's Rule on Magic",
+  "subtitle": "A sheet nailed over the table",
+  "body": "It holds inside the town, before anyone's eyes. The training yard is open ground for practice, though nothing banned may be cast even there. Nobody blames a spell thrown at a foe who is on you. The assize sells the licence.",
+  "held": {
+   "free": "free to all",
+   "licensed": "by licence, wherever it can hurt someone",
+   "feared": "feared, and a crime wherever it can hurt someone",
+   "banned": "banned, and a crime in any shape"
+  },
+  "short": {
+   "free": "Nothing here is forbidden.",
+   "licensed": "By licence: {names}.",
+   "feared": "Feared: {names}.",
+   "banned": "Banned: {names}."
+  },
+  "licence": "Casting licence",
+  "none": "you hold none",
+  "runs": "runs {days} more days",
+  "runs_last": "runs out within the day",
+  "buy": "Buy a casting licence ({price} {coin})",
+  "buy_hint": "The clerk writes your name in the roll for {days} days. The watch leaves a licensed hand alone.",
+  "bought": "The clerk stamps your licence. It runs {days} days.",
+  "refuse_charge": "Not while a charge stands against you.",
+  "refuse_broke": "It costs {price} {coin}.",
+  "warned": "{name}: \"You need a licence to cast that in town. The assize sells them. Next time I call the watch.\"",
+  "charged": "{name} saw you cast without a licence and calls for the watch.",
+  "cried": "{name}: \"{cry}\"",
+  "unknown_face": "{name} saw the spell, but not whose hand it left.",
+  "cries": ["{school}! In the open street! Watch!", "Keep off! That's forbidden work! Watch, here!", "Don't let it touch me! Somebody fetch the watch!"],
+  "crime": {
+   "unlicensed": "casting without a licence",
+   "forbidden": "forbidden magic"
+  }
+ },
+ "refuse": {
+  "level": "You need more practice first: {skill} {level}.",
+  "no_room": "You cannot carry it.",
+  "broke": "You need {price} {coin}.",
+  "known": "You know this already.",
+  "book_full": "Your book holds {max} spells. Strike one out first.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
+  "rot_today": "Your hands still smell of rot. Come back tomorrow.",
+  "not_here": "You cannot learn that here.",
+  "unknown_school": "You have not learned that school.",
+  "unknown_form": "You have not learned that shape.",
+  "flourish": "Flourishes come with practice: {level}.",
+  "needs_table": "Spells are written at a writing table. There is one by the wise-woman's bench."
+ }
+}

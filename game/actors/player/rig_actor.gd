@@ -163,6 +163,9 @@ var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
 ## receive_hit asks it instead of the stance window below. Unset (NPC duels, rig tests): CombatRules.parry_window.
 var parry_judge: Callable = Callable()
+## cloud SK magic: Callable(info) -> what is left of a blow or an arrow once a ward has had it (SpellField). A hit whose
+## sender has already asked the ward says so with `warded` = true.
+var ward_judge: Callable = Callable()
 ## A host that resolves this body's melee blows itself (the valley's hero, P3 combat-feel MeleeContact): called on every
 ## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
 ## so the blow is decided when the blade gets there and the hit-stop holds that pose. Unset: nothing.
@@ -1616,6 +1619,10 @@ func receive_hit(info: Dictionary) -> StringName:
 		return &"dead"
 	if fsm.invulnerable():
 		return &"dodged"
+	if ward_judge.is_valid() and not bool(info.get("warded", false)) and info.kind in [&"swing", &"shove", &"arrow"]:
+		info.damage = float(ward_judge.call(info))   # cloud SK magic
+		if float(info.damage) <= 0.0:
+			return &"blocked"
 	last_hit = info
 	var push: Vector3 = info.push
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z

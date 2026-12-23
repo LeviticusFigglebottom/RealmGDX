@@ -840,6 +840,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		if can_reveal and bool((c.get("effect", {}) as Dictionary).get("reveal", false)):
 			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
+	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
+		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 
@@ -899,7 +901,9 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var type := String(_open.get("type", ""))
 	var id := String(_open.get("id", ""))
 	var res: Dictionary
-	if type == "place":
+	if choice_id.begins_with(ValleyMagicLife.VIGIL):       # cloud SK magic
+		res = ValleyMagicLife.keep_vigil(lv, choice_id)
+	elif type == "place":
 		res = _place_choice(lv, id, choice_id)
 	elif type == "ground":
 		res = _ground_choice(lv, id, choice_id)

@@ -1299,7 +1299,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var kind := String(target["kind"])
 	var raw_dmg := maxf(1.0, float(params.get("raw_damage", 18.0)))
 	var ap := clampf(float(params.get("armor_pierce", 0.10)), 0.0, 0.90)
-	var armor_dr := clampf(float(target.get("armor_dr", 0.0)), 0.0, 0.85)
+	var armor_dr := clampf(float(target.get("armor_dr", 0.0)) - float(target.get("sf_bare", 0.0)), 0.0, 0.85)   # cloud SK magic: eaten armour
 	var poise_dmg := float(params.get("poise_damage", 16.0))
 	var guard_break := bool(params.get("guard_break", false))
 	var is_hs := bool(params.get("is_headshot", false))
@@ -1403,6 +1403,9 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			target["poise"] = float(target["max_poise"])
 			var pb_s := float(CombatImpactFeel.stagger_rule().get("poise_break_s", 0.95))
 			_stagger_target(target, (maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s) + sk_stagger)
+			staggered = true
+		if FoeCaster.hit(target, final_dmg, staggered) and not staggered:   # cloud SK magic: a real blow breaks his spell and opens him
+			_stagger_target(target, FoeCaster.of(target).open_s() + sk_stagger)
 			staggered = true
 
 		# Ser Aldric friendly spar yield at <= 15% HP (NEVER fatal!)
@@ -1894,6 +1897,15 @@ func nudge_target(id: String, delta: Vector3) -> void:
 		actor.global_position = p
 
 
+## cloud SK magic: a spell stops this body for `seconds` (frozen fast). False when it is not one that can be stopped.
+func spell_stagger(id: String, seconds: float) -> bool:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or String(t.get("kind", "")) in ["dummy", "stag"]:
+		return false
+	_stagger_target(t, seconds)
+	return true
+
+
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
@@ -1997,7 +2009,9 @@ func tick_encounters(
 			var proj := _live_arrow(arec)
 			if proj == null or proj.state == RangedArrowProjectile.State.EXPIRED:
 				continue
-			if proj.is_flying():
+			if arec.has("spell"):
+				FoeCaster.step_bolt(self, arec, proj, safe_dt, space, rows)   # cloud SK magic: a foe's spell
+			elif proj.is_flying():
 				proj.step_ballistic(safe_dt, space)
 				var ppos := proj.global_position if proj.is_inside_tree() else proj.position
 				for row: Dictionary in rows:
@@ -2186,7 +2200,7 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 	var spec := {
 		"id": aid,
 		"windup_s": float(f["windup_sec"]), "active_s": float(f["active_sec"]), "recover_s": float(f["recover_sec"]),
-		"damage": float(f["attack_damage"]), "poise": float(f["attack_poise"]),
+		"damage": float(f["attack_damage"]) * float(f.get("sf_deal", 1.0)), "poise": float(f["attack_poise"]),   # sf_deal: cloud SK magic
 		"guard_break": bool(f.get("guard_break", false)),
 		"dir": "right", "heavy": false, "kind": &"swing", "seg": &"", "ranged": false,
 	}
@@ -2207,6 +2221,9 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 			spec["kind"] = &"shove"
 		"bow_loose":
 			spec["ranged"] = true
+		"cast":                                      # cloud SK magic: a spell (FoeCaster), no swing of the staff
+			spec["ranged"] = true
+			spec["dir"] = "thrust"
 	return spec
 
 
@@ -2315,6 +2332,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var actor := f.get("actor", null) as EncounterActor
 	if actor == null or not is_instance_valid(actor):
 		return
+	if f.has("caster"):
+		FoeCaster.of(f).tick(self, f, dt)            # cloud SK magic: his Will, and the light at his hand
 	if f.has("side") and battle_rows_fn.is_valid():
 		rows = battle_rows_fn.call(f, rows)          # a battle soldier: its side's foes (lane M instanced battle)
 	var id := String(f["id"])
@@ -2436,6 +2455,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					left = true
 			if left:
 				pass
+			elif f.has("caster"):
+				var went := FoeCaster.of(f).drive(self, f, dt, row, dir_p, dist, pool)   # cloud SK magic
+				pos = went[0]
+				move_speed_actual = went[1]
+				closing = went[2]
 			elif is_ranged:
 				var keep: Array = beh.get("keep_m", [10.0, 22.0]) as Array
 				var kick_m := float(beh.get("kick_within_m", 2.5))
@@ -2557,6 +2581,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
+	if f.has("sf_pace"):
+		pos = (f["pos"] as Vector3).lerp(pos, float(f["sf_pace"]))   # cloud SK magic: a slowed body
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
 
@@ -2606,7 +2632,9 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 			min_windup_played_s = minf(min_windup_played_s, actor.last_windup_s)
 			if ranged:
 				var row := _row_for_slot(int(f.get("target_slot", -1)))
-				if not row.is_empty():
+				if f.has("caster"):
+					FoeCaster.of(f).loose(self, f, row)      # cloud SK magic
+				elif not row.is_empty():
 					_fire_marksman_arrow(f, row["pos"] as Vector3)
 				f["attack_connected"] = true
 				f["shots"] = int(f["shots"]) + 1
@@ -2900,6 +2928,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
 	pos = WalkRound.of(w).next(w["pos"], pos, dt)
+	if w.has("sf_pace"):
+		pos = (w["pos"] as Vector3).lerp(pos, float(w["sf_pace"]))   # cloud SK magic: a slowed body
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
@@ -2995,7 +3025,7 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		aim_vel,
 		"arrow",
 		"steel",
-		float(f.get("attack_damage", 16.0)),
+		float(f.get("attack_damage", 16.0)) * float(f.get("sf_deal", 1.0)),   # cloud SK magic: a weakened arm
 		0.15,
 		9000 + _fighters.find(f)
 	)
