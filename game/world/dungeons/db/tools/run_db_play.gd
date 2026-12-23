@@ -19,6 +19,7 @@ var sd: ValleySiteDungeons
 var slot := 1
 var frames_below := 0
 var last_progress := 0
+var _doing := ""
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
 	drinks = 0, swings = 0, guards = 0, way_out = false, out_by_mouth = false, moment = "", toasts = 0, ended = ""}
 
@@ -156,7 +157,15 @@ func _run() -> void:
 	var cap := int(float(_arg("cap", "25")) * 3600.0)
 	var refused := {}
 	_enter()
+	var idle_n := 0
+	var idle_at := -1
 	while frames_below < cap:
+		# a turn of this loop that takes no frame is a decision that led nowhere: twenty in a row and he waits a moment
+		idle_n = idle_n + 1 if frames_below == idle_at else 0
+		idle_at = frames_below
+		if idle_n > 20:
+			print("PLAY_IDLE at %.1f min in %s: %s" % [frames_below / 3600.0, sd.room_at(slot, _me()), _doing])
+			await _step(60)
 		if _cleared():
 			break
 		if int(out.falls) >= 4:
@@ -175,6 +184,7 @@ func _run() -> void:
 		bot._refresh()
 		_see()
 		var task := bot._next_task()
+		_doing = "task %s" % str(task.get("id", ""))
 		if not task.is_empty() and int(refused.get(String(task.id), 0)) < 3:
 			if String(task.kind) == "foe":
 				await _walk(task)
@@ -189,6 +199,7 @@ func _run() -> void:
 					(bot.mem[bot.level].read as Dictionary)[String(task.id)] = true
 			continue
 		var room := bot._pick_room()
+		_doing = "room %s" % room
 		if room != "":
 			var here := bot._key_of(_me())
 			var fl := bot._flood_from(here)
@@ -207,6 +218,7 @@ func _run() -> void:
 				(bot.mem[bot.level].visited as Dictionary)[room] = true
 			continue
 		var link := bot._pick_link()
+		_doing = "link %s" % link
 		if link != "":
 			var fl2 := bot._flood_from(bot._key_of(_me()))
 			var g2 := bot._near_key((sd.state(slot).built.link_points as Dictionary)[link] as Vector3i, fl2)

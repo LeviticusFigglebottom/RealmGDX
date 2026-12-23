@@ -697,13 +697,13 @@ it does not look about, so a first visit by a person takes longer.
 | drowned_choir | wayfarer | steady | yes | 12.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 18/19 | 1 | 22/36 |
 | drowned_choir | wayfarer | expert | yes | 14.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 6/19 | 1 | 24/36 |
 | drowned_choir | old_blood | steady | yes | 25.8 | 4 | 2 | 4/0/0 of 4 | 2 | 6 | 28/9 | 1 | 166/35 |
-| drowned_choir | old_blood | expert | yes | 13.9 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 9/9 | 1 | 24/36 |
+| drowned_choir | old_blood | expert | yes | 14.5 | 0 | 0 | 4/0/0 of 4 | 3 | 6 | 18/9 | 1 | 27/36 |
 | drowned_choir | no_quarter | steady | no (gave_up) | 12.6 | 9 | 2 | 0/0/0 of 0 | 1 | 1 | 16/1 | 0 | 32/4 |
 | drowned_choir | no_quarter | expert | no (gave_up) | 15.9 | 8 | 3 | 0/0/0 of 0 | 1 | 1 | 23/1 | 0 | 47/8 |
 
 What it says (the last three settings played on 23 December, after the bosses' bands were flattened; lantern_lit is the
 earlier run):
-- **lantern_lit:** all twelve runs cleared, no deaths. **wayfarer** (the default): 12 of 12. **old_blood:** 9 of 11.
+- **lantern_lit:** all twelve runs cleared, no deaths. **wayfarer** (the default): 12 of 12. **old_blood:** 10 of 12.
   **no_quarter:** 2 of 12 (borrowed_supper (expert), last_shift (expert)).
 - **Fairness.** No death came by a blow without a tell. Changed because of what the runs showed: at tier 4 the lich felled the steady
   player six to eight times, since one stroke took most of his health (now half at most, BU15); the founder of the House struck
