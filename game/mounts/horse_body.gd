@@ -52,6 +52,14 @@ const BEATS := {&"walk": [0.0, 0.25, 0.5, 0.75], &"trot": [0.0, 0.5], &"canter":
 const SOLID_BODY := AABB(Vector3(-0.3, 0.25, -1.05), Vector3(0.6, 1.4, 2.0))
 const SOLID_HEAD := AABB(Vector3(-0.2, 1.2, 0.9), Vector3(0.4, 1.0, 0.55))
 const SOLID_RECHECK_S := 0.25
+const WAY_ROUND := 0.7                # rad: as far as she turns off by herself
+const HELD_S := 0.12                 # refusing this long while asked on, she looks for a way round
+## A sill, a bridge's end, a terrace: a rise no higher than this is stepped over whatever its face; with way on, higher.
+const STEP_UP := 0.62
+const JUMP_UP := 1.0
+const JUMP_FROM := 4.2               # m/s
+const HOP_S := 0.4
+const CELL := 0.25                   # the ground is made of cells this high: a slope is not measured finer
 const FAR_M := 90.0                  # beyond this nobody sees her breathe
 const CLIP_OF := {&"walk": "walk", &"trot": "trot", &"canter": "canter", &"gallop": "gallop"}
 
@@ -118,6 +126,16 @@ var _settled := false
 var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
 var _detour_clear := 0.0
+# ridden: finding a way on (lane prod-motion)
+var _held_t := 0.0                   # s she has been refusing while asked on
+var _out_dir := Vector3.ZERO         # the way she takes round it, for _out_t s
+var _out_t := 0.0
+var _out_left := 0.0
+var _back_t := 0.0                   # backing out of a corner
+var _wedged := false                 # she has backed for this asking already
+var refusal_was := &""               # why she refused last
+var _hop_t := -1.0                   # over a bank at speed
+var _hop_from := 0.0
 
 
 func _init() -> void:
@@ -152,11 +170,15 @@ func place(p: Vector3, yaw: float) -> void:
 	heading = wrapf(yaw, -PI, PI)
 	speed = 0.0
 	yaw_rate = 0.0
+	_held_t = 0.0
+	_out_t = 0.0
+	_back_t = 0.0
+	_hop_t = -1.0
 	_settled = true
 	_set_solid(false)                    # mount-b: re-checked where she now stands before she blocks anyone
 	_solid_wait = SOLID_RECHECK_S
 	travel = forward()
-	var y := terrain.ground_y(p.x, p.z) if terrain != null else p.y
+	var y := _stand_y(p) if terrain != null else p.y
 	global_position = Vector3(p.x, y, p.z) if is_inside_tree() else Vector3.ZERO
 	if not is_inside_tree():
 		position = Vector3(p.x, y, p.z)
@@ -322,12 +344,117 @@ func _fan(dir: Vector3, dt: float) -> Vector3:
 	return dir
 
 
+## Ridden, asked forward toward `dir`, and something stands in the way (a post, a gate's edge, a cart): she takes the
+## nearest heading beside it, no more than WAY_ROUND off, and holds it until she is past. Nothing wider: before a long wall,
+## and at water, a drop or a face, she stands as he holds her; where to go then is his to say. Wedged with no room to
+## turn she backs a length, once for each time she is asked. Vector3.ZERO: back.
+func _way_on(dir: Vector3, dt: float) -> Vector3:
+	if _back_t > 0.0:
+		_back_t -= dt
+		if _blocked_along(-forward(), 1.0) == &"":
+			return Vector3.ZERO
+		_back_t = 0.0
+	if _out_t > 0.0:
+		_out_left -= dt
+		if _held_t < HELD_S and _out_left > 0.0:
+			if forward().dot(_out_dir) > 0.94:          # the turn is not the way: only what she walks along it counts
+				_out_t -= dt
+			if _out_t > 0.0:
+				return _out_dir
+			if _open_along(dir):
+				_wedged = false
+				return dir
+		_out_t = 0.0                                 # not past it yet: look again from here
+	elif _held_t < HELD_S:
+		if speed > 1.0 and Engine.get_physics_frames() % 4 == 0 or speed > 1.0 and not is_physics_processing():
+			_look_ahead(dir)                         # with way on she sees it coming and does not stop first
+			if _out_t > 0.0:
+				return _out_dir
+		return dir
+	if refusal_was != &"wall":
+		return dir
+	for off: float in [0.3, -0.3, 0.5, -0.5, WAY_ROUND, -WAY_ROUND]:
+		var cand := dir.rotated(Vector3.UP, off * _detour_side)
+		if _open_along(cand):
+			if off < 0.0:
+				_detour_side = -_detour_side
+			_out_dir = cand
+			_out_t = 0.5
+			_out_left = 3.0
+			_held_t = 0.0
+			return cand
+	if not _wedged and _held_t > 0.6 and _tight():
+		_wedged = true
+		_held_t = 0.0
+		_back_t = 1.2
+	return dir
+
+
+## A post before her while she moves: beside it in good time, if a small turn is enough.
+func _look_ahead(dir: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var reach := BODY_HALF + 0.8 + speed * 0.6
+	if _clear_for(dir, reach):
+		_wedged = false
+		return
+	for off: float in [0.2, -0.2, 0.35, -0.35, 0.5, -0.5]:
+		var cand := dir.rotated(Vector3.UP, off * _detour_side)
+		if _clear_for(cand, reach / cos(off) + 0.6) and _blocked_along(cand, 1.7) == &"":
+			if off < 0.0:
+				_detour_side = -_detour_side
+			_out_dir = cand
+			_out_t = 0.25
+			_out_left = 2.0
+			return
+
+
+## Nothing standing in a lane of her own width along `d`.
+func _clear_for(d: Vector3, reach: float) -> bool:
+	var side := Vector3(d.z, 0.0, -d.x)
+	for k: float in [0.0, -0.42, 0.42]:
+		if _stands(global_position + side * k, d, reach):
+			return false
+	return true
+
+
+## Whether something stands on the ground between `p` and `reach` metres along `d`: looked for at the height of her chest
+## over the ground there, stretch by stretch, so a rising lane's own steps are not taken for walls.
+func _stands(p: Vector3, d: Vector3, reach: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	var a := Vector3(p.x, maxf(p.y, terrain.ground_y(p.x, p.z)) + WALL_RAY_Y, p.z)
+	var n := ceili(reach / 1.8)
+	for k in range(1, n + 1):
+		var q := p + d * reach * float(k) / n
+		var b := Vector3(q.x, terrain.ground_y(q.x, q.z) + WALL_RAY_Y, q.z)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1, exclude))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+			return true
+		a = b
+	return false
+
+
+## No room to turn where she stands: something close on one side as well as before her.
+func _tight() -> bool:
+	if not is_inside_tree():
+		return false
+	var space := get_world_3d().direct_space_state
+	var side := Vector3(forward().z, 0.0, -forward().x)
+	var from := global_position + Vector3(0.0, WALL_RAY_Y, 0.0)
+	for k: float in [-1.0, 1.0]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + side * k * 1.5, 1, exclude))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+			return true
+	return false
+
+
 func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool, ahead := false) -> void:
 	var fwd := forward()
 	var dir := Vector3(dir_in.x, 0.0, dir_in.z)
 	var want := 0.0
 	var want_rate := 0.0
 	var reining := false
+	var backing := false
 	var max_turn := MountData.turn_rate_at(speed) * gear_turn
 	var pos := global_position
 	if dir.length_squared() > 0.01:
@@ -337,9 +464,18 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		# crept backwards at 0.8 m/s for as long as it was held).
 		if ridden and along < -0.7 and not ahead:
 			reining = true
+			_held_t = 0.0
+			_out_t = 0.0
+			_back_t = 0.0
 			want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
 			sprint_t = 0.0
 		else:
+			if ridden and ahead:
+				var on := _way_on(dir, dt)
+				if on == Vector3.ZERO:
+					backing = true
+				else:
+					dir = on
 			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
 			var g := &"trot"
 			if collect:
@@ -358,8 +494,16 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
 				if is_finite(comes.rate):
 					want_rate = clampf(comes.rate, -max_turn, max_turn)
+			if ridden and _out_t > 0.0:
+				want = minf(want, MountData.gait_speed(&"trot"))
+			if backing:
+				want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
 	else:
 		sprint_t = 0.0
+		_held_t = 0.0
+		_out_t = 0.0
+		_back_t = 0.0
+		_wedged = false
 	if _shy_t > 0.0:
 		_shy_t = maxf(0.0, _shy_t - dt)
 		want_rate = clampf(want_rate + _shy_yaw * _shy_t / FLINCH_S, -max_turn, max_turn)
@@ -378,6 +522,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		var why := _blocked_along(fwd * s, 1.0)
 		if why != &"":
 			refusal = why
+			refusal_was = why
+			_held_t += dt
 			refusals[why] = int(refusals.get(why, 0)) + 1
 			refused.emit(why)
 			want = 0.0
@@ -405,9 +551,22 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if not terrain.inside(np.x, np.z):
 		np = pos
 		speed = 0.0
-	var ny := terrain.ground_y(np.x, np.z)
+	var ny := _stand_y(np)
 	var y := pos.y
-	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
+	if _hop_t < 0.0 and ny - y > 0.45 and speed > JUMP_FROM * 0.8:
+		_hop_t = 0.0                         # up a bank with way on: a small jump
+		_hop_from = y
+	if _hop_t >= 0.0:
+		_hop_t += dt
+		var u := clampf(_hop_t / HOP_S, 0.0, 1.0)
+		y = lerpf(_hop_from, ny, smoothstep(0.0, 0.8, u)) + 0.28 * 4.0 * u * (1.0 - u)
+		if u >= 1.0:
+			_hop_t = -1.0
+	elif absf(ny - y) > 1.5:
+		y = ny
+	else:
+		# a sill is stepped up over a stride, a slope is followed as it is
+		y = move_toward(y, lerpf(y, ny, 1.0 - exp(-16.0 * dt)), (1.6 + absf(speed) * 0.9) * dt)
 	global_position = Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
 	gait = MountData.band_of(speed)
@@ -427,12 +586,84 @@ func _stamina(dt: float) -> void:
 		blown = false
 
 
+## The height of what she treads on at (x, z): the ground, or what is built on it no higher than she steps (a gate's boards,
+## a threshold, a low bridge's planks). She went through them with her legs in the wood.
+const FLOOR_UP := 0.8
+func _floor_y(x: float, z: float) -> float:
+	var y := terrain.ground_y(x, z)
+	if not is_inside_tree():
+		return y
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return y
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, y + FLOOR_UP, z), Vector3(x, y + 0.05, z), 1, exclude))
+	if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.7:
+		return float((hit["position"] as Vector3).y)
+	return y
+
+
+## She stands on her fore and her hind feet: her height and her pitch are the line between what is under them.
+const FORE := 0.5                    # m from her middle to her fore hooves, and to her hind ones
+const HIND := 0.55
+var _fore_y := 0.0
+var _hind_y := 0.0
+
+
+func _stand_y(p: Vector3) -> float:
+	var f := forward()
+	_fore_y = _pair_y(p + f * FORE, f)
+	_hind_y = _pair_y(p - f * HIND, f)
+	return lerpf(_hind_y, _fore_y, HIND / (FORE + HIND))
+
+
+## What a pair of feet stands on, `at` between them: near the lower of the two, for a leg folds and does not stretch.
+const HOOF_SIDE := 0.17
+func _pair_y(at: Vector3, f: Vector3) -> float:
+	var a := _floor_y(at.x + f.z * HOOF_SIDE, at.z - f.x * HOOF_SIDE)
+	var b := _floor_y(at.x - f.z * HOOF_SIDE, at.z + f.x * HOOF_SIDE)
+	return minf(a, b) + absf(a - b) * 0.25
+
+
+## Each hoof on what is under it: a step, a sill, a ramp's edge are met by the leg that comes to them, not by the body.
+const HOOF_NEAR_M := 45.0
+const HOOF_MOST := 0.45
+func _hooves(dt: float, cam: Camera3D) -> void:
+	var m := rig.motion
+	if m == null or terrain == null:
+		return
+	if rig.under.size() != m.legs.size():
+		rig.under.resize(m.legs.size())
+	if cam != null and cam.global_position.distance_squared_to(global_position) > HOOF_NEAR_M * HOOF_NEAR_M:
+		rig.under.fill(0.0)
+		return
+	var k := S * m.size
+	for i in m.legs.size():
+		var at: Vector3 = m.legs[i].rest + m.foot[i]        # where the foot was in the last pose
+		var w := global_transform * (Vector3(at.x, 0.0, at.z) * k)
+		var want := clampf(_floor_y(w.x, w.z) - w.y, -HOOF_MOST, HOOF_MOST) / k
+		rig.under[i] = want if dt <= 0.0 else move_toward(rig.under[i], want, 3.6 / k * dt)
+
+
 ## The rise per metre of the ground ahead along `d` (unit, flat), measured between two points by the chest.
 func _grade(d: Vector3) -> float:
 	var p := global_position
 	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
 	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR)
 	return (terrain.ground_y(b.x, b.z) - terrain.ground_y(a.x, a.z)) / (PROBE_FAR - PROBE_NEAR)
+
+
+## A flight of low steps (a terraced lane): no single one higher than a step of hers, and on the whole no steeper than a
+## slope she climbs.
+func _stair(p: Vector3, d: Vector3, run: float, rise: float, limit: float) -> bool:
+	if rise > limit * run:
+		return false
+	var was := terrain.ground_y(p.x, p.z)
+	for k in range(1, int(run / 0.35) + 1):
+		var y := terrain.ground_y(p.x + d.x * 0.35 * k, p.z + d.z * 0.35 * k)
+		if y - was > STEP_UP + CELL * 0.6:
+			return false
+		was = y
+	return true
 
 
 ## Why she would not go along `d` (unit, flat) from here: &"slope", &"drop", &"water", &"edge", &"wall" or &"".
@@ -460,23 +691,45 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 		_wet_at = Vector2(p.x, p.z)
 	else:
 		in_water = scramble and _wet_at.distance_squared_to(Vector2(p.x, p.z)) < SCRAMBLE_M * SCRAMBLE_M
-	if _last_grade > limit or (ga - g0) / near > limit:
-		if not in_water or ga - g0 > MountData.rf("max_drop_m", 1.1):      # only the ledge before her: a wall beyond it stops her there
+	var ledge := in_water and ga - g0 <= MountData.rf("max_drop_m", 1.1)      # only the ledge before her: a wall beyond it stops her there
+	if gb - ga > limit * far + CELL * 0.6 or ga - g0 > limit * near + CELL * 0.6 or gb - g0 > limit * (near + far) + CELL * 0.6:
+		# Too steep for a slope: a step or a bank she takes if it is no higher than she can and there is ground to land on.
+		var step := JUMP_UP if speed > JUMP_FROM or _hop_t >= 0.0 else STEP_UP
+		var c := b + d * 1.1
+		var gc := terrain.ground_y(c.x, c.z)
+		if not ledge and (maxf(gb, ga) - g0 > step or gc - gb > limit * 0.55) and not _stair(p, d, near + far + 1.1, gc - g0, limit):
 			return &"slope"
 	if ga - gb > MountData.rf("max_drop_m", 1.1) or g0 - ga > MountData.rf("max_drop_m", 1.1):
-		return &"drop"
+		# deep for one stride, but down a flight of steps she goes as she goes up it
+		var c := b + d * 1.1
+		if not _stair(c, -d, near + far + 1.1, g0 - terrain.ground_y(c.x, c.z), limit):
+			return &"drop"
 	var wy := terrain.water_y(Vector3(b.x, gb, b.z))
 	if is_finite(wy) and wy - gb > MountData.rf("deep_m", 1.1) and not (in_water and is_finite(wy0) and wy - gb <= wy0 - g0 + 0.02):
 		return &"water"
 	if is_inside_tree():
-		var space := get_world_3d().direct_space_state
-		if space != null:
-			var from := p + Vector3(0.0, WALL_RAY_Y + (maxf(0.0, ga - g0) if in_water else 0.0), 0.0)      # over the bank she climbs
-			var q := PhysicsRayQueryParameters3D.create(from, from + d * (BODY_HALF + 0.6), 1, exclude)
-			var hit := space.intersect_ray(q)
-			if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
-				return &"wall"
+		var lift := maxf(0.0, ga - g0) if in_water else 0.0      # over the bank she climbs
+		if _stands(p + Vector3.UP * lift, d, BODY_HALF + 0.6):
+			return &"wall"
 	return &""
+
+
+## Whether a way round is one: nothing before her at her own width, and no face she would have to climb on the slant.
+func _open_along(d: Vector3) -> bool:
+	if _blocked_along(d, 1.7) != &"":
+		return false
+	var p := global_position
+	var side := Vector3(d.z, 0.0, -d.x)
+	var far := p + d * 1.6
+	var across := absf(terrain.ground_y(far.x + side.x * 0.9, far.z + side.z * 0.9) - terrain.ground_y(far.x - side.x * 0.9, far.z - side.z * 0.9))
+	if across > tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))) * 1.8 * 0.6 + CELL * 0.6:
+		return false
+	if not is_inside_tree():
+		return true
+	for k: float in [-0.4, 0.4]:
+		if _stands(p + side * k, d, BODY_HALF + 0.9):
+			return false
+	return true
 
 
 # ------------------------------------------------------------------ drawing
@@ -496,9 +749,7 @@ func _apply_frame(dt: float) -> void:
 func _apply_visual(dt := 0.0) -> void:
 	var p := global_position if is_inside_tree() else position
 	if terrain != null:
-		var f := p + forward() * BODY_HALF
-		var r := p - forward() * BODY_HALF
-		var want_pitch := atan2(terrain.ground_y(f.x, f.z) - terrain.ground_y(r.x, r.z), BODY_HALF * 2.0)
+		var want_pitch := atan2(_fore_y - _hind_y, FORE + HIND)
 		_pitch = want_pitch if dt <= 0.0 else lerpf(_pitch, want_pitch, 1.0 - exp(-10.0 * dt))
 	var b := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, -_pitch)
 	if is_inside_tree():
@@ -560,6 +811,7 @@ func animate(dt: float) -> void:
 		rig.play("walk", 0.25)
 	else:
 		_idle(dt, cam)
+	_hooves(dt, cam)
 	rig.advance(dt, moving)
 	if rider != null and is_instance_valid(rider) and mode == &"ridden":
 		_place_rider()
