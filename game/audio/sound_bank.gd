@@ -554,7 +554,10 @@ func resolve_cover(tag: String, seed: int = 0, slot: int = 0, seq: int = 0) -> S
 # Asset-First Resolution + On-Demand ProceduralFoley Caching
 # ==============================================================================
 
+## What warm() still reads is waited for: else it would come in after the clearing, and a bank freed next (its tree never
+## entered, so no _exit_tree) would go from under the worker's feet.
 func clear_cache() -> void:
+	_take_warm(true)
 	_stream_cache.clear()
 
 
