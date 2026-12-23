@@ -96,7 +96,7 @@ func _before_watch(m: float, until: Callable, secs := 40.0) -> bool:
 	return bool(until.call())
 
 
-## A way out: along the town's own ways, round its houses, to the open place farthest from the watchman, not past him. Looked
+## A way out: along the town's own ways, round its houses, out into the fields and not past the watchman. Looked
 ## up before he runs (it takes longer than a frame).
 func _way_out(foe3: Vector3) -> PackedVector2Array:
 	var res := ValleyNightLife.residents_of(v)
@@ -105,21 +105,36 @@ func _way_out(foe3: Vector3) -> PackedVector2Array:
 	var foe := Vector2(foe3.x, foe3.z)
 	var path := PackedVector2Array()
 	var best := -INF
-	for loop: String in ["A", "B"]:
-		for post: Vector2 in res.places.loop_posts(loop):
-			var way := res.nav.find_path(here, post)
-			if post.distance_to(here) < 25.0 or way.is_empty():
-				continue
-			var near := INF                       # how near the way leads past him, but for its first steps
-			var at := here
-			for q: Vector2 in way:
-				if at.distance_to(here) > 3.0 or q.distance_to(here) > 3.0:
-					near = minf(near, Geometry2D.get_closest_point_to_segment(foe, at.move_toward(q, 2.5), q).distance_to(foe))
-				at = q
-			var sc := post.distance_to(foe) + minf(near, 5.0) * 20.0
-			if sc > best:
-				best = sc
-				path = way
+	for k in 16:                                  # out of the houses, a sprint of fifteen seconds
+		var post := here + Vector2.from_angle(TAU * float(k) / 16.0) * 75.0
+		if post.length() > 115.0:
+			continue
+		var way := res.nav.find_path(here, post)
+		if way.is_empty():
+			continue
+		var long := 0.0                       # a way too short to lose him on is a trap at its end
+		for i in range(1, way.size()):
+			long += way[i].distance_to(way[i - 1])
+		var near := INF                       # how near the way leads past him, but for its first steps
+		var at := here
+		for q: Vector2 in way:
+			if at.distance_to(here) > 3.0 or q.distance_to(here) > 3.0:
+				near = minf(near, Geometry2D.get_closest_point_to_segment(foe, at.move_toward(q, 2.5), q).distance_to(foe))
+			at = q
+		var shut := 0.0                       # something stands in it (the town's ways do not know every cart): he sees it and runs elsewhere
+		at = here
+		for q: Vector2 in way:
+			for side: float in [-0.4, 0.4]:
+				var o := (q - at).orthogonal().normalized() * side
+				var a3 := LJ.ground(v, Vector3(at.x + o.x, 0.0, at.y + o.y)) + Vector3(0.0, 0.7, 0.0)
+				var b3 := LJ.ground(v, Vector3(q.x + o.x, 0.0, q.y + o.y)) + Vector3(0.0, 0.7, 0.0)
+				if at.distance_to(here) < 45.0 and q.distance_to(at) > 0.1 and not dp()._clear(a3, b3):
+					shut = 400.0
+			at = q
+		var sc := -shut + post.distance_to(foe) + minf(near, 5.0) * 20.0 + minf(long, 80.0) * 3.0
+		if sc > best:
+			best = sc
+			path = way
 	return path
 
 
