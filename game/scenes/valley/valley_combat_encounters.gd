@@ -3415,6 +3415,14 @@ func is_player_in_combat(slot: int = -1) -> bool:
 	return false
 
 
+## A bout with a sparring partner is on.
+func bout_on() -> bool:
+	for f: Dictionary in _fighters:
+		if bool(f.get("spar_active", false)):
+			return true
+	return false
+
+
 func get_active_combat_target() -> Dictionary:
 	if not _last_hit_target_id.is_empty() and _targets_by_id.has(_last_hit_target_id):
 		return get_target_status(_last_hit_target_id)

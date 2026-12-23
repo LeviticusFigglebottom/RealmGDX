@@ -740,14 +740,14 @@ func title(slot: int) -> String:
 
 
 ## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
-func nearest_use(slot: int, w: Vector3) -> Dictionary:
+func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	if not slots.has(slot):
 		return {}
 	var built: Dictionary = slots[slot].built
 	var best := {}
 	var bd := INF
 	var mps: Dictionary = built.get("mission_points", {})
-	var ids := mps.keys()
+	var ids := mps.keys() if not in_fight else []      # (in a fight: the boss's own points and the ways out, nothing else)
 	ids.sort()
 	for id: Variant in ids:
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
@@ -759,7 +759,7 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 			best = {kind = "point", id = String(id), pos = p}
 	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
 	var sps := SiteLive.points(slots[slot].plan, int(slots[slot].level))
-	var sids := sps.keys()
+	var sids := sps.keys() if not in_fight else []
 	sids.sort()
 	for id: Variant in sids:
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
