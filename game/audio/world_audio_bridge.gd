@@ -450,6 +450,8 @@ func attach_actor(
 	var cb_died := _on_actor_died.bind(iid)
 	var cb_fsm_state := _on_actor_fsm_state_changed.bind(iid)
 
+	if not actor.anim_event.is_connected(_on_actor_beat):
+		actor.anim_event.connect(_on_actor_beat)
 	actor.noise.connect(cb_noise)
 	actor.hit_dealt.connect(cb_hit_dealt)
 	actor.downed.connect(cb_downed)
@@ -503,6 +505,8 @@ func _detach_actor_by_iid(iid: int) -> void:
 		var cb_hit_dealt: Callable = rec["cb_hit_dealt"]
 		var cb_downed: Callable = rec["cb_downed"]
 		var cb_died: Callable = rec["cb_died"]
+		if a.anim_event.is_connected(_on_actor_beat):
+			a.anim_event.disconnect(_on_actor_beat)
 		if a.noise.is_connected(cb_noise):
 			a.noise.disconnect(cb_noise)
 		if a.hit_dealt.is_connected(cb_hit_dealt):
@@ -609,6 +613,14 @@ func _on_actor_fsm_state_changed(from_s: ActionFSM.State, to_s: ActionFSM.State,
 		on_weapon_swing(fam, actor.global_position, heavy, _slot_for_actor(actor), actor.actor_id)
 	elif to_s == ActionFSM.State.SHOVE and from_s != ActionFSM.State.SHOVE:
 		on_weapon_swing(&"unarmed", actor.global_position, false, _slot_for_actor(actor), actor.actor_id)
+
+
+## A blow that ends in the ground and the weapon drawn out of it ({point, heavy, slot}: RigActor._earth).
+func _on_actor_beat(kind: StringName, info: Dictionary) -> void:
+	if kind == &"earth_struck":
+		deed("earth.bites", info["point"], int(info.get("slot", -1)), 0.92 if bool(info.get("heavy", false)) else 1.0)
+	elif kind == &"earth_left":
+		deed("earth.lets_go", info["point"], int(info.get("slot", -1)))
 
 
 func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
