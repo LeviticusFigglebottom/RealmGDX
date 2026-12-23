@@ -637,6 +637,57 @@
     {
      "arguments": [
       {
+       "name": "known",
+       "type": "bool"
+      },
+      {
+       "name": "pass",
+       "type": "int"
+      },
+      {
+       "name": "why",
+       "type": "String"
+      },
+      {
+       "name": "haul_loss",
+       "type": "float"
+      },
+      {
+       "name": "host_loss",
+       "type": "float"
+      }
+     ],
+     "name": "set_road_weather",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_road_weather",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from_id",
+       "type": "int"
+      },
+      {
+       "name": "to_id",
+       "type": "int"
+      }
+     ],
+     "name": "road_over_mountain",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
        "name": "army_id",
        "type": "int"
       },

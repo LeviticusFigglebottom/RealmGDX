@@ -184,6 +184,7 @@ var skill_mods: Dictionary = {}
 ## {} = none): "sprint_mult" (top sprint speed), "wind_mult" (stamina regen), "swim_mult" (stroke), "land_mult" (how
 ## much a hard landing checks the stride).
 var athletic_mods: Dictionary = {}
+var ground_pace := 1.0         # cloud WE: the share of the pace the ground leaves on foot (mud, lying snow; ValleyWeRoads sets it)
 var _block_t := 99.0          # seconds since the guard went up (parry window)
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
@@ -603,6 +604,8 @@ func _move(dt: float) -> void:
 	var want := move_dir * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
+	else:
+		want *= ground_pace
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
 		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6

@@ -551,6 +551,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	var observers: Array = opts.get("observers", [])
 	var los: Callable = opts.get("los", Callable())
 	var wit: Array = Witness.witnesses(store, agent, victim, pos, observers, los, String(opts.get("mode", "")))
+	var hid: Array = Witness.hidden_from(store, agent, victim, pos, observers, los, String(opts.get("mode", "")))   # cloud WE: the weather hid it from these
 	# Cloud X B2 law (ValleyLaw): a disguised agent is seen, but only someone close knows the face under the hood; a
 	# deed nobody can put a name to is journaled with no agent (witnessed, not identified).
 	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
@@ -582,6 +583,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "place": place, "pos": pos,
 		"tick": int(store.tick), "chronicle": ch_kind, "chronicle_ok": bool(ch_res.get("ok", ch_kind == "")),
 		"chronicle_result": ch_res, "identified": bool(ident.get("identified", true)), "identified_by": ident.get("by", wit),
+		"weather_hid": hid,
 	}
 	if law != null:
 		law.on_deed(slot, rec, observers)    # a named crime posts its bounty and the hue and cry reaches the watch
@@ -812,12 +814,30 @@ func pick_purse(slot: int, pos: Vector3, facing: Vector3, observers: Array, los:
 	return rec
 
 
+## What becomes of fire put to a wet thatch, by what wetted it (cloud WE).
+const SMOULDER := {
+	&"rain": "Rain runs off the thatch. Your fire smokes, hisses and goes out. The tithe granary stands.",
+	&"soaked": "The thatch is still soaked from the rains. Your fire smokes, sulks and goes out. The tithe granary stands.",
+	&"snow": "Snow slides off the thatch onto your fire and puts it out. The tithe granary stands.",
+}
+
+
 ## Setting the tithe granary alight: Arson against its keeper (Old Wendel, whose harvest fills it) + the Chronicle's
 ## DEED_BURN_BUILDING (prices, a shortage Situation, the granary's condition).
-func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:
+## Cloud WE: a thatch that is wet (WeatherActs.thatch_refuses; the card says so before he tries) only smokes and goes
+## out. That is damage to property if it is seen, never an arson, and the Chronicle hears nothing. `gutted`: the fire
+## has eaten into the building already (matter that burned), so it stands whatever the sky does.
+func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), gutted := false) -> Dictionary:
 	var st: Dictionary = session.get_structure_state(0) if session != null else {}
 	if bool(st.get("granary_burned", false)):
 		return {"ok": false, "error": "the granary is already ash"}
+	var why := WeatherActs.thatch_refuses(session) if not gutted else &""
+	if why != &"":
+		var tried := record(slot, &"Vandalism", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
+			"magnitude": 0.5, "subkind": "smoulder", "place_key": "granary"})
+		tried["smoulder"] = true
+		caption.emit(ThemeData.word("granary.smoulder_" + String(why), String(SMOULDER[why])), "deed")
+		return tried
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
 	var unseen := (rec.get("witnesses", []) as Array).is_empty()

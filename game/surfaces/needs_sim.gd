@@ -229,6 +229,13 @@ func warm_and_dry(player_slot: int) -> bool:
 	return true
 
 
+## Cloud WE: hours out in the snow: he comes in at least so cold (0..100), never down from it.
+func chill(player_slot: int, cold: float) -> void:
+	if is_valid_slot(player_slot):
+		var st := ensure_slot(player_slot)
+		st["cold"] = maxf(float(st["cold"]), clampf(cold, 0.0, 70.0))
+
+
 # ---- Per-slot persistence (SaveGame PLYR chunk; strictly finite RFC-8259 JSON-safe) ----
 
 func to_dict(player_slot: int) -> Dictionary:

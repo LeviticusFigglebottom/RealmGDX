@@ -918,6 +918,41 @@ bool Chronicle::debug_declare_war(int64_t realm_id, int64_t on_realm_id) {
     return true;
 }
 
+// Cloud WE (SIM_CONTRACT §20.18): the weather on the roads round the players, through the journal (host/system slot).
+bool Chronicle::set_road_weather(bool known, int64_t pass, const String &why, double haul_loss, double host_loss) {
+    if (!ok()) return false;
+    chr::i64 hz = -1;
+    for (chr::u8 h : {chr::CH_WEATHER, chr::CH_MUD, chr::CH_SNOW, chr::CH_STORM})
+        if (why == String(chr::caravan_hazard_token(h))) hz = h;
+    if (known && (hz < 0 || pass < 0 || pass >= chr::RP_COUNT)) return false;
+    auto bp = [](double v) { return (chr::i64)(v <= 0.0 ? 0.0 : v >= 1.0 ? 10000.0 : v * 10000.0 + 0.5); };
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_COMMAND;
+    e.payload[0] = chr::OP_ROAD_WEATHER; e.payload[2] = known ? 1 : 0;
+    if (known) e.payload[3] = pass | hz << 8 | bp(haul_loss) << 16 | bp(host_loss) << 32;
+    ch_->submit(e);
+    return true;
+}
+
+Dictionary Chronicle::get_road_weather() const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::RoadWeather& r = ch_->world().road_weather;
+    d["known"] = r.known != 0; d["pass"] = (int64_t)r.pass; d["why"] = String(chr::caravan_hazard_token(r.why));
+    d["haul_loss"] = r.haul_loss / 10000.0; d["host_loss"] = r.host_loss / 10000.0; d["since"] = (int64_t)r.since;
+    return d;
+}
+
+bool Chronicle::road_over_mountain(int64_t from_id, int64_t to_id) const {
+    if (!ok()) return false;
+    const chr::World& w = ch_->world();
+    for (int64_t id : {from_id, to_id})
+        if (chr::id_type((chr::EntityId)id) != chr::T_SETTLEMENT || chr::id_serial((chr::EntityId)id) == 0 ||
+            chr::id_index((chr::EntityId)id) >= w.settlements.size()) return false;
+    const chr::Settlement &a = w.settlement((chr::EntityId)from_id), &b = w.settlement((chr::EntityId)to_id);
+    return w.over_mountain(a.x, a.z, b.x, b.z);
+}
+
 // ---- M3 SiteDescriptor (chronicle/src/sites.h) ----
 namespace {
 PackedInt32Array ints(const chr::i32* v, int n) { PackedInt32Array a; for (int i = 0; i < n; ++i) a.push_back(v[i]); return a; }
@@ -1797,6 +1832,9 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("envoys", "actor_id"), &Chronicle::envoys);
     ClassDB::bind_method(D_METHOD("embassies", "actor_id"), &Chronicle::embassies);
     ClassDB::bind_method(D_METHOD("war_calls", "actor_id"), &Chronicle::war_calls);
+    ClassDB::bind_method(D_METHOD("set_road_weather", "known", "pass", "why", "haul_loss", "host_loss"), &Chronicle::set_road_weather);
+    ClassDB::bind_method(D_METHOD("get_road_weather"), &Chronicle::get_road_weather);
+    ClassDB::bind_method(D_METHOD("road_over_mountain", "from_id", "to_id"), &Chronicle::road_over_mountain);
     ClassDB::bind_method(D_METHOD("debug_set_host_troops", "army_id", "troops"), &Chronicle::debug_set_host_troops);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &Chronicle::get_site_descriptor_json);

@@ -1,0 +1,84 @@
+{
+  "format": "realm-household-words",
+  "schema_version": 1,
+  "doc": "What people say of the house they grew up in (cloud WE). raised: by trade; {own} lines when they still live by it, {left} when they took other work. grade: how they put their own skill, by level. ask, learn: the talk's rows. %s in learn: the skill's name, then the price.",
+  "ask": "What trade did you grow up in?",
+  "learn": "Show me how it is done (%s, an hour, %d copper).",
+  "raised": {
+    "smith": {
+      "own": ["My father's forge, and his mother's before him. I could tell cherry heat from orange before I could tell my letters."],
+      "left": ["A forge. I swung the small hammer till I was fifteen, and I still hear a bad weld from across a street."]
+    },
+    "carter": {
+      "own": ["The road raised me. I slept on sacks behind six mules, and I knew every ford by its smell."],
+      "left": ["Carters, all of us. I could back a team down a lane at nine years old."]
+    },
+    "weaver": {
+      "own": ["Under the loom, near enough. My mother paid me in ribbon ends to card her wool."],
+      "left": ["Weavers. I know good cloth in the dark, and I know what it ought to cost."]
+    },
+    "fisher": {
+      "own": ["In a boat. We rowed out in the dark and home in the dark, and saw the sun off the water."],
+      "left": ["Fisher folk. I had blisters from the oar before I had teeth to complain with. Put me in a boat and I'll row you there yet."]
+    },
+    "farmer": {
+      "own": ["The same mud you see on my boots. You learn to count when it is seed you are counting."],
+      "left": ["Ploughland. Up before the cock, and in bed too tired to be wicked."]
+    },
+    "herder": {
+      "own": ["On the hill with the flock. You learn to look a long way off, and to sit a pony without thinking."],
+      "left": ["Herders. I still count anything that walks through a gate."]
+    },
+    "forester": {
+      "own": ["In the woods. My aunt could read a week in one bent fern."],
+      "left": ["Foresters. We heard a stranger coming before the dogs did. It has been of use since."]
+    },
+    "mason": {
+      "own": ["Among masons. Half this street stands because my grandfather had a good eye."],
+      "left": ["A mason's yard. I prayed for the arch to hold long before I prayed for anything else."]
+    },
+    "trader": {
+      "own": ["Behind a counter. My first toy was a set of weights, and they were honest ones, mostly."],
+      "left": ["Traders. We ate well or not at all, and nobody could ever say why until spring."]
+    },
+    "innkeep": {
+      "own": ["Between the cellar and the hearth. You learn to hear a quarrel coming two tables off."],
+      "left": ["An inn. I have been polite to worse than you."]
+    },
+    "baker": {
+      "own": ["By the ovens. The rest of the world thinks morning starts at dawn."],
+      "left": ["A bakery. I still wake at three, and there is nothing to be done about it."]
+    },
+    "healer": {
+      "own": ["My grandmother's still-room. I held the basin at an age when other girls held dolls."],
+      "left": ["Healers. I can bind a wound neatly. I would rather not have to."]
+    },
+    "soldier": {
+      "own": ["In a barracks yard. I knew the watch calls before the lullabies."],
+      "left": ["Soldiers. We moved whenever the banner did."]
+    },
+    "landed": {
+      "own": ["In a cold hall with a great many portraits. One was taught to sit straight and to pay one's people first."],
+      "left": ["In a hall with a good roof. The roof went first."]
+    }
+  },
+  "child": {
+    "default": ["I'm to learn what they do at home. I'm not good yet. I'm better than my cousin."],
+    "smith": ["I made a nail! It's bent. Orin says bent ones hold best, but he was laughing."],
+    "fisher": ["I can row all the way over and back. Only don't tell them I did it at night."],
+    "farmer": ["I scare the crows. There are more crows than me, but I'm louder."],
+    "herder": ["I can whistle so the dog comes. Do you want to hear?"]
+  },
+  "grade": [
+    [12, "I had a little of it, no more than that."],
+    [25, "I know the plain work of it."],
+    [40, "I am a fair hand at it, still."],
+    [999, "Few in this town would show you better."]
+  ],
+  "learnt": ["You spend an hour at it together. \"Again. No. Again. There.\"", "\"Watch the hands, not me.\" By the end of the hour yours do as they are told, now and then."],
+  "outgrown": "\"You do it better than I do already. I ought to be asking you.\"",
+  "at_limit": "\"You have it as well as you'll have it from being shown. The rest is years.\"",
+  "broke": "\"Come back with the coin. An hour is an hour.\"",
+  "tired": "\"You have had your lesson today. Sleep on it.\"",
+  "heir": "%s has your hands for it: %s, already."
+}

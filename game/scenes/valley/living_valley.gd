@@ -695,8 +695,10 @@ func _ready() -> void:
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
 	_rt_mark(&"restore_states")  # P1 perf: _ready phases
+	ValleyWeIce.of(self)  # cloud WE: the frozen millpond, there before a load sets anybody down on it
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	ValleyRoadTravel.of(self)  # W travel: fast travel, the road, news on arrival, counting house, ferry
+	ValleyWeRoads.of(self)  # cloud WE: mud and snow under foot, hoof and wheel; the Chronicle hears what lies on the roads
 	ValleyLordWorks.of(self)  # W lord play: a decree's results in the town (tax notice and stall prices, levy, wall works)
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
@@ -1273,7 +1275,8 @@ func _build_orchestrator_sites() -> Array:
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
 			"reachable": true,
-			"no_road": shut,
+			"no_road": shut if shut != "" or sid == session.active_settlement_id else ValleyRoadTravel.of(self).way_said(local_slot, sid).get("shut", ""),
+			"way": "" if shut != "" or sid == session.active_settlement_id else ValleyRoadTravel.of(self).way_said(local_slot, sid).get("slow", ""),
 			"badges": (h.get("alert_badges", []) as Array).duplicate(),  # cloud M part 4: what deeds did here
 			"status": ValleyDeedConsequences._badge_text(h.get("alert_badges", [])).capitalize() if not (h.get("alert_badges", []) as Array).is_empty() else "",
 		})
@@ -1715,7 +1718,16 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if _in_dungeon:
 		return VoxelPalette.Surface.STONE
 	# B1 readers: the ground's material at the foot's world position, any page (docs/slice/b1/READERS.md item 1).
-	return ValleyGround.surface_at(world, at)
+	var ice := get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
+	if ice != null and ice.carries(at):
+		return VoxelPalette.Surface.GLASS
+	var under := ValleyGround.surface_at(world, at)
+	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
+		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
+			return VoxelPalette.Surface.GRASS
+		if WeatherActs.mud01(session) >= ValleyWeRoads.MUD_FELT and under == int(VoxelPalette.Surface.SOIL):
+			return VoxelPalette.Surface.MUD
+	return under
 
 
 func _spawn_local_player() -> void:
@@ -1982,7 +1994,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
 	var res := df.tick_combat(dt, [{
+		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
 	}], frozen)
@@ -2045,6 +2059,7 @@ func _process(dt: float) -> void:
 			submersion = float(sst.get("submersion", 0.0)),
 			rain = rain_lvl,
 			ambient_temp_c = amb_temp,
+			insulation = ValleyWeRoads.insulation_of(self, local_slot),      # cloud WE
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
@@ -2072,6 +2087,7 @@ func _process(dt: float) -> void:
 	ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
+		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
 	else:
 		ValleyMagicLife.of(self).on_valley_tick(self, dt)  # cloud SK magic: spells on bodies run on underground too
 	if ai_director != null and is_instance_valid(ai_director):
@@ -4549,7 +4565,32 @@ func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dic
 	return dungeon_fight().land_swing(local_slot, sw, row, contact)
 
 
-## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand).
+## What the bow (sling, crossbow) in his hand looses at `draw`: {speed (m/s), variant}. The shot and the feather that
+## shows where the wind will put it (ValleyWindAim) both ask here.
+func _bow_shot(draw: float, arrow_variant := "arrow") -> Dictionary:
+	var from_hand := GearHolds.model(_equipped_world_weapon)
+	if from_hand == "sling":
+		return {"speed": lerpf(16.0, 35.0, draw), "variant": "sling_stone"}      # (it loosed an arrow)
+	var top := maxf(46.0, float(weapon_loadout.get_active_moveset().get("projectile_speed_mps", 58.0)))
+	var bk := SkillBook.of(session) if session != null else null
+	return {"speed": lerpf(28.0, top, draw) * (bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0),
+		"variant": "bolt" if from_hand == "crossbow" else arrow_variant}
+
+
+## The wind's mark at the crosshair while a shot is drawn or a throw held back (cloud WE).
+var wind_aim := ValleyWindAim.new()
+func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
+	if not drawing or _in_dungeon:
+		return {}
+	if arch == "recurve_bow":
+		return _bow_shot(clampf(maxf(0.45, _bow_draw_t), 0.25, 1.0))
+	if player_actor.fsm != null and player_actor.throwing == player_actor.fsm.swing_id:
+		return {"speed": float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon)}
+	return {}
+
+
+## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
+## from there.
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
@@ -4557,27 +4598,21 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	_set_bow_rig_draw(clamped_draw)
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
-	var speed := lerpf(28.0, maxf(46.0, float(mv.get("projectile_speed_mps", 58.0))), clamped_draw)
+	var loosed := _bow_shot(clamped_draw, arrow_variant)
+	var speed := float(loosed["speed"])
+	arrow_variant = String(loosed["variant"])
 	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
 	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
 	# cloud SK: the bow tree. A faster arrow, a short draw that still bites, a sharper head shot; and the felt armour
 	# pierce of the bow in hand (RigActor.skill_mods, bounded by FELT_CAPS) is now carried by the arrow itself.
 	var bk := SkillBook.of(session) if session != null else null
-	var sk_speed := bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0
 	var sk_snap := bk.fx(local_slot, "ranged.snap_add") if bk != null else 0.0
 	var sk_head := bk.fx(local_slot, "ranged.headshot_mult") if bk != null else 1.0
-	speed *= sk_speed
 	if sk_snap > 0.0:
 		dmg = snappedf(float(mv.get("base_damage", 28.0)) * lerpf(minf(1.25, 0.65 + sk_snap), 1.25, clamped_draw), 0.1)
 	if String(player_actor.skill_mods.get("family", "")) == "ranged":
 		ap = clampf(ap + float(player_actor.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
 
-	var from_hand := GearHolds.model(_equipped_world_weapon)
-	if from_hand == "sling":
-		arrow_variant = "sling_stone"           # (it loosed an arrow)
-		speed = lerpf(16.0, 35.0, clamped_draw)
-	elif from_hand == "crossbow":
-		arrow_variant = "bolt"
 	if player_actor.saddle != null and not player_actor.saddle.bears():
 		if hud != null:
 			hud.show_toast("You cannot bring it round to that side.")
@@ -4596,6 +4631,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		player_actor.actor_id
 	)
 	proj.headshot_mult = 1.5 * sk_head
+	proj.wind = ValleyWindAim.push(self, arrow_variant)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -4841,6 +4877,7 @@ func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
 	sp.ladder_changed.connect(func(rung_id: String, _info: Dictionary) -> void:
 		if hud != null and rung_id == "overload":
 			hud.show_toast("The air is thick with fire: new flames gutter out."))
+	ValleyWeatherFire.of(self).bind_caster(sp)          # cloud WE: sparks on the wind, told and drawn
 	_mount_spell_hud(sp)
 
 
@@ -5067,6 +5104,7 @@ func action_throw(hard: bool) -> Dictionary:
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
 	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
 		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
+	proj.wind = ValleyWindAim.push(self, name)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -5199,6 +5237,7 @@ func _tick_live_combat(dt: float) -> void:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
 		drawing = true
+	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
@@ -5246,7 +5285,9 @@ func _tick_live_combat(dt: float) -> void:
 			# RigActor.receive_hit, which is where his block, parry and dodge i-frames answer, where the health and
 			# stamina come off, and where he staggers or goes down. Nothing is applied a second time here.
 			last_enemy_attack_event = {}
+			var we := WeWeatherLife.on(self)
 			combat_encounters.set_player_targets([{
+				"eyes": we.eyes() if we != null else 1.0, "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
 				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,

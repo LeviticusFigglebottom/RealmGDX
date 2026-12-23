@@ -117,6 +117,10 @@ var ally_rows_fn: Callable = Callable()
 ## Lane M instanced battle (game/world/realm/valley_battle.gd): (fighter, rows) -> the rows a battle soldier (a fighter
 ## with a "side") fights: the other side's soldiers as rows, and the player/war band rows for the side against them.
 var battle_rows_fn: Callable = Callable()
+## Cloud WE: how much of their sight those who look at a player keep now is on his target row ("eyes" for people,
+## "scent" for beasts: the better of eyes and nose; absent = 1.0). When a foe would have noticed him on a clear day and
+## does not, it is noted here for the valley to tell him ({kind, id}, taken by WeWeatherLife); {} otherwise.
+var weather_hid := {}
 var _rows: Array = []
 ## Play review 7 (lane N fights): places where the crag's own men leave a player be (name -> [Vector3, radius m]): the
 ## chief's lookout while he parleys there (ValleyVillains). They do not notice a player inside, and a chase that
@@ -1591,7 +1595,8 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 			continue
 		out.append({"slot": int(r.get("slot", a.slot)), "actor": a, "pos": a.global_position,
 			"sprinting": bool(r.get("sprinting", a.sprint)), "gait": String(r.get("gait", "")),
-			"untouchable": bool(r.get("untouchable", false)), "held": bool(r.get("held", false)), "down": a.is_down(), "proxy": false})
+			"untouchable": bool(r.get("untouchable", false)), "held": bool(r.get("held", false)), "down": a.is_down(), "proxy": false,
+			"eyes": float(r.get("eyes", 1.0)), "scent": float(r.get("scent", 1.0))})
 	var allies: Array = []
 	if ally_rows_fn.is_valid():
 		var a_rows: Variant = ally_rows_fn.call()
@@ -2391,8 +2396,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 
 	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
 	if is_bandit and not held and not truce and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
-		_alert_bandit_camp(id)
-		state = String(f["state"])
+		if dist <= BANDIT_AGGRO_RADIUS_M * float(row.get("eyes", 1.0)):
+			_alert_bandit_camp(id)
+			state = String(f["state"])
+		elif bool(f["alive"]):
+			weather_hid = {"kind": kind, "id": id}
 
 	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind in ["soldier", "chief"]) and bool(f["aggro"]))
 	var move_speed_actual := 0.0
@@ -2484,7 +2492,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			# Leash: the camp does not follow a player across the valley.
 			if is_bandit:
 				var lz: Dictionary = _brain.leash("bandit")
-				f["far_t"] = float(f["far_t"]) + dt if dist > 30.0 else 0.0
+				f["far_t"] = float(f["far_t"]) + dt if dist > WeatherActs.loses_at(30.0, float(row.get("eyes", 1.0)), "foe_loses") else 0.0
 				if truce or _flat_dist(player_pos, home) > float(lz.get("leash_target_from_home_m", 40.0)) \
 						or float(f["far_t"]) >= float(lz.get("leash_no_sight_no_damage_s", 10.0)):
 					_release_tokens(id)
@@ -2856,8 +2864,11 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	w["held"] = has_target and bool(row.get("held", false))
 
 	if not wolves_lie_low and not bool(w["held"]) and not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
-		_alert_wolf_pack(id)
-		state = String(w["state"])
+		if dist <= WOLF_AGGRO_RADIUS_M * float(row.get("scent", 1.0)):
+			_alert_wolf_pack(id)
+			state = String(w["state"])
+		elif bool(w["alive"]):
+			weather_hid = {"kind": "wolf", "id": id}
 
 	w["cooldown_t"] = maxf(0.0, float(w["cooldown_t"]) - dt)
 	w["state_t"] = float(w["state_t"]) + dt
@@ -3180,6 +3191,7 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		0.15,
 		9000 + _fighters.find(f)
 	)
+	proj.wind = WeatherActs.arrow_push(get_parent())      # cloud WE: the wind takes his shots as it takes the hero's
 	var col: StaticBody3D = f.get("collider", null) as StaticBody3D
 	if col != null and is_instance_valid(col):
 		proj.exclude_rids.append(col.get_rid())
@@ -3208,7 +3220,7 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 		gait = player_gait if player_gait != "" else "walk"
 	if bool(near.get("sprinting", false)):
 		gait = "sprint"
-	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0)))
+	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0))) * float(near.get("scent", 1.0))
 
 	if dist <= flee_thresh:
 		var away := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
