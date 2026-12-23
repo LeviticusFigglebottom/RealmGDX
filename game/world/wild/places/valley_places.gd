@@ -839,6 +839,8 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		var hint := String(c.get("hint", ""))
 		if can_reveal and bool((c.get("effect", {}) as Dictionary).get("reveal", false)):
 			hint = (hint + " " + String(w.get("reveal_hint", ""))).strip_edges()
+		if String((c.get("effect", {}) as Dictionary).get("bless", "")) != "" and TownBlessing.had_now(lv):
+			hint = TownBlessing.word("refused")
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint, "enabled": true})
 	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
@@ -849,6 +851,9 @@ func _active_boons(lv: Node) -> Array[String]:
 	var st := store(lv)
 	var b: Dictionary = st.slot(_slot(lv))["boons"]
 	var d := today(lv)
+	var prayed := TownBlessing.line_now(lv)
+	if prayed != "":
+		out.append(prayed)
 	var ks := b.keys()
 	ks.sort()
 	for k: Variant in ks:
@@ -949,6 +954,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		if not bool(got.get("ok", false)):
 			r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
 	_heal(lv, float(r.get("heal", 0.0)) - float(r.get("hurt", 0.0)))
+	if String(r.get("bless", "")) != "":                 # a prayer's own gift, one a day at whichever shrine (cloud CT, TownBlessing)
+		r["blessing"] = TownBlessing.pray(lv, String(r["bless"]))
+		r["text"] = (String(r["text"]) + " " + String((r["blessing"] as Dictionary)["text"])).strip_edges()
 	if String(r.get("boon", "")) != "":
 		var b: Dictionary = st.slot(slot)["boons"]
 		b[String(r["boon"])] = maxi(int(b.get(String(r["boon"]), -1)), day + int(r.get("boon_days", 1)) - 1)

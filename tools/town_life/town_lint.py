@@ -35,6 +35,12 @@ and of `towns/matters.json` (what goes on in a town over days, TownMatter), when
     M09 fewer than three matters any town can have (a quiet town would run dry or repeat itself)
     M10 a matter about a crisis without `over` (text and about: what is said when the crisis ends first), or `over` on another
 
+and of `towns/blessings.json` (what a prayer gives, TownBlessing), when the folder has one:
+
+    B01 a blessing without a name, its words or hours 1..24
+    B02 a blessing that changes nothing, or carries a number (`*_bp`) nothing reads
+    B03 an act's `bless`, or a wild shrine's `blessing` / pilgrims' `bless` (data/surfacing), names no blessing
+
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
 """
@@ -52,7 +58,7 @@ STRUCTURES = ROOT / "data" / "structures" / "_index.json"
 SETTLEMENT_RULES = ROOT / "data" / "world" / "settlement_rules.json"
 
 EFFECT_KEYS = {"coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing", "law", "rumour",
-               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "handler"}
+               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler"}
 TOP_REQ = ("kinds_order", "tiers", "words", "friend", "restock", "crisis_order")
 KIND_REQ = ("types", "tier_min", "words", "staff", "hours", "stock", "acts", "wealth", "crisis")
 
@@ -363,6 +369,43 @@ def validate_matters(d: dict, top: dict, kinds: dict) -> list[str]:
     return out
 
 
+BLESS_READ = {"stamina_bp", "price_bp"}   # TownBlessing.EFFECTS
+
+
+def blessings_named(kinds: dict, surfacing: Path = ROOT / "data" / "surfacing") -> dict[str, str]:
+    """where -> the blessing it gives, from the kinds' acts and the shrines of the wild and the road."""
+    out: dict[str, str] = {}
+    for kid, k in kinds.items():
+        for a in list(k.get("acts", [])) + [k[r] for r in ("thief", "lord", "friend") if isinstance(k.get(r), dict)]:
+            for e in _effect_list_of(a):
+                if isinstance(e, dict) and "bless" in e:
+                    out[f"{kid}/{a.get('id')}"] = str(e["bless"])
+    for name in ("wild_places.json", "nature_acts.json"):
+        for pid, p in json.loads((surfacing / name).read_text(encoding="utf-8")).get("places", {}).items():
+            if p.get("template") == "shrine":
+                out[pid] = str(p.get("blessing", ""))
+    for cid, c in json.loads((surfacing / "wayside_life.json").read_text(encoding="utf-8")).get("choices", {}).items():
+        if isinstance(c, dict) and "bless" in c:
+            out[f"wayside/{cid}"] = str(c["bless"])
+    return out
+
+
+def validate_blessings(d: dict, named: dict[str, str]) -> list[str]:
+    out: list[str] = []
+    kinds = d.get("kinds", {})
+    for bid, r in kinds.items():
+        h = r.get("hours")
+        if not r.get("name") or not r.get("said") or not (isinstance(h, int) and 1 <= h <= 24):
+            out.append(f"B01 {bid}: name, said and hours 1..24")
+        nums = {k for k in r if k.endswith("_bp")}
+        if nums - BLESS_READ or not any(r[k] for k in nums & BLESS_READ):
+            out.append(f"B02 {bid}: {sorted(nums) or 'no number'} (read: {sorted(BLESS_READ)})")
+    for where, bid in named.items():
+        if bid not in kinds:
+            out.append(f"B03 {where}: blessing '{bid}' is not in blessings.json")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -381,6 +424,9 @@ def main(argv=None) -> int:
     mp = root / "matters.json"
     if mp.exists():
         found += validate_matters(json.loads(mp.read_text(encoding="utf-8")), top, kinds)
+    bp = root / "blessings.json"
+    if bp.exists():
+        found += validate_blessings(json.loads(bp.read_text(encoding="utf-8")), blessings_named(kinds))
     for f in found:
         print(f)
     print(f"town_lint: {len(kinds)} kinds, {len(found)} findings")

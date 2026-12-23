@@ -522,6 +522,11 @@ static func sleeps(v: Variant) -> bool:
 	return false
 
 
+## Whether an act gives the day's blessing (effect `bless`, TownBlessing): one a day, at whichever shrine.
+static func blesses(act: Dictionary) -> bool:
+	return (act.get("effects", []) as Array).any(func(e: Variant) -> bool: return e is Dictionary and (e as Dictionary).has("bless"))
+
+
 ## The acts on offer to a player at `biz`: [{act, role}] with role acts | thief | lord | friend. `ctx`: {open (bool),
 ## friend (int), rank (int), day (int), done {act: day}}. An act already done today (once_per_day) or one that
 ## needs the door open while it is shut is listed with `enabled` false and a `why`. An act with `crises` [..] is offered
@@ -551,6 +556,8 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 		var why := ""
 		if bool(a.get("open_only", role != "thief")) and not bool(ctx.get("open", true)):
 			why = "shut"
+		elif bool(ctx.get("blessed", false)) and blesses(a):
+			why = "blessed"
 		elif bool(a.get("once_per_day", false)) and int(done.get(String(a.get("id", "")), -1)) == day:
 			why = "done_today"
 		elif int(a.get("cost", 0)) > int(ctx.get("money", 1 << 30)):
