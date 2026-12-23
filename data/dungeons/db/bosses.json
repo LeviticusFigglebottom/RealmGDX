@@ -294,7 +294,7 @@
    "endings": [{"id": "offering", "kind": "bargain", "needs_known": false, "cost_cp": 50, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "flood_spirit", "body": "boss_flood_spirit", "kinds": ["flooded_depth", "sunken_temple", "sewer"], "factions": ["drowned"], "bodies": ["flood_spirit", "nixie", "kelpie", "marsh_kelpie", "drowned_dead"],
+   "id": "flood_spirit", "body": "boss_flood_spirit", "band_k": 0.88, "kinds": ["flooded_depth", "sunken_temple", "sewer"], "factions": ["drowned"], "bodies": ["flood_spirit", "nixie", "kelpie", "marsh_kelpie", "drowned_dead"],
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["flood"]},
@@ -359,7 +359,7 @@
    "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 120, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "hive_queen", "body": "boss_hive_queen", "band_k": 0.7, "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
+   "id": "hive_queen", "body": "boss_hive_queen", "band_k": 0.95, "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
@@ -402,7 +402,7 @@
    "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "thorn_queen", "body": "boss_thorn_queen", "band_k": 0.85, "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
+   "id": "thorn_queen", "body": "boss_thorn_queen", "band_k": 1.05, "sim_archetype": "troll_matriarch", "kinds": ["fey_hollow"], "factions": [], "bodies": ["huldra", "leshy", "green_man", "redcap", "woodwose", "pixie_swarm", "vine_horror"], "any_body": true,
    "named": true, "hp_k": 2.9, "poise": 40,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []},
@@ -413,7 +413,7 @@
    "endings": [{"id": "answer_the_riddle", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "gone"}]
   },
   {
-   "id": "sapper_captain", "body": "boss_sapper_captain", "sim_archetype": "troll_matriarch", "kinds": ["siege_tunnel"], "factions": [], "bodies": ["deserters", "revenant_soldier", "raiders", "bandit", "tyrant_guard"], "any_body": true,
+   "id": "sapper_captain", "body": "boss_sapper_captain", "band_k": 0.88, "sim_archetype": "troll_matriarch", "kinds": ["siege_tunnel"], "factions": [], "bodies": ["deserters", "revenant_soldier", "raiders", "bandit", "tyrant_guard"], "any_body": true,
    "named": true, "hp_k": 3.0, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},

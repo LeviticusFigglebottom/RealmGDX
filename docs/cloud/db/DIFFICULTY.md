@@ -175,3 +175,7 @@ Both are registered in `tools/ci/run_godot_headless_ci.ps1` and are the knob's `
   not built.
 - The rumour reaches the town's talk through the quest log; `SettlementReasons.news_for` says one news line per
   conversation, so a town with several dungeons tells them over several talks.
+
+**Who keeps the first room of a tier 1 place stands there alone** (`SitePosts._first_alone`, 2026-12-23). Two cultists at the door
+cost a new hero who only strikes all he had, where the mouth said "well within your strength"; one costs him 27 to 45 %.
+`test_db_first_room` 5/5 over 48 places. Places entered before keep the plan they had.

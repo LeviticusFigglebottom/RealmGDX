@@ -13,6 +13,7 @@ extends RefCounted
 ## Determinism: SiteRng on the plan's own seed, keyed by level and pack index. Core code: species ids come from the plan.
 
 const ROOM_MARGIN := 5
+const SEAT_CLEAR := 28.0          # cells between a lord's seat and whoever stands there already
 const SPACING := [28.0, 20.0, 14.0, 10.0, 7.0, 5.0]   # tried in order until the pack fits
 const ENTRANCE_CLEAR := [48.0, 32.0, 20.0]
 const POINT_CLEAR := 10.0                 # nor on a key, lever, reward or stair landing
@@ -143,7 +144,13 @@ static func _seat(pool: Array, r: Dictionary, origin: Vector3i, placed: Array[Ve
 	var bd := INF
 	for c: Vector3i in pool:
 		var d := Vector2(c.x - mid.x, c.z - mid.z).length()
-		if d < bd and not placed.any(func(q: Vector3) -> bool: return q.distance_to(Vector3(c)) < SPACING[0]):
+		if d >= bd:
+			continue
+		var free := true
+		for q: Vector3 in placed:
+			var apart: float = q.distance_to(Vector3(c))
+			free = free and apart >= SEAT_CLEAR
+		if free:
 			bd = d
 			best = c
 	return best

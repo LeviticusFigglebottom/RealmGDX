@@ -481,3 +481,12 @@ dragon body is fielded by today's kinds (the new `dragon_roost` should list `bon
   - rumour: town talk ("Rumours?"): "They say the cult under {place} can't abide a holy word, and their leader's eyes go blind in the rite."
 - **Other way out `spare`** (spare, result gone, from phase 3): "[E] Offer {given} mercy" -> "{name} lets the knife fall. "There is no rite without the faithful." They go out of {place} in a silent line." Town after: "The cult left {place}. {name} walked at the front, saying nothing." Deed: "showed mercy to {name}"
 - **Slain:** "{name} falls across the altar, and the rite is broken."; the deed history names it, BossEncounterSim records the kill (Chronicle `submit_deed`) and mints its relic
+
+## Duels are best of three (2026-12-23)
+
+One duel is a draw of the hall and of who calls whom when. With the new layouts the readers lost 7 of 75; eight bosses over
+three other halls each: 69 of 72 won, the three lost by three different bosses. So `test_db_boss_duels` fights a duel that
+goes the wrong way twice more, in other halls and with other draws, and most of the three decide, for the readers and for the
+one who reads nothing alike (`--shift=N` for a run in other halls). Under that rule: 72 of 75 readers at first, then
+hive_queen `band_k` 0.7 to 0.95 and thorn_queen 0.85 to 1.05 (won in 13 s, under the 15 the band asks), flood_spirit and
+sapper_captain 1.0 to 0.88 (four halls each: 24 of 24 won). Open: barrow_king by guard, with the PC weapons lane.

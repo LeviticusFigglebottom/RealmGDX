@@ -100,9 +100,38 @@ static func of(plan: Dictionary) -> Dictionary:
 static func apply(plan: Dictionary) -> void:
 	if not dealt or String(plan.get("preset", "")) != "" or (plan.get("levels", []) as Array).is_empty():
 		return
+	if int(plan.get("tier", 1)) <= 1:
+		_first_alone(plan)
 	var out := _deal(plan)
 	out["rev"] = REV
 	plan["posts"] = out
+
+
+## In a beginner's place whoever keeps the first room he comes to stands there alone: two at once by the door cost one who only
+## strikes everything he had, where the mouth called it easy (test_db_first_room).
+static func _first_alone(plan: Dictionary) -> void:
+	var G := SiteMission.graph(plan)
+	var entry := String((plan.levels[0] as Dictionary).entry)
+	var seen := {entry: true}
+	var ring: Array[String] = [entry]
+	while not ring.is_empty():
+		var met := false
+		for pk_v: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []) as Array:
+			var pk: Dictionary = pk_v
+			if ring.has(String(pk.get("room", ""))):
+				met = true
+				if String(pk.get("role", "")) != "boss":
+					pk["count"] = [1, 1]
+		if met:
+			return
+		var next: Array[String] = []
+		for id: String in ring:
+			for e_v: Variant in G.get(id, []) as Array:
+				var to := String((e_v as Array)[0])
+				if not seen.has(to):
+					seen[to] = true
+					next.append(to)
+		ring = next
 
 
 static func _deal(plan: Dictionary) -> Dictionary:
