@@ -1429,28 +1429,42 @@ func _make(kind: String) -> void:
 					var b := a + PI * float(k)
 					leaf(Vector3(t.x, 0, t.z), Vector3(cos(b), 1.0, sin(b)), 0.15, 0.024, 0.35, pc(kind, 0), pc(kind, 1), LEAF, 0.6)
 				var hue := 2 if fposmod(a * 3.7, 1.0) < 0.7 else 4
-				head(t, 6, 0.052, 0.030, 1.5, pc(kind, hue), pc(kind, hue + 1), pc(kind, 6), 0.006), 0, 0.1, hx(kind, 0))
+				head(t, 6, 0.060, 0.040, 0.95, pc(kind, hue), pc(kind, hue + 1), pc(kind, 6), 0.006), 0, 0.1, hx(kind, 0))
 		"tumbleweed":                                       # a ball of dry wire the wind has let go of here
-			var mid := Vector3(0, 0.20, 0)
-			for i in 26:
-				var y := 1.0 - 2.0 * (float(i) + 0.5) / 26.0
+			var mid := Vector3(0, 0.17, 0)
+			var hoops := 16 if lite else 34
+			for i in hoops:                                  # each twig bends round the ball and in again
+				var y := 1.0 - 2.0 * (float(i) + 0.5) / float(hoops)
 				var q := sqrt(1.0 - y * y)
 				var way := Vector3(cos(2.4 * float(i)) * q, y, sin(2.4 * float(i)) * q)
-				var end := mid + way * rr(0.15, 0.20)
-				var knee := mid + (way + Vector3(-way.z, 0.2, way.x) * 0.5) * 0.10
-				stem(mid, knee, 0.004, 0.003, pc(kind, 0), pc(kind, 1), 3, 0.3)
-				stem(knee, end, 0.003, 0.002, pc(kind, 1), pc(kind, 2), 3, 0.4)
-				if not lite:
-					stem(knee, end + Vector3(way.z, 0.3, -way.x) * 0.055, 0.0025, 0.0015, pc(kind, 1), pc(kind, 2), 3, 0.4)
+				var side := way.cross(Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1))).normalized()
+				var prev := mid + way * 0.05
+				for k in 4:
+					var turn := 0.42 * float(k + 1)
+					var to := mid + (way * cos(turn) + side * sin(turn)) * lerpf(0.13, 0.175, float(k) / 3.0)
+					stem(prev, to, 0.0036 - 0.0006 * float(k), 0.0030 - 0.0006 * float(k), pc(kind, mini(k, 2)), pc(kind, mini(k + 1, 2)), 3, 0.3)
+					if k > 0 and not lite:
+						stem(to, to + (way.cross(side) * rr(-1, 1) + way * 0.6).normalized() * 0.035, 0.0018, 0.0010, pc(kind, 1), pc(kind, 2), 3, 0.3)
+					prev = to
 		"termite_mound":                                    # red earth built into chimneys, hard as brick and busy inside
-			for i in 6:
+			for i in 7:
 				var a := 2.4 * float(i)
-				var p := Vector3(cos(a), 0, sin(a)) * (0.0 if i == 0 else rr(0.09, 0.17))
-				var h := rr(0.50, 0.66) if i == 0 else rr(0.16, 0.40)
-				var w := 0.100 if i == 0 else rr(0.050, 0.075)
-				var knee := p * 0.85 + Vector3(rr(-0.02, 0.02), h * 0.55, rr(-0.02, 0.02))
-				stem(p, knee, w, w * 0.72, pc(kind, 0), pc(kind, 1), 7, 0.0)
-				stem(knee, p * 0.8 + Vector3(0, h, 0), w * 0.72, w * 0.18, pc(kind, 1), pc(kind, 2), 7, 0.0)
+				var p := Vector3(cos(a), 0, sin(a)) * (0.0 if i == 0 else rr(0.09, 0.18))
+				var h := rr(0.48, 0.64) if i == 0 else rr(0.14, 0.40)
+				var w := 0.105 if i == 0 else rr(0.055, 0.080)
+				var from := p
+				var wide := w
+				for k in 5:                                  # each day's work a lump on the last
+					var up := float(k + 1) / 5.0
+					var to := p * lerpf(1.0, 0.72, up) + Vector3(rr(-0.018, 0.018), h * up, rr(-0.018, 0.018))
+					var next := w * (lerpf(1.0, 0.30, up) + rr(-0.10, 0.12))
+					stem(from, to, wide, next, pc(kind, posmod(k + i, 2)), pc(kind, 1 + posmod(k, 2)), 7, 0.0)
+					from = to
+					wide = next
+				stem(from, from + Vector3(0, 0.022, 0), wide, wide * 0.35, pc(kind, 2), pc(kind, 2), 7, 0.0)
+				for k in 5:
+					var b := 2.4 * float(k) + float(i)
+					gemlet(p + Vector3(cos(b), 0, sin(b)) * w * 1.05 + Vector3(0, 0.008, 0), rr(0.012, 0.024), pc(kind, 0))
 		"spear_aloe":                                       # toothed blades in a rosette and candles of orange over them
 			for i in 15:
 				var a := 2.4 * float(i)
@@ -1461,7 +1475,7 @@ func _make(kind: String) -> void:
 				stem(Vector3.ZERO, top, 0.010, 0.006, pc(kind, 2), pc(kind, 2), 4, 0.4)
 				for k in 22:
 					var b := 2.4 * float(k)
-					leaf(top - Vector3(0, 0.0085 * float(k), 0), Vector3(cos(b), -0.55, sin(b)), 0.034, 0.010, 0.2, pc(kind, 3), pc(kind, 4), PETAL, 0.4)
+					leaf(top - Vector3(0, 0.0085 * float(k), 0), Vector3(cos(b), -0.45, sin(b)), 0.052, 0.018, 0.2, pc(kind, 3), pc(kind, 4), PETAL, 0.4)
 		"desert_melon":                                     # a vine across the sand with striped gourds: bitter, and all the water there is
 			for i in 5:
 				var a := TAU * float(i) / 5.0 + rr(-0.3, 0.3)
@@ -1479,8 +1493,16 @@ func _make(kind: String) -> void:
 						var e1 := q + Vector3(cos(b1) * 0.048, 0.044, sin(b1) * 0.048)
 						var e2 := q + Vector3(cos(b2) * 0.048, 0.044, sin(b2) * 0.048)
 						var nm := Vector3(cos((b1 + b2) * 0.5), 0.5, sin((b1 + b2) * 0.5)).normalized()
-						_tri(e1, q + Vector3(0, 0.086, 0), e2, nm, hue, hue, hue, FLAT, 0.0)
-						_tri(e1, e2, q + Vector3(0, 0.002, 0), nm, hue, hue, hue, FLAT, 0.0)
+						var up := Vector3(0, 0.030, 0)
+						var h1 := q.lerp(e1, 0.68)
+						var h2 := q.lerp(e2, 0.68)
+						h1.y = q.y + 0.044
+						h2.y = q.y + 0.044
+						for s: float in [-1.0, 1.0]:                 # belt to shoulder, shoulder to pole, above and below
+							var nu := (nm + Vector3(0, 0.8 * s, 0)).normalized()
+							_tri(e1, h1 + up * s, e2, nu, hue, hue, hue, FLAT, 0.0)
+							_tri(e2, h1 + up * s, h2 + up * s, nu, hue, hue, hue, FLAT, 0.0)
+							_tri(h1 + up * s, q + Vector3(0, 0.044 + 0.041 * s, 0), h2 + up * s, Vector3(nu.x * 0.4, s, nu.z * 0.4).normalized(), hue, hue, hue, FLAT, 0.0)
 		"dune_bones":                                       # ribs standing out of the sand: it came this far
 			for i in 5:
 				for s: float in [-1.0, 1.0]:
@@ -1563,11 +1585,15 @@ func _make(kind: String) -> void:
 					stem(p + Vector3(0, y, 0), p + Vector3(0, y + tall * 0.25, 0), q * 0.92, q * 0.85, pc(kind, 3), pc(kind, 3), 6, 0.0)
 		"char_stump":                                       # black and split, and out of its foot one green shoot
 			stem(Vector3.ZERO, Vector3(0.01, 0.15, 0), 0.105, 0.080, pc(kind, 0), pc(kind, 1), 8, 0.0)
+			var tall: Array[float] = [0.33, 0.27, 0.19, 0.0, 0.17, 0.0, 0.22]      # one side stood longer than the other
 			for i in 7:
 				var a := TAU * float(i) / 7.0
-				var out := Vector3(cos(a), 0, sin(a)) * 0.062
-				stem(out + Vector3(0, 0.13, 0), out * 1.05 + Vector3(0, rr(0.18, 0.31), 0), 0.026, 0.004, pc(kind, 1), pc(kind, 0), 4, 0.0)
-				stem(out * 1.3, out * 2.7, 0.030, 0.008, pc(kind, 0), pc(kind, 1), 4, 0.0)
+				var out := Vector3(cos(a), 0, sin(a)) * 0.052
+				if tall[i] > 0.0:
+					stem(out + Vector3(0, 0.12, 0), out * 1.15 + Vector3(0, lerpf(0.13, tall[i], 0.7), 0), 0.038, 0.026, pc(kind, 1), pc(kind, 0), 5, 0.0)
+					stem(out * 1.15 + Vector3(0, lerpf(0.13, tall[i], 0.7), 0), out * 0.95 + Vector3(0, tall[i], 0), 0.026, 0.006, pc(kind, 0), pc(kind, 1), 5, 0.0)
+				if posmod(i, 2) == 0:
+					stem(out * 1.5, out * 3.2, 0.030, 0.008, pc(kind, 0), pc(kind, 1), 4, 0.0)
 			for i in 3:
 				var foot := Vector3(0.13, 0, 0.03 * float(i))
 				var top := foot + Vector3(0.05, 0.16 + 0.04 * float(i), 0.02)
@@ -1593,12 +1619,12 @@ func _make(kind: String) -> void:
 			for i in 5:
 				var p := _spot(0.17)
 				var h := rr(0.05, 0.17)
-				var bigger := rr(0.055, 0.090)
+				var bigger := rr(0.085, 0.130)
 				stem(p, p + Vector3(0, h, 0), 0.011, 0.009, pc(kind, 0), pc(kind, 0), 5, 0.0)
 				for k in 17:
 					var ring := float(k) / 17.0
 					var b := 2.4 * float(k)
-					leaf(p + Vector3(0, h, 0), Vector3(cos(b), lerpf(2.2, 0.18, ring), sin(b)), bigger * lerpf(0.35, 1.0, ring), 0.028, 0.15, pc(kind, 1), pc(kind, 2), LEAF, 0.0)
+					leaf(p + Vector3(0, h, 0), Vector3(cos(b), lerpf(2.2, 0.18, ring), sin(b)), bigger * lerpf(0.35, 1.0, ring), 0.040, 0.15, pc(kind, 1), pc(kind, 2), LEAF, 0.0)
 				if i == 0:
 					for k in 22:
 						var b := 2.4 * float(k)
@@ -1659,12 +1685,12 @@ func _make(kind: String) -> void:
 				ends.append(to)
 				froms.append(from)
 			for i in froms.size():
-				for k in (8 if lite else 20):
+				for k in (14 if lite else 34):
 					var b := 2.4 * float(k)
 					var at := froms[i].lerp(ends[i + 1], fposmod(float(k) * 0.618, 1.0))
 					var out := Vector3(cos(b), sin(b * 1.7) * 0.8, sin(b)).normalized()
-					var w := Vector3(-out.z, 0, out.x) * 0.0022
-					_tri(at + out * 0.018 - w, at + out * 0.018 + w, at + out * 0.055, out, pc(kind, 3), pc(kind, 3), pc(kind, 4), FLAT, 0.0)
+					var w := Vector3(-out.z, 0, out.x) * 0.0046
+					_tri(at + out * 0.018 - w, at + out * 0.018 + w, at + out * 0.068, out, pc(kind, 3), pc(kind, 3), pc(kind, 4), FLAT, 0.0)
 		"cactus_ribs":                                      # an old giant lies here: grey ribs, and the hole an owl raised its young in
 			for i in 7:
 				var a := -0.9 + 0.30 * float(i)
@@ -1825,8 +1851,9 @@ func _make(kind: String) -> void:
 					var hue := pc(kind, posmod(k * 2 + ring, 3))
 					_tri(lo1, hi1, lo2, nm, hue, hue, hue, FLAT, 0.0)
 					_tri(lo2, hi1, hi2, nm, hue, hue, hue, FLAT, 0.0)
-					_tri(lo1, hi1, lo2, -nm, pc(kind, 3), pc(kind, 3), pc(kind, 3), FLAT, 0.0)
-					_tri(lo2, hi1, hi2, -nm, pc(kind, 3), pc(kind, 3), pc(kind, 3), FLAT, 0.0)
+					var ins := 0.93                               # the hollow of it: a shell inside the shell
+					_tri(ce + (lo1 - ce) * ins, ce + (hi1 - ce) * ins, ce + (lo2 - ce) * ins, -nm, pc(kind, 3), pc(kind, 3), pc(kind, 3), FLAT, 0.0)
+					_tri(ce + (lo2 - ce) * ins, ce + (hi1 - ce) * ins, ce + (hi2 - ce) * ins, -nm, pc(kind, 3), pc(kind, 3), pc(kind, 3), FLAT, 0.0)
 			for i in 3:
 				var foot := Vector3(-0.10 + 0.02 * float(i), 0, -0.05 + 0.05 * float(i))
 				var top := foot + Vector3(-0.03, rr(0.24, 0.34), 0.02 * float(i))

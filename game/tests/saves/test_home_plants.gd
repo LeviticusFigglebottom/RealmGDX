@@ -60,6 +60,8 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 	var things: Array[Vector3] = []
 	for h: Dictionary in lv.valley_gear.gear.heaps():
 		things.append(ValleyGear._heap_at(h))
+	var law: ValleyLawLife = ValleyLawLife.of(lv)
+	var cage: Vector3 = law.places(lv)["cell"]               # the lock-up is only built where there is a window
 	var say := func(what: String, p: Array) -> void:
 		if not bad.has(what):
 			bad[what] = []
@@ -77,6 +79,8 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 		for t: Vector3 in things:
 			if Vector2(t.x - at.x, t.z - at.z).length() < 1.0 + foot:
 				say.call("a thing laid down", p)
+		if Vector2(cage.x - at.x, cage.z - at.z).length() < 1.0 + 1.3 + foot:
+			say.call("the lock-up's place", p)
 		var r := fld.surface_range(at.x, at.z, 0.35, 0.35)
 		if at.y < r.x - 0.15 or at.y > r.y + 0.02:
 			say.call("the air or the earth (%+.2f)" % snappedf(at.y - r.x, 0.05), p)
@@ -131,7 +135,7 @@ func _run() -> void:
 		f.store_buffer(FileAccess.get_file_as_bytes(DIR + old + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
 		f.close()
 		var lv: LivingValley = await Lib.open(self, tmp, {"save_path": p})
-		var in_valley := lv.valley_gear.gear.heaps().size() + (0 if lv._in_dungeon else 1)
+		var in_valley := lv.valley_gear.gear.heaps().size() + (0 if lv._in_dungeon or lv.session.player_save._slots.is_empty() else 1)     # a save without the hero's place opens where a new journey does
 		_ok(lv.session.plants_rev == KeptPlaces.REV and lv.session.kept_places.size() >= in_valley, "%s: from before these plants, his places are kept: %d for %d (in the barrow: %s, hamlet %d, at %s)" % [old,
 			lv.session.kept_places.size(), in_valley, lv._in_dungeon, lv._hamlet_idx, lv.player_actor.global_position])
 		var all := await _judge(lv, old)

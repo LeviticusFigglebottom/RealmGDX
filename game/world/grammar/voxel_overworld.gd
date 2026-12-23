@@ -1873,6 +1873,16 @@ func _build_dressing(between := Callable()) -> void:
 			keep_clear.append(Vector3(pos.x, pos.y, maxf(float(st["radius"]), minf(maxf(fp.x, fp.z) * 0.4, 6.0))))
 			if is_instance_valid(built_ground):
 				built_ground.call(&"add_thing", xf, Vector2(fp.x, fp.z))
+		if is_instance_valid(built_ground) and not (pf["col"] as PackedVector3Array).is_empty():
+			# What one bumps into, a house's porch and steps too, and it need not lie round the site's middle.
+			if not pf.has("col_box"):
+				var solid: PackedVector3Array = pf["col"]
+				var box := AABB(solid[0], Vector3.ZERO)
+				for v: Vector3 in solid:
+					box = box.expand(v)
+				pf["col_box"] = box
+			var cb: AABB = pf["col_box"]
+			built_ground.call(&"add_thing", xf * Transform3D(Basis.IDENTITY, cb.get_center()), Vector2(cb.size.x, cb.size.z))
 		if pf.has("top") and (pf["top"] as Vector3).is_finite() and String(st["id"]) in smokers:
 			chimneys.append(xf * (pf["top"] as Vector3))
 		if visuals and pf.has("wheel") and mill_wheel == null:
