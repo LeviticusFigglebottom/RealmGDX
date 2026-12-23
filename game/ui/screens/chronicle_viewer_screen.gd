@@ -662,7 +662,7 @@ func _populate_chapters_from_book_data() -> void:
 				"place_name": pname,
 				"is_local": int(dr.get("place", focus_sid)) == focus_sid,
 				"worldline": false,
-				"body": "\"%s\"" % rtxt,
+				"body": VoiceWords.say("\"%s\"" % rtxt),
 				"why": why_arr,
 				"search_blob": ("rumour %s %s" % [pname, rtxt]).to_lower(),
 			})

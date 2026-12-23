@@ -892,7 +892,7 @@ func _render_all() -> void:
 	_title_lbl.text = m_name
 	var licence: String = String(_market_state.get("licence", "Open Market"))
 	var quote: String = String(_market_state.get("quote", ""))
-	_sub_lbl.text = "%s%s" % [licence, (" · “%s”" % quote) if quote != "" else ""]
+	_sub_lbl.text = "%s%s" % [licence, VoiceWords.say(" · “%s”" % quote) if quote != "" else ""]
 
 	Page.toolbar_button(_btn_mode_buy, page_theme(), text_scale, _mode == MODE_BUY)
 	Page.toolbar_button(_btn_mode_sell, page_theme(), text_scale, _mode == MODE_SELL)
