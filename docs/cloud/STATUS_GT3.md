@@ -213,3 +213,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 10:10 UTC: GT3 takes 1223_100935_worldgen (7c1422a0, test_region_lands first) and 1223_100944_worldgen (f3d5b9bd).
 - 2026-12-23 10:28 UTC: GT3 takes 1223_102741_motion (68115b1e, 22 suites, then the core list); 064306's core stops at 33 rows, superseded by it. 102653_warden3 is GT4's and 102725_one-batch2 GT7's by the split.
 - 2026-12-23 10:32 UTC: 103048_oldbodies is GT6's (it was first); GT3 goes on with 100944_worldgen, 102741_motion and its core, 062155's memory rounds. The bv parts, warden3, warden4 and arms3 are left to the others.
+- 2026-12-23 10:34 UTC: GT3 takes 1223_103330_creatures (1911b53f).
