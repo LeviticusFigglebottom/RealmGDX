@@ -8,7 +8,9 @@ extends SceneTree
 ##   OW4  the week is over: the card's line names takings, wages and levy, they add up to what is in the till, and a
 ##        first week of n days takes about n sevenths of a whole one
 ##   OW5  a whole week more; quick save, the till emptied into the purse, quick load: the till is full again, once
-##   OW6  he is on the way to profit: at this rate the stall has paid for itself within a season
+##   OW6  he is on the way to profit: in quiet weeks the stall has paid for itself within a season; a week in which a fire
+##        or a war kept custom away leaves less, and (OW6b) its line on the card says so
+##   OW7  while a week runs the book says each morning what has come in and something of the day before, never the same twice
 ## Run: godot --headless --path game --script res://tests/townlife/test_town_own_week.gd
 
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -164,12 +166,22 @@ func _weeks() -> void:
 	# ---- a whole week
 	var w1 := TownLife.today(v)
 	nights = 0
+	var notes: Array = []
 	while TownOwn.week_of(TownLife.today(v)) == TownOwn.week_of(w1) and nights < 8:
 		await _night()
 		nights += 1
+		if nights in [1, 2, 3] and TownOwn.week_of(TownLife.today(v)) == TownOwn.week_of(w1):
+			await _manage(bid)
+			notes.append(String(tl.last_card.get("body", "")).get_slice("\n", 0))
+			await _shut()
+	_gate("OW7", notes.size() == 3 and notes[0] != notes[1] and notes[1] != notes[2] and notes.all(func(n: String) -> bool: return n.contains(TownOwn.word("running_line").get_slice("{", 0))),
+		"three mornings, three different things in the book", str(notes))
 	await _manage(bid)
 	e = _entry(bid)
 	var l2: Dictionary = (e["ledger"] as Array).back()
+	body = String(tl.last_card.get("body", "")).get_slice("\n", 0)
+	var told := (l2["hard"] as Array).all(func(c: String) -> bool: return body.contains(TownOwn._trait("hard", c))) and body.contains(TownOwn.word("hard_line").get_slice("{", 0)) == not (l2["hard"] as Array).is_empty()
+	_gate("OW6b", told, "the week's line says what kept custom away, and nothing in a quiet week", "%s: %s" % [l2["hard"], body.left(220)])
 	await _shut()
 	var part := float(7 - posmod(day0, 7)) / 7.0
 	var got := float(int(l1.get("takings", 0))) / maxf(1.0, float(int(l2["takings"])))
@@ -194,5 +206,10 @@ func _weeks() -> void:
 	var again: bool = await D.click("own:collect:" + bid)
 	_gate("OW5c", again and _money() == m1 + till and int(_entry(bid)["till"]) == 0, "and pays then")
 	await _shut()
-	var weeks := ceili(float(paid) / maxf(1.0, float(int(l2["net"]))))
-	_gate("OW6", int(l2["net"]) > 0 and weeks >= 3 and weeks <= 13, "a stall of %d that leaves %d a week has paid for itself in %d weeks" % [paid, int(l2["net"]), weeks])
+	# In a town at peace the price is back within a season; in a hard week the card says what kept custom away.
+	var quiet := int(TownOwn.week_result(e, int(l2["week"]), {"seed": int(v.session.world_seed), "slot": v.local_slot, "crises": [], "lord": false})["net"])
+	var weeks := ceili(float(paid) / maxf(1.0, float(quiet)))
+	var hard: Array = l2["hard"]
+	_gate("OW6", int(l2["net"]) > 0 and weeks >= 3 and weeks <= 13 and (int(l2["net"]) >= quiet if hard.is_empty() else int(l2["net"]) < quiet),
+		"a stall of %d leaves %d in a quiet week and has paid for itself in %d such weeks; this one left %d" % [paid, quiet, weeks, int(l2["net"])],
+		"weeks %s; staff %s; crises %s; rival %s" % [str(e["ledger"]), str(e["staff"]), str(tl.crises_at(v, TownLife.VALLEY_SID)), str(e["rival"])])
