@@ -101,7 +101,7 @@ func _judge(lv: LivingValley, name: String) -> Array:
 	var all := plants(lv)
 	var bad := _in_the_way(lv, all)
 	_ok(all.size() > 3000, "%s: %d plants, ground %d, places kept: %d" % [name, all.size(), lv.session.saved_ground_rev, lv.session.kept_places.size()])
-	_ok(bad.is_empty() and looked == all.size(), "%s: none in the way of anything (%d looked at)" % [name, looked])
+	_ok(bad.is_empty() and looked == all.size() and looked > 3000, "%s: none in the way of anything (%d looked at)" % [name, looked])
 	for what: String in bad:
 		print("     %s: %d, %s" % [what, (bad[what] as Array).size(), str((bad[what] as Array).slice(0, 4))])
 	return all
