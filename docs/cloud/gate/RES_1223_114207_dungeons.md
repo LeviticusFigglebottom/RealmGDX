@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 16 to come, 12:31 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 16 to come, 12:32 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -207,5 +207,6 @@ Kept short as in 1223_113102: dungeon_play with `--seeds 2`, build and entrance 
 **First part done: 10 of the 12 kinds green;** red are mine (MO4) and siege_tunnel (MO8), as above. smugglers_cove, red for MO7 earlier, is green. Plant harsh: MO3 red as asked (its MO4 is the red that stands without a plant too).
 Plants so far: forget MO7 red, walled MO4 red, stiff MO10 red, as asked.
 Plant deaf on haunted_manor: MO9 red; its MO11 half runs on cult_shrine.
+Plant deaf on cult_shrine: MO11 red. All five plants are caught.
 
 
