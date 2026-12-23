@@ -435,6 +435,8 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_seat"; Script = "res://tests/sk/test_sk_magic_seat.gd" },
     # Cloud SK magic, weather and iron, live from New Journey: Storm and Flame at the yard's posts, dry and in rain.
     @{ Name = "test_sk_magic_rain"; Script = "res://tests/sk/test_sk_magic_rain.gd" },
+    # Cloud SK magic: a theme that brings its own magic words brings all of them.
+    @{ Name = "test_sk_magic_words"; Script = "res://tests/sk/test_sk_magic_words.gd" },
     # Soak, then shock, in the matter simulation (no special case in the code).
     @{ Name = "test_soak_shock"; Script = "res://magic/tests/test_soak_shock.gd" },
     # Cloud SK magic, balance: casters and fighters of the third hour against the same foes, on the game's own fight code
