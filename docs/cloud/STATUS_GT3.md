@@ -234,3 +234,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 11:21 UTC: GT3 takes 1223_112103_worldgen (1d81c291).
 - 2026-12-23 11:23 UTC: GT3 takes 1223_112238_worldgen (a7d32472).
 - 2026-12-23 11:24 UTC: GT3 takes 1223_112245_worldgen (c81b5789).
+- 2026-12-23 11:25 UTC: GT3 runs 1223_112238, 112245 and 112252 (test_ways_ridden set=0 on a7d32472, c81b5789, daa9bd47) one after another, alone; everything else here is paused until they are done.
