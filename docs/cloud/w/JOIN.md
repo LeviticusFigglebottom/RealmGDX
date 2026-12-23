@@ -28,3 +28,5 @@ One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle:
   ground's making after the fixture was recorded (fe8d2a5c6): the watering place, the mill road's bed (03d50cde6, 247dcdadd), the switchback's grade; which of them it is
   was not taken apart. Houses and hero stand where they stood, none sunk. The fixture is left as it was: whether an old journey keeps its old ground to the cell,
   or takes such repairs, is for the playtest line to say.
+- `test_out_of_the_water` OW4, the planted case only (without the jump 4 of 10 upright banks hold him, 5 are asked): the same 4 of 10 on `trial-s4b` 1a96e6f7 by itself
+  (Linux headless). Every check of the game itself is green on both. The bound is left as it was.
