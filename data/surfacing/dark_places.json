@@ -71,7 +71,7 @@
   "who": {"none": "nobody", "kept": "nobody now, but the candles are this morning's"},
   "acts": [
    {"id": "read", "text": "Kneel and read it", "hint": "The picture first, then the strokes under it.", "result": "{look} Under it a mason has cut {strokes}. The Chronicle tells it so: \"{told}\"", "reveal": true, "note": "read"},
-   {"id": "book", "text": "Find the year in the Chronicle", "hint": "The same day, in ink.", "result": "", "needs": "read", "opens": "book"},
+   {"id": "book", "text": "Find the year in the Chronicle", "hint": "The same day, in ink.", "result": "", "needs": "read", "opens": "annals"},
    {"id": "clean", "text": "Scrape the moss off it", "hint": "Three quarters of an hour, and your nails.", "result": "Under the moss the ground of the picture is red. It was meant to be seen from the road. Once you are done, it is.", "unless": ["clean", "struck"], "minutes": 45, "sets": {"clean": "day"}, "standing": "civic_service", "boon": ["ancestors_nod", 1], "rumour": "clean"},
    {"id": "strike", "text": "Prise the bronze out of it", "hint": "Nine copper in old nails. They hold the names on.", "result": "Nine copper's worth of green nails. The names come away with them, and one of the faces.", "unless": ["struck"], "money": 9, "sets": {"struck": "day"}, "standing": "steal", "law_by_day": "Theft", "boon": ["ill_omen", 3], "rumour": "struck"},
    {"id": "leave", "text": "Leave it standing", "hint": "", "result": "", "leave": true}
@@ -84,7 +84,7 @@
    "clean": ["They tell me you cleaned the old stone. My children asked me who the people on it were, and I had to go and read it myself.", "There are candles at the picture stone again. Two, last night. I don't know who puts them there, and I'm not asking."],
    "struck": ["Have you seen what they did to the picture stone? There's a hole where a man's face was. For nails."]
   },
-  "strokes": {"0": "a ring, for the year they began to count", "n": "{roman} strokes deep, for the year {year}"},
+  "strokes": {"0": "a ring, for the year they began to count", "n": "{roman}, for the year {year}"},
   "arms": {
    "lion": "a lion",
    "eagle": "an eagle",
@@ -155,13 +155,13 @@
     "1": [
      {"id": "sit", "text": "Sit down with them a while", "hint": "Once a day.", "result": "Nobody says anything. After a time you find you have been listening to a lark.", "heal": 0.3, "daily": true},
      {"id": "tale", "text": "Read the shields", "hint": "{a0} and {a1}.", "result": "On the one {a0}, on the other {a1}. Somebody has turned them so that they lean on each other. The Chronicle has it so: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Leave them lying", "hint": "", "result": "", "leave": true}
     ],
     "2": [
      {"id": "mend", "text": "Turn the coats back and dig", "hint": "Four hours, alone.", "result": "It takes longer when nobody hands you anything. When it is done it looks the same as if it had been done by somebody better.", "minutes": 240, "stage": 1, "how": 4, "standing": "help_poor", "rumour": "late"},
      {"id": "tale", "text": "Look at what is left", "hint": "Not much.", "result": "Buttons, a buckle, a string with knots in it, trodden into the mud. The Chronicle has it so: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Go round it", "hint": "", "result": "", "leave": true}
     ]
    },
@@ -219,13 +219,13 @@
     "1": [
      {"id": "sit", "text": "Stand by the stone a while", "hint": "Once a day.", "result": "The chain knocks on the post when the wind gets up. With nothing on it, it sounds like somebody working.", "heal": 0.3, "daily": true},
      {"id": "tale", "text": "Read the board", "hint": "It is still up.", "result": "\"{who}. {deed}.\" Below it somebody has scratched, small: \"and could whistle\". The Chronicle has it so: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Walk on", "hint": "", "result": "", "leave": true}
     ],
     "2": [
      {"id": "mend", "text": "Cut him down after all", "hint": "An hour and a half. By day the law can see you.", "result": "He weighs nothing. You put him where the ground is soft, and his own flowers on top, since they are there.", "minutes": 90, "stage": 1, "how": 4, "law_by_day": "Vandalism", "standing": "help_poor", "rumour": "late"},
      {"id": "tale", "text": "Read the board", "hint": "It is still up.", "result": "\"{who}. {deed}.\" The Chronicle has it so: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Walk on under it", "hint": "", "result": "", "leave": true}
     ]
    },
@@ -285,13 +285,13 @@
     "1": [
      {"id": "sit", "text": "Walk along the stakes", "hint": "Once a day.", "result": "A house to every stake. Some of the ribbons are new. One has a wooden spoon hung on it, and you will never know why.", "heal": 0.3, "daily": true},
      {"id": "tale", "text": "Ask whose the tallest is", "hint": "It has three ribbons.", "result": "\"That's the house that took the others in.\" The Chronicle has only this: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Go on", "hint": "", "result": "", "leave": true}
     ],
     "2": [
      {"id": "mend", "text": "Right the cart, and cut stakes", "hint": "Four hours. {kin} watches from the road.", "result": "After the tenth stake he comes over and says a house. After the twentieth he takes the knife out of your hand and does the notches himself.", "minutes": 240, "stage": 1, "how": 4, "standing": "help_poor", "rumour": "late"},
      {"id": "tale", "text": "Read the board on the post", "hint": "It is short.", "result": "\"Keep off.\" The Chronicle has a little more: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Go round", "hint": "", "result": "", "leave": true}
     ]
    },
@@ -350,13 +350,13 @@
     "1": [
      {"id": "sit", "text": "Hold the other end of a beam", "hint": "Once a day.", "result": "You hold, he hammers. There is cider afterwards, out of the kettle.", "heal": 0.3, "daily": true},
      {"id": "tale", "text": "Ask him how it was", "hint": "He tells it better now.", "result": "\"They came from there, and it went up like that.\" The Chronicle tells it shorter: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Leave him singing", "hint": "", "result": "", "leave": true}
     ],
     "2": [
      {"id": "mend", "text": "Rake it out, and stand a post", "hint": "Four hours, alone.", "result": "You put four posts up, and a sack of barley under the driest corner. By the time you have gone, somebody is standing at the edge of the field.", "cost": 8, "minutes": 240, "stage": 1, "how": 4, "standing": "help_poor", "rumour": "late"},
      {"id": "tale", "text": "Look at the bed", "hint": "What is left.", "result": "Two sizes of shoe under it. The Chronicle has it so: \"{told}\"", "reveal": true},
-     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "annals"},
      {"id": "leave", "text": "Leave it", "hint": "", "result": "", "leave": true}
     ]
    },
@@ -452,8 +452,8 @@
     {"m": "spearman", "x": 0.7, "y": 0.17, "s": 0.62, "f": 1, "d": 0.6},
     {"m": "spearman", "x": -0.5, "y": 0.11000000000000001, "s": 0.7},
     {"m": "spearman", "x": 0.5, "y": 0.11000000000000001, "s": 0.7, "f": 1},
-    {"m": "swordsman", "x": -0.22, "y": 0.07, "s": 0.8, "d": 1.1},
-    {"m": "swordsman", "x": 0.22, "y": 0.07, "s": 0.8, "f": 1, "d": 1.1},
+    {"m": "swordsman", "x": -0.22, "y": 0.07, "s": 0.8, "d": 1.1, "name": 1},
+    {"m": "swordsman", "x": 0.22, "y": 0.07, "s": 0.8, "f": 1, "d": 1.1, "name": 1},
     {"m": "fallen", "x": 0, "y": 0.02, "s": 0.56, "d": 1.2},
     {"m": "fallen", "x": -0.58, "y": 0.0, "s": 0.52, "d": 1.2, "many": 1},
     {"m": "fallen", "x": 0.6, "y": 0.0, "s": 0.52, "f": 1, "d": 1.2, "many": 2},
@@ -461,8 +461,8 @@
     {"m": "crowfly", "x": 0.24, "y": 1.3, "s": 0.45, "f": 1, "many": 2}
    ],
    "war": [
-    {"m": "king", "x": -0.62, "y": 0.07, "s": 0.92},
-    {"m": "king", "x": 0.62, "y": 0.07, "s": 0.92, "f": 1},
+    {"m": "king", "x": -0.62, "y": 0.07, "s": 0.92, "name": 1},
+    {"m": "king", "x": 0.62, "y": 0.07, "s": 0.92, "f": 1, "name": 1},
     {"m": "shield", "x": -0.62, "y": 1.28, "s": 0.5, "arms": 0},
     {"m": "shield", "x": 0.62, "y": 1.28, "s": 0.5, "arms": 1},
     {"m": "sword", "x": 0, "y": 0.07, "s": 1.12, "d": 1.1},
@@ -470,8 +470,8 @@
     {"m": "spearman", "x": 0.27, "y": 0.07, "s": 0.5, "f": 1, "d": 0.6}
    ],
    "peace": [
-    {"m": "king", "x": -0.34, "y": 0.07, "s": 0.98},
-    {"m": "king", "x": 0.34, "y": 0.07, "s": 0.98, "f": 1},
+    {"m": "king", "x": -0.34, "y": 0.07, "s": 0.98, "name": 1},
+    {"m": "king", "x": 0.34, "y": 0.07, "s": 0.98, "f": 1, "name": 1},
     {"m": "knot", "x": 0, "y": 0.72, "s": 0.52, "d": 1.2},
     {"m": "shield", "x": -0.74, "y": 0.98, "s": 0.62, "arms": 0},
     {"m": "shield", "x": 0.74, "y": 0.98, "s": 0.62, "arms": 1},
@@ -517,7 +517,7 @@
     {"m": "flame", "x": -0.52, "y": 0.62, "s": 0.66, "d": 1.1},
     {"m": "flame", "x": 0.0, "y": 1.1, "s": 0.42, "d": 1.1},
     {"m": "flame", "x": 0.52, "y": 0.6, "s": 0.6, "d": 1.1},
-    {"m": "rider", "x": -0.86, "y": 0.0, "s": 0.46, "d": 1.2},
+    {"m": "rider", "x": -0.86, "y": 0.0, "s": 0.46, "d": 1.2, "name": 1},
     {"m": "spearman", "x": 0.8, "y": 0.0, "s": 0.52, "f": 1, "d": 1.2},
     {"m": "man", "x": 0.28, "y": 0.0, "s": 0.4, "d": 1.1},
     {"m": "fallen", "x": -0.28, "y": 0.0, "s": 0.44, "d": 1.2},
@@ -531,7 +531,7 @@
     {"m": "flame", "x": -0.26, "y": 0.1, "s": 0.5, "d": 1.1},
     {"m": "smoke", "x": -0.86, "y": 1.0, "s": 0.62, "d": 0.6},
     {"m": "smoke", "x": 0.36, "y": 0.95, "s": 0.62, "d": 0.6},
-    {"m": "man", "x": 0.44, "y": 0.0, "s": 0.46, "f": 1, "d": 1.2},
+    {"m": "man", "x": 0.44, "y": 0.0, "s": 0.46, "f": 1, "d": 1.2, "name": 1},
     {"m": "bucket", "x": 0.33, "y": 0.3, "s": 0.6, "d": 1.2},
     {"m": "man", "x": 0.68, "y": 0.0, "s": 0.46, "f": 1, "d": 1.2},
     {"m": "bucket", "x": 0.57, "y": 0.3, "s": 0.6, "d": 1.2}
@@ -562,7 +562,7 @@
     {"m": "door", "x": -0.68, "y": 0.07, "s": 0.92},
     {"m": "cart", "x": 0.1, "y": 0.02, "s": 0.92, "d": 1.1},
     {"m": "dead_load", "x": 0.1, "y": 0.02, "s": 0.92, "d": 1.1},
-    {"m": "mourner", "x": 0.66, "y": 0.07, "s": 0.84},
+    {"m": "mourner", "x": 0.66, "y": 0.07, "s": 0.84, "name": 1},
     {"m": "mourner", "x": 0.9, "y": 0.12000000000000001, "s": 0.66, "d": 0.6},
     {"m": "bell", "x": 0.4, "y": 1.12, "s": 0.52},
     {"m": "crowfly", "x": -0.1, "y": 1.18, "s": 0.6},
@@ -574,7 +574,7 @@
     {"m": "droop", "x": -0.22, "y": 0.07, "s": 0.52},
     {"m": "droop", "x": 0.52, "y": 0.07, "s": 0.58},
     {"m": "bowl", "x": 0.1, "y": 0.07, "s": 1.0, "d": 1.1},
-    {"m": "mourner", "x": 0.72, "y": 0.07, "s": 0.86},
+    {"m": "mourner", "x": 0.72, "y": 0.07, "s": 0.86, "name": 1},
     {"m": "mourner", "x": 0.92, "y": 0.07, "s": 0.52, "d": 0.7},
     {"m": "sun", "x": 0.12, "y": 1.1, "s": 0.86}
    ],
@@ -620,7 +620,7 @@
     {"m": "fallen", "x": -0.62, "y": 0.0, "s": 0.5, "d": 1.2}
    ],
    "wedding": [
-    {"m": "king", "x": -0.24, "y": 0.07, "s": 0.98},
+    {"m": "king", "x": -0.24, "y": 0.07, "s": 0.98, "name": 1},
     {"m": "mourner", "x": 0.24, "y": 0.07, "s": 0.94, "f": 1},
     {"m": "knot", "x": 0, "y": 1.22, "s": 0.62, "d": 1.2},
     {"m": "shield", "x": -0.66, "y": 1.1, "s": 0.62, "arms": 0},
@@ -633,7 +633,7 @@
     {"m": "tree", "x": -0.92, "y": 0.07, "s": 0.5, "d": 0.6}
    ],
    "lode": [
-    {"m": "man", "x": -0.36, "y": 0.07, "s": 0.84, "d": 1.1},
+    {"m": "man", "x": -0.36, "y": 0.07, "s": 0.84, "d": 1.1, "name": 1},
     {"m": "pick", "x": -0.2, "y": 0.52, "s": 1.0, "d": 1.1},
     {"m": "starlet", "x": 0.24, "y": 0.42, "s": 1.1},
     {"m": "starlet", "x": 0.46, "y": 0.66, "s": 0.8},
@@ -646,7 +646,7 @@
    "rebuilt": [
     {"m": "house", "x": -0.4, "y": 0.07, "s": 0.92},
     {"m": "hall", "x": 0.44, "y": 0.07, "s": 0.7},
-    {"m": "man", "x": -0.86, "y": 0.07, "s": 0.64, "d": 1.1},
+    {"m": "man", "x": -0.86, "y": 0.07, "s": 0.64, "d": 1.1, "name": 1},
     {"m": "man", "x": 0.02, "y": 0.0, "s": 0.56, "d": 1.2},
     {"m": "ear", "x": 0.86, "y": 0.07, "s": 0.5},
     {"m": "ear", "x": 0.94, "y": 0.07, "s": 0.44},
@@ -657,7 +657,7 @@
     {"m": "cart", "x": -0.1, "y": 0.0, "s": 0.82, "d": 1.1},
     {"m": "load", "x": -0.1, "y": 0.0, "s": 0.82, "d": 1.1},
     {"m": "horse", "x": 0.52, "y": 0.02, "s": 0.66},
-    {"m": "rider", "x": -0.76, "y": 0.04, "s": 0.66},
+    {"m": "rider", "x": -0.76, "y": 0.04, "s": 0.66, "name": 1},
     {"m": "swordsman", "x": 0.88, "y": 0.02, "s": 0.6, "f": 1},
     {"m": "fallen", "x": 0.18, "y": 0.0, "s": 0.46, "d": 1.3},
     {"m": "bare", "x": -0.42, "y": 0.17, "s": 1.0, "d": 0.5},

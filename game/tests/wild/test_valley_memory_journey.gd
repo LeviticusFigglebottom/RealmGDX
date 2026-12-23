@@ -191,7 +191,7 @@ func _run() -> void:
 	var money: int = p.purse()
 	await _open(ValleyMemory.DARK)
 	var rob := await _press("rob")
-	var robbed := int(_state(ValleyMemory.DARK)["stage"]) == 2 and p.purse() > money
+	var robbed: bool = int(_state(ValleyMemory.DARK)["stage"]) == 2 and p.purse() > money
 	await p.close_all()
 	await p.key("F9")
 	await p.frames(40)
