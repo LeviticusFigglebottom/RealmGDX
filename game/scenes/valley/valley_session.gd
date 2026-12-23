@@ -145,6 +145,7 @@ var artisans_hub: Object = null
 var agrarian_hub: Object = null
 var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
+var before_save := Callable()              # set by the clock that runs this session
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
 var telemetry: BalanceTelemetryLog = null
@@ -3050,6 +3051,8 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
+	if before_save.is_valid():
+		before_save.call()          # the Chronicle has lived the hours the sky has (LivingClock.catch_up)
 	flush_p5_day()  # a P5 day still in its slices is finished before it is written
 	reconcile_purses()
 	var save_path := normalize_save_path(path)

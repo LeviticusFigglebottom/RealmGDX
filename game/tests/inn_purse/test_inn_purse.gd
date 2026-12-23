@@ -231,7 +231,11 @@ func _run() -> void:
 	var kit_key0 := JourneyPurse.kit_id(kit_gear0) if kit_gear0 != "" else ""
 	var kit_n0 := kit_count(led, slot, kit_gear0) if kit_gear0 != "" else 0
 
-	# ---- the door.
+	# ---- the door, at seven in the evening: by day the regulars are out, and nobody would be there to rob or to see it.
+	var till := 19 * 60 - FlagonDoor.valley_minute_of_day(v)
+	if till > 0:
+		ValleyOrientation.pass_minutes(v, till)
+		await _frames(4)
 	if v.atmosphere_rig != null:
 		v.atmosphere_rig.set_hour(v.atmosphere_rig.get_hour(), true)
 	var e := FlagonDoor.of(v).entry()

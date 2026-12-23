@@ -145,7 +145,11 @@ func _work() -> void:
 	var known := rows.all(func(r: Dictionary) -> bool: return _agent(String(r["giver"])) != null and (not (r["goal"] as Dictionary).has("tell") or _agent(String(r["goal"]["tell"])) != null))
 	var posted := _board().notices(v.local_slot).filter(func(n: Dictionary) -> bool: return rows.any(func(r: Dictionary) -> bool: return String(n["title"]) == String(r["title"])))
 	_gate("GV1", rows.size() == 9 and GIVERS.all(func(g: String) -> bool: return book._giver_rows(g).size() == 3) and known, "three givers with three jobs each, and every person named lives in the town")
-	_gate("GV1p", posted.is_empty() and not _board().notices(v.local_slot).is_empty(), "planted: the notice board, with its %d notices, has none of it" % _board().notices(v.local_slot).size())
+	var loose: Dictionary = book._giver_rows(GIVERS[0])[0]      # the same row with nobody's name on it does go up on the board
+	loose.erase("giver")
+	var up := _board().notices(v.local_slot).any(func(n: Dictionary) -> bool: return String(n["title"]) == String(loose["title"]))
+	loose["giver"] = GIVERS[0]
+	_gate("GV1p", posted.is_empty() and up, "the notice board has none of it; planted: a row that nobody gives stands there")
 	# ---- each asks, and one is taken from each
 	for g: String in GIVERS:
 		var first: Dictionary = book._giver_rows(g)[0]
