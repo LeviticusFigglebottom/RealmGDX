@@ -4,7 +4,9 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
-**2026-12-23 00:56 UTC: third session.** Branch `claude/cloud-n-week`, on `cloud-z-nextfix` `bb7e9ebd`. **WIP**, all four parts of the 19:58 ET order are in and proved; the neighbours' suites are running.
+**2026-12-23 00:56 UTC: third session.** Branch `claude/cloud-n-week`, on `cloud-z-nextfix` `bb7e9ebd`. **READY at `3a50c6e19d726ac686094043779055ab1ec10c28`** (small: game code in 13 files). Next: the month, on `claude/cloud-n-month`.
+Neighbours on this tree: land 45/45, needs 16/16, time 13/13, home 60/60, weave 51/51 and 34/34, audit2 11/11, W's land 22/22, luxury 9/9, trade 10/10, craft 39/39, siege 18/18, settlement services 106/106; property, town life, SK presence, released saves
+exit 0; data_tools 93/93. **Red here and on the base alike:** `test_w_fix_forge_live` F2 (5/6), W's. Not run: the full core profile; a GPU.
 
 | Part | State | Proof |
 | --- | --- | --- |
