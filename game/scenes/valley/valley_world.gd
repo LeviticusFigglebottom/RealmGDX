@@ -454,6 +454,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+		session.swim.drawn_ground = _drawn_ground_at
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
@@ -1639,6 +1640,11 @@ func _physics_process(dt: float) -> void:
 
 
 # ===================================================================== Unified Water Query (River/Millpond + Dungeon)
+
+## The ground as its blocks are drawn (SwimController.drawn_ground); -INF outside the valley.
+func _drawn_ground_at(x: float, z: float) -> float:
+	return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
+
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:

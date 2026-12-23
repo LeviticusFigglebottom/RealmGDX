@@ -18,7 +18,6 @@ extends Node
 signal bridge_event(receipt: Dictionary)
 signal submerge_changed(slot: int, submerged: bool)
 
-const SWIM_STROKE_INTERVAL_S := 0.65
 const FIRE_SPREAD_INTERVAL_S := 2.4
 const SUBMERGE_CUTOFF_HZ := 550.0
 const SUBMERGE_RESONANCE := 0.45
@@ -273,7 +272,7 @@ var _actor_by_id: Dictionary = {}               # actor_id (int) -> actor_iid (i
 var _magic_records: Array[Dictionary] = []      # [{magic, cb_release, cb_impact, cb_backlash, cb_tell}]
 var _swim_records: Array[Dictionary] = []       # [{swim, cb_enter, cb_exit, cb_breath, cb_drown}]
 var _swim_actors: Dictionary = {}               # swim_iid (int) -> Array[RigActor]
-var _swim_stroke_acc: Dictionary = {}           # actor_iid (int) -> float
+var _swim_stroke_n: Dictionary = {}             # actor_iid (int) -> hands heard so far (RigActor.stroke_n)
 var _swim_head_under: Dictionary = {}           # slot_key (int) -> bool
 var _submerged_slots: Dictionary = {}           # slot_key (int) -> bool
 var _matter_records: Array[Dictionary] = []     # [{watch, cb_fire_started, cb_fire_out, cb_damaged, cb_opened}]
@@ -454,7 +453,7 @@ func attach_actor(
 		"last_half_cycle": init_hc,
 		"last_swing_id": -1,
 		"last_down_clock": -999.0,
-		"swim_stroke_acc": 0.0,
+		"stroke_n": actor.stroke_n,
 		"cb_noise": cb_noise,
 		"cb_hit_dealt": cb_hit_dealt,
 		"cb_downed": cb_downed,
@@ -1127,6 +1126,17 @@ func _find_swimmer_actor(swim_iid: int, slot_key: int) -> RigActor:
 	return null
 
 
+## A hand goes into the water: heard where and when it does (RigActor.stroke_n), as hard as it goes in.
+func _swim_stroke(actor: RigActor, heard: int) -> int:
+	if actor.stroke_n == heard:
+		return heard
+	var slot := _slot_for_actor(actor)
+	var p := _next_pitch("swim_stroke", slot, lerpf(1.04, 0.92, actor.stroke_k), 0.05)
+	var r := _ensure_sound_bank().play_3d(&"step_water", actor.stroke_at, SoundBank.BUS_SFX, bridge_seed, slot, p, lerpf(-14.0, -3.5, actor.stroke_k))
+	_record_bridge_event(&"swim_stroke", r, {"actor_id": actor.actor_id})
+	return actor.stroke_n
+
+
 func _slot_from_swim_key(slot_key: int) -> int:
 	return slot_key if SwimController.is_valid_slot(slot_key) else _active_slot
 
@@ -1562,19 +1572,8 @@ func tick(delta: float) -> void:
 		if actor.is_down():
 			continue
 		if actor.is_swimming:
-			var spd := actor.velocity.length()
-			if spd > 0.35 or actor.move_dir.length() > 0.1 or absf(actor.swim_vertical) > 0.1:
-				rec["swim_stroke_acc"] = float(rec["swim_stroke_acc"]) + delta
-				if float(rec["swim_stroke_acc"]) >= SWIM_STROKE_INTERVAL_S:
-					rec["swim_stroke_acc"] = fmod(float(rec["swim_stroke_acc"]), SWIM_STROKE_INTERVAL_S)
-					var slot := _slot_for_actor(actor)
-					var p := _next_pitch("swim_stroke", slot, 0.94, 0.05)
-					var r := bank.play_3d(&"step_water", actor.global_position, SoundBank.BUS_SFX, bridge_seed, slot, p, -5.0)
-					_record_bridge_event(&"swim_stroke", r, {"actor_id": actor.actor_id})
-			else:
-				rec["swim_stroke_acc"] = 0.0
+			rec["stroke_n"] = _swim_stroke(actor, int(rec["stroke_n"]))
 		elif actor.is_on_floor() and actor.anim != null:
-			rec["swim_stroke_acc"] = 0.0
 			var hc := int(floor(actor.anim.phase / PI))
 			if actor.anim.speed > 0.35:
 				if hc != int(rec["last_half_cycle"]):
@@ -1597,19 +1596,7 @@ func tick(delta: float) -> void:
 				continue
 			if a.is_swimming and not a.is_down():
 				var a_iid := a.get_instance_id()
-				var spd := a.velocity.length()
-				var acc := float(_swim_stroke_acc.get(a_iid, 0.0))
-				if spd > 0.35 or a.move_dir.length() > 0.1 or absf(a.swim_vertical) > 0.1:
-					acc += delta
-					if acc >= SWIM_STROKE_INTERVAL_S:
-						acc = fmod(acc, SWIM_STROKE_INTERVAL_S)
-						var slot := _slot_for_actor(a)
-						var p := _next_pitch("swim_stroke", slot, 0.94, 0.05)
-						var r := bank.play_3d(&"step_water", a.global_position, SoundBank.BUS_SFX, bridge_seed, slot, p, -5.0)
-						_record_bridge_event(&"swim_stroke", r, {"actor_id": a.actor_id})
-				else:
-					acc = 0.0
-				_swim_stroke_acc[a_iid] = acc
+				_swim_stroke_n[a_iid] = _swim_stroke(a, int(_swim_stroke_n.get(a_iid, a.stroke_n)))
 
 	# 3. Active MatterWatch fire spread crackles
 	for fkey: String in _active_fires.keys():
@@ -1639,7 +1626,7 @@ func detach_all() -> void:
 		_disconnect_swim_record(rec)
 	_swim_records.clear()
 	_swim_actors.clear()
-	_swim_stroke_acc.clear()
+	_swim_stroke_n.clear()
 	_swim_head_under.clear()
 	_submerged_slots.clear()
 	_clear_submerge_filter()

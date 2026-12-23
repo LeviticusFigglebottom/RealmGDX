@@ -26,6 +26,17 @@ const SWIM_SPEED_MULT := 0.72          # horizontal swim speed relative to walk
 const DIVE_SPEED := 1.75               # m/s downward swim when diving
 const SURFACE_SPEED := 2.15            # m/s upward swim when surfacing
 const EXIT_HOP_V := 2.6                # m/s assist when surfacing against a shore bank
+const CLIMB_REACH := 1.0               # m over the water: the highest edge a swimmer pulls himself onto (edge_over)
+const CLIMB_FEET := 2.1                # m over his feet, standing on the bed: both arms up and a push of the legs
+const CLIMB_STAND := 1.5                # m over his feet when he stands at the water's edge, on a shoal under a bank
+const CLIMB_LEAN: Array[float] = [0.06, 0.2, 0.38]
+const CLIMB_ONTO: Array[float] = [0.3, 0.06]
+const CLIMB_ASIDE: Array[float] = [0.0, 0.25, -0.25, 0.45, -0.45]     # m along the edge: up beside a mooring post, not against it
+const CLIMB_EDGE := 0.5                # m over the water: a shoal no higher than this is still the water's edge
+const CLIMB_FAR := 1.1                 # m past his chest: how far in the edge may lie (a steep bank leans away)
+const CLIMB_STEP := 4.0 * S            # what is no higher is a step, not a climb (RigActor.MAX_STEP)
+const HAUL_V := 1.1                    # m/s up a wall under water, hand over hand: a man in plate as well, slower
+const HAUL_GRIP_S := 0.35              # he keeps his hold so long after the wall was last touched
 const MAX_BREATH := 100.0
 const MAX_BREATH_CAP := 1000.0
 const BREATH_DRAIN_RATE := 16.0        # /sec underwater (~6.25 s full breath for crisp test cadence)
@@ -36,6 +47,7 @@ const MAX_ARMOUR_KG := 1000.0
 
 var enabled := true                    # false = negative control (no buoyancy, sinks to lakebed)
 var water_query: Callable              # func(world_pos: Vector3) -> float (surface Y in metres, or -INF if dry)
+var drawn_ground: Callable              # func(x: float, z: float) -> float: the ground as it is drawn (blocks), where its collider is smoother; unset: as it is hit
 var _states: Dictionary = {}           # valid player_slot (0..254) -> Dictionary
 var _npc_states: Dictionary = {}       # disjoint npc_key (< 0) -> Dictionary (ephemeral)
 
@@ -155,6 +167,79 @@ func npc_state_of(actor_id: int) -> Dictionary:
 	return {}
 
 
+func armour_of(slot_key: int) -> float:
+	var st: Dictionary = _states.get(slot_key, _npc_states.get(slot_key, {}))
+	return float(st.get("armour_mass_kg", 0.0))
+
+
+## The edge a body at a bank, a wall, a landing or a jetty can pull itself onto, going `dir` (level, unit): its top no more than
+## CLIMB_REACH over the water at `level` (CLIMB_STAND over his feet when he stands on a shoal at the water's edge), ground a man can stand on, and the whole body fits the way there: up, over, down. So a
+## ceiling, a grating, a rail on the edge, somebody standing there or a cliff refuse it. {} or {land, edge, rise}: where his feet
+## come to stand, the edge under his hands, and how high it is over his feet.
+static func edge_over(body: CharacterBody3D, dir: Vector3, level: float, radius: float) -> Dictionary:
+	for aside: float in CLIMB_ASIDE:
+		for lean: float in CLIMB_LEAN:                 # back from it first, where a lip hangs over his head
+			var e := _edge_from(body, dir, level, radius, lean, aside)
+			if not e.is_empty():
+				return e
+	return {}
+
+
+static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius: float, lean: float, aside: float) -> Dictionary:
+	var at := body.global_position
+	var along := Vector3(dir.z, 0.0, -dir.x) * aside
+	var reach := level + CLIMB_REACH
+	if body.is_on_floor() or at.y > level - 0.7:       # he stands, or clings to a slope he cannot stand on; a swimmer hangs deeper
+		reach = maxf(reach, at.y + CLIMB_STAND)
+	var top := minf(reach, at.y + CLIMB_FEET)
+	if top <= at.y + CLIMB_STEP:
+		return {}
+	var space := body.get_world_3d().direct_space_state
+	var xf := body.global_transform
+	var back := -dir * lean
+	if body.test_move(xf, back):
+		if lean > CLIMB_LEAN[0]:
+			return {}
+		back = Vector3.ZERO
+	xf.origin += back
+	if aside != 0.0:
+		if body.test_move(xf, along):
+			return {}
+		xf.origin += along
+		at += along
+	var d := radius
+	while d <= radius + CLIMB_FAR:
+		d += S
+		var over := at + dir * d
+		var q := PhysicsRayQueryParameters3D.create(Vector3(over.x, top + 0.02, over.z), Vector3(over.x, at.y + CLIMB_STEP + 0.02, over.z), 1, [body.get_rid()])
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit.normal as Vector3).y < 0.7:
+			continue
+		var rise := (hit.position as Vector3).y - at.y
+		var up := Vector3(0.0, rise + 0.04, 0.0)
+		if body.test_move(xf, up):
+			continue
+		for deep: float in CLIMB_ONTO:                 # well onto it where there is room, else just over its lip
+			var there := Transform3D(xf.basis, xf.origin + up)
+			var on := dir * (d + deep) - back
+			if body.test_move(there, on):
+				continue
+			there.origin += on
+			var kc := KinematicCollision3D.new()
+			if not body.test_move(there, Vector3(0.0, -0.3, 0.0), kc) or kc.get_normal().y < 0.6:
+				continue
+			var land := there.origin + kc.get_travel()
+			if land.y - at.y < CLIMB_STEP or land.y > reach + 0.1:
+				continue
+			return {land = land, edge = hit.position as Vector3, rise = land.y - at.y, lean = back.length(), aside = along}
+	return {}
+
+
+## Heavy armour is work under water: the breath goes up to half again as fast.
+static func breath_cost(armour_kg: float) -> float:
+	return 1.0 + 0.5 * smoothstep(HEAVY_ARMOUR_KG, 45.0, armour_kg)
+
+
 func query_water_y(world_pos: Vector3) -> float:
 	if water_query.is_valid() and world_pos.is_finite():
 		var wy := float(water_query.call(world_pos))
@@ -202,7 +287,7 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	var head_under := bool(st["in_water"]) and (pos.y + EYE_HEIGHT) < (wy - 0.03)
 	st["head_under"] = head_under
 	if head_under:
-		st["breath"] = maxf(0.0, float(st["breath"]) - BREATH_DRAIN_RATE * step_dt)
+		st["breath"] = maxf(0.0, float(st["breath"]) - BREATH_DRAIN_RATE * breath_cost(float(st["armour_mass_kg"])) * step_dt)
 		if float(st["breath"]) <= 0.0 and not bool(st["drowned"]):
 			st["drowned"] = true
 			drowned.emit(slot_key)
@@ -233,6 +318,13 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 
 	# Vertical buoyancy / dive / surface (heavy armour sink bias applies across ALL branches!).
 	var heavy_sink := maxf(0.0, (float(st["armour_mass_kg"]) - HEAVY_ARMOUR_KG) * HEAVY_SINK_PER_KG)
+	# At a wall he goes toward he has his hands on it: no weight pulls him off it, and he hauls himself up to the surface. Along
+	# the bottom he walks; so no armour makes a river a grave while there is a bank to reach. To go down, he dives (crouch).
+	if actor.is_on_wall() and wxz.length() > 0.1 and actor.get_wall_normal().dot(wxz.normalized()) < -0.3:
+		st["grip"] = HAUL_GRIP_S
+	else:
+		st["grip"] = maxf(0.0, float(st.get("grip", 0.0)) - step_dt)
+	var holds := float(st["grip"]) > 0.0 and wxz.length() > 0.1 and vcmd >= -0.05
 	var target_vy := 0.0
 	if vcmd < -0.05:
 		target_vy = vcmd * DIVE_SPEED - heavy_sink
@@ -247,6 +339,9 @@ func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertica
 	else:
 		# Neutral buoyancy treading at surface_feet_y (head cleanly above water unless weighed down by heavy metal).
 		target_vy = clampf((surface_feet_y - pos.y) * BUOYANCY_K, -1.8, 2.4) - heavy_sink
+
+	if holds and heavy_sink > 0.0:
+		target_vy = clampf((surface_feet_y - pos.y) * BUOYANCY_K, -0.5, HAUL_V / (1.0 + float(st["armour_mass_kg"]) / 60.0))
 
 	actor.velocity.y = lerpf(actor.velocity.y, target_vy, 1.0 - exp(-WATER_DRAG_Y * step_dt))
 	return st

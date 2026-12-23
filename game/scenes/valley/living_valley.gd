@@ -309,7 +309,7 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 ## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
 ## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
 func journey_state() -> Dictionary:
-	ValleyPassage.finish(self)             # a defeat's hours are whole before anything is carried on
+	settle_fall()             # a defeat's hours are whole before anything is carried on
 	var out := {
 		"seed": valley_seed,
 		"preset": String(session_config.get("preset", "old_empire")),
@@ -362,7 +362,7 @@ func _register_hero_name() -> void:
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
 		return {"ok": false, "error": "session not booted"}
-	ValleyPassage.finish(self)
+	settle_fall()
 	var summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		summary["road_encounters_state"] = road_encounters.export_state_dict()
@@ -1765,6 +1765,8 @@ func _plan_defeat() -> void:
 	var traits: Dictionary = (attacker as RigActor).traits if attacker is RigActor else {}
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
+	if StringName(_down_info.get("cause", &"")) == &"drown":
+		defeat_plan = _ValleyDefeat.by_water(defeat_plan, maxi(coin, 0))
 	_down_info = {}
 
 
@@ -1786,6 +1788,15 @@ func _wake_from_defeat() -> void:
 		return
 	ValleyOrientation.pass_minutes(self, minutes)
 	_rise_from_defeat(plan)
+
+
+## Nothing is written while he lies there: the fall is told to its end first (its price, its hours, where he wakes), so no
+## save made in those seconds gives him back what it costs.
+func settle_fall() -> void:
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down() and not player_actor.dead and not _bout_lost \
+			and session != null and not ValleyPassage.is_running(self):
+		_wake_from_defeat()
+	ValleyPassage.finish(self)
 
 
 func _rise_from_defeat(plan: Dictionary) -> void:
@@ -1838,6 +1849,12 @@ func _wake_clear_of_foes() -> void:
 		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
+		elif bool(last_defeat.get("water", false)) and not delve:
+			to = ValleyWater.of(self).nearest_bank(p)      # the water gives him back on the nearest bank
+			woke = "bank"
+			if not to.is_finite():
+				to = town
+				woke = "town"
 		elif not foe_at.is_empty():
 			var flat := Vector2(town.x - p.x, town.z - p.z)
 			var dir := flat.normalized() if flat.length() > 1.0 else Vector2(0.0, 1.0)
@@ -2564,6 +2581,8 @@ func request_valley_autosave(trigger: String, label: String = "", flush_now: boo
 func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.is_down():
+		settle_fall()
 	var fl_opts := opts.duplicate(true)
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
@@ -3652,7 +3671,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
-	ValleyPassage.finish(self)             # a defeat's hours are whole before they are written
+	settle_fall()             # a defeat's hours are whole before they are written
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
 		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
