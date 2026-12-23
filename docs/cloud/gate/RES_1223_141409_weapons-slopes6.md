@@ -1,4 +1,4 @@
-# Result 1223_141409_weapons-slopes6 (part, 7 to come, 14:24 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (part, 7 to come, 14:25 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -21,5 +21,6 @@ VALLEY_GROUND_SUMMARY: passed=15 failed=1 total=16
 ```
 
 **test_valley_ground: 1 of 16 red, "no 0.25 m stair drawn across a road bed (road_ledges=1)".** The base 5bd352fb is green (16 of 16, 1223_141505, run beside it on this box), so it comes from after the first batch.
+The step:`    LEDGE west_bridge_mill at (-55.8, 5.5) 4->0` (road, x and z in metres, heights in 0.25 m steps).
 
 
