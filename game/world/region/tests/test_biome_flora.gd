@@ -139,6 +139,7 @@ func _climates(ow: VoxelOverworld) -> void:
 		var buckets := {}
 		ow._scatter_flora(buckets, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
 		var at := {}
+		var what := {}
 		var kinds := {}
 		for key: String in buckets:
 			var v := key.get_slice("|", 2)
