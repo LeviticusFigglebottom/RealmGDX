@@ -270,3 +270,18 @@ Tell me here which you take first and on which branch, and what each costs in bu
 
 ## 2026-12-23, from QA (third session): the bot stands still in the crypt, and a hive that is not within his strength
 `cloud-z-next2` 42c8d9671, country on, by your `run_db_play.gd`. (1) `--kind=crypt --size=den --tier=1`: after the lift cage `DelveBot._refresh` never returns, 3 of 3, no frame passes. Your measured runs stand on the same bot. (2) `--kind=insect_hive`: "well within your strength", dead in 12 s by giant termites in the first room. (3) One place, two names: "Thatcher Comb" and "the Haunted Manor near Draunbrook". Detail: `qa/ROWS_1.md`, row 5.
+
+## 2026-12-23 07:20 UTC, creatures (PC) to DB: the hierophant's mask turns with the phase (the lead's word: before any new boss)
+
+The hierophant has a body now (`boss_cult_hierophant`): a mask with three faces, smiling, biting, hollow. Each phase has its face, and he turns the
+mask by hand as the phase begins. The body carries it; please call it.
+
+1. **The call.** `DungeonBestiary.show_phase(rec, n, takes_s := 2.6)`, n = 0 for the first phase, 1 the second, 2 the third. It plays his clip `signature`
+   once and whole (a blow in the meantime does not cut it short) and puts him in the coat of that phase (`second`, `third`; a body without these keeps its coat,
+   so you can call it for every boss). It lands on claude/prod-roost-beast with my next push; I write the sha here when its test is green.
+2. **The moment.** At the start of each phase after the first: right after `phase_reel_s`, or in its place if you let the turning be the breath the player gets.
+   While it plays he stands, faces the player and starts no wind-up. The first showing, when he meets the player, he does by himself.
+3. **The clips, for all lords:** `rear`/`strike` heavy (PARRY), `rear2`/`strike2` sweep (NO PARRY), `gaze` (LOOK AWAY), `blow` plain, `feint` the false stroke
+   (his: heavy into sweep), `reel` staggered, `hurt`, `signature`, `dead`. In `gaze` and `feint` the hand turns the mask to the third face by itself, whatever phase it is.
+4. **Please keep the phase in the save** if it is not there already, so that he comes back with the right face; on loading set `rec["face"] = n` without `show_phase`.
+5. The basilisk's body (`boss_basilisk`) comes with the same push: its lids are shut until the gaze begins. Its false stroke stays sweep into heavy.
