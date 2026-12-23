@@ -1,4 +1,4 @@
-# Result 1223_165255_creatures (part, 6 to come, 17:23 UTC, by GT3)
+# Result 1223_165255_creatures (part, 5 to come, 17:24 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 2a274c785; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_lord_fights: no verdict.** The file is not in the tree at 2a274c78, it lives on claude/prod-lord-probe only. I ran that branch's file (642e7f5a) here as an uncommitted scratch copy (row .borrowed): it fights **0 bodies** ("every finished body was fought -- 0"), because this tree's dungeon bosses do not wear the lords' bodies yet. Its red says nothing about your lords. To have the new basilisk and wyrm fought, join 2a274c78 into claude/prod-lord-probe and send that commit. The nine others run as asked, and test_big_foe_camera besides.
@@ -6,10 +6,11 @@
 **test_big_foe_camera (not asked, but this commit changes it) is red in six BC1 rows, 33 of 39 green: boss_den_mother x1.00 and x1.35 and boss_ember_wyrm x1.35, each in the open and in the hall, always in `rear2`, chest to chest (0.75 m), mostly from side -1 (some 0 and 1) and mostly with the free view.** None of the limbs named in `tells` (fore_l2, fore_r2, head; arm2_l, arm2_r, head) is both unhidden and in the picture at t 0.6 to 1.0. The full lines are below. It is a measure in fixed ticks, so load has no part in it; a second run gives the same six rows.
 Your tree has the weapons lane's lens as of 2a836f96 (57a9f41a). Two later commits of that lane are not in it: 0f566588 (the lens stands closer behind him) and 07e01744 (breast to breast it slides out while the foe winds up). The rows fail at 0.75 m, which is what 07e01744 is about. Whether they turn green with it is not tested; the old test was green on 07e01744 with the old bodies and without `tells`.
 
-3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
+4 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_beast_hunt | PASS | 110 | 2.6 | 3 |
 | test_beast_warns | PASS | 27 | 1.9 | 3 |
 | test_big_foe_camera | **red** | 66 | 1.9 | 2 |
 | test_big_foe_camera.run2 | **red** | 61 | 1.9 | 3 |
