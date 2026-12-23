@@ -7,6 +7,7 @@ extends SceneTree
 ##   V4 the shared mesh goes when the last site that draws it does, and comes back whole;
 ##   V5 the pager's budgeted uploads give the same picture's data as uploads made at once.
 ##   V6 surfaces no site has asked for lately are held compressed and come back the same (RegionSites.pack_idle).
+##   V7 a house whose window boxes hold a soil of one shade stands whole (planted: with pal.groups[..][1] its walls broke off).
 ## godot --headless --path game --script res://world/region/tests/test_town_variants.gd
 
 var fails := 0
@@ -144,7 +145,58 @@ func _run() -> void:
 	for r2: Dictionary in [d, e]:
 		(r2["node"] as Node).free()
 		(r2["body"] as Node).free()
+	# V7: what is grown is put away at once, and however many are asked for, no more than open_most stay open.
+	var kit2 := RegionSites.new()
+	kit2.drop_meshes = true
+	var parts: Array[Dictionary] = []
+	for sd in 6:
+		parts.append({"id": "b", "kind": "structure", "type": "cottage", "seed": 300 + sd})
+	for p: Dictionary in parts:
+		kit2.prefab(p)
+	_ok(kit2._surfs.is_empty() and kit2._zipped.size() >= parts.size(), "V7 six grown houses: %d open, %d put away" % [kit2._surfs.size(), kit2._zipped.size()])
+	var one := RegionSites.zip_bytes(kit2._zipped[RegionSites.part_key(parts[0])])
+	kit2.open_most = one * 2
+	var most := 0
+	var whole := true
+	for round in 2:
+		for p2: Dictionary in parts:
+			whole = whole and not kit2._surface_arrays(RegionSites.part_key(p2)).is_empty()
+			most = maxi(most, _open(kit2))
+	_ok(whole and most <= one * 3 and kit2.unpacked >= parts.size(), "V7 asked for in turn at most %.1f MB stay open (a house %.1f), %d openings" % [most / 1048576.0, one / 1048576.0, kit2.unpacked])
+	kit2.open_most = 1 << 40
+	for p3: Dictionary in parts:
+		kit2._surface_arrays(RegionSites.part_key(p3))
+	_ok(_open(kit2) > one * 3, "V7 planted, no bound: %.1f MB open" % (_open(kit2) / 1048576.0))
+	_one_shade()
 	_end()
+
+
+static func _open(kit: RegionSites) -> int:
+	var n := 0
+	for k: String in kit._surfs:
+		n += int(kit._open_bytes.get(k, 0))
+	return n
+
+## V8: a house whose window boxes hold a soil of one shade stands as whole as with two (its walls once broke off there).
+func _one_shade() -> void:
+	var solid := PackedInt32Array()
+	for shades in [2, 1]:
+		var pal := VoxelPalette.new(&"cottage")
+		var bp := BuildingPlan.from_reference_cottage()
+		bp.materials = bp.materials.duplicate()
+		bp.materials["soil"] = &"soil"
+		var g: Array = pal.groups[&"soil"]
+		pal.groups[&"soil"] = [g[0], g[g.size() - 1]] if shades == 2 else [g[0]]
+		var vol := VoxelVolume.new()
+		vol.create(Vector3i(128, 128, 112))
+		var cb := M4StructureBuilder._M4CottageShell.new(vol, pal, bp, Vector3i(28, 16, 28))
+		cb.auto_interior = false
+		cb.build()
+		var n := 0
+		for b: int in vol.get_data():
+			n += 1 if b != 0 else 0
+		solid.append(n)
+	_ok(solid[0] > 10000 and solid[0] == solid[1], "V8 a house stands whole on a soil of one shade: %d voxels, with two %d" % [solid[1], solid[0]])
 
 
 func _end() -> void:

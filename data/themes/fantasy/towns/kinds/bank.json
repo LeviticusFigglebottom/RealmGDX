@@ -103,7 +103,7 @@
  ],
  "acts": [
   {
-   "id": "count_takings",
+   "id": "count_takings", "minutes": 60,
    "label": "Help the clerks count the day's takings",
    "hint": "An hour of stacking and tallying. Find the error in the ledger and the banker remembers you.",
    "once_per_day": true,
@@ -195,7 +195,7 @@
   }
  },
  "lord": {
-  "id": "audit",
+  "id": "audit", "minutes": 60,
   "label": "Audit the house's books for the crown's share",
   "hint": "Your right as the town's lord: a tenth of what passes the counter. The banker will lend to you less gladly.",
   "rank_min": 3,

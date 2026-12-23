@@ -393,6 +393,9 @@ func _met_now() -> Array:
 			await p.frames(3)
 			if v.hud.prompt_is_manual() and not out.has(sys):
 				out.append(sys)
+			var story := String(v.interact_target().get("provider", "")) == "stories"
+			if story and not v.hud.prompt_is_manual() and not out.has("story"):
+				out.append("story")              # he stands by the barrel; a great story is a new system too (V198)
 	return out
 
 
@@ -410,10 +413,10 @@ func _late_goal() -> void:
 	ValleyFirstHour.planted_no_pacing = true
 	var all := await _met_now()
 	ValleyFirstHour.planted_no_pacing = false
-	_gate("ZD1", all.size() == 3, "planted fault: with the pacing off all three come up", str(all))
+	_gate("ZD1", all.size() >= 3 and all.has("pets") and all.has("soldiers"), "planted fault: with the pacing off all three come up", str(all))
 	await _wait_until(17)
 	var later := await _met_now()
-	_gate("ZD1", later.size() == 3, "after the first hour nothing is held", str(later))
+	_gate("ZD1", later.size() >= 3 and later.has("pets") and later.has("soldiers"), "after the first hour nothing is held", str(later))
 	await _wait_until(21)
 	await p.frames(60)
 	var g := _goal()

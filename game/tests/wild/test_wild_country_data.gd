@@ -150,7 +150,7 @@ func _run() -> void:
 	var same := all.size() == NATURE_KINDS.size() and kinds.size() + quiet.size() == NATURE_KINDS.size()
 	for k: String in NATURE_KINDS:
 		same = same and all.has(k)
-	var merged := WildPlaces.new(WildPlaces.with_acts(WildPlaces.load_json(WildPlaces.DATA_REL), acts))
+	var merged := WildPlaces.new(WildPlaces.whole(acts))
 	var ids: Array[String] = []
 	var missing: Array[String] = []
 	for k: Variant in kinds:
@@ -324,7 +324,7 @@ static func _nest_faults(cn: WildCountryNests, t: WildCountry.CountryTerrain, pl
 
 func _nests() -> void:
 	var t := FourLands.new()
-	var wp := WildPlaces.new(WildPlaces.with_acts(WildPlaces.load_json(WildPlaces.DATA_REL), WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
+	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	var wc := WildCountry.new(wp)
 	var cn := WildCountryNests.new(wc)
 	var bad: Array = []

@@ -298,6 +298,9 @@ static func side_answers(v: LivingValley) -> Array:
 	var mf := ValleyMusterField.of(v)
 	if mf != null and mf.near_banner():
 		out.append("side:muster_field")
+	var sv := ValleyService.of(v)
+	if sv != null and sv.near_post():
+		out.append("side:service_post")
 	for pair: Array in [["family", ValleyFamily.of(v)], ["needs", ValleyNeeds.of(v)], ["water", ValleyWater.of(v)],
 			["homestead", ValleyHomestead.of(v)], ["mounts", ValleyMounts.of(v)]]:
 		var n: Object = pair[1]

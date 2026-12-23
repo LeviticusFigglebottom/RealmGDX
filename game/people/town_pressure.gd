@@ -63,6 +63,10 @@ static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
 		v += int(p[0])
 		if int(p[0]) < 0 or String(p[1]) == "plenty":
 			reasons.append(String(p[1]))
+	# Wealth lifts the mood all the same, but nobody praises the harvest over an empty larder, a fire or a siege.
+	for hard: String in ["hunger", "famine", "fire", "siege"]:
+		if hard in reasons:
+			reasons.erase("plenty")
 	return {"value": clampi(v, MIN, MAX), "reasons": reasons}
 
 

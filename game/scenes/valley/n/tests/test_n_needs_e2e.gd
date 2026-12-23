@@ -289,6 +289,9 @@ func _full_journey() -> void:
 		"prompt=\"%s\" card=%s money %d->%d hunger %.1f->%.1f" % [p_hatch, card_kind, coin0, coin1, hu0, hu1])
 
 	# ---- NE07: the room: sleep till morning.
+	if not ValleyOrientation.may_sleep(v):      # rooms are let from dusk (QA audit 1 item 8): he sits in the common room till then
+		ValleyOrientation.pass_minutes(v, ValleyRest.minutes_until(ValleyOrientation.visible_minute(v), ValleyOrientation.SLEEP_FROM_HOUR))
+		await _frames(4)
 	var fa0 := float(_state(v)["fatigue"])
 	var t0 := int(s.chronicle.call(&"get_tick"))
 	n._on_card_choice("room")

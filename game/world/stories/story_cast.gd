@@ -392,7 +392,7 @@ static func cast_role(snap: Dictionary, line_id: String, role: String, spec: Dic
 		var k0 := String(((PLACE_RULES[rule] as Dictionary).get("sites", [""]) as Array)[0])
 		out = {"kind": "site", "ref": 0, "name": StoryEngine.word("site_names." + k0, {"home": String(snap.get("home_name", ""))}), "rule": rule, "site_kind": k0}
 	if out.is_empty() or String(out.get("name", "")) == "":
-		var fb := String(spec.get("fallback", "figure:townsfolk"))
+		var fb := String(spec.get("fallback", rule if rule.begins_with("figure:") else "figure:townsfolk"))   # play: a child was "Old Tobin"
 		if fb.begins_with("figure:"):
 			out = figure(int(snap.get("seed", 0)), line_id, role, fb.substr(7))
 		elif PLACE_RULES.has(fb):

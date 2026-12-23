@@ -31,7 +31,9 @@ static func begin(tree: SceneTree, tag: String, preset := "old_empire", seed_val
 
 
 static func ground(v: LivingValley, p: Vector3) -> Vector3:
-	return Vector3(p.x, float(v.world.landscape.ground_y_at(p.x, p.z)) + 0.1, p.z)
+	# The world's ground, not the valley's landscape: past Belorgard's page (REALM_REGION=1) that one lies under the floor,
+	# and a body stepped along it fell through (FallNet; seen at (297, -9), 2.2 m down). Inside the page they are the same.
+	return Vector3(p.x, float(v.world.ground_y_at(p.x, p.z)) + 0.1, p.z)
 
 
 static func stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> void:
