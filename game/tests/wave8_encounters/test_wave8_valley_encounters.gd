@@ -83,6 +83,12 @@ func _dispatch_action(valley: LivingValley, action_name: StringName) -> void:
 	valley._unhandled_input(ev)
 
 
+## One fight won on the road, as WildEncounters._trace writes it when the last of them falls.
+func _win_road_fight(s: ValleySession, id: int) -> void:
+	WildEncounterLog.of(s).record(0, {"id": id, "kind": "highwaymen", "tick": 0, "road": "", "choice": "fight", "trace": "fought",
+		"money_delta": 0, "text": "", "species": "", "count": 2, "where": "road"}, {})
+
+
 func _initialize() -> void:
 	call_deferred(&"_run")
 
@@ -311,6 +317,12 @@ func _run() -> void:
 		return valley.is_road_encounter_open() and enc.active_encounter_id() == eid
 
 	# --- 3.1 Salt-Merchant Caravan ---
+	# QA audit 4 item 5: the cards use the one purse and the one pack now. Before, the encounter kept 360 coppers, six
+	# pelts and two barrels of its own, so this section could trade with nothing in hand. It is given real money, one real
+	# wolf pelt and (before the bounty) one real fight won on the road; the expectations below are the old ones, read
+	# from the purse and the pack.
+	ValleyRankVerbs.of(valley.session).settle(0, 500)
+	enc._item_ledger.add_goods(0, "wolf_pelt", 2)
 	var opened_salt: bool = walk_and_interact_enc.call("salt_caravan")
 	await _render_frames(2)
 	_ok(
@@ -418,6 +430,12 @@ func _run() -> void:
 		"wolves=%d raid_pct=%d band=%s" % [int(threat_sim.get("predator_heads", 0)), int(threat_sim.get("raid_pressure_pct", 0)), String(threat_sim.get("risk_band", ""))]
 	)
 
+	# The planted fault of the old card: a bounty with no deed behind it. The watch pays nothing and says so.
+	var purse_no_deed := valley.session.surfaces.coin_of(0)
+	var no_deed := enc.perform_encounter_action("road_patrol", "claim_bounty_stipend", 0)
+	_ok(not bool(no_deed.get("ok", true)) and String(no_deed.get("reason_text", "")) != "" and valley.session.surfaces.coin_of(0) == purse_no_deed,
+		"W8-17a A bounty without a deed is refused in words and pays nothing", String(no_deed.get("reason_text", "")))
+	_win_road_fight(valley.session, 1)
 	var coin_before_bounty := int(enc.get_slot_summary(0)["coin_cp"])
 	nf_j_b = nf.get_journal(0).size()
 	enc.get_action_button(1).pressed.emit()
@@ -575,6 +593,7 @@ func _run() -> void:
 	)
 
 	# Mutate Slot 0 across all 3 encounters and assert Slot 1 is 100% untouched
+	_win_road_fight(valley.session, 2)
 	enc.perform_encounter_action("salt_caravan", "buy_salt_provisions", 0)
 	enc.perform_encounter_action("salt_caravan", "purchase_trade_rumour", 0)
 	enc.perform_encounter_action("road_patrol", "claim_bounty_stipend", 0)

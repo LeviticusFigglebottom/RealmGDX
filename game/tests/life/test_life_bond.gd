@@ -394,6 +394,10 @@ func _crag(slot: int) -> void:
 
 	skills.bond_fn = func(_c: Variant, _w: Variant, _s: int, mods: Dictionary) -> Dictionary: return mods
 	var b6 := await _block_one(near, "fault: the bond gives nothing")
+	if b6.is_empty():                      # he never came into reach (still "chase" after 90 s): the player steps out and back
+		await LJ.walk_to(self, v, far, 0.0)
+		await LJ.walk_to(self, v, near, 0.0)
+		b6 = await _block_one(near, "fault: the bond gives nothing, again")
 	_gate("LB6", not b6.is_empty() and not _eased(b6), "planted fault caught: bond_mods gives its input back", str(b6))
 	skills.bond_fn = ValleyCompanionLife.bond_mods
 
