@@ -1073,6 +1073,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
+	raw *= float(rec.get("sf_taken", 1.0))            # cloud SK magic: a hide or armour eaten away
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	rec.awake = true
 	rec.hurt_by_slot = slot
@@ -1419,7 +1420,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	rec["venom_was"] = venom
 	var res := ai.step_tick(reactor)
 	var wanted := ai.cell_pos + a_off
-	if is_equal_approx(float(rec.pace), 1.0):
+	if is_equal_approx(float(rec.pace) * float(rec.get("sf_pace", 1.0)), 1.0):   # sf_pace: cloud SK magic, a slowed body
 		rec.cell = _move_clamped(rec, before, wanted)
 	else:
 		_walk(rec, before, wanted)
@@ -1470,7 +1471,7 @@ func _at_bay(rec: Dictionary, rows: Array, st: String) -> void:
 ## wall is stepped over, and never past where its quarry's body begins.
 func _walk(rec: Dictionary, before: Vector3, wanted: Vector3) -> void:
 	var d := Vector3(wanted.x - before.x, 0.0, wanted.z - before.z)
-	var left := d.length() * float(rec.pace)
+	var left := d.length() * float(rec.pace) * float(rec.get("sf_pace", 1.0))   # sf_pace: cloud SK magic
 	if left < 0.01:
 		rec.cell = _move_clamped(rec, before, wanted)
 		return
@@ -1638,6 +1639,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		return base
 	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
 	dmg *= counter * float(rec.get("deal_k", 1.0))     # cloud DB: a boss's phase and signature blow (DbBossLive)
+	dmg *= float(rec.get("sf_deal", 1.0))              # cloud SK magic: a weakened arm
 	guard_break = guard_break or bool(rec.get("guard_break_blow", false))
 	# P3: a pack species' blow from behind the hero's shoulders (he did not turn to the tell) bites deeper.
 	var behind := dist > 0.01 and target.global_transform.basis.z.dot(-push.normalized()) < 0.0
@@ -1880,6 +1882,22 @@ func cut_stagger(id: String, left: float) -> void:
 		rec.reel_t = minf(float(rec.reel_t), left)
 
 
+## cloud SK magic: a spell stops this body for `seconds`: `reeling` leaves it open to a riposte (frozen fast), else it only
+## gives ground (awe). False for one that no blow can stop (max_poise 0).
+func spell_stagger(id: String, seconds: float, reeling := true) -> bool:
+	var rec := find(id)
+	if rec.is_empty() or not bool(rec.alive) or float(rec.max_poise) <= 0.0:
+		return false
+	rec.hold_t = 0.0
+	rec.special = ""
+	rec.reel_t = maxf(float(rec.reel_t), seconds)
+	if reeling or String(rec.reel_kind) == "":
+		rec.reel_kind = "staggered" if reeling else "recover"
+	if String((rec.ai as MonsterAI).state) == "telegraph":
+		(rec.ai as MonsterAI).call("_transition", &"stalk")
+	return true
+
+
 static func _row_for(rows: Array, slot: int) -> Dictionary:
 	for r: Dictionary in rows:
 		if int(r.get("slot", -1)) == slot:
@@ -2065,10 +2083,12 @@ func _bones_in_reach(attacker_pos: Vector3, fwd: Vector3, reach: float, cone_cos
 	return {}
 
 
-func _break_bones(rec: Dictionary, how: String, slot: int) -> Dictionary:
+func _break_bones(rec: Dictionary, how: String, slot: int, line := "") -> Dictionary:
 	rec.bones_broken = true
 	rec.rise_at = -1.0
-	if how == "burned":
+	if line != "":
+		_say("bones_" + how, line)            # cloud SK magic: the theme's words for a spell that lays them to rest
+	elif how == "burned":
 		_say("bones_burn", "The bones blacken and crack in the flame. This one will not rise.")
 	else:
 		_say("bones_smash", "The bones scatter across the flagstones. This one will not rise.")
@@ -2495,7 +2515,7 @@ func capture_state() -> Dictionary:
 			"risen": bool(rec.risen),
 			"bones_broken": bool(rec.bones_broken),
 			"lurk": bool(rec.lurk),
-		}.merged(_capture_awareness(rec)))
+		}.merged(_capture_awareness(rec)).merged(_capture_spells(rec)))
 	var ar := {}
 	var rids := arenas.keys()
 	rids.sort()
@@ -2533,6 +2553,12 @@ func capture_state() -> Dictionary:
 		"occupants": occ,
 		"arenas": ar,
 	}
+
+
+## Cloud SK magic: burning, chilled, rotted and the rest, as they stand on a living body; no key without any.
+static func _capture_spells(rec: Dictionary) -> Dictionary:
+	var on := SpellField.pack(rec)
+	return {} if on.is_empty() else {"spells": on}
 
 
 ## The per-slot state: what this slot killed and which hoards it took (the items themselves are in its ItemLedger).
@@ -2605,6 +2631,10 @@ func restore_state(d: Dictionary) -> String:
 		rec.rise_anim_t = -1.0
 		rec.special = ""
 		rec.special_slot = -1
+		SpellField._clear_fields(rec)
+		rec.erase("sf_saved")
+		if bool(rec.alive) and o.get("spells") is Dictionary:      # cloud SK magic: SpellField lays them on again
+			rec["sf_saved"] = (o["spells"] as Dictionary).duplicate(true)
 		if not bool(rec.alive):
 			ai.hp = 0.0
 			rec.corpse_t = 0.45 if float(rec.rise_at) >= 0.0 else CORPSE_S + 1.0

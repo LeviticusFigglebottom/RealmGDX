@@ -37,6 +37,8 @@ const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
 const AIR_STEP := 8           # voxels mantled when in the air against a ledge
+const WALL_STEP := 16         # cloud SK act: voxels he pulls himself up from a jump (a yard wall, not a house)
+const WALL_STAMINA := 15.0
 const LEAP_OVER := 1.0        # m: a jump from the water takes him onto an edge so high over it,
 const LEAP_UP := 3.2          # and so high over his feet (from the bed, or afloat)
 const LEAP_FAR: Array[float] = [0.45, 0.8]      # m ahead of him where there must be room to stand
@@ -144,6 +146,7 @@ var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
+var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
 var _slid := false            # the last _step_over slid along a side wall or took a short step
 var step_over := false        # a player's body (set by PlayerController.attach; slot >= 0 counts too): _step_over
@@ -187,10 +190,15 @@ var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
 ## receive_hit asks it instead of the stance window below. Unset (NPC duels, rig tests): CombatRules.parry_window.
 var parry_judge: Callable = Callable()
+## cloud SK magic: Callable(info) -> what is left of a blow or an arrow once a ward has had it (SpellField). A hit whose
+## sender has already asked the ward says so with `warded` = true.
+var ward_judge: Callable = Callable()
 ## A host that resolves this body's melee blows itself (the valley's hero, P3 combat-feel MeleeContact): called on every
 ## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
 ## so the blow is decided when the blade gets there and the hit-stop holds that pose. Unset: nothing.
 var strike_host: Callable = Callable()
+## cloud SK: (actor) on a shove's active frames: what the hand does by the skill trees' acts (SkActs)
+var shove_host: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -873,7 +881,9 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# game/: actors/player/tests/test_house_back.gd).
 	if get_wall_normal().dot(flat.normalized()) > 0.3:
 		return
-	var reach := MAX_STEP if was_floor else AIR_STEP
+	# cloud SK act (athletics.act_climb): from a jump he pulls himself up a wall a runner could not (WALL_STEP), for wind.
+	var pulls := not was_floor and bool(athletic_mods.get("climb", false)) and vitals.stamina >= WALL_STAMINA
+	var reach := MAX_STEP if was_floor else (WALL_STEP if pulls else AIR_STEP)
 	var xf := Transform3D(global_transform.basis, before)
 	# The spike's step-over (slides along a side wall, short steps onto narrow treads, a step must land) is for
 	# player bodies (slot >= 0, or driven by a PlayerController). The inn's regulars keep the reference step: with the new one their straight-line
@@ -919,6 +929,9 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 			ground_steps += 1
 		else:
 			air_steps += 1
+			if h > AIR_STEP:
+				wall_steps += 1
+				vitals.spend(WALL_STAMINA)
 		return
 
 
@@ -1446,6 +1459,8 @@ func _combat(_dt: float) -> void:
 		var chest := global_transform * Vector3(0, 1.0, float(sh.get("reach", 0.55)))
 		for r: Dictionary in sweeper.overlap_sphere(space, chest, float(sh.get("radius", 0.28)), _hurt_rids):
 			_try_hit(r, {}, _segment(), space)
+		if shove_host.is_valid():
+			shove_host.call(self)
 	_seg_prev = _segment()
 
 
@@ -1776,6 +1791,10 @@ func receive_hit(info: Dictionary) -> StringName:
 		return &"dead"
 	if fsm.invulnerable():
 		return &"dodged"
+	if ward_judge.is_valid() and not bool(info.get("warded", false)) and info.kind in [&"swing", &"shove", &"arrow"]:
+		info.damage = float(ward_judge.call(info))   # cloud SK magic
+		if float(info.damage) <= 0.0:
+			return &"blocked"
 	last_hit = info
 	var push: Vector3 = info.push
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z

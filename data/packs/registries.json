@@ -3984,6 +3984,26 @@
    "collections": []
   },
   {
+   "id": "magic.walked",
+   "match": "magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "magic.body_marks",
+   "match": "magic/body_marks.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.walked",
+   "match": "themes/*/magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.boss_casts",
+   "match": "dungeons/db/boss_casts.json",
+   "collections": []
+  },
+  {
    "id": "combat.service",
    "match": "combat/service.json",
    "collections": []

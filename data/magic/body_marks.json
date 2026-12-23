@@ -1,0 +1,19 @@
+{
+ "format": "realm-body-marks/1",
+ "schema_version": 1,
+ "theme_boundary": "core: ids and numbers only; words in data/themes/<theme>/magic/walked.json (marks) and in the theme's greetings",
+ "doc": "What a player's deeds leave on his own body (game/magic/body_marks.gd; docs/cloud/sk/reach/magic_marks.md). A mark counts one deed of M9CasterLawMorph. steps: how many it takes for each step to show; per_day: no more than this many count in one game day (30 minutes of play), so a mark is earned over days and not in one yard. fade: after rest_days without the deed it goes back per_day a day; no fade: it stays. strength: what each step shows, 0..1 (the shader's; for bulk the arm's added girth).",
+ "marks": {
+  "soot": {"deed": "fire_spells_cast", "steps": [40, 110, 240], "per_day": 16, "strength": [0.40, 0.70, 1.0], "fade": {"rest_days": 2, "per_day": 8}, "washes": true},
+  "frost": {"deed": "cold_spells_cast", "steps": [40, 110, 240], "per_day": 16, "strength": [0.45, 0.75, 1.0], "fade": {"rest_days": 1, "per_day": 10}},
+  "rot": {"deed": "rot_corruptions", "steps": [12, 40, 90], "per_day": 8, "strength": [0.45, 0.75, 1.0], "fade": {"rest_days": 5, "per_day": 3}},
+  "glow": {"deed": "sanctity_blessings", "steps": [12, 40, 90], "per_day": 10, "strength": [0.35, 0.65, 1.0], "fade": {"rest_days": 3, "per_day": 4}, "hidden_by": "rot"},
+  "scars": {"deed": "scars_taken", "steps": [4, 10, 20], "per_day": 2, "strength": [1.0, 1.0, 1.0]},
+  "bulk": {"deed": "heavy_kills", "steps": [25, 80, 180], "per_day": 12, "strength": [0.04, 0.08, 0.12]}
+ },
+ "spoils": {"doc": "a deed that takes from another mark, for each one done", "rot_corruptions": {"glow": 4}},
+ "vigil": {"deed": "sanctity_blessings", "count": 6},
+ "wash": {"doc": "Soot comes off in water he swims or wades in for water_s seconds, and in a bath: back to again_after fires short of the first step.", "water_s": 3.0, "bath_buffs": ["bathed", "bathed_round"], "again_after": 12},
+ "wound": {"doc": "A wound that leaves a scar: a loss of this share of his whole health at one blow, or a fall.", "blow_share": 0.25},
+ "scars": {"doc": "The creator's own marks (people/data/creator), one more at each step, past those he began with; the chest from this step on.", "face": ["scar_cheek", "scar_brow", "scar_lip"], "chest_from": 2}
+}

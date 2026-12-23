@@ -686,6 +686,52 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	return rec
 
 
+## cloud SK act (roguery.act_purse): a purse cut from behind in the street. The nearest of the town's people before the
+## thief within PURSE_REACH_M, whose back is to him; a share of what they own, PURSE_MIN..PURSE_MAX; the same person not
+## twice in a day, PURSES_A_DAY in all. The victim has no name for the thief (DF_UNSEEN_BY_VICTIM); whoever saw it does,
+## by the witness rule every theft goes by. {ok, error: "none" | "facing" | "again" | "poor", ...the deed's record}.
+const PURSE_REACH_M := 1.6
+const PURSE_MIN := 3
+const PURSE_MAX := 20
+const PURSES_A_DAY := 3
+var _purses: Dictionary = {}          # slot -> {day, who: [person ids]}
+
+func pick_purse(slot: int, pos: Vector3, facing: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:
+	ensure()
+	var who: Dictionary = {}
+	var best := PURSE_REACH_M
+	for o: Dictionary in observers:
+		var to := (o["pos"] as Vector3) - pos
+		to.y = 0.0
+		if to.length() <= best and to.normalized().dot(facing) > 0.5:
+			best = to.length()
+			who = o
+	if who.is_empty():
+		return {"ok": false, "error": "none"}
+	var vid := int(who["id"])
+	if (who.get("facing", Vector3.ZERO) as Vector3).dot(((who["pos"] as Vector3) - pos) * Vector3(1, 0, 1)) <= 0.3 * best:
+		return {"ok": false, "error": "facing", "victim": vid}
+	var day := chronicle_tick() / 1440
+	var mine: Dictionary = _purses.get(slot, {})
+	if int(mine.get("day", -1)) != day:
+		mine = {"day": day, "who": []}
+		_purses[slot] = mine
+	if (mine["who"] as Array).has(vid) or (mine["who"] as Array).size() >= PURSES_A_DAY:
+		return {"ok": false, "error": "again", "victim": vid}
+	var has := int(store.persons[vid].wealth / E.FX_ONE)
+	var take := mini(clampi(has / 8, PURSE_MIN, PURSE_MAX), has)
+	if take <= 0:
+		return {"ok": false, "error": "poor", "victim": vid}
+	(mine["who"] as Array).append(vid)
+	var rec := record(slot, &"Theft", {"victim": vid, "pos": pos, "observers": observers, "los": los, "magnitude": 0.5, "coin": take,
+		"subkind": "purse", "place_key": "market", "flags": E.DF_UNSEEN_BY_VICTIM})
+	var named := bool(rec.get("identified", true))
+	_pack_adjust(slot, 0 if named else take, 0, "Lifted a purse", "You took %s from %s's purse." % [VoiceWords.money(take), store.first_name(vid)])
+	rec["coin"] = take
+	caption.emit("You lift %s from %s's purse." % [VoiceWords.money(take), store.first_name(vid)], "deed")
+	return rec
+
+
 ## Setting the tithe granary alight: Arson against its keeper (Old Wendel, whose harvest fills it) + the Chronicle's
 ## DEED_BURN_BUILDING (prices, a shortage Situation, the granary's condition).
 func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:

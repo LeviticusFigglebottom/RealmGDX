@@ -559,6 +559,13 @@ func _sync_live(lv: Node, log: WildEncounterLog, slot: int, now: float) -> float
 				stand[fid] = {"gone": true}
 			else:
 				stand[fid] = {"hp_m": roundi(float(f.get("hp", 0.0)) * 1000.0), "at": f.get("pos", e["pos"])}
+				var on := SpellField.pack(f)                # cloud SK magic: what spells left on him, and a caster's Will
+				if not on.is_empty():
+					stand[fid]["spells"] = on
+				var fc := FoeCaster.of(f)
+				if fc != null:
+					stand[fid]["will_m"] = roundi(fc.will * 1000.0)
+					stand[fid]["dry"] = fc.dry
 		e["stand"] = stand
 	return now
 
@@ -589,7 +596,7 @@ func _take_up(lv: Node, slot: int, row: Dictionary, now: float) -> void:
 func _resume_fight(lv: Node, slot: int, e: Dictionary) -> void:
 	var c: Dictionary = {}
 	for c_v: Variant in choices_of(_spec(String(e["kind"])), e):
-		if String((c_v as Dictionary).get("id", "")) == String(e["fight_choice"]):
+		if String((c_v as Dictionary).get("id", "")) == ("fight" if String(e["fight_choice"]) == AMBUSH else String(e["fight_choice"])):      # cloud SK act
 			c = c_v
 	var rows: Array = e["rows"]
 	e.erase("rows")
@@ -699,7 +706,7 @@ func open_card(lv: Node) -> Dictionary:
 	var v: Dictionary = e["vars"]
 	var money := money_of(s, slot)
 	var choices: Array = []
-	for c_v: Variant in choices_of(spec, e):
+	for c_v: Variant in choices_of(spec, e) + sk_choices(s, slot, kind):
 		var c: Dictionary = c_v
 		var ok := true
 		var need: Dictionary = c.get("needs", {})
@@ -739,7 +746,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		return {"ok": false, "error": "nothing to answer"}
 	var spec := _spec(String(e["kind"]))
 	var c: Dictionary = {}
-	for c_v: Variant in choices_of(spec, e):
+	for c_v: Variant in choices_of(spec, e) + sk_choices(lv.get(&"session"), slot, String(e["kind"])):
 		if String((c_v as Dictionary).get("id", "")) == choice_id:
 			c = c_v
 	if c.is_empty():
@@ -764,6 +771,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	if bool(eff.get("fight", false)) and _spec(String(e["kind"])).has("fighters"):
 		if _start_fight(lv, slot, e, c):
 			out["fight"] = true
+			if choice_id == AMBUSH and won:
+				_surprise(lv, e)
 			last_outcome = out
 			return out
 	_finish(lv, slot, e, choice_id, eff, out)
@@ -780,6 +789,55 @@ static func choices_of(spec: Dictionary, e: Dictionary) -> Array:
 		var out := c.duplicate(true)
 		out.merge(c["hungry"] as Dictionary, true)
 		return out)
+
+
+# ------------------------------------------------------------------ cloud SK acts: what a tracker and a trader can do here
+
+const AMBUSH := "sk_ambush"
+const PEDDLE := "sk_peddle"
+const AMBUSH_REEL_S := 3.0
+const PEDDLE_UNITS := 3
+
+## The choices the slot's trees add to an encounter's own, in the data's own shape, so its own rules carry them:
+## scouting.act_ambush (outlaws only: an hour in the thorn, then on them before they know; they may hear him) and
+## trade.act_peddle (before those the data says would buy, a kind's `buys`: the good he has most of, PEDDLE_UNITS of it, at what the stall would give).
+static func sk_choices(s: Object, slot: int, kind: String) -> Array:
+	var out: Array = []
+	var spec := _spec(kind)
+	var fs: Dictionary = spec.get("fighters", {})
+	if bool(fs.get("hostile", false)) and not bool(fs.get("lawful", false)) and SkActs.has_act(s, slot, "scouting.act_ambush"):
+		for c_v: Variant in spec.get("choices", []):
+			if String((c_v as Dictionary).get("id", "")) != "fight":
+				continue
+			var c := (c_v as Dictionary).duplicate(true)
+			c.merge({"id": AMBUSH, "label": SkActs.words(s, "act.scouting.ambush"), "hint": SkActs.words(s, "act.scouting.ambush.hint"), "minutes": 60,
+				"odds": {"base": 0.8, "count": -0.05}, "win": {"outcome": SkActs.words(s, "act.scouting.ambush.done")},
+				"lose": {"outcome": SkActs.words(s, "act.scouting.ambush.heard")}}, true)
+			out.append(c)
+	if bool(spec.get("buys", false)) and SkActs.has_act(s, slot, "trade.act_peddle"):
+		var sf := s.get(&"surfaces") as ValleySurfaces
+		var best := ""
+		var inv: Dictionary = sf.player_state(slot).get("inventory", {}) if sf != null and sf.has_player(slot) else {}
+		var goods: Array = inv.keys()
+		goods.sort()
+		for g: Variant in goods:
+			if ValleySurfaces.BASE_PRICES.has(StringName(String(g))) and int(inv[g]) > int(inv.get(best, 0)):
+				best = String(g)
+		if best != "":
+			var n := mini(PEDDLE_UNITS, int(inv[best]))
+			var cp := n * sf.sell_price_for(slot, StringName(best))
+			out.append({"id": PEDDLE, "label": SkActs.words(s, "act.trade.peddle", {"n": n, "good": ValleySurfaces.display_name(StringName(best)).to_lower(), "cp": cp}),
+				"hint": SkActs.words(s, "act.trade.peddle.hint"), "money": cp, "goods": {best: -n}, "minutes": 15, "trace": "talked",
+				"outcome": SkActs.words(s, "act.trade.peddle.done", {"good": ValleySurfaces.display_name(StringName(best)).to_lower(), "cp": cp})})
+	return out
+
+
+## They did not see him come: every one of them is on his heels when it starts.
+func _surprise(lv: Node, e: Dictionary) -> void:
+	var ce := lv.get(&"combat_encounters") as ValleyCombatEncounters
+	for fid: Variant in e.get("fighters", []):
+		if ce != null:
+			ce._stagger_target(ce._targets_by_id.get(String(fid), {}), AMBUSH_REEL_S)
 
 
 static func _base_effects(c: Dictionary) -> Dictionary:
@@ -965,6 +1023,9 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 	var n := clampi(int((e["cast"] as Dictionary).get("count", 1)), 1, brains.size())
 	var center: Vector3 = e["pos"]
 	var ids: Array = []
+	var knobs := _JourneyKnobs.of_node(lv)
+	var cst := FoeCaster.on_road(fs, n, _fights_before(lv, slot), _seed(lv.get(&"session")), int(e["id"]), knobs)   # cloud SK magic
+	var caster := FoeCaster.make(String(cst["brain"]), _fighter_seed(lv, e, int(cst["at"])), _seed(lv.get(&"session")), knobs) if not cst.is_empty() else null
 	for i in n:
 		var ang := TAU * float(i) / float(n)
 		var at := center + Vector3(cos(ang), 0.0, sin(ang)) * BODY_SPACING_M * 1.5
@@ -975,14 +1036,16 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 			at = row["at"]
 		at.y = _ground(lv, at.x, at.z, center.y)
 		var fid := _fighter_id(slot, e, i)
-		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(String(brains[i]), {})
+		var casts := caster != null and i == int(cst["at"])
+		var brain := String(cst["brain"]) if casts else String(brains[i])
+		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(brain, {})
 		var spec := kit.duplicate()
 		spec.merge({
-			"id": fid, "display_name": String(names[i]) if i < names.size() else "", "kind": "bandit",
+			"id": fid, "display_name": String(cst["name"]) if casts else (String(names[i]) if i < names.size() else ""), "kind": "bandit",
 			"faction": "wild_" + String(e["kind"]), "role": &"bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else &"guard",
 			"gear_kit": StringName(String(fs.get("kit", "outlaw"))),
 			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _fighter_seed(lv, e, i), "sex": StringName(String(fs.get("sex", "m"))),
-			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": String(brains[i]),
+			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": brain,
 		}, true)
 		var f: Dictionary = ce.call(&"spawn_battle_fighter", spec)
 		if f.is_empty():
@@ -992,8 +1055,20 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 		if row.has("hp_m"):
 			f["hp"] = clampf(float(row["hp_m"]) / 1000.0, 1.0, float(f["max_hp"]))
 			(f["actor"] as EncounterActor).vitals.hp = f["hp"]
+		if casts:
+			f["caster"] = caster
+			if row.has("will_m"):
+				caster.will = clampf(float(row["will_m"]) / 1000.0, 0.0, caster.will_max)
+				caster.dry = bool(row.get("dry", false))
+		if row.get("spells") is Dictionary:
+			SpellField.of(lv).adopt(ce, f, row["spells"])
 		ids.append(fid)
 	return ids
+
+
+## How many fights this player has had on the road (cloud SK magic: the first is never against a caster).
+func _fights_before(lv: Node, slot: int) -> int:
+	return WildEncounterLog.of(lv.get(&"session")).entries(slot).filter(func(x: Dictionary) -> bool: return String(x.get("choice", "")) == "fight").size()
 
 
 func _tick_fight(lv: Node, slot: int, e: Dictionary, pos: Vector3) -> void:
