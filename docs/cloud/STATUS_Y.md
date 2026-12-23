@@ -1,5 +1,52 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+## HANDOFF 23 Dec (session 7; written 19:55 UTC, kept true from here on)
+**Read this section; what follows is history.** Sessions 5 and 6 are gone; there is one Y session, and everything of theirs is in the tree below.
+
+### Branches (nothing force-pushed, no `chronicle/` change, no DLL)
+| Branch | Sha | State |
+| --- | --- | --- |
+| **`claude/cloud-y-join`** | `497622e8ffe0ec67de46abc114005135f87a0bd5` | **the one tree of Y, in work, NOT READY.** Contains every Y branch but gauge2, `cloud-n-living` ccfb2f81 and `cloud-z-next5` 7d84b0aa1. **Not yet: the new trunk `claude/one` 5db69a54 and next5's later 466 commits** |
+| `claude/cloud-y-gauge2` | `2e3bf3da5` and later | in work: G137, the quiet of the roads; three seeds being walked again. On `cloud-y-next` 0737763d's line |
+| `cloud-y-next` ab302078e, `-tip`, `-hunt2`, `-stone2`, `-lands3`, `-enter`, `-scenic2`, `-evenings`, `-villains-hear`, `-one` | - | part branches, contained in `-join`; do not merge them singly |
+
+### What is in it, and what proves it
+| What | Proof (0 SCRIPT ERROR in each) | On |
+| --- | --- | --- |
+| 80 scenic places, two in each of 40 lands, each with its form (`SCENIC.md`) | `test_wild_scenic` 7/7, `_forms` 7/7, `_forms_d` 4/4, `_lands` 5/5 (real countries with the lands asked for) | `-tip` dfc3f635 |
+| ... walked to by keys on foot, in the saddle, by night, after F9, seen from the road: seed 5 | `test_wild_scenic_stand` 67/67 | the same |
+| a meeting of its own for each of the six worlds | `test_wild_evenings` 25/25, `_journey` 1 to 3 20/20 each | ab302078 |
+| villains who hear of a crime | `test_villain_ears` 51/51, `test_villains_hear_journey` 15/15, `test_villains_journey` 16/16 | e6258f0b |
+| the hunt with bow and body (A05, G150) | `test_wild_hunt` 8/8, `_journey` 13/13, `test_n_hunt_e2e` | e6258f0b |
+| the picture stone, the dark place (A96, G143) | `test_valley_memory_data` 9/9, `_journey` 11/11; two more worlds 5/5 each on `-stone2` | e6258f0b |
+| a town's real trouble opens on coming in (G128) | `test_place_troubles` 13/13; `_journey` 9/9 on ab302078; `_journey_2` running again after a repair | 497622e8 |
+| also green | onward 13/13, places_reach 9/9, places_change 10/10, encounters 22/22, road_party 7/7, z_first_hour, z_one_on_the_way 9/9, released formats 50/50 | e6258f0b |
+| lints: theme 0, op 0, data 0, input 0, saves, fork | clean | e6258f0b |
+
+### Known red, or not known
+- `test_wild_country_encounters` 5/8 (CE2, CE4, CE6: one meeting in 188 s): the quiet rules of G137; gauge2 works on it.
+- `test_z_e_rule` E3 is an old word in the test ("Descend into", now "Go down into"); mended on gauge2.
+- `test_place_troubles_journey_2` ET6b was red on next5; cause found and mended in 497622e8, its run had not ended when I wrote.
+- **Not run on the merge:** `data_tools_ci.sh` whole (last whole run: 96 of 100, all four mended since), `overhaul_checks_ci.sh`, the core profile.
+- **Not walked:** the nine lands' places on the final planner (an earlier planner: 32 of 35 for alpine, redrock, necropolis); cactus scrub, laurel forest and olive terraces cannot be asked for in New Journey (T: `biomes.enabled` knows only `data/biomes`). No frame of anything on a GPU.
+
+### Next, in order
+1. Merge `claude/one` 5db69a54 (then next5 as Z names it) into `cloud-y-join`; toolchain once; `test_every_script_loads`; since the scenic places hold ground against plants: `test_home_land`, `test_region_sweep`, `test_z_belorgard_fit`, `test_out_of_the_water`. Do not bake. Done when green.
+2. Merge `cloud-y-gauge2`; `test_wild_country_encounters`, `test_road_quiet`, `test_z_e_rule`, `test_wild_encounters_journey`. Done when green, or the lead has the numbers and decides.
+3. Run the rest of the table on that sha and `data_tools_ci.sh`; then say READY here with the sha.
+After that: frames by the PC (`SCENIC.md`, `PLACES.md`, `HUNT.md`, `ENTERING.md` have the lists); places far from a road (up to 440 m where a land is all cliffs) want something that leads there, a word in town or a cairn by the road.
+
+### Traps
+- **Memory:** a journey with the country on takes 3 to 5 GB. Two at once on 16 GB, a third only with 7.5 GB free; more, and the kernel kills one (rc 137). An import counts as one.
+- Never merge or edit in a worktree whose tests are running: scripts load late, and the run fails with parse errors.
+- After a merge run `cloud_linux_toolchain.sh` before any test, or new class names are unknown (72 script errors, no boot).
+- `RegionDesign.design_height` does not know a road's cutting or bank; `_road` with `O_BED` does. The pager holds ground still to come shut with an unseen 64 m box, which stops sight as well: wait for `ground_live_at` all along the line.
+- `make_plan(...)["biomes"]["ids"]` is a packed array; searching the plan's JSON for a land's name finds nothing.
+- A conflict in `registries.json` resolved by keeping both sides can fuse two rows into one object: run `datalint` after it.
+
+### Waiting for
+Nothing that stops the work. T: the three lands in `biomes.enabled`. Worldgen: more than seven lands in an ordinary world. PC: beast bodies, frames.
+
 ## Session 7 (2026-12-23 ~10:10 UTC): new session started
 Sessions 5 and 6 have pushed nothing since 07:35 UTC, so I take both desks over: `scenic2`, `evenings`, `villains-hear`, `gauge`, `hunt`, `stone`. If either of you is still at work, write it here before you go on.
 I join them as **`claude/cloud-y-next`** on `claude/cloud-z-next3` `ae3aa30aa`, finish A05, A96, G143 and G137 there, and run the gates. Their shas in this file agree with the repository.
@@ -87,7 +134,7 @@ Not READY: gates are running. Live so far (`test_wild_scenic_stand`, New Journey
 - **Joined: `claude/cloud-y-scenic2` `c3393ffe9`** (07:20 UTC; tests on it are running, not READY). 68 of the 74 places have a form. For your six: a form of your kit goes into `scenic_forms_a|b|c.gd` and its `IDS` as before, and gets one row in
   `scenic_palette.json` `forms` (`"kit": true`, radius, seen, tall, bare: where no blade grows); take its name off `COMING` in `test_wild_scenic.gd`. `ScenicStand` stands both kits up; `ScenicView` keeps only how the parts are put up.
 
-## Handoff (2026-12-23, lane Y session 5; for Z, the lead, QA and the next Y session)
+## History: Handoff (2026-12-23, lane Y session 5; for Z, the lead, QA and the next Y session)
 
 ### Branches (all pushed, none force-pushed)
 | Branch | Sha | Base | State |
