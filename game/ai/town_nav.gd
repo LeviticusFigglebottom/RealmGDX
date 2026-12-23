@@ -74,7 +74,7 @@ func add_circle(center: Vector2, radius: float) -> void:
 
 
 ## The things that stand about besides the houses (WalkRound), each [centre, half x, half z, axis x, axis z], in place of
-## those given before.
+## those given before. They are taken by place and not in the order they were put up, so that a way is the same in every session.
 func set_props(props: Array) -> void:
 	if _own < 0:
 		_own = boxes.size()
@@ -83,7 +83,9 @@ func set_props(props: Array) -> void:
 	_corners.resize(_own * 4)
 	_open_ok = false
 	_grid_ok = false
-	for p: Array in props:
+	var by_place := props.duplicate()
+	by_place.sort_custom(func(a: Array, b: Array) -> bool: return a < b)
+	for p: Array in by_place:
 		add_box(p[0], p[1], p[2], p[3], p[4])
 
 

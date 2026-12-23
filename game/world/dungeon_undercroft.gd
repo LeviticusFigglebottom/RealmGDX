@@ -18,7 +18,7 @@ const DRAIN_B := {lo = Vector3i(500, UY, 376), hi = Vector3i(532, 40, 650)}   # 
 const PASSAGE := {lo = Vector3i(206, FY + 60, 664), hi = Vector3i(380, FY + 94, 680)}   # behind the rooms
 const STAIR_X := Vector2i(364, 380)
 const SERVICE := {lo = Vector3i(364, UY, 344), hi = Vector3i(380, UY + 34, 566)}  # bottom of the stair, north to the drain
-const HATCH := {lo = Vector3i(320, 40, 470), hi = Vector3i(334, FY + 7, 506)}    # the hole behind the bar
+const HATCH := {lo = Vector3i(320, 40, 466), hi = Vector3i(334, FY + 7, 506)}    # the hole behind the bar
 const X := Vector3i(1, 0, 0)
 const Z := Vector3i(0, 0, 1)
 
@@ -57,11 +57,11 @@ func build() -> void:
 ## hatch propped open at the far end.
 func _hatch_stair() -> void:
 	b.carve(HATCH.lo, HATCH.hi)
-	for s in range(1, 9):
-		var top := FY - s * 5
-		var z0 := HATCH.hi.z - s * 6
+	for s in range(1, 11):                 # risers of a quarter of a metre, as everywhere below
+		var top := FY - s * 4
+		var z0 := HATCH.hi.z - s * 5
 		for y in range(UY, top):
-			for z in range(z0, z0 + 6):
+			for z in range(z0, z0 + 5):
 				for x in range(HATCH.lo.x, HATCH.hi.x):
 					if y == top - 1:
 						b.put(x, y, z, &"dtimber" if z == z0 else &"dplank", 1 if z == z0 else b.line_shade(x, z, s, 0))
@@ -209,14 +209,15 @@ func _channel(x: int, z: int) -> void:
 func _servant_stair() -> void:
 	var z := PASSAGE.lo.z
 	var top: int = PASSAGE.lo.y
-	for s in range(1, 21):
-		if s == 8 or s == 15:
-			_stair_piece(z - 10, z, top, true)
-			_candle_niche(top, z - 5)
-			z -= 10
-		z -= 6
-		top -= 5
-		_stair_piece(z, z + 6, top, false)
+	for s in range(1, 26):
+		var rest: int = 8 if s == 10 else (7 if s == 18 else 0)     # the two landings
+		if rest > 0:
+			_stair_piece(z - rest, z, top, true)
+			_candle_niche(top, z - 4)
+			z -= rest
+		z -= 5
+		top -= 4
+		_stair_piece(z, z + 5, top, false)
 	_candle_niche(PASSAGE.lo.y, PASSAGE.lo.z + 8)
 
 
