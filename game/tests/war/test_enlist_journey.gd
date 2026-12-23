@@ -395,7 +395,7 @@ func _journey_serve() -> void:
 	var counted := clampi(int(tip.get("by_player", 0)) - int(tip.get("excess", 0)), 0, 3)
 	_ok("LINE", "a card reckons the day: a battle stood, and marks for it and for what WarTip counted", _sv().card_kind() == "notice" and int(st.battles) == 1
 		and int(st.marks) == 2 + (1 if String(h.outcome) == "ours" else 0) + counted, "marks %d battles %d kills %d; tip %s" % [int(st.marks), int(st.battles), int(st.kills), str(tip)])
-	_ok("PAY", "the serjeant pays on the drumhead what was owed, into the one purse, or says it is late", (int(st.owed) == 0 and note.contains("The serjeant pays on the drumhead: ")) or (bool(st.late) and note.contains("No pay chest")),
+	_ok("PAY", "the serjeant pays on the drumhead what was owed, into the one purse, or says it is late", (int(st.owed) == 0 and p.purse() == coin0 + owed + 10 and note.contains("The serjeant pays on the drumhead: %d copper" % (owed + 10))) or (bool(st.late) and note.contains("No pay chest")),
 		"owed before %d, purse %d -> %d, owed now %d" % [owed, coin0, p.purse(), int(st.owed)])
 	_ok("REGARD", "the realm thinks better of him for it", _regard(int(st.realm)) > regard0, "%d -> %d" % [regard0, _regard(int(st.realm))])
 	await _click("go_on")
@@ -496,8 +496,9 @@ func _journey_miss() -> void:
 	if not _ok("MISS", "the drum", await _await_drum("MISS")):
 		return
 	var regard0 := _regard(int(_st().realm))
+	var owed0 := int(_st().owed)
 	await _click("call_stay")
-	_ok("MISS", "he stays: a mark against him, told; the realm thinks a little less of him; still on the roll", int(_st().missed) == 1 and String(_st().status) == "serving" and _told("missed").size() == 1
+	_ok("MISS", "he stays: a mark against him, told; the realm thinks a little less of him; still on the roll", int(_st().missed) == 1 and int(_st().owed) == owed0 - 20 and String(_st().status) == "serving" and _told("missed").size() == 1
 		and _regard(int(_st().realm)) < regard0 and not ValleyBattle.of(v).is_active(), str(_told("missed")))
 	if not _ok("MISS", "days later, the next drum", await _await_drum("MISS")):
 		return

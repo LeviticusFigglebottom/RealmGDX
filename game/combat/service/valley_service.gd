@@ -331,7 +331,7 @@ func _still_bound(slot: int, st: Dictionary, w: Dictionary, war: Dictionary) -> 
 	elif int(w.here) in _enemies((w.realms as Dictionary)[int(st.realm)]).map(func(x: Variant) -> int: return int(x)):
 		how = "enemy"
 		_accrue(st)
-		var cp := int(st.owed)
+		var cp := maxi(0, int(st.owed))
 		_purse(slot, cp)
 		text = W("ended_enemy") % [_cap(String(st.realm_name)), cp]
 	if how == "":
@@ -415,7 +415,7 @@ func _miss(slot: int, st: Dictionary) -> void:
 	if int(st.missed) >= int(ServiceTerms.doc().get("miss_limit", 2)):
 		desert(slot, "missed")
 		return
-	var cp := mini(int(st.owed), int(ServiceTerms.doc().get("miss_fine_days", 2)) * ServiceTerms.wage(int(st.rank), _mult()))
+	var cp := int(ServiceTerms.doc().get("miss_fine_days", 2)) * ServiceTerms.wage(int(st.rank), _mult())      # out of the pay to come, if none is owed
 	st["owed"] = int(st.owed) - cp
 	_ledger(slot, int(st.realm), String(ServiceTerms.sub("desert").get("ledger_deed", "betray_ally")), 0.25)
 	_tell(slot, "missed", W("missed") % cp)
@@ -715,7 +715,7 @@ func discharge(slot: int) -> Dictionary:
 	if String(st.status) != ServiceTerms.SERVING or today() < int(st.end):
 		return {"ok": false}
 	_accrue(st)
-	var sum := discharge_sum(slot) + int(st.owed)
+	var sum := maxi(0, discharge_sum(slot) + int(st.owed))
 	var paid := sum if realm_can_pay(int(st.realm)) else sum / 2
 	_purse(slot, paid)
 	var line := W("discharged") % [String(st.realm_name), ServiceTerms.rank_word(int(st.rank)), int(st.battles), serjeant_name(), paid]
@@ -737,7 +737,7 @@ func desert(slot: int, how: String) -> Dictionary:
 	if String(st.status) != ServiceTerms.SERVING:
 		return {"ok": false}
 	_accrue(st)
-	var lost := int(st.owed)
+	var lost := maxi(0, int(st.owed))
 	var fine := ServiceTerms.desert_fine(int(st.bounty), _mult())
 	_leave_line(slot, st)
 	st["status"] = ServiceTerms.DESERTER
@@ -1109,8 +1109,8 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	var mult := _mult()
 	if _page == "desert":
 		return {"title": W("desert_title"), "subtitle": String(st.realm_name),
-			"body": W("desert_body") % [int(st.end), int(st.owed), ServiceTerms.desert_fine(int(st.bounty), mult), String(st.realm_name)], "facts": [],
-			"choices": [_row("desert_no", W("desert_no")), _row("desert_yes", W("desert_yes"), W("desert_hint") % [int(st.owed), ServiceTerms.desert_fine(int(st.bounty), mult)])]}
+			"body": W("desert_body") % [int(st.end), maxi(0, int(st.owed)), ServiceTerms.desert_fine(int(st.bounty), mult), String(st.realm_name)], "facts": [],
+			"choices": [_row("desert_no", W("desert_no")), _row("desert_yes", W("desert_yes"), W("desert_hint") % [maxi(0, int(st.owed)), ServiceTerms.desert_fine(int(st.bounty), mult)])]}
 	var day := today()
 	var rank := int(st.rank)
 	var war := war_of(_read(), int(st.realm))
@@ -1134,7 +1134,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 			choices.append(_row("roll", W("roll_off"), W("roll_off_hint")))
 		if bool(st.late) and not bool(st.spoke) and bool(ServiceTerms.rank_row(rank).get("voice", false)) and int(st.owed) > 1:
 			choices.append(_row("speak", W("speak"), W("speak_hint") % (int(st.owed) / 2)))
-		choices.append(_row("desert", W("desert"), W("desert_hint") % [int(st.owed), ServiceTerms.desert_fine(int(st.bounty), mult)]))
+		choices.append(_row("desert", W("desert"), W("desert_hint") % [maxi(0, int(st.owed)), ServiceTerms.desert_fine(int(st.bounty), mult)]))
 	choices.append(_row("leave", W("leave")))
 	return {"title": W("title"), "subtitle": W("subtitle") % [name, String(st.realm_name)],
 		"body": W("serving_body") % [_cap(ServiceTerms.rank_word(rank)), String(st.realm_name), int(st.end), name] + W("serving_war") % _war_line(war),
