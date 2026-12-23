@@ -37,6 +37,14 @@ func _world() -> void:
 		await _steps(v)
 	elif "aldric" in _shots:
 		await _aldric(v)
+	if "corners" in _shots:                       # the bars and the quick bar at rest: on grass, on timber, at night
+		await _go(v, Vector2(30, 40), Vector2(60, 70), 5.0)
+		await _shoot("h1_corners_grass", 4)
+		await _go(v, Vector2(-20, -6), Vector2(-23, -20), 4.0)
+		await _shoot("h2_corners_timber", 4)
+		v.atmosphere_rig.set_hour(23.0, true)
+		await _go(v, Vector2(30, 40), Vector2(60, 70), 5.0)
+		await _shoot("h3_corners_night", 4)
 	if "map" in _shots:
 		await _map(v)
 

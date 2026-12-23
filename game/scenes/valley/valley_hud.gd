@@ -30,11 +30,13 @@ const _Layout = preload("res://ui/kit/hud_layout.gd")
 const _HelpT = preload("res://ui/hud/controls_help.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
-const CALM_VITALS_ALPHA := 0.35
+## At rest the corners stand back, but a full bar must still read on grass, on timber and at night (owner's lead, 12-23:
+## at 0.35 and 0.45 they sank into both). corner_ground() lays a thin dark under them for the same reason.
+const CALM_VITALS_ALPHA := 0.75
 const ACTIVE_VITALS_ALPHA := 1.0
 ## Stamina share under which the groove breathes (P3 combat feel: warn before an action is refused).
 const STAMINA_LOW := 0.25
-const CALM_WEAPONS_ALPHA := 0.45
+const CALM_WEAPONS_ALPHA := 0.75
 const LOCATION_BANNER_DURATION_S := 3.5
 const LOCATION_FADE_IN_S := 0.40
 const LOCATION_FADE_OUT_S := 0.85
@@ -733,6 +735,20 @@ func _apply_vitals_alpha() -> void:
 		_condition_lbl.self_modulate.a = 0.0 if _condition_lbl.text == "" else 1.0
 
 
+## A thin dark wash behind the bars or the sockets of `box`, so that they stand on any surface. The Flagon's and the
+## barrow's plates (HeroPlates) use it too.
+static func corner_ground(box: Container) -> void:
+	var wash := _Art.slice("hud_iron/wash", {modulate = Color(1, 1, 1, 0.7)})
+	box.sort_children.connect(box.queue_redraw)
+	box.draw.connect(func() -> void:
+		var r := Rect2()
+		for c: Node in box.get_children():
+			if (c is _VitalBar or c is _WeaponSlot) and (c as Control).visible:
+				r = (c as Control).get_rect() if r.size == Vector2.ZERO else r.merge((c as Control).get_rect())
+		if r.size != Vector2.ZERO:
+			wash.draw(box.get_canvas_item(), r.grow_individual(12, 5, 14, 5)))
+
+
 func is_stamina_vignette_on() -> bool:
 	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
 
@@ -1082,11 +1098,11 @@ func _sync_compass_and_prompt_from_parent() -> void:
 	# Collect subtle discovered landmark bearings relative to player
 	var landmarks: Array = []
 	var known: MapKnowledge = MapKnowledge.of(p) if p.get(&"session") is Object else null
-	var below := ValleyWorld.in_dungeon(actor.global_position)
+	var underground := ValleyWorld.in_dungeon(actor.global_position)
 	var world_v: Variant = p.get("world")
 	if world_v != null and is_instance_valid(world_v):
 		var anchors_v: Variant = world_v.get("anchors")
-		if anchors_v is Dictionary and world_v.has_method(&"world_pos") and not below:
+		if anchors_v is Dictionary and world_v.has_method(&"world_pos") and not underground:
 			var ad: Dictionary = anchors_v as Dictionary
 			for ak: String in ["tavern_door", "smithy_yard", "barrow_mouth"]:
 				if ad.has(ak):
@@ -1419,6 +1435,7 @@ func _build_hud() -> void:
 	bars.add_child(_stamina_bar)
 	_focus_bar = _VitalBar.new(COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
 	bars.add_child(_focus_bar)
+	corner_ground(bars)
 	_apply_vitals_alpha()
 
 	# 5. Weapon strip, bottom right: four diamond sockets on a rail, the weapon in hand named under them
@@ -1438,6 +1455,7 @@ func _build_hud() -> void:
 		ws.configure("", _slot_key_text(i + 1), false)
 		_weapon_slots_row.add_child(ws)
 		_weapon_slots.append(ws)
+	corner_ground(_weapon_slots_row)
 	# 18 du: at 14 the weapon in hand was the smallest text on the HUD and did not read at 1080p.
 	_weapon_lbl = _hud_label(18, _Art.FONT_LABEL, _Metrics.FLOOR_BODY)
 	_weapon_lbl.name = "WeaponInHand"

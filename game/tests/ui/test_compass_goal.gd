@@ -19,6 +19,7 @@ extends SceneTree
 ##   CG13 the window of the map, journal, inventory, market and crafting pages fits the screen at its first opening (a real window only)
 ##   CG15 the banner over the goal and the mark of a locked foe stand on their places, talk over a head and the prompt's side too, at four sizes (a real window only)
 ##   CG16 the banner hangs 30 to 40 cm over a head, small or tall; CG17 the key goes to the person the step asks for
+##   CG18 with no quest followed, the mark is the way to a story that asks for him (ValleyHUD.goal_point)
 ##   CG14 every side of the sky the guided day names is the true one
 ## The planted fault (`-- --planted`) turns the ribbon's north a few degrees: CG1 must fail;
 ## it also sends him up the north road again: CG14 must fail.
@@ -64,7 +65,7 @@ func _put(at: Vector2) -> void:
 ## The HUD's own next look at the world, now.
 func _look() -> Dictionary:
 	v.hud.set(&"_goal_next_ms", 0)
-	v.hud.call(&"_sync_heading")
+	v.hud.call(&"_sync_compass_and_prompt_from_parent")
 	return (v.hud.get(&"_compass_ribbon") as Object).get(&"goal")
 
 
@@ -273,7 +274,7 @@ func _go() -> void:
 	ql.accept_quest(0, quest.call("t_grain", "shortage", ""), 0)
 	ql.accept_quest(0, quest.call("t_nowhere", "heresy", "Nobody Of Nowhere"), 0)
 	ql.pin_quest(0, "t_grain")
-	v.hud.call(&"_sync_heading")                       # no waiting: the tracked quest changed
+	v.hud.call(&"_sync_compass_and_prompt_from_parent")                       # no waiting: the tracked quest changed
 	var g: Dictionary = ribbon.get(&"goal")
 	var hour := ValleyFirstHour.of(v)
 	u.check(_off_deg(g, ValleyDeeds.GRANARY_POS) <= NEAR_DEG and hour.goal() == "Words of t_grain", "CG6: tracked in the journal: the granary, and its words (%s)" % hour.goal())
@@ -442,6 +443,20 @@ func _go() -> void:
 	var plain_id := String(InteractPick.new().pick([beside, him], he + Vector3(1.9, 0, 0.3), Vector3(-1, 0, -0.3)).get("id", ""))
 	var far_id := String(hr.pick(InteractPick.new(), [beside, him], he + Vector3(3.45, 0, 0), Vector3(-1, 0, 0)).get("id", ""))
 	u.check(plain_id == beside["id"] and near_id == him["id"] and far_id == beside["id"], "CG17: E is Ser Aldric's while the step asks for him; the plain rule alone gives his neighbour", [plain_id, near_id, far_id])
+
+	# CG18: nothing followed: the way to the story that asks for him; a quest followed goes before it
+	var asks := Vector3(-40.0, 0.0, 30.0)
+	v.hud.goal_point = asks
+	ql.pin_quest(0, "t_grain")
+	var with_quest := _off_deg(_look(), asks)
+	v.session.quest_log = PlayerQuestLog.new()
+	v.session.quest_log.ensure_slot(0)
+	v.hud.goal_point = asks
+	var alone := _off_deg(_look(), asks)
+	v.hud.goal_point = Vector3.INF
+	var no_lead := _look().is_empty()
+	v.session.quest_log = ql
+	u.check(alone <= NEAR_DEG and with_quest > NEAR_DEG and no_lead, "CG18: nothing followed: the mark leads to the story's lead, and to nothing without one", [alone, with_quest, no_lead])
 
 	# CG14: a side of the sky named in the guided day's words is the true one
 	_sides_of_the_sky()
