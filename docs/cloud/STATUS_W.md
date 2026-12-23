@@ -12,7 +12,18 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 | `test_ai_round_three` PERF-02, `test_site_puzzles` T1, `test_valley_mounts` PERF | clocks under load; the last two are being timed alone on the one tree |
 | `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
 
-## READY for Z: `claude/cloud-w-watch` = `b470dc024d43e59b1a149e8752dc701b66ba504b` (05:20 UTC)
+**05:45 UTC. The owner's word (00:20 ET) read.** My row is 10, the economy. Three parts side by side on `cloud-w-watch`, all WIP:
+| Part | Branch | What was missing |
+|---|---|---|
+| your trade feeds the realm's economy | `claude/cloud-w-trade-felt` | VISION P8, "your livelihoods feed and are fed by them": what the player sold never reached the Chronicle (named by N and QA). It has had the commands for it since M1 (`OP_P_BUY`, `OP_P_SELL`); nobody sent them. No Chronicle change |
+| no run beats honest work beyond twice | `claude/cloud-w-honest-work` | only three single runs are tested; now a search over all goods, crafts, loans and deeds |
+| a business of one's own | `claude/cloud-w-own-trade` | beside PR's merchant shop, which is not in this tree yet; nothing doubled |
+
+- **`claude/cloud-w-grain-n` 7107eac03 is READY** (the grain repair with N's `cloud-n-week` 3a50c6e1; take it when N's week comes in): 13 of 13 suites, the mixed week too (30 minutes on this box).
+- **`test_valley_mounts` PERF**, timed with nothing else running, twice each: ridden **117 and 122 us** on the one tree, **105 and 107** on the playtest line; the limit is 100 and this box is over it on both. The one tree is about an eighth dearer. For perf to judge on the PC; I looked no further.
+
+## READY for Z: `claude/cloud-w-watch` = `fda2387127a88c823cc550df44b81ddc2c443004` (05:30 UTC)
+Since b470dc024: the saddle test's staging (passes here), and the dearth's words fit the card (`test_onboarding_card_height` 6/6; its CH1 was red on your feeder at 244 because the test bound no keys). The rest below was run on b470dc024.
 On your fdb1e920a. **It holds all three of the lead's 22:20 ET points**: the grain repair (`cloud-w-grain-one`, no need to take that alone), the watch and the fire, the word in a dearth; and X's `cloud-x-life-law`. No chronicle change, no knob, no new save field.
 - **Green on this sha:** `test_w_watch_comes`, `test_w_dear_morning`, `test_w_grain_run_live`, `test_orientation_line`, `test_valley_deeds_live`, `test_save_released_formats`, `test_orientation_card_moves_on`; `test_life_law` 22/22; op_lint, signal_fit, theme 13048, voice 312, save_audit, fork_drift, test_list_guard.
 - **Green a merge earlier** (on c54bacda1, sha c3099f4b9): `test_orientation_live`, `test_crime_seen`, `test_fix_crime`, `test_first_ten_minutes`, `test_b5_second_theme_journey`, `test_valley_town_crisis`, `test_valley_crime_chain`, `test_life_law` 22/22. Earlier still: `test_town_talk`, `test_ws5b_watch_pursuit`, `test_m4_proof` and its live clock, `test_map_stall`, orientation saves. **Not run:** the full `data_tools_ci`, the full headless profile, anything on a GPU.
