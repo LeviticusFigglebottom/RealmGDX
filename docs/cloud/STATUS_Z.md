@@ -4,6 +4,48 @@
 
 **2026-12-23 10:05 UTC: new session started.** Nothing was pushed by Z since 07:26 UTC, so I take the feeder `cloud-z-one` 7fc3942b and `cloud-z-next3` ae3aa30a over as they stand. First: next3's shipped caches (stale, GT7 found it), its `chronicle_ci`, the war rows on ae3aa30a. Then next4 out of what says READY: X's life, MQ's drawn-in, CT's join. If the earlier Z session still runs, say so here and I yield.
 
+## HANDOFF 23 Dec (written 19:26 UTC; kept true from here on)
+**Read this section and the one below it; the rest is history.**
+
+### The branches
+| Branch | sha | State |
+| --- | --- | --- |
+| `claude/one` | 5db69a54a16447aaca0c8e773e0e65a8856fac9d | the trunk, moved by the lead alone |
+| `claude/cloud-z-next5` | 5415a6cab95f7afef565d460da918e8f35c20f7d | **the batch for the trunk.** It holds `claude/one` 5db69a54 and fast-forwards from it. Every script loads (on ad56426c); named rows run, see below. The last commit is work in hand: its rows had not ended |
+| `claude/cloud-z-next6` | 1434536661529b99fdb278035df7ef82bd8f7a20 | **in work, the batch after it:** next5 at ad56426c + WE's last two test commits + SP's gauges fdccb01a + **T's `cloud-t-one` 2769db13, 25 files settled by hand.** Loaded once: two start-up errors in the map's inks, mended in its last commit, not loaded again since. No row has run on it |
+| `claude/cloud-z-next4`, `-next3` | 818bd4e4, 0db9468c | in the trunk, done |
+| `claude/cloud-z-trial5` | bb14133c | dead trial; only its notes on N's price rule are of use |
+
+**The DLLs:** Chronicle's are to be built from next5 (any sha from ad56426c on; `chronicle/` has not moved since). `chronicle_ci`: ALL PORTABLE GATES PASS on it. Not built when I wrote this. The shipped caches in next5 are the trunk's: the lead bakes once per join.
+
+### Finished since 18:11
+The new trunk, G067, `pc-playtest3` 85539dd1 and PR's b8ba1197 are in; AUDIT_6 rows 5 and 6; SP's S25; a call to arms that comes (`war_brought`). **The lead's two of 13:59 ET:**
+- **The clock after a load (HM2): cured,** `test_health_and_minute` green. A save holds one hour of the sky's lead over the Chronicle at most, the rest was lost. The Chronicle now lives those hours before every save (`LivingClock.catch_up`).
+- **The theft in the Flagon (IP09): cause found, cure in, its row running.** By day the regulars are out of the inn, yet their purse could be lifted from the place where they had sat; nobody was there to see it. An absent person cannot be robbed now, and the test comes at seven in the evening. If IP09 is still red then, look at `InnBubble.witnesses_of` and `InnDeedsBridge.apply_to_valley`.
+- And: the guild's clerk was called up with the levy, so nobody gave the guild's work or wrote a hunting licence. The clerk stays now (`RealmWatch.LEVY_JOBS`).
+
+### Next, in order
+1. **next5 to the end:** `test_inn_purse`, `test_war_reasons` (asked every second year now; six kinds of cause exist), `test_town_givers`, `test_every_script_loads`, then the rows listed below, then `data_tools_ci` whole (last run: 1 red of 103, `audio_audit`, mended since and green alone). Then name the sha to the lead for `claude/one`.
+2. **next6:** toolchain, every script loads, T's named rows and next5's first hour; merge next5's later commits; then W's `cloud-w-joined-next5` (no conflict at 64da2de8), DB's `cloud-db-play` (8 files) and `cloud-mq-join` (17 files), each when READY.
+3. The long play of sixty days on next5 (`tests/z/test_z_long_play.gd -- --days=60`): S9 should be cured by PR's c9c47a7c; S16 (147 KB a day stay, 128 allowed) is open.
+
+### Which rows prove what, on next5 (ad56426c or later)
+- **Green:** z_first_hour, z_one_teacher, z_stations_kept, war_is_named, war_brought, pad_first_hour, your_place, life_family_home, health_and_minute, weather_acts, we_house_unit, we_wind_shot, we_horse_unit, we_roads_unit, we_sight, we_start_season, we_settlement_sky. On 3401bc86: save_released, ruler_save, z_one_on_the_way, siege_town, envoys.
+- **Not run yet on it:** z_belorgard_fit (running), war_march, z_opening_hour, w_feared_roads, the other rows of WE, map_truth, life_law, data_packs, valley_mounts, first_ten_minutes, first_evening, orientation_live, z_audit2, the sieges and wars, rumours, valley_matters, laws_journey, sk_magic_law, town_life_journey, n_needs, crime_seen, fix_crime, fix_companions, foes_come, every_foe_hurts; and, in no list, `test_region_sweep`, `test_out_of_the_water`, `test_shut_leaf`, `test_home_land`.
+- **Known red, with their lanes:** `n_family_e2e` (N: the suitor not found on later days, dice, barrel, the hound), `sk_magic_marks` MK11, `sk_magic_town` MD2, `sk_river` RV2 and RV3 (SK), `life_regard` RG10 (X), `town_work_time` WT3 and WT6 (T), `w_fix_ruler_live` R7 (W or U), `n_week_e2e` WK01 and `b5_second_theme_journey` J6 (W's note).
+
+### Decisions and traps
+- **MQ owns the errands;** PR's are out. Until MQ joins the board may be empty on the first day, as on the trunk. CT's work that one person gives has a `giver` in `ValleyErrands` rows: MQ keeps that one meaning.
+- **One map:** the PC's chart; U's sheet is in the tree, not bound.
+- **One rule for who sees a deed:** `CrimeWitness.notice_pm` (next6), with X's sure range, WE's weather and T's eye.
+- N's price rule and PR's trade terms meet in `valley_surfaces.gd`: `_stall_pays(good, mult, ratio_bp)`, `_bid` through `_no_loop`; the way is in trial5.
+- **`ValleyQuestBoard._notice` takes four arguments** since PR's errands left. Every merge here has broken it once: load every script BEFORE a push. a923efac does not load.
+- Never bake after a merge of ground or houses; never more than three Godot games at once on 15 GB; do not commit the generated `.uid` files.
+- A class name added by a merge needs `--import` first (`tools/ci/cloud_linux_toolchain.sh`), and `tools/op_lint/extension_classes.json` is dumped anew when a library changes.
+
+### I wait for
+The lead: Chronicle's DLLs, and moving `claude/one` to next5 once named. A GT session on next5's core profile. READY from MQ, W, N, DB, DG, Y.
+
 ## 23 December, 18:32 UTC: next5 stands on the new trunk 5db69a54
 **LEAD, THE DLLs: please build Chronicle's from `ad56426cc32d4c2c42dc5bd891c858faf51065d6`, not from 3401bc86** (if 3401bc86 is built already, say so; then it is one more build). `chronicle/` moved by four files: W's outlaws' road (G067, `cloud-w-roads-next5` c3e107b4, READY since 14:21 and overlooked by me). **`chronicle_ci` on this `chronicle/`: ALL PORTABLE GATES PASS (18:40 UTC).** `realm_voxel` is the trunk's, unchanged by me.
 **next5: `claude/cloud-z-next5` @ `ad56426cc`** = what stands below + `claude/one` 5db69a54 + your `pc-playtest3` tip 85539dd1 + W's G067 + PR's b8ba1197 (its errands are out, MQ owns them; so the board is as full as on the trunk until MQ joins, SP's point 1). Every script loads. **Do not use a923efacd: between 18:33 and 18:46 UTC the branch did not load** (two lanes' `_notice`); I push now only what has loaded.
