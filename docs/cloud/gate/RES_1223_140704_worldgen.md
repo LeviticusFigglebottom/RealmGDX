@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 7 to come, 14:22 UTC, by GT3)
+# Result 1223_140704_worldgen (part, 5 to come, 14:23 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -17,7 +17,7 @@ op_lint green, test_settlement_people green.
 
 **test_biome_flora: savanna and deepwood are mended; left are steppe with 43 plants in a tree's foot (under 40 wanted), the border row D (3 switches in 160 m, 4 wanted) and the two pins.** Which commit moved the pins: the runs with digest_only=1 give, for the scatter (pin 7f492a19a507ede5/11085), 43b1a745af026ff2/11263 at ca6844cd and at 759862c3 already; ca6844cd^ and cc6e5360 are running.
 
-9 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
+11 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -26,6 +26,8 @@ op_lint green, test_settlement_people green.
 | test_biome_flora | **red** | 346 | 2.7 | 3 |
 | test_biome_flora_digest_only_1.at_759862c3d | PASS | 96 | 2.6 | 3 |
 | test_biome_flora_digest_only_1.at_ca6844cd0 | PASS | 100 | 2.6 | 3 |
+| test_biome_flora_digest_only_1.at_ca6844cd0_parent | PASS | 100 | 2.6 | 3 |
+| test_biome_flora_digest_only_1.at_cc6e53607 | PASS | 99 | 2.6 | 3 |
 | test_biome_looks | **red** | 91 | 1.9 | 3 |
 | test_home_land_climate | PASS | 405 | 3.3 | 3 |
 | test_home_land_climate_plant_thin | PASS | 408 | 3.3 | 3 |
