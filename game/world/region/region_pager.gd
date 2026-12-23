@@ -92,6 +92,7 @@ class Block:
 	var steps: Array[Callable] = []
 	var fence: StaticBody3D = null
 	var ground_live := false
+	var cover_layer := -1            # its layer in _cover_map while it is shown
 	var relief: Array = []
 	var casters: Array = []          # far_shadows: [{mi, centre, half}] its bridges' and sites' shadow casters
 	var trees := {}                  # species -> Array of hash keys this block added
@@ -310,6 +311,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 		_shown_start()
 		_water_mat = look.water_material(_water_mat)
 		look.dress_plants(overworld.tree_material())
+		look.dress_plants(overworld.material())      # snow lies on roofs and walls as on the ground round them
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	sites_kit.turf_of = _site_turf
@@ -944,6 +946,7 @@ func _block_task(b: Block) -> void:
 	b.out["uploads"] = ups
 	if visuals:
 		_ground_meshes(b, f, tiles, root, ups)
+		b.out["cover_img"] = _cover_image(f, b.at)
 		mark["ground"] = (Time.get_ticks_usec() - t) / 1000.0
 		t = Time.get_ticks_usec()
 		_water_mesh(f, tiles, root, ups)
@@ -2917,6 +2920,10 @@ func _step_deck_body(b: Block, bg: Dictionary) -> void:
 
 ## Which blocks are shown, for the ground shader: past them the far ground rises from under the live ground to its own true
 ## height, with its lakes at their level and its trees on it. One texel a block; Belorgard's square is always shown.
+const COVER_N := 512                  # cells across a block
+const COVER_LAYERS := 90              # blocks that can be shown at once (9 x 9 within unload_m, and some)
+var _cover_map: Texture2DArray = null
+var _cover_free: Array[int] = []
 var _shown_img: Image = null
 var _shown_tex: ImageTexture = null
 var _shown_rect := Rect2()
@@ -2925,10 +2932,18 @@ func _shown_start() -> void:
 	_shown_rect = RegionGrid.page_rect(Vector2i.ZERO)
 	for p: Vector2i in open_pages:
 		_shown_rect = _shown_rect.merge(RegionGrid.page_rect(p))
-	_shown_img = Image.create_empty(int(_shown_rect.size.x / RegionGrid.BLOCK_M), int(_shown_rect.size.y / RegionGrid.BLOCK_M), false, Image.FORMAT_R8)
-	_shown_img.fill_rect(Rect2i(_shown_at(RegionGrid.page_rect(Vector2i.ZERO)), Vector2i.ONE * int(RegionGrid.PAGE_M / RegionGrid.BLOCK_M)), Color(1, 1, 1))
+	_shown_img = Image.create_empty(int(_shown_rect.size.x / RegionGrid.BLOCK_M), int(_shown_rect.size.y / RegionGrid.BLOCK_M), false, Image.FORMAT_RG8)
+	_shown_img.fill_rect(Rect2i(_shown_at(RegionGrid.page_rect(Vector2i.ZERO)), Vector2i.ONE * int(RegionGrid.PAGE_M / RegionGrid.BLOCK_M)), Color(1, 0, 0))
 	_shown_tex = ImageTexture.create_from_image(_shown_img)
 	_page_mat.set_shader_parameter(&"shown_map", _shown_tex)
+	var blank := Image.create_empty(COVER_N, COVER_N, false, Image.FORMAT_R8)
+	var layers: Array[Image] = []
+	for k in COVER_LAYERS:
+		layers.append(blank)
+		_cover_free.append(COVER_LAYERS - 1 - k)
+	_cover_map = Texture2DArray.new()
+	_cover_map.create_from_images(layers)
+	_page_mat.set_shader_parameter(&"cover_map", _cover_map)
 	_page_mat.set_shader_parameter(&"shown_rect", Vector3(_shown_rect.position.x, _shown_rect.position.y, RegionGrid.BLOCK_M))
 
 
@@ -2940,7 +2955,14 @@ func _note_shown(b: Block, on: bool) -> void:
 	if _shown_tex == null:
 		return
 	var t0 := Time.get_ticks_usec()            # on the main thread, once as a block comes or goes, never by the frame
-	_shown_img.set_pixelv(_shown_at(b.rect), Color(1, 1, 1) if on else Color(0, 0, 0))
+	if on and b.cover_layer < 0 and b.out.has("cover_img") and not _cover_free.is_empty():
+		b.cover_layer = _cover_free.pop_back()
+		_cover_map.update_layer(b.out["cover_img"], b.cover_layer)
+		b.out.erase("cover_img")
+	elif not on and b.cover_layer >= 0:
+		_cover_free.append(b.cover_layer)
+		b.cover_layer = -1
+	_shown_img.set_pixelv(_shown_at(b.rect), Color(1.0 if on else 0.0, float(b.cover_layer + 1) / 255.0, 0.0))
 	_shown_tex.update(_shown_img)
 	_note_step("_note_shown", Time.get_ticks_usec() - t0)
 
@@ -2958,6 +2980,18 @@ func _step_show(b: Block) -> void:
 			overworld.field_nodes.add(pv, b.packs[pv])
 	overworld._relief_tiles.append_array(b.relief)
 	_casters.append_array(b.casters)
+
+
+## A block's covers as one byte a cell (material * 4 + shade), for the shader to fray their edges with (a worker).
+static func _cover_image(f: RegionPageField, at: Vector2i) -> Image:
+	var out := PackedByteArray()
+	for j in 2:
+		var left: PackedByteArray = f.tiles_m[(at.y * 2 + j) * F.TILES + at.x * 2]
+		var right: PackedByteArray = f.tiles_m[(at.y * 2 + j) * F.TILES + at.x * 2 + 1]
+		for r in F.TILE:
+			out.append_array(left.slice(r * F.TILE, (r + 1) * F.TILE))
+			out.append_array(right.slice(r * F.TILE, (r + 1) * F.TILE))
+	return Image.create_from_data(COVER_N, COVER_N, false, Image.FORMAT_R8, out)
 
 
 ## The block's meshes into the tree from child `from` on, for at most PIECE_US (at least one); the rest in a step of

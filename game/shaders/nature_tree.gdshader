@@ -64,13 +64,10 @@ float hash_at(vec2 q) {
 // The snow that lies at a plant's foot, as the ground there draws it (RegionBiomeLook.snow_at for meadow), and its colour.
 vec4 snow_here(vec3 o) {
 	vec4 tx = lk_texel(ivec2(floor((o.xz - look_rect.xy) / look_rect.z)));
-	float sn = lk_n(o.xz / 7.0);
-	vec4 out_c = vec4(1.0, 1.0, 1.0, 0.0);
+	vec4 out_c = vec4(1.0, 1.0, 1.0, look_snow(o));
 	for (int i = 0; i < 2; i++) {
 		int slot = int((i == 0 ? tx.r : tx.g) * 255.0 + 0.5);
 		if (lk_pal(slot, 0).a > 1.5 && lk_pal(slot, 147).w > 0.5) {
-			vec4 pa = lk_pal(slot, 146);
-			out_c.a += (i == 0 ? 1.0 - tx.b : tx.b) * (1.0 - tx.a) * smoothstep(pa.x - pa.y, pa.x + pa.y, o.y + (sn - 0.5) * pa.y);
 			out_c.rgb = lk_pal(slot, 145).rgb;
 		}
 	}
