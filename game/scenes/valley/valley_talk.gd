@@ -191,7 +191,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 			lines.append({"who": npc, "text": _mounts().master_greeting(), "kind": "maud"})
 			out["lines"] = lines
 		out["menu"] = _maud_menu(out.get("menu", []))
-		return out
+		return ValleyTeachers.talk_decorate(self, out, npc)  # cloud SK: she teaches the saddle
 	if opening and _resident_key(npc) == "marta_quillfeather":
 		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
@@ -228,6 +228,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyMagicLife.talk_decorate(self, out, npc)  # cloud SK: the one who teaches the schools of magic
+	out = ValleyTeachers.talk_decorate(self, out, npc)  # cloud SK: "Would you show me how ...?"
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	var tl := _town_life()
 	if tl != null:
@@ -536,6 +537,7 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with("tutor:"): return ValleyMagicLife.talk_choice(self, choice)  # cloud SK: a lesson in magic
+	if choice.begins_with(ValleyTeachers.ASK): return ValleyTeachers.talk_choice(self, choice)  # cloud SK: a lesson in a skill
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
 	if choice.begins_with(ValleyMatters.PREFIX): return ValleyMatters.talk_choice(self, choice)  # cloud MQ: the town's quarrel
 	if choice == "stories:ask": return ValleyStories.talk_choice(self, choice)  # cloud MQ: asking for work ends the first hour's quiet

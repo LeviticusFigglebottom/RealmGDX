@@ -238,6 +238,8 @@ func _body_uses(r: Dictionary) -> void:
 	if not bool(r.get("ok", false)):
 		return
 	if String(r.get("use", "")) == "read":
+		if ValleyTeachers.open_book(host, SkillTeachers.book_of(String(r.get("base_id", "")))):      # cloud SK: a book that teaches a skill
+			return
 		ValleyMagicLife.open_tome(host, String(r.get("base_id", "")).trim_prefix("kit."), String(r.get("title", "")))      # cloud SK: a tome of magic opens at its page
 		return
 	var actor: RigActor = host.get("player_actor")

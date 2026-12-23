@@ -122,42 +122,48 @@
       }
     },
     "books": {
-      "doc": "Books a person can read once: XP in one skill, for a reader whose attribute reaches min. Where they are found is the places' data (a shelf, a seller, a tome in loot).",
+      "doc": "Books a person can read once: XP in one skill, for a reader whose attribute reaches min; minutes: the reading. As things: game/items/data/items.json `book`; where they lie: game/items/data/sources.json `finds`, and a home's shelf (progression/skill_teachers.json shelves).",
       "drill_manual": {
         "skill": "blade",
         "xp": 400,
         "attr": "wits",
-        "min": 2
+        "min": 2,
+        "minutes": 120
       },
       "ledger_primer": {
         "skill": "trade",
         "xp": 400,
         "attr": "wits",
-        "min": 2
+        "min": 2,
+        "minutes": 120
       },
       "herbal": {
         "skill": "medicine",
         "xp": 400,
         "attr": "lore",
-        "min": 2
+        "min": 2,
+        "minutes": 120
       },
       "estate_rolls": {
         "skill": "stewardship",
         "xp": 400,
         "attr": "lore",
-        "min": 3
+        "min": 3,
+        "minutes": 120
       },
       "field_manual": {
         "skill": "tactics",
         "xp": 400,
         "attr": "wits",
-        "min": 3
+        "min": 3,
+        "minutes": 120
       },
       "rune_primer": {
         "skill": "elements",
         "xp": 400,
         "attr": "lore",
-        "min": 3
+        "min": 3,
+        "minutes": 120
       }
     },
     "takeover_level": 60,
