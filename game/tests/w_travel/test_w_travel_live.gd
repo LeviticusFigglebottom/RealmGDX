@@ -464,6 +464,7 @@ func _the_roads() -> void:
 		await _frames(2)
 		# Into the evening: road trips run the hours on until the ferryman has tied up.
 		var legs6 := 0
+		s.set_weather_mode("clear")                  # of the hour, not of the weather: a storm ties the boat up as well, and says so
 		while (bool(rt.ferry_status(slot).get("open", true)) or s.active_settlement_id != home_sid) and legs6 < 10:
 			var tgt6 := home_idx if s.active_settlement_id != home_sid else town_idx
 			await _trip_via_waystone(v, tgt6)
