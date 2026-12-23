@@ -2116,3 +2116,13 @@ realm_id, claimant_id)` -> {ok, reason, reason_code}, `seat_rejections(since_ind
 - **Views:** `get_sites("lair")` lists the living dens with `beasts`; the invented ones of older worlds are left out where dens live, the other sites keep their ids.
 - **Standstill** (`sim.stagnation_guard`, `politics.model=living`): when no border has moved for 50 years (capture, annexation, revolt, fall of a realm, a colony founded or joined) the monthly plague, drought and ore chances are doubled, and one more times for every ten further years, up to four times.
 
+### 20.15 The fates of realms are remembered (2026-12-23)
+
+Under `politics.model=living` only: a classic world and its goldens do not change, nor does the save's shape (the rows are ordinary `INFO`). An older living save opens as it was and remembers what happens from then on.
+
+- **Which.** `EK_SUCCESSION` (by right, a coup, a claim), `EK_REALM_FELL` and `EK_PLAGUE` are *fates*. `World::witness` runs for each when it happens: the notables of the capital and the realm's ruler, heir and office holders learn it at once, at salience 230 (`kFateSalience`, a war's) or the event's own if higher. The weekly rumours (`PPL_Rumour`) carry it on among the people it concerns (`fact_valence` is not 0: those sworn to the realm, or to the conqueror of a fallen one, and those who live at the place; the plague only for the latter).
+- **What they do not do.** Their `fact_subject` is 0, so no opinion moves by them; no draw is made.
+- **Room.** A mind keeps `FACT_CAP` (8) rows and at most `kFateFacts` (2) of them are fates: a third takes the older one's place. In a full mind a fate takes the least salient row like any other memory.
+- **View.** `fates_remembered(world, settlement, max_age)` (`m4_views.h`), bound as `get_fates(settlement_id, max_days)`: newest first, what a living notable of the town, or sworn to the realm that holds it, still has in mind: `what` (`heir | coup | claim | fallen | plague`), `how` the old ruler went (`died | battle | gallows | driven_out`), `realm`, `ruler`, `old_ruler`, `conqueror` with their names, `place`, `here`, `days`, `holders`, `holders_here`, `ruler_is_player`.
+- **In the walked town** (`game/people/town_fates.gd`, `DialogueService.fates_fn`): one in four of the townsfolk brings it up unasked for 90 days, anyone tells it when asked for news for 360, each once to each player (`fate.*` lines, `data/themes/fantasy/dialogue/world.json`). A binary without `get_fates` leaves the talk as it was.
+- **Tests.** `chronicle/tests/fates.sh` (`--plant 1|2`), `game/tests/pr/test_fallen_ruler_told.gd` (`--plant`).
