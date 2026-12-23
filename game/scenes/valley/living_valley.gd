@@ -5010,7 +5010,8 @@ func _set_staff_rig_charge(amount: float) -> void:
 
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
-		combat_encounters.register_projectile_hit(hit_info)
+		combat_encounters.register_projectile_hit(SpellField.of(self).bolt_meets(hit_info)   # cloud SK magic: water and metal on him
+			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
 	if String(hit_info.get("variant", "")) == "spell_bolt":
 		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 

@@ -22,11 +22,18 @@ extends SceneTree
 ##   BK18 iron draws the storm: ten Storm bolts at a man in mail and at one in leather, the known and a written one
 ##   BK17 two players of two slots in one field: each one's spell leaves his own body, bites him, mends him, is told as
 ##        his, and his ward turns an arrow at the other's body too (the walked valley seats one: test_sk_magic_seat)
+##   BK19 rain is water: under the open sky fire takes no hold, cold freezes and charge leaps far with nobody soaked by a
+##        spell; not under a roof, not in a drizzle, not in fine weather
+##   BK20 a burn holds longer in iron, storm bites deeper there and fire does not; soft
+##        stuff stays wet longer and drags
+##   BK21 a foe's spell asks the hero's body the same: charge hurts and jolts more in a wet mail shirt, fire takes no hold on a
+##        soaked one, and a school water and metal say nothing of lands as it was
 ## Planted faults: SK_MAGIC_FAULT=<paths under "bodies" in data/magic/walked.json, comma between> takes those rules out
 ## before the run; the gate named here must then fail: shapes.cone.reach_m BK1, statuses.burning.raw BK2, statuses.frozen.s
 ## BK3, schools.charge.leap_wet_m BK4, schools.water.shove_m BK5, schools.earth.poise BK6, schools.rot.bite_hp BK7,
 ## schools.sanctity.hurt_dead BK8, schools.sanctity.hush_s BK9, shapes.bolt.reach_m BK10, shapes.rune.reach_m BK11,
-## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16. BK17 fails with SpellField._bind_judge asking the local seat's body alone.
+## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16, rain.states BK19, statuses.burning.metal_lasts
+## or statuses.wet.soft_lasts BK20, rain.soaked_from BK21. BK17 fails with SpellField._bind_judge asking the local seat's body alone.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_bodies_keys.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -41,6 +48,9 @@ class FakeSession:
 	var m9_spell_bridge: ValleyM9SpellBridge = null
 	var active_settlement_id := 0
 	var chronicle: Object = null
+	var weather_sim: WeatherClimateSim = null
+	var needs: NeedsSim = null
+	var m9_world: RefCounted = null
 
 
 class FakeLv:
@@ -206,9 +216,12 @@ func _run() -> void:
 	_known_bolt()
 	_iron()
 	_two()
+	await _rain(sess)
+	_metal()
+	_on_him(sess)
 	print("sk_magic_bodies_keys: %d checks, %d failed" % [checks, fails])
 	lv.free()
-	quit(1 if fails > 0 or checks < 18 else 0)
+	quit(1 if fails > 0 or checks < 21 else 0)
 
 
 func _fan() -> void:
@@ -710,3 +723,94 @@ func _two() -> void:
 	lv.seats = {}
 	lv.session.game_session.slots.leave(1)
 	two.free()
+
+
+func _rain(sess: FakeSession) -> void:
+	var sky := WeatherClimateSim.new(7)
+	sess.weather_sim = sky
+	var roof := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(30.0, 0.3, 30.0)
+	cs.shape = box
+	roof.add_child(cs)
+	lv.add_child(roof)
+	var under := func(weather: String, bps: int, roofed: bool) -> Array:
+		sky.set_weather_override(weather, null, -1, -1, -1, -99999, bps)
+		roof.position = Vector3(500.0, 6.0 if roofed else -50.0, 500.0)
+		await physics_frame
+		await physics_frame
+		_field()
+		var f := _foe(hero.global_position + Vector3(0.0, 0.0, -1.6))
+		_cast("heat", "touch")
+		var burns := field.has_status(String(f.id), "burning")
+		_field()
+		f = _foe(hero.global_position + Vector3(0.0, 0.0, -1.6))
+		_cast("cold", "touch")
+		var froze := field.has_status(String(f.id), "frozen") or float(f.stagger_t) > 0.5
+		_field()
+		f = _foe(hero.global_position + Vector3(0.0, 0.0, -1.6))
+		var far := _foe(hero.global_position + Vector3(6.5, 0.0, -1.6))
+		_cast("charge", "touch")
+		return [burns, froze, _lost(far) > 0.0, _lost(f)]
+	var fine: Array = await under.call("clear", 0, false)
+	var rain: Array = await under.call("rain", 7000, false)
+	var roofed: Array = await under.call("rain", 7000, true)
+	var drizzle: Array = await under.call("rain", 500, false)
+	var dry := [true, false, false]
+	_gate("BK19", fine.slice(0, 3) == dry and rain.slice(0, 3) == [false, true, true] and roofed.slice(0, 3) == dry and drizzle.slice(0, 3) == dry
+		and float(rain[3]) > float(fine[3]) * 1.2, "rain on a body is water on it; a roof keeps it off",
+		"[burns, freezes, leaps 6.5 m, charge hurt] fine %s, rain %s, roofed %s, drizzle %s" % [fine, rain, roofed, drizzle])
+	sky.set_weather_override("clear", null, -1, -1, -1, -99999, 0)
+	roof.free()
+
+
+func _metal() -> void:
+	var hurt := func(school: String, armor: String) -> Array:
+		_field()
+		var f := _foe(hero.global_position + Vector3(0.0, 0.0, -1.6), {"armor_dr": 0.25, "armor_type": armor})
+		_cast(school, "touch")
+		return [_lost(f), float(field.statuses(String(f.id)).get("burning", field.statuses(String(f.id)).get("wet", 0.0))), float(f.get("sf_pace", 1.0))]
+	var c_mail: Array = hurt.call("charge", "mail")
+	var c_hide: Array = hurt.call("charge", "leather")
+	var h_mail: Array = hurt.call("heat", "mail")
+	var h_hide: Array = hurt.call("heat", "leather")
+	var w_mail: Array = hurt.call("water", "mail")
+	var w_hide: Array = hurt.call("water", "leather")
+	_gate("BK20", float(c_mail[0]) > float(c_hide[0]) * 1.25 and absf(float(h_mail[0]) - float(h_hide[0])) < 0.01 and float(h_mail[1]) > float(h_hide[1]) * 1.2
+		and float(w_hide[1]) > float(w_mail[1]) * 1.2 and float(w_hide[2]) < 1.0 and float(w_mail[2]) == 1.0,
+		"iron draws charge and holds heat; leather stays wet and drags",
+		"[hurt, seconds, pace] charge mail %s leather %s; heat mail %s leather %s; water mail %s leather %s" % [c_mail, c_hide, h_mail, h_hide, w_mail, w_hide])
+
+
+class Worn:
+	extends RefCounted
+	var armour := M9ArmourMaterials.new()
+
+
+func _on_him(sess: FakeSession) -> void:
+	_field()
+	var worn := Worn.new()
+	sess.m9_world = worn
+	sess.needs = NeedsSim.new()
+	worn.armour.register_slot(0)
+	var ask := func(school: String, wet: float, made: String) -> Array:
+		sess.needs.ensure_slot(0)["wetness"] = wet
+		worn.armour.unregister_slot(0)
+		worn.armour.register_slot(0)
+		if made != "":
+			worn.armour.equip_piece(0, "torso", made, "gear.ferrous" if made == "con.mail" else "gear.hide")
+		hero.vitals.reset()
+		hero.fsm.revive()
+		var fc := FoeCaster.new()
+		var sp := FoeCaster.spell(school + "_bolt")
+		var info := fc.strike(sp, hero, hero.global_position + Vector3(0.0, 1.2, 0.3), hero.global_position + Vector3(0.0, 1.2, 6.0), null, lv, field)
+		return [snappedf(float(info.damage) / float(sp.damage), 0.01), fc._touches.size(), snappedf(hero.vitals.stamina, 0.1), String(info.result)]
+	var plain: Array = ask.call("charge", 0.0, "")
+	var both: Array = ask.call("charge", 0.9, "con.mail")
+	var fire: Array = ask.call("heat", 0.0, "")
+	var fire_wet: Array = ask.call("heat", 0.9, "")
+	var hide: Array = ask.call("cold", 0.0, "con.mail")
+	_gate("BK21", float(plain[0]) == 1.0 and float(both[0]) >= 1.45 and float(both[2]) < float(plain[2]) and int(fire[1]) == 1 and int(fire_wet[1]) == 0
+		and float(fire_wet[0]) < 0.75 and float(hide[0]) == 1.0, "a foe's spell finds the water and the iron on the hero too",
+		"[times hurt, burns, stamina, result] charge %s, wet in mail %s; heat %s, wet %s; cold in mail %s" % [plain, both, fire, fire_wet, hide])

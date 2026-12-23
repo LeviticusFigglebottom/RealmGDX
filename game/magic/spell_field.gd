@@ -23,6 +23,7 @@ const SRC_SPREAD := "spell_spread"         # the second and later bodies of the 
 const SRC_TICK := "spell_tick"             # what burns on in a body afterwards
 var _was_below := false
 const WALL_MASK := 1                       # the world's own ground and walls
+const NEAR_M := 1.45                       # ValleyCombatEncounters.register_projectile_hit's own reach about a landing shot
 const LOOK_S := 0.1                        # how often runes and wards look about them
 
 var last: Dictionary = {}                  # the last strike: {slot, school, form, hits: [target ids], bones, leapt}
@@ -184,6 +185,61 @@ func _clear(a: Vector3, row: Dictionary) -> bool:
 			return false
 	var hit := _wall(a, m)                       # (a training post is a piece of the world too: its own wood hides nobody)
 	return hit.is_empty() or _flat(hit.position, row.pos) <= float(row.r) + 0.15
+
+
+# ------------------------------------------------------------------ water and metal on a body
+
+## Is it soaked: by a spell, or by the rain it stands in?
+func is_wet(row: Dictionary) -> bool:
+	# (a training post is a piece of the world: the look at the sky starts clear of its own wood)
+	return has_status(String(row.id), "wet") or rained_on((row.pos as Vector3) + Vector3(0.0, float(row.h) + (0.6 if String(row.side) == "post" else 0.0), 0.0))
+
+
+## Does rain fall on a head at `at`? Not below ground, not in a drizzle, not under a roof.
+func rained_on(at: Vector3) -> bool:
+	var rule: Dictionary = rules().get("rain", {})
+	if rule.is_empty() or _below():
+		return false
+	var host := lv()
+	var ses: Variant = host.get(&"session") if host != null else null
+	var sky: Variant = (ses as Object).get(&"weather_sim") if is_instance_valid(ses) and ses is Object else null
+	if not is_instance_valid(sky) or not (sky is WeatherClimateSim):
+		return false
+	var w := sky as WeatherClimateSim
+	if not (w.weather_state in (rule.get("states", []) as Array)) or w.precipitation_bps < int(rule.get("from_bps", 0)):
+		return false
+	return _wall(at + Vector3(0.0, 0.15, 0.0), at + Vector3(0.0, float(rule.get("roof_m", 0.0)), 0.0)).is_empty()
+
+
+## What it wears, by the host's own word for the armour: iron holds heat, soft stuff drinks water.
+static func _in_metal(row: Dictionary) -> bool:
+	return String((row.rec as Dictionary).get("armor_type", "")) in IRON
+
+
+static func _in_soft(rec: Dictionary) -> bool:
+	return String(rec.get("armor_type", "")) in (rules().get("soft", []) as Array)
+
+
+## The same for a player's body that a foe's spell of `school` has reached: {hurt: times the damage, touch: times what the
+## school leaves on him (0 = nothing takes hold), wet, metal}.
+func conducts(target: RigActor, school: String) -> Dictionary:
+	var out := {"hurt": 1.0, "touch": 1.0, "wet": false, "metal": false}
+	var slot := _slot_of(target)
+	var t: Dictionary = ((SpellCraft.rules().get("foes", {}) as Dictionary).get("conduct", {}) as Dictionary).get(school, {})
+	if slot < 0 or t.is_empty():
+		return out
+	var ses: Variant = lv().get(&"session")
+	out.wet = rained_on(target.global_position + Vector3(0.0, 1.8, 0.0))
+	if is_instance_valid(ses) and ses is Object:
+		var needs: Variant = (ses as Object).get(&"needs")
+		if is_instance_valid(needs) and needs is NeedsSim:
+			out.wet = bool(out.wet) or float((needs as NeedsSim).state_of(slot).get("wetness", 0.0)) >= float((rules().get("rain", {}) as Dictionary).get("soaked_from", INF))
+	out.metal = wears_iron(lv(), slot)
+	for k: String in ["wet", "metal"]:
+		if bool(out[k]):
+			out.hurt *= float(t.get(k, 1.0))
+			out.touch *= float(t.get(k + "_touch", 1.0))
+	return out
 
 
 # ------------------------------------------------------------------ a spell leaves a hand
@@ -389,24 +445,46 @@ static func school_of(element: String) -> String:
 	return element if not school_rule(element).is_empty() else ""
 
 
+## The body a known bolt's projectile has met, {} for none.
+func _struck(info: Dictionary) -> Dictionary:
+	var want := String(info.get("target_id", ""))
+	var col: Variant = info.get("collider", null)
+	if want == "" and is_instance_valid(col) and col is Node:
+		want = String((col as Node).get_meta(&"combat_target_id", ""))
+	var at: Vector3 = info.get("position", Vector3.ZERO)
+	var best := {}
+	var bd := NEAR_M
+	for row: Dictionary in _rows(at, NEAR_M):
+		if String(row.id) == want:
+			return row
+		# A straw man is a piece of the world and wears no name: the encounters take the nearest body then, and so do we.
+		var d := at.distance_to((row.pos as Vector3) + Vector3(0.0, float(row.h) * 0.52, 0.0))
+		if want == "" and row.host is ValleyCombatEncounters and d < bd:
+			bd = d
+			best = row
+	return best
+
+
+## A known bolt about to deal its projectile's damage: `info` with what water on that body makes of it (iron: on_iron).
+func bolt_meets(info: Dictionary) -> Dictionary:
+	var school := school_of(String(info.get("element", "")))
+	var row := _struck(info) if school != "" else {}
+	if row.is_empty():
+		return info
+	var out := info.duplicate()
+	out["damage"] = float(info.get("damage", 22.0)) * (float(school_rule(school).get("on_wet", 1.0)) if is_wet(row) else 1.0)
+	return out
+
+
 ## A known bolt's projectile struck home (LivingValley._on_player_projectile_impacted): it has dealt its own damage, so
 ## only what the school lays on a body is done here.
 func bolt_landed(slot: int, info: Dictionary) -> void:
 	var school := school_of(String(info.get("element", "")))
 	if school == "":
 		return
-	var at: Vector3 = info.get("position", Vector3.ZERO)
-	var want := String(info.get("target_id", ""))
-	var col: Variant = info.get("collider", null)
-	if want == "" and is_instance_valid(col) and col is Node:
-		want = String((col as Node).get_meta(&"combat_target_id", ""))
 	var ctx := _ctx(slot, {"substance": school, "form": "bolt", "plain": true})
 	ctx["log"] = last if String(last.get("school", "")) == school else ctx.log
-	var best: Dictionary = {}
-	for row: Dictionary in _rows(at, 1.0):
-		if String(row.id) == want:
-			best = row
-			break
+	var best := _struck(info)
 	if best.is_empty():
 		return
 	(ctx.hit as Dictionary)[String(best.id)] = true
@@ -425,7 +503,7 @@ func _hit(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share: fl
 	(ctx.hit as Dictionary)[String(row.id)] = true
 	var raw := float((rules().get("base", {}) as Dictionary).get(String(ctx.form), 0.0)) * float(ctx.k) * share
 	raw *= float(rule.get("hurt_dead", rule.get("hurt", 0.0))) if _is_dead(row) else float(rule.get("hurt", 0.0))
-	if has_status(String(row.id), "wet"):
+	if is_wet(row):
 		raw *= float(rule.get("on_wet", 1.0))
 	if String(ctx.form) == "bolt" and _caster() != null:
 		raw *= ValleySpellCaster.sk_school_fx(_caster().sk_book(), int(ctx.slot), school, ".bolt_damage_mult", 1.0)
@@ -508,13 +586,13 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 		return                                   # it is made of the stuff
 	match school:
 		"heat":
-			if has_status(id, "wet"):
-				_drop(id, "wet")                 # it dries him instead
+			if is_wet(row):
+				_drop(id, "wet")                 # it dries him instead (in the rain he is wet again at once)
 			else:
-				_put(row, slot, "burning", lasts)
+				_put(row, slot, "burning", lasts * (float(status_rule("burning").get("metal_lasts", 1.0)) if _in_metal(row) else 1.0))
 		"cold":
 			_drop(id, "burning")
-			if has_status(id, "wet") and float(_entry(row, slot).guard) <= 0.0:
+			if is_wet(row) and float(_entry(row, slot).guard) <= 0.0:
 				_drop(id, "wet")
 				if bool(row.host.call(&"spell_stagger", id, float(status_rule("frozen").get("s", 0.0)) * lasts)) or String(row.side) == "post":
 					_entry(row, slot).guard = float(status_rule("frozen").get("again_s", 0.0))
@@ -522,7 +600,7 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 			_put(row, slot, "chilled", lasts)
 		"water":
 			_drop(id, "burning")
-			_put(row, slot, "wet", lasts)
+			_put(row, slot, "wet", lasts * (float(status_rule("wet").get("soft_lasts", 1.0)) if _in_soft(row.rec) else 1.0))
 			_shove(row, dir, float(school_rule(school).get("shove_m", 0.0)))
 		"earth":
 			_put(row, slot, "off_balance", lasts)
@@ -555,22 +633,23 @@ func _leap(ctx: Dictionary, row: Dictionary) -> void:
 	if not rule.has("leap_m") or bool(ctx.get("leapt", false)):
 		return
 	ctx["leapt"] = true
-	var reach := float(rule.get("leap_wet_m" if has_status(String(row.id), "wet") else "leap_m", 0.0))
-	var from := _mid(row)
+	var reach := float(rule.get("leap_wet_m" if is_wet(row) else "leap_m", 0.0))
+	var mid := _mid(row)
 	var best: Dictionary = {}
 	var bd := INF
 	for r: Dictionary in _rows(row.pos, reach):
 		if (ctx.hit as Dictionary).has(r.id) or not (r.side in ["foe", "game", "post"]):
 			continue
 		var d := _flat(r.pos, row.pos)
+		var from := mid + (Vector3(r.pos.x, mid.y, r.pos.z) - mid).normalized() * (float(row.r) + 0.15)   # (from his skin, not from inside him)
 		if d < bd and _clear(from, r):
 			bd = d
 			best = r
 	if best.is_empty():
 		return
 	ctx.log["leapt"] = String(best.id)
-	_show("charge", "bolt", from, _mid(best))
-	_hit(ctx, best, _mid(best) - from, _mid(best), float(rule.get("leap_hurt", 0.0)))
+	_show("charge", "bolt", mid, _mid(best))
+	_hit(ctx, best, _mid(best) - mid, _mid(best), float(rule.get("leap_hurt", 0.0)))
 
 
 ## Fallen bones that wait to rise, within `reach` of a sanctity or heat spell: they do not.
@@ -682,6 +761,8 @@ func _write(e: Dictionary) -> void:
 	for s: String in ["chilled", "awed"]:
 		if on.has(s):
 			pace = minf(pace, float(status_rule(s).get("pace", 1.0)))
+	if on.has("wet") and _in_soft(rec):
+		pace = minf(pace, float(status_rule("wet").get("soft_pace", 1.0)))
 	if not on.is_empty():
 		rec["sf_on"] = on                      # (the same dictionary, so whoever saves the body reads it as it stands: pack)
 		rec["sf_by"] = int(e.slot)
@@ -1109,14 +1190,28 @@ func _sync_walls(wards: Array) -> void:
 # ------------------------------------------------------------------ what a ward turns
 
 ## Every player's body asks the wards about a blow, whichever seat is the local one.
-func _bind_judge() -> void:
+## The seat whose body this is, -1 for nobody's.
+func _slot_of(target: RigActor) -> int:
+	for s: int in _seats():
+		if target != null and _actor(s) == target:
+			return s
+	return -1
+
+
+func _seats() -> Array:
 	var host := lv()
+	if host == null:
+		return []
 	var slots: Array = [int(host.get(&"local_slot")) if host.get(&"local_slot") != null else 0]
 	var ses: Variant = host.get(&"session")
 	var gs: Variant = (ses as Object).get(&"game_session") if is_instance_valid(ses) and ses is Object else null
 	if gs is GameSession:
 		slots.append_array((gs as GameSession).slots.players().map(func(r: Dictionary) -> int: return int(r.get("slot", 0))))
-	for s: int in slots:
+	return slots
+
+
+func _bind_judge() -> void:
+	for s: int in _seats():
 		var a := _actor(s)
 		if a != null and not a.ward_judge.is_valid():
 			a.ward_judge = _judge
