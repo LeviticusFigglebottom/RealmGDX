@@ -2,6 +2,8 @@
 - branch: claude/prod-weapons-netflask @ 7ad38912; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 3 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+**test_net_flask 65 of 66, no script error, every row runs now.** Red: NF10 "rain has it out sooner": 6.02 s in rain against 6.03 s in the clear, one frame, so rain does nothing to speak of. The other suites follow.
+
 test_net_flask, whole output:
 ```
 CHECK ok   a net is in his hand casting_net
