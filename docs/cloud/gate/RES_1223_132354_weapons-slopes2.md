@@ -1,6 +1,6 @@
-# Result 1223_132354_weapons-slopes2 (part, 13:36 UTC)
+# Result 1223_132354_weapons-slopes2 (part, 13:39 UTC)
 - branch: claude/prod-slopes-keep @ 5f029402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 2 pass, 1 red; SCRIPT ERROR 0
+- 3 pass, 1 red; SCRIPT ERROR 0
 
 **test_another_ground: red in one row, "369 differ", and by what it prints most of that is order, not place.** `AiDirector.nav.boxes[71]` to `[75]` hold the same five centres in both openings, only in another order; the rows of `_corners` and `_open` printed below follow from those boxes. The test compares by index; compared as a set these would fall away. Apart from them only the camera is printed (its pivot 0.10 m lower, `_tp_pivot_pos`). It prints 40 of the 369, the others were not seen. Whole output:
 ```
@@ -59,6 +59,7 @@ WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for de
 | test_grounded_props | - | PASS | 93 | 3.2 | 0 | 122 | 5f029402 |
 | test_another_ground | - | RED (exit 1) | 349 | 3.7 | 0 | 610 | 5f029402 |
 | test_kept_ground | - | PASS | 218 | 3.5 | 0 | 366 | 5f029402 |
+| test_review_props_travel | - | PASS | 154 | 3.3 | 0 | 122 | 5f029402 |
 
 test_another_ground, the failing lines:
 ```
@@ -66,4 +67,4 @@ FAIL and the same when it is opened inside another journey: 369 differ
 SUMMARY 1 FAILED
 ```
 
-To come: test_waystone_stones, test_z_belorgard_fit, test_every_place_stands, test_out_of_the_water, test_review_props_travel
+To come: test_z_belorgard_fit, test_every_place_stands, test_out_of_the_water, test_waystone_stones
