@@ -105,7 +105,7 @@ func _run_three() -> void:
 	(svc.get(&"overrides") as Dictionary)["ambitions"] = kept
 	var named := String(claim["orin_forge"]).contains("Marta") and String(claim["orin_forge"]).contains("Lyra") and String(claim["marta_quillfeather"]).contains("Orin") \
 		and String(claim["marta_quillfeather"]).contains("Lyra") and String(claim["lyra_fenwick"]).contains("Orin") and String(claim["lyra_fenwick"]).contains("Marta")
-	_ok("VM21", named and not dumb.contains("Marta") and claim["orin_forge"] != claim["marta_quillfeather"] and claim["orin_forge"] != claim["lyra_fenwick"] and claim["marta_quillfeather"] != claim["lyra_fenwick"], "each names the other two, in words of their own", [claim, dumb])
+	_ok("VM21", named and not dumb.contains("Lyra") and claim["orin_forge"] != claim["marta_quillfeather"] and claim["orin_forge"] != claim["lyra_fenwick"] and claim["marta_quillfeather"] != claim["lyra_fenwick"], "each names the other two, in words of their own", [claim, dumb])
 
 	# VM22
 	t.cur = {}

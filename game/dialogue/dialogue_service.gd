@@ -657,6 +657,9 @@ func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
 			visible = true
 	if visible:
 		_line(lines, npc, _say(c, "quirk.self", _seed(npc, "self_quirk"), player_id, {"quirk_tics": false}), "topic")
+	if String((c.speaker as Dictionary).get("ambition_line", "")) != "":
+		_line(lines, npc, String(c.speaker["ambition_line"]), "topic")      # cloud MQ: who is a side of what the town is at has words of their own
+		return
 	var last := PeopleAmbitions.lately(store, npc)
 	if not last.is_empty() and grammar.has_symbol("self.ambition_done"):
 		c.fact = Ctx.fact(store, npc, store.info_row(npc, int(last.id)), player_id, grammar)
@@ -664,9 +667,6 @@ func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
 			_seed(npc, "self_amb", int(last.id)), player_id, {"quirk_tics": false}), "topic", "pleased" if E.EVENT_KINDS[int(last.kind)] == &"AmbitionFulfilled" else "weary")
 		return
 	var amb: bool = grammar.pole_value(c, "ambitious") >= 30 or not PeopleAmbitions.of(store, npc).is_empty()
-	if String((c.speaker as Dictionary).get("ambition_line", "")) != "":
-		_line(lines, npc, String(c.speaker["ambition_line"]), "topic")
-		return
 	_line(lines, npc, _say(c, "self.ambition" if amb else "self.content", _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
 
 
