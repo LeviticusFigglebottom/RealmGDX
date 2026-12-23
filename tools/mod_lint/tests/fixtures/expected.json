@@ -39,6 +39,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -243,6 +244,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -1084,6 +1086,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -1925,6 +1928,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3010,6 +3014,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3150,6 +3155,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -3293,6 +3299,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -4254,6 +4261,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -4582,6 +4590,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -4682,6 +4691,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -4782,6 +4792,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -4970,6 +4981,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -7742,6 +7754,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -11627,6 +11640,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -13385,6 +13399,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -14741,6 +14756,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -15143,6 +15159,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -16664,6 +16681,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -16814,6 +16832,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"
@@ -17323,6 +17342,7 @@
     "themes/fantasy/combat": [
      "armour.json",
      "barks.json",
+     "loadout_words.json",
      "styles.json",
      "weapons.json",
      "wounds.json"

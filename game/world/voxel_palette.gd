@@ -6,6 +6,8 @@ extends RefCounted
 
 var groups: Dictionary = {}
 var _kit := &""
+const ROLES_REL := "structures/material_roles.json"
+var _roles: Dictionary = {}      # part -> group, as made_of found it
 ## The cottage-grammar kit (spikes/cottages / hamlet): the town kit without forest-only groups (50 ids),
 ## so the culture and condition materials below fit in the 255 a volume holds.
 const COTTAGE_SKIP := [&"oakleaf", &"birchleaf", &"pine", &"bush", &"birch", &"deadwood", &"litter", &"capred",
@@ -437,6 +439,19 @@ func apply_to(volume: VoxelVolume) -> void:
 		var e: Array = _entries[i]
 		volume.set_palette_entry(i, e[0], e[1], e[2])
 		volume.set_palette_surface(i, e[3])
+
+
+## The group a part is made of in the active theme (structures/material_roles.json: "metal" for bands, hinges and
+## lantern caps), and what stands in where this palette has no such group. No planner names a metal of its own.
+func made_of(part: StringName) -> StringName:
+	if not _roles.has(part):
+		var got := StringName()
+		for g: Variant in ThemeData.table(ROLES_REL).get("roles", {}).get(String(part), []):
+			if groups.has(StringName(String(g))):
+				got = StringName(String(g))
+				break
+		_roles[part] = got if got != &"" else (groups.keys()[0] if not groups.is_empty() else &"")
+	return _roles[part]
 
 
 ## Random shade (stable per position).
