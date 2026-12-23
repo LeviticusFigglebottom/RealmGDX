@@ -68,3 +68,4 @@
 - heartbeat 2026-12-23 18:25 UTC. 1223_181525_weapons-slopesB2: 0 green, 0 red, 1 to go; 1223_155637_one-playtest3: 225 green, 5 red, 51 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
 - 2026-12-23 18:39 UTC: **one-playtest3, rows 1 to 228: all have their verdict, no new fault of the game among the reds** (two old ones of the trunk, three timings under load, one race 1 of 3). The repeats on 85539dd18 run now (25 to go, all green so far), then the AI tick and the mounts alone, then the trunk 5db69a54a.
 - 2026-12-23 18:39 UTC: 181525_weapons-slopesB2 (ff485b58d): test_border_walk's first run: 67 of 72 ways out are walked, the same five are blocked on both grounds (three of them side by side at x 180 to 220 of side 2); one ray of 9312 meets the seam 0.11 m too high on ground 1. Whole output in the RES.
+- heartbeat 2026-12-23 18:41 UTC. 1223_155637_one-playtest3: 229 green, 5 red, 39 to go; 1223_181726_one-trunk: 0 green, 0 red, 468 to go
