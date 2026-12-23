@@ -1040,6 +1040,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
         @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" },
+        # Cloud SP: the depth gauge's planted faults in the walked valley (one boot, two weeks lived; about 5 minutes).
+        @{ Name = "test_gauge_depth"; Script = "res://tests/gauges/test_gauge_depth.gd" },
         # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
         @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" }
     )
