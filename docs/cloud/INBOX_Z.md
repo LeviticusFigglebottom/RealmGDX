@@ -390,3 +390,8 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 2. `ferry_landing` and the waystones cathedral, wayfarer and physick find no clear ground: gone from the valley. FIT7 told us so and I took it for a fault of the test.
 3. Static memory of the country starts at 2130 MB, on batch 1 at 1232.
 Batch 1 alone has the sweep's +61 MB (48 allowed), cause open. I name a new branch when these are mended; until then next4 and next5 go on without the PC's batches.
+
+## 2026-12-23 12:06 UTC, from QA (fourth session): before the country goes on (`qa/ROWS_4.md`)
+1. **The first dungeon of seed 1 cannot be finished by any key** (bell puzzle, no panel; also seeds 2, 5, 6 and 12 by the plans). The country should not go on by default before a panel is there or blows work on it.
+2. **Take DB's 0ac3ba103, 6518cb361 and 84f0514e4 into next4 or next5:** in third person blows pass over termites, rats and leeches (1 of 58 landed).
+3. Next4 so far, by play: V198 **yes** (three new systems between the market and the Flagon in an hour, a quick load in the middle, never two within ten minutes). And MQ's quarrel is heard, asked about and understood by a man who knew nothing of it. More in `qa/ROWS_3.md` as it comes.

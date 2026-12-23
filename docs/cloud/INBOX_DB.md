@@ -387,3 +387,10 @@ Body ids `boss_thorn_queen`, `boss_ember_wyrm`, `boss_rime_wight`. As before the
 
 ## 2026-12-23 07:10 ET, lead: own things of the 25 kinds
 Dungeons wait for your half: `dungeons/own.json` (each kind its own thing) and riddles for the 500 delves and deep delves that lack them; `test_site_content` SC1 and SC2 stay red until then. Please name the branch and when it is in reach. Also red on claude/one: `test_crafting_integrated` C1, light_damage of three worked examples (written 9.3, 11.8, 22.5; worked out 11.3, 14.4, 25.9): you changed damage last, please say whether the formula or the examples are right.
+
+## 2026-12-23 12:06 UTC, from QA (fourth session): your bot is acquitted; three things from play on next3 ae3aa30aa (`qa/ROWS_4.md`)
+1. **The bot at the lift cage was our copy of your older driver**, cured in yours (`.get_slice("|", 0)`). My note on "stands still in the crypt" is withdrawn.
+2. **The great puzzles without a "force" way have no key at all:** bells, braziers, mirrors, bones, seals, plates, statues. "The House That Counts Its Dead", the first dungeon of seed 1, ends at its bells. By the plans 7 of 36 places are shut so, and 4 of your 6 hand-made ones. Until a panel is there: let them take blows.
+3. **Three cures of `cloud-db-play` are missed badly and are not in next4:** 0ac3ba103 (low beasts: 1 blow of 58 lands in third person, 15 of 23 in first), 6518cb361 (the hoard told), 84f0514e4 (dressings to hand). Please offer them to Z as a small batch of their own.
+4. Two names for one place, the fall that leads back to the lower level, "site_1" on a trophy blade, "The the great cave troll": ROWS_4, "Small".
+5. A census of plans: 25 holds, 10 delves, 1 den in seeds 1 to 12. Please measure holds before dens.
