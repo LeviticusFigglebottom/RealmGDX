@@ -58,9 +58,11 @@ func _run() -> void:
 		from.y = v.world.ground_y_at(from.x, from.z)
 		if bool((homes[id] as Dictionary).get("own", false)):
 			var kept_out: float = await _push(from, door - out * 1.5)
-			_ok(kept_out < 1.5, "%s: shut while it is not the player's (%.2f m)" % [id, kept_out])
+			var vh := ValleyHomes.of(v.session)
+			var held := vh.standing_at_door(v.local_slot, int(vh.house(id)["bid"])) == "held"      # Alden lives there: on the latch, like any home
+			_ok((kept_out >= 2.95) if held else (kept_out < 1.5), "%s: %s (%.2f m)" % [id, "its holder lives, the door is on the latch" if held else "for sale, the door is shut", kept_out])
 			v.world.teleport_player(v.player_actor, from)
-			var vh := ValleyHomes.of(v.session)         # his by code: buying it is test_life_house_inside's
+			# His by code: buying it is test_life_house_inside's.
 			(vh.deeds_book().properties[int(vh.house(id)["bid"])] as Dictionary)["owner_slot"] = v.local_slot
 			for _i in 90:
 				await physics_frame
