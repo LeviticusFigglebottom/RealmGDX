@@ -1,9 +1,10 @@
-# Result 1223_161210_look-map-c (part, 6 to come, 16:20 UTC, by GT8)
+# Result 1223_161210_look-map-c (part, 4 to come, 16:23 UTC, by GT8)
 - branch: claude/prod-ui-compass-one@518b758f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | test_compass_goal | 0 | 85 | 0 | 1 |
+| test_controls_remap_journey | 0 | 101 | 0 | 1 |
 | test_l10n_string_table | 0 | 2 | 0 | 2 |
 | test_map_truth | 0 | 185 | 0 | 1 |
 | test_mouse_capture_modals | 0 | 79 | 0 | 1 |
@@ -12,11 +13,17 @@
 | test_player_screens | 0 | 41 | 0 | 0 |
 | test_ten_screens_host | 0 | 61 | 0 | 0 |
 | test_ws7_economy | 0 | 122 | 0 | 2 |
+| test_z_first_hour | 0 | 163 | 0 | 1 |
 
 All 2 rows whole: `RES_1223_161210_look-map-c_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
 **test_compass_goal** (rc=0, 85 s)
 ```
+```
+
+**test_controls_remap_journey** (rc=0, 101 s)
+```
+CONTROLS_REMAP_JOURNEY_SUMMARY: passed=28 failed=0
 ```
 
 **test_l10n_string_table** (rc=0, 2 s)
@@ -56,6 +63,11 @@ TEN SCREENS & HUD SUITE: PASS (20/20 passed, failed=0, 21868 ms)
 **test_ws7_economy** (rc=0, 122 s)
 ```
 SUMMARY 57/57
+```
+
+**test_z_first_hour** (rc=0, 163 s)
+```
+FIRST HOUR: 5 passed, 0 failed
 ```
 
 
