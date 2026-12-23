@@ -95,10 +95,10 @@
     "fill_below_m": 0.08
   },
   "grave": {
-    "near": "standing_stones",
+    "near": "wayside_shrine",
     "offset": [
-      15.0,
-      11.0
+      14.0,
+      -10.0
     ],
     "mounds": 3,
     "spacing_m": 2.6,
@@ -271,7 +271,8 @@
     "cave_dug_pick": "Four men's work goes down in one good swing at the right stone. You step through the dust.",
     "cave_dug_part": "You get the edge under a slab and lean. Half the heap lets go.",
     "cave_prompt_pick": "Break through with your pick",
-    "cave_prompt_spade": "Dig through with your spade"
+    "cave_prompt_spade": "Dig through with your spade",
+    "mound_guard": "Somebody is under here. If you mean to do it, stop and mean it."
   },
   "names": {
     "given": [

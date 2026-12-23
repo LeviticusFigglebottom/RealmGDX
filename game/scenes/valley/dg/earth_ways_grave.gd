@@ -13,6 +13,8 @@ const TELL := 23
 var _at: Dictionary = {}            # {spade, dead, mounds: [Vector3]} on this world
 var _world := 0
 var _props: Node3D = null
+var _guarded: WeakRef = null           # the ValleyEarth that has our guard
+var _lv: WeakRef = null
 
 
 static func num(key: String) -> float:
@@ -64,6 +66,9 @@ func kin(lv: Node) -> int:
 			continue
 		if String((st.extra[id] as Dictionary).get("age_band", "adult")) == "child" or st.token(int(st.persons[id].role)) == &"role.guard":
 			continue
+		var words := String(st.display_name(id)).split(" ", false)
+		if words.size() < 2 or words[words.size() - 2] == "of":
+			continue                                # a man called after a place has no family name to share
 		ids.append(id)
 	ids.sort()
 	return int(ids[RealmRng.draw_int_range(EarthWays._seed(lv), EarthWays.DRAW_ENTITY + 900, EarthWays.STREAM, KIN, 0, 0, ids.size() - 1)]) if not ids.is_empty() else 0
@@ -270,6 +275,11 @@ func _step_back(lv: Node, at: Vector3) -> void:
 
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 	_draw_props(lv)
+	var e := EarthWaysEarth.node(lv)
+	if e != null and (_guarded == null or _guarded.get_ref() != e):
+		_guarded = weakref(e)
+		_lv = weakref(lv)
+		e.call(&"add_guard", &"earth_ways", guard)
 	var st := EarthWays.state(lv)
 	var now := EarthWays.tick_of(lv)
 	var d := st.part("dead")
@@ -286,6 +296,24 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 			ew.say(lv, EarthWays.word("curse_over"), slot)
 		else:
 			ew.say(lv, EarthWays.word("curse_day"), slot)
+
+
+## ValleyEarth's guard: a stray stroke opens no grave. Whoever means to, does it by the card, and answers for it.
+func guard(slot: int, c: Vector3i) -> Dictionary:
+	var lv := _lv.get_ref() as Node if _lv != null else null
+	if slot < 0 or lv == null or not is_instance_valid(lv) or places(lv).is_empty():
+		return {}
+	var p := EarthWaysEarth.centre_of(c)
+	var ids: Array[String] = []
+	for i in (places(lv).mounds as Array).size():
+		ids.append(str(i))
+	if String(_dead(lv).state) == "buried":
+		ids.append("new")
+	for id: String in ids:
+		var at := _mound_at(lv, id)
+		if absf(p.x - at.x) <= num("wide_m") * 0.5 + 0.25 and absf(p.z - at.z) <= num("long_m") * 0.5 + 0.25 and String(_mound(lv, id).state) != "open":
+			return {"ok": false, "reason": EarthWays.word("mound_guard"), "deed": &""}
+	return {}
 
 
 func _tell_kin(lv: Node, by: int, ew: EarthWays) -> void:

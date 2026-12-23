@@ -110,9 +110,27 @@ static func dug_depth(lv: Node, x: float, z: float) -> float:
 	return float(e.call(&"dug_depth", x, z)) if e != null else 0.0
 
 
-static func open_between(lv: Node, a: Vector3, b: Vector3) -> bool:
-	var e := node(lv)
-	return bool(e.call(&"open_between", a, b)) if e != null else false
+## True when one can get from the first of `cells` to the last through those of them that are gone (ValleyEarth's own
+## open_between also counts the way round over open ground, where bars and stakes stand that are no ground).
+static func way_through(lv: Node, cells: Array[Vector3i]) -> bool:
+	var open := {}
+	for c: Vector3i in cells:
+		if not solid(lv, c):
+			open[c] = true
+	if cells.is_empty() or not open.has(cells[0]) or not open.has(cells[cells.size() - 1]):
+		return false
+	var queue: Array[Vector3i] = [cells[0]]
+	var i := 0
+	open.erase(cells[0])
+	while i < queue.size():
+		var c := queue[i]
+		i += 1
+		if c == cells[cells.size() - 1]:
+			return true
+		for d: Vector3i in [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.UP, Vector3i.DOWN, Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+			if open.erase(c + d):
+				queue.append(c + d)
+	return false
 
 
 ## The share (0..1) of `cells` that is gone.

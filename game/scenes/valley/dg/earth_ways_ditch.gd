@@ -10,10 +10,13 @@ extends RefCounted
 ##          and after a load from the mouths that were saved (`earth_ways` shared `ditch`).
 ## The water is counted here on the main thread (bounded) and drawn from a mesh a worker makes.
 
-const META := &"earth_ways_water"       # on the ValleyWorld: Vector2i(column) -> float (the water's level)
 const CELL := EarthWaysEarth.CELL_M
 const SIDES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const JOIN := 3                         # columns of wet bank a ditch still draws through
+
+## Who asks for water may be a worker (the residents' ground, a page): what stands wet is handed over under a lock.
+static var _lock := Mutex.new()
+static var _stands: Dictionary[int, Dictionary] = {}      # ValleyWorld instance id -> {Vector2i column: level}
 
 var wet: Dictionary[Vector2i, float] = {}
 var bared := 0                          # tests: matter cells taken away for dug ground
@@ -41,9 +44,21 @@ static func num(key: String) -> float:
 
 ## ValleyWorld.query_water_y (one line): the level of ditch water at (x, z), -INF where there is none.
 static func water_y(world: Object, x: float, z: float) -> float:
-	if not world.has_meta(META):
-		return -INF
-	return float((world.get_meta(META) as Dictionary).get(Vector2i(floori(x / CELL), floori(z / CELL)), -INF))
+	_lock.lock()
+	var y := -INF
+	if not _stands.is_empty() and _stands.has(world.get_instance_id()):
+		y = float(_stands[world.get_instance_id()].get(Vector2i(floori(x / CELL), floori(z / CELL)), -INF))
+	_lock.unlock()
+	return y
+
+
+## `cols` is what stands wet on `world` from now on (kept as it is given: nobody changes it after).
+static func _hand_over(world: Object, cols: Dictionary) -> void:
+	_lock.lock()
+	_stands.clear()                      # one walked world at a time
+	if not cols.is_empty():
+		_stands[world.get_instance_id()] = cols
+	_lock.unlock()
 
 
 ## True when ground has changed within `r` of `p` since `who` last asked (the first asking counts as a change).
@@ -73,6 +88,7 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 		_seen_load = st.load_seq
 		_world = w.get_instance_id()
 		wet = {}
+		_hand_over(w, wet)
 		_columns.clear()
 		for m: Variant in (st.part("ditch").get("mouths", []) as Array):
 			_columns[Vector2i(int((m as Array)[0]), int((m as Array)[1]))] = true
@@ -251,7 +267,7 @@ func flood(lv: Node) -> int:
 				queue.append(n)
 		queue.clear()
 	wet = found
-	w.set_meta(META, wet)
+	_hand_over(w, wet)
 	var part := EarthWays.state(lv).part("ditch")
 	if mouths.is_empty():
 		part.erase("mouths")

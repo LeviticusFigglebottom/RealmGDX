@@ -43,5 +43,11 @@ A building is counted by geometry (walls closed round a floor, a door, a roof ov
 ## ValleyHamlet (node under LivingValley, `ValleyHamlet.of(host)`)
 Reads `ValleyWorks.buildings`; three buildings and a hearth make a place. Lane N's bought house counts as a building when it stands within the place.
 
+## EarthWays (a ValleyLife provider; the ways part)
+Asks the ground only through `EarthWaysEarth` (`earth_ways_earth.gd`). Work done by card goes in as the world's own (`dig(-1, ...)`): it passes no guard, because each way has its own consequences. The hand's own strokes count wherever a way looks at the ground: a run of the palisade falls when the earth under it is gone, a grave is a grave when it is deep enough, a hole is a cache when something is put in it.
+Ditch water is this part's: `ValleyWorld.query_water_y` asks `EarthWaysDitch.water_y` first; `natural_water_y` is the river as the world was made. The digging layer need not add water of its own.
+A cottage's matter (`ValleyMatterSite`) loses the cells of ground dug in its yard, here too.
+The mine's fallen passage is the dungeons lane's: `EarthWaysHeap` only makes one press with a tool do the work of several of theirs.
+
 ## Rules all parts keep
 Per player slot. RealmRng only. No nouns in core that belong to a theme: words come from `data/`. Work on worker threads is typed, captures no `self`, and reads no mesh back. Every check has a planted fault.

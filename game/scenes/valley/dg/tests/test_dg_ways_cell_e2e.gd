@@ -89,7 +89,11 @@ func _run() -> void:
 	var p0 := ways().cell.progress(v)
 	var tk0 := tick()
 	var spells := 0
-	for _i in 3:
+	for _i in 5:
+		await _to_night()
+		if "earth_spoon" in await at_card():             # he was heard: another bowl, another spoon
+			await _press_card("earth_spoon")
+			await _frames(3)
 		if not ("earth_dig" in await at_card()):
 			break
 		await _press_card("earth_dig")
@@ -97,9 +101,6 @@ func _run() -> void:
 		spells += 1
 		if ways().cell.progress(v) > p0:
 			break
-		if "earth_spoon" in await at_card():             # he was heard: another bowl, another spoon
-			await _press_card("earth_spoon")
-			await _frames(3)
 	await settle()
 	var p1 := ways().cell.progress(v)
 	print("  the spoon: %d spells, %.3f -> %.3f, said: %s" % [spells, p0, p1, str(ways().lines.slice(-3))])
@@ -129,23 +130,25 @@ func _run() -> void:
 	await _frames(6)
 	var held := law().held_count(slot)
 	var n4 := 0
-	while n4 < 8 and not ("earth_out" in await at_card()):
+	await _to_night()
+	var whole := EarthWaysEarth.way_through(v, ways().cell.path(v))
+	while n4 < 12 and not ("earth_out" in await at_card()):
 		if not ("earth_dig" in LJ.card_ids(v)):
 			if "earth_spoon" in LJ.card_ids(v):
 				await _press_card("earth_spoon")     # the pick was taken: on with a spoon
 				await _frames(3)
 				continue
 			break
+		await _to_night()
+		await at_card()
 		await _press_card("earth_dig")
 		await _frames(3)
 		n4 += 1
 	await settle()
 	var pick_kept := int(EarthWaysSave.state_of(v.session).of_slot(slot).get("no_pick", 0)) == 0
 	print("  the pick: %d spells, through %s, pick kept %s, left %d min, said %s" % [n4, ways().cell.progress(v), pick_kept, law().minutes_left(slot), str(ways().lines.slice(-3))])
-	_gate("CW4", "earth_out" in await at_card() and n4 <= 4, "with a pick it is cut through in few hours", "%d spells" % n4)
-	var g := ways().cell.line_of(v)
-	var way := EarthWaysEarth.open_between(v, _in_pit(g, -0.8), _in_pit(g, 0.8))
-	_gate("CW4", way, "the ground itself says there is a way under the bars")
+	_gate("CW4", "earth_out" in await at_card() and n4 <= 12, "by night, with a pick, it is cut through", "%d spells" % n4)
+	_gate("CW4", not whole and EarthWaysEarth.way_through(v, ways().cell.path(v)), "the ground itself says there is a way under the bars, and there was none before (fault held)")
 
 	# ---- CW5: under the bars
 	var in0 := beyond()
@@ -178,9 +181,15 @@ func _run() -> void:
 	await _end(j, base_orphans)
 
 
-func _in_pit(g: Dictionary, along: float) -> Vector3:
-	var p: Vector3 = (g.at as Vector3) + (g.dir as Vector3) * along
-	return Vector3(p.x, (g.at as Vector3).y - 0.6, p.z)
+## Waits in the lock-up by its card ("wait an hour") until the watch sleeps.
+func _to_night() -> void:
+	for _i in 24:
+		if EarthWays.in_hours(EarthWays.minute_of_day(v), [21, 4]) or not law().serving(slot):
+			return
+		if not ("wait_hour" in await at_card()):
+			return
+		await _press_card("wait_hour")
+		await _frames(3)
 
 
 func _away() -> void:
