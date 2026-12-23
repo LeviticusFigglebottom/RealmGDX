@@ -122,7 +122,7 @@
           "heavy": 70
         },
         "dodge": {
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step"
         },
         "move_mult": 0.75,
@@ -217,7 +217,7 @@
           "heavy": 95
         },
         "dodge": {
-          "distance_m": 0.8,
+          "distance_m": 1.3,
           "kind": "step"
         },
         "move_mult": 0.55,
@@ -310,7 +310,7 @@
           "heavy": 75
         },
         "dodge": {
-          "distance_m": 0.9,
+          "distance_m": 1.4,
           "kind": "step"
         },
         "move_mult": 0.65,
@@ -410,7 +410,7 @@
           "heavy": 45
         },
         "dodge": {
-          "distance_m": 1.0,
+          "distance_m": 1.8,
           "kind": "step"
         },
         "move_mult": 0.9,
@@ -503,7 +503,7 @@
           "heavy": 45
         },
         "dodge": {
-          "distance_m": 1.0,
+          "distance_m": 1.8,
           "kind": "step"
         },
         "move_mult": 0.9,
@@ -581,7 +581,7 @@
           "hit": 20
         },
         "dodge": {
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step"
         },
         "move_mult": 0.5,
@@ -683,7 +683,7 @@
           "heavy": 50
         },
         "dodge": {
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step"
         },
         "move_mult": 0.7,

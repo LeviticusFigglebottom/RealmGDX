@@ -5,7 +5,7 @@ extends SceneTree
 ##   C|boss|phase|blow|weapon|unhurt fp|unhurt tp|of        leads from which each comes away whole
 ##   P|boss|phase|shortest time from blow to blow            under 0.78 s only third person could dodge both
 ##   DC1 first person comes away whole as often as third, within one lead in twenty, for every weapon
-##   DCF planted: a dodge of twice the way comes away more often
+##   DCF planted, before the warchief, whose arms are long: the short step first person had (0.9 m) comes away less often
 ## godot --headless --path game --script res://world/dungeons/db/tests/measure_dodge_carry.gd -- [--part=1/6] [--only=<boss>,..]
 
 const A := preload("res://world/dungeons/db/tests/test_db_boss_answers.gd")
@@ -95,13 +95,13 @@ func _run() -> void:
 						row[1] += int(n[way][1])
 					print("C|%s|%d|%s%s|%s|%d|%d|%d" % [id, i + 1, sh.name, " (dark)" if bool(sh.dark) else "", arch, n.fp[0], n.tp[0], n.tp[1]])
 			print("P|%s|%d|%.2f" % [id, i + 1, soon])
-		if done == 0:
-			var sh0: Dictionary = A.shapes(def, 0)[0]
+		if id == "goblin_warchief":
+			var sh0: Dictionary = A.shapes(def, 0)[-1]
 			Views.arm(bot, "arming_sword", "fp")
 			var was := _whole(bot, bl, home, spot, 0, sh0)
-			(bot.hero.fsm.tuning["dodge"] as Dictionary)["distance_m"] = 3.2
-			var far := _whole(bot, bl, home, spot, 0, sh0)
-			_ok(int(far[0]) > int(was[0]), "DCF planted: a dodge of 3.2 m comes away more often than first person's", "%s, %s" % [was, far])
+			(bot.hero.fsm.tuning["dodge"] as Dictionary)["distance_m"] = 0.9
+			var near := _whole(bot, bl, home, spot, 0, sh0)
+			_ok(int(near[0]) < int(was[0]), "DCF planted: the step of 0.9 m that first person had comes away less often", "%s, %s" % [was, near])
 		done += 1
 		print("  %s done" % id)
 		CombatProfiles.reload()
