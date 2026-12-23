@@ -2,7 +2,10 @@
 - branch: claude/prod-slopes-keep @ e8a77e75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **2 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
-**test_shipped_cache: SC04, SC05, SC07 red for one reason, the shipped inn is stale** (dungeon_152559f9...bin is not what its scripts make today; `tools/ci/shipped_cache_check.sh --write`, then commit). The terrain and the field (SC01, SC02, SC06) are right. **The same three are red on claude/pc-one-batch5 6db56d50 itself, merged in just before, so the stale inn came with batch 5, not with the slopes.** Batch 5 has SC06 red besides (its shipped terrain meshes are not what the mesher makes for its field); on the slopes branch that one is right.
+**The shipped caches want a bake on this commit: the valley's field, its terrain and the inn** (`tools/ci/shipped_cache_check.sh --write`, then commit). All the reds of test_region_pages and test_shipped_cache are this one thing:
+- test_region_pages, its one red row: Belorgard's field is `voxel_field_7aabfbe3...` here and none of that name is shipped ("shipped -"), so the game builds it on first start. It was known on 5f029402 with another name.
+- test_shipped_cache SC04, SC05, SC07: the shipped inn (dungeon_152559f9...) is not what its scripts make today. SC06 is green, but that says only that the shipped terrain belongs to the shipped field, which is not the one this branch asks for.
+- claude/pc-one-batch5 6db56d50, merged in just before, has SC04, SC05 and SC07 red as well, so the stale inn came from there; it has SC06 red besides.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
