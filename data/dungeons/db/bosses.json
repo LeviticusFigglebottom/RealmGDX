@@ -329,9 +329,9 @@
    "id": "basilisk", "band_k": 0.75, "body": "boss_basilisk", "kinds": ["lair", "beast_nest", "ruin_hideout"], "factions": ["great_beast"], "bodies": ["basilisk", "sand_wyrm"],
    "named": false, "hp_k": 2.8, "poise": 60,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.95, "damage_k": 1.1, "sig": "gaze", "sig2": "sweep", "room": []},
-    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.2, "sig": "gaze", "sig2": "sweep", "feint": {"of": "sweep", "into": "heavy", "turns_s": 0.8}, "room": ["collapse"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 0.85, "sig": "heavy", "room": []},
+    {"at": 0.6, "windup_k": 0.95, "damage_k": 0.95, "sig": "gaze", "sig2": "sweep", "room": []},
+    {"at": 0.3, "windup_k": 0.9, "damage_k": 1.05, "sig": "gaze", "sig2": "sweep", "feint": {"of": "sweep", "into": "heavy", "turns_s": 0.8}, "room": ["collapse"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["survivor"]},
    "endings": [{"id": "mirror_its_gaze", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "slain"}]

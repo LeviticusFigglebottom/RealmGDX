@@ -79,6 +79,7 @@ id); words: `data/themes/fantasy/dungeons/boss_text.json`; code: `game/world/dun
   before it lands, and so by turns; the colour, the answer, the reach and the reel are then the second shape's. Only in
   the last phase, never in the dark or at tier 1; the rat king and the den mother have none. The lint holds it to 0.6 s.
 - The rows' `tell` names the shape now on the body, for whoever draws it.
+- No stroke takes more than half of a fit hero's health at any tier (`deal_k_max`; BU15 names one that does).
 - The place decides how hard the fight is, not the body's own scale (`body_band`): before, health ran from 11 (a
   gloom moth) to 9600 (a great wyrm). `band_k` adjusts one boss.
 - His household comes later and is weaker (`escort`): when a phase calls it (`adds`), else with the first later phase
@@ -95,9 +96,44 @@ guard must lose. It also checks that a won fight passed through every phase, sho
 offered another way out, and lasted 15 to 240 s. Two planted faults. `-- --only=<ids>` and `--tier=N` narrow it.
 These are bots on a sim clock, not a person's hands: they prove the answers work, not that the fight feels right.
 
+### Tier 4, one step past where most are met
+
+The same duels at tier 4 (a hero fit for tier 3: health 109, a steel sword). Before the bands were flattened, two of the
+first five bosses felled a reader who dodged, and one stroke could take 78 health. Now all 75 are won and the stranger loses all
+25. "Used": draughts and bandages, of seven. Fallen means the reader or the stranger went down.
+
+| boss | body | parry | dodge | guard | stranger |
+|---|---|---|---|---|---|
+| barrow_king | draugr | 37 s, 74% left, 1 used | 133 s, 84% left, 3 used | 38 s, 49% left, 4 used | fell 5 s, boss 79% |
+| bone_lich | lich | 33 s, 66% left, 0 used | 49 s, 77% left, 2 used | 35 s, 77% left, 0 used | fell 13 s, boss 60% |
+| bandit_captain | bandit | 42 s, 55% left, 0 used | 91 s, 69% left, 1 used | 41 s, 46% left, 1 used | fell 9 s, boss 62% |
+| house_founder | revenant_soldier | 25 s, 67% left, 1 used | 37 s, 56% left, 1 used | 32 s, 58% left, 4 used | fell 6 s, boss 66% |
+| forge_thrall | stone_giant | 42 s, 68% left, 0 used | 46 s, 77% left, 0 used | 51 s, 65% left, 1 used | fell 8 s, boss 72% |
+| smuggler_queen | wreckers | 46 s, 63% left, 0 used | 84 s, 58% left, 3 used | 46 s, 77% left, 2 used | fell 10 s, boss 62% |
+| goblin_warchief | goblin_tribe | 21 s, 100% left, 0 used | 58 s, 70% left, 1 used | 32 s, 68% left, 0 used | fell 7 s, boss 69% |
+| pillar_troll | cave_troll | 39 s, 77% left, 0 used | 53 s, 55% left, 1 used | 42 s, 72% left, 1 used | fell 6 s, boss 81% |
+| rat_king | rat_king | 28 s, 61% left, 0 used | 81 s, 46% left, 2 used | 48 s, 62% left, 2 used | fell 11 s, boss 81% |
+| den_mother | cave_bear | 66 s, 79% left, 0 used | 82 s, 48% left, 3 used | 60 s, 55% left, 3 used | fell 6 s, boss 75% |
+| deep_serpent | giant_serpent | 28 s, 45% left, 0 used | 36 s, 60% left, 0 used | 36 s, 53% left, 3 used | fell 12 s, boss 40% |
+| naga_oracle | naga | 21 s, 63% left, 0 used | 29 s, 46% left, 0 used | 24 s, 81% left, 1 used | fell 12 s, boss 52% |
+| flood_spirit | flood_spirit | 41 s, 64% left, 0 used | 64 s, 75% left, 2 used | 50 s, 51% left, 1 used | fell 6 s, boss 84% |
+| obsidian_warden | obsidian_golem | 35 s, 100% left, 0 used | 50 s, 67% left, 1 used | 41 s, 51% left, 0 used | fell 7 s, boss 78% |
+| ember_wyrm | magma_wyrm | 64 s, 81% left, 0 used | 70 s, 83% left, 1 used | 80 s, 53% left, 1 used | fell 7 s, boss 78% |
+| basilisk | sand_wyrm | 45 s, 55% left, 4 used | 49 s, 21% left, 7 used | 39 s, 52% left, 3 used | fell 6 s, boss 79% |
+| bog_hag | hag | 37 s, 56% left, 0 used | 39 s, 100% left, 0 used | 24 s, 53% left, 0 used | fell 12 s, boss 45% |
+| roost_dragon | prism_drake | 53 s, 96% left, 0 used | 55 s, 59% left, 0 used | 49 s, 80% left, 1 used | fell 19 s, boss 66% |
+| hive_queen | wasp_queen | 20 s, 76% left, 0 used | 38 s, 56% left, 3 used | 20 s, 50% left, 1 used | fell 7 s, boss 64% |
+| gaoler | bandit | 31 s, 66% left, 0 used | 85 s, 76% left, 1 used | 35 s, 86% left, 3 used | fell 10 s, boss 62% |
+| grey_lady | echo_spirit | 91 s, 92% left, 0 used | 101 s, 48% left, 0 used | 80 s, 49% left, 5 used | fell 34 s, boss 53% |
+| rime_wight | frost_wyrm | 43 s, 73% left, 1 used | 64 s, 100% left, 0 used | 55 s, 76% left, 1 used | fell 7 s, boss 81% |
+| thorn_queen | leshy | 56 s, 76% left, 1 used | 86 s, 62% left, 3 used | 60 s, 71% left, 2 used | fell 10 s, boss 67% |
+| sapper_captain | tyrant_guard | 31 s, 77% left, 0 used | 39 s, 75% left, 1 used | 34 s, 51% left, 2 used | fell 10 s, boss 62% |
+| cult_hierophant | bone_cult | 20 s, 64% left, 0 used | 27 s, 66% left, 1 used | 20 s, 61% left, 1 used | fell 9 s, boss 55% |
+
 ## Bodies
 
-Every body is an existing species of `data/monsters/species.json` (lint-checked). Missing for a proper look: no
+A row's `body` (`boss_<id>`) is the figure the PC makes for it; until that species exists the plan's borrowed body stands
+in (`DbBossBook.own_body`), and that is an existing species of `data/monsters/species.json` (lint-checked). Missing for a proper look: no
 dragon body is fielded by today's kinds (the new `dragon_roost` should list `bone_dragon`, `frost_wyrm`, `magma_wyrm`,
 `sand_wyrm`, `hearth_drake` as its boss bodies); no survivor or record prop (points only, see below).
 
@@ -288,9 +324,9 @@ dragon body is fielded by today's kinds (the new `dragon_roost` should list `bon
 
 - **Kinds:** `lair`, `beast_nest`, `ruin_hideout`; factions: great_beast; **bodies:** `basilisk`, `sand_wyrm`
 - **Who:** unnamed ("the {body} of {place}"); health x2.8 of the body, poise 60.
-- **Phase 1** (from 100% health; wind-ups x1.00, blows x1.00; signature `heavy` every 3rd wind-up; room: none). Line: "Statues stand about the room. They were people. In the middle, the {body} turns its head toward you." Tell: "The {body} gathers itself to lunge." Answer (known): "It shuts its eyes as it lunges: that is your moment." Cue: sound `dry_rattle`, look `crouch_gather`.
-- **Phase 2** (from 60% health; wind-ups x0.95, blows x1.10; signature `gaze` and `sweep` by turns, every 3rd wind-up; room: none). Line: "The {body} lowers its head and its eyes begin to kindle." Tell: "The {body}'s eyes kindle: turn away, now!" Answer (known): "Back to it until the glow fades." Cue: sound `rising_whine`, look `eyes_kindle_green`.
-- **Phase 3** (from 30% health; wind-ups x0.90, blows x1.20; signature `gaze` and `sweep` by turns, every 3rd wind-up, false: `sweep` that turns into `heavy` 0.8 s before it lands; room: collapse). Line: "The {body} batters the walls blind with rage, staring wildly." Tell: "The {body}'s eyes kindle: turn away, now!" Answer (known): "Back to it until the glow fades." Cue: sound `wall_battering`, look `stone_dust`.
+- **Phase 1** (from 100% health; wind-ups x1.00, blows x0.85; signature `heavy` every 3rd wind-up; room: none). Line: "Statues stand about the room. They were people. In the middle, the {body} turns its head toward you." Tell: "The {body} gathers itself to lunge." Answer (known): "It shuts its eyes as it lunges: that is your moment." Cue: sound `dry_rattle`, look `crouch_gather`.
+- **Phase 2** (from 60% health; wind-ups x0.95, blows x0.95; signature `gaze` and `sweep` by turns, every 3rd wind-up; room: none). Line: "The {body} lowers its head and its eyes begin to kindle." Tell: "The {body}'s eyes kindle: turn away, now!" Answer (known): "Back to it until the glow fades." Cue: sound `rising_whine`, look `eyes_kindle_green`.
+- **Phase 3** (from 30% health; wind-ups x0.90, blows x1.05; signature `gaze` and `sweep` by turns, every 3rd wind-up, false: `sweep` that turns into `heavy` 0.8 s before it lands; room: collapse). Line: "The {body} batters the walls blind with rage, staring wildly." Tell: "The {body}'s eyes kindle: turn away, now!" Answer (known): "Back to it until the glow fades." Cue: sound `wall_battering`, look `stone_dust`.
 - **Weakness:** blows while it winds up x1.6; signature tells +0.3 s with the answer named; learnt from survivor.
   - survivor: "a half-turned man, stone to the knee" in the entry room of level 0: ""It shuts its eyes when it lunges. I saw it, and that's why I'm not stone. Don't look at it when the eyes glow.""
 - **Other way out:** none (a fight only).
