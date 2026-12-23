@@ -87,6 +87,8 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 				# No stand left anywhere near: a tight place fields fewer bodies (the pack keeps at least one).
 				(out.trimmed as Array).append("%s#%d" % [key, bi])
 				continue
+			if bi == 0 and at == rid and String(pk.get("role", "")) == "boss" and String(p.get("preset", "")) != "":
+				cell = _seat(pool, rooms[rid], origin, placed, cell)
 			got += 1
 			placed.append(Vector3(cell))
 			occ.append({id = "%s#%d" % [key, bi], pack_key = key, species = String(bodies[bi]), role = String(pk.get("role", "")),
@@ -132,6 +134,19 @@ static func _cells_by_room(rooms: Dictionary, rids: Array, reach: Dictionary, or
 				(cells[String(bx[0])] as Array).append(q)
 			break
 	return cells
+
+
+## Where the lord of a hand-laid place waits: nearest the middle of his hall, for that is what its first view looks at.
+static func _seat(pool: Array, r: Dictionary, origin: Vector3i, placed: Array[Vector3], drawn: Vector3i) -> Vector3i:
+	var mid := (Vector3(r.lo as Vector3i) + Vector3(r.hi as Vector3i)) * 0.5 - Vector3(origin)
+	var best := drawn
+	var bd := INF
+	for c: Vector3i in pool:
+		var d := Vector2(c.x - mid.x, c.z - mid.z).length()
+		if d < bd and not placed.any(func(q: Vector3) -> bool: return q.distance_to(Vector3(c)) < SPACING[0]):
+			bd = d
+			best = c
+	return best
 
 
 ## The first cell of `pool`, scanned from a drawn start with a drawn stride coprime to its size (so every cell is

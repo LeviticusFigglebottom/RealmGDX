@@ -374,7 +374,7 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 	if q.is_empty():
 		return false
 	var on: Dictionary = rec.get("way", {})
-	if not on.is_empty() and float(on.len) > 6.0 and sim_time < float(rec.get("look_at", 0.0)) and int(on.i) < (on.way as PackedVector3Array).size() - 1 \
+	if not rec.has("cover") and not on.is_empty() and float(on.len) > 6.0 and sim_time < float(rec.get("look_at", 0.0)) and int(on.i) < (on.way as PackedVector3Array).size() - 1 \
 			and _along(rec, on, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
 		return true                          # far from him and on its way: it looks up only every LOOK_UP_S
 	rec["look_at"] = sim_time + LOOK_UP_S
@@ -451,20 +451,27 @@ func _from_archer(rec: Dictionary, hw: Vector3, hero: Vector3, walled: bool) -> 
 			return false
 		if walled:
 			return false                         # he is out of the line as he stands
-		cover = _cover_from(Vector3(rec.cell), hero)
+		cover = _cover_from(rec, hero)
 		if cover.is_empty():
 			return false
 		rec["cover"] = cover
+	var hidden_at: Vector3 = (cover.way as PackedVector3Array)[-1]
 	if not _along(rec, cover, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
 		if not walled:
-			rec.erase("cover")                   # (the archer has moved: another place)
+			rec.erase("cover")                   # (the archer has moved, or it could not stand there: another place)
+			var bad: Array = rec.get_or_add("cover_bad", [])
+			bad.append(hidden_at)
+			if bad.size() > 8:
+				bad.pop_front()
 			return false
 		_face(rec, hw)
 	return true
 
 
 ## The nearest place a body at `me` can walk to that nobody at `hero` sees: the way there, {} when there is none.
-func _cover_from(me: Vector3, hero: Vector3) -> Dictionary:
+func _cover_from(rec: Dictionary, hero: Vector3) -> Dictionary:
+	var me := Vector3(rec.cell)
+	var bad: Array = rec.get("cover_bad", [])       # places it stood at and was seen all the same
 	var near: Array = []
 	for i: int in paths.graph.get_point_ids():
 		var at := paths.graph.get_point_position(i)
@@ -475,12 +482,12 @@ func _cover_from(me: Vector3, hero: Vector3) -> Dictionary:
 	var tried := 0
 	for n: Array in near:
 		var at := paths.graph.get_point_position(int(n[1]))
-		if not wall_between(at, hero) or not _well_hidden(at, hero):
+		if not wall_between(at, hero) or not _well_hidden(at, hero) or bad.any(func(q: Vector3) -> bool: return q.distance_to(at) < COVER_SPARE):
 			continue
 		tried += 1
 		if tried > COVER_TRIES:
 			break
-		var pts := paths.way(me, at)
+		var pts := paths.way(me, at, _wide(rec))
 		if not pts.is_empty() and pts[-1].distance_to(at) < 2.0:
 			return {way = pts, i = 0, t = sim_time}
 	return {}

@@ -72,7 +72,7 @@ func _run() -> void:
 			var st := w.site_dungeons.state(sl)
 			var kind := String((st.get("plan", {}) as Dictionary).get("kind", str(sl)))
 			var b: Variant = st.get("bestiary", null)
-			if not kinds.has(kind) and b is DungeonBestiary and (b as DungeonBestiary).alive_count() >= 3:
+			if not kinds.has(kind) and b is DungeonBestiary and _free(b as DungeonBestiary).size() >= 3:
 				kinds[kind] = true
 				want.append(sl)
 				print("    slot %d is %s of kind %s" % [sl, st.get("site_id", ""), kind])
@@ -96,6 +96,12 @@ func _enter(slot: int) -> DungeonBestiary:
 	return w.bestiary_at(a.global_position)
 
 
+## The bodies that go where they like. Who keeps a room or sleeps on a chest has rules of his own (test_db_posts_e2e).
+func _free(b: DungeonBestiary) -> Array:
+	return b.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive) and not bool(r.get("lurk", false)) and not bool(r.get("dormant", false)) \
+			and not r.has("post") and not bool(r.get("asleep", false)) and not bool(r.get("unaware", false)))
+
+
 func _level(slot: int) -> void:
 	var b := await _enter(slot)
 	if b == null:
@@ -105,7 +111,7 @@ func _level(slot: int) -> void:
 	if lord != null and not lord.boss_rec().is_empty():      # cloud DB: the king keeps his seat and his dead stand back at his word;
 		lord.finished = true                              # without his rules all of them come like any other body, and are asked to
 		lord.boss_rec().erase("db_seated")
-	var foes: Array = b.occupants.filter(func(r: Dictionary) -> bool: return bool(r.alive) and not bool(r.get("lurk", false)) and not bool(r.get("dormant", false)))
+	var foes := _free(b)
 	var door := b.world_to_cell(a.global_position)
 	var cut_off: Array = []
 	var locked: Array = []
