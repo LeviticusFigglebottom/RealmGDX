@@ -1175,6 +1175,9 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		facts.append({"k": String(w.get("facts_season", "")), "v": String((w.get("season", {}) as Dictionary).get(season, season))})
 		facts.append({"k": String(w.get("facts_hour", "")), "v": _hour_word(hour(lv))})
 		facts.append({"k": String(w.get("facts_tracked", "")), "v": "yes" if int((slot_st["tracked"] as Dictionary).get(id, -1)) == day else "no"})
+		var wood_law := RealmLawLife.hunt_fact(lv, _slot(lv))      # cloud U laws: whose game it is
+		if not wood_law.is_empty():
+			facts.append(wood_law)
 		choices.append({"id": "stalk", "text": WildPlaces.fill(String(w.get("stalk", "")), vars), "hint": String(w.get("stalk_hint", "")), "enabled": true})
 		choices.append({"id": "track", "text": String(w.get("track", "")), "hint": String(w.get("track_hint", "")), "enabled": true})
 		if bool(wn.rec(id).get("snares", false)):
@@ -1241,7 +1244,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				give(lv, goods)
 				out["taken"] = 1
 				out["goods"] = goods
-				out["text"] = WildPlaces.fill(String(w.get("stalk_ok", "")), {"yield": _yield_words(goods)})
+				out["text"] = (WildPlaces.fill(String(w.get("stalk_ok", "")), {"yield": _yield_words(goods)}) + " " + RealmLawLife.took_game(lv, slot)).strip_edges()
 				if float(ns.get("n", 0.0)) <= wn.floor_of(id) + 0.5:
 					_rumour(lv, "wild_ground:%s:thin:%d" % [id, day], WildPlaces.fill(String(w.get("hunted_rumour", "")), vars))
 			else:
@@ -1270,7 +1273,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					give(lv, goods)
 					out["taken"] = caught
 					out["goods"] = goods
-					out["text"] = WildPlaces.fill(String(w.get("snare_take_ok", "")), {"yield": _yield_words(goods)})
+					out["text"] = (WildPlaces.fill(String(w.get("snare_take_ok", "")), {"yield": _yield_words(goods)}) + " " + RealmLawLife.took_game(lv, slot)).strip_edges()
 				else:
 					out["text"] = String(w.get("snare_take_none", ""))
 		_:

@@ -471,6 +471,11 @@ $godotSuites = @(
     @{ Name = "test_enlist_peace"; Script = "res://tests/war/test_enlist_peace.gd" },
     @{ Name = "test_enlist_walk"; Script = "res://tests/war/test_enlist_walk.gd" },
     @{ Name = "test_enlist_absent"; Script = "res://tests/war/test_enlist_absent.gd" },
+    # Cloud U laws: the laws of a realm (pure, seconds); the book over a live Chronicle (a real succession cried, prices, beds, slips,
+    # saves; a minute); then a law that costs and a law that forbids, met by keys from New Journey, with F5/F9.
+    @{ Name = "test_realm_laws"; Script = "res://tests/laws/test_realm_laws.gd" },
+    @{ Name = "test_realm_law_book"; Script = "res://tests/laws/test_realm_law_book.gd" },
+    @{ Name = "test_laws_journey"; Script = "res://tests/laws/test_laws_journey.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT: each kind file of the three kind batches (stock, prices, hours, crises, every act's outcomes).

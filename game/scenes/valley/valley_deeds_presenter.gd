@@ -273,6 +273,9 @@ func open_board() -> Dictionary:
 		notice = {"title": "Proclamation, %s" % String(p.date), "text": String(p.text)}
 	for p2: Dictionary in bd.proclamations.slice(1, 3):
 		facts.append({"k": String(p2.date), "v": String(p2.title) + (" (settled by others)" if String(p2.kind) == "moot" else "")})
+	var law_book := RealmLawBook.of(s)               # cloud U laws: what holds here, in plain words
+	if law_book != null and not law_book.board_choice().is_empty():
+		choices.append(law_book.board_choice())
 	var body := ThemeData.word("board.body", "Notices are nailed one over another, the newest still white.") if not rows.is_empty() else ThemeData.word("board.empty", "Old nail holes and a torn corner. Nobody is asking for help today.")
 	_card_kind = "board"
 	_ensure_card()
@@ -334,6 +337,9 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
 			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals),
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
+	var law_book := RealmLawBook.of(s)
+	if law_book != null and not law_book.market_fact().is_empty():
+		facts.append(law_book.market_fact())     # cloud U laws: the law the prices stand under
 	if not notice.is_empty():
 		spec["notice"] = notice
 	return _card.present(spec)
@@ -375,6 +381,7 @@ func open_arrest() -> Dictionary:
 		# The one wanted record's charge sheet: every crime the town can put to you, named, and what it costs.
 		facts.append({"k": "Charged with", "v": String(r.charge_words)})
 		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})
+	facts.append_array(RealmLawLife.sheet_facts(_session(), r.get("charges", [])))   # cloud U laws: which law asks it
 	facts.append({"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))})
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
 		"body": "\n".join(r.lines), "facts": facts,
@@ -410,7 +417,10 @@ func _on_choice(id: String) -> void:
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
 		"board":
-			if id.begins_with("accept:"):
+			if id == "laws":
+				close_card()
+				RealmLawLife.open_page(valley)
+			elif id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
 				_toast("The notice is yours. It is written in your journal." if bool(res.get("ok", false)) else "You cannot take that one.")
 				open_board()
@@ -581,6 +591,10 @@ func where_you_stand(rec: Dictionary) -> String:
 			out += " The cry reaches %s of the watch, who will come for you." % st.display_name(gid)
 		else:
 			out += " No guard was near enough to hear the cry; word will reach the watch through the town's talk."
+	var law_book := RealmLawBook.of(_session())
+	var by_law := law_book.crime_line(String(rec.get("kind", ""))) if law_book != null and not w.is_empty() else ""
+	if by_law != "":
+		out = by_law + " " + out                 # cloud U laws: the law is named when it touches the player
 	last_stand = out
 	return out
 
@@ -686,6 +700,8 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 	var rec: Dictionary
 	if kind_name == "Arson" and near_granary:
 		rec = dl.burn_granary(player_slot, at, observers(), _los)
+	elif kind_name == "IllegalCasting" and not RealmLawLife.charges_cast(_session(), player_slot, at, _in_a_fight()):
+		return {"ok": false, "error": "no law here asks after a spell now"}
 	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:
 		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(), "los": _los,
 			"magnitude": clampf(float(d.get("magnitude", 1.0)), 0.1, 2.0), "subkind": String(d.get("subkind", "")),

@@ -440,6 +440,7 @@ func _attach_site(site: ValleyMatterSite, meshes: Dictionary = {}) -> ValleyMatt
 	var magic := MagicSystem.new(data, site.region, site.actors, site.deeds)
 	magic.apply_knobs(knobs)
 	magic.will = will
+	magic.legality = _plain_cast_illegal     # cloud U laws: a plain spell stands under the same law as a composed one
 	magic.knobs["magic.will_regen"] = 0.0     # Will is the caster's (charge_will / _regen_will), with or without a site
 	magic.cast_refused.connect(func(actor: int, spell: String, why: String) -> void:
 		cast_refused.emit(_slot_of_actor(actor), spell, why))
@@ -458,6 +459,12 @@ func _attach_site(site: ValleyMatterSite, meshes: Dictionary = {}) -> ValleyMatt
 		_add_view(site, magic, meshes)
 	site_added.emit(site)
 	return site
+
+
+## Cloud U laws: whether the actor's plain spell `row` is against the law here (MagicSystem.legality).
+func _plain_cast_illegal(actor_id: int, row: Dictionary) -> bool:
+	var ps := _slot_of_actor(actor_id)
+	return ps >= 0 and m9_bridge != null and m9_bridge._is_cast_illegal(ps, row)
 
 
 ## The site whose box holds a world point, else the nearest within `reach` metres of its centre (or null).

@@ -3388,6 +3388,11 @@
    "collections": []
   },
   {
+   "id": "themes.realm.law_words",
+   "match": "themes/*/realm/law_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
    "collections": []
@@ -3497,6 +3502,21 @@
      "path": "household_skill_nudges",
      "kind": "map",
      "required": []
+    }
+   ]
+  },
+  {
+   "id": "politics.realm_laws",
+   "match": "politics/realm_laws.json",
+   "collections": [
+    {
+     "path": "laws",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "likes"
+     ]
     }
    ]
   },

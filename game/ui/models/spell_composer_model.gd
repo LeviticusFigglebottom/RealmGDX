@@ -129,7 +129,7 @@ func _dry(sub: String, frm: String, mods: Array, rg: String) -> Dictionary:
 func law_badge(recipe: Dictionary) -> Dictionary:
 	var lcls := String(recipe.get("legality_class", "utility"))
 	var illegal := bridge != null and bool(recipe.get("ok", false)) and bridge._is_cast_illegal(player_slot, recipe)
-	var needs_licence := illegal and bridge.law_regime == "licensed" and lcls in ["harmful", "destructive", "feared"] \
+	var needs_licence := illegal and bridge.law_regime == "licensed" and lcls != "forbidden" \
 		and not bool(recipe.get("profane", false))
 	var st_id := String(LEGALITY_STATUS.get(lcls, "info"))
 	if illegal:
