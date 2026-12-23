@@ -602,6 +602,11 @@ func _set_menu_active(active: bool) -> void:
 		menu_node.set_process_unhandled_input(active)
 
 
+const SAVE_NOT_OPENED := "The saved journey could not be opened."
+## What the title says under Continue until the next journey starts ("" when nothing).
+var _title_notice := ""
+
+
 ## Shows MainMenu (mounting it on demand) and refreshes `.rlmsav` discovery.
 func enter_menu() -> Dictionary:
 	_ensure_hosts()
@@ -610,6 +615,7 @@ func enter_menu() -> Dictionary:
 	if m == null:
 		return {"ok": false, "error": "MainMenu failed to load"}
 	_set_menu_active(true)
+	m.load_notice = _title_notice
 	m.refresh_save_discovery()
 	m.show_screen(MainMenu.SCREEN_TITLE)
 	active_scene_id = SCENE_MENU
@@ -1087,17 +1093,20 @@ func _build_then_calm(job: Callable) -> void:
 		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
 
 
-## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
-## never lifts off bare ground.
+## Behind the card: waits until the plants and houses the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S and
+## HOUSES_WAIT_S), so the card never lifts off bare ground or on half a town.
 func _ground_grown() -> void:
 	var w: Variant = active_world.get(&"world") if active_world != null and is_instance_valid(active_world) else null
 	var who: Variant = active_world.get(&"player_actor") if w is ValleyWorld else null
 	if not (who is Node3D) or not (who as Node3D).is_inside_tree():
 		return
-	var until := Time.get_ticks_msec() + int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
-	while Time.get_ticks_msec() < until and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
-		if (w as ValleyWorld).plants_stand((who as Node3D).global_position):
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(ValleyWorld.HOUSES_WAIT_S * 1000.0) and is_instance_valid(w) and is_instance_valid(who) and (w as Node).is_inside_tree():
+		var at := (who as Node3D).global_position
+		var plants := (w as ValleyWorld).plants_stand(at) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)
+		if plants and (w as ValleyWorld).houses_stand(at):
 			return
+		loading_veil().call(&"tell", (w as ValleyWorld).houses_words(at))
 		await get_tree().process_frame
 
 
@@ -1278,6 +1287,14 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	active_session_config = cfg
 
 	_world_host.add_child(world_inst)
+	var unread := String(world_inst.get("load_failed")) if _has_property(world_inst, "load_failed") else ""
+	if unread != "":                       # back to the title with a word; the save stays as it is, and nothing is written
+		_transitioning = false
+		_title_notice = SAVE_NOT_OPENED
+		return_to_menu()
+		route_error.emit("invalid_save", unread)
+		return {"ok": false, "code": "invalid_save", "error": unread, "route": route}
+	_title_notice = ""
 	if cfg.has("chronicle"):               # the world has it now; kept here and by the title it would outlive the first loaded save
 		var wm: Variant = menu_node.get(&"watch_mode") if menu_node != null and is_instance_valid(menu_node) else null
 		if wm is Object and (wm as Object).get(&"ch") == cfg["chronicle"]:

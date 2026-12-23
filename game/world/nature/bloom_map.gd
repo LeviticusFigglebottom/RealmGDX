@@ -124,7 +124,7 @@ func bloom_of(list: Array, x: float, z: float, glade: float) -> Color:
 		b += c.b * lead
 		w += lead
 	if w <= 0.0:
-		return Color(0.5, 0.5, 0.4, 0.0)
+		return Color(0.5, 0.5, 0.4, 0.0)     # theme-lint: ok (the empty texel, alpha 0)
 	return Color(r / w, g / w, b / w, clampf(thick * glade, 0.0, 1.0) * THICK)
 
 
@@ -158,4 +158,4 @@ func at(x: float, z: float, mat: int) -> Color:
 	var i := clampi(int((x - rect.position.x) / CELL_M), 0, size - 1)
 	var j := clampi(int((z - rect.position.y) / CELL_M), 0, size - 1)
 	var o := ((clampi(mat, 0, 2) * size + j) * size + i) * 4
-	return Color8(_bytes[o], _bytes[o + 1], _bytes[o + 2], _bytes[o + 3])
+	return Color8(_bytes[o], _bytes[o + 1], _bytes[o + 2], _bytes[o + 3])     # theme-lint: ok (a texel read back, no colour of its own)

@@ -12,6 +12,10 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/bloom_far.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
+global uniform vec3 sky_zenith;
+global uniform vec3 sky_horizon;
+uniform sampler2D shown_map : filter_nearest, repeat_disable, hint_default_white;    // RegionPager._shown_start: which blocks are shown
+uniform vec3 shown_rect = vec3(0.0, 0.0, 128.0);                                     // origin x, origin z, metres a texel
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
 uniform float detail_far = 70.0;      // flat tone beyond this
 
@@ -129,6 +133,52 @@ ivec2 bank_cover(vec3 wp, float steep, int mat, int state) {
 	return ivec2(turf * 4 + tone, 0);
 }
 
+// The far ground's cover (RegionPager.far_ground_arrays), chosen by the page cells' own rules (RegionPageField._page_material) from
+// what the design says of the place: material * 4 + shade. f = forest, dry, rock, moss; hol = hollow over 0, crest under it;
+// wet = metres of water over the ground; px = metres of ground a pixel covers: what is finer than that is left out.
+int far_cover(vec3 p, float slope, vec4 f, float hol, float wet, float px) {
+	float mid = 1.0 - smoothstep(1.0, 4.0, px);
+	float fine = 1.0 - smoothstep(0.3, 1.1, px);
+	float drift = vnoise(p.xz * 0.035 + vec2(11.0, -5.0));
+	float blob = 0.5 + (vnoise(p.xz * 0.155 + vec2(3.0, -7.0)) - 0.5) * mid;
+	float pr = blob * 0.7 + drift * 0.3;
+	float e = (vnoise(p.xz * 0.9 + vec2(1.5, -4.5)) - 0.5) * 0.24 * fine + (vnoise(p.xz * 0.23 + vec2(-6.0, 2.0)) - 0.5) * 0.36 * mid;
+	e += (vnoise(vec2(p.y * 1.3 + p.x * 0.25, p.z * 0.25 - 8.0)) - 0.5) * 0.7 * smoothstep(0.5, 1.1, slope) * fine;
+	int shade = clamp(int((pr + e * 0.25 - 0.2) * 6.6), 0, 3);
+	if (wet > -0.35 + e) {
+		return (blob > 0.5 ? M_SAND : M_GRAVEL) * 4 + 1 + shade / 2;
+	}
+	float crest = max(-hol, 0.0);
+	float dip = max(hol, 0.0);
+	float near_water = 1.0 - smoothstep(0.5, 4.0, -wet);
+	float bare = smoothstep(0.35, 0.95, slope) * 0.95 + f.z * 0.55 + crest * (0.12 + f.z * 0.3) - dip * 0.45 + e;
+	float moist = dip * 0.55 + near_water * 0.6 + (drift - 0.5) * 0.55 - f.y * 0.25 - slope * 0.3 + e;
+	float parched = crest * 0.45 + slope * 0.6 + f.y * 0.42 - (drift - 0.5) * 0.7 - dip * 0.4 - near_water * 0.5 + e;
+	int m = 0;
+	if (slope > 1.0 + e * 0.8 || bare > 0.62) {
+		float warp = (vnoise(p.xz * 0.07 + vec2(4.0, -6.0)) - 0.5) * 5.0;
+		float ledge = mix(0.5, vnoise(vec2(p.y * 0.85 + warp, 7.5)), mid) * 0.6 + vnoise(p.xz * 0.31) * 0.4;
+		float hold = 0.50 + 0.28 * smoothstep(0.9, 1.9, slope) + f.z * 0.12;
+		m = ledge < hold ? M_ROCK : (ledge < hold + 0.05 ? M_SCREE : 0);
+	} else if (bare > 0.52) {
+		m = M_SCREE;
+	}
+	if (m != 0) {
+		float bed = p.y * 0.31 + (vnoise(p.xz * 0.021 + vec2(7.0, -3.0)) - 0.5) * 4.0 + e * 0.6;
+		return m * 4 + min(1 + int(vnoise(vec2(bed, 3.5)) * 2.99), 3);
+	}
+	if (f.w > 0.02 && f.w * 0.55 + moist * 0.5 > 0.5) {
+		m = M_MOSS;
+	} else if (f.x * (1.0 - 0.7 * smoothstep(0.35, 0.9, slope)) + e * 0.7 > 0.3 + vnoise(p.xz * 0.07 + vec2(-3.0, 8.0)) * 0.45) {
+		m = 3;
+	} else if (moist > 0.26) {
+		m = 1;
+	} else if (parched > 0.3) {
+		m = 2;
+	}
+	return m * 4 + shade;
+}
+
 // Weathered bedrock (region pages): slabs of no two alike, parted by crooked cracks two voxels wide, the odd one
 // split again. Returns (crack 0..1, slab tone -1..1, slab hash). Never a course or a row: bare hills read as paving.
 vec3 bedrock(vec2 v) {
@@ -158,7 +208,21 @@ vec3 bedrock(vec2 v) {
 	return vec3(gap < 0.055 + 0.05 * hs ? 1.0 : 0.0, floor(hs * 5.0) / 2.0 - 1.0, hs);
 }
 
+// 1 where a block that meets this corner is shown.
+float shown(vec2 xz) {
+	float on = 0.0;
+	ivec2 n = textureSize(shown_map, 0) - 1;
+	for (int k = 0; k < 4; k++) {
+		vec2 at = xz + (vec2(float(k & 1), float(k >> 1)) - 0.5) * 2.0;
+		on = max(on, texelFetch(shown_map, clamp(ivec2(floor((at - shown_rect.xy) / shown_rect.z)), ivec2(0), n), 0).r);
+	}
+	return on;
+}
+
 void vertex() {
+	if (UV.y > 19.5) {
+		VERTEX.y += (UV.y - 20.0) * (1.0 - shown((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz));
+	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = NORMAL;
 	mat_state = UV.x;
@@ -176,6 +240,13 @@ void fragment() {
 	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
 	float px = length(fwidth(world_pos.xz));
 	float under_lip = 1.0;
+	bool far_ground = region_look && face_kind > 19.5;
+	if (far_ground) {
+		ms = far_cover(world_pos, length(world_nrm.xz) / max(world_nrm.y, 0.05), COLOR, UV.x, UV2.x, px);
+		mat = ms / 4;
+		state = ms - mat * 4;
+		alb = lk_pal(look_def_row, ms).rgb;
+	}
 	if (region_look && world_nrm.y > 0.04 && world_nrm.y < 0.965 && (mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS || mat == M_SCREE)) {
 		// A bank's cover lies in patches along the slope. The page's cells are squares on the map, so on a steep bank each is an
 		// upright strip, and a cover chosen cell by cell hung there like a pleated curtain: here it is chosen by the place itself.
@@ -359,6 +430,26 @@ void fragment() {
 		float joint = max(bed, mod(x, wide) < 1.0 ? 1.0 : 0.0);
 		float id = h2(vec2(floor(x / wide), row));
 		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
+	}
+	if (far_ground) {
+		vec3 way = look_recolour(lk_pal(look_def_row, M_DIRT * 4 + 1).rgb, M_DIRT * 4 + 1, world_pos, vec3(0.0, 1.0, 0.0), face_kind);
+		alb = mix(alb, way, smoothstep(0.08, 0.55, UV2.y) * 0.85);
+		// A lake or a river past the reach of its own water: the biome's deep water under the sky.
+		float water = smoothstep(0.0, 0.25, UV2.x);
+		if (water > 0.0) {
+			// As voxel_water.gdshader draws it from far off.
+			vec3 shallow = vec3(0.033, 0.119, 0.084);
+			vec3 deep = vec3(0.0035, 0.0194, 0.0232);
+			float clear = look_water(world_pos.xz, shallow, deep).x;
+			vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+			alb = mix(alb, mix(shallow, deep, 1.0 - exp(-UV2.x * mix(2.6, 0.95, clear))) * 0.6 / albedo_gain, water);
+			float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(up, VIEW), 0.0, 1.0), 4.5);
+			vec3 rd = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, up), 0.0)).xyz;
+			EMISSION = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0))) * fres * 0.42 * water;
+			NORMAL = normalize(mix(NORMAL, up, water));
+			rough = mix(rough, 0.48, water);
+			spec = mix(spec, 0.32, water);
+		}
 	}
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
