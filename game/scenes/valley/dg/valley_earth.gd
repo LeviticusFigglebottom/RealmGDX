@@ -289,7 +289,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		return []
 	if world.natural_y_at(pos.x, pos.z) - pos.y < 1.0 or not dug_at(pos):
 		var sm := seam_at(pos)
-		if sm.is_empty():
+		if sm.is_empty() or hands.values().any(ValleyEarthHand.busy_hand):      # with a tool in hand its own line says what lies there
 			return []
 		return [{"id": "earth:seam", "kind": "earth_out", "seam": (sm["lode"] as EarthLode).id, "pos": sm["at"], "reach": 2.2, "fixed": true, "bias_deg": -InteractPick.PRIORITY_DEG}]
 	var key := [EarthLedger.cell_of(pos), ledger.count]      # asked every frame, and a search: again only when he or the ground has moved

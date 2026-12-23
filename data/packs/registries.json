@@ -3473,6 +3473,46 @@
    ]
   },
   {
+   "id": "ai.earth",
+   "match": "ai/earth.json",
+   "collections": []
+  },
+  {
+   "id": "ai.earth_ways",
+   "match": "ai/earth_ways.json",
+   "collections": []
+  },
+  {
+   "id": "ai.player_hamlet",
+   "match": "ai/player_hamlet.json",
+   "collections": []
+  },
+  {
+   "id": "progression.works",
+   "match": "progression/works.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kind",
+      "cost"
+     ]
+    },
+    {
+     "path": "blocks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "mat"
+     ]
+    }
+   ]
+  },
+  {
    "id": "ai.land",
    "match": "ai/land.json",
    "collections": [

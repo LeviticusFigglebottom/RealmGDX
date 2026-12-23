@@ -179,11 +179,13 @@ func _at_seam(lv: LivingValley, e: ValleyEarth, h: ValleyEarthHand, l: EarthLode
 	_ok("PLACE", "eight metres off the %s can be seen" % l.id, seen >= 12, "%d bare columns in sight" % seen)
 	# On foot beside it, the tool away: what is it?
 	await _stand(lv, at.x, at.y)
-	var y := lv.player_actor.global_position.y
+	h.hold(&"")
 	var t := e.interact_candidates(lv.player_actor.global_position)
 	_ok("DIG", "interact has the %s seam" % l.id, not t.is_empty() and String((t[0] as Dictionary).get("seam", "")) == l.id and e.prompt_for(t[0]) != "")
 	e.interact(0, t[0] if not t.is_empty() else {"seam": ""})
 	_ok("DIG", "and names it (%s)" % l.id, h.last_line.begins_with(ValleyEarth.word("seam_" + l.id)) and h.last_line.length() > 40, h.last_line)
+	h.hold(&"pick")
+	_ok("DIG", "with the pick in hand it makes way for the pick's own line (%s)" % l.id, e.interact_candidates(lv.player_actor.global_position).is_empty())
 	var cells := _seam_cells(e, l)
 	before[l.id] = _left(e, cells, l.ore)
 	var good := StringName(String((ValleyEarth.data()["yields"] as Dictionary)[String(EarthStrata.NAMES[l.ore])][0]))

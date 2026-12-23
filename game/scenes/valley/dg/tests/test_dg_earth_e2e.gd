@@ -405,15 +405,15 @@ func _play(lv: LivingValley) -> void:
 	var fwd := InputEventAction.new()
 	fwd.action = &"move_forward"
 	fwd.pressed = true
-	fwd.strength = 1.0
+	fwd.strength = 0.4                       # a walk: at a run a man clears a metre's pit a step deep without touching its floor
 	Input.parse_input_event(fwd)
 	var down := await _wait_until(func() -> bool: 
 		var b := lv.player_actor.global_position
-		return b.y < y_was - 0.15 and absf(b.x - dp.x) < 0.6 and absf(b.z - dp.y) < 0.6, 4.0)
+		return b.y < y_was - 0.15 and absf(b.x - dp.x) < 0.6 and absf(b.z - dp.y) < 0.6, 8.0)
 	var fup := InputEventAction.new()
 	fup.action = &"move_forward"
 	Input.parse_input_event(fup)
-	_ok("GROUND", "he walks down into it", down, "%.2f m" % (lv.player_actor.global_position.y - y_was))
+	_ok("GROUND", "he walks down into it", down, "%.2f m, %s off its middle" % [lv.player_actor.global_position.y - y_was, Vector2(lv.player_actor.global_position.x, lv.player_actor.global_position.z) - dp])
 
 	# LAW
 	await _stand(lv, at.x, at.y)
@@ -480,6 +480,20 @@ func _play(lv: LivingValley) -> void:
 	_ok("BLOCK", "block puts a clod down before him", h.spoil == spoil0 - 1, "%d -> %d %s" % [spoil0, h.spoil, str(h.target)])
 	await _tap(&"dig_tool")
 	_ok("TOOL", "and once more puts it away", h.held == &"")
+	# The line that says what the tool would bite goes with the tool; left standing it would hold the interact key back.
+	await _frames(12)
+	_ok("TOOL", "and its words leave the HUD", h._hint == "" and not (lv.hud.prompt_is_manual() and lv.hud.prompt_text() == h._shown and h._shown != ""), "'%s'" % lv.hud.prompt_text())
+	await _stand(lv, qp.x, qp.z + 1.2)
+	lv.player_actor.face_yaw = PI
+	lv.hud.show_prompt("Pick: stone")               # the fault: the line left behind
+	await _tap(&"interact")
+	var deaf := not land.card_open()
+	lv.hud.clear_prompt()
+	await _tap(&"interact")
+	_ok("TOOL", "and the interact key speaks to the foreman again (with the line left behind it is deaf)", deaf and land.card_open(), "deaf %s" % deaf)
+	if land.card_open():
+		land.card().dismiss()
+		await _frames(4)
 	print("  (info) %s" % str(e.stats))
 	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000, "%d us" % int(e.stats["swap_us_max"]))
 
