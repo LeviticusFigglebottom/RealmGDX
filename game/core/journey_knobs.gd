@@ -377,6 +377,31 @@ static func prologue_years(schema_config: Object) -> int:
 	return clampi(int(v), 0, 300)
 
 
+## A world whose rules say wars are frequent opens on one (cloud PR: "A dozen feuding lords" opened at peace in half its
+## worlds): history runs on, a month at a time and WAR_WAIT_MONTHS at most, until the realm of the first town is at war;
+## when it never is, until any two realms are. `ch` is the grown Chronicle. Returns the months waited.
+const WAR_WAIT_MONTHS := 36
+
+
+static func wait_for_war(ch: Object, schema_config: Object) -> int:
+	if ch == null or schema_config == null or not (String(schema_config.call(&"get_value", "politics.war_frequency")) in ["high", "constant"]):
+		return 0
+	var any := -1
+	for m in WAR_WAIT_MONTHS + 1:
+		var st: Array = ch.call(&"get_settlements")
+		var owner := int((st[0] as Dictionary).get("owner", 0)) if not st.is_empty() else 0
+		for r: Variant in ch.call(&"get_realms"):
+			if not (r is Dictionary) or int((r as Dictionary).get("wars", 0)) <= 0 or not bool((r as Dictionary).get("alive", false)):
+				continue
+			any = m
+			if int((r as Dictionary).get("id", 0)) == owner:
+				return m
+		if m == WAR_WAIT_MONTHS or (any == m and m >= WAR_WAIT_MONTHS / 2):
+			return m
+		ch.call(&"advance_days", 30)
+	return WAR_WAIT_MONTHS
+
+
 ## True when the realm's rules ask to watch history first (history.start_mode = watch): New Journey then shows the
 ## History page before the origin page.
 static func watches_history(schema_config: Object) -> bool:

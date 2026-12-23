@@ -250,9 +250,9 @@ static func normalize_season_index(s: Variant) -> int:
 		_: return 0
 
 
-static func season_name_for_day(day_idx: int) -> String:
+static func season_name_for_day(day_idx: int, days_per: int = DAYS_PER_SEASON) -> String:
 	var d_year := posmod(day_idx, DAYS_PER_YEAR)
-	var s_idx := (d_year / season_days) % 4
+	var s_idx := (d_year / maxi(1, days_per)) % 4
 	return SEASONS[s_idx]
 
 

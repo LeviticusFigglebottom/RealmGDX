@@ -916,7 +916,16 @@ func _grow_world_if_needed() -> Dictionary:
 		return {"ok": true, "error": ""}
 	spawn_picker.reset_slots()
 	_experience_applied = ""
-	return start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+	return _grow_prologue()
+
+
+## The history before the player, then, in a world of frequent wars, on until one has begun (JourneyKnobs.wait_for_war).
+func _grow_prologue() -> Dictionary:
+	var res := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+	if bool(res.get("ok", false)) and JourneyKnobsT.wait_for_war(watch_mode.ch, schema_config) > 0:
+		res["year"] = int(watch_mode.ch.get_year())
+		res["state_hash"] = String(watch_mode.ch.state_hash())
+	return res
 
 
 # --- "Rule a Realm": three realms of this world (CrownPicker) ---------------------
@@ -3011,7 +3020,7 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 			or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 		if needs_boot:
 			spawn_picker.reset_slots()
-			var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
+			var booted := _grow_prologue()
 			if not bool(booted.get("ok", false)):
 				_advanced_body.add_child(_label("The realm's history could not be prepared: %s" % String(booted.get("error", "")), &"", true))
 				return
