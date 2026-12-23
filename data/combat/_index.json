@@ -32,6 +32,7 @@
     "feedback.json": "hit-stop, knockback, sound and camera tags; the P3 visibility ledger for combat variables",
     "view_framing.json": "first person: how far the hands and the weapon are set back at the far end of the setting camera.fp_weapon_distance (ViewModel)",
     "impact_feel.json": "P3 combat-feel: hit-stop by weight, camera kick/shake/FOV punch, knockback, riposte and stagger, impact VFX by material, layered audio, target-bar words (CombatImpactFeel)",
+    "place.json": "the place in a fight: edges, lava, fire, deep water and set traps, for whoever is pushed into them (PlaceDanger)",
     "encounter_tuning.json": "P3 fight design: the first bandit fight, Ser Aldric's sparring and the barrow occupants tuned as data (EncounterTuning)",
     "perks.json": "32 perks (8 families x 25/50/75/100), each changes a verb",
     "loadouts.json": "who carries what: role x wealth x arms level (planner-side)",

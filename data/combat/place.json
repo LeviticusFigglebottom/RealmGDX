@@ -1,0 +1,79 @@
+{
+  "schema": "realm-combat-place/1",
+  "doc": "The place counts in a fight (PlaceDanger): an edge, open lava, a fire on the floor, deep water, a set trap that lets something fall. Metres and seconds; every `share` is a part of the struck one's own whole health. Whoever is driven off gets what the place deals under the name of the one who drove him.",
+  "read": {
+    "step_m": 0.25,
+    "run_m": 0.75,
+    "edge_m": 1.5,
+    "deep_m": 1.1,
+    "below_m": 3.0,
+    "doc": "The ground is read along the way in steps of step_m. It is an edge where it falls edge_m or more within run_m; it is deep where the water stands deep_m over the bed. From the foot of an edge it is read on below_m, for the slope under it."
+  },
+  "push": {
+    "reach_m": 0.8,
+    "slide_m": 0.45,
+    "big_m": 2.4,
+    "again_s": 6.0,
+    "doc": "What a shove, a heavy blow or a riposte carries: a danger that begins within reach_m of his feet, on the line of the blow, takes him. One taller than big_m, a chief and a dungeon's master are only shaken by it, again_s apart at the soonest."
+  },
+  "kinds": {
+    "edge": {"per_m": 0.17, "least": 0.2, "reel_s": 1.2, "dtype": "crush"},
+    "lava": {"share": 0.7, "reel_s": 1.4, "dtype": "heat"},
+    "fire": {"share": 0.12, "reel_s": 1.1, "dtype": "heat"},
+    "water": {"share": 0.2, "armour": 0.7, "reel_s": 3.0, "dtype": "crush"},
+    "load": {"share": 0.5, "near": 0.3, "r": 1.3, "reel_s": 1.6, "dtype": "crush", "traps": ["falling_stone", "rockfall", "tripwire", "fire_vent"]}
+  },
+  "strong": {
+    "share": 0.08,
+    "reel_s": 0.7,
+    "doc": "What any of it is worth against one who is only shaken. It never takes his last breath: he has to be beaten."
+  },
+  "fall": {
+    "lie_s": 1.1,
+    "climb_s": 1.1,
+    "doc": "He lies below for lie_s and is climb_s on the way up again, to where he went over."
+  },
+  "drive": {
+    "reach_m": 1.1,
+    "from_m": 1.1,
+    "windup_s": 0.95,
+    "knock_mps": 10.0,
+    "damage": 0.35,
+    "again_s": 7.0,
+    "press_m": 2.5,
+    "look_s": 0.5,
+    "least_m": 1.0,
+    "wits": ["goblinkin", "outlaw_band", "cult", "barrow_lord", "troll", "trickster_fey", "horse_folk"],
+    "doc": "A foe with wits who has the hero between himself and a danger within reach_m puts his weight behind a shove: wound up for windup_s, a guard does not stop it, a step aside or a roll does. Those who wait come round to the side from which he can be driven, when a danger lies within press_m of him. One of them at a time, again_s apart; none smaller than least_m."
+  },
+  "hero": {
+    "per_m": 0.13,
+    "least": 0.12,
+    "most": 0.9,
+    "for_s": 3.0,
+    "stuck_s": 8.0,
+    "doc": "A fall he was driven to. A fall he chose costs what it always did. Under ground, at the foot of an edge with no way on, he is up again after stuck_s."
+  },
+  "nature": {
+    "edge": ["haunting", "sky_raptor", "swarm", "lure_light", "elemental", "wyvern", "great_wyrm"],
+    "lava": ["haunting", "sky_raptor", "swarm", "lure_light", "elemental", "drake", "great_wyrm"],
+    "fire": ["haunting", "elemental", "drake", "great_wyrm"],
+    "water": ["haunting", "sky_raptor", "swarm", "lure_light", "elemental", "water_ambusher", "deep_lurker", "water_fey", "wild_guardian"],
+    "doc": "Whom a danger does not touch: what flies, what has no body, what lives in it."
+  },
+  "words": {
+    "drive_edge": "%s means to put you over the edge.",
+    "drive_lava": "%s means to put you in the fire below.",
+    "drive_fire": "%s means to put you in the flames.",
+    "drive_water": "%s means to put you in the deep water.",
+    "drive_load": "%s means to put you under it.",
+    "edge": "%s goes over the edge.",
+    "lava": "%s goes into the molten rock.",
+    "fire": "%s staggers into the fire.",
+    "water": "%s goes under.",
+    "load": "%s treads the plate, and it comes down.",
+    "strong": "%s sways, and stands.",
+    "hero_edge": "You go over the edge and strike the ground below.",
+    "stuck": "You find holds in the stone and haul yourself back up."
+  }
+}
