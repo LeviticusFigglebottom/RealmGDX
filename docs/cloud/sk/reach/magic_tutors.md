@@ -36,12 +36,48 @@ The war's sergeant and one meeting of The Crown stood 0.7 m from the smith's rac
 won E: the lead could be neither taken nor refused, and no later story came, the guilds' among them. The yard's anchor in
 `data/stories/stories.json` stands now where the stories' own lane has put it since (40.5, 21.5).
 
+Half an hour spent (a spell written, Rot learned) moved the sky and not the Chronicle: `ValleyLawLife.pass_minutes` counted
+from the last whole hour each time. The watch and the town could stand hours behind the light. It takes the one way time is
+passed now (`ValleyOrientation.pass_minutes`), as another lane had already written it.
+
 The second theme (`data/themes/prehistoric/magic/walked.json`) lacked the words of the tutor and the tomes, and those of
 the river's ice, the bars and the marks too. It has them all; `test_sk_magic_words` compares the two files.
 
 ## Proof
 
-PROOF
+Linux, headless, Godot 4.8-beta5, each `godot --headless --path game --script res://tests/<name>.gd`:
+
+| Test | Result | What it plays |
+| --- | --- | --- |
+| `sk/test_sk_magic_tutor` | 19 of 19 | from New Journey: the table's card, the lesson, prices and refusals, the favour, a grave's tome, reading, quick save and load, the second teacher, the guilds' story to its book, and a tome bought, put on a quick key, read, laid down, taken up and sold at the market |
+| `sk/test_sk_pace` | 4 of 4 | the pace knobs, by the road a journey takes (no valley is built) |
+| `sk/test_sk_magic_words` | 3 of 3 | the second theme has every word, with the same places to fill |
+
+Helps, not played: practice, coin and the six herbs are given; the tutor's regard is set; the barrow's dead are struck down
+from the test; the hours and weeks are waited out with the clock. Walking is the test's own step along the ground, cards and
+the pack are pressed by their buttons.
+
+Planted faults, each tried and taken back. `SK_MAGIC_FAULT` takes a rule out of `data/magic/walked.json`:
+
+| Fault | Red |
+| --- | --- |
+| `schools.cold.at="table"` | MT0, MT1 |
+| `tutor.refuse_below=-1000` | MT2a |
+| the old `pass_minutes` | MT2c (0 minutes of 120) |
+| `schools.cold.minutes=5` | MT2b |
+| `tutor.favour.gives=0`; `schools.earth.regard` taken out | MT3, MT6; MT3 |
+| no tomes in `sources.json` | MT4a, MT4b, MT9a |
+| `tomes.tome_earth.level=0` | MT5a |
+| the pack without the body behind it (`gear_host`) | MT5a, MT5b, MT9c |
+| a stall that pays nothing | MT5c, MT9d |
+| `tutor.people` the other way round | MT7 |
+| `tomes.tome_mantle` taken out; its `level=9` | MT8; MT8b |
+| `tomes.tome_sigil.level=9` | MT9b |
+| `SK_PACE_FAULT=1` | SP2, SP4 |
+
+Not proved: a tome out of a deep chest or a barrow by a fight of the player's own (the tables and the drop are, the fight is
+not); a lesson with the watch after him (the rule is, no crime is played); the second theme on the screen; the look of
+anything (no graphics card here).
 
 ## Photo list (PC)
 
