@@ -201,3 +201,24 @@ func _run() -> void:
 		"a village of 16 workhouses keeps them all (its cap is 8), three temples as three; only the gibbet has no keeper", "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
 	dk["own_people"] = false
 	_gate("TM21p", TownModel.plan_town(seed, dk).size() <= 8, "planted: without the rule the same village stops at its cap")
+	# ---- the workhouses' trades take no place under the cap from the shop fronts (an arena, a bathhouse, a theatre)
+	var past: Array = (TownCatalog.top()["past_cap_kinds"] as Array).duplicate()
+	var ct := {"sid": "ct", "entity": 0, "name": "Fullhouse", "tier": "city", "wealth": 2, "culture": "", "family": "", "trades": ["grain", "trade"],
+		"facts": {}, "own_people": true, "buildings": []}
+	for kid_p: String in past:
+		(ct["buildings"] as Array).append({"id": "w_" + kid_p, "type": String((TownCatalog.kind(kid_p)["types"] as Array)[0]), "pos": Vector3.ZERO, "district": "", "role": "work"})
+	for i_h in 40:
+		(ct["buildings"] as Array).append({"id": "home%d" % i_h, "type": "cottage", "pos": Vector3(float(i_h) * 9.0, 0, 50), "district": "", "role": "home"})
+	var fun := [0, 0]
+	var trades_kept := true
+	for with_rule: int in 2:
+		TownCatalog.top()["past_cap_kinds"] = past if with_rule == 1 else []
+		for e3 in range(1, 31):
+			ct["entity"] = e3
+			var kinds_c := TownModel.plan_town(seed, ct).map(func(b_x: Dictionary) -> String: return String(b_x["kind"]))
+			for f_k: String in ["arena", "bathhouse", "theatre"]:
+				fun[with_rule] += int(kinds_c.has(f_k))
+			trades_kept = trades_kept and (with_rule == 0 or past.all(func(k: String) -> bool: return kinds_c.has(k)))
+	TownCatalog.top()["past_cap_kinds"] = past
+	_gate("TM22", trades_kept and fun[1] >= fun[0] + 10, "a city with every workhouse keeps their trades and does not lose its arena, bathhouse and theatre for them; planted: without the rule it does",
+		"arena, bathhouse, theatre in 30 cities: %d with the rule, %d without, of 90" % [fun[1], fun[0]])

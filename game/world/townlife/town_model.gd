@@ -43,6 +43,9 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 		out.append(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)))
 		have[kid] = true
 	var bs: Array = town.get("buildings", []) as Array
+	if bool(town.get("own_people", false)):      # the workhouses' trades come with their houses (_keep_the_rest), past the cap
+		var past: Array = top.get("past_cap_kinds", []) as Array
+		allowed = allowed.filter(func(k: String) -> bool: return not (k in past))
 	if allowed.size() > cap - out.size():
 		allowed = _by_lot(seed, town, allowed)
 	# Three passes, so a building goes to the kind it was built for: first each kind at a building of its first-named
