@@ -71,7 +71,7 @@ func _books(w: Dictionary) -> Dictionary:
 			out.chests += int(it.base_id in TOMES)
 		var g := GearMaker.make(data, "grave_goods", ctx)
 		if g != null:
-			g.craft_key = "g%d" % who
+			g.craft_key = who + 1
 			out.graves += int(ItemSources.real_thing(g, data, "barrow_hoard", ctx).base_id in TOMES)
 	return out
 
