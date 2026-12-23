@@ -211,3 +211,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 09:59 UTC: new session started (4 cores, 15 GB); the toolchain is building. GT3 goes on with what its last session left open: the nine memory rounds of 062155_worldgen and the core list of 064306_motion (33 of 387 done). 095739_netflask and 095741_brace are GT4's by the split; if GT4 has not taken them when the toolchain stands here, GT3 does.
 - 2026-12-23 10:09 UTC: GT3 takes 1223_100128_creatures and 1223_100209_creatures (0957391), first of all; then the memory rounds of 062155_worldgen, then 064306_motion's core.
 - 2026-12-23 10:10 UTC: GT3 takes 1223_100935_worldgen (7c1422a0, test_region_lands first) and 1223_100944_worldgen (f3d5b9bd).
+- 2026-12-23 10:28 UTC: GT3 takes 1223_102741_motion (68115b1e, 22 suites, then the core list); 064306's core stops at 33 rows, superseded by it. 102653_warden3 is GT4's and 102725_one-batch2 GT7's by the split.

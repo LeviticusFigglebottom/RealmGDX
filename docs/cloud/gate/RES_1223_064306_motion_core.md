@@ -1,4 +1,5 @@
 # Result 1223_064306_motion_core (part, 07:26 UTC, by GT3; 33 of 387)
+- **Superseded by 1223_102741_motion (68115b1e): the core list goes on there, on the newer commit. The 33 rows below stand for 382f325d.**
 - branch: claude/prod-motion-swim @ 382f325d, the core list; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB |
