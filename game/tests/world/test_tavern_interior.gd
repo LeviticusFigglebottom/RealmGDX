@@ -8,7 +8,9 @@ extends SceneTree
 ##    in_tavern): door on the hall's own door hook, stand points outside and inside with room for the hero, a clear
 ##    straight walk between them, out_dir and yaw_out pointing out of the door;
 ## 3. the stair: standing room up its ramp, and the loft floor holds a standing hero under the roof;
-## 4. the hearth, the bar and the lanterns are lights the hall carries.
+## 4. the hearth, the bar and the lanterns are lights the hall carries;
+## 5. a closed inn: from four places in the taproom and one in the loft no sight line above the level finds the sky.
+##    `-- scan` runs the same look over the cottages and the other built kinds and prints what it finds.
 
 const CAP_R := 0.28
 const CAP_H := 1.625
@@ -155,6 +157,15 @@ func _run() -> void:
 	# 4. lights
 	var pf: Dictionary = _hall(int(site["seed"]))
 	_ok((pf["lights"] as Array).size() >= 5, "the hall carries %d lights (hearth, bar, three lanterns, loft)" % (pf["lights"] as Array).size())
+	# 5. no sky from within (a strip of it stood over the stair, between the wall and the floor above)
+	var vol: VoxelVolume = pf["vol"]
+	var hgy := int(pf["gy"])
+	var out_at := 0
+	for eye: Vector3 in [Vector3(0.0, 1.6, 0.5), Vector3(-3.0, 1.6, -2.0), Vector3(-4.0, 1.6, 3.5), Vector3(2.0, 1.6, 2.5), Vector3(1.0, 5.4, 0.0)]:
+		out_at += sky_lines(vol, hgy, eye)
+	_ok(out_at == 0, "no sky is seen from inside the closed hall (%d sight lines out)" % out_at)
+	if OS.get_cmdline_user_args().has("scan"):
+		_scan()
 	_ok((pf["top"] as Vector3).is_finite(), "its chimney smokes from %s" % str(pf["top"]))
 	_finish(vw)
 
@@ -167,6 +178,43 @@ func _hall(sd: int) -> Dictionary:
 	if _hall_pf.is_empty():
 		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd)
 	return _hall_pf
+
+
+## Sight lines from `eye` (metres from the site's centre, above its floor), 3 to 60 degrees up, that leave the volume and meet nothing.
+static func sky_lines(vol: VoxelVolume, gy: int, eye: Vector3) -> int:
+	var sz := vol.get_size()
+	var from := Vector3(float(sz.x / 2) + eye.x * 16.0, float(gy) + eye.y * 16.0, float(sz.z / 2) + eye.z * 16.0)
+	var n := 0
+	for a in 240:
+		for e in range(3, 61, 2):
+			var up := deg_to_rad(float(e))
+			var yaw := TAU * float(a) / 240.0
+			var d := Vector3(cos(yaw) * cos(up), sin(up), sin(yaw) * cos(up)) * 0.5
+			var p := from
+			while true:
+				p += d
+				var c := Vector3i(p.floor())
+				if c.x < 0 or c.y < 0 or c.z < 0 or c.x >= sz.x or c.y >= sz.y or c.z >= sz.z:
+					n += 1
+					break
+				if vol.get_voxel(c.x, c.y, c.z) != 0:
+					break
+	return n
+
+
+func _scan() -> void:
+	var craft := VoxelCraftT.new()
+	var kinds: Array[StringName] = [&"cottage", &"cottage", &"cottage", &"cottage", &"cottage", &"cottage"]
+	kinds.append_array(M4StructureBuilder.ALL_TYPES)
+	kinds.append_array(M5StructureBuilder.ALL_TYPES)
+	for i in kinds.size():
+		var sd := 21 + i if i < 6 else 7
+		var g := craft.grow_structure(String(kinds[i]), sd)
+		var gv: VoxelVolume = g.get("vol")
+		if gv == null:
+			print("SCAN %s %d: no volume" % [kinds[i], sd])
+			continue
+		print("SCAN %s %d: %d lines out, keys %s" % [kinds[i], sd, sky_lines(gv, int(g.get("gy", 0)), Vector3(0.0, 1.6, 0.0)), g.keys()])
 
 
 func _finish(vw: Node) -> void:

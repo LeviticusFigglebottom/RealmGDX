@@ -2570,6 +2570,9 @@ func _tavern_hall(sd: int) -> Dictionary:
 	# Ground windows: two front, two each side, one back (lattice panes, glowing warm).
 	for w: Array in [[0, -64], [0, -40], [0, 28], [0, 52], [1, -44], [1, 20], [2, -44], [2, 20], [3, 40]]:
 		_tavern_window(p, int(w[0]), int(w[1]), 18, 40)
+	# ---- the wall plate under the upper floor, on all four walls: without it the sky stood in a strip over the stair
+	for wp: Array in [[-96, -72, 95, -69], [-96, 68, 95, 71], [-96, -68, -93, 67], [92, -68, 95, 67]]:
+		p.fill(p.one(&"oak", 1), int(wp[0]), 52, int(wp[1]), int(wp[2]), 55, int(wp[3]))
 	# ---- ceiling joists and the upper floor (jettied 6 voxels over the front)
 	for x in range(-88, 92, 16):
 		p.box(&"oak", x, 52, -68, x + 2, 55, 77)
