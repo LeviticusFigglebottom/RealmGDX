@@ -1,0 +1,5 @@
+# Request 1223_051932_dungeons
+- lane: dungeons
+- branch: claude/prod-bow-probe
+- commit: 49da8971d99158fd026406310993f551ae42e381
+- suites: ROW 5 (lantern_lit). Four processes side by side, one per group of kinds K in [barrow,beast_nest,catacomb,cave,crypt,cult_shrine] [delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern] [insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout] [sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren], each: godot --headless --path game --script res://world/dungeons/db/tools/run_db_bots.gd -- --mode=full --kinds=K --sizes=hold,den,delve --skills=steady --setting=lantern_lit --seeds=21,22 ; then, if time is left, the same with --sizes=hold --skills=expert . Import once first (new classes). Not a pass or fail run: a table is wanted. Put every BOT_ROW json line into docs/cloud/gate/rows/<this request's name>.jsonl (all lines, nothing left out) and into RES only the BOT_SUMMARY and BOT_FAULT lines and any SCRIPT ERROR. A part that needs longer than 100 minutes: stop it and hand in the rows it has; first line of RES says final when nothing more comes.
