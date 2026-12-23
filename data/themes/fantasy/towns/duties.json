@@ -17,6 +17,8 @@
    "title": "{house}", "body": "{keeper} clears the bench before the loom. The warp is up, and the dye pots stand along the wall."},
   {"id": "wheel", "kinds": ["potter", "general_shop"], "station": "wheel",
    "row": "Throw a pot", "hint": "A lump of {keeper}'s clay, and the kiln when it is fired.",
-   "title": "{house}", "body": "{keeper} wipes the wheel down and sets a bucket of water by it. The kiln ticks as it cools."}
+   "title": "{house}", "body": "{keeper} wipes the wheel down and sets a bucket of water by it. The kiln ticks as it cools."},
+  {"id": "ferry", "kinds": ["wharf", "inn", "tavern", "general_shop"], "opens": "ferry", "home_prop": "ferry_landing",
+   "row": "Ask for the boat back over the water", "hint": "{keeper} knows when the ferryman puts out."}
  ]
 }

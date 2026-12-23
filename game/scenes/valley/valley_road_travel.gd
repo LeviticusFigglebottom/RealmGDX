@@ -1564,6 +1564,12 @@ func _ferry_town(home: int) -> int:
 	return best
 
 
+## The settlement on the ferry's far shore (0: no crossing).
+func ferry_far_town() -> int:
+	var ends := _ferry_ends()
+	return int((_session().valley_map.hamlets[ends[1]] as Dictionary)["settlement_id"]) if ends[0] >= 0 and ends[1] >= 0 else 0
+
+
 ## Whether the crossing runs now for the slot: {open, why, fare, hours, dest_idx, dest}.
 func ferry_status(slot: int) -> Dictionary:
 	var s := _session()

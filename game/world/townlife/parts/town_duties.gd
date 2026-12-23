@@ -6,7 +6,7 @@ extends RefCounted
 ## row on that house's card, and the row opens the same station card the valley's own forge, kitchen and bench open
 ## (ValleyCraftStations): stock, prices, the buyer's purse and what was sold are by settlement in StationCraft already.
 ## Any lane may add a row and ask `at`: only `id` and `kinds` are needed. `station` (with row, hint, title, body) puts a craft
-## station's row on the house's card; `home_prop` names the home valley's grounded prop for a duty without a station.
+## station's row on the house's card; `opens`: "ferry" puts the boat's there, at the ferry's far town; `home_prop` names the home valley's grounded prop for a duty without a station.
 ## Nothing is saved here.
 
 const PART := "duty"
@@ -66,6 +66,12 @@ static func _in_valley(biz: Dictionary) -> bool:
 	return String(biz["sid"]).begins_with(TownLife.VALLEY_SID)
 
 
+## The home valley's ferry lands at this town, so the boat back is asked for here (nothing stood on the far shore to ask).
+static func _ferry_lands(lv: Node, biz: Dictionary) -> bool:
+	var far := ValleyRoadTravel.of(lv).ferry_far_town()
+	return far != 0 and String(biz["sid"]) == "s%d" % far
+
+
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
 	var t := tl as TownLife
 	if _in_valley(biz) or t.banned(st) or not t.is_open_now(lv, biz):
@@ -73,7 +79,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	var out: Array = []
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
-		if not r.has("station"):      # a duty only looked up (`at`, `house_of`): its lane has a card of its own
+		if not r.has("station") and not (String(r.get("opens", "")) == "ferry" and _ferry_lands(lv, biz)):      # only looked up: its lane has a card of its own
 			continue
 		if String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
 			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r["row"]), v), "enabled": true, "hint": TownModel.fill(String(r["hint"]), v)})
@@ -82,6 +88,9 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var r := row_of(id.get_slice(":", 1))
+	if String(r.get("opens", "")) == "ferry" and _ferry_lands(lv, biz):
+		(tl as TownLife).put_down()
+		return {"ok": bool(ValleyRoadTravel.of(lv).open_ferry(int(lv.get(&"local_slot"))).get("ok", false)), "text": ""}
 	if not r.has("station") or _in_valley(biz):
 		return {"ok": false, "text": ""}
 	var v := (tl as TownLife).vars_of(lv, biz)
