@@ -1,5 +1,7 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-23 00:10 UTC: new session started** (carries on from the magic Handoff; INBOX 19:10 ET: magic onto `claude/cloud-z-nextfix` as `claude/cloud-sk-magic-next`).
+
 ## Handoff, magic (2026-12-22 22:05 UTC; read this first)
 
 **READY: `claude/cloud-sk-magic-all` @ `088f86b096aa71f0d3bb2bcbf1dba6ab4b1696d3`** (base: `cloud-z-step34` 42ccc890 + `cloud-sk-all` d187dcf9, so it
