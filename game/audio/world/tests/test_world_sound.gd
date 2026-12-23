@@ -92,6 +92,12 @@ func _run() -> void:
 	_check(f.roof == 0.0 and f.walls == 0.0 and f.place == SoundFacts.OPEN, "under a tree one is outside: %s" % f.row())
 	for tree: StaticBody3D in crowns:
 		tree.name = "Barn"
+		tree.set_meta(SoundFacts.NO_ROOM, true)
+	for k in 5:
+		f.read(host, 0.2)
+	_check(f.roof == 0.0 and f.walls == 0.0, "nor under one whose name was lost: %s" % f.row())
+	for tree: StaticBody3D in crowns:
+		tree.remove_meta(SoundFacts.NO_ROOM)
 	for k in 5:
 		f.read(host, 0.2)
 	_check(f.roof > 0.9 and f.walls > 0.0, "planted: a roof that is no crown closes the sky: %s" % f.row())

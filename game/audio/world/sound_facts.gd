@@ -12,6 +12,7 @@ const RAY_M := 14.0
 const NEAR_FIRE_M := 40.0
 const HUNTED_M := 45.0               # a beast's lair with something alive in it, this near: the birds know
 const CROWNS := "Flora_"               # bodies of trees and shrubs (VoxelOverworld and RegionPager name them so): leaves to the ear, no roof, no wall
+const NO_ROOM := &"no_room"             # the same said by a mark on the body (RegionPager's trees and its unseen walls)
 const TOWN_EDGE_M := 40.0             # a settlement is heard this far outside its radius
 
 var slot := 0
@@ -163,7 +164,7 @@ func _cast(actor: Node3D) -> void:
 
 
 static func _is_crown(body: Variant) -> bool:
-	return body is Node and String((body as Node).name).begins_with(CROWNS)
+	return body is Node and ((body as Node).has_meta(NO_ROOM) or String((body as Node).name).begins_with(CROWNS))
 
 
 func _measure() -> void:

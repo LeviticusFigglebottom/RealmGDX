@@ -5,7 +5,7 @@ extends SceneTree
 ##   REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/heard_session.gd -- scen=night [out=DIR] [seed=11]
 ##   rec=1: the mixer's own output of the whole run goes to heard_<scen>.wav, with the second each scene begins in
 ##   heard_<scen>_scenes.json (world_recorder.gd of the mix lane; effects on Master run before its mute)
-##   seed=1 with scen=siege (it begins as "A Land at War"); REALM_REGION=1 with scen=biomes (the open country)
+##   seed=3 with scen=siege (it begins as "A Land at War"); REALM_REGION=1 with scen=biomes (the open country)
 ##   scen: day night weather forge inn barrow vault ride fight siege biomes cost beds menu housefire
 ##
 ## Headless hides sound that a player hears. What this driver does about each (nothing of it is reported as silence):
@@ -310,15 +310,28 @@ func _siege() -> void:
 	_clock(9.0)
 	var sg := ValleySiege.of(v)
 	await _at(_green(), 1.0)
-	var laid: Dictionary = sg.force()
-	for day in 30:                                     # the world lives on until an enemy's host is about
-		if bool(laid.get("ok", false)):
+	var laid := {"ok": false}
+	for day in 60:                                     # as test_walked_siege_journey: till a town is besieged that he can reach
+		for st: Variant in v.session.chronicle.call(&"get_settlements"):
+			var id := int((st as Dictionary).id)
+			if not bool((st as Dictionary).get("besieged", false)):
+				continue
+			var trip: Dictionary = v.session.plan_settlement_travel(v.local_slot, id, "trot")
+			if bool(trip.get("ok", false)) and int(trip.get("travel_days", 99)) <= 2:
+				v.session.submit_sim_command(v.local_slot, &"travel_settlement", {"to_settlement_id": id, "gait": "trot", "advance_chronicle": true})
+				await p.frames(3)
+			for _i in 10:
+				sg.tick(0.25)
+				await process_frame
+			if sg.is_besieged():
+				laid = {"ok": true, "day": day, "town": v.session.settlement_name(id)}
+				break
+		if bool(laid["ok"]):
 			break
 		for _h in 24:
 			(v.living_clock as LivingClock).advance_minutes(60)
 			(v.living_clock as LivingClock).flush_jobs()
 			await process_frame
-		laid = sg.force()
 	_clock(9.0)
 	print("HEARD siege force: %s" % str(laid))
 	g.mark("siege", "it begins, on the green")
