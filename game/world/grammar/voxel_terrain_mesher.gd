@@ -46,12 +46,12 @@ const STRATA: Array[String] = ["#94826a", "#8c7a64", "#7c6a54", "#857460", "#807
 const EARTH: Array[String] = ["#7a5533", "#6b4a2b", "#5c3f24"]
 const WET_STRATA: Array[String] = ["#3c3a35", "#32302c", "#393731", "#2b2a26", "#2f3428"]
 
-static var _top := PackedColorArray()
-static var _strata := PackedColorArray()
-static var _earth := PackedColorArray()
-static var _kind := PackedFloat32Array()
-static var _class := PackedByteArray()      # 0 turf, 1 earth, 2 rock, 3 wet rock
-static var _wet := PackedColorArray()
+static var _top := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _strata := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _earth := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _kind := PackedFloat32Array()      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _class := PackedByteArray()      # 0 turf, 1 earth, 2 rock, 3 wet rock      # op_lint: static ok, filled on the main thread before a world's first tile
+static var _wet := PackedColorArray()      # op_lint: static ok, filled on the main thread before a world's first tile
 
 
 static func ensure_tables() -> void:
@@ -69,19 +69,18 @@ static func ensure_tables() -> void:
 			top[m * 4 + s] = Color(String(ramp[s])).srgb_to_linear() * Color(TONE, TONE, TONE, 1.0)
 		var k := KIND_GRASS
 		var c := 0
-		match m:
-			F.Mat.DIRT, F.Mat.RUT, F.Mat.SOIL, F.Mat.YARD, F.Mat.SAND, F.Mat.SILT:
-				k = KIND_SOIL
-				c = 1
-			F.Mat.MUD:
-				k = KIND_MUD
-				c = 1
-			F.Mat.COBBLE, F.Mat.COBBLE_Z, F.Mat.KERB, F.Mat.FLAG, F.Mat.GRAVEL, F.Mat.ROCK, F.Mat.SCREE:
-				k = KIND_STONE
-				c = 2
-			F.Mat.WET:
-				k = KIND_STONE
-				c = 3
+		if m == F.Mat.DIRT or m == F.Mat.RUT or m == F.Mat.SOIL or m == F.Mat.YARD or m == F.Mat.SAND or m == F.Mat.SILT:
+			k = KIND_SOIL
+			c = 1
+		elif m == F.Mat.MUD:
+			k = KIND_MUD
+			c = 1
+		elif m == F.Mat.COBBLE or m == F.Mat.COBBLE_Z or m == F.Mat.KERB or m == F.Mat.FLAG or m == F.Mat.GRAVEL or m == F.Mat.ROCK or m == F.Mat.SCREE:
+			k = KIND_STONE
+			c = 2
+		elif m == F.Mat.WET:
+			k = KIND_STONE
+			c = 3
 		kind[m] = k
 		cls[m] = c
 	var st := PackedColorArray()
@@ -162,8 +161,8 @@ class _Buf:
 static func _padded_heights(field: F, t: int) -> PackedInt32Array:
 	const T := F.TILE
 	const W := T + 2
-	var gi0 := (t % F.TILES) * T
-	var gj0 := (t / F.TILES) * T
+	var gi0 := posmod(t, F.TILES) * T
+	var gj0 := int(t / float(F.TILES)) * T
 	var hh := PackedInt32Array()
 	hh.resize(W * W)
 	var own_h: PackedInt32Array = field.tiles_h[t]
@@ -186,7 +185,7 @@ static func _padded_heights(field: F, t: int) -> PackedInt32Array:
 static func road_grade_flags(field: F, t: int) -> PackedByteArray:
 	const T := F.TILE
 	const W := T + 2
-	var sm: PackedByteArray = _road_grade(field, (t % F.TILES) * T, (t / F.TILES) * T, _padded_heights(field, t))[0]
+	var sm: PackedByteArray = _road_grade(field, posmod(t, F.TILES) * T, int(t / float(F.TILES)) * T, _padded_heights(field, t))[0]
 	var out := PackedByteArray()
 	out.resize(T * T)
 	for j in T:
@@ -199,8 +198,8 @@ static func road_grade_flags(field: F, t: int) -> PackedByteArray:
 static func build_tile(field: F, t: int) -> Array:
 	const T := F.TILE
 	const W := T + 2
-	var ti := t % F.TILES
-	var tj := t / F.TILES
+	var ti := posmod(t, F.TILES)
+	var tj := int(t / float(F.TILES))
 	var gi0 := ti * T
 	var gj0 := tj * T
 	var hh := _padded_heights(field, t)
@@ -214,6 +213,11 @@ static func build_tile(field: F, t: int) -> Array:
 	var grade := _road_grade(field, gi0, gj0, hh)
 	var sm: PackedByteArray = grade[0]
 	var ch: PackedFloat32Array = grade[1]
+	# Grass over the lip (region pages only: RegionPageField.lip; Belorgard's field has none and meshes as before).
+	var lp := PackedFloat64Array()
+	var lip_v: Variant = field.get(&"lip")
+	if lip_v is PackedFloat64Array and (lip_v as PackedFloat64Array).size() == 5:
+		lp = lip_v
 
 	# ---- top faces: key = height, material byte, corner AO.
 	var keys := PackedInt64Array()
@@ -303,11 +307,13 @@ static func build_tile(field: F, t: int) -> Array:
 			var run_n := 0
 			var run_cls := 0
 			var run_mb := 0
+			var run_dr := 1
 			for b in T + 1:
 				var c := 0
 				var nh := 0
 				var cls := 0
 				var mb := 0
+				var dr := 1
 				var has := false
 				if b < T:
 					var i := b if along_x else a
@@ -319,8 +325,10 @@ static func build_tile(field: F, t: int) -> Array:
 						has = true
 						mb = int(own_m[j * T + i])
 						cls = _class[mb >> 2]
-				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or (cls == 0 and mb != run_mb)):
-					_emit_riser(buf, dir, a, run_start, b, run_c, run_n, run_cls, run_mb, x_org, z_org)
+						if cls == 0 and not lp.is_empty():
+							dr = lip_drape(lp, x_org + (float(i) + 0.5) * cs, z_org + (float(j) + 0.5) * cs)
+				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or ((cls == 0 or (not lp.is_empty() and (cls == 1 or (cls == 2 and c - nh <= 4)))) and (mb != run_mb or dr != run_dr))):
+					_emit_riser(buf, dir, a, run_start, b, run_c, run_n, run_cls, run_mb, x_org, z_org, run_dr, not lp.is_empty())
 					run_start = -1
 				if has and run_start < 0:
 					run_start = b
@@ -328,21 +336,47 @@ static func build_tile(field: F, t: int) -> Array:
 					run_n = nh
 					run_cls = cls
 					run_mb = mb
+					run_dr = dr
 	return buf.arrays()
 
 
-static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, nh: int, cls: int, mb: int, x_org: float, z_org: float) -> void:
+## How many 0.25 m cells of turf hang over a turf step's lip at (x, z), the riser's upper cell (region pages only;
+## `lp` is RegionPageField.lip: near, far, noise scale, share, seed). 1 is Belorgard's lip, one voxel of grass over a
+## course of earth: on a 0.5 m terrace that is the long dark band along every contour. Away from Belorgard's border,
+## eased in from `near` to `far` m, patches of a few metres let the grass hang down 2 cells (a 0.5 m step all turf)
+## or 3 (a tuft over a taller one). The kernel's `lip_drape` (gdx/src/region/region_kernel.cpp) is this, bit for bit.
+static func lip_drape(lp: PackedFloat64Array, x: float, z: float) -> int:
+	var bdx := maxf(absf(x) - 256.0, 0.0)
+	var bdz := maxf(absf(z) - 256.0, 0.0)
+	var tf := F._sstep(lp[0], lp[1], sqrt(bdx * bdx + bdz * bdz))
+	if tf <= 0.0:
+		return 1
+	var n := ValleyLandscapeBuilder._vnoise(x * lp[2] + 3.1, z * lp[2] - 8.3, int(lp[4]))
+	if n < lp[3] * tf * 0.35:
+		return 3
+	if n < lp[3] * tf:
+		return 2
+	return 1
+
+
+static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, nh: int, cls: int, mb: int, x_org: float, z_org: float, drape := 1, land := false) -> void:
 	var cs := F.CELL
 	var top_col := _top[mb]
+	# Region pages (`land`): a step of one or two cells in turf or soil (one in bare rock) is the ground itself bending (kind + 0.25, the
+	# shader rounds it), in the colour of its own top, not a dark lip over earth: every contour was a row of dark teeth.
+	var soft := land and (c - nh <= 2 if cls <= 1 else cls == 2 and c - nh <= 4)
 	var y_hi := c
 	var first := true
 	while y_hi > nh:
 		var y_lo := nh
 		var col: Color
 		var kind := KIND_SOIL
-		if cls == 0 and first:
-			# Turf edge: one voxel of darker grass at the lip.
-			y_lo = maxi(nh, c - 1)
+		if soft:
+			col = top_col
+			kind = _kind[mb >> 2] + 0.25
+		elif cls == 0 and first:
+			# Turf edge: one voxel of darker grass at the lip (`drape` voxels on a region page, `lip_drape`).
+			y_lo = maxi(nh, c - drape)
 			col = Color(top_col.r * 0.74, top_col.g * 0.74, top_col.b * 0.74, 1.0)
 			kind = KIND_GRASS
 		elif cls == 3:
@@ -361,10 +395,12 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 			var band2 := int(floor(float(y_hi - 1) / 2.0))
 			y_lo = maxi(nh, band2 * 2)
 			col = _earth[posmod(band2, _earth.size())]
+		var um := mb if land and (soft or (cls == 0 and first)) else 0
 		first = false
 		var lo_col := col
 		if y_lo == nh:
-			lo_col = Color(col.r * 0.70, col.g * 0.70, col.b * 0.70, 1.0)   # contact shade at the foot
+			var foot := 0.88 if soft else 0.70                              # contact shade at the foot
+			lo_col = Color(col.r * foot, col.g * foot, col.b * foot, 1.0)
 		var yt := float(y_hi) * cs
 		var yb := float(y_lo) * cs
 		match dir:
@@ -372,22 +408,22 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 				var x := x_org + float(a) * cs
 				var za := z_org + float(b0) * cs
 				var zb := z_org + float(b1) * cs
-				buf.quad(Vector3(x, yt, za), Vector3(x, yt, zb), Vector3(x, yb, zb), Vector3(x, yb, za), Vector3.LEFT, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(x, yt, za), Vector3(x, yt, zb), Vector3(x, yb, zb), Vector3(x, yb, za), Vector3.LEFT, col, col, lo_col, lo_col, kind, false, um)
 			1:
 				var x2 := x_org + float(a + 1) * cs
 				var za2 := z_org + float(b0) * cs
 				var zb2 := z_org + float(b1) * cs
-				buf.quad(Vector3(x2, yt, zb2), Vector3(x2, yt, za2), Vector3(x2, yb, za2), Vector3(x2, yb, zb2), Vector3.RIGHT, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(x2, yt, zb2), Vector3(x2, yt, za2), Vector3(x2, yb, za2), Vector3(x2, yb, zb2), Vector3.RIGHT, col, col, lo_col, lo_col, kind, false, um)
 			2:
 				var z := z_org + float(a) * cs
 				var xa := x_org + float(b0) * cs
 				var xb := x_org + float(b1) * cs
-				buf.quad(Vector3(xb, yt, z), Vector3(xa, yt, z), Vector3(xa, yb, z), Vector3(xb, yb, z), Vector3.FORWARD, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(xb, yt, z), Vector3(xa, yt, z), Vector3(xa, yb, z), Vector3(xb, yb, z), Vector3.FORWARD, col, col, lo_col, lo_col, kind, false, um)
 			3:
 				var z2 := z_org + float(a + 1) * cs
 				var xa2 := x_org + float(b0) * cs
 				var xb2 := x_org + float(b1) * cs
-				buf.quad(Vector3(xa2, yt, z2), Vector3(xb2, yt, z2), Vector3(xb2, yb, z2), Vector3(xa2, yb, z2), Vector3.BACK, col, col, lo_col, lo_col, kind, false)
+				buf.quad(Vector3(xa2, yt, z2), Vector3(xb2, yt, z2), Vector3(xb2, yb, z2), Vector3(xa2, yb, z2), Vector3.BACK, col, col, lo_col, lo_col, kind, false, um)
 		y_hi = y_lo
 
 

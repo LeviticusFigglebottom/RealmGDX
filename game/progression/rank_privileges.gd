@@ -10,6 +10,7 @@ const DATA_PATH := "progression/rank_privileges.json"
 
 static var _data: Dictionary = {}
 static var _schema_defaults: Dictionary = {}
+static var _defaults_lock := Mutex.new()      # workers may ask first
 
 
 static func data() -> Dictionary:
@@ -120,6 +121,13 @@ static func lines_for(ledger: FactionLedger, slot: int, faction_id: String) -> A
 # ------------------------------------------------------------------ live knobs
 
 static func _schema_default(key: String) -> Variant:
+	_defaults_lock.lock()
+	var got: Variant = _schema_default_locked(key)
+	_defaults_lock.unlock()
+	return got
+
+
+static func _schema_default_locked(key: String) -> Variant:
 	if _schema_defaults.is_empty():
 		var sch: Variant = DataRoot.load_json("config/schema.json")
 		if sch is Dictionary and (sch as Dictionary).get("knobs") is Array:
@@ -132,11 +140,11 @@ static func _schema_default(key: String) -> Variant:
 ## A knob's live value for `session` (anything with a `game_session` whose `config_overrides` holds the New Journey
 ## overrides): the override when set, else the schema default, else `fallback`.
 static func knob(session: Object, key: String, fallback: Variant) -> Variant:
-	if session != null:
+	if is_instance_valid(session):
 		var gs: Variant = session.get(&"game_session")
 		if gs is Object and (gs as Object).get(&"config_overrides") is Dictionary:
 			var ov: Dictionary = (gs as Object).get(&"config_overrides")
 			if ov.has(key):
 				return ov[key]
 	var d: Variant = _schema_default(key)
-	return fallback if d == null else d
+	return fallback if typeof(d) == TYPE_NIL else d

@@ -35,6 +35,7 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
 const PLACE_TITLE := "The Sunken Vault"
 const PLACE_LINE := "Beneath the drowned stair"
+const PAUSE_LINE := "Your journey is kept from the hour you set out. What you find here is kept when you are home."
 
 ## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
 signal return_to_menu_requested
@@ -127,6 +128,9 @@ var _teardown_done := false
 ## toggle and the quick-view keys are developer tools (`--dev-shortcuts`).
 var vault_player_mode := false
 var vault_player_hud: PlayerHudT = null
+## The launcher's travel config; with `vault_road` (VaultJourney.pack_for) his own purse and pack came down with him.
+var session_config := {}
+var vault_journey: VaultJourney = null
 var vault_pause: ValleyPauseMenu = null
 var vault_prefs: ClientPrefsStore = null
 var vault_binder: InputBinder = null
@@ -189,6 +193,8 @@ func _ready() -> void:
 	_vault_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 	if vault_player_mode:
 		_mount_player_hud()
+		if session_config.get("vault_road") is Dictionary:
+			vault_journey = VaultJourney.mount(self, session_config["vault_road"], vault_hud_ctx.get("ledger") as ItemLedger, local_slot)
 
 
 ## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
@@ -253,11 +259,17 @@ func _mount_player_hud() -> void:
 		if recapture and _walking and DisplayServer.get_name() != "headless":
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
-	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PLACE_LINE, true)
+	host.on_back_taken = _panel_takes_back
+	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
 	set_view(&"entrance")
 	_mount_hero.call_deferred()
+
+
+## The altar, the traps, the Warden and the alcove shut on the back key before the pause menu opens.
+func _panel_takes_back() -> bool:
+	return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
 
 
 ## The player's hero at the entrance: their created body (CreatorJourney.slot_desc_or, the slot the launcher
@@ -821,7 +833,7 @@ static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_ke
 static func _write_volume(path: String, key: String, raw_size: int, packed: PackedByteArray, anchors: Variant) -> void:
 	var hdr_buf := RealmRng.canonical_json({"key": key, "size": raw_size, "anchors": anchors}).to_utf8_buffer()
 	var w := FileAccess.open(path, FileAccess.WRITE)
-	if w != null:
+	if is_instance_valid(w):
 		w.store_32(hdr_buf.size())
 		w.store_buffer(hdr_buf)
 		w.store_64(packed.size())
@@ -839,7 +851,7 @@ static func _read_volume(path: String, want_key: String, builder: DungeonBuilder
 	if not FileAccess.file_exists(path):
 		return false
 	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null or f.get_length() <= 16:
+	if not is_instance_valid(f) or f.get_length() <= 16:
 		return false
 	var hdr_len := int(f.get_32())
 	if hdr_len <= 0 or hdr_len >= 4 * 1024 * 1024:
@@ -933,12 +945,16 @@ func _generator_key() -> String:
 static func _generator_key_for(cfg: DungeonSceneConfig) -> String:
 	# P1 perf: the scripts do not change while the game runs; their text is read once (about 100 ms of file reads).
 	var size_key := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
+	_gen_key_lock.lock()              # the prefetch asks on a worker
 	if not _gen_key_memo.has(size_key):
 		_gen_key_memo[size_key] = _generator_key_read(cfg)
-	return String(_gen_key_memo[size_key])
+	var k := String(_gen_key_memo[size_key])
+	_gen_key_lock.unlock()
+	return k
 
 
 static var _gen_key_memo := {}
+static var _gen_key_lock := Mutex.new()
 
 
 static func _generator_key_read(cfg: DungeonSceneConfig) -> String:

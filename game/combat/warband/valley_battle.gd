@@ -314,8 +314,8 @@ func open_battle(slot: int, m: Dictionary) -> Dictionary:
 
 ## A local fight with no Chronicle host on one side (a siege's assault on the walls, ValleySiege): the same field,
 ## soldiers, rows, rout and deeds as an instanced battle, but nothing is held or sent through OP_P_BATTLE; when it
-## closes `d.on_close` (outcome, lost, battle) is called and the caller writes the consequence. d: {names [a, b],
-## leaders [a, b], n [a, b], realms [a, b], why, center (Vector3, optional), dir (optional), on_close (Callable)}.
+## closes `d.on_battle_over` (outcome, lost, battle) is called and the caller writes the consequence. d: {names [a, b],
+## leaders [a, b], n [a, b], realms [a, b], why, center (Vector3, optional), dir (optional), on_battle_over (Callable)}.
 ## Side "a" is the player's side.
 func open_local(slot: int, d: Dictionary) -> Dictionary:
 	if is_active():
@@ -337,7 +337,7 @@ func open_local(slot: int, d: Dictionary) -> Dictionary:
 		"n": [int(n[0]), int(n[1])], "center": center, "dir": dir, "t0": sim_time, "realm_names": [String(names[0]), String(names[1])],
 		"leaders": d.get("leaders", ["", ""]), "routed": "", "closed": false, "player_kills": 0, "band_kills": 0, "soldier_kills": 0,
 		"deeds": [], "levy": [], "ch_id": (_session().chronicle as Object).get_instance_id() if _session().chronicle != null else 0,
-		"tick0": int(_session().chronicle.call(&"get_tick")) if _session().chronicle != null else 0, "on_close": d.get("on_close", Callable()),
+		"tick0": int(_session().chronicle.call(&"get_tick")) if _session().chronicle != null else 0, "on_battle_over": d.get("on_battle_over", Callable()),
 		"rout_at": [rout_loss_for(slot, 0), rout_loss_for(slot, 1)], "dress_b": enemy_dress_of(_session(), slot)}
 	soldiers.clear()
 	_slot_of_row.clear()
@@ -748,7 +748,7 @@ func _close_local(outcome: int, lost: Array) -> Dictionary:
 				enc._release_tokens(sid)
 				f["aggro"] = false
 				f["state"] = "idle"
-	var cb: Callable = b.get("on_close", Callable())
+	var cb: Callable = b.get("on_battle_over", Callable())
 	var text := ""
 	if cb.is_valid():
 		text = String(cb.call(outcome, lost.duplicate(), b))

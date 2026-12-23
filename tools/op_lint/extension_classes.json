@@ -1,0 +1,5990 @@
+{
+ "classes": [
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "preset_path",
+       "type": "String"
+      },
+      {
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "name": "schema_path",
+       "type": "String"
+      }
+     ],
+     "name": "create",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "preset_path",
+       "type": "String"
+      },
+      {
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "name": "schema_path",
+       "type": "String"
+      },
+      {
+       "name": "sets",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "create_with",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_error",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_rule_report",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "n",
+       "type": "int"
+      }
+     ],
+     "name": "set_threads",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "path",
+       "type": "String"
+      }
+     ],
+     "name": "save_snapshot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "path",
+       "type": "String"
+      },
+      {
+       "name": "schema_path",
+       "type": "String"
+      }
+     ],
+     "name": "load_snapshot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "days",
+       "type": "int"
+      }
+     ],
+     "name": "advance_days",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "years",
+       "type": "int"
+      }
+     ],
+     "name": "run_years",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "tick",
+       "type": "int"
+      }
+     ],
+     "name": "run_to_tick",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_tick",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_year",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_date",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "state_hash",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "hash_line",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_realms",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_settlements",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_provinces",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "limit",
+       "type": "int"
+      }
+     ],
+     "name": "get_notables",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_parties",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "event_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "index",
+       "type": "int"
+      },
+      {
+       "name": "min_importance",
+       "type": "float"
+      },
+      {
+       "name": "major_only",
+       "type": "bool"
+      }
+     ],
+     "name": "events_since",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "why",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "why_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "worldline",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_summary",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "view",
+     "return_value": {
+      "type": "ChronicleView"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "animal_id",
+       "type": "int"
+      }
+     ],
+     "name": "animal",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "place_id",
+       "type": "int"
+      }
+     ],
+     "name": "animals_at",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "animals_in_settlement",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "animal_id",
+       "type": "int"
+      },
+      {
+       "name": "head_index",
+       "type": "int"
+      }
+     ],
+     "name": "animal_head_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_settlement_prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_active_caravans",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "party_id",
+       "type": "int"
+      }
+     ],
+     "name": "party",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "vpos",
+       "type": "Vector2i"
+      },
+      {
+       "name": "radius_vox",
+       "type": "int"
+      }
+     ],
+     "name": "parties_near",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_active_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_all_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "situation_id",
+       "type": "int"
+      }
+     ],
+     "name": "situation",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "person_id",
+       "type": "int"
+      },
+      {
+       "name": "tick",
+       "type": "int"
+      }
+     ],
+     "name": "schedule_of",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "deed",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "submit_deed",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "map_size",
+     "return_value": {
+      "type": "Vector2i"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "world_size_vox",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "cell_vox",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "mode",
+       "type": "int"
+      }
+     ],
+     "name": "render_map",
+     "return_value": {
+      "type": "Image"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "biome_raster",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "province_raster",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "map_layers",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x_vox",
+       "type": "int"
+      },
+      {
+       "name": "z_vox",
+       "type": "int"
+      }
+     ],
+     "name": "cell_at",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "target",
+       "type": "int"
+      },
+      {
+       "name": "trait",
+       "type": "int"
+      },
+      {
+       "name": "delta",
+       "type": "int"
+      }
+     ],
+     "name": "nudge",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "intensity",
+       "type": "int"
+      },
+      {
+       "name": "delay_hours",
+       "type": "int"
+      }
+     ],
+     "name": "debug_ignite",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_site_descriptor",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_site_descriptor_json",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_site_plan_json",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "adopt_person",
+       "type": "int"
+      }
+     ],
+     "name": "player_join",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "player_leave",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "op",
+       "type": "int"
+      },
+      {
+       "name": "args",
+       "type": "PackedInt64Array"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "province_id",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "set_focus_province",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "factor",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "request_compression",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "players",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "region_provinces",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "compression_factor",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "kind",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_directive",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "kind",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "directive_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_directives",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "faction_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_realm_policy",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "directive_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "directive_kinds",
+     "return_value": {
+      "type": "PackedStringArray"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "our_army",
+       "type": "int"
+      },
+      {
+       "name": "enemy_army",
+       "type": "int"
+      },
+      {
+       "name": "phase_outcome",
+       "type": "int"
+      },
+      {
+       "name": "counts",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_battle",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "battle_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "kind",
+       "type": "String"
+      }
+     ],
+     "name": "get_sites",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_poi_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "war_targets",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "paid_cp",
+       "type": "int"
+      },
+      {
+       "name": "outcome",
+       "type": "int"
+      },
+      {
+       "name": "settlement_id",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_tax",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "tax_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "realm_id",
+       "type": "int"
+      },
+      {
+       "name": "person_id",
+       "type": "int"
+      }
+     ],
+     "name": "realm_standing",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "slot",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "target_id",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      },
+      {
+       "name": "client_seq",
+       "type": "int"
+      }
+     ],
+     "name": "submit_plot",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "target_id",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      }
+     ],
+     "name": "plot_check",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      }
+     ],
+     "name": "plot_state",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "actor_id",
+       "type": "int"
+      },
+      {
+       "name": "action",
+       "type": "int"
+      },
+      {
+       "name": "amount_cp",
+       "type": "int"
+      }
+     ],
+     "name": "plot_targets",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "since_index",
+       "type": "int"
+      }
+     ],
+     "name": "plot_rejections",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "plot_actions",
+     "return_value": {
+      "type": "PackedStringArray"
+     }
+    }
+   ],
+   "name": "Chronicle",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "animal_id",
+       "type": "int"
+      }
+     ],
+     "name": "animal",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "place_id",
+       "type": "int"
+      }
+     ],
+     "name": "animals_at",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "animals_in_settlement",
+     "return_value": {
+      "type": "PackedInt64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "animal_id",
+       "type": "int"
+      },
+      {
+       "name": "head_index",
+       "type": "int"
+      }
+     ],
+     "name": "animal_head_seed",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_settlement_prices",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_active_caravans",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "party_id",
+       "type": "int"
+      }
+     ],
+     "name": "party",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "vpos",
+       "type": "Vector2i"
+      },
+      {
+       "name": "radius_vox",
+       "type": "int"
+      }
+     ],
+     "name": "parties_near",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_active_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_all_situations",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "situation_id",
+       "type": "int"
+      }
+     ],
+     "name": "situation",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "person_id",
+       "type": "int"
+      },
+      {
+       "name": "tick",
+       "type": "int"
+      }
+     ],
+     "name": "schedule_of",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "why",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "why_events",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "event_id",
+       "type": "int"
+      }
+     ],
+     "name": "worldline",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "site_descriptor",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_site_descriptor",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "settlement_id",
+       "type": "int"
+      }
+     ],
+     "name": "get_site_descriptor_json",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "kind",
+       "type": "String"
+      }
+     ],
+     "name": "get_sites",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_poi_events",
+     "return_value": {
+      "type": "Array"
+     }
+    }
+   ],
+   "name": "ChronicleView",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "names",
+       "type": "Array"
+      },
+      {
+       "name": "rest",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "bind",
+       "type": "Dictionary"
+      },
+      {
+       "name": "leg_k",
+       "type": "float"
+      }
+     ],
+     "name": "set_figure",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "pose",
+       "type": "Dictionary"
+      },
+      {
+       "name": "far",
+       "type": "bool"
+      },
+      {
+       "name": "step_room",
+       "type": "float"
+      }
+     ],
+     "name": "pose",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "how",
+       "type": "Vector3"
+      },
+      {
+       "name": "right",
+       "type": "Vector3"
+      },
+      {
+       "name": "left",
+       "type": "Vector3"
+      }
+     ],
+     "name": "walk_legs",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "w",
+       "type": "float"
+      },
+      {
+       "name": "feet",
+       "type": "Vector3"
+      },
+      {
+       "name": "max_sink",
+       "type": "float"
+      },
+      {
+       "name": "step",
+       "type": "Vector3"
+      }
+     ],
+     "name": "plant_feet",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "secs",
+       "type": "float"
+      }
+     ],
+     "name": "glide",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "nodes",
+       "type": "Array"
+      },
+      {
+       "name": "parents",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "body",
+       "type": "Object"
+      },
+      {
+       "name": "head",
+       "type": "int"
+      }
+     ],
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "skeleton",
+       "type": "RID"
+      }
+     ],
+     "name": "set_skeleton",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cloth",
+       "type": "FigureCloth"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      }
+     ],
+     "name": "set_cloth",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "pairs",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "gone",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "set_parts",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "sways",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "set_sways",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bones",
+       "type": "Array"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      }
+     ],
+     "name": "set_face",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "mark",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "keep",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "kept",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "world",
+       "type": "Transform3D"
+      },
+      {
+       "name": "in_tree",
+       "type": "bool"
+      },
+      {
+       "name": "dt",
+       "type": "float"
+      },
+      {
+       "name": "f",
+       "type": "float"
+      },
+      {
+       "name": "near",
+       "type": "bool"
+      },
+      {
+       "name": "secs",
+       "type": "float"
+      }
+     ],
+     "name": "sync",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      }
+     ],
+     "name": "drawn",
+     "return_value": {
+      "type": "Transform3D"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      }
+     ],
+     "name": "last_set",
+     "return_value": {
+      "type": "Transform3D"
+     }
+    }
+   ],
+   "name": "FigureBones",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "measures",
+       "type": "PackedFloat32Array"
+      },
+      {
+       "name": "legs",
+       "type": "PackedVector3Array"
+      }
+     ],
+     "name": "set_shape",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "reset",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "skeleton",
+       "type": "RID"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      },
+      {
+       "name": "hips",
+       "type": "Transform3D"
+      },
+      {
+       "name": "legs",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "drag",
+       "type": "Vector3"
+      },
+      {
+       "name": "dt",
+       "type": "float"
+      }
+     ],
+     "name": "step",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "panels",
+     "return_value": {
+      "type": "Array"
+     }
+    }
+   ],
+   "name": "FigureCloth",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "colors",
+       "type": "PackedColorArray"
+      },
+      {
+       "name": "counts",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "surfaces",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "set_materials",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "joints",
+       "type": "PackedVector3Array"
+      }
+     ],
+     "name": "set_joints",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "scales",
+       "type": "PackedFloat32Array"
+      }
+     ],
+     "name": "set_scales",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "ops",
+       "type": "PackedFloat32Array"
+      },
+      {
+       "name": "cells_per_unit",
+       "type": "int"
+      }
+     ],
+     "name": "sculpt",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bones",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "factor",
+       "type": "int"
+      },
+      {
+       "name": "folded",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "skinned",
+       "type": "bool"
+      }
+     ],
+     "name": "bake",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "times",
+       "type": "int"
+      }
+     ],
+     "name": "set_relax",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "name": "set_round",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "rows",
+       "type": "PackedFloat32Array"
+      }
+     ],
+     "name": "set_sways",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      },
+      {
+       "name": "first",
+       "type": "int"
+      },
+      {
+       "name": "waist",
+       "type": "float"
+      },
+      {
+       "name": "ring",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      }
+     ],
+     "name": "set_skirt",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "ops",
+       "type": "PackedFloat32Array"
+      }
+     ],
+     "name": "add",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      },
+      {
+       "name": "points",
+       "type": "PackedVector2Array"
+      },
+      {
+       "name": "own",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "front",
+     "return_value": {
+      "type": "PackedFloat32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      }
+     ],
+     "name": "bone_box",
+     "return_value": {
+      "type": "AABB"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      },
+      {
+       "name": "points",
+       "type": "PackedVector3Array"
+      }
+     ],
+     "name": "surface_at",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      },
+      {
+       "name": "eye",
+       "type": "Transform3D"
+      },
+      {
+       "name": "step",
+       "type": "float"
+      },
+      {
+       "name": "cols",
+       "type": "int"
+      },
+      {
+       "name": "rows",
+       "type": "int"
+      },
+      {
+       "name": "deep",
+       "type": "float"
+      }
+     ],
+     "name": "look",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "bone",
+       "type": "int"
+      }
+     ],
+     "name": "cell_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "digest",
+     "return_value": {
+      "type": "int"
+     }
+    }
+   ],
+   "name": "FigureSculptor",
+   "properties": []
+  },
+  {
+   "constants": [
+    {
+     "name": "KIND_VOXEL"
+    },
+    {
+     "name": "KIND_FLUID"
+    },
+    {
+     "name": "BUILD_MESH"
+    },
+    {
+     "name": "BUILD_COLLISION"
+    },
+    {
+     "name": "BUILD_LIQUID"
+    },
+    {
+     "name": "BUILD_GAS"
+    },
+    {
+     "name": "BUILD_ALL"
+    }
+   ],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "sim",
+       "type": "MatterSim"
+      },
+      {
+       "name": "kind",
+       "type": "int"
+      },
+      {
+       "name": "max_chunks",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "focus_points",
+       "type": "PackedVector3Array"
+      }
+     ],
+     "name": "take_chunks",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "sim",
+       "type": "MatterSim"
+      },
+      {
+       "name": "kind",
+       "type": "int"
+      }
+     ],
+     "name": "pending",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "sim",
+       "type": "MatterSim"
+      },
+      {
+       "name": "voxel_chunks",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "fluid_chunks",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "default_value": "",
+       "name": "offset",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "flags",
+       "type": "int"
+      }
+     ],
+     "name": "build",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "n",
+       "type": "int"
+      }
+     ],
+     "name": "set_threads",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_last_timing",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "name": "set_commit_on_workers",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "name": "set_incremental",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "invalidate_cache",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "MatterRemesher",
+   "properties": []
+  },
+  {
+   "constants": [
+    {
+     "name": "PHASE_SOLID"
+    },
+    {
+     "name": "PHASE_POWDER"
+    },
+    {
+     "name": "PHASE_LIQUID"
+    },
+    {
+     "name": "PHASE_GAS"
+    },
+    {
+     "name": "FIELD_TEMPERATURE"
+    },
+    {
+     "name": "FIELD_CHARGE"
+    },
+    {
+     "name": "FIELD_SOAK"
+    },
+    {
+     "name": "FIELD_INTEGRITY"
+    },
+    {
+     "name": "FIELD_ACTIVITY"
+    }
+   ],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "size",
+       "type": "Vector3i"
+      },
+      {
+       "name": "voxel_size",
+       "type": "float"
+      }
+     ],
+     "name": "create",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_size",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "celsius",
+       "type": "float"
+      }
+     ],
+     "name": "set_ambient",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_ambient",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "definition",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "define_material",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "link_materials",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "name",
+       "type": "String"
+      }
+     ],
+     "name": "get_material_id",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "get_material_name",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_material_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "get_material",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "palette_ids",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "set_hot_shades",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "palette_to_material",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "import_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "chunk",
+       "type": "int"
+      }
+     ],
+     "name": "set_target",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "centre",
+       "type": "Vector3"
+      },
+      {
+       "name": "radius",
+       "type": "float"
+      },
+      {
+       "name": "material",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "replace_solids",
+       "type": "bool"
+      },
+      {
+       "default_value": "",
+       "name": "fixed",
+       "type": "bool"
+      }
+     ],
+     "name": "paint",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "name": "material",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "fixed",
+       "type": "bool"
+      }
+     ],
+     "name": "paint_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cell",
+       "type": "Vector3i"
+      },
+      {
+       "name": "material",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "fixed",
+       "type": "bool"
+      }
+     ],
+     "name": "set_cell",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cell",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "get_cell",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "centre",
+       "type": "Vector3"
+      },
+      {
+       "name": "radius",
+       "type": "float"
+      },
+      {
+       "name": "degrees",
+       "type": "float"
+      }
+     ],
+     "name": "add_heat",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cell",
+       "type": "Vector3i"
+      },
+      {
+       "name": "celsius",
+       "type": "float"
+      }
+     ],
+     "name": "set_temperature",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "centre",
+       "type": "Vector3"
+      },
+      {
+       "name": "power",
+       "type": "float"
+      },
+      {
+       "name": "seconds",
+       "type": "float"
+      }
+     ],
+     "name": "discharge",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cell",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "get_temperature",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cell",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "get_charge",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "centre",
+       "type": "Vector3"
+      },
+      {
+       "name": "radius",
+       "type": "float"
+      }
+     ],
+     "name": "sample",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cell",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "probe",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "centre",
+       "type": "Vector3"
+      },
+      {
+       "name": "radius",
+       "type": "float"
+      }
+     ],
+     "name": "set_focus",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "hz",
+       "type": "float"
+      }
+     ],
+     "name": "set_step_rate",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "delta",
+       "type": "float"
+      }
+     ],
+     "name": "step",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "step_once",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_busy_bricks",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "delta",
+       "type": "float"
+      }
+     ],
+     "name": "start_step",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "finish_step",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "take_dirty_chunks",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "take_fluid_chunks",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "max_chunks",
+       "type": "int"
+      },
+      {
+       "name": "near",
+       "type": "Vector3"
+      }
+     ],
+     "name": "take_dirty_chunks_budget",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_dirty_chunk_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_chunk_grid",
+     "return_value": {
+      "type": "Vector2i"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "chunk",
+       "type": "int"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "build_liquid_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "chunk",
+       "type": "int"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "build_gas_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "chunk",
+       "type": "int"
+      },
+      {
+       "name": "field",
+       "type": "int"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "build_field_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_arcs",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "max",
+       "type": "int"
+      }
+     ],
+     "name": "get_lights",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "slot",
+       "type": "int"
+      }
+     ],
+     "name": "set_op_blame",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_op_blame",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "cell",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "get_blame",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "blame_histogram",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "stride",
+       "type": "int"
+      }
+     ],
+     "name": "count_box_phases",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from_slot",
+       "type": "int"
+      },
+      {
+       "name": "to_slot",
+       "type": "int"
+      }
+     ],
+     "name": "remap_blame",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "points",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "radius",
+       "type": "float"
+      }
+     ],
+     "name": "set_focus_points",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_focus_points",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    }
+   ],
+   "name": "MatterSim",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "builder",
+       "type": "String"
+      },
+      {
+       "name": "version",
+       "type": "int"
+      },
+      {
+       "name": "inputs",
+       "type": "PackedByteArray"
+      }
+     ],
+     "name": "make_key",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "dir",
+       "type": "String"
+      }
+     ],
+     "name": "set_dir",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "key",
+       "type": "String"
+      },
+      {
+       "name": "data",
+       "type": "PackedByteArray"
+      }
+     ],
+     "name": "put",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "key",
+       "type": "String"
+      }
+     ],
+     "name": "fetch",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "key",
+       "type": "String"
+      }
+     ],
+     "name": "has_key",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "clear",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "PrefabCache",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "Object",
+   "methods": [
+    {
+     "arguments": [],
+     "name": "cpu_info",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "no_throttle",
+       "type": "bool"
+      },
+      {
+       "name": "p_core_set",
+       "type": "bool"
+      }
+     ],
+     "name": "prefer_performance",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "pin_efficiency_cores",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "reset_thread",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "process_no_throttle",
+     "return_value": {
+      "type": "bool"
+     }
+    }
+   ],
+   "name": "RealmThreads",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "data",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "xs",
+       "type": "PackedFloat64Array"
+      },
+      {
+       "name": "zs",
+       "type": "PackedFloat64Array"
+      }
+     ],
+     "name": "heights",
+     "return_value": {
+      "type": "PackedFloat64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      }
+     ],
+     "name": "node_values",
+     "return_value": {
+      "type": "PackedFloat64Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      }
+     ],
+     "name": "height_at",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      }
+     ],
+     "name": "height_values",
+     "return_value": {
+      "type": "PackedFloat64Array"
+     }
+    }
+   ],
+   "name": "RegionDesignKernel",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "design",
+       "type": "RegionDesignKernel"
+      },
+      {
+       "name": "dg",
+       "type": "int"
+      },
+      {
+       "name": "dx0",
+       "type": "float"
+      },
+      {
+       "name": "dz0",
+       "type": "float"
+      },
+      {
+       "name": "i0",
+       "type": "int"
+      },
+      {
+       "name": "i1",
+       "type": "int"
+      },
+      {
+       "name": "j0",
+       "type": "int"
+      },
+      {
+       "name": "j1",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "step",
+       "type": "float"
+      }
+     ],
+     "name": "design_begin",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "ja",
+       "type": "int"
+      },
+      {
+       "name": "jb",
+       "type": "int"
+      }
+     ],
+     "name": "design_rows",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "design_end",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "abi",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "tiles_h",
+       "type": "Array"
+      },
+      {
+       "name": "ids",
+       "type": "PackedInt32Array"
+      },
+      {
+       "name": "apron",
+       "type": "int"
+      }
+     ],
+     "name": "find_bumps",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "params",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "ci0",
+       "type": "int"
+      },
+      {
+       "name": "cj0",
+       "type": "int"
+      },
+      {
+       "name": "nw",
+       "type": "int"
+      },
+      {
+       "name": "nh",
+       "type": "int"
+      }
+     ],
+     "name": "cells",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "ci0",
+       "type": "int"
+      },
+      {
+       "name": "cj0",
+       "type": "int"
+      },
+      {
+       "name": "nw",
+       "type": "int"
+      },
+      {
+       "name": "nh",
+       "type": "int"
+      },
+      {
+       "name": "pads",
+       "type": "PackedFloat64Array"
+      }
+     ],
+     "name": "cells_padded",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "field",
+       "type": "Dictionary"
+      },
+      {
+       "name": "tables",
+       "type": "Dictionary"
+      },
+      {
+       "name": "tiles",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "mesh_tiles",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "field",
+       "type": "Dictionary"
+      },
+      {
+       "name": "ni0",
+       "type": "int"
+      },
+      {
+       "name": "nj0",
+       "type": "int"
+      },
+      {
+       "name": "nw",
+       "type": "int"
+      },
+      {
+       "name": "nh",
+       "type": "int"
+      },
+      {
+       "name": "mul",
+       "type": "float"
+      }
+     ],
+     "name": "node_heights",
+     "return_value": {
+      "type": "PackedFloat32Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      },
+      {
+       "name": "s",
+       "type": "int"
+      }
+     ],
+     "name": "vnoise",
+     "return_value": {
+      "type": "float"
+     }
+    }
+   ],
+   "name": "RegionKernel",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "name": "biomes",
+       "type": "Array"
+      },
+      {
+       "name": "params",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "set_map",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "world",
+       "type": "VoxelWorld"
+      },
+      {
+       "name": "scenario",
+       "type": "RID"
+      },
+      {
+       "name": "space",
+       "type": "RID"
+      },
+      {
+       "name": "materials",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "height_voxels",
+       "type": "int"
+      },
+      {
+       "name": "radii",
+       "type": "Dictionary"
+      },
+      {
+       "name": "world_threads",
+       "type": "int"
+      },
+      {
+       "name": "lod_threads",
+       "type": "int"
+      }
+     ],
+     "name": "configure",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "key",
+       "type": "String"
+      },
+      {
+       "name": "value",
+       "type": "Variant"
+      }
+     ],
+     "name": "set_option",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "clear",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel_positions",
+       "type": "PackedVector3Array"
+      }
+     ],
+     "name": "set_focus_points",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "voxel_pos",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "voxel_vel",
+       "type": "Vector3"
+      }
+     ],
+     "name": "set_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "remove_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "upload_budget_usec",
+       "type": "int"
+      }
+     ],
+     "name": "update",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel_pos",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "radius_sections",
+       "type": "int"
+      }
+     ],
+     "name": "collision_ready",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel_pos",
+       "type": "Vector3"
+      },
+      {
+       "name": "voxel_dir",
+       "type": "Vector3"
+      },
+      {
+       "name": "max_voxels",
+       "type": "float"
+      },
+      {
+       "default_value": "",
+       "name": "radius_sections",
+       "type": "int"
+      }
+     ],
+     "name": "collision_reach",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "ground_height",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "biome_at",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "biome_index_at",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "name": "step",
+       "type": "int"
+      }
+     ],
+     "name": "biome_counts",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_settled",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_state",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "reset",
+       "type": "bool"
+      }
+     ],
+     "name": "get_metrics",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_last_frame_profile",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "check_seams",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "start_seam_audit",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "poll_seam_audit",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "map_hash",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "key",
+       "type": "String"
+      },
+      {
+       "name": "origin",
+       "type": "Vector3i"
+      },
+      {
+       "name": "size",
+       "type": "Vector3i"
+      },
+      {
+       "name": "u16_voxels",
+       "type": "PackedByteArray"
+      }
+     ],
+     "name": "place_prefab",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "key",
+       "type": "String"
+      },
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "origin",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "id_map",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "place_prefab_volume",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "prefab_count",
+     "return_value": {
+      "type": "int"
+     }
+    }
+   ],
+   "name": "TerrainStreamer",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "to",
+       "type": "Vector2i"
+      },
+      {
+       "name": "chunk",
+       "type": "int"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "reverse_winding",
+       "type": "bool"
+      },
+      {
+       "default_value": "",
+       "name": "make_shapes",
+       "type": "bool"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "start",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_done",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_progress",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "wait",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "take_results",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_timing",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    }
+   ],
+   "name": "VoxelCollisionJob",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      }
+     ],
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "levels",
+       "type": "PackedFloat32Array"
+      },
+      {
+       "name": "size",
+       "type": "Vector2i"
+      }
+     ],
+     "name": "set_water_levels",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "dt",
+       "type": "float"
+      },
+      {
+       "name": "rain",
+       "type": "float"
+      },
+      {
+       "name": "sun",
+       "type": "float"
+      },
+      {
+       "name": "wind",
+       "type": "float"
+      }
+     ],
+     "name": "step",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "soak_seconds",
+       "type": "float"
+      },
+      {
+       "name": "dry_shade_seconds",
+       "type": "float"
+      },
+      {
+       "name": "dry_sun_seconds",
+       "type": "float"
+      }
+     ],
+     "name": "set_rates",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel",
+       "type": "Vector3"
+      },
+      {
+       "name": "radius",
+       "type": "float"
+      },
+      {
+       "name": "amount",
+       "type": "float"
+      }
+     ],
+     "name": "add_wetness",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel",
+       "type": "Vector3"
+      }
+     ],
+     "name": "get_wetness",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_size",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_cell",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_texture",
+     "return_value": {
+      "type": "ImageTexture3D"
+     }
+    }
+   ],
+   "name": "VoxelConditions",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "levels",
+       "type": "PackedFloat32Array"
+      },
+      {
+       "name": "size",
+       "type": "Vector2i"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "max_run",
+       "type": "int"
+      }
+     ],
+     "name": "build_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    }
+   ],
+   "name": "VoxelLiquid",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "radius",
+       "type": "float"
+      },
+      {
+       "name": "height",
+       "type": "float"
+      },
+      {
+       "name": "step",
+       "type": "float"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      }
+     ],
+     "name": "configure",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "positions",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "velocities",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "dt",
+       "type": "float"
+      }
+     ],
+     "name": "move_batch",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "position",
+       "type": "Vector3"
+      }
+     ],
+     "name": "overlaps",
+     "return_value": {
+      "type": "bool"
+     }
+    }
+   ],
+   "name": "VoxelMover",
+   "properties": []
+  },
+  {
+   "constants": [
+    {
+     "name": "OPEN"
+    },
+    {
+     "name": "CLOSED"
+    },
+    {
+     "name": "LOCKED"
+    }
+   ],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "body",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "setup",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "ids",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "set_non_walkable_materials",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "offset",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "load_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "world",
+       "type": "VoxelWorld"
+      },
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "load_world",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "build",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "offset",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "update_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "world",
+       "type": "VoxelWorld"
+      },
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "update_world",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel",
+       "type": "Vector3i"
+      },
+      {
+       "name": "solid",
+       "type": "bool"
+      }
+     ],
+     "name": "set_solid",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel",
+       "type": "Vector3i"
+      },
+      {
+       "name": "nostand",
+       "type": "bool"
+      }
+     ],
+     "name": "set_nostand",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "add_no_stand_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "rebuild_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "state",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "key",
+       "type": "int"
+      }
+     ],
+     "name": "add_door",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "state",
+       "type": "int"
+      }
+     ],
+     "name": "set_door_state",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "get_door_state",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "remove_door",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "remove_doors_in_box",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "add_stair",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "remove_stair",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "bottom",
+       "type": "Vector3i"
+      },
+      {
+       "name": "top",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "add_ladder",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "remove_ladder",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "get_ladder",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3"
+      },
+      {
+       "name": "to",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "agent",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "find_path",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "PackedVector3Array"
+      },
+      {
+       "name": "to",
+       "type": "PackedVector3Array"
+      },
+      {
+       "default_value": "",
+       "name": "agent",
+       "type": "Dictionary"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "find_paths",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "is_stand",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "point",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "snap_r",
+       "type": "int"
+      }
+     ],
+     "name": "nearest_stand",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "agent",
+       "type": "Dictionary"
+      }
+     ],
+     "name": "flood",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "feet",
+       "type": "Vector3"
+      }
+     ],
+     "name": "capsule_clear",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_graph_hash",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "fault",
+       "type": "int"
+      }
+     ],
+     "name": "set_fault",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "VoxelNav",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "size",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "create",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_size",
+     "return_value": {
+      "type": "Vector3i"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "y",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      },
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "set_voxel",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "y",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "get_voxel",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "name": "to",
+       "type": "Vector3i"
+      },
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "fill_box",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      },
+      {
+       "name": "y_from",
+       "type": "int"
+      },
+      {
+       "name": "y_to",
+       "type": "int"
+      },
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "fill_column",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "get_column_top",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "color",
+       "type": "Color"
+      },
+      {
+       "name": "sway",
+       "type": "float"
+      },
+      {
+       "name": "glow",
+       "type": "bool"
+      }
+     ],
+     "name": "set_palette_entry",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "surface",
+       "type": "int"
+      }
+     ],
+     "name": "set_palette_surface",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_data",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "data",
+       "type": "PackedByteArray"
+      }
+     ],
+     "name": "set_data",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "centre",
+       "type": "Vector3"
+      },
+      {
+       "name": "radii",
+       "type": "Vector3"
+      },
+      {
+       "name": "ids",
+       "type": "PackedInt32Array"
+      },
+      {
+       "default_value": "",
+       "name": "roughness",
+       "type": "float"
+      },
+      {
+       "default_value": "",
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "only_air",
+       "type": "bool"
+      }
+     ],
+     "name": "fill_blob",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "a",
+       "type": "Vector3"
+      },
+      {
+       "name": "b",
+       "type": "Vector3"
+      },
+      {
+       "name": "radius_a",
+       "type": "float"
+      },
+      {
+       "name": "radius_b",
+       "type": "float"
+      },
+      {
+       "name": "ids",
+       "type": "PackedInt32Array"
+      },
+      {
+       "default_value": "",
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "only_air",
+       "type": "bool"
+      }
+     ],
+     "name": "fill_taper",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "base",
+       "type": "Vector3"
+      },
+      {
+       "name": "height",
+       "type": "float"
+      },
+      {
+       "name": "radius_base",
+       "type": "float"
+      },
+      {
+       "name": "radius_top",
+       "type": "float"
+      },
+      {
+       "name": "ids",
+       "type": "PackedInt32Array"
+      },
+      {
+       "default_value": "",
+       "name": "roughness",
+       "type": "float"
+      },
+      {
+       "default_value": "",
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "only_air",
+       "type": "bool"
+      }
+     ],
+     "name": "fill_cone",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "to",
+       "type": "Vector2i"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "build_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "to",
+       "type": "Vector2i"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "build_mesh_merged",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "all",
+       "type": "bool"
+      }
+     ],
+     "name": "set_merged_all_borders",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_merged_all_borders",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "n",
+       "type": "int"
+      }
+     ],
+     "name": "refuse_threads_after",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "from",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "to",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "bake_sky",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "to",
+       "type": "Vector2i"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "build_collision",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "size",
+       "type": "Vector2i"
+      },
+      {
+       "name": "water",
+       "type": "PackedFloat32Array"
+      },
+      {
+       "name": "water_size",
+       "type": "Vector2i"
+      }
+     ],
+     "name": "build_height_image",
+     "return_value": {
+      "type": "Image"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "chunk",
+       "type": "int"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "collision",
+       "type": "bool"
+      }
+     ],
+     "name": "build_chunks",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "y",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "hash3",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      },
+      {
+       "name": "seed",
+       "type": "int"
+      }
+     ],
+     "name": "value_noise",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "float"
+      },
+      {
+       "name": "z",
+       "type": "float"
+      },
+      {
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "octaves",
+       "type": "int"
+      }
+     ],
+     "name": "fbm",
+     "return_value": {
+      "type": "float"
+     }
+    }
+   ],
+   "name": "VoxelVolume",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "RefCounted",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "color",
+       "type": "Color"
+      },
+      {
+       "name": "sway",
+       "type": "float"
+      },
+      {
+       "name": "glow",
+       "type": "bool"
+      },
+      {
+       "name": "surface",
+       "type": "float"
+      }
+     ],
+     "name": "set_material",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "default_value": "",
+       "name": "dedupe",
+       "type": "bool"
+      }
+     ],
+     "name": "register_volume_palette",
+     "return_value": {
+      "type": "PackedInt32Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_material_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "set_mesh_params",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "origin",
+       "type": "Vector3i"
+      },
+      {
+       "default_value": "",
+       "name": "id_map",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "import_volume",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "bake_all_sky",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "build_all_meshes",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "section",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "build_section_mesh",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "section",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "build_section_collision",
+     "return_value": {
+      "type": "PackedVector3Array"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "type": "Vector2i"
+      },
+      {
+       "name": "to",
+       "type": "Vector2i"
+      }
+     ],
+     "name": "build_mesh_like_volume",
+     "return_value": {
+      "type": "ArrayMesh"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "chunk",
+       "type": "int"
+      },
+      {
+       "name": "scale",
+       "type": "float"
+      },
+      {
+       "name": "offset",
+       "type": "Vector3"
+      }
+     ],
+     "name": "compare_with_volume",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "name": "set_legacy_collision_winding",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "y",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "get_voxel",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "y",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      },
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "set_voxel",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "budget_usec",
+       "type": "int"
+      }
+     ],
+     "name": "process_sky",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "sky_pending",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "save_deltas",
+     "return_value": {
+      "type": "PackedByteArray"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "data",
+       "type": "PackedByteArray"
+      }
+     ],
+     "name": "load_deltas",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "height_voxels",
+       "type": "int"
+      },
+      {
+       "name": "mesh_radius",
+       "type": "int"
+      },
+      {
+       "name": "collision_radius",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "threads",
+       "type": "int"
+      }
+     ],
+     "name": "configure_streaming",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "seed",
+       "type": "int"
+      },
+      {
+       "name": "base",
+       "type": "float"
+      },
+      {
+       "name": "amp",
+       "type": "float"
+      },
+      {
+       "name": "period",
+       "type": "float"
+      },
+      {
+       "name": "materials",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "set_terrain_heightfield",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "rate",
+       "type": "float"
+      },
+      {
+       "name": "wall_material",
+       "type": "int"
+      },
+      {
+       "name": "glow_material",
+       "type": "int"
+      }
+     ],
+     "name": "set_terrain_structures",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel_pos",
+       "type": "Vector3"
+      }
+     ],
+     "name": "set_focus",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "voxel_pos",
+       "type": "Vector3"
+      }
+     ],
+     "name": "set_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "int"
+      }
+     ],
+     "name": "remove_actor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "voxel_positions",
+       "type": "PackedVector3Array"
+      }
+     ],
+     "name": "set_focus_points",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_focus_count",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "origin",
+       "type": "Vector3i"
+      },
+      {
+       "name": "size",
+       "type": "Vector3i"
+      }
+     ],
+     "name": "extract_volume",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "volume",
+       "type": "VoxelVolume"
+      },
+      {
+       "name": "origin",
+       "type": "Vector3i"
+      },
+      {
+       "name": "ids",
+       "type": "PackedInt32Array"
+      }
+     ],
+     "name": "write_back_volume",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "x",
+       "type": "int"
+      },
+      {
+       "name": "z",
+       "type": "int"
+      }
+     ],
+     "name": "get_column_top",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "update",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "budget_usec",
+       "type": "int"
+      },
+      {
+       "default_value": "",
+       "name": "max_items",
+       "type": "int"
+      }
+     ],
+     "name": "poll",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "jobs_inflight",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "outputs_pending",
+     "return_value": {
+      "type": "int"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_stats",
+     "return_value": {
+      "type": "Dictionary"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "take_mesh_times",
+     "return_value": {
+      "type": "PackedFloat32Array"
+     }
+    }
+   ],
+   "name": "VoxelWorld",
+   "properties": []
+  },
+  {
+   "constants": [],
+   "inherits": "Control",
+   "methods": [
+    {
+     "arguments": [
+      {
+       "name": "url",
+       "type": "String"
+      }
+     ],
+     "name": "set_url",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_url",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "transparent",
+       "type": "bool"
+      }
+     ],
+     "name": "set_transparent",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_transparent",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "selector",
+       "type": "String"
+      }
+     ],
+     "name": "set_backdrop_selector",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_backdrop_selector",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "lod",
+       "type": "float"
+      }
+     ],
+     "name": "set_backdrop_blur",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_backdrop_blur",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "enabled",
+       "type": "bool"
+      }
+     ],
+     "name": "set_effects_enabled",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_effects_enabled",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "curvature",
+       "type": "float"
+      }
+     ],
+     "name": "set_curvature",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_curvature",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "offset",
+       "type": "Vector2"
+      }
+     ],
+     "name": "set_content_offset",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_content_offset",
+     "return_value": {
+      "type": "Vector2"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "degrees",
+       "type": "float"
+      }
+     ],
+     "name": "set_content_rotation",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_content_rotation",
+     "return_value": {
+      "type": "float"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "scale",
+       "type": "Vector2"
+      }
+     ],
+     "name": "set_content_scale",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "get_content_scale",
+     "return_value": {
+      "type": "Vector2"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "html",
+       "type": "String"
+      },
+      {
+       "default_value": "",
+       "name": "base_url",
+       "type": "String"
+      }
+     ],
+     "name": "load_html",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "reload",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "code",
+       "type": "String"
+      }
+     ],
+     "name": "eval_js",
+     "return_value": {
+      "type": "String"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "name",
+       "type": "String"
+      },
+      {
+       "default_value": "",
+       "name": "data",
+       "type": "Variant"
+      }
+     ],
+     "name": "send_message",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "default_value": "",
+       "name": "selector",
+       "type": "String"
+      }
+     ],
+     "name": "query_layout",
+     "return_value": {
+      "type": "Array"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_page_ready",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "name",
+       "type": "String"
+      },
+      {
+       "default_value": "",
+       "name": "seconds",
+       "type": "float"
+      }
+     ],
+     "name": "play_fx",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "name",
+       "type": "String"
+      },
+      {
+       "name": "target",
+       "type": "Node3D"
+      },
+      {
+       "default_value": "",
+       "name": "offset",
+       "type": "Vector3"
+      },
+      {
+       "default_value": "",
+       "name": "occlude",
+       "type": "bool"
+      }
+     ],
+     "name": "set_world_anchor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "name",
+       "type": "String"
+      }
+     ],
+     "name": "clear_anchor",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [],
+     "name": "is_available",
+     "return_value": {
+      "type": "bool"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "String"
+      },
+      {
+       "name": "texture",
+       "type": "Texture2D"
+      },
+      {
+       "default_value": "",
+       "name": "live",
+       "type": "bool"
+      },
+      {
+       "default_value": "",
+       "name": "interval",
+       "type": "int"
+      }
+     ],
+     "name": "publish_texture",
+     "return_value": {
+      "type": "void"
+     }
+    },
+    {
+     "arguments": [
+      {
+       "name": "id",
+       "type": "String"
+      }
+     ],
+     "name": "unpublish_texture",
+     "return_value": {
+      "type": "void"
+     }
+    }
+   ],
+   "name": "WebView",
+   "properties": [
+    {
+     "name": "url",
+     "type": "String"
+    },
+    {
+     "name": "transparent",
+     "type": "bool"
+    },
+    {
+     "name": "backdrop_selector",
+     "type": "String"
+    },
+    {
+     "name": "backdrop_blur",
+     "type": "float"
+    },
+    {
+     "name": "effects_enabled",
+     "type": "bool"
+    },
+    {
+     "name": "curvature",
+     "type": "float"
+    },
+    {
+     "name": "content_offset",
+     "type": "Vector2"
+    },
+    {
+     "name": "content_rotation",
+     "type": "float"
+    },
+    {
+     "name": "content_scale",
+     "type": "Vector2"
+    }
+   ]
+  }
+ ]
+}

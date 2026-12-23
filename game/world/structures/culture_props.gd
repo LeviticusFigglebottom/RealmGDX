@@ -27,7 +27,7 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.drum(&"trunk", 0, 0, 40, 49, 2.6)
 			p.box(&"lamp", 3, 30, -1, 5, 34, 1)
 			p.box(&"iron", 0, 35, 0, 5, 35, 0)
-			p.light(p.cx + 4, 32 + p.gy, p.cz, fire, 1.7, 7.0)
+			p.light(int(p.cx) + 4, 32 + int(p.gy), int(p.cz), fire, 1.7, 7.0)
 		"lamp_fjord":
 			p.box(&"oak", -2, 0, -2, 2, 34, 2)
 			p.box(&"trunk", -3, 12, -3, 3, 14, 3)
@@ -35,7 +35,7 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.drum(&"iron", 0, 0, 35, 40, 4.6)
 			p.drum(&"lamp", 0, 0, 38, 43, 2.6)
 			p.box(&"oak", -1, 27, 3, 1, 34, 8)
-			p.light(p.cx, 42 + p.gy, p.cz, fire, 2.0, 8.0)
+			p.light(int(p.cx), 42 + int(p.gy), int(p.cz), fire, 2.0, 8.0)
 		"lamp_well":
 			p.box(&"sand", -4, 0, -4, 4, 26, 4)
 			p.box(&"sand", -5, 27, -5, 5, 29, 5)
@@ -45,7 +45,7 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 				p.box(&"iron", q[0], 31, q[1], q[0], 36, q[1])
 			p.drum(&"sand", 0, 0, 37, 39, 3.2)
 			p.drum(&"sand", 0, 0, 40, 41, 1.6)
-			p.light(p.cx, 33 + p.gy, p.cz, Color(1.0, 0.8, 0.5), 1.8, 7.0)
+			p.light(int(p.cx), 33 + int(p.gy), int(p.cz), Color(1.0, 0.8, 0.5), 1.8, 7.0)
 		"lamp_fen":
 			for y in 48:
 				var bend := int(float(y * y) / 210.0)
@@ -53,7 +53,7 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.box(&"iron", 10, 38, 0, 10, 46, 0)
 			p.box(&"lamp", 8, 32, -1, 12, 37, 2)
 			p.box(&"iron", 8, 38, -1, 12, 38, 2)
-			p.light(p.cx + 10, 34 + p.gy, p.cz, Color(0.95, 0.9, 0.6), 1.7, 7.0)
+			p.light(int(p.cx) + 10, 34 + int(p.gy), int(p.cz), Color(0.95, 0.9, 0.6), 1.7, 7.0)
 		"lamp_canopy":
 			p.box(&"trunk", -3, 0, -3, 3, 40, 3)
 			for y2: int in [8, 20, 32]:
@@ -63,27 +63,27 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.box(&"lamp", -2, 41, -2, 2, 45, 2)
 			p.drum(&"hay", 0, 0, 46, 47, 6.0)
 			p.drum(&"hay", 0, 0, 48, 50, 3.4)
-			p.light(p.cx, 43 + p.gy, p.cz, fire, 1.7, 7.0)
+			p.light(int(p.cx), 43 + int(p.gy), int(p.cz), fire, 1.7, 7.0)
 		"lamp_forge":
 			p.box(&"stone", -5, 0, -5, 5, 4, 5)
 			p.box(&"dstone", -3, 5, -3, 3, 20, 3)
 			p.box(&"stone", -5, 21, -5, 5, 22, 5)
 			p.drum(&"iron", 0, 0, 23, 26, 6.0)
 			p.drum(&"lamp", 0, 0, 27, 29, 4.2)
-			p.light(p.cx, 30 + p.gy, p.cz, Color(1.0, 0.55, 0.26), 2.2, 8.0)
+			p.light(int(p.cx), 30 + int(p.gy), int(p.cz), Color(1.0, 0.55, 0.26), 2.2, 8.0)
 		"lamp_imperial":
 			p.box(&"ashlar", -5, 0, -5, 5, 3, 5)
 			p.drum(&"plast", 0, 0, 4, 32, 2.8)
 			p.box(&"ashlar", -4, 33, -4, 4, 35, 4)
 			p.drum(&"iron", 0, 0, 36, 37, 3.4)
 			p.drum(&"lamp", 0, 0, 38, 40, 2.4)
-			p.light(p.cx, 40 + p.gy, p.cz, Color(1.0, 0.84, 0.56), 1.8, 7.5)
+			p.light(int(p.cx), 40 + int(p.gy), int(p.cz), Color(1.0, 0.84, 0.56), 1.8, 7.5)
 		"lamp_clan":
 			for y3 in 24:
 				p.drum(&"cobble", 0, 0, y3, y3, 7.0 - float(y3) * 0.18 + (0.6 if y3 % 4 < 2 else 0.0))
 			p.box(&"lamp", -2, 14, 1, 2, 19, 5)
 			p.drum(&"moss", 0, 0, 24, 24, 3.0)
-			p.light(p.cx, 17 + p.gy, p.cz + 7, fire, 1.6, 6.0)
+			p.light(int(p.cx), 17 + int(p.gy), int(p.cz) + 7, fire, 1.6, 6.0)
 		"lamp_hedge":
 			for k in 60:
 				var a := float(k) * 0.11
@@ -92,7 +92,7 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 				p.box(&"trunk", xx - 1, yy, -1, xx, yy, 0)
 			p.box(&"iron", 15, 32, 0, 15, 40, 0)
 			p.drum(&"lamp", 15, 0, 27, 31, 2.6)
-			p.light(p.cx + 15, 29 + p.gy, p.cz, Color(1.0, 0.82, 0.5), 1.7, 7.0)
+			p.light(int(p.cx) + 15, 29 + int(p.gy), int(p.cz), Color(1.0, 0.82, 0.5), 1.7, 7.0)
 		"wall_post":
 			# where a palisade turns: a clump of the thickest trunks, bound, taller than the wall it ties
 			for c2: Array in [[0, 0], [-7, -3], [7, -3], [-5, 6], [5, 6]]:
@@ -117,7 +117,7 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.box(&"canvas", 4, 10, 1, 27, 32, 1)
 		"shade_sail":
 			for c: Array in [[-40, -30], [40, -30], [-40, 30], [40, 30]]:
-				p.box(&"oak", c[0], 0, c[1], c[0] + 1, 46 if int(c[1]) < 0 else 38, c[1] + 1)
+				p.box(&"oak", c[0], 0, c[1], int(c[0]) + 1, 46 if int(c[1]) < 0 else 38, int(c[1]) + 1)
 			for x2 in range(-40, 42, 2):
 				for z2 in range(-30, 32, 2):
 					var u := float(x2) / 41.0

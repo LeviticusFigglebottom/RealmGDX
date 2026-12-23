@@ -775,6 +775,30 @@
       ]
     }
   },
+  "own_reach_doc": "Weapons that are not the one their archetype was measured on: [cut, thrust] in metres, measured on their own model with measure_weapon_reach.gd -- items=<ids>. A weapon that is not here is guessed from weapons.json reach_m.",
+  "own_reach": {
+    "wpn.blunt.maul": [1.48, 1.54],
+    "wpn.short.knife": [0.92, 1.13],
+    "wpn.short.sickle": [0.93, 1.07],
+    "wpn.short.stiletto": [0.98, 1.20],
+    "wpn.blade.chopper": [1.19, 1.39],
+    "wpn.blade.great": [2.04, 2.05],
+    "wpn.blade.thin": [1.50, 1.74],
+    "wpn.polearm.boar_spear": [1.77, 2.08],
+    "wpn.polearm.glaive": [1.91, 2.21],
+    "wpn.blunt.flail": [1.41, 1.59],
+    "wpn.short.parrying": [0.98, 1.20],
+    "wpn.heavy.hatchet": [1.18, 1.38],
+    "wpn.heavy.war_pick": [1.24, 1.41],
+    "wpn.heavy.woodaxe": [1.33, 1.44],
+    "wpn.blunt.club": [1.24, 1.44],
+    "wpn.blunt.warhammer": [1.41, 1.47],
+    "wpn.polearm.pitchfork": [1.68, 2.01],
+    "wpn.polearm.billhook": [1.77, 2.07],
+    "wpn.thrown.javelin": [1.36, 1.56],
+    "wpn.thrown.axe": [1.07, 1.26],
+    "wpn.thrown.knife": [0.88, 1.09]
+  },
   "archetypes": [
     {
       "key": "arming_sword",
@@ -856,8 +880,8 @@
       "frame_mult": 0.8,
       "poise_mult": 0.65,
       "parry_mult": 2.0,
-      "reach_m": 1.4,
-      "thrust_reach_m": 1.5,
+      "reach_m": 1.76,
+      "thrust_reach_m": 1.78,
       "note": "The quick end of the family: two-handed sword timing."
     },
     {
@@ -868,8 +892,8 @@
       "frame_mult": 1.0,
       "poise_mult": 1.0,
       "parry_mult": 1.0,
-      "reach_m": 1.85,
-      "thrust_reach_m": 1.95,
+      "reach_m": 1.88,
+      "thrust_reach_m": 2.22,
       "note": "Family baseline."
     },
     {
@@ -877,11 +901,11 @@
       "weapon_id": "wpn.polearm.halberd",
       "hands": 2,
       "family": "polearm",
-      "frame_mult": 1.2,
+      "frame_mult": 1.35,
       "poise_mult": 1.7,
       "parry_mult": 0.85,
-      "reach_m": 2.0,
-      "thrust_reach_m": 2.1
+      "reach_m": 2.03,
+      "thrust_reach_m": 2.35
     },
     {
       "key": "rondel_dagger",

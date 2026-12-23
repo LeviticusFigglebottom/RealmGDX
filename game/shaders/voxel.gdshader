@@ -10,6 +10,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/corner_shade.gdshaderinc"
 
 uniform float sway_scale = 1.0;
 uniform float sway_hang_root = 0.95; // VoxelPalette sway of hanging strands (their roots carry this weight)
@@ -27,6 +28,7 @@ varying float foliage;                // 1 on swaying voxels (leaves, grass, ree
 varying float openness;               // baked sky openness: outer leaves are open, inner ones enclosed
 varying float kind;                   // surface kind (VoxelPalette.Surface)
 varying float grime;                 // a building variant's wear (RegionSites._instance_layer), strongest at its foot; 0 elsewhere
+varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float v_spec;                 // fragment -> light: highlight strength (wet stone sheen)
 varying float v_rough;
 
@@ -60,6 +62,7 @@ void vertex() {
 	float sway = UV.x;
 	foliage = sway > 0.0 ? 1.0 : 0.0;
 	openness = COLOR.a;
+	corner = COLOR.rgb;
 	kind = UV.y;
 	if (sway > 0.0 && abs(kind - HANG) < 0.5) {
 		// Hanging strands: VoxelVolume weights a swaying voxel by how many swaying voxels stand under it
@@ -114,7 +117,7 @@ void fragment() {
 	if (canopy_cut_test(world_pos, FRAGCOORD.xy, CAMERA_POSITION_WORLD, IN_SHADOW_PASS)) {
 		discard;
 	}
-	vec3 alb = COLOR.rgb * albedo_gain;
+	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2) * albedo_gain;
 	if (grime > 0.001) {
 		// Broken up by the voxel, in uneven streaks, so it reads as dirt and not as a gradient.
 		vec3 vx = floor(world_pos * 16.0 + 0.01);

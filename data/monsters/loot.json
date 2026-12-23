@@ -419,6 +419,7 @@
    "stack": 20
   },
   "leech_jar": {
+   "display_name": "Jar of Leeches",
    "tags": [
     "medicine"
    ],
@@ -537,6 +538,7 @@
    "harvest": true
   },
   "stolen_tools": {
+   "display_name": "Bundle of Village Tools",
    "tags": [
     "tool"
    ],
@@ -573,6 +575,7 @@
    "stack": 10
   },
   "shiny_hoard": {
+   "display_name": "Handful of Bright Trinkets",
    "tags": [
     "luxury"
    ],
@@ -614,6 +617,7 @@
    "material": "stone"
   },
   "toll_heap": {
+   "display_name": "Toll Taken on the Road",
    "tags": [
     "luxury",
     "food",
@@ -706,6 +710,7 @@
    "harvest": true
   },
   "wyrm_scale_frost": {
+   "display_name": "Frost Wyrm's Scale",
    "tags": [
     "military",
     "arcane"
@@ -764,6 +769,7 @@
    "material": "mon_frost_heart"
   },
   "dragon_hoard": {
+   "display_name": "Dragon's Gold",
    "tags": [
     "luxury",
     "metal"
@@ -778,6 +784,7 @@
    "unique": true
   },
   "frozen_hoard": {
+   "display_name": "Things out of the Ice",
    "tags": [
     "luxury",
     "metal"
@@ -861,6 +868,7 @@
    "unique": true
   },
   "victim_belongings": {
+   "display_name": "Dead Man's Effects",
    "tags": [
     "luxury"
    ],
@@ -911,6 +919,7 @@
    "stack": 20
   },
   "shipwreck_salvage": {
+   "display_name": "Salvage from a Wreck",
    "tags": [
     "luxury",
     "metal",
@@ -1096,6 +1105,7 @@
    "stack": 20
   },
   "ectoplasm_vial": {
+   "display_name": "Vial of Ectoplasm",
    "tags": [
     "arcane"
    ],

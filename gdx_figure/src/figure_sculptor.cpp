@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
+#include <memory>
 
 using namespace godot;
 
@@ -16,7 +18,7 @@ static const float TONES = 6.0f; // shade steps between two colours of a ramp
 enum { H_PRIM, H_BONE, H_MAT, H_MODE, H_BLEND, H_SHADE, H_PAT, H_PFREQ, H_PSHADE, H_PDEPTH, H_ONLY, H_THICK, H_MAT2, H_COUNT, HEADER };
 enum { P_ELL, P_BOX, P_CONE, P_LOFT, P_TUBE, P_STAMP, P_REGION, P_PLATE };
 enum { M_ADD, M_CUT, M_PAINT, M_SHELL, M_FILL };
-enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE, T_PLEATS, T_HAIR };
+enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE, T_PLEATS, T_HAIR, T_ZIGZAG, T_STRIPES, T_CHECK, T_DIAMOND, T_SCALES, T_DOTS, T_SPECKS };
 
 struct FigureSculptor::Op {
 	const float *p = nullptr;
@@ -24,6 +26,7 @@ struct FigureSculptor::Op {
 	float k = 0, shade = 0, pfreq = 0, pshade = 0, pdepth = 0, thick = 0;
 	float m[9] = { 1, 0, 0, 0, 1, 0, 0, 0, 1 }; // inverse rotation for ELL and BOX
 	bool rot = false;
+	bool soft = false; // round, not cut in planes: a head, its hair, cloth that lies on it (never metal)
 };
 
 static inline float h3(int x, int y, int z) {
@@ -98,14 +101,31 @@ static inline float faceted(float x, float y, float z) {
 	return 1.02f * std::max(d, 0.5774f * (a + b + c));
 }
 
-static inline float rcone(const Vector3 &p, const float *a, float ra, const float *b, float rb, float fx, float fz, float &t) {
+// The head and what grows on it are round: true ellipsoids, limbs that are pipes, sections that are ovals.
+static inline float ell_round(float x, float y, float z, float rx, float ry, float rz) {
+	const float a = x / rx, b = y / ry, c = z / rz;
+	const float k0 = std::sqrt(a * a + b * b + c * c);
+	const float k1 = std::sqrt(a * a / (rx * rx) + b * b / (ry * ry) + c * c / (rz * rz));
+	return k1 > 1e-6f ? k0 * (k0 - 1.0f) / k1 : -std::min(rx, std::min(ry, rz));
+}
+static inline float section_round(float u, float v, float r1, float r2, float p) {
+	const float x = std::fabs(u) / r1, y = std::fabs(v) / r2;
+	if (x + y < 1e-4f) {
+		return -std::min(r1, r2);
+	}
+	const float f = std::pow(std::pow(x, p) + std::pow(y, p), 1.0f / p);
+	const float gx = std::pow(x / f, p - 1.0f) / r1, gy = std::pow(y / f, p - 1.0f) / r2;
+	return (f - 1.0f) / std::sqrt(gx * gx + gy * gy);
+}
+
+static inline float rcone(const Vector3 &p, const float *a, float ra, const float *b, float rb, float fx, float fz, float &t, bool round = false) {
 	float px = (p.x - a[0]) / fx, py = p.y - a[1], pz = (p.z - a[2]) / fz;
 	float bx = (b[0] - a[0]) / fx, by = b[1] - a[1], bz = (b[2] - a[2]) / fz;
 	float l2 = bx * bx + by * by + bz * bz;
 	t = l2 > 1e-8f ? clampf((px * bx + py * by + pz * bz) / l2, 0.0f, 1.0f) : 0.0f;
 	float qx = px - bx * t, qy = py - by * t, qz = pz - bz * t;
 	float k = std::min(1.0f, std::min(fx, fz));
-	return (faceted(qx, qy, qz) - mixf(ra, rb, t)) * k;
+	return ((round ? std::sqrt(qx * qx + qy * qy + qz * qz) : faceted(qx, qy, qz)) - mixf(ra, rb, t)) * k;
 }
 
 // A section is eight-sided. 2 cuts the corners off like a circle would, 3 and 4 less; 8 is a plate, 9 one with a keel down
@@ -141,7 +161,7 @@ float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along, float &c
 			}
 			along = clampf(0.5f - y / (2.0f * q[4]), 0.0f, 1.0f);
 			if (o.prim == P_ELL) {
-				return ell(x, y, z, q[3], q[4], q[5]);
+				return o.soft ? ell_round(x, y, z, q[3], q[4], q[5]) : ell(x, y, z, q[3], q[4], q[5]);
 			}
 			float r = q[9];
 			if (r <= 0.0f && !o.rot) {
@@ -162,7 +182,7 @@ float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along, float &c
 			return std::sqrt(ax * ax + ay * ay + az * az) + std::min(std::max(dx, std::max(dy, dz)), 0.0f) - r;
 		}
 		case P_CONE:
-			return rcone(p, q, q[3], q + 4, q[7], q[8], q[9], along);
+			return rcone(p, q, q[3], q + 4, q[7], q[8], q[9], along, o.soft);
 		case P_TUBE: {
 			// flatten x, flatten z, then x y z r per point
 			int n = (o.n - 2) / 4;
@@ -170,7 +190,7 @@ float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along, float &c
 			for (int i = 0; i + 1 < n; i++) {
 				float t;
 				const float *a = q + 2 + i * 4;
-				float d = rcone(p, a, a[3], a + 4, a[7], q[0], q[1], t);
+				float d = rcone(p, a, a[3], a + 4, a[7], q[0], q[1], t, o.soft);
 				if (d < best) {
 					best = d;
 					along = ((float)i + t) / (float)(n - 1);
@@ -199,7 +219,7 @@ float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along, float &c
 			float w = (tc - a[0]) / std::max(b[0] - a[0], 1e-5f);
 			float c1 = mixf(a[1], b[1], w), c2 = mixf(a[2], b[2], w), r1 = mixf(a[3], b[3], w), r2 = mixf(a[4], b[4], w);
 			along = 1.0f - (tc - t0) / std::max(t1 - t0, 1e-5f);
-			float d = section(u - c1, v - c2, std::max(r1, 0.02f), std::max(r2, 0.02f), pw);
+			float d = o.soft && pw < 8 ? section_round(u - c1, v - c2, std::max(r1, 0.02f), std::max(r2, 0.02f), pw == 2 ? 2.0f : (pw == 3 ? 2.5f : 3.0f)) : section(u - c1, v - c2, std::max(r1, 0.02f), std::max(r2, 0.02f), pw);
 			float e = std::max(t0 - t, t - t1);
 			if (SIDE > 0.0f && d > -SIDE) {
 				return d;
@@ -300,8 +320,9 @@ float FigureSculptor::pattern(const Op &o, const Vector3 &p, float along) const 
 			return (u < 0.38f ? 1.0f : 0.0f) + (v < 0.38f ? 1.0f : 0.0f) - 1.0f;
 		}
 		case T_FUR: {
-			float n = noise3(p.x * f, p.y * f * 0.6f, p.z * f);
-			float m = h3((int)std::floor(p.x * 4.0f), (int)std::floor(p.y * 2.0f), (int)std::floor(p.z * 4.0f));
+			const float side = std::fabs(p.x); // the same on both sides, as everything a person wears
+			float n = noise3(side * f, p.y * f * 0.6f, p.z * f);
+			float m = h3((int)std::floor(side * 4.0f), (int)std::floor(p.y * 2.0f), (int)std::floor(p.z * 4.0f));
 			return (n * 0.65f + m * 0.35f) * 2.0f - 1.0f;
 		}
 		case T_ROWS: {
@@ -333,6 +354,40 @@ float FigureSculptor::pattern(const Op &o, const Vector3 &p, float along) const 
 			const float tone = u > wide ? 0.95f : (line ? 0.7f : (own * 2.0f - 1.0f) * 0.4f + (h3(c, part, 5) * 2.0f - 1.0f) * 0.3f - 0.2f);
 			return tone * clampf((rho / r - 0.2f) / 0.3f, 0.0f, 1.0f);      // where they all meet there is one tone
 		}
+		// Woven and printed cloth. All of it is laid round the body (`u` = the way round), one motif 1 / pfreq units wide.
+		case T_ZIGZAG:
+		case T_STRIPES:
+		case T_CHECK:
+		case T_DIAMOND:
+		case T_SCALES:
+		case T_DOTS: {
+			const float r = std::fabs(p.x) > std::fabs(p.z) * 1.35f ? p.z : std::fabs(p.x);
+			const float u = r * f, v = p.y * f;
+			const float fu = u - std::floor(u), fv = v - std::floor(v);
+			if (o.pat == T_ZIGZAG) {
+				const float e = v + std::fabs(fu - 0.5f) * 1.4f;
+				return e - std::floor(e) < 0.42f ? 1.0f : -0.3f;
+			}
+			if (o.pat == T_STRIPES) {
+				return fu < 0.4f ? 1.0f : -0.3f;
+			}
+			if (o.pat == T_CHECK) {
+				return (((int)std::floor(u) + (int)std::floor(v)) & 1) ? 1.0f : -0.3f;
+			}
+			if (o.pat == T_DIAMOND) {
+				const float e = std::fabs(fu - 0.5f) + std::fabs(fv - 0.5f);
+				return e < 0.17f || (e > 0.36f && e < 0.5f) ? 1.0f : -0.3f;
+			}
+			if (o.pat == T_DOTS) {
+				const float a = fu - 0.5f, b = fv - 0.5f;
+				return a * a + b * b < 0.04f ? 1.0f : -0.2f;
+			}
+			const float w = u + 0.5f * (float)((int)std::floor(v) & 1);      // scales, feathers, shingles: each row half over the next
+			const float q = w - std::floor(w) - 0.5f;
+			return fv < 0.18f + q * q * 1.6f ? 1.0f : (h3((int)std::floor(w), (int)std::floor(v), 3) - 0.6f) * 0.7f;
+		}
+		case T_SPECKS: // here and there a cell of another colour
+			return h3((int)std::floor(p.x * 4.0f + 0.01f), (int)std::floor(p.y * 4.0f + 0.01f), 5) > 0.74f ? 1.0f : 0.0f;
 		case T_STUBBLE:
 			return h3((int)std::floor(p.x * 4.0f + 0.01f), (int)std::floor(p.y * 4.0f + 0.01f), (int)std::floor(p.z * 4.0f + 0.01f)) > 0.45f ? 1.0f : 0.0f;
 	}
@@ -341,7 +396,86 @@ float FigureSculptor::pattern(const Op &o, const Vector3 &p, float along) const 
 
 // ---------- running the list ----------
 
-void FigureSculptor::run(const Op &o) {
+// How much a shape's distance can change over one unit of space, at most.
+float FigureSculptor::slope(const Op &o) const {
+	const float *q = o.p;
+	switch (o.prim) {
+		case P_ELL: {
+			if (!o.soft) {
+				return 1.05f;
+			}
+			const float lo = std::min(q[3], std::min(q[4], q[5])), hi = std::max(q[3], std::max(q[4], q[5]));
+			return 1.05f * hi / std::max(lo, 0.01f);
+		}
+		case P_BOX:
+			return 1.05f;
+		case P_CONE: {
+			const float l = std::sqrt((q[4] - q[0]) * (q[4] - q[0]) + (q[5] - q[1]) * (q[5] - q[1]) + (q[6] - q[2]) * (q[6] - q[2]));
+			return 1.05f * std::max(1.0f, 1.0f / std::min(q[8], q[9])) * (1.8f + std::fabs(q[7] - q[3]) / std::max(l, 0.05f));
+		}
+		case P_TUBE: {
+			float most = 0.0f;
+			for (int i = 0; i + 1 < (o.n - 2) / 4; i++) {
+				const float *a = q + 2 + i * 4, *b = a + 4;
+				const float l = std::sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2]));
+				most = std::max(most, std::fabs(b[3] - a[3]) / std::max(l, 0.05f));
+			}
+			return 1.05f * std::max(1.0f, 1.0f / std::min(q[0], q[1])) * (1.8f + most);
+		}
+		case P_LOFT: {
+			float most = 0.0f, flat = 1.0f;
+			for (int i = 0; i < (o.n - 2) / 5; i++) {
+				const float *a = q + 2 + i * 5, r1 = std::max(a[3], 0.02f), r2 = std::max(a[4], 0.02f);
+				flat = std::max(flat, std::max(r1, r2) / std::min(r1, r2));
+				if (i + 1 < (o.n - 2) / 5) {
+					const float *b = a + 5;
+					const float t = std::max(b[0] - a[0], 0.02f);
+					most = std::max(most, (std::fabs(b[1] - a[1]) + std::fabs(b[2] - a[2]) + std::max(std::fabs(b[3] - a[3]), std::fabs(b[4] - a[4]))) / t);
+				}
+			}
+			return 1.05f * (1.0f + most) * (o.soft && (int)q[1] < 8 ? flat : 1.0f);
+		}
+	}
+	return 1000.0f;
+}
+
+// Which way the plane that cuts a cell at `p` faces.
+Vector3 FigureSculptor::facing(const Op &o, const Vector3 &p) const {
+	const float e = 0.03f;
+	Vector3 n;
+	SIDE = 1.5f / (float)res;
+	const bool ply = o.pat == T_PLEATS && o.pdepth != 0.0f;
+	for (int a = 0; a < 3; a++) {
+		float val[2];
+		for (int side = 0; side < 2; side++) {
+			Vector3 q = p;
+			q[a] += side ? e : -e;
+			float al, cp, v = prim(o, q, al, cp);
+			if (ply) {
+				v = std::max(v + pattern(o, q, al) * o.pdepth, cp);
+			}
+			val[side] = v;
+		}
+		n[a] = val[1] - val[0];
+	}
+	SIDE = 0.0f;
+	return n.length_squared() > 1e-12f ? n.normalized() : Vector3();
+}
+
+// A cell's direction. Many shapes cross a cell and the last one decides, so a cell only keeps whose it is, and the way it
+// faces is worked out (six times the shape's distance) when somebody asks.
+Vector3 FigureSculptor::norm(Grid &g, size_t i) const {
+	if (live && !g.by.empty() && g.by[i]) {
+		const int k = g.by[i];
+		const float cell = 1.0f / (float)res;
+		const int x = (int)(i % g.sx), z = (int)((i / g.sx) % g.sz), y = (int)(i / ((size_t)g.sx * g.sz));
+		const Vector3 n = facing((*live)[(size_t)std::abs(k) - 1], Vector3(((float)(x + g.ox) + 0.5f) * cell, ((float)(y + g.oy) + 0.5f) * cell, ((float)(z + g.oz) + 0.5f) * cell));
+		g.set_n(i, k < 0 ? -n : n);
+	}
+	return g.get_n(i);
+}
+
+void FigureSculptor::run(const Op &o, int number) {
 	Grid &g = grids[o.bone];
 	if (!g.used) {
 		return;
@@ -390,15 +524,35 @@ void FigureSculptor::run(const Op &o) {
 					g.lvl[i] = g.lvl[up];
 					g.rim[i] = 0;
 					g.d[i] = std::min(g.d[up], -0.3f * cell);
-					g.set_n(i, g.get_n(up));
+					g.set_n(i, norm(g, up));
 				}
 			}
 		}
 		return;
 	}
+	// Most of a shape's box is far outside it. Blocks of cells whose middle lies further off than the block is wide are left
+	// alone, by how fast this shape's distance can fall (`steep`: a cone's or a section's sides count with it).
+	const int B = 4;
+	const float steep = slope(o), wide = std::sqrt(3.0f) * 0.5f * (float)(B - 1) * cell * steep;
+	const int nbx = (std::max(x1 - x0, 0) + B - 1) / B, nbz = (std::max(z1 - z0, 0) + B - 1) / B;
+	std::vector<uint8_t> out_of((size_t)nbx * nbz, 0);
 	for (int y = y0; y < y1; y++) {
+		if ((y - y0) % B == 0) {
+			for (int bz = 0; bz < nbz; bz++) {
+				for (int bx = 0; bx < nbx; bx++) {
+					const Vector3 mid(((float)(x0 + bx * B + g.ox) + 0.5f * B) * cell, ((float)(y + g.oy) + 0.5f * B) * cell, ((float)(z0 + bz * B + g.oz) + 0.5f * B) * cell);
+					float al, cp;
+					out_of[(size_t)bz * nbx + bx] = prim(o, mid, al, cp) > margin + wide + 0.001f;
+				}
+			}
+		}
 		for (int z = z0; z < z1; z++) {
+			const uint8_t *skip = out_of.data() + (size_t)((z - z0) / B) * nbx;
 			for (int x = x0; x < x1; x++) {
+				if (skip[(x - x0) / B]) {
+					x += B - 1 - (x - x0) % B;
+					continue;
+				}
 				size_t i = g.at(x, y, z);
 				if (o.mode == M_PAINT && (!g.mat[i] || (o.only >= 0 && g.mat[i] != o.only + 1))) {
 					continue;
@@ -436,28 +590,6 @@ void FigureSculptor::run(const Op &o) {
 				lv = std::max(-120, std::min(120, lv));
 				int mat = (o.mat2 >= 0 && pv > 0.5f) ? o.mat2 : o.mat;
 				float d0 = g.d[i];
-				// which way the plane that cuts this cell faces; worked out only near a surface and only where this shape rules
-				auto facing = [&]() -> Vector3 {
-					const float e = 0.03f;
-					Vector3 n;
-					SIDE = 1.5f * cell;
-					const bool ply = o.pat == T_PLEATS && o.pdepth != 0.0f;
-					for (int a = 0; a < 3; a++) {
-						float val[2];
-						for (int side = 0; side < 2; side++) {
-							Vector3 q = p;
-							q[a] += side ? e : -e;
-							float al, cp, v = prim(o, q, al, cp);
-							if (ply) {
-								v = std::max(v + pattern(o, q, al) * o.pdepth, cp);
-							}
-							val[side] = v;
-						}
-						n[a] = val[1] - val[0];
-					}
-					SIDE = 0.0f;
-					return n.length_squared() > 1e-12f ? n.normalized() : Vector3();
-				};
 				const float rind = -2.5f * cell;
 				uint8_t rim = 0;
 				const int own[3] = { x + g.ox, y + g.oy, z + g.oz };
@@ -470,12 +602,20 @@ void FigureSculptor::run(const Op &o) {
 					case M_FILL: {
 						float dn = std::min(d0, di);
 						float bevel = o.k > 0.0f ? (d0 + di) * 0.7071f - o.k * 0.25f : FAR_D; // two shapes join in a plane of their own
+						if (o.soft && o.k > 0.0f) {
+							const float h = std::max(o.k - std::fabs(d0 - di), 0.0f) / o.k; // or run into each other
+							bevel = h > 0.0f ? dn - h * h * o.k * 0.25f : FAR_D;
+						}
 						if (std::min(dn, bevel) > rind && std::min(dn, bevel) < 1.0f) {
 							if (bevel < dn) {
-								Vector3 n = facing() + g.get_n(i);
+								Vector3 n = facing(o, p) + norm(g, i);
 								g.set_n(i, n.length_squared() > 1e-4f ? n.normalized() : n);
 							} else if (di <= d0) {
-								g.set_n(i, facing());
+								if (number > 0) {
+									g.by[i] = (int16_t)number;
+								} else {
+									g.set_n(i, facing(o, p));
+								}
 							}
 						}
 						dn = std::min(dn, std::max(bevel, dn - o.k * 0.5f));
@@ -490,12 +630,20 @@ void FigureSculptor::run(const Op &o) {
 					case M_CUT: {
 						float dn = std::max(d0, -di);
 						float bevel = o.k > 0.0f ? (d0 - di) * 0.7071f + o.k * 0.25f : -FAR_D;
+						if (o.soft && o.k > 0.0f) {
+							const float h = std::max(o.k - std::fabs(d0 + di), 0.0f) / o.k;
+							bevel = h > 0.0f ? dn + h * h * o.k * 0.25f : -FAR_D;
+						}
 						if (bevel > dn) {
-							Vector3 n = g.get_n(i) - facing();
+							Vector3 n = norm(g, i) - facing(o, p);
 							g.set_n(i, n.length_squared() > 1e-4f ? n.normalized() : n);
 							dn = bevel;
 						} else if (-di >= d0 && di > rind && dn > rind) {
-							g.set_n(i, -facing());
+							if (number > 0) {
+								g.by[i] = (int16_t)-number;
+							} else {
+								g.set_n(i, -facing(o, p));
+							}
 						}
 						g.d[i] = dn;
 						if (!g.mat[i]) {
@@ -602,7 +750,7 @@ void FigureSculptor::stamp(const Op &o) {
 				if (h > 0 && g.in(xf, y, zf)) {
 					k = g.at(xf, y, zf);
 					g.d[k] = std::min(g.d[k], -0.5f * cell);
-					g.set_n(k, g.get_n(at));
+					g.set_n(k, norm(g, at));
 				} else if (h < 0 && g.get(xb, y, zb)) {
 					g.mat[at] = 0;
 					g.d[at] = 0.5f * cell;
@@ -672,7 +820,7 @@ void FigureSculptor::region(const Op &o) {
 				r.zs[k] = z + g.oz;
 				r.mat[k] = g.mat[i];
 				r.lvl[k] = g.lvl[i];
-				r.nr[k] = g.get_n(i);
+				r.nr[k] = norm(g, i);
 				for (int e = 0; e < r.depth && z - e >= 0; e++) {
 					size_t j = g.at(x, y, z - e);
 					r.d[k * r.depth + e] = g.d[j];
@@ -772,10 +920,7 @@ void FigureSculptor::plate(const Op &o) {
 	}
 }
 
-int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
-	res = std::max(1, std::min(p_res, 8));
-	regions.clear();
-	std::vector<Op> list;
+int FigureSculptor::read(const PackedFloat32Array &ops, std::vector<Op> &list) const {
 	const float *f = ops.ptr();
 	int64_t n = ops.size(), at = 0;
 	int top = 0;
@@ -802,7 +947,8 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 		}
 		o.p = f + at;
 		at += o.n;
-		if (o.bone < 0 || o.bone > 63) {
+		o.soft = o.bone == 2 && round_head && (o.mat < 0 || o.mat >= (int)mats.size() || mats[o.mat].surface != 4.0f);
+		if (o.bone < 0 || o.bone > 127) {
 			continue;
 		}
 		if (o.prim == P_ELL || o.prim == P_BOX) {
@@ -820,7 +966,12 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 		top = std::max(top, o.bone + 1);
 		list.push_back(o);
 	}
-	grids.assign((size_t)top, Grid());
+	return top;
+}
+
+// Grids for the bones these shapes are on, as large as the shapes; a bone that stands already keeps the one it has.
+void FigureSculptor::make_room(const std::vector<Op> &list) {
+	const int top = (int)grids.size();
 	std::vector<Vector3> lo((size_t)top, Vector3(FAR_D, FAR_D, FAR_D)), hi((size_t)top, Vector3(-FAR_D, -FAR_D, -FAR_D));
 	for (const Op &o : list) {
 		if (o.prim > P_TUBE || o.mode == M_CUT || o.mode == M_PAINT) {
@@ -849,7 +1000,7 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 		}
 	}
 	for (int b = 0; b < top; b++) {
-		if (lo[b].x > hi[b].x) {
+		if (grids[b].used || lo[b].x > hi[b].x) {
 			continue;
 		}
 		Grid &g = grids[b];
@@ -870,8 +1021,45 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 		g.lvl.assign(c, 0);
 		g.nr.assign(c * 3, 0);
 		g.rim.assign(c, 0);
+		if (list.size() < 32000) {
+			g.by.assign(c, 0);
+		}
+	}
+}
+
+// More of the same on a figure that stands already: the painted face of the far meshes, a tool laid against the back.
+void FigureSculptor::add(const PackedFloat32Array &ops) {
+	std::vector<Op> list;
+	const int top = read(ops, list);
+	if (top > (int)grids.size()) {
+		grids.resize((size_t)top);
+	}
+	make_room(list);
+	for (Grid &g : grids) {
+		std::vector<int16_t>().swap(g.by); // (these are not of the list the figure was carved from)
 	}
 	for (const Op &o : list) {
+		if (o.bone < (int)grids.size()) {
+			if (o.prim == P_STAMP) {
+				stamp(o);
+			} else if (o.prim < P_STAMP) {
+				run(o, 0);
+			}
+		}
+	}
+}
+
+int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
+	res = std::max(1, std::min(p_res, 8));
+	regions.clear();
+	std::vector<Op> list;
+	const int top = read(ops, list);
+	grids.assign((size_t)top, Grid());
+	make_room(list);
+	live = &list;
+	int number = 0;
+	for (const Op &o : list) {
+		number++;
 		if (o.prim == P_STAMP) {
 			stamp(o);
 		} else if (o.prim == P_REGION) {
@@ -879,7 +1067,7 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 		} else if (o.prim == P_PLATE) {
 			plate(o);
 		} else {
-			run(o);
+			run(o, grids[o.bone].by.empty() ? 0 : number);
 		}
 	}
 	// a cell that touches no other is a crumb of two shapes joining, not a part of anybody
@@ -897,6 +1085,24 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 			}
 		}
 	}
+	// The directions still owed, where a cell has a side to the air: the others are never drawn.
+	for (Grid &g : grids) {
+		if (!g.used || g.by.empty()) {
+			continue;
+		}
+		size_t i = 0;
+		for (int y = 0; y < g.sy; y++) {
+			for (int z = 0; z < g.sz; z++) {
+				for (int x = 0; x < g.sx; x++, i++) {
+					if (g.by[i] && g.mat[i] && (!g.get(x + 1, y, z) || !g.get(x - 1, y, z) || !g.get(x, y + 1, z) || !g.get(x, y - 1, z) || !g.get(x, y, z + 1) || !g.get(x, y, z - 1))) {
+						norm(g, i);
+					}
+				}
+			}
+		}
+		std::vector<int16_t>().swap(g.by);
+	}
+	live = nullptr;
 	int total = 0;
 	for (Grid &g : grids) {
 		for (uint8_t m : g.mat) {
@@ -999,7 +1205,101 @@ struct FigureSculptor::Out {
 	std::vector<Color> c;
 	std::vector<Vector2> uv;
 	std::vector<int32_t> idx, bones;
+	std::vector<float> weights;
 };
+
+// Whose a corner is: its own bone's, or shared with one that sways with it (hair, a beard, a cloak, the jaw under a mouth
+// that opens): a rule gives up to its most of a corner to the second bone, by how far along an axis it hangs.
+void FigureSculptor::hang(int bone, int mat, const Vector3 &p, Out &out) const {
+	int to[4] = { bone, 0, 0, 0 };
+	float w[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+	if (bone == skirt) {
+		const int PANELS = 8;
+		float a = std::atan2(p.x, p.z - skirt_z) / 6.2831853f * (float)PANELS;
+		a = a < 0.0f ? a + (float)PANELS : a;
+		const int i = (int)std::floor(a) % PANELS, j = (i + 1) % PANELS;
+		float u = a - std::floor(a);
+		u = u * u * (3.0f - 2.0f * u);
+		const float top = clampf((p.y - skirt_waist) / 0.03f, 0.0f, 1.0f); // over the belt it is the hips' own
+		if (top > 0.0f) {
+			to[0] = 0;
+			w[0] = top;
+			to[1] = skirt_first + i;
+			w[1] = (1.0f - top) * (1.0f - u);
+			to[2] = skirt_first + j;
+			w[2] = (1.0f - top) * u;
+		} else {
+			const float low = clampf((skirt_ring + 0.03f - p.y) / 0.06f, 0.0f, 1.0f);
+			const int k[4] = { i, j, PANELS + i, PANELS + j };
+			const float q[4] = { (1.0f - low) * (1.0f - u), (1.0f - low) * u, low * (1.0f - u), low * u };
+			for (int e = 0; e < 4; e++) {
+				to[e] = skirt_first + k[e];
+				w[e] = q[e];
+			}
+		}
+		for (int e = 0; e < 4; e++) {
+			out.bones.push_back(to[e]);
+			out.weights.push_back(w[e]);
+		}
+		return;
+	}
+	int n = 1;
+	for (const Sway &s : sways) {
+		if (s.bone != bone || (s.mat >= 0 && s.mat != mat) || n == 4) {
+			continue;
+		}
+		float k = clampf((p[s.axis] - s.from) / (s.to - s.from), 0.0f, 1.0f);
+		k = k * k * (3.0f - 2.0f * k) * s.most;
+		for (int a = 0; a < 3 && k > 0.0f; a++) {
+			if (p[a] < s.lo[a] || p[a] > s.hi[a]) {
+				k = 0.0f;
+			}
+		}
+		if (s.fade > 0.0f && k > 0.0f) { // and dies out toward the sides of its box
+			for (int a = 0; a < 3; a++) {
+				if (a != s.axis) {
+					k *= clampf(std::min(p[a] - s.lo[a], s.hi[a] - p[a]) / s.fade, 0.0f, 1.0f);
+				}
+			}
+		}
+		if (k > 0.004f) {
+			to[n] = s.with;
+			w[n++] = k;
+		}
+	}
+	float sum = 0.0f;
+	for (int i = 1; i < n; i++) {
+		sum += w[i];
+	}
+	const float cut = sum > 1.0f ? 1.0f / sum : 1.0f;
+	for (int i = 1; i < n; i++) {
+		w[i] *= cut;
+	}
+	w[0] = 1.0f - std::min(sum, 1.0f);
+	for (int i = 0; i < 4; i++) {
+		out.bones.push_back(to[i]);
+		out.weights.push_back(w[i]);
+	}
+}
+
+void FigureSculptor::set_sways(const PackedFloat32Array &rows) {
+	sways.clear();
+	for (int64_t i = 0; i + 14 <= rows.size(); i += 14) {
+		const float *q = rows.ptr() + i;
+		Sway s;
+		s.bone = (int)q[0];
+		s.with = (int)q[1];
+		s.mat = (int)q[2];
+		s.axis = std::max(0, std::min(2, (int)q[3]));
+		s.from = q[4];
+		s.to = q[5] == q[4] ? q[4] + 1e-4f : q[5];
+		s.most = q[6];
+		s.lo = Vector3(q[7], q[8], q[9]);
+		s.hi = Vector3(q[10], q[11], q[12]);
+		s.fade = q[13];
+		sways.push_back(s);
+	}
+}
 
 struct Dirs {
 	int d[26][3];
@@ -1087,6 +1387,36 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 		}
 	}
+	// Where the solid cells of each row lie: a grid is mostly air, and none of what follows has to ask the air.
+	std::vector<int> r_lo((size_t)g.sy * g.sz, INT_MAX), r_hi(r_lo.size(), -1);
+	int box_lo[3] = { INT_MAX, INT_MAX, INT_MAX }, box_hi[3] = { -1, -1, -1 };
+	for (int y = 0; y < g.sy; y++) {
+		for (int z = 0; z < g.sz; z++) {
+			const uint8_t *q = &g.mat[g.at(0, y, z)];
+			int a = 0, b = g.sx - 1;
+			while (a < g.sx && !q[a]) {
+				a++;
+			}
+			if (a == g.sx) {
+				continue;
+			}
+			while (!q[b]) {
+				b--;
+			}
+			const size_t k = (size_t)z + (size_t)g.sz * y;
+			r_lo[k] = a;
+			r_hi[k] = b;
+			box_lo[0] = std::min(box_lo[0], a);
+			box_hi[0] = std::max(box_hi[0], b);
+			box_lo[1] = std::min(box_lo[1], y);
+			box_hi[1] = y;
+			box_lo[2] = std::min(box_lo[2], z);
+			box_hi[2] = std::max(box_hi[2], z);
+		}
+	}
+	if (box_hi[0] < 0) {
+		return;
+	}
 	ptrdiff_t near_o[26], far_o[26];
 	const ptrdiff_t row = px, slab = (ptrdiff_t)px * pz;
 	for (int k = 0; k < 26; k++) {
@@ -1096,7 +1426,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	}
 	for (int y = 0; y < g.sy; y++) {
 		for (int z = 0; z < g.sz; z++) {
-			for (int x = 0; x < g.sx; x++) {
+			for (int x = r_lo[(size_t)z + (size_t)g.sz * y]; x <= r_hi[(size_t)z + (size_t)g.sz * y]; x++) {
 				size_t i = g.at(x, y, z);
 				uint8_t m = g.mat[i];
 				if (!m) {
@@ -1149,7 +1479,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		flesh[i] = i > 0 && mats[std::min(i - 1, mats.size() - 1)].surface == 8.0f;
 	}
 	auto one = [&](size_t a, size_t b) { return g.mat[a] == g.mat[b] || (flesh[g.mat[a]] && flesh[g.mat[b]]); };
-	const bool hand = bone == HAND_R || bone == HAND_L || bone >= BODY + 12;
+	const bool hand = bone == HAND_R || bone == HAND_L || (bone >= BODY + 12 && bone != skirt);
 	for (size_t i : face) {
 		Vector3 n = g.get_n(i);
 		if (relax > 0 && n != Vector3()) {
@@ -1182,11 +1512,17 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		const ptrdiff_t gy = (ptrdiff_t)g.sx * g.sz;
 		std::vector<std::pair<size_t, Vector3>> to;
 		to.reserve(face.size());
+		std::vector<uint8_t> ask(g.mat.size(), 1); // a cell among neighbours that stayed as they were answers as it did
 		for (int it = 0; it < (visage || hand ? 6 : 3); it++) {
 			to.clear();
 			for (size_t i : face) {
+				if (!ask[i]) {
+					continue;
+				}
+				ask[i] = 0;
 				Vector3 near_n[27];
 				int cnt = 0, six = 0;
+				bool same = way[i] != Vector3(); // on a plane all agree: nothing to count
 				if (way[i] != Vector3()) {
 					near_n[cnt++] = way[i];
 					six = 1;
@@ -1198,12 +1534,16 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 						}
 						size_t j = (size_t)((ptrdiff_t)i + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx);
 						if (one(i, j) && way[j] != Vector3()) {
+							same = same && way[j] == way[i];
 							near_n[cnt++] = way[j];
 						}
 					}
 					if (round == 0) {
 						six = cnt;
 					}
+				}
+				if (same) {
+					continue;
 				}
 				float best = 0.0f;
 				int pick = -1;
@@ -1228,6 +1568,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 			for (const auto &e : to) {
 				way[e.first] = e.second;
+				ask[e.first] = 1;
+				for (int k = 0; k < 26; k++) {
+					ask[(size_t)((ptrdiff_t)e.first + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx)] = 1;
+				}
 			}
 		}
 		// What is left in small scraps joins the larger plane beside it that faces most nearly the same way.
@@ -1278,6 +1622,53 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 		}
 	}
+	// A head is round: each cell faces the way the surface itself runs there, eased over its neighbours of the same stuff, so
+	// a crown and a cheek turn from light to shade by degrees. Metal keeps its planes.
+	const bool soft = round_head && bone == 2 && relax > 0;
+	if (soft) {
+		const ptrdiff_t gy = (ptrdiff_t)g.sx * g.sz;
+		const ptrdiff_t st[3] = { 1, gy, (ptrdiff_t)g.sx };
+		const float big = 1.5f / (float)cell_res;
+		auto metal = [&](size_t i) { return mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f; };
+		for (size_t i : face) {
+			if (metal(i)) {
+				continue;
+			}
+			Vector3 n;
+			for (int a = 0; a < 3; a++) {
+				n[a] = clampf(g.d[(size_t)((ptrdiff_t)i + st[a])], -big, big) - clampf(g.d[(size_t)((ptrdiff_t)i - st[a])], -big, big);
+			}
+			way[i] = n.length_squared() > 1e-10f ? n.normalized() : way[i];
+		}
+		std::vector<Vector3> next(way);
+		for (int it = 0; it < cell_res; it++) {
+			for (size_t i : face) {
+				if (metal(i)) {
+					continue;
+				}
+				Vector3 sum = way[i] * 2.0f;
+				for (int k = 0; k < 26; k++) {
+					const size_t j = (size_t)((ptrdiff_t)i + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx);
+					if (one(i, j) && way[j] != Vector3() && way[j].dot(way[i]) > 0.35f) {
+						sum += way[j] * DIRS.l[k];
+					}
+				}
+				next[i] = sum.normalized();
+			}
+			way.swap(next);
+		}
+		for (size_t i : face) {
+			const float stuff = mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface;
+			if (stuff == 8.0f || stuff == 0.0f) {
+				Vector3 n = way[i];
+				n.y = n.y < 0.0f ? n.y * 0.45f : n.y * 0.8f; // under a chin and a nose it does not go black
+				if (stuff == 8.0f) {
+					n.z += 0.2f;
+				}
+				way[i] = n.normalized();
+			}
+		}
+	}
 	// Hair takes the light of the head it lies on more than of the lock it is cut from: a lock's own planes, each with
 	// its light, are patches that cross the strands, and a head of hair reads as camouflage. The strands are painted (T_HAIR).
 	for (size_t i : face) {
@@ -1289,7 +1680,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		const Vector3 at = Vector3((float)((int)(i % g.sx) + g.ox) + 0.5f, (float)((int)(i / ((size_t)g.sx * g.sz)) + g.oy) + 0.5f, (float)((int)((i / g.sx) % g.sz) + g.oz) + 0.5f) * c - joints[2];
 		Vector3 out_n(at.x, std::max(0.0f, at.y - 2.6f) * 0.55f, at.z + 0.35f);
 		if (out_n.length_squared() > 0.01f) {
-			way[i] = (out_n.normalized() * 0.85f + way[i] * 0.15f).normalized();
+			way[i] = (out_n.normalized() * (round_head ? 0.6f : 0.85f) + way[i] * (round_head ? 0.4f : 0.15f)).normalized();
 		}
 	}
 	for (size_t i : face) {
@@ -1320,7 +1711,12 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		bool on = false, moved = false;
 		uint8_t snap = 0; // axes along which the corner stays on its plane: a cut edge, or the line between two colours
 	};
-	std::vector<Corner> net;
+	struct Free {
+		void operator()(void *p) const { std::free(p); }
+	};
+	std::unique_ptr<Corner[], Free> net; // zeroed pages: only those a surface runs through are ever touched
+	std::vector<size_t> lit_up;          // the corners on the surface, in order
+	size_t corners = 0;
 	const int mr = relax > 0 ? 1 : 0, cx = g.sx + 1, cz = g.sz + 1, cy = g.sy + 1;
 	auto corner = [&](int x, int y, int z) -> Corner & { return net[(size_t)x + (size_t)cx * ((size_t)z + (size_t)cz * (size_t)y)]; };
 	if (mr > 0) {
@@ -1328,10 +1724,31 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		const float small = 0.04f / (float)cell_res, big = 1.5f / (float)cell_res;
 		const int fx = g.sx + 2, fz = g.sz + 2, fy = g.sy + 2;
 		std::vector<float> vo((size_t)fx * fy * fz, big);
+		// what of a row of cells, or of corners, can lie on the surface: the solid part of the rows round it
+		const bool alone = lay.size() == 1;
+		auto span = [&](int y0, int y1, int z0, int z1, int &a, int &b) {
+			a = INT_MAX;
+			b = -1;
+			for (int y = std::max(y0, 0); y <= std::min(y1, g.sy - 1); y++) {
+				for (int z = std::max(z0, 0); z <= std::min(z1, g.sz - 1); z++) {
+					a = std::min(a, r_lo[(size_t)z + (size_t)g.sz * y]);
+					b = std::max(b, r_hi[(size_t)z + (size_t)g.sz * y]);
+				}
+			}
+			return b >= 0;
+		};
 		for (int y = -1; y <= g.sy; y++) {
 			for (int z = -1; z <= g.sz; z++) {
 				float *to = &vo[(size_t)fx * ((size_t)(z + 1) + (size_t)fz * (size_t)(y + 1))];
-				for (int x = -1; x <= g.sx; x++) {
+				int from = -1, till = g.sx;
+				if (alone) {
+					if (!span(y - 1, y + 1, z - 1, z + 1, from, till)) {
+						continue;
+					}
+					from = std::max(from - 1, -1);
+					till = std::min(till + 1, g.sx);
+				}
+				for (int x = from; x <= till; x++) {
 					float val = big;
 					bool solid = false;
 					for (const Grid *e : lay) {
@@ -1352,11 +1769,19 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				}
 			}
 		}
-		net.resize((size_t)cx * cy * cz);
+		corners = (size_t)cx * cy * cz;
+		net.reset((Corner *)std::calloc(corners, sizeof(Corner)));
 		const ptrdiff_t ox = 1, oz = fx, oy = (ptrdiff_t)fx * fz;
 		for (int y = 0; y < cy; y++) {
 			for (int z = 0; z < cz; z++) {
-				for (int x = 0; x < cx; x++) {
+				int from = 0, till = cx - 1;
+				if (alone) {
+					if (!span(y - 1, y, z - 1, z, from, till)) {
+						continue;
+					}
+					till = std::min(till + 1, cx - 1);
+				}
+				for (int x = from; x <= till; x++) {
 					// the eight cells round the corner: bit 0 x, bit 1 y, bit 2 z
 					const float *q = &vo[(size_t)x + (size_t)fx * ((size_t)z + (size_t)fz * (size_t)y)];
 					const float f[8] = { q[0], q[ox], q[oy], q[ox + oy], q[oz], q[ox + oz], q[oy + oz], q[ox + oy + oz] };
@@ -1369,6 +1794,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					}
 					Corner &c = corner(x, y, z);
 					c.on = true;
+					lit_up.push_back((size_t)x + (size_t)cx * ((size_t)z + (size_t)cz * (size_t)y));
 					int cross = 0;
 					uint8_t ms[8], rm[8];
 					bool seen[8];
@@ -1474,9 +1900,9 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	// One easing of the net along the surface: an edge cut slantwise through the cells is a line, not a stair. Metal and
 	// the painted face keep every corner where it was carved.
 	if (mr > 0) {
-		std::vector<uint8_t> hard(net.size(), 0);
+		std::vector<uint8_t> hard(corners, 0);
 		for (size_t i : face) {
-			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f || bone >= 15) {
+			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f || (bone >= 15 && bone != skirt)) {
 				int y = (int)(i / ((size_t)g.sx * g.sz)), z = (int)((i / g.sx) % g.sz), x = (int)(i % g.sx);
 				for (int k = 0; k < 8; k++) {
 					hard[(size_t)(x + (k & 1)) + (size_t)cx * ((size_t)(z + ((k >> 2) & 1)) + (size_t)cz * (size_t)(y + ((k >> 1) & 1)))] = 1;
@@ -1489,14 +1915,13 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		std::vector<std::pair<size_t, Vector3>> to;
 		for (int pass = 0; pass < 3; pass++) {
 			to.clear();
-			for (int y = 0; y < cy; y++) {
-				for (int z = 0; z < cz; z++) {
-					for (int x = 0; x < cx; x++) {
-						size_t i = (size_t)x + (size_t)cx * ((size_t)z + (size_t)cz * (size_t)y);
-						if (!net[i].on || hard[i]) {
+			{
+				{
+					for (const size_t i : lit_up) {
+						if (hard[i]) {
 							continue;
 						}
-						const int at[3] = { x, y, z };
+						const int at[3] = { (int)(i % cx), (int)(i / ((size_t)cx * cz)), (int)((i / cx) % cz) };
 						Vector3 sum;
 						float n = 0.0f;
 						for (int a = 0; a < 3; a++) {
@@ -1534,9 +1959,26 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 		}
 	}
+	std::vector<Vector3> bent; // the head's own: a normal to a corner, so a cell is lit across and not as one tile
+	if (soft) {
+		bent.assign(corners, Vector3());
+		for (size_t i : face) {
+			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f) {
+				continue;
+			}
+			const int y = (int)(i / ((size_t)g.sx * g.sz)), z = (int)((i / g.sx) % g.sz), x = (int)(i % g.sx);
+			for (int k = 0; k < 8; k++) {
+				bent[(size_t)(x + (k & 1)) + (size_t)cx * ((size_t)(z + ((k >> 2) & 1)) + (size_t)cz * (size_t)(y + ((k >> 1) & 1)))] += way[i];
+			}
+		}
+	}
 	float cell = 1.0f / (float)cell_res;
 	const float size = S * (bone < (int)scales.size() ? scales[bone] : 1.0f);
-	const float grow = 0.012f; // faces overlap their neighbours by a hair, so merged edges never let light through
+	// Faces overlap their neighbours by a hair, so merged edges never let light through. Hanging cloth bends between its panels:
+	// a long face stays straight where its small neighbours follow the bend (a dark dash on a pale apron), so there they are
+	// short and overlap by a millimetre.
+	const float grow = skinned ? 0.07f : 0.012f;
+	const int longest = skinned ? 4 : 1 << 20;
 	std::vector<uint16_t> mask;
 	int dims[3] = { g.sx, g.sy, g.sz }, org[3] = { g.ox, g.oy, g.oz };
 	const ptrdiff_t strides[3] = { 1, slab, row }; // in occ
@@ -1547,16 +1989,16 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		int nu = dims[u], nw = dims[w];
 		mask.assign((size_t)nu * nw, 0);
 		for (int sgn = -1; sgn <= 1; sgn += 2) {
-			for (int s = 0; s < dims[axis]; s++) {
+			for (int s = box_lo[axis]; s <= box_hi[axis]; s++) {
 				bool any = false;
 				const uint8_t *oc = &occ[(size_t)fr + (size_t)px * ((size_t)fr + (size_t)pz * (size_t)fr)] + strides[axis] * s;
 				const uint16_t *tn = &tone[0] + gs[axis] * s;
 				const ptrdiff_t su = strides[u], nb = strides[axis] * sgn, tu = gs[u];
-				for (int cw = 0; cw < nw; cw++) {
-					const uint8_t *ow = oc + strides[w] * cw;
-					const uint16_t *tw = tn + gs[w] * cw;
+				for (int cw = box_lo[w]; cw <= box_hi[w]; cw++) {
+					const uint8_t *ow = oc + strides[w] * cw + su * box_lo[u];
+					const uint16_t *tw = tn + gs[w] * cw + tu * box_lo[u];
 					uint16_t *mk = &mask[(size_t)cw * nu];
-					for (int cu = 0; cu < nu; cu++, ow += su, tw += tu) {
+					for (int cu = box_lo[u]; cu <= box_hi[u]; cu++, ow += su, tw += tu) {
 						uint16_t t = (ow[0] && !ow[nb]) ? *tw : 0;
 						mk[cu] = t;
 						any |= t != 0;
@@ -1567,8 +2009,8 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				}
 				// first the cells that lie on a curve, one by one; then what is left, flat, merged by colour
 				for (int pass = mr > 0 ? 0 : 1; pass < 2; pass++)
-				for (int b = 0; b < nw; b++) {
-					for (int a = 0; a < nu;) {
+				for (int b = box_lo[w]; b <= box_hi[w]; b++) {
+					for (int a = box_lo[u]; a <= box_hi[u];) {
 						uint16_t t = mask[(size_t)b * nu + a];
 						if (!t) {
 							a++;
@@ -1620,15 +2062,18 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 								const Vector3 lit = face_n != Vector3() && face_n.dot(flat) > (own_light ? (M.surface == 8.0f ? -0.8f : -0.5f) : 0.2f) ? face_n.normalized() : flat;
 								for (int k = 0; k < 4; k++) {
 									Vector3 p = ps[k], n = lit;
+									if (soft && M.surface != 4.0f) {
+										const Vector3 b = bent[(size_t)(cs[k] - &net[0])];
+										if (b.dot(lit) > 0.2f) {
+											n = (b.normalized() * 0.75f + lit * 0.25f).normalized();
+										}
+									}
 									out.v.push_back((p * cell - joint) * size);
 									out.n.push_back(n);
 									out.c.push_back(col);
 									out.uv.push_back(Vector2(M.glow ? 1.0f : 0.0f, M.surface));
 									if (skinned) {
-										out.bones.push_back(bone);
-										out.bones.push_back(0);
-										out.bones.push_back(0);
-										out.bones.push_back(0);
+										hang(bone, (int)(t >> 8) - 1, out.v.back(), out);
 									}
 								}
 								// Split along the diagonal that folds least. The winding is always the cell face's own, so the skin
@@ -1650,10 +2095,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							continue;
 						}
 						int ww = 1, hh = 1;
-						while (a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
+						while (ww < longest && a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
 							ww++;
 						}
-						for (; b + hh < nw; hh++) {
+						for (; hh < longest && b + hh < nw; hh++) {
 							bool ok = true;
 							for (int k = 0; k < ww && ok; k++) {
 								ok = mask[(size_t)(b + hh) * nu + a + k] == t;
@@ -1689,10 +2134,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							out.c.push_back(col);
 							out.uv.push_back(Vector2(M.glow ? 1.0f : 0.0f, M.surface));
 							if (skinned) {
-								out.bones.push_back(bone);
-								out.bones.push_back(0);
-								out.bones.push_back(0);
-								out.bones.push_back(0);
+								hang(bone, (int)(t >> 8) - 1, out.v.back(), out);
 							}
 						}
 						static const int A[6] = { 0, 2, 1, 0, 3, 2 }, B[6] = { 0, 1, 2, 0, 2, 3 };
@@ -1812,6 +2254,11 @@ Array FigureSculptor::bake(const PackedInt32Array &bones, int factor, const Pack
 			all.add(*e);
 		}
 	}
+	if (std::find(want.begin(), want.end(), skirt) != want.end()) {
+		if (const Grid *e = ready(skirt)) {
+			all.add(*e);
+		}
+	}
 	// The head and the faces that fill its windows are meshed as one surface.
 	const int HEAD = 2, EYES = BODY, BROW = BODY + 3, MOUTH = BODY + 7, HANDS = BODY + 12;
 	bool loose = false;
@@ -1846,13 +2293,7 @@ Array FigureSculptor::bake(const PackedInt32Array &bones, int factor, const Pack
 	a[Mesh::ARRAY_INDEX] = packed<PackedInt32Array>(out.idx);
 	if (skinned) {
 		a[Mesh::ARRAY_BONES] = packed<PackedInt32Array>(out.bones);
-		PackedFloat32Array w;
-		w.resize((int64_t)out.bones.size());
-		float *p = w.ptrw();
-		for (int64_t i = 0; i < w.size(); i++) {
-			p[i] = (i & 3) == 0 ? 1.0f : 0.0f;
-		}
-		a[Mesh::ARRAY_WEIGHTS] = w;
+		a[Mesh::ARRAY_WEIGHTS] = packed<PackedFloat32Array>(out.weights);
 	}
 	return a;
 }
@@ -1905,6 +2346,57 @@ PackedInt32Array FigureSculptor::surface_at(int b, const PackedVector3Array &poi
 		if (g.in(x, y, z)) {
 			uint8_t m = g.mat[g.at(x, y, z)];
 			to[i] = m ? (int)mats[std::min((size_t)(m - 1), mats.size() - 1)].surface + 1 : 0;
+		}
+	}
+	return out;
+}
+
+// Where the front of a bone lies: for each point (x, y in the bone's space, metres) the z of the first surface of one of
+// `own` looking from the front, on the carved field and not on the cells; -1000 where there is none.
+PackedFloat32Array FigureSculptor::front(int b, const PackedVector2Array &points, const PackedInt32Array &own) const {
+	PackedFloat32Array out;
+	out.resize(points.size());
+	out.fill(-1000.0f);
+	if (b < 0 || b >= (int)grids.size() || !grids[b].used) {
+		return out;
+	}
+	const Grid &g = grids[b];
+	const Vector3 j = b < (int)joints.size() ? joints[b] : Vector3();
+	const float k = S * (b < (int)scales.size() ? scales[b] : 1.0f);
+	std::vector<uint8_t> mine(256, own.is_empty() ? 1 : 0);
+	for (int i = 0; i < own.size(); i++) {
+		if (own[i] >= 0 && own[i] < 255) {
+			mine[own[i] + 1] = 1;
+		}
+	}
+	mine[0] = 0;
+	float *to = out.ptrw();
+	const float big = 1.5f / (float)res;
+	for (int64_t i = 0; i < points.size(); i++) {
+		const float px = (points[i].x / k + j.x) * (float)res - (float)g.ox - 0.5f, py = (points[i].y / k + j.y) * (float)res - (float)g.oy - 0.5f;
+		const int x = (int)std::floor(px), y = (int)std::floor(py);
+		if (x < 0 || y < 0 || x + 1 >= g.sx || y + 1 >= g.sy) {
+			continue;
+		}
+		const float u = px - (float)x, v = py - (float)y;
+		const int nx = x + (u > 0.5f ? 1 : 0), ny = y + (v > 0.5f ? 1 : 0);
+		auto d = [&](int z) {
+			auto q = [&](int a, int c) { return clampf(g.d[g.at(a, c, z)], -big, big); };
+			return mixf(mixf(q(x, y), q(x + 1, y), u), mixf(q(x, y + 1), q(x + 1, y + 1), u), v);
+		};
+		for (int z = g.sz - 2; z >= 0; z--) {
+			if (!mine[g.mat[g.at(nx, ny, z)]]) {
+				continue;
+			}
+			float zz = (float)z + 0.5f;
+			if (!g.mat[g.at(nx, ny, z + 1)]) {
+				const float d0 = d(z), d1 = d(z + 1);
+				if (d0 < 0.0f && d1 > 0.0f) {
+					zz = (float)z + d0 / (d0 - d1);
+				}
+			}
+			to[i] = ((zz + 0.5f + (float)g.oz) / (float)res - j.z) * k;
+			break;
 		}
 	}
 	return out;
@@ -1977,6 +2469,11 @@ void FigureSculptor::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("sculpt", "ops", "cells_per_unit"), &FigureSculptor::sculpt);
 	ClassDB::bind_method(D_METHOD("bake", "bones", "factor", "folded", "skinned"), &FigureSculptor::bake);
 	ClassDB::bind_method(D_METHOD("set_relax", "times"), &FigureSculptor::set_relax);
+	ClassDB::bind_method(D_METHOD("set_round", "on"), &FigureSculptor::set_round);
+	ClassDB::bind_method(D_METHOD("set_sways", "rows"), &FigureSculptor::set_sways);
+	ClassDB::bind_method(D_METHOD("set_skirt", "bone", "first", "waist", "ring", "z"), &FigureSculptor::set_skirt);
+	ClassDB::bind_method(D_METHOD("add", "ops"), &FigureSculptor::add);
+	ClassDB::bind_method(D_METHOD("front", "bone", "points", "own"), &FigureSculptor::front);
 	ClassDB::bind_method(D_METHOD("bone_box", "bone"), &FigureSculptor::bone_box);
 	ClassDB::bind_method(D_METHOD("surface_at", "bone", "points"), &FigureSculptor::surface_at);
 	ClassDB::bind_method(D_METHOD("look", "bone", "eye", "step", "cols", "rows", "deep"), &FigureSculptor::look);
