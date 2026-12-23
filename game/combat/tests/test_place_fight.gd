@@ -401,6 +401,8 @@ func _ground(p: Vector3) -> Vector3:
 
 func _set_foe(at: Vector3, yaw: float) -> Dictionary:
 	var f := _foe()
+	lv.combat_encounters._bandit_home = at           # (his leash goes with him)
+	f["far_t"] = 0.0
 	f["hp"] = f["max_hp"]
 	f["alive"] = true
 	f["state"] = "chase"
@@ -452,8 +454,8 @@ func _valley() -> void:
 		if String(f["id"]) != FOE:
 			f["present"] = false
 			f["pos"] = (f["pos"] as Vector3) + Vector3(0.0, -200.0, 0.0)
-	var edge := PlaceFind.near(lv, _foe()["home_pos"], "edge")
-	var wet := PlaceFind.near(lv, _foe()["home_pos"], "water")
+	var edge: Dictionary = await PlaceFind.near(lv, _foe()["home_pos"], "edge")
+	var wet: Dictionary = await PlaceFind.near(lv, _foe()["home_pos"], "water")
 	print("PLACE edge %s water %s" % [edge, wet])
 	if u.check(not edge.is_empty(), "PF11 there is a drop in the country by the camp"):
 		await _valley_edge(ce, edge)
@@ -511,13 +513,15 @@ func _valley_edge(ce: ValleyCombatEncounters, e: Dictionary) -> void:
 	u.check((f["actor"] as Node3D).global_position.y < feet.y - 1.0, "PF11 and his body below", (f["actor"] as Node3D).global_position)
 	# he drives the hero
 	f["alive"] = true
-	(f["actor"] as EncounterActor).stand_up(feet, yaw)
+	(f["actor"] as EncounterActor).stand_up(_ground(feet - way * 2.2), yaw)       # (not where the hero is put: two in one place are pressed apart)
 	for k: String in ["over", "over_from", "lies_y"]:
 		f.erase(k)
 	f["corpse_t"] = -1.0
 	f = _set_foe(_ground(feet - way * 2.2), yaw)
 	ce.place.free_at = 0.0
-	await _put(feet, wrapf(yaw + PI, -PI, PI))
+	await _settle(3)
+	await _put(_ground(feet - way * 0.25), wrapf(yaw + PI, -PI, PI))
+	var stood := lv.player_actor.global_position
 	f = _set_foe(_ground(feet - way * 2.2), yaw)
 	f["cooldown_t"] = 0.0
 	lv.place_fight().last = {}
@@ -533,7 +537,7 @@ func _valley_edge(ce: ValleyCombatEncounters, e: Dictionary) -> void:
 			break
 		if not shoved:
 			lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp
-	print("PLACE boot: hero %s of %s, foe %s %s, drive %s, danger %s" % [lv.player_actor.global_position, feet, f["pos"], f["state"], f.get("drive"),
+	print("PLACE boot: hero stood %s, now %s of %s, foe %s %s, drive %s, danger %s" % [stood, lv.player_actor.global_position, feet, f["pos"], f["state"], f.get("drive"),
 		ce.place.ahead(lv.player_actor.global_position, way, 1.1)])
 	u.check(told, "PF12 he sees the hero before the drop, and that is told")
 	u.check(shoved, "PF12 his boot is meant to put him over")

@@ -56,6 +56,7 @@ func _roll(nm: String, n: int, each: int, at := Vector3.INF, whole := true) -> v
 func _set(foe: Vector3, me: Vector3) -> void:
 	var f := _foe()
 	var actor := f["actor"] as EncounterActor
+	lv.combat_encounters._bandit_home = foe
 	for k: String in ["over", "over_from", "lies_y"]:
 		f.erase(k)
 	var yaw := atan2(me.x - foe.x, me.z - foe.z)
@@ -103,8 +104,8 @@ func _run() -> void:
 			f["present"] = false
 			f["pos"] = (f["pos"] as Vector3) + Vector3(0.0, -200.0, 0.0)
 	var home: Vector3 = _foe()["home_pos"]
-	var edge := PlaceFind.near(lv, home, "edge")
-	var wet := PlaceFind.near(lv, home, "water")
+	var edge: Dictionary = await PlaceFind.near(lv, home, "edge")
+	var wet: Dictionary = await PlaceFind.near(lv, home, "water")
 	print("PLACE FILM edge %s water %s" % [edge, wet])
 	for shot: Array in [["edge_tp", &"tp", edge], ["edge_fp", &"fp", edge], ["water_tp", &"tp", wet]]:
 		var e: Dictionary = shot[2]
