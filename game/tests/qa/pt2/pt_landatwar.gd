@@ -179,7 +179,7 @@ func night_after() -> void:
 		await p.run_to(door + od * 2.0)
 		QP.LJ.face(v, door + od * 6.0)
 		await _frames(4)
-		var hud := p.hud_prompt()
+		var hud: String = v.hud.prompt_text() if v.hud.is_prompt_visible() else ""
 		await p.press(&"interact")
 		await _frames(8)
 		var rq := ValleyRest.of(v)
@@ -189,7 +189,7 @@ func night_after() -> void:
 			rq._card.choice_selected.emit("sleep")
 			await _frames(30)
 			print("[V10] %s slept: %s | toast %s" % [p.clock(), str(rq.last_result), str(p.new_toasts())])
-			if hours() > 20.0 or p.hour() < 12.0:
+			if hours() > 20.0 or posmod(p.tick(), 1440) < 720:
 				return
 		elif ids.has("wait_dusk") or ids.has("wait_hour"):
 			rq._card.choice_selected.emit("wait_dusk" if ids.has("wait_dusk") else "wait_hour")
