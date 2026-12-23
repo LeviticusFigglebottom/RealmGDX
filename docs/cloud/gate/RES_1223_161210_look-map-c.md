@@ -1,4 +1,4 @@
-# Result 1223_161210_look-map-c (part, 2 to come, 16:26 UTC, by GT8)
+# Result 1223_161210_look-map-c (part, 2 to come, 16:27 UTC, by GT8)
 - branch: claude/prod-ui-compass-one@518b758f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -81,5 +81,7 @@ FIRST HOUR: 5 passed, 0 failed
 ```
 ONE ON THE WAY: 6/6 passed
 ```
+
+13 of 15 are done and green, the tab row of test_ten_screens_host, the vitals of ui_detox and the string table among them (red on 832dc3fa).
 
 
