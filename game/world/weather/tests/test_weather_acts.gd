@@ -31,6 +31,7 @@ func _run() -> void:
 	_a_one_source()
 	_b_ground()
 	_c_forecast()
+	_c_short_seasons()
 	_d_save()
 	_e_knob_row()
 
@@ -156,6 +157,13 @@ func _c_forecast() -> void:
 	a.advance_ticks(int(far[3]["in_ticks"]))
 	_ok(a.weather_state == String(far[3]["state"]), "C3 four turns ahead hold too")
 	_ok(_told_true(_sim(23), 5, 7) > 0, "C4 planted: a wrong sign is caught")
+
+
+## Seasons of thirty days (time.days_per_season): the forecast and the ground go by the same calendar as the sky.
+func _c_short_seasons() -> void:
+	var ws := _sim(5)
+	ws.apply_knobs({"time.days_per_season": 30})
+	_ok(ws.season_days == 30 and _told_true(ws, 200) == 0, "C5 with seasons of thirty days the forecast is still what comes")
 
 
 func _d_save() -> void:
