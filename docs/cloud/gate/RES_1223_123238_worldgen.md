@@ -1,4 +1,4 @@
-# Result 1223_123238_worldgen (part, 1 to come, 13:10 UTC, by GT3)
+# Result 1223_123238_worldgen (final, 13:13 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_land_of cannot end on 83245ec2, by a fault of the test: line 53 calls `create_with(..., PackedStringArray())`, and the fourth argument is a Dictionary (`{}`; map_layers_check.gd:20 has it right).** The SCRIPT ERROR ends `_run`, nothing calls quit, and the run stands for ever; I stopped all three after 8 to 10 minutes (shown as red below, rc -15). Its first 16 rows are green; the atlas, the roads and the talk were not reached. (plant=word is caught before line 53, plant=atlas is not reached.)
@@ -26,12 +26,13 @@ save_audit and l10n_lint, red on the lead's batch 3, are green here.
 
 **test_home_land: the old journey's rows are red as on 5f10b7bc and on the lead's batch 3, from the natural slopes 9037f89c, not from this branch** (RES_1223_113127_lead-batch3a.md).
 
-4 pass, 10 not; SCRIPT ERROR 3; leaks at exit: test_home_land_climate, test_player_words, test_player_words.on_5f10b7bc, test_player_words.run2, test_z_belorgard_fit
+4 pass, 11 not; SCRIPT ERROR 3; leaks at exit: test_home_land, test_home_land_climate, test_player_words, test_player_words.on_5f10b7bc, test_player_words.run2, test_z_belorgard_fit
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | data_tools | **red** | 895 | 2.1 | 3 |
 | test_config_live_world | PASS | 30 | 2.0 | 3 |
+| test_home_land | **red** | 1299 | 3.9 | 3 |
 | test_home_land_climate | PASS | 360 | 3.3 | 3 |
 | test_land_of | **red** | 627 | 2.1 | 2 |
 | test_land_of_REPAIRED_COPY | PASS | 32 | 2.1 | 1 |
@@ -69,6 +70,17 @@ FAILED: theme_lint check (no new hardcoded theme nouns/palettes)
 FAILED: signal_fit check (handlers fit their signals)
 FAILED: mod_lint tests
 FAILED: mod_lint parity fixture --check
+```
+
+test_home_land:
+```
+FAIL the old save: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -192), (-32, 
+FAIL the old save: its own 35 houses
+FAIL saved again and loaded: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -19
+FAIL saved again and loaded: its own 35 houses
+FAIL a journey looks only at what moved after it
+FAIL who stands on the ground of today is left there (1678 of 1792 places)
+SUMMARY 6 FAILED
 ```
 
 test_land_of:
