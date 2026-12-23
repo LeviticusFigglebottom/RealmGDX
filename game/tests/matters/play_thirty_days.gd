@@ -116,6 +116,8 @@ func _greet() -> void:
 	var at := Vector3.INF
 	for a: ValleyResidents.Agent in p.v.ai_director.residents.agents:           # whom he sees out of doors (headless draws nobody)
 		if a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.age != "child" and not (a.key in _greeted.slice(-6)):
+			if a.pos.distance_to(FlagonDoor.of(p.v).entry()["door"]) < 9.0:
+				continue                                   # at the inn's tables: the way there leads through its door
 			var d: float = a.pos.distance_to(p.pos())
 			if d < best:
 				best = d

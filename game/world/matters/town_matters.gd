@@ -301,6 +301,27 @@ func next_news(slot: int) -> Dictionary:
 	return {}
 
 
+## A week after an ending: whoever put himself in is sought out, once, by the one he stood by.
+func call_after() -> void:
+	for p: Dictionary in past:
+		if day < int(p["day"]) + rule("after_days") or day > int(p["day"]) + rule("after_days") * 4:
+			continue
+		for k: Variant in (p["said"] as Dictionary).keys() + (p["worked"] as Dictionary).keys():
+			if not (String(k) in (p.get("sought", []) as Array)):
+				p["sought"] = (p.get("sought", []) as Array) + [String(k)]
+				add_news(int(String(k)), "after", String(p["id"]), String(p["won"]))
+
+
+## Who seeks him out with word `n` of kind "after": his side's own, "" when that one has had his say already.
+func seeker(slot: int, n: Dictionary) -> String:
+	for p: Dictionary in past:
+		if String(p["id"]) == String(n["id"]) and str(slot) in (p.get("sought", []) as Array):
+			var s := String((p["worked"] as Dictionary).get(str(slot), (p["said"] as Dictionary).get(str(slot), "a")))
+			var key := String((matter(String(p["id"]))[s] as Dictionary)["key"])
+			return key if String(after_line(slot, key).get("id", "")) == String(n["id"]) else ""
+	return ""
+
+
 func news_told(slot: int) -> void:
 	(news.get(str(slot), []) as Array).pop_front()
 

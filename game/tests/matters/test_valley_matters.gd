@@ -13,6 +13,7 @@ extends SceneTree
 ##   VM9  a week later both sides speak of it in their own talk or at their stall, with him in it; once
 ##   VM10 the council's matter: a motion lies before the realm's council; the paper: names asked in the town's own talk
 ##   VM11 the evening before the vote he is told of the hearing, both stand at the hall's door, he may speak there
+##   VM15 (after VM9) he goes to nobody: a week later the one he stood by comes to him
 ##   VM14 (after VM9) the two do not stand about through a wait or a night
 ##   VM13 (before VM10's paper) away from the square's places they quarrel near him; the town's talk names who and what
 ##   VM12 the names turned the vote: the same council without them votes the other way or by fewer
@@ -240,7 +241,7 @@ func _run_two() -> void:
 	# VM9
 	t.day = _day()
 	t.rest_until = _day() + 100
-	t.past = [{"id": "cheap_grain", "day": _day() - 1, "won": "a", "heard": 1, "said": {str(slot): "a"}, "worked": {str(slot): "a"}, "told": {}, "text": ""}]
+	t.past = [{"id": "cheap_grain", "day": _day() - 1, "won": "a", "heard": 1, "said": {str(slot): "a"}, "worked": {str(slot): "a"}, "told": {}, "text": "", "sought": [str(slot)]}]
 	await _to(TownMatters.rule("after_days"), 11.0)
 	await _until(func() -> bool: return t.day == _day(), 4.0)
 	var talk := ValleyTalk.of(v)
@@ -274,6 +275,24 @@ func _run_two() -> void:
 					LJ.press_card(v, id)
 			await process_frame
 	_ok("VM9", words.size() == 2 and String(words[0][1]).contains("paid my price") and String(words[1][1]).contains("barnful") and t.after_line(slot, "wendel_marsh").is_empty(), "a week later both name what he did, once", words)
+
+	# VM15: he looks for nobody; the one he stood by comes to him, once
+	t.past = [{"id": "cheap_grain", "day": _day() - TownMatters.rule("after_days"), "won": "a", "heard": 1, "said": {str(slot): "a"}, "worked": {str(slot): "a"}, "told": {}, "text": ""}]
+	t.call_after()
+	await _to(0 if v.ai_director.clock.hour_f() < 11.0 else 1, 12.0)
+	LJ.stand(v, _sq())
+	vm._run_cool = 0.0
+	came = await _until(func() -> bool: return bool(vm.state()["called"]), 150.0)
+	var seeks := String(vm.state()["runner"])
+	if came:
+		LJ.face(v, res.agent(seeks).pos)
+		await process_frame
+		await LJ.press(self, v, &"interact")
+		await process_frame
+		text = _card_text()
+		LJ.press_card(v, "close")
+	t.call_after()
+	_ok("VM15", came and seeks == "wendel_marsh" and text.contains("paid my price") and t.next_news(slot).is_empty() and t.after_line(slot, seeks).is_empty(), "he seeks nobody out: the one he stood by comes to him, once", [came, seeks, text])
 
 	# VM14: two at it, and he sleeps: nobody stands there the next noon. (Found by the thirty days.)
 	t.rest_until = 0

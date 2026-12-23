@@ -60,6 +60,7 @@ var _phase := ""                         # "" | gather | wait | talk | linger
 var _hearing := false
 var _since := 0                          # the Chronicle minute they set out
 var _run_since := 0
+var _run_words := "runner_bark"
 var _last_runner := ""                   # not the same one twice running
 var _why := ""                           # why the last try came to nothing (tests)
 var _moved := 0                          # how often they went after him, this time
@@ -150,6 +151,7 @@ func sync(lv: Node) -> Array:
 	if today <= t.day and not voted:
 		return []
 	var out := t.advance(snapshot(s))
+	t.call_after()
 	for e: Dictionary in out:
 		if e.has("began"):
 			_began(s, t, c)
@@ -523,7 +525,14 @@ func _send_runner(lv: Node) -> void:
 	var me := _player(lv)
 	var best := RUN_LEASH_M
 	var key := ""
+	if String(n["kind"]) == "after":
+		key = t.seeker(_slot(lv), n)
+		if key == "":
+			t.news_told(_slot(lv))               # he has heard it from that one already
+			return
 	for a: ValleyResidents.Agent in res.agents:
+		if String(n["kind"]) == "after":
+			break
 		if (a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK) or res.external_hold.has(a.eid) or a.seated or a.speaker == "" or a.age == "child" or a.key == _last_runner \
 				or String(a.person.get("role", "")) in ((TownMatters.data()["rules"] as Dictionary)["runner_not"] as Array) or a.activity == "stall_front" or a.key in [String((m["a"] as Dictionary)["key"]), String((m["b"] as Dictionary)["key"])]:
 			continue
@@ -533,6 +542,7 @@ func _send_runner(lv: Node) -> void:
 			key = a.key
 	if key != "":
 		_run = _take(res, key, me, me)
+		_run_words = "after_bark" if String(n["kind"]) == "after" else "runner_bark"
 		_last_runner = key
 		_run_since = _now(lv)
 	_run_t = 0.0
@@ -560,7 +570,7 @@ func _tick_runner(lv: Node, dt: float) -> void:
 		_face(a, me, dt)
 		_run_t += dt
 		if not _run_called and res.gate != null:
-			_run_called = res.gate.say(a.speaker, TownMatters.word("runner_bark"), {"exchange": true, "speaker_pos": a.pos, "listener_pos": (lv.get(&"player_actor") as Node3D).global_position,
+			_run_called = res.gate.say(a.speaker, TownMatters.word(_run_words), {"exchange": true, "speaker_pos": a.pos, "listener_pos": (lv.get(&"player_actor") as Node3D).global_position,
 				"head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7})
 		if _run_t > RUN_WAIT_S and _ctx.is_empty():
 			_end_run(lv)                     # he would not listen: he tries again later, and the third time calls it out
@@ -582,6 +592,8 @@ static func news_text(t: TownMatters, n: Dictionary, slot: int) -> String:
 	if n.is_empty():
 		return ""
 	var id := String(n["id"])
+	if String(n["kind"]) == "after":
+		return "\"%s\"" % String(t.after_line(slot, t.seeker(slot, n)).get("text", ""))
 	var m := TownMatters.matter(id)
 	var won := String(n.get("won", ""))
 	var s := String((t.cur.get("said", {}) as Dictionary).get(str(slot), "a")) if String(n["kind"]) == "sits" else won
@@ -647,6 +659,10 @@ func use_interact_target(lv: Node, c: Dictionary) -> bool:
 			if n.is_empty():
 				return false
 			_ctx = {"kind": "news", "who": String(c.get("who", "")), "text": news_text(t, n, _slot(lv)), "id": String(n["id"])}
+			if String(n["kind"]) == "after":
+				var al := t.after_line(_slot(lv), t.seeker(_slot(lv), n))
+				t.told(_slot(lv), int(al.get("row", -1)), String(al.get("side", "a")))
+				log.append({"day": t.day, "what": "after", "id": String(n["id"]), "yours": bool(al.get("yours", false))})
 			t.news_told(_slot(lv))
 			_run_tries = 0
 			log.append({"day": t.day, "what": "news", "id": String(n["id"]), "of": String(n["kind"])})
