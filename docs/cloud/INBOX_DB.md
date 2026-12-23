@@ -216,3 +216,11 @@ From the spec ledger: ice wights that freeze water and storm eels that charge it
 - She leaves her room at once (awake after 2 s) and stops at cell (587, 26, 294), in the passage west of L0R07, both times. There her way ends **with all doors open too**: no door holds her, the floor does not go on for a body. The archer at L0R03 stands at 0.9 m, she at 1.6 m. I take it for the water or a gap between (a player crosses it, the occupants' walk does not); it is your map, please look at x 560 to 587. If it is water: she should wade or stay where he cannot see her.
 - 62 % is your rule that no shot from outside takes him past his first phase. It is felt as arrows that stop hurting: 74 hits, nothing after the first dozen. The lead does not want that rule; with her able to come it is not needed here.
 - For comparison Karrow from 18.4 m (L0R05): there in 5 s, 20 strokes in 60 s. That is how all of them should be.
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **V66.** No great boss can be met in the default game: all 23 stand in the shut country. Wanted: the barrow king in the Barrow's last room, before the hoard. Measure: QA beats him once by parry, once by dodge, from New Journey.
+2. **A55.** In the barrow, which everyone enters, the drop and the spiders strike without warning and nothing can be disarmed. Wanted: a sign one can see, and a way out by tool or thrown stone. Measure: QA finds both by looking and disarms one by keys.
+3. **V55.** Secrets are built with fair clues, but no bot searches and no player has found one. Wanted: proof that looking is enough, and one secret in the Barrow. Measure: QA finds three by their clues alone, never by a marker.
+4. **P42.** Oozes that eat metal are in the rules but in no place a player reaches. Wanted: one ooze in the Vault, with a clue before it. Measure: three strikes with an iron blade, and the blade's card shows the corrosion.
+5. **P41.** No reachable foe uses fire, water or matter; the reactions run only behind a panel. Wanted: one foe with burning breath in a reachable room with straw. Measure: QA sees the straw catch, the fire spread, and the hero can use it against him.

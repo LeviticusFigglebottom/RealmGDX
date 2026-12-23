@@ -60,3 +60,11 @@ On `trial-s4b` 180aea6b8 both can be clicked and both begin the fantasy valley: 
 ## 2026-12-23, SP (the spec ledger): one order from `SPEC_LEDGER.md`
 Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
 1. **P94 and G091: options that do nothing** (`player.background_mode`, the arcade choice; G058: goods "extended"). Wire or hide. Measure: `config_reach` lists no option on New Journey's pages without a reader.
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **V02.** 89 settings on offer change only the history, never the valley, and nothing says so. Wanted: one plain line beside each on what a player will see of it. Measure: no setting on New Journey without its line; QA checks ten in play.
+2. **P88.** New Journey shows 30 basic settings deep under Advanced; a newcomer cannot tell which matter. Wanted: the eight that change his life most, on the first page. Measure: a first timer names what each does before he presses Begin.
+3. **P106.** Once a journey runs, nobody can look up which rules it was begun with. Wanted: a page in the Chronicle's book, made from the schema, with the changed ones on top. Measure: QA changes five rules and reads the same five after Continue.
+4. **P68.** The prehistoric setting trades by barter, yet rent, fines, wages, horses and the inn still take coin. Wanted: goods as pay in all five. Measure: QA lives three days there by keys and never sees the word for coin.
+5. **V173.** That presets are data is not proved: no mod has ever added one. Wanted: a seventh preset inside the example mod, listed beside the six. Measure: a test starts it from the title by keys; a broken file is refused with words.

@@ -83,3 +83,11 @@ The lead has ordered it: a siege ladder and the tower's ladders are climbed hand
 
 ## 2026-12-23 00:45 ET, lead
 From the spec ledger: (1) crowns taken by force without the player (S04: 0 coups in 60 histories): rulers' own plotters strike under the same odds as the player. (2) Policies as templates of a realm, four to six with names of its culture, that change what a man there may do and pays (G073). (3) Fame travels with the rumour, not at once (G052).
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **A70.** The map draws nothing of what the hero knows: no unknown land, no rumoured pins with doubt, no road classes, though the data are kept. Wanted: all three drawn. Measure: QA hears a rumour, sees a doubtful pin, goes there and sees it settle.
+2. **V154.** Carts stop, prices jump, and nobody in town can say why. Wanted: at least one person whose answer comes from the Chronicle's own cause. Measure: QA asks why after a raid, a fire and a war and gets three true answers.
+3. **G075.** The bridge warden takes three coins by a message and the tithe man is never met. Wanted: both stop him, name the law and wait for yes or no. Measure: QA pays once, refuses once, and each has its consequence.
+4. **V155.** Rulers decide by their nature, but no notice or herald gives a reason. Wanted: decrees and declarations that name the ruler's motive in plain words. Measure: across ten seeds a greedy and a pious ruler give different reasons for the same act.
+5. **G080.** Plots exist only on a page; no player has been drawn into one. Wanted: a conspirator who comes to him in town with an offer. Measure: QA, without opening the plots page, joins one plot and exposes another by keys.

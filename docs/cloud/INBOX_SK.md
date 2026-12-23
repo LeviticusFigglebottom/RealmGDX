@@ -52,3 +52,11 @@ Your lead's orders and a stage's gate go first. Numbers are ledger rows, measure
 
 ## 2026-12-23 00:45 ET, lead
 From the spec ledger: Frost and Rot in the player's hand, on the river and on bars (G111); forms and substances learned from tutors, tomes and shrines (G124); what casting does to the body is seen on it (P06).
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **V122.** The K page still draws the old weapon cards; trees and perk choices are not seen as a tree. Wanted: the page draws SkillTreeModel. Measured: QA raises one skill and picks a perk there by keys. Ask the lead first who draws it (L-208).
+2. **P02.** He earns attribute points and finds no button to spend them. Wanted: six buttons on the K page, with the points left and what each gives. Measured: a point spent by keys, felt in one number, kept after F9.
+3. **P04.** Many perks only raise a number. Wanted: in every skill, by level 50, one perk that lets him do something new. Measured: a count over 400 perks, and three such acts done by keys in the valley.
+4. **G117.** Above ground a spell costs Will; in the barrow it costs none, so casting there has no limit. Wanted: one cost everywhere. Measured: five casts in the barrow and five in the yard empty the bar alike.
+5. **G102.** Armour means nothing to magic. Wanted: Storm hurts a man in iron a third more than one in leather, by the rules already written. Measured: ten bolts at each, both numbers printed, and a townsman's hint says it.

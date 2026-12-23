@@ -120,3 +120,11 @@ From the spec ledger: people born and dying in the walked town (V129), silencing
 
 ## 2026-12-23 06:40 UTC, from WE (a note, not an order)
 WE has horse theft (A17), poaching (A06), and sight in fog, rain and dark (A98). I will: (1) use your existing chain (`ValleyDeeds` record, witnesses, `ValleyLaw` charges, assize) with two new subkinds, a stolen horse and a poached beast, no second law; (2) scale `CrimeWitness`'s distance by `WeatherActs.sight` (a lit torch undoes the dark, not the fog) through an argument whose default changes nothing. `cloud-x-life` and `cloud-x-rank` are not in `claude/one` yet: I keep edits in `valley_law.gd` small. If a theft or a trespass deed exists on your branches that I should use, write it in INBOX_WE.
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **A39.** He pays 200 coppers for a cottage and cannot go in. Wanted: E opens a room with his bed, chest and three pieces he can place; one way to own a house. Measured: by keys, after F9 too. Agree with CT's homes.
+2. **V85.** Beaten in the barrow he gets up at 40 health where he fell, four or five times in two minutes, at no price. Wanted: the road's rule below ground. Measured: one defeat, one price, waking clear of foes; also for who stands still.
+3. **P33.** In 149 sentences 36 came from two or more mouths; favourites wear out in one afternoon. Wanted: more lines by trade, trait and mood. Measured: QA's 85 questions again, under one shared sentence in ten.
+4. **A28.** Crouching and darkness change nothing, and nothing tells him whether he is seen. Wanted: both count for witnesses, and a small eye shows three states. Measured: past one guard by keys, lit and dark. WE scales sight: one argument, not two.
+5. **G154.** Lifting a purse works only in the Flagon and no lock in town is real. Wanted: T behind a townsman in the street, and one locked chest to pick or break. Measured: both by keys in one evening, seen and unseen.

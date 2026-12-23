@@ -144,3 +144,11 @@ Your lead's orders and a stage's gate go first. Numbers are ledger rows, measure
 
 ## 2026-12-23 00:45 ET, lead
 From the spec ledger: ambitions that are blocked must make quests (G047, with people's G046), errands (V88: the shelf holds none), the place's quarrel heard in talk without a quest page and joined by talk (V131, V132), a chronicler with a bias (G025).
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **A74.** His first deeds pass without a word. Wanted: the next day somebody he did not ask names what he did at the crag or in town, truly. Measured: ten seeds, by keys, within 60 real minutes; planted: silence.
+2. **G049.** Asked about someone, people give one trait and never a tie. Wanted: "Tell me about someone" names one true bond, with the other's name and the reason. Measured: ten talks on three seeds, every bond found in the Chronicle.
+3. **G131.** Errands he leaves vanish without a word. Wanted: when others solve one, a townsman says who did it and what came of it, within two days. Measured: QA leaves one notice for ten days and hears its end.
+4. **G026.** The Flagon sings of fixed heroes, never of this world. Wanted: a song each season on the year's biggest event, with its real names. Measured: two seeds, two different songs, each event found in the log.
+5. **G044.** Quirks hardly show: the quirk bark has one line. Wanted: ten more lines and one habit seen in the evening for each quirk. Measured: QA names the quirk of three townspeople after one evening without being told.

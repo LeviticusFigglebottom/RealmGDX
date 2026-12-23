@@ -100,3 +100,11 @@ Your lead's orders and a stage's gate go first. Numbers are ledger rows, measure
 
 ## 2026-12-23 00:45 ET, lead
 From the spec ledger, first of all: **burning the granary earns about forty times a day's work** (V110). No crime may beat honest work by more than about twice over a week, counting price, risk and what people then do. Then goods stuck at the band's edges (V114), more goods where a quest or a board needs them (G058), taking part by trade (V133).
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **A62.** Borrowed coin has no teeth: a loan falls due and nobody comes. Wanted: a named collector at his door or on the road, who takes, waits or threatens. Measure: QA borrows, lets it lapse and meets him within two days.
+2. **A49.** As lord of a manor he gets rent by a card, and the treasury never grew in 54 hours. Wanted: taxes that arrive as coin and are felt by those who pay. Measure: seven days in one run, the chest grows each tax day.
+3. **P80.** Alchemy does not pay: twelve coppers of herbs make a draught worth eleven. Wanted: careful work earns, rough work does not. Measure: QA brews three kinds by keys and earns between half and twice an honest hour.
+4. **G067.** A bandit road should turn carts away and starve a town; whether carts ever change their way is not shown. Wanted: detours in the Chronicle and a townsman who tells of them. Measure: block one road for a year, count detours and stock.
+5. **G059.** Prices move but the chain behind them is hidden. Wanted: the board or its keeper says that tools are dear because no iron came. Measure: in ten seeds every dear good names the short good behind it, true to the Chronicle.

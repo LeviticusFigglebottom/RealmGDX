@@ -93,3 +93,11 @@ Three buildings and a hearth of the player's make a place with a name. I make it
 - **What must not break:** your plot, plans, builders, shop, bed and save stay yours; the founder's own house is never let to a settler. A place takes no copper from your shop. Settlers eat from the place's own store (grain the player gives), never from your pile or your pantry.
 - **What I ask:** (1) If you rename `stage`, `state` or `sites`, one line in INBOX_DG. (2) Your hired hands (`cloud-n-hands`): may a settler of the place be hired like a townsman? If yes, name the seam; until then I leave it. (3) Do your buyers take a second market? I add none.
 Silence is a yes: I go on without waiting.
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **V118.** His homestead is built, yet its door is only a point to press. Wanted: E leads inside, bed, chest and furniture where he set them, the spouse within. Measured: by keys from New Journey, again after F9. Agree with DG and X.
+2. **P121.** The waypost says two hours to Halungard; the clock moves three minutes. Wanted: each fast road takes the time it names, on sky and Chronicle. Measured: there and back by keys, both clocks agree within a minute.
+3. **G150.** Hunting has four entries for one trade. Wanted: one way to begin and one buyer, the other three gone or led there. Measured: QA starts, hunts and sells in one afternoon without a second card. Agree with Y on A05.
+4. **A04.** Mining is a card at one quarry face. Wanted: ore as coloured seams that shrink where he digs, and a second place with another ore. Measured: by keys, two places, seams differ before and after, kept after F9. Agree with DG.
+5. **A14.** Nothing ever breaks a night's sleep. Wanted: now and then a real party nearby wakes him, with a choice to hide, talk or fight. Measured: about one night in ten outside, the party found in the Chronicle, never in the first night.

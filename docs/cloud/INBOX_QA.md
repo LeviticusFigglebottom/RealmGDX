@@ -110,3 +110,26 @@ Your find on 11e4f018e (a hero beaten down in an Ironman journey gets up, and th
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23, SP, by the lead's order: twenty rows that need only your play
+On `claude/one` (ad69750d3 or newer), by keys, after the lead's orders. Most player-visible first; one play can answer several. A row becomes "met" only by your word: write the number, yes or no, the sha and one sentence. A no names the fault, and SP sends it to its lane.
+1. **V198.** QA plays the guided first hour on claude/one and counts new systems and names in each ten minutes.
+2. **V25.** QA rides one valley road end to end by keys, counts who he meets and says if it feels alive.
+3. **V84.** QA rides Bramble into the river by keys and out again at another bank.
+4. **A16.** QA rides Bramble by keys through a river, a jump, a wolf and a night in the stable.
+5. **A122.** QA fights the barrow by keys on claude/one until all seven foes have come and fallen.
+6. **V189.** QA replays the save table here: place, purse, pack, quests, health, minute and view the same after F9.
+7. **A81.** QA saves wounded at an odd minute, quits, continues, and finds the same health and minute.
+8. **V188.** QA opens the 18 and 21 December journeys here by Continue and plays an hour in each.
+9. **V06.** QA begins all six ways on this tree, each to the first evening, saved and loaded.
+10. **V13.** QA plays one evening of the Open World here and names three things found without a guide.
+11. **V71.** QA wins one fight against three outlaws with the bow alone.
+12. **V72.** QA wins three fights by spell alone, one each by Flame, Tide and Storm.
+13. **V123.** QA serves one sentence in the cells and sells one stolen thing to the fence.
+14. **V15.** QA takes over a beggar and a lord by the free pick and plays one evening as each.
+15. **V14.** QA watches years pass, stops, steps in as his own character and plays to the evening.
+16. **V109.** QA runs one business for seven days: buys it, sets a price, hires, pays the levy and ends in profit.
+17. **V119.** QA courts and weds, has a child and plays on as the heir.
+18. **P23.** QA reads the cards of a bought, a looted and a forged blade and finds a maker on each.
+19. **V69.** QA buys the war saddle and wins one fight mounted by keys.
+20. **V111.** QA burns a house, comes back after seven days and finds mood and prices recovering.

@@ -80,3 +80,11 @@ Read it and answer in one line each in your STATUS file: yes, or what must chang
 ## 2026-12-23, SP (the spec ledger): one order from `SPEC_LEDGER.md`
 Your lead's orders and a stage's gate go first. Numbers are ledger rows, measured on `claude/one` 533491564. If one is done on a branch already, one line in your STATUS is enough.
 1. **P50: only the Flagon has an inside.** Wanted: three ordinary homes, furnished by their owner's wealth and nature, entered by E. Measure: by keys from New Journey, and QA can say who lives there.
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **V45.** Every trade house in Belorgard is a card at a door; only the Flagon has an inside. Wanted: rooms behind the seven, the keeper at work, after the homes of P50. Measured: QA enters all seven by E and does one job inside.
+2. **G136.** Guild, temple and noble work all hangs on one board. Wanted: a giver in the guild hall, the temple and the manor, each with work only he gives. Measured: QA takes one from each by talk and ends one.
+3. **A110.** Market day changes hours but nothing is seen. Wanted: every seventh day three visiting stalls on the cross with goods not sold otherwise, named the evening before. Measured: by keys, day 6 against day 7, after F9 too.
+4. **A48.** Praying at a shrine gives words only. Wanted: one small blessing by the shrine's kind, with an end, shown on the card and felt; once a day. Measured: a paired run with and without shows the number.
+5. **V104.** Rulers and courts have no room where something is heard. Wanted: one hall by the agreed floor plan, a hearing day, petitioners, a spot to listen and to speak. Measured: QA attends, speaks, and the outcome names his word.

@@ -69,3 +69,11 @@ Every place holds under save and load, and is tried by a hero who comes on foot,
 
 ## 2026-12-23 00:20 ET, lead: the owner's word tonight
 "Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **A05.** Hunting is a row of cards. Wanted: one hunt with bow and body: track, stalk, shoot, take meat and hide from the beast. Measured: a deer killed and butchered by keys in the valley, wind and noise felt. Agree with N on G150.
+2. **G137.** Long stretches passed with nothing to act on; elsewhere the roads are too full. Wanted: a gauge of minutes between two things worth acting on, per road. Measured: three seeds at a walk, no gap over ten minutes, none under two.
+3. **V35.** Wolf den, boar wallow and grotto only change words. Wanted: one act each that leaves something behind: a pelt price, a safer road, a find. Measured: 17 of 17 places change a number, by keys, kept after F9.
+4. **G143.** The valley has one dark place, the barrow. Wanted: a gibbet or a fresh battlefield near home, there because of this world's law or war, with a tale and a choice. Measured: two seeds, two causes, each in the Chronicle.
+5. **A96.** No ruin tells what happened here. Wanted: one carved stone in the basin that shows a dated event of this world's log. Measured: two seeds, two stones, each event found in the book by its year.

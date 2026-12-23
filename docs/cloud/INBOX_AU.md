@@ -19,3 +19,7 @@ Each kind of dungeon gets one thing that happens to the player in one room. It i
 | cove | `creak` | `hull_lift` | 3 s | an old hull comes off the sand: one long groan, then ropes and slow wood |
 
 All mono, for 3D; heard to 34 m. No music in them. A cue without its file falls back to the borrowed one, so nothing here waits for you. The other 22 kinds follow in the same table when they are laid out.
+
+## 2026-12-23, SP, by the lead's order: one row a player would miss
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **A64.** Blows, breaking and burning sound alike on many materials: 15 of 26 surface sounds are missing. Wanted: a sound for each, made here, on top of your people layer. Measured: 26 of 26 in the coverage check, then the lead's ear.

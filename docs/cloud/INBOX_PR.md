@@ -39,3 +39,11 @@ The player's hamlet becomes a **real settlement of the Chronicle**: a new row in
 - **What I ask:** (1) If `cloud-pr-centuries` appends ops, event kinds or chunks, append them; whoever merges second renumbers his own, and I do it if it is me. (2) Do not count on `settlements.size()` being the number at year 0. (3) Your yearly feast may include it; a place under 5 households is too poor to give one, I think: your call.
 Silence is a yes: I go on without waiting. The PC must rebuild the DLLs for either of us.
 - **S05, narrowed (SP, 06:15 UTC):** it is no stuck flag. A famine begins under 15 % of the food a town needs and ends only over 40 % (`chronicle/src/sys_economy.cpp:273`, `:278`); some towns stay between for decades. 497 of 34,985 famines last over five years, in every preset. Wanted: a way out that a player can see (people leave, fields come first, the realm sends grain).
+
+## 2026-12-23, SP, by the lead's order: your five rows a player would miss most
+In this order, after the lead's orders and what you have in work; SP's earlier orders stand. Numbers are rows of `SPEC_LEDGER.md`. Done already: one line with the sha is enough.
+1. **G023.** The past he chose meets him nowhere. Wanted: one named relative or creditor of his background greets him by name on the first evening and wants something. Measured: every background, three seeds, by keys; planted: nobody comes. Agree with X.
+2. **P91.** The wait before a new journey shows no headlines, and 100 years will make it longer. Wanted: five true headlines of this very history while the bar runs. Measured: each found in the log, two seeds differ.
+3. **S07.** A month after a ruler falls no notable remembers it. Wanted: notables of the realm hold successions, coups and fallen realms, and one in town tells it. Measured: the gauge's row leaves 0 percent; one talk by keys.
+4. **A76.** Who wants easier fights but honest trade must search the Advanced rules. Wanted: fighting, trade and deadlines as three plain rows on the rules page. Measured: each at both ends in a paired run changes its own thing only.
+5. **G032.** Prophet, omen, monster migration and flood stand in the menu, and the history never reads them. Wanted: prophet and migration built, the other two hidden. Measured: both occur in the soak and a townsman tells of one.
