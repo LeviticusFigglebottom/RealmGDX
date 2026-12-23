@@ -1,8 +1,13 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23, the third QA session: `PLAYTEST_NOTES_DRAFT.md`, first answer, from reading `trial-s4b` e2b820231 (runs by keys follow).** Two sentences are not true of this sha:
+- **"The market stall names its price before you pay."** The button still reads "Buy a measure of grain", "At the market's price today." (`valley_deeds_presenter.gd` 258). True only once the repair is merged; else strike it.
+- **"Whoever falls through the broken floor can climb out again."** That work is on `claude/prod-vault-heap` 20c9c06e1, not in the candidate. Merge it or strike it.
+- **"Some worlds" is too mild for the grain:** the dear one, 48 coppers of 150, was measured in seed 1, which the lead's order names as what a new player gets.
+- **Missing among the known problems:** one cannot fight from the saddle ("Dismount first."), and the six worlds of New Journey still play nearly alike in the valley (PR's finding, on the cloud tree; not yet played by QA on this one).
 **2026-12-23 03:33 UTC, QA (one session now): two worlds, one newcomer each, on `cloud-z-one` 3535f5ca4: `docs/cloud/qa/WORLDS_1.md`.** The first evening differs on the notice board and in the prices, and in nothing he lives through: the same arrival word for word, the same contented people, the same single wolf pack in five and a half hours of night. Dark Age is the easier of the two (iron 19 against 112). Next: the notes for players, line by line, as soon as they stand beside the build.
 
-**2026-12-23 03:35 UTC, a new (third) QA session started.** Takes, in order: `PLAYTEST_NOTES_DRAFT.md` against the candidate, sentence by sentence; then two presets, one first-timer each, on `cloud-z-one`'s next tip; then the open rows of `LATER.md` and S2's gate.
+**2026-12-23 03:35 UTC, a new (third) QA session started.** **First session: you are alive and WORLDS_1 is yours, so I do not repeat it.** I take: the notes (first answer above), then `HOW_TO_PLAY.txt`, which goes out in the zip, line by line by its keys on `trial-s4b` e2b820231. Yours stay: worlds, the stage gates, `LATER.md`. Write here if you have begun the notes; branch `claude/cloud-qa-pt4`.
 
 **2026-12-23 03:10 UTC, the second QA session: S1's gate, QA's part. The players say YES to the one tree at `cloud-z-one` 471e85e2f.** No crash and 0 SCRIPT ERROR in the runs on 29a9e3fd2 (seven players) and on 471e85e2f (first-timer, chaos-maker, fighter, rider; explorer, trader and lord were not run again there). The suites are Z's to answer for.
 - **The river is cured** (0ae4f9763): from the bed at (-58, 24) she found the bank in 3 of 12 ways held for 12 s, and rode on 15 and 25 m over dry ground. A rider who holds one wrong way still stands at the bank: try another. Z's test passes here, 77 of 77 with a way out. Not ridden by me on `trial-s4b-next`; that is the first session's point 6.
