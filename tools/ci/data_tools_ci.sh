@@ -31,6 +31,7 @@
 #  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
+#  (21) signal_fit tests + check        handlers, callbacks and calls by name that do not fit what calls them
 #  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
 #                                       planners and UI must not rise above tools/theme_lint/baseline.json;
 #                                       `branches` (B5 hard gate): no theme branch and no non-default theme
@@ -40,7 +41,6 @@
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21c) land_lint tests + check        whoever names a land or a climate to the player asks LandOf
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
-#  (21) signal_fit tests + check        handlers, callbacks and calls by name that do not fit what calls them
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
 #  (21) copy_write_lint tests + check   no write through a cast to a packed array: it fills a copy
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
@@ -293,8 +293,10 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
-gate "town_life tests (planted faults C01-C12)"                    pytest_suite tools/town_life/tests
-gate "town_life --check (rules C01-C12, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
+gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
+gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
+gate "town_life tests (planted faults C01-C13, M01-M10)"                    pytest_suite tools/town_life/tests
+gate "town_life --check (rules C01-C13, M01-M10, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
 gate "dungeon_loot tests (planted faults L01-L09)"                pytest_suite tools/dungeon_loot/tests
@@ -332,8 +334,6 @@ gate "land_lint tests"                                            pytest_suite t
 gate "land_lint check (one voice for the land)"                   $PY -I -B tools/land_lint/land_lint.py
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
-gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
-gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
 gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests

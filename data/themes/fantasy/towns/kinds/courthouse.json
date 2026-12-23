@@ -126,7 +126,7 @@
  ],
  "acts": [
   {
-   "id": "bet_verdict",
+   "id": "bet_verdict", "minutes": 60,
    "label": "Watch a trial and bet on the verdict (5 copper)",
    "hint": "The gallery runs a book on every case. Guilty or not? Read the magistrate's face.",
    "cost": 5,
@@ -153,7 +153,7 @@
    }
   },
   {
-   "id": "juror",
+   "id": "juror", "minutes": 360,
    "label": "Sit as a juror for the day",
    "hint": "Twelve honest folk and a long bench. A juror's fee, a little standing, and a sore back.",
    "once_per_day": true,
@@ -174,7 +174,7 @@
    "text": "Three cases, one fistfight in the gallery, and a juror's fee of eight copper. Justice is tiring."
   },
   {
-   "id": "plead_case",
+   "id": "plead_case", "minutes": 90,
    "label": "Plead a stranger's case before the bench",
    "hint": "A widow stands accused of selling short measure. Speak for her: win and the town remembers; lose and so does the magistrate.",
    "once_per_day": true,
@@ -237,7 +237,7 @@
   }
  },
  "lord": {
-  "id": "sit_in_judgement",
+  "id": "sit_in_judgement", "minutes": 180,
   "label": "Take the bench and hear the day's cases",
   "hint": "Your right as lord: justice in your own name, and the fines to your own coffer.",
   "rank_min": 3,

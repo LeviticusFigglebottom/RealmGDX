@@ -35,6 +35,12 @@ enum Mat { MEADOW, LUSH, DRY, FOREST, DIRT, RUT, VERGE, COBBLE, FLAG, GRAVEL, SA
 
 var landscape: ValleyLandscapeBuilder
 var seed_val := 1
+## The ground number these cells are made by (ValleySession.home_land_rev). Under SLOPES_REV they come out as they did before the natural
+## slopes, to the last cell: heights, materials and road flags, and nothing bends.
+var land_rev := NEWEST_REV
+const SLOPES_REV := 2
+const RACE_REV := 3                      # the mill race ends where the pond is deeper; the open country's dunes
+const NEWEST_REV := 3                    # what a journey begun today stands on (ValleySession.GROUND_REV)
 var water_level := -1.6
 
 ## Region paging (B1): the field's page. World x of cell 0 (and z); Belorgard's page is centred on the origin.
@@ -105,6 +111,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	var t0 := Time.get_ticks_msec()
 	landscape = p_landscape
 	seed_val = p_seed
+	land_rev = landscape.land_rev
 	water_level = ValleyLandscapeBuilder.WATER_LEVEL
 	_prepare_road_beds()
 	_set_pads(pad_list)
@@ -176,7 +183,11 @@ const CACHE_INPUTS: Array[String] = [
 ## environment sets REALM_NO_FIELD_CACHE. The key also holds the engine version (b-load).
 ## What the field is made of, without the scripts that make it: the shipped copy's key.
 func _ship_identity(pad_list: Array) -> String:
-	return "%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]
+	return "%d|%s|%s%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list), _rev_key()]
+
+
+func _rev_key() -> String:
+	return "" if land_rev >= SLOPES_REV else "|stepped"
 
 
 func _cache_path(pad_list: Array) -> String:
@@ -195,7 +206,7 @@ func _cache_path(pad_list: Array) -> String:
 	# what it was.
 	if DataPacks.content_key() != "":
 		ctx.update(("packs %s\n" % _Shipped.data_key()).to_utf8_buffer())
-	ctx.update(("%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]).to_utf8_buffer())
+	ctx.update(("%d|%s|%s%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list), _rev_key()]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
 
 
@@ -1064,6 +1075,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 	var rr := PackedByteArray()
 	rr.resize(nw * nh)
 	var s := seed_val
+	var slopes := land_rev >= SLOPES_REV
 	for lj in wh:
 		var cj := cj0 + lj - MARGIN
 		var z := (float(cj) + 0.5) * CELL + z0
@@ -1097,7 +1109,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					unit = 4
 				elif slope > 0.11:
 					unit = 2
-				if road < 1.5 and river > 2.0:
+				if slopes and road < 1.5 and river > 2.0:
 					unit = 1                                  # its shoulder is drawn on the road's grade: a step of one and a half metres stood out of it as a block
 				if river < 1.0 and _in_falls(x, z):
 					unit = 1                                  # the falls' ledges and ribs keep their exact heights
@@ -1132,25 +1144,36 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						unit = 1
 						if (dd <= pr - 0.5 or pr == 0.0) and not (worn and int(pd[4]) < 0):
 							pad_mat = int(pd[4])
-				if bool(pd[8]) and dd < pr + 1.0 and Vector2(x - float(pd[0]), z - float(pd[1])).length() <= pr - 0.55 + 0.75 * (ValleyLandscapeBuilder._vnoise(x * 1.7, z * 1.7, s + 623) - 0.35):
+				if not slopes:
+					if bool(pd[8]) and dd <= pr - 0.5:
+						worn = true
+						pad_mat = int(pd[4])
+				elif bool(pd[8]) and dd < pr + 1.0 and Vector2(x - float(pd[0]), z - float(pd[1])).length() <= pr - 0.55 + 0.75 * (ValleyLandscapeBuilder._vnoise(x * 1.7, z * 1.7, s + 623) - 0.35):
 					worn = true                               # a path trodden through the road's grass verge: its ground, at the road's own height
 					pad_mat = int(pd[4])
 			var q := int(round(h * INV_CELL / float(unit))) * unit
 			hq[lj * w + li] = q
 			if inner_j and li >= MARGIN and li < MARGIN + nw:
 				var nr := r + (dg if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
-				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
+				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr]) if slopes else _material_stepped(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
 				if pad_mat >= 0 and (road > 0.4 or worn):
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
-				if _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
+				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, mb, s)
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
+				if not slopes:
+					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
+						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					continue
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade. By the river all that stands over the
 				# shore's skin bends too: two metres of it stood there in blocks.
 				if (river > 2.0 or (river > 0.6 and h > water_level + 1.4 and not _in_falls(x, z))) and not on_pad and square_weight(x, z) <= 0.0:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1 if road < 1.5 and not padded else bend_flag(mb >> 2)
+					if road >= 1.5 or padded:
+						rr[(lj - MARGIN) * nw + (li - MARGIN)] = bend_flag(mb >> 2)
+					elif river > 2.0 or not _under_deck(x, z):      # (the bank under the bridge's deck is no road: a metre's step stood in its bed)
+						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 				elif _pool_shore(x, z) and h > water_level + 0.1:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 2      # the rock shelf before the falls and the pool's banks: worn by the water, in no steps
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
@@ -1191,12 +1214,121 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 	return [out, mm, rr]
 
 
+static func _under_deck(x: float, z: float) -> bool:
+	var c := ValleyLandscapeBuilder.BRIDGE_CENTER
+	return absf(x - c.x) <= ValleyLandscapeBuilder.BRIDGE_HALF_LEN and absf(z - c.y) <= ValleyLandscapeBuilder.BRIDGE_HALF_W
+
+
 ## How much the ground at (x, z) is woodland floor, 0..1 (Belorgard's woods are drawn by hand; pages have their own).
 func _forest_floor(x: float, z: float) -> float:
 	var moss_dw := _sstep(58.0, 108.0, x) * _sstep(74.0, 122.0, z)
 	var moss_n := _sstep(-85.0, -140.0, z)
 	var moss_w := _sstep(-115.0, -165.0, x)
 	return maxf(maxf(moss_dw, moss_n * 0.85), moss_w * 0.8)
+
+
+## _material as it was before the natural slopes, for a journey begun on that ground (land_rev): not to be changed.
+func _material_stepped(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int, hw: float, along_z: int) -> int:
+	# Shade: soft 5-9 m fields drifting over ~30 m, with cell-stepped edges (never a per-patch checkerboard).
+	var pi := ci >> 3
+	var pj := cj >> 3
+	var drift := ValleyLandscapeBuilder._vnoise(x * 0.035 + 11.0, z * 0.035 - 5.0, s + 401)
+	var blob := ValleyLandscapeBuilder._vnoise(float(pi) * 0.31 + 3.0, float(pj) * 0.31 - 7.0, s + 77)
+	var pr := blob * 0.7 + drift * 0.3
+	var shade := clampi(int((pr - 0.2) * 6.6), 0, 3)
+	var mat := Mat.MEADOW
+	var vr := sqrt(x * x + z * z)
+	var wet := river > 0.5 and h < water_level + 0.1
+	if _in_falls(x, z) and h > water_level - 0.3 and river < 11.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 4.0:
+		# Spray-soaked rock round the falls: dark, with moss in broad patches away from the water.
+		mat = Mat.WET
+		shade = 3 if river < 0.5 else (2 if blob > 0.55 else (1 if drift > 0.5 else 0))
+	elif river <= 0.5 and h < water_level + 0.05:
+		# The bed: silt in the deep channel, gravel on the shelves, in broad fields (it shows through the water).
+		mat = Mat.SILT if h < water_level - 1.1 else Mat.GRAVEL
+		shade = 1 + (shade >> 1)
+	elif road < 0.0 and river > 0.5 and square_weight(x, z) <= 0.03:
+		var lat := road + hw                              # distance from the centre line
+		var edge := ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61)
+		var town := vr < TOWN_R + 9.0 * (ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 31) - 0.5)
+		if town:
+			if road > -0.25:
+				mat = Mat.KERB
+				shade = 2 if edge > 0.62 else 0
+			else:
+				mat = Mat.COBBLE_Z if along_z == 0 else Mat.COBBLE
+				shade = 0
+				if absf(lat - hw * 0.36) < 0.13:
+					shade = 1                                 # wheel lines
+				elif road > -1.0 and edge > 0.56:
+					shade = 2                                 # moss creeping in from the kerb
+		elif kind == 1:
+			var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
+			if road > -0.25 - 0.7 * edge * edge:
+				mat = Mat.VERGE                               # ragged grass shoulder
+			elif absf(lat - 1.0) < 0.26:
+				mat = Mat.RUT
+			elif lat < 0.5 and worn > 0.40:
+				mat = Mat.VERGE                               # grassy crown between the ruts
+			else:
+				mat = Mat.DIRT
+				shade = 1 + (shade >> 1)
+		else:
+			if road > -0.5 - 0.6 * edge:
+				mat = Mat.VERGE
+			elif lat < 0.75 and edge < 0.34:
+				mat = Mat.RUT                                 # damp hollows along the worn middle
+			else:
+				mat = Mat.DIRT
+				shade = 1 + (shade >> 1)
+	elif square_weight(x, z) > 0.0:
+		# The square: setts laid in concentric courses round the middle, a flagstone course every 3.5 m and a
+		# flagged rim with moss in it.
+		var ax := absf(x - SQUARE_C.x)
+		var az := absf(z - SQUARE_C.y)
+		var ring := int(maxf(ax, az) * 4.0)
+		var sw := square_weight(x, z)
+		if sw < 0.10 or posmod(ring, 14) == 13:
+			mat = Mat.FLAG
+			shade = 2 if (sw < 0.10 and blob > 0.52) else 0
+		else:
+			mat = Mat.COBBLE if az > ax else Mat.COBBLE_Z
+			shade = 2 if (sw < 0.2 and blob > 0.6) else 0
+	elif wet or (river < 2.5 and h < water_level + 0.6):
+		mat = Mat.SAND if (h > water_level + 0.3 or blob > 0.5) else Mat.GRAVEL
+		shade = 1 + (shade >> 1)
+	elif unit >= 4 or slope > 0.95:
+		mat = Mat.ROCK if (unit >= 6 or _h2(pi >> 1, pj >> 1, s + 9) > 0.35) else Mat.MOSS
+	elif road < 0.9 and river > 0.5:
+		mat = Mat.VERGE
+	else:
+		var q_d := Vector2(x - 12.0, z + 148.0).length()
+		if q_d < 19.0:
+			mat = Mat.SCREE if _h2(pi, pj, s + 13) > 0.3 else Mat.ROCK
+		elif x > 74.0 and x < 176.0 and z > 22.0 and z < 84.0 and slope < 0.2:
+			# Strip fields: 6 m lands running east-west, alternating crop and fallow, with a grass balk between.
+			var land := int(floor((z - 22.0) / 6.0))
+			var in_land := fposmod(z - 22.0, 6.0)
+			if in_land < 0.5:
+				mat = Mat.VERGE
+			elif (land & 1) == 0:
+				mat = Mat.STUBBLE
+				shade = 1
+			else:
+				mat = Mat.SOIL
+				shade = 1
+		else:
+			var forest := _forest_floor(x, z)
+			var blotch := ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517)
+			if forest > 0.3 + blotch * 0.45:
+				mat = Mat.FOREST
+			elif slope > 0.4:
+				mat = Mat.DRY
+			elif drift > 0.62:
+				mat = Mat.LUSH
+			elif drift < 0.3:
+				mat = Mat.DRY
+	return mat * 4 + shade
 
 
 func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int, hw: float, along_z: int) -> int:

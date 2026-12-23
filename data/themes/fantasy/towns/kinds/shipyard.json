@@ -144,7 +144,7 @@
  ],
  "acts": [
   {
-   "id": "launch_hull",
+   "id": "launch_hull", "minutes": 120,
    "label": "Help launch a hull down the slipway",
    "hint": "Knock out the chocks, haul on the ropes, and pray. A launch feast after, if she floats.",
    "once_per_day": true,
@@ -208,7 +208,7 @@
    "text": "A week of evenings in a day, and there she is: a hand-long hull with your name on the stern."
   },
   {
-   "id": "caulk_seams",
+   "id": "caulk_seams", "minutes": 180,
    "label": "Caulk seams for an afternoon",
    "hint": "Oakum and a mallet along every seam. Hot, sticky work; the apprentices will teach you the songs.",
    "once_per_day": true,
@@ -280,7 +280,7 @@
   "text": "The master rolls up a merchant's plans and unrolls yours. \"As my lord commands.\" Through his teeth."
  },
  "friend": {
-  "id": "sail_trial",
+  "id": "sail_trial", "minutes": 120,
   "label": "Ride along on a new boat's trial sail",
   "hint": "Only friends get a berth on a trial: a fast run round the bay and back.",
   "min_friend": 50,

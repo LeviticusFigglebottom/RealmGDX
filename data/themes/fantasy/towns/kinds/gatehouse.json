@@ -149,7 +149,7 @@
    "text": "\"Honest folk are rare. Pass, and welcome.\" The warden marks you down with a little flourish."
   },
   {
-   "id": "dodge_toll",
+   "id": "dodge_toll", "minutes": 10,
    "label": "Slip through with a hay cart and skip the toll",
    "hint": "Walk beside a big cart and look like you belong to it. Busier hours help. Caught, you pay double and lose face.",
    "once_per_day": true,

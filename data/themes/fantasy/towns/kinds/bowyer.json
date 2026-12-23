@@ -51,7 +51,7 @@
     "lose_text": "The arrow hisses past the bird's beak. A pigeon on the roof looks at you with contempt."}
   },
   {
-   "id": "clout_match",
+   "id": "clout_match", "minutes": 30,
    "label": "Challenge the bowyer to a clout match (8 copper stake)",
    "hint": "Six arrows each at the far mark. Closest total wins both stakes. The bowyer has shot here since boyhood.",
    "cost": 8,
@@ -63,7 +63,7 @@
     "lose_text": "The bowyer's arrows land like a fistful of seed around the flag. \"Wind's tricky,\" they say kindly."}
   },
   {
-   "id": "fletch_arrows",
+   "id": "fletch_arrows", "minutes": 180,
    "label": "Fletch arrows by the window for a morning",
    "hint": "Split the feather, trim it, glue, bind. A sheaf of arrows for your trouble.",
    "once_per_day": true,
@@ -91,7 +91,7 @@
   "text": "Sheaves stacked like firewood on your cart. The bowyer notches the tally stick, very deep."
  },
  "friend": {
-  "id": "make_to_measure",
+  "id": "make_to_measure", "minutes": 60,
   "label": "Ask the bowyer to tiller a bow to your draw",
   "hint": "For a friend: the old stave by the fire, worked to your arm.",
   "min_friend": 50,

@@ -55,8 +55,11 @@ func _terrain_gate(files: Dictionary) -> void:
 	var got: Dictionary = OverworldT._terrain_file_read(ShippedT.DIR.path_join(tname), n) if tname != "" else {}
 	var same := f_ok and not got.is_empty()
 	var checked: Array[int] = []
+	var planted := false
 	if same:
 		MesherT.ensure_tables()
+		planted = MesherT.build_tile(fld, 9)[Mesh.ARRAY_VERTEX] != ((got["out"] as Array)[9] as Array)[Mesh.ARRAY_VERTEX]      # the field as it is read: nothing bends yet
+		fld.make_bends()                      # as VoxelTerrainField.build does after a read
 		for t: int in [0, 9, 27, 63]:
 			var want: Array = MesherT.build_tile(fld, t)
 			var have: Array = (got["out"] as Array)[t]
@@ -67,6 +70,7 @@ func _terrain_gate(files: Dictionary) -> void:
 					continue
 				same = false
 			checked.append(t)
+	_gate("SC06 planted", planted, "a tile of the field before its bends are made is not the shipped one", tname)
 	_gate("SC06", same, "the shipped terrain meshes read back equal the mesher's output for the shipped field",
 		"field=%s terrain=%s tiles %s" % [fname, tname, str(checked)])
 

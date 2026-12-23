@@ -147,6 +147,23 @@ func _outlaw_run(u: Variant) -> void:
 	var rec := dl.bandit_slain(0, ValleyDeeds.CAPTAIN_KEY, Vector3(-60.0, 1.0, -120.0), [])
 	u.check(bool(rec.get("ok", false)) and bool(rec.get("chronicle_ok", false)), "the crag captain's death is a Kill deed and the Chronicle's DEED_KILL_BANDIT_CAPTAIN")
 	var ev_id := int(rec.get("event", 0))
+	# QA audit 4: the player was told the man he had just killed "knows your face", and that the watch would hear of it.
+	var pres := ValleyDeedsPresenter.new()
+	var host := _PresenterHost.new()
+	host.session = s
+	pres.valley = host
+	u.check(pres.where_you_stand(rec) == "", "no word of the watch after an outlaw's fall", pres.where_you_stand(rec))
+	var flags := int(dl.store.persons[int(rec.victim)].flags)
+	var pay: Array = dl.store.events[ev_id].payload
+	var pay1: Variant = pay[1]
+	dl.store.persons[int(rec.victim)].flags = flags & ~E.P_OUTLAW
+	pay[1] = int(pay1) & ~E.DF_SELF_DEFENCE
+	var planted := pres.where_you_stand(rec)
+	u.check(planted != "" and not planted.contains("knows your face"), "PLANTED: the same blow on an honest man is a crime, and still the dead name nobody", planted)
+	dl.store.persons[int(rec.victim)].flags = flags
+	pay[1] = pay1
+	pres.free()
+	host.free()
 	var tw := dl.person_by_key("torwald_reed")
 	var row: Dictionary = dl.store.info_row(tw, ev_id)
 	u.check(not row.is_empty() and int(row.hops) == 1 and int(row.source) == dl.person_of(0), "Captain Torwald hears it from the player (hops 1, named source)", row)
@@ -159,3 +176,7 @@ func _outlaw_run(u: Variant) -> void:
 		heard += 1
 	u.check(heard >= 2, "word of the captain's death goes round the town", heard)
 	u.check(bool(s.get_structure_state(0).get("bandits_cleared", false)), "the road is marked clear of raiders")
+
+
+class _PresenterHost extends Node:
+	var session: ValleySession = null
