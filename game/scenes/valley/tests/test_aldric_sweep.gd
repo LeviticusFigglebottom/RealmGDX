@@ -1,7 +1,7 @@
 extends SceneTree
-## The yard teaches the blow no guard holds before any boss strikes one: each third blow of a bout with Ser Aldric is a
-## wide, slow sweep, shown as unguardable, and he says so the first time.
-##   SW1 the third blow of a bout is it, the first two are not; it is shown for longer and in the unguardable colour
+## The yard teaches the blow no guard holds before any boss strikes one: once he has met four of his blows, each
+## third of a bout with Ser Aldric is a wide, slow sweep, shown as unguardable, and he says so the first time.
+##   SW1 the sixth blow of a bout is the first one, and nobody who meets none of his blows sees it; it is shown for longer and in the unguardable colour
 ##   SW2 a raised guard is broken by it, a guard raised at the last moment (a parry) does not turn it either
 ##   SW3 a roll and a step back both leave it in the air
 ##   SW4 he says it once a bout, before it lands
@@ -88,7 +88,7 @@ func _bout(n: int, how: String) -> Array:
 			elif not bool(now.get("done", false)):
 				a.command(&"block", {"on": false})
 		else:
-			if a.fsm.state == ActionFSM.State.IDLE:
+			if a.fsm.state == ActionFSM.State.IDLE and how != "stand":
 				a.command(&"block", {"on": true})
 			move = d.normalized() if d.length() > 1.9 else Vector3.ZERO
 		a.command(&"move", {"dir": move, "sprint": false})
@@ -129,22 +129,24 @@ func _run() -> void:
 	var g := await _bout(6, "guard")
 	var ids := g.map(func(q: Dictionary) -> String: return String(q.id))
 	print("  the blows of a bout: %s" % str(g))
-	_ok("SW1", ids == ["strike", "strike", "sweep", "strike", "strike", "sweep"] and bool(g[2].heavy) and not bool(g[0].heavy) and float(g[2].windup) > float(g[0].windup) + 0.2, str(ids))
-	_ok("SW4", said.filter(func(w: String) -> bool: return w.contains("wide one")).size() == 1 and g.size() > 2 and int(g[2].said) >= 1 and int(g[0].said) == 0, str(said))
-	var p := await _bout(3, "parry")
-	var r := await _bout(3, "dodge")
-	var b := await _bout(3, "back")
-	var whole := g.size() > 2 and p.size() == 3 and r.size() == 3 and b.size() == 3
-	_ok("SW2", whole and String(g[2].result) == "guard_broken" and String(g[0].result) in ["blocked", "parry"] and String(p[2].id) == "sweep" and String(p[2].result) == "guard_broken",
+	_ok("SW1", ids == ["strike", "strike", "strike", "strike", "strike", "sweep"] and bool(g[5].heavy) and not bool(g[0].heavy) and float(g[5].windup) > float(g[0].windup) + 0.2, str(ids))
+	_ok("SW4", said.filter(func(w: String) -> bool: return w.contains("wide one")).size() == 1 and g.size() > 5 and int(g[5].said) >= 1 and int(g[0].said) == 0, str(said))
+	var s := await _bout(6, "stand")
+	_ok("SW1", s.size() == 6 and s.all(func(q: Dictionary) -> bool: return String(q.id) == "strike"), "who only stands there is not shown it: %s" % str(s.map(func(q: Dictionary) -> String: return String(q.id))))
+	var p := await _bout(6, "parry")
+	var r := await _bout(6, "dodge")
+	var b := await _bout(6, "back")
+	var whole := g.size() == 6 and p.size() == 6 and r.size() == 6 and b.size() == 6
+	_ok("SW2", whole and String(g[5].result) == "guard_broken" and String(g[0].result) in ["blocked", "parry"] and String(p[5].id) == "sweep" and String(p[5].result) == "guard_broken",
 		"guard, parry: %s" % str([g, p].map(func(q: Array) -> Variant: return q.slice(-1))))
-	_ok("SW3", whole and String(r[2].id) == "sweep" and String(r[2].result) in ["dodged", "missed"] and String(b[2].id) == "sweep" and String(b[2].result) in ["dodged", "missed"],
+	_ok("SW3", whole and String(r[5].id) == "sweep" and String(r[5].result) in ["dodged", "missed"] and String(b[5].id) == "sweep" and String(b[5].result) in ["dodged", "missed"],
 		"a roll, a step back: %s" % str([r, b].map(func(q: Array) -> Variant: return q.slice(-1))))
 	var row := ce._brain.enemy("duelist_ser_aldric")
 	var every: Variant = row.get("every")
 	row.erase("every")
-	var bare := await _bout(4, "guard")
+	var bare := await _bout(6, "guard")
 	row["every"] = every
-	_ok("SF", bare.size() >= 4 and bare.all(func(q: Dictionary) -> bool: return String(q.id) == "strike"), "planted, without it: %s" % str(bare.map(func(q: Dictionary) -> String: return String(q.id))))
+	_ok("SF", bare.size() >= 6 and bare.all(func(q: Dictionary) -> bool: return String(q.id) == "strike"), "planted, without it: %s" % str(bare.map(func(q: Dictionary) -> String: return String(q.id))))
 	print("ALDRIC_SWEEP_SUMMARY: passed=%d failed=%d" % [_p, _f])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)

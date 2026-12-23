@@ -197,7 +197,9 @@ func _guards() -> void:
 	var bare := _take("shd.heater", false)
 	_ok("GD2", float(bare.lost) > 200.0, "planted: no guard, %.1f" % bare.lost)
 	var tired := _take("shd.heater", true, 5.0)
-	_ok("GD3", int((tired.how as Dictionary).get(&"guard_break", 0)) == BLOWS, "without stamina the guard breaks: %s" % tired.how)
+	var home := floori(BLOWS / 3.0)       # each third in a row comes through (vitals.json guard.press_home)
+	_ok("GD3", int((tired.how as Dictionary).get(&"guard_break", 0)) == int(BLOWS) - home and int((tired.how as Dictionary).get(&"hit", 0)) == home,
+		"without stamina the guard breaks, and each third blow comes through: %s" % tired.how)
 	a.rig.hold(&"weapon_l", WeaponMeshFactory.build_shield_item("shd.heater", "heater_shield"))
 	var on_arm := a.arm_shield()
 	a.rig.sling(&"bow_draw")

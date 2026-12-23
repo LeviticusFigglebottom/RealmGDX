@@ -1801,6 +1801,8 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	elif res == "dodged":       # b-combat-sys: rolls in a row draw a delayed strike (combat_systems.json ai_reactions)
 		src["player_dodges"] = int(src.get("player_dodges", 0)) + 1
 		src["player_blocks"] = 0
+	if res in ["blocked", "parried", "parry", "dodged"] and bool(src.get("spar_active", false)):
+		src["met"] = int(src.get("met", 0)) + 1
 	if res == "guard_broken" and bool(src.get("spar_active", false)) and target != null and target.guard_broken_row() == 2 and not bool(src.get("said_press", false)):
 		src["said_press"] = true
 		duelist_said.emit("\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"", false)
@@ -2147,8 +2149,9 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	var id := String(f["id"])
 	if forced_id == "":
 		var every: Dictionary = _brain.enemy(id).get("every", {})      # a blow that comes each so-manieth time (Ser Aldric's sweep)
+		var ready := int(f.get("met", 0)) >= int(_brain.enemy(id).get("every_after_met", 0))
 		for e: String in every:
-			if (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
+			if ready and (int(f.get("swings", 0)) + 1) % maxi(1, int(every[e])) == 0:
 				forced_id = e
 	var a: Dictionary = _brain.attack(id, forced_id) if forced_id != "" else _brain.next_attack(id, String(f.get("last_attack", "")), int(f.get("player_blocks", 0)))
 	if a.is_empty():
@@ -3259,6 +3262,7 @@ func start_sparring_duel() -> Dictionary:
 	duelist["said_press"] = false
 	duelist["said_sweep"] = false
 	duelist["swings"] = 0
+	duelist["met"] = 0
 	if _brain != null and duelist.has("brain_ready"):
 		_brain_select_attack(duelist, "")
 	duelist["spar_t"] = 0.0
