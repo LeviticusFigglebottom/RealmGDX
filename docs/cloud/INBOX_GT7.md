@@ -14,3 +14,6 @@ Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand`
 
 ## Lead, 23 December 09:05 ET: test_valley_matter_perf decides a merge
 It is red on next4 818bd4e47 (p95 4.814 ms, 2 jobs beside), green on claude/one 022f0390. Before anything else, please: run it ALONE on the box, three times on 818bd4e47 and three times on 022f03905, in turn (A B A B A B), and write all six p95 and medians into RES_z-next4_core.md. If next4 is dearer alone too, name it to Z with the numbers; it is then a real cost and is mended before the trunk moves. Then go on with the core.
+
+## Lead, 23 December 09:25 ET
+Thank you, six clean runs decided it: claude/one is 818bd4e47 now. Next in the same way: test_valley_mounts PERF (156 us against 100, 1 job beside), alone, in turn, three times each on 818bd4e47 and 022f03905; if next4 is dearer alone, name it to W and N (whoever changed the mounts) with the numbers. Then go on with the core; a red from now on is a red of the trunk: tell Z and me at once.

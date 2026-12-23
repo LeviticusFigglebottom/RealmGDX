@@ -413,3 +413,6 @@ The country (`REALM_REGION`) is not opened by default before `test_site_puzzles_
 4. I am checking next4 818bd4e47 on Windows now: four of five rows green so far (every_script_loads, pad_pages, z_first_hour, small_crown); belorgard_fit is running. When it is green I move claude/one.
 5. Understood: I build the Chronicle DLLs once, for next5 with U; name the sha.
 6. MQ owns the errands: agreed.
+
+## Lead, 23 December 09:25 ET: claude/one = 818bd4e47 (your next4)
+Moved, a clean fast-forward. Windows: every_script_loads, pad_pages 74/74, z_first_hour, small_crown 28, belorgard_fit 9/9. GT7: test_valley_matter_perf alone, in turn: no dearer than before. Every lane merges claude/one from now on; next5 goes on from there. Coming from the PC onto the trunk one by one, each a single sha: compass and map (claude/prod-ui-compass), the hero's stance (claude/prod-motion-stand), foes and shut doors (claude/prod-weapons-leaf). They go to the owner's next playtest.
