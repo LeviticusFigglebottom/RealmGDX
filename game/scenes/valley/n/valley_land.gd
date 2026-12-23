@@ -376,9 +376,24 @@ func _mint_tool(slot: int, tool_id: String) -> bool:
 	var it := GearMaker.make(led.data, String(tool_row(tool_id).get("gives", "kit." + thing)), ctx)
 	if it == null or g == null:
 		return false
-	if tool_row(tool_id).has("mark"):         # a real arm at a neighbour's price: the seller's mark, and no shop buys it
-		it.craft_spec[ItemTrade.MARK_KEY] = String(tool_row(tool_id)["mark"])
 	return bool(g.take_new(it, false).get("ok", false))
+
+
+## What the seller asks for a tool today: the data's price, but for a real arm never less than a shop pays for it (bought
+## here and sold there it must not bring a copper).
+func tool_price(tool_id: String) -> int:
+	var row := tool_row(tool_id)
+	var ask := int(row.get("price_cp", 10))
+	var s := _session()
+	if not row.has("gives") or s == null or not _ledger_on(_slot()):
+		return ask
+	if not _tool_worth.has(tool_id):
+		var it := GearMaker.make(_ledger().data, String(row["gives"]), GearMaker.context(s, 0, "poor", 0))
+		_tool_worth[tool_id] = GearCatalog.price_cp(it)
+	return maxi(ask, ceili(float(_tool_worth[tool_id]) * ItemTrade.SHOP_PAYS * float(s.surfaces.market.get("price_mult_bp", {}).get(&"tools_weapons", BP)) / float(BP)) + 1)
+
+
+var _tool_worth: Dictionary = {}
 
 
 func rented(slot: int) -> bool:
@@ -1605,7 +1620,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			facts.append({"k": "Game in the wood", "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})
 			if not has_tool(slot, "bow"):
 				var tb := tool_row("bow")
-				var bow_cp := int(tb.get("price_cp", 45))
+				var bow_cp := tool_price("bow")
 				body = line("hunt_need_bow")
 				if _keeper_row(place_id).is_empty():
 					choices.append({"id": "none", "text": line("hunt_wood"), "enabled": false, "hint": line("hunt_no_bow")})
@@ -1863,7 +1878,7 @@ func _buy(slot: int, what: String) -> Dictionary:
 		return {"ok": false, "line": ""}
 	if has_tool(slot, what):
 		return {"ok": false, "line": "You have one already."}
-	var price := int(tr.get("price_cp", 10))
+	var price := tool_price(what)
 	if not _pay(slot, price):
 		return {"ok": false, "line": line("short") % [_purse(slot), price]}
 	if not _mint_tool(slot, what):
