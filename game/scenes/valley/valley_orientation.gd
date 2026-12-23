@@ -46,6 +46,8 @@ var _objective_min := -1
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
 const QuestGoalT := preload("res://quests/quest_goal.gd")
+const SIDE_BUTTON := "MOUSE_BUTTON_XBUTTON"
+static var planted_side_buttons := false         # planted fault for the tests: the lessons name them as before
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
 var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
@@ -929,15 +931,25 @@ func _resolve_tokens(t: String) -> String:
 	return out
 
 
-## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys.
+## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys. A
+## mouse's side buttons are named only when there is nothing else to press.
 func _bound_name(binder: InputBinder, act: String) -> String:
 	var eff := binder.get_effective_binding(slot, act)
 	if eff.is_empty():
 		return ""
 	if eff["gamepad"] != null and UiKeycapT.pad_connected():
+		if act == "heavy_attack" and not InputBinder.pad_chord_parts(String(eff["gamepad"])).is_empty() and not planted_side_buttons:
+			return "hold " + _bound_name(binder, "attack")        # one trigger held, not two buttons at once
 		return InputBinder.human_label(eff["gamepad"])
+	var keys: Array = (eff["keys"] as Array).filter(func(k: Variant) -> bool: return planted_side_buttons or not String(k).begins_with(SIDE_BUTTON))
+	if keys.is_empty():
+		if act == "heavy_attack":                # only on a side button, which most mice do not have: the attack held does the same
+			var by_attack := _bound_name(binder, "attack")
+			if by_attack != "":
+				return "hold " + by_attack
+		keys = eff["keys"]
 	var names := PackedStringArray()
-	for k: Variant in (eff["keys"] as Array):
+	for k: Variant in keys:
 		names.append(InputBinder.human_label(k))
 	var out := " / ".join(names)
 	for k: String in PRINTED_KEYS:              # the key as it is printed on the board
