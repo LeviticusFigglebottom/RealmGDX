@@ -1,7 +1,6 @@
-# Result 1223_111111_worldgen (part, 3 to come, 12:11 UTC, by GT3)
+# Result 1223_111111_worldgen (final, 12:33 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 9d396fd33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-Huge was suspended for three urgent runs (1223_112238 and its two) and ran into its time limit asleep: it runs again.
 **test_region_plan: only the three RGN-D3 digests differ; two runs give the same new values (not blessed here):**
 ```
 seed1_default fadcdd973f750a582bb1ad560936152ab0ffe24f135fa78d050b633fe7829f19
@@ -22,6 +21,7 @@ seed424242_tiny_cold 63d186f1753ab1d006cb10ae8214ed45c8427e69395ae999d50d17097e2
 (No land with "blight" in its name stands in any of the logs, and data/world/region_rules.json and region_registry.json do not name it.)
 
 Of 200 seeds a climate two rows are red: the smallest whole piece 0.07 km2 (redrock_canyon, hot, seed 53) and a strange land with 0.52 of its country (ashlands, warm, seed 98; 0.22 allowed). Lakeland comes in 1 of 114 temperate worlds with a wet side.
+Closed: 83245ec2 (1223_123244) contains this commit; the huge worlds and test_region_sites (its one red row here is a time taken under load) run there.
 
 0 pass, 8 not; SCRIPT ERROR 0; leaks at exit: none
 
