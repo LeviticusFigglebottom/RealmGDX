@@ -30,7 +30,7 @@
 - test_lord_fights lives on claude/prod-lord-probe only; on the creatures' branch it fights nobody and says nothing.
 - Memory is the limit: at most 13 GB reckoned by known peaks, imports one at a time. Run nothing past the runner: my one check beside it cost a home_land run of 13 minutes.
 - "0 SCRIPT ERROR" in a suite's own green row is no error: count only lines that begin with `SCRIPT ERROR:`.
-- Two suites' headers want --fixed-fps 60; weapons' lanes say so in the request. The CI list does not use it.
+- Many suites name --fixed-fps 60 in their header; the CI script does not use it and neither do I, unless the request says so (weapons' lanes do). A suite that steps by itself does not care.
 
 **What I wait for:** motion (the robe's crossbow row), worldgen (VillageShape). `1223_182359_first-morning` and `1223_185811_key-looks` belong to no runner's group and had no taker when I last looked; the first is mostly in the frozen playtest round.
 
@@ -44,7 +44,7 @@
 | 1223_163937_motion | claude/prod-motion-swim-one 08002f070 | 4 green, 2 not | - | test_n_water_rules.on_78f6c796 |
 | 1223_174337_worldgen | claude/prod-worldgen-water 43174f3a8 | 0 green, 0 not | - | test_great_water_word, test_great_water_word_plant_forget.MUST_FAIL, test_great_water_word_plant_old.MUST_FAIL |
 | 1223_180636_creatures | claude/prod-roost-beast 2e38a2e42 | 3 green, 0 not | - | test_big_foe_camera.on_999af14f, test_creature_voices.on_999af14f, test_wide_bodies.on_999af14f, test_ws8b_species_hooks.on_999af14f |
-| 1223_181003_nature_b | claude/prod-nature-join 48a763c12 | 3 green, 0 not | test_home_land, test_z_belorgard_fit, test_out_of_the_water | test_biome_flora, test_home_plants, test_nature |
+| 1223_181003_nature_b | claude/prod-nature-join 48a763c12 | 4 green, 0 not | test_z_belorgard_fit, test_out_of_the_water, test_biome_flora | test_home_plants, test_nature |
 | 1223_181215_worldgen | claude/prod-worldgen-home 200a955b7 | 4 green, 0 not | - | test_region_far, test_region_sweep |
 | 1223_181347_worldgen | claude/prod-worldgen-home 200a955b7 | 2 green, 0 not | - | test_biome_flora, test_every_place_stands, test_every_place_stands_b, test_home_land_climate |
 | 1223_182700_motion-swim | claude/prod-motion-swim-one 78f6c796c | 28 green, 1 not | - | test_every_script_loads, test_horse_ride, test_horse_river, test_input_and_prefs_wiring, test_n_water_e2e, test_open_shoulder, test_out_of_the_water, test_player_screens, test_valley_mounts, test_valley_saddle |
