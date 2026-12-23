@@ -37,8 +37,8 @@ slower Will; Frontier Colonies more beasts and a slower Will; Shattered Province
   for byte. Rules silent there were tried again in three other worlds, and those of the second map on it.
 - Valley: `knob_pairs.gd`, whole New Journeys, every page, talks, cards and three days. All suspected dead rules together
   (57, set far from usual) changed one thing: the council page called the ruler by another name (`people.name_style`).
-  33 single rules were then run alone; 9 showed a difference. That run does few deeds (it does not craft, travel or walk
-  the roads), so silence there is no proof of a dead rule: those kept on the page rest on the test named in their row.
+  40 single rules were then run alone; 12 showed a difference. That run does few deeds (it does not craft, travel or walk
+  the roads; the number of notices on the journal's tab moves by one from run to run and is left out), so silence there is no proof of a dead rule: those kept on the page rest on the test named in their row.
 - "test_..." alone in a row means: not measured again here, taken from the earlier wiring audit (REACH_CONFIG.md).
 
 ## Every setting
@@ -80,11 +80,11 @@ slower Will; Frontier Colonies more beasts and a slower Will; Shattered Province
 | `people.talent_spread` | off the page | Read only by the council's own notables model, whose gifts no page a player opens shows. |
 | `people.faith_diversity` | off the page | Read only by the council's own notables model; the people a player meets take their faith from their culture. |
 | `people.quirk_count` | off the page | Read only by the council's own notables model; the people a player talks with have their quirks from the person store. |
-| `people.rumor_speed` | valley | Chronicle (old_empire): differs on arrival, the home town too; test_config_live_people |
+| `people.rumor_speed` | valley | valley run: arrive.chronicle, arrive.home, later.chronicle, later.home; Chronicle (old_empire): differs on arrival, the home town too; test_config_live_people |
 | `people.name_style` | off the page | It renames only the council page's copies of the great folk, so the ruler there no longer bears the name everyone else calls him by. |
 | `people.demography_rate` | realm | Chronicle (old_empire): differs on arrival, the home town too |
 | `people.migration_rate` | realm | Chronicle (old_empire): differs on arrival, the home town too |
-| `people.opinion_volatility` | valley | Chronicle (old_empire): differs on arrival, the home town too; test_config_live_people |
+| `people.opinion_volatility` | valley | valley run: arrive.chronicle, arrive.home, arrive.pages:chronicle, arrive.pages:map, arrive.prices; Chronicle (old_empire): differs on arrival, the home town too; test_config_live_people |
 | `people.deceit_rate` | valley | test_config_live_people |
 | `people.schedule_jitter` | valley | test_config_live_people |
 | `people.uniqueness_strictness` | country | wide country only: proved by test_config_region_reach, test_config_live_look_knobs |
@@ -166,7 +166,7 @@ slower Will; Frontier Colonies more beasts and a slower Will; Shattered Province
 | `content.gore` | valley | test_config_live_combat |
 | `content.gore_decay_days` | off the page | Read only by the wildlife model's tracks, which never age in play: the trails a player reads are laid fresh. |
 | `content.dark_places` | valley | test_config_live_phase_b_reach |
-| `content.dark_events` | valley | valley run: later.pages:journal; test_config_live_quests |
+| `content.dark_events` | valley | test_config_live_quests |
 | `content.whimsy` | valley | valley run: talk; test_config_live_people |
 | `content.variety` | country | wide country only: proved by test_config_region_reach, test_config_live_look_knobs |
 | `content.flora_density` | country | wide country only: proved by test_config_region_reach |
@@ -188,7 +188,7 @@ slower Will; Frontier Colonies more beasts and a slower Will; Shattered Province
 | `quests.journal_hints` | valley | test_config_live_wave7b_gameplay_rules |
 | `camera.default` | valley | test_config_live_camera |
 | `player.skill_rate` | valley | test_config_live_world |
-| `player.perk_pace` | valley | test_config_live_world |
+| `player.perk_pace` | valley | valley run: arrive.pages:character, later.pages:character; test_config_live_world |
 | `player.morphology` | off the page | The marks it would show are worked out only on the console; no body in play carries one. |
 | `player.companion_cap` | valley | test_config_live_phase_b_reach |
 | `player.companion_death` | valley | test_config_live_wave7b_gameplay_rules |
@@ -243,7 +243,7 @@ slower Will; Frontier Colonies more beasts and a slower Will; Shattered Province
 | `culture.border_blend` | off the page | Read only by the council's own notables model (resolve_border_culture), which nothing in play asks. |
 | `culture.minor_observances` | valley | test_config_live_wave10_culture_biomes_world, test_config_live_road_sims, test_config_live_wilds |
 | `settlement.identity_strength` | country | wide country only: proved by test_config_region_reach |
-| `start.near_holiday_days` | valley | test_config_live_world |
+| `start.near_holiday_days` | valley | valley run: arrive.chronicle, arrive.home, arrive.pages:chronicle, arrive.pages:journal, arrive.pages:map; test_config_live_world |
 | `magic.cost_scale` | valley | test_config_live_magic |
 | `magic.will_regen` | valley | test_config_live_magic |
 | `magic.learning_speed` | off the page | It quickens only the composer's mastery and the realm house's lessons, neither of which a player meets. player.skill_rate quickens the magic skills with the rest. |
