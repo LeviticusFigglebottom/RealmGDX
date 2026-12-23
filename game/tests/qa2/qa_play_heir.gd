@@ -130,9 +130,23 @@ func _run() -> void:
 		return
 	print("[V95] F5/F9 before: %s" % str(await p.quick_save_load()))
 	vf = ValleyFamily.of(p.v)
-	var r5 := await with(key, ["family"])
+	var r5 := {}
+	for _t in 6:                                      # the spouse may be on an errand: an hour by the rest key, and again
+		r5 = await with(key, ["family"])
+		if bool(r5.get("ok", false)):
+			break
+		await p.press(&"rest_wait")
+		await p.frames(10)
+		if ValleyRest.of(p.v).card_open():
+			ValleyRest.of(p.v)._card.choice_selected.emit("wait_hour")
+		await p.frames(20)
+		await p.close_all()
 	print("[V95] 'Our family': %s" % str(r5).left(1200))
 	r5 = await with(key, ["family", "hand"])
+	for _t in 4:
+		if vf.successions > 0:
+			break
+		r5 = await with(key, ["family", "hand"])
 	await p.frames(60)
 	print("[V95] HANDS ON: %s | told %s | successions %d" % [str(r5).left(1200), str(p.new_toasts()), vf.successions])
 	realm("after he handed on")
