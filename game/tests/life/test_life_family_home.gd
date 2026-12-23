@@ -8,7 +8,8 @@ extends SceneTree
 ##   FH0  New Journey boots the valley
 ##   FH1  Eastgate Cottage is bought at its door
 ##   FH2  wed on the green: the spouse moves into Eastgate Cottage, told once by the house's name, not "south of" town
-##   FH3  at 22:00 the spouse is at home there or on another errand of their evening; asleep, they are at its door's lot
+##   FH3  from 22:00 on, when the spouse's own evening ends (the smith drinks at the Flagon until later), they go in at
+##        Eastgate Cottage; while they are still out, its door says so
 ##   FH4  the door's card greets the player by the spouse's name
 ##   FH5  quick save and quick load keep it, and it is not told again
 ##   FH6  three weeks of upkeep unpaid: the door is shut, the spouse is back at the Flagon, said once
@@ -63,8 +64,15 @@ func _ticks() -> void:
 	await _frames(int(ValleyWeave.TICK_S * 60.0) * 2 + 10)
 
 
-func _use(v: LivingValley) -> void:
-	await LJ.press(self, v, &"interact")
+## A key press through the engine's input path: the valley, the family's cards and the wait card each listen for theirs.
+func _press(action_id: StringName) -> void:
+	for down: bool in [true, false]:
+		Input.parse_input_event(LJ.action_event(action_id, down))
+		await _frames(2)
+
+
+func _use() -> void:
+	await _press(&"interact")
 	await _frames(2)
 
 
@@ -93,7 +101,7 @@ static func _text(n: Node) -> String:
 ## Opens the house's door card by the interact key; what it says.
 func _door_text(v: LivingValley, hs: Dictionary) -> String:
 	await _go_door(v, hs)
-	await _use(v)
+	await _use()
 	return _text(v.hud_orchestrator.interaction_card) if not LJ.card_ids(v).is_empty() else ""
 
 
@@ -106,6 +114,17 @@ func _agent(v: LivingValley, key: String) -> ValleyResidents.Agent:
 	return v.ai_director.residents.agent(key)
 
 
+func _dist(v: LivingValley, key: String, door: Vector3) -> float:
+	var a := _agent(v, key)
+	return Vector2(a.pos.x - door.x, a.pos.z - door.z).length()
+
+
+func _where(v: LivingValley, key: String, door: Vector3) -> String:
+	var a := _agent(v, key)
+	var m := ValleyFamily.of(v).minute_of_day()
+	return "%02d:%02d %s/%s, %.1f from the door" % [m / 60, m % 60, a.activity, a.phase, _dist(v, key, door)]
+
+
 func _talk_to(v: LivingValley, key: String) -> bool:
 	var talk := ValleyTalk.of(v)
 	for _try in 6:
@@ -114,7 +133,7 @@ func _talk_to(v: LivingValley, key: String) -> bool:
 				and not (a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT):
 			LJ.stand(v, a.pos + Vector3(0.9, 0.0, 0.0), a.pos)
 			await _frames(1)
-			await _use(v)
+			await _use()
 			if talk.is_open() and talk.talking_key == key:
 				return true
 			await _bye(v)
@@ -137,7 +156,7 @@ static func _has_row(resp: Dictionary, id: String) -> bool:
 
 func _night(v: LivingValley) -> void:
 	await LJ.stand_for_rest(self, v)
-	await _use(v)
+	await _use()
 	await LJ.answer_inn(self, v)
 	await _frames(6)
 
@@ -149,7 +168,7 @@ func _wait_until(v: LivingValley, minute: int) -> void:
 	for _n in 26:
 		if vf.minute_of_day() >= minute:
 			return
-		await LJ.press(self, v, &"rest_wait")
+		await _press(&"rest_wait")
 		await _frames(2)
 		if not rq.card_open():
 			return
@@ -193,7 +212,9 @@ func _court_and_wed(v: LivingValley, slot: int) -> bool:
 			break
 	LJ.stand(v, vf.green_pos + Vector3(0.5, 0, 0.5))
 	await _frames(3)
-	await _use(v)
+	await _use()
+	if not vf.card_open():
+		return false
 	vf.card_choose("vows")
 	await _ticks()
 	return not (vf.state(slot).get("spouse", {}) as Dictionary).is_empty()
@@ -228,7 +249,7 @@ func _run() -> void:
 
 	_credit(v, slot, 500)
 	await _go_door(v, east)
-	await _use(v)
+	await _use()
 	await _card(v, "home_buy")
 	_gate("FH1", homes.owner_of(bid) == slot and LJ.prompt(v).contains("Your home"), "Eastgate Cottage is bought at its door", LJ.prompt(v))
 
@@ -246,22 +267,34 @@ func _run() -> void:
 
 	await _wait_until(v, 22 * 60)
 	await _ticks()
-	var a := _agent(v, String(sp["key"]))
-	var at22 := "%02d:%02d %s/%s" % [vf.minute_of_day() / 60, vf.minute_of_day() % 60, a.activity, a.phase]
+	var key := String(sp["key"])
 	var door := ValleyHomesLife.door_point(east)
-	var d22 := Vector2(a.pos.x - door.x, a.pos.z - door.z).length()
-	_gate("FH3", vf.minute_of_day() >= 22 * 60 and d22 < 2.5, "at 22:00 the spouse is at Eastgate Cottage", "%s, %.1f from the door" % [at22, d22])
-
+	var seen := PackedStringArray([_where(v, key, door)])
+	var late := vf.minute_of_day() >= 22 * 60
 	var said := await _door_text(v, east)
+	if _agent(v, key).phase != ValleyResidents.PH_INDOORS and _dist(v, key, door) > 6.0:
+		_gate("FH3", said.contains(spouse + " is out just now") and not said.contains("meets you"), "still out, the door says so", seen[0])
+	await _card(v, "home_leave")
+	for _n in 5:
+		if _agent(v, key).phase == ValleyResidents.PH_INDOORS:
+			break
+		await _press(&"rest_wait")
+		await _card(v, "wait_hour")
+		await _ticks()
+		seen.append(_where(v, key, door))
+	_gate("FH3", late and _agent(v, key).phase == ValleyResidents.PH_INDOORS and _dist(v, key, door) < 2.5,
+		"the spouse's night is at Eastgate Cottage", "; ".join(seen))
+
+	said = await _door_text(v, east)
 	_gate("FH4", said.contains(spouse + " meets you at the door"), "the door's card greets the player by the spouse's name", said.replace("\n", " | ").left(160))
 	await _card(v, "home_leave")
 
 	var moved_day := int((vf.state(slot)["spouse"] as Dictionary).get("home_moved_day", -1))
 	var told := w.moved_in
 	var weave_id := w.get_instance_id()
-	await LJ.press(self, v, &"quick_save")
+	await _press(&"quick_save")
 	await _frames(3)
-	await LJ.press(self, v, &"quick_load")
+	await _press(&"quick_load")
 	await _ticks()
 	homes = ValleyHomes.of(v.session)
 	vf = ValleyFamily.of(v)
@@ -293,7 +326,7 @@ func _run() -> void:
 
 	_credit(v, slot, 200)
 	await _go_door(v, east)
-	await _use(v)
+	await _use()
 	var paid := await _card(v, "home_pay")
 	await _ticks()
 	_gate("FH7", paid and homes.door_open_for(slot, bid) and vf.spouse_home(slot) == LOT and w.last_toast.contains("back in Eastgate Cottage"),
@@ -301,12 +334,12 @@ func _run() -> void:
 	ValleyLife.of(v).provider("property").call(&"close_card")
 	await _frames(2)
 	said = await _door_text(v, east)
-	_gate("FH7", said.contains(spouse + " meets you at the door"), "and the door greets again")
+	_gate("FH7", said.contains(spouse + (" meets you at the door" if w._spouse_in(slot) else " is out just now")), "and the door names them again", _where(v, key, door))
 	await _card(v, "home_leave")
 
 	await _swap_weave(v, NoHouse.new())
 	said = await _door_text(v, east)
-	_gate("FH8", vf.spouse_home(slot) == FLAGON and not said.contains("meets you"), "planted fault: no bought home found is caught by FH2's and FH4's questions", vf.spouse_home(slot))
+	_gate("FH8", vf.spouse_home(slot) == FLAGON and not said.contains(spouse), "planted fault: no bought home found is caught by FH2's and FH4's questions", vf.spouse_home(slot))
 	await _card(v, "home_leave")
 	await _swap_weave(v, ValleyWeave.new())
 

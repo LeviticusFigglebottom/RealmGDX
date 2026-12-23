@@ -8,6 +8,7 @@
     "town_lot_prefix": "house_",
     "seat_side_m": 1.5,
     "town_seat_side_m": 1.75,
+    "town_by_door_m": 4.0,
     "doc": "The finished house becomes a home lot the residents' routines can walk to (BelorgardPlaces.homes); the spouse and children live there instead of the Flagon. While no homestead is finished, a house bought in town (data/progression/valley_homes.json) is their home lot, town_lot_prefix + its site; the seat by its door is where its bought bench stands."
   },
   "remark": {
@@ -39,6 +40,7 @@
     "moved_back_toast": "{spouse} has the hearth lit again. Your family is back in {house}.",
     "child_home_notice": "A child, {child}, is born to {player} and {spouse} in {house}.",
     "door_spouse": "{spouse} meets you at the door.",
+    "door_spouse_out": "{spouse} is out just now.",
     "door_children": "{children} run out to meet you."
   },
   "remarks": {

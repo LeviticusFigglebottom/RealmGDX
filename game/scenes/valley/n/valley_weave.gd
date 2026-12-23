@@ -324,12 +324,12 @@ func _lives_home(slot: int) -> bool:
 
 
 ## The door card's greeting: the spouse (and the children) who live in the house meet the player there.
-static func door_greeting(p_host: Node, slot: int) -> String:
+static func door_greeting(p_host: Node, slot: int, spouse_word := "door_spouse") -> String:
 	var w := find(p_host)
 	if w == null or not w._lives_home(slot):
 		return ""
 	var st := w._family().state(slot)
-	var out := word("door_spouse", {"spouse": String((st.get("spouse", {}) as Dictionary).get("name", ""))})
+	var out := word(spouse_word, {"spouse": String((st.get("spouse", {}) as Dictionary).get("name", ""))})
 	var kids: Array[String] = []
 	for c_v: Variant in (st.get("children", []) as Array):
 		kids.append(String((c_v as Dictionary).get("given_name", "")))
@@ -338,10 +338,24 @@ static func door_greeting(p_host: Node, slot: int) -> String:
 	return out
 
 
-## The bought house's door greeting: only at the door of the house the family lives in ("" at any other).
+## The bought house's door greeting: only at the door of the house the family lives in ("" at any other). The spouse
+## keeps their own day, and in town the player may have passed them on the way: out, the door says so.
 static func town_door_greeting(p_host: Node, slot: int, site: String) -> String:
 	var w := find(p_host)
-	return door_greeting(p_host, slot) if w != null and w.lot_id(slot) == town_lot(site) else ""
+	if w == null or w.lot_id(slot) != town_lot(site):
+		return ""
+	return door_greeting(p_host, slot, "door_spouse" if w._spouse_in(slot) else "door_spouse_out")
+
+
+## True while the spouse is in the house they live in, or by its door.
+func _spouse_in(slot: int) -> bool:
+	var vf := _family()
+	var r := _residents()
+	var ag := r.agent(String((vf.state(slot).get("spouse", {}) as Dictionary).get("key", ""))) if vf != null and r != null else null
+	if ag == null:
+		return false
+	var door := r.places.home(String(ag.person.get("home", "")))["door"] as Vector2
+	return ag.phase == ValleyResidents.PH_INDOORS or Vector2(ag.pos.x, ag.pos.z).distance_to(door) <= float(sec("home").get("town_by_door_m", 4.0))
 
 
 ## Tells each of the family's moves once (toast, and the town's notice of a move in). In the spouse's record, so it
