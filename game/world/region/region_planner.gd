@@ -803,25 +803,33 @@ func _whole_pieces(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, 
 ## strange land to a place in its country, any other (where five lands and more have come) to under half of it.
 func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray) -> void:
 	var rb: Dictionary = rules["biomes"]
+	var counts := PackedInt32Array()
+	counts.resize(k)
+	for o in n * n:
+		counts[win[o]] += 1
+	var most := PackedInt32Array()
 	for si in usual_k:
-		if si == basin_idx or (k < 5 and odd_ones[si] == 0):
+		most.append(int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n)))
+	var near := pow(basin_half * float(rb["basin_reach_frac"]), 2.0)      # the basin's own land is worn too, but not round the basin
+	for si in usual_k:
+		if k < 5 and odd_ones[si] == 0:
 			continue
-		var may := int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n))
-		var has := 0
-		for o in n * n:
-			has += 1 if win[o] == si else 0
-		while has > may:
+		while counts[si] > most[si]:
 			var src := win.duplicate()
-			var before := has
+			var before := counts[si]
 			for o2 in n * n:
-				if src[o2] != si or hold[o2] == 1 or has <= may:
+				if src[o2] != si or hold[o2] == 1 or counts[si] <= most[si]:
+					continue
+				if si == basin_idx and pow(_gx(o2 % n), 2.0) + pow(_gx(o2 / n), 2.0) < near:
 					continue
 				for e: int in _beside(o2):
-					if src[e] != si and src[e] < usual_k and src[e] != basin_idx and odd_ones[src[e]] == 0:
-						win[o2] = src[e]
-						has -= 1
+					var to := src[e]
+					if to != si and to < usual_k and odd_ones[to] == 0 and counts[to] < most[to]:
+						win[o2] = to
+						counts[to] += 1
+						counts[si] -= 1
 						break
-			if has == before:
+			if counts[si] == before:
 				break
 			stats["lands_worn"] = int(stats.get("lands_worn", 0)) + 1
 
