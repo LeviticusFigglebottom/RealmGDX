@@ -31,6 +31,7 @@
 #  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
+#  (21) signal_fit tests + check        handlers, callbacks and calls by name that do not fit what calls them
 #  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
 #                                       planners and UI must not rise above tools/theme_lint/baseline.json;
 #                                       `branches` (B5 hard gate): no theme branch and no non-default theme
@@ -288,6 +289,8 @@ gate "world_grammar check"                                        $PY -I -B tool
 gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
 gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
 gate "world_vitality rise measure tests (Rise and fall, per realm)" pytest_suite tools/world_vitality/tests
+gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
+gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "town_life tests (planted faults C01-C13, M01-M09)"                    pytest_suite tools/town_life/tests
 gate "town_life --check (rules C01-C13, M01-M09, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests

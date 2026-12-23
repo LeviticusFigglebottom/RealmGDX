@@ -1067,6 +1067,7 @@ func nature_near(lv: Node, pos: Vector3) -> Array:
 		return []
 	var kinds: Array = acts.get("kinds", [])
 	var r := NAT_REACH_LOOK_M
+	# signal_fit: ok NaturePlaces.items_in comes with the PC's nature lane (trial-s4b); nature_api asks first
 	var got: Variant = api.call(&"items_in", Rect2(pos.x - r, pos.z - r, r * 2.0, r * 2.0))
 	var out: Array = []
 	var w := _world(lv)
