@@ -412,6 +412,7 @@ func _dunk(cells: Dictionary) -> void:
 			if row.is_empty() or not cells.has(c) or absf(p.y - float(cells[c])) > 0.8:
 				continue
 			ice.fell.append(String(t.id))
+			t["in_water"] = true
 			_drop(String(t.id), "burning")
 			_put(row, _local(), "wet", 1.0)
 			_put(row, _local(), "chilled", 1.0)
@@ -593,7 +594,9 @@ func _lay(ctx: Dictionary, row: Dictionary, dir: Vector3) -> void:
 		return                                   # it is made of the stuff
 	match school:
 		"heat":
-			if has_status(id, "wet"):
+			if bool((row.rec as Dictionary).get("in_water", false)):
+				pass                             # nobody burns or dries in the river
+			elif has_status(id, "wet"):
 				_drop(id, "wet")                 # it dries him instead
 			else:
 				_put(row, slot, "burning", lasts)

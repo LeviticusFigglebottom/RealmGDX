@@ -177,9 +177,31 @@ func freeze(slot: int, want: Dictionary, y: float, lasts := 1.0, key := "") -> D
 		(mine.cells as Dictionary)[c] = got[c]
 		_top[c] = got[c]
 	mine.left = secs
+	_skirt(w, mine.cells)
 	_dress(mine)
 	_changed()
 	return mine
+
+
+## The strand: where the bank lies lower than the water's face the water is not asked for (ValleyWorld.query_water_y ends
+## a stride out), and the ice's edge would stand there as a wall. It runs on over such ground to where the bank meets it.
+func _skirt(w: ValleyWorld, cells: Dictionary) -> void:
+	var rim: Array = cells.keys()
+	for _ring in 5:
+		var more: Array = []
+		for c: Vector2i in rim:
+			var top := float(cells[c])
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n := c + d
+				if _top.has(n) or cells.has(n):
+					continue
+				var m := mid(n)
+				if w.ground_y_at(m.x, m.y) < top - 0.2 and not is_finite(w.query_water_y(Vector3(m.x, 0.0, m.y))):
+					cells[n] = top
+					more.append(n)
+		rim = more
+	for c: Vector2i in cells:
+		_top[c] = cells[c]
 
 
 ## How many times as long it lies in this air.
@@ -448,7 +470,7 @@ func restore(rows: Array) -> void:
 			continue
 		var cs: Array = r.cells
 		var got := {}
-		for i in range(0, mini(cs.size() - 1, 2 * int(rules().get("max_cells", 1))), 2):
+		for i in range(0, mini(cs.size() - 1, 4 * int(rules().get("max_cells", 1))), 2):
 			var c := Vector2i(int(cs[i]), int(cs[i + 1]))
 			var f := face_at(w, mid(c).x, mid(c).y)
 			if f > -INF and not _top.has(c):
@@ -459,6 +481,7 @@ func restore(rows: Array) -> void:
 		_next += 1
 		patches.append(p)
 		_top.merge(got)
+		_skirt(w, got)
 		_dress(p)
 	_changed()
 	for a: RigActor in _players():

@@ -169,6 +169,10 @@ func _over() -> Dictionary:
 			got.casts += 1
 			await _cast_at("Frost Dart", Vector3(x - 2.4, v.world.water_level, z))
 		await _walk_on(west_x - 2.5)
+		if field.ice.cells().size() > 0:
+			var xs: Array = field.ice.cells().keys().map(func(c: Vector2i) -> int: return c.x)
+			var zs: Array = field.ice.cells().keys().map(func(c: Vector2i) -> int: return c.y)
+			print("INFO ice from x %d to %d, z %d to %d; he is at %s" % [xs.min(), xs.max(), zs.min(), zs.max(), here()])
 		print("INFO he stands at x %.1f of %.1f, %d m2 of ice in %d patches, water %s" % [here().x, west_x, field.ice.cells().size(), field.ice.patches.size(), v.player_actor.in_water])
 	physics_frame.disconnect(watch)
 	return got

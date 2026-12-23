@@ -32,6 +32,8 @@ class MadeWorld:
 	extends ValleyWorld
 
 	func ground_y_at(x: float, z: float) -> float:
+		if z > 100.0 and x < 0.0 and x >= -2.0:
+			return -0.5                              # a low strand, where the water is not asked for
 		if x < 0.0 or x >= WIDE:
 			return 0.3
 		return -0.7 if x < 1.0 or x >= WIDE - 1.0 else -2.6
@@ -198,10 +200,12 @@ func _laid() -> void:
 	_clean()
 	var w := lv.world
 	_dart(4.0)
-	var cs := ice.cells()
+	var cs := ice.cells().duplicate()
 	var dry := cs.keys().filter(func(c: Vector2i) -> bool: return c.x < 0 or c.x >= int(WIDE))
 	var body: Variant = ice.patches[0].get("body") if not ice.patches.is_empty() else null
-	_gate("RK1", cs.size() >= 12 and cs.size() <= 24 and dry.is_empty() and w.ice == ice and w.stand_y_at(4.0, 0.5) > 0.0 and w.query_water_y(Vector3(4.0, 0.05, 0.5)) == -INF \
+	_cast("cold", "bolt", Vector3(-3.0, 1.9, 120.5), Vector3(1.6, 0.0, 120.5))
+	var strand := ice.top_at(-0.5, 120.5) > -INF and ice.top_at(-1.5, 120.5) > -INF and ice.top_at(-2.5, 120.5) == -INF
+	_gate("RK1", strand and cs.size() >= 12 and cs.size() <= 24 and dry.is_empty() and w.ice == ice and w.stand_y_at(4.0, 0.5) > 0.0 and w.query_water_y(Vector3(4.0, 0.05, 0.5)) == -INF \
 		and w.query_water_y(Vector3(4.0, -1.5, 0.5)) == 0.0 and not enc.water().deep(4.0, 0.5) and enc.water().deep(9.0, 0.5) and body is StaticBody3D,
 		"a dart of frost lays a tongue of ice that bears", "%d m2, top %.2f, under it still water %s" % [cs.size(), w.stand_y_at(4.0, 0.5), w.query_water_y(Vector3(4.0, -1.5, 0.5))])
 

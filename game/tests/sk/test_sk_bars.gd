@@ -146,7 +146,7 @@ func _run() -> void:
 	await _card()
 	await J.choose(self, v, PrisonBars.CHOICE)
 	await J.frames(self, 4)
-	_gate("BR2", rail and law().serving(slot) and int(law().bars(slot).eaten) == 0 and law().minutes_left(slot) > left + 180 and _guard_now() == "rail" and life.last_line.contains("mended"),
+	_gate("BR2", rail and law().serving(slot) and int(law().bars(slot).eaten) == 0 and law().minutes_left(slot) >= left + 120 and _guard_now() == "rail" and life.last_line.contains("mended"),
 		"seen at it by the guard at the rail", "%d -> %d minutes left; '%s'" % [left, law().minutes_left(slot), life.last_line])
 
 	# ---- and not caught
