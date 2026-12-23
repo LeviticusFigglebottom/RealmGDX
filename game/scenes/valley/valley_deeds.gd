@@ -83,6 +83,7 @@ func ensure() -> Object:
 	dialogue = Svc.new(store)
 	dialogue.coin_word = VoiceWords.unit(2)
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
+	dialogue.reasons_fn = Callable(self, &"dialogue_reasons")    # cloud U: why the carts have stopped
 	barks = Barks.new(store)
 	barks.memory_of = func(pid: int) -> Object: return dialogue.memory(pid) if dialogue != null else null   # no bark twice a day
 	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
@@ -97,6 +98,14 @@ func dialogue_prices() -> Dictionary:
 	if s == null or not (s is ValleySession) or s.get(&"chronicle") == null:
 		return {}
 	return ValleyEconomyNews.new(s as ValleySession).dialogue_prices()
+
+
+## What troubles the town the slot stands in, and why (TownReasons, from the Chronicle's own causes).
+func dialogue_reasons(teller: int) -> Array:
+	var s: Object = session
+	if s == null or not is_instance_valid(s.get(&"chronicle")):
+		return []
+	return TownReasons.rows(s.get(&"chronicle"), int(s.get(&"active_settlement_id")), teller)
 
 
 ## The player's Person in Belorgard's store for `slot` (joined on first use).

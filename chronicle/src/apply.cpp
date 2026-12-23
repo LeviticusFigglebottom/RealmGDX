@@ -532,7 +532,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             else { n0.government = GOV_FREE_CITY; n0.succession_law = SUCC_ELECTIVE; }
         }
         w.faction(nf.id).lineage_seed = w.person(lid).lineage_seed;
-        EventId ev = w.emit(EK_REVOLT, sid, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, 0, 0,
+        EventId ev = w.emit(EK_REVOLT, sid, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, w.P.politics_living ? town_grievance(w, sid, old) : 0, 0,
                             FXR(w.settlement(sid).population, std::max<u32>(1, w.realm_population(old))), FX_ONE, 1, 0);
         w.set_settlement_owner(sid, nf.id, ev);
         Person& lead = w.person(lid);

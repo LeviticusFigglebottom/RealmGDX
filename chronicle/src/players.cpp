@@ -2185,6 +2185,18 @@ void sieges_day(World& w) {
         siege_lifted(w, s.id, !(a.flags & PTF_ALIVE) ? SE_HOST_GONE : !w.at_war(a.owner, s.owner) ? SE_PEACE : SE_MARCHED_OFF);
     }
 }
+// Why a town rises: hunger of these two years, the day it was taken or sacked (within sixty years), else the war its crown is in, or
+// a crown newly come by. No draw: it names a rising already decided.
+EventId town_grievance(const World& w, EntityId sid, EntityId crown) {
+    EventId war = 0, seat = 0;
+    for (size_t i = w.events.size(); i-- > 0 && w.events[i].tick > w.tick - 60 * TICKS_PER_YEAR;) {
+        const Event& e = w.events[i];
+        if (e.place == sid && (e.kind == EK_SETTLEMENT_CAPTURED || e.kind == EK_SACKED || (e.kind == EK_FAMINE && w.tick - e.tick < 2 * TICKS_PER_YEAR))) return e.id;
+        if (!war && e.kind == EK_WAR_DECLARED && w.tick - e.tick < 5 * TICKS_PER_YEAR && (e.actors[0].id == crown || e.actors[1].id == crown)) war = e.id;
+        if (!seat && e.kind == EK_SUCCESSION && e.actors[0].id == crown && w.tick - e.tick < 5 * TICKS_PER_YEAR) seat = e.id;
+    }
+    return war ? war : seat;
+}
 // The nearest thing in thirty years that a holds against b: a town taken or sacked, a rising or a claim, a league, an old war; or
 // hunger at home, or a new ruler with a name to make. No draw: it names a war already decided.
 EventId war_grievance(const World& w, EntityId a, EntityId b) {

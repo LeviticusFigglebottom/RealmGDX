@@ -458,6 +458,7 @@ $godotSuites = @(
     @{ Name = "test_small_crown"; Script = "res://tests/war/test_small_crown.gd" },
     @{ Name = "test_war_brought"; Script = "res://tests/war/test_war_brought.gd" },
     @{ Name = "test_war_reasons"; Script = "res://tests/war/test_war_reasons.gd" },
+    @{ Name = "test_town_reasons"; Script = "res://tests/war/test_town_reasons.gd" },
     @{ Name = "test_envoys"; Script = "res://tests/war/test_envoys.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },

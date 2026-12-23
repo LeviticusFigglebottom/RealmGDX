@@ -206,6 +206,7 @@ void sieges_day(World& w);                                       // daily, seria
 void apply_strike(World& w, const Command& c);                  // OP_STRIKE
 bool plot_holds_land(const World& w, const Situation& s);        // a town outside the capital that would rise with it
 bool plot_may_strike(const World& w, EntityId faction);         // a plot old and strong enough, with no player in it
+EventId town_grievance(const World& w, EntityId town, EntityId crown);   // what a rising town holds against its crown (0: nothing)
 EventId war_grievance(const World& w, EntityId a, EntityId b);  // what a holds against b, from the history (0: nothing)
 void news_day(World& w, Tick t);                                // daily, serial: a player's deeds reach the towns they are told in
 i64 news_days(const World& w, EntityId from, EntityId to);      // how many days word takes between two towns

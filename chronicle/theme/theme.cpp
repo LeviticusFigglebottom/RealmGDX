@@ -86,8 +86,8 @@ std::string describe(const World& w, const Event& e) {
     switch (e.kind) {
     case EK_WAR_DECLARED: std::snprintf(b, sizeof b, "WAR       %s declares war on %s", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_PEACE: std::snprintf(b, sizeof b, "PEACE     %s and %s make peace", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
-    case EK_REVOLT: std::snprintf(b, sizeof b, "MUTINY    %s rises against %s: %lld settlements break away as %s", person_name(w, A(2)).c_str(),
-                                  realm_name(w, A(1)).c_str(), (long long)e.payload[0], realm_name(w, A(0)).c_str()); break;
+    case EK_REVOLT: std::snprintf(b, sizeof b, e.payload[0] == 1 ? "MUTINY    %s rises against %s: %lld settlement breaks away as %s" : "MUTINY    %s rises against %s: %lld settlements break away as %s",
+                                  person_name(w, A(2)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0], realm_name(w, A(0)).c_str()); break;
     case EK_REVOLT_RECOGNISED: std::snprintf(b, sizeof b, "RECOGNISE %s accepts the independence of %s", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_REALM_FELL: std::snprintf(b, sizeof b, "FALL      %s is no more (taken by %s)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_ANNEXED: std::snprintf(b, sizeof b, "ANNEX     %s absorbs %s peacefully", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
