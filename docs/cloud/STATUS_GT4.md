@@ -201,3 +201,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 09:58 UTC: a new GT4 session started and carries on from the last one; toolchain being built.
 - 2026-12-23 09:59 UTC: GT4 takes 095739_netflask and 095741_brace; they start when the toolchain is built.
 - 2026-12-23 10:01 UTC: GT4 takes 100020_breaks5, first of all. 064628_breaks2 closed (its rest is GT6's 095933_breaks4); the four old people requests closed as superseded. After brace and netflask: 063307_bossviews (six parts), then 054754_arms2 (94 foes left).
+- 2026-12-23 10:14 UTC: **100020_breaks5 final: test_site_break green (30 rows).** 095741_brace: valley_saddle 45 of 45 twice, p6b_live_combat green; test_every_foe_hurts EF2 red (the cut does nothing to bandit_cleaver), being repeated here and on the base. For all runners: test_overhaul_p6b_live_combat peaks at 5.5 GB.
