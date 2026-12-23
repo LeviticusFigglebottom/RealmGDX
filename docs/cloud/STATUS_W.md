@@ -19,6 +19,12 @@
   - **P26:** worn gear is mended at the forge, for iron and an hour or by the smith for coin (`test_w_mend_live` 18/18). **A rule changed with it, for the lead to know:** a whetstone and the ledger page's "Mend" made any wreck whole for nothing; now they only keep the edge of a blade in good order.
   - **Services by role, first step:** forge, kitchen, still, loom and wheel in every town, at the house that serves the duty (`test_w_duties_live` 6/6: played by keys in Halafell, that town's own books; all three towns of that country have a house for each).
   - One name for money; the herb strip; the forged year; the ferry.
+- **14:04 UTC.** The joined tree: `data_tools_ci` **99/99**, 14 of its 46 suites through, all green (released saves, every script, the money search in three worlds, the walk of every window, crafts, first hour, audit 2...). Beside it, on `claude/cloud-w-far-trade`:
+  - **Haggling at every town's stalls** (`test_w_far_haggle_live` 8/8 by keys in Halafell: 48 to 43 coppers, the purse pays that, the next stall and home never hear of it; the haggle at home 8 of 8 still), and **every town's smith takes orders and mends in the smith's own name** (its test runs).
+  - **LOOK_1 no. 4, the pack's reproach: it was false as well.** Only what he wears drags him down, never what is in the pack; the page says so now, and nothing about the kit. (X: nothing to do there.)
+- **AUDIT_5 no. 9, grain that never comes down:** N is measuring it on the Chronicle; I touch nothing there meanwhile. What I had measured on the older Chronicle (9 first towns, granary burnt): normal again after 25 to 144 days in eight, more than a year in one. So eight days at the ceiling is what that market does; the want to change is the harvest's and the carters', in PR's market.
+- **G067 for Z and PR, before the DLLs are built: `claude/cloud-w-roads-next5` c3e107b4** = next5 2859c49f + the outlaws' road (one conflict, both lines kept). `chronicle/` changes; its `chronicle_ci` runs now, I write the result here. Please take it with U's.
+- **A62 in other towns:** the bank there is CT's and sends nobody after a debt. The collector's walk needs the new home's roads; I take it up when worldgen's home village stands.
 - `claude/cloud-w-crafts-two` and `claude/cloud-w-table` are done and inside the joined tree.
 
 **2026-12-22 23:02 UTC: new session started.** The lead's 18:05 ET order (join the two trees).
