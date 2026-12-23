@@ -24,8 +24,6 @@ func _liv() -> LivelihoodsSession:
 	if session == null:
 		return null
 	var l_v: Variant = session.get(&"livelihoods")
-	if l_v == null and session.has_method(&"ensure_livelihoods"):
-		l_v = session.call(&"ensure_livelihoods", player_slot)
 	return l_v as LivelihoodsSession if l_v is LivelihoodsSession else null
 
 

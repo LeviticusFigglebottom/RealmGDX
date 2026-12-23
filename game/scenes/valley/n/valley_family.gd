@@ -402,7 +402,7 @@ func _add_child_person(slot: int, child: Dictionary) -> int:
 # ------------------------------------------------------------------ the spouse at home
 
 ## Where the spouse sleeps: a home lane's lot when it gives one the residents can walk to
-## (`ValleyHomestead.resident_home_lot(slot)`, lane N part home; read at runtime), else the Flagon.
+## (`ValleyWeave.resident_home_lot(slot)`: the finished homestead, or a house bought in town), else the Flagon.
 func home_lot(slot: int) -> String:
 	var hm := _home_node()
 	if hm != null and hm.has_method(&"resident_home_lot"):
@@ -455,6 +455,13 @@ func _keep_spouse_home(slot: int) -> void:
 		if not _orig_home.has(key):
 			_orig_home[key] = String(ag.person.get("home", ""))
 		ag.person["home"] = lot
+		# Out of sight behind the old door, or on the way to it: the new door is theirs from now on.
+		if r.places != null and r.places.homes.has(lot):
+			var door := (r.places.homes[lot] as Dictionary)["door"] as Vector2
+			if ag.phase == ValleyResidents.PH_INDOORS:
+				ag.pos = r.places.ground(door)
+			elif ag.phase == ValleyResidents.PH_WALK and ag.final_phase == ValleyResidents.PH_INDOORS:
+				r._route(ag, door)
 
 
 func spouse_home(slot: int) -> String:
@@ -570,7 +577,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	var first := _first(npc)
 	if is_spouse(slot, npc):
 		row = {"id": "family:household", "label": word("household_row")}
-	elif court_status(slot, npc)["ok"]:
+	elif not AwayTown.is_away(host) and court_status(slot, npc)["ok"]:   # cloud Y: he courts where he can wed
 		row = {"id": "family:court", "label": word("court_row") % first}
 	if row.is_empty():
 		return resp
@@ -1079,7 +1086,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 			cands.append(["stray", String(sid), stray_pos[sid], float(sec("pets").get("reach_m", 1.8))])
 	for pk: Variant in pets(slot).keys():
 		cands.append(["pet", String(pk), pet_world_pos(slot, String(pk)), float(sec("pets").get("reach_m", 1.8))])
-	if not betrothed(slot).is_empty():
+	if not betrothed(slot).is_empty() and not AwayTown.is_away(host):   # cloud Y: the wedding is on the home town's green
 		cands.append(["wedding", "", green_pos, float(sec("court").get("green_reach_m", 4.0))])
 	for c: Array in cands:
 		var at: Vector3 = c[2]

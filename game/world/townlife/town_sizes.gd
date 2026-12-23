@@ -125,6 +125,22 @@ static func wealth_of(rec: Dictionary, chron: Dictionary = {}) -> int:
 	return 1
 
 
+## The people of a settlement by building, from its cast (SettlementPeople.cast: the folk the crowd walks): {building id:
+## [names]}, those who work there first, then the grown members of the household that lives there. A business in that
+## building is kept by them (TownModel._make with `own_people`).
+static func people_of(cast: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for r_v: Variant in (cast.get("residents", []) as Array):
+		var r: Dictionary = r_v
+		if String(r.get("work", "")) != "":
+			(out.get_or_add(String(r["work"]), []) as Array).append(String(r.get("name", "")))
+	for r_v2: Variant in (cast.get("residents", []) as Array):
+		var r2: Dictionary = r_v2
+		if String(r2.get("work", "")) == "" and String(r2.get("age_band", "")) in ["adult", "elder"] and not bool(r2.get("lodger", false)):
+			(out.get_or_add(String(r2.get("home", "")), []) as Array).append(String(r2.get("name", "")))
+	return out
+
+
 ## A TownModel town record for a settlement record and the Chronicle's row: sid and entity as TownLife.region_towns
 ## keys them, the tier, wealth, culture and family, trades (the record's trade and the Chronicle's), the facts, the
 ## crises the facts imply (war, unrest) with the Chronicle's own, and the buildings by type and district.
@@ -152,16 +168,16 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		var b: Dictionary = b_v
 		var pos: Variant = b.get("door", b.get("pos", Vector3.ZERO))
 		if pos is Vector2:
-			pos = Vector3((pos as Vector2).x, float(rec.get("ground_y", 0.0)), (pos as Vector2).y)
+			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
 		bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
 			"district": String(b.get("district", "")), "role": String(b.get("role", ""))})
 	var cid := String(chron.get("culture", rec.get("culture", "")))
-	return {"sid": "s%d" % sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
+	return {"sid": "s%d" % sid_n, "settlement_id": sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,
-		"crises": crises, "buildings": bs, "places": []}
+		"crises": crises, "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
 
 
-## Why `town` has no `kid` ("" when it may have one): "tier", "wealth", "trade", "fact:<f>", "rare", "unknown". The
+## Why `town` has no `kid` ("" when it may have one): "tier", "house" (it needs its own, and none stands), "wealth", "trade", "fact:<f>", "rare", "unknown". The
 ## same order as TownModel.may_have, for the report and for tests.
 static func why_not(seed: int, town: Dictionary, kid: String) -> String:
 	var k := TownCatalog.kind(kid)
@@ -169,6 +185,10 @@ static func why_not(seed: int, town: Dictionary, kid: String) -> String:
 		return "unknown"
 	if TownCatalog.tier_index(String(town.get("tier", "village"))) < TownCatalog.tier_index(String(k.get("tier_min", "hamlet"))):
 		return "tier"
+	if TownModel.built_for(town, kid):
+		return ""
+	if not bool(k.get("frontage", true)) and not TownModel._has_house(town, kid):
+		return "house"
 	var nd: Dictionary = k.get("needs", {}) as Dictionary
 	if int(town.get("wealth", 1)) < int(nd.get("wealth_min", 0)):
 		return "wealth"
@@ -255,3 +275,36 @@ static func _district_for(t: String, dists: Array) -> String:
 				if d in dists:
 					return String(d)
 	return String(dists[0])
+
+
+# ------------------------------------------------------------------ the Chronicle's crises, live
+
+## The Chronicle's crises at settlement `id` now, or null when it has no such settlement: the same reasons Belorgard's
+## people feel (TownPressure.from_settlement over the get_settlements row and the realm's wars), as crisis ids.
+static func live_crises(ch: Object, id: int) -> Variant:
+	if ch == null or not ch.has_method(&"get_settlements"):
+		return null
+	for st: Variant in (ch.call(&"get_settlements") as Array):
+		if not (st is Dictionary) or int((st as Dictionary).get("id", 0)) != id:
+			continue
+		var row: Dictionary = st
+		var owner := int(row.get("owner", 0))
+		var at_war := false
+		if owner != 0 and ch.has_method(&"get_realm_policy"):
+			at_war = int((ch.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
+		var out := crises_of_reasons(TownPressure.from_settlement(row, at_war)["reasons"] as Array)
+		if bool(row.get("plague", false)) and not ("plague" in out):   # the province's sickness (no term of the mood)
+			out.append("plague")
+		return out
+	return null
+
+
+## TownPressure's reason tokens as crisis ids (sizes.json `crisis_of_reason`), each once, in the reasons' order.
+static func crises_of_reasons(reasons: Array) -> Array:
+	var m: Dictionary = doc().get("crisis_of_reason", {}) as Dictionary
+	var out: Array = []
+	for r: Variant in reasons:
+		var c := String(m.get(String(r), ""))
+		if c != "" and not (c in out):
+			out.append(c)
+	return out

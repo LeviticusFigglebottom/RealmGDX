@@ -18,9 +18,10 @@ extends Node
 ## New systems: on the guided road's first hour a new system (companions, pets, the barrel's stage, the sellswords, land...)
 ## comes up at most once in `new_systems.gap_min` played minutes (`may_meet`): until then its words are not on the HUD and
 ## the key does not answer for it, as for anything out of reach.
+## Until Marta's welcome only one of them comes up at all (`one_before_welcome`). What he has met is in the guided road's save.
 ## Waiting notices older than `drop_after_min`, or past `queue_max`, are let go (the board, journal and rumours keep
-## them). Per valley (one local slot); no singletons but the planted-fault switch; no RNG; nothing saved: the
-## journey's start is the guided road's offered tick, which the save already holds.
+## them). Per valley (one local slot); no singletons but the planted-fault switch; no RNG; nothing saved here: the
+## journey's start (the guided road's offered tick) and what he has met are in the guided road's own save.
 
 const NODE_NAME := "ValleyFirstHour"
 const DATA_REL := "ui/first_hour.json"
@@ -47,6 +48,9 @@ var _goal_t := 0.0
 var _bar_ref: WeakRef = null
 var _hud_ref: WeakRef = null
 var _start_known := false
+var arrived_at := -1              # the minute the player last came into a settlement (cloud CT: a quiet arrival)
+var shown_since_arrival := 0      # notices on screen since then and on the last stretch of the way, of any kind
+var _in_town := ""
 
 
 static func of(valley: Node) -> ValleyFirstHour:
@@ -208,6 +212,8 @@ func may_show(text: String, kind: String) -> bool:
 	var span := int(_r("window_min", 10))
 	if _in_window(shown, now, span) >= int(_r("ambient_notices_per_window", 3)):
 		return false
+	if arriving() and shown_since_arrival >= int((_r("arrival", {}) as Dictionary).get("ambient_notices", 1)):
+		return false
 	if not ambient_log.is_empty() and now - int(ambient_log[-1]) < int(_r("min_gap_min", 2)):
 		return false
 	if played_min() < int(_r("first_hour_min", 60)):
@@ -216,10 +222,37 @@ func may_show(text: String, kind: String) -> bool:
 	return true
 
 
+## True for the first `arrival.window_min` minutes in a settlement: its ambient notices are fewer (`arrival.
+## ambient_notices`), so that with one urgent notice an arrival shows two; the rest wait, or go by untold.
+func arriving() -> bool:
+	return arrived_at >= 0 and now_min() - arrived_at < int((_r("arrival", {}) as Dictionary).get("window_min", 10))
+
+
+## Notes the settlement the player stands in or at the edge of (its radius and `arrival.edge_m`): coming into another
+## one than before starts an arrival. With no country (no settlement records) there is none.
+func _watch_arrival() -> void:
+	var d := SettlementServices.design_of(host)
+	var pa: Variant = host.get(&"player_actor")
+	if d == null or not (pa is Node3D) or not is_instance_valid(pa):
+		return
+	var at := (pa as Node3D).global_position
+	var edge := float((_r("arrival", {}) as Dictionary).get("edge_m", 60.0))
+	var here := ""
+	for r: Dictionary in (d.get(&"settlement_recs") as Array):
+		if Vector2(at.x, at.z).distance_to(r["pos"] as Vector2) <= float(r.get("radius", 0.0)) + edge:
+			here = String(r.get("id", ""))
+			break
+	if here != "" and here != _in_town:
+		arrived_at = now_min()
+		shown_since_arrival = _in_window(shown, arrived_at, int((_r("arrival", {}) as Dictionary).get("lookback_min", 20)))
+	_in_town = here
+
+
 ## A notice reached the screen: counted, its names learnt, its kind's day count taken.
 func note_shown(text: String, kind := "") -> void:
 	var now := now_min()
 	shown.append(now)
+	shown_since_arrival += 1
 	_learn(text)
 	if kind != "":
 		ambient_log.append(now)
@@ -294,18 +327,43 @@ func _older_waiting(seq: int) -> int:
 
 # ------------------------------------------------------------------ one new system at a time
 
-var met := {}                     # system -> played minute it was first offered
+var met := {}                     # system -> played minute it was first offered, and the one in it as "system#who"
 var shown_round := false          # he asked to be shown the valley (ValleyOrientation.choose "begin")
 
 
 ## Only the first hour of a player being shown the valley is paced; one who set the road aside goes his own way.
 func pacing_systems() -> bool:
-	if planted_no_pacing or not shown_round or not _start_known or played_min() >= int(_r("first_hour_min", 60)):
+	if planted_no_pacing or not (shown_round or _resumed()) or not _start_known or played_min() >= int(_r("first_hour_min", 60)):
 		return false
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var l: OrientationLine = o.line() if o != null else null
 	var slot := int(host.get(&"local_slot"))
 	return l != null and l.is_active(slot) and not l.offer_pending(slot)
+
+
+## A journey loaded in its first hour: he had asked to be shown the valley, and whatever he had met by then stays met (both
+## were kept in this node alone, so a quick load let everything come up at once).
+func _resumed() -> bool:
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	var l: OrientationLine = o.line() if o != null else null
+	var slot := int(host.get(&"local_slot"))
+	if l == null or not l.is_active(slot) or l.offer_pending(slot):
+		return false
+	shown_round = true
+	met = l.first_met(slot)
+	return true
+
+
+## Whether Marta has welcomed him, or his first evening is behind him another way.
+func _welcomed() -> bool:
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	var l: OrientationLine = o.line() if o != null else null
+	return l == null or l.is_welcomed(int(host.get(&"local_slot")))
+
+
+## The one of its system a candidate is ("" where the system is one thing): two companions are two people to meet.
+static func who_of(c: Dictionary) -> String:
+	return String(c.get("cid", ""))
 
 
 ## The system an interact candidate belongs to ("" for the town itself, which is never held).
@@ -318,11 +376,18 @@ static func system_of(c: Dictionary) -> String:
 	return String(((_r("new_systems", {}) as Dictionary).get("of", {}) as Dictionary).get(k, ""))
 
 
-## Whether `system` may come up now: met before, or no other new one within the gap.
-func may_meet(system: String) -> bool:
-	if system == "" or met.has(system) or not pacing_systems():
+## Whether `system` may come up now: met before, or no other new one within the gap. Until Marta has welcomed him only the
+## first of them all does, and of two companions only the first one met (QA's V198: five stand on the way to the Flagon).
+func may_meet(system: String, who := "") -> bool:
+	if system == "" or not pacing_systems():
 		return true
-	var gap := int((_r("new_systems", {}) as Dictionary).get("gap_min", 10))
+	var ns: Dictionary = _r("new_systems", {})
+	var key := system if who == "" else system + "#" + who
+	if met.has(key) or (met.has(system) and (who == "" or _welcomed())):
+		return true
+	if not met.is_empty() and bool(ns.get("one_before_welcome", false)) and not _welcomed():
+		return false
+	var gap := int(ns.get("gap_min", 10))
 	var now := played_min()
 	for s: String in met:
 		if now - int(met[s]) < gap:
@@ -331,17 +396,26 @@ func may_meet(system: String) -> bool:
 
 
 ## `system` has come up (its words are on the HUD).
-func meet(system: String) -> void:
-	if system != "" and not met.has(system) and pacing_systems():
-		met[system] = played_min()
+func meet(system: String, who := "") -> void:
+	if system == "" or not pacing_systems():
+		return
+	var key := system if who == "" else system + "#" + who
+	if met.has(key):
+		return
+	met[key] = played_min()
+	if not met.has(system):
+		met[system] = met[key]
+	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
+	if o != null and o.line() != null:
+		o.line().set_first_met(int(host.get(&"local_slot")), met)
 
 
 ## LivingValley.interact_target: the pick among what may come up now.
 func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
 	if not pacing_systems():
 		return rule.pick(cands, pos, fwd)
-	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool: return may_meet(system_of(c))), pos, fwd)
-	meet(system_of(t))
+	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool: return may_meet(system_of(c), who_of(c))), pos, fwd)
+	meet(system_of(t), who_of(t))
 	return t
 
 
@@ -389,6 +463,7 @@ func tick(dt: float) -> void:
 	if _goal_t > 0.0:
 		return
 	_goal_t = GOAL_EVERY_S
+	_watch_arrival()
 	var g := goal()
 	if g != h.goal_text():
 		_learn(g)

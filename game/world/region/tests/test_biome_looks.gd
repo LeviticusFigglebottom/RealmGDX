@@ -106,6 +106,7 @@ func _run() -> void:
 	_ok(lk3.map_bytes() != lk.map_bytes(), "another seed, another map")
 	# ---- transition across a border
 	_transition(lk)
+	_transition(lk3)
 	# ---- region off: Belorgard's materials
 	var ow := VoxelOverworld.new()
 	var base := ow.terrain_material()
@@ -141,6 +142,7 @@ func _transition(lk: RegionBiomeLook) -> void:
 	var d := lk.design
 	var ms := F.Mat.MEADOW * 4 + 1
 	var found_n := 0
+	var widths: Array[int] = []
 	var tries := 0
 	for a_i in 64:
 		var ang := float(a_i) * 0.7
@@ -174,6 +176,11 @@ func _transition(lk: RegionBiomeLook) -> void:
 				var w1 := d.biome_weights(s1.x, s1.y)
 				if w1.size() > maxi(ia, ib):
 					third = maxf(third, 1.0 - w1[ia] - w1[ib])
+			# (and it begins in the one land and ends in the other: what changes over it is measured against its two ends)
+			var e0 := c - dir * 100.0
+			var e1 := c + dir * 100.0
+			if ia >= d.biome_weights(e0.x, e0.y).size() or ib >= d.biome_weights(e1.x, e1.y).size() or d.biome_weights(e0.x, e0.y)[ia] < 0.8 or d.biome_weights(e1.x, e1.y)[ib] < 0.8:
+				continue
 			if turns > 0 or third > 0.2:
 				continue
 			var smooth: Array[Color] = []
@@ -216,13 +223,19 @@ func _transition(lk: RegionBiomeLook) -> void:
 				if absf(pg - proj[k]) > 0.15:
 					patch += 1
 			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d, a third land %.2f" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch, third])
-			_ok(width >= 20, "border %s/%s: the colour changes over >= 20 m (%d m)" % [ida, idb, width])
+			widths.append(width)
 			_ok(jump <= 0.25, "border %s/%s: no 1 m step over 25 %% of the change (%.0f %%)" % [ida, idb, jump * 100.0])
 			_ok(back <= 0.45, "border %s/%s: near monotone (worst step back %.0f %%)" % [ida, idb, back * 100.0])
 			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
 			found_n += 1
 			break
-		if found_n >= 4:
-			break
-	var found := found_n > 0
+	# Every clean border the 64 lines meet, not the first few.
+	widths.sort()
+	_ok(_wide_enough(widths), "every border changes colour over >= 20 m (%s)" % str(widths))
+	_ok(not _wide_enough([13, 25, 30, 40, 50, 60]) and not _wide_enough([]), "planted: one soft border of 13 m among five wide ones is caught, and so is a run that met none")
+	var found := found_n >= 5
 	_ok(found, "a border between two looked biomes was found and sampled (%d sampled of %d candidates)" % [found_n, tries])
+
+
+static func _wide_enough(sorted_m: Array) -> bool:
+	return not sorted_m.is_empty() and int(sorted_m[0]) >= 20

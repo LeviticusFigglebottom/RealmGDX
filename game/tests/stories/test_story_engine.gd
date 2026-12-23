@@ -12,6 +12,8 @@ extends SceneTree
 ##   SE5  the world answers: a cast person who dies is recast by rule (default) or the line's adapt rule fires
 ##        (fixture: dead:b goes to s8); a dead no_recast role ends the line in its orphan ending
 ##   SE6  endings change the world: marks, mood, songs, renown, the shared record; bounded (mood clamp, MAX_ACTIVE)
+##   SE6d a week after an ending one of its cast waits with a word, once; after three weeks the moment has passed; a
+##        dead speaker has none (planted: the speaker removed from the world); a year on the "later" words go round
 ##   SE7  save and load through the session's save file keep the engine exactly (digest)
 ##   SE8  deterministic: the same snapshots and choices give the same digest
 ##   SE9  planted faults: a forged choice and a choice at a stage not offered are refused and change nothing; a save
@@ -104,6 +106,15 @@ func _run() -> void:
 		casts.append("%s: %s" % [lid, ", ".join(nm)])
 	print("  casts: " + " | ".join(casts))
 	_gate("SE1b", all_named, "every line casts every role in this world")
+	var own: Array = StoryEngine.words()["figures"]["child"]
+	var pip := String((e.cast_line(snap, "guilds")["pip"] as Dictionary)["name"])
+	_gate("SE1c", pip in own and not (pip in (StoryEngine.words()["figures"]["townsfolk"] as Array)), "a role cast as a figure takes its own kind's names (the cutpurse is a child, not \"Old Tobin\")", pip)
+
+	var nm := {"r": "the Free City", "w": "Hild"}
+	var caps := ["{r} wants it.", "Called. {r} wants it, says {w}.", "\"No!\" {r} again.", "So {r} came.", "\"{r}, they say.\"", "He said, \"{r} wants it.\"", "{w} and {r}."].map(
+		func(t: String) -> String: return StoryEngine.begin_well(t, nm).format(nm))
+	_gate("SE1d", caps == ["The Free City wants it.", "Called. The Free City wants it, says Hild.", "\"No!\" The Free City again.", "So the Free City came.", "\"The Free City, they say.\"",
+		"He said, \"the Free City wants it.\"", "Hild and the Free City."], "a realm's name that opens a sentence is written large, elsewhere not", caps)
 
 	# ---- SE2 one lead at a time
 	var ms := e.meetings(0)
@@ -226,6 +237,43 @@ func _run() -> void:
 					break
 	_gate("SE6c", e5.active_count(0) <= StoryEngine.MAX_ACTIVE and opened >= 1, "taking every lead offered never opens more than %d lines" % StoryEngine.MAX_ACTIVE,
 		"opened=%d active=%d" % [opened, e5.active_count(0)])
+
+	# ---- SE6d a week later (one of the living cast of a finished line)
+	var word_ok := true
+	var said: Array = []
+	for how: String in ["met", "missed", "dead"]:
+		var ew := StoryEngine.new()
+		ew.join(0)
+		ew.advance(snap)
+		var rw := ew.run_of(0, "past")
+		var who_role := String(((StoryEngine.line("past")["endings"] as Dictionary)["named"]["after"] as Dictionary)["who"])
+		for n: Dictionary in snap["notables"]:       # a real person speaks, so that the person can die
+			if StoryCast.alive(snap, int(n.get("id", 0))):
+				(rw["cast"] as Dictionary)[who_role] = StoryCast._person_entry(n, "elder")
+				break
+		var pid := int((rw["cast"] as Dictionary)[who_role]["ref"])
+		ew._finish(0, rw, "named", d0)
+		ew.drain(0)
+		var mine := func(m: Dictionary) -> bool: return bool(m.get("after", false)) and String(m["line"]) == "past"
+		ew.advance(_at(snap, d0 + StoryEngine.AFTER_DAYS - 1))
+		var early := ew.meetings(0).any(mine)
+		ew.advance(_at(_without(snap, pid) if how == "dead" else snap, d0 + StoryEngine.AFTER_DAYS))
+		var there := ew.meetings(0).any(mine)
+		var once := ew.meet_after(0, "past") if how == "met" else true
+		var again := ew.meet_after(0, "past") if how == "met" else false
+		ew.advance(_at(snap, d0 + StoryEngine.AFTER_DAYS + StoryEngine.AFTER_LASTS_DAYS))
+		var end_state := String(rw.get("after", ""))
+		ew.drain(0)
+		ew.advance(_at(snap, d0 + StoryEngine.LATER_DAYS))
+		var talk := 0
+		for o: Dictionary in ew.drain(0):
+			for ef: Dictionary in o["effects"]:
+				talk += int(String(ef.get("text", "")).begins_with("A year on, children"))
+		ew.advance(_at(snap, d0 + StoryEngine.LATER_DAYS + 1))
+		said.append([how, early, there, once, again, end_state, talk])
+		word_ok = word_ok and not early and there == (how != "dead") and once and not again and not ew.meetings(0).any(mine) \
+			and end_state == ("met" if how == "met" else "passed") and talk == 2 and ew.drain(0).filter(func(o: Dictionary) -> bool: return String(o["line"]) == "past").is_empty()
+	_gate("SE6d", word_ok, "a week on somebody has a word, once, for three weeks; the dead have none; a year on it is talk", said)
 
 	# ---- SE7 save and load through the session
 	var se := StoryEngine.of(s)

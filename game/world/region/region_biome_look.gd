@@ -333,7 +333,9 @@ func texel_at(x: float, z: float) -> Array:
 	# Clumps: patches of one biome's ground reaching into the other's, some `clump_wavelength_m` across.
 	var cl := float(blend.get("clump_wavelength_m", 26.0))
 	var cn := VLB._vnoise(x / cl + 1.7, z / cl - 3.1, seed_val + 7011) * 0.75 + VLB._vnoise(x / (cl * 0.3), z / (cl * 0.3), seed_val + 7013) * 0.25
-	var bump := minf(1.0, t * 4.0)
+	# (A clump leans to one land of the two, whichever leads there: leaning to the lesser one, it changed sides where the two
+	# are even, and the ground jumped by twice the clump in one step along the middle of every border.)
+	var bump := minf(1.0, t * 4.0) * (1.0 if a < b else -1.0)
 	var tt := clampf(0.5 + (t - 0.5) * float(blend.get("sharpen", 1.35)) + (cn - 0.5) * float(blend.get("clump_gain", 0.85)) * bump, 0.0, 1.0)
 	if b == a:
 		tt = 0.0
@@ -564,11 +566,11 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 	var own := Color(minf(tgt.r * lit, 1.0), minf(tgt.g * lit, 1.0), minf(tgt.b * lit, 1.0), c.a)
 	var peaks := float(wear.get("peaks_y", 0.0))
 	if peaks > 0.0 and white <= 0.0:       # bare rock to near the top, and snow on the highest heads alone
-		var bare := clampf(lit * 0.62, 0.5, 0.80)        # sunlit rock, no chalk: at full lightness it was as white as the snow
+		var bare := clampf(lit * 0.55, 0.38, 0.72)       # sunlit rock, no chalk: at full lightness it was as white as the snow
 		var own_rock := String(wear.get("peak_rock", ""))
 		if own_rock != "" and rocky:
 			var pr := Color(own_rock).srgb_to_linear()
-			tgt = Color(tgt.r, tgt.g, tgt.b).lerp(pr, 0.75)
+			tgt = Color(tgt.r, tgt.g, tgt.b).lerp(pr, 0.85)
 		var rock := Color(minf(tgt.r * bare, 1.0), minf(tgt.g * bare, 1.0), minf(tgt.b * bare, 1.0), c.a)
 		return c.lerp(rock.lerp(c, smoothstep(peaks - 8.0, peaks + 14.0, y)), k)
 	return c.lerp(tinted.lerp(own, lerpf(0.8, 1.0, clampf(white / tot, 0.0, 1.0))), k)

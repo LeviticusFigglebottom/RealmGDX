@@ -51,15 +51,15 @@
     "lose_text": "Just cake. Good cake, though."}
   },
   {
-   "id": "dawn_shift",
-   "label": "Knead and stoke the ovens before dawn",
-   "hint": "From four to six the oven never waits. A copper wage, the first loaf, and the baker's thanks.",
+   "id": "dawn_shift", "minutes": 120,
+   "label": "Knead and stoke the ovens for the next baking",
+   "hint": "Two hours, and the oven never waits. A copper wage, the first loaf out, and the baker's thanks.",
    "once_per_day": true,
    "effects": [{"eat": {"nutrition": 40.0, "buff": {"id": "fed_warm", "label": "First loaf of the day", "hours": 4, "stamina": 0.08, "warmth": 0.1}}}, {"coin": 5}, {"friend": 3}, {"tire": 50.0}],
    "text": "Forearms deep in dough, face red from the oven mouth. The first loaf is yours, and five copper."
   },
   {
-   "id": "baking_contest",
+   "id": "baking_contest", "minutes": 90,
    "label": "Enter your own loaf in the baker's judging",
    "hint": "Once a day the baker judges a stranger's bread. Rise well and you earn a name and a stall price; sink and the whole shop laughs.",
    "cost": 2,
@@ -108,8 +108,18 @@
  "culture": {
   "norse": {"drop": ["white_loaf"], "add": [{"id": "flatbrod", "words": "a stack of crisp rye flatbread", "price": 3, "qty": [8, 18], "use": {"eat": {"nutrition": 35.0}, "keep": "flatbread"}}], "words": {"greet": ["\"Flatbread keeps all winter. Soft bread is for people who don't sail.\""]}},
   "latin": {"add": [{"id": "olive_bread", "words": "a round of olive bread", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 40.0}}}], "price_bp": 9500, "words": {"greet": ["\"Stamped loaves, honest weight. The magistrate checks.\"", "\"Panis! Fresh panis!\""]}},
-  "hearthfolk": {"add": [{"id": "griddle_scone", "words": "a buttered griddle scone", "price": 2, "qty": [8, 18], "use": {"eat": {"nutrition": 25.0, "buff": {"id": "fed_warm", "label": "Buttered scone", "hours": 2, "stamina": 0.05, "warmth": 0.08}}}}], "words": {"greet": ["\"Scones off the griddle, butter's on the side. Sit, sit.\""]}},
-  "fey": {"add": [{"id": "fairy_cake", "words": "a small cake that smells of elderflower", "price": 5, "qty": [2, 6], "use": {"eat": {"nutrition": 20.0}, "buff": {"id": "light_step", "label": "Light on your feet", "hours": 3}}}]}
+  "hearthfolk": {"price_bp": 9500, "stock_bp": 11000, "add": [{"id": "griddle_scone", "words": "a buttered griddle scone", "price": 2, "qty": [8, 18], "use": {"eat": {"nutrition": 25.0, "buff": {"id": "fed_warm", "label": "Buttered scone", "hours": 2, "stamina": 0.05, "warmth": 0.08}}}}], "words": {"greet": ["\"Scones off the griddle, butter's on the side. Sit, sit.\""]}},
+  "fey": {"add": [{"id": "fairy_cake", "words": "a small cake that smells of elderflower", "price": 5, "qty": [2, 6], "use": {"eat": {"nutrition": 20.0}, "buff": {"id": "light_step", "label": "Light on your feet", "hours": 3}}}]},
+  "fjordfolk": {"price_bp": 10000, "stock_bp": 9500, "drop": ["white_loaf"], "add": [{"id": "cardamom_knot", "words": "a knot of cardamom bread for the midwinter feast", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 25.0, "buff": {"id": "sweet_tooth", "label": "Cardamom and sugar", "hours": 2, "stamina": 0.08, "warmth": 0.0}}}}, {"id": "sea_barley_cake", "words": "a dense barley cake that keeps at sea", "price": 3, "qty": [6, 16], "use": {"eat": {"nutrition": 40.0}, "keep": "sea_biscuit"}}], "words": {"greet": ["\"Barley cakes for the boats, sweet knots for the feast. Nothing soft. We sail too much.\""]}},
+  "imperial": {"price_bp": 10500, "stock_bp": 11000, "add": [{"id": "sealed_round", "words": "a round loaf stamped with the baker's seal", "price": 3, "qty": [10, 24], "use": {"eat": {"nutrition": 40.0}}}], "words": {"greet": ["\"Each loaf weighed and sealed. Short weight is a flogging, so you may trust the scale.\""]}},
+  "clanfolk": {"price_bp": 9500, "stock_bp": 9000, "drop": ["white_loaf"], "add": [{"id": "girdle_bannocks", "words": "a stack of oat bannocks off the girdle", "price": 2, "qty": [8, 20], "use": {"eat": {"nutrition": 35.0}, "keep": "bannocks"}}], "words": {"greet": ["\"Oats, salt, water and fire. Wheat's for lowlanders.\""]}},
+  "fenfolk": {"price_bp": 9500, "stock_bp": 10500, "add": [{"id": "rye_ring", "words": "a dark rye ring, made to hang from a punt pole", "price": 2, "qty": [8, 20], "use": {"eat": {"nutrition": 35.0}}}], "words": {"greet": ["\"Rye keeps in the damp, wheat goes green. Take two rings, the mere's wide.\""]}},
+  "steppe_riders": {"price_bp": 10500, "stock_bp": 8500, "drop": ["white_loaf", "trencher_stack"], "add": [{"id": "saddle_dough", "words": "a bag of fried dough bits for the saddlebag", "price": 3, "qty": [6, 16], "use": {"eat": {"nutrition": 35.0}, "keep": "saddle_bread"}}], "words": {"greet": ["\"Flour comes by caravan, so it's dear. Fried, it lasts the whole ride.\""]}},
+  "wellfolk": {"price_bp": 10500, "stock_bp": 10500, "add": [{"id": "clay_oven_bread", "words": "a flatbread slapped hot from the clay oven", "price": 2, "qty": [12, 30], "use": {"eat": {"nutrition": 35.0}}}, {"id": "date_cake", "words": "a sticky cake of dates and sesame", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0, "buff": {"id": "sweet_tooth", "label": "Dates and sesame", "hours": 2, "stamina": 0.08, "warmth": 0.0}}}}], "words": {"greet": ["\"Bread from the clay oven, and salt with it. Who shares our bread and salt is under our roof.\""]}},
+  "canopy_kin": {"price_bp": 9500, "stock_bp": 9000, "drop": ["white_loaf", "flour_sack"], "add": [{"id": "cassava_round", "words": "a flat round of cassava bread", "price": 2, "qty": [10, 24], "use": {"eat": {"nutrition": 35.0}}}, {"id": "banana_cake", "words": "a sweet cake of banana steamed in a leaf", "price": 2, "qty": [6, 14], "use": {"eat": {"nutrition": 25.0, "buff": {"id": "sweet_tooth", "label": "Banana and coconut", "hours": 2, "stamina": 0.08, "warmth": 0.0}}}}], "words": {"greet": ["\"No wheat grows under the canopy. Cassava, banana, coconut. Try them warm.\""]}},
+  "hedgefolk": {"price_bp": 10500, "stock_bp": 9500, "add": [{"id": "acorn_bread", "words": "a loaf of acorn-and-hazel bread", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 35.0}}}, {"id": "soul_cake", "words": "a spiced soul cake, the kind left on the sill on Hollow Eve", "price": 3, "qty": [4, 12], "use": {"eat": {"nutrition": 20.0}, "buff": {"id": "warded", "label": "A soul cake for the wandering dead", "hours": 12}}}], "words": {"greet": ["\"Acorn bread and soul cakes. Leave the crumbs on the sill. Someone will want them.\""]}},
+  "forgefolk": {"price_bp": 10500, "stock_bp": 9000, "drop": ["honey_bun"], "add": [{"id": "stone_black_loaf", "words": "a heavy black loaf baked on a hot stone", "price": 3, "qty": [10, 24], "use": {"eat": {"nutrition": 45.0}}}], "words": {"greet": ["\"Grain is carried up from the valleys, so we waste none. Black bread, hard crust, honest weight.\""]}},
+  "goblin_warren": {"price_bp": 8500, "stock_bp": 6000, "drop": ["white_loaf"], "add": [{"id": "stale_heels", "words": "a bag of stale heels (lightly nibbled)", "price": 1, "qty": [6, 20], "use": {"eat": {"nutrition": 25.0}}}], "words": {"greet": ["\"Bread! Most of it's not stolen. Most of it's not mouldy. Both? That's a discount.\""]}}
  },
  "crisis": {
   "siege": {"price_bp": 22000, "stock_bp": 4000, "drop": ["white_loaf", "honey_bun", "flour_sack"]},

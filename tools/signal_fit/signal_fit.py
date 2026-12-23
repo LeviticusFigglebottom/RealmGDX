@@ -627,12 +627,27 @@ class FitWalk(op_lint.Walk):
             return self.connects(on, args, line, lit)
         if name in ("emit", "emit_signal") and not own:
             return self.emit(on, args, line, lit, name)
+        if name == "has_method" and not own and lit is not None and not self.test and not self.in_play(lit):
+            tests = sorted({f.cls.path for f in self.w.methods.get(lit, [])})     # asked, whatever way it is called after
+            self.fit.fault(self.at(line), "asks has_method(%s), and %s: what stands behind it never runs" % (
+                lit, "only a test has it (%s)" % tests[0] if tests else "nobody has it"))
+            return None
         if name in ("call", "callv", "call_deferred") and not own:
             return self.call_by(on, args, line, lit, name)
         if name in ("set", "set_deferred") and fn[0] == "attr" and lit is not None and len(args) == 2:
             t = self.quiet(on)
             got = self.member_source(t[1], lit, line) if isinstance(t, tuple) and t[0] == "obj" and isinstance(t[1], Cls) else None
             self.flow(got[0][0] if got and not isinstance(got[0][0], Shape) else ("any", lit), args[1])
+            return None
+        if name in ("set", "set_deferred") and fn[0] == "attr" and lit is None and len(args) == 2:
+            t = self.quiet(on)                   # for k in opts: x.set(k, opts[k]): a member gets what stands under its name
+            m = t[1] if isinstance(t, tuple) and t[0] == "obj" else None
+            if not isinstance(m, Cls):           # var nav: Node = load("res://...").new()
+                m = next((self.w.meta(s[4][1][1], self.c) for s in walk_vars(self.f.body, on) if s[4] is not None and s[4][0] == "call"
+                          and s[4][1][0] == "attr" and s[4][1][2] == "new"), None)
+            if isinstance(m, Cls):
+                for n in m.vars:
+                    self.fit.flows[("member", id(m), m.label() + "." + n)].append((("key", n), ()))
             return None
         f = self.called(e)
         if f is not None:
@@ -769,7 +784,7 @@ class FitWalk(op_lint.Walk):
             got = self.in_play(lit)
         if not got:
             if lit in self.asked:
-                self.note(line, "asked for with has_method, and nobody has it", lit)
+                self.note(line, "asked for with has_method, and nobody has it", lit)     # the fault stands where it asks (look_at)
             else:
                 self.fit.fault(self.at(line), "%s(%s): no function of that name anywhere" % (name, lit))
             return
@@ -796,6 +811,18 @@ def guards(x):
             if len(x) == 4 and x[0] == "call" and x[1][0] in ("attr", "id") and x[1][2 if x[1][0] == "attr" else 1] in ("has_method", "has_signal") \
                     and x[2] and x[2][0][0] == "lit":
                 out.add(x[2][0][2].strip("&\"'"))
+            todo += [y for y in x if isinstance(y, (list, tuple))]
+    return out
+
+
+def walk_vars(body, on):
+    """The declarations, in a function's body, of the variable an expression names."""
+    out, todo = [], [body]
+    while todo and on[0] == "id":
+        x = todo.pop()
+        if isinstance(x, tuple) and len(x) == 6 and x[0] == "var" and x[1] == on[1]:
+            out.append(x)
+        elif isinstance(x, (list, tuple)):
             todo += [y for y in x if isinstance(y, (list, tuple))]
     return out
 

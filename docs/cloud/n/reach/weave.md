@@ -25,6 +25,9 @@ water merged). One new node, `ValleyWeave` (`game/scenes/valley/n/valley_weave.g
    Belorgard."); its day rides in the family sim's spouse record (`home_moved_day`, saved in TRVL `livelihoods_json`).
    The wedding toast and the child's birth notice name the house ("your cottage"). At the house's door the card
    greets: "<spouse> meets you at the door." (and the children by name).
+   Cloud X (LIFE_GAPS plan 2): while no homestead is finished, a house bought in town (`ValleyHomes`: the hearth house,
+   else the first owned, only while its door opens) is the home lot `house_<site>` the same way, with its own words;
+   a repossession sends them to the Flagon and paying the upkeep brings them back (`test_life_family_home`).
 2. **Residents remark** (one line, through the ambient bark gate as the homestead's remarks): a resident out and about
    within 6 m of the player speaks on the first due kind of catch, harvest, hunt, glut (from `ValleyLand.worked`, a new
    signal emitted by every land choice), shop, boat, gear (held: the homestead's shop, a bought skiff, any bought
