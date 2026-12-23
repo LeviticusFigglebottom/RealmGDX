@@ -1,4 +1,4 @@
-# Result 1223_142348_dungeons (part, 25 to come, 15:06 UTC, by GT8)
+# Result 1223_142348_dungeons (part, 25 to come, 15:07 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@fddef41d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -23,5 +23,7 @@ SUMMARY: 1/3 PASS, 2 FAIL
 byhand_pure is the test as pushed with REALM_PZ_PURE=1 (PH0 to PH5). PH6 runs one process a seed (s1 to s12) and one a hand-made place, from a copy that builds only the seed it plays and leaves PH0 to PH5 to byhand_pure; the play is unchanged. test_site_dungeon_play with `--seeds 2`.
 
 op_lint: 0 open operators; no script errors so far. **test_site_closed CL1 is red** at the first hand-made place: borrowed_supper, level 0, is open by 1361 voxels, (54, 127, 62) to (563, 127, 533) of (740, 128, 630), the way in at (110, 56, 330): all in the topmost layer, y 127 of 128, so it is the roof that is missing there. The suite goes on.
+
+**test_site_closed is done: 13 of 125 levels are open, and all in the same way.** CL2: beast_nest, cave, dragon_roost, fey_hollow, lair and sewer, each at both tiers it was asked for, only on level 0, only in the topmost layer (y 127 of 128). CL1: borrowed_supper level 0, the same layer. The other kinds, all deeper levels, and the other sixteen hand-made levels are closed; the plant (CL3) is found. So the first level of these places has rooms cut right up through the block's top: level 0 wants more rock above it, or a lower ceiling.
 
 
