@@ -76,6 +76,8 @@ def open_country(doc, plant=False):
         if nxt is None or nxt[0] - t0 < SAME_S:
             continue
         t1, b = nxt
+        if a == b:
+            continue          # over the edge and back within one town
         acts = [e for e in doc["events"] if e["cat"] == "act" and t0 <= e["t"] <= t1]
         if plant:
             q = (t1 - t0) / 4.0
