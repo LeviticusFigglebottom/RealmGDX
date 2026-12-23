@@ -242,7 +242,7 @@ func _case(t: String, w: Dictionary) -> Array:
 	if run.is_empty():
 		_ok("WL2", false, tag, ["no run", bad])
 		return [tag, qid, {}]
-	if not (w.get("if", []) as Array).is_empty() and _label("%sway:%s:%s" % [row, qid, w["id"]]) != "":
+	if "met_b" in w.get("if", []) and _label("%sway:%s:%s" % [row, qid, w["id"]]) != "":
 		bad.append("offered before the other was heard")
 	if "met_b" in w.get("if", []):
 		if not await _meet(who[1]) or not _pick(row + "hear:" + qid):
@@ -365,10 +365,10 @@ func _without_him() -> void:
 
 func _stall_and_poor() -> void:
 	await _to_hour(10.0)
-	var none := ValleyMatters.stall_row(v, "dain_copper")
+	var none := WishPleas.at_stall(v, "dain_copper")
 	var qid := _stop("next_harvest")
 	var row := ValleyMatters.stall_row(v, "dain_copper")
-	_ok("WL6", not row.is_empty() and String(row["id"]) == "talk", "a stall's keeper is spoken to from the stall's card", [none, row])
+	_ok("WL6", not none and WishPleas.at_stall(v, "dain_copper") and String(row.get("id", "")) == "talk", "a stall's keeper is spoken to from the stall's card", [none, row])
 	var had := _purse()
 	await _meet("dain_copper")
 	_pick(WishPleas.ROW + "hear:" + qid)
