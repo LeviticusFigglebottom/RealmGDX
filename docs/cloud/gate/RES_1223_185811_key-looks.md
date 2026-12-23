@@ -1,12 +1,15 @@
-# Result 1223_185811_key-looks (part, 17 to come, by GT6)
+# Result 1223_185811_key-looks (complete, by GT6)
 - branch: claude/prod-key-looks @ d35dcb30; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **12 pass, 5 red, 17 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 27
+- **12 pass, 5 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 27
 
 **test_key_by_the_look (new): 4 of 6.**
 - **KL1: 1637 of 1672 places are right, 35 wrong.** The test prints twelve of them, and all twelve are one corner: the player's home chest and the Flagon's door beside each other. Before the chest the door takes the key six times, also when the door is 143 to 151 degrees behind his look; before the door it is Marta (3), nobody (2) and the chest (1).
 - **KL3 is red by the test's own loot, not by the rule:** it hands `_spawn_loot_drop` a drop without an `id`, and valley_combat_encounters.gd:3371 reads `id` (the one SCRIPT ERROR of the run). So nothing lies there: the drop comes back `{}`, and "looked at, they have it" cannot be. The KL3 row before it is green only because there was nothing at his elbow. Give the drop an `id`.
 
 **test_n_needs_e2e 15 of 16: NE07, "a room at the Flagon: the night passes"; no time passed at all (tick 2876220 before and after, 9 in the morning).** **Green on the trunk 5db69a54.** **It is not this branch's: red in the same way on aaf29368, where the branch left the trunk, and green on 5db69a54. Merging the trunk mends it.**
+
+**test_grounded_props 53 of 58:** wandering_minstrel and flagon_kitchen find no place: the known fault of the natural slopes, mended on the trunk since. **test_n_land_e2e 44 of 45, PEN:** three eggs are laid, and "collect" stands on the card shut off.
+**Superseded at 19:47 UTC by 1223_194320_key-looks-b (b86fa50b, with the trunk 5db69a54 in it);** what had not begun is dropped, these reds run again there.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
