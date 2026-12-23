@@ -11,22 +11,27 @@ Windows 10/11, x86-64, a Vulkan-capable GPU. Please have about 6 GB of memory an
 
 ## New since 2026-12-21
 - **Your first days have a road.** Marta, the market, the notice board, Ser Aldric's yard and the barrow lead you through the valley, and a small card tells you what comes next.
-- **Hollowbone Barrow** has an ending: the hero's room, its keeper and what he guards.
+- **Hollowbone Barrow** has an ending: Orrin's grave, his sword, and the dead who will not lie still.
 - **The Sunken Vault** can be finished: five seals, the Warden, and a way home. Whoever falls through the broken floor can climb out again.
 - **A horse of your own** comes when you whistle, and finds its way out of the river.
-- **Foes in dungeons come for you** instead of standing in their rooms, and a foe without a weapon fights with what it has.
+- **Most foes in dungeons come for you** once they notice you, instead of standing in their rooms, and a foe without a weapon fights with what it has.
 - **The people** move, sit and dress better, and their faces and hands were reworked.
 - **Woods, shrubs and leaves** were redrawn; leaves give way before the camera, and the dark specks on far hills are gone.
 - **The market stall names its price** before you pay.
 - **More stable:** the game runs on Godot 4.8 beta 5 with one small fix of ours for a crash while loading, and several other causes of freezes and crashes are repaired.
 
 ## Your saves
-Journeys from the last two playtests load in this one. A journey saved here cannot be opened in the older builds.
+Journeys from the last two playtests load in this one.
+
+**Do not open a journey from this build with an older one.** The builds share one saves folder. The older build shows an empty journey, and saving there replaces your real one. Delete the older build, or copy `%APPDATA%\Godot\app_userdata\Realm\saves` somewhere safe first.
+
+New here: every New Journey now has its own save. In the older builds, a second journey on the same seed saved over the first. And a journey that cannot be opened now leads back to the title and says so, instead of starting an empty one.
 
 ## Known problems, being worked on
+- Begin with **A Guided Beginning**. The other five ways to begin are early.
 - Loading a journey takes a while: @LOAD@ on our PC.
 - The guards shout after a thief but come very late, and a burnt granary is hardly spoken of.
-- Grain is dear on your first morning: Marta's errand can take a third of your purse. The stall tells you the price first.
+- Grain is dear on your first morning in the first world you are offered: Marta's errand takes 48 of your 150 coppers. The stall tells you the price first.
 - You cannot fight from the saddle yet.
 - The six worlds of New Journey still play nearly alike in the valley.
 - The Warden of the Vault is still too easy.

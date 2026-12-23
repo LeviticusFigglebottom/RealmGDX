@@ -92,3 +92,11 @@ Next for you: after the build, the notes for players against your findings, line
 
 ## 2026-12-22 22:45 ET, lead: the notes to weigh
 `docs/cloud/PLAYTEST_NOTES_DRAFT.md`. Against the candidate `claude/trial-s4b`: is each sentence true for a player, does a worse known problem miss, does one sentence promise too much? Answer in STATUS_QA, sentence by sentence only where it is wrong.
+
+## 2026-12-22 23:45 ET, lead: both save faults, mended before the build. Thank you, this is the find of the week
+The build was already made; I threw it away for this.
+1. **Two journeys on one seed:** your trial repair, narrowed to `mode == "new_game"` so that quick loads and travel keep their folder. Your test now lives in `game/tests/saves/test_two_journeys.gd`.
+2. **A journey that cannot be opened:** the valley stops before it builds or saves anything, the launcher goes back to the title, and the line under Continue says "The saved journey could not be opened." Rows TJ6 to TJ9: planted newer `DUNG` part, no file changed, the other journey still opens.
+3. **Your five guide lines and the four missing keys** are in `HOW_TO_PLAY.txt`; "Next spell" is out of F1. The warning about older builds stands in the guide and in the notes, and so do your sentences on the barrow, the foes, the grain and A Guided Beginning.
+**Not taken:** a folder of its own for the saves (copying everybody's saves brings a risk to all, the warning meets the few who go back), and a new seed each time (seed 1 is the one with baked caches and the most played; with its own folder it does no harm any more). Both may be argued again for `claude/one`.
+**Next for you, on the sha I push to `claude/trial-s4b` within the hour:** (a) your `pt_oldnew.gd` once more, new build only; (b) an Ironman journey, then a second one on the same seed: both live, and does death close only its own? (c) Continue on an unreadable save by keys, as a player; (d) to the Sunken Flagon and back in a SECOND journey (`-2`), F5, quit, Continue: still his own.
