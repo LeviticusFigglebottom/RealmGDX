@@ -5,8 +5,11 @@
   "doc": "Lane N weave (docs/cloud/n/reach/weave.md): where the lane's parts answer each other and the living world. The family lives in the player's finished homestead; residents near the player remark once a day per kind on the player's livelihoods (a catch, a harvest, a hunt, a glut at the market, a boat, war gear for the horse, the shop); hard work on the land and rowing count as exertion for player.needs = full. Words the player reads and the bounds; theme words live here, not in code.",
   "home": {
     "lot_prefix": "homestead_",
+    "town_lot_prefix": "house_",
     "seat_side_m": 1.5,
-    "doc": "The finished house becomes a home lot the residents' routines can walk to (BelorgardPlaces.homes); the spouse and children live there instead of the Flagon."
+    "town_seat_side_m": 1.75,
+    "town_by_door_m": 4.0,
+    "doc": "The finished house becomes a home lot the residents' routines can walk to (BelorgardPlaces.homes); the spouse and children live there instead of the Flagon. While no homestead is finished, a house bought in town (data/progression/valley_homes.json) is their home lot, town_lot_prefix + its site; the seat by its door is where its bought bench stands."
   },
   "remark": {
     "reach_m": 6.0,
@@ -32,8 +35,12 @@
     "house_label": "your {plan}",
     "moved_in_toast": "{spouse} carries the last bundle in. Your family lives in {house} now.",
     "moved_in_notice": "{player} and {spouse} have made their home in {house} south of Belorgard.",
+    "moved_in_town_notice": "{player} and {spouse} have made their home in {house}, here in Belorgard.",
+    "moved_out_toast": "{house} is locked against your family. {spouse} has gone to the Flagon until the upkeep is paid.",
+    "moved_back_toast": "{spouse} has the hearth lit again. Your family is back in {house}.",
     "child_home_notice": "A child, {child}, is born to {player} and {spouse} in {house}.",
     "door_spouse": "{spouse} meets you at the door.",
+    "door_spouse_out": "{spouse} is out just now.",
     "door_children": "{children} run out to meet you."
   },
   "remarks": {
