@@ -40,6 +40,7 @@ func _initialize() -> void:
 func _boot() -> bool:
 	var tmp := OS.get_user_data_dir().path_join("pr_" + String(opt.tag))
 	DirAccess.make_dir_recursive_absolute(tmp)
+	ValleyArrival.ask_without_window = true          # the arrival card is asked as on screen; the player reads and presses it
 	var launcher: RealmLauncher = FD.make_launcher(self, tmp, String(opt.tag))
 	await _raw(4)
 	var menu := launcher.menu_node
@@ -82,6 +83,21 @@ func _boot() -> bool:
 	p.v = v
 	p.j = {"ok": true, "launcher": launcher, "v": v, "tmp": tmp}
 	p.t0_tick = p.tick()
+	var t1 := Time.get_ticks_msec()
+	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t1 < 60000:
+		await p.frames(1)
+	if ValleyOrientation.is_asking(v):
+		await p.frames(40)
+		var panel: RoadChoicePanel = ValleyOrientation.of(v)._choice
+		var card: Array = []
+		_texts(panel, card, 40)
+		note_seen("The card I arrive with", card)
+		out["arrival_card"] = card
+		p.log_row("the arrival card", " / ".join(PackedStringArray(card)))
+		panel.buttons[0].pressed.emit()
+		await p.frames(20)
+	else:
+		p.log_row("the arrival card", "none was asked")
 	await p.frames(90)
 	p._prev = p.state()
 	return true
