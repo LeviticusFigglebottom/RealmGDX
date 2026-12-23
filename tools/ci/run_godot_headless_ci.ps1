@@ -351,6 +351,8 @@ $godotSuites = @(
     @{ Name = "test_valley_life_hook"; Script = "res://tests/life/test_valley_life_hook.gd" },
     # B2 cloud X part 3: companions recruited in town, following, spoken approval, camp, gear, save (about 3 min).
     @{ Name = "test_life_companions"; Script = "res://tests/life/test_life_companions.gd" },
+    # Cloud X LIFE_GAPS plan 1: a loyal companion is felt (Alden's guard at the crag, near and 20 m off; the others; F5/F9; faults).
+    @{ Name = "test_life_bond"; Script = "res://tests/life/test_life_bond.gd" },
     # Audit 1 item 7 (cloud X): companions earned by a deed, a price or a talk; one free follower; no remark before a deed (about 4 min).
     @{ Name = "test_fix_companions"; Script = "res://tests/life/test_fix_companions.gd" },
     # Cloud X voice (docs/cloud/x/VOICE.md 5-6): pools of four or more, Maren heard through a day, travellers by where they

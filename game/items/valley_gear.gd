@@ -302,6 +302,7 @@ func search_body(rec: Dictionary) -> Dictionary:
 	var id := String(rec["id"])
 	if not rec.get("body") is LootBody:
 		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
+		(rec["body"] as LootBody).coin_cp = ValleyCompanionLife.loot_coin(host, slot, (rec["body"] as LootBody).coin_cp)   # X: Vespera's bond
 	var b: LootBody = rec["body"]
 	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
 		var r := b.take_all(slot)
