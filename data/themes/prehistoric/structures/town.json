@@ -138,7 +138,6 @@
   "swap_weapon",
   "weapon_slot_*",
   "use_quick_item",
-  "debug_*",
   "dev_console"
  ],
  "systems": [

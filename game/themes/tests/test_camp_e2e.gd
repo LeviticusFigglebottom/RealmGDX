@@ -191,6 +191,7 @@ func _go() -> void:
 	await d.frames(6)
 	d.look()
 	await d.shut()
+	u.check(not v._is_any_modal_open(), "C7: every page shuts with Esc")
 	var gate := v.get_node(ThemeKeyGate.NODE_NAME) as ThemeKeyGate
 	var stops := gate.stopped.size()
 	for k: Key in [KEY_M, KEY_L, KEY_F11, KEY_F8]:
@@ -232,6 +233,9 @@ func _go() -> void:
 			cut.append(t)
 	u.check(bad.is_empty(), "C8: %d different texts drawn, none speaks of the default town" % d.seen.size(), bad)
 	u.check(cut.is_empty(), "C8: no goal line is cut short", cut)
+	if OS.get_environment("CAMP_DUMP") != "":
+		for t: String in d.seen:
+			print("SEEN ", t.replace("\n", " / "), "   <", String(d.seen[t]).replace("\n", " / ").left(120), ">")
 	print("DEBT: %d different texts needed the overlay:" % ThemeWording.overlaid.size())
 	for s: String in ThemeWording.overlaid:
 		print("    '%s' -> '%s'" % [s.left(110).replace("\n", " / "), String(ThemeWording.overlaid[s]).left(110).replace("\n", " / ")])
