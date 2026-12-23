@@ -547,6 +547,18 @@
       "duelist_ser_aldric": {
         "source": "data/ai/combat_enemies.json",
         "attacks": {
+          "sweep": {
+            "windup_f": 63,
+            "active_f": 14,
+            "recover_f": 57,
+            "cue": "glint_heavy",
+            "cue_lead_f": 10,
+            "parryable": false,
+            "blockable": false,
+            "guard_break": true,
+            "heavy": true,
+            "poise": 26
+          },
           "strike": {
             "windup_f": 45,
             "active_f": 10,

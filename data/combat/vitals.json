@@ -96,6 +96,13 @@
       "time": 0.9,
       "visible": "weapon/shield arm flung wide, actor rocks back; metallic clang"
     },
+    "press_home": {
+      "in_row": 3,
+      "forget_s": 12.0,
+      "aside_deg": 60.0,
+      "knock_add": 1.6,
+      "doc": "The player's guard, broken in_row times with no blow blocked, parried or rolled from and none of his own landed between, none longer than forget_s after the last: that blow comes through and shoves him aside. Nobody can stand in a corner behind a guard that is beaten down again and again."
+    },
     "back_and_flanks": "blocks only cover a 120 degree front arc (shields: cover_deg)"
   },
   "parry": {

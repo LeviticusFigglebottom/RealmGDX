@@ -338,19 +338,23 @@ static P to_packed(const std::vector<T> &src) {
 	return out;
 }
 
+static Array surface_arrays(const SurfBuf &sb) {
+	Array a;
+	a.resize(Mesh::ARRAY_MAX);
+	a[Mesh::ARRAY_VERTEX] = to_packed<PackedVector3Array>(sb.v);
+	a[Mesh::ARRAY_NORMAL] = to_packed<PackedVector3Array>(sb.n);
+	a[Mesh::ARRAY_COLOR] = to_packed<PackedColorArray>(sb.col);
+	a[Mesh::ARRAY_TEX_UV] = to_packed<PackedVector2Array>(sb.uv);
+	a[Mesh::ARRAY_TEX_UV2] = to_packed<PackedVector2Array>(sb.uv2);
+	a[Mesh::ARRAY_INDEX] = to_packed<PackedInt32Array>(sb.idx);
+	return a;
+}
+
 static void commit_surfaces(Ref<ArrayMesh> &mesh, SurfBuf *sb) {
 	static const char *NAMES[3] = { "solid", "sway", "glow" };
 	for (int s = 0; s < 3; s++) {
 		if (sb[s].v.empty()) continue;
-		Array a;
-		a.resize(Mesh::ARRAY_MAX);
-		a[Mesh::ARRAY_VERTEX] = to_packed<PackedVector3Array>(sb[s].v);
-		a[Mesh::ARRAY_NORMAL] = to_packed<PackedVector3Array>(sb[s].n);
-		a[Mesh::ARRAY_COLOR] = to_packed<PackedColorArray>(sb[s].col);
-		a[Mesh::ARRAY_TEX_UV] = to_packed<PackedVector2Array>(sb[s].uv);
-		a[Mesh::ARRAY_TEX_UV2] = to_packed<PackedVector2Array>(sb[s].uv2);
-		a[Mesh::ARRAY_INDEX] = to_packed<PackedInt32Array>(sb[s].idx);
-		mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a);
+		mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, surface_arrays(sb[s]));
 		mesh->surface_set_name(mesh->get_surface_count() - 1, NAMES[s]);
 	}
 }
@@ -732,6 +736,31 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 	Ref<ArrayMesh> mesh;
 	if (vox.empty()) return mesh;
 	SurfBuf sb[3];
+	merged_surfaces(from, to, scale, offset, sb);
+	mesh.instantiate();
+	commit_surfaces(mesh, sb);
+	return mesh;
+}
+
+// The arrays build_mesh (or build_mesh_merged) would give its mesh, [[arrays, glows], ...], and no mesh: what is merged with others on a
+// worker need not go to the card and be read back from it.
+Array VoxelVolume::mesh_surfaces(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset, bool merged) const {
+	Array out;
+	if (vox.empty()) return out;
+	SurfBuf sb[3];
+	if (merged) merged_surfaces(from, to, scale, offset, sb);
+	else mesh_region(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, sb);
+	for (int s = 0; s < 3; s++) {
+		if (sb[s].v.empty()) continue;
+		Array rec;
+		rec.push_back(surface_arrays(sb[s]));
+		rec.push_back(s == 2);
+		out.push_back(rec);
+	}
+	return out;
+}
+
+void VoxelVolume::merged_surfaces(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset, SurfBuf *sb) const {
 	// Layers are independent (each layer's faces and merges read the volume only), so bands of layers mesh on
 	// threads and are joined in layer order: the same arrays, in the same order, as one pass over every layer.
 	const int x0 = MAX(from.x, 0), x1 = MIN(to.x, size.x), z0 = MAX(from.y, 0), z1 = MIN(to.y, size.z);
@@ -787,9 +816,6 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 			}
 		}
 	}
-	mesh.instantiate();
-	commit_surfaces(mesh, sb);
-	return mesh;
 }
 
 // ---- collision: greedy-merged triangle soup (ported from the reference) ----
@@ -978,6 +1004,7 @@ void VoxelVolume::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("fill_taper", "a", "b", "radius_a", "radius_b", "ids", "seed", "only_air"), &VoxelVolume::fill_taper, DEFVAL(0), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("fill_cone", "base", "height", "radius_base", "radius_top", "ids", "roughness", "seed", "only_air"), &VoxelVolume::fill_cone, DEFVAL(0.2), DEFVAL(0), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("build_mesh", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh);
+	ClassDB::bind_method(D_METHOD("mesh_surfaces", "from", "to", "scale", "offset", "merged"), &VoxelVolume::mesh_surfaces);
 	ClassDB::bind_method(D_METHOD("build_mesh_merged", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh_merged);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("set_merged_all_borders", "all"), &VoxelVolume::set_merged_all_borders);
 	ClassDB::bind_static_method("VoxelVolume", D_METHOD("get_merged_all_borders"), &VoxelVolume::get_merged_all_borders);
