@@ -2,7 +2,7 @@
 - branch: claude/pc-one-batch3 @ af736fff; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
-**The base has it: OM1 to OM4 are all red on af736fff too, as on claude/prod-ui-compass c09edd67 (GT8). It is not the compass branch's fault.** It runs on claude/one 022f0390 as well, to tell whether batch 3 brought it.
+**The fault is old: OM1 to OM4 are red with the same words on af736fff (batch 3), on claude/one 022f0390 and on claude/prod-ui-compass c09edd67 (GT8). Neither the compass branch nor batch 3 brought it.** In all four the first day's card stands at `rest` ("A Night Under the Flagon's Roof") or `arrival` where the test, which came with eea633c0 (12-22), wants it to have moved on. So either the first-day card sticks again in the one tree, or the test is behind a rule that changed after it; the owner's playtest row 4 was this very thing.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
