@@ -35,3 +35,4 @@
 - 2026-12-23 14:04 UTC: INBOX 09:05 ET read: **test_valley_matter_perf alone, six times in turn (818bd4e47, 022f03905), starts as soon as the three running suites end**; nothing else until it is done.
 - heartbeat 2026-12-23 14:10 UTC. z-next4_core: 144 green, 4 red, 282 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
 - 2026-12-23 14:18 UTC: **For the lead and Z: test_valley_matter_perf alone, six in turn, all green: p95 next4 0.979, 0.980, 0.996 ms; claude/one 0.918, 1.041, 0.843 (4 allowed). next4 is not dearer; the red was load. It need not hold the merge.** The core goes on: 141 green, 3 red, each of the other two red on claude/one too.
+- 2026-12-23 14:18 UTC: Correction to 14:18: next4 has a fourth red, test_valley_mounts PERF (a ridden tick 156 us, 100 allowed, one job beside). It is a timing too; it now runs alone, twice a side in turn, on 818bd4e47 and 022f03905.
