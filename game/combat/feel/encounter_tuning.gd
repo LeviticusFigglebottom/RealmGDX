@@ -58,6 +58,18 @@ static func kind(archetype_id: String) -> Dictionary:
 	return (b.get("kinds", {}) as Dictionary).get(archetype_id, {})
 
 
+## What a blow must do to be told of, and what silver is worth (barrow.bite).
+static func bite() -> Dictionary:
+	var b: Dictionary = (doc().get("encounters", {}) as Dictionary).get("barrow", {})
+	return b.get("bite", {})
+
+
+## What the dwellers below do when they are shot at (barrow.under_fire).
+static func under_fire() -> Dictionary:
+	var b: Dictionary = (doc().get("encounters", {}) as Dictionary).get("barrow", {})
+	return b.get("under_fire", {})
+
+
 ## Caught mid-swing: the damage multiplier for a blow on `target` now (1.0 unless it is the hero, his own attack
 ## is in one of counter_hit.states (winding up or swinging), and it began after the attacker's wind-up had run
 ## after_tell_s: `attacker_age` is seconds since the attacker's wind-up began). Data: encounter_tuning.counter_hit.

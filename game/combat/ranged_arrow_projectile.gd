@@ -442,6 +442,7 @@ func lodge_at(
 		"shooter_id": shooter_id,
 		"element": spell_element,
 		"dir": flight_dir,
+		"tier": material_tier,
 	}
 	if target_id != "":
 		last_hit_info["target_id"] = target_id

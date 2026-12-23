@@ -4,6 +4,9 @@ extends SceneTree
 ## again as soon as his body is free), his wind and his Will his own: that gives the blows a second and the damage of one.
 ## Against each species that is then RECKONED, not fought: its health, what it is weak to or turns (monsters/*.json), and
 ## the seconds it needs to come from START_M metres at its own pace. No miss, no head shot, no armour, no cover.
+## U| and V| the same again as he meets them: told of the shots they come on faster, and slantwise if that is their kind's way
+## (encounter_tuning barrow.under_fire): each shot is flown at where the foe would be if it kept its line, and goes by when it
+## has turned meanwhile. V| also counts the arrows, and the foes of which he has the better with half the breath left.
 ##   W|  an arm: shots, seconds a shot, damage a shot, damage a second, metres a second, wind and Will left, what stopped him
 ##   R|  a foe: health, seconds until it is on him, then per arm: shots to fell it / seconds
 ##   S|  an arm: of how many foes it fells before they reach him, the middle foe's seconds
@@ -12,6 +15,7 @@ extends SceneTree
 const LOOSE_S := 30.0
 const START_M := 15.0
 const DT := 1.0 / 60.0
+const UnderFire := preload("res://combat/under_fire.gd")
 const BOWS: Array[String] = ["wpn.ranged.shortbow", "wpn.ranged.longbow", "wpn.ranged.crossbow", "wpn.ranged.sling"]
 const THROWN: Array[String] = ["wpn.thrown.knife", "wpn.thrown.javelin", "wpn.thrown.axe", "wpn.thrown.rock"]
 
@@ -83,11 +87,51 @@ func _arm(name: String, dtype: String, r: Dictionary, out: Array) -> void:
 	print("W|%s|%s|%d shots|%.2f s a shot|%.1f damage|%.1f a second|%.0f m/s|wind %d%%, Will %d%% left|%s" % [name, dtype, r.n, per, r.dmg, float(r.dmg) / maxf(per, 0.01),
 		r.mps, roundi(100.0 * float(r.wind)), roundi(100.0 * float(r.will)), r.why])
 	if int(r.n) > 0:
-		out.append({name = name, dtype = dtype, per = per, dmg = r.dmg, most = int(r.n) if String(r.why).begins_with("no Will") else 1 << 20})
+		out.append({name = name, dtype = dtype, per = per, dmg = r.dmg, mps = float(r.mps), breath = (1.0 - float(r.wind)) / maxf(1.0, float(r.n)), most = int(r.n) if String(r.why).begins_with("no Will") else 1 << 20})
 
 
 func _times(m: Dictionary, dtype: String) -> float:
 	return float((m.get("weak", {}) as Dictionary).get(dtype, (m.get("resist", {}) as Dictionary).get(dtype, 1.0)))
+
+
+## One comes on under fire from START_M: {fell, s, loosed, hit, at_m}. He looses every m.per, leads it well, and never misses
+## one that keeps its line.
+func _under_fire(id: String, kind: String, hp: float, pace: float, m: Dictionary, times: float) -> Dictionary:
+	var cfg := EncounterTuning.under_fire()
+	var heedless: bool = (cfg.heedless as Array).has(kind)
+	var weaves: bool = not heedless and (cfg.weave as Array).has(kind)
+	var rec := {id = id}
+	var out := {fell = false, s = 0.0, loosed = 0, hit = 0, at_m = START_M}
+	var pos := Vector2(START_M, 0.0)
+	var vel := Vector2.ZERO
+	var flying: Array[Dictionary] = []
+	var t := 0.0
+	var next := float(m.per)
+	while t < 60.0 and pos.length() > 1.5:
+		var mps := pace * (1.0 if heedless or t < float(m.per) or pos.length() < float(cfg.near_m) else float(cfg.hurry))
+		var dir := -pos.normalized()
+		if weaves and t >= float(m.per) and pos.length() >= float(cfg.near_m):
+			dir = dir.rotated(UnderFire.side(rec, t, cfg) * float(cfg.weave_rad))
+		vel = dir * mps
+		pos += vel * DT
+		t += DT
+		if t >= next and int(out.loosed) < int(m.most):
+			next += float(m.per)
+			out.loosed += 1
+			var fly := pos.length() / maxf(float(m.mps), 1.0)
+			flying.append({at = pos + vel * fly, t = t + fly})
+		for f: Dictionary in flying.duplicate():
+			if t >= float(f.t):
+				flying.erase(f)
+				if pos.distance_to(f.at) < 0.4:
+					out.hit += 1
+					hp -= float(m.dmg) * times
+		if hp <= 0.0:
+			out.fell = true
+			break
+	out.s = t
+	out.at_m = pos.length()
+	return out
 
 
 func _run() -> void:
@@ -154,6 +198,7 @@ func _run() -> void:
 		heads.append(String(m.name))
 		m["before"] = 0
 		m["secs"] = []
+		m["u"] = {fell = 0, easy = 0, loosed = 0, hit = 0, arrows = []}
 	print("R|foe|health|on him after s|", "|".join(heads))
 	var foes := 0
 	for sp: String in _md.species.keys():
@@ -174,9 +219,24 @@ func _run() -> void:
 			m.before += int(sec <= come and need <= int(m.most))
 			(m.secs as Array).append(sec)
 		print("R|%s|%.0f|%.1f|" % [sp, ai.max_hp, come], "|".join(cells))
+		var uc := PackedStringArray()
+		for m: Dictionary in arms:
+			var u := _under_fire(sp, String((_md.species[sp] as Dictionary).get("archetype", "")), ai.max_hp, pace, m, _times(rs.get("matter", {}), String(m.dtype)))
+			uc.append("%s %d of %d %.0fm" % ["fell" if u.fell else "-", u.hit, u.loosed, u.at_m])
+			m.u.fell += int(u.fell)
+			m.u.easy += int(bool(u.fell) and float(u.loosed) * float(m.breath) < 0.5)
+			m.u.loosed += int(u.loosed)
+			m.u.hit += int(u.hit)
+			if u.fell:
+				m.u.arrows.append(u.loosed)
+		print("U|%s|" % sp, "|".join(uc))
 	for m: Dictionary in arms:
 		(m.secs as Array).sort()
 		print("S|%s|fells %d of %d before they are on him|the middle foe in %.0f s" % [m.name, m.before, foes, float((m.secs as Array)[(m.secs as Array).size() / 2])])
+	for m: Dictionary in arms:
+		(m.u.arrows as Array).sort()
+		print("V|%s|under fire: fells %d of %d before they are on him, %d with half his breath left|%d%% of the shots meet|%d shots for the middle one felled" % [m.name, m.u.fell, foes, m.u.easy,
+			roundi(100.0 * float(m.u.hit) / maxf(1.0, float(m.u.loosed))), 0 if (m.u.arrows as Array).is_empty() else int((m.u.arrows as Array)[(m.u.arrows as Array).size() / 2])])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()

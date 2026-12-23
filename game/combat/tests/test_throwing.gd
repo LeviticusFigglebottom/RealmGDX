@@ -167,6 +167,14 @@ func _run() -> void:
 			await _settle(3)
 			u.check(g.in_hand() != null and g.in_hand().base_id == "wpn.thrown.javelin", "REST and it is in his hand again")
 
+	# OWN: each is worth its own row of weapons.json, and hurts in its own way
+	var own := {}
+	for id: String in ["wpn.thrown.knife", "wpn.thrown.javelin", "wpn.thrown.axe", "wpn.thrown.rock"]:
+		var mv := WeaponLoadoutController.get_moveset_profile("arming_sword", id, false, "steel", "")
+		own[id.get_slice(".", 2)] = snappedf(float(mv.base_damage) * Throwing.worth(id) / float(WeaponLoadoutController.MATERIAL_TIER_DMG_MULT.get("steel", 1.0)), 0.1)
+	u.check(absf(own.knife - 15.0) < 0.2 and absf(own.javelin - 26.0) < 0.2 and absf(own.axe - 26.0) < 0.2 and absf(own.rock - 9.0) < 0.2, "OWN a knife, a javelin, an axe and a stone are not the same throw", own)
+	u.check(Throwing.dtype("sling_stone") == "crush" and Throwing.dtype("throwing_axe") == "cut" and Throwing.dtype("javelin") == "pierce" and Throwing.dtype("arrow") == "pierce", "OWN a stone bruises, an axe cuts, a point pierces")
+
 	# The axe and the knife
 	for base_id: String in ["wpn.thrown.axe", "wpn.thrown.knife", "wpn.thrown.rock"]:
 		var it := _give(base_id, 1)[0]

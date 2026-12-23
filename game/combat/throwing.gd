@@ -31,6 +31,11 @@ static func row(name: String) -> Dictionary:
 	return ROWS.get(name, {})
 
 
+## How a missile hurts, by what flies: a stone (thrown or slung) bruises, an axe cuts, whatever has a point pierces.
+static func dtype(variant: String) -> String:
+	return "crush" if variant == "sling_stone" else "cut" if variant == "throwing_axe" else "pierce"
+
+
 static func work(name: String) -> StringName:
 	return row(name).get("work", &"")
 
