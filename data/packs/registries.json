@@ -4029,11 +4029,16 @@
    "collections": []
   },
   {
+   "id": "themes.towns.council_hall",
+   "match": "themes/*/towns/council_hall.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duty",
    "match": "themes/*/towns/duty.json",
-    "collections": []
-   },
-   {
+   "collections": []
+  },
+  {
    "id": "themes.towns.homes",
    "match": "themes/*/towns/homes.json",
    "collections": []
@@ -4041,6 +4046,11 @@
   {
    "id": "themes.towns.home_words",
    "match": "themes/*/towns/home_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.election",
+   "match": "themes/*/towns/election.json",
    "collections": []
   },
   {

@@ -475,9 +475,14 @@ func deliver_speech(campaign_id: int, platform_id: String) -> Dictionary:
 
 
 func tally(campaign_id: int) -> Dictionary:
-	return submit("election_tally", {
+	var r := submit("election_tally", {
 		"campaign_id": campaign_id,
 	})
+	var hour := int((r["result"] as Dictionary).get("count_hour", -1))
+	if not bool(r["ok"]) and hour >= 0:       # the town counts at its own hour, and the refusal says when
+		r["message"] = t("election.count_at_hour", {"hour": "%02d:00" % hour})
+		r["error"] = {"family": "not_ready", "text": r["message"], "detail": "not_yet"}
+	return r
 
 
 func snapshot(campaign_id: int = 0) -> Dictionary:

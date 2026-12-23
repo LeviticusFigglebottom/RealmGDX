@@ -355,9 +355,11 @@ func tick(tl: Object, lv: Node, _dt: float) -> void:
 	if s == null or (TownLifeLog.of(s).slot(slot)["biz"] as Dictionary).is_empty():
 		return
 	var hud: Variant = lv.get(&"hud")
-	var vis: Object = (tl.get(&"handlers") as Dictionary).get("visitors", null)
-	if String(ring["id"]) == "dusk" and vis != null and String(vis.call(&"eve_line", tl, lv)) != "":
-		ring["words"] = vis.call(&"eve_line", tl, lv)      # the evening before a market: one line, not two
+	if String(ring["id"]) == "dusk":      # the evening before a market or an election: one line, not two
+		for h: Object in (tl.get(&"handlers") as Dictionary).values():
+			var eve := String(h.call(&"eve_line", tl, lv)) if h.has_method(&"eve_line") else ""
+			if eve != "":
+				ring["words"] = eve
 	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast") and String(ring.get("words", "")) != "":
 		(hud as Object).call(&"show_toast", String(ring["words"]))
 

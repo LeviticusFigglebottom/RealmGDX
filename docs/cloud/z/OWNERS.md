@@ -25,6 +25,7 @@ and who answers the interact key) and `game/tests/z/test_z_long_play.gd` (30 day
 | A place found on foot | **Y's sight** (past thin trunks and passers-by) | SK's scouting lengthens it | Done |
 | What a forged piece sells for | **W's** worth and glut | SK's perks multiply it once; no second town factor | Done |
 | The fine on a crime | **X's** `fine_for` | SK's perk multiplies it (`bounty_for`) | Done |
+| The town's election: the Ledger's page and the hustings | **`ElectionCampaignSim`** holds the one campaign of a seat; the seat is `FactionLedger`'s `chair` of the town | CT's `TownElection` opens it for its day and counts it at its hour; until then the Ledger's "count" is refused | Done |
 | A trip's hours | one pace, `ValleyRoadTravel._pace_of`, for the card and the clock | - | Done |
 | A fall in a dungeon | **DB** tells the story | **X** draws the fade and passes the hours | Done |
 | Somebody runs up with news: the war's man (U) and the town's (MQ) | **`WarMessenger.afoot`** says whether the war's is about; he goes first | `ValleyMatters` sends nobody meanwhile; one of the town already on his way finishes, and the war's man waits (`runner_out`) | Done (VM16, planted) |
