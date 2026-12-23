@@ -871,7 +871,7 @@
     },
     "count_one": "one"
   },
-  "money_word": "pieces",
+  "money_word": "coppers",
   "help_cost": 3,
   "help_effect": {
     "standing": "help_poor",

@@ -933,7 +933,7 @@ func _render_inspector() -> void:
 		if rumour_s != "":
 			var rl := Label.new()
 			rl.theme_type_variation = "SubtitleLabel"
-			rl.text = "“%s”" % rumour_s
+			rl.text = VoiceWords.say("“%s”" % rumour_s)
 			rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rl.custom_minimum_size = Vector2(80, 0)
 			_inspector_box.add_child(rl)

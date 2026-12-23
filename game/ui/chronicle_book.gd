@@ -702,7 +702,7 @@ func _entry(head: String, body: String, under: Array = [], mark := "") -> void:
 		h.text = " · ".join([mark, head].filter(func(t: String) -> bool: return t != ""))
 		vb.add_child(h)
 	var b := Label.new()
-	b.text = _ChronicleFormat.capitalize_first(body)
+	b.text = VoiceWords.say(_ChronicleFormat.capitalize_first(body))
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_child(b)
@@ -711,7 +711,7 @@ func _entry(head: String, body: String, under: Array = [], mark := "") -> void:
 			continue
 		var l := Label.new()
 		l.theme_type_variation = &"SubtitleLabel"
-		l.text = String(u)
+		l.text = VoiceWords.say(String(u))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vb.add_child(l)

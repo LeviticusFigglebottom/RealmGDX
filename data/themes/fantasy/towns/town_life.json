@@ -2,7 +2,7 @@
  "format": "realm-town-life",
  "schema_version": 1,
  "doc": "Cloud CT: what happens inside a town's buildings (docs/cloud/ct/TOWN_LIFE.md). This file holds the shared tunables and words; each kind of business is one file in kinds/<id>.json. Read by game/world/townlife/ (TownCatalog). Core code names no kind: every noun is here.",
- "money_word": "copper",
+ "money_word": "coppers",
  "reach_m": 3.2,
  "kinds_order": ["general_shop", "inn", "tavern", "smith", "cookshop", "bakery", "apothecary", "alchemist", "armourer", "bowyer", "tailor", "brewery", "bank", "money_changer", "pawnbroker", "market_hall", "stable", "temple", "hospital", "bathhouse", "gaming_house", "library", "academy", "guildhall", "theatre", "arena", "courthouse", "gaol", "barracks", "guard_tower", "gatehouse", "town_hall", "warehouse", "wharf", "shipyard", "noble_house", "slum_lodging", "mill", "sawmill", "charcoal_burner", "quarry", "saltworks", "tannery", "potter", "glassblower", "cooper", "goldsmith", "churchyard", "lighthouse"],
  "tiers": {

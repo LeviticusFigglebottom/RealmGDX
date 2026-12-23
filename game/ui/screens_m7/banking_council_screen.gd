@@ -367,7 +367,7 @@ func deposit_coin(branch_id: int, amount_coin: int) -> Dictionary:
 		set_error(String(res.get("error", "deposit_failed")))
 		return res
 	clear_error()
-	_status_message = "Deposited %d cp at %s.".replace(" cp", Page.money()) % [amount_coin, _settlement_name(branch_id)]
+	_status_message = VoiceWords.say("Deposited %d cp at %s." % [amount_coin, _settlement_name(branch_id)])
 	command_emitted.emit(player_slot, cmd)
 	bank_action_completed.emit(player_slot, "deposit", res)
 	refresh()
@@ -392,7 +392,7 @@ func withdraw_coin(branch_id: int, amount_coin: int) -> Dictionary:
 		set_error(String(res.get("error", "withdraw_failed")))
 		return res
 	clear_error()
-	_status_message = "Withdrew %d cp from %s.".replace(" cp", Page.money()) % [amount_coin, _settlement_name(branch_id)]
+	_status_message = VoiceWords.say("Withdrew %d cp from %s." % [amount_coin, _settlement_name(branch_id)])
 	command_emitted.emit(player_slot, cmd)
 	bank_action_completed.emit(player_slot, "withdraw", res)
 	refresh()
@@ -965,30 +965,30 @@ func _render_banking_column(compact: bool) -> void:
 		var tot_dep := float(_cached_bank.get("total_deposits", 0.0))
 		var int_tot := float(_cached_bank.get("interest_earned_total", 0.0))
 		_left_list.add_child(_make_small_label(
-			"Vault Deposits: %.1f cp  (0.20%%/d · +%.1f cp earned)".replace(" cp", Page.money()) % [tot_dep, int_tot], "", -2
+			VoiceWords.say("Vault Deposits: %.1f cp  (0.20%%/d · +%.1f cp earned)" % [tot_dep, int_tot]), "", -2
 		))
 		var b_ids := WorldSilhouettes.sorted_int_keys(deps)
 		var b_parts: Array[String] = []
 		for bid: int in b_ids:
-			b_parts.append("%s: %.0f cp".replace(" cp", Page.money()) % [_settlement_name(bid), float(deps[bid])])
+			b_parts.append(VoiceWords.say("%s: %.0f cp" % [_settlement_name(bid), float(deps[bid])]))
 		if not b_parts.is_empty():
 			_left_list.add_child(_make_small_label("  " + " · ".join(b_parts), "SubtitleLabel", -2))
 
 		for loc: Dictionary in _cached_locs:
 			var lstat := "✓ Redeemed" if bool(loc["redeemed"]) else "● Open"
 			_left_list.add_child(_make_small_label(
-				"LoC #%d (%s) · Face %d cp → Net %d cp [%s]".replace(" cp", Page.money()) % [
+				VoiceWords.say("LoC #%d (%s) · Face %d cp → Net %d cp [%s]" % [
 					int(loc["id"]), String(loc["issuer_name"]), int(loc["face_value"]), int(loc["net_payout"]), lstat
-				], "", -2
+				]), "", -2
 			))
 
 		for l_v in loans:
 			var ln: Dictionary = l_v
 			var lbadge := String(LOAN_BADGES.get(String(ln["status"]), "● Active"))
 			_left_list.add_child(_make_small_label(
-				"Loan #%d · Bal %.0f cp · Due Day %d [%s]".replace(" cp", Page.money()) % [
+				VoiceWords.say("Loan #%d · Bal %.0f cp · Due Day %d [%s]" % [
 					int(ln["loan_id"]), float(ln["balance"]), int(ln["due_day"]), lbadge
-				], "", -2
+				]), "", -2
 			))
 
 	var sep_l := HSeparator.new()
@@ -1089,7 +1089,7 @@ func _render_banking_tab() -> void:
 		return
 	var bounty_tot := int(_cached_bank.get("total_bounty", 0))
 	_right_box.add_child(_make_small_label(
-		"Deposit Rate: 0.20%%/day · Loan Rate: 0.45%%/day · LoC Fee: 3%% · Debt Bounty: %d cp".replace(" cp", Page.money()) % bounty_tot,
+		VoiceWords.say("Deposit Rate: 0.20%%/day · Loan Rate: 0.45%%/day · LoC Fee: 3%% · Debt Bounty: %d cp" % bounty_tot),
 		"SubtitleLabel", -2
 	))
 	if _selected_branch_id > 0:
