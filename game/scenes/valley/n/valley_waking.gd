@@ -525,8 +525,9 @@ func choose(slot: int, id: String) -> Dictionary:
 				return {"ok": true, "id": id, "hid": false, "odds": p}
 			if grp == "band" and _wild() != null:
 				_wild().pass_by(host)
+			var fire := String(_party(o).get("state", "")) == "camp"          # they lie by the road themselves tonight
 			_pass(int(num("hide_min")))
-			return _answered(slot, {"ok": true, "id": id, "hid": true, "odds": p, "text": word("hid", {}, grp)})
+			return _answered(slot, {"ok": true, "id": id, "hid": true, "odds": p, "text": word("hid", {}, "camp" if fire else grp)})
 		"talk", "share":
 			if grp == "band":
 				return _answered(slot, _of_wild("talk", id))

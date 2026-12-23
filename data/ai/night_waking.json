@@ -87,9 +87,10 @@
     "found_band": "A boot turns your blanket over. \"Look what's here.\"",
     "hid": {
       "band": "You lie flat in the wet grass. They kick through your camp, find nothing worth bending for, and are gone.",
+      "camp": "You lie still and hardly breathe. They look about a while, and go back to their own fire down the road.",
       "other": "You lie still and hardly breathe. The steps go on, and the dark closes behind them."
     },
-    "left_be": "They look at you a while, shrug, and go on.",
+    "left_be": "They look at you a while, shrug, and turn away.",
     "sat": "{name} sits down at your embers. {news}",
     "sat_plain": "{name} sits down at your embers a while, and then goes on.",
     "fed": "You share out what you have. {thanks}",
