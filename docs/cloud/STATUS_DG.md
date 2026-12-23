@@ -13,7 +13,7 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 | walls and pits for all who walk, his house burns, the raid met | same | same | READY | **first:** the swap from the house's mesh to the burning one; raiders arriving; a door swinging for a walker |
 | homestead to hamlet | same | same | READY | the hearth's card at 1080p and with large text; the name box by pad; the place at noon, dusk and night with two households |
 | ways it matters: the gaol, the siege, a ditch against fire and river, a grave, things in the ground | same | same | READY | the hole under the bars; the stakes that lie down; the ditch with water |
-| the mine's real cave-in, out of a dungeon cell | `claude/cloud-dg-mine` | 7ced16342 | **blocked:** waits for `prod-moments-one` in `claude/one` (tested with e9dc630de; it has moved to 7ebcd06d8). A trial merge with `cloud-dg-full` conflicts in the CI list only | a pick's press at the heap |
+| the mine's real cave-in, out of a dungeon cell | `claude/cloud-dg-mine` | cab4821b1 | **blocked only by order:** it carries `prod-moments-one` 7ebcd06d8, so it goes in after that is in `claude/one`. Already on top of `cloud-dg-full`; green on this commit: `test_dg_ways_below`, `_below_e2e`, `dg_ways_unit`, the bot, `delve_e2e`, `valley_site_dungeon_mount`, `every_script_loads`, `site_moments --only=mine`, op_lint, signal_fit | a pick's press at the heap |
 
 **Gates, all on 36e168485:** data tools 99/99, overhaul checks OK, goldens 6/6, `places.sh` with 23 planted faults, lint. (Goldens-long 18/18 and `claim.sh` one commit earlier; since then one variable was renamed.) 30 Godot suites, 0 SCRIPT ERROR: the bot, dig, ore, cellar, country, works, hamlet, ways (unit, cell, siege, ground), walls, raid, `hand_bars`, `earth_ground`, `works_unit`, `hamlet_unit`; `n_home`, `n_land_unit`, `n_month`, `ws7_economy`, `region_safety`, `walk_round_live`, `yard_animals`, `m_warband_live`, `valley_fire_crew`, `valley_spell_matter`, `every_script_loads`, `release_readiness`, `save_released_formats`. Three more ran with no other suite beside them, because they judge milliseconds: `dg_hold`, `dg_alive_fire`, `valley_matter_perf`. On a crowded box two of those go over: dug ground 9.2 ms (limit 4), a burning house's step 4.16 ms (limit 4); alone 2.3 and 1.9 ms.
 
@@ -41,6 +41,7 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 **Found by joining and playing, repaired:** the line that says what the tool would bite stayed on the HUD for good, and while it stood the interact key did nothing anywhere in the valley. The builder's card gave blocks of earth for nothing. Ten cells of ore paid half a day's wage. More than two metres down, the fall net threw a digger back up. In the country, opening ground pinned the digger where he stood.
 
 ## Log
+- **2026-12-23 17:02 UTC:** the mine moved onto the READY tree and the newest moments, green. The brief's list is done but for that merge; the session ends here.
 - **2026-12-23 16:48 UTC:** READY, `cloud-dg-full` 36e168485. The mine waits for the moments.
 - **2026-12-23 15:53 UTC:** all parts of the session are done; everything but the mine is joined on `cloud-dg-full`.
 - **2026-12-23 15:47 UTC:** the mine and the cell done on their own branch, waiting for the moments.
