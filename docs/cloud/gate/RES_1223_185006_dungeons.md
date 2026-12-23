@@ -109,4 +109,6 @@ byhand_pure is the test with REALM_PZ_PURE=1; each hand-made place runs with REA
 
 last_shift is answered on 936646bb in RES_1223_190843.
 
+byhand_pure 21 of 21; borrowed_supper, drowned_choir, house_that_counts, tower_downward and widows_light played to the end. **What the new rule of the interact key could touch is green so far:** near things 5, mount 23, dungeon reach 6, door in a fight 5, loot reach 8, puzzles, tight camera, vault cut.
+
 
