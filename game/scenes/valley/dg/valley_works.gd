@@ -29,6 +29,8 @@ const TICK_S := 0.1
 const REFRESH_S := 0.35
 const DOOR_REACH_M := 1.7
 const USE_REACH_M := 1.9
+const DOOR_LANE_M := 0.85                # so far before and behind the leaf the way through a door bay is kept
+const DOOR_AFTER_MS := 1800
 const MUTED: Array[StringName] = [&"attack", &"heavy_attack", &"stance_cycle", &"shove", &"swap_weapon"]
 const STOW := &"works"
 const GOODS: Array[String] = ["timber", "stone"]
@@ -74,6 +76,8 @@ var _ghost_mat_no: StandardMaterial3D = null
 var _keep_near: Array[Vector3] = []
 var _keep_at := Vector2(INF, INF)
 var _guarded := 0
+var _door_keys: Dictionary = {}          # HandBars keys of the door bays that stand
+var _opened: Dictionary = {}             # door (HandBars key) -> true: opened by somebody who walked through, shut after them
 var _fires: Dictionary = {}              # "slot:id" -> Vector3 put into world.fire_sources
 
 
@@ -173,6 +177,28 @@ func buildings(slot: int) -> Array:
 	return WorksRules.buildings(here(slot))
 
 
+## Where one stands before a house's outer door and just inside it: {door_out: Vector2, door_in: Vector2}, {} for none.
+func door_spots(slot: int, house: Dictionary) -> Dictionary:
+	var ids: Array = house.get("pieces", [])
+	var cells: Array = house.get("cells", [])
+	for id_v: Variant in ids:
+		var r := piece(slot, int(id_v))
+		if r.is_empty() or String(r["kind"]) != "door":
+			continue
+		var sides := WorksRules.cells_of(WorksRules.edge_key(r))
+		if cells.has(sides[0]) and cells.has(sides[1]):
+			continue                             # a door between two rooms
+		var h := WorksCraft.hinge_of(r)
+		var hp: Vector3 = h["hinge"]
+		var al: Vector3i = h["along"]
+		var at := Vector2(hp.x, hp.z) + Vector2(al.x, al.z) * WorksCraft.DOOR_W * WorksCraft.S * 0.5
+		var over := Vector2(1, 0) if al.x == 0 else Vector2(0, 1)      # toward the second of the two squares
+		if cells.has(sides[1]):
+			over = -over
+		return {"door_out": at + over * 1.3, "door_in": at - over * 1.0}
+	return {}
+
+
 ## The records of `slot` that stand in the valley now built (region off: each hamlet has a valley of its own).
 func here(slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -225,8 +251,10 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_clear_nodes()
 		for s_v: Variant in ad.restored.keys():
 			apply_restored(int(s_v), ad.take_restored(int(s_v)))
+	HandBars.walk_fn = Callable(p_world, &"is_walkable")
 	for s2: Variant in state.keys():
 		_stand(int(s2))
+	HandBars.warm()                        # behind the loading card
 	_guard_earth()
 
 
@@ -273,6 +301,9 @@ func _clear_nodes() -> void:
 		if c != _card and c != _ghost_node:
 			remove_child(c)
 			c.free()
+	HandBars.clear("works:")
+	_opened.clear()
+	_door_keys.clear()
 	_views.clear()
 	_wanted.clear()
 	_bodies.clear()
@@ -305,6 +336,7 @@ func _stand(slot: int) -> void:
 		if String(r["kind"]) == "roof" or _bodies.has(k):
 			continue
 		_bodies[k] = _make_body(slot, r)
+		_bar(k, r)
 		if String(r["kind"]) == "hearth":
 			_fires[k] = WorksCraft.fire_of(r)
 			world.fire_sources.append(_fires[k] as Vector3)
@@ -312,12 +344,69 @@ func _stand(slot: int) -> void:
 		if k2.begins_with("%d:" % slot) and not k2.begins_with("%d:roof" % slot) and not keep.has(k2):
 			_free_node(_bodies[k2])
 			_bodies.erase(k2)
+			HandBars.gone("works:" + k2)
 			if _fires.has(k2):
 				world.fire_sources.erase(_fires[k2] as Vector3)
 				_fires.erase(k2)
 	_stand_roofs(slot, recs)
 	if visuals:
 		_look(slot, recs)
+
+
+## Tells whoever walks without physics (HandBars: residents, foes, bands, beasts) where the piece stands: what of it is
+## between a step's height and a head's. Under a roof one walks.
+func _bar(k: String, r: Dictionary) -> void:
+	if planted == &"no_bars":
+		return
+	var rows: Array = []
+	var floor_y := float(int(r["y"])) * Q
+	var low := String(r["kind"]) == "fence"
+	for b: AABB in WorksCraft.boxes_of(r):
+		if b.end.y > floor_y + 0.34 and b.position.y < floor_y + 1.8:
+			rows.append([Rect2(b.position.x, b.position.z, b.size.x, b.size.z), low])
+	var lane := Rect2()
+	if String(r["kind"]) == "door":
+		var h := WorksCraft.hinge_of(r)
+		var hp: Vector3 = h["hinge"]
+		var al: Vector3i = h["along"]
+		var ot: Vector3i = h["out"]
+		var c := Vector2(hp.x, hp.z) + Vector2(al.x, al.z) * WorksCraft.DOOR_W * WorksCraft.S * 0.5
+		var half := (Vector2(al.x, al.z).abs() * WorksCraft.DOOR_W * WorksCraft.S * 0.5) + Vector2(ot.x, ot.z).abs() * DOOR_LANE_M
+		lane = Rect2(c - half, half * 2.0)
+	HandBars.stand("works:" + k, rows, lane)
+	if String(r["kind"]) == "door":
+		HandBars.set_shut("works:" + k, true)
+		_door_keys["works:" + k] = true
+
+
+## A door somebody without a body goes for swings open before them, and to again when they are through.
+func _doors() -> void:
+	var now := Time.get_ticks_msec()
+	for key: String in HandBars.knocks.keys():
+		var d := _door_node(key)
+		if d == null:
+			HandBars.knocks.erase(key)
+			continue
+		var gone_ms := now - int(HandBars.knocks[key])
+		if not d.is_open and gone_ms < 400:
+			d.toggle()
+			_opened[key] = true
+		elif gone_ms > DOOR_AFTER_MS:
+			HandBars.knocks.erase(key)
+			if d.is_open and _opened.has(key):
+				d.toggle()
+			_opened.erase(key)
+	for k: String in _door_keys.keys():
+		var w := _door_node(k)
+		if w == null:
+			_door_keys.erase(k)
+		else:
+			HandBars.set_shut(k, not w.is_open)
+
+
+func _door_node(key: String) -> WorksDoor:
+	var b: Variant = _bodies.get(key.trim_prefix("works:"))
+	return (b as Node).get_node_or_null(^"Door") as WorksDoor if b is Node and is_instance_valid(b) else null
 
 
 func _free_node(n: Variant) -> void:
@@ -1276,6 +1365,7 @@ func _physics_process(dt: float) -> void:
 	if _accum < TICK_S:
 		return
 	_accum = 0.0
+	_doors()
 	_guard_earth()                         # the earth may come after the works do, and anew with each valley
 	if visuals:
 		_poll()

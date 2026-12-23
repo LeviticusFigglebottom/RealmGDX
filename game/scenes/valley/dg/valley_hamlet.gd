@@ -253,7 +253,10 @@ func standing(slot: int) -> Dictionary:
 			for p: Vector3 in beds:
 				if absf(p.x - c.x) <= h.x and absf(p.z - c.z) <= h.y:
 					bed = true
-			(out["houses"] as Array).append({"id": "w:" + str(b.get("id", "")), "centre": c, "half": h, "bed": bed, "own": false})
+			var row := {"id": "w:" + str(b.get("id", "")), "centre": c, "half": h, "bed": bed, "own": false}
+			if w.has_method(&"door_spots"):
+				row.merge(w.call(&"door_spots", slot, b))
+			(out["houses"] as Array).append(row)
 	var hs: Variant = host.get_node_or_null("ValleyHomestead") if host != null else null
 	if hs is ValleyHomestead:
 		var home := hs as ValleyHomestead

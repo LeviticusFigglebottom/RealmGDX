@@ -20,6 +20,9 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
+const LIPS_US := 700                    # a frame, for telling the walkers of new pits
+## Tests only: the rule of this name does not hold.
+static var planted: StringName = &""
 const RIM := 3                          # cells: digging this near a plot's edge opens the next plot too
 
 var host: Node = null
@@ -40,6 +43,7 @@ var _task := -1
 var _job := {}
 var _root: Node3D = null
 var _cleared := 0                       # altered columns the plants were last told of
+var _lips := {}                         # Vector2i column -> true: to be looked at for the walkers (HandBars)
 var hands := {}                         # slot -> ValleyEarthHand
 
 
@@ -102,12 +106,18 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	add_child(h)
 	for p: Vector2i in _needed():
 		_want[p] = true
+	for c: Vector2i in ledger.tops:
+		_note_lip(c)
+	_tell_walkers(-1)
 	settle()                                # behind the loading card: what was dug is open before anyone stands on it
 
 
 func clear() -> void:
 	_wait()
 	_job = {}
+	_lips.clear()
+	if world != null:
+		HandBars.clear("earth")
 	for d: Dictionary in [_open, _want, _dirty, _own, _nodes, _tiles, _cut_roots]:
 		d.clear()
 	for sl: int in hands:
@@ -406,8 +416,40 @@ func _somebody_in(c: Vector3i) -> bool:
 	return false
 
 
+func _note_lip(c: Vector2i) -> void:
+	for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		_lips[c + d] = true
+
+
+## Whoever walks without physics hears where the ground falls away now (HandBars): the squares either side of a step of
+## EDGE_CELLS or more that a hand has made. A little at a time while a ditch is dug; all of it when `budget_us` < 0.
+func _tell_walkers(budget_us: int) -> void:
+	if _lips.is_empty() or planted == &"no_lips":
+		return
+	var till := Time.get_ticks_usec() + budget_us
+	var out := {}
+	for c: Vector2i in _lips.keys():
+		_lips.erase(c)
+		var t: int = ledger.changed_top(c.x, c.y)
+		var mine := t > EarthLedger.NONE
+		if not mine:
+			t = ledger.base_top(c.x, c.y)
+		var lip := false
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var o: int = ledger.changed_top(c.x + d.x, c.y + d.y)
+			if o > EarthLedger.NONE:
+				lip = lip or absi(o - t) >= HandBars.EDGE_CELLS
+			elif mine:
+				lip = lip or absi(ledger.base_top(c.x + d.x, c.y + d.y) - t) >= HandBars.EDGE_CELLS
+		out[c] = lip
+		if budget_us >= 0 and Time.get_ticks_usec() > till:
+			break
+	HandBars.set_edges(out)
+
+
 ## The plots a cell's change shows in: its own, and any whose edge it is near.
 func _touch(c: Vector3i) -> void:
+	_note_lip(Vector2i(c.x, c.z))
 	for p: Vector2i in _plots_round(c):
 		if _open.has(p):
 			_dirty[p] = true
@@ -447,6 +489,7 @@ func warm(c: Vector3i) -> void:
 func _process(_dt: float) -> void:
 	if world == null or not is_instance_valid(world):
 		return
+	_tell_walkers(LIPS_US)
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return

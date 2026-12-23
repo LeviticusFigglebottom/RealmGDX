@@ -96,6 +96,8 @@ func refresh() -> void:
 	var sig := ""
 	for h_v: Variant in rows:
 		sig += "%d:%d;" % [int((h_v as Dictionary)["id"]), ((h_v as Dictionary)["members"] as Array).size()]
+	if here:
+		sig += "|%d" % HandBars.version          # a wall more or less: their houses and doors are looked up anew
 	if sig != _sig or (here and _houses.is_empty()):
 		_sig = sig
 		_rebuild(slot, p, rows)
@@ -185,6 +187,8 @@ static func phase_at(hour: float, age: String) -> String:
 func _door(f: Folk) -> Vector2:
 	if f.home.is_empty():
 		return Vector2(_fire.x, _fire.z + 2.0)
+	if f.home.has("door_out"):
+		return f.home["door_out"]                # a house the player raised: its own door (HandBars leads through it)
 	var c: Vector3 = f.home["centre"]
 	var h: Vector2 = f.home["half"]
 	var to := Vector2(_fire.x - c.x, _fire.z - c.z)
@@ -230,7 +234,7 @@ func spot_ok(q: Vector2) -> bool:
 		return false
 	if hamlet.world.water_level_at(q.x, q.y) > hamlet.world.ground_y_at(q.x, q.y):
 		return false
-	return not inside_house(q, 0.7)
+	return not inside_house(q, 0.7) and not HandBars.barred(q)
 
 
 func inside_house(q: Vector2, grow: float) -> bool:
@@ -252,6 +256,8 @@ func _plan(f: Folk, phase: String) -> void:
 			f.target = _spot(f, (((ValleyHamlet.data()["work"] as Dictionary)[f.kind] as Dictionary)["ring"]) as Array, 1)
 		"fire":
 			f.target = _spot(f, [2.0, 3.8], 2)
+		"in":
+			f.target = f.home["door_in"] if f.home.has("door_in") else _door(f)
 		_:
 			f.target = _door(f)
 	if first_look:
@@ -295,6 +301,8 @@ func _first_house(a: Vector2, b: Vector2) -> Dictionary:
 	var best := {}
 	var best_d := INF
 	for h: Dictionary in _houses:
+		if h.has("door_out"):
+			continue                             # its walls are HandBars' own: PathWalk goes round them, and in at the door
 		if not _clear(a, b, h):
 			var c: Vector3 = h["centre"]
 			var d := a.distance_to(Vector2(c.x, c.z))
@@ -333,11 +341,16 @@ func _move(f: Folk, dt: float, eye: Vector3) -> void:
 			f.yaw = PathWalk.turn(f.yaw, atan2(eye.x - f.pos.x, eye.z - f.pos.z), dt, 5.0)
 		return
 	if f.walk == null:
+		if f.phase != "in" and HandBars.barred(Vector2(f.pos.x, f.pos.z)):
+			var q := HandBars.slide(Vector2(f.pos.x, f.pos.z), Vector2(f.pos.x, f.pos.z), dt)
+			f.pos = _on_ground(q)
 		if f.phase == "fire" or f.phase == "door":
 			f.yaw = PathWalk.turn(f.yaw, atan2(_fire.x - f.pos.x, _fire.z - f.pos.z), dt, 4.0)
 		return
 	var going := f.walk.step(dt, ValleyHamlet.rule("walk_mps"))
+	var y := f.pos.y
 	f.pos = _on_ground(f.walk.pos)
+	f.pos.y = HandBars.height(y, f.pos.y, f.walk.pos, dt)
 	if f.walk.dir != Vector2.ZERO:
 		f.yaw = PathWalk.turn(f.yaw, atan2(f.walk.dir.x, f.walk.dir.y), dt)
 	if not going:

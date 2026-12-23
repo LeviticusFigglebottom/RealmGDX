@@ -198,8 +198,12 @@ func is_clear(a: Vector2, c: Vector2, ignore_a: int = -1, ignore_b: int = -1) ->
 
 
 ## Waypoints from `from` to `to` (the last one is `to`). Always returns at least [to]: if no route is found the walker
-## goes straight, which is what the valley did before.
-func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+## goes straight, which is what the valley did before. Bent round what a player built or dug (lane DG, HandBars).
+func find_path(from: Vector2, to: Vector2, hands := true) -> PackedVector2Array:
+	return HandBars.bend(_find_path(from, to), from, hands)
+
+
+func _find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var start := from
 	var goal := to

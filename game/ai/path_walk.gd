@@ -22,28 +22,52 @@ var pos := Vector2.ZERO
 var dir := Vector2.ZERO
 var speed := 0.0
 var next := 0                      # the next point of the path given to start() that is still ahead
+var hands := true                  # they open doors and climb fences (lane DG, HandBars)
+var bend := true                   # false: a road's own way, which nobody builds on
 var _given := PackedFloat32Array() # metres along of each point of that path
+var _plan := PackedVector2Array()  # that path as it was given: asked again when a wall goes up or comes down
+var _asked := -1                   # HandBars.version it was last asked at
+var _bent := false
 var _hint := 0
 
 
 ## Sets out on `path` from `from` (put before the path when it is not its first point). A walk in progress keeps its
 ## pace as far as the new way goes on in the old direction.
 func start(path: PackedVector2Array, from: Vector2) -> void:
+	next = 0
+	_plan = path
+	_lay(from)
+
+
+## The way from `from` on through the points of the plan still ahead, round what hands put there (HandBars).
+func _lay(from: Vector2) -> void:
 	var was := dir * v
+	_asked = HandBars.version
+	var ahead := _plan.slice(next) if next > 0 else _plan
+	var marks: Array[int] = []
+	var path := HandBars.bend(ahead, from, hands, marks) if bend else ahead
+	_bent = not marks.is_empty()
 	pts = PackedVector2Array([from])
 	cum = PackedFloat32Array([0.0])
 	length = 0.0
-	next = 0
-	_given.clear()
+	var at := PackedFloat32Array()
 	for p: Vector2 in path:
 		var d := p.distance_to(pts[pts.size() - 1])
 		if d < 0.02:
-			_given.append(length)
+			at.append(length)
 			continue
 		length += d
 		pts.append(p)
 		cum.append(length)
-		_given.append(length)
+		at.append(length)
+	_given.clear()
+	for i in _plan.size():
+		if i < next:
+			_given.append(0.0)
+		elif _bent:
+			_given.append(at[marks[i - next]] if marks[i - next] >= 0 else 0.0)
+		else:
+			_given.append(at[i - next])
 	s = 0.0
 	_hint = 0
 	pos = from
@@ -83,12 +107,40 @@ func rounded(at: float) -> Vector2:
 func step(dt: float, want: float) -> bool:
 	if dt <= 0.0:
 		return not done()
+	if _asked != HandBars.version and not _plan.is_empty():
+		ask_again()
+	if HandBars.at(pos) == HandBars.CLIMB:
+		want = minf(want, HandBars.CLIMB_MPS)
+	if hands and HandBars.about(pos):
+		HandBars.knock(pos, dir)
 	var left := length - s
 	var top := minf(want, maxf(CREEP, sqrt(2.0 * BRAKE * maxf(left, 0.0))))
 	v = move_toward(v, top, (ACCEL if top > v else BRAKE * 1.6) * dt)
 	s = minf(length, s + v * dt)
 	_at(dt)
 	return not done()
+
+
+## A wall went up, came down, or the ground was dug: whoever has it in their way, or went round one that is gone, looks
+## for their way anew from where they are.
+func ask_again() -> void:
+	if not bend:
+		_asked = HandBars.version
+		return
+	if not HandBars.may_ask():
+		return
+	_asked = HandBars.version
+	if not _bent:
+		var p := pos
+		var hit := HandBars.barred(pos, hands)
+		for i in range(next, _plan.size()):
+			if hit:
+				break
+			hit = HandBars.crosses(p, _plan[i], hands)
+			p = _plan[i]
+		if not hit:
+			return
+	_lay(pos)
 
 
 ## Sets the walk to `at` metres without walking there (a figure that was not drawn).

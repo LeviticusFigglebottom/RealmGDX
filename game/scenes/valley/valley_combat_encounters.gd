@@ -2581,7 +2581,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	pos.y = HandBars.height(was.y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
 	f["pos"] = pos
 
 	# The body: placed where the brain says, then one step of its FSM, its pose and its swept blow.
@@ -2958,8 +2958,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["committed"] = false
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
-	pos = WalkRound.of(w).next(w["pos"], pos, dt)
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	pos = WalkRound.of(w, false).next(w["pos"], pos, dt)
+	pos.y = HandBars.height((w["pos"] as Vector3).y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
 	if frame == "stand" and move_spd > 0.3:
@@ -3132,8 +3132,8 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 			s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
 	s["walking"] = walking
 
-	pos = WalkRound.of(s).next(s["pos"], pos, dt)
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	pos = WalkRound.of(s, false).next(s["pos"], pos, dt)
+	pos.y = HandBars.height((s["pos"] as Vector3).y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)
 	s["pos"] = pos
 	s["gait_phase"] = fmod(float(s["gait_phase"]) + dt * (1.2 + move_spd * 2.1), TAU * 16.0)
 	if move_spd > 0.5:
