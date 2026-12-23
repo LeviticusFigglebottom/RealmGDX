@@ -2,7 +2,7 @@
 - branch: claude/prod-slopes-keep @ e8a77e75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **2 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**test_shipped_cache: SC04, SC05, SC07 red for one reason, the shipped inn is stale** (dungeon_152559f9...bin is not what its scripts make today; `tools/ci/shipped_cache_check.sh --write`, then commit). The terrain and the field (SC01, SC02, SC06) are right. **The same three are red on claude/pc-one-batch5 6db56d50 itself, merged in just before: the inn went stale with batch 5, not with the slopes.** One bake on batch 5 mends both.
+**test_shipped_cache: SC04, SC05, SC07 red for one reason, the shipped inn is stale** (dungeon_152559f9...bin is not what its scripts make today; `tools/ci/shipped_cache_check.sh --write`, then commit). The terrain and the field (SC01, SC02, SC06) are right. **The same three are red on claude/pc-one-batch5 6db56d50 itself, merged in just before, so the stale inn came with batch 5, not with the slopes.** Batch 5 has SC06 red besides (its shipped terrain meshes are not what the mesher makes for its field); on the slopes branch that one is right.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
