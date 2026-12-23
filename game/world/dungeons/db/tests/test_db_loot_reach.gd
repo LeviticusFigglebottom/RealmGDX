@@ -65,7 +65,7 @@ func _enter(lv: LivingValley, vw: ValleyWorld, e: Dictionary) -> bool:
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	lv.action_context_interact()
 	var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door or stair while the level is finished (SiteDescent)
-	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 180000:
+	while (SiteDescent.is_waiting(lv) or vw.is_held(lv.player_actor)) and Time.get_ticks_msec() - t_hold < 180000:
 		await physics_frame
 	await _frames(20)
 	return lv._in_dungeon and ValleyWorld.dungeon_slot_at(lv.player_actor.global_position) == slot
@@ -78,6 +78,9 @@ func _use(lv: LivingValley, vw: ValleyWorld, slot: int, pid: String) -> Dictiona
 	var mp: Dictionary = (sd.state(slot).built.mission_points as Dictionary).get(pid, {})
 	vw.teleport_player(lv.player_actor, sd._stand_world(slot, mp.pos as Vector3i))
 	await _frames(3)
+	var t_ground := Time.get_ticks_msec()      # he is held until the ground there is live: seconds on a full machine
+	while vw.is_held(lv.player_actor) and Time.get_ticks_msec() - t_ground < 60000:
+		await physics_frame
 	if lv.has_meta(&"db_loot_last"):
 		lv.remove_meta(&"db_loot_last")
 	var near := sd.nearest_use(slot, lv.player_actor.global_position)
@@ -229,7 +232,7 @@ func _run() -> void:
 		await _frames(3)
 		lv.site_dungeon_interact()
 		var t_hold := Time.get_ticks_msec()   # the stepped builder may hold him at the door or stair while the level is finished (SiteDescent)
-		while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t_hold < 180000:
+		while (SiteDescent.is_waiting(lv) or vw.is_held(lv.player_actor)) and Time.get_ticks_msec() - t_hold < 180000:
 			await physics_frame
 		await _frames(20)
 	var on1 := int(sd.state(kslot).level) == int(keep.level)
