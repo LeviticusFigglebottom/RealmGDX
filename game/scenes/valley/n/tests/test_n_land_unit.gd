@@ -7,7 +7,7 @@ extends SceneTree
 ##            price; a week left alone brings the price back. Planted: the rule before (half gone overnight, one price)
 ##   ORDERS   a neighbour's wish (ValleyOrders) comes every few days, at the good's worth, for a good the player is not
 ##            glutting; a promise lapses the day after its day; the record goes through the save
-##   DATA     data/ai/land.json names the eight places, the tools, and every line the cards use
+##   DATA     data/ai/land.json names the nine places, the tools, and every line the cards use
 ##   SAVE     ValleyLandSave: a slot and the shared record go through make -> JSON -> validate -> read unchanged
 ##   PLANTED  each check catches its fault: a glut function that ignores the band, one that never eases, a save
 ##            record with a fractional count and one with a wrong schema are all caught
@@ -218,7 +218,7 @@ func _run() -> void:
 	var ids: Array[String] = []
 	for p: Dictionary in doc.get("places", []):
 		ids.append(String(p["id"]))
-	_ok("DATA", "the eight places are in data", ids == ["field", "pen", "fishing", "pond", "quarry", "hunt", "blind", "buyer"], str(ids))
+	_ok("DATA", "the nine places are in data", ids == ["field", "pen", "fishing", "pond", "quarry", "hunt", "blind", "buyer", "carter"], str(ids))
 	var tools_ok := true
 	for t: String in ["rod", "pick", "bow"]:
 		tools_ok = tools_ok and int(ValleyLand.tool_row(t).get("price_cp", 0)) > 0 and String(ValleyLand.tool_row(t).get("seller", "")) != ""

@@ -19,7 +19,9 @@
     {"id": "blind", "kind": "hunt", "near": "prop:hunters_blind", "offset": [0.4, 0.4], "reach_m": 3.2, "label": "The hunter's blind", "prompt": {"own": "Hunt from the blind", "shut": "Look out from the hunter's blind"},
      "props": [], "doc": "Pine boughs woven into a wall, a bench behind it, and the wood going about its business in front."},
     {"id": "buyer", "keeper": {"who": "The buyer", "hours": [6, 20], "look": {"role": "merchant", "wealth": "wealthy", "sex": "f"}, "holds": "ledger", "at": [0.1, -1.35]}, "kind": "buyer", "near": "market_cross", "offset": [2.5, 2.5], "reach_m": 2.6, "label": "The produce buyer", "prompt": {"trade": "Sell your produce", "shut": "Look over the buyer's empty stand"},
-     "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."}
+     "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."},
+    {"id": "carter", "keeper": {"who": "Tessa's loader", "hours": [6, 20], "look": {"role": "commoner", "sex": "m"}, "holds": "ledger", "at": [0.1, -1.35]}, "kind": "share", "near": "village_center", "offset": [35, 6], "reach_m": 2.6, "label": "The loader's stand", "prompt": {"own": "Ask after your load", "trade": "Send goods with the cart", "shut": "Look over the loader's stand"},
+     "props": [["crate", -0.6, 0.0, 0], ["sack", 0.6, 0.3, 1], ["barrel", 0.0, 0.7, 0]], "doc": "Where the carts for the other towns are loaded, by the east highroad (ValleyShare, data/ai/cart_share.json)."}
   ],
   "tools": {
     "doc": "What each work needs, who sells it, and its price. A bought tool is a thing in the pack (ItemLedger item `kit.<thing>`, items.json things): carried, it does the work; sold, lost or left in a chest, it does not.",
