@@ -1,6 +1,6 @@
-# Result 1223_194320_key-looks-b (part, 19 to come, by GT6)
+# Result 1223_194320_key-looks-b (part, 18 to come, by GT6)
 - branch: claude/prod-key-looks @ b86fa50b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 0 red, 19 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **7 pass, 1 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -11,4 +11,10 @@
 | test_grounded_props | b86fa50b | pass | 82 | 3.3 | 0 |
 | test_prop_collision | b86fa50b | pass | 82 | 3.2 | 0 |
 | test_bout_and_guard | b86fa50b | pass | 141 | 3.0 | 0 |
+| test_valley_mounts | b86fa50b | **FAIL** rc=1 | 221 | 3.5 | 0 |
 
+**test_valley_mounts** @ b86fa50b (rc=1, 221 s)
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 115.4 us, idle 5.9 us, live average 155.7 us
+SUMMARY 111/112
+```
