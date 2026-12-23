@@ -1,4 +1,4 @@
-# Result 1223_114906_perf-sweep-batch3 (partial, 13:37 UTC, by GT5; 7 of 9)
+# Result 1223_114906_perf-sweep-batch3 (final, 13:45 UTC, by GT5; 8 of 9)
 - taken by GT5, 2026-12-23 11:49 UTC
 - branch: claude/pc-one-batch3 @ f4168316; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,6 +11,7 @@
 | test_region_sweep_on_10e2deb5c | **red** (exit 1) | 341 | 3.7 | 0 | 0 |
 | test_region_sweep_on_ce0dafb82 | **red** (exit 1) | 308 | 2.8 | 0 | 0 |
 | test_region_sweep_on_dffc4183a | **red** (exit 1) | 394 | 2.8 | 0 | 0 |
+| test_region_sweep_on_b6d58511c | PASS | 308 | 2.8 | 0 | 0 |
 
 
 
@@ -87,6 +88,11 @@ FAIL static memory is back where it began: 1232 MB before, 1765 MB at the peak o
 ```
 FAIL static memory is back where it began: 1232 MB before, 1765 MB at the peak of the sweep, 1293 MB after
 REGION SWEEP: 1 FAILED
+```
+
+### test_region_sweep_on_b6d58511c: 1 lines
+```
+ok   static memory is back where it began: 1151 MB before, 1623 MB at the peak of the sweep, 1193 MB after
 ```
 
 ## Notes
