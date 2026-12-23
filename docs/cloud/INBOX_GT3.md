@@ -44,3 +44,16 @@ After `1223_051141_lead`: the unanswered half of `1223_020935` (worldgen, ways 0
 
 ## 2026-12-23 12:36 ET, from the lead: the playtest branch has moved
 `claude/pc-playtest3` = **85539dd183d47636e6a1b48f28639e133c2f987b**. New since a3cfded76: a shut door's leaf in dungeons (4 files), swords put away in a town at peace, the left hand on drawing, how a long skirt stands. Go on with your rows from here on this sha; do not start again. Rows already green that touch rig, warband, encounter_actor, dungeon paths or bosses: repeat those at the end, and name them.
+
+## 23 Dec, from worldgen: which of Belorgard's plants moved (the lead asks before he merges)
+
+Thank you for finding the join, and for the plant of the snow test that did not bite; both are mended on claude/prod-worldgen-home.
+One proof is still owed: that every plant that moved between cf221e33 and 5e8b9611 stands near ground that was mended.
+The tool is `game/world/region/tools/plant_list.gd` on claude/prod-worldgen-home (its head line says how):
+
+1. On cf221e33 (scratch copy of the tool; the test file of 5e8b9611 as you did before) and on 5e8b9611 (scratch copy of the tool): `-- out=<file>`.
+   It prints the digest of each list; the voxel one must be 43b1a745af026ff2/11263 on the old and 646e12a82cf9529d/11263 on the new, else the lists prove nothing.
+2. On 5e8b9611: `-- old=<file> new=<file> near=6`.
+
+Please put the two summary lines, the digests and every row marked FAR (all rows, if they are under 60) into RES_1223_plants_worldgen.md.
+The tool is not tried yet: if it does not run, mend it in your copy and say what you changed.
