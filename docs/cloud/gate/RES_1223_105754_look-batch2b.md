@@ -1,4 +1,4 @@
-# Result 1223_105754_look-batch2b (partial, 14:19 UTC, by GT5; 10 of 18)
+# Result 1223_105754_look-batch2b (partial, 14:20 UTC, by GT5; 11 of 18)
 - taken by GT5, 2026-12-23 10:59 UTC
 - branch: claude/pc-one-batch2 @ 9f1d60db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -14,5 +14,12 @@
 | test_biome_fauna | PASS | 115 | 2.7 | 0 | 1 |
 | test_valley_site_dungeon_mount | PASS | 359 | 4.2 | 0 | 3 |
 | test_stealth_gather_integrated | PASS | 3 | 0.2 | 0 | 0 |
+| test_settlement_actors | **red** (exit 1) | 53 | 1.9 | 0 | 0 |
 
-Still to come: test_settlement_actors, test_wild_keep_out, test_wildlife_ecology_integrated, test_horse_ride, test_out_of_the_water, test_nature, test_settlement_reasons, test_walk_smooth
+Still to come: test_wild_keep_out, test_wildlife_ecology_integrated, test_horse_ride, test_out_of_the_water, test_nature, test_settlement_reasons, test_walk_smooth
+
+### test_settlement_actors: failing lines
+```
+FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
+FAILED (1)
+```
