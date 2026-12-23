@@ -1,4 +1,4 @@
-# Result 1223_160622_perf-keep-b5 (partial, 16:22 UTC, by GT5; 6 of 11)
+# Result 1223_160622_perf-keep-b5 (partial, 16:23 UTC, by GT5; 7 of 11)
 - taken by GT5, 2026-12-23 16:08 UTC
 - branch: claude/prod-perf-keep @ 3bc13753; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,13 +10,20 @@
 | test_far_water | PASS | 109 | 2.2 | 0 | 0 |
 | test_region_sites | PASS | 175 | 3.1 | 0 | 0 |
 | test_region_far | PASS | 348 | 4.6 | 0 | 0 |
+| test_region_pages | **red** (exit 1) | 357 | 3.4 | 0 | 1 |
 
-Still to come: test_region_stream_cost, test_region_safety, test_region_pages, test_settlement_doors, test_country_holds
+Still to come: test_region_stream_cost, test_region_safety, test_settlement_doors, test_country_holds
 
 ### test_settlement_actors: failing lines
 ```
 FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
 FAILED (1)
+```
+
+### test_region_pages: failing lines
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (268bc68b7cbdfc01; shipped -; read this run: on false, off false, user:voxel_field_97006a3beab4ad31e450163b.bin and user:voxel_field_97006a3beab4ad31e450163b.bin)
+REGION PAGES: 1 FAILED
 ```
 
 ## Notes
