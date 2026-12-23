@@ -8,6 +8,7 @@
   "overrides": {
     "combat.arms_level": 1.5,
     "settlement.density": 0.5,
+    "politics.government_mix": {"chiefdom": 0.5, "monarchy": 0.35, "theocracy": 0.15},
     "politics.realm_count": [2, 4],
     "politics.minor_realms": [0, 1],
     "politics.max_realm_share": 0.4,
