@@ -3,6 +3,9 @@ extends SceneTree
 ##   W  the way over a mountain: open, hard, round by a low town, shut; the knob at 0 opens it
 ##   C  what the Chronicle is told of each weather
 ##   S  the seasons move what goods are worth for buyer and seller alike, and the knob takes it away
+##   H  no hoard: over every good, every pair of seasons and every measure a day (stores without end, nothing spoils), laying
+##      in at the cheapest and selling at the dearest stays under honest work (166 a day, twice is the bound); laid by for
+##      a season a thing never sells for more than it cost
 ##   I  the ice: none, thin, sound; it never bears a horse when it only bears a man
 ##   G  the guide's price and his luck are the same for the same day
 ##   N  the news calls each weather by its name
@@ -96,6 +99,7 @@ func _run() -> void:
 	ws.knob_consequences = 0.0
 	_ok("S", ValleyWeSeasons.worth(ws, "apple") == 1.0, "(fault) with the knob at 0 the check above fails: %.2f" % ValleyWeSeasons.worth(ws, "apple"))
 	ws.knob_consequences = 1.0
+	_hoards(ws)
 	for se2: String in ["spring", "summer", "autumn", "winter"]:
 		var line := ValleyRoadTravel.word("season_" + se2)
 		if line.begins_with("season_") or line.length() < 30:
@@ -123,3 +127,78 @@ func _run() -> void:
 	_ok("N", words == (["mud on the road", "snow on the road", "a storm", "snow on the pass"] as Array[String]), str(words))
 	s.valley_map = null
 	s.chronicle = null
+
+
+const HONEST_DAY := 166.0
+const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
+
+
+## The best a hoard of `good` brings a day over the half year it takes: ninety days of buying `n` in the season worth `lo`,
+## ninety of selling in the one worth `hi`, by the market's own rules: a unit bought or sold moves its price, half of that
+## is gone by morning, and the market's purse holds 2000 and gets 160 a day (`purse` false: it never runs dry).
+## `sell_bp` is what the stall pays of its price. {day, n}
+static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse := true) -> Dictionary:
+	var m := ValleyLand.cfg("market")
+	var g := String(good)
+	var base := int(ValleySurfaces.BASE_PRICES[good])
+	var best := {"day": 0.0, "n": 0}
+	var up := ValleyLand.step_of(m, "dearth_step_bp", g, 300)
+	var up_most := ValleyLand.step_of(m, "dearth_max_bp", g, 3000)
+	var down := ValleyLand.step_of(m, "glut_step_bp", g, 300)
+	var down_most := ValleyLand.step_of(m, "glut_max_bp", g, 3000)
+	for n: int in [1, 2, 3, 4, 6, 8, 12, 16, 24, 40]:
+		var coin := 0
+		var glut := 0
+		for _d in 90:
+			for _i in n:
+				coin -= maxi(1, base * ValleyLand.glutted_bp(roundi(10000.0 * lo), glut, 4.0) / 10000)
+				glut = ValleyLand.glut_after_buy(glut, 1, up, up_most)
+			glut = ValleyLand.glut_after_day(glut, float(m.get("decay_per_day", 0.5)))
+		glut = 0
+		var till := int(m.get("purse_mean_cp", 2000))
+		for _d in 90:
+			for _i in n:
+				var got := maxi(1, base * ValleyLand.glutted_bp(roundi(10000.0 * hi), glut, 4.0) * sell_bp / 100000000)
+				if purse and got > till:
+					break
+				till -= got
+				coin += got
+				glut = ValleyLand.glut_after_sale(glut, 1, down, down_most)
+			glut = ValleyLand.glut_after_day(glut, float(m.get("decay_per_day", 0.5)))
+			till = ValleyLand.purse_after_day(till, int(m.get("purse_mean_cp", 2000)), int(m.get("purse_step_cp", 160)))
+		if float(coin) / 180.0 > float(best["day"]):
+			best = {"day": float(coin) / 180.0, "n": n}
+	return best
+
+
+func _hoards(ws: WeatherClimateSim) -> void:
+	# 9000: the best trade perk there is (sell_price_for never pays more than nine tenths of the asking price).
+	for sell_bp: int in [ValleySurfaces.SELL_RATIO_BP, 9000]:
+		var top := 0.0
+		var what := "nothing"
+		for g: StringName in ValleySurfaces.BASE_PRICES:
+			var lo := INF
+			var hi := 0.0
+			for se: String in SEASONS:
+				ws.apply_knobs({"time.start_season": se})
+				lo = minf(lo, ValleyWeSeasons.worth(ws, String(g)))
+				hi = maxf(hi, ValleyWeSeasons.worth(ws, String(g)))
+			var h := hoard(g, lo, hi, sell_bp)
+			if float(h["day"]) > top:
+				top = float(h["day"])
+				what = "%s, %d a day" % [g, int(h["n"])]
+		_ok("H", top < HONEST_DAY * 0.5, "the best hoard at %d%%: %.1f coppers a day (%s)" % [sell_bp / 100, top, what])
+	var bad := hoard(&"timber", 0.8, 3.0, 9000, false)
+	_ok("H", float(bad["day"]) > HONEST_DAY * 0.5, "(fault) firewood at three times its price and a purse without a bottom is caught: %.0f a day" % float(bad["day"]))
+	# Things (ItemTrade): the keeper's own rates; no glut and no purse there, so laying by must not pay at all.
+	var worst := 0.0
+	var raw := 0.0
+	for id: String in ["apple", "salted_provisions", "smoked_venison", "warm_clothes"]:
+		var low := ValleyWeSeasons.lowest(ws, id) * ItemTrade.SHOP_ASKS
+		for se: String in SEASONS:
+			ws.apply_knobs({"time.start_season": se})
+			worst = maxf(worst, ValleyWeSeasons.worth_paid(ws, id, ItemTrade.SHOP_ASKS, ItemTrade.SHOP_PAYS) * ItemTrade.SHOP_PAYS / low)
+			raw = maxf(raw, ValleyWeSeasons.worth(ws, id) * ItemTrade.SHOP_PAYS / low)
+	_ok("H", worst <= 0.901, "a thing laid by sells for %.2f of what it cost at best" % worst)
+	_ok("H", raw > 1.5, "(fault) paid by the asking price's season it was %.2f times: caught" % raw)
+	ws.apply_knobs({"time.start_season": "autumn"})

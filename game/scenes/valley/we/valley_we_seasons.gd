@@ -25,10 +25,35 @@ static func worth(from: Variant, good: String) -> float:
 
 ## The same for a thing on a stall: a warm garment, fruit, salted meat; 1.0 for all else.
 static func worth_of(from: Variant, it: ItemModel) -> float:
-	var id := it.base_id.trim_prefix("kit.")
+	return worth(from, _row_of(it))
+
+
+static func _row_of(it: ItemModel) -> String:
 	if int(GearCatalog.wear_row(it.base_id).get("warmth", 0)) >= int(WeatherActs.rules().get("season", {}).get("warm_from", 2)):
-		id = "warm_clothes"
-	return worth(from, id)
+		return "warm_clothes"
+	return it.base_id.trim_prefix("kit.")
+
+
+## What a keeper reckons it at when HE buys it. He knows it was cheap at its season: his price rises only so far that a
+## thing bought at its cheapest and laid by never sells for more than nine tenths of what it cost (`asks`, `pays`: his
+## own rates). Nobody lives by a loft full of apples.
+static func worth_paid(from: Variant, id: String, asks: float, pays: float) -> float:
+	return minf(worth(from, id), lowest(from, id) * asks / maxf(pays, 0.01) * 0.9)
+
+
+static func paid_for(from: Variant, it: ItemModel, asks: float, pays: float) -> float:
+	return worth_paid(from, _row_of(it), asks, pays)
+
+
+## The least it is worth in any season of the year.
+static func lowest(from: Variant, id: String) -> float:
+	var ws := WeatherActs.sim_of(from)
+	if ws == null or not ws.systems_weather_enabled:
+		return 1.0
+	var lo := INF
+	for se: String in ["spring", "summer", "autumn", "winter"]:
+		lo = minf(lo, float((_table(se) as Dictionary).get(id, 1.0)))
+	return maxf(0.5, 1.0 + (lo - 1.0) * ws.knob_consequences)
 
 
 ## How much of the cold his clothes keep off (NeedsSim insulation), from the warmth of each worn piece as the pack shows
