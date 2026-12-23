@@ -114,7 +114,7 @@ func _run() -> void:
 		if plant:
 			c.remove_from_group(ClimbLine.GROUP)
 		var out := c.global_basis.z
-		var start := c.at(c.high, -0.9) if down else c.at(0.0, 1.0)
+		var start := c.at(c.high, -0.9) if down else c.at(0.0, 1.7)        # out of its reach: he walks up to it, he does not fall onto it
 		hero.global_position = start + Vector3(0.0, 0.1, 0.0)
 		hero.velocity = Vector3.ZERO
 		hero.move_dir = Vector3.ZERO
