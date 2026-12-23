@@ -135,12 +135,19 @@ One picture taken of the question at text size 1.0 and 1.5 (llvmpipe / NOT GPU-v
 3. The like-for-like "before" is in the table: two rests, stopped in the third, whose peak was 9.5 GB.
 4. For the cloud tree: `claude/cloud-mq-save-cure-cloud` `b201d304827a5e2a82d60d649cc13c1fb41d4660`, written to INBOX_Z; the same suites and both new tests pass there.
 
-## Quest lines, now
+## READY: the quest lines, `claude/cloud-mq-next2` = `47f592bef96cc4fd993836d6263bcc720a62e216`
 
-`claude/cloud-mq-next2` (**WIP**, gates running). **All seven lines have now been played by keys to an ending**, autosaves on: crown, below, faith, guilds and wild 8/8 each, war 7/7
-(ten nights, killed for memory before the cure), past in the earlier pass. The verdict line by line (clear? does a choice hurt? remembered a week later?) is in `docs/cloud/mq/PLAY.md`.
-New since the last note: a meeting he waited for is told when its hour comes; "the the Empire" and two other words; a place no longer speaks.
-**One thing for Z to decide:** the goal line keeps the guided road's errand ("Buy at the market...") through a whole great line; a story meeting that is due should win it, at least after the first morning.
+`cloud-z-all` 48e000a1 + my work (the head adds only words in PLAY.md to `74c998ad`, on which everything below ran). **All seven great lines played by keys and clicks from New Journey to an ending**, autosaves on:
+crown, below, faith, guilds, wild 8/8; war and past 7/7. The verdict line by line (clear? does a choice hurt? remembered a week later?) is in `docs/cloud/mq/PLAY.md`.
+**One engine crash in these runs, not explained away:** the first crown play died with signal 11 on a background thread on the third day; the second went through, 8/8. It is most likely the race your op_lint guards against
+(two workers at the same new operator): the cloud tree has neither op_lint nor its repairs. I did not prove it. The line "caller thread can't call propagate_notification" is only the engine's crash report, not the cause. **Z: please take op_lint and the typed worker code from `trial-s4b`.**
+New: asked again, Marta names somebody else ("Anyone else?"), nothing is refused by it; a meeting he waited for is told when its hour comes; "the the Empire" and two other words.
+Suites: lines 15, theme words, engine, hours 8/8, claim, journey 13/13, bots, anchors 3/3 (before the last merge), first hour 4/4; data tools 86/86. No `chronicle/` change of mine since `cloud-mq-next`.
+**For Z:** the goal line keeps the guided road's errand through a whole great line; a story meeting that is due should win it. And `TownNav` knows no house at about (29 to 40, 11 to 21) in the merged country: its routes lead into it.
+
+## Next: the world draws him in (your order of 20:40 ET)
+
+`claude/cloud-mq-drawn-in`, on Z's newest batch. First `docs/cloud/mq/DRAWN_IN.md`: what the Chronicle makes, who near him would know, how he meets it by play today, and what he can do at three stages.
 
 ## Handoff
 
