@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 19:25 UTC, the fifth QA session, LEAD: the frozen playtest 5ab9c11bf. So far YES; the last word in about half an hour** (the day to its end, two saves, the journey of the published build, the pictures are running).
+- The morning: **yes.** Board first, "It opens at half past seven", a kept stall; the errand test is green here too. The yard: **yes.** The stance after a blow, no foe near: ready 6 to 7 s, all away after 8 to 9 s; the guard never up by itself.
+- **One fault is still in it: bare hands after the yard's last lesson** (`test_q6_lent_arms` QL2 red). It does not stop him: **1 or Q puts his own sword back in his hand** (tried). Who does not notice goes to three outlaws with his fists; my player did, was beaten down once of two and lost half his purse. The cure is small (`game/items/valley_gear.gd`, `return_loans`: when the thing in his hand was the loan, his own weapon again). **If the freeze holds, one sentence for the notes:** "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword."
+
 **2026-12-23 18:50 UTC, the fifth QA session, LEAD, `prod-ui-first-morning` 2077447b6 played by keys:**
 - **The morning is mended: YES.** `test_q6_morning_errand` green (QE1, QE2). By keys: the banner goes to the board first, and the goal line says "It opens at half past seven", then "Nobody keeps a stall just now". The evening: "Marta lets her rooms from dusk, at six. Look about the town, or pass the time till then (N)." Good words.
 - **STILL OPEN in it: the bare hands after the yard.** `test_q6_lent_arms` QL2 is red there too. It came an hour after the first four, so it may have been missed. **Please take it into this playtest:** the next thing the goal asks of him is three outlaws.
