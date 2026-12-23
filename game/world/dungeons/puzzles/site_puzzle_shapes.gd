@@ -102,7 +102,7 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 	var high := float(p.high) * S
 	var at := Vector3.ZERO
 	match String(p.get("shape", p.kind)):
-		"chair": at = Vector3(0.0, 27.0 * S, -0.31)
+		"chair": at = Vector3(6.0 * S, 17.0 * S, 4.0 * S)
 		"face": at = Vector3(0.0, 13.0 * S, 0.08)
 		"peg": at = Vector3(0.0, 21.0 * S, 0.0)
 		"figure": at = Vector3(0.0, 19.0 * S, 0.16)

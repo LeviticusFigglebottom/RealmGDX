@@ -235,6 +235,7 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 			b.box(-6, 10, -6, 6, 26, -5, &"dtimber")
 			b.box(-6, 10, -4, -5, 15, 6, &"dtimber")
 			b.box(5, 10, -4, 6, 15, 6, &"dtimber")
+			b.box(4, 16, 1, 7, 16, 6, &"dplank")               # a board on the arm, for the glass (SitePuzzleShapes)
 			_emblem(b, int(piece.n), Vector3i(0, 20, -4))
 		"face":                                                # a carved face with its mouth open, a wheel under it
 			b.box(-6, 0, -4, 5, 32, -1, &"dcobble")
