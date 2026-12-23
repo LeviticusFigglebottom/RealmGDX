@@ -68,121 +68,121 @@ const STAPLE_ORDER: Array[String] = [
 
 const STAPLE_SPECS := {
 	"grain": {
-		"label": "Upland Barley & Grain",
+		"label": "hamlet.activity_stations.upland_barley_grain",
 		"unit": "bushel",
 		"base_price": 8,
 		"default_stock": 14,
-		"cause_clear": "Full upland threshing barns keep barley steady",
-		"cause_fire": "Scorched granary eaves push winter grain scarce",
+		"cause_clear": "hamlet.activity_stations.full_upland_threshing_barns",
+		"cause_fire": "hamlet.activity_stations.scorched_granary_eaves_push",
 	},
 	"timber": {
-		"label": "Seasoned Pine Timber",
+		"label": "hamlet.activity_stations.seasoned_pine_timber",
 		"unit": "beam",
 		"base_price": 11,
 		"default_stock": 10,
-		"cause_clear": "Ridge woodcutters haul fresh timber down the north lane",
-		"cause_fire": "Post-fire cottage rebuilding drives fierce beam demand",
+		"cause_clear": "hamlet.activity_stations.ridge_woodcutters_haul_fresh",
+		"cause_fire": "hamlet.activity_stations.post_fire_cottage_rebuilding",
 	},
 	"meat": {
-		"label": "Smoked Upland Venison",
+		"label": "hamlet.activity_stations.smoked_upland_venison",
 		"unit": "haunch",
 		"base_price": 14,
 		"default_stock": 7,
-		"cause_clear": "Wolf packs along the pine rim tighten cured meat supply",
-		"cause_fire": "Hunters range farther from the charred grazing paddocks",
+		"cause_clear": "hamlet.activity_stations.wolf_packs_along_the_pine_rim",
+		"cause_fire": "hamlet.activity_stations.hunters_range_farther_from_the",
 	},
 	"wool": {
-		"label": "Raw Hearthfolk Wool",
+		"label": "hamlet.activity_stations.raw_hearthfolk_wool",
 		"unit": "fleece",
 		"base_price": 10,
 		"default_stock": 12,
-		"cause_clear": "Hillside flocks sheared early leave looms well supplied",
-		"cause_fire": "Displaced weavers bid higher for dry unbleached fleeces",
+		"cause_clear": "hamlet.activity_stations.hillside_flocks_sheared_early",
+		"cause_fire": "hamlet.activity_stations.displaced_weavers_bid_higher",
 	},
 	"iron": {
-		"label": "Bog-Smelted Iron Bar",
+		"label": "hamlet.activity_stations.bog_smelted_iron_bar",
 		"unit": "ingot",
 		"base_price": 18,
 		"default_stock": 5,
-		"cause_clear": "Caravan tolls on the mountain pass keep forge iron dear",
-		"cause_fire": "Nails, hinges & roof brackets drain the smithy ingot bin",
+		"cause_clear": "hamlet.activity_stations.caravan_tolls_on_the_mountain",
+		"cause_fire": "hamlet.activity_stations.nails_hinges_roof_brackets",
 	},
 }
 
 const CONTRACT_TEMPLATES: Array[Dictionary] = [
 	{
 		"code": "wolf_bounty",
-		"title": "Timber-Wolf Bounty along the Pine Rim",
+		"title": "hamlet.activity_stations.timber_wolf_bounty_along_the",
 		"kind": "bounty",
 		"reward_silver": 28,
-		"objective": ("Drive back the grey pack stalking " + RealmTravelSignpost.HAMLET_PLACE_NAME + "'s north pasture and bring tallies to the reeve."),
-		"cause": "Sheep losses on the upland verge have raised smoked meat prices.",
+		"objective": ("hamlet.activity_stations.drive_back_the_grey_pack" + RealmTravelSignpost.HAMLET_PLACE_NAME + "hamlet.activity_stations.s_north_pasture_and_bring"),
+		"cause": "hamlet.activity_stations.sheep_losses_on_the_upland",
 	},
 	{
 		"code": "harvest_haul",
-		"title": "Harvest Wagon & Threshing Haul",
+		"title": "hamlet.activity_stations.harvest_wagon_threshing_haul",
 		"kind": "harvest",
 		"reward_silver": 22,
-		"objective": "Escort two grain carts from the lower terrace to the village square barn before dusk.",
-		"cause": "Dry upland weather opens a short window to store barley safely.",
+		"objective": "hamlet.activity_stations.escort_two_grain_carts_from_the",
+		"cause": "hamlet.activity_stations.dry_upland_weather_opens_a",
 	},
 	{
 		"code": "charcoal_escort",
-		"title": "Smithy Charcoal & Iron-Pack Guard",
+		"title": "hamlet.activity_stations.smithy_charcoal_iron_pack_guard",
 		"kind": "escort",
 		"reward_silver": 34,
-		"objective": "Guard the colliers' mule train hauling kiln charcoal and bog-iron bars to the village forge.",
-		"cause": "Low iron stocks keep hinge and horseshoe work queued at the anvil.",
+		"objective": "hamlet.activity_stations.guard_the_colliers_mule_train",
+		"cause": "hamlet.activity_stations.low_iron_stocks_keep_hinge_and",
 	},
 ]
 
 const STATION_DEFS := {
 	"hamlet_notice_board": {
-		"title": "The Notice Board",
-		"short_label": "Notice Board",
-		"prompt_verb": "Read Notices & Contracts",
-		"subtitle": "Harvest tallies, wolf bounties, and one long quarrel about a goose.",
+		"title": "hamlet.activity_stations.the_notice_board",
+		"short_label": "hamlet.activity_stations.notice_board",
+		"prompt_verb": "hamlet.activity_stations.read_notices_contracts",
+		"subtitle": "hamlet.activity_stations.harvest_tallies_wolf_bounties",
 		"preferred_angle_deg": 42.0,
 		"actions": [
-			{"id": "inspect_gossip", "label": "Hear the gossip", "hint": "What the village is saying today"},
-			{"id": "accept_contract", "label": "Take a job", "hint": "Wolves on the rim, hands wanted for the harvest"},
-			{"id": "check_price_causes", "label": "Ask why things cost what they do", "hint": "Somebody always knows"},
+			{"id": "inspect_gossip", "label": "hamlet.activity_stations.hear_the_gossip", "hint": "hamlet.activity_stations.what_the_village_is_saying"},
+			{"id": "accept_contract", "label": "hamlet.activity_stations.take_a_job", "hint": "hamlet.activity_stations.wolves_on_the_rim_hands_wanted"},
+			{"id": "check_price_causes", "label": "hamlet.activity_stations.ask_why_things_cost_what_they", "hint": "hamlet.activity_stations.somebody_always_knows"},
 		],
 	},
 	"hamlet_blacksmith_anvil": {
-		"title": "The Smithy Bench",
-		"short_label": "Smithy Anvil",
-		"prompt_verb": "Hone & Patch Gear",
-		"subtitle": "A wheel, a pot of warm wax, and tools you may borrow if you put them back.",
+		"title": "hamlet.activity_stations.the_smithy_bench",
+		"short_label": "hamlet.activity_stations.smithy_anvil",
+		"prompt_verb": "hamlet.activity_stations.hone_patch_gear",
+		"subtitle": "hamlet.activity_stations.a_wheel_a_pot_of_warm_wax_and",
 		"preferred_angle_deg": 136.0,
 		"actions": [
-			{"id": "hone_sword", "label": "Sharpen your sword", "hint": "It will keep its edge longer"},
-			{"id": "patch_armour", "label": "Mend your armour", "hint": "New rivets, tighter straps"},
-			{"id": "wax_bowstring", "label": "Wax your bowstring", "hint": "Rain will not slacken it for a day"},
+			{"id": "hone_sword", "label": "hamlet.activity_stations.sharpen_your_sword", "hint": "hamlet.activity_stations.it_will_keep_its_edge_longer"},
+			{"id": "patch_armour", "label": "hamlet.activity_stations.mend_your_armour", "hint": "hamlet.activity_stations.new_rivets_tighter_straps"},
+			{"id": "wax_bowstring", "label": "hamlet.activity_stations.wax_your_bowstring", "hint": "hamlet.activity_stations.rain_will_not_slacken_it_for_a"},
 		],
 	},
 	"hamlet_market_stall": {
-		"title": "The Market Stall",
-		"short_label": "Market Stall",
-		"prompt_verb": "Trade Local Staples",
-		"subtitle": "What the village grows, cuts, hunts and shears, chalked up by the day.",
+		"title": "hamlet.activity_stations.the_market_stall",
+		"short_label": "hamlet.activity_stations.market_stall",
+		"prompt_verb": "hamlet.activity_stations.trade_local_staples",
+		"subtitle": "hamlet.activity_stations.what_the_village_grows_cuts",
 		"preferred_angle_deg": -138.0,
 		"actions": [
-			{"id": "buy_staple", "label": "Buy Local Staple", "hint": "One measure, from the stall"},
-			{"id": "sell_staple", "label": "Sell Pack Staple", "hint": "One measure, from your pack"},
-			{"id": "cycle_staple", "label": "Look at the next thing", "hint": "Grain, timber, meat, wool, iron"},
+			{"id": "buy_staple", "label": "hamlet.activity_stations.buy_local_staple", "hint": "hamlet.activity_stations.one_measure_from_the_stall"},
+			{"id": "sell_staple", "label": "hamlet.activity_stations.sell_pack_staple", "hint": "hamlet.activity_stations.one_measure_from_your_pack"},
+			{"id": "cycle_staple", "label": "hamlet.activity_stations.look_at_the_next_thing", "hint": "hamlet.activity_stations.grain_timber_meat_wool_iron"},
 		],
 	},
 	"hamlet_wayfarer_hearth": {
-		"title": "The Hearth and the Hitching Post",
-		"short_label": "Wayfarer Hearth",
-		"prompt_verb": "Simmer Stew & Tend Steed",
-		"subtitle": "A kettle on the coals, a rail for the horses, and a trough that is mostly clean.",
+		"title": "hamlet.activity_stations.the_hearth_and_the_hitching",
+		"short_label": "hamlet.activity_stations.wayfarer_hearth",
+		"prompt_verb": "hamlet.activity_stations.simmer_stew_tend_steed",
+		"subtitle": "hamlet.activity_stations.a_kettle_on_the_coals_a_rail",
 		"preferred_angle_deg": -44.0,
 		"actions": [
-			{"id": "brew_stew", "label": "Cook and eat", "hint": "Something hot, by the brazier"},
-			{"id": "groom_steed", "label": "Brush your horse", "hint": "It will trust you the more for it"},
-			{"id": "water_steed", "label": "Water your horse", "hint": "It has earned it"},
+			{"id": "brew_stew", "label": "hamlet.activity_stations.cook_and_eat", "hint": "hamlet.activity_stations.something_hot_by_the_brazier"},
+			{"id": "groom_steed", "label": "hamlet.activity_stations.brush_your_horse", "hint": "hamlet.activity_stations.it_will_trust_you_the_more_for"},
+			{"id": "water_steed", "label": "hamlet.activity_stations.water_your_horse", "hint": "hamlet.activity_stations.it_has_earned_it"},
 		],
 	},
 }
@@ -301,7 +301,7 @@ func setup_for_hamlet(
 		_notice_feed = demo.get("notice_feed") as NoticeFeed
 		manage_mouse_mode = DisplayServer.get_name() != "headless" and not (demo.has_method(&"is_automated_mode") and bool(demo.call(&"is_automated_mode")))
 	else:
-		settlement_name = String(site.get("name", "Belorgard"))
+		settlement_name = String(site.get("name", ScreenWords.w("hamlet.activity_stations.belorgard")))
 		settlement_serial = int(site.get("settlement_serial", 4))
 		manage_mouse_mode = DisplayServer.get_name() != "headless"
 
@@ -316,8 +316,8 @@ func setup_for_hamlet(
 		AudioServer.set_bus_mute(0, true)
 
 	register_slot(local_slot, {
-		"display_name": "Wayfarer",
-		"mount_name": "Bramble",
+		"display_name": ScreenWords.w("hamlet.activity_stations.wayfarer"),
+		"mount_name": ScreenWords.w("hamlet.activity_stations.bramble"),
 	})
 	# The sound bank joins after the square's hearth is laid: its setup receipt ("Pitched Stone Ring Hearth
 	# (net warmth ..)") is not a caption for the player (P4 ui).
@@ -566,8 +566,8 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 	var was_muted := AudioServer.is_bus_mute(0)
 	var sess_id := SESSION_ID_TAG | _next_session_seq
 	_next_session_seq += 1
-	var dname := String(config.get("display_name", "Wayfarer %d" % sid))
-	var mount_names: Array[String] = ["Bramble", "Rowan", "Alder", "Sorrel", "Hawthorn"]
+	var dname := String(config.get("display_name", ScreenWords.w("hamlet.activity_stations.wayfarer_2", {"sid": sid})))
+	var mount_names: Array[String] = [ScreenWords.w("hamlet.activity_stations.bramble"), ScreenWords.w("hamlet.activity_stations.rowan"), ScreenWords.w("hamlet.activity_stations.alder"), ScreenWords.w("hamlet.activity_stations.sorrel"), ScreenWords.w("hamlet.activity_stations.hawthorn")]
 	var mname := String(config.get("mount_name", mount_names[sid % mount_names.size()]))
 
 	# Register slot in live CampcraftHearthSim with village smithy supplies & ready-lit brazier hearth
@@ -620,7 +620,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		horsemanship_sim.attach_sound_bank(null)
 		horsemanship_sim.register_slot(sid, int(config.get("person_id", 1000 + sid)), {
 			"rider_name": dname,
-			"post_station": "%s Courtyard Post" % settlement_name,
+			"post_station": ScreenWords.w("hamlet.activity_stations.courtyard_post", {"settlement_name": settlement_name}),
 			"starter_breed": "rouncey_allround",
 			"starter_name": mname,
 			"silver_coins": 140,
@@ -637,7 +637,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 	var market_stock: Dictionary = {}
 	var pack_staples: Dictionary = {}
 	for st_id: String in STAPLE_ORDER:
-		var sp: Dictionary = STAPLE_SPECS[st_id]
+		var sp: Dictionary = ScreenWords.said(STAPLE_SPECS[st_id])
 		var stock_n := int(sp["default_stock"])
 		if ignite_year >= 0 and (st_id == "timber" or st_id == "iron" or st_id == "grain"):
 			stock_n = maxi(2, stock_n - 4)
@@ -670,7 +670,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		"actions_taken": 0,
 		"last_station_id": "",
 		"last_action_id": "",
-		"last_action_summary": ("Ready at " + RealmTravelSignpost.HAMLET_PLACE_NAME + " Village Square."),
+		"last_action_summary": (ScreenWords.w("hamlet.activity_stations.ready_at") + RealmTravelSignpost.HAMLET_PLACE_NAME + ScreenWords.w("hamlet.activity_stations.village_square")),
 		"last_cue_id": "",
 		"audio_receipts": [],
 	}
@@ -768,7 +768,7 @@ func build_stations(world: HamletWorld, hamlet: Dictionary, build_visuals: bool 
 	var post_cell := RealmTravelWaypost3D.hamlet_post_cell(sp)
 
 	for st_id: String in STATION_ORDER:
-		var def: Dictionary = STATION_DEFS[st_id]
+		var def: Dictionary = ScreenWords.said(STATION_DEFS[st_id])
 		var pref_rad := deg_to_rad(float(def["preferred_angle_deg"]))
 		var picked := _find_clear_square_spot(
 			world,
@@ -1413,7 +1413,7 @@ func _build_ui() -> void:
 	for sid_k: String in STATION_ORDER:
 		var cbtn := Button.new()
 		cbtn.name = "StationChip_%s" % sid_k
-		cbtn.text = String((STATION_DEFS[sid_k] as Dictionary)["short_label"])
+		cbtn.text = String((ScreenWords.said(STATION_DEFS[sid_k]) as Dictionary)["short_label"])
 		cbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cbtn.focus_mode = Control.FOCUS_NONE
 		cbtn.rotation = 0.0
@@ -1495,7 +1495,7 @@ func _build_ui() -> void:
 	# 3 Real Interactive Action Buttons
 	var actions_hdr := Label.new()
 	actions_hdr.name = "StationActionsHeading"
-	actions_hdr.text = "What you can do here"
+	actions_hdr.text = ScreenWords.w("hamlet.activity_stations.what_you_can_do_here")
 	actions_hdr.theme_type_variation = &"SectionLabel"
 	actions_hdr.rotation = 0.0
 	col.add_child(actions_hdr)
@@ -1542,7 +1542,7 @@ func _build_ui() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseStationButton"
-	_modal_close_btn.text = "Close" + (" [%s]" % _KeyCapKit.action_text(&"menu_back") if _KeyCapKit.action_text(&"menu_back") != "" else "")
+	_modal_close_btn.text = ScreenWords.w("hamlet.activity_stations.close") + (" [%s]" % _KeyCapKit.action_text(&"menu_back") if _KeyCapKit.action_text(&"menu_back") != "" else "")
 	_modal_close_btn.rotation = 0.0
 	_modal_close_btn.pressed.connect(func() -> void: close_modal(true))
 	footer.add_child(_modal_close_btn)
@@ -1748,15 +1748,15 @@ func perform_station_action(
 
 
 func _act_notice_board(sid: int, st: Dictionary, act: String) -> Dictionary:
-	var history_tag := "Year-20 Fire Recovery" if ignite_year >= 0 else "Calm Highland Era"
+	var history_tag := ScreenWords.w("hamlet.activity_stations.year_20_fire_recovery") if ignite_year >= 0 else ScreenWords.w("hamlet.activity_stations.calm_highland_era")
 	match act:
 		"inspect_gossip":
 			var count := int(st["gossip_checked_count"]) + 1
 			st["gossip_checked_count"] = count
 			var rumours := [
-				"%s (%d residents, %d lots · %s): woodcutters report wolf tracks north of the pine rim." % [settlement_name, resident_count, building_count, history_tag],
-				"%s Reeve's Bulletin: upland barley carts reach the green before sundown; smithy seeks iron bars." % settlement_name,
-				"%s Lantern-Watch Note: travellers at the courtyard brazier trade highland news from the pass." % settlement_name,
+				ScreenWords.w("hamlet.activity_stations.residents_lots_woodcutters", {"settlement_name": settlement_name, "resident_count": resident_count, "building_count": building_count, "history_tag": history_tag}),
+				ScreenWords.w("hamlet.activity_stations.reeves_bulletin_upland_barley", {"settlement_name": settlement_name}),
+				ScreenWords.w("hamlet.activity_stations.lantern_watch_note_travellers", {"settlement_name": settlement_name}),
 			]
 			var line := String(rumours[(count - 1) % rumours.size()])
 			st["last_gossip_line"] = line
@@ -1781,7 +1781,7 @@ func _act_notice_board(sid: int, st: Dictionary, act: String) -> Dictionary:
 
 		"accept_contract":
 			var cidx := int(st["next_contract_idx"])
-			var tpl: Dictionary = CONTRACT_TEMPLATES[cidx % CONTRACT_TEMPLATES.size()]
+			var tpl: Dictionary = ScreenWords.said(CONTRACT_TEMPLATES[cidx % CONTRACT_TEMPLATES.size()])
 			st["next_contract_idx"] = cidx + 1
 			var cid := CONTRACT_ID_TAG | _next_contract_seq
 			_next_contract_seq += 1
@@ -1806,7 +1806,7 @@ func _act_notice_board(sid: int, st: Dictionary, act: String) -> Dictionary:
 					"situation_kind": String(tpl["kind"]),
 					"settlement_id": settlement_id,
 					"settlement_name": settlement_name,
-					"giver_name": "%s Notice Board" % settlement_name,
+					"giver_name": ScreenWords.w("hamlet.activity_stations.notice_board_2", {"settlement_name": settlement_name}),
 					"state": "active",
 					"state_token": "open",
 					"clock": {"clock_kind": "standard", "days_remaining": 4, "urgency_tier": "calm", "stage": "active", "urgency": 0.35},
@@ -1815,7 +1815,7 @@ func _act_notice_board(sid: int, st: Dictionary, act: String) -> Dictionary:
 						"objective": String(tpl["objective"]),
 					},
 				}, _current_tick())
-			var summary := "You took on the work: %s. It pays %s when done." % [String(contract["title"]), VoiceWords.money(int(contract["reward_silver"]))]
+			var summary := ScreenWords.w("hamlet.activity_stations.you_took_on_the_work_it_pays", {"title": String(contract["title"]), "reward_silver": VoiceWords.money(int(contract["reward_silver"]))})
 			var audio_rec := _dispatch_verified_audio(sid, "ui_notice_chime", "hamlet_notice_board", summary, false)
 			return {
 				"ok": true,
@@ -1836,11 +1836,7 @@ func _act_notice_board(sid: int, st: Dictionary, act: String) -> Dictionary:
 			for st_id: String in STAPLE_ORDER:
 				var q := compute_staple_quote(sid, st_id)
 				causes.append("%s %s (%s)" % [st_id.capitalize(), VoiceWords.money(int(q["price_silver"])), _demand_word(String(q["demand_tag"]))])
-			var line := "%s Price Causes: %s — %s." % [
-				settlement_name,
-				", ".join(causes),
-				"post-fire reconstruction tightens timber & iron" if ignite_year >= 0 else "wolf rim raids raise meat & pass tolls lift iron",
-			]
+			var line := ScreenWords.w("hamlet.activity_stations.price_causes", {"settlement_name": settlement_name, "join": ", ".join(causes), "ignite_year": ScreenWords.w("hamlet.activity_stations.post_fire_reconstruction") if ignite_year >= 0 else ScreenWords.w("hamlet.activity_stations.wolf_rim_raids_raise_meat_pass")})
 			st["last_price_cause_line"] = line
 			var audio_rec := _dispatch_verified_audio(sid, "page_turn", "hamlet_notice_board", line, false)
 			return {
@@ -1867,9 +1863,7 @@ func _act_blacksmith_anvil(sid: int, st: Dictionary, act: String) -> Dictionary:
 			st["gear_hones"] = int(st["gear_hones"]) + 1
 			var dur_pct := int(hr["durability_after_milli"]) / 1000
 			var sharp_m := int(hr["sharpness_after_milli"])
-			var summary := "Honed sword on whetstone — blade %d%% durability, %d.%02dx edge." % [
-				dur_pct, sharp_m / 1000, (sharp_m % 1000) / 10
-			]
+			var summary := ScreenWords.w("hamlet.activity_stations.honed_sword_on_whetstone_blade", {"dur_pct": dur_pct, "sharp_m": int(sharp_m / 1000), "sharp_m2": "%02d" % [(sharp_m % 1000) / 10]})
 			var audio_rec := _dispatch_verified_audio(sid, "clang_metal", "hamlet_blacksmith_anvil", summary, false)
 			return {
 				"ok": true,
@@ -1891,7 +1885,7 @@ func _act_blacksmith_anvil(sid: int, st: Dictionary, act: String) -> Dictionary:
 			st["armour_patches"] = int(st["armour_patches"]) + 1
 			var arm_pct := int(pr["durability_after_milli"]) / 1000
 			var strap_pct := int(pr["strap_after_milli"]) / 10
-			var summary := "Rivet-patched armour on the anvil — %d%% integrity, %d%% harness straps." % [arm_pct, strap_pct]
+			var summary := ScreenWords.w("hamlet.activity_stations.rivet_patched_armour_on_the", {"arm_pct": arm_pct, "strap_pct": strap_pct})
 			var audio_rec := _dispatch_verified_audio(sid, "clang_metal", "hamlet_blacksmith_anvil", summary, false)
 			return {
 				"ok": true,
@@ -1911,7 +1905,7 @@ func _act_blacksmith_anvil(sid: int, st: Dictionary, act: String) -> Dictionary:
 			if not bool(wr.get("ok", false)):
 				return wr
 			st["bowstring_waxes"] = int(st["bowstring_waxes"]) + 1
-			var summary := "Beeswaxed hemp bowstring at smithy brazier — 0%% rain tension loss for 24h."
+			var summary := ScreenWords.w("hamlet.activity_stations.beeswaxed_hemp_bowstring_at")
 			var audio_rec := _dispatch_verified_audio(sid, "clang_metal", "hamlet_blacksmith_anvil", summary, false)
 			return {
 				"ok": true,
@@ -1934,20 +1928,20 @@ func compute_staple_quote(slot_id: int, staple_id: String) -> Dictionary:
 	var key := staple_id.strip_edges().to_lower()
 	if not STAPLE_SPECS.has(key):
 		key = "grain"
-	var sp: Dictionary = STAPLE_SPECS[key]
+	var sp: Dictionary = ScreenWords.said(STAPLE_SPECS[key])
 	var mstock: Dictionary = st["market_stock"]
 	var stock := int(mstock.get(key, int(sp["default_stock"])))
 	var base_p := int(sp["base_price"])
-	var demand_tag := "Steady"
+	var demand_tag := ScreenWords.w("hamlet.activity_stations.steady")
 	var delta := 0
 	if stock <= 4:
-		demand_tag = "Scarce"
+		demand_tag = "Scarce"  # l10n: ok (ids of a price band)
 		delta = 4
 	elif stock <= 7:
-		demand_tag = "High Demand"
+		demand_tag = "High Demand"  # l10n: ok (ids of a price band)
 		delta = 2
 	elif stock >= 14:
-		demand_tag = "Surplus"
+		demand_tag = "Surplus"  # l10n: ok (ids of a price band)
 		delta = -2
 	var buy_p := maxi(3, base_p + delta)
 	var sell_p := maxi(2, buy_p - 2)
@@ -1989,9 +1983,7 @@ func _act_market_stall(sid: int, st: Dictionary, act: String, params: Dictionary
 			pack[staple_id] = int(pack.get(staple_id, 0)) + 1
 			st["trades_bought"] = int(st["trades_bought"]) + 1
 			var q_after := compute_staple_quote(sid, staple_id)
-			var summary := "You bought %s of %s for %s. Your purse holds %s; %s is %s now." % [
-				_a(String(q["unit"])), String(q["label"]).to_lower(), VoiceWords.money(price), VoiceWords.money(int(st["silver_coins"])), String(q["label"]), _demand_word(String(q_after["demand_tag"]))
-			]
+			var summary := ScreenWords.w("hamlet.activity_stations.you_bought_of_for_your_purse", {"unit": _a(String(q["unit"])), "label": String(q["label"]).to_lower(), "money": VoiceWords.money(price), "silver_coins": VoiceWords.money(int(st["silver_coins"])), "label2": String(q["label"]), "demand_tag": _demand_word(String(q_after["demand_tag"]))})
 			var audio_rec := _dispatch_verified_audio(sid, "ui_coin_clink", "hamlet_market_stall", summary, false)
 			return {
 				"ok": true,
@@ -2021,9 +2013,7 @@ func _act_market_stall(sid: int, st: Dictionary, act: String, params: Dictionary
 			st["silver_coins"] = int(st["silver_coins"]) + sell_p
 			st["trades_sold"] = int(st["trades_sold"]) + 1
 			var q_after := compute_staple_quote(sid, staple_id)
-			var summary := "You sold %s of %s for %s. Your purse holds %s; %s is %s now." % [
-				_a(String(q["unit"])), String(q["label"]).to_lower(), VoiceWords.money(sell_p), VoiceWords.money(int(st["silver_coins"])), String(q["label"]), _demand_word(String(q_after["demand_tag"]))
-			]
+			var summary := ScreenWords.w("hamlet.activity_stations.you_sold_of_for_your_purse", {"unit": _a(String(q["unit"])), "label": String(q["label"]).to_lower(), "money": VoiceWords.money(sell_p), "silver_coins": VoiceWords.money(int(st["silver_coins"])), "label2": String(q["label"]), "demand_tag": _demand_word(String(q_after["demand_tag"]))})
 			var audio_rec := _dispatch_verified_audio(sid, "ui_coin_clink", "hamlet_market_stall", summary, false)
 			return {
 				"ok": true,
@@ -2046,9 +2036,7 @@ func _act_market_stall(sid: int, st: Dictionary, act: String, params: Dictionary
 			st["selected_staple_idx"] = nxt
 			var nkey := STAPLE_ORDER[nxt]
 			var q := compute_staple_quote(sid, nkey)
-			var summary := "The slate shows %s: %s to buy, %s to sell (%s)." % [
-				String(q["label"]).to_lower(), VoiceWords.money(int(q["price_silver"])), VoiceWords.money(int(q["sell_silver"])), _demand_word(String(q["demand_tag"]))
-			]
+			var summary := ScreenWords.w("hamlet.activity_stations.the_slate_shows_to_buy_to_sell", {"label": String(q["label"]).to_lower(), "price_silver": VoiceWords.money(int(q["price_silver"])), "sell_silver": VoiceWords.money(int(q["sell_silver"])), "demand_tag": _demand_word(String(q["demand_tag"]))})
 			var audio_rec := _dispatch_verified_audio(sid, "page_turn", "hamlet_market_stall", summary, false)
 			return {
 				"ok": true,
@@ -2082,11 +2070,7 @@ func _act_wayfarer_hearth(sid: int, st: Dictionary, act: String) -> Dictionary:
 			var eat_res := campcraft_sim.eat_meal(sid, int(meal["meal_id"]))
 			st["stews_brewed"] = int(st["stews_brewed"]) + 1
 			var buffs: Dictionary = eat_res.get("buffs", {}) as Dictionary
-			var summary := "You cooked and ate %s (%s). It warms you through, and gives you %d%% more wind." % [
-				String(meal["label"]).to_lower(),
-				String(meal["quality"]).replace("_", " ").to_lower(),
-				int(buffs.get("stamina_buff_milli", 0)) / 10,
-			]
+			var summary := ScreenWords.w("hamlet.activity_stations.you_cooked_and_ate_it_warms_you", {"label": String(meal["label"]).to_lower(), "quality": String(meal["quality"]).replace("_", " ").to_lower(), "stamina_buff_milli": int(int(buffs.get("stamina_buff_milli", 0)) / 10)})
 			var audio_rec := _dispatch_verified_audio(sid, "fire_hearth", "hamlet_wayfarer_hearth", summary, false)
 			return {
 				"ok": true,
@@ -2106,12 +2090,7 @@ func _act_wayfarer_hearth(sid: int, st: Dictionary, act: String) -> Dictionary:
 				return gr
 			st["steed_grooms"] = int(st["steed_grooms"]) + 1
 			var m := horsemanship_sim.get_mount_state(sid)
-			var summary := "Groomed %s at the hitching rail — bond %d%% (%s), coat sheen %d%%." % [
-				String(m.get("name", "Steed")),
-				int(gr["bond_after_milli"]) / 10,
-				String(gr["bond_tier"]).replace("_", " ").capitalize(),
-				int(gr["coat_sheen_milli"]) / 10,
-			]
+			var summary := ScreenWords.w("hamlet.activity_stations.groomed_at_the_hitching_rail", {"name": String(m.get("name", ScreenWords.w("hamlet.activity_stations.steed"))), "bond_after_milli": int(int(gr["bond_after_milli"]) / 10), "bond_tier": String(gr["bond_tier"]).replace("_", " ").capitalize(), "coat_sheen_milli": int(int(gr["coat_sheen_milli"]) / 10)})
 			var audio_rec := _dispatch_verified_audio(sid, "innkeeper_polish", "hamlet_wayfarer_hearth", summary, false)
 			return {
 				"ok": true,
@@ -2132,12 +2111,7 @@ func _act_wayfarer_hearth(sid: int, st: Dictionary, act: String) -> Dictionary:
 				return wr
 			st["steed_waters"] = int(st["steed_waters"]) + 1
 			var m := horsemanship_sim.get_mount_state(sid)
-			var summary := "Watered %s at the stone trough — lather %d%% -> %d%%, stamina %d%%." % [
-				String(m.get("name", "Steed")),
-				int(wr["lather_before_milli"]) / 10,
-				int(wr["lather_after_milli"]) / 10,
-				(int(wr["stamina_after_milli"]) * 100) / maxi(1, int(m.get("stamina_max_milli", 1000))),
-			]
+			var summary := ScreenWords.w("hamlet.activity_stations.watered_at_the_stone_trough", {"name": String(m.get("name", ScreenWords.w("hamlet.activity_stations.steed"))), "lather_before_milli": int(int(wr["lather_before_milli"]) / 10), "lather_after_milli": int(int(wr["lather_after_milli"]) / 10), "stamina_max_milli": int((int(wr["stamina_after_milli"]) * 100) / maxi(1, int(m.get("stamina_max_milli", 1000))))})
 			var audio_rec := _dispatch_verified_audio(sid, "water_lap", "hamlet_wayfarer_hearth", summary, false)
 			return {
 				"ok": true,
@@ -2162,7 +2136,7 @@ func _act_wayfarer_hearth(sid: int, st: Dictionary, act: String) -> Dictionary:
 func _refresh_modal() -> void:
 	if _modal_panel == null or not is_instance_valid(_modal_panel) or _active_station_id == "":
 		return
-	var def: Dictionary = STATION_DEFS[_active_station_id]
+	var def: Dictionary = ScreenWords.said(STATION_DEFS[_active_station_id])
 	var st := _ensure_slot(_active_slot_id)
 	var cs := campcraft_sim.get_slot_state(_active_slot_id) if campcraft_sim != null else {}
 	var m := horsemanship_sim.get_mount_state(_active_slot_id) if horsemanship_sim != null else {}
@@ -2178,15 +2152,15 @@ func _refresh_modal() -> void:
 	match _active_station_id:
 		"hamlet_notice_board":
 			var contracts: Array = st["contracts_accepted"]
-			var latest_c := "none yet"
+			var latest_c := ScreenWords.w("hamlet.activity_stations.none_yet")
 			if not contracts.is_empty():
 				var last_c: Dictionary = contracts[contracts.size() - 1]
 				latest_c = "%s (%s, %s)" % [String(last_c["title"]), VoiceWords.money(int(last_c["reward_silver"])), String(last_c["status"]).replace("_", " ").to_lower()]
 			var gossip_s := String(st["last_gossip_line"])
 			if gossip_s == "":
-				gossip_s = "%s has %d people under %d roofs." % [settlement_name, resident_count, building_count]
-			_modal_telemetry_title.text = "News and work on the board (%s taken)" % VoiceWords.count(contracts.size(), "job")
-			_modal_telemetry_body.text = "Gossip: %s\nYour job: %s" % [gossip_s, latest_c]
+				gossip_s = ScreenWords.w("hamlet.activity_stations.has_people_under_roofs", {"settlement_name": settlement_name, "resident_count": resident_count, "building_count": building_count})
+			_modal_telemetry_title.text = ScreenWords.w("hamlet.activity_stations.news_and_work_on_the_board", {"count": VoiceWords.count(contracts.size(), "job")})
+			_modal_telemetry_body.text = ScreenWords.w("hamlet.activity_stations.gossip_your_job", {"gossip_s": gossip_s, "latest_c": latest_c})
 			var cause_s := String(st["last_price_cause_line"])
 			_modal_slate_label.text = cause_s if cause_s != "" else ""
 
@@ -2194,19 +2168,18 @@ func _refresh_modal() -> void:
 			var gear: Dictionary = cs.get("gear", {}) as Dictionary
 			var sup: Dictionary = cs.get("supplies", {}) as Dictionary
 			var sharp_m := int(gear.get("blade_sharpness_milli", 920))
-			var wax_s := "waxed against the rain" if bool(gear.get("bowstring_waxed", false)) else "dry, and the rain will slacken it"
+			var wax_s := ScreenWords.w("hamlet.activity_stations.waxed_against_the_rain") if bool(gear.get("bowstring_waxed", false)) else ScreenWords.w("hamlet.activity_stations.dry_and_the_rain_will_slacken")
 			_modal_telemetry_title.text = ScreenWords.w("screen.hamlet.gear_bench")
-			_modal_telemetry_body.text = (
-				"Your sword: %d%% sound, edge %d.%02d\n"
-				+ "Your armour: %d%% sound, straps %d%%\n"
-				+ "Bowstring: %s"
-			) % [
+			_modal_telemetry_body.text = ScreenWords.put(
+				ScreenWords.w("hamlet.activity_stations.your_sword_d_sound_edge_d_02d")
+				+ ScreenWords.w("hamlet.activity_stations.your_armour_d_sound_straps_d")
+				+ ScreenWords.w("hamlet.activity_stations.bowstring_s"), [
 				int(gear.get("blade_durability_milli", 62000)) / 1000,
-				sharp_m / 1000, (sharp_m % 1000) / 10,
+				sharp_m / 1000, "%02d" % [(sharp_m % 1000) / 10],
 				int(gear.get("armour_durability_milli", 58000)) / 1000,
 				int(gear.get("armour_strap_integrity_milli", 600)) / 10,
 				wax_s,
-			]
+			])
 			_modal_slate_label.text = ScreenWords.w("screen.hamlet.gear_stock", {
 				"whetstones": int(sup.get("whetstone_uses", 0)),
 				"rivets": int(sup.get("rivet_kits", 0)),
@@ -2217,13 +2190,12 @@ func _refresh_modal() -> void:
 			var sel_idx := int(st["selected_staple_idx"]) % STAPLE_ORDER.size()
 			var active_s := STAPLE_ORDER[sel_idx]
 			var q := compute_staple_quote(_active_slot_id, active_s)
-			_modal_telemetry_title.text = "The price slate: %s (%s)" % [String(q["label"]), _demand_word(String(q["demand_tag"]))]
-			_modal_telemetry_body.text = (
-				"To buy: %s\nTo sell: %s\nOn the stall: %d\nIn your pack: %d\n"
-				+ "Why: %s."
-			) % [
+			_modal_telemetry_title.text = ScreenWords.w("hamlet.activity_stations.the_price_slate", {"label": String(q["label"]), "demand_tag": _demand_word(String(q["demand_tag"]))})
+			_modal_telemetry_body.text = ScreenWords.put(
+				ScreenWords.w("hamlet.activity_stations.to_buy_s_to_sell_s_on_the_stall")
+				+ ScreenWords.w("hamlet.activity_stations.why_s"), [
 				VoiceWords.money(int(q["price_silver"])), VoiceWords.money(int(q["sell_silver"])), int(q["stock"]), int(q["owned"]), String(q["cause"])
-			]
+			])
 			var slate_parts: Array[String] = []
 			for sk: String in STAPLE_ORDER:
 				var sq := compute_staple_quote(_active_slot_id, sk)
@@ -2236,29 +2208,23 @@ func _refresh_modal() -> void:
 			var buffs: Dictionary = cs.get("buffs", {}) as Dictionary
 			var meal_lbl := String(buffs.get("active_meal_recipe", "")).replace("_", " ").capitalize()
 			if meal_lbl == "":
-				meal_lbl = "None yet"
+				meal_lbl = ScreenWords.w("hamlet.activity_stations.none_yet_2")
 			var st_pct := (int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1000)))
-			_modal_telemetry_title.text = "The courtyard hearth and the hitching post"
-			_modal_telemetry_body.text = (
-				"The brazier: %s (%s)\nYou ate: %s, %d%% more wind\n"
-				+ "%s: trusts you %d%% (%s), %d%% fresh, lathered %d%%"
-			) % [
+			_modal_telemetry_title.text = ScreenWords.w("hamlet.activity_stations.the_courtyard_hearth_and_the")
+			_modal_telemetry_body.text = ScreenWords.put(
+				ScreenWords.w("hamlet.activity_stations.the_brazier_s_s_you_ate_s_d")
+				+ ScreenWords.w("hamlet.activity_stations.s_trusts_you_d_s_d_fresh"), [
 				_warmth_word(int(th.get("net_camp_temp_milli_c", 18000))),
 				String(th.get("exposure_status", "cosy")).replace("_", " ").replace("cozy", "cosy").to_lower(),
 				meal_lbl,
 				int(buffs.get("stamina_buff_milli", 0)) / 10,
-				String(m.get("name", "Bramble")),
+				String(m.get("name", ScreenWords.w("hamlet.activity_stations.bramble"))),
 				int(m.get("bond_milli", 0)) / 10,
 				String(m.get("bond_tier", "steadied")).replace("_", " ").capitalize(),
 				st_pct,
 				int(m.get("lather_milli", 0)) / 10,
-			]
-			_modal_slate_label.text = "Coat: %d%% · Stews: %d · Brushings: %d · Waterings: %d" % [
-				int(m.get("coat_sheen_milli", 650)) / 10,
-				int(st["stews_brewed"]),
-				int(st["steed_grooms"]),
-				int(st["steed_waters"]),
-			]
+			])
+			_modal_slate_label.text = ScreenWords.w("hamlet.activity_stations.coat_stews_brushings_waterings", {"coat_sheen_milli": int(int(m.get("coat_sheen_milli", 650)) / 10), "stews_brewed": int(st["stews_brewed"]), "steed_grooms": int(st["steed_grooms"]), "steed_waters": int(st["steed_waters"])})
 
 	var last_sum := String(st.get("last_action_summary", ""))
 	_modal_feedback_label.text = last_sum
@@ -2272,12 +2238,12 @@ func _refresh_modal() -> void:
 			var active_sk := STAPLE_ORDER[int(st["selected_staple_idx"]) % STAPLE_ORDER.size()]
 			var qm := compute_staple_quote(_active_slot_id, active_sk)
 			if i == 0:
-				btn_label = "Buy %s of %s (%s)" % [_a(String(qm["unit"])), String(qm["label"]).to_lower(), VoiceWords.money(int(qm["price_silver"]))]
+				btn_label = ScreenWords.w("hamlet.activity_stations.buy_of", {"unit": _a(String(qm["unit"])), "label": String(qm["label"]).to_lower(), "price_silver": VoiceWords.money(int(qm["price_silver"]))})
 			elif i == 1:
-				btn_label = "Sell %s of %s (%s)" % [_a(String(qm["unit"])), String(qm["label"]).to_lower(), VoiceWords.money(int(qm["sell_silver"]))]
+				btn_label = ScreenWords.w("hamlet.activity_stations.sell_of", {"unit": _a(String(qm["unit"])), "label": String(qm["label"]).to_lower(), "sell_silver": VoiceWords.money(int(qm["sell_silver"]))})
 		_modal_action_buttons[i].text = "%s  ·  %s" % [btn_label, String(ad["hint"])]
 
-	InputPrompt.live(_modal_footer_label, "Actions taken: %d · [@menu_back] Close" % int(st["actions_taken"]))
+	InputPrompt.live(_modal_footer_label, ScreenWords.w("hamlet.activity_stations.actions_taken_close", {"actions_taken": int(st["actions_taken"])}))
 	if ModalCard.active():
 		var choices: Array = []
 		for i in mini(3, acts.size()):
@@ -2285,7 +2251,7 @@ func _refresh_modal() -> void:
 				"enabled": not _modal_action_buttons[i].disabled})
 		var facts := ModalCard.facts_of(_modal_telemetry_body.text)
 		facts.append_array(ModalCard.facts_of("\n".join(_modal_slate_label.text.split(" · ", false))) if _modal_slate_label.text.count(": ") > 1 else ModalCard.facts_of(_modal_slate_label.text))
-		ModalCard.present(_modal_layer, _modal_panel, {"title": String(def["title"]), "subtitle": "%s, %s" % [settlement_name, "the village square"], "body": String(def["subtitle"]),
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(def["title"]), "subtitle": "%s, %s" % [settlement_name, ScreenWords.w("hamlet.activity_stations.the_village_square")], "body": String(def["subtitle"]),
 			"facts": facts, "notice": {"title": "", "text": last_sum} if last_sum != "" and int(st["actions_taken"]) > 0 else {}, "choices": choices},
 			func(id: String) -> void: _on_action_button_pressed(int(id)), func() -> void: close_modal(true))
 
@@ -2298,13 +2264,7 @@ func hud_status_summary(slot_id: int = -1) -> String:
 	var blade_pct := int((cs.get("gear", {}) as Dictionary).get("blade_durability_milli", 62000)) / 1000
 	var m := horsemanship_sim.get_mount_state(sid) if horsemanship_sim != null else {}
 	var bond_pct := int(m.get("bond_milli", 380)) / 10
-	return "Stations: %d | Purse: %s | Contracts: %d | Blade: %d%% | Steed: %d%%" % [
-		_stations.size(),
-		VoiceWords.money(int(st["silver_coins"])),
-		contracts_n,
-		blade_pct,
-		bond_pct,
-	]
+	return ScreenWords.w("hamlet.activity_stations.stations_purse_contracts_blade", {"stations": _stations.size(), "silver_coins": VoiceWords.money(int(st["silver_coins"])), "contracts_n": int(contracts_n), "blade_pct": blade_pct, "bond_pct": bond_pct})
 
 
 func _current_tick() -> int:
@@ -2470,4 +2430,4 @@ static func _a(noun: String) -> String:
 
 ## The stall's demand tag in words: "scarce", "in demand", "plentiful", "steady".
 static func _demand_word(tag: String) -> String:
-	return {"Scarce": "scarce", "High Demand": "in demand", "Surplus": "plentiful"}.get(tag, "steady")
+	return {"Scarce": "scarce", "High Demand": ScreenWords.w("hamlet.activity_stations.in_demand"), "Surplus": "plentiful"}.get(tag, "steady")

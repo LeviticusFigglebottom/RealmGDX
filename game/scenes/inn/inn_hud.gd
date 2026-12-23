@@ -12,6 +12,7 @@ extends CanvasLayer
 ## The onboarding card is the WorldHudOrchestrator's and sits in its own region above the vitals.
 ## The dialogue panel is its own CanvasLayer (game/dialogue/ui). Reads state; never writes it.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
@@ -293,7 +294,7 @@ func set_arrival_horizon(prompt_data: Dictionary) -> void:
 	if _horizon_panel == null:
 		return
 	var show_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
-	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", "Dusk at the Sunken Flagon")))
+	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", ScreenWords.w("inn.hud.dusk_at_the_sunken_flagon"))))
 	_horizon_title.text = String(_horizon_data.get("title", ""))
 	_horizon_body.text = String(_horizon_data.get("text", ""))
 	var sig := String(_horizon_data.get("eyebrow", "")) + "|" + _horizon_title.text
@@ -742,7 +743,7 @@ func update_from(a: RigActor, delta: float) -> void:
 	_spell_panel.modulate.a = move_toward(_spell_panel.modulate.a, 1.0 if _magic_s > 0.0 else 0.0, 3.0 * delta)
 	var st = b.store
 	var t: int = st.tick
-	_clock.text = "%s  %02d:%02d\nthe Sunken Flagon" % [_upper_first(String(scene.call(&"realm_date"))) if scene.has_method(&"realm_date") else "Day %d" % st.day_of(t), st.hour_of(t), t % 60]
+	_clock.text = ScreenWords.w("inn.hud.the_sunken_flagon", {"upper_first": _upper_first(String(scene.call(&"realm_date"))) if scene.has_method(&"realm_date") else ScreenWords.w("inn.hud.day", {"st": int(st.day_of(t))}), "st": "%02d" % [st.hour_of(t)], "t": "%02d" % [t % 60]})
 
 	var it: Dictionary = scene.interaction()
 	var side := PromptSide.of(get_viewport().get_camera_3d() if get_viewport() != null else null, it.get("at"), prompt_side)
@@ -754,33 +755,33 @@ func update_from(a: RigActor, delta: float) -> void:
 	match String(it.get("kind", "")):
 		"npc":
 			# Lead's ruling (round seven): the pickpocket's prompt shows only to someone sneaking (crouched).
-			pairs = [[&"interact", "Talk to %s" % nm]]
+			pairs = [[&"interact", ScreenWords.w("inn.hud.talk_to", {"nm": nm})]]
 			if a.crouched:
-				pairs.append([&"steal", "Lift %s's purse" % nm])
+				pairs.append([&"steal", ScreenWords.w("inn.hud.lift_s_purse", {"nm": nm})])
 		"door":
 			if bool(it.get("locked", false)) and not bool(it.get("open", false)):
-				pairs = [[&"interact", "Try the door (locked)"]]
+				pairs = [[&"interact", ScreenWords.w("inn.hud.try_the_door_locked")]]
 			else:
-				pairs = [[&"interact", "Close the door" if bool(it.get("open", false)) else "Open the door"]]
+				pairs = [[&"interact", ScreenWords.w("inn.hud.close_the_door") if bool(it.get("open", false)) else ScreenWords.w("inn.hud.open_the_door")]]
 		"strongbox":
-			pairs = [[&"steal", "Take the takings from %s" % nm]]
+			pairs = [[&"steal", ScreenWords.w("inn.hud.take_the_takings_from", {"nm": nm})]]
 		"hearth":
-			pairs = [[&"interact", "Warm your hands at %s" % nm]]
+			pairs = [[&"interact", ScreenWords.w("inn.hud.warm_your_hands_at", {"nm": nm})]]
 		"well":
-			pairs = [[&"interact", "Draw water from %s" % nm]]
+			pairs = [[&"interact", ScreenWords.w("inn.hud.draw_water_from", {"nm": nm})]]
 		"thatch":
-			pairs = [[&"interact", "Look at %s" % nm]]
+			pairs = [[&"interact", ScreenWords.w("inn.hud.look_at", {"nm": nm})]]
 		"inn_activity", "inn_tales_gear":
 			var verb := String(it.get("verb", it.get("prompt_label", nm)))
 			pairs = [[&"interact", verb]]
 		"flagon_exit":
-			pairs = [[&"interact", "Step back out into %s" % (nm if nm != "" else "the night")]]
+			pairs = [[&"interact", ScreenWords.w("inn.hud.step_back_out_into", {"nm": (nm if nm != "" else ScreenWords.w("inn.hud.the_night"))})]]
 	if not _stepped:                     # the room first: nobody's purse is offered to a hero who has only just come in
 		_stepped = a.global_position.distance_to(b.spawn_at) > 0.4 or _time > STILL_S
 		if offers_nothing(it):
 			pairs = []
 	if a.is_down():
-		pairs = [[&"", "You are down."]]
+		pairs = [[&"", ScreenWords.w("inn.hud.you_are_down")]]
 	# World prompts, reticle, story card, help and notice toasts are for the world: never while paused or in a modal.
 	var sup := _prompts_suppressed()
 	if notice_bar != null:

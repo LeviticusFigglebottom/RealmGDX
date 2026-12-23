@@ -1,0 +1,193 @@
+extends SceneTree
+## A79 / L-292: the screens a player opens, read in the pseudo tongue. UiStrings.pseudo_localize_enabled accents every
+## word that comes out of a string table, so what still stands in plain English was written in code, or is a name or a
+## line of a data file (which another tongue would ship as its own file).
+##
+##   PS1  Title, New Journey (both pages and Advanced), Load, Credits, Settings (every tab)
+##   PS2  in the valley: the HUD, the pause menu, every hub page, the Chronicle Book, one talk
+##        Per screen: at most the plain lines tests/l10n/pseudo_leaks.json allows it (the count may only fall; a
+##        screen that does better must lower its number), and at least one accented line. Each line left is printed.
+##   PS3  planted faults: a label written in code is named; one out of the table is not
+## Headless: godot --headless --path game --script res://tests/l10n/test_l10n_pseudo_screens.gd   (exit = failures)
+## `-- --write` writes the counts found, never above those that stand.
+
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const LeakAudit := preload("res://polish/l10n_leak_audit.gd")
+const MainMenuT := preload("res://scenes/menu/main_menu.gd")
+const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
+const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
+const ALLOWED := "res://tests/l10n/pseudo_leaks.json"
+
+var _passed := 0
+var _failed := 0
+var _audit: LeakAudit = null
+var _allowed: Dictionary = {}
+var _counts: Dictionary = {}
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(cond: bool, msg: String) -> void:
+	if cond:
+		_passed += 1
+	else:
+		_failed += 1
+	print("  %s: %s" % ["PASS" if cond else "FAIL", msg])
+
+
+func _settle(n := 4) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+func _screen(tag: String, page: Node) -> void:
+	await _settle(3)
+	if page == null:
+		_ok(false, "%s is open" % tag)
+		return
+	var plain := _audit.plain_texts(page, tag)
+	var said := 0
+	for row: Array in _audit.shown_texts(page):
+		said += 1 if String(row[1]).contains("[!!") else 0
+	for r: Dictionary in plain:
+		print("    plain  %s | %s" % [r["where"], r["text"]])
+	_counts[tag] = plain.size()
+	var most := int(_allowed.get(tag, 0))
+	_ok(said > 0 and plain.size() <= most, "%s: %d lines out of the tables, %d plain (allowed %d)" % [tag, said, plain.size(), most])
+	if plain.size() < most:
+		_ok(false, "%s does better than its number: lower it to %d in %s" % [tag, plain.size(), ALLOWED])
+
+
+func _run() -> void:
+	print("=== test_l10n_pseudo_screens ===")
+	root.size = Vector2i(1600, 900)
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(ALLOWED))
+	_allowed = (doc as Dictionary).get("plain_lines", {}) if doc is Dictionary else {}
+	var words := UiPanelModel.shared_strings()
+	words.set_pseudo_localize(true)
+	_audit = LeakAudit.new(words)
+	await _planted()
+	var tmp := OS.get_user_data_dir().path_join("l10n_pseudo")
+	DirAccess.make_dir_recursive_absolute(tmp.path_join("saves"))
+	DirAccess.make_dir_recursive_absolute(tmp.path_join("prefs"))
+	await _title_side(tmp)
+	await _in_world(tmp)
+	words.set_pseudo_localize(false)
+	if "--write" in OS.get_cmdline_user_args():
+		for k: String in _counts:
+			_counts[k] = mini(int(_counts[k]), int(_allowed.get(k, 9999)))
+		var f := FileAccess.open(ALLOWED, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"format": "realm-l10n-pseudo-leaks/1",
+			"doc": "Plain English lines each screen still shows in the pseudo tongue (test_l10n_pseudo_screens): names, lines of data files, and words still in code. A number may only fall.",
+			"plain_lines": _counts}, " ") + "\n")
+		f.close()
+	print("L10N_PSEUDO_SCREENS_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
+	quit(_failed)
+
+
+func _planted() -> void:
+	var box := VBoxContainer.new()
+	root.add_child(box)
+	var a := Label.new()
+	a.text = ScreenWords.w("screen.common.player_seat", {"n": 1})
+	box.add_child(a)
+	_ok(_audit.plain_texts(box, "plant").is_empty(), "PS3 a line out of the table is not named (%s)" % a.text)
+	var b := Label.new()
+	b.text = "The door is barred"
+	box.add_child(b)
+	var got := _audit.plain_texts(box, "plant")
+	_ok(got.size() == 1 and String(got[0]["text"]) == b.text, "PS3 planted: a line written in code is named (%s)" % str(got))
+	box.queue_free()
+	var rows: Array = ScreenWords.said([{"id": "low road", "word": "menu.back", "n": 3}])
+	_ok(ScreenWords.put("{a} of {b}, {a}", [1, "x"]) == "1 of x, 1" and ScreenWords.put("%d left", [2]) == "2 left"
+		and String(rows[0]["word"]).contains("[!!") and String(rows[0]["id"]) == "low road" and int(rows[0]["n"]) == 3,
+		"PS3 a table is said word by word and its ids are left alone; what is set in late lands in its place (%s)" % str(rows))
+	await _settle(1)
+
+
+func _title_side(tmp: String) -> void:
+	var menu: MainMenu = MainMenuT.new()
+	menu.saves_root = tmp.path_join("saves")
+	menu.prefs_dir = tmp.path_join("prefs")
+	root.add_child(menu)
+	await _settle()
+	menu.set_locale("pseudo")
+	menu.show_screen("title")
+	await _screen("title", menu.get("_title_view") as Control)
+	menu.start_new_game_flow(1)
+	await _settle()
+	var ng := menu.get("_new_game_view") as Control
+	await _screen("new journey, your realm", ng)
+	menu.set_advanced_world_rules_open(true)
+	await _screen("new journey, advanced", menu.get("_advanced_view") as Control)
+	menu.set_advanced_world_rules_open(false)
+	menu.set_wizard_step(menu.STEP_ORIGIN)
+	await _screen("new journey, where you begin", ng)
+	for row: Array in [["load_game", "_load_view", "load journey"], ["credits", "_credits_view", "credits"]]:
+		menu.show_screen(String(row[0]))
+		await _screen(String(row[2]), menu.get(String(row[1])) as Control)
+	menu.show_screen("settings")
+	await _settle()
+	var sw := menu.settings_window()
+	for tab: String in (sw.call(&"tab_ids") as PackedStringArray):
+		sw.call(&"select_tab", tab)
+		await _screen("settings, %s" % tab, sw)
+	menu.queue_free()
+	await _settle()
+
+
+func _in_world(tmp: String) -> void:
+	var lv: LivingValley = (ResourceLoader.load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
+	lv.valley_seed = 42
+	lv.autosave_root = tmp
+	lv.prefs_dir = tmp
+	lv.enable_autosave = false
+	root.add_child(lv)
+	await _settle(8)
+	await _screen("valley, hud", lv.hud)
+	lv.pause_menu.call(&"open")
+	await _screen("valley, pause menu", lv.pause_menu)
+	lv.pause_menu.call(&"close")
+	await _settle(2)
+	var host := lv.hud_orchestrator.screens_host
+	for sid: StringName in host.get_tab_order():
+		host.open_screen(sid)
+		await _settle(2)
+		if host.is_open() and host.active_screen_id() == sid:
+			await _screen("hub, %s" % sid, host.active_screen())
+	host.close()
+	await _settle(2)
+	await _talk(lv)
+	lv.prepare_for_teardown()
+	root.remove_child(lv)
+	lv.free()
+	await _settle(3)
+	_PropMats.clear_cache()
+	WeaponMeshFactory.clear_cache()
+	AiData.clear_cache()
+	await _settle(2)
+
+
+func _talk(lv: LivingValley) -> void:
+	var talk := ValleyTalk.of(lv)
+	var me := lv.player_actor.global_position
+	var cands: Array = talk.call(&"_candidates")
+	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return me.distance_to(a.pos) < me.distance_to(b.pos))
+	for c: Dictionary in cands.slice(0, 8):
+		var at: Vector3 = c.pos
+		var p := at + Vector3(0.0, 0.1, 1.2)
+		lv.player_actor.global_position = p
+		lv.player_actor.face_yaw = ResidentTalk.yaw_toward(p, at)
+		await _settle(6)
+		if String(lv.interact_target().get("kind", "")) != "talk":
+			continue
+		lv.action_context_interact()
+		await _settle(4)
+		if talk.is_open():
+			await _screen("talk", talk.panel.get(&"_root") as Control)
+			return
+	_ok(false, "a talk opens (%d people about)" % cands.size())

@@ -10,11 +10,12 @@ extends Node
 ##
 ## Created once per host (`of`); it follows the host's `world`, so a rebuilt or reloaded world needs no new wiring.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
 const NODE_NAME := "ArrivalCard"
 const SHOW_AFTER_S := 0.4
-const TITLE := "The Way Ahead"
-const LINE := "The country there is still being laid down. You will be set on your feet as soon as the ground is firm."
+const TITLE := "arrival.the_way_ahead"
+const LINE := "arrival.the_country_there_is_still"
 
 
 ## The timing, apart from any node: body id -> when its hold began (seconds). Pure, for headless tests.
@@ -137,7 +138,7 @@ func update(t: float) -> void:
 		var orch: Variant = host.get(&"hud_orchestrator") if host != null else null
 		if orch is Object and is_instance_valid(orch) and (orch as Object).get(&"text_scale") is float:
 			veil.call(&"set_text_scale", (orch as Object).get(&"text_scale"))
-		veil.call(&"raise", TITLE, LINE, _place)
+		veil.call(&"raise", ScreenWords.w(TITLE), ScreenWords.w(LINE), _place)
 	elif not clock.showing(t) and up:
 		veil.call(&"lower", 0)
 
@@ -155,4 +156,4 @@ func _place_name(at: Vector3) -> String:
 		return ""
 	var hs: Array = ((s as Object).get(&"valley_map") as Object).get(&"hamlets")
 	var i := int(_world.call(&"hamlet_index_at", at))
-	return "Near %s" % String((hs[i] as Dictionary).get("name", "")) if i >= 0 and i < hs.size() else ""
+	return ScreenWords.w("arrival.near", {"name": String((hs[i] as Dictionary).get("name", ""))}) if i >= 0 and i < hs.size() else ""

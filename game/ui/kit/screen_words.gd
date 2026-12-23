@@ -17,3 +17,45 @@ static func wp(key: String, count: int, params: Dictionary = {}) -> String:
 ## "Player 1" for slot 0: the seat a player sees, counted from one.
 static func seat(slot: int) -> String:
 	return w("screen.common.player_seat", {"n": maxi(0, slot) + 1})
+
+
+## Sets `args` into words already looked up, in their order: the first at {a}, the second at {b} ... For lines whose
+## words are chosen in one place and filled in another. A theme's or a file's own line may still say %s / %d.
+static func put(words: String, args: Array) -> String:
+	if not words.contains("{a}"):
+		return words % args if words.contains("%") else words
+	var params := {}
+	for i in args.size():
+		params[String.chr(97 + i)] = args[i]
+	return UiStrings.format_template(words, params)
+
+
+## A table of a screen (rows and dictionaries that hold keys of the string table beside ids and numbers) with every key
+## said in words: a copy, of the same shape and types. Anything that is no key stays as it is.
+static func said(table: Variant) -> Variant:
+	if table is String:
+		return w(table) if (table as String).contains(".") and UiPanelModel.shared_strings().has_key(table) else table
+	if table is Array:
+		var rows: Array = (table as Array).duplicate()
+		for i in rows.size():
+			rows[i] = said(rows[i])
+		return rows
+	if table is PackedStringArray:
+		var row := PackedStringArray()
+		for s: String in table:
+			row.append(said(s))
+		return row
+	if table is Dictionary:
+		var out: Dictionary = (table as Dictionary).duplicate()
+		for k: Variant in table:
+			out[k] = said((table as Dictionary)[k])
+		return out
+	return table
+
+
+## The words of a list of ids: the key `<prefix>.<id in lower case, spaces as _>` of each.
+static func choices(prefix: String, ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in ids:
+		out.append(w("%s.%s" % [prefix, String(id).to_lower().replace(" ", "_")]))
+	return out

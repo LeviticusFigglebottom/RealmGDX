@@ -16,6 +16,7 @@ extends RefCounted
 ##            health for the rest of the session (WOUND_MAX_HP).
 ## Bounded: at most half the purse, at most 10 hours, never death (permadeath is the ironman rule, not this).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DefeatRulesT := preload("res://combat/defeat_rules.gd")
 
 const WAKE := {
@@ -30,18 +31,18 @@ const WOUND_MAX_HP := {&"minor": 0.9, &"moderate": 0.8, &"major": 0.7, &"maimed"
 ## Cloud X (QA audit 1 round 2 #2): the words say where he wakes (LivingValley._wake_clear_of_foes): never among the
 ## foes that downed him. Rescued or patched up: brought to safety; otherwise left clear of the fight.
 const WAKE_TEXT := {
-	&"rescued": "Someone found you, carried you to safety and tended your hurts. Hours have passed.",
-	&"robbed": "You come to with a lighter purse, dumped well clear of the fight.",
-	&"debt": "A stranger patched you up on credit and brought you to safety; the debt is paid from your purse.",
-	&"captured": "You were held until a ransom was paid, then turned loose. Half a day is gone.",
-	&"none": "You get back on your feet, clear of the fight.",
-	&"left": "No one spared you a glance. You crawled clear of the fight and woke hours later.",
+	&"rescued": "valley.defeat.someone_found_you_carried_you",
+	&"robbed": "valley.defeat.you_come_to_with_a_lighter",
+	&"debt": "valley.defeat.a_stranger_patched_you_up_on",
+	&"captured": "valley.defeat.you_were_held_until_a_ransom",
+	&"none": "valley.defeat.you_get_back_on_your_feet_clear",
+	&"left": "valley.defeat.no_one_spared_you_a_glance_you",
 }
 const WOUND_TEXT := {
-	&"minor": "A wound from the fight still aches.",
-	&"moderate": "A deep wound from the fight slows you.",
-	&"major": "A grievous wound from the fight will not soon heal.",
-	&"maimed": "The fight has maimed you.",
+	&"minor": "valley.defeat.a_wound_from_the_fight_still",
+	&"moderate": "valley.defeat.a_deep_wound_from_the_fight",
+	&"major": "valley.defeat.a_grievous_wound_from_the_fight",
+	&"maimed": "valley.defeat.the_fight_has_maimed_you",
 }
 
 
@@ -49,7 +50,7 @@ const WOUND_TEXT := {
 ## where (wild_encounters.json words.fight_lost, "The toll-takers beat you down on the mill road."); the plan's own
 ## words say what came of it. The road's journal and the wake's toast carry this one text.
 static func told_by(plan: Dictionary, lead: String) -> String:
-	var rest := String(plan.get("text", WAKE_TEXT[&"none"]))
+	var rest := String(plan.get("text", ScreenWords.w(WAKE_TEXT[&"none"])))
 	if lead.strip_edges() == "":
 		return rest
 	return "%s %s" % [lead.strip_edges(), rest]
@@ -135,14 +136,14 @@ static func resolve(victor_kind: StringName, traits: Dictionary, ov: Dictionary,
 		"coin_taken": taken,
 		"wound": wound,
 		"wound_chance": chance,
-		"text": ThemeData.word("defeat.%s" % String(outcome), String(WAKE_TEXT.get(outcome, ""))),
-		"wound_text": String(WOUND_TEXT.get(wound, "")) if wound != &"" else "",
+		"text": ThemeData.word("defeat.%s" % String(outcome), ScreenWords.w(WAKE_TEXT.get(outcome, ""))),
+		"wound_text": ScreenWords.w(WOUND_TEXT.get(wound, "")) if wound != &"" else "",
 	}
 
 
 ## The card over the lost hours (LivingValley, ValleyPassage).
-const HOURS_TITLE := "Darkness"
-const HOURS_LINE := "The hours go by without you."
+const HOURS_TITLE := "valley.defeat.darkness"
+const HOURS_LINE := "valley.defeat.the_hours_go_by_without_you"
 
 
 ## Carries the plan out on the hero, the purse and the clock in one call. Returns the plan with what was applied.

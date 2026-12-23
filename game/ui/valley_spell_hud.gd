@@ -12,6 +12,7 @@ extends PanelContainer
 ## ValleySpellCaster.spell_selected for its own slot only, and shows itself only while `ready_fn` says the staff is in
 ## hand.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _Art := preload("res://ui/kit/ui_art.gd")
 const _Metrics := preload("res://ui/kit/ui_metrics.gd")
 const _SkinLib := preload("res://ui/ui_skin.gd")
@@ -25,8 +26,8 @@ const MARK := "◆"
 ## up close and a bolt further off, and its word says which it will be now (or Strike at arm's length). The cast key
 ## (cast_bolt, G) does the same and is listed in the controls help.
 const ACTIONS := [&"attack"]
-const ACTION_WORDS := ["Cast"]
-const TOUCH_WORD := "Touch"
+const ACTION_WORDS := ["hud.spell.cast"]
+const TOUCH_WORD := "hud.spell.touch"
 
 var player_slot := 0
 var caster: ValleySpellCaster = null
@@ -34,7 +35,7 @@ var binder: InputBinder = null
 var ready_fn: Callable                 # () -> bool: the staff is in hand
 var blow_fn: Callable                  # () -> bool: the attack would be a blow with the staff now, not a bolt
 var touch_fn: Callable                 # () -> bool: a cast now would be the touch form (something within reach)
-const BLOW_WORD := "Strike"
+const BLOW_WORD := "hud.help.strike"
 var selected := 0
 var text_scale := 1.0
 var _box: VBoxContainer
@@ -85,7 +86,7 @@ func _init() -> void:
 		_caps.append(cap)
 		var w := _label(15.0, _Art.FONT_BODY_ITALIC, _Art.palette("hud_iron")["muted"], _Metrics.FLOOR_LABEL)
 		w.name = "Word_%s" % String(ACTIONS[i])
-		w.text = ACTION_WORDS[i]
+		w.text = ScreenWords.w(ACTION_WORDS[i])
 		w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		keys.add_child(w)
 		_words.append(w)
@@ -182,7 +183,7 @@ func _process(_dt: float) -> void:
 		if o != null and not is_equal_approx(o.text_scale, text_scale):
 			set_text_scale(o.text_scale)
 		_refresh_keys()
-		var word := BLOW_WORD if (blow_fn.is_valid() and bool(blow_fn.call())) else (TOUCH_WORD if (touch_fn.is_valid() and bool(touch_fn.call())) else String(ACTION_WORDS[0]))
+		var word := ScreenWords.w(BLOW_WORD) if (blow_fn.is_valid() and bool(blow_fn.call())) else (ScreenWords.w(TOUCH_WORD) if (touch_fn.is_valid() and bool(touch_fn.call())) else ScreenWords.w(ACTION_WORDS[0]))
 		if not _words.is_empty() and _words[0].text != word:
 			_words[0].text = word
 			if is_inside_tree():
@@ -228,7 +229,7 @@ func selected_name() -> String:
 
 ## "G  Bolt    Caps Lock  Touch": the cast keys as this slot has them bound (the caps' words; tests and readers).
 func keys_text() -> String:
-	return "%s  %s" % [key_of(ACTIONS[0]), _words[0].text if not _words.is_empty() else ACTION_WORDS[0]]
+	return "%s  %s" % [key_of(ACTIONS[0]), _words[0].text if not _words.is_empty() else ScreenWords.w(ACTION_WORDS[0])]
 
 
 ## The first keyboard or mouse key bound to `action` for this slot, in the key cap's words ("Caps Lock", "Esc").
@@ -246,7 +247,7 @@ func cap_of(action: StringName, pad: bool) -> String:
 	var caps := _KeyCap.action_caps(action, pad)
 	if not caps.is_empty():
 		return caps[0]
-	return "Unbound" if not pad else cap_of(action, false)
+	return ScreenWords.w("hud.spell.unbound") if not pad else cap_of(action, false)
 
 
 ## Every text colour this HUD draws against its wash, over the darkest and the brightest world behind it (tests:

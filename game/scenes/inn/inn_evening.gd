@@ -176,10 +176,10 @@ class _InnSaveAdapter extends RefCounted:
 		_scene_ref = weakref(p_scene)
 
 	func save_chunk_tag() -> String:
-		return "BUBL"
+		return "BUBL"  # l10n: ok (a tag of the save file, or a cause the code reads)
 
 	func save_section_tag() -> String:
-		return "PSTR"
+		return "PSTR"  # l10n: ok (a tag of the save file, or a cause the code reads)
 
 	func to_dict() -> Dictionary:
 		var sc: Node = _scene_ref.get_ref()
@@ -365,7 +365,7 @@ func _build_steps() -> Array:
 		if staged_build:         # pure data on a worker; the main thread goes on drawing the valley
 			_region_task = WorkerThreadPool.add_task(func() -> void:
 				builder.volume.bake_sky()
-				_carve_volume(), false, "inn sky and carve")
+				_carve_volume(), false, ScreenWords.w("inn.evening.inn_sky_and_carve"))
 		else:
 			builder.volume.bake_sky()
 			_carve_volume()])    # before the tiles mesh: they draw the volume without the live region
@@ -377,7 +377,7 @@ func _build_steps() -> Array:
 			_region_task = -1
 		start_visual_tiles()     # P1 perf: the tiles and collision faces mesh on workers under the region
 		if staged_build:
-			_region_task = WorkerThreadPool.add_task(_finish_region, false, "inn matter region")
+			_region_task = WorkerThreadPool.add_task(_finish_region, false, ScreenWords.w("inn.evening.inn_matter_region"))
 		else:
 			_finish_region()
 		return true])
@@ -439,7 +439,7 @@ func _build_steps() -> Array:
 				var c := ViewT.CollisionStreamT.copy_of(vol, pal)
 				c.bake_sky()
 				out[1] = 1 if ViewT.clone_matches(reg, c) else 0   # round five: the mesh check off the main thread
-				out[0] = c, false, "inn matter clone")}])
+				out[0] = c, false, ScreenWords.w("inn.evening.inn_matter_clone"))}])
 	st.append(["inn.matter_view", func() -> Variant:
 		if not _clone_job.is_empty():
 			if staged_build and not WorkerThreadPool.is_task_completed(int(_clone_job["task"])):
@@ -1134,7 +1134,7 @@ static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -
 		if _knob_aliases_cache.has(key):
 			key = String(_knob_aliases_cache[key])
 		if not _knob_schema_cache.has(key):
-			warnings_out.append("unknown knob '%s' ignored" % key)
+			warnings_out.append(ScreenWords.w("inn.evening.unknown_knob_ignored", {"key": key}))
 			continue
 		var def: Dictionary = _knob_schema_cache[key]
 		var typ := String(def.get("type", ""))
@@ -1150,9 +1150,9 @@ static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -
 					elif ls in ["false", "0", "no", "off"]:
 						out[key] = false
 					else:
-						warnings_out.append("invalid bool for '%s': %s" % [key, str(val)])
+						warnings_out.append(ScreenWords.w("inn.evening.invalid_bool_for", {"key": key, "val": str(val)}))
 				else:
-					warnings_out.append("invalid bool for '%s': %s" % [key, str(val)])
+					warnings_out.append(ScreenWords.w("inn.evening.invalid_bool_for", {"key": key, "val": str(val)}))
 			"float":
 				var ok_f := false
 				var fv := 0.0
@@ -1163,14 +1163,14 @@ static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -
 					fv = float(val)
 					ok_f = true
 				if not ok_f or is_nan(fv) or is_inf(fv):
-					warnings_out.append("invalid float for '%s': %s" % [key, str(val)])
+					warnings_out.append(ScreenWords.w("inn.evening.invalid_float_for", {"key": key, "val": str(val)}))
 					continue
 				var rng: Variant = def.get("range", null)
 				if rng is Array and (rng as Array).size() == 2:
 					var lo := float(rng[0])
 					var hi := float(rng[1])
 					if fv < lo or fv > hi:
-						warnings_out.append("clamped '%s' from %s to [%s, %s]" % [key, str(fv), str(lo), str(hi)])
+						warnings_out.append(ScreenWords.w("inn.evening.clamped_from_to", {"key": key, "fv": str(fv), "lo": str(lo), "hi": str(hi)}))
 						fv = clampf(fv, lo, hi)
 				out[key] = fv
 			"int":
@@ -1186,14 +1186,14 @@ static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -
 					iv = int(val)
 					ok_i = true
 				if not ok_i:
-					warnings_out.append("invalid int for '%s': %s" % [key, str(val)])
+					warnings_out.append(ScreenWords.w("inn.evening.invalid_int_for", {"key": key, "val": str(val)}))
 					continue
 				var rng_i: Variant = def.get("range", null)
 				if rng_i is Array and (rng_i as Array).size() == 2:
 					var lo_i := int(rng_i[0])
 					var hi_i := int(rng_i[1])
 					if iv < lo_i or iv > hi_i:
-						warnings_out.append("clamped '%s' from %d to [%d, %d]" % [key, iv, lo_i, hi_i])
+						warnings_out.append(ScreenWords.w("inn.evening.clamped_from_to_2", {"key": key, "iv": int(iv), "lo_i": lo_i, "hi_i": hi_i}))
 						iv = clampi(iv, lo_i, hi_i)
 				out[key] = iv
 			"enum":
@@ -1203,7 +1203,7 @@ static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -
 				if sv in opts and not (sv in unavail):
 					out[key] = sv
 				else:
-					warnings_out.append("invalid enum for '%s': '%s' (options %s)" % [key, sv, opts])
+					warnings_out.append(ScreenWords.w("inn.evening.invalid_enum_for_options", {"key": key, "sv": sv, "opts": opts}))
 			"set":
 				var items: Array = []
 				if val is Array:
@@ -1212,7 +1212,7 @@ static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -
 					for tok in (val as String).split(",", false):
 						items.append(tok.strip_edges())
 				else:
-					warnings_out.append("invalid set for '%s': %s" % [key, str(val)])
+					warnings_out.append(ScreenWords.w("inn.evening.invalid_set_for", {"key": key, "val": str(val)}))
 					continue
 				var opts_s: Array = def.get("options", [])
 				var unavail_s: Array = def.get("unavailable", [])
@@ -1221,7 +1221,7 @@ static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -
 				for it in items:
 					var s_it := String(it)
 					if not (s_it in opts_s) or (s_it in unavail_s):
-						warnings_out.append("invalid set item for '%s': '%s'" % [key, s_it])
+						warnings_out.append(ScreenWords.w("inn.evening.invalid_set_item_for", {"key": key, "s_it": s_it}))
 						bad = true
 						break
 					if not (s_it in clean):
@@ -1483,7 +1483,7 @@ func out_of_world(pos: Vector3) -> String:
 	var z := floori(v.z)
 	var fy := floori(v.y + 0.05)
 	if x < 0 or z < 0 or x >= DungeonBuilder.NX or z >= DungeonBuilder.NZ:
-		return "outside the world"
+		return "outside the world"  # l10n: ok (a tag of the save file, or a cause the code reads)
 	# sunk: the four voxels above the feet are solid (a body that dropped through a floor with no collision onto
 	# the solid under it is a quarter metre or more inside it; 0.5 m missed a body sunk into the inn's 8-voxel slab)
 	var inside := 0
@@ -1491,11 +1491,11 @@ func out_of_world(pos: Vector3) -> String:
 		if solid_v(Vector3i(x, y, z)):
 			inside += 1
 	if inside >= 4:
-		return "sunk 0.25 m into solid voxels"
+		return ScreenWords.w("inn.evening.sunk_0_25_m_into_solid_voxels")
 	for y in range(mini(fy, DungeonBuilder.NY - 1), -1, -1):
 		if solid_v(Vector3i(x, y, z)):
 			return ""
-	return "no floor under it (out of the volume)"
+	return ScreenWords.w("inn.evening.no_floor_under_it_out_of_the")
 
 
 ## A respawn spot still has a floor under it (it may have burned away since it was remembered).
@@ -1596,18 +1596,18 @@ func _build_bubble() -> void:
 	bubble.strongbox_at = vpos(STRONGBOX_V) + Vector3(0, 0.5, 0)
 	var marta: int = bubble.store.person_by_key(&"marta")
 	var tobble: int = bubble.store.person_by_key(&"tobble")
-	bubble.props["takings"] = {pos = bubble.strongbox_at, kind = "strongbox", owner = marta, taken = false, label = "Marta's strongbox"}
+	bubble.props["takings"] = {pos = bubble.strongbox_at, kind = "strongbox", owner = marta, taken = false, label = ScreenWords.w("inn.evening.martas_strongbox")}
 	var hearth_v: Vector3 = builder.anchors.hearth[0] if not (builder.anchors.hearth as Array).is_empty() else Vector3(116.0, DungeonBuilder.FY + 3.0, float(DungeonInn.HEARTH_Z))
-	bubble.props["hearth"] = {pos = vpos(hearth_v + Vector3(8.0, 2.0, 0.0)), kind = "hearth", owner = marta, taken = true, label = "the inn hearth"}
-	bubble.props["well"] = {pos = vpos(Vector3(WELL_LO) + Vector3(5.5, 6.0, 5.5)), kind = "well", owner = marta, taken = true, label = "the courtyard well"}
-	bubble.props["thatch"] = {pos = vpos(Vector3(THATCH_LO) + Vector3(5.5, 4.0, 3.5)), kind = "thatch", owner = tobble, taken = true, label = "Tobble's thatch sheaves"}
+	bubble.props["hearth"] = {pos = vpos(hearth_v + Vector3(8.0, 2.0, 0.0)), kind = "hearth", owner = marta, taken = true, label = ScreenWords.w("inn.evening.the_inn_hearth")}
+	bubble.props["well"] = {pos = vpos(Vector3(WELL_LO) + Vector3(5.5, 6.0, 5.5)), kind = "well", owner = marta, taken = true, label = ScreenWords.w("inn.evening.the_courtyard_well")}
+	bubble.props["thatch"] = {pos = vpos(Vector3(THATCH_LO) + Vector3(5.5, 4.0, 3.5)), kind = "thatch", owner = tobble, taken = true, label = ScreenWords.w("inn.evening.tobbles_thatch_sheaves")}
 	if not strong_door.is_empty():
 		var a: Vector3i = strong_door.cells_lo - REGION_LO
 		# one air layer on the room side: MatterWatch reads fully solid bottom rows as a sill, and a boarded
 		# leaf is solid in every row
 		var b: Vector3i = strong_door.cells_hi - REGION_LO + Vector3i(0, 0, 1)
 		bubble.watch.watch_opening(&"strongroom_door", a, b, marta)
-		bubble.props["strongroom_door"] = {pos = Vector3.ZERO, kind = "door", owner = marta, taken = true, label = "the strongroom door"}
+		bubble.props["strongroom_door"] = {pos = Vector3.ZERO, kind = "door", owner = marta, taken = true, label = ScreenWords.w("inn.evening.the_strongroom_door")}
 		bubble.watch.watch_footprint(&"inn", Vector3i(0, 0, 0), REGION_HI - REGION_LO - Vector3i.ONE, marta, 6)
 	bubble.fire.add_water_source(region.cell_to_world(Vector3(BUTT - REGION_LO) + Vector3(6, 8, 6)), vpos(BUTT_STAND_V))
 	bubble.fire.add_water_source(region.cell_to_world(Vector3(WELL_LO - REGION_LO) + Vector3(6, 7, 6)), vpos(WELL_STAND_V))
@@ -1716,7 +1716,7 @@ func _blp_join_body() -> void:
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
 	var lt := Time.get_ticks_usec()
-	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
+	var p: Dictionary = bubble.join_player(local_slot, local_name, ScreenWords.w("inn.evening.a_road_stained_cloak_and_a"), _mat_voxel, _mat_glow, Vector3.INF, local_preset)
 	LoadTrace.add("inn.people_join_player", lt)
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
@@ -1885,7 +1885,7 @@ func _blp_finish() -> void:
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	_realm_day0 = bubble.store.day_of(bubble.store.tick)
-	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, %s. The Sunken Flagon is full tonight." % realm_date()])
+	hud.pin_opening([String(p.opening.get("hook", "")), ScreenWords.w("inn.evening.dusk_the_sunken_flagon_is_full", {"realm_date": realm_date()})])
 	if arrival_director != null:
 		verify_arrival_landmarks(local_slot)
 		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
@@ -1910,7 +1910,7 @@ func dark_poi_sightline_status(from_eye: Vector3 = Vector3.INF) -> Dictionary:
 			"visible": vista_present or hill_present,
 			"los_clear": false,
 			"suppressed": not vista_present and not hill_present,
-			"name": "Gallows Hill",
+			"name": ScreenWords.w("inn.evening.gallows_hill"),
 			"dist_m": snappedf(eye.distance_to(cage_w), 0.01),
 		}
 	var los_clear := false
@@ -1925,7 +1925,7 @@ func dark_poi_sightline_status(from_eye: Vector3 = Vector3.INF) -> Dictionary:
 		"visible": vista_present and hill_present,
 		"los_clear": los_clear,
 		"suppressed": false,
-		"name": "Gallows Hill",
+		"name": ScreenWords.w("inn.evening.gallows_hill"),
 		"dist_m": snappedf(eye.distance_to(cage_w), 0.01),
 	}
 
@@ -2030,17 +2030,17 @@ func _mwh_data(p: Dictionary) -> void:
 			"quest_kind": "rumour",
 			"situation_kind": "evening_at_inn",
 			"settlement_id": setl_id,
-			"settlement_name": "The Sunken Flagon",
-			"giver_name": "Marta Quillfeather",
+			"settlement_name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"),
+			"giver_name": ScreenWords.w("inn.hearth_activities.marta_quillfeather"),
 			"state": "active",
 			"state_token": "open",
 			"clock": {"clock_kind": "standard", "days_remaining": 1, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.35},
-			"surfaces": {"title": "One Evening at the Sunken Flagon", "objective": hook_txt},
+			"surfaces": {"title": ScreenWords.w("inn.evening.one_evening_at_the_sunken"), "objective": hook_txt},
 		}, cur_tick)
 
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, 0x5EED, setl_id, cur_tick)
-	item_ledger.join_player(local_slot, int(p.person), local_name, "The Sunken Flagon", "hearthfolk", 45)
+	item_ledger.join_player(local_slot, int(p.person), local_name, ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), "hearthfolk", 45)
 	if is_interior() and not interior_purse.is_empty():   # inn-purse: the journey's purse and satchel, not the inn's
 		InnJourneyPurse.of(self).seed_from(interior_purse, item_ledger, bubble.store, int(p.person), local_slot)
 
@@ -2066,7 +2066,7 @@ func realm_date() -> String:
 	var base := int(interior_entry.get("day_tick", -1))
 	var t := base + maxi(0, store_day - (_realm_day0 if _realm_day0 >= 0 else store_day)) * 1440 if base >= 0 else store_day * 1440
 	var d := CalendarHud.decompose_tick(t)
-	return "the %s of %s" % [ChronicleFormat.ordinal(int(d["day"])), String(d["month_name"])]
+	return ScreenWords.w("inn.evening.the_of", {"day": ChronicleFormat.ordinal(int(d["day"])), "month_name": String(d["month_name"])})
 
 
 func _mwh_bind(p: Dictionary) -> void:
@@ -2094,10 +2094,10 @@ func _mwh_bind(p: Dictionary) -> void:
 		"origin_culture": "hearthfolk",
 		"settlement_culture": "hearthfolk",
 		"settlement_id": setl_id,
-		"place_name": "The Sunken Flagon",
+		"place_name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"),
 		"sites": [{
 			"id": setl_id,
-			"name": "The Sunken Flagon",
+			"name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"),
 			"kind": "inn",
 			"culture": "hearthfolk",
 			"x": 0.0,
@@ -2106,7 +2106,7 @@ func _mwh_bind(p: Dictionary) -> void:
 		}],
 		"opening_hook": hook_txt,
 		"tick": cur_tick,
-		"weather": "Hearthlight",
+		"weather": ScreenWords.w("inn.evening.hearthlight"),
 		"save_dir": save_dir_s,
 	})
 	_last_calendar_tick = cur_tick
@@ -2476,9 +2476,9 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 		_save_room()
 		if hud != null:
 			if bool(last_quicksave_result.get("ok", false)):
-				hud.add_caption("Journey saved.", "ui")
+				hud.add_caption(ScreenWords.w("inn.evening.journey_saved"), "ui")
 			else:
-				hud.add_caption("This journey keeps itself: there is no quick save in Ironman." if String(last_quicksave_result.get("code", "")) == "ironman" else "The journey could not be saved here. Step outside and try again.", "refusal")
+				hud.add_caption(ScreenWords.w("inn.evening.this_journey_keeps_itself_there") if String(last_quicksave_result.get("code", "")) == "ironman" else ScreenWords.w("inn.evening.the_journey_could_not_be_saved"), "refusal")
 		return last_quicksave_result
 	if autosave_manager == null or game_session == null:
 		last_quicksave_result = {"ok": false, "code": "not_ready", "saved": false, "error": "autosave manager not initialized"}
@@ -2490,11 +2490,11 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	if bool(res.get("ok", false)) and bool(res.get("saved", false)):
 		_unsaved_s = 0.0
 		if hud != null:
-			hud.add_caption("Evening saved.", "ui")
+			hud.add_caption(ScreenWords.w("inn.evening.evening_saved"), "ui")
 		if sound_bank != null:
 			sound_bank.play_ui(&"ui_notice_chime", 0x5EED, local_slot)
 	elif hud != null:
-		hud.add_caption("The evening could not be saved.", "refusal")
+		hud.add_caption(ScreenWords.w("inn.evening.the_evening_could_not_be_saved"), "refusal")
 	return res
 
 
@@ -2503,7 +2503,7 @@ func _save_room() -> void:
 	if autosave_manager == null or game_session == null:
 		return
 	autosave_manager.set_saves_root(_room_saves_root())
-	_room_saved = bool(autosave_manager.save_quicksave(game_session, "The Sunken Flagon", {"force": true}).get("ok", false))
+	_room_saved = bool(autosave_manager.save_quicksave(game_session, ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), {"force": true}).get("ok", false))
 	autosave_manager.set_saves_root(saves_root)
 
 
@@ -2522,7 +2522,7 @@ func quickload() -> Dictionary:
 	if is_interior() and not _room_saved:
 		last_quickload_result = {"ok": false, "code": "no_save", "error": "nothing has been saved in this room yet"}
 		if hud != null:
-			hud.add_caption("Nothing has been saved in this room yet. Continue on the title screen opens your journey.", "refusal")
+			hud.add_caption(ScreenWords.w("inn.evening.nothing_has_been_saved_in_this"), "refusal")
 		return last_quickload_result
 	var root_dir := _room_saves_root() if is_interior() else saves_root
 	if autosave_manager.saves_root != root_dir:
@@ -2533,7 +2533,7 @@ func quickload() -> Dictionary:
 		notice_feed = game_session.notice_feed
 		if hud != null:
 			hud.bind_notice_feed(notice_feed, local_slot)
-			hud.add_caption("Quick-loaded the evening.", "ui")
+			hud.add_caption(ScreenWords.w("inn.evening.quick_loaded_the_evening"), "ui")
 		if world_hud != null:
 			world_hud.notice_toast_bar.bind_feed(notice_feed, local_slot)
 			world_hud.notice_toast_bar.auto_poll = false
@@ -2543,7 +2543,7 @@ func quickload() -> Dictionary:
 		if sound_bank != null:
 			sound_bank.play_ui(&"ui_panel_open", 0x5EED, local_slot)
 	elif hud != null:
-		hud.add_caption("There is no saved evening to go back to.", "refusal")
+		hud.add_caption(ScreenWords.w("inn.evening.there_is_no_saved_evening_to_go"), "refusal")
 	return res
 
 
@@ -2640,7 +2640,7 @@ func _restore_inn_state(d: Dictionary) -> Dictionary:
 		InnJourneyPurse.find(self).from_save_dict(d["journey_purse"] as Dictionary)
 	if world_hud != null and bubble != null and bubble.store != null:
 		_last_calendar_tick = int(bubble.store.tick)
-		world_hud.update_calendar_from_tick(_last_calendar_tick, "The Sunken Flagon", {"weather": "Hearthlight"})
+		world_hud.update_calendar_from_tick(_last_calendar_tick, ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), {"weather": ScreenWords.w("inn.evening.hearthlight")})
 	if hud != null and a != null:
 		hud.update_from(a, 0.0)
 	return {"ok": true, "error": ""}
@@ -2648,7 +2648,7 @@ func _restore_inn_state(d: Dictionary) -> Dictionary:
 
 func send(op: StringName, args := {}) -> String:
 	if pc == null or pc.source == null:
-		return "no player"
+		return ScreenWords.w("inn.evening.no_player")
 	return pc.source.send(op, args)
 
 
@@ -2722,14 +2722,14 @@ func _process(delta: float) -> void:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:
 			_last_calendar_tick = cur_tick
-			world_hud.update_calendar_from_tick(cur_tick, "The Sunken Flagon", {"weather": "Hearthlight"})
+			world_hud.update_calendar_from_tick(cur_tick, ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), {"weather": ScreenWords.w("inn.evening.hearthlight")})
 			if hud != null and hud.notice_bar != null and world_hud.notice_toast_bar != null:
 				hud.notice_bar.position.y = world_hud.notice_toast_bar.position.y
 	# The safety net (InnBubble.net) caught this player: say so (it is a bug: user://fall_log.txt has the spot).
 	var r: int = int(bubble.net.by_actor.get(a.actor_id, 0))
 	if r > _respawns_seen:
 		_respawns_seen = r
-		hud.add_caption("(You were put back on your feet: the floor gave way under you.)", "refusal")
+		hud.add_caption(ScreenWords.w("inn.evening.you_were_put_back_on_your_feet"), "refusal")
 
 
 ## A conversation is a portrait of the one who speaks (TalkLens, shared with the valley): face and shoulders at eye
@@ -3303,10 +3303,10 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 		return false
 	var said := ""
 	if saves:
-		said = "Journey saved." if bool(quicksave().get("ok", false)) else "The journey could not be saved here. Step outside and try again."
+		said = ScreenWords.w("inn.evening.journey_saved") if bool(quicksave().get("ok", false)) else ScreenWords.w("inn.evening.the_journey_could_not_be_saved")
 	else:
 		var caps := preload("res://ui/kit/ui_keycap.gd")
-		said = "Close this first. Then %s takes you back to your last quick save." % caps.action_text(&"quick_load", caps.pad_connected())
+		said = ScreenWords.w("inn.evening.close_this_first_then_takes_you", {"caps": caps.action_text(&"quick_load", caps.pad_connected())})
 	if _over_page == null:
 		_over_page = OverPageLine.new()
 		add_child(_over_page)
@@ -3413,22 +3413,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"spell_slot_1"):
 		spell = 0
 		if hud != null:
-			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
+			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_slot_2"):
 		spell = 1
 		if hud != null:
-			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
+			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_slot_3"):
 		spell = 2
 		if hud != null:
-			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
+			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_radial"):
 		spell = (spell + 1) % SPELLS.size()
 		if hud != null:
-			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
+			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"rest_wait"):
 		send(&"request_compression", {"factor": 60.0, "until": "evening"})

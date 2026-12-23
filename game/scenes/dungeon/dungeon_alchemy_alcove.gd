@@ -78,20 +78,20 @@ const STATION_ORDER: Array[String] = [
 ## the Vault Warden (212, 222), both Great Hall Pillars, and gallery timber posts.
 const DEFAULT_STATION_SPECS := {
 	"alchemy_bench": {
-		"label": "old still",
-		"short_label": "ALEMBIC BENCH",
+		"label": "dungeon.alchemy_alcove.old_still",
+		"short_label": "dungeon.alchemy_alcove.alembic_bench",
 		"voxel_xz": Vector2i(254, 118),
 		"facing_deg": 24.0,
 	},
 	"sanctified_font": {
 		"label": "spring",
-		"short_label": "SANCTIFIED FONT",
+		"short_label": "dungeon.alchemy_alcove.sanctified_font",
 		"voxel_xz": Vector2i(271, 135),
 		"facing_deg": 0.0,
 	},
 	"crypt_lectern": {
-		"label": "carved tablets",
-		"short_label": "CRYPT LECTERN",
+		"label": "dungeon.alchemy_alcove.carved_tablets",
+		"short_label": "dungeon.alchemy_alcove.crypt_lectern",
 		"voxel_xz": Vector2i(286, 117),
 		"facing_deg": -22.0,
 	},
@@ -105,33 +105,33 @@ const RECIPE_ORDER: Array[String] = [
 
 const RECIPE_SPECS := {
 	"torch_oil_flask": {
-		"label": "Torch-Oil Flask",
-		"button_text": "DISTILL TORCH-OIL FLASK",
-		"reagent_summary": "Dune Myrrh Resin -> Oil Alembic Flask (heat)",
-		"effect_summary": "+2 oil charges & +15% subterranean sightline (max +45%)",
+		"label": "dungeon.alchemy_alcove.torch_oil_flask",
+		"button_text": "dungeon.alchemy_alcove.distill_torch_oil_flask",
+		"reagent_summary": "dungeon.alchemy_alcove.dune_myrrh_resin_oil_alembic",
+		"effect_summary": "dungeon.alchemy_alcove.n_2_oil_charges_15_subterranean",
 		"audio_cue": "matter_ignite",
 	},
 	"venom_ward_antidote": {
-		"label": "Venom-Ward Antidote",
-		"button_text": "BREW VENOM-WARD ANTIDOTE",
-		"reagent_summary": "Luminous Mycelia + Crimson Bloodcap -> Broad Decoction",
-		"effect_summary": "+2 venom-ward charges countering Needle Trap venom",
+		"label": "dungeon.alchemy_alcove.venom_ward_antidote",
+		"button_text": "dungeon.alchemy_alcove.brew_venom_ward_antidote",
+		"reagent_summary": "dungeon.alchemy_alcove.luminous_mycelia_crimson",
+		"effect_summary": "dungeon.alchemy_alcove.n_2_venom_ward_charges_countering",
 		"audio_cue": "spell_water_cast",
 	},
 	"ironbark_tincture": {
-		"label": "Ironbark Tincture",
-		"button_text": "MIX IRONBARK TINCTURE",
-		"reagent_summary": "Alpine Frostleaf + Bog-Willow Bark -> Poise Tonic",
-		"effect_summary": "+25 temporary Poise for 6 Vault Warden duel beats",
+		"label": "dungeon.alchemy_alcove.ironbark_tincture",
+		"button_text": "dungeon.alchemy_alcove.mix_ironbark_tincture",
+		"reagent_summary": "dungeon.alchemy_alcove.alpine_frostleaf_bog_willow",
+		"effect_summary": "dungeon.alchemy_alcove.n_25_temporary_poise_for_6_vault",
 		"audio_cue": "spell_earth_cast",
 	},
 }
 
 const BLESSING_TIER_NAMES: Array[String] = [
-	"None",
-	"Lantern-Bearer's Grace (Tier I)",
-	"Ward of Saint Aldric (Tier II)",
-	"Sanctified Vanguard (Tier III)",
+	"dungeon.alchemy_alcove.none",
+	"dungeon.alchemy_alcove.lantern_bearers_grace_tier_i",
+	"dungeon.alchemy_alcove.ward_of_saint_aldric_tier_ii",
+	"dungeon.alchemy_alcove.sanctified_vanguard_tier_iii",
 ]
 
 const TABLET_ORDER: Array[String] = [
@@ -144,31 +144,31 @@ const TABLET_ORDER: Array[String] = [
 const TABLET_SPECS := {
 	"builders_mirror_axiom": {
 		"numeral": "I",
-		"title": "The Builder's Mirror Axiom",
-		"subtitle": "Reliquary Prism Geometry & Vault Sightlines",
-		"inscription": "\"Fire travels straight where masonry stands proud. From the southern bronze brazier, send the beam due North, deflect East past the corner column, then bend South onto the crimson wax clasp.\"",
-		"tactical_hint": "The mirrors: turn each a little at a time until the brazier's light falls on the red wax. Each brazier you light lets you see further.",
+		"title": "dungeon.alchemy_alcove.the_builders_mirror_axiom",
+		"subtitle": "dungeon.alchemy_alcove.reliquary_prism_geometry_vault",
+		"inscription": "dungeon.alchemy_alcove.fire_travels_straight_where",
+		"tactical_hint": "dungeon.alchemy_alcove.the_mirrors_turn_each_a_little",
 	},
 	"song_of_five_flagstones": {
 		"numeral": "II",
-		"title": "Song of the Five Flagstones",
-		"subtitle": "Acoustic Bell Cadence & Coupled Rune Gears",
-		"inscription": "\"Strike the inlaid apron bells in ascending choir, whether by ear or by carved glyph crest. On the Rune Dial turret, outer teeth drive the middle ring and middle teeth drive the inner; align Outer first, then Middle, then Inner.\"",
-		"tactical_hint": "The rune dial: set the outer ring first, then the middle, then the inner. The bell stones each carry a mark, so they can be read by eye as well as by ear.",
+		"title": "dungeon.alchemy_alcove.song_of_the_five_flagstones",
+		"subtitle": "dungeon.alchemy_alcove.acoustic_bell_cadence_coupled",
+		"inscription": "dungeon.alchemy_alcove.strike_the_inlaid_apron_bells",
+		"tactical_hint": "dungeon.alchemy_alcove.the_rune_dial_set_the_outer",
 	},
 	"oath_of_iron_warden": {
 		"numeral": "III",
-		"title": "Oath of the Iron Warden",
-		"subtitle": "Crypt Sentinel Halberd Cadence & Poise Discipline",
-		"inscription": "\"The Sentinel opens with a High Overhead sweep that yields to a crisp Timed Parry, leaving his stone cuirass staggered for a Riposte. Beware every fourth beat: his Unblockable Heavy shatters any raised shield and must be evaded by Sidestep Dodge.\"",
-		"tactical_hint": "The Warden: parry his high opening sweep and strike back hard while he staggers. Step aside from the heavy blow he cannot be stopped with. An ironbark tincture from the still steadies you.",
+		"title": "dungeon.alchemy_alcove.oath_of_the_iron_warden",
+		"subtitle": "dungeon.alchemy_alcove.crypt_sentinel_halberd_cadence",
+		"inscription": "dungeon.alchemy_alcove.the_sentinel_opens_with_a_high",
+		"tactical_hint": "dungeon.alchemy_alcove.the_warden_parry_his_high",
 	},
 	"seal_of_sunken_reliquary": {
 		"numeral": "IV",
-		"title": "Seal of the Sunken Reliquary",
-		"subtitle": "Counterweight Tolerance, Cistern Quench & Relics",
-		"inscription": "\"Load the counterweight to 150 kg, give or take five; past 175 the iron ratchet jams. Open the sluices until the raft floats at the ledge and the water drowns the burning grate, and Saint Aldric's four relics are unsealed.\"",
-		"tactical_hint": "The portcullis wants 150 kg on its plates, give or take five, and jams past 175. Let the upper cistern's water down until the raft floats at the ledge and the grate is drowned. Behind it lies what the saint kept.",
+		"title": "dungeon.alchemy_alcove.seal_of_the_sunken_reliquary",
+		"subtitle": "dungeon.alchemy_alcove.counterweight_tolerance_cistern",
+		"inscription": "dungeon.alchemy_alcove.load_the_counterweight_to_150",
+		"tactical_hint": "dungeon.alchemy_alcove.the_portcullis_wants_150_kg_on",
 	},
 }
 
@@ -340,7 +340,7 @@ func setup(
 
 	# Live HerbalismSim + CraftingData + ItemLedger + M9AlchemyForge
 	herbalism_sim = HerbalismSim.new(alcove_seed + 101, 720, true)
-	herbalism_sim.set_climate_state("Spring", "rain", 6500, 140)
+	herbalism_sim.set_climate_state("Spring", "rain", 6500, 140)  # l10n: ok (the season as the weather keeps it)
 	craft_data = CraftingData.new()
 	item_ledger = ItemLedger.new(craft_data, alcove_seed + 202, 100, 720)
 	alchemy_forge = M9AlchemyForge.new(craft_data, item_ledger, alcove_seed + 303)
@@ -351,7 +351,7 @@ func setup(
 
 	_build_3d_sanctuary_props()
 	_build_overlay_ui()
-	register_slot(0, {"actor_name": "Delver Slot 0"})
+	register_slot(0, {"actor_name": ScreenWords.w("dungeon.hazards_warden.delver_slot_0")})
 	ensure_slot_caption_strip(0)
 
 	_sync_all_3d_visuals()
@@ -383,7 +383,7 @@ func _parse_placements(placements: Dictionary) -> void:
 	var vox_map: Dictionary = placements.get("station_voxels", {}) as Dictionary
 	for sid_k: String in STATION_ORDER:
 		_station_positions[sid_k] = pos_map.get(sid_k, Vector3.ZERO) as Vector3
-		var dv: Vector2i = (DEFAULT_STATION_SPECS[sid_k] as Dictionary)["voxel_xz"] as Vector2i
+		var dv: Vector2i = (ScreenWords.said(DEFAULT_STATION_SPECS[sid_k]) as Dictionary)["voxel_xz"] as Vector2i
 		_station_voxels[sid_k] = vox_map.get(sid_k, dv) as Vector2i
 
 
@@ -542,9 +542,9 @@ func prepare_for_teardown() -> void:
 
 func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	var sid := clampi(slot_id, 0, MAX_SLOT_ID)
-	var actor_name := String(opts.get("actor_name", "Delver Slot %d" % sid)).strip_edges()
+	var actor_name := String(opts.get("actor_name", ScreenWords.w("dungeon.hazards_warden.delver_slot", {"sid": sid}))).strip_edges()
 	if actor_name == "":
-		actor_name = "Delver Slot %d" % sid
+		actor_name = ScreenWords.w("dungeon.hazards_warden.delver_slot", {"sid": sid})
 	var person_id := int(opts.get("person_id", 6001 + sid))
 
 	# A slot registered again with a name given (the vault, once its hero is known) takes that name.
@@ -585,13 +585,13 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			"discovered_tablets": [],          # Array[String] of tablet_ids
 			"crypt_scholar_awarded": false,
 			"scholar_valor_pence": 0,
-			"last_receipt_text": "Sanctuary Alcove ready beneath the Vault gallery.",
+			"last_receipt_text": ScreenWords.w("dungeon.alchemy_alcove.sanctuary_alcove_ready_beneath"),
 		}
 	else:
 		(_slot_profiles[sid] as Dictionary)["actor_name"] = actor_name
 
 	if item_ledger != null and not item_ledger.is_slot_active(sid):
-		item_ledger.join_player(sid, person_id, actor_name, "Sunken Vault", "hearthfolk", 150)
+		item_ledger.join_player(sid, person_id, actor_name, ScreenWords.w("dungeon.alchemy_alcove.sunken_vault"), "hearthfolk", 150)
 	if herbalism_sim != null and not herbalism_sim.is_slot_active(sid):
 		herbalism_sim.join_slot(sid, person_id, actor_name)
 		_provision_slot_apothecary_stock(sid)
@@ -702,7 +702,7 @@ func get_station_voxel(station_id: String) -> Vector2i:
 func get_station_state(station_id: String) -> Dictionary:
 	if not (station_id in STATION_ORDER):
 		return {}
-	var spec: Dictionary = DEFAULT_STATION_SPECS[station_id]
+	var spec: Dictionary = ScreenWords.said(DEFAULT_STATION_SPECS[station_id])
 	return {
 		"station_id": station_id,
 		"label": String(spec["label"]),
@@ -730,7 +730,7 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 	var potency_milli := 0
 	var dominant := ""
 	var cap_txt := ""
-	var cue_id := String((RECIPE_SPECS[rid] as Dictionary)["audio_cue"])
+	var cue_id := String((ScreenWords.said(RECIPE_SPECS[rid]) as Dictionary)["audio_cue"])
 	var warden_poise_synced := false
 
 	match rid:
@@ -739,7 +739,7 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 			sim_res = herbalism_sim.supply_alchemy_reagent(sid, "myrrh_resin", alchemy_forge, item_ledger, "flask")
 			if not bool(sim_res.get("ok", false)):
 				return {"ok": false, "error": String(sim_res.get("error", "brew_failed")), "recipe_id": rid}
-			herbalism_sim.record_herbal(sid, "myrrh_resin", "desert_dunes", "Distilled into Sunken Vault torch-oil lamp flask.")
+			herbalism_sim.record_herbal(sid, "myrrh_resin", "desert_dunes", ScreenWords.w("dungeon.alchemy_alcove.distilled_into_sunken_vault"))
 			item_id = int(sim_res.get("item_id", 0))
 			var alch_p: Dictionary = sim_res.get("profile", {}) as Dictionary
 			var myrrh_pot_bps := int((HerbalismSim.FLORA_CATALOG["myrrh_resin"] as Dictionary)["base_potency_bps"])
@@ -752,14 +752,14 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 				TORCH_OIL_SIGHTLINE_CAP_MILLI,
 				int(prof["sightline_bonus_milli"]) + TORCH_OIL_SIGHTLINE_STEP_MILLI
 			)
-			cap_txt = "A flask of torch oil, enough for two braziers. The dark stands further off."
+			cap_txt = ScreenWords.w("dungeon.alchemy_alcove.a_flask_of_torch_oil_enough_for")
 
 		"venom_ward_antidote":
 			_ensure_slot_herb_stock(sid, ["luminous_mycelia", "crimson_bloodcap"])
 			sim_res = herbalism_sim.brew_poultice(sid, "mycelia_antidote", item_ledger, null, alchemy_forge)
 			if not bool(sim_res.get("ok", false)):
 				return {"ok": false, "error": String(sim_res.get("error", "brew_failed")), "recipe_id": rid}
-			herbalism_sim.record_herbal(sid, "luminous_mycelia", "underdeep", "Vault bioluminescent fungus steeped into broad needle-venom antidote.")
+			herbalism_sim.record_herbal(sid, "luminous_mycelia", "underdeep", ScreenWords.w("dungeon.alchemy_alcove.vault_bioluminescent_fungus"))
 			item_id = int(sim_res.get("alchemy_item_id", 0))
 			potency_milli = int(sim_res.get("potency_bps", 8000)) / 10
 			var ap2: Dictionary = sim_res.get("alchemy_profile", {}) as Dictionary
@@ -768,14 +768,14 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 			prof["venom_antidotes"] = int(prof["venom_antidotes"]) + 1
 			prof["venom_ward_charges"] = int(prof["venom_ward_charges"]) + 2
 			prof["venom_ward_active"] = true
-			cap_txt = "An antidote. It will stand between you and the venom of a needle trap %d times." % int(prof["venom_ward_charges"])
+			cap_txt = ScreenWords.w("dungeon.alchemy_alcove.an_antidote_it_will_stand", {"venom_ward_charges": int(prof["venom_ward_charges"])})
 
 		"ironbark_tincture":
 			_ensure_slot_herb_stock(sid, ["frostleaf", "bog_willow_bark"])
 			sim_res = herbalism_sim.brew_poultice(sid, "frostleaf_tonic", item_ledger, null, alchemy_forge)
 			if not bool(sim_res.get("ok", false)):
 				return {"ok": false, "error": String(sim_res.get("error", "brew_failed")), "recipe_id": rid}
-			herbalism_sim.record_herbal(sid, "bog_willow_bark", "fen", "Tannin-rich ironbark decoction toughening posture against Warden sweeps.")
+			herbalism_sim.record_herbal(sid, "bog_willow_bark", "fen", ScreenWords.w("dungeon.alchemy_alcove.tannin_rich_ironbark_decoction"))
 			item_id = int(sim_res.get("alchemy_item_id", 0))
 			potency_milli = int(sim_res.get("potency_bps", 8000)) / 10
 			var ap3: Dictionary = sim_res.get("alchemy_profile", {}) as Dictionary
@@ -786,13 +786,13 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 			prof["ironbark_poise_bonus_milli"] = IRONBARK_POISE_BONUS_MILLI
 			prof["ironbark_duel_beats_remaining"] = IRONBARK_DUEL_BEATS
 			warden_poise_synced = _sync_ironbark_poise_to_warden(sid)
-			cap_txt = "A tincture of ironbark. You stand firmer; it will last %d of the Warden's blows." % IRONBARK_DUEL_BEATS
+			cap_txt = ScreenWords.w("dungeon.alchemy_alcove.a_tincture_of_ironbark_you", {"ironbark_duel_beats": int(IRONBARK_DUEL_BEATS)})
 
 	var item_hex := DeterministicRng.to_hex64(item_id)
 	var minted: Array = prof["minted_alchemy_items"] as Array
 	minted.append({
 		"recipe_id": rid,
-		"label": String((RECIPE_SPECS[rid] as Dictionary)["label"]),
+		"label": String((ScreenWords.said(RECIPE_SPECS[rid]) as Dictionary)["label"]),
 		"item_id_hex": item_hex,
 		"potency_milli": potency_milli,
 		"dominant_substance": dominant,
@@ -804,7 +804,7 @@ func action_alchemy_brew(recipe_id: String, slot_id: int = -1) -> Dictionary:
 	_station_stats["total_brews"] = int(_station_stats["total_brews"]) + 1
 
 	var bpos: Vector3 = _station_positions["alchemy_bench"]
-	var au := _play_3d_cue(StringName(cue_id), bpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Alembic Bench")
+	var au := _play_3d_cue(StringName(cue_id), bpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, ScreenWords.w("dungeon.alchemy_alcove.alembic_bench_2"))
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
 
@@ -838,7 +838,7 @@ func _sync_ironbark_poise_to_warden(slot_id: int) -> bool:
 		return false
 	var cd := _hazards_warden.combat_director
 	if not cd.has_slot(slot_id):
-		_hazards_warden.register_slot(slot_id, {"actor_name": String((_slot_profiles[slot_id] as Dictionary).get("actor_name", "Delver Slot %d" % slot_id))})
+		_hazards_warden.register_slot(slot_id, {"actor_name": String((_slot_profiles[slot_id] as Dictionary).get("actor_name", ScreenWords.w("dungeon.alchemy_alcove.delver_slot", {"slot_id": slot_id})))})
 	var slots_dict: Variant = cd.get("_slots")
 	if not (slots_dict is Dictionary) or not (slots_dict as Dictionary).has(slot_id):
 		return false
@@ -901,10 +901,10 @@ func action_font_drink_spring(slot_id: int = -1) -> Dictionary:
 	_station_stats["total_spring_drinks"] = int(_station_stats["total_spring_drinks"]) + 1
 	_font_pulse_timer = 1.2
 
-	var cap_txt := "The spring is cold and clean. Your wounds close, and your breath comes back." if hp_after > hp_before else ("The spring is cold and clean. Your breath comes back." if stam_after > stam_before else "The spring is cold and clean. You wanted for nothing.")
+	var cap_txt := ScreenWords.w("dungeon.alchemy_alcove.the_spring_is_cold_and_clean") if hp_after > hp_before else (ScreenWords.w("dungeon.alchemy_alcove.the_spring_is_cold_and_clean_2") if stam_after > stam_before else ScreenWords.w("dungeon.alchemy_alcove.the_spring_is_cold_and_clean_3"))
 	prof["last_receipt_text"] = cap_txt
 	var fpos: Vector3 = _station_positions["sanctified_font"]
-	var au := _play_3d_cue(&"spell_sanctity_cast", fpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Sanctified Font")
+	var au := _play_3d_cue(&"spell_sanctity_cast", fpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, ScreenWords.w("dungeon.alchemy_alcove.sanctified_font_2"))
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
 
@@ -939,10 +939,10 @@ func action_font_anoint_blade(slot_id: int = -1) -> Dictionary:
 	_station_stats["total_blade_anointings"] = int(_station_stats["total_blade_anointings"]) + 1
 	_font_pulse_timer = 1.4
 
-	var cap_txt := "You wet the blade at the spring. Its next five blows will bite deeper."
+	var cap_txt := ScreenWords.w("dungeon.alchemy_alcove.you_wet_the_blade_at_the_spring")
 	prof["last_receipt_text"] = cap_txt
 	var fpos: Vector3 = _station_positions["sanctified_font"]
-	var au := _play_3d_cue(&"spell_sanctity_impact", fpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, "Sanctified Font")
+	var au := _play_3d_cue(&"spell_sanctity_impact", fpos + Vector3(0.0, 1.0, 0.0), sid, cap_txt, ScreenWords.w("dungeon.alchemy_alcove.sanctified_font_2"))
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
 
@@ -985,10 +985,10 @@ func action_font_offer_silver_coin(slot_id: int = -1) -> Dictionary:
 	_station_stats["total_silver_offerings"] = int(_station_stats["total_silver_offerings"]) + 1
 	_font_pulse_timer = 1.6
 
-	var tier_label := BLESSING_TIER_NAMES[tier]
-	var cap_txt := "You drop %s into the spring. %s is on you." % [VoiceWords.money(SILVER_OFFERING_PENCE), tier_label.get_slice(" (", 0)]
+	var tier_label := ScreenWords.w(BLESSING_TIER_NAMES[tier])
+	var cap_txt := ScreenWords.w("dungeon.alchemy_alcove.you_drop_into_the_spring_is_on", {"money": VoiceWords.money(SILVER_OFFERING_PENCE), "tier_label": tier_label.get_slice(" (", 0)})
 	prof["last_receipt_text"] = cap_txt
-	var au := _play_ui_cue(&"ui_coin_clink", sid, cap_txt, "Sanctified Font")
+	var au := _play_ui_cue(&"ui_coin_clink", sid, cap_txt, ScreenWords.w("dungeon.alchemy_alcove.sanctified_font_2"))
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
 
@@ -1022,7 +1022,7 @@ func action_decipher_tablet(tablet_id: String, slot_id: int = -1) -> Dictionary:
 	if not _slot_profiles.has(sid):
 		register_slot(sid)
 	var prof: Dictionary = _slot_profiles[sid]
-	var spec: Dictionary = TABLET_SPECS[tid]
+	var spec: Dictionary = ScreenWords.said(TABLET_SPECS[tid])
 
 	active_tablet_id = tid
 	var disc: Array = prof["discovered_tablets"] as Array
@@ -1041,20 +1041,20 @@ func action_decipher_tablet(tablet_id: String, slot_id: int = -1) -> Dictionary:
 		scholar_just_awarded = true
 		reward_record = {
 			"award_id": "crypt_scholar",
-			"label": "Crypt Scholar of the Sunken Vault",
+			"label": ScreenWords.w("dungeon.alchemy_alcove.crypt_scholar_of_the_sunken"),
 			"slot_id": sid,
 			"tablets_count": disc.size(),
 			"valor_pence": CRYPT_SCHOLAR_BONUS_PENCE,
 			"lore_insight_bonus_milli": 150,
 		}
 
-	var cap_txt := "You make out the tablet: %s.%s" % [String(spec["title"]), " That was the last of the %d." % TABLET_ORDER.size() if scholar_just_awarded else ""]
+	var cap_txt := ScreenWords.w("dungeon.alchemy_alcove.you_make_out_the_tablet", {"title": String(spec["title"]), "tablet_order": ScreenWords.w("dungeon.alchemy_alcove.that_was_the_last_of_the", {"tablet_order": TABLET_ORDER.size()}) if scholar_just_awarded else ""})
 	prof["last_receipt_text"] = cap_txt
 
 	var lpos: Vector3 = _station_positions["crypt_lectern"]
-	var au := _play_3d_cue(&"page_turn", lpos + Vector3(0.0, 1.1, 0.0), sid, cap_txt, "Crypt Lore Lectern")
+	var au := _play_3d_cue(&"page_turn", lpos + Vector3(0.0, 1.1, 0.0), sid, cap_txt, ScreenWords.w("dungeon.alchemy_alcove.crypt_lore_lectern"))
 	if scholar_just_awarded:
-		_play_ui_cue(&"ui_level_unlock", sid, "All the tablets are read, and you know this place as its builders did.", "Crypt Lore Lectern")
+		_play_ui_cue(&"ui_level_unlock", sid, ScreenWords.w("dungeon.alchemy_alcove.all_the_tablets_are_read_and"), ScreenWords.w("dungeon.alchemy_alcove.crypt_lore_lectern"))
 
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
@@ -1092,7 +1092,7 @@ func find_nearest_station(world_pos: Vector3) -> Dictionary:
 		if d <= STATION_INTERACT_REACH_M and absf(world_pos.y - spos.y) <= 3.2 and d < float(best["dist_m"]):
 			best = {
 				"station_id": sid_k,
-				"label": String((DEFAULT_STATION_SPECS[sid_k] as Dictionary)["label"]),
+				"label": String((ScreenWords.said(DEFAULT_STATION_SPECS[sid_k]) as Dictionary)["label"]),
 				"dist_m": d,
 			}
 	return best
@@ -1119,15 +1119,15 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 	var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
 	var prof: Dictionary = _slot_profiles.get(active_slot_id, {})
 	if st_id == "alchemy_bench":
-		_prompt_label.text = "[%s] Work at the still" % key_hint
-		prompt_words = "Work at the alchemist's bench"
+		_prompt_label.text = ScreenWords.w("dungeon.alchemy_alcove.work_at_the_still", {"key_hint": key_hint})
+		prompt_words = ScreenWords.w("dungeon.alchemy_alcove.work_at_the_alchemists_bench")
 	elif st_id == "sanctified_font":
-		_prompt_label.text = "[%s] Drink from the spring" % key_hint
-		prompt_words = "Drink from the sanctified font"
+		_prompt_label.text = ScreenWords.w("dungeon.alchemy_alcove.drink_from_the_spring", {"key_hint": key_hint})
+		prompt_words = ScreenWords.w("dungeon.alchemy_alcove.drink_from_the_sanctified_font")
 	else:
 		var disc_n := (prof.get("discovered_tablets", []) as Array).size()
-		_prompt_label.text = "[%s] Read the tablets" % key_hint
-		prompt_words = "Read the crypt lectern · %d of %d tablets found" % [disc_n, TABLET_ORDER.size()]
+		_prompt_label.text = ScreenWords.w("dungeon.alchemy_alcove.read_the_tablets", {"key_hint": key_hint})
+		prompt_words = ScreenWords.w("dungeon.alchemy_alcove.read_the_crypt_lectern_of", {"disc_n": int(disc_n), "tablet_order": TABLET_ORDER.size()})
 	_prompt_panel.visible = not host_prompt
 	return true
 
@@ -1144,7 +1144,7 @@ func open_station_panel(station_id: String = "alchemy_bench", slot_id: int = 0) 
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "You step up to the %s." % String((DEFAULT_STATION_SPECS[st_id] as Dictionary)["label"]), "Vault Sanctuary")
+	_play_ui_cue(&"ui_panel_open", sid, ScreenWords.w("dungeon.alchemy_alcove.you_step_up_to_the", {"label": String((ScreenWords.said(DEFAULT_STATION_SPECS[st_id]) as Dictionary)["label"])}), ScreenWords.w("dungeon.alchemy_alcove.vault_sanctuary"))
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
 	panel_opened.emit(st_id, sid)
@@ -1405,7 +1405,7 @@ func import_state_dict_checked(state: Dictionary) -> Dictionary:
 			_normalize_slot_profile_types(pd, sid)
 			_slot_profiles[sid] = pd
 			if not item_ledger.is_slot_active(sid):
-				item_ledger.join_player(sid, int(pd["person_id"]), String(pd["actor_name"]), "Sunken Vault", "hearthfolk", 150)
+				item_ledger.join_player(sid, int(pd["person_id"]), String(pd["actor_name"]), ScreenWords.w("dungeon.alchemy_alcove.sunken_vault"), "hearthfolk", 150)
 
 	var st_in: Dictionary = meta.get("station_stats", {}) as Dictionary
 	for sk: String in [
@@ -1535,7 +1535,7 @@ func _build_alchemy_bench(world_pos: Vector3) -> void:
 	_bench_root = Node3D.new()
 	_bench_root.name = "AlchemistAlembicBench"
 	_bench_root.position = world_pos
-	_bench_root.rotation.y = deg_to_rad(float((DEFAULT_STATION_SPECS["alchemy_bench"] as Dictionary)["facing_deg"]))
+	_bench_root.rotation.y = deg_to_rad(float((ScreenWords.said(DEFAULT_STATION_SPECS["alchemy_bench"]) as Dictionary)["facing_deg"]))
 	_world_root.add_child(_bench_root)
 
 	var stone_dark := _mat_pbr(Color("#2b3138"), 0.88, 0.08)
@@ -1602,7 +1602,7 @@ func _build_alchemy_bench(world_pos: Vector3) -> void:
 	# 3. Carved Basalt Mortar & Pestle (Front-Right of table)
 	_add_cyl(_bench_root, "MortarBowl", 0.095, 0.068, 0.11, 12, Vector3(0.46, 0.92, 0.16), basalt_mat)
 	_add_cyl(_bench_root, "MortarPowder", 0.072, 0.065, 0.025, 10, Vector3(0.46, 0.965, 0.16), _mat_glow(Color("#62f6aa"), 1.6))
-	var pestle := _add_cyl(_bench_root, "Pestle", 0.022, 0.016, 0.18, 8, Vector3(0.50, 1.02, 0.16), stone_top)
+	var pestle := _add_cyl(_bench_root, ScreenWords.w("dungeon.alchemy_alcove.pestle"), 0.022, 0.016, 0.18, 8, Vector3(0.50, 1.02, 0.16), stone_top)
 	pestle.rotation_degrees = Vector3(12.0, 0.0, -34.0)
 
 	# 4. Wrought-Iron Hook & Green-Tinted Alchemist's Lantern (`OmniLight3D`)
@@ -1753,7 +1753,7 @@ func _build_crypt_lectern(world_pos: Vector3) -> void:
 	_lectern_root = Node3D.new()
 	_lectern_root.name = "CarvedCryptLoreLectern"
 	_lectern_root.position = world_pos
-	_lectern_root.rotation.y = deg_to_rad(float((DEFAULT_STATION_SPECS["crypt_lectern"] as Dictionary)["facing_deg"]))
+	_lectern_root.rotation.y = deg_to_rad(float((ScreenWords.said(DEFAULT_STATION_SPECS["crypt_lectern"]) as Dictionary)["facing_deg"]))
 	_world_root.add_child(_lectern_root)
 
 	var stone_dark := _mat_pbr(Color("#2a2f36"), 0.88, 0.08)
@@ -2011,7 +2011,7 @@ func _build_overlay_ui() -> void:
 	title_vb.rotation = 0.0
 	hdr.add_child(title_vb)
 
-	_lbl_panel_title = _make_label("SUNKEN VAULT ALCHEMIST'S ALCOVE", 17, Color("#f4e6c6"), _font_title)
+	_lbl_panel_title = _make_label(ScreenWords.w("dungeon.alchemy_alcove.sunken_vault_alchemists_alcove"), 17, Color("#f4e6c6"), _font_title)
 	_lbl_panel_title.name = "AlcoveTitleLabel"
 	_lbl_panel_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_title)
@@ -2021,11 +2021,11 @@ func _build_overlay_ui() -> void:
 	_lbl_panel_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_subtitle)
 
-	_pill_panel_status = _make_status_pill("SANCTUARY", Color("#163628"), Color("#a8f8d0"), Color("#56d89e"))
+	_pill_panel_status = _make_status_pill(ScreenWords.w("dungeon.alchemy_alcove.sanctuary"), Color("#163628"), Color("#a8f8d0"), Color("#56d89e"))
 	_pill_panel_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr.add_child(_pill_panel_status)
 
-	var close_btn := _make_action_button("Close", "BtnAlcoveClose", false)
+	var close_btn := _make_action_button(ScreenWords.w("dungeon.hazards_warden.close"), "BtnAlcoveClose", false)
 	close_btn.pressed.connect(func() -> void: close_panel())
 	hdr.add_child(close_btn)
 
@@ -2038,7 +2038,7 @@ func _build_overlay_ui() -> void:
 
 	_tab_buttons.clear()
 	for st_id: String in STATION_ORDER:
-		var short_nm := String((DEFAULT_STATION_SPECS[st_id] as Dictionary)["short_label"])
+		var short_nm := String((ScreenWords.said(DEFAULT_STATION_SPECS[st_id]) as Dictionary)["short_label"])
 		var tb := _make_action_button(short_nm, "BtnAlcoveTab_" + st_id, st_id == "alchemy_bench")
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var bound_id := st_id
@@ -2055,21 +2055,21 @@ func _build_overlay_ui() -> void:
 
 	var sp1 := _make_card_panel(Color("#122120"), Color("#4ec890"), 8, 4, 2, 1)
 	sp1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lbl_strip_brews = _make_label("BREWS: 0 · OIL +0%", 10, Color("#a2f4cc"), _font_label)
+	_lbl_strip_brews = _make_label(ScreenWords.w("dungeon.alchemy_alcove.brews_0_oil_0"), 10, Color("#a2f4cc"), _font_label)
 	_lbl_strip_brews.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sp1.add_child(_lbl_strip_brews)
 	strip_row.add_child(sp1)
 
 	var sp2 := _make_card_panel(Color("#122026"), Color("#4cb8e6"), 8, 4, 2, 1)
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lbl_strip_vitals = _make_label("HP 100/100 · STAM 100", 10, Color("#96e8ff"), _font_label)
+	_lbl_strip_vitals = _make_label(ScreenWords.w("dungeon.alchemy_alcove.hp_100_100_stam_100"), 10, Color("#96e8ff"), _font_label)
 	_lbl_strip_vitals.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sp2.add_child(_lbl_strip_vitals)
 	strip_row.add_child(sp2)
 
 	var sp3 := _make_card_panel(Color("#1f1c16"), Color("#d4a442"), 8, 4, 2, 1)
 	sp3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lbl_strip_lore = _make_label("LORE TABLETS: 0 / 4", 10, Color("#ffe098"), _font_label)
+	_lbl_strip_lore = _make_label(ScreenWords.w("dungeon.alchemy_alcove.lore_tablets_0_4"), 10, Color("#ffe098"), _font_label)
 	_lbl_strip_lore.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sp3.add_child(_lbl_strip_lore)
 	strip_row.add_child(sp3)
@@ -2109,7 +2109,7 @@ func _build_overlay_ui() -> void:
 	_lbl_footer_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fvb.add_child(_lbl_footer_meta)
 
-	_lbl_footer_receipt = _make_label("Sanctuary Alcove ready.", 12, Color("#e8e2d0"), _font_body)
+	_lbl_footer_receipt = _make_label(ScreenWords.w("dungeon.alchemy_alcove.sanctuary_alcove_ready"), 12, Color("#e8e2d0"), _font_body)
 	_lbl_footer_receipt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fvb.add_child(_lbl_footer_receipt)
 
@@ -2129,13 +2129,13 @@ func _build_alchemy_view() -> VBoxContainer:
 	info_card.add_child(ivb)
 
 	ivb.add_child(_make_label(ScreenWords.w("screen.alcove.bench"), 10, Color("#8cf4c2"), _font_label))
-	_lbl_alchemy_mastery = _make_label("Mastery: 10.0% · Illustrated Herbal: 0 species · Forge Brews: 0", 13, Color("#f2ecde"), _font_body_bold)
+	_lbl_alchemy_mastery = _make_label(ScreenWords.w("dungeon.alchemy_alcove.mastery_10_0_illustrated_herbal"), 13, Color("#f2ecde"), _font_body_bold)
 	_lbl_alchemy_mastery.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ivb.add_child(_lbl_alchemy_mastery)
-	_lbl_alchemy_buffs = _make_label("Active Buffs: Sightline +0% · Venom-Ward: Inactive · Ironbark Poise: +0", 12, Color("#c2e2d4"), _font_body)
+	_lbl_alchemy_buffs = _make_label(ScreenWords.w("dungeon.alchemy_alcove.active_buffs_sightline_0_venom"), 12, Color("#c2e2d4"), _font_body)
 	_lbl_alchemy_buffs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ivb.add_child(_lbl_alchemy_buffs)
-	_lbl_alchemy_reagents = _make_label("Stocked Vault Reagents: Myrrh Resin, Luminous Mycelia, Bloodcap, Frostleaf, Bog-Willow", 12, Color("#a8c8be"), _font_body)
+	_lbl_alchemy_reagents = _make_label(ScreenWords.w("dungeon.alchemy_alcove.stocked_vault_reagents_myrrh"), 12, Color("#a8c8be"), _font_body)
 	_lbl_alchemy_reagents.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ivb.add_child(_lbl_alchemy_reagents)
 	_alchemy_view_box.add_child(info_card)
@@ -2146,17 +2146,17 @@ func _build_alchemy_view() -> VBoxContainer:
 	btn_vb.rotation = 0.0
 	_alchemy_view_box.add_child(btn_vb)
 
-	_btn_torch_oil = _make_action_button("DISTILL TORCH-OIL FLASK  (+2 OIL · +15% SIGHTLINE)", "BtnAlcoveTorchOil", true)
+	_btn_torch_oil = _make_action_button(ScreenWords.w("dungeon.alchemy_alcove.distill_torch_oil_flask_2_oil"), "BtnAlcoveTorchOil", true)
 	_btn_torch_oil.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_torch_oil.pressed.connect(func() -> void: action_alchemy_brew("torch_oil_flask", active_slot_id))
 	btn_vb.add_child(_btn_torch_oil)
 
-	_btn_venom_antidote = _make_action_button("BREW VENOM-WARD ANTIDOTE  (COUNTERS NEEDLE TRAP VENOM)", "BtnAlcoveVenomAntidote", true)
+	_btn_venom_antidote = _make_action_button(ScreenWords.w("dungeon.alchemy_alcove.brew_venom_ward_antidote_2"), "BtnAlcoveVenomAntidote", true)
 	_btn_venom_antidote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_venom_antidote.pressed.connect(func() -> void: action_alchemy_brew("venom_ward_antidote", active_slot_id))
 	btn_vb.add_child(_btn_venom_antidote)
 
-	_btn_ironbark_tincture = _make_action_button("MIX IRONBARK TINCTURE  (+25 POISE FOR WARDEN DUEL)", "BtnAlcoveIronbarkTincture", true)
+	_btn_ironbark_tincture = _make_action_button(ScreenWords.w("dungeon.alchemy_alcove.mix_ironbark_tincture_25_poise"), "BtnAlcoveIronbarkTincture", true)
 	_btn_ironbark_tincture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_ironbark_tincture.pressed.connect(func() -> void: action_alchemy_brew("ironbark_tincture", active_slot_id))
 	btn_vb.add_child(_btn_ironbark_tincture)
@@ -2168,7 +2168,7 @@ func _build_alchemy_view() -> VBoxContainer:
 	lvb.rotation = 0.0
 	ledger_card.add_child(lvb)
 	lvb.add_child(_make_label(ScreenWords.w("screen.alcove.phials"), 10, Color("#98e8d4"), _font_label))
-	_lbl_alchemy_ledger = _make_label("No phials distilled yet. Use the brass alembic above.", 12, Color("#dcd6c4"), _font_body)
+	_lbl_alchemy_ledger = _make_label(ScreenWords.w("dungeon.alchemy_alcove.no_phials_distilled_yet_use_the"), 12, Color("#dcd6c4"), _font_body)
 	_lbl_alchemy_ledger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lvb.add_child(_lbl_alchemy_ledger)
 	_alchemy_view_box.add_child(ledger_card)
@@ -2180,8 +2180,8 @@ func _build_alchemy_view() -> VBoxContainer:
 	tvb.add_theme_constant_override(&"separation", 3)
 	tvb.rotation = 0.0
 	triad_card.add_child(tvb)
-	tvb.add_child(_make_label("SUNKEN VAULT SANCTUARY TRIAD STATUS", 10, Color("#ffd882"), _font_label))
-	_lbl_alchemy_triad_status = _make_label("Font & Crypt Lore status ready.", 12, Color("#dcd6c4"), _font_body)
+	tvb.add_child(_make_label(ScreenWords.w("dungeon.alchemy_alcove.sunken_vault_sanctuary_triad"), 10, Color("#ffd882"), _font_label))
+	_lbl_alchemy_triad_status = _make_label(ScreenWords.w("dungeon.alchemy_alcove.font_crypt_lore_status_ready"), 12, Color("#dcd6c4"), _font_body)
 	_lbl_alchemy_triad_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tvb.add_child(_lbl_alchemy_triad_status)
 	_alchemy_view_box.add_child(triad_card)
@@ -2204,15 +2204,15 @@ func _build_font_view() -> VBoxContainer:
 	vvb.rotation = 0.0
 	vit_card.add_child(vvb)
 
-	vvb.add_child(_make_label("SANCTIFIED RESTORATIVE FONT · DELVER VITALS & LIVE WARDEN SYNC", 10, Color("#8aeaff"), _font_label))
-	_lbl_font_vitals = _make_label("HP 100/100 · STAMINA 100/100 · POISE 60/60", 13, Color("#f4eee0"), _font_body_bold)
+	vvb.add_child(_make_label(ScreenWords.w("dungeon.alchemy_alcove.sanctified_restorative_font"), 10, Color("#8aeaff"), _font_label))
+	_lbl_font_vitals = _make_label(ScreenWords.w("dungeon.alchemy_alcove.hp_100_100_stamina_100_100"), 13, Color("#f4eee0"), _font_body_bold)
 	_lbl_font_vitals.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vvb.add_child(_lbl_font_vitals)
 	_bar_font_hp = _make_vital_bar(Color("#38c484"), 100.0)
 	vvb.add_child(_bar_font_hp)
 	_bar_font_stam = _make_vital_bar(Color("#4cc4f4"), 100.0)
 	vvb.add_child(_bar_font_stam)
-	_lbl_font_sync_note = _make_label("Live sync ready: drinking restores HP & Stamina inside the Vault Warden duel.", 12, Color("#b6d6e2"), _font_body)
+	_lbl_font_sync_note = _make_label(ScreenWords.w("dungeon.alchemy_alcove.live_sync_ready_drinking"), 12, Color("#b6d6e2"), _font_body)
 	_lbl_font_sync_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vvb.add_child(_lbl_font_sync_note)
 	_font_view_box.add_child(vit_card)
@@ -2222,17 +2222,17 @@ func _build_font_view() -> VBoxContainer:
 	btn_vb.rotation = 0.0
 	_font_view_box.add_child(btn_vb)
 
-	_btn_drink_spring = _make_action_button("DRINK FROM THE VAULT SPRING  (+45 HP · +55 STAMINA)", "BtnAlcoveDrinkSpring", true)
+	_btn_drink_spring = _make_action_button(ScreenWords.w("dungeon.alchemy_alcove.drink_from_the_vault_spring_45"), "BtnAlcoveDrinkSpring", true)
 	_btn_drink_spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_drink_spring.pressed.connect(func() -> void: action_font_drink_spring(active_slot_id))
 	btn_vb.add_child(_btn_drink_spring)
 
-	_btn_anoint_blade = _make_action_button("ANOINT BLADE WITH CONSECRATED WATER  (+20% EDGE · 5 HITS)", "BtnAlcoveAnointBlade", false)
+	_btn_anoint_blade = _make_action_button(ScreenWords.w("dungeon.alchemy_alcove.anoint_blade_with_consecrated"), "BtnAlcoveAnointBlade", false)
 	_btn_anoint_blade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_anoint_blade.pressed.connect(func() -> void: action_font_anoint_blade(active_slot_id))
 	btn_vb.add_child(_btn_anoint_blade)
 
-	_btn_offer_coin = _make_action_button("OFFER SILVER COIN FOR DELVER'S BLESSING  (-25p)", "BtnAlcoveOfferCoin", false)
+	_btn_offer_coin = _make_action_button(ScreenWords.w("dungeon.alchemy_alcove.offer_silver_coin_for_delvers"), "BtnAlcoveOfferCoin", false)
 	_btn_offer_coin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_offer_coin.pressed.connect(func() -> void: action_font_offer_silver_coin(active_slot_id))
 	btn_vb.add_child(_btn_offer_coin)
@@ -2250,8 +2250,8 @@ func _build_font_view() -> VBoxContainer:
 	bvb.add_theme_constant_override(&"separation", 3)
 	bvb.rotation = 0.0
 	b_card.add_child(bvb)
-	bvb.add_child(_make_label("CONSECRATED BLADE", 10, Color("#8ce8ff"), _font_label))
-	_lbl_font_blade_status = _make_label("Unanointed", 12, Color("#dcd6c6"), _font_body)
+	bvb.add_child(_make_label(ScreenWords.w("dungeon.alchemy_alcove.consecrated_blade"), 10, Color("#8ce8ff"), _font_label))
+	_lbl_font_blade_status = _make_label(ScreenWords.w("dungeon.alchemy_alcove.unanointed"), 12, Color("#dcd6c6"), _font_body)
 	_lbl_font_blade_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bvb.add_child(_lbl_font_blade_status)
 	rite_grid.add_child(b_card)
@@ -2262,8 +2262,8 @@ func _build_font_view() -> VBoxContainer:
 	ovb.add_theme_constant_override(&"separation", 3)
 	ovb.rotation = 0.0
 	o_card.add_child(ovb)
-	ovb.add_child(_make_label("DELVER'S BLESSING & PURSE", 10, Color("#ffd882"), _font_label))
-	_lbl_font_blessing_status = _make_label("Purse: 250p · Offerings: 0", 12, Color("#dcd6c6"), _font_body)
+	ovb.add_child(_make_label(ScreenWords.w("dungeon.alchemy_alcove.delvers_blessing_purse"), 10, Color("#ffd882"), _font_label))
+	_lbl_font_blessing_status = _make_label(ScreenWords.w("dungeon.alchemy_alcove.purse_250p_offerings_0"), 12, Color("#dcd6c6"), _font_body)
 	_lbl_font_blessing_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ovb.add_child(_lbl_font_blessing_status)
 	rite_grid.add_child(o_card)
@@ -2284,12 +2284,12 @@ func _build_lectern_view() -> VBoxContainer:
 	hdr_row.rotation = 0.0
 	_lectern_view_box.add_child(hdr_row)
 
-	_lbl_lectern_progress = _make_label("CARVED CRYPT LORE TABLETS: 0 / 4 DECIPHERED", 11, Color("#ffe092"), _font_label)
+	_lbl_lectern_progress = _make_label(ScreenWords.w("dungeon.alchemy_alcove.carved_crypt_lore_tablets_0_4"), 11, Color("#ffe092"), _font_label)
 	_lbl_lectern_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lbl_lectern_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hdr_row.add_child(_lbl_lectern_progress)
 
-	_pill_scholar_badge = _make_status_pill("IN PROGRESS", Color("#262218"), Color("#ebd69c"), Color("#9a7c3c"))
+	_pill_scholar_badge = _make_status_pill(ScreenWords.w("dungeon.alchemy_alcove.in_progress"), Color("#262218"), Color("#ebd69c"), Color("#9a7c3c"))
 	hdr_row.add_child(_pill_scholar_badge)
 
 	var tgrid := GridContainer.new()
@@ -2304,7 +2304,7 @@ func _build_lectern_view() -> VBoxContainer:
 	_tablet_buttons.clear()
 	for ti in TABLET_ORDER.size():
 		var tid := TABLET_ORDER[ti]
-		var sp: Dictionary = TABLET_SPECS[tid]
+		var sp: Dictionary = ScreenWords.said(TABLET_SPECS[tid])
 		var b := _make_action_button("%s. %s" % [String(sp["numeral"]), String(sp["title"]).to_upper()], "BtnAlcoveTablet_%d" % ti, false)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var bound_tid := tid
@@ -2320,19 +2320,19 @@ func _build_lectern_view() -> VBoxContainer:
 	rvb.rotation = 0.0
 	read_card.add_child(rvb)
 
-	_lbl_tablet_title = _make_label("I. THE BUILDER'S MIRROR AXIOM", 15, Color("#f8eac8"), _font_title)
+	_lbl_tablet_title = _make_label(ScreenWords.w("dungeon.alchemy_alcove.i_the_builders_mirror_axiom"), 15, Color("#f8eac8"), _font_title)
 	_lbl_tablet_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rvb.add_child(_lbl_tablet_title)
 
-	_lbl_tablet_subtitle = _make_label("Reliquary Prism Geometry & Vault Sightlines", 11, Color("#b6d6c8"), _font_label)
+	_lbl_tablet_subtitle = _make_label(ScreenWords.w("dungeon.alchemy_alcove.reliquary_prism_geometry_vault"), 11, Color("#b6d6c8"), _font_label)
 	_lbl_tablet_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rvb.add_child(_lbl_tablet_subtitle)
 
-	_lbl_tablet_inscription = _make_label("Select a carved tablet above to decipher its illuminated inscription.", 13, Color("#ece4d0"), _font_body)
+	_lbl_tablet_inscription = _make_label(ScreenWords.w("dungeon.alchemy_alcove.select_a_carved_tablet_above_to"), 13, Color("#ece4d0"), _font_body)
 	_lbl_tablet_inscription.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rvb.add_child(_lbl_tablet_inscription)
 
-	_lbl_tablet_hint = _make_label("Tactical Vault Hint will appear upon deciphering.", 12, Color("#96f0c4"), _font_body_bold)
+	_lbl_tablet_hint = _make_label(ScreenWords.w("dungeon.alchemy_alcove.tactical_vault_hint_will_appear"), 12, Color("#96f0c4"), _font_body_bold)
 	_lbl_tablet_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rvb.add_child(_lbl_tablet_hint)
 
@@ -2344,22 +2344,18 @@ func _refresh_overlay_ui() -> void:
 	if not is_instance_valid(_main_panel):
 		return
 	var prof: Dictionary = _slot_profiles.get(active_slot_id, {}) as Dictionary
-	var actor_nm := String(prof.get("actor_name", "Delver Slot %d" % active_slot_id))
+	var actor_nm := String(prof.get("actor_name", ScreenWords.w("dungeon.hazards_warden.delver_slot_2", {"active_slot_id": active_slot_id})))
 	var vitals := _resolve_live_vitals(active_slot_id)
 	var disc_list: Array = prof.get("discovered_tablets", []) as Array
 	var total_brews := int(prof.get("torch_oil_flasks", 0)) + int(prof.get("venom_antidotes", 0)) + int(prof.get("ironbark_tinctures", 0))
 	var sight_pct := int(prof.get("sightline_bonus_milli", 0)) / 10
 
 	if is_instance_valid(_lbl_strip_brews):
-		_lbl_strip_brews.text = "BREWS: %d · OIL +%d%%" % [total_brews, sight_pct]
+		_lbl_strip_brews.text = ScreenWords.w("dungeon.alchemy_alcove.brews_oil", {"total_brews": total_brews, "sight_pct": sight_pct})
 	if is_instance_valid(_lbl_strip_vitals):
-		_lbl_strip_vitals.text = "HP %d/%d · STAM %d" % [
-			int(vitals["hp_milli"]) / 1000,
-			int(vitals["max_hp_milli"]) / 1000,
-			int(vitals["stamina_milli"]) / 1000,
-		]
+		_lbl_strip_vitals.text = ScreenWords.w("dungeon.alchemy_alcove.hp_stam", {"hp_milli": int(int(vitals["hp_milli"]) / 1000), "max_hp_milli": int(int(vitals["max_hp_milli"]) / 1000), "stamina_milli": int(int(vitals["stamina_milli"]) / 1000)})
 	if is_instance_valid(_lbl_strip_lore):
-		_lbl_strip_lore.text = "LORE TABLETS: %d / %d" % [disc_list.size(), TABLET_ORDER.size()]
+		_lbl_strip_lore.text = ScreenWords.w("dungeon.alchemy_alcove.lore_tablets", {"disc_list": disc_list.size(), "tablet_order": TABLET_ORDER.size()})
 
 	for st_id: String in STATION_ORDER:
 		var tb: Button = _tab_buttons.get(st_id, null) as Button
@@ -2373,42 +2369,33 @@ func _refresh_overlay_ui() -> void:
 	if is_instance_valid(_lectern_view_box):
 		_lectern_view_box.visible = (active_station_id == "crypt_lectern")
 
-	var st_label := String((DEFAULT_STATION_SPECS[active_station_id] as Dictionary)["label"]).to_upper()
+	var st_label := String((ScreenWords.said(DEFAULT_STATION_SPECS[active_station_id]) as Dictionary)["label"]).to_upper()
 	if is_instance_valid(_lbl_panel_title):
 		_lbl_panel_title.text = st_label
 	if is_instance_valid(_lbl_panel_subtitle):
 		_lbl_panel_subtitle.text = ScreenWords.w("screen.alcove.subtitle", {"name": PlayerWords.name_for(active_slot_id, actor_nm)})
 
 	if active_station_id == "alchemy_bench":
-		_update_status_pill(_pill_panel_status, "ALEMBIC LIVE", true, false)
+		_update_status_pill(_pill_panel_status, ScreenWords.w("dungeon.alchemy_alcove.alembic_live"), true, false)
 		var h_st := herbalism_sim.get_slot_state(active_slot_id) if herbalism_sim != null else {}
 		var f_st := alchemy_forge.get_slot_state(active_slot_id) if alchemy_forge != null else {}
 		var mastery_pct := float(int(h_st.get("mastery_bps", 1000))) / 100.0
 		var herbal_cnt := (h_st.get("herbal_catalog", {}) as Dictionary).size()
 		var forge_cnt := int(f_st.get("brews_completed", 0))
 		if is_instance_valid(_lbl_alchemy_mastery):
-			_lbl_alchemy_mastery.text = "Herbalism Mastery: %.1f%% · Illustrated Herbal: %d species · M9 Forge Brews: %d" % [
-				mastery_pct, herbal_cnt, forge_cnt
-			]
+			_lbl_alchemy_mastery.text = ScreenWords.w("dungeon.alchemy_alcove.herbalism_mastery_illustrated", {"mastery_pct": "%.1f" % [mastery_pct], "herbal_cnt": int(herbal_cnt), "forge_cnt": forge_cnt})
 		if is_instance_valid(_lbl_alchemy_buffs):
-			_lbl_alchemy_buffs.text = "Torch-Oil: %d (%d chg, +%d%% sight) · Venom-Ward: %d chg · Ironbark Poise: +%d (%d beats)" % [
-				int(prof.get("torch_oil_flasks", 0)),
-				int(prof.get("oil_charges", 0)),
-				sight_pct,
-				int(prof.get("venom_ward_charges", 0)),
-				int(prof.get("ironbark_poise_bonus_milli", 0)) / 1000,
-				int(prof.get("ironbark_duel_beats_remaining", 0)),
-			]
+			_lbl_alchemy_buffs.text = ScreenWords.w("dungeon.alchemy_alcove.torch_oil_chg_sight_venom_ward", {"torch_oil_flasks": int(prof.get("torch_oil_flasks", 0)), "oil_charges": int(prof.get("oil_charges", 0)), "sight_pct": sight_pct, "venom_ward_charges": int(prof.get("venom_ward_charges", 0)), "ironbark_poise_bonus": int(int(prof.get("ironbark_poise_bonus_milli", 0)) / 1000), "ironbark_duel_beats_": int(prof.get("ironbark_duel_beats_remaining", 0))})
 		if is_instance_valid(_lbl_alchemy_ledger):
 			var minted: Array = prof.get("minted_alchemy_items", []) as Array
 			if minted.is_empty():
-				_lbl_alchemy_ledger.text = "No phials distilled yet. Use the brass alembic actions above."
+				_lbl_alchemy_ledger.text = ScreenWords.w("dungeon.alchemy_alcove.no_phials_distilled_yet_use_the_2")
 			else:
 				var lines: PackedStringArray = PackedStringArray()
 				for m_v: Variant in minted:
 					var md: Dictionary = m_v as Dictionary
 					lines.append("• %s · %s · potency %d%% (%s)" % [
-						String(md.get("label", "Phial")),
+						String(md.get("label", ScreenWords.w("dungeon.alchemy_alcove.phial"))),
 						String(md.get("item_id_hex", "0x0")),
 						int(md.get("potency_milli", 0)) / 10,
 						String(md.get("dominant_substance", "essence")),
@@ -2416,22 +2403,13 @@ func _refresh_overlay_ui() -> void:
 				_lbl_alchemy_ledger.text = "\n".join(lines)
 		if is_instance_valid(_lbl_alchemy_triad_status):
 			var tier_idx := clampi(int(prof.get("blessing_tier", 0)), 0, 3)
-			var scholar_tag := "CRYPT SCHOLAR (+%dp)" % CRYPT_SCHOLAR_BONUS_PENCE if bool(prof.get("crypt_scholar_awarded", false)) else "%d/4 tablets read" % disc_list.size()
-			var blade_tag := "Anointed (+20%% · %d hits)" % int(prof.get("anointed_strikes_remaining", 0)) if bool(prof.get("blade_anointed", false)) else "Unanointed"
-			_lbl_alchemy_triad_status.text = "Sanctified Font: HP %d/%d · STAM %d/%d · Blade: %s\nDelver's Blessing: %s (%dp offered) · Crypt Lectern: %s" % [
-				int(vitals["hp_milli"]) / 1000,
-				int(vitals["max_hp_milli"]) / 1000,
-				int(vitals["stamina_milli"]) / 1000,
-				int(vitals["max_stamina_milli"]) / 1000,
-				blade_tag,
-				BLESSING_TIER_NAMES[tier_idx],
-				int(prof.get("total_silver_offered_pence", 0)),
-				scholar_tag,
-			]
+			var scholar_tag := ScreenWords.w("dungeon.alchemy_alcove.crypt_scholar_p", {"crypt_scholar_bonus_": int(CRYPT_SCHOLAR_BONUS_PENCE)}) if bool(prof.get("crypt_scholar_awarded", false)) else ScreenWords.w("dungeon.alchemy_alcove.n_4_tablets_read", {"disc_list": disc_list.size()})
+			var blade_tag := ScreenWords.w("dungeon.alchemy_alcove.anointed_20_hits", {"anointed_strikes_rem": int(prof.get("anointed_strikes_remaining", 0))}) if bool(prof.get("blade_anointed", false)) else ScreenWords.w("dungeon.alchemy_alcove.unanointed")
+			_lbl_alchemy_triad_status.text = ScreenWords.w("dungeon.alchemy_alcove.sanctified_font_hp_stam_blade", {"hp_milli": int(int(vitals["hp_milli"]) / 1000), "max_hp_milli": int(int(vitals["max_hp_milli"]) / 1000), "stamina_milli": int(int(vitals["stamina_milli"]) / 1000), "max_stamina_milli": int(int(vitals["max_stamina_milli"]) / 1000), "blade_tag": blade_tag, "blessing_tier_names": ScreenWords.w(BLESSING_TIER_NAMES[tier_idx]), "total_silver_offered": int(prof.get("total_silver_offered_pence", 0)), "scholar_tag": scholar_tag})
 
 	elif active_station_id == "sanctified_font":
 		var blessed := bool(prof.get("delvers_blessing_active", false))
-		_update_status_pill(_pill_panel_status, "BLESSED T%d" % int(prof.get("blessing_tier", 0)) if blessed else "SPRING READY", blessed, false)
+		_update_status_pill(_pill_panel_status, ScreenWords.w("dungeon.alchemy_alcove.blessed_t", {"blessing_tier": int(prof.get("blessing_tier", 0))}) if blessed else ScreenWords.w("dungeon.alchemy_alcove.spring_ready"), blessed, false)
 		var hp_i := int(vitals["hp_milli"]) / 1000
 		var mhp_i := int(vitals["max_hp_milli"]) / 1000
 		var st_i := int(vitals["stamina_milli"]) / 1000
@@ -2439,7 +2417,7 @@ func _refresh_overlay_ui() -> void:
 		var po_i := int(vitals["poise_milli"]) / 1000
 		var mpo_i := int(vitals["max_poise_milli"]) / 1000
 		if is_instance_valid(_lbl_font_vitals):
-			_lbl_font_vitals.text = "HP %d/%d · STAMINA %d/%d · POISE %d/%d" % [hp_i, mhp_i, st_i, mst_i, po_i, mpo_i]
+			_lbl_font_vitals.text = ScreenWords.w("dungeon.alchemy_alcove.hp_stamina_poise", {"hp_i": hp_i, "mhp_i": mhp_i, "st_i": st_i, "mst_i": mst_i, "po_i": po_i, "mpo_i": mpo_i})
 		if is_instance_valid(_bar_font_hp):
 			_bar_font_hp.max_value = float(mhp_i)
 			_bar_font_hp.value = float(hp_i)
@@ -2454,61 +2432,49 @@ func _refresh_overlay_ui() -> void:
 			)
 		if is_instance_valid(_lbl_font_blade_status):
 			_lbl_font_blade_status.text = (
-				"ANOINTED (+%d%% consecrated edge · %d strikes left)" % [
-					int(prof.get("sanctified_edge_bonus_milli", 200)) / 10,
-					int(prof.get("anointed_strikes_remaining", 0)),
-				]
+				ScreenWords.w("dungeon.alchemy_alcove.anointed_consecrated_edge", {"sanctified_edge_bonu": int(int(prof.get("sanctified_edge_bonus_milli", 200)) / 10), "anointed_strikes_rem": int(prof.get("anointed_strikes_remaining", 0))})
 				if bool(prof.get("blade_anointed", false)) else
-				"Unanointed — dip steel in the sapphire spring for +20% edge."
+				ScreenWords.w("dungeon.alchemy_alcove.unanointed_dip_steel_in_the")
 			)
 		if is_instance_valid(_lbl_font_blessing_status):
 			var tier_i := clampi(int(prof.get("blessing_tier", 0)), 0, 3)
-			_lbl_font_blessing_status.text = "Blessing: %s\nPurse: %dp · Offered: %dp (%d coins)" % [
-				BLESSING_TIER_NAMES[tier_i],
-				int(prof.get("silver_purse_pence", 0)),
-				int(prof.get("total_silver_offered_pence", 0)),
-				int(prof.get("silver_offerings_count", 0)),
-			]
+			_lbl_font_blessing_status.text = ScreenWords.w("dungeon.alchemy_alcove.blessing_purse_p_offered_p", {"blessing_tier_names": ScreenWords.w(BLESSING_TIER_NAMES[tier_i]), "silver_purse_pence": int(prof.get("silver_purse_pence", 0)), "total_silver_offered": int(prof.get("total_silver_offered_pence", 0)), "silver_offerings_cou": int(prof.get("silver_offerings_count", 0))})
 		if is_instance_valid(_btn_offer_coin):
 			_btn_offer_coin.disabled = int(prof.get("silver_purse_pence", 0)) < SILVER_OFFERING_PENCE
 
 	else:
 		var scholar_ok := bool(prof.get("crypt_scholar_awarded", false))
-		_update_status_pill(_pill_panel_status, "CRYPT SCHOLAR" if scholar_ok else "CODEX %d/4" % disc_list.size(), scholar_ok, false)
+		_update_status_pill(_pill_panel_status, ScreenWords.w("dungeon.alchemy_alcove.crypt_scholar") if scholar_ok else ScreenWords.w("dungeon.alchemy_alcove.codex_4", {"disc_list": disc_list.size()}), scholar_ok, false)
 		if is_instance_valid(_lbl_lectern_progress):
-			_lbl_lectern_progress.text = "CARVED CRYPT LORE TABLETS: %d / %d DECIPHERED%s" % [
-				disc_list.size(),
-				TABLET_ORDER.size(),
-				" · +%dp SCHOLAR VALOR" % CRYPT_SCHOLAR_BONUS_PENCE if scholar_ok else "",
-			]
-		_update_status_pill(_pill_scholar_badge, "✦ CRYPT SCHOLAR" if scholar_ok else "%d / 4 READ" % disc_list.size(), scholar_ok, false)
+			_lbl_lectern_progress.text = ScreenWords.w("dungeon.alchemy_alcove.carved_crypt_lore_tablets", {"disc_list": disc_list.size(), "tablet_order": TABLET_ORDER.size(), "crypt_scholar_bonus_": ScreenWords.w("dungeon.alchemy_alcove.p_scholar_valor", {"crypt_scholar_bonus_": int(CRYPT_SCHOLAR_BONUS_PENCE)}) if scholar_ok else ""})
+		_update_status_pill(_pill_scholar_badge, ScreenWords.w("dungeon.alchemy_alcove.crypt_scholar_2") if scholar_ok else ScreenWords.w("dungeon.alchemy_alcove.n_4_read", {"disc_list": disc_list.size()}), scholar_ok, false)
 
 		for tid: String in TABLET_ORDER:
 			var tb: Button = _tablet_buttons.get(tid, null) as Button
 			if is_instance_valid(tb):
-				var sp: Dictionary = TABLET_SPECS[tid]
+				var sp: Dictionary = ScreenWords.said(TABLET_SPECS[tid])
 				var is_read := disc_list.has(tid)
 				tb.text = "%s%s. %s" % ["✓ " if is_read else "", String(sp["numeral"]), String(sp["title"]).to_upper()]
 				_style_tab_button(tb, tid == active_tablet_id)
 
-		var cur_sp: Dictionary = TABLET_SPECS.get(active_tablet_id, TABLET_SPECS[TABLET_ORDER[0]]) as Dictionary
+		var cur_sp: Dictionary = ScreenWords.said(TABLET_SPECS.get(active_tablet_id, ScreenWords.said(TABLET_SPECS[TABLET_ORDER[0]]))) as Dictionary
 		var cur_read := disc_list.has(active_tablet_id)
 		if is_instance_valid(_lbl_tablet_title):
 			_lbl_tablet_title.text = "%s. %s" % [String(cur_sp["numeral"]), String(cur_sp["title"]).to_upper()]
 		if is_instance_valid(_lbl_tablet_subtitle):
 			_lbl_tablet_subtitle.text = "%s · %s" % [
 				String(cur_sp["subtitle"]).to_upper(),
-				"DECIPHERED" if cur_read else "CLICK TABLET TO DECIPHER",
+				ScreenWords.w("dungeon.alchemy_alcove.deciphered") if cur_read else ScreenWords.w("dungeon.alchemy_alcove.click_tablet_to_decipher"),
 			]
 		if is_instance_valid(_lbl_tablet_inscription):
-			_lbl_tablet_inscription.text = String(cur_sp["inscription"]) if cur_read else "Weathered runes shimmer under tallow light — press the tablet button above to decipher its carved text."
+			_lbl_tablet_inscription.text = String(cur_sp["inscription"]) if cur_read else ScreenWords.w("dungeon.alchemy_alcove.weathered_runes_shimmer_under")
 		if is_instance_valid(_lbl_tablet_hint):
-			_lbl_tablet_hint.text = String(cur_sp["tactical_hint"]) if cur_read else "Decipher all 4 tablets to earn the Crypt Scholar bonus (+%dp valor)." % CRYPT_SCHOLAR_BONUS_PENCE
+			_lbl_tablet_hint.text = String(cur_sp["tactical_hint"]) if cur_read else ScreenWords.w("dungeon.alchemy_alcove.decipher_all_4_tablets_to_earn", {"crypt_scholar_bonus_": int(CRYPT_SCHOLAR_BONUS_PENCE)})
 
 	if is_instance_valid(_lbl_footer_meta):
 		_lbl_footer_meta.text = ScreenWords.w("screen.alcove.footer")
 	if is_instance_valid(_lbl_footer_receipt):
-		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", "Sanctuary Alcove ready."))
+		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", ScreenWords.w("dungeon.alchemy_alcove.sanctuary_alcove_ready")))
 	if ModalCard.active():
 		_present_card(prof, vitals, disc_list, sight_pct)
 
@@ -2521,34 +2487,34 @@ func _present_card(prof: Dictionary, vitals: Dictionary, read: Array, sight_pct:
 	var body := ""
 	match active_station_id:
 		"alchemy_bench":
-			title = "The Still"
-			body = "Brass, soot and a smell of resin. Somebody kept this place working long after the vault was shut."
-			facts = [{"k": "Torch oil", "v": "%d flasks, light reaches %d%% further" % [int(prof.get("torch_oil_flasks", 0)), sight_pct]},
-				{"k": "Antidote", "v": "%d doses" % int(prof.get("venom_ward_charges", 0))}, {"k": "Ironbark", "v": "%d blows of steadiness" % int(prof.get("ironbark_duel_beats_remaining", 0))}]
-			choices = [{"id": "torch_oil_flask", "text": "Distil torch oil", "hint": "Your light will reach further in the dark"},
-				{"id": "venom_ward_antidote", "text": "Brew an antidote", "hint": "Against the needle in the north floor"},
-				{"id": "ironbark_tincture", "text": "Mix an ironbark tincture", "hint": "Steadies you against the Warden's blows"}]
+			title = ScreenWords.w("dungeon.alchemy_alcove.the_still")
+			body = ScreenWords.w("dungeon.alchemy_alcove.brass_soot_and_a_smell_of_resin")
+			facts = [{"k": ScreenWords.w("dungeon.alchemy_alcove.torch_oil"), "v": ScreenWords.w("dungeon.alchemy_alcove.flasks_light_reaches_further", {"torch_oil_flasks": int(prof.get("torch_oil_flasks", 0)), "sight_pct": sight_pct})},
+				{"k": ScreenWords.w("dungeon.alchemy_alcove.antidote"), "v": "%d doses" % int(prof.get("venom_ward_charges", 0))}, {"k": ScreenWords.w("dungeon.alchemy_alcove.ironbark"), "v": ScreenWords.w("dungeon.alchemy_alcove.blows_of_steadiness", {"ironbark_duel_beats_": int(prof.get("ironbark_duel_beats_remaining", 0))})}]
+			choices = [{"id": "torch_oil_flask", "text": ScreenWords.w("dungeon.alchemy_alcove.distil_torch_oil"), "hint": ScreenWords.w("dungeon.alchemy_alcove.your_light_will_reach_further")},
+				{"id": "venom_ward_antidote", "text": ScreenWords.w("dungeon.alchemy_alcove.brew_an_antidote"), "hint": ScreenWords.w("dungeon.alchemy_alcove.against_the_needle_in_the_north")},
+				{"id": "ironbark_tincture", "text": ScreenWords.w("dungeon.alchemy_alcove.mix_an_ironbark_tincture"), "hint": ScreenWords.w("dungeon.alchemy_alcove.steadies_you_against_the")}]
 		"sanctified_font":
-			title = "The Spring"
-			body = "Clear water, and cold enough to hurt. Coins lie on the bottom, some of them older than the kingdom."
-			facts = [{"k": "Your health", "v": "%d of %d" % [int(vitals["hp_milli"]) / 1000, int(vitals["max_hp_milli"]) / 1000]},
-				{"k": "Your blade", "v": "blessed for %d blows" % int(prof.get("anointed_strikes_remaining", 0)) if bool(prof.get("blade_anointed", false)) else "plain steel"},
-				{"k": "Blessing", "v": BLESSING_TIER_NAMES[clampi(int(prof.get("blessing_tier", 0)), 0, 3)].get_slice(" (", 0)}]
-			choices = [{"id": "drink", "text": "Drink", "hint": "It mends you"}, {"id": "anoint", "text": "Dip your blade", "hint": "The edge bites deeper for a while"},
-				{"id": "offer", "text": "Drop a coin in the spring (%s)" % VoiceWords.money(SILVER_OFFERING_PENCE), "hint": "The old custom, and the saints keep count",
+			title = ScreenWords.w("dungeon.alchemy_alcove.the_spring")
+			body = ScreenWords.w("dungeon.alchemy_alcove.clear_water_and_cold_enough_to")
+			facts = [{"k": ScreenWords.w("dungeon.alchemy_alcove.your_health"), "v": "%d of %d" % [int(vitals["hp_milli"]) / 1000, int(vitals["max_hp_milli"]) / 1000]},
+				{"k": ScreenWords.w("dungeon.alchemy_alcove.your_blade"), "v": ScreenWords.w("dungeon.alchemy_alcove.blessed_for_blows", {"anointed_strikes_rem": int(prof.get("anointed_strikes_remaining", 0))}) if bool(prof.get("blade_anointed", false)) else ScreenWords.w("dungeon.alchemy_alcove.plain_steel")},
+				{"k": ScreenWords.w("dungeon.alchemy_alcove.blessing"), "v": ScreenWords.w(BLESSING_TIER_NAMES[clampi(int(prof.get("blessing_tier", 0)), 0, 3)]).get_slice(" (", 0)}]
+			choices = [{"id": "drink", "text": ScreenWords.w("dungeon.alchemy_alcove.drink"), "hint": ScreenWords.w("dungeon.alchemy_alcove.it_mends_you")}, {"id": "anoint", "text": ScreenWords.w("dungeon.alchemy_alcove.dip_your_blade"), "hint": ScreenWords.w("dungeon.alchemy_alcove.the_edge_bites_deeper_for_a")},
+				{"id": "offer", "text": ScreenWords.w("dungeon.alchemy_alcove.drop_a_coin_in_the_spring", {"money": VoiceWords.money(SILVER_OFFERING_PENCE)}), "hint": ScreenWords.w("dungeon.alchemy_alcove.the_old_custom_and_the_saints"),
 					"enabled": int(prof.get("silver_purse_pence", 0)) >= SILVER_OFFERING_PENCE}]
 		_:
-			var sp: Dictionary = TABLET_SPECS.get(active_tablet_id, TABLET_SPECS[TABLET_ORDER[0]]) as Dictionary
-			title = "The Carved Tablets"
+			var sp: Dictionary = ScreenWords.said(TABLET_SPECS.get(active_tablet_id, ScreenWords.said(TABLET_SPECS[TABLET_ORDER[0]]))) as Dictionary
+			title = ScreenWords.w("dungeon.alchemy_alcove.the_carved_tablets")
 			body = "%s\n\n%s" % [String(sp["title"]), String(sp["inscription"])] if read.has(active_tablet_id) \
-				else "Four slabs of slate on a stone desk. The letters are worn, but a patient reader could have them."
-			facts = [{"k": "You have read", "v": "%d of the four" % read.size()}]
+				else ScreenWords.w("dungeon.alchemy_alcove.four_slabs_of_slate_on_a_stone")
+			facts = [{"k": ScreenWords.w("dungeon.alchemy_alcove.you_have_read"), "v": ScreenWords.w("dungeon.alchemy_alcove.of_the_four", {"read": read.size()})}]
 			for tid: String in TABLET_ORDER:
-				choices.append({"id": tid, "text": String((TABLET_SPECS[tid] as Dictionary)["title"]), "hint": "Read" if read.has(tid) else "Not read yet"})
+				choices.append({"id": tid, "text": String((ScreenWords.said(TABLET_SPECS[tid]) as Dictionary)["title"]), "hint": ScreenWords.w("dungeon.alchemy_alcove.read") if read.has(tid) else ScreenWords.w("dungeon.alchemy_alcove.not_read_yet")})
 	var last := String(prof.get("last_receipt_text", ""))
 	if last.begins_with("Ready") or last.contains(" ready"):
 		last = ""            # the system's own opening line, nothing that happened
-	ModalCard.present(_panel_root, _main_panel, {"title": title, "subtitle": "The Sunken Vault", "body": body, "facts": facts, "choices": choices,
+	ModalCard.present(_panel_root, _main_panel, {"title": title, "subtitle": ScreenWords.w("dungeon.hazards_warden.the_sunken_vault"), "body": body, "facts": facts, "choices": choices,
 		"notice": {"title": "", "text": last} if last != "" else {}, "realm_material": "forge_iron"}, _on_card_choice, func() -> void: close_panel())  # theme-lint: ok (UI realm material id, ui_art.gd)
 
 

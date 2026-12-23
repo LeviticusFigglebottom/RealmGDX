@@ -975,6 +975,8 @@ func _resolve_plural_template(key: String, count: int) -> Dictionary:
 
 func _render_resolved_template(key: String, template: String, params: Dictionary) -> String:
 	var effective := pseudo_localize(template) if pseudo_localize_enabled else template
+	if not effective.contains("{") and not effective.contains("}"):      # most words: nothing to set in
+		return InputPrompt.fill(effective) if effective.contains("[@") else effective
 	var formatted := format_template_checked(effective, params)
 	var missing: PackedStringArray = formatted["missing"]
 	if dev_mode and not missing.is_empty() and _lint_issues.size() < MAX_LINT_ISSUES:

@@ -10,7 +10,7 @@ const Art := preload("res://ui/kit/ui_art.gd")
 ##   - Zero unseeded global RNG; all background generation is a pure deterministic function of
 ##     (world state hash, tick, settlement_id, player_slot, live Chronicle settlement/event/price data).
 
-const CULTURE_NAMES_BY_STYLE := {
+const CULTURE_NAMES_BY_STYLE := {  # l10n: ok (names of people, the same in every tongue)
 	"anglo": {
 		"given": ["Aldwin", "Bram", "Cuthbert", "Edith", "Gareth", "Hilda", "Maren", "Osric", "Rowan", "Wulfric"],
 		"bynames": ["of the Ford", "Miller", "Cooper", "Thatcher", "Ashford", "Redbrook", "Tanner", "Wainwright"],
@@ -179,19 +179,19 @@ func inspect_settlements(ch: Object) -> Array[Dictionary]:
 
 		var owner_id := int(sd.get("owner", 0))
 		var realm: Dictionary = realms_by_id.get(owner_id, {})
-		var realm_name := String(realm.get("name", "Independent"))
+		var realm_name := String(realm.get("name", ScreenWords.w("new_game.independent")))
 		var realm_color := Color(realm.get("color", Color("#6b7f99")))
-		var ruler_name := String(realm.get("leader_name", "the local council"))
+		var ruler_name := String(realm.get("leader_name", ScreenWords.w("new_game.the_local_council")))
 
 		# Live 8-good prices from read-only ChronicleView
 		var price_board: Dictionary = view_obj.prices(sid) if view_obj != null else ch.prices(sid)
 		var goods_list: Array[Dictionary] = []
-		var dearest := {"label": "Grain", "price": 1.0, "ratio": 1.0, "band": "fair"}
-		var cheapest := {"label": "Timber", "price": 1.0, "ratio": 99.0, "band": "fair"}
+		var dearest := {"label": ScreenWords.w("new_game.grain"), "price": 1.0, "ratio": 1.0, "band": "fair"}
+		var cheapest := {"label": ScreenWords.w("new_game.timber"), "price": 1.0, "ratio": 99.0, "band": "fair"}
 		for g in price_board.get("goods", []):
 			var gd: Dictionary = g
 			var tid := String(gd.get("theme_id", "grain"))
-			var glbl := String(MenuFormat.GOOD_LABELS.get(tid, tid.capitalize()))
+			var glbl := ScreenWords.w(MenuFormat.GOOD_LABELS.get(tid, tid.capitalize()))
 			var ratio := float(gd.get("index_ratio", 1.0))
 			var row := {
 				"theme_id": tid,
@@ -226,12 +226,12 @@ func inspect_settlements(ch: Object) -> Array[Dictionary]:
 
 		roster.append({
 			"id": sid,
-			"name": String(sd.get("name", "Settlement")),
+			"name": String(sd.get("name", ScreenWords.w("new_game.settlement"))),
 			"tier": int(sd.get("tier", 0)),
 			"tier_label": MenuFormat.tier_label(int(sd.get("tier", 0))),
 			"population": int(sd.get("population", 0)),
 			"province_id": prov_id,
-			"province_name": String(prov.get("name", "Province")),
+			"province_name": String(prov.get("name", ScreenWords.w("new_game.province"))),
 			"biome": biome_id,
 			"biome_label": biome_label,
 			"culture_id": culture_id,
@@ -323,14 +323,14 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	if notables.size() >= 2:
 		second_notable_name = String((notables[1] as Dictionary).get("name", ruler_name))
 
-	var hook_event := "Founded as a %s in %s under %s." % [founding_lbl, biome_lbl, realm_name]
+	var hook_event := ScreenWords.w("new_game.founded_as_a_in_under", {"founding_lbl": founding_lbl, "biome_lbl": biome_lbl, "realm_name": realm_name})
 	if not recent_evs.is_empty():
 		hook_event = String((recent_evs[0] as Dictionary).get("display", hook_event))
 
 	var backgrounds: Array[Dictionary] = []
 
 	# ---- Background 1: History-Forged Origin
-	var bg1_title := "Chronicler's Ward of %s" % sname
+	var bg1_title := ScreenWords.w("new_game.chroniclers_ward_of", {"sname": sname})
 	var bg1_summary := ""
 	var bg1_gear: Array[String] = []
 	var bg1_coin := 28 + int(round(prosp * 22.0))
@@ -340,31 +340,25 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	var bg1_hook := hook_event
 
 	if bool(dossier["fire"]) or int(dossier["ruined"]) > 0:
-		bg1_title = "Survivor of the Burned Quarter"
-		bg1_summary = "You pulled ledger-boxes from the ash when fire swept %s, leaving %d ruined plot%s along the %s. Every mason and hearth-guard in %s knows your charred coat." % [
-			sname, maxi(1, int(dossier["ruined"])), ("" if int(dossier["ruined"]) == 1 else "s"), founding_lbl.to_lower(), realm_name
-		]
-		bg1_gear = ["Charred Wool Coat", "Iron Pry-Bar", "Water Bucket", "Salvaged Ledger"]
+		bg1_title = ScreenWords.w("new_game.survivor_of_the_burned_quarter")
+		bg1_summary = ScreenWords.w("new_game.you_pulled_ledger_boxes_from", {"sname": sname, "ruined": maxi(1, int(dossier["ruined"])), "ruined2": ("" if int(dossier["ruined"]) == 1 else "s"), "founding_lbl": founding_lbl.to_lower(), "realm_name": realm_name})
+		bg1_gear = [ScreenWords.w("new_game.charred_wool_coat"), ScreenWords.w("new_game.iron_pry_bar"), ScreenWords.w("new_game.water_bucket"), ScreenWords.w("new_game.salvaged_ledger")]
 		bg1_coin = 22
 		bg1_skills = {"Athletics": 20, "Craft": 16, "Vigor": 14}
 		bg1_tie_rel = "neighbour"
 		bg1_tie_op = 35
 	elif bool(dossier["famine"]) or food_sec < 0.60:
-		bg1_title = "Granary Watcher in Lean Times"
-		bg1_summary = "With food stores strained at %d%% in %s and %s dear, you tallied every sack brought across the %s. You know which barns hoard grain and which families starve." % [
-			int(round(food_sec * 100.0)), sname, String(dear["label"]).to_lower(), founding_lbl.to_lower()
-		]
-		bg1_gear = ["Stout Cudgel", "Tally Stick", "Lantern", "Salted Provisions"]
+		bg1_title = ScreenWords.w("new_game.granary_watcher_in_lean_times")
+		bg1_summary = ScreenWords.w("new_game.with_food_stores_strained_at_in", {"round": int(round(food_sec * 100.0)), "sname": sname, "label": String(dear["label"]).to_lower(), "founding_lbl": founding_lbl.to_lower()})
+		bg1_gear = [ScreenWords.w("new_game.stout_cudgel"), ScreenWords.w("new_game.tally_stick"), ScreenWords.w("new_game.lantern"), ScreenWords.w("new_game.salted_provisions")]
 		bg1_coin = 19
 		bg1_skills = {"Trade": 16, "Polearms": 14, "Speech": 15}
 		bg1_tie_rel = "patron"
 		bg1_tie_op = 20
 	elif bool(dossier["besieged"]):
-		bg1_title = "Defender of the %s Palisade" % sname
-		bg1_summary = "You kept watch through the siege of %s while banners of %s held the approaches. A notched spear and a soldier's calm remain when the gates open." % [
-			sname, realm_name
-		]
-		bg1_gear = ["Notched Spear", "Boiled Leather Jerkin", "Signal Horn", "Whetstone"]
+		bg1_title = ScreenWords.w("new_game.defender_of_the_palisade", {"sname": sname})
+		bg1_summary = ScreenWords.w("new_game.you_kept_watch_through_the", {"sname": sname, "realm_name": realm_name})
+		bg1_gear = [ScreenWords.w("new_game.notched_spear"), ScreenWords.w("new_game.boiled_leather_jerkin"), ScreenWords.w("new_game.signal_horn"), ScreenWords.w("new_game.whetstone")]
 		bg1_coin = 32
 		bg1_skills = {"Polearms": 22, "Blades": 14, "Athletics": 14}
 		bg1_tie_rel = "comrade"
@@ -372,21 +366,17 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	elif not sits.is_empty():
 		var top_sit: Dictionary = sits[0]
 		var sk := String(top_sit["kind"]).replace("_", " ")
-		bg1_title = "Witness to %s's %s" % [sname, sk.capitalize()]
-		bg1_hook = "Active %s in %s (%s stage, %dd clock)" % [sk, sname, String(top_sit["stage"]), int(top_sit["days_remaining"])]
-		bg1_summary = "You arrived in %s just as a %s gripped the %s streets under %s. Locals turn to anyone sharp enough to act before the town's clock runs out." % [
-			sname, sk, biome_lbl.to_lower(), realm_name
-		]
-		bg1_gear = ["Traveller's Cloak", "Short Blade", "Waxed Satchel", "Road Chalk"]
+		bg1_title = ScreenWords.w("new_game.witness_to_s", {"sname": sname, "sk": sk.capitalize()})
+		bg1_hook = ScreenWords.w("new_game.active_in_stage_d_clock", {"sk": sk, "sname": sname, "stage": String(top_sit["stage"]), "days_remaining": int(top_sit["days_remaining"])})
+		bg1_summary = ScreenWords.w("new_game.you_arrived_in_just_as_a", {"sname": sname, "sk": sk, "biome_lbl": biome_lbl.to_lower(), "realm_name": realm_name})
+		bg1_gear = [ScreenWords.w("new_game.travellers_cloak"), ScreenWords.w("new_game.short_blade"), ScreenWords.w("new_game.waxed_satchel"), ScreenWords.w("new_game.road_chalk")]
 		bg1_coin = 30
 		bg1_skills = {"Speech": 18, "Stealth": 15, "Blades": 12}
 		bg1_tie_rel = "acquaintance"
 		bg1_tie_op = 15
 	else:
-		bg1_summary = "Raised among %s hearth-tales in %s, you grew up listening to heralds recite the annals of %s. Recent years shaped your trade along the %s." % [
-			culture_name, sname, realm_name, founding_lbl.to_lower()
-		]
-		bg1_gear = ["Ashwood Staff", "Inkhorn & Quill", "Wool Cloak", "Road Map"]
+		bg1_summary = ScreenWords.w("new_game.raised_among_hearth_tales_in", {"culture_name": culture_name, "sname": sname, "realm_name": realm_name, "founding_lbl": founding_lbl.to_lower()})
+		bg1_gear = [ScreenWords.w("new_game.ashwood_staff"), ScreenWords.w("new_game.inkhorn_quill"), ScreenWords.w("new_game.wool_cloak"), ScreenWords.w("new_game.road_map")]
 
 	var used_given := {}
 	backgrounds.append(_make_bg_record(
@@ -394,51 +384,41 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		player_slot, dossier, bg1_title, "history_forged", 0,
 		_pick_unique_character_name(culture_style, seed_base + ":bg1", used_given),
 		bg1_summary, bg1_hook, bg1_coin, bg1_gear, bg1_skills,
-		[{"person_name": primary_notable_name, "relation": bg1_tie_rel, "opinion": bg1_tie_op, "note": "Local %s in %s" % [primary_notable_role, sname]}],
+		[{"person_name": primary_notable_name, "relation": bg1_tie_rel, "opinion": bg1_tie_op, "note": ScreenWords.w("new_game.local_in", {"primary_notable_role": primary_notable_role, "sname": sname})}],
 		seed_base + ":bg1"
 	))
 
 	# ---- Background 2: Market & Caravan Origin
 	var dear_lbl := String(dear["label"])
 	var cheap_lbl := String(cheap["label"])
-	var bg2_title := "%s Factor of %s" % [dear_lbl, sname]
-	var bg2_hook := "On the market board %s is %s and %s %s; %s keep their stables here" % [
-		dear_lbl.to_lower(), String(dear["band"]).to_lower(),
-		cheap_lbl.to_lower(), String(cheap["band"]).to_lower(),
-		VoiceWords.count(int(dossier["caravans"]), "caravan")
-	]
-	var bg2_summary := "You cut your teeth hauling %s out of %s and bargaining over dear %s. Every toll-keeper between the %s and %s's roads owes you a favour or a grudge." % [
-		cheap_lbl.to_lower(), sname, dear_lbl.to_lower(), founding_lbl.to_lower(), realm_name
-	]
+	var bg2_title := ScreenWords.w("new_game.factor_of", {"dear_lbl": dear_lbl, "sname": sname})
+	var bg2_hook := ScreenWords.w("new_game.on_the_market_board_is_and_keep", {"dear_lbl": dear_lbl.to_lower(), "band": String(dear["band"]).to_lower(), "cheap_lbl": cheap_lbl.to_lower(), "band2": String(cheap["band"]).to_lower(), "caravans": VoiceWords.count(int(dossier["caravans"]), "caravan")})
+	var bg2_summary := ScreenWords.w("new_game.you_cut_your_teeth_hauling_out", {"cheap_lbl": cheap_lbl.to_lower(), "sname": sname, "dear_lbl": dear_lbl.to_lower(), "founding_lbl": founding_lbl.to_lower(), "realm_name": realm_name})
 	var bg2_coin := 48 + int(round(prosp * 35.0))
-	var bg2_gear: Array[String] = ["Merchant's Balance", "Short Dirk", "Oilcloth Pack", "Sample of %s" % cheap_lbl]
+	var bg2_gear: Array[String] = [ScreenWords.w("new_game.merchants_balance"), ScreenWords.w("new_game.short_dirk"), ScreenWords.w("new_game.oilcloth_pack"), ScreenWords.w("new_game.sample_of", {"cheap_lbl": cheap_lbl})]
 	var bg2_skills := {"Trade": 24, "Speech": 16, "Riding": 12}
 	backgrounds.append(_make_bg_record(
 		"bg_market_%d_%d" % [player_slot, settlement_id],
 		player_slot, dossier, bg2_title, "market_craft", 0,
 		_pick_unique_character_name(culture_style, seed_base + ":bg2", used_given),
 		bg2_summary, bg2_hook, bg2_coin, bg2_gear, bg2_skills,
-		[{"person_name": second_notable_name, "relation": "creditor", "opinion": 10, "note": "Backed your last venture in %s" % sname}],
+		[{"person_name": second_notable_name, "relation": "creditor", "opinion": 10, "note": ScreenWords.w("new_game.backed_your_last_venture_in", {"sname": sname})}],
 		seed_base + ":bg2"
 	))
 
 	# ---- Background 3: Culture & Biome Kin Origin
-	var bg3_title := "%s Scout of %s" % [culture_name, biome_lbl]
-	var bg3_hook := "%s traditions in %s (%s, pop %s)" % [
-		culture_name, biome_lbl, String(dossier["tier_label"]), MenuFormat.format_int_commas(int(dossier["population"]))
-	]
-	var bg3_summary := "Born to %s kin on the edge of %s, you know every trail, water-hole, and ruin surrounding %s. Your distant tie to %s still opens doors inside the settlement." % [
-		culture_name, biome_lbl, sname, primary_notable_name
-	]
+	var bg3_title := ScreenWords.w("new_game.scout_of", {"culture_name": culture_name, "biome_lbl": biome_lbl})
+	var bg3_hook := ScreenWords.w("new_game.traditions_in_pop", {"culture_name": culture_name, "biome_lbl": biome_lbl, "tier_label": String(dossier["tier_label"]), "population": MenuFormat.format_int_commas(int(dossier["population"]))})
+	var bg3_summary := ScreenWords.w("new_game.born_to_kin_on_the_edge_of_you", {"culture_name": culture_name, "biome_lbl": biome_lbl, "sname": sname, "primary_notable_name": primary_notable_name})
 	var bg3_coin := 26 + MenuFormat.pick_index(seed_base + ":bg3coin", 18)
-	var bg3_gear: Array[String] = ["Hunting Bow", "Flint & Tinder", "Weathered Boots", "%s Cloak" % culture_name]
+	var bg3_gear: Array[String] = [ScreenWords.w("new_game.hunting_bow"), ScreenWords.w("new_game.flint_tinder"), ScreenWords.w("new_game.weathered_boots"), ScreenWords.w("new_game.cloak", {"culture_name": culture_name})]
 	var bg3_skills := {"Ranged": 20, "Athletics": 18, "Stealth": 15}
 	backgrounds.append(_make_bg_record(
 		"bg_kin_%d_%d" % [player_slot, settlement_id],
 		player_slot, dossier, bg3_title, "culture_kin", 0,
 		_pick_unique_character_name(culture_style, seed_base + ":bg3", used_given),
 		bg3_summary, bg3_hook, bg3_coin, bg3_gear, bg3_skills,
-		[{"person_name": primary_notable_name, "relation": "kin", "opinion": 30, "note": "Shared %s lineage in %s" % [culture_name, sname]}],
+		[{"person_name": primary_notable_name, "relation": "kin", "opinion": 30, "note": ScreenWords.w("new_game.shared_lineage_in", {"culture_name": culture_name, "sname": sname})}],
 		seed_base + ":bg3"
 	))
 
@@ -448,31 +428,23 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 	var bg4_gear: Array[String] = []
 	var bg4_skills := {}
 	var bg4_coin := 30
-	var bg4_hook := "Unrest %d%%, Prosperity %d%% in %s (%s)" % [
-		int(round(unrest * 100.0)), int(round(prosp * 100.0)), sname, realm_name
-	]
+	var bg4_hook := ScreenWords.w("new_game.unrest_prosperity_in", {"round": int(round(unrest * 100.0)), "round2": int(round(prosp * 100.0)), "sname": sname, "realm_name": realm_name})
 	if unrest >= 0.30:
-		bg4_title = "Sellsword of the %s Watch" % sname
-		bg4_summary = "Rising unrest in %s kept your sword-arm busy breaking tavern brawls and escorting nervous couriers for %s. You trust steel first and noble promises second." % [
-			sname, realm_name
-		]
-		bg4_gear = ["Iron Arming Sword", "Round Buckler", "Chain Coif", "Mercenary Writ"]
+		bg4_title = ScreenWords.w("new_game.sellsword_of_the_watch", {"sname": sname})
+		bg4_summary = ScreenWords.w("new_game.rising_unrest_in_kept_your", {"sname": sname, "realm_name": realm_name})
+		bg4_gear = [ScreenWords.w("new_game.iron_arming_sword"), ScreenWords.w("new_game.round_buckler"), ScreenWords.w("new_game.chain_coif"), ScreenWords.w("new_game.mercenary_writ")]
 		bg4_skills = {"Blades": 24, "Heavy": 16, "Athletics": 14}
 		bg4_coin = 38
 	elif prosp >= 0.60:
-		bg4_title = "Hedge-Acolyte of %s" % sname
-		bg4_summary = "Prosperous %s drew wandering scholars and hearth-mages across %s, and you traded chores for half a primer of elemental craft. You carry dry tinder, chalk, and stubborn curiosity." % [
-			sname, biome_lbl
-		]
-		bg4_gear = ["Runed Ash Staff", "Reagent Pouch", "Copper Chime", "Linen Robe"]
+		bg4_title = ScreenWords.w("new_game.hedge_acolyte_of", {"sname": sname})
+		bg4_summary = ScreenWords.w("new_game.prosperous_drew_wandering", {"sname": sname, "biome_lbl": biome_lbl})
+		bg4_gear = [ScreenWords.w("new_game.runed_ash_staff"), ScreenWords.w("new_game.reagent_pouch"), ScreenWords.w("new_game.copper_chime"), ScreenWords.w("new_game.linen_robe")]
 		bg4_skills = {"Pyre": 18, "Rime": 14, "Lore": 20}
 		bg4_coin = 34
 	else:
-		bg4_title = "Wayfarer of the %s" % founding_lbl
-		bg4_summary = "With little coin and fewer ties, you drifted into %s along the %s beneath the banner of %s. Nobody expects much of a newcomer, which suits you well." % [
-			sname, founding_lbl.to_lower(), realm_name
-		]
-		bg4_gear = ["Hand Axe", "Patchwork Cloak", "Waterskin", "Hemp Rope"]
+		bg4_title = ScreenWords.w("new_game.wayfarer_of_the", {"founding_lbl": founding_lbl})
+		bg4_summary = ScreenWords.w("new_game.with_little_coin_and_fewer_ties", {"sname": sname, "founding_lbl": founding_lbl.to_lower(), "realm_name": realm_name})
+		bg4_gear = [ScreenWords.w("new_game.hand_axe"), ScreenWords.w("new_game.patchwork_cloak"), ScreenWords.w("new_game.waterskin"), ScreenWords.w("new_game.hemp_rope")]
 		bg4_skills = {"Heavy": 18, "Stealth": 16, "Craft": 14}
 		bg4_coin = 24
 
@@ -481,7 +453,7 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		player_slot, dossier, bg4_title, "local_calling", 0,
 		_pick_unique_character_name(culture_style, seed_base + ":bg4", used_given),
 		bg4_summary, bg4_hook, bg4_coin, bg4_gear, bg4_skills,
-		[{"person_name": ruler_name, "relation": "oath", "opinion": 5, "note": "Sworn to keep the peace of %s" % realm_name}],
+		[{"person_name": ruler_name, "relation": "oath", "opinion": 5, "note": ScreenWords.w("new_game.sworn_to_keep_the_peace_of", {"realm_name": realm_name})}],
 		seed_base + ":bg4"
 	))
 
@@ -501,21 +473,19 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		var pick_idx := MenuFormat.pick_index(seed_base + ":adopt", adoptable_notables.size())
 		var n_adopt: Dictionary = adoptable_notables[pick_idx]
 		var nid := int(n_adopt["id"])
-		var nname := String(n_adopt.get("name", "Resident Notable"))
+		var nname := String(n_adopt.get("name", ScreenWords.w("new_game.resident_notable")))
 		var nrole := String(n_adopt.get("role", "burgher")).replace("_", " ")
 		var nage := int(n_adopt.get("age", 30))
-		var bg5_title := "Adopt Notable: %s (%s)" % [nname, nrole.capitalize()]
-		var bg5_hook := "Existing Chronicle notable (age %d, %s of %s)" % [nage, nrole, sname]
-		var bg5_summary := "Step directly into the boots of %s, a living %s of %s aged %d years. You inherit their exact household standing, reputation, and Chronicle history inside %s." % [
-			nname, nrole, sname, nage, realm_name
-		]
+		var bg5_title := ScreenWords.w("new_game.adopt_notable", {"nname": nname, "nrole": nrole.capitalize()})
+		var bg5_hook := ScreenWords.w("new_game.existing_chronicle_notable_age", {"nage": nage, "nrole": nrole, "sname": sname})
+		var bg5_summary := ScreenWords.w("new_game.step_directly_into_the_boots_of", {"nname": nname, "nrole": nrole, "sname": sname, "nage": nage, "realm_name": realm_name})
 		backgrounds.append(_make_bg_record(
 			"bg_adopt_%d_%d" % [player_slot, nid],
 			player_slot, dossier, bg5_title, "adopt_notable", nid,
 			nname, bg5_summary, bg5_hook, 45,
-			["Signet Ring", "Tailored Tunic", "Steel Dagger", "House Ledger"],
+			[ScreenWords.w("new_game.signet_ring"), ScreenWords.w("new_game.tailored_tunic"), ScreenWords.w("new_game.steel_dagger"), ScreenWords.w("new_game.house_ledger")],
 			{"Speech": 22, "Lore": 18, "Trade": 16},
-			[{"person_name": ruler_name, "relation": "liege", "opinion": 20, "note": "Recognised %s in %s" % [nrole, realm_name]}],
+			[{"person_name": ruler_name, "relation": "liege", "opinion": 20, "note": ScreenWords.w("new_game.recognised_in", {"nrole": nrole, "realm_name": realm_name})}],
 			seed_base + ":bg5"
 		))
 
@@ -555,7 +525,7 @@ const TAKEOVER_RANK: Array[String] = ["ruler", "heir", "noble", "official", "pri
 	"gravedigger", "criminal", "beggar"]
 ## Trait axis words (Chronicle trait order: bold kind honest greedy pious ambitious loyal hot), high side / low side.
 const LEANING_WORDS := [["bold", "cautious"], ["kind", "hard"], ["honest", "sly"], ["greedy", "open-handed"],
-	["devout", "worldly"], ["ambitious", "content"], ["loyal", "fickle"], ["quick to anger", "slow to anger"]]
+	["devout", "worldly"], ["ambitious", "content"], ["loyal", "fickle"], ["new_game.quick_to_anger", "new_game.slow_to_anger"]]
 ## What a life of each standing has had to learn (player-facing words, then the skill each one seeds). Its coin and its
 ## things are StartGear's: by role, wealth and country, the same things the journey then puts in the pack.
 const TAKEOVER_SKILLS := {
@@ -581,7 +551,7 @@ static func leanings(traits: Variant) -> String:
 	for i in mini(axis.size(), LEANING_WORDS.size()):
 		var v := int(axis[i])
 		if absi(v) >= 12:      # the Chronicle's traits run to about 20 for most folk; 30 left every card without a word of character
-			picks.append([absi(v), String(LEANING_WORDS[i][0 if v > 0 else 1])])
+			picks.append([absi(v), String(ScreenWords.said(LEANING_WORDS[i])[0 if v > 0 else 1])])
 	picks.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
 	var words: Array[String] = []
 	for k in mini(2, picks.size()):
@@ -649,18 +619,17 @@ func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id
 		String(dossier.get("biome", "")), String(dossier.get("culture_name", "")))
 	var gear := StartGear.words(things)
 	var lean := String(who["leanings"])
-	var nature := (" People know you as %s." % lean) if lean != "" else ""
-	var ruler := String(dossier.get("ruler_name", "the local council"))
-	var answer := "You rule %s." % String(dossier.get("realm_name", sname)) if role == "ruler" else "You answer to %s." % ruler
+	var nature := (ScreenWords.w("new_game.people_know_you_as", {"lean": lean})) if lean != "" else ""
+	var ruler := String(dossier.get("ruler_name", ScreenWords.w("new_game.the_local_council")))
+	var answer := ScreenWords.w("new_game.you_rule", {"realm_name": String(dossier.get("realm_name", sname))}) if role == "ruler" else ScreenWords.w("new_game.you_answer_to", {"ruler": ruler})
 	var ties: Array[Dictionary] = []
 	if role != "ruler":
-		ties.append({"person_name": ruler, "relation": "liege", "opinion": 10, "note": "Your lord in %s" % sname})
+		ties.append({"person_name": ruler, "relation": "liege", "opinion": 10, "note": ScreenWords.w("new_game.your_lord_in", {"sname": sname})})
 	var bg := _make_bg_record(
 		"bg_take_%d_%d" % [player_slot, person_id], player_slot, dossier,
 		"%s of %s" % [String(who["role_word"]).capitalize(), sname], "adopt_notable", person_id, String(who["name"]),
-		"You live as %s, %s of %s, aged %d. Your household, your standing and your history are your own.%s %s" % [
-			String(who["name"]), String(who["role_word"]), sname, int(who["age"]), nature, answer],
-		"Someone who already lives here (%s, %d years)" % [String(who["role_word"]), int(who["age"])],
+		ScreenWords.w("new_game.you_live_as_of_aged_your", {"name": String(who["name"]), "role_word": String(who["role_word"]), "sname": sname, "age": int(who["age"]), "nature": nature, "answer": answer}),
+		ScreenWords.w("new_game.someone_who_already_lives_here", {"role_word": String(who["role_word"]), "age": int(who["age"])}),
 		StartGear.coin_of(role), gear, learnt.duplicate(),
 		ties,
 		"%s:take:%d" % [String(ch.state_hash()), person_id])
@@ -855,11 +824,11 @@ func build_picker_ui(parent: Control, ch: Object, slots: Array = [0, 1], opts :=
 	var left_hdr := HBoxContainer.new()
 	left_hdr.add_theme_constant_override(&"separation", 8)
 	left_vb.add_child(left_hdr)
-	left_hdr.add_child(_make_label("Towns (%d)" % roster.size(), 14, Color("#ece4d4")))
+	left_hdr.add_child(_make_label(ScreenWords.w("new_game.towns", {"roster": roster.size()}), 14, Color("#ece4d4")))
 	var sp_l := Control.new()
 	sp_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_hdr.add_child(sp_l)
-	left_hdr.add_child(_make_pill("As the realm stands", Color("#332920"), Color("#ece4d4")))
+	left_hdr.add_child(_make_pill(ScreenWords.w("new_game.as_the_realm_stands"), Color("#332920"), Color("#ece4d4")))
 
 	var left_scroll := ScrollContainer.new()
 	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -958,7 +927,7 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 	var pick_btn: Button = null
 	if on_sel_st is Callable and (on_sel_st as Callable).is_valid():
 		pick_btn = Button.new()
-		pick_btn.text = "Chosen" if assigned_slots.has(interactive_slot) else "Choose"
+		pick_btn.text = ScreenWords.w("new_game.chosen") if assigned_slots.has(interactive_slot) else ScreenWords.w("new_game.choose")
 		pick_btn.disabled = assigned_slots.has(interactive_slot)
 		var sid := int(d["id"])
 		pick_btn.pressed.connect(func() -> void:
@@ -966,13 +935,7 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 		)
 		top.add_child(pick_btn)
 
-	var meta := "%s  |  Culture: %s  |  Pop %s  |  Food %d%%  |  Unrest %d%%" % [
-		MenuFormat.capitalize_first(String(d["realm_name"])),
-		String(d["culture_name"]),
-		MenuFormat.format_int_commas(int(d["population"])),
-		int(round(float(d["food_security"]) * 100.0)),
-		int(round(float(d["unrest"]) * 100.0)),
-	]
+	var meta := ScreenWords.w("new_game.culture_pop_food_unrest", {"realm_name": MenuFormat.capitalize_first(String(d["realm_name"])), "culture_name": String(d["culture_name"]), "population": MenuFormat.format_int_commas(int(d["population"])), "food_security": int(round(float(d["food_security"]) * 100.0)), "unrest": int(round(float(d["unrest"]) * 100.0))})
 	vb.add_child(_make_label(meta, 11, Color("#c7bca7")))
 
 	var dear: Dictionary = d["dearest_good"]
@@ -987,12 +950,8 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 		sit_parts.append("famine")
 	if bool(d["fire"]):
 		sit_parts.append("fire")
-	var sit_txt := "Troubles: " + (", ".join(sit_parts) if not sit_parts.is_empty() else "none")
-	var price_txt := "Dearest: %s (%s). Cheapest: %s (%s). %s." % [
-		String(dear["label"]), String(dear["band"]).to_lower(),
-		String(cheap["label"]), String(cheap["band"]).to_lower(),
-		sit_txt,
-	]
+	var sit_txt := ScreenWords.w("new_game.troubles") + (", ".join(sit_parts) if not sit_parts.is_empty() else "none")
+	var price_txt := ScreenWords.w("new_game.dearest_cheapest", {"label": String(dear["label"]), "band": String(dear["band"]).to_lower(), "label2": String(cheap["label"]), "band2": String(cheap["band"]).to_lower(), "sit_txt": sit_txt})
 	vb.add_child(_make_label(price_txt, 11, Color("#d4b47a"), true))
 
 	return {"card": card, "button": pick_btn}
@@ -1027,9 +986,9 @@ func _build_slot_column(player_slot: int, max_bgs: int, on_sel_bg: Variant) -> P
 	hdr.add_child(sp)
 	if bool(receipt.get("active", false)):
 		var pid_serial := int(receipt.get("person_id", 0)) & 0x007FFFFFFFFFFFFF
-		hdr.add_child(_make_pill("JOINED (PERSON #%d)" % pid_serial, Color("#26593a"), Color("#eefaf0")))
+		hdr.add_child(_make_pill(ScreenWords.w("new_game.joined_person", {"pid_serial": pid_serial}), Color("#26593a"), Color("#eefaf0")))
 	else:
-		hdr.add_child(_make_pill("SELECT ORIGIN", Color("#332920"), Color("#ece4d4")))
+		hdr.add_child(_make_pill(ScreenWords.w("new_game.select_origin"), Color("#332920"), Color("#ece4d4")))
 
 	if bool(receipt.get("active", false)):
 		var prov_serial := int(receipt.get("focus_province", 0)) & 0x007FFFFFFFFFFFFF
@@ -1077,7 +1036,7 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 	top.add_theme_constant_override(&"separation", 6)
 	vb.add_child(top)
 	if selected:
-		top.add_child(_make_pill("CHOSEN", Color("#26593a"), Color("#ffffff")))
+		top.add_child(_make_pill(ScreenWords.w("new_game.chosen_2"), Color("#26593a"), Color("#ffffff")))
 	top.add_child(_make_label(String(bg["title"]), 13, Color("#f2e6cf")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1085,7 +1044,7 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 	top.add_child(_make_pill(VoiceWords.money(int(bg["starting_coin"]) * CreatorJourney.CP_PER_CROWN), Color("#5c4420"), Color("#fff3d4")))
 	if on_sel_bg is Callable and (on_sel_bg as Callable).is_valid() and not selected:
 		var sel_btn := Button.new()
-		sel_btn.text = "Select"
+		sel_btn.text = ScreenWords.w("new_game.select")
 		var bid := String(bg["id"])
 		sel_btn.pressed.connect(func() -> void:
 			(on_sel_bg as Callable).call(player_slot, bid)
@@ -1094,7 +1053,7 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 
 	vb.add_child(_make_label("%s  (%s, %s)" % [String(bg["character_name"]), String(bg["culture"]), String(bg["biome"])], 12, Color("#d4b47a")))
 	vb.add_child(_make_label(String(bg["summary"]), 11, Color("#ece4d4"), true))
-	vb.add_child(_make_label("History: %s" % String(bg["history_hook"]), 11, Color("#c7bca7"), true))
+	vb.add_child(_make_label(ScreenWords.w("new_game.history", {"history_hook": String(bg["history_hook"])}), 11, Color("#c7bca7"), true))
 
 	var gear_arr: Array = bg.get("starting_gear", [])
 	var gear_strs: Array[String] = []
@@ -1104,8 +1063,8 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 	var tie_txt := ""
 	if not ties.is_empty():
 		var t0: Dictionary = ties[0]
-		tie_txt = "  |  Tie: %s (%s, %+d)" % [String(t0["person_name"]), String(t0["relation"]), int(t0["opinion"])]
-	vb.add_child(_make_label("Gear: %s%s" % [", ".join(gear_strs), tie_txt], 11, Color("#a9c4a8"), true))
+		tie_txt = ScreenWords.w("new_game.tie", {"person_name": String(t0["person_name"]), "relation": String(t0["relation"]), "opinion": "%+d" % [int(t0["opinion"])]})
+	vb.add_child(_make_label(ScreenWords.w("new_game.gear", {"join": ", ".join(gear_strs), "tie_txt": tie_txt}), 11, Color("#a9c4a8"), true))
 
 	return card
 
@@ -1189,7 +1148,7 @@ func _biome_display_name(biome_id: String, fallback_raw: String) -> String:
 		return String((_biomes_by_id[biome_id] as Dictionary).get("name", biome_id.replace("_", " ").capitalize()))
 	if not fallback_raw.strip_edges().is_empty():
 		return fallback_raw.strip_edges().replace("_", " ").capitalize()
-	return "Temperate Meadow"
+	return ScreenWords.w("new_game.temperate_meadow")
 
 
 static func _has_bg_id(bgs: Array, target_id: String) -> bool:

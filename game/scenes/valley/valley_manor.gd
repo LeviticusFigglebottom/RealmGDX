@@ -23,6 +23,7 @@ const SUB_NAME := "manor"
 const SCHEMA_VERSION := 1
 const DATA_PATH := "progression/manor_live.json"
 const CHOICE_PREFIX := "manor_"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const TICKS_PER_DAY := 1440
 const DAYS_PER_WEEK := 7
@@ -204,7 +205,7 @@ func _tier_row(tier_id: String) -> Dictionary:
 func acquire(slot: int, tier_id: String) -> Dictionary:
 	var row := _tier_row(tier_id)
 	if row.is_empty() or not ManorEstateSim.ESTATE_TIERS.has(tier_id):
-		return {"ok": false, "error": "unknown_tier", "reason_text": "There is no such holding."}
+		return {"ok": false, "error": "unknown_tier", "reason_text": ScreenWords.w("valley.manor.there_is_no_such_holding")}
 	ensure_sim()
 	var have_eid := estate_here(slot)
 	if have_eid != 0:
@@ -228,14 +229,14 @@ func acquire(slot: int, tier_id: String) -> Dictionary:
 		return {"ok": false, "error": "insufficient_coin", "reason_text": word("no_coin", {"price": price, "have": maxi(0, have)})}
 	var book := _deeds_book()
 	if book == null or not book.has_slot(slot):
-		return {"ok": false, "error": "no_property_book", "reason_text": "The exchequer cannot find your name on its rolls."}
+		return {"ok": false, "error": "no_property_book", "reason_text": ScreenWords.w("valley.manor.the_exchequer_cannot_find_your")}
 	_ensure_sim_slot(slot)
 	(sim.slots[slot] as Dictionary)["coin_cp"] = price          # the sim's own purse carries exactly the price
 	sim.current_tick = maxi(sim.current_tick, now_tick())
 	var res := sim.purchase_deed(slot, tier_id, idx, "")
 	if not bool(res.get("ok", false)):
 		(sim.slots[slot] as Dictionary)["coin_cp"] = 0
-		return {"ok": false, "error": String(res.get("error", "refused")), "reason_text": String(res.get("error", "The clerk refuses."))}
+		return {"ok": false, "error": String(res.get("error", "refused")), "reason_text": String(res.get("error", ScreenWords.w("valley.manor.the_clerk_refuses")))}
 	var eid := int(res["estate_id"])
 	var est: Dictionary = sim.estates[eid]
 	# The property path: the estate as a dwelling on the deeds roll, bought with the deeds purse (ValleyPurse mirror).
@@ -260,7 +261,7 @@ func acquire(slot: int, tier_id: String) -> Dictionary:
 		((sim.slots[slot] as Dictionary)["owned_estate_ids"] as Array).erase(eid)
 		if bool(reg.get("ok", false)):
 			book.properties.erase(bid)
-		return {"ok": false, "error": "deed_refused", "reason_text": String(bought.get("error", "The deed was refused."))}
+		return {"ok": false, "error": "deed_refused", "reason_text": String(bought.get("error", ScreenWords.w("valley.manor.the_deed_was_refused")))}
 	_reconcile(slot)
 	meta[eid] = {"building_id": bid, "days": 0, "levy_until_day": -1, "levy_defence": 0,
 		"base_tax_bp": int(est["tax_rate_bp"]), "risk_bp": 0, "strength": 0, "raids_rolled": 0, "weeks": 0, "last": {}}
@@ -276,7 +277,7 @@ func hire(slot: int, role: String) -> Dictionary:
 	if eid == 0:
 		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
 	if not ManorEstateSim.RETAINER_ROLES.has(role):
-		return {"ok": false, "error": "unknown_role", "reason_text": "There is no such post."}
+		return {"ok": false, "error": "unknown_role", "reason_text": ScreenWords.w("valley.manor.there_is_no_such_post")}
 	var fee := int((ManorEstateSim.RETAINER_ROLES[role] as Dictionary)["hire_fee_cp"])
 	var have := purse_of(slot)
 	if have < fee:
@@ -286,7 +287,7 @@ func hire(slot: int, role: String) -> Dictionary:
 	var res := sim.hire_retainer(slot, eid, role)
 	(sim.slots[slot] as Dictionary)["coin_cp"] = 0
 	if not bool(res.get("ok", false)):
-		return {"ok": false, "error": String(res.get("error", "refused")), "reason_text": String(res.get("error", "No one will take the post.")).replace("_", " ")}
+		return {"ok": false, "error": String(res.get("error", "refused")), "reason_text": String(res.get("error", ScreenWords.w("valley.manor.no_one_will_take_the_post"))).replace("_", " ")}
 	purse_move(slot, -fee)
 	_sync_page(eid)
 	return res
@@ -300,7 +301,7 @@ func collect(slot: int) -> Dictionary:
 	var est: Dictionary = sim.estates[eid]
 	var amt := maxi(0, int(est["treasury_cp"]))
 	if amt <= 0:
-		return {"ok": false, "error": "empty", "reason_text": "The treasury is empty."}
+		return {"ok": false, "error": "empty", "reason_text": ScreenWords.w("valley.manor.the_treasury_is_empty")}
 	est["treasury_cp"] = 0
 	purse_move(slot, amt)
 	_sync_page(eid)
@@ -574,13 +575,13 @@ func _week(eid: int) -> Dictionary:
 	est["cumulative_net_cp"] = int(est["cumulative_net_cp"]) + produce_cp
 	# Wages from the player's purse when it can pay (the sim took them from the treasury: hand them back).
 	var wages := int(rep.get("wages_cp", 0))
-	var wage_from := "none due"
+	var wage_from := ScreenWords.w("valley.manor.none_due")
 	if wages > 0:
 		if purse_move(owner, -wages):
 			est["treasury_cp"] = int(est["treasury_cp"]) + wages
 			wage_from = "paid from your purse"
 		else:
-			wage_from = "your purse was short: paid from the treasury"
+			wage_from = ScreenWords.w("valley.manor.your_purse_was_short_paid_from")
 	var net := int(rep.get("net_income_cp", 0)) + produce_cp + (wages if wage_from == "paid from your purse" else 0)
 	m["weeks"] = int(m["weeks"]) + 1
 	var stw := sim.get_active_retainer_by_role(eid, "steward")
@@ -588,11 +589,11 @@ func _week(eid: int) -> Dictionary:
 	var extra := ""
 	for n: Variant in (rep.get("notices_emitted", []) as Array):
 		if String(n) == "storm_damage":
-			extra += "; storm damage to the roof"
+			extra += ScreenWords.w("valley.manor.storm_damage_to_the_roof")
 		elif String(n) == "neglect_warning":
-			extra += "; neglect: the hall is cold or the roof failing"
+			extra += ScreenWords.w("valley.manor.neglect_the_hall_is_cold_or_the")
 	if _levy_active(eid):
-		extra += "; the levy stands guard until day %d" % int(m["levy_until_day"])
+		extra += ScreenWords.w("valley.manor.the_levy_stands_guard_until_day", {"levy_until_day": int(m["levy_until_day"])})
 	var tax := int(rep.get("crown_tax_cp", 0)) + int(rep.get("church_tithe_cp", 0))
 	var sheet := word("sheet", {"who": who, "estate": String(est["name"]), "week": int(m["weeks"]), "rent": int(rep.get("collected_rent_cp", 0)),
 		"grain": int(est["grain_index_bp"]) / 100, "produce": produce_cp, "units": units, "good": good, "price": price,
@@ -646,10 +647,9 @@ func card(slot: int) -> Dictionary:
 	var eid := estate_here(slot)
 	var r := _rank().rep(slot)
 	var fid := _rank().home_faction(slot)
-	facts.append({"k": "Your purse", "v": VoiceWords.money(maxi(0, purse_of(slot)))})
+	facts.append({"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(maxi(0, purse_of(slot)))})
 	if not r.is_empty():
-		facts.append({"k": "Your rank", "v": "%s of %s (standing %d)" % [RankPrivileges.rank_label(int(r.get("rank_index", 0))),
-			_rank().realm_name(fid), int(r.get("standing", 0))]})
+		facts.append({"k": ScreenWords.w("valley.manor.your_rank"), "v": ScreenWords.w("valley.manor.of_standing", {"rank_index": RankPrivileges.rank_label(int(r.get("rank_index", 0))), "rank": _rank().realm_name(fid), "standing": int(r.get("standing", 0))})})
 	if eid == 0:
 		var place := String(session.call(&"settlement_name", sid)) if session.has_method(&"settlement_name") else "here"
 		for t: Variant in (live_cfg().get("tiers", []) as Array):
@@ -666,20 +666,19 @@ func card(slot: int) -> Dictionary:
 	var est: Dictionary = sim.estates[eid]
 	var m: Dictionary = meta[eid]
 	var last: Dictionary = m.get("last", {})
-	facts.append({"k": "Estate", "v": "%s (%s)" % [String(est["name"]), String((ManorEstateSim.ESTATE_TIERS[String(est["tier_id"])] as Dictionary)["name"])]})
-	facts.append({"k": "Treasury", "v": "%s · last week %s" % [VoiceWords.money(int(est["treasury_cp"])), (("%+d" % int(last.get("net_cp", 0))) + " " + VoiceWords.unit(int(last.get("net_cp", 0)))) if not last.is_empty() else "-"]})
-	facts.append({"k": "Tax and grain", "v": "tax %d.%02d%% · grain index %d%%" % [int(est["tax_rate_bp"]) / 100, int(est["tax_rate_bp"]) % 100, int(est["grain_index_bp"]) / 100]})
+	facts.append({"k": ScreenWords.w("valley.manor.estate"), "v": "%s (%s)" % [String(est["name"]), String((ManorEstateSim.ESTATE_TIERS[String(est["tier_id"])] as Dictionary)["name"])]})
+	facts.append({"k": ScreenWords.w("valley.manor.treasury"), "v": ScreenWords.w("valley.manor.last_week", {"treasury_cp": VoiceWords.money(int(est["treasury_cp"])), "net_cp": (("%+d" % int(last.get("net_cp", 0))) + " " + VoiceWords.unit(int(last.get("net_cp", 0)))) if not last.is_empty() else "-"})})
+	facts.append({"k": ScreenWords.w("valley.manor.tax_and_grain"), "v": ScreenWords.w("valley.manor.tax_grain_index", {"tax_rate_bp": int(int(est["tax_rate_bp"]) / 100), "tax_rate_bp2": "%02d" % [int(est["tax_rate_bp"]) % 100], "grain_index_bp": int(int(est["grain_index_bp"]) / 100)})})
 	var out: Dictionary = m.get("outlook", {})
-	facts.append({"k": "Raid risk", "v": "%d.%02d%% a day · raiders %d · %s near · unrest %d%%" % [int(m.get("risk_bp", 0)) / 100,
-		int(m.get("risk_bp", 0)) % 100, int(m.get("strength", 0)), VoiceWords.count(int(out.get("hostile_parties", 0)), "hostile band"), int(out.get("unrest_bp", 0)) / 100]})
+	facts.append({"k": ScreenWords.w("valley.manor.raid_risk"), "v": ScreenWords.w("valley.manor.a_day_raiders_near_unrest", {"risk_bp": int(int(m.get("risk_bp", 0)) / 100), "risk_bp2": "%02d" % [int(m.get("risk_bp", 0)) % 100], "strength": int(m.get("strength", 0)), "hostile_parties": VoiceWords.count(int(out.get("hostile_parties", 0)), ScreenWords.w("valley.manor.hostile_band")), "unrest_bp": int(int(out.get("unrest_bp", 0)) / 100)})})
 	var staff: Array[String] = []
 	for rid_v: Variant in (est["retainer_ids"] as Array):
 		var rr := sim.get_retainer(int(rid_v))
 		if bool(rr.get("active", false)):
 			staff.append("%s (%s, %s a week)" % [String(rr["name"]), String(rr["role"]), VoiceWords.money(int(rr["weekly_wage_cp"]))])
-	facts.append({"k": "Household", "v": ", ".join(staff) if not staff.is_empty() else "no one"})
+	facts.append({"k": ScreenWords.w("valley.manor.household"), "v": ", ".join(staff) if not staff.is_empty() else ScreenWords.w("valley.manor.no_one")})
 	if _levy_active(eid):
-		facts.append({"k": "Levy", "v": "garrison until day %d (defence %d)" % [int(m["levy_until_day"]), int(m["levy_defence"])]})
+		facts.append({"k": ScreenWords.w("valley.manor.levy"), "v": ScreenWords.w("valley.manor.garrison_until_day_defence", {"levy_until_day": int(m["levy_until_day"]), "levy_defence": int(m["levy_defence"])})})
 	for role: String in ["steward", "watchman", "cook", "groom"]:
 		if sim.has_active_retainer(eid, role) or (est["retainer_ids"] as Array).size() >= int(est["max_retainers"]):
 			continue
@@ -708,22 +707,22 @@ func perform(choice_id: String, slot: int) -> Dictionary:
 	var text := ""
 	if c.begins_with("buy_"):
 		res = acquire(slot, c.substr(4))
-		title = "Deed sealed" if bool(res.get("ok", false)) else "Refused"
-		text = ("%s is yours for %s." % [String((res.get("estate", {}) as Dictionary).get("name", "")), VoiceWords.money(int(res.get("price_cp", 0)))]) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+		title = ScreenWords.w("valley.manor.deed_sealed") if bool(res.get("ok", false)) else ScreenWords.w("valley.manor.refused")
+		text = (ScreenWords.w("valley.manor.is_yours_for", {"name": String((res.get("estate", {}) as Dictionary).get("name", "")), "price_cp": VoiceWords.money(int(res.get("price_cp", 0)))})) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
 	elif c.begins_with("hire_"):
 		res = hire(slot, c.substr(5))
-		title = "Hired" if bool(res.get("ok", false)) else "Refused"
-		text = ("%s takes the post." % String((res.get("retainer", {}) as Dictionary).get("name", ""))) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+		title = ScreenWords.w("valley.manor.hired") if bool(res.get("ok", false)) else ScreenWords.w("valley.manor.refused")
+		text = (ScreenWords.w("valley.manor.takes_the_post", {"name": String((res.get("retainer", {}) as Dictionary).get("name", ""))})) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
 	elif c == "collect":
 		res = collect(slot)
-		title = "Treasury" if bool(res.get("ok", false)) else "Refused"
-		text = ("You put %s from the treasury into your purse." % VoiceWords.money(int(res.get("collected_cp", 0)))) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+		title = ScreenWords.w("valley.manor.treasury") if bool(res.get("ok", false)) else ScreenWords.w("valley.manor.refused")
+		text = (ScreenWords.w("valley.manor.you_put_from_the_treasury_into", {"collected_cp": VoiceWords.money(int(res.get("collected_cp", 0)))})) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
 	elif c == "levy":
 		res = call_levy(slot)
-		title = "The levy" if bool(res.get("ok", false)) else "Refused"
+		title = ScreenWords.w("valley.manor.the_levy") if bool(res.get("ok", false)) else ScreenWords.w("valley.manor.refused")
 		text = String(res.get("text", "")) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
 	else:
-		return {"ok": false, "title": "Refused", "text": "The clerk does not understand."}
+		return {"ok": false, "title": ScreenWords.w("valley.manor.refused"), "text": ScreenWords.w("valley.manor.the_clerk_does_not_understand")}
 	res["title"] = title
 	res["text"] = text
 	return res
@@ -732,7 +731,7 @@ func perform(choice_id: String, slot: int) -> Dictionary:
 # ------------------------------------------------------------------ GameSession subsystem (ECON, mixed)
 
 func save_chunk_tag() -> String:
-	return "ECON"
+	return "ECON"  # l10n: ok (a tag of the save file)
 
 
 func save_chunk_scope() -> String:

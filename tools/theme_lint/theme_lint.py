@@ -43,6 +43,7 @@ CATEGORIES = ("noun", "rule", "palette", "path", "branch")
 SKIP_DIRS = {".godot", "bin", "results", ".git", "__pycache__", "tests", "tools", "build"}
 SUFFIXES = {".gd", ".cpp", ".h", ".hpp", ".cc"}
 PRAGMA = "theme-lint: ok"
+STRING_TABLE = "game/ui/strings/en_ui.json"   # its keys are no words: a theme answers them in words/ui.json
 THEME_IDS = ("fantasy", "prehistoric", "steampunk", "scifi", "sci_fi")
 
 PALETTE = re.compile(
@@ -180,6 +181,8 @@ def scan_text(text: str, suffix: str = ".gd", terms: dict | None = None) -> list
         if PRAGMA in raw:
             continue
         for lit in lits:
+            if lit in terms.get("string_keys", ()):
+                continue    # a key of the interface's string table: the word stands there, and a theme says its own
             low = lit.lower()
             if "themes/fantasy" in low or low.strip() in THEME_IDS[:1]:
                 hits.append((n, "path", "theme_path", lit.strip()[:60]))
@@ -243,7 +246,10 @@ def iter_scope(root: Path, spec: dict) -> list[str]:
 
 def scan(root: Path = ROOT, terms: dict | None = None, report_only: bool = False) -> dict:
     """{scope: {rel: hits}}. report_only adds the audit-only scopes (not gated)."""
-    terms = terms or load_terms()
+    terms = dict(terms or load_terms())
+    table = root / STRING_TABLE
+    if table.is_file():
+        terms["string_keys"] = {k for k in json.loads(table.read_text(encoding="utf-8"))["strings"] if "." in k}
     scopes = dict(terms["scopes"])
     if report_only:
         scopes.update(terms["report_only"])

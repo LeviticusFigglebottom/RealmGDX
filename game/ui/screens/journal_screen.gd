@@ -20,6 +20,7 @@ signal hint_level_changed(player_slot: int, hint_level: String)
 ## A quest's own action button was pressed (the ids come from `quest_actions_provider`).
 signal quest_action_requested(player_slot: int, quest_id: String, action_id: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
@@ -28,33 +29,6 @@ const PlayerWords := preload("res://ui/kit/player_words.gd")
 
 const TAB_ORDER: Array[StringName] = [&"active", &"settled", &"rumours", &"chronicle"]
 const HINT_LEVELS: PackedStringArray = ["full", "light", "none"]
-
-const STRINGS := {
-	"ui.journal.title": "Things Owed",
-	"ui.journal.tab_active": "Active",
-	"ui.journal.tab_settled": "Settled",
-	"ui.journal.tab_rumours": "Rumours & Notices",
-	"ui.journal.tab_chronicle": "Chronicle",
-	"ui.journal.hint_full": "Full",
-	"ui.journal.hint_light": "Light",
-	"ui.journal.hint_none": "None",
-	"ui.journal.sec_active": "Active situations",
-	"ui.journal.sec_settled": "Settled, one way or another",
-	"ui.journal.sec_rumours": "Whispers and notices",
-	"ui.journal.sec_chronicle": "Chronicle book summary",
-	"ui.journal.sec_what_you_know": "What you know",
-	"ui.journal.sec_why": "Why it came to this",
-	"ui.journal.btn_pin": "Pin",
-	"ui.journal.btn_unpin": "Unpin",
-	"ui.journal.btn_show_map": "Show on map",
-	"ui.journal.btn_open_book": "Open the chronicle",
-	"ui.journal.empty_active": "Nothing is owed of you yet. Listen at the hearth or check the gate board.",
-	"ui.journal.empty_settled": "No quests have closed yet — active matters still turn on their clocks.",
-	"ui.journal.empty_rumours": "No whispers or notices have reached your ears.",
-	"ui.journal.empty_chronicle": "Nothing has been set down about this place yet.",
-	"ui.journal.empty_selection": "Select an entry on the left page to inspect its record.",
-	"ui.journal.why_root": "First link in the chain.",
-}
 
 var player_slot: int = 0
 var origin_culture: String = "hearthfolk"
@@ -115,7 +89,7 @@ var _right_box: VBoxContainer
 
 static func tr_key(key: String) -> String:
 	var own := ThemeWording.ui(key)      # B5: a theme with a town of its own says this in its own words
-	return own if own != "" else String(STRINGS.get(key, key))
+	return own if own != "" else ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -247,7 +221,7 @@ func apply_skin(
 
 func select_tab(tab_id: StringName) -> bool:
 	if not (tab_id in TAB_ORDER) or not ThemeTown.offers("page:journal.%s" % String(tab_id)):
-		set_error("Unknown journal section '%s'." % String(tab_id))
+		set_error(ScreenWords.w("screen.journal.unknown_journal_section", {"tab_id": String(tab_id)}))
 		return false
 	_active_tab = tab_id
 	_selected_id = ""
@@ -259,7 +233,7 @@ func select_tab(tab_id: StringName) -> bool:
 func set_hint_level(level: String) -> bool:
 	var norm: String = level.strip_edges().to_lower()
 	if not (norm in HINT_LEVELS):
-		set_error("Unknown hint level '%s'." % level)
+		set_error(ScreenWords.w("screen.journal.unknown_hint_level", {"level": level}))
 		return false
 	_hint_level = norm
 	clear_error()
@@ -277,21 +251,21 @@ func select_entry_by_id(entry_id: String) -> bool:
 
 func pin_selected_quest() -> bool:
 	if _quest_log == null:
-		set_error("There is no journal to pin it in.")
+		set_error(ScreenWords.w("screen.journal.there_is_no_journal_to_pin_it"))
 		return false
 	if _selected_entry.is_empty() or String(_selected_entry.get("_row_kind", "")) != "quest":
-		set_error("Select an active quest to pin.")
+		set_error(ScreenWords.w("screen.journal.select_an_active_quest_to_pin"))
 		return false
 	var qid: String = String(_selected_entry.get("quest_id", ""))
 	var st: String = String(_selected_entry.get("status", ""))
 	if st != "active":
-		set_error("Only active quests can be pinned.")
+		set_error(ScreenWords.w("screen.journal.only_active_quests_can_be"))
 		return false
 	var current_pin: String = _quest_log.get_pinned_quest_id(player_slot)
 	var target_pin: String = "" if current_pin == qid else qid
 	var ok_pin: bool = _quest_log.pin_quest(player_slot, target_pin)
 	if not ok_pin:
-		set_error("Could not update pinned quest for Slot %d." % player_slot)
+		set_error(ScreenWords.w("screen.journal.could_not_update_pinned_quest", {"player_slot": player_slot}))
 		return false
 	clear_error()
 	refresh()
@@ -307,7 +281,7 @@ func refresh() -> void:
 	_cached_chronicle.clear()
 
 	if player_slot < 0:
-		set_error("Invalid player slot %d." % player_slot)
+		set_error(ScreenWords.w("screen.journal.invalid_player_slot", {"player_slot": player_slot}))
 		_render_current_view()
 		return
 
@@ -353,15 +327,15 @@ func refresh() -> void:
 			_cached_rumours.append({
 				"_row_kind": "rumour",
 				"_row_id": "rumor:%s:%d" % [rid, tick_v],
-				"title": "Overheard Rumour",
-				"tag": "Rumour",
-				"badge": "◆ RUMOUR",
+				"title": ScreenWords.w("screen.journal.overheard_rumour"),
+				"tag": ScreenWords.w("screen.journal.rumour"),
+				"badge": ScreenWords.w("screen.journal.rumour_2"),
 				"tick": tick_v,
 				"date": FormatLib.format_tick_short(tick_v),
 				"settlement_id": int(r.get("settlement_id", _settlement_id)),
 				"situation_id": int(r.get("situation_id", 0)),
 				"text": String(r.get("text", "")),
-				"source": "Hearth & Street",
+				"source": ScreenWords.w("screen.journal.hearth_street"),
 				"player_caused": false,
 			})
 
@@ -381,7 +355,7 @@ func refresh() -> void:
 			var cnt: int = maxi(1, int(j.get("count", 1)))
 			var is_pc: bool = bool(j.get("player_caused", false))
 			var src: String = String(j.get("source", "now"))
-			var tag_s: String = "YOUR DEED" if is_pc else ("ARRIVAL NEWS" if src == "next_visit" else "NOTICE")
+			var tag_s: String = ScreenWords.w("screen.journal.your_deed") if is_pc else (ScreenWords.w("screen.journal.arrival_news") if src == "next_visit" else ScreenWords.w("screen.journal.notice"))
 			_cached_rumours.append({
 				"_row_kind": "notice",
 				"_row_id": row_id,
@@ -394,7 +368,7 @@ func refresh() -> void:
 				"event_id": int(j.get("event_id", 0)),
 				"entry_key": ekey,
 				"text": txt,
-				"source": "Arrival Digest" if src == "next_visit" else "Immediate Notice",
+				"source": ScreenWords.w("screen.journal.arrival_digest") if src == "next_visit" else ScreenWords.w("screen.journal.immediate_notice"),
 				"player_caused": is_pc,
 			})
 
@@ -414,15 +388,15 @@ func refresh() -> void:
 					"_row_kind": "notice_board",
 					"_row_id": brow_id,
 					"title": _humanize_entry_key(bkey),
-					"tag": "Gate board",
-					"badge": "▣ BOARD",
+					"tag": ScreenWords.w("screen.journal.gate_board"),
+					"badge": ScreenWords.w("screen.journal.board"),
 					"tick": btick,
 					"date": FormatLib.format_tick_short(btick),
 					"settlement_id": int(b.get("settlement_id", _settlement_id)),
 					"event_id": int(b.get("event_id", 0)),
 					"entry_key": bkey,
 					"text": btxt,
-					"source": "Settlement Notice Board",
+					"source": ScreenWords.w("screen.journal.settlement_notice_board"),
 					"player_caused": false,
 				})
 
@@ -446,7 +420,7 @@ func refresh() -> void:
 		var bm: Dictionary = _quest_log.get_chronicle_bookmark(player_slot, int(bdata.get("settlement_id", _settlement_id))) if _quest_log != null else {"chapter": 0, "page": 0}
 		_cached_chronicle = {
 			"settlement_id": int(bdata.get("settlement_id", _settlement_id)),
-			"settlement_name": String(bdata.get("settlement_name", "Valley")),
+			"settlement_name": String(bdata.get("settlement_name", ScreenWords.w("screen.journal.valley"))),
 			"realm_name": String(bdata.get("realm_name", "")),
 			"date": String(bdata.get("date", "")),
 			"population": int(bdata.get("population", 0)),
@@ -497,11 +471,11 @@ func page_theme() -> Theme:
 
 
 func page_title() -> String:
-	return "Journal"
+	return ScreenWords.w("screen.journal.tab_label")
 
 
 func page_subtitle() -> String:
-	return "%s · %d open, %d settled" % [tr_key("ui.journal.title"), _cached_active.size(), _cached_settled.size()]
+	return ScreenWords.w("screen.journal.open_settled", {"tr_key": tr_key("screen.journal.title"), "cached_active": _cached_active.size(), "cached_settled": _cached_settled.size()})
 
 
 func _ensure_ui() -> void:
@@ -538,7 +512,7 @@ func _ensure_ui() -> void:
 	root_v.add_child(_slot_badge_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "JournalTitle"
-	_title_lbl.text = tr_key("ui.journal.title")
+	_title_lbl.text = tr_key("screen.journal.title")
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 
@@ -560,7 +534,7 @@ func _ensure_ui() -> void:
 	var hint_cap := Label.new()
 	hint_cap.name = "HintCaption"
 	hint_cap.theme_type_variation = "SectionLabel"
-	hint_cap.text = "  HINTS"
+	hint_cap.text = ScreenWords.w("screen.journal.hints")
 	hint_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tab_row.add_child(hint_cap)
 
@@ -574,7 +548,7 @@ func _ensure_ui() -> void:
 	for lvl: String in HINT_LEVELS:
 		var hb := Button.new()
 		hb.name = "Hint_%s" % lvl
-		hb.text = tr_key("ui.journal.hint_" + lvl)
+		hb.text = tr_key("screen.journal.hint_" + lvl)
 		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hb.pressed.connect(set_hint_level.bind(lvl))
 		hint_row.add_child(hb)
@@ -649,7 +623,7 @@ func _update_header_text() -> void:
 	if not _ui_built:
 		return
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_slot_badge_lbl.text = "Hints: %s" % _hint_level
+	_slot_badge_lbl.text = ScreenWords.w("screen.journal.hints_2", {"hint_level": _hint_level})
 	_sync_hint_buttons()
 
 
@@ -662,7 +636,7 @@ func _sync_hint_buttons() -> void:
 		if _hint_buttons.has(lvl):
 			var b: Button = _hint_buttons[lvl]
 			Page.toolbar_button(b, page_theme(), text_scale, lvl == _hint_level)
-			b.tooltip_text = "How much the journal spells out"
+			b.tooltip_text = ScreenWords.w("screen.journal.how_much_the_journal_spells_out")
 
 
 func _sync_error_banner() -> void:
@@ -693,7 +667,7 @@ func _render_current_view() -> void:
 	}
 	for tid: StringName in TAB_ORDER:
 		var tb: Button = _tab_buttons[tid]
-		var base_lbl: String = tr_key("ui.journal.tab_" + String(tid))
+		var base_lbl: String = tr_key("screen.journal.tab_" + String(tid))
 		var cnt: int = int(counts.get(tid, 0))
 		tb.text = "%s (%d)" % [base_lbl, cnt] if tid != &"chronicle" else base_lbl
 		tb.visible = ThemeTown.offers("page:journal.%s" % String(tid))      # B5: a section the theme's town has not
@@ -703,16 +677,16 @@ func _render_current_view() -> void:
 	var rows: Array[Dictionary] = []
 	match _active_tab:
 		&"active":
-			_left_sec_lbl.text = tr_key("ui.journal.sec_active")
+			_left_sec_lbl.text = tr_key("screen.journal.sec_active")
 			rows = _cached_active
 		&"settled":
-			_left_sec_lbl.text = tr_key("ui.journal.sec_settled")
+			_left_sec_lbl.text = tr_key("screen.journal.sec_settled")
 			rows = _cached_settled
 		&"rumours":
-			_left_sec_lbl.text = tr_key("ui.journal.sec_rumours")
+			_left_sec_lbl.text = tr_key("screen.journal.sec_rumours")
 			rows = _cached_rumours
 		&"chronicle":
-			_left_sec_lbl.text = tr_key("ui.journal.sec_chronicle")
+			_left_sec_lbl.text = tr_key("screen.journal.sec_chronicle")
 			_render_chronicle_tab()
 			return
 
@@ -728,7 +702,7 @@ func _render_current_view() -> void:
 			_selected_id = String(_selected_entry.get("_row_id", ""))
 
 	if rows.is_empty():
-		var empty_key: String = "ui.journal.empty_" + String(_active_tab)
+		var empty_key: String = "screen.journal.empty_" + String(_active_tab)
 		var empty_lbl := Label.new()
 		empty_lbl.name = "EmptyStateLabel"
 		empty_lbl.theme_type_variation = "SubtitleLabel"
@@ -754,7 +728,7 @@ func _format_row_button_text(r: Dictionary) -> String:
 	var rk: String = String(r.get("_row_kind", ""))
 	if rk == "quest":
 		var st: String = String(r.get("status", "active"))
-		var title_s: String = String(r.get("title", "Errand"))
+		var title_s: String = String(r.get("title", ScreenWords.w("screen.journal.errand")))
 		var prefix: String = ""
 		if st == "active":
 			var pin_tag: String = "★ " if bool(r.get("is_pinned", false)) else "◆ "
@@ -765,17 +739,17 @@ func _format_row_button_text(r: Dictionary) -> String:
 			else:
 				prefix = "%s%s · %dd (%s)" % [pin_tag, title_s, days_left, urg]
 		elif st == "completed":
-			prefix = "● %s · Settled" % title_s
+			prefix = ScreenWords.w("screen.journal.settled", {"title_s": title_s})
 		elif st == "moot":
-			prefix = "— %s · Moot" % title_s
+			prefix = ScreenWords.w("screen.journal.moot", {"title_s": title_s})
 		else:
-			prefix = "× %s · Failed" % title_s
+			prefix = ScreenWords.w("screen.journal.failed", {"title_s": title_s})
 		var place_s: String = String(r.get("settlement_name", ""))
 		if place_s != "" and not title_s.to_lower().contains(place_s.to_lower()):
 			return "%s — %s" % [prefix, place_s]
 		return prefix
 	# Rumour or Notice
-	var bdg: String = String(r.get("badge", "◆ RUMOUR"))
+	var bdg: String = String(r.get("badge", ScreenWords.w("screen.journal.rumour_2")))
 	var date_s: String = PlayerWords.dated(String(r.get("date", "")))
 	var line_s: String = PlayerWords.our_names(String(r.get("text", ""))).strip_edges()
 	if line_s.length() > 76:
@@ -797,7 +771,7 @@ func _render_detail_pane() -> void:
 	if _selected_entry.is_empty():
 		var rest_lbl := Label.new()
 		rest_lbl.theme_type_variation = "SubtitleLabel"
-		rest_lbl.text = tr_key("ui.journal.empty_selection")
+		rest_lbl.text = tr_key("screen.journal.empty_selection")
 		rest_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rest_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(Page.empty_state(rest_lbl))
@@ -816,38 +790,30 @@ func _render_quest_detail(q: Dictionary) -> void:
 	status_badge.theme_type_variation = "SectionLabel"
 	var pin_txt: String = " · ★ pinned" if bool(q.get("is_pinned", false)) else ""
 	if st == "active" and String(q.get("clock_kind", "")) == "none":
-		status_badge.text = "◆ In hand%s" % pin_txt
+		status_badge.text = ScreenWords.w("screen.journal.in_hand", {"pin_txt": pin_txt})
 	elif st == "active":
-		status_badge.text = "◆ In hand · %s · %s left%s" % [
-			String(q.get("urgency_tier", "calm")).replace("_", " ").to_lower(),
-			VoiceWords.count(int(q.get("days_remaining", 0)), "day"),
-			pin_txt,
-		]
+		status_badge.text = ScreenWords.w("screen.journal.in_hand_left", {"urgency_tier": String(q.get("urgency_tier", "calm")).replace("_", " ").to_lower(), "days_remaining": VoiceWords.count(int(q.get("days_remaining", 0)), "day"), "pin_txt": pin_txt})
 	elif st == "completed":
-		status_badge.text = "● Settled · %s" % PlayerWords.dated(FormatLib.format_tick_short(int(q.get("closed_tick", 0))))
+		status_badge.text = ScreenWords.w("screen.journal.settled_2", {"closed_tick": PlayerWords.dated(FormatLib.format_tick_short(int(q.get("closed_tick", 0))))})
 	elif st == "moot":
-		status_badge.text = "— Settled without you"
+		status_badge.text = ScreenWords.w("screen.journal.settled_without_you")
 	else:
-		status_badge.text = "× Failed · too late"
+		status_badge.text = ScreenWords.w("screen.journal.failed_too_late")
 	_right_box.add_child(status_badge)
 
 	var dtitle := Label.new()
 	dtitle.name = "SelectedTitle"
 	dtitle.theme_type_variation = "HeadingLabel"
-	dtitle.text = String(q.get("title", "Untitled"))
+	dtitle.text = String(q.get("title", ScreenWords.w("screen.journal.untitled")))
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dtitle.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(dtitle)
 
 	var giver: String = String(q.get("giver_name", "")).strip_edges()
-	var place: String = String(q.get("settlement_name", "the valley")).strip_edges()
+	var place: String = String(q.get("settlement_name", ScreenWords.w("screen.journal.the_valley"))).strip_edges()
 	var sub := Label.new()
 	sub.theme_type_variation = "SubtitleLabel"
-	sub.text = ("%s · %s · Accepted %s" % [
-		giver if giver != "" else "Local Word",
-		place,
-		PlayerWords.dated(FormatLib.format_tick_short(int(q.get("accepted_tick", 0)))),
-	])
+	sub.text = (ScreenWords.w("screen.journal.accepted", {"giver": giver if giver != "" else ScreenWords.w("screen.journal.local_word"), "place": place, "accepted_tick": PlayerWords.dated(FormatLib.format_tick_short(int(q.get("accepted_tick", 0))))}))
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(sub)
@@ -857,14 +823,14 @@ func _render_quest_detail(q: Dictionary) -> void:
 	# Hint-level filtered knowledge block (Full / Light / None per UI_SCREENS.md §3.2)
 	var know_hdr := Label.new()
 	know_hdr.theme_type_variation = "SectionLabel"
-	know_hdr.text = tr_key("ui.journal.sec_what_you_know")
+	know_hdr.text = tr_key("screen.journal.sec_what_you_know")
 	_right_box.add_child(know_hdr)
 
 	var notes: Array = q.get("notes", [])
 	var plea_text: String = String(notes[0]) if not notes.is_empty() else String(q.get("objective", ""))
 	if _hint_level == "none":
 		var minimal := Label.new()
-		minimal.text = plea_text if plea_text != "" else ("Heard in %s." % place)
+		minimal.text = plea_text if plea_text != "" else (ScreenWords.w("screen.journal.heard_in", {"place": place}))
 		minimal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		minimal.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(minimal)
@@ -873,7 +839,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 			var obj_s: String = String(q.get("objective", "")).strip_edges()
 			if obj_s != "":
 				var obj_lbl := Label.new()
-				obj_lbl.text = "Objective: " + obj_s
+				obj_lbl.text = ScreenWords.w("screen.journal.objective") + obj_s
 				obj_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				obj_lbl.custom_minimum_size = Vector2(80, 0)
 				_right_box.add_child(obj_lbl)
@@ -890,7 +856,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		if _hint_level == "full" and comp_s != "":
 			var cl := Label.new()
 			cl.theme_type_variation = "SubtitleLabel"
-			cl.text = "▲ Complication: " + comp_s
+			cl.text = ScreenWords.w("screen.journal.complication") + comp_s
 			cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			cl.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(cl)
@@ -901,7 +867,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		ml.theme_type_variation = "SubtitleLabel"
 		var mc: String = String(q.get("moot_cause", ""))
 		var mline: String = String(q.get("moot_line", ""))
-		ml.text = "⊘ %s%s" % [mline if mline != "" else "Resolved by other hands.", (" — " + mc) if mc != "" else ""]
+		ml.text = "⊘ %s%s" % [mline if mline != "" else ScreenWords.w("screen.journal.resolved_by_other_hands"), (" — " + mc) if mc != "" else ""]
 		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ml.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(ml)
@@ -920,7 +886,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 	if not why_arr.is_empty():
 		var why_hdr := Label.new()
 		why_hdr.theme_type_variation = "SectionLabel"
-		why_hdr.text = tr_key("ui.journal.sec_why")
+		why_hdr.text = tr_key("screen.journal.why_it_came_to_this")
 		_right_box.add_child(why_hdr)
 		for wi in mini(3, why_arr.size()):
 			var wl := Label.new()
@@ -938,13 +904,13 @@ func _render_quest_detail(q: Dictionary) -> void:
 		var pin_btn := Button.new()
 		pin_btn.name = "PinQuestButton"
 		pin_btn.theme_type_variation = "PrimaryButton"
-		pin_btn.text = tr_key("ui.journal.btn_unpin") if bool(q.get("is_pinned", false)) else tr_key("ui.journal.btn_pin")
+		pin_btn.text = tr_key("screen.journal.btn_unpin") if bool(q.get("is_pinned", false)) else tr_key("screen.journal.pin")
 		pin_btn.pressed.connect(pin_selected_quest)
 		act_row.add_child(pin_btn)
 
 	var map_btn := Button.new()
 	map_btn.name = "ShowOnMapButton"
-	map_btn.text = tr_key("ui.journal.btn_show_map")
+	map_btn.text = tr_key("screen.journal.btn_show_map")
 	var q_sid: int = int(q.get("settlement_id", _settlement_id))
 	var q_id: String = String(q.get("quest_id", ""))
 	map_btn.pressed.connect(func() -> void: show_on_map_requested.emit(player_slot, q_sid, q_id))
@@ -973,7 +939,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	var bdg := Label.new()
 	bdg.theme_type_variation = "SectionLabel"
 	bdg.text = "%s · %s · %s" % [
-		String(item.get("badge", "◆ RUMOUR")),
+		String(item.get("badge", ScreenWords.w("screen.journal.rumour_2"))),
 		PlayerWords.dated(String(item.get("date", ""))),
 		String(item.get("source", "")).to_upper(),
 	]
@@ -981,7 +947,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 
 	var dtitle := Label.new()
 	dtitle.theme_type_variation = "HeadingLabel"
-	dtitle.text = PlayerWords.our_names(String(item.get("title", "Notice")))
+	dtitle.text = PlayerWords.our_names(String(item.get("title", ScreenWords.w("screen.journal.notice_2"))))
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dtitle.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(dtitle)
@@ -997,7 +963,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	var sid: int = int(item.get("settlement_id", 0))
 	if sid != 0:
 		var map_btn := Button.new()
-		map_btn.text = tr_key("ui.journal.btn_show_map")
+		map_btn.text = tr_key("screen.journal.btn_show_map")
 		map_btn.pressed.connect(func() -> void: show_on_map_requested.emit(player_slot, sid, ""))
 		_right_box.add_child(map_btn)
 
@@ -1007,19 +973,19 @@ func _render_chronicle_tab() -> void:
 	if _cached_chronicle.is_empty():
 		var el := Label.new()
 		el.theme_type_variation = "SubtitleLabel"
-		el.text = tr_key("ui.journal.empty_chronicle")
+		el.text = tr_key("screen.journal.empty_chronicle")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(Page.empty_state(el))
 		var rl := Label.new()
 		rl.theme_type_variation = "SubtitleLabel"
-		rl.text = tr_key("ui.journal.why_root")
+		rl.text = tr_key("screen.journal.why_root")
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(rl)
 		return
 
-	var sname: String = String(_cached_chronicle.get("settlement_name", "Valley"))
+	var sname: String = String(_cached_chronicle.get("settlement_name", ScreenWords.w("screen.journal.valley")))
 	var rname: String = String(_cached_chronicle.get("realm_name", ""))
 	var dt: String = PlayerWords.dated(String(_cached_chronicle.get("date", "")))
 	var pop: int = int(_cached_chronicle.get("population", 0))
@@ -1029,9 +995,7 @@ func _render_chronicle_tab() -> void:
 	var bm_pg: int = int(_cached_chronicle.get("bookmark_page", 0))
 
 	var sum_lbl := Label.new()
-	sum_lbl.text = "%s (%s)\n%s · %s souls\n%d annals · %d deeds that turned the valley\nBookmark: chapter %d, folio %d" % [
-		sname, rname, dt, FormatLib.format_int_commas(pop), ann_cnt, wl_cnt, bm_ch + 1, bm_pg + 1
-	]
+	sum_lbl.text = ScreenWords.w("screen.journal.souls_annals_deeds_that_turned", {"sname": sname, "rname": rname, "dt": dt, "formatlib": FormatLib.format_int_commas(pop), "ann_cnt": ann_cnt, "wl_cnt": wl_cnt, "bm_ch": bm_ch + 1, "bm_pg": bm_pg + 1})
 	sum_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sum_lbl.custom_minimum_size = Vector2(80, 0)
 	_left_list.add_child(sum_lbl)
@@ -1039,21 +1003,21 @@ func _render_chronicle_tab() -> void:
 	var open_btn := Button.new()
 	open_btn.name = "OpenChronicleBookButton"
 	open_btn.theme_type_variation = "PrimaryButton"
-	open_btn.text = tr_key("ui.journal.btn_open_book")
+	open_btn.text = tr_key("screen.journal.open_the_chronicle")
 	var c_sid: int = int(_cached_chronicle.get("settlement_id", _settlement_id))
 	open_btn.pressed.connect(func() -> void: open_chronicle_requested.emit(player_slot, c_sid))
 	_left_list.add_child(open_btn)
 
 	var rhdr := Label.new()
 	rhdr.theme_type_variation = "SectionLabel"
-	rhdr.text = "Lately in the valley"
+	rhdr.text = ScreenWords.w("screen.journal.lately_in_the_valley")
 	_right_box.add_child(rhdr)
 
 	var recent: Array = _cached_chronicle.get("recent_annals", [])
 	if recent.is_empty():
 		var none_lbl := Label.new()
 		none_lbl.theme_type_variation = "SubtitleLabel"
-		none_lbl.text = "No annals recorded yet."
+		none_lbl.text = ScreenWords.w("screen.journal.no_annals_recorded_yet")
 		_right_box.add_child(Page.empty_state(none_lbl))
 	else:
 		for e_v in recent:

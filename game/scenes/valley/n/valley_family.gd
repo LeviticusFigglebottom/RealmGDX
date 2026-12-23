@@ -22,6 +22,7 @@ extends Node3D
 
 const NODE_NAME := "ValleyFamily"
 const DOC := "valley_family"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 const TICK_S := 0.25
 ## The first hour's name for each thing the key reaches here (ValleyFirstHour.may_meet: one new system at a time).
@@ -354,7 +355,7 @@ func on_new_day(slot: int, d: int) -> void:
 	var need := int(ch.get("first_after_days", 2)) if kids.is_empty() else int(ch.get("every_days", 3))
 	if d - last < need:
 		return
-	var names: Array = ch.get("names", ["Wren"])
+	var names: Array = ch.get("names", [ScreenWords.w("valley.family.wren")])
 	var seq := int(st.get("next_child_seq", 1))
 	var gen := int(st.get("generation", 1))
 	var idx := RealmRng.draw_int_range(_seed(), RealmRng.hash_string("family_child:%d" % slot), RealmRng.STREAM_DEM_BIRTH, gen * 100 + seq, 0, 0, names.size() - 1)
@@ -419,7 +420,7 @@ func home_label(slot: int) -> String:
 	if hm != null and hm.has_method(&"house_ready") and bool(hm.call(&"house_ready", slot)):
 		if hm.has_method(&"house_label") and String(hm.call(&"house_label", slot)) != "":
 			return String(hm.call(&"house_label", slot))  # lane N weave: the house by its plan ("your cottage")
-		return String(sec("home").get("house_label", "your house"))
+		return String(sec("home").get("house_label", ScreenWords.w("valley.family.your_house")))
 	return String(sec("home").get("label", "home"))
 
 
@@ -639,7 +640,7 @@ func _court_menu(slot: int, npc: int) -> Array:
 	if not s.is_empty() and int(s.get("approval", 0)) >= int(sec("court").get("propose_at", 80)) and int(s.get("betrothed_day", -1)) < 0:
 		m.append({"id": "family:propose", "label": word("court_propose") % first})
 	m.append({"id": "family:back", "label": word("court_back")})
-	m.append({"id": "farewell", "label": "Farewell"})
+	m.append({"id": "farewell", "label": ScreenWords.w("valley.family.farewell")})
 	return m
 
 
@@ -654,7 +655,7 @@ func _household_menu(slot: int) -> Array:
 	if not h.is_empty():
 		m.append({"id": "family:retire", "label": word("household_retire") % String(h["given_name"])})
 	m.append({"id": "family:back", "label": word("court_back")})
-	m.append({"id": "farewell", "label": "Farewell"})
+	m.append({"id": "farewell", "label": ScreenWords.w("valley.family.farewell")})
 	return m
 
 
@@ -704,16 +705,16 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 			return _resp(talk, npc, [word("retire_not_ready")], _household_menu(slot))
 		var line := word("retire_line") % String(h["given_name"])
 		var res := hand_on(slot, "retirement")
-		var out := _resp(talk, npc, [line], [{"id": "farewell", "label": "Farewell"}], "succeeded" if bool(res.get("ok", false)) else "")
+		var out := _resp(talk, npc, [line], [{"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}], "succeeded" if bool(res.get("ok", false)) else "")
 		return out
 	# courting
 	var cs := court_status(slot, npc)
 	if not bool(cs["ok"]) and not is_spouse(slot, npc):
-		return _resp(talk, npc, [word("refuse_cold")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": "Farewell"}])
+		return _resp(talk, npc, [word("refuse_cold")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}])
 	var key := _npc_key(npc)
 	if not_looking(key):
 		last_result = {"ok": false, "error": "not_looking"}
-		return _resp(talk, npc, [word("refuse_not_looking")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": "Farewell"}], "refused")
+		return _resp(talk, npc, [word("refuse_not_looking")], [{"id": "family:back", "label": word("court_back")}, {"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}], "refused")
 	if arg == "court":
 		_ensure_suitor(slot, npc)
 		return _resp(talk, npc, [], _court_menu(slot, npc))
@@ -1256,7 +1257,7 @@ func _present(notice: Dictionary) -> void:
 		"wedding":
 			title = word("wedding_title")
 			body = word("wedding_body") % String(betrothed(slot).get("name", ""))
-	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": "Purse", "v": VoiceWords.money(coin(slot))}],
+	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -1536,7 +1537,7 @@ func _present_set() -> void:
 		return
 	var ls: Array = _set["lines"]
 	_card.present({"title": word("set_title"), "subtitle": word("stage_title"), "body": "\n".join(PackedStringArray(ls)),
-		"facts": [{"k": "Crowd", "v": str(int(_set["crowd"]))}, {"k": "Time", "v": word("set_wait") % [int(_set["played"]), _set_minutes()]}],
+		"facts": [{"k": ScreenWords.w("valley.family.crowd"), "v": str(int(_set["crowd"]))}, {"k": ScreenWords.w("valley.family.time"), "v": word("set_wait") % [int(_set["played"]), _set_minutes()]}],
 		"notice": {}, "choices": [{"id": "set:skip", "text": word("set_skip"), "hint": word("set_skip_hint"), "enabled": true}],
 		"show_hints": true, "realm_material": "forge_iron"})
 
@@ -1587,7 +1588,7 @@ func _crowd_remark(kind: String, at: Vector3) -> void:
 	var lines: Array = (doc().get("remarks", {}) as Dictionary).get(kind, [])
 	if lines.is_empty():
 		return
-	var who := "Someone in the crowd"
+	var who := ScreenWords.w("valley.family.someone_in_the_crowd")
 	var r := _residents()
 	if r != null:
 		var best := INF

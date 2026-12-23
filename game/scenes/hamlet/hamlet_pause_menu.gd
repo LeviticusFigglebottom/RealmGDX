@@ -6,6 +6,7 @@ extends CanvasLayer
 ## (Master volume, Mouse sensitivity, FOV, Invert Y, Motion reduction, Text size, Sprint/Crouch toggle).
 ## Zero player singletons: holds a direct reference to its owning HamletDemo node and player slot.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
@@ -147,13 +148,13 @@ func _build() -> void:
 
 	var eyebrow := Label.new()
 	eyebrow.name = "HamletPauseEyebrow"
-	eyebrow.text = "The realm · paused"
+	eyebrow.text = ScreenWords.w("pause.the_realm_paused")
 	eyebrow.theme_type_variation = "SectionLabel"
 	v.add_child(eyebrow)
 
 	_title = Label.new()
 	_title.name = "HamletPauseTitle"
-	_title.text = ("Paused — " + RealmTravelSignpost.HAMLET_PLACE_NAME)
+	_title.text = (ScreenWords.w("pause.paused") + RealmTravelSignpost.HAMLET_PLACE_NAME)
 	_title.theme_type_variation = "TitleLabel"
 	v.add_child(_title)
 
@@ -185,58 +186,58 @@ func _build() -> void:
 	g.add_theme_constant_override("v_separation", 8)
 	_scroll.add_child(g)
 
-	_sens_label = _add_row_label(g, "Mouse sensitivity 1.00")
+	_sens_label = _add_row_label(g, ScreenWords.w("pause.mouse_sensitivity_1_00"))
 	_sens = _make_slider(0.2, 4.0, 0.05, func(x: float) -> void:
-		_sens_label.text = "Mouse sensitivity %.2f" % x
+		_sens_label.text = ScreenWords.w("pause.mouse_sensitivity", {"x": "%.2f" % [x]})
 		set_pref_value("input.mouse_sensitivity", x))
 	g.add_child(_sens)
 	pref_controls["input.mouse_sensitivity"] = _sens
 
-	_fov_label = _add_row_label(g, "Field of view 68°")
+	_fov_label = _add_row_label(g, ScreenWords.w("pause.field_of_view_68"))
 	_fov = _make_slider(55.0, 110.0, 1.0, func(x: float) -> void:
-		_fov_label.text = "Field of view %.0f°" % x
+		_fov_label.text = ScreenWords.w("pause.field_of_view", {"x": "%.0f" % [x]})
 		set_pref_value("camera.fov_deg", x))
 	g.add_child(_fov)
 	pref_controls["camera.fov_deg"] = _fov
 
-	_master_vol_label = _add_row_label(g, "Master volume 100%")
+	_master_vol_label = _add_row_label(g, ScreenWords.w("pause.master_volume_100"))
 	_master_vol = _make_slider(0.0, 1.0, 0.05, func(x: float) -> void:
-		_master_vol_label.text = "Master volume %d%%" % int(round(x * 100.0))
+		_master_vol_label.text = ScreenWords.w("pause.master_volume_2", {"round": int(round(x * 100.0))})
 		set_pref_value("audio.master_volume", x))
 	g.add_child(_master_vol)
 	pref_controls["audio.master_volume"] = _master_vol
 
-	_text_size_label = _add_row_label(g, "Text size 1.00x")
+	_text_size_label = _add_row_label(g, ScreenWords.w("pause.text_size_1_00x"))
 	_text_size = _make_slider(0.85, 1.75, 0.05, func(x: float) -> void:
-		_text_size_label.text = "Text size %.2fx" % x
+		_text_size_label.text = ScreenWords.w("pause.text_size_x", {"x": "%.2f" % [x]})
 		set_pref_value("accessibility.text_size", x))
 	g.add_child(_text_size)
 	pref_controls["accessibility.text_size"] = _text_size
 
-	_add_row_label(g, "Invert vertical look (Y)")
+	_add_row_label(g, ScreenWords.w("pause.invert_vertical_look_y"))
 	_invert_y = CheckBox.new()
-	_invert_y.text = "Inverted"
+	_invert_y.text = ScreenWords.w("pause.inverted")
 	_invert_y.toggled.connect(func(on: bool) -> void: set_pref_value("input.invert_y", on))
 	g.add_child(_invert_y)
 	pref_controls["input.invert_y"] = _invert_y
 
-	_add_row_label(g, "Motion reduction")
+	_add_row_label(g, ScreenWords.w("pause.motion_reduction"))
 	_motion_red = CheckBox.new()
-	_motion_red.text = "Disable head bob"
+	_motion_red.text = ScreenWords.w("pause.disable_head_bob")
 	_motion_red.toggled.connect(func(on: bool) -> void: set_pref_value("accessibility.motion_reduction", on))
 	g.add_child(_motion_red)
 	pref_controls["accessibility.motion_reduction"] = _motion_red
 
-	_add_row_label(g, "Sprint (Toggle)")
+	_add_row_label(g, ScreenWords.w("pause.sprint_toggle"))
 	_toggle_sprint = CheckBox.new()
-	_toggle_sprint.text = "Toggle"
+	_toggle_sprint.text = ScreenWords.w("pause.toggle")
 	_toggle_sprint.toggled.connect(func(on: bool) -> void: set_pref_value("input.toggle_sprint", on))
 	g.add_child(_toggle_sprint)
 	pref_controls["input.toggle_sprint"] = _toggle_sprint
 
-	_add_row_label(g, "Crouch (Toggle)")
+	_add_row_label(g, ScreenWords.w("pause.crouch_toggle"))
 	_toggle_crouch = CheckBox.new()
-	_toggle_crouch.text = "Toggle"
+	_toggle_crouch.text = ScreenWords.w("pause.toggle")
 	_toggle_crouch.toggled.connect(func(on: bool) -> void: set_pref_value("input.toggle_crouch", on))
 	g.add_child(_toggle_crouch)
 	pref_controls["input.toggle_crouch"] = _toggle_crouch
@@ -244,13 +245,13 @@ func _build() -> void:
 	v.add_child(HSeparator.new())
 
 	# Hamlet showcase controls
-	_btn_history = _make_button("Toggle History: Control vs Year-20 Fire", _on_toggle_history)
+	_btn_history = _make_button(ScreenWords.w("pause.toggle_history_control_vs_year"), _on_toggle_history)
 	v.add_child(_btn_history)
-	_btn_time = _make_button("Cycle Time of Day", _on_cycle_time)
+	_btn_time = _make_button(ScreenWords.w("pause.cycle_time_of_day"), _on_cycle_time)
 	v.add_child(_btn_time)
-	_btn_camera = _make_button("Toggle 1st / 3rd Person Camera", _on_toggle_camera)
+	_btn_camera = _make_button(ScreenWords.w("pause.toggle_1st_3rd_person_camera"), _on_toggle_camera)
 	v.add_child(_btn_camera)
-	_btn_photo = _make_button("Photo Mode", _on_photo_mode)
+	_btn_photo = _make_button(ScreenWords.w("pause.photo_mode_2"), _on_photo_mode)
 	_btn_photo.name = "PhotoModeButton"
 	v.add_child(_btn_photo)
 
@@ -259,9 +260,9 @@ func _build() -> void:
 	actions_row.set(&"separation", 12)
 	v.add_child(actions_row)
 
-	_btn_resume = _make_button("Resume", func() -> void: close(true), "PrimaryButton")
+	_btn_resume = _make_button(ScreenWords.w("pause.resume"), func() -> void: close(true), "PrimaryButton")
 	actions_row.add_child(_btn_resume)
-	_btn_quit = _make_button("Quit to Desktop", _on_quit)
+	_btn_quit = _make_button(ScreenWords.w("pause.quit_to_desktop_2"), _on_quit)
 	actions_row.add_child(_btn_quit)
 
 	v.add_child(HSeparator.new())
@@ -270,7 +271,7 @@ func _build() -> void:
 	help.name = "HamletPauseHelp"
 	# Lane scenes: the controls are listed by F1 in play (key caps from the InputMap); no key names here.
 	var help_caps := KeyCapT.action_caps(&"toggle_help", KeyCapT.pad_connected())
-	help.text = ("The controls are listed in play: %s" % help_caps[0]) if not help_caps.is_empty() else ""
+	help.text = (ScreenWords.w("pause.the_controls_are_listed_in_play", {"help_caps": help_caps[0]})) if not help_caps.is_empty() else ""
 	help.theme_type_variation = "SubtitleLabel"
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -340,14 +341,14 @@ func refresh_prefs() -> void:
 	var mvol_v := float(st.get_pref(player_slot, "audio.master_volume"))
 	var ts_v := float(st.get_pref(player_slot, "accessibility.text_size"))
 	_sens.set_value_no_signal(sens_v)
-	_sens_label.text = "Mouse sensitivity %.2f" % sens_v
+	_sens_label.text = ScreenWords.w("pause.mouse_sensitivity_2", {"sens_v": "%.2f" % [sens_v]})
 	_fov.set_value_no_signal(fov_v)
-	_fov_label.text = "Field of view %.0f°" % fov_v
+	_fov_label.text = ScreenWords.w("pause.field_of_view_2", {"fov_v": "%.0f" % [fov_v]})
 	_master_vol.set_value_no_signal(mvol_v)
-	_master_vol_label.text = "Master volume %d%%" % int(round(mvol_v * 100.0))
+	_master_vol_label.text = ScreenWords.w("pause.master_volume_2", {"round": int(round(mvol_v * 100.0))})
 	text_scale = clampf(ts_v, 0.85, 1.75)
 	_text_size.set_value_no_signal(ts_v)
-	_text_size_label.text = "Text size %.2fx" % ts_v
+	_text_size_label.text = ScreenWords.w("pause.text_size_x_2", {"ts_v": "%.2f" % [ts_v]})
 	_invert_y.set_pressed_no_signal(bool(st.get_pref(player_slot, "input.invert_y")))
 	_motion_red.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.motion_reduction")))
 	_toggle_sprint.set_pressed_no_signal(bool(st.get_pref(player_slot, "input.toggle_sprint")))
@@ -381,27 +382,27 @@ func refresh() -> void:
 	var shown: Variant = demo.get(&"place_name")
 	var sname := String(shown) if shown != null and String(shown) != "" else String(demo.settlement_name)
 	var is_ign := int(demo.ignite_year) >= 0
-	var mode_s := "IGN — Year-20 Fire" if is_ign else "CTL — No Fire"
+	var mode_s := ScreenWords.w("pause.ign_year_20_fire") if is_ign else ScreenWords.w("pause.ctl_no_fire")
 	var day_lbl := String(demo.current_day_label())
 	var cam_s := String(demo.current_camera_label())
 	var pop := int(demo.npc_actors.size())
-	_title.text = "Paused — %s" % sname
+	_title.text = ScreenWords.w("pause.paused_2", {"sname": sname})
 	# Lane scenes: the player's line (the developer one, with the history and population, under --dev-shortcuts).
 	var dev: bool = demo.get(&"_dev_shortcuts") == true   # a stub or older host without the field reads as false
-	_status.text = ("%s  |  Pop: %d  |  %s  |  %s" % [mode_s, pop, day_lbl, cam_s]) if dev \
-		else String(_DAY_WORDS.get(_day_phase(day_lbl), "A quiet hour"))
+	_status.text = (ScreenWords.w("pause.pop", {"mode_s": mode_s, "pop": pop, "day_lbl": day_lbl, "cam_s": cam_s})) if dev \
+		else ScreenWords.w(_DAY_WORDS.get(_day_phase(day_lbl), ScreenWords.w("pause.a_quiet_hour")))
 	_btn_history.visible = dev
 	_btn_time.visible = dev
-	_btn_history.text = InputPrompt.fill("Switch History -> Control (No Fire) [@debug_toggle_history]" if is_ign else "Switch History -> Year-20 Fire (IGN) [@debug_toggle_history]")
-	_btn_time.text = InputPrompt.fill("Cycle Time of Day: %s [@debug_cycle_time]" % day_lbl)
-	_btn_camera.text = InputPrompt.fill("Camera: %s [@toggle_view]" % cam_s) if dev else "Camera: %s" % cam_s
+	_btn_history.text = InputPrompt.fill(ScreenWords.w("pause.switch_history_control_no_fire") if is_ign else ScreenWords.w("pause.switch_history_year_20_fire_ign"))
+	_btn_time.text = InputPrompt.fill(ScreenWords.w("pause.cycle_time_of_day_2", {"day_lbl": day_lbl}))
+	_btn_camera.text = InputPrompt.fill(ScreenWords.w("pause.camera_2", {"cam_s": cam_s})) if dev else ScreenWords.w("pause.camera_3", {"cam_s": cam_s})
 
 
 const _DAY_WORDS := {
-	"Morning Home": "Early morning",
-	"Morning Commute": "Morning",
-	"Work Hours": "Midday",
-	"Market Green": "Afternoon on the green",
+	"Morning Home": "pause.early_morning",
+	"Morning Commute": "pause.morning",
+	"Work Hours": "pause.midday",
+	"Market Green": "pause.afternoon_on_the_green",
 }
 
 

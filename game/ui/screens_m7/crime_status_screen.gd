@@ -24,34 +24,12 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const TAB_ORDER: Array[StringName] = [&"overview", &"bounties", &"disguise", &"underworld", &"docket"]
 
 const DEFENSE_LABELS := {
-	"plead_guilty": "Plead guilty",
-	"argue_alibi": "Argue alibi",
-	"challenge_witness": "CHALLENGE WIT.",
-	"bribe_magistrate": "Bribe judge",
-	"invoke_faction_patron": "Call patron",
-	"demand_ordeal": "Ordeal",
-}
-
-const STRINGS := {
-	"ui.crime.title": "Warrants & Shadow Ledger",
-	"ui.crime.tab_overview": "Overview",
-	"ui.crime.tab_bounties": "Bounties",
-	"ui.crime.tab_disguise": "Disguise",
-	"ui.crime.tab_underworld": "Fence",
-	"ui.crime.tab_docket": "Docket",
-	"ui.crime.sec_left": "You and the watch",
-	"ui.crime.sec_right": "The court, and those who buy no questions asked",
-	"ui.crime.btn_pay_fine": "Pay fine",
-	"ui.crime.btn_drop_cover": "Drop cover",
-	"ui.crime.btn_resolve": "Resolve trial",
-	"ui.crime.empty_session": "No court has your name on its rolls.",
-	"ui.crime.clean_writ": "Your writ is clean: no bounty stands against you in any jurisdiction.",
-	"ui.crime.no_trial": "No court has summoned you; no trial waits on your name.",
-	"ui.crime.no_disguise": "You go undisguised, under your own face.",
-	"ui.crime.no_fences": "No fence in any town's underworld knows your face yet.",
-	"ui.crime.no_history": "No trial of yours has yet been settled.",
-	"ui.crime.past_trials": "Past trials settled: %d",
-	"ui.crime.empty_guide": "Break the law where you are seen and the courts will write it here: bounties, summons and the docket of your trial.",
+	"plead_guilty": "screen.crime.defense_guilty",
+	"argue_alibi": "screen.crime.defense_alibi",
+	"challenge_witness": "screen.crime.challenge_wit",
+	"bribe_magistrate": "screen.crime.defense_bribe",
+	"invoke_faction_patron": "screen.crime.defense_patron",
+	"demand_ordeal": "screen.crime.ordeal",
 }
 
 var player_slot: int = 0
@@ -114,7 +92,7 @@ var _right_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -270,7 +248,7 @@ func apply_skin(
 
 func select_tab(tab_id: StringName) -> bool:
 	if not (tab_id in TAB_ORDER):
-		set_error("Unknown crime/underworld section '%s'." % String(tab_id))
+		set_error(ScreenWords.w("screen.crime.unknown_crime_underworld", {"tab_id": String(tab_id)}))
 		return false
 	_active_tab = tab_id
 	clear_error()
@@ -281,12 +259,12 @@ func select_tab(tab_id: StringName) -> bool:
 ## Pays down an active fine/bounty for `player_slot`, routing `&"pay"` through CommandBus + callback.
 func pay_fine(amount_cp: int = -1, jurisdiction: String = "") -> Dictionary:
 	if _session == null or not _session.is_slot_active(player_slot):
-		var err := "Slot %d is not active in CcSession." % player_slot
+		var err := ScreenWords.w("screen.crime.slot_is_not_active_in_ccsession", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var total_b: int = get_total_bounty_cp()
 	if total_b <= 0:
-		var err_nb := "No bounty owed for Slot %d." % player_slot
+		var err_nb := ScreenWords.w("screen.crime.no_bounty_owed_for_slot", {"player_slot": player_slot})
 		set_error(err_nb)
 		return {"ok": false, "error": err_nb}
 
@@ -316,13 +294,11 @@ func pay_fine(amount_cp: int = -1, jurisdiction: String = "") -> Dictionary:
 			res = cb_r as Dictionary
 
 	if not bool(res.get("ok", false)):
-		set_error("Fine payment refused: %s" % String(res.get("error", "failed")))
+		set_error(ScreenWords.w("screen.crime.fine_payment_refused", {"error": String(res.get("error", "failed"))}))
 		return res
 
 	clear_error()
-	_status_message = "Paid %d cp fine (remaining bounty: %d cp).".replace(" cp", Page.money()) % [
-		int(res.get("paid_cp", pay_amt)), int(res.get("remaining_bounty_cp", 0))
-	]
+	_status_message = ScreenWords.w("screen.crime.paid_fine_remaining_bounty", {"paid_cp": int(res.get("paid_cp", pay_amt)), "remaining_bounty_cp": int(res.get("remaining_bounty_cp", 0)), "money": Page.money()})
 	command_emitted.emit(player_slot, cmd)
 	fine_paid.emit(player_slot, use_juris, pay_amt, res)
 	refresh()
@@ -333,11 +309,11 @@ func pay_fine(amount_cp: int = -1, jurisdiction: String = "") -> Dictionary:
 ## `bribe_magistrate`, `invoke_faction_patron`, `demand_ordeal`) via CommandBus (`&"trial_plea"`).
 func submit_plea(verb: String, plea_args: Dictionary = {}) -> Dictionary:
 	if _session == null or not _session.is_slot_active(player_slot):
-		var err := "Slot %d is not active in CcSession." % player_slot
+		var err := ScreenWords.w("screen.crime.slot_is_not_active_in_ccsession", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	if _cached_active_trial.is_empty():
-		var err_nt := "No active court trial pending for Slot %d." % player_slot
+		var err_nt := ScreenWords.w("screen.crime.no_active_court_trial_pending", {"player_slot": player_slot})
 		set_error(err_nt)
 		return {"ok": false, "error": err_nt}
 
@@ -368,11 +344,11 @@ func submit_plea(verb: String, plea_args: Dictionary = {}) -> Dictionary:
 			res = cb_r as Dictionary
 
 	if not bool(res.get("ok", false)):
-		set_error("Defense plea refused: %s" % String(res.get("error", "failed")))
+		set_error(ScreenWords.w("screen.crime.defense_plea_refused", {"error": String(res.get("error", "failed"))}))
 		return res
 
 	clear_error()
-	_status_message = String(res.get("note", "Defense plea '%s' submitted." % verb))
+	_status_message = String(res.get("note", ScreenWords.w("screen.crime.defense_plea_submitted", {"verb": verb})))
 	command_emitted.emit(player_slot, cmd)
 	plea_submitted.emit(player_slot, verb, res)
 	refresh()
@@ -382,11 +358,11 @@ func submit_plea(verb: String, plea_args: Dictionary = {}) -> Dictionary:
 ## Resolves the active Court Trial into a verdict via CommandBus (`&"trial_resolve"`).
 func resolve_active_trial() -> Dictionary:
 	if _session == null or not _session.is_slot_active(player_slot):
-		var err := "Slot %d is not active." % player_slot
+		var err := ScreenWords.w("screen.crime.slot_is_not_active", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	if _cached_active_trial.is_empty():
-		var err2 := "No active court trial to resolve."
+		var err2 := ScreenWords.w("screen.crime.no_active_court_trial_to")
 		set_error(err2)
 		return {"ok": false, "error": err2}
 
@@ -402,14 +378,14 @@ func resolve_active_trial() -> Dictionary:
 		if cb_r is Dictionary and not (cb_r as Dictionary).is_empty():
 			res = cb_r as Dictionary
 	if not bool(res.get("ok", false)):
-		set_error("Trial resolution failed: %s" % String(res.get("error", "failed")))
+		set_error(ScreenWords.w("screen.crime.trial_resolution_failed", {"error": String(res.get("error", "failed"))}))
 		return res
 
 	clear_error()
 	var docket_d: Dictionary = res.get("docket", {}) if (res.get("docket") is Dictionary) else {}
 	var verdict_s := String(docket_d.get("verdict", res.get("verdict", "settled")))
 	res["verdict"] = verdict_s
-	_status_message = "Verdict delivered: %s." % verdict_s.replace("_", " ")
+	_status_message = ScreenWords.w("screen.crime.verdict_delivered", {"verdict_s": verdict_s.replace("_", " ")})
 	command_emitted.emit(player_slot, cmd)
 	trial_resolved.emit(player_slot, res)
 	refresh()
@@ -419,11 +395,11 @@ func resolve_active_trial() -> Dictionary:
 ## Drops the active disguise for `player_slot` via CommandBus (`&"disguise_clear"`).
 func clear_active_disguise() -> Dictionary:
 	if _session == null or not _session.is_slot_active(player_slot):
-		var err := "Slot %d is not active." % player_slot
+		var err := ScreenWords.w("screen.crime.slot_is_not_active", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	if not bool(_cached_disguise.get("active", false)):
-		var err2 := "No active disguise to remove."
+		var err2 := ScreenWords.w("screen.crime.no_active_disguise_to_remove")
 		set_error(err2)
 		return {"ok": false, "error": err2}
 
@@ -435,10 +411,10 @@ func clear_active_disguise() -> Dictionary:
 
 	var res: Dictionary = _session.disguise.clear_disguise(player_slot) if apply_local_actions else {"ok": true}
 	if not bool(res.get("ok", false)):
-		set_error("Cannot drop disguise: %s" % String(res.get("error", "failed")))
+		set_error(ScreenWords.w("screen.crime.cannot_drop_disguise", {"error": String(res.get("error", "failed"))}))
 		return res
 	clear_error()
-	_status_message = "Disguise removed; walking under your own face."
+	_status_message = ScreenWords.w("screen.crime.disguise_removed_walking_under")
 	command_emitted.emit(player_slot, cmd)
 	disguise_cleared.emit(player_slot, res)
 	refresh()
@@ -459,7 +435,7 @@ func refresh() -> void:
 	_cached_contracts = 0
 
 	if player_slot < 0:
-		set_error("Invalid player slot %d." % player_slot)
+		set_error(ScreenWords.w("screen.crime.invalid_player_slot", {"player_slot": player_slot}))
 		_update_header_text()
 		_render_current_view()
 		return
@@ -486,7 +462,7 @@ func refresh() -> void:
 			row["charges"] = int(row["charges"]) + 1
 			if bool(c.get("traced", true)):
 				row["bounty_cp"] = int(row["bounty_cp"]) + int(c.get("bounty_delta", 0))
-			(row["deeds"] as Array).append(String(c.get("deed_kind", "Offense")))
+			(row["deeds"] as Array).append(String(c.get("deed_kind", ScreenWords.w("screen.crime.offense"))))
 
 		for ex_v in (_cached_trial_status.get("exiled_factions", []) as Array):
 			var ex_j := String(ex_v)
@@ -707,7 +683,7 @@ func _ensure_ui() -> void:
 	_title_lbl = Label.new()
 	_title_lbl.name = "CrimeTitle"
 	_title_lbl.theme_type_variation = "TitleLabel"
-	_title_lbl.text = tr_key("ui.crime.title")
+	_title_lbl.text = tr_key("screen.crime.title")
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.clip_text = true
 	root_v.add_child(_title_lbl)
@@ -721,7 +697,7 @@ func _ensure_ui() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb := Button.new()
 		tb.name = "Tab_%s" % String(tid)
-		tb.text = tr_key("ui.crime.tab_" + String(tid))
+		tb.text = tr_key("screen.crime.tab_" + String(tid))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(select_tab.bind(tid))
 		tab_row.add_child(tb)
@@ -793,7 +769,7 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightBox"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Page.set_empty_art(_right_box, "menu_gilt/wax_seal", tr_key("ui.crime.empty_guide"), false, 88.0)
+	Page.set_empty_art(_right_box, "menu_gilt/wax_seal", tr_key("screen.crime.break_the_law_where_you_are"), false, 88.0)
 	_right_box.add_theme_constant_override("separation", 2)
 	_right_scroll.add_child(_right_box)
 
@@ -855,9 +831,9 @@ func _render_current_view() -> void:
 	_clear_container(_right_box)
 
 	if _session == null or not _session.is_slot_active(player_slot):
-		_left_sec_lbl.text = tr_key("ui.crime.sec_left")
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.empty_session"), "SubtitleLabel")))
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel")))
+		_left_sec_lbl.text = tr_key("screen.crime.sec_left")
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("screen.crime.no_court_has_your_name_on_its"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.crime_no_trial"), "SubtitleLabel")))
 		return
 
 	match _active_tab:
@@ -874,16 +850,16 @@ func _render_current_view() -> void:
 
 
 func _render_overview_tab() -> void:
-	_left_sec_lbl.text = tr_key("ui.crime.sec_left")
+	_left_sec_lbl.text = tr_key("screen.crime.sec_left")
 
 	# 1. Bounties by jurisdiction
 	if _cached_bounties.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.crime.clean_writ"), "SubtitleLabel", -2))
+		_left_list.add_child(_make_small_label(tr_key("empty.crime_clean_writ"), "SubtitleLabel", -2))
 	else:
 		for b: Dictionary in _cached_bounties.slice(0, mini(3, _cached_bounties.size())):
-			var ex_s := " [EXILED]" if bool(b["exiled"]) else ""
+			var ex_s := ScreenWords.w("screen.crime.exiled") if bool(b["exiled"]) else ""
 			_left_list.add_child(_make_small_label(
-				"▲ %s · %d cp (%d chg)%s".replace(" cp", Page.money()) % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"]), ex_s],
+				ScreenWords.w("screen.crime.chg", {"label": String(b["label"]), "bounty_cp": int(b["bounty_cp"]), "charges": int(b["charges"]), "ex_s": ex_s, "money": Page.money()}),
 				"", -2
 			))
 		var brow := HBoxContainer.new()
@@ -892,7 +868,7 @@ func _render_overview_tab() -> void:
 		_left_list.add_child(brow)
 		var pbtn := Button.new()
 		pbtn.name = "PayFineBtn"
-		pbtn.text = "%s (%d CP)" % [tr_key("ui.crime.btn_pay_fine"), get_total_bounty_cp()]
+		pbtn.text = ScreenWords.w("screen.crime.cp", {"tr_key": tr_key("screen.crime.btn_pay_fine"), "get_total_bounty_cp": int(get_total_bounty_cp())})
 		pbtn.theme_type_variation = "PrimaryButton"
 		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_apply_compact_btn(pbtn, 5, 2)
@@ -901,7 +877,7 @@ func _render_overview_tab() -> void:
 		if bool(_cached_disguise.get("active", false)):
 			var cbtn := Button.new()
 			cbtn.name = "DropCoverBtn"
-			cbtn.text = tr_key("ui.crime.btn_drop_cover")
+			cbtn.text = tr_key("screen.crime.btn_drop_cover")
 			cbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_apply_compact_btn(cbtn, 5, 2)
 			cbtn.pressed.connect(clear_active_disguise)
@@ -916,55 +892,44 @@ func _render_overview_tab() -> void:
 	var d_blown := bool(_cached_disguise.get("blown", false))
 	var d_int := int(round(float(_cached_disguise.get("integrity", 0.0)) * 100.0))
 	if not d_act:
-		_left_list.add_child(_make_small_label(tr_key("ui.crime.no_disguise"), "SubtitleLabel", -2))
+		_left_list.add_child(_make_small_label(tr_key("empty.crime_no_disguise"), "SubtitleLabel", -2))
 	else:
-		var cov_s := "✕ Cover blown" if d_blown else "● Cover held"
+		var cov_s := ScreenWords.w("screen.crime.cover_blown") if d_blown else ScreenWords.w("screen.crime.cover_held")
 		_left_list.add_child(_make_small_label(
-			"Dressed as: %s %s · %s, %d in a hundred" % [
-				String(_cached_disguise.get("garb_faction", "")).replace("_", " ").capitalize(),
-				String(_cached_disguise.get("garb_role", "")).capitalize(),
-				cov_s, d_int
-			], "", -2
+			ScreenWords.w("screen.crime.dressed_as_in_a_hundred", {"garb_faction": String(_cached_disguise.get("garb_faction", "")).replace("_", " ").capitalize(), "garb_role": String(_cached_disguise.get("garb_role", "")).capitalize(), "cov_s": cov_s, "d_int": d_int}), "", -2
 		))
 		_left_list.add_child(_make_bar(float(d_int), 100.0))
 
 	var heat_pct := int(round(get_heat_ratio() * 100.0))
 	var ew_n := (_cached_wanted.get("eyewitness_ids", []) as Array).size()
-	var heat_word := "hunting you" if heat_pct >= 60 else ("asking after you" if heat_pct >= 25 else "not looking")
+	var heat_word := ScreenWords.w("screen.crime.hunting_you") if heat_pct >= 60 else (ScreenWords.w("screen.crime.asking_after_you") if heat_pct >= 25 else ScreenWords.w("screen.crime.not_looking"))
 	_left_list.add_child(_make_small_label(
-		"The watch is %s%s." % [heat_word, ", and %d saw you" % ew_n if ew_n > 0 else ""], "SubtitleLabel", -2
+		ScreenWords.w("screen.crime.the_watch_is", {"heat_word": heat_word, "ew_n": ScreenWords.w("screen.crime.and_saw_you", {"ew_n": int(ew_n)}) if ew_n > 0 else ""}), "SubtitleLabel", -2
 	))
 	_left_list.add_child(_make_bar(float(heat_pct), 100.0))
 
 	# Right panel: Pending Trial Docket + Underworld Fences
 	var r_hdr := Label.new()
 	r_hdr.theme_type_variation = "SectionLabel"
-	r_hdr.text = tr_key("ui.crime.sec_right")
+	r_hdr.text = tr_key("screen.crime.sec_right")
 	_right_box.add_child(r_hdr)
 
 	if _cached_active_trial.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel", -2)))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.crime_no_trial"), "SubtitleLabel", -2)))
 	else:
 		var j: Dictionary = _cached_active_trial.get("judge", {})
 		var sc: Dictionary = _cached_active_trial.get("scores", {})
 		_right_box.add_child(_make_small_label(
-			"▲ Trial #%d · %s (%s)" % [
-				int(_cached_active_trial["trial_id"]),
-				String(j.get("name", "Magistrate")),
-				String(_cached_active_trial["jurisdiction"]).replace("_", " ").capitalize()
-			], "", -2
+			ScreenWords.w("screen.crime.trial", {"trial_id": int(_cached_active_trial["trial_id"]), "name": String(j.get("name", ScreenWords.w("screen.crime.magistrate"))), "jurisdiction": String(_cached_active_trial["jurisdiction"]).replace("_", " ").capitalize()}), "", -2
 		))
 		_right_box.add_child(_make_small_label(
-			"Against you %.1f, for you %.1f · %d saw it · %d heard of it" % [
-				float(sc.get("raw_prosecution", 0.0)), float(sc.get("defense_mitigation", 0.0)),
-				int(sc.get("direct_eyewitnesses", 0)), int(sc.get("hearsay_witnesses", 0))
-			], "SubtitleLabel", -2
+			ScreenWords.w("screen.crime.against_you_for_you_saw_it", {"raw_prosecution": "%.1f" % [float(sc.get("raw_prosecution", 0.0))], "defense_mitigation": "%.1f" % [float(sc.get("defense_mitigation", 0.0))], "direct_eyewitnesses": int(sc.get("direct_eyewitnesses", 0)), "hearsay_witnesses": int(sc.get("hearsay_witnesses", 0))}), "SubtitleLabel", -2
 		))
 		var prow := HBoxContainer.new()
 		prow.name = "TrialPleaRow"
 		prow.add_theme_constant_override("separation", 3)
 		_right_box.add_child(prow)
-		var short_pleas := [["plead_guilty", "GUILTY"], ["argue_alibi", "ALIBI"], ["challenge_witness", "CHALLENGE"]]
+		var short_pleas := [["plead_guilty", ScreenWords.w("screen.crime.guilty")], ["argue_alibi", ScreenWords.w("screen.crime.alibi")], ["challenge_witness", ScreenWords.w("screen.crime.challenge")]]
 		for sp: Array in short_pleas:
 			var vb_id := String(sp[0])
 			var pb := Button.new()
@@ -976,7 +941,7 @@ func _render_overview_tab() -> void:
 			prow.add_child(pb)
 		var rb := Button.new()
 		rb.name = "ResolveTrialBtn"
-		rb.text = "VERDICT"
+		rb.text = ScreenWords.w("screen.crime.verdict")
 		rb.theme_type_variation = "PrimaryButton"
 		rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_apply_compact_btn(rb, 4, 2)
@@ -988,48 +953,42 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(sep_r)
 
 	if _cached_fences.is_empty():
-		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_fences"), "SubtitleLabel", -2)))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.crime_no_fences"), "SubtitleLabel", -2)))
 	else:
 		for f: Dictionary in _cached_fences:
-			var lock_s := "✕ Lockdown" if bool(f["locked_down"]) else "● Open"
+			var lock_s := ScreenWords.w("screen.crime.lockdown") if bool(f["locked_down"]) else ScreenWords.w("screen.crime.open")
 			_right_box.add_child(_make_small_label(
-				"◆ %s. Your standing there: %s, %d of 100. Watched %d in a hundred. %s" % [
-					String(f["name"]), String(f["rank_title"]), int(f["standing"]),
-					int(round(float(f["heat"]) * 100.0)), lock_s
-				], "", -2
+				ScreenWords.w("screen.crime.your_standing_there_of_100", {"name": String(f["name"]), "rank_title": String(f["rank_title"]), "standing": int(f["standing"]), "heat": int(round(float(f["heat"]) * 100.0)), "lock_s": lock_s}), "", -2
 			))
 		var dealings := PackedStringArray()
-		for part: Array in [[_cached_hot_items, "%d stolen things on you"], [_cached_launder_jobs, "%d being passed on"], [_cached_contracts, "%d jobs taken"]]:
+		for part: Array in [[_cached_hot_items, ScreenWords.w("screen.crime.d_stolen_things_on_you")], [_cached_launder_jobs, ScreenWords.w("screen.crime.d_being_passed_on")], [_cached_contracts, ScreenWords.w("screen.crime.d_jobs_taken")]]:
 			if int(part[0]) > 0:
-				dealings.append(String(part[1]) % int(part[0]))
-		_right_box.add_child(_make_small_label(". ".join(dealings) + "." if not dealings.is_empty() else "You have no dealings with them.", "SubtitleLabel", -2))
+				dealings.append(ScreenWords.put(String(part[1]), [int(part[0])]))
+		_right_box.add_child(_make_small_label(". ".join(dealings) + "." if not dealings.is_empty() else ScreenWords.w("screen.crime.you_have_no_dealings_with_them"), "SubtitleLabel", -2))
 
 
 func _render_bounties_tab() -> void:
-	_left_sec_lbl.text = "ACTIVE BOUNTIES BY JURISDICTION"
+	_left_sec_lbl.text = ScreenWords.w("screen.crime.active_bounties_by_jurisdiction")
 	if _cached_bounties.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.clean_writ"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.crime_clean_writ"), "SubtitleLabel")))
 	else:
 		for b: Dictionary in _cached_bounties:
 			_left_list.add_child(_make_small_label(
-				"▲ %s — %d cp (%d active charges)".replace(" cp", Page.money()) % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"])], "", -1
+				ScreenWords.w("screen.crime.active_charges", {"label": String(b["label"]), "bounty_cp": int(b["bounty_cp"]), "charges": int(b["charges"]), "money": Page.money()}), "", -1
 			))
 			var deeds_s := ", ".join(b["deeds"] as Array)
 			if deeds_s != "":
-				_left_list.add_child(_make_small_label("   Charges: " + deeds_s, "SubtitleLabel", -2))
+				_left_list.add_child(_make_small_label(ScreenWords.w("screen.crime.charges") + deeds_s, "SubtitleLabel", -2))
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "SETTLEMENT & STATUS"
+	hdr.text = ScreenWords.w("screen.crime.settlement_status")
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
-		"Total Bounty: %d cp · Coin: %d cp · Gaol Days: %d · Rep: %+d".replace(" cp", Page.money()) % [
-			get_total_bounty_cp(), int(_cached_trial_status.get("coin_cp", 0)),
-			int(_cached_trial_status.get("gaol_days_served", 0)), int(_cached_trial_status.get("reputation", 0))
-		], "", -1
+		ScreenWords.w("screen.crime.total_bounty_coin_gaol_days_rep", {"get_total_bounty_cp": int(get_total_bounty_cp()), "coin_cp": int(_cached_trial_status.get("coin_cp", 0)), "gaol_days_served": int(_cached_trial_status.get("gaol_days_served", 0)), "reputation": "%+d" % [int(_cached_trial_status.get("reputation", 0))], "money": Page.money()}), "", -1
 	))
 	var pbtn := Button.new()
-	pbtn.text = tr_key("ui.crime.btn_pay_fine")
+	pbtn.text = tr_key("screen.crime.btn_pay_fine")
 	pbtn.theme_type_variation = "PrimaryButton"
 	_apply_compact_btn(pbtn, 8, 3)
 	pbtn.pressed.connect(pay_fine.bind(-1, ""))
@@ -1037,103 +996,82 @@ func _render_bounties_tab() -> void:
 
 
 func _render_disguise_tab() -> void:
-	_left_sec_lbl.text = "DISGUISE COVER & RECOGNITION"
+	_left_sec_lbl.text = ScreenWords.w("screen.crime.disguise_cover_recognition")
 	var d_act := bool(_cached_disguise.get("active", false))
 	if not d_act:
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_disguise"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.crime_no_disguise"), "SubtitleLabel")))
 	else:
 		_left_list.add_child(_make_small_label(
-			"Garb: %s (%s · %s)" % [
-				String(_cached_disguise.get("garb_role", "")).capitalize(),
-				String(_cached_disguise.get("garb_faction", "")).replace("_", " ").capitalize(),
-				String(_cached_disguise.get("garb_culture", "")).capitalize()
-			], "", -1
+			ScreenWords.w("screen.crime.garb", {"garb_role": String(_cached_disguise.get("garb_role", "")).capitalize(), "garb_faction": String(_cached_disguise.get("garb_faction", "")).replace("_", " ").capitalize(), "garb_culture": String(_cached_disguise.get("garb_culture", "")).capitalize()}), "", -1
 		))
 		_left_list.add_child(_make_small_label(
-			"Integrity: %d%% · Hood Cover: %d%% · Badge: %s (%d%%) · Blown: %s" % [
-				int(round(float(_cached_disguise.get("integrity", 0.0)) * 100.0)),
-				int(round(float(_cached_disguise.get("hood_mask_cover", 0.0)) * 100.0)),
-				String(_cached_disguise.get("badge_kind", "none")).capitalize(),
-				int(round(float(_cached_disguise.get("badge_quality", 0.0)) * 100.0)),
-				"YES" if bool(_cached_disguise.get("blown", false)) else "NO"
-			], "SubtitleLabel", -2
+			ScreenWords.w("screen.crime.integrity_hood_cover_badge", {"integrity": int(round(float(_cached_disguise.get("integrity", 0.0)) * 100.0)), "hood_mask_cover": int(round(float(_cached_disguise.get("hood_mask_cover", 0.0)) * 100.0)), "badge_kind": String(_cached_disguise.get("badge_kind", "none")).capitalize(), "badge_quality": int(round(float(_cached_disguise.get("badge_quality", 0.0)) * 100.0)), "blown": "YES" if bool(_cached_disguise.get("blown", false)) else "NO"}), "SubtitleLabel", -2
 		))
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "How badly you are wanted"
+	hdr.text = ScreenWords.w("screen.crime.how_badly_you_are_wanted")
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
-		"Notoriety: %d%% · Contraband: %d · Eyewitnesses: %d" % [
-			int(round(float(_cached_wanted.get("notoriety", 0.0)) * 100.0)),
-			int(_cached_wanted.get("contraband_count", 0)),
-			(_cached_wanted.get("eyewitness_ids", []) as Array).size()
-		], "", -1
+		ScreenWords.w("screen.crime.notoriety_contraband", {"notoriety": int(round(float(_cached_wanted.get("notoriety", 0.0)) * 100.0)), "contraband_count": int(_cached_wanted.get("contraband_count", 0)), "eyewitness_ids": int((_cached_wanted.get("eyewitness_ids", []) as Array).size())}), "", -1
 	))
 	var cbtn := Button.new()
-	cbtn.text = tr_key("ui.crime.btn_drop_cover")
+	cbtn.text = tr_key("screen.crime.btn_drop_cover")
 	_apply_compact_btn(cbtn, 8, 3)
 	cbtn.pressed.connect(clear_active_disguise)
 	_right_box.add_child(cbtn)
 
 
 func _render_underworld_tab() -> void:
-	_left_sec_lbl.text = "UNDERWORLD FENCES & CONTACTS"
+	_left_sec_lbl.text = ScreenWords.w("screen.crime.underworld_fences_contacts")
 	for f: Dictionary in _cached_fences:
 		_left_list.add_child(_make_small_label(
-			"◆ %s · %s (%d/100) · Fence Rate %d%%" % [
-				String(f["name"]), String(f["rank_title"]), int(f["standing"]), int(f["fence_rate_pct"])
-			], "", -1
+			ScreenWords.w("screen.crime.n_100_fence_rate", {"name": String(f["name"]), "rank_title": String(f["rank_title"]), "standing": int(f["standing"]), "fence_rate_pct": int(f["fence_rate_pct"])}), "", -1
 		))
 		_left_list.add_child(_make_bar(float(int(f["standing"])), 100.0))
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "CONTRABAND & LAUNDERING"
+	hdr.text = ScreenWords.w("screen.crime.contraband_laundering")
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
-		"Hot Stolen Goods: %d · Active Laundering Jobs: %d · Underworld Contracts: %d" % [
-			_cached_hot_items, _cached_launder_jobs, _cached_contracts
-		], "", -1
+		ScreenWords.w("screen.crime.hot_stolen_goods_active", {"cached_hot_items": _cached_hot_items, "cached_launder_jobs": _cached_launder_jobs, "cached_contracts": _cached_contracts}), "", -1
 	))
 
 
 func _render_docket_tab() -> void:
-	_left_sec_lbl.text = "COURT TRIAL DOCKET & WITNESSES"
+	_left_sec_lbl.text = ScreenWords.w("screen.crime.court_trial_docket_witnesses")
 	if _cached_active_trial.is_empty():
-		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel")))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.crime_no_trial"), "SubtitleLabel")))
 		if _cached_trial_history.is_empty():
-			_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_history"), "SubtitleLabel")))
+			_right_box.add_child(Page.empty_state(_make_small_label(tr_key("screen.crime.no_trial_of_yours_has_yet_been"), "SubtitleLabel")))
 		else:
-			_right_box.add_child(_make_small_label(tr_key("ui.crime.past_trials") % _cached_trial_history.size(), "SubtitleLabel"))
+			_right_box.add_child(_make_small_label(ScreenWords.put(tr_key("screen.crime.past_trials_settled_d"), [_cached_trial_history.size()]), "SubtitleLabel"))
 		return
 	var j: Dictionary = _cached_active_trial.get("judge", {})
 	_left_list.add_child(_make_small_label(
-		"Magistrate: %s (%s) · Honest %+d · Greedy %+d · Cruel %+d" % [
-			String(j.get("name", "Magistrate")), String(j.get("culture_id", "")),
-			int(j.get("honest", 0)), int(j.get("greedy", 0)), int(j.get("cruel", 0))
-		], "", -2
+		ScreenWords.w("screen.crime.magistrate_honest_greedy_cruel", {"name": String(j.get("name", ScreenWords.w("screen.crime.magistrate"))), "culture_id": String(j.get("culture_id", "")), "honest": "%+d" % [int(j.get("honest", 0))], "greedy": "%+d" % [int(j.get("greedy", 0))], "cruel": "%+d" % [int(j.get("cruel", 0))]}), "", -2
 	))
 	for w_v in (_cached_active_trial.get("witnesses", []) as Array):
 		var w: Dictionary = w_v
-		var kind_s := "Direct Eyewitness" if int(w.get("hops", 0)) == 0 else "Hearsay (%d hops)" % int(w.get("hops", 0))
-		var dis_s := " [DISCREDITED]" if bool(w.get("discredited", false)) else ""
+		var kind_s := ScreenWords.w("screen.crime.direct_eyewitness") if int(w.get("hops", 0)) == 0 else ScreenWords.w("screen.crime.hearsay_hops", {"hops": int(w.get("hops", 0))})
+		var dis_s := ScreenWords.w("screen.crime.discredited") if bool(w.get("discredited", false)) else ""
 		_left_list.add_child(_make_small_label(
-			"• %s · %s · Wt %.1f%s" % [String(w.get("name", "Witness")), kind_s, float(w.get("weight", 0.0)), dis_s],
+			ScreenWords.w("screen.crime.wt", {"name": String(w.get("name", ScreenWords.w("screen.crime.witness"))), "kind_s": kind_s, "weight": "%.1f" % [float(w.get("weight", 0.0))], "dis_s": dis_s}),
 			"SubtitleLabel", -2
 		))
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "DEFENSE VERBS & VERDICT"
+	hdr.text = ScreenWords.w("screen.crime.defense_verbs_verdict")
 	_right_box.add_child(hdr)
 	for vb_id: String in TrialSim.VALID_DEFENSE_VERBS:
 		var pb := Button.new()
-		pb.text = String(DEFENSE_LABELS.get(vb_id, vb_id.to_upper()))
+		pb.text = ScreenWords.w(DEFENSE_LABELS.get(vb_id, vb_id.to_upper()))
 		_apply_compact_btn(pb, 6, 2)
 		pb.pressed.connect(submit_plea.bind(vb_id))
 		_right_box.add_child(pb)
 	var rb := Button.new()
-	rb.text = tr_key("ui.crime.btn_resolve")
+	rb.text = tr_key("screen.crime.btn_resolve")
 	rb.theme_type_variation = "PrimaryButton"
 	_apply_compact_btn(rb, 8, 3)
 	rb.pressed.connect(resolve_active_trial)

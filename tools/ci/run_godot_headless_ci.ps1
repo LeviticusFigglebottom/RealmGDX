@@ -760,6 +760,7 @@ $godotSuites = @(
     @{ Name = "test_save_released_formats"; Script = "res://tests/saves/test_save_released_formats.gd" },
     # B9 (cloud T): no string-table key leaks to the player in a live 2-slot session, both themes, ids built at run time.
     @{ Name = "test_l10n_runtime_leak_audit"; Script = "res://tests/l10n/test_l10n_runtime_leak_audit.gd" },
+    @{ Name = "test_l10n_pseudo_screens"; Script = "res://tests/l10n/test_l10n_pseudo_screens.gd" },
     # Track 2 / Track 5 pure-backend headless coverage (start.place, SiteDungeonSave+Roster, G-35 l10n packs, M12 132-structure planner, M13 SDK scaffold).
     @{ Name = "test_settlement_start"; Script = "res://world/settlement/tests/test_settlement_start.gd" },
     @{ Name = "test_settlement_people"; Script = "res://world/settlement/tests/test_settlement_people.gd" },

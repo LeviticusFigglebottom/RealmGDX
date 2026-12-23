@@ -18,6 +18,7 @@ extends RefCounted
 ##     `export_state_dict` / `import_state_dict` (ZERO `to_dict`/`from_dict`, ZERO `var_to_bytes`)
 ##   - ZERO raw RNG calls (uses canonical `RealmRng` exclusively), ZERO raw key/mouse checks.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SCHEMA_FORMAT := "realm-world-codex/1"
 const SCHEMA_VERSION := 1
 # The hamlet's names in its entries come from the one field in RealmTravelSignpost.
@@ -72,91 +73,91 @@ const CHAPTER_META := {
 	CHAPTER_ARCHITECTURE: {
 		"id": CHAPTER_ARCHITECTURE,
 		"roman": "I",
-		"title": "Architecture",
-		"short_title": "I. Architecture",
-		"compact_title": "I. Arch",
-		"subtitle": "132 Canonical Edifices Across M3–M12 Rollouts & 9 Builders",
+		"title": "codex.entry.architecture",
+		"short_title": "codex.entry.i_architecture",
+		"compact_title": "codex.entry.i_arch",
+		"subtitle": "codex.entry.n_132_canonical_edifices_across",
 		"accent_hex": "#9b5e2e",
 	},
 	CHAPTER_BIOMES: {
 		"id": CHAPTER_BIOMES,
 		"roman": "II",
-		"title": "Biomes & Climate",
-		"short_title": "II. Biomes",
-		"compact_title": "II. Biomes",
-		"subtitle": "37 Living Biomes, 5 Climate Bands & 8 Acoustic Soundscape Beds",
+		"title": "codex.entry.biomes_climate",
+		"short_title": "codex.entry.ii_biomes",
+		"compact_title": "codex.entry.ii_biomes",
+		"subtitle": "codex.entry.n_37_living_biomes_5_climate",
 		"accent_hex": "#2f6b48",
 	},
 	CHAPTER_WILDLIFE: {
 		"id": CHAPTER_WILDLIFE,
 		"roman": "III",
-		"title": "Wildlife & Bestiary",
-		"short_title": "III. Bestiary",
-		"compact_title": "III. Beasts",
-		"subtitle": "Regional Fauna Herds, Bestiary Species & Monster Lairs",
+		"title": "codex.entry.wildlife_bestiary",
+		"short_title": "codex.entry.iii_bestiary",
+		"compact_title": "codex.entry.iii_beasts",
+		"subtitle": "codex.entry.regional_fauna_herds_bestiary",
 		"accent_hex": "#7b3a2e",
 	},
 	CHAPTER_HERALDRY: {
 		"id": CHAPTER_HERALDRY,
 		"roman": "IV",
-		"title": "Sovereign Heraldry",
-		"short_title": "IV. Heraldry",
-		"compact_title": "IV. Arms",
-		"subtitle": "Live Chronicle Realms, Rule-of-Tincture Arms & Blazons",
+		"title": "codex.entry.sovereign_heraldry",
+		"short_title": "codex.entry.iv_heraldry",
+		"compact_title": "codex.entry.iv_arms",
+		"subtitle": "codex.entry.live_chronicle_realms_rule_of",
 		"accent_hex": "#7f2424",
 	},
 	CHAPTER_ARCANA: {
 		"id": CHAPTER_ARCANA,
 		"roman": "V",
-		"title": "Arcana & Alchemy",
-		"short_title": "V. Arcana",
-		"compact_title": "V. Arcana",
-		"subtitle": "7 M9 Schools, 7 Spell Forms, Reagents & Exotic Forges",
+		"title": "codex.entry.arcana_alchemy",
+		"short_title": "codex.entry.v_arcana",
+		"compact_title": "codex.entry.v_arcana",
+		"subtitle": "codex.entry.n_7_m9_schools_7_spell_forms",
 		"accent_hex": "#4a3b82",
 	},
 	CHAPTER_LANDMARKS: {
 		"id": CHAPTER_LANDMARKS,
 		"roman": "VI",
-		"title": "Landmarks & POIs",
-		"short_title": "VI. Landmarks",
-		"compact_title": "VI. POIs",
-		"subtitle": "88 World Points of Interest & Backlog Voxel Sites",
+		"title": "codex.entry.landmarks_pois",
+		"short_title": "codex.entry.vi_landmarks",
+		"compact_title": "codex.entry.vi_pois",
+		"subtitle": "codex.entry.n_88_world_points_of_interest",
 		"accent_hex": "#8a6827",
 	},
 	CHAPTER_INSTITUTIONS: {
 		"id": CHAPTER_INSTITUTIONS,
 		"roman": "VII",
-		"title": "Institutions & Realms",
-		"short_title": "VII. Institutions",
-		"compact_title": "VII. Inst",
-		"subtitle": "Guilds, Colleges, Syndicates, Ore Strata, Inheritance Laws, Roads & Breeds",
+		"title": "codex.entry.institutions_realms",
+		"short_title": "codex.entry.vii_institutions",
+		"compact_title": "codex.entry.vii_inst",
+		"subtitle": "codex.entry.guilds_colleges_syndicates_ore",
 		"accent_hex": "#5f3e78",
 	},
 	CHAPTER_CRAFTWORKS: {
 		"id": CHAPTER_CRAFTWORKS,
-		"roman": "VIII",
-		"title": "Craftworks & Arts",
-		"short_title": "VIII. Crafts",
-		"compact_title": "VIII. Crafts",
-		"subtitle": "Horology, Armoury, Majolica, Vellum, Luthiers, Optics, Wardlocks, Reliquary & Delve Craftworks, Hearth Dice & L10n Scriptorium",
+		"roman": "codex.entry.viii",
+		"title": "codex.entry.craftworks_arts",
+		"short_title": "codex.entry.viii_crafts",
+		"compact_title": "codex.entry.viii_crafts",
+		"subtitle": "codex.entry.horology_armoury_majolica",
 		"accent_hex": "#8c4a27",
 	},
 	CHAPTER_LIVELIHOODS: {
 		"id": CHAPTER_LIVELIHOODS,
 		"roman": "IX",
-		"title": "Civic & Livelihoods",
-		"short_title": "IX. Civic",
-		"compact_title": "IX. Civic",
-		"subtitle": "Abbeys, Physick, Mills, Mint, Cathedrals, Duels, Retinues, Campcraft, Hamlet Fair Events, Taproom Hearths & Vault Warden",
+		"title": "codex.entry.civic_livelihoods",
+		"short_title": "codex.entry.ix_civic",
+		"compact_title": "codex.entry.ix_civic",
+		"subtitle": "codex.entry.abbeys_physick_mills_mint",
 		"accent_hex": "#346050",
 	},
 	CHAPTER_ALMANAC: {
 		"id": CHAPTER_ALMANAC,
 		"roman": "X",
-		"title": "Wayfaring & Almanac",
-		"short_title": "X. Almanac",
-		"compact_title": "X. Almanac",
-		"subtitle": "Cross-Realm Waypost Routes, Shipyards, Post Roads, Roadside Encounters, Wilderness Sites, Calendar, Audio & Perf Telemetry",
+		"title": "codex.entry.wayfaring_almanac",
+		"short_title": "codex.entry.x_almanac",
+		"compact_title": "codex.entry.x_almanac",
+		"subtitle": "codex.entry.cross_realm_waypost_routes",
 		"accent_hex": "#35537a",
 	},
 }
@@ -474,7 +475,7 @@ func _index_architecture(data_dir: String) -> void:
 
 		var tinfo: Dictionary = theme_types.get(sid, {}) if theme_types.get(sid) is Dictionary else {}
 		var title := String(tinfo.get("name", _titleize_slug(sid)))
-		var blurb := String(tinfo.get("blurb", "Canonical %s edifice constructed by the %s mason guild." % [group, bkey]))
+		var blurb := String(tinfo.get("blurb", ScreenWords.w("codex.entry.canonical_edifice_constructed", {"group": group, "bkey": bkey})))
 
 		var room_names: Array[String] = []
 		for rm_v in (row.get("rooms", []) as Array):
@@ -494,11 +495,9 @@ func _index_architecture(data_dir: String) -> void:
 		if furnishable:
 			tags.append("furnishable")
 
-		var room_txt := ", ".join(room_names.slice(0, 6)) if not room_names.is_empty() else "Open structural shell"
-		var ext_txt := ", ".join(ext_names.slice(0, 6)) if not ext_names.is_empty() else "Timber & dressed masonry"
-		var field_notes := "%s\nLot Footprint: %d × %d × %d vox · Builder: %s · Rooms: %s · Exterior: %s." % [
-			blurb, lot.x, lot.y, lot.z, bkey, room_txt, ext_txt,
-		]
+		var room_txt := ", ".join(room_names.slice(0, 6)) if not room_names.is_empty() else ScreenWords.w("codex.entry.open_structural_shell")
+		var ext_txt := ", ".join(ext_names.slice(0, 6)) if not ext_names.is_empty() else ScreenWords.w("codex.entry.timber_dressed_masonry")
+		var field_notes := ScreenWords.w("codex.entry.lot_footprint_vox_builder_rooms", {"blurb": blurb, "x": int(lot.x), "y": int(lot.y), "z": int(lot.z), "bkey": bkey, "room_txt": room_txt, "ext_txt": ext_txt})
 
 		_register_entry({
 			"id": "arch:%s" % sid,
@@ -520,7 +519,7 @@ func _index_architecture(data_dir: String) -> void:
 			"exterior": ext_names,
 			"summary": blurb,
 			"field_notes": field_notes,
-			"fog_hint": "Uncharted %s blueprint (%s rollout). Inspect settlements or guild plans to unlock masonry notes." % [_titleize_slug(group), rollout],
+			"fog_hint": ScreenWords.w("codex.entry.uncharted_blueprint_rollout", {"titleize_slug": _titleize_slug(group), "rollout": rollout}),
 			"tags": tags,
 			"badge_primary": rollout,
 			"badge_secondary": _titleize_slug(group),
@@ -558,7 +557,7 @@ func _index_biomes(data_dir: String) -> Dictionary:
 	for bid: String in bids:
 		var wm := wsim.get_biome_meta(bid)
 		var ap := synth.resolve_biome_profile(bid)
-		var raw_v: Variant = _read_json_abs(data_dir, "biomes/%s.json" % bid)
+		var raw_v: Variant = _read_json_abs(data_dir, "biomes/%s.json" % [bid])
 		var raw_b: Dictionary = raw_v if (raw_v is Dictionary) else {}
 
 		# Harvest biome -> POI links for Chapter 6 cross-reference
@@ -580,7 +579,7 @@ func _index_biomes(data_dir: String) -> Dictionary:
 		var bed_label := BiomeSoundscapeSynth.layer_display_name(StringName(bed_fam))
 		var reverb := String(ap.get("default_reverb", "open_meadow"))
 		var rollout := String(raw_b.get("rollout", "v1")).to_upper()
-		var tagline := String(raw_b.get("tagline", "A distinct biome of the living world."))
+		var tagline := String(raw_b.get("tagline", ScreenWords.w("codex.entry.a_distinct_biome_of_the_living")))
 
 		by_band[band] = int(by_band.get(band, 0)) + 1
 		by_acoustic[bed_fam] = int(by_acoustic.get(bed_fam, 0)) + 1
@@ -610,23 +609,11 @@ func _index_biomes(data_dir: String) -> Dictionary:
 			for fv in (terr["features"] as Array):
 				features.append(_titleize_slug(String(fv)))
 
-		var precip_note := "Subterranean ceiling blocks surface rain & snow" if sub_block else (
-			"Freezes in Winter; snow & gale fronts" if freezes else "Open-sky seasonal weather fronts"
+		var precip_note := ScreenWords.w("codex.entry.subterranean_ceiling_blocks") if sub_block else (
+			ScreenWords.w("codex.entry.freezes_in_winter_snow_gale") if freezes else ScreenWords.w("codex.entry.open_sky_seasonal_weather")
 		)
-		var fauna_txt := ", ".join(fauna_list) if not fauna_list.is_empty() else "Sparse local fauna"
-		var field_notes := "%s\nClimate Band: %s (%s by day, %s by night, %s through the year, %d%% humidity, %d%% wind).\nAcoustic Bed: %s · Reverb: %s · %s.\nNative Wildlife: %s." % [
-			tagline,
-			_titleize_slug(band),
-			_weather_words(day_c),
-			_weather_words(night_c),
-			"much the same" if swing_c < 6.0 else "changing with the seasons" if swing_c < 14.0 else "hot summers and hard winters",
-			hum_pct,
-			wind_pct,
-			bed_label,
-			_titleize_slug(reverb),
-			precip_note,
-			fauna_txt,
-		]
+		var fauna_txt := ", ".join(fauna_list) if not fauna_list.is_empty() else ScreenWords.w("codex.entry.sparse_local_fauna")
+		var field_notes := ScreenWords.w("codex.entry.climate_band_by_day_by_night", {"tagline": tagline, "titleize_slug": _titleize_slug(band), "weather_words": _weather_words(day_c), "weather_words2": _weather_words(night_c), "swing_c": ScreenWords.w("codex.entry.much_the_same") if swing_c < 6.0 else ScreenWords.w("codex.entry.changing_with_the_seasons") if swing_c < 14.0 else ScreenWords.w("codex.entry.hot_summers_and_hard_winters"), "hum_pct": hum_pct, "wind_pct": wind_pct, "bed_label": bed_label, "titleize_slug2": _titleize_slug(reverb), "precip_note": precip_note, "fauna_txt": fauna_txt})
 
 		var tags: Array[String] = [band, family, layer, bed_fam, reverb, rollout]
 		if sub_block:
@@ -650,7 +637,7 @@ func _index_biomes(data_dir: String) -> Dictionary:
 			"dark": is_dark,
 			"summary": tagline,
 			"field_notes": field_notes,
-			"fog_hint": "Unexplored %s region. Cross into this biome to record climate bands & acoustic soundscapes." % _titleize_slug(band),
+			"fog_hint": ScreenWords.w("codex.entry.unexplored_region_cross_into", {"titleize_slug": _titleize_slug(band)}),
 			"tags": tags,
 			"badge_primary": _titleize_slug(band),
 			"badge_secondary": bed_label,
@@ -723,24 +710,11 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 		if mat_qty > 0 and mat_lbl != "":
 			yields.append("%dx %s" % [mat_qty, _titleize_slug(mat_lbl)])
 		if bounty > 0:
-			yields.append("%s ranger bounty" % VoiceWords.money(bounty))
-		var yield_txt := ", ".join(yields) if not yields.is_empty() else "Forage only"
+			yields.append(ScreenWords.w("codex.entry.ranger_bounty", {"money": VoiceWords.money(bounty)}))
+		var yield_txt := ", ".join(yields) if not yields.is_empty() else ScreenWords.w("codex.entry.forage_only")
 
-		var summary := "%s %s active %s across %d biomes; yields %s." % [
-			_titleize_slug(activity), _titleize_slug(role),
-			("day & night" if activity == "all_day" else activity),
-			habs.size(), yield_txt,
-		]
-		var field_notes := "%s\nDiurnal Rhythm: %s · Herd Capacity: %d · Sheltered Zone: %s / Open Zone: %s.\nHabitats (%d): %s.\nHarvest Yields: %s." % [
-			summary,
-			_titleize_slug(activity),
-			int(sp.get("base_capacity", 10)),
-			_titleize_slug(String(sp.get("sheltered_zone", ""))),
-			_titleize_slug(String(sp.get("open_zone", ""))),
-			habs.size(),
-			", ".join(hab_labels.slice(0, 8)),
-			yield_txt,
-		]
+		var summary := ScreenWords.w("codex.entry.active_across_biomes_yields", {"titleize_slug": _titleize_slug(activity), "titleize_slug2": _titleize_slug(role), "activity": (ScreenWords.w("codex.entry.day_night") if activity == "all_day" else activity), "habs": habs.size(), "yield_txt": yield_txt})
+		var field_notes := ScreenWords.w("codex.entry.diurnal_rhythm_herd_capacity", {"summary": summary, "titleize_slug": _titleize_slug(activity), "base_capacity": int(sp.get("base_capacity", 10)), "sheltered_zone": _titleize_slug(String(sp.get("sheltered_zone", ""))), "open_zone": _titleize_slug(String(sp.get("open_zone", ""))), "habs": habs.size(), "join": ", ".join(hab_labels.slice(0, 8)), "yield_txt": yield_txt})
 		var tags: Array[String] = ["fauna", role, activity]
 		for h_v in habs:
 			tags.append(String(h_v))
@@ -751,13 +725,13 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 			"chapter": CHAPTER_WILDLIFE,
 			"kind": "fauna",
 			"title": String(sp.get("display_name", _titleize_slug(sp_id))),
-			"subtitle": "Wildlife · %s · %s" % [_titleize_slug(role), _titleize_slug(activity)],
+			"subtitle": ScreenWords.w("codex.entry.wildlife", {"titleize_slug": _titleize_slug(role), "titleize_slug2": _titleize_slug(activity)}),
 			"rollout": "M8",
 			"group": role,
 			"dark": role == "cave_fauna",
 			"summary": summary,
 			"field_notes": field_notes,
-			"fog_hint": "Untracked wild %s. Track herds in the field to log diurnal rhythm and harvest yields." % role,
+			"fog_hint": ScreenWords.w("codex.entry.untracked_wild_track_herds_in", {"role": role}),
 			"tags": tags,
 			"badge_primary": _titleize_slug(role),
 			"badge_secondary": _titleize_slug(activity),
@@ -788,7 +762,7 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 		var family := String(mrow.get("family", "beast"))
 		var archetype := String(mrow.get("archetype", "solitary"))
 		var night_only := bool(mrow.get("night_only", false))
-		var rhythm := "Nocturnal" if night_only else "Diurnal & Dusk"
+		var rhythm := ScreenWords.w("codex.entry.nocturnal") if night_only else ScreenWords.w("codex.entry.diurnal_dusk")
 		var hab_dict: Dictionary = mrow.get("habitat", {}) if mrow.get("habitat") is Dictionary else {}
 		var habs := _sorted_str_keys(hab_dict)
 		var lairs_arr: Array[String] = []
@@ -804,22 +778,14 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 			tells.append(String(tv))
 		var tone: Dictionary = mrow.get("tone", {}) if mrow.get("tone") is Dictionary else {}
 		var dread := float(tone.get("dread", 0.4))
-		var blurb := String(mth.get("blurb", "A %s creature of the %s family." % [_titleize_slug(archetype), family]))
+		var blurb := String(mth.get("blurb", ScreenWords.w("codex.entry.a_creature_of_the_family", {"titleize_slug": _titleize_slug(archetype), "family": family})))
 
 		var hab_disp: Array[String] = []
 		for h: String in habs:
 			hab_disp.append(_titleize_slug(h))
-		var field_notes := "%s\nArchetype: %s · Family: %s · Activity: %s.\nHabitats: %s · Lairs: %s.\nHarvest / Spoils: %s." % [
-			blurb,
-			_titleize_slug(archetype),
-			_titleize_slug(family),
-			rhythm,
-			(", ".join(hab_disp.slice(0, 6)) if not hab_disp.is_empty() else "Wandering"),
-			(", ".join(lairs_arr.slice(0, 4)) if not lairs_arr.is_empty() else "None"),
-			(", ".join(loot_names.slice(0, 5)) if not loot_names.is_empty() else "None"),
-		]
+		var field_notes := ScreenWords.w("codex.entry.archetype_family_activity", {"blurb": blurb, "titleize_slug": _titleize_slug(archetype), "titleize_slug2": _titleize_slug(family), "rhythm": rhythm, "join": (", ".join(hab_disp.slice(0, 6)) if not hab_disp.is_empty() else ScreenWords.w("codex.entry.wandering")), "join2": (", ".join(lairs_arr.slice(0, 4)) if not lairs_arr.is_empty() else ScreenWords.w("codex.entry.none")), "join3": (", ".join(loot_names.slice(0, 5)) if not loot_names.is_empty() else ScreenWords.w("codex.entry.none"))})
 		if not tells.is_empty():
-			field_notes += "\nField Tells: %s." % tells[0]
+			field_notes += ScreenWords.w("codex.entry.field_tells", {"tells": tells[0]})
 
 		var tags: Array[String] = ["bestiary", family, archetype, ("nocturnal" if night_only else "day_active")]
 		for h: String in habs:
@@ -831,13 +797,13 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 			"chapter": CHAPTER_WILDLIFE,
 			"kind": "bestiary",
 			"title": title,
-			"subtitle": "Bestiary · %s · %s" % [_titleize_slug(family), rhythm],
+			"subtitle": ScreenWords.w("codex.entry.bestiary", {"titleize_slug": _titleize_slug(family), "rhythm": rhythm}),
 			"rollout": "M8",
 			"group": family,
 			"dark": dread >= 0.65,
 			"summary": blurb,
 			"field_notes": field_notes,
-			"fog_hint": "Unconfirmed bestiary rumour (%s family). Encounter or study field tells to unlock full entry." % family,
+			"fog_hint": ScreenWords.w("codex.entry.unconfirmed_bestiary_rumour", {"family": family}),
 			"tags": tags,
 			"badge_primary": _titleize_slug(family),
 			"badge_secondary": rhythm,
@@ -869,13 +835,11 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 		var title := String(lth.get("name", _titleize_slug(lid)))
 		var cap := int(lrow.get("capacity", 10))
 		var raid_km := float(lrow.get("raid_radius_km", 6.0))
-		var notes := String(lrow.get("notes", String(cmeta.get("doc", "A monster lair of class %s." % lclass))))
+		var notes := String(lrow.get("notes", String(cmeta.get("doc", ScreenWords.w("codex.entry.a_monster_lair_of_class", {"lclass": lclass})))))
 		var is_dark := bool(lrow.get("poi_dark", false)) or (lclass in ["burial", "dread", "haunt"])
 		var cleared := String(lrow.get("on_cleared", "ruin_then_recolonise"))
 
-		var field_notes := "%s\nLair Class: %s · Capacity: %d · Raid Radius: %.1f km · On Cleared: %s." % [
-			notes, _titleize_slug(lclass), cap, raid_km, _titleize_slug(cleared),
-		]
+		var field_notes := ScreenWords.w("codex.entry.lair_class_capacity_raid_radius", {"notes": notes, "titleize_slug": _titleize_slug(lclass), "cap": cap, "raid_km": "%.1f" % [raid_km], "titleize_slug2": _titleize_slug(cleared)})
 
 		_register_entry({
 			"id": "lair:%s" % lid,
@@ -883,16 +847,16 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 			"chapter": CHAPTER_WILDLIFE,
 			"kind": "lair",
 			"title": title,
-			"subtitle": "Lair · %s · Raid %.0f km" % [_titleize_slug(lclass), raid_km],
+			"subtitle": ScreenWords.w("codex.entry.lair_raid_km", {"titleize_slug": _titleize_slug(lclass), "raid_km": "%.0f" % [raid_km]}),
 			"rollout": "M8",
 			"group": lclass,
 			"dark": is_dark,
 			"summary": notes,
 			"field_notes": field_notes,
-			"fog_hint": "Rumoured %s lair. Scout its outer signs to assess threat stage and raid radius." % lclass,
+			"fog_hint": ScreenWords.w("codex.entry.rumoured_lair_scout_its_outer", {"lclass": lclass}),
 			"tags": ["lair", lclass, cleared],
-			"badge_primary": "Lair: " + _titleize_slug(lclass),
-			"badge_secondary": "Cap %d" % cap,
+			"badge_primary": ScreenWords.w("codex.entry.lair") + _titleize_slug(lclass),
+			"badge_secondary": ScreenWords.w("codex.entry.cap", {"cap": cap}),
 			"accent_hex": "#6a342a",
 			"meta": {
 				"lair_class": lclass,
@@ -919,7 +883,7 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 		var wseed := int(chronicle.call(&"get_seed")) if chronicle.has_method(&"get_seed") else world_seed
 		var cyear := int(chronicle.call(&"get_year")) if chronicle.has_method(&"get_year") else 0
 		var ctick := int(chronicle.call(&"get_tick")) if chronicle.has_method(&"get_tick") else 0
-		var cdate := String(chronicle.call(&"get_date")).strip_edges() if chronicle.has_method(&"get_date") else ("Year %d" % cyear)
+		var cdate := String(chronicle.call(&"get_date")).strip_edges() if chronicle.has_method(&"get_date") else (ScreenWords.w("codex.entry.year", {"cyear": cyear}))
 		var chash := String(chronicle.call(&"state_hash")) if chronicle.has_method(&"state_hash") else ""
 
 		# Sync live FactionTerritoryAtlas when available for exact town counts, territory cells & arms parity
@@ -939,7 +903,7 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 					if sv is Dictionary and (sv as Dictionary).has("id"):
 						var sd: Dictionary = sv
 						var sid := int(sd["id"])
-						var sname := String(sd.get("name", "Town #%d" % (sid & 0xFFFF)))
+						var sname := String(sd.get("name", ScreenWords.w("codex.entry.town", {"sid": int((sid & 0xFFFF))})))
 						setl_by_id[sid] = sname
 						var oid := int(sd.get("owner", 0))
 						if oid != 0:
@@ -976,10 +940,10 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 
 		for r: Dictionary in realms_arr:
 			var fid := int(r["id"])
-			var fname_raw := String(r.get("name", "Realm #%d" % (fid & 0xFFFF))).strip_edges()
-			var fname := fname_raw.substr(0, 1).to_upper() + fname_raw.substr(1) if fname_raw.length() > 0 else "Realm"
+			var fname_raw := String(r.get("name", ScreenWords.w("codex.entry.realm", {"fid": int((fid & 0xFFFF))}))).strip_edges()
+			var fname := fname_raw.substr(0, 1).to_upper() + fname_raw.substr(1) if fname_raw.length() > 0 else ScreenWords.w("codex.entry.realm_2")
 			var cap_id := int(r.get("capital", 0))
-			var cap_name := String(setl_by_id.get(cap_id, "Seat Unclaimed"))
+			var cap_name := String(setl_by_id.get(cap_id, ScreenWords.w("codex.entry.seat_unclaimed")))
 			var tcount := int(town_counts.get(fid, int(r.get("settlements", 0))))
 			var pop := int(r.get("population", 0))
 			var wars := int(r.get("wars", 0))
@@ -1015,32 +979,16 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 			var towns_list: Array = town_names.get(fid, [])
 			towns_list.sort()
 
-			var status_str := ("At War (%d)" % wars) if wars > 0 else ("Sovereign" if alive else "Fallen")
-			var summary := "Blazon: %s — %d %s, %d souls (%s)." % [
-				blazon, tcount, ("town" if tcount == 1 else "towns"), pop, status_str,
-			]
-			var field_notes := "Official Blazon: %s.\nDivision: %s · Charge: %s · Culture: %s · Rule of Tincture: %s.\nCapital: %s · Sovereign: %s · Towns (%d): %s.\nPopulation: %d · Active Wars: %d · Territory Cells: %d (Borders: %d)." % [
-				blazon,
-				_titleize_slug(div),
-				_titleize_slug(chg),
-				_titleize_slug(String(arms.get("culture_id", "hearthfolk"))),
-				("Verified" if bool(arms.get("rule_of_tincture_ok", false)) else "Flagged"),
-				cap_name,
-				(leader if leader != "" else "Council / Regency"),
-				tcount,
-				(", ".join(towns_list.slice(0, 6)) if not towns_list.is_empty() else "Unlanded"),
-				pop,
-				wars,
-				cells,
-				borders,
-			]
+			var status_str := (ScreenWords.w("codex.entry.at_war", {"wars": wars})) if wars > 0 else (ScreenWords.w("codex.entry.sovereign") if alive else ScreenWords.w("codex.entry.fallen"))
+			var summary := ScreenWords.w("codex.entry.blazon_souls", {"blazon": blazon, "tcount": tcount, "tcount2": ("town" if tcount == 1 else "towns"), "pop": pop, "status_str": status_str})
+			var field_notes := ScreenWords.w("codex.entry.official_blazon_division_charge", {"blazon": blazon, "titleize_slug": _titleize_slug(div), "titleize_slug2": _titleize_slug(chg), "culture_id": _titleize_slug(String(arms.get("culture_id", "hearthfolk"))), "rule_of_tincture_ok": (ScreenWords.w("codex.entry.verified") if bool(arms.get("rule_of_tincture_ok", false)) else ScreenWords.w("codex.entry.flagged")), "cap_name": cap_name, "leader": (leader if leader != "" else ScreenWords.w("codex.entry.council_regency")), "tcount": tcount, "join": (", ".join(towns_list.slice(0, 6)) if not towns_list.is_empty() else ScreenWords.w("codex.entry.unlanded")), "pop": pop, "wars": wars, "cells": cells, "borders": borders})
 
 			# Worldgen v2 (docs/prod/worldgen/RECORDS.md section 3): how the realm is ruled, when it was founded, its story.
 			var gov := String(r.get("government", ""))
 			var story := String(r.get("story", "")).strip_edges()
 			if gov != "" and r.has("founded_year"):
 				var fy := int(r["founded_year"])
-				field_notes += "\nGovernment: %s · Founded: %s." % [_titleize_slug(gov), ("year %d" % fy) if fy >= 0 else ("%d years before the chronicle opens" % -fy)]
+				field_notes += ScreenWords.w("codex.entry.government_founded", {"titleize_slug": _titleize_slug(gov), "fy": ("year %d" % fy) if fy >= 0 else (ScreenWords.w("codex.entry.years_before_the_chronicle", {"n": -fy}))})
 			if story != "":
 				field_notes += "\n\n" + story
 			var aliases: Array[String] = ["realm_%d" % fid]
@@ -1055,13 +1003,13 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 				"chapter": CHAPTER_HERALDRY,
 				"kind": "sovereign_realm",
 				"title": fname,
-				"subtitle": "%s · %d %s · %s" % [_titleize_slug(String(arms.get("culture_id", "hearthfolk"))), tcount, ("Town" if tcount == 1 else "Towns"), status_str],
-				"rollout": "LIVE",
+				"subtitle": "%s · %d %s · %s" % [_titleize_slug(String(arms.get("culture_id", "hearthfolk"))), tcount, (ScreenWords.w("codex.entry.town_2") if tcount == 1 else ScreenWords.w("codex.entry.towns")), status_str],
+				"rollout": ScreenWords.w("codex.entry.live"),
 				"group": String(arms.get("culture_id", "hearthfolk")),
 				"dark": not alive,
 				"summary": summary,
 				"field_notes": field_notes,
-				"fog_hint": "Unrecorded sovereign banner. Encounter emissaries or enter this realm's marches to record its blazon.",
+				"fog_hint": ScreenWords.w("codex.entry.unrecorded_sovereign_banner"),
 				"tags": ["heraldry", "realm", div, chg, f1, String(arms.get("culture_id", ""))],
 				"badge_primary": _titleize_slug(div),
 				"badge_secondary": _titleize_slug(chg),
@@ -1113,7 +1061,7 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 			var arms := HeraldryGenerator.generate_arms(world_seed, 4000 + ci, cid, {
 				"data_dir": data_dir,
 				"entity_kind": "culture_archetype",
-				"entity_name": "%s Banner" % _titleize_slug(cid),
+				"entity_name": ScreenWords.w("codex.entry.banner", {"titleize_slug": _titleize_slug(cid)}),
 			})
 			var shield_img := HeraldryGenerator.render_shield_image(arms, HeraldryGenerator.SHIELD_W, HeraldryGenerator.SHIELD_H)
 			var shield_sha := HeraldryGenerator.image_sha256(shield_img)
@@ -1128,14 +1076,14 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 				"slug": "culture_%s" % cid,
 				"chapter": CHAPTER_HERALDRY,
 				"kind": "culture_archetype",
-				"title": "%s Heraldic Tradition" % _titleize_slug(cid),
+				"title": ScreenWords.w("codex.entry.heraldic_tradition", {"titleize_slug": _titleize_slug(cid)}),
 				"subtitle": "%s · %s" % [_titleize_slug(String(arms["division"])), _titleize_slug(String(arms["charge"]))],
 				"rollout": "M8",
 				"group": cid,
 				"dark": cid == "goblin_warren",
-				"summary": "Exemplar Blazon: %s." % blazon,
-				"field_notes": "Exemplar Blazon: %s.\nBind a live Chronicle to enumerate sovereign realms, capitals, and town counts." % blazon,
-				"fog_hint": "Cultural armorial tradition awaiting Chronicle chronicle synchronization.",
+				"summary": ScreenWords.w("codex.entry.exemplar_blazon", {"blazon": blazon}),
+				"field_notes": ScreenWords.w("codex.entry.exemplar_blazon_bind_a_live", {"blazon": blazon}),
+				"fog_hint": ScreenWords.w("codex.entry.cultural_armorial_tradition"),
 				"tags": ["heraldry", "culture", cid, String(arms["division"]), String(arms["charge"])],
 				"badge_primary": _titleize_slug(String(arms["division"])),
 				"badge_secondary": _titleize_slug(String(arms["charge"])),
@@ -1183,7 +1131,7 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 		var verb := String(srow.get("verb", "shape"))
 		var prop := String(srow.get("property", sid))
 		var does_txt := String(srow.get("does", ""))
-		var glyph := String(sth.get("glyph", "arcane sigil"))
+		var glyph := String(sth.get("glyph", ScreenWords.w("codex.entry.arcane_sigil")))
 		var cols: Array = sth.get("colour", []) if sth.get("colour") is Array else []
 		var swatch := String(cols[0]) if not cols.is_empty() else "#4a3b82"
 
@@ -1203,18 +1151,7 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 				if sample_spells.size() >= 5:
 					break
 
-		var field_notes := "%s\nSubstance: %s (%s) · Verb: %s · Practitioner: %s · Base Will Cost: %d · Legality: %s.\nSigil: %s.\nPaired Reagents: %s.\nCanonical Spells: %s." % [
-			does_txt,
-			subst_name,
-			prop,
-			_titleize_slug(verb),
-			_titleize_slug(pract),
-			cost,
-			_titleize_slug(legal),
-			glyph,
-			(", ".join(paired_reag) if not paired_reag.is_empty() else "None"),
-			(", ".join(sample_spells) if not sample_spells.is_empty() else "Composed live"),
-		]
+		var field_notes := ScreenWords.w("codex.entry.substance_verb_practitioner", {"does_txt": does_txt, "subst_name": subst_name, "prop": prop, "titleize_slug": _titleize_slug(verb), "titleize_slug2": _titleize_slug(pract), "cost": cost, "titleize_slug3": _titleize_slug(legal), "glyph": glyph, "join": (", ".join(paired_reag) if not paired_reag.is_empty() else ScreenWords.w("codex.entry.none")), "join2": (", ".join(sample_spells) if not sample_spells.is_empty() else ScreenWords.w("codex.entry.composed_live"))})
 
 		_register_entry({
 			"id": "arcana:school_%s" % sid,
@@ -1223,15 +1160,15 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"chapter": CHAPTER_ARCANA,
 			"kind": "school",
 			"title": "%s (%s)" % [school_name, subst_name],
-			"subtitle": "Magic School · %s · Legality: %s" % [_titleize_slug(prop), _titleize_slug(legal)],
+			"subtitle": ScreenWords.w("codex.entry.magic_school_legality", {"titleize_slug": _titleize_slug(prop), "titleize_slug2": _titleize_slug(legal)}),
 			"rollout": "M9",
 			"group": "school",
 			"dark": sid == "rot",
 			"summary": does_txt,
 			"field_notes": field_notes,
-			"fog_hint": "Unstudied arcane school. Witness spellcraft or read a treatise to record its MatterSim laws.",
+			"fog_hint": ScreenWords.w("codex.entry.unstudied_arcane_school_witness"),
 			"tags": ["arcana", "school", sid, school_name.to_lower(), legal, "M9"],
-			"badge_primary": "School: " + school_name,
+			"badge_primary": ScreenWords.w("codex.entry.school") + school_name,
 			"badge_secondary": _titleize_slug(legal),
 			"accent_hex": swatch,
 			"meta": {
@@ -1256,7 +1193,7 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 		var frow: Dictionary = composer.forms[fid]
 		var fth: Dictionary = composer.theme_forms.get(fid, {}) if composer.theme_forms.get(fid) is Dictionary else {}
 		var fname := String(fth.get("name", _titleize_slug(fid)))
-		var glyph := String(fth.get("glyph", "form sigil"))
+		var glyph := String(fth.get("glyph", ScreenWords.w("codex.entry.form_sigil")))
 		var fverb := String(fth.get("verb", "cast"))
 		var cmult := float(frow.get("cost_mult", 1.0))
 		var rng_m := float(frow.get("range_m", 0.0))
@@ -1265,9 +1202,7 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 		var witness := int(frow.get("witness_radius_m", 15))
 		var doc := String(frow.get("doc", ""))
 
-		var field_notes := "%s\nForm Geometry: %s · Range: %.1f m · Cost Multiplier: %.1fx · Witness Radius: %d m.\nGesture Verb: %s · Glyph: %s." % [
-			doc, shape, rng_m, cmult, witness, _titleize_slug(fverb), glyph,
-		]
+		var field_notes := ScreenWords.w("codex.entry.form_geometry_range_m_cost", {"doc": doc, "shape": shape, "rng_m": "%.1f" % [rng_m], "cmult": "%.1f" % [cmult], "witness": witness, "titleize_slug": _titleize_slug(fverb), "glyph": glyph})
 
 		_register_entry({
 			"id": "arcana:form_%s" % fid,
@@ -1275,17 +1210,17 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"aliases": [fid],
 			"chapter": CHAPTER_ARCANA,
 			"kind": "form",
-			"title": "%s Form (%s)" % [fname, _titleize_slug(fid)],
-			"subtitle": "Spell Form · Range %.0fm · %.1fx Will" % [rng_m, cmult],
+			"title": ScreenWords.w("codex.entry.form", {"fname": fname, "titleize_slug": _titleize_slug(fid)}),
+			"subtitle": ScreenWords.w("codex.entry.spell_form_range_m_x_will", {"rng_m": "%.0f" % [rng_m], "cmult": "%.1f" % [cmult]}),
 			"rollout": "M9",
 			"group": "form",
 			"dark": false,
 			"summary": doc,
 			"field_notes": field_notes,
-			"fog_hint": "Uncharted spell geometry. Observe casters shaping this form to record its radius and witness footprint.",
+			"fog_hint": ScreenWords.w("codex.entry.uncharted_spell_geometry"),
 			"tags": ["arcana", "form", fid, fname.to_lower(), "M9"],
-			"badge_primary": "Form: " + fname,
-			"badge_secondary": "%.1fx Will" % cmult,
+			"badge_primary": ScreenWords.w("codex.entry.form_2") + fname,
+			"badge_secondary": ScreenWords.w("codex.entry.x_will", {"cmult": "%.1f" % [cmult]}),
 			"accent_hex": "#3b5682",
 			"meta": {
 				"form_id": fid,
@@ -1313,14 +1248,8 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			srcs.append(String(sr_v))
 		var mult := float(rrow.get("intensity_mult", 1.0))
 		var extra := String(rrow.get("extra", ""))
-		var title := _titleize_slug(rtag.trim_prefix("reagent.")) + " Reagent"
-		var field_notes := "%s\nPaired Schools: %s · Intensity Multiplier: %.1fx.\nKnown Specimens: %s.\nPrimary Sources: %s." % [
-			extra,
-			", ".join(subs),
-			mult,
-			(", ".join(nouns) if not nouns.is_empty() else rtag),
-			(", ".join(srcs) if not srcs.is_empty() else "Wild forage"),
-		]
+		var title := _titleize_slug(rtag.trim_prefix("reagent.")) + ScreenWords.w("codex.entry.reagent")
+		var field_notes := ScreenWords.w("codex.entry.paired_schools_intensity", {"extra": extra, "join": ", ".join(subs), "mult": "%.1f" % [mult], "join2": (", ".join(nouns) if not nouns.is_empty() else rtag), "join3": (", ".join(srcs) if not srcs.is_empty() else ScreenWords.w("codex.entry.wild_forage"))})
 
 		_register_entry({
 			"id": "arcana:reagent_%s" % _slugify(rtag),
@@ -1329,15 +1258,15 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"chapter": CHAPTER_ARCANA,
 			"kind": "reagent",
 			"title": title,
-			"subtitle": "Reagent · %s · %.1fx Intensity" % [", ".join(subs), mult],
+			"subtitle": ScreenWords.w("codex.entry.reagent_x_intensity", {"join": ", ".join(subs), "mult": "%.1f" % [mult]}),
 			"rollout": "M9",
 			"group": "reagent",
 			"dark": rtag == "reagent.grave",
 			"summary": extra,
 			"field_notes": field_notes,
-			"fog_hint": "Uncatalogued arcane reagent. Gather or buy specimens to learn school pairings.",
+			"fog_hint": ScreenWords.w("codex.entry.uncatalogued_arcane_reagent"),
 			"tags": ["arcana", "reagent", rtag, "M9"] + subs,
-			"badge_primary": "Reagent",
+			"badge_primary": ScreenWords.w("codex.entry.reagent_2"),
 			"badge_secondary": "%.1fx" % mult,
 			"accent_hex": "#6a4c93",
 			"meta": {
@@ -1361,18 +1290,10 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 		var hc: Array = prow.get("heat_c", [60, 100])
 		var lo_c := int(hc[0]) if hc.size() >= 2 else 60
 		var hi_c := int(hc[1]) if hc.size() >= 2 else 100
-		var hazard := String(prow.get("hazard", "Standard workshop ventilation."))
+		var hazard := String(prow.get("hazard", ScreenWords.w("codex.entry.standard_workshop_ventilation")))
 		var base_note := String(brow.get("notes", ""))
-		var summary := "Alchemical %s via %s (%s to %s) on %s for %s delivery." % [
-			_titleize_slug(akey), _titleize_slug(proc_id), _heat_words(lo_c), _heat_words(hi_c), _titleize_slug(base_id), delivery,
-		]
-		var field_notes := "%s\nExtraction: %.2f · Concentration: %.2f · Base Notes: %s.\nDeep-Mode Hazard: %s" % [
-			summary,
-			float(prow.get("extract", 0.5)),
-			float(prow.get("concentrate", 1.0)),
-			(base_note if base_note != "" else "Standard solvent"),
-			hazard,
-		]
+		var summary := ScreenWords.w("codex.entry.alchemical_via_to_on_for", {"titleize_slug": _titleize_slug(akey), "titleize_slug2": _titleize_slug(proc_id), "heat_words": _heat_words(lo_c), "heat_words2": _heat_words(hi_c), "titleize_slug3": _titleize_slug(base_id), "delivery": delivery})
+		var field_notes := ScreenWords.w("codex.entry.extraction_concentration_base", {"summary": summary, "extract": "%.2f" % [float(prow.get("extract", 0.5))], "concentrate": "%.2f" % [float(prow.get("concentrate", 1.0))], "base_note": (base_note if base_note != "" else ScreenWords.w("codex.entry.standard_solvent")), "hazard": hazard})
 
 		_register_entry({
 			"id": "arcana:formula_%s" % akey,
@@ -1380,16 +1301,16 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"aliases": ["alchemy_" + akey],
 			"chapter": CHAPTER_ARCANA,
 			"kind": "alchemy_formula",
-			"title": "Alchemical %s" % _titleize_slug(akey),
-			"subtitle": "Alchemy Formula · %s · %s to %s" % [_titleize_slug(delivery), _heat_words(lo_c), _heat_words(hi_c)],
+			"title": ScreenWords.w("codex.entry.alchemical", {"titleize_slug": _titleize_slug(akey)}),
+			"subtitle": ScreenWords.w("codex.entry.alchemy_formula_to", {"titleize_slug": _titleize_slug(delivery), "heat_words": _heat_words(lo_c), "heat_words2": _heat_words(hi_c)}),
 			"rollout": "M9",
 			"group": "alchemy",
 			"dark": false,
 			"summary": summary,
 			"field_notes": field_notes,
-			"fog_hint": "Unbrewed alchemical formula. Experiment at an alembic to record temperatures and still hazards.",
+			"fog_hint": ScreenWords.w("codex.entry.unbrewed_alchemical_formula"),
 			"tags": ["arcana", "alchemy", akey, proc_id, base_id, delivery, "M9"],
-			"badge_primary": "Alchemy",
+			"badge_primary": ScreenWords.w("codex.entry.alchemy"),
 			"badge_secondary": _titleize_slug(delivery),
 			"accent_hex": "#2e786c",
 			"meta": {
@@ -1412,12 +1333,8 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 		var min_sk := int(frow.get("min_skill", 30))
 		var site_tag := String(frow.get("requires_site_tag", ""))
 		var label := String(frow.get("label", _titleize_slug(fkey)))
-		var summary := "Exotic forge hearth (%s), %s; requires %s & skill %d+." % [
-			hs_id.trim_prefix("hs.").replace("_", " "), _heat_words(peak_c), _titleize_slug(site_tag), min_sk,
-		]
-		var field_notes := "%s\nStation: %s · Heat Source: %s · Site Requirement: %s · Minimum Smithing Skill: %d." % [
-			summary, String(frow.get("station", "")), hs_id, _titleize_slug(site_tag), min_sk,
-		]
+		var summary := ScreenWords.w("codex.entry.exotic_forge_hearth_requires", {"hs_id": hs_id.trim_prefix("hs.").replace("_", " "), "heat_words": _heat_words(peak_c), "titleize_slug": _titleize_slug(site_tag), "min_sk": min_sk})
+		var field_notes := ScreenWords.w("codex.entry.station_heat_source_site", {"summary": summary, "station": String(frow.get("station", "")), "hs_id": hs_id, "titleize_slug": _titleize_slug(site_tag), "min_sk": min_sk})
 
 		_register_entry({
 			"id": "arcana:forge_%s" % fkey,
@@ -1426,15 +1343,15 @@ func _index_arcana_and_alchemy(data_dir: String) -> void:
 			"chapter": CHAPTER_ARCANA,
 			"kind": "exotic_forge",
 			"title": label,
-			"subtitle": "Exotic Forge · %s · Skill %d+" % [_heat_words(peak_c), min_sk],
+			"subtitle": ScreenWords.w("codex.entry.exotic_forge_skill", {"heat_words": _heat_words(peak_c), "min_sk": min_sk}),
 			"rollout": "M9",
 			"group": "exotic_forge",
 			"dark": false,
 			"summary": summary,
 			"field_notes": field_notes,
-			"fog_hint": "Rumoured exotic hearth. Discover a compatible forge site to unlock metallurgical notes.",
+			"fog_hint": ScreenWords.w("codex.entry.rumoured_exotic_hearth_discover"),
 			"tags": ["arcana", "alchemy", "forge", fkey, hs_id, site_tag, "M9"],
-			"badge_primary": "Exotic Forge",
+			"badge_primary": ScreenWords.w("codex.entry.exotic_forge"),
 			"badge_secondary": _heat_words(peak_c).capitalize(),
 			"accent_hex": "#b04c24",
 			"meta": {
@@ -1480,7 +1397,7 @@ func _index_landmarks_and_pois(biome_poi_map: Dictionary, _data_dir: String) -> 
 		var builder := String(row.get("builder", ""))
 		var placement := String(row.get("placement", "wild"))
 		var spacing := float(row.get("min_spacing_km", 1.0))
-		var doc := String(row.get("doc", "Notable point of interest."))
+		var doc := String(row.get("doc", ScreenWords.w("codex.entry.notable_point_of_interest")))
 		var sits: Array[String] = []
 		for sv in (row.get("situations", []) as Array):
 			sits.append(String(sv))
@@ -1492,24 +1409,16 @@ func _index_landmarks_and_pois(biome_poi_map: Dictionary, _data_dir: String) -> 
 			biomes.append(String(bv))
 		biomes.sort()
 
-		var rollout := "M8_BACKLOG" if is_backlog else "CATALOG"
+		var rollout := "M8_BACKLOG" if is_backlog else ScreenWords.w("codex.entry.catalog")
 		var lot_str := ""
 		if is_backlog and BacklogPoisBuilder.LOT_SIZES.has(sn):
 			var ls: Vector3i = BacklogPoisBuilder.LOT_SIZES[sn]
-			lot_str = " · Voxel Lot: %d×%d×%d" % [ls.x, ls.y, ls.z]
+			lot_str = ScreenWords.w("codex.entry.voxel_lot", {"x": int(ls.x), "y": int(ls.y), "z": int(ls.z)})
 
 		var biomes_disp: Array[String] = []
 		for b: String in biomes:
 			biomes_disp.append(_titleize_slug(b))
-		var field_notes := "%s\nPlacement: %s · Min Spacing: %.1f km · Builder: %s%s.\nBiomes: %s.\nTriggered Situations: %s." % [
-			doc,
-			_titleize_slug(placement),
-			spacing,
-			builder,
-			lot_str,
-			(", ".join(biomes_disp.slice(0, 8)) if not biomes_disp.is_empty() else "Regional"),
-			(", ".join(sits) if not sits.is_empty() else "None"),
-		]
+		var field_notes := ScreenWords.w("codex.entry.placement_min_spacing_km", {"doc": doc, "titleize_slug": _titleize_slug(placement), "spacing": "%.1f" % [spacing], "builder": builder, "lot_str": lot_str, "join": (", ".join(biomes_disp.slice(0, 8)) if not biomes_disp.is_empty() else ScreenWords.w("codex.entry.regional")), "join2": (", ".join(sits) if not sits.is_empty() else ScreenWords.w("codex.entry.none"))})
 
 		var tags: Array[String] = ["poi", "landmark", placement]
 		tags.append_array(ptags)
@@ -1525,16 +1434,16 @@ func _index_landmarks_and_pois(biome_poi_map: Dictionary, _data_dir: String) -> 
 			"chapter": CHAPTER_LANDMARKS,
 			"kind": "backlog_poi" if is_backlog else "poi",
 			"title": title,
-			"subtitle": "%s · %s · %.1f km spacing" % [("Voxel POI" if is_backlog else "Landmark"), _titleize_slug(placement), spacing],
+			"subtitle": ScreenWords.w("codex.entry.km_spacing", {"is_backlog": (ScreenWords.w("codex.entry.voxel_poi") if is_backlog else ScreenWords.w("codex.entry.landmark")), "titleize_slug": _titleize_slug(placement), "spacing": "%.1f" % [spacing]}),
 			"rollout": rollout,
 			"group": placement,
 			"dark": is_dark,
 			"summary": doc,
 			"field_notes": field_notes,
-			"fog_hint": "Uncharted landmark (%s). Travel off the main road to discover and map this site." % _titleize_slug(placement),
+			"fog_hint": ScreenWords.w("codex.entry.uncharted_landmark_travel_off", {"titleize_slug": _titleize_slug(placement)}),
 			"tags": tags,
-			"badge_primary": "Backlog POI" if is_backlog else "Landmark",
-			"badge_secondary": "Dark Site" if is_dark else _titleize_slug(placement),
+			"badge_primary": ScreenWords.w("codex.entry.backlog_poi") if is_backlog else ScreenWords.w("codex.entry.landmark"),
+			"badge_secondary": ScreenWords.w("codex.entry.dark_site") if is_dark else _titleize_slug(placement),
 			"accent_hex": "#722b2b" if is_dark else "#8a6827",
 			"meta": {
 				"poi_id": pid,
@@ -1575,19 +1484,14 @@ func _index_institutions() -> void:
 		guild_cnt += 1
 		var gname := String(g.get("name", _titleize_slug(slug)))
 		var prefix := String(g.get("hallmark_prefix", "GLD"))
-		var good_lbl := String(g.get("base_good_label", "Guild Wares"))
+		var good_lbl := String(g.get("base_good_label", ScreenWords.w("codex.entry.guild_wares")))
 		var tuition := int(g.get("tuition_cp", 60))
 		var dues := int(g.get("weekly_dues_cp", 20))
 		var fine := int(g.get("tariff_fine_cp", 120))
 		var cult := String(g.get("preferred_culture", "hearthfolk"))
 		var tasks: Array = g.get("tasks", []) as Array
-		var summary := "%s chartered craft brotherhood (%s hallmark) regulating %s and commercial workshop licences." % [
-			_titleize_slug(cult), prefix, good_lbl,
-		]
-		var notes := "Hallmark Assay Prefix: %s · Staple Good: %s (%s a unit).\nApprentice Tuition: %s · Weekly Dues: %s · Unlicensed Tariff Fine: %s.\nJourneyman Trials: %s." % [
-			prefix, good_lbl, VoiceWords.money(int(g.get("base_good_unit_cp", 25))), VoiceWords.money(tuition), VoiceWords.money(dues), VoiceWords.money(fine),
-			", ".join(tasks),
-		]
+		var summary := ScreenWords.w("codex.entry.chartered_craft_brotherhood", {"titleize_slug": _titleize_slug(cult), "prefix": prefix, "good_lbl": good_lbl})
+		var notes := ScreenWords.w("codex.entry.hallmark_assay_prefix_staple", {"prefix": prefix, "good_lbl": good_lbl, "base_good_unit_cp": VoiceWords.money(int(g.get("base_good_unit_cp", 25))), "money": VoiceWords.money(tuition), "money2": VoiceWords.money(dues), "money3": VoiceWords.money(fine), "join": ", ".join(tasks)})
 		_register_entry({
 			"id": "inst:guild_%s" % slug,
 			"slug": "guild_%s" % slug,
@@ -1595,19 +1499,19 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "guild",
 			"title": gname,
-			"subtitle": "Craft Guild · Hallmark %s · %s" % [prefix, _titleize_slug(cult)],
+			"subtitle": ScreenWords.w("codex.entry.craft_guild_hallmark", {"prefix": prefix, "titleize_slug": _titleize_slug(cult)}),
 			"rollout": "W4",
 			"group": "guild",
 			"dark": false,
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Chartered craft guild. Visit the guildhall or examine a hallmarked masterwork to record its bylaws.",
+			"fog_hint": ScreenWords.w("codex.entry.chartered_craft_guild_visit_the"),
 			"tags": ["institution", "guild", slug, prefix.to_lower(), cult],
-			"badge_primary": "Craft Guild",
-			"badge_secondary": "Hallmark " + prefix,
+			"badge_primary": ScreenWords.w("codex.entry.craft_guild"),
+			"badge_secondary": ScreenWords.w("codex.entry.hallmark") + prefix,
 			"accent_hex": "#8c4a27",
 			"meta": {
-				"category": "Craft Guild",
+				"category": ScreenWords.w("codex.entry.craft_guild"),
 				"slug": slug,
 				"hallmark_prefix": prefix,
 				"staple_good": good_lbl,
@@ -1625,16 +1529,11 @@ func _index_institutions() -> void:
 		college_cnt += 1
 		var c: Dictionary = ArcaneAcademySim.COLLEGE_CATALOG[ckey]
 		var cname := String(c.get("name", _titleize_slug(ckey)))
-		var spec := String(c.get("specialty", "Arcane Discipline"))
+		var spec := String(c.get("specialty", ScreenWords.w("codex.entry.arcane_discipline")))
 		var motto := String(c.get("motto", ""))
 		var sanctioned := bool(c.get("orthodox_sanctioned", true))
-		var summary := "Collegium seat devoted to %s. Motto: \"%s\"." % [spec, motto]
-		var notes := "Specialty: %s\nCollegium Motto: \"%s\"\nOrthodox Standing: %s · Charge: %s on %s/%s.\nLey-Line Dead-Zone Threshold: 15%% flux; recharge +8.5%%/day." % [
-			spec, motto, ("Orthodox Sanctioned" if sanctioned else "Restricted / Under Scrutiny"),
-			_titleize_slug(String(c.get("charge", "star"))),
-			_titleize_slug(String(c.get("field_primary", "azure"))),
-			_titleize_slug(String(c.get("field_secondary", "sable"))),
-		]
+		var summary := ScreenWords.w("codex.entry.collegium_seat_devoted_to_motto", {"spec": spec, "motto": motto})
+		var notes := ScreenWords.w("codex.entry.specialty_collegium_motto", {"spec": spec, "motto": motto, "sanctioned": (ScreenWords.w("codex.entry.orthodox_sanctioned") if sanctioned else ScreenWords.w("codex.entry.restricted_under_scrutiny")), "charge": _titleize_slug(String(c.get("charge", "star"))), "field_primary": _titleize_slug(String(c.get("field_primary", "azure"))), "field_secondary": _titleize_slug(String(c.get("field_secondary", "sable")))})
 		_register_entry({
 			"id": "inst:college_%s" % ckey,
 			"slug": "college_%s" % ckey,
@@ -1642,19 +1541,19 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "college",
 			"title": cname,
-			"subtitle": "Arcane College · %s" % spec,
+			"subtitle": ScreenWords.w("codex.entry.arcane_college", {"spec": spec}),
 			"rollout": "W4",
 			"group": "college",
 			"dark": not sanctioned,
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Collegium faculty of the Arcane Academy. Defend a thesis or inspect a ley-node to log its rites.",
+			"fog_hint": ScreenWords.w("codex.entry.collegium_faculty_of_the_arcane"),
 			"tags": ["institution", "college", "academy", ckey, "sanctioned" if sanctioned else "forbidden"],
-			"badge_primary": "Arcane College",
-			"badge_secondary": "Sanctioned" if sanctioned else "Restricted",
+			"badge_primary": ScreenWords.w("codex.entry.arcane_college_2"),
+			"badge_secondary": ScreenWords.w("codex.entry.sanctioned") if sanctioned else ScreenWords.w("codex.entry.restricted"),
 			"accent_hex": "#4a3b82" if sanctioned else "#5d234a",
 			"meta": {
-				"category": "Arcane College",
+				"category": ScreenWords.w("codex.entry.arcane_college_2"),
 				"college_key": ckey,
 				"specialty": spec,
 				"motto": motto,
@@ -1671,14 +1570,11 @@ func _index_institutions() -> void:
 		var s: Dictionary = UnderworldHeistSim.SYNDICATE_SPECS[sid]
 		var sname := String(s.get("name", _titleize_slug(sid)))
 		var spec := _titleize_slug(String(s.get("specialty", "contraband")))
-		var cant := String(s.get("cant_mark", "Chalk Mark"))
+		var cant := String(s.get("cant_mark", ScreenWords.w("codex.entry.chalk_mark")))
 		var fence_pct := int(s.get("base_fence_cut_bp", 2000)) / 100
 		var tithe_pct := float(int(s.get("tithe_rate_bp", 800))) / 100.0
-		var summary := "Clandestine underworld syndicate specializing in %s, marked in Thieves' Cant by the %s." % [spec, cant]
-		var notes := "Syndicate Specialty: %s · Thieves' Cant Sign: %s.\nFence Cut: %d%% · Syndicate Tithe: %.1f%% · Masterwork Skeleton Pick: %s.\nKnown Safehouse Archetype: %s." % [
-			spec, cant, fence_pct, tithe_pct, VoiceWords.money(int(s.get("masterwork_pick_cost_cp", 220))),
-			_titleize_slug(String(s.get("den_diorama", "cellar"))),
-		]
+		var summary := ScreenWords.w("codex.entry.clandestine_underworld", {"spec": spec, "cant": cant})
+		var notes := ScreenWords.w("codex.entry.syndicate_specialty_thieves", {"spec": spec, "cant": cant, "fence_pct": fence_pct, "tithe_pct": "%.1f" % [tithe_pct], "masterwork_pick_cost": VoiceWords.money(int(s.get("masterwork_pick_cost_cp", 220))), "den_diorama": _titleize_slug(String(s.get("den_diorama", "cellar")))})
 		_register_entry({
 			"id": "inst:syndicate_%s" % sid,
 			"slug": "syndicate_%s" % sid,
@@ -1686,19 +1582,19 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "syndicate",
 			"title": sname,
-			"subtitle": "Underworld Syndicate · %s" % spec,
+			"subtitle": ScreenWords.w("codex.entry.underworld_syndicate", {"spec": spec}),
 			"rollout": "W4",
 			"group": "syndicate",
 			"dark": true,
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Shadow syndicate operating beneath city watch patrols. Decode Thieves' Cant chalk marks to uncover them.",
+			"fog_hint": ScreenWords.w("codex.entry.shadow_syndicate_operating"),
 			"tags": ["institution", "syndicate", "underworld", sid, "dark"],
-			"badge_primary": "Syndicate",
-			"badge_secondary": "Fence %d%%" % fence_pct,
+			"badge_primary": ScreenWords.w("codex.entry.syndicate"),
+			"badge_secondary": ScreenWords.w("codex.entry.fence", {"fence_pct": fence_pct}),
 			"accent_hex": "#4d2738",
 			"meta": {
-				"category": "Underworld Syndicate",
+				"category": ScreenWords.w("codex.entry.underworld_syndicate_2"),
 				"syndicate_id": sid,
 				"specialty": spec,
 				"cant_mark": cant,
@@ -1721,13 +1617,8 @@ func _index_institutions() -> void:
 		var purity_pct := int(o.get("base_purity_bp", 7000)) / 100
 		var val_cp := int(o.get("value_per_ton_cp", 40))
 		var res_tons := int(o.get("base_reserve_tons", 40))
-		var summary := "%s mineral deposit anchored in %s regions (%s), assayed at %d%% base purity." % [
-			oname, terrain, strat_lbl, purity_pct,
-		]
-		var notes := "Preferred Stratum: %s · Host Terrain: %s · Craft Material: %s.\nBase Purity: %d%% · Typical Reserve: %d tons · Assay Valuation: %s a ton.\nFiredamp Add: +%d%% · Seepage Add: +%d%%." % [
-			strat_lbl, terrain, String(o.get("craft_material", "")), purity_pct, res_tons, VoiceWords.money(val_cp),
-			int(o.get("methane_add_bp", 0)) / 100, int(o.get("water_add_bp", 0)) / 100,
-		]
+		var summary := ScreenWords.w("codex.entry.mineral_deposit_anchored_in", {"oname": oname, "terrain": terrain, "strat_lbl": strat_lbl, "purity_pct": purity_pct})
+		var notes := ScreenWords.w("codex.entry.preferred_stratum_host_terrain", {"strat_lbl": strat_lbl, "terrain": terrain, "craft_material": String(o.get("craft_material", "")), "purity_pct": purity_pct, "res_tons": res_tons, "money": VoiceWords.money(val_cp), "methane_add_bp": int(int(o.get("methane_add_bp", 0)) / 100), "water_add_bp": int(int(o.get("water_add_bp", 0)) / 100)})
 		_register_entry({
 			"id": "inst:ore_%s" % oid,
 			"slug": "ore_%s" % oid,
@@ -1735,19 +1626,19 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "ore",
 			"title": oname,
-			"subtitle": "Ore Stratum · %s · %s a ton" % [strat_lbl, VoiceWords.money(val_cp)],
+			"subtitle": ScreenWords.w("codex.entry.ore_stratum_a_ton", {"strat_lbl": strat_lbl, "money": VoiceWords.money(val_cp)}),
 			"rollout": "W4",
 			"group": "ore",
 			"dark": strat_id == "deep_seam",
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Subsurface mineral vein. Prospect a Chronicle hill, bog, or mountain claim to assay its purity.",
+			"fog_hint": ScreenWords.w("codex.entry.subsurface_mineral_vein"),
 			"tags": ["institution", "ore", "mining", oid, strat_id, terrain.to_lower()],
-			"badge_primary": "Ore Stratum",
-			"badge_secondary": "%d%% Purity" % purity_pct,
+			"badge_primary": ScreenWords.w("codex.entry.ore_stratum"),
+			"badge_secondary": ScreenWords.w("codex.entry.purity", {"purity_pct": purity_pct}),
 			"accent_hex": "#6a5c46" if oid != "silver_galena" else "#5c6d80",
 			"meta": {
-				"category": "Geological Ore Stratum",
+				"category": ScreenWords.w("codex.entry.geological_ore_stratum"),
 				"ore_id": oid,
 				"terrain": terrain,
 				"stratum_label": strat_lbl,
@@ -1759,21 +1650,16 @@ func _index_institutions() -> void:
 
 	# 7E. 4 Canonical Medieval Inheritance Laws (NobleDynastySim.VALID_SUCCESSION_LAWS)
 	const LAW_SUMMARIES := {
-		"agnatic_primogeniture": "Eldest legitimate son inherits the crown and undivided demesne; collateral male lines follow.",
-		"absolute_primogeniture": "Eldest legitimate child inherits regardless of sex, preserving undivided realm sovereignty.",
-		"elective_witan": "Realm magnates and Witan electors vote among royal claimants; patronage and legitimacy decide the throne.",
-		"gavelkind_partition": "Sovereign title passes to the eldest heir while subsidiary fiefs divide equitably among younger siblings.",
+		"agnatic_primogeniture": "codex.entry.eldest_legitimate_son_inherits",
+		"absolute_primogeniture": "codex.entry.eldest_legitimate_child",
+		"elective_witan": "codex.entry.realm_magnates_and_witan",
+		"gavelkind_partition": "codex.entry.sovereign_title_passes_to_the",
 	}
 	for lid: String in NobleDynastySim.VALID_SUCCESSION_LAWS:
 		law_cnt += 1
 		var llbl := String(NobleDynastySim.SUCCESSION_LAW_LABELS.get(lid, _titleize_slug(lid)))
-		var lsum := String(LAW_SUMMARIES.get(lid, "Medieval crown succession charter governing dynastic transfer."))
-		var notes := "%s\nCoronation Consecration Legitimacy Bonus: +%d%% · Homage Bonus: +%d%%.\nContested Succession Ceiling: %d%% · Marshalled Arms Modes: Quarterly & Impaled." % [
-			lsum,
-			NobleDynastySim.CONSECRATION_LEGITIMACY_BONUS_BP / 100,
-			NobleDynastySim.HOMAGE_BASE_LEGITIMACY_BONUS_BP / 100,
-			NobleDynastySim.CONTESTED_LEGITIMACY_CEILING_BP / 100,
-		]
+		var lsum := ScreenWords.w(LAW_SUMMARIES.get(lid, ScreenWords.w("codex.entry.medieval_crown_succession")))
+		var notes := ScreenWords.w("codex.entry.coronation_consecration", {"lsum": lsum, "consecration_legitim": int(NobleDynastySim.CONSECRATION_LEGITIMACY_BONUS_BP / 100), "homage_base_legitima": int(NobleDynastySim.HOMAGE_BASE_LEGITIMACY_BONUS_BP / 100), "contested_legitimacy": int(NobleDynastySim.CONTESTED_LEGITIMACY_CEILING_BP / 100)})
 		_register_entry({
 			"id": "inst:law_%s" % lid,
 			"slug": "law_%s" % lid,
@@ -1781,19 +1667,19 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "law",
 			"title": llbl,
-			"subtitle": "Succession Law · Crown & Fief Jurisprudence",
+			"subtitle": ScreenWords.w("codex.entry.succession_law_crown_fief"),
 			"rollout": "W4",
 			"group": "law",
 			"dark": false,
 			"summary": lsum,
 			"field_notes": notes,
-			"fog_hint": "Constitutional realm law. Attend a royal coronation or inspect a noble charter to study its clauses.",
+			"fog_hint": ScreenWords.w("codex.entry.constitutional_realm_law_attend"),
 			"tags": ["institution", "law", "dynasty", "succession", lid],
-			"badge_primary": "Inheritance Law",
-			"badge_secondary": "Dynasty Charter",
+			"badge_primary": ScreenWords.w("codex.entry.inheritance_law"),
+			"badge_secondary": ScreenWords.w("codex.entry.dynasty_charter"),
 			"accent_hex": "#7f2424",
 			"meta": {
-				"category": "Inheritance Law",
+				"category": ScreenWords.w("codex.entry.inheritance_law"),
 				"law_id": lid,
 				"law_label": llbl,
 				"consecration_bonus_pct": NobleDynastySim.CONSECRATION_LEGITIMACY_BONUS_BP / 100,
@@ -1813,12 +1699,8 @@ func _index_institutions() -> void:
 		var toll := int(a.get("base_toll_cp", 0))
 		var pin_t := String(a.get("carto_pin_type", "quest"))
 		var apps: Array = a.get("approaches", []) as Array
-		var summary := "Wayfarer highway encounter along Chronicle trade corridors (threat %d%%, map pin: %s)." % [
-			threat_pct, _titleize_slug(pin_t),
-		]
-		var notes := "Threat Rating: %d%% · Clear Bounty: %s · Base Toll: %s · Cartography Pin: %s.\nResolution Approaches: %s." % [
-			threat_pct, VoiceWords.money(bounty), VoiceWords.money(toll), _titleize_slug(pin_t), ", ".join(apps),
-		]
+		var summary := ScreenWords.w("codex.entry.wayfarer_highway_encounter", {"threat_pct": threat_pct, "titleize_slug": _titleize_slug(pin_t)})
+		var notes := ScreenWords.w("codex.entry.threat_rating_clear_bounty_base", {"threat_pct": threat_pct, "money": VoiceWords.money(bounty), "money2": VoiceWords.money(toll), "titleize_slug": _titleize_slug(pin_t), "join": ", ".join(apps)})
 		_register_entry({
 			"id": "inst:road_%s" % aid,
 			"slug": "road_%s" % aid,
@@ -1826,19 +1708,19 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "road",
 			"title": albl,
-			"subtitle": "Road Encounter · Threat %d%% · %d Approaches" % [threat_pct, apps.size()],
+			"subtitle": ScreenWords.w("codex.entry.road_encounter_threat", {"threat_pct": threat_pct, "apps": apps.size()}),
 			"rollout": "W4",
 			"group": "road",
 			"dark": aid == "blood_moon_revenant",
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Highway encounter along inter-settlement corridors. Scout trade roads to chart regional encounter weights.",
+			"fog_hint": ScreenWords.w("codex.entry.highway_encounter_along_inter"),
 			"tags": ["institution", "road", "encounter", aid, pin_t],
-			"badge_primary": "Road Encounter",
-			"badge_secondary": "Threat %d%%" % threat_pct,
+			"badge_primary": ScreenWords.w("codex.entry.road_encounter"),
+			"badge_secondary": ScreenWords.w("codex.entry.threat", {"threat_pct": threat_pct}),
 			"accent_hex": "#7b3a2e" if threat_pct >= 45 else "#2f6b48",
 			"meta": {
-				"category": "Road Encounter Archetype",
+				"category": ScreenWords.w("codex.entry.road_encounter_archetype"),
 				"archetype_id": aid,
 				"threat_pct": threat_pct,
 				"clear_bounty_cp": bounty,
@@ -1859,15 +1741,8 @@ func _index_institutions() -> void:
 		var val_cp := int(b.get("base_value_cp", 600))
 		var traits: Dictionary = b.get("base_traits", {}) as Dictionary
 		var morphs: Array = b.get("morph_pool", []) as Array
-		var summary := "%s pedigree breed line valued at %s, bred for noble stables, hawking mews, and royal chases." % [
-			bcat, VoiceWords.money(val_cp),
-		]
-		var notes := "Breed Class: %s · Base Valuation: %s · Daily Fodder: %d units · Winter Ailment: %s.\nBaseline Genetics — Speed %d%% · Stamina %d%% · Courage %d%% · Temperament %d%%.\nCoat / Plumage Morphs: %s." % [
-			bcat, VoiceWords.money(val_cp), int(b.get("daily_fodder", 1)), _titleize_slug(String(b.get("winter_ailment", ""))),
-			int(traits.get("speed_bp", 7000)) / 100, int(traits.get("stamina_bp", 7000)) / 100,
-			int(traits.get("courage_bp", 7000)) / 100, int(traits.get("temperament_bp", 7000)) / 100,
-			", ".join(morphs),
-		]
+		var summary := ScreenWords.w("codex.entry.pedigree_breed_line_valued_at", {"bcat": bcat, "money": VoiceWords.money(val_cp)})
+		var notes := ScreenWords.w("codex.entry.breed_class_base_valuation", {"bcat": bcat, "money": VoiceWords.money(val_cp), "daily_fodder": int(b.get("daily_fodder", 1)), "winter_ailment": _titleize_slug(String(b.get("winter_ailment", ""))), "speed_bp": int(int(traits.get("speed_bp", 7000)) / 100), "stamina_bp": int(int(traits.get("stamina_bp", 7000)) / 100), "courage_bp": int(int(traits.get("courage_bp", 7000)) / 100), "temperament_bp": int(int(traits.get("temperament_bp", 7000)) / 100), "join": ", ".join(morphs)})
 		_register_entry({
 			"id": "inst:breed_%s" % sp,
 			"slug": "breed_%s" % sp,
@@ -1875,19 +1750,19 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "breed",
 			"title": blbl,
-			"subtitle": "Breed Line · %s · Base %s" % [bcat, VoiceWords.money(val_cp)],
+			"subtitle": ScreenWords.w("codex.entry.breed_line_base", {"bcat": bcat, "money": VoiceWords.money(val_cp)}),
 			"rollout": "W4",
 			"group": "breed",
 			"dark": false,
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Champion pedigree bloodline. Visit a royal stud estate, falconry mews, or hunting kennel to record its traits.",
+			"fog_hint": ScreenWords.w("codex.entry.champion_pedigree_bloodline"),
 			"tags": ["institution", "breed", "stables", sp, bcat.to_lower()],
-			"badge_primary": "Breed Line",
+			"badge_primary": ScreenWords.w("codex.entry.breed_line"),
 			"badge_secondary": bcat,
 			"accent_hex": "#8a6827",
 			"meta": {
-				"category": "Companion Breed Line",
+				"category": ScreenWords.w("codex.entry.companion_breed_line"),
 				"species": sp,
 				"breed_class": bcat,
 				"base_value_cp": val_cp,
@@ -1916,18 +1791,18 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "estate",
 			"title": tname,
-			"subtitle": "Manor Estate Tier · Deed %s · %d Rooms" % [VoiceWords.money(price), rooms],
+			"subtitle": ScreenWords.w("codex.entry.manor_estate_tier_deed_rooms", {"money": VoiceWords.money(price), "rooms": rooms}),
 			"rollout": "W4",
 			"group": "estate",
 			"dark": false,
-			"summary": "Freehold deed tier (%d rooms, %d tenant holdings) supporting hearths, retainers, and heirloom halls." % [rooms, tenants],
-			"field_notes": "Deed Valuation: %s · Room Slots: %d · Tenant Holdings: %d.\nSteward reduces upkeep waste by 20%%; Groom discounts caravan deliveries by 30%%." % [VoiceWords.money(price), rooms, tenants],
-			"fog_hint": "Landed freehold tier. Inspect a manor charter or speak with a bailiff to record its upkeep terms.",
+			"summary": ScreenWords.w("codex.entry.freehold_deed_tier_rooms_tenant", {"rooms": rooms, "tenants": tenants}),
+			"field_notes": ScreenWords.w("codex.entry.deed_valuation_room_slots", {"money": VoiceWords.money(price), "rooms": rooms, "tenants": tenants}),
+			"fog_hint": ScreenWords.w("codex.entry.landed_freehold_tier_inspect_a"),
 			"tags": ["institution", "estate", "manor", tid],
-			"badge_primary": "Estate Tier",
-			"badge_secondary": "Deed %s" % VoiceWords.money(price),
+			"badge_primary": ScreenWords.w("codex.entry.estate_tier"),
+			"badge_secondary": ScreenWords.w("codex.entry.deed", {"money": VoiceWords.money(price)}),
 			"accent_hex": "#7a5b32",
-			"meta": {"category": "Manor Estate Tier", "tier_id": tid, "deed_price_cp": price, "room_slot_cap": rooms, "tenant_holdings": tenants},
+			"meta": {"category": ScreenWords.w("codex.entry.manor_estate_tier"), "tier_id": tid, "deed_price_cp": price, "room_slot_cap": rooms, "tenant_holdings": tenants},
 		})
 
 	# 7I. 5 Canonical Printing Press & Library Literary Genres (LibraryPressSim.VALID_GENRES)
@@ -1947,18 +1822,18 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "press",
 			"title": glbl,
-			"subtitle": "Printed Treatise Genre · %s (%d to study)" % [sk, xp],
+			"subtitle": ScreenWords.w("codex.entry.printed_treatise_genre_to_study", {"sk": sk, "xp": xp}),
 			"rollout": "W4",
 			"group": "press",
 			"dark": gid == "satirical_pamphlet",
-			"summary": "Movable-type & scriptorium genre printed across Chronicle presses, advancing literacy and %s mastery." % sk,
-			"field_notes": "Skill Family: %s · Study: %d (a quarter more when bound as gold-leaf manuscript).\nBanned underground pamphlets command 3.0x black-market margins under watch raid risk." % [sk, xp],
-			"fog_hint": "Printed literary tradition. Visit a Chronicle library or printshop to catalogue its editions.",
+			"summary": ScreenWords.w("codex.entry.movable_type_scriptorium_genre", {"sk": sk}),
+			"field_notes": ScreenWords.w("codex.entry.skill_family_study_a_quarter", {"sk": sk, "xp": xp}),
+			"fog_hint": ScreenWords.w("codex.entry.printed_literary_tradition"),
 			"tags": ["institution", "press", "library", gid],
-			"badge_primary": "Press Genre",
-			"badge_secondary": "Study %d" % xp,
+			"badge_primary": ScreenWords.w("codex.entry.press_genre"),
+			"badge_secondary": ScreenWords.w("codex.entry.study", {"xp": xp}),
 			"accent_hex": "#3d586e",
-			"meta": {"category": "Literary Genre", "genre_id": gid, "skill_family": sk, "base_study_xp": xp},
+			"meta": {"category": ScreenWords.w("codex.entry.literary_genre"), "genre_id": gid, "skill_family": sk, "base_study_xp": xp},
 		})
 
 	# 7J. 4 Canonical Mercenary Company Unit Arms (MercenaryCompanySim.UNIT_ARM_ORDER)
@@ -1978,18 +1853,18 @@ func _index_institutions() -> void:
 			"chapter": CHAPTER_INSTITUTIONS,
 			"kind": "merc",
 			"title": ulbl,
-			"subtitle": "Free Company Arm · Wage %s a day · Power %d" % [VoiceWords.money(wage), pwr],
+			"subtitle": ScreenWords.w("codex.entry.free_company_arm_wage_a_day", {"money": VoiceWords.money(wage), "pwr": pwr}),
 			"rollout": "W4",
 			"group": "merc",
 			"dark": false,
-			"summary": "Chartered mercenary company arm mustered for Chronicle realm campaigns, sieges, and road escorts.",
-			"field_notes": "Daily Wage: %s a soldier · Combat Power: %d · Mutiny Floor: 25%% morale.\nUnpaid companies risk desertion, camp mutiny, or turncoat bribes from rival sovereigns." % [VoiceWords.money(wage), pwr],
-			"fog_hint": "Mercenary arm of the Free Companies. Inspect a war contract or muster camp to record its pay scale.",
+			"summary": ScreenWords.w("codex.entry.chartered_mercenary_company_arm"),
+			"field_notes": ScreenWords.w("codex.entry.daily_wage_a_soldier_combat", {"money": VoiceWords.money(wage), "pwr": pwr}),
+			"fog_hint": ScreenWords.w("codex.entry.mercenary_arm_of_the_free"),
 			"tags": ["institution", "merc", "mercenary", uid],
-			"badge_primary": "Free Company",
+			"badge_primary": ScreenWords.w("codex.entry.free_company"),
 			"badge_secondary": "%s a day" % VoiceWords.money(wage),
 			"accent_hex": "#6c3024",
-			"meta": {"category": "Mercenary Unit Arm", "arm_id": uid, "daily_wage_cp": wage, "combat_power": pwr},
+			"meta": {"category": ScreenWords.w("codex.entry.mercenary_unit_arm"), "arm_id": uid, "daily_wage_cp": wage, "combat_power": pwr},
 		})
 
 	_chapter_stats["institutions_total"] = guild_cnt + college_cnt + syndicate_cnt + ore_cnt + law_cnt + road_cnt + breed_cnt + estate_cnt + press_cnt + merc_cnt
@@ -2062,12 +1937,8 @@ func _register_pillar_dict_catalog(
 					if meta_out.size() < 10:
 						meta_out[rk] = rv
 		var sub_detail := spec_facts[0] if not spec_facts.is_empty() else sim_class
-		var summary := "%s canonical entry from %s (%s)." % [pillar_title, sim_class, sub_detail]
-		var notes := "%s — Live Pillar Registry (%s).\nSpecification: %s." % [
-			pillar_title,
-			sim_class,
-			(" · ".join(spec_facts) if not spec_facts.is_empty() else title),
-		]
+		var summary := ScreenWords.w("codex.entry.canonical_entry_from", {"pillar_title": pillar_title, "sim_class": sim_class, "sub_detail": sub_detail})
+		var notes := ScreenWords.w("codex.entry.live_pillar_registry", {"pillar_title": pillar_title, "sim_class": sim_class, "join": (" · ".join(spec_facts) if not spec_facts.is_empty() else title)})
 		var tags: Array[String] = [chapter_id, pillar_id, kind_id, _slugify(sim_class), _slugify(k), rollout_tag]
 		_register_entry({
 			"id": eid,
@@ -2082,7 +1953,7 @@ func _register_pillar_dict_catalog(
 			"dark": is_dark or bool(row.get("dark", false)) or bool(row.get("forbidden", false)),
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Living-world %s entry (%s). Inspect regional guild halls or Chronicle notices to log full craft & civic notes." % [pillar_title, sim_class],
+			"fog_hint": ScreenWords.w("codex.entry.living_world_entry_inspect", {"pillar_title": pillar_title, "sim_class": sim_class}),
 			"tags": tags,
 			"badge_primary": badge_primary,
 			"badge_secondary": pillar_title,
@@ -2142,10 +2013,8 @@ func _register_pillar_array_catalog(
 						if meta_out.size() < 10:
 							meta_out[rk] = rv
 		var sub_detail := spec_facts[0] if not spec_facts.is_empty() else sim_class
-		var summary := "%s canonical entry registered live in %s (%s)." % [pillar_title, sim_class, sub_detail]
-		var notes := "%s — Live Pillar Registry (%s).\nSpecification: %s." % [
-			pillar_title, sim_class, (" · ".join(spec_facts) if not spec_facts.is_empty() else title),
-		]
+		var summary := ScreenWords.w("codex.entry.canonical_entry_registered_live", {"pillar_title": pillar_title, "sim_class": sim_class, "sub_detail": sub_detail})
+		var notes := ScreenWords.w("codex.entry.live_pillar_registry", {"pillar_title": pillar_title, "sim_class": sim_class, "join": (" · ".join(spec_facts) if not spec_facts.is_empty() else title)})
 		_register_entry({
 			"id": eid,
 			"slug": slug,
@@ -2159,7 +2028,7 @@ func _register_pillar_array_catalog(
 			"dark": is_dark,
 			"summary": summary,
 			"field_notes": notes,
-			"fog_hint": "Living-world %s tradition (%s). Visit the local workshop or waystone to unlock full notes." % [pillar_title, sim_class],
+			"fog_hint": ScreenWords.w("codex.entry.living_world_tradition_visit", {"pillar_title": pillar_title, "sim_class": sim_class}),
 			"tags": [chapter_id, pillar_id, kind_id, _slugify(sim_class), _slugify(k), "W5"],
 			"badge_primary": badge_primary,
 			"badge_secondary": pillar_title,
@@ -2202,15 +2071,15 @@ func _register_curated_wave_entries(chapter_id: String, specs: Array[Dictionary]
 			"chapter": chapter_id,
 			"kind": String(spec.get("kind", "realm_landmark")),
 			"title": title,
-			"subtitle": String(spec.get("subtitle", "Living Realm Landmark")),
+			"subtitle": String(spec.get("subtitle", ScreenWords.w("codex.entry.living_realm_landmark"))),
 			"rollout": rollout,
 			"group": String(spec.get("group", "playable_realms")),
 			"dark": bool(spec.get("dark", false)),
 			"summary": String(spec.get("summary", title)),
 			"field_notes": String(spec.get("field_notes", String(spec.get("summary", title)))),
-			"fog_hint": String(spec.get("fog_hint", "Visit this landmark in the playable realms to record full Chronicle notes.")),
+			"fog_hint": String(spec.get("fog_hint", ScreenWords.w("codex.entry.visit_this_landmark_in_the"))),
 			"tags": tags,
-			"badge_primary": String(spec.get("badge_primary", "Realm Landmark")),
+			"badge_primary": String(spec.get("badge_primary", ScreenWords.w("codex.entry.realm_landmark"))),
 			"badge_secondary": String(spec.get("badge_secondary", rollout)),
 			"accent_hex": String(spec.get("accent_hex", "#8c4a27")),
 			"meta": (spec.get("meta", {}) as Dictionary).duplicate(true),
@@ -2226,111 +2095,111 @@ func _index_craftworks_and_arts() -> void:
 	var total := 0
 	var c := CHAPTER_CRAFTWORKS
 
-	var n_hor := _register_pillar_dict_catalog(c, "horology_train", "horology", "Horology & Bells", "HorologyBellSim", "horology", "Clockwork", "#8c6227", HorologyBellSim.TRAIN_SPECS, HorologyBellSim.TRAIN_ORDER)
-	n_hor += _register_pillar_dict_catalog(c, "horology_inst", "horology", "Horology & Bells", "HorologyBellSim", "horology", "Timepiece", "#8c6227", HorologyBellSim.INSTRUMENT_SPECS)
+	var n_hor := _register_pillar_dict_catalog(c, "horology_train", "horology", ScreenWords.w("codex.entry.horology_bells"), "HorologyBellSim", "horology", ScreenWords.w("codex.entry.clockwork"), "#8c6227", HorologyBellSim.TRAIN_SPECS, HorologyBellSim.TRAIN_ORDER)
+	n_hor += _register_pillar_dict_catalog(c, "horology_inst", "horology", ScreenWords.w("codex.entry.horology_bells"), "HorologyBellSim", "horology", ScreenWords.w("codex.entry.timepiece"), "#8c6227", HorologyBellSim.INSTRUMENT_SPECS)
 	by_kind["horology"] = n_hor
 	total += n_hor
 
-	var n_arm := _register_pillar_dict_catalog(c, "armoury_tier", "armoury", "Royal Armoury", "RoyalArmourySim", "armoury", "Armour", "#5a6470", RoyalArmourySim.ARMOUR_TIER_SPECS, RoyalArmourySim.ARMOUR_TIER_ORDER)
-	n_arm += _register_pillar_dict_catalog(c, "armoury_billet", "armoury", "Royal Armoury", "RoyalArmourySim", "armoury", "Steel Billet", "#5a6470", RoyalArmourySim.BILLET_SPECS)
+	var n_arm := _register_pillar_dict_catalog(c, "armoury_tier", "armoury", ScreenWords.w("codex.entry.royal_armoury"), "RoyalArmourySim", "armoury", ScreenWords.w("codex.entry.armour"), "#5a6470", RoyalArmourySim.ARMOUR_TIER_SPECS, RoyalArmourySim.ARMOUR_TIER_ORDER)
+	n_arm += _register_pillar_dict_catalog(c, "armoury_billet", "armoury", ScreenWords.w("codex.entry.royal_armoury"), "RoyalArmourySim", "armoury", ScreenWords.w("codex.entry.steel_billet"), "#5a6470", RoyalArmourySim.BILLET_SPECS)
 	by_kind["armoury"] = n_arm
 	total += n_arm
 
-	var n_cer := _register_pillar_dict_catalog(c, "ceramics_clay", "ceramics", "Ceramics & Majolica", "CeramicsMajolicaSim", "ceramics", "Clay Body", "#a35432", CeramicsMajolicaSim.CLAY_SPECS, CeramicsMajolicaSim.CLAY_ORDER)
-	n_cer += _register_pillar_dict_catalog(c, "ceramics_glaze", "ceramics", "Ceramics & Majolica", "CeramicsMajolicaSim", "ceramics", "Tin Glaze", "#a35432", CeramicsMajolicaSim.GLAZE_CATALOG, CeramicsMajolicaSim.GLAZE_ORDER)
+	var n_cer := _register_pillar_dict_catalog(c, "ceramics_clay", "ceramics", ScreenWords.w("codex.entry.ceramics_majolica"), "CeramicsMajolicaSim", "ceramics", ScreenWords.w("codex.entry.clay_body"), "#a35432", CeramicsMajolicaSim.CLAY_SPECS, CeramicsMajolicaSim.CLAY_ORDER)
+	n_cer += _register_pillar_dict_catalog(c, "ceramics_glaze", "ceramics", ScreenWords.w("codex.entry.ceramics_majolica"), "CeramicsMajolicaSim", "ceramics", ScreenWords.w("codex.entry.tin_glaze"), "#a35432", CeramicsMajolicaSim.GLAZE_CATALOG, CeramicsMajolicaSim.GLAZE_ORDER)
 	by_kind["ceramics"] = n_cer
 	total += n_cer
 
-	var n_pap := _register_pillar_dict_catalog(c, "papermill_ink", "papermills", "Papermills & Vellum", "PapermillVellumSim", "scriptorium", "Archival Ink", "#6e5638", PapermillVellumSim.INK_SPECS)
-	n_pap += _register_pillar_array_catalog(c, "papermill_prod", "papermills", "Papermills & Vellum", "PapermillVellumSim", "scriptorium", "Folio Stock", "#6e5638", PapermillVellumSim.VALID_PRODUCT_KINDS)
+	var n_pap := _register_pillar_dict_catalog(c, "papermill_ink", "papermills", ScreenWords.w("codex.entry.papermills_vellum"), "PapermillVellumSim", "scriptorium", ScreenWords.w("codex.entry.archival_ink"), "#6e5638", PapermillVellumSim.INK_SPECS)
+	n_pap += _register_pillar_array_catalog(c, "papermill_prod", "papermills", ScreenWords.w("codex.entry.papermills_vellum"), "PapermillVellumSim", "scriptorium", ScreenWords.w("codex.entry.folio_stock"), "#6e5638", PapermillVellumSim.VALID_PRODUCT_KINDS)
 	by_kind["scriptorium"] = n_pap
 	total += n_pap
 
-	var n_lut := _register_pillar_dict_catalog(c, "luthier_inst", "luthiers", "Luthiers & Pipe Organs", "LuthierOrganSim", "music_craft", "Instrument", "#8b4e2b", LuthierOrganSim.INSTRUMENT_SPECS, LuthierOrganSim.INSTRUMENT_ORDER)
-	n_lut += _register_pillar_dict_catalog(c, "luthier_wood", "luthiers", "Luthiers & Pipe Organs", "LuthierOrganSim", "music_craft", "Tonewood", "#8b4e2b", LuthierOrganSim.WOOD_SPECS, LuthierOrganSim.WOOD_ORDER)
+	var n_lut := _register_pillar_dict_catalog(c, "luthier_inst", "luthiers", ScreenWords.w("codex.entry.luthiers_pipe_organs"), "LuthierOrganSim", "music_craft", ScreenWords.w("codex.entry.instrument"), "#8b4e2b", LuthierOrganSim.INSTRUMENT_SPECS, LuthierOrganSim.INSTRUMENT_ORDER)
+	n_lut += _register_pillar_dict_catalog(c, "luthier_wood", "luthiers", ScreenWords.w("codex.entry.luthiers_pipe_organs"), "LuthierOrganSim", "music_craft", ScreenWords.w("codex.entry.tonewood"), "#8b4e2b", LuthierOrganSim.WOOD_SPECS, LuthierOrganSim.WOOD_ORDER)
 	by_kind["music_craft"] = n_lut
 	total += n_lut
 
-	var n_opt := _register_pillar_dict_catalog(c, "optics_inst", "optics", "Optics & Lighthouses", "OpticsLensSim", "optics", "Optics", "#376582", OpticsLensSim.INSTRUMENT_SPECS, OpticsLensSim.INSTRUMENT_ORDER)
-	n_opt += _register_pillar_dict_catalog(c, "optics_glass", "optics", "Optics & Lighthouses", "OpticsLensSim", "optics", "Crown Glass", "#376582", OpticsLensSim.GLASS_SPECS, OpticsLensSim.GLASS_ORDER)
+	var n_opt := _register_pillar_dict_catalog(c, "optics_inst", "optics", ScreenWords.w("codex.entry.optics_lighthouses"), "OpticsLensSim", "optics", ScreenWords.w("codex.entry.optics"), "#376582", OpticsLensSim.INSTRUMENT_SPECS, OpticsLensSim.INSTRUMENT_ORDER)
+	n_opt += _register_pillar_dict_catalog(c, "optics_glass", "optics", ScreenWords.w("codex.entry.optics_lighthouses"), "OpticsLensSim", "optics", ScreenWords.w("codex.entry.crown_glass"), "#376582", OpticsLensSim.GLASS_SPECS, OpticsLensSim.GLASS_ORDER)
 	by_kind["optics"] = n_opt
 	total += n_opt
 
-	var n_tan := _register_pillar_dict_catalog(c, "tannery_hide", "tannery", "Tannery & Saddlery", "TannerySaddlerySim", "leathercraft", "Hide", "#754829", TannerySaddlerySim.HIDE_SPECS)
-	n_tan += _register_pillar_dict_catalog(c, "tannery_arm", "tannery", "Tannery & Saddlery", "TannerySaddlerySim", "leathercraft", "Leatherwork", "#754829", TannerySaddlerySim.ARMOUR_FORM_SPECS)
+	var n_tan := _register_pillar_dict_catalog(c, "tannery_hide", "tannery", ScreenWords.w("codex.entry.tannery_saddlery"), "TannerySaddlerySim", "leathercraft", ScreenWords.w("codex.entry.hide"), "#754829", TannerySaddlerySim.HIDE_SPECS)
+	n_tan += _register_pillar_dict_catalog(c, "tannery_arm", "tannery", ScreenWords.w("codex.entry.tannery_saddlery"), "TannerySaddlerySim", "leathercraft", ScreenWords.w("codex.entry.leatherwork"), "#754829", TannerySaddlerySim.ARMOUR_FORM_SPECS)
 	by_kind["leathercraft"] = n_tan
 	total += n_tan
 
-	var n_whl := _register_pillar_dict_catalog(c, "wheel_cls", "wheelwrights", "Wheelwrights & Coaches", "WheelwrightCarriageSim", "coachcraft", "Wheel", "#7a5b32", WheelwrightCarriageSim.WHEEL_CLASS_SPECS, WheelwrightCarriageSim.WHEEL_CLASS_ORDER)
-	n_whl += _register_pillar_dict_catalog(c, "carriage_cls", "wheelwrights", "Wheelwrights & Coaches", "WheelwrightCarriageSim", "coachcraft", "Coach", "#7a5b32", WheelwrightCarriageSim.CARRIAGE_CLASS_SPECS, WheelwrightCarriageSim.CARRIAGE_CLASS_ORDER)
+	var n_whl := _register_pillar_dict_catalog(c, "wheel_cls", "wheelwrights", ScreenWords.w("codex.entry.wheelwrights_coaches"), "WheelwrightCarriageSim", "coachcraft", ScreenWords.w("codex.entry.wheel"), "#7a5b32", WheelwrightCarriageSim.WHEEL_CLASS_SPECS, WheelwrightCarriageSim.WHEEL_CLASS_ORDER)
+	n_whl += _register_pillar_dict_catalog(c, "carriage_cls", "wheelwrights", ScreenWords.w("codex.entry.wheelwrights_coaches"), "WheelwrightCarriageSim", "coachcraft", ScreenWords.w("codex.entry.coach"), "#7a5b32", WheelwrightCarriageSim.CARRIAGE_CLASS_SPECS, WheelwrightCarriageSim.CARRIAGE_CLASS_ORDER)
 	by_kind["coachcraft"] = n_whl
 	total += n_whl
 
-	var n_ch := _register_pillar_dict_catalog(c, "chandler_bot", "chandlers", "Wax Chandlers & Perfumery", "ChandlersPerfumerySim", "perfumery", "Botanical", "#945a78", ChandlersPerfumerySim.BOTANICAL_SPECS, ChandlersPerfumerySim.BOTANICAL_ORDER)
+	var n_ch := _register_pillar_dict_catalog(c, "chandler_bot", "chandlers", ScreenWords.w("codex.entry.wax_chandlers_perfumery"), "ChandlersPerfumerySim", "perfumery", ScreenWords.w("codex.entry.botanical"), "#945a78", ChandlersPerfumerySim.BOTANICAL_SPECS, ChandlersPerfumerySim.BOTANICAL_ORDER)
 	by_kind["perfumery"] = n_ch
 	total += n_ch
 
-	var n_gld := _register_pillar_dict_catalog(c, "goldsmith_alloy", "goldsmiths", "Goldsmiths & Lapidaries", "GoldsmithLapidarySim", "goldsmith", "Precious Alloy", "#a37b24", GoldsmithLapidarySim.ALLOY_SPECS, GoldsmithLapidarySim.ALLOY_ORDER)
-	n_gld += _register_pillar_dict_catalog(c, "goldsmith_gem", "goldsmiths", "Goldsmiths & Lapidaries", "GoldsmithLapidarySim", "goldsmith", "Gemstone", "#a37b24", GoldsmithLapidarySim.GEM_SPECS, GoldsmithLapidarySim.GEM_ORDER)
+	var n_gld := _register_pillar_dict_catalog(c, "goldsmith_alloy", "goldsmiths", ScreenWords.w("codex.entry.goldsmiths_lapidaries"), "GoldsmithLapidarySim", "goldsmith", ScreenWords.w("codex.entry.precious_alloy"), "#a37b24", GoldsmithLapidarySim.ALLOY_SPECS, GoldsmithLapidarySim.ALLOY_ORDER)
+	n_gld += _register_pillar_dict_catalog(c, "goldsmith_gem", "goldsmiths", ScreenWords.w("codex.entry.goldsmiths_lapidaries"), "GoldsmithLapidarySim", "goldsmith", ScreenWords.w("codex.entry.gemstone"), "#a37b24", GoldsmithLapidarySim.GEM_SPECS, GoldsmithLapidarySim.GEM_ORDER)
 	by_kind["goldsmith"] = n_gld
 	total += n_gld
 
-	var n_scu := _register_pillar_dict_catalog(c, "sculptor_marble", "sculptors", "Marble Sculptors & Bronze", "SculptorFoundrySim", "fine_arts", "Statuary Marble", "#6f6860", SculptorFoundrySim.MARBLE_SPECS, SculptorFoundrySim.MARBLE_VARIETIES)
-	n_scu += _register_pillar_dict_catalog(c, "sculptor_statue", "sculptors", "Marble Sculptors & Bronze", "SculptorFoundrySim", "fine_arts", "Monument", "#6f6860", SculptorFoundrySim.STATUE_SPECS)
-	n_scu += _register_pillar_dict_catalog(c, "fresco_pigment", "frescoes", "Buon Fresco & Pigments", "BuonFrescoSim", "fine_arts", "Fresco Pigment", "#345c8a", BuonFrescoSim.PIGMENT_SPECS, BuonFrescoSim.PIGMENT_ORDER)
-	n_scu += _register_pillar_dict_catalog(c, "glassworks_col", "forestry", "Forestry & Glassworks", "ForestryGlassworksSim", "fine_arts", "Stained Glass", "#8c3535", ForestryGlassworksSim.GLASS_COLOR_SPECS, ForestryGlassworksSim.GLASS_COLOR_ORDER)
+	var n_scu := _register_pillar_dict_catalog(c, "sculptor_marble", "sculptors", ScreenWords.w("codex.entry.marble_sculptors_bronze"), "SculptorFoundrySim", "fine_arts", ScreenWords.w("codex.entry.statuary_marble"), "#6f6860", SculptorFoundrySim.MARBLE_SPECS, SculptorFoundrySim.MARBLE_VARIETIES)
+	n_scu += _register_pillar_dict_catalog(c, "sculptor_statue", "sculptors", ScreenWords.w("codex.entry.marble_sculptors_bronze"), "SculptorFoundrySim", "fine_arts", ScreenWords.w("codex.entry.monument"), "#6f6860", SculptorFoundrySim.STATUE_SPECS)
+	n_scu += _register_pillar_dict_catalog(c, "fresco_pigment", "frescoes", ScreenWords.w("codex.entry.buon_fresco_pigments"), "BuonFrescoSim", "fine_arts", ScreenWords.w("codex.entry.fresco_pigment"), "#345c8a", BuonFrescoSim.PIGMENT_SPECS, BuonFrescoSim.PIGMENT_ORDER)
+	n_scu += _register_pillar_dict_catalog(c, "glassworks_col", "forestry", ScreenWords.w("codex.entry.forestry_glassworks"), "ForestryGlassworksSim", "fine_arts", ScreenWords.w("codex.entry.stained_glass"), "#8c3535", ForestryGlassworksSim.GLASS_COLOR_SPECS, ForestryGlassworksSim.GLASS_COLOR_ORDER)
 	by_kind["fine_arts"] = n_scu
 	total += n_scu
 
-	var n_tex := _register_pillar_dict_catalog(c, "textile_dye", "textiles", "Textiles & Sericulture", "TextileSumptuarySim", "textiles", "Guild Dye", "#753864", TextileSumptuarySim.DYE_CATALOG, TextileSumptuarySim.DYE_ORDER)
-	n_tex += _register_pillar_dict_catalog(c, "textile_attire", "textiles", "Textiles & Sericulture", "TextileSumptuarySim", "textiles", "Sumptuary Robe", "#753864", TextileSumptuarySim.ATTIRE_CATALOG)
+	var n_tex := _register_pillar_dict_catalog(c, "textile_dye", "textiles", ScreenWords.w("codex.entry.textiles_sericulture"), "TextileSumptuarySim", "textiles", ScreenWords.w("codex.entry.guild_dye"), "#753864", TextileSumptuarySim.DYE_CATALOG, TextileSumptuarySim.DYE_ORDER)
+	n_tex += _register_pillar_dict_catalog(c, "textile_attire", "textiles", ScreenWords.w("codex.entry.textiles_sericulture"), "TextileSumptuarySim", "textiles", "Sumptuary Robe", "#753864", TextileSumptuarySim.ATTIRE_CATALOG)
 	by_kind["textiles"] = n_tex
 	total += n_tex
 
 	# Wave 6 Interactive Mechanics: Wardlocks & Dungeon Traps (LockpickTrapStealthSim)
-	var n_heist := _register_pillar_dict_catalog(c, "heist_lock", "stealth_heists", "Lockpicking & Wardlocks", "LockpickTrapStealthSim", "lockcraft", "Wardlock Tier", "#5c506b", LockpickTrapStealthSim.LOCK_TIERS, LockpickTrapStealthSim.LOCK_TIER_ORDER, false, "W6")
-	n_heist += _register_pillar_dict_catalog(c, "heist_trap", "stealth_heists", "Dungeon & Manor Traps", "LockpickTrapStealthSim", "lockcraft", "Trap Mechanism", "#7a3636", LockpickTrapStealthSim.TRAP_SPECS, LockpickTrapStealthSim.TRAP_TYPE_ORDER, true, "W6")
+	var n_heist := _register_pillar_dict_catalog(c, "heist_lock", "stealth_heists", ScreenWords.w("codex.entry.lockpicking_wardlocks"), "LockpickTrapStealthSim", "lockcraft", "Wardlock Tier", "#5c506b", LockpickTrapStealthSim.LOCK_TIERS, LockpickTrapStealthSim.LOCK_TIER_ORDER, false, "W6")
+	n_heist += _register_pillar_dict_catalog(c, "heist_trap", "stealth_heists", ScreenWords.w("codex.entry.dungeon_manor_traps"), "LockpickTrapStealthSim", "lockcraft", "Trap Mechanism", "#7a3636", LockpickTrapStealthSim.TRAP_SPECS, LockpickTrapStealthSim.TRAP_TYPE_ORDER, true, "W6")
 	by_kind["stealth_heists"] = n_heist
 	total += n_heist
 
 	# Wave 6 Interactive Mechanics: 5 Reliquary Dungeon Mechanisms (DungeonPuzzleEngine)
 	var puzzle_mech_specs := {
 		"rune_dial_obelisk": {
-			"label": "Rotating Rune Dial Obelisk",
+			"label": ScreenWords.w("codex.entry.rotating_rune_dial_obelisk"),
 			"rings": DungeonPuzzleEngine.RING_NAMES.size(),
 			"symbols": DungeonPuzzleEngine.RUNE_SYMBOLS.size(),
-			"accessibility": "G-33 Geometric Reliefs",
-			"vault": "Sunken Reliquary",
+			"accessibility": ScreenWords.w("codex.entry.g_33_geometric_reliefs"),
+			"vault": ScreenWords.w("codex.entry.sunken_reliquary"),
 		},
 		"counterweight_portcullis": {
-			"label": "Counterweight Portcullis",
+			"label": ScreenWords.w("codex.entry.counterweight_portcullis"),
 			"target_kg": DungeonPuzzleEngine.PORTCULLIS_TARGET_MILLI_KG / 1000,
 			"plates": DungeonPuzzleEngine.PLATE_IDS.size(),
 			"ballast_kinds": DungeonPuzzleEngine.CRATE_MASS_SPECS_MILLI_KG.size(),
-			"vault": "Sunken Reliquary",
+			"vault": ScreenWords.w("codex.entry.sunken_reliquary"),
 		},
 		"floodgate_sluice_cistern": {
-			"label": "Floodgate Sluice Cistern",
+			"label": ScreenWords.w("codex.entry.floodgate_sluice_cistern"),
 			"cisterns": DungeonPuzzleEngine.CISTERN_IDS.size(),
 			"valves": DungeonPuzzleEngine.VALVE_SPECS.size(),
 			"raft_min_mm": DungeonPuzzleEngine.RAFT_LEDGE_MIN_MM,
 			"quench_mm": DungeonPuzzleEngine.FIRE_QUENCH_MIN_MM,
 		},
 		"brazier_mirror_relay": {
-			"label": "Brazier-Mirror Ray Relay",
+			"label": ScreenWords.w("codex.entry.brazier_mirror_ray_relay"),
 			"mirrors": DungeonPuzzleEngine.MIRROR_LAYOUT.size(),
 			"grid": "%dx%d" % [DungeonPuzzleEngine.MIRROR_GRID_W, DungeonPuzzleEngine.MIRROR_GRID_H],
 			"step_deg": 45,
-			"target": "Sealed Wax Clasp",
+			"target": ScreenWords.w("codex.entry.sealed_wax_clasp"),
 		},
 		"acoustic_bell_flagstones": {
-			"label": "Acoustic Bell Flagstones",
+			"label": ScreenWords.w("codex.entry.acoustic_bell_flagstones"),
 			"flagstones": DungeonPuzzleEngine.FLAGSTONE_IDS.size(),
-			"accessibility": "G-33 Visual Pulse Glyphs",
-			"vault": "Sunken Reliquary",
+			"accessibility": ScreenWords.w("codex.entry.g_33_visual_pulse_glyphs"),
+			"vault": ScreenWords.w("codex.entry.sunken_reliquary"),
 		},
 	}
-	var n_puz := _register_pillar_dict_catalog(c, "puzzle_mech", "dungeon_puzzles", "Reliquary Dungeon Mechanisms", "DungeonPuzzleEngine", "dungeon_puzzles", "Dungeon Mechanism", "#6c5b3b", puzzle_mech_specs, DungeonPuzzleEngine.MECHANISM_IDS, true, "W6")
+	var n_puz := _register_pillar_dict_catalog(c, "puzzle_mech", "dungeon_puzzles", ScreenWords.w("codex.entry.reliquary_dungeon_mechanisms"), "DungeonPuzzleEngine", "dungeon_puzzles", "Dungeon Mechanism", "#6c5b3b", puzzle_mech_specs, DungeonPuzzleEngine.MECHANISM_IDS, true, "W6")
 	by_kind["dungeon_puzzles"] = n_puz
 	total += n_puz
 
@@ -2341,25 +2210,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w7_guild_strongbox",
 			"aliases": ["guild_strongbox", "guild_practice_strongbox", "tripwire_frame"],
 			"kind": "lockcraft",
-			"title": "Guild Practice Strongbox & Tripwire Frame",
-			"subtitle": "The Living Valley · 5-Pin Wardlock & Rigged Crossbow Bench",
+			"title": ScreenWords.w("codex.entry.guild_practice_strongbox"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_5_pin"),
 			"rollout": "W7",
 			"group": "valley_stations",
 			"dark": false,
-			"summary": "Iron-bound locksmith's practice chest and sprung crossbow frame on the Village Green for shear-line tension drills and trap salvage.",
-			"field_notes": "Mounted along the Living Valley Village Green perimeter by the Master Locksmiths' Ward.\nPractise setting 5-pin Treasury Wardlock shear lines, probe false-set spool counter-rotation without snapping picks, and disarm rigged tripwire crossbows for salvaged Bowstring Coils.\nBacked live by LockpickTrapStealthSim with strict per-slot progress isolation.",
-			"fog_hint": "Seek the iron-strapped guild strongbox beside the Village Green perimeter to study 5-pin wardlocks.",
+			"summary": ScreenWords.w("codex.entry.iron_bound_locksmiths_practice"),
+			"field_notes": ScreenWords.w("codex.entry.mounted_along_the_living_valley"),
+			"fog_hint": ScreenWords.w("codex.entry.seek_the_iron_strapped_guild"),
 			"tags": ["valley", "living_valley", "guild_strongbox", "wardlock", "lockpicking", "tripwire", "station"],
-			"badge_primary": "Valley Station",
-			"badge_secondary": "Lockcraft",
+			"badge_primary": ScreenWords.w("codex.entry.valley_station"),
+			"badge_secondary": ScreenWords.w("codex.entry.lockcraft"),
 			"accent_hex": "#5c506b",
 			"meta": {
 				"pillar_id": "stealth_heists",
-				"pillar_title": "Living Valley RPG Stations",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_rpg_stations"),
 				"sim_class": "ValleyActivityStations",
-				"realm": "The Living Valley",
-				"controls": "Press [@interact] near Village Green bench",
-				"milestone": "Wave 7",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"controls": ScreenWords.w("codex.entry.press_near_village_green_bench"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -2367,25 +2236,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w7_hamlet_smithy_hearth",
 			"aliases": ["smithy_anvil", "hamlet_smithy_anvil", "whetstone_bench", "wayfarer_hearth", "courtyard_brazier_hearth"],
 			"kind": "armoury",
-			"title": "%s Smithy Anvil & Wayfarer Hearth" % _HN,
-			"subtitle": "%s · Whetstone Blade Care & Courtyard Brazier Hitching Post" % _HT,
+			"title": ScreenWords.w("codex.entry.smithy_anvil_wayfarer_hearth", {"hn": _HN}),
+			"subtitle": ScreenWords.w("codex.entry.whetstone_blade_care_courtyard", {"ht": _HT}),
 			"rollout": "W7",
 			"group": "hamlet_stations",
 			"dark": false,
-			"summary": "%s's twin village-square care benches: the ringing Smithy Anvil & Whetstone Bench paired with the Courtyard Brazier Hearth & Hitching Post." % _HN,
-			"field_notes": "At the Smithy Anvil & Whetstone Bench, travellers hone notched swords, rivet-patch dented mail, and dress hunting bowstrings with warm beeswax over the anvil's ringing horn.\nSteps away stands the Courtyard Brazier Hearth & Hitching Post, where wayfarers ladle trail stew over oak coals, groom weary mounts, and draw sweet trough water before crossing the upland ridge.",
-			"fog_hint": "Follow the hammer-ring and woodsmoke on %s's square to locate the smithy anvil and wayfarer hearth." % _HT,
+			"summary": ScreenWords.w("codex.entry.s_twin_village_square_care", {"hn": _HN}),
+			"field_notes": ScreenWords.w("codex.entry.at_the_smithy_anvil_whetstone"),
+			"fog_hint": ScreenWords.w("codex.entry.follow_the_hammer_ring_and", {"ht": _HT}),
 			"tags": ["hamlet", "belorgard", "smithy", "anvil", "whetstone", "wayfarer_hearth", "brazier", "hitching_post"],
-			"badge_primary": "Hamlet Craft",
+			"badge_primary": ScreenWords.w("codex.entry.hamlet_craft"),
 			"badge_secondary": "%s" % _HN,
 			"accent_hex": "#8c4a27",
 			"meta": {
 				"pillar_id": "hamlet_stations",
-				"pillar_title": "%s Village Stations" % _HN,
+				"pillar_title": ScreenWords.w("codex.entry.village_stations", {"hn": _HN}),
 				"sim_class": "HamletActivityStations",
 				"realm": "%s" % _HT,
-				"controls": "Press [@interact] at Anvil or Hearth",
-				"milestone": "Wave 7",
+				"controls": ScreenWords.w("codex.entry.press_at_anvil_or_hearth"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -2393,25 +2262,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w8_knucklebones_table",
 			"aliases": ["knucklebones", "knucklebones_table", "hazard_dice", "tavern_dice"],
 			"kind": "fine_arts",
-			"title": "Tavern Knucklebones & Hazard Dice Table",
-			"subtitle": "The Sunken Flagon Inn · 2d6 Bone Dice, Brass Cup & Silver Wagers",
+			"title": ScreenWords.w("codex.entry.tavern_knucklebones_hazard_dice"),
+			"subtitle": ScreenWords.w("codex.entry.the_sunken_flagon_inn_2d6_bone"),
 			"rollout": "W8",
 			"group": "inn_activities",
 			"dark": false,
-			"summary": "A heavy oak table in the Sunken Flagon where patrons stake %s, %s or %s on two bone dice, and may double the pot before they stand." % [VoiceWords.money(5), VoiceWords.money(10), VoiceWords.money(20)],
-			"field_notes": "Lit by guttering tallow beside the taproom pillars, the Knucklebones Table invites travellers to set a stake, shake the brass dice cup, double the pot up to twice a hand at the risk of a bust on two or three, or stand against the house.",
-			"fog_hint": "Listen for the rattle of carved sheep-knuckle dice in the south taproom of The Sunken Flagon Inn.",
+			"summary": ScreenWords.w("codex.entry.a_heavy_oak_table_in_the_sunken", {"money": VoiceWords.money(5), "money2": VoiceWords.money(10), "money3": VoiceWords.money(20)}),
+			"field_notes": ScreenWords.w("codex.entry.lit_by_guttering_tallow_beside"),
+			"fog_hint": ScreenWords.w("codex.entry.listen_for_the_rattle_of_carved"),
 			"tags": ["inn", "sunken_flagon", "knucklebones", "hazard", "dice", "tavern", "wager"],
-			"badge_primary": "Tavern Game",
-			"badge_secondary": "Sunken Flagon",
+			"badge_primary": ScreenWords.w("codex.entry.tavern_game"),
+			"badge_secondary": ScreenWords.w("codex.entry.sunken_flagon"),
 			"accent_hex": "#8a5a18",
 			"meta": {
 				"pillar_id": "inn_activities",
-				"pillar_title": "Sunken Flagon Hearthside Arts",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_flagon_hearthside_arts"),
 				"sim_class": "InnHearthActivities",
-				"realm": "The Sunken Flagon Inn",
-				"stakes": "%s, %s or %s (two dice)" % [VoiceWords.money(5), VoiceWords.money(10), VoiceWords.money(20)],
-				"milestone": "Wave 8C",
+				"realm": ScreenWords.w("codex.entry.the_sunken_flagon_inn"),
+				"stakes": ScreenWords.w("codex.entry.or_two_dice", {"money": VoiceWords.money(5), "money2": VoiceWords.money(10), "money3": VoiceWords.money(20)}),
+				"milestone": ScreenWords.w("codex.entry.wave_8c"),
 			},
 		},
 		{
@@ -2419,25 +2288,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w10_hearth_skald_harp",
 			"aliases": ["hearth_skald_harp", "skald_harp", "flagon_harp", "hearth_skald"],
 			"kind": "music_craft",
-			"title": "Hearth Skald's Harp",
-			"subtitle": "The Sunken Flagon Inn · Fireside Frame-Harp & Chronicle Ballads",
+			"title": ScreenWords.w("codex.entry.hearth_skalds_harp"),
+			"subtitle": ScreenWords.w("codex.entry.the_sunken_flagon_inn_fireside"),
 			"rollout": "W10",
 			"group": "inn_activities",
 			"dark": false,
-			"summary": "Carved ashwood frame-harp strung with twisted gut beside the Flagon fireplace, played to lift tavern morale with regional laments and Chronicle deeds.",
-			"field_notes": "Rested on an inlaid walnut stool near Marta's chimney-breast, the Hearth Skald's Harp resonates across the timber rafters of The Sunken Flagon.\nTravellers may pluck seasonal airs, commission verses celebrating recent Chronicle battles and fires, or trade melodies with visiting skalds to brighten the taproom hearth.",
-			"fog_hint": "Look beside the warm chimney bench of The Sunken Flagon for a gut-strung skaldic frame-harp.",
+			"summary": ScreenWords.w("codex.entry.carved_ashwood_frame_harp"),
+			"field_notes": ScreenWords.w("codex.entry.rested_on_an_inlaid_walnut"),
+			"fog_hint": ScreenWords.w("codex.entry.look_beside_the_warm_chimney"),
 			"tags": ["inn", "sunken_flagon", "skald", "harp", "ballad", "music", "hearthside"],
-			"badge_primary": "Hearth Music",
-			"badge_secondary": "Sunken Flagon",
+			"badge_primary": ScreenWords.w("codex.entry.hearth_music"),
+			"badge_secondary": ScreenWords.w("codex.entry.sunken_flagon"),
 			"accent_hex": "#8b4e2b",
 			"meta": {
 				"pillar_id": "inn_hearthside_w10",
-				"pillar_title": "Sunken Flagon Hearthside Arts",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_flagon_hearthside_arts"),
 				"sim_class": "InnHearthActivities",
-				"realm": "The Sunken Flagon Inn",
-				"instrument": "Ashwood gut-strung lap-harp",
-				"milestone": "Wave 10B",
+				"realm": ScreenWords.w("codex.entry.the_sunken_flagon_inn"),
+				"instrument": ScreenWords.w("codex.entry.ashwood_gut_strung_lap_harp"),
+				"milestone": ScreenWords.w("codex.entry.wave_10b"),
 			},
 		},
 		{
@@ -2445,25 +2314,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w7_sunken_reliquary_altar",
 			"aliases": ["sunken_reliquary_altar", "reliquary_altar", "reliquary_5_chamber_altar", "saint_aldric_reliquary"],
 			"kind": "dungeon_puzzles",
-			"title": "Sunken Reliquary 5-Chamber Puzzle Altar",
-			"subtitle": "Sunken Vault Dungeon · Saint Aldric's Five Linked Seals & 4-Relic Coffer",
+			"title": ScreenWords.w("codex.entry.sunken_reliquary_5_chamber"),
+			"subtitle": ScreenWords.w("codex.entry.sunken_vault_dungeon_saint"),
 			"rollout": "W7",
 			"group": "dungeon_landmarks",
 			"dark": true,
-			"summary": "Stepped ashlar stone altar in the Sunken Vault nave binding five ancient mechanisms around the crimson-sealed Reliquary Coffer of Saint Aldric.",
-			"field_notes": "At the Sunken Reliquary Altar you can work all five linked vault mechanisms in dark-stone folio view: the 3-Ring Rune Dial Obelisk, Counterweight Balance Arch, Brass Sluice Valve & Steam Grate, Sacred Lantern & Bronze Mirror Beam, and the Acoustic Bell Flagstones.\nBreaking all five seals swings open the iron-bound coffer to show the Gilded Chalice and three more relics, which go into your pack.",
-			"fog_hint": "Descend into the main hall of Sunken Vault Dungeon and approach the glowing stepped altar beneath the vaulted nave.",
+			"summary": ScreenWords.w("codex.entry.stepped_ashlar_stone_altar_in"),
+			"field_notes": ScreenWords.w("codex.entry.at_the_sunken_reliquary_altar"),
+			"fog_hint": ScreenWords.w("codex.entry.descend_into_the_main_hall_of"),
 			"tags": ["dungeon", "sunken_vault", "reliquary", "altar", "5_chamber", "puzzle", "saint_aldric", "coffer"],
-			"badge_primary": "Vault Altar",
-			"badge_secondary": "5 Mechanisms",
+			"badge_primary": ScreenWords.w("codex.entry.vault_altar"),
+			"badge_secondary": ScreenWords.w("codex.entry.n_5_mechanisms"),
 			"accent_hex": "#6c5b3b",
 			"meta": {
 				"pillar_id": "dungeon_puzzles",
-				"pillar_title": "Sunken Vault Reliquary",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_vault_reliquary"),
 				"sim_class": "DungeonReliquaryBridge",
-				"realm": "The Sunken Vault Dungeon",
-				"reward": "A coffer of four relics, worth about %s" % VoiceWords.money(900),
-				"milestone": "Wave 7",
+				"realm": ScreenWords.w("codex.entry.the_sunken_vault_dungeon"),
+				"reward": ScreenWords.w("codex.entry.a_coffer_of_four_relics_worth", {"money": VoiceWords.money(900)}),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -2471,25 +2340,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w8_sunken_braziers_traps",
 			"aliases": ["ignitable_braziers", "sunken_braziers", "vault_traps", "pressure_plate_traps", "disarmable_traps"],
 			"kind": "dungeon_puzzles",
-			"title": "Ignitable Sunken Braziers & Pressure-Plate Vault Traps",
-			"subtitle": "Sunken Vault Dungeon · 4 Nave Fire-Bowls & 3 Disarmable Brass-Slit Traps",
+			"title": ScreenWords.w("codex.entry.ignitable_sunken_braziers"),
+			"subtitle": ScreenWords.w("codex.entry.sunken_vault_dungeon_4_nave"),
 			"rollout": "W8",
 			"group": "dungeon_landmarks",
 			"dark": true,
-			"summary": "Four cold wrought-iron nave braziers (+15% tactical sightline each when lit) and three carved stone pressure-plate traps guarding the Sunken Vault flagstones.",
-			"field_notes": "Kindling the four ashlar-plinth braziers (West-North, West-South, East-North, East-South) floods the crypt with flickering ember light and raises vault sightline clarity up to +60%%.\nBetween the columns lie three armed floor hazards — Bronze Dart Plate, Venom Needle Plate, and Spring-Latch Portcullis Plate — that spring when stepped upon or can be carefully inspected, disarmed, and salvaged for their bronze dart coils (%s)." % VoiceWords.money(DungeonHazardsWarden.BRONZE_SALVAGE_PENCE),
-			"fog_hint": "Carry flame through the dark nave of Sunken Vault Dungeon and watch the flagstones for brass dart-slits.",
+			"summary": ScreenWords.w("codex.entry.four_cold_wrought_iron_nave"),
+			"field_notes": ScreenWords.w("codex.entry.kindling_the_four_ashlar_plinth", {"money": VoiceWords.money(DungeonHazardsWarden.BRONZE_SALVAGE_PENCE)}),
+			"fog_hint": ScreenWords.w("codex.entry.carry_flame_through_the_dark"),
 			"tags": ["dungeon", "sunken_vault", "braziers", "traps", "pressure_plate", "disarm", "sightline", "salvage"],
-			"badge_primary": "Vault Hazards",
-			"badge_secondary": "4 Braziers · 3 Traps",
+			"badge_primary": ScreenWords.w("codex.entry.vault_hazards"),
+			"badge_secondary": ScreenWords.w("codex.entry.n_4_braziers_3_traps"),
 			"accent_hex": "#8c382e",
 			"meta": {
 				"pillar_id": "dungeon_hazards",
-				"pillar_title": "Sunken Vault Hazards",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_vault_hazards"),
 				"sim_class": "DungeonHazardsWarden",
-				"realm": "The Sunken Vault Dungeon",
-				"bonuses": "+15% sightline/brazier · 140p salvage",
-				"milestone": "Wave 8B",
+				"realm": ScreenWords.w("codex.entry.the_sunken_vault_dungeon"),
+				"bonuses": ScreenWords.w("codex.entry.n_15_sightline_brazier_140p"),
+				"milestone": ScreenWords.w("codex.entry.wave_8b"),
 			},
 		},
 		{
@@ -2497,25 +2366,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w10_vault_alembic_bench",
 			"aliases": ["alembic_bench", "alchemist_alembic_bench", "vault_alembic", "crypt_alembic"],
 			"kind": "ceramics",
-			"title": "Sunken Vault Alchemist's Alembic Bench",
-			"subtitle": "Sunken Vault Dungeon · Copper Retort, Sand-Bath & Delve Tinctures",
+			"title": ScreenWords.w("codex.entry.sunken_vault_alchemists_alembic"),
+			"subtitle": ScreenWords.w("codex.entry.sunken_vault_dungeon_copper"),
 			"rollout": "W10",
 			"group": "dungeon_landmarks",
 			"dark": true,
-			"summary": "Subterranean oak apothecary workbench fitted with a coiled copper alembic, charcoal sand-bath, and stoppered phials for distilling delve tonics.",
-			"field_notes": "Tucked into a dry side alcove of Sunken Vault Dungeon, the Alchemist's Alembic Bench lets delvers decant luminous crypt moss, sulphur ash, and moonwort into restorative draughts, antivenom salves, and oil-fire flasks without abandoning the delve.\nCareful heat regulation keeps the glass swan-neck from cracking under crypt drafts.",
-			"fog_hint": "Search the vaulted side alcoves of Sunken Vault Dungeon for green glass retorts and glowing charcoal trays.",
+			"summary": ScreenWords.w("codex.entry.subterranean_oak_apothecary"),
+			"field_notes": ScreenWords.w("codex.entry.tucked_into_a_dry_side_alcove"),
+			"fog_hint": ScreenWords.w("codex.entry.search_the_vaulted_side_alcoves"),
 			"tags": ["dungeon", "sunken_vault", "alembic", "alchemist", "alchemy", "tincture", "delve"],
-			"badge_primary": "Delve Bench",
-			"badge_secondary": "Alchemy",
+			"badge_primary": ScreenWords.w("codex.entry.delve_bench"),
+			"badge_secondary": ScreenWords.w("codex.entry.alchemy"),
 			"accent_hex": "#2e786c",
 			"meta": {
 				"pillar_id": "dungeon_delve_w10",
-				"pillar_title": "Sunken Vault Delve Sanctuaries",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_vault_delve_sanctuaries"),
 				"sim_class": "SunkenVaultDungeon",
-				"realm": "The Sunken Vault Dungeon",
-				"craft": "Restorative tonics & antivenom salves",
-				"milestone": "Wave 10A",
+				"realm": ScreenWords.w("codex.entry.the_sunken_vault_dungeon"),
+				"craft": ScreenWords.w("codex.entry.restorative_tonics_antivenom"),
+				"milestone": ScreenWords.w("codex.entry.wave_10a"),
 			},
 		},
 		{
@@ -2523,25 +2392,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w10_sanctified_font_lectern",
 			"aliases": ["sanctified_font", "restorative_font", "crypt_lore_lectern", "crypt_lore_tablets", "lore_lectern"],
 			"kind": "scriptorium",
-			"title": "Sanctified Restorative Font & Carved Crypt Lore Lectern",
-			"subtitle": "Sunken Vault Dungeon · Consecrated Basin & 4 Carved Crypt Lore Tablets",
+			"title": ScreenWords.w("codex.entry.sanctified_restorative_font"),
+			"subtitle": ScreenWords.w("codex.entry.sunken_vault_dungeon"),
 			"rollout": "W10",
 			"group": "dungeon_landmarks",
 			"dark": true,
-			"summary": "Paired vault sanctuaries: a spring-fed consecrated limestone basin restoring delve vigour alongside an iron lectern holding four carved crypt lore tablets.",
-			"field_notes": "The Sanctified Restorative Font channels cool filtered groundwater through inlaid runnels to mend bruised stamina and cleanse crypt poison between warden bouts.\nNearby, the Carved Crypt Lore Lectern preserves four chiseled slate tablets recounting the consecration of Saint Aldric's reliquary, the forging of the Vault Warden, and the floodgate seal.",
-			"fog_hint": "Listen for trickling spring water and read the chiseled slate inscriptions inside Sunken Vault Dungeon.",
+			"summary": ScreenWords.w("codex.entry.paired_vault_sanctuaries_a"),
+			"field_notes": ScreenWords.w("codex.entry.the_sanctified_restorative_font"),
+			"fog_hint": ScreenWords.w("codex.entry.listen_for_trickling_spring"),
 			"tags": ["dungeon", "sunken_vault", "sanctified_font", "font", "lore_lectern", "tablets", "crypt_lore"],
-			"badge_primary": "Vault Sanctuary",
-			"badge_secondary": "4 Lore Tablets",
+			"badge_primary": ScreenWords.w("codex.entry.vault_sanctuary"),
+			"badge_secondary": ScreenWords.w("codex.entry.n_4_lore_tablets"),
 			"accent_hex": "#4a6378",
 			"meta": {
 				"pillar_id": "dungeon_delve_w10",
-				"pillar_title": "Sunken Vault Delve Sanctuaries",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_vault_delve_sanctuaries"),
 				"sim_class": "SunkenVaultDungeon",
-				"realm": "The Sunken Vault Dungeon",
-				"tablets": "4 Carved Crypt Lore Tablets",
-				"milestone": "Wave 10A",
+				"realm": ScreenWords.w("codex.entry.the_sunken_vault_dungeon"),
+				"tablets": ScreenWords.w("codex.entry.n_4_carved_crypt_lore_tablets"),
+				"milestone": ScreenWords.w("codex.entry.wave_10a"),
 			},
 		},
 		{
@@ -2549,25 +2418,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w9_old_quarry_outcrop",
 			"aliases": ["old_quarry_outcrop", "quarry_ore_outcrop", "ore_outcrop", "old_quarry"],
 			"kind": "goldsmith",
-			"title": "Old Quarry Ore Outcrop",
-			"subtitle": "The Living Valley · Exposed Iron Seam, Wedge Marks & Prospecting Cut",
+			"title": ScreenWords.w("codex.entry.old_quarry_ore_outcrop"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_exposed_iron"),
 			"rollout": "W9",
 			"group": "valley_wilderness",
 			"dark": false,
-			"summary": "Terraced hillside limestone cut on the valley fringe revealing bog-iron nodules, quartz veins, and discarded mason wedges for live ore prospecting.",
-			"field_notes": "Carved decades ago to dress the bridge piers of Belorgard, the Old Quarry Ore Outcrop still exposes workable ironstone and galena seams along its lower bench.\nWayfarers who inspect the cut can chip assay samples, log mineral purity into their field ledger, and supply village smithies with raw ore.",
-			"fog_hint": "Follow the rutted stone-cart tracks toward the rocky valley rim to locate the terraced Old Quarry Ore Outcrop.",
+			"summary": ScreenWords.w("codex.entry.terraced_hillside_limestone_cut"),
+			"field_notes": ScreenWords.w("codex.entry.carved_decades_ago_to_dress_the"),
+			"fog_hint": ScreenWords.w("codex.entry.follow_the_rutted_stone_cart"),
 			"tags": ["valley", "living_valley", "wilderness", "quarry", "ore", "outcrop", "prospecting", "mining"],
-			"badge_primary": "Wilderness Site",
-			"badge_secondary": "Ore Outcrop",
+			"badge_primary": ScreenWords.w("codex.entry.wilderness_site"),
+			"badge_secondary": ScreenWords.w("codex.entry.ore_outcrop"),
 			"accent_hex": "#6a5c46",
 			"meta": {
 				"pillar_id": "valley_wilderness_w9",
-				"pillar_title": "Living Valley Wilderness Sites",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_wilderness_sites"),
 				"sim_class": "MiningFoundrySim",
-				"realm": "The Living Valley",
-				"yield": "Bog-iron & galena assay ore",
-				"milestone": "Wave 9C",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"yield": ScreenWords.w("codex.entry.bog_iron_galena_assay_ore"),
+				"milestone": ScreenWords.w("codex.entry.wave_9c"),
 			},
 		},
 		{
@@ -2575,25 +2444,25 @@ func _index_craftworks_and_arts() -> void:
 			"slug": "w8_l10n_runtime_bridge",
 			"aliases": ["l10n_runtime_bridge", "l10n_bridge", "pseudo_locale", "locale_switcher"],
 			"kind": "scriptorium",
-			"title": "L10n Runtime Bridge & Pseudo-Locale Switcher (EN / PSEUDO +35%)",
-			"subtitle": "Scriptorium Bridge · 375 Canonical Keys, 19 ICU Plurals & Zero-Clip Audit",
+			"title": ScreenWords.w("codex.entry.l10n_runtime_bridge_pseudo"),
+			"subtitle": ScreenWords.w("codex.entry.scriptorium_bridge_375"),
 			"rollout": "W8",
 			"group": "ui_craft",
 			"dark": false,
-			"summary": "Live multilingual scriptorium bridge hot-swapping 375 canonical UI keys between English (EN) and +35% expanded accented Pseudo-Locale (PSEUDO +35%) per player slot.",
-			"field_notes": "Accessible from the Main Menu locale pill or via DevConsole (`l10n status`, `l10n en`, `l10n pseudo`, `l10n toggle`), L10nRuntimeBridge binds live Labels, Buttons, TabBars, and tooltips to L10nStringTable with 19 ICU plural rules.\nEvery bound screen passes automated layout clipping, uprightness (0 rotation), and WCAG >= 4.5:1 contrast audits at 1280x720 and 1920x1080 with strict per-slot co-op isolation.",
-			"fog_hint": "Toggle the EN / PSEUDO +35% pill on the Main Menu or enter `l10n status` in the Dev Console.",
+			"summary": ScreenWords.w("codex.entry.live_multilingual_scriptorium"),
+			"field_notes": ScreenWords.w("codex.entry.accessible_from_the_main_menu"),
+			"fog_hint": ScreenWords.w("codex.entry.toggle_the_en_pseudo_35_pill_on"),
 			"tags": ["l10n", "l10n_runtime_bridge", "localization", "pseudo", "en", "icu", "scriptorium", "accessibility"],
-			"badge_primary": "L10n Bridge",
-			"badge_secondary": "375 Keys · +35%",
+			"badge_primary": ScreenWords.w("codex.entry.l10n_bridge"),
+			"badge_secondary": ScreenWords.w("codex.entry.n_375_keys_35"),
 			"accent_hex": "#3d586e",
 			"meta": {
 				"pillar_id": "l10n_bridge",
-				"pillar_title": "L10n Runtime Bridge (G-35)",
+				"pillar_title": ScreenWords.w("codex.entry.l10n_runtime_bridge_g_35"),
 				"sim_class": "L10nRuntimeBridge",
-				"keys": "375 canonical keys · 19 ICU plurals",
-				"locales": "EN <-> PSEUDO +35% hot-swap",
-				"milestone": "Wave 8D",
+				"keys": ScreenWords.w("codex.entry.n_375_canonical_keys_19_icu"),
+				"locales": ScreenWords.w("codex.entry.en_pseudo_35_hot_swap"),
+				"milestone": ScreenWords.w("codex.entry.wave_8d"),
 			},
 		},
 	]
@@ -2612,63 +2481,63 @@ func _index_civic_and_livelihoods() -> void:
 	var total := 0
 	var c := CHAPTER_LIVELIHOODS
 
-	var n_faith := _register_pillar_dict_catalog(c, "monastery_ord", "monasteries", "Monastic Abbeys", "MonasticAbbeySim", "civic_faith", "Monastic Order", "#584673", MonasticAbbeySim.MONASTIC_ORDERS, MonasticAbbeySim.ORDER_SEQUENCE)
-	n_faith += _register_pillar_dict_catalog(c, "university_fac", "universities", "Scholastic Universities", "UniversityScholasticSim", "civic_faith", "Faculty", "#43537a", UniversityScholasticSim.FACULTY_SPECS, UniversityScholasticSim.FACULTY_ORDER)
-	n_faith += _register_pillar_dict_catalog(c, "cathedral_stg", "cathedrals", "Cathedral Megaprojects", "CathedralMegaprojectSim", "civic_faith", "Cathedral Stage", "#7d623b", CathedralMegaprojectSim.STAGE_SPECS, CathedralMegaprojectSim.STAGE_ORDER)
+	var n_faith := _register_pillar_dict_catalog(c, "monastery_ord", "monasteries", ScreenWords.w("codex.entry.monastic_abbeys"), "MonasticAbbeySim", "civic_faith", ScreenWords.w("codex.entry.monastic_order"), "#584673", MonasticAbbeySim.MONASTIC_ORDERS, MonasticAbbeySim.ORDER_SEQUENCE)
+	n_faith += _register_pillar_dict_catalog(c, "university_fac", "universities", ScreenWords.w("codex.entry.scholastic_universities"), "UniversityScholasticSim", "civic_faith", ScreenWords.w("codex.entry.faculty"), "#43537a", UniversityScholasticSim.FACULTY_SPECS, UniversityScholasticSim.FACULTY_ORDER)
+	n_faith += _register_pillar_dict_catalog(c, "cathedral_stg", "cathedrals", ScreenWords.w("codex.entry.cathedral_megaprojects"), "CathedralMegaprojectSim", "civic_faith", ScreenWords.w("codex.entry.cathedral_stage"), "#7d623b", CathedralMegaprojectSim.STAGE_SPECS, CathedralMegaprojectSim.STAGE_ORDER)
 	by_kind["civic_faith"] = n_faith
 	total += n_faith
 
-	var n_med := _register_pillar_dict_catalog(c, "plague_malady", "medicine", "Plague & Physick", "PlagueMedicineSim", "medicine", "Malady", "#7a3030", PlagueMedicineSim.MALADY_SPECS, PlagueMedicineSim.MALADY_ORDER, true)
-	n_med += _register_pillar_dict_catalog(c, "bathhouse_arch", "baths", "Thermal Bathhouses", "ThermalBathhouseSim", "medicine", "Bathhouse", "#2d6f6e", ThermalBathhouseSim.ARCHETYPE_SPECS, ThermalBathhouseSim.ARCHETYPE_ORDER)
+	var n_med := _register_pillar_dict_catalog(c, "plague_malady", "medicine", ScreenWords.w("codex.entry.plague_physick"), "PlagueMedicineSim", "medicine", ScreenWords.w("codex.entry.malady"), "#7a3030", PlagueMedicineSim.MALADY_SPECS, PlagueMedicineSim.MALADY_ORDER, true)
+	n_med += _register_pillar_dict_catalog(c, "bathhouse_arch", "baths", ScreenWords.w("codex.entry.thermal_bathhouses"), "ThermalBathhouseSim", "medicine", ScreenWords.w("codex.entry.bathhouse"), "#2d6f6e", ThermalBathhouseSim.ARCHETYPE_SPECS, ThermalBathhouseSim.ARCHETYPE_ORDER)
 	by_kind["medicine"] = n_med
 	total += n_med
 
-	var n_law := _register_pillar_dict_catalog(c, "assize_case", "judiciary", "Royal Assize Judiciary", "RoyalAssizeSim", "governance", "Assize Writ", "#6b2e2e", RoyalAssizeSim.CASE_CLASSES)
-	n_law += _register_pillar_dict_catalog(c, "cadastral_parcel", "cadastral", "Cadastral Domesday Survey", "CadastralDomesdaySim", "governance", "Land Parcel", "#6a5c34", CadastralDomesdaySim.PARCEL_CLASSES, CadastralDomesdaySim.PARCEL_CLASS_ORDER)
-	n_law += _register_pillar_array_catalog(c, "mint_currency", "mint", "Royal Mint & Bullion", "RoyalMintSim", "governance", "Coinage", "#9c7c28", RoyalMintSim.SOVEREIGN_CURRENCY_TEMPLATES)
+	var n_law := _register_pillar_dict_catalog(c, "assize_case", "judiciary", ScreenWords.w("codex.entry.royal_assize_judiciary"), "RoyalAssizeSim", "governance", ScreenWords.w("codex.entry.assize_writ"), "#6b2e2e", RoyalAssizeSim.CASE_CLASSES)
+	n_law += _register_pillar_dict_catalog(c, "cadastral_parcel", "cadastral", ScreenWords.w("codex.entry.cadastral_domesday_survey"), "CadastralDomesdaySim", "governance", ScreenWords.w("codex.entry.land_parcel"), "#6a5c34", CadastralDomesdaySim.PARCEL_CLASSES, CadastralDomesdaySim.PARCEL_CLASS_ORDER)
+	n_law += _register_pillar_array_catalog(c, "mint_currency", "mint", ScreenWords.w("codex.entry.royal_mint_bullion"), "RoyalMintSim", "governance", ScreenWords.w("codex.entry.coinage"), "#9c7c28", RoyalMintSim.SOVEREIGN_CURRENCY_TEMPLATES)
 	by_kind["governance"] = n_law
 	total += n_law
 
-	var n_mar := _register_pillar_dict_catalog(c, "chivalry_ord", "chivalry", "Chivalric Orders", "ChivalricOrderSim", "martial", "Chivalric Order", "#7f2828", ChivalricOrderSim.CHIVALRIC_ORDERS, ChivalricOrderSim.ORDER_SEQUENCE)
-	n_mar += _register_pillar_dict_catalog(c, "archery_wpn", "archery", "Shire Archery Militia", "ArcheryMilitiaSim", "martial", "Warbow", "#5f4c2c", ArcheryMilitiaSim.WEAPON_SPECS)
-	n_mar += _register_pillar_dict_catalog(c, "tourney_season", "tournaments", "Grand Tournaments", "GrandTournamentSim", "martial", "Tilt Circuit", "#8a4822", GrandTournamentSim.SEASON_SPECS, GrandTournamentSim.SEASON_CIRCUIT_ORDER)
-	n_mar += _register_pillar_dict_catalog(c, "siege_fort", "fortifications", "Siege Fortifications", "SiegeFortificationSim", "martial", "Fortification", "#4e545c", SiegeFortificationSim.GRADE_SPECS, SiegeFortificationSim.GRADE_ORDER)
+	var n_mar := _register_pillar_dict_catalog(c, "chivalry_ord", "chivalry", ScreenWords.w("codex.entry.chivalric_orders"), "ChivalricOrderSim", "martial", ScreenWords.w("codex.entry.chivalric_order"), "#7f2828", ChivalricOrderSim.CHIVALRIC_ORDERS, ChivalricOrderSim.ORDER_SEQUENCE)
+	n_mar += _register_pillar_dict_catalog(c, "archery_wpn", "archery", ScreenWords.w("codex.entry.shire_archery_militia"), "ArcheryMilitiaSim", "martial", ScreenWords.w("codex.entry.warbow"), "#5f4c2c", ArcheryMilitiaSim.WEAPON_SPECS)
+	n_mar += _register_pillar_dict_catalog(c, "tourney_season", "tournaments", ScreenWords.w("codex.entry.grand_tournaments"), "GrandTournamentSim", "martial", "Tilt Circuit", "#8a4822", GrandTournamentSim.SEASON_SPECS, GrandTournamentSim.SEASON_CIRCUIT_ORDER)
+	n_mar += _register_pillar_dict_catalog(c, "siege_fort", "fortifications", ScreenWords.w("codex.entry.siege_fortifications"), "SiegeFortificationSim", "martial", ScreenWords.w("codex.entry.fortification"), "#4e545c", SiegeFortificationSim.GRADE_SPECS, SiegeFortificationSim.GRADE_ORDER)
 	by_kind["martial"] = n_mar
 	total += n_mar
 
-	var n_agr := _register_pillar_dict_catalog(c, "mills_fac", "mills", "Hydropower Mills", "HydropowerMillsSim", "agrarian", "Watermill", "#3d6952", HydropowerMillsSim.FACILITY_SPECS, HydropowerMillsSim.FACILITY_ORDER)
-	n_agr += _register_pillar_dict_catalog(c, "saltworks_fish", "saltworks", "Saltworks & Fisheries", "SaltworksFisherySim", "agrarian", "Fishery Catch", "#336278", SaltworksFisherySim.FISH_SPECIES_SPECS)
-	n_agr += _register_pillar_dict_catalog(c, "viticulture_terr", "viticulture", "Viticulture & Estates", "ViticultureSim", "agrarian", "Vineyard Terroir", "#6e2e46", ViticultureSim.TERROIR_SPECS, ViticultureSim.TERROIR_ORDER)
-	n_agr += _register_pillar_dict_catalog(c, "polder_crop", "polders", "Coastal Polders", "PolderDykeSim", "agrarian", "Polder Crop", "#3a6e4c", PolderDykeSim.CROP_SPECS)
-	n_agr += _register_pillar_dict_catalog(c, "orangery_cult", "orangeries", "Botanical Orangeries", "BotanicalOrangerySim", "agrarian", "Citrus Cultivar", "#b56a24", BotanicalOrangerySim.CULTIVAR_SPECS, BotanicalOrangerySim.CULTIVAR_ORDER)
-	n_agr += _register_pillar_array_catalog(c, "amber_site", "amber", "Baltic Amber & Coral", "AmberCoralSim", "agrarian", "Amber Strand", "#a86b1e", AmberCoralSim.SITE_ARCHETYPES)
+	var n_agr := _register_pillar_dict_catalog(c, "mills_fac", "mills", ScreenWords.w("codex.entry.hydropower_mills"), "HydropowerMillsSim", "agrarian", ScreenWords.w("codex.entry.watermill"), "#3d6952", HydropowerMillsSim.FACILITY_SPECS, HydropowerMillsSim.FACILITY_ORDER)
+	n_agr += _register_pillar_dict_catalog(c, "saltworks_fish", "saltworks", ScreenWords.w("codex.entry.saltworks_fisheries"), "SaltworksFisherySim", "agrarian", ScreenWords.w("codex.entry.fishery_catch"), "#336278", SaltworksFisherySim.FISH_SPECIES_SPECS)
+	n_agr += _register_pillar_dict_catalog(c, "viticulture_terr", "viticulture", ScreenWords.w("codex.entry.viticulture_estates"), "ViticultureSim", "agrarian", "Vineyard Terroir", "#6e2e46", ViticultureSim.TERROIR_SPECS, ViticultureSim.TERROIR_ORDER)
+	n_agr += _register_pillar_dict_catalog(c, "polder_crop", "polders", ScreenWords.w("codex.entry.coastal_polders"), "PolderDykeSim", "agrarian", ScreenWords.w("codex.entry.polder_crop"), "#3a6e4c", PolderDykeSim.CROP_SPECS)
+	n_agr += _register_pillar_dict_catalog(c, "orangery_cult", "orangeries", ScreenWords.w("codex.entry.botanical_orangeries"), "BotanicalOrangerySim", "agrarian", "Citrus Cultivar", "#b56a24", BotanicalOrangerySim.CULTIVAR_SPECS, BotanicalOrangerySim.CULTIVAR_ORDER)
+	n_agr += _register_pillar_array_catalog(c, "amber_site", "amber", ScreenWords.w("codex.entry.baltic_amber_coral"), "AmberCoralSim", "agrarian", ScreenWords.w("codex.entry.amber_strand"), "#a86b1e", AmberCoralSim.SITE_ARCHETYPES)
 	by_kind["agrarian"] = n_agr
 	total += n_agr
 
-	var n_pro := _register_pillar_dict_catalog(c, "apiary_honey", "apiaries", "Royal Apiaries", "RoyalApiarySim", "provisions", "Apiary Honey", "#b58624", RoyalApiarySim.HONEY_FLORA_SPECS, RoyalApiarySim.HONEY_FLORA_ORDER)
-	n_pro += _register_pillar_dict_catalog(c, "apiary_spice", "apiaries", "Royal Apiaries", "RoyalApiarySim", "provisions", "Metheglin Spice", "#b58624", RoyalApiarySim.METHEGLIN_SPICE_SPECS, RoyalApiarySim.METHEGLIN_SPICE_ORDER)
-	n_pro += _register_pillar_dict_catalog(c, "icehouse_sorb", "icehouses", "Royal Icehouses", "RoyalIcehouseSim", "provisions", "Sorbetto", "#467594", RoyalIcehouseSim.SORBETTO_FLAVOR_SPECS)
-	n_pro += _register_pillar_dict_catalog(c, "distillery_kiln", "distilleries", "Highland Distilleries", "DistilleryAquavitaeSim", "provisions", "Aquavitae", "#874e26", DistilleryAquavitaeSim.DISTILLERY_SPECS, DistilleryAquavitaeSim.DISTILLERY_ORDER)
-	n_pro += _register_pillar_dict_catalog(c, "distillery_bot", "distilleries", "Highland Distilleries", "DistilleryAquavitaeSim", "provisions", "Distillate Herb", "#874e26", DistilleryAquavitaeSim.BOTANICAL_SPECS, DistilleryAquavitaeSim.BOTANICAL_ORDER)
-	n_pro += _register_pillar_dict_catalog(c, "banquet_toxin", "banquets", "Royal Banquets & Tasters", "RoyalBanquetSim", "provisions", "Court Toxin", "#692842", RoyalBanquetSim.TOXIN_PROFILES, [], true)
+	var n_pro := _register_pillar_dict_catalog(c, "apiary_honey", "apiaries", ScreenWords.w("codex.entry.royal_apiaries"), "RoyalApiarySim", "provisions", "Apiary Honey", "#b58624", RoyalApiarySim.HONEY_FLORA_SPECS, RoyalApiarySim.HONEY_FLORA_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "apiary_spice", "apiaries", ScreenWords.w("codex.entry.royal_apiaries"), "RoyalApiarySim", "provisions", ScreenWords.w("codex.entry.metheglin_spice"), "#b58624", RoyalApiarySim.METHEGLIN_SPICE_SPECS, RoyalApiarySim.METHEGLIN_SPICE_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "icehouse_sorb", "icehouses", ScreenWords.w("codex.entry.royal_icehouses"), "RoyalIcehouseSim", "provisions", ScreenWords.w("codex.entry.sorbetto"), "#467594", RoyalIcehouseSim.SORBETTO_FLAVOR_SPECS)
+	n_pro += _register_pillar_dict_catalog(c, "distillery_kiln", "distilleries", ScreenWords.w("codex.entry.highland_distilleries"), "DistilleryAquavitaeSim", "provisions", ScreenWords.w("codex.entry.aquavitae"), "#874e26", DistilleryAquavitaeSim.DISTILLERY_SPECS, DistilleryAquavitaeSim.DISTILLERY_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "distillery_bot", "distilleries", ScreenWords.w("codex.entry.highland_distilleries"), "DistilleryAquavitaeSim", "provisions", ScreenWords.w("codex.entry.distillate_herb"), "#874e26", DistilleryAquavitaeSim.BOTANICAL_SPECS, DistilleryAquavitaeSim.BOTANICAL_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "banquet_toxin", "banquets", ScreenWords.w("codex.entry.royal_banquets_tasters"), "RoyalBanquetSim", "provisions", ScreenWords.w("codex.entry.court_toxin"), "#692842", RoyalBanquetSim.TOXIN_PROFILES, [], true)
 	by_kind["provisions"] = n_pro
 	total += n_pro
 
 	# Wave 6 Interactive Mechanics: Tactile Combat Feel (Stances, Guards & Weapons)
-	var n_cbt := _register_pillar_dict_catalog(c, "combat_guard", "combat_feel", "Tactile Duel Stances & Guards", "CombatFeelDirector", "combat_feel", "Duel Guard", "#8c382e", CombatFeelDirector.TELEGRAPH_SPECS, CombatFeelDirector.TELEGRAPH_ARCS, false, "W6")
-	n_cbt += _register_pillar_dict_catalog(c, "combat_weapon", "combat_feel", "Tactile Weapon Families", "CombatFeelDirector", "combat_feel", "Weapon Class", "#78442a", CombatFeelDirector.WEAPON_SPECS, CombatFeelDirector.WEAPON_FAMILIES, false, "W6")
+	var n_cbt := _register_pillar_dict_catalog(c, "combat_guard", "combat_feel", ScreenWords.w("codex.entry.tactile_duel_stances_guards"), "CombatFeelDirector", "combat_feel", ScreenWords.w("codex.entry.duel_guard"), "#8c382e", CombatFeelDirector.TELEGRAPH_SPECS, CombatFeelDirector.TELEGRAPH_ARCS, false, "W6")
+	n_cbt += _register_pillar_dict_catalog(c, "combat_weapon", "combat_feel", ScreenWords.w("codex.entry.tactile_weapon_families"), "CombatFeelDirector", "combat_feel", "Weapon Class", "#78442a", CombatFeelDirector.WEAPON_SPECS, CombatFeelDirector.WEAPON_FAMILIES, false, "W6")
 	by_kind["combat_feel"] = n_cbt
 	total += n_cbt
 
 	# Wave 6 Interactive Mechanics: Sworn Companion Retinue (6 Archetypes & 5 Formations)
-	var n_ret := _register_pillar_dict_catalog(c, "retinue_arch", "companion_retinue", "Sworn Retinue Archetypes", "CompanionRetinueSim", "companion_retinue", "Retinue Companion", "#3d5e7a", CompanionRetinueSim.ARCHETYPE_DEFS, CompanionRetinueSim.ARCHETYPE_ORDER, false, "W6")
-	n_ret += _register_pillar_dict_catalog(c, "retinue_form", "companion_retinue", "Tactical Retinue Formations", "CompanionRetinueSim", "companion_retinue", "Party Formation", "#49694a", CompanionRetinueSim.FORMATION_DEFS, CompanionRetinueSim.FORMATION_ORDER, false, "W6")
+	var n_ret := _register_pillar_dict_catalog(c, "retinue_arch", "companion_retinue", ScreenWords.w("codex.entry.sworn_retinue_archetypes"), "CompanionRetinueSim", "companion_retinue", "Retinue Companion", "#3d5e7a", CompanionRetinueSim.ARCHETYPE_DEFS, CompanionRetinueSim.ARCHETYPE_ORDER, false, "W6")
+	n_ret += _register_pillar_dict_catalog(c, "retinue_form", "companion_retinue", ScreenWords.w("codex.entry.tactical_retinue_formations"), "CompanionRetinueSim", "companion_retinue", ScreenWords.w("codex.entry.party_formation"), "#49694a", CompanionRetinueSim.FORMATION_DEFS, CompanionRetinueSim.FORMATION_ORDER, false, "W6")
 	by_kind["companion_retinue"] = n_ret
 	total += n_ret
 
 	# Wave 6 Interactive Mechanics: Wilderness Campcraft (8 Hearth Recipes & 4 Shelters)
-	var n_cmp := _register_pillar_dict_catalog(c, "camp_recipe", "campcraft", "Campfire Hearth Recipes", "CampcraftHearthSim", "campcraft", "Hearth Recipe", "#a65d28", CampcraftHearthSim.RECIPE_SPECS, CampcraftHearthSim.RECIPES, false, "W6")
-	n_cmp += _register_pillar_dict_catalog(c, "camp_shelter", "campcraft", "Wilderness Camp Shelters", "CampcraftHearthSim", "campcraft", "Camp Shelter", "#6b5438", CampcraftHearthSim.SHELTER_SPECS, CampcraftHearthSim.SHELTER_TIERS, false, "W6")
+	var n_cmp := _register_pillar_dict_catalog(c, "camp_recipe", "campcraft", ScreenWords.w("codex.entry.campfire_hearth_recipes"), "CampcraftHearthSim", "campcraft", ScreenWords.w("codex.entry.hearth_recipe"), "#a65d28", CampcraftHearthSim.RECIPE_SPECS, CampcraftHearthSim.RECIPES, false, "W6")
+	n_cmp += _register_pillar_dict_catalog(c, "camp_shelter", "campcraft", ScreenWords.w("codex.entry.wilderness_camp_shelters"), "CampcraftHearthSim", "campcraft", ScreenWords.w("codex.entry.camp_shelter"), "#6b5438", CampcraftHearthSim.SHELTER_SPECS, CampcraftHearthSim.SHELTER_TIERS, false, "W6")
 	by_kind["campcraft"] = n_cmp
 	total += n_cmp
 
@@ -2679,25 +2548,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w7_sparring_ring",
 			"aliases": ["sparring_ring", "tilting_pell", "captains_tilting_pell"],
 			"kind": "combat_feel",
-			"title": "Captain's Tilting Pell & Sparring Ring",
-			"subtitle": "The Living Valley · Directional Guard, Perfect Parry & Riposte Drills",
+			"title": ScreenWords.w("codex.entry.captains_tilting_pell_sparring"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_directional"),
 			"rollout": "W7",
 			"group": "valley_stations",
 			"dark": false,
-			"summary": "Sawdust-strewn timber sparring ring on the Village Green with a bound oak tilting pell for practicing directional parries, poise-break ripostes, and G-33 arc drills.",
-			"field_notes": "Presided over by the valley's militia captain, the Sparring Ring bridges CombatFeelDirector directly into live 3D play.\nDuelists rehearse matching incoming HIGH, LEFT, RIGHT, and THRUST guard arcs to trigger golden Perfect Parry sparks, follow up with critical poise-break ripostes, and test steel-on-plate hit-stop across weapon stances.",
-			"fog_hint": "Look for the banded oak pell and timber railing along the west edge of the Living Valley Village Green.",
+			"summary": ScreenWords.w("codex.entry.sawdust_strewn_timber_sparring"),
+			"field_notes": ScreenWords.w("codex.entry.presided_over_by_the_valleys"),
+			"fog_hint": ScreenWords.w("codex.entry.look_for_the_banded_oak_pell"),
 			"tags": ["valley", "living_valley", "sparring_ring", "pell", "parry", "riposte", "combat", "station"],
-			"badge_primary": "Valley Station",
-			"badge_secondary": "Duel Ring",
+			"badge_primary": ScreenWords.w("codex.entry.valley_station"),
+			"badge_secondary": ScreenWords.w("codex.entry.duel_ring"),
 			"accent_hex": "#8c382e",
 			"meta": {
 				"pillar_id": "combat_feel",
-				"pillar_title": "Living Valley RPG Stations",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_rpg_stations"),
 				"sim_class": "ValleyActivityStations",
-				"realm": "The Living Valley",
-				"drills": "Perfect Parry · Riposte · G-33 Arcs",
-				"milestone": "Wave 7",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"drills": ScreenWords.w("codex.entry.perfect_parry_riposte_g_33_arcs"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -2705,25 +2574,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w7_travellers_hearth",
 			"aliases": ["travellers_hearth", "travellers_campfire", "campfire_cauldron"],
 			"kind": "campcraft",
-			"title": "Traveller's Campfire & Cauldron",
-			"subtitle": "The Living Valley · Oak Hearth, Venison Pottage & Blade Whetstone",
+			"title": ScreenWords.w("codex.entry.travellers_campfire_cauldron"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_oak_hearth"),
 			"rollout": "W7",
 			"group": "valley_stations",
 			"dark": false,
-			"summary": "Ringed stone campfire and iron tripod cauldron on the Living Valley commons for stoking low-smoke oak, simmering venison pottage, and honing steel.",
-			"field_notes": "Beside the Traveller's Campfire & Cauldron you can warm yourself and mend your gear.\nStoke seasoned split oak for extended burn hours, ladle steaming venison pottage for sustained stamina and morale buffs, and dress dull sword edges across an oiled sandstone whetstone before setting out along the valley roads.",
-			"fog_hint": "Follow the scent of oak smoke and venison broth near the south-west margin of the Living Valley Green.",
+			"summary": ScreenWords.w("codex.entry.ringed_stone_campfire_and_iron"),
+			"field_notes": ScreenWords.w("codex.entry.beside_the_travellers_campfire"),
+			"fog_hint": ScreenWords.w("codex.entry.follow_the_scent_of_oak_smoke"),
 			"tags": ["valley", "living_valley", "travellers_hearth", "campfire", "cauldron", "pottage", "campcraft", "station"],
-			"badge_primary": "Valley Station",
-			"badge_secondary": "Campcraft",
+			"badge_primary": ScreenWords.w("codex.entry.valley_station"),
+			"badge_secondary": ScreenWords.w("codex.entry.campcraft"),
 			"accent_hex": "#a65d28",
 			"meta": {
 				"pillar_id": "campcraft",
-				"pillar_title": "Living Valley RPG Stations",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_rpg_stations"),
 				"sim_class": "ValleyActivityStations",
-				"realm": "The Living Valley",
-				"actions": "Stoke Oak · Venison Pottage · Hone",
-				"milestone": "Wave 7",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"actions": ScreenWords.w("codex.entry.stoke_oak_venison_pottage_hone"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -2731,25 +2600,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w7_war_council_table",
 			"aliases": ["war_council_table", "retinue_banner", "sworn_retinue_map_table"],
 			"kind": "companion_retinue",
-			"title": "Sworn Retinue Banner & Map-Table",
-			"subtitle": "The Living Valley · Tactical Formations, Rally Horn & Party Council",
+			"title": ScreenWords.w("codex.entry.sworn_retinue_banner_map_table"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_tactical"),
 			"rollout": "W7",
 			"group": "valley_stations",
 			"dark": false,
-			"summary": "Painted oak campaign table beneath a crimson retinue banner where commanders switch party formations, sound the brass Rally Horn, and hear sworn companion council.",
-			"field_notes": "Backed live by CompanionRetinueSim, the War Council Table lets slot commanders cycle between SHIELD_WALL, WEDGE_CHARGE, and AMBUSH_CRESCENT formations on the Village Green.\nSounding the brass Rally Horn steadies sworn shieldbearers' battle morale, while convening table banter deepens companion pair rapport across campaigns.",
-			"fog_hint": "Find the crimson command pennant and carved wooden map-table on the north edge of the Living Valley Green.",
+			"summary": ScreenWords.w("codex.entry.painted_oak_campaign_table"),
+			"field_notes": ScreenWords.w("codex.entry.backed_live_by"),
+			"fog_hint": ScreenWords.w("codex.entry.find_the_crimson_command"),
 			"tags": ["valley", "living_valley", "war_council", "retinue", "formations", "rally_horn", "companions", "station"],
-			"badge_primary": "Valley Station",
-			"badge_secondary": "War Council",
+			"badge_primary": ScreenWords.w("codex.entry.valley_station"),
+			"badge_secondary": ScreenWords.w("codex.entry.war_council"),
 			"accent_hex": "#7f2828",
 			"meta": {
 				"pillar_id": "companion_retinue",
-				"pillar_title": "Living Valley RPG Stations",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_rpg_stations"),
 				"sim_class": "ValleyActivityStations",
-				"realm": "The Living Valley",
-				"orders": "Shield Wall · Wedge · Ambush Crescent",
-				"milestone": "Wave 7",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"orders": ScreenWords.w("codex.entry.shield_wall_wedge_ambush"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -2757,25 +2626,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w7_hamlet_notice_market",
 			"aliases": ["hamlet_notice_board", "village_notice_board", "canopied_market_stall", "hamlet_market_stall", "grain_slate"],
 			"kind": "governance",
-			"title": "%s Notice Board & Canopied Market Stall" % _HN,
-			"subtitle": "%s · Rumour Contracts & Live 5-Staple Grain Slate" % _HT,
+			"title": ScreenWords.w("codex.entry.notice_board_canopied_market", {"hn": _HN}),
+			"subtitle": ScreenWords.w("codex.entry.rumour_contracts_live_5_staple", {"ht": _HT}),
 			"rollout": "W7",
 			"group": "hamlet_stations",
 			"dark": false,
-			"summary": "%s's civic square hub combining the Village Notice Board for timber-wolf bounties and harvest hauls with the Canopied Market Stall's live staple pricing." % _HT,
-			"field_notes": "Pinned under a shingled eaves-roof, %s's Village Notice Board posts live Chronicle rumours, wolf-pack bounties, and harvest wagon escorts whose payouts shift after regional crises.\nAcross the cobbles, the Canopied Market Stall & Grain Slate trades upland barley, seasoned pine timber, smoked venison, Hearthfolk wool, and bog-smelted iron — visibly reflecting Control versus Year-20 Fire scarcity when toggled with [@debug_toggle_history]." % _HN,
-			"fog_hint": "Walk %s's central square to inspect the shingled notice board and striped market canopy." % _HT,
+			"summary": ScreenWords.w("codex.entry.s_civic_square_hub_combining", {"ht": _HT}),
+			"field_notes": ScreenWords.w("codex.entry.pinned_under_a_shingled_eaves", {"hn": _HN}),
+			"fog_hint": ScreenWords.w("codex.entry.walk_s_central_square_to", {"ht": _HT}),
 			"tags": ["hamlet", "belorgard", "notice_board", "market_stall", "grain_slate", "bounties", "staples", "trade"],
-			"badge_primary": "Hamlet Civic",
-			"badge_secondary": "Market & Writs",
+			"badge_primary": ScreenWords.w("codex.entry.hamlet_civic"),
+			"badge_secondary": ScreenWords.w("codex.entry.market_writs"),
 			"accent_hex": "#346050",
 			"meta": {
 				"pillar_id": "hamlet_stations",
-				"pillar_title": "%s Village Stations" % _HN,
+				"pillar_title": ScreenWords.w("codex.entry.village_stations", {"hn": _HN}),
 				"sim_class": "HamletActivityStations",
 				"realm": "%s" % _HT,
-				"staples": "Grain · Timber · Meat · Wool · Iron",
-				"milestone": "Wave 7",
+				"staples": ScreenWords.w("codex.entry.grain_timber_meat_wool_iron"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -2783,25 +2652,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w9_hamlet_town_crier",
 			"aliases": ["town_crier", "proclamation_bell", "belorgard_town_crier", "courtyard_goose_hound"],
 			"kind": "governance",
-			"title": "%s Town Crier & Proclamation Bell" % _HN,
-			"subtitle": "%s · Seasonal Fair Decrees, Charity Box & Courtyard Fauna" % _HT,
+			"title": ScreenWords.w("codex.entry.town_crier_proclamation_bell", {"hn": _HN}),
+			"subtitle": ScreenWords.w("codex.entry.seasonal_fair_decrees_charity", {"ht": _HT}),
 			"rollout": "W9",
 			"group": "hamlet_fair",
 			"dark": false,
-			"summary": "Crimson-and-ochre tabard Town Crier ringing a brass hand-bell around %s's Proclamation Post amid festive fair bunting and a lively courtyard goose and village hound." % _HN,
-			"field_notes": "Pacing a measured square around the timber Proclamation Post, %s's Town Crier calls out seasonal fair decrees and regional caravan price rumours.\nTravellers may stop to hear today's Chronicle proclamation, inquire after harvest word, or drop %s into the Harvest Charity Box (the village of %s remembers who gave) while the courtyard goose and hound patrol the green." % [_HN, VoiceWords.money(HamletLivingEvents.CHARITY_DONATION_SILVER), _HN],
-			"fog_hint": "Listen for a brass hand-bell and calls of 'Oyez!' beneath the overhead fair bunting in %s." % _HT,
+			"summary": ScreenWords.w("codex.entry.crimson_and_ochre_tabard_town", {"hn": _HN}),
+			"field_notes": ScreenWords.w("codex.entry.pacing_a_measured_square_around", {"hn": _HN, "money": VoiceWords.money(HamletLivingEvents.CHARITY_DONATION_SILVER), "hn2": _HN}),
+			"fog_hint": ScreenWords.w("codex.entry.listen_for_a_brass_hand_bell", {"ht": _HT}),
 			"tags": ["hamlet", "belorgard", "town_crier", "proclamation", "charity_box", "fair", "goose", "hound"],
-			"badge_primary": "Seasonal Fair",
-			"badge_secondary": "Town Crier",
+			"badge_primary": ScreenWords.w("codex.entry.seasonal_fair"),
+			"badge_secondary": ScreenWords.w("codex.entry.town_crier"),
 			"accent_hex": "#9b3d1e",
 			"meta": {
 				"pillar_id": "hamlet_living_events",
-				"pillar_title": "%s Seasonal Fair" % _HN,
+				"pillar_title": ScreenWords.w("codex.entry.seasonal_fair_2", {"hn": _HN}),
 				"sim_class": "HamletLivingEvents",
 				"realm": "%s" % _HT,
-				"goodwill": "Charity Box +15 Goodwill · Goose & Hound",
-				"milestone": "Wave 9A",
+				"goodwill": ScreenWords.w("codex.entry.charity_box_15_goodwill_goose"),
+				"milestone": ScreenWords.w("codex.entry.wave_9a"),
 			},
 		},
 		{
@@ -2809,25 +2678,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w9_hamlet_archery_butts",
 			"aliases": ["archery_butts", "fairground_shoot", "belorgard_archery_butts", "marksman_ribbon"],
 			"kind": "martial",
-			"title": "%s Archery Butts & Fairground Shoot" % _HN,
-			"subtitle": "%s · 3-Arrow Shire Militia Shoot & Marksman Ribbons" % _HT,
+			"title": ScreenWords.w("codex.entry.archery_butts_fairground_shoot", {"hn": _HN}),
+			"subtitle": ScreenWords.w("codex.entry.n_3_arrow_shire_militia_shoot", {"ht": _HT}),
 			"rollout": "W9",
 			"group": "hamlet_fair",
 			"dark": false,
-			"summary": "Woven straw target butt mounted on an oak tripod with painted rings, quiver rack, and chalk score-slate hosting 3-arrow fairground archery contests.",
-			"field_notes": "Backed live by ArcheryMilitiaSim and deterministic RealmRng wind-profile ballistics (Calm Upland Air through Crisp Valley Gust), the %s Archery Butts invite bowmen to pay %s for a 3-arrow round.\nChoose between Steady Aim for tight grouping or Quick Snap for +2 bullseye flair, then claim your Marksman Ribbon and its purse." % [_HN, VoiceWords.money(HamletLivingEvents.ARCHERY_ENTRY_SILVER)],
-			"fog_hint": "Spot the concentric red-and-gold straw target butt and bow stand on the fairground verge of %s." % _HT,
+			"summary": ScreenWords.w("codex.entry.woven_straw_target_butt_mounted"),
+			"field_notes": ScreenWords.w("codex.entry.backed_live_by_2", {"hn": _HN, "money": VoiceWords.money(HamletLivingEvents.ARCHERY_ENTRY_SILVER)}),
+			"fog_hint": ScreenWords.w("codex.entry.spot_the_concentric_red_and", {"ht": _HT}),
 			"tags": ["hamlet", "belorgard", "archery_butts", "fairground", "archery", "marksman", "ribbon", "militia"],
-			"badge_primary": "Seasonal Fair",
-			"badge_secondary": "3-Arrow Shoot",
+			"badge_primary": ScreenWords.w("codex.entry.seasonal_fair"),
+			"badge_secondary": ScreenWords.w("codex.entry.n_3_arrow_shoot"),
 			"accent_hex": "#5f4c2c",
 			"meta": {
 				"pillar_id": "hamlet_living_events",
-				"pillar_title": "%s Seasonal Fair" % _HN,
+				"pillar_title": ScreenWords.w("codex.entry.seasonal_fair_2", {"hn": _HN}),
 				"sim_class": "HamletLivingEvents",
 				"realm": "%s" % _HT,
-				"contest": "5s entry · 3 arrows · Marksman Ribbon",
-				"milestone": "Wave 9A",
+				"contest": ScreenWords.w("codex.entry.n_5s_entry_3_arrows_marksman"),
+				"milestone": ScreenWords.w("codex.entry.wave_9a"),
 			},
 		},
 		{
@@ -2835,25 +2704,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w8_taproom_kettle",
 			"aliases": ["taproom_kettle", "mead_cask", "taproom_hearth", "spiced_hearth_ale", "mutton_stew"],
 			"kind": "provisions",
-			"title": "Taproom Kettle & Mead Cask",
-			"subtitle": "The Sunken Flagon Inn · Spiced Ale, Mutton Stew & Flagon Cheer",
+			"title": ScreenWords.w("codex.entry.taproom_kettle_mead_cask"),
+			"subtitle": ScreenWords.w("codex.entry.the_sunken_flagon_inn_spiced"),
 			"rollout": "W8",
 			"group": "inn_activities",
 			"dark": false,
-			"summary": "Steaming copper hearth-kettle and oak mead casks beside Marta's bar serving Spiced Hearth Ale, Roasted Mutton Stew, and evening rounds for all nine regulars.",
-			"field_notes": "At the taproom kettle and mead cask in the Sunken Flagon you can order a spiced hearth ale (%s) to warm you and lift your spirits, eat a bowl of mutton stew (%s), or stand the Flagon's nine regulars a round (%s) for their goodwill and a story told about you." % [VoiceWords.money(InnHearthActivities.PRICE_SPICED_ALE), VoiceWords.money(InnHearthActivities.PRICE_MUTTON_STEW), VoiceWords.money(InnHearthActivities.PRICE_BUY_ROUND)],
-			"fog_hint": "Approach the steaming hearth-kettle and tapped mead casks near Marta's bar in The Sunken Flagon Inn.",
+			"summary": ScreenWords.w("codex.entry.steaming_copper_hearth_kettle"),
+			"field_notes": ScreenWords.w("codex.entry.at_the_taproom_kettle_and_mead", {"money": VoiceWords.money(InnHearthActivities.PRICE_SPICED_ALE), "money2": VoiceWords.money(InnHearthActivities.PRICE_MUTTON_STEW), "money3": VoiceWords.money(InnHearthActivities.PRICE_BUY_ROUND)}),
+			"fog_hint": ScreenWords.w("codex.entry.approach_the_steaming_hearth"),
 			"tags": ["inn", "sunken_flagon", "taproom", "kettle", "mead", "spiced_ale", "mutton_stew", "marta"],
-			"badge_primary": "Tavern Hearth",
-			"badge_secondary": "Sunken Flagon",
+			"badge_primary": ScreenWords.w("codex.entry.tavern_hearth"),
+			"badge_secondary": ScreenWords.w("codex.entry.sunken_flagon"),
 			"accent_hex": "#9b3d1e",
 			"meta": {
 				"pillar_id": "inn_activities",
-				"pillar_title": "Sunken Flagon Hearthside Arts",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_flagon_hearthside_arts"),
 				"sim_class": "InnHearthActivities",
-				"realm": "The Sunken Flagon Inn",
-				"fare": "Spiced Ale 3s · Mutton Stew 6s · Round 12s",
-				"milestone": "Wave 8C",
+				"realm": ScreenWords.w("codex.entry.the_sunken_flagon_inn"),
+				"fare": ScreenWords.w("codex.entry.spiced_ale_3s_mutton_stew_6s"),
+				"milestone": ScreenWords.w("codex.entry.wave_8c"),
 			},
 		},
 		{
@@ -2861,25 +2730,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w8_flagon_bounty_guestbook",
 			"aliases": ["bounty_post", "flagon_bounty_post", "guest_book", "wayfarer_chest", "flagon_guest_book"],
 			"kind": "governance",
-			"title": "Flagon Bounty Post & Guest-Book Wayfarer Chest",
-			"subtitle": "The Sunken Flagon Inn · Valley Escort Bills, Rumours & Inn Ledger Chest",
+			"title": ScreenWords.w("codex.entry.flagon_bounty_post_guest_book"),
+			"subtitle": ScreenWords.w("codex.entry.the_sunken_flagon_inn_valley"),
 			"rollout": "W10",
 			"group": "inn_activities",
 			"dark": false,
-			"summary": "The Sunken Flagon's doorway Bounty & Rumour Post paired with Marta's leather-bound Guest-Book and iron-banded Wayfarer Chest for road notices and stashed kit.",
-			"field_notes": "Pinned with Belorgard road-salt escort notices, east-road caravan watches, and Marta's warmth provision (%s), the Hearthside Bounty Post is where the Flagon's work is found.\nBeside the entry bench rests the Flagon Guest-Book & Wayfarer Chest, where passing travellers sign their names and keep road provisions dry between journeys." % VoiceWords.money(InnHearthActivities.PROVISION_SILVER_STIPEND),
-			"fog_hint": "Check the pinned timber bounty post and iron-banded wayfarer chest beside the entrance of The Sunken Flagon Inn.",
+			"summary": ScreenWords.w("codex.entry.the_sunken_flagons_doorway"),
+			"field_notes": ScreenWords.w("codex.entry.pinned_with_belorgard_road_salt", {"money": VoiceWords.money(InnHearthActivities.PROVISION_SILVER_STIPEND)}),
+			"fog_hint": ScreenWords.w("codex.entry.check_the_pinned_timber_bounty"),
 			"tags": ["inn", "sunken_flagon", "bounty_post", "guest_book", "wayfarer_chest", "contracts", "rumours"],
-			"badge_primary": "Inn Ledger",
-			"badge_secondary": "Bounties & Chest",
+			"badge_primary": ScreenWords.w("codex.entry.inn_ledger"),
+			"badge_secondary": ScreenWords.w("codex.entry.bounties_chest"),
 			"accent_hex": "#7a2a22",
 			"meta": {
 				"pillar_id": "inn_activities",
-				"pillar_title": "Sunken Flagon Hearthside Arts",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_flagon_hearthside_arts"),
 				"sim_class": "InnHearthActivities",
-				"realm": "The Sunken Flagon Inn",
-				"services": "Valley Contracts · Guest-Book · Chest",
-				"milestone": "Wave 8C / 10B",
+				"realm": ScreenWords.w("codex.entry.the_sunken_flagon_inn"),
+				"services": ScreenWords.w("codex.entry.valley_contracts_guest_book"),
+				"milestone": ScreenWords.w("codex.entry.wave_8c_10b"),
 			},
 		},
 		{
@@ -2887,25 +2756,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w10_travelling_peddler_pack",
 			"aliases": ["travelling_peddler_pack", "peddler_pack", "fireside_peddler"],
 			"kind": "provisions",
-			"title": "Travelling Peddler's Pack",
-			"subtitle": "The Sunken Flagon Inn · Fireside Curios, Whetstones & Regional Barter",
+			"title": ScreenWords.w("codex.entry.travelling_peddlers_pack"),
+			"subtitle": ScreenWords.w("codex.entry.the_sunken_flagon_inn_fireside_2"),
 			"rollout": "W10",
 			"group": "inn_activities",
 			"dark": false,
-			"summary": "Strapped ashwood merchant's pack unfolded near the Flagon taproom hearth brimming with dried herbs, brass needles, road spices, and pocket curios.",
-			"field_notes": "Whenever evening frost closes the valley toll-gates, itinerant chapmen unstrap the Travelling Peddler's Pack beside Marta's fire to barter hearth-salves, beeswax tapers, whetstones, and news from distant shires.\nInspecting the pack reveals shifting scarcity markups tied to the Chronicle's live caravan trade.",
-			"fog_hint": "Look for a canvas-wrapped chapman's frame pack propped beside the warm hearth benches of The Sunken Flagon.",
+			"summary": ScreenWords.w("codex.entry.strapped_ashwood_merchants_pack"),
+			"field_notes": ScreenWords.w("codex.entry.whenever_evening_frost_closes"),
+			"fog_hint": ScreenWords.w("codex.entry.look_for_a_canvas_wrapped"),
 			"tags": ["inn", "sunken_flagon", "peddler", "peddler_pack", "barter", "curios", "hearthside"],
-			"badge_primary": "Fireside Trade",
-			"badge_secondary": "Sunken Flagon",
+			"badge_primary": ScreenWords.w("codex.entry.fireside_trade"),
+			"badge_secondary": ScreenWords.w("codex.entry.sunken_flagon"),
 			"accent_hex": "#8c6227",
 			"meta": {
 				"pillar_id": "inn_hearthside_w10",
-				"pillar_title": "Sunken Flagon Hearthside Arts",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_flagon_hearthside_arts"),
 				"sim_class": "InnHearthActivities",
-				"realm": "The Sunken Flagon Inn",
-				"wares": "Road curios, spices, tapers & whetstones",
-				"milestone": "Wave 10B",
+				"realm": ScreenWords.w("codex.entry.the_sunken_flagon_inn"),
+				"wares": ScreenWords.w("codex.entry.road_curios_spices_tapers"),
+				"milestone": ScreenWords.w("codex.entry.wave_10b"),
 			},
 		},
 		{
@@ -2913,25 +2782,25 @@ func _index_civic_and_livelihoods() -> void:
 			"slug": "w8_vault_warden_duel",
 			"aliases": ["vault_warden", "vault_warden_duel", "crypt_sentinel", "iron_seal"],
 			"kind": "combat_feel",
-			"title": "Vault Warden Crypt Sentinel Duel",
-			"subtitle": "Sunken Vault Dungeon · Armoured Basalt Sentinel & Warden's Iron Seal",
+			"title": ScreenWords.w("codex.entry.vault_warden_crypt_sentinel"),
+			"subtitle": ScreenWords.w("codex.entry.sunken_vault_dungeon_armoured"),
 			"rollout": "W8",
 			"group": "dungeon_landmarks",
 			"dark": true,
-			"summary": "Towering stone-and-iron Crypt Sentinel standing watch over Sunken Vault's basalt plinth with tower shield, halberd, and telegraphed directional guard bouts.",
-			"field_notes": "Speaking to the Vault Warden opens a per-slot isolated CombatFeelDirector duel featuring G-33 colour-blind-safe shape-glyph telegraphs across HIGH, LEFT, RIGHT, THRUST, and UNBLOCKABLE_HEAVY arcs.\nChoose Quick Slash, Heavy Overhead, Timed Parry, Sidestep Dodge, or Yield; besting the Sentinel awards the Warden's Iron Seal with clean sparring reset for rematches.",
-			"fog_hint": "Seek the amber-visored armoured sentinel mounted on the basalt plinth inside Sunken Vault Dungeon.",
+			"summary": ScreenWords.w("codex.entry.towering_stone_and_iron_crypt"),
+			"field_notes": ScreenWords.w("codex.entry.speaking_to_the_vault_warden"),
+			"fog_hint": ScreenWords.w("codex.entry.seek_the_amber_visored_armoured"),
 			"tags": ["dungeon", "sunken_vault", "vault_warden", "crypt_sentinel", "duel", "parry", "iron_seal", "boss"],
-			"badge_primary": "Crypt Duel",
-			"badge_secondary": "Iron Seal (450p)",
+			"badge_primary": ScreenWords.w("codex.entry.crypt_duel"),
+			"badge_secondary": ScreenWords.w("codex.entry.iron_seal_450p"),
 			"accent_hex": "#7f2424",
 			"meta": {
 				"pillar_id": "dungeon_hazards",
-				"pillar_title": "Sunken Vault Guardian",
+				"pillar_title": ScreenWords.w("codex.entry.sunken_vault_guardian"),
 				"sim_class": "DungeonHazardsWarden",
-				"realm": "The Sunken Vault Dungeon",
-				"reward": "The Warden's iron seal",
-				"milestone": "Wave 8B",
+				"realm": ScreenWords.w("codex.entry.the_sunken_vault_dungeon"),
+				"reward": ScreenWords.w("codex.entry.the_wardens_iron_seal"),
+				"milestone": ScreenWords.w("codex.entry.wave_8b"),
 			},
 		},
 	]
@@ -2950,27 +2819,27 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 	var total := 0
 	var c := CHAPTER_ALMANAC
 
-	var n_sea := _register_pillar_dict_catalog(c, "shipyard_hull", "shipyards", "Shipyards & Armadas", "ShipyardArmadaSim", "maritime", "Warship Class", "#295473", ShipyardArmadaSim.VESSEL_SPECS, ShipyardArmadaSim.VESSEL_CLASS_ORDER)
-	n_sea += _register_pillar_dict_catalog(c, "salvage_wreck", "salvage", "Shipwreck Salvage", "ShipwreckSalvageSim", "maritime", "Sunken Wreck", "#2e4c63", ShipwreckSalvageSim.WRECK_ARCHETYPES, ShipwreckSalvageSim.WRECK_ARCHETYPE_ORDER)
-	n_sea += _register_pillar_array_catalog(c, "canal_corridor", "canals", "Pound-Lock Canals", "CanalLocksSim", "maritime", "Canal Reach", "#35667a", CanalLocksSim.CORRIDOR_ARCHETYPES)
+	var n_sea := _register_pillar_dict_catalog(c, "shipyard_hull", "shipyards", ScreenWords.w("codex.entry.shipyards_armadas"), "ShipyardArmadaSim", "maritime", ScreenWords.w("codex.entry.warship_class"), "#295473", ShipyardArmadaSim.VESSEL_SPECS, ShipyardArmadaSim.VESSEL_CLASS_ORDER)
+	n_sea += _register_pillar_dict_catalog(c, "salvage_wreck", "salvage", ScreenWords.w("codex.entry.shipwreck_salvage"), "ShipwreckSalvageSim", "maritime", ScreenWords.w("codex.entry.sunken_wreck"), "#2e4c63", ShipwreckSalvageSim.WRECK_ARCHETYPES, ShipwreckSalvageSim.WRECK_ARCHETYPE_ORDER)
+	n_sea += _register_pillar_array_catalog(c, "canal_corridor", "canals", ScreenWords.w("codex.entry.pound_lock_canals"), "CanalLocksSim", "maritime", "Canal Reach", "#35667a", CanalLocksSim.CORRIDOR_ARCHETYPES)
 	by_kind["maritime"] = n_sea
 	total += n_sea
 
-	var n_way := _register_pillar_array_catalog(c, "postroad_disp", "postroads", "Post Roads & Couriers", "PostRoadsSim", "wayfaring", "Post Dispatch", "#755832", PostRoadsSim.VALID_DISPATCH_KINDS)
-	n_way += _register_pillar_dict_catalog(c, "expedition_th", "expeditions", "Wilderness Expeditions", "WildernessExpeditionSim", "wayfaring", "Expedition Theatre", "#4a633b", WildernessExpeditionSim.THEATRE_SPECS, WildernessExpeditionSim.VALID_THEATRES)
-	n_way += _register_pillar_dict_catalog(c, "signal_fuel", "signals", "Signal Beacons & Relays", "SignalRelaySim", "wayfaring", "Beacon Fuel", "#a65522", SignalRelaySim.FUEL_SPECS, SignalRelaySim.VALID_FUEL_KINDS)
-	n_way += _register_pillar_dict_catalog(c, "caravanserai_st", "caravanserai", "Caravanserais & Silk", "CaravanseraiSim", "wayfaring", "Caravanserai", "#94682b", CaravanseraiSim.STATION_ARCHETYPES, CaravanseraiSim.STATION_ARCHETYPE_ORDER)
-	n_way += _register_pillar_dict_catalog(c, "caravanserai_lux", "caravanserai", "Caravanserais & Silk", "CaravanseraiSim", "wayfaring", "Silk-Road Good", "#94682b", CaravanseraiSim.LUXURY_GOODS, CaravanseraiSim.LUXURY_GOOD_ORDER)
-	n_way += _register_pillar_array_catalog(c, "bridge_mortar", "bridges", "Stone Bridges & Pontage", "StoneBridgeSim", "wayfaring", "Bridge Masonry", "#6b6257", StoneBridgeSim.VALID_MORTAR_KINDS)
-	n_way += _register_pillar_array_catalog(c, "alpine_pass", "alpine", "Alpine Hospices", "AlpineHospiceSim", "wayfaring", "Alpine Pass", "#486882", AlpineHospiceSim.PASS_ARCHETYPES)
+	var n_way := _register_pillar_array_catalog(c, "postroad_disp", "postroads", ScreenWords.w("codex.entry.post_roads_couriers"), "PostRoadsSim", "wayfaring", ScreenWords.w("codex.entry.post_dispatch"), "#755832", PostRoadsSim.VALID_DISPATCH_KINDS)
+	n_way += _register_pillar_dict_catalog(c, "expedition_th", "expeditions", ScreenWords.w("codex.entry.wilderness_expeditions"), "WildernessExpeditionSim", "wayfaring", "Expedition Theatre", "#4a633b", WildernessExpeditionSim.THEATRE_SPECS, WildernessExpeditionSim.VALID_THEATRES)
+	n_way += _register_pillar_dict_catalog(c, "signal_fuel", "signals", ScreenWords.w("codex.entry.signal_beacons_relays"), "SignalRelaySim", "wayfaring", ScreenWords.w("codex.entry.beacon_fuel"), "#a65522", SignalRelaySim.FUEL_SPECS, SignalRelaySim.VALID_FUEL_KINDS)
+	n_way += _register_pillar_dict_catalog(c, "caravanserai_st", "caravanserai", ScreenWords.w("codex.entry.caravanserais_silk"), "CaravanseraiSim", "wayfaring", ScreenWords.w("codex.entry.caravanserai"), "#94682b", CaravanseraiSim.STATION_ARCHETYPES, CaravanseraiSim.STATION_ARCHETYPE_ORDER)
+	n_way += _register_pillar_dict_catalog(c, "caravanserai_lux", "caravanserai", ScreenWords.w("codex.entry.caravanserais_silk"), "CaravanseraiSim", "wayfaring", ScreenWords.w("codex.entry.silk_road_good"), "#94682b", CaravanseraiSim.LUXURY_GOODS, CaravanseraiSim.LUXURY_GOOD_ORDER)
+	n_way += _register_pillar_array_catalog(c, "bridge_mortar", "bridges", ScreenWords.w("codex.entry.stone_bridges_pontage"), "StoneBridgeSim", "wayfaring", ScreenWords.w("codex.entry.bridge_masonry"), "#6b6257", StoneBridgeSim.VALID_MORTAR_KINDS)
+	n_way += _register_pillar_array_catalog(c, "alpine_pass", "alpine", ScreenWords.w("codex.entry.alpine_hospices"), "AlpineHospiceSim", "wayfaring", ScreenWords.w("codex.entry.alpine_pass"), "#486882", AlpineHospiceSim.PASS_ARCHETYPES)
 	by_kind["wayfaring"] = n_way
 	total += n_way
 
-	var n_spec := _register_pillar_dict_catalog(c, "troupe_arch", "troupes", "Travelling Troupes", "TravellingTroupeSim", "spectacle", "Troupe Role", "#8c3b5b", TravellingTroupeSim.ARCHETYPE_SPECS, TravellingTroupeSim.VALID_ARCHETYPES)
-	n_spec += _register_pillar_dict_catalog(c, "troupe_genre", "troupes", "Travelling Troupes", "TravellingTroupeSim", "spectacle", "Stage Genre", "#8c3b5b", TravellingTroupeSim.GENRE_SPECS, TravellingTroupeSim.VALID_GENRES)
-	n_spec += _register_pillar_dict_catalog(c, "menagerie_sp", "menagerie", "Royal Menageries", "RoyalMenagerieSim", "spectacle", "Exotic Beast", "#7a5324", RoyalMenagerieSim.EXOTIC_SPECIES, RoyalMenagerieSim.ALL_SPECIES_IDS)
-	n_spec += _register_pillar_dict_catalog(c, "pageant_carn", "pageants", "Royal Pageants & Fireworks", "PageantFireworksSim", "spectacle", "Pageant", "#9c4034", PageantFireworksSim.CARNIVAL_SPECS, PageantFireworksSim.CARNIVAL_ORDER)
-	n_spec += _register_pillar_dict_catalog(c, "pageant_pyro", "pageants", "Royal Pageants & Fireworks", "PageantFireworksSim", "spectacle", "Pyrotechnic", "#9c4034", PageantFireworksSim.PYRO_SPECS, PageantFireworksSim.PYRO_ORDER)
+	var n_spec := _register_pillar_dict_catalog(c, "troupe_arch", "troupes", ScreenWords.w("codex.entry.travelling_troupes"), "TravellingTroupeSim", "spectacle", ScreenWords.w("codex.entry.troupe_role"), "#8c3b5b", TravellingTroupeSim.ARCHETYPE_SPECS, TravellingTroupeSim.VALID_ARCHETYPES)
+	n_spec += _register_pillar_dict_catalog(c, "troupe_genre", "troupes", ScreenWords.w("codex.entry.travelling_troupes"), "TravellingTroupeSim", "spectacle", ScreenWords.w("codex.entry.stage_genre"), "#8c3b5b", TravellingTroupeSim.GENRE_SPECS, TravellingTroupeSim.VALID_GENRES)
+	n_spec += _register_pillar_dict_catalog(c, "menagerie_sp", "menagerie", ScreenWords.w("codex.entry.royal_menageries"), "RoyalMenagerieSim", "spectacle", ScreenWords.w("codex.entry.exotic_beast"), "#7a5324", RoyalMenagerieSim.EXOTIC_SPECIES, RoyalMenagerieSim.ALL_SPECIES_IDS)
+	n_spec += _register_pillar_dict_catalog(c, "pageant_carn", "pageants", ScreenWords.w("codex.entry.royal_pageants_fireworks"), "PageantFireworksSim", "spectacle", ScreenWords.w("codex.entry.pageant"), "#9c4034", PageantFireworksSim.CARNIVAL_SPECS, PageantFireworksSim.CARNIVAL_ORDER)
+	n_spec += _register_pillar_dict_catalog(c, "pageant_pyro", "pageants", ScreenWords.w("codex.entry.royal_pageants_fireworks"), "PageantFireworksSim", "spectacle", ScreenWords.w("codex.entry.pyrotechnic"), "#9c4034", PageantFireworksSim.PYRO_SPECS, PageantFireworksSim.PYRO_ORDER)
 	by_kind["spectacle"] = n_spec
 	total += n_spec
 
@@ -2978,7 +2847,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 	var n_cal := 0
 	for s_idx in CalendarSeasonHud.SEASONS.size():
 		var sname := CalendarSeasonHud.SEASONS[s_idx]
-		var months: Array = CalendarSeasonHud.SEASON_MONTHS.get(sname, []) as Array
+		var months: Array = CalendarSeasonHud.season_months(sname)
 		var m_str := ", ".join(months)
 		var eid := "alman:season_%s" % sname.to_lower()
 		if not _entries.has(eid):
@@ -2988,19 +2857,19 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 				"aliases": [sname.to_lower(), "almanac_" + sname.to_lower()],
 				"chapter": c,
 				"kind": "calendar",
-				"title": "%s Quarter (%s)" % [sname, m_str],
-				"subtitle": "Calendar Almanac (G-48) · 90 Days · 3 Canonical Months",
+				"title": ScreenWords.w("codex.entry.quarter", {"sname": sname, "m_str": m_str}),
+				"subtitle": ScreenWords.w("codex.entry.calendar_almanac_g_48_90_days_3"),
 				"rollout": "W5",
 				"group": "calendar_almanac",
 				"dark": false,
-				"summary": "Canonical 90-day Realm season (%s) driving WeatherClimateSim temperatures, crop yields, road travel, and cultural holidays." % m_str,
-				"field_notes": "Season Index: %d/4 · Months: %s (30 days each, 1440 ticks/day).\nBound live to CalendarSeasonHud (G-48), WeatherClimateSim seasonal climate tables, and AstronomyOmensSim lunar tides." % [s_idx + 1, m_str],
-				"fog_hint": "Canonical Realm seasonal almanac entry. Observe the passing of %s in the Living Valley." % sname,
+				"summary": ScreenWords.w("codex.entry.canonical_90_day_realm_season", {"m_str": m_str}),
+				"field_notes": ScreenWords.w("codex.entry.season_index_4_months_30_days", {"s_idx": s_idx + 1, "m_str": m_str}),
+				"fog_hint": ScreenWords.w("codex.entry.canonical_realm_seasonal", {"sname": sname}),
 				"tags": [c, "calendar", "season", sname.to_lower(), "g48", "W5"],
-				"badge_primary": "Season Almanac",
+				"badge_primary": ScreenWords.w("codex.entry.season_almanac"),
 				"badge_secondary": sname,
 				"accent_hex": String(CalendarSeasonHud.SEASON_ACCENT_HEX.get(sname, "#6fa868")),
-				"meta": {"pillar_id": "calendar_almanac", "pillar_title": "Calendar Almanac (G-48)", "sim_class": "CalendarSeasonHud", "season": sname, "months": m_str, "days": 90},
+				"meta": {"pillar_id": "calendar_almanac", "pillar_title": ScreenWords.w("codex.entry.calendar_almanac_g_48"), "sim_class": "CalendarSeasonHud", "season": sname, "months": m_str, "days": 90},
 			})
 			n_cal += 1
 
@@ -3012,7 +2881,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			var orow: Dictionary = okinds[ok] as Dictionary
 			var cyc := int(ocyc.get(ok, 7))
 			var dur_h := int(orow.get("duration_h", 6))
-			var vis := String(orow.get("visible", "Settlement civic gathering"))
+			var vis := String(orow.get("visible", ScreenWords.w("codex.entry.settlement_civic_gathering")))
 			var eid := "alman:observance_%s" % _slugify(ok)
 			if not _entries.has(eid):
 				_register_entry({
@@ -3021,19 +2890,19 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 					"aliases": [ok.to_lower()],
 					"chapter": c,
 					"kind": "calendar",
-					"title": "%s Observance" % _titleize_slug(ok),
-					"subtitle": "Settlement Observance · Every %d Days (%dh)" % [cyc, dur_h],
+					"title": ScreenWords.w("codex.entry.observance", {"titleize_slug": _titleize_slug(ok)}),
+					"subtitle": ScreenWords.w("codex.entry.settlement_observance_every", {"cyc": cyc, "dur_h": dur_h}),
 					"rollout": "W5",
 					"group": "calendar_almanac",
 					"dark": false,
-					"summary": "Recurring %d-day cultural observance tracked live in CalendarSeasonHud: %s." % [cyc, vis],
-					"field_notes": "Cycle: Every %d days · Duration: %d hours.\nVisible Sign: %s." % [cyc, dur_h, vis],
-					"fog_hint": "Local civic observance from data/cultures/_observances.json.",
+					"summary": ScreenWords.w("codex.entry.recurring_day_cultural", {"cyc": cyc, "vis": vis}),
+					"field_notes": ScreenWords.w("codex.entry.cycle_every_days_duration_hours", {"cyc": cyc, "dur_h": dur_h, "vis": vis}),
+					"fog_hint": ScreenWords.w("codex.entry.local_civic_observance_from"),
 					"tags": [c, "calendar", "observance", ok, "W5"],
-					"badge_primary": "Observance",
-					"badge_secondary": "Every %dd" % cyc,
+					"badge_primary": ScreenWords.w("codex.entry.observance_2"),
+					"badge_secondary": ScreenWords.w("codex.entry.every_d", {"cyc": cyc}),
 					"accent_hex": "#8c6d36",
-					"meta": {"pillar_id": "calendar_almanac", "pillar_title": "Calendar Almanac (G-48)", "sim_class": "CalendarSeasonHud", "cycle_days": cyc, "duration_h": dur_h},
+					"meta": {"pillar_id": "calendar_almanac", "pillar_title": ScreenWords.w("codex.entry.calendar_almanac_g_48"), "sim_class": "CalendarSeasonHud", "cycle_days": cyc, "duration_h": dur_h},
 				})
 				n_cal += 1
 	by_kind["calendar"] = n_cal
@@ -3074,27 +2943,27 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 						"aliases": ["soundbank_" + cat_k, cat_k + "_audio"],
 						"chapter": c,
 						"kind": "audio",
-						"title": "SoundBank: %s (%d Cues)" % [_titleize_slug(cat_k), clist.size()],
-						"subtitle": "JOB-034 Live MP3 Pack · %d On-Disk Cues · 5-Bus Mixer" % clist.size(),
+						"title": ScreenWords.w("codex.entry.soundbank_cues", {"titleize_slug": _titleize_slug(cat_k), "clist": clist.size()}),
+						"subtitle": ScreenWords.w("codex.entry.job_034_live_mp3_pack_on_disk", {"clist": clist.size()}),
 						"rollout": "W5",
 						"group": "audio_pack",
 						"dark": false,
-						"summary": "Live %s acoustic cue bank (%d on-disk .mp3 files) dispatched through SoundBank & WorldAudioBridge." % [_titleize_slug(cat_k), clist.size()],
-						"field_notes": "Category: %s · Registered On-Disk MP3s: %d (of %d total SoundBank cues).\nSample Cues: %s." % [_titleize_slug(cat_k), clist.size(), aud_total_cues, sample_s],
-						"fog_hint": "Audio cue bank registered in game/audio/sounds.json.",
+						"summary": ScreenWords.w("codex.entry.live_acoustic_cue_bank_on_disk", {"titleize_slug": _titleize_slug(cat_k), "clist": clist.size()}),
+						"field_notes": ScreenWords.w("codex.entry.category_registered_on_disk", {"titleize_slug": _titleize_slug(cat_k), "clist": clist.size(), "aud_total_cues": int(aud_total_cues), "sample_s": sample_s}),
+						"fog_hint": ScreenWords.w("codex.entry.audio_cue_bank_registered_in"),
 						"tags": [c, "audio", "soundbank", cat_k, "job034", "W5"],
-						"badge_primary": "Audio Bank",
-						"badge_secondary": "%d MP3s" % clist.size(),
+						"badge_primary": ScreenWords.w("codex.entry.audio_bank"),
+						"badge_secondary": ScreenWords.w("codex.entry.mp3s", {"clist": clist.size()}),
 						"accent_hex": "#3d5e7a",
-						"meta": {"pillar_id": "audio_pack", "pillar_title": "SoundBank 146/146 (JOB-034)", "sim_class": "SoundBank", "category": cat_k, "cue_count": clist.size(), "total_bank_cues": aud_total_cues},
+						"meta": {"pillar_id": "audio_pack", "pillar_title": ScreenWords.w("codex.entry.soundbank_146_146_job_034"), "sim_class": "SoundBank", "category": cat_k, "cue_count": clist.size(), "total_bank_cues": aud_total_cues},
 					})
 					n_aud += 1
 	by_kind["audio"] = n_aud
 	total += n_aud
 
 	# Wave 6 Interactive Mechanics: 6-Biome Food-Webs & G-33 Tracking Spoor (WildlifeEcologySim)
-	var n_eco := _register_pillar_dict_catalog(c, "eco_foodweb", "wildlife_ecology", "Living Biome Food-Webs", "WildlifeEcologySim", "wildlife_ecology", "Biome Food-Web", "#2f6b48", WildlifeEcologySim.BIOME_DEFS, WildlifeEcologySim.BIOME_ORDER, false, "W6")
-	n_eco += _register_pillar_dict_catalog(c, "eco_spoor", "wildlife_ecology", "Hunter's G-33 Tracking Spoor", "WildlifeEcologySim", "wildlife_ecology", "Tracking Spoor", "#5b6e34", WildlifeEcologySim.SPOOR_GLYPHS, [], false, "W6")
+	var n_eco := _register_pillar_dict_catalog(c, "eco_foodweb", "wildlife_ecology", ScreenWords.w("codex.entry.living_biome_food_webs"), "WildlifeEcologySim", "wildlife_ecology", "Biome Food-Web", "#2f6b48", WildlifeEcologySim.BIOME_DEFS, WildlifeEcologySim.BIOME_ORDER, false, "W6")
+	n_eco += _register_pillar_dict_catalog(c, "eco_spoor", "wildlife_ecology", ScreenWords.w("codex.entry.hunters_g_33_tracking_spoor"), "WildlifeEcologySim", "wildlife_ecology", ScreenWords.w("codex.entry.tracking_spoor"), "#5b6e34", WildlifeEcologySim.SPOOR_GLYPHS, [], false, "W6")
 	by_kind["wildlife_ecology"] = n_eco
 	total += n_eco
 
@@ -3107,7 +2976,7 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			var n_horse := 0
 			for ck: String in ["BREED_SPECS", "MOUNT_SPECS", "GAIT_SPECS"]:
 				if h_consts.has(ck) and h_consts[ck] is Dictionary:
-					n_horse += _register_pillar_dict_catalog(c, "horse_" + ck.to_lower(), "horsemanship", "Horsemanship & Stables", "HorsemanshipStablesSim", "horsemanship", "Horsemanship", "#7a5328", h_consts[ck] as Dictionary, [], false, "W6")
+					n_horse += _register_pillar_dict_catalog(c, "horse_" + ck.to_lower(), "horsemanship", ScreenWords.w("codex.entry.horsemanship_stables"), "HorsemanshipStablesSim", "horsemanship", ScreenWords.w("codex.entry.horsemanship"), "#7a5328", h_consts[ck] as Dictionary, [], false, "W6")
 			if n_horse > 0:
 				by_kind["horsemanship"] = n_horse
 				total += n_horse
@@ -3119,25 +2988,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w9_cross_realm_waypost",
 			"aliases": ["cross_realm_waypost", "waypost", "carriage_routes", "realm_travel_signpost", "f7_waypost"],
 			"kind": "wayfaring",
-			"title": "Cross-Realm Waypost & Carriage Routes ([@open_travel])",
-			"subtitle": "All 4 Playable Realms · 4-Arm Timber Signpost & Journey Itinerary Log",
+			"title": ScreenWords.w("codex.entry.cross_realm_waypost_carriage"),
+			"subtitle": ScreenWords.w("codex.entry.all_4_playable_realms_4_arm"),
 			"rollout": "W9",
 			"group": "realm_travel",
 			"dark": false,
-			"summary": "Carved four-arm oak fingerpost and [@open_travel] Waypost overlay linking The Living Valley, %s, The Sunken Flagon Inn, and Sunken Vault Dungeon seamlessly." % _HT,
+			"summary": ScreenWords.w("codex.entry.carved_four_arm_oak_fingerpost", {"ht": _HT}),
 			"field_notes": "Mounted at a grounded crossroads in every playable realm, the 4-Arm Waypost Signpost (and the small waypost pill at the top centre) opens the upright Waypost & Carriage Route Overlay via canonical `open_travel`.\nRoute cards show league distances (2 to 7 leagues), carriage times, and current HERE markers, auto-switching between Hearthfolk parchment and Sunken Vault dark-stone registers while recording lossless `$i64` hop logs per player slot.",
-			"fog_hint": "Press [@open_travel] or approach the lantern-lit 4-arm timber fingerpost standing at any realm's crossroads.",
+			"fog_hint": ScreenWords.w("codex.entry.press_or_approach_the_lantern"),
 			"tags": ["waypost", "fast_travel", "f7", "signpost", "carriage", "routes", "cross_realm", "open_travel"],
-			"badge_primary": "Fast Travel",
-			"badge_secondary": "[@open_travel] · 4 Realms",
+			"badge_primary": ScreenWords.w("codex.entry.fast_travel"),
+			"badge_secondary": ScreenWords.w("codex.entry.n_4_realms"),
 			"accent_hex": "#c8963e",
 			"meta": {
 				"pillar_id": "realm_travel",
-				"pillar_title": "Cross-Realm Fast-Travel",
+				"pillar_title": ScreenWords.w("codex.entry.cross_realm_fast_travel"),
 				"sim_class": "RealmTravelSignpost",
-				"realms": "Valley · %s · Flagon · Vault" % _HN,
-				"hotkey": "[@open_travel] or the signpost itself [@interact]",
-				"milestone": "Wave 9B",
+				"realms": ScreenWords.w("codex.entry.valley_flagon_vault", {"hn": _HN}),
+				"hotkey": ScreenWords.w("codex.entry.or_the_signpost_itself"),
+				"milestone": ScreenWords.w("codex.entry.wave_9b"),
 			},
 		},
 		{
@@ -3145,25 +3014,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w7_royal_stables",
 			"aliases": ["royal_stables", "coaching_stables", "farrier_anvil", "winter_calkins"],
 			"kind": "horsemanship",
-			"title": "Coaching Stables Post & Farrier Anvil",
-			"subtitle": "The Living Valley · Destrier Grooming, Winter Calkins & Charge Drills",
+			"title": ScreenWords.w("codex.entry.coaching_stables_post_farrier"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_destrier"),
 			"rollout": "W7",
 			"group": "valley_stations",
 			"dark": false,
-			"summary": "Timber hitching bay and hot-shoeing farrier anvil on the Village Green for bonding your Destrier, forging winter calkin shoes, and testing lance charge momentum.",
-			"field_notes": "At the Coaching Stables Post & Farrier Anvil you can tend your horse and ride drills.\nCurry-comb your Ironclad Destrier to lift mount Bond Tier, hammer winter calkin horseshoes (+270 snow and mud traction grip), and clock fixed-point `$i64` couched-lance charge shock in kilojoules.",
-			"fog_hint": "Follow the smell of hoof-horn and glowing farrier coals along the east side of the Living Valley Green.",
+			"summary": ScreenWords.w("codex.entry.timber_hitching_bay_and_hot"),
+			"field_notes": ScreenWords.w("codex.entry.at_the_coaching_stables_post"),
+			"fog_hint": ScreenWords.w("codex.entry.follow_the_smell_of_hoof_horn"),
 			"tags": ["valley", "living_valley", "royal_stables", "stables", "farrier", "destrier", "calkins", "horsemanship"],
-			"badge_primary": "Valley Station",
-			"badge_secondary": "Horsemanship",
+			"badge_primary": ScreenWords.w("codex.entry.valley_station"),
+			"badge_secondary": ScreenWords.w("codex.entry.horsemanship"),
 			"accent_hex": "#c47a46",
 			"meta": {
 				"pillar_id": "horsemanship",
-				"pillar_title": "Living Valley RPG Stations",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_rpg_stations"),
 				"sim_class": "ValleyActivityStations",
-				"realm": "The Living Valley",
-				"actions": "Groom Destrier · Winter Calkins · Charge",
-				"milestone": "Wave 7",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"actions": ScreenWords.w("codex.entry.groom_destrier_winter_calkins"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -3171,25 +3040,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w7_hunters_trailhead",
 			"aliases": ["hunters_trailhead", "woodland_hunters_spoor_post", "spoor_post"],
 			"kind": "wildlife_ecology",
-			"title": "Woodland Hunter's Spoor Post",
-			"subtitle": "The Living Valley · G-33 Spoor Tracks, Wind-Scent & Food-Web Raids",
+			"title": ScreenWords.w("codex.entry.woodland_hunters_spoor_post"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_g_33_spoor"),
 			"rollout": "W7",
 			"group": "valley_stations",
 			"dark": false,
-			"summary": "Carved woodland ranger post at the north-east edge of the Village Green charting Red Stag & Dire Wolf G-33 spoor glyphs, wind-scent cones, and predator raids.",
-			"field_notes": "At the Woodland Hunter's Spoor Post you can learn to read tracks.\nRead colour-blind-safe G-33 hoofprint and claw-bark glyphs, calculate upwind versus downwind olfactory detection radii across the active wind vector, and survey Lotka-Volterra herd balances affecting caravan road-raid risk.",
-			"fog_hint": "Seek the antler-topped timber spoor post at the north-east woodland margin of the Living Valley Green.",
+			"summary": ScreenWords.w("codex.entry.carved_woodland_ranger_post_at"),
+			"field_notes": ScreenWords.w("codex.entry.at_the_woodland_hunters_spoor"),
+			"fog_hint": ScreenWords.w("codex.entry.seek_the_antler_topped_timber"),
 			"tags": ["valley", "living_valley", "hunters_trailhead", "spoor", "g33", "wildlife", "scent", "food_web"],
-			"badge_primary": "Valley Station",
-			"badge_secondary": "G-33 Tracking",
+			"badge_primary": ScreenWords.w("codex.entry.valley_station"),
+			"badge_secondary": ScreenWords.w("codex.entry.g_33_tracking"),
 			"accent_hex": "#58b068",
 			"meta": {
 				"pillar_id": "wildlife_ecology",
-				"pillar_title": "Living Valley RPG Stations",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_rpg_stations"),
 				"sim_class": "ValleyActivityStations",
-				"realm": "The Living Valley",
-				"tools": "G-33 Spoor · Wind-Scent · Food-Web",
-				"milestone": "Wave 7",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"tools": ScreenWords.w("codex.entry.g_33_spoor_wind_scent_food_web"),
+				"milestone": ScreenWords.w("codex.entry.wave_7"),
 			},
 		},
 		{
@@ -3197,25 +3066,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w8_salt_merchant_caravan",
 			"aliases": ["salt_caravan", "salt_merchant_caravan", "east_caravan_pullout"],
 			"kind": "wayfaring",
-			"title": "Salt-Merchant Caravan",
-			"subtitle": "The Living Valley · East Caravan Pullout, Cured Salt & Trade Rumours",
+			"title": ScreenWords.w("codex.entry.salt_merchant_caravan"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_east_caravan"),
 			"rollout": "W8",
 			"group": "valley_encounters",
 			"dark": false,
-			"summary": "Canvas-hooded salt wain and pack-mules resting at the East Caravan Pullout, offering cured rations, pelt barter, trade rumours, and live cargo manifests.",
-			"field_notes": "Anchored along the Belorgard trade corridor and wired into CaravanRouteSim, ItemLedger, and RumourContractEngine.\nTravellers may buy cured mine-salt provisions, sell valley pelts at the road's going rate, buy a trade lead for %s, or look over the wagons and their escort." % VoiceWords.money(12),
-			"fog_hint": "Walk the East Caravan Pullout road beyond the Living Valley commons to spot amber-lantern salt wagons.",
+			"summary": ScreenWords.w("codex.entry.canvas_hooded_salt_wain_and"),
+			"field_notes": ScreenWords.w("codex.entry.anchored_along_the_belorgard", {"money": VoiceWords.money(12)}),
+			"fog_hint": ScreenWords.w("codex.entry.walk_the_east_caravan_pullout"),
 			"tags": ["valley", "living_valley", "encounter", "roadside", "salt_caravan", "caravan", "barter", "trade"],
-			"badge_primary": "Road Encounter",
-			"badge_secondary": "Salt Trade",
+			"badge_primary": ScreenWords.w("codex.entry.road_encounter"),
+			"badge_secondary": ScreenWords.w("codex.entry.salt_trade"),
 			"accent_hex": "#e0a13e",
 			"meta": {
 				"pillar_id": "valley_encounters",
-				"pillar_title": "Living Valley Roadside Encounters",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_roadside"),
 				"sim_class": "ValleyRoadEncounters",
-				"realm": "The Living Valley",
-				"location": "East Caravan Pullout",
-				"milestone": "Wave 8A",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"location": ScreenWords.w("codex.entry.east_caravan_pullout"),
+				"milestone": ScreenWords.w("codex.entry.wave_8a"),
 			},
 		},
 		{
@@ -3223,25 +3092,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w8_hearthguard_road_patrol",
 			"aliases": ["road_patrol", "hearthguard_patrol", "hearthguard_road_patrol"],
 			"kind": "wayfaring",
-			"title": "Hearthguard Road Patrol",
-			"subtitle": "The Living Valley · Twin Belorgard Watchmen, Wolf-Raid Reports & Bounties",
+			"title": ScreenWords.w("codex.entry.hearthguard_road_patrol"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_twin"),
 			"rollout": "W8",
 			"group": "valley_encounters",
 			"dark": false,
-			"summary": "Pair of kettle-helmed Hearthguard spear-and-shield watchmen pacing the Belorgard East Road to guard merchant wains against wolf packs and poachers.",
-			"field_notes": "Stepping deterministically along grounded valley road waypoints, the Hearthguard Road Patrol connects WildlifeEcologySim predator pressure with MercenaryCompanySim musters.\nHail them to read live wolf-raid threat odds, claim road-clearance bounty stipends, file poaching spoor sightings, or run an escort rally check.",
-			"fog_hint": "Watch for twin spears and hooded road-lanterns patrolling the Belorgard East Road in The Living Valley.",
+			"summary": ScreenWords.w("codex.entry.pair_of_kettle_helmed"),
+			"field_notes": ScreenWords.w("codex.entry.stepping_deterministically"),
+			"fog_hint": ScreenWords.w("codex.entry.watch_for_twin_spears_and"),
 			"tags": ["valley", "living_valley", "encounter", "roadside", "hearthguard", "patrol", "wolves", "bounty"],
-			"badge_primary": "Road Encounter",
-			"badge_secondary": "Road Watch",
+			"badge_primary": ScreenWords.w("codex.entry.road_encounter"),
+			"badge_secondary": ScreenWords.w("codex.entry.road_watch"),
 			"accent_hex": "#c9534b",
 			"meta": {
 				"pillar_id": "valley_encounters",
-				"pillar_title": "Living Valley Roadside Encounters",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_roadside"),
 				"sim_class": "ValleyRoadEncounters",
-				"realm": "The Living Valley",
-				"location": "Belorgard East Road",
-				"milestone": "Wave 8A",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"location": ScreenWords.w("codex.entry.belorgard_east_road"),
+				"milestone": ScreenWords.w("codex.entry.wave_8a"),
 			},
 		},
 		{
@@ -3249,25 +3118,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w8_wandering_minstrel",
 			"aliases": ["wandering_minstrel", "wandering_ballad_minstrel", "ballad_minstrel"],
 			"kind": "spectacle",
-			"title": "Wandering Ballad Minstrel",
-			"subtitle": "The Living Valley · West Crossroads Milestone, Lute Songs & Road Tales",
+			"title": ScreenWords.w("codex.entry.wandering_ballad_minstrel"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_west"),
 			"rollout": "W8",
 			"group": "valley_encounters",
 			"dark": false,
-			"summary": "Travelling lutist resting beside the carved West Crossroads milestone who plays seasonal Hearthfolk ballads, composes Chronicle verses, and swaps road tales.",
-			"field_notes": "Driven by FestivalTourneySim and AdaptiveMusicDirector, the Wandering Ballad Minstrel turns live Chronicle wars, heroes, and settlements into four-stanza songs.\nRequest a seasonal lute ballad, commission a Chronicle verse with victory flourish, or trade valley road tales such as 'The Lantern at Redmere Salt Ford' to lift morale and record lore.",
-			"fog_hint": "Listen for lute chords beside the moss-carved West Crossroads milestone in The Living Valley.",
+			"summary": ScreenWords.w("codex.entry.travelling_lutist_resting"),
+			"field_notes": ScreenWords.w("codex.entry.driven_by_festivaltourneysim"),
+			"fog_hint": ScreenWords.w("codex.entry.listen_for_lute_chords_beside"),
 			"tags": ["valley", "living_valley", "encounter", "roadside", "minstrel", "ballad", "lute", "chronicle"],
-			"badge_primary": "Road Encounter",
-			"badge_secondary": "Ballad Lore",
+			"badge_primary": ScreenWords.w("codex.entry.road_encounter"),
+			"badge_secondary": ScreenWords.w("codex.entry.ballad_lore"),
 			"accent_hex": "#66b576",
 			"meta": {
 				"pillar_id": "valley_encounters",
-				"pillar_title": "Living Valley Roadside Encounters",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_roadside"),
 				"sim_class": "ValleyRoadEncounters",
-				"realm": "The Living Valley",
-				"location": "West Crossroads Milestone",
-				"milestone": "Wave 8A",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"location": ScreenWords.w("codex.entry.west_crossroads_milestone"),
+				"milestone": ScreenWords.w("codex.entry.wave_8a"),
 			},
 		},
 		{
@@ -3275,25 +3144,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w9_moonwort_herbalist_glade",
 			"aliases": ["moonwort_glade", "moonwort_herbalist_glade", "herbalist_glade"],
 			"kind": "wayfaring",
-			"title": "Moonwort Herbalist Glade",
-			"subtitle": "The Living Valley · Wild Apothecary Clearing & Silvery Moonwort Fronds",
+			"title": ScreenWords.w("codex.entry.moonwort_herbalist_glade"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_wild"),
 			"rollout": "W9",
 			"group": "valley_wilderness",
 			"dark": false,
-			"summary": "Sun-dappled birch and fern clearing off the Living Valley footpath where herbalists gather pale moonwort, lungwort, and dew-fresh poultice simples.",
-			"field_notes": "Hidden past the meadow hedgerows, the Moonwort Herbalist Glade rewards curious wayfarers with fresh medicinal fronds, apothecary lore, and restorative herbal bundles prized by both village physicks and subterranean alembic brewers.\nBotanical abundance shifts gently with the 4-season lunar calendar.",
-			"fog_hint": "Step off the Living Valley verge into the quiet birch hollows to smell crushed moonwort and wild thyme.",
+			"summary": ScreenWords.w("codex.entry.sun_dappled_birch_and_fern"),
+			"field_notes": ScreenWords.w("codex.entry.hidden_past_the_meadow"),
+			"fog_hint": ScreenWords.w("codex.entry.step_off_the_living_valley"),
 			"tags": ["valley", "living_valley", "wilderness", "moonwort", "herbalist", "glade", "apothecary", "forage"],
-			"badge_primary": "Wilderness Site",
-			"badge_secondary": "Herbalism",
+			"badge_primary": ScreenWords.w("codex.entry.wilderness_site"),
+			"badge_secondary": ScreenWords.w("codex.entry.herbalism"),
 			"accent_hex": "#3b7a57",
 			"meta": {
 				"pillar_id": "valley_wilderness_w9",
-				"pillar_title": "Living Valley Wilderness Sites",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_wilderness_sites"),
 				"sim_class": "LivingValley",
-				"realm": "The Living Valley",
-				"forage": "Moonwort fronds & apothecary herbs",
-				"milestone": "Wave 9C",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"forage": ScreenWords.w("codex.entry.moonwort_fronds_apothecary"),
+				"milestone": ScreenWords.w("codex.entry.wave_9c"),
 			},
 		},
 		{
@@ -3301,25 +3170,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w9_elder_moss_wayshrine",
 			"aliases": ["elder_moss_wayshrine", "standing_stone_wayshrine", "wayshrine"],
 			"kind": "wayfaring",
-			"title": "Elder Moss Standing-Stone Wayshrine",
-			"subtitle": "The Living Valley · Lichen Monolith, Wayfarer Blessing & Ancient Boundary",
+			"title": ScreenWords.w("codex.entry.elder_moss_standing_stone"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_lichen"),
 			"rollout": "W9",
 			"group": "valley_wilderness",
 			"dark": false,
-			"summary": "Weathered lichen-draped standing stone overlooking the Living Valley hills where travellers pause for seasonal blessings, omens, and older-age boundary inscriptions.",
-			"field_notes": "Older than Belorgard's timber palisades, the Elder Moss Standing-Stone Wayshrine marks an ancient shire boundary aligned to the solstice ridge.\nWayfarers who kindle a pine-twig offering or study its weathered spiral carvings receive quiet hearth-morale steadiness and Chronicle omen notes.",
-			"fog_hint": "Look along the mossy upland knolls of The Living Valley for a tall lichen-veined monolith.",
+			"summary": ScreenWords.w("codex.entry.weathered_lichen_draped"),
+			"field_notes": ScreenWords.w("codex.entry.older_than_belorgards_timber"),
+			"fog_hint": ScreenWords.w("codex.entry.look_along_the_mossy_upland"),
 			"tags": ["valley", "living_valley", "wilderness", "elder_moss", "standing_stone", "wayshrine", "omen"],
-			"badge_primary": "Wilderness Site",
-			"badge_secondary": "Wayshrine",
+			"badge_primary": ScreenWords.w("codex.entry.wilderness_site"),
+			"badge_secondary": ScreenWords.w("codex.entry.wayshrine"),
 			"accent_hex": "#4a6b52",
 			"meta": {
 				"pillar_id": "valley_wilderness_w9",
-				"pillar_title": "Living Valley Wilderness Sites",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_wilderness_sites"),
 				"sim_class": "LivingValley",
-				"realm": "The Living Valley",
-				"blessing": "Wayfarer reflection & seasonal omens",
-				"milestone": "Wave 9C",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"blessing": ScreenWords.w("codex.entry.wayfarer_reflection_seasonal"),
+				"milestone": ScreenWords.w("codex.entry.wave_9c"),
 			},
 		},
 		{
@@ -3327,25 +3196,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w9_stag_hollow_spoor_blind",
 			"aliases": ["stag_hollow", "stag_hollow_spoor_blind", "g33_spoor_blind", "spoor_blind"],
 			"kind": "wildlife_ecology",
-			"title": "Stag-Hollow G-33 Spoor Blind",
-			"subtitle": "The Living Valley · Concealed Willow Hide & Colour-Blind-Safe Game Run",
+			"title": ScreenWords.w("codex.entry.stag_hollow_g_33_spoor_blind"),
+			"subtitle": ScreenWords.w("codex.entry.the_living_valley_concealed"),
 			"rollout": "W9",
 			"group": "valley_wilderness",
 			"dark": false,
-			"summary": "Woven willow hunting blind overlooking a quiet woodland hollow laced with distinct G-33 geometric stag-hoof, antler-rub, and timber-wolf tracking glyphs.",
-			"field_notes": "Built downwind of a seasonal red-stag crossing, the Stag-Hollow G-33 Spoor Blind pairs quiet wilderness scouting with RealmGDX's colour-blind-safe tracking symbols.\nObserving from the woven hide lets hunters chart herd migrations, gauge wind-scent drift, and anticipate nocturnal wolf packs before they threaten valley roads.",
-			"fog_hint": "Trace cleft deer tracks into the wooded hollow beyond the Living Valley commons to discover the woven willow blind.",
+			"summary": ScreenWords.w("codex.entry.woven_willow_hunting_blind"),
+			"field_notes": ScreenWords.w("codex.entry.built_downwind_of_a_seasonal"),
+			"fog_hint": ScreenWords.w("codex.entry.trace_cleft_deer_tracks_into"),
 			"tags": ["valley", "living_valley", "wilderness", "stag_hollow", "spoor_blind", "g33", "hunting", "wildlife"],
-			"badge_primary": "Wilderness Site",
-			"badge_secondary": "G-33 Blind",
+			"badge_primary": ScreenWords.w("codex.entry.wilderness_site"),
+			"badge_secondary": ScreenWords.w("codex.entry.g_33_blind"),
 			"accent_hex": "#4d6b38",
 			"meta": {
 				"pillar_id": "valley_wilderness_w9",
-				"pillar_title": "Living Valley Wilderness Sites",
+				"pillar_title": ScreenWords.w("codex.entry.living_valley_wilderness_sites"),
 				"sim_class": "WildlifeEcologySim",
-				"realm": "The Living Valley",
-				"accessibility": "G-33 shape-coded spoor markers",
-				"milestone": "Wave 9C",
+				"realm": ScreenWords.w("codex.entry.the_living_valley"),
+				"accessibility": ScreenWords.w("codex.entry.g_33_shape_coded_spoor_markers"),
+				"milestone": ScreenWords.w("codex.entry.wave_9c"),
 			},
 		},
 		{
@@ -3353,25 +3222,25 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 			"slug": "w7_perf_telemetry_hud",
 			"aliases": ["perf_telemetry_hud", "perf_hud", "min_spec_monitor", "debug_render_overlay"],
 			"kind": "calendar",
-			"title": "Live Perf Telemetry HUD ([@debug_render_overlay] Min-Spec Monitor)",
-			"subtitle": "Chronicle Observatory · $i64 p50/p95/p99 Frame Pacing & 60 FPS Budget Grade",
+			"title": ScreenWords.w("codex.entry.live_perf_telemetry_hud_min"),
+			"subtitle": ScreenWords.w("codex.entry.chronicle_observatory_i64_p50"),
 			"rollout": "W8",
 			"group": "telemetry_observatory",
 			"dark": false,
-			"summary": "Obsidian-and-gold telemetry HUD toggled via [@debug_render_overlay] or `perf toggle`, measuring `$i64` microsecond p50/p95/p99 pacing, memory MB, and orphan nodes.",
-			"field_notes": "Mounted unobtrusively beneath CalendarHud inside WorldHudOrchestrator and auto-suppressed cleanly during Photo Mode and blocking modals, PerfTelemetryHud maintains a per-slot deterministic `$i64` microsecond ring buffer.\nGrades live frame pacing against min-spec thresholds (`GOLD_60FPS` <= 16.67 ms, `SILVER_30FPS` <= 33.33 ms, `WARN_SPIKE` > 50 ms) with live sparkline, active pillar count, and zero-orphan verification.",
-			"fog_hint": "Press [@debug_render_overlay] or type `perf status` in the Dev Console during any realm session.",
+			"summary": ScreenWords.w("codex.entry.obsidian_and_gold_telemetry_hud"),
+			"field_notes": ScreenWords.w("codex.entry.mounted_unobtrusively_beneath"),
+			"fog_hint": ScreenWords.w("codex.entry.press_or_type_perf_status_in"),
 			"tags": ["perf", "perf_telemetry_hud", "telemetry", "fps", "60fps", "min_spec", "f3", "f12", "debug_render_overlay"],
-			"badge_primary": "Perf Monitor",
-			"badge_secondary": "[@debug_render_overlay] · 60 FPS",
+			"badge_primary": ScreenWords.w("codex.entry.perf_monitor"),
+			"badge_secondary": ScreenWords.w("codex.entry.n_60_fps"),
 			"accent_hex": "#d4b06a",
 			"meta": {
 				"pillar_id": "perf_telemetry",
-				"pillar_title": "Perf Telemetry HUD (60 FPS)",
+				"pillar_title": ScreenWords.w("codex.entry.perf_telemetry_hud_60_fps"),
 				"sim_class": "PerfTelemetryHud",
-				"grades": "GOLD_60FPS / SILVER_30FPS / WARN_SPIKE",
+				"grades": ScreenWords.w("codex.entry.gold_60fps_silver_30fps_warn"),
 				"hotkey": "[@debug_render_overlay]",
-				"milestone": "Wave 7 / 8D",
+				"milestone": ScreenWords.w("codex.entry.wave_7_8d"),
 			},
 		},
 	]
@@ -3803,7 +3672,7 @@ func get_entry_for_slot(slot: int, raw_entry_id: String, preferred_chapter: Stri
 	view["discovery_source"] = disc_source
 	view["visible_summary"] = String(view["summary"]) if disc_flag else String(view["fog_hint"])
 	view["visible_field_notes"] = String(view["field_notes"]) if disc_flag else (
-		"FOG OF LORE — UNCHARTED ENTRY\n" + String(view["fog_hint"])
+		ScreenWords.w("codex.entry.fog_of_lore_uncharted_entry") + String(view["fog_hint"])
 	)
 	# Action markers ("[@interact]") read as the slot's present key or pad button (InputPrompt).
 	for k: String in ["title", "summary", "field_notes", "fog_hint", "badge_secondary", "visible_summary", "visible_field_notes"]:
@@ -3841,7 +3710,7 @@ func get_completion_summary(slot: int) -> Dictionary:
 		var bps := (dc * 10000) / maxi(1, tot) if tot > 0 else 0
 		by_chapter[cid] = {
 			"chapter": cid,
-			"title": String((CHAPTER_META[cid] as Dictionary)["title"]),
+			"title": String((ScreenWords.said(CHAPTER_META[cid]) as Dictionary)["title"]),
 			"discovered": dc,
 			"total": tot,
 			"bookmarked": bc,
@@ -4018,9 +3887,9 @@ func pack_format3_envelope(slot_list: Array = []) -> Dictionary:
 		prog_sections.append(SaveGame.slot_section(s, _export_slot_slice(s), 1))
 
 	var chunks: Array = [
-		SaveGame.make_chunk("KNOB", PackedByteArray(), 2, SaveGame.F_CONTRACT),
-		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload(slots_clean), 1, SaveGame.F_CONTRACT),
-		SaveGame.make_sectioned_chunk("PROG", prog_sections, 1, SaveGame.F_OPTIONAL),
+		SaveGame.make_chunk("KNOB", PackedByteArray(), 2, SaveGame.F_CONTRACT),  # l10n: ok (a tag of the save file)
+		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload(slots_clean), 1, SaveGame.F_CONTRACT),  # l10n: ok (an id CodexWords reads)
+		SaveGame.make_sectioned_chunk("PROG", prog_sections, 1, SaveGame.F_OPTIONAL),  # l10n: ok (an id CodexWords reads)
 	]
 	return SaveGame.build_envelope(header, chunks)
 
@@ -4064,4 +3933,4 @@ static func _heat_words(c: int) -> String:
 
 ## Weather in words: "mild", "cold", "hot".
 static func _weather_words(c: float) -> String:
-	return "bitter cold" if c <= -10.0 else "freezing" if c <= 0.0 else "cold" if c <= 8.0 else "cool" if c <= 14.0 else "mild" if c <= 21.0 else "warm" if c <= 29.0 else "hot"
+	return ScreenWords.w("codex.entry.bitter_cold") if c <= -10.0 else "freezing" if c <= 0.0 else "cold" if c <= 8.0 else "cool" if c <= 14.0 else "mild" if c <= 21.0 else "warm" if c <= 29.0 else "hot"

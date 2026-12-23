@@ -11,6 +11,7 @@ extends CanvasLayer
 ## Camera Perspective, Gore), while preserving Step 0c Neutral polish & U2 prompt/bark suppression.
 ## Pausing is a host setting (MULTIPLAYER_READY rule 8): in single-player the host is this player.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
@@ -24,27 +25,27 @@ const COLUMN_H := 836.0
 const SETTINGS_GAP := 16.0
 
 const TABS := [
-	{"id": "gameplay", "label": "GAMEPLAY"},
-	{"id": "controls", "label": "CONTROLS"},
-	{"id": "audio", "label": "AUDIO"},
-	{"id": "accessibility", "label": "ACCESSIBILITY"},
+	{"id": "gameplay", "label": "pause.gameplay"},
+	{"id": "controls", "label": "pause.controls"},
+	{"id": "audio", "label": "pause.audio"},
+	{"id": "accessibility", "label": "pause.accessibility"},
 ]
 
 const TOGGLE_PREFS := [
-	["input.toggle_sprint", "Sprint (Toggle)"],
-	["input.toggle_crouch", "Crouch (Toggle)"],
-	["input.toggle_attack", "Heavy Attack (Toggle)"],
-	["input.toggle_block", "Block (Toggle)"],
-	["input.toggle_yield", "Yield (Toggle)"],
-	["input.toggle_spell_radial", "Spell Radial (Toggle)"],
+	["input.toggle_sprint", "pause.sprint_toggle"],
+	["input.toggle_crouch", "pause.crouch_toggle"],
+	["input.toggle_attack", "pause.heavy_attack_toggle"],
+	["input.toggle_block", "pause.block_toggle"],
+	["input.toggle_yield", "pause.yield_toggle"],
+	["input.toggle_spell_radial", "pause.spell_radial_toggle"],
 ]
 
 const AUDIO_PREFS := [
-	["audio.master_volume", "Master volume"],
-	["audio.music_volume", "Music volume"],
-	["audio.sfx_volume", "SFX volume"],
-	["audio.voice_volume", "Voice volume"],
-	["audio.ambience_volume", "Ambience volume"],
+	["audio.master_volume", "pause.master_volume"],
+	["audio.music_volume", "pause.music_volume"],
+	["audio.sfx_volume", "pause.sfx_volume"],
+	["audio.voice_volume", "pause.voice_volume"],
+	["audio.ambience_volume", "pause.ambience_volume"],
 ]
 
 const COLOUR_BLIND_VALUES := ["off", "deuteranopia", "protanopia", "tritanopia", "high_contrast_symbols"]
@@ -225,19 +226,19 @@ func _build() -> void:
 
 	var eyebrow := Label.new()
 	eyebrow.name = "PauseEyebrow"
-	eyebrow.text = "The realm · paused"
+	eyebrow.text = ScreenWords.w("pause.the_realm_paused")
 	eyebrow.theme_type_variation = "SectionLabel"
 	v.add_child(eyebrow)
 
 	var title := Label.new()
 	title.name = "PauseTitle"
-	title.text = "One Evening at the Inn"
+	title.text = ScreenWords.w("pause.one_evening_at_the_inn")
 	title.theme_type_variation = "TitleLabel"
 	v.add_child(title)
 
 	var sub := Label.new()
 	sub.name = "PauseSubtitle"
-	sub.text = "A realm that remembers what happened in it."
+	sub.text = ScreenWords.w("pause.a_realm_that_remembers_what")
 	sub.theme_type_variation = "SubtitleLabel"
 	v.add_child(sub)
 
@@ -248,7 +249,7 @@ func _build() -> void:
 	tab_row.name = "PrefsTabs"
 	tab_row.add_theme_constant_override("separation", 8)
 	v.add_child(tab_row)
-	for td: Dictionary in TABS:
+	for td: Dictionary in ScreenWords.said(TABS):
 		var tid := String(td["id"])
 		var tb := Button.new()
 		tb.name = "Tab_" + tid
@@ -280,34 +281,34 @@ func _build() -> void:
 	var g_play := _make_grid("gameplay")
 	stack.add_child(g_play)
 
-	_add_row_label(g_play, "Combat style (combat.style)")
+	_add_row_label(g_play, ScreenWords.w("pause.combat_style_combat_style"))
 	_style = _option(["simple", "directional"], func(i: int) -> void:
 		set_pref_value("gameplay.combat_style", ["simple", "directional"][i]))
 	g_play.add_child(_style)
 	pref_controls["gameplay.combat_style"] = _style
 
-	_add_row_label(g_play, "Camera")
-	_camera = _option(["first person", "third person"], func(i: int) -> void:
+	_add_row_label(g_play, ScreenWords.w("pause.camera"))
+	_camera = _option([ScreenWords.w("pause.first_person"), ScreenWords.w("pause.third_person")], func(i: int) -> void:
 		set_pref_value("camera.perspective", ["first_person", "third_person"][i]))
 	g_play.add_child(_camera)
 	pref_controls["camera.perspective"] = _camera
 
-	_add_row_label(g_play, "Gore (content.gore)")
+	_add_row_label(g_play, ScreenWords.w("pause.gore_content_gore"))
 	_gore = _option(["off", "low", "full"], func(i: int) -> void:
 		set_pref_value("gameplay.gore", ["off", "low", "full"][i]))
 	g_play.add_child(_gore)
 	pref_controls["gameplay.gore"] = _gore
 
-	_sens_label = _add_row_label(g_play, "Mouse sensitivity 1.00")
+	_sens_label = _add_row_label(g_play, ScreenWords.w("pause.mouse_sensitivity_1_00"))
 	_sens = _make_slider(0.2, 4.0, 0.05, func(x: float) -> void:
-		_sens_label.text = "Mouse sensitivity %.2f" % x
+		_sens_label.text = ScreenWords.w("pause.mouse_sensitivity", {"x": "%.2f" % [x]})
 		set_pref_value("input.mouse_sensitivity", x))
 	g_play.add_child(_sens)
 	pref_controls["input.mouse_sensitivity"] = _sens
 
-	_fov_label = _add_row_label(g_play, "Field of view 68°")
+	_fov_label = _add_row_label(g_play, ScreenWords.w("pause.field_of_view_68"))
 	_fov = _make_slider(55.0, 110.0, 1.0, func(x: float) -> void:
-		_fov_label.text = "Field of view %.0f°" % x
+		_fov_label.text = ScreenWords.w("pause.field_of_view", {"x": "%.0f" % [x]})
 		set_pref_value("camera.fov_deg", x))
 	g_play.add_child(_fov)
 	pref_controls["camera.fov_deg"] = _fov
@@ -316,26 +317,26 @@ func _build() -> void:
 	var g_ctrl := _make_grid("controls")
 	stack.add_child(g_ctrl)
 
-	_add_row_label(g_ctrl, "Invert vertical look (Y)")
+	_add_row_label(g_ctrl, ScreenWords.w("pause.invert_vertical_look_y"))
 	_invert_y = CheckBox.new()
-	_invert_y.text = "Inverted"
+	_invert_y.text = ScreenWords.w("pause.inverted")
 	_invert_y.toggled.connect(func(on: bool) -> void: set_pref_value("input.invert_y", on))
 	g_ctrl.add_child(_invert_y)
 	pref_controls["input.invert_y"] = _invert_y
 
-	_deadzone_label = _add_row_label(g_ctrl, "Gamepad deadzone 0.15")
+	_deadzone_label = _add_row_label(g_ctrl, ScreenWords.w("pause.gamepad_deadzone_0_15"))
 	_deadzone = _make_slider(0.0, 0.5, 0.01, func(x: float) -> void:
-		_deadzone_label.text = "Gamepad deadzone %.2f" % x
+		_deadzone_label.text = ScreenWords.w("pause.gamepad_deadzone", {"x": "%.2f" % [x]})
 		set_pref_value("input.gamepad_deadzone", x))
 	g_ctrl.add_child(_deadzone)
 	pref_controls["input.gamepad_deadzone"] = _deadzone
 
-	for td_row: Array in TOGGLE_PREFS:
+	for td_row: Array in ScreenWords.said(TOGGLE_PREFS):
 		var pkey := String(td_row[0])
 		var plbl := String(td_row[1])
 		_add_row_label(g_ctrl, plbl)
 		var cb := CheckBox.new()
-		cb.text = "Toggle"
+		cb.text = ScreenWords.w("pause.toggle")
 		cb.toggled.connect(func(on: bool) -> void: set_pref_value(pkey, on))
 		g_ctrl.add_child(cb)
 		_toggle_checks[pkey] = cb
@@ -345,7 +346,7 @@ func _build() -> void:
 	var g_aud := _make_grid("audio")
 	stack.add_child(g_aud)
 
-	for arow: Array in AUDIO_PREFS:
+	for arow: Array in ScreenWords.said(AUDIO_PREFS):
 		var akey := String(arow[0])
 		var albl_base := String(arow[1])
 		var albl := _add_row_label(g_aud, "%s 100%%" % albl_base)
@@ -360,49 +361,49 @@ func _build() -> void:
 	var g_acc := _make_grid("accessibility")
 	stack.add_child(g_acc)
 
-	_head_bob_label = _add_row_label(g_acc, "Head bob 50%")
+	_head_bob_label = _add_row_label(g_acc, ScreenWords.w("pause.head_bob_50"))
 	_head_bob = _make_slider(0.0, 1.0, 0.05, func(x: float) -> void:
-		_head_bob_label.text = "Head bob %d%%" % int(round(x * 100.0))
+		_head_bob_label.text = ScreenWords.w("pause.head_bob", {"round": int(round(x * 100.0))})
 		set_pref_value("camera.head_bob", x))
 	g_acc.add_child(_head_bob)
 	pref_controls["camera.head_bob"] = _head_bob
 
-	_add_row_label(g_acc, "Motion reduction")
+	_add_row_label(g_acc, ScreenWords.w("pause.motion_reduction"))
 	_motion_red = CheckBox.new()
-	_motion_red.text = "Disable bob & jolts"
+	_motion_red.text = ScreenWords.w("pause.disable_bob_jolts")
 	_motion_red.toggled.connect(func(on: bool) -> void: set_pref_value("accessibility.motion_reduction", on))
 	g_acc.add_child(_motion_red)
 	pref_controls["accessibility.motion_reduction"] = _motion_red
 
-	_text_size_label = _add_row_label(g_acc, "Text size 1.00x")
+	_text_size_label = _add_row_label(g_acc, ScreenWords.w("pause.text_size_1_00x"))
 	_text_size = _make_slider(0.85, 1.75, 0.05, func(x: float) -> void:
-		_text_size_label.text = "Text size %.2fx" % x
+		_text_size_label.text = ScreenWords.w("pause.text_size_x", {"x": "%.2f" % [x]})
 		set_pref_value("accessibility.text_size", x))
 	g_acc.add_child(_text_size)
 	pref_controls["accessibility.text_size"] = _text_size
 
-	_add_row_label(g_acc, "Subtitles")
+	_add_row_label(g_acc, ScreenWords.w("pause.subtitles"))
 	_subtitles = CheckBox.new()
-	_subtitles.text = "Enabled"
+	_subtitles.text = ScreenWords.w("pause.enabled")
 	_subtitles.toggled.connect(func(on: bool) -> void: set_pref_value("accessibility.subtitles", on))
 	g_acc.add_child(_subtitles)
 	pref_controls["accessibility.subtitles"] = _subtitles
 
-	_add_row_label(g_acc, "Bark captions")
+	_add_row_label(g_acc, ScreenWords.w("pause.bark_captions"))
 	_bark_captions = CheckBox.new()
-	_bark_captions.text = "Enabled"
+	_bark_captions.text = ScreenWords.w("pause.enabled")
 	_bark_captions.toggled.connect(func(on: bool) -> void: set_pref_value("accessibility.bark_captions", on))
 	g_acc.add_child(_bark_captions)
 	pref_controls["accessibility.bark_captions"] = _bark_captions
 
-	_add_row_label(g_acc, "Caption speaker names")
+	_add_row_label(g_acc, ScreenWords.w("pause.caption_speaker_names"))
 	_speaker_names = CheckBox.new()
-	_speaker_names.text = "Enabled"
+	_speaker_names.text = ScreenWords.w("pause.enabled")
 	_speaker_names.toggled.connect(func(on: bool) -> void: set_pref_value("accessibility.caption_speaker_names", on))
 	g_acc.add_child(_speaker_names)
 	pref_controls["accessibility.caption_speaker_names"] = _speaker_names
 
-	_add_row_label(g_acc, "Colour-blind cues")
+	_add_row_label(g_acc, ScreenWords.w("pause.colour_blind_cues"))
 	_colour_blind = _option(COLOUR_BLIND_VALUES, func(i: int) -> void:
 		set_pref_value("accessibility.colour_blind_cues", COLOUR_BLIND_VALUES[i]))
 	g_acc.add_child(_colour_blind)
@@ -417,32 +418,32 @@ func _build() -> void:
 
 	_resume_btn = Button.new()
 	_resume_btn.name = "ResumeButton"
-	_resume_btn.text = "Resume"
+	_resume_btn.text = ScreenWords.w("pause.resume")
 	_resume_btn.theme_type_variation = "PrimaryButton"
 	_resume_btn.pressed.connect(close)
 	row.add_child(_resume_btn)
 
 	_rest_btn = Button.new()
 	_rest_btn.name = "RestButton"
-	_rest_btn.text = "Rest until evening"
+	_rest_btn.text = ScreenWords.w("pause.rest_until_evening")
 	_rest_btn.pressed.connect(_rest)
 	row.add_child(_rest_btn)
 
 	_photo_btn = Button.new()
 	_photo_btn.name = "PhotoModeButton"
-	_photo_btn.text = "Photo mode"
+	_photo_btn.text = ScreenWords.w("pause.photo_mode")
 	_photo_btn.pressed.connect(_open_photo_mode)
 	row.add_child(_photo_btn)
 
 	_quit_btn = Button.new()
 	_quit_btn.name = "QuitButton"
-	_quit_btn.text = "Quit"
+	_quit_btn.text = ScreenWords.w("pause.quit_2")
 	_quit_btn.pressed.connect(func() -> void: get_tree().quit())
 	row.add_child(_quit_btn)
 
 	var foot := Label.new()
 	foot.name = "PauseFooter"
-	InputPrompt.live(foot, "[@menu_back] resumes. [@toggle_help] in game lists the controls.")
+	InputPrompt.live(foot, ScreenWords.w("pause.resumes_in_game_lists_the"))
 	foot.theme_type_variation = "SubtitleLabel"
 	v.add_child(foot)
 
@@ -490,13 +491,13 @@ func _build_arch() -> void:
 	_arch.add_child(_arch_col)
 	var eyebrow := Label.new()
 	eyebrow.name = "PauseArchEyebrow"
-	eyebrow.text = "At rest in"
+	eyebrow.text = ScreenWords.w("pause.at_rest_in")
 	eyebrow.theme_type_variation = &"SectionLabel"
 	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_arch_col.add_child(eyebrow)
 	_arch_title = Label.new()
 	_arch_title.name = "PauseArchTitle"
-	_arch_title.text = "The Sunken Flagon"
+	_arch_title.text = ScreenWords.w("pause.the_sunken_flagon")
 	_arch_title.theme_type_variation = &"TitleLabel"
 	_arch_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_arch_title.clip_text = true
@@ -525,27 +526,27 @@ func _build_arch() -> void:
 	_arch_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_arch_list)
 	_arch_list.add_child(btns)
-	btns.add_child(_arch_button("Resume", "ArchResume", close, true))
-	btns.add_child(_arch_button("Journal & Map", "ArchJournal", func() -> void:
+	btns.add_child(_arch_button(ScreenWords.w("pause.resume"), "ArchResume", close, true))
+	btns.add_child(_arch_button(ScreenWords.w("pause.journal_map"), "ArchJournal", func() -> void:
 		close()
 		var orch: Variant = scene.get("world_hud") if scene != null else null
 		if orch is WorldHudOrchestrator:
 			(orch as WorldHudOrchestrator).open_screen(&"journal")))
-	btns.add_child(_arch_button("Settings", "ArchSettings", func() -> void: _show_settings(not is_settings_open())))
-	btns.add_child(_arch_button("Rest until evening", "ArchRest", _rest))
-	btns.add_child(_arch_button("Save journey", "ArchSave", func() -> void:
+	btns.add_child(_arch_button(ScreenWords.w("pause.settings"), "ArchSettings", func() -> void: _show_settings(not is_settings_open())))
+	btns.add_child(_arch_button(ScreenWords.w("pause.rest_until_evening"), "ArchRest", _rest))
+	btns.add_child(_arch_button(ScreenWords.w("pause.save_journey"), "ArchSave", func() -> void:
 		if scene != null and scene.has_method(&"quicksave"):
 			var r: Variant = scene.call(&"quicksave")
-			_arch_feedback.text = "Your journey has been recorded." if r is Dictionary and bool((r as Dictionary).get("ok", false)) else "The journey could not be saved here."))
-	btns.add_child(_arch_button("Photo mode", "ArchPhoto", _open_photo_mode))
+			_arch_feedback.text = ScreenWords.w("pause.your_journey_has_been_recorded") if r is Dictionary and bool((r as Dictionary).get("ok", false)) else ScreenWords.w("pause.the_journey_could_not_be_saved")))
+	btns.add_child(_arch_button(ScreenWords.w("pause.photo_mode"), "ArchPhoto", _open_photo_mode))
 	btns.add_child(_arch_rule(140.0))
-	btns.add_child(_arch_button("Return to title", "ArchTitle", _ask_to_leave.bind(func() -> void:
+	btns.add_child(_arch_button(ScreenWords.w("pause.return_to_title"), "ArchTitle", _ask_to_leave.bind(func() -> void:
 		close()
 		if scene != null and scene.has_signal(&"return_to_menu_requested"):
 			scene.emit_signal(&"return_to_menu_requested")
 		elif scene != null and scene.has_method(&"request_return_to_menu"):
 			scene.call(&"request_return_to_menu"))))
-	btns.add_child(_arch_button("Quit to desktop", "ArchQuit", _ask_to_leave.bind(func() -> void:
+	btns.add_child(_arch_button(ScreenWords.w("pause.quit_to_desktop"), "ArchQuit", _ask_to_leave.bind(func() -> void:
 		get_tree().paused = false
 		get_tree().quit(0))))
 	_leave_q = LeaveQuestion.new()
@@ -627,7 +628,7 @@ func settings_window() -> SettingsWindow:
 			"scrim_alpha": 0.0,
 			"scene": scene,
 			"text_scale": text_scale,
-			"close_text": "Back",
+			"close_text": ScreenWords.w("pause.back"),
 		})
 		_settings.pref_changed.connect(_on_window_pref_changed)
 		_settings.closed.connect(func() -> void:
@@ -744,13 +745,13 @@ func refresh_controls() -> void:
 	_camera.select(maxi(0, ["first_person", "third_person"].find(cam_v)))
 	_gore.select(maxi(0, ["off", "low", "full"].find(gore_v)))
 	_sens.set_value_no_signal(sens_v)
-	_sens_label.text = "Mouse sensitivity %.2f" % sens_v
+	_sens_label.text = ScreenWords.w("pause.mouse_sensitivity_2", {"sens_v": "%.2f" % [sens_v]})
 	_fov.set_value_no_signal(fov_v)
-	_fov_label.text = "Field of view %.0f°" % fov_v
+	_fov_label.text = ScreenWords.w("pause.field_of_view_2", {"fov_v": "%.0f" % [fov_v]})
 
 	_invert_y.set_pressed_no_signal(bool(st.get_pref(player_slot, "input.invert_y")))
 	_deadzone.set_value_no_signal(dz_v)
-	_deadzone_label.text = "Gamepad deadzone %.2f" % dz_v
+	_deadzone_label.text = ScreenWords.w("pause.gamepad_deadzone_2", {"dz_v": "%.2f" % [dz_v]})
 	for pkey: String in _toggle_checks.keys():
 		(_toggle_checks[pkey] as CheckBox).set_pressed_no_signal(bool(st.get_pref(player_slot, pkey)))
 
@@ -762,11 +763,11 @@ func refresh_controls() -> void:
 
 	_head_bob.set_value_no_signal(bob_v)
 	_head_bob.editable = not mot_v
-	_head_bob_label.text = "Head bob %d%%" % int(round((0.0 if mot_v else bob_v) * 100.0))
+	_head_bob_label.text = ScreenWords.w("pause.head_bob", {"round": int(round((0.0 if mot_v else bob_v) * 100.0))})
 	_motion_red.set_pressed_no_signal(mot_v)
 	text_scale = clampf(ts_v, 0.85, 1.75)
 	_text_size.set_value_no_signal(ts_v)
-	_text_size_label.text = "Text size %.2fx" % ts_v
+	_text_size_label.text = ScreenWords.w("pause.text_size_x_2", {"ts_v": "%.2f" % [ts_v]})
 	_subtitles.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.subtitles")))
 	_bark_captions.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.bark_captions")))
 	_speaker_names.set_pressed_no_signal(bool(st.get_pref(player_slot, "accessibility.caption_speaker_names")))
@@ -790,7 +791,7 @@ func open() -> void:
 	_refresh_arch_status()
 	if _arch_feedback != null:
 		var caps: PackedStringArray = KeyCapT.action_caps(&"pause", KeyCapT.pad_connected())
-		_arch_feedback.text = ("%s: back to the evening" % caps[0]) if not caps.is_empty() else ""
+		_arch_feedback.text = (ScreenWords.w("pause.back_to_the_evening", {"caps": caps[0]})) if not caps.is_empty() else ""
 	MouseCaptureOwner.hold(self, &"pause", true)
 	visible = true
 	if scene != null and scene.get("hud") != null and not keep_prompts:
@@ -841,7 +842,7 @@ func _after_pref(ckey: String, value: Variant) -> void:
 		if _head_bob != null:
 			_head_bob.editable = not mot_on
 		if _head_bob_label != null:
-			_head_bob_label.text = "Head bob %d%%" % int(round(st.effective_head_bob(player_slot) * 100.0))
+			_head_bob_label.text = ScreenWords.w("pause.head_bob", {"round": int(round(st.effective_head_bob(player_slot) * 100.0))})
 	if ckey.begins_with("audio."):
 		PrefsT.apply_audio_buses(st, player_slot)
 	if input_binder != null and (ckey.begins_with("input.toggle_") or ckey == "input.gamepad_deadzone"):

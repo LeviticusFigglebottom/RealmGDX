@@ -77,6 +77,7 @@ GDScript  Knobs.get("content.gore") -> Variant;   Knobs.value("monsters.pressure
 
 - Knob lookups are resolved once at load into a flat table indexed by interned key, so there are no string lookups in hot loops.
 - An unknown key is a hard error in debug builds; there is no silent default.
+- **A key read in code stands in the schema** (`tools/config_reach/config_reach.py check`, R12). The few that do not yet are in `tools/config_reach/off_schema_keys.json`, each with its reason: a new schema key changes `chronicle/src/knob_ids.h`, whose fingerprint the committed Windows libraries check, so they go in with the next Chronicle rebuild. The list may only shrink.
 - `read_by` is enforced in debug builds: `Knobs.get` from a system not listed in `read_by` logs an error. This keeps the "which system reads it" column true.
 
 ## 5. Resolution: defaults, presets, Custom

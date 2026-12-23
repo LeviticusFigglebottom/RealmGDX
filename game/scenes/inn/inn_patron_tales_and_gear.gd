@@ -30,6 +30,7 @@ signal station_opened(slot_id: int, station_id: String)
 signal station_closed(slot_id: int, station_id: String)
 signal station_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ModalCard := preload("res://ui/kit/modal_card.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
@@ -68,102 +69,102 @@ const STATION_ORDER: Array[String] = [
 const STATION_SPECS: Array[Dictionary] = [
 	{
 		"id": "inn_peddler_pack",
-		"title": "The Peddler's Pack",
-		"short_label": "Peddler's Pack",
-		"prompt_label": "Inspect Peddler's Pack & Curio Trunk",
-		"verb": "Look through the peddler's pack",
-		"subtitle": "Road gear and curios off the caravans",
+		"title": "inn.patron_tales_and_gear.the_peddlers_pack",
+		"short_label": "inn.patron_tales_and_gear.peddlers_pack",
+		"prompt_label": "inn.patron_tales_and_gear.inspect_peddlers_pack_curio",
+		"verb": "inn.patron_tales_and_gear.look_through_the_peddlers_pack",
+		"subtitle": "inn.patron_tales_and_gear.road_gear_and_curios_off_the",
 		"voxel": Vector3(316.0, 48.0, 532.0),
 		"yaw_deg": -85.0,
 		"accent_hex": "#8c4a1d",
-		"motto": "Everything a road can want, and several things it cannot.",
+		"motto": "inn.patron_tales_and_gear.everything_a_road_can_want_and",
 		"actions": [
 			{
 				"id": "buy_flint_tinder",
-				"label": "1. Buy flint and tinder (4 coppers)",
-				"hint": "Dry in its waxed box; it goes in your pack",
+				"label": "inn.patron_tales_and_gear.n_1_buy_flint_and_tinder_4",
+				"hint": "inn.patron_tales_and_gear.dry_in_its_waxed_box_it_goes_in",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_cloak_patch",
-				"label": "2. Buy a cloak patch (7 coppers)",
-				"hint": "Waxed wool, to keep the weather out",
+				"label": "inn.patron_tales_and_gear.n_2_buy_a_cloak_patch_7_coppers",
+				"hint": "inn.patron_tales_and_gear.waxed_wool_to_keep_the_weather",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_torch_oil",
-				"label": "3. Buy torch oil (6 coppers)",
-				"hint": "For dark places, and what lights them",
+				"label": "inn.patron_tales_and_gear.n_3_buy_torch_oil_6_coppers",
+				"hint": "inn.patron_tales_and_gear.for_dark_places_and_what_lights",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "sell_road_curio",
-				"label": "4. Sell something you found (9 coppers)",
-				"hint": "He buys what the road drops",
+				"label": "inn.patron_tales_and_gear.n_4_sell_something_you_found_9",
+				"hint": "inn.patron_tales_and_gear.he_buys_what_the_road_drops",
 				"cue": "ui_coin_clink",
 			},
 		],
 	},
 	{
 		"id": "inn_hearth_skald",
-		"title": "The Skald's Stool",
-		"short_label": "Hearth Skald",
-		"prompt_label": "Request a Song at the Hearth Skald's Stool",
-		"verb": "Ask the skald for a song",
-		"subtitle": "Ballads of the valley, and a chorus if you will join it",
+		"title": "inn.patron_tales_and_gear.the_skalds_stool",
+		"short_label": "inn.patron_tales_and_gear.hearth_skald",
+		"prompt_label": "inn.patron_tales_and_gear.request_a_song_at_the_hearth",
+		"verb": "inn.patron_tales_and_gear.ask_the_skald_for_a_song",
+		"subtitle": "inn.patron_tales_and_gear.ballads_of_the_valley_and_a",
 		"voxel": Vector3(208.0, 48.0, 556.0),
 		"yaw_deg": -115.0,
 		"accent_hex": "#7a2a22",
-		"motto": "A stool, a harp with a mended string, and a hat for coins.",
+		"motto": "inn.patron_tales_and_gear.a_stool_a_harp_with_a_mended",
 		"actions": [
 			{
 				"id": "request_sunken_vault_ballad",
-				"label": "1. Ask for the Ballad of the Sunken Vault",
-				"hint": "There is truth in the third verse",
+				"label": "inn.patron_tales_and_gear.n_1_ask_for_the_ballad_of_the",
+				"hint": "inn.patron_tales_and_gear.there_is_truth_in_the_third",
 				"cue": "page_turn",
 			},
 			{
 				"id": "request_belorgard_harvest_air",
-				"label": "2. Ask for the Harvest Air",
-				"hint": "The whole room knows it",
+				"label": "inn.patron_tales_and_gear.n_2_ask_for_the_harvest_air",
+				"hint": "inn.patron_tales_and_gear.the_whole_room_knows_it",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "lead_dusk_drinking_chorus",
-				"label": "3. Lead the drinking chorus",
-				"hint": "Loud matters more than good",
+				"label": "inn.patron_tales_and_gear.n_3_lead_the_drinking_chorus",
+				"hint": "inn.patron_tales_and_gear.loud_matters_more_than_good",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "inn_guestbook_chest",
-		"title": "The Guest-Book",
-		"short_label": "Guest-Book",
-		"prompt_label": "Open Flagon Guest-Book & Wayfarer Chest",
-		"verb": "Sign the guest-book",
-		"subtitle": "Sign the book, take a room, rest until first light",
+		"title": "inn.patron_tales_and_gear.the_guest_book",
+		"short_label": "inn.patron_tales_and_gear.guest_book",
+		"prompt_label": "inn.patron_tales_and_gear.open_flagon_guest_book_wayfarer",
+		"verb": "inn.patron_tales_and_gear.sign_the_guest_book",
+		"subtitle": "inn.patron_tales_and_gear.sign_the_book_take_a_room_rest",
 		"voxel": Vector3(248.0, 48.0, 558.0),
 		"yaw_deg": -135.0,
 		"accent_hex": "#5f4320",
-		"motto": "Names back to the inn's first winter, some of them famous since.",
+		"motto": "inn.patron_tales_and_gear.names_back_to_the_inns_first",
 		"actions": [
 			{
 				"id": "sign_guestbook",
-				"label": "1. Sign your name",
-				"hint": "So somebody will know you came this way",
+				"label": "inn.patron_tales_and_gear.n_1_sign_your_name",
+				"hint": "inn.patron_tales_and_gear.so_somebody_will_know_you_came",
 				"cue": "page_turn",
 			},
 			{
 				"id": "inspect_wayfarer_stash",
-				"label": "2. Look over your kit",
-				"hint": "What you carry, and what it weighs",
+				"label": "inn.patron_tales_and_gear.n_2_look_over_your_kit",
+				"hint": "inn.patron_tales_and_gear.what_you_carry_and_what_it",
 				"cue": "page_turn",
 			},
 			{
 				"id": "rest_until_first_light",
-				"label": "3. Rest by the hearth till first light",
-				"hint": "Wake warm and whole",
+				"label": "inn.patron_tales_and_gear.n_3_rest_by_the_hearth_till_first",
+				"hint": "inn.patron_tales_and_gear.wake_warm_and_whole",
 				"cue": "ui_notice_chime",
 			},
 		],
@@ -171,23 +172,23 @@ const STATION_SPECS: Array[Dictionary] = [
 ]
 
 const SUNKEN_VAULT_LORE_HINTS: Array[String] = [
-	"Beneath the third cellar flagstone runs an iron culvert older than the Flagon's beams; dry torch-oil burns blue where damp lingers.",
-	"Old masons carved a sunken brass key-mark beside the chapel undercroft arch, facing the eastern drain where lantern soot gathers.",
-	"Salt-peddlers tell of a sealed strongbox vault below the Belorgard causeway whose latch yields only to steady flame and dry tinder.",
-	"Where the gibbet road dips past Barrow Ridge, an iron ring-stone marks the upper ventilation shaft of the drowned treasury.",
+	"inn.patron_tales_and_gear.beneath_the_third_cellar",
+	"inn.patron_tales_and_gear.old_masons_carved_a_sunken",
+	"inn.patron_tales_and_gear.salt_peddlers_tell_of_a_sealed",
+	"inn.patron_tales_and_gear.where_the_gibbet_road_dips_past",
 ]
 
 const HARVEST_AIR_VERSES: Array[String] = [
-	"Raise the beechwood bowl to Belorgard's sheaves, where autumn amber turns the frosted eaves!",
-	"Clap the oak plank twice for the carters' wain — dry salt in the sack and warm ale from the rain!",
-	"Fiddle swift and harp-strings bright, the Flagon regulars keep the frost at bay tonight!",
+	"inn.patron_tales_and_gear.raise_the_beechwood_bowl_to",
+	"inn.patron_tales_and_gear.clap_the_oak_plank_twice_for",
+	"inn.patron_tales_and_gear.fiddle_swift_and_harp_strings",
 ]
 
 const GUESTBOOK_INSCRIPTIONS: Array[String] = [
-	"Arrived dry-cloaked at dusk; hearth warm, rafters sound, road ahead clear.",
-	"Shared spiced ale beside the great chimney; left coppers on the slate and goodwill in the hall.",
-	"Rested by the stair-foot lantern before the Belorgard ridge march at first light.",
-	"Marked safe passage from Tunnel C; the Sunken Flagon stands steadfast against the chill.",
+	"inn.patron_tales_and_gear.arrived_dry_cloaked_at_dusk",
+	"inn.patron_tales_and_gear.shared_spiced_ale_beside_the",
+	"inn.patron_tales_and_gear.rested_by_the_stair_foot",
+	"inn.patron_tales_and_gear.marked_safe_passage_from_tunnel",
 ]
 
 
@@ -202,9 +203,9 @@ class _FlagonRoadAtlas extends RefCounted:
 
 	func get_settlements() -> Array:
 		return [
-			{"id": 1, "name": "The Sunken Flagon", "x": 1600, "z": 1600, "tier": 2, "population": 180, "owner": 1},
-			{"id": 2, "name": "Belorgard Causeway", "x": 4800, "z": 2400, "tier": 2, "population": 260, "owner": 1},
-			{"id": 3, "name": "Harrow Ford", "x": 8200, "z": 1800, "tier": 3, "population": 420, "owner": 1},
+			{"id": 1, "name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), "x": 1600, "z": 1600, "tier": 2, "population": 180, "owner": 1},
+			{"id": 2, "name": ScreenWords.w("inn.patron_tales_and_gear.belorgard_causeway"), "x": 4800, "z": 2400, "tier": 2, "population": 260, "owner": 1},
+			{"id": 3, "name": ScreenWords.w("inn.patron_tales_and_gear.harrow_ford"), "x": 8200, "z": 1800, "tier": 3, "population": 420, "owner": 1},
 		]
 
 	func get_site_descriptor(sid: int) -> Dictionary:
@@ -310,18 +311,18 @@ func _ensure_simulators() -> void:
 		festival_sim = FestivalSimT.new(world_seed + 613, 1440)
 		festival_sim.ballad_fee_cp = 0
 		festival_sim.chronicle_lore["settlements"] = [
-			{"id": 1, "name": "The Sunken Flagon"},
-			{"id": 2, "name": "Belorgard Valley"},
+			{"id": 1, "name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon")},
+			{"id": 2, "name": ScreenWords.w("inn.patron_tales_and_gear.belorgard_valley")},
 		]
 		festival_sim.chronicle_lore["heroes"] = [
-			{"name": "Marta Quillfeather", "settlement": "The Sunken Flagon"},
-			{"name": "Harl Tenpenny", "settlement": "Belorgard Valley"},
+			{"name": ScreenWords.w("inn.hearth_activities.marta_quillfeather"), "settlement": ScreenWords.w("inn.hearth_activities.the_sunken_flagon")},
+			{"name": ScreenWords.w("inn.patron_tales_and_gear.harl_tenpenny"), "settlement": ScreenWords.w("inn.patron_tales_and_gear.belorgard_valley")},
 		]
 		festival_sim.chronicle_lore["monsters"] = [
-			{"foe": "the Sunken Vault draugr-warden", "place": "the drowned cellar crypts"},
+			{"foe": ScreenWords.w("inn.patron_tales_and_gear.the_sunken_vault_draugr_warden"), "place": ScreenWords.w("inn.patron_tales_and_gear.the_drowned_cellar_crypts")},
 		]
 		festival_sim.chronicle_lore["wars"] = [
-			{"realm_name": "Belorgard March"},
+			{"realm_name": ScreenWords.w("inn.patron_tales_and_gear.belorgard_march")},
 		]
 	if _item_ledger == null:
 		var cdata := CraftingData.new()
@@ -460,7 +461,7 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 		_scene = scene_ref
 	var floor_y := _resolve_floor_y()
 
-	for spec: Dictionary in STATION_SPECS:
+	for spec: Dictionary in ScreenWords.said(STATION_SPECS):
 		var vox: Vector3 = spec["voxel"] as Vector3
 		var wpos := _voxel_to_world(vox)
 		wpos.y = floor_y
@@ -851,12 +852,12 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		var lst := _item_ledger.slot_state(sid)
 		if lst.has("coin"):
 			start_silver = maxi(0, int(lst["coin"]))
-	var display_name := String(config.get("display_name", "Wayfarer Slot %d" % sid))
+	var display_name := String(config.get("display_name", ScreenWords.w("inn.hearth_activities.wayfarer_slot", {"sid": sid})))
 	var person_id := int(config.get("person_id", 2100 + sid))
 	var start_curios := maxi(0, int(config.get("starting_curios", DEFAULT_STARTING_CURIOS)))
 
 	if _item_ledger != null and not _item_ledger.is_slot_active(sid):
-		_item_ledger.join_player(sid, person_id, display_name, "The Sunken Flagon", "hearthfolk", start_silver)
+		_item_ledger.join_player(sid, person_id, display_name, ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), "hearthfolk", start_silver)
 
 	if caravan_sim != null and not caravan_sim.is_slot_active(sid):
 		caravan_sim.join_slot(sid, person_id, display_name, 5000)
@@ -1041,7 +1042,7 @@ func perform_action(station_id: String, action_id: String, slot_id: int = -1, ex
 	if bool(res.get("ok", false)):
 		var ac: Dictionary = st["action_counts"] as Dictionary
 		ac[st_id] = int(ac.get(st_id, 0)) + 1
-	var badge := String(res.get("badge", "Action" if bool(res.get("ok", false)) else "Refused"))
+	var badge := String(res.get("badge", ScreenWords.w("inn.hearth_activities.action") if bool(res.get("ok", false)) else ScreenWords.w("inn.hearth_activities.refused")))
 	var detail := String(res.get("detail", String(res.get("error", ""))))
 	var cues_played: Array = res.get("cues", []) as Array
 	var cue_str := ", ".join(cues_played) if not cues_played.is_empty() else "page_turn"
@@ -1062,13 +1063,13 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 	match act_id:
 		"buy_flint_tinder":
 			if not _adjust_silver(sid, -PRICE_FLINT_TINDER):
-				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Flint-and-Tinder Kit (have %d)." % [VoiceWords.money(PRICE_FLINT_TINDER), int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": ScreenWords.w("inn.hearth_activities.purse_too_light"), "detail": ScreenWords.w("inn.patron_tales_and_gear.need_for_flint_and_tinder_kit", {"money": VoiceWords.money(PRICE_FLINT_TINDER), "silver": int(st["silver"])}), "cues": ["ui_coin_clink"]}
 			kit["flint_tinder"] = int(kit["flint_tinder"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_flint_tinder_kit", 1, 0.35)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "tools", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "You buy a flint-and-tinder kit from the peddler for %s. You now carry %d." % [VoiceWords.money(PRICE_FLINT_TINDER), int(kit["flint_tinder"])]
+			var line := ScreenWords.w("inn.patron_tales_and_gear.you_buy_a_flint_and_tinder_kit", {"money": VoiceWords.money(PRICE_FLINT_TINDER), "flint_tinder": int(kit["flint_tinder"])})
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1078,7 +1079,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"ledger_qty": ledger_qty,
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "Flint-and-tinder kit (-%s)" % VoiceWords.money(PRICE_FLINT_TINDER),
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.flint_and_tinder_kit", {"money": VoiceWords.money(PRICE_FLINT_TINDER)}),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1086,7 +1087,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 
 		"buy_cloak_patch":
 			if not _adjust_silver(sid, -PRICE_CLOAK_PATCH):
-				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Waxed Travel Cloak Patch (have %d)." % [VoiceWords.money(PRICE_CLOAK_PATCH), int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": ScreenWords.w("inn.hearth_activities.purse_too_light"), "detail": ScreenWords.w("inn.patron_tales_and_gear.need_for_waxed_travel_cloak", {"money": VoiceWords.money(PRICE_CLOAK_PATCH), "silver": int(st["silver"])}), "cues": ["ui_coin_clink"]}
 			kit["cloak_patch"] = int(kit["cloak_patch"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var gb: Dictionary = st["guestbook"] as Dictionary
@@ -1094,7 +1095,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_waxed_cloak_patch", 1, 0.45)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "cloth", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "You buy a waxed cloak patch for %s. It seals the seams and keeps you a little warmer. You now carry %d." % [VoiceWords.money(PRICE_CLOAK_PATCH), int(kit["cloak_patch"])]
+			var line := ScreenWords.w("inn.patron_tales_and_gear.you_buy_a_waxed_cloak_patch_for", {"money": VoiceWords.money(PRICE_CLOAK_PATCH), "cloak_patch": int(kit["cloak_patch"])})
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1105,7 +1106,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"warmth_pct": int(gb["warmth_pct"]),
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "Waxed cloak patch (-%s)" % VoiceWords.money(PRICE_CLOAK_PATCH),
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.waxed_cloak_patch", {"money": VoiceWords.money(PRICE_CLOAK_PATCH)}),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1113,13 +1114,13 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 
 		"buy_torch_oil":
 			if not _adjust_silver(sid, -PRICE_TORCH_OIL):
-				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Vault Torch-Oil Vial (have %d)." % [VoiceWords.money(PRICE_TORCH_OIL), int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": ScreenWords.w("inn.hearth_activities.purse_too_light"), "detail": ScreenWords.w("inn.patron_tales_and_gear.need_for_vault_torch_oil_vial", {"money": VoiceWords.money(PRICE_TORCH_OIL), "silver": int(st["silver"])}), "cues": ["ui_coin_clink"]}
 			kit["torch_oil"] = int(kit["torch_oil"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_vault_torch_oil", 1, 0.30)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "spices", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "You buy a vial of torch oil for %s, for the dark under the vault. You now carry %d." % [VoiceWords.money(PRICE_TORCH_OIL), int(kit["torch_oil"])]
+			var line := ScreenWords.w("inn.patron_tales_and_gear.you_buy_a_vial_of_torch_oil_for", {"money": VoiceWords.money(PRICE_TORCH_OIL), "torch_oil": int(kit["torch_oil"])})
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1129,7 +1130,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"ledger_qty": ledger_qty,
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "Vault torch-oil vial (-%s)" % VoiceWords.money(PRICE_TORCH_OIL),
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.vault_torch_oil_vial", {"money": VoiceWords.money(PRICE_TORCH_OIL)}),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1141,8 +1142,8 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				return {
 					"ok": false,
 					"error": "no_road_curios",
-					"badge": "No road curios left",
-					"detail": "You have no road curios left to trade with the peddler.",
+					"badge": ScreenWords.w("inn.patron_tales_and_gear.no_road_curios_left"),
+					"detail": ScreenWords.w("inn.patron_tales_and_gear.you_have_no_road_curios_left_to"),
 					"cues": ["page_turn"],
 				}
 			st["road_curios"] = curios_left - 1
@@ -1153,14 +1154,14 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				var s1: Dictionary = caravan_sim.settlements[1] as Dictionary
 				s1["merchant_wealth_cp"] = int(s1["merchant_wealth_cp"]) + SELL_CURIO_SILVER * 10
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "The peddler gives you %s for a curio from the road. Your purse holds %s; you have %s left." % [VoiceWords.money(SELL_CURIO_SILVER), VoiceWords.money(int(st["silver"])), VoiceWords.count(int(st["road_curios"]), "curio")]
+			var line := ScreenWords.w("inn.patron_tales_and_gear.the_peddler_gives_you_for_a", {"money": VoiceWords.money(SELL_CURIO_SILVER), "silver": VoiceWords.money(int(st["silver"])), "road_curios": VoiceWords.count(int(st["road_curios"]), "curio")})
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
 				"payout_silver": SELL_CURIO_SILVER,
 				"curios_remaining": int(st["road_curios"]),
 				"curios_sold": int(st["curios_sold"]),
-				"badge": "Curio sold (+%s)" % VoiceWords.money(SELL_CURIO_SILVER),
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.curio_sold", {"money": VoiceWords.money(SELL_CURIO_SILVER)}),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1178,7 +1179,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 			var b_res := festival_sim.commission_ballad(sid, "monster", {
 				"fee_cp": 0,
 				"settlement_id": _settlement_id,
-				"settlement_name": "The Sunken Flagon",
+				"settlement_name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"),
 			})
 			var ballad: Dictionary = b_res.get("ballad", {}) as Dictionary
 			var bid := int(ballad.get("ballad_id", 0))
@@ -1193,7 +1194,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 				SUNKEN_VAULT_LORE_HINTS.size() - 1
 			)
 			var chosen_idx := (h_idx + hints.size()) % SUNKEN_VAULT_LORE_HINTS.size()
-			var hint_txt := SUNKEN_VAULT_LORE_HINTS[chosen_idx]
+			var hint_txt := ScreenWords.w(SUNKEN_VAULT_LORE_HINTS[chosen_idx])
 			hints.append(hint_txt)
 			if bid > 0:
 				(sk["ballad_ids"] as Array).append(bid)
@@ -1211,16 +1212,16 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 					"text": hint_txt,
 				})
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "The skald sings the ballad of the Sunken Vault, and your spirits rise: \"%s\"" % hint_txt
+			var line := ScreenWords.w("inn.patron_tales_and_gear.the_skald_sings_the_ballad_of", {"hint_txt": hint_txt})
 			var notice := _post_notice(sid, "inn_hearth_skald", line)
 			return {
 				"ok": true,
 				"ballad_id": bid,
-				"ballad_title": String(ballad.get("title", "Ballad of the Sunken Vault")),
+				"ballad_title": String(ballad.get("title", ScreenWords.w("inn.patron_tales_and_gear.ballad_of_the_sunken_vault"))),
 				"lore_hint": hint_txt,
 				"morale_bonus": int(sk["morale_bonus"]),
 				"music_receipt": music_r,
-				"badge": "The ballad of the Sunken Vault",
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.the_ballad_of_the_sunken_vault"),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1230,7 +1231,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 			var b_res := festival_sim.commission_ballad(sid, "hero", {
 				"fee_cp": 0,
 				"settlement_id": _settlement_id,
-				"settlement_name": "Belorgard Valley",
+				"settlement_name": ScreenWords.w("inn.patron_tales_and_gear.belorgard_valley"),
 			})
 			var ballad: Dictionary = b_res.get("ballad", {}) as Dictionary
 			var bid := int(ballad.get("ballad_id", 0))
@@ -1249,12 +1250,12 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 				0,
 				HARVEST_AIR_VERSES.size() - 1
 			)
-			var verse := HARVEST_AIR_VERSES[(v_idx + air_no - 1) % HARVEST_AIR_VERSES.size()]
+			var verse := ScreenWords.w(HARVEST_AIR_VERSES[(v_idx + air_no - 1) % HARVEST_AIR_VERSES.size()])
 			sk["last_verse"] = verse
 			var music_r := _trigger_music_mood(sid, AdaptiveMusicT.STATE_TAVERN_HEARTH, 1.0, "skald_belorgard_harvest_air")
 			sk["last_music_mood"] = String(music_r.get("mood", "tavern_hearth"))
 			var cues := [_play_sfx(sid, &"cheer"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "The skald plays a Belorgard harvest air, and the room warms to it: \"%s\"" % verse
+			var line := ScreenWords.w("inn.patron_tales_and_gear.the_skald_plays_a_belorgard", {"verse": verse})
 			var notice := _post_notice(sid, "inn_hearth_skald", line)
 			return {
 				"ok": true,
@@ -1263,7 +1264,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 				"regulars_mood_bonus": int(sk["regulars_mood_bonus"]),
 				"morale_bonus": int(sk["morale_bonus"]),
 				"music_receipt": music_r,
-				"badge": "A Belorgard harvest air",
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.a_belorgard_harvest_air"),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1273,7 +1274,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 			var b_res := festival_sim.commission_ballad(sid, "grand_chronicle", {
 				"fee_cp": 0,
 				"settlement_id": _settlement_id,
-				"settlement_name": "The Sunken Flagon",
+				"settlement_name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"),
 			})
 			var ballad: Dictionary = b_res.get("ballad", {}) as Dictionary
 			var bid := int(ballad.get("ballad_id", 0))
@@ -1283,9 +1284,9 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 			sk["choruses_led"] = chorus_no
 			sk["morale_bonus"] = int(sk["morale_bonus"]) + 18
 			sk["regulars_mood_bonus"] = int(sk["regulars_mood_bonus"]) + 20
-			var refrain := String(ballad.get("refrain", "Raise every horn to the Sunken Flagon's hearth, and let the whole room ring tonight!"))
-			var b_title := String(ballad.get("title", "Dusk Drinking Chorus"))
-			var chorus_verse := "Chorus #%d (%s): %s" % [chorus_no, b_title, refrain]
+			var refrain := String(ballad.get("refrain", ScreenWords.w("inn.patron_tales_and_gear.raise_every_horn_to_the_sunken")))
+			var b_title := String(ballad.get("title", ScreenWords.w("inn.patron_tales_and_gear.dusk_drinking_chorus")))
+			var chorus_verse := ScreenWords.w("inn.patron_tales_and_gear.chorus", {"chorus_no": chorus_no, "b_title": b_title, "refrain": refrain})
 			sk["last_verse"] = chorus_verse
 			var music_r := _trigger_music_mood(sid, AdaptiveMusicT.STATE_VICTORY_FLOURISH, 0.5, "skald_dusk_drinking_chorus")
 			sk["last_music_mood"] = String(music_r.get("mood", "victory_flourish"))
@@ -1298,7 +1299,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 					"text": chorus_verse,
 				})
 			var cues := [_play_sfx(sid, &"cheer"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "You lead the room in a drinking chorus: %s" % chorus_verse
+			var line := ScreenWords.w("inn.patron_tales_and_gear.you_lead_the_room_in_a_drinking", {"chorus_verse": chorus_verse})
 			var notice := _post_notice(sid, "inn_hearth_skald", line, true)
 			return {
 				"ok": true,
@@ -1308,7 +1309,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 				"regulars_mood_bonus": int(sk["regulars_mood_bonus"]),
 				"morale_bonus": int(sk["morale_bonus"]),
 				"music_receipt": music_r,
-				"badge": "A drinking chorus",
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.a_drinking_chorus"),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1338,7 +1339,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 					0,
 					GUESTBOOK_INSCRIPTIONS.size() - 1
 				)
-				custom_note = GUESTBOOK_INSCRIPTIONS[(n_idx + next_seq - 1) % GUESTBOOK_INSCRIPTIONS.size()]
+				custom_note = ScreenWords.w(GUESTBOOK_INSCRIPTIONS[(n_idx + next_seq - 1) % GUESTBOOK_INSCRIPTIONS.size()])
 			var entry := {
 				"entry_id": entry_id,
 				"entry_seq": next_seq,
@@ -1350,7 +1351,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 			(gb["entries"] as Array).append(entry)
 			var hex_tag := RealmRng.to_hex64(entry_id)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "You sign the Sunken Flagon's guest-book, the %s name in it: \"%s\"" % [_nth(next_seq), custom_note]
+			var line := ScreenWords.w("inn.patron_tales_and_gear.you_sign_the_sunken_flagons", {"nth": _nth(next_seq), "custom_note": custom_note})
 			var notice := _post_notice(sid, "inn_guestbook_chest", line)
 			return {
 				"ok": true,
@@ -1358,7 +1359,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				"entry_hex": hex_tag,
 				"entry_seq": next_seq,
 				"entry": entry.duplicate(true),
-				"badge": "Guest-book signed (%d)" % next_seq,
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.guest_book_signed", {"next_seq": next_seq}),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1373,15 +1374,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				enc_kg = float(lst.get("encumbrance_kg", 0.0))
 				comm_types = (lst.get("commodities", {}) as Dictionary).size()
 			var cues := [_play_sfx(sid, &"page_turn")]
-			var line := "Your kit: %s · %d flint-and-tinder · %d cloak patch · %d torch oil · %d curios · %.1f kg (%d kinds of goods)." % [
-				VoiceWords.money(int(st["silver"])),
-				int(kit["flint_tinder"]),
-				int(kit["cloak_patch"]),
-				int(kit["torch_oil"]),
-				int(st["road_curios"]),
-				enc_kg,
-				comm_types,
-			]
+			var line := ScreenWords.w("inn.patron_tales_and_gear.your_kit_flint_and_tinder_cloak", {"silver": VoiceWords.money(int(st["silver"])), "flint_tinder": int(kit["flint_tinder"]), "cloak_patch": int(kit["cloak_patch"]), "torch_oil": int(kit["torch_oil"]), "road_curios": int(st["road_curios"]), "enc_kg": "%.1f" % [enc_kg], "comm_types": int(comm_types)})
 			return {
 				"ok": true,
 				"inspections": int(gb["stash_inspections"]),
@@ -1391,7 +1384,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				"encumbrance_kg": snappedf(enc_kg, 0.01),
 				"commodity_stacks": comm_types,
 				"guestbook_count": (gb["entries"] as Array).size(),
-				"badge": "You look through your kit",
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.you_look_through_your_kit"),
 				"detail": line,
 				"cues": cues,
 			}
@@ -1410,7 +1403,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				actor.vitals.hp = minf(actor.vitals.max_hp, actor.vitals.hp + 25.0)
 				actor_restored = true
 			var cues := [_play_sfx(sid, &"ui_notice_chime"), _play_sfx(sid, &"page_turn")]
-			var line := "First light at the Sunken Flagon: %s wakes by the embers, warm and rested (night %d here)." % [String(st["display_name"]), rest_no]
+			var line := ScreenWords.w("inn.patron_tales_and_gear.first_light_at_the_sunken", {"display_name": String(st["display_name"]), "rest_no": rest_no})
 			var notice := _post_notice(sid, "inn_guestbook_chest", line, true)
 			return {
 				"ok": true,
@@ -1418,7 +1411,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				"warmth_pct": 100,
 				"stamina_pct": 100,
 				"actor_vitals_restored": actor_restored,
-				"badge": "Rested until first light",
+				"badge": ScreenWords.w("inn.patron_tales_and_gear.rested_until_first_light"),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1675,7 +1668,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "TalesGearEyebrow"
-	_modal_eyebrow.text = "The Sunken Flagon"
+	_modal_eyebrow.text = ScreenWords.w("inn.hearth_activities.the_sunken_flagon")
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.add_theme_font_override(&"font", label_font)
@@ -1686,7 +1679,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseTalesGearButton"
-	InputPrompt.live(_modal_close_btn, "Close [@menu_back]")
+	InputPrompt.live(_modal_close_btn, ScreenWords.w("inn.hearth_activities.close"))
 	_modal_close_btn.custom_minimum_size = Vector2(98.0, 26.0)
 	_modal_close_btn.add_theme_font_size_override(&"font_size", 12)
 	_modal_close_btn.rotation = 0.0
@@ -1695,7 +1688,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_title = Label.new()
 	_modal_title.name = "TalesGearTitle"
-	_modal_title.text = "The Peddler's Pack"
+	_modal_title.text = ScreenWords.w("inn.patron_tales_and_gear.the_peddlers_pack")
 	_modal_title.theme_type_variation = &"TitleLabel"
 	_modal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_modal_title.custom_minimum_size = Vector2(360.0, 0.0)
@@ -1723,7 +1716,7 @@ func _ensure_modal_built() -> void:
 	root_vb.add_child(tab_row)
 
 	_tab_buttons.clear()
-	for spec: Dictionary in STATION_SPECS:
+	for spec: Dictionary in ScreenWords.said(STATION_SPECS):
 		var sid_k := String(spec["id"])
 		var tb := Button.new()
 		tb.name = "Tab_%s" % sid_k
@@ -1774,7 +1767,7 @@ func _ensure_modal_built() -> void:
 		tile.add_child(tvb)
 
 		var kl := Label.new()
-		kl.text = "METRIC %d" % (i + 1)
+		kl.text = ScreenWords.w("inn.hearth_activities.metric", {"i": int((i + 1))})
 		kl.add_theme_font_override(&"font", label_font)
 		kl.add_theme_font_size_override(&"font_size", 10)
 		kl.add_theme_color_override(&"font_color", accent_col)
@@ -1801,7 +1794,7 @@ func _ensure_modal_built() -> void:
 
 	# Up to 4 Interactive Action Buttons
 	var act_hdr := Label.new()
-	act_hdr.text = "What will you do?"
+	act_hdr.text = ScreenWords.w("inn.hearth_activities.what_will_you_do")
 	act_hdr.add_theme_font_override(&"font", label_font)
 	act_hdr.add_theme_font_size_override(&"font_size", 11)
 	act_hdr.add_theme_color_override(&"font_color", accent_col)
@@ -1818,7 +1811,7 @@ func _ensure_modal_built() -> void:
 
 		var btn := Button.new()
 		btn.name = "TalesGearActionButton%d" % i
-		btn.text = "Action %d" % (i + 1)
+		btn.text = ScreenWords.w("inn.hearth_activities.action_2", {"i": int((i + 1))})
 		btn.custom_minimum_size = Vector2(0.0, 30.0)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1866,7 +1859,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_badge_lbl = Label.new()
 	_feed_badge_lbl.name = "TalesGearOutcomeBadge"
-	_feed_badge_lbl.text = "Taproom landmark ready"
+	_feed_badge_lbl.text = ScreenWords.w("inn.patron_tales_and_gear.taproom_landmark_ready")
 	_feed_badge_lbl.add_theme_font_override(&"font", label_font)
 	_feed_badge_lbl.add_theme_font_size_override(&"font_size", 11)
 	_feed_badge_lbl.add_theme_color_override(&"font_color", Color("#f2cf74"))
@@ -1875,7 +1868,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_detail_lbl = Label.new()
 	_feed_detail_lbl.name = "TalesGearOutcomeDetail"
-	_feed_detail_lbl.text = "Select an action above to trade road wares, call a hearth ballad, or sign the Flagon Guest-Book."
+	_feed_detail_lbl.text = ScreenWords.w("inn.patron_tales_and_gear.select_an_action_above_to_trade")
 	if body_reg != null:
 		_feed_detail_lbl.add_theme_font_override(&"font", body_reg)
 	_feed_detail_lbl.add_theme_font_size_override(&"font_size", 13)
@@ -1895,7 +1888,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "TalesGearFooter"
-	InputPrompt.live(_footer_lbl, "[@ui_accept] choose · [@menu_back] close")   # the button in focus takes ui_accept; E never chose here
+	InputPrompt.live(_footer_lbl, ScreenWords.w("inn.hearth_activities.choose_close"))   # the button in focus takes ui_accept; E never chose here
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
 	_footer_lbl.add_theme_color_override(&"font_color", muted_col)
@@ -2002,10 +1995,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if caravan_sim != null and caravan_sim.is_slot_active(slot_id):
 				car_trades = int(caravan_sim.get_slot_state(slot_id).get("enroute_trades", 0))
 			return [
-				{"k": "Purse", "v": "%s · %s (%d sold)" % [VoiceWords.money(silver), VoiceWords.count(int(st["road_curios"]), "road curio"), int(st["curios_sold"])]},
-				{"k": "Road kit", "v": "%d flint · %d cloak patch · %d torch oil" % [int(kit["flint_tinder"]), int(kit["cloak_patch"]), int(kit["torch_oil"])]},
-				{"k": "Caravan route", "v": "The Belorgard mule train · %s" % VoiceWords.count(car_trades, "trade")},
-				{"k": "The peddler", "v": "%d bought from him" % int(st["peddler_purchases"])},
+				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": "%s · %s (%d sold)" % [VoiceWords.money(silver), VoiceWords.count(int(st["road_curios"]), ScreenWords.w("inn.patron_tales_and_gear.road_curio")), int(st["curios_sold"])]},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.road_kit"), "v": ScreenWords.w("inn.patron_tales_and_gear.flint_cloak_patch_torch_oil", {"flint_tinder": int(kit["flint_tinder"]), "cloak_patch": int(kit["cloak_patch"]), "torch_oil": int(kit["torch_oil"])})},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.caravan_route"), "v": ScreenWords.w("inn.patron_tales_and_gear.the_belorgard_mule_train", {"count": VoiceWords.count(car_trades, "trade")})},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.the_peddler"), "v": ScreenWords.w("inn.patron_tales_and_gear.bought_from_him", {"peddler_purchases": int(st["peddler_purchases"])})},
 			]
 
 		"inn_hearth_skald":
@@ -2013,23 +2006,23 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if mood_lbl == "":
 				mood_lbl = "tavern_hearth"
 			return [
-				{"k": "Songs heard", "v": "%d vault ballads · %d harvest airs" % [int(sk["ballads_heard"]), int(sk["harvest_airs_heard"])]},
-				{"k": "The room", "v": "%d choruses led · %d warmer for it" % [int(sk["choruses_led"]), int(sk["regulars_mood_bonus"])]},
-				{"k": "You take away", "v": "%d spirits · %d hints about the vault" % [int(sk["morale_bonus"]), (sk["lore_hints"] as Array).size()]},
-				{"k": "The music", "v": "The tune: %s" % mood_lbl.replace("_", " ")},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.songs_heard"), "v": ScreenWords.w("inn.patron_tales_and_gear.vault_ballads_harvest_airs", {"ballads_heard": int(sk["ballads_heard"]), "harvest_airs_heard": int(sk["harvest_airs_heard"])})},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.the_room"), "v": ScreenWords.w("inn.patron_tales_and_gear.choruses_led_warmer_for_it", {"choruses_led": int(sk["choruses_led"]), "regulars_mood_bonus": int(sk["regulars_mood_bonus"])})},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.you_take_away"), "v": ScreenWords.w("inn.patron_tales_and_gear.spirits_hints_about_the_vault", {"morale_bonus": int(sk["morale_bonus"]), "lore_hints": int((sk["lore_hints"] as Array).size())})},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.the_music"), "v": ScreenWords.w("inn.patron_tales_and_gear.the_tune", {"mood_lbl": mood_lbl.replace("_", " ")})},
 			]
 
 		_: # inn_guestbook_chest
 			var entries: Array = gb["entries"] as Array
-			var latest_seal := "nobody yet"
+			var latest_seal := ScreenWords.w("inn.patron_tales_and_gear.nobody_yet")
 			if not entries.is_empty():
 				var last_e: Dictionary = entries[-1] as Dictionary
 				latest_seal = String(last_e.get("signer_name", "yours"))
 			return [
-				{"k": "Names", "v": ("%d signed, the latest by %s" % [entries.size(), latest_seal]) if not entries.is_empty() else "No names yet"},
-				{"k": "You", "v": "%d%% warm · %d%% rested" % [int(gb["warmth_pct"]), int(gb["stamina_pct"])]},
-				{"k": "Nights here", "v": "%d nights by the fire · %d looks through your kit" % [int(gb["hearth_rests"]), int(gb["stash_inspections"])]},
-				{"k": "You carry", "v": "%s · %d gear · %d curios" % [VoiceWords.money(silver), int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"]), int(st["road_curios"])]},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.names"), "v": (ScreenWords.w("inn.patron_tales_and_gear.signed_the_latest_by", {"entries": entries.size(), "latest_seal": latest_seal})) if not entries.is_empty() else ScreenWords.w("inn.patron_tales_and_gear.no_names_yet")},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.you"), "v": ScreenWords.w("inn.patron_tales_and_gear.warm_rested", {"warmth_pct": int(gb["warmth_pct"]), "stamina_pct": int(gb["stamina_pct"])})},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.nights_here"), "v": ScreenWords.w("inn.patron_tales_and_gear.nights_by_the_fire_looks", {"hearth_rests": int(gb["hearth_rests"]), "stash_inspections": int(gb["stash_inspections"])})},
+				{"k": ScreenWords.w("inn.patron_tales_and_gear.you_carry"), "v": ScreenWords.w("inn.patron_tales_and_gear.gear_curios", {"money": VoiceWords.money(silver), "torch_oil": int(int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"])), "road_curios": int(st["road_curios"])})},
 			]
 
 
@@ -2040,7 +2033,7 @@ func _refresh_modal() -> void:
 	var st := _slot_ref(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "The Sunken Flagon"
+	_modal_eyebrow.text = ScreenWords.w("inn.hearth_activities.the_sunken_flagon")
 	_modal_title.text = String(spec["title"])
 	_modal_subtitle.text = String(spec["subtitle"])
 
@@ -2061,7 +2054,7 @@ func _refresh_modal() -> void:
 		var td: Dictionary = tiles[i] as Dictionary
 		(row["k"] as Label).text = PlainWords.line(String(td["k"]))
 		var said := PlainWords.fact(String(td["v"]))
-		(row["v"] as Label).text = said if said != "" else "none yet"
+		(row["v"] as Label).text = said if said != "" else ScreenWords.w("inn.hearth_activities.none_yet")
 		(row["sb"] as StyleBoxFlat).border_color = accent
 
 	var acts: Array = spec.get("actions", []) as Array
@@ -2071,7 +2064,7 @@ func _refresh_modal() -> void:
 			_action_buttons[i].visible = true
 			var lbl_txt := String(ad["label"])
 			if _active_station_id == "inn_peddler_pack" and String(ad["id"]) == "sell_road_curio":
-				lbl_txt = "4. Sell Found Road Curio (+9 coppers · %d in pack)" % int(st["road_curios"])
+				lbl_txt = ScreenWords.w("inn.patron_tales_and_gear.n_4_sell_found_road_curio_9", {"road_curios": int(st["road_curios"])})
 			_action_buttons[i].text = lbl_txt
 			_action_hints[i].visible = true
 			_action_hints[i].text = "  %s" % String(ad["hint"])
@@ -2084,11 +2077,11 @@ func _refresh_modal() -> void:
 	if last_b != "":
 		_feed_badge_lbl.text = last_b
 		_feed_detail_lbl.text = last_d
-		_feed_meta_lbl.text = "Purse: %s" % VoiceWords.money(int(st["silver"]))
+		_feed_meta_lbl.text = ScreenWords.w("inn.hearth_activities.purse_2", {"silver": VoiceWords.money(int(st["silver"]))})
 	else:
-		_feed_badge_lbl.text = "Ready when you are"
+		_feed_badge_lbl.text = ScreenWords.w("inn.hearth_activities.ready_when_you_are")
 		_feed_detail_lbl.text = String(spec["motto"])
-		_feed_meta_lbl.text = "Purse: %s" % VoiceWords.money(int(st["silver"]))
+		_feed_meta_lbl.text = ScreenWords.w("inn.hearth_activities.purse_2", {"silver": VoiceWords.money(int(st["silver"]))})
 
 	if ModalCard.active():
 		var facts: Array = []
@@ -2098,7 +2091,7 @@ func _refresh_modal() -> void:
 		for i in mini(_action_buttons.size(), acts.size()):
 			choices.append({"id": str(i), "text": ModalCard.unnumbered(_action_buttons[i].text), "hint": String((acts[i] as Dictionary)["hint"]),
 				"enabled": not _action_buttons[i].disabled})
-		ModalCard.present(_modal_layer, _modal_panel, {"title": String(spec["title"]), "subtitle": "The Sunken Flagon", "body": String(spec["motto"]),
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(spec["title"]), "subtitle": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), "body": String(spec["motto"]),
 			"facts": facts, "notice": {"title": last_b, "text": last_d} if last_b != "" else {}, "choices": choices},
 			func(id: String) -> void: _on_action_btn_pressed(int(id)), func() -> void: close_station(true))
 		return

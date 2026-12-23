@@ -21,6 +21,7 @@ signal encounter_opened(slot_id: int, encounter_id: String)
 signal encounter_closed(slot_id: int, encounter_id: String)
 signal encounter_action_executed(slot_id: int, encounter_id: String, action_id: String, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _SkinLib = preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const _JourneyKnobs = preload("res://core/journey_knobs.gd")
@@ -65,26 +66,26 @@ const BALLAD_SUBJECT_CYCLE: Array[String] = [
 const ROAD_TALES: Array[Dictionary] = [
 	{
 		"id": "tale_redmere_salt_ford",
-		"title": "The Lantern at Redmere Salt Ford",
-		"note": "Old carters hang amber glass on the east shafts so river-fog spirits grant dry axles across the valley ford.",
+		"title": "valley.road_encounters.the_lantern_at_redmere_salt",
+		"note": "valley.road_encounters.old_carters_hang_amber_glass_on",
 		"morale_gain": 8,
 	},
 	{
 		"id": "tale_hearthguard_oath",
-		"title": "Oath of the Twin Spears",
-		"note": "Since the Wolf-Winter, Belorgard watchmen walk in pairs with kettle helms and road-lanterns so no traveller marches alone.",
+		"title": "valley.road_encounters.oath_of_the_twin_spears",
+		"note": "valley.road_encounters.since_the_wolf_winter_belorgard",
 		"morale_gain": 9,
 	},
 	{
 		"id": "tale_barrow_crossroads",
-		"title": "The Milestone Echo of Hollowbone",
-		"note": "Wayfarers who rest by the carved west milestone claim the wind carries bells from older roads beneath the meadow.",
+		"title": "valley.road_encounters.the_milestone_echo_of",
+		"note": "valley.road_encounters.wayfarers_who_rest_by_the",
 		"morale_gain": 7,
 	},
 	{
 		"id": "tale_harvest_caravan_bell",
-		"title": "Silver Bells of the Autumn Salt-Train",
-		"note": "When the salt-wagons chime past Belorgard's granary, the tavern hearth stays lit past midnight for every drover.",
+		"title": "valley.road_encounters.silver_bells_of_the_autumn_salt",
+		"note": "valley.road_encounters.when_the_salt_wagons_chime_past",
 		"morale_gain": 10,
 	},
 ]
@@ -92,102 +93,102 @@ const ROAD_TALES: Array[Dictionary] = [
 const ENCOUNTER_SPECS: Array[Dictionary] = [
 	{
 		"id": "salt_caravan",
-		"title": "Salt-Merchant Caravan",
-		"short_label": "Salt Caravan",
-		"sim_label": "Salt Factors · Caravan Barter & Road News",
+		"title": "valley.road_encounters.salt_merchant_caravan",
+		"short_label": "valley.road_encounters.salt_caravan",
+		"sim_label": "valley.road_encounters.salt_factors_caravan_barter",
 		"voxel": Vector3i(652, 37, 354),
 		"accent_hex": "#e0a13e",
 		"trim_hex": "#7a2c24",
-		"motto": "Salt in barrels, mules in a temper, and a merchant who has heard something.",
+		"motto": "valley.road_encounters.salt_in_barrels_mules_in_a",
 		"actions": [
 			{
 				"id": "buy_salt_provisions",
-				"label": "1. Buy a measure of salt",
-				"hint": "It keeps meat and fish through a season",
+				"label": "valley.road_encounters.n_1_buy_a_measure_of_salt",
+				"hint": "valley.road_encounters.it_keeps_meat_and_fish_through",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "trade_valley_pelts",
-				"label": "2. Sell a hide or a pelt",
-				"hint": "One from your pack, at a roadside price, paid at once",
+				"label": "valley.road_encounters.n_2_sell_a_hide_or_a_pelt",
+				"hint": "valley.road_encounters.one_from_your_pack_at_a",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "purchase_trade_rumour",
-				"label": "3. Pay for news",
-				"hint": "Who is short of what, and where",
+				"label": "valley.road_encounters.n_3_pay_for_news",
+				"hint": "valley.road_encounters.who_is_short_of_what_and_where",
 				"cue": "trader_hum",
 			},
 			{
 				"id": "inspect_caravan_manifest",
-				"label": "4. Look at the tally",
-				"hint": "What they carry, whose it is, and who guards it",
+				"label": "valley.road_encounters.n_4_look_at_the_tally",
+				"hint": "valley.road_encounters.what_they_carry_whose_it_is_and",
 				"cue": "page_turn",
 			},
 		],
 	},
 	{
 		"id": "road_patrol",
-		"title": "The Road Patrol",
-		"short_label": "Hearthguard Patrol",
-		"sim_label": "Hearthguard Watch · Road Safety & Bounties",
+		"title": "valley.road_encounters.the_road_patrol",
+		"short_label": "valley.road_encounters.hearthguard_patrol",
+		"sim_label": "valley.road_encounters.hearthguard_watch_road_safety",
 		"voxel": Vector3i(483, 37, 560),
 		"accent_hex": "#c9534b",
 		"trim_hex": "#3b475a",
-		"motto": "Watchmen with spears and wet boots, walking the east road so that others may.",
+		"motto": "valley.road_encounters.watchmen_with_spears_and_wet",
 		"actions": [
 			{
 				"id": "predator_threat_report",
-				"label": "1. Ask about the wolves",
-				"hint": "How many, and where",
+				"label": "valley.road_encounters.n_1_ask_about_the_wolves",
+				"hint": "valley.road_encounters.how_many_and_where",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "claim_bounty_stipend",
-				"label": "2. Claim the bounty",
-				"hint": "The watch pays by the head for a fight won on the road, once for each fight",
+				"label": "valley.road_encounters.n_2_claim_the_bounty",
+				"hint": "valley.road_encounters.the_watch_pays_by_the_head_for",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "log_poaching_sighting",
-				"label": "3. Report what you saw",
-				"hint": "Tracks, poachers, men who should not be there",
+				"label": "valley.road_encounters.n_3_report_what_you_saw",
+				"hint": "valley.road_encounters.tracks_poachers_men_who_should",
 				"cue": "step_stone_1",
 			},
 			{
 				"id": "escort_rally_check",
-				"label": "4. Put heart into them",
-				"hint": "A word goes a long way at the end of a shift",
+				"label": "valley.road_encounters.n_4_put_heart_into_them",
+				"hint": "valley.road_encounters.a_word_goes_a_long_way_at_the",
 				"cue": "clang_metal",
 			},
 		],
 	},
 	{
 		"id": "wandering_minstrel",
-		"title": "The Minstrel",
-		"short_label": "Wandering Minstrel",
-		"sim_label": "Travelling Harper · Ballads & Valley Lore",
+		"title": "valley.road_encounters.the_minstrel",
+		"short_label": "valley.road_encounters.wandering_minstrel",
+		"sim_label": "valley.road_encounters.travelling_harper_ballads",
 		"voxel": Vector3i(266, 37, 548),
 		"accent_hex": "#66b576",
 		"trim_hex": "#9b6c2c",
-		"motto": "A lute, a milestone to sit on, and a song about somebody you may know.",
+		"motto": "valley.road_encounters.a_lute_a_milestone_to_sit_on",
 		"actions": [
 			{
 				"id": "request_ballad",
-				"label": "1. Ask for a song",
-				"hint": "Something for the season",
+				"label": "valley.road_encounters.n_1_ask_for_a_song",
+				"hint": "valley.road_encounters.something_for_the_season",
 				"cue": "cheer",
 			},
 			{
 				"id": "commission_chronicle_verse",
-				"label": "2. Pay for a verse of your own",
-				"hint": "Your deeds, improved a little",
+				"label": "valley.road_encounters.n_2_pay_for_a_verse_of_your_own",
+				"hint": "valley.road_encounters.your_deeds_improved_a_little",
 				"cue": "ui_level_unlock",
 			},
 			{
 				"id": "share_road_tale",
-				"label": "3. Tell a tale",
-				"hint": "You give one, you get one",
+				"label": "valley.road_encounters.n_3_tell_a_tale",
+				"hint": "valley.road_encounters.you_give_one_you_get_one",
 				"cue": "page_turn",
 			},
 		],
@@ -291,9 +292,9 @@ func _seed_fallback_caravan_graph() -> void:
 	if caravan_sim == null or caravan_sim.settlements.size() >= 2:
 		return
 	var s_specs := [
-		{"id": 1001, "name": "Belorgard", "x_m": 0, "z_m": 0, "tier": 2, "pop": 240, "owner": 1},
-		{"id": 1002, "name": "Redmere Ford", "x_m": 420, "z_m": 160, "tier": 2, "pop": 195, "owner": 1},
-		{"id": 1003, "name": "Belorgard Keep", "x_m": -380, "z_m": 210, "tier": 3, "pop": 310, "owner": 2},
+		{"id": 1001, "name": ScreenWords.w("valley.wilderness_sites.belorgard"), "x_m": 0, "z_m": 0, "tier": 2, "pop": 240, "owner": 1},
+		{"id": 1002, "name": ScreenWords.w("valley.road_encounters.redmere_ford"), "x_m": 420, "z_m": 160, "tier": 2, "pop": 195, "owner": 1},
+		{"id": 1003, "name": ScreenWords.w("valley.road_encounters.belorgard_keep"), "x_m": -380, "z_m": 210, "tier": 3, "pop": 310, "owner": 2},
 	]
 	for sd: Dictionary in s_specs:
 		var sid := int(sd["id"])
@@ -329,8 +330,8 @@ func _seed_fallback_mercenary_board() -> void:
 	if mercenary_sim.realms.is_empty():
 		mercenary_sim.realms[1] = {
 			"id": 1,
-			"name": "Belorgard March",
-			"leader_name": "Warden Godwin",
+			"name": ScreenWords.w("valley.wilderness_sites.belorgard_march"),
+			"leader_name": ScreenWords.w("valley.road_encounters.warden_godwin"),
 			"capital": 1001,
 			"wars": 1,
 			"alive": true,
@@ -340,8 +341,8 @@ func _seed_fallback_mercenary_board() -> void:
 		}
 		mercenary_sim.realms[2] = {
 			"id": 2,
-			"name": "Blackfen Raiders",
-			"leader_name": "Reaver Vorn",
+			"name": ScreenWords.w("valley.road_encounters.blackfen_raiders"),
+			"leader_name": ScreenWords.w("valley.road_encounters.reaver_vorn"),
 			"capital": 1003,
 			"wars": 1,
 			"alive": true,
@@ -352,7 +353,7 @@ func _seed_fallback_mercenary_board() -> void:
 	if mercenary_sim.settlements.is_empty():
 		mercenary_sim.settlements[1001] = {
 			"id": 1001,
-			"name": "Belorgard",
+			"name": ScreenWords.w("valley.wilderness_sites.belorgard"),
 			"owner_realm": 1,
 			"tier": 2,
 			"population": 240,
@@ -362,7 +363,7 @@ func _seed_fallback_mercenary_board() -> void:
 		}
 		mercenary_sim.settlements[1003] = {
 			"id": 1003,
-			"name": "Hollowbone Edge",
+			"name": ScreenWords.w("valley.road_encounters.hollowbone_edge"),
 			"owner_realm": 2,
 			"tier": 1,
 			"population": 140,
@@ -449,7 +450,7 @@ func _sync_simulators_from_chronicle(chronicle: Object) -> void:
 	if chronicle.has_method(&"get_tick"):
 		var cur_tick := maxi(1440, int(chronicle.call(&"get_tick")))
 		var active_sid := _session.active_settlement_id if _session != null else 1001
-		var active_name := _session.settlement_name() if _session != null else "Belorgard"
+		var active_name := _session.settlement_name() if _session != null else ScreenWords.w("valley.wilderness_sites.belorgard")
 		festival_sim.sync_season_from_tick(cur_tick, active_sid, active_name, chronicle)
 
 
@@ -537,7 +538,7 @@ func build_encounters(world: ValleyWorld, build_visuals: bool = true) -> Array[D
 	_patrol_start_w = p_start_g["world_pos"] as Vector3
 	_patrol_end_w = p_end_g["world_pos"] as Vector3
 
-	for spec: Dictionary in ENCOUNTER_SPECS:
+	for spec: Dictionary in ScreenWords.said(ENCOUNTER_SPECS):
 		var enc_id := String(spec["id"])
 		var vox: Vector3i = spec["voxel"] as Vector3i
 		var g_info := _grounded_world_pos_for_voxel(world, vox)
@@ -718,11 +719,11 @@ func _build_encounter_mesh(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		var prompt_txt := "Parley & Trade"
+		var prompt_txt := ScreenWords.w("valley.road_encounters.parley_trade")
 		if enc_id == "road_patrol":
-			prompt_txt = "Hail Watchmen"
+			prompt_txt = ScreenWords.w("valley.road_encounters.hail_watchmen")
 		elif enc_id == "wandering_minstrel":
-			prompt_txt = "Hear Ballads"
+			prompt_txt = ScreenWords.w("valley.road_encounters.hear_ballads")
 		InputPrompt.live(lbl, "%s\n[@interact] %s" % [String(rec["title"]), prompt_txt])
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
@@ -1120,9 +1121,9 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if _session != null and _session.game_session != null and _session.game_session.slots != null:
 		if _session.game_session.slots.is_active(sid):
 			person_id = int(_session.game_session.slots.person_of(sid))
-	var display_name := String(opts.get("display_name", "Wayfarer")).strip_edges()
+	var display_name := String(opts.get("display_name", ScreenWords.w("valley.activity_stations.wayfarer"))).strip_edges()
 	if display_name == "":
-		display_name = "Wayfarer"
+		display_name = ScreenWords.w("valley.activity_stations.wayfarer")
 	var cult := String(opts.get("culture_id", _modal_skin_id)).strip_edges().to_lower()
 	if cult == "":
 		cult = "hearthfolk"
@@ -1148,21 +1149,21 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 
 	# 4. MercenaryCompanySim: join slot, charter dedicated Hearthguard patrol banner & sign open road-watch contract
 	if not mercenary_sim.is_slot_active(sid):
-		mercenary_sim.join_slot(sid, person_id, "Hearthguard Warden", 3200)
+		mercenary_sim.join_slot(sid, person_id, ScreenWords.w("valley.road_encounters.hearthguard_warden"), 3200)
 	var comp_id := 0
 	var existing_comps := mercenary_sim.list_companies_for_slot(sid)
 	if not existing_comps.is_empty():
 		comp_id = int(existing_comps[0]["company_id"])
 	else:
 		var c_res := mercenary_sim.charter_company(sid, {
-			"company_name": "Hearthguard Road Watch S%d" % sid,
+			"company_name": ScreenWords.w("valley.road_encounters.hearthguard_road_watch_s", {"sid": sid}),
 			"culture_id": cult,
 			"pikemen": 8,
 			"crossbowmen": 4,
 			"heavy_lancers": 0,
 			"sappers": 0,
 			"initial_ration_days": 10,
-			"motto": "Lantern and Spear Keep Belorgard Road",
+			"motto": ScreenWords.w("valley.road_encounters.lantern_and_spear_keep"),
 		})
 		if bool(c_res.get("ok", false)):
 			comp_id = int(c_res["company_id"])
@@ -1189,7 +1190,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 
 	# 6. Optional bound ItemLedger: ensure slot active without altering existing slot state
 	if _item_ledger != null and not _item_ledger.is_slot_active(sid):
-		var sname := _session.settlement_name() if _session != null else "Belorgard"
+		var sname := _session.settlement_name() if _session != null else ScreenWords.w("valley.wilderness_sites.belorgard")
 		_item_ledger.join_player(sid, person_id, display_name, sname, cult, 360)
 
 	var slot_rec := {
@@ -1351,7 +1352,7 @@ func perform_encounter_action(encounter_id: String, action_id: String, slot_id: 
 		if was_muted or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
 		if String(result.get("reason_text", "")) != "":      # a refusal is spoken on the card, and nothing has changed
-			(slot_rec["last_badge_by_encounter"] as Dictionary)[enc_id] = "Not now"
+			(slot_rec["last_badge_by_encounter"] as Dictionary)[enc_id] = ScreenWords.w("valley.activity_stations.not_now")
 			(slot_rec["last_summary_by_encounter"] as Dictionary)[enc_id] = String(result["reason_text"])
 			if _modal_open and _active_encounter_id == enc_id and _active_slot_id == sid:
 				_refresh_modal()
@@ -1421,7 +1422,7 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			_ensure_slot_caravan_salt_stock(cid)
 			var price := _salt_price(sid, cid)
 			if int(slot_rec["coin_cp"]) < price:
-				return _refusal("insufficient_coin", "A measure of salt is %s, and your purse holds %s." % [VoiceWords.money(price), VoiceWords.money(int(slot_rec["coin_cp"]))])
+				return _refusal("insufficient_coin", ScreenWords.w("valley.road_encounters.a_measure_of_salt_is_and_your", {"money": VoiceWords.money(price), "coin_cp": VoiceWords.money(int(slot_rec["coin_cp"]))}))
 			if not _real(sid) and caravan_sim.slots.has(sid):
 				var c_slot := caravan_sim.slots[sid] as Dictionary
 				c_slot["coin_cp"] = maxi(int(c_slot.get("coin_cp", 0)), int(slot_rec["coin_cp"]))
@@ -1439,10 +1440,9 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			return {
 				"ok": true,
 				"audio_cue": "ui_coin_clink",
-				"badge": "Salt bought, %s" % VoiceWords.money(cost_cp),
-				"detail": "You paid %s for a measure of salt. You carry %s now, and your purse holds %s." % [
-					VoiceWords.money(cost_cp), VoiceWords.count(int(slot_rec["salt_provisions"]), "measure"), VoiceWords.money(int(slot_rec["coin_cp"]))],
-				"notice_line": "You bought a measure of salt from the caravan for %s." % VoiceWords.money(cost_cp),
+				"badge": ScreenWords.w("valley.road_encounters.salt_bought", {"money": VoiceWords.money(cost_cp)}),
+				"detail": ScreenWords.w("valley.road_encounters.you_paid_for_a_measure_of_salt", {"money": VoiceWords.money(cost_cp), "salt_provisions": VoiceWords.count(int(slot_rec["salt_provisions"]), "measure"), "coin_cp": VoiceWords.money(int(slot_rec["coin_cp"]))}),
+				"notice_line": ScreenWords.w("valley.road_encounters.you_bought_a_measure_of_salt", {"money": VoiceWords.money(cost_cp)}),
 				"sim_result": t_res,
 			}
 
@@ -1456,10 +1456,10 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			if _real(sid):
 				var hides := _hides(sid)
 				if hides.is_empty():
-					return _refusal("no_hide", "You have no hide or pelt to sell. The merchant buys what hunters bring out of the woods, and nothing with another man's mark on it.")
+					return _refusal("no_hide", ScreenWords.w("valley.road_encounters.you_have_no_hide_or_pelt_to"))
 				var pick: Dictionary = hides[0]
 				if _item_ledger.take_goods(sid, String(pick["id"]), 1, "", 0).is_empty():
-					return _refusal("no_hide", "You have no hide or pelt to sell.")
+					return _refusal("no_hide", ScreenWords.w("valley.road_encounters.you_have_no_hide_or_pelt_to_2"))
 				good_name = String(pick["id"]).replace("_", " ")
 				worth = float(pick["value"])
 				price_roll = maxi(1, roundi(worth * HIDE_PRICE_CP * float(roll) / 29.0))      # the day's haggling, a sixth either way
@@ -1475,10 +1475,9 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			return {
 				"ok": true,
 				"audio_cue": "ui_coin_clink",
-				"badge": "Sold for %s" % VoiceWords.money(price_roll),
-				"detail": "The merchant took your %s for %s. You have %s to sell, and your purse holds %s." % [
-					good_name, VoiceWords.money(price_roll), VoiceWords.count(left, "more", "more") if left > 0 else "no more", VoiceWords.money(int(slot_rec["coin_cp"]))],
-				"notice_line": "You sold your %s to the salt merchant for %s." % [good_name, VoiceWords.money(price_roll)],
+				"badge": ScreenWords.w("valley.road_encounters.sold_for", {"money": VoiceWords.money(price_roll)}),
+				"detail": ScreenWords.w("valley.road_encounters.the_merchant_took_your_for_you", {"good_name": good_name, "money": VoiceWords.money(price_roll), "count": VoiceWords.count(left, "more", "more") if left > 0 else ScreenWords.w("valley.road_encounters.no_more"), "coin_cp": VoiceWords.money(int(slot_rec["coin_cp"]))}),
+				"notice_line": ScreenWords.w("valley.road_encounters.you_sold_your_to_the_salt", {"good_name": good_name, "money": VoiceWords.money(price_roll)}),
 				"sim_result": {
 					"pelt_payout_cp": price_roll,
 					"pelts_remaining": left,
@@ -1489,7 +1488,7 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 		"purchase_trade_rumour":
 			var fee_cp := RUMOUR_PRICE_CP
 			if int(slot_rec["coin_cp"]) < fee_cp:
-				return _refusal("insufficient_coin_for_rumour", "News is %s, and your purse holds %s." % [VoiceWords.money(fee_cp), VoiceWords.money(int(slot_rec["coin_cp"]))])
+				return _refusal("insufficient_coin_for_rumour", ScreenWords.w("valley.road_encounters.news_is_and_your_purse_holds", {"money": VoiceWords.money(fee_cp), "coin_cp": VoiceWords.money(int(slot_rec["coin_cp"]))}))
 			var cursor := int(slot_rec["rumour_cursor"])
 			slot_rec["rumour_cursor"] = cursor + 1
 			_settle(sid, slot_rec, -fee_cp)
@@ -1502,12 +1501,12 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			if not contracts.is_empty():
 				var picked: Dictionary = contracts[cursor % contracts.size()] as Dictionary
 				rumour_contract_id = int(picked.get("contract_id", 0))
-				rumour_headline = String(picked.get("title", picked.get("headline", "Road Rumour")))
+				rumour_headline = String(picked.get("title", picked.get("headline", ScreenWords.w("valley.road_encounters.road_rumour"))))
 				rumour_archetype = String(picked.get("archetype", "caravan_relief"))
 				var ccase := rumour_sim.get_case(rumour_contract_id)
 				if ccase != null and not ccase.clues.is_empty():
 					var c0: Dictionary = ccase.clues[cursor % ccase.clues.size()] as Dictionary
-					clue_snippet = String(c0.get("title", "Waybill Lead"))
+					clue_snippet = String(c0.get("title", ScreenWords.w("valley.road_encounters.waybill_lead")))
 					var cid_str := String(c0.get("clue_id", ""))
 					var sl_st := rumour_sim.get_slot_state(sid)
 					var acc_ids: Array = sl_st.get("accepted_contract_ids", []) as Array
@@ -1517,9 +1516,9 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 						rumour_sim.investigate_clue(sid, rumour_contract_id, cid_str)
 			else:
 				var fallback_leads := [
-					"Redmere has raised its toll on salt. A barrel fetches a fifth more past the ford",
-					"The timber carts are late, and the wheelwrights pay well for seasoned oak",
-					"Somebody is buying up grain in Belorgard before the harvest",
+					ScreenWords.w("valley.road_encounters.redmere_has_raised_its_toll_on"),
+					ScreenWords.w("valley.road_encounters.the_timber_carts_are_late_and"),
+					ScreenWords.w("valley.road_encounters.somebody_is_buying_up_grain_in"),
 				]
 				rumour_headline = fallback_leads[cursor % fallback_leads.size()]
 				clue_snippet = ""
@@ -1535,14 +1534,14 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			(slot_rec["rumours_purchased"] as Array).append(r_rec)
 			var news := _sentence(rumour_headline)
 			if clue_snippet != "":
-				news += " Ask after this: %s" % _sentence(clue_snippet)
-			_write_journal(sid, "News from the salt road", news)
+				news += ScreenWords.w("valley.road_encounters.ask_after_this", {"sentence": _sentence(clue_snippet)})
+			_write_journal(sid, ScreenWords.w("valley.road_encounters.news_from_the_salt_road"), news)
 			return {
 				"ok": true,
 				"audio_cue": "trader_hum",
-				"badge": "News, %s" % VoiceWords.money(fee_cp),
-				"detail": "%s You paid %s, and wrote it in your journal." % [news, VoiceWords.money(fee_cp)],
-				"notice_line": "The salt merchant's news: %s" % news,
+				"badge": ScreenWords.w("valley.road_encounters.news", {"money": VoiceWords.money(fee_cp)}),
+				"detail": ScreenWords.w("valley.road_encounters.you_paid_and_wrote_it_in_your", {"news": news, "money": VoiceWords.money(fee_cp)}),
+				"notice_line": ScreenWords.w("valley.road_encounters.the_salt_merchants_news", {"news": news}),
 				"sim_result": r_rec,
 			}
 
@@ -1557,20 +1556,17 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 				if row_v is Dictionary:
 					var rd := row_v as Dictionary
 					parts.append("%d of %s" % [int(rd.get("qty", 0)), String(rd.get("good_id", "")).replace("_", " ")])
-			var house := String(car.get("merchant_house", "Redmere Salt Factors"))
+			var house := String(car.get("merchant_house", ScreenWords.w("valley.road_encounters.redmere_salt_factors")))
 			var escort := int(car.get("escort_strength", 14))
 			var route_m := int(car.get("total_distance_m", 420))
 			var val_cp := int(car.get("cargo_value_cp", 0))
-			var detail := "The carts belong to %s, bound from %s to %s with %s. The tally says %s, worth %s in all." % [
-				house, String(car.get("origin_name", "Belorgard")), String(car.get("destination_name", "Redmere")),
-				VoiceWords.count(escort, "guard"), ", ".join(parts), VoiceWords.money(val_cp),
-			]
+			var detail := ScreenWords.w("valley.road_encounters.the_carts_belong_to_bound_from", {"house": house, "origin_name": String(car.get("origin_name", ScreenWords.w("valley.road_encounters.belorgard"))), "destination_name": String(car.get("destination_name", ScreenWords.w("valley.road_encounters.redmere"))), "count": VoiceWords.count(escort, "guard"), "join": ", ".join(parts), "money": VoiceWords.money(val_cp)})
 			return {
 				"ok": true,
 				"audio_cue": "page_turn",
-				"badge": "The tally read",
+				"badge": ScreenWords.w("valley.road_encounters.the_tally_read"),
 				"detail": detail,
-				"notice_line": "You read the caravan's tally: %s of goods worth %s, and %s." % [VoiceWords.count(cargo_arr.size(), "kind"), VoiceWords.money(val_cp), VoiceWords.count(escort, "guard")],
+				"notice_line": ScreenWords.w("valley.road_encounters.you_read_the_caravans_tally_of", {"count": VoiceWords.count(cargo_arr.size(), "kind"), "money": VoiceWords.money(val_cp), "count2": VoiceWords.count(escort, "guard")}),
 				"sim_result": {
 					"caravan_id": cid,
 					"merchant_house": house,
@@ -1597,17 +1593,15 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 			var prey := int(bstate.get("herbivore_pop", 0)) / 1000
 			var raid_pct := int(bstate.get("road_raid_pressure", 0)) / 1000
 			var amb_pct := int(ambush.get("ambush_odds_milli", 0)) / 10
-			var risk_band := "HIGH" if raid_pct >= 55 else ("MODERATE" if raid_pct >= 25 else "LOW")
+			var risk_band := "HIGH" if raid_pct >= 55 else (ScreenWords.w("valley.road_encounters.moderate") if raid_pct >= 25 else "LOW")
 			var risk_said := "high" if raid_pct >= 55 else ("middling" if raid_pct >= 25 else "low")
-			var detail := "The road's danger is %s: %s and %s of game in the woods; %d travellers in a hundred meet trouble." % [
-				risk_said, VoiceWords.count(wolves, "dire wolf", "dire wolves"), VoiceWords.count(prey, "head", "head"), raid_pct,
-			]
+			var detail := ScreenWords.w("valley.road_encounters.the_roads_danger_is_and_of_game", {"risk_said": risk_said, "count": VoiceWords.count(wolves, ScreenWords.w("valley.road_encounters.dire_wolf"), ScreenWords.w("valley.road_encounters.dire_wolves")), "count2": VoiceWords.count(prey, "head", "head"), "raid_pct": raid_pct})
 			return {
 				"ok": true,
 				"audio_cue": "ui_notice_chime",
-				"badge": "Danger %s" % risk_said,
+				"badge": ScreenWords.w("valley.road_encounters.danger", {"risk_said": risk_said}),
 				"detail": detail,
-				"notice_line": "The road watch says the danger on the east road is %s: %s near it." % [risk_said, VoiceWords.count(wolves, "wolf", "wolves")],
+				"notice_line": ScreenWords.w("valley.road_encounters.the_road_watch_says_the_danger", {"risk_said": risk_said, "count": VoiceWords.count(wolves, "wolf", "wolves")}),
 				"sim_result": {
 					"risk_band": risk_band,
 					"predator_heads": wolves,
@@ -1628,7 +1622,7 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 				var due := log.bounty_due(sid)
 				fights = due.size()
 				if fights == 0:
-					return _refusal("nothing_to_pay", "\"Pay you for what?\" The watch pays %s a head for outlaws and beasts put down on the road, and has none in its book under your name." % VoiceWords.money(BOUNTY_PER_HEAD_CP))
+					return _refusal("nothing_to_pay", ScreenWords.w("valley.road_encounters.pay_you_for_what_the_watch_pays", {"money": VoiceWords.money(BOUNTY_PER_HEAD_CP)}))
 				for e: Dictionary in due:
 					heads += clampi(int(e.get("count", 1)), 1, BOUNTY_HEADS_MAX)
 				stipend_cp = heads * BOUNTY_PER_HEAD_CP
@@ -1647,17 +1641,13 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 			slot_rec["bounty_stipends_claimed"] = int(slot_rec["bounty_stipends_claimed"]) + 1
 			slot_rec["total_bounty_cp"] = int(slot_rec["total_bounty_cp"]) + stipend_cp
 			_settle(sid, slot_rec, stipend_cp)
-			var detail := "The watch paid you %s for clearing the road%s. Your purse holds %s." % [
-				VoiceWords.money(stipend_cp),
-				" (%s, %s)" % [VoiceWords.count(fights, "fight"), VoiceWords.count(heads, "head")] if fights > 0 else "",
-				VoiceWords.money(int(slot_rec["coin_cp"])),
-			]
+			var detail := ScreenWords.w("valley.road_encounters.the_watch_paid_you_for_clearing", {"money": VoiceWords.money(stipend_cp), "count": " (%s, %s)" % [VoiceWords.count(fights, "fight"), VoiceWords.count(heads, "head")] if fights > 0 else "", "coin_cp": VoiceWords.money(int(slot_rec["coin_cp"]))})
 			return {
 				"ok": true,
 				"audio_cue": "ui_coin_clink",
-				"badge": "Bounty paid, %s" % VoiceWords.money(stipend_cp),
+				"badge": ScreenWords.w("valley.road_encounters.bounty_paid", {"money": VoiceWords.money(stipend_cp)}),
 				"detail": detail,
-				"notice_line": "The road watch paid you %s for clearing the road." % VoiceWords.money(stipend_cp),
+				"notice_line": ScreenWords.w("valley.road_encounters.the_road_watch_paid_you_for", {"money": VoiceWords.money(stipend_cp)}),
 				"sim_result": {
 					"stipend_cp": stipend_cp,
 					"mercenary_pay": pay_res,
@@ -1684,13 +1674,13 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 						var re: Dictionary = caravan_sim.road_edges[ek] as Dictionary
 						safety_after = clampi(int(re.get("patrol_safety", 60)) + 6, 0, 100)
 						re["patrol_safety"] = safety_after
-			var detail := "The watch wrote down what you saw (your report %d) and marked the trail on their board." % s_idx
+			var detail := ScreenWords.w("valley.road_encounters.the_watch_wrote_down_what_you", {"s_idx": s_idx})
 			return {
 				"ok": true,
 				"audio_cue": "step_stone_1",
-				"badge": "Sighting reported",
+				"badge": ScreenWords.w("valley.road_encounters.sighting_reported"),
 				"detail": detail,
-				"notice_line": "You told the road watch what you saw on the road. They marked the trail and will walk it.",
+				"notice_line": ScreenWords.w("valley.road_encounters.you_told_the_road_watch_what"),
 				"sim_result": {
 					"sighting_seq": s_idx,
 					"spoor": spoor,
@@ -1715,13 +1705,13 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 				var car: Dictionary = caravan_sim.caravans[cid] as Dictionary
 				car["escort_strength"] = int(car.get("escort_strength", 14)) + 2
 				escort_after = int(car["escort_strength"])
-			var detail := "You had a word with each of them. %s, backs a little straighter." % VoiceWords.count(headcount, "watchman", "watchmen")
+			var detail := ScreenWords.w("valley.road_encounters.you_had_a_word_with_each_of", {"count": VoiceWords.count(headcount, "watchman", "watchmen")})
 			return {
 				"ok": true,
 				"audio_cue": "clang_metal",
-				"badge": "Spirits lifted",
+				"badge": ScreenWords.w("valley.road_encounters.spirits_lifted"),
 				"detail": detail,
-				"notice_line": "Your word lifted the road watch's spirits.",
+				"notice_line": ScreenWords.w("valley.road_encounters.your_word_lifted_the_road"),
 				"sim_result": {
 					"company_id": comp_id,
 					"headcount": headcount,
@@ -1748,7 +1738,7 @@ func _exec_rank_verb(sid: int, act_id: String) -> Dictionary:
 
 func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var active_sid := _session.active_settlement_id if _session != null else 1001
-	var active_name := _session.settlement_name() if _session != null else "Belorgard"
+	var active_name := _session.settlement_name() if _session != null else ScreenWords.w("valley.wilderness_sites.belorgard")
 	var cur_tick := 1440
 	if _session != null and _session.chronicle != null and _session.chronicle.has_method(&"get_tick"):
 		cur_tick = maxi(1440, int(_session.chronicle.call(&"get_tick")))
@@ -1758,19 +1748,19 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			var chronicle_obj: Object = _session.chronicle if _session != null else null
 			var fest_res := festival_sim.sync_season_from_tick(cur_tick, active_sid, active_name, chronicle_obj)
 			var fest: Dictionary = fest_res.get("festival", {}) as Dictionary
-			var fest_name := String(fest.get("festival_name", "Hearthfolk Road Fair"))
+			var fest_name := String(fest.get("festival_name", ScreenWords.w("valley.road_encounters.hearthfolk_road_fair")))
 			var season_name := String(fest.get("season", festival_sim.current_season))
 			slot_rec["ballads_heard"] = int(slot_rec["ballads_heard"]) + 1
 			slot_rec["morale_points"] = mini(100, int(slot_rec["morale_points"]) + 6)
 			var music_res := _trigger_minstrel_music(sid, AdaptiveMusicDirector.STATE_TAVERN_HEARTH, "road_minstrel_ballad")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_TAVERN_HEARTH)))
-			var detail := "A lute air for %s, in the %s. The road feels lighter." % [fest_name, season_name.to_lower()]
+			var detail := ScreenWords.w("valley.road_encounters.a_lute_air_for_in_the_the_road", {"fest_name": fest_name, "season_name": season_name.to_lower()})
 			return {
 				"ok": true,
 				"audio_cue": "cheer",
-				"badge": "A ballad",
+				"badge": ScreenWords.w("valley.road_encounters.a_ballad"),
 				"detail": detail,
-				"notice_line": "The minstrel played you a ballad for %s. Your spirits lift." % fest_name,
+				"notice_line": ScreenWords.w("valley.road_encounters.the_minstrel_played_you_a", {"fest_name": fest_name}),
 				"music_receipt": music_res,
 				"sim_result": {
 					"festival": fest,
@@ -1781,7 +1771,7 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 
 		"commission_chronicle_verse":
 			if int(slot_rec["coin_cp"]) < VERSE_PRICE_CP:
-				return _refusal("insufficient_coin", "A verse is %s, and your purse holds %s. \"I have to eat too,\" says the minstrel." % [VoiceWords.money(VERSE_PRICE_CP), VoiceWords.money(int(slot_rec["coin_cp"]))])
+				return _refusal("insufficient_coin", ScreenWords.w("valley.road_encounters.a_verse_is_and_your_purse_holds", {"money": VoiceWords.money(VERSE_PRICE_CP), "coin_cp": VoiceWords.money(int(slot_rec["coin_cp"]))}))
 			var cursor := int(slot_rec["ballad_cursor"])
 			slot_rec["ballad_cursor"] = cursor + 1
 			var subj: String = BALLAD_SUBJECT_CYCLE[cursor % BALLAD_SUBJECT_CYCLE.size()]
@@ -1798,7 +1788,7 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			if not bool(b_res.get("ok", false)):
 				return b_res
 			var ballad: Dictionary = b_res.get("ballad", {}) as Dictionary
-			var b_title := String(ballad.get("title", "Ballad of %s" % active_name))
+			var b_title := String(ballad.get("title", ScreenWords.w("valley.road_encounters.ballad_of", {"active_name": active_name})))
 			var stanzas: Array = ballad.get("stanzas", []) as Array
 			var first_line := ""
 			if not stanzas.is_empty() and stanzas[0] is Array and not (stanzas[0] as Array).is_empty():
@@ -1807,16 +1797,16 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			_settle(sid, slot_rec, -VERSE_PRICE_CP)
 			_write_journal(sid, b_title, " / ".join(stanzas[0] as Array) if first_line != "" else b_title)
 			slot_rec["morale_points"] = mini(100, int(slot_rec["morale_points"]) + 10)
-			(slot_rec["journal_notes"] as Array).append("Verse: %s" % b_title)
+			(slot_rec["journal_notes"] as Array).append(ScreenWords.w("valley.road_encounters.verse", {"b_title": b_title}))
 			var music_res := _trigger_minstrel_music(sid, AdaptiveMusicDirector.STATE_VICTORY_FLOURISH, "road_minstrel_verse")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_VICTORY_FLOURISH)))
 			var detail := "\"%s\", %s, for %s: %s" % [b_title, VoiceWords.count(stanzas.size(), "verse"), VoiceWords.money(VERSE_PRICE_CP), first_line]
 			return {
 				"ok": true,
 				"audio_cue": "ui_level_unlock",
-				"badge": "A verse of your own",
+				"badge": ScreenWords.w("valley.road_encounters.a_verse_of_your_own"),
 				"detail": detail,
-				"notice_line": "You paid the minstrel %s for \"%s\", %s about deeds the valley remembers." % [VoiceWords.money(VERSE_PRICE_CP), b_title, VoiceWords.count(stanzas.size(), "verse")],
+				"notice_line": ScreenWords.w("valley.road_encounters.you_paid_the_minstrel_for_about", {"money": VoiceWords.money(VERSE_PRICE_CP), "b_title": b_title, "count": VoiceWords.count(stanzas.size(), "verse")}),
 				"music_receipt": music_res,
 				"sim_result": {
 					"ballad_id": int(ballad.get("ballad_id", 0)),
@@ -1831,7 +1821,7 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 		"share_road_tale":
 			var idx := int(slot_rec["road_tales_shared"])
 			slot_rec["road_tales_shared"] = idx + 1
-			var tale: Dictionary = ROAD_TALES[idx % ROAD_TALES.size()] as Dictionary
+			var tale: Dictionary = ScreenWords.said(ROAD_TALES[idx % ROAD_TALES.size()]) as Dictionary
 			var morale_gain := int(tale["morale_gain"])
 			slot_rec["morale_points"] = mini(100, int(slot_rec["morale_points"]) + morale_gain)
 			var note_line := "%s — %s" % [String(tale["title"]), String(tale["note"])]
@@ -1852,13 +1842,13 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 						codex_entry_id = String(almanac_ids[idx % almanac_ids.size()])
 						cm.discover_entry(sid, codex_entry_id)
 
-			var detail := "%s. You traded tales; it is in your journal." % String(tale["title"])
+			var detail := ScreenWords.w("valley.road_encounters.you_traded_tales_it_is_in_your", {"title": String(tale["title"])})
 			return {
 				"ok": true,
 				"audio_cue": "page_turn",
-				"badge": "A tale traded",
+				"badge": ScreenWords.w("valley.road_encounters.a_tale_traded"),
 				"detail": detail,
-				"notice_line": "You traded a tale with the minstrel: \"%s\". It is in your journal." % String(tale["title"]),
+				"notice_line": ScreenWords.w("valley.road_encounters.you_traded_a_tale_with_the", {"title": String(tale["title"])}),
 				"sim_result": {
 					"tale_id": String(tale["id"]),
 					"title": String(tale["title"]),
@@ -2105,12 +2095,12 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 			for rv: Variant in (car.get("cargo", []) as Array):
 				if rv is Dictionary and String((rv as Dictionary).get("good_id", "")) == "salt":
 					salt_left = int((rv as Dictionary).get("qty", 0))
-			var house := String(car.get("merchant_house", "Redmere Salt Factors"))
+			var house := String(car.get("merchant_house", ScreenWords.w("valley.road_encounters.redmere_salt_factors")))
 			return [
-				{"k": "The house", "v": "%s, with %s" % [house, VoiceWords.count(int(car.get("escort_strength", 14)), "guard")]},
-				{"k": "Your purse", "v": VoiceWords.money(int(slot_rec["coin_cp"]))},
-				{"k": "You carry", "v": "%s of salt · %s" % [VoiceWords.count(int(slot_rec["salt_provisions"]), "measure"), VoiceWords.count(int(slot_rec["valley_pelts"]), "hide")]},
-				{"k": "On the wagons", "v": "%s of salt; the whole load is worth %s" % [VoiceWords.count(salt_left, "measure"), VoiceWords.money(int(car.get("cargo_value_cp", 0)))]},
+				{"k": ScreenWords.w("valley.road_encounters.the_house"), "v": "%s, with %s" % [house, VoiceWords.count(int(car.get("escort_strength", 14)), "guard")]},
+				{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(slot_rec["coin_cp"]))},
+				{"k": ScreenWords.w("valley.road_encounters.you_carry"), "v": ScreenWords.w("valley.road_encounters.of_salt", {"salt_provisions": VoiceWords.count(int(slot_rec["salt_provisions"]), "measure"), "valley_pelts": VoiceWords.count(int(slot_rec["valley_pelts"]), "hide")})},
+				{"k": ScreenWords.w("valley.road_encounters.on_the_wagons"), "v": ScreenWords.w("valley.road_encounters.of_salt_the_whole_load_is_worth", {"count": VoiceWords.count(salt_left, "measure"), "cargo_value_cp": VoiceWords.money(int(car.get("cargo_value_cp", 0)))})},
 			]
 
 		"road_patrol":
@@ -2119,28 +2109,28 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 			var wolves := int(bstate.get("predator_pop", 0)) / 1000
 			var raid_pct := int(bstate.get("road_raid_pressure", 0)) / 1000
 			return [
-				{"k": "The road", "v": "%s about; %d in a hundred meet them" % [VoiceWords.count(wolves, "wolf", "wolves"), raid_pct]},
-				{"k": "The watch", "v": "%d on the road, %s" % [int(comp.get("headcount", 12)), "in good heart" if int(comp.get("morale_bp", 7800)) >= 6000 else "low in spirit"]},
-				{"k": "Your bounty", "v": _bounty_words(slot_id, slot_rec)},
-				{"k": "You told them", "v": VoiceWords.count(int(slot_rec["sightings_logged"]), "sighting")},
+				{"k": ScreenWords.w("valley.activity_stations.the_road"), "v": ScreenWords.w("valley.road_encounters.about_in_a_hundred_meet_them", {"count": VoiceWords.count(wolves, "wolf", "wolves"), "raid_pct": raid_pct})},
+				{"k": ScreenWords.w("valley.road_encounters.the_watch"), "v": ScreenWords.w("valley.road_encounters.on_the_road", {"headcount": int(comp.get("headcount", 12)), "morale_bp": ScreenWords.w("valley.road_encounters.in_good_heart") if int(comp.get("morale_bp", 7800)) >= 6000 else ScreenWords.w("valley.road_encounters.low_in_spirit")})},
+				{"k": ScreenWords.w("valley.road_encounters.your_bounty"), "v": _bounty_words(slot_id, slot_rec)},
+				{"k": ScreenWords.w("valley.road_encounters.you_told_them"), "v": VoiceWords.count(int(slot_rec["sightings_logged"]), "sighting")},
 			]
 
 		_:
 			return [
-				{"k": "The season", "v": String(festival_sim.current_season).capitalize()},
-				{"k": "Your purse", "v": VoiceWords.money(int(slot_rec["coin_cp"]))},
-				{"k": "You heard", "v": VoiceWords.count(int(slot_rec["ballads_heard"]), "ballad")},
-				{"k": "About you", "v": VoiceWords.count(int(slot_rec["verses_commissioned"]), "verse")},
-				{"k": "Tales", "v": "%d traded" % int(slot_rec["road_tales_shared"])},
+				{"k": ScreenWords.w("valley.road_encounters.the_season"), "v": String(festival_sim.current_season).capitalize()},
+				{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(int(slot_rec["coin_cp"]))},
+				{"k": ScreenWords.w("valley.road_encounters.you_heard"), "v": VoiceWords.count(int(slot_rec["ballads_heard"]), "ballad")},
+				{"k": ScreenWords.w("valley.road_encounters.about_you"), "v": VoiceWords.count(int(slot_rec["verses_commissioned"]), "verse")},
+				{"k": ScreenWords.w("valley.road_encounters.tales"), "v": "%d traded" % int(slot_rec["road_tales_shared"])},
 			]
 
 
 ## What the watch owes the slot now, on its card.
 func _bounty_words(sid: int, slot_rec: Dictionary) -> String:
 	if not _real(sid):
-		return "%s so far" % VoiceWords.money(int(slot_rec["total_bounty_cp"]))
+		return ScreenWords.w("valley.road_encounters.so_far", {"total_bounty_cp": VoiceWords.money(int(slot_rec["total_bounty_cp"]))})
 	var n := WildEncounterLog.of(_session).bounty_due(sid).size()
-	return "%s won on the road, not yet paid for" % VoiceWords.count(n, "fight") if n > 0 else "nothing owed"
+	return ScreenWords.w("valley.road_encounters.won_on_the_road_not_yet_paid", {"count": VoiceWords.count(n, "fight")}) if n > 0 else ScreenWords.w("valley.road_encounters.nothing_owed")
 
 
 ## What a choice costs now, before its hint; "" when it names no price.
@@ -2183,7 +2173,7 @@ func _refresh_modal() -> void:
 	var place := _session.settlement_name() if _session != null else ""
 	_presenter.present({
 		"title": String(spec["title"]),
-		"subtitle": ("%s, the valley road" % place) if place != "" else String(spec["sim_label"]),
+		"subtitle": (ScreenWords.w("valley.road_encounters.the_valley_road", {"place": place})) if place != "" else String(spec["sim_label"]),
 		"body": String(spec["motto"]),
 		"facts": facts,
 		"notice": notice,
@@ -2211,7 +2201,7 @@ static func _sentence(text: String) -> String:
 static func _card_value(text: String) -> String:
 	var re := RegEx.create_from_string("\\s*\\[[a-z0-9_]+\\]")
 	var t := re.sub(text, "", true).strip_edges()
-	return t.replace("Stam ", "Stamina ")
+	return t.replace(ScreenWords.w("valley.activity_stations.stam"), ScreenWords.w("valley.activity_stations.stamina"))
 
 
 ## "PERFECT PARRIES / RIPOSTES" -> "Perfect parries / ripostes": the card sets its labels in small capitals itself.

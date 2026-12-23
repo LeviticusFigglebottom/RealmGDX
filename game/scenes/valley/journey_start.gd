@@ -19,6 +19,7 @@ extends RefCounted
 ##   - Start: 15:00 on the day `start.near_holiday_days` (default 2) before the start culture's next core holiday
 ##     (data/cultures/<culture>.json, `core: true`, season anchors). 0 days, or no core holiday, = the next 15:00.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _Opening = preload("res://people/opening.gd")
 
 ## A new journey arrives in the afternoon, with the stalls, the court and the yard's fence still open and the evening
@@ -42,14 +43,14 @@ const FAMILY_TO_PRESET := {
 }
 
 const _HOOKS := {
-	"kin": "%s is your kin; they have not seen you since you were small.",
-	"debt_owed": "You owe %s twelve crowns, and they know your face.",
-	"debt_due": "%s owes you twelve crowns from the last time you passed through.",
-	"rival": "You and %s have crossed before, and neither of you came out of it well.",
-	"mentor": "%s taught you once; they will want to know what you made of it.",
-	"heirloom": "%s has your grandfather's compass. You saw it on the table.",
-	"liege": "%s expects to hear from you before the holiday.",
-	"counsel": "%s keeps your counsel, and has business waiting for you.",
+	"kin": "valley.journey_start.s_is_your_kin_they_have_not",
+	"debt_owed": "valley.journey_start.you_owe_s_twelve_crowns_and",
+	"debt_due": "valley.journey_start.s_owes_you_twelve_crowns_from",
+	"rival": "valley.journey_start.you_and_s_have_crossed_before",
+	"mentor": "valley.journey_start.s_taught_you_once_they_will",
+	"heirloom": "valley.journey_start.s_has_your_grandfathers_compass",
+	"liege": "valley.journey_start.s_expects_to_hear_from_you",
+	"counsel": "valley.journey_start.s_keeps_your_counsel_and_has",
 }
 
 ## VISION P4(d): a journey that takes over someone who already lives here gets a tie that fits their life (their
@@ -133,7 +134,7 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 	var prole := String(partner.get("role", "local")).replace("_", " ")
 	var hook := ""
 	if pname != "":
-		hook = String(_HOOKS.get(kind, "%s knows you.")) % ("%s the %s" % [pname, prole])
+		hook = ScreenWords.put(ScreenWords.w(_HOOKS.get(kind, "valley.journey_start.s_knows_you")), ["%s the %s" % [pname, prole]])
 	return {
 		"preset": preset_id,
 		"kind": kind,

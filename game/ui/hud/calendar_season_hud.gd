@@ -26,6 +26,7 @@ extends Control
 ##   - ZERO raw `KEY_*`/`MOUSE_BUTTON_*`, ZERO raw RNG (uses `RealmRng` only), ZERO `var_to_bytes`,
 ##     ZERO `save_audit`-flagged persistence names, ZERO leaked orphan nodes.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const STATE_FORMAT := "realm-calendar-season-hud/1"
 const STATE_VERSION := 1
 
@@ -37,12 +38,6 @@ const DAYS_PER_YEAR := 360
 const MOON_DISC_PX := 44
 
 const SEASONS: Array[String] = ["Spring", "Summer", "Autumn", "Winter"]
-const SEASON_MONTHS := {
-	"Spring": ["Firstthaw", "Seedmoon", "Blossom"],
-	"Summer": ["Highsun", "Haytide", "Reapmoon"],
-	"Autumn": ["Ciderfall", "Leafshed", "Frostcome"],
-	"Winter": ["Darkmoon", "Midwinter", "Snowend"],
-}
 const SEASON_ACCENT_HEX := {
 	"Spring": "#6fa868",
 	"Summer": "#d8a848",
@@ -50,6 +45,12 @@ const SEASON_ACCENT_HEX := {
 	"Winter": "#7eb0d6",
 }
 const COMPASS_POINTS: Array[String] = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
+
+## The three months of a season, in the active theme's words.
+static func season_months(season: String) -> Array[String]:
+	var at := SEASONS.find(season)
+	return ChronicleFormat.month_names().slice(at * 3, at * 3 + 3) if at >= 0 else ([] as Array[String])
+
 
 signal almanac_toggled(is_expanded: bool)
 signal hud_refreshed(state: Dictionary)
@@ -380,7 +381,7 @@ func set_almanac_expanded(expanded: bool) -> void:
 	if _drawer_panel != null:
 		_drawer_panel.visible = almanac_expanded
 	if _expand_btn != null:
-		_expand_btn.text = "Hide Almanac [-]" if almanac_expanded else "4-Season Almanac [+]"
+		_expand_btn.text = ScreenWords.w("calendar.hide_almanac") if almanac_expanded else ScreenWords.w("calendar.n_4_season_almanac")
 	_sync_minimum_size()
 	almanac_toggled.emit(almanac_expanded)
 
@@ -397,16 +398,16 @@ func toggle_almanac() -> void:
 static func day_phase_for_hour(hour: int) -> String:
 	var h := posmod(hour, 24)
 	if h >= 5 and h <= 7:
-		return "Dawn"
+		return ScreenWords.w("calendar.phase_dawn")
 	if h >= 8 and h <= 10:
-		return "Morning"
+		return ScreenWords.w("calendar.phase_morning")
 	if h >= 11 and h <= 16:
-		return "Noon"
+		return ScreenWords.w("calendar.phase_noon")
 	if h >= 17 and h <= 20:
-		return "Dusk"
+		return ScreenWords.w("calendar.phase_dusk")
 	if h >= 21 and h <= 22:
-		return "Night"
-	return "Midnight"
+		return ScreenWords.w("calendar.phase_night")
+	return ScreenWords.w("calendar.midnight")
 
 
 static func compass_for_azimuth(deg: int) -> String:
@@ -431,59 +432,59 @@ static func compute_seasonal_impacts(
 	visibility_m: int
 ) -> Dictionary:
 	var w := weather_state.strip_edges().to_lower()
-	var crop_status := "Steady Growth"
-	var travel_status := "Fair Roads"
+	var crop_status := ScreenWords.w("calendar.steady_growth")
+	var travel_status := ScreenWords.w("calendar.fair_roads")
 	var severity := "calm"
 
 	match w:
 		"blizzard":
-			crop_status = "Deep Freeze"
-			travel_status = "Whiteout (-60%)"
+			crop_status = ScreenWords.w("calendar.deep_freeze")
+			travel_status = ScreenWords.w("calendar.whiteout_60")
 			severity = "severe"
 		"snow":
-			crop_status = "Frost Cover" if season_name == "Winter" else "Late Frost Risk"
-			travel_status = "Snowbound (-35%)"
+			crop_status = ScreenWords.w("calendar.frost_cover") if season_name == "Winter" else ScreenWords.w("calendar.late_frost_risk")
+			travel_status = ScreenWords.w("calendar.snowbound_35")
 			severity = "caution"
 		"storm":
-			crop_status = "Lodged Stalks"
-			travel_status = "Gale & Mud (-40%)"
+			crop_status = ScreenWords.w("calendar.lodged_stalks")
+			travel_status = ScreenWords.w("calendar.gale_mud_40")
 			severity = "severe"
 		"rain":
-			crop_status = "Hydrated Soil" if season_name in ["Spring", "Summer"] else "Soggy Fields"
-			travel_status = "Muddy Roads (-20%)"
+			crop_status = ScreenWords.w("calendar.hydrated_soil") if season_name in ["Spring", "Summer"] else ScreenWords.w("calendar.soggy_fields")
+			travel_status = ScreenWords.w("calendar.muddy_roads_20")
 			severity = "caution"
 		"fog":
-			crop_status = "Dew-Damp"
-			travel_status = "Low Sight (%dm)" % visibility_m
+			crop_status = ScreenWords.w("calendar.dew_damp")
+			travel_status = ScreenWords.w("calendar.low_sight_m", {"visibility_m": visibility_m})
 			severity = "caution"
 		"sandstorm":
-			crop_status = "Silt-Scoured"
-			travel_status = "Dune Drift (-50%)"
+			crop_status = ScreenWords.w("calendar.silt_scoured")
+			travel_status = ScreenWords.w("calendar.dune_drift_50")
 			severity = "severe"
 		"heatwave":
-			crop_status = "Parched Crops"
-			travel_status = "Heat Fatigue (-25%)"
+			crop_status = ScreenWords.w("calendar.parched_crops")
+			travel_status = ScreenWords.w("calendar.heat_fatigue_25")
 			severity = "severe"
 		"overcast":
-			crop_status = "Cool Canopy" if season_name == "Summer" else ("Thaw Cloud" if season_name == "Spring" else ("Autumn Mist" if season_name == "Autumn" else "Dormant Soil"))
-			travel_status = "Brisk Winds" if wind_dkts >= 160 else "Clear Roads"
+			crop_status = ScreenWords.w("calendar.cool_canopy") if season_name == "Summer" else (ScreenWords.w("calendar.thaw_cloud") if season_name == "Spring" else (ScreenWords.w("calendar.autumn_mist") if season_name == "Autumn" else ScreenWords.w("calendar.dormant_soil")))
+			travel_status = ScreenWords.w("calendar.brisk_winds") if wind_dkts >= 160 else ScreenWords.w("calendar.clear_roads")
 			severity = "calm"
 		_:
 			match season_name:
 				"Spring":
-					crop_status = "Lush Sprouting" if temp_dc >= 80 else "Cool Thaw"
+					crop_status = ScreenWords.w("calendar.lush_sprouting") if temp_dc >= 80 else ScreenWords.w("calendar.cool_thaw")
 				"Summer":
-					crop_status = "Prime Ripening" if temp_dc <= 280 else "Dry Sun"
+					crop_status = ScreenWords.w("calendar.prime_ripening") if temp_dc <= 280 else ScreenWords.w("calendar.dry_sun")
 				"Autumn":
-					crop_status = "Harvest Prime"
+					crop_status = ScreenWords.w("calendar.harvest_prime")
 				"Winter":
-					crop_status = "Frost-Dormant" if temp_dc <= 20 else "Mild Winter"
-			travel_status = "High Winds (-15%)" if wind_dkts >= 180 else "Fair Roads"
+					crop_status = ScreenWords.w("calendar.frost_dormant") if temp_dc <= 20 else ScreenWords.w("calendar.mild_winter")
+			travel_status = ScreenWords.w("calendar.high_winds_15") if wind_dkts >= 180 else ScreenWords.w("calendar.fair_roads")
 			severity = "calm"
 
 	if temp_dc <= -50 and severity == "calm":
 		severity = "caution"
-		crop_status = "Hard Frost"
+		crop_status = ScreenWords.w("calendar.hard_frost")
 	elif precip_bps >= 7000 and severity == "calm":
 		severity = "caution"
 
@@ -491,7 +492,7 @@ static func compute_seasonal_impacts(
 		"crop_impact": crop_status,
 		"travel_impact": travel_status,
 		"severity": severity,
-		"badge_text": "Crops: %s  |  Travel: %s" % [crop_status, travel_status],
+		"badge_text": ScreenWords.w("calendar.crops_travel", {"crop_status": crop_status, "travel_status": travel_status}),
 	}
 
 
@@ -575,10 +576,10 @@ func _load_culture_holidays(cid: String) -> Array[Dictionary]:
 				rec["month_name"] = String(cal_d["month_name"])
 				rec["day_of_month"] = int(cal_d["day"])
 			elif atype == "event":
-				rec["season"] = "Event"
-				rec["event_trigger"] = String(anchor.get("event", "Special"))
+				rec["season"] = ScreenWords.w("calendar.event")
+				rec["event_trigger"] = String(anchor.get("event", ScreenWords.w("calendar.special")))
 			elif atype == "chosen":
-				rec["season"] = "Declared"
+				rec["season"] = ScreenWords.w("calendar.declared")
 
 			out.append(rec)
 
@@ -625,7 +626,7 @@ func get_settlement_observances(p_culture_id: String = "", p_settlement_id: int 
 	var cw_all: Dictionary = _observances_data.get("culture_weights", {}) if _observances_data.get("culture_weights") is Dictionary else {}
 	var cw: Dictionary = cw_all.get(cid, cw_all.get("hearthfolk", {})) as Dictionary
 	var theme_names: Dictionary = _observances_theme.get("names", {}) if _observances_theme.get("names") is Dictionary else {}
-	var saints_pool: Array = _observances_theme.get("saints_pool", ["Saint Wendreda of the Bees"]) if _observances_theme.get("saints_pool") is Array else ["Saint Wendreda of the Bees"]
+	var saints_pool: Array = _observances_theme.get("saints_pool", [ScreenWords.w("calendar.saint_wendreda_of_the_bees")]) if _observances_theme.get("saints_pool") is Array else [ScreenWords.w("calendar.saint_wendreda_of_the_bees")]
 
 	var avail_kinds: Array[String] = []
 	for k: Variant in cw.keys():
@@ -730,25 +731,22 @@ func evaluate_holiday_tracker(total_days: int, day_of_year: int, p_culture_id: S
 	var minor_banner := ""
 	if not active_major.is_empty():
 		var dur_m := int(active_major["duration_days"])
-		var kind_tag := "Core Festival" if bool(active_major["core"]) else "Seasonal Holiday"
-		var day_str := " · Day %d/%d" % [int(active_major["active_day_num"]), dur_m] if dur_m > 1 else ""
-		primary_banner = "TODAY: %s (%s%s)" % [String(active_major["name"]), kind_tag, day_str]
+		var kind_tag := ScreenWords.w("calendar.core_festival") if bool(active_major["core"]) else ScreenWords.w("calendar.seasonal_holiday")
+		var day_str := ScreenWords.w("calendar.day_3", {"active_day_num": int(active_major["active_day_num"]), "dur_m": dur_m}) if dur_m > 1 else ""
+		primary_banner = ScreenWords.w("calendar.today", {"name": String(active_major["name"]), "kind_tag": kind_tag, "day_str": day_str})
 	elif not next_major.is_empty():
 		var du := int(next_major["days_until"])
 		var day_word := "day" if du == 1 else "days"
-		primary_banner = "In %d %s: %s (%s Day %d)" % [
-			du, day_word, String(next_major["name"]),
-			String(next_major["month_name"]), int(next_major["day_of_month"]),
-		]
+		primary_banner = ScreenWords.w("calendar.in_day", {"du": du, "day_word": day_word, "name": String(next_major["name"]), "month_name": String(next_major["month_name"]), "day_of_month": int(next_major["day_of_month"])})
 	else:
-		primary_banner = "No seasonal holiday scheduled"
+		primary_banner = ScreenWords.w("calendar.no_seasonal_holiday_scheduled")
 
 	if not active_obs.is_empty():
-		minor_banner = "Observance Today: %s (%dh)" % [String(active_obs["name"]), int(active_obs["duration_h"])]
+		minor_banner = ScreenWords.w("calendar.observance_today_h", {"name": String(active_obs["name"]), "duration_h": int(active_obs["duration_h"])})
 	elif not next_obs.is_empty():
 		var od := int(next_obs["days_until"])
 		var ow := "day" if od == 1 else "days"
-		minor_banner = "Next Observance: %s in %d %s" % [String(next_obs["name"]), od, ow]
+		minor_banner = ScreenWords.w("calendar.next_observance_in", {"name": String(next_obs["name"]), "od": od, "ow": ow})
 
 	return {
 		"culture_id": cid,
@@ -800,9 +798,9 @@ func refresh() -> Dictionary:
 	# 1. Live WeatherClimateSim snapshot
 	var w_snap: Dictionary = {}
 	var biome_id := "temperate_meadow"
-	var biome_name := "Temperate Meadow"
+	var biome_name := ScreenWords.w("calendar.temperate_meadow")
 	var w_state := "clear"
-	var w_label := "Clear"
+	var w_label := ScreenWords.w("calendar.clear")
 	var temp_dc := 160
 	var wind_dkts := 80
 	var wind_az := 240
@@ -831,7 +829,7 @@ func refresh() -> Dictionary:
 	var ev: Dictionary = {}
 	var tide: Dictionary = {}
 	var zenith_names: Array[String] = []
-	var next_omen_forecast := "No eclipse within 90 days"
+	var next_omen_forecast := ScreenWords.w("calendar.no_eclipse_within_90_days")
 	if astronomy_sim != null:
 		eph = astronomy_sim.get_ephemeris_at_tick(tick, w_state)
 		ev = eph.get("events", {}) as Dictionary
@@ -847,17 +845,17 @@ func refresh() -> Dictionary:
 			var dt := int(bm["total_days"]) - total_days
 			if dt > 0 and dt < soonest_d:
 				soonest_d = dt
-				soonest_lbl = "Blood Moon in %dd (%s)" % [dt, String(bm["date_display"])]
+				soonest_lbl = ScreenWords.w("calendar.blood_moon_in_d", {"dt": dt, "date_display": String(bm["date_display"])})
 		for se: Dictionary in (scan.get("solar_eclipses", []) as Array):
 			var dt := int(se["total_days"]) - total_days
 			if dt > 0 and dt < soonest_d:
 				soonest_d = dt
-				soonest_lbl = "Solar Eclipse in %dd (%s)" % [dt, String(se["date_display"])]
+				soonest_lbl = ScreenWords.w("calendar.solar_eclipse_in_d", {"dt": dt, "date_display": String(se["date_display"])})
 		for cm: Dictionary in (scan.get("comets", []) as Array):
 			var dt := int(cm["total_days"]) - total_days
 			if dt > 0 and dt < soonest_d:
 				soonest_d = dt
-				soonest_lbl = "Comet %s in %dd" % [String(cm["comet_name"]), dt]
+				soonest_lbl = ScreenWords.w("calendar.comet_in_d", {"comet_name": String(cm["comet_name"]), "dt": dt})
 		if soonest_lbl != "":
 			next_omen_forecast = soonest_lbl
 
@@ -892,7 +890,7 @@ func refresh() -> Dictionary:
 				"mean_temp_str": ["14.0°C", "23.0°C", "11.5°C", "-1.0°C"][s_idx],
 				"day_temp_str": ["17.5°C", "27.0°C", "14.5°C", "2.0°C"][s_idx],
 				"night_temp_str": ["10.5°C", "19.0°C", "8.5°C", "-4.0°C"][s_idx],
-				"dominant_weather": ["Rain", "Clear", "Fog", "Snow"][s_idx],
+				"dominant_weather": [ScreenWords.w("calendar.rain"), ScreenWords.w("calendar.clear"), ScreenWords.w("calendar.fog"), ScreenWords.w("calendar.snow")][s_idx],
 			}
 
 	_last_state = {
@@ -1048,7 +1046,7 @@ func import_state_dict(raw_state: Variant) -> Dictionary:
 		return {"ok": false, "error": "calendar HUD state must be a Dictionary"}
 	var dec := RealmRng.decode_json_safe_checked(raw_state)
 	if not bool(dec["ok"]) or not (dec["value"] is Dictionary):
-		return {"ok": false, "error": String(dec.get("error", "invalid calendar HUD state"))}
+		return {"ok": false, "error": String(dec.get("error", ScreenWords.w("calendar.invalid_calendar_hud_state")))}
 	var d: Dictionary = dec["value"] as Dictionary
 	if String(d.get("format", "")) != STATE_FORMAT:
 		return {"ok": false, "error": "unexpected format '%s'" % String(d.get("format", ""))}
@@ -1056,7 +1054,7 @@ func import_state_dict(raw_state: Variant) -> Dictionary:
 	player_slot = clampi(int(d.get("player_slot", 0)), 0, 254)
 	world_seed = int(d.get("world_seed", 4242))
 	settlement_id = maxi(1, int(d.get("settlement_id", 1)))
-	settlement_name = String(d.get("settlement_name", "Alderbrook"))
+	settlement_name = String(d.get("settlement_name", ScreenWords.w("calendar.alderbrook")))
 	culture_id = _norm_id(String(d.get("culture_id", "hearthfolk")))
 	active_skin_id = _norm_id(String(d.get("active_skin_id", culture_id)))
 	use_rot_ground = bool(d.get("use_rot_ground", false))
@@ -1127,20 +1125,20 @@ func _ensure_ui() -> void:
 	_season_badge_lbl = Label.new()
 	_season_badge_lbl.name = "SeasonLabel"
 	_season_badge_lbl.theme_type_variation = &"SectionLabel"
-	_season_badge_lbl.text = "SPRING"
+	_season_badge_lbl.text = ScreenWords.w("calendar.spring")
 	_season_badge_lbl.rotation = 0.0
 	top_row.add_child(_season_badge_lbl)
 
 	_date_lbl = Label.new()
 	_date_lbl.name = "DateLabel"
-	_date_lbl.text = "Firstthaw, Day 1"
+	_date_lbl.text = ScreenWords.w("calendar.day_1", {"chronicleformat": ChronicleFormat.month_names()[0]})
 	_date_lbl.rotation = 0.0
 	top_row.add_child(_date_lbl)
 
 	_year_lbl = Label.new()
 	_year_lbl.name = "YearLabel"
 	_year_lbl.theme_type_variation = &"SectionLabel"
-	_year_lbl.text = "YEAR 1"
+	_year_lbl.text = ScreenWords.w("calendar.year_1")
 	_year_lbl.rotation = 0.0
 	top_row.add_child(_year_lbl)
 
@@ -1150,20 +1148,20 @@ func _ensure_ui() -> void:
 
 	_clock_phase_lbl = Label.new()
 	_clock_phase_lbl.name = "ClockPhaseLabel"
-	_clock_phase_lbl.text = "12:00 · Noon"
+	_clock_phase_lbl.text = ScreenWords.w("calendar.n_12_00_noon")
 	_clock_phase_lbl.rotation = 0.0
 	top_row.add_child(_clock_phase_lbl)
 
 	_place_culture_lbl = Label.new()
 	_place_culture_lbl.name = "PlaceCultureLabel"
 	_place_culture_lbl.theme_type_variation = &"SubtitleLabel"
-	_place_culture_lbl.text = "Alderbrook · Hearthfolk"
+	_place_culture_lbl.text = ScreenWords.w("calendar.alderbrook_hearthfolk")
 	_place_culture_lbl.rotation = 0.0
 	top_row.add_child(_place_culture_lbl)
 
 	_expand_btn = Button.new()
 	_expand_btn.name = "AlmanacToggleButton"
-	_expand_btn.text = "4-Season Almanac [+]"
+	_expand_btn.text = ScreenWords.w("calendar.n_4_season_almanac")
 	_expand_btn.focus_mode = Control.FOCUS_NONE
 	_expand_btn.rotation = 0.0
 	_expand_btn.pressed.connect(toggle_almanac)
@@ -1190,7 +1188,7 @@ func _ensure_ui() -> void:
 
 	_weather_main_lbl = Label.new()
 	_weather_main_lbl.name = "WeatherMainLabel"
-	_weather_main_lbl.text = "Clear · 16.0°C · Wind WSW 8.0 kt"
+	_weather_main_lbl.text = ScreenWords.w("calendar.clear_16_0_c_wind_wsw_8_0_kt")
 	_weather_main_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_weather_main_lbl.rotation = 0.0
 	w_vb.add_child(_weather_main_lbl)
@@ -1198,7 +1196,7 @@ func _ensure_ui() -> void:
 	_weather_impact_lbl = Label.new()
 	_weather_impact_lbl.name = "WeatherImpactLabel"
 	_weather_impact_lbl.theme_type_variation = &"SubtitleLabel"
-	_weather_impact_lbl.text = "Crops: Lush Sprouting  |  Travel: Fair Roads"
+	_weather_impact_lbl.text = ScreenWords.w("calendar.crops_lush_sprouting_travel")
 	_weather_impact_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_weather_impact_lbl.rotation = 0.0
 	w_vb.add_child(_weather_impact_lbl)
@@ -1231,7 +1229,7 @@ func _ensure_ui() -> void:
 
 	_lunar_phase_lbl = Label.new()
 	_lunar_phase_lbl.name = "LunarPhaseLabel"
-	_lunar_phase_lbl.text = "Waxing Gibbous (81%) · Day 11/28"
+	_lunar_phase_lbl.text = ScreenWords.w("calendar.waxing_gibbous_81_day_11_28")
 	_lunar_phase_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lunar_phase_lbl.rotation = 0.0
 	l_vb.add_child(_lunar_phase_lbl)
@@ -1245,7 +1243,7 @@ func _ensure_ui() -> void:
 	_omen_lbl = Label.new()
 	_omen_lbl.name = "CelestialOmenLabel"
 	_omen_lbl.theme_type_variation = &"SectionLabel"
-	_omen_lbl.text = "OMEN: CLEAR HEAVENS"
+	_omen_lbl.text = ScreenWords.w("calendar.omen_clear_heavens")
 	_omen_lbl.rotation = 0.0
 	_omen_pill.add_child(_omen_lbl)
 
@@ -1263,7 +1261,7 @@ func _ensure_ui() -> void:
 
 	_holiday_primary_lbl = Label.new()
 	_holiday_primary_lbl.name = "HolidayPrimaryLabel"
-	_holiday_primary_lbl.text = "In 2 days: Harvest Home"
+	_holiday_primary_lbl.text = ScreenWords.w("calendar.in_2_days_harvest_home")
 	_holiday_primary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_holiday_primary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_holiday_primary_lbl.rotation = 0.0
@@ -1272,7 +1270,7 @@ func _ensure_ui() -> void:
 	_holiday_minor_lbl = Label.new()
 	_holiday_minor_lbl.name = "ObservanceMinorLabel"
 	_holiday_minor_lbl.theme_type_variation = &"SubtitleLabel"
-	_holiday_minor_lbl.text = "Next Observance: Market Day in 3 days"
+	_holiday_minor_lbl.text = ScreenWords.w("calendar.next_observance_market_day_in_3")
 	_holiday_minor_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_holiday_minor_lbl.rotation = 0.0
 	h_hb.add_child(_holiday_minor_lbl)
@@ -1300,7 +1298,7 @@ func _ensure_ui() -> void:
 	_drawer_title_lbl = Label.new()
 	_drawer_title_lbl.name = "AlmanacDrawerTitle"
 	_drawer_title_lbl.theme_type_variation = &"TitleLabel"
-	_drawer_title_lbl.text = "Four-Season Festival Almanac"
+	_drawer_title_lbl.text = ScreenWords.w("calendar.four_season_festival_almanac")
 	_drawer_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_drawer_title_lbl.rotation = 0.0
 	d_hdr_row.add_child(_drawer_title_lbl)
@@ -1308,7 +1306,7 @@ func _ensure_ui() -> void:
 	_drawer_sub_lbl = Label.new()
 	_drawer_sub_lbl.name = "AlmanacDrawerSubtitle"
 	_drawer_sub_lbl.theme_type_variation = &"SubtitleLabel"
-	_drawer_sub_lbl.text = "Hearthfolk Calendar · 360 Days · 28-Day Lunar Cycle"
+	_drawer_sub_lbl.text = ScreenWords.w("calendar.hearthfolk_calendar_360_days_28")
 	_drawer_sub_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_drawer_sub_lbl.rotation = 0.0
 	d_hdr_row.add_child(_drawer_sub_lbl)
@@ -1349,21 +1347,21 @@ func _ensure_ui() -> void:
 		var smonths := Label.new()
 		smonths.name = "SeasonCardMonths_%s" % sname
 		smonths.theme_type_variation = &"SubtitleLabel"
-		smonths.text = " · ".join(SEASON_MONTHS[sname] as Array)
+		smonths.text = " · ".join(season_months(sname))
 		smonths.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		smonths.rotation = 0.0
 		svb.add_child(smonths)
 
 		var sclima := Label.new()
 		sclima.name = "SeasonCardClimate_%s" % sname
-		sclima.text = "Mean 14.0°C · Rain"
+		sclima.text = ScreenWords.w("calendar.mean_14_0_c_rain")
 		sclima.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sclima.rotation = 0.0
 		svb.add_child(sclima)
 
 		var shols := Label.new()
 		shols.name = "SeasonCardHolidays_%s" % sname
-		shols.text = "• None"
+		shols.text = ScreenWords.w("calendar.none")
 		shols.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		shols.rotation = 0.0
 		svb.add_child(shols)
@@ -1396,7 +1394,7 @@ func _ensure_ui() -> void:
 
 	_observances_hdr_lbl = Label.new()
 	_observances_hdr_lbl.theme_type_variation = &"SectionLabel"
-	_observances_hdr_lbl.text = "LOCAL SETTLEMENT OBSERVANCES"
+	_observances_hdr_lbl.text = ScreenWords.w("calendar.local_settlement_observances")
 	_observances_hdr_lbl.rotation = 0.0
 	ob_vb.add_child(_observances_hdr_lbl)
 
@@ -1418,7 +1416,7 @@ func _ensure_ui() -> void:
 
 	_ephemeris_hdr_lbl = Label.new()
 	_ephemeris_hdr_lbl.theme_type_variation = &"SectionLabel"
-	_ephemeris_hdr_lbl.text = "LUNAR EPHEMERIS · TIDES & CONSTELLATIONS"
+	_ephemeris_hdr_lbl.text = ScreenWords.w("calendar.lunar_ephemeris_tides")
 	_ephemeris_hdr_lbl.rotation = 0.0
 	ep_vb.add_child(_ephemeris_hdr_lbl)
 
@@ -1546,13 +1544,13 @@ func _apply_state_to_ui(st: Dictionary) -> void:
 		_season_badge_lbl.add_theme_color_override(&"font_color", s_col)
 
 	if _date_lbl != null:
-		_date_lbl.text = "%s, Day %d" % [String(st.get("month_name", "Firstthaw")), int(st.get("day", 1))]
+		_date_lbl.text = ScreenWords.w("calendar.day_4", {"month_name": String(st.get("month_name", "")), "day": int(st.get("day", 1))})
 	if _year_lbl != null:
-		_year_lbl.text = "YEAR %d" % int(st.get("year", 1))
+		_year_lbl.text = ScreenWords.w("calendar.year", {"year": int(st.get("year", 1))})
 	if _clock_phase_lbl != null:
-		_clock_phase_lbl.text = "%s · %s" % [String(st.get("time_24h", "12:00")), String(st.get("day_phase", "Noon"))]
+		_clock_phase_lbl.text = "%s · %s" % [String(st.get("time_24h", "12:00")), String(st.get("day_phase", ScreenWords.w("calendar.phase_noon")))]
 	if _place_culture_lbl != null:
-		_place_culture_lbl.text = "%s · %s" % [String(st.get("settlement_name", "Alderbrook")), String(st.get("culture_display_name", "Hearthfolk"))]
+		_place_culture_lbl.text = "%s · %s" % [String(st.get("settlement_name", ScreenWords.w("calendar.alderbrook"))), String(st.get("culture_display_name", ScreenWords.w("calendar.hearthfolk")))]
 
 	# Weather strip
 	var w_prefix := ""
@@ -1560,14 +1558,7 @@ func _apply_state_to_ui(st: Dictionary) -> void:
 		w_prefix = "[!] " if bool(st.get("is_severe_weather", false)) else "[o] "
 	if _weather_main_lbl != null:
 		var wind_kt := float(int(st.get("wind_speed_dkts", 80))) / 10.0
-		_weather_main_lbl.text = "%s%s · %s · Wind %s %.1f kt (%s)" % [
-			w_prefix,
-			String(st.get("weather_label", "Clear")),
-			String(st.get("temp_str", "16.0°C")),
-			String(st.get("wind_dir", "WSW")),
-			wind_kt,
-			String(st.get("biome_name", "Temperate Meadow")),
-		]
+		_weather_main_lbl.text = ScreenWords.w("calendar.wind_kt", {"w_prefix": w_prefix, "weather_label": String(st.get("weather_label", ScreenWords.w("calendar.clear"))), "temp_str": String(st.get("temp_str", "16.0°C")), "wind_dir": String(st.get("wind_dir", "WSW")), "wind_kt": "%.1f" % [wind_kt], "biome_name": String(st.get("biome_name", ScreenWords.w("calendar.temperate_meadow")))})
 	if _weather_impact_lbl != null:
 		_weather_impact_lbl.text = String(st.get("impact_badge_text", ""))
 		var imp_sev := String(st.get("impact_severity", "calm"))
@@ -1588,27 +1579,22 @@ func _apply_state_to_ui(st: Dictionary) -> void:
 		_moon_tex_rect.texture = _moon_texture
 
 	if _lunar_phase_lbl != null:
-		_lunar_phase_lbl.text = "%s (%d%%) · Lunar Day %d/%d" % [
-			_humanize(String(st.get("lunar_phase", "full_moon"))),
-			int(st.get("lunar_illumination_pct", 100)),
-			lunar_day + 1,
-			AstronomyOmensSim.LUNAR_CYCLE_DAYS,
-		]
+		_lunar_phase_lbl.text = ScreenWords.w("calendar.lunar_day", {"lunar_phase": _humanize(String(st.get("lunar_phase", "full_moon"))), "lunar_illumination_p": int(st.get("lunar_illumination_pct", 100)), "lunar_day": lunar_day + 1, "lunar_cycle_days": int(AstronomyOmensSim.LUNAR_CYCLE_DAYS)})
 
-	var omen_txt := "OMEN: CLEAR HEAVENS"
+	var omen_txt := ScreenWords.w("calendar.omen_clear_heavens")
 	var omen_bg := Color.html("#1f3a2e")
 	var omen_border := Color.html("#68a882")
 	if is_blood:
-		omen_txt = "OMEN: BLOOD MOON (+65% UNDEAD)"
+		omen_txt = ScreenWords.w("calendar.omen_blood_moon_65_undead")
 		omen_bg = Color.html("#6a1618")
 		omen_border = Color.html("#e8685a")
 	elif is_eclipse:
-		omen_txt = "OMEN: SOLAR ECLIPSE (TOTALITY)"
+		omen_txt = ScreenWords.w("calendar.omen_solar_eclipse_totality")
 		omen_bg = Color.html("#3e1e56")
 		omen_border = Color.html("#dca846")
 	elif is_comet:
-		var cname := String(st.get("comet_name", "Herald Comet"))
-		omen_txt = "COMET WATCH: %s" % cname.to_upper()
+		var cname := String(st.get("comet_name", ScreenWords.w("calendar.herald_comet")))
+		omen_txt = ScreenWords.w("calendar.comet_watch", {"cname": cname.to_upper()})
 		omen_bg = Color.html("#1a3458")
 		omen_border = Color.html("#76b8ec")
 	if cb_on and (is_blood or is_eclipse or is_comet):
@@ -1658,15 +1644,11 @@ func _refresh_almanac_drawer(
 	is_dark: bool
 ) -> void:
 	var cur_season := String(st.get("season", "Spring"))
-	var c_disp := String(st.get("culture_display_name", "Hearthfolk"))
+	var c_disp := String(st.get("culture_display_name", ScreenWords.w("calendar.hearthfolk")))
 	if _drawer_title_lbl != null:
-		_drawer_title_lbl.text = "%s Four-Season Almanac" % c_disp
+		_drawer_title_lbl.text = ScreenWords.w("calendar.four_season_almanac", {"c_disp": c_disp})
 	if _drawer_sub_lbl != null:
-		_drawer_sub_lbl.text = "%s · Year %d · %s · 360-Day Cycle" % [
-			String(st.get("settlement_name", "Alderbrook")),
-			int(st.get("year", 1)),
-			String(st.get("biome_name", "Temperate Meadow")),
-		]
+		_drawer_sub_lbl.text = ScreenWords.w("calendar.year_360_day_cycle", {"settlement_name": String(st.get("settlement_name", ScreenWords.w("calendar.alderbrook"))), "year": int(st.get("year", 1)), "biome_name": String(st.get("biome_name", ScreenWords.w("calendar.temperate_meadow")))})
 
 	var all_hols: Array = hol.get("all_holidays", []) as Array
 	var season_climates: Dictionary = st.get("season_climates", {}) as Dictionary
@@ -1696,7 +1678,7 @@ func _refresh_almanac_drawer(
 		sb.content_margin_bottom = 6
 		panel.add_theme_stylebox_override(&"panel", sb)
 
-		hdr.text = ("%s (NOW)" % sname.to_upper()) if is_cur else sname.to_upper()
+		hdr.text = (ScreenWords.w("calendar.now", {"sname": sname.to_upper()})) if is_cur else sname.to_upper()
 		hdr.add_theme_color_override(&"font_color", saccent)
 		hdr.add_theme_font_size_override(&"font_size", sub_px)
 
@@ -1704,7 +1686,7 @@ func _refresh_almanac_drawer(
 		months_l.add_theme_font_size_override(&"font_size", maxi(12, sub_px - 1))
 
 		var sc_info: Dictionary = season_climates.get(sname, {}) as Dictionary
-		clima_l.text = "Mean %s · %s" % [String(sc_info.get("mean_temp_str", "12.0°C")), String(sc_info.get("dominant_weather", "Clear"))]
+		clima_l.text = ScreenWords.w("calendar.mean", {"mean_temp_str": String(sc_info.get("mean_temp_str", "12.0°C")), "dominant_weather": String(sc_info.get("dominant_weather", ScreenWords.w("calendar.clear")))})
 		clima_l.add_theme_color_override(&"font_color", ink)
 		clima_l.add_theme_font_size_override(&"font_size", sub_px)
 
@@ -1715,14 +1697,14 @@ func _refresh_almanac_drawer(
 			var hd: Dictionary = h_v as Dictionary
 			if String(hd.get("season", "")) != sname:
 				continue
-			var core_s := " [Core]" if bool(hd.get("core", false)) else ""
+			var core_s := ScreenWords.w("calendar.core") if bool(hd.get("core", false)) else ""
 			var dur_i := int(hd.get("duration_days", 1))
 			var dur_s := " (%dd)" % dur_i if dur_i > 1 else ""
 			lines.append("• %s — %s %d%s%s" % [
 				String(hd["name"]), String(hd["month_name"]), int(hd["day_of_month"]), dur_s, core_s,
 			])
 		if lines.is_empty():
-			lines.append("• Quiet season (minor observances)")
+			lines.append(ScreenWords.w("calendar.quiet_season_minor_observances"))
 		hols_l.text = "\n".join(lines)
 		hols_l.add_theme_color_override(&"font_color", ink)
 		hols_l.add_theme_font_size_override(&"font_size", sub_px)
@@ -1735,24 +1717,19 @@ func _refresh_almanac_drawer(
 			continue
 		var ob: Dictionary = ob_v as Dictionary
 		var du := int(ob.get("days_until", 0))
-		var due_s := "TODAY" if du == 0 else ("in %dd" % du)
+		var due_s := ScreenWords.w("calendar.today_2") if du == 0 else ("in %dd" % du)
 		obs_lines.append("• %s (every %dd, %dh) — %s" % [
 			String(ob["name"]), int(ob["cycle_days"]), int(ob["duration_h"]), due_s,
 		])
 	if _observances_body_lbl != null:
-		_observances_body_lbl.text = "\n".join(obs_lines) if not obs_lines.is_empty() else "No local observances active."
+		_observances_body_lbl.text = "\n".join(obs_lines) if not obs_lines.is_empty() else ScreenWords.w("calendar.no_local_observances_active")
 
 	# Lunar Ephemeris, Tides & Zenith Constellations summary
 	var zenith_arr: Array = st.get("zenith_constellations", []) as Array
-	var z_str := ", ".join(zenith_arr) if not zenith_arr.is_empty() else "The Hearth"
+	var z_str := ", ".join(zenith_arr) if not zenith_arr.is_empty() else ScreenWords.w("calendar.the_hearth")
 	var tide_m := float(int(st.get("tide_level_mm", 1500))) / 1000.0
 	if _ephemeris_body_lbl != null:
-		_ephemeris_body_lbl.text = "Tide: %s (%.2fm)  |  Zenith: %s\nForecast: %s" % [
-			_humanize(String(st.get("tide_regime", "moderate_tide"))),
-			tide_m,
-			z_str,
-			String(st.get("next_omen_forecast", "Clear skies ahead")),
-		]
+		_ephemeris_body_lbl.text = ScreenWords.w("calendar.tide_m_zenith_forecast", {"tide_regime": _humanize(String(st.get("tide_regime", "moderate_tide"))), "tide_m": "%.2f" % [tide_m], "z_str": z_str, "next_omen_forecast": String(st.get("next_omen_forecast", ScreenWords.w("calendar.clear_skies_ahead")))})
 
 
 # ==============================================================================

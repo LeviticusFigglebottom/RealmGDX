@@ -13,6 +13,7 @@ signal equip_command_emitted(player_slot: int, cmd: GameCommand)
 signal item_selected(player_slot: int, item_id: int)
 signal inventory_changed(player_slot: int)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const SwimLib := preload("res://surfaces/swim_controller.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
@@ -24,51 +25,26 @@ const FILTER_ORDER: Array[StringName] = [&"all", &"weapons", &"armour", &"provis
 
 ## The places on the body -> ItemLedger.EQUIP_SLOTS, outermost first where a place has layers. `side`: which side of him.
 const UI_EQUIP_SLOTS: Array[Dictionary] = [
-	{"id": "head", "label": "Head", "ledger_slot": "head:over", "fallbacks": ["head:over", "head:mid", "head:under"], "side": 0, "ghost": "helm"},
-	{"id": "charm", "label": "Neck", "ledger_slot": "neck", "fallbacks": ["neck"], "side": 0, "ghost": "ring"},
-	{"id": "cloak", "label": "Cloak", "ledger_slot": "cloak:cloak", "fallbacks": ["cloak:cloak", "cloak:over"], "side": 0, "ghost": "cloak"},
-	{"id": "coat", "label": "Over", "ledger_slot": "torso:over", "fallbacks": ["torso:over"], "side": 0, "ghost": "tunic"},
-	{"id": "armour", "label": "Body", "ledger_slot": "torso:mid", "fallbacks": ["torso:mid"], "side": 0, "ghost": "mail"},  # theme-lint: ok (equip slot id)
-	{"id": "shirt", "label": "Under", "ledger_slot": "torso:under", "fallbacks": ["torso:under"], "side": 0, "ghost": "tunic"},
-	{"id": "legs", "label": "Legs", "ledger_slot": "legs:mid", "fallbacks": ["legs:over", "legs:mid"], "side": 0, "ghost": "hose"},
-	{"id": "weapon", "label": "Right hand", "ledger_slot": "main_hand", "fallbacks": ["main_hand"], "side": 1, "ghost": "sword"},
-	{"id": "offhand", "label": "Left hand", "ledger_slot": "off_hand", "fallbacks": ["off_hand"], "side": 1, "ghost": "shield"},
-	{"id": "arms", "label": "Arms", "ledger_slot": "arms:mid", "fallbacks": ["arms:over", "arms:mid"], "side": 1, "ghost": "glove"},
-	{"id": "hands", "label": "Hands", "ledger_slot": "hands:mid", "fallbacks": ["hands:over", "hands:mid"], "side": 1, "ghost": "glove"},
-	{"id": "ring", "label": "Ring", "ledger_slot": "ring_0", "fallbacks": ["ring_0"], "side": 1, "ghost": "ring"},
-	{"id": "ring2", "label": "Ring", "ledger_slot": "ring_1", "fallbacks": ["ring_1"], "side": 1, "ghost": "ring"},
-	{"id": "feet", "label": "Feet", "ledger_slot": "feet:mid", "fallbacks": ["feet:over", "feet:mid"], "side": 1, "ghost": "boot"},
+	{"id": "head", "label": "screen.inventory.head", "ledger_slot": "head:over", "fallbacks": ["head:over", "head:mid", "head:under"], "side": 0, "ghost": "helm"},
+	{"id": "charm", "label": "screen.inventory.neck", "ledger_slot": "neck", "fallbacks": ["neck"], "side": 0, "ghost": "ring"},
+	{"id": "cloak", "label": "screen.inventory.slot_cloak", "ledger_slot": "cloak:cloak", "fallbacks": ["cloak:cloak", "cloak:over"], "side": 0, "ghost": "cloak"},
+	{"id": "coat", "label": "screen.inventory.over", "ledger_slot": "torso:over", "fallbacks": ["torso:over"], "side": 0, "ghost": "tunic"},
+	{"id": "armour", "label": "screen.inventory.body", "ledger_slot": "torso:mid", "fallbacks": ["torso:mid"], "side": 0, "ghost": "mail"},  # theme-lint: ok (equip slot id)
+	{"id": "shirt", "label": "screen.inventory.under", "ledger_slot": "torso:under", "fallbacks": ["torso:under"], "side": 0, "ghost": "tunic"},
+	{"id": "legs", "label": "screen.inventory.legs", "ledger_slot": "legs:mid", "fallbacks": ["legs:over", "legs:mid"], "side": 0, "ghost": "hose"},
+	{"id": "weapon", "label": "screen.inventory.right_hand", "ledger_slot": "main_hand", "fallbacks": ["main_hand"], "side": 1, "ghost": "sword"},
+	{"id": "offhand", "label": "screen.inventory.left_hand", "ledger_slot": "off_hand", "fallbacks": ["off_hand"], "side": 1, "ghost": "shield"},
+	{"id": "arms", "label": "screen.inventory.arms", "ledger_slot": "arms:mid", "fallbacks": ["arms:over", "arms:mid"], "side": 1, "ghost": "glove"},
+	{"id": "hands", "label": "screen.inventory.hands", "ledger_slot": "hands:mid", "fallbacks": ["hands:over", "hands:mid"], "side": 1, "ghost": "glove"},
+	{"id": "ring", "label": "screen.inventory.ring", "ledger_slot": "ring_0", "fallbacks": ["ring_0"], "side": 1, "ghost": "ring"},
+	{"id": "ring2", "label": "screen.inventory.ring", "ledger_slot": "ring_1", "fallbacks": ["ring_1"], "side": 1, "ghost": "ring"},
+	{"id": "feet", "label": "screen.inventory.feet", "ledger_slot": "feet:mid", "fallbacks": ["feet:over", "feet:mid"], "side": 1, "ghost": "boot"},
 ]
 const PACK_COLS := 6
 ## The figure gives some of its width to the words beside it at a large text size.
 const PACK_COLS_MIN := 3
 const DOLL_W := 212.0
 const DOLL_W_LARGE_TEXT := 176.0
-
-const STRINGS := {
-	"ui.inv.title": "Satchel and Belt",
-	"ui.inv.filter_all": "All",
-	"ui.inv.filter_weapons": "Weapons",
-	"ui.inv.filter_armour": "Armour",
-	"ui.inv.filter_provisions": "Provisions",
-	"ui.inv.filter_curios": "Belongings",
-	"ui.inv.sec_equipped": "On you",
-	"ui.inv.sec_pack": "In the pack",
-	"ui.inv.sec_quick": "Quick bar",
-	"ui.inv.sec_spells": "Spells",
-	"ui.inv.quick_full": "The quick bar is full. Drag it onto the cell you would change.",
-	"ui.inv.quick_hint": "Drag a thing here, or press its number while you look at it.",
-	"ui.inv.btn_equip": "Put on",
-	"ui.inv.btn_wield": "Take in hand",
-	"ui.inv.btn_drop": "Lay down",
-	"ui.inv.btn_unequip": "Take off",
-	"ui.inv.btn_stow": "Put away",
-	"ui.inv.btn_quick": "To quick bar",
-	"ui.inv.btn_unquick": "Off quick bar",
-	"ui.inv.empty_pack": "Your satchel holds nothing but lint and road dust.",
-	"ui.inv.empty_filter": "No items in this satchel section.",
-	"ui.inv.empty_tag": "Select an item to read its mark and history.",
-}
 
 var player_slot: int = 0
 var actor_id: int = 0
@@ -139,7 +115,7 @@ var _card_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 func _ready() -> void:
@@ -293,7 +269,7 @@ func apply_skin(
 
 func select_filter(filter_id: StringName) -> bool:
 	if not (filter_id in FILTER_ORDER):
-		set_error("Unknown bag filter '%s'." % String(filter_id))
+		set_error(ScreenWords.w("screen.inventory.unknown_bag_filter", {"filter_id": String(filter_id)}))
 		return false
 	_active_filter = filter_id
 	clear_error()
@@ -315,16 +291,16 @@ func select_item(item_id: int) -> bool:
 ## Routes equip via CommandBus/CommandOps `&"equip"` AND synchronizes ItemLedger equipment slot.
 func equip_item(item_id: int, ui_slot_id: String = "") -> Dictionary:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
-		var err := "Inventory slot %d is not active." % player_slot
+		var err := ScreenWords.w("screen.inventory.inventory_slot_is_not_active", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var it: ItemModel = _ledger.get_item(player_slot, item_id)
 	if it == null:
-		var err2 := "Item %d not found in Slot %d satchel." % [item_id, player_slot]
+		var err2 := ScreenWords.w("screen.inventory.item_not_found_in_slot_satchel", {"item_id": item_id, "player_slot": player_slot})
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	if String(it.condition.get("state", "sound")) == "broken":
-		var err3 := "It is broken. A smith must remake it first."
+		var err3 := ScreenWords.w("screen.inventory.it_is_broken_a_smith_must")
 		set_error(err3)
 		return {"ok": false, "error": err3}
 
@@ -350,7 +326,7 @@ func equip_item(item_id: int, ui_slot_id: String = "") -> Dictionary:
 		"equip_slot": ledger_slot,
 	})
 	if not bool(res.get("ok", false)):
-		var lerr := String(res.get("error", "Equip failed."))
+		var lerr := String(res.get("error", ScreenWords.w("screen.inventory.equip_failed")))
 		set_error(lerr)
 		return {"ok": false, "error": lerr, "command": cmd}
 
@@ -365,7 +341,7 @@ func equip_item(item_id: int, ui_slot_id: String = "") -> Dictionary:
 
 func equip_selected(ui_slot_id: String = "") -> Dictionary:
 	if _selected_item_id == 0:
-		var err := "Select an item before equipping."
+		var err := ScreenWords.w("screen.inventory.select_an_item_before_equipping")
 		set_error(err)
 		return {"ok": false, "error": err}
 	return equip_item(_selected_item_id, ui_slot_id)
@@ -373,12 +349,12 @@ func equip_selected(ui_slot_id: String = "") -> Dictionary:
 
 func unequip_ui_slot(ui_slot_id: String) -> Dictionary:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
-		var err := "Inventory slot %d is not active." % player_slot
+		var err := ScreenWords.w("screen.inventory.inventory_slot_is_not_active", {"player_slot": player_slot})
 		set_error(err)
 		return {"ok": false, "error": err}
 	var ledger_slot: String = _active_ledger_slot_for_ui_slot(ui_slot_id)
 	if ledger_slot == "":
-		var err2 := "Nothing equipped in %s." % ui_slot_id
+		var err2 := ScreenWords.w("screen.inventory.nothing_equipped_in", {"ui_slot_id": ui_slot_id})
 		set_error(err2)
 		return {"ok": false, "error": err2}
 
@@ -390,7 +366,7 @@ func unequip_ui_slot(ui_slot_id: String) -> Dictionary:
 
 	var res: Dictionary = _ledger.submit_command(player_slot, "unequip_item", {"equip_slot": ledger_slot})
 	if not bool(res.get("ok", false)):
-		var lerr := String(res.get("error", "Unequip failed."))
+		var lerr := String(res.get("error", ScreenWords.w("screen.inventory.unequip_failed")))
 		set_error(lerr)
 		return {"ok": false, "error": lerr, "command": cmd}
 
@@ -422,7 +398,7 @@ func use_selected() -> Dictionary:
 func set_quick_cell(cell: int, item_id: int) -> Dictionary:
 	var it := _ledger.get_item(player_slot, item_id) if _ledger != null else null
 	if it == null or not GearCatalog.quickable(it):
-		set_error("That has no use on the quick bar.")
+		set_error(ScreenWords.w("screen.inventory.that_has_no_use_on_the_quick"))
 		return {"ok": false, "error": _error_message}
 	var r := gear.set_quick(cell, {"kind": "item", "item_id": item_id})
 	set_error("" if bool(r.get("ok", false)) else String(r.get("error", "")))
@@ -441,7 +417,7 @@ func clear_quick_cell(cell: int) -> Dictionary:
 func drop_selected() -> Dictionary:
 	var it := get_selected_item()
 	if it == null or gear_host == null or not is_instance_valid(gear_host):
-		set_error("There is nowhere to lay it down here.")
+		set_error(ScreenWords.w("screen.inventory.there_is_nowhere_to_lay_it_down"))
 		return {"ok": false, "error": _error_message}
 	var r: Dictionary = gear_host.call(&"drop", it.item_id)
 	set_error("" if bool(r.get("ok", false)) else String(r.get("error", "")))
@@ -463,7 +439,7 @@ func refresh() -> void:
 	_swim_warning_active = false
 	_overloaded_active = false
 
-	for slot_def: Dictionary in UI_EQUIP_SLOTS:
+	for slot_def: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 		_cached_equip_map[String(slot_def["id"])] = null
 
 	if _ledger != null and _ledger.is_slot_active(player_slot):
@@ -475,7 +451,7 @@ func refresh() -> void:
 
 		var eq: Dictionary = st.get("equipment", {})
 		var seen_eq_ids: Dictionary = {}
-		for slot_def: Dictionary in UI_EQUIP_SLOTS:
+		for slot_def: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 			var uid: String = String(slot_def["id"])
 			for lslot_v in (slot_def["fallbacks"] as Array):
 				var lslot: String = String(lslot_v)
@@ -551,7 +527,7 @@ func _infer_ui_equip_slot(it: ItemModel) -> String:
 
 
 func _ui_slot_of(ledger_slot: String) -> String:
-	for d: Dictionary in UI_EQUIP_SLOTS:
+	for d: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 		if ledger_slot in (d["fallbacks"] as Array):
 			return String(d["id"])
 	return ""
@@ -559,7 +535,7 @@ func _ui_slot_of(ledger_slot: String) -> String:
 
 ## Where `it` goes when it is put on at `ui_slot_id`: its own layer there, else the place itself.
 func _ledger_slot_for(it: ItemModel, ui_slot_id: String) -> String:
-	for d: Dictionary in UI_EQUIP_SLOTS:
+	for d: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 		if String(d["id"]) == ui_slot_id:
 			for s: String in GearCatalog.slots_for(it):
 				if s in (d["fallbacks"] as Array):
@@ -585,7 +561,7 @@ func _weapon_family_for_item(it: ItemModel) -> String:
 
 
 func _ui_slot_to_ledger_slot(ui_slot_id: String) -> String:
-	for slot_def: Dictionary in UI_EQUIP_SLOTS:
+	for slot_def: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 		if String(slot_def["id"]) == ui_slot_id:
 			return String(slot_def["ledger_slot"])
 	return "main_hand"
@@ -595,7 +571,7 @@ func _active_ledger_slot_for_ui_slot(ui_slot_id: String) -> String:
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
 		return ""
 	var eq: Dictionary = (_ledger.slot_state(player_slot)).get("equipment", {})
-	for slot_def: Dictionary in UI_EQUIP_SLOTS:
+	for slot_def: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 		if String(slot_def["id"]) == ui_slot_id:
 			for lslot_v in (slot_def["fallbacks"] as Array):
 				var ls: String = String(lslot_v)
@@ -605,7 +581,7 @@ func _active_ledger_slot_for_ui_slot(ui_slot_id: String) -> String:
 
 
 func _equipped_label_for_item(iid: int) -> String:
-	for slot_def: Dictionary in UI_EQUIP_SLOTS:
+	for slot_def: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 		var uid: String = String(slot_def["id"])
 		var it: ItemModel = _cached_equip_map.get(uid, null)
 		if it != null and it.item_id == iid:
@@ -664,12 +640,12 @@ func page_theme() -> Theme:
 
 
 func page_title() -> String:
-	return tr_key("ui.inv.title")
+	return tr_key("screen.inventory.title")
 
 
 func page_subtitle() -> String:
 	if ThemeSitesLedger.is_barter():         # B5: where nothing is bought there is no purse to count
-		return "Load %.1f / %.0f kg" % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
+		return ScreenWords.w("screen.inventory.load_kg", {"cached_total_kg": "%.1f" % [_cached_total_kg], "carry_capacity_kg": "%.0f" % [ItemLedger.CARRY_CAPACITY_KG]})
 	return GearCatalog.word("purse_load") % [VoiceWords.money(_cached_coin), _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 
 
@@ -703,7 +679,7 @@ func _ensure_ui() -> void:
 	root_v.add_child(_eyebrow_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "InventoryTitle"
-	_title_lbl.text = tr_key("ui.inv.title")
+	_title_lbl.text = tr_key("screen.inventory.title")
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 	_coin_lbl = Label.new()
@@ -720,7 +696,7 @@ func _ensure_ui() -> void:
 	for fid: StringName in FILTER_ORDER:
 		var fb := Button.new()
 		fb.name = "Filter_%s" % String(fid)
-		fb.text = tr_key("ui.inv.filter_" + String(fid))
+		fb.text = tr_key("screen.inventory.filter_" + String(fid))
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fb.pressed.connect(select_filter.bind(fid))
 		tool_row.add_child(fb)
@@ -805,7 +781,7 @@ func _ensure_ui() -> void:
 	_doll.custom_minimum_size = Vector2(DOLL_W, 330)
 	_doll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_doll.focus_mode = Control.FOCUS_NONE
-	_doll.tooltip_text = "Drag to turn. Scroll to look closer."
+	_doll.tooltip_text = ScreenWords.w("screen.inventory.drag_to_turn_scroll_to_look")
 	stage.add_child(_doll)
 	row.add_child(_sides[1])
 	_guard_lbl = Label.new()
@@ -825,7 +801,7 @@ func _ensure_ui() -> void:
 	var pack_hdr := Label.new()
 	pack_hdr.name = "PackHeader"
 	pack_hdr.theme_type_variation = "SectionLabel"
-	pack_hdr.text = tr_key("ui.inv.sec_pack")
+	pack_hdr.text = tr_key("screen.inventory.in_the_pack")
 	left_v.add_child(pack_hdr)
 
 	var bag: Dictionary = Page.well("BagWell", "InnerRecessPanel", 2)
@@ -842,7 +818,7 @@ func _ensure_ui() -> void:
 	var qh := Label.new()
 	qh.name = "QuickHeader"
 	qh.theme_type_variation = "SectionLabel"
-	qh.text = tr_key("ui.inv.sec_quick")
+	qh.text = tr_key("screen.inventory.quick_bar")
 	left_v.add_child(qh)
 	_spell_row = HFlowContainer.new()      # the hands go on on a second line on a narrow canvas
 	_spell_row.name = "SpellRow"
@@ -910,15 +886,15 @@ func _render_all() -> void:
 
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
 	_coin_lbl.text = GearCatalog.word("purse") % VoiceWords.money(_cached_coin)
-	_load_lbl.text = "Load %.1f / %.0f kg" % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
+	_load_lbl.text = ScreenWords.w("screen.inventory.load_kg", {"cached_total_kg": "%.1f" % [_cached_total_kg], "carry_capacity_kg": "%.0f" % [ItemLedger.CARRY_CAPACITY_KG]})
 	_load_bar.value = clampf((_cached_total_kg / ItemLedger.CARRY_CAPACITY_KG) * 100.0, 0.0, 100.0)
 
 	var warns: Array[String] = []
 	if _overloaded_active:
-		warns.append("Overloaded (%.1f of %.0f kg): you move slowly." % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG])
+		warns.append(ScreenWords.w("screen.inventory.overloaded_of_kg_you_move", {"cached_total_kg": "%.1f" % [_cached_total_kg], "carry_capacity_kg": "%.0f" % [ItemLedger.CARRY_CAPACITY_KG]}))
 	if _swim_warning_active:
 		var heavy_src: float = _cached_equipped_kg if _cached_equipped_kg > SWIM_WEIGHT_THRESHOLD_KG else _cached_total_kg
-		warns.append("Too heavy to swim well (%.1f kg, over %.0f kg): you will sink in deep water." % [heavy_src, SWIM_WEIGHT_THRESHOLD_KG])
+		warns.append(ScreenWords.w("screen.inventory.too_heavy_to_swim_well_kg_over", {"heavy_src": "%.1f" % [heavy_src], "swim_weight_threshol": "%.0f" % [SWIM_WEIGHT_THRESHOLD_KG]}))
 	_warn_lbl.visible = not warns.is_empty()
 	_warn_lbl.text = "  ".join(warns)
 
@@ -965,7 +941,7 @@ func _render_equip_grid() -> void:
 	_sockets.clear()
 	for col in _sides:
 		_clear_box(col)
-	for d: Dictionary in UI_EQUIP_SLOTS:
+	for d: Dictionary in ScreenWords.said(UI_EQUIP_SLOTS):
 		var uid := String(d["id"])
 		var k := _socket("slot:" + uid, 52.0)
 		k.ghost_key = String(d["ghost"])
@@ -983,7 +959,7 @@ func _render_equip_grid() -> void:
 	if _doll != null and gear != null:
 		_doll.show_gear(gear)
 	if gear != null and gear.active():
-		_guard_lbl.text = "Turns cuts %.0f%%, points %.0f%%, blows %.0f%%" % [gear.turned("torso", "cut") * 100.0, gear.turned("torso", "pierce") * 100.0, gear.turned("torso", "crush") * 100.0]
+		_guard_lbl.text = ScreenWords.w("screen.inventory.turns_cuts_points_blows", {"gear": "%.0f" % [gear.turned("torso", "cut") * 100.0], "gear2": "%.0f" % [gear.turned("torso", "pierce") * 100.0], "gear3": "%.0f" % [gear.turned("torso", "crush") * 100.0]})
 	else:
 		_guard_lbl.text = ""
 
@@ -996,17 +972,17 @@ func _render_quick_bar() -> void:
 	if not known.is_empty():
 		var sl := Label.new()
 		sl.theme_type_variation = "SectionLabel"
-		sl.text = tr_key("ui.inv.sec_spells")
+		sl.text = tr_key("screen.inventory.spells")
 		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_spell_row.add_child(sl)
 	for sp: String in known:
 		var k := _socket("spell:" + sp, 44.0)
 		k.spell = sp
 		k.icon_key = "spell_" + sp.to_lower()
-		k.tooltip_text = "%s: %s" % [sp, tr_key("ui.inv.quick_hint")]
+		k.tooltip_text = "%s: %s" % [sp, tr_key("screen.inventory.drag_a_thing_here_or_press_its")]
 		k.pressed.connect(func() -> void:
 			if gear.quick_spell(sp) == 0:
-				set_error(tr_key("ui.inv.quick_full"))
+				set_error(tr_key("screen.inventory.the_quick_bar_is_full_drag_it"))
 			refresh()
 			inventory_changed.emit(player_slot))
 		_spell_row.add_child(k)
@@ -1018,7 +994,7 @@ func _render_quick_bar() -> void:
 		k.show_item(it, int(info["count"]))
 		if it == null:
 			k.icon_key = String(info["icon"])       # a spell
-			k.tooltip_text = String(info["title"]) if String(info["title"]) != "" else tr_key("ui.inv.quick_hint")
+			k.tooltip_text = String(info["title"]) if String(info["title"]) != "" else tr_key("screen.inventory.drag_a_thing_here_or_press_its")
 		k.worn = bool(info["lit"])
 		k.accepts = func(data: Dictionary) -> bool:
 			if String(data.get("spell", "")) != "":
@@ -1137,7 +1113,7 @@ func _render_bag_list() -> void:
 	var loose := _cached_filtered.filter(func(it: ItemModel) -> bool: return gear.slot_of(it.item_id) == "")
 	if loose.is_empty() and (_cached_commodities.is_empty() or not _active_filter in [&"all", &"curios"]):
 		_bag_list.columns = 1
-		var el := Page.line(tr_key("ui.inv.empty_pack") if _cached_items.is_empty() else tr_key("ui.inv.empty_filter"), "SubtitleLabel")
+		var el := Page.line(tr_key("empty.inventory_pack") if _cached_items.is_empty() else tr_key("empty.inventory_filter"), "SubtitleLabel")
 		el.name = "EmptySatchelLabel"
 		_bag_list.add_child(Page.empty_state(el))
 		_mark_chosen()
@@ -1160,7 +1136,7 @@ func _render_bag_list() -> void:
 			var k := _socket("goods:" + String(c.get("id", "good")), 56.0)
 			k.icon_key = "tools" if not String(c.get("id", "")) in ["grain", "meat_fish"] else ("bread" if String(c["id"]) == "grain" else "meat")
 			k.count = int(c.get("count", 0))
-			k.tooltip_text = "%s%s, %d, %.1f kg in bulk" % [Page.plain_name(String(c.get("id", "good"))), " (stolen)" if bool(c.get("stolen", false)) else "", k.count, float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]
+			k.tooltip_text = ScreenWords.w("screen.inventory.kg_in_bulk", {"id": Page.plain_name(String(c.get("id", "good"))), "stolen": " (stolen)" if bool(c.get("stolen", false)) else "", "count": int(k.count), "unit_kg": "%.1f" % [float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]})
 			_bag_list.add_child(k)
 	_mark_chosen()
 
@@ -1194,9 +1170,9 @@ func _render_item_card() -> void:
 	if it == null:
 		var empty_hdr := Label.new()
 		empty_hdr.theme_type_variation = "SectionLabel"
-		empty_hdr.text = "MAKER'S TAG"
+		empty_hdr.text = ScreenWords.w("screen.inventory.makers_tag")
 		_card_box.add_child(empty_hdr)
-		_card_box.add_child(Page.empty_state(Page.line(tr_key("ui.inv.empty_tag"), "SubtitleLabel")))
+		_card_box.add_child(Page.empty_state(Page.line(tr_key("empty.inventory_tag"), "SubtitleLabel")))
 		return
 
 	var n := 1
@@ -1213,11 +1189,11 @@ func _render_item_card() -> void:
 	_card_box.add_child(btn_row)
 	var verb := ""
 	if on != "":
-		verb = tr_key("ui.inv.btn_stow" if kind in [&"weapon", &"shield"] else "ui.inv.btn_unequip")
+		verb = tr_key("screen.inventory.put_away" if kind in [&"weapon", &"shield"] else "screen.inventory.take_off")
 	elif not GearCatalog.slots_for(it).is_empty():
-		verb = tr_key("ui.inv.btn_wield" if kind in [&"weapon", &"shield"] else "ui.inv.btn_equip")
+		verb = tr_key("screen.inventory.take_in_hand" if kind in [&"weapon", &"shield"] else "screen.inventory.put_on")
 	else:
-		verb = String({"eat": "Eat", "drink": "Drink", "bind": "Bind a wound", "whet": "Whet the blade in hand"}.get(GearCatalog.use_of(it), ""))
+		verb = String({"eat": ScreenWords.w("screen.inventory.eat"), "drink": ScreenWords.w("screen.inventory.drink"), "bind": ScreenWords.w("screen.inventory.bind_a_wound"), "whet": ScreenWords.w("screen.inventory.whet_the_blade_in_hand")}.get(GearCatalog.use_of(it), ""))
 	if verb != "":
 		var eq_btn := _card_button("EquipActionButton", verb, true)
 		eq_btn.disabled = String(it.condition.get("state", "")) == "broken" and on == ""
@@ -1225,18 +1201,18 @@ func _render_item_card() -> void:
 		btn_row.add_child(eq_btn)
 	if GearCatalog.quickable(it):
 		var cell := gear.quick_cell_of(it.item_id)
-		var qb := _card_button("QuickActionButton", tr_key("ui.inv.btn_unquick" if cell != 0 else "ui.inv.btn_quick"), false)
+		var qb := _card_button("QuickActionButton", tr_key("screen.inventory.off_quick_bar" if cell != 0 else "screen.inventory.to_quick_bar"), false)
 		qb.pressed.connect(func() -> void:
 			if cell != 0:
 				clear_quick_cell(cell)
 			elif gear.quick_add(it.item_id) == 0:
-				set_error(tr_key("ui.inv.quick_full"))
+				set_error(tr_key("screen.inventory.the_quick_bar_is_full_drag_it"))
 			else:
 				refresh()
 				inventory_changed.emit(player_slot))
 		btn_row.add_child(qb)
 	if gear_host != null and is_instance_valid(gear_host):
-		var db := _card_button("DropActionButton", tr_key("ui.inv.btn_drop"), false)
+		var db := _card_button("DropActionButton", tr_key("screen.inventory.lay_down"), false)
 		db.pressed.connect(func() -> void: drop_selected())
 		btn_row.add_child(db)
 	_link_pack_to_tag.call_deferred()
@@ -1319,6 +1295,6 @@ static func provenance_words(details: String) -> String:
 	var mh := re_h.search(out)
 	if mh != null:
 		var h := mh.get_string(1).to_float()
-		var hw := "in fine harmony" if h >= 0.7 else ("in fair harmony" if h >= 0.4 else "out of harmony")
+		var hw := ScreenWords.w("screen.inventory.in_fine_harmony") if h >= 0.7 else (ScreenWords.w("screen.inventory.in_fair_harmony") if h >= 0.4 else ScreenWords.w("screen.inventory.out_of_harmony"))
 		out = out.substr(0, mh.get_start()) + hw + out.substr(mh.get_end())
 	return out

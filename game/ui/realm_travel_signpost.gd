@@ -28,6 +28,7 @@ signal overlay_opened(slot_id: int, current_scene: String, skin_id: String)
 signal overlay_closed(slot_id: int, current_scene: String)
 signal journey_recorded(slot_id: int, entry: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
@@ -58,8 +59,8 @@ const REALM_ORDER: Array[String] = ["valley", "hamlet", "inn", "dungeon"]
 ## The hamlet's own name, the one field every player-visible label of the hamlet reads (travel post, waypost arms,
 ## place label, stations, notices, codex). The valley's town is Belorgard; the hamlet is a different place 3 leagues
 ## off. Save ids, the world id and the people key still use the Chronicle site's name (`hamlet_demo.settlement_name`).
-const HAMLET_PLACE_NAME := "Halungard"
-const HAMLET_TITLE := HAMLET_PLACE_NAME + " Hamlet"
+const HAMLET_PLACE_NAME := "Halungard"  # l10n: ok (the name of a place, the same in every tongue)
+const HAMLET_TITLE := HAMLET_PLACE_NAME + " Hamlet"  # l10n: ok (the name of a place)
 const REALM_BIT_INDEX := {
 	"valley": 0,
 	"hamlet": 1,
@@ -70,69 +71,69 @@ const REALM_BIT_INDEX := {
 const REALM_CATALOG: Array[Dictionary] = [
 	{
 		"id": "valley",
-		"title": "The Living Valley",
-		"short_title": "Living Valley",
-		"depart_label": "DEPART FOR VALLEY",
-		"location_line": "Belorgard Crossroads · Caravan Road & Village Green",
-		"register_badge": "OPEN WORLD",
+		"title": "travel.the_living_valley",
+		"short_title": "travel.living_valley",
+		"depart_label": "travel.depart_for_valley",
+		"location_line": "travel.belorgard_crossroads_caravan",
+		"register_badge": "travel.open_world",
 		"skin_id": "hearthfolk",
 		"badge_bg_light": "#6b4a1a",
 		"badge_bg_dark": "#7a5822",
 		"accent_light": "#7a5420",
 		"accent_dark": "#d4a64e",
-		"atmosphere": "Sunlit meadow commons, guild waystones, caravan road & river cove.",
+		"atmosphere": "travel.sunlit_meadow_commons_guild",
 	},
 	{
 		"id": "hamlet",
 		"title": HAMLET_TITLE,
 		"short_title": HAMLET_PLACE_NAME,
-		"depart_label": "DEPART FOR HAMLET",
-		"location_line": HAMLET_PLACE_NAME + " Uplands · Valley Road & Timber Green",
-		"register_badge": "VILLAGE",
+		"depart_label": "travel.depart_for_hamlet",
+		"location_line": HAMLET_PLACE_NAME + "travel.uplands_valley_road_timber",
+		"register_badge": "travel.village",
 		"skin_id": "hearthfolk",
 		"badge_bg_light": "#2d593b",
 		"badge_bg_dark": "#356645",
 		"accent_light": "#2e5c3e",
 		"accent_dark": "#6bb37e",
-		"atmosphere": "Timber cottages, busy market stalls, ringing smithy anvil & valley folk.",
+		"atmosphere": "travel.timber_cottages_busy_market",
 	},
 	{
 		"id": "inn",
-		"title": "The Sunken Flagon Inn",
-		"short_title": "Sunken Flagon",
-		"depart_label": "DEPART FOR FLAGON INN",
-		"location_line": "Marta's Taproom · Warm Hearth & Dice Tables",
-		"register_badge": "TAVERN",
+		"title": "travel.the_sunken_flagon_inn",
+		"short_title": "travel.sunken_flagon",
+		"depart_label": "travel.depart_for_flagon_inn",
+		"location_line": "travel.martas_taproom_warm_hearth_dice",
+		"register_badge": "travel.tavern",
 		"skin_id": "hearthfolk",
 		"badge_bg_light": "#7f3419",
 		"badge_bg_dark": "#8f4022",
 		"accent_light": "#85381c",
 		"accent_dark": "#df8754",
-		"atmosphere": "Simmering spiced ale, knucklebones hazard dice, bounty bills & regulars.",
+		"atmosphere": "travel.simmering_spiced_ale",
 	},
 	{
 		"id": "dungeon",
-		"title": "The Sunken Vault Dungeon",
-		"short_title": "Sunken Vault",
-		"depart_label": "DEPART FOR VAULT",
-		"location_line": "Subterranean Crypt · Reliquary Hall & Warden",
-		"register_badge": "DARK CRYPT",
+		"title": "travel.the_sunken_vault_dungeon",
+		"short_title": "travel.sunken_vault",
+		"depart_label": "travel.depart_for_vault",
+		"location_line": "travel.subterranean_crypt_reliquary",
+		"register_badge": "travel.dark_crypt",
 		"skin_id": "dark",
 		"badge_bg_light": "#6e2422",
 		"badge_bg_dark": "#8c302c",
 		"accent_light": "#782824",
 		"accent_dark": "#d66862",
-		"atmosphere": "Torchlit stone vaults, ignitable braziers, pressure seals & Vault Warden.",
+		"atmosphere": "travel.torchlit_stone_vaults_ignitable",
 	},
 ]
 
 const ROUTE_LEG_SPECS := {
-	"valley:hamlet": {"leagues": 3, "time": "2 hrs by valley road"},
-	"valley:inn": {"leagues": 2, "time": "1 hr by post-lane"},
-	"valley:dungeon": {"leagues": 5, "time": "4 hrs to barrow descent"},
-	"hamlet:inn": {"leagues": 4, "time": "3 hrs by ridge coach"},
-	"hamlet:dungeon": {"leagues": 7, "time": "5 hrs across upland crag"},
-	"inn:dungeon": {"leagues": 6, "time": "4 hrs by lantern road"},
+	"valley:hamlet": {"leagues": 3, "time": "travel.n_2_hrs_by_valley_road"},
+	"valley:inn": {"leagues": 2, "time": "travel.n_1_hr_by_post_lane"},
+	"valley:dungeon": {"leagues": 5, "time": "travel.n_4_hrs_to_barrow_descent"},
+	"hamlet:inn": {"leagues": 4, "time": "travel.n_3_hrs_by_ridge_coach"},
+	"hamlet:dungeon": {"leagues": 7, "time": "travel.n_5_hrs_across_upland_crag"},
+	"inn:dungeon": {"leagues": 6, "time": "travel.n_4_hrs_by_lantern_road"},
 }
 
 var active_slot: int = 0
@@ -216,10 +217,10 @@ static func is_valid_realm_id(scene_id: String) -> bool:
 
 static func get_realm_spec(scene_id: String) -> Dictionary:
 	var sid := scene_id.strip_edges().to_lower()
-	for spec: Dictionary in REALM_CATALOG:
+	for spec: Dictionary in ScreenWords.said(REALM_CATALOG):
 		if String(spec["id"]) == sid:
 			return spec
-	return REALM_CATALOG[0]
+	return ScreenWords.said(REALM_CATALOG[0])
 
 
 static func resolve_skin_for_scene(scene_id: String) -> String:
@@ -233,16 +234,16 @@ static func route_info(from_scene: String, to_scene: String) -> Dictionary:
 	var a := from_scene.strip_edges().to_lower()
 	var b := to_scene.strip_edges().to_lower()
 	if a == "" or b == "" or a == b:
-		return {"leagues": 0, "time": "Current Location"}
+		return {"leagues": 0, "time": ScreenWords.w("travel.current_location")}
 	if not is_valid_realm_id(a) or not is_valid_realm_id(b):
-		return {"leagues": 0, "time": "Direct Arrival"}
+		return {"leagues": 0, "time": ScreenWords.w("travel.direct_arrival")}
 	var k1 := "%s:%s" % [a, b]
 	if ROUTE_LEG_SPECS.has(k1):
-		return (ROUTE_LEG_SPECS[k1] as Dictionary).duplicate()
+		return (ScreenWords.said(ROUTE_LEG_SPECS[k1]) as Dictionary).duplicate()
 	var k2 := "%s:%s" % [b, a]
 	if ROUTE_LEG_SPECS.has(k2):
-		return (ROUTE_LEG_SPECS[k2] as Dictionary).duplicate()
-	return {"leagues": 3, "time": "2 hrs by road"}
+		return (ScreenWords.said(ROUTE_LEG_SPECS[k2]) as Dictionary).duplicate()
+	return {"leagues": 3, "time": ScreenWords.w("travel.n_2_hrs_by_road")}
 
 
 static func route_leagues(from_scene: String, to_scene: String) -> int:
@@ -250,7 +251,7 @@ static func route_leagues(from_scene: String, to_scene: String) -> int:
 
 
 static func route_time_label(from_scene: String, to_scene: String) -> String:
-	return String(route_info(from_scene, to_scene).get("time", "2 hrs by road"))
+	return String(route_info(from_scene, to_scene).get("time", ScreenWords.w("travel.n_2_hrs_by_road")))
 
 
 ## The hours the signpost names, in minutes.
@@ -343,7 +344,7 @@ func record_journey(
 
 	var rinfo := route_info(norm_from, norm_to)
 	var legs := int(rinfo.get("leagues", 0))
-	var t_lbl := String(rinfo.get("time", "2 hrs by road"))
+	var t_lbl := String(rinfo.get("time", ScreenWords.w("travel.n_2_hrs_by_road")))
 	var eff_theme := theme_id.strip_edges().to_lower()
 	if eff_theme == "":
 		eff_theme = active_theme_id
@@ -733,9 +734,9 @@ func _ensure_ui_built() -> void:
 
 	_pill_btn = Button.new()
 	_pill_btn.name = "OpenTravelButton"
-	InputPrompt.live(_pill_btn, "WAYPOST · LIVING VALLEY  [@open_travel]")
+	InputPrompt.live(_pill_btn, ScreenWords.w("travel.waypost_living_valley"))
 	_pill_btn.focus_mode = Control.FOCUS_NONE
-	InputPrompt.live(_pill_btn, "Open Cross-Realm Waypost & Carriage Routes [@open_travel]", 0, &"tooltip_text")
+	InputPrompt.live(_pill_btn, ScreenWords.w("travel.open_cross_realm_waypost"), 0, &"tooltip_text")
 	_pill_btn.flat = true
 	_pill_btn.rotation = 0.0
 	if label_font != null:
@@ -774,7 +775,7 @@ func _ensure_ui_built() -> void:
 
 	_eyebrow_lbl = Label.new()
 	_eyebrow_lbl.name = "TravelEyebrowLabel"
-	_eyebrow_lbl.text = "WAYPOST & CARRIAGE ROUTES"
+	_eyebrow_lbl.text = ScreenWords.w("travel.waypost_carriage_routes")
 	_eyebrow_lbl.theme_type_variation = &"SectionLabel"
 	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_eyebrow_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -787,7 +788,7 @@ func _ensure_ui_built() -> void:
 
 	_close_btn = Button.new()
 	_close_btn.name = "CloseTravelButton"
-	InputPrompt.live(_close_btn, "Close [@menu_back]")
+	InputPrompt.live(_close_btn, ScreenWords.w("travel.close"))
 	_close_btn.focus_mode = Control.FOCUS_ALL
 	_close_btn.custom_minimum_size = Vector2(96.0, 26.0)
 	_close_btn.add_theme_font_size_override(&"font_size", 12)
@@ -797,7 +798,7 @@ func _ensure_ui_built() -> void:
 
 	_title_lbl = Label.new()
 	_title_lbl.name = "TravelTitleLabel"
-	_title_lbl.text = "Cross-Realm Waypost"
+	_title_lbl.text = ScreenWords.w("travel.cross_realm_waypost")
 	_title_lbl.theme_type_variation = &"TitleLabel"
 	if title_font != null:
 		_title_lbl.add_theme_font_override(&"font", title_font)
@@ -826,7 +827,7 @@ func _ensure_ui_built() -> void:
 
 	_banner_loc_lbl = Label.new()
 	_banner_loc_lbl.name = "CurrentLocationLabel"
-	_banner_loc_lbl.text = "Currently at: The Living Valley · Belorgard Crossroads"
+	_banner_loc_lbl.text = ScreenWords.w("travel.currently_at_the_living_valley")
 	if body_semi != null:
 		_banner_loc_lbl.add_theme_font_override(&"font", body_semi)
 	_banner_loc_lbl.add_theme_font_size_override(&"font_size", 15)
@@ -838,7 +839,7 @@ func _ensure_ui_built() -> void:
 
 	_banner_stats_lbl = Label.new()
 	_banner_stats_lbl.name = "TravelStatsLabel"
-	_banner_stats_lbl.text = "0 Journeys  ·  0 Leagues Travelled  ·  1 of 4 Realms Visited"
+	_banner_stats_lbl.text = ScreenWords.w("travel.n_0_journeys_0_leagues_travelled")
 	if label_font != null:
 		_banner_stats_lbl.add_theme_font_override(&"font", label_font)
 	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 12)
@@ -855,7 +856,7 @@ func _ensure_ui_built() -> void:
 	# 4 Playable Realms Route Cards (2x2 GridContainer — crisp, balanced at 720p & 1080p)
 	_routes_hdr_lbl = Label.new()
 	_routes_hdr_lbl.name = "RoutesSectionLabel"
-	_routes_hdr_lbl.text = "CARRIAGE & WAYFARER ROUTES"
+	_routes_hdr_lbl.text = ScreenWords.w("travel.carriage_wayfarer_routes")
 	if label_font != null:
 		_routes_hdr_lbl.add_theme_font_override(&"font", label_font)
 	_routes_hdr_lbl.add_theme_font_size_override(&"font_size", 12)
@@ -872,7 +873,7 @@ func _ensure_ui_built() -> void:
 	_overlay_vbox.add_child(_routes_grid)
 
 	_route_cards.clear()
-	for spec: Dictionary in REALM_CATALOG:
+	for spec: Dictionary in ScreenWords.said(REALM_CATALOG):
 		var rid := String(spec["id"])
 		var card := PanelContainer.new()
 		card.name = "RouteCard_%s" % rid
@@ -927,7 +928,7 @@ func _ensure_ui_built() -> void:
 
 		var here_lbl := Label.new()
 		here_lbl.name = "HereMarker_%s" % rid
-		here_lbl.text = "HERE"
+		here_lbl.text = ScreenWords.w("travel.here")
 		if label_font != null:
 			here_lbl.add_theme_font_override(&"font", label_font)
 		here_lbl.add_theme_font_size_override(&"font_size", 12)
@@ -943,7 +944,7 @@ func _ensure_ui_built() -> void:
 		cvb.add_child(name_lbl)
 
 		var dist_lbl := Label.new()
-		dist_lbl.text = "0 Leagues · Current Location"
+		dist_lbl.text = ScreenWords.w("travel.n_0_leagues_current_location")
 		if body_semi != null:
 			dist_lbl.add_theme_font_override(&"font", body_semi)
 		dist_lbl.add_theme_font_size_override(&"font_size", 12)
@@ -1019,7 +1020,7 @@ func _ensure_ui_built() -> void:
 
 	_log_hdr_lbl = Label.new()
 	_log_hdr_lbl.name = "ItineraryHeaderLabel"
-	_log_hdr_lbl.text = "WAYFARER'S JOURNEY LOG"
+	_log_hdr_lbl.text = ScreenWords.w("travel.wayfarers_journey_log")
 	_log_hdr_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log_hdr_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_hdr_lbl.custom_minimum_size = Vector2(180.0, 14.0)
@@ -1032,7 +1033,7 @@ func _ensure_ui_built() -> void:
 
 	_log_visited_lbl = Label.new()
 	_log_visited_lbl.name = "VisitedRealmsSummaryLabel"
-	_log_visited_lbl.text = "Visited: Valley"
+	_log_visited_lbl.text = ScreenWords.w("travel.visited_valley")
 	if label_font != null:
 		_log_visited_lbl.add_theme_font_override(&"font", label_font)
 	_log_visited_lbl.add_theme_font_size_override(&"font_size", 12)
@@ -1062,7 +1063,7 @@ func _ensure_ui_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "TravelFooterLabel"
-	InputPrompt.live(_footer_lbl, "Visit any roadside waypost or press [@open_travel] to chart a journey · [@menu_back] to close")
+	InputPrompt.live(_footer_lbl, ScreenWords.w("travel.visit_any_roadside_waypost_or"))
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_footer_lbl.custom_minimum_size = Vector2(520.0, 16.0)
@@ -1089,24 +1090,19 @@ func _refresh_ui() -> void:
 	var rec := ensure_slot(active_slot, current_scene_id)
 	var cur_spec := get_realm_spec(current_scene_id)
 	var is_dark := (_active_skin_id == "dark")
-	var reg_tag := "SUBTERRANEAN CRYPT" if is_dark else "THE REALM"
+	var reg_tag := ScreenWords.w("travel.subterranean_crypt") if is_dark else ScreenWords.w("travel.the_realm")
 
-	InputPrompt.live(_pill_btn, "WAYPOST · %s  %s" % [String(cur_spec["short_title"]).to_upper(), DEFAULT_TRAVEL_HOTKEY_NAME])
-	_eyebrow_lbl.text = "WAYPOST & CARRIAGE ROUTES · %s" % reg_tag
-	_title_lbl.text = "Cross-Realm Waypost"
+	InputPrompt.live(_pill_btn, ScreenWords.w("travel.waypost", {"short_title": String(cur_spec["short_title"]).to_upper(), "default_travel_hotke": DEFAULT_TRAVEL_HOTKEY_NAME}))
+	_eyebrow_lbl.text = ScreenWords.w("travel.waypost_carriage_routes_2", {"reg_tag": reg_tag})
+	_title_lbl.text = ScreenWords.w("travel.cross_realm_waypost")
 
 	var visited: Array = rec.get("visited_realms", []) as Array
 	var total_lg := int(rec.get("total_leagues", 0))
 	var journeys := int(rec.get("journeys_completed", 0))
-	_banner_loc_lbl.text = "Currently at: %s · %s" % [String(cur_spec["title"]), String(cur_spec["location_line"])]
-	_banner_stats_lbl.text = "%d %s  ·  %d Leagues Travelled  ·  %d of 4 Realms Visited" % [
-		journeys,
-		"Journey" if journeys == 1 else "Journeys",
-		total_lg,
-		visited.size(),
-	]
+	_banner_loc_lbl.text = ScreenWords.w("travel.currently_at", {"title": String(cur_spec["title"]), "location_line": String(cur_spec["location_line"])})
+	_banner_stats_lbl.text = ScreenWords.w("travel.leagues_travelled_of_4_realms", {"journeys": journeys, "journeys2": ScreenWords.w("travel.journey") if journeys == 1 else ScreenWords.w("travel.journeys"), "total_lg": total_lg, "visited": visited.size()})
 
-	for spec: Dictionary in REALM_CATALOG:
+	for spec: Dictionary in ScreenWords.said(REALM_CATALOG):
 		var rid := String(spec["id"])
 		if not _route_cards.has(rid):
 			continue
@@ -1118,39 +1114,39 @@ func _refresh_ui() -> void:
 		var btn: Button = widgets["btn"] as Button
 
 		here_lbl.visible = is_here
-		here_lbl.text = "● HERE" if is_here else ""
+		here_lbl.text = ScreenWords.w("travel.here_2") if is_here else ""
 		if is_here:
-			dist_lbl.text = "Current Location · 0 Leagues"
-			btn.text = "CURRENT LOCATION (HERE)"
+			dist_lbl.text = ScreenWords.w("travel.current_location_0_leagues")
+			btn.text = ScreenWords.w("travel.current_location_here")
 			btn.disabled = true
 			btn.theme_type_variation = &""
 		else:
 			var legs := int(rinfo.get("leagues", 0))
 			var t_str := String(rinfo.get("time", ""))
-			dist_lbl.text = "%d Leagues · %s" % [legs, t_str]
+			dist_lbl.text = ScreenWords.w("travel.leagues", {"legs": legs, "t_str": t_str})
 			btn.text = String(spec["depart_label"])
 			btn.disabled = false
 			btn.theme_type_variation = &"PrimaryButton"
 
 	# Itinerary Log rows
 	var short_tags := {
-		"valley": "Valley",
+		"valley": ScreenWords.w("travel.valley"),
 		"hamlet": HAMLET_PLACE_NAME,
-		"inn": "Flagon",
-		"dungeon": "Vault",
+		"inn": ScreenWords.w("travel.flagon"),
+		"dungeon": ScreenWords.w("travel.vault"),
 	}
 	var visited_tokens: Array[String] = []
 	for rid: String in REALM_ORDER:
 		var mark := "✓" if (rid in visited) else "·"
 		visited_tokens.append("%s %s" % [mark, String(short_tags.get(rid, rid))])
-	_log_hdr_lbl.text = "WAYFARER'S JOURNEY LOG (%d %s)" % [journeys, "Journey" if journeys == 1 else "Journeys"]
+	_log_hdr_lbl.text = ScreenWords.w("travel.wayfarers_journey_log_2", {"journeys": journeys, "journeys2": ScreenWords.w("travel.journey") if journeys == 1 else ScreenWords.w("travel.journeys")})
 	_log_visited_lbl.text = " ".join(visited_tokens)
 
 	var log_arr: Array = rec.get("itinerary_log", []) as Array
 	var max_rows := _log_entry_labels.size()
 	if log_arr.is_empty():
 		_log_entry_labels[0].visible = true
-		_log_entry_labels[0].text = "  Awaiting first departure from %s — select any destination card above." % String(cur_spec["title"])
+		_log_entry_labels[0].text = ScreenWords.w("travel.awaiting_first_departure_from", {"title": String(cur_spec["title"])})
 		for i in range(1, max_rows):
 			_log_entry_labels[i].visible = false
 	else:
@@ -1163,22 +1159,16 @@ func _refresh_ui() -> void:
 				var to_sp := get_realm_spec(String(entry.get("to_scene", "valley")))
 				var seq_i := int(entry.get("seq", idx + 1))
 				var lg_i := int(entry.get("leagues", 0))
-				var t_str := String(entry.get("travel_time", "By road"))
+				var t_str := String(entry.get("travel_time", ScreenWords.w("travel.by_road")))
 				_log_entry_labels[i].visible = true
-				_log_entry_labels[i].text = "  %d.  %s  →  %s  ·  %d Leagues  ·  %s" % [
-					seq_i,
-					String(from_sp["short_title"]),
-					String(to_sp["short_title"]),
-					lg_i,
-					t_str,
-				]
+				_log_entry_labels[i].text = ScreenWords.w("travel.leagues_2", {"seq_i": seq_i, "short_title": String(from_sp["short_title"]), "short_title2": String(to_sp["short_title"]), "lg_i": lg_i, "t_str": t_str})
 			else:
 				_log_entry_labels[i].visible = false
 
 
 ## The first road the traveller can take from here (the pad's first focus).
 func _first_road() -> Control:
-	for spec: Dictionary in REALM_CATALOG:
+	for spec: Dictionary in ScreenWords.said(REALM_CATALOG):
 		var b := get_depart_button(String(spec["id"]))
 		if b != null and not b.disabled and b.is_visible_in_tree():
 			return b
@@ -1265,7 +1255,7 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	_routes_grid.add_theme_constant_override(&"h_separation", 7 if compact else 10)
 	_routes_grid.add_theme_constant_override(&"v_separation", 6 if compact else 10)
 
-	for rspec: Dictionary in REALM_CATALOG:
+	for rspec: Dictionary in ScreenWords.said(REALM_CATALOG):
 		var rid := String(rspec["id"])
 		if not _route_cards.has(rid):
 			continue

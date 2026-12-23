@@ -16,6 +16,7 @@ extends Control
 signal trade_command_emitted(player_slot: int, cmd: GameCommand)
 signal trade_completed(player_slot: int, op: StringName, payload: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
@@ -25,29 +26,14 @@ const MODE_SELL := &"sell"
 const SELL_RATIO_BP := 7500      # 75% payout on sales (docs/UI_SCREENS.md §3.4)
 
 const GOOD_LABELS := {
-	"grain": "Grain",
-	"meat_fish": "Meat & Fish",
-	"timber": "Timber",
-	"stone": "Stone",
-	"iron": "Iron",
-	"tools_weapons": "Tools & Arms",
-	"cloth": "Cloth",
-	"luxury": "Luxury",
-}
-
-const STRINGS := {
-	"ui.market.title": "Market & Price Board",
-	"ui.market.sec_board": "Today's prices",
-	"ui.market.sec_office": "The merchant",
-	"ui.market.tab_buy": "BUY",
-	"ui.market.tab_sell": "Sell",
-	"ui.market.btn_buy": "Buy",
-	"ui.market.btn_sell": "Sell",
-	"ui.market.closed": "Stalls shuttered while the settlement is under threat.",
-	"ui.market.empty_board": "No goods chalked on the price board today.",
-	"ui.market.empty_sell": "Nothing in your satchel this merchant will buy.",
-	"ui.market.err_stolen": "Honest merchants refuse goods bearing another's mark.",
-	"ui.market.err_out_of_stock": "Out of stock on this stall.",
+	"grain": "screen.market.good_grain",
+	"meat_fish": "screen.market.good_meat_fish",
+	"timber": "screen.market.good_timber",
+	"stone": "screen.market.good_stone",
+	"iron": "screen.market.good_iron",
+	"tools_weapons": "screen.market.good_tools_weapons",
+	"cloth": "screen.market.good_cloth",
+	"luxury": "screen.market.good_luxury",
 }
 
 var player_slot: int = 0
@@ -102,17 +88,17 @@ var _btn_mode_sell: Button
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	return ScreenWords.w(key)
 
 
 static func classify_price_band(index_ratio: float, stock: float) -> Dictionary:
 	if stock <= 0.0 or index_ratio >= 1.65:
-		return {"band": "scarce", "symbol": "◆", "label": "◆ Scarce"}
+		return {"band": "scarce", "symbol": "◆", "label": ScreenWords.w("screen.market.band_scarce")}
 	if index_ratio >= 1.20:
-		return {"band": "dear", "symbol": "▲", "label": "▲ Dear"}
+		return {"band": "dear", "symbol": "▲", "label": ScreenWords.w("screen.market.band_dear")}
 	if index_ratio <= 0.85:
-		return {"band": "cheap", "symbol": "▼", "label": "▼ Cheap"}
-	return {"band": "fair", "symbol": "●", "label": "● Fair"}
+		return {"band": "cheap", "symbol": "▼", "label": ScreenWords.w("screen.market.band_cheap")}
+	return {"band": "fair", "symbol": "●", "label": ScreenWords.w("screen.market.band_fair")}
 
 
 func _ready() -> void:
@@ -255,7 +241,7 @@ func apply_skin(
 
 func set_mode(mode: StringName) -> bool:
 	if mode != MODE_BUY and mode != MODE_SELL:
-		set_error("Unknown market mode '%s'." % String(mode))
+		set_error(ScreenWords.w("screen.market.unknown_market_mode", {"mode": String(mode)}))
 		return false
 	_mode = mode
 	clear_error()
@@ -290,28 +276,28 @@ func adjust_qty(delta: int) -> int:
 ## Buys `qty` units of `good_id` for `player_slot`, routing `&"buy"` through CommandBus/CommandOps.
 func buy_good(good_id: String = "", qty: int = -1) -> Dictionary:
 	if bool(_market_state.get("closed", false)):
-		var err := tr_key("ui.market.closed")
+		var err := tr_key("screen.market.closed")
 		set_error(err)
 		return {"ok": false, "error": err}
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
-		var err2 := "Player slot %d is not active." % player_slot
+		var err2 := ScreenWords.w("screen.market.player_slot_is_not_active", {"player_slot": player_slot})
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	var gid: String = good_id if good_id != "" else _selected_good_id
 	var use_qty: int = qty if qty > 0 else _qty
 	if use_qty <= 0:
-		var err_q := "Quantity must be positive."
+		var err_q := ScreenWords.w("screen.market.quantity_must_be_positive")
 		set_error(err_q)
 		return {"ok": false, "error": err_q}
 
 	var g: Dictionary = _find_good_row(gid)
 	if g.is_empty():
-		var err3 := "Good '%s' is not offered at this stall." % gid
+		var err3 := ScreenWords.w("screen.market.good_is_not_offered_at_this", {"gid": gid})
 		set_error(err3)
 		return {"ok": false, "error": err3}
 	var avail: int = int(g.get("stock", 0))
 	if avail < use_qty:
-		var err4 := tr_key("ui.market.err_out_of_stock") if avail <= 0 else ("Only %d %s left in stock." % [avail, String(g.get("label", gid))])
+		var err4 := tr_key("screen.market.out_of_stock_on_this_stall") if avail <= 0 else (ScreenWords.w("screen.market.only_left_in_stock", {"avail": avail, "label": String(g.get("label", gid))}))
 		set_error(err4)
 		return {"ok": false, "error": err4}
 
@@ -319,7 +305,7 @@ func buy_good(good_id: String = "", qty: int = -1) -> Dictionary:
 	var total_cp: int = unit_cp * use_qty
 	var purse: int = get_player_coin()
 	if purse < total_cp:
-		var err5 := "Need %d copper (you carry %d)." % [total_cp, purse]
+		var err5 := ScreenWords.w("screen.market.need_copper_you_carry", {"total_cp": total_cp, "purse": purse})
 		set_error(err5)
 		return {"ok": false, "error": err5}
 
@@ -350,11 +336,11 @@ func buy_good(good_id: String = "", qty: int = -1) -> Dictionary:
 ## Sells a commodity stack or ItemModel from `player_slot`, routing `&"sell"` through CommandBus/CommandOps.
 func sell_entry(sell_key: String = "", qty: int = 1) -> Dictionary:
 	if bool(_market_state.get("closed", false)):
-		var err := tr_key("ui.market.closed")
+		var err := tr_key("screen.market.closed")
 		set_error(err)
 		return {"ok": false, "error": err}
 	if _ledger == null or not _ledger.is_slot_active(player_slot):
-		var err2 := "Player slot %d is not active." % player_slot
+		var err2 := ScreenWords.w("screen.market.player_slot_is_not_active", {"player_slot": player_slot})
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	var key: String = sell_key if sell_key != "" else _selected_sell_key
@@ -364,13 +350,13 @@ func sell_entry(sell_key: String = "", qty: int = 1) -> Dictionary:
 			entry = e
 			break
 	if entry.is_empty():
-		var err3 := tr_key("ui.market.empty_sell")
+		var err3 := tr_key("empty.market_sell")
 		set_error(err3)
 		return {"ok": false, "error": err3}
 
 	var is_fence: bool = bool(_market_state.get("is_fence", false))
 	if bool(entry.get("stolen", false)) and not is_fence:
-		var err4 := tr_key("ui.market.err_stolen")
+		var err4 := tr_key("screen.market.honest_merchants_refuse_goods")
 		set_error(err4)
 		return {"ok": false, "error": err4}
 
@@ -379,7 +365,7 @@ func sell_entry(sell_key: String = "", qty: int = 1) -> Dictionary:
 	var total_cp: int = unit_cp * use_qty
 	var m_coin: int = get_merchant_coin()
 	if m_coin < total_cp:
-		var err5 := "Merchant purse too low (%d copper left)." % m_coin
+		var err5 := ScreenWords.w("screen.market.merchant_purse_too_low_copper", {"m_coin": m_coin})
 		set_error(err5)
 		return {"ok": false, "error": err5}
 
@@ -708,11 +694,11 @@ func page_theme() -> Theme:
 
 
 func page_title() -> String:
-	return String(_market_state.get("market_name", tr_key("ui.market.title")))
+	return String(_market_state.get("market_name", tr_key("screen.market.title")))
 
 
 func page_subtitle() -> String:
-	return "Your purse %d cp · the stall holds %d cp".replace(" cp", Page.money()) % [get_player_coin(), get_merchant_coin()]
+	return ScreenWords.w("screen.market.your_purse_the_stall_holds", {"get_player_coin": int(get_player_coin()), "get_merchant_coin": int(get_merchant_coin()), "money": Page.money()})
 
 
 func _ensure_ui() -> void:
@@ -751,7 +737,7 @@ func _ensure_ui() -> void:
 	root_v.add_child(_purse_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "MarketTitle"
-	_title_lbl.text = tr_key("ui.market.title")
+	_title_lbl.text = tr_key("screen.market.title")
 	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
 
@@ -763,14 +749,14 @@ func _ensure_ui() -> void:
 
 	_btn_mode_buy = Button.new()
 	_btn_mode_buy.name = "BuyModeButton"
-	_btn_mode_buy.text = tr_key("ui.market.tab_buy")
+	_btn_mode_buy.text = tr_key("screen.market.tab_buy")
 	_btn_mode_buy.custom_minimum_size = Vector2(120, 0)
 	_btn_mode_buy.pressed.connect(set_mode.bind(MODE_BUY))
 	mode_row.add_child(_btn_mode_buy)
 
 	_btn_mode_sell = Button.new()
 	_btn_mode_sell.name = "SellModeButton"
-	_btn_mode_sell.text = tr_key("ui.market.tab_sell")
+	_btn_mode_sell.text = tr_key("screen.market.btn_sell")
 	_btn_mode_sell.custom_minimum_size = Vector2(120, 0)
 	_btn_mode_sell.pressed.connect(set_mode.bind(MODE_SELL))
 	mode_row.add_child(_btn_mode_sell)
@@ -877,11 +863,11 @@ func _render_all() -> void:
 	_sync_error_banner()
 
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_purse_lbl.text = "Your purse %d cp · the stall holds %d cp".replace(" cp", Page.money()) % [get_player_coin(), get_merchant_coin()]
+	_purse_lbl.text = ScreenWords.w("screen.market.your_purse_the_stall_holds", {"get_player_coin": int(get_player_coin()), "get_merchant_coin": int(get_merchant_coin()), "money": Page.money()})
 
-	var m_name: String = String(_market_state.get("market_name", tr_key("ui.market.title")))
+	var m_name: String = String(_market_state.get("market_name", tr_key("screen.market.title")))
 	_title_lbl.text = m_name
-	var licence: String = String(_market_state.get("licence", "Open Market"))
+	var licence: String = String(_market_state.get("licence", ScreenWords.w("screen.market.open_market")))
 	var quote: String = String(_market_state.get("quote", ""))
 	_sub_lbl.text = "%s%s" % [licence, (" · “%s”" % quote) if quote != "" else ""]
 
@@ -902,13 +888,13 @@ func _render_slate() -> void:
 
 	var shdr := Label.new()
 	shdr.theme_type_variation = "SectionLabel"
-	shdr.text = tr_key("ui.market.sec_board") + (" · MARKET DAY" if bool(_market_state.get("is_market_day", false)) else "")
+	shdr.text = tr_key("screen.market.sec_board") + (ScreenWords.w("screen.market.market_day") if bool(_market_state.get("is_market_day", false)) else "")
 	shdr.add_theme_color_override("font_color", chalk_scarce)
 	_slate_list.add_child(shdr)
 
 	if bool(_market_state.get("closed", false)):
 		var cl := Label.new()
-		cl.text = "⊘ " + tr_key("ui.market.closed")
+		cl.text = "⊘ " + tr_key("screen.market.closed")
 		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cl.custom_minimum_size = Vector2(80, 0)
 		cl.add_theme_color_override("font_color", chalk_dear)
@@ -917,7 +903,7 @@ func _render_slate() -> void:
 
 	if _goods_rows.is_empty():
 		var el := Label.new()
-		el.text = tr_key("ui.market.empty_board")
+		el.text = tr_key("empty.market_board")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
 		el.add_theme_color_override("font_color", chalk_muted)
@@ -943,7 +929,7 @@ func _render_slate() -> void:
 		row_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cause_s: String = String(g.get("cause", "")).strip_edges()
 		var cause_tag: String = (" — " + cause_s) if cause_s != "" else ""
-		var stock_s: String = "OUT" if int(g["stock"]) <= 0 else ("%d in stock" % int(g["stock"]))
+		var stock_s: String = "OUT" if int(g["stock"]) <= 0 else (ScreenWords.w("screen.market.in_stock", {"stock": int(g["stock"])}))
 		var trend_s: String = String(g.get("trend_text", ""))
 		row_btn.text = "%s  ·  %d cp%s  ·  %s  ·  %s%s".replace(" cp", Page.money()) % [
 			String(g["label"]),
@@ -987,15 +973,15 @@ func _render_office() -> void:
 	_office_panel.theme = Page.tag_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
 	var ohdr := Label.new()
 	ohdr.theme_type_variation = "SectionLabel"
-	var trader_nm: String = String(_market_state.get("merchant_name", "Factor"))
-	var fence_tag: String = ", who asks no questions" if bool(_market_state.get("is_fence", false)) else ""
-	ohdr.text = "%s · %s%s" % [tr_key("ui.market.sec_office"), trader_nm, fence_tag]
+	var trader_nm: String = String(_market_state.get("merchant_name", ScreenWords.w("screen.market.factor")))
+	var fence_tag: String = ScreenWords.w("screen.market.who_asks_no_questions") if bool(_market_state.get("is_fence", false)) else ""
+	ohdr.text = "%s · %s%s" % [tr_key("screen.market.sec_office"), trader_nm, fence_tag]
 	_office_box.add_child(ohdr)
 
 	if bool(_market_state.get("closed", false)):
 		var cl := Label.new()
 		cl.theme_type_variation = "SubtitleLabel"
-		cl.text = tr_key("ui.market.closed")
+		cl.text = tr_key("screen.market.closed")
 		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cl.custom_minimum_size = Vector2(80, 0)
 		_office_box.add_child(cl)
@@ -1006,7 +992,7 @@ func _render_office() -> void:
 		if g.is_empty():
 			var el := Label.new()
 			el.theme_type_variation = "SubtitleLabel"
-			el.text = tr_key("ui.market.empty_board")
+			el.text = tr_key("empty.market_board")
 			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			el.custom_minimum_size = Vector2(80, 0)
 			_office_box.add_child(Page.empty_state(el))
@@ -1017,9 +1003,7 @@ func _render_office() -> void:
 		_office_box.add_child(glbl)
 
 		var ginfo := Label.new()
-		ginfo.text = "Today %d cp (a fair price is %d cp; %s)\nIn the storehouse: %d".replace(" cp", Page.money()) % [
-			int(g["price_cp"]), int(g["base_cp"]), String(g["band_label"]), int(g["stock"])
-		]
+		ginfo.text = ScreenWords.w("screen.market.today_a_fair_price_is_in_the", {"price_cp": int(g["price_cp"]), "base_cp": int(g["base_cp"]), "band_label": String(g["band_label"]), "stock": int(g["stock"]), "money": Page.money()})
 		if String(g.get("trend_text", "")) != "":
 			ginfo.text += "\n" + String(g["trend_text"])
 		ginfo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1030,7 +1014,7 @@ func _render_office() -> void:
 		if cause_s != "":
 			var clbl := Label.new()
 			clbl.theme_type_variation = "SubtitleLabel"
-			clbl.text = "Word is: " + cause_s
+			clbl.text = ScreenWords.w("screen.market.word_is") + cause_s
 			clbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			clbl.custom_minimum_size = Vector2(80, 0)
 			_office_box.add_child(clbl)
@@ -1046,7 +1030,7 @@ func _render_office() -> void:
 		step_row.add_child(b_dec)
 
 		var q_lbl := Label.new()
-		q_lbl.text = "%d for %d cp".replace(" cp", Page.money()) % [_qty, int(g["price_cp"]) * _qty]
+		q_lbl.text = ScreenWords.w("screen.market.for", {"qty": _qty, "price_cp": int(int(g["price_cp"]) * _qty), "money": Page.money()})
 		q_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		step_row.add_child(q_lbl)
@@ -1062,7 +1046,7 @@ func _render_office() -> void:
 		var buy_btn := Button.new()
 		buy_btn.name = "ConfirmBuyButton"
 		buy_btn.theme_type_variation = "PrimaryButton"
-		buy_btn.text = "%s (%d cp)".replace(" cp", Page.money()) % [tr_key("ui.market.btn_buy"), int(g["price_cp"]) * _qty]
+		buy_btn.text = "%s (%d cp)".replace(" cp", Page.money()) % [tr_key("screen.market.btn_buy"), int(g["price_cp"]) * _qty]
 		buy_btn.disabled = int(g["stock"]) <= 0
 		buy_btn.pressed.connect(func() -> void: buy_good())
 		_office_box.add_child(buy_btn)
@@ -1070,7 +1054,7 @@ func _render_office() -> void:
 		if _sell_entries.is_empty():
 			var el := Label.new()
 			el.theme_type_variation = "SubtitleLabel"
-			el.text = tr_key("ui.market.empty_sell")
+			el.text = tr_key("empty.market_sell")
 			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			el.custom_minimum_size = Vector2(80, 0)
 			_office_box.add_child(Page.empty_state(el))
@@ -1089,6 +1073,6 @@ func _render_office() -> void:
 		var sell_btn := Button.new()
 		sell_btn.name = "ConfirmSellButton"
 		sell_btn.theme_type_variation = "PrimaryButton"
-		sell_btn.text = tr_key("ui.market.btn_sell")
+		sell_btn.text = tr_key("screen.market.btn_sell")
 		sell_btn.pressed.connect(func() -> void: sell_entry())
 		_office_box.add_child(sell_btn)

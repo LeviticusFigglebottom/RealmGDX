@@ -238,7 +238,7 @@ func fall_and_wake(tag: String) -> Dictionary:
 
 func promised(w: Dictionary) -> bool:
 	var o := String((w["plan"] as Dictionary).get("outcome", ""))
-	return o in PROMISED and String(w["toast"]).contains(String(_Defeat.WAKE_TEXT.get(StringName(o), "?")))
+	return o in PROMISED and String(w["toast"]).contains(UiPanelModel.shared_strings().tr_key(String(_Defeat.WAKE_TEXT.get(StringName(o), "?"))))
 
 
 ## The consequence is in the state: the purse paid what the plan took, or (rescued, patched up) he woke in town.
@@ -385,7 +385,7 @@ func _run() -> void:
 	await _frames(10)
 
 	# ---- #10 permadeath: the words and the code ----
-	var hint := String(_Config.RULE_DOCS.get("combat.permadeath", ""))
+	var hint := UiPanelModel.shared_strings().tr_key(String(_Config.RULE_DOCS.get("combat.permadeath", "")))
 	var jp: Dictionary = await ZJ.begin(self, "fix_defeat_pd", "old_empire", 11, "market_craft", {"combat.permadeath": true})
 	v = jp.get("v")
 	if not _gate("PD0", bool(jp.get("ok", false)) and v.session.game_session != null and AutosaveManager.is_ironman_session(v.session.game_session),

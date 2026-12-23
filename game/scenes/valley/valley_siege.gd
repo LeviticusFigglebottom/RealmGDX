@@ -34,6 +34,7 @@ extends Node3D
 ##           the TRVL chunk (subsystem `valley_siege`); the camp is rebuilt from the Chronicle after a load.
 ## MULTIPLAYER_READY: answers are per slot (`slots`), the siege is the town's (shared). Draws: RealmRng only.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleySiege"
 const META := &"valley_siege_state"
 const SUB_NAME := "valley_siege"
@@ -64,7 +65,7 @@ class State extends RefCounted:
 	var history: Array = []           # closed sieges: {sid, since_tick, end_tick, breaches, outcome, severity_bp, dir_mx, dir_mz}
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a tag of the save file)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -424,7 +425,7 @@ func force() -> Dictionary:
 				bd = d
 				best = p
 	if best.is_empty():
-		return {"ok": false, "reason": "no enemy host"}
+		return {"ok": false, "reason": ScreenWords.w("valley.siege.no_enemy_host")}
 	begin(s, sid, int(best.id), int(best.owner), int(me.get("owner", 0)), Vector2(float(int(best.x) - int(me.x)), float(int(best.z) - int(me.z))), true)
 	return {"ok": true, "army": int(best.id)}
 
@@ -432,8 +433,8 @@ func force() -> Dictionary:
 func _realm_name(s: Object, rid: int) -> String:
 	for r_v: Variant in s.chronicle.call(&"get_realms"):
 		if int((r_v as Dictionary).id) == rid:
-			return String((r_v as Dictionary).get("name", "the enemy"))
-	return "the enemy"
+			return String((r_v as Dictionary).get("name", ScreenWords.w("valley.siege.the_enemy")))
+	return ScreenWords.w("valley.siege.the_enemy")
 
 
 func _troops(s: Object) -> int:
@@ -681,8 +682,8 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 			host.call(&"sync_modal_input_state", true)
 		return
 	_card.present({"title": words("title"), "subtitle": words("subtitle") % [br, town], "body": words("body") % [br, days(s) + 1],
-		"facts": [{"k": "Breaches", "v": str(int(st.siege.breaches))}, {"k": "Shortage", "v": "%d%%" % roundi(severity(s) * 100.0)},
-			{"k": "Market", "v": "shut" if market_shut(s, slot) else "open"}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}],
+		"facts": [{"k": ScreenWords.w("valley.siege.breaches"), "v": str(int(st.siege.breaches))}, {"k": ScreenWords.w("valley.deeds_presenter.shortage"), "v": "%d%%" % roundi(severity(s) * 100.0)},
+			{"k": ScreenWords.w("valley.siege.market"), "v": "shut" if market_shut(s, slot) else "open"}, {"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_coin(slot))}],
 		"notice": notice, "choices": choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -742,10 +743,10 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	var center := TOWN_ANCHOR + dir() * (float(doc().get("lines_dist_m", 44.0)) - 14.0)
 	center.y = _ground(center.x, center.z)
 	var face := dir() if defend else -dir()
-	var d := {"why": "siege_assault", "names": ["the militia of %s" % town, br] if defend else [br, "the militia of %s" % town],
+	var d := {"why": "siege_assault", "names": [ScreenWords.w("valley.siege.the_militia_of", {"town": town}), br] if defend else [br, ScreenWords.w("valley.siege.the_militia_of", {"town": town})],
 		"n": [tn, bn] if defend else [bn, tn], "realms": [int(st.siege.realm), int(st.siege.besieger_realm)] if defend else [int(st.siege.besieger_realm), int(st.siege.realm)],
 		"center": center, "dir": face, "on_battle_over": _on_assault_closed.bind(slot, defend),
-		"open_text": "The besiegers come at the walls of %s." % town if defend else "You go at the walls of %s with the besiegers." % town}
+		"open_text": ScreenWords.w("valley.siege.the_besiegers_come_at_the_walls", {"town": town}) if defend else ScreenWords.w("valley.siege.you_go_at_the_walls_of_with_the", {"town": town})}
 	var r := ValleyBattle.of(host).open_local(slot, d)
 	r["fight"] = bool(r.get("ok", false))
 	return r

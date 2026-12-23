@@ -18,6 +18,7 @@ extends RefCounted
 ##   - Lossless `$i64` persistence via `export_state_dict()` / `import_state_dict()` and canonical
 ##     SHA-256 `state_digest()` (ZERO `var_to_bytes`, ZERO `store_var`, ZERO `FileAccess` writes).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SCHEMA_FORMAT := "realm_dungeon_puzzle_engine/1"
 const SCHEMA_VERSION := 1
 const SOUNDS_CATALOG_PATH := "res://audio/sounds.json"
@@ -43,7 +44,7 @@ const MECHANISM_IDS: Array[String] = [
 # 1. Rune Dial Obelisk Specifications (G-33 Colour-Blind-Safe Geometric Reliefs)
 # ==============================================================================
 
-const RUNE_SYMBOLS: Array[String] = [
+const RUNE_SYMBOLS: Array[String] = [  # l10n: ok (ids of the runes)
 	"SUN",
 	"MOON",
 	"CROWN",
@@ -56,61 +57,61 @@ const RUNE_SPECS := {
 	"SUN": {
 		"index": 0,
 		"glyph": "◉",
-		"shape_code": "RING-DOT",
-		"relief": "Eight-Rayed Solar Disc",
-		"accessible_tag": "AMBER-SOLID",
-		"verse_phrase": "the Eight-Rayed Sun",
+		"shape_code": "dungeon.puzzle_engine.ring_dot",
+		"relief": "dungeon.puzzle_engine.eight_rayed_solar_disc",
+		"accessible_tag": "dungeon.puzzle_engine.amber_solid",
+		"verse_phrase": "dungeon.puzzle_engine.the_eight_rayed_sun",
 	},
 	"MOON": {
 		"index": 1,
 		"glyph": "☽",
-		"shape_code": "CRESCENT",
-		"relief": "Horned Silver Lunette",
-		"accessible_tag": "CYAN-ARC",
-		"verse_phrase": "the Horned Crescent Moon",
+		"shape_code": "dungeon.puzzle_engine.crescent",
+		"relief": "dungeon.puzzle_engine.horned_silver_lunette",
+		"accessible_tag": "dungeon.puzzle_engine.cyan_arc",
+		"verse_phrase": "dungeon.puzzle_engine.the_horned_crescent_moon",
 	},
 	"CROWN": {
 		"index": 2,
 		"glyph": "♛",
-		"shape_code": "TRI-PEAK",
-		"relief": "Three-Peak Barony Diadem",
-		"accessible_tag": "GOLD-PEAKS",
-		"verse_phrase": "the Three-Peak Crown",
+		"shape_code": "dungeon.puzzle_engine.tri_peak",
+		"relief": "dungeon.puzzle_engine.three_peak_barony_diadem",
+		"accessible_tag": "dungeon.puzzle_engine.gold_peaks",
+		"verse_phrase": "dungeon.puzzle_engine.the_three_peak_crown",
 	},
 	"STAG": {
 		"index": 3,
 		"glyph": "Ψ",
-		"shape_code": "FORK-TINE",
-		"relief": "Twin-Branch Antler Sigil",
-		"accessible_tag": "TEAL-FORK",
-		"verse_phrase": "the Crowned Hart",
+		"shape_code": "dungeon.puzzle_engine.fork_tine",
+		"relief": "dungeon.puzzle_engine.twin_branch_antler_sigil",
+		"accessible_tag": "dungeon.puzzle_engine.teal_fork",
+		"verse_phrase": "dungeon.puzzle_engine.the_crowned_hart",
 	},
 	"TOWER": {
 		"index": 4,
 		"glyph": "♜",
-		"shape_code": "BATTLEMENT",
-		"relief": "Square Merlon Bastion",
-		"accessible_tag": "SLATE-SQUARE",
-		"verse_phrase": "the Watchman's Tower",
+		"shape_code": "dungeon.puzzle_engine.battlement",
+		"relief": "dungeon.puzzle_engine.square_merlon_bastion",
+		"accessible_tag": "dungeon.puzzle_engine.slate_square",
+		"verse_phrase": "dungeon.puzzle_engine.the_watchmans_tower",
 	},
 	"CHALICE": {
 		"index": 5,
 		"glyph": "☤",
-		"shape_code": "CUP-STEM",
-		"relief": "Stemmed Reliquary Cup",
-		"accessible_tag": "IVORY-BOWL",
-		"verse_phrase": "the Sacred Chalice",
+		"shape_code": "dungeon.puzzle_engine.cup_stem",
+		"relief": "dungeon.puzzle_engine.stemmed_reliquary_cup",
+		"accessible_tag": "dungeon.puzzle_engine.ivory_bowl",
+		"verse_phrase": "dungeon.puzzle_engine.the_sacred_chalice",
 	},
 }
 
 const RING_NAMES: Array[String] = ["outer", "middle", "inner"]
 ## What a player is told of the machine: its own words are ids and numbers (mm, degrees, plate_a), which never go on screen.
-const TURNS: Array[String] = ["", "one place", "two places", "three places", "four places", "five places"]
-const PLATE_WORDS := {"plate_a": "the first plate", "plate_b": "the second plate"}
-const CRATE_WORDS := {"ashlar_crate": "a stone crate", "heavy_block": "a granite block", "bronze_ballast": "a bronze ingot"}
-const WATER_WORDS := {"cistern_upper": "the upper cistern", "cistern_canal": "the canal", "cistern_grate": "the grate"}
-const BEAM_WORDS := {"wall": "falls on the bare wall", "wax_seal": "falls on the red wax", "pillar": "breaks on a pillar", "brazier_return": "comes back to the brazier",
-	"mirror_back": "dies on the back of a mirror", "mirror_loop": "runs in a ring and goes nowhere"}
+const TURNS: Array[String] = ["", "dungeon.puzzle_engine.one_place", "dungeon.puzzle_engine.two_places", "dungeon.puzzle_engine.three_places", "dungeon.puzzle_engine.four_places", "dungeon.puzzle_engine.five_places"]
+const PLATE_WORDS := {"plate_a": "dungeon.puzzle_engine.the_first_plate", "plate_b": "dungeon.puzzle_engine.the_second_plate"}
+const CRATE_WORDS := {"ashlar_crate": "dungeon.puzzle_engine.a_stone_crate", "heavy_block": "dungeon.puzzle_engine.a_granite_block", "bronze_ballast": "dungeon.puzzle_engine.a_bronze_ingot"}
+const WATER_WORDS := {"cistern_upper": "dungeon.puzzle_engine.the_upper_cistern", "cistern_canal": "dungeon.puzzle_engine.the_canal", "cistern_grate": "dungeon.puzzle_engine.the_grate"}
+const BEAM_WORDS := {"wall": "dungeon.puzzle_engine.falls_on_the_bare_wall", "wax_seal": "dungeon.puzzle_engine.falls_on_the_red_wax", "pillar": "dungeon.puzzle_engine.breaks_on_a_pillar", "brazier_return": "dungeon.puzzle_engine.comes_back_to_the_brazier",
+	"mirror_back": "dungeon.puzzle_engine.dies_on_the_back_of_a_mirror", "mirror_loop": "dungeon.puzzle_engine.runs_in_a_ring_and_goes_nowhere"}
 
 ## Coupled lower-triangular gear matrix (det = 1 mod 6 -> strictly invertible & always solvable):
 ##   Turning outer  (ring 0) by d -> shifts outer +d, middle +d, inner +0
@@ -163,17 +164,17 @@ const FIRE_CURTAIN_QUENCHED_MILLI_C := 98000        # 98.0 C billowing MatterSim
 
 const VALVE_SPECS := {
 	"valve_upper_to_canal": {
-		"label": "Upper-to-Canal Brass Wheel",
+		"label": "dungeon.puzzle_engine.upper_to_canal_brass_wheel",
 		"from": "cistern_upper",
 		"to": "cistern_canal",
 	},
 	"valve_canal_to_grate": {
-		"label": "Canal-to-Fire-Grate Sluice Wheel",
+		"label": "dungeon.puzzle_engine.canal_to_fire_grate_sluice",
 		"from": "cistern_canal",
 		"to": "cistern_grate",
 	},
 	"valve_upper_to_grate": {
-		"label": "Upper-to-Grate Overflow Weir",
+		"label": "dungeon.puzzle_engine.upper_to_grate_overflow_weir",
 		"from": "cistern_upper",
 		"to": "cistern_grate",
 	},
@@ -213,9 +214,9 @@ const MIRROR_PILLARS := [
 ##   M2 at (7, 2): solution angle  45 deg (step 1, '\' front SW -> reflects E -> S)
 ##   M3 at (7, 6): solution angle 135 deg (step 3, '/' front NW -> reflects S -> W -> hits Clasp (4,6)!)
 const MIRROR_LAYOUT := [
-	{"id": "mirror_1", "label": "North-West Bronze Mirror", "x": 1, "y": 2, "init_step": 1, "target_step": 7},
-	{"id": "mirror_2", "label": "North-East Bronze Mirror", "x": 7, "y": 2, "init_step": 7, "target_step": 1},
-	{"id": "mirror_3", "label": "South-East Bronze Mirror", "x": 7, "y": 6, "init_step": 5, "target_step": 3},
+	{"id": "mirror_1", "label": "dungeon.puzzle_engine.north_west_bronze_mirror", "x": 1, "y": 2, "init_step": 1, "target_step": 7},
+	{"id": "mirror_2", "label": "dungeon.puzzle_engine.north_east_bronze_mirror", "x": 7, "y": 2, "init_step": 7, "target_step": 1},
+	{"id": "mirror_3", "label": "dungeon.puzzle_engine.south_east_bronze_mirror", "x": 7, "y": 6, "init_step": 5, "target_step": 3},
 ]
 
 # ==============================================================================
@@ -231,42 +232,42 @@ const FLAGSTONE_IDS: Array[String] = [
 
 const FLAGSTONE_SPECS := {
 	"LOW_BELL": {
-		"label": "Low Vespers Bell",
+		"label": "dungeon.puzzle_engine.low_vespers_bell",
 		"glyph": "▽ I",
 		"note": "C3",
-		"pulse_pattern": "DOUBLE-RING",
-		"visual_cue": "▽ the low bell, a double pulse",
-		"accessible_tag": "AMBER-CHEVRON",
+		"pulse_pattern": "dungeon.puzzle_engine.double_ring",
+		"visual_cue": "dungeon.puzzle_engine.the_low_bell_a_double_pulse",
+		"accessible_tag": "dungeon.puzzle_engine.amber_chevron",
 		"sfx_cue": "spell_earth_impact",
 		"pitch_milli": 780,
 	},
 	"MID_CHIME": {
-		"label": "Mid Cloister Chime",
-		"glyph": "◇ II",
+		"label": "dungeon.puzzle_engine.mid_cloister_chime",
+		"glyph": "dungeon.puzzle_engine.ii",
 		"note": "E3",
-		"pulse_pattern": "SINGLE-CLEAR",
-		"visual_cue": "◇ the middle chime, one clear note",
-		"accessible_tag": "CYAN-DIAMOND",
+		"pulse_pattern": "dungeon.puzzle_engine.single_clear",
+		"visual_cue": "dungeon.puzzle_engine.the_middle_chime_one_clear_note",
+		"accessible_tag": "dungeon.puzzle_engine.cyan_diamond",
 		"sfx_cue": "ui_notice_chime",
 		"pitch_milli": 1000,
 	},
 	"HIGH_TOLL": {
-		"label": "High Sanctum Toll",
-		"glyph": "△ III",
+		"label": "dungeon.puzzle_engine.high_sanctum_toll",
+		"glyph": "dungeon.puzzle_engine.iii",
 		"note": "G3",
-		"pulse_pattern": "TRIPLE-SHIMMER",
-		"visual_cue": "△ the high toll, a triple shimmer",
-		"accessible_tag": "GOLD-TRIANGLE",
+		"pulse_pattern": "dungeon.puzzle_engine.triple_shimmer",
+		"visual_cue": "dungeon.puzzle_engine.the_high_toll_a_triple_shimmer",
+		"accessible_tag": "dungeon.puzzle_engine.gold_triangle",
 		"sfx_cue": "spell_sanctity_cast",
 		"pitch_milli": 1220,
 	},
 	"DEEP_GONG": {
-		"label": "Deep Reliquary Gong",
-		"glyph": "◎ IV",
+		"label": "dungeon.puzzle_engine.deep_reliquary_gong",
+		"glyph": "dungeon.puzzle_engine.iv",
 		"note": "C2",
-		"pulse_pattern": "LONG-WAVE",
-		"visual_cue": "◎ the deep gong, a long wave",
-		"accessible_tag": "IVORY-RING",
+		"pulse_pattern": "dungeon.puzzle_engine.long_wave",
+		"visual_cue": "dungeon.puzzle_engine.the_deep_gong_a_long_wave",
+		"accessible_tag": "dungeon.puzzle_engine.ivory_ring",
 		"sfx_cue": "spell_sanctity_impact",
 		"pitch_milli": 680,
 	},
@@ -275,10 +276,10 @@ const FLAGSTONE_SPECS := {
 ## What the saint kept: real things of the items catalogue (items.json `things`, the same ids and prices). 900 pence by the
 ## book, about 495 in a market's hand: three times the purse a journey begins with, what a hard place should pay.
 const VAULT_TREASURE_TABLE := [
-	{"item_id": "saint_aldric_reliquary_chalice", "label": "Gilded Reliquary Chalice of Saint Aldric", "value_pence": 420, "rarity": "relic"},
-	{"item_id": "sunforged_ward_signet", "label": "Sunforged Bronze Ward-Signet", "value_pence": 150, "rarity": "masterwork"},
-	{"item_id": "barony_chronicle_codex", "label": "Illuminated Barony Vault Codex", "value_pence": 190, "rarity": "lore"},
-	{"item_id": "silver_groat_coffer", "label": "Coffer of Worn Silver Groats", "value_pence": 140, "rarity": "coin"},
+	{"item_id": "saint_aldric_reliquary_chalice", "label": "dungeon.puzzle_engine.gilded_reliquary_chalice_of", "value_pence": 420, "rarity": "relic"},
+	{"item_id": "sunforged_ward_signet", "label": "dungeon.puzzle_engine.sunforged_bronze_ward_signet", "value_pence": 150, "rarity": "masterwork"},
+	{"item_id": "barony_chronicle_codex", "label": "dungeon.puzzle_engine.illuminated_barony_vault_codex", "value_pence": 190, "rarity": "lore"},
+	{"item_id": "silver_groat_coffer", "label": "dungeon.puzzle_engine.coffer_of_worn_silver_groats", "value_pence": 140, "rarity": "coin"},
 ]
 
 # ==============================================================================
@@ -306,7 +307,7 @@ var _caption_log: Array[Dictionary] = []
 
 func _init(p_seed: int = 7731773177317731, p_vault_name: String = "Sunken Reliquary of Saint Aldric") -> void:
 	sim_seed = p_seed
-	vault_name = p_vault_name if p_vault_name.strip_edges() != "" else "Sunken Reliquary of Saint Aldric"
+	vault_name = p_vault_name if p_vault_name.strip_edges() != "" else ScreenWords.w("dungeon.reliquary_bridge.sunken_reliquary_of_saint")
 	chamber_id = CHAMBER_ID_TAG | (RealmRng.draw_u64(sim_seed, 1, RealmRng.STREAM_CNT_DUNGEON_PLAN, 101, 0) & 0x0000FFFFFFFFFFFF)
 	_load_audio_catalog()
 	_init_mechanisms()
@@ -399,7 +400,7 @@ func register_slot(slot_id: int, person_id: int = 0, opts: Dictionary = {}) -> D
 			existing["weight_milli_kg"] = maxi(10000, int(opts["weight_milli_kg"]))
 		return existing.duplicate(true)
 
-	var default_name := "Delver Slot %d" % sid
+	var default_name := ScreenWords.w("dungeon.hazards_warden.delver_slot", {"sid": sid})
 	var actor_name := String(opts.get("actor_name", default_name))
 	var weight_mkg := maxi(10000, int(opts.get("weight_milli_kg", DEFAULT_ACTOR_WEIGHT_MILLI_KG)))
 	var rec := {
@@ -483,15 +484,15 @@ func _init_mechanisms() -> void:
 	var t_sym2 := RUNE_SYMBOLS[target_rings[2]]
 	# The clue, a sentence a ring: each is a caption of its own, so none of it is cut off
 	var clue_lines: Array[String] = [
-		"The outer ring bears %s %s." % [String((RUNE_SPECS[t_sym0] as Dictionary)["verse_phrase"]), String((RUNE_SPECS[t_sym0] as Dictionary)["glyph"])],
-		"The middle ring honours %s %s." % [String((RUNE_SPECS[t_sym1] as Dictionary)["verse_phrase"]), String((RUNE_SPECS[t_sym1] as Dictionary)["glyph"])],
-		"The inmost is sealed with %s %s." % [String((RUNE_SPECS[t_sym2] as Dictionary)["verse_phrase"]), String((RUNE_SPECS[t_sym2] as Dictionary)["glyph"])],
+		ScreenWords.w("dungeon.puzzle_engine.the_outer_ring_bears", {"verse_phrase": String((ScreenWords.said(RUNE_SPECS[t_sym0]) as Dictionary)["verse_phrase"]), "glyph": String((ScreenWords.said(RUNE_SPECS[t_sym0]) as Dictionary)["glyph"])}),
+		ScreenWords.w("dungeon.puzzle_engine.the_middle_ring_honours", {"verse_phrase": String((ScreenWords.said(RUNE_SPECS[t_sym1]) as Dictionary)["verse_phrase"]), "glyph": String((ScreenWords.said(RUNE_SPECS[t_sym1]) as Dictionary)["glyph"])}),
+		ScreenWords.w("dungeon.puzzle_engine.the_inmost_is_sealed_with", {"verse_phrase": String((ScreenWords.said(RUNE_SPECS[t_sym2]) as Dictionary)["verse_phrase"]), "glyph": String((ScreenWords.said(RUNE_SPECS[t_sym2]) as Dictionary)["glyph"])}),
 	]
 	var clue_text := " ".join(clue_lines)
 
 	_mechanisms["rune_dial_obelisk"] = {
 		"id": "rune_dial_obelisk",
-		"label": "Concentric Rune Dial Obelisk",
+		"label": ScreenWords.w("dungeon.puzzle_engine.concentric_rune_dial_obelisk"),
 		"rings": start_rings,
 		"target_rings": target_rings,
 		"clue_inscription": clue_text,
@@ -503,7 +504,7 @@ func _init_mechanisms() -> void:
 	# 2. Counterweight Portcullis ($i64 milli-kg plates, crates & co-op actor weights)
 	_mechanisms["counterweight_portcullis"] = {
 		"id": "counterweight_portcullis",
-		"label": "Iron-Chain Counterweight Portcullis",
+		"label": ScreenWords.w("dungeon.puzzle_engine.iron_chain_counterweight"),
 		"target_milli_kg": PORTCULLIS_TARGET_MILLI_KG,
 		"tolerance_milli_kg": PORTCULLIS_TOLERANCE_MILLI_KG,
 		"overload_milli_kg": PORTCULLIS_OVERLOAD_MILLI_KG,
@@ -525,7 +526,7 @@ func _init_mechanisms() -> void:
 	var init_total_mm := int(CISTERN_INIT_MM["cistern_upper"]) + int(CISTERN_INIT_MM["cistern_canal"]) + int(CISTERN_INIT_MM["cistern_grate"])
 	_mechanisms["floodgate_sluice_cistern"] = {
 		"id": "floodgate_sluice_cistern",
-		"label": "Three-Chamber Floodgate Sluice Cistern",
+		"label": ScreenWords.w("dungeon.puzzle_engine.three_chamber_floodgate_sluice"),
 		"heights_mm": {
 			"cistern_upper": int(CISTERN_INIT_MM["cistern_upper"]),
 			"cistern_canal": int(CISTERN_INIT_MM["cistern_canal"]),
@@ -546,7 +547,7 @@ func _init_mechanisms() -> void:
 
 	# 4. Brazier-Mirror Relay (Sacred oil brazier + 3 rotatable 45° mirrors + wax-sealed clasp)
 	var mirrors: Array[Dictionary] = []
-	for ml: Dictionary in MIRROR_LAYOUT:
+	for ml: Dictionary in ScreenWords.said(MIRROR_LAYOUT):
 		mirrors.append({
 			"id": String(ml["id"]),
 			"label": String(ml["label"]),
@@ -558,7 +559,7 @@ func _init_mechanisms() -> void:
 		})
 	_mechanisms["brazier_mirror_relay"] = {
 		"id": "brazier_mirror_relay",
-		"label": "Sacred Brazier & Bronze Mirror Relay",
+		"label": ScreenWords.w("dungeon.puzzle_engine.sacred_brazier_bronze_mirror"),
 		"brazier_lit": false,
 		"mirrors": mirrors,
 		"beam_segments": [],
@@ -581,11 +582,11 @@ func _init_mechanisms() -> void:
 
 	var visual_key: Array[String] = []
 	for sid_name: String in seq:
-		visual_key.append(String((FLAGSTONE_SPECS[sid_name] as Dictionary)["glyph"]))
+		visual_key.append(String((ScreenWords.said(FLAGSTONE_SPECS[sid_name]) as Dictionary)["glyph"]))
 
 	_mechanisms["acoustic_bell_flagstones"] = {
 		"id": "acoustic_bell_flagstones",
-		"label": "Acoustic Bell Flagstones",
+		"label": ScreenWords.w("dungeon.puzzle_engine.acoustic_bell_flagstones"),
 		"target_sequence": seq,
 		"target_visual_glyphs": visual_key,
 		"progress_index": 0,
@@ -624,7 +625,7 @@ func inspect_rune_obelisk(slot_id: int) -> Dictionary:
 	var ob: Dictionary = _mechanisms["rune_dial_obelisk"]
 	var clue := String(ob["clue_inscription"])
 	for ln: String in clue.split(". ", false):
-		_emit_audio_caption(sid, "The carved frieze", "ui_click", ln.trim_suffix(".") + ".", "info", SoundBank.BUS_SFX)
+		_emit_audio_caption(sid, ScreenWords.w("dungeon.puzzle_engine.the_carved_frieze"), "ui_click", ln.trim_suffix(".") + ".", "info", SoundBank.BUS_SFX)
 	return {
 		"ok": true,
 		"slot_id": sid,
@@ -665,7 +666,7 @@ func turn_rune_ring(slot_id: int, ring_index: int, delta_steps: int = 1) -> Dict
 			var next_v := posmod(int(rings[i]) + delta_steps * ratio, RUNE_SYMBOLS.size())
 			rings[i] = next_v
 			var sym := RUNE_SYMBOLS[next_v]
-			shifted.append("the %s to the %s" % [RING_NAMES[i], sym.to_lower()])
+			shifted.append(ScreenWords.w("dungeon.puzzle_engine.the_to_the", {"ring_names": RING_NAMES[i], "sym": sym.to_lower()}))
 
 	ob["turns_count"] = int(ob["turns_count"]) + 1
 	var aligned := _rings_match(rings, ob["target_rings"] as Array)
@@ -674,8 +675,7 @@ func turn_rune_ring(slot_id: int, ring_index: int, delta_steps: int = 1) -> Dict
 		sid,
 		String(actor["actor_name"]),
 		"spell_earth_cast",
-		"%s turns the %s ring %s%s: %s." % [String(actor["actor_name"]), RING_NAMES[ring_index], TURNS[clampi(posmod(absi(delta_steps), 6), 0, 5)] if posmod(absi(delta_steps), 6) != 0 else "full round",
-			" back" if delta_steps < 0 else "", " and ".join(shifted)],
+		ScreenWords.w("dungeon.puzzle_engine.turns_the_ring", {"actor_name": String(actor["actor_name"]), "ring_names": RING_NAMES[ring_index], "turns": ScreenWords.w(TURNS[clampi(posmod(absi(delta_steps), 6), 0, 5)]) if posmod(absi(delta_steps), 6) != 0 else ScreenWords.w("dungeon.puzzle_engine.full_round"), "delta_steps": " back" if delta_steps < 0 else "", "join": " and ".join(shifted)}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -687,9 +687,9 @@ func turn_rune_ring(slot_id: int, ring_index: int, delta_steps: int = 1) -> Dict
 		newly_solved = true
 		_emit_audio_caption(
 			sid,
-			"Rune Obelisk",
+			ScreenWords.w("dungeon.puzzle_engine.rune_obelisk"),
 			"spell_sanctity_cast",
-			"The three rings stand as the frieze has them. The first seal draws back into the stone.",
+			ScreenWords.w("dungeon.puzzle_engine.the_three_rings_stand_as_the"),
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -732,7 +732,7 @@ static func _obelisk_ring_descriptors(rings: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in mini(3, rings.size()):
 		var sym := RUNE_SYMBOLS[posmod(int(rings[i]), RUNE_SYMBOLS.size())]
-		var sp: Dictionary = RUNE_SPECS[sym]
+		var sp: Dictionary = ScreenWords.said(RUNE_SPECS[sym])
 		out.append({
 			"ring": RING_NAMES[i],
 			"symbol": sym,
@@ -767,7 +767,7 @@ func place_counterweight_crate(slot_id: int, plate_id: String, crate_kind: Strin
 	var prev_jam := bool(pc["jammed"])
 	var prev_solved := bool(pc["solved"])
 	_recompute_portcullis_state()
-	return _emit_portcullis_feedback(sid, [sid], "%s sets %s on %s." % [String(actor["actor_name"]), CRATE_WORDS.get(crate_kind, "a weight"), PLATE_WORDS.get(plate_id, "a plate")], prev_jam, prev_solved)
+	return _emit_portcullis_feedback(sid, [sid], ScreenWords.w("dungeon.puzzle_engine.sets_on", {"actor_name": String(actor["actor_name"]), "crate_words": ScreenWords.w(CRATE_WORDS.get(crate_kind, "a weight")), "plate_words": ScreenWords.w(PLATE_WORDS.get(plate_id, "a plate"))}), prev_jam, prev_solved)
 
 
 func remove_counterweight_crate(slot_id: int, plate_id: String) -> Dictionary:
@@ -788,7 +788,7 @@ func remove_counterweight_crate(slot_id: int, plate_id: String) -> Dictionary:
 	var prev_jam := bool(pc["jammed"])
 	var prev_solved := bool(pc["solved"])
 	_recompute_portcullis_state()
-	return _emit_portcullis_feedback(sid, [sid], "%s lifts %s off %s." % [String(actor["actor_name"]), CRATE_WORDS.get(String(removed["kind"]), "a weight"), PLATE_WORDS.get(plate_id, "a plate")], prev_jam, prev_solved)
+	return _emit_portcullis_feedback(sid, [sid], ScreenWords.w("dungeon.puzzle_engine.lifts_off", {"actor_name": String(actor["actor_name"]), "kind": ScreenWords.w(CRATE_WORDS.get(String(removed["kind"]), "a weight")), "plate_words": ScreenWords.w(PLATE_WORDS.get(plate_id, "a plate"))}), prev_jam, prev_solved)
 
 
 func step_on_portcullis_plate(slot_id: int, plate_id: String) -> Dictionary:
@@ -815,7 +815,7 @@ func step_on_portcullis_plate(slot_id: int, plate_id: String) -> Dictionary:
 	return _emit_portcullis_feedback(
 		sid,
 		participants if not participants.is_empty() else [sid],
-		"%s steps onto %s." % [String(actor["actor_name"]), PLATE_WORDS.get(plate_id, "a plate")],
+		ScreenWords.w("dungeon.puzzle_engine.steps_onto", {"actor_name": String(actor["actor_name"]), "plate_words": ScreenWords.w(PLATE_WORDS.get(plate_id, "a plate"))}),
 		prev_jam,
 		prev_solved
 	)
@@ -835,7 +835,7 @@ func step_off_portcullis_plate(slot_id: int) -> Dictionary:
 	return _emit_portcullis_feedback(
 		sid,
 		[sid],
-		"%s steps off %s." % [String(actor["actor_name"]), PLATE_WORDS.get(old_plate, "the plate")],
+		ScreenWords.w("dungeon.puzzle_engine.steps_off", {"actor_name": String(actor["actor_name"]), "plate_words": ScreenWords.w(PLATE_WORDS.get(old_plate, ScreenWords.w("dungeon.puzzle_engine.the_plate")))}),
 		prev_jam,
 		prev_solved
 	)
@@ -850,9 +850,9 @@ func reset_portcullis_jam(slot_id: int) -> Dictionary:
 	if int(pc["total_load_milli_kg"]) > int(pc["overload_milli_kg"]):
 		_emit_audio_caption(
 			sid,
-			"Portcullis Ratchet",
+			ScreenWords.w("dungeon.puzzle_engine.portcullis_ratchet"),
 			"door_locked",
-			"The ratchet will not come free with so much on the plates. Something must come off first.",
+			ScreenWords.w("dungeon.puzzle_engine.the_ratchet_will_not_come_free"),
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -863,9 +863,9 @@ func reset_portcullis_jam(slot_id: int) -> Dictionary:
 	_recompute_portcullis_state()
 	_emit_audio_caption(
 		sid,
-		"Portcullis Ratchet",
+		ScreenWords.w("dungeon.puzzle_engine.portcullis_ratchet"),
 		"clang_metal",
-		"The ratchet comes free, and the chain runs again.",
+		ScreenWords.w("dungeon.puzzle_engine.the_ratchet_comes_free_and_the"),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -891,7 +891,7 @@ func clear_portcullis_plates(slot_id: int) -> Dictionary:
 	pc["latched_open"] = false
 	pc["coop_synchronized"] = false
 	_recompute_portcullis_state()
-	_emit_audio_caption(sid, "Portcullis", "bars_rattle", "The plates are bare. The gate comes down to the sill.", "info", SoundBank.BUS_SFX)
+	_emit_audio_caption(sid, ScreenWords.w("dungeon.puzzle_engine.portcullis"), "bars_rattle", ScreenWords.w("dungeon.puzzle_engine.the_plates_are_bare_the_gate"), "info", SoundBank.BUS_SFX)
 	return _portcullis_result_dict(sid, true, false)
 
 
@@ -986,18 +986,18 @@ func _emit_portcullis_feedback(acting_slot: int, notify_slots: Array[int], actio
 	if is_jam and not prev_jam:
 		_emit_audio_caption_many(
 			notify_slots,
-			"Portcullis Chain",
+			ScreenWords.w("dungeon.puzzle_engine.portcullis_chain"),
 			"bars_rattle",
-			"%s It is too much: the ratchet jams with the gate a third of the way up." % action_text,
+			ScreenWords.w("dungeon.puzzle_engine.it_is_too_much_the_ratchet_jams", {"action_text": action_text}),
 			"warning",
 			SoundBank.BUS_SFX
 		)
 	elif bool(pc["latched_open"]):
 		_emit_audio_caption_many(
 			notify_slots,
-			"Portcullis Gate",
+			ScreenWords.w("dungeon.puzzle_engine.portcullis_gate"),
 			"door_open",
-			"%s The weights balance. The gate goes up and catches." % action_text,
+			ScreenWords.w("dungeon.puzzle_engine.the_weights_balance_the_gate", {"action_text": action_text}),
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1006,9 +1006,9 @@ func _emit_portcullis_feedback(acting_slot: int, notify_slots: Array[int], actio
 	else:
 		_emit_audio_caption(
 			acting_slot,
-			"Portcullis Chain",
+			ScreenWords.w("dungeon.puzzle_engine.portcullis_chain"),
 			"clang_metal",
-			"%s The chain carries %d kg; it wants %d." % [action_text, roundi(total * 0.001), roundi(int(pc["target_milli_kg"]) * 0.001)],
+			ScreenWords.w("dungeon.puzzle_engine.the_chain_carries_kg_it_wants", {"action_text": action_text, "roundi": roundi(total * 0.001), "target_milli_kg": roundi(int(pc["target_milli_kg"]) * 0.001)}),
 			"info",
 			SoundBank.BUS_SFX
 		)
@@ -1047,7 +1047,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 	actor["actions_taken"] = int(actor["actions_taken"]) + 1
 	var fl: Dictionary = _mechanisms["floodgate_sluice_cistern"]
 	var heights: Dictionary = fl["heights_mm"]
-	var vspec: Dictionary = VALVE_SPECS[valve_id]
+	var vspec: Dictionary = ScreenWords.said(VALVE_SPECS[valve_id])
 
 	var src := String(vspec["from"]) if transfer_mm > 0 else String(vspec["to"])
 	var dst := String(vspec["to"]) if transfer_mm > 0 else String(vspec["from"])
@@ -1061,7 +1061,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 			sid,
 			String(vspec["label"]),
 			"door_locked",
-			"The wheel strains and stops. No more water will go from %s to %s." % [WATER_WORDS[src], WATER_WORDS[dst]],
+			ScreenWords.w("dungeon.puzzle_engine.the_wheel_strains_and_stops_no", {"water_words": ScreenWords.w(WATER_WORDS[src]), "water_words2": ScreenWords.w(WATER_WORDS[dst])}),
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -1105,7 +1105,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 		sid,
 		String(vspec["label"]),
 		"water_stream",
-		"%d cm of water run from %s to %s." % [roundi(moved_mm * 0.1), WATER_WORDS[src], WATER_WORDS[dst]],
+		ScreenWords.w("dungeon.puzzle_engine.cm_of_water_run_from_to", {"roundi": roundi(moved_mm * 0.1), "water_words": ScreenWords.w(WATER_WORDS[src]), "water_words2": ScreenWords.w(WATER_WORDS[dst])}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1113,9 +1113,9 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 	if quench_triggered:
 		_emit_audio_caption(
 			sid,
-			"The burning grate",
+			ScreenWords.w("dungeon.puzzle_engine.the_burning_grate"),
 			"matter_quench_steam",
-			"The water reaches the burning oil. The fire goes out in a wall of white steam.",
+			ScreenWords.w("dungeon.puzzle_engine.the_water_reaches_the_burning"),
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1123,9 +1123,9 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 	if newly_solved:
 		_emit_audio_caption(
 			sid,
-			"Sluice Cistern",
+			ScreenWords.w("dungeon.puzzle_engine.sluice_cistern"),
 			"splash",
-			"The raft floats level with the ledge, over a drowned fire. The third seal lets go.",
+			ScreenWords.w("dungeon.puzzle_engine.the_raft_floats_level_with_the"),
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1161,7 +1161,7 @@ func board_timber_raft(slot_id: int) -> Dictionary:
 		sid,
 		String(actor["actor_name"]),
 		"step_water_1",
-		"%s steps onto the raft. %s" % [String(actor["actor_name"]), "The ledge is an easy step away." if bool(fl["upper_ledge_reachable"]) else "It lies too low: the ledge is out of reach."],
+		ScreenWords.w("dungeon.puzzle_engine.steps_onto_the_raft", {"actor_name": String(actor["actor_name"]), "upper_ledge_reachabl": ScreenWords.w("dungeon.puzzle_engine.the_ledge_is_an_easy_step_away") if bool(fl["upper_ledge_reachable"]) else ScreenWords.w("dungeon.puzzle_engine.it_lies_too_low_the_ledge_is")}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1194,9 +1194,9 @@ func ignite_brazier(slot_id: int) -> Dictionary:
 	var trace := _retrace_mirror_beam()
 	_emit_audio_caption(
 		sid,
-		"Sacred Brazier",
+		ScreenWords.w("dungeon.puzzle_engine.sacred_brazier"),
 		"matter_ignite",
-		"The oil in the brazier takes, and a beam of gold runs to the first mirror.",
+		ScreenWords.w("dungeon.puzzle_engine.the_oil_in_the_brazier_takes"),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1239,7 +1239,7 @@ func rotate_mirror(slot_id: int, mirror_id: String, step_delta: int = 1) -> Dict
 		sid,
 		String(target_mirror["label"]),
 		"clang_metal",
-		"The mirror turns. %s" % ("The light %s." % BEAM_WORDS.get(String(trace["hit_type"]), "is lost in the dark") if bool(bm["brazier_lit"]) else "There is no light yet for it to catch."),
+		ScreenWords.w("dungeon.puzzle_engine.the_mirror_turns", {"brazier_lit": (ScreenWords.w("dungeon.puzzle_engine.the_light", {"hit_type": ScreenWords.w(BEAM_WORDS.get(String(trace["hit_type"]), ScreenWords.w("dungeon.puzzle_engine.is_lost_in_the_dark")))}) if bool(bm["brazier_lit"]) else ScreenWords.w("dungeon.puzzle_engine.there_is_no_light_yet_for_it_to"))}),
 		"info",
 		SoundBank.BUS_SFX
 	)
@@ -1282,9 +1282,9 @@ func _check_mirror_wax_melt(slot_id: int, prev_solved: bool) -> bool:
 			bm["solved_by_slot"] = slot_id
 			_emit_audio_caption(
 				slot_id,
-				"Reliquary Clasp",
+				ScreenWords.w("dungeon.puzzle_engine.reliquary_clasp"),
 				"spell_heat_impact",
-				"The light finds the clasp, and the red wax runs. The fourth seal lets go.",
+				ScreenWords.w("dungeon.puzzle_engine.the_light_finds_the_clasp_and"),
 				"success",
 				SoundBank.BUS_SFX
 			)
@@ -1426,7 +1426,7 @@ func inspect_acoustic_frieze(slot_id: int) -> Dictionary:
 	var glyphs: Array[String] = []
 	var cue_cards: Array[Dictionary] = []
 	for st_id: String in seq:
-		var sp: Dictionary = FLAGSTONE_SPECS[st_id]
+		var sp: Dictionary = ScreenWords.said(FLAGSTONE_SPECS[st_id])
 		glyphs.append(String(sp["glyph"]))
 		cue_cards.append({
 			"stone_id": st_id,
@@ -1436,8 +1436,8 @@ func inspect_acoustic_frieze(slot_id: int) -> Dictionary:
 			"visual_cue": String(sp["visual_cue"]),
 			"accessible_tag": String(sp["accessible_tag"]),
 		})
-	var caption := "The frieze gives the order: %s." % ", then ".join(glyphs)
-	_emit_audio_caption(sid, "Bell Frieze", "ui_notice_chime", caption, "info", SoundBank.BUS_SFX)
+	var caption := ScreenWords.w("dungeon.puzzle_engine.the_frieze_gives_the_order", {"join": ", then ".join(glyphs)})
+	_emit_audio_caption(sid, ScreenWords.w("dungeon.puzzle_engine.bell_frieze"), "ui_notice_chime", caption, "info", SoundBank.BUS_SFX)
 	return {
 		"ok": true,
 		"slot_id": sid,
@@ -1457,7 +1457,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 	tick_count += 1
 	actor["actions_taken"] = int(actor["actions_taken"]) + 1
 	var ac: Dictionary = _mechanisms["acoustic_bell_flagstones"]
-	var sp: Dictionary = FLAGSTONE_SPECS[stone_id]
+	var sp: Dictionary = ScreenWords.said(FLAGSTONE_SPECS[stone_id])
 	var sfx_cue := String(sp["sfx_cue"])
 	var visual_cue := String(sp["visual_cue"])
 	var glyph := String(sp["glyph"])
@@ -1465,7 +1465,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 	ac["last_visual_cue"] = visual_cue
 
 	if bool(ac["solved"]):
-		_emit_audio_caption(sid, String(sp["label"]), sfx_cue, "%s  The stone hums softly. Its seal is open already." % glyph, "info", SoundBank.BUS_SFX)
+		_emit_audio_caption(sid, String(sp["label"]), sfx_cue, ScreenWords.w("dungeon.puzzle_engine.the_stone_hums_softly_its_seal", {"glyph": glyph}), "info", SoundBank.BUS_SFX)
 		return {
 			"ok": true,
 			"slot_id": sid,
@@ -1492,7 +1492,7 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 			sid,
 			String(sp["label"]),
 			sfx_cue,
-			"%s  The stone rings true and its mark lights: %d of %d." % [glyph, prog, seq.size()],
+			ScreenWords.w("dungeon.puzzle_engine.the_stone_rings_true_and_its", {"glyph": glyph, "prog": prog, "seq": seq.size()}),
 			"info",
 			SoundBank.BUS_SFX
 		)
@@ -1503,9 +1503,9 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 			newly_solved = true
 			_emit_audio_caption(
 				sid,
-				"Bell Choir",
+				ScreenWords.w("dungeon.puzzle_engine.bell_choir"),
 				"ui_level_unlock",
-				"All four marks are lit, and the stones ring together. The fifth seal lets go.",
+				ScreenWords.w("dungeon.puzzle_engine.all_four_marks_are_lit_and_the"),
 				"success",
 				SoundBank.BUS_SFX
 			)
@@ -1527,13 +1527,13 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 		ac["progress_index"] = 0
 		ac["lit_stones"] = []
 		ac["reset_count"] = int(ac["reset_count"]) + 1
-		var reset_visual := "%s rings out of turn; the stones fall silent and the order starts again." % glyph
+		var reset_visual := ScreenWords.w("dungeon.puzzle_engine.rings_out_of_turn_the_stones", {"glyph": glyph})
 		ac["last_visual_cue"] = reset_visual
 		_emit_audio_caption(
 			sid,
-			"The bell stones",
+			ScreenWords.w("dungeon.reliquary_bridge.the_bell_stones_2"),
 			"spell_earth_cast",
-			"%s  The wrong stone: the floor growls and every mark goes dark." % glyph,
+			ScreenWords.w("dungeon.puzzle_engine.the_wrong_stone_the_floor", {"glyph": glyph}),
 			"warning",
 			SoundBank.BUS_SFX
 		)
@@ -1566,7 +1566,7 @@ func open_emptied() -> void:
 	_vault["vault_unlocked"] = true
 	_vault["emptied"] = true
 	_vault["chronicle_record"] = {"relics": [], "total_treasure_pence": 0,
-		"chronicle_summary": "The seals are broken and the coffer is empty. What the saint kept went home with you."}
+		"chronicle_summary": ScreenWords.w("dungeon.puzzle_engine.the_seals_are_broken_and_the")}
 
 
 func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
@@ -1586,7 +1586,7 @@ func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
 
 		var total_pence := 0
 		var loot_copy: Array[Dictionary] = []
-		for item: Dictionary in VAULT_TREASURE_TABLE:
+		for item: Dictionary in ScreenWords.said(VAULT_TREASURE_TABLE):
 			loot_copy.append(item.duplicate(true))
 			total_pence += int(item["value_pence"])
 
@@ -1601,22 +1601,22 @@ func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
 			"locks_engaged": engaged.duplicate(),
 			"total_treasure_pence": total_pence,
 			"relics": loot_copy,
-			"chronicle_summary": "All five ancient seals of the %s yielded; the iron-bound sanctum opened to reveal relics worth %s." % [vault_name, VoiceWords.money(total_pence)],
+			"chronicle_summary": ScreenWords.w("dungeon.puzzle_engine.all_five_ancient_seals_of_the", {"vault_name": vault_name, "money": VoiceWords.money(total_pence)}),
 		}
 
 		_emit_audio_caption(
 			acting_slot,
-			"Master Vault",
+			ScreenWords.w("dungeon.puzzle_engine.master_vault"),
 			"door_open",
-			"The last seal lets go. The iron door of the %s grinds open." % vault_name,
+			ScreenWords.w("dungeon.puzzle_engine.the_last_seal_lets_go_the_iron", {"vault_name": vault_name}),
 			"success",
 			SoundBank.BUS_SFX
 		)
 		_emit_audio_caption(
 			acting_slot,
-			"The coffer",
+			ScreenWords.w("dungeon.puzzle_engine.the_coffer"),
 			"ui_coin_clink",
-			"What the saint kept lies open: %d things, worth %s together." % [loot_copy.size(), VoiceWords.money(total_pence)],
+			ScreenWords.w("dungeon.puzzle_engine.what_the_saint_kept_lies_open", {"loot_copy": loot_copy.size(), "money": VoiceWords.money(total_pence)}),
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1822,7 +1822,7 @@ func import_state_dict_checked(d: Dictionary) -> Dictionary:
 
 	sim_seed = int(root_d.get("sim_seed", 7731773177317731))
 	chamber_id = int(root_d.get("chamber_id", CHAMBER_ID_TAG))
-	vault_name = String(root_d.get("vault_name", "Sunken Reliquary of Saint Aldric"))
+	vault_name = String(root_d.get("vault_name", ScreenWords.w("dungeon.reliquary_bridge.sunken_reliquary_of_saint")))
 	tick_count = int(root_d.get("tick_count", 0))
 	event_seq = int(root_d.get("event_seq", 0))
 	_next_chronicle_seq = int(root_d.get("next_chronicle_seq", 1))

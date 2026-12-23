@@ -13,6 +13,7 @@ extends Control
 ## Keyboard and pad: every control is a focusable Button; the tabs cycle with the page buttons in the footer.
 ## Emits back_requested (Back on the first page) and begin_requested(creator) with the finalized chunk.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
@@ -24,12 +25,12 @@ signal begin_requested(creator: Dictionary)
 signal changed
 
 const PAGES: Array[String] = ["look", "lifepath", "discipline", "summary"]
-const PAGE_TITLES := {"look": "Appearance", "lifepath": "Lifepath", "discipline": "Discipline", "summary": "Summary"}
+const PAGE_TITLES := {"look": "creator.creator.appearance", "lifepath": "creator.creator.lifepath", "discipline": "creator.creator.discipline", "summary": "creator.creator.summary"}
 const WINDOW_MAX := Vector2(1540, 840)
 const LEFT_W := 640.0
 const STAGE_NUMERALS := ["I", "II", "III", "IV", "V"]
 ## A voxel postcard per lifepath option (M6WatchMode.render_voxel_postcard: biome, colour, tag, tier, fire).
-const OPTION_ART := {
+const OPTION_ART := {  # l10n: ok (names of the art, never shown)
 	"raised.farmstead": ["temperate plain", "#9a8a3a", "GROWTH", 1, false],
 	"raised.market_town": ["river lake", "#b0803a", "CHARTER", 3, false],
 	"raised.march_fort": ["pine upland", "#8a3a2e", "WAR", 2, false],
@@ -51,19 +52,19 @@ const OPTION_ART := {
 ## Player words for skill ids (the summary reads as a page of a book, not a key list); the weapon families as the
 ## character screen names them, the magic skills by school as the discipline cards do.
 const SKILL_WORDS := {
-	"blade": "Blade", "short": "Short blades", "heavy": "Heavy weapons", "polearm": "Polearm", "ranged": "Ranged",
-	"unarmed": "Unarmed", "skill.magic.heat": "Heat magic", "skill.magic.cold": "Cold magic",
-	"skill.magic.charge": "Storm magic", "skill.magic.water": "Water magic", "skill.magic.earth": "Earth magic",
-	"skill.magic.sanctity": "Sanctity", "athletics": "Athletics", "stealth": "Stealth", "speech": "Speech",
-	"trade": "Trade", "craft": "Craft", "lore": "Lore", "riding": "Riding",
+	"blade": "creator.creator.blade", "short": "creator.creator.short_blades", "heavy": "creator.creator.heavy_weapons", "polearm": "creator.creator.polearm", "ranged": "creator.creator.ranged",
+	"unarmed": "creator.creator.unarmed", "skill.magic.heat": "creator.creator.heat_magic", "skill.magic.cold": "creator.creator.cold_magic",
+	"skill.magic.charge": "creator.creator.storm_magic", "skill.magic.water": "creator.creator.water_magic", "skill.magic.earth": "creator.creator.earth_magic",
+	"skill.magic.sanctity": "creator.creator.sanctity", "athletics": "creator.creator.athletics", "stealth": "creator.creator.stealth", "speech": "creator.creator.speech",
+	"trade": "creator.creator.trade", "craft": "creator.creator.craft", "lore": "creator.creator.lore", "riding": "creator.creator.riding",
 }
 ## Player words for the weapons a discipline puts in the pack.
 const WEAPON_WORDS := {
-	"arming_sword": "an arming sword", "recurve_bow": "a recurve bow", "spell_staff": "a spell staff",
-	"rondel_dagger": "a rondel dagger", "great_dane_axe": "a Dane axe", "heater_shield": "a heater shield",
+	"arming_sword": "creator.creator.an_arming_sword", "recurve_bow": "creator.creator.a_recurve_bow", "spell_staff": "creator.creator.a_spell_staff",
+	"rondel_dagger": "creator.creator.a_rondel_dagger", "great_dane_axe": "creator.creator.a_dane_axe", "heater_shield": "creator.creator.a_heater_shield",
 }
-const FALLBACK_NAMES: Array[String] = ["Wynn Ashby", "Maud Fenwick", "Hale Corrow", "Tamsin Reed", "Isolde Vane",
-	"Elsabet Marr", "Brannock Hythe", "Ysolde Penn"]
+const FALLBACK_NAMES: Array[String] = ["creator.creator.wynn_ashby", "creator.creator.maud_fenwick", "creator.creator.hale_corrow", "creator.creator.tamsin_reed", "creator.creator.isolde_vane",
+	"creator.creator.elsabet_marr", "creator.creator.brannock_hythe", "creator.creator.ysolde_penn"]
 
 var creator: Dictionary = {}
 var page := "look"
@@ -109,7 +110,7 @@ func open(seed_val: int, names: Array = [], keep: Dictionary = {}) -> void:
 	else:
 		creator = CreatorRules.default_creator()
 		creator.appearance = young_adult(HeroLook.random_appearance(seed_val), seed_val)
-		creator.name = name_suggestions[0] if not name_suggestions.is_empty() else FALLBACK_NAMES[absi(seed_val) % FALLBACK_NAMES.size()]
+		creator.name = name_suggestions[0] if not name_suggestions.is_empty() else ScreenWords.said(FALLBACK_NAMES[absi(seed_val) % FALLBACK_NAMES.size()])
 		creator = CreatorRules.finalize(creator)
 	page = "look"
 	stage_idx = 0
@@ -146,11 +147,11 @@ func _build() -> void:
 	window.configure({"realm_material": "menu_gilt", "max_size": WINDOW_MAX, "dock": UiWindowT.DOCK_CENTER,
 		"scrim_alpha": 0.5, "text_scale": text_scale, "show_close": false})
 	add_child(window)
-	window.set_title("Who You Are", "Step 3 of 3 · Appearance")
+	window.set_title(ScreenWords.w("creator.creator.who_you_are"), ScreenWords.w("creator.creator.step_3_of_3_appearance"))
 	window.panel.name = "CharacterCreatorPanel"
 	var tabs: Array = []
 	for p: String in PAGES:
-		tabs.append({"id": p, "text": PAGE_TITLES[p]})
+		tabs.append({"id": p, "text": ScreenWords.w(PAGE_TITLES[p])})
 	window.set_tabs(tabs, page)
 	window.tab_selected.connect(func(id: String) -> void:
 		if id != page:
@@ -212,7 +213,7 @@ func _build() -> void:
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview.custom_minimum_size = Vector2(280, 180)   # it fills the column; the minimum gives way on a short canvas (CONTROLS_WORDS.md)
-	preview.tooltip_text = "Drag to turn. Scroll to look closer."
+	preview.tooltip_text = ScreenWords.w("creator.creator.drag_to_turn_scroll_to_look")
 	frame.add_child(preview)
 	# A flow, not a box: at the largest text size the four buttons wrap under the figure instead of pushing the
 	# window past the screen (CONTROLS_WORDS.md).
@@ -222,14 +223,14 @@ func _build() -> void:
 	turn_row.add_theme_constant_override(&"h_separation", 10)
 	turn_row.add_theme_constant_override(&"v_separation", 6)
 	right.add_child(turn_row)
-	turn_row.add_child(_button("TurnLeftButton", "‹ Turn", "Turn the figure to its right.", func() -> void: preview.turn(HeroPreview.TURN_STEP)))
-	turn_row.add_child(_button("FaceButton", "Face", "Look at the face.", func() -> void: preview.set_framing(&"face")))
-	turn_row.add_child(_button("FullButton", "Full figure", "Step back to see all of them.", func() -> void: preview.set_framing(&"body")))
-	turn_row.add_child(_button("TurnRightButton", "Turn ›", "Turn the figure to its left.", func() -> void: preview.turn(-HeroPreview.TURN_STEP)))
+	turn_row.add_child(_button("TurnLeftButton", ScreenWords.w("creator.creator.turn"), ScreenWords.w("creator.creator.turn_the_figure_to_its_right"), func() -> void: preview.turn(HeroPreview.TURN_STEP)))
+	turn_row.add_child(_button("FaceButton", ScreenWords.w("creator.creator.face"), ScreenWords.w("creator.creator.look_at_the_face"), func() -> void: preview.set_framing(&"face")))
+	turn_row.add_child(_button("FullButton", ScreenWords.w("creator.creator.full_figure"), ScreenWords.w("creator.creator.step_back_to_see_all_of_them"), func() -> void: preview.set_framing(&"body")))
+	turn_row.add_child(_button("TurnRightButton", ScreenWords.w("creator.creator.turn_2"), ScreenWords.w("creator.creator.turn_the_figure_to_its_left"), func() -> void: preview.turn(-HeroPreview.TURN_STEP)))
 	# Footer.
 	var foot := window.footer_row
 	foot.visible = true
-	_back_btn = _button("CreatorBackButton", "Back", "", func() -> void: _go(-1))
+	_back_btn = _button("CreatorBackButton", ScreenWords.w("creator.creator.back"), "", func() -> void: _go(-1))
 	foot.add_child(_back_btn)
 	_status = Label.new()
 	_status.name = "CreatorStatusLabel"
@@ -239,11 +240,11 @@ func _build() -> void:
 	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_status.custom_minimum_size = Vector2(240, 0)   # a few lines at most, not one word a line
 	foot.add_child(_status)
-	_random_btn = _button("CreatorRandomiseButton", "Randomise", "A new face and figure (keeps your path).", func() -> void:
+	_random_btn = _button("CreatorRandomiseButton", ScreenWords.w("creator.creator.randomise"), ScreenWords.w("creator.creator.a_new_face_and_figure_keeps"), func() -> void:
 		_rand_counter += 1
 		randomise_appearance(int(creator.appearance.get("seed", 0)) * 31 + _rand_counter * 7919 + 17))
 	foot.add_child(_random_btn)
-	_next_btn = _button("CreatorNextButton", "Next", "", func() -> void: _go(1))
+	_next_btn = _button("CreatorNextButton", ScreenWords.w("creator.creator.next"), "", func() -> void: _go(1))
 	foot.add_child(_next_btn)
 	_voice_player = AudioStreamPlayer.new()
 	_voice_player.name = "VoicePreview"
@@ -293,7 +294,7 @@ func _more_hint() -> Control:
 	fade.anchor_bottom = 1.0
 	fade.offset_top = -64.0
 	fade.offset_right = -14.0
-	var l := _label("More below  ▾", &"SubtitleLabel", false, 15)
+	var l := _label(ScreenWords.w("creator.creator.more_below"), &"SubtitleLabel", false, 15)
 	l.name = "MoreBelowLabel"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -387,7 +388,7 @@ func begin() -> void:
 	var c := result()
 	var errs := CreatorRules.validate(c)
 	if not errs.is_empty():
-		_status.text = "Not yet: %s" % errs[0]
+		_status.text = ScreenWords.w("creator.creator.not_yet", {"errs": errs[0]})
 		if errs[0].begins_with("name"):
 			set_page("summary")
 		return
@@ -397,15 +398,15 @@ func begin() -> void:
 
 func _sync_chrome() -> void:
 	var i := PAGES.find(page)
-	var sub := "%s" % PAGE_TITLES[page]
+	var sub := "%s" % ScreenWords.w(PAGE_TITLES[page])
 	if page == "lifepath":
 		var st := CreatorRules.stage(CreatorRules.stage_ids()[stage_idx])
-		sub = "Lifepath %s of %d · %s" % [STAGE_NUMERALS[stage_idx], CreatorRules.stage_ids().size(), String(st.get("prompt", ""))]
-	window.set_title("Who You Are", "Step 3 of 3 · %s" % sub)
-	_back_btn.text = "Back"
+		sub = ScreenWords.w("creator.creator.lifepath_of", {"stage_numerals": STAGE_NUMERALS[stage_idx], "stage_ids": int(CreatorRules.stage_ids().size()), "prompt": String(st.get("prompt", ""))})
+	window.set_title(ScreenWords.w("creator.creator.who_you_are"), ScreenWords.w("creator.creator.step_3_of_3", {"sub": sub}))
+	_back_btn.text = ScreenWords.w("creator.creator.back")
 	_random_btn.visible = page == "look"
 	var last := i == PAGES.size() - 1
-	_next_btn.text = "Begin Journey" if last else ("Next stage" if page == "lifepath" and stage_idx < CreatorRules.stage_ids().size() - 1 else "Next: %s" % PAGE_TITLES[PAGES[mini(i + 1, PAGES.size() - 1)]])
+	_next_btn.text = ScreenWords.w("creator.creator.begin_journey") if last else (ScreenWords.w("creator.creator.next_stage") if page == "lifepath" and stage_idx < CreatorRules.stage_ids().size() - 1 else ScreenWords.w("creator.creator.next_2", {"page_titles": ScreenWords.w(PAGE_TITLES[PAGES[mini(i + 1, PAGES.size() - 1)]])}))
 	_next_btn.theme_type_variation = &"PrimaryButton" if last else &""
 	var der: Dictionary = CreatorRules.resolve(creator)
 	var disc := CreatorRules.discipline(String(creator.get("discipline", "")))
@@ -415,7 +416,7 @@ func _sync_chrome() -> void:
 ## A purse in the game's one money word (VoiceWords.money): "12 coppers", "1 copper"; nothing is "an empty purse".
 static func coin_words(cp: int) -> String:
 	if cp == 0:
-		return "an empty purse"
+		return ScreenWords.w("creator.creator.an_empty_purse")
 	return VoiceWords.money(cp)
 
 
@@ -446,7 +447,7 @@ static func effects_line(o: Dictionary) -> String:
 
 
 static func skill_word(id: String) -> String:
-	return String(SKILL_WORDS.get(id, id.replace("skill.magic.", "").replace("_", " ").capitalize()))
+	return ScreenWords.w(SKILL_WORDS.get(id, id.replace("skill.magic.", "").replace("_", " ").capitalize()))
 
 
 ## Lane b-pad: keyboard / gamepad reach. Focus lands on the page's first choice (never the name field); LB / RB
@@ -552,7 +553,7 @@ func apply_pregen(id: String) -> void:
 func _build_look() -> void:
 	var pregens := CreatorRules.pregens()
 	if not pregens.is_empty():
-		_left.add_child(_label("Ready-made characters", &"SectionLabel"))
+		_left.add_child(_label(ScreenWords.w("creator.creator.ready_made_characters"), &"SectionLabel"))
 		var gr := GridContainer.new()
 		gr.name = "PregenRow"
 		gr.columns = 2
@@ -565,8 +566,8 @@ func _build_look() -> void:
 			gr.add_child(CardButton.build("Pregen_%s" % gid, String(p.get("name", "")), [String(p.get("pitch", ""))], {
 				"subtitle": String(p.get("title", "")), "text_scale": text_scale,
 				"on_press": func() -> void: apply_pregen(gid)}))
-		_left.add_child(_label("Or make your own", &"SubtitleLabel"))
-	_left.add_child(_label("Begin from a face", &"SectionLabel"))
+		_left.add_child(_label(ScreenWords.w("creator.creator.or_make_your_own"), &"SubtitleLabel"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.begin_from_a_face"), &"SectionLabel"))
 	var pr := HFlowContainer.new()
 	pr.name = "PresetRow"
 	pr.add_theme_constant_override(&"h_separation", 8)
@@ -575,39 +576,39 @@ func _build_look() -> void:
 	for p: Dictionary in HeroLook.presets():
 		var pid: String = p.id
 		pr.add_child(_button("Preset_%s" % pid, String(p.label), HeroLook.describe(p.appearance), func() -> void: apply_preset(pid)))
-	_left.add_child(_label("Figure", &"SectionLabel"))
-	_left.add_child(_selector("Body", "body", "body"))
-	_left.add_child(_selector("Build", "build", "build"))
-	_left.add_child(_selector("Height", "height", "height"))
-	_left.add_child(_swatches("Skin", "skin", "skin", "ramp", 1))
-	_left.add_child(_label("Face", &"SectionLabel"))
-	_left.add_child(_selector("Eyes", "eyes", "face.eyes"))
-	_left.add_child(_swatches("Eye colour", "eye_colour", "face.eye_colour", "iris", -1))
-	_left.add_child(_selector("Brows", "brows", "face.brows"))
-	_left.add_child(_selector("Nose", "nose", "face.nose"))
-	_left.add_child(_selector("Mouth", "mouth", "face.mouth"))
-	_left.add_child(_label("Hair", &"SectionLabel"))
-	_left.add_child(_selector("Hair", "hair_style", "hair.style"))
-	_left.add_child(_swatches("Hair colour", "hair_colour", "hair.colour", "ramp", 0))
-	_left.add_child(_selector("Beard", "beard_style", "beard.style"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.figure"), &"SectionLabel"))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.body"), "body", "body"))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.build"), "build", "build"))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.height"), "height", "height"))
+	_left.add_child(_swatches(ScreenWords.w("creator.creator.skin"), "skin", "skin", "ramp", 1))
+	_left.add_child(_label(ScreenWords.w("creator.creator.face"), &"SectionLabel"))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.eyes"), "eyes", "face.eyes"))
+	_left.add_child(_swatches(ScreenWords.w("creator.creator.eye_colour"), "eye_colour", "face.eye_colour", "iris", -1))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.brows"), "brows", "face.brows"))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.nose"), "nose", "face.nose"))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.mouth"), "mouth", "face.mouth"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.hair"), &"SectionLabel"))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.hair"), "hair_style", "hair.style"))
+	_left.add_child(_swatches(ScreenWords.w("creator.creator.hair_colour"), "hair_colour", "hair.colour", "ramp", 0))
+	_left.add_child(_selector(ScreenWords.w("creator.creator.beard"), "beard_style", "beard.style"))
 	if String(_look_value("beard.style")) != "none":
-		_left.add_child(_swatches("Beard colour", "hair_colour", "beard.colour", "ramp", 0, true))
-	_left.add_child(_label("Marks of the road", &"SectionLabel"))
+		_left.add_child(_swatches(ScreenWords.w("creator.creator.beard_colour"), "hair_colour", "beard.colour", "ramp", 0, true))
+	_left.add_child(_label(ScreenWords.w("creator.creator.marks_of_the_road"), &"SectionLabel"))
 	_left.add_child(_marks_row())
-	_left.add_child(_label("Voice", &"SectionLabel"))
-	var vrow := _selector("Voice", "voice", "voice.id")
+	_left.add_child(_label(ScreenWords.w("creator.creator.voice"), &"SectionLabel"))
+	var vrow := _selector(ScreenWords.w("creator.creator.voice"), "voice", "voice.id")
 	_left.add_child(vrow)
 	var prow := HBoxContainer.new()
 	prow.name = "Row_voice_pitch"
 	prow.add_theme_constant_override(&"separation", 8)
-	var pl := _label("Pitch", &"", false, 17)
+	var pl := _label(ScreenWords.w("creator.creator.pitch"), &"", false, 17)
 	pl.custom_minimum_size = Vector2(150, 0)
 	prow.add_child(pl)
 	var pitch := int(_look_value("voice.pitch"))
-	prow.add_child(_stepper("voice_pitch", ["Lowest", "Low", "Middle", "High", "Highest"][pitch + 2], "Lower", "Higher",
+	prow.add_child(_stepper("voice_pitch", [ScreenWords.w("creator.creator.lowest"), ScreenWords.w("creator.creator.low"), ScreenWords.w("creator.creator.middle"), ScreenWords.w("creator.creator.high"), ScreenWords.w("creator.creator.highest")][pitch + 2], ScreenWords.w("creator.creator.lower"), ScreenWords.w("creator.creator.higher"),
 		func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) - 1, -2, 2)),
 		func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) + 1, -2, 2))))
-	prow.add_child(_button("HearVoiceButton", "Hear it", "A few words in this voice.", func() -> void: play_voice()))
+	prow.add_child(_button("HearVoiceButton", ScreenWords.w("creator.creator.hear_it"), ScreenWords.w("creator.creator.a_few_words_in_this_voice"), func() -> void: play_voice()))
 	_left.add_child(prow)
 
 
@@ -623,7 +624,7 @@ func _selector(title: String, table: String, path: String) -> HBoxContainer:
 	var ids := HeroLook.ids(table)
 	var cur := String(_look_value(path))
 	var idx := maxi(ids.find(cur), 0)
-	row.add_child(_stepper(path.replace(".", "_"), HeroLook.label(table, cur), "Previous %s" % title.to_lower(), "Next %s" % title.to_lower(),
+	row.add_child(_stepper(path.replace(".", "_"), HeroLook.label(table, cur), ScreenWords.w("creator.creator.previous", {"title": title.to_lower()}), ScreenWords.w("creator.creator.next_3", {"title": title.to_lower()}),
 		func() -> void: set_look(path, ids[posmod(idx - 1, ids.size())]),
 		func() -> void: set_look(path, ids[posmod(idx + 1, ids.size())])))
 	return row
@@ -672,14 +673,14 @@ func _swatches(title: String, table: String, path: String, key: String, shade: i
 	var l := _label(title, &"", false, 17)
 	l.custom_minimum_size = Vector2(150, 0)
 	head.add_child(l)
-	head.add_child(_label(HeroLook.label(table, cur) if cur != "" else "As the hair", &"SubtitleLabel"))
+	head.add_child(_label(HeroLook.label(table, cur) if cur != "" else ScreenWords.w("creator.creator.as_the_hair"), &"SubtitleLabel"))
 	box.add_child(head)
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override(&"h_separation", 6)
 	flow.add_theme_constant_override(&"v_separation", 6)
 	box.add_child(flow)
 	if with_same:
-		var same := _swatch_button("Swatch_%s_same" % path.replace(".", "_"), Color("#3a3028"), cur == "", "As the hair")
+		var same := _swatch_button("Swatch_%s_same" % path.replace(".", "_"), Color("#3a3028"), cur == "", ScreenWords.w("creator.creator.as_the_hair"))
 		same.text = "="
 		same.pressed.connect(func() -> void: set_look(path, ""))
 		flow.add_child(same)
@@ -720,13 +721,13 @@ func _marks_row() -> Control:
 	flow.add_theme_constant_override(&"h_separation", 8)
 	flow.add_theme_constant_override(&"v_separation", 8)
 	var cur: Array = (creator.appearance as Dictionary).get("marks", [])
-	var none := _button("Mark_none", "None", "A clean face.", func() -> void: set_look("marks", []))
+	var none := _button("Mark_none", ScreenWords.w("creator.creator.none"), ScreenWords.w("creator.creator.a_clean_face"), func() -> void: set_look("marks", []))
 	none.toggle_mode = true
 	none.set_pressed_no_signal(cur.is_empty())
 	flow.add_child(none)
 	for id: String in HeroLook.ids("marks"):
 		var mid := id
-		var b := _button("Mark_%s" % id, HeroLook.label("marks", id), "Up to two.", func() -> void: toggle_mark(mid))
+		var b := _button("Mark_%s" % id, HeroLook.label("marks", id), ScreenWords.w("creator.creator.up_to_two"), func() -> void: toggle_mark(mid))
 		b.toggle_mode = true
 		b.set_pressed_no_signal(id in cur)
 		flow.add_child(b)
@@ -798,7 +799,7 @@ func _build_lifepath() -> void:
 		h.add_theme_constant_override(&"separation", 12)
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(h)
-		var art: Array = OPTION_ART.get(oid, ["temperate plain", "#c9a24a", "PEACE", 2, false])
+		var art: Array = OPTION_ART.get(oid, ["temperate plain", "#c9a24a", "PEACE", 2, false])  # l10n: ok (names of the art, never shown)
 		var img := M6WatchMode.render_voxel_postcard(String(art[0]), Color.html(String(art[1])), String(art[2]), int(art[3]), bool(art[4]), "creator_%s" % oid)
 		var pic := TextureRect.new()
 		pic.name = "Picture"
@@ -849,8 +850,8 @@ func choose_discipline(id: String) -> void:
 
 
 func _build_discipline() -> void:
-	_left.add_child(_label("How do you fight?", &"HeadingLabel"))
-	_left.add_child(_label("Your discipline sets what you carry and know at the start, how you dress, and how the people who teach you in your first days will teach you. Anything can be learned later.", &"", true, 16))
+	_left.add_child(_label(ScreenWords.w("creator.creator.how_do_you_fight"), &"HeadingLabel"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.your_discipline_sets_what_you"), &"", true, 16))
 	var cur := String(creator.get("discipline", ""))
 	for d_v: Variant in CreatorRules.disciplines():
 		var d: Dictionary = d_v
@@ -875,7 +876,7 @@ func _build_discipline() -> void:
 			var txt := _label(String(d.get("text", "")), &"", true, 16)
 			txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(txt)
-			var gh := _label("What this gives you", &"SectionLabel")
+			var gh := _label(ScreenWords.w("creator.creator.what_this_gives_you"), &"SectionLabel")
 			gh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(gh)
 			for line: Variant in d.get("gives", []):
@@ -911,7 +912,7 @@ func set_character_name(n: String) -> void:
 
 func suggest_name() -> void:
 	var pool: Array[String] = name_suggestions.duplicate()
-	for n: String in FALLBACK_NAMES:
+	for n: String in ScreenWords.said(FALLBACK_NAMES):
 		if not n in pool:
 			pool.append(n)
 	_name_idx = (_name_idx + 1) % pool.size()
@@ -925,21 +926,21 @@ func _build_summary() -> void:
 	nrow.name = "NameRow"
 	nrow.add_theme_constant_override(&"separation", 10)
 	_left.add_child(nrow)
-	var nl := _label("Name", &"SectionLabel")
+	var nl := _label(ScreenWords.w("creator.creator.name"), &"SectionLabel")
 	nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nrow.add_child(nl)
 	_name_edit = LineEdit.new()
 	_name_edit.name = "NameEdit"
 	_name_edit.max_length = CreatorRules.NAME_MAX
 	_name_edit.text = String(creator.get("name", ""))
-	_name_edit.placeholder_text = "What do they call you?"
+	_name_edit.placeholder_text = ScreenWords.w("creator.creator.what_do_they_call_you")
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.custom_minimum_size = Vector2(260, 42)
 	_name_edit.text_changed.connect(func(t: String) -> void:
 		creator.name = t.strip_edges().left(CreatorRules.NAME_MAX)
 		_sync_chrome())
 	nrow.add_child(_name_edit)
-	nrow.add_child(_button("SuggestNameButton", "Suggest", "Another name from these parts.", func() -> void: suggest_name()))
+	nrow.add_child(_button("SuggestNameButton", ScreenWords.w("creator.creator.suggest"), ScreenWords.w("creator.creator.another_name_from_these_parts"), func() -> void: suggest_name()))
 	_left.add_child(_label(HeroLook.describe(creator.appearance), &"", true, 17))
 	var lp: Dictionary = creator.get("lifepath", {})
 	var path_lines: Array[String] = []
@@ -947,11 +948,11 @@ func _build_summary() -> void:
 		var o := CreatorRules.option(String(lp.get(CreatorRules.stage_ids()[i], "")))
 		if not o.is_empty():
 			path_lines.append("%s.  %s" % [STAGE_NUMERALS[i], String(o.get("title", ""))])
-	_left.add_child(_label("Your road here", &"SectionLabel"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.your_road_here"), &"SectionLabel"))
 	for l: String in path_lines:
 		_left.add_child(_label(l, &"", true, 16))
 	var disc := CreatorRules.discipline(String(creator.get("discipline", "")))
-	_left.add_child(_label("Discipline: %s" % String(disc.get("title", "")), &"SectionLabel"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.discipline_2", {"title": String(disc.get("title", ""))}), &"SectionLabel"))
 	# Attributes as five short bars with their numbers (colour is never the only signal).
 	var grid := GridContainer.new()
 	grid.name = "AttributeGrid"
@@ -979,7 +980,7 @@ func _build_summary() -> void:
 	keys.sort_custom(func(x: Variant, y: Variant) -> bool: return int(sk[x]) > int(sk[y]))
 	for k: Variant in keys:
 		sk_parts.append("%s %d" % [skill_word(String(k)), int(sk[k])])
-	_left.add_child(_label("Skills", &"SectionLabel"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.skills"), &"SectionLabel"))
 	_left.add_child(_label(", ".join(sk_parts), &"", true, 16))
 	var kit_names: Array[String] = []
 	for k: Variant in der.get("kit", []):
@@ -989,19 +990,19 @@ func _build_summary() -> void:
 	var d_rows: Array = disc.get("loadout", [])
 	for r: Variant in d_rows:
 		var ra: Array = r
-		var w := String(WEAPON_WORDS.get(String(ra[0]), "a " + String(ra[0]).replace("_", " ")))
+		var w := ScreenWords.w(WEAPON_WORDS.get(String(ra[0]), "a " + String(ra[0]).replace("_", " ")))
 		if ra.size() > 2 and String(ra[2]) != "":
-			w += " and " + String(WEAPON_WORDS.get(String(ra[2]), "a " + String(ra[2]).replace("_", " ")))
+			w += " and " + ScreenWords.w(WEAPON_WORDS.get(String(ra[2]), "a " + String(ra[2]).replace("_", " ")))
 		lo_names.append(w)
-	_left.add_child(_label("You carry", &"SectionLabel"))
+	_left.add_child(_label(ScreenWords.w("creator.creator.you_carry"), &"SectionLabel"))
 	var carry := ", ".join(lo_names)
 	if not kit_names.is_empty():
 		carry += "; " + ", ".join(kit_names)
 	_left.add_child(_label("%s; and %s." % [carry.left(1).to_upper() + carry.substr(1), coin_words(int(der.get("coin_cp", 0)))], &"", true, 16))
 	var spells: Array = der.get("spells", [])
 	if not spells.is_empty():
-		_left.add_child(_label("You know %s." % " and ".join(PackedStringArray(spells)), &"", true, 16))
+		_left.add_child(_label(ScreenWords.w("creator.creator.you_know", {"join": " and ".join(PackedStringArray(spells))}), &"", true, 16))
 	var drive := CreatorRules.option(String(lp.get("drive", "")))
 	if not drive.is_empty():
-		_left.add_child(_label("Why you came", &"SectionLabel"))
+		_left.add_child(_label(ScreenWords.w("creator.creator.why_you_came"), &"SectionLabel"))
 		_left.add_child(_label(String(drive.get("text", drive.get("title", ""))), &"", true, 16))

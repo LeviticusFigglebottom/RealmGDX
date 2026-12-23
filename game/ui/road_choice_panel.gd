@@ -15,6 +15,7 @@ extends Control
 
 signal chosen(id: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const KeyCap := preload("res://ui/kit/ui_keycap.gd")
@@ -159,9 +160,9 @@ func _build() -> void:
 	foot.add_theme_constant_override(&"v_separation", 6)
 	col.add_child(foot)
 	var pad: bool = KeyCap.pad_connected()
-	var parts: Array = [[&"ui_accept", "Choose the lit one"], [&"menu_back", "Decide later, from your journal"]]
+	var parts: Array = [[&"ui_accept", ScreenWords.w("road_choice.choose_the_lit_one")], [&"menu_back", ScreenWords.w("road_choice.decide_later_from_your_journal")]]
 	if _ids.size() == 1:
-		parts = [[&"ui_accept", "Begin"]]
+		parts = [[&"ui_accept", ScreenWords.w("road_choice.begin")]]
 	for part: Array in parts:
 		var caps: PackedStringArray = KeyCap.action_caps(part[0], pad)
 		if caps.is_empty():

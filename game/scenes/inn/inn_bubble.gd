@@ -24,6 +24,7 @@ extends Node3D
 ##   actor.handlers[cast] -> MagicSystem.execute; actor.handlers[use] -> doors and props
 ##   MatterActors.damage_sink -> RigActor vitals (down / defeat through the actor's own rules)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Seed := preload("res://people/inn_seed.gd")
 const InnCaptionsT := preload("res://scenes/inn/inn_captions.gd")
 const E := preload("res://people/people_enums.gd")
@@ -185,8 +186,8 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 		caption.emit("%s." % String(e.kind).capitalize(), "event")
 	watch = MatterWatch.new(region, mdeeds)
 	watch.route_opened.connect(func(n: StringName, o: Dictionary) -> void:
-		caption.emit("The way through %s is open (burned through by %s)." % [_opening_name(n), store.display_name(int(o.get("agent", 0))) if int(o.get("agent", 0)) != 0 else "nobody"], "world"))
-	watch.fire_started.connect(func(_f: Dictionary) -> void: caption.emit("Fire!", "world"))
+		caption.emit(ScreenWords.w("inn.bubble.the_way_through_is_open_burned", {"opening_name": _opening_name(n), "agent": store.display_name(int(o.get("agent", 0))) if int(o.get("agent", 0)) != 0 else "nobody"}), "world"))
+	watch.fire_started.connect(func(_f: Dictionary) -> void: caption.emit(ScreenWords.w("inn.bubble.fire"), "world"))
 	fire = FireResponse.new(region, watch, mactors, mdeeds)
 	fire.drive_bodies = false
 	fire.alarm_raised.connect(func(id: int, _f: Dictionary) -> void:
@@ -215,7 +216,7 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 	magic.cast_refused.connect(func(id: int, spell: String, why: String) -> void:
 		refusals.append([id, spell, why])
 		if store.is_player(id):
-			caption.emit("The %s fizzles: %s." % [spell.replace("_", " "), why], "refusal"))
+			caption.emit(ScreenWords.w("inn.bubble.the_fizzles", {"spell": spell.replace("_", " "), "why": why}), "refusal"))
 
 
 ## Spawns every inn regular as a RigActor (hidden when the schedule says they are away).
@@ -811,7 +812,7 @@ func _people_tick(delta: float) -> void:
 			var b := mactors.body(a.actor_id)
 			if not b.is_empty():
 				b.dead = false
-			caption.emit("You come to, aching.", "world")
+			caption.emit(ScreenWords.w("inn.bubble.you_come_to_aching"), "world")
 
 
 func advance_minutes(n: int) -> void:
@@ -861,7 +862,7 @@ func refresh_schedule(instant: bool) -> void:
 				n.place_at_seat(pos, yaw, act, standing)
 			else:
 				n.arrive(door_at, pos, yaw, act, standing)
-				caption.emit("%s comes in." % store.first_name(id), "world")
+				caption.emit(ScreenWords.w("inn.bubble.comes_in", {"store": store.first_name(id)}), "world")
 			_bind_actor(n)
 		elif n.mode in [&"seat", &"stand"]:
 			if n.seat_action != act:
@@ -900,7 +901,7 @@ func _sim_command(cmd: GameCommand) -> void:
 			if granted:
 				rest_until_evening()
 			else:
-				caption.emit("%s is ready to rest; waiting for the others." % store.first_name(cmd.actor_id), "world")
+				caption.emit(ScreenWords.w("inn.bubble.is_ready_to_rest_waiting_for", {"store": store.first_name(cmd.actor_id)}), "world")
 		_:
 			store.submit(cmd.actor_id, cmd.op, cmd.args, cmd.client_seq)
 
@@ -920,11 +921,11 @@ func _use(a: RigActor, cmd: GameCommand) -> void:
 			if ppos != Vector3.INF and ppos.distance_to(a.global_position) < 4.0:
 				match pk:
 					"hearth":
-						caption.emit("You warm your hands by the roaring inn hearth; sparks crackle over the spit.", "world")
+						caption.emit(ScreenWords.w("inn.bubble.you_warm_your_hands_by_the"), "world")
 					"well":
-						caption.emit("You draw cold water from the courtyard well; the surface ripples clear.", "world")
+						caption.emit(ScreenWords.w("inn.bubble.you_draw_cold_water_from_the"), "world")
 					"thatch":
-						caption.emit("Dry golden thatch bundles — Tobble's roof sheaves would catch at a single spark.", "world")
+						caption.emit(ScreenWords.w("inn.bubble.dry_golden_thatch_bundles"), "world")
 
 
 ## Pickpocketing and lifting: the host checks reach and the purse, resolves witnesses by sight line, and the
@@ -940,19 +941,19 @@ func _take_item(cmd: GameCommand) -> void:
 	if props.has(item):
 		var p: Dictionary = props[item]
 		if bool(p.taken):
-			caption.emit("Nothing left in it.", "refusal")
+			caption.emit(ScreenWords.w("inn.bubble.nothing_left_in_it"), "refusal")
 			return
 		at = p.pos
 		victim = int(p.owner)
 	elif npcs.has(from):
 		at = (npcs[from] as RigActor).global_position + Vector3(0, 0.8, 0)
 	if at == Vector3.INF or a.global_position.distance_to(at) > PICK_REACH + 0.8:
-		caption.emit("Out of reach.", "refusal")
+		caption.emit(ScreenWords.w("inn.bubble.out_of_reach"), "refusal")
 		return
 	var day: int = store.day_of(store.tick)
 	var k := "%d:%d:%s:%d" % [cmd.actor_id, victim, item, day]
 	if _picked.has(k):
-		caption.emit("You already lifted that.", "refusal")
+		caption.emit(ScreenWords.w("inn.bubble.you_already_lifted_that"), "refusal")
 		return
 	_picked[k] = true
 	var coin := mini(int(store.persons[victim].wealth / E.FX_ONE), 5 if item == "purse" else 12)
@@ -961,12 +962,12 @@ func _take_item(cmd: GameCommand) -> void:
 		return
 	if props.has(item):
 		props[item].taken = true
-	var d := {kind = E.deed_kind(&"Theft"), kind_name = "Theft", subkind = &"purse" if item == "purse" else StringName(item),
+	var d := {kind = E.deed_kind(&"Theft"), kind_name = ScreenWords.w("inn.bubble.theft"), subkind = &"purse" if item == "purse" else StringName(item),
 		agent = cmd.actor_id, targets = [victim], place = at, magnitude = 0.6, payload = [coin, 0], witnesses = [],
 		slot = store.slot_of(cmd.actor_id), bubble_seq = 0}
 	_deed(d, "theft")
 	var sum := VoiceWords.money(coin * JourneyPurse.CP_PER_CROWN)   # the Person's wealth counts crowns; the purse coppers
-	caption.emit("You lift %s from %s." % [sum, store.first_name(victim)] if item == "purse" else "You take %s of %s's takings." % [sum, store.first_name(victim)], "deed")
+	caption.emit(ScreenWords.w("inn.bubble.you_lift_from", {"sum": sum, "store": store.first_name(victim)}) if item == "purse" else ScreenWords.w("inn.bubble.you_take_of_s_takings", {"sum": sum, "store": store.first_name(victim)}), "deed")
 
 
 ## Rest until the next evening (a granted compression request). The clock then runs time.rest_compression times
@@ -980,7 +981,7 @@ func rest_until_evening(instant := false) -> void:
 	_rest_target = target
 	resting = true
 	_clock_acc = 0.0
-	caption.emit("You rest until tomorrow evening…", "world")
+	caption.emit(ScreenWords.w("inn.bubble.you_rest_until_tomorrow_evening"), "world")
 	if instant:
 		while store.tick < target:
 			advance_minutes(mini(60, target - store.tick))
@@ -1014,7 +1015,7 @@ func _finish_rest() -> void:
 			arrival_director.observe_day_advanced(s_k, new_day)
 	day_changed.emit(new_day)
 	var when := String(scene.call(&"realm_date")) if scene != null and scene.has_method(&"realm_date") else "day %d" % new_day
-	caption.emit("You rest. It is evening again, %s." % when, "world")
+	caption.emit(ScreenWords.w("inn.bubble.you_rest_it_is_evening_again", {"when": when}), "world")
 
 
 # ------------------------------------------------------------------ deeds
@@ -1113,11 +1114,11 @@ func _on_spell_impact(caster: int, spell: String, _point: Vector3, hit_actor: in
 		# what landed, readably (the HUD log): a soaked body is the point of Tide-then-Storm
 		var who: String = store.first_name(hit_actor)
 		var soak := float(mactors.body(hit_actor).get("soak", 0.0))
-		var line := "Your %s hits %s." % [spell.replace("_", " "), who]
+		var line := ScreenWords.w("inn.bubble.your_hits", {"spell": spell.replace("_", " "), "who": who})
 		if substance == "water":
-			line = "Your %s soaks %s%s." % [spell.replace("_", " "), who, " to the skin" if soak > 0.6 else ""]
+			line = ScreenWords.w("inn.bubble.your_soaks", {"spell": spell.replace("_", " "), "who": who, "soak": ScreenWords.w("inn.bubble.to_the_skin") if soak > 0.6 else ""})
 		elif substance == "charge" and soak > 0.3:
-			line = "Your %s strikes %s. Soaked, the charge runs right through." % [spell.replace("_", " "), who]
+			line = ScreenWords.w("inn.bubble.your_strikes_soaked_the_charge", {"spell": spell.replace("_", " "), "who": who})
 		caption.emit(line, "deed")
 	if not MagicSystem.HARMFUL.has(String(magic.data.spell(spell).get("legality_class", ""))):
 		return
@@ -1161,7 +1162,7 @@ func _on_player_downed(slot: int, info: Dictionary) -> void:
 	down_t[slot] = 0.0
 	var pv: Dictionary = info.get("preview", {})
 	player_downed.emit(slot, info)
-	caption.emit("You are down. (%s: %s)" % [String(info.get("victor_kind", "")), String(pv.get("outcome", "?"))], "defeat")
+	caption.emit(ScreenWords.w("inn.bubble.you_are_down", {"victor_kind": String(info.get("victor_kind", "")), "outcome": String(pv.get("outcome", "?"))}), "defeat")
 
 
 func _on_dialogue_outcome(pid: int, npc_id: int, what: String) -> void:
@@ -1173,11 +1174,11 @@ func _on_dialogue_outcome(pid: int, npc_id: int, what: String) -> void:
 		"combat":
 			if npc != null and me != null:
 				npc.engage(me, 60.0)
-				caption.emit("%s draws steel." % store.first_name(npc_id), "world")
+				caption.emit(ScreenWords.w("inn.bubble.draws_steel", {"store": store.first_name(npc_id)}), "world")
 		"jailed":
-			caption.emit("You go quietly. A night in the cells.", "world")
+			caption.emit(ScreenWords.w("inn.bubble.you_go_quietly_a_night_in_the"), "world")
 		"fined":
-			caption.emit("You pay the fine.", "world")
+			caption.emit(ScreenWords.w("inn.bubble.you_pay_the_fine"), "world")
 
 
 ## The watch acts on an arrest goal: walks up to the wanted player and opens the arrest conversation.
@@ -1213,7 +1214,7 @@ func _guard_duty(_dt: float) -> void:
 		n.mode = &"talk"
 		n.talk_to = t
 		n.seat_pos = n.global_position if n.standing_post else n.seat_pos
-		caption.emit("%s blocks your way." % store.first_name(id), "world")
+		caption.emit(ScreenWords.w("inn.bubble.blocks_your_way", {"store": store.first_name(id)}), "world")
 		dialogue.choose(target, id, "open")
 
 

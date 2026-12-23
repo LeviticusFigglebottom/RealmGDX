@@ -14,6 +14,7 @@ A key counts as used when one of these holds:
 
 Findings (all errors):
   K001  unused key: not U1, U2 or U3
+  K003  a key asked of ScreenWords (w("...") / wp("...")) that the table lacks
   K002  stale allow-list entry: the key is used after all (U1/U2) or no longer exists, or a prefix matches nothing
 
 Usage:
@@ -38,6 +39,8 @@ CONCAT_PREFIX_RE = re.compile(r'"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*[._])"\s*\+')
 KEYS_WITH_PREFIX_RE = re.compile(r'keys_with_prefix\(\s*"([a-z][a-z0-9_.]*)"')
 # A dotted literal handed to a helper with more arguments after it: _key_or_title("court.astro.phase", phase).
 PREFIX_ARG_RE = re.compile(r'\(\s*"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"\s*,')
+# The prefix a raw error code is looked up under: error_message(code, "error.spell").
+ERROR_PREFIX_RE = re.compile(r'error_message\([^\n]*,\s*"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"\)')
 ID_PART = r"[A-Za-z0-9_:\-]+(?:\.[A-Za-z0-9_:\-]+)*"
 
 
@@ -76,6 +79,8 @@ def collect(root: str) -> tuple[set[str], list[re.Pattern], list[str]]:
             p = m.group(1)
             if "." in p:
                 patterns.setdefault(p + "+", re.compile("^" + re.escape(p) + ".+$"))
+        for m in ERROR_PREFIX_RE.finditer(text):
+            patterns.setdefault(m.group(1) + ".", re.compile("^" + re.escape(m.group(1) + ".") + ID_PART + "$"))
         for m in KEYS_WITH_PREFIX_RE.finditer(text):
             p = m.group(1)
             patterns.setdefault("keys_with_prefix:" + p, re.compile("^" + re.escape(p) + ".*$"))
@@ -84,6 +89,20 @@ def collect(root: str) -> tuple[set[str], list[re.Pattern], list[str]]:
             patterns.setdefault("prefix_arg:" + p, re.compile("^" + re.escape(p) + r"\." + ID_PART + "$"))
     srcs = sorted(patterns.keys())
     return literals, [patterns[s] for s in srcs], srcs
+
+
+ASKED_RE = re.compile(r'\b\w*Words\w*\.wp?\(\s*"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"\s*[,)]')
+
+
+def asked(root: str) -> dict:
+    """{key: file} of every whole key a script asks of ScreenWords."""
+    out: dict[str, str] = {}
+    for path in _iter_files(root):
+        if path.endswith(".gd"):
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                for m in ASKED_RE.finditer(fh.read()):
+                    out.setdefault(m.group(1), os.path.relpath(path, root).replace(os.sep, "/"))
+    return out
 
 
 def audit(root: str, table: str, allow_path: str) -> tuple[dict, list[dict]]:
@@ -134,6 +153,9 @@ def audit(root: str, table: str, allow_path: str) -> tuple[dict, list[dict]]:
             findings.append({"rule": "K002", "subject": p, "message": "allow-list prefix without a reason"})
         elif not hits:
             findings.append({"rule": "K002", "subject": p, "message": "allow-listed prefix matches no key"})
+    for k, where in sorted(asked(root).items()):
+        if k not in keyset:
+            findings.append({"rule": "K003", "subject": k, "message": "asked for in %s, but the table lacks it" % where})
     summary = {"keys": len(keys), "literal": n_lit, "dynamic": n_dyn, "allowed": n_allow, "patterns": len(pats),
                "errors": len(findings)}
     return summary, findings

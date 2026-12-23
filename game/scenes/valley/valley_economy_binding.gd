@@ -20,6 +20,7 @@ extends Node
 const NODE_NAME := "ValleyEconomyBinding"
 const TICK_S := 0.25
 const REHOST_RADIUS_M := 2.6
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ArrivalCardT := preload("res://ui/arrival_card.gd")   # b1 safety: the card over a long arrival hold
 const BANDIT_HOARD := "camp_loot"
 
@@ -27,32 +28,32 @@ const BANDIT_HOARD := "camp_loot"
 ## anchor: "smithy" = the forge (ValleyWorld.smithy_pos), "campfire" = the nearest roadside campfire,
 ## "quarry" = the old quarry (quarry_pos).
 const REHOSTS: Array[Dictionary] = [
-	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "the forge's farrier anvil", "prompt": "See the farrier"},
-	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire", "prompt": "Sit by the travellers' fire"},
+	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "valley.economy_binding.the_forges_farrier_anvil", "prompt": "valley.economy_binding.see_the_farrier"},
+	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "valley.economy_binding.a_roadside_campfire", "prompt": "valley.economy_binding.sit_by_the_travellers_fire"},
 	# The wayside shrine is not here: it is a wild place with its own words and card (cloud Y's ValleyPlaces, "wayshrine"),
 	# and the reading of the sky is on that card. Two prompts for one stone was QA audit 2 #7.
-	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face", "prompt": "Look over the old quarry"},
+	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "valley.economy_binding.the_old_quarry_face", "prompt": "valley.economy_binding.look_over_the_old_quarry"},
 	# Props lane: the mechanics that had no grounded prop now stand on their own (ValleyGroundedProps, anchor
 	# "prop:<id>" = that prop's use point).
-	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "the drill ring's tilting pell", "prompt": "Practise at the pell"},
-	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "the guild's practice strongbox", "prompt": "Try the practice strongbox"},
-	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table", "prompt": "Study the map table: the band, decrees and plots"},
-	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "the hunter's spoor post", "prompt": "Read the spoor post"},
-	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "the herbalist's beds", "prompt": "Tend the herb beds"},
-	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind", "prompt": "Watch from the hunter's blind"},
-	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "the road watch's checkpoint", "prompt": "Speak with the road watch"},
-	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "the minstrel's stool", "prompt": "Hear the minstrel"},
+	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "valley.economy_binding.the_drill_rings_tilting_pell", "prompt": "valley.economy_binding.practise_at_the_pell"},
+	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "valley.economy_binding.the_guilds_practice_strongbox", "prompt": "valley.economy_binding.try_the_practice_strongbox"},
+	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "valley.economy_binding.the_retinues_map_table", "prompt": "valley.economy_binding.study_the_map_table_the_band"},
+	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "valley.economy_binding.the_hunters_spoor_post", "prompt": "valley.economy_binding.read_the_spoor_post"},
+	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "valley.economy_binding.the_herbalists_beds", "prompt": "valley.economy_binding.tend_the_herb_beds"},
+	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "valley.economy_binding.the_hunters_blind", "prompt": "valley.economy_binding.watch_from_the_hunters_blind"},
+	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "valley.economy_binding.the_road_watchs_checkpoint", "prompt": "valley.economy_binding.speak_with_the_road_watch"},
+	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "valley.economy_binding.the_minstrels_stool", "prompt": "valley.economy_binding.hear_the_minstrel"},
 	# polish-r4: the five waystones (ValleyPillarHub) on their standing stones (ValleyWaystoneStones, anchor
 	# "waystone:<id>" = the stone; only in the default game, the legacy kiosks keep their own interact).
-	{"kind": "waystone", "id": "grand_guild_post", "anchor": "waystone:grand_guild_post", "prop": "the guild waystone", "prompt": "Read the guild waystone"},
-	{"kind": "waystone", "id": "civic_cathedral_board", "anchor": "waystone:civic_cathedral_board", "prop": "the abbey waystone", "prompt": "Read the abbey waystone"},
-	{"kind": "waystone", "id": "admiralty_wayfarer_post", "anchor": "waystone:admiralty_wayfarer_post", "prop": "the wayfarers' waystone", "prompt": "Read the wayfarers' waystone"},
-	{"kind": "waystone", "id": "assize_exchequer_pillar", "anchor": "waystone:assize_exchequer_pillar", "prop": "the assize waystone", "prompt": "Read the assize waystone"},
-	{"kind": "waystone", "id": "apothecary_physick_post", "anchor": "waystone:apothecary_physick_post", "prop": "the physick waystone", "prompt": "Read the physick waystone"},
+	{"kind": "waystone", "id": "grand_guild_post", "anchor": "waystone:grand_guild_post", "prop": "valley.economy_binding.the_guild_waystone", "prompt": "valley.economy_binding.read_the_guild_waystone"},
+	{"kind": "waystone", "id": "civic_cathedral_board", "anchor": "waystone:civic_cathedral_board", "prop": "valley.economy_binding.the_abbey_waystone", "prompt": "valley.economy_binding.read_the_abbey_waystone"},
+	{"kind": "waystone", "id": "admiralty_wayfarer_post", "anchor": "waystone:admiralty_wayfarer_post", "prop": "valley.economy_binding.the_wayfarers_waystone", "prompt": "valley.economy_binding.read_the_wayfarers_waystone"},
+	{"kind": "waystone", "id": "assize_exchequer_pillar", "anchor": "waystone:assize_exchequer_pillar", "prop": "valley.economy_binding.the_assize_waystone", "prompt": "valley.economy_binding.read_the_assize_waystone"},
+	{"kind": "waystone", "id": "apothecary_physick_post", "anchor": "waystone:apothecary_physick_post", "prop": "valley.economy_binding.the_physick_waystone", "prompt": "valley.economy_binding.read_the_physick_waystone"},
 	# Cloud W craft: forging, cooking and alchemy at the town's stations (ValleyCraftStations, StationCraft).
-	{"kind": "craft", "id": "forge", "anchor": "craft:forge", "prop": "the smithy's forge", "prompt": "Work at the forge"},
-	{"kind": "craft", "id": "kitchen", "anchor": "prop:flagon_kitchen", "prop": "the Flagon's yard kitchen", "prompt": "Cook at the yard kitchen"},
-	{"kind": "craft", "id": "bench", "anchor": "prop:wise_bench", "prop": "the wise-woman's bench", "prompt": "Brew at the wise-woman's bench"},
+	{"kind": "craft", "id": "forge", "anchor": "craft:forge", "prop": "valley.economy_binding.the_smithys_forge", "prompt": "valley.economy_binding.work_at_the_forge"},
+	{"kind": "craft", "id": "kitchen", "anchor": "prop:flagon_kitchen", "prop": "valley.economy_binding.the_flagons_yard_kitchen", "prompt": "valley.economy_binding.cook_at_the_yard_kitchen"},
+	{"kind": "craft", "id": "bench", "anchor": "prop:wise_bench", "prop": "valley.economy_binding.the_wise_womans_bench", "prompt": "valley.economy_binding.brew_at_the_wise_womans_bench"},
 ]
 
 var host: Node = null
@@ -203,10 +204,10 @@ func market_state() -> Dictionary:
 	_market_state.merge({
 		"settlement_id": sid,
 		"merchant_id": 3001 + int(host.get("_hamlet_idx")) if host != null else 3001,
-		"market_name": "%s Market Slate" % sname,
-		"merchant_name": "%s Factor" % sname,
+		"market_name": ScreenWords.w("valley.economy_binding.market_slate", {"sname": sname}),
+		"merchant_name": ScreenWords.w("valley.economy_binding.factor", {"sname": sname}),
 		"culture": session.settlement_culture(sid),
-		"licence": "Valley Charter · %s" % sname,
+		"licence": ScreenWords.w("valley.economy_binding.valley_charter", {"sname": sname}),
 		"is_market_day": true,
 		"is_fence": false,
 		"closed": session.surfaces != null and session.surfaces.market_closed_reason != "",
@@ -503,8 +504,8 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 			out["weapon_item_id"] = iid
 			out["weapon_name"] = it.display_name
 	var names: Array = got["names"]
-	var more := " and %d other things" % (names.size() - 2) if names.size() > 3 else ""
-	out["line"] = "You take %s, %s%s." % [VoiceWords.money(int(got["coin_cp"])), ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), more] if not names.is_empty() else "You take %s." % VoiceWords.money(int(got["coin_cp"]))
+	var more := ScreenWords.w("valley.economy_binding.and_other_things", {"names": int((names.size() - 2))}) if names.size() > 3 else ""
+	out["line"] = ScreenWords.w("valley.economy_binding.you_take", {"coin_cp": VoiceWords.money(int(got["coin_cp"])), "join": ", ".join(PackedStringArray(names.slice(0, 2 if more != "" else 3))), "more": more}) if not names.is_empty() else ScreenWords.w("valley.economy_binding.you_take_2", {"coin_cp": VoiceWords.money(int(got["coin_cp"]))})
 	last_loot_award = out.duplicate(true)
 	return out
 
@@ -610,7 +611,7 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 ## Where each re-hosted mechanic stands now ({kind, id, prop, pos}).
 func rehost_points(near: Vector3 = Vector3.ZERO) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for r: Dictionary in REHOSTS:
+	for r: Dictionary in ScreenWords.said(REHOSTS):
 		var at: Variant = _rehost_anchor(String(r["anchor"]), near)
 		if at is Vector3:
 			var rec := r.duplicate(true)
@@ -673,26 +674,26 @@ func _present_card(notice: Dictionary) -> void:
 	var dest := int(p["destination"])
 	var carters: Array = p["carters"]
 	var facts: Array[Dictionary] = [
-		{"k": "Bound for", "v": session.settlement_name(dest) if dest != 0 else "the next market"},
-		{"k": "Guards", "v": str(int(p["troops"]))},
-		{"k": "Due", "v": ChronicleFormat.capitalize_first(String(p.get("eta_text", ""))) if String(p.get("eta_text", "")) != "" else "No word"},
-		{"k": "Carter", "v": String(carters[0]) if not carters.is_empty() else "a weathered carter"},
+		{"k": ScreenWords.w("valley.economy_binding.bound_for"), "v": session.settlement_name(dest) if dest != 0 else ScreenWords.w("valley.caravan_parties.the_next_market")},
+		{"k": ScreenWords.w("valley.economy_binding.guards"), "v": str(int(p["troops"]))},
+		{"k": ScreenWords.w("valley.economy_binding.due"), "v": ChronicleFormat.capitalize_first(String(p.get("eta_text", ""))) if String(p.get("eta_text", "")) != "" else ScreenWords.w("valley.economy_binding.no_word")},
+		{"k": ScreenWords.w("valley.economy_binding.carter"), "v": String(carters[0]) if not carters.is_empty() else ScreenWords.w("valley.economy_binding.a_weathered_carter")},
 	]
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
 	_card.present({
-		"title": "A Caravan on the Road" if not bool(p["wagon"]) else "A Tilt Wagon on the Road",
+		"title": ScreenWords.w("valley.economy_binding.a_caravan_on_the_road") if not bool(p["wagon"]) else ScreenWords.w("valley.economy_binding.a_tilt_wagon_on_the_road"),
 		"subtitle": "%s road" % String(p["road"]).replace("_", " ").capitalize(),
-		"body": "Mules lean into the traces and the axle creaks. The carters watch you come, hands near their cudgels." if not raided
-			else "The cart stands stripped by the verge. The carters will not meet your eye.",
+		"body": ScreenWords.w("valley.economy_binding.mules_lean_into_the_traces_and") if not raided
+			else ScreenWords.w("valley.economy_binding.the_cart_stands_stripped_by_the"),
 		"facts": facts,
 		"notice": notice,
 		"choices": [
-			{"id": "meet", "text": "Hail the carters", "hint": "Hear their news, their cargo and the price of things where they are going", "enabled": not raided},
-			{"id": "trade", "text": "Trade for salt and news", "hint": "The salt factor's barter and road rumours", "enabled": not raided},
-			{"id": "escort", "text": "Walk with them", "hint": "Keep beside the cart for a stretch of road; the carters pay for the company", "enabled": not raided and not escorting},
-			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided, "harm": true},
-			{"id": "leave", "text": "Let them pass", "hint": "", "enabled": true},
+			{"id": "meet", "text": ScreenWords.w("valley.economy_binding.hail_the_carters"), "hint": ScreenWords.w("valley.economy_binding.hear_their_news_their_cargo_and"), "enabled": not raided},
+			{"id": "trade", "text": ScreenWords.w("valley.economy_binding.trade_for_salt_and_news"), "hint": ScreenWords.w("valley.economy_binding.the_salt_factors_barter_and"), "enabled": not raided},
+			{"id": "escort", "text": ScreenWords.w("valley.economy_binding.walk_with_them"), "hint": ScreenWords.w("valley.economy_binding.keep_beside_the_cart_for_a"), "enabled": not raided and not escorting},
+			{"id": "raid", "text": ScreenWords.w("valley.economy_binding.fall_on_the_cart"), "hint": ScreenWords.w("valley.economy_binding.take_what_it_carries_the_guards"), "enabled": not raided, "harm": true},
+			{"id": "leave", "text": ScreenWords.w("valley.economy_binding.let_them_pass"), "hint": "", "enabled": true},
 		],
 		"show_hints": true,
 		"realm_material": "forge_iron",
@@ -732,26 +733,26 @@ static func _outcome_title(out: Dictionary) -> String:
 		"escort_abandoned": return "Left Behind"
 		"raid_plundered": return "The Cart is Yours"
 		"raid_repelled": return "Driven Off"
-	return "The Carters Shake Their Heads"
+	return ScreenWords.w("valley.economy_binding.the_carters_shake_their_heads")
 
 
 func _outcome_line(out: Dictionary) -> String:
 	if not bool(out.get("ok", false)):
-		return String(out.get("error", "Nothing comes of it."))
+		return String(out.get("error", ScreenWords.w("valley.economy_binding.nothing_comes_of_it")))
 	match String(out.get("outcome", "")):
 		"met":
 			return " ".join(PackedStringArray(out.get("news", [])))
 		"escort_started":
-			return "Stay beside the cart. They will pay when the road is safe."
+			return ScreenWords.w("valley.economy_binding.stay_beside_the_cart_they_will")
 		"escort_completed":
-			return "The carters press %s into your hand and wish you dry boots." % VoiceWords.money(int(out.get("fee_cp", 0)))
+			return ScreenWords.w("valley.economy_binding.the_carters_press_into_your", {"fee_cp": VoiceWords.money(int(out.get("fee_cp", 0)))})
 		"escort_abandoned":
-			return "You fell too far behind. The caravan goes on without you."
+			return ScreenWords.w("valley.economy_binding.you_fell_too_far_behind_the")
 		"raid_plundered":
 			var loot: Dictionary = out.get("loot", {})
-			return "You took %s and what the cart carried. The guards fled to raise the hue and cry." % VoiceWords.money(int(loot.get("coin_cp", 0)))
+			return ScreenWords.w("valley.economy_binding.you_took_and_what_the_cart", {"coin_cp": VoiceWords.money(int(loot.get("coin_cp", 0)))})
 		"raid_repelled":
-			return "The guards closed ranks and beat you back. You are bleeding, and they know your face."
+			return ScreenWords.w("valley.economy_binding.the_guards_closed_ranks_and")
 	return ""
 
 

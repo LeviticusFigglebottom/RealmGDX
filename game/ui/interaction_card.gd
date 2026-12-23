@@ -16,6 +16,7 @@ extends Control
 ##
 ## Per-surface instance; no singletons, no player state. It never writes Input.mouse_mode.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -86,7 +87,7 @@ func _ensure_built() -> void:
 	window.name = "CardWindow"
 	window.configure({
 		realm_material = realm_material, max_size = _max_size(), dock = UiWindow.DOCK_RIGHT,
-		scrim_alpha = SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Leave",
+		scrim_alpha = SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = ScreenWords.w("card.leave"),
 		title_lines = TITLE_LINES, fit_height = true,
 	})
 	add_child(window)

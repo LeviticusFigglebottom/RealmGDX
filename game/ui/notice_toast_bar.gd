@@ -9,6 +9,7 @@ extends Control
 ##   - Styled via UiSkin (neutral Realm skin by default; supports dark / rot_ground override).
 ##   - Auto-fades cleanly without stealing focus, and hides cleanly when suppressed by dialogue or pause menus.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
@@ -139,7 +140,7 @@ func _build() -> void:
 	_digest_eyebrow = Label.new()
 	_digest_eyebrow.name = "DigestEyebrow"
 	_digest_eyebrow.theme_type_variation = "SectionLabel"
-	_digest_eyebrow.text = "News since you left"
+	_digest_eyebrow.text = ScreenWords.w("notice.digest_eyebrow")
 	_digest_eyebrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dv.add_child(_digest_eyebrow)
 
@@ -448,21 +449,21 @@ func set_held(on: bool) -> void:
 ## The small heading over a notice, in the player's words (P3 combat-feel: it was the event's code name in capitals,
 ## "WORLD · SPELLDISCOVERED", "DEED · KILL"). A kind with no heading of its own takes its family's.
 const HEADINGS := {
-	"deed": "Word of your deed", "situation": "Trouble brewing", "event": "Tidings", "": "Notice",
-	"deed.kill": "Blood on your hands", "deed.wound": "Blood drawn", "deed.assault": "A blow struck", "deed.theft": "Light fingers",
-	"deed.pickpocket": "Light fingers", "deed.arson": "Fire set", "deed.trespass": "Where you should not be",
-	"deed.rescue": "A life saved", "deed.spared": "Mercy shown", "deed.defeat": "A fight won", "deed.yield": "A fight lost",
-	"deed.recruit": "A new companion", "deed.extinguish": "Fire fought",
-	"event.spelldiscovered": "Something learned", "event.techniquelearned": "Something learned", "event.duel": "Steel drawn",
-	"event.brawl": "Steel drawn", "event.firestarted": "Fire", "event.firefought": "Fire", "event.monsterraid": "Beasts abroad",
-	"event.playerjoined": "Fellow travellers", "event.playerleft": "Fellow travellers",
+	"deed": "notice.word_of_your_deed", "situation": "notice.trouble_brewing", "event": "notice.tidings", "": "notice.notice",
+	"deed.kill": "notice.blood_on_your_hands", "deed.wound": "notice.blood_drawn", "deed.assault": "notice.a_blow_struck", "deed.theft": "notice.light_fingers",
+	"deed.pickpocket": "notice.light_fingers", "deed.arson": "notice.fire_set", "deed.trespass": "notice.where_you_should_not_be",
+	"deed.rescue": "notice.a_life_saved", "deed.spared": "notice.mercy_shown", "deed.defeat": "notice.a_fight_won", "deed.yield": "notice.a_fight_lost",
+	"deed.recruit": "notice.a_new_companion", "deed.extinguish": "notice.fire_fought",
+	"event.spelldiscovered": "notice.something_learned", "event.techniquelearned": "notice.something_learned", "event.duel": "notice.steel_drawn",
+	"event.brawl": "notice.steel_drawn", "event.firestarted": "notice.fire", "event.firefought": "notice.fire", "event.monsterraid": "notice.beasts_abroad",
+	"event.playerjoined": "notice.fellow_travellers", "event.playerleft": "notice.fellow_travellers",
 }
 
 
 func _category_label(entry_key: String, player_caused: bool) -> String:
 	var k := entry_key.to_lower()
 	var family := k.get_slice(".", 0) if k.contains(".") else ("deed" if player_caused else "")
-	return String(HEADINGS.get(k, HEADINGS.get(family, HEADINGS[""])))
+	return ScreenWords.w(HEADINGS.get(k, HEADINGS.get(family, HEADINGS[""])))
 
 
 func _push_toast_card(item: Dictionary) -> void:
@@ -635,8 +636,8 @@ func show_arrival_digest(items: Array, settlement_name: String = "", settlement_
 		return
 
 	_apply_digest_theme(settlement_culture)
-	_digest_eyebrow.text = "News since you left"
-	_digest_title.text = settlement_name if settlement_name.strip_edges() != "" else "On the road"
+	_digest_eyebrow.text = ScreenWords.w("notice.digest_eyebrow")
+	_digest_title.text = settlement_name if settlement_name.strip_edges() != "" else ScreenWords.w("notice.on_the_road")
 	_digest_title.visible = _digest_title.text != ""
 
 	var capped: Array = items.slice(0, mini(MAX_ARRIVAL_LINES, items.size()))
@@ -652,7 +653,7 @@ func show_arrival_digest(items: Array, settlement_name: String = "", settlement_
 		var txt := String(it.get("text", "")).strip_edges()
 		if txt == "":
 			continue
-		var prefix := "Your deed: " if bool(it.get("player_caused", false)) else "%d. " % idx
+		var prefix := ScreenWords.w("notice.your_deed") if bool(it.get("player_caused", false)) else "%d. " % idx
 		var line_str := "%s%s" % [prefix, txt]
 		_digest_lines.append(line_str)
 		var lbl := Label.new()

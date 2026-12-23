@@ -27,6 +27,7 @@ signal activity_opened(slot_id: int, station_id: String)
 signal activity_closed(slot_id: int, station_id: String)
 signal activity_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ModalCard := preload("res://ui/kit/modal_card.gd")
 const DeterministicRng := preload("res://core/rng.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
@@ -66,108 +67,108 @@ const STATION_ORDER: Array[String] = [
 const STATION_SPECS: Array[Dictionary] = [
 	{
 		"id": "taproom_hearth",
-		"title": "The Taproom Kettle",
-		"short_label": "Taproom Kettle",
-		"prompt_label": "Use Taproom Kettle & Mead Cask",
-		"verb": "Warm your hands at the kettle",
-		"subtitle": "Spiced ale, mutton stew and a seat by the fire",
+		"title": "inn.hearth_activities.the_taproom_kettle",
+		"short_label": "inn.hearth_activities.taproom_kettle",
+		"prompt_label": "inn.hearth_activities.use_taproom_kettle_mead_cask",
+		"verb": "inn.hearth_activities.warm_your_hands_at_the_kettle",
+		"subtitle": "inn.hearth_activities.spiced_ale_mutton_stew_and_a",
 		"voxel": Vector3(282.0, 48.0, 402.0),
 		"yaw_deg": 0.0,
 		"accent_hex": "#9b3d1e",
-		"motto": "Spiced ale, mutton stew, and Marta watching that nobody burns the pot.",
+		"motto": "inn.hearth_activities.spiced_ale_mutton_stew_and",
 		"actions": [
 			{
 				"id": "order_spiced_ale",
-				"label": "1. Order Spiced Hearth Ale (3 coppers)",
-				"hint": "Warms you to the boots",
+				"label": "inn.hearth_activities.n_1_order_spiced_hearth_ale_3",
+				"hint": "inn.hearth_activities.warms_you_to_the_boots",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "eat_mutton_stew",
-				"label": "2. Eat Roasted Mutton Stew (6 coppers)",
-				"hint": "Hot, thick, and it mends you",
+				"label": "inn.hearth_activities.n_2_eat_roasted_mutton_stew_6",
+				"hint": "inn.hearth_activities.hot_thick_and_it_mends_you",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_round_regulars",
-				"label": "3. Buy the regulars a round (12 coppers)",
-				"hint": "They will remember it, and they will talk",
+				"label": "inn.hearth_activities.n_3_buy_the_regulars_a_round_12",
+				"hint": "inn.hearth_activities.they_will_remember_it_and_they",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "knucklebones_table",
-		"title": "The Dice Table",
-		"short_label": "Knucklebones",
-		"prompt_label": "Play Knucklebones & Hazard Dice",
-		"verb": "Sit in on the knucklebones",
-		"subtitle": "Two bone dice against whoever sits down across from you",
+		"title": "inn.hearth_activities.the_dice_table",
+		"short_label": "inn.hearth_activities.knucklebones",
+		"prompt_label": "inn.hearth_activities.play_knucklebones_hazard_dice",
+		"verb": "inn.hearth_activities.sit_in_on_the_knucklebones",
+		"subtitle": "inn.hearth_activities.two_bone_dice_against_whoever",
 		"voxel": Vector3(264.0, 48.0, 530.0),
 		"yaw_deg": 180.0,
 		"accent_hex": "#8a5a18",
-		"motto": "A brass cup, bone dice, and a candle set where the house likes it.",
+		"motto": "inn.hearth_activities.a_brass_cup_bone_dice_and_a",
 		"actions": [
 			{
 				"id": "cycle_stake",
-				"label": "1. Set the stake (5, 10 or 20)",
-				"hint": "Say what you will risk",
+				"label": "inn.hearth_activities.n_1_set_the_stake_5_10_or_20",
+				"hint": "inn.hearth_activities.say_what_you_will_risk",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "roll_bones",
-				"label": "2. Roll the bones",
-				"hint": "Two dice against the house",
+				"label": "inn.hearth_activities.n_2_roll_the_bones",
+				"hint": "inn.hearth_activities.two_dice_against_the_house",
 				"cue": "dice_throw",
 			},
 			{
 				"id": "press_double",
-				"label": "3. Double the stake",
-				"hint": "Roll again for twice as much; a two or a three loses it all",
+				"label": "inn.hearth_activities.n_3_double_the_stake",
+				"hint": "inn.hearth_activities.roll_again_for_twice_as_much_a",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "stand_settle",
-				"label": "4. Stand",
-				"hint": "Let the house roll, and settle up",
+				"label": "inn.hearth_activities.n_4_stand",
+				"hint": "inn.hearth_activities.let_the_house_roll_and_settle",
 				"cue": "ui_notice_chime",
 			},
 		],
 	},
 	{
 		"id": "inn_bounty_post",
-		"title": "The Rumour Post",
-		"short_label": "Bounty Post",
-		"prompt_label": "Read Flagon Bounty & Rumour Post",
-		"verb": "Read the bounty notices",
-		"subtitle": "Bills, writs and rumours pinned up by the door",
+		"title": "inn.hearth_activities.the_rumour_post",
+		"short_label": "inn.hearth_activities.bounty_post",
+		"prompt_label": "inn.hearth_activities.read_flagon_bounty_rumour_post",
+		"verb": "inn.hearth_activities.read_the_bounty_notices",
+		"subtitle": "inn.hearth_activities.bills_writs_and_rumours_pinned",
 		"voxel": Vector3(242.0, 48.0, 401.0),
 		"yaw_deg": 0.0,
 		"accent_hex": "#7a2a22",
-		"motto": "A post by the door, thick with nails, bills and other people's business.",
+		"motto": "inn.hearth_activities.a_post_by_the_door_thick_with",
 		"actions": [
 			{
 				"id": "inspect_valley_contracts",
-				"label": "1. Read the bills",
-				"hint": "Who wants what done, and for how much",
+				"label": "inn.hearth_activities.n_1_read_the_bills",
+				"hint": "inn.hearth_activities.who_wants_what_done_and_for_how",
 				"cue": "page_turn",
 			},
 			{
 				"id": "accept_road_salt_contract",
-				"label": "2. Take the salt-road escort",
-				"hint": "Put your name to it; it goes in your journal",
+				"label": "inn.hearth_activities.n_2_take_the_salt_road_escort",
+				"hint": "inn.hearth_activities.put_your_name_to_it_it_goes_in",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "pin_local_rumour",
-				"label": "3. Pin up a rumour",
-				"hint": "Say something and see who believes it",
+				"label": "inn.hearth_activities.n_3_pin_up_a_rumour",
+				"hint": "inn.hearth_activities.say_something_and_see_who",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "collect_warmth_provision",
-				"label": "4. Take Marta's road-money",
-				"hint": "Ten coppers, for anyone the road has used badly",
+				"label": "inn.hearth_activities.n_4_take_martas_road_money",
+				"hint": "inn.hearth_activities.ten_coppers_for_anyone_the_road",
 				"cue": "ui_coin_clink",
 			},
 		],
@@ -177,37 +178,37 @@ const STATION_SPECS: Array[Dictionary] = [
 const BELORGARD_CONTRACTS: Array[Dictionary] = [
 	{
 		"contract_code": "belongard_road_salt_escort",  # voice-lint: ok (stored contract id, never shown)
-		"title": "Salt-Road Escort",
-		"patron": "Marta Quillfeather & Salt Factor",
+		"title": "inn.hearth_activities.salt_road_escort",
+		"patron": "inn.hearth_activities.marta_quillfeather_salt_factor",
 		"reward_silver": 18,
-		"route": "Sunken Flagon -> East Milestone -> Belorgard Causeway",
-		"summary": "Escort two winter salt-wains past frost-rutted bends before dusk bell.",
+		"route": "inn.hearth_activities.sunken_flagon_east_milestone",
+		"summary": "inn.hearth_activities.escort_two_winter_salt_wains",
 	},
 	{
 		"contract_code": "east_road_caravan_watch",
-		"title": "East-Road Caravan Watch",
-		"patron": "Harl Tenpenny (Carter)",
+		"title": "inn.hearth_activities.east_road_caravan_watch",
+		"patron": "inn.hearth_activities.harl_tenpenny_carter",
 		"reward_silver": 24,
-		"route": "Harrow Ford -> East Tollbridge",
-		"summary": "Scout overdue merchant wagons stalled beyond the second ridge stone.",
+		"route": "inn.hearth_activities.harrow_ford_east_tollbridge",
+		"summary": "inn.hearth_activities.scout_overdue_merchant_wagons",
 	},
 	{
 		"contract_code": "hearthwood_timber_levy",
-		"title": "Seasoned Oak Hearthwood Levy",
-		"patron": "The Sunken Flagon Cellar-Master",
+		"title": "inn.hearth_activities.seasoned_oak_hearthwood_levy",
+		"patron": "inn.hearth_activities.the_sunken_flagon_cellar_master",
 		"reward_silver": 14,
-		"route": "Timber Yard -> North Inn Gate",
-		"summary": "Verify split-oak cord tallies and secure dry kindling against autumn sleet.",
+		"route": "inn.hearth_activities.timber_yard_north_inn_gate",
+		"summary": "inn.hearth_activities.verify_split_oak_cord_tallies",
 	},
 ]
 
 const LOCAL_RUMOUR_POOL: Array[String] = [
-	"Salt-carters swear lantern lights danced above the Belorgard causeway long past midnight.",
-	"Brannoc Ashby insists someone loaded the house knucklebones with beeswax before harvest fair.",
-	"Marta's cellar kegs run two casks short since the East Road wain went overdue.",
-	"Old Wendel heard iron hooves on the Gallows Hill switchback while the fog lay thick.",
-	"Sister Odile copied a weathered seal from the strongbox ledger before vespers.",
-	"Pip Larkspur tuned a new ballad mocking toll-reeves who tax spiced hearth ale.",
+	"inn.hearth_activities.salt_carters_swear_lantern",
+	"inn.hearth_activities.brannoc_ashby_insists_someone",
+	"inn.hearth_activities.martas_cellar_kegs_run_two",
+	"inn.hearth_activities.old_wendel_heard_iron_hooves_on",
+	"inn.hearth_activities.sister_odile_copied_a_weathered",
+	"inn.hearth_activities.pip_larkspur_tuned_a_new_ballad",
 ]
 
 var world_seed: int = 0x5EED
@@ -427,7 +428,7 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 		_scene = scene_ref
 	var floor_y := _resolve_floor_y()
 
-	for spec: Dictionary in STATION_SPECS:
+	for spec: Dictionary in ScreenWords.said(STATION_SPECS):
 		var vox: Vector3 = spec["voxel"] as Vector3
 		var wpos := _voxel_to_world(vox)
 		wpos.y = floor_y
@@ -777,7 +778,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		var lst := _item_ledger.slot_state(sid)
 		if lst.has("coin"):
 			start_silver = maxi(0, int(lst["coin"]))
-	var display_name := String(config.get("display_name", "Wayfarer Slot %d" % sid))
+	var display_name := String(config.get("display_name", ScreenWords.w("inn.hearth_activities.wayfarer_slot", {"sid": sid})))
 	var person_id := int(config.get("person_id", 2000 + sid))
 
 	# Register & prime CampcraftHearthSim for this slot with a stocked tavern kitchen hearth.
@@ -849,7 +850,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 			"hot_streak": 0,
 			"best_streak": 0,
 			"roll_seq": 0,
-			"last_outcome": "READY",
+			"last_outcome": ScreenWords.w("inn.hearth_activities.ready"),
 		},
 		"bounty": {
 			"inspections": 0,
@@ -973,7 +974,7 @@ func perform_action(station_id: String, action_id: String, slot_id: int = -1, ex
 	if bool(res.get("ok", false)):
 		var ac: Dictionary = st["action_counts"] as Dictionary
 		ac[st_id] = int(ac.get(st_id, 0)) + 1
-	var badge := String(res.get("badge", "Action" if bool(res.get("ok", false)) else "Refused"))
+	var badge := String(res.get("badge", ScreenWords.w("inn.hearth_activities.action") if bool(res.get("ok", false)) else ScreenWords.w("inn.hearth_activities.refused")))
 	var detail := String(res.get("detail", String(res.get("error", ""))))
 	var cues_played: Array = res.get("cues", []) as Array
 	var cue_str := ", ".join(cues_played) if not cues_played.is_empty() else "ui_notice_chime"
@@ -997,7 +998,7 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 	match act_id:
 		"order_spiced_ale":
 			if not _adjust_silver(sid, -PRICE_SPICED_ALE):
-				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Spiced Hearth Ale (have %d)." % [VoiceWords.money(PRICE_SPICED_ALE), int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": ScreenWords.w("inn.hearth_activities.purse_too_light"), "detail": ScreenWords.w("inn.hearth_activities.need_for_spiced_hearth_ale_have", {"money": VoiceWords.money(PRICE_SPICED_ALE), "silver": int(st["silver"])}), "cues": ["ui_coin_clink"]}
 			var cook_res := campcraft_sim.cook_recipe(sid, "spiced_mulled_hippocras")
 			var eat_res: Dictionary = {}
 			var quality := "hearty"
@@ -1012,11 +1013,11 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 			if actor != null and actor.vitals != null:
 				actor.vitals.stamina = minf(actor.vitals.max_stamina, actor.vitals.stamina + 18.0)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"sip")]
-			var line := "You drink a spiced hearth ale (%s) for %s. It warms you and lifts your spirits." % [quality.replace("_", " ").to_lower(), VoiceWords.money(PRICE_SPICED_ALE)]
+			var line := ScreenWords.w("inn.hearth_activities.you_drink_a_spiced_hearth_ale", {"quality": quality.replace("_", " ").to_lower(), "money": VoiceWords.money(PRICE_SPICED_ALE)})
 			var notice := _post_notice(sid, "taproom_hearth", line)
 			return {
 				"ok": true,
-				"badge": "Spiced hearth ale (-%s)" % VoiceWords.money(PRICE_SPICED_ALE),
+				"badge": ScreenWords.w("inn.hearth_activities.spiced_hearth_ale", {"money": VoiceWords.money(PRICE_SPICED_ALE)}),
 				"detail": line,
 				"cost_silver": PRICE_SPICED_ALE,
 				"quality": quality,
@@ -1027,7 +1028,7 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 
 		"eat_mutton_stew":
 			if not _adjust_silver(sid, -PRICE_MUTTON_STEW):
-				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s for Roasted Mutton Stew (have %d)." % [VoiceWords.money(PRICE_MUTTON_STEW), int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": ScreenWords.w("inn.hearth_activities.purse_too_light"), "detail": ScreenWords.w("inn.hearth_activities.need_for_roasted_mutton_stew", {"money": VoiceWords.money(PRICE_MUTTON_STEW), "silver": int(st["silver"])}), "cues": ["ui_coin_clink"]}
 			var cook_res := campcraft_sim.cook_recipe(sid, "venison_pottage")
 			var eat_res: Dictionary = {}
 			var quality := "savoury"
@@ -1043,11 +1044,11 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 				actor.vitals.hp = minf(actor.vitals.max_hp, actor.vitals.hp + 15.0)
 				actor.vitals.stamina = minf(actor.vitals.max_stamina, actor.vitals.stamina + 30.0)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"mug_set")]
-			var line := "You eat a bowl of mutton stew (%s) for %s. It warms you and gives you back your wind." % [quality.replace("_", " ").to_lower(), VoiceWords.money(PRICE_MUTTON_STEW)]
+			var line := ScreenWords.w("inn.hearth_activities.you_eat_a_bowl_of_mutton_stew", {"quality": quality.replace("_", " ").to_lower(), "money": VoiceWords.money(PRICE_MUTTON_STEW)})
 			var notice := _post_notice(sid, "taproom_hearth", line)
 			return {
 				"ok": true,
-				"badge": "Roasted mutton stew (-%s)" % VoiceWords.money(PRICE_MUTTON_STEW),
+				"badge": ScreenWords.w("inn.hearth_activities.roasted_mutton_stew", {"money": VoiceWords.money(PRICE_MUTTON_STEW)}),
 				"detail": line,
 				"cost_silver": PRICE_MUTTON_STEW,
 				"quality": quality,
@@ -1058,14 +1059,14 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 
 		"buy_round_regulars":
 			if not _adjust_silver(sid, -PRICE_BUY_ROUND):
-				return {"ok": false, "error": "insufficient_silver", "badge": "Purse too light", "detail": "Need %s to buy a round for the Flagon regulars (have %d)." % [VoiceWords.money(PRICE_BUY_ROUND), int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": ScreenWords.w("inn.hearth_activities.purse_too_light"), "detail": ScreenWords.w("inn.hearth_activities.need_to_buy_a_round_for_the", {"money": VoiceWords.money(PRICE_BUY_ROUND), "silver": int(st["silver"])}), "cues": ["ui_coin_clink"]}
 			campcraft_sim.stoke_fire(sid, "seasoned_oak", 1)
 			st["rounds_bought"] = int(st["rounds_bought"]) + 1
 			st["regulars_goodwill"] = int(st["regulars_goodwill"]) + 15
 			st["morale_bonus"] = int(st["morale_bonus"]) + 25
 			var round_no := int(st["rounds_bought"])
 			var cur_tick := _current_tick()
-			var rumour_txt := "Word spreads round the Sunken Flagon that %s stood the taproom a generous round (#%d)." % [String(st["display_name"]), round_no]
+			var rumour_txt := ScreenWords.w("inn.hearth_activities.word_spreads_round_the_sunken", {"display_name": String(st["display_name"]), "round_no": round_no})
 			if _quest_log != null:
 				_quest_log.record_rumor(sid, {
 					"rumor_id": "flagon_round_s%d_%d" % [sid, round_no],
@@ -1075,11 +1076,11 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"text": rumour_txt,
 				})
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"ui_notice_chime"), _play_sfx(sid, &"cheer")]
-			var line := "You stand the regulars a round for %s. They think better of you (goodwill +%d, now %d), and the story will go round." % [VoiceWords.money(PRICE_BUY_ROUND), 15, int(st["regulars_goodwill"])]
+			var line := ScreenWords.w("inn.hearth_activities.you_stand_the_regulars_a_round", {"money": VoiceWords.money(PRICE_BUY_ROUND), "n": int(15), "regulars_goodwill": int(st["regulars_goodwill"])})
 			var notice := _post_notice(sid, "taproom_hearth", line, true)
 			return {
 				"ok": true,
-				"badge": "Round for the regulars (+15 goodwill)",
+				"badge": ScreenWords.w("inn.hearth_activities.round_for_the_regulars_15"),
 				"detail": line,
 				"cost_silver": PRICE_BUY_ROUND,
 				"regulars_goodwill": int(st["regulars_goodwill"]),
@@ -1112,25 +1113,25 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				return {
 					"ok": false,
 					"error": "round_active",
-					"badge": "Hand in play",
-					"detail": "Settle or Press your current %s pot before changing stakes." % VoiceWords.money(int(dice["current_pot"])),
+					"badge": ScreenWords.w("inn.hearth_activities.hand_in_play"),
+					"detail": ScreenWords.w("inn.hearth_activities.settle_or_press_your_current", {"current_pot": VoiceWords.money(int(dice["current_pot"]))}),
 					"cues": ["ui_coin_clink"],
 				}
 			var next_stake := int(dice["stake"])
 			if act_id == "set_stake" and extra.has("stake"):
 				var req := int(extra["stake"])
 				if not (req in VALID_STAKES):
-					return {"ok": false, "error": "invalid_stake", "badge": "Invalid stake", "detail": "The stake is 5, 10 or 20 %s." % VoiceWords.unit(2)}
+					return {"ok": false, "error": "invalid_stake", "badge": ScreenWords.w("inn.hearth_activities.invalid_stake"), "detail": ScreenWords.w("inn.hearth_activities.the_stake_is_5_10_or_20", {"unit": VoiceWords.unit(2)})}
 				next_stake = req
 			else:
 				var idx := VALID_STAKES.find(next_stake)
 				next_stake = VALID_STAKES[(idx + 1) % VALID_STAKES.size()]
 			dice["stake"] = next_stake
 			var cues := [_play_sfx(sid, &"ui_coin_clink")]
-			var line := "Knucklebones stake set to %s (purse: %s)." % [VoiceWords.money(next_stake), VoiceWords.money(int(st["silver"]))]
+			var line := ScreenWords.w("inn.hearth_activities.knucklebones_stake_set_to_purse", {"money": VoiceWords.money(next_stake), "silver": VoiceWords.money(int(st["silver"]))})
 			return {
 				"ok": true,
-				"badge": "Stake set: %s" % VoiceWords.money(next_stake),
+				"badge": ScreenWords.w("inn.hearth_activities.stake_set", {"money": VoiceWords.money(next_stake)}),
 				"detail": line,
 				"stake": next_stake,
 				"cues": cues,
@@ -1141,13 +1142,8 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				return {
 					"ok": false,
 					"error": "round_already_active",
-					"badge": "Bones already cast",
-					"detail": "Your hand stands at %d (%d and %d) for %s. Press to double it, or stand and settle." % [
-						int(dice["player_total"]),
-						int((dice["player_dice"] as Array)[0]),
-						int((dice["player_dice"] as Array)[1]),
-						VoiceWords.money(int(dice["current_pot"])),
-					],
+					"badge": ScreenWords.w("inn.hearth_activities.bones_already_cast"),
+					"detail": ScreenWords.w("inn.hearth_activities.your_hand_stands_at_and_for", {"player_total": int(dice["player_total"]), "player_dice": int((dice["player_dice"] as Array)[0]), "player_dice2": int((dice["player_dice"] as Array)[1]), "current_pot": VoiceWords.money(int(dice["current_pot"]))}),
 					"cues": ["dice_rattle"],
 				}
 			var stake := int(dice["stake"])
@@ -1155,8 +1151,8 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				return {
 					"ok": false,
 					"error": "insufficient_silver",
-					"badge": "Purse too light",
-					"detail": "Need %s to open a Knucklebones hand (have %d)." % [VoiceWords.money(stake), int(st["silver"])],
+					"badge": ScreenWords.w("inn.hearth_activities.purse_too_light"),
+					"detail": ScreenWords.w("inn.hearth_activities.need_to_open_a_knucklebones", {"money": VoiceWords.money(stake), "silver": int(st["silver"])}),
 					"cues": ["ui_coin_clink"],
 				}
 			var rseq := int(dice["roll_seq"]) + 1
@@ -1171,13 +1167,13 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 			dice["player_total"] = total
 			dice["house_dice"] = [0, 0]
 			dice["house_total"] = 0
-			dice["last_outcome"] = "ROLLED"
+			dice["last_outcome"] = ScreenWords.w("inn.hearth_activities.rolled")
 			var cues := [_play_sfx(sid, &"dice_rattle"), _play_sfx(sid, &"dice_throw")]
-			var nick_tag := ", a lucky nick" if (total == 7 or total == 11) else ""
-			var line := "You cast the bones: %d and %d, %d%s. The pot is %s. Press to double it, or stand and settle." % [d1, d2, total, nick_tag, VoiceWords.money(stake)]
+			var nick_tag := ScreenWords.w("inn.hearth_activities.a_lucky_nick") if (total == 7 or total == 11) else ""
+			var line := ScreenWords.w("inn.hearth_activities.you_cast_the_bones_and_the_pot", {"d1": int(d1), "d2": int(d2), "total": int(total), "nick_tag": nick_tag, "money": VoiceWords.money(stake)})
 			return {
 				"ok": true,
-				"badge": "CAST %d + %d = %d%s" % [d1, d2, total, nick_tag],
+				"badge": ScreenWords.w("inn.hearth_activities.cast", {"d1": int(d1), "d2": int(d2), "total": int(total), "nick_tag": nick_tag}),
 				"detail": line,
 				"player_dice": [d1, d2],
 				"player_total": total,
@@ -1190,16 +1186,16 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				return {
 					"ok": false,
 					"error": "no_active_round",
-					"badge": "No active hand",
-					"detail": "Roll 2d6 Bones first to open a hand before pressing stakes.",
+					"badge": ScreenWords.w("inn.hearth_activities.no_active_hand"),
+					"detail": ScreenWords.w("inn.hearth_activities.roll_2d6_bones_first_to_open_a"),
 					"cues": ["ui_coin_clink"],
 				}
 			if int(dice["pressed_count"]) >= MAX_PRESSES_PER_HAND:
 				return {
 					"ok": false,
 					"error": "max_presses_reached",
-					"badge": "Table limit reached",
-					"detail": "The house allows %d doubles a hand. Stand and settle for %s." % [MAX_PRESSES_PER_HAND, VoiceWords.money(int(dice["current_pot"]))],
+					"badge": ScreenWords.w("inn.hearth_activities.table_limit_reached"),
+					"detail": ScreenWords.w("inn.hearth_activities.the_house_allows_doubles_a_hand", {"max_presses_per_hand": int(MAX_PRESSES_PER_HAND), "current_pot": VoiceWords.money(int(dice["current_pot"]))}),
 					"cues": ["ui_coin_clink"],
 				}
 			var add_pot := int(dice["current_pot"])
@@ -1207,8 +1203,8 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				return {
 					"ok": false,
 					"error": "insufficient_silver",
-					"badge": "Cannot double",
-					"detail": "Need %d more coppers to double the pot (have %d)." % [add_pot, int(st["silver"])],
+					"badge": ScreenWords.w("inn.hearth_activities.cannot_double"),
+					"detail": ScreenWords.w("inn.hearth_activities.need_more_coppers_to_double_the", {"add_pot": add_pot, "silver": int(st["silver"])}),
 					"cues": ["ui_coin_clink"],
 				}
 			var new_pot := add_pot * 2
@@ -1230,13 +1226,13 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				dice["silver_lost"] = int(dice["silver_lost"]) + new_pot
 				dice["net_silver"] = int(dice["silver_won"]) - int(dice["silver_lost"])
 				dice["hot_streak"] = 0
-				dice["last_outcome"] = "BUST"
+				dice["last_outcome"] = "BUST"  # l10n: ok (ids of an outcome)
 				var cues_b := [_play_sfx(sid, &"dice_throw"), _play_sfx(sid, &"mug_set")]
-				var line_b := "You pressed and cast %d and %d (%d): bust. The house takes %s." % [d1, d2, roll_sum, VoiceWords.money(new_pot)]
+				var line_b := ScreenWords.w("inn.hearth_activities.you_pressed_and_cast_and_bust", {"d1": int(d1), "d2": int(d2), "roll_sum": int(roll_sum), "money": VoiceWords.money(new_pot)})
 				return {
 					"ok": true,
-					"outcome": "BUST",
-					"badge": "Bust: the house takes %s" % VoiceWords.money(new_pot),
+					"outcome": "BUST",  # l10n: ok (ids of an outcome)
+					"badge": ScreenWords.w("inn.hearth_activities.bust_the_house_takes", {"money": VoiceWords.money(new_pot)}),
 					"detail": line_b,
 					"player_dice": [d1, d2],
 					"player_total": roll_sum,
@@ -1246,13 +1242,13 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 
 			var improved := mini(12, maxi(int(dice["player_total"]), roll_sum))
 			dice["player_total"] = improved
-			dice["last_outcome"] = "PRESSED"
+			dice["last_outcome"] = ScreenWords.w("inn.hearth_activities.pressed")
 			var cues_p := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"dice_throw")]
-			var line_p := "You double the pot to %s. You cast %d and %d (%d); your best hand is %d. Stand and settle when you like." % [VoiceWords.money(new_pot), d1, d2, roll_sum, improved]
+			var line_p := ScreenWords.w("inn.hearth_activities.you_double_the_pot_to_you_cast", {"money": VoiceWords.money(new_pot), "d1": int(d1), "d2": int(d2), "roll_sum": int(roll_sum), "improved": improved})
 			return {
 				"ok": true,
-				"outcome": "PRESSED",
-				"badge": "Pressed to %s (hand %d)" % [VoiceWords.money(new_pot), improved],
+				"outcome": ScreenWords.w("inn.hearth_activities.pressed"),
+				"badge": ScreenWords.w("inn.hearth_activities.pressed_to_hand", {"money": VoiceWords.money(new_pot), "improved": improved}),
 				"detail": line_p,
 				"player_dice": [d1, d2],
 				"player_total": improved,
@@ -1265,8 +1261,8 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				return {
 					"ok": false,
 					"error": "no_active_round",
-					"badge": "No active hand",
-					"detail": "Roll 2d6 Bones to start a hand before standing.",
+					"badge": ScreenWords.w("inn.hearth_activities.no_active_hand"),
+					"detail": ScreenWords.w("inn.hearth_activities.roll_2d6_bones_to_start_a_hand"),
 					"cues": ["ui_coin_clink"],
 				}
 			var pot := int(dice["current_pot"])
@@ -1281,7 +1277,7 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 			dice["round_active"] = false
 			dice["current_pot"] = 0
 
-			var outcome := "PUSH"
+			var outcome := "PUSH"  # l10n: ok (ids of an outcome)
 			var badge := ""
 			var line := ""
 			var cues: Array = []
@@ -1293,24 +1289,24 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 				dice["silver_won"] = int(dice["silver_won"]) + pot
 				dice["hot_streak"] = int(dice["hot_streak"]) + 1
 				dice["best_streak"] = maxi(int(dice["best_streak"]), int(dice["hot_streak"]))
-				badge = "You win %s (%s running)" % [VoiceWords.money(pot), VoiceWords.count(int(dice["hot_streak"]), "win")]
-				line = "Your %d beats the house's %d (%d and %d). You win %s; that is %s running." % [p_tot, h_tot, h1, h2, VoiceWords.money(pot), VoiceWords.count(int(dice["hot_streak"]), "win")]
+				badge = ScreenWords.w("inn.hearth_activities.you_win_running", {"money": VoiceWords.money(pot), "hot_streak": VoiceWords.count(int(dice["hot_streak"]), "win")})
+				line = ScreenWords.w("inn.hearth_activities.your_beats_the_houses_and_you", {"p_tot": p_tot, "h_tot": int(h_tot), "h1": int(h1), "h2": int(h2), "money": VoiceWords.money(pot), "hot_streak": VoiceWords.count(int(dice["hot_streak"]), "win")})
 				cues = [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"ui_notice_chime"), _play_sfx(sid, &"cheer")]
 				notice = _post_notice(sid, "knucklebones_table", line)
 			elif p_tot == h_tot:
-				outcome = "PUSH"
+				outcome = "PUSH"  # l10n: ok (ids of an outcome)
 				_adjust_silver(sid, pot)
 				dice["pushes"] = int(dice["pushes"]) + 1
-				badge = "A tie: the stake comes back"
-				line = "Your %d ties the house's %d (%d and %d). Your %s come back to you." % [p_tot, h_tot, h1, h2, VoiceWords.money(pot)]
+				badge = ScreenWords.w("inn.hearth_activities.a_tie_the_stake_comes_back")
+				line = ScreenWords.w("inn.hearth_activities.your_ties_the_houses_and_your", {"p_tot": p_tot, "h_tot": int(h_tot), "h1": int(h1), "h2": int(h2), "money": VoiceWords.money(pot)})
 				cues = [_play_sfx(sid, &"ui_coin_clink")]
 			else:
-				outcome = "LOSS"
+				outcome = "LOSS"  # l10n: ok (ids of an outcome)
 				dice["losses"] = int(dice["losses"]) + 1
 				dice["silver_lost"] = int(dice["silver_lost"]) + pot
 				dice["hot_streak"] = 0
-				badge = "House takes pot (-%s)" % VoiceWords.money(pot)
-				line = "The house's %d beats your %d (%d and %d). The house takes %s." % [h_tot, p_tot, h1, h2, VoiceWords.money(pot)]
+				badge = ScreenWords.w("inn.hearth_activities.house_takes_pot", {"money": VoiceWords.money(pot)})
+				line = ScreenWords.w("inn.hearth_activities.the_houses_beats_your_and_the", {"h_tot": int(h_tot), "p_tot": p_tot, "h1": int(h1), "h2": int(h2), "money": VoiceWords.money(pot)})
 				cues = [_play_sfx(sid, &"mug_set"), _play_sfx(sid, &"ui_coin_clink")]
 
 			dice["net_silver"] = int(dice["silver_won"]) - int(dice["silver_lost"])
@@ -1346,12 +1342,12 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 			var engine_count := rumour_engine.list_contracts().size() if rumour_engine != null else 0
 			var total_bills := BELORGARD_CONTRACTS.size() + engine_count
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Inspected %d Belorgard Valley notices: Road-Salt Escort (18s), Caravan Watch (24s), Hearthwood Levy (14s)." % total_bills
+			var line := ScreenWords.w("inn.hearth_activities.inspected_belorgard_valley", {"total_bills": int(total_bills)})
 			return {
 				"ok": true,
-				"badge": "%s on the board" % VoiceWords.count(total_bills, "bill"),
+				"badge": ScreenWords.w("inn.hearth_activities.on_the_board", {"count": VoiceWords.count(total_bills, "bill")}),
 				"detail": line,
-				"contracts": BELORGARD_CONTRACTS.duplicate(true),
+				"contracts": ScreenWords.said(BELORGARD_CONTRACTS).duplicate(true),
 				"rumour_engine_contracts": engine_count,
 				"inspections": int(bounty["inspections"]),
 				"cues": cues,
@@ -1368,8 +1364,8 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"ok": true,
 					"already_accepted": true,
 					"quest_id": ROAD_SALT_QUEST_ID,
-					"badge": "You already have this job",
-					"detail": "Salt-Road Escort is already in your journal.",
+					"badge": ScreenWords.w("inn.hearth_activities.you_already_have_this_job"),
+					"detail": ScreenWords.w("inn.hearth_activities.salt_road_escort_is_already_in"),
 					"cues": cues_a,
 				}
 			var q_ok := false
@@ -1381,8 +1377,8 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"quest_kind": "escort",
 					"situation_kind": "caravan_missing",
 					"settlement_id": _settlement_id,
-					"settlement_name": "The Sunken Flagon",
-					"giver_name": "Marta Quillfeather",
+					"settlement_name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"),
+					"giver_name": ScreenWords.w("inn.hearth_activities.marta_quillfeather"),
 					"state": "active",
 					"state_token": "open",
 					"clock": {
@@ -1393,21 +1389,21 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 						"urgency": 0.45,
 					},
 					"surfaces": {
-						"title": "Salt-Road Escort",
-						"objective": "Escort the winter road-salt wain past the Belorgard milestones before frost.",
-						"journal_full": "Pinned at The Sunken Flagon Bounty Post: salt-carters offer 18 coppers for an armed escort along the Belorgard highway.",
+						"title": ScreenWords.w("inn.hearth_activities.salt_road_escort"),
+						"objective": ScreenWords.w("inn.hearth_activities.escort_the_winter_road_salt"),
+						"journal_full": ScreenWords.w("inn.hearth_activities.pinned_at_the_sunken_flagon"),
 					},
 				}, cur_tick)
 			accepted_list.append(ROAD_SALT_QUEST_ID)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Accepted 'Salt-Road Escort' (18 coppers). It is in your journal."
+			var line := ScreenWords.w("inn.hearth_activities.accepted_salt_road_escort_18")
 			var notice := _post_notice(sid, "inn_bounty_post", line, true)
 			return {
 				"ok": true,
 				"already_accepted": false,
 				"quest_id": ROAD_SALT_QUEST_ID,
 				"quest_log_accepted": q_ok,
-				"badge": "Road-salt escort accepted",
+				"badge": ScreenWords.w("inn.hearth_activities.road_salt_escort_accepted"),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1426,7 +1422,7 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 			)
 			# Pick a deterministic unused note if possible when pinning multiple notes.
 			var chosen_idx := (r_idx + pinned.size()) % LOCAL_RUMOUR_POOL.size()
-			var r_text := LOCAL_RUMOUR_POOL[chosen_idx]
+			var r_text := ScreenWords.w(LOCAL_RUMOUR_POOL[chosen_idx])
 			var r_id := "flagon_rumour_s%d_%d" % [sid, pinned.size() + 1]
 			pinned.append({"id": r_id, "text": r_text, "tick": cur_tick})
 			if _quest_log != null:
@@ -1438,14 +1434,14 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"text": r_text,
 				})
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Pinned rumour note #%d: \"%s\"" % [pinned.size(), r_text]
+			var line := ScreenWords.w("inn.hearth_activities.pinned_rumour_note", {"pinned": pinned.size(), "r_text": r_text})
 			var notice := _post_notice(sid, "inn_bounty_post", line, true)
 			return {
 				"ok": true,
 				"rumour_id": r_id,
 				"rumour_text": r_text,
 				"pinned_count": pinned.size(),
-				"badge": "Rumour pinned (%d)" % pinned.size(),
+				"badge": ScreenWords.w("inn.hearth_activities.rumour_pinned", {"pinned": pinned.size()}),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1457,8 +1453,8 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 				return {
 					"ok": true,
 					"already_claimed": true,
-					"badge": "Provision already collected",
-					"detail": "You have already had Marta's evening provision.",
+					"badge": ScreenWords.w("inn.hearth_activities.provision_already_collected"),
+					"detail": ScreenWords.w("inn.hearth_activities.you_have_already_had_martas"),
 					"cues": cues_c,
 				}
 			bounty["provision_claimed"] = true
@@ -1467,13 +1463,13 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 			st["stamina_bonus"] = int(st["stamina_bonus"]) + 15
 			st["morale_bonus"] = int(st["morale_bonus"]) + 12
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Collected Innkeeper's Warmth Provision: +%s road stipend & freshly stoked hearth warmth." % VoiceWords.money(PROVISION_SILVER_STIPEND)
+			var line := ScreenWords.w("inn.hearth_activities.collected_innkeepers_warmth", {"money": VoiceWords.money(PROVISION_SILVER_STIPEND)})
 			var notice := _post_notice(sid, "inn_bounty_post", line)
 			return {
 				"ok": true,
 				"already_claimed": false,
 				"stipend_silver": PROVISION_SILVER_STIPEND,
-				"badge": "Warmth provision (+%s)" % VoiceWords.money(PROVISION_SILVER_STIPEND),
+				"badge": ScreenWords.w("inn.hearth_activities.warmth_provision", {"money": VoiceWords.money(PROVISION_SILVER_STIPEND)}),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1708,7 +1704,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "HearthEyebrow"
-	_modal_eyebrow.text = "The Sunken Flagon"
+	_modal_eyebrow.text = ScreenWords.w("inn.hearth_activities.the_sunken_flagon")
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.add_theme_font_override(&"font", label_font)
@@ -1719,7 +1715,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseHearthActivityButton"
-	InputPrompt.live(_modal_close_btn, "Close [@menu_back]")
+	InputPrompt.live(_modal_close_btn, ScreenWords.w("inn.hearth_activities.close"))
 	_modal_close_btn.custom_minimum_size = Vector2(98.0, 26.0)
 	_modal_close_btn.add_theme_font_size_override(&"font_size", 12)
 	_modal_close_btn.rotation = 0.0
@@ -1728,7 +1724,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_title = Label.new()
 	_modal_title.name = "HearthTitle"
-	_modal_title.text = "The Taproom Kettle"
+	_modal_title.text = ScreenWords.w("inn.hearth_activities.the_taproom_kettle")
 	_modal_title.theme_type_variation = &"TitleLabel"
 	_modal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_modal_title.custom_minimum_size = Vector2(360.0, 0.0)
@@ -1756,7 +1752,7 @@ func _ensure_modal_built() -> void:
 	root_vb.add_child(tab_row)
 
 	_tab_buttons.clear()
-	for spec: Dictionary in STATION_SPECS:
+	for spec: Dictionary in ScreenWords.said(STATION_SPECS):
 		var sid_k := String(spec["id"])
 		var tb := Button.new()
 		tb.name = "Tab_%s" % sid_k
@@ -1807,7 +1803,7 @@ func _ensure_modal_built() -> void:
 		tile.add_child(tvb)
 
 		var kl := Label.new()
-		kl.text = "METRIC %d" % (i + 1)
+		kl.text = ScreenWords.w("inn.hearth_activities.metric", {"i": int((i + 1))})
 		kl.add_theme_font_override(&"font", label_font)
 		kl.add_theme_font_size_override(&"font_size", 10)
 		kl.add_theme_color_override(&"font_color", accent_col)
@@ -1834,7 +1830,7 @@ func _ensure_modal_built() -> void:
 
 	# Up to 4 Interactive Tavern Action Buttons
 	var act_hdr := Label.new()
-	act_hdr.text = "What will you do?"
+	act_hdr.text = ScreenWords.w("inn.hearth_activities.what_will_you_do")
 	act_hdr.add_theme_font_override(&"font", label_font)
 	act_hdr.add_theme_font_size_override(&"font_size", 11)
 	act_hdr.add_theme_color_override(&"font_color", accent_col)
@@ -1851,7 +1847,7 @@ func _ensure_modal_built() -> void:
 
 		var btn := Button.new()
 		btn.name = "HearthActionButton%d" % i
-		btn.text = "Action %d" % (i + 1)
+		btn.text = ScreenWords.w("inn.hearth_activities.action_2", {"i": int((i + 1))})
 		btn.custom_minimum_size = Vector2(0.0, 30.0)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1899,7 +1895,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_badge_lbl = Label.new()
 	_feed_badge_lbl.name = "HearthOutcomeBadge"
-	_feed_badge_lbl.text = "Hearthside ready"
+	_feed_badge_lbl.text = ScreenWords.w("inn.hearth_activities.hearthside_ready")
 	_feed_badge_lbl.add_theme_font_override(&"font", label_font)
 	_feed_badge_lbl.add_theme_font_size_override(&"font_size", 11)
 	_feed_badge_lbl.add_theme_color_override(&"font_color", Color("#f2cf74"))
@@ -1908,7 +1904,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_detail_lbl = Label.new()
 	_feed_detail_lbl.name = "HearthOutcomeDetail"
-	_feed_detail_lbl.text = "Select an action above to order hearth fare, cast knucklebones, or sign a Belorgard notice."
+	_feed_detail_lbl.text = ScreenWords.w("inn.hearth_activities.select_an_action_above_to_order")
 	if body_reg != null:
 		_feed_detail_lbl.add_theme_font_override(&"font", body_reg)
 	_feed_detail_lbl.add_theme_font_size_override(&"font_size", 13)
@@ -1928,7 +1924,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "HearthFooter"
-	InputPrompt.live(_footer_lbl, "[@ui_accept] choose · [@menu_back] close")   # the button in focus takes ui_accept; E never chose here
+	InputPrompt.live(_footer_lbl, ScreenWords.w("inn.hearth_activities.choose_close"))   # the button in focus takes ui_accept; E never chose here
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
 	_footer_lbl.add_theme_color_override(&"font_color", muted_col)
@@ -2035,26 +2031,26 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var buffs: Dictionary = cst.get("buffs", {}) as Dictionary
 			var temp_c := float(int(th.get("net_camp_temp_milli_c", 22000))) / 1000.0
 			return [
-				{"k": "Purse", "v": "%s · %s · %s" % [VoiceWords.money(silver), VoiceWords.count(int(st["ales_ordered"]), "ale"), VoiceWords.count(int(st["stews_eaten"]), "stew")]},
-				{"k": "The fire", "v": "%s · %s%s" % [_warmth_word(temp_c), String(th.get("exposure_status", "cosy")).replace("_", " ").replace("cozy", "cosy").to_lower(), " · warmed by a meal" if int(buffs.get("warmth_milli_c", 0)) > 0 else ""]},
-				{"k": "Regulars' goodwill", "v": "%d · %s bought" % [int(st["regulars_goodwill"]), VoiceWords.count(int(st["rounds_bought"]), "round")]},
-				{"k": "It gives you", "v": "%d stamina · %d spirits" % [int(st["stamina_bonus"]), int(st["morale_bonus"])]},
+				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": "%s · %s · %s" % [VoiceWords.money(silver), VoiceWords.count(int(st["ales_ordered"]), "ale"), VoiceWords.count(int(st["stews_eaten"]), "stew")]},
+				{"k": ScreenWords.w("inn.hearth_activities.the_fire"), "v": "%s · %s%s" % [_warmth_word(temp_c), String(th.get("exposure_status", "cosy")).replace("_", " ").replace("cozy", "cosy").to_lower(), ScreenWords.w("inn.hearth_activities.warmed_by_a_meal") if int(buffs.get("warmth_milli_c", 0)) > 0 else ""]},
+				{"k": ScreenWords.w("inn.hearth_activities.regulars_goodwill"), "v": "%d · %s bought" % [int(st["regulars_goodwill"]), VoiceWords.count(int(st["rounds_bought"]), "round")]},
+				{"k": ScreenWords.w("inn.hearth_activities.it_gives_you"), "v": ScreenWords.w("inn.hearth_activities.stamina_spirits", {"stamina_bonus": int(st["stamina_bonus"]), "morale_bonus": int(st["morale_bonus"])})},
 			]
 
 		"knucklebones_table":
 			var d: Dictionary = st["dice"] as Dictionary
 			var pd: Array = d["player_dice"] as Array
 			var hd: Array = d["house_dice"] as Array
-			var hand_txt := "Ready to cast"
+			var hand_txt := ScreenWords.w("inn.hearth_activities.ready_to_cast")
 			if bool(d["round_active"]):
-				hand_txt = "In play: %d and %d, %d · the pot %s" % [int(pd[0]), int(pd[1]), int(d["player_total"]), VoiceWords.money(int(d["current_pot"]))]
+				hand_txt = ScreenWords.w("inn.hearth_activities.in_play_and_the_pot", {"pd": int(pd[0]), "pd2": int(pd[1]), "player_total": int(d["player_total"]), "current_pot": VoiceWords.money(int(d["current_pot"]))})
 			elif int(d["house_total"]) > 0:
-				hand_txt = "%s · you %d, the house %d" % [{"WIN": "You won", "LOSS": "The house won", "PUSH": "A tie"}.get(String(d["last_outcome"]), String(d["last_outcome"]).capitalize()), int(d["player_total"]), int(d["house_total"])]
+				hand_txt = ScreenWords.w("inn.hearth_activities.you_the_house", {"last_outcome": {"WIN": ScreenWords.w("inn.hearth_activities.you_won"), "LOSS": ScreenWords.w("inn.hearth_activities.the_house_won"), "PUSH": ScreenWords.w("inn.hearth_activities.a_tie")}.get(String(d["last_outcome"]), String(d["last_outcome"]).capitalize()), "player_total": int(d["player_total"]), "house_total": int(d["house_total"])})
 			return [
-				{"k": "Purse & stake", "v": "%s · stake %s" % [VoiceWords.money(silver), VoiceWords.money(int(d["stake"]))]},
-				{"k": "Current hand", "v": hand_txt},
-				{"k": "Record & streak", "v": "%d won, %d lost, %d drawn · streak of %d, best %d" % [int(d["wins"]), int(d["losses"]), int(d["pushes"]), int(d["hot_streak"]), int(d["best_streak"])]},
-				{"k": "Table ledger", "v": "won %s, lost %s" % [VoiceWords.money(int(d["silver_won"])), VoiceWords.money(int(d["silver_lost"]))]},
+				{"k": ScreenWords.w("inn.hearth_activities.purse_stake"), "v": "%s · stake %s" % [VoiceWords.money(silver), VoiceWords.money(int(d["stake"]))]},
+				{"k": ScreenWords.w("inn.hearth_activities.current_hand"), "v": hand_txt},
+				{"k": ScreenWords.w("inn.hearth_activities.record_streak"), "v": ScreenWords.w("inn.hearth_activities.won_lost_drawn_streak_of_best", {"wins": int(d["wins"]), "losses": int(d["losses"]), "pushes": int(d["pushes"]), "hot_streak": int(d["hot_streak"]), "best_streak": int(d["best_streak"])})},
+				{"k": ScreenWords.w("inn.hearth_activities.table_ledger"), "v": ScreenWords.w("inn.hearth_activities.won_lost", {"silver_won": VoiceWords.money(int(d["silver_won"])), "silver_lost": VoiceWords.money(int(d["silver_lost"]))})},
 			]
 
 		_: # inn_bounty_post
@@ -2063,10 +2059,10 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var pinned: Array = b["pinned_rumours"] as Array
 			var active_quests := _quest_log.get_entries(slot_id, "active").size() if _quest_log != null else accepted.size()
 			return [
-				{"k": "Purse", "v": "%s · provision %s" % [VoiceWords.money(silver), "claimed" if bool(b["provision_claimed"]) else "waiting (%s)" % VoiceWords.money(PROVISION_SILVER_STIPEND)]},
-				{"k": "Your work", "v": "%s in hand · the escort is %s" % [VoiceWords.count(active_quests, "job"), "yours" if (ROAD_SALT_QUEST_ID in accepted) else "open"]},
-				{"k": "Pinned rumours", "v": "%s pinned · %s" % [VoiceWords.count(pinned.size(), "note"), VoiceWords.count(int(b["inspections"]), "look", "looks")]},
-				{"k": "Valley board", "v": "%s posted" % VoiceWords.count(BELORGARD_CONTRACTS.size(), "bill")},
+				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": "%s · provision %s" % [VoiceWords.money(silver), "claimed" if bool(b["provision_claimed"]) else "waiting (%s)" % VoiceWords.money(PROVISION_SILVER_STIPEND)]},
+				{"k": ScreenWords.w("inn.hearth_activities.your_work"), "v": ScreenWords.w("inn.hearth_activities.in_hand_the_escort_is", {"count": VoiceWords.count(active_quests, "job"), "road_salt_quest_id": "yours" if (ROAD_SALT_QUEST_ID in accepted) else "open"})},
+				{"k": ScreenWords.w("inn.hearth_activities.pinned_rumours"), "v": "%s pinned · %s" % [VoiceWords.count(pinned.size(), "note"), VoiceWords.count(int(b["inspections"]), "look", "looks")]},
+				{"k": ScreenWords.w("inn.hearth_activities.valley_board"), "v": "%s posted" % VoiceWords.count(BELORGARD_CONTRACTS.size(), "bill")},
 			]
 
 
@@ -2077,7 +2073,7 @@ func _refresh_modal() -> void:
 	var st := _slot_ref(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "The Sunken Flagon"
+	_modal_eyebrow.text = ScreenWords.w("inn.hearth_activities.the_sunken_flagon")
 	_modal_title.text = String(spec["title"])
 	_modal_subtitle.text = String(spec["subtitle"])
 
@@ -2098,7 +2094,7 @@ func _refresh_modal() -> void:
 		var td: Dictionary = tiles[i] as Dictionary
 		(row["k"] as Label).text = PlainWords.line(String(td["k"]))
 		var said := PlainWords.fact(String(td["v"]))
-		(row["v"] as Label).text = said if said != "" else "none yet"
+		(row["v"] as Label).text = said if said != "" else ScreenWords.w("inn.hearth_activities.none_yet")
 		(row["sb"] as StyleBoxFlat).border_color = accent
 
 	var acts: Array = spec.get("actions", []) as Array
@@ -2109,7 +2105,7 @@ func _refresh_modal() -> void:
 			var lbl_txt := String(ad["label"])
 			if _active_station_id == "knucklebones_table" and String(ad["id"]) == "cycle_stake":
 				var cur_stake := int((st["dice"] as Dictionary)["stake"])
-				lbl_txt = "1. Set the stake (now %s)" % VoiceWords.money(cur_stake)
+				lbl_txt = ScreenWords.w("inn.hearth_activities.n_1_set_the_stake_now", {"money": VoiceWords.money(cur_stake)})
 			_action_buttons[i].text = lbl_txt
 			_action_hints[i].visible = true
 			_action_hints[i].text = "  %s" % String(ad["hint"])
@@ -2122,11 +2118,11 @@ func _refresh_modal() -> void:
 	if last_b != "":
 		_feed_badge_lbl.text = last_b
 		_feed_detail_lbl.text = last_d
-		_feed_meta_lbl.text = "Purse: %s" % VoiceWords.money(int(st["silver"]))
+		_feed_meta_lbl.text = ScreenWords.w("inn.hearth_activities.purse_2", {"silver": VoiceWords.money(int(st["silver"]))})
 	else:
-		_feed_badge_lbl.text = "Ready when you are"
+		_feed_badge_lbl.text = ScreenWords.w("inn.hearth_activities.ready_when_you_are")
 		_feed_detail_lbl.text = String(spec["motto"])
-		_feed_meta_lbl.text = "Purse: %s" % VoiceWords.money(int(st["silver"]))
+		_feed_meta_lbl.text = ScreenWords.w("inn.hearth_activities.purse_2", {"silver": VoiceWords.money(int(st["silver"]))})
 
 	if ModalCard.active():
 		var facts: Array = []
@@ -2136,7 +2132,7 @@ func _refresh_modal() -> void:
 		for i in mini(_action_buttons.size(), acts.size()):
 			choices.append({"id": str(i), "text": ModalCard.unnumbered(_action_buttons[i].text), "hint": String((acts[i] as Dictionary)["hint"]),
 				"enabled": not _action_buttons[i].disabled})
-		ModalCard.present(_modal_layer, _modal_panel, {"title": String(spec["title"]), "subtitle": "The Sunken Flagon", "body": String(spec["motto"]),
+		ModalCard.present(_modal_layer, _modal_panel, {"title": String(spec["title"]), "subtitle": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), "body": String(spec["motto"]),
 			"facts": facts, "notice": {"title": last_b, "text": last_d} if last_b != "" else {}, "choices": choices},
 			func(id: String) -> void: _on_action_btn_pressed(int(id)), func() -> void: close_activity(true))
 		return
@@ -2273,4 +2269,4 @@ func state_digest() -> String:
 
 ## Heat in words (VOICE: no degrees).
 static func _warmth_word(c: float) -> String:
-	return "Cold" if c < 8.0 else "Cool" if c < 15.0 else "Warm" if c < 30.0 else "Hot"
+	return ScreenWords.w("inn.hearth_activities.cold") if c < 8.0 else ScreenWords.w("inn.hearth_activities.cool") if c < 15.0 else ScreenWords.w("inn.hearth_activities.warm") if c < 30.0 else ScreenWords.w("inn.hearth_activities.hot")
