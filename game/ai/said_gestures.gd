@@ -100,6 +100,14 @@ static func at_table(habit: StringName, actor: RigActor) -> StringName:
 	return &"yes" if actor.rig.hand_free(&"weapon_r") and actor.rig.hand_free(&"weapon_l") else &"no"
 
 
+## What of a line is words: every "*gesture*" left out ("" when he says nothing).
+static func bare_all(text: String) -> String:
+	var out := text.strip_edges()
+	while out.count("*") >= 2:
+		out = bare(out)
+	return out
+
+
 ## The line without its gesture.
 static func bare(text: String) -> String:
 	var a := text.find("*")
