@@ -307,3 +307,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 16:27 UTC: GT3 takes 1223_162523_worldgen (4a4ee910).
 - 2026-12-23 16:27 UTC: heartbeat (running: 1223_155637_one-playtest3_b test_n_mixed_week_e2e, 1223_161110_worldgen test_every_place_stands, 1223_161446_motion test_out_of_the_water, 1223_161446_motion test_ledge; 266 waiting)
 - 2026-12-23 16:36 UTC: GT3 takes 1223_163523_worldgen (f115f6dc).
+- 2026-12-23 16:42 UTC: GT3 takes 1223_163937_motion (08002f07).
