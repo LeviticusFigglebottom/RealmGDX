@@ -19,3 +19,6 @@ FAIL east to west (2120 m in 64 s): the ground under the focus was live at every
 FAIL corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 452 looks (3 misses) and so was the ground 250 m ahead (152 misses)
 REGION SWEEP: 2 FAILED
 ```
+
+## Notes
+- Batch 3 (f4168316), first run: static memory 2130 MB before, 2637 at the peak, 2168 after: +38, so that row is green, **but the start is about 900 MB higher than on batch 1 (1232)**. The two reds are the ground coming late (47 and 159 looks missed; slowest block job 7.1 s, 0.75 s on f00b14e8). An import and two other jobs ran beside it, so the misses may be load: it runs once more alone on the box.
