@@ -3507,6 +3507,8 @@ func record_site_dungeon_progress(
 			res = save.learn_boss(player_slot, site_id, String(arg))
 		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
+		"moment":       # dungeons: what the kind's moment has changed for good (SiteMoments)
+			res = save.mark_moment(site_id, String(arg))
 		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
 			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
 		_:

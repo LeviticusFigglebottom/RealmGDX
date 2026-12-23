@@ -20,7 +20,7 @@ const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy); delve_marks (supplies found,
 ## falls of this player, DelveRecord), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy"]
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "moment"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
@@ -442,6 +442,27 @@ static func _read_opt(row: Dictionary, r: Dictionary, sets: Array) -> void:
 					a.append(String(v))
 			a.sort()
 			r[k] = a
+
+
+# ------------------------------------------------------------------ the moment of a kind (SiteMoments)
+
+## What has happened in the room of the kind's moment, for everyone: "begun:<n>" (once, whichever way it began), "dug".
+func mark_moment(site_id: String, tag: String) -> Dictionary:
+	if site_id == "" or not (tag == "dug" or (tag.begins_with("begun:") and tag.trim_prefix("begun:").is_valid_int())):
+		return _r(false, false)
+	var had := SiteMoments.begun(moment_tags(site_id))
+	if tag == "dug" and had < 0:
+		return _r(false, false)
+	if tag != "dug" and had >= 0:
+		return _r(true, false)
+	var st := _site(site_id)
+	if not st.has("moment"):
+		st["moment"] = []
+	return _r(true, _add(st["moment"], tag))
+
+
+func moment_tags(site_id: String) -> Array:
+	return ((shared.get(site_id, {}) as Dictionary).get("moment", []) as Array).duplicate()
 
 
 # ------------------------------------------------------------------ cloud S: puzzles and clues

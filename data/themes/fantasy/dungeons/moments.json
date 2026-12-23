@@ -1,0 +1,40 @@
+{
+ "format": "realm-dungeon-moments",
+ "schema_version": 1,
+ "doc": "What happens in the room of a kind's moment (judge.json `moment`), for SiteMoments (what is built, and what stays afterwards) and SiteStage (what is seen and heard). `stage`: collapse (the passage he came in by falls in), crew (sleepers sit in the room and rise one by one), tide (a basin fills and what lay in it floats). `line` is said when it begins, `after` when it is over. Times in seconds from the beginning, lengths in metres. `sounds`: when -> [cue, pitch, decibels].",
+ "dust": "5c5245",
+ "kinds": {
+  "mine": {
+   "stage": "collapse",
+   "line": "The props groan. Dust runs from the roof behind you.",
+   "after": "The gallery you came by has come down. One might dig a way through.",
+   "warn_s": 1.8,
+   "depth_m": 1.6,
+   "dig": {"prompt": "Pull the stones away", "pulls": 4, "lines": ["You drag a prop out of the heap.", "Stones roll past your boots.", "Air comes through a gap.", "The way is open again."]},
+   "stones": {"n": 3, "hurt": 9.0, "radius_m": 0.8, "ring_m": [1.2, 3.4], "warn_s": 1.1},
+   "sounds": {"warn": ["door_open", 0.45, 0.0], "fall": ["land_stone", 0.42, 3.0], "stone": ["land_stone", 0.7, -3.0], "dig": ["step_stone_2", 0.6, -4.0]}
+  },
+  "barrow": {
+   "stage": "crew",
+   "line": "The dead crew lift their heads from the oars.",
+   "after": "The last of the crew falls across the bench. The ship is still.",
+   "crew": {"species": "skeleton", "n": 3, "still": 3},
+   "first_s": 1.6,
+   "every_s": 1.5,
+   "near_m": 5.0,
+   "wait_s": 9.0,
+   "light_k": 0.35,
+   "light_s": 5.0,
+   "sounds": {"warn": ["door_open", 0.5, -4.0], "rise": ["bone_rattle", 0.85, 0.0]}
+  },
+  "smugglers_cove": {
+   "stage": "tide",
+   "line": "Water runs in under the rock. The tide has turned.",
+   "after": "The wreck lifts off the sand, and floats.",
+   "rise_s": 14.0,
+   "near_m": 6.0,
+   "wait_s": 5.0,
+   "sounds": {"warn": ["spell_water_cast", 0.6, -4.0], "rise": ["water_stream", 0.9, 0.0], "creak": ["door_open", 0.4, -3.0]}
+  }
+ }
+}
