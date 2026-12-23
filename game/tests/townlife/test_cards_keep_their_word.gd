@@ -234,7 +234,7 @@ func _orchard() -> void:
 	var honest := func(b: Dictionary) -> bool: return bool(b["there"]) and bool(b["on"]) == bool(res["ok"]) and (bool(res["ok"]) or String(b["hint"]) == String(res["text"]))
 	_gate("CK6", opened and have < need and not bool(res["ok"]) and honest.call(but), "the town asks a standing of %d, his is %d: the button is shut and says so" % [need, have], str(but))
 	_gate("CK6p", not honest.call({"there": true, "on": true, "hint": but["hint"]}), "planted: a lit button that refuses fails the check")
-	v.session.surfaces.credit_coin(slot, -400)
+	v.session.surfaces.credit_coin(slot, 40 - homes.purse_of(slot))      # HARNESS: a light purse, for the next door and the drill-master
 	if v.session.purse != null:
 		v.session.purse.reconcile(slot)
 	await _shut()
