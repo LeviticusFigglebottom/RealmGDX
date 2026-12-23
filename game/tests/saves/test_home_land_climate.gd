@@ -60,6 +60,11 @@ func _run() -> void:
 	for id3: String in HomeLand.known_lands():
 		_ok(DataRoot.load_json("biomes/%s.json" % id3) is Dictionary and String(((DataRoot.load_json("biomes/%s.json" % id3) as Dictionary)["placement"] as Dictionary)["coast"]) != "required", "%s is a land, without a coast" % id3)
 
+	var basin: Dictionary = DataRoot.load_json(HomeLand.BASIN_REL)
+	for id4: String in basin["home_wear"]:
+		if id4 != "doc":
+			_ok(HomeLand.known(id4) == id4 and String((basin["home_wear"][id4] as Dictionary).get("hedge", "wall")) in ["dry_wall", "wall", "hedge", "thorn_hedge", "fence"], "%s wears what there is" % id4)
+
 	# in the game
 	var tmp := OS.get_user_data_dir().path_join("home_land_climate_test")
 	DirAccess.make_dir_recursive_absolute(tmp)
@@ -82,6 +87,35 @@ func _run() -> void:
 	_ok(bool(hot.action_quick_save().get("ok", false)), "it is saved")
 	var path := hot.quick_save_path()
 	await Lib.close(self, hot)
+	# deep winter: still water bears a man, the river does not
+	var winter: LivingValley = await Lib.open(self, tmp, {"seed": 7, "overrides": {"world.climate": "frozen"}})
+	var ow: VoxelOverworld = winter.world.overworld
+	var ice: Node = ow.find_child("Ice", true, false) if ow != null else null
+	_ok(ice is StaticBody3D and int(ow.stats.get("ice_boxes", 0)) > 0, "a frozen journey: the mill's bay is ice (%s boxes)" % (str(ow.stats.get("ice_boxes", 0)) if ow != null else "no"))
+	if ice is StaticBody3D:
+		if plant == "thin":
+			(ice as StaticBody3D).get_child(0).position.x += 40.0
+		await physics_frame
+		await physics_frame
+		var wrong_ice := 0
+		var bears := 0
+		var open_water := 0
+		for i in 160:
+			for j in 200:
+				var x := -140.0 + float(i) * 0.5 + 0.25
+				var z := -20.0 + float(j) * 0.5 + 0.25
+				if absf(ow._water_top(int(floor((x - ow.field.x0) * 2.0)), int(floor((z - ow.field.z0) * 2.0))) - ow.field.water_level) > 0.01:
+					continue
+				var q := PhysicsRayQueryParameters3D.create(Vector3(x, ow.field.water_level + 0.3, z), Vector3(x, ow.field.water_level - 0.2, z), 1)
+				var hit := winter.world.get_world_3d().direct_space_state.intersect_ray(q)
+				var on_ice := hit.get("collider") == ice
+				var should := ow._ice_at(x, z) > 0.75
+				bears += 1 if on_ice else 0
+				open_water += 0 if should else 1
+				if on_ice != should and hit.is_empty() == should:
+					wrong_ice += 1
+		_ok(wrong_ice == 0 and bears > 200 and open_water > 200, "it bears where the water stands still (%d places) and nowhere on the river (%d); wrong in %d" % [bears, open_water, wrong_ice])
+	await Lib.close(self, winter)
 	# opened by a session that has no rules of its own at hand: the word comes from the save
 	var back: LivingValley = await Lib.open(self, tmp, {"seed": 7, "save_path": path})
 	_ok(back.session.home_land == want and back.world.home_land == want, "loaded: %s again" % want)

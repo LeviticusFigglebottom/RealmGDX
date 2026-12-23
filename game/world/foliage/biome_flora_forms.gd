@@ -132,6 +132,10 @@ func _birch() -> void:
 		var reach := 11.0 * (1.15 - t) + 5.0
 		var end := at + Vector3(cos(a) * reach, 7.0 + r(20 + i) * 4.0, sin(a) * reach)
 		vol.fill_taper(at, end, 1.2, 0.7, g["bark"], sd + i)
+		if num("bare", 0.0) > 0.5:
+			for w in 3:
+				vol.fill_taper(at.lerp(end, 0.6 + 0.2 * w), end + Vector3(cos(a + w - 1.0) * 6.0, 5.0 + w * 2.0, sin(a + w - 1.0) * 6.0), 0.8, 0.5, g["bark"], sd + i * 9 + w)
+			continue
 		# An airy crown: a few small rough clusters per branch, never one ball.
 		for k in 3:
 			var cc := at.lerp(end, 0.55 + 0.25 * k) + Vector3((r(30 + i * 5 + k) - 0.5) * 6.0, 2.0 + k * 2.0, (r(40 + i * 5 + k) - 0.5) * 6.0)

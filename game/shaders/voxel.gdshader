@@ -20,6 +20,7 @@ uniform float sky_floor = 0.28;      // fill left in fully enclosed spots (light
 uniform float translucency = 1.0;    // light passing through leaves toward the viewer (0 = off)
 uniform float albedo_gain = 1.0;     // overworld: the valley rig lights far harder than the hamlet set, so its voxels sit darker
 uniform bool snowy = false;          // a land with snow is laid (RegionBiomeLook.dress_plants): it lies on roofs, walls and sills as on the ground
+uniform vec4 leaf_hue = vec4(1.0, 1.0, 1.0, 0.0);      // another land's leaves: a hue, and how far they go to it (RegionBiomeLook.dress_plants)
 uniform float conditions = 1.0;      // 0 = off: ignore the simulated wetness
 uniform sampler3D wetness_grid : filter_linear, repeat_disable;
 uniform vec3 grid_origin;            // world position of the grid's (0,0,0) corner
@@ -125,6 +126,9 @@ void fragment() {
 		vec3 vx = floor(world_pos * 16.0 + 0.01);
 		float streak = fract(sin(dot(vx.xz, vec2(12.9898, 78.233))) * 43758.5453);
 		alb *= mix(vec3(1.0), vec3(0.60, 0.55, 0.46), clamp(grime * (0.35 + 0.65 * streak), 0.0, 0.8));
+	}
+	if (foliage > 0.5) {
+		alb = mix(alb, dot(alb, vec3(0.3, 0.59, 0.11)) * leaf_hue.rgb, leaf_hue.a);
 	}
 	float rough = 0.92;
 	float spec = 0.25;
