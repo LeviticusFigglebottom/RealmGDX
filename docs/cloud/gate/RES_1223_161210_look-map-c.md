@@ -1,4 +1,4 @@
-# Result 1223_161210_look-map-c (part, 2 to come, 16:27 UTC, by GT8)
+# Result 1223_161210_look-map-c (final, 16:30 UTC, by GT8)
 - branch: claude/prod-ui-compass-one@518b758f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,12 +6,14 @@
 | test_compass_goal | 0 | 85 | 0 | 1 |
 | test_controls_remap_journey | 0 | 101 | 0 | 1 |
 | test_l10n_string_table | 0 | 2 | 0 | 2 |
+| test_living_valley_integrated | 0 | 273 | 0 | 1 |
 | test_map_truth | 0 | 185 | 0 | 1 |
 | test_mouse_capture_modals | 0 | 79 | 0 | 1 |
 | test_overhaul_p1_ui_detox | 0 | 41 | 0 | 1 |
 | test_pad_first_hour | 0 | 280 | 0 | 1 |
 | test_playable_wave4_wiring | 0 | 106 | 0 | 4 |
 | test_player_screens | 0 | 41 | 0 | 0 |
+| test_region_places | 0 | 288 | 0 | 1 |
 | test_ten_screens_host | 0 | 61 | 0 | 0 |
 | test_ws7_economy | 0 | 122 | 0 | 2 |
 | test_z_first_hour | 0 | 163 | 0 | 1 |
@@ -31,6 +33,11 @@ CONTROLS_REMAP_JOURNEY_SUMMARY: passed=28 failed=0
 **test_l10n_string_table** (rc=0, 2 s)
 ```
 L10N_SUMMARY: passed=28 failed=0 keys=385
+```
+
+**test_living_valley_integrated** (rc=0, 273 s)
+```
+LIVING_VALLEY_INTEGRATED ALL_PASS passed=29 failed=0 total=29
 ```
 
 **test_map_truth** (rc=0, 185 s)
@@ -59,6 +66,11 @@ L10N_SUMMARY: passed=28 failed=0 keys=385
 ```
 PLAYER SCREENS SUITE: PASS (34/34 passed, failed=0, 8412 ms)
 1 rows
+```
+
+**test_region_places** (rc=0, 288 s)
+```
+REGION PLACES: PASS (31 passed, 0 failed)
 ```
 
 **test_ten_screens_host** (rc=0, 61 s)
