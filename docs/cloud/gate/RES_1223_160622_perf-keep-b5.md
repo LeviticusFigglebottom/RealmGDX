@@ -38,3 +38,4 @@ ok   R1 the loading card came up 554 ms into the 2908 ms hold and is gone once h
 ## Notes
 - test_settlement_actors: only the planted row of seed 4, as on batch 2 and batch 4 (the game's own row holds); test_valley_ground, red on batch 4, is green here.
 - **test_region_pages: Belorgard's shipped field cache does not fit this commit: it names voxel_field_97006a3b..., the shipped folder has none by that name, so the field is made anew at a first start.** The cells are right (268bc68b7cbdfc01 both ways). Bake it: tools/ci/shipped_cache_check.sh --write. The row was green on c2b24555.
+- test_region_safety: the hold after a teleport into the country is 2.9 s here (14.0 and 15.3 s on c2b24555, 3.5 s before the slopes): mended.
