@@ -73,6 +73,8 @@ var refusals := {}                   # reason -> count
 var rider: RigActor = null
 var call_target := Vector3.INF
 var call_t := 0.0
+var comes: HorseComes = null          # on her way to whoever called her
+var _room: PhysicsShapeQueryParameters3D = null
 var exclude: Array[RID] = []
 var ticks := 0
 var tick_usec := 0                   # total, for the perf gate
@@ -178,6 +180,8 @@ func tick(dt: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	ticks += 1
 	refusal = &""
+	if mode != &"called":
+		comes = null
 	match mode:
 		&"stabled":
 			_rest(dt)
@@ -188,7 +192,8 @@ func tick(dt: float) -> void:
 			else:
 				_step(rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
-			_step(_call_intent(dt), false, false, dt, false)
+			var on := _call_intent(dt)
+			_step(on, false, false, dt, false)
 		_:
 			if absf(speed) < 0.001 and absf(yaw_rate) < 0.001 and _settled:
 				gait = &"halt"
@@ -211,9 +216,10 @@ func _rest(dt: float) -> void:
 	_set_frame("stand")
 
 
-## Sets her off toward `target` (the caller), on her own legs over the ground.
-func call_to(target: Vector3) -> void:
+## Sets her off toward `target`, on her own legs over the ground; to `caller` when he is given, wherever he goes meanwhile (HorseComes).
+func call_to(target: Vector3, caller: Node3D = null) -> void:
 	call_target = target
+	comes = HorseComes.new(self, target, caller)
 	call_t = 0.0
 	_fan_t = 0.0
 	_settled = false
@@ -222,20 +228,53 @@ func call_to(target: Vector3) -> void:
 
 func _call_intent(dt: float) -> Vector3:
 	call_t += dt
-	var to := call_target - global_position
-	to.y = 0.0
-	var d := to.length()
-	if d <= MountData.rf("call_arrive_m", 3.0):
+	comes.step(dt)
+	call_target = comes.him()
+	if comes.done:
 		mode = &"idle"
+		comes = null
 		arrived.emit()
 		return Vector3.ZERO
-	var dir := to / d
+	return comes.dir if comes.dir != Vector3.ZERO else forward()
+
+
+## Toward `dir` round what she refuses, thought over ten times a second.
+func _around(dir: Vector3, dt: float) -> Vector3:
 	_fan_t -= dt
 	if _fan_t > 0.0 and _fan_dir != Vector3.ZERO:
 		return _fan_dir
 	_fan_t = 0.1
 	_fan_dir = _fan(dir, dt)
 	return _fan_dir
+
+
+## Whether she could not stand at `p` turned `yaw`, or (unless it is her journey's end) not go on from there.
+func refuses_at(p: Vector3, yaw: float, end := false) -> bool:
+	var d := Vector3(sin(yaw), 0.0, cos(yaw))
+	var f := p + d * BODY_HALF
+	var r := p - d * BODY_HALF
+	var gy := terrain.ground_y(p.x, p.z)
+	var fy := terrain.ground_y(f.x, f.z)
+	var ry := terrain.ground_y(r.x, r.z)
+	if not end and _blocked_along(d, 1.0, Vector3(p.x, gy, p.z)) != &"":
+		return true
+	if not terrain.inside(f.x, f.z) or absf(fy - ry) > 2.0 * BODY_HALF * tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))):
+		return true
+	var wy := terrain.water_y(Vector3(p.x, gy, p.z))
+	if is_finite(wy) and wy - gy > MountData.rf("deep_m", 1.1):
+		return true
+	if not is_inside_tree():
+		return false
+	if _room == null:
+		_room = PhysicsShapeQueryParameters3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(0.7, 0.8, 2.4)
+		_room.shape = bx
+		_room.collision_mask = 1
+	_room.exclude = exclude
+	var tilt := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -atan2(fy - ry, BODY_HALF * 2.0))
+	_room.transform = Transform3D(tilt, Vector3(p.x, maxf(gy, (fy + ry) * 0.5) + 1.0, p.z) + d * 0.2)
+	return not get_world_3d().direct_space_state.intersect_shape(_room, 1).is_empty()
 
 
 func _fan(dir: Vector3, dt: float) -> Vector3:
@@ -259,17 +298,6 @@ func _fan(dir: Vector3, dt: float) -> Vector3:
 	return dir
 
 
-## The gait a called horse asks for at distance `d`.
-static func call_gait(d: float) -> StringName:
-	if d > 25.0:
-		return StringName(String(MountData.ride("call_speed_gait", "gallop")))
-	if d > 12.0:
-		return &"canter"
-	if d > 6.0:
-		return StringName(String(MountData.ride("call_near_gait", "trot")))
-	return &"walk"
-
-
 func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool, ahead := false) -> void:
 	var fwd := forward()
 	var dir := Vector3(dir_in.x, 0.0, dir_in.z)
@@ -290,11 +318,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		else:
 			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
 			var g := &"trot"
-			if not ridden:
-				g = call_gait(Vector2(call_target.x - pos.x, call_target.z - pos.z).length())
-				if blown and g in [&"canter", &"gallop"]:
-					g = &"trot"
-			elif collect:
+			if collect:
 				g = &"walk"
 				sprint_t = 0.0
 			elif sprint and not blown:
@@ -306,6 +330,10 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
+			if comes != null:
+				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
+				if is_finite(comes.rate):
+					want_rate = clampf(comes.rate, -max_turn, max_turn)
 	else:
 		sprint_t = 0.0
 	if _shy_t > 0.0:
@@ -316,7 +344,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var wy := terrain.water_y(Vector3(pos.x, gy, pos.z))
 	water_depth = maxf(0.0, wy - gy) if is_finite(wy) else 0.0
 	on_road = terrain.on_road(pos.x, pos.z)
-	if want > 0.0 and on_road:
+	if want > 0.0 and on_road and comes == null:
 		want *= MountData.rf("road_bonus", 1.15)
 	if water_depth > MountData.rf("wade_m", 0.35):
 		want = clampf(want, -MountData.rf("wade_speed", 1.6), MountData.rf("wade_speed", 1.6))
@@ -339,7 +367,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if want > speed:
 		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
 	else:
-		var dec := MountData.rf("brake", 5.5) if reining else MountData.rf("coast", 2.4)
+		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else MountData.rf("coast", 2.4)
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
 	var ta := MountData.rf("turn_accel", 4.0) * dt
@@ -382,8 +410,8 @@ func _grade(d: Vector3) -> float:
 
 
 ## Why she would not go along `d` (unit, flat) from here: &"slope", &"drop", &"water", &"edge", &"wall" or &"".
-func _blocked_along(d: Vector3, reach: float) -> StringName:
-	var p := global_position
+func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringName:
+	var p := from_p if from_p.is_finite() else global_position
 	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
 	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0))
 	if not terrain.inside(b.x, b.z):

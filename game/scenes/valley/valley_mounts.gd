@@ -698,7 +698,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if d > MountData.rf("call_radius_m", 160.0):
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
-	hb.call_to(a.global_position)
+	hb.call_to(a.global_position, a)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(MountData.prompt("call"))
 	horse_called.emit(slot, horse_id)
