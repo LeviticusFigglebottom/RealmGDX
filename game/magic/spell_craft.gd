@@ -174,6 +174,11 @@ static func will_cost(school: String, form: String, mods_mult := 1.0) -> float:
 	return f if f < 0.0 else maxf(1.0, roundf(f * float((w.get("schools", {}) as Dictionary).get(school, 1.0)) * mods_mult))
 
 
+## A number of the known bolts (Flame, Tide, Storm off the staff: walked.json bodies.known_bolt), or `fallback`.
+static func known_bolt(key: String, fallback: Variant) -> Variant:
+	return ((rules().get("bodies", {}) as Dictionary).get("known_bolt", {}) as Dictionary).get(key, fallback)
+
+
 ## The bridge's cost_fn: the recipe at the walked valley's price (a book saved under other prices too).
 func price(recipe: Dictionary) -> Dictionary:
 	var br := bridge()
