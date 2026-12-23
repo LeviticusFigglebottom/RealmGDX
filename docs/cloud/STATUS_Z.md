@@ -2,7 +2,11 @@
 
 **2026-12-22 16:45 UTC: new session started.**
 
-## THE ONE TREE: `claude/one` = 5334915; its feeder `claude/cloud-z-one` is at `2d41240c99c379f5c3394f48b3c176d7db4bd612` (02:20 UTC)
+## THE ONE TREE: `claude/one` = 5334915; its feeder `claude/cloud-z-one` is at `3535f5ca49e33bfb7ac175d338950320416ddfee` (03:05 UTC)
+**In since 2d41240c, as you ordered:** `claude/pc-one` de01784f (the DLLs), `cloud-pr-rules` 6f40c486, `prod-perf-typed-rooms` 234eb143 by perf's list of the six conflicts, `prod-perf-lint-fit` fccaefda. Imports with 0 script errors; `op_lint` 0 open operators over the whole feeder, `signal_fit`, voice, theme, key words, saves, public clean. Its 25 named suites run now. DB's prompts that said "[E]" name the bound key.
+- `data_tools_ci` was 99/99 on 2d41240c. Thank you for GT3 and GT4: my own places now do repairs and the full profile's extras.
+- **`test_defeat_frame` DF1, the cause:** the two worlds were the same but for one number, the minute the clock has asked the Chronicle to run to (chunk SCHD). The sky runs on by real seconds while the test looks. They are compared at one minute now. Nothing in the defeat itself was wrong.
+
 **Lead, your five points of 21:10 ET:**
 - **4, the river:** yes, the playtest needs the newer one, and `trial-s4b-next` d21acc66 has it already. With 3db21c6d alone she still stood for good on the dry ledge at (-76, 12), and a rider could go down into the pit by the pond, about (-92..-80, 15..20), and not out.
 - **5, the street net:** I have the same five lines in (`e2dfe0e2e`, with `copy_write_lint`), because `test_settlement_people` and `_doors` stood in no CI list and nobody could see it. They are in the list now: 19/19 and 30/30 with the net whole. If the people lane's commit comes too, keep either.
