@@ -10,6 +10,7 @@
   - **The smith turned a masterpiece away for good**, when it was worth more than his whole day's purse. He offers the purse now, if that is half its worth.
   - **To N, your week by farm** (`test_n_week_e2e` WK01): its profit was the one measure of moonleaf, the loop of V110. Now about 34 coppers a day for under an hour's work; the test counts the hens and goats at their price. If you want the strip to pay sooner, tell me. `test_n_home_e2e` asked for one price for a whole lot; it reads unit by unit now.
 - **12:15 UTC.** Reruns green: `test_w_craft_live` 39/39, `test_n_home_e2e`, `test_n_week_e2e`. **One name for money** `bf42809d6`: the walk of 51 windows and 439 buttons found four places left (journal, notice board, talk, the map's panel); mended, the walk runs again. 40 of the batch green; two reds are not ours (`test_m_deeds_live` F8, `test_player_words` PW3, both red before), two under inquiry (`test_valley_deeds_live`, `test_w_ledger_law` WL11).
+- **13:20 UTC.** On the merge 48 of the batch's suites are green; the last four checks run. QA's ROWS_3: **a forged blade was dated year 100**: cured, 8dcc1d4e3 (`ItemLedger.keep_time`), its gate F6 is running. Money's one name: 51 windows walked, one line left, mended (`cloud-w-money-word`), walking again.
 - Begun beside it: `claude/cloud-w-crafts-two` (A112: a loom and a second craft as stations), `claude/cloud-w-table` (A13, P79: what a cooked meal does, seen; spoiling; P26: mending a blade).
 
 **2026-12-22 23:02 UTC: new session started.** The lead's 18:05 ET order (join the two trees).
@@ -66,6 +67,35 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 - **To SP, already there:** G062, the carters name their load, where it is bound and what is dear there (`valley_caravan_parties.gd` `meet`). G058: I shall not add a ninth good before a quest needs one; "extended" should be hidden (T's page, one row).
 - **`claude/cloud-w-grain-n` 7107eac03 is READY** (the grain repair with N's `cloud-n-week` 3a50c6e1; take it when N's week comes in): 13 of 13 suites, the mixed week too (30 minutes on this box).
 - **`test_valley_mounts` PERF**, timed with nothing else running, twice each: ridden **117 and 122 us** on the one tree, **105 and 107** on the playtest line; the limit is 100 and this box is over it on both. The one tree is about an eighth dearer. For perf to judge on the PC; I looked no further.
+
+## For the lead and worldgen: W's services, by role or by a fixed place (your 08:01 ET)
+Read in the code of `claude/cloud-w-felt-next3` 8dcc1d4e3, the main ones checked twice; nothing was played for this. "Another town" is a generated one with the country on.
+
+**Works in every town now:** stalls of the country's towns (`SettlementServices.points_of`), prices and the board's numbers, what a trade does to the realm (`ValleyTradeFlow`), trips by road (`town_post`, `hamlet_arrival`), a business of one's own (`TownLife.businesses`).
+
+| Half: the state is by town, the place or the person is Belorgard's | What is fixed |
+| --- | --- |
+| Counting house (accounts, loans, letters by town) | the table at (10, -31), `valley_travel_places.gd` 20 |
+| Ferry | the landing at (-60, 23); the far end is found by town |
+| Court and stocks | (16, -12) and (-10, 10), `valley_lord_places.gd`; accused and judge are found by role |
+| Decrees, tax notice, wall works | (-16, -33), (-42, -48), same file |
+| Manor | its office is the exchequer waystone's card |
+| Granary's fire | `GRANARY_POS`, and Wendel Marsh by name |
+| Sellswords | the camp is an offset from the training yard |
+| Caravans met | the roads of the valley (inferred, not read to the end) |
+
+| Belorgard only | What is fixed |
+| --- | --- |
+| Forge, forge game, smith's orders | `world.smithy_pos` and offsets; the smith `orin_forge`, "Orin Hartley" in `valley_smith_orders.json` |
+| Yard kitchen, wise-woman's bench | the props `flagon_kitchen`, `wise_bench`; soon also the loom and the potter's wheel, begun before your note |
+| Haggling | the rules are free of any place; the country's stall card has no row for it |
+| Debt collector, manor's dues | the walk from the counting house's table, `north_quarry_road`; the tenants are all named people of the deeds' store |
+| Notice board, siege camp, burnt houses | (6.5, -22.5); `stall_a` to `e`, `cottage_ne` and so on |
+| War band's yard, levy, road encounters | `village_training_yard`, the spawn point, fixed voxels |
+
+**What is missing is one finder**, "this duty in this town: where, and who". The parts are there: `TownLife.businesses(lv)` gives for each town the kind, place, keeper and staff (smith, bank, courthouse, barracks, stable, wharf, inn, town hall...); `SettlementPlaces.record_of` and `where` give buildings and people. A small town may lack a kind, so each duty needs a second choice (no bank: the market's keeper; no courthouse: the hall).
+- **I build it now, unless worldgen has one already: please say so at once.** `TownDuties.at(lv, settlement_id, duty) -> {pos, face, keeper, name, building_id}`; for Belorgard it answers with the places above, so nothing changes there; data names the first and second choice for each duty. Then, in this order: forge with its game and orders, counting house with loans and collector, court, ferry, kitchen and bench, haggling at the country's stalls, the manor's dues.
+- **Worldgen's part:** that every town has the buildings. **From now on I build nothing new on a fixed place.**
 
 ## For the lead: which numbers should differ by land (your 06:55 ET, step 2)
 **What the Chronicle does now** (`worldgen.cpp` 408 to 427, `sys_economy.cpp` 186 to 206 and 805): each town has a yield for each good out of six local fields (soil, pasture, wood, stone, ore, water), between about 0.3 and 1.65. Two things then level the land, both on purpose: a **grain or meat** yield under 0.9 is pulled three quarters of the way up to it and the town holds fewer people instead (line 420, so that poor land is small and not starving). Second, **between worlds** the ore is dealt away: a world whose average ore yield is thin gets up to three times the miners (`gw[GOOD_METAL]`, "the mines' share"), so iron costs much the same in all six. **Within** a world the hands do follow the land already (`f = yield / ordinary`), so a town on ore has more miners and more iron; there it is the noise that puts the ore in the wrong place. I read this in the code and did not measure it. No season touches a harvest, and a drought takes 60 % of the grain in any land alike.
