@@ -387,7 +387,7 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.realm_structure` | macro | 0.0..1.0 | `0.85` | basic | ui | - | UI slider (many small 0 .. one empire 1). Moving it writes realm_count, minor_realms and max_realm_share using 'writes'; never read by the sim. |
 | `politics.realm_count` | int_range | 0..64 (tested 0..20) | `[1, 1]` | advanced | worldgen, chronicle.politics | worldgen.factions | Major realms at year 0 (drawn uniformly in range). |
 | `politics.minor_realms` | int_range | 0..32 | `[2, 2]` | advanced | worldgen, chronicle.politics | worldgen.factions | Small independent realms at year 0. |
-| `politics.max_realm_share` | float | 0.1..1.0 (tested 0.15..0.9) | `0.85` | advanced | worldgen, chronicle.politics | worldgen.factions | Largest share of settlements one realm may hold at start. |
+| `politics.max_realm_share` | float | 0.1..1.0 (tested 0.12..0.9) | `0.85` | advanced | worldgen, chronicle.politics | worldgen.factions | Largest share of settlements one realm may hold at start. |
 | `politics.admin_capacity_mult` | float | 0.2..3.0 (tested 0.4..2.0) | `0.6` | advanced | chronicle.politics | politics.admin | Admin capacity scale: low = big realms fracture sooner (Old Empire mutiny ~yr 60-120). |
 | `politics.plot_rate` | enum | none \| low \| medium \| high \| rampant | `"high"` | advanced | chronicle.politics | politics.plots | Plot formation rate. |
 | `politics.war_frequency` | enum | none \| low \| medium \| high \| constant | `"low"` | advanced | chronicle.politics | politics.war | Baseline war declaration rate. |

@@ -2452,6 +2452,11 @@
    "collections": []
   },
   {
+   "id": "themes.dialogue.world",
+   "match": "themes/*/dialogue/world.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.barks",
    "match": "themes/*/magic/barks.json",
    "collections": [
@@ -3355,6 +3360,11 @@
    "collections": []
   },
   {
+   "id": "progression.regard",
+   "match": "progression/regard.json",
+   "collections": []
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [
@@ -3991,6 +4001,11 @@
   {
    "id": "themes.towns.own",
    "match": "themes/*/towns/own.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.duty",
+   "match": "themes/*/towns/duty.json",
    "collections": []
   },
   {

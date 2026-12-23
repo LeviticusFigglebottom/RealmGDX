@@ -488,7 +488,7 @@ func post_bounty(slot: int, ev: int) -> int:
 	var add := bounty_for(slot, fine_for(ev))   # cloud SK: the fine as X counts it, then the perk
 	var wids: Array = []
 	for id: int in s.persons.keys():
-		if not s.is_player(id) and int(s.info_row(id, ev).get("hops", -1)) == 0:
+		if not s.is_player(id) and int(s.info_row(id, ev).get("hops", -1)) == 0 and not PeopleSim.keeps_quiet(s, id, ev):
 			wids.append(id)
 	wids.sort()
 	var sub := int(e.get("subkind", 0))
@@ -785,10 +785,10 @@ func _teller_of(ev: int) -> int:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	var victim := PeopleSim._actor(s.events[ev], E.R_VICTIM)
-	if victim != 0 and not (s.info_row(victim, ev) as Dictionary).is_empty():
+	if victim != 0 and not (s.info_row(victim, ev) as Dictionary).is_empty() and not PeopleSim.keeps_quiet(s, victim, ev):
 		return victim
 	for id: int in ids:
-		if not s.is_player(id) and not (s.info_row(id, ev) as Dictionary).is_empty():
+		if not s.is_player(id) and not (s.info_row(id, ev) as Dictionary).is_empty() and not PeopleSim.keeps_quiet(s, id, ev):
 			return id
 	return 0
 
@@ -802,7 +802,7 @@ static func _remembered_by_others(s: Object, ev: int) -> bool:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	for id: int in ids:
-		if id == agent or s.is_player(id) or PeopleSim.is_bought(e, id):
+		if id == agent or s.is_player(id) or PeopleSim.keeps_quiet(s, id, ev):
 			continue
 		if not (s.info_row(id, ev) as Dictionary).is_empty():
 			return true
@@ -1534,7 +1534,7 @@ func magistrate() -> Dictionary:
 
 
 ## The witnesses to the slot's open charges as the town remembers them: everyone who holds the crime (hops 0 saw it,
-## hops 1+ heard it), the player aside; at most 8, nearest the deed first.
+## hops 1+ heard it), the player and whoever was paid or frightened into silence aside; at most 8, nearest the deed first.
 func court_witnesses(slot: int) -> Array:
 	var s: Object = store()
 	var rows: Array = []
@@ -1549,7 +1549,7 @@ func court_witnesses(slot: int) -> Array:
 			if s.is_player(id) or seen.has(id):
 				continue
 			var r: Dictionary = s.info_row(id, ev)
-			if r.is_empty():
+			if r.is_empty() or (not planted_court_deaf and PeopleSim.keeps_quiet(s, id, ev)):
 				continue
 			seen[id] = true
 			rows.append({"witness_id": id, "name": s.display_name(id), "hops": int(r.hops), "confidence": clampi(int(r.confidence), 0, 255),
@@ -1557,6 +1557,150 @@ func court_witnesses(slot: int) -> Array:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a.hops) < int(b.hops) or (int(a.hops) == int(b.hops) and int(a.witness_id) < int(b.witness_id)))
 	return rows.slice(0, 8)
+
+
+## Tests only (test_life_silence, the planted fault): true lets the court hear those who were silenced.
+static var planted_court_deaf := false
+
+
+## How many who know of an open charge keep quiet about all they could say (the assize card).
+func silent_witnesses(slot: int) -> int:
+	var s: Object = store()
+	var speaks := {}
+	var quiet := {}
+	for ch: Dictionary in open_charges(slot):
+		for id: int in (s.persons.keys() if s.events.has(int(ch.ev)) else []):
+			if s.is_player(id) or (s.info_row(id, int(ch.ev)) as Dictionary).is_empty():
+				continue
+			var side := quiet if PeopleSim.keeps_quiet(s, id, int(ch.ev)) else speaks
+			side[id] = true
+	return quiet.keys().filter(func(id: int) -> bool: return not speaks.has(id)).size()
+
+
+# ------------------------------------------------------------------ silencing a witness (law.md; DialogueService._silence)
+
+const SILENCE_MAX_CP := 600
+const SILENCE_MAX_EVENTS := 8
+
+
+## The coin one asks to forget one crime: its fine, more from the honest (it weighs on them) and the greedy (they know
+## its worth), half from one who only heard of it; a victim wants what was taken back besides.
+static func silence_price(fine: int, honest: int, greedy: int, hops: int, taken: int) -> int:
+	var p := fine * (200 + clampi(honest, 0, 100) + clampi(greedy, 0, 100)) / 200
+	return maxi(FINE_MIN_CP, p if hops == 0 else p / 2) + taken
+
+
+## Crime `ev` is dealt with: answered, or its charge is closed (paid, judged, worn off).
+func settled(slot: int, ev: int) -> bool:
+	if is_answered(slot, ev):
+		return true
+	return ev in (_st(slot)["crimes"] as Dictionary).values() and not open_charges(slot).any(func(ch: Dictionary) -> bool: return int(ch.ev) == ev)
+
+
+## Whether the player can know that `npc` could speak of `ev`: they were named ("Tessa saw you": the first witness, or
+## the one it was done to), or have said so to the player's face (the deed line of a talk).
+func knows_of_witness(slot: int, npc: int, ev: int) -> bool:
+	var d := deeds()
+	if bool(d.dialogue.memory(int(d.call(&"person_of", slot))).was_told(npc, ev)):
+		return true
+	for rec: Dictionary in (d.get(&"log") as Array):
+		if int(rec.get("event", 0)) == ev and int(rec.get("slot", -1)) == slot:
+			var w: Array = rec.get("witnesses", [])
+			return int(rec.get("victim", 0)) == npc or (not w.is_empty() and int(w[0]) == npc)
+	return false
+
+
+## What `npc` could tell of the slot's crimes and the player knows they could: DialogueService.stake_fn's shape, the
+## gravest crime first. Coin can also replace fear; a crime already paid for, answered or closed is not offered.
+func silence_stake(slot: int, npc: int) -> Dictionary:
+	var s: Object = store()
+	var d := deeds()
+	var pid := int(d.call(&"person_of", slot)) if d != null else 0
+	if s == null or pid == 0 or not s.persons.has(npc):
+		return {}
+	var p: Dictionary = s.persons[npc]
+	var sex := clampi(int(p.sex), 0, 2)
+	var rows: Array = []
+	for r: Dictionary in s.info_of(npc):
+		var ev := int(r.event)
+		var e: Dictionary = s.events.get(ev, {})
+		if not PeopleSim._is_crime_event(e, s) or PeopleSim._actor(e, E.R_AGENT) != pid or PeopleSim.is_bought(e, npc):
+			continue
+		var until := int(s.silenced.get("%d:%d" % [npc, ev], -1))
+		if until == 0 or settled(slot, ev) or not knows_of_witness(slot, npc, ev):
+			continue
+		var victim := PeopleSim._actor(e, E.R_VICTIM) == npc
+		var sub := String(s.token(int(e.subkind)))
+		var taken := int((e.payload as Array)[0]) + (GOODS_VALUE_CP if sub == "stall" else 0) if victim else 0
+		var fine := fine_for(ev)
+		rows.append({"ev": ev, "fine": fine, "victim": victim, "afraid": until > int(s.tick),
+			"price": silence_price(fine, E.pole(p.traits, &"honest"), E.pole(p.traits, &"greedy"), int(r.hops), taken),
+			"what": known_words(String(E.DEED_KINDS[int(e.deed_kind)]), sub, "victim" if victim else ("saw" if int(r.hops) == 0 else "heard"), sex)})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.fine) > int(b.fine) or (int(a.fine) == int(b.fine) and int(a.ev) < int(b.ev)))
+	var out := {}
+	var them := String(["her", "him", "them"][sex])
+	for verb: String in ["bribe", "threaten"]:
+		var mine := rows.filter(func(q: Dictionary) -> bool: return verb == "bribe" or not bool(q.afraid)).slice(0, SILENCE_MAX_EVENTS)
+		if mine.is_empty():
+			continue
+		var words: Array = []
+		var price := 0
+		for q: Dictionary in mine:
+			price += int(q.price)
+			if not (q.what in words):
+				words.append(q.what)
+		price = mini(price, SILENCE_MAX_CP)
+		var what := " and ".join(PackedStringArray(words.slice(0, 2))) + (" and the rest" if words.size() > 2 else "")
+		out[verb] = {"events": mine.map(func(q: Dictionary) -> int: return int(q.ev)), "price": price, "what": what,
+			"grave": int(mine[0].fine) >= ARSON_CP, "victim": mine.any(func(q: Dictionary) -> bool: return bool(q.victim)),
+			"label": "Pay %s to forget %s (%s)" % [them, what, VoiceWords.money(price)] if verb == "bribe" else "Make %s afraid to speak of %s" % [them, what]}
+	return out
+
+
+## What somebody knows of a crime, as the player would say it: `how` saw, heard or victim; `sex` 0 she, 1 he, 2 they.
+## A kind with no words of its own is "the <its word on the sheet>".
+static func known_words(kind: String, sub: String, how: String, sex: int) -> String:
+	var where := "stall" if kind == "Theft" and sub == "stall" else ("granary" if kind == "Arson" and sub == "granary" else "")
+	if where != "" and how != "victim":
+		return "what %s %s the %s" % [["she", "he", "they"][sex], "saw at" if how == "saw" else "heard about", where]
+	match kind:
+		"Theft", "Pickpocket":
+			return "what you took from %s%s" % [["her", "him", "them"][sex] if where == "" else ["her", "his", "their"][sex], " stall" if where != "" else ""] if how == "victim" else "the theft"
+		"Arson":
+			return "the fire at the granary" if where != "" else "the fire"
+		"Threaten":
+			return "your threats"
+		"Bribe":
+			return "the bribe you offered"
+		"Vandalism":
+			return "the damage you did"
+		"Assault", "Wound":
+			return "the blow you struck"
+		"LockPicked":
+			return "the lock you picked"
+	return "the " + _crime_word(kind, sub)
+
+
+## What the player is told once a witness was asked for silence (`rec`: the Bribe or Threaten, ValleyDeeds): who keeps
+## quiet about what, who saw it done, what it leaves on the sheet. Written in the journal too.
+func silence_told(slot: int, rec: Dictionary, stake: Dictionary) -> String:
+	var s: Object = store()
+	var nm := String(s.first_name(int(rec.victim)))
+	var paid := String(rec.kind) == "Bribe"
+	var wit: Array = rec.witnesses
+	var line := ""
+	var title := "Paid for silence" if paid else "Frightened into silence"
+	if String(rec.subkind) == "refused":
+		title = "Would not be silenced"
+		line = "%s tells the watch that you %s. The bounty on you is %s." % [nm, "offered a bribe" if paid else "made threats", VoiceWords.money(bounty(slot))]
+	else:
+		line = ("%s will say nothing of %s." if paid else "%s is afraid and will say nothing of %s. Fear wears off after some days.") % [nm, String(stake.what)]
+		if open_charges(slot).any(func(ch: Dictionary) -> bool: return int(ch.ev) in (stake.events as Array)):
+			line += " The charge stands, with one witness fewer."
+		if not wit.is_empty():
+			line += " But %s saw you %s, and that is a charge of its own." % [String(s.first_name(int(wit[0]))), "pay" if paid else "at it"]
+	_journal(slot, title, line)
+	return line
 
 
 ## The slot gives itself up to the assize and pleads (`guilty` true: TrialSim plead_guilty; false: not guilty).

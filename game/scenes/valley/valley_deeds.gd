@@ -106,6 +106,9 @@ func ensure() -> Object:
 	dialogue.weather_fn = func() -> String:
 		var ws: Variant = session.get(&"weather_sim") if session != null else null
 		return String((ws as Object).call(&"get_snapshot").get("weather_state", "")) if ws is Object and ws != null else ""
+	dialogue.witness_fn = Callable(self, &"talk_witnesses")
+	dialogue.stake_fn = Callable(self, &"talk_stake")
+	dialogue.silence_fn = Callable(self, &"silence_answered")
 	barks = Barks.new(store)
 	barks.memory_of = func(pid: int) -> Object: return dialogue.memory(pid) if dialogue != null else null   # no bark twice a day
 	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
@@ -197,7 +200,12 @@ var _news_day := -1
 var _news_today := 0
 
 
+## Whether this journey's Chronicle lives. It says so itself (New Journey hands the living models to the Chronicle alone,
+## so the session's own rules never named them, and no news reached anybody); the rules speak for a library without the word.
 func _living() -> bool:
+	var ch: Variant = session.get(&"chronicle") if session != null else null
+	if ch is Object and is_instance_valid(ch) and (ch as Object).has_method(&"is_living"):
+		return bool((ch as Object).call(&"is_living"))
 	var ov := _JourneyKnobs.overrides_of(session)
 	return String(ov.get("politics.model", "")) == "living" or String(ov.get("economy.model", "")) == "living"
 
@@ -576,6 +584,65 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	remember(rec)
 	deed_recorded.emit(rec)
 	return rec
+
+
+## What passes between two people talking (a purse, a threat) is seen by whoever stands this close and looks, not by
+## the whole square.
+const TALK_SEEN_M := 6.0
+var eyes: Dictionary = {}               # slot -> Callable() -> {pos, observers, los}: the walked town's sight lines (scene)
+
+
+func _look(slot: int) -> Dictionary:
+	var f: Callable = eyes.get(slot, Callable())
+	return f.call() if f.is_valid() else {}
+
+
+## DialogueService.witness_fn: who sees what the player does in a talk. Without a walked town: the people's own
+## schedule, as before.
+func talk_witnesses(agent: int, target: int) -> Array:
+	var e := _look(int(store.slot_of(agent)))
+	if e.is_empty():
+		return dialogue.venue_witnesses(agent, target)
+	var at: Vector3 = e.pos
+	var near := (e.observers as Array).filter(func(o: Dictionary) -> bool: return Vector2(o.pos.x - at.x, o.pos.z - at.z).length() <= TALK_SEEN_M)
+	return Witness.witnesses(store, agent, target, at, near, e.los)
+
+
+## DialogueService.stake_fn: what `npc` could tell of the player's crimes (ValleyLaw.silence_stake).
+func talk_stake(player: int, npc: int) -> Dictionary:
+	var law: ValleyLaw = ValleyLaw.of(session) if session != null else null
+	var slot := int(store.slot_of(player))
+	if law == null or slot < 0:
+		return {}
+	reconcile_purse(slot)
+	return law.silence_stake(slot, npc)
+
+
+## DialogueService.silence_fn: the Bribe or Threaten just submitted lands now, the coin leaves the one purse, and a
+## try that somebody told of or saw is charged like any crime. Returns what the player is told.
+func silence_answered(player: int, npc: int, verb: String, ok: bool, told: bool, stake: Dictionary) -> String:
+	store.advance_ticks(0)
+	var slot := int(store.slot_of(player))
+	reconcile_purse(slot)
+	if not ok and not told:
+		return ""
+	var kind := &"Bribe" if verb == "bribe" else &"Threaten"
+	var ev_id := _last_deed_event(player, E.deed_kind(kind))
+	var wit: Array = [npc] if told else []
+	var ids: Array = store.persons.keys()
+	ids.sort()
+	for id: int in ids:
+		if id != npc and not store.is_player(id) and int(store.info_row(id, ev_id).get("hops", -1)) == 0:
+			wit.append(id)
+	var e := _look(slot)
+	var rec := {"ok": true, "slot": slot, "kind": String(kind), "subkind": "silence" if ok else "refused", "agent": player,
+		"victim": npc, "witnesses": wit, "event": ev_id, "place": int(store.venue), "pos": e.get("pos", Vector3.ZERO),
+		"tick": int(store.tick), "chronicle": "", "chronicle_ok": true, "chronicle_result": {}, "identified": true, "identified_by": wit}
+	var law := ValleyLaw.of(session)
+	law.on_deed(slot, rec, e.get("observers", []))
+	remember(rec)
+	deed_recorded.emit(rec)
+	return law.silence_told(slot, rec, stake)
 
 
 ## The deed log keeps the newest LOG_KEEP records (the walked valley's soak, docs/WORLD_VITALITY.md section P2: it

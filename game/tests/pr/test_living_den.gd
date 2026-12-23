@@ -57,33 +57,37 @@ func _go() -> void:
 		return
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
-	pl.live_to_today(v)
 	var ch: Object = v.session.chronicle
 	var sid := int(v.session.active_settlement_id)
+	# Dens come and go in the history: the years run (sixty at most) until a strong one hunts round this town.
+	for _m in 720:
+		if int(pl.history_den(v).get("beasts", 0)) >= 14:
+			break
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 30 * 1440)
+	v.session.sync_all()
+	pl.live_to_today(v)
 	var ns := pl.nest_state(v, DEN)
 	var den := pl.history_den(v)
 	u.check(int(den.get("beasts", 0)) > 0 and String(ns.get("history_den", "")) == str(den["id"]), "LD01 the den in the wood is the history's den", [den, ns])
 	print("den %s" % str(den))
 	await _prowl(u, v, pl)
-	# LD02: the days go by and nobody goes there. A den of two beasts raids in one month of a hundred, a full one in one of
-	# fourteen, so it is given up to twenty years (half of all towns with a den are raided within a year).
+	# LD02: the days go by, one by one as he lives them, and nobody goes there. A strong den raids about once a year.
 	var ev0 := int(ch.call(&"event_count"))
 	var raid := {}
-	for _i in 720:
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 10 * 1440)
+	for _d in 7200:
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
 		for e: Dictionary in ch.call(&"events_since", ev0, 0.0, false):
-			if String(e.get("kind_token", "")) == "monster_raid" and int(e.get("place", 0)) == sid:
+			if String(e.get("text", "")).contains("beasts out of the wild fall on") and int(e.get("place", 0)) == sid:
 				raid = e
 		ev0 = int(ch.call(&"event_count"))
-		if not raid.is_empty():
+		v.session.deeds.sync()                             # the town hears its news day by day
+		if not raid.is_empty() and int(_threat(ch, sid).get("subkind", 0)) == 1:
 			break
 	v.session.sync_all()
-	v.session.deeds.sync()
-	v.session.deeds.take_town_news(int(raid.get("tick", 0)) - 1, int(raid.get("tick", 0)))
 	var heard := 0
 	var st: Object = v.session.deeds.store
 	for e_v: Variant in st.events.values():
-		heard += 1 if int(e_v.get("kind", 0)) == int(raid.get("kind", -1)) else 0
+		heard += 1 if int((e_v.get("payload", [0]) as Array)[0]) == int(raid.get("id", -1)) else 0
 	var th := _threat(ch, sid)
 	var asked := _asked(v)
 	u.check(not raid.is_empty() and heard > 0 and int(th.get("subkind", 0)) == 1 and not asked.is_empty(), "LD02 left alone it raids, people hear, the board asks", [raid.get("text", ""), raid.get("date", ""), heard, th.get("subjects", []), asked])
@@ -99,6 +103,7 @@ func _go() -> void:
 	var at := pl.pos_of(v, DEN)
 	await LJ.walk_to(self, v, at, 1.4)
 	await _frames(10)
+	var ev1 := int(ch.call(&"event_count"))
 	var tries := 0
 	var said := ""
 	while not pl.wn.is_cleared(ns) and tries < 12:
@@ -113,7 +118,9 @@ func _go() -> void:
 	await _frames(30)
 	var gone := pl.history_den(v)
 	var left := _asked(v)
-	u.check(pl.wn.is_cleared(ns) and int(gone.get("beasts", 0)) == 0 and _threat(ch, sid).is_empty() and left.is_empty(), "LD03 the den he emptied is empty in the history, and the notice is answered", [tries, said, ns, gone, left])
+	var told := (ch.call(&"events_since", ev1, 0.0, false) as Array).filter(func(e: Dictionary) -> bool: return int(e.get("place", 0)) == sid).map(func(e: Dictionary) -> String: return String(e.get("text", "")))
+	print("the history's word on it: ", told)
+	u.check(pl.wn.is_cleared(ns) and int(gone.get("beasts", 0)) == 0 and _threat(ch, sid).is_empty() and left.is_empty() and not told.any(func(t: String) -> bool: return t.contains("nobody")), "LD03 the den he emptied is empty in the history, and the notice is answered", [tries, said, ns, gone, left])
 	# LD04
 	await LJ.press(self, v, &"quick_save")
 	await _frames(6)

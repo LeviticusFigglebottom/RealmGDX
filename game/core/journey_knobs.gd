@@ -387,7 +387,7 @@ static func prologue_years(schema_config: Object) -> int:
 ## is (`home`; a big town is often a free city that keeps out of it), if that town has HOME_MIN_PEOPLE to fill the valley.
 ## Returns {waits, tick, own, near, home}: the opening day to begin on, `own` when the war is his realm's. When none was, `tick` is the
 ## first day on which any realm was at war (0: none), which lies behind: the caller grows the world again up to it.
-const WAR_WAIT_YEARS := 3
+const WAR_WAIT_YEARS := 8          # three left one feuding land in eight without a war of anybody's
 const HOME_MIN_PEOPLE := 150
 
 
