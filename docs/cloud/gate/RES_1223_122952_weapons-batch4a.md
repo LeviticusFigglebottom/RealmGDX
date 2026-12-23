@@ -2,6 +2,9 @@
 - branch: claude/pc-one-batch4 @ aaf29368; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 6 pass, 1 red; SCRIPT ERROR 0
 
+**data_tools 97 of 99 on aaf29368; the seven red gates of batch 3a are cured. The two left have one cause: the parity fixture of mod_lint is stale** (tools/mod_lint/tests/expected.json does not know the `sweep` attack that data/ai/combat_enemies.json has now).
+Mend, one command: `python3 tools/mod_lint/tests/gen_expected.py`, and commit the file. Tried here (not pushed): RESULT
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_aldric_sweep | --fixed-fps 60 | PASS | 113 | 3.1 | 0 | 122 | aaf29368 |
