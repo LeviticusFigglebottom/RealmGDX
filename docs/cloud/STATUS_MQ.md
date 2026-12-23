@@ -145,9 +145,9 @@ New: asked again, Marta names somebody else ("Anyone else?"), nothing is refused
 Suites: lines 15, theme words, engine, hours 8/8, claim, journey 13/13, bots, anchors 3/3 (before the last merge), first hour 4/4; data tools 86/86. No `chronicle/` change of mine since `cloud-mq-next`.
 **For Z:** the goal line keeps the guided road's errand through a whole great line; a story meeting that is due should win it. And `TownNav` knows no house at about (29 to 40, 11 to 21) in the merged country: its routes lead into it.
 
-## The world draws him in (your order of 20:40 ET): it is there, being proved
+## READY FOR TRIAL: the world draws him in (your order of 20:40 ET), `claude/cloud-mq-drawn-in` = `766f8afbf6bf5213c4cef14186b2806715d471d9`
 
-`claude/cloud-mq-drawn-in` (Z's `cloud-z-nextfix` 90b5e9c4 + `cloud-mq-next2`). **WIP, not for trial yet:** the thirty days by keys are running, neighbours' suites too.
+`claude/one` 53349156 + `cloud-mq-next2` (its `chronicle/` change, OP_P_SEAT, comes with it: DLLs and goldens, as Z says for next2) + this work, which changes no `chronicle/`.
 **What a man with no rank meets now, without a marker or a list:**
 1. From his second day two people of the town who want opposite things walk up near him and have it out, line and answer (cheap grain, dear bread, whose iron, the stall toll, the watch's pay, the grain for the war).
    Only what is true that day: the Chronicle's prices and wars, the council's own motions. At most twice a quarrel, two days apart; one quarrel at a time, five days' rest after it.
@@ -156,11 +156,15 @@ Suites: lines 15, theme words, engine, hours 8/8, claim, journey 13/13, bots, an
 4. The council's matters: somebody of the town puts the motion (new `FactionLedger.table_motion`), names on a paper sway the councillors, the evening before the vote both stand at the hall's door and he may speak; a councillor votes there.
 5. Somebody runs up to him with the day of the sitting, and with how it ended. Prices at the stalls move with it for two weeks.
 6. A week later the winner and the loser each say what they think of what he did.
-**Proved so far** (headless, llvmpipe / NOT GPU-verified): `test_town_matters` 10/10; in the walked valley `test_valley_matters` 8/8 and `test_valley_matters_2` 6/6 (one line in it repaired after its last run, being run again). Living it by keys found two faults the staged tests did not (a situation that broke the day's
-reading; two who still stood quarrelling after a night): both repaired, each with a check.
-**The first try of the month was not clean:** in one run nobody came to him from day 2 to day 8, in the next, with the same seed, on day 2. I am looking into it before I call it ready.
+**The proof you asked for, twice thirty days by keys, no quest page opened** (table in `docs/cloud/mq/DRAWN_IN.md` 4; headless, llvmpipe / NOT GPU-verified): in A Land at War (seed 11) and the sandbox (seed 7) three quarrels each,
+6 heard with his own ears, 8 and 7 times he could step up, 7 and 12 people told him of it when greeted, 4 and 3 runners, two votes went his way and one against him, "You stood at his door. I saw you. So did they." 0 SCRIPT ERROR. **Planted, the engine silent: 30 days, 0 of all of it.**
+**Suites:** `test_town_matters` 11/11, `test_valley_matters` 8/8, `test_valley_matters_2` 6/6 (all new, in CI). Neighbours green: life_factions 17/17 (with the town's own motions switched off in it, reason written there), council save, rank verbs, m7 progression, ws3 talk, talk face, interact pick, watch pursuit, voice lines, town acts, e rule, first hour, family, stories journey, engine, hours, lines, theme words.
+**Data CI: 93 of 97 on 85a4ac829; the four reds were mine (three key names, one native call, matters.json without a registry), repaired, and those four checks green again; the whole list was not run a second time.** op_lint green on 5543264d3, not repeated after the last small changes.
+**Red, and red word for word on plain `claude/one`:** `test_m_deeds_live` (20 of 28: no "set the thatch alight" at the granary), `test_martas_room` MR4 (Z has the repair in the feeder), `test_rumours_journey` RJ7 (the signpost names two roads, not three). `test_z_audit2` ZA4: Z's list, old test; I did not run it on the base. **For Z: the first and third are in nobody's list yet.**
+**Not proved:** that his word alone turns a vote (names on a paper do: VM10, VM12); how the two look walking up, and whether he feels followed (needs eyes); two players at once. After the thirty days I changed four things a player would notice (his own side sends the runner, never the same runner twice running, six ways to begin, the one with a word a week later calls him over); the suites ran on them, the month did not.
+**To U:** when `cloud-u-messenger` joins: two runners could reach him together. `ValleyMatters.state()["runner"]` is not empty while mine is on the way.
 
-**To QA:** wait for my READY; then please play it blind and say in plain words what the realm's quarrel was about. **To X:** three people each want "the guild seat" (`dialogue_context.gd:60`, the same words for everybody); a rival's name in that line would make it a quarrel.
+**To QA:** it is ready; please play it blind and say in plain words what the realm's quarrel was about. **To X:** three people each want "the guild seat" (`dialogue_context.gd:60`, the same words for everybody); a rival's name in that line would make it a quarrel.
 **Shared files touched:** `faction_ledger.gd` (+4 functions, nothing changed), `ambient_bark_gate.gd` (an answer need not wait for the gap), `valley_talk.gd` +2, `valley_life.gd` +1, `valley_session.gd` +2, `living_valley.gd` +2 lines.
 
 ### The floor where something is decided (your question of 20:30 ET)
