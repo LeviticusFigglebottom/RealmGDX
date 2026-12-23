@@ -244,10 +244,10 @@ if (-not (Test-Path -LiteralPath $templatePath)) {
     Write-Host "Install matching Godot $tmplDirName export templates via EITHER:" -ForegroundColor Cyan
     Write-Host "  Option A (Godot Editor UI): Editor -> Manage Export Templates -> Download and Install ($tmplDirName)"
     Write-Host "  Option B (PowerShell CLI):"
-    $tpzName = "Godot_v$($tmplDirName -replace '\.', '-', 0)_export_templates.tpz"
+    $tpzName = "Godot_v$($tmplDirName -replace '\.(?=[a-z])', '-')_export_templates.tpz"
     Write-Host "    New-Item -ItemType Directory -Force -Path `"$tmplBase`""
     Write-Host "    # Download the official .tpz for Godot $tmplDirName from https://godotengine.org/download/archive/ or GitHub Releases:"
-    Write-Host "    #   Expand-Archive -Path Godot_v<version>_export_templates.tpz -DestinationPath `"$env:TEMP\godot_tpz`" -Force"
+    Write-Host "    #   Expand-Archive -Path $tpzName -DestinationPath `"$env:TEMP\godot_tpz`" -Force"
     Write-Host "    #   Copy-Item `"$env:TEMP\godot_tpz\templates\*`" `"$tmplBase`" -Force"
     exit 2
 }

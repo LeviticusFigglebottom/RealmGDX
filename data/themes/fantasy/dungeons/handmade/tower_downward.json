@@ -526,7 +526,7 @@
    "The storey of mirrors was the last she built with a door."
   ],
   "moment": "The rings begin to turn by themselves. The floor turns with them, very slowly, and through a slit in it you see the well, the bridge you crossed, and the lamp.",
-  "way_out_prompt": "[E] Climb the warden's rope up the well",
+  "way_out_prompt": "[@interact] Climb the warden's rope up the well",
   "shortcut": "A rope is made fast to the kerb of the well and goes down out of sight. Someone at the bottom has the other end coiled up."
  }
 }

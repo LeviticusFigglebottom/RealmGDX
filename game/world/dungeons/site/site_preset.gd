@@ -485,7 +485,7 @@ static func link_prompt(p: Dictionary, link_id: String, here: int) -> String:
 			var levels: Array = D.levels
 			if to < 0 or to >= levels.size():
 				return ""
-			return "[E] %s to %s" % ["Go down" if down else "Climb", String((levels[to] as Dictionary).get("name", "level %d" % (to + 1)))]
+			return "[@interact] %s to %s" % ["Go down" if down else "Climb", String((levels[to] as Dictionary).get("name", "level %d" % (to + 1)))]
 	return ""
 
 

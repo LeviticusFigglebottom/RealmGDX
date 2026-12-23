@@ -196,7 +196,7 @@
   "journal_done": "The Borrowed Supper is over. The hall under the hill is dark, and in {near} people keep finding their own spoons in the drawer.",
   "history": ["The roots drew back to make this place, and everything in it since has been borrowed."],
   "moment": "The table is laid for five. Four plates are dusty. The fifth is warm, and the name on the card beside it is yours.",
-  "way_out_prompt": "[E] Go up the last turn of the stair",
+  "way_out_prompt": "[@interact] Go up the last turn of the stair",
   "shortcut": "A door of woven root, tied shut from the other side. It must come up from the hall below."
  }
 }

@@ -103,7 +103,7 @@
    "who": "a grave robber with an empty sack",
    "endings": {
     "give_it_back": {
-     "prompt": "[E] Lay the grave-goods back on the lid",
+     "prompt": "[@interact] Lay the grave-goods back on the lid",
      "done": "You lay the house's silver on the lid, piece by piece. {name} counts it, nods once as to a servant, and lies down. The stone slides home.",
      "talk": "Someone put the silver back under {place}. The bell there has not rung by itself since.",
      "deed": "gave {name} back the silver of the house at {place}"
@@ -162,7 +162,7 @@
    "who": "a singed goblin",
    "endings": {
     "strike_the_chain": {
-     "prompt": "[E] Strike the pin from the chain",
+     "prompt": "[@interact] Strike the pin from the chain",
      "done": "One blow, and the pin rings on the stones. {name} looks at the loose chain for a long time. Then it walks past you, up toward the air, and does not look back.",
      "talk": "A great grey shape came out of {place} at dawn and went up into the hills. It harmed nobody. It was dragging a chain.",
      "deed": "freed {name} from the forge of {place}"
@@ -348,7 +348,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {"leave_it_the_lake": {"prompt": "[E] Back away along the shore and leave it the lake", "done": "You step back from the water, slowly. The wake turns away into the dark, and the lake goes still. Whatever it guards, it keeps.", "talk": "Someone saw the {body} in the lake under {place} and let it be. It keeps what it has down there.", "deed": "left the {body} of {place} its lake"}},
+   "endings": {"leave_it_the_lake": {"prompt": "[@interact] Back away along the shore and leave it the lake", "done": "You step back from the water, slowly. The wake turns away into the dark, and the lake goes still. Whatever it guards, it keeps.", "talk": "Someone saw the {body} in the lake under {place} and let it be. It keeps what it has down there.", "deed": "left the {body} of {place} its lake"}},
    "slain": "The {body} slides back into the black water and does not rise."
   },
   "naga_oracle": {
@@ -427,7 +427,7 @@
    },
    "what": "a smelter's log",
    "who": "",
-   "endings": {"quench_the_vent": {"prompt": "[E] Break the old cistern into the vent and choke the fire", "done": "Water roars down into the vent and comes back as steam. Below, the {body}'s fire gutters. Without the vent's heat it will weaken, day by day.", "talk": "Someone flooded the vent under {place}. The {body}'s fire is going out, they say.", "deed": "choked the fire of the {body} of {place}"}},
+   "endings": {"quench_the_vent": {"prompt": "[@interact] Break the old cistern into the vent and choke the fire", "done": "Water roars down into the vent and comes back as steam. Below, the {body}'s fire gutters. Without the vent's heat it will weaken, day by day.", "talk": "Someone flooded the vent under {place}. The {body}'s fire is going out, they say.", "deed": "choked the fire of the {body} of {place}"}},
    "slain": "The {body} cools, and darkens, and is still."
   },
   "basilisk": {
@@ -447,7 +447,7 @@
    },
    "what": "",
    "who": "a half-turned man, stone to the knee",
-   "endings": {"mirror_its_gaze": {"prompt": "[E] Raise the polished shield to its eyes", "done": "The {body} looks into the shield and sees itself. It stiffens, greys and cracks, and is stone like the men in its field.", "talk": "Someone turned the {body}'s own eyes on it under {place}. There's one more statue down there now.", "deed": "turned the {body} of {place} to stone with its own gaze"}},
+   "endings": {"mirror_its_gaze": {"prompt": "[@interact] Raise the polished shield to its eyes", "done": "The {body} looks into the shield and sees itself. It stiffens, greys and cracks, and is stone like the men in its field.", "talk": "Someone turned the {body}'s own eyes on it under {place}. There's one more statue down there now.", "deed": "turned the {body} of {place} to stone with its own gaze"}},
    "slain": "The {body}'s eyes go dull, and the statues are only statues."
   },
   "bog_hag": {
@@ -563,7 +563,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {"return_the_crown": {"prompt": "[E] Lay the frozen crown back on the dead king's brow", "done": "You set the crown back where it was taken from. The {body} stops, bows its white head, and the cold goes out of the air. Its hoard stays with its king.", "talk": "Someone gave the dead king under {place} his crown back. The cold's gone out of the cavern.", "deed": "gave the dead king of {place} his crown and his rest"}},
+   "endings": {"return_the_crown": {"prompt": "[@interact] Lay the frozen crown back on the dead king's brow", "done": "You set the crown back where it was taken from. The {body} stops, bows its white head, and the cold goes out of the air. Its hoard stays with its king.", "talk": "Someone gave the dead king under {place} his crown back. The cold's gone out of the cavern.", "deed": "gave the dead king of {place} his crown and his rest"}},
    "slain": "The {body} shatters like a frozen pond."
   },
   "thorn_queen": {

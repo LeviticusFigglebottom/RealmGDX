@@ -107,10 +107,18 @@ const DARK_FROM_MIN := 20 * 60 + 30
 const DARK_UNTIL_MIN := 5 * 60
 
 
+## Whether it is dark at minute `minute_of_day`: the valley's one idea of dark. The goal's words here and every place that
+## opens or shuts with the light (WildPlaces.in_hours) ask this (QA audit 4 #7: at 20:16 nobody worked "in the dark" at
+## the weir, and at 20:43 the sky over the shrine was "too bright to read").
+static func is_dark(minute_of_day: int) -> bool:
+	var m := posmod(minute_of_day, 1440)
+	return m >= DARK_FROM_MIN or m < DARK_UNTIL_MIN
+
+
 ## The step's objective at minute `minute_of_day`: after dark its `objective_after_dark` when it has one, so a goal that
 ## says "before full dark" is never still asked for at night (QA audit 2 #5).
 static func objective_at(step_id: String, flavour: String, minute_of_day: int) -> String:
-	if minute_of_day >= DARK_FROM_MIN or minute_of_day < DARK_UNTIL_MIN:
+	if is_dark(minute_of_day):
 		var late := step_text(step_id, "objective_after_dark", flavour)
 		if late != "":
 			return late
@@ -318,6 +326,29 @@ static func _canonical(st: Dictionary) -> Dictionary:
 	return out
 
 
+## What Marta Quillfeather knows of him: nothing yet, that he slept in her house (she has not spoken with him), or they spoke.
+const MARTA_NEW := 0
+const MARTA_GUEST := 1
+const MARTA_KNOWS := 2
+
+func marta_knows(slot: int) -> int:
+	return int((_slots.get(slot, {}) as Dictionary).get("marta", MARTA_NEW))
+
+
+## She learns, and does not forget.
+func marta_learns(slot: int, what: int) -> void:
+	if _slots.has(slot):
+		_slots[slot]["marta"] = maxi(marta_knows(slot), what)
+
+
+## Her first words to one she knows of already (`knows`), in the place of a stranger's greeting; `tie` is what is between them
+## ("" for nothing). "" when there are none.
+static func marta_words(knows: int, tie: String, item: String) -> String:
+	var d: Dictionary = data().get("marta_first_words", {})
+	var set_v: Dictionary = d.get("guest" if knows == MARTA_GUEST else "spoken", {})
+	return String(set_v.get(tie, set_v.get("default", ""))).format({"item": item})
+
+
 func _new_state(flavour: String) -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
@@ -343,6 +374,7 @@ func _new_state(flavour: String) -> Dictionary:
 		"card_hidden": false,
 		"offer_pending": true,    # the start choice is still on the card (Show me the valley / I know these roads)
 		"drive": "",              # the creator's lifepath drive (why you came), for the arrival's line
+		"marta": MARTA_NEW,       # what Marta knows of him
 	}
 
 

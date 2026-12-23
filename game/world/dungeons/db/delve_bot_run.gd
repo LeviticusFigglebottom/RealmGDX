@@ -201,7 +201,7 @@ static func faults(results: Array, cfg: Dictionary) -> Array:
 	for r: Dictionary in results:
 		var tag := {site_id = String(r.site_id), kind = String(r.kind), size = String(r.size), skill = String(r.skill)}
 		if int(r.untold_deaths) > 0:
-			out.append(_f(tag, "unfair", "%d death(s) by a blow with no tell on screen" % int(r.untold_deaths)))
+			out.append(_f(tag, "unfair", "deaths by a blow with no tell on screen: %d" % int(r.untold_deaths)))
 		if String(r.skill) == "steady" and not bool(r.cleared):
 			out.append(_f(tag, "unfair", "steady could not clear it (%s, %d deaths)" % [String(r.ended), int(r.deaths)]))
 		if String(r.ended) == "stuck":

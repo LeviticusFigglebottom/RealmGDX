@@ -94,8 +94,8 @@ Settings > Controls, and a gamepad works too.
       for a few coppers. At the anvil itself, E opens the farrier's trade.
     - The training yard: Ser Aldric of Belorgard will spar with you (E).
       He fights fair and yields before he falls. The weapon rack by the
-      smithy (E) arms you from its blades, axes, hammers, spears, bows and
-      staves; your four weapon slots hold what you carry.
+      smithy (E) sells blades, axes, hammers, spears, bows and staves; a
+      good blade costs many times what you arrive with.
     - The market: at a working stall (E) the keeper sells grain by the
       measure. A quick hand can lift something while the keeper looks away.
     - The notice board on the square (E): take on a notice and it goes into
@@ -178,7 +178,8 @@ Settings > Controls, and a gamepad works too.
 
   MAGIC
     Spells need a staff in hand. With a staff, the attack (left mouse) or G
-    casts the spell you have chosen; 5, 6 and 7 choose Flame, Tide or Storm.
+    casts the spell you have chosen. If you began as a caster, 5, 6 and 7
+    choose among the spells you know.
     While the staff is in hand, the lower right corner shows the three
     substances, the one you have chosen marked with a diamond, and what your
     next cast will be. Fire spreads
@@ -235,20 +236,22 @@ Settings > Controls, and a gamepad works too.
     Alt or Mouse btn 4  Dodge
     F                   Shove, bash with a shield
     Q                   Next weapon
-    1 2 3 4             Weapon slots
+    1 to 7              Quick bar: weapons, food, dressings and spells, as
+                        you laid them there (I)
     B                   Change fighting style
     R                   Next stance; 8, 9 and 0 pick Guard, Flow or Press
     Y (hold)            Yield
 
   MAGIC
     G                   Cast (staff in hand; a touch up close)
-    5 6 7               Flame, Tide, Storm
-    Tab (hold)          Spell and belt wheel (in the Sunken Flagon);
-                        in the valley a tap picks the next substance
+    5 6 7               The spells you know, if you began as a caster
+    Tab (hold)          Spell and belt wheel (in the Sunken Flagon)
 
   THE WORLD
     E                   Use, talk, open, take
     T                   Take what is not yours
+    =                   Eat, or bind a wound
+    Z                   Orders for your companions
     N                   Rest and let time pass (in the Sunken Flagon;
                         in the valley, rent a room at its door)
     H                   Whistle for your horse (in the valley); E at
@@ -260,11 +263,13 @@ Settings > Controls, and a gamepad works too.
     K  Character        P  Companions       O  Council
     U  Standing
     F11 Chronicle book  F8  Your Worldline   (in the valley)
+    \  Realm Ledger
     [  ]  or  Q  E      Previous or next page while a book is open
     Esc                 Close the open book or window
 
   TRAVEL, SAVING AND THE REST
     F7                  The waypost: travel to another place
+    F1                  Show the keys on the screen
     F5                  Quick save
     F9                  Load your quick save
     Tab                 Photo mode in the valley; Esc to leave it
@@ -296,6 +301,11 @@ Settings > Controls, and a gamepad works too.
     Settings:  %APPDATA%\Godot\app_userdata\Realm\
   Removing the settings files resets your keys and options; your saves in
   saves\ are not touched.
+
+  IMPORTANT: every playtest build uses this same folder. Do not open a journey
+  from this build with an older one (18 or 21 December): the older build shows
+  an empty journey, and saving there replaces your real one. Delete the older
+  build, or copy the saves\ folder somewhere safe first.
 
 --------------------------------------------------------------------------------
 6. IF SOMETHING GOES WRONG

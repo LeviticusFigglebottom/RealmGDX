@@ -390,7 +390,7 @@
    "Goblins came in by an old drift thirty winters ago. They keep away from the forge, and they are not fools."
   ],
   "moment": "The casting floor lights red from end to end. Along the wall the great chain goes tight, link by link, and a voice like a door says a word: 'Shift?'",
-  "way_out_prompt": "[E] Ride the ore lift up the shaft to the gate",
+  "way_out_prompt": "[@interact] Ride the ore lift up the shaft to the gate",
   "shortcut": "The top wheel of an ore lift, greased and ready. The cage is at the bottom of the shaft, by the forge."
  }
 }

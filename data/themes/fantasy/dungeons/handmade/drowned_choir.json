@@ -692,7 +692,7 @@
    "Nobody was ever meant to live on the last terrace."
   ],
   "moment": "In the still pool the temple shows as it was: every lamp lit, every stall full. They are all singing, and they are all looking up at you.",
-  "way_out_prompt": "[E] Let the rising water carry you up the nave",
+  "way_out_prompt": "[@interact] Let the rising water carry you up the nave",
   "shortcut": "A stone float hangs here on a chain at the edge of the pool, high and dry. When the nave below fills again it will rise to this ledge."
  }
 }
