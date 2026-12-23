@@ -3,6 +3,9 @@ extends SceneTree
 ##   DS1  every row has its file, as long as the row says; loops go round, the rest end; a base name picks among its takes
 ##   DS2  play_deed says what was played, at the pitch asked for, no nearer or farther than asked
 ##   DS3  LoopVoice begins at its thing and goes with it, ends over 40 ms and not in one frame, and is gone after leave()
+##   DS4  a shove is heard as a shield's face or as two palms, by what is on his arm, once, at the body it meets, and never as
+##        the sword in his other hand; a blow of the sword still is (planted: a shove that is told as a swing is heard as the sword)
+##   DS5  a hold on a rung is heard by what the rung is of; a slide goes on until it ends
 ##   DSP  planted: a name without a file, and a voice cut in one frame, are caught
 ##   godot --headless --path game --script res://audio/tests/test_deed_sounds.gd
 
@@ -44,6 +47,65 @@ func _frames_out(v: LoopVoice) -> int:
 		v._process(1.0 / 60.0)
 		n += 1
 	return n
+
+
+## Two men a pace apart, the one shoves the other. Returns the cues heard at the hit.
+func _shoves(bank: SoundBank, bridge: WorldAudioBridge) -> void:
+	var arena := RigArena.new()
+	root.add_child(arena)
+	var host := ActorHost.new()
+	host.paused = true
+	arena.add_child(host)
+	var a := RigWorld.spawn_actor(arena, arena.ground(60, 86, 0.5), PI, arena.mat, arena.glow, RigParts.villager(RigWorld.look(0)), &"blade", 9301)
+	var b := RigWorld.spawn_actor(arena, arena.ground(60, 72, 0.5), 0.0, arena.mat, arena.glow, RigParts.villager(RigWorld.look(1)), &"blade", 9302)
+	host.join_player(a, 0)
+	host.join_player(b, 1)
+	bridge.attach_actor(a, "humanoid", "flesh")
+	bridge.attach_actor(b, "humanoid", "flesh")
+	for i in 12:
+		host.step(1.0 / 60.0)
+		await physics_frame
+	for board: bool in [false, true]:
+		var on := a.rig.held(&"weapon_l")
+		if board and on == null:
+			on = WeaponKit.make_shield("heater")
+			on.set_meta(&"shield_kind", "heater")
+			a.rig.hold(&"weapon_l", on)
+		b.global_position = a.global_position + a.global_basis.z * 0.95
+		b.fsm.state = ActionFSM.State.IDLE
+		b.vitals.reset()
+		a.vitals.reset()
+		bridge.clear_event_log()
+		a.command(&"shove")
+		for i in 40:
+			host.step(1.0 / 60.0)
+			await physics_frame
+		var heard := bridge.event_log().filter(func(r: Dictionary) -> bool: return r["category"] == &"deed" and String(r.get("cue", "")).begins_with("shove"))
+		var sword := bridge.event_log().filter(func(r: Dictionary) -> bool: return r["category"] == &"hit")
+		var want := "shove_board" if board else "shove_hands"
+		_ok("DS4", heard.size() == 1 and String(heard[0]["cue"]) == want and (heard[0]["pos"] as Vector3).distance_to(b.global_position) < 1.8 and sword.is_empty(),
+			"%s: %s, %d times a blade in him" % ["with a shield" if board else "bare armed", heard.map(func(r: Dictionary) -> String: return String(r["cue"])), sword.size()])
+	bridge.clear_event_log()
+	b.last_hit = {"kind": &"swing", "family": &"blade", "attacker": a, "point": b.global_position}
+	b.noise.emit(&"hit_torso", b.global_position)
+	_ok("DS4", bridge.event_log().any(func(r: Dictionary) -> bool: return r["category"] == &"hit") and not bridge.event_log().any(func(r: Dictionary) -> bool: return r["category"] == &"deed"), "planted: told as a swing it is heard as the blade")
+	bridge.clear_event_log()
+	for of: String in ["iron", "wood", "rope"]:
+		a.noise.emit(StringName("rung_" + of), a.global_position)
+	var held := bridge.event_log().map(func(r: Dictionary) -> String: return String(r["cue"]))
+	_ok("DS5", held == ["rung_iron", "rung_wood", "rope_grip"], "a hold on iron, wood and rope: %s" % [held])
+	a.noise.emit(&"slide_on", a.global_position)
+	for i in 8:
+		await process_frame
+	var v := a.get_node_or_null(^"Loop_ladder_slides") as LoopVoice
+	var going := v != null and v.playing
+	a.noise.emit(&"slide_off", a.global_position)
+	var still := v != null and is_instance_valid(v) and v.playing
+	for i in 30:
+		await process_frame
+	_ok("DS5", going and still and not is_instance_valid(v), "he slides, and it ends over a few frames")
+	bridge.detach_all()
+	arena.queue_free()
 
 
 func _run() -> void:
@@ -88,6 +150,7 @@ func _run() -> void:
 		v._process(1.0 / 60.0)
 	_ok("DS3", v.is_queued_for_deletion(), "after leave() it is gone, whatever is asked of it")
 
+	await _shoves(bank, bridge)
 	_ok("DSP", _wrong(bank, {"name": "tree_sings", "kind": "sfx", "seconds": 1.0}) != "", "a name without a file is caught: %s" % _wrong(bank, {"name": "tree_sings", "kind": "sfx", "seconds": 1.0}))
 	var cut := LoopVoice.at(hand, bank, &"ladder_slides", 12.0)
 	cut.set_process(false)
