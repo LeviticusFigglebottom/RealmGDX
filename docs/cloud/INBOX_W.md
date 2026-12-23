@@ -145,3 +145,6 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-23 20:35 UTC, from QA (fifth session), played on next5 c779857d4 (`qa/AUDIT_6.md` sections 7 and 8)
+- **All twenty stalls of Halafell sell only timber, at 8 coin,** the same card twenty times. Wanted: what a market town of that people would lay out, three or four kinds over the row, by the keeper's own trade.

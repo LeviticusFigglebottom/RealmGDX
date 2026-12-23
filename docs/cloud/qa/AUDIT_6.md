@@ -100,13 +100,18 @@ Three days in The Open World and two in "A Land at War": he tries every word the
 | Dark Age | 54 |
 | Frontier Colonies | 60 |
 
-People say where they live: "The Chiefdom of Selarbrook is kin, mostly"; "Keep to the road and be in by dark. That's the only law that matters"; "The woods aren't ours yet. Something else was here first"; and the best of them, "My aunt's village stopped sending letters. Nobody has gone to ask why." The quarrels differ too. **From D+ to C+** (row 1), by words only: the pictures of the two worlds, three days and the other three worlds are not done.
+People say where they live: "The Chiefdom of Selarbrook is kin, mostly"; "Keep to the road and be in by dark. That's the only law that matters"; "The woods aren't ours yet. Something else was here first"; and the best of them, "My aunt's village stopped sending letters. Nobody has gone to ask why." The quarrels differ too. **From D+ to C+** (row 1), by words only.
+- **To the eye nothing differs.** The Old Empire and Dark Age, side by side: `look6/old_empire_and_dark_age.jpg`. The same bunting over the same full market, the same houses, the same hero with the same shield. The card says of Dark Age "The last two farms you passed had no smoke and no dogs. People here are indoors before dark"; behind the card the square is hung for a fair. **The cheapest thing that would show it: no bunting, two stalls shut, a fire at the gate.** (PR, look)
 - **"Something bad happened at the caravan road. What, I couldn't tell you. Something."** answers nearly every second question for rumours (14 of 29), in all three worlds, for two days. (X)
 - "In two days's Harvest Home" (`world.json` 520). "The standing stones is haunted", "the shrine at the wayside shrine heals the sick" (`surfacing/rumours.json` 90, 98). (X, U)
 - "Best harvest I can remember. We'll feast tonight!" is still said in all three.
 
-## 8. The first town beyond Belorgard, on next5 with the country switched on (begun)
-**Halafell: 160 things answer, where 17 did this morning** (`ROWS_2.md`): a bakery, baths, an assize, a smith, an inn, stalls, 37 houses with a room to look round. By night the houses are dark and say so. What the shops sell and do was not reached: my driver knocked at every door until it was night. **Row 4 is not graded yet.**
+## 8. The first town beyond Belorgard, on next5 with the country switched on
+**Halafell: about 160 things answer, where 17 did this morning** (`ROWS_2.md`). A smith, a baker, baths, an assize, a moot hall, a guildhall, a library, a tavern, a stable, two temples, a bowyer, a tailor, a pawnbroker; 37 houses with a room to look round; a road post that leads on or home; a bridge-warden who wants his penny before he lets you out of Belorgard ("Hard: Fulk says a road is not a gift. Do you pay?"). An hour on his clock, 24 s on the wall, no frame over 0.25 s. **Row 4: D as shipped (the country is off), C+ with it on** (before: C).
+What holds it back:
+- **All twenty stalls sell one thing: timber, at 8.** The same card twenty times. (W, CT)
+- **Every barred shop still offers its theft.** "The door is barred. The Warm Loaf opens at 04:00", and below it "Lift a loaf from the cooling rack"; at the tavern "Dip into the till while the taverner pours", at night, with nobody pouring. Read on the cards of some fifteen shops, not pressed. (CT, X)
+- Not judged: the shops by day (my player came to them after dark), a second town, a city, a castle, a harbour, how it looks.
 
 ## The most useful things to do, in this order
 1. **The banner goes to a stall that is kept, and to the board until one is.** `quest_goal.gd` `_stall` takes the nearest stall and never asks whether anybody stands behind it. **Red test:** `test_q6_morning_errand.gd` (QE1, QE2). (PC interface, MQ)

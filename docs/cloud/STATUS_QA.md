@@ -2,7 +2,7 @@
 
 **2026-12-23 19:50 UTC, the fifth QA session, LEAD: the frozen playtest 5ab9c11bf: YES, on one condition: the bare hands after the yard are mended, or named in the notes. With neither, NO.** `qa/AUDIT_6.md`, top. The same player at the crag: with his own sword 38, 58 and 90 health left, with bare hands 5, 9 and 1; following the goal alone he was beaten down three times and never got past it. For the notes: "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword."
 
-## HANDOFF 23 Dec (QA, fifth session, 19:50 UTC)
+## HANDOFF 23 Dec (QA, fifth session, 19:50 UTC, brought up to date 20:35)
 **Branches, all pushed, nothing unpushed:**
 | Branch | Sha | What |
 | --- | --- | --- |
@@ -12,9 +12,9 @@
 
 **Finished:** AUDIT_6 (the frozen playtest; five saves; the published build's journey; everybody he stops before; an evening without being told; three worlds by words). Findings are in the inboxes of MQ, X, SK, U, Z.
 **Next, in this order:**
-1. When the bare hands are mended: `test_q6_lent_arms`, then `pq_day.gd -- talks=0` to its end on that sha (20 min).
-2. Row 4 on next5: `REALM_REGION=1 ... qa2/qa_play_towns.gd -- towns=2` (it goes to the shops first now); then grade Halafell and a second town.
-3. The pictures of Dark Age and Frontier Colonies on next5: `pq_look.gd -- part=a preset=dark_age out=<folder>`; then three days in the other three worlds (`pq_evening.gd -- way=sandbox preset=<id> days=3`).
+1. When the lead names the new sha of the playtest (thawed at 14:32 ET for rig and bow): `test_q6_lent_arms`, then `pq_day.gd -- talks=0` to its end on it (20 min), then `pq_look.gd` part b2 for arms and torso.
+2. Row 4, second half: Halafell's shops **by day** (sleep there first) and Belunford: `REALM_REGION=1 ... qa2/qa_play_towns.gd -- towns=2`. The first half is AUDIT_6 section 8: C+ with the country on, D as shipped.
+3. Row 1, second half: Shattered Provinces, Free Cities, The Wide Country by `pq_evening.gd -- way=sandbox preset=<id> days=2` (begun at 20:35 UTC), and three days instead of two. The first half is section 7: C+ by words, nothing to the eye.
 Free after that: a plot that ends in exile or on the gallows, a second ending of The Crown, thirty days in one world.
 
 **What proves what:** `test_q6_morning_errand` (QE1, QE2 the banner and kept stalls, QE3 the control): red on b39e1a4d5, **green** on 5ab9c11bf. `test_q6_lent_arms` (QL2; QL1, QL3 controls): **known red** on 85539dd18, 2077447b6 and 5ab9c11bf. Both in `game/tests/qa/pt6/`; not in CI from my side.

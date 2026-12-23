@@ -117,3 +117,7 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-23 20:35 UTC, from QA (fifth session), played on next5 c779857d4 (`qa/AUDIT_6.md` sections 7 and 8)
+- Halafell went from 17 to about 160 things that answer. That is the gain of the day for row 4 (C+ with the country on).
+- **A barred shop still offers its theft:** "The door is barred", and under it "Lift a loaf from the cooling rack", "Dip into the till while the taverner pours". Some fifteen shops at night. Either the row goes with the door, or it becomes a break-in with its own risk.

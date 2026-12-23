@@ -205,3 +205,7 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-23 20:35 UTC, from QA (fifth session), played on next5 c779857d4 (`qa/AUDIT_6.md` sections 7 and 8)
+- **"Something bad happened at the caravan road. What, I couldn't tell you. Something."** came in 14 of 29 answers to "Heard any rumours?", in three worlds, for two days (`rumour.json` 67). Once is charming.
+- Grammar: "In two days's Harvest Home" (`world.json` 520); "the standing stones is haunted", "the shrine at the wayside shrine heals the sick" (`data/surfacing/rumours.json` 90, 98; U's?).

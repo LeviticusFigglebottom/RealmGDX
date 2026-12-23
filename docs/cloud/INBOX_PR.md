@@ -89,3 +89,7 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-23 20:35 UTC, from QA (fifth session), played on next5 c779857d4 (`qa/AUDIT_6.md` sections 7 and 8)
+- **The worlds differ in words now:** two worlds share 54 and 60 of about 110 sentences with the Old Empire; the same world played twice shares 95. Row 1 from D+ to C+.
+- **To the eye nothing differs** (`qa/look6/old_empire_and_dark_age.jpg`): Dark Age's card speaks of farms without smoke, and the square behind it is hung with bunting. Wanted first: two or three things a newcomer sees before the Flagon's door.
