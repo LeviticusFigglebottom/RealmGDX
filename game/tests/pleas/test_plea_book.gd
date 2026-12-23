@@ -10,6 +10,7 @@ extends SceneTree
 ##   PB7  the board offers what can be ended here and nothing else; PLANTED: as before, it offers a siege
 ##   PB8  what he left: who ended it and how, read off the quest; one word a day, none on the first evening, none stale, none about
 ##        what he never saw or did himself; called in the street only from the day after; PLANTED: silence
+##   PB9  every wish of the people's that a living person can stop has a scene (WishPleas); PLANTED: one without is named
 ##   godot --headless --path game --script res://tests/pleas/test_plea_book.gd
 
 var _failed := 0
@@ -172,8 +173,25 @@ func _left() -> void:
 		and (b.left_of(0)["seen"] as Dictionary).is_empty(), "how what he left ended", [unseen, evening, one, twice, two, called, silent, same, stale])
 
 
+## The wishes somebody can stand in the way of, by the people's own rules, that have no scene in `kinds`.
+static func unstaged(kinds: Dictionary) -> Array:
+	var c := PeopleAmbitions.cfg()
+	var of_others := {}
+	for k: String in c["cast"]:
+		for w: Array in c["cast"][k]:
+			if w.size() > 1:
+				of_others[w[0]] = true
+	return (c["templates"] as Dictionary).keys().filter(func(t: String) -> bool:
+		var drive := String(c["templates"][t]["drive"])
+		return (drive == "gifts" or (drive in ["coin", "post", "heart"] and of_others.has(t))) and not kinds.has(WishPleas.scene_of(t)))
+
+
 func _rules() -> void:
 	_left()
+	var kinds: Dictionary = (PleaBook.data()["kinds"] as Dictionary).duplicate()
+	var none := unstaged(kinds)
+	kinds.erase("wish_far_field")
+	_ok("PB9", none.is_empty() and unstaged(kinds) == ["far_field"], "every wish that can be stopped has a scene", [none, unstaged(kinds)])
 	var a := _run("missing_person", "", 11, 40)
 	var b := _run("missing_person", "", 11, 40)
 	var others := {}
