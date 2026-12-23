@@ -1,4 +1,4 @@
-# Result 1223_181729_motion-shoulder (part, 2 to come, 18:25 UTC, by GT3)
+# Result 1223_181729_motion-shoulder (part, 1 to come, 18:27 UTC, by GT3)
 - branch: claude/prod-motion-shoulder @ f68ea6ab6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **f68ea6ab: the long sword is mended; one row of test_at_ease is left (1219 of 1220):**
@@ -11,7 +11,7 @@ small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a 
 - The crossbow is as it was on c804cc80, to the millimetre, for all four: 14.9 small, 12.8 tall and plate, 11.9 robe, at tick 3 (reach 0.07), right hand, standing; 14 allowed. The rows step by 1/60 s themselves, so it is not load, and I do not repeat it.
 - plant=3 (must fail) and the last small suites follow.
 
-14 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+15 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ small, crossbow : stand, he draws: the right hand does not jump -- 14.9 cm in a 
 | test_arms_worn | PASS | 4 | 0.2 | 3 |
 | test_at_ease | **red** | 255 | 2.0 | 3 |
 | test_bow_draw_pose | PASS | 5 | 0.3 | 3 |
+| test_every_script_loads | PASS | 139 | 2.1 | 3 |
 | test_figures | PASS | 5 | 0.2 | 3 |
 | test_hand_grip | PASS | 32 | 0.3 | 3 |
 | test_relaxed_no_cost | PASS | 11 | 0.3 | 3 |
