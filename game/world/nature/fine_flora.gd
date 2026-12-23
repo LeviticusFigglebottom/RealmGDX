@@ -627,8 +627,8 @@ func _spire() -> void:
 				nm = Vector3(nm.x, 0.55, nm.z).normalized()
 				var h2 := r()
 				var cc := col("snow", h2, 1.0) if h2 < snow * 0.8 else col("needle", h2, 0.95)
-				var hi := Color(cc.r * 0.62, cc.g * 0.62, cc.b * 0.62, 0.30)      # in under the whorl above: dark, and no snow
-				cc.a = 0.85
+				var hi := Color(cc.r * 0.62, cc.g * 0.62, cc.b * 0.62, 0.0)       # in under the whorl above: dark, and no snow
+				cc.a = 0.60
 				tri(lo1, pk, lo2, nm, cc, hi, cc, Vector3(0.2, 0.1, 0.2), LEAF, Vector2(m.x, m.z), true)
 		return
 	for i in tiers:

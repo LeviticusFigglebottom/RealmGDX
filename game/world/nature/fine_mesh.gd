@@ -288,13 +288,14 @@ func leaf(at_p: Vector3, dir: Vector3, length: float, w: float, crown_n: Vector3
 func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, droop := 0.0, wide := 0.62, sway := 0.5, tone := 1.0) -> void:
 	if lod == FAR:
 		var turn_f := r() * TAU
-		if not airy:
+		if not airy and bark_skin != "lattice":                 # the ash is no lump either
 			mass(ce, rad * 1.02, role, 0.20, tone, sway * 0.5)
 			return
 		# A thin crown is sprays with sky between, far off too: a dozen great leaves cover what the small ones do and keep its ragged outline.
 		var keep_f := _k
-		for i in 12:
-			var yf := 1.0 - 2.0 * (float(i) + 0.5) / 12.0
+		var sprays := 12 if airy else 15
+		for i in sprays:
+			var yf := 1.0 - 2.0 * (float(i) + 0.5) / float(sprays)
 			var qf := sqrt(maxf(1.0 - yf * yf, 0.0))
 			var af := PI * (3.0 - sqrt(5.0)) * float(i) + turn_f
 			var nf := Vector3(cos(af) * qf / rad.x, yf / rad.y, sin(af) * qf / rad.z).normalized()
