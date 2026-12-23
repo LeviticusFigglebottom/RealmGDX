@@ -1219,6 +1219,14 @@ void plot_coup(World& w, const Command& c, EntityId fid, EntityId sid) {
         o.fame = fx_add(o.fame, F(3, 10));
         w.set_opinion(w.person(seat), org, (i16)std::clamp<i32>(w.opinion(w.person(seat), org) + 400, -1000, 1000));
     }
+    for (EntityId m : members) {              // a player who stood in another's plot is thanked by the new crown as an informer would have been by the old
+        if (m == seat || m == org || !w.is_player(m) || !alive_person(w, m) || !alive_person(w, seat)) continue;
+        const fxl reward = fxl_from_int(plot_reward(w, m, fid));
+        Person& o = w.person(m);
+        o.fame = fx_add(o.fame, F(3, 10));
+        w.faction(fid).treasury -= reward; o.wealth += reward;
+        w.set_opinion(w.person(seat), m, (i16)std::clamp<i32>(w.opinion(w.person(seat), m) + 400, -1000, 1000));
+    }
     w.witness(ev);
 }
 } // namespace
@@ -1542,7 +1550,10 @@ void apply_player_plot(World& w, const Command& c) {
             apply_command(w, rc, nullptr);
             return;
         }
+        std::vector<EntityId> sold;
+        w.each_faction_living(fid, [&](const Person& o) { if ((o.flags & PF_ALIVE) && o.plot == sid) sold.push_back(o.id); });
         plot_reveal(w, fid, sid, me, PRV_INFORMER, 0, c.seq);
+        for (EntityId o : sold) if (alive_person(w, o)) w.set_opinion(w.person(o), me, (i16)std::max<i32>(-1000, w.opinion(w.person(o), me) - 400));   // those he sold do not forget
         if (!alive_person(w, me)) return;
         Person& q = w.person(me);
         q.fame = fx_add(q.fame, F(2, 10));

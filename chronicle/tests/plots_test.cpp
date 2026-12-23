@@ -333,6 +333,7 @@ int main() {
             check((w.person(pid).flags & PF_ALIVE) && !(w.person(pid).flags & (PF_CAPTIVE | PF_OUTLAW)) && w.person(pid).liege == f, "expose.informer_spared");
             check(w.opinion(w.person(ruler), pid) >= op0 + 300 && w.person(pid).fame > fame0, "expose.ruler_rewards_the_informer",
                   std::to_string(op0) + " -> " + std::to_string(w.opinion(w.person(ruler), pid)));
+            check(!(w.person(npc).flags & PF_ALIVE) || w.opinion(w.person(npc), pid) < 0, "expose.those_he_sold_do_not_forget");
             check(!w.faction(f).plot && ((w.person(npc).flags & PF_OUTLAW) || !(w.person(npc).flags & PF_ALIVE)), "expose.leader_judged");
         }
     }
@@ -410,6 +411,7 @@ int main() {
             apply_command(wm, st, nullptr);
         }
         const Event* su = last_event(w, EK_SUCCESSION, ev0);
+        if (variant < 2) check(w.opinion(w.person(npc), pid) >= 400 && w.person(pid).fame >= FXR(3, 10), "word.the_new_crown_owes_him");
         if (variant < 2) check(su && su->subkind == SH_COUP && w.faction(f).leader == npc && su->actors[3].id == npc && (w.person(pid).flags & PF_ALIVE), "word.his_leader_sits_on_the_same_realm's_seat");
         else check(!su && w.faction(f).leader == old && !(w.person(pid).flags & PF_ALIVE), "hour.lost_and_the_messenger_hangs");
     }
