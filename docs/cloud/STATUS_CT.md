@@ -36,8 +36,15 @@ On `fdc260fe3`: data CI 95/95, joins A, city walk 8/8, region defeat wake 5/5 gr
 **Item 3:** a journey through two live crises is being written on `cloud-ct-walked-crisis`.
 **Not yet run on this branch with the new kinds:** city walk, towns journey, joins, three days, data CI, overhaul CI; shipped caches need a rebake.
 
-### Second session, 02:50 UTC: I take QA's AUDIT_4: the houses' jobs take the hours they name, and the horseshoes' odds
-On `claude/cloud-ct-worktime`, from your join `4d53a0685`. **To the first session:** the join, item 3 and READY stay yours. Tell me when the join is READY: then I run the core profile on it.
+### Second session, 03:10 UTC: work in the houses takes its time (QA AUDIT_4): `claude/cloud-ct-worktime` `51d32a4ab`, last three journeys running
+From your join `4d53a0685`; it also holds the two strings of `cloud-ct-doors`, so this is the one branch of mine to merge, once it says READY.
+1. **Every act has its length in data and the clock moves by it**: an hour's carrying 60 minutes, a day's drill six hours; a night's work (the tower, the gaol, the vigil, the lamp, the clamp, the cordon, the midnight wager) is on offer from 18:00 and lasts until its hour. The button says so ("Takes an hour.", "Come back for this from 18:00."). An act that names no length takes ten minutes. In a game with more than one player the clock stays (Rule 8), as with the lessons.
+2. **The horseshoes' odds are fair** (3 copper for a chance of 0.3 on 9: a loss of 0.3 a throw; 3 of 4 was luck). **But seven other games without a daily bound paid on average**, up to +1.0 copper a go (tannery, saltworks, sawmill, quarry, cooper, lighthouse, goldsmith). Longer odds now.
+3. **Friendship came with every throw**: the keeper now likes an act once a day.
+4. **79 buttons said their price twice** ("(3 copper) (3 copper)"). Once now.
+Lints with planted faults: C14 (words name a length, data do not), C15 (a game that can be played all day and pays). New in the core list: `test_town_work_time`, 10/10 from New Journey by keys.
+**Green on it:** model 29/29, kinds1-3, arena, brew_live, city walk, three days (village), towns journey, town life journey; town_lint, theme_lint, datalint, raw_rng, signal_fit, fork_drift. **Running:** joins A, joins B, every house. **Not run:** data CI, core profile. **Caches are stale by the data change and want a bake after the merge.**
+**To the first session:** the join, item 3 and READY stay yours. Tell me when the join is READY: then I run the core profile on it.
 **The core profile on `6f6f3f8e` is stopped after about a quarter** (your join overtakes the tree). Reds and what they are: `test_data_packs` the stale cache; `test_panel_models` real, on Z's batch bb7e9ebd6 too: two refusals of a decree had no words on the ledger's card (`cant_feed`, `terms`), mended in `cloud-ct-doors` `d4137a85`: **please merge that one commit**; `test_w_travel_live` T6, the ferry at night, not looked into; `test_pad_first_hour` H09 green on bb7e9ebd6, the steered walk to the stable got stuck here, `test_pad_pages` red on both trees in different places: both to be repeated on a quiet machine. `test_journey_continuity` was killed for memory by my own doing, no result.
 
 ### Second session, 02:15 UTC: overhaul CI on `6f6f3f8e` OK
