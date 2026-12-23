@@ -1,0 +1,43 @@
+# DG hamlet: three houses and a hearth become a place
+
+Branch `claude/cloud-dg-hamlet`. Linux headless only: no frame has been seen. **`chronicle/` changed: the PC must rebuild the DLLs**, or no place can be founded (the card then says the realm's roll has no blank leaf, and nothing else changes).
+
+## What the player does
+1. He builds (lane DG build). When a house stands near a hearth, **E at the hearth** opens its card. Until three stand within 45 m, it says what is missing. Lane N's finished house counts as one.
+2. With three he **names the place**: four proposals, four others for the asking, or a name he writes himself. It must be 60 m or more from the middle of a town.
+3. The place is empty. The card says what people look for: a house with a bed that is not his own, 20 days of food in the store, safety, a road within a hundred paces. He carries grain or meat from his pack into the store.
+4. **Households come, one at a time**, at least six days apart, out of the towns its roads lead to, and he is told who, from where and why: hunger, a burnt house, a war, a levy, fear, sickness, land of their own, or a good word about him.
+5. By day they work round the houses, in the evening they sit at the fire, by night they are in. He can ask what brought them and how they live. Each month a few coppers of ground rent lie under the hearthstone.
+6. The realm levies on them. Whoever robs caravans robs them too, and sometimes somebody dies. Towns whose notables think well of him send food when they go hungry or were robbed.
+7. When the hearth is cold, the store empty or the nights bad, they leave one household at a time, and say why. When the last has gone, he may found another place.
+Every such event is a toast, a line in his journal and an entry in the Chronicle; the next town's people hear of it and call it by its name.
+
+## Which layer owns what
+| Layer | Owns |
+| --- | --- |
+| Chronicle, `chronicle/src/places.cpp`, SIM_CONTRACT 20.13 | The place as an ordinary settlement at the end of `SETL`: realm, store, people, levy, wars, fires, demography come from the code every town uses. Only here: founding, who comes or goes and why, its safety, raids, help. Op `OP_P_PLACE`, optional chunk `PLCE`, events 105 to 109 |
+| `game/scenes/valley/dg/valley_hamlet.gd` | Counting what stands (one function, `standing()`, reads the builders), the card, telling the news, the rent |
+| `valley_hamlet_people.gd`, `_save.gd`, `_name_box.gd` | The people seen and spoken to; the hearth's spot (`TRVL`, `valley_hamlet`); the line for a name |
+| `data/ai/player_hamlet.json` | Every number and word |
+No schema knob: a world where nobody founded a place never runs this code. Small marked lines elsewhere: `living_valley`, `valley_session`, `valley_economy_binding`, `valley_talk`, `valley_deeds` (town talk), `region_plan_inputs` (a founded place is no planned town), `save_game` and `envelope.py` (`PLCE`).
+The proposals to lanes N and PR are in their inboxes; no answer read yet.
+
+## Proofs
+@@PROOFS@@
+
+## Not proved, or not there
+- No frame: how the people look, whether tools sit in their hands, the name box, the card's length.
+- **A raid, a fire or a siege of the place is told, not seen.** No robbers walk in the valley and no house of his burns; that is the Chronicle's word only. The place's own watch and defence are a fence (it halves the raids).
+- The people walk round houses, not round trees, fences or each other. At most 14 are drawn.
+- The store counts food only. Settlers do not trade with him, cannot be hired, and do not build.
+- The e2e uses a stand-in for ValleyWorks' records and puts the grain into the pack itself. Bricks laid by key, then this, is the bot's walk (brief item 7).
+- Region pages: the spot is measured from the nearest town of the page; never run on one.
+- The balance of the realm layer over centuries with a player's place in it: 20 years on one seed only.
+
+## The PC must look at
+1. Rebuild the `chronicle` DLLs (debug and release).
+2. The hearth's card at 1080p and with large text, and the name box with a pad (proposals need no keyboard).
+3. The place at noon, at dusk and at night with two households in it.
+
+## On joining with `cloud-dg-build`
+Both sides are kept in `docs/SAVES.md` and `valley_session.gd` (neighbouring lines). At a hearth both parts offer E: the place's card is asked first and has a row for the fire. `test_dg_hamlet_unit` gate JOIN then runs by itself on the real records.

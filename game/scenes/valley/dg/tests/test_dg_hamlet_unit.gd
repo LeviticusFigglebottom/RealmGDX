@@ -7,10 +7,12 @@ extends SceneTree
 ##   ROUTE   the way round a house keeps out of its walls
 ##   HOURS   by night indoors, at work by day, at the fire in the evening; a child to bed before its elders
 ##   KINDS   the Chronicle's event numbers and names are the ones the valley tells
+##   JOIN    the builders' real records (ValleyWorks, WorksRules) are read as they are; skipped on a branch without them
 ##   PLAN    a founded place is no town of the region's plan
 
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
-const PLANTS := ["WORDS", "NAMES", "SAVE", "ROUTE", "HOURS", "KINDS", "PLAN"]
+const RULES := "res://world/works/works_rules.gd"
+const PLANTS := ["WORDS", "NAMES", "SAVE", "ROUTE", "HOURS", "KINDS", "PLAN", "JOIN"]
 
 var _failed: Array[String] = []
 var _passed := 0
@@ -34,6 +36,8 @@ func _initialize() -> void:
 			_plant = p
 			_failed.clear()
 			_run()
+			if p == "JOIN" and not ResourceLoader.exists(RULES):
+				continue
 			var caught := _failed.any(func(g: String) -> bool: return g == p)
 			missed += 0 if caught else 1
 			print("  [%s] planted fault in %s is %s" % ["PASS" if caught else "FAIL", p, "caught" if caught else "NOT caught"])
@@ -58,6 +62,7 @@ func _run() -> void:
 	_hours()
 	_kinds()
 	_plan()
+	_join()
 
 
 func _words() -> void:
@@ -168,3 +173,44 @@ func _plan() -> void:
 	var n: int = RegionPlanInputs.reduce_settlements(rows).size()
 	rows.append({"id": (3 << 56) | 7, "name": "Larkrest", "x": 101, "z": 99, "population": 9, "tier": 0, "founded_by_player": _plant != "PLAN"})
 	_ok("PLAN", "a founded place is not planned as a town", RegionPlanInputs.reduce_settlements(rows).size() == n)
+
+
+## Three huts of two bays by two, a bed in two of them and a fire on the grass, as the player's hands would leave them:
+## walls all round, a door in the front, a roof over every square (quarters of a metre; a bay is eight).
+func _join() -> void:
+	if not ResourceLoader.exists(RULES):
+		if not _quiet:
+			print("  (info) JOIN skipped: no ValleyWorks on this branch")
+		return
+	var rules: GDScript = load(RULES)
+	var recs: Array[Dictionary] = []
+	var add := func(kind: String, x: int, z: int, rot: int) -> void:
+		recs.append(rules.call(&"make", recs.size() + 1, kind, "", "timber", x, 0, z, rot, 0, 0, 0, 1))
+	for h: Array in [[400, 0, true], [440, 0, true], [400, 48, false]]:
+		var ox: int = h[0]
+		var oz: int = h[1]
+		for i in 2:
+			add.call("wall", ox + i * 8 + 4, oz, 2)
+			add.call("door" if i == 0 else "wall", ox + i * 8 + 4, oz + 16, 0)
+			add.call("wall", ox, oz + i * 8 + 4, 3)
+			if not (_plant == "JOIN" and i == 1):
+				add.call("wall", ox + 16, oz + i * 8 + 4, 1)
+			for j in 2:
+				add.call("roof", ox + i * 8 + 4, oz + j * 8 + 4, 0)
+		if bool(h[2]):
+			add.call("bed", ox + 8, oz + 8, 0)
+	add.call("hearth", 428, 40, 0)
+	var host := Node.new()
+	var works: Node = (load("res://scenes/valley/dg/valley_works.gd") as GDScript).new()
+	works.name = "ValleyWorks"
+	works.set(&"state", {0: {"next_id": 99, "pieces": recs}})
+	host.add_child(works)
+	var hm := ValleyHamlet.new()
+	hm.host = host
+	var sv := hm.survey(0)
+	_ok("JOIN", "three real houses and a real fire are a place, with a house to let", bool(sv.get("ok", false)) and (sv["houses"] as Array).size() == 3
+		and (sv["let"] as Array).size() >= 1 and Vector2((sv["hearth"] as Vector3).x, (sv["hearth"] as Vector3).z).distance_to(Vector2(107, 10)) < 0.1,
+		"%d houses, %d to let, fire %s" % [(sv.get("houses", []) as Array).size(), (sv.get("let", []) as Array).size(), str(sv.get("hearth", ""))])
+	hm.host = null
+	hm.free()
+	host.free()
