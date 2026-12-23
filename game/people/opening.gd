@@ -65,8 +65,8 @@ static func apply(s: Object, player: int, mode: String = "", preset_id: String =
 	if hook == "" and partner != 0:
 		var who := "%s the %s" % [s.first_name(partner), String(s.extra.get(partner, {}).get("job", "local"))]
 		hook = String({"kin": "%s is your kin; they have not seen you since you were small.",
-			"debt_owed": "You owe %s twelve coppers, and they know your face.",
-			"debt_due": "%s owes you twelve coppers from the last time you passed through.",
+			"debt_owed": "You owe %s a hundred and twenty coppers, and they know your face.",
+			"debt_due": "%s owes you a hundred and twenty coppers from the last time you passed through.",
 			"rival": "You and %s have crossed before, and neither of you came out of it well.",
 			"mentor": "%s taught you once; they will want to know what you made of it.",
 			"heirloom": "%s has your grandfather's compass. You saw it on the table."}.get(tie_kind, "%s knows you.")) % who

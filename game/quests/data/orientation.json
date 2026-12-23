@@ -48,8 +48,8 @@
   "marta_first_words": {
     "guest": {
       "default": "Slept well? Good. The stair didn't get you, then. I'm Marta, and you're in the ledger now.",
-      "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: twelve coppers you still owe me, and the bed doesn't come off it.",
-      "debt_due": "Slept well? I haven't forgotten the twelve coppers I owe you from the road. Sit, eat, and I'll square the tally.",
+      "debt_owed": "Slept well? I should hope so. I looked at you twice last night, and I know that face: a hundred and twenty coppers you still owe me, and the bed doesn't come off it.",
+      "debt_due": "Slept well? I haven't forgotten the hundred and twenty coppers I owe you from the road. Sit, eat, and I'll square the tally.",
       "kin": "Slept well? I lay awake over it, and I'm sure now: you're my own kin, under my own roof. Sit, and tell me where the road took you.",
       "mentor": "Slept well? I knew you by your step on the stair. I taught you your trade once, years ago; let me see what you've made of it.",
       "rival": "Slept well? You would. We crossed paths on the road before, and neither of us came out ahead. Your coin's good here; watch the rest of you.",
@@ -57,8 +57,8 @@
     },
     "spoken": {
       "default": "There you are again. What'll it be?",
-      "debt_owed": "There you are again. The twelve coppers are where they were: on my slate.",
-      "debt_due": "There you are again. I still have your twelve coppers in mind, don't think I haven't.",
+      "debt_owed": "There you are again. The a hundred and twenty coppers are where they were: on my slate.",
+      "debt_due": "There you are again. I still have your hundred and twenty coppers in mind, don't think I haven't.",
       "kin": "There you are again. Kin of mine shouldn't stand about in the doorway.",
       "mentor": "There you are again. Still remember what I taught you?",
       "rival": "You again. I said watch your step, and I meant every step.",

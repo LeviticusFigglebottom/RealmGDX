@@ -462,10 +462,10 @@ func build_personal_tie_line(st: Dictionary) -> String:
 	match kind:
 		"debt_owed":
 			if pkey == "marta":
-				return "Hold up, stranger — I know that face. Twelve coppers you still owe on my slate from last winter, and I have not rubbed a mark off."
-			return "Hold on — I know your face well enough. You still owe me twelve coppers from last we met, and I mean to collect."
+				return "Hold up, stranger — I know that face. A hundred and twenty coppers you still owe on my slate from last winter, and I have not rubbed a mark off."
+			return "Hold on — I know your face well enough. You still owe me a hundred and twenty coppers from last we met, and I mean to collect."
 		"debt_due":
-			return "Easy now — I haven't forgotten the twelve coppers I owe you from the road. Sit, have a drink, and I'll square the tally."
+			return "Easy now — I haven't forgotten the hundred and twenty coppers I owe you from the road. Sit, have a drink, and I'll square the tally."
 		"kin":
 			if pkey == "wendel":
 				return "Well now — kin at my door after all these years! Mags was asking after you not three nights back; pull up a stool by the hearth."
