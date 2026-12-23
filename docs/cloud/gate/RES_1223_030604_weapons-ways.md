@@ -1,6 +1,11 @@
-# Result 1223_030604_weapons-ways (part, 03:14 UTC)
+# Result 1223_030604_weapons-ways (part, 03:16 UTC)
 - branch: claude/fix-barrow-stone @ 143437a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 1 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
+- 2 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+
+**A and B say what the lane expects: the ground behind the stone was the cause, and the fix holds.**
+- A, on 143437a9: test_barrow_ways_round 3 of 3 green. test_barrow_nowhere_safe with seed=11, which was red at 37 places on d32fce20, is green, 2 of 2.
+- B, the same test on a62d002e: WR1 and WR2 RED as expected. WR1 names one single occupant without a way to the bier, `barrow_skeleton_1 at (138, 24, 622)` in the barrow of seed 11: the one the bots never could draw out. WR2: in 11 of 14 barrows there is no way round under 29 m.
+- Beside the list asked for, the suites a grep for "dais" or "reliquary" names round the barrow run too: test_out_of_the_water, test_dungeon_roster, test_valley_site_dungeon_mount, test_living_valley_integrated.
 
 A. test_barrow_ways_round on 143437a9, whole output:
 ```
@@ -11,8 +16,36 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 BARROW_WAYS_ROUND_SUMMARY: passed=3 failed=0
 ```
 
+A. test_barrow_nowhere_safe, seed=11, whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] [NS0] the leader at the hoard, and the bier
+  bier (8178.25, 1.5, 12.75), stone (8178.281, 2.75, 13.65625), chest (8176.156, 1.8125, 11.90625), leader at home (149.0, 24.0, 486.0) = (8179.812, 1.5, 8.375)
+  [PASS] [NS1] 67 places tried round the bier; it never struck him at 0: 
+BARROW_NOWHERE_SAFE_SUMMARY: passed=2 failed=0
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+B. the same test_barrow_ways_round on a62d002e, whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [FAIL] [WR1] 14 barrows; without a way to the bier: 1233533940 barrow_skeleton_1 at (138, 24, 622)
+  [FAIL] [WR2] round behind the stone, more than 9 m or no way: 1233533940 29.1 m, 1930790595 28.9 m, 4075 28.9 m, 4112 28.9 m, 4149 29.1 m, 4186 29.1 m, 4223 29.1 m, 4260 29.1 m, 4371 29.1 m, 4408 29.1 m, 4445 28.9 m
+  [PASS] [WR3] planted, the ground behind the stone shut: 14 of 14 find no short way
+BARROW_WAYS_ROUND_SUMMARY: passed=1 failed=2
+```
+
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
+| test_barrow_nowhere_safe:seed=11 | PASS | 118 | 2.4 |  |
 | test_barrow_ways_round | PASS | 312 | 1.7 |  |
+| test_barrow_ways_round_on_a62d002e | **FAIL** (exit 1) | 308 | 1.7 |  |
 
-To come: test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_barrow_nowhere_safe:seed=11, test_barrow_nowhere_safe:seed=42, test_barrow_ways_round_on_a62d002e, test_dungeon_roster, test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
+```
+test_barrow_ways_round_on_a62d002e
+  [FAIL] [WR1] 14 barrows; without a way to the bier: 1233533940 barrow_skeleton_1 at (138, 24, 622)
+  [FAIL] [WR2] round behind the stone, more than 9 m or no way: 1233533940 29.1 m, 1930790595 28.9 m, 4075 28.9 m, 4112 28.9 m, 4149 29.1 m, 4186 29.1 m, 4223 29.1 m, 4260 29.1 m, 4371 29.1 m, 4408 29.1 m, 4445 28.9 m
+```
+
+To come: test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_barrow_nowhere_safe:seed=42, test_dungeon_roster, test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock

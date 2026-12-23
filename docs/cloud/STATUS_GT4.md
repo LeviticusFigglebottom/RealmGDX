@@ -129,3 +129,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 03:07 UTC: GT4 takes 030604_weapons-ways at once (beside the breath3 runs).
 - 2026-12-23 03:11 UTC: GT4 takes 031024_weapons-hit (after 030604 and the breath3 runs).
 - 2026-12-23 03:14 UTC: **030604: test_barrow_ways_round 3 of 3 green on 143437a9.** GT4 takes 031154_weapons-wayfarer2 (in place of the rest of 020701, which is stopped).
+- 2026-12-23 03:16 UTC: **030604 A and B as expected: on 143437a9 ways_round 3 of 3 and nowhere_safe seed=11 green (37 places before); on a62d002e WR1 is red and names just that skeleton, WR2 red in 11 of 14 barrows. The fix is right.** Part C runs.
