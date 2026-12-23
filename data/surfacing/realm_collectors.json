@@ -80,6 +80,8 @@
   },
   "refugee_why": {
     "refugees_captured": "{owner} took the town",
+    "refugees_fighting": "the fighting came too near",
+    "refugees_wild": "something took the dogs first, then the sheep",
     "refugees_sacked": "the town burned",
     "refugees_besieged": "the siege; slipped out at night",
     "refugees_famine": "the granaries are empty"

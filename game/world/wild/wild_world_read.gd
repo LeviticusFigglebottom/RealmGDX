@@ -126,6 +126,7 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 	# What kind of world it is (cloud PR; TownWorld.facts' levels, 0 at the usual): rules reach the valley's own roads too.
 	var lv: Dictionary = TownWorld.levels(JourneyKnobsT.overrides_of(session)) if session != null else {}
 	f["wild_world"] = clampf((float(lv.get("wild", 1)) - 1.0) / 3.0, 0.0, 1.0)
+	f["wild_night"] = f["wild_world"] * float(f.get("night", 0.0))
 	f["dead_walk"] = 1.0 if int(lv.get("undead", 2)) >= 3 else 0.0   # theme-lint: ok (a level of TownWorld, not shown)
 	f["outlaw_world"] = 1.0 if int(lv.get("bandits", 2)) >= 3 else 0.0
 	f["war_elsewhere"] = 0.0

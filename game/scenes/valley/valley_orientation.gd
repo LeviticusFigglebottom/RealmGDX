@@ -379,6 +379,9 @@ func way_words() -> Dictionary:
 	var w: Dictionary = ways[id]
 	var bg: Dictionary = j.get("background", {}) as Dictionary if j.get("background") is Dictionary else {}
 	var hook := String((j.get("opening", {}) as Dictionary).get("hook", "")) if j.get("opening") is Dictionary else ""
+	var seen := world_seen()
+	if place.is_empty() and seen != "":
+		hook = (seen + " " + hook).strip_edges()
 	var fill := func(t: String) -> String:
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
 			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
@@ -391,6 +394,12 @@ static func _one_lord(t: String) -> String:
 	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, "You answer to $1, who ")
 
 
+## One thing he saw on the way in, by the world he picked (cloud PR; "" where nothing marks it).
+func world_seen() -> String:
+	var k := TownWorld.arrival_key(TownWorld.of_session(_session())) if _session() != null else ""
+	return String((LineT.data().get("world_arrival", {}) as Dictionary).get(k, "")) if k != "" else ""
+
+
 ## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
 ## place lets you do (VISION P4(d)).
 func road_offer() -> Dictionary:
@@ -398,6 +407,10 @@ func road_offer() -> Dictionary:
 	base["skip_hint"] = _resolve_tokens(String(base.get("skip_hint", "")))
 	var place := takeover_info()
 	if place.is_empty():
+		if world_seen() != "":
+			var b := String(base.get("body", ""))
+			var cut := b.rfind(" Would you")                      # before the question the card ends on
+			base["body"] = b.insert(cut, " " + world_seen()) if cut > 0 else b + " " + world_seen()
 		return base
 	var tk: Dictionary = LineT.data().get("offer_takeover", {}) as Dictionary
 	var body := String(place.summary).strip_edges()

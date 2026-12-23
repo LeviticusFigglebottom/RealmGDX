@@ -1194,7 +1194,11 @@ static func scout_odds(s: Object, slot: int) -> float:
 static func rate_of(s: Object) -> float:
 	var ov: Dictionary = _JourneyKnobs.overrides_of(s)
 	var wild := int(TownWorld.levels(ov)["wild"])                # a wilder world's roads are less quiet (cloud PR)
-	return WildEncounterDirector.clamp_rate(float(ov.get("travel.encounter_rate", 1.0)) * (1.0 + 0.2 * float(maxi(0, wild - 1))))
+	var night := false
+	if wild >= 3 and s != null and s.get(&"chronicle") is Object and s.get(&"chronicle") != null:
+		var h := (int((s.get(&"chronicle") as Object).call(&"get_tick")) % 1440) / 60
+		night = h >= 20 or h < 5
+	return WildEncounterDirector.clamp_rate(float(ov.get("travel.encounter_rate", 1.0)) * (1.0 + 0.2 * float(maxi(0, wild - 1))) * (1.0 + 0.25 * float(wild - 1) if night else 1.0))
 
 
 static func _seed(s: Object) -> int:

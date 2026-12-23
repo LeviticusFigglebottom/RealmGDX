@@ -160,6 +160,11 @@ static func clock_text(q: Dictionary) -> String:
 	var stage_words := {"simmer": "it simmers", "boil": "it is coming to the boil", "crisis": "it is at crisis",
 		"due": "it falls due", "strike": "it has struck"}
 	var left := "less than a day left" if days <= 0 else ("1 day left" if days == 1 else "%d days left" % days)
+	# A recurring threat (raids) that has struck starts a new term: say so, or the days seem to run backwards (QA WORLDS_1).
+	var struck := int(c.get("strikes", 0))
+	if struck > 0 and stage != "strike":
+		var times := "once" if struck == 1 else ("twice" if struck == 2 else "%d times" % struck)
+		return "it has struck %s already; %s before the next" % [times, left.replace(" left", "")]
 	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
 
 

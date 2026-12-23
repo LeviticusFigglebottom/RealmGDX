@@ -118,13 +118,37 @@ static func of_session(session: Object) -> Dictionary:
 	var realm := {}
 	var held := 0
 	var n := 0
+	var all: Array = []
 	for r: Variant in ch.call(&"get_realms"):
 		if r is Dictionary and bool((r as Dictionary).get("alive", false)) and int((r as Dictionary).get("settlements", 0)) > 0:
 			n += 1
+			all.append(r)
 			held += int((r as Dictionary)["settlements"])
 			if owner != 0 and int((r as Dictionary).get("id", 0)) == owner:
 				realm = r
-	return facts(n, realm, held, JK.overrides_of(session))
+	return facts(n, realm, held, JK.overrides_of(session), all)
+
+
+## What a stranger has seen on his way in: the one thing that marks this world most (orientation.json `world_arrival`),
+## "" where nothing does.
+static func arrival_key(w: Dictionary) -> String:
+	if w.is_empty():
+		return ""
+	if int(w.get("wars", 0)) > 0:
+		return "war"
+	if int(w.get("wild", 1)) >= 4:
+		return "wild"
+	if w.has("far_a"):
+		return "far_war"
+	if String(w.get("rule", "")) in ["none", "colony"]:
+		return "colony"
+	if String(w.get("rule", "")) in ["free_city", "council"] or int(w.get("guilds", 2)) >= 3:
+		return "guilds"
+	if String(w.get("rule", "")) == "feuding":
+		return "feuding"
+	if String(w.get("rule", "")) == "vast":
+		return "vast_shaky" if String(w.get("hold", "")) == "shaky" else "vast"
+	return ""
 
 
 ## What troubles this world brings to a notice board: kind of situation -> weight against the others (1 is usual).

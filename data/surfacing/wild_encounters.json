@@ -1069,7 +1069,7 @@
       "who": "beast",
       "weight": {
         "base": 0.25,
-        "add": {"wild_world": 2.6, 
+        "add": {"wild_world": 2.6, "wild_night": 4.0, 
           "far_from_town": 0.8,
           "beasts_near": 0.7,
           "lairs_near": 0.3,

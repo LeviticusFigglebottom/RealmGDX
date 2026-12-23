@@ -214,7 +214,12 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	_line(lines, npc, _say(c, "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting}), "greet")
 	var hostile := int(c.rel.opinion) <= -70
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
-	if _town_troubled():
+	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
+	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() and not _town_in_trouble() \
+		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
+	if world_first:
+		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")
+	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")
@@ -222,8 +227,6 @@ func _open(player_id: int, npc: int) -> Dictionary:
 				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
 				if int(dd.get("event", 0)) != 0:
 					mem.mark_told(npc, int(dd.event))
-	elif first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() and (_seed(npc, "world_hello") & 1) == 0:
-		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")   # cloud PR
 	# At most one deed hook (DIALOGUE §6 mention rules).
 	if not hostile:
 		var hook := _deed_hook(player_id, npc, c)
@@ -686,6 +689,13 @@ func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 func _town_troubled() -> bool:
 	var st: Variant = store.get(&"town_story")
 	return st is Dictionary and not TownStory.live_matters(st, int(store.tick)).is_empty()
+
+
+## True when that trouble is more than a good or a lean season.
+func _town_in_trouble() -> bool:
+	var st: Variant = store.get(&"town_story")
+	return st is Dictionary and TownStory.live_matters(st, int(store.tick)).any(func(m: Dictionary) -> bool:
+		return not (String(m.get("reason", "")) in ["plenty", "want"]) and String(m.get("stage", "")) in ["here", "coming"])
 
 
 ## "How are things here?": the matter this speaker cares most about, then what they know the player did about it.
