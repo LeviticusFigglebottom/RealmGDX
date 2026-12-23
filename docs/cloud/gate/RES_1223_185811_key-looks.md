@@ -1,6 +1,6 @@
-# Result 1223_185811_key-looks (part, 20 to come, by GT6)
+# Result 1223_185811_key-looks (part, 19 to come, by GT6)
 - branch: claude/prod-key-looks @ d35dcb30; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 2 red, 20 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 12
+- **8 pass, 2 red, 19 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 14
 
 **test_key_by_the_look (new): 4 of 6.**
 - **KL1: 1637 of 1672 places are right, 35 wrong.** The test prints twelve of them, and all twelve are one corner: the player's home chest and the Flagon's door beside each other. Before the chest the door takes the key six times, also when the door is 143 to 151 degrees behind his look; before the door it is Marta (3), nobody (2) and the chest (1).
@@ -16,6 +16,7 @@
 | test_interact_pick | d35dcb30 | pass | 2 | 0.0 | 0 |
 | test_ws3_valley_talk_live | d35dcb30 | pass | 82 | 3.1 | 0 |
 | test_talk_face_valley | d35dcb30 | pass | 84 | 3.2 | 0 |
+| test_orientation_live | d35dcb30 | pass | 239 | 4.5 | 0 |
 | test_flagon_door | d35dcb30 | pass | 94 | 4.0 | 0 |
 | test_items_valley_live | d35dcb30 | pass | 120 | 3.4 | 0 |
 | test_n_needs_e2e | d35dcb30 | **FAIL** rc=1 | 179 | 3.4 | 0 |
