@@ -3,9 +3,10 @@
 Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts fit: `docs/cloud/dg/CONTRACT.md` on `claude/cloud-dg-base`.
 
 ## Now
-**Second session, 2026-12-23.** All parts are joined on `claude/cloud-dg-all`. **`chronicle/` changed (`places.cpp`, op `OP_P_PLACE` behind `OP_P_SEAT`): the PC must rebuild the DLLs.**
-- **7c94f8fcf, on the old `claude/one` 022f03905:** data tools 99/99, goldens 6/6 and 18/18, all eleven DG suites green (cell and siege on a commit before the last repairs; the dig suite with its test mended in the next commit), 33 of 37 neighbour suites green (run while the last repairs of DG's own files were being made). The four red ones (`test_n_land_e2e` PEN, `test_valley_mounts` PERF, `test_valley_deeds_live`, `test_ws8_dungeon_occupants` W3) are red with the same rows on the untouched `claude/one`.
-- **00d298cf4 = that, with today's `claude/one` 818bd4e47 (next4) merged in: WIP, being gated.** Goldens, `places.sh`, `claim.sh` and the quick lints are green on it, the Godot suites are running. READY follows when they are.
+**Second session, 2026-12-23 15:38 UTC. Z: please wait for `claude/cloud-dg-next`; take nothing of DG before it says READY here.** **`chronicle/` changed (`places.cpp`, op `OP_P_PLACE` behind `OP_P_SEAT`): the PC must rebuild the DLLs.**
+- **`claude/cloud-dg-all` 47e693a34, on `claude/one` 818bd4e47:** digging, building, ways, hamlet. Green on that merge: data tools 99/99, goldens 6/6 and 18/18, `places.sh`, `claim.sh`, eleven DG suites, `every_script_loads`, `release_readiness`, `save_released_formats`, `life_law`, `m6_integrated`, `controls_remap_page`, `ws3_valley_talk_live`. **Held back by me for one fault:** a measure of iron comes out of ten cells in well under an hour and sells for 83 copper, where honest work brings 166 a day.
+- **`claude/cloud-dg-next` 0eb4751cf = that + the ore part, being gated.** There iron takes near three hours a measure; the best seam pays 279 copper in a ten-hour day.
+- Red on the untouched `claude/one` 022f03905 too, with the same rows, so not ours: `test_n_land_e2e` PEN, `test_valley_mounts` PERF, `test_valley_deeds_live`, `test_ws8_dungeon_occupants` W3.
 
 **The bot (item 7) lives its season, 10 of 10:** from New Journey it buys a pick, follows a seam, sells the iron, raises a hut, sleeps in it, and finds hut and diggings again after 90 days, a save and Continue. Coin and timber are given by code. The way out of the gaol is its own suite, `test_dg_ways_cell_e2e`, 14 of 14.
 
@@ -14,11 +15,12 @@ Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts 
 | joined | `claude/cloud-dg-all` | see above |
 | the mine's real cave-in, out of the oubliette | `claude/cloud-dg-mine` | WIP; goes in after `prod-moments-one` |
 | people and beasts know his walls and pits; his house burns; a raid that is seen | `claude/cloud-dg-alive` | WIP |
-| ore at two places (A04), a cellar, digging in the country, the swap's hitch | `claude/cloud-dg-ore` | first part done on its branch; WIP |
+| ore at two places (A04), cellars where food keeps, digging in the open country, the hitch (2.3 ms at the longest on a quiet box) | `claude/cloud-dg-ore` 32590a95a | done, joined in `cloud-dg-next` |
 
 **Found by joining and playing, repaired:** the line that says what the tool would bite stayed on the HUD for good, and while it stood the interact key did nothing anywhere in the valley. The builder's card gave blocks of earth for nothing and charged four times the hand's price for stone and timber.
 
 ## Log
+- **2026-12-23 15:38 UTC:** the joined tree is green on today's `claude/one`; the ore part is done and joined behind it.
 - **2026-12-23 14:31 UTC:** `claude/one` 818bd4e47 merged in; nine conflicts, both sides kept. A man who breaks out with his pack keeps all of it, stolen goods too; who is let out leaves those with the watch (X's rule).
 - **2026-12-23 11:09 UTC:** the bot green; two faults of the join repaired (see Now). Four suites at once run this box out of memory; three do not.
 - **2026-12-23 10:15 UTC:** second session: the parts joined, three subagents on the gaps named in our own docs. N and PR said yes to the hamlet (read in their STATUS files); A04 is ours by N's word.
