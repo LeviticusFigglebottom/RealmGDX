@@ -499,8 +499,9 @@ static func link_prompt(p: Dictionary, link_id: String, here: int) -> String:
 		return ""
 	for lk: Dictionary in p.get("links", []):
 		if String(lk.id) == link_id:
-			var down := int(lk.from_level) == here
-			var to := int(lk.to_level) if down else int(lk.from_level)
+			var on := int(lk.from_level) == here
+			var to := int(lk.to_level) if on else int(lk.from_level)
+			var down := on and not bool(lk.shortcut)          # (the way out goes up; the last stair goes down to level 0's own depth)
 			var levels: Array = D.levels
 			if to < 0 or to >= levels.size():
 				return ""

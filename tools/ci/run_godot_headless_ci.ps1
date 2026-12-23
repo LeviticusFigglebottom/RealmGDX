@@ -604,6 +604,9 @@ $godotSuites = @(
     # Cloud DB P43: the crypt's ice wight freezes real water, its storm eel charges it, each can be turned on the other;
     # planted: a breath without cold, a charge on dry stone.
     @{ Name = "test_vault_cold"; Script = "res://scenes/dungeon/tests/test_vault_cold.gd" },
+    # The same two met by keys: from where the Vault sets him down, through the crack, down to them, the wight's breath turned
+    # on the eel, and out again without a jump; plant=crack: the crack and the stair as the volume has them.
+    @{ Name = "test_vault_crypt_walk"; Script = "res://scenes/dungeon/tests/test_vault_crypt_walk.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
     @{ Name = "test_vault_way_up"; Script = "res://scenes/dungeon/tests/test_vault_way_up.gd" },
     # b-review regressions (docs/slice/b-review/README.md).

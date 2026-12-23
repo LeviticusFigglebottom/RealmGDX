@@ -116,7 +116,9 @@ func shape(id: String) -> Dictionary:
 ## A phase's `feint` {of, into, turns_s}: when he has struck `of` in earnest (in this phase or an earlier one), his next
 ## turns into `into`, and so by turns; never in the first phase, in the dark, or where the place is for beginners
 ## (`feints` false).
-func windup(n: int, base_s: float, known: bool) -> Dictionary:
+## `maimed`: his false stroke has cost him an arm that is not whole yet (rec.maimed_s, the bodies' own doing): he has
+## nothing but the plain blow.
+func windup(n: int, base_s: float, known: bool, maimed := false) -> Dictionary:
 	var row := phase_row()
 	var every := maxi(1, int(row.get("every", R.get("signature_every", 3))))
 	var id := String(stroke(n).get("id", ""))
@@ -124,6 +126,8 @@ func windup(n: int, base_s: float, known: bool) -> Dictionary:
 		id = String(row.get("sig", ""))
 		if String(row.get("sig2", "")) != "" and (n / every) % 2 == 0:
 			id = String(row.get("sig2", ""))       # the phase's two signatures take turns
+	if maimed:
+		id = ""
 	var out := shape(id)
 	var s := base_s * float(row.get("windup_k", 1.0)) * float(out.windup_k)
 	if known and bool(out.big):

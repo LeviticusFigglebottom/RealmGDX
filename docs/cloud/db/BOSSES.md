@@ -78,6 +78,8 @@ What a creature's own file says of its body rules the fight, by two words that c
   shorter of plain and heavy needs. A named stroke keeps its own `reach_add_m` on top.
   A false stroke of which only a part lands says so in its own data (`feint.reach_m`, `feint.cone_deg`): the rime wight's
   lands 2.41 m to the front, his true sweep 3.14 m all round.
+- **An arm lost** (`rec.maimed_s`, set and taken away by the body: the rime wight's false stroke breaks his arm off): while it
+  is there he has the plain blow and no signature, named stroke or false one.
 - **The faces** (`DungeonBestiary.show_phase(rec, n, 2.6)`). At the start of every later phase, in place of the stagger, a
   body that has the clip `signature` turns to its new face: 2.6 s in which he stands, faces the hero whichever way he goes,
   and winds nothing up. Blows hurt him as they always do, but he does not reel: it is a breath for both. A body without that

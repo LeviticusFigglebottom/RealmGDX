@@ -297,6 +297,9 @@ func _heard(ids: Array, plans: Dictionary) -> void:
 				stairs[SitePreset.link_prompt(p3, String(lk.id), int(lk.from_level))] = true
 				if not SitePreset.link_prompt(p3, String(lk.id), int(lk.to_level)).begins_with("[@interact] Climb to the"):
 					talk.append("%s %s" % [id3, String(lk.id)])
+		for lk2: Dictionary in p3.links:             # the way out of the deep goes up
+			if bool(lk2.shortcut) and not SitePreset.link_prompt(p3, String(lk2.id), int(lk2.from_level)).begins_with("[@interact] Climb to the"):
+				talk.append("%s %s the way out's words" % [id3, String(lk2.id)])
 		if stairs.has("") or SiteDungeonStory.name(p3) != SitePreset.word(p3, "name") or not SiteJudge.way_out_prompt(p3).begins_with("[@interact]") \
 				or SiteJudge.moment_line({plan = p3, level = int(p3.mission.moment.level)}, String(p3.mission.moment.room)) != SitePreset.word(p3, "moment"):
 			talk.append(id3)

@@ -9,6 +9,7 @@ extends SceneTree
 ##   BB4  the phase is in the save: loaded, he has the face of it and the health that phase begins at, never less than he
 ##        had; who left the fight finds him whole; a save without the field is as it was, byte for byte
 ##   BB5  a hall too low, for the rule or for him, reads "low" and only drops what needs the height: he fights on in it
+##   BB6  an arm he lost to his own false stroke (rec.maimed_s) leaves him the plain blow alone (planted beside it: whole)
 ##   planted: BF1 one reach for every blow is caught by BB2's measure; BF2 a boss who turns his face and strikes meanwhile;
 ##        BF3 a load that gives him less health than he was left with
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_bodies.gd
@@ -189,6 +190,16 @@ func _run() -> void:
 		true_far = blow.call(true_sweep, 3.4 * k1, false), true_behind = blow.call(true_sweep, 2.0 * k1, true)}
 	bl.best._walls = walls2
 	_ok("BB2", f2.near and not f2.far and not f2.behind and f2.true_far and f2.true_behind, "a false sweep lands 2.6 m before him, the true one 4.0 m all round: %s" % str(f2))
+	# an arm lost to his own false stroke: the plain blow and no other, until it is whole
+	var maimed: Array = []
+	var hale: Array = []
+	for mf: Array in [[true, maimed], [false, hale]]:
+		var fg := DbBossFight.new(DbBossBook.def_of("rime_wight"))
+		fg.on_hp(0.2)
+		for n6 in range(1, 25):
+			var w6 := fg.windup(n6, 0.7, true, mf[0])
+			(mf[1] as Array).append(String(w6.sig) + String(w6.stroke) + String((w6.into as Dictionary).get("sig", "")))
+	_ok("BB6", maimed.all(func(x: String) -> bool: return x == "") and hale.has("heavy") and hale.has("heavysweep"), "maimed the rime wight strikes %d plain blows of 24; whole he has %s" % [maimed.count(""), str(hale.filter(func(x: String) -> bool: return x != "").slice(0, 4))])
 	# he comes near enough for the shorter one
 	bot.hero.global_position = bl.best.cell_to_world(bl.boss_rec().cell) + Vector3(0.0, 0.0, 5.0)
 	var near := INF
