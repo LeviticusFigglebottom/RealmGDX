@@ -40,7 +40,7 @@ func _run() -> void:
 ## Takes one job after another out of a directory (a file holding the options), until there has been none for ten minutes.
 func _serve(dir: String) -> void:
 	var idle := 0
-	while idle < 600:
+	while idle < 1500:
 		var jobs := Array(DirAccess.get_files_at(dir)).filter(func(f: String) -> bool: return f.ends_with(".job"))
 		jobs.sort()
 		if jobs.is_empty():
@@ -57,6 +57,14 @@ func _serve(dir: String) -> void:
 func _sweep() -> void:
 	if opt.has("walked"):
 		SpellCraft._rules = JSON.parse_string(FileAccess.get_file_as_string(opt.walked))
+	else:
+		SpellCraft._rules = (JSON.parse_string(FileAccess.get_file_as_string("res://../data/magic/walked.json")) as Dictionary)
+	for kv: String in String(opt.get("set", "")).split("|", false):       # set=will.forms.bolt:9|bodies.known_bolt.poise:10
+		var d := SpellCraft.rules()
+		var parts := kv.get_slice(":", 0).split(".")
+		for i in parts.size() - 1:
+			d = d[parts[i]]
+		d[parts[-1]] = str_to_var(kv.get_slice(":", 1))
 	rig.live_caps = opt.get("practice", "") == "live"
 	var out := FileAccess.open(opt.out, FileAccess.WRITE) if opt.has("out") else null
 	for h: String in _list("hours", ["0", "1", "3", "6", "10"]):

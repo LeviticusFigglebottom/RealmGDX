@@ -629,7 +629,8 @@ func _rest() -> void:
 # ------------------------------------------------------------------------------------------------ how he is played
 
 ## One player, whatever he carries: the same eyes, the same hands. He sees a wind-up four times in five, a quarter to a
-## little under half a second after it begins; answers a heavy one with a roll and any other with his guard; walks out of
+## little under half a second after it begins; answers a heavy one with a roll and any other with his guard, raised a third
+## of a second before the blow at the soonest (so two in five are parries, as his weapon's window has it); walks out of
 ## a bolt's way; starts no blow or spell that would still be winding up when a foe's lands; strikes or casts in bursts
 ## of three with a breath between. Then his weapon decides where he stands: a fighter closes to his reach and falls back
 ## behind his guard when he is winded; a caster keeps KEEP_M, gives ground when they come nearer, and every BREAK_S may
@@ -793,7 +794,7 @@ class Bot extends RefCounted:
 		if bool(r.heavy):
 			_roll_at = now() + maxf(d, left - 0.16)
 		else:
-			_guard = Vector2(now() + d, now() + left + 0.3)
+			_guard = Vector2(now() + maxf(d, left - lerpf(0.05, 0.35, float(rig._draw(6, absi(hash(r.id)) % 60)))), now() + left + 0.3)
 
 	## Whether he may begin something that needs `need` seconds undisturbed.
 	func _free(need: float, danger: float) -> bool:
@@ -825,6 +826,9 @@ class Bot extends RefCounted:
 		var cost := h.fsm.tuned_stamina(false)
 		if h.vitals.stamina < cost * 1.2 and td < 4.0 and not h.fsm.is_attack():
 			h.command(&"move", {"dir": _roam(-fwd) if _light_feet() else Vector3.ZERO})     # winded: out of their reach until it is back
+			return
+		if now() < _rest and td < 2.6 and not h.fsm.is_attack():
+			h.command(&"move", {"dir": _roam(-fwd) if _light_feet() else Vector3.ZERO})     # between two bursts: a step out of it
 			return
 		if td > reach:
 			h.command(&"move", {"dir": fwd, "sprint": td > 4.0})
