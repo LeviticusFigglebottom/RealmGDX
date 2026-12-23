@@ -109,7 +109,7 @@
         },
         "dodge": {
           "iframes_f": 18,
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step",
           "iframes_ms": 300
         }
@@ -221,7 +221,7 @@
         },
         "dodge": {
           "iframes_f": 18,
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step",
           "iframes_ms": 300
         }
@@ -333,7 +333,7 @@
         },
         "dodge": {
           "iframes_f": 18,
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step",
           "iframes_ms": 300
         }
@@ -445,7 +445,7 @@
         },
         "dodge": {
           "iframes_f": 18,
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step",
           "iframes_ms": 300
         }
@@ -563,7 +563,7 @@
         },
         "dodge": {
           "iframes_f": 15,
-          "distance_m": 0.8,
+          "distance_m": 1.3,
           "kind": "step",
           "iframes_ms": 250
         }
@@ -681,7 +681,7 @@
         },
         "dodge": {
           "iframes_f": 15,
-          "distance_m": 0.8,
+          "distance_m": 1.3,
           "kind": "step",
           "iframes_ms": 250
         }
@@ -799,7 +799,7 @@
         },
         "dodge": {
           "iframes_f": 15,
-          "distance_m": 0.8,
+          "distance_m": 1.3,
           "kind": "step",
           "iframes_ms": 250
         }
@@ -911,7 +911,7 @@
         },
         "dodge": {
           "iframes_f": 16,
-          "distance_m": 0.9,
+          "distance_m": 1.4,
           "kind": "step",
           "iframes_ms": 267
         }
@@ -1023,7 +1023,7 @@
         },
         "dodge": {
           "iframes_f": 16,
-          "distance_m": 0.9,
+          "distance_m": 1.4,
           "kind": "step",
           "iframes_ms": 267
         }
@@ -1138,7 +1138,7 @@
         },
         "dodge": {
           "iframes_f": 22,
-          "distance_m": 1.0,
+          "distance_m": 1.8,
           "kind": "step",
           "iframes_ms": 367
         }
@@ -1253,7 +1253,7 @@
         },
         "dodge": {
           "iframes_f": 22,
-          "distance_m": 1.0,
+          "distance_m": 1.8,
           "kind": "step",
           "iframes_ms": 367
         }
@@ -1317,7 +1317,7 @@
         },
         "dodge": {
           "iframes_f": 19,
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step",
           "iframes_ms": 317
         }
@@ -1433,7 +1433,7 @@
         },
         "dodge": {
           "iframes_f": 18,
-          "distance_m": 0.9,
+          "distance_m": 1.6,
           "kind": "step",
           "iframes_ms": 300
         }
