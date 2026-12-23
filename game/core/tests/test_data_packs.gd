@@ -1224,12 +1224,13 @@ func _test_identity() -> void:
 	print("data digest, independent read : %s (%d files)" % [want, files.size()])
 
 	# The merge itself is the identity: a pack that lays {} over every open file changes no value, no key order
-	# and no type, and reports no change.
+	# and no type, and reports no change. (Not over the game's world presets: a pack may add one there and touch none,
+	# V173; that such a file is refused with words is test_pack_preset_e2e's S4.)
 	var blank := {}
 	var open_files: Array[String] = []
 	var spec := DataPackSpec.from_doc(DataRoot.load_core_json(DataPackSpec.SPEC_REL))
 	for rel: String in files:
-		if spec.is_closed(rel) or spec.safe_rel(rel) != "" or not (_raw(rel) is Dictionary):
+		if spec.is_closed(rel) or spec.is_add_only(rel) or spec.safe_rel(rel) != "" or not (_raw(rel) is Dictionary):
 			continue
 		open_files.append(rel)
 		blank[rel] = {}

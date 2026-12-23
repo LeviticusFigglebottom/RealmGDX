@@ -191,8 +191,10 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_tokens = _pool_for(0)
 
 	var anchors := _resolve_anchors(world)
-	_build_training_yard(anchors["village_training_yard"] as Dictionary)
-	_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
+	if ThemeTown.runs("yard"):
+		_build_training_yard(anchors["village_training_yard"] as Dictionary)
+	if ThemeTown.runs("outlaws"):
+		_build_bandit_outpost(anchors["watchtower_bandit_camp"] as Dictionary)
 	_build_wolf_pack(anchors["deepwood_wolf_pack"] as Dictionary)
 	_build_woodland_stags(anchors["woodland_stags"] as Dictionary)
 
@@ -1906,6 +1908,24 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"poise": float(t.get("poise", 0.0)),
 			"max_poise": float(t.get("max_poise", 0.0)),
 		})
+	return out
+
+
+## For the awareness eye: who here could notice, or has noticed, a player at `pos`: [{id, name, dist, notice_m, knows}].
+## The same distances and the same exceptions as the outlaws' and the wolves' own ticks (a truce, a held card, a pack that
+## lies low, one on its way home); a body that is no foe or has left the fight is not in it.
+func awareness_rows(pos: Vector3) -> Array:
+	var out: Array = []
+	for f: Dictionary in _fighters + _wolves:
+		var wolf := String(f["kind"]) == "wolf"
+		if not bool(f["alive"]) or not bool(f.get("present", true)) or String(f["state"]) in ["yielded", "defeated", "parted", "return", "flee"] \
+				or not (wolf or String(f["kind"]) == "bandit"):
+			continue
+		var knows := bool(f.get("aggro", false))
+		if not knows and (bool(f.get("held", false)) or (wolf and wolves_lie_low) or (not wolf and not f.has("side") and in_truce(pos))):
+			continue
+		out.append({"id": String(f["id"]), "name": String(f.get("display_name", "")), "dist": _flat_dist(f["pos"] as Vector3, pos),
+			"notice_m": WOLF_AGGRO_RADIUS_M if wolf else BANDIT_AGGRO_RADIUS_M, "knows": knows})
 	return out
 
 

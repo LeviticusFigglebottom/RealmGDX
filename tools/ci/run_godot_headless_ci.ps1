@@ -99,6 +99,23 @@ $godotSuites = @(
     # cloud T theme (B5): the second theme from New Journey to the walked world by player commands: its Setting button,
     # its words, its own building types, its data-defined builder op, barter, its quest, save/load (~3-4 min, boots a valley).
     @{ Name = "test_b5_second_theme_journey"; Script = "res://themes/tests/test_b5_second_theme_journey.gd" },
+    # cloud T world2 (row 14): the start town grown from the second theme's data (structures/town.json), no site of the default's.
+    @{ Name = "test_theme_town_build"; Script = "res://themes/tests/test_theme_town_build.gd" },
+    # The second theme's small world from the Title by key events only: two days, a choice, F5/F9, Continue, and a sweep
+    # that finds the default theme's words in anything drawn (planted) (~10 min).
+    @{ Name = "test_camp_e2e"; Script = "res://themes/tests/test_camp_e2e.gd" },
+    # Five days there by keys: each has its cause, its choice and what comes of it; nobody says a thing twice (planted) (~25 min on a shared box: --timeout 3600).
+    @{ Name = "test_camp_days_e2e"; Script = "res://themes/tests/test_camp_days_e2e.gd" },
+    # The same start with the data-only pack examples/shore_traders, turned on in the Mods page by keys (~6 min).
+    @{ Name = "test_camp_mod_e2e"; Script = "res://themes/tests/test_camp_mod_e2e.gd" },
+    # P68: four days in that world by keys: goods pay for work, a bed, a place and a wrong; no word for coin (planted) (~8 min).
+    @{ Name = "test_camp_pay_e2e"; Script = "res://themes/tests/test_camp_pay_e2e.gd" },
+    # V173: the example mod's seventh world preset, begun from the Title by keys; five broken ones refused with words (~6 min).
+    @{ Name = "test_pack_preset_e2e"; Script = "res://tests/modkit/test_pack_preset_e2e.gd" },
+    # V173: the same journey with the mod switched off: it goes on by what its save kept, and says so (~3 min).
+    @{ Name = "test_pack_preset_off_e2e"; Script = "res://tests/modkit/test_pack_preset_off_e2e.gd" },
+    # A pack that names what is not there is refused; the title and the Mods page say so, and where the folder lies (planted) (~1 min).
+    @{ Name = "test_pack_refs"; Script = "res://tests/modkit/test_pack_refs.gd" },
     # cloud W ledger (T B5): barter goods are ItemLedger goods (src t_theme): New Journey in the second theme, E at the ring,
     # I shows them, F5/F9, trade back, an old PLYR theme_sites save migrates once, planted second copy caught (~3-4 min).
     @{ Name = "test_w_ledger_barter"; Script = "res://tests/w_ledger/test_w_ledger_barter.gd" },
@@ -140,6 +157,8 @@ $godotSuites = @(
     @{ Name = "test_config_live_camera"; Script = "res://tests/config_live/test_config_live_camera.gd" },
     @{ Name = "test_config_live_combat_valley"; Script = "res://tests/config_live/test_config_live_combat_valley.gd" },
     @{ Name = "test_config_live_road_sims"; Script = "res://tests/config_live/test_config_live_road_sims.gd" },
+    @{ Name = "test_config_live_wilds"; Script = "res://tests/config_live/test_config_live_wilds.gd" },
+    @{ Name = "test_first_rules"; Script = "res://scenes/menu/tests/test_first_rules.gd" },
     @{ Name = "test_preset_rules_reach"; Script = "res://tests/config_live/test_preset_rules_reach.gd" },
     @{ Name = "test_town_world"; Script = "res://people/tests/test_town_world.gd" },
     @{ Name = "test_settings_dead_no_more"; Script = "res://tests/pr/test_settings_dead_no_more.gd" },
@@ -204,6 +223,11 @@ $godotSuites = @(
     # B8 modding kit: the heathland_kit example pack turned on in the Mod Manager reaches New Journey and the valley
     # (biome, culture, building, errand quest, item, spell; all data). About 100 s headless (one region design).
     @{ Name = "test_modkit_pack_e2e"; Script = "res://tests/modkit/test_modkit_pack_e2e.gd" },
+    # V177: the example mod's own short story line, asked for, played to its earned ending and heard of a week later by keys;
+    # a broken line left out with words, a sleeping one while the mod is off (~5 min).
+    @{ Name = "test_pack_story_play"; Script = "res://tests/modkit/test_pack_story_play.gd" },
+    # V176: the example mod's own kind of dungeon, placed by the region (REALM_REGION=1, seed 1), found and entered (~3 min).
+    @{ Name = "test_pack_dungeon_e2e"; Script = "res://tests/modkit/test_pack_dungeon_e2e.gd" },
     # Stage 3 C2: the 14 secondary screens print no slot handles or simulation names (CLAUDE_VISUAL_HOOKUP_MAP §2.5).
     @{ Name = "test_screen_jargon_scrub"; Script = "res://ui/tests/test_screen_jargon_scrub.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },
@@ -228,14 +252,31 @@ $godotSuites = @(
     # with only the new keys (old keys dead), sprint toggled from the pause menu obeyed in the world, saved per slot
     # (LivingValley, ~2-3 min).
     @{ Name = "test_controls_remap_journey"; Script = "res://tests/ui/test_controls_remap_journey.gd" },
+    # Controls (cloud T): every default key and pad route pressed in the valley does what its own action does; planted: photo mode back on the next-spell key; a saved file's keys outrank a new default (LivingValley, ~5 min).
+    @{ Name = "test_world_key_receivers"; Script = "res://tests/ui/test_world_key_receivers.gd" },
+    # The same sweep below ground (the barrow) and in the saddle (LivingValley, ~4 min each).
+    @{ Name = "test_world_key_receivers_below"; Script = "res://tests/ui/test_world_key_receivers_below.gd" },
+    @{ Name = "test_world_key_receivers_saddle"; Script = "res://tests/ui/test_world_key_receivers_saddle.gd" },
     # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
-    # Controls words (cloud T): at text 1.75 and UI 2.0 (2560x1440 -> 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
+    # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
+    # Interface scale (cloud T): limited by the canvas, told in Settings, the saved choice kept; a real Window node resized both ways, the text size moves the limit (planted: a scale without the limit, a window that does not follow its size). ~20 s.
+    @{ Name = "test_ui_scale_limit"; Script = "res://tests/ui/test_ui_scale_limit.gd" },
     # Controls words (cloud T): the in-world pages (pause menu, every hub tab, Chronicle Book, Worldline) at text 1.75 on 1280x720; a ratchet on cut words per page (LivingValley, ~2 min).
     @{ Name = "test_text_fit_in_world"; Script = "res://tests/ui/test_text_fit_in_world.gd" },
+    @{ Name = "test_text_fit_world_cards"; Script = "res://tests/ui/test_text_fit_world_cards.gd" },
+    @{ Name = "test_text_fit_inn_talk"; Script = "res://tests/ui/test_text_fit_inn_talk.gd" },
+    # Screens (cloud T, docs/cloud/t/SCREENS.md): every lane's card in the valley, then the pages of the valley, hamlet, inn and Vault: opened, no cut words, stands well at 16:9 and 21:9 and with the largest text, focus seen, d-pad reach, B; planted faults caught (4 to 9 min each).
+    @{ Name = "test_every_card"; Script = "res://tests/ui/test_every_card.gd" },
+    @{ Name = "test_every_place_page"; Script = "res://tests/ui/test_every_place_page.gd" },
+    @{ Name = "test_every_place_page_hamlet"; Script = "res://tests/ui/test_every_place_page_hamlet.gd" },
+    @{ Name = "test_every_place_page_inn"; Script = "res://tests/ui/test_every_place_page_inn.gd" },
+    @{ Name = "test_every_place_page_vault"; Script = "res://tests/ui/test_every_place_page_vault.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
+    # Cloud T: a crime, an attack or an end is never the first focus of a card (planted: the marks taken off).
+    @{ Name = "test_card_first_focus"; Script = "res://tests/ui/test_card_first_focus.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     # Controls pad (cloud T): the default pad layout reaches every non-debug action (direct, LB/RB/View layer chord,
     # pad_route), chord tokens parse/conflict/persist, layers and taps live, prompts flip pad <-> keys (planted faults).
@@ -405,9 +446,24 @@ $godotSuites = @(
     @{ Name = "test_valley_saddle"; Script = "res://scenes/valley/n/tests/test_valley_saddle.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
     # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
+    # Cloud T: the interact key does what the screen says and nothing where it says nothing (valley, Flagon, Vault; planted faults).
     @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
+    @{ Name = "test_key_as_told_country"; Script = "res://scenes/valley/tests/test_key_as_told_country.gd" },
+    @{ Name = "test_inn_key_as_told"; Script = "res://scenes/inn/tests/test_inn_key_as_told.gd" },
+    # Cloud T: the awareness eye (who sees him while he sneaks or does wrong), valley and Flagon.
+    @{ Name = "test_awareness_eye"; Script = "res://scenes/valley/tests/test_awareness_eye.gd" },
+    @{ Name = "test_inn_awareness_eye"; Script = "res://scenes/inn/tests/test_inn_awareness_eye.gd" },
+    # Cloud T: the opt-in play log; the rules of the journey in the Chronicle book, after Continue too; the forecast of New Journey.
+    @{ Name = "test_play_log"; Script = "res://tests/playlog/test_play_log.gd" },
+    @{ Name = "test_journey_rules_page"; Script = "res://tests/ui/test_journey_rules_page.gd" },
+    @{ Name = "test_journey_forecast"; Script = "res://scenes/menu/tests/test_journey_forecast.gd" },
+    # Cloud T: rules that clash are told with advice, a changed realm is called custom, a size above the tried one is warned of; the web view stand-in says it is away.
+    @{ Name = "test_journey_clash"; Script = "res://scenes/menu/tests/test_journey_clash.gd" },
+    @{ Name = "test_web_view_stub"; Script = "res://tests/ui/test_web_view_stub.gd" },
+    @{ Name = "test_vault_key_as_told"; Script = "res://scenes/dungeon/tests/test_vault_key_as_told.gd" },
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
+    @{ Name = "test_esc_hamlet_inn"; Script = "res://tests/ui/test_esc_hamlet_inn.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
     @{ Name = "test_journey_card"; Script = "res://tests/prod_perf/test_journey_card.gd" },
