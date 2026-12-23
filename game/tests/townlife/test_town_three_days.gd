@@ -49,7 +49,7 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 ## Waits by the door, no keys, until it is open (at most about a day).
 func _wait_open(b: Dictionary) -> bool:
 	var n := 0
-	while not tl.is_open_now(v, b) and n < 240:
+	while not tl.is_open_now(v, b) and n < 720:   # up to some 14 valley hours: 240 gave up at 11.9 h at a tavern that opens at 12
 		await D.frames(120)
 		n += 1
 	return tl.is_open_now(v, b)

@@ -124,7 +124,7 @@
  ],
  "acts": [
   {
-   "id": "bottom_man",
+   "id": "bottom_man", "minutes": 60,
    "label": "Work the bottom of the pit for an hour",
    "hint": "You pull, and somebody above you pulls and steers. All of it lands on you.",
    "once_per_day": true,
@@ -160,7 +160,7 @@
    "hint": "The pond, a wet log, and the sawyer's eldest, who has never been wet yet.",
    "cost": 2,
    "chance": {
-    "p": 0.33,
+    "p": 0.23,
     "win": [
      {
       "coin": 8
@@ -179,7 +179,7 @@
    }
   },
   {
-   "id": "read_grain",
+   "id": "read_grain", "minutes": 15,
    "label": "Pick the beam that will not warp",
    "hint": "Six beams, all alike. One has a secret.",
    "once_per_day": true,

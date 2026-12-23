@@ -5,6 +5,7 @@ extends SceneTree
 ##            one by one and as a lot, never brings a copper
 ##   BACK     the same begun from the other end: n sold and bought back
 ##   WANDER   long runs of buying and selling in any order, until the pack is as it was, never bring a copper
+##   WANT     the same in a town in want of grain (cloud W's steeper steps)
 ##   PERK     the perks are still worth having: who holds them pays less, and is paid no less, than who holds none
 ##   LOT      a lot costs what its units cost one by one
 ##   PLANTED  the rule as it was (each side judged by the board before the trade) is caught
@@ -159,6 +160,10 @@ func _run() -> void:
 	_ok("BACK", "sold and bought back, nothing is ever gained", int(b[1]) == 0, "%d cases, %d gains; %s" % [b[0], b[1], b[3]])
 	var w := _wander(ValleySurfaces.new(), m)
 	_ok("WANDER", "6000 runs in any order bring nothing", int(w[0]) == 0, "%d gains; %s" % [w[0], w[1]])
+	var hungry := ValleyLand.want_steps(m, "grain")
+	var h1 := _round_trips(ValleySurfaces.new(), hungry, true)
+	var h2 := _round_trips(ValleySurfaces.new(), hungry, false)
+	_ok("WANT", "nor in a town in want of grain, whose price falls by a larger step", int(h1[1]) == 0 and int(h2[1]) == 0 and ValleyLand.step_of(hungry, "glut_step_bp", "grain", 0) == 1500, "%s %s" % [h1[3], h2[3]])
 	var old := _round_trips(Before.new(), m, true)
 	_ok("PLANTED", "the rule as it was is caught", int(old[1]) > 0, "%d of %d cases gain; the worst: %s" % [old[1], old[0], old[3]])
 

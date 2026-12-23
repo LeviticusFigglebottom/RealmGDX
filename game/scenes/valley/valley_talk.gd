@@ -225,7 +225,7 @@ func _consequence_line(resp: Dictionary, npc: int) -> void:
 	var d := _deeds()
 	if d == null:
 		return
-	var knows := not d.fact_about_player(player_slot, npc).is_empty()
+	var knows := ValleyDeedConsequences.knows_newest(_session(), player_slot, npc)
 	var t := ValleyDeedConsequences.talk_line(_session(), player_slot, knows)
 	if t == "":
 		return

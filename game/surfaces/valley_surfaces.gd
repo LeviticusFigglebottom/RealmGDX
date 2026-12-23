@@ -869,7 +869,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			mk.stock[good] = avail - qty
 			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
 			var at_b := display_name(market.settlement_id) if mid == &"" else _place_name(mid)
-			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%s) at %s." % [total, lot_words(unit, total, qty, true), at_b])
+			_add_trade_entry(p, "Bought", good, qty, total, at_b, ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%s) at %s." % [total, lot_words(unit, total, qty, true), at_b])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
 			return {ok = true}
@@ -908,7 +908,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			p.inventory[good] = have - qty
 			smk.stock[good] = int(smk.stock.get(good, 0)) + qty
 			var at_s := display_name(market.settlement_id) if smid == &"" else _place_name(smid)
-			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%s) at %s." % [payout, lot_words(unit, payout, qty), at_s])
+			_add_trade_entry(p, "Sold", good, qty, payout, at_s, ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%s) at %s." % [payout, lot_words(unit, payout, qty), at_s])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Always buying—here's your coin.")
 			return {ok = true}
@@ -1015,6 +1015,25 @@ func _add_journal_entry(p: Dictionary, kind: StringName, title: String, body: St
 	})
 	if (p.journal as Array).size() > JOURNAL_KEEP:
 		p.journal = (p.journal as Array).slice((p.journal as Array).size() - JOURNAL_KEEP)
+
+
+## A trade's line. Bought or sold on without anything between, at one place within the hour, it is one line that grows
+## (QA: sixty measures of grain were sixty lines). What it adds up is not saved: after a load the next trade begins a new line.
+func _add_trade_entry(p: Dictionary, verb: String, good: StringName, qty: int, coin: int, at: String, body: String) -> void:
+	var j: Array = p.journal
+	var key := "%s|%s|%s|%d" % [verb, good, at, world_hour]
+	var last: Dictionary = j.back() if not j.is_empty() else {}
+	if exchange == null and String(last.get("trade", "")) == key:
+		last["qty"] = int(last["qty"]) + qty
+		last["coin"] = int(last["coin"]) + coin
+		last["title"] = "%s %dx %s" % [verb, int(last["qty"]), display_name(good)]
+		last["body"] = "%s %d copper in all at %s." % ["Paid" if verb == "Bought" else "Received", int(last["coin"]), at]
+		return
+	_add_journal_entry(p, &"trade", "%s %dx %s" % [verb, qty, display_name(good)], body)
+	last = (p.journal as Array).back()
+	last["trade"] = key
+	last["qty"] = qty
+	last["coin"] = coin
 
 
 func _emit_deed(kind: StringName, player_slot: int, payload: Dictionary) -> void:

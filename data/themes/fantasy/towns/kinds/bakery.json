@@ -51,15 +51,15 @@
     "lose_text": "Just cake. Good cake, though."}
   },
   {
-   "id": "dawn_shift",
-   "label": "Knead and stoke the ovens before dawn",
-   "hint": "From four to six the oven never waits. A copper wage, the first loaf, and the baker's thanks.",
+   "id": "dawn_shift", "minutes": 120,
+   "label": "Knead and stoke the ovens for the next baking",
+   "hint": "Two hours, and the oven never waits. A copper wage, the first loaf out, and the baker's thanks.",
    "once_per_day": true,
    "effects": [{"eat": {"nutrition": 40.0, "buff": {"id": "fed_warm", "label": "First loaf of the day", "hours": 4, "stamina": 0.08, "warmth": 0.1}}}, {"coin": 5}, {"friend": 3}, {"tire": 50.0}],
    "text": "Forearms deep in dough, face red from the oven mouth. The first loaf is yours, and five copper."
   },
   {
-   "id": "baking_contest",
+   "id": "baking_contest", "minutes": 90,
    "label": "Enter your own loaf in the baker's judging",
    "hint": "Once a day the baker judges a stranger's bread. Rise well and you earn a name and a stall price; sink and the whole shop laughs.",
    "cost": 2,

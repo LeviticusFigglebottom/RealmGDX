@@ -17,6 +17,7 @@ var boom := 3.3                  # metres behind the hero (a scale-1.0 body)
 var lean := 0.38                 # a locked fight: how far from the hero to the foe the lens is centred
 var yaw_rate := 3.0              # rad/s at most while locked
 var cut := 0.0
+var _own := 0.0                  # how far the view is his own (own_view): nothing stands between him and what he looks at then
 
 ## Bodies on this render layer (the hero's rig, the foes' meshes) are lit by two small lights that go with the view:
 ## a cold one behind the fight for the rim, a faint warm one from the lens. The room itself stays dark.
@@ -82,6 +83,7 @@ var _near: OmniLight3D
 
 
 func own_view(lens: Vector3, amount: float) -> void:
+	_own = amount
 	if _near == null or not is_instance_valid(_near):
 		return
 	_near.visible = amount > 0.01
@@ -168,7 +170,7 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 		_rim.global_position = hero_feet + away * 3.6 + Vector3(0.0, 3.4, 0.0)
 		_fill.global_position = hero_feet - away * 4.0 + Vector3(0.0, 4.0, 0.0)
 		_key.global_position = _fill.global_position
-	var want := 1.0 if on else 0.0
+	var want := 1.0 if on and _own <= 0.0 else 0.0     # (cut, the wall before his eyes let him see into the next hall)
 	cut = move_toward(cut, want, RATE * dt) if dt > 0.0 else want
 	for m: ShaderMaterial in [_mat, _glow]:
 		if m != null:

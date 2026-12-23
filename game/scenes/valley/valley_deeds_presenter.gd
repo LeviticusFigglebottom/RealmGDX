@@ -84,7 +84,20 @@ func observers() -> Array:
 	return People.observers_from_residents(dl.ensure(), _residents())
 
 
+## How high above their feet the hands and chest of somebody at work are (m).
+const BODY_M := 1.2
+## Tests only (test_crime_notice, the planted fault): true looks for the feet alone, as before.
+var planted_feet_only := false
+
+
+## Whether an eye at `from` sees somebody standing at `to` (their feet, as `_player_pos` gives them): their chest over
+## a counter, or their feet. A ray to the feet alone stops at the counter the thief leans over, so the folk across the
+## square, and the keeper himself, looked straight at him and saw nothing.
 func _los(from: Vector3, to: Vector3) -> bool:
+	return (not planted_feet_only and _clear(from, to + Vector3(0.0, BODY_M, 0.0))) or _clear(from, to)
+
+
+func _clear(from: Vector3, to: Vector3) -> bool:
 	if not is_inside_tree():
 		return true
 	var w := get_viewport().find_world_3d() if get_viewport() != null else null
@@ -296,9 +309,14 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var line := stall_goods(keeper)
 	var sf: ValleySurfaces = s.surfaces
 	var choices: Array = [
-		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
+		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
 	]
 	var barter := sf.exchange != null
+	if not barter:      # what a measure costs now, and how many the stall has yet today (ValleyLand.day_stock_left)
+		var grain_left := int(sf.market.stock.get(&"grain", 0))
+		choices[0]["enabled"] = grain_left > 0
+		choices[0]["hint"] = String(stall_cfg().get("grain_hint", "%d copper a measure; %d left today.")) % [sf.buy_price_for(player_slot, &"grain"), grain_left] \
+			if grain_left > 0 else String(stall_cfg().get("grain_out", "Sold out. More comes at dawn."))
 	for g: String in line:
 		if g == "grain":
 			continue
@@ -330,11 +348,15 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var deals: Array = []
 	for g2: String in line:
 		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
+	# A dearth is spoken of where it is paid for (a world may open in one).
+	var dearth := ""
+	if not barter and int((sf.market.price_mult_bp as Dictionary).get(&"grain", 0)) >= int(stall_cfg().get("grain_dear_at_bp", 25000)):
+		dearth = "\n" + String(stall_cfg().get("grain_dear", "")) % dl.store.first_name(keeper)
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals),
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	if not notice.is_empty():
 		spec["notice"] = notice
@@ -430,6 +452,7 @@ func _on_choice(id: String) -> void:
 					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
+				_reopen_stall()      # (the card went on saying the price and the stock of before)
 			elif id.begins_with("buy:"):
 				_toast(buy_good(StringName(id.trim_prefix("buy:"))))
 				_reopen_stall()
@@ -461,6 +484,12 @@ func _on_choice(id: String) -> void:
 				_resist_grace = RESIST_GRACE_S
 			if bool(r.get("paid", false)):
 				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
+
+
+## What the stall says beside the offer: today's price and the purse, before he pays, so that no coin leaves it unasked.
+func grain_offer() -> String:
+	var s := _session()
+	return ThemeData.word("stall.buy_offer", "%s at today's price. Your purse holds %d.") % [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))]
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors

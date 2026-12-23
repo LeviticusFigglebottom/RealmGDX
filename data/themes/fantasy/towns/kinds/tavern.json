@@ -54,7 +54,7 @@
     "lose_text": "The carter throws the vulture and grins. \"Again?\""}
   },
   {
-   "id": "arm_wrestle",
+   "id": "arm_wrestle", "minutes": 10,
    "label": "Arm-wrestle the champion of the bench",
    "hint": "The blacksmith's lad hasn't lost all month. Beat him and the room drinks your health; lose and your arm aches till morning.",
    "once_per_day": true,
@@ -65,7 +65,7 @@
     "lose_text": "Your knuckles hit the boards. He's polite about it, which is worse."}
   },
   {
-   "id": "sing_for_supper",
+   "id": "sing_for_supper", "minutes": 45,
    "label": "Stand on the bench and sing",
    "hint": "In the evening crowd, a good song fills the hat. The fiddler might even keep up.",
    "once_per_day": true,

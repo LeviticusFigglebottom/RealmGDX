@@ -221,6 +221,9 @@ namespace {
 void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost, fx mean_op) {
     const World& w = c.w;
     const Person* ruler = &w.person(f.leader);
+    // A player's realm makes no war, peace, league or union its ruler did not order (cloud U): the draws are made as for any
+    // realm, so nothing else in the month shifts, and what they would decide is left to him (players.cpp).
+    const bool played = w.is_player(f.leader);
     // DIRV: null in every world without directives; a realm may hold a make-peace and a muster decree together.
     const Directive* dir_peace = w.directives.empty() ? nullptr : w.directive_of(f.id, DIR_MAKE_PEACE);
     const Directive* dir_muster = w.directives.empty() ? nullptr : w.directive_of(f.id, DIR_MUSTER);
@@ -262,7 +265,10 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         if (by) p = fx_add(p, w.P.dir_peace_bonus);
         p = fx_max(F(5, 1000), p);
         if (peace_boost != FX_ONE) p = fx_mul(p, peace_boost);
-        if (rdp.chance(p)) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
+        // A realm that is losing to a player's cannot end the war by itself: it sues, and he names the price (players.cpp
+        // terms_check). One that is ahead or even may still let it go.
+        const bool his_to_end = !played && faction_alive(w, war.other) && w.is_player(w.faction(war.other).leader) && war_score(w, war.other, f.id) > 0;
+        if (rdp.chance(p) && (!played || by) && !his_to_end) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
     }
     // Roads up 1 and 3 (politics.model=living): leagues against the strongest, and the ruler's standing.
     const bool living = w.P.politics_living;
@@ -286,7 +292,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (!faction_alive(w, th) || w.at_war(f.id, th) || w.pacted(f.id, th) || !w.at_war(t.other, th)) continue;
             if (league_people(w, f, th) < w.realm_population(th)) continue;   // only when together they outnumber it
             fx p = fx_mul(kCallToArms, fx_add(FX_ONE, fx_sub(fx_mul(F(1, 2), tr(*ruler, T_LOYAL)), fx_mul(F(1, 2), tr(*ruler, T_KIND)))));
-            if (rl.chance(p)) c.emit(OP_DECLARE_WAR, th, 0, 0, 0, 0, t.cause);
+            if (rl.chance(p) && !played) c.emit(OP_DECLARE_WAR, th, 0, 0, 0, 0, t.cause);
             acted = true;                                        // one call answered (or refused) a month
         }
         // The strongest neighbour, if it holds over kLeagueFear of the world's towns and twice this realm's share,
@@ -310,6 +316,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
                 for (EntityId g : tnbs) {
                     if (g == f.id || !faction_alive(w, g) || w.at_war(f.id, g) || w.pacted(f.id, g)) continue;
                     const Faction& gf = w.faction(g);
+                    if (w.is_player(gf.leader)) continue;          // nobody swears for him: he calls a league, or none (players.cpp)
                     if (!gf.leader || fx_mul(town_share(w, g, held), fx_from_int(2)) >= ts) continue;
                     i64 k = (tf.leader ? -(i64)w.opinion(w.person(gf.leader), tf.leader) : 0) + (league_against(w, gf, th) ? 5000 : 0);
                     if (!best || k > bk) { best = g; bk = k; }
@@ -317,7 +324,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
                 // The league's cause: the threat's latest war, when it is at war (what made its neighbours afraid).
                 EventId why = 0; Tick since = -1;
                 for (auto& x : tf.wars) if (x.since > since) { since = x.since; why = x.cause; }
-                if (best) c.emit(OP_LEAGUE, th, 0, (i64)best, (i64)ts, 0, why);
+                if (best && !played) c.emit(OP_LEAGUE, th, 0, (i64)best, (i64)ts, 0, why);
             }
         }
     }
@@ -344,7 +351,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             const Faction& of = w.faction(o);
             if (of.leader) p = fx_mul(p, fx_clamp(fx_sub(FX_ONE, FXR(w.opinion(*ruler, of.leader), 1000)), F(3, 10), fx_from_int(2)));
             if (war_boost != FX_ONE) p = fx_mul(p, war_boost);
-            if (rw.chance(p)) { c.emit(OP_DECLARE_WAR, o, 0, 0, 0, 0, league); break; }
+            if (rw.chance(p) && !played) { c.emit(OP_DECLARE_WAR, o, 0, 0, 0, 0, league); break; }
         }
     }
     if (!f.wars.empty() && !party_alive(w, f.army) && (f.treasury > 0 || (w.P.politics_v2 && pop >= 800))) {
@@ -374,7 +381,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (w.realm_population(o) * 4 >= pop || t.cohesion >= F(1, 2) || w.pacted(f.id, o)) continue;
             fx pa = fx_mul(F(2, 100), fx_add(FX_ONE, tr(*ruler, T_AMBITIOUS)));
             if (ls != FX_ONE) pa = fx_mul(pa, ls);
-            if (rdp.chance(pa)) { c.emit(OP_ANNEX, o); break; }
+            if (rdp.chance(pa) && !played) { c.emit(OP_ANNEX, o); break; }
         }
     {                                                            // free holds along the roads swear fealty (S10)
         EntityId cand = 0;

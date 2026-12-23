@@ -992,7 +992,7 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		var anchors_v: Variant = world_v.get("anchors")
 		if anchors_v is Dictionary and world_v.has_method(&"world_pos"):
 			var ad: Dictionary = anchors_v as Dictionary
-			for ak: String in ["tavern_door", "smithy_yard", "dungeon_portal"]:
+			for ak: String in ["tavern_door", "smithy_yard", "barrow_mouth"]:
 				if ad.has(ak):
 					var wp: Vector3 = _anchor_point(world_v, ad, ak)
 					var delta := wp - actor.global_position
@@ -1014,7 +1014,7 @@ func _sync_compass_and_prompt_from_parent() -> void:
 			_apply_prompt(near_prompt)
 		_prompt_to_target_side(p, actor.global_position)
 	elif _in_dungeon and not _manual_prompt_active:
-		# Below, the key always does something (at the last, it is the way out), so there are always words for it.
+		# Below, what is in reach, and the way out where he came down; elsewhere the key does nothing and says nothing.
 		var below := String(p.call(&"dungeon_prompt")) if p.has_method(&"dungeon_prompt") else ""
 		if below != _prompt_text:
 			_apply_prompt(below)
@@ -1532,7 +1532,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		_apply_skins()
 
 	# Trigger transient 3.5 s Location / Time-of-Day banner on arrival or transition
-	var loc_name := (dungeon_name if dungeon_name != "" else "Hollowbone Barrow") if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
+	var loc_name := (dungeon_name if dungeon_name != "" else String(BarrowEnd.text()["name"])) if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
 	var loc_sub := "Beneath the Stones" if in_dungeon else _banner_time_of_day(session.chronicle)
 	var banner_key := "%s|%s" % [loc_name, "dungeon" if in_dungeon else "surface"]
 	if banner_key != _last_banner_key:

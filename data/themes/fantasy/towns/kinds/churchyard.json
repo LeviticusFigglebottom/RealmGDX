@@ -109,7 +109,7 @@
  ],
  "acts": [
   {
-   "id": "tend_stones",
+   "id": "tend_stones", "minutes": 60,
    "label": "Tend the oldest stones",
    "hint": "Ivy, moss and names nobody says any more. An hour, and you can read them.",
    "once_per_day": true,
@@ -127,7 +127,7 @@
    "text": "A mason, two sisters, and somebody whose name was never cut. You clear that one as well."
   },
   {
-   "id": "night_wager",
+   "id": "night_wager", "from_hour": 18, "until_hour": 1,
    "label": "Stand the midnight wager",
    "hint": "From the yew to the far wall and back, alone, with a candle. Something is always said to follow.",
    "once_per_day": true,
@@ -152,7 +152,7 @@
    }
   },
   {
-   "id": "sextons_tale",
+   "id": "sextons_tale", "minutes": 30,
    "label": "Ask who lies under the leaning stone",
    "hint": "The sexton will tell it. The sexton has been waiting for somebody to ask.",
    "once_per_day": true,

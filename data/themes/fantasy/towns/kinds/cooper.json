@@ -121,7 +121,7 @@
  ],
  "acts": [
   {
-   "id": "raise_cask",
+   "id": "raise_cask", "minutes": 90,
    "label": "Raise a cask with the cooper",
    "hint": "Thirty staves, one hoop, and every one of them wants to lie down.",
    "once_per_day": true,
@@ -157,7 +157,7 @@
    "hint": "From the shop to the well. Standing up. The children have a song about the last person who tried.",
    "cost": 2,
    "chance": {
-    "p": 0.35,
+    "p": 0.26,
     "win": [
      {
       "coin": 7
@@ -179,7 +179,7 @@
    }
   },
   {
-   "id": "sound_the_row",
+   "id": "sound_the_row", "minutes": 20,
    "label": "Find the leaker by its note",
    "hint": "Twelve full casks. Knock.",
    "once_per_day": true,

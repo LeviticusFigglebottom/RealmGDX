@@ -3,7 +3,7 @@
  "doc": "Shared rule source for layered data packs (docs/prod/packs/DESIGN.md). Read by the game (game/core/packs/), by tools/mod_lint and by tools/datalint (S003/S004 required keys come from the `required` lists tagged with a `shape`). A registry is every file whose path under data/ matches `match` ('*' is one path segment, '*.json' any JSON file name; `underscore` says whether '_shared' style file names count). A collection is a container of rows inside such a file: `path` is a dotted path from the document root, `kind` is 'list' (rows are objects identified by the string field `key`) or 'map' (the map's keys are the ids), `required` are dotted keys every row must have. `document.required` are keys the whole file must have, and `document.id_field` must equal the file name without '.json'. Lists not named here merge by 'id' when every row has a string 'id', otherwise a pack replaces them whole. A collection with `append_only` true keeps every existing row in its existing order: a pack may add rows at the end and change rows in place, never remove or reorder them, because saves or compiled tables refer to those rows by position, or the game's own code names every one of them.",
  "limits": {
   "max_packs": 32,
-  "max_files_per_pack": 512,
+  "max_files_per_pack": 1024,
   "max_file_bytes": 2097152,
   "max_pack_bytes": 16777216,
   "max_depth": 16,
@@ -3041,6 +3041,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.hollowbone",
+   "match": "themes/*/dungeons/hollowbone.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.judge",
    "match": "themes/*/dungeons/judge.json",
    "collections": []
@@ -3962,6 +3967,16 @@
   {
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
+   "collections": []
+  },
+  {
+   "id": "combat.service",
+   "match": "combat/service.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.service_words",
+   "match": "themes/*/realm/service_words.json",
    "collections": []
   }
  ]

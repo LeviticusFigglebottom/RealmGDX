@@ -958,7 +958,7 @@ func price_path(good: StringName, qty: int, buying: bool) -> PackedInt32Array:
 	var s := _session()
 	if s != null:
 		_glut_follow_town(s)
-	return path_of(cfg("market"), String(good), base_bp(good), glut_bp(good), qty, buying, _band())
+	return path_of(market_for(String(good)), String(good), base_bp(good), glut_bp(good), qty, buying, _band())
 
 
 static func path_of(m: Dictionary, g: String, base: int, glut: int, qty: int, buying: bool, band: float) -> PackedInt32Array:
@@ -992,6 +992,10 @@ func _apply_market() -> void:
 		var eff := glutted_bp(b, int(glut.get(String(g), 0)), band)
 		mult[g] = eff
 		_written_bp[g] = eff
+		var left := day_stock_left(String(g))
+		if left >= 0 and mk.get("stock") is Dictionary:
+			var stock: Dictionary = mk["stock"]
+			stock[g] = mini(int(stock.get(g, 0)), left)
 	shared["base_bp"] = base
 	mk["price_mult_bp"] = mult
 
@@ -1033,7 +1037,7 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var slot := int(rec.get("player_slot", 0))
 	if not (StringName(g) in GLUT_GOODS) or qty <= 0:
 		return
-	var m := cfg("market")
+	var m := market_for(g)
 	var glut: Dictionary = shared["glut"]
 	var before := int(glut.get(g, 0))
 	if op == &"buy":
@@ -1063,6 +1067,37 @@ static func _glut_after(m: Dictionary, g: String, before: int, qty: int, buying:
 
 func glut_bp(good: StringName) -> int:
 	return int((shared.get("glut", {}) as Dictionary).get(String(good), 0))
+
+
+## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
+## day_stock_goods alone (grain): cloth or luxury may stand that high in any good year.
+func in_want(g: String) -> bool:
+	return g in (cfg("market").get("day_stock_goods", []) as Array) and int((shared.get("base_bp", {}) as Dictionary).get(g, BP)) >= int(cfg("market").get("short_at_bp", 15000))
+
+
+## The market's steps for `g` as things stand: a town in want pays its price for the first measures only (cloud W). The price
+## path and the ledger read the same steps here, so nobody gains by selling a hungry town its grain and buying it back.
+func market_for(g: String) -> Dictionary:
+	var m := cfg("market")
+	return want_steps(m, g) if in_want(g) else m
+
+
+static func want_steps(m: Dictionary, g: String) -> Dictionary:
+	var out := m.duplicate()
+	for k: Array in [["glut_step_bp_by_good", "short_glut_step_bp", 1500], ["glut_max_bp_by_good", "short_glut_max_bp", 8000]]:
+		var by: Dictionary = (m.get(k[0], {}) as Dictionary).duplicate()
+		by[g] = int(m.get(k[1], k[2]))
+		out[k[0]] = by
+	return out
+
+
+## How many more of `g` the stalls sell today (market.day_stock_goods: until its dearth is full); -1: no such bound.
+func day_stock_left(g: String) -> int:
+	var m := cfg("market")
+	if in_want(g) or not (g in (m.get("day_stock_goods", []) as Array)):
+		return -1
+	var dearth := maxi(0, -int((shared.get("glut", {}) as Dictionary).get(g, 0)))
+	return maxi(0, step_of(m, "dearth_max_bp", g, 3000) - dearth) / maxi(1, step_of(m, "dearth_step_bp", g, 300))
 
 
 ## Cloud W (AUDIT_2 #3): the glut (negative: dearth) the player left on `good` in town `sid`: the market he stands in

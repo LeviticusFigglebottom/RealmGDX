@@ -41,7 +41,7 @@
  "till": [100, 220, 450, 900],
  "acts": [
   {
-   "id": "diagnosis",
+   "id": "diagnosis", "minutes": 30,
    "label": "Have the apothecary read your humours (3 copper)",
    "hint": "Pulse, tongue, the colour of your eye. A good reading sets you right for the day; a bad one is merely expensive.",
    "cost": 3,
@@ -64,7 +64,7 @@
     "lose_text": "Not mint. Definitely not mint. Achoo."}
   },
   {
-   "id": "gather_for_keeper",
+   "id": "gather_for_keeper", "minutes": 60,
    "label": "Gather simples for the apothecary",
    "hint": "An hour in the hedges with a basket and a list. A few coppers and a lesson in what not to pick.",
    "once_per_day": true,
@@ -92,7 +92,7 @@
   "text": "A crate of bandages and purges carried out. The apothecary writes it down in a book that never forgets."
  },
  "friend": {
-  "id": "house_call",
+  "id": "house_call", "minutes": 120,
   "label": "Ask for a proper treatment, no charge",
   "hint": "For a friend: the full purge, a poultice and a night's rest on the cot in the back.",
   "min_friend": 50,

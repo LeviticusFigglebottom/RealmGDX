@@ -380,7 +380,7 @@ func begin(s: Object, sid: int, army: int, besieger_realm: int, realm: int, towa
 func _closed(s: Object, sg: Dictionary, outcome: String) -> Dictionary:
 	if outcome == "raised" and int(sg.get("done_bp", 0)) >= 9000:
 		outcome = "yielded"
-	var sev := maxf(severity(s), 0.6 if outcome == "taken" else 0.0)
+	var sev := maxf(severity(s), 0.6 if outcome == "taken" else 0.3)      # no siege leaves the larders as they were
 	return {"sid": int(sg.sid), "since_tick": int(sg.since_tick), "end_tick": _tick_of(s), "breaches": int(sg.breaches), "outcome": outcome,
 		"severity_bp": roundi(sev * 10000.0), "dir_mx": int(sg.get("dir_mx", 1000)), "dir_mz": int(sg.get("dir_mz", 0))}
 

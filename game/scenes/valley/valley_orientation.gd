@@ -14,7 +14,7 @@ extends Node
 ##            bolts), parry_triggered and enemy_attack_resolved "blocked" from Aldric's own blows
 ##   road     the three Watchtower Crag outlaws down (ValleyCombatEncounters' targets)
 ##   stable   prod-mount's `mount_acquired` (bought, or earned through `quest_offer_taken`)
-##   barrow   mounted within BARROW_REACH_M of the Sunken Barrow's archway, or into the barrow by its portal
+##   barrow   mounted within BARROW_REACH_M of the archway of the Hollowbone Barrow, or gone down into it
 ## It also keeps the orientation card (OnboardingOverlay.set_quest_beat) on the current step, offers the skip in the
 ## journal (JournalScreen.quest_actions_provider), and speaks the step's lines through toasts and the talk panel.
 ## Per player slot (the scene's local slot); no singletons; no RNG.
@@ -829,7 +829,7 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	if l == null or not l.is_active(slot):
 		return []
 	var out: Array = []
-	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.flavour(slot)):
+	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.words_key(slot, l.current_step_id(slot))):
 		out.append({"who": npc, "text": String(t), "kind": "orientation"})
 	return out
 
@@ -1076,7 +1076,7 @@ func _on_step_completed(p_slot: int, step_id: String) -> void:
 		_offer_stable(false)
 	if step_id == "yard":
 		_yard_arms(false)
-	_toast(LineT.step_text(step_id, "done", l.flavour(slot) if l != null else "blade"))
+	_toast(l.done_words(slot, step_id) if l != null else LineT.step_text(step_id, "done", "blade"))
 
 
 func _on_step_started(p_slot: int, step_id: String) -> void:

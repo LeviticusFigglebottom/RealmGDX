@@ -233,6 +233,18 @@ static func newest_here(session: Object, slot: int) -> Dictionary:
 	return {}
 
 
+## Does `npc` hold that very deed of `slot`'s, the newest here (`talk_line`'s)? Whoever had only heard of a theft at the stall told
+## the player to his face that he had burnt the granary, which nobody had seen (cloud W, 2026-12-23).
+static func knows_newest(session: Object, slot: int, npc: int) -> bool:
+	var d := newest_here(session, slot)
+	if d.is_empty() or session.get(&"deeds") == null or session.deeds.store == null:
+		return false
+	var ev := int((d.consequences as Dictionary).get("people_event", 0))
+	if ev == 0:
+		return not (session.deeds.fact_about_player(slot, npc) as Dictionary).is_empty()      # a deed of before this was written down
+	return not (session.deeds.store.info_row(npc, ev) as Dictionary).is_empty()
+
+
 ## One resident's line on the newest deed of `slot` here, with today's Chronicle numbers. `knows`: the speaker holds
 ## a memory of the player's deed (then it is "you"), else the town's talk ("the granary burned"). "" when no deed.
 static func talk_line(session: Object, slot: int, knows: bool) -> String:

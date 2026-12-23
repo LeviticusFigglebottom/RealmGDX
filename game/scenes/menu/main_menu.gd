@@ -139,6 +139,8 @@ var discovered_saves: Array[Dictionary] = []
 var latest_valid_save: Dictionary = {}
 ## Said under Continue when the newest save was damaged (a power cut, a full disk) and an earlier one is used; "" otherwise.
 var save_notice := ""
+## The launcher's word under Continue: the last journey asked for could not be opened ("" when it could).
+var load_notice := ""
 const SAVE_FELL_BACK := "Your last save was damaged. This is the one before it."
 var credits_text_loaded: String = ""
 var credits_source_path: String = ""
@@ -1062,7 +1064,7 @@ func _sync_experience_rules() -> void:
 		if mine.has(key):
 			continue
 		var before: Variant = schema_config.get_value(key)
-		if bool(schema_config.set_knob(key, rules[key]).get("ok", false)):
+		if bool(schema_config.set_knob(key, rules[key], true).get("ok", false)):
 			_experience_rules[key] = {"before": before, "set": rules[key]}
 
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
@@ -2118,6 +2120,8 @@ func _refresh_title_continue_state() -> void:
 				_continue_sub_lbl.text = "%s · %s" % [lbl, MenuFormat.format_calendar_tick(tick_v)]
 			if save_notice != "":
 				_continue_sub_lbl.text += "\n" + save_notice
+			if load_notice != "":
+				_continue_sub_lbl.text += "\n" + load_notice
 		else:
 			_continue_sub_lbl.text = ""
 	if _load_btn != null:
