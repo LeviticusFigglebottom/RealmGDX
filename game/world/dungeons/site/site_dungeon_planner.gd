@@ -251,6 +251,11 @@ static func choose_kind(record: Dictionary, family: String, TH: Dictionary, R: S
 		if not kinds.has(k):
 			w.erase(k)
 	var pick := R.pick_w(w)
+	# a kind may ask for a least tier (kinds.json `tier_min`: no dragon where the mouth says "well within your strength").
+	# Drawn again without it, so no other site's draw is touched.
+	while pick != "" and w.size() > 1 and int((kinds[pick] as Dictionary).get("tier_min", 1)) > int(record.get("tier", 1)):
+		w.erase(pick)
+		pick = R.pick_w(w)
 	if pick == "":
 		var ks := kinds.keys()
 		ks.sort()

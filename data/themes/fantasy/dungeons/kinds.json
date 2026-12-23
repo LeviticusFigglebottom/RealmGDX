@@ -1745,7 +1745,7 @@
     "den": 0.3
    }
   },
-  "dragon_roost": {
+  "dragon_roost": {"tier_min": 3,
    "origin_story": "cave",
    "style": "den",
    "entrance": "roost_ledge",
