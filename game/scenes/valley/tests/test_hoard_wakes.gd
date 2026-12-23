@@ -185,27 +185,53 @@ func _site() -> void:
 		var slot := int(e["slot"])
 		if vw.ensure_dungeon(slot, vw.roster_spec(slot)) == null or vw.site_dungeons == null:
 			continue
-		var st := vw.site_dungeons.state(slot)
-		var best: Variant = st.get("bestiary", null)
-		if not (best is DungeonBestiary):
+		tried += 1
+		if _reward_of(vw.site_dungeons, slot, lv.local_slot):
+			await _down(lv)
+			return
+	# none of this country's own sites keeps a pack by its hoard on the first level: one that does is laid in the first of them
+	var at := int((vw.region.design.entrances[0] as Dictionary)["slot"])
+	var sid := String(vw.site_dungeons.site_for_slot(at).get("site_id", "")) if vw.site_dungeons != null else ""
+	var plans: Dictionary = lv.session.site_dungeon_roster.get("plans_by_site_id", {})
+	for n in 24 if plans.has(sid) else 0:
+		var kind: String = ["barrow", "warren", "mine", "crypt"][n % 4]
+		var rec := SiteDungeonRecord.from_dict({site_id = sid, seed = 4242 + n, kind = kind, tier = 2})
+		plans[sid] = SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
+		vw.site_dungeons.unmount(at)
+		if vw.site_dungeons.mount(at, vw.get(&"_dungeon_root") as Node3D, ValleyWorld.dungeon_origin(at) - ValleyWorld.dungeon_origin(0), 0) == null:
 			continue
 		tried += 1
-		var mps: Dictionary = (st.built as Dictionary).get("mission_points", {})
-		var ids := mps.keys()
-		ids.sort()
-		for id: String in ids:
-			if not id.begins_with("reward:"):
-				continue
-			var room := String((mps[id] as Dictionary).get("room", ""))
-			for rec: Dictionary in (best as DungeonBestiary).occupants:
-				if String(rec.room_id) == room and String(rec.id).ends_with("#0") and bool(rec.alive) and not bool(rec.lurk) and not rec.has("db_boss"):
-					_use(vw.site_dungeons, slot, id, best as DungeonBestiary, rec, lv.local_slot)
-					lv.prepare_for_teardown()
-					root.remove_child(lv)
-					lv.free()
-					await process_frame
-					return
+		if _reward_of(vw.site_dungeons, at, lv.local_slot):
+			await _down(lv)
+			return
 	_ok("HW6", false, "no reward with a pack in its room on the first level of %d sites" % tried)
+
+
+func _down(lv: LivingValley) -> void:
+	lv.prepare_for_teardown()
+	root.remove_child(lv)
+	lv.free()
+	await process_frame
+
+
+## The first reward of the level in `slot` with a pack in its room, used; false when it has none.
+func _reward_of(sd: ValleySiteDungeons, slot: int, player_slot: int) -> bool:
+	var st := sd.state(slot)
+	var best: Variant = st.get("bestiary", null)
+	if not (best is DungeonBestiary):
+		return false
+	var mps: Dictionary = (st.built as Dictionary).get("mission_points", {})
+	var ids := mps.keys()
+	ids.sort()
+	for id: String in ids:
+		if not id.begins_with("reward:"):
+			continue
+		var room := String((mps[id] as Dictionary).get("room", ""))
+		for rec: Dictionary in (best as DungeonBestiary).occupants:
+			if String(rec.room_id) == room and String(rec.id).ends_with("#0") and bool(rec.alive) and not bool(rec.lurk) and not rec.has("db_boss"):
+				_use(sd, slot, id, best as DungeonBestiary, rec, player_slot)
+				return true
+	return false
 
 
 func _use(sd: ValleySiteDungeons, slot: int, id: String, best: DungeonBestiary, rec: Dictionary, player_slot: int) -> void:
