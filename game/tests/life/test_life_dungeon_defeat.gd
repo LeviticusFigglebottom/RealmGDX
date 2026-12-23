@@ -23,7 +23,7 @@ const S := 1.0 / 16.0
 var downs := 0
 
 
-func rows() -> Array:
+func kept_rows() -> Array:
 	return (v.session.journey.get("defeats", []) as Array)
 
 
@@ -45,7 +45,7 @@ func go_down() -> bool:
 	for _t in 4:
 		if v._in_dungeon:
 			break
-		await go(BARROW, 1.0)
+		await go(barrow_at(), 1.0)
 		await key(KEY_E)
 		await _frames(40)
 	return v._in_dungeon
@@ -98,11 +98,12 @@ func _run() -> void:
 	_gate("LD1", downed() and downs == 1, "standing still below he goes down", how1)
 	var w := await fall_and_wake("barrow")
 	var plan: Dictionary = w.get("plan", {})
-	_gate("LD2", not w.is_empty() and rows().size() == 1 and int(w.fell.purse) - int(w.purse) == int((rows()[0] as Dictionary)["coin_taken"]) and promised(w)
-		and int(plan.get("hours", 0)) > 0, "one price, told", "%s; purse %d -> %d; '%s'" % [str(rows()), int(w.get("fell", {}).get("purse", -1)), int(w.get("purse", -1)), String(w.get("toast", ""))])
+	_gate("LD2", not w.is_empty() and kept_rows().size() == 1 and int(w.fell.purse) - int(w.purse) == int((kept_rows()[0] as Dictionary)["coin_taken"]) and promised(w)
+		and int(plan.get("hours", 0)) > 0, "one price, told", "%s; purse %d -> %d; '%s'" % [str(kept_rows()), int(w.get("fell", {}).get("purse", -1)), int(w.get("purse", -1)), String(w.get("toast", ""))])
 	if w.is_empty():
 		await _end(j, base_orphans)
 		return
+	_gate("LD2", String(plan.get("victor", "")) in ["undead", "beast", "monster_intelligent"] or how1.begins_with("by code"), "what fell upon him has its own name (goblins rob, bones do not)", String(plan.get("victor", "")))
 	var posts := at_posts()
 	_gate("LD3", not bool(w.dungeon) and String(plan.get("woke", "")) == "barrow_stair" and not bool(w.downed) and float(w.hp_frac) >= 0.25
 		and bool(posts.ok) and dead_below() == dead0, "up the stair, on his feet; the living at their posts, the dead dead",
@@ -118,8 +119,8 @@ func _run() -> void:
 	await _frames(20)
 	await key(KEY_F9)
 	await _frames(60)
-	_gate("LD5", purse() == kept and rows().size() == 1 and dead_below() == dead0 and not downed(), "F5 and F9: the same purse, the same dead, no defeat more",
-		"purse %d (%d), rows %d, dead %d (%d)" % [purse(), kept, rows().size(), dead_below(), dead0])
+	_gate("LD5", purse() == kept and kept_rows().size() == 1 and dead_below() == dead0 and not downed(), "F5 and F9: the same purse, the same dead, no defeat more",
+		"purse %d (%d), rows %d, dead %d (%d)" % [purse(), kept, kept_rows().size(), dead_below(), dead0])
 	b = v.world.bestiary_at(v.world.dungeon_entrance_world())
 	var again := await go_down()
 	var fought := false
@@ -134,8 +135,8 @@ func _run() -> void:
 	await go_down()
 	var how2 := await stand_below()
 	w = await fall_and_wake("barrow, second")
-	_gate("LD7", not w.is_empty() and rows().size() == 2 and downs == 2 and seq() == downs, "a second descent: one more defeat, one more price",
-		"%s; downs %d, prices %d" % [how2, downs, rows().size()])
+	_gate("LD7", not w.is_empty() and kept_rows().size() == 2 and downs == 2 and seq() == downs, "a second descent: one more defeat, one more price",
+		"%s; downs %d, prices %d" % [how2, downs, kept_rows().size()])
 	await no_second_defeat(w, 9.0)               # past the grace: the next down is a new one
 	await go_down()
 	v.player_actor._down()                        # by code: the key has to fall into the 2.5 s he lies there
@@ -144,12 +145,12 @@ func _run() -> void:
 	await key(KEY_F5)
 	await _frames(20)
 	var paid := purse()
-	var n_rows := rows().size()
+	var n_rows := kept_rows().size()
 	v.session.surfaces.credit_coin(v.local_slot, 7)
 	await key(KEY_F9)
 	await _frames(60)
-	_gate("LD8", lay and n_rows == 3 and rows().size() == 3 and purse() == paid and not v._in_dungeon and not downed(), "F5 while he lies there: the file holds the whole defeat",
-		"lay %s, rows %d after F5, %d after F9, purse %d (%d), below %s" % [str(lay), n_rows, rows().size(), purse(), paid, str(v._in_dungeon)])
+	_gate("LD8", lay and n_rows == 3 and kept_rows().size() == 3 and purse() == paid and not v._in_dungeon and not downed(), "F5 while he lies there: the file holds the whole defeat",
+		"lay %s, rows %d after F5, %d after F9, purse %d (%d), below %s" % [str(lay), n_rows, kept_rows().size(), purse(), paid, str(v._in_dungeon)])
 	await _vault(j)
 	await _end(j, base_orphans)
 
@@ -159,7 +160,7 @@ func _vault(j: Dictionary) -> void:
 	(launcher.get("_world_host") as Node).child_entered_tree.connect(func(n: Node) -> void:
 		if "player_session_override" in n:
 			n.set("player_session_override", 1))
-	var before := rows().size()
+	var before := kept_rows().size()
 	var clock0 := ValleyOrientation.visible_minute(v)
 	launcher.travel_to_realm("dungeon")
 	await _frames(40)
@@ -199,5 +200,5 @@ func _vault(j: Dictionary) -> void:
 	await _frames(60)
 	v = launcher.active_world as LivingValley
 	var gone := ValleyOrientation.visible_minute(v) - clock0
-	_gate("LV3", rows().size() == before + 1 and gone >= int(fell.get("hours", 0)) * 60, "home: the fall is in the journey's record and its hours are gone",
-		"%d rows (%d before), %d minutes" % [rows().size(), before, gone])
+	_gate("LV3", kept_rows().size() == before + 1 and gone >= int(fell.get("hours", 0)) * 60, "home: the fall is in the journey's record and its hours are gone",
+		"%d rows (%d before), %d minutes" % [kept_rows().size(), before, gone])

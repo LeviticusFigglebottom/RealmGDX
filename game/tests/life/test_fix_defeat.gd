@@ -39,7 +39,6 @@ const _Config := preload("res://scenes/menu/schema_config.gd")
 const LOOKOUT := Vector3(-66, 0, 150)       # QA fighter2's bandit lookout
 const CAMP := Vector3(-42, 0, 172)          # the crag camp's centre (QA chaos2: "the bandits' camp (-42, 172)")
 const WOLF_DEN := Vector3(108, 0, 136)      # the deepwood pack's home
-const BARROW := Vector3(12, 0, 16)
 const SAFE_M := 30.0                        # no live foe this close on waking
 const PROMISED := ["robbed", "debt", "captured", "rescued"]
 
@@ -126,6 +125,12 @@ func nearest_foe_m(at: Vector3) -> float:
 ## The DF4 predicate: a spot is clear when no live foe stands within SAFE_M of it.
 func clear_of_foes(at: Vector3) -> bool:
 	return nearest_foe_m(at) >= SAFE_M
+
+
+## Where one goes down. It was a fixed point of the green, (12, 0, 16), where the stair once was: since the barrow has its arch
+## on the hill E did nothing there, DB1 was SKIPPED and this test green without ever having been below (V85).
+func barrow_at() -> Vector3:
+	return v.world.barrow_way_up()["pos"]
 
 
 func flat(a: Vector3, b: Vector3) -> float:
@@ -346,11 +351,11 @@ func _run() -> void:
 			clock_check("DW6", w)
 
 	# ---- the barrow ----
-	via = await go(BARROW, 1.0)
+	via = await go(barrow_at(), 1.0)
 	await key(KEY_E)
 	await _frames(30)
 	if not v._in_dungeon:
-		_skip("DB1", "downed below ground he is carried up the stair", "E at the stair did not take him down (via %s, prompt '%s')" % [via, v.interact_prompt()])
+		_gate("DB1", false, "downed below ground he is carried up the stair", "E at the stair did not take him down (via %s, prompt '%s')" % [via, v.interact_prompt()])
 	else:
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < 120000 and not downed() and v._in_dungeon:

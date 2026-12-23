@@ -1790,7 +1790,7 @@ func _settle_in_save() -> void:
 func settle_fall() -> bool:
 	if session != null and session.game_session != null and session.game_session.before_save == _settle_in_save:
 		session.game_session.before_save = Callable()
-	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self) or ValleyJourneysEnd.is_over(self):
+	if _downed_t < 0.0 or _bout_lost or ValleyPassage.is_running(self):
 		return false
 	_wake_from_defeat()
 	ValleyPassage.finish(self)

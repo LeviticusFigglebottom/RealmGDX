@@ -1892,7 +1892,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 	var overkill := maxf(0.0, -vitals.hp)
 	var attacker: RigActor = info.get("attacker")
 	var agent := attacker.actor_id if attacker else 0
-	var vk: StringName = (&"brawl" if info.family == &"" else attacker.victor_kind) if attacker else &"environment"
+	var vk: StringName = (&"brawl" if info.family == &"" else attacker.victor_kind) if attacker else StringName(info.get("victor_kind", &"environment"))
 	var wits := _witnesses([agent])
 	if is_player():
 		if bool(config.get("combat.permadeath", false)):

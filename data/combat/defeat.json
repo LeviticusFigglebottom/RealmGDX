@@ -105,6 +105,19 @@
       "environment",
       "rival_notable"
     ],
+    "victor_of_family": {
+      "beast": "beast",
+      "dragon": "beast",
+      "aberration": "beast",
+      "elemental": "beast",
+      "construct": "beast",
+      "undead": "undead",
+      "spirit": "undead",
+      "goblinoid": "monster_intelligent",
+      "giant": "monster_intelligent",
+      "fey": "monster_intelligent",
+      "humanoid": "bandit"
+    },
     "outcome_weights": {
       "bandit": {
         "robbed": 6,

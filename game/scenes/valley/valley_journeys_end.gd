@@ -64,8 +64,8 @@ static func seal(host: Node, plan: Dictionary, down_s: float) -> void:
 
 ## What comes of the fall in `plan` when it is a death. False: it is a defeat like any other.
 static func wake(host: Node, plan: Dictionary) -> bool:
-	if is_over(host):
-		return true
+	if of(host) != null and of(host)._over and not of(host).told.is_empty():
+		return true                            # told already: he lies there while the card is read
 	if not takes(host, plan):
 		return false
 	var n := _need(host)
