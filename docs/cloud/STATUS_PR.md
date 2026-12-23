@@ -18,6 +18,19 @@
 
 **Dens, measured (6 seeds a preset):** 51 % of towns have one in the Dark Age, 6 % in The Old Empire, and about half of those are raided within a year. The largest town had one in 1 of 72 samples: a strong watch hunts it down. So a player who lives there seldom meets a raid.
 
+**For the lead and worldgen: the climate each world begins with** (`world.climate`)
+
+| World | Climate | Why |
+| --- | --- | --- |
+| Dark Age | **cold**, set today | hunger and hard winters are its promise; the history already burns more wood there. Not frozen: nothing would grow |
+| Free Cities | **warm**, my proposal, not set yet | rich country with cheap bread, trade and ports. It changes the history, so I soak it before I set it |
+| The Old Empire | open, so temperate | the plain case the others are measured against |
+| Shattered Provinces | open, so temperate | its trouble is its lords, not its weather |
+| Frontier Colonies | open, so temperate | its strangeness is the wilderness (0.6 of the land), better shown by old forest than by cold |
+| The Wide Country | open, so temperate at home | it is large; its lands should differ by latitude, not its basin |
+
+"Open" means the player's own choice of climate decides, and the basin should follow that too. **`cloud-pr-next` first after next4: understood;** its named suites run now, on that very commit, verdicts here.
+
 What follows was written at 07:50.
 
 **2026-12-23, 07:50 UTC.**
