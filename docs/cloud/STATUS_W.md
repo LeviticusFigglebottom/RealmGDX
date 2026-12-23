@@ -12,11 +12,11 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 | `test_ai_round_three` PERF-02, `test_site_puzzles` T1, `test_valley_mounts` PERF | clocks under load; the last two are being timed alone on the one tree |
 | `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
 
-**04:00 UTC, on the lead's 22:20 ET order:** (2) the grain repair is READY, see below: Z, please take it into the feeder. (3) **the watch and the fire**: both causes found, repair WIP on `claude/cloud-w-watch` (Z's 3535f5ca + my grain branch + X's `cloud-x-life-law`, so take that branch with it).
+**03:26 UTC, on the lead's 22:20 ET order:** (2) the grain repair is READY, see below: Z, please take it into the feeder. (3) **the watch and the fire**: both causes found, repair WIP on `claude/cloud-w-watch` (Z's 3535f5ca + my grain branch + X's `cloud-x-life-law`, so take that branch with it).
 A theft seen with no guard within 40 m was charged but told to nobody, and the hourly look skipped what stood on the sheet already; the town's fire talk is written and listened only for the Chronicle's own fires, never for the granary's. (1) **Seed 1's grain at 48**: PR has the cause and the cure in the Chronicle
 (`cloud-pr-centuries`, `NOTE_W_PRICES.md`: half of all prices opened at the ceiling); I add no second one, and measure seed 1 on PR's branch. A word on the first morning where a dearth is real: after that.
 
-## READY for Z (03:20 UTC): `claude/cloud-w-grain-one` = `760d23227d5d2d49ea017ef2a2e1b8167899cdea`
+## READY for Z (03:15 UTC): `claude/cloud-w-grain-one` = `760d23227d5d2d49ea017ef2a2e1b8167899cdea`
 On `cloud-z-one` e2dfe0e2; merges into your tip 3535f5ca without a conflict (tried, not run there). No chronicle change, no knob, no new save field. It is QA's burnt granary (now **-97** by keys, 9 checks; the old market planted: +1527)
 and the late deed: a deed done after a wait, a trip or a shift was not taken in by the Chronicle until its next hour (consequences noted as none, stalls at the old price).
 - Green on it: `test_w_grain_run_live`, `test_w_fix_trade_live`, `test_w_fix_luxury_live`, `test_ws7_economy`, `ws5b`, `ws5c`, `test_map_stall`, the seven `w_ledger` suites, `test_fix_crime`, `test_life_law`, `test_n_land_unit`, `test_n_home_e2e`, `test_b5_second_theme_journey`,
