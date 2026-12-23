@@ -811,7 +811,7 @@ func _off_climate(d: Dictionary) -> float:
 
 
 ## What balancing by weight could not bring down is worn back from its rim, layer by layer, by the lands that lie beside it: a
-## strange land to a place in its country, any other (where five lands and more have come) to under half of it.
+## strange land to a place in its country, any other (where four lands and more have come) to under half of it.
 func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hold: PackedByteArray, odd_ones: PackedByteArray) -> void:
 	var rb: Dictionary = rules["biomes"]
 	var counts := PackedInt32Array()
@@ -823,7 +823,7 @@ func _wear_back(win: PackedInt32Array, k: int, usual_k: int, basin_idx: int, hol
 		most.append(int(float(rb["worn_strange" if odd_ones[si] == 1 else "worn_most"]) * float(n * n)))
 	var near := basin_half * float(rb["basin_reach_frac"])      # the basin's own land is worn too, but not round the basin
 	for si in usual_k:
-		if k < 5 and odd_ones[si] == 0:
+		if k < 4 and odd_ones[si] == 0:
 			continue
 		while counts[si] > most[si]:
 			var src := win.duplicate()
