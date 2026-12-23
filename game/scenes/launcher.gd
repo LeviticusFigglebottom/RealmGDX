@@ -479,7 +479,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 131 and mapped_n == 131
+	var input_ok := actions_n == 132 and mapped_n == 132
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_want := prefs_in_data()

@@ -6,7 +6,7 @@ extends SessionCardsModel
 ## `ensure_autosave_manager`, `telemetry`) or standalone stores with lazy fallback, enforcing:
 ##   - Strictly per-`player_slot` client preferences (38 per-player + 6 host-only across 7 groups).
 ##   - Host-only CVD `blocked` guards for host save-policy prefs, mod manifest writes, and host saves.
-##   - All 131 `InputBinder` actions + 6 toggleable hold actions + same-context conflict detection.
+##   - All 132 `InputBinder` actions + 6 toggleable hold actions + same-context conflict detection.
 ##   - Safe read-only mod pack inspection (`DataPacks` + `DataPackScan`), pack conflict surfacing,
 ##     content fingerprint, `restart_required` tracking, and atomic `enabled.json` manifest writing.
 ##   - `AutosaveManager` slot inspection (manual/quick/auto/exit/ironman) + opt-in `BalanceTelemetryLog`.
