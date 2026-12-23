@@ -104,13 +104,14 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 		if used_b.has(String(b.get("id", ""))) or not (String(b.get("role", "")) in roles):
 			continue
 		var pick := ""
-		for want_new: bool in [true, false]:
+		# A trade the town has not yet and is big enough for; else a second house of one it has; else any trade of that
+		# house: a village with a lock-up has its turnkey.
+		for step in 3:
 			for kid: String in TownCatalog.kind_ids():
-				if pick != "" or have.has(kid) == want_new or (not want_new and not (kid in seconds)):
+				if pick != "" or have.has(kid) != (step == 1) or (step == 1 and not (kid in seconds)):
 					continue
 				var types: Array = TownCatalog.kind(kid).get("types", []) as Array
-				# Too small a place for the trade, unless the house was raised for it (the kind's first-named type).
-				if want_new and ti < TownCatalog.tier_index(String(TownCatalog.kind(kid).get("tier_min", "hamlet"))) and String(b.get("type", "")) != String(types[0]):
+				if step == 0 and ti < TownCatalog.tier_index(String(TownCatalog.kind(kid).get("tier_min", "hamlet"))) and String(b.get("type", "")) != String(types[0]):
 					continue
 				if String(b.get("type", "")) in types:
 					pick = kid
