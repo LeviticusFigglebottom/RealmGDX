@@ -368,7 +368,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:
 			return &"dirt" if on_road else &"turf"
-		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS:
+		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
 			return &"stone"
 		VoxelPalette.Surface.WOOD:
 			return &"wood"
