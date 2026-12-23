@@ -1,0 +1,5 @@
+# Request 1223_113221_dungeons-batch3c
+- lane: dungeons-batch3c
+- branch: claude/pc-one-batch3
+- commit: 31a91c20f8cd76d0fb25ff50a5508898286e0cdd
+- suites: test_shipped_cache_fresh test_shipped_cache test_nature test_first_look test_settlement_dress test_settlement_looks test_voxel_threads test_muted_music test_herds_unseen test_walk_smooth test_biome_fauna test_settlement_reasons test_stealth_gather_integrated test_wildlife_ecology_integrated
