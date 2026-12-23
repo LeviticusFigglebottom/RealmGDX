@@ -1,22 +1,27 @@
 # STATUS PR
 
-**2026-12-23, 11:20 UTC (a new session holds the lane since 10:00).**
+**2026-12-23, 12:03 UTC (a new session holds the lane since 10:00).**
 
-**`claude/cloud-pr-whole` `155fe408a` = `cloud-pr-next` + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, errand, household. NOT READY: do not take it yet.** `cloud-pr-next` 7af02f757 stands; its named suites were not finished by the last session and are being run on the joined tree instead.
+**For Z: `claude/cloud-pr-next` `7af02f757` is GREEN in 16 named suites of 16** (first_evening, world_opening, town_world, save_released_formats, preset_rules_reach, preset_rules_by_rule, config_menu_offer, merchant_shop, barrow_by_world, three_difficulties, settings_dead_no_more, old_deeds_live, orientation_line, valley_quest_board, world_living_politics, world_living_economy). Not run on it: enlist_serve, enlist_field, town_matter. `chronicle/` differs from next3.
 
-| On the joined tree | State |
+**Z, your three reds for next5 (`rise`, `war_terms` call.three_realms, `old_names`) are mended in `claude/cloud-pr-whole` from `b7b05a8ca` on; take `5fb7009e1`.** `old_names` was a real fault (an Empire in the Free Cities, `worldgen.cpp`); the other two tests looked for their case in worlds that no longer have it (The Old Empire now stands whole for its first century; a realm at the floor of 40 men).
+
+**`claude/cloud-pr-whole` `5fb7009e1` = next + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, errand, household, memory. Not ready yet:** its last soak and its suites are running on this commit. What the join showed, that no part showed alone:
+
+| Found on the joined tree | Now |
 | --- | --- |
-| Same seed and deeds, same history, 1 and 8 threads, across a save | 24 of 24; planted fault caught. A fourth seed was added: of 18 saves only 2 fell in a war of the players' own |
-| `feast.sh`, `lairs.sh` | green; longest famine in the Dark Age test 368 days |
-| Goldens | free_cities blessed (1 and 3 files), for `world.resource_richness` 1.3; without that row all 24 are as before |
-| **Soak, 6 presets, 10 seeds, 300 years, all probes** | **3 of 6 within every band.** Each part alone held. dark_age and daggerfall_classic: too many prices at the ceiling up to year 10 in 2 seeds of 10 (one is allowed). free_cities and daggerfall_classic: a small fire moves the realm map at year 100. Cause sought on seeds not used before; no band is changed |
-| Green so far | town_feast, watch_and_century, world_opening |
-| Red, the test's own fault, mended, to run again | household_service HS04, living_den LD02 and LD09, errand_can_be_done ED01 |
-| Killed for memory, no verdict | first_evening |
+| **The Dark Age opened under an "Empire" in 8 of 40 seeds, Free Cities in 3 of 40** | 0 and 0; The Old Empire still 40 of 40 |
+| **No beasts near the player's home:** the watch of the largest town wiped a den out at one stroke, also a quiet one | it goes out after a raid and thins the den. Towns with a den in year 100: The Old Empire 10 %, Frontier 57 %, Dark Age 77 % |
+| **Prices at the ceiling again** (Dark Age, year 10: 4 of 40 unseen seeds over the band, `next` 1): a drought of three months sent half the craftsmen to the plough for good | 0 of 40 |
+| Longest famine (S05) | 1,130 days in 7,600 famines (order: under five years) |
+| "A small fire moves the realm map" in the first soak | chance: on 39 and 20 unseen seeds the shift is 0.00 |
 
-**In work:** a relative or creditor greets him (G023, `cloud-pr-kin`); fallen rulers are remembered (S07, `cloud-pr-memory`); take over anyone (V15, `cloud-pr-anyone`). **SP:** the events gauge runs on the joined tree now (plots, coups, longest famine), the breadth gauge after it.
+16 Chronicle suites green, planted faults caught, goldens 6 of 6 and 18 of 18; free_cities blessed (1 and 3 files) for its rich land, and without that row all 24 are as before.
 
-**Dens, measured (6 seeds a preset):** 51 % of towns have one in the Dark Age, 6 % in The Old Empire, and about half of those are raided within a year. The largest town had one in 1 of 72 samples: a strong watch hunts it down. So a player who lives there seldom meets a raid.
+**S07 done** (`cloud-pr-memory` `7327ccb47`, in whole): a month after, successions, fallen realms and plagues are held by 98 to 100 % (were 0), ten years on by 83 to 98 %; wars at ten years 91 to 93 % (were 94 to 95). One in town tells it by name (`test_fallen_ruler_told`). Coups never happen by themselves, so only the C++ test proves them.
+**S01, S05, G032, P38, G033, P91, G016, G019** are in whole. **For SP, the events gauge on whole (`155fe408a`, 60 histories):** plots 0.5 in a hundred years, coups 0, festivals in every seed, longest famine 1,459 days. Plots wait for U's branch.
+
+**In work:** a relative or creditor greets him (G023, `cloud-pr-kin`); take over anyone (V15, `cloud-pr-anyone`). The breadth gauge (V03) follows the suites.
 
 **For the lead and worldgen: the climate each world begins with** (`world.climate`)
 
