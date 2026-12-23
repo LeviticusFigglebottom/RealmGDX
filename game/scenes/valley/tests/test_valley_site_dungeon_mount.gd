@@ -356,9 +356,11 @@ func _region_on() -> void:
 		for pid: String in spots:
 			var pw := sd._stand_world(lslot, (spots[pid] as Dictionary).pos as Vector3i)
 			offered += int(String(sd.nearest_use(lslot, pw).get("kind", "")) == "point")
-			quiet += int(String(sd.nearest_use(lslot, pw, true).get("kind", "")) in ["", "b", "link"])
+			var got := sd.nearest_use(lslot, pw, true)
+			quiet += int(String(got.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(got.id), spots.get(String(got.id), {})))
 		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
-			"SM12 in a fight the level offers no thing to use (%d places, %d offer one in peace), the stair it does" % [quiet, offered])
+			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
+		await _door_in_a_fight(sd)
 		var tc := Time.get_ticks_usec()
 		var took := lv.site_dungeon_interact()
 		var call_ms := (Time.get_ticks_usec() - tc) / 1000.0
@@ -568,3 +570,38 @@ func _through_door(lv: Node) -> void:
 	var t0 := Time.get_ticks_msec()
 	while SiteDescent.is_waiting(lv) and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
+
+
+## A shut door with a foe two metres behind him: it says what it says in peace, and the key works it.
+func _door_in_a_fight(sd: ValleySiteDungeons) -> void:
+	var a := lv.player_actor
+	var stood := a.global_position
+	var was_in := lv._in_dungeon
+	var foe := {"id": "test_wolf", "valid": true, "aggro": true, "hostile": true, "height": 1.0, "radius": 0.4}
+	var on := [false]
+	lv.player_ctrl.lock.providers.append(func(_slot: int) -> Array: return [foe] if on[0] else [])
+	var tried := 0
+	for s: Variant in sd.slots.keys():
+		var built: Dictionary = sd.state(int(s)).get("built", {})
+		for id: String in built.get("mission_points", {}):
+			if tried > 0 or not id.begins_with("lock:") or String((built.mission_points[id] as Dictionary).get("lock_kind", "")) != "key":
+				continue
+			lv.world.teleport_player(a, sd._stand_world(int(s), (built.mission_points[id] as Dictionary).pos as Vector3i))
+			lv._in_dungeon = true
+			on[0] = false
+			await _frames(3)
+			if lv.site_dungeon_slot_here() != int(s) or String(sd.nearest_use(int(s), a.global_position).get("id", "")) != id:
+				continue
+			tried += 1
+			var peace := lv.interact_prompt()
+			foe["feet"] = a.global_position + Vector3(0.0, 0.0, 2.0)
+			foe["point"] = (foe["feet"] as Vector3) + Vector3.UP * 0.6
+			on[0] = true
+			await _frames(3)
+			_ok(ValleyKeyGate.fight_on(lv) == &"foes" and peace != "" and lv.interact_prompt() == peace and lv.site_dungeon_interact(),
+				"SM12 a shut door with a foe two metres behind him: \"%s\", as in peace, and the key works it" % lv.interact_prompt())
+	on[0] = false
+	_ok(tried == 1, "SM12 there was a shut door to stand at")
+	lv._in_dungeon = was_in
+	lv.world.teleport_player(a, stood)
+	await _frames(3)

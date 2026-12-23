@@ -747,9 +747,11 @@ func nearest_use(slot: int, w: Vector3, in_fight := false) -> Dictionary:
 	var best := {}
 	var bd := INF
 	var mps: Dictionary = built.get("mission_points", {})
-	var ids := mps.keys() if not in_fight else []      # (in a fight: the boss's own points and the ways out, nothing else)
+	var ids := mps.keys()
 	ids.sort()
 	for id: Variant in ids:
+		if in_fight and not ValleyKeyGate.fight_keeps_point(String(id), mps[id]):
+			continue                                 # in a fight: doors, gates, the boss's own points and the ways out
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
 			continue
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)

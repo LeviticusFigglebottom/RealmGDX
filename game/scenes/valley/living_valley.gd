@@ -3327,7 +3327,10 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
 func interact_target() -> Dictionary:
-	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, interact_candidates(), player_actor.global_position, interact_forward())
+	var cands := interact_candidates()
+	if ValleyKeyGate.fight_on(self) != &"":      # in a fight only what belongs to it is there to be picked (ValleyKeyGate)
+		cands = cands.filter(func(t: Dictionary) -> bool: return ValleyKeyGate.fight_keeps(self, t))
+	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, cands, player_actor.global_position, interact_forward())
 	return last_interact_target
 
 
@@ -3354,7 +3357,7 @@ func key_use() -> Dictionary:
 		return {}
 	var t := interact_target()
 	var w := pick_words(t)
-	if w != "" and ValleyKeyGate.fight_keeps(self, t):      # in a fight nothing is offered but a way out of it
+	if w != "":
 		return {"words": w, "pick": t}
 	var pos := player_actor.global_position
 	var act := legacy_key_action(pos)

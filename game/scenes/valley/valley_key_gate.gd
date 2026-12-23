@@ -21,12 +21,14 @@ static var planted_off := false
 # ------------------------------------------------------------------ in a fight
 ## One rule for every fight (lead: "Talk to Ser Aldric" stood on the screen all through the bout with him, a dart plate and a
 ## brazier all through the Warden's): while it runs the world offers nothing to use, in no words, and the key uses nothing;
-## the moment it is over everything is offered again. What belongs to the fight stays: a boss's other answers, what he
-## dropped, a stair or a mouth to get away by, and outside a bout his horse and his boat.
+## the moment it is over everything is offered again. What belongs to the fight stays: a boss's other answers, what lies at
+## his feet, and outside a bout every door, gate, gate's lever, stair and mouth (a door must never look locked because a wolf
+## is near), his horse and his boat.
 const FIGHT_M := 6.0                      # a foe awake to him this near (a boss: BOSS_M) is a fight
 const BOSS_M := 16.0
 const FIGHT_KEEPS: Array[String] = ["horses", "boats"]
 const FIGHT_WAYS: Array[String] = ["flagon_door", "dungeon_mouth"]
+const FIGHT_FEET := "gear_heap"
 const FIGHT_META := &"z_key_gate_fight"
 ## Tests only (test_fight_prompts, the planted fault): the world offers its things in a fight as well, as it did.
 static var planted_fight_talks := false
@@ -66,10 +68,17 @@ static func _fight_now(host: Object) -> StringName:
 	return out
 
 
-## May the pick `t` be used in the fight he is in?
+## May `t` (an InteractPick candidate) be used in the fight he is in?
 static func fight_keeps(host: Object, t: Dictionary) -> bool:
 	var f := fight_on(host)
-	return f == &"" or (f != &"bout" and String(t.get("kind", "")) in FIGHT_WAYS)
+	var kind := String(t.get("kind", ""))
+	return f == &"" or kind == FIGHT_FEET or (f != &"bout" and kind in FIGHT_WAYS)
+
+
+## Below ground: may mission point `id` ({kind, ..}) be used in a fight? Doors and their locks, and what works a gate.
+static func fight_keeps_point(id: String, mp: Dictionary) -> bool:
+	var what := id.get_slice(":", 0)
+	return what in ["lock", "oneway"] or what == "key" and String(mp.get("kind", "key")) != "key"
 
 
 ## The valley's pick this frame ({} when nothing), cached on the host for the frame.

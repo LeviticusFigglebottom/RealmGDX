@@ -136,6 +136,20 @@ func _bouts() -> void:
 			await process_frame
 			await process_frame
 			by["%s %d m" % ["boss" if boss else "foe", int(at)]] = [String(ValleyKeyGate.fight_on(lv)), lv.interact_prompt() == ""]
+	# the Flagon's door, with the same foe two metres behind him
+	var stood := a.global_position
+	var fd := FlagonDoor.of(lv).entry()
+	a.global_position = fd["outside"]
+	foe["boss"] = false
+	foe["feet"] = a.global_position + (fd.get("out_dir", Vector3.FORWARD) as Vector3) * 2.0
+	foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+	await _phys(3)
+	await process_frame
+	var pick: Dictionary = lv.key_use().get("pick", {})
+	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"foes" and String(pick.get("kind", "")) == "flagon_door" and lv.interact_prompt() != "", "with a foe two metres behind him the Flagon's door is no less a door (%s)" % lv.interact_prompt())
+	_ok("BT4", ValleyKeyGate.fight_keeps(lv, {"kind": "gear_heap"}) and not ValleyKeyGate.fight_keeps(lv, {"kind": "talk"}), "a weapon at his feet may be taken up, a neighbour is left alone")
+	a.global_position = stood
+	await _phys(3)
 	here.on = false
 	await process_frame
 	await process_frame
