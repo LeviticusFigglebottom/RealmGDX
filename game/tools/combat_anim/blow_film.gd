@@ -57,7 +57,17 @@ func _main() -> void:
 	var vfx: CombatFeedbackVfx = lv.combat_feedback_vfx
 	for heavy: bool in [false, true]:
 		var part := "heavy" if heavy else "light"
-		var at := Vector3(c.x + (1.5 if heavy else -1.5), 0.0, c.z)
+		# The place in the yard farthest from its straw men, or the blade finds one of them.
+		var at := c
+		var room := 0.0
+		for k in 48:
+			var p := c + Vector3(cos(TAU * k / 16.0), 0.0, sin(TAU * k / 16.0)) * (1.5 + 1.5 * float(k / 16))
+			var d := INF
+			for row: Dictionary in lv.combat_encounters.get_lock_on_candidates(lv.local_slot, false):
+				d = minf(d, Vector2((row["point"] as Vector3).x - p.x, (row["point"] as Vector3).z - p.z).length())
+			if d > room:
+				room = d
+				at = p
 		at.y = float(lv.world.ground_y_at(at.x, at.z))
 		var man: Dictionary = lv.combat_encounters.spawn_battle_fighter({"id": "film_" + part, "display_name": "", "kind": "bandit", "faction": "wild_highwaymen", "role": &"bandit",
 			"gear_kit": &"outlaw", "archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_dr": 0.1, "impact_material": "flesh", "hp": 200.0, "poise": 30.0,
@@ -72,6 +82,7 @@ func _main() -> void:
 		a.command(&"attack_press", {"dir": &"right"})
 		var n := 0
 		for i in 150:
+			man["blocking"] = false
 			await process_frame
 			if i == (48 if heavy else 2):
 				a.command(&"attack_release", {})
@@ -79,7 +90,9 @@ func _main() -> void:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_jpg("%s/%s_%02d.jpg" % [_out, part, n], 0.92)
 				n += 1
-		print("BLOW_FILM %s %s: %d pictures, health %.0f to %.0f, he stands at %s, the hero at %s" % [_arm, part, n, hp, float(man.hp), man.pos, a.global_position])
+		print("BLOW_FILM %s %s: %d pictures, health %.0f to %.0f, he stands at %s, the hero at %s; struck %s, %.1f, %s; %.1f m from the next body" % [_arm, part, n, hp, float(man.hp), man.pos, a.global_position,
+			lv.last_combat_hit.get("target_id", ""), float(lv.last_combat_hit.get("damage", 0.0)), lv.last_combat_hit.get("impact_material", ""), room])
+		man["hp"] = 0.0
 	if _barrow:
 		await _bier(lv)
 	quit()
