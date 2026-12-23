@@ -2537,6 +2537,9 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if absf(off) > _FLANK_MAX_RAD:
 						apart = -signf(off) * 0.5
 				if _steps_from(f, hero, dist):
+					if not bool(f.get("said_twice", false)):
+						f["said_twice"] = true
+						duelist_said.emit("\"Not twice.\"", false)
 					f["blocking"] = false
 					f["cooldown_t"] = 0.0
 					pos -= dir_p * speed * float(_answer_of(f).get("step_back_mult", 1.0)) * dt
@@ -3275,6 +3278,7 @@ func start_sparring_duel() -> Dictionary:
 	duelist["steady_until"] = -1.0
 	duelist["beaten_n"] = 0
 	duelist["read_n"] = 0
+	duelist["said_twice"] = false
 	duelist["spar_t"] = 0.0
 	duelist["spar_far_t"] = 0.0
 	duelist["state"] = "chase"
