@@ -62,8 +62,8 @@ there on foot; planted: a breath without heat).
   the first tread and cuts each riser in two. It works on the volume after it is built or read, so the shipped copy of the
   Vault is the same file.
 
-Proof: `test_vault_crypt_walk` (by keys, from where the Vault sets him down: 37 m to the crypt, the wight's third breath shuts the
-eel in ice after 23 s, out again; 39 of 100 health left, no jump; `-- plant=crack` is red); `test_vault_cold` (both answers, both turnings, the thaw, ice as an insulator; planted: a breath without cold, a charge
+Proof: `test_vault_crypt_walk` (by keys, from where the Vault sets him down: 37 m to the crypt, the wight's first or third breath shuts the
+eel in ice after 7 and 23 s in two runs, out again with 85 and 39 of 100 health, no jump; `-- plant=crack` is red); `test_vault_cold` (both answers, both turnings, the thaw, ice as an insulator; planted: a breath without cold, a charge
 on dry stone).
 
 **To photograph** (vault, any seed): the crypt from the stair's foot; the aisle as the eel gathers (1 s in); the ice a second after
