@@ -78,4 +78,6 @@ SUMMARY: 65/65 PASS, 0 FAIL, 253.4 s
 
 **test_site_dungeon_plan: 134 of 134.**
 
+test_site_presets: 65 of 65.
+
 
