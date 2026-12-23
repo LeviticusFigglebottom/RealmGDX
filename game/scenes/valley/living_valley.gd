@@ -3380,7 +3380,7 @@ func pick_words(t: Dictionary) -> String:
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
 		"poi_hook":
-			return String({"loot": "[E] Open the chest", "person": "[E] Talk"}.get(String(t.get("hook", "")), "[E] Look closer"))
+			return String({"loot": "[@interact] Open the chest", "person": "[@interact] Talk"}.get(String(t.get("hook", "")), "[@interact] Look closer"))
 	return ""
 
 
@@ -3587,7 +3587,7 @@ func legacy_key_action(pos: Vector3) -> StringName:
 ## The words for the key below ground: what lies or stands in reach, else the way out.
 func dungeon_prompt() -> String:
 	var words := interact_prompt()
-	return words if words != "" else "[E] Leave %s" % dungeon_place_name()
+	return words if words != "" else "[@interact] Leave %s" % dungeon_place_name()
 
 
 func quick_save_path() -> String:
