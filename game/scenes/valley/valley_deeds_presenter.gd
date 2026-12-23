@@ -476,19 +476,12 @@ func _on_choice(id: String) -> void:
 				if law != null:
 					_toast(String(law.offer_to_stall(player_slot, dl.store.first_name(int(_card_ctx.get("keeper", 0)))).get("line", "")))
 		"arrest":
-			var r: Dictionary = dl.arrest_choice(player_slot, id.trim_prefix("arrest:"))
 			close_card()
-			var law: ValleyLaw = ValleyLaw.of(s)
-			if law != null and bool(r.get("ok", false)):
-				law.on_arrest(player_slot, r)        # cloud X B2: a fine answers the bounty; going quietly is a cell and time
+			var r := arrest_act(id.trim_prefix("arrest:"))
 			if bool(r.get("ok", false)) and not (r.lines as Array).is_empty():
 				_toast(String(r.lines[0]))
-			if law != null and bool(r.get("ok", false)) and String(r.get("outcome", "")) == "combat":
-				# Resisting costs (AUDIT_1 item 9): a charge of its own and a higher bounty, the guard's blow, and he
-				# keeps after you (the card comes back once you have had RESIST_GRACE_S to run).
-				var rs := law.resist(player_slot, int((r.get("guard", {}) as Dictionary).get("guard", 0)), pos, observers())
-				_toast(String(rs.get("line", "")))
-				_resist_grace = RESIST_GRACE_S
+			if String(r.get("resisted", "")) != "":
+				_toast(String(r["resisted"]))
 			if bool(r.get("paid", false)):
 				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
 
@@ -497,6 +490,23 @@ func _on_choice(id: String) -> void:
 func grain_offer() -> String:
 	var s := _session()
 	return ThemeData.word("stall.buy_offer", "%s at today's price. Your purse holds %d.") % [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))]
+
+
+## The answer to an arrest and all that follows from it, whether he gave it on the card or in the talk (ValleyTalk): a fine
+## answers the bounty, going quietly is a cell and time, resisting a charge of its own.
+func arrest_act(choice: String) -> Dictionary:
+	var r: Dictionary = _deeds().arrest_choice(player_slot, choice)
+	var law: ValleyLaw = ValleyLaw.of(_session())
+	if law == null or not bool(r.get("ok", false)):
+		return r
+	law.on_arrest(player_slot, r)
+	if String(r.get("outcome", "")) == "combat":
+		# Resisting costs (AUDIT_1 item 9): a charge of its own and a higher bounty, the guard's blow, and he
+		# keeps after you (the card comes back once you have had RESIST_GRACE_S to run).
+		var rs := law.resist(player_slot, int((r.get("guard", {}) as Dictionary).get("guard", 0)), _player_pos(), observers())
+		r["resisted"] = String(rs.get("line", ""))
+		_resist_grace = RESIST_GRACE_S
+	return r
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
