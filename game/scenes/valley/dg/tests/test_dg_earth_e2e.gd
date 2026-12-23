@@ -396,7 +396,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("GOODS", "earth is carried as clods", h.spoil > 0, "%d clods" % h.spoil)
 
 	# Into the hole on his own feet.
-	var dp := (Vector2(o) + Vector2(2.0, 2.0)) * 0.25
+	var dp := (Vector2(o) + Vector2(2.5, 2.5)) * 0.25      # a cell's middle, not the line between four
 	await _stand(lv, dp.x, dp.y + 1.6)
 	var y_was := lv.player_actor.global_position.y
 	await _look(lv, Vector3(dp.x, y_was + 1.4, dp.y))
