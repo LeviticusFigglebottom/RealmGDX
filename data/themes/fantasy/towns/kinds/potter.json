@@ -118,7 +118,7 @@
  ],
  "acts": [
   {
-   "id": "throw_pot",
+   "id": "throw_pot", "minutes": 30,
    "label": "Throw a pot on the wheel (2 copper for the clay)",
    "hint": "It rises under your hands like something waking up. Then it notices you.",
    "cost": 2,
@@ -147,7 +147,7 @@
    }
   },
   {
-   "id": "open_kiln",
+   "id": "open_kiln", "minutes": 30,
    "label": "Bet on the kiln's opening (4 copper)",
    "hint": "Forty pots went in. How many will come out whole? Nearest guess takes the bowl.",
    "cost": 4,
@@ -165,7 +165,7 @@
    }
   },
   {
-   "id": "tread_clay",
+   "id": "tread_clay", "minutes": 60,
    "label": "Tread the clay",
    "hint": "Feet, cold clay, and an hour of going nowhere.",
    "once_per_day": true,

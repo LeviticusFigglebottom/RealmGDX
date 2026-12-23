@@ -40,7 +40,7 @@
  "till": [140, 300, 600, 1100],
  "acts": [
   {
-   "id": "strike_for_smith",
+   "id": "strike_for_smith", "minutes": 60,
    "label": "Swing the sledge as striker for an hour",
    "hint": "The smith taps where, you strike. Miss the beat and the work is spoiled; keep it and earn a coin and the smith's respect.",
    "once_per_day": true,
@@ -62,7 +62,7 @@
     "lose_text": "The shoe thuds into the mud a hand short. \"Again?\""}
   },
   {
-   "id": "temper_test",
+   "id": "temper_test", "minutes": 30,
    "label": "Bring your blade for the smith's test of temper",
    "hint": "Ten copper: the smith flexes, rings and files your steel and tells you the truth. If it's good, it's honed for nothing; if it's bad, at least you know.",
    "cost": 10,
@@ -94,7 +94,7 @@
   "text": "The smith takes the best blade off the rack and hands it over hilt first, slowly."
  },
  "friend": {
-  "id": "forge_time",
+  "id": "forge_time", "minutes": 60,
   "label": "Ask to use the forge after hours",
   "hint": "A friend of the smith may work the fire when the shop is shut. Bring your own iron; leave the edge sharper.",
   "min_friend": 50,

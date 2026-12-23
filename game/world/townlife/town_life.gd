@@ -58,6 +58,15 @@ func towns(lv: Node) -> Array:
 	return _towns
 
 
+## What stands under an act's button: why it is shut now, else its own line and how long it takes.
+static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
+	if why == "bed":
+		return no_bed_now
+	if why == "night":
+		return TownModel.fill(TownCatalog.word("from_dusk"), {"from": "%02d:00" % int(a["from_hour"])})
+	return (String(a.get("hint", "")) + " " + TownModel.takes_words(a)).strip_edges()
+
+
 ## Forget the planned towns, so the next ask plans them again (a part founded a business).
 func replan() -> void:
 	_towns.clear()
@@ -342,17 +351,15 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st):
-		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv)}
+		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv)}
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
 			var label := String(a.get("label", ""))
 			if bool(a.get("local", false)):
 				label = TownIdentity.only_label(label)
-			if cost > 0:
-				label += " (%d %s)" % [cost, String(TownCatalog.top().get("money_word", ""))]
-			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]),
-				"hint": String(ctx["no_bed"]) if String(e["why"]) == "bed" else String(a.get("hint", ""))})
+			label = TownModel.priced(label, cost)
+			choices.append({"id": "act:" + String(a["id"]), "text": label, "enabled": bool(e["enabled"]), "hint": _act_hint(a, String(e["why"]), String(ctx["no_bed"]))})
 	if int(st.get("debt", 0)) > 0 and not banned(st):
 		var dv := v.duplicate()
 		dv["debt"] = int(st["debt"])
@@ -594,7 +601,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if e.is_empty() or banned(st):
 		return {"ok": false, "text": ""}
 	var open := is_open_now(lv, b)
-	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv)}
+	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv)}
 	var listed := TownModel.acts_for(b, ctx)
 	var ok := false
 	for x: Dictionary in listed:
@@ -614,10 +621,13 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 		res = TownModel.resolve(b, act, {"seed": _seed(s), "slot": slot, "serial": int(st.get("serial", 0)), "friend": int(st.get("friend", 0)), "busy": busy})
 	st["serial"] = int(st.get("serial", 0)) + 1
 	var went := bool(res.get("ok", true))
-	if went and bool(act.get("once_per_day", false)):
+	var first_today := int((st["done"] as Dictionary).get(aid, -1)) != today(lv)
+	if went:
 		(st["done"] as Dictionary)[aid] = today(lv)
-	if went and role == "acts" and String(act.get("handler", "")) == "":   # a part's page opening is not custom
+	if went and first_today and role == "acts" and String(act.get("handler", "")) == "":   # a part's page opening is not custom; nor is the tenth throw
 		_friend(st, int((TownCatalog.top().get("friend", {}) as Dictionary).get("per_act", 2)))
+	if went:         # the work's hours first: what it leaves (a buff's hours, the morning's words) begins when it is done
+		_pass_time(lv, TownModel.minutes_of(act, _minute(lv)))
 	var applied := apply_effects(lv, b, st, res.get("effects", []) as Array)
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
 	var text := String(res.get("text", ""))
@@ -627,6 +637,18 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
+
+
+static func _minute(lv: Node) -> int:
+	return posmod(ValleyOrientation.visible_minute(lv), 1440)
+
+
+## An act's minutes on the valley's one clock (ValleyOrientation.pass_minutes). MULTIPLAYER Rule 8: only a single player
+## moves the shared clock (ValleySkillsLife keeps the same rule).
+func _pass_time(lv: Node, minutes: int) -> void:
+	var sf: Object = (lv.get(&"session") as Object).get(&"surfaces")
+	if minutes > 0 and (sf == null or int((sf.get(&"slots") as Object).call(&"count")) <= 1):
+		ValleyOrientation.pass_minutes(lv, minutes)
 
 
 static func _gives_credit(act: Dictionary) -> bool:

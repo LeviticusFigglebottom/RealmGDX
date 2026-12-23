@@ -45,7 +45,7 @@
  "till": [150, 320, 650, 1200],
  "acts": [
   {
-   "id": "hearth_tales",
+   "id": "hearth_tales", "minutes": 30,
    "label": "Trade road tales at the hearth",
    "hint": "Tell your best story to the room. A good one buys you a round; a bad one, laughter.",
    "once_per_day": true,
@@ -68,7 +68,7 @@
     "lose_text": "Knock. Knock. Knock. At dawn there is nothing at the door, and frost on the inside of the glass."}
   },
   {
-   "id": "wash_pots",
+   "id": "wash_pots", "minutes": 60,
    "label": "Work the kitchen for your supper",
    "hint": "An hour at the pots and the spit. Supper and a few coppers, and the cook remembers you.",
    "once_per_day": true,

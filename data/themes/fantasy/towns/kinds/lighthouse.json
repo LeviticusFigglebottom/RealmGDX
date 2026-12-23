@@ -114,7 +114,7 @@
  ],
  "acts": [
   {
-   "id": "trim_lamp",
+   "id": "trim_lamp", "from_hour": 18, "until_hour": 6,
    "label": "Keep the lamp till dawn",
    "hint": "Trim, wind, pour. If it goes out, somebody you will never meet does too.",
    "once_per_day": true,
@@ -157,7 +157,7 @@
    "hint": "The keeper is seventy. The keeper has done this twice a day for fifty years.",
    "cost": 2,
    "chance": {
-    "p": 0.3,
+    "p": 0.23,
     "win": [
      {
       "coin": 8
@@ -176,7 +176,7 @@
    }
   },
   {
-   "id": "name_sails",
+   "id": "name_sails", "minutes": 20,
    "label": "Name the sails on the horizon",
    "hint": "Cut of the jib, colour of the cloth. The keeper keeps score in chalk on the wall.",
    "once_per_day": true,
@@ -239,7 +239,7 @@
   "once_per_day": true
  },
  "friend": {
-  "id": "top_of_light",
+  "id": "top_of_light", "minutes": 60,
   "label": "Sit up in the gallery at sunset",
   "hint": "There are two chairs. There have always been two.",
   "effects": [

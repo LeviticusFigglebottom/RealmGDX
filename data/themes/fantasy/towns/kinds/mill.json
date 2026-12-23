@@ -155,7 +155,7 @@
    }
   },
   {
-   "id": "dress_stone",
+   "id": "dress_stone", "minutes": 60,
    "label": "Dress the millstone with pick and chisel",
    "hint": "The furrows have worn smooth. An hour on your knees in the dust, one tap at a time.",
    "once_per_day": true,
@@ -189,7 +189,7 @@
    }
   },
   {
-   "id": "sack_race",
+   "id": "sack_race", "minutes": 10,
    "label": "Run the sack up the ladder against the mill hand",
    "hint": "Two storeys, one sack, no hands to spare.",
    "once_per_day": true,

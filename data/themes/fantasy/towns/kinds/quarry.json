@@ -134,7 +134,7 @@
  ],
  "acts": [
   {
-   "id": "ring_the_wedge",
+   "id": "ring_the_wedge", "minutes": 90,
    "label": "Swing on the wedge line",
    "hint": "Five wedges, five hammers, one beat. The whole bench comes away at once or not at all.",
    "once_per_day": true,
@@ -170,7 +170,7 @@
    "hint": "Eight blocks and a little hammer. One of them is lying.",
    "cost": 3,
    "chance": {
-    "p": 0.35,
+    "p": 0.27,
     "win": [
      {
       "coin": 10
@@ -185,7 +185,7 @@
    }
   },
   {
-   "id": "lift_stone",
+   "id": "lift_stone", "minutes": 10,
    "label": "Lift the haulers' stone",
    "hint": "It has a name, and a line worn in the grass where it always comes down.",
    "once_per_day": true,
@@ -270,7 +270,7 @@
   "once_per_day": true
  },
  "friend": {
-  "id": "old_gallery",
+  "id": "old_gallery", "minutes": 45,
   "label": "Ask to see the old gallery",
   "hint": "Where the master's grandfather stopped digging, and why.",
   "effects": [

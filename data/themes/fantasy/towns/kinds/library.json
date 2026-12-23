@@ -41,7 +41,7 @@
  "till": [60, 160, 380, 750],
  "acts": [
   {
-   "id": "study_history",
+   "id": "study_history", "minutes": 120,
    "label": "Study the old chronicles (3 copper)",
    "hint": "Kings, wars and who betrayed whom. The town respects someone who knows its past.",
    "cost": 3,
@@ -50,7 +50,7 @@
    "text": "Three hours with a chronicle as heavy as a door. You learn which of the old houses has a grudge older than the town."
   },
   {
-   "id": "stacks",
+   "id": "stacks", "minutes": 120,
    "label": "Hunt the stacks for a lost book",
    "hint": "The catalogue lists a bestiary nobody has seen in twenty years. Find it and the librarian will owe you; get lost and you'll miss supper.",
    "once_per_day": true,
@@ -61,7 +61,7 @@
     "lose_text": "Dust, mouse droppings, sixty volumes of tithe accounts. The bell rings and you have found nothing."}
   },
   {
-   "id": "copy_work",
+   "id": "copy_work", "minutes": 120,
    "label": "Copy manuscripts for pay",
    "hint": "Two hours at the copying desk. Neat hands earn coin; the librarian checks every line.",
    "once_per_day": true,
@@ -72,7 +72,7 @@
     "lose_text": "A blot on the ninth page. The librarian pays you for eight and sighs as if you had burned the place."}
   },
   {
-   "id": "debate",
+   "id": "debate", "minutes": 30,
    "label": "Debate the librarian",
    "hint": "Pick a question, any question. The librarian loves an argument and hates losing one.",
    "once_per_day": true,
@@ -83,7 +83,7 @@
     "lose_text": "Seven citations, two of them in languages you don't read. You concede, and the librarian is gracious about it."}
   },
   {
-   "id": "print_run",
+   "id": "print_run", "minutes": 180,
    "label": "Pay for a printing run of broadsides",
    "hint": "The press in the back room: set the type once, pull two hundred sheets and sell them about the town. Paper is cheap; the setting is not, so a run pays only if it sells.",
    "cost": 20,
@@ -95,7 +95,7 @@
     "lose_text": "A wet week. Half the run curls in the damp and the rest go to wrap fish. You sell a few, and keep one to remember it by."}
   },
   {
-   "id": "bind_manuscript",
+   "id": "bind_manuscript", "minutes": 360,
    "label": "Bind an illuminated copy of your own",
    "hint": "One copy, by hand, with gold leaf on the capitals. Slow and dear beside the press, but a book read from a fair hand stays with you longer.",
    "cost": 24,
@@ -107,7 +107,7 @@
     "lose_text": "A breath at the wrong moment and the gold leaf lifts and folds. The capital looks like a squashed wasp. You keep the folio; nobody else would."}
   },
   {
-   "id": "underground_press",
+   "id": "underground_press", "minutes": 180,
    "label": "Print a forbidden pamphlet in the cellar",
    "hint": "The title is on the lord's list of banned books. Printed in secret it sells for three times the price, if the watch does not hear the press.",
    "cost": 10,
@@ -140,7 +140,7 @@
   "text": "\"In the year of... and the lord, being wise and of great valour...\" The scribes are very good at this."
  },
  "friend": {
-  "id": "locked_shelf",
+  "id": "locked_shelf", "minutes": 120,
   "label": "Ask to see the locked shelf",
   "hint": "For friends of the library: the books that are not in the catalogue.",
   "min_friend": 50,

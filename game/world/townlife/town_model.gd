@@ -557,8 +557,53 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			why = "short"
 		elif String(ctx.get("no_bed", "")) != "" and sleeps(a):
 			why = "bed"
+		elif ctx.has("minute") and not in_its_hours(a, int(ctx["minute"])):
+			why = "night"
 		out.append({"act": a, "role": role, "enabled": why == "", "why": why})
 	return out
+
+
+# ---- how long an act takes (town_life.json act_minutes_doc)
+
+## Whether an act with hours of its own (`from_hour` to `until_hour`, over midnight) can be begun at `minute` of the day.
+static func in_its_hours(act: Dictionary, minute: int) -> bool:
+	if not act.has("from_hour"):
+		return true
+	var span := posmod(int(act["until_hour"]) * 60 - int(act["from_hour"]) * 60, 1440)
+	return posmod(minute - int(act["from_hour"]) * 60, 1440) < span
+
+
+## The minutes an act begun at `minute` of the day takes. 0: a night's sleep and a part's page have their own time.
+static func minutes_of(act: Dictionary, minute: int) -> int:
+	if sleeps(act) or (String(act.get("handler", "")) != "" and not act.has("minutes")):
+		return 0
+	if act.has("until_hour"):
+		return posmod(int(act["until_hour"]) * 60 - minute, 1440)
+	return maxi(0, int(act.get("minutes", TownCatalog.top().get("act_minutes", 0))))
+
+
+## An act's button with its price, once: many labels say it themselves ("(3 copper a throw)", "(stake 10, pays 20)").
+static func priced(label: String, cost: int) -> String:
+	var said := label.get_slice("(", 1) if label.contains("(") else ""
+	if cost <= 0 or (said != "" and Array(said.replace(",", " ").replace(")", " ").split(" ")).has(str(cost))):
+		return label
+	return "%s (%d %s)" % [label, cost, String(TownCatalog.top().get("money_word", ""))]
+
+
+## That length in the town's words ("Takes an hour."); "" for what is soon done.
+static func takes_words(act: Dictionary) -> String:
+	if sleeps(act):
+		return ""
+	if act.has("until_hour"):
+		return fill(TownCatalog.word("takes_until"), {"until": "%02d:00" % int(act["until_hour"])})
+	var m := int(act.get("minutes", 0))
+	if m < 30:
+		return ""
+	if m == 60:
+		return TownCatalog.word("takes_hour")
+	if m > 60 and m % 60 == 0:
+		return fill(TownCatalog.word("takes_hours"), {"n": m / 60})
+	return fill(TownCatalog.word("takes_minutes"), {"n": m})
 
 
 static func _any_in(want: Array, have: Array) -> bool:

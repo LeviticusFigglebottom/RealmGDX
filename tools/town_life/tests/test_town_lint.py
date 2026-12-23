@@ -47,6 +47,25 @@ def test_c03_stock():
     assert "C03" in codes(planted(lambda k: k["stock"][0].update(price=0)))
 
 
+def test_c14_time():
+    job = {"id": "x_job", "label": "Carry sacks", "hint": "An hour's carrying.", "effects": [{"coin": 3}], "once_per_day": True}
+    assert "C14" in codes(planted(lambda k: k["acts"].append(dict(job))))
+    assert "C14" not in codes(planted(lambda k: k["acts"].append(dict(job, minutes=60))))
+    assert "C14" not in codes(planted(lambda k: k["acts"].append(dict(job, from_hour=18, until_hour=6))))
+    assert "C14" in codes(planted(lambda k: k["acts"].append(dict(job, from_hour=18))))
+    assert "C14" in codes(planted(lambda k: k["acts"].append(dict(job, minutes=2000))))
+
+
+def test_c15_no_money_for_ever():
+    game = {"id": "x_toss", "label": "Toss", "cost": 3, "chance": {"p": 0.5, "win": [{"coin": 8}], "lose": []}}
+    assert "C15" in codes(planted(lambda k: k["acts"].append(dict(game))))
+    assert "C15" not in codes(planted(lambda k: k["acts"].append(dict(game, once_per_day=True))))
+    fair = dict(game, chance={"p": 0.35, "win": [{"coin": 8}], "lose": []})
+    assert "C15" not in codes(planted(lambda k: k["acts"].append(fair)))
+    sly = dict(game, chance={"p": 0.35, "friend_bp": 20, "win": [{"coin": 8}], "lose": []})     # a friend's odds: 0.55
+    assert "C15" in codes(planted(lambda k: k["acts"].append(sly)))
+
+
 def test_c04_effect():
     assert "C04" in codes(planted(lambda k: k["acts"][0].setdefault("effects", []).append({"teleport": 1})))
     assert "C04" in codes(planted(lambda k: k["stock"][0]["use"].update(fly=True)))

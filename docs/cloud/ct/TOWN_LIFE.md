@@ -86,6 +86,12 @@ own). Effects are one-key objects:
 | `rumour` | true | the rumours provider tells one |
 | `toast` | text | a line on the HUD |
 
+**How long an act takes** (QA AUDIT_4: "an hour's carrying" took none). `minutes` (0..720): the valley's one clock moves by that when it is done
+(`ValleyOrientation.pass_minutes`), and from half an hour on the button says it. A night's work names `from_hour` and `until_hour` instead: on offer
+between them, and it lasts until the second. Named by neither: `act_minutes` in town_life.json (10). An act that is a night's sleep has the sleep's
+hours; a part's page (`handler`) moves no time unless its act names `minutes`. The keeper likes an act once a day, however often it is done. Lint: C14, an
+act whose words name a length and whose data do not; C15, a game that can be played all day and pays on average.
+
 ## 4. Parts (handlers)
 
 A part registers `TownLife.add_handler(name, obj)`; `obj.handle(tl, lv, biz, act, ctx) -> {ok, text, effects}` runs

@@ -126,7 +126,7 @@
  ],
  "acts": [
   {
-   "id": "blow_bubble",
+   "id": "blow_bubble", "minutes": 20,
    "label": "Blow a bubble at the pipe's end (4 copper)",
    "hint": "Turn, breathe, turn. The master holds the pipe. Mostly.",
    "cost": 4,
@@ -155,7 +155,7 @@
    }
   },
   {
-   "id": "stoke_shift",
+   "id": "stoke_shift", "minutes": 120,
    "label": "Stoke through the hot hours",
    "hint": "Wood in, ash out, and do not let the furnace drop.",
    "once_per_day": true,
@@ -186,7 +186,7 @@
    }
   },
   {
-   "id": "break_drop",
+   "id": "break_drop", "minutes": 10,
    "label": "Strike the glass tear",
    "hint": "Hit the fat end with a hammer: nothing. Now nip the tail. They sell tickets.",
    "cost": 1,
@@ -252,7 +252,7 @@
   "once_per_day": true
  },
  "friend": {
-  "id": "master_piece",
+  "id": "master_piece", "minutes": 30,
   "label": "See what the master makes after hours",
   "hint": "Not for sale. Not even for show.",
   "effects": [

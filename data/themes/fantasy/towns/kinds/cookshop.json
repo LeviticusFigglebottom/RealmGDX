@@ -40,7 +40,7 @@
  "till": [60, 140, 280, 500],
  "acts": [
   {
-   "id": "pie_eating",
+   "id": "pie_eating", "minutes": 30,
    "label": "Enter the pie-eating contest (4 copper)",
    "hint": "Six pies, one bell. Finish before the bell and eat free for the day and win the pot; fail and you've paid for a bellyache.",
    "cost": 4,
@@ -63,7 +63,7 @@
     "lose_text": "Something in it had eyes. Your stomach files a complaint."}
   },
   {
-   "id": "turn_the_spit",
+   "id": "turn_the_spit", "minutes": 60,
    "label": "Turn the spit through the noon rush",
    "hint": "Hot, greasy work. A meal and a few coppers, and the cook saves you the crackling.",
    "once_per_day": true,
