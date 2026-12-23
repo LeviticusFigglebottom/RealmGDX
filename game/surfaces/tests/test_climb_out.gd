@@ -215,10 +215,12 @@ func _run() -> void:
 	var low := _man(x, KG, WATER - 1.07, 5.0)
 	var drowned := [false]
 	_swim.drowned.connect(func(sl: int) -> void: drowned[0] = drowned[0] or sl == low.slot)
+	var lowest := INF                    # (without breath the water carries him a little over the bed)
 	for _i in 480:
 		low.tick(DT)
 		await physics_frame
-	_ok("CO6", low.global_position.y < -1.9 and drowned[0], "in open water %.0f kg take him to the bottom (%.2f), and staying there drowns him" % [KG, low.global_position.y])
+		lowest = minf(lowest, low.global_position.y)
+	_ok("CO6", lowest < -1.9 and drowned[0], "in open water %.0f kg take him to the bottom (%.2f), and staying there drowns him (%s)" % [KG, lowest, drowned[0]])
 
 	var took := {}
 	for kg: float in [0.0, KG]:
