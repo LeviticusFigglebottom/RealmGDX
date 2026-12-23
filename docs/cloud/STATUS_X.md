@@ -4,15 +4,19 @@
 
 ## Now (third session)
 
-| Part | Branch | Commit | State |
-| --- | --- | --- | --- |
-| 1 sleep behind the card | `claude/cloud-x-life` | `db5379777` (contains `cloud-z-nextfix` `31d22bf7`) | WIP: `test_sleep_frame` 15/15 before that merge; neighbours and `test_defeat_frame` running on it |
-| QA audit 4, "Ketil knows your face" (the man just killed) | same | same | fixed, `test_valley_crime_chain` 30 checks green with a planted fault |
-| 2 `test_life_law`'s cause | `claude/cloud-x-life-law` | - | in work |
-| 3 the audit | `claude/cloud-x-life-gaps` | `b2c655c0d` | done: `docs/cloud/x/LIFE_GAPS.md` |
-| gap 1: a loyal companion is felt | `claude/cloud-x-life-bond` | `a33fce1a9` | its test 17/17; neighbours running |
-| gap 2: the family lives in the bought house | `claude/cloud-x-life-family` | `a97fbcba9` | its test 16/16, neighbours green; not yet on the newest batch |
-| gap 3: a loyal companion who falls leaves a house | `claude/cloud-x-life-heir` | - | started |
+**`claude/cloud-x-life`, WIP until its suites have run on it, contains `claude/one` `53349156`** and everything below. (The container restarted at 02:42 UTC; nothing pushed was lost.)
+
+| Part | Branch (all merged into `cloud-x-life`) | State before the merge with `claude/one` |
+| --- | --- | --- |
+| 1 sleep, waits, shifts, the cell behind the card | `claude/cloud-x-life` | `test_sleep_frame` 15/15; eleven neighbours green |
+| 2 `test_life_law`'s cause | `claude/cloud-x-life-law` `83d4e3420` | found and mended in the game: each person had one throw of the notice die per game hour, and the sight line ran to the thief's feet, behind the counter. 22/22 twice, `test_crime_seen` 9/9 |
+| 3 the audit | `claude/cloud-x-life-gaps` `b2c655c0d` | `docs/cloud/x/LIFE_GAPS.md` |
+| gap 1: a loyal companion is felt | `claude/cloud-x-life-bond` `72feb5baa` | 17/17 |
+| gap 2: the family lives in the bought house | `claude/cloud-x-life-family` `a97fbcba9` | 16/16. **T, CT:** page P's Lease and Transfer buttons are gone |
+| gap 3: a loyal companion who falls leaves a house | `claude/cloud-x-life-heir` `15d6449df` | rules 12/12; the journey test has not finished a run yet |
+| gap 6: the fence takes the mark off a ware | in `cloud-x-life` | `test_w_ledger_law` 14/14, now by his card |
+| QA audit 4, the dead man who "knows your face" | in `cloud-x-life` | `test_valley_crime_chain` 30 checks |
+| next (slice plan): standing felt in talk, asks and doors | `claude/cloud-x-rank` | started |
 
 **QA's 2 to 9 s waking frames:** yes, the autosave, but the sleep's own, not a held-back one. Headless it is written inside the wake's frame (3.1 and 3.7 s measured, 1.6 to 1.8 s of CPU). In a window a worker writes it, and the hitch was the reading of the session: 280 to 430 ms, on top of 160 to 220 ms for the hours. Now both go in small parts behind the card.
 
