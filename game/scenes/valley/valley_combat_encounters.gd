@@ -3178,6 +3178,9 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 	if float(s.get("net_t", 0.0)) > 0.0:
 		_net_tick(s, dt)
+		s["frame"] = "stand"
+		if is_instance_valid(s.get("node", null)):
+			(s["node"] as Node3D).rotation = Vector3(0.0, float(s["yaw"]), 0.0)
 		return
 	var pos: Vector3 = s["pos"] as Vector3
 	var player_pos: Vector3 = (near["pos"] as Vector3) if not near.is_empty() else pos + Vector3(0.0, 0.0, 4000.0)
