@@ -20,7 +20,7 @@ extends RefCounted
 const SCHEMA_VERSION := 1
 const SLOT_INTS := ["rent_until", "hens", "goats", "fed_day", "eggs", "milk", "caught", "dug", "hunted", "harvested"]
 const TOOLS := ["rod", "pick", "bow"]
-const STOCKS := ["fishing", "quarry", "hunt"]
+const STOCKS := ["fishing", "pond", "quarry", "hunt"]
 
 
 class Adapter extends RefCounted:
@@ -121,6 +121,8 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # only an old save's tools not yet in the ledger
 	out["sold"] = _int_map(rec.get("sold", {}))
+	if int(rec.get("best_g", 0)) > 0:
+		out["best_g"] = int(rec["best_g"])     # the biggest fish, in grams
 	ValleyOrders.put(out, rec)
 	ValleyHands.put(out, rec)
 	return out
@@ -137,6 +139,7 @@ static func read_slot(d: Dictionary) -> Dictionary:
 	if not tools.is_empty():
 		out["tools"] = tools    # an old save's tools: ValleyLand._migrate_old_tools makes them things in the pack
 	out["sold"] = _int_map(d.get("sold", {}))
+	out["best_g"] = int(d.get("best_g", 0))
 	ValleyOrders.take(out, d)
 	ValleyHands.take(out, d)
 	return out
@@ -168,8 +171,8 @@ static func _put_towns(out: Dictionary, sh: Dictionary) -> void:
 
 static func read_shared(d: Dictionary) -> Dictionary:
 	var stock := {}
-	for k: String in STOCKS:
-		stock[k] = int((d.get("stock", {}) as Dictionary).get(k, 0))
+	for k: String in STOCKS:                  # a water the save does not know yet is full
+		stock[k] = int((d.get("stock", {}) as Dictionary).get(k, ValleyLand.cfg(k).get("stock_max", 0)))
 	var out := {"day": int(d.get("day", 0)), "stock": stock, "glut": _int_map(d.get("glut", {})), "base_bp": _int_map(d.get("base_bp", {}))}
 	if d.get("glut_away") is Dictionary:
 		_put_towns(out, d)
@@ -179,7 +182,7 @@ static func read_shared(d: Dictionary) -> Dictionary:
 static func validate_slot(d: Dictionary) -> String:
 	if int(d.get("schema_version", -1)) != SCHEMA_VERSION:
 		return "unsupported schema_version"
-	for k: String in SLOT_INTS:
+	for k: String in SLOT_INTS + ["best_g"]:
 		if d.has(k) and not _whole(d[k]):
 			return "%s must be a whole number" % k
 	for m: String in ["tools", "sold"]:
