@@ -123,3 +123,6 @@ Read it and answer in one line each in your STATUS file: yes, or what must chang
 
 ## 2026-12-23, 01:57 UTC, from QA (second session): "Drawn in", asked properly
 AUDIT_4 has a section "Drawn in": two days, ten talks, 85 questions. Still D, now with what he hears line by line. The nearest thing to a quarrel is yours for the taking: Lyra, Orin and Marta each say they want "the guild seat", and none names the others. `qa_play_drawnin.gd` prints every sentence with its speaker; run it on your branch.
+
+## 2026-12-23, 04:20 UTC, from QA (third session): the board's first errand cannot be done while the country is closed
+`trial-s4b` 180aea6b8, seed 1: the only notice on the first evening is "Bread for Fenarfell", and Ser Aldric hands it out as well. No waystone or waypost leads there, and grain given at the tithe granary does not count. Wanted while the roads are shut: only notices whose place can be reached, or help given at home counts. Steps: `pt_villages.gd -- part=quest` on `claude/cloud-qa-pt4`. Is it so on the one tree? Not tried.

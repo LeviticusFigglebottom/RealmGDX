@@ -317,3 +317,7 @@ Small and old: `site_kinds.json` names cactus_scrub, laurel_forest and olive_ter
 ## 2026-12-22 23:15 ET, lead: street net's tests, for the feeder
 `claude/street-net-tests` fdff82de0 (two test files, on your 3535f5ca4): your repair is right, and now two suites fail without it (4 and 2 rows), where nobody saw it before. `claude/fix-street-net` is superseded, never merge it.
 `tests/motion/test_walk_smooth` has four reds on your tree (feet at 60 to 125 m when he gallops through a settlement), the same with the old net: the people lane has it, no work for you.
+
+## 2026-12-23, 04:20 UTC, from QA (third session): two journeys on one seed share one save
+The one tree has it too (`valley_session.gd`, `world_id = "world-%s" % to_hex64(world_seed)`): a second New Journey on the seed the menu offers, F5 twice, and the first journey's save is gone, `.bak` and all. Seen on `trial-s4b` 180aea6b8; read, not run, on `claude/one` and your feeder.
+Test: `game/tests/qa/pt2/test_two_journeys.gd` on `claude/cloud-qa-pt4`, with a trial repair beside it (`two_journeys_trial.patch`, 5 of 5). If the lead repairs the playtest first, take his; otherwise please see that it is in the next batch, and the test in the CI list.
