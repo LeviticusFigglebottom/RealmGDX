@@ -29,9 +29,15 @@ comes back by its season's share; over the year it adds up to the old measure.
 | --- | --- | --- | --- | --- |
 | the race (fish) | 1.40 | 1.00 | 0.95 | 0.65 |
 | the face (stone) | 0.95 | 1.40 | 0.95 | 0.70 |
-| the wood (game) | 0.60 | 0.80 | 1.30 | 1.30 |
+| the wood (game) | 0.70 | 0.80 | 1.30 | 1.20 |
 
-SEASON_TABLE
+A week by one trade alone (`N_WEEK_SEASON=... test_n_week_e2e`, copper a day; its bands hold in every season):
+
+| Trade | spring | summer | autumn | winter |
+| --- | --- | --- | --- | --- |
+| fishing | **101** | 87 | 75 | 72 |
+| quarry | 76 | **95** | 76 | 63 |
+| hunting | 67 | 72 | **87** | **83** |
 
 The buyer says it to his face: her card opens with the season's word, and "Ask what is worth bringing" tells him what her
 stalls are full of, what she wants and at what price, what the season is good for, and what the next one will be. The cards
@@ -47,10 +53,11 @@ of the three places call the season a good or a poor time.
 ## Proof
 
 - `test_n_horse_unit` 24/24 (rules, saves, seasons; five planted faults).
-- `test_n_horse_e2e` (New Journey, E, the cards' buttons, the move key, F5/F9). Planted `N_HORSE_PLANT=deaf`: HK02, HK04, HK06 red.
+- `test_n_horse_e2e` 13/13 (New Journey, E, the cards' buttons, the move key, F5/F9). Planted `N_HORSE_PLANT=deaf`: HK02, HK04, HK06 red.
 
 ## Seen, not touched
 
+- "Random", the default starting season, is always autumn: the opening looks for a market week and draws no season.
 - The forge's "farrier anvil" station keeps its own practice warhorse and coin; Bramble is shod at the stable.
 - Neglect has no look of her body (no leaner mesh); that is the creatures lane's.
 - `copy_write_lint` is red on the base: `game/world/settlement/tests/test_street_net.gd:176`.
