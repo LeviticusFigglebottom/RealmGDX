@@ -27,24 +27,25 @@ The bands hardly move in thirty days, so a price alone would be the same talk al
 
 | Event | Who near him knows | How he meets it today | N / K / R today | Verdict |
 | --- | --- | --- | --- | --- |
-| War declared | Torwald, the guards, Tessa from the road | toast and board; the great line "The War" | enlist / - / decree, campaign | exists; nobody argues about it |
+| War declared | Torwald, the guards, Tessa from the road | toast and board; the great line "The War"; **Garren and Vela have it out** (`war_goes_on`), and the grain for it is a matter | enlist, a word / a watch's shift / muster, seek peace, terms: on the same card | **argued** |
 | Levy | the guards who leave | board, toast, they are gone | enlist / band / levy | exists |
-| Host on the road | travellers, Tessa | board and toast within 1.2 km | - / - / command | unmet by talk |
+| Host on the road | travellers, Tessa | board and toast within 1.2 km; **Tessa (the road open) and Torwald (the road shut)** | a word / the watch's shift / muster | **met by talk** |
 | Siege | everybody | camp, prices, both sides hire | defend or join / same / treat | exists, the one place with work for both sides |
-| Peace, terms | Rowan | toast, board | - / - / sets terms | unmet by talk |
-| Succession, ruler's death | Rowan, Aldric | toast, board | - / - / plot | unmet by talk |
+| Peace, terms | Rowan | toast, board; **Edyth is glad, Garren loses the double pay**; while it lasts Vela wants terms | a word / - / terms, on Vela's card | **met by talk** |
+| Succession, ruler's death | Rowan, Aldric | toast, board; **Ser Aldric (a day's quiet) and Maelis (trade on)**; two claimants: the same two | a word / - / plot | **met by talk** |
+| A claimant on the wanted board | everybody who is asked | the board; **Dain would welcome it, Rowan fears it** (`usurper`), at the hall the evening before | pay the party, or write down what he sees: evidence the board takes / the same / back, join or expose by R's plot desk, where it lets him | **a matter** |
 | Plot | few | nothing, by design | expose or join / lead at standing 2 / seat himself | hidden rightly |
 | Decree | Rowan, the crier's post | post and board. Only the player's own: **no ruler of the world decrees anything** | - / - / issues | half missing |
 | Tax | Vela, Harl, Rowan | the collector comes every seven days | pay, plead, refuse / - / rate | exists; no one says what it is for |
-| Famine, shortage | Marta, Edyth, Dain | news, barks, board work with one giver | carry grain / - / decree | exists, one side only |
-| Glut | Wendel, Dain | **no event, only the market page** | - / - / - | **missing** |
-| Caravan late or lost | Tessa, Maelis | news at midnight, board | escort, raid / - / - | exists |
-| Guild quarrel | Orin, Vela | the Chronicle has the word and never says it; feuds between two notables are real | - | **missing**; the feud's quests cannot be finished by a deed |
+| Famine, shortage | Marta, Edyth, Dain | news, barks, board work; **dear bread has two sides, in a famine too**; people on the road: Edyth (let them in) and Wendel (count the measures) | carry grain, stand at the door / - / lower the taxes | **both sides** |
+| Glut | Wendel, Dain | the matter `cheap_grain` | buy, or lie / - / lower the taxes | **a matter** |
+| Caravan late or lost | Tessa, Maelis | news at midnight, board; **Maelis (send men) and Garren (not one)** | escort, raid, a word / the watch's shift / - | **met by talk** |
+| The trades' quarrel | Orin, Marta, Lyra | **three want the trades' seat on the realm's council** (`trades_seat`, spec G047) | a word, a paper, a round at the Flagon: an errand in the journal / heard at the hall / the same | **a matter**; feuds between two notables still cannot be finished by a deed |
 | Bandits | Torwald, Harl | board, villains, the road | fight, join, expose | exists |
-| Feast | Odile, Marta | longer hours; "Join the feast" once inside | join | unmet: nobody says it is coming |
+| Feast | Odile, Marta | longer hours; "Join the feast" once inside; **a day or two before, Marta (tables) and Odile (bowls)** | give to either, join | **announced** |
 | Trial | Rowan, Torwald | his own assize; the lord's bench | is tried / reads the roll / judges | exists |
 | New building | - | tier and rebuilding only | - | missing, small |
-| **The council's motions** | Vela and Maelis (tariff), Torwald (the watch) | a card at the hall's door, for whom goes there | reads / lobbies / proposes, votes | **unmet**: it sits every seven days on real notables, and no one in town speaks of it |
+| **The council's motions** | Vela and Maelis (tariff), Torwald (the watch) | the matters `tariff` and `watch_pay`, the hearing | a paper, a word / takes a councillor aside, for or against / votes | **a matter** |
 
 **What the surveys found missing altogether:** two people speaking with each other (every line is a single bark); anyone who walks to the player with news (only a guard with a warrant does);
 work for one thing offered by both sides (outside a siege and the great lines); a trade of his that moves the town's own store, but for grain given to the granary or burnt.
@@ -87,7 +88,29 @@ A side's work moves only what is real (the granary, the purse, the council's vot
 | Fetched | somebody of the town runs up to him with the day of the sitting, and with the outcome | only if he put himself in (the sitting also if he only heard of it); three tries, then it is called out as a notice |
 | Named | both sides a week later, in their talk, or at their stall by the interact key | once each |
 
-The sixth matter is the grain for the war (Torwald / Edyth), when the realm is at war. The lord's messenger is U's (`claude/cloud-u-messenger`).
+The sixth matter is the grain for the war (Torwald / Edyth), when the realm is at war.
+
+## 3b. Part two (2026-12-23)
+
+**The trades' seat (three sides, spec G047).** The realm's council keeps one seat for a voice of the town's trades. It is real: `FactionLedger.seat_delegate` puts its holder among the
+councillors for six weeks, who votes as was promised for the seat (`mandate`) on every motion, is counted in "which way they lean", can be taken aside at the hall, and stays when the council is read again
+from the Chronicle. Orin would pay the watch and lower the toll; Marta would lower the toll and pay the watch no more; Lyra would pay the watch and leave the toll.
+It is the first quarrel of a new journey whenever the seat is empty. Seven of the trades write a name; his word and the names he brings are counted with them; the day is said by all three, the book is read that day.
+Whoever he takes it up for is an errand in the journal ("Lyra and the trades' seat": what is left to do, when it is read), closed as done or failed that day; the losers think less of him, the one he stood by
+better, won or lost (`PersonStore.nudge_rel`). Asked about themselves, the three name each other (and the holder afterwards) instead of "the guild seat" in one voice.
+The valley's quest director no longer draws an `ambition_blocked` with nobody behind it (`real_wishes_only`); chronicle/ is untouched.
+
+**The claimant.** While the wanted board names somebody after the ruler's chair, whoever is asked knows the name, for or against. Dain and Rowan argue it as a matter. Paying the party feeds it, evidence written down opens the
+board's own "Expose"; the end adds to the claimant's followers or to the hunt for them (`VillainRoll`). A plot nobody has made public is never mentioned: the plot desk's rows appear only when the desk lets him know, and only about the very person on the board.
+
+**The great events** (`"event": true` in matters.json) are short: two people with opposite stakes, one exchange, one word he may say to either, whatever his rank lets him do, and a word back a week later from the one he agreed with.
+True because the herald has just cried it (`RealmWatch.log`), the town's own calendar has the feast, or the Chronicle lost the caravan.
+Bounds: none in the first two days, at most two in seven days and three days apart, each once, a feast at most once in a fortnight; and **one exchange a day, whatever it is** (the event before the quarrel).
+
+**Rank.** `acts` in the data name verbs that exist: `decree:<id>` and `terms` (DirectiveDesk), `plot:<act>` (PlotDesk), `watch_shift` (ValleyRankVerbs), pay, give. They stand on the same card, shut with the desk's own reason when refused, and count for their side.
+At the hall the sworn may take a councillor aside, for or against. Whoever is Sworn or more is sent for by a runner when a matter begins.
+
+**One runner at a time.** While cloud U's `WarMessenger` is on the road to him or has not been heard, nobody of the town sets out, and one on his way turns back and keeps his word. It is read by name, so it holds with and without their code.
 
 ## 4. Proof: thirty days by keys
 
