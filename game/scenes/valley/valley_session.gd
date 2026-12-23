@@ -75,9 +75,11 @@ var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
 ## The walked world's word on the roads, set by ValleyRoadTravel while a valley is up (not saved): `road_gate` () ->
-## why nobody can travel ("" when they can), `road_trip` (slot, settlement id) -> the trip itself, body and all.
+## why nobody can travel ("" when they can), `road_trip` (slot, settlement id) -> the trip itself, body and all,
+## `road_leads` (settlement id) -> whether a road of the open country goes there.
 var road_gate := Callable()
 var road_trip := Callable()
+var road_leads := Callable()
 var structure_states: Dictionary = {}     # settlement_id: int -> {granary_burned, granary_condition, ...}
 var deed_history: Array[Dictionary] = []
 var voxel_hashes: Dictionary = {}         # settlement_id: int -> String (updated by ValleyWorld)

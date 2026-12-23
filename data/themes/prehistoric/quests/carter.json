@@ -97,6 +97,7 @@
   "way_walk": "Look for a sledge bound for {town} on the valley's trail, and walk with it past the first bends.",
   "cost": "A measure is {price|money} at the trading ground today.",
   "cost_parts": "A measure is {price|money} at the trading ground today. Send it in parts if you must: a sledge goes every time.",
-  "tithe": "They want {all} in all: for every measure you give, the clan sends {share} more."
+  "tithe": "They want {all} in all: for every measure you give, the clan sends {share} more.",
+  "way_far": "{n|measure} of food for {town}. No trail of yours goes there: give it to the sledge man by the racks."
  }
 }

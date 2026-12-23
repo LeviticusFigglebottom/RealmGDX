@@ -97,6 +97,7 @@
   "way_walk": "Look for a cart bound for {town} on the valley's road, and walk with it past the first bends.",
   "cost": "A measure is {price|money} at the market today.",
   "cost_parts": "A measure is {price|money} at the market today. Send it in parts if you must: a cart goes every time.",
-  "tithe": "They want {all} in all: for every measure you give, the tithe sends {share} more."
+  "tithe": "They want {all} in all: for every measure you give, the tithe sends {share} more.",
+  "way_far": "{n|measure} of grain for {town}. No road of yours goes there: give it to the carter by the granary."
  }
 }

@@ -100,6 +100,13 @@ func roads_shut() -> String:
 	return word("roads_shut") if w != null and w.region == null and not rebuild_trips else ""
 
 
+## Whether a road of the open country goes to settlement `sid`.
+func road_leads(sid: int) -> bool:
+	var idx := int(host.call(&"hamlet_index_for", sid)) if host != null else -1
+	var w := _world()
+	return idx >= 0 and (w == null or w.region == null or w.hamlet_in_country(idx))
+
+
 ## A trip asked for by the settlement's id (the map, the ledger's atlas): the same road as the waystone's. Deferred, as
 ## perform_trip is: the button that asked is still up.
 func trip_to(slot: int, sid: int) -> Dictionary:
@@ -124,6 +131,7 @@ func _hook_session() -> void:
 	if s != null:
 		s.road_gate = roads_shut
 		s.road_trip = trip_to
+		s.road_leads = road_leads
 
 
 static func is_trip_choice(choice_id: String) -> bool:

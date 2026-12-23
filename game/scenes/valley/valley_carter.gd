@@ -90,6 +90,15 @@ static func roads_open(p_session: Object) -> bool:
 	return gate is Callable and (gate as Callable).is_valid() and String((gate as Callable).call()) == ""
 
 
+## Whether he can go to `sid` himself today: the roads open, and one of them leading there (the country round the valley holds
+## some of the realm's towns, not all of them).
+static func road_to(p_session: Object, sid: int) -> bool:
+	if not roads_open(p_session):
+		return false
+	var leads: Variant = p_session.get(&"road_leads")
+	return not (leads is Callable and (leads as Callable).is_valid()) or bool((leads as Callable).call(sid))
+
+
 ## The hours a loaded cart takes to `sid` (its loading with it), from the road's own length.
 func hours_to(slot: int, sid: int) -> float:
 	var s := _s()
@@ -536,7 +545,7 @@ func granary_rows(slot: int, er: Dictionary) -> Array[Dictionary]:
 	elif why_no_cart() != "":
 		hint = why_no_cart()
 	out.append({"id": GIVE + String(er["quest_id"]), "text": word("ask_send", v), "enabled": hint == "", "hint": hint if hint != "" else word("ask_send_hint", v)})
-	if roads_open(s):
+	if road_to(s, sid):
 		out.append({"id": RIDE + String(er["quest_id"]), "text": word("ask_ride", v), "enabled": hint == "", "hint": hint if hint != "" else word("ask_ride_hint", v)})
 	return out
 
@@ -559,7 +568,7 @@ func _vars(slot: int, r: Dictionary) -> Dictionary:
 	var s := _s()
 	var sid := int(r["sid"])
 	return {"town": s.settlement_name(sid), "home": s.settlement_name(int(r["from"])), "n": int(r["n"]), "all": int(r["n"]) + int(r["tithe"]), "more": int(r["more"]), "pay": int(r["pay"]),
-		"who": _PlayerWords.name_for(slot), "when": when_words(int(r["arrive"])), "again": word("again_open" if roads_open(s) else "again_shut", {"town": s.settlement_name(sid), "more": int(r["more"])})}
+		"who": _PlayerWords.name_for(slot), "when": when_words(int(r["arrive"])), "again": word("again_open" if road_to(s, sid) else "again_shut", {"town": s.settlement_name(sid), "more": int(r["more"])})}
 
 
 ## An hour to come as people say it: "tonight", "tomorrow about noon", "in 3 days".
@@ -624,7 +633,7 @@ func way_words(slot: int, quest_id: String, sid: int, here: int) -> String:
 		var v := _vars(slot, r)
 		v["want"] = measures_wanted(slot, sid)
 		return word("way_on_road" if int(v["want"]) <= 0 else "way_on_road_more", v)
-	return word("way_open" if roads_open(s) else "way_shut", {"n": measures_wanted(slot, sid), "town": s.settlement_name(sid), "home": s.settlement_name(here)})
+	return word("way_open" if road_to(s, sid) else ("way_far" if roads_open(s) else "way_shut"), {"n": measures_wanted(slot, sid), "town": s.settlement_name(sid), "home": s.settlement_name(here)})
 
 
 ## What the grain for `sid` costs here today, said with the way on the board and by the giver ("" where goods are bartered).

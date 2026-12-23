@@ -31,7 +31,7 @@ static func of_quest(session: Object, slot: int, q: Dictionary, source: String) 
 		ids.append(String(row.get("home", "")))
 	else:
 		ids.append(String(row.get("away", "")))
-		if ValleyCarter.roads_open(session):
+		if ValleyCarter.road_to(session, sid):
 			ids.append(String(row.get("open", "")))
 	for id: String in ids:
 		if id == "":

@@ -26,6 +26,8 @@ and who answers the interact key) and `game/tests/z/test_z_long_play.gd` (30 day
 | The fine on a crime | **X's** `fine_for` | SK's perk multiplies it (`bounty_for`) | Done |
 | A trip's hours | one pace, `ValleyRoadTravel._pace_of`, for the card and the clock | - | Done |
 | A fall in a dungeon | **DB** tells the story | **X** draws the fade and passes the hours | Done |
+| The valley's carts and grain for other villages (MQ) | **`RoadTraffic`** drives them, **`ValleyCaravanParties`** binds, meets, escorts and robs them; **`ValleyCarter`** owns only the load (whose grain, for which town, when it is there) and hires one of those carts for it; the grain is `ValleySurfaces` goods (the `ItemLedger` follows), the relief is `perform_deed "deliver_grain"` | A robbed cart's wreck is cleared after 7 days | Done |
+| What the board and the givers offer (MQ) | **`QuestWays`** (`data/quests/ways.json`): no way from here today, not offered | `ValleyQuestBoard` asks it for every row | Done for goods; other kinds: docs/cloud/mq/BOARD_REACH.md |
 | Notices | **`ValleyFirstHour.tell`** paces them: one new system in ten minutes at first, one paced notice on arriving in a town (CT) | - | Done |
 
 ## One purse
