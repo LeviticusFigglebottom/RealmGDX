@@ -1,4 +1,4 @@
-# Result 1223_024748_lead-one, FIRST half (rows 1 to 192 of 384; 23 Dec 05:00 UTC, by GT3)
+# Result 1223_024748_lead-one, FIRST half (rows 1 to 192 of 384; 23 Dec 05:04 UTC, by GT3)
 - branch: claude/cloud-z-one @ 2d41240c
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 other jobs beside; extensions built from the branch's own sources; SCRIPT ERROR 2
 - **137 green, 7 red of the rows to run; 144 done.** The 5 Python checks are green.
@@ -47,7 +47,7 @@ TEST pad_pages FAIL (57 checks, 7 failed)
 SUMMARY: 10/11 PASS, 1 FAIL (63135 ms)
 ```
 
-**test_valley_deeds_live** (rc=1, 69s, 1 run; on a62d002e not run yet)
+**test_valley_deeds_live** (rc=1, 69s, 1 run; trial-s4b a62d002e: 1 of 1 green)
 ```
 CHECK FAIL the interact key at the granary opens its card on the shared interaction card
 CHECK FAIL the card offers to set the thatch alight
@@ -68,3 +68,4 @@ test_every_foe_hurts 93, test_bout_and_guard 134, test_shots_and_shrubs 56, test
 - test_panel_models: `directive.reason.cant_feed` and `directive.reason.terms` have no text in game/ui/strings/en_ui.json (:874 on holds the others). The desk gives its own sentence for cant_feed (directive_desk.gd:327), so the player may well see words; the check asks for the keys.
 - test_yard_lessons_near YN6: red twice here; Z's 471e85e2 (newer than this commit) says it frees that lane. Not run on it.
 - **test_pad_pages: twice the same seven rows red, green on a62d002e.** Neither E nor X opens the granary's card, X does not open the notice board's; at the stall the focus is in the talk window (ValleyTalk/DialoguePanel) and not on the card, which is null (test_pad_pages.gd:280, SCRIPT ERROR); then B and Esc do not close the worldline page. It looks as if a talk window is open over all of it (read from the focus path, not proven).
+- **test_valley_deeds_live: 7 of 18 rows red here, all 18 green on a62d002e: the interact key at the granary opens no card, so its thatch cannot be fired, and at the notice board no notice can be taken.** The same thing that test_pad_pages sees with E and X. Something came in between a62d002e and 2d41240c; I have not looked for the commit.
