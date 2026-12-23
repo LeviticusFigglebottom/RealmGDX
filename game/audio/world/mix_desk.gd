@@ -23,6 +23,7 @@ var _fx: Dictionary = {}                   # bus -> AudioEffectAmplify
 var _limiter: AudioEffectHardLimiter = null
 var _held: Dictionary = {}                 # state -> seconds it still holds
 var _rays := 0
+var _weights: Dictionary = {}               # bus -> {cue -> dB}
 
 
 func setup(p_ws: WorldSound) -> void:
@@ -121,12 +122,19 @@ static func heard_db(volume_db: float, unit_size: float, dist: float, reach: flo
 	return volume_db - 20.0 * log(maxf(dist / maxf(unit_size, 0.01), 0.35)) / log(10.0)
 
 
+## A cue's weight never changes: it is worked out once (its name against the list of beginnings) and then looked up.
 func weight_db(cue: StringName, bus: StringName) -> float:
+	var on_bus: Dictionary = _weights.get_or_add(bus, {})
+	var known: Variant = on_bus.get(cue)
+	if known != null:
+		return known
 	var v: Dictionary = cfg.get("voices", {})
 	var w := float((v.get("bus_weight_db", {}) as Dictionary).get(String(bus), 0.0))
 	for head: String in (v.get("cue_weight_db", {}) as Dictionary):
 		if String(cue).begins_with(head):
-			return w + float(v["cue_weight_db"][head])
+			w += float(v["cue_weight_db"][head])
+			break
+	on_bus[cue] = w
 	return w
 
 
