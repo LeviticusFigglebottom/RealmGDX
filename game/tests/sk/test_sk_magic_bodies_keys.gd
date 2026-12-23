@@ -239,7 +239,11 @@ func _heat() -> void:
 		return [on, _lost(f) - at_once, at_once - before, field.has_status(String(f.id), "burning")]
 	var dry: Array = burn.call(false)
 	var wet: Array = burn.call(true)
-	_gate("BK2", dry[0] and float(dry[1]) >= 20.0 and not dry[3] and not wet[0] and float(wet[1]) == 0.0 and float(wet[2]) < float(dry[2]),
+	# (what it burns for is the rule's own sum, one bite less for the half second before the first; it was a bare 20 before
+	# the balance bench set the bite, docs/cloud/sk/MAGIC_CURVES.md)
+	var br := SpellField.status_rule("burning")
+	var sum := float(br.get("raw", 0.0)) * (float(br.get("s", 0.0)) / float(br.get("every_s", 1.0)) - 1.0)
+	_gate("BK2", dry[0] and float(dry[1]) >= 10.0 and absf(float(dry[1]) - sum) <= float(br.get("raw", 0.0)) + 0.1 and not dry[3] and not wet[0] and float(wet[1]) == 0.0 and float(wet[2]) < float(dry[2]),
 		"heat burns on and burns out; a wet body does not take fire", "dry %s, wet %s" % [dry, wet])
 
 

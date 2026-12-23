@@ -1248,8 +1248,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)),
 		"armor_pierce": float(hit_info.get("armor_pierce", 0.25)),
-		"poise_damage": 22.0 if variant == "spell_bolt" else 16.0,
-		"guard_break": variant == "spell_bolt",
+		"poise_damage": float(SpellCraft.known_bolt("poise", 22.0)) if variant == "spell_bolt" else 16.0,   # cloud SK magic
+		"guard_break": variant == "spell_bolt" and bool(SpellCraft.known_bolt("breaks_guard", true)),
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
 		"hit_dir": hit_dir.normalized(),
