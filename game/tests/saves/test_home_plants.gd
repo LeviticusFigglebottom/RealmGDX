@@ -2,7 +2,7 @@ extends SceneTree
 ## An older journey (seed 7 of 22 December, and the published save) opened on today's plants: none stands in or within a metre of a
 ## house, fence or rail, a path, a field, a thing he laid down, him, his horse or a resident; each stands on that journey's ground;
 ## what he gathered stays gathered. Where a tree of today would stand in his way it is left out for that journey (KeptPlaces).
-##   godot --headless --path game --script res://tests/saves/test_home_plants.gd [-- plant=1]
+##   godot --headless --path game --script res://tests/saves/test_home_plants.gd [-- plant=1] [only=<part of a save's name>|new]
 ## plant=1: the places are not kept. The tree that stands where he laid a thing must then be found, and the test fails.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
@@ -127,9 +127,15 @@ func _gathered(lv: LivingValley) -> String:
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "0")
 	var spoil := OS.get_cmdline_user_args().has("plant=1")
-	tmp = OS.get_user_data_dir().path_join("home_plants_test")
+	var only := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			only = a.trim_prefix("only=")
+	tmp = OS.get_user_data_dir().path_join("home_plants_test" + only)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	for old: String in ["home_land_seed7_f3", "playtest-2026-12-21_valley_f3", "playtest-2026-12-23_slopes_f3"]:
+		if only != "" and not old.contains(only):
+			continue
 		var p := tmp.path_join(old + ".rlmsav")
 		var f := FileAccess.open(p, FileAccess.WRITE)
 		f.store_buffer(FileAccess.get_file_as_bytes(DIR + old + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
@@ -167,6 +173,10 @@ func _run() -> void:
 		lv = await Lib.open(self, tmp, {"save_path": tmp.path_join("home_land.rlmsav")})
 		_ok(not plants(lv).any(func(t: Array) -> bool: return (t[1] as Vector3).distance_to(spot) < 0.1), "%s: and stays out when the thing is taken up" % old)
 		await Lib.close(self, lv)
+	if only != "" and only != "new":
+		print("FAILS %d" % fails)
+		quit(1 if fails > 0 else 0)
+		return
 	var young: LivingValley = await Lib.open(self, tmp, {"seed": 7})
 	_ok(young.session.kept_places.is_empty() and young.world.overworld.kept.is_empty(), "a new journey keeps nothing free")
 	await _judge(young, "a new journey")

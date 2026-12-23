@@ -22,7 +22,8 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # shrub stood in a tree's foot any more: 3 fewer.
 # Then the Chronicle's kernel told seed 1 another past: five of the wild places that keep clear of its battles stand elsewhere, 91
 # plants went and 109 came round them, no other changed (11199). Then the ground sloped by itself (11263).
-const BEL_DIGEST := "43b1a745af026ff2/11263"
+# Then no plant stood in or within a metre of anything solid, a pen, a prop's place or the sellswords' tents any more (BuiltGround): 137 fewer.
+const BEL_DIGEST := "ba7fc91e1d7def84/11126"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
@@ -107,14 +108,15 @@ func _run() -> void:
 	var dg := bel_digest(vw.overworld)
 	print("     Belorgard flora digest %s (%d ms)" % [dg, Time.get_ticks_msec() - t0])
 	OS.set_environment("REALM_FINE_FLORA", "")
-	if digest_only:
-		quit(0)
-		return
 	_ok(BEL_DIGEST == "" or dg == BEL_DIGEST, "A Belorgard's flora scatter and shared variants unchanged (%s, expected %s)" % [dg, BEL_DIGEST])
 	var live := ValleyWorld.new()
 	root.add_child(live)
 	live.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
 	var ld := bel_digest(live.overworld, false)
+	print("     Belorgard live digest %s" % ld)
+	if digest_only:
+		quit(0)
+		return
 	_ok(ld == LIVE_DIGEST, "A the woods the game plants in Belorgard unchanged (%s, expected %s)" % [ld, LIVE_DIGEST])
 	_climates(live.overworld)
 	live.free()
