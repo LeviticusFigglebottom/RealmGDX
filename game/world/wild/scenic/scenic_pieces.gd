@@ -1,10 +1,10 @@
 class_name ScenicPieces
 extends RefCounted
-## The forms of the scenic places (data/surfacing/scenic.json `form`), by id without "sc:". Three files of them, so that
-## three hands could work side by side; each says which it holds (`IDS`). Pure of seed and ground: any thread.
+## The forms of the scenic places (data/surfacing/scenic.json `form`), by id without "sc:". Four files of them, so that
+## four hands could work side by side; each says which it holds (`IDS`). Pure of seed and ground: any thread.
 
 const FORMS := [preload("res://world/wild/scenic/scenic_forms_a.gd"), preload("res://world/wild/scenic/scenic_forms_b.gd"),
-	preload("res://world/wild/scenic/scenic_forms_c.gd")]
+	preload("res://world/wild/scenic/scenic_forms_c.gd"), preload("res://world/wild/scenic/scenic_forms_d.gd")]
 const PALETTE_REL := "scenic_palette.json"
 
 static var _groups: Dictionary = {}
