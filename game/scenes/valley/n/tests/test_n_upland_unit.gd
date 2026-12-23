@@ -8,6 +8,8 @@ extends SceneTree
 ##   AWAY     he never comes: the hand asks, leaves within sixteen days; the pines are let away after a warning, and that is all
 ##            he can lose; a till that holds the wage pays it
 ##   FATE     a host, thieves, a new lord and a dearth in the Chronicle's record of the place each do what the note says, once
+##   LIVE     the Chronicle's own record of the town is what does it: worlds are run on until its lord changes, a host comes or
+##            the bread fails, and the next day's word from Halungard says so
 ##   KNOWN    visits, wishes granted and bread in a dearth make him known; a hand who left unpaid undoes some of it
 ##   ROAD     what he did up there comes home with him, coin and goods, once; a stop on the way does not spend it twice
 ##   SAVE     the record goes through the save and back, byte for byte; who never heard of it keeps his old bytes
@@ -360,6 +362,36 @@ func _road() -> void:
 	h.free()
 
 
+## Runs worlds on until the Chronicle does something to the upland town, day by day once it has: what the hand wrote of it.
+func _fate_live() -> void:
+	var seen := {}
+	var wrong: Array[String] = []
+	for sd: int in SEEDS + [5, 23]:
+		var h := _host(sd)
+		var land := ValleyLand.of(h)
+		var sid := land.upland.town()
+		var lr := land._ensure_slot(0)
+		var was := h.session._settlement_record_by_id(sid)
+		for _i in 1200:
+			var now := h.session._settlement_record_by_id(sid)
+			var what := "lord" if int(now.get("owner", 0)) != int(was.get("owner", 0)) else ("host" if bool(now["besieged"]) and not bool(was["besieged"]) else ("dearth" if bool(now["famine"]) and not bool(was["famine"]) else ""))
+			if what != "" and not seen.has(what):
+				lr["upland"] = owned()
+				lr["upland"]["stack"] = {"timber": 10}
+				lr["upland"]["owner"] = str(int(was.get("owner", 0)))
+				land.upland.day(0)
+				var wrote := " ".join((lr["upland"]["mail"] as Array).map(func(m: Array) -> String: return String(m[1])))
+				seen[what] = "seed %d, day %d: %s" % [sd, land._day(), wrote]
+				if not wrote.contains({"lord": "new lord", "host": "armed men", "dearth": "no bread"}[what]):
+					wrong.append(String(seen[what]))
+			was = now
+			h.session.chronicle.call(&"advance_days", 15)
+		h.free()
+		if seen.size() == 3:
+			break
+	_ok("LIVE", "what the Chronicle does to the town reaches the pines", seen.size() >= 2 and wrong.is_empty(), "%s %s" % [str(seen), str(wrong)])
+
+
 ## Sixty days on world `sd`, the pines by `order`: {net (all that came in less all that went out, the price of the pines aside),
 ## up (the same from the pines alone), trips}. He goes up every third day when they are stacked, every seventh otherwise.
 func _live60(sd: int, order: String, greedy := false) -> Dictionary:
@@ -453,6 +485,7 @@ func _run() -> void:
 	_save()
 	_data()
 	_road()
+	_fate_live()
 	var worst := -INF
 	var pays := 0
 	var each: Array[String] = []

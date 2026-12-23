@@ -27,6 +27,8 @@ const INTS: Array[String] = ["bought", "n", "heard", "wood", "till", "purse", "k
 const HAND_WORDS: Array[String] = ["key", "job", "name", "first", "sex", "age_band"]
 
 static var _doc: Dictionary = {}
+## The planted fault (tests): what was done in Halungard is lost on the road home.
+static var planted_lost := false
 
 var land: ValleyLand = null
 var log_lines: Array[String] = []           # what the travellers told, newest last (tests)
@@ -812,7 +814,7 @@ static func out_of_road(road: Dictionary, ctx: Dictionary) -> void:
 static func come_home(host: Node, slot: int, road: Dictionary) -> void:
 	var ctx: Dictionary = road.get("upland", {})
 	var ld := host.get_node_or_null(ValleyLand.NODE_NAME) as ValleyLand if host != null else null
-	if ctx.is_empty() or not bool(ctx.get("been", false)) or ld == null or ld.upland == null:
+	if planted_lost or ctx.is_empty() or not bool(ctx.get("been", false)) or ld == null or ld.upland == null:
 		return
 	ld._ensure_slot(slot)["upland"] = (ctx["rec"] as Dictionary).duplicate(true)
 	ld.upland._settle(slot, ctx)
