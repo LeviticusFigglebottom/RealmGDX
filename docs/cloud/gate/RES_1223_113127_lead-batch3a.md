@@ -8,6 +8,15 @@
 - GT7 has the suite green on 5bd352fb (batch 1). The merge right after it, 9037f89c (claude/look-slopes-wip, natural slopes), is the likely source, by the history and by those five squares; the suite runs on 9037f89c now (row home_land_on_9037f89c) and settles it.
 - New journeys (seeds 1, 7 and a rolled one) and the barrow's rows are green.
 
+**Second for the batch: the ferry landing and three waystones are gone from Belorgard's valley.** Each valley log here has these warnings on 31a91c20 and on 9037f89c (the natural slopes), and none of this session's logs of the branches without that merge has them (press11, values, brace, arms):
+```
+ValleyTravelPlaces: no clear ground for ferry_landing near (-60.0, 23.0)
+ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)
+ValleyWaystoneStones: no clear ground for waystone_wayfarer near (-56.0, 4.0)
+ValleyWaystoneStones: no clear ground for waystone_physick near (100.0, 12.0)
+```
+What is not placed cannot be used: no ferry, and those three stones are missing for travel. **test_z_belorgard_fit is red for this reason, in FIT7 only:** its planted row wants the spot at the ferry (-56.5, 27.5), where the ferry and the water compete for the key; on press11 `w_travel` still has `ferry_landing (-57.3, 28.9)`, here only the counting house. The rule that turns the spots down was not looked into beyond that; the ground there is the slopes' new one.
+
 **data_tools 92 of 99 gates on 31a91c20. The seven red gates have four causes, all small:**
 
 | red gates | cause | mend |
