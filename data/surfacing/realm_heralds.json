@@ -42,6 +42,8 @@
     "refugees_captured": "Refugees from {place}, taken by {owner}: families with handcarts on the road to {valley}, {dist} away.",
     "refugees_sacked": "{place} burns. Refugees with nothing are on the road to {valley}, {dist} away.",
     "refugees_besieged": "People slip out of besieged {place} at night and come to {valley}, {dist} away.",
+    "refugees_fighting": "There is fighting on the roads, and people from {place} have not waited for it. They come to {valley}, {dist} away, with what they could carry.",
+    "refugees_wild": "People from {place} have left their farms to the woods. They come to {valley}, {dist} away, and want walls and company at night.",
     "refugees_famine": "Hungry folk from {place}, where the granaries are empty, beg at {valley}'s gate.",
     "battle_open": "{realm}'s host of {troops} under {leader} meets {enemy_troops} of {enemy} under {enemy_leader} by {valley}. Slice of {troops} vs {enemy_troops}: {n} vs {m} here.",
     "battle_won": "{realm} holds the field by {valley}: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {enemy} falls back with {enemy_after} of {enemy_troops}; {realm}'s host is {after} of {troops}.",

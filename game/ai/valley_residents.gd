@@ -1161,6 +1161,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 		if near and not a.near_last:
 			fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, int(a.t) & 0xFFFF, float(pass_r.get("chance", 0.3)))
 		a.near_last = near
+		var passed := fire
 		a.bark_t += dt
 		if not fire:
 			var is_hawker := a.activity == "stall_front"
@@ -1169,8 +1170,8 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 				a.bark_t = 0.0
 				fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, (int(a.t) & 0xFFFF) + 7, float(rule.get("chance", 0.12)))
 		if fire:
-			var line := ""
-			if town_line_fn.is_valid():
+			var line := gate.regard_line(a.speaker, a.key, a.eid, String(a.person.get("role", "")), a.age, clock.hour_f()) if passed else ""
+			if line == "" and town_line_fn.is_valid():
 				line = String(town_line_fn.call(a.key, gate.max_chars - a.speaker.length() - 2))
 			if line == "":
 				line = gate.pick_line(a.speaker, a.activity, clock.hour_f(), a.eid)

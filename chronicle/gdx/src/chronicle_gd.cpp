@@ -12,6 +12,7 @@
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
+#include "lairs.h"
 #include "pipeline.h"
 
 using namespace godot;
@@ -190,6 +191,7 @@ Array Chronicle::get_settlements() const {
         d["fire"] = s.fire_active != 0; d["ruined"] = (int64_t)s.ruined; d["famine"] = (s.flags & chr::SF_FAMINE) != 0;
         d["besieged"] = s.besieger != 0 && (w.party(s.besieger).flags & chr::PTF_ALIVE) && w.party(s.besieger).goal == s.id;
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
+        d["food_days"] = s.population ? (double)(s.stock[chr::GOOD_STAPLE] + s.stock[chr::GOOD_FARE]) / 65536.0 / (double)s.population : 0.0;
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
         d["besieger"] = bool(d["besieged"]) ? (int64_t)s.besieger : (int64_t)0;     // cloud U: the host before it, and how far its siege is
         d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
@@ -651,6 +653,7 @@ bool Chronicle::submit_deed(const Dictionary& deed) {
         else if (nm == "DEED_KILL_BANDIT_CAPTAIN" || nm == "kill_bandit_captain") { d.kind = chr::DK_KILL; d.subkind = chr::DS_KILL_BANDIT_CAPTAIN; }
         else if (nm == "DEED_MEDIATE_FEUD" || nm == "mediate_feud") { d.kind = chr::DK_MEDIATE; d.subkind = chr::DS_MEDIATE_FEUD; }
         else if (nm == "DEED_SETTLE_DEBT" || nm == "settle_debt") { d.kind = chr::DK_GIFT; d.subkind = chr::DS_SETTLE_DEBT; }
+        else if (nm == "DEED_CLEAR_LAIR" || nm == "clear_lair") { d.kind = chr::DK_KILL; d.subkind = chr::DS_CLEAR_LAIR; }
         else if (nm == "DEED_RESCUE_MISSING" || nm == "rescue_missing") { d.kind = chr::DK_RESCUE; d.subkind = chr::DS_RESCUE_MISSING; }
         else return false;
     } else {
@@ -1037,6 +1040,7 @@ Array Chronicle::get_sites(const String& kind) const {
             d["depth_tier"] = (int64_t)r.depth_tier;
         } else if (r.kind == chr::SR_LAIR) {
             d["depth_tier"] = (int64_t)r.depth_tier;
+            if (chr::lair_alive(w, r.id)) d["beasts"] = (int64_t)w.site(r.id).population;   // a den that lives (lairs.cpp)
         }
         Array hist;
         for (const chr::PoiSiteHistory& h : r.history) {
@@ -1090,6 +1094,30 @@ Array Chronicle::get_poi_events() const {
         d["biome_class"] = (int64_t)r.biome_class;
         d["p0"] = (int64_t)r.p0;
         d["p1"] = (int64_t)r.p1;
+        out.push_back(d);
+    }
+    return out;
+}
+
+// Whether this world's politics or its economy live (politics.model, economy.model): the save's own word, whoever asks.
+bool Chronicle::is_living() const {
+    return ok() && (ch_->world().P.politics_living || ch_->world().P.economy_living);
+}
+
+Array Chronicle::get_fates(int64_t settlement_id, int64_t max_days) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (const chr::FateRow& r : chr::fates_remembered(w, (chr::EntityId)settlement_id, (chr::Tick)max_days * chr::TICKS_PER_DAY)) {
+        Dictionary d;
+        d["event"] = (int64_t)r.event; d["tick"] = (int64_t)r.tick; d["days"] = (int64_t)((w.tick - r.tick) / chr::TICKS_PER_DAY);
+        d["what"] = String(r.what); d["how"] = String(r.how); d["place"] = (int64_t)r.place; d["here"] = r.place == (chr::EntityId)settlement_id;
+        d["realm"] = (int64_t)r.realm; d["realm_name"] = r.realm ? S(theme::realm_name(w, r.realm)) : String();
+        d["ruler"] = (int64_t)r.ruler; d["ruler_name"] = r.ruler ? S(theme::person_name(w, r.ruler)) : String();
+        d["ruler_is_player"] = w.is_player(r.ruler);
+        d["old_ruler"] = (int64_t)r.old_ruler; d["old_ruler_name"] = r.old_ruler ? S(theme::person_name(w, r.old_ruler)) : String();
+        d["conqueror"] = (int64_t)r.conqueror; d["conqueror_name"] = r.conqueror ? S(theme::realm_name(w, r.conqueror)) : String();
+        d["holders"] = (int64_t)r.holders; d["holders_here"] = (int64_t)r.holders_here;
         out.push_back(d);
     }
     return out;
@@ -1701,6 +1729,8 @@ void Chronicle::_bind_methods() {
     // Worldgen / Cloud K & L pure read-only site & positioned-event views (RECORDS.md §4).
     ClassDB::bind_method(D_METHOD("get_sites", "kind"), &Chronicle::get_sites, DEFVAL(String()));
     ClassDB::bind_method(D_METHOD("get_poi_events"), &Chronicle::get_poi_events);
+    ClassDB::bind_method(D_METHOD("get_fates", "settlement_id", "max_days"), &Chronicle::get_fates);
+    ClassDB::bind_method(D_METHOD("is_living"), &Chronicle::is_living);
     // A ruler's war (DIR_DECLARE_WAR, Stage 3 cloud): the realms a declare-war directive can name.
     ClassDB::bind_method(D_METHOD("war_targets", "actor_id"), &Chronicle::war_targets);
     ClassDB::bind_method(D_METHOD("war_terms", "actor_id"), &Chronicle::war_terms);
@@ -1743,6 +1773,7 @@ Dictionary ChronicleView::get_site_descriptor(int64_t settlement_id) const { ret
 String ChronicleView::get_site_descriptor_json(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor_json(settlement_id) : String(); }
 Array ChronicleView::get_sites(const String& kind) const { return owner_.is_valid() ? owner_->get_sites(kind) : Array(); }
 Array ChronicleView::get_poi_events() const { return owner_.is_valid() ? owner_->get_poi_events() : Array(); }
+Array ChronicleView::get_fates(int64_t settlement_id, int64_t max_days) const { return owner_.is_valid() ? owner_->get_fates(settlement_id, max_days) : Array(); }
 
 void ChronicleView::_bind_methods() {
     ClassDB::bind_method(D_METHOD("animal", "animal_id"), &ChronicleView::animal);
@@ -1766,4 +1797,5 @@ void ChronicleView::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &ChronicleView::get_site_descriptor_json);
     ClassDB::bind_method(D_METHOD("get_sites", "kind"), &ChronicleView::get_sites, DEFVAL(String()));
     ClassDB::bind_method(D_METHOD("get_poi_events"), &ChronicleView::get_poi_events);
+    ClassDB::bind_method(D_METHOD("get_fates", "settlement_id", "max_days"), &ChronicleView::get_fates);
 }

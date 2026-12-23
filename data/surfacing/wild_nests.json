@@ -11,14 +11,14 @@
   "war_k": 1.15,
   "k_band": [0.6, 1.2],
   "floor_pairs": 2,
-  "max_catchup_days": 720,
+  "max_catchup_days": 720, "den_full": 24, "prowl_beasts": 10, "prowl_m": [75, 130],
   "hunts_per_day": 2,
   "snap_m": 24.0,
   "hook_radius_m": 140.0,
   "swollen_at": 0.6
  },
  "nests": [
-  {"id": "deepwood_wolf_den", "reach_m": 15.0, "poi": "wolf_den", "species": "wolf", "lair_kind": "wolf_den", "lair_ref": 101, "xz": [112.0, 147.0],
+  {"id": "deepwood_wolf_den", "reach_m": 15.0, "poi": "wolf_den", "species": "wolf", "lair_kind": "wolf_den", "history": true, "lair_ref": 101, "xz": [112.0, 147.0],
    "capacity": 9, "start": 6, "growth_r": 0.03, "resettle_days": 24, "founders": 2, "fight": "live_pack",
    "loot": [{"id": "wolf_pelt", "count": 1}, {"id": "beast_meat", "count": 1}],
    "find": {"goods": [{"id": "beast_hide", "count": 1}], "days": 6, "text": "Downwind of the run lies a hide they dragged off some farm. You draw it out by one leg and take it."},
@@ -265,7 +265,7 @@
   "drive_ok": "Torches and shouting. They slink off; the roads will be quieter for {days} days.",
   "drive_fail": "They will not be driven: too many, too hungry. One of them opens your arm before you are clear.",
   "drive_gone": "They have not come back since they were driven off. There is nothing here to chase.",
-  "resettled": "Something has moved into {name} again.",
+  "prowl": "The wolves come down to the roads after dark now. Who has to go goes with a light, and not alone.", "resettled": "Something has moved into {name} again.", "cleared_by_town": "The watch went up to {name} with spears and torches. Nothing lives there now.",
   "hunted_rumour": "Hunters say {name} is thin this year."
  }
 }

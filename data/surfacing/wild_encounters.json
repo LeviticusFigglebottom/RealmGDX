@@ -69,6 +69,8 @@
     "fight_fled": "You leave the fight behind you on {road}.",
     "news_war": "They speak of {realm} at war with {enemy}.",
     "news_peace": "They say the realms are at peace, for now.",
+    "news_far_war": "They say there is fighting, but not here, not yet.",
+    "news_wild": "They passed two farms with no smoke and no dogs. They did not stop to ask.",
     "news_famine": "They say {place} is starving.",
     "news_none": "They have no news worth the telling.",
     "night": "night",
@@ -79,7 +81,7 @@
       "who": "toll-takers",
       "weight": {
         "base": 0.55,
-        "add": {
+        "add": {"wild_world": 0.4, "outlaw_world": 1.4, 
           "far_from_town": 0.3,
           "bandit_lairs_near": 0.9,
           "home_unrest": 0.8,
@@ -113,6 +115,7 @@
         }
       },
       "fighters": {
+        "caster": {"brain": "outlaw_caster", "at": 1, "chance": 0.4, "name": "Hedge-caster"},
         "brains": [
           "bandit_skirmisher",
           "bandit_cleaver",
@@ -332,6 +335,7 @@
       ]
     },
     "refugees": {
+      "buys": true,
       "who": "refugees",
       "weight": {
         "base": 0.0,
@@ -431,6 +435,7 @@
       ]
     },
     "pilgrims": {
+      "buys": true,
       "who": "pilgrims",
       "weight": {
         "base": 0.5,
@@ -440,7 +445,7 @@
           "season_autumn": 0.3,
           "refugees_recent": -0.2
         },
-        "mult": {
+        "mult": {"wild_world": -0.7, 
           "night": -0.7,
           "storm": -0.6,
           "war": -0.3
@@ -526,6 +531,7 @@
       ]
     },
     "hunters": {
+      "buys": true,
       "who": "hunters",
       "weight": {
         "base": 0.35,
@@ -881,6 +887,7 @@
       ]
     },
     "caravan": {
+      "buys": true,
       "who": "caravan",
       "weight": {
         "base": 0.0,
@@ -889,7 +896,7 @@
           "caravans_transit": 0.7,
           "road_arterial": 0.2
         },
-        "mult": {
+        "mult": {"wild_world": -0.5, 
           "night": -0.8,
           "storm": -0.5,
           "war": -0.3
@@ -973,6 +980,7 @@
       ]
     },
     "broken_cart": {
+      "buys": true,
       "who": "carter",
       "weight": {
         "base": 0.35,
@@ -1067,7 +1075,7 @@
       "who": "beast",
       "weight": {
         "base": 0.25,
-        "add": {
+        "add": {"wild_world": 2.6, "wild_night": 4.0, 
           "far_from_town": 0.8,
           "beasts_near": 0.7,
           "lairs_near": 0.3,
@@ -1132,8 +1140,10 @@
           "hint": "Half an hour, and they will be gone.",
           "minutes": 30,
           "trace": "waited",
-          "outcome": "They feed, and drag what is left away into the trees."
-        },
+          "outcome": "They feed, and drag what is left away into the trees.",
+     "hungry": {"hint": "Half an hour in the dark, and they are not the only hungry ones.", "odds": {"base": 0.4, "skill": 0.03, "count": -0.05},
+      "win": {"trace": "waited", "outcome": "They feed, and drag what is left away. Something else was watching too, and thought better of it."},
+      "lose": {"hp": -22, "trace": "mauled", "outcome": "One of them never was at the kill. It comes from behind, and you leave blood on the road before you are clear."}}},
         {
           "id": "fight",
           "label": "Drive them off the kill",
@@ -1165,7 +1175,7 @@
       "who": "ghost",
       "weight": {
         "base": 0.0,
-        "add": {
+        "add": {"dead_walk": 1.2, 
           "far_from_town": 0.6,
           "crossroads": 0.8,
           "barrows_near": 0.5,
@@ -1315,6 +1325,7 @@
         }
       },
       "fighters": {
+        "caster": {"brain": "outlaw_caster", "at": 1, "chance": 0.3, "name": "Hedge-caster"},
         "brains": [
           "bandit_skirmisher",
           "bandit_skirmisher",
@@ -1437,6 +1448,7 @@
         }
       },
       "fighters": {
+        "caster": {"brain": "outlaw_caster", "at": 1, "chance": 0.5, "name": "Hedge-caster"},
         "brains": [
           "bandit_skirmisher",
           "bandit_cleaver",
@@ -1584,6 +1596,24 @@
       "recover_sec": 0.48,
       "guard_break": false,
       "move_speed": 3.1
+    },
+    "outlaw_caster": {
+      "archetype": "spell_staff",
+      "material_tier": "iron",
+      "shield_kind": "",
+      "armor_type": "cloth",
+      "armor_dr": 0.05,
+      "impact_material": "flesh",
+      "hp": 58.0,
+      "poise": 22.0,
+      "attack_damage": 8.0,
+      "attack_poise": 10.0,
+      "windup_sec": 1.3,
+      "active_sec": 0.1,
+      "recover_sec": 1.1,
+      "ranged": true,
+      "guard_break": false,
+      "move_speed": 2.7
     }
   },
   "beast_looks": {

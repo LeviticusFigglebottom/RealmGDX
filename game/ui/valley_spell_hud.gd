@@ -30,6 +30,7 @@ const TOUCH_WORD := "Touch"
 
 var player_slot := 0
 var caster: ValleySpellCaster = null
+var _written: Label = null
 var binder: InputBinder = null
 var ready_fn: Callable                 # () -> bool: the staff is in hand
 var blow_fn: Callable                  # () -> bool: the attack would be a blow with the staff now, not a bolt
@@ -199,9 +200,21 @@ func _refresh() -> void:
 		var nm := String(ValleySpellCaster.SPELLS[i].name)
 		_names[i].text = ("%s %s" % [MARK, nm]) if on else nm
 		_names[i].add_theme_color_override(&"font_color", gilt if on else Color(ink, 0.78))
+	_show_written(gilt)
 	_refresh_keys()
 	if is_inside_tree():
 		relayout()
+
+
+## Cloud SK magic: a spell past the three (learned from an errand, or written in the player's own book) is named after
+## them while it is readied.
+func _show_written(gilt: Color) -> void:
+	if _written == null:
+		_written = _label(17.0, _Art.FONT_LABEL, gilt, _Metrics.FLOOR_BODY)
+		_written.name = "Spell_Written"
+		_names[0].get_parent().add_child(_written)
+	_written.visible = caster != null and selected >= ValleySpellCaster.SPELLS.size()
+	_written.text = "%s %s" % [MARK, selected_name()] if _written.visible else ""
 
 
 func _refresh_keys() -> void:
@@ -263,5 +276,7 @@ func contrast_pairs() -> Array:
 
 func labels() -> Array[Label]:
 	var out: Array[Label] = _names.duplicate()
+	if _written != null:
+		out.append(_written)
 	out.append_array(_words)
 	return out

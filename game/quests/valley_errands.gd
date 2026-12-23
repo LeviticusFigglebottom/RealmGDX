@@ -3,9 +3,12 @@ extends RefCounted
 ## Errands: small authored quests that data packs post on the notice board (docs/MODDING.md, B8 modding kit).
 ##
 ## The rows live in data/quests/errands.json, read through DataRoot (so the layered loader adds a pack's rows); the
-## game ships none, so with no pack enabled this class offers nothing and changes nothing. A row carries its own
-## words (the pack's), a goal (a market good brought to the board) and a reward (money, a loot hoard rolled into the
+## game ships one, for a board with nothing else on it that the player could do (`when_idle`). A row carries its own
+## words (the pack's), a goal (a market good brought to the board, or a named foe slain) and a reward (money, a loot hoard rolled into the
 ## player's inventory, a spell the player learns). Nothing in a row is executed.
+##
+## Work that one person gives (the theme's quests/giver_work.json: the guild's clerk, the temple's sister, the lord) is a
+## row with a `giver`: asked for, taken and handed in by talk with them, never on the board (ValleyTalk).
 ##
 ## The state is the player's journal: an accepted errand is a PlayerQuestLog entry (quest id ERRAND_PREFIX + row id,
 ## quest kind "errand"), a finished one is that entry completed. So Continue, the autosave ring and travel keep it
@@ -16,6 +19,8 @@ const REL := "quests/errands.json"
 const ERRAND_PREFIX := "errand_"
 const QUEST_KIND := "errand"
 const DEFAULT_DAYS := 7
+const GIVER_SUB := "quests/giver_work.json"
+const _ThemeData := preload("res://themes/theme_data.gd")
 
 var _session_ref: WeakRef = null
 var _rows: Array = []
@@ -44,7 +49,78 @@ func rows() -> Array:
 				if r is Dictionary and String((r as Dictionary).get("id", "")) != "" \
 						and (r as Dictionary).get("goal") is Dictionary and (r as Dictionary).get("reward") is Dictionary:
 					_rows.append((r as Dictionary).duplicate(true))
+		for g: Variant in (giver_doc().get("errands", []) as Array):      # work one person gives in talk, never on the board
+			if g is Dictionary and String((g as Dictionary).get("giver", "")) != "" and (g as Dictionary).get("goal") is Dictionary:
+				_rows.append((g as Dictionary).duplicate(true))
 	return _rows
+
+
+# ------------------------------------------------------------------ work one person gives (giver_work.json)
+
+static func giver_doc() -> Dictionary:
+	var v: Variant = _ThemeData.load_json(GIVER_SUB)
+	return v if v is Dictionary else {}
+
+
+static func giver_word(key: String) -> String:
+	return String((giver_doc().get("words", {}) as Dictionary).get(key, ""))
+
+
+func _giver_rows(giver: String) -> Array:
+	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) == giver)
+
+
+## Whether `giver` (a cast key) has work of their own to give, now or ever.
+func is_giver(giver: String) -> bool:
+	return not _giver_rows(giver).is_empty()
+
+
+func only_own(giver: String) -> bool:
+	return giver in (giver_doc().get("only_own", []) as Array)
+
+
+## What `slot` has in hand from `giver`: the row, {} when nothing. One whose days have run out lapses here.
+func in_hand(slot: int, giver: String) -> Dictionary:
+	for r: Dictionary in _giver_rows(giver):
+		var e := _entry(slot, String(r["id"]))
+		if String(e.get("status", "")) != "active":
+			continue
+		if _tick() - int(e.get("accepted_tick", 0)) > int(r.get("days", DEFAULT_DAYS)) * 1440:
+			session.quest_log.fail_quest(slot, quest_id_of(String(r["id"])), _tick(), giver_word("lapsed"))
+			continue
+		return r
+	return {}
+
+
+## The work `giver` asks `slot` for now, as a quest record: the first not yet taken, `gap_days` after the last was
+## settled; {} while one is in hand and when all are done.
+func offer_of(slot: int, giver: String) -> Dictionary:
+	if not in_hand(slot, giver).is_empty():
+		return {}
+	var last := -1000000000
+	var next: Dictionary = {}
+	for r: Dictionary in _giver_rows(giver):
+		var e := _entry(slot, String(r["id"]))
+		if not e.is_empty():
+			last = maxi(last, int(e.get("closed_tick", 0)))
+		elif next.is_empty():
+			next = r
+	return quest_of(next) if not next.is_empty() and _tick() - last >= int(giver_doc().get("gap_days", 1)) * 1440 else {}
+
+
+## `slot` speaks with `key`: word they were to carry to them is told now. The person's answers, one per job.
+func tell(slot: int, key: String) -> Array[String]:
+	var out: Array[String] = []
+	for r: Dictionary in rows():
+		if String((r["goal"] as Dictionary).get("tell", "")) != key or key == "" or in_hand(slot, String(r["giver"])) != r or _told(slot, r):
+			continue
+		(session.quest_log.accepted_entry(slot, quest_id_of(String(r["id"])))["notes"] as Array).append(String(r["told_note"]))
+		out.append(String(r.get("heard", "")))
+	return out
+
+
+func _told(slot: int, r: Dictionary) -> bool:
+	return String(r.get("told_note", "")) in (_entry(slot, String(r["id"])).get("notes", []) as Array)
 
 
 func row(errand_id: String) -> Dictionary:
@@ -75,14 +151,27 @@ func _settlement_of(r: Dictionary) -> int:
 ## The errand as a quest record (the shape QuestDirector's quests have, so the journal and the board read it alike).
 func quest_of(r: Dictionary) -> Dictionary:
 	var goal: Dictionary = r["goal"]
+	var clock := {"days_remaining": maxi(1, int(r.get("days", DEFAULT_DAYS))), "stage": "simmer", "clock_kind": "standard"}
+	if goal.has("slain"):
+		clock["words"] = ""                 # it stands as long as the foe does
 	return {
-		"quest_id": quest_id_of(String(r["id"])), "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
+		"when_idle": bool(r.get("when_idle", false)),
+		"quest_id": quest_id_of(String(r["id"])), "giver_name": _name_of(String(r.get("giver", ""))), "state": "active", "state_token": "open", "quest_kind": QUEST_KIND,
 		"situation_kind": QUEST_KIND, "settlement_id": _settlement_of(r), "template_id": String(r["id"]),
 		"surfaces": {"title": String(r.get("title", r["id"])), "notice": String(r.get("offer", "")),
 			"objective": String(r.get("objective", "")), "journal_full": String(r.get("offer", r.get("objective", "")))},
-		"clock": {"days_remaining": maxi(1, int(r.get("days", DEFAULT_DAYS))), "stage": "simmer", "clock_kind": "standard"},
+		"clock": clock,
 		"goal": {"good": String(goal.get("good", "")), "count": maxi(0, int(goal.get("count", 0)))},
 	}
+
+
+func _name_of(giver: String) -> String:
+	var s := session
+	var d: Object = s.get(&"deeds") if s != null and giver != "" else null
+	if d == null:
+		return ""
+	var id := int(d.call(&"person_by_key", giver))
+	return String((d.call(&"ensure") as Object).call(&"display_name", id)) if id != 0 else ""
 
 
 func _entry(slot: int, errand_id: String) -> Dictionary:
@@ -98,13 +187,25 @@ func open_for(slot: int) -> Array:
 	var out: Array = []
 	for r: Dictionary in rows():
 		var e := _entry(slot, String(r["id"]))
-		if not e.is_empty() and String(e.get("status", "")) != "active":
+		if r.has("giver") or not e.is_empty() and String(e.get("status", "")) != "active":
 			continue
+		if e.is_empty() and (r["goal"] as Dictionary).has("slain") and not _lives(String(r["goal"]["slain"])):
+			continue                        # nobody asks for what is done
 		var q := quest_of(r)
 		q["accepted"] = not e.is_empty()
 		q["ready"] = not e.is_empty() and goal_met(slot, String(r["id"]))
 		out.append(q)
 	return out
+
+
+## Whether the person `key` of the town's cast (people/data/valley_cast.json) lives.
+func _lives(key: String) -> bool:
+	var s := session
+	if s == null or s.get(&"deeds") == null:
+		return false
+	s.deeds.ensure()
+	var id := int(s.deeds.store.person_by_key(StringName(key)))
+	return id == 0 or (int(s.deeds.store.persons[id].flags) & PeopleEnums.P_ALIVE) != 0
 
 
 func goal_met(slot: int, errand_id: String) -> bool:
@@ -113,6 +214,10 @@ func goal_met(slot: int, errand_id: String) -> bool:
 	if r.is_empty() or s == null or s.get(&"surfaces") == null or not s.surfaces.has_player(slot):
 		return false
 	var g: Dictionary = r["goal"]
+	if g.has("slain"):
+		return not _lives(String(g["slain"]))
+	if g.has("tell"):
+		return _told(slot, r)
 	var good := String(g.get("good", ""))
 	return good == "" or s.surfaces.goods_of(slot, StringName(good)) >= maxi(0, int(g.get("count", 0)))
 
@@ -153,10 +258,12 @@ func turn_in(slot: int, errand_id: String) -> Dictionary:
 	var s := session
 	var g: Dictionary = r["goal"]
 	var good := String(g.get("good", ""))
-	if good != "":
-		s.surfaces.credit_goods(slot, StringName(good), -maxi(0, int(g.get("count", 0))))
 	var rw: Dictionary = r["reward"]
 	var pay := maxi(0, int(rw.get("pay", 0)))
+	if good != "":
+		if bool(rw.get("worth", false)):          # what the goods cost at the town's stalls today, before they leave the pack
+			pay += s.surfaces.buy_price(StringName(good)) * maxi(0, int(g.get("count", 0)))
+		s.surfaces.credit_goods(slot, StringName(good), -maxi(0, int(g.get("count", 0))))
 	if pay > 0:
 		s.surfaces.credit_coin(slot, pay)   # theme-lint: ok (ValleySurfaces API name)
 	var item_ids: Array = []

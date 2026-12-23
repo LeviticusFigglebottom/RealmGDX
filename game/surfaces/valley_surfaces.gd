@@ -26,6 +26,9 @@ const BP := 10000
 const MIN_PRICE_MULT_BP := 2500      # 0.25x floor (GAME_PLAN §4.4)
 const MAX_PRICE_MULT_BP := 40000     # 4.00x ceiling (GAME_PLAN §4.4)
 const SELL_RATIO_BP := 7500          # merchants buy at 75% of current local price
+## economy.trade_terms (the journey's rule): what a stall pays, in basis points of its own price.
+const TRADE_TERMS := {"generous": 8500, "usual": SELL_RATIO_BP, "hard": 5000}
+var sell_ratio_bp: int = SELL_RATIO_BP
 const INN_ROOM_RATE := 12            # copper coins per night
 const MAX_NIGHTS := 365
 const MAX_QTY := 10000
@@ -310,7 +313,18 @@ func buy_price(good: StringName, market_id: StringName = &"") -> int:
 func sell_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
-	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
+	return maxi(1, (base * mult * sell_ratio_bp) / (BP * BP))
+
+
+## The journey's rules (economy.trade_terms). An unknown word keeps the usual terms.
+func apply_knobs(overrides: Dictionary) -> void:
+	sell_ratio_bp = int(TRADE_TERMS.get(String(overrides.get("economy.trade_terms", "usual")), SELL_RATIO_BP))
+
+
+## Generous terms and a buyer's perk together must not make a loop: over the usual terms a stall pays at most nine
+## tenths of what the same slot would pay for the ware.
+func _no_loop(unit: int, own_price: int) -> int:
+	return unit if sell_ratio_bp <= SELL_RATIO_BP else maxi(1, mini(unit, (own_price * 9) / 10))
 
 
 # One rule for both sides of a trade (lane N, docs/cloud/n/reach/copper_ahead.md). A trade moves the price of the next unit, so a bid held
@@ -331,9 +345,9 @@ func _multipliers(good: StringName, qty: int, buying: bool, market_id: StringNam
 	return flat
 
 
-## What a stall whose board stands at `mult_bp` pays for a unit, before any perk.
-static func _stall_pays(good: StringName, mult_bp: int) -> int:
-	return maxi(1, (int(BASE_PRICES.get(good, 10)) * mult_bp * SELL_RATIO_BP) / (BP * BP))
+## What a stall whose board stands at `mult_bp` pays for a unit, before any perk; `ratio_bp` is the journey's terms (sell_ratio_bp).
+static func _stall_pays(good: StringName, mult_bp: int, ratio_bp := SELL_RATIO_BP) -> int:
+	return maxi(1, (int(BASE_PRICES.get(good, 10)) * mult_bp * ratio_bp) / (BP * BP))
 
 
 ## The board's price at `mult_bp` (less the council's relief) x the slot's buying perk, never under the board's floor
@@ -347,12 +361,12 @@ func _perk_price(player_slot: int, good: StringName, mult_bp: int, relief_bp: in
 
 
 func _ask(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief_bp: int) -> int:
-	var back := _stall_pays(good, after_bp)
+	var back := _stall_pays(good, after_bp, sell_ratio_bp)
 	return maxi(_perk_price(player_slot, good, now_bp, relief_bp), back + 1 if back > 1 else 1)
 
 
 func _bid(player_slot: int, good: StringName, now_bp: int, after_bp: int, relief_bp: int) -> int:
-	var unit := _stall_pays(good, now_bp)
+	var unit := _no_loop(_stall_pays(good, now_bp, sell_ratio_bp), _perk_price(player_slot, good, now_bp, relief_bp))
 	if skill_book == null or not skill_book.has_slot(player_slot):
 		return unit
 	var m := skill_book.fx(player_slot, "trade.sell_mult")
@@ -499,8 +513,14 @@ func open_inn(inn_id: StringName, p_name: String, rate_cp: int) -> void:
 		inns[inn_id] = {name = p_name, rate = clampi(rate_cp, 1, MAX_COIN)}
 
 
-func room_rate(inn_id: StringName) -> int:
-	return int((inns.get(inn_id, {}) as Dictionary).get("rate", INN_ROOM_RATE))
+## Cloud X rank: (player_slot, inn_id, rate) -> the rate that slot pays (ValleyRegard.room_terms; set by ValleyCouncil).
+var room_terms: Callable = Callable()
+
+
+## A night's price at `inn_id`; with a slot, what that slot pays.
+func room_rate(inn_id: StringName, player_slot := -1) -> int:
+	var rate := int((inns.get(inn_id, {}) as Dictionary).get("rate", INN_ROOM_RATE))
+	return maxi(1, int(room_terms.call(player_slot, inn_id, rate))) if player_slot >= 0 and room_terms.is_valid() else rate
 
 
 func _place_name(id: StringName) -> String:
@@ -665,7 +685,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var nights := int(a.get("nights", 1))
 			if nights <= 0 or nights > MAX_NIGHTS:
 				return {ok = false, reason = "invalid nights %d (must be 1..%d)" % [nights, MAX_NIGHTS]}
-			var cost := room_rate(inn_id) * nights
+			var cost := room_rate(inn_id, s) * nights
 			if cost <= 0 or int(p.coin) < cost:
 				return {ok = false, reason = "insufficient coin for room (%d < %d)" % [int(p.coin), cost]}
 			p.coin = int(p.coin) - cost

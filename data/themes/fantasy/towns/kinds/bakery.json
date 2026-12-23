@@ -1,5 +1,5 @@
 {
- "id": "bakery",
+ "id": "bakery", "look_role": "baker",
  "doc": "The ovens are lit at four, the first loaves out by six, and by noon there is nothing left but crumbs and the smell. Buys grain by the sack and timber for the ovens.",
  "types": ["bakery"],
  "frontage": true,
