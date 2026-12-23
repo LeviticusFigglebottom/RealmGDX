@@ -48,6 +48,14 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## Longer than the goal line's look at the world (GOAL_EVERY_S), on a fast screen and on a slow machine.
+func _a_while() -> void:
+	var t0 := Time.get_ticks_msec()
+	await _frames(60)
+	while Time.get_ticks_msec() - t0 < 1500:
+		await process_frame
+
+
 func _put(at: Vector2) -> void:
 	v.player_actor.global_position = Vector3(at.x, v.world.ground_y_at(at.x, at.y) + 0.05, at.y)
 	v.player_actor.velocity = Vector3.ZERO
@@ -338,16 +346,17 @@ func _go() -> void:
 	# CG12: one goal, told once
 	OrientationLine.of(v.session).set_card_hidden(0, false)
 	ql.pin_quest(0, "orient_" + OrientationLine.of(v.session).current_step_id(0))
-	await _frames(60)
+	await _a_while()
 	var ov: OnboardingOverlay = v.hud_orchestrator.onboarding_overlay
 	var with_card := ov.is_effectively_visible(0) and v.hud.is_goal_visible() == ov.compact_quest      # folded to its title, it leaves the goal to the line
 	var was_seen := {"card": ov.is_effectively_visible(0), "folded": ov.compact_quest, "line": v.hud.is_goal_visible(), "suppressed": v.hud.get(&"_external_suppressed"), "overlay": v.hud.is_any_overlay_open(), "talk": v.hud.get(&"_dialogue_open"),
-		"page": (v.hud_orchestrator.screens_host as PlayerScreensHost).is_open(), "pause": v.pause_menu.visible}
+		"page": (v.hud_orchestrator.screens_host as PlayerScreensHost).is_open(), "pause": v.pause_menu.visible, "stopped": paused, "runs": v.can_process(), "down": v.player_actor.is_down(),
+		"overlay_off": ov.is_suppressed(), "world": launcher.active_scene_id, "same": launcher.active_world == v, "beat": ov.has_quest_beat(0), "hour": posmod(int(v.session.chronicle.call(&"get_tick")), 1440) / 60.0}
 	ValleyOrientation.of(v).choose("hide")
-	await _frames(60)
+	await _a_while()
 	u.check(with_card and v.hud.is_goal_visible(), "CG12: the card open, no goal line; the card hidden, the line", [with_card, was_seen, v.hud.goal_text()])
 	ql.pin_quest(0, "t_grain")
-	await _frames(60)
+	await _a_while()
 	u.check(v.hud.is_goal_visible() and v.hud.goal_text() == "Words of t_grain", "CG12: another quest followed: the line tells that one")
 
 	# CG13 and CG15 need a real window: a headless one takes no size, and what they judge is a size
