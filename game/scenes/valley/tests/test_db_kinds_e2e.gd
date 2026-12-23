@@ -164,7 +164,7 @@ func _run() -> void:
 		used[lv.interact_prompt()] = hud_words(lv)
 	used.erase("")
 	print("     below ground: \"%s\"; %s" % [way, str(used)])
-	_ok(way.contains("Leave ") and not used.is_empty() and used.keys().all(func(w: Variant) -> bool: return String(used[w]) == String(w)),
+	_ok(way == LivingValley.WAY_OUT_WORDS and not used.is_empty() and used.keys().all(func(w: Variant) -> bool: return String(used[w]) == String(w)),
 		"DK6 below ground the HUD shows the key's words, at the mouth and at %d things to use" % used.size())
 	# DK7: while a stair or door holds him behind its card, the foes' clock stands still
 	var bst: DungeonBestiary = st.get("bestiary", null)
