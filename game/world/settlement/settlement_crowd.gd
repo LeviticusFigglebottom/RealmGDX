@@ -833,10 +833,19 @@ func _link(tw: Town, i: int, j: int) -> void:
 	if i == j or (tw.adj[i] as PackedInt32Array).has(j):
 		return
 	var w := tw.nodes[i].distance_to(tw.nodes[j])
-	(tw.adj[i] as PackedInt32Array).append(j)
-	(tw.wts[i] as PackedFloat32Array).append(w)
-	(tw.adj[j] as PackedInt32Array).append(i)
-	(tw.wts[j] as PackedFloat32Array).append(w)
+	_link_one(tw, i, j, w)
+	_link_one(tw, j, i, w)
+
+
+## Into the arrays the net keeps. (An append on `(tw.adj[i] as PackedInt32Array)` lands in a copy the cast makes: for a week
+## the net had no links, and everybody walked across country.)
+static func _link_one(tw: Town, from: int, to: int, w: float) -> void:
+	var nb: PackedInt32Array = tw.adj[from]
+	var wt: PackedFloat32Array = tw.wts[from]
+	nb.append(to)
+	wt.append(w)
+	tw.adj[from] = nb
+	tw.wts[from] = wt
 
 
 ## Nodes: every street vertex (long segments split at DENSIFY_M) and the centre. Edges: along each street; between
@@ -878,9 +887,9 @@ func _build_graph(tw: Town) -> void:
 	var grid := {}
 	for i in range(1, tw.nodes.size()):
 		var g := Vector2i(floori(tw.nodes[i].x / cell), floori(tw.nodes[i].y / cell))
-		if not grid.has(g):
-			grid[g] = PackedInt32Array()
-		(grid[g] as PackedInt32Array).append(i)
+		var here: PackedInt32Array = grid.get(g, PackedInt32Array())
+		here.append(i)
+		grid[g] = here
 	for i in range(1, tw.nodes.size()):
 		var p := tw.nodes[i]
 		var g := Vector2i(floori(p.x / cell), floori(p.y / cell))
