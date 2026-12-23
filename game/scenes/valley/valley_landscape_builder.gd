@@ -1045,27 +1045,33 @@ func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 	body.collision_layer = 1
 	body.collision_mask = 0
 
-	var shape := HeightMapShape3D.new()
-	# Voxel ground: a 0.5 m node grid, so a 0.25 m terrace is a short ramp and a cliff is a wall.
+	# Voxel ground: a 0.5 m node grid, so a 0.25 m terrace is a short ramp and a cliff is a wall. In 8 x 16 pieces of
+	# 129 x 65 nodes that share their edge rows, as the country's blocks are (RegionPager._quarters): the same ground to
+	# a ray or a body, and a dug plot (lane DG, ValleyEarth) changes one small piece and never a million nodes.
+	# Uniform scale with heights / cell, so GodotPhysics and Jolt never meet a non-uniform scale.
+	const NODES := 1025
+	const PIECE_W := 128
+	const PIECE_D := 64
 	var col_cell := 0.5
-	var side := 1025
 	var src := voxel_field.collision_heights()
-	shape.map_width = side
-	shape.map_depth = side
-	# Use uniform scale (col_cell, col_cell, col_cell) with heights / col_cell so GodotPhysics & Jolt
-	# never complain about non-uniform scale on CollisionShape3D while preserving exact world heights!
-	var scaled_h := PackedFloat32Array()
-	scaled_h.resize(src.size())
-	var inv_s := 1.0 / col_cell
 	for i in src.size():
-		scaled_h[i] = src[i] * inv_s
-	shape.map_data = scaled_h
-
-	var cs := CollisionShape3D.new()
-	cs.name = "ValleyHeightMapShape"
-	cs.shape = shape
-	cs.scale = Vector3(col_cell, col_cell, col_cell)
-	body.add_child(cs)
+		src[i] /= col_cell
+	for qz in (NODES - 1) / PIECE_D:
+		for qx in (NODES - 1) / PIECE_W:
+			var data := PackedFloat32Array()
+			for j in PIECE_D + 1:
+				var row := (qz * PIECE_D + j) * NODES + qx * PIECE_W
+				data.append_array(src.slice(row, row + PIECE_W + 1))
+			var shape := HeightMapShape3D.new()
+			shape.map_width = PIECE_W + 1
+			shape.map_depth = PIECE_D + 1
+			shape.map_data = data
+			var cs := CollisionShape3D.new()
+			cs.name = "ValleyHeightMapShape_%d_%d" % [qx, qz]
+			cs.shape = shape
+			cs.scale = Vector3(col_cell, col_cell, col_cell)
+			cs.position = Vector3((float(qx) + 0.5) * PIECE_W * col_cell - PLAYABLE_HALF_EXTENT, 0.0, (float(qz) + 0.5) * PIECE_D * col_cell - PLAYABLE_HALF_EXTENT)
+			body.add_child(cs)
 
 	# Perimeter boundary walls around [-256, +256]^2 so players stay smoothly inside the playable valley.
 	var half := PLAYABLE_HALF_EXTENT

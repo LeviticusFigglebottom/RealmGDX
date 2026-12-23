@@ -351,6 +351,9 @@ func after_world_ready() -> void:
 	apply_restored()
 	LoadTrace.add("economy.apply_restored", lt)
 	lt = Time.get_ticks_usec()
+	ValleyEarth.of(host).build(host.get("world") as ValleyWorld)  # lane DG: the ground hands have changed, before anything stands on it
+	LoadTrace.add("economy.earth", lt)
+	lt = Time.get_ticks_usec()
 	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	LoadTrace.add("economy.grounded_props", lt)
 	lt = Time.get_ticks_usec()

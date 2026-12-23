@@ -1,0 +1,42 @@
+{
+  "schema": "realm-ai/1",
+  "id": "earth",
+  "version": 1,
+  "doc": "Lane DG, digging (docs/cloud/dg/EARTH.md). Read by game/scenes/valley/dg/valley_earth.gd and valley_earth_hand.gd. strokes: blows a cell of 0.25 m asks of a tool of power 1. minutes: the world's time a dug cell takes. yields: cells of it for one measure of the good.",
+  "tools": {
+    "spade": {"thing": "spade", "loose": 1.6, "rock": 0.0, "stamina": 5.0, "beat_s": 0.95, "price_cp": 14},
+    "pick": {"thing": "quarry_pick", "loose": 0.8, "rock": 1.0, "stamina": 7.0, "beat_s": 1.1, "price_cp": 30},
+    "hands": {"thing": "", "loose": 0.25, "rock": 0.0, "stamina": 3.0, "beat_s": 1.0}
+  },
+  "strokes": {"turf": 1.4, "earth": 1.0, "clay": 1.8, "sand": 0.8, "gravel": 1.4, "stone": 3.0, "stained": 2.8, "iron_ore": 3.6, "silver_ore": 4.0, "coal": 2.2, "set_earth": 0.8, "set_wood": 2.0, "set_stone": 3.0},
+  "minutes": {"loose": 1, "rock": 3, "pay_in": 15},
+  "yields": {"stone": ["stone", 12], "stained": ["stone", 12], "iron_ore": ["iron", 4], "silver_ore": ["luxury", 5]},
+  "blocks": {"set_earth": {"spoil": 1}, "set_wood": {"good": "timber", "per": 4}, "set_stone": {"good": "stone", "per": 4}},
+  "limits": {"depth_cells": 32, "spoil_max": 60, "reach_m": 2.6, "road_m": 0.8, "water_m": 0.4, "town_r": 62.0, "story_r": 9.0},
+  "story_sites": ["wayside_shrine", "standing_stones", "sunken_barrow", "stone_bridge", "watermill", "waterfall_cascade", "watchtower_crag", "market_cross", "village_well"],
+  "owned": [{"near": "farmland_barn", "r": 46.0, "who": "the farmer"}, {"near": "wheat_terraces", "r": 34.0, "who": "the farmer"}],
+  "words": {
+    "take_out_spade": "You take the spade in hand.",
+    "take_out_pick": "You take the pick in hand.",
+    "put_away": "You put it away.",
+    "no_tool": "You have nothing to dig with. A quarry pick can be had of the foreman at the old quarry, and any gravedigger sells a spade.",
+    "tired": "Your arms want a rest.",
+    "too_hard": "The spade rings on stone. This wants a pick.",
+    "too_deep": "Any deeper and the sides would not hold.",
+    "road": "The road is everybody's. It stays whole.",
+    "water": "Water runs in as fast as you dig.",
+    "story": "Older hands than yours laid this ground. Your tool will not bite.",
+    "footing": "Something stands on this ground. You would bring it down.",
+    "not_ready": "You look for a good place to begin.",
+    "owned": "You break ground that belongs to {who}.",
+    "town": "You break the town's own ground.",
+    "stone": "A measure of good stone.",
+    "iron": "Red ore, and heavy. A measure of iron.",
+    "luxury": "Pale threads in the rock. Silver.",
+    "stained": "The stone is stained red here. Something lies near.",
+    "way_out": "You work a few holds into the side and climb out.",
+    "way_out_prompt": "[@interact] Climb out",
+    "prompt": "{tool}: {ground}"
+  },
+  "ground": {"turf": "turf", "earth": "earth", "clay": "clay", "sand": "sand", "gravel": "gravel", "stone": "stone", "stained": "stained stone", "iron_ore": "iron ore", "silver_ore": "silver ore", "coal": "coal", "set_earth": "packed earth", "set_wood": "timber", "set_stone": "laid stone"}
+}
