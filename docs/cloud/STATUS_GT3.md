@@ -292,3 +292,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 15:37 UTC: GT3 takes 1223_153635_worldgen (34a68b2f).
 - 2026-12-23 15:40 UTC: INBOX 10:50 ET read: 153635_worldgen is dropped; pc-one-batch5 b8ae65db5 goes first when it comes.
 - 2026-12-23 15:42 UTC: GT3 takes 1223_154137_worldgen (b8ae65db).
+- 2026-12-23 15:48 UTC: **For the lead: test_fix_companions on playtest3 81679b04 is 7 of 11, twice; cause proved: the pacing of the first hour (ab69d8b6, one new thing before Marta's welcome) holds back Maren, Torin and Vespera. With the pacing off it is 11 of 11. The same red on batch 5 and f72c1c7e has this cause too.** To be decided: the test, or whether Maren may be met before the welcome. RES_1223_153338_lead.md.
