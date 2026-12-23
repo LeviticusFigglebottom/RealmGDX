@@ -1,4 +1,4 @@
-# Result 1223_100209_creatures (part, 2 to come, 10:49 UTC, by GT3)
+# Result 1223_100209_creatures (part, 1 to come, 10:51 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 09573912b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dungeon_roost: RO2, seed 1, the fight room L2R03 is a little short of floor (205, wanted 208); it was 207 in this lane's 1223_054502.** Everything else in it passes. The run on the lane's own parent 9066083b follows (343418ac, the integration parent, does not have the test).
@@ -11,7 +11,7 @@ A second run gives the same two red rows of test_creatures.
 
 **test_dungeon_space 29 of 30: the siege tunnel's ways are one voxel too narrow in six places (47, wanted 48)**, seeds 300, 307 (four times) and 314; every other kind has its room. Seeded, no time in it. The lane's own 1911b53f runs the same suite now (1223_103330).
 
-2 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+3 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ A second run gives the same two red rows of test_creatures.
 | test_dungeon_roost | **red** | 36 | 1.0 | 3 |
 | test_dungeon_roost.on_parent_9066083bb | **red** | 35 | 0.9 | 3 |
 | test_dungeon_space | **red** | 1278 | 0.8 | 3 |
+| test_dungeon_space_siege_tunnel.on_parent_9066083bb | PASS | 58 | 0.7 | 3 |
 | test_lord_bodies | PASS | 6 | 0.5 | 3 |
 | test_roost_beast | PASS | 97 | 2.6 | 3 |
 
