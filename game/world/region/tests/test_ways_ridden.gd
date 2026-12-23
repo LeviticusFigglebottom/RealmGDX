@@ -22,7 +22,8 @@ const HEAD_M := 2.4                  # a rider's head and shoulders above the wa
 
 var fails := 0
 var judged := 0
-var longest := 0                     # the longest wait for ground, ms
+var longest := 0                     # the longest wait for ground, ms, and what it was for: in the summary, so that a slower country shows
+var longest_for := ""
 
 
 func _ok(c: bool, what: String) -> void:
@@ -56,7 +57,7 @@ func _come(rg: RegionPager, there: Callable, at: Vector2, who: String, still_ms 
 	var t0 := Time.get_ticks_msec()
 	var moved := t0
 	var done := -1
-	var said := false
+	var want := ""
 	while not there.call():
 		var n := 0
 		for step: String in rg.stats.get("steps", {}):
@@ -66,15 +67,42 @@ func _come(rg: RegionPager, there: Callable, at: Vector2, who: String, still_ms 
 		if n != done:
 			done = n
 			moved = now
-		if not said and now - t0 > 20000:
-			said = true
-			print("       20 s at (%.1f, %.1f), %s: %s" % [at.x, at.y, who, _waits_for(rg, at)])
+		if want == "" and now - t0 > 3000:
+			want = "after 3 s it waited for: " + _waits_for(rg, at)
+		if now - t0 > 20000 and not want.contains("after 20 s"):
+			want += "; after 20 s for: " + _waits_for(rg, at)
+			print("       (%.1f, %.1f), %s, %s" % [at.x, at.y, who, want])
 		if now - moved > still_ms or now - t0 > 300000:
 			print("       never came, %d s, (%.1f, %.1f), %s: %s" % [(now - t0) / 1000, at.x, at.y, who, _waits_for(rg, at)])
 			return false
 		await process_frame
-	longest = maxi(longest, Time.get_ticks_msec() - t0)
+	if Time.get_ticks_msec() - t0 > longest:
+		longest = Time.get_ticks_msec() - t0
+		longest_for = "%s at (%.1f, %.1f), %s" % [who, at.x, at.y, want if want != "" else "nothing long"]
 	return true
+
+
+## What the country cost by its own clocks: the pager's steps on the main thread, the growth of the houses, the jobs of blocks and
+## sites. The box may be shared; the counts are the same everywhere, and the times can be told apart by kind.
+func _cost(rg: RegionPager) -> void:
+	var per: Dictionary = rg.stats.get("steps", {})
+	var names := per.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return int(per[a][2]) > int(per[b][2]))
+	var said := PackedStringArray()
+	for k: String in names.slice(0, 9):
+		said.append("%s %d x, %.0f ms" % [k, per[k][0], per[k][2] / 1000.0])
+	print("       cost, steps: ", "; ".join(said))
+	var g: Dictionary = rg.sites_kit.get("grow_ms")
+	var gk := g.keys()
+	gk.sort_custom(func(a: String, b: String) -> bool: return float(g[a]) > float(g[b]))
+	var sum := 0.0
+	for k2: String in gk:
+		sum += float(g[k2])
+	print("       cost, prefabs: %d grown in %.0f ms; the longest %s" % [gk.size(), sum, ", ".join(gk.slice(0, 6).map(func(k3: String) -> String: return "%s %.0f" % [k3.left(60), g[k3]]))])
+	for of: String in ["block_job_ms", "site_ms", "site_shape_us", "site_step_us"]:
+		var v: Array = rg.stats.get(of, [])
+		if not v.is_empty():
+			print("       cost, %s: %d, in all %.0f, the longest %.0f" % [of, v.size(), v.reduce(func(a: float, b: float) -> float: return a + b, 0.0), v.max()])
 
 
 func _waits_for(rg: RegionPager, p: Vector2) -> String:
@@ -193,7 +221,7 @@ func _run() -> void:
 	for i in SETS.size():
 		if set_i < 0 or set_i == i:
 			await _ride(i, only)
-	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %s (the longest wait for ground %.1f s: %s)" % ["PASS" if fails == 0 else "%d FAILED" % fails, longest / 1000.0, longest_for])
 	quit(0 if fails == 0 else 1)
 
 
@@ -338,7 +366,7 @@ func _ride(set_i: int, only: String) -> void:
 	print("       %.0f m of way felt, three tracks" % looked)
 	_ok(looked > (40.0 if only == "gates" else 500.0) and float(judged) * STEP_M > looked * 2.5, "every track felt was judged (%d heights)" % judged)
 	_ok(is_finite(plant_at.x), "a clear place was found for the planted sills")
-	print("       the longest wait for ground was %.1f s" % (longest / 1000.0))
+	_cost(rg)
 	var off := Vector2(d.half + 4000.0, 0.0)              # where no page can ever come
 	_ok(not await _come(rg, func() -> bool: return rg.collision_live(off.x, off.y), off, "planted: outside the country", 2000), "ground that never comes is told from ground that comes late")
 	_ok(late == 0, "the ground was there under every step (%d places it was not)" % late)
