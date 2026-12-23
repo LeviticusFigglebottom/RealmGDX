@@ -24,6 +24,14 @@ var town_reasons: Array = []
 ## Weak ref to a ValleySession (through its `deeds`) or a ValleyDeeds, whose `store` (a PersonStore, or null before
 ## the people are built) carries `town_reasons`; when bound it wins over `town_reasons`.
 var town_source: WeakRef = null
+## Cloud WE: what the weather asks of the town (town_acts reasons "weather_wet", "weather_hard"; WeWeatherLife sets it
+## when the weather turns and only then). People answer one after another within SKY_SPREAD_MIN minutes of the turn.
+const SKY_SPREAD_MIN := 6
+## A town in these throes acts on them before the weather.
+const BEFORE_SKY := ["siege_shut", "siege", "fire"]
+var _sky: Array = []
+var _sky_was: Array = []
+var _sky_at := -1                # the minute of the day it turned, -1 once everybody has answered
 var _town_rules: Array = []
 var _ruin_lot := ""
 var _rows: Dictionary = {}       # row key -> data row
@@ -91,6 +99,28 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 			})
 
 
+## The weather turned at `minute` of the day: `reasons` hold from now. `at_once`: as if it had long been so.
+func sky_turned(reasons: Array, minute: int, at_once := false) -> void:
+	_sky_was = reasons if at_once else _sky
+	_sky = reasons
+	_sky_at = -1 if at_once else minute
+
+
+func sky_hard() -> bool:
+	return "weather_hard" in _sky
+
+
+## What the weather asks of this person now: the last weather's until they have taken in the turn.
+func _sky_for(person: Dictionary, minute: int) -> Array:
+	if _sky_at < 0:
+		return _sky
+	var since := posmod(minute - _sky_at, 1440)
+	if since > SKY_SPREAD_MIN:
+		_sky_at = -1
+		return _sky
+	return _sky if since >= posmod(AiData.key_id(String(person.get("key", ""))), SKY_SPREAD_MIN) else _sky_was
+
+
 func row_keys() -> Array:
 	return _rows.keys()
 
@@ -155,6 +185,10 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if _town_rules.is_empty():
 		return res
 	var reasons := current_town_reasons()
+	var sky := _sky_for(person, minute)
+	if not sky.is_empty():
+		var first := reasons.filter(func(r: Variant) -> bool: return String(r) in BEFORE_SKY)
+		reasons = first + sky + reasons.filter(func(r: Variant) -> bool: return not String(r) in BEFORE_SKY)
 	if reasons.is_empty():
 		return res
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
@@ -190,6 +224,8 @@ func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> D
 				continue
 			if String(person.get("role", "")) in (rule.get("not_roles", []) as Array):
 				continue
+			if rule.has("who") and not String(person.get("key", "")) in (rule["who"] as Array):
+				continue
 			if not AiData.in_window(m, AiData.parse_hm(String(rule["from"])), AiData.parse_hm(String(rule["to"]))):
 				continue
 			var roll := RealmRng.draw_int_range(world_seed, AiData.key_id(String(person.get("key", ""))),
@@ -200,6 +236,7 @@ func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> D
 			out["zone"] = String(rule["zone"])
 			out["activity"] = String(rule["activity"])
 			out["source"] = "town:" + reason
+			out["was"] = act
 			if bool(rule.get("at_ruin", false)):
 				out["lot"] = _ruin_lot
 			return out

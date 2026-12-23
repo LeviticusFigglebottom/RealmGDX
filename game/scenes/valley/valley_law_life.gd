@@ -475,7 +475,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var pr: Object = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
 		var body: Variant = lv.get(&"player_actor")
 		if pr != null and body is Node3D:
-			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers"), Callable(pr, &"_los"))
+			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers", true), Callable(pr, &"_los"))
 			if not saw.is_empty():
 				_say(lv, "%s sees you by the light of the fire and cries out. The watch has your name." % String(lw.store().call(&"first_name", int(saw[0]))))
 	lw.charge_known_live(slot)

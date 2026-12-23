@@ -1909,7 +1909,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
 	var res := df.tick_combat(dt, [{
+		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
 	}], frozen)
@@ -5079,7 +5081,9 @@ func _tick_live_combat(dt: float) -> void:
 			# RigActor.receive_hit, which is where his block, parry and dodge i-frames answer, where the health and
 			# stamina come off, and where he staggers or goes down. Nothing is applied a second time here.
 			last_enemy_attack_event = {}
+			var we := WeWeatherLife.on(self)
 			combat_encounters.set_player_targets([{
+				"eyes": we.eyes() if we != null else 1.0, "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
 				"gait": WildlifeHerds.gait_of(player_actor),
 				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,

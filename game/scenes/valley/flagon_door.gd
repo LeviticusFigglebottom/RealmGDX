@@ -343,7 +343,7 @@ func _hang_lamp() -> void:
 func _process(_dt: float) -> void:
 	var rig: Variant = host.get("atmosphere_rig") if _lamp != null and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
-		_lamp.burn((rig as AtmosphereRig).get_hour())
+		_lamp.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 
 
 ## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes

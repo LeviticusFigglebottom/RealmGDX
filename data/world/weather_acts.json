@@ -1,7 +1,7 @@
 {
   "format": "realm-weather-acts",
   "schema_version": 1,
-  "doc": "How the weather acts (cloud WE, docs/cloud/we/REACH.md). Read by game/world/weather/weather_acts.gd, the only place where a rule asks what the weather does. States are WeatherClimateSim.WEATHER_STATES. sight: how much of his sight an eye keeps in each state (person, beast) and in full dark without a light; floor: never less. nose: how much of its scent range a beast keeps. arrow_push: the share of the wind's speed an arrow takes up as sideways acceleration in a second. damp: how much of a flame's heat each state's rain takes. carry: from this wind (m/s) sparks fly, and at full they reach reach_m. pace: how much of his pace each traveller loses in full mud and in full snow; paved ways lose paved_share of it. pass: snow on the passes (0..1) where the way grows hard and where it shuts. ice: how thick (0..1) it must be to bear a man, a horse, a cart. lightning_h: chance in an hour of a storm that a dry tree or a thatch near by is struck.",
+  "doc": "How the weather acts (cloud WE, docs/cloud/we/REACH.md). Read by game/world/weather/weather_acts.gd, the only place where a rule asks what the weather does. States are WeatherClimateSim.WEATHER_STATES. sight: how much of his sight an eye keeps in each state (person, beast) and in full dark without a light; floor: never less. nose: how much of its scent range a beast keeps. arrow_push: the share of the wind's speed an arrow takes up as sideways acceleration in a second. damp: how much of a flame's heat each state's rain takes. carry: from this wind (m/s) sparks fly, and at full they reach reach_m. pace: how much of his pace each traveller loses in full mud and in full snow; paved ways lose paved_share of it. pass: snow on the passes (0..1) where the way grows hard and where it shuts. ice: how thick (0..1) it must be to bear a man, a horse, a cart. lightning_h: chance in an hour of a storm that a dry tree or a thatch near by is struck. shelter: which weather sends people out of doors in: wet (whoever only idles) or hard (whoever has no need to be out). gloom: weather so dark that lamps are lit by day. open_flames: carried lights the rain puts out. keep_m: however thick the weather, one already after the player does not lose him nearer than this (foe, beast, the watch).",
   "sight": {
     "clear": {"person": 1.0, "beast": 1.0},
     "overcast": {"person": 1.0, "beast": 1.0},
@@ -28,5 +28,9 @@
   "mud_from": 0.25,
   "pass": {"hard": 0.35, "shut": 0.65},
   "ice": {"man": 0.3, "horse": 0.6, "cart": 0.85},
-  "lightning_h": 0.04
+  "lightning_h": 0.04,
+  "shelter": {"rain": "wet", "snow": "wet", "storm": "hard", "blizzard": "hard", "sandstorm": "hard"},
+  "gloom": ["storm", "blizzard", "sandstorm", "fog"],
+  "open_flames": ["torch", "kit.torch"],
+  "keep_m": {"foe_loses": 14.0, "beast_loses": 12.0, "watch_loses": 40.0}
 }

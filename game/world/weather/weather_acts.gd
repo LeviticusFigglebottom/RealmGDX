@@ -111,6 +111,46 @@ static func nose(from: Variant) -> float:
 	return maxf(0.2, 1.0 + (v - 1.0) * strength(from))
 
 
+## How well a beast finds somebody now: the better of its eyes and its nose, never better than on a clear still day.
+static func beast_finds(from: Variant, minute := -1.0, lit := false) -> float:
+	return clampf(maxf(sight(from, minute, BEAST, lit), nose(from)), 0.0, 1.0)
+
+
+## However thick the weather, one already after somebody does not lose him nearer than this ("foe_loses",
+## "beast_loses", "watch_loses"): `clear_m` shortened by `share`, held at that.
+static func loses_at(clear_m: float, share: float, key: String) -> float:
+	return minf(clear_m, maxf(clear_m * share, float((rules().get("keep_m", {}) as Dictionary).get(key, clear_m))))
+
+
+# ------------------------------------------------------------------ people out of doors
+
+## What the weather asks of whoever is out of doors: &"" (nothing), &"wet" (the idle go in), &"hard" (whoever has no
+## need to be out goes in).
+static func shelter(from: Variant) -> StringName:
+	return StringName(String((rules().get("shelter", {}) as Dictionary).get(state(from), ""))) if strength(from) > 0.0 else &""
+
+
+## So dark by day that lamps are lit.
+static func gloom(from: Variant) -> bool:
+	return strength(from) > 0.0 and state(from) in (rules().get("gloom", []) as Array)
+
+
+## The hour the lamps go by: the clock's, or lamp-lighting time in a gloom by day.
+static func lamp_hour(from: Variant, hour: float) -> float:
+	return 18.5 if hour > 5.8 and hour < 18.5 and gloom(from) else hour
+
+
+## Hours until nobody need shelter any more: 0 when it is fair now, -1 when it holds for the next `hours`.
+static func fair_in_h(from: Variant, hours := 24) -> float:
+	if shelter(from) == &"":
+		return 0.0
+	var by: Dictionary = rules().get("shelter", {})
+	for t: Dictionary in sim_of(from).peek_turns(ceili(float(hours) / 6.0)):
+		if String(by.get(String(t["state"]), "")) == "":
+			return float(t["in_ticks"]) / 60.0
+	return -1.0
+
+
 # ------------------------------------------------------------------ arrows and fire
 
 ## The sideways acceleration (m/s2) the wind gives an arrow in flight.
