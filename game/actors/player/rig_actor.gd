@@ -596,7 +596,12 @@ func _move(dt: float) -> void:
 		var absorb_w := clampf(_landing_absorb_t / LANDING_ABSORB_SEC, 0.0, 1.0)
 		busy_slow *= lerpf(1.0, 1.0 - 0.28 * _landing_absorb_k, absorb_w)
 		_landing_absorb_t = maxf(0.0, _landing_absorb_t - dt)
-	var want := move_dir * move_speed * busy_slow
+	var way := move_dir
+	if slot >= 0 and goes_round():
+		way = _way.step(self, move_dir, move_speed, dt)
+	else:
+		_way.bend = 0.0
+	var want := way * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
 	# Dodge: a quick hop along the chosen direction, decaying.
@@ -779,6 +784,7 @@ func _move(dt: float) -> void:
 const CLIMB_PUSH_S := 0.22
 const CLIMB_WET_M := 12.0            # so far from where he last was in the water its level still counts as his
 var climb_out := true               # false: only a test's planted case
+var _way := HeroWay.new()
 var climb_ledges := true             # he pulls himself onto a ledge on dry land (_seek_ledge)
 var climb := {}                      # {from, land, edge, dir, rise, t, dur, held}
 var _push_t := 0.0
@@ -850,6 +856,11 @@ func _begin_climb(e: Dictionary, wall: Vector3) -> void:
 	velocity = Vector3.ZERO
 	knock = Vector3.ZERO
 	noise.emit(&"land", global_position)
+
+
+## Whether he goes round what he walks at (HeroWay): out of a fight, on his feet, on land.
+func goes_round() -> bool:
+	return not in_water and saddle == null and sitting == &"" and not yielded and not is_down() and not fsm.is_busy() and fsm.state != ActionFSM.State.BLOCK and not rival_at.is_finite()
 
 
 ## On dry land the same climb, asked for with jump: at a wall he stands before he takes its edge at once, up to CLIMB_STAND
