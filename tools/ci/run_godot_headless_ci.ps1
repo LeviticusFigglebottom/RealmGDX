@@ -592,6 +592,9 @@ $godotSuites = @(
     @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
+    @{ Name = "test_vault_fight"; Script = "res://scenes/dungeon/tests/test_vault_fight.gd" },
+    @{ Name = "test_vault_lodgers"; Script = "res://scenes/dungeon/tests/test_vault_lodgers.gd" },
+    @{ Name = "test_vault_fire"; Script = "res://scenes/dungeon/tests/test_vault_fire.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },
@@ -666,6 +669,7 @@ $godotSuites = @(
     @{ Name = "test_db_loot_rules"; Script = "res://world/dungeons/db/tests/test_db_loot_rules.gd" },
     @{ Name = "test_db_loot_roller"; Script = "res://world/dungeons/db/tests/test_db_loot_roller.gd" },
     @{ Name = "test_db_loot_ten"; Script = "res://world/dungeons/db/tests/test_db_loot_ten.gd" },
+    @{ Name = "test_db_history"; Script = "res://world/dungeons/db/tests/test_db_history.gd" },
     @{ Name = "test_db_loot_reach"; Script = "res://world/dungeons/db/tests/test_db_loot_reach.gd" },
     @{ Name = "test_db_trophy"; Script = "res://world/dungeons/db/tests/test_db_trophy.gd" },
     # Cloud DB proof bots, CI mode: novice, steady and expert bots clear a sample of kinds x sizes through the player's

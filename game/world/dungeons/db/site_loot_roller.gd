@@ -86,8 +86,39 @@ static func manifest(plan: Dictionary, world_seed: int, cat: SiteLootCatalog) ->
 	if String(out.boss_room) != "" or bool(plan.get("has_boss", false)):
 		out.boss = _boss_slice(cat, kind, tier, occ, eid, world_seed, used, nocap, cat.relic_of(String(plan.get("preset", ""))))
 		(out.boss as Dictionary)["room"] = String(out.boss_room)
+	_history_find(out, 999 if nocap else int(cat.cap_at("site_things", tier)), room_things, 99 if nocap else cat.cap("ceiling_hoard_things" if bool((out.boss as Dictionary).get("grand", false)) else "boss_things"))
 	_totals(out)
 	return out
+
+
+## The thing with a true line (SiteHistory), one a dungeon and within its caps: it takes the place of a relic of nobody
+## in particular, else the free place farthest in, else the boss's, else that of the last thing drawn. Whose killing it
+## tells of is read when it is found: the plan knows only that it lies there.
+static func _history_find(out: Dictionary, site_things: int, room_things: int, boss_things: int) -> void:
+	var slices: Array = []
+	var things_left := site_things
+	for i in range((out.room_order as Array).size() - 1, -1, -1):
+		slices.append(out.rooms[out.room_order[i]])
+		things_left -= ((slices.back() as Dictionary).finds as Array).size()
+	if not (out.boss as Dictionary).is_empty():
+		slices.append(out.boss)
+	if slices.is_empty():
+		return
+	var f := {cls = "history", id = SiteHistory.PLAIN, alts = []}
+	for sl: Dictionary in slices:
+		for i in (sl.finds as Array).size():
+			if String((sl.finds[i] as Dictionary).cls) == "relic":
+				sl.finds[i] = f
+				return
+	for sl: Dictionary in slices:
+		if (sl.finds as Array).size() < (boss_things if bool(sl.boss) else room_things) and (bool(sl.boss) or things_left > 0):
+			(sl.finds as Array).append(f)
+			return
+	for sl: Dictionary in slices:
+		for i in range((sl.finds as Array).size() - 1, -1, -1):
+			if String((sl.finds[i] as Dictionary).cls) in ["set", "lore", "chart"]:
+				sl.finds[i] = f
+				return
 
 
 ## A keepsake somebody in town wants back is the one find that sends him home to a person: a site whose rooms drew none

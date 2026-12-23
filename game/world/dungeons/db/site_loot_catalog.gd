@@ -194,6 +194,7 @@ func find_row(cls: String, id: String) -> Dictionary:
 		"keepsake": return row("keepsakes", id)
 		"relic": return row("relics", id)
 		"trophy": return row("trophies", id)
+		"history": return row("history", id)
 		"set":
 			var parts := id.split(":", true, 1)
 			var s := row("sets", parts[0])
@@ -280,7 +281,7 @@ func check(kinds: Array = []) -> Array[String]:
 			e.append("boss_hoards.%s: %d things, cap %d" % [k, int(b.get("things", 0)), th_cap])
 	# rows: names, pasts, values in their bands
 	var bands: Dictionary = rules.get("tier_value_band", {})
-	for pair: Array in [["uniques", "unique"], ["relics", "relic"], ["keepsakes", "keepsake"], ["lore", "lore"], ["tools", "tool"], ["charts", "chart"], ["sets", "set"], ["trophies", "trophy"]]:
+	for pair: Array in [["uniques", "unique"], ["relics", "relic"], ["keepsakes", "keepsake"], ["lore", "lore"], ["tools", "tool"], ["charts", "chart"], ["sets", "set"], ["trophies", "trophy"], ["history", "history"]]:
 		var sec := section(String(pair[0]))
 		for id: String in _ids(sec):
 			var r: Dictionary = sec[id]
@@ -321,6 +322,13 @@ func check(kinds: Array = []) -> Array[String]:
 			e.append("keepsakes.%s: an owner and the return, kept and sold lines are needed" % id)
 		if int(k.get("reward_cp", 0)) > int(c.get("keepsake_reward_max", 200)):
 			e.append("keepsakes.%s: reward %d cp passes keepsake_reward_max" % [id, int(k.get("reward_cp", 0))])
+	var hist := section("history")
+	for h: Array in SiteHistory.HOWS:         # every way the log tells of a killing has its thing, and its line names whom
+		var hl := String((hist.get("h_" + String(h[0]), {}) as Dictionary).get("line", ""))
+		if not hl.contains("{victim}") or not hl.contains("{killer}"):
+			e.append("history.h_%s: its line must say {victim} and {killer}" % h[0])
+	if String((hist.get(SiteHistory.PLAIN, {}) as Dictionary).get("past", "")) == "":
+		e.append("history.%s: no line for a world without a killing" % SiteHistory.PLAIN)
 	for kind: Variant in kinds:
 		var ks := String(kind)
 		if not bh.has(ks):

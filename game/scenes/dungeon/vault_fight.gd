@@ -37,6 +37,8 @@ var _reach: Dictionary = {}
 var dust_puffs := 0                    # the visible warnings shown (tests)
 var captions_shown := 0                # the rattle's caption, pushed to a shown strip (tests)
 var fight: DungeonFight = null
+var lodgers: VaultLodgers = null        # cloud DB (P42, P41): what lives in the gaol; `bestiary` stays the bones alone
+var foes: VaultFoes = null              # both, as the hero's swing, lock and feel ask for them
 var _hitstop_t := 0.0
 var _said_this_wake := false
 var _downed_t: Dictionary = {}         # slot -> seconds down
@@ -58,7 +60,7 @@ var player_actor: RigActor:
 
 
 func _melee_foes() -> Variant:
-	return bestiary
+	return foes if foes != null else bestiary
 
 
 func _toward_camera(from: Vector3) -> Vector3:
@@ -104,7 +106,7 @@ func _mount_feel() -> void:
 
 
 func _bones_to_lock(slot: int) -> Array:
-	return bestiary.get_lock_on_candidates(slot) if is_instance_valid(bestiary) else []
+	return foes.get_lock_on_candidates(slot) if foes != null else (bestiary.get_lock_on_candidates(slot) if is_instance_valid(bestiary) else [])
 
 
 ## The hero may outlive this fight: what it gave him goes with it. (Named methods, not lambdas: LockOnTargeter.add_provider.)
@@ -152,6 +154,11 @@ func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionar
 		(rb as DungeonReliquaryBridge).mechanism_updated.connect(_on_mechanism)
 		(rb as DungeonReliquaryBridge).panel_closed.connect(func(_s: int) -> void: _wake_if_due())
 	summary["ok"] = bestiary.occupants.size() > 0
+	lodgers = VaultLodgers.mount(dungeon, self, vault_seed, build_visuals)
+	var parts: Array[DungeonBestiary] = [bestiary]
+	if lodgers != null:
+		parts.append(lodgers.bestiary)
+	foes = VaultFoes.new(parts)
 	fight = DungeonFight.new(self)
 	_bind_strike()
 	return summary
@@ -215,7 +222,7 @@ func fight_loadout(_slot: int) -> WeaponLoadoutController:
 
 
 func fight_foes(_slot: int) -> Variant:
-	return bestiary
+	return _melee_foes()
 
 
 func fight_profile(slot: int) -> String:
@@ -550,8 +557,10 @@ func _process(dt: float) -> void:
 	_mount_feel()
 	var rs := rows()
 	bestiary.tick_combat(0.0 if frozen else dt, rs, frozen)
+	if lodgers != null:
+		lodgers.tick(dt, rs, frozen)
 	if feel != null:
-		feel.tick(dt, bestiary.get_lock_on_candidates(int(dungeon.get(&"local_slot"))), frozen)
+		feel.tick(dt, foes.get_lock_on_candidates(int(dungeon.get(&"local_slot"))), frozen)
 	if combat_feedback_vfx != null:
 		combat_feedback_vfx.step(dt)
 	if frozen:
