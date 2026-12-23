@@ -1,4 +1,4 @@
-# Result 1223_100209_creatures (final, 10:56 UTC, by GT3)
+# Result 1223_100209_creatures (final, 10:57 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 09573912b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dungeon_roost: RO2, seed 1, the fight room L2R03 is a little short of floor (205, wanted 208); it was 207 in this lane's 1223_054502.** Everything else in it passes. The run on the lane's own parent 9066083b follows (343418ac, the integration parent, does not have the test).
@@ -9,7 +9,7 @@ On the lane's own parent 9066083b test_dungeon_roost has the same red: FIGHT_ROO
 
 A second run gives the same two red rows of test_creatures.
 
-**test_dungeon_space 29 of 30: in the siege tunnel six main ways are one voxel too low (47 high, wanted 48)**, seeds 300, 307 (four times) and 314; with --why each names `dtimber`, the pit props' timber, as what hangs in the way. The same six in a second run; every other kind has its room. **On the lane's own parent 9066083b the kind is green (least clear 52), so it came with the join**; the other parent, 343418ac, is being run.
+**test_dungeon_space 29 of 30: in the siege tunnel six main ways are one voxel too low (47 high, wanted 48)**, seeds 300, 307 (four times) and 314; with --why each names `dtimber`, the pit props' timber, as what hangs in the way. The same six in a second run; every other kind has its room. **On the lane's own parent 9066083b the kind is green (least clear 52), so it came with the join**. The other parent, 343418ac, has the same six: it came from that side (the weapons branches prod-weapons-table, -both-views, -view-guard and -warden hold that commit too), not from this lane's work.
 
 3 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
 
