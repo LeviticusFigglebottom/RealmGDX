@@ -1,0 +1,728 @@
+extends SceneTree
+## PeopleVoice (cloud AU): steps, blows, tools, doors, crowds, bells and hosts, by the numbers. Each check that guards a
+## rule carries a planted fault that it must catch.
+##   godot --headless --path game --script res://audio/world/tests/test_people_voice.gd
+
+const Voice := preload("res://audio/world/people_voice.gd")
+
+var _fails := 0
+var _n := 0
+var bank: SoundBank
+var bridge: WorldAudioBridge
+var ws: WorldSound
+var pv: Voice
+var f: SoundFacts
+
+
+func _check(ok: bool, what: String) -> void:
+	_n += 1
+	if not ok:
+		_fails += 1
+	print("  %s %s" % ["ok  " if ok else "FAIL", what])
+
+
+class Folk extends RefCounted:              # as much of an agent as the layer looks at
+	var eid := 1
+	var pos := Vector3.ZERO
+	var yaw := 0.0
+	var speed_now := 0.0
+	var anim: RigAnimator = null
+	var phase: StringName = &"at"
+	var pose_kind: StringName = &""
+	var t := 0.0
+	var talk_look := NAN
+	var held_r: StringName = &""
+	var age := "adult"
+	var act := {}
+	var cycle_main := true
+
+
+func _initialize() -> void:
+	OS.set_environment("REALM_WORLD_SOUND", "1")
+	_run.call_deferred()
+
+
+func _run() -> void:
+	bank = SoundBank.new()
+	root.add_child(bank)
+	bank.setup()
+	bridge = WorldAudioBridge.new()
+	bridge.auto_tick = false
+	root.add_child(bridge)
+	bridge.setup(bank, null, 0, 7)
+	var host := Node3D.new()
+	root.add_child(host)
+	ws = WorldSound.mount(host, bank, bridge, 7, 0, [&"people"] as Array[StringName])
+	ws.host = null
+	ws.set_process(false)
+	pv = ws.layer(&"people")
+	pv.ears_off = true
+	f = ws.facts
+	f.place = SoundFacts.OPEN
+	_check(bridge.people == pv, "the bridge asks this layer first")
+	_loading()
+	pv.load_all()
+	_manifest()
+	_steps()
+	_blows()
+	_hands_follow_the_pose()
+	_others_feet()
+	_doors()
+	_crowds()
+	_bells()
+	_alarms()
+	_hosts()
+	_caps()
+	_captions()
+	_costs()
+	ws.host = host
+	host.free()
+	_check(bridge.people == null, "gone, the bridge is itself again")
+	bridge.free()
+	bank.free()
+	await process_frame
+	print("PEOPLE VOICE: %d checks, %d failed" % [_n, _fails])
+	quit(1 if _fails > 0 else 0)
+
+
+func _go(seconds: float, step := 1.0 / 60.0) -> void:
+	for i in roundi(seconds / step):
+		pv.tick(step, f)
+
+
+func _quiet() -> void:
+	_go(0.02)
+	pv.said.clear()
+	pv._live.clear()
+	pv._gap.clear()
+	pv._queue.clear()
+	pv._far_till.fill(0.0)
+	pv.now += 30.0
+
+
+# ------------------------------------------------------------------ files
+
+func _loading() -> void:
+	# Nothing read yet: a blow is not answered, so the old cue plays; and nothing is read on this thread.
+	var r := bridge.on_combat_hit("plate", Vector3(1, 1, 0))
+	_check(String(r.get("resolved_name", "")) == "hit_plate" and bool(r.get("ok", false)), "before the files are read the old cue plays: %s" % r.get("resolved_name", ""))
+	var t0 := Time.get_ticks_msec()
+	while not pv.is_loaded() and Time.get_ticks_msec() - t0 < 60000:
+		pv.now += 0.0
+		pv._load_some()
+		OS.delay_msec(1)
+	_check(pv.is_loaded() and pv._streams.size() > 600, "the loader's threads read %d files in %d ms" % [pv._streams.size(), Time.get_ticks_msec() - t0])
+	bank.clear_slot_logs()
+
+
+func _manifest() -> void:
+	var c: Dictionary = pv.cfg
+	var missing: Array[String] = []
+	var need: Array[String] = ["pe_weight", "pe_fall", "pe_cheer", "pe_laugh", "pe_march", "pe_crowd_battle"]
+	for g: String in ["stone", "wood", "dirt", "mud", "metal", "glass", "cloth", "grass", "water", "snow", "sand", "gravel", "leaves"]:
+		need.append_array(["pe_run_" + g, "pe_land_" + g, "pe_step_%s_common" % g] as Array[String])
+	for v: Variant in (c["strokes"] as Dictionary).values():
+		if v is Dictionary:
+			need.append(String(v["cue"]))
+	for v: Variant in (c["works"] as Dictionary).values():
+		if v is Array:
+			need.append(String(v[0]))
+	for k: String in (c["doors"]["ways"] as Dictionary).values() + (c["doors"]["out"] as Dictionary).values():
+		need.append("pe_door_" + k)
+	for k: String in (c["host"]["horn"] as Dictionary).values():
+		need.append("pe_horn_" + k)
+	for k: String in (c["host"]["drum"] as Dictionary).values():
+		need.append("pe_drum_" + k)
+	for w: String in ["edge", "blunt", "point", "fist"]:
+		for m: String in ["flesh", "cloth", "leather", "mail", "plate", "wood", "shield", "stone", "earth", "bone"]:
+			need.append("pe_hit_%s_%s" % [w, m])
+	for b: String in need:
+		if not pv.has_base(b):
+			missing.append(b)
+	_check(missing.is_empty(), "every cue the data names is there: %s" % [missing])
+	var thin: Array[String] = []
+	for b: String in pv._variants:
+		if (b.begins_with("pe_step") or b.begins_with("pe_land") or b.begins_with("pe_run")) and (pv._variants[b] as Array).size() < 4:
+			thin.append(b)
+		if b.begins_with("pe_hit") and (pv._variants[b] as Array).size() < 3:
+			thin.append(b)
+	_check(thin.is_empty(), "four variants of a step, three of a blow at the least: %s" % [thin])
+
+
+# ------------------------------------------------------------------ steps
+
+func _steps() -> void:
+	_quiet()
+	pv.ground_fn = func(_at: Vector3) -> Array: return [VoxelPalette.Surface.GRASS, VoxelTerrainField.Mat.MEADOW, 0.0]
+	for i in 60:
+		pv.now += 0.4
+		pv.answer(&"step_grass", Vector3.ZERO, 0, 1.0, -4.0, {"action": "step"})
+	var cues := pv.said.map(func(r: Dictionary) -> String: return r["cue"]).filter(func(c: String) -> bool: return c.begins_with("pe_step"))
+	_check(cues.size() == 60 and _repeats(cues) == 0, "60 steps on turf, no two in a row alike (%d repeats)" % _repeats(cues))
+	var free: Array = []
+	for i in 60:
+		free.append(["a", "b", "c", "d", "e"][int(pv._u("planted") * 4.99)])
+	_check(_repeats(free) > 0, "planted: a free draw does repeat (%d), and is caught" % _repeats(free))
+	# The ground by its material, the season and the weather.
+	var rows := [
+		[VoxelPalette.Surface.STONE, VoxelTerrainField.Mat.GRAVEL, 0.0, "summer", "clear", 0.0, 12.0, "gravel"],
+		[VoxelPalette.Surface.SOIL, VoxelTerrainField.Mat.SAND, 0.0, "summer", "clear", 0.0, 12.0, "sand"],
+		[VoxelPalette.Surface.GRASS, VoxelTerrainField.Mat.FOREST, 0.0, "autumn", "clear", 0.0, 9.0, "leaves"],
+		[VoxelPalette.Surface.GRASS, VoxelTerrainField.Mat.FOREST, 0.0, "summer", "clear", 0.0, 9.0, "grass"],
+		[VoxelPalette.Surface.GRASS, VoxelTerrainField.Mat.MEADOW, 0.0, "winter", "snow", 0.4, -4.0, "snow"],
+		[VoxelPalette.Surface.SOIL, VoxelTerrainField.Mat.DIRT, 0.0, "spring", "rain", 0.8, 9.0, "mud"],
+		[VoxelPalette.Surface.SOIL, VoxelTerrainField.Mat.DIRT, 0.0, "spring", "clear", 0.0, 9.0, "dirt"],
+		[VoxelPalette.Surface.SEEP, VoxelTerrainField.Mat.GRAVEL, 0.0, "winter", "snow", 0.4, -4.0, "water"],
+		[VoxelPalette.Surface.SOIL, VoxelTerrainField.Mat.YARD, 0.8, "spring", "rain", 0.9, 9.0, "wood"],
+		[VoxelPalette.Surface.STONE, VoxelTerrainField.Mat.FLAG, 0.0, "winter", "snow", 0.4, -4.0, "stone"]]
+	var bad: Array[String] = []
+	for r: Array in rows:
+		pv.ground_fn = func(_at: Vector3) -> Array: return [r[0], r[1], r[2]]
+		f.season = r[3]
+		f.weather = r[4]
+		f.rain = r[5]
+		f.temp_c = r[6]
+		var got := pv.ground_at(Vector3.ZERO)
+		if got != r[7]:
+			bad.append("%s for %s" % [got, r[7]])
+	_check(bad.is_empty(), "the ground by material, season and weather: %s" % [bad])
+	f.season = "spring"
+	f.weather = "clear"
+	f.rain = 0.0
+	f.temp_c = 12.0
+	pv.ground_fn = func(_at: Vector3) -> Array: return [VoxelPalette.Surface.STONE, VoxelTerrainField.Mat.FLAG, 0.0]
+	_quiet()
+	pv.ears.load = {"weight": "heavy", "gear": "mail"}
+	for i in 6:
+		_go(0.5, 0.25)
+		pv.answer(&"step_stone", Vector3.ZERO, 0, 1.0, -4.0, {"action": "step"})
+	var g := pv.said.filter(func(r: Dictionary) -> bool: return r["base"] == "pe_gear_mail").size()
+	_check(pv.said[0]["base"] == "pe_step_stone_heavy" and g == 3, "in mail he steps heavily and the rings speak at every other step (%d of 6)" % g)
+	pv.ears.load = {"weight": "common", "gear": ""}
+	_quiet()
+	pv.answer(&"land_stone", Vector3.ZERO, 0, 1.0, -1.0, {"action": "land"})
+	_check(pv.said[-1]["base"] == "pe_land_stone", "landing is not a step")
+
+
+static func _repeats(a: Array) -> int:
+	var n := 0
+	for i in range(1, a.size()):
+		if a[i] == a[i - 1]:
+			n += 1
+	return n
+
+
+# ------------------------------------------------------------------ blows
+
+func _blows() -> void:
+	var want := {"flesh": "flesh", "gear.fiber": "cloth", "leather": "leather", "mail": "mail", "gear.ferrous": "plate", "timber": "wood", "gear.bone": "bone", "stone": "stone"}
+	var heard := {}
+	for m: String in want:
+		_quiet()
+		bridge.on_combat_hit(m, Vector3(1, 1, 0))
+		heard[m] = pv.said[-1]["base"] if not pv.said.is_empty() else ""
+	var bad := want.keys().filter(func(m: String) -> bool: return not String(heard[m]).ends_with("_" + want[m]))
+	_check(bad.is_empty(), "a blow is heard as what it struck: %s" % [heard])
+	_quiet()
+	var stage := _FeelHost.new(bridge)
+	var hooks := CombatFeelHooks.new().bind(stage, 0)
+	var hit := {"target_id": "bandit_1", "target_kind": "bandit", "impact_material": "mail", "damage": 12.0, "hp": 40.0, "max_hp": 60.0, "spark_pos": Vector3(1, 1, 0), "source": "melee"}
+	hooks.on_player_hit(hit, {"archetype": "flanged_mace", "heavy": true, "dir": Vector3.FORWARD})
+	var bases := pv.said.map(func(r: Dictionary) -> String: return r["base"])
+	_check(bases.has("pe_hit_blunt_mail") and bases.count("pe_weight") <= 1 and bridge.blow.is_empty(), "through the feel hooks: a mace on mail: %s" % [bases])
+	_quiet()
+	hooks.on_player_hit(hit.merged({"blocked": true, "impact_material": "wood"}, true), {"archetype": "arming_sword", "dir": Vector3.FORWARD})
+	_check(pv.said.any(func(r: Dictionary) -> bool: return r["base"] == "pe_hit_edge_shield"), "a blow on a guard of wood is a shield: %s" % [pv.said.map(func(r: Dictionary) -> String: return r["base"])])
+	_quiet()
+	pv.ears.load = {"weight": "heavy", "gear": "plate"}
+	hooks.on_enemy_blow({"result": "hit", "attacker_id": "wolf_3", "species": "wolf"}, Vector3(0, 1, 0))
+	_check(pv.said.any(func(r: Dictionary) -> bool: return r["base"] == "pe_hit_point_plate"), "a wolf's teeth on the hero's plate: %s" % [pv.said.map(func(r: Dictionary) -> String: return r["base"])])
+	pv.ears.load = {"weight": "common", "gear": ""}
+	# One blow told twice in one frame (the body's own signal and the feel hooks) is heard once.
+	_quiet()
+	for i in 2:
+		pv.strike("leather", "blade", Vector3.ZERO, false, 0)
+	_check(pv.said.size() == 1, "one blow, one sound")
+	pv._gap.clear()
+	pv.strike("leather", "blade", Vector3.ZERO, false, 0)
+	_check(pv.said.size() == 2, "planted: without its gap it is heard twice")
+	_quiet()
+	_check(pv.answer(&"clang_metal", Vector3.ZERO, 0, 1.0, 0.0, {"material": "metal", "kind": "block"}).is_empty(), "steel on steel stays the old clang")
+	_check(pv.what_is(null, Vector3.UP, Vector3.ZERO) == "stone", "a miss that meets flagstones is stone")
+	pv.ground_fn = func(_at: Vector3) -> Array: return [VoxelPalette.Surface.GRASS, VoxelTerrainField.Mat.MEADOW, 0.0]
+	pv._on_arrow({"position": Vector3(4, 0, 0), "normal": Vector3.UP, "collider": null})
+	_check(pv.said[-1]["base"] == "pe_arrow_earth", "an arrow in the turf: %s" % pv.said[-1]["base"])
+	var post := Node3D.new()
+	post.name = "FencePost"
+	_quiet()
+	pv._on_arrow({"position": Vector3(4, 1, 0), "normal": Vector3.RIGHT, "collider": post})
+	_check(pv.said[-1]["base"] == "pe_arrow_wood", "an arrow in a post")
+	post.free()
+	# Without the layer the old cue answers.
+	bridge.people = null
+	_check(String(bridge.on_combat_hit("plate", Vector3.ZERO)["resolved_name"]) == "hit_plate", "without the layer: hit_plate, as ever")
+	bridge.people = pv
+	stage.free()
+
+
+class _FeelHost extends Node:
+	var audio_bridge: WorldAudioBridge
+	var _hitstop_t := 0.0
+	func _init(b: WorldAudioBridge) -> void: audio_bridge = b
+
+
+# ------------------------------------------------------------------ hands
+
+## The moment the hand is down, read off ResidentPoses itself: where the right arm's swing (or the trunk's turn) says so.
+func _true_moments(kind: StringName, per: float) -> Array[float]:
+	var out: Array[float] = []
+	var bone := {&"hammer": &"upper_arm_r", &"hoe": &"torso", &"sweep": &"torso", &"mow": &"torso", &"drill": &"torso", &"stoke": &"upper_arm_r", &"pack": &"upper_arm_r"}[kind] as StringName
+	var axis: int = {&"hammer": 0, &"hoe": 0, &"sweep": 1, &"mow": 1, &"drill": 0, &"stoke": 0, &"pack": 0}[kind]
+	var v: PackedFloat32Array = []
+	var n := 2400
+	for i in n:
+		var p := {}
+		ResidentPoses.apply(p, kind, per * float(i) / n)
+		v.append((p.get(bone, Vector3.ZERO) as Vector3)[axis])
+	match kind:
+		&"hammer":                                     # the arm has come all the way down (-28 degrees) after being up
+			for i in range(1, n):
+				if v[i] >= deg_to_rad(-28.5) and v[i - 1] < deg_to_rad(-28.5):
+					out.append(per * i / n)
+		&"hoe", &"drill":                              # the trunk is bent farthest, first reached
+			var top := -INF
+			for x in v:
+				top = maxf(top, x)
+			for i in range(1, n):
+				if v[i] >= top - 0.002 and v[i - 1] < top - 0.002:
+					out.append(per * i / n)
+		&"sweep", &"mow":                              # the stroke goes through the middle (the scythe: on its way across)
+			for i in n:
+				var a := v[posmod(i - 1, n)]
+				if (a < 0.0 and v[i] >= 0.0 and (kind == &"sweep" or i > 0)) or (a > 0.0 and v[i] <= 0.0):
+					out.append(per * i / n)
+			if kind == &"mow":
+				out = out.filter(func(x: float) -> bool: return x > per * 0.5)
+		_:                                             # the farthest reach either way
+			for i in n:
+				var a := v[posmod(i - 1, n)]
+				var b := v[(i + 1) % n]
+				if v[i] < a and v[i] <= b or (kind == &"pack" and v[i] > a and v[i] >= b):
+					out.append(per * i / n)
+	return out
+
+
+func _hands_follow_the_pose() -> void:
+	var strokes: Dictionary = pv.cfg["strokes"]
+	var worst := 0.0
+	var worst_of := ""
+	for kind: StringName in [&"hammer", &"hoe", &"sweep", &"mow", &"drill", &"stoke", &"pack"]:
+		var row: Dictionary = strokes[String(kind)]
+		var per := float(row["period_s"])
+		var truth := _true_moments(kind, per)
+		_check(truth.size() == (row["at_s"] as Array).size(), "%s: %d blows a round, as the arm makes them (%s)" % [kind, (row["at_s"] as Array).size(), truth])
+		for off in _offsets(kind, row, truth, 1.0, 60.0):
+			if absf(off) > worst:
+				worst = absf(off)
+				worst_of = String(kind)
+	_check(worst < 0.0334, "a minute of each: the sound's blow is at most %.0f ms from the drawn hand's (%s), within one frame of the slowest (33 ms)" % [worst * 1000.0, worst_of])
+	# Planted fault: a clock of our own, 2 % quick, drifts away from the hand and is caught.
+	var row: Dictionary = strokes["hammer"]
+	var off := 0.0
+	for x in _offsets(&"hammer", row, _true_moments(&"hammer", 1.1), 1.02, 60.0):
+		off = maxf(off, absf(x))
+	_check(off > 0.0334, "planted: a free clock 2 %% quick is %.0f ms off within a minute, and is caught" % (off * 1000.0))
+
+
+## Plays one worker for `seconds` at an uneven frame rate; every sound against the nearest true blow of his own pose time.
+func _offsets(kind: StringName, row: Dictionary, truth: Array[float], clock: float, seconds: float) -> Array[float]:
+	_quiet()
+	var a := Folk.new()
+	a.eid = 77
+	a.pose_kind = kind
+	a.pos = Vector3(3, 0, 0)
+	a.t = 0.31
+	pv.ears.folk = [a]
+	pv.ears.folk_n = 1
+	pv.ears.folk_wide = 1
+	var real := a.t
+	var out: Array[float] = []
+	var per := float(row["period_s"])
+	var i := 0
+	var t0 := real
+	while real - t0 < seconds:
+		var dt: float = [0.0167, 0.0167, 0.0333, 0.0167, 0.0111][i % 5]
+		i += 1
+		real += dt
+		a.t = 0.31 + (real - 0.31) * clock            # what the layer reads; 1.0 = the pose's own time
+		var had := pv.said.size()
+		pv.tick(dt, f)
+		for r: Dictionary in pv.said.slice(had):
+			if r["cls"] != &"tool":
+				continue
+			var at := real + float(row.get("sound_at_s", 0.0))
+			var best := INF
+			for m in truth:
+				var e := fposmod(at - m + per * 0.5, per) - per * 0.5
+				best = e if absf(e) < absf(best) else best
+			out.append(best)
+	pv.ears.folk = []
+	return out
+
+
+func _others_feet() -> void:
+	_quiet()
+	pv.ears.folk = []
+	for i in 8:
+		var a := Folk.new()
+		a.eid = 100 + i
+		a.pos = Vector3(2.0 + i, 0, 0)
+		a.speed_now = 1.4
+		pv.ears.folk.append(a)
+	(pv.ears.folk[0] as Folk).held_r = &"spear"
+	_go(4.0)
+	var who := {}
+	for r: Dictionary in pv.said:
+		if r["cls"] == &"step":
+			who[r["key"]] = int(who.get(r["key"], 0)) + 1
+	var guard := pv.said.filter(func(r: Dictionary) -> bool: return String(r["base"]).ends_with("_heavy"))
+	_check(who.size() == 5 and int(who.values().max()) <= 9 and int(who.values().min()) >= 5, "of eight walkers the nearest five are heard, at 1.4 m/s about two steps a second: %s" % [who])
+	_check(guard.size() > 3 and pv.said.any(func(r: Dictionary) -> bool: return r["base"] == "pe_gear_mail"), "the one with the spear steps heavily, in mail")
+	for a: Folk in pv.ears.folk:
+		a.speed_now = 0.0
+	pv.said.clear()
+	_go(3.0)
+	_check(pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"step").is_empty(), "who stands makes no step")
+	pv.ears.folk = []
+
+
+# ------------------------------------------------------------------ doors, crowds
+
+func _doors() -> void:
+	_quiet()
+	pv.ears.doors = [{"id": 4, "pos": Vector3(5, 0, 0), "in": true}, {"id": 5, "pos": Vector3(50, 0, 0), "in": true}]
+	_go(3.0)
+	var b := pv.said.map(func(r: Dictionary) -> String: return r["base"])
+	_check(b == ["pe_door_open", "pe_door_shut"], "one goes in near him: opened, then shut; the far one is not heard: %s" % [b])
+	_quiet()
+	f.place = SoundFacts.TOWN
+	_go(0.5)
+	f.place = SoundFacts.DUNGEON
+	f.dungeon_kind = "sewer"
+	_go(0.5)
+	_check(pv.said.any(func(r: Dictionary) -> bool: return r["base"] == "pe_door_grate") and pv.captions[-1]["key"] == "door_behind", "a grate falls to behind him who goes down")
+	f.place = SoundFacts.OPEN
+	_go(0.5)
+	f.dungeon_kind = ""
+
+
+func _crowds() -> void:
+	var got := {}
+	f.hour = 11.0
+	for n: int in [1, 3, 10, 30, 100]:
+		_quiet()
+		pv._throat.clear()
+		pv.ears.folk = []
+		for i in mini(n, 90):
+			var a := Folk.new()
+			a.eid = 200 + i * 3
+			a.pos = Vector3(2.0 + 0.1 * i, 0, 1)
+			pv.ears.folk.append(a)
+		pv.ears.folk_n = n
+		pv.ears.folk_wide = n
+		pv.ears.folk_at = Vector3(3, 0, 1)
+		_go(20.0)
+		got[n] = [String(pv._loops[0]["cue"]), pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"voice").size(), linear_to_db(maxf(float(pv._loops[0]["lin"]), 0.0001))]
+	_check(got[1][0] == "" and got[1][1] == 0, "one alone says nothing")
+	_check(got[3][0] == "" and got[3][1] >= 2 and got[3][1] <= 10, "three: now and then a few syllables (%d in 20 s)" % got[3][1])
+	_check(got[10][0] == "pe_crowd_10" and got[30][0] == "pe_crowd_30" and got[100][0] == "pe_crowd_100" and got[10][2] < got[30][2] and got[30][2] < got[100][2], "ten, thirty, a hundred: another loop each and louder: %s" % [got])
+	f.market_day = true
+	_go(8.0)
+	_check(String(pv._loops[0]["cue"]) == "pe_crowd_market", "on market day it is the market")
+	f.market_day = false
+	pv.ears.folk = []
+	pv.ears.folk_n = 0
+	pv.ears.folk_wide = 0
+	_go(8.0)
+	_check(String(pv._loops[0]["cue"]) == "" and pv.voices() == 0, "all gone: silence (%s, %d)" % [pv._loops[0]["cue"], pv.voices()])
+	# No throat twice within again_s, whoever asks.
+	pv._throat.clear()
+	var last := {}
+	var soonest := INF
+	for i in 400:
+		pv.now += 1.0
+		var k := pv.throat_for(i % 5)
+		if k < 0:
+			continue
+		if last.has(k):
+			soonest = minf(soonest, pv.now - float(last[k]))
+		last[k] = pv.now
+		pv._throat[k] = pv.now
+	_check(soonest >= float(pv.cfg["crowd"]["again_s"]), "no voice comes back within %.0f s (soonest %.0f)" % [float(pv.cfg["crowd"]["again_s"]), soonest])
+	last.clear()
+	soonest = INF
+	for i in 400:
+		var k := 1 + (i % 5) * 7
+		if last.has(k):
+			soonest = minf(soonest, i - float(last[k]))
+		last[k] = float(i)
+	_check(soonest < 25.0, "planted: each keeping only their own throat comes back after %.0f s, and is caught" % soonest)
+	pv.ears.inn = {"pos": Vector3(4, 0, 4), "n": 9}
+	f.hour = 20.0
+	_go(6.0)
+	_check(String(pv._loops[1]["cue"]) == "pe_crowd_inn", "the inn in the evening")
+	pv.ears.inn = {}
+	pv.ears.battle = {"pos": Vector3(30, 0, 0), "n": 25, "culture": "imperial"}
+	_go(8.0)
+	_check(String(pv._loops[1]["cue"]) == "pe_crowd_battle" and pv.said.any(func(r: Dictionary) -> bool: return r["cls"] == &"clash"), "a battle, and single blows in it")
+	pv.ears.battle = {}
+	_go(6.0)
+
+
+# ------------------------------------------------------------------ bells
+
+func _features(row: Array) -> Array:                   # what the ear has to go by: how fast, how even, how many notes, how struck
+	var s := Voice.strokes_of(row, 12 if (row[1] as Array).size() == 1 and float(row[2][0]) == 2.5 else 0)
+	var gaps: Array[float] = []
+	for i in range(1, s.size()):
+		gaps.append(float(s[i][0]) - float(s[i - 1][0]))
+	var mean := 0.0
+	for g in gaps:
+		mean += g / maxf(gaps.size(), 1.0)
+	var notes := {}
+	for x: Array in s:
+		notes[x[1]] = true
+	return [log(mean) / log(2.0) * 1.5, (gaps.max() / gaps.min()) * 0.5, float(notes.size()), 2.0 if row[0] == "toll" else 0.0]
+
+
+func _alike(p: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var keys := p.keys()
+	for i in keys.size():
+		for j in range(i + 1, keys.size()):
+			var a := _features(p[keys[i]])
+			var b := _features(p[keys[j]])
+			var d := 0.0
+			for q in a.size():
+				d += absf(float(a[q]) - float(b[q]))
+			if d < 0.75:
+				out.append("%s = %s (%.2f)" % [keys[i], keys[j], d])
+	return out
+
+
+func _bells() -> void:
+	var pat: Dictionary = pv.cfg["bells"]["patterns"]
+	_check(_alike(pat).is_empty(), "nine ways of ringing, no two alike: %s" % [_alike(pat)])
+	var planted := pat.duplicate(true)
+	planted["siege"] = ["bell", [1.0, 1.0], [0.45, 0.5], 14, 0.05]
+	_check(not _alike(planted).is_empty(), "planted: a siege rung like an alarm is caught: %s" % [_alike(planted)])
+	_quiet()
+	f.pos = Vector3.ZERO
+	f.siege = false
+	pv.ears.crises = []
+	pv.ears.towns = [{"id": "t1", "pos": Vector3(0, 0, -686), "tier": "town", "size": "town", "bell": Vector3(0, 0, -686), "culture": "hearthfolk"}]
+	f.hour = 8.9
+	_go(1.0)
+	f.hour = 9.02
+	var t0 := pv.now
+	_go(30.0)
+	var hits := pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"bell")
+	var first := float(hits[0]["t"]) - t0 if not hits.is_empty() else -1.0
+	_check(hits.size() == 9 and first >= 2.0 and first < 2.4, "nine o'clock from 686 m: nine strokes, the first after %.2f s (the way takes 2.0)" % first)
+	_check(pv.cut_hz(686.0, 1200.0) < 2500.0 and pv.cut_hz(20.0, 1200.0) > 9000.0, "far off it is duller: %.0f Hz against %.0f near by" % [pv.cut_hz(686.0, 1200.0), pv.cut_hz(20.0, 1200.0)])
+	_quiet()
+	f.hour = 10.0
+	_go(1.0)
+	_check(pv.said.is_empty(), "ten is not struck")
+	f.hour = 3.0
+	_go(1.0)
+	f.hour = 9.0
+	_go(2.0)
+	_check(pv.said.is_empty() and pv._queue.is_empty(), "a night slept through rings nothing afterwards")
+	f.hour = 23.9
+	_go(0.5)
+	f.hour = 0.1
+	_go(3.0)
+	_check(pv.said.is_empty(), "no bell strikes in the night")
+	f.hour = 14.0
+	_go(0.3)
+
+
+func _alarms() -> void:
+	_quiet()
+	pv.ears.towns = [{"id": "home", "pos": Vector3(20, 0, 0), "tier": "village", "size": "small", "bell": Vector3(20, 8, 0), "culture": "hearthfolk"}]
+	_go(0.5)
+	pv.ears.crises = ["burning"]
+	_go(3.0)
+	var n := pv.said.filter(func(r: Dictionary) -> bool: return r["base"] == "pe_bell_small").size()
+	_check(n >= 5 and pv.captions[-1]["key"] == "bell_alarm", "fire in a hearthfolk town: the bell, quickly (%d strokes in 3 s)" % n)
+	_go(2.0)
+	pv.ears.crises = []
+	_go(0.5)
+	pv.ears.crises = ["burning"]
+	var q := pv._queue.size()
+	_go(0.5)
+	_check(pv._queue.size() <= q, "the same alarm is not raised twice in %d s" % int(pv.cfg["bells"]["again_s"]))
+	pv.ears.crises = []
+	_quiet()
+	pv.now += 400.0
+	f.siege = true
+	_go(3.0)
+	var ts := pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"bell")
+	_check(ts.size() == 3 and pv.captions[-1]["key"] == "bell_siege", "a siege: three strokes and a rest (%d in 3 s)" % ts.size())
+	f.siege = false
+	_quiet()
+	pv.now += 400.0
+	var how := {}
+	for c: String in ["hearthfolk", "fjordfolk", "steppe_riders", "clanfolk", "forgefolk", "goblin_warren"]:
+		_quiet()
+		pv.now += 400.0
+		pv.raise_alarm({"id": c, "pos": Vector3(30, 0, 0), "size": "small", "bell": Vector3(30, 8, 0), "culture": c})
+		_go(3.0)
+		how[c] = pv.said[0]["base"] if not pv.said.is_empty() else ""
+	var kinds := {}
+	for v: String in how.values():
+		kinds[v] = true
+	_check(kinds.size() == 6, "six peoples call for help in six ways: %s" % [how])
+	_quiet()
+	pv.now += 400.0
+	WorldSound.tell(null, "wedding", Vector3.ZERO)
+	WorldSound.tell(ws.get_parent(), "wedding", Vector3(5, 0, 0))
+	_go(6.0)
+	var notes := {}
+	for r: Dictionary in pv.said:
+		if r["cls"] == &"bell":
+			notes[snappedf(r["pitch"], 0.01)] = true
+	_check(notes.size() == 3 and pv.said.any(func(r: Dictionary) -> bool: return r["base"] == "pe_cheer"), "a wedding: three notes, and people cheer")
+	_quiet()
+	pv.now += 400.0
+	pv.hear("death", Vector3(5, 0, 0))
+	_go(12.0)
+	_check(pv.said.size() == 3 and pv.said[0]["base"] == "pe_toll_small", "a death: a slow toll (%d in 12 s)" % pv.said.size())
+	pv._queue.clear()
+	pv.ears.towns = []
+
+
+# ------------------------------------------------------------------ hosts
+
+func _hosts() -> void:
+	_quiet()
+	pv.now += 400.0
+	pv._host_at.clear()
+	pv.ears.hosts = [{"id": 9, "pos": Vector3(1500, 0, 0), "dist": 1500.0, "culture": "fjordfolk", "hostile": true}]
+	var t0 := pv.now
+	_go(60.0)
+	var horns := pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"horn")
+	_check(horns.size() == 1 and horns[0]["base"] == "pe_horn_lur" and float(horns[0]["t"]) - t0 > 4.3 and (horns[0]["pos"] as Vector3).x > 0.0, "a host 1500 m off: one horn of its own people in a minute, from its side, after the way there")
+	_check(pv.captions.any(func(c: Dictionary) -> bool: return c["key"] == "horn" and String(c["text"]).contains("east")), "and its words say where: %s" % [pv.captions[-1]])
+	_check(pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"drum").is_empty() and String(pv._loops[1]["cue"]) == "", "no drum and no tread from so far")
+	_quiet()
+	pv.ears.hosts[0]["dist"] = 250.0
+	pv.ears.hosts[0]["pos"] = Vector3(250, 0, 0)
+	pv.ears.hosts[0]["culture"] = "steppe_riders"
+	pv._host_at.clear()
+	_go(45.0)
+	_check(pv.said.any(func(r: Dictionary) -> bool: return r["base"] == "pe_drum_skin") and String(pv._loops[1]["cue"]) == "pe_march", "at 250 m the drums of the steppe and the tread of feet")
+	pv.ears.hosts = []
+	_go(5.0)
+
+
+# ------------------------------------------------------------------ measure
+
+func _caps() -> void:
+	# Everything at once: forty at work and on their way, blows, a bell, a host.
+	_quiet()
+	pv.ears.folk = []
+	for i in 40:
+		var a := Folk.new()
+		a.eid = 500 + i
+		a.pos = Vector3(1.0 + 0.2 * i, 0, 0)
+		a.speed_now = 1.5 if i % 2 == 0 else 0.0
+		a.pose_kind = &"hammer" if i % 2 == 1 else &""
+		a.t = 0.1 * i
+		pv.ears.folk.append(a)
+	pv.ears.folk_n = 40
+	pv.ears.folk_wide = 40
+	pv.ears.towns = [{"id": "x", "pos": Vector3(20, 0, 0), "tier": "town", "size": "town", "bell": Vector3(20, 8, 0), "culture": ""}]
+	pv.ears.battle = {"pos": Vector3(10, 0, 0), "n": 25, "culture": ""}
+	pv.now += 500.0
+	pv.ring("wedding", pv.ears.towns[0])
+	var most := 0
+	var played := 0
+	for i in 60 * 20:
+		for a: Folk in pv.ears.folk:
+			a.t += 1.0 / 60.0
+		if i % 9 == 0:
+			pv.strike("plate", "blade", Vector3(1, 1, 0), true, i % 3)
+		pv.tick(1.0 / 60.0, f)
+		most = maxi(most, pv.voices())
+	played = pv.said.size()
+	_check(most <= int(pv.cfg["voices"]) and most >= 8, "all at once: at most %d voices (the cap is %d)" % [most, int(pv.cfg["voices"])])
+	var blows := pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] == &"blow").size()
+	_check(blows > 60, "and the blows still come through (%d of 134 asked)" % blows)
+	pv.cfg["voices"] = 40
+	most = 0
+	pv._gap.clear()
+	for i in 60 * 6:
+		if i % 4 == 0:
+			for c: StringName in [&"blow", &"tool", &"step", &"gear", &"door", &"work"]:
+				pv.play(c, {&"blow": "pe_hit_edge_plate", &"tool": "pe_tool_anvil", &"step": "pe_step_stone_common", &"gear": "pe_gear_mail", &"door": "pe_door_locked", &"work": "pe_tool_loom"}[c], Vector3(2, 0, 0), {"key": i})
+		pv.tick(1.0 / 60.0, f)
+		most = maxi(most, pv.voices())
+	_check(most > 12, "planted: with the cap taken off there are %d, and it is caught" % most)
+	pv.cfg["voices"] = 12
+	pv.ears.folk = []
+	pv.ears.folk_n = 0
+	pv.ears.folk_wide = 0
+	pv.ears.towns = []
+	pv.ears.battle = {}
+	pv._queue.clear()
+	_go(6.0)
+	# A quiet place stays quiet.
+	_quiet()
+	var had := pv.said.size()
+	_go(60.0)
+	_check(pv.said.size() == had, "nobody there, nothing befalls: a minute of silence")
+	f.paused = true
+	pv.now += 1.0
+	var was := pv.now
+	_go(1.0)
+	_check(pv.now == was, "the pause holds it")
+	f.paused = false
+
+
+func _captions() -> void:
+	_quiet()
+	pv.captions.clear()
+	pv.now += 500.0
+	_check(pv.caption("horn", Vector3(0, 0, -900)) and String(pv.captions[-1]["text"]).ends_with("to the north"), "words: %s" % pv.captions[-1]["text"])
+	_check(not pv.caption("horn", Vector3(0, 0, -900)) and not pv.caption("drums", Vector3(0, 0, -900)), "not the same again, nor another on its heels")
+	_check(not bank.captions_for_slot(0).is_empty() and bank.captions_for_slot(1).is_empty(), "to the slot whose ears these are, and to no other")
+	var ways := {}
+	for i in 8:
+		ways[pv.way_to(Vector3(sin(TAU * i / 8.0), 0, -cos(TAU * i / 8.0)) * 100.0)] = true
+	_check(ways.size() == 8, "eight ways, eight words")
+
+
+func _costs() -> void:
+	pv.ears.folk = []
+	for i in 60:
+		var a := Folk.new()
+		a.eid = 900 + i
+		a.pos = Vector3(1.0 + 0.4 * i, 0, 0)
+		a.speed_now = 1.5 if i % 2 == 0 else 0.0
+		a.pose_kind = &"hammer" if i % 2 == 1 else &""
+		pv.ears.folk.append(a)
+	pv.ears.folk_n = 60
+	pv.ears.folk_wide = 60
+	var us: PackedInt64Array = []
+	for i in 1200:
+		for a: Folk in pv.ears.folk:
+			a.t += 1.0 / 60.0
+		var t0 := Time.get_ticks_usec()
+		pv.tick(1.0 / 60.0, f)
+		us.append(Time.get_ticks_usec() - t0)
+	us.sort()
+	print("  cost of a frame among sixty: median %d us, 99 of 100 below %d us, worst %d us" % [us[600], us[1188], us[1199]])
+	_check(us[600] < 1500, "a frame's work is small")
+	pv.ears.folk = []

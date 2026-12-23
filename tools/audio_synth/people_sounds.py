@@ -820,13 +820,13 @@ def cues() -> list[dict]:
                     "q": 2.0, "i": i})
     add("pe_laugh", 6, ["laugh"], -26.0, "Someone laughs", "crowd", ["crowd:laugh"], peak=-4.0, q=2.0)
     add("pe_cheer", 3, ["cheer"], -22.0, "A few dozen people cheer", "crowd", ["crowd:cheer"], peak=-3.0, q=2.0)
-    for nm, sec, talk, near, tag, ex, l, p in (("10", 23.0, 2.6, 0.9, "crowd", "", -28, "ten people talk"), ("30", 29.0, 7.0, 0.6, "crowd", "", -26, "thirty people talk"), ("100", 31.0, 22.0, 0.35, "crowd", "", -24, "a hundred people"),
-                                              ("market", 37.0, 11.0, 0.5, "crowd", "market", -24, "market day: buyers, hawkers, crates"), ("inn", 33.0, 7.0, 0.8, "inn", "inn", -25, "an inn at evening: talk, mugs, laughter"),
-                                              ("council", 27.0, 1.5, 0.5, "crowd", "", -29, "a council: one speaks, some murmur"), ("battle", 29.0, 4.0, 0.3, "crowd", "battle", -20, "a battle: shields, shouting")):
+    for nm, sec, talk, near, tag, ex, l, p in (("10", 23.0, 2.6, 0.9, "crowd", "", -28, "ten people talk"), ("30", 29.0, 7.0, 0.6, "crowd", "", -26, "thirty people talk"), ("100", 30.0, 22.0, 0.35, "crowd", "", -24, "a hundred people"),
+                                              ("market", 29.0, 11.0, 0.5, "crowd", "market", -24, "market day: buyers, hawkers, crates"), ("inn", 27.0, 7.0, 0.8, "inn", "inn", -25, "an inn at evening: talk, mugs, laughter"),
+                                              ("council", 26.0, 2.1, 0.5, "crowd", "", -29, "a council: one speaks, some murmur"), ("battle", 29.0, 4.0, 0.3, "crowd", "battle", -20, "a battle: shields, shouting")):
         add(f"pe_crowd_{nm}", 1, ["crowd", sec, talk, near, tag, ex], float(l), f"Without words, a loop: {p}", "crowd", [f"crowd:{nm}"], "loop", -4.0, 2.0)
     add("pe_march", 1, ["march", 25.2, 26], -22.0, "A host on the road, a loop: feet, harness, carts", "war", ["war:march"], "loop", -4.0, 2.0)
 
-    for nm, hz, dur in (("small", 740.0, 5.0), ("town", 392.0, 8.0), ("great", 196.0, 12.0)):
+    for nm, hz, dur in (("small", 740.0, 5.0), ("town", 392.0, 8.0), ("great", 196.0, 9.9)):
         add(f"pe_bell_{nm}", 3, ["bell", hz, dur, 0.0], -17.0, f"A {nm} bell, one stroke", "bell", [f"bell:{nm}"], peak=-2.0, q=2.5)
         add(f"pe_toll_{nm}", 2, ["bell", hz, dur, 0.62], -20.0, f"A {nm} bell with a leathered clapper, one stroke", "bell", [f"toll:{nm}"], peak=-2.0, q=2.5)
     for h in HORNS:
@@ -852,6 +852,8 @@ def make(c: dict) -> np.ndarray:
             return crowd(c["name"], s, a[1], a[2], a[3], a[4]) if fn == "crowd" else march(s, a[1], rng)
         # (a march closes on its own beat: 25.2 s is 45 steps of 0.56 s)
         x = np.mean(k.loop(body, sec), axis=1)
+        jumps = [(k.seam(np.roll(x, -i * SR // 4))["jump_db"], i) for i in range(int(sec) * 4)]
+        x = np.roll(x, -min(jumps)[1] * SR // 4)         # a round thing begins anywhere: where it is as loud before as after
         return finish(x, c, False)
     if fn == "babble":
         hz, tr = person(rng)

@@ -7489,7 +7489,7 @@
   {
    "name": "pe_crowd_100",
    "kind": "loop",
-   "seconds": 31.0,
+   "seconds": 30.0,
    "prompt": "Without words, a loop: a hundred people, close, no music",
    "category": "crowd",
    "priority": 2,
@@ -7502,7 +7502,7 @@
   {
    "name": "pe_crowd_market",
    "kind": "loop",
-   "seconds": 37.0,
+   "seconds": 29.0,
    "prompt": "Without words, a loop: market day: buyers, hawkers, crates, close, no music",
    "category": "crowd",
    "priority": 2,
@@ -7515,7 +7515,7 @@
   {
    "name": "pe_crowd_inn",
    "kind": "loop",
-   "seconds": 33.0,
+   "seconds": 27.0,
    "prompt": "Without words, a loop: an inn at evening: talk, mugs, laughter, close, no music",
    "category": "crowd",
    "priority": 2,
@@ -7528,7 +7528,7 @@
   {
    "name": "pe_crowd_council",
    "kind": "loop",
-   "seconds": 27.0,
+   "seconds": 26.0,
    "prompt": "Without words, a loop: a council: one speaks, some murmur, close, no music",
    "category": "crowd",
    "priority": 2,
@@ -7697,7 +7697,7 @@
   {
    "name": "pe_bell_great_1",
    "kind": "sfx",
-   "seconds": 12.0,
+   "seconds": 9.9,
    "prompt": "A great bell, one stroke, close, no music",
    "category": "bell",
    "priority": 2,
@@ -7710,7 +7710,7 @@
   {
    "name": "pe_bell_great_2",
    "kind": "sfx",
-   "seconds": 12.0,
+   "seconds": 9.9,
    "prompt": "A great bell, one stroke, close, no music",
    "category": "bell",
    "priority": 2,
@@ -7723,7 +7723,7 @@
   {
    "name": "pe_bell_great_3",
    "kind": "sfx",
-   "seconds": 12.0,
+   "seconds": 9.9,
    "prompt": "A great bell, one stroke, close, no music",
    "category": "bell",
    "priority": 2,
@@ -7736,7 +7736,7 @@
   {
    "name": "pe_toll_great_1",
    "kind": "sfx",
-   "seconds": 12.0,
+   "seconds": 9.9,
    "prompt": "A great bell with a leathered clapper, one stroke, close, no music",
    "category": "bell",
    "priority": 2,
@@ -7749,7 +7749,7 @@
   {
    "name": "pe_toll_great_2",
    "kind": "sfx",
-   "seconds": 12.0,
+   "seconds": 9.9,
    "prompt": "A great bell with a leathered clapper, one stroke, close, no music",
    "category": "bell",
    "priority": 2,

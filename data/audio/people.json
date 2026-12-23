@@ -1,0 +1,1242 @@
+{
+ "schema": "realm-people-sound/1",
+ "doc": "What the people of the world sound like and when (game/audio/world/people_voice.gd). Cues are game/audio/people_sounds.json. classes: db at unit metres (inverse distance from there), reach = nothing beyond, prio = who gives way when all voices of this layer are taken (higher stays), gap_s = least time between two of the same key, max = of one class at once, quiet_db = added in full night, far = this layer's own players (bells, horns: they carry farther than the bank's pool), delay = comes at the speed of sound.",
+ "voices": 12,
+ "speed_of_sound": 343.0,
+ "delay_from_m": 25.0,
+ "loading_at_once": 6,
+ "begun_a_frame": 3,
+ "pitch": 0.03,
+ "far_cut_hz": [
+  14000,
+  900
+ ],
+ "indoors_db": -9.0,
+ "indoors_cut_hz": 1500,
+ "classes": {
+  "hero_step": {
+   "db": -3,
+   "unit": 3.0,
+   "reach": 14,
+   "prio": 5,
+   "gap_s": 0.09,
+   "max": 3
+  },
+  "step": {
+   "db": -5,
+   "unit": 2.2,
+   "reach": 17,
+   "prio": 2,
+   "gap_s": 0.12,
+   "max": 5,
+   "quiet_db": 2
+  },
+  "gear": {
+   "db": -6,
+   "unit": 2.0,
+   "reach": 10,
+   "prio": 1,
+   "gap_s": 0.2,
+   "max": 2
+  },
+  "blow": {
+   "db": 1,
+   "unit": 3.5,
+   "reach": 45,
+   "prio": 9,
+   "gap_s": 0.07,
+   "max": 4
+  },
+  "door": {
+   "db": -3,
+   "unit": 2.6,
+   "reach": 24,
+   "prio": 4,
+   "gap_s": 1.2,
+   "max": 2
+  },
+  "tool": {
+   "db": -4,
+   "unit": 3.0,
+   "reach": 34,
+   "prio": 3,
+   "gap_s": 0.2,
+   "max": 3
+  },
+  "work": {
+   "db": -13,
+   "unit": 4.0,
+   "reach": 42,
+   "prio": 2,
+   "gap_s": 0.2,
+   "max": 2
+  },
+  "voice": {
+   "db": -10,
+   "unit": 2.0,
+   "reach": 16,
+   "prio": 1,
+   "gap_s": 0.7,
+   "max": 3,
+   "quiet_db": -5
+  },
+  "clash": {
+   "db": -1,
+   "unit": 5.0,
+   "reach": 90,
+   "prio": 4,
+   "gap_s": 0.05,
+   "max": 3,
+   "far": true
+  },
+  "cheer": {
+   "db": -4,
+   "unit": 6.0,
+   "reach": 90,
+   "prio": 4,
+   "gap_s": 8,
+   "max": 1,
+   "delay": true,
+   "far": true
+  },
+  "horn": {
+   "db": 2,
+   "unit": 60.0,
+   "reach": 2600,
+   "prio": 8,
+   "gap_s": 2.0,
+   "max": 2,
+   "delay": true,
+   "far": true
+  },
+  "drum": {
+   "db": 0,
+   "unit": 36.0,
+   "reach": 900,
+   "prio": 6,
+   "gap_s": 0.12,
+   "max": 2,
+   "delay": true,
+   "far": true
+  },
+  "bell": {
+   "db": -1,
+   "unit": 34.0,
+   "reach": 1200,
+   "prio": 7,
+   "gap_s": 0.0,
+   "max": 4,
+   "delay": true,
+   "far": true
+  }
+ },
+ "takes_doc": "The cue the game asks for (WorldAudioBridge) -> what answers while this layer is mounted. Where it is not mounted the old cue plays, as before.",
+ "takes": {
+  "step_stone": [
+   "step",
+   "stone"
+  ],
+  "land_stone": [
+   "land",
+   "stone"
+  ],
+  "step_wood": [
+   "step",
+   "wood"
+  ],
+  "land_wood": [
+   "land",
+   "wood"
+  ],
+  "step_dirt": [
+   "step",
+   "dirt"
+  ],
+  "land_dirt": [
+   "land",
+   "dirt"
+  ],
+  "step_mud": [
+   "step",
+   "mud"
+  ],
+  "land_mud": [
+   "land",
+   "mud"
+  ],
+  "step_metal": [
+   "step",
+   "metal"
+  ],
+  "land_metal": [
+   "land",
+   "metal"
+  ],
+  "step_glass": [
+   "step",
+   "glass"
+  ],
+  "land_glass": [
+   "land",
+   "glass"
+  ],
+  "step_cloth": [
+   "step",
+   "cloth"
+  ],
+  "land_cloth": [
+   "land",
+   "cloth"
+  ],
+  "step_grass": [
+   "step",
+   "grass"
+  ],
+  "land_grass": [
+   "land",
+   "grass"
+  ],
+  "step_water": [
+   "step",
+   "water"
+  ],
+  "land_water": [
+   "land",
+   "water"
+  ],
+  "splash": [
+   "land",
+   "water"
+  ],
+  "hit_flesh": [
+   "blow",
+   "flesh"
+  ],
+  "thud_cloth": [
+   "blow",
+   "cloth"
+  ],
+  "hit_leather": [
+   "blow",
+   "leather"
+  ],
+  "hit_plate": [
+   "blow",
+   "plate"
+  ],
+  "impact_wood": [
+   "blow",
+   "wood"
+  ],
+  "hit_bone_chitin": [
+   "blow",
+   "bone"
+  ],
+  "impact_stone": [
+   "blow",
+   "stone"
+  ],
+  "impact_dirt": [
+   "blow",
+   "earth"
+  ],
+  "impact_mud": [
+   "blow",
+   "earth"
+  ],
+  "rustle_leaf": [
+   "blow",
+   "earth"
+  ],
+  "door_open": [
+   "door",
+   "open"
+  ],
+  "door_close": [
+   "door",
+   "shut"
+  ],
+  "door_locked": [
+   "door",
+   "locked"
+  ]
+ },
+ "blow": {
+  "doc": "family: weapon families and archetypes to the ways of striking; material: what the game calls it to what is heard. layers: the further layers of impact_feel.json under the material's: '' is left out (it is in ours).",
+  "family": {
+   "": "fist",
+   "unarmed": "fist",
+   "fist": "fist",
+   "blade": "edge",
+   "short": "edge",
+   "heavy": "edge",
+   "blunt": "blunt",
+   "polearm": "point",
+   "ranged": "arrow",
+   "thrown": "point",
+   "arming_sword": "edge",
+   "falchion": "edge",
+   "bastard_longsword": "edge",
+   "rondel_dagger": "point",
+   "battle_axe": "edge",
+   "great_dane_axe": "edge",
+   "halberd": "edge",
+   "flanged_mace": "blunt",
+   "warhammer": "blunt",
+   "ash_spear": "point",
+   "recurve_bow": "arrow",
+   "spell_staff": "blunt",
+   "claw": "edge",
+   "bite": "point"
+  },
+  "material": {
+   "flesh": "flesh",
+   "skin": "flesh",
+   "": "flesh",
+   "gear.fiber": "cloth",
+   "gear.fur": "cloth",
+   "cloth": "cloth",
+   "fiber": "cloth",
+   "fur": "cloth",
+   "linen": "cloth",
+   "wool": "cloth",
+   "gambeson": "cloth",
+   "quilted": "cloth",
+   "gear.hide": "leather",
+   "gear.hardened_hide": "leather",
+   "leather": "leather",
+   "hide": "leather",
+   "mail": "mail",
+   "chain": "mail",
+   "con.mail": "mail",
+   "con.scale": "mail",
+   "scale": "mail",
+   "gear.ferrous": "plate",
+   "gear.ferrous_fine": "plate",
+   "gear.alloy_soft": "plate",
+   "gear.noble": "plate",
+   "plate": "plate",
+   "con.plate": "plate",
+   "metal": "plate",
+   "iron": "plate",
+   "steel": "plate",
+   "gear.bone": "bone",
+   "gear.chitin": "bone",
+   "bone": "bone",
+   "chitin": "bone",
+   "shell": "bone",
+   "gear.timber": "wood",
+   "timber": "wood",
+   "wood": "wood",
+   "oak": "wood",
+   "gear.stone": "stone",
+   "gear.glassy": "stone",
+   "stone": "stone",
+   "obsidian": "stone",
+   "earth": "earth",
+   "soil": "earth",
+   "mud": "earth",
+   "shield": "shield"
+  },
+  "foe": {
+   "wolf": "point",
+   "spider": "point",
+   "bear": "edge",
+   "boar": "blunt",
+   "troll": "blunt",
+   "ogre": "blunt",
+   "golem": "blunt",
+   "archer": "arrow"
+  },
+  "arrow_as": {
+   "flesh": "flesh",
+   "cloth": "flesh",
+   "leather": "flesh",
+   "mail": "flesh",
+   "bone": "flesh",
+   "plate": "stone",
+   "wood": "wood",
+   "shield": "shield",
+   "stone": "stone",
+   "earth": "earth"
+  },
+  "layers": {
+   "thud_cloth": "",
+   "land_wood": "",
+   "spell_earth_impact": "pe_weight",
+   "land_stone": "pe_weight"
+  },
+  "heavy_db": 2.5,
+  "heavy_pitch": 0.92,
+  "light_db": -1.5,
+  "other_gap_s": 0.35
+ },
+ "miss": {
+  "doc": "A swing that meets no body but a wall or the ground is heard as that. names: a part of the body's name -> what it is.",
+  "names": {
+   "fence": "wood",
+   "plank": "wood",
+   "cottage": "wood",
+   "house": "wood",
+   "tree": "wood",
+   "trunk": "wood",
+   "timber": "wood",
+   "wood": "wood",
+   "bridge": "stone",
+   "rock": "stone",
+   "wall": "stone"
+  },
+  "dungeon": "stone",
+  "else": "wood",
+  "ground_normal": 0.6
+ },
+ "ground": {
+  "doc": "by_mat: VoxelTerrainField.Mat, finer than the nine surfaces; by_surface: VoxelPalette.Surface for the rest. wet_mud: so much rain makes earth mud. leaves_in: forest floor in these seasons. snow_biomes in winter below 0 C, and any soft ground while it snows below 0. raised: a foot that stands so far above the land stands on boards.",
+  "by_surface": {
+   "MATTE": "dirt",
+   "LEAF": "leaves",
+   "STONE": "stone",
+   "WOOD": "wood",
+   "METAL": "metal",
+   "GLASS": "glass",
+   "SOIL": "dirt",
+   "CLOTH": "cloth",
+   "SKIN": "dirt",
+   "MUD": "mud",
+   "GRASS": "grass",
+   "HANG": "leaves",
+   "SEEP": "water"
+  },
+  "by_mat": {
+   "SAND": "sand",
+   "GRAVEL": "gravel",
+   "SCREE": "gravel"
+  },
+  "leaves_mat": [
+   "FOREST"
+  ],
+  "leaves_in": [
+   "autumn",
+   "fall",
+   "winter"
+  ],
+  "wet_mud": 0.5,
+  "wet": [
+   "dirt"
+  ],
+  "snow_on": [
+   "grass",
+   "dirt",
+   "leaves",
+   "gravel",
+   "sand",
+   "mud"
+  ],
+  "snow_biomes": [
+   "glacier",
+   "tundra",
+   "alpine",
+   "taiga",
+   "birch_hills"
+  ],
+  "snow_weather": [
+   "snow",
+   "blizzard"
+  ],
+  "raised_m": 0.3,
+  "raised": "wood"
+ },
+ "steps": {
+  "doc": "The hero's own come from the bridge at his feet's half cycles; others' from their own gait's phase, the nearest few. weight: heavy from heavy_kg carried or in mail or plate, light below light_kg with bare or soft feet.",
+  "others": 5,
+  "others_m": 15.0,
+  "crouch_db": -6,
+  "run_speed": 2.6,
+  "heavy_kg": 28.0,
+  "light_kg": 3.0,
+  "gear_every": 2,
+  "min_speed": 0.35,
+  "guard_props": [
+   "spear"
+  ],
+  "load_props": [
+   "sack"
+  ]
+ },
+ "strokes": {
+  "doc": "The drawn hands' work. The key is ResidentPoses' loop; period_s its length; at_s the moments in it when the hand is down; cue what is heard; sound_at_s where in the sound the blow lies (a broom's stroke is loudest in its middle). The moment is read from the person's own pose time, never from a clock of ours (test_people_voice holds the drawn arm against it).",
+  "hammer": {
+   "period_s": 1.1,
+   "at_s": [
+    0.583
+   ],
+   "cue": "pe_tool_anvil",
+   "sound_at_s": 0.0,
+   "reach": 60,
+   "db": 0
+  },
+  "hoe": {
+   "period_s": 1.8,
+   "at_s": [
+    0.99
+   ],
+   "cue": "pe_tool_hoe",
+   "sound_at_s": 0.0
+  },
+  "mow": {
+   "period_s": 2.2,
+   "at_s": [
+    1.422
+   ],
+   "cue": "pe_tool_scythe",
+   "sound_at_s": 0.36
+  },
+  "sweep": {
+   "period_s": 2.41661,
+   "at_s": [
+    0.0,
+    1.208305
+   ],
+   "cue": "pe_tool_sweep",
+   "sound_at_s": 0.24,
+   "db": -3
+  },
+  "drill": {
+   "period_s": 2.4,
+   "at_s": [
+    1.08
+   ],
+   "cue": "pe_tool_pell",
+   "sound_at_s": 0.0,
+   "db": -6
+  },
+  "stoke": {
+   "period_s": 2.99199,
+   "at_s": [
+    0.747998
+   ],
+   "cue": "pe_tool_stoke",
+   "sound_at_s": 0.05
+  },
+  "pack": {
+   "period_s": 3.69599,
+   "at_s": [
+    0.923998,
+    2.771993
+   ],
+   "cue": "pe_tool_pack",
+   "sound_at_s": 0.0,
+   "db": -4
+  },
+  "quench": {
+   "period_s": 2.61799,
+   "at_s": [
+    0.65
+   ],
+   "cue": "pe_tool_quench",
+   "sound_at_s": 0.1,
+   "once": true
+  },
+  "tally": {
+   "period_s": 6.0,
+   "at_s": [
+    0.6,
+    1.6,
+    2.7
+   ],
+   "cue": "pe_tool_quill",
+   "sound_at_s": 0.2,
+   "reach": 6
+  },
+  "sit_drink": {
+   "period_s": 7.0,
+   "at_s": [
+    2.1
+   ],
+   "cue": "pe_tool_mug",
+   "sound_at_s": 0.0,
+   "reach": 12,
+   "db": -4
+  },
+  "stand_drink": {
+   "period_s": 7.0,
+   "at_s": [
+    2.1
+   ],
+   "cue": "pe_tool_mug",
+   "sound_at_s": 0.0,
+   "reach": 12,
+   "db": -4
+  }
+ },
+ "hands": {
+  "others": 3,
+  "stale_s": 0.4
+ },
+ "works": {
+  "doc": "Work behind a wall, where no hand is drawn: while somebody is at work there by the day's plan. cue, strokes in one bout, seconds between strokes, seconds between bouts (from, to). A well is worked by whoever stands at it.",
+  "near_m": 40.0,
+  "smithy": [
+   "pe_tool_anvil",
+   [
+    5,
+    9
+   ],
+   0.95,
+   [
+    7,
+    18
+   ]
+  ],
+  "armourer": [
+   "pe_tool_anvil",
+   [
+    6,
+    11
+   ],
+   0.62,
+   [
+    8,
+    20
+   ]
+  ],
+  "goldsmith": [
+   "pe_tool_anvil",
+   [
+    3,
+    6
+   ],
+   0.5,
+   [
+    14,
+    30
+   ]
+  ],
+  "sawmill": [
+   "pe_tool_saw",
+   [
+    8,
+    16
+   ],
+   0.62,
+   [
+    5,
+    14
+   ]
+  ],
+  "cooperage": [
+   "pe_tool_plane",
+   [
+    4,
+    7
+   ],
+   0.9,
+   [
+    8,
+    18
+   ]
+  ],
+  "bowyer": [
+   "pe_tool_plane",
+   [
+    5,
+    9
+   ],
+   1.0,
+   [
+    9,
+    20
+   ]
+  ],
+  "charcoal_camp": [
+   "pe_tool_axe",
+   [
+    4,
+    8
+   ],
+   1.9,
+   [
+    9,
+    22
+   ]
+  ],
+  "granary": [
+   "pe_tool_quern",
+   [
+    6,
+    12
+   ],
+   1.35,
+   [
+    6,
+    15
+   ]
+  ],
+  "watermill": [
+   "pe_tool_quern",
+   [
+    10,
+    18
+   ],
+   1.32,
+   [
+    3,
+    8
+   ]
+  ],
+  "windmill": [
+   "pe_tool_quern",
+   [
+    10,
+    18
+   ],
+   1.32,
+   [
+    3,
+    8
+   ]
+  ],
+  "bakery": [
+   "pe_tool_quern",
+   [
+    4,
+    8
+   ],
+   1.35,
+   [
+    10,
+    24
+   ]
+  ],
+  "weaver": [
+   "pe_tool_loom",
+   [
+    6,
+    14
+   ],
+   1.25,
+   [
+    5,
+    12
+   ]
+  ],
+  "dyeworks": [
+   "pe_tool_pour",
+   [
+    1,
+    2
+   ],
+   2.2,
+   [
+    10,
+    24
+   ]
+  ],
+  "apothecary": [
+   "pe_tool_mortar",
+   [
+    6,
+    12
+   ],
+   0.75,
+   [
+    8,
+    20
+   ]
+  ],
+  "tannery": [
+   "pe_tool_mortar",
+   [
+    4,
+    7
+   ],
+   1.1,
+   [
+    10,
+    24
+   ]
+  ],
+  "mine_head": [
+   "pe_tool_spade",
+   [
+    4,
+    8
+   ],
+   2.3,
+   [
+    8,
+    20
+   ]
+  ],
+  "brewery": [
+   "pe_tool_pour",
+   [
+    1,
+    2
+   ],
+   2.4,
+   [
+    12,
+    26
+   ]
+  ],
+  "fishery": [
+   "pe_tool_pour",
+   [
+    1,
+    1
+   ],
+   2.0,
+   [
+    14,
+    30
+   ]
+  ],
+  "shambles": [
+   "pe_tool_axe",
+   [
+    3,
+    6
+   ],
+   1.2,
+   [
+    10,
+    22
+   ]
+  ],
+  "village_well": [
+   "pe_tool_well",
+   [
+    2,
+    4
+   ],
+   1.35,
+   [
+    24,
+    60
+   ]
+  ],
+  "roadside_well": [
+   "pe_tool_well",
+   [
+    2,
+    4
+   ],
+   1.35,
+   [
+    24,
+    60
+   ]
+  ],
+  "pottery": [
+   "pe_tool_mortar",
+   [
+    3,
+    5
+   ],
+   1.2,
+   [
+    12,
+    26
+   ]
+  ]
+ },
+ "doors": {
+  "doc": "A resident who goes in or comes out opens and shuts. ways: what closes behind him who goes under ground, by the place's kind; out: what he opens coming up.",
+  "people_m": 18.0,
+  "shut_after_s": [
+   1.1,
+   1.9
+  ],
+  "ways": {
+   "barrow": "hatch_shut",
+   "sewer": "grate",
+   "prison": "grate",
+   "fort": "gate_shut",
+   "": "hatch_shut"
+  },
+  "out": {
+   "": "hatch_open",
+   "sewer": "grate",
+   "prison": "grate",
+   "fort": "gate_open"
+  }
+ },
+ "crowd": {
+  "doc": "By how many stand near him: below the first loop's number, one or another of them says a few syllables (each file is a throat of its own, never twice within again_s); above, a loop laid from many throats. market, inn and council have their own. fade_s between them.",
+  "near_m": 26.0,
+  "wide_m": 55.0,
+  "few": 3,
+  "loops": [
+   [
+    8,
+    "pe_crowd_10",
+    -13
+   ],
+   [
+    22,
+    "pe_crowd_30",
+    -10
+   ],
+   [
+    65,
+    "pe_crowd_100",
+    -7
+   ]
+  ],
+  "market": {
+   "from": 8,
+   "until": 16,
+   "min": 8,
+   "cue": "pe_crowd_market",
+   "db": -10
+  },
+  "inn": {
+   "from": 17,
+   "until": 23,
+   "min": 2,
+   "cue": "pe_crowd_inn",
+   "db": -14,
+   "full": 10
+  },
+  "council": {
+   "from": 10,
+   "until": 13,
+   "cue": "pe_crowd_council",
+   "db": -14
+  },
+  "unit_m": 9.0,
+  "reach_m": 80.0,
+  "fade_s": 2.5,
+  "night_db": -8,
+  "voice_every_s": [
+   2.2,
+   6.5
+  ],
+  "again_s": 25.0,
+  "laugh_in": 9,
+  "throats": 36
+ },
+ "bells": {
+  "doc": "houses: buildings that carry a bell, best first. hours: which hours are struck and how (count: the hour's number; three: three strokes thrice, the village's). patterns: [bell or toll (a leathered clapper), pitch of each stroke, seconds after it, rounds, seconds between rounds]. No two alike (test).",
+  "houses": [
+   "cathedral",
+   "temple",
+   "dome_temple",
+   "chapel",
+   "monastery",
+   "belfry",
+   "clock_tower",
+   "moot_hall",
+   "market_hall",
+   "council_hall",
+   "watchtower",
+   "churchyard"
+  ],
+  "home": [
+   "chapel",
+   "church",
+   "shrine",
+   "tavern",
+   "notice_board"
+  ],
+  "size_by_tier": {
+   "farmstead": "",
+   "hamlet": "small",
+   "village": "small",
+   "town": "town",
+   "city": "great",
+   "metropolis": "great",
+   "capital": "great"
+  },
+  "home_size": "small",
+  "height_m": 11.0,
+  "hours": {
+   "small": {
+    "6": "three",
+    "12": "three",
+    "18": "three"
+   },
+   "town": {
+    "6": "count",
+    "9": "count",
+    "12": "count",
+    "15": "count",
+    "18": "count",
+    "21": "count"
+   },
+   "great": {
+    "6": "count",
+    "9": "count",
+    "12": "count",
+    "15": "count",
+    "18": "count",
+    "21": "count"
+   }
+  },
+  "patterns": {
+   "count": [
+    "bell",
+    [
+     1.0
+    ],
+    [
+     2.5
+    ],
+    1,
+    0
+   ],
+   "three": [
+    "bell",
+    [
+     1.0,
+     1.0,
+     1.0
+    ],
+    [
+     1.7,
+     1.7,
+     1.7
+    ],
+    3,
+    2.6
+   ],
+   "alarm": [
+    "bell",
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.42,
+     0.5
+    ],
+    16,
+    0.0
+   ],
+   "siege": [
+    "bell",
+    [
+     1.0,
+     1.0,
+     0.89
+    ],
+    [
+     0.85,
+     0.85,
+     1.0
+    ],
+    7,
+    2.3
+   ],
+   "wedding": [
+    "bell",
+    [
+     1.335,
+     1.122,
+     1.0,
+     1.122
+    ],
+    [
+     0.5,
+     0.5,
+     0.62,
+     0.5
+    ],
+    9,
+    0.12
+   ],
+   "feast": [
+    "bell",
+    [
+     1.122,
+     1.0
+    ],
+    [
+     0.72,
+     0.95
+    ],
+    8,
+    0.3
+   ],
+   "death": [
+    "toll",
+    [
+     1.0
+    ],
+    [
+     5.5
+    ],
+    9,
+    0
+   ],
+   "curfew": [
+    "toll",
+    [
+     1.0
+    ],
+    [
+     2.1
+    ],
+    8,
+    0
+   ],
+   "peace": [
+    "bell",
+    [
+     1.0,
+     1.122,
+     1.335
+    ],
+    [
+     0.6,
+     0.6,
+     0.95
+    ],
+    9,
+    0.4
+   ]
+  },
+  "alarm_by": {
+   "bell": "",
+   "visual_signal": "",
+   "voice": "pe_alarm_shout",
+   "drum": "pe_drum_war",
+   "horn": "pe_horn_ox",
+   "pipes": "pe_alarm_pipes",
+   "anvil": "pe_alarm_iron",
+   "gong": "pe_alarm_iron"
+  },
+  "alarm_gap_s": {
+   "pe_alarm_shout": 2.2,
+   "pe_drum_war": 0.38,
+   "pe_horn_ox": 3.6,
+   "pe_alarm_pipes": 4.2,
+   "pe_alarm_iron": 0.55
+  },
+  "alarm_rounds": {
+   "pe_alarm_shout": 5,
+   "pe_drum_war": 26,
+   "pe_horn_ox": 4,
+   "pe_alarm_pipes": 3,
+   "pe_alarm_iron": 22
+  },
+  "again_s": 240.0
+ },
+ "host": {
+  "doc": "A host on the move is heard before it is seen: a horn from its side, then drums, then its feet. horn, drum, beat by the culture of its realm; beat: seconds from stroke to stroke.",
+  "horn_m": 2400.0,
+  "drum_m": 800.0,
+  "march_m": 320.0,
+  "horn_every_s": [
+   70,
+   150
+  ],
+  "drum_every_s": [
+   24,
+   55
+  ],
+  "march_db": -6,
+  "battle_db": -3,
+  "battle_reach_m": 260.0,
+  "clash_every_s": [
+   0.25,
+   0.9
+  ],
+  "camp_horn_every_s": [
+   150,
+   280
+  ],
+  "horn": {
+   "": "ox",
+   "hearthfolk": "ox",
+   "clanfolk": "ox",
+   "fjordfolk": "lur",
+   "forgefolk": "brass",
+   "imperial": "brass",
+   "goblin_warren": "bone",
+   "steppe_riders": "bone",
+   "canopy_kin": "lur",
+   "fenfolk": "ox",
+   "hedgefolk": "ox",
+   "wellfolk": "brass"
+  },
+  "drum": {
+   "": "war",
+   "steppe_riders": "skin",
+   "canopy_kin": "skin",
+   "goblin_warren": "skin",
+   "fenfolk": "skin"
+  },
+  "beat": {
+   "": [
+    0.56,
+    0.56,
+    0.28,
+    0.28,
+    1.12
+   ],
+   "steppe_riders": [
+    0.34,
+    0.17,
+    0.34,
+    0.17,
+    0.34,
+    0.68
+   ],
+   "goblin_warren": [
+    0.4,
+    0.4,
+    0.2,
+    0.2,
+    0.2,
+    0.8
+   ],
+   "imperial": [
+    0.5,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ]
+  }
+ },
+ "captions": {
+  "doc": "For him who does not hear it. again_s: the same line; gap_s: any two. {dir} is a word of ways.",
+  "again_s": 150.0,
+  "gap_s": 6.0,
+  "words": {
+   "bell_alarm": "An alarm bell, {dir}",
+   "bell_siege": "The siege bell: three strokes and a rest, {dir}",
+   "bell_death": "A bell tolls for the dead, {dir}",
+   "bell_wedding": "Wedding bells, {dir}",
+   "bell_feast": "Feast bells, {dir}",
+   "bell_curfew": "The curfew bell, {dir}",
+   "bell_peace": "The bells ring free, {dir}",
+   "alarm_shout": "Shouts for help, {dir}",
+   "alarm_drum": "An alarm drum, {dir}",
+   "alarm_horn": "An alarm horn, {dir}",
+   "alarm_pipes": "Pipes call for help, {dir}",
+   "alarm_iron": "Iron beaten in alarm, {dir}",
+   "horn": "The horn of a host, far off {dir}",
+   "horn_near": "A war horn, {dir}",
+   "drums": "War drums, {dir}",
+   "march": "The tread of many feet, {dir}",
+   "battle": "The din of battle, {dir}",
+   "door_behind": "The way shuts behind you",
+   "locked": "A lock holds"
+  },
+  "ways": [
+   "to the north",
+   "to the northeast",
+   "to the east",
+   "to the southeast",
+   "to the south",
+   "to the southwest",
+   "to the west",
+   "to the northwest"
+  ],
+  "here": "close by"
+ }
+}
