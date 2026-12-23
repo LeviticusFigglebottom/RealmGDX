@@ -1,7 +1,7 @@
 # RES 1223_124256_weapons-slopes
-- **in work, 2 to go**, GT7, 2026-12-23 13:07 UTC. claude/prod-slopes-keep 348afa4fe, the named suites.
+- **FINAL**, GT7, 2026-12-23 13:09 UTC. claude/prod-slopes-keep 348afa4fe, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+- **5 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
 - **`test_kept_ground`: one thing of 70 is off, and only by the second way in.** The published save opened from the menu is right in everything. The same journey opened by a quick load inside a running new one has its ground, hero, horse and things right, but the **stable** stands at (17.95, 42.95) and was at (17.01, 43.12), 0.95 m off. A lead, not proved: `ValleyMounts._place_stable` asks `ValleyGroundedProps._place`, which searches a clear place among what is set down already (`_keep`), so its answer may hang on the order in which things are built, and a rebuild by quick load may have another order (or something left of the new journey) than an opening from the menu. To see it: print `_keep` at `_place_stable` in both ways.
 
@@ -15,6 +15,8 @@
     - FAIL home land 1075298205 of ground 2: no finder gives up ["ValleyWaystoneStones: no clear ground for waystone_cathedral near (-92.0, 18.0)"]
     - FAIL home land 1075298205 of ground 2: 16 things of the lists stand, 4 plots and the stable ["waystone_cathedral"]
     - SUMMARY 4 FAILED
+- `test_z_belorgard_fit` rc 1, 799 s, 0 SCRIPT ERROR, peak 2923 MB, 2 beside at start
+    - FAIL FIT7 planted fault: the gate off, a key reader takes the key from the nearer pick  [{  }]
 
 ## Green (seconds)
-test_home_land 1095 (orphans/leak lines), test_shipped_cache 40, test_grounded_props 70 (orphans/leak lines), test_waystone_stones 111 (orphans/leak lines)
+test_home_land 1095 (orphans/leak lines), test_shipped_cache 40, test_grounded_props 70 (orphans/leak lines), test_waystone_stones 111 (orphans/leak lines), test_review_props_travel 197 (orphans/leak lines)
