@@ -7,6 +7,8 @@ extends SceneTree
 ##   ST5  where the haft is too long for any bow the blow ends in the ground, and is drawn out of it
 ##   ST3  the steel really passes the rat: within TOUCH_M of its body as it is, without MeleeContact's help
 ##   ST4  at a man nothing is changed (but his breath, 3 cm); and he stands up again after it
+##   ST6  it is heard as it sticks and as it lets go: each once, only by a blow that sticks, the second when the steel begins to
+##        rise and not before; the sound bridge plays a sound of its own for each (planted: let go as it sticks is found)
 ##   STP  planted: a body that is not told how low it lies strikes over the rat
 ##   godot --headless --path game --script res://rig/tests/test_strike_stoops.gd
 
@@ -38,9 +40,18 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float
 	a.vitals.reset()
 	for i in 40:
 		a.tick(DT)
+	var beats: Array = []                       # [kind, tick, how high the steel stands then]
+	var on_beat := func(kind: StringName, _info: Dictionary) -> void:
+		if kind in [&"earth_struck", &"earth_left"]:
+			beats.append([kind, _tick, a._steel_y()])
+	a.anim_event.connect(on_beat)
+	out.beats = beats
+	out.y_at = {}
 	a.fsm.begin_attack(dir, heavy, false)
 	for i in 240:
+		_tick = i
 		a.tick(DT)
+		(out.y_at as Dictionary)[i] = a._steel_y()
 		if a.fsm.state == ActionFSM.State.IDLE:
 			break
 		for f: StringName in [&"foot_l", &"foot_r"]:
@@ -75,8 +86,29 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float
 			var hi := at + Vector3(0.0, float(RAT.height), 0.0)
 			var p := Geometry3D.get_closest_points_between_segments(seg[0], seg[1], lo, hi)
 			out.gap = minf(float(out.gap), p[0].distance_to(p[1]) - float(RAT.radius) * 0.8)
+	a.anim_event.disconnect(on_beat)
 	out.after = absf(_stands(a) - stand)
 	return out
+
+
+var _tick := 0
+
+
+## "" or what is wrong with when a blow says it sticks and lets go.
+static func _told_wrong(stuck: bool, beats: Array, y_at: Dictionary) -> String:
+	if not stuck:
+		return "" if beats.is_empty() else "says it sticks and does not"
+	if beats.size() != 2 or beats[0][0] != &"earth_struck" or beats[1][0] != &"earth_left":
+		return "says %s" % [beats.map(func(b: Array) -> StringName: return b[0])]
+	var held := int(beats[1][1]) - int(beats[0][1])
+	var before := float(y_at.get(int(beats[1][1]) - 1, 0.0)) - float(y_at.get(int(beats[0][1]), 0.0))
+	var after := float(y_at.get(int(beats[1][1]) + 8, 0.0)) - float(y_at.get(int(beats[1][1]), 0.0))
+	return "" if held >= 4 and absf(before) < 0.03 and after > 0.03 else "held %d ticks, %.2f m before, %.2f after" % [held, before, after]
+
+
+## What the sound bridge has played since its log was cleared: [[cue, from where], ...].
+static func _heard(bridge: WorldAudioBridge) -> Array:
+	return bridge.event_log().filter(func(r: Dictionary) -> bool: return r["category"] == &"deed").map(func(r: Dictionary) -> Array: return [String(r["cue"]), String(r["source"])])
 
 
 func _run() -> void:
@@ -99,6 +131,15 @@ func _run() -> void:
 	var bent: Array[String] = []
 	var jerk: Array[String] = []
 	var sticks: Array[String] = []
+	var told: Array[String] = []
+	var one := {}
+	var played: Array = []
+	var bank := SoundBank.new()
+	root.add_child(bank)
+	bank.setup()
+	var bridge := WorldAudioBridge.new()
+	root.add_child(bridge)
+	bridge.setup(bank, null, 0, 5)
 	var over := 0
 	for arch: String in ARCHS:
 		var mat := StandardMaterial3D.new()
@@ -116,6 +157,8 @@ func _run() -> void:
 				n += 1
 				var who := "%s %s %s" % [arch, "heavy" if heavy else "light", dir]
 				var man := _swing(a, dir, heavy, 1.75, stand)
+				bridge.attach_actor(a)
+				bridge.clear_event_log()
 				var rat := _swing(a, dir, heavy, float(RAT.height), stand)
 				a.strike_height = Callable()
 				var none := _swing_plain(a, dir, heavy)
@@ -124,7 +167,13 @@ func _run() -> void:
 					high.append("%s %.2f" % [who, rat.tip])
 				if float(rat.low) < -0.05:
 					deep.append("%s %.2f" % [who, rat.low])
+				for sw: Dictionary in [man, rat]:
+					var bad := _told_wrong(int(sw.stuck) > 0, sw.beats, sw.y_at)
+					if bad != "":
+						told.append("%s %s" % [who, bad])
 				if int(rat.stuck) > 0:
+					played = _heard(bridge)
+					one = rat
 					sticks.append(who)
 				if int(man.stuck) > 0:
 					jerk.append("%s sticks at a man" % who)
@@ -143,11 +192,18 @@ func _run() -> void:
 					other.append(who)
 				if float(rat.after) > 0.01:
 					bent.append("%s %.2f" % [who, rat.after])
+		bridge.detach_all()
 		root.remove_child(a)
 		a.free()
 	_ok("ST1", high.is_empty(), "%d blows go down to a rat %s" % [n, ", ".join(high)])
 	_ok("ST2", deep.is_empty() and feet.is_empty(), "none into the ground %s, the feet stay %s" % [", ".join(deep), ", ".join(feet)])
 	_ok("ST5", jerk.is_empty() and not sticks.is_empty(), "%s stick in the ground, and are drawn out, never in a jump of 20 cm in a tick, nor shaking %s" % [", ".join(sticks), ", ".join(jerk)])
+	_ok("ST6", told.is_empty() and not one.is_empty(), "each blow that sticks says so once and once that it comes out, as the steel begins to rise %s" % ", ".join(told))
+	if not one.is_empty():
+		_ok("ST6", _told_wrong(true, [one.beats[0], [&"earth_left", one.beats[0][1], 0.0]], one.y_at) != "", "planted: let go as it sticks is found")
+	bridge.queue_free()
+	bank.queue_free()
+	_ok("ST6", played == [["earth_bites", "disk"], ["earth_lets_go", "disk"]], "the game plays %s" % [played])
 	_ok("ST3", wide.is_empty(), "each passes within %.0f cm of the rat itself %s" % [TOUCH_M * 100.0, ", ".join(wide)])
 	_ok("ST4", other.is_empty() and bent.is_empty(), "a blow at a man is what it was %s, and he stands up again %s" % [", ".join(other), ", ".join(bent)])
 	_ok("STP", over > n / 2, "planted: not told, %d of %d pass over the rat" % [over, n])
