@@ -101,6 +101,7 @@ static func lies(figure: String, lies_at: Transform3D, alone: bool) -> Vector3:
 	if show != null and not body_row(figure).is_empty():
 		for m: Dictionary in show.get_script_method_list():
 			if String(m.name) == "trophy_at" and (m.args as Array).size() == 3:
+				# signal_fit: ok (LordShow comes with the bosses' bodies; asked for by name and by its three values just above)
 				var v: Variant = show.call(&"trophy_at", CreatureLibrary.spec_of(figure), lies_at if int(m.args[1].type) in [TYPE_NIL, TYPE_TRANSFORM3D] else (lies_at.origin as Variant), alone)
 				if v is Vector3 and (v as Vector3).is_finite():
 					return v

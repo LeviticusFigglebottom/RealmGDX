@@ -191,6 +191,7 @@ func _run() -> void:
 	drake["breath_cool_t"] = 1.0e9                   # no more breaths: what burns now burns of itself
 	hero.global_position = vf.lodgers.to_world(VaultLodgers.DOOR_VOX) + Vector3(0, 0.05, 0)
 	while t < 12.0:
+		(drake.ai as MonsterAI).hp = (drake.ai as MonsterAI).max_hp      # (the fire is asked about here, and it may reach the drake: FB5 has that)
 		best.tick_combat(DT, vf.rows())
 		t += DT
 		most = maxi(most, fire())
@@ -205,7 +206,7 @@ func _run() -> void:
 	_place(off, p0)
 	began = _until_draw(3.0)
 	br = _breath(p0 + side)
-	_ok("FB4", began >= 0.0 and is_equal_approx(float(br.hp_lost), 0.0), "stepped 1.5 m aside while it drew breath: %.1f health lost" % br.hp_lost)
+	_ok("FB4", began >= 0.0 and is_equal_approx(float(br.hp_lost), 0.0), "stepped 1.5 m aside while it drew breath (drawn after %.1f s, drake alive %s): %.1f health lost" % [began, bool(drake.alive), br.hp_lost])
 
 	# against itself
 	var last := (best.arenas[ROOM].boxes as Array).size() - 1
