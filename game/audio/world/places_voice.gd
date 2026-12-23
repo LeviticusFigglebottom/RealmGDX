@@ -141,7 +141,8 @@ func tick(dt: float, f: SoundFacts) -> void:
 func _ease(dt: float, f: SoundFacts) -> void:
 	var to := 0.0 if f.place == SoundFacts.DUNGEON else rule.shut_of(f.roof, f.walls)
 	shut = lerpf(shut, to, 1.0 - exp(-dt / float(rule.rule.get("shut_s", 0.6))))
-	hush = f.danger if f.danger > hush else move_toward(hush, f.danger, dt / float(rule.rule.get("hush_out_s", 75.0)))
+	var fear := maxf(f.danger, float(rule.rule.get("siege_hush", 0.5)) if f.siege else 0.0)      # a host before the gate: no bird sings
+	hush = fear if fear > hush else move_toward(hush, fear, dt / float(rule.rule.get("hush_out_s", 75.0)))
 
 
 static func place_of(f: SoundFacts) -> String:

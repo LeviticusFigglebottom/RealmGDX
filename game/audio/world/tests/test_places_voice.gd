@@ -220,6 +220,18 @@ func _play() -> void:
 	await _go(100.0)
 	_check(soon == 0 and _songs() > 3, "they come back, slowly: %d in 20 s, %d in two minutes" % [soon, _songs()])
 
+	f.siege = true
+	await _go(4.0)
+	heard.clear()
+	await _go(25.0)
+	_check(_songs() == 0, "nor before a besieging host (%d)" % _songs())
+	f.siege = false
+	layer.hush = 0.0
+	await _go(25.0)
+	heard.clear()
+	await _go(40.0)
+	_check(_songs() > 0, "planted: without the host they do")
+
 	# Rain: heard under the open sky; behind walls dull and quiet, and on the roof.
 	f.weather = "rain"
 	f.rain = 0.62

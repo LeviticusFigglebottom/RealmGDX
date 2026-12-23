@@ -127,8 +127,8 @@
    "far": true
   },
   "drum": {
-   "db": 0,
-   "unit": 36.0,
+   "db": -5,
+   "unit": 48.0,
    "reach": 900,
    "prio": 6,
    "gap_s": 0.12,
