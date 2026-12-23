@@ -432,6 +432,8 @@ func _hush() -> void:
 
 
 func _say(t: String) -> void:
+	if t.strip_edges() == "":
+		return                             # (a blow he knows by now: nothing is said, and what stood there goes)
 	super._say(t)
 	_spoke = true
 	_warned = false
