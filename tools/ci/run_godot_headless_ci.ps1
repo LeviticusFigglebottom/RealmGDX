@@ -528,6 +528,9 @@ $godotSuites = @(
     @{ Name = "test_wild_places_reach"; Script = "res://tests/wild/test_wild_places_reach.gd" },
     # Cloud Y: the den, the wallow and the grotto change something; the cards tell sentences (QA audit 2, a few minutes).
     @{ Name = "test_wild_places_change"; Script = "res://tests/wild/test_wild_places_change.gd" },
+    # Cloud Y (A96, G143): the picture stone and the dark place, each of a dated event of this world: data and forms (a minute), then as a player (some minutes).
+    @{ Name = "test_valley_memory_data"; Script = "res://tests/wild/test_valley_memory_data.gd" },
+    @{ Name = "test_valley_memory_journey"; Script = "res://tests/wild/test_valley_memory_journey.gd" },
     # INBOX_Y 2026-12-22 #3: with the country on (sets REALM_REGION=1 itself), by keys out of Belorgard to a hamlet; walk-ins fit the ground, none in a town, none twice in the hour (about 10 min).
     @{ Name = "test_wild_country_encounters"; Script = "res://tests/wild/test_wild_country_encounters.gd" },
     @{ Name = "test_wild_road_party"; Script = "res://tests/wild/test_wild_road_party.gd" },
