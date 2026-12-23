@@ -594,11 +594,14 @@
    ],
    "own": [
     "They've food again in {place}. You'll have heard them asking. It came in from somewhere else.",
-    "{place} has food again."
+    "{place} has food again.",
+    "{place} isn't hungry any more, they say. The sledges got through. I'd been feeling bad about that one."
    ],
    "failed": [
     "Nobody got food to {place}. You'll have heard them asking. They're hungry there, and not quiet about it.",
-    "Nobody fed {place}."
+    "Nobody fed {place}.",
+    "They've a hungry season in {place}. They sent asking for days. Everybody heard.",
+    "{place} sent asking for food, and nobody went. I meant to say something about it to somebody."
    ]
   }
  }

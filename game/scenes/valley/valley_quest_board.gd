@@ -50,7 +50,8 @@ func ensure_density() -> Object:
 	if not PleaBook.planted_nobody:
 		density.kinds_allowed = PleaBook.thought_up()
 		density.spawn_only_at = home
-		density.try_spawn_situation("", home)      # somebody at home wants something on the first evening too
+		if density.opening_hook and density.density_knob > 0.0:
+			density.try_spawn_situation("", home)  # somebody at home wants something on the first evening too
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density

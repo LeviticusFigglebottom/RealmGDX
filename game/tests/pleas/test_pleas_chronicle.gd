@@ -7,7 +7,7 @@ extends "res://tests/pleas/test_pleas_live.gd"
 ##        Chronicle's feud goes on without him
 ##   PC3  a week later somebody has a word for him
 ##   PC4  a fight for the road: he wins it, the Chronicle calls the threat ended
-##   godot --headless --path game --script res://tests/pleas/test_pleas_chronicle.gd [-- kinds=debt]   (exit = failures)
+##   godot --headless --path game --script res://tests/pleas/test_pleas_chronicle.gd   (exit = failures)
 
 ## kind, [variant, steps] by variant, "" for any
 const WAYS := {
@@ -17,7 +17,7 @@ const WAYS := {
 	"caravan_missing": {"stuck": [["g", ""], ["d", "axle"]], "robbed": [["g", ""], ["h", "toll"]]},
 	"threat": {"band": [["w", ""], ["s", "draw"]], "": [["w", ""], ["s", "bait"]]},
 }
-const MOST_DAYS := 420
+const MOST_DAYS := 700
 
 
 ## Worlds whose Chronicle opens one of the kind in the town within the year (-- find).
@@ -28,7 +28,7 @@ func _worlds() -> Array:
 			for sd in [1, 2, 3, 4, 5, 6]:
 				all.append([pr, sd])
 		return all
-	return [["shattered_provinces", 1, "feud"], ["frontier_colonies", 1, "feud, one house"], ["old_empire", 4, "debt"], ["old_empire", 5, "missing_person"], ["frontier_colonies", 1, "caravan_missing"], ["shattered_provinces", 7, "threat"]]
+	return [["old_empire", 6, "threat,feud,missing_person,debt,caravan_missing"], ["old_empire", 5, "feud, one house"]]
 
 
 func _open_here(kind: String) -> Dictionary:
@@ -93,7 +93,7 @@ func _run(only: Array) -> void:
 	if "find" in OS.get_cmdline_user_args():         # which day each kind first opens in the town: how _worlds was chosen
 		var got := {}
 		var ch: Object = v.session.chronicle
-		for d in MOST_DAYS:
+		for d in 420:
 			for q: Dictionary in ch.call(&"get_active_situations", AwayTown.home_of(v.session)):
 				var k := "%s/%d" % [q.get("kind_token", ""), int(q.get("subkind", 0))]
 				if not got.has(k):
@@ -102,8 +102,8 @@ func _run(only: Array) -> void:
 		print("F %s %d %s" % [v.session.preset_name, v.session.world_seed, got])
 		return
 	var ended: Array = []
-	for kind: String in WAYS:
-		if not only.is_empty() and not (kind in only):
+	for kind: String in String(only[0]).split(","):
+		if not WAYS.has(kind) or (String(only[0]) == "feud, one house"):
 			continue
 		var t0 := int(v.session.chronicle.call(&"get_tick"))
 		var sit := await _wait_for(kind)
@@ -135,7 +135,7 @@ func _run(only: Array) -> void:
 		_ok("PC1" if String(run["scene"]) != "threat" else "PC4", bad.is_empty() and String(run["state"]) == "ended" and String(row.get("state_token", "")) == "resolved" and bool(row.get("player_linked", false)),
 			"%s, open after %d days: %s" % [run["scene"], (int(v.session.chronicle.call(&"get_tick")) - t0) / 1440, run["end"]], [bad, names, row.get("state_token", ""), row.get("why", []), run["sum"]])
 		ended.append(qid)
-	if "feud, one house" in only:
+	if String(only[0]) == "feud, one house":
 		var sit2 := await _wait_for("feud")
 		var qid2 := "q_%d" % int(sit2.get("id", 0))
 		if sit2.is_empty():

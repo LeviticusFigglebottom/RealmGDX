@@ -323,7 +323,7 @@ static func after(run: Dictionary, day: int) -> Dictionary:
 
 func left_of(slot: int) -> Dictionary:
 	if not _left.has(slot):
-		_left[slot] = {"first_day": -1, "told_day": -1, "seen": {}, "words": []}
+		_left[slot] = {"first_day": -1, "told_day": -1, "seen": {}, "words": [], "n": 0}
 	return _left[slot]
 
 
@@ -355,7 +355,9 @@ func look_back(slot: int, q: Dictionary, day: int) -> void:
 	var a := args(run) if not run.is_empty() else {"place": String(q.get("settlement_name", ""))}
 	a["by"] = by.left(1).to_lower() + by.substr(1)
 	a["By"] = by.left(1).to_upper() + by.substr(1)
-	(l["words"] as Array).append({"qid": qid, "day": day, "how": how, "text": String(pair[0]).format(a), "short": String(pair[1]).format(a)})
+	var says: Array = [pair[0]] + pair.slice(2)              # [what is said, the short of it, other ways to say it...]
+	l["n"] = int(l.get("n", 0)) + 1
+	(l["words"] as Array).append({"qid": qid, "day": day, "how": how, "text": String(says[(int(l["n"]) - 1) % says.size()]).format(a), "short": String(pair[1]).format(a)})
 
 
 ## The word somebody of the town has for him today, {} for none: the oldest, one a day, none on his first evening, and none that
@@ -482,6 +484,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if l is Dictionary and (l as Dictionary).get("seen") is Dictionary and (l as Dictionary).get("words") is Array:
 		mine["first_day"] = int(l.get("first_day", -1))
 		mine["told_day"] = int(l.get("told_day", -1))
+		mine["n"] = int(l.get("n", 0))
 		mine["seen"] = l["seen"]
 		mine["words"] = (l["words"] as Array).filter(func(w: Variant) -> bool: return w is Dictionary and (w as Dictionary).has_all(["qid", "day", "how", "text", "short"]))
 	return {"ok": true, "error": ""}

@@ -250,6 +250,7 @@ func _run(only: Array) -> void:
 				await process_frame
 				continue
 			var before := _purse()
+			v.session.deeds.sync()
 			v.session.deeds.reconcile_purse(v.local_slot)       # what the hours before took out of a purse's copy is not this button's
 			if _purse() != before:
 				print("  (the purse was %+d behind before '%s')" % [_purse() - before, st[1]])

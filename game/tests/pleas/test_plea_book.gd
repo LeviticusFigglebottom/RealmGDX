@@ -114,7 +114,7 @@ func _theme(th: String) -> void:
 				var t := one.format(r2)
 				all.append(t)
 				n += 1
-				if t.contains("{") or t.length() > 200 or (one == pair[1] and ("Wilmot: " + t).length() > 58):
+				if t.contains("{") or t.length() > 200 or (one == String(pair[1]) and ("Wilmot: " + t).length() > 58):
 					faults.append("left %s/%s: %s" % [k, how, t])
 	if th != "fantasy":                      # its own words: nobody there has a loom, a mill, a wagon or a reeve
 		for w: String in ["loom", " mill ", "wagon", "copper", "reeve", "ledger", "smith", "axle", "sheep", "pedlar", "watch,", "chest", "calf", "geese", "Item"]:
@@ -163,7 +163,7 @@ func _left() -> void:
 	back.from_dict(0, JSON.parse_string(JSON.stringify(b.to_dict(0))))
 	var same := JSON.stringify(back.to_dict(0)) == JSON.stringify(b.to_dict(0))
 	var stale := b.left_word(0, 20).is_empty()
-	_ok("PB8", unseen and evening and String(one["text"]).contains("The town watch") and twice and String(two["text"]).contains("Nobody") and called == [true, false] and silent and same and stale
+	_ok("PB8", unseen and evening and String(one["text"]).contains("The town watch") and twice and String(two["text"]).contains("Ostmark") and called == [true, false] and silent and same and stale
 		and (b.left_of(0)["seen"] as Dictionary).is_empty(), "how what he left ended", [unseen, evening, one, twice, two, called, silent, same, stale])
 
 

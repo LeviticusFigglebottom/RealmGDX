@@ -1551,11 +1551,14 @@
    ],
    "own": [
     "They've grain again in {place}. You'll have seen the notice. It came in from somewhere else.",
-    "{place} has grain again."
+    "{place} has grain again.",
+    "{place} isn't hungry any more, they say. The carts got through. I'd been feeling bad about that one."
    ],
    "failed": [
     "Nobody got grain to {place}. You'll have seen the notice. They're hungry there, and not quiet about it.",
-    "Nobody fed {place}."
+    "Nobody fed {place}.",
+    "They've a hungry season in {place}. There was a notice up for a week. Everybody read it.",
+    "{place} sent asking for grain, and nobody went. I meant to say something about it to somebody."
    ]
   }
  }
