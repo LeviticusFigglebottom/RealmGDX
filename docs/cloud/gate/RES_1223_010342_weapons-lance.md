@@ -2,6 +2,8 @@
 - branch: claude/prod-weapons-saddle-alone @ 6886c5cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 5 pass, 3 red; SCRIPT ERROR 0; leaks at exit: 366 objects in 3 runs
 
+**As it is, both runs the same: 1 red, the test's own control row "planted: where he stood she would have run him through", 0.78 m. The throw works: he goes down, lies 0.97 m from her line, gets up.**
+- With `_throw_down` taken out "the blow throws him down" is red, as it must be. **"out of her way" stays green: 0.85 m without any throw, so that row does not catch the plant.** Together with the 0.78 m of the control row: she already passes him at that distance when he is not moved. Either her gallop is aimed too far beside him, or the limits of the two rows (what counts as run through, what as passed) lie too close together.
 - The suites that name "knockdown": test_combat_sys, test_combat_rules, test_anim_events (and test_valley_saddle itself).
 
 Run 1: the LANCE and SADDLE lines, a FAIL with 15 lines before it:
