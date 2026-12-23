@@ -284,3 +284,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - heartbeat 2026-12-23 17:51 UTC (running: 173059_horse9 test_ride_roads,174705_horse10 test_every_script_loads,171753_horse8 test_horse_river; 8 waiting)
 - heartbeat 2026-12-23 18:09 UTC (running: 174705_horse10 test_ride_roads; 6 waiting)
 - heartbeat 2026-12-23 18:27 UTC (running: 155637_one-playtest3_c test_wild_scenic_reach,155637_one-playtest3_c test_onward_journey,155637_one-playtest3_c test_villain_roll; 34 waiting)
+- 2026-12-23 18:39 UTC: playtest round, my rows 306 to 343 on c6f5dee3: 16 of 38 done, no red. After it: openings8, horse13, next1 and next2 (all taken). Open for an idle runner: first-morning, lords1.
