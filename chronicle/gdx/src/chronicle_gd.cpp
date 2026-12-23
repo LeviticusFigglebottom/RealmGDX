@@ -191,6 +191,8 @@ Array Chronicle::get_settlements() const {
         d["besieged"] = s.besieger != 0 && (w.party(s.besieger).flags & chr::PTF_ALIVE) && w.party(s.besieger).goal == s.id;
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
+        d["besieger"] = bool(d["besieged"]) ? (int64_t)s.besieger : (int64_t)0;     // cloud U: the host before it, and how far its siege is
+        d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         out.push_back(d);
     }
@@ -1206,9 +1208,23 @@ Array Chronicle::war_targets(int64_t actor_id) const {
         Array answer;
         for (chr::EntityId x : chr::war_answerers(w, fid, kv.first)) {
             Dictionary a;
-            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+            a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
             answer.push_back(a);
         }
+        // A small crown's league against it: who would come if called (or is bound already), at what price.
+        const chr::LeagueCall lc = chr::league_check(w, fid, kv.first);
+        Array would, bound;
+        const std::vector<chr::EntityId> in = chr::league_with(w, fid, kv.first);
+        for (int pass = 0; pass < 2; ++pass)                 // only those who would march are named; the rest man walls
+            for (chr::EntityId x : chr::league_marchers(w, pass ? in : lc.partners)) {
+                Dictionary a;
+                a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
+                (pass ? bound : would).push_back(a);
+            }
+        d["league_realms"] = (int64_t)(in.empty() ? lc.partners.size() : in.size());
+        const bool crown = f.leader == p->id;
+        d["league_ok"] = crown && lc.why == chr::DR_OK; d["league_reason"] = String(chr::directive_reject_token(crown ? lc.why : chr::DR_NOT_RULER));
+        d["league_would"] = would; d["league"] = bound; d["league_cost"] = (int64_t)chr::fxl_floor(lc.cost);
         d["answer"] = answer; d["own_men"] = men;
         out.push_back(d);
     }
@@ -1256,13 +1272,13 @@ Array Chronicle::war_terms(int64_t actor_id) const {
                 if (w.tick < chr::war_march_tick(w, dv.since))
                     for (chr::EntityId x : chr::war_answerers(w, fid, e)) {
                         Dictionary a;
-                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_power(w, x);
+                        a["realm"] = (int64_t)x; a["realm_name"] = S(theme::realm_name(w, x)); a["men"] = (int64_t)chr::war_answer_men(w, x);
                         answer.push_back(a);
                     }
             }
         d["answer"] = answer;
         Array terms;
-        for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_COUNT; ++k) {
+        for (int k = chr::DIR_TERMS_WHITE; k < chr::DIR_CALL_LEAGUE; ++k) {
             const chr::WarTerms t = chr::terms_check(w, fid, (chr::u8)k, town);
             chr::DirectiveReject r = t.why;
             if (r == chr::DR_OK && f.leader != (chr::EntityId)actor_id) r = chr::DR_NOT_RULER;
@@ -1357,10 +1373,10 @@ bool Chronicle::submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, 
 Array Chronicle::battle_rejections(int64_t since_index) const {
     Array out;
     if (!ok()) return out;
-    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open"};
+    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open", "no_siege", "refused"};
     const std::vector<chr::i64>& g = ch_->world().diagnostics;
     for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
-        if (g[i + 3] < 200 || g[i + 3] > 205) continue;     // battle rejections carry 200 + code
+        if (g[i + 3] < 200 || g[i + 3] > 207) continue;     // battle rejections carry 200 + code
         Dictionary d;
         d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
         d["reason_code"] = (int64_t)(g[i + 3] - 200); d["reason"] = String(why[g[i + 3] - 200]);

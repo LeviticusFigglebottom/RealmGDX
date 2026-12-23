@@ -1209,6 +1209,7 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         for (u32 k = 1; k < c.n_ext; ++k) {
             EntityId pid = (EntityId)ext[k];
             if (!w.person_exists(pid) || !(w.person(pid).flags & PF_ALIVE) || w.person(pid).residence != sid) continue;
+            if (w.person(pid).flags & PF_PLAYER) continue;            // a player's life is his own body's (cloud U)
             const Person& p = w.person(pid);
             bool ruler = p.liege && (w.faction(p.liege).flags & FF_ALIVE) && w.faction(p.liege).leader == pid;
             EventId d = w.emit(EK_DEATH, sid, {{pid, AR_VICTIM}, {p.liege, AR_WITNESS}}, ev, 0, FX_ONE, ruler ? F(7, 10) : F(2, 10),

@@ -292,6 +292,7 @@ std::string describe(const World& w, const Event& e) {
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
         case DIR_TERMS_CEDE_TOWN: std::snprintf(b, sizeof b, "PEACE     %s buys peace for %s from %s with the town of %s", who.c_str(),
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
+        case DIR_CALL_LEAGUE: std::snprintf(b, sizeof b, "LEAGUE    %s calls a league of %lld realms against %s", who.c_str(), (long long)e.payload[0], realm_name(w, A(2)).c_str()); break;
         case DIR_RECALL_WAR: std::snprintf(b, sizeof b, "PEACE     %s calls the heralds of %s back from %s before a blow is struck", who.c_str(),
                                            realm.c_str(), realm_name(w, A(2)).c_str()); break;
         case DIR_TERMS_DICTATED:                 // payload 1: coin; actor 3: the town given up (0: none)

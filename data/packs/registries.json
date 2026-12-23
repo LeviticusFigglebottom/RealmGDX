@@ -3202,6 +3202,11 @@
    "collections": []
   },
   {
+   "id": "combat.service",
+   "match": "combat/service.json",
+   "collections": []
+  },
+  {
    "id": "progression.manor_live",
    "match": "progression/manor_live.json",
    "collections": [
@@ -3385,6 +3390,11 @@
   {
    "id": "themes.realm.war_words",
    "match": "themes/*/realm/war_words.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.service_words",
+   "match": "themes/*/realm/service_words.json",
    "collections": []
   },
   {

@@ -54,9 +54,9 @@ func _frames(n: int) -> void:
 
 ## Title -> New Journey -> "Rule a Realm" -> Quick Begin, by the buttons (QA's driver); then the town's use points
 ## are surveyed once (where each prompt is: a map the player would learn by walking, not a player act).
-func _boot(tag: String, crown := "") -> bool:
+func _boot(tag: String, crown := "", seed_val := SEED, preset := "") -> bool:
 	p = QP.new(self, "u_war_" + tag)
-	var b: Dictionary = await p.boot("ruler", SEED, crown)
+	var b: Dictionary = await p.boot("ruler", seed_val, crown, preset)
 	_launcher = p.launcher
 	v = p.v
 	if not bool(b.get("ok", false)) or v == null:
@@ -138,6 +138,32 @@ func _close_cards() -> void:
 			return
 		await _press(&"ui_cancel")
 		await _frames(2)
+	if v._is_any_modal_open():
+		print("  STILL OPEN after four cancels: %s; card %s %s" % [_open_things(), str(_card_ids()), _card_text().left(200)])
+
+
+## What holds the screen, by name (for the log: a journey that cannot go on says why).
+func _open_things() -> String:
+	var out: Array = []
+	if v.pause_menu != null and v.pause_menu.visible:
+		out.append("pause")
+	if v.hud != null and v.hud.is_any_overlay_open():
+		out.append("overlay")
+	if v.activity_stations != null and v.activity_stations.is_modal_open():
+		out.append("station")
+	if v.is_road_encounter_open():
+		out.append("road encounter")
+	if v.is_wilderness_site_open():
+		out.append("wild site")
+	var o: Object = v.hud_orchestrator
+	for q: String in ["is_screens_open", "is_dev_console_open", "is_photo_mode_open", "is_codex_open", "is_notice_board_open", "is_atlas_open", "is_interaction_card_open", "is_dialogue_open"]:
+		if o != null and o.has_method(q) and bool(o.call(q)):
+			out.append(q)
+	if v._exchange_open():
+		out.append("exchange")
+	if ValleyOrientation.is_asking(v):
+		out.append("orientation")
+	return ", ".join(out) if not out.is_empty() else "nothing"
 
 
 func _walk(to: Vector3, short := 1.2) -> void:
@@ -184,6 +210,7 @@ func _pledge() -> String:
 ## "wait_hour").
 func _flagon(choice: String) -> bool:
 	if not await LJ.stand_for_rest(self, v):       # where the HUD offers the room (no words, no act)
+		print("  the inn's words never came: HUD '%s', open: %s, player %s, hour %d, battle %s" % [v.hud.prompt_text(), _open_things(), str(v.player_actor.global_position), _hour(), str(ValleyBattle.of(v).is_active())])
 		return false
 	await _press(&"interact")
 	await _frames(3)
@@ -194,9 +221,24 @@ func _flagon(choice: String) -> bool:
 		await _frames(1)
 	if choice == "sleep":            # a journey opens at 15:00 and rooms are let from dusk: he waits in the common room first
 		var slept := await LJ.answer_inn(self, v)
-		await _close_cards()
+		for _try in 3:                    # a card of the war came while he waited for dusk: he reads it, and asks for his bed again
+			if slept or _wc().card_kind() in ["dictated", "fallen"] or not _wc().is_card_open() and not v._is_any_modal_open():
+				break
+			await _close_cards()
+			if await LJ.stand_for_rest(self, v):
+				await _press(&"interact")
+				await _frames(6)
+				slept = await LJ.answer_inn(self, v)
+		if not slept:
+			print("  no sleep: inn card open %s, choices %s, hour %d" % [str(rq.card_open()), str(rq.card_choices.map(func(c: Dictionary) -> String: return "%s:%s" % [c["id"], str(c.get("enabled", true))])), _hour()])
+		for _i in 10:
+			await _frames(1)
+		if rq.card_open() or not _wc().is_card_open():      # a card of the war that came in the night is left for the journey to read
+			await _close_cards()
 		return slept
 	if not rq.card_open() or not rq.choice_ids().has(choice):
+		if not rq.card_open():
+			print("  the inn did not ask: player %s, door %s, open: %s, battle %s" % [str(v.player_actor.global_position), str(FlagonDoor.of(v).entry()["door"]), _open_things(), str(ValleyBattle.of(v).is_active())])
 		await _close_cards()
 		return false
 	rq._card.choice_selected.emit(choice)
@@ -204,6 +246,31 @@ func _flagon(choice: String) -> bool:
 	if rq.card_open():
 		await _close_cards()
 	return true
+
+
+## The messenger from the host: he comes to wherever the player stands; the interact key hears him, a click sends him back.
+func _hear(gate: String) -> void:
+	await _close_cards()
+	var m := _wc().messenger
+	var from := Vector3.INF
+	var t_end := Time.get_ticks_msec() + 90000
+	while Time.get_ticks_msec() < t_end:
+		await _frames(2)
+		if from == Vector3.INF and m.state == "coming":
+			from = m.pos
+		if m.last_prompt != "" and m.state == "here":
+			break
+	var said := m.last_prompt
+	var board0: int = (v.session.quest_board.get(&"proclamations") as Array).size()
+	await _press(&"interact")
+	await _frames(4)
+	var text := _card_text()
+	var news := String(_told("battle")[0].text) if not _told("battle").is_empty() else "?"
+	_ok(gate, "MESSENGER: a runner from the host finds the ruler, and his own mouth tells the battle", said.contains("messenger") and m.is_card_open() and text.contains(news)
+		and from != Vector3.INF and from.distance_to(v.player_actor.global_position) > 15.0, "prompt '%s', from %s, state '%s', %s" % [said, str(from), m.state, text.left(260)])
+	await _click("messenger_go")
+	await _frames(6)
+	_ok(gate, "MESSENGER: heard once; then the board has it", not _told("word_heard").is_empty() and (v.session.quest_board.get(&"proclamations") as Array).size() >= board0 and not m.is_card_open(), str(_told("word_heard")).left(200))
 
 
 func _wc() -> ValleyWarCampaign:
@@ -292,9 +359,14 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 
 # ------------------------------------------------------------------ the three journeys
 
+## One journey alone: the CI rows of their own (test_war_<journey>.gd) name it, or U_WAR_ONLY; "" plays them all.
+func _only() -> String:
+	return OS.get_environment("U_WAR_ONLY")
+
+
 func _run() -> void:
 	print("== a declared war that happens: march and win, stay and win, stay and lose ==")
-	var only := OS.get_environment("U_WAR_ONLY")        # a single journey while debugging: march | stay | recall | lose | walls
+	var only := _only()                       # march | stay | recall | lose | walls
 	if only == "" or only == "march":
 		await _journey_march()
 	if only == "" or only == "stay":
@@ -355,6 +427,9 @@ func _journey_march() -> void:
 			break
 	_ok("MARCH", "on the march the hours pass and the battle opens around the player", vb.is_active(),
 		"told %s" % str(_wc().log_lines.map(func(l: Dictionary) -> String: return String(l.kind))))
+	var sky := ValleyOrientation.visible_minute(v)
+	_ok("MARCH", "the sky's hour goes with the Chronicle's on the road", absi(sky - int(v.session.chronicle.call(&"get_tick"))) <= 62 and sky / 60 % 24 >= 9, "sky %02d:%02d, Chronicle %02d:%02d" % [
+		sky / 60 % 24, sky % 60, int(v.session.chronicle.call(&"get_tick")) / 60 % 24, int(v.session.chronicle.call(&"get_tick")) % 60])
 	await _press(&"warband_charge")
 	var t_end := Time.get_ticks_msec() + 240000
 	while vb.is_active() and Time.get_ticks_msec() < t_end:
@@ -437,6 +512,7 @@ func _journey_stay() -> void:
 	_ok("STAY", "at the march the neighbours stand with the enemy, as the envoys said", not _told("answered").is_empty(), str(_told("answered")))
 	_ok("STAY", "scouts warn the town before the hosts meet", not _told("warning").is_empty(), str(_told("warning")))
 	_ok("STAY", "the battle fought without the player reaches the town as news", not _told("battle").is_empty(), "after %d h: %s" % [h, str(_told("battle"))])
+	await _hear("STAY")
 	for _i in 300:
 		await _frames(1)
 		if _wc().card_kind() == "terms":
@@ -500,6 +576,8 @@ func _lose_a_battle(gate: String) -> bool:
 	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
 	_ok(gate, "with no setup, by the crown chosen on New Journey: the battle is lost, and the town hears it",
 		not _told("battle").is_empty() and String(_told("battle")[0].text).contains("beaten"), str(_told("battle")))
+	if not _told("battle").is_empty():
+		await _hear(gate)
 	return not _told("battle").is_empty()
 
 
@@ -539,6 +617,8 @@ func _is_ruler() -> bool:
 func _day_and_night() -> bool:
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	if not await _flagon("sleep"):
+		if _wc().card_kind() in ["dictated", "fallen"]:
+			return true                           # the war came to its end while he waited for his bed: the card is read first
 		await _flagon("wait_dusk")
 		await _frames(6)
 		if _wc().card_kind() == "dictated" or _wc().card_kind() == "fallen":
@@ -577,6 +657,7 @@ func _journey_walls() -> void:
 		var targets: Array = v.session.directive_desk().options(v.local_slot).filter(func(o: Dictionary) -> bool: return String(o.id).begins_with("declare_war:") and bool(o.enabled))
 		if int(_pol().get("wars", 0)) == 0:
 			if targets.is_empty():
+				print("  no war left to declare: rules %s; %s" % [str(_is_ruler()), str(v.session.directive_desk().options(v.local_slot).map(func(o: Dictionary) -> String: return "%s:%s" % [o.id, o.reason]))])
 				break
 			await _decrees_page()
 			await _click("decree_" + String(targets[0].id))
@@ -589,6 +670,8 @@ func _journey_walls() -> void:
 			spent += 1
 			await _frames(10)
 		print("  war %d: night %d, treasury %d, wars %s, last told %s" % [wars_lost, spent, _treasury(), str(_pol().get("wars", 0)), str(_wc().log_lines.back()).left(260)])
+	var me := v.session.directive_desk().person_of(v.local_slot)
+	print("  the one who ruled: %s" % str((v.session.chronicle.call(&"get_notables", 0) as Array).filter(func(n: Dictionary) -> bool: return int(n.id) == me)).left(300))
 	_ok("FALL", "a realm with nothing left falls, and the town hears whose it is now", not _told("fallen").is_empty(), "after %d wars, %d more nights: %s" % [wars_lost, spent, str(_told("fallen"))])
 	for _i in 300:
 		await _frames(1)
@@ -602,5 +685,6 @@ func _journey_walls() -> void:
 	var alive := false
 	for pl: Dictionary in v.session.chronicle.call(&"players"):
 		alive = alive or (int(pl.get("slot", -1)) == v.local_slot and bool(pl.get("active", false)))
+	alive = alive and (v.session.chronicle.call(&"get_notables", 0) as Array).any(func(n: Dictionary) -> bool: return int(n.id) == me)
 	_ok("FALL", "the life goes on without a crown: he sleeps, wakes and walks, and no longer rules", slept and alive and not _is_ruler() and int(v.session.chronicle.call(&"get_tick")) > h0)
 	await _quit_journey()

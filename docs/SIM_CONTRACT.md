@@ -1891,7 +1891,14 @@ At that hour at most `politics.war_answer_max` neighbours join the named realm's
 either side, are at peace with everyone, hold no pact with the declaring realm, whose ruler thinks no better than +300 of
 its ruler, and that it outweighs by `politics.war_answer_fear`; a named realm that is not itself outweighed so gets no
 help. Each joining emits `AllianceCall` (`subkind` 3; actors the named realm, the declaring realm, the one that answers;
-payload its men). Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
+payload its men). A decree war calls out at least 40 hands a realm, or `politics.war_levy_floor_share` of its people, up to
+120; a neighbour that answers sends its plain levy only.
+`call_league 14` (cloud U; a1 = a town of the realm it is against; applied at once): a ruler whose realm a neighbour outweighs by
+`politics.war_answer_fear` binds up to `politics.war_league_max` realms that border either, fear the same neighbour, are at peace,
+hold no pact with it and whose rulers think no worse of the caller than -300 (and every member of a league they already stand in) by
+`TK_LEAGUE` treaties through `OP_LEAGUE`; 25 coin a realm, and the strong neighbour's ruler thinks 200 the worse of the caller. Needs
+`politics.model` living. At the march of a decree war against it at most `politics.war_league_max` of those bound (at peace, the strongest first; a league the realms formed by themselves counts) send their plain levies to the caller's host (`AllianceCall`
+`subkind` 3, the caller first). Rejections: 17 `no_partner`, 18 `not_feared`. Upkeep, the second war, the plain peace and the tribute read `politics.war_upkeep`, `war_feed_days`,
 `war_white_peace_days`, `war_tribute_share`. A town of a realm whose host is gone falls within `politics.war_siege_days` of siege in
 a decree war. When the siege of a **player's** capital succeeds while the realm still has another town or
 50 coin, the victor dictates a peace instead (a town, the tribute of a score of 3, legitimacy 0.15) and the realm lives;

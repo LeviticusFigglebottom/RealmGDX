@@ -459,9 +459,26 @@ $godotSuites = @(
     # Cloud U war (AUDIT_2 #1): a declared war from New Journey: price, march, battle, terms; win, stay, lose; F5/F9 (about 8 min).
     # Cloud U war: the decree desk and the realm battle chain onto the command bus once each, in any order (seconds).
     @{ Name = "test_sink_chain"; Script = "res://tests/war/test_sink_chain.gd" },
-    @{ Name = "test_war_campaign_journey"; Script = "res://tests/war/test_war_campaign_journey.gd" },
+    @{ Name = "test_war_march"; Script = "res://tests/war/test_war_march.gd" },
+    @{ Name = "test_war_stay"; Script = "res://tests/war/test_war_stay.gd" },
+    @{ Name = "test_war_recall"; Script = "res://tests/war/test_war_recall.gd" },
+    @{ Name = "test_war_lose"; Script = "res://tests/war/test_war_lose.gd" },
+    @{ Name = "test_war_walls"; Script = "res://tests/war/test_war_walls.gd" },
+    @{ Name = "test_small_crown"; Script = "res://tests/war/test_small_crown.gd" },
+    @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
+    @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
     @{ Name = "test_three_crowns"; Script = "res://tests/war/test_three_crowns.gd" },
+    # Cloud U enlist: the rules of serving in a realm's host and the slot's saved service (seconds); then war for one who
+    # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
+    @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
+    @{ Name = "test_enlist_serve"; Script = "res://tests/war/test_enlist_serve.gd" },
+    @{ Name = "test_enlist_field"; Script = "res://tests/war/test_enlist_field.gd" },
+    @{ Name = "test_enlist_miss"; Script = "res://tests/war/test_enlist_miss.gd" },
+    @{ Name = "test_enlist_fell"; Script = "res://tests/war/test_enlist_fell.gd" },
+    @{ Name = "test_enlist_peace"; Script = "res://tests/war/test_enlist_peace.gd" },
+    @{ Name = "test_enlist_walk"; Script = "res://tests/war/test_enlist_walk.gd" },
+    @{ Name = "test_enlist_absent"; Script = "res://tests/war/test_enlist_absent.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },
     # Cloud CT: each kind file of the three kind batches (stock, prices, hours, crises, every act's outcomes).
