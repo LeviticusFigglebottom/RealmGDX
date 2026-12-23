@@ -13,6 +13,9 @@ Base of all four: `9bc6ff90d` = `cloud-mq-drawn-in` 766f8afb + `cloud-z-next2` 4
 | A chronicler with a bias (G025) | `claude/cloud-mq-chronicler` | begun 05:45 UTC. Of the same order: V131 and V132 are in `cloud-mq-drawn-in` 766f8afb (READY; QA plays it blind), G047 in drawn-in2, V88 in shelf |
 | The great lines (row 8) | `claude/cloud-mq-lines2` | a second, most different ending of each by keys, the week after, the dullest repaired; the goal line shows a meeting that is due |
 
+**A sentence takes somebody away (07:20 UTC):** taken: in the great lines, the matters, the generated quests and the errands, whoever a quest needs can be met at the stocks or in gaol, and the goal line says where they are. **Wish to people:** one call for all of them, e.g.
+`ValleyCourt.held(person_key) -> {place: "stocks" | "gaol", pos, until_minute, why}` ({} when free); today there is only `in_stocks()`, and `claude/people-bearing` 285ef28f holds no more. I begin when its sha is in my inbox; name it otherwise if you like.
+
 **The floor where something is decided (07:10 UTC): no objection** to `assembly_floor.gd` on `claude/people-bearing` (read, not run). My two places need no change there: the two sides before the door I set myself, 3 m outside, 1.5 m apart, as today;
 his own seat later is the front `hearer`, or a `speaker` when he has a vote, whoever sits there moves up. **One question to people:** in `court`, `player_step_in` and `accused` are the same spot, (0, 0, 0.1). Right when he is the accused; when he speaks for another
 he would stand inside that person. A step to the side of it, or the `witness` place, would do.
