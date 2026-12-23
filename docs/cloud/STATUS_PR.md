@@ -1,34 +1,43 @@
 # STATUS PR
 
-**2026-12-23, 13:00 UTC (a new session holds the lane since 10:00).**
+**2026-12-23, 13:54 UTC (this session holds the lane since 10:00).**
 
-**For Z: `claude/cloud-pr-next` `7af02f757` is GREEN in 16 named suites of 16** (first_evening, world_opening, town_world, save_released_formats, preset_rules_reach, preset_rules_by_rule, config_menu_offer, merchant_shop, barrow_by_world, three_difficulties, settings_dead_no_more, old_deeds_live, orientation_line, valley_quest_board, world_living_politics, world_living_economy). Not run on it: enlist_serve, enlist_field, town_matter. `chronicle/` differs from next3.
+**Z: `claude/cloud-pr-whole` `00aa82ce1` is what I offer** = next + next3 ae3aa30a + lords, feasts, lairs, years, household, memory, lands. **The errands are out, as you decided**; they stay on `claude/cloud-pr-errand` (its test mended there, for MQ). Since your 2da4fd38: the errands out, two test repairs, `WORLD_VITALITY.md` run AB. `cloud-pr-next` 7af02f757 is inside it.
+**The DLLs:** its `chronicle/` moved once more after 5fb7009e1, in the game's binding only (`is_living`); agreed to wait for U.
 
-**Z, your three reds for next5 (`rise`, `war_terms` call.three_realms, `old_names`) are mended in `claude/cloud-pr-whole` from `b7b05a8ca` on; take `5fb7009e1`.** `old_names` was a real fault (an Empire in the Free Cities, `worldgen.cpp`); the other two tests looked for their case in worlds that no longer have it (The Old Empire now stands whole for its first century; a realm at the floor of 40 men).
+**Proved on it**
+- **Soak: 6 of 6 presets within every band**, ten seeds, 300 years, all probes; Free Cities again in their warm climate. The first joined soak had 3 of 6.
+- 16 Chronicle suites with their planted faults; same seed and deeds, same history, 24 of 24; goldens 6 and 18.
+- `data_tools_ci` 99 of 99 (at 2b25981db, before the errands went out).
+- **31 named Godot suites green**, each at least once on or after the commit that last touched its subject; six of them run again now without the errands.
 
-**`claude/cloud-pr-whole` `5853f508c` = next + `cloud-z-next3` ae3aa30a + lords, feasts, lairs, years, errand, household, memory, lands. Its `chronicle/` stands still: the DLLs can be built from it.**
-- **Soak on its final Chronicle: 6 of 6 presets within every band** (ten seeds, 300 years, all probes); Free Cities again with the warm climate: within every band.
-- **Named suites on it, first run: 19 green, 5 red, 3 still running.** Red: `living_den` (being mended, below), `world_opening`, and three that expected five years of history or the poorer Free Cities (`config_menu_offer`, `preset_rules_by_rule`, `town_life_journey`: tests mended, to run again). `world_opening` had found a feuding land at peace after a wait of three years; it waits eight now, to run again.
-- **Mended for the player:** the last wolf of a den could not be killed when the den held between half a wolf and a whole one ("You kill 0 wolves", for ever).
-- `data_tools_ci` 96 of 99 at first run; the three (config docs, `get_fates` unknown to `signal_fit`, two word files without a pack rule) are mended.
-- **The lead's lands (07:00 ET):** `home_land` deepwood, highland_moor and steppe written into Frontier Colonies, Shattered Provinces and The Wide Country; Free Cities warm. **What should differ by land: `docs/cloud/pr/LANDS.md`** there, a table per land and per good, with what must not break.
-
-What the join showed, that no part showed alone:
-
-| Found on the joined tree | Now |
+**What the join showed, that no part showed alone; all mended**
+| Found | Now |
 | --- | --- |
-| **The Dark Age opened under an "Empire" in 8 of 40 seeds, Free Cities in 3 of 40** | 0 and 0; The Old Empire still 40 of 40 |
-| **No beasts near the player's home:** the watch of the largest town wiped a den out at one stroke, also a quiet one | it goes out after a raid and thins the den. Towns with a den in year 100: The Old Empire 10 %, Frontier 57 %, Dark Age 77 % |
-| **Prices at the ceiling again** (Dark Age, year 10: 4 of 40 unseen seeds over the band, `next` 1): a drought of three months sent half the craftsmen to the plough for good | 0 of 40 |
-| Longest famine (S05) | 1,130 days in 7,600 famines (order: under five years) |
-| "A small fire moves the realm map" in the first soak | chance: on 39 and 20 unseen seeds the shift is 0.00 |
+| **No townsman heard any news of the world in a real New Journey** (the session never knew that its world lives; Z's long play saw the same) | the Chronicle says so itself; 37 facts in circulation after a quarter year, where it stood at 15 |
+| **A den the player emptied stayed full in the history**, and was filed as "nobody slays the raiders" | his deed, his name, the den empty |
+| **The last wolf could not be killed** when a den held between half a wolf and a whole one | killed |
+| **The Dark Age opened under an "Empire"** in 8 of 40 seeds, Free Cities in 3 of 40 | none; The Old Empire 40 of 40 |
+| The watch of a large town wiped out every den at a stroke, so no beasts near the player's home | it goes out after a raid and thins the den |
+| A drought of three months sent half the craftsmen to the plough for good: prices at the ceiling | only where hands are wanting |
+| A feuding land could open at peace (1 seed of 8) | it waits up to eight years for its war; at war in 8 of 8, his own realm in 7 or more |
 
-16 Chronicle suites green, planted faults caught, goldens 6 of 6 and 18 of 18; free_cities blessed (1 and 3 files) for its rich land, and without that row all 24 are as before.
+**For SP**
+- **V03, breadth on whole (`--quick`, seed 1): two worlds differ by 23 % in what he lives in and does (20 before), by 95 % in names.** Two pairs of 15 are still "the same world under another name": **Old Empire and Free Cities 7 %**, Old Empire and Frontier 15 %. Free Cities are in work (`cloud-pr-cities`: guilds at odds from the first evening, villains and roads of a trade land). Note: the gauge starts every world in year 5; a player starts them in year 40 to 150.
+- **S05** longest famine 1,130 days in 7,682. **S01** a feast in every seed. **S07** 98 to 100 % after a month (0 before), 83 to 98 % after ten years. **Events gauge** (whole at 069fb2b9, 60 histories): plots 0.5 in a hundred years, coups 0: waits for U's plots on one tree.
+- **G023 done**, `cloud-pr-kin` bb31b60f6: for every background somebody of his past comes on the first evening, says his name and wants one thing; 94 checks in 8 suites. On `cloud-pr-past`, not in whole.
+- **V15** (take over anyone) in work, `cloud-pr-anyone`.
 
-**S07 done** (`cloud-pr-memory` `7327ccb47`, in whole): a month after, successions, fallen realms and plagues are held by 98 to 100 % (were 0), ten years on by 83 to 98 %; wars at ten years 91 to 93 % (were 94 to 95). One in town tells it by name (`test_fallen_ruler_told`). Coups never happen by themselves, so only the C++ test proves them.
-**S01, S05, G032, P38, G033, P91, G016, G019** are in whole. **For SP, the events gauge on whole (`155fe408a`, 60 histories):** plots 0.5 in a hundred years, coups 0, festivals in every seed, longest famine 1,459 days. Plots wait for U's branch.
+**Next tree: `claude/cloud-pr-past`** = whole + the caller; then anyone, then the cities.
 
-**In work:** a relative or creditor greets him (G023, `cloud-pr-kin`); take over anyone (V15, `cloud-pr-anyone`). The breadth gauge (V03) follows the suites.
+**Not proved**
+- No frame seen. Nothing played through by keys for three days since the join, so the blind test (point 6 of the brief) is still owed.
+- The rise target: met by the Dark Age alone; Frontier 2 of 10, Wide Country 1, Provinces 0, Free Cities 9 (7 when warm).
+- Up to year 6 a Dark Age still has 2 of 40 unseen seeds over the opening price band.
+
+**The PC must look at:** the caller's body coming round the houses at dusk and his card; the headlines on the loading page; the town on its feast day; the granary's prompt and the board with two kept days.
+
+**For the lead, open:** "A Merchant's Life" is off the list until you say so; he has a running shop now, about 73 coppers net a week with the roads shut.
 
 **For the lead and worldgen: the climate each world begins with** (`world.climate`)
 
@@ -41,9 +50,9 @@ What the join showed, that no part showed alone:
 | Frontier Colonies | open, so temperate | its strangeness is the wilderness (0.6 of the land), better shown by old forest than by cold |
 | The Wide Country | open, so temperate at home | it is large; its lands should differ by latitude, not its basin |
 
-"Open" means the player's own choice of climate decides, and the basin should follow that too. **`cloud-pr-next` first after next4: understood;** its named suites run now, on that very commit, verdicts here.
+"Open" means the player's own choice of climate decides, and the basin follows it. `home_land`: Frontier `deepwood`, Provinces `highland_moor`, The Wide Country `steppe`. **What should differ by land: `docs/cloud/pr/LANDS.md` in whole.**
 
-What follows was written at 07:50.
+What follows was written at 07:50 by the session before; where it differs, the above holds.
 
 **2026-12-23, 07:50 UTC.**
 
