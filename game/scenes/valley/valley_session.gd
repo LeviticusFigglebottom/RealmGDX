@@ -703,6 +703,7 @@ func _register_session_subsystems() -> void:
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
+	ValleyCarter.register(self)  # cloud MQ: grain sent, ridden or brought to other villages, per slot (PLYR, carter)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
 	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
@@ -2594,7 +2595,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 	if days > 0:
 		chronicle.call(&"advance_days", days)
 		advance_world_days(days)
-	sync_all()
+	if bool(opts.get("sync", true)):      # false: the caller reads that one place again when the Chronicle has taken the deed in
+		sync_all()
 
 	# Gather newly emitted Worldline events & why() causal chains.
 	var view: Object = chronicle.call(&"view")

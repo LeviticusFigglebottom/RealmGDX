@@ -214,6 +214,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyStories.talk_decorate(self, out, npc)  # cloud MQ: "Anyone need a hand?" at the innkeeper (the first hour's way in)
+	out = ValleyCarter.talk_decorate(self, out, npc, opening)  # cloud MQ: what came of the grain he sent to another village
 	out = ValleyMatters.talk_decorate(self, out, npc, opening)  # cloud MQ: the town's quarrel, the paper for names, a week later
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
@@ -283,6 +284,8 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
 	if clock != "":
 		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
+	if String(n.get("way_words", "")) != "":
+		work += " " + String(n["way_words"])      # how it is done from here today (QuestWays)
 	lines.append({"who": npc, "text": work, "kind": "request"})
 	resp["lines"] = lines
 

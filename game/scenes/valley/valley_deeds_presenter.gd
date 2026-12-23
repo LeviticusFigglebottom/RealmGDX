@@ -245,11 +245,36 @@ func open_granary() -> Dictionary:
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
+	# An errand for another village's bread: how much, and what is on the road already; the giving asks whose it is.
+	var carter := ValleyCarter.of(s)
+	for er: Dictionary in carter.errands(player_slot, _here()):
+		facts.append(carter.errand_fact(player_slot, er))
+		(choices[0] as Dictionary)["enabled"] = true
 	_card_kind = "granary"
 	_ensure_card()
 	return _card.present({"title": ThemeData.word("granary.title", "The Tithe Granary"), "subtitle": s.settlement_name(),
 		"body": body, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+
+
+## "Whose bread is it?": asked of whoever gives grain at the granary with an errand for another village in hand.
+func open_whose_bread() -> Dictionary:
+	var s := _session()
+	var carter := ValleyCarter.of(s)
+	var choices: Array = []
+	for er: Dictionary in carter.errands(player_slot, _here()):
+		choices.append_array(carter.granary_rows(player_slot, er))
+	choices.append({"id": "home", "text": ValleyCarter.word("ask_home", {"home": s.settlement_name(_here())}), "enabled": _deeds().pack_grain(player_slot) > 0,
+		"hint": ValleyCarter.word("ask_home_hint", {"town": String(carter.errands(player_slot, _here())[0]["name"])})})
+	_card_kind = "whose_bread"
+	_ensure_card()
+	return _card.present({"title": ValleyCarter.word("ask_title"), "subtitle": s.settlement_name(), "body": ValleyCarter.word("ask_body"),
+		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+
+
+func _here() -> int:
+	var s := _session()
+	return int(s.slot_locations.get(player_slot, s.active_settlement_id))
 
 
 func open_board() -> Dictionary:
@@ -408,9 +433,20 @@ func _on_choice(id: String) -> void:
 			if id == "burn":
 				close_card()
 				_done(dl.burn_granary(player_slot, pos, observers(), _los))
+			elif id == "deliver" and not ValleyCarter.of(s).errands(player_slot, _here()).is_empty():
+				open_whose_bread()
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
+		"whose_bread":
+			close_card()
+			if id == "home":
+				_done(dl.deliver_grain(player_slot, pos, observers()))
+			elif id.begins_with(ValleyCarter.GIVE):
+				var sent := ValleyCarter.of(s).send(player_slot, id.trim_prefix(ValleyCarter.GIVE))
+				_toast(String(sent.get("line", sent.get("error", ""))))
+			elif id.begins_with(ValleyCarter.RIDE):
+				_toast(String(ValleyRoadTravel.of(valley).ride_with_grain(player_slot, id.trim_prefix(ValleyCarter.RIDE)).get("line", "")))
 		"board":
 			if id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))

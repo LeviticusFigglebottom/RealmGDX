@@ -101,6 +101,13 @@ var stops_made := 0
 var keep_out: Array = []        # [{c: Vector2, r: float, road: String}] for tests
 var parked: Dictionary = {}     # group id -> true: never drawn (a raided cart stands wrecked by the verge, ValleyGroundedProps)
 
+## Carts hired to carry a load out of the valley (ValleyCarter): group id -> {s: metres along the road, gone: off the valley's
+## roads, wait: seconds it still loads}. A hired cart leaves the ping-pong and drives out, by day and by night, then is away
+## until it is let go (`release`), when it comes in again from the road's far end.
+var hired: Dictionary = {}
+const HIRED_CLEAR_M := 26.0         # it comes on the road where nobody stands this near
+const HIRED_LOAD_S := 20.0          # ... or once it has loaded this long
+
 var _doc: Dictionary = {}
 var _types: Dictionary = {}
 var _spawn_ring := 160.0
@@ -510,6 +517,32 @@ func moving_share(minute: float) -> float:
 	return 1.0
 
 
+## Cart `gid` takes a load out: from where it is if it is seen, else from the road's town end. `s_mm` >= 0 puts it back
+## where a save had it.
+func hire(gid: int, s_mm := -1, gone := false) -> void:
+	if hired.has(gid):
+		return
+	for g: Group in groups:
+		if g.id == gid and g.is_cart:
+			var s0 := float((roads[g.road] as Dictionary)["s0"])
+			hired[gid] = {"s": float(s_mm) / 1000.0 if s_mm >= 0 else (g.s if g.drawn else s0), "gone": gone,
+				"wait": 0.0 if s_mm >= 0 or g.drawn else HIRED_LOAD_S}
+
+
+## The load is over: the cart comes in again from the far end of its road, on its own round.
+func release(gid: int) -> void:
+	if not hired.has(gid):
+		return
+	var h: Dictionary = hired[gid]
+	hired.erase(gid)
+	for g: Group in groups:
+		if g.id == gid:
+			var r: Dictionary = roads[g.road]
+			var span := float(r["s1"]) - float(r["s0"])
+			var base := (float(g.slot) + g.phase * 0.6) / float(_slots_on(g)) * span * 2.0 + (span if g.dir == 1 else 0.0)
+			g.s_offset = base + g.speed * _time_s - (span if bool(h["gone"]) else float(h["s"]) - float(r["s0"]))
+
+
 # ------------------------------------------------------------------ tick
 
 func tick(dt: float, players: Array) -> void:
@@ -535,7 +568,7 @@ func tick(dt: float, players: Array) -> void:
 	var order: Array = []
 	for g: Group in groups:
 		g.t += dt
-		g.moving = g.moving_rank < share
+		g.moving = g.moving_rank < share or hired.has(g.id)
 		if not g.moving:
 			c["camped"] += 1
 			g.dist = INF
@@ -707,6 +740,9 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	var u := fposmod(base + g.speed * _time_s - g.s_offset, span * 2.0)
 	g.s_dir = 1.0 if u < span else -1.0
 	g.s = s0 + (u if u < span else span * 2.0 - u)
+	var h: Dictionary = hired.get(g.id, {})
+	if not h.is_empty():
+		_drive_out(g, h, dt, players, s0, s1)
 	var rp := road_point(g.road, g.s)
 	var d: Vector2 = (rp["d"] as Vector2) * g.s_dir
 	var right := Vector2(-d.y, d.x)
@@ -735,8 +771,25 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	g.dist = nearest
 	g.yaw = lerp_angle(g.yaw, atan2(d.x, d.y), clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else atan2(d.x, d.y)
 	g.pos = Vector3(p2.x, _ground(p2.x, p2.y), p2.y)
-	if parked.has(g.id):
+	if parked.has(g.id) or (not h.is_empty() and (bool(h["gone"]) or float(h["wait"]) > 0.0)):
 		g.dist = INF                 # out of every draw ring: its wreck is drawn where it was raided
+
+
+## A hired cart's own way: it loads out of sight, drives to the road's far end and is gone.
+func _drive_out(g: Group, h: Dictionary, dt: float, players: Array, s0: float, s1: float) -> void:
+	if float(h["wait"]) > 0.0:
+		h["wait"] = float(h["wait"]) - dt
+		var at := road_point(g.road, float(h["s"]))["p"] as Vector2
+		var clear := true
+		for p_v: Variant in players:
+			clear = clear and Vector2((p_v as Vector3).x, (p_v as Vector3).z).distance_to(at) >= HIRED_CLEAR_M
+		if clear:
+			h["wait"] = 0.0
+	elif not bool(h["gone"]):
+		h["s"] = minf(float(h["s"]) + g.speed * g.slow * dt, s1)
+		h["gone"] = float(h["s"]) >= s1 - 0.01
+	g.s = clampf(float(h["s"]), s0, s1)
+	g.s_dir = 1.0
 
 
 func _slots_on(g: Group) -> int:
@@ -916,7 +969,8 @@ func frame_note() -> String:
 func roster() -> Array:
 	var out: Array = []
 	for g: Group in groups:
-		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving, "stop": g.stop_i,
+		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving and not bool((hired.get(g.id, {}) as Dictionary).get("gone", false)) and float((hired.get(g.id, {}) as Dictionary).get("wait", 0.0)) <= 0.0, "stop": g.stop_i,
+			"hired_s": float((hired[g.id] as Dictionary)["s"]) if hired.has(g.id) else -0.001,
 			"drawn": g.drawn, "people": g.people, "mules": g.mules, "names": g.names, "slow": g.slow, "wagon": g.wagon, "yaw": g.yaw})
 	return out
 

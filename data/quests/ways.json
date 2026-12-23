@@ -1,0 +1,19 @@
+{
+ "format": "realm-quest-ways/1",
+ "schema_version": 1,
+ "doc": "How each kind of posted work can be ended by the player today (game/scenes/valley/quest_ways.gd). Per kind the way's id for work at home (\"home\": the town he stands in), and for work in another town (\"away\": it is done from here, whatever the roads; \"open\": he must go there, so only while the roads are open). \"\" = no way yet: such work is not offered. kinds: Chronicle situations by situation_kind; m5: the density director's beat quests by situation_kind, then \"*\"; errand: data errands, handed in at the board. A way's id needs its line in QuestWays.check; its proof is a walker in game/tests/errands/test_board_reach.gd.",
+ "kinds": {
+  "shortage": {"home": "granary", "away": "carter", "open": "road_post"},
+  "caravan_missing": {"home": "walk_cart", "away": "walk_cart", "open": ""},
+  "threat": {"home": "", "away": "", "open": ""},
+  "feud": {"home": "", "away": "", "open": ""},
+  "debt": {"home": "", "away": "", "open": ""},
+  "missing_person": {"home": "", "away": "", "open": ""}
+ },
+ "m5": {
+  "*": {"home": "", "away": "", "open": ""}
+ },
+ "errand": {
+  "*": {"home": "board", "away": "board", "open": "board"}
+ }
+}

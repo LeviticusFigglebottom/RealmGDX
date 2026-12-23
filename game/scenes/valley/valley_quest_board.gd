@@ -106,6 +106,7 @@ func on_sync(q_sync: Dictionary) -> void:
 		elif _open_seen.has(qid):
 			_proclaim(q, st, "chronicle")
 	_open_seen = still
+	ValleyCarter.of(session).reword_all()             # how much, by which way, what is on the road: true for today
 
 
 func _proclaim(q: Dictionary, state: String, source: String) -> void:
@@ -126,6 +127,9 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 			text = "Let it be known in %s: \"%s\" is answered. %s" % [where, title, said if said != "" else cause]
 		_:
 			text = "Let it be known in %s: the time for \"%s\" has run out." % [where, title]
+	var credit := ValleyCarter.of(session).board_credit(qid) if session != null else ""
+	if credit != "":
+		text += " " + credit
 	var tick := int(q.get("closed_tick", -1))
 	if tick < 0:
 		tick = int(session.chronicle.call(&"get_tick")) if session != null else 0
@@ -170,11 +174,11 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		return out
 	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
 	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
-		out.append(_notice(q, "chronicle", not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty(), sid))
+		_offer(out, slot, q, "chronicle", not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty(), sid)
 	if density != null:
 		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
-			out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
+			_offer(out, slot, q, "m5", acc.has(String(q.quest_id)), sid)
 	for q3: Dictionary in errand_book().open_for(slot):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
@@ -186,6 +190,20 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
 	return out
+
+
+## Adds `q` to the notices when `slot` could end it from where he can go today (QuestWays), or has taken it already. The
+## row carries the way's words with its offer.
+func _offer(out: Array, slot: int, q: Dictionary, source: String, accepted: bool, sid: int) -> void:
+	var way := QuestWays.of_quest(session, slot, q, source)
+	if not bool(way["ok"]) and not accepted:
+		return
+	var n := _notice(q, source, accepted, sid)
+	n["way"] = String(way["way"])
+	n["way_words"] = String(way["words"])
+	if String(way["words"]) != "":
+		n["offer"] = (String(n["offer"]) + " " + String(way["words"])).strip_edges()
+	out.append(n)
 
 
 func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:
@@ -220,6 +238,9 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		if bool(res.get("ok", false)):
 			var q: Dictionary = session.quest_director.get_quest(quest_id)
 			_pin(slot, "%s (%s)" % [String((q.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q)], int(q.get("settlement_id", 0)), int(q.get("giver_id", 0)))
+			# The journal and the HUD's goal line say the way of it today, not only what is wanted.
+			var way := QuestWays.of_quest(session, slot, q, "chronicle")
+			session.quest_log.set_objective(slot, quest_id, String(way["words"]))
 		res["source"] = "chronicle"
 		return res
 	_ensure_density_slot(slot)

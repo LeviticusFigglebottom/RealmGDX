@@ -319,6 +319,7 @@ func interact(t: Dictionary) -> bool:
 
 const POST_ASIDE_M := 3.0      # from the middle of the road the traveller arrives on
 const POST_DRAW_M := 220.0
+const GRAIN_CHOICE := "carter:hand"
 const POST_PROP := "waystone_wayfarer"
 
 
@@ -379,8 +380,16 @@ func open_post(slot: int) -> Dictionary:
 	var c := waystone_card(slot)
 	var choices: Array[Dictionary] = []
 	choices.append_array(c["choices"])
-	choices.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	var s := _session()
+	var here := _here(slot)
+	var carter := ValleyCarter.of(s)
+	var want := carter.measures_wanted(slot, here, 0.0)
+	if want > 0:                       # bread for a hungry village, brought by hand (ValleyCarter)
+		var have: int = s.deeds.pack_grain(slot)
+		var gv := {"town": s.settlement_name(here), "n": want, "give": mini(have, want)}
+		choices.push_front({"id": GRAIN_CHOICE, "text": ValleyCarter.word("post_give", gv), "enabled": have > 0,
+			"hint": ValleyCarter.word("post_give_hint" if have > 0 else "post_none_hint", gv)})
+	choices.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	_present("post", slot, {"title": word("post_title", {"place": s.settlement_name(_here(slot))}), "subtitle": "", "body": word("post_body"),
 		"facts": c["facts"], "choices": choices, "realm_material": "forge_iron"})
 	return {"ok": true}
@@ -440,7 +449,10 @@ func _on_choice(choice_id: String) -> void:
 			road_act(slot, choice_id)
 		"post":
 			close_card()
-			if is_trip_choice(choice_id):
+			if choice_id == GRAIN_CHOICE:
+				var gr := ValleyCarter.of(_session()).give_by_hand(slot, _here(slot))
+				_toast(String(gr.get("line", gr.get("error", ""))))
+			elif is_trip_choice(choice_id):
 				perform_trip(choice_id, slot)
 		_:
 			close_card()
@@ -604,6 +616,25 @@ func _busy(slot: int) -> bool:
 	return not p.is_empty() and String(p.get("stage", "")) in ["open", "fight"]
 
 
+## He rides to the village his grain is for with the carter who takes it (ValleyCarter): the cart's hours, and it is given
+## over when they are there. Deferred, as perform_trip is. {ok, line}
+func ride_with_grain(slot: int, quest_id: String) -> Dictionary:
+	if roads_shut() != "":
+		return {"ok": false, "line": roads_shut()}
+	if _busy(slot):
+		return {"ok": false, "line": word("trip_busy")}
+	var out := ValleyCarter.of(_session()).ride(slot, quest_id)
+	if not bool(out.get("ok", false)):
+		return {"ok": false, "line": String(out.get("error", ""))}
+	call_deferred(&"_ride", slot, int(host.call(&"hamlet_index_for", int((out["run"] as Dictionary)["sid"]))))
+	return {"ok": true, "line": String(out["line"])}
+
+
+func _ride(slot: int, idx: int) -> void:
+	if not bool(travel(slot, idx, "cart").get("ok", false)):
+		ValleyCarter.of(_session()).rode_off(slot)
+
+
 ## Runs a waystone card choice "trip_<hamlet index>".
 func perform_trip(choice_id: String, slot: int) -> Dictionary:
 	var idx_s := choice_id.substr(TRIP_PREFIX.length())
@@ -644,6 +675,8 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 		hours = float(fs["hours"])
 		if not _pay(slot, &"ferry", fare):
 			return _done({"ok": false, "error": word("ferry_cant_pay", {"fare": fare})})
+	if mode == "cart":
+		hours = ValleyCarter.of(s).hours_to(slot, sid)
 	var from_id := int(plan["from_id"])
 	var home_board := s.price_board(from_id)
 	# cloud SK: athletics on the walked roads (alone on foot, or the pace of a war band you lead).
@@ -662,6 +695,8 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	var hc := host.get(&"hud_orchestrator") as Object
 	if hc != null and hc.has_method(&"close_screens"):
 		hc.call(&"close_screens")
+	if mode == "cart":
+		ValleyCarter.of(s).rode_in(slot, sid)
 	var enc := String(res.get("encounter", "none"))
 	var out := {"ok": true, "mode": mode, "from_id": from_id, "to_id": sid, "to_idx": idx,
 		"from_name": String(plan["from_name"]), "to_name": String(plan["to_name"]), "hours": snappedf(hours, 0.5), "minutes": minutes,

@@ -392,8 +392,39 @@ func _process(dt: float) -> void:
 	if caravans != null and actor is Node3D and is_instance_valid(actor):
 		for out: Dictionary in caravans.tick({slot: (actor as Node3D).global_position}):
 			_toast(_outcome_line(out))
+	tick_carter()
 	if actor is Node3D and is_instance_valid(actor):
 		follow_place({slot: (actor as Node3D).global_position})
+
+
+## Grain on its way to other villages (ValleyCarter): the loads brought up to the minute, the carts hired for them driven out
+## and let go again, and what came of a load told to its player. Nothing of it while hours pass behind a card: the Chronicle
+## is on its way there.
+func tick_carter() -> void:
+	var lc: Variant = host.get("living_clock")
+	if lc is LivingClock and is_instance_valid(lc) and (lc as LivingClock).passing():
+		return
+	var carter := ValleyCarter.of(session)
+	for t: Dictionary in carter.tick():
+		if int(t["slot"]) == _slot():
+			ValleyFirstHour.tell(host, String(t["line"]), "carter", 6.0)
+	var ai: Variant = host.get("ai_director")
+	var traffic: RoadTraffic = (ai as AiDirector).traffic if ai is AiDirector and is_instance_valid(ai) else null
+	if traffic == null or not is_instance_valid(traffic):
+		return
+	var out := carter.hired()
+	for gid: int in traffic.hired.keys():
+		if not out.has(gid):
+			traffic.release(gid)
+	var now := int(session.chronicle.call(&"get_tick"))
+	for gid: int in out:
+		var r: Dictionary = out[gid]
+		# Hours slept or worked away are driven too: a cart is off the valley's roads by then.
+		var gone := String(r["state"]) != "road" or now - int(r["depart"]) >= roundi(ValleyCarter.rule("valley_minutes", 240.0))
+		if not traffic.hired.has(gid):
+			traffic.hire(gid, int(r["s_mm"]), gone)
+		elif gone:
+			(traffic.hired[gid] as Dictionary)["gone"] = true
 
 
 ## b1 safety (region on only): where a player stands says which hamlet he is at. Per slot `pos_by_slot` ({slot: world
@@ -671,6 +702,15 @@ func _present_card(notice: Dictionary) -> void:
 	]
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
+	var carter := ValleyCarter.of(session)
+	var ld: Dictionary = p.get("load", {})
+	if not ld.is_empty() and int(ld["slot"]) == _slot() and String((ld["run"] as Dictionary)["state"]) == "road":
+		facts.append({"k": ValleyCarter.word("cart_fact_k"), "v": ValleyCarter.word("cart_fact_v", carter.vars_of(_slot(), ld["run"]))})
+	var give: Array[Dictionary] = []
+	if ld.is_empty() and not raided:
+		for er: Dictionary in carter.errands(_slot(), int(session.slot_locations.get(_slot(), session.active_settlement_id))):
+			if int(er["sid"]) == dest:
+				give.append(carter.cart_row(_slot(), er))
 	_card.present({
 		"title": "A Caravan on the Road" if not bool(p["wagon"]) else "A Tilt Wagon on the Road",
 		"subtitle": "%s road" % String(p["road"]).replace("_", " ").capitalize(),
@@ -684,7 +724,7 @@ func _present_card(notice: Dictionary) -> void:
 			{"id": "escort", "text": "Walk with them", "hint": "Keep beside the cart for a stretch of road; the carters pay for the company", "enabled": not raided and not escorting},
 			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided},
 			{"id": "leave", "text": "Let them pass", "hint": "", "enabled": true},
-		],
+		] + give,
 		"show_hints": true,
 		"realm_material": "forge_iron",
 	})
@@ -693,6 +733,10 @@ func _present_card(notice: Dictionary) -> void:
 func _on_card_choice(choice_id: String) -> void:
 	var slot := _slot()
 	var out: Dictionary = {}
+	if choice_id.begins_with(ValleyCarter.GIVE):
+		var sent := ValleyCarter.of(session).send(slot, choice_id.trim_prefix(ValleyCarter.GIVE), -1, _card_tid)
+		_present_card({"title": ValleyCarter.word("sent_title"), "text": String(sent.get("line", sent.get("error", "")))})
+		return
 	match choice_id:
 		"meet":
 			out = caravans.meet(slot, _card_tid)

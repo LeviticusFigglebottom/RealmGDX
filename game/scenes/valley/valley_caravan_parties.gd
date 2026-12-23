@@ -23,6 +23,7 @@ const ESCORT_FEE_CP := 30
 const RAID_BOUNTY_CP := 60
 const RAID_WOUND_HP := 12
 const RAID_HOARD := "caravan_wreck"
+const WRECK_DAYS := 7
 const CART_TYPES: Array[String] = ["cart"]
 const GUILD_FACTIONS: Array[String] = ["free_guild", "hearth_watch"]
 
@@ -47,6 +48,7 @@ func bind(p_session: ValleySession, p_roster: Callable) -> void:
 	roster_provider = p_roster
 	if session != null:
 		world_seed = session.world_seed
+		ValleyCarter.of(session).carts = self
 
 
 # ------------------------------------------------------------------ the parties
@@ -83,6 +85,7 @@ func parties() -> Array[Dictionary]:
 	var by_id: Dictionary = {}
 	for c: Dictionary in cvs:
 		by_id[int(c["id"])] = c
+	var carter: ValleyCarter = ValleyCarter.of(session) if session != null else null
 	var held: Dictionary = {}
 	for g: Dictionary in carts:
 		var bound := int((_state.get(int(g["id"]), {}) as Dictionary).get("caravan_id", -1))
@@ -92,6 +95,7 @@ func parties() -> Array[Dictionary]:
 	for c: Dictionary in cvs:
 		if not held.has(int(c["id"])):
 			free.append(c)
+	_wanted_first(free)
 	var out: Array[Dictionary] = []
 	for i in carts.size():
 		var g: Dictionary = carts[i]
@@ -99,7 +103,11 @@ func parties() -> Array[Dictionary]:
 		var st := _st(tid)
 		var cv: Dictionary = {}
 		var bound := int(st.get("caravan_id", -1))
-		if bound > 0:
+		var ld: Dictionary = carter.load_of(tid, true) if carter != null else {}
+		var hired: Dictionary = ld["run"] if not ld.is_empty() and bool((ld["run"] as Dictionary)["hired"]) else {}
+		if not hired.is_empty():
+			pass                         # hired at the granary: it carries that load and nobody else's until it is home again
+		elif bound > 0:
 			cv = by_id.get(bound, {})
 			if cv.is_empty() and session != null and session.chronicle != null:
 				cv = session.chronicle.call(&"view").call(&"party", bound)
@@ -109,13 +117,14 @@ func parties() -> Array[Dictionary]:
 			st["caravan_id"] = int(cv.get("id", 0))
 		out.append({
 			"traffic_id": tid,
-			"caravan_id": int(st.get("caravan_id", 0)),
+			"load": ld,
+			"caravan_id": int(st.get("caravan_id", 0)) if hired.is_empty() else 0,
 			"pos": g.get("pos", Vector3.ZERO),
 			"s": float(g.get("s", 0.0)),
 			"road": String(g.get("road", "")),
 			"wagon": bool(g.get("wagon", false)),
 			"carters": (g.get("names", []) as Array).duplicate(),
-			"destination": int(cv.get("destination", 0)),
+			"destination": int(cv.get("destination", 0)) if hired.is_empty() else int(hired["sid"]),
 			"origin": int(cv.get("origin", 0)),
 			"troops": int(cv.get("troops", 0)) if not cv.is_empty() else _local_guards(tid),
 			"cargo": _cargo_lines(cv),
@@ -123,11 +132,80 @@ func parties() -> Array[Dictionary]:
 			# Lane M: the Party's schedule (Chronicle ticks) and its ETA ("due in 1 day 4 hours" / "overdue by 5 hours").
 			"order": String(cv.get("status", "")),
 			"depart": int(cv.get("depart", 0)),
-			"arrive": int(cv.get("arrive", 0)),
+			"arrive": int(cv.get("arrive", 0)) if hired.is_empty() else int(hired["arrive"]),
 			"eta_text": String(_eta(cv).get("text", "")),
 			"overdue": bool(_eta(cv).get("overdue", false)),
 		})
 	return out
+
+
+## A town whose missing goods `session`'s players took up to see to (the board's "recover_caravan"): the next cart for it
+## is the next to come along the valley's road, so there is one to walk with (QuestWays "walk_cart").
+func _wanted_first(free: Array) -> void:
+	if session == null or session.quest_log == null or free.size() < 2:
+		return
+	var want := {}
+	for slot: int in session.quest_log.slot_ids():
+		for e: Dictionary in session.quest_log.get_entries(slot, "active"):
+			if String(e.get("situation_kind", "")) == "caravan_missing":
+				want[int(e.get("settlement_id", 0))] = true
+	if want.is_empty():
+		return
+	var first: Array = free.filter(func(c: Dictionary) -> bool: return want.has(int(c.get("destination", 0))))
+	var rest: Array = free.filter(func(c: Dictionary) -> bool: return not want.has(int(c.get("destination", 0))))
+	free.assign(first + rest)
+
+
+# ------------------------------------------------------------------ grain for another village (ValleyCarter)
+
+## The cart that would take a load to `sid`, 0 when none is free: not robbed, nobody's load on it, no escort beside it; a
+## cart out of the player's sight before one in it, a local carter before one of the Chronicle's caravans.
+func cart_to_hire(_sid: int) -> int:
+	var seen := {}
+	for g: Variant in _roster():
+		if g is Dictionary:
+			seen[int((g as Dictionary).get("id", 0))] = bool((g as Dictionary).get("drawn", false)) and bool((g as Dictionary).get("moving", true))
+	var best := 0
+	var best_rank := 99
+	for p: Dictionary in parties():
+		if String(p["status"]) in ["raided", "escorted"] or not (p["load"] as Dictionary).is_empty():
+			continue
+		var rank := (2 if bool(seen.get(int(p["traffic_id"]), false)) else 0) + (1 if int(p["caravan_id"]) != 0 else 0)
+		if rank < best_rank:
+			best_rank = rank
+			best = int(p["traffic_id"])
+	return best
+
+
+## Cart `traffic_id` takes a load at the granary: whatever it was bound for before, it is the granary's now.
+func hire(traffic_id: int) -> void:
+	var st := _st(traffic_id)
+	st["caravan_id"] = -1
+	st["status"] = "on_road"
+
+
+## How far a hired cart has driven along its road (whole millimetres), -1 when it is not on the valley's roads.
+func driven_mm(traffic_id: int) -> int:
+	for g: Variant in _roster():
+		if g is Dictionary and int((g as Dictionary).get("id", 0)) == traffic_id:
+			return roundi(float((g as Dictionary).get("hired_s", -0.001)) * 1000.0)
+	return -1
+
+
+## A robbed cart's wreck is cleared from the verge after WRECK_DAYS and another cart drives that road (before 2026-12-23 it
+## stood for ever, and three of them ended the valley's traffic).
+func _clear_old_wrecks() -> void:
+	if session == null or session.chronicle == null:
+		return
+	var now := int(session.chronicle.call(&"get_tick"))
+	for tid: int in _state:
+		var st: Dictionary = _state[tid]
+		if String(st.get("status", "")) != "raided":
+			continue
+		if int(st.get("raided_tick", 0)) == 0:
+			st["raided_tick"] = now
+		elif now - int(st["raided_tick"]) >= WRECK_DAYS * 1440:
+			_state[tid] = {"status": "on_road", "met_by": {}}
 
 
 func _eta(cv: Dictionary) -> Dictionary:
@@ -251,6 +329,7 @@ func escort_of(slot: int) -> Dictionary:
 ## Advances every escort from the players' positions ({slot: Vector3}). Returns the outcomes that ended.
 func tick(players: Dictionary) -> Array[Dictionary]:
 	var ended: Array[Dictionary] = []
+	_clear_old_wrecks()
 	if _escorts.is_empty():
 		return ended
 	var by_id: Dictionary = {}
@@ -290,6 +369,7 @@ func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
 	var st := _st(tid)
 	st["status"] = "arrived"
 	st["escorted_by"] = slot
+	ValleyCarter.of(session).guarded(tid)          # grain for a village aboard: whoever watches the road saw it guarded
 	var deed: Dictionary = {}
 	if session != null and cid != 0:
 		var dopts := {"caravan_id": cid, "advance_days": 0}
@@ -342,6 +422,11 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 		return _done(out)
 	st["status"] = "raided"
 	st["raided_by"] = slot
+	st["raided_tick"] = int(session.chronicle.call(&"get_tick")) if session != null and session.chronicle != null else 0
+	var aboard := ValleyCarter.of(session).fallen_upon(traffic_id, slot) if session != null else 0
+	if aboard > 0:                                 # the grain somebody sent: it is in the raider's hands now
+		session.surfaces.credit_goods(slot, &"grain", aboard)
+	out["grain"] = aboard
 	var deed: Dictionary = {}
 	var posted := _posted(slot)
 	if session != null and cid != 0:
