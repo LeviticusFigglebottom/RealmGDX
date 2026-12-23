@@ -794,7 +794,7 @@ LOOPS: dict[str, tuple] = {
     "marsh": (28.0, -30, marsh, "marsh gas bubbling up through standing water"),
     "mangrove": (24.0, -29, mangrove, "tide between mangrove roots, snapping shrimps, mud that pops"),
     "river": (16.0, -28, river, "a broad slow river from its bank"),
-    "fountain": (13.0, -29, fountain, "a spring that runs into a basin"),
+    "fountain": (13.6, -29, fountain, "a spring that runs into a basin"),
     "drips": (30.0, -33, drips, "drops falling from wet leaves"),
     "crickets": (22.5, -31, crickets, "crickets of a cool night"),
     "crickets_dry": (26.5, -31, crickets_dry, "long dry trills of a warm night"),

@@ -213,13 +213,13 @@
   {
    "name": "pl_fountain",
    "kind": "amb",
-   "seconds": 9.75,
+   "seconds": 10.2,
    "prompt": "a spring that runs into a basin",
    "category": "place",
    "covers": [],
    "ext": "ogg",
    "generator": "tools/audio_synth/place_sounds.py",
-   "bytes": 88766
+   "bytes": 92479
   },
   {
    "name": "pl_drips",
