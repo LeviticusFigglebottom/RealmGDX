@@ -100,7 +100,7 @@ func _run() -> void:
 		if String(f["k"]) == ValleyLand.line("tracks"):
 			fact = String(f["v"])
 	var c0 := purse()
-	var had := land.has_tool(sl, "bow")
+	var owned := land.has_tool(sl, "bow")
 	await pick("buy:bow")
 	var it := land.tool_item(sl, "bow")
 	var paid := c0 - purse()
@@ -109,7 +109,7 @@ func _run() -> void:
 	var trade := ItemTrade.SHOP_PAYS * float(GearCatalog.price_cp(it)) * float(v.session.surfaces.market["price_mult_bp"].get(&"tools_weapons", 10000)) / 10000.0
 	var near := w.nearest("deer", land.place_pos("hunt"))
 	var say := ValleyActivityStations.compass_word(int(round(rad_to_deg(atan2(near.pos.x - land.place_pos("hunt").x, land.place_pos("hunt").z - near.pos.y))))) if near != null else "-"
-	_ok("HU07", "the spoor post reads the tracks to the nearest deer and sells a bow that is a bow: into the hand it goes, and no shop pays what it cost", opened and not had and it != null and it.base_id.begins_with("wpn.ranged.") and paid == ask and float(paid) > trade
+	_ok("HU07", "the spoor post reads the tracks to the nearest deer and sells a bow that is a bow: into the hand it goes, and no shop pays what it cost", opened and not owned and it != null and it.base_id.begins_with("wpn.ranged.") and paid == ask and float(paid) > trade
 		and bool(hand.get("ok", false)) and fact.contains("deer") and fact.contains(say), "%s for %d, a shop gives %.0f; tracks: %s" % [it.display_name if it != null else "", paid, trade, fact])
 	var blind := await open("blind")
 	var same := offered("hunt")
