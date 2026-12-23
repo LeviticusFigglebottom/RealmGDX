@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 7 to come, 17:41 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 8 to come, 17:41 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -408,5 +408,7 @@ test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_jud
 **test_save_memory: no fault.** Run again with less beside it M2 is green, and so is the base; 44.7 MB was the loaded box.
 
 **From here on the parts not yet begun (build, play, entrance, again_test_db_bots) run on the newest head, a6cbcbc2** of this branch; all rows without NEWER_/BASE_ above them are of 9d3e7139.
+
+**test_db_bots BT5 is red a second time, on a6cbcbc2** (deaths 2 against 1, revisits 11 against 9, swings 30 against 33): the same sample, seed and skill do not play the same run. On prod-moments-one 92923f95 and prod-puzzles-by-hand 8ecc7f9d the suite is green on this box under the same load, so it looks like this branch: something in the plan, or in what is made from it, is not the same the second time in one process. claude/one 022f0390 runs next (BASE_).
 
 
