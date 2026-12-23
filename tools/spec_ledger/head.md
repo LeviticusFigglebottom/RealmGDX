@@ -1,8 +1,8 @@
 # The spec ledger
 
-Every demand the owner or the plan makes that can be checked, one row each, with its state on `claude/one` 022f03905. Most rows were read on 533491564 and looked through again for what each merge since then changed. Kept by lane SP. Data and checks: `tools/spec_ledger/` on `claude/cloud-sp-gauges`; this page is made from them, so do not edit it by hand.
+Every demand the owner or the plan makes that can be checked, one row each, with its state on `claude/one` 818bd4e47. Most rows were read on 533491564 and looked through again for what each merge since then changed. Kept by lane SP. Data and checks: `tools/spec_ledger/` on `claude/cloud-sp-gauges`; this page is made from them, so do not edit it by hand.
 
-**Second version, 23 December 2026.** Most rows were measured by reading code, tests and QA's plays, not by a new run. QA plays on newer batches (`cloud-z-next2` 42c8d9671, `cloud-z-next3` 04effe61f): a yes there makes a row "met" only where what was played is already in `claude/one`; otherwise the row says what it waits for. "Nothing found" means a search found nothing. A commit named under "Next" is where the branch stood on 23 December, 10:10 UTC.
+**Third version, 23 December 2026, 14:45 UTC.** Most rows were measured by reading code, tests and QA's plays, not by a new run. QA's plays of today (`qa/ROWS_3.md` to `ROWS_5.md`, `LOOK_1.md`) were made on `cloud-z-next3` and `cloud-z-next4`, both inside `claude/one` now. The gauges ran on 022f03905. "Nothing found" means a search found nothing. A commit named under "Next" is where the branch stood on 23 December, 14:40 UTC.
 
 What the states mean:
 - **Met:** a player, or a run driven by a player's keys, has met it whole. A test alone is never enough.
