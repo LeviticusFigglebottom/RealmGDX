@@ -170,6 +170,9 @@ static func work(pz: Dictionary, s: Dictionary, id: String, side := Vector2.ZERO
 			out.hold = n
 			if int(v[n]) != 0:
 				out.v = SitePuzzleModels.step(model, P, v, "take:%d" % n).v
+				if SitePuzzleModels.goal(model, P, out.v):      # the last one too many is off: the beam comes level there and then
+					out.hold = -1
+					return _settle(pz, out, [{kind = "lifted", piece = id}])
 			return _yes(out, [{kind = "lifted", piece = id}])
 		"pan":
 			if int(s.hold) < 0:                       # nothing in hand: the uppermost weight comes off

@@ -50,6 +50,15 @@ func _frame() -> void:
 
 func _shot(n: String) -> void:
 	root.get_texture().get_image().save_jpg(_out.path_join(n + ".jpg"), 0.88)
+	if n.begins_with("look_"):                   # where the lens stands: in the room's air, or in its rock
+		var sd := _lv.world.site_dungeons
+		var cam := root.get_camera_3d()
+		var st := sd.puzzle_stage(SLOT)
+		if cam != null and st != null:
+			var c := Vector3i(sd.world_cell(SLOT, cam.global_position))
+			var vol: VoxelVolume = st.built.volume
+			print("PUZZLE lens %s: voxel %s of %s, in rock %s, %.1f m from him, room '%s'" % [n, str(c), str(vol.get_size()), vol.get_voxel(c.x, c.y, c.z) != 0,
+				cam.global_position.distance_to(_lv.player_actor.global_position + Vector3(0, 1.4, 0)), sd.room_at(SLOT, cam.global_position)])
 
 
 func _run() -> void:
@@ -117,6 +126,7 @@ func _enter(plan_in: Dictionary, model: String) -> SitePuzzleStage:
 	(_lv.session.site_dungeon_roster.plans_by_site_id as Dictionary)[sid] = plan
 	(SiteDungeonSave.of(_lv.session).shared as Dictionary).erase(sid)
 	sd.unmount(SLOT)
+	sd._drain(SLOT)                             # a level built ahead for the place before this one is not this one's
 	if sd.mount(SLOT, _lv.world.get(&"_dungeon_root") as Node3D, ValleyWorld.dungeon_origin(SLOT) - ValleyWorld.dungeon_origin(0), int(_of(plan, model).level)) == null:
 		print("PUZZLE %s not mounted" % model)
 		return null

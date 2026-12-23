@@ -2867,7 +2867,8 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
-	if hud != null:
+	var by_hand: bool = String(u.id).begins_with("h|") and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
+	if hud != null and not by_hand:                    # a thing worked by hand shows it itself: nothing to say, nothing said
 		hud.show_toast(_site_use_line(res))
 	return true
 
@@ -2906,6 +2907,10 @@ func _site_level_visited() -> void:
 	site_dungeon_room_tick(1.0)
 
 
+static func _full_stop(line: String) -> String:
+	return line if line == "" or line.right(1) in [".", "!", "?", ":"] else line + "."
+
+
 ## Names the room the player has walked into (SiteDungeonModel.room_banner), at most four times a second.
 func site_dungeon_room_tick(dt: float) -> String:
 	_site_room_t += dt
@@ -2928,9 +2933,9 @@ func site_dungeon_room_tick(dt: float) -> String:
 			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
 				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
-			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
+			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
-			line += " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
+			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
 		hud.show_toast(line)
 	return rid
 

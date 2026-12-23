@@ -239,12 +239,31 @@ func prompt(id: String) -> String:
 			args = {n = _count("nth", n), who = String((P.names as Array)[int((s.v as Array)[n if int(s.hold) < 0 else int(s.hold)])])}
 			key = "niche.held" if int(s.hold) >= 0 else "niche"
 		"lock": key = "lock.key" if int((s.v as Array)[0]) == 1 else "lock"
-		"lever": key = "lever.up" if int((s.v as Array)[n]) == 1 else "lever.down"
+		"lever":
+			key = "lever.up" if int((s.v as Array)[n]) == 1 else "lever.down"
+			args = {n = _count("nth", n)}
 		"gate": args = {n = (n & 7) + 1}
 		"tablet": key = "sign" if n < 0 else "clue"
 		"heart": args = {n = int(s.force), of = SitePuzzleHands.blows(pz)}
-	var line := say("prompts", key, args)
+	var own: Dictionary = pz.get("hands", {})        # laid out by hand: its own words
+	var things: Array = own.get("things", [])
+	if n >= 0 and n < things.size():
+		args["what"] = String(things[n])
+	var places: Array = own.get("places", [])
+	if n >= 0 and n < places.size():
+		args["what"] = String(places[n])
+	var line := _own(pz, "prompts", key, args)
 	return "[@interact] " + line if line != "" else ""
+
+
+## The words of a puzzle laid out by hand, else everybody's.
+func _own(pz: Dictionary, part: String, key: String, args: Dictionary = {}) -> String:
+	var raw := String(((pz.get("hands", {}) as Dictionary).get(part, {}) as Dictionary).get(key, ""))
+	if raw == "":
+		return say(part, key, args)
+	for k: String in args:
+		raw = raw.replace("{%s}" % k, str(args[k]))
+	return raw.left(1).to_upper() + raw.substr(1)
 
 
 func say(part: String, key: String, args: Dictionary = {}) -> String:
@@ -371,7 +390,8 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 			var pitch := int(ev.pitch)
 			_sound("bell", at, pow(2.0, float(pitch) * 0.25 - 0.75))
 			var P: Dictionary = (w.pz as Dictionary).params
-			told = say("told", "tone", {n = _count("notches", pitch), of = "%d / %d" % [int(ev.progress), (P.melody as Array).size()]})
+			var whose: Array = ((w.pz as Dictionary).get("hands", {}) as Dictionary).get("things", [])
+			told = _own(w.pz, "told", "tone", {what = String(whose[int(p.n)]) if int(p.n) < whose.size() else "", n = _count("notches", pitch), of = "%d / %d" % [int(ev.progress), (P.melody as Array).size()]})
 		"discord":
 			_noise(25, at, who)
 		"light": _sound("fire" if int((ev.lit as Array)[int(p.n)]) == 1 else "out", at)
@@ -397,7 +417,7 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 		"lever": _sound("metal", at)
 		"needle":
 			_sound("wood", at)
-			told = say("told", "needle", {n = int(ev.right), of = int(ev.of)})
+			told = _own(w.pz, "told", "needle", {n = int(ev.right), of = int(ev.of)})
 			var hand: Variant = (w.nodes as Dictionary).get("needle", null)
 			if hand is Node3D:
 				create_tween().tween_property(hand, ^"rotation:z", 1.1 - 2.2 * float(int(ev.right)) / maxf(1.0, float(int(ev.of))), 0.5)

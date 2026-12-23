@@ -53,7 +53,11 @@ static func key_of(w: Dictionary, pz: Dictionary, p: Dictionary) -> Array[String
 	var P: Dictionary = pz.params
 	var n := int(p.n)
 	var out: Array[String] = []
-	match String(p.kind):
+	match String(p.get("shape", p.kind)):
+		"chair": out.append("glass")
+		"face": out.append("wheel:tap")
+		"peg": out.append("hung:%d" % n)
+		"figure": out.append("hand")
 		"bell": out.append("bell:%d" % int((P.pitch as Array)[n]))
 		"fire": out.append("flame")
 		"weight": out.append("weight:%d" % int((P.masses as Array)[n]))
@@ -97,7 +101,11 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 	var nodes: Dictionary = w.nodes
 	var high := float(p.high) * S
 	var at := Vector3.ZERO
-	match String(p.kind):
+	match String(p.get("shape", p.kind)):
+		"chair": at = Vector3(0.0, 27.0 * S, -0.31)
+		"face": at = Vector3(0.0, 13.0 * S, 0.08)
+		"peg": at = Vector3(0.0, 21.0 * S, 0.0)
+		"figure": at = Vector3(0.0, 19.0 * S, 0.16)
 		"bell": at = Vector3(0.0, 28.0 * S, 0.0)
 		"fire": at = Vector3(0.0, 12.0 * S, 0.0)
 		"weight": at = Vector3(0.0, 9.0 * S, 0.0)
@@ -369,7 +377,7 @@ static func _bones(st: SitePuzzleStage, w: Dictionary, p: Dictionary, s: Diction
 	var host := st.get_node_or_null(NodePath("%s_niche%d" % [String(w.id), at])) as Node3D
 	if host != null and n.get_parent() != host:
 		n.reparent(host, false)
-	n.position = Vector3(-0.03, 7.0 * S, 0.0)
+	n.position = Vector3(-0.03, 7.0 * S, 0.0) if String(p.get("shape", "")) != "peg" else Vector3(0.0, 21.0 * S, 0.0)
 	n.rotation = Vector3.ZERO
 	st.carried(w, String(p.id), n, int(s.hold) == at)
 
@@ -596,6 +604,48 @@ static func _cut(key: String, pal: VoxelPalette) -> ArrayMesh:
 			k.box(Vector3i(-3, 4, 1), Vector3i(3, 4, 3), &"bone")
 			var band: StringName = [BRIGHT, DARK_METAL, &"rug", &"dmoss", &"clay", &"book", &"potion"][posmod(n, 7)]   # theme-lint: ok (VoxelPalette group ids)
 			k.turned(10, 10, func(_y: int) -> float: return 3.9, band, 1.2)
+		"glass":
+			k = Chisel.new(pal, Vector3i(3, 14, 3), 0)
+			k.turned(0, 0, func(_y: int) -> float: return 2.4, &"ice")
+			k.turned(1, 4, func(_y: int) -> float: return 0.6, &"ice")
+			k.turned(5, 11, func(y: int) -> float: return 1.4 + (y - 5) * 0.25, &"ice", 0.9)
+		"hand":                                       # an arm on its wrist, the fingers out: up is on the book
+			k = Chisel.new(pal, Vector3i(4, 28, 4), 4)
+			k.box(Vector3i(-2, -2, -1), Vector3i(2, 3, 2), &"dflag")      # the sleeve, wide at the cuff
+			k.box(Vector3i(-2, 4, -1), Vector3i(2, 9, 2), &"dflag")
+			k.box(Vector3i(-3, 8, -1), Vector3i(3, 10, 3), &"dflag")
+			k.box(Vector3i(-1, 11, 0), Vector3i(1, 12, 1), &"dplaster")
+			k.box(Vector3i(-2, 13, 0), Vector3i(2, 17, 1), &"dplaster")
+			k.box(Vector3i(-1, 18, 0), Vector3i(-1, 24, 0), &"dplaster")  # one finger points, the others are bent into the palm
+			k.box(Vector3i(0, 16, 2), Vector3i(2, 17, 2), &"dplaster")
+			k.box(Vector3i(-3, 14, 1), Vector3i(-3, 17, 1), &"dplaster")
+		"hung":
+			k = Chisel.new(pal, Vector3i(8, 34, 4), 30)
+			match posmod(n, 4):
+				0:                                         # a kettle
+					k.box(Vector3i(-3, -4, 1), Vector3i(3, -4, 1), DARK_METAL)
+					k.box(Vector3i(-3, -8, 1), Vector3i(-3, -5, 1), DARK_METAL)
+					k.box(Vector3i(3, -8, 1), Vector3i(3, -5, 1), DARK_METAL)
+					k.turned(-15, -9, func(y: int) -> float: return 3.8 - absf(y + 12.0) * 0.3, WARM_METAL)
+					k.box(Vector3i(4, -11, 0), Vector3i(6, -10, 1), WARM_METAL)
+				1:                                         # a coat white with flour
+					k.box(Vector3i(-4, -8, 0), Vector3i(4, -2, 2), &"dplaster")
+					k.box(Vector3i(-5, -26, 0), Vector3i(5, -9, 2), &"dplaster")
+					k.box(Vector3i(-7, -18, 0), Vector3i(-6, -4, 2), &"dplaster")
+					k.box(Vector3i(6, -18, 0), Vector3i(7, -4, 2), &"dplaster")
+					k.box(Vector3i(0, -26, 3), Vector3i(0, -4, 3), &"dcloth")
+				2:                                         # a ring on a thread
+					k.box(Vector3i(0, -8, 1), Vector3i(0, 0, 1), &"rope")
+					for q in 12:
+						k.dot(roundi(cos(TAU * q / 12.0) * 2.4), -11 + roundi(sin(TAU * q / 12.0) * 2.4), 1, BRIGHT, 3)
+				3:                                         # a lantern
+					k.box(Vector3i(0, -4, 1), Vector3i(0, 0, 1), DARK_METAL)
+					k.box(Vector3i(-3, -6, -1), Vector3i(3, -5, 3), DARK_METAL)
+					k.box(Vector3i(-3, -15, -1), Vector3i(3, -14, 3), DARK_METAL)
+					for x: int in [-3, 3]:
+						k.box(Vector3i(x, -13, -1), Vector3i(x, -7, -1), DARK_METAL)
+						k.box(Vector3i(x, -13, 3), Vector3i(x, -7, 3), DARK_METAL)
+					k.box(Vector3i(-1, -13, 0), Vector3i(1, -9, 2), &"wax")
 		"key":
 			k = Chisel.new(pal, Vector3i(4, 20, 2), 16)
 			for q in 12:

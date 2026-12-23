@@ -762,7 +762,11 @@ func nearest_use(slot: int, w: Vector3, in_fight := false, look := Vector3.ZERO)
 			continue
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
-		if d <= POINT_REACH_M and d < bd:
+		if d > POINT_REACH_M:
+			continue
+		if String(id).begins_with("key:") and _held_by_a_puzzle(slot, String(id).trim_prefix("key:")):
+			d += POINT_REACH_M                       # not his yet: what gives it comes before it
+		if d < bd:
 			bd = d
 			best = {kind = "point", id = String(id), pos = p}
 	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
@@ -971,6 +975,14 @@ static func _puzzle_as_saved(save: SiteDungeonSave, site_id: String, pz: Diction
 	state["force"] = int(s.force)
 	out["state"] = state
 	return out
+
+
+## A key or a lever that a puzzle of this place still holds back.
+func _held_by_a_puzzle(slot: int, lock_id: String) -> bool:
+	var s: Dictionary = slots[slot]
+	var pid := SitePreset.guard_of(s.plan, lock_id)
+	var sv := save_of(world.get(&"session"))
+	return pid != "" and sv != null and not sv.is_puzzle_solved(String(s.site_id), pid) and not sv.is_lock_open(String(s.site_id), lock_id)
 
 
 ## The puzzles of the level mounted in slot `slot`, as things to be worked; null when it has none.

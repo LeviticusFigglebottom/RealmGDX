@@ -20,6 +20,7 @@ const FOOT := {                            # [along the wall, out from it, heigh
 	"bell": [11, 7, 24], "fire": [10, 10, 15], "weight": [9, 7, 13], "scale": [44, 12, 18], "ring": [18, 7, 18],
 	"dial": [14, 7, 18], "press": [9, 8, 14], "niche": [14, 9, 14], "lock": [16, 7, 16], "lever": [8, 7, 13],
 	"handle": [14, 8, 16], "winch": [12, 9, 14], "basin": [22, 14, 12], "tablet": [12, 6, 16], "heart": [9, 9, 14], "key": [9, 5, 18],
+	"chair": [15, 14, 20], "face": [14, 8, 13], "peg": [14, 5, 20], "figure": [14, 12, 20],
 }
 const FIELDS := {"beam": [18, 16, 14], "push": [18, 16, 14], "pipes": [16, 14, 12], "plates": [16, 14, 12, 11]}
 const TABLE_PITCH := 6
@@ -68,6 +69,10 @@ static func _puzzle(built: Dictionary, plan: Dictionary, level: int, pz: Diction
 	var sp := _space(built, plan, level, String(pz.room), plans)
 	var model := String(pz.model)
 	var things := SitePuzzleHands.pieces(pz)
+	var shape := String((pz.get("hands", {}) as Dictionary).get("shape", ""))
+	if shape != "":                                       # laid out by hand: it has things of its own
+		for t0: Dictionary in things:
+			t0["shape"] = shape
 	var feet: Array = []                     # [foot, piece or null]
 	feet.append([FOOT.tablet, {id = "sign", kind = "tablet", n = -1}])
 	if FIELDS.has(model):
@@ -85,7 +90,7 @@ static func _puzzle(built: Dictionary, plan: Dictionary, level: int, pz: Diction
 			feet.append([FOOT.basin, {id = "basin%d" % i, kind = "basin", n = i}])
 	else:
 		for t: Dictionary in things:
-			feet.append([FOOT[String(t.kind)], t])
+			feet.append([FOOT[String(t.get("shape", t.kind))], t])
 	feet.append([FOOT.heart, {id = "heart", kind = "heart", n = 0}])
 	var spots := sp.along(feet.map(func(f: Array) -> Array: return f[0]), model)
 	for i in feet.size():
@@ -222,7 +227,40 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 	var out: Vector2i = spot.out
 	piece.merge({at = Vector3(float(spot.x), float(sp.fy), float(spot.z)), out = out, high = int(foot[2]), w = int(foot[0]), d = int(foot[1])}, true)
 	var b := Bench.new(built, piece)
-	match String(piece.kind):
+	match String(piece.get("shape", piece.kind)):
+		"chair":                                               # its back carved with whose it is
+			for l: Vector2i in [Vector2i(-6, -5), Vector2i(5, -5), Vector2i(-6, 5), Vector2i(5, 5)]:
+				b.box(l.x, 0, l.y, l.x + 1, 7, l.y + 1, &"dtimber")
+			b.box(-6, 8, -5, 6, 9, 6, &"dplank")
+			b.box(-6, 10, -6, 6, 26, -5, &"dtimber")
+			b.box(-6, 10, -4, -5, 15, 6, &"dtimber")
+			b.box(5, 10, -4, 6, 15, 6, &"dtimber")
+			_emblem(b, int(piece.n), Vector3i(0, 20, -4))
+		"face":                                                # a carved face with its mouth open, a wheel under it
+			b.box(-6, 0, -4, 5, 32, -1, &"dcobble")
+			b.box(-4, 20, 0, 3, 30, 1, &"dplaster")
+			b.box(-3, 27, 2, -2, 27, 2, &"dark")
+			b.box(1, 27, 2, 2, 27, 2, &"dark")
+			b.box(-1, 24, 2, 0, 26, 3, &"dplaster")
+			b.box(-2, 21, 2, 1, 22, 2, &"dark")
+			_hood(b, int(piece.n))
+		"peg":
+			b.box(-7, 0, -3, 6, 28, -3, &"dplank")
+			for x: int in [-7, -6, 5, 6]:                      # a frame round the board: stiles, rails, a carved head
+				b.box(x, 0, -2, x, 29, -2, &"dtimber")
+			for y: int in [0, 1, 28, 29]:
+				b.box(-5, y, -2, 4, y, -2, &"dtimber")
+			b.box(-8, 30, -3, 7, 30, -1, &"dtimber")
+			b.box(-5, 31, -3, 4, 31, -2, &"dtimber")
+			b.box(-2, 32, -3, 1, 32, -2, &"dtimber")
+			for x2: int in [-7, 6]:
+				b.box(x2, 13, -1, x2, 14, -1, DARK_METAL)
+			b.box(-1, 20, -2, 1, 21, -2, &"dtimber")
+			b.box(0, 21, -1, 0, 21, 1, &"dtimber")
+			b.box(0, 22, 1, 0, 22, 1, &"dtimber")
+			_brand(b, int(piece.n), Vector3i(0, 25, -2))
+		"figure":                                              # a stone figure; its hand turns on the wrist (SitePuzzleShapes)
+			_figure(b, int(piece.n))
 		"bell":
 			b.box(-5, 0, -1, -4, 29, 1, &"dtimber")
 			b.box(4, 0, -1, 5, 29, 1, &"dtimber")
@@ -296,6 +334,108 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 		"key":
 			b.box(-3, 10, -2, 3, 20, -2, &"dtimber")
 	sp.take_spot(spot, foot)
+
+
+## One of the four who swore, in stone: a robe in folds on a stepped base, and no two alike: the hooded elder with his beard, the
+## one in helm and mail with a sword at the hip, the veiled woman, the crowned one with a purse. The hand that points is a
+## thing of its own (SitePuzzleShapes "hand").
+static func _figure(b: Bench, n: int) -> void:
+	b.box(-6, 0, -5, 6, 2, 5, &"dcobble")
+	b.box(-5, 3, -4, 5, 4, 4, &"dcobble")
+	var broad := 4 if n != 2 else 3
+	for y in range(5, 17):                                 # the robe: narrower as it rises, its folds a voxel deep
+		var w := broad + int(y < 9) - int(y > 13)
+		b.box(-w + 1, y, -3, w - 1, y, 2, &"dflag")
+		b.box(-w, y, -2, w, y, 1, &"dflag")
+		for f in range(-w + 1, w, 2):
+			if y < 14:
+				b.box(f, y, 3, f, y, 3, &"dplaster")
+	b.box(-3, 14, 3, 3, 14, 3, WARM_METAL if n == 3 else &"dark")
+	b.box(-broad, 17, -2, broad, 20, 1, &"dflag")
+	b.box(-broad - 1, 17, -1, -broad - 1, 19, 0, &"dflag")
+	b.box(broad + 1, 17, -1, broad + 1, 19, 0, &"dflag")
+	b.box(-broad - 1, 11, -1, -broad - 1, 16, 1, &"dflag")    # the other arm hangs, its hand before the belt
+	b.box(-broad, 11, 2, -broad + 1, 12, 3, &"dplaster")
+	b.box(-1, 21, -1, 1, 21, 1, &"dplaster")
+	b.box(-2, 22, -2, 2, 27, 1, &"dplaster")                  # the head: chin drawn in, sunken eyes under a brow, a nose
+	b.box(-1, 22, 2, 1, 26, 2, &"dplaster")
+	b.box(-1, 25, 2, -1, 25, 2, &"dark")
+	b.box(1, 25, 2, 1, 25, 2, &"dark")
+	b.box(0, 24, 3, 0, 25, 3, &"dplaster")
+	match n:
+		0:
+			b.box(-3, 21, -3, -3, 28, 1, &"dflag")
+			b.box(3, 21, -3, 3, 28, 1, &"dflag")
+			b.box(-2, 21, -3, 2, 29, -3, &"dflag")
+			b.box(-2, 28, -3, 2, 29, 2, &"dflag")
+			b.box(-1, 30, -2, 1, 30, 0, &"dflag")
+			b.box(-1, 18, 2, 1, 22, 3, &"bone")
+			b.box(0, 16, 2, 0, 17, 3, &"bone")
+		1:
+			b.box(-3, 25, -3, 3, 28, 1, DARK_METAL)
+			b.box(-2, 29, -2, 2, 29, 0, DARK_METAL)
+			b.box(0, 30, -3, 0, 31, 1, WARM_METAL)
+			b.box(-2, 26, 2, 2, 27, 2, DARK_METAL)
+			b.box(0, 23, 3, 0, 26, 3, DARK_METAL)
+			b.box(broad + 1, 4, 1, broad + 1, 13, 1, DARK_METAL)
+			b.box(broad + 1, 14, 0, broad + 1, 14, 2, WARM_METAL)
+			b.box(broad + 1, 15, 1, broad + 1, 16, 1, &"dtimber")
+			for y2: int in [17, 19]:
+				b.box(-3, y2, 2, 3, y2, 2, DARK_METAL)
+		2:
+			b.box(-3, 14, -4, 3, 28, -3, &"dplaster")
+			b.box(-3, 18, -2, -3, 28, 0, &"dplaster")
+			b.box(3, 18, -2, 3, 28, 0, &"dplaster")
+			b.box(-2, 28, -2, 2, 28, 1, &"dplaster")
+			b.box(-2, 27, 2, 2, 27, 2, WARM_METAL)
+		3:
+			b.box(-3, 27, -3, 3, 28, 1, WARM_METAL)
+			b.box(-2, 27, 2, 2, 28, 2, WARM_METAL)
+			for c: Vector2i in [Vector2i(-3, -3), Vector2i(3, -3), Vector2i(-3, 1), Vector2i(3, 1), Vector2i(0, 2)]:
+				b.box(c.x, 29, c.y, c.x, 30, c.y, WARM_METAL)
+			b.box(-4, 9, 3, -2, 12, 4, &"dtimber")
+			b.box(-3, 13, 3, -3, 13, 4, &"rope")
+			b.box(-2, 21, 2, 2, 22, 2, &"bone")
+
+
+## What is carved in the back of a chair: an oak, a hare, a moon, a fish.
+static func _emblem(b: Bench, n: int, c: Vector3i) -> void:
+	var pics := [[".xxx.", "xxxxx", "xxxxx", "..x..", "..x.."], ["x...x", "x...x", ".xxx.", "xxxxx", ".xxx."], [".xxx.", "xx...", "x....", "xx...", ".xxx."], [".....", "xxx.x", "xxxxx", "xxx.x", "....."]]
+	_picture(b, pics[posmod(n, pics.size())], c, &"dplaster")
+
+
+## What is burned over a peg: a kettle, a sack, a ribbon, a bell.
+static func _brand(b: Bench, n: int, c: Vector3i) -> void:
+	var pics := [["..x..", ".xxx.", "xxxxx", ".xxx."], [".x.x.", "..x..", ".xxx.", "xxxxx"], ["x...x", ".x.x.", "..x..", ".x.x."], ["..x..", ".xxx.", ".xxx.", "xxxxx"]]
+	_picture(b, pics[posmod(n, pics.size())], c, &"dark")
+
+
+static func _picture(b: Bench, rows: Array, c: Vector3i, group: StringName) -> void:
+	for r in rows.size():
+		var line := String(rows[r])
+		for i in line.length():
+			if line[i] == "x":
+				b.box(c.x - 2 + i, c.y + 2 - r, c.z, c.x - 2 + i, c.y + 2 - r, c.z, group)
+
+
+## What a carved face wears: the child nothing, the widow a veil, the ferryman a brim, the priest a mitre, the dead bare bone.
+static func _hood(b: Bench, n: int) -> void:
+	match n:
+		1:
+			b.box(-5, 20, 0, -5, 31, 2, &"dark")
+			b.box(4, 20, 0, 4, 31, 2, &"dark")
+			b.box(-5, 31, 0, 4, 32, 2, &"dark")
+		2:
+			b.box(-6, 30, 0, 5, 30, 4, &"dtimber")
+			b.box(-3, 31, 0, 2, 32, 2, &"dtimber")
+		3:
+			b.box(-3, 31, 0, 2, 33, 1, WARM_METAL)
+			b.box(-2, 34, 0, 1, 35, 1, WARM_METAL)
+		4:
+			b.box(-4, 20, 1, 3, 30, 1, &"bone")
+			b.box(-3, 26, 2, -2, 28, 2, &"dark")
+			b.box(1, 26, 2, 2, 28, 2, &"dark")
+			b.box(-3, 21, 2, 2, 21, 2, &"dark")
 
 
 ## A thing's own axes: u along the wall (toward the right hand of whoever stands before it), y up from the floor, v out toward him.

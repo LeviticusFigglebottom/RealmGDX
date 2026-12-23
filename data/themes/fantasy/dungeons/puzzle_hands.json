@@ -19,7 +19,7 @@
  "notches": ["one notch", "two notches", "three notches", "four notches", "five notches", "six notches", "seven notches"],
  "sides": ["left", "right"],
  "say": {
-  "hands_full": "Your hands are full.", "nothing_there": "There is nothing in it.", "no_use": "It does not move.",
+  "hands_full": "Your hands are full.", "nothing_there": "The pan is empty: take up a weight first.", "no_use": "It does not move.",
   "no_key": "It wants its key. Something of that shape must hang elsewhere.", "stuck": "It will not go that way.",
   "too_far": "The plates come up again: only the next one beside your foot counts.",
   "foe_darts": "The darts fly at whoever ran over a sunken plate, and the plates come up.", "stepped_off": "Behind you the plates come up again.", "sunken_twice": "A plate already down gives under you. Darts fly, and the plates come up.",
