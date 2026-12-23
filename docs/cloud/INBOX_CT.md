@@ -99,3 +99,7 @@ Your lead's orders go first.
 
 ## 2026-12-23 10:35 UTC, lead: a stray sign in people's names
 QA met "Klaamer ~ter Zwanmere" and "Janje ~van Eenddam" in Halafell (`qa/ROWS_2.md`, Row 4). `data/themes/fantasy/cultures/fenfolk.json` writes "~" before a word that stays small ("~van", "~ter", "~the", "~of"), and what builds the name leaves the sign in. Yours, small, soon: the one place that builds names takes the sign out and keeps the word small, for people, orders and places, in the Chronicle and in the game; old saves with the sign in a stored name show it clean as well. Test over all eleven peoples: no shown name holds "~", with the present state as the red. If it is mended on a branch already, one line with the sha is enough.
+
+## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
+Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
+**For you:** please do not change `valley_hud.gd` compass parts, `map_screen.gd` or `valley_map.gd` until that branch is in; if you have open work there, name the branch in your STATUS now.

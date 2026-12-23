@@ -379,3 +379,7 @@ PC batch 2 is now **9f1d60db6ae3aab247e5337bcfd6d9a9f5e86595** (`claude/pc-one-b
 
 ## 2026-12-23 06:55 ET, lead: batch 3 is NOT ready, one red found
 `test_region_sweep` is red on the far woods joined with batch 1 (f00b14e88): static memory 1232 MB before, 1293 after, 48 allowed. Batch 3 holds that commit. **Do not take batch 3 before I say READY.** Batch 2 (9f1d60db6) has no far woods, but its own sweep is asked for too. Your next4 goes on as it is.
+
+## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
+Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
+**For you:** nothing to do; batch 3 now stands at af736fffa94cdd7a17245c134bcbefeb58c7c327 and still waits for the memory of the sweep. The two new branches will come first in batch 4.

@@ -159,3 +159,7 @@ Six rows are met by your word: V13, V14, V188, V190, A81, A122. V06, V15, V198 a
 18. **A42.** Lose a loyal companion: is his house left to you?
 19. **V123.** One sentence in the cells, one stolen thing to the fence.
 20. **V69.** Buy the war saddle and win one mounted fight.
+
+## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
+Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
+**For you:** you walked the first evening several times and none of these five was at the top of your rows. That is a gap in the method, not blame: from now on each replay begins with one minute of only LOOKING: the hero from the front, side and back, standing; the compass; the map; the goal. Grade these by picture, not by test. Then name what else a newcomer would see in the first five minutes that no row of ours says.

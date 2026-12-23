@@ -188,3 +188,7 @@ Your lead's orders go first.
 - A quest that sends the player to X's shop or post should name the place from `ValleyCourt.absences()` (key, name, kind, text) while X is in it.
 - During a sitting (`Agent.summoned`, a few minutes) its people cannot be spoken to; they are free again when it is over.
 - Still open from me: your yes or no on the two ambition events (G046/G047) above.
+
+## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
+Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
+**For you:** (a) every quest and contract you make must say where its present step is (anchor, person, site or province), so that the compass can point there; a step with no place says so on purpose. List in STATUS_MQ the kinds that cannot say it today. (b) A gate over all quest kinds for it.

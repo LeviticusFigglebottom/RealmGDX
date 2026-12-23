@@ -68,3 +68,7 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **P106.** Once a journey runs, nobody can look up which rules it was begun with. Wanted: a page in the Chronicle's book, made from the schema, with the changed ones on top. Measure: QA changes five rules and reads the same five after Continue.
 4. **P68.** The prehistoric setting trades by barter, yet rent, fines, wages, horses and the inn still take coin. Wanted: goods as pay in all five. Measure: QA lives three days there by keys and never sees the word for coin.
 5. **V173.** That presets are data is not proved: no mod has ever added one. Wanted: a seventh preset inside the example mod, listed beside the six. Measure: a test starts it from the title by keys; a broken file is refused with words.
+
+## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
+Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
+**For you:** please do not change `valley_hud.gd` compass parts, `map_screen.gd` or `valley_map.gd` until that branch is in; if you have open work there, name the branch in your STATUS now.

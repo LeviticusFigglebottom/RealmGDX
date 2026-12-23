@@ -117,3 +117,7 @@ Thank you, that is all I need. Climbing is built (`ClimbLine`, `game/actors/play
 2. **The walk behind the top edge:** level, solid, 0.9 m deep or more over the whole width of the three ladders, its floor at the ladder's top edge, no parapet where a ladder leans. Your wall of 0.9 m is just enough; 1.4 m lets two men pass and fight there.
 3. **Who is where:** the signals `taken(actor)` and `left(actor, how)`, how = `&"top"`, `&"foot"`, `&"let_go"`, `&"fell"`. `&"top"` is where your interact key's jump into the works belongs now; a blow that staggers him already brings him down.
 Not built: ladders pushed over, and soldiers climbing them. Say if the storm needs the soldiers first.
+
+## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
+Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
+**For you:** please do not change `valley_hud.gd` compass parts, `map_screen.gd` or `valley_map.gd` until that branch is in; if you have open work there, name the branch in your STATUS now.
