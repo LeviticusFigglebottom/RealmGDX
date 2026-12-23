@@ -1,11 +1,11 @@
 # RES 1223_124256_weapons-slopes
-- **FINAL**, GT7, 2026-12-23 13:44 UTC. claude/prod-slopes-keep 348afa4fe, the named suites.
+- **FINAL**, GT7, 2026-12-23 13:45 UTC. claude/prod-slopes-keep 348afa4fe, the named suites.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
 - **`test_kept_ground`: one thing of 70 is off, and only by the second way in.** The published save opened from the menu is right in everything. The same journey opened by a quick load inside a running new one has its ground, hero, horse and things right, but the **stable** stands at (17.95, 42.95) and was at (17.01, 43.12), 0.95 m off. A lead, not proved: `ValleyMounts._place_stable` asks `ValleyGroundedProps._place`, which searches a clear place among what is set down already (`_keep`), so its answer may hang on the order in which things are built, and a rebuild by quick load may have another order (or something left of the new journey) than an opening from the menu. To see it: print `_keep` at `_place_stable` in both ways.
 - **`test_every_place_stands`: one real miss.** Home land 1075298205 on today's ground: `waystone_cathedral` finds no clear ground near (-92, 18) and is not there. Lands 7 and 42 miss nothing (no finder gives up, no missing id, none floats): their lists hold 17 things and the check asks for 20 or more, which only land 1 has (21). That is the check's number; the 4 plots and the stable stand in all.
-- **`test_z_belorgard_fit` FIT7** is its planted fault that is not caught (nothing found to pick wrongly); the game's own rows are green. The base, pc-one-batch2 9f1d60db6, which this branch holds, runs the same test now to say whether it is new here.
+- **`test_z_belorgard_fit` FIT7** is its planted fault that is not caught (nothing found to pick wrongly); the game's own rows are green. **It is red on the base too** (pc-one-batch2 9f1d60db6, which this branch holds), so not this branch's doing.
 
 ## Red
 - `test_kept_ground` rc 1, 264 s, 0 SCRIPT ERROR, peak 3495 MB, 2 beside at start

@@ -30,3 +30,4 @@
 - 2026-12-23 13:18 UTC: 124256_weapons-slopes: all eight run, 5 green (test_home_land with them), 3 red, each read in the RES: the stable by quick load, no ground for waystone_cathedral in land 1075298205, a planted fault not caught in belorgard_fit (its base runs).
 - heartbeat 2026-12-23 13:23 UTC. 1223_124256_weapons-slopes: 5 green, 3 red, 1 to go; z-next4_core: 93 green, 2 red, 329 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
 - heartbeat 2026-12-23 13:39 UTC. 1223_132446_weapons-slopes4: 7 green, 2 red, 2 to go; z-next4_core: 101 green, 2 red, 321 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
+- 2026-12-23 13:45 UTC: 132446_weapons-slopes4 (5f029402e): 9 of 11 green; test_valley_mounts (the stable 8.3 m from the road, 8 allowed) and test_n_water_e2e (the lance from the saddle) red, their base runs now. next4 core: 110 green, 3 red.
