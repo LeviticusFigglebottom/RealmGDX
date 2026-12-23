@@ -39,7 +39,7 @@ func _run() -> void:
 		return
 	var web: Control = ClassDB.instantiate(&"WebView")
 	var ready_n: Array[int] = [0]
-	web.connect(&"page_ready", func() -> void: ready_n[0] += 1)
+	Signal(web, &"page_ready").connect(func() -> void: ready_n[0] += 1)
 	_ok("WV1", _away(web), "made: not available")
 	root.add_child(web)
 	web.set(&"url", "res://ui/slice_hud.html")
