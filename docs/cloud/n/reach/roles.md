@@ -68,6 +68,23 @@ Two and three touch files of the worldgen lane, and four touches prices; that is
 **Two of one kind.** A tavern's card has its own "Throw knucklebones" and "Stand on the bench and sing" (cloud CT's small acts)
 beside the table and the barrel. Left as they are: they are other games at other stakes. To be decided.
 
+## Proof
+
+- `test_n_roles_e2e`: New Journey, the wide country, a city of another people: healer, remedy, a kept promise, grain sold, dice, a
+  hand, caught cheating, a ballad, a seat till dusk, a meal, a bed, F5 and F9, a well. By E and the cards' rows; the purse, the
+  wounds, the fever and the goods in the pack are set by code, and said.
+  Planted (`N_ROLES_PLANT=home_only`, one healer and one table in the world): eight reds.
+- `test_n_roles_count`: 42 towns. The same plant: five reds, every town named.
+
+## What the two lanes' joined economy does (seen, not tuned)
+
+With cloud W's branch in, what the player sells moves the Chronicle's own stock and price (`ValleyTradeFlow`), and a dear
+good's steps are larger. For lane N:
+- `test_n_month_e2e` is red in three rows (MO04, MO06, MO07): the house stands on day 18, not 14; the hands come on day 25, so no wage
+  falls due in the month; 1683 copper at the end, not 2871. The thresholds were left as they are.
+- The pines above Halungard bring nothing when stacked or sent home (0 and 4 a day, before 33 and 27), for the timber sold at home
+  takes its own price down to the floor; sold up there they bring 37. The bounds hold.
+
 ## Saves
 
 No section of its own. A country town's wish carries `sid` and `who` in `valley_land`'s `order` and `thanks`; a round and a

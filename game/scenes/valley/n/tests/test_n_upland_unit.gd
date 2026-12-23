@@ -422,6 +422,7 @@ func _live60(sd: int, order: String, greedy := false) -> Dictionary:
 		for k: String in m.keys():
 			if k.contains("glut_step_bp") or k.contains("dearth_step_bp"):
 				m[k] = {} if m[k] is Dictionary else 0
+		ValleyTradeFlow.planted_deaf = true      # nor does the town's own stock feel what he sells (cloud W)
 	sf.credit_coin(0, 3000 - sf.coin_of(0))
 	var lr := land._ensure_slot(0)
 	lr["rent_until"] = land._day() + 400
@@ -489,6 +490,7 @@ func _live60(sd: int, order: String, greedy := false) -> Dictionary:
 			if g == &"timber":
 				up += land._purse(0) - c0
 	var out := {"net": sf.coin_of(0) - start, "up": up, "trips": trips, "timber": timber, "carts": came, "left": ValleyUpland.count(land.upland.rec_of(0)["stack"]), "board": sh.board_bp(land.upland.town(), "timber"), "home_board": land.base_bp(&"timber"), "owns": land.upland.owns(0)}
+	ValleyTradeFlow.planted_deaf = false
 	print("      seed %d %s: %s" % [sd, order, str(out)])
 	h.free()
 	return out
@@ -521,4 +523,4 @@ func _run() -> void:
 	_ok("BOUND", "and the pines are worth the road: they bring something on most worlds by most orders", pays >= 6, "%d of 9" % pays)
 	_ok("BOUND", "Tessa's cart brought timber down", freight >= 6, "%d loads" % freight)
 	var g := _live60(77, "stack", true)
-	_ok("PLANTED", "a wood that grows as fast as he cuts and stalls that never fill break the bound", OWN_DAY_CP + float(g["net"]) / float(DAYS) > 2.0 * HONEST_DAY_CP, str(g))
+	_ok("PLANTED", "a wood that grows as fast as he cuts, stalls and a town that never fill break the bound", OWN_DAY_CP + float(g["net"]) / float(DAYS) > 2.0 * HONEST_DAY_CP, str(g))
