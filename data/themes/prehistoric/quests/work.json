@@ -317,7 +317,7 @@
    "when": {"days": {"done:raise_roof": 1}},
    "title": "Under the Stones",
    "days": 3,
-   "ask": "\"There is a roof on them. Good. Now count,\" she says. \"{store}. That is what hangs there, for all of us. Behind the lodge there is meat under the stones. It is for the deep of winter, when nothing moves. We could open it now. Or somebody could ask Ketu where he found fish, all those weeks, with nobody to help him. I will not ask him. I put him out.\"",
+   "ask": "\"There is a roof on them. Good. Now count,\" she says. \"{Store}. That is what hangs there, for all of us. Behind the lodge there is meat under the stones. It is for the deep of winter, when nothing moves. We could open it now. Or somebody could ask Ketu where he found fish, all those weeks, with nobody to help him. I will not ask him. I put him out.\"",
    "accept": "Leave it to me",
    "taken": "\"Either way,\" says {keeper}, \"I want to be told, and not to find out.\"",
    "objective": "Open the stones behind Nira's lodge, or take Ketu a hide and ask him where he fishes.",
@@ -428,7 +428,7 @@
    "when": {"days": {"fourth_day": 1}, "not": ["fifth_day"], "store": {"min": 6}},
    "title": "Eat It or Keep It",
    "days": 2,
-   "ask": "\"{store},\" she says, and she is nearly smiling. \"Kael says we eat, all of us, tonight, and let the winter hear us laugh. Ukko says hang it and guard it, and laugh in spring. They have both stopped speaking to me. You filled those racks as much as anybody. Go and tell one of them he is right.\"",
+   "ask": "\"{Store},\" she says, and she is nearly smiling. \"Kael says we eat, all of us, tonight, and let the winter hear us laugh. Ukko says hang it and guard it, and laugh in spring. They have both stopped speaking to me. You filled those racks as much as anybody. Go and tell one of them he is right.\"",
    "accept": "I will tell one of them",
    "taken": "\"Do not tell me which,\" says {keeper}. \"I will smell it.\"",
    "objective": "Tell Mara there is a feast tonight, or tell Ukko it all stays on the racks.",
@@ -464,7 +464,7 @@
    "when": {"days": {"fourth_day": 1}, "not": ["fifth_day"], "store": {"max": 5}},
    "title": "Who Waits",
    "days": 2,
-   "ask": "\"There is not a bowl for everybody tonight,\" she says. She says it quite calmly. \"{store}, and all these people. If the hunters eat, they can go out again. If the old ones eat, there will be old ones. I have said it every winter for eleven winters. This once I would like somebody else to say it.\"",
+   "ask": "\"There is not a bowl for everybody tonight,\" she says. She says it quite calmly. \"{Store}, and all these people. If the hunters eat, they can go out again. If the old ones eat, there will be old ones. I have said it every winter for eleven winters. This once I would like somebody else to say it.\"",
    "accept": "I will say it",
    "taken": "\"Say it out loud,\" says {keeper}. \"It is worse if you mumble.\"",
    "objective": "Tell Mara that the hunters eat first. Or go to Kael at the totems and tell him that the old ones do. Or give Mara three bundles of your own meat.",
@@ -510,7 +510,7 @@
    "when": {"days": {"done:bare_racks": 1}, "store": {"max": 8}},
    "title": "The Day's Catch",
    "days": 1,
-   "ask": "\"{store} on the racks,\" she says. \"Two more for today's pot would let us leave those where they hang. Only that.\"",
+   "ask": "\"{Store} on the racks,\" she says. \"Two more for today's pot would let us leave those where they hang. Only that.\"",
    "accept": "Two baskets, today",
    "taken": "{keeper} is already talking to somebody else.",
    "need": {"good": "river_fish", "count": 2},
@@ -753,7 +753,8 @@
     "lyra_fenwick": "I take the second half of the night at the path. It is mine. I have told Garo, and I have told the wolves.",
     "odile_vane": "We put a man out, and then the wolves came in at the hole. I have been trying to make that into a song, and it will not be a funny one."
    },
-   "bark": ["Who has the path tonight?", "I'll take the path. Go on."]
+   "bark": ["Who has the path tonight?", "I'll take the path. Go on."],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "fish_wolves",
@@ -781,7 +782,8 @@
     "garren_pike": "They came by the path. I have been saying for days that it was too quiet on that side. I said it to myself, mostly.",
     "marta_quillfeather": "Two baskets. I hope that they choke. No, I do not. I hope they had cubs."
    },
-   "bark": ["They came right in!", "Did nobody hear it?"]
+   "bark": ["They came right in!", "Did nobody hear it?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "pit_out",
@@ -809,7 +811,8 @@
     "ser_aldric": "I stood with the others when he was put out. I held his spear so he could not take it with him. I gave it back to him at the weir. He said it had got heavier.",
     "marta_quillfeather": "He came up for his bowl by himself. I had it in my hand. I had it in my hand every night, if you want to know."
    },
-   "bark": ["Under the bank! Look!", "Move over, there's room."]
+   "bark": ["Under the bank! Look!", "Move over, there's room."],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "home_now",
@@ -824,7 +827,8 @@
     "ser_aldric": "Nira put him out and you brought him in, and I am the one who has to sit between. Do you play at knucklebones? I need to think about something else.",
     "torwald_reed": "I should have stopped you at the first tent. I saw the child, and I looked at the sky for a while."
    },
-   "bark": ["Is that Ketu? That's Ketu!", "Two more bowls, somebody."]
+   "bark": ["Is that Ketu? That's Ketu!", "Two more bowls, somebody."],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "home",
@@ -841,7 +845,8 @@
     "odile_vane": "I beat the drum for a birth. Nobody could tell me what to beat for a coming back. So I beat it twice.",
     "rowan_ash": "Two notches. I had scraped them off, last autumn. You can still see where, and I cut in the same place."
    },
-   "bark": ["The little one laughed. Hear it?", "Who gave her a whistle?"]
+   "bark": ["The little one laughed. Hear it?", "Who gave her a whistle?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "left",
@@ -855,7 +860,8 @@
     "lyra_fenwick": "I followed them as far as the pines. Two sets, side by side, and then only the big ones, deeper. He was carrying her.",
     "orin_forge": "Those blades he gave you. That is the best work in this camp, and it was done with cold hands."
    },
-   "bark": "Nobody north this morning."
+   "bark": "Nobody north this morning.",
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "apart",
@@ -870,7 +876,8 @@
     "garren_pike": "Smoke by the path is good. Something always wants to come in by that side.",
     "vela_loom": "The lashing on that tent is good. Who taught you to lash? The hides, though. Send her to me about the hides."
    },
-   "bark": "There's smoke by the path. Good smoke."
+   "bark": "There's smoke by the path. Good smoke.",
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "hung_cost",
@@ -887,7 +894,8 @@
     "rowan_ash": "I have all of them on my stick but those two. I never cut them off. I only stopped counting that side.",
     "ser_aldric": "A full rack and a cold fire, in one night. That is a bad trade, and I do not know who made it."
    },
-   "bark": ["Fish on every pole!", "Their fire's out. See?"]
+   "bark": ["Fish on every pole!", "Their fire's out. See?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "fed_cost",
@@ -904,7 +912,8 @@
     "rowan_ash": "There are three baskets that I know were caught, and I cannot find them on any pole. I am not asking. I count, that is all.",
     "lyra_fenwick": "You will not hear it from the others. There was no coughing by the path last night."
    },
-   "bark": ["Thin broth again.", "Who's got a stone for the pot?"]
+   "bark": ["Thin broth again.", "Who's got a stone for the pot?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "hand",
@@ -957,7 +966,8 @@
     "marta_quillfeather": "I saw. I was fetching water, and I saw. I shall say that I was looking at the water.",
     "lyra_fenwick": "She ate the head first. That is how you know a child has been hungry for a long time."
    },
-   "bark": "Bare racks. You'd think I'd be used to it."
+   "bark": "Bare racks. You'd think I'd be used to it.",
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "place",
@@ -1059,7 +1069,7 @@
    "says": [
     "Mouths. One notch each. I lie about it to Nira when the number is bad. She knows. We manage.",
     "The speaking stone says it for those who were not there. The stick is for me.",
-    "Do you want the fish? {store}. I went round twice."
+    "Do you want the fish? {Store}. I went round twice."
    ]
   },
   {
@@ -2028,5 +2038,32 @@
   "Two fingers point you to a warm place to stand. That seems to be all.",
   "A mouthful is chewed, for a long time, and waved at you.",
   "You stand together for a while and watch the smoke. It is not a bad way to talk."
+ ],
+ "greet": [
+  {
+   "when": {"days": {"arrived": 2}},
+   "text": [
+    "Ah, the walker.",
+    "Morning, or whatever it is.",
+    "You look less thin.",
+    "There's a warm stone here, if you want it.",
+    "I was going to come and find you. Then I sat down.",
+    "Oh, it's only you. Good.",
+    "Did Mara feed you? She'll say she did.",
+    "Mind my foot.",
+    "You've still got your boots, I see. Well done.",
+    "Come round this side. The smoke hates me.",
+    "Hold still. No. It was a leaf.",
+    "Back from the river?",
+    "Is it cold out there, or is it me?",
+    "Quick, look busy. No, it's nobody.",
+    "There you go again, walking about.",
+    "Here. Half of this is yours.",
+    "I know that cough. No, that was the dog.",
+    "Don't get up. Oh, you're standing.",
+    "You walk like one of us now. Flat.",
+    "I've been saving up something to tell you."
+   ]
+  }
  ]
 }

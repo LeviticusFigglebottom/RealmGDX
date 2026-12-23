@@ -155,7 +155,10 @@ func _go() -> void:
 	u.check(asker == "small_tracks", "C5: the second day asks for something else: %s" % asker)
 	var told := await _talk_to(["ser_aldric", "torwald_reed", "odile_vane", "tessa_road", "rowan_ash", "garren_pike"])
 	var lines: Array = (ValleyTalk.of(v).last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.text))
-	var known: Array = (ThemeLife.doc().mentions as Array).map(func(m: Dictionary) -> String: return String(m.text))
+	var known: Array = []
+	for m: Dictionary in ThemeLife.doc().mentions:
+		for t: Variant in [m.text] + (m.get("own", {}) as Dictionary).values():
+			known.append_array(t if t is Array else [t])
 	u.check(told != "" and lines.any(func(l: String) -> bool: return known.has(l)), "C5: %s brings up what was done: %s" % [told, str(lines)])
 	for _i in 3:
 		if ValleyTalk.of(v).is_open():

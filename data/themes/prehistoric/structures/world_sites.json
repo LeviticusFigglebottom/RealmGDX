@@ -44,7 +44,7 @@
     },
     {
      "when": {"weather": ["rain", "storm"]},
-     "text": "{keeper} has a hide over the trading stone and rain running off her elbows. \"Wet flint, wet hides, wet me. Everything is worth the same as yesterday, only heavier.\""
+     "text": "{keeper} has a hide over the trading stone and rain running off her elbows. \"Wet flint, wet hides, wet me. Everything is worth what it was worth dry, only heavier.\""
     },
     {
      "when": {"weather": ["snow", "blizzard"]},
@@ -157,7 +157,7 @@
     },
     {
      "when": {"store": {"max": 3}, "days": {"done:bare_racks": 1}},
-     "text": "{keeper} is counting on a knotted string. \"{store} on the racks,\" she says. \"I would like that better if I did not know how many bowls there are.\""
+     "text": "{keeper} is counting on a knotted string. \"{Store} on the racks,\" she says. \"I would like that better if I did not know how many bowls there are.\""
     }
    ],
    "lines": {
@@ -346,7 +346,7 @@
    "prompts": [{"when": {"not": ["met:long_hearth"]}, "text": "Ask {keeper} for a place by the fire"}],
    "says": [
     {
-     "when": {"not": ["ate"]},
+     "when": {"not": ["ate", "slept"]},
      "text": "{keeper} looks you up and down and moves a log with her foot. \"A walker, and thin. There are guest furs along that side. The first night is a guest's. Put something in the pot if you have it, and eat.\""
     },
     {
@@ -532,7 +532,7 @@
     },
     {
      "when": {"store": {"max": 3}, "days": {"done:bare_racks": 1}},
-     "text": "You can see {keeper} from one end to the other. \"{store},\" he says. \"I have spread them out, so it looks like more. Does it look like more?\""
+     "text": "You can see {keeper} from one end to the other. \"{Store},\" he says. \"I have spread them out, so it looks like more. Does it look like more?\""
     }
    ]
   },
@@ -580,11 +580,11 @@
     },
     {
      "when": {"days": {"feasted": 1}, "until": {"feasted": 2}},
-     "text": "{keeper} is counting in a whisper. \"{store},\" he says. \"They ate, and they danced, and one of them hung a boot on my pole. I will say this. It was a good night to be wrong.\""
+     "text": "{keeper} is counting in a whisper. \"{Store},\" he says. \"They ate, and they danced, and one of them hung a boot on my pole. I will say this. It was a good night to be wrong.\""
     },
     {
      "when": {"days": {"kept_it": 1}, "until": {"kept_it": 2}},
-     "text": "{keeper} is sitting with his back against the pole and a stick over his knees. \"{store},\" he says, without turning round. \"All night. Nothing. I nearly wished something would come.\""
+     "text": "{keeper} is sitting with his back against the pole and a stick over his knees. \"{Store},\" he says, without turning round. \"All night. Nothing. I nearly wished something would come.\""
     },
     {
      "when": {"days": {"racks_open": 1}, "until": {"racks_open": 3}, "night": ["rain", "storm", "snow", "blizzard"]},
@@ -612,7 +612,7 @@
     },
     {
      "when": {"store": {"max": 3}, "days": {"done:bare_racks": 1}},
-     "text": "You can see {keeper} from one end to the other. \"{store},\" he says. \"I have spread them out, so it looks like more. Does it look like more?\""
+     "text": "You can see {keeper} from one end to the other. \"{Store},\" he says. \"I have spread them out, so it looks like more. Does it look like more?\""
     },
     {
      "when": {"weather": ["rain", "storm"]},
@@ -729,8 +729,12 @@
    "when": {"until": {"racks_full": 1}, "not": ["outcasts_home", "outcasts_apart"]},
    "says": [
     {
-     "when": {"has": ["fed_outcasts"]},
+     "when": {"days": {"fed_outcasts": 1}},
      "text": "{keeper} gets up when he sees you. It takes him a moment. \"She slept,\" he says. \"All night. I sat and listened to it.\""
+    },
+    {
+     "when": {"has": ["fed_outcasts"]},
+     "text": "{keeper} has not touched the fish. He is watching the girl, and counting under his breath, a mouthful at a time. \"Slowly,\" he tells her. \"There is more. There is really more.\""
     },
     {
      "when": {"has": ["gathered:river_fish"]},

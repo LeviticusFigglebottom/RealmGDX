@@ -403,7 +403,8 @@ must wait for them: people are talked to minutes after the deed too. `weather` i
 night (`clear`, `overcast`, `fog`, `rain`, `storm`, `snow`, `blizzard`, `heatwave`, `sandstorm`).
 
 `text` and `bark` may be a list, and `own` gives one person their own words (`{"<resident key>": text}`): nobody says to the
-player what he has already heard that day, so a line that many may say needs several texts, or most people keep silent.
+player what he has already heard that day, so a line that many may say needs several texts, or most people keep silent. `not_who` names people who never say it (the
+one it is about).
 A repeated work (`"repeat": true`) should be bounded: `"every": 3` (mornings), or a `when` on the store.
 
 Besides your own flags there are `arrived`, `taken:<work>`, `done:<work>`, `met:<site>`, `gathered:<good>`, `ate`, `slept`. A site, a

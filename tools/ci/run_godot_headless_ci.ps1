@@ -94,7 +94,7 @@ $godotSuites = @(
     # The second theme's small world from the Title by key events only: two days, a choice, F5/F9, Continue, and a sweep
     # that finds the default theme's words in anything drawn (planted) (~10 min).
     @{ Name = "test_camp_e2e"; Script = "res://themes/tests/test_camp_e2e.gd" },
-    # Five days there by keys: each has its cause, its choice and what comes of it; nobody says a thing twice (planted) (~9 min).
+    # Five days there by keys: each has its cause, its choice and what comes of it; nobody says a thing twice (planted) (~25 min on a shared box: --timeout 3600).
     @{ Name = "test_camp_days_e2e"; Script = "res://themes/tests/test_camp_days_e2e.gd" },
     # The same start with the data-only pack examples/shore_traders, turned on in the Mods page by keys (~6 min).
     @{ Name = "test_camp_mod_e2e"; Script = "res://themes/tests/test_camp_mod_e2e.gd" },

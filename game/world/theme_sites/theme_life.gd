@@ -16,7 +16,7 @@ extends RefCounted
 ##   "mornings": [{"id", "when": COND, "once": bool, "store": n, "flags", "unflags", "line"}]   what each new morning brings,
 ##       in order: what is eaten, what the weather takes, what comes home
 ##   "goals": [{"id", "text", "when": COND}]     the one goal line while no work is in hand; the first that holds
-##   "mentions": [{"id", "when": COND, "text", "own": {resident key: text}, "who": [resident keys], "bark"}]   what townsfolk
+##   "mentions": [{"id", "when": COND, "text", "own": {resident key: text}, "who": [resident keys], "not_who": [..], "bark"}]   what townsfolk
 ##       bring up when talked to and call across the camp: one a conversation, each person telling the one he has not told
 ##       yet, in his `own` words where the row has them. Every text and bark may be a list: another person says another.
 ##   "chat": [the same rows]   their own days: their work, the weather, the night, one another. Told when no mention is left
@@ -26,6 +26,8 @@ extends RefCounted
 ##
 ##   "talk": [{"id", "who": [resident keys], "when": COND, "ask", "says": [line, ...]}]   questions people can be asked, with
 ##       their own answers; each time asked, the next answer not heard today; with none left the question is not on the list
+##   "greet": [{"when": COND, "text": [text, ...]}]   greetings that stand in for the grammar's while they hold: a guest of
+##       some days is not met as a stranger
 ##   "quiet": [text, ...]   what one does who has nothing new to say
 ##
 ##   "arrival": {"title", "body", "act", "hint"}   the card a new journey opens with ({name}: the hero)
@@ -274,9 +276,12 @@ static func turn(session: Object, slot: int) -> Array:
 	return out
 
 
-## `text` with what the days fill in: {store}.
+## `text` with what the days fill in: {store}, or {Store} where a sentence begins.
 static func fill(session: Object, slot: int, text: String) -> String:
-	return text.replace("{store}", store_words(session, slot)) if text.contains("{store}") else text
+	if not text.containsn("{store}"):
+		return text
+	var n := store_words(session, slot)
+	return text.replace("{store}", n).replace("{Store}", n.left(1).to_upper() + n.substr(1))
 
 
 # ------------------------------------------------------------------ what was heard today
@@ -534,7 +539,7 @@ static func decorate_talk(session: Object, slot: int, key: String, resp: Diction
 		return resp
 	var out := resp
 	out["lines"] = (resp.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return ThemeTown.offers("line:" + String(l.get("kind", ""))))
-	out["lines"] = _once(session, slot, out["lines"])
+	out["lines"] = _once(session, slot, key, out["lines"])
 	if (out["lines"] as Array).is_empty() and not (resp.get("lines", []) as Array).is_empty():
 		var q := unheard(session, slot, doc().get("quiet", []), absi(key.hash()))
 		if q != "":
@@ -553,10 +558,15 @@ static func decorate_talk(session: Object, slot: int, key: String, resp: Diction
 
 
 ## Of a talk's lines, the greetings and partings two people would say word for word on one day are said once.
-static func _once(session: Object, slot: int, lines: Array) -> Array:
+static func _once(session: Object, slot: int, key: String, lines: Array) -> Array:
 	var out: Array = []
 	for l: Dictionary in lines:
 		if String(l.get("kind", "")) in ["greet", "farewell"] and not l.has("once"):
+			for g: Dictionary in doc().get("greet", []) if String(l["kind"]) == "greet" else []:
+				var own := unheard(session, slot, g.get("text", []), absi((key + str(mornings(0, now(session)))).hash())) if holds(session, slot, g.get("when")) else ""
+				if own != "":
+					l["text"] = own
+					break
 			if heard(session, slot, String(l.get("text", ""))):
 				continue
 			hear(session, slot, String(l.get("text", "")))
@@ -567,7 +577,7 @@ static func _once(session: Object, slot: int, lines: Array) -> Array:
 
 static func _speaks(row: Dictionary, key: String) -> bool:
 	var who: Array = row.get("who", [])
-	return who.is_empty() or who.has(key)
+	return (who.is_empty() or who.has(key)) and not (row.get("not_who", []) as Array).has(key)
 
 
 static func answer(session: Object, slot: int, key: String, choice: String, npc: int) -> Array:

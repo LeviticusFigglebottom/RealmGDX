@@ -71,9 +71,10 @@ func _note_barks() -> void:
 
 ## At a site: opens its card by key, reads it, picks `ids`, shuts it.
 func _do(gid: String, what: String, site: String, ids: Array) -> bool:
+	await d.shut()
 	var ok := await d.go_to(site) and await d.open_here()
-	if ok:
-		_note(String(d.site(site).get("keeper", site)), (d.card().get(&"body_label") as Label).text)
+	if ok and String(d.site(site).get("keeper", "")) != "":       # what a place looks like is told each time
+		_note(String(d.site(site).keeper), (d.card().get(&"body_label") as Label).text)
 	var has := d.choice_ids()
 	for c: String in ids:
 		if d.card() == null and ok:
@@ -97,6 +98,7 @@ func _talk(n: int) -> void:
 			break
 		if a == null or a.phase != ValleyResidents.PH_AT:
 			continue
+		await d.shut()
 		for _t in 2:
 			await d.walk(a.pos, 1.7, 40.0)
 			await d.turn_to(a.pos)
@@ -315,11 +317,11 @@ func _go() -> void:
 	await _do("W2", "the work is taken", "bone_lodge", ["take:bare_racks"])
 	await _do("W2", "three baskets", "fish_weir", ["gather", "gather", "gather"])
 	await _do("W2", "set down before the child", "outcast_fire", ["end:feed"])
-	await _talk(3)
+	await _talk(1)                      # it is late: most have gone in
 	await _night()
 
 	# day 2: the roof
-	await _talk(3)
+	await _talk(2)
 	_look_back(2, ["fed_outcasts"])
 	u.check(String(ThemeLife.asked_at(d.v.session, 0, "bone_lodge").get("id", "")) == "raise_roof", "W2: day 2 asks for a roof")
 	await _do("W2", "it is taken", "bone_lodge", ["take:raise_roof"])
@@ -331,7 +333,7 @@ func _go() -> void:
 	await _night()
 
 	# day 3: the stones, or the outcast's water
-	await _talk(3)
+	await _talk(2)
 	_look_back(3, ["outcasts_home"])
 	var asked := String(ThemeLife.asked_at(d.v.session, 0, "bone_lodge").get("id", ""))
 	u.check(asked == "winter_pit", "W2: day 3 asks what is under the stones", asked)
@@ -357,7 +359,7 @@ func _go() -> void:
 	# day 4: what the night did
 	var ts := d.v.get_node(ThemeSites.NODE_NAME) as ThemeSites
 	u.check(ts._per_day(d.site("fish_weir").spec.gather) in [2, 5], "W3: the weir gives five a day now, or two in a storm")
-	await _talk(3)
+	await _talk(2)
 	_look_back(4, ["ketu_shared", "outcasts_home"])
 	asked = String(ThemeLife.asked_at(d.v.session, 0, "bone_lodge").get("id", ""))
 	var foul: bool = String(ThemeLife.state(d.v.session, 0).get("night", "")) in ["rain", "storm", "snow", "blizzard"]
@@ -384,7 +386,7 @@ func _go() -> void:
 	await _night()
 
 	# day 5: what hangs on the racks
-	await _talk(3)
+	await _talk(2)
 	_look_back(5, ["roof_mine"] if foul else ["hunt_came"])
 	asked = String(ThemeLife.asked_at(d.v.session, 0, "bone_lodge").get("id", ""))
 	u.check(asked == ("full_racks" if _store() >= 6 else "who_waits"), "W2: day 5 asks by the store (%d): %s" % [_store(), asked])
@@ -398,7 +400,7 @@ func _go() -> void:
 	await _night()
 
 	# day 6
-	await _talk(3)
+	await _talk(2)
 	_look_back(6, ["feasted"] if asked == "full_racks" else ["old_first"])
 	u.check(d.v.hud.goal_text() != "", "W2: and the sixth day has its own goal: %s" % d.v.hud.goal_text())
 
@@ -434,7 +436,7 @@ func _go() -> void:
 	for f: Array in [["", w], ["", sites_doc]]:
 		all += JSON.stringify(f[1])
 	u.check(words.found_in(all.replace("\\\"", "\"")).is_empty(), "W7: nor any line of these days, said this time or not", words.found_in(all))
-	u.check(words.found_in("Two coppers for the tavern.").size() >= 2, "planted: a line of the default's is found")
+	u.check(words.found_in("Marta Quillfeather nods: eight coppers.").size() >= 2, "planted: a line of the default's is found")
 
 	_other_roads(w, sites_doc)
 	print("%d key presses" % d.keys)
@@ -452,8 +454,6 @@ func _other_roads(w: Dictionary, sites_doc: Dictionary) -> void:
 	var ses: Object = d.v.session
 	var li := ThemeLife.state(ses, 0)
 	var ledger := ThemeSitesLedger.of(ses)
-	for g: String in ["river_fish", "mammoth_hide", "bone_poles", "flint", "smoked_meat"]:
-		ledger.give_good(0, g, 30.0)
 	var asked_first := {}
 	var all_ends := {}
 	for foul: bool in [false, true]:
@@ -465,11 +465,14 @@ func _other_roads(w: Dictionary, sites_doc: Dictionary) -> void:
 				li["night"] = "storm" if foul else "clear"
 				ThemeLife.mark(ses, 0, "arrived")
 				var road: Array = []
+				for g: String in ["river_fish", "mammoth_hide", "bone_poles", "flint", "smoked_meat"]:
+					ledger.give_good(0, g, 12.0)
 				for day in 6:
 					var got := {}
 					for s: Dictionary in sites_doc.sites:
-						if got.is_empty() and ThemeLife.holds(ses, 0, s.get("when")) and (String(s.use) == "work"):
-							got = ThemeLife.asked_at(ses, 0, String(s.id))
+						if (got.is_empty() or bool(got.get("repeat", false))) and ThemeLife.holds(ses, 0, s.get("when")) and (String(s.use) == "work"):
+							var w2 := ThemeLife.asked_at(ses, 0, String(s.id))
+							got = w2 if not w2.is_empty() else got
 					if not got.is_empty() and not bool(got.get("repeat", false)):
 						asked_first[String(got.id)] = true
 						ThemeLife.take(ses, 0, String(got.id))
