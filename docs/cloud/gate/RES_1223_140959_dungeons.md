@@ -1,4 +1,4 @@
-# Result 1223_140959_dungeons (final, 14:23 UTC, by GT8)
+# Result 1223_140959_dungeons (final, 14:24 UTC, by GT8)
 - branch: claude/prod-content@d58d66a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -158,5 +158,7 @@ op_lint: MORE  world/dungeons/site/site_mission.gd::apply: 9, was 0
 ```
 
 **test_site_content:** new and small, `ring` is lacking in 1 delve and 6 deep delves of 2100 plans; everything else lacks as before (own everywhere, riddles 350 and 150, families 398 and 269, hidden 1 deep delve). A plan takes 45 ms, the longest 1444. All 25 G: lines pass.
+
+test_site_dungeon_plan: 134 of 134.
 
 
