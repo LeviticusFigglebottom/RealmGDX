@@ -9,7 +9,8 @@ extends "res://world/nature/fine_mesh.gd"
 ## Lengths are metres before VoxelFloraBank.TREE_SCALE. Pure: seeded hashes only; any thread.
 
 const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "stilts", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
-	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall"]
+	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall",
+	"column", "paddles", "rosette", "whips"]
 ## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
 ## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
 ## lowest up, each [height, how far out (of the half width), masses, their size (of the half width), how tall for their width].
@@ -392,6 +393,10 @@ func grow(form: String) -> void:
 		"rounded", "tor", "rocks": _stones()
 		"shards": _shards()
 		"deadfall": _deadfall()
+		"column": _column()
+		"paddles": _paddles()
+		"rosette": _rosette()
+		"whips": _whips()
 
 
 ## Broadleaf trees of every build: height, crown width, how high the crown sits, how many limbs, how open it is.
@@ -1236,6 +1241,277 @@ func _bigleaf() -> void:
 		var tip := u * l * 0.45 + Vector3(0, rr(0.45, 1.15), 0)
 		limb(PackedVector3Array([Vector3.ZERO, tip]), PackedFloat32Array([0.025, 0.014]), "stem", 3)
 		leaf(tip - u * 0.05, u + Vector3(0, 0.05, 0), l * 0.95, l * 0.62, (Vector3.UP + u * 0.3).normalized(), col("leaf", r(), 0.8), col("leaf", r(), 1.25), 0.5, 1.0, false, 0.16)
+
+
+## A ribbed, fleshy stem through `pts`: ridge and furrow all the way up, and spines on the ridges near by. Its top is closed.
+func _ribbed(pts: PackedVector3Array, rad: PackedFloat32Array, ribs: int) -> void:
+	if lod == MID:
+		_note_stout(pts, rad)
+		ribs = int(float(ribs) * 0.6)
+	var n_side := ribs * 2 if lod != FAR else 6
+	var rings: Array = []
+	var side := Vector3.RIGHT
+	for i in pts.size():
+		var d := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		side = side - d * side.dot(d)
+		if side.length() < 0.01:
+			side = d.cross(Vector3.BACK)
+		side = side.normalized()
+		var up := d.cross(side).normalized()
+		var ring := PackedVector3Array()
+		for s in n_side:
+			var a := TAU * float(s) / float(n_side)
+			var deep := 0.78 if lod != FAR and posmod(s, 2) == 1 else 1.0
+			ring.append(pts[i] + (side * cos(a) + up * sin(a)) * rad[i] * deep)
+		rings.append(ring)
+	for i in pts.size() - 1:
+		var lo: PackedVector3Array = rings[i]
+		var hi: PackedVector3Array = rings[i + 1]
+		var mid := (pts[i] + pts[i + 1]) * 0.5
+		var m2 := Vector2(mid.x, mid.z)
+		for s in n_side:
+			var s2 := posmod(s + 1, n_side)
+			var h := VoxelVolume.hash3(s * 7 + _stream, 3, sd + 5)
+			var ridge := col("body", h, 1.15)
+			var furrow := col("rib", h, 1.0) if lod != FAR else ridge
+			var ca := ridge if posmod(s, 2) == 0 else furrow
+			var cb := ridge if posmod(s2, 2) == 0 else furrow
+			var nm := ((lo[s] + lo[s2] + hi[s] + hi[s2]) * 0.25 - mid).normalized()
+			var flank := (lo[s2] - lo[s]).cross(hi[s] - lo[s]).normalized()
+			if flank.dot(nm) < 0.0:
+				flank = -flank
+			nm = (nm + flank).normalized()
+			tri(lo[s], hi[s], lo[s2], nm, ca, ca, cb, Vector3.ZERO, WOOD, m2)
+			tri(lo[s2], hi[s], hi[s2], nm, cb, ca, cb, Vector3.ZERO, WOOD, m2)
+			if lod == NEAR and posmod(s, 2) == 0 and rad[i] > 0.05:
+				for k in 2:                                   # a star of pale spines
+					var at := lo[s].lerp(hi[s], 0.25 + 0.5 * float(k))
+					var out := (at - mid - (pts[i + 1] - pts[i]) * (at - mid).dot(pts[i + 1] - pts[i]) / maxf((pts[i + 1] - pts[i]).length_squared(), 0.0001)).normalized()
+					for j in 2:
+						var tip := at + out * 0.055 + Vector3(0, 0.030 * (float(j) * 2.0 - 1.0), 0)
+						var pale := Color(0.72, 0.64, 0.44, 1.0)
+						tri(at - Vector3(0, 0.007, 0), at + Vector3(0, 0.007, 0), tip, nm, pale, pale, pale, Vector3.ZERO, WOOD, m2, true)
+
+
+## The rounded head of a ribbed stem: appends the last rings to its line.
+static func _domed(pts: PackedVector3Array, rad: PackedFloat32Array, way: Vector3) -> void:
+	var top := pts[pts.size() - 1]
+	var q := rad[rad.size() - 1]
+	for st: Vector2 in [Vector2(0.45, 0.88), Vector2(0.80, 0.58), Vector2(0.98, 0.04)]:
+		pts.append(top + way * q * st.x * 1.1)
+		rad.append(q * st.y)
+
+
+## A bloom of `count` petals at `at_p`, open to `way`.
+func _bloom(at_p: Vector3, way: Vector3, count: int, size: float, role: String) -> void:
+	var a0 := way.cross(Vector3.RIGHT if absf(way.x) < 0.8 else Vector3.BACK).normalized()
+	var b0 := way.cross(a0)
+	for k in count:
+		var a := TAU * float(k) / float(count)
+		leaf(at_p, a0 * cos(a) + b0 * sin(a) + way * 0.7, size, size * 0.55, way, col(role, float(k) / float(count), 0.9), col(role, float(k) / float(count), 1.25), 0.0)
+
+
+## Saguaro: a pillar with arms that turn up at the elbow, each its own height, flowers like a crown on their heads.
+func _column() -> void:
+	stream(50)
+	var h := num("height", 80.0) / 16.0 * rr(0.88, 1.10)
+	var arms := int(num("arms", 2.0))
+	var pts := PackedVector3Array()
+	var rad := PackedFloat32Array()
+	for i in 7:                                         # a little slimmer at the foot and the head than at its waist
+		var t := float(i) / 6.0
+		pts.append(Vector3(sin(t * 2.0) * 0.05, h * t - (0.12 if i == 0 else 0.0), cos(t * 3.0) * 0.04 - 0.04))
+		rad.append(0.25 + 0.07 * sin(PI * clampf(t * 1.1, 0.0, 1.0)))
+	_domed(pts, rad, Vector3.UP)
+	_ribbed(pts, rad, 11)
+	var heads: Array[Vector3] = [pts[pts.size() - 1]]
+	for i in arms:
+		stream(100 + i * 9)
+		var a := TAU * float(i) / float(arms) + rr(-0.5, 0.5)
+		var d := Vector3(cos(a), 0, sin(a))
+		var y0 := h * rr(0.32, 0.56)
+		var out := rr(0.55, 0.78)
+		var high := minf(h * rr(0.24, 0.46), h * 0.94 - y0)
+		var bend := PackedVector3Array([Vector3(0, y0, 0) + d * 0.18, Vector3(0, y0 + 0.02, 0) + d * out * 0.70, Vector3(0, y0 + 0.14, 0) + d * out * 0.96, Vector3(0, y0 + 0.40, 0) + d * out * 1.04,
+			Vector3(0, y0 + 0.40 + high * 0.5, 0) + d * out * 1.02, Vector3(0, y0 + 0.40 + high, 0) + d * out])
+		var thick := PackedFloat32Array([0.13, 0.165, 0.180, 0.185, 0.190, 0.165])
+		_domed(bend, thick, Vector3.UP)
+		_ribbed(bend, thick, 8)
+		heads.append(bend[bend.size() - 1])
+	if has("flower") and lod != FAR:
+		stream(300)
+		for top: Vector3 in heads:
+			for k in (5 if lod == NEAR else 2):
+				var b := TAU * float(k) / 5.0 + rr(-0.3, 0.3)
+				var way := Vector3(cos(b), 1.1, sin(b)).normalized()
+				_bloom(top + way * 0.07 - Vector3(0, 0.06, 0), way, 6 if lod == NEAR else 4, 0.095, "flower")
+
+
+## Prickly pear: flat oval pads grown one out of the other's rim, fruit along the uppermost rims.
+func _paddles() -> void:
+	stream(200)
+	var pads: Array = [[Vector3(0, -0.06, 0), Vector3(0.1, 1, 0).normalized(), r() * PI, 0.24]]        # foot, its way up, the way it faces, half width
+	var want := int(num("pads", 9.0)) + 6
+	var kids: Array[int] = [0]
+	for i in want * 3:
+		if pads.size() >= want:
+			break
+		var from := int(r() * float(pads.size()))
+		var par: Array = pads[from]
+		var u := rr(-1.0, 1.0)
+		var tip: Vector3 = (par[0] as Vector3) + (par[1] as Vector3) * float(par[3]) * 2.5
+		if kids[from] >= 3 or tip.y > 1.25:
+			continue
+		var face := float(par[2])
+		var broad := Vector3(cos(face), 0, sin(face))
+		var foot: Vector3 = (par[0] as Vector3) + (par[1] as Vector3) * float(par[3]) * (1.35 + 1.1 * sqrt(maxf(1.0 - u * u, 0.0))) + broad * float(par[3]) * 0.86 * u
+		var way := ((par[1] as Vector3) + broad * u * 0.9 + Vector3(rr(-0.35, 0.35), 0.25, rr(-0.35, 0.35))).normalized()
+		pads.append([foot, way, face + rr(-0.9, 0.9), rr(0.15, 0.22)])
+		kids.append(0)
+		kids[from] += 1
+	var rim := 10 if lod == NEAR else (7 if lod == MID else 5)
+	for i in pads.size():
+		var pd: Array = pads[i]
+		var way: Vector3 = pd[1]
+		var q := float(pd[3])
+		var broad := Vector3(cos(float(pd[2])), 0, sin(float(pd[2])))
+		broad = (broad - way * broad.dot(way)).normalized()
+		var thin := broad.cross(way).normalized()
+		var ce: Vector3 = (pd[0] as Vector3) + way * q * 1.25
+		var h := r()
+		var tone := lerpf(0.82, 1.18, clampf(ce.y / 1.1, 0.0, 1.0))
+		var edge := PackedVector3Array()
+		for k in rim:
+			var a := TAU * float(k) / float(rim)
+			var low := 1.0 - 0.34 * maxf(-sin(a), 0.0)              # narrower where it is grown on
+			edge.append(ce + broad * cos(a) * q * low + way * sin(a) * q * 1.28)
+		for s: float in [-1.0, 1.0]:
+			var hub := ce + thin * s * q * 0.20
+			for k in rim:
+				var e0 := edge[k]
+				var e1 := edge[posmod(k + 1, rim)]
+				var nm := (thin * s * 1.0 + ((e0 + e1) * 0.5 - ce).normalized() * 0.55).normalized()
+				tri(hub, e0, e1, nm, col("pad", h, tone * 1.06), col("pad", h, tone * 0.86), col("pad", h, tone * 0.86), Vector3.ZERO, EVER, Vector2(ce.x, ce.z))
+			if lod == NEAR:
+				for k in 7:                                       # tufts of spines in rows across the pad
+					var b := 2.4 * float(k)
+					var o := sqrt((float(k) + 0.5) / 7.0) * 0.72
+					var at := ce + broad * cos(b) * o * q + way * sin(b) * o * q * 1.2 + thin * s * q * 0.20 * (1.0 - o)
+					var pale := Color(0.74, 0.66, 0.44, 1.0)
+					for j in 2:
+						tri(at - way * 0.006, at + way * 0.006, at + thin * s * 0.050 + way * 0.024 * (float(j) * 2.0 - 1.0), thin * s, pale, pale, pale, Vector3.ZERO, EVER, Vector2(ce.x, ce.z), true)
+		if has("fruit") and lod != FAR and kids[i] == 0:
+			for k in (3 if posmod(i, 2) == 0 else 1):
+				var a := PI * (0.5 + 0.21 * (float(k) - 1.0)) if posmod(i, 2) == 0 else PI * 0.5
+				gem(ce + broad * cos(a) * q * 1.04 + way * sin(a) * q * 1.34, 0.032, 0.050, "fruit", false, EVER)
+
+
+## Agave: thick swords from one heart, hollow above, each with a dark thorn at its point; an old one sends up its one tall candelabrum.
+func _rosette() -> void:
+	var count := int(num("leaves", 16.0)) + 4
+	var reach := num("reach", 16.0) / 16.0
+	stream(200)
+	for i in count:
+		var ring := float(i) / float(count)
+		var a := 2.39996 * float(i)
+		var u := Vector3(cos(a), 0, sin(a))
+		var l := reach * lerpf(0.55, 0.98, sqrt(ring)) * rr(0.92, 1.08)
+		var up := lerpf(1.25, 0.10, ring)
+		var way := (u + Vector3(0, up, 0)).normalized()
+		var across := Vector3(-u.z, 0, u.x)
+		var foot := u * 0.05 + Vector3(0, 0.03, 0)
+		var belly := foot + way * l * 0.52
+		var tip := belly + (way + Vector3(0, 0.22 - 0.42 * ring, 0)).normalized() * l * 0.48
+		var w := l * 0.105
+		var high := across.cross(way).normalized()
+		if high.y < 0.0:
+			high = -high
+		var hh := r()
+		var c0 := col("leaf", hh, 0.62)
+		var c1 := col("leaf", hh, 0.98)
+		var c2 := col("leaf", hh, 1.18)
+		var m2 := Vector2(belly.x, belly.z)
+		for s: float in [-1.0, 1.0]:
+			var f1 := foot + across * s * w * 0.75 + high * w * 0.30
+			var b1 := belly + across * s * w + high * w * 0.55
+			var nm := (high - across * s * 0.55).normalized()
+			tri(foot, f1, belly, nm, c0, c0, c1, Vector3.ZERO, EVER, m2, true)
+			tri(f1, b1, belly, nm, c0, c2, c1, Vector3.ZERO, EVER, m2, true)
+			tri(belly, b1, tip, nm, c1, c2, c2, Vector3.ZERO, EVER, m2, true)
+			if lod == NEAR:
+				for k in 3:                                       # teeth along the edge
+					var at := f1.lerp(b1, 0.3 + 0.3 * float(k))
+					var dark := Color(0.20, 0.12, 0.08, 1.0)
+					tri(at, at + way * 0.022, at + across * s * 0.022 + way * 0.004, high, dark, dark, dark, Vector3.ZERO, EVER, m2, true)
+		if lod != FAR:
+			var thorn := Color(0.14, 0.08, 0.06, 1.0)
+			tri(tip - across * 0.010, tip + across * 0.010, tip + way * 0.055, high, thorn, thorn, thorn, Vector3.ZERO, EVER, m2, true)
+	if num("stalk", 0.0) < 0.5:
+		return
+	stream(400)
+	var h := num("stalk_h", 60.0) / 16.0
+	var lean := Vector3(rr(-0.25, 0.25), 0, rr(-0.25, 0.25))
+	var pts := PackedVector3Array()
+	var rad := PackedFloat32Array()
+	for i in 6:
+		var t := float(i) / 5.0
+		pts.append(lean * t * t + Vector3(0, h * t, 0))
+		rad.append(lerpf(0.080, 0.022, t))
+	limb(pts, rad, "stalk" if has("stalk") else "leaf", 6)
+	for k in 11:
+		var t := 0.58 + 0.42 * float(k) / 11.0
+		var a := 2.39996 * float(k)
+		var from := along(pts, t)
+		var arm := lerpf(0.62, 0.16, (t - 0.58) / 0.42)
+		var to := from + Vector3(cos(a) * arm, arm * 0.42, sin(a) * arm)
+		if lod != FAR:
+			limb(PackedVector3Array([from, from.lerp(to, 0.55) - Vector3(0, 0.03, 0), to]), PackedFloat32Array([0.022, 0.017, 0.012]), "stalk", 4)
+		var role := "flower" if has("flower") else "leaf"
+		if lod == NEAR:                                       # flat plates of upright flowers
+			for j in 12:
+				var b := 2.39996 * float(j)
+				var o := 0.115 * sqrt(float(j) / 12.0) * (0.6 + arm)
+				leaf(to + Vector3(cos(b) * o, -0.01, sin(b) * o), Vector3(cos(b) * 0.35, 1.0, sin(b) * 0.35), rr(0.075, 0.115), 0.045, Vector3.UP, col(role, r(), 0.75), col(role, r(), 1.2), 0.1)
+		else:
+			mass(to + Vector3(0, 0.04, 0), Vector3(0.13, 0.055, 0.13) * (0.6 + arm), role, 0.2, 1.0, 0.0, 0.95, EVER)
+
+
+## Ocotillo: long bare thorned whips in a vase from one root, green after rain, a flame at each point.
+func _whips() -> void:
+	var canes := int(num("canes", 14.0))
+	var tall := num("height", 56.0) / 16.0
+	for i in canes:
+		stream(200 + i * 7)
+		var a := 2.39996 * float(i) + rr(-0.2, 0.2)
+		var u := Vector3(cos(a), 0, sin(a))
+		var lean := rr(0.10, 0.42)
+		var h := tall * rr(0.68, 1.05)
+		var wave := Vector3(-u.z, 0, u.x) * rr(-0.14, 0.14)
+		var pts := PackedVector3Array()
+		var rad := PackedFloat32Array()
+		var steps := 6 if lod == NEAR else 3
+		for k in steps + 1:
+			var t := float(k) / float(steps)
+			pts.append(u * (0.05 + h * lean * (0.35 * t + 0.65 * t * t)) + wave * sin(t * 5.0) + Vector3(0, h * t - (0.05 if k == 0 else 0.0), 0))
+			rad.append(lerpf(0.034, 0.012, t))
+		limb(pts, rad, "cane", 5 if lod == NEAR else 3, 0.15)
+		if lod == NEAR:
+			for k in 16:
+				var t := 0.12 + 0.84 * float(k) / 16.0
+				var at := along(pts, t)
+				var b := 2.39996 * float(k)
+				var d := Vector3(cos(b), 0.35, sin(b))
+				var cc := col("cane", r(), 1.7)
+				tri(at - Vector3(0, 0.008, 0), at + Vector3(0, 0.008, 0), at + d * 0.050, Vector3.UP, cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+				if has("leaf"):
+					leaf(at, d.rotated(Vector3.UP, 0.7), 0.060, 0.030, Vector3.UP, col("leaf", r(), 0.85), col("leaf", r(), 1.2), 0.2)
+		if has("flower"):
+			var tip := pts[pts.size() - 1]
+			var way := (tip - pts[pts.size() - 2]).normalized()
+			for k in (9 if lod == NEAR else 3):
+				var b := 2.39996 * float(k)
+				var s := 0.085 if lod == NEAR else 0.18
+				leaf(tip - way * 0.012 * float(k), way * 0.9 + Vector3(cos(b), 0, sin(b)) * 0.7, s, s * 0.42, Vector3.UP, col("flower", r(), 0.85), col("flower", r(), 1.25), 0.15)
 
 
 ## Stones, cut in planes, sunk in the ground, with moss, lichen, turf or snow lying on them.

@@ -174,7 +174,7 @@
   "camellia": {"hex": ["#d23c4c", "#f2e6ea", "#e46a8c"], "sway": 0.5, "surface": "LEAF"},
   "pricklypad": {"hex": ["#6a8a4a", "#7a9a56", "#5a7a40", "#88a862"], "sway": 0.0, "surface": "SKIN"},
   "pearfruit": {"hex": ["#b8285a", "#d03c6a"], "sway": 0.0, "surface": "SKIN"},
-  "agave": {"hex": ["#6a90a2", "#7ca2b2", "#5a8092", "#90b4c2"], "sway": 0.0, "surface": "SKIN"},
+  "agave": {"hex": ["#5c7a68", "#6c8a76", "#4e6c5c", "#84a088"], "sway": 0.0, "surface": "SKIN"},
   "agavestalk": {"hex": ["#7a6a48", "#8a7a54"], "sway": 0.0, "surface": "WOOD"},
   "agavebloom": {"hex": ["#d8b83a", "#e8cc52"], "sway": 0.0, "surface": "LEAF"},
   "cane": {"hex": ["#6e6250", "#7e705c", "#5e5444"], "sway": 0.0, "surface": "WOOD"},
