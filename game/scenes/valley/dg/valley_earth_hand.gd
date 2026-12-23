@@ -35,6 +35,8 @@ var _loadout: WeaponLoadoutController = null
 var _dust: HoofDust = null
 var _said := {}
 var _hint := ""
+var _shown := ""                        # _hint as the HUD wrote it
+var _other_use := false
 
 
 func _host() -> Node:
@@ -91,6 +93,7 @@ func hold(tool_id: StringName) -> void:
 		_loadout.select_slot(1)
 		say("take_out_" + String(held))
 	else:
+		_show_hint()
 		_loadout = null
 		if had != &"":
 			say("put_away")
@@ -174,11 +177,15 @@ func _physics_process(_dt: float) -> void:
 	if not _awake():
 		if _actor() == null or not _hands_free() or _actor().is_riding() or _actor().is_swimming or ValleyWorld.in_dungeon(_actor().global_position):
 			hold(&"")
+		else:
+			target = {}
+			_show_hint()
 		return
 	if not has(held):
 		hold(&"")
 		return
 	_look()
+	_show_hint()
 	var f := _actor().fsm
 	if f == null:
 		return
@@ -231,18 +238,34 @@ func _look() -> void:
 		c.y += 1
 	target = {"cell": c, "at": at, "normal": n, "mat": earth.material(c)}
 	earth.warm(c)
-	_show_hint()
 
 
+## The HUD's line while a tool is in hand: what it would bite. It gives way to whatever the interact key would do here,
+## and goes with the tool: a line of ours left standing would hold the key back everywhere (action_context_interact).
 func _show_hint() -> void:
-	var nm: String = EarthStrata.NAMES.get(int(target["mat"]), "")
-	var txt := ValleyEarth.word("prompt", {"tool": String(held).capitalize(), "ground": String((ValleyEarth.data().get("ground", {}) as Dictionary).get(nm, nm))})
+	var hud := _hud()
+	if hud == null:
+		return
+	var txt := ""
+	if held != &"" and not target.is_empty() and _awake():
+		if Engine.get_physics_frames() % 6 == 0 or _hint == "":
+			_other_use = _host().has_method(&"key_use") and not (_host().call(&"key_use") as Dictionary).is_empty()
+		if not _other_use:
+			var nm: String = EarthStrata.NAMES.get(int(target["mat"]), "")
+			txt = ValleyEarth.word("prompt", {"tool": String(held).capitalize(), "ground": String((ValleyEarth.data().get("ground", {}) as Dictionary).get(nm, nm))})
 	if txt == _hint:
 		return
+	if txt != "":
+		hud.show_prompt(txt)
+	elif hud.prompt_is_manual() and hud.prompt_text() == _shown:      # never another's words
+		hud.clear_prompt()
 	_hint = txt
-	var hud: Variant = _host().get("hud")
-	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_prompt"):
-		(hud as Object).call(&"show_prompt", txt)
+	_shown = hud.prompt_text()
+
+
+func _hud() -> ValleyHUD:
+	var h: Variant = _host().get("hud") if _host() != null else null
+	return h as ValleyHUD if h is ValleyHUD and is_instance_valid(h) else null
 
 
 ## One blow of the tool in hand at `target`. A heavy blow takes the cells beside it too where the ground is loose.
