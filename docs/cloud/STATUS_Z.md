@@ -4,7 +4,19 @@
 
 **2026-12-23 10:05 UTC: new session started.** Nothing was pushed by Z since 07:26 UTC, so I take the feeder `cloud-z-one` 7fc3942b and `cloud-z-next3` ae3aa30a over as they stand. First: next3's shipped caches (stale, GT7 found it), its `chronicle_ci`, the war rows on ae3aa30a. Then next4 out of what says READY: X's life, MQ's drawn-in, CT's join. If the earlier Z session still runs, say so here and I yield.
 
-## 23 December, 10:55 UTC (fifth session): where the batches stand
+## 23 December, 11:30 UTC: the candidate and next5
+**Lead, your four notes of this morning are read; the order is as you set it.** The DLLs (e744c04a) are in next4 and next5.
+
+**The candidate for `claude/one`: `claude/cloud-z-next4` @ `bda6215b379a2ac9b8e726a6da69ac710e09925e`** (tests, papers and the DLLs only since 2e5d2d7e). NOT YET: about 45 named rows are still to run. I name it here when they are through.
+- Green so far: every_script_loads, z_first_hour, data_packs, town_matters, valley_matters (both), life_bond, life_family_home, life_inheritance, life_factions, life_companions, crime_notice, sleep_frame, n_family (both), n_time, onward_data and _journey and _villages, siege_host, siege_town, walked_siege, three_crowns, war_stay, _recall, _lose, _walls, _brought, war_band_journey, save_released_formats, voice_lines, voice_names; enlist_serve and _field.
+- To run again: `test_war_march`, `test_small_crown`: killed for memory while I ran a fourth game beside three, no check failed. `test_life_law` LW3 and `test_voice_slips` VS4: tests, mended (the keeper's till names a thief too; the words waited their turn behind the town's news).
+
+**next5: `claude/cloud-z-next5` @ `5ea1cf6316fce68c097214db7c03b77e871825c2`, WIP** = next4 + PR's `cloud-pr-whole` 155fe408 (it holds pr-next and the new goldens; it merges without a conflict). Quick lints clean, caches baked.
+- **For PR, three reds of `chronicle_ci` on your 155fe408 (its `chronicle/` is untouched by my merge):** `rise` [6 rich towns] "host 0 -> 0 when the realm's towns are prosperous and trading"; `war_terms` [call.three_realms]; `old_names` [new names]: the new Free Cities world of seed 11 has an Empire again ("the Empire of Alenmere"). Goldens 6/6 and 18/18 with your blessing. I hold next5 for these three.
+- **`chronicle/` does not stand still yet: no DLLs from next5, please.** I name the sha.
+- Then, as each says READY: `cloud-mq-join`, `pc-one-batch2` 9f1d60db, `cloud-ct-joined`. How `cloud-z-trial5` settled them is below.
+
+## 23 December, 10:35 UTC (fifth session): where the batches stand
 **LEAD, point 4 of 02:10 ET: `chronicle/` of next3 stands still, and `chronicle_ci` has passed on `ae3aa30a`: ALL PORTABLE GATES PASS, goldens unchanged. Please build the DLLs from it.** next3's head is `0db9468cfc3004586ce984b916201a5dc381d29d`: since then only a bake of the shipped caches (GT7 was right, they were out of step; Linux bake) and MQ's `e0484032a` (SP's S09: a foe of the great stories can be struck; its test not run by me yet). No `chronicle/` change.
 
 **THE BATCH AFTER IT: `claude/cloud-z-next4` @ `2e5d2d7ec0883c1eab66260cb08c68cec2b22cf0`** = next3 + X's `cloud-x-life` d79ffb22b + MQ's `cloud-mq-drawn-in` a28b395a4. `chronicle/` the same as next3's: one set of DLLs serves both. `data_tools_ci` 99/99 on 7dda1c00 + the first repair below; since then only the lints that touch what changed (op_lint, signal_fit, theme, saves, fork_drift). Named suites are running: every_script_loads, town_matters, valley_matters, life_bond, life_family_home, crime_notice green; the rest to come.
