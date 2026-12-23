@@ -43,8 +43,10 @@ LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warba
 # Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
 # to be spoken and sounds that were heard, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
 # the stamp of when a thing was last looked at, the people's copy of the purse.
-WHATS = ["calm", "night", "no coin", "wanted", "siege", "fire"]
-WALKS = ["traveller", "variants", "lord", "siege"]
+# Disruptions: walk -> what is done to the town, and after how many days its cards are read again. The siege is laid in a
+# world at war, where a day takes twenty times as long to pass: it is followed for a week.
+DISRUPT = {"variants": (["calm", "night", "no coin", "wanted", "fire"], [0, 7, 28]), "wartime": (["calm", "siege"], [0, 7])}
+WALKS = ["traveller", "variants", "lord", "siege", "wartime"]
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
                   r"map_knowledge|fog_cells|(xp|level)/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
                   r"(audio|vfx|caption)_log/|last_(badge|cue|summary)_by_|(decree|plot)_mode$|valley_craft/mode$|"      # sound, pictures and what page a card was on
@@ -133,7 +135,7 @@ def play(folder, tag, tries=8, **opts):
         name = tag + (f"-{n}" if n > 1 else "")
         out = os.path.join(folder, name + ".jsonl")
         if not os.path.exists(out):
-            wait_for_memory()
+            wait_for_memory(7680 if opts.get("start") == "war" else 5120)       # the world at war is heavier
             with open(os.path.join(folder, name + ".skip.json"), "w", encoding="utf-8") as f:
                 json.dump(skip, f)
             with tempfile.TemporaryDirectory() as home:         # a user folder of its own
@@ -161,8 +163,8 @@ def cut(rows):
     return not rows or rows[-1]["kind"] != "end"
 
 
-def wait_for_memory(need_mb=5120):
-    """One Godot of this gauge grows to 4.4 GB; started without that much free, it gets itself or a neighbour killed."""
+def wait_for_memory(need_mb):
+    """One Godot of this gauge grows to 4.4 GB, at war to 7; started without that much free, it gets itself or a neighbour killed."""
     while os.path.exists("/proc/meminfo"):
         with open("/proc/meminfo", encoding="ascii") as f:
             if int(re.search(r"MemAvailable:\s+(\d+)", f.read()).group(1)) // 1024 > need_mb:
@@ -280,29 +282,32 @@ def judge(m):
     return {"now": len(now), "week": len(week), "deep": len(deep)}
 
 
-def disrupted(rows):
-    """{system: {what: (offers in calm, shut by it, back after 7 days, back after 28)}}"""
-    by = {(r["what"], r["days"]): r["offers"] for r in rows if r["kind"] == "disrupt" and r.get("ok")}
+def disrupted(runs):
+    """{system: {what: [offers in calm, shut by it, {days: back after so many}]}}"""
     out = collections.defaultdict(dict)
-    for what in WHATS[1:]:
-        if (what, 0) not in by:
-            continue
-        for p, calm in by[("calm", 0)].items():
-            shut = set(calm) - set(by[(what, 0)].get(p, []))
-            s = system(p)
-            n = out[s].get(what, [0, 0, 0, 0])
-            back = [sum(1 for c in shut if c in by.get((what, d), {}).get(p, []) or c not in by.get(("calm", d), {}).get(p, [])) for d in (7, 28)]
-            out[s][what] = [n[0] + len(calm), n[1] + len(shut), n[2] + back[0], n[3] + back[1]]
+    for walk, (whats, spans) in DISRUPT.items():
+        by = {(r["what"], r["days"]): r["offers"] for tag, rows in runs.items() if walk_of(tag) == walk for r in rows if r["kind"] == "disrupt" and r.get("ok")}
+        for what in whats[1:]:
+            if (what, 0) not in by or ("calm", 0) not in by:
+                continue
+            for p, calm in by[("calm", 0)].items():
+                shut = set(calm) - set(by[(what, 0)].get(p, []))
+                n = out[system(p)].setdefault(what, [0, 0, {}])
+                n[0] += len(calm)
+                n[1] += len(shut)
+                for d in spans[1:]:
+                    if (what, d) in by and ("calm", d) in by:   # what calm has shut by then too is not the disruption's doing
+                        n[2][d] = n[2].get(d, 0) + sum(1 for c in shut if c in by[(what, d)].get(p, []) or c not in by[("calm", d)].get(p, []))
     return out
 
 
 def rank(tag):
     """The traveller's cards first: what a lord meets again is then counted once, as the traveller's."""
-    return [i for i, n in enumerate(["traveller", "lord", "siege", "variants", ""]) if tag.startswith(n)][0], tag
+    return [i for i, n in enumerate(["traveller", "lord", "siege", ""]) if tag.startswith(n)][0], tag
 
 
 def tables(runs):
-    ms = [dict(m, run=tag) for tag in sorted(runs, key=rank) if walk_of(tag) != "variants" for m in moments(runs[tag])]
+    ms = [dict(m, run=tag) for tag in sorted(runs, key=rank) if walk_of(tag) not in DISRUPT for m in moments(runs[tag])]
     seen, uniq = set(), []
     for m in ms:                                            # the lord meets the same cards; what only he is offered is new
         key = (m["point"], tuple(m["at"]), tuple(sorted(c["id"] for c in m["choices"])))
@@ -314,7 +319,7 @@ def tables(runs):
         for c in [c for c in m["choices"] if c["id"].startswith("page:") and not c["now"]]:
             leafed[m["point"][5:]] += 1
             m["choices"].remove(c)
-    dis = disrupted([r for tag, rows in runs.items() if walk_of(tag) == "variants" for r in rows])
+    dis = disrupted(runs)
     out = ["| System | Moments with a choice | Choices tried | Real decisions (two or more different results) | Take it or leave it | Still different after a week | ... beyond purse, pack, shop and practice | Other systems touched | Interrupted by | Put right |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     names = ASKED + sorted({m["system"] for m in uniq} - set(ASKED))
@@ -334,7 +339,7 @@ def tables(runs):
         cut = [(w, v) for w, v in dis.get(s, {}).items() if v[1]]
         calm = max([v[0] for v in dis.get(s, {}).values()] or [0])
         shut = "; ".join(f"{w} shuts {v[1]} of {calm}" for w, v in cut) or ("nothing tried" if calm else "not measured")
-        right = "; ".join(f"{w}: {v[2]} of {v[1]} back in 7 days, {v[3]} in 28" for w, v in cut) or "-"
+        right = "; ".join(f"{w}: of {v[1]} back " + ", ".join(f"{n} in {d} days" for d, n in v[2].items()) for w, v in cut) or "-"
         out.append(f"| {s} | {n['moments']} | {n['choices']} | **{n['real']}** | {n['one']} | **{n['week']}** | {n['deep']} | "
                    f"{len(touch)}: {', '.join(k for k, _ in touch.most_common()) or 'none'} | {shut} | {right} |")
     out.append(f"| **All** | {total['moments']} | {total['choices']} | **{total['real']}** | {total['one']} | **{total['week']}** | {total['deep']} | | | |")
@@ -396,11 +401,12 @@ def faults(runs, want=()):
         left = {k for k in n["same"] if not MASK.search(k)}
         if left:
             out.append(f"{tag}: two runs that did nothing differ in {len(left)} rows that are not masked, first {sorted(left)[:3]}")
-    tried = {(r["what"], r["days"]): r["ok"] for rows in runs.values() for r in rows if r["kind"] == "disrupt"}
-    gone = [f"{w} {d}" for w in WHATS for d in (0, 7, 28) if (w, d) not in tried and tried.get((w, 0), True)]
-    if tried and gone:
-        out.append(f"variants: {len(gone)} disruptions have no row, first {gone[:3]}")
-    out += [f"variants: {w} could not be brought about" for (w, d), ok in tried.items() if not ok]
+    for walk, (whats, spans) in DISRUPT.items():
+        tried = {(r["what"], r["days"]): r["ok"] for tag, rows in runs.items() if walk_of(tag) == walk for r in rows if r["kind"] == "disrupt"}
+        gone = [f"{w} {d}" for w in whats for d in spans if (w, d) not in tried and tried.get((w, 0), True)]
+        if tried and gone:
+            out.append(f"{walk}: {len(gone)} disruptions have no row, first {gone[:3]}")
+        out += [f"{walk}: {w} could not be brought about" for (w, d), ok in tried.items() if not ok]
     return out + halves(runs)
 
 
@@ -470,6 +476,9 @@ def self_test(folder, with_godot=True):
     blessed = {"kind": "choice", "point": "x", "at": [], "title": "x", "choice": "pray", "pressed": True, "now": {"T/blessed/label": [None, "Blessed"]},
                "week": {"T/blessed/label": [None, "Blessed"], "T/blessed/until": [None, "2875160"], "T/ill/label": [None, "Ill"], "T/ill/until": [None, "2975140"]}}
     said(set(moments([dict(quiet, tick=2875140), blessed])[0]["choices"][0]["week"]) == {"T/ill/label", "T/ill/until"}, "a blessing that is over does not last the week, one that is not does")
+    seen = lambda what, days, offers: {"kind": "disrupt", "what": what, "days": days, "ok": True, "offers": {"law:x": offers}}
+    town = [seen("calm", 0, ["a", "b", "c"]), seen("calm", 7, ["a", "b"]), seen("wanted", 0, ["a"]), seen("wanted", 7, ["a", "b"]), seen("no coin", 0, ["a", "b", "c"]), seen("no coin", 7, ["a", "b"])]
+    said(disrupted({"variants": town}) == {"crime and law": {"wanted": [3, 2, {7: 2}], "no coin": [3, 0, {7: 0}]}}, "what a disruption shuts is counted, and what comes back")
     half = [quiet, ids, at[0], {"kind": "choice", "point": "a"}, at[1], {"kind": "choice", "point": "b"}]
     said([r["point"] for r in whole_points(half) if "point" in r] == ["a", "a"], "a killed run loses the point it was at, no other")
     said(any("no other finished" in f for f in faults({"t.1": whole_points(half)})), "a killed run that nobody finished is a fault")
@@ -491,6 +500,7 @@ def main():
     ap.add_argument("--roles", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--no-godot", action="store_true", help="with --self-test: only what needs no Godot")
+    ap.add_argument("--walk", help="with --keep: only the walks whose name matches (traveller.1, traveller.2, variants, wartime, lord, siege); join them with --from")
     ap.add_argument("--jobs", type=int, default=1, help="Godot runs at once; each takes a core and up to 4.4 GB")
     ap.add_argument("--parts", type=int, default=2, help="how many runs the traveller's points are split into")
     ap.add_argument("--write", action="store_true", help="put the tables into tools/gauges/results/depth.md, below its mark; the words above it stay")
@@ -518,9 +528,13 @@ def main():
             json.dump(about, open(kept, "w", encoding="utf-8"))
             todo = {f"traveller.{i + 1}": dict(only=a.only, part=f"{i + 1}/{a.parts}") for i in range(a.parts)}
             if not a.only:
-                todo["variants"] = dict(start="war", seed=WAR_SEED, host=1, variants=1)
+                for w, (whats, spans) in DISRUPT.items():
+                    todo[w] = dict(variants=1, whats=",".join(whats), spans=",".join(map(str, spans)))
+                todo["wartime"].update(start="war", seed=WAR_SEED, host=1)
                 todo["lord"] = dict(start="rule", only=LORD)
                 todo["siege"] = dict(start="war", seed=WAR_SEED, siege=1)
+            if a.walk:
+                todo = {t: o for t, o in todo.items() if re.search(a.walk, t)}
             with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
                 for got in pool.map(lambda tag: play(folder, tag, **{"seed": a.seed, **todo[tag]}), todo):
                     runs.update(got)

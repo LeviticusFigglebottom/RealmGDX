@@ -7,7 +7,7 @@ extends SceneTree
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
 ##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
-##      [variants=1] [host=1] [siege=1] [part=1/2] [skip=file]
+##      [variants=1] [host=1] [siege=1] [part=1/2] [skip=file] [whats=calm,night,no coin,wanted,siege,fire] [spans=0,7,28]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
 
@@ -20,7 +20,7 @@ const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_
 const BATTLE_FRAMES := 5400
 const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "skip": "", "mask": ""}
+var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "part": "1/1", "skip": "", "whats": "calm,night,no coin,wanted,siege,fire", "spans": "0,7,28", "mask": ""}
 var skip: Array = []              # what an earlier, stopped run has already written
 var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
 var chrome := {}                  # the tabs every page of the hub carries
@@ -60,6 +60,10 @@ func only_masked(d: Dictionary) -> bool:
 
 static func nav(id: String) -> bool:
 	return NAV.has(id) or id.ends_with("_leave") or id.ends_with(":leave") or id == "page:Close" or id == "page:Leave"
+
+
+func stage(words: String) -> void:
+	print("DEPTH %s, %d s, %.0f MB" % [words, (Time.get_ticks_msec() - t_start) / 1000, OS.get_static_memory_usage() / 1048576.0])
 
 
 func write(row: Dictionary) -> void:
@@ -570,8 +574,9 @@ func wait_for_host() -> int:
 
 
 func variants(ids: Array) -> void:
-	for what: String in ["calm", "night", "no coin", "wanted", "siege", "fire"]:
-		for days: int in [0, 7, 28]:
+	for what: String in String(opt.whats).split(","):
+		for span: String in String(opt.spans).split(","):
+			var days := int(span)
 			if skip.has("%s %d" % [what, days]):
 				continue
 			await restore(base_path)
@@ -585,6 +590,7 @@ func variants(ids: Array) -> void:
 				ValleyLawLife.pass_minutes(v, 13 * 60)
 			await p.close_all()
 			write({"kind": "disrupt", "what": what, "days": days, "ok": true, "besieged": ValleySiege.of(v).is_besieged(), "offers": await sweep(ids)})
+			stage("%s, %d days" % [what, days])
 
 
 ## Many points are one card with another face (three carts, fourteen talkers): the first `alike` of each are walked.
@@ -645,11 +651,15 @@ func _run() -> void:
 		else:
 			var at := ValleySiege.of(v).lines_pos()
 			p.points = {"side:siege": {"id": "side:siege", "kind": "side", "prompt": "Siege lines", "stand": at, "at": at, "yaw": 0.0, "d": 0.0}}
+	stage("the start")
 	base_path = save_as("depth_start_" + String(opt.start))
+	stage("saved")
 	base_hamlet = int(v._hamlet_idx)
 	await restore(base_path)
+	stage("restored")
 	base_tick = p.tick()
 	base_snap = snap()
+	stage("compared")
 	await restore(base_path)
 	var again := diff(base_snap, snap())
 	# Two runs that do nothing, and a third that only idles two more seconds elsewhere in town: what differs in the
@@ -662,6 +672,7 @@ func _run() -> void:
 			await p.frames(120)
 		await run_on(int(opt.days))
 		idle.append(snap())
+		stage("an idle week")
 	write({"kind": "noise", "start": opt.start, "seed": int(opt.seed), "tick": base_tick, "paths": base_snap.size(), "restore": again,
 		"same": diff(idle[0], idle[1]), "idle": diff(idle[0], idle[2]), "booted_ms": Time.get_ticks_msec() - t_start})
 	await learn_chrome()
