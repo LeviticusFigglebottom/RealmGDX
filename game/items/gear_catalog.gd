@@ -179,6 +179,9 @@ static func slots_for(it: ItemModel) -> Array[String]:
 				out.append("%s:%s" % [String(r["slot"]), String(r["layer"])])
 		&"curio":
 			out.append_array(["neck", "ring_0", "ring_1"])
+		&"tool":
+			if thing_row(it.base_id).has("light"):
+				out.append("off_hand")                 # a torch, a lantern: CarriedLight
 	var ok: Array[String] = []
 	for s: String in out:
 		if s in ItemLedger.EQUIP_SLOTS:

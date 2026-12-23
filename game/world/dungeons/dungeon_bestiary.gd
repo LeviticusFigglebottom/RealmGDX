@@ -479,6 +479,8 @@ func _search(rec: Dictionary) -> void:
 	var h: Dictionary = rec.get("hunt", {})
 	if h.is_empty():
 		if Vector3(rec.cell).distance_to(Vector3(rec.home)) * S < 0.5:
+			if rec.has("watch_yaw"):
+				rec.yaw = rotate_toward(float(rec.yaw), float(rec.watch_yaw), 0.3)      # on guard: he looks out
 			return
 		h = {way = paths.way(Vector3(rec.cell), Vector3(rec.home), _wide(rec)), i = 0, back = true, look = 0.0}
 		rec["hunt"] = h
@@ -905,6 +907,21 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 ## How near this player may come before the body notices him.
 func wake_radius(rec: Dictionary, _row: Dictionary) -> float:
 	return RoostBeast.WAKES_M if bool(rec.get("abed", false)) else float(rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+
+
+## How much further, or less far, he is noticed for the light he stands in: one who carries a flame from half as far again,
+## one who stands in the dark from six tenths of the way. 1 where nothing says how bright it is.
+const LIT_K := 1.5
+const DARK_K := 0.6
+var light_here: LightHere = null
+var watch_bells := ""            # the watch that stands (DungeonWatch.bells); "": none yet
+
+func by_light(slot: int, hero_w: Vector3) -> float:
+	if light_here == null:
+		return 1.0
+	if light_here.carries(slot):
+		return LIT_K
+	return lerpf(DARK_K, 1.0, clampf(light_here.light_at(hero_w + Vector3(0.0, 1.2, 0.0)) / 0.35, 0.0, 1.0))
 
 
 ## A species' looks as [name, outfits, coat, two-handed], or none.
@@ -1470,7 +1487,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			continue
 		var d := actor.global_position.distance_to(my_w)
 		var leash := float(rec.get("leash_m", LEASH_M))   # cloud DB: a delve setting's wits; a body called by a cry comes too
-		var noticed := (d <= wake_radius(rec, row) and (bool(rec.awake) or _knows_of(rec, row, actor.global_position))) or (bool(rec.awake) and d <= leash) or int(rec.hurt_by_slot) == slot \
+		var noticed := (d <= wake_radius(rec, row) * by_light(slot, actor.global_position) and (bool(rec.awake) or _knows_of(rec, row, actor.global_position))) or (bool(rec.awake) and d <= leash) or int(rec.hurt_by_slot) == slot \
 			or (int(rec.get("called_slot", -1)) == slot and d <= leash + float(rec.get("call_m", 0.0)))
 		if noticed and first_slot < 0:
 			first_slot = slot

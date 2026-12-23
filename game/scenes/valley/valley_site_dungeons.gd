@@ -94,7 +94,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## Level `level` of `plan`, ready to mount: the built dict with the blocker ids in `opened` cleared, its walk lint
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
-static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
+static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}, tick := -1) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
 	SiteLive.site(plan)   # cloud DB: the rooms' furnishing, clues and puzzles, made here on the worker, not on the frame that first asks
 	var cleared := {}
@@ -108,6 +108,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
+	if tick >= 0:
+		occ["occupants"] = DungeonWatch.away(occ.get("occupants", []) as Array, int(plan.get("seed", 1)) * 31 + level, tick)   # those out for food
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -286,9 +288,10 @@ func prefetch(slot: int, level := -1) -> bool:
 	var opened := open_ids(save, String(site.site_id))
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
 	var delve := DelveLive.profile_for_world(world)   # cloud DB: the journey's delve setting, read on the main thread
+	var tick := _tick()
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
+		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve, tick),
 		true, "site dungeon level")
 	jobs[lv] = {level = lv, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
@@ -537,6 +540,9 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
+	best.light_here = _light()
+	if _tick() >= 0:
+		DungeonWatch.on_the_hour(best, prep.built as Dictionary, int(here_plan.get("seed", 1)) * 31 + int(prep.level), _tick(), DungeonWatch.keepers(prep.occupants as Array))
 	best.combat_hit.connect(_on_site_hit.bind(slot))
 	ctx.bestiary = best
 
@@ -558,6 +564,8 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = ctx.bestiary, water_field = prep.get("water_field", null),
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+	if _light() != null:
+		_light().set_group("d%d" % slot, rule_lights(prep.lights, off, ValleyWorld.dungeon_origin(slot)))
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
@@ -644,6 +652,18 @@ func unmount(slot: int) -> void:
 			(n as Node3D).get_parent().remove_child(n)
 		(n as Node3D).free()
 	slots.erase(slot)
+	if _light() != null:
+		_light().drop_group("d%d" % slot)
+
+
+## The level's lights as the rules know them (LightHere): a fire is 1, the soft light that keeps a room from being black
+## next to nothing, so that who stands between two fires stands in the dark.
+static func rule_lights(lights: Array, off: Vector3, origin: Vector3) -> Array:
+	var out: Array = []
+	for l: Dictionary in lights:
+		var soft := String(l.kind) == "fill" or String(l.kind) == "way"
+		out.append({pos = origin + ((l.pos as Vector3) + off) * S, reach_m = float(l.range), strength = 0.12 if soft else clampf(float(l.energy) / 3.0, 0.15, 1.0)})
+	return out
 
 
 ## Waits for every worker and frees every mounted level (the world is being rebuilt or freed).
@@ -652,6 +672,29 @@ func clear() -> void:
 		_drain(int(s))
 	for s: Variant in slots.keys():
 		unmount(int(s))
+
+
+## How bright it is where, for the rules; null in a world that does not keep it (the proof bots').
+func _light() -> LightHere:
+	return world.get(&"light_here") as LightHere if is_instance_valid(world) else null
+
+
+## The world's minute; -1 where there is no world's time (some tests).
+func _tick() -> int:
+	var se: Variant = world.get(&"session") if is_instance_valid(world) else null
+	return int((se as ValleySession).chronicle.call(&"get_tick")) if se is ValleySession and (se as ValleySession).chronicle != null else -1
+
+
+## At a bell the watch changes in the levels that stand (DungeonWatch).
+func change_watch() -> void:
+	var tick := _tick()
+	if tick < 0:
+		return
+	for s: Variant in slots:
+		var st: Dictionary = slots[s]
+		var b: Variant = st.get("bestiary", null)
+		if b is DungeonBestiary and is_instance_valid(b):
+			DungeonWatch.on_the_hour(b as DungeonBestiary, st.built as Dictionary, int((st.plan as Dictionary).get("seed", 1)) * 31 + int(st.level), tick, DungeonWatch.keepers(st.occupants as Array))
 
 
 func has_site(slot: int) -> bool:
@@ -1039,6 +1082,8 @@ func sync_blockers(slot: int) -> Array:
 						for cx in range(floori(float(lo.x - 1) / CHUNK), floori(float(hi.x) / CHUNK) + 1):
 							chunks[Vector2i(maxi(cx, 0), maxi(cz, 0))] = true
 	if not done.is_empty():
+		if _light() != null:
+			_light().walls_changed("d%d" % slot)
 		_rebuild_chunks(slot, chunks.keys())
 	return done
 

@@ -84,6 +84,7 @@ var wilderness_sites: ValleyWildernessSites = null
 var last_wilderness_receipt: Dictionary = {}
 var combat_encounters: ValleyCombatEncounters = null
 var weapon_loadout: WeaponLoadoutController = null
+var carried_light: CarriedLight = null   # the torch or lantern in a hero's off hand: its flame, its fuel
 var valley_gear: ValleyGear = null   # items lane: the slot's things in this scene (ledger -> hands, body, quick bar)
 var weapon_trail_vfx: WeaponTrailVfx = null
 var player_projectiles_root: Node3D = null
@@ -857,6 +858,9 @@ func prepare_for_teardown() -> void:
 	if valley_gear != null and is_instance_valid(valley_gear):
 		valley_gear.free()
 	valley_gear = null
+	if carried_light != null and is_instance_valid(carried_light):
+		carried_light.free()
+	carried_light = null
 	_equipped_world_weapon = null
 	_equipped_world_shield = null
 	_equipped_vm_weapon = null
@@ -4046,6 +4050,9 @@ func _ensure_gear() -> void:
 		valley_gear = ValleyGear.new()
 		add_child(valley_gear)
 		valley_gear.bind(self, local_slot)
+	if carried_light == null or not is_instance_valid(carried_light):
+		carried_light = CarriedLight.new().bind(self)
+		add_child(carried_light)
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:

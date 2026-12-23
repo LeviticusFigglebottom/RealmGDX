@@ -141,6 +141,7 @@ var players: Array[RigActor] = []    # All player slots (zero player singletons!
 var villagers: Array[Dictionary] = []
 var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
+var light_here := LightHere.new()    # how bright it is at a place, for the rules (who sees whom, what shuns a flame)
 var dungeon_walk_report: Dictionary = {}
 var dungeon_view: InteriorView = null          # how the third-person camera looks into the barrow
 var barrow_end: BarrowEnd = null          # the hero's chest, his stone and the way out of the barrow
@@ -190,6 +191,8 @@ var _hold_pin: _ArrivalPin = null
 
 func _ready() -> void:
 	process_physics_priority = 10
+	light_here.daylight = _daylight_at
+	light_here.solid = _stone_at
 	_init_materials()
 
 
@@ -1649,6 +1652,44 @@ func _physics_process(dt: float) -> void:
 
 # ===================================================================== Unified Water Query (River/Millpond + Dungeon)
 
+## What the sky gives a place: nothing under the ground, the hour's light above it (the moon leaves a little).
+func _daylight_at(p: Vector3) -> float:
+	if in_dungeon(p):
+		return 0.0
+	var tod := fposmod(float(int(session.chronicle.call(&"get_tick"))) / 60.0, 24.0) if session != null and session.chronicle != null else 12.0
+	return maxf(0.08, clampf((sin((tod - 6.0) / 12.0 * PI) + 0.08) / 0.35, 0.0, 1.0))
+
+
+## Whether stone or earth stands at a place (a wall between a light and who looks).
+func _stone_at(p: Vector3) -> bool:
+	if not in_dungeon(p):
+		return ground_can_be_at(p.x, p.z) and p.y < ground_y_at(p.x, p.z)
+	var ds := dungeon_slot_at(p)
+	var built := dungeon_built
+	var c := Vector3.ZERO
+	if site_dungeons != null and site_dungeons.has_site(ds):
+		built = site_dungeons.state(ds).built
+		c = site_dungeons.world_cell(ds, p)
+	elif ds == 0 and not dungeon_built.is_empty():
+		c = (p - DUNGEON_WORLD_OFFSET) / S - (dungeon_built.get("local_off", Vector3.ZERO) as Vector3)
+	else:
+		return false
+	var v := Vector3i(c.floor())
+	var vol := built.volume as VoxelVolume
+	var sz := vol.get_size()
+	return v.x < 0 or v.y < 0 or v.z < 0 or v.x >= sz.x or v.y >= sz.y or v.z >= sz.z or vol.get_voxel(v.x, v.y, v.z) != 0
+
+
+func _barrow_lights(off: Vector3) -> Array:
+	var out: Array = []
+	for v: Variant in (dungeon_built.get("anchors", {}) as Dictionary).get("torches", []):
+		if v is Vector3:
+			out.append({pos = DUNGEON_WORLD_OFFSET + ((v as Vector3) + off) * S, reach_m = 9.0, strength = 1.0})
+	for l: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).lair_lights:
+		out.append({pos = DUNGEON_WORLD_OFFSET + ((l.pos as Vector3) + off) * S, reach_m = float(l.range) * 1.4, strength = clampf(float(l.energy) / 3.0, 0.1, 1.0)})
+	return out
+
+
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
@@ -1741,11 +1782,25 @@ func _draw_levels() -> void:
 				vis.visible = seen.has(dungeon_slot_at((ch as Node3D).global_position))
 
 
+var _watch_t := 0.0
+
+## At a bell the watch changes in the dungeons that stand (DungeonWatch).
+func _change_watch() -> void:
+	if site_dungeons != null:
+		site_dungeons.change_watch()
+	if dungeon_bestiary != null and is_instance_valid(dungeon_bestiary) and not dungeon_built.is_empty() and session != null and session.chronicle != null:
+		DungeonWatch.on_the_hour(dungeon_bestiary, dungeon_built, 11, int(session.chronicle.call(&"get_tick")))
+
+
 func _process(dt: float) -> void:
 	_sim_time += dt
 	_draw_levels()
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
+	_watch_t += dt
+	if _watch_t >= 2.0:
+		_watch_t = 0.0
+		_change_watch()
 	if granary_mesh != null:
 		granary_mesh.poll()
 
@@ -1834,12 +1889,15 @@ func _build_embedded_dungeon() -> void:
 	var dsz := dvol.get_size()
 	var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
 	dungeon_built["local_off"] = d_off
+	light_here.set_group("d0", _barrow_lights(d_off))
 	# WS8: the barrow's occupants (M5 bestiary) on the walkable flood; see world/dungeons/dungeon_bestiary.gd.
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
+	dungeon_bestiary.light_here = light_here
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
+	_change_watch()
 	LoadTrace.add("dungeon.bestiary", lt)
 	lt = Time.get_ticks_usec()
 
