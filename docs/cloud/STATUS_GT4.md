@@ -264,3 +264,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - heartbeat 2026-12-23 15:45 UTC (running: 145924_horse6 test_ride_roads,111704_place site_dungeon_play_rest_1; 9 waiting)
 - 2026-12-23 15:52 UTC: GT4 takes 155108_look-map-b (first priority), 154939_thrown, 154408_saddlefind, 154318_cut4. **154331_stoop12: no trembling any more, but on the way out both weapons go 0.5 m through the ground (heights in the RES).**
 - 2026-12-23 16:02 UTC: **153648_trees2: the axe fells the tree; 17 of 21. tree_felling.gd:543 reads `left` from an answer that has none (script error, two rows); TF4 a hemmed-in tree still falls; the test never exits after its SUMMARY (5.5 GB held).** 155108_look-map-b has begun.
+- heartbeat 2026-12-23 16:03 UTC (running: 155108_look-map-b test_at_ease,155108_look-map-b test_atlas_sheet,145924_horse6 test_ride_roads; 29 waiting)
