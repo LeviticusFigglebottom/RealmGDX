@@ -261,6 +261,14 @@ PlotOdds plot_odds(const World& w, EntityId actor, EntityId faction);
 bool acclaimed(const World& w, EntityId actor, EntityId faction);   // most of the court has sworn: the organiser may sit himself below standing 3
 enum PlotFate : u8 { PFA_GALLOWS = 0, PFA_PRISON = 1, PFA_EXILE = 2 };
 PlotFate plot_fate(const World& w, EntityId actor, EntityId faction, bool leads);
+// The sentence that holds a player among a closed plot's people, and the odds and prices of its ways out (players.cpp).
+struct PlotDoom {
+    u8 kind = 0; EntityId row = 0, realm = 0, by = 0; int slot = 0; Tick since = 0, due = 0;     // kind: PlotSentence; by: the ruler who gave it
+    bool tried_escape = false, tried_plea = false; i32 friends = 0; i64 ransom = 0, pardon = 0;  // cp
+    fx escape = 0, plea = 0;
+};
+PlotDoom plot_doom(const World& w, EntityId person);
+fx friend_heard(const World& w, EntityId person, EntityId who);
 i64 plot_reward(const World& w, EntityId actor, EntityId faction);
 fx plot_leak(const World& w, const Situation& s);              // sys_politics.cpp: found out by the court, a month
 // Winning a person over (persuade, pay `amount` cp, or a claimant asked to stand): the chance they say yes, and the

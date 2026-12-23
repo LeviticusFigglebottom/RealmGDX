@@ -1620,6 +1620,18 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
     d["standing"] = fxd(chr::player_standing(w, (chr::EntityId)actor_id));
     d["realm"] = (int64_t)fid;
     d["release_tick"] = (int64_t)-1;
+    {   // the sentence of a plotter found out, its end and its ways out (players.cpp plot_doom)
+        static const char* kDoom[] = {"", "prison", "gallows", "exile"};
+        const chr::PlotDoom q = chr::plot_doom(w, (chr::EntityId)actor_id);
+        d["sentence"] = String(kDoom[q.kind & 3]);
+        if (q.kind) {
+            d["sentence_since"] = (int64_t)q.since; d["sentence_due"] = (int64_t)q.due;
+            d["sentence_realm"] = (int64_t)q.realm; d["sentence_realm_name"] = S(theme::realm_name(w, q.realm));
+            d["sentence_ruler_name"] = q.by && w.person_exists(q.by) ? S(theme::person_name(w, q.by)) : String();
+            d["ransom_cp"] = (int64_t)q.ransom; d["pardon_cp"] = (int64_t)q.pardon; d["escape"] = fxd(q.escape); d["plea"] = fxd(q.plea);
+            d["tried_escape"] = q.tried_escape; d["tried_plea"] = q.tried_plea; d["friends_asked"] = (int64_t)q.friends;
+        }
+    }
     for (size_t i = w.situations.size(); i-- > 0;) {
         const chr::Situation& s = w.situations[i];
         if (s.kind == chr::SK_PLOT && s.state != chr::SS_OPEN && (s.subjects[1] == (chr::EntityId)actor_id || s.subjects[2] == (chr::EntityId)actor_id)) {
@@ -1696,6 +1708,27 @@ Array Chronicle::plot_people(int64_t actor_id) const {
     };
     if (w.person_exists(lead)) row(w.person(lead));
     w.each_faction_living(fid, [&](const chr::Person& p) { if ((p.flags & chr::PF_ALIVE) && p.plot == f.plot && p.id != lead) row(p); });
+    return out;
+}
+// Who would speak for a sentenced actor, the likeliest to be heard first, at most 8: {person, name, role, heard (0..1)}.
+Array Chronicle::plot_friends(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::PlotDoom q = chr::plot_doom(w, (chr::EntityId)actor_id);
+    if (!q.kind) return out;
+    std::vector<std::pair<chr::fx, chr::EntityId>> v;
+    w.each_faction_living(q.realm, [&](const chr::Person& n) {
+        const chr::fx a = chr::friend_heard(w, (chr::EntityId)actor_id, n.id);
+        if (a > 0) v.push_back({a, n.id});
+    });
+    std::sort(v.begin(), v.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
+    for (size_t i = 0; i < v.size() && i < 8; ++i) {
+        Dictionary d;
+        d["person"] = (int64_t)v[i].second; d["name"] = S(theme::person_name(w, v[i].second)); d["role"] = String(theme::role_name(w.person(v[i].second).role));
+        d["heard"] = fxd(v[i].first);
+        out.push_back(d);
+    }
     return out;
 }
 // Who an act can name, with the odds a player reads before acting: action 3 (back) lists the claimants, 4/5 (win) the
@@ -1899,6 +1932,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("seat_check", "actor_id", "realm_id", "claimant_id"), &Chronicle::seat_check);
     ClassDB::bind_method(D_METHOD("seat_rejections", "since_index"), &Chronicle::seat_rejections);
     ClassDB::bind_method(D_METHOD("plot_people", "actor_id"), &Chronicle::plot_people);      // cloud U plot (appended)
+    ClassDB::bind_method(D_METHOD("plot_friends", "actor_id"), &Chronicle::plot_friends);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

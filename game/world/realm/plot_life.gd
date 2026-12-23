@@ -117,6 +117,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_tick = now
 			look(lv)
 		_sync_bodies(lv)
+		_watch_border(lv)
 	for p: WarMessenger.Person in bodies.duplicate():
 		_walk(lv, p, dt)
 	_draw(lv, dt)
@@ -183,9 +184,7 @@ func look(lv: Node) -> void:
 		t["stage"] = "idle"
 	elif bool(t.member) and int(t.plot) != 0 and not bool(_st.get("in_plot", false)):
 		th.over(s, now)
-	if bool(_st.get("captive", false)) and String(t.stage) != "news" and not _sat and _desk(lv).served(s):
-		_say(lv, W("fate.prison.done"))
-		_st = _desk(lv).state(s)
+	_doom(lv, s, t, before)
 	if int(_st.get("plot", 0)) != 0 and int(_st.plot) == int(t.plot):
 		t["ev"] = int(_ch(lv).call(&"event_count"))
 		t["realm"] = int(_st.get("realm", 0))
@@ -221,6 +220,30 @@ func _someone(lv: Node, s: int, th: PlotThread, now: int) -> void:
 		var t := th.slot(s)
 		t["ev"] = int(_ch(lv).call(&"event_count"))
 		t["realm"] = int(_st.get("realm", 0))
+
+
+## A sentence that runs: out of the cell the Chronicle lets him go too; hanged there, he is told; banished no longer, the price is lifted.
+func _doom(lv: Node, s: int, t: Dictionary, before: Dictionary) -> void:
+	if String(t.stage) == "news":
+		return
+	var lw := ValleyLaw.of(lv.get(&"session"))
+	if not bool(_st.get("alive", true)):
+		if lw.serving(s):
+			lw.release(s, true)
+			_sat = false
+		thread(lv).ended(s, _tick, {"outcome": "gone", "fate": "rope", "member": true, "vars": {}})
+		return
+	var kind := String(_st.get("sentence", ""))
+	if kind == "prison" and not _sat and _desk(lv).served(s):
+		_say(lv, W("fate.prison.done"))
+		_st = _desk(lv).state(s)
+	elif kind in ["prison", "gallows"] and not _sat:  # judged, and never led away
+		_serve(lv, s, kind, {"ruler": String(_st.get("sentence_ruler_name", ""))})
+	elif kind == "" and String(before.get("sentence", "")) == "exile":
+		lw.answer_all(s)
+		_say(lv, W("border.over"))
+	elif kind == "" and _sat and String(before.get("sentence", "")) != "":      # a new ruler has opened the prisons
+		ValleyLawLife.of(lv)._check_release(lv, true)
 
 
 func _blow(lv: Node, s: int, t: Dictionary, now: int) -> void:
@@ -262,7 +285,7 @@ func _plot_over(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -
 					out["outcome"] = "revolt"
 			"Execution":
 				if first == me and me != 0:
-					out["fate"] = "gallows"
+					out["fate"] = "rope"
 				elif first == leader:
 					out["judged"] = "executed"
 			"Exile":
@@ -272,7 +295,7 @@ func _plot_over(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -
 					out["judged"] = "exile"
 			"Verdict":
 				if first == me and me != 0:
-					out["fate"] = "prison"
+					out["fate"] = "gallows" if int(e.get("subkind", 0)) == 2 else "prison"
 			"BountyPosted":
 				if first == me and me != 0:
 					out["price"] = int(e.get("payload0", 0))
@@ -282,7 +305,7 @@ func _plot_over(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -
 			out["paid"] = PlotDesk.reward_cp(before)
 	elif String(out.outcome) == "exposed":
 		out["paid"] = PlotDesk.reward_cp(before)
-	if String(out.fate) != "":
+	if String(out.fate) != "" and String(out.fate) != "rope":
 		out["took"] = _half(lv, s)
 		if int(out.price) > 0:
 			_desk(lv).post_price(s, int(out.price), now)
@@ -420,6 +443,8 @@ static func _choice(id: String, text: String, hint: String, on := true) -> Dicti
 func spec(lv: Node, kind: String) -> Dictionary:
 	var s := _local(lv)
 	var t := thread(lv).slot(s)
+	if kind == "border":
+		_st = _desk(lv).state(s)
 	var by := {"name": _name(lv, int(t.by)), "role": role_words(_role(lv, int(t.by)))}
 	var v := _vars(by)
 	var alone := int(_st.get("members", 0)) < 2
@@ -452,6 +477,8 @@ func spec(lv: Node, kind: String) -> Dictionary:
 				_choice("expose", W("expose"), W("expose.hint", v))]
 		"news", "fate":
 			_news_card(t.news, kind, out)
+		"border":
+			_border_card(lv, s, out)
 	return out
 
 
@@ -494,9 +521,9 @@ func _news_card(n: Dictionary, kind: String, out: Dictionary) -> void:
 		"role": role_words(String(n.get("role", ""))), "judged": W("judged." + String(n.get("judged", "none")), v)}, true)
 	if kind == "fate":
 		var f := String(n.get("fate", ""))
-		out["title"] = W("fate.title")
+		out["title"] = W("fate.title" if f != "rope" else "fate.rope.title")
 		out["subtitle"] = ""
-		out["body"] = W("fate.body", v) + " " + W("fate." + f, v)
+		out["body"] = (W("fate.body", v) + " " if String((n.get("vars", {}) as Dictionary).get("how", "")) != "" else "") + W("fate." + f, v)
 		out["choices"] = [_choice("go", W("fate.%s.go" % f), "")]
 		return
 	out["subtitle"] = W("news.sub", v)
@@ -565,7 +592,7 @@ func _on_dismissed(ref: WeakRef) -> void:
 		answer(lv, _slot, kind, "time" if int(thread(lv).slot(_slot).asked) == 0 else "silent")
 	elif kind == "warn":
 		answer(lv, _slot, kind, "watch")
-	elif kind in ["news", "fate"]:
+	elif kind in ["news", "fate", "border"]:
 		answer(lv, _slot, kind, "go")
 	if lv.has_method(&"sync_modal_input_state"):
 		lv.call(&"sync_modal_input_state", true)
@@ -629,6 +656,16 @@ func answer(lv: Node, s: int, kind: String, id: String) -> void:
 			look(lv)
 		"task:not_now":
 			_say(lv, W("task.no_word", v))
+		"border:go":
+			desk.pay(s, -(_purse_of(lv, s) / 10))
+			_put_out(lv)
+			_say(lv, W("fate.exile.done"))
+		"border:pardon":
+			var bv := _border_vars(_st, now)
+			if bool(desk.way_out(s, "pardon", 0, int(_st.get("pardon_cp", 0))).ok):
+				ValleyLaw.of(lv.get(&"session")).answer_all(s)
+				_st = desk.state(s)
+				_say(lv, W("border.said.pardon", bv))
 		"meet:tonight":
 			th.word_given(s, now)
 			_done_speaking("meet")
@@ -678,17 +715,156 @@ const OUT_OF_TOWN_M := 45.0
 ## road, with the price on the one wanted record; the hanged lives on as nobody.
 func _serve(lv: Node, s: int, fate: String, v: Dictionary) -> void:
 	match fate:
-		"prison":
+		"prison", "gallows":
 			var life := ValleyLawLife.of(lv)
-			ValleyLaw.of(lv.get(&"session")).start_sentence(s, CELL_H, W("fate.prison.reason", v))
+			ValleyLaw.of(lv.get(&"session")).start_sentence(s, CELL_H, W("fate.%s.reason" % fate, v))
 			_sat = true
 			life._place_in_cell(lv)
 			life.open_cell(lv)
 		"exile":
 			_put_out(lv)
 			_say(lv, W("fate.exile.done"))
-		"gallows":
+		"rope":
 			nameless(lv, s)
+
+
+const CELL_PREFIX := "plot_"
+const TAKES_MIN := {"plead": 120, "friend": 360, "escape": 60}
+
+## The guard's card of the lock-up (ValleyLawLife.open_cell) for one who sits there as a plotter: the sentence, and its ways out with the
+## Chronicle's odds and prices.
+static func on_cell_card(lv: Node, s: int, spec: Dictionary) -> void:
+	var desk := _desk(lv)
+	if desk == null or not _ch(lv).has_method(&"plot_friends"):
+		return
+	var st := desk.state(s)
+	var kind := String(st.get("sentence", ""))
+	if kind != "prison" and kind != "gallows":
+		return
+	var left := maxi(0, int(st.sentence_due) - _now(lv))
+	var v := {"ruler": String(st.sentence_ruler_name), "hours": VoiceWords.count(ceili(float(left + PlotThread.DAY - posmod(int(st.sentence_due), PlotThread.DAY)) / 60.0), "hour"),
+		"sum": VoiceWords.money(int(st.ransom_cp))}
+	(spec.facts as Array).push_front({"k": W("cell.sentence"), "v": W("cell." + kind, v)})
+	var rows: Array = spec.choices
+	if kind == "prison":
+		var rich := _purse_of(lv, s) >= int(st.ransom_cp)
+		rows.append(_choice(CELL_PREFIX + "ransom", W("cell.ransom", v), W("cell.ransom.hint") if rich else W("cell.poor"), rich))
+	else:
+		rows.pop_back()                               # "sit out the rest": there is no rest to sit out
+		v["odds"] = pct(float(st.plea))
+		rows.append(_choice(CELL_PREFIX + "plead", W("cell.plead"), W("cell.plead.done" if bool(st.tried_plea) else "cell.plead.hint", v), not bool(st.tried_plea)))
+	var fr: Array = _ch(lv).call(&"plot_friends", desk.person_of(s))
+	if int(st.friends_asked) >= 3 or fr.is_empty():
+		rows.append(_choice(CELL_PREFIX + "friend", W("cell.friend.none"), W("cell.friend.done" if int(st.friends_asked) >= 3 else "cell.friend.none.hint"), false))
+	else:
+		v["name"] = String(fr[0].name)
+		v["odds"] = pct(float(fr[0].heard))
+		rows.append(_choice("%sfriend:%d" % [CELL_PREFIX, int(fr[0].person)], W("cell.friend", v), W("cell.friend.hint", v)))
+	v["odds"] = pct(float(st.escape))
+	v["cost"] = W("cell.escape.cost." + kind)
+	rows.append(_choice(CELL_PREFIX + "escape", W("cell.escape"), W("cell.escape.done" if bool(st.tried_escape) else "cell.escape.hint", v), not bool(st.tried_escape)))
+	if kind == "gallows":
+		rows.append(_choice(CELL_PREFIX + "rope", W("cell.rope"), W("cell.rope.hint")))
+
+
+static func _purse_of(lv: Node, s: int) -> int:
+	var mn := ValleyManor.of(lv.get(&"session"))
+	return mn.purse_of(s) if mn != null else 0
+
+
+## A way out taken from the guard's card.
+func cell_answer(lv: Node, s: int, id: String) -> void:
+	var desk := _desk(lv)
+	var life := ValleyLawLife.of(lv)
+	var lw := ValleyLaw.of(lv.get(&"session"))
+	var act := id.trim_prefix(CELL_PREFIX).get_slice(":", 0)
+	var who := id.get_slice(":", 1).to_int() if id.contains(":") else 0
+	var st := desk.state(s)
+	var v := {"ruler": String(st.get("sentence_ruler_name", "")), "name": _name(lv, who)}
+	if act == "rope":
+		for _i in 49:
+			if not bool(desk.state(s).get("alive", false)) or String(desk.state(s).get("sentence", "")) != "gallows":
+				break
+			ValleyLawLife.pass_minutes(lv, 60)
+		_tick = -1
+		return
+	if TAKES_MIN.has(act):
+		ValleyLawLife.pass_minutes(lv, int(TAKES_MIN[act]))
+	var r := desk.way_out(s, act, who, int(st.ransom_cp) if act == "ransom" else 0)
+	var now: Dictionary = r.after
+	var kind := String(now.get("sentence", ""))
+	_st = now
+	if not bool(r.ok):
+		life.open_cell(lv)
+		return
+	match act:
+		"ransom", "friend":
+			if kind == "":
+				_sat = false
+				life._check_release(lv, true)
+				_say(lv, W("cell.said." + act, v))
+				return
+			_say(lv, W("cell.said.friend_no", v))
+		"plead":
+			desk.pay(s, -_purse_of(lv, s))
+			_say(lv, W("cell.said.plead" if kind == "prison" else "cell.said.plead_no", v))
+			if kind == "prison":
+				lw.release(s, true)
+				_serve(lv, s, "prison", v)
+				return
+		"escape":
+			if kind == "exile":
+				lw.break_out(s, (life.places(lv).cell as Vector3))
+				_sat = false
+				desk.post_price(s, 150 * roundi(float(now.get("standing", 1.0))), _now(lv))      # kBountyPerStanding
+				_put_out(lv)
+				_say(lv, W("cell.said.escape"))
+				return
+			_half(lv, s)
+			lw.caught_at_bars(s, 12 if kind == "prison" else 0, 6)
+			_say(lv, W("cell.said.escape_no"))
+	life.open_cell(lv)
+
+
+# ------------------------------------------------------------------ the border: banished, and seen in the town
+
+const TOWN_M := 75.0
+var _border_told := false
+var _guard := ""
+
+func _watch_border(lv: Node) -> void:
+	if String(_st.get("sentence", "")) != "exile" or bool(lv.get(&"_in_dungeon")):
+		_border_told = false
+		return
+	var a := lv.get(&"player_actor") as Node3D
+	if a == null or Vector2(a.global_position.x, a.global_position.z).length() > TOWN_M:
+		_border_told = false
+		return
+	if not _border_told:
+		_border_told = true
+		_say(lv, W("border.near"))
+	var law := RealmLawLife.of(lv)
+	if card_kind() != "" or law == null or law._busy_but_for_warrant(lv, _local(lv)) or ValleyLaw.of(lv.get(&"session")).disguised(_local(lv)):
+		return
+	var g := law._guard_near(lv)
+	if not g.is_empty():
+		_guard = String(g.name)
+		open(lv, "border")
+
+
+func _border_vars(st: Dictionary, now: int) -> Dictionary:
+	return {"guard": _guard, "ruler": String(st.get("sentence_ruler_name", "")), "realm": String(st.get("sentence_realm_name", "")), "sum": VoiceWords.money(int(st.get("pardon_cp", 0))),
+		"days": VoiceWords.count(maxi(1, ceili(float(int(st.get("sentence_due", 0)) - now) / float(PlotThread.DAY))), "day")}
+
+
+func _border_card(lv: Node, s: int, out: Dictionary) -> void:
+	var v := _border_vars(_st, _now(lv))
+	var rich := _purse_of(lv, s) >= int(_st.get("pardon_cp", 0))
+	out["title"] = W("border.title")
+	out["subtitle"] = W("border.sub", v)
+	out["body"] = W("border.body", v)
+	out["facts"] = [{"k": W("border.ends"), "v": W("border.ends_v", v)}]
+	out["choices"] = [_choice("go", W("border.go"), W("border.go.hint")), _choice("pardon", W("border.pardon", v), W("border.pardon.hint", v) if rich else W("cell.poor"), rich)]
 
 
 func _put_out(lv: Node) -> void:
@@ -713,9 +889,13 @@ func nameless(lv: Node, s: int) -> void:
 	if bool(gs.get(&"ironman")) and not fam.heir_of(s).is_empty():
 		fam.hand_on(s, "death")
 	var ch := _ch(lv)
+	var qd: Object = (lv.get(&"session") as Object).get(&"quest_director")
+	var home := int((lv.get(&"session") as Object).get(&"active_settlement_id"))
 	ch.call(&"player_leave", s, _desk(lv)._chronicle_seq(s))
-	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 2)
-	var row: Dictionary = ((lv.get(&"session") as Object).get(&"quest_director") as Object).call(&"ensure_player_joined", ch, s, int((lv.get(&"session") as Object).get(&"active_settlement_id")), 0)
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)              # a command arrives at the next step, an hour at most
+	var row: Dictionary = qd.call(&"ensure_player_joined", ch, s, home, 0)
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
+	row = qd.call(&"ensure_player_joined", ch, s, home, 0)
 	var seat: Dictionary = (gs.get(&"slots") as PlayerSlots).row(s)
 	if int(row.get("person", 0)) != 0 and not seat.is_empty():
 		seat["person"] = int(row.person)             # the commands he gives are the new life's

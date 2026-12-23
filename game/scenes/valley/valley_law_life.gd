@@ -241,6 +241,7 @@ func open_cell(lv: Node) -> Dictionary:
 			{"id": "wait_out", "text": "Sit out the rest (%s)" % _hours(left), "enabled": left > 0, "hint": "Sleep on the straw until the guard unlocks the gate."},
 		]}
 	PrisonBars.on_cell_card(lv, slot, spec)           # cloud SK magic: a prisoner who knows rot
+	PlotLife.on_cell_card(lv, slot, spec)             # cloud U plot: a plotter's sentence and its ways out
 	return _present(lv, "cell", spec)
 
 
@@ -364,6 +365,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			if bool(lw.give_up(slot).get("ok", false)):
 				_place_in_cell(lv)
 		"cell":
+			if id.begins_with(PlotLife.CELL_PREFIX):
+				PlotLife.of(lv).cell_answer(lv, slot, id)
+				return
 			if id == PrisonBars.CHOICE:
 				var pb := PrisonBars.lay(lv, slot)
 				_say(lv, String(pb.line))

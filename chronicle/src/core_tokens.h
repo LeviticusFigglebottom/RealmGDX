@@ -217,6 +217,12 @@ enum PlotAction : u8 {
     PA_REVOLT = 7, PA_EXPOSE = 8, PA_LEAVE = 9,
     PA_HEAR = 10,         // somebody told the actor of the realm's plot (its own man, or one who warns a ruler): they know its leader from then on
     PA_SERVED = 11,       // a prisoner of a plot has sat a day at least in the walked world's cell; what he owned bought him out
+    // A sentenced plotter's ways out (players.cpp sentence_*): the odds are read before (plot_state), each is drawn on POL_Plot.
+    PA_RANSOM = 12,       // prison: a2 copper pennies, a price by standing: free now
+    PA_FRIEND = 13,       // prison, gallows: a1 = somebody who thinks well of the actor speaks for them to the ruler
+    PA_ESCAPE = 14,       // prison, gallows: once; out, and banished with a price; caught, it costs
+    PA_PLEAD = 15,        // gallows: once, everything he owns; heard, it is prison instead
+    PA_PARDON = 16,       // banishment: a2 copper pennies: back in the realm
     PA_COUNT
 };
 enum PlotReject : u8 {
@@ -225,6 +231,7 @@ enum PlotReject : u8 {
     PR_BAD_TARGET = 12, PR_FUNDS = 13, PR_UNKNOWN_PLOT = 14, PR_NO_LANDS = 15,
     PR_NOT_READY = 16,    // the plot's own leader will not strike yet (leader_dares)
     PR_NOT_HELD = 17,     // served: no prisoner of a plot, or not yet a day
+    PR_TRIED = 18,        // a way out tried already
     PR_COUNT
 };
 // How a plot came to light (EK_PLOT_REVEALED.subkind; 0 = the court found it, as before). APPEND-ONLY.
@@ -238,7 +245,7 @@ enum SeatReject : u8 {
     SEATR_COUNT
 };
 // EK_VERDICT.subkind of a plotter's sentence (players.cpp). APPEND-ONLY.
-enum PlotSentence : u8 { PS_NONE = 0, PS_PRISON = 1 };
+enum PlotSentence : u8 { PS_NONE = 0, PS_PRISON = 1, PS_GALLOWS = 2, PS_EXILE = 3 };   // PS_EXILE is read off the EK_EXILE event
 // Reaction kinds (P1).
 enum ReactionKind : u16 { RK_SUCCESSION = 1, RK_RESPOND_REVOLT = 2 };
 // Journal kinds (§15.3). v0.3: PlayerJoin 6, PlayerLeave 7, RequestCompression 8.

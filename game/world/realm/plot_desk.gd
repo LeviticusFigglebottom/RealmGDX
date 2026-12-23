@@ -23,7 +23,7 @@ extends RefCounted
 
 const OP := &"realm_plot"
 ## PlotAction tokens in Chronicle order (index = PlotAction).
-const ACTIONS: Array[String] = ["none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear", "served"]
+const ACTIONS: Array[String] = ["none", "start", "join", "back", "win_persuade", "win_pay", "strike", "revolt", "expose", "leave", "hear", "served", "ransom", "friend", "escape", "plead", "pardon"]
 ## A gift offered from the purse when none is named (copper pennies).
 const GIFT_CP := 500
 ## How many people each "win" or "back" act lists (the most willing first).
@@ -151,10 +151,11 @@ func options(player_slot: int) -> Array[Dictionary]:
 	var simple := func(action: String, target: int = 0, amount: int = 0) -> String:
 		var chk: Dictionary = ch.call(&"plot_check", pid, ACTIONS.find(action), target, amount)
 		return "" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_action"))
+	var risk := text("plot.risk." + String(st.get("fate", "gallows")))
 	if not in_plot:
-		out.append(_row("start", text("plot.opt.start", names), text("plot.opt.start.hint", names), simple.call("start")))
+		out.append(_row("start", text("plot.opt.start", names), text("plot.opt.start.hint", names) + " " + risk, simple.call("start")))
 		if int(st.get("plot", 0)) != 0:
-			out.append(_row("join", text("plot.opt.join", names), text("plot.opt.join.hint", names), simple.call("join")))
+			out.append(_row("join", text("plot.opt.join", names), text("plot.opt.join.hint", names) + " " + risk, simple.call("join")))
 	for t: Dictionary in _targets(pid, 3, 0, TARGETS_SHOWN):
 		var nm := {"name": String(t.get("name", "")), "role": String(t.get("role", "")), "accept": _pct(float(t.get("accept", 0.0))),
 			"tell": _pct(float(t.get("tell", 0.0)))}
@@ -174,10 +175,10 @@ func options(player_slot: int) -> Array[Dictionary]:
 					{"target": int(t["person"]), "accept": float(t.get("accept", 0.0)), "tell": float(t.get("tell", 0.0))}))
 		var so := names.duplicate()
 		so["odds"] = _pct(float(st.get("strike", 0.0)))
-		out.append(_row("strike", text("plot.opt.strike", so), text("plot.opt.strike.hint", so), simple.call("strike"), {"odds": float(st.get("strike", 0.0))}))
+		out.append(_row("strike", text("plot.opt.strike", so), text("plot.opt.strike.hint", so) + " " + risk, simple.call("strike"), {"odds": float(st.get("strike", 0.0))}))
 		var ro := names.duplicate()
 		ro["odds"] = _pct(float(st.get("revolt", 0.0)))
-		out.append(_row("revolt", text("plot.opt.revolt", ro), text("plot.opt.revolt.hint", ro), simple.call("revolt"), {"odds": float(st.get("revolt", 0.0))}))
+		out.append(_row("revolt", text("plot.opt.revolt", ro), text("plot.opt.revolt.hint", ro) + " " + risk, simple.call("revolt"), {"odds": float(st.get("revolt", 0.0))}))
 		out.append(_row("leave", text("plot.opt.leave", names), text("plot.opt.leave.hint", names), simple.call("leave")))
 	if int(st.get("plot", 0)) != 0:
 		out.append(_row("expose", text("plot.opt.expose", names), text("plot.opt.expose.hint", names), simple.call("expose")))
@@ -305,7 +306,7 @@ static func reward_cp(st: Dictionary) -> int:
 
 
 func pay(player_slot: int, cp: int) -> int:
-	return cp if cp > 0 and _purse_move(player_slot, cp) else 0
+	return cp if cp != 0 and _purse_move(player_slot, cp) else 0
 
 
 ## Somebody told the slot of the realm's plot (PA_HEAR): it may join or expose it from now on. Nothing is said about it.
@@ -326,13 +327,25 @@ func served(player_slot: int) -> bool:
 	return _quiet_act(player_slot, "served") and not bool(state(player_slot).get("captive", false))
 
 
-func _quiet_act(player_slot: int, act: String) -> bool:
+## One of a sentenced plotter's ways out (ransom | friend | escape | plead | pardon), at the Chronicle's odds; `cp` is paid from the purse.
+## {ok, before, after}: state() on either side of it; what came of it is the difference.
+func way_out(player_slot: int, act: String, target := 0, cp := 0) -> Dictionary:
+	var before := state(player_slot)
+	if cp > 0 and not _purse_move(player_slot, -cp):
+		return {"ok": false, "before": before, "after": before}
+	var done := _quiet_act(player_slot, act, target, cp)
+	if not done and cp > 0:
+		_purse_move(player_slot, cp)
+	return {"ok": done, "before": before, "after": state(player_slot)}
+
+
+func _quiet_act(player_slot: int, act: String, target := 0, amount := 0) -> bool:
 	var ch := _chronicle()
 	var pid := person_of(player_slot)
-	if not _bound() or pid == 0 or not bool((ch.call(&"plot_check", pid, ACTIONS.find(act), 0, 0) as Dictionary).get("ok", false)):
+	if not _bound() or pid == 0 or not bool((ch.call(&"plot_check", pid, ACTIONS.find(act), target, amount) as Dictionary).get("ok", false)):
 		return false
 	var want := _chronicle_seq(player_slot)
-	_to_chronicle(player_slot, ACTIONS.find(act), 0, 0)
+	_to_chronicle(player_slot, ACTIONS.find(act), target, amount)
 	var t0 := int(ch.call(&"get_tick"))
 	for step: int in [1, 60]:
 		ch.call(&"run_to_tick", t0 + step)
@@ -410,7 +423,7 @@ func _read_outcome(player_slot: int, pid: int, action: String, target: int, befo
 				res["outcome"] = "left"
 			"Verdict":
 				if _actor(e, 0) == pid:
-					res["fate"] = "prison"
+					res["fate"] = "executed" if sub == 2 else "prison"       # PlotSentence: condemned, or a year
 			"Exile":
 				if _actor(e, 0) == pid:
 					res["fate"] = "exile"

@@ -265,7 +265,9 @@ int main() {
             check(bo && bo->actors[0].id == pid && bo->payload[0] >= 450, "fail.price_on_the_head", bo ? std::to_string(bo->payload[0]) : "");
             check(plot_check(w, pid, f, PA_START, 0, 0) == PR_NOT_SWORN, "fail.exile_has_no_realm_to_plot_in");
         } else {
-            check(!(p.flags & PF_ALIVE) && last_event(w, EK_EXECUTION, ev0), "fail.cruel_ruler_hangs_the_leader");
+            check((p.flags & PF_ALIVE) && plot_doom(w, pid).kind == PS_GALLOWS, "fail.the_condemned_have_a_day");
+            ch.run_until(w.tick + 3 * TICKS_PER_DAY, nullptr);
+            check(!(w.person(pid).flags & PF_ALIVE) && last_event(w, EK_EXECUTION, ev0), "fail.cruel_ruler_hangs_the_leader");
         }
     }
     // ---------------------------------------------------------------- [5] betrayed by the ruler's kin
@@ -319,6 +321,8 @@ int main() {
             const size_t ev0 = w.events.size();
             Command rc{f, 0, OP_REVEAL_PLOT, 0, sid, {0, 0, 0, 0}, 0, 0, 0, 0};   // the court uncovers it
             apply_command(wm, rc, nullptr);
+            check((w.person(pid).flags & PF_ALIVE) && plot_doom(w, pid).kind == PS_GALLOWS, "nobody.condemned");
+            ch.run_until(w.tick + 3 * TICKS_PER_DAY, nullptr);
             check(!(w.person(pid).flags & PF_ALIVE) && last_event(w, EK_EXECUTION, ev0) &&
                   last_event(w, EK_EXECUTION, ev0)->actors[0].id == pid, "nobody.loses_their_head");
             check((w.person(npc).flags & PF_OUTLAW) || !(w.person(npc).flags & PF_ALIVE), "nobody.npc_leader_judged_as_before");
@@ -413,7 +417,8 @@ int main() {
         const Event* su = last_event(w, EK_SUCCESSION, ev0);
         if (variant < 2) check(w.opinion(w.person(npc), pid) >= 400 && w.person(pid).fame >= FXR(3, 10), "word.the_new_crown_owes_him");
         if (variant < 2) check(su && su->subkind == SH_COUP && w.faction(f).leader == npc && su->actors[3].id == npc && (w.person(pid).flags & PF_ALIVE), "word.his_leader_sits_on_the_same_realm's_seat");
-        else check(!su && w.faction(f).leader == old && !(w.person(pid).flags & PF_ALIVE), "hour.lost_and_the_messenger_hangs");
+        if (variant == 2) ch.run_until(w.tick + 3 * TICKS_PER_DAY, nullptr);
+        if (variant == 2) check(!su && w.faction(f).leader == old && !(w.person(pid).flags & PF_ALIVE), "hour.lost_and_the_messenger_hangs");
     }
     // ---------------------------------------------------------------- [10] a lord of lesser standing whom most of the court has sworn to
     {
@@ -462,6 +467,94 @@ int main() {
         plot(ch, q, pid, f, PA_SERVED);
         ch.run_until(w.tick + 60, nullptr);          // it arrives at the next step
         check(!(w.person(pid).flags & PF_CAPTIVE) && last_event(w, EK_PARDON, ev0), "served.free_and_pardoned", std::to_string(last_reject(w)) + " captive " + std::to_string((w.person(pid).flags & PF_CAPTIVE) != 0));
+    }
+    // ---------------------------------------------------------------- [12] the ways out of a sentence: ransom, friends, escape, the plea, a
+    // pardon bought, a new ruler, the day; each once, at the odds that are read before
+    {
+        // A player judged for the plot he joined (stand 1: the rope) or led (2: prison, 3: banished); `hours` moves the draws.
+        auto judged = [&](Chronicle& ch, int stand, int hours, Seq& q, EntityId& f) -> EntityId {
+            if (!make_world(ch)) return 0;
+            ch.run_until(T0 + hours * 60, nullptr);
+            World& wm = ch.world_mut(); const World& w = ch.world();
+            f = realm_of_s1(w);
+            const EntityId lord = pick_lord(wm, f);
+            if (wm.faction(f).plot) { Command lv{wm.situation(wm.faction(f).plot).wanting[0], 0, OP_LEAVE_PLOT, 0, wm.faction(f).plot, {0, 0, 0, 0}, 0, 0, 0, 0}; apply_command(wm, lv, nullptr); }
+            wm.person(w.faction(f).leader).traits[T_KIND] = 0;
+            EntityId pid;
+            if (stand == 1) {
+                Command fc{lord, 0, OP_FORM_PLOT, 0, f, {0, 0, 0, 0}, 0, 0, 0, 0};
+                apply_command(wm, fc, nullptr);
+                pid = join(ch, w.faction(f).capital, 0);
+                plot(ch, q, pid, f, PA_HEAR); ch.run_until(w.tick + 60, nullptr);
+                plot(ch, q, pid, f, PA_JOIN); ch.run_until(w.tick + 60, nullptr);
+            } else {
+                pid = join(ch, w.person(lord).residence, lord);
+                wm.person(pid).fame = stand == 3 ? FX_ONE : 0;
+                plot(ch, q, pid, f, PA_START); ch.run_until(w.tick + 60, nullptr);
+            }
+            Command rc{f, 0, OP_REVEAL_PLOT, 0, w.faction(f).plot, {0, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(wm, rc, nullptr);
+            return pid;
+        };
+        auto act = [&](Chronicle& ch, Seq& q, EntityId pid, u8 a, EntityId t = 0, i64 n = 0) { plot(ch, q, pid, ch.world().person(pid).liege, a, t, n); ch.run_until(ch.world().tick + 60, nullptr); };
+        {   // prison: ransom
+            Chronicle ch(nullptr, 64); Seq q; EntityId f; const EntityId pid = judged(ch, 2, 0, q, f); const World& w = ch.world();
+            const PlotDoom d = plot_doom(w, pid);
+            check(d.kind == PS_PRISON && d.ransom >= 300 && plot_check(w, pid, f, PA_RANSOM, 0, d.ransom - 1) == PR_FUNDS && plot_check(w, pid, f, PA_PLEAD, 0, 0) == PR_NOT_HELD, "out.a_ransom_has_its_price", std::to_string(d.ransom));
+            const fxl t0 = w.faction(f).treasury;
+            act(ch, q, pid, PA_RANSOM, 0, d.ransom);
+            check(!plot_doom(w, pid).kind && !(w.person(pid).flags & PF_CAPTIVE) && w.faction(f).treasury > t0, "out.ransomed");
+        }
+        int won[4] = {}, lost[4] = {}; bool sound = true;       // friend, escape, escape from the rope, the plea
+        for (int h = 0; h < 14; ++h) for (int k = 0; k < 4; ++k) {
+            if (won[k] && lost[k]) continue;
+            Chronicle ch(nullptr, 64); Seq q; EntityId f; const EntityId pid = judged(ch, k < 2 ? 2 : 1, h, q, f); const World& w = ch.world();
+            const PlotDoom d = plot_doom(w, pid);
+            if (k == 0) {
+                EntityId fr = 0; w.each_faction_living(f, [&](const Person& n) { if (!fr && n.office && n.id != pid && n.id != w.faction(f).leader) fr = n.id; });
+                ch.world_mut().set_opinion(ch.world_mut().person(fr), pid, 100);
+                sound = sound && plot_check(w, pid, f, PA_FRIEND, fr, 0) == PR_BAD_TARGET;
+                ch.world_mut().set_opinion(ch.world_mut().person(fr), pid, 500);
+                ch.world_mut().set_opinion(ch.world_mut().person(w.faction(f).leader), fr, 0);
+                sound = sound && friend_heard(w, pid, fr) == fx_add(FXR(40, 100), fx_mul(FXR(30, 100), FXR(500, 1000)));
+                act(ch, q, pid, PA_FRIEND, fr);
+                if (!plot_doom(w, pid).kind) ++won[k]; else { ++lost[k]; sound = sound && plot_doom(w, pid).friends == 1 && w.opinion(w.person(fr), pid) < 400; }
+            } else if (k < 3) {
+                sound = sound && d.escape > 0 && d.escape < FXR(6, 10);
+                act(ch, q, pid, PA_ESCAPE);
+                const PlotDoom e = plot_doom(w, pid);
+                if (e.kind == PS_EXILE) { ++won[k]; sound = sound && (w.person(pid).flags & PF_OUTLAW) && !(w.person(pid).flags & PF_CAPTIVE) && !w.person(pid).liege; }
+                else {
+                    ++lost[k]; sound = sound && e.tried_escape && plot_check(w, pid, f, PA_ESCAPE, 0, 0) == PR_TRIED;
+                    if (k == 2) { ch.run_until(w.tick + TICKS_PER_DAY + 60, nullptr); sound = sound && !(w.person(pid).flags & PF_ALIVE); }
+                }
+            } else {
+                act(ch, q, pid, PA_PLEAD);
+                const PlotDoom e = plot_doom(w, pid);
+                sound = sound && w.person(pid).wealth == 0;
+                if (e.kind == PS_PRISON) ++won[k]; else { ++lost[k]; sound = sound && e.kind == PS_GALLOWS && plot_check(w, pid, f, PA_PLEAD, 0, 0) == PR_TRIED; }
+            }
+        }
+        for (int k = 0; k < 4; ++k) { static const char* n[] = {"out.a_friend_is_heard_or_not", "out.escape_or_caught", "out.from_under_the_rope_or_not", "out.the_plea_heard_or_not"};
+            check(won[k] && lost[k], n[k], std::to_string(won[k]) + " / " + std::to_string(lost[k])); }
+        check(sound, "out.each_way_costs_what_it_says_and_is_tried_once");
+        for (int k = 0; k < 3; ++k) {   // banished: a pardon bought, a new ruler, the year
+            Chronicle ch(nullptr, 64); Seq q; EntityId f; const EntityId pid = judged(ch, 3, 0, q, f); const World& w = ch.world();
+            const PlotDoom d = plot_doom(w, pid);
+            if (k == 0) {
+                check(d.kind == PS_EXILE && d.realm == f && d.pardon > d.ransom && plot_check(w, pid, f, PA_ESCAPE, 0, 0) == PR_NOT_HELD, "border.its_price", std::to_string(d.pardon));
+                act(ch, q, pid, PA_PARDON, 0, d.pardon);
+            } else if (k == 1) {
+                Command sc{f, 0, OP_SUCCEED, 0, f, {0, 0, 0, 0}, 0, 0, 0, 0};
+                apply_command(ch.world_mut(), sc, nullptr);
+                ch.run_until(w.tick + 2 * TICKS_PER_DAY, nullptr);
+            } else {
+                ch.run_until(w.tick + 300 * TICKS_PER_DAY, nullptr);
+                if (w.faction(f).leader == d.by && plot_doom(w, pid).kind != PS_EXILE) check(false, "border.holds_for_the_year");
+                ch.run_until(w.tick + 70 * TICKS_PER_DAY, nullptr);
+            }
+            check(!plot_doom(w, pid).kind && !(w.person(pid).flags & PF_OUTLAW) && w.person(pid).liege == f, k == 0 ? "border.a_pardon_bought" : (k == 1 ? "border.a_new_ruler_forgives" : "border.the_year_is_up"));
+        }
     }
     std::printf(g_fails ? "PLOTS: %d FAILED\n" : "PLOTS: ALL PASS\n", g_fails);
     return g_fails ? 1 : 0;

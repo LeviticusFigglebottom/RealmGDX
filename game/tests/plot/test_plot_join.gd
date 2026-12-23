@@ -270,6 +270,21 @@ func _night(_ruler: int) -> Dictionary:
 	return _plot()
 
 
+func _at_cell() -> bool:
+	return ValleyLawLife._flat(v.player_actor.global_position, ValleyLawLife.of(v).places(v).cell) < 4.0
+
+
+## In the lock-up, by the guard's card, with nobody to help: until the hour has come, and the morning after.
+func _to_the_rope() -> void:
+	_ok("ROPE", "he sits in the lock-up, and the guard's card has what is left to try, with the odds", _at_cell() and String(_plot().sentence) == "gallows" and _card_ids().has("plot_plead") and _card_ids().has("plot_escape")
+		and _card_text().contains("The rope, within"), _card_text())
+	await _click("plot_rope")
+	await _wait(func() -> bool: return _life().card_kind() == "fate", 40.0)
+	_ok("ROPE", "the hour comes, and is told", _card_text().contains("The hour has come") and not bool(_plot().get("alive", true)), _card_text())
+	await _click("go")
+	await _frames(20)
+
+
 func _ending(how: String) -> void:
 	var L := _life()
 	_way_it_went = how
@@ -285,8 +300,10 @@ func _ending(how: String) -> void:
 		await _wait(func() -> bool: return L.card_kind() == "fate", 30.0)
 		var t := _card_text()
 		_ok("END", "the watch comes for him, and the sentence is the Chronicle's", t.contains("The watch comes for you"), t)
+		_ok("END", "it is the gallows, and a day is left him", t.contains("The sentence is the gallows") and t.contains("ways out"))
 		await _click("go")
 		await _frames(10)
+		await _to_the_rope()
 		_ok("END", "and he lives on: the slot has a living person in the Chronicle", bool(_plot().get("alive", false)) and not bool(_plot().get("captive", false)), str(_plot()).left(200))
 	print("     purse %d" % purse)
 	_ok("END", "the town talks of it: the board and the journal's rumours", L.said.any(func(x: Dictionary) -> bool: return x.kind == "town"), str(L.said.slice(-4)))

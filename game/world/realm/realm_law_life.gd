@@ -263,13 +263,19 @@ func _abroad(lv: Node) -> bool:
 
 
 func _busy(lv: Node, slot: int) -> bool:
+	var lw := ValleyLaw.of(lv.get(&"session"))
+	return _busy_but_for_warrant(lv, slot) or (lw != null and lw.refuses_rest(slot))
+
+
+## A card, a fight, a fall or the cell; a warrant is no reason to look away from a banished man (PlotLife).
+func _busy_but_for_warrant(lv: Node, slot: int) -> bool:
 	if card_kind() != "" or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
 		return true
 	var a := lv.get(&"player_actor") as RigActor
 	if a != null and a.is_down():
 		return true
 	var lw := ValleyLaw.of(lv.get(&"session"))
-	if lw != null and (lw.serving(slot) or lw.refuses_rest(slot)):
+	if lw != null and lw.serving(slot):
 		return true
 	var ce: Variant = lv.get(&"combat_encounters")
 	return ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") and bool((ce as Object).call(&"is_player_in_combat", slot))
