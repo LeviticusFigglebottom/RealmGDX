@@ -12,6 +12,7 @@ const BANDAGE_CELL := 5
 const FOOD_CELL := 6
 var arm := "sword"
 var bandages := 4
+var still := false                   # `still=1`: he never gives ground
 var out := {"downs_by": {}, "hurt_by": {}, "used": {"bandages": 0, "food": 0}, "fights": [], "casts": 0, "left": 0, "broken": 0,
 	"given_up": 0, "blows_with_staff": 0, "longest_without_s": 0.0, "stood_back": 0}
 var _cast := -1                      # the swing that is being readied as a spell
@@ -27,6 +28,8 @@ func _run() -> void:
 			arm = s.trim_prefix("arm=")
 		elif s.begins_with("bandages="):
 			bandages = int(s.trim_prefix("bandages="))
+		elif s.begins_with("still="):
+			still = s == "still=1"
 	p = PT.new(self, "careful_" + arm)
 	if not await p.boot_clicks("", 11):
 		quit(1)
@@ -58,6 +61,8 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	out["foes"] = b.occupants.size()
 	out["arm"] = arm
+	out["bandages"] = bandages
+	out["still"] = still
 	for rm: Dictionary in rooms:
 		for _try in 10:
 			if not p.v._in_dungeon:
@@ -209,6 +214,7 @@ func _fight(max_s: float) -> void:
 			back = not coming and (close >= 2 or badly) and String(near.get("state", "")) not in ["recover", "staggered", "reel"] and now - quiet < 6000 and not bold
 			on = bd > reach and not back
 			strike = not coming and bd <= reach + 0.2 and now >= next and (String(near.get("state", "")) in ["recover", "staggered", "reel"] or now - quiet > 3000)
+		back = back and not still
 		if coming != guard and held == 0:
 			guard = coming
 			p.mouse(MOUSE_BUTTON_RIGHT, guard)
