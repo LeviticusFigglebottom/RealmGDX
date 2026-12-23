@@ -1,6 +1,6 @@
-# Result 1223_145435_weapons-slopesMC (part, 1 to come, by GT6)
+# Result 1223_145435_weapons-slopesMC (part, 2 to come, by GT6)
 - branch: claude/prod-slopes-keep @ e8a77e75; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
+- **5 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 **The shipped caches want a bake on this commit: the valley's field, its terrain and the inn** (`tools/ci/shipped_cache_check.sh --write`, then commit). All the reds of test_region_pages and test_shipped_cache are this one thing:
 - test_region_pages, its one red row: Belorgard's field is `voxel_field_7aabfbe3...` here and none of that name is shipped ("shipped -"), so the game builds it on first start. It was known on 5f029402 with another name.
@@ -17,6 +17,7 @@ Changed between the two commits: companion_party.gd, valley_companion_life.gd, c
 | test_region_pages | e8a77e75 | **FAIL** rc=1 | 488 | 3.6 | 0 |
 | test_region_readers | e8a77e75 | pass | 124 | 3.0 | 0 |
 | test_region_callers | e8a77e75 | pass | 129 | 3.1 | 0 |
+| test_region_far | dc2e9abb | pass | 245 | 5.1 | 0 |
 | test_shipped_cache | e8a77e75 | **FAIL** rc=1 | 52 | 2.3 | 0 |
 | test_sellsword_muster_journey | e8a77e75 | pass | 452 | 3.6 | 0 |
 | test_life_companions | e8a77e75 | pass | 281 | 3.5 | 0 |
