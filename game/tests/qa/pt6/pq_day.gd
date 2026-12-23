@@ -211,7 +211,7 @@ func _run() -> void:
 			began[s] = p.tick()
 			say("=== NEW STEP. goal '%s', compass %s, card: %s" % [p.goal(), str(goal_at()), card()])
 		tries[s] = int(tries.get(s, 0)) + 1
-		if int(tries[s]) > (12 if s == "yard" else 6):
+		if int(tries[s]) > (12 if s in ["yard", "errand"] else 6):
 			say("GIVES UP on '%s' after six tries" % s)
 			break
 		var there := await follow()
@@ -228,6 +228,14 @@ func _run() -> void:
 					await wait_key(18.2)
 					say("waited %d minutes for the dusk" % (p.tick() - m0))
 				await flagon(true)
+			"errand":
+				if p.goal().contains("opens") and not p.goal().contains("Read"):
+					say("the goal line tells him to wait; he does (N)")
+					await wait_key(float(p.v.atmosphere_rig.get_hour()) + 0.5)
+				elif p.goal().contains("Nobody keeps"):
+					await p.idle(15.0)
+				else:
+					await use()
 			"yard":
 				await lesson()
 			"road":
@@ -255,7 +263,7 @@ func use() -> void:
 	say("E: panel '%s' %s" % [p.panel(), fire()])
 	for _k in 5:
 		var ids := p.card_ids()
-		var c := PT.choose(ids, ["buy_grain", "lesson", "spar", "teach", "learn", "mare", "bramble", "horse", "earn", "buy_grain", "enter", "accept"], ["sell", "steal", "leave", "close", "attack", "burn"])
+		var c := PT.choose(ids, ["buy_grain", "lesson", "spar", "teach", "learn", "mare", "bramble", "horse", "earn", "buy_grain", "enter"], ["accept", "sell", "steal", "leave", "close", "attack", "burn"])
 		if c == "":
 			break
 		var ok := await p.press_card(c)
