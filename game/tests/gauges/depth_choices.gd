@@ -6,7 +6,7 @@ extends SceneTree
 ## It judges nothing. One JSON line a run goes to `out=`.
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
-##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=2] [fam=2] [days=7] [undo=1]
+##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [days=7] [undo=1]
 ##      [variants=1] [siege=1]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
@@ -18,8 +18,11 @@ const VIEWS: Array = [["realms", &"get_realms"], ["settlements", &"get_settlemen
 	["players", &"players"], ["caravans", &"get_active_caravans"], ["situations", &"get_all_situations"], ["directives", &"get_directives"]]
 const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_council", &"open_crime", &"open_market", &"open_crafting", &"open_travel", &"open_journal"]
 const BATTLE_FRAMES := 5400
+const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "2", "fam": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0"}
+var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "mask": ""}
+var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
+var chrome := {}                  # the tabs every page of the hub carries
 var p: QP
 var v: LivingValley
 var out: FileAccess
@@ -29,6 +32,7 @@ var base_hamlet := 0
 var base_snap := {}
 var t_start := 0
 var restores := 0
+var spent := {"restore": 0, "walk": 0, "snap": 0, "week": 0}     # where the run's time went, in ms
 var restore_checked := 0
 var restore_bad := 0
 
@@ -37,7 +41,20 @@ func _init() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.contains("="):
 			opt[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	mask = RegEx.create_from_string(String(opt.mask) if String(opt.mask) != "" else "$^")
 	_run.call_deferred()
+
+
+## True when the diff holds nothing but masked rows.
+func only_masked(d: Dictionary) -> bool:
+	for k: String in d:
+		if mask.search(k) == null:
+			return false
+	return true
+
+
+static func nav(id: String) -> bool:
+	return NAV.has(id) or id.ends_with("_leave") or id.ends_with(":leave") or id == "page:Close" or id == "page:Leave"
 
 
 func write(row: Dictionary) -> void:
@@ -59,6 +76,12 @@ func save_as(name: String) -> String:
 ## The quick load without raising the same town again (that alone takes half a minute). When the choice took the player to
 ## another town or below ground, the whole quick load runs. The save it gives back is checked against the start's.
 func restore(path: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	await _restore(path)
+	spent.restore += Time.get_ticks_msec() - t0
+
+
+func _restore(path: String) -> void:
 	await p.close_all()
 	if launcher_left():
 		await boot()
@@ -114,7 +137,8 @@ func boot() -> void:
 
 # ------------------------------------------------------------------ the whole world, flat
 
-const SKIP: Array[String] = ["TRVL/valley_state/voxel_summary", "PLYR/map_knowledge/fog"]     # a second copy; a picture of where he has stood
+## Second copies of what is compared elsewhere, and the picture of where he has stood.
+const SKIP: Array[String] = ["TRVL/valley_state/voxel_summary", "PLYR/map_knowledge/fog", "CRIM/valley_people/people/dialogue/skill_book"]
 
 
 static func flat(x: Variant, path: String, o: Dictionary) -> void:
@@ -153,6 +177,7 @@ static func flat(x: Variant, path: String, o: Dictionary) -> void:
 
 
 func snap() -> Dictionary:
+	var t0 := Time.get_ticks_msec()
 	var o := {}
 	var tk: Dictionary = v.session.game_session.take_for_save(OS.get_user_data_dir().path_join("snap.tmp"), {}, false)
 	for c: Dictionary in tk.plan:
@@ -169,6 +194,7 @@ func snap() -> Dictionary:
 	for st: Dictionary in ch.call(&"get_settlements"):
 		if int(st.id) == v.session.active_settlement_id:
 			flat(ch.call(&"get_settlement_prices", int(st.id)), "CHRON/prices", o)
+	spent.snap += Time.get_ticks_msec() - t0
 	return o
 
 
@@ -198,6 +224,7 @@ static func diff(a: Dictionary, b: Dictionary) -> Dictionary:
 
 ## Runs the clock to `days` after the start, whatever hours the choice itself took, as a wait or a night's rest does.
 func run_on(days: int) -> void:
+	var t0 := Time.get_ticks_msec()
 	var target := base_tick + days * 1440
 	for _d in days + 2:
 		var left := target - p.tick()
@@ -207,6 +234,7 @@ func run_on(days: int) -> void:
 		await p.frames(2)
 	await p.close_all()
 	await p.frames(75)                   # the systems that look once a second have looked
+	spent.week += Time.get_ticks_msec() - t0
 
 
 # ------------------------------------------------------------------ what is offered now, and pressing it
@@ -234,7 +262,8 @@ func offers() -> Array:
 		var bs: Array = []
 		page_buttons(v.hud_orchestrator, bs)
 		for b: Button in bs:
-			o.append({"id": "page:" + b.text.strip_edges(), "text": b.text.strip_edges(), "on": not b.disabled})
+			if not chrome.has(b.text.strip_edges()):
+				o.append({"id": "page:" + b.text.strip_edges(), "text": b.text.strip_edges(), "on": not b.disabled})
 	return o
 
 
@@ -286,10 +315,10 @@ func press_offer(id: String) -> bool:
 		for b: Button in bs:
 			if "page:" + b.text.strip_edges() == id and not b.disabled:
 				b.pressed.emit()
-				await p.frames(4)
+				await p.frames(PACE)
 				return true
 		return false
-	await p.frames(6)
+	await p.frames(PACE)
 	await sit_out_battle()
 	return true
 
@@ -333,13 +362,20 @@ func open_point(id: String) -> bool:
 	return true
 
 
-static func sig(o: Array) -> String:
-	var ids := PackedStringArray()
+static func family(id: String) -> String:
+	return id.get_slice(":", 0) if id.contains(":") and not id.begins_with("page:") and not id.begins_with("act:") else id
+
+
+## The acts of a card that this point has not shown before: a card with none is the same moment again (a shop with one
+## loaf fewer), not a new one.
+static func news(o: Array, seen: Dictionary) -> bool:
+	var fresh := false
 	for c: Dictionary in o:
-		if not NAV.has(String(c.id)):
-			ids.append(String(c.id) + ("" if bool(c.on) else "-"))
-	ids.sort()
-	return ",".join(ids)
+		var f := family(String(c.id))
+		if bool(c.on) and not nav(String(c.id)) and not seen.has(f):
+			seen[f] = true
+			fresh = true
+	return fresh
 
 
 ## Choices to try: every enabled one, but of a row of the same act (buy:grain, buy:iron, ...) only the first `fam`.
@@ -348,9 +384,9 @@ func to_try(o: Array) -> Array:
 	var r: Array = []
 	for c: Dictionary in o:
 		var id := String(c.id)
-		if NAV.has(id) or not bool(c.on) or id == "page:Close" or id == "page:Leave":
+		if nav(id) or not bool(c.on):
 			continue
-		var fam := id.get_slice(":", 0) if id.contains(":") and not id.begins_with("page:") and not id.begins_with("act:") else id
+		var fam := family(id)
 		seen[fam] = int(seen.get(fam, 0)) + 1
 		if int(seen[fam]) <= int(opt.fam):
 			r.append(id)
@@ -380,6 +416,7 @@ func explore(id: String) -> void:
 	if not await open_point(id):
 		write({"kind": "point", "point": id, "prompt": prompt_of(id), "reached": false})
 		return
+	await p.frames(PACE)
 	var first := offers()
 	var ctl_now := snap()
 	var row := {"kind": "point", "point": id, "prompt": prompt_of(id), "reached": true, "modal": p.modal_state(), "title": title(), "offers": first}
@@ -390,7 +427,8 @@ func explore(id: String) -> void:
 	write(row)
 	if launcher_left() or first.is_empty():
 		return
-	var seen := {sig(first): true}
+	var seen := {}
+	news(first, seen)
 	var queue: Array = [{"path": [], "offers": first, "title": title()}]
 	while not queue.is_empty():
 		var m: Dictionary = queue.pop_front()
@@ -416,19 +454,17 @@ func explore(id: String) -> void:
 			res["now"] = diff(ctl_now, now)
 			res["title_after"] = title() if not after.is_empty() else ""
 			var deeper := (m.path as Array).filter(func(x: String) -> bool: return x != "E").size() + 1 < int(opt.depth)
-			if deeper and not after.is_empty() and not seen.has(sig(after)):
-				seen[sig(after)] = true
+			if deeper and news(after, seen):
 				queue.append({"path": path, "offers": after, "title": title()})
 			elif deeper and String(opt.undo) != "1":
 				await p.close_all()
 				if not launcher_left() and int(v._hamlet_idx) == base_hamlet and await open_point(id):
 					var again := offers()
-					if not again.is_empty() and not seen.has(sig(again)):
-						seen[sig(again)] = true
+					if news(again, seen):
 						queue.append({"path": path + ["E"], "offers": again, "title": title()})
 			if not launcher_left():
 				await p.close_all()
-				if not (res.now as Dictionary).is_empty():
+				if not only_masked(res.now):
 					await run_on(int(opt.days))
 					res["week"] = diff(ctl_week, snap())
 			write(res)
@@ -449,7 +485,7 @@ func sweep(ids: Array) -> Dictionary:
 		var on: Array = []
 		if await open_point(id) and not launcher_left():
 			for c: Dictionary in offers():
-				if bool(c.on) and not NAV.has(String(c.id)):
+				if bool(c.on) and not nav(String(c.id)):
 					on.append(String(c.id))
 		await p.close_all()
 		o[id] = on
@@ -499,6 +535,23 @@ func variants(ids: Array) -> void:
 			write({"kind": "disrupt", "what": what, "days": days, "ok": true, "besieged": ValleySiege.of(v).is_besieged(), "offers": await sweep(ids)})
 
 
+## The buttons that at least three of the hub's pages share are its tabs, not choices.
+func learn_chrome() -> void:
+	await restore(base_path)
+	var n := {}
+	for a: StringName in PAGES:
+		if await open_point("page:" + String(a)):
+			var once := {}
+			for c: Dictionary in offers():
+				once[String(c.text)] = true
+			for t: String in once:
+				n[t] = int(n.get(t, 0)) + 1
+		await p.close_all()
+	for t: String in n:
+		if int(n[t]) >= 3:
+			chrome[t] = true
+
+
 # ------------------------------------------------------------------ the run
 
 func _run() -> void:
@@ -538,6 +591,7 @@ func _run() -> void:
 		idle.append(snap())
 	write({"kind": "noise", "start": opt.start, "seed": int(opt.seed), "tick": base_tick, "paths": base_snap.size(), "restore": again,
 		"same": diff(idle[0], idle[1]), "idle": diff(idle[0], idle[2]), "booted_ms": Time.get_ticks_msec() - t_start})
+	await learn_chrome()
 	var ids: Array = p.points.keys()
 	if String(opt.siege) != "1":
 		ids.append("key:rest_wait")
@@ -556,7 +610,7 @@ func _run() -> void:
 				continue
 			var t0 := Time.get_ticks_msec()
 			await explore(id)
-			print("DEPTH %s %d ms, %d restores, %.0f MB" % [id, Time.get_ticks_msec() - t0, restores, OS.get_static_memory_usage() / 1048576.0])
-	write({"kind": "end", "restores": restores, "restore_checked": restore_checked, "restore_bad": restore_bad, "ms": Time.get_ticks_msec() - t_start})
+			print("DEPTH %s %d ms, %d restores %s, %.0f MB" % [id, Time.get_ticks_msec() - t0, restores, str(spent), OS.get_static_memory_usage() / 1048576.0])
+	write({"kind": "end", "restores": restores, "restore_checked": restore_checked, "restore_bad": restore_bad, "spent": spent, "ms": Time.get_ticks_msec() - t_start})
 	out.close()
 	quit(0)

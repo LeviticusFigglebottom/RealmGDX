@@ -32,22 +32,23 @@ SCRIPT = "res://tests/gauges/depth_choices.gd"
 LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
 
 # Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
-# to be spoken, the picture of where he has stood.
+# to be spoken, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in.
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
-                  r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm")
+                  r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
+                  r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick")
 # Records: what happened is written down. Alone they are not a change that lasts.
 RECORD = re.compile(r"journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
-                    r"rest_count|store/(events|info)/|people/log|dialogue/memory|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
+                    r"rest_count|skill_book/log|store/(events|info)/|people/log|dialogue/memory|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
 # Owner of a changed row, first match wins.
 OWNERS = [
-    ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/(27|coin)|realm_collectors/slot|ledger/coin"),
+    ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/(wealth|coin)|realm_collectors/slot|ledger/coin"),
     ("crime and law", r"valley_law|crime_page|warrant|bounty|crim_|/court|valley_court|infamy"),
     ("family", r"family|spouse|heir|/pets"),
     ("companions and band", r"war_band|warband|companion|retinue|sellsword|/party/"),
     ("mounts", r"mount|horse|saddle|stable"),
     ("home and land owned", r"property_deeds|valley_homes|homestead|manor|estate|stash"),
     ("standing", r"faction_ledger|standing|rank_verbs|reputation|/fame|renown|valley_council|faction_council"),
-    ("quests and stories", r"^QDIR|quest|valley_board|errand|stories|villains"),
+    ("quests and stories", r"^QDIR|quest|map_pins|valley_board|errand|stories|villains"),
     ("skills", r"skill|/xp/|perk|weapon_skills|lessons|trade_skill"),
     ("body and needs", r"vitals|needs|hardship|disease|hunger|/hp|stamina|swim|wounds|buff|livelihoods"),
     ("shops and prices", r"shops|valley_surfaces|CHRON/prices|town_life|market|price|valley_economy"),
@@ -109,7 +110,7 @@ def play(folder, tag, **opts):
     out = os.path.join(folder, tag + ".jsonl")
     with tempfile.TemporaryDirectory() as home:
         env = dict(os.environ, XDG_DATA_HOME=home)
-        cmd = [godot(), "--headless", "--fixed-fps", "60", "--path", os.path.join(ROOT, "game"), "--script", SCRIPT, "--", "out=" + out]
+        cmd = [godot(), "--headless", "--fixed-fps", "60", "--path", os.path.join(ROOT, "game"), "--script", SCRIPT, "--", "out=" + out, "mask=" + MASK.pattern]
         cmd += [f"{k}={v}" for k, v in opts.items()]
         with open(os.path.join(folder, tag + ".log"), "w") as log:
             subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=4 * 3600)
@@ -155,6 +156,11 @@ def result(diff, drop=()):
     return frozenset((k, json.dumps(v[1])) for k, v in diff.items() if owner(k) not in drop)
 
 
+def beyond(diff, before):
+    """What a choice changed on top of the choices that led to its card: rows that differ from the run that stopped there."""
+    return {k: diff.get(k, [None, "as if never"]) for k in diff.keys() | before.keys() if diff.get(k, [0, None])[1] != before.get(k, [0, None])[1] or (k in diff) != (k in before)}
+
+
 def system(point, at=(), title=""):
     key = " ".join([point, *at, title or ""])
     return next((n for n, p in SYSTEMS if p.search(key)), "other")
@@ -163,7 +169,7 @@ def system(point, at=(), title=""):
 def moments(rows):
     """[{system, point, at, title, choices: [{id, now, week}]}]"""
     r = Reader(rows)
-    out = {}
+    out, whole = {}, {}
     for row in rows:
         if row["kind"] != "choice":
             continue
@@ -172,7 +178,15 @@ def moments(rows):
         if not row.get("pressed") or row.get("left_valley"):
             m["failed"] += 1
             continue
-        m["choices"].append({"id": row["choice"], "min": row.get("min", 0), "now": r.world(row.get("now")), "week": r.world(row.get("week"))})
+        now, week = r.world(row.get("now")), r.world(row.get("week"))
+        way = tuple(row["at"])
+        whole[(row["point"], way + (row["choice"],))] = (now, week)
+        while way and way[-1] == "E":
+            way = way[:-1]
+        if way:
+            before = whole.get((row["point"], way), ({}, {}))
+            now, week = beyond(now, before[0]), beyond(week, before[1])
+        m["choices"].append({"id": row["choice"], "min": row.get("min", 0), "now": now, "week": week})
     for row in rows:                                        # a key that acts at once, without a card, is one choice
         if row["kind"] == "point" and r.world(row.get("press")):
             out[(row["point"], ("E",))] = {"point": row["point"], "at": ["E"], "title": row["prompt"], "system": system(row["point"]), "failed": 0,
