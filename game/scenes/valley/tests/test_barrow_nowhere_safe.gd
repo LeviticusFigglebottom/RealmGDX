@@ -5,12 +5,13 @@ extends SceneTree
 ##   NS1  at every place it strikes him within 20 s
 ##   NS2  a staff aimed at it (as the hand does it: camera and body turned to it) has it on the crosshair, or something
 ##        solid the player sees there; printed, not judged
-## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_barrow_nowhere_safe.gd -- [say=1]
+## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_barrow_nowhere_safe.gd -- [seed=11] [say=1]
 
 const WITHIN_S := 20.0
 var _p := 0
 var _f := 0
 var _say := false
+var _seed := 11                   # the bots' own; the bier lies elsewhere in 42 (seed=)
 var lv: LivingValley
 var a: RigActor
 var b: DungeonBestiary
@@ -18,7 +19,11 @@ var b: DungeonBestiary
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
-	_say = "say=1" in OS.get_cmdline_user_args()
+	for arg: String in OS.get_cmdline_user_args():
+		if arg == "say=1":
+			_say = true
+		elif arg.begins_with("seed="):
+			_seed = arg.trim_prefix("seed=").to_int()
 	_run.call_deferred()
 
 
@@ -37,7 +42,7 @@ func _run() -> void:
 	var base := OS.get_user_data_dir().path_join("test_barrow_nowhere_safe")
 	DirAccess.make_dir_recursive_absolute(base)
 	lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
-	lv.valley_seed = 42
+	lv.valley_seed = _seed
 	lv.autosave_root = base
 	lv.prefs_dir = base
 	lv.enable_autosave = false
