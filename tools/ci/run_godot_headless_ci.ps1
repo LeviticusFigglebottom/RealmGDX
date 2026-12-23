@@ -68,6 +68,8 @@ $godot = Resolve-GodotConsole -Requested $GodotExe
 $godotSuites = @(
     @{ Name = "test_foes_come"; Script = "res://scenes/valley/tests/test_foes_come.gd" },
     @{ Name = "test_bout_and_guard"; Script = "res://scenes/valley/tests/test_bout_and_guard.gd" },
+    @{ Name = "test_aldric_sweep"; Script = "res://scenes/valley/tests/test_aldric_sweep.gd" },
+    @{ Name = "test_pressed_home"; Script = "res://combat/tests/test_pressed_home.gd" },
     @{ Name = "test_yard_lessons_near"; Script = "res://scenes/valley/tests/test_yard_lessons_near.gd" },
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
