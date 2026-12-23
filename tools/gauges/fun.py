@@ -353,11 +353,11 @@ def play(who, preset, seed, days, out, plant="", max_s=5400, fps=20):
 
 
 def self_test(out):
-    """The same short walk three times: clean, with a notice that repeats, with a stretch in which nothing is offered."""
+    """The same twelve minutes three times: clean, with a notice that repeats, with a stretch in which nothing is offered."""
     want = {"": None, "repeat": "the same notice", "empty": "nothing new for"}
     ok = True
     for plant, words in want.items():
-        j = Journey(play("goal", "old_empire", 11, 1, out, plant, max_s=60 if plant == "" else 700))
+        j = Journey(play("goal", "old_empire", 11, 1, out, plant, max_s=700))
         named = [f for f in j.faults() if (words or "") in f]
         if plant == "":
             good = j.began and j.end is not None and not [f for f in j.faults() if want["repeat"] in f or want["empty"] in f]

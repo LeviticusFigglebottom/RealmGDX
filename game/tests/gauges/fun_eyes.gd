@@ -38,6 +38,8 @@ var _pg_goal := ""
 var _hp := -1.0
 var _defeats := -1
 var _inn_panel := false
+var _toast_t := 0.0
+var _toast_was := ""
 
 
 func open_journal(path: String, head: Dictionary) -> void:
@@ -139,6 +141,13 @@ func _foe_on_him() -> bool:
 ## What changed for him since the last look: words on the screen, his purse and pack, his errands, his health, his foes.
 func _look() -> void:
 	observe()
+	# QA's eyes see a notice when the words on the line change, so the same notice twice running is one to them. Here the
+	# line's own clock tells: wound up again under the same words, it was shown again.
+	var tt := float(v.hud.get(&"_status_toast_timer"))
+	if tt > _toast_t + 0.2 and _last_toast_text == _toast_was and _toast_was != "":
+		_toast(_toast_was.get_slice("\n", 0), "again")
+	_toast_t = tt
+	_toast_was = _last_toast_text
 	if v.caption_strip != _strip and v.caption_strip != null:
 		_strip = v.caption_strip
 		v.caption_strip.caption_displayed.connect(func(r: Dictionary) -> void:
