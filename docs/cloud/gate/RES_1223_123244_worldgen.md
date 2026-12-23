@@ -1,9 +1,10 @@
-# Result 1223_123244_worldgen (part, 3 to come, 12:54 UTC, by GT3)
+# Result 1223_123244_worldgen (part, 3 to come, 12:55 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 83245ec2c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Beside the suites asked for: test_region_sites and the huge worlds, left over from 1223_111111 and 1223_113049, which this commit contains.
 
 **test_region_lands, medium, 40 seeds: 3 red rows (5 on cc6e5360):** the counts of lands pass now, though the least found is what it was (frozen 3, hot 4): the test now asks only worlds "where there is ground for more"; and the temperate meadow is no longer in every world. Left: the smallest whole piece, 0.07 km2 (badlands, hot, seed 12); crystal_barrens with 0.25 of its country (temperate, seed 5; 0.22 allowed); tundra with 0.56 of its country (frozen, seed 22; 0.5 allowed).
+**test_region_lands, tiny, small and large, 12 seeds: 3 red rows:** a fen in 4 of 26 temperate worlds with a wet side; crystal_barrens with 0.23 of its country (large temperate, seed 12; 0.22 allowed); savanna with 0.66 of its country (tiny hot, seed 11; 0.5 allowed).
 
 0 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
