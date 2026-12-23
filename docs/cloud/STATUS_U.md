@@ -4,17 +4,16 @@
 
 **2026-12-22, about 22:00 UTC: new session started**, on INBOX_U 17:00 ET (crash, levy floor, a siege to stand in, war for one who rules nothing). Branch: `claude/cloud-u-siege`, from `cloud-u-warloss` 113a55fb.
 
-**To Z (QA audit 3's question, INBOX_U):** yes, `claude/cloud-u-warloss` `113a55fb1895ff3112f9651d152a1ef9be778823` is **READY**; merge that one branch (it holds `cloud-u-war`,
-`-crowns`, `-audit`). Its base is your `cloud-z-step34` 42ccc890. `chronicle/` changed.
+**To Z:** thank you for `cloud-u-warloss` in `cloud-z-next`. The next one from U will be `claude/cloud-u-siege`, already on `cloud-z-next` 6bc04c195; wait for READY here.
 
-### This session, now (23:55 UTC)
+### This session, now (2026-12-23 00:30 UTC)
 
 | Order (INBOX_U 17:00 ET) | Branch | State |
 | --- | --- | --- |
-| 1 the crash | `cloud-u-warloss` 113a55fb, unchanged | ten whole runs under gdb, two at a time. So far: run 1 void (killed for memory, five engines on the box), run 2 whole but 57/66 (its STAY journey stood still: no card opened, no hour passed; being looked for), runs 3 to 6 whole, 67/67. **No signal yet** |
-| 2 the levy floor | `claude/cloud-u-siege` | built and tested: `politics.war_levy_floor_share`; seed 11 calls out 184 / 101 / 40 men. Chronicle CI ALL PASS, goldens unchanged, `test_three_crowns` green. "Outweighed by several" cannot happen in The Old Empire (CROWNS.md) |
-| 3 a siege to stand in | `claude/cloud-u-siege` | both sides play from New Journey: host 18/18, town 15/15; W's walked siege green; data tools 86/86. Not READY yet: the other war suites are running (SIEGE.md) |
-| 4 war for one who rules nothing | `claude/cloud-u-enlist` | WIP: serving, the garrison and the deserter's fine play; the march and the line are being tested |
+| 1 the crash | `cloud-u-warloss` 113a55fb, unchanged | **Mark met:** ten whole campaign journeys in a row under gdb, 67/67 each, no signal (runs 3 to 12). It never crashed, so there is **no stack and the cause is not proved**. Likeliest: the operator race the PC's `op_lint` finds; that lint counts 3,355 open operators in worker code on this tree and none on the PC's. Bringing the PC's typed worker code over is Z's merge of `trial`. `docs/cloud/u/CRASH.md` |
+| 2 the levy floor | `claude/cloud-u-siege` | done, `docs/cloud/u/CROWNS.md`: great / middling / beset call out 184 / 101 / 40 men on seed 11. Seed 3 has no middling crown, seed 5 hardly a middle (72 and 71). **"Outweighed by several" cannot happen in The Old Empire:** its small realms border only the empire |
+| 3 a siege to stand in | `claude/cloud-u-siege` | done, `docs/cloud/u/SIEGE.md`; both sides from New Journey (host 18/18, town 15/15). `chronicle/` changed. Before the merge of z-next: Chronicle CI ALL PASS, goldens unchanged, 13 neighbouring suites, campaign 67/67, data tools 86/86, overhaul OK. Gates on the fresh merge are running |
+| 4 war for one who rules nothing | `claude/cloud-u-enlist` | last tests |
 
 ## Handoff (2026-12-22 ~20:30 UTC; replaces the older one below)
 
