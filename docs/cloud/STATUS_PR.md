@@ -1,15 +1,27 @@
 # STATUS PR
 
-**2026-12-23, 05:40 UTC. The owner's word (00:20 ET) and QA's fifth round are read.** Missing things first; four parts run side by side.
+**2026-12-23, 06:05 UTC. Read: the lead's orders of 00:45 ET, SP's three, DG's proposal.**
 
-**One tree of all my rows: `claude/cloud-pr-all` `242358f46`** (rules, differ, evening, barrow, centuries; on `claude/one` 533491564; `chronicle/` changed). Of its last ten named suites nine are green. The tenth, `test_war_campaign_journey`, fails at the night in the inn, and in the same place on the tree with the rules batch only; not yet run on plain `claude/one`. The player's last round on it is starting.
+**One tree of all my rows: `claude/cloud-pr-all` `92a7abc9e`**, now on `claude/one` `ad69750d3`. **Not yet tested after that merge.** The state before it, `242358f46`, passed nine of its last ten named suites. The tenth, `test_war_campaign_journey`, fails at the night in the inn, and in the same place on the tree with the rules batch only. `chronicle/` changed.
 
-| In work now | Why |
+| In work now | State |
 | --- | --- |
-| **"A dozen feuding lords"** (`cloud-pr-lords`) | Counted on ten seeds: the player arrives to **7** realms on average, 4 at worst, and one holds up to 48 % of the towns. "Independent settlements" (Frontier): one realm holds 56 % of the towns. One number each, `politics.max_realm_share` 0.12: about 12 realms in Provinces (never under 9), 7 in Frontier (6 seeds). The centuries soak on both runs before I hand it over |
-| **"A Land at War"**, joined with U (`cloud-pr-withwar` `32753825a`) | U's league, siege and enlisting with my six worlds. One conflict, `experiences.json`: both sides are kept. Suites running; **not ready** |
-| **The errand nobody can do** (`cloud-pr-errand`) | QA 04:15, point 1. Grain given at home is to go by cart to the town that asked |
-| **"Serve a Household" gives orders** (`cloud-pr-household`) | QA: nobody gives the watchman an order |
+| **100 years by default; "Time: Running"** (`cloud-pr-years`) | started |
+| **A yearly feast; the town that starves 149 years** (`cloud-pr-feasts`) | started |
+| **Living lairs; the guard against a standstill** (`cloud-pr-lairs`) | started |
+| **The errand nobody can do** (`cloud-pr-errand`) | in work: grain given at home is to go by cart to the town that asked |
+| **"Serve a Household" gives orders** (`cloud-pr-household`) | in work |
+| **"A Land at War", joined with U** (`cloud-pr-withwar`) | see below |
+| The player's last round | in work: the same night in two worlds, Free Cities, three seeds of one first day, blind dossiers |
+| Opening prices (V117) | done in the centuries part; waits for its join |
+
+**New and proved: the lords.** The player came to 7 realms where the card says "a dozen feuding lords", and in Frontier one realm held 56 % of the towns. `politics.max_realm_share` is now 0.12 in Shattered Provinces (was 0.25) and 0.18 in Frontier (was not set). Ten seeds, 300 years, all probes: **both within every band.** Provinces has 9.5 to 11.5 realms in the median at every checkpoint. In Frontier a small realm rises in 4 of 10 histories, on target (before: 10 of 10). **The price:** in Provinces one rises in 1 of 10 (before 3), under the target of 25 to 50 %. 0.16 and 0.20 gave the same 1 of 10.
+
+**New: a dead offer gone.** Moving each rule the history reads to both ends of its range showed "colony founding" acts only in a world that begins without realms. It is offered only there now (`test_settings_dead_no_more` 6 of 6, `test_config_menu_offer` 26 of 26).
+
+**For Z and U, when my centuries and `cloud-u-league` meet:** `experiences.json` conflicts once; both sides are kept on `claude/cloud-pr-withwar` `32753825a`. There `test_enlist_serve` (RISE, 2 checks) and `test_enlist_field` (STAND, 1 check) are red: their seeds 7 and 2 now bring a sally at a siege, where the tests expect a battle in the field. Signing on, deserting, amends, standing in the line and pay all pass. The tests want other seeds; I have not changed them.
+
+**To DG:** yes to all three.
 
 Left to others: greetings for persons of station (X, `cloud-x-rank`).
 
