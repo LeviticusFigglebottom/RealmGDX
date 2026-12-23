@@ -7,7 +7,7 @@ extends SceneTree
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
 ##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
-##      [variants=1] [siege=1]
+##      [variants=1] [host=1] [siege=1]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
 
@@ -20,7 +20,7 @@ const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_
 const BATTLE_FRAMES := 5400
 const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "mask": ""}
+var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "host": "0", "mask": ""}
 var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
 var chrome := {}                  # the tabs every page of the hub carries
 var p: QP
@@ -366,16 +366,27 @@ static func family(id: String) -> String:
 	return id.get_slice(":", 0) if id.contains(":") and not id.begins_with("page:") and not id.begins_with("act:") else id
 
 
-## The acts of a card that this point has not shown before: a card with none is the same moment again (a shop with one
-## loaf fewer), not a new one.
-static func news(o: Array, seen: Dictionary) -> bool:
-	var fresh := false
+## The acts of a card that this point has not shown before; none: the same moment again (a shop with one loaf fewer).
+static func news(o: Array, seen: Dictionary) -> Array:
+	var fresh: Array = []
 	for c: Dictionary in o:
 		var f := family(String(c.id))
 		if bool(c.on) and not nav(String(c.id)) and not seen.has(f):
-			seen[f] = true
-			fresh = true
+			fresh.append(c)
+	for c: Dictionary in fresh:
+		seen[family(String(c.id))] = true
 	return fresh
+
+
+## A card met further on, ready to walk. Most of its acts known: it is the first card with something added, and only
+## what is new is tried there, as part of that card's moment. Else it is a moment of its own.
+func further(m: Dictionary, path: Array, o: Array, seen: Dictionary) -> Dictionary:
+	var fresh := news(o, seen)
+	if fresh.is_empty():
+		return {}
+	var on := o.filter(func(c: Dictionary) -> bool: return bool(c.on) and not nav(String(c.id))).size()
+	var same := fresh.size() * 2 <= on
+	return {"path": path, "offers": fresh if same else o, "title": title(), "moment": m.moment if same else path}
 
 
 ## Choices to try: every enabled one, but of a row of the same act (buy:grain, buy:iron, ...) only the first `fam`.
@@ -429,14 +440,14 @@ func explore(id: String) -> void:
 		return
 	var seen := {}
 	news(first, seen)
-	var queue: Array = [{"path": [], "offers": first, "title": title()}]
+	var queue: Array = [{"path": [], "offers": first, "title": title(), "moment": []}]
 	while not queue.is_empty():
 		var m: Dictionary = queue.pop_front()
 		for c: String in to_try(m.offers):
 			var path: Array = (m.path as Array) + [c]
 			await restore(base_path)
 			var ok := await walk(id, path)
-			var res := {"kind": "choice", "point": id, "at": m.path, "title": m.title, "choice": c, "pressed": ok}
+			var res := {"kind": "choice", "point": id, "at": m.path, "moment": m.moment, "title": m.title, "choice": c, "pressed": ok}
 			if not ok:
 				write(res)
 				continue
@@ -454,14 +465,15 @@ func explore(id: String) -> void:
 			res["now"] = diff(ctl_now, now)
 			res["title_after"] = title() if not after.is_empty() else ""
 			var deeper := (m.path as Array).filter(func(x: String) -> bool: return x != "E").size() + 1 < int(opt.depth)
-			if deeper and news(after, seen):
-				queue.append({"path": path, "offers": after, "title": title()})
+			var on_card := further(m, path, after, seen) if deeper else {}
+			if not on_card.is_empty():
+				queue.append(on_card)
 			elif deeper and String(opt.undo) != "1":
 				await p.close_all()
 				if not launcher_left() and int(v._hamlet_idx) == base_hamlet and await open_point(id):
-					var again := offers()
-					if news(again, seen):
-						queue.append({"path": path + ["E"], "offers": again, "title": title()})
+					var back := further(m, path + ["E"], offers(), seen)
+					if not back.is_empty():
+						queue.append(back)
 			if not launcher_left():
 				await p.close_all()
 				if not only_masked(res.now):
@@ -517,6 +529,21 @@ func disrupt(what: String) -> bool:
 			ValleyLawLife.pass_minutes(v, 120)
 	await p.frames(30)
 	return true
+
+
+## Lives on, day by day, until another realm's host is in the field (a siege needs one). Returns the days, -1 for none.
+func wait_for_host() -> int:
+	for d in 400:
+		var home := 0
+		for st: Dictionary in v.session.chronicle.call(&"get_settlements"):
+			if int(st.id) == v.session.active_settlement_id:
+				home = int(st.get("owner", 0))
+		for party: Dictionary in v.session.chronicle.call(&"get_parties"):
+			if String(party.get("kind", "")) == "army" and int(party.get("owner", 0)) != home:
+				return d
+		ValleyLawLife.pass_minutes(v, 1440)
+		await p.frames(1)
+	return -1
 
 
 func variants(ids: Array) -> void:
@@ -581,6 +608,8 @@ func _run() -> void:
 	v.session.purse.reconcile(0)
 	await p.survey()
 	await p.frames(30)
+	if String(opt.host) == "1" or String(opt.siege) == "1":
+		write({"kind": "note", "text": "days lived until a host was in the field: %d" % await wait_for_host()})
 	if String(opt.siege) == "1":
 		if not await disrupt("siege"):
 			write({"kind": "note", "text": "no host in the field could lay the siege"})

@@ -32,16 +32,18 @@ SCRIPT = "res://tests/gauges/depth_choices.gd"
 LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
 
 # Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
-# to be spoken, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in.
+# to be spoken, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
+# the stamp of when a thing was last looked at, the people's copy of the purse.
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
                   r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
-                  r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$")
+                  r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
+                  r"((^|/|_)tick(_i64)?|/day|_day|_days?_left|/date|/ms)$|persons/\d+/wealth")
 # Records: what happened is written down. Alone they are not a change that lasts.
 RECORD = re.compile(r"journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
-                    r"met_by|_by_encounter|investigation_notes|rest_count|skill_book/log|store/(events|info)/|people/log|dialogue/memory|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
+                    r"met_by|_by_encounter|investigation_notes|rest_count|skill_book/log|store/(events|info)/|people/log|dialogue/memor|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
 # Owner of a changed row, first match wins.
 OWNERS = [
-    ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/(wealth|coin)|realm_collectors/slot|ledger/coin"),
+    ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/coin|realm_collectors/slot|ledger/coin"),
     ("crime and law", r"valley_law|crime_page|warrant|bounty|crim_|/court|valley_court|infamy"),
     ("family", r"family|spouse|heir|/pets"),
     ("companions and band", r"war_band|warband|companion|retinue|sellsword|/party/"),
@@ -173,8 +175,9 @@ def moments(rows):
     for row in rows:
         if row["kind"] != "choice":
             continue
-        key = (row["point"], tuple(row["at"]))
-        m = out.setdefault(key, {"point": row["point"], "at": row["at"], "title": row["title"], "system": system(row["point"], row["at"]), "choices": [], "failed": 0})
+        at = row.get("moment", row["at"])
+        key = (row["point"], tuple(at))
+        m = out.setdefault(key, {"point": row["point"], "at": at, "title": row["title"], "system": system(row["point"], at), "choices": [], "failed": 0})
         if not row.get("pressed") or row.get("left_valley"):
             m["failed"] += 1
             continue
@@ -196,8 +199,9 @@ def moments(rows):
 
 def judge(m):
     """How many different results the moment's choices have: at once, after a week, and after a week beyond purse, pack, shop and practice."""
-    now = {result(c["now"]) for c in m["choices"]} - {frozenset()}
-    week = {result(c["week"]) for c in m["choices"]} - {frozenset()}
+    small = () if m["system"] == "skills" else ("skills",)          # practice alone is no result, but of a lesson
+    now = {result(c["now"], small) for c in m["choices"]} - {frozenset()}
+    week = {result(c["week"], small) for c in m["choices"]} - {frozenset()}
     deep = {result(c["week"], SMALL) for c in m["choices"]} - {frozenset()}
     return {"now": len(now), "week": len(week), "deep": len(deep)}
 
@@ -313,7 +317,7 @@ def self_test(folder):
         want = real > 0 if not undo else real == 0 and any(m["choices"] for m in ms)
         ok &= want
         print(f"{'ok  ' if want else 'FAIL'} {tag}: {real} of {len(ms)} moments change something" + (" (every choice was undone after it was taken)" if undo else ""))
-    same = {"point": "x", "at": [], "choices": [{"id": a, "now": {"LDGR/a": [0, 1]}, "week": {"LDGR/a": [0, 1]}} for a in "ab"]}
+    same = {"point": "x", "at": [], "system": "x", "choices": [{"id": a, "now": {"LDGR/a": [0, 1]}, "week": {"LDGR/a": [0, 1]}} for a in "ab"]}
     ok &= judge(same)["now"] == 1
     print(f"{'ok  ' if judge(same)['now'] == 1 else 'FAIL'} two choices with one result count as one")
     gone = "game/scenes/valley/valley_court.gd::func judge"
@@ -351,8 +355,8 @@ def main():
             runs["traveller"] = play(folder, "traveller", seed=a.seed, only=a.only)
             if not a.only:
                 runs["lord"] = play(folder, "lord", seed=a.seed, start="rule", only=LORD)
-                runs["siege"] = play(folder, "siege", seed=a.seed, siege=1)
-                runs["variants"] = play(folder, "variants", seed=a.seed, variants=1)
+                runs["siege"] = play(folder, "siege", seed=a.seed, start="war", siege=1)
+                runs["variants"] = play(folder, "variants", seed=a.seed, start="war", host=1, variants=1)
         commit = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         text, _ = tables(runs, commit, "")
         bad = faults(runs)
