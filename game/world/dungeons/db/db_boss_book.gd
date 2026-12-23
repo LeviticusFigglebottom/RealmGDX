@@ -217,7 +217,9 @@ static func body_band(health: float, damage: float, site_tier: int, R: Dictionar
 ## boss_h_min: the clear height) and the walk flood `reach` (volume-local stand cells): the room box is at least
 ## boss_clear_m across and the disc of half that round its middle is mostly walkable. An unfair room keeps the fight
 ## but drops the room actions that need floor (arena.drop_when_tight): {ok, across_m, h_m, share, drop}.
-static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dictionary = {}) -> Dictionary:
+## `stands_m`: how high he stands at his tallest (of_body "needs"; 0: nobody has said). A hall under it is low too: a place
+## entered before its hall was raised keeps the old one, and the fight goes on there without what would need the height.
+static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dictionary = {}, stands_m := 0.0) -> Dictionary:
 	var A: Dictionary = (R if not R.is_empty() else rules()).get("arena", {})
 	var room: Dictionary = (built.get("rooms", {}) as Dictionary).get(room_id, {})
 	if room.is_empty():
@@ -244,9 +246,10 @@ static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dict
 					have += 1
 					break
 	var share := float(have) / float(maxi(1, total))
-	var ok := across >= need * 0.999 and h >= float(A.get("boss_h_min_m", 4.0)) * 0.999 and share >= float(A.get("reach_share_min", 0.45))
+	var high := maxf(float(A.get("boss_h_min_m", 4.0)), stands_m)
+	var ok := across >= need * 0.999 and h >= high * 0.999 and share >= float(A.get("reach_share_min", 0.45))
 	return {ok = ok, across_m = across, h_m = h, share = snappedf(share, 0.01), drop = [] if ok else A.get("drop_when_tight", []),
-		why = "" if ok else ("narrow" if across < need * 0.999 else ("low" if h < float(A.get("boss_h_min_m", 4.0)) * 0.999 else "cluttered"))}
+		why = "" if ok else ("narrow" if across < need * 0.999 else ("low" if h < high * 0.999 else "cluttered"))}
 
 
 ## What a creature's own file says of its body in a fight, metres at size 1: "reach" {plain, heavy, sweep}, how far each of

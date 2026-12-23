@@ -81,7 +81,8 @@ What a creature's own file says of its body rules the fight, by two words that c
   and winds nothing up. Blows hurt him as they always do, but he does not reel: it is a breath for both. A body without that
   clip is staggered 1.4 s as before. `rec.face` is the phase either way.
 - **Halls.** No boss's hall is laid out under 4.0 m high (`DungeonSpace.BOSS_H`; `test_db_kinds` K6 over 25 kinds, six tiers
-  and the hand-made ones).
+  and the hand-made ones). A place entered before that keeps its old hall: it reads "low" (so does one lower than the
+  `needs.high` of the body that stands in it), `collapse` and `fire` are dropped there, and the fight goes on.
 
 Proof: `test_db_boss_bodies` (the two words put in by the test).
 

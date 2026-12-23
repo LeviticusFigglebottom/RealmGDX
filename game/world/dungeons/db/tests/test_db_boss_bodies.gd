@@ -8,6 +8,7 @@ extends SceneTree
 ##        goes and winds nothing up; a body without is staggered as before
 ##   BB4  the phase is in the save: loaded, he has the face of it and the health that phase begins at, never less than he
 ##        had; who left the fight finds him whole; a save without the field is as it was, byte for byte
+##   BB5  a hall too low, for the rule or for him, reads "low" and only drops what needs the height: he fights on in it
 ##   planted: BF1 one reach for every blow is caught by BB2's measure; BF2 a boss who turns his face and strikes meanwhile;
 ##        BF3 a load that gives him less health than he was left with
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_bodies.gd
@@ -22,10 +23,11 @@ var _failed := 0
 
 
 class Look extends RefCounted:
+	var high := 3.0
 	func reach(_creature: String) -> Dictionary:
 		return DRAWN
 	func needs(_creature: String) -> Dictionary:
-		return {"high": 3.0, "half": 1.5}
+		return {"high": high, "half": 1.5}
 
 
 class Faces extends RefCounted:
@@ -181,6 +183,29 @@ func _run() -> void:
 		hurt = hurt or bot.hero.hp < bot.hero.max_hp
 	_ok("BB2", near <= float(DRAWN.plain) * k1 + DbBossLive.SEEN_MORE_M and hurt, "he comes to %.2f m of him and his blow lands" % near)
 	DbBossBook.look = null
+	# BB5: the hall of a place entered before the halls were raised: 3.6 m, and one high enough for a man but not for him
+	var was_prep := prep
+	var low := {}
+	for hall: Array in [["low", 58, 3.0], ["his", 72, 4.9], ["high", 80, 4.9]]:
+		prep = was_prep.duplicate()
+		prep["built"] = (was_prep.built as Dictionary).duplicate()
+		var rooms: Dictionary = (prep.built.rooms as Dictionary).duplicate()
+		var rid: Variant = String(bl.card.room) if rooms.has(String(bl.card.room)) else StringName(String(bl.card.room))
+		var rm: Dictionary = (rooms[rid] as Dictionary).duplicate()
+		rm["hi"] = Vector3i((rm.hi as Vector3i).x, int(rm.floor_y) + int(hall[1]), (rm.hi as Vector3i).z)
+		rooms[rid] = rm
+		prep.built["rooms"] = rooms
+		var tall := Look.new()
+		tall.high = float(hall[2])
+		DbBossBook.look = tall
+		_stand()
+		var chk := bl.arena_check
+		var got5 := _new_phase(6.0)
+		low[hall[0]] = {why = chk.why, drop = chk.drop, phase = bl.fight.phase, wound_up = got5.wound_up}
+	prep = was_prep
+	DbBossBook.look = null
+	_ok("BB5", low.low.why == "low" and low.his.why == "low" and low.high.why == "" and not (low.low.drop as Array).is_empty() and (low.high.drop as Array).is_empty(), "a hall of 3.6 m is low, one of 4.5 m is low for a body of 4.9, one of 5.0 is not: %s" % str(low))
+	_ok("BB5", int(low.low.phase) == 1 and int(low.low.wound_up) > 0 and int(low.his.phase) == 1 and int(low.his.wound_up) > 0, "and in a low hall the fight goes on into its phases")
 	# BB3
 	_stand()
 	var plain := _new_phase(1.0)

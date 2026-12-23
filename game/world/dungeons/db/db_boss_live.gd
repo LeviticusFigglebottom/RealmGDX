@@ -113,12 +113,20 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 	n._field_alone(bestiary)
 	if n.level == int(c.level) and bestiary != null and not settled:
 		n.best = bestiary
-		n.arena_check = DbBossBook.arena(n.built, String(c.room), prep.get("reach", {}))
+		n.arena_check = DbBossBook.arena(n.built, String(c.room), prep.get("reach", {}), {}, _stands_m(bestiary, String(c.pack_key)))
 		n.fight = DbBossFight.new(c.def, {}, n.arena_check.get("drop", []))
 		n.fight.feints = int(n.plan.get("tier", 1)) >= int((DbBossBook.rules().get("feint", {}) as Dictionary).get("tier_min", 2))
 		n._take_body()
 		n._resume(save.boss_phase(n.site_id) if save != null else 0)
 	return n
+
+
+## How high the boss of pack `key` stands at his tallest, metres; 0 when his body's file does not say.
+static func _stands_m(b: DungeonBestiary, key: String) -> float:
+	var rec := b.find("site_%s#0" % key)
+	if rec.is_empty():
+		return 0.0
+	return float(DbBossBook.of_body("needs", String(rec.get("figure", rec.species))).get("high", 0.0)) * float(rec.get("size_k", 1.0))
 
 
 # ------------------------------------------------------------------ the phase in the save
