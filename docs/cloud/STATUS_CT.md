@@ -59,8 +59,13 @@ On `fdc260fe3`: data CI 95/95, joins A, city walk 8/8, region defeat wake 5/5 gr
 **Item 3:** a journey through two live crises is being written on `cloud-ct-walked-crisis`.
 **Not yet run on this branch with the new kinds:** city walk, towns journey, joins, three days, data CI, overhaul CI; shipped caches need a rebake.
 
-### Second session, 05:20 UTC: work in the houses takes its time (QA AUDIT_4): `claude/cloud-ct-worktime` READY but for the core profile
-**`409b0077537e339f987e6dfdf7fbfd2d6c1cf5b2`** = `cloud-ct-walked` 4d53a068 + this. One branch to merge; `cloud-ct-doors` is inside. **The core profile runs on this sha now (some hours); READY without reserve when it is through.**
+### Second session, 06:30 UTC: `claude/cloud-ct-worktime` READY (QA AUDIT_4; ledger rows V46 and A95)
+**READY: `339fae988de76b2f2cb5764f6ae7ad82309aebd7`** = `cloud-ct-walked` 4d53a068 + this; `cloud-ct-doors` is inside. **For Z:** it merges into `cloud-z-next2` ed695108c with no conflict but the shipped caches (bake them again). `chronicle/` untouched by it.
+**Run on that merge (next2 ed695108c + this):** work time, town life journey, city walk, joins B, town model, key as told, Marta's room, audit 2, pad pages, pad first hour, life law, panel models (with two more words it wanted, `no_partner` and `not_feared`): all green, 0 script errors.
+**On the branch alone:** first hour, E rule, Belorgard fit, ledger as player, press every button, family, life skills, region defeat wake green; key as told, Marta's room and audit 2 red there and green on the merge (Z's repairs).
+**Not run: the whole core profile.** I stopped it: GT3, GT4 and Z run it on the one tree, and this base is older than their repairs. Still running: every house, the full walk (Draamere green so far, rest day and all).
+**I take next, from SP's five: 3 (A110, market day: three visiting stalls, named the evening before), then 4 (A48, a shrine's blessing one can feel),** on `claude/cloud-ct-market`. P50, V45 and V104 are the first session's.
+
 1. **Every act has its length in data and the clock moves by it**: an hour's carrying 60 minutes, a day's drill six hours; a night's work (the tower, the gaol, the vigil, the lamp, the clamp, the cordon, the midnight wager) is on offer from 18:00 and lasts until its hour. The button says so ("Takes an hour.", "Come back for this from 18:00."). An act that names no length takes ten minutes. With more than one player the clock stays (Rule 8), as with the lessons.
 2. **The horseshoes' odds are fair** (3 copper for a chance of 0.3 on 9; 3 of 4 was luck). **But seven other games without a daily bound paid on average**, up to +1.0 copper a go (tannery, saltworks, sawmill, quarry, cooper, lighthouse, goldsmith). Longer odds now.
 3. **Friendship came with every throw**: the keeper now likes an act once a day.
