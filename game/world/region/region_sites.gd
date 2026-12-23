@@ -224,7 +224,8 @@ static func _gates_of(design: RegionDesign) -> Array[Dictionary]:
 					reach = dn + 0.5
 			var dv: Vector2 = w["dir"]                          # what the road gives up: its own strip to where the way has met it
 			var sv := Vector2(-dv.y, dv.x) * (hw + 2.0)
-			var back := dv * ((dn + 0.5 if within and branch > 1 else GATE_RUN_M - 0.5) if bare else 4.0)        # within, a town's streets have it already; a hamlet's street is the road
+			var inner := k0 if (on > 0.0) != within else L - k0                  # how far within the gate this road begins
+			var back := dv * ((dn + 0.5 if within and branch > 1 else GATE_RUN_M - 0.5) if bare else (inner + 0.5 if road and inner > 4.0 and inner < GATE_RUN_M else 4.0))        # within, a town's streets have it already, but not the last bit of a road that begins just there; a hamlet's street is the road
 			var ground := PackedVector2Array([p - back - sv, p - back + sv, p + dv * reach + sv, p + dv * reach - sv])
 			grounds.push_front(ground)
 			out.append({"y": float(w["y"]), "at": at, "hw": hw, "road": road, "grounds": grounds, "on": int(on), "dn": dn if branch > 1 else INF})
