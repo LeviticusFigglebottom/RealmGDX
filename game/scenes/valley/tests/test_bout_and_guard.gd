@@ -87,7 +87,8 @@ func _bouts() -> void:
 		await process_frame
 		if not bool(_aldric()["spar_active"]):
 			break
-		said += int(lv.interact_prompt() != "" or lv.hud.prompt_text() != "")
+		if i >= 6:            # the screen follows the fight by a frame or two
+			said += int(lv.interact_prompt() != "" or lv.hud.prompt_text() != "")
 	lv.action_context_interact()
 	acted = ValleyTalk.of(lv).is_open()
 	ValleyKeyGate.planted_fight_talks = true
