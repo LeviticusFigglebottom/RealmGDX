@@ -451,10 +451,11 @@ func click_button(word: String, root: Node = null) -> String:
 	var b := _find_button(r, word.to_lower(), 0)
 	if b == null:
 		return ""
+	var said := b.text                 # the panel builds its buttons anew on the press
 	b.pressed.emit()
 	keys_pressed += 1
 	await frames(4)
-	return b.text
+	return said
 
 
 func _find_button(root: Node, w: String, depth: int) -> Button:
