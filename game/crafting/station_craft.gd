@@ -416,6 +416,21 @@ static func quality01(domain: String, prof: Dictionary) -> float:
 	return clampf(q / 255.0, 0.0, 1.0)
 
 
+## Cloud W (spec P80): herbs are cheap and the brewer's hour and a half is most of a draught, yet only the herbs were paid
+## for. At the bench the work is worth up to BREW_WORK_CP, by how near the brew comes to the best its recipe gives
+## (BREW_CARE: the quality of a careless hand and of a careful one). Rough work earns none of it and still loses.
+const BREW_WORK_CP := 30
+const BREW_CARE := {"draught": Vector2(0.40, 0.48), "decoction": Vector2(0.64, 0.75)}
+static var planted_unpaid := false      # tests: herbs alone are paid for, as before
+
+
+static func brew_work_cp(station: String, recipe_id: String, q: float) -> int:
+	if station != "bench" or planted_unpaid or not BREW_CARE.has(recipe_id):
+		return 0
+	var c: Vector2 = BREW_CARE[recipe_id]
+	return roundi(BREW_WORK_CP * clampf((q - c.x) / (c.y - c.x), 0.0, 1.0))
+
+
 static func value_from(domain: String, prof: Dictionary, cost_cp: int) -> int:
 	var q := quality01(domain, prof)
 	var mat := 1.0
@@ -623,7 +638,7 @@ func _finish_made(session: Object, slot: int, station: String, made: Dictionary,
 	var domain := String((STATION_SPECS[station] as Dictionary)["domain"])
 	var prof: Dictionary = it.craft_profile.duplicate(true)
 	var q := quality01(domain, prof)
-	var fair := value_from(domain, prof, cost)
+	var fair := value_from(domain, prof, cost) + brew_work_cp(station, recipe_id, q)
 	prof["w_station"] = {"station": station, "mode": mode, "recipe": recipe_id, "material": material_id,
 		"cost_cp": cost, "fair_cp": fair, "quality01_x1000": int(round(q * 1000.0))}
 	for k: String in extra:
