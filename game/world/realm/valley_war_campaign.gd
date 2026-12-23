@@ -22,6 +22,8 @@ extends Node
 ##      answer beside the enemy and with how many men. Until 08:00 the heralds may be called back;
 ##   9. a lost war: under the walls of the capital the victor dictates a peace (land, coin, standing) and the reign
 ##      goes on; a realm with nothing left falls, and the life goes on without a crown. Each is told once, on a card.
+## Of these cards the herald's (a war brought to him), the league rider's and the envoy's terms are carried by a person who walks
+## into the town and is heard by the interact key (WarMessenger); not heard in time, the card opens by itself.
 ## A card open when the journey is saved is asked again after the load (WarCampaignLog `cards`).
 ## Nothing here draws a random number; the Chronicle decides. One large event at a time: a card waits while another
 ## card, a battle or the pause is open (`_busy`), and only the first war of the realm is marched with.
@@ -53,7 +55,7 @@ var _card_kind := ""
 var _card_key := ""
 var messenger: WarMessenger = null
 var _card_sid := 0                 # the town a siege's card asks about
-var _loads_seen := 0               # WarCampaignLog.loads when this node last looked
+var _loads_seen := -1              # WarCampaignLog.loads when this node last looked (-1: a new node asks again what the log holds)
 var _march_wait := 0               # frames between two marching hours (ValleyBattle reads each hour)
 
 
@@ -168,9 +170,107 @@ func send_word(slot: int, text: String) -> void:
 	messenger.send(slot, RealmWatch._sentence_case(text))
 
 
-## The news is out: by the messenger's mouth (`heard`), or left at the board because nobody came to hear him.
-func word_out(slot: int, text: String, heard: bool) -> void:
-	_tell(slot, "word_heard" if heard else "word_left", text if heard else words("messenger.left") % text)
+## The news is out: by the messenger's mouth (`how` ""), or as `how` (a key of the theme's words) says: left at the board
+## because nobody came to hear him, or over the wall of a ringed town.
+func word_out(slot: int, text: String, how: String) -> void:
+	_tell(slot, "word_heard" if how == "" else "word_left", text if how == "" else words(how) % text)
+
+
+# ------------------------------------------------------------------ what somebody brings (WarMessenger)
+
+func queued() -> Array:
+	return _queue
+
+
+## The card of `kind` and `key` that still waits, {} for none.
+func queued_card(kind: String, key: String) -> Dictionary:
+	for q: Dictionary in _queue:
+		if String(q.kind) == kind and String(q.key) == key:
+			return q
+	return {}
+
+
+func is_asking(kind: String, key: String) -> bool:
+	return is_card_open() and _card_kind == kind and _card_key == key
+
+
+## The bringer of `q` sets out at `now`: kept in the log, so that a load does not start his time again.
+func set_out_at(q: Dictionary, now: int) -> void:
+	q["since"] = now
+	for c: Dictionary in slot_state(int(q.slot))["cards"]:
+		if String(c.kind) == String(q.kind) and String(c.key) == String(q.key):
+			c["since"] = now
+
+
+## The league's call `key` was let wait: its rider stands by the inn.
+func call_waits(slot: int, key: String) -> bool:
+	return _told(slot, "call_wait|" + key)
+
+
+func waiting_calls(slot: int) -> Array[String]:
+	var out: Array[String] = []
+	for t: String in slot_state(slot)["told"]:
+		if t.begins_with("call_wait|"):
+			out.append(t.trim_prefix("call_wait|"))
+	return out
+
+
+## The ruler hears the one who brings `kind`: his card opens, in today's numbers.
+func hear(kind: String, key: String) -> void:
+	var slot := local_slot()
+	if kind == "call" and call_waits(slot, key):
+		(slot_state(slot)["told"] as Dictionary).erase("call_wait|" + key)      # asked in again before his day is up
+		for k: Dictionary in _desk().calls(slot):
+			if key == _call_key(k):
+				_offer_call(slot, k, key)
+	for i in _queue.size():
+		var q: Dictionary = _queue[i]
+		if String(q.kind) == kind and String(q.key) == key:
+			_queue.remove_at(i)
+			_open_card(q)
+			return
+
+
+## The matter may be settled another way (a decree at the map table): looked at again at once, and what is stale goes.
+func look_again() -> void:
+	_last_tick = -1
+
+
+func _drop_stale() -> void:
+	for i in range(_queue.size() - 1, -1, -1):
+		var q: Dictionary = _queue[i]
+		if WarMessenger.ROLES.has(String(q.kind)) and _stale(q):
+			_queue.remove_at(i)
+			_drop(q)
+
+
+## A card that will not be shown. News it carried is told all the same: nothing is lost.
+func _drop(q: Dictionary) -> void:
+	_news_out(q)
+	_answered(int(q.slot), String(q.kind), String(q.key))
+
+
+## The news somebody carried is out: at his card, or when it goes unasked.
+func _news_out(q: Dictionary) -> void:
+	var news := String(q.get("text", ""))
+	if news == "" or not WarMessenger.ROLES.has(String(q.kind)):
+		return
+	q["text"] = ""
+	for c: Dictionary in slot_state(int(q.slot))["cards"]:
+		if String(c.kind) == String(q.kind) and String(c.key) == String(q.key):
+			c["text"] = ""
+	_tell(int(q.slot), "declared" if String(q.kind) == "brought" else String(q.kind), news)
+
+
+## `q` with its numbers of this hour: a man may have waited since they were written. {} when there is nothing left to ask.
+func _fresh(q: Dictionary) -> Dictionary:
+	var w := read_world()
+	if w.is_empty() or not WarMessenger.ROLES.has(String(q.kind)):
+		return q
+	_ask_again(int(q.slot), w, String(q.kind), String(q.key), String(q.get("text", "")))
+	var n := queued_card(String(q.kind), String(q.key))
+	_queue.erase(n)
+	return n
 
 
 ## A load put another journey's (or an earlier hour's) cards in the log: what this node held before it goes, unanswered,
@@ -181,6 +281,8 @@ func _after_load() -> void:
 		return
 	_loads_seen = lg.loads
 	_queue.clear()
+	if messenger != null:
+		messenger.reset()
 	if is_card_open():
 		_card.dismiss()
 	_card_kind = ""
@@ -193,6 +295,9 @@ func _after_load() -> void:
 		return
 	for q: Dictionary in asked:
 		_ask_again(slot, w, String(q.kind), String(q.key), String(q.get("text", "")))
+		var again := queued_card(String(q.kind), String(q.key))
+		if not again.is_empty() and int(q.get("since", 0)) > 0:
+			set_out_at(again, int(q.since))
 
 
 func _ask_again(slot: int, w: Dictionary, kind: String, key: String, text: String) -> void:
@@ -201,8 +306,8 @@ func _ask_again(slot: int, w: Dictionary, kind: String, key: String, text: Strin
 		return
 	if kind == "call":
 		for k: Dictionary in _desk().calls(slot):
-			if key == "%d|%d|%d" % [int(k.partner), int(k.threat), int(k.since)]:
-				_offer_call(slot, k, key)
+			if key == _call_key(k):
+				_offer_call(slot, k, key, text)
 		return
 	for war: Dictionary in w.wars:
 		if String(war.key) != key:
@@ -212,14 +317,19 @@ func _ask_again(slot: int, w: Dictionary, kind: String, key: String, text: Strin
 			"march": _maybe_ask_march(slot, key, vars, _toward(w, war), int(w.army))
 			"terms": _offer_terms(slot, w, war, key)
 			"answer": _offer_answer(slot, w, war)
-			"brought": _offer_brought(slot, w, war)
+			"brought": _offer_brought(slot, w, war, text)
 			"siege":
 				var sid := int(text.get_slice("|", 0))
 				_offer_ride(slot, war, sid, String(((w.setl as Dictionary).get(sid, {}) as Dictionary).get("name", "")), text.ends_with("|1"))
 
 
-## Puts a card in the line and in the slot's log, so that a save keeps it until it is answered.
+## Puts a card in the line and in the slot's log, so that a save keeps it until it is answered. A card somebody is on the
+## road with already (the terms after a second battle) takes the new words; he does not come twice.
 func _enqueue(q: Dictionary) -> void:
+	var held := queued_card(String(q.kind), String(q.key)) if WarMessenger.ROLES.has(String(q.kind)) else {}
+	if not held.is_empty():
+		held["spec"] = q.spec
+		return
 	_queue.append(q)
 	var cards: Array = slot_state(int(q.slot))["cards"]
 	if not cards.any(func(c: Dictionary) -> bool: return String(c.kind) == String(q.kind) and String(c.key) == String(q.key)):
@@ -244,6 +354,7 @@ func poll() -> void:
 	_call_step(slot, w)
 	_peace_step(slot, w)
 	_reign_step(slot)
+	_drop_stale()
 
 
 ## A league partner at war calls on the ruler (Chronicle.war_calls): told and asked once, again a day after he let the rider
@@ -255,13 +366,12 @@ func _call_step(slot: int, w: Dictionary) -> void:
 	var told: Dictionary = slot_state(slot)["told"]
 	var open := {}
 	for k: Dictionary in desk.calls(slot):
-		var key := "%d|%d|%d" % [int(k.partner), int(k.threat), int(k.since)]
+		var key := _call_key(k)
 		open[key] = true
 		var shut := int(told.get("call_wait|" + key, -1))
 		if not _told(slot, "call|" + key):
 			_mark(slot, "call|" + key)
-			_tell(slot, "call", words("call") % [String(k.partner_name), String(k.threat_name)])
-			_offer_call(slot, k, key)
+			_offer_call(slot, k, key, words("call") % [String(k.partner_name), String(k.threat_name)])      # told by the rider
 		elif shut >= 0 and _now() - shut >= TERMS_AGAIN_H * 60:
 			told.erase("call_wait|" + key)
 			_offer_call(slot, k, key)
@@ -293,12 +403,17 @@ static func when(tick: int, now: int) -> String:
 	return words("when.today") % clock if days <= 0 else words("when.tomorrow") % clock if days == 1 else words("when.days") % [clock, days]
 
 
-func _offer_call(slot: int, k: Dictionary, key: String) -> void:
+static func _call_key(k: Dictionary) -> String:
+	return "%d|%d|%d" % [int(k.partner), int(k.threat), int(k.since)]
+
+
+## `news`: what the town's board has once the rider is heard.
+func _offer_call(slot: int, k: Dictionary, key: String, news := "") -> void:
 	var town := int(k.town)
 	var why := String(DirectiveDesk.REASONS.get(String(k.reason), "")) if not bool(k.ok) else ""
 	if String(k.reason) == "cant_feed":
 		why = words("cant_feed") % [int(k.feed_need), int(float(_desk().realm_state(slot).get("treasury", 0.0)))]
-	_enqueue({"slot": slot, "kind": "call", "key": key, "spec": {
+	_enqueue({"slot": slot, "kind": "call", "key": key, "text": news, "from": int(k.partner), "from_name": String(k.partner_name), "until": int(k.until), "spec": {
 		"title": words("call.title"), "subtitle": String(k.partner_name), "body": words("call.body") % [String(k.partner_name), String(k.threat_name), when(int(k.until), _now())],
 		"facts": [{"k": String(k.partner_name), "v": words("stands.men") % int(k.men)}, {"k": words("stands.fact.host"), "v": words("stands.men") % int(k.our_men)},
 			{"k": String(k.threat_name), "v": words("stands.men") % int(k.threat_men)}],
@@ -309,7 +424,8 @@ func _offer_call(slot: int, k: Dictionary, key: String) -> void:
 
 
 ## War brought to his realm: both hosts by number, who stands with him, and what he can still do tonight.
-func _offer_brought(slot: int, w: Dictionary, war: Dictionary) -> void:
+## `news`: what the town's board has once the herald is heard.
+func _offer_brought(slot: int, w: Dictionary, war: Dictionary, news := "") -> void:
 	var row: Dictionary = war.row
 	var beside: Array = row.get("beside", [])
 	var vars := _vars(w, war)
@@ -321,7 +437,7 @@ func _offer_brought(slot: int, w: Dictionary, war: Dictionary) -> void:
 	for o: Dictionary in (desk.league_options(slot) if desk != null else []):
 		if String(o.id).begins_with(DirectiveDesk.LEAGUE_ID) and bool(o.enabled) and String(o.realm_name) == String(war.enemy_name):
 			choices.append({"id": String(o.id), "text": words("brought.league"), "hint": String(o.hint), "enabled": true})
-	_enqueue({"slot": slot, "kind": "brought", "key": String(war.key), "spec": {
+	_enqueue({"slot": slot, "kind": "brought", "key": String(war.key), "text": news, "from": int(war.enemy), "from_name": String(war.enemy_name), "until": int(row.get("march_tick", 0)), "spec": {
 		"title": words("brought.title"), "subtitle": String(vars.enemy),
 		"body": words("brought.body") % String(vars.enemy) + (words("brought.beside") % RealmWatch._sentence_case(DirectiveDesk.answer_names(beside)) if not beside.is_empty() else words("brought.alone")),
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": words("card_material")}})
@@ -452,8 +568,7 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 	if not _told(slot, "decl|" + key):
 		_mark(slot, "decl|" + key)
 		if bool((war.row as Dictionary).get("brought", false)):
-			_tell(slot, "declared", words("brought") % [vars.enemy, vars.realm, vars.capital, vars.men, vars.their_men, vars.a_day])
-			_offer_brought(slot, w, war)
+			_offer_brought(slot, w, war, words("brought") % [vars.enemy, vars.realm, vars.capital, vars.men, vars.their_men, vars.a_day])
 		elif bool(war.decree):
 			_tell(slot, "declared", words("declared") % [
 				vars.enemy, vars.realm, vars.capital, vars.men, vars.enemy, vars.their_men, vars.a_day])
@@ -819,7 +934,7 @@ func _offer_terms(slot: int, w: Dictionary, war: Dictionary, key: String) -> voi
 	for o: Dictionary in rows:
 		choices.append({"id": String(o.id), "text": String(o.label), "hint": String(o.hint).get_slice(". Price:", 1).strip_edges().trim_prefix(" "), "enabled": true})
 	choices.append({"id": "fight_on", "text": "Fight on", "hint": words("fight_on.hint") % int(war.upkeep_day), "enabled": true})
-	_enqueue({"slot": slot, "kind": "terms", "key": String(war.key), "spec": {
+	_enqueue({"slot": slot, "kind": "terms", "key": String(war.key), "from": int(war.enemy), "from_name": String(war.enemy_name), "spec": {
 		"title": "%s %s" % [String(war.enemy_name), "sues for peace" if won else "names its terms"],
 		"subtitle": "Terms of peace",
 		"body": words("terms_body_won" if won else "terms_body_lost") % String(war.enemy_name),
@@ -881,6 +996,7 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 			return res
 		if kind == "call":
 			_mark(slot, "call_done|" + key)
+			(slot_state(slot)["told"] as Dictionary).erase("call_wait|" + key)
 			_tell(slot, "call_answered", words("call.marched" if choice_id.begins_with(DirectiveDesk.WAR_ID) else "call.left") % String(res.get("text", "")).trim_suffix("."))
 		else:
 			_tell(slot, "league_called", String(res.get("text", "")))
@@ -934,15 +1050,28 @@ func _busy(for_march := false) -> bool:
 	return not for_march and vb != null and vb.is_active()
 
 
+## The first card nobody is bringing on foot (WarMessenger): it opens by itself, one at a time.
 func _show_next() -> void:
 	if _queue.is_empty() or _busy():
 		return
-	if String((_queue[0] as Dictionary).kind) == "terms" and messenger != null and messenger.holds_terms(local_slot()):
+	for i in _queue.size():
+		if messenger != null and messenger.brings(_queue[i]):
+			continue
+		var q: Dictionary = _queue[i]
+		_queue.remove_at(i)
+		_open_card(q)
 		return
-	var q: Dictionary = _queue.pop_front()
-	if int(q.slot) != local_slot() or _stale(q):
-		_answered(int(q.slot), String(q.kind), String(q.key))
+
+
+func _open_card(asked: Dictionary) -> void:
+	if int(asked.slot) != local_slot() or _stale(asked):
+		_drop(asked)
 		return
+	var q := _fresh(asked)
+	if q.is_empty():
+		_drop(asked)
+		return
+	_news_out(q)
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
 		_card.name = "WarCampaignCard"
@@ -974,7 +1103,7 @@ func _stale(q: Dictionary) -> bool:
 		return false
 	if String(q.kind) == "call":
 		var dk := _desk()
-		return dk == null or not dk.calls(int(q.slot)).any(func(k: Dictionary) -> bool: return String(q.key) == "%d|%d|%d" % [int(k.partner), int(k.threat), int(k.since)])
+		return dk == null or not dk.calls(int(q.slot)).any(func(k: Dictionary) -> bool: return String(q.key) == _call_key(k))
 	var w := read_world()
 	var war: Dictionary = {}
 	for x: Dictionary in w.get("wars", []):

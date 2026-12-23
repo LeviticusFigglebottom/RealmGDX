@@ -122,10 +122,7 @@ func _journey_host() -> void:
 	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
 	_ok("HOST", "the battle is fought and won without the player", not _told("battle").is_empty() and String(_told("battle")[0].text).contains("beat "), str(_told("battle")))
 	await _hear("HOST")
-	for _i in 300:
-		await _frames(1)
-		if _wc().card_kind() == "terms":
-			break
+	await _envoy("HOST")
 	await _click("fight_on")
 	await _until_card("siege", 40)
 	_ok("HOST", "the host stands before their town, and a card asks the ruler to come", _wc().card_kind() == "siege" and not _told("siege").is_empty(), _card_text().left(300))
