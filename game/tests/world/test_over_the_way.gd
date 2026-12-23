@@ -17,7 +17,9 @@ const SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 const BREAST_M := 1.7
 const HEAD_M := 3.0
 const SIDE_M := 0.45                 # so far a rider at the way's edge leans out
-const POST_M := 0.32                 # what is this near a post's own axis is the post
+const POST_M := 0.38                 # what is this near something that stands on the ground is a part of it: a rider sees it and rides round
+const EAVES_M := 1.45                # a stall's cloth over its own keeper
+const HORSE_M := 0.55                # half a horse's breadth and a rider's knee
 const S := 1.0 / 16.0
 
 var fails := 0
@@ -34,7 +36,10 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-## The columns of a built prop that hold anything between a rider's breast and HEAD_M, in its own metres.
+## The columns of a built prop in which something HANGS between a rider's breast and HEAD_M, in its own metres. What stands on the
+## ground within POST_M of it (a well, a stall's counter, a post) is seen and ridden round, and is not a hanging thing;
+## nor is what hangs where a horse cannot come at all: over a well's shaft, between a stall's posts and its counter.
+## The eaves of a thing with a body of its own (a stall's awning over whoever buys, a well's roof) may reach EAVES_M beyond it.
 static func band_of(built: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var vol: VoxelVolume = built.get("vol")
@@ -42,12 +47,58 @@ static func band_of(built: Dictionary) -> PackedVector2Array:
 		return out
 	var sz := vol.get_size()
 	var gy := int(built["gy"])
+	var feet := PackedByteArray()
+	feet.resize(sz.x * sz.z)
+	var lo := Vector2i(sz.x, sz.z)
+	var hi := Vector2i.ZERO
 	for z in sz.z:
 		for x in sz.x:
+			for y in range(gy + 4, gy + int(BREAST_M / S)):
+				if vol.get_voxel(x, y, z) != 0:
+					feet[z * sz.x + x] = 1
+					lo = Vector2i(mini(lo.x, x), mini(lo.y, z))
+					hi = Vector2i(maxi(hi.x, x), maxi(hi.y, z))
+					break
+	var broad := float(mini(hi.x - lo.x, hi.y - lo.y)) * S >= 1.0        # a body, not a post nor a line of posts
+	var r := int((EAVES_M if broad else POST_M) / S)
+	var hr := int(HORSE_M / S)
+	var pad := hr * 2
+	var gw := sz.x + pad * 2
+	var gd := sz.z + pad * 2
+	var stood := PackedByteArray()         # the feet, on the prop's box and a rim round it
+	stood.resize(gw * gd)
+	for z in sz.z:
+		for x in sz.x:
+			stood[(z + pad) * gw + x + pad] = feet[z * sz.x + x]
+	var free := _grow(stood, gw, gd, hr)
+	for i in free.size():
+		free[i] = 1 - free[i]
+	var ridden := _grow(free, gw, gd, hr)  # where any part of a horse can come
+	var held := _grow(stood, gw, gd, r)
+	for z in sz.z:
+		for x in sz.x:
+			var at := (z + pad) * gw + x + pad
+			if ridden[at] == 0 or held[at] != 0:
+				continue
 			for y in range(gy + int(BREAST_M / S), mini(gy + int(HEAD_M / S), sz.y)):
 				if vol.get_voxel(x, y, z) != 0:
 					out.append(Vector2(float(x) - float(sz.x / 2), float(z) - float(sz.z / 2)) * S)
 					break
+	return out
+
+
+## `m` (w x h, 0 or 1) with every set cell grown to a disc of `r` cells.
+static func _grow(m: PackedByteArray, w: int, h: int, r: int) -> PackedByteArray:
+	var out := m.duplicate()
+	for z in h:
+		for x in w:
+			var i := z * w + x
+			if m[i] == 0 or (x > 0 and x < w - 1 and z > 0 and z < h - 1 and m[i - 1] != 0 and m[i + 1] != 0 and m[i - w] != 0 and m[i + w] != 0):
+				continue            # only an edge grows
+			for dz in range(maxi(-r, -z), mini(r, h - 1 - z) + 1):
+				var half := int(sqrt(float(r * r - dz * dz)))
+				for hx in range(maxi(0, x - half), mini(w - 1, x + half) + 1):
+					out[(z + dz) * w + hx] = 1
 	return out
 
 
@@ -159,18 +210,6 @@ func _lamps() -> void:
 		var out_m := 0.0
 		for c: Vector2 in _band(k, 1):
 			out_m = maxf(out_m, c.length())
-		if out_m > POST_M and not _solid(k, out_m):
+		if out_m > 0.0:
 			low.append("%s %.2f m out" % [k, out_m])
 	_ok("OW3", kinds.size() >= 10 and low.is_empty(), "%d kinds of lamp, hanging too low: %s" % [kinds.size(), low])
-
-
-## Whether what stands `out_m` out stands on the ground too: a pillar, a cairn, not a thing hung on an arm.
-func _solid(k: String, out_m: float) -> bool:
-	var b := craft.build_prop(k, 1)
-	var vol: VoxelVolume = b["vol"]
-	var sz := vol.get_size()
-	for z in sz.z:
-		for x in sz.x:
-			if vol.get_voxel(x, int(b["gy"]) + 1, z) != 0 and Vector2(float(x) - float(sz.x / 2), float(z) - float(sz.z / 2)).length() * S >= out_m - 0.13:
-				return true
-	return false

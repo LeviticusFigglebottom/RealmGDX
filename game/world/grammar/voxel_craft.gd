@@ -1369,18 +1369,18 @@ func _stall(sd: int) -> Dictionary:
 
 ## Bunting: a rope between two poles 12 m apart, with two-colour pennants. Only the poles collide.
 func _bunting(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 200, 72, 16, sd)
+	var p := Pen.new(pal, 200, 80, 16, sd)         # the flags at the rope's belly hang 3.06 m up: over a rider's head, not in it
 	for px: int in [-97, 95]:
 		p.drum(&"cobble", px, 0, 0, 1, 3.0)
-		p.box(&"oak", px, 0, -1, px + 1, 62, 0)
-		p.box(&"iron", px - 1, 60, -2, px + 2, 60, 1)
+		p.box(&"oak", px, 0, -1, px + 1, 70, 0)
+		p.box(&"iron", px - 1, 68, -2, px + 2, 68, 1)
 	p.col_mark()
 	var cols: Array[int] = [p.one(&"paint", 0), p.one(&"canvas", 2), p.one(&"paint", 1), p.one(&"hay", 2)]
 	var drops: Array[int] = [3, 5, 7, 8, 8, 7, 5, 3]
 	var rope := p.one(&"rope", 0)
 	for x in range(-95, 95):
 		var u := float(x) / 95.0
-		var y := 60 - int(round(11.0 * (1.0 - u * u)))
+		var y := 68 - int(round(11.0 * (1.0 - u * u)))
 		p.fill(rope, x, y, 0, x, y, 0)
 		var k := (x + 95) % 12
 		if k < 8 and x > -92 and x < 90:
