@@ -12,6 +12,7 @@ extends SceneTree
 ##   SD6  one with hands who goes home opens what was shut between
 ##   SD7  what lies behind a shut door has no word on the screen, and has it again when the door stands open
 ##   SD8  who must beat it down takes a way round first, if one is within his reach; who has hands opens it when that is sooner
+##   SD10 a shot does not go through the leaf, nor hurt who stands right behind it
 ##   SD9  he who gives him up looks about, goes back to his post, and rouses whom he passes on the way
 ##   SDF  planted: a foe with hands whom nobody lets work the door stays outside
 ## godot --headless --path game --script res://scenes/valley/tests/test_shut_door.gd
@@ -140,6 +141,25 @@ func _foe(kind: String, at: Vector3, home: Vector3) -> Dictionary:
 	return one
 
 
+## A shot of the hero's from his side of the door at the chest of `rec`: whether it hurt him.
+func _shot(rec: Dictionary, variant: String) -> bool:
+	var ai: MonsterAI = rec.ai
+	ai.hp = ai.max_hp
+	var from := sides[0] + Vector3.UP * 1.1
+	var to := best.cell_to_world(rec.cell) + Vector3.UP * best._height_of(rec) * 0.6
+	var p := RangedArrowProjectile.create_launched(from, (to - from).normalized() * 45.0, variant, "steel", 8.0, 0.2, a.actor_id, "flame")
+	p.gravity = 0.0
+	for rid: RID in lv._player_shot_exclude():
+		p.exclude_rids.append(rid)
+	p.impacted.connect(lv._on_player_projectile_impacted)
+	lv.player_projectiles_root.add_child(p)
+	for i in 30:
+		await physics_frame
+	if is_instance_valid(p):
+		p.queue_free()
+	return ai.hp < ai.max_hp
+
+
 func _side_of(at: Vector3) -> int:
 	return 0 if at.distance_to(sides[0]) < at.distance_to(sides[1]) else 1
 
@@ -207,6 +227,20 @@ func _run() -> void:
 		rec.reel_t = 1.0e9
 	await _frames(4)
 	_ok("SD1", _voxels() == whole and _barred() and best.shut_by_hand.has(id), "built anew it stands shut, and its dwellers know it")
+	# SD10 a real shot flies at a man right behind the wood
+	await _put(sides[0])
+	var stands := _foe("outlaw_band", _spot(-1.0, 0.45), _spot(-1.0, 3.2))
+	stands.reel_t = 1.0e9
+	var through: Array[String] = []
+	for v: String in ["arrow", "bodkin", "spell_bolt"]:
+		if await _shot(stands, v):
+			through.append(v)
+	SiteDoors.work(sd, slot, lv.local_slot, id)
+	await _frames(4)
+	var open_hit := await _shot(stands, "arrow")
+	_ok("SD10", through.is_empty() and open_hit, "arrows and a bolt of flame at a man half a metre behind the shut leaf: %s hurt him; planted: open, the same arrow does" % ("none" if through.is_empty() else str(through)))
+	SiteDoors.work(sd, slot, lv.local_slot, id)
+	await _frames(4)
 	await _put(sides[0])
 	lv.site_dungeon_interact()
 	await _frames(3)
