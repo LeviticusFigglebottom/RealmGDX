@@ -48,17 +48,26 @@ a plot at the start: 4, 7, 18, 23, 32, 37.
 4. **The blow** falls two hours after midnight. **Won:** one of the plot brings the news, a sum from the treasury and the new ruler's
    thanks (fame 0.3, regard 400). **Lost,** or found out on any other day while the player is sworn: the watch comes, and the
    Chronicle's sentence is carried out on the one who walks:
-   - prison: the sentence is a year; half of what he owns is taken and buys it down to two days in the watch's lock-up, with the
-     guard's own card (wait an hour, sit out the rest) and release. The Chronicle frees his person when the guard does (`served`);
-   - banishment: half of what he owns, walked out onto the road, outlawed, and the price stands on the one wanted record: the watch
-     knows him when he comes back, and the assize hears whoever gives themselves up;
-   - the gallows: the person is dead in the Chronicle. Defeat is never death in the walked game (`combat.permadeath` off), so the
-     player wakes by the road as somebody new: no name, no friends, no office. With "Ironman saves" and an heir, the heir goes on.
+   - see "Sentences".
 5. **Given up:** the leader hangs or is driven out by the ruler's temper; next day somebody brings the reward (50 to 200 times ten
    copper by standing, a tenth of the treasury at most) and the thanks. Those sold do not forget (regard -400).
 6. **A ruler** is warned by the plotter whose heart is not in it, else by one at court who would tell anyway; by nobody when nobody
    would. Hang the leader, drive the leader out, or have them watched (told again in a week). From then on the table's page can take
    them too; before, it says nothing.
+
+## Sentences (the lead, 2026-12-23)
+
+Told before: the offer's card, and the hint of "start", "join", "strike" and "raise a rising" at the map table, say what a failure is for
+somebody of this standing, and for the gallows that a day is left with ways out. When it comes, the watch's card, then the lock-up
+(lane X's cell, guard, card and release). The guard's card has the sentence, its end, and the ways out with the Chronicle's own odds and prices:
+
+| | Who | Ends by | Ways out |
+| --- | --- | --- | --- |
+| Prison, a year; half of what he owns | standing 2 to 3 | two days in the cell; a new ruler | **ransom** 150 copper a point of standing; **a friend** who thinks well of him (regard 200 or more) speaks to the ruler: 40 of a hundred, more by what the ruler thinks of the friend and the friend of him, three at most, each costs good will; **the bars** once: 40 of a hundred and 10 a point: out, he is banished and the watch keeps his pack; caught, half his purse and twelve hours |
+| The gallows; half of what he owns | below 2, or the leader under a cruel ruler | the first midnight after a whole day; a new ruler | **plead** once, for everything he owns: 45 of a hundred by the ruler's kindness and regard: prison instead; **a friend** as above, 15 less; **the bars** once: 30 and 10 a point; caught, it is this midnight. If all fails: he wakes by the road as nobody (never a dead save; with "Ironman saves" and an heir, the heir) |
+| Banishment; half of what he owns, 150 a point on his head | from 3; whoever breaks out | the year; a new ruler; **a pardon** bought from the guard who stops him, 500 copper a point | put out of the town; in it a guard who sees his face within 7 m acts on sight: out again and a tenth of the purse, or the pardon. A hood hides him, as from any warrant. Free again, he is of the realm and the bounty is lifted |
+
+State: the Chronicle's (the closed plot's row: who, until when, what was tried), and lane X's sentence. F5/F9 anywhere.
 
 ## Bounds
 
@@ -84,7 +93,7 @@ cannot start one at all: he must first have a name (deeds) or an office. The odd
 
 ## chronicle/
 
-`OP_P_PLOT` only, or a player's membership; no player, no change. Appended: `PlotAction hear` 10 and `served` 11, `PlotReject not_ready` 16 and `not_held` 17,
+`OP_P_PLOT` only, or a player's membership; no player, no change. Appended: `PlotAction hear` 10, `served` 11, `ransom` 12, `friend` 13, `escape` 14, `plead` 15, `pardon` 16, `PlotReject not_ready` 16, `not_held` 17, `tried` 18, `PlotSentence gallows` 2 and `exile` 3,
 `PlotReveal ruler` 4. New rules: a member's word, `leader_dares`, `acclaimed`, a coup's thanks, an informer's enemies, a ruler's
 `expose`. `OP_STRIKE` comes also with a player among the members (never when he leads). `plot_leak` was moved into a function (same
 draw, same order). Reads: more of `plot_state`, `plot_people`. SIM_CONTRACT 20.12. Goldens 6/6 and 18/18 as they were.
@@ -110,8 +119,8 @@ RESULTS
 - Another player's plot in the same realm (co-op) shares the Chronicle's rules but nobody speaks for it.
 - The town's own people do not know the plotters: a member who lives in the walked town comes as a body of their own, not as the
   resident of that name.
-- A banished player's person stays outlawed and sworn to nobody in the Chronicle, also after the price is paid at the assize: nothing
-  there takes an outlaw back.
+- The banished are stopped in the walked town only; other towns of the realm do not know them.
+- A fellow plotter speaks only if he thinks well of the prisoner (those he won do, a little: 100 each).
 
 ## Missing bodies
 
