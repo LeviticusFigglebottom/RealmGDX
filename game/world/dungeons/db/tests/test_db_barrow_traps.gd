@@ -441,7 +441,7 @@ func _secret() -> void:
 	var again := save.loot_reward(0, DbBarrow.site_id_of(), "the_ninth")
 	_mount(true)
 	sec = _here().secret
-	_ok(not bool(again.ok) and sec.is_open() and sec._open and sec.is_empty() and not _wall_there(sec) and sec.use_points(_w(sec.at.inside)).is_empty(), "BT7 saved: built again it stands open and empty")
+	_ok(not bool(again.ok) and sec.is_open() and sec._open and sec.emptied() and not _wall_there(sec) and sec.use_points(_w(sec.at.inside)).is_empty(), "BT7 saved: built again it stands open and empty")
 	_ok(_best().occupants.any(func(r: Dictionary) -> bool: return String(r.species) == "skeleton" and float(r.get("wake_m", 9.0)) < 9.0), "BT7 and with the mace in his pack the dead here are slower to lift their heads")
 	for it: ItemModel in got:
 		led.remove_item(0, it.item_id)

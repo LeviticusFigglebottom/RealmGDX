@@ -444,6 +444,7 @@ func _his_fall() -> void:
 		bl.step()
 	var st := save.site_state(sid)
 	_ok(int(st.boss_slain) == 1 and int(st.cleared) == 0 and (st.packs_slain as Array).size() == 1, "BK6 his fall is saved; the place is not called cleared for it", str(st.packs_slain))
+	_ok(bl.household.size() > 0 and bl.household.all(func(id: String) -> bool: return not bool(b.find(id).alive) and float(b.find(id).rise_at) < 0.0), "BK6 with him fall the dead of his hall, for good", "%d" % bl.household.size())
 	_ok(SiteLootBook.boss_taken(save, sid) and (led.slot_state(0).items as Dictionary).size() > had, "BK6 his hoard is the slayer's", "%d things more" % ((led.slot_state(0).items as Dictionary).size() - had))
 	var told := (vs.deed_history as Array).filter(func(d: Variant) -> bool: return d is Dictionary and String((d as Dictionary).get("boss_name", "")) == name_v)
 	_ok(not told.is_empty(), "BK6 his name is in the deed history", name_v)

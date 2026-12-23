@@ -21,7 +21,7 @@ Data: `data/dungeons/db/home_site.json` (numbers and ids), `data/themes/<theme>/
   strikes him there; then he rises (1.2 s) and speaks.
 - **His household.** The dead of his hall draw back as he rises: the hero meets him alone. One who is struck comes out.
   At his second phase he calls them, and those who were felled but whose bones nobody broke or burned stand once more.
-  They have the weight of an escort (`body_band.escort`).
+  They have the weight of an escort (`body_band.escort`). When he falls they fall with him, for good: they stood at his word.
 - **His weakness** is learnt from the grave-warden's tally: a bundle on the floor of the room before his hall. (The
   survivor of his row is not laid out here: nobody has a body for him.) With it, the other way out of his row: speak his
   name in the middle of the hall and lay him to rest; his hoard is then forfeit.

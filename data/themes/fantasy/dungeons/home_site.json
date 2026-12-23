@@ -16,7 +16,8 @@
   "journal_looted": "Took what somebody hid in {name}."
  },
  "lines": {
-  "stand_back": "The dead along the walls draw back. He will have you to himself first."
+  "stand_back": "The dead along the walls draw back. He will have you to himself first.",
+  "fall_with_him": "Nobody holds the dead of the hall up any longer. They fall where they stand."
  },
  "traps": {
   "web_seen": "Silk is strung across the way ahead. It would hold whoever walks into it, and something would feel it. A blade clears it, or a flame, or a thrown stone.",

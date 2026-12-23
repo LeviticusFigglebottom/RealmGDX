@@ -100,12 +100,12 @@ func setup(p_site: DbBarrow, root: Node3D, found: Dictionary, visuals: bool) -> 
 		_draw_goods()
 
 
-func _session() -> Object:
+func _journey() -> Object:
 	return site.world.get(&"session") if site != null and is_instance_valid(site.world) else null
 
 
-func _save() -> SiteDungeonSave:
-	return SiteDungeonSave.of(_session()) if _session() != null else null
+func _book() -> SiteDungeonSave:
+	return SiteDungeonSave.of(_journey()) if _journey() != null else null
 
 
 func _w(c: Vector3i) -> Vector3:
@@ -117,17 +117,17 @@ func _id() -> String:
 
 
 func is_open() -> bool:
-	var s := _save()
+	var s := _book()
 	return s != null and (s.site_state(DbBarrow.site_id_of()).get("secrets_opened", []) as Array).has(_id())
 
 
-func is_empty() -> bool:
-	var s := _save()
+func emptied() -> bool:
+	var s := _book()
 	return s != null and (s.site_state(DbBarrow.site_id_of()).get("rewards_looted", []) as Array).has(_id())
 
 
 func has_read(slot: int) -> bool:
-	var s := _save()
+	var s := _book()
 	return s != null and (s.has_read(slot, DbBarrow.site_id_of(), _id() + ":floor") or s.has_read(slot, DbBarrow.site_id_of(), _id() + ":words"))
 
 
@@ -154,7 +154,7 @@ func _process(_dt: float) -> void:
 	if want != _open and (want or not _somebody_inside()):
 		_set_open(want, true)                    # a load, or another player's shoulder
 	if goods != null:
-		goods.visible = not is_empty()
+		goods.visible = not emptied()
 
 
 # ------------------------------------------------------------------ the interact key
@@ -169,7 +169,7 @@ func use_points(w: Vector3, slot := 0) -> Dictionary:
 				out["wall"] = {pos = near}
 		elif near.distance_to(w) < 1.3:
 			out["floor"] = {pos = near}
-	if _open and not is_empty() and _w(at.inside).distance_to(w) < 1.4:
+	if _open and not emptied() and _w(at.inside).distance_to(w) < 1.4:
 		out["goods"] = {pos = _w(at.inside)}
 	if _w(at.note).distance_to(w) < 1.4:
 		out["words"] = {pos = _w(at.note)}
@@ -211,7 +211,7 @@ func use(id: String, slot: int, lv: Node = null) -> String:
 
 
 func _tell(slot: int, action: String, arg: String) -> Dictionary:
-	var s := _session()
+	var s := _journey()
 	if s == null or not s.has_method(&"submit_sim_command"):
 		return {}
 	var r: Dictionary = s.call(&"submit_sim_command", slot, &"site_dungeon_progress", {site_id = DbBarrow.site_id_of(), action = action, arg = arg})
@@ -295,7 +295,7 @@ func _set_open(on: bool, at_once: bool) -> void:
 ## What can be seen here now: [{kind: "crescents"|"scratches"|"goods", at (world)}].
 func sights() -> Array:
 	var out: Array = [{kind = "crescents", at = _w(at.floor) + Vector3(0.0, 0.05, 0.0)}, {kind = "scratches", at = _w(at.note) + Vector3(at.note_wall as Vector3i) * 0.5 + Vector3(0.0, 0.7, 0.0)}]
-	if _open and not is_empty():
+	if _open and not emptied():
 		out.append({kind = "goods", at = _w(at.inside) + Vector3(0.0, 0.3, 0.0)})
 	return out
 
@@ -334,4 +334,4 @@ func _draw_goods() -> void:
 			[Vector3(-2.5, 0.0, 3.0), Vector3(1.5, 1.5, 8.0), "bone"], [Vector3(2.5, 0.0, 3.0), Vector3(1.5, 1.5, 8.0), "bone"],
 			[Vector3(-1.0, 2.0, 2.0), Vector3(11.0, 1.0, 1.0), "bundle_cord"], [Vector3(5.5, 1.2, 2.0), Vector3(3.0, 3.0, 3.0), "metal"]]:
 		T.box(goods, part[0], part[1], part[2])
-	goods.visible = not is_empty()
+	goods.visible = not emptied()

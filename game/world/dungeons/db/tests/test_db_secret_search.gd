@@ -39,6 +39,7 @@ class Searcher extends RefCounted:
 	var read: Array[Dictionary] = []          # {text, at, room}
 	var tried := 0                            # walls he put his hand to
 	var passed := 0                           # walls he could have tried and had no word about
+	var last := ""                            # what the HUD said of the wall he tried last
 	var opened: Array[Dictionary] = []        # {clue, after: places he tried}
 	var blind := false                        # planted: he reads nothing
 	var misled := false                       # planted: what he reads speaks of elsewhere
@@ -156,7 +157,8 @@ class Searcher extends RefCounted:
 			tried += 1
 			var was := words()
 			var said := press()
-			if words() != was and said != "":
+			last = said
+			if said.contains("gives way") or words() != was and said != "":
 				opened.append({clue = String(r.text), after = n, said = said})
 				return
 
@@ -276,7 +278,7 @@ func _run() -> void:
 		var f := _found(sid)
 		got += int(not f.is_empty())
 		misled_ok += int(not f.is_empty() and fooled)
-		print("    %s: %d places, %d read, %d walls tried, found %d; misled he tried %d and found %s" % [w.site_dungeons.title(1), s.floor_at.size(), s.read.size(), s.tried, f.size(), wrong.tried, "nothing" if fooled else "it"])
+		print("    %s: %d places, %d read, %d walls tried, found %d (%s); misled he tried %d and found %s" % [w.site_dungeons.title(1), s.floor_at.size(), s.read.size(), s.tried, f.size(), s.last, wrong.tried, "nothing" if fooled else "it"])
 		for o: Dictionary in s.opened:
 			print("      by: \"%s\" at place %d: %s" % [o.clue, int(o.after), o.said])
 		if s.opened.is_empty():

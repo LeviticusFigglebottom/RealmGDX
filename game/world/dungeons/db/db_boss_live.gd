@@ -462,7 +462,28 @@ func _finish(_rec: Dictionary) -> void:
 		var a := best.find(id)
 		if not a.is_empty() and bool(a.get("db_held", false)):
 			a.reel_t = 0.0                    # the held escort comes out to a dead master
+	if hosted:
+		_household_falls()
 	_leave_trophy()
+
+
+## The dead of his hall stood at his word: with him they fall, and stay down.
+func _household_falls() -> void:
+	var n := 0
+	for id: String in household:
+		var a := best.find(id)
+		if a.is_empty():
+			continue
+		a.bones_broken = true
+		a.rise_at = -1.0
+		if bool(a.alive):
+			a.alive = false
+			a.corpse_t = 0.0
+			a.hold_t = 0.0
+			a.special = ""
+			n += 1
+	if n > 0:
+		_say(String((DbBarrow.text().get("lines", {}) as Dictionary).get("fall_with_him", "")))
 
 
 static func _bones_whole(rec: Dictionary) -> bool:

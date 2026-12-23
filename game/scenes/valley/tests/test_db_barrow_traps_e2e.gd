@@ -225,7 +225,7 @@ func _run() -> void:
 	sec = lv.world.barrow.secret
 	var c := _w(sec.at.floor)
 	_ok(lv._in_dungeon and _t().webs.any(func(x: Dictionary) -> bool: return bool(x.spent)) and _t().drops.all(func(x: Dictionary) -> bool: return bool(x.spent)), "TE5 Continue: the web is gone and the threads are cut")
-	_ok(sec._open and sec.is_empty() and str(p.items()) == str(items), "TE5 Continue: the wall stands open, nothing more lies behind it, and the mace is in his pack")
+	_ok(sec._open and sec.emptied() and str(p.items()) == str(items), "TE5 Continue: the wall stands open, nothing more lies behind it, and the mace is in his pack")
 	got = await _walk(c, 0.5)
 	_ok(got and not sec.behind(_me()), "TE5 and he walks out of there by keys")
 	lv.prepare_for_teardown()
