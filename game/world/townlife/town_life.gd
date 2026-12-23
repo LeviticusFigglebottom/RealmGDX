@@ -62,6 +62,8 @@ func towns(lv: Node) -> Array:
 static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
 	if why == "bed":
 		return no_bed_now
+	if why == "blessed":
+		return TownBlessing.word("refused")
 	if why == "night":
 		return TownModel.fill(TownCatalog.word("from_dusk"), {"from": "%02d:00" % int(a["from_hour"])})
 	return (String(a.get("hint", "")) + " " + TownModel.takes_words(a)).strip_edges()
@@ -147,6 +149,9 @@ func businesses(lv: Node) -> Array:
 	var out: Array = []
 	for t: Dictionary in towns(lv):
 		out.append_array(t["businesses"] as Array)
+	var vis: Object = handlers.get("visitors", null)
+	if vis != null:                          # market day: the traders from away, on the cross
+		out.append_array(vis.call(&"today", self, lv) as Array)
 	return out
 
 
@@ -257,7 +262,16 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
 			# the ground the player stands on.
 			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, pos.y, bp.z), "reach": reach, "fixed": true, "bias_deg": float(TownCatalog.top().get("door_bias_deg", 15.0))})
+	for hn: String in handlers.keys():
+		if (handlers[hn] as Object).has_method(&"candidates"):
+			out.append_array((handlers[hn] as Object).call(&"candidates", self, lv, pos) as Array)
 	return out
+
+
+## The part whose own thing `t` is (its id starts with the part's name), null for a business.
+func _part_of_target(t: Dictionary) -> Object:
+	var h: Object = handlers.get(String(t.get("id", "")).get_slice(":", 0), null)
+	return h if h != null and h.has_method(&"candidates") else null
 
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
@@ -269,6 +283,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if _part_of_target(t) != null:
+		return String(_part_of_target(t).call(&"prompt", self, lv))
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return ""
@@ -277,6 +293,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	if _part_of_target(t) != null:
+		return bool(_part_of_target(t).call(&"use", self, lv))
 	var b := _biz_of_target(lv, t)
 	if b.is_empty():
 		return false
@@ -364,7 +382,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st):
-		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv)}
+		var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money, "crises": crises, "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv)}
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
@@ -395,6 +413,9 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		{"k": TownCatalog.word("fact_friend"), "v": TownModel.friend_words(int(st.get("friend", 0)))},
 		{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]},  # theme-lint: ok (a key into the theme's words)
 	]
+	var blessing := TownBlessing.line_now(lv)
+	if blessing != "":
+		facts.append({"k": TownBlessing.word("fact"), "v": blessing})
 	_page = "main"
 	return _show(lv, {"title": TownModel.fill(TownCatalog.word("title"), v), "subtitle": TownModel.fill(TownCatalog.word("subtitle"), hv), "body": body,
 		"facts": facts, "choices": choices, "show_hints": true})
@@ -627,7 +648,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if e.is_empty() or banned(st):
 		return {"ok": false, "text": ""}
 	var open := is_open_now(lv, b)
-	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv)}
+	var ctx := {"open": open, "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(s, slot), "crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv)}
 	var listed := TownModel.acts_for(b, ctx)
 	var ok := false
 	for x: Dictionary in listed:
@@ -658,7 +679,7 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
 	var text := String(res.get("text", ""))
 	for a: Dictionary in applied:
-		if String(a["key"]) == "rumour" and String(a["value"]) != "":
+		if String(a["key"]) in ["rumour", "bless"] and String(a["value"]) != "":
 			text = (text + " " + String(a["value"])).strip_edges()
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
@@ -728,6 +749,10 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 			"buff":
 				var bd: Dictionary = v
 				log.add_buff(slot, String(bd.get("id", "")), String(bd.get("label", "")), now_min(lv) + float(bd.get("hours", 1)) * 60.0)
+			"bless":
+				var got := TownBlessing.pray(lv, String(v))
+				ok = bool(got["ok"])
+				v = String(got["text"])
 			"friend":
 				_friend(st, int(v))
 			"fame":

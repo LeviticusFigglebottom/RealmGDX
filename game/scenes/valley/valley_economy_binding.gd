@@ -153,9 +153,15 @@ func hub_ctx() -> Dictionary:
 		"political_actions": session.hub_political,  # P5: the Council page's verbs (rank-gated, council_seat)
 		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
+		"skill_trees": skill_trees,           # cloud SK: the Character page's attribute points and perk choices
 		"realm_treasury": realm_treasury,     # the Treasury & Council page's badge: the vault a ruler commands
 		"enable_m7_tabs": true,
 	}
+
+
+## The skill trees' screen model of the local player (cloud SK), for the Character page.
+func skill_trees() -> SkillTreeModel:
+	return SkillTreeModel.new(session, _slot()) if session != null else null
 
 
 ## The realm treasury the local slot commands: {realm, treasury, tax} when its person rules the realm they are sworn

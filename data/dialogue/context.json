@@ -95,10 +95,13 @@
       "epithet": "the player's most-used epithet in this speaker's Info rows (may be a distorted one)",
       "fame": "0..1 local fame as known to speaker",
       "infamy": "0..1 local infamy as known to speaker",
-      "rank": "highest faction rank token shared with speaker's factions",
+      "rank": "the player's rank in the realm that holds the place, 0 to 5 (0 while the standing does not hold it, or he is wanted: ValleyRegard)",
+      "rank_title": "that rank as said to his face (Warden), empty for none",
+      "local": "bool: the journey took up the life of somebody of this place (ValleyRegard.station_of): nobody here meets him for the first time",
       "bounty": "coin on the player's head in this realm (0 if none)",
       "background": "background tag",
       "morph.soot": "bool: fire-casting soot on hands (player.morphology)",
+      "morph.rot": "bool: a hand greyed by rot magic, no glove over it (player.morphology)",
       "morph.glow": "bool: piety glow",
       "morph.scars": "0..3 scar level",
       "armed": "bool: weapon drawn",
@@ -252,6 +255,43 @@
       "enemy": "faction at war with the owner faction",
       "plotter": "a plot member the speaker knows (only if they hold the fact)",
       "law_harshness": "knob politics.law_harshness (also used by procl.penalty)"
+    },
+    "world": {
+      "doc": "What kind of world the town stands in (game/people/town_world.gd), from the live realms and the journey's rules.",
+      "rule": "none | colony | free_city | council | theocracy | chiefdom | vast | feuding | crown",
+      "hold": "firm | shaky, whether people trust the realm to last",
+      "realms": "how many realms stand",
+      "realms_said": "the same, as a person says it",
+      "share": "0..1, the part of the held towns this town's realm holds",
+      "far_a": "a realm at war while the town's own is not (absent otherwise)",
+      "far_b": "whom it fights",
+      "wars": "wars the town's realm is in",
+      "wild": "0..4, monsters.pressure",
+      "dread": "true where nobody gives thanks: the wild at its worst, the dead walking, many outlaws, or a war",
+      "undead": "0..3",
+      "bandits": "0..3",
+      "cults": "0..3",
+      "guilds": "0..3",
+      "magic": "culture | free | licensed | feared | banned",
+      "climate": "frozen | cold | temperate | warm | hot"
+    },
+    "feast": {
+      "doc": "The feast the town keeps today or in the next three days (game/world/townlife/town_feast.gd); empty at any other time.",
+      "id": "the culture's holiday id",
+      "name": "what the town calls it",
+      "near": "today | soon",
+      "days": "how many days off it is",
+      "said": "the same, as a person says it",
+      "kept": "rich | plain | none",
+      "why": "hunger | siege | fire, when none is held"
+    },
+    "fate": {
+      "doc": "A throne that changed hands, a realm that is gone or the plague, while somebody of the town or its realm still remembers it (game/people/town_fates.gd); only in the fate.* lines.",
+      "realm": "the realm it happened to",
+      "ruler": "who rules it now",
+      "old_ruler": "who ruled it before",
+      "conqueror": "the realm that ended it",
+      "ago": "how long since, as a person says it (a month ago)"
     },
     "quirk": {
       "arg": "argument of the quirk being voiced, rendered via lexicon.quirk_args"

@@ -123,7 +123,7 @@ var _in_tick := false
 var _frame_us := 0
 var _session_w: WeakRef = null      # the bound ValleySession: its notice board knows the spells a player has learned
 ## A learned spell's staff tracer and audio key, by its substance (the three SPELLS rows use these keys).
-const ELEMENT_OF_SUBSTANCE := {"heat": "fire", "water": "water", "charge": "charge"}
+const ELEMENT_OF_SUBSTANCE := {"heat": "fire", "water": "water", "charge": "charge", "cold": "frost"}
 
 
 func setup(opts: Dictionary = {}) -> ValleySpellCaster:
@@ -210,9 +210,9 @@ func evaluate_ward(world_point: Vector3, incoming_substance: String, raw_damage:
 	if m9_bridge == null:
 		return {"ok": true, "warded": false, "final_damage": raw_damage}
 	var site := site_near(world_point)
-	if site == null:
-		return {"ok": true, "warded": false, "final_damage": raw_damage}
-	var res := m9_bridge.evaluate_ward_mitigation(site.site_id, site.to_local(world_point), incoming_substance, raw_damage)
+	# cloud SK magic: with no site here, the wards that stand on open ground answer (SpellField)
+	var res := m9_bridge.evaluate_ward_mitigation(site.site_id if site != null else _M9Bridge.WORLD_SITE,
+		site.to_local(world_point) if site != null else world_point, incoming_substance, raw_damage)
 	if bool(res.get("warded", false)):
 		ward_turned.emit(int(res.ward_id), world_point, res)
 	return res
@@ -231,7 +231,19 @@ func import_m9_state(raw: Variant) -> Dictionary:
 ## The spells `player_slot` can select: the three SPELLS, then every catalogue spell (data/magic/spells.json, so a
 ## data pack's rows too) the player has learned from an errand on the notice board (ValleyErrands.learned_spells).
 ## A learned spell is the same catalogue id for the bolt and the touch; MagicSystem refuses what the slot cannot cast.
+## Then (cloud SK magic) the spells written in the slot's own book: {composed = index in the book, recipe}.
 func spells_of(player_slot: int) -> Array:
+	var out := _known_spells(player_slot)
+	if m9_bridge != null:
+		var book := m9_bridge.spellbook_of(player_slot)
+		for i in book.size():
+			var sub := String(book[i].get("substance", ""))
+			out.append({name = ValleyMagicLife.spell_name(book[i]), bolt = "", touch = "", composed = i, recipe = book[i],
+				element = String(ELEMENT_OF_SUBSTANCE.get(sub, sub)), school = sub})
+	return out
+
+
+func _known_spells(player_slot: int) -> Array:
 	var out: Array = SPELLS.duplicate()
 	var s: Object = _session_w.get_ref() if _session_w != null else null
 	var board: Object = s.get(&"quest_board") if s != null else null
@@ -257,6 +269,8 @@ func select_spell(player_slot: int, index: int) -> Dictionary:
 	var book := spells_of(player_slot)
 	var i := posmod(index, book.size())
 	selection[player_slot] = i
+	if book[i].has("composed"):
+		m9_bridge.select_composed(player_slot, int(book[i].composed))
 	spell_selected.emit(player_slot, i, String(book[i].name))
 	return book[i]
 
@@ -279,6 +293,9 @@ func element_of(player_slot: int) -> String:
 ## (120 > 50)", "op paint not available yet (p2)"); the toast says what it means in the world.
 static func refusal_line(why: String) -> String:
 	var w := why.strip_edges().to_lower()
+	if w == "rot_today":                       # cloud SK magic: the theme's words (magic/walked.json)
+		var d: Variant = DataPacks.theme_json("magic/walked.json")
+		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_rot_today", "")) if d is Dictionary else ""
 	if w.begins_with("not enough will"):
 		return "The spell fizzles: your will is spent."
 	if w.begins_with("too many cells"):
@@ -323,6 +340,19 @@ static func sk_school_fx(b: SkillBook, player_slot: int, substance: String, suff
 ## cloud SK: how deep into Will debt a cast of `substance` may go, as a share of the pool (0.5 without a perk).
 static func sk_debt_floor(b: SkillBook, player_slot: int, substance: String) -> float:
 	return 0.5 + sk_school_fx(b, player_slot, substance, ".overcast_add", 0.0)
+
+
+## cloud SK act (elements.act_blood): (slot, hp, pay) -> bool, the caster's own blood for the Will that is not there
+## (SkActs sets it: the body is the scene's). `hand_mult`: what a spell from the bare hand costs (LivingValley).
+var blood_fn: Callable = Callable()
+var hand_mult := 1.0
+
+
+## The health a cast of `sub` short by `short` Will would take, and takes it when `pay`. False: refused as ever.
+func sk_blood(ps: int, sub: String, short: float, pay: bool) -> bool:
+	if not blood_fn.is_valid() or sk_school_fx(sk_book(), ps, sub, ".act_blood", 0.0) < 1.0:
+		return false
+	return bool(blood_fn.call(ps, clampf(4.0 + 0.5 * short, 5.0, 25.0), pay))
 
 
 ## cloud SK: Will's comeback for a slot: {rate_mult (mysteries.will_regen_mult), wait_s (3 s x
@@ -397,7 +427,7 @@ func _start_build(pick: Dictionary) -> bool:
 	if sites.size() >= MAX_SITES and not _drop_cold_site():
 		return false
 	var sid := String(pick["id"])
-	var o := _site_opts({id = sid, kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)})
+	var o := _site_opts({id = sid, kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick), home = pick.get("home", {})})
 	var site := ValleyMatterSite.new()
 	var holder := {}
 	var want_meshes := visuals and async_step
@@ -485,7 +515,7 @@ func ensure_site_near(world_p: Vector3) -> ValleyMatterSite:
 	if pick.is_empty():
 		return null
 	if sync_build:
-		return add_site({id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)})
+		return add_site({id = String(pick["id"]), kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick), home = pick.get("home", {})})
 	_start_build(pick)
 	return null
 
@@ -590,6 +620,8 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	# at a cottage). A site's own MagicSystem checks the cast first, so a cast it would refuse costs nothing.
 	var pre := (magic_of[site.site_id] as MagicSystem)._validate(int(p.actor), data.spell(spell)) if site != null else _validate_free(spell)
 	if pre == "":
+		pre = _hand_refuses(player_slot, String(sp.school))   # cloud SK magic
+	if pre == "":
 		var charged := charge_will(int(p.actor), spell)
 		pre = String(charged.why)
 		out["will_over"] = float(charged.get("over", 0.0))
@@ -655,6 +687,8 @@ func cast_composed(
 	var body := site.actors.body(actor_id) if (site != null and site.actors != null) else {}
 	var pre := m9_bridge.validate_recipe(recipe, knobs, body)
 	if pre == "":
+		pre = _hand_refuses(player_slot, sub)                 # cloud SK magic
+	if pre == "":
 		var charged := _charge_will_cost(actor_id, float(recipe.get("will_cost", 1.0)), sub)
 		pre = String(charged.why)
 		out["will_over"] = float(charged.get("over", 0.0))
@@ -702,6 +736,26 @@ func cast_composed(
 	return out
 
 
+## cloud SK magic: a school that does not answer this hand today ("" = it does), asked before any Will is paid.
+func _hand_refuses(player_slot: int, school: String) -> String:
+	if school != "sanctity" or _session_w == null:
+		return ""
+	var s: Object = _session_w.get_ref()
+	var gs := s.get(&"game_session") as GameSession if s != null else null
+	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null else null   # (only looked at: a rig without it has no such rule)
+	return "rot_today" if c != null and c.rot_today(player_slot) else ""
+
+
+## cloud SK magic: sanctity's price: no Will comes back to this caster for `seconds`, whatever he casts meanwhile.
+func hush_will(actor_id: int, seconds: float) -> void:
+	var w := will_of(actor_id)
+	w["hushed_until"] = maxf(float(w.get("hushed_until", -1e9)), _will_t + seconds)
+
+
+func hush_left(actor_id: int) -> float:
+	return maxf(0.0, float(will_of(actor_id).get("hushed_until", -1e9)) - _will_t)
+
+
 func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dictionary:
 	var w := will_of(actor_id)
 	var cost := maxf(0.0, base_cost) * float(knobs["magic.cost_scale"])
@@ -709,8 +763,11 @@ func _charge_will_cost(actor_id: int, base_cost: float, substance := "") -> Dict
 	var b := sk_book()
 	var ps := _slot_of_actor(actor_id)
 	cost *= sk_school_fx(b, ps, substance, ".will_cost_mult", 1.0)
-	if float(w.cur) - cost < -sk_debt_floor(b, ps, substance) * float(w.max):
-		return {why = "not enough will", cost = cost, over = 0.0}
+	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, substance) * float(w.max))
+	if cost > room:
+		if not sk_blood(ps, substance, cost - room, true):
+			return {why = "not enough will", cost = cost, over = 0.0}
+		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
 	w.last_cast = _will_t
@@ -760,13 +817,22 @@ func will_short(player_slot: int) -> bool:
 	if p.is_empty():
 		return false
 	var w := will_of(int(p.actor))
-	var row := data.spell(String(spell_of(player_slot).bolt))
-	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	var readied := spell_of(player_slot)
+	var row: Dictionary = readied.recipe if readied.has("recipe") else data.spell(String(readied.bolt))
+	var cost := _row_cost(row) * float(knobs["magic.cost_scale"])
 	# cloud SK: the same price and debt floor charge_will uses.
 	var b := sk_book()
 	var sub := String(row.get("substance", ""))
 	cost *= sk_school_fx(b, player_slot, sub, ".will_cost_mult", 1.0)
-	return float(w.cur) - cost < -sk_debt_floor(b, player_slot, sub) * float(w.max)
+	var short := cost - maxf(0.0, float(w.cur) + sk_debt_floor(b, player_slot, sub) * float(w.max))
+	return short > 0.0 and not sk_blood(player_slot, sub, short, false)
+
+
+## cloud SK magic: what a row costs in the valley: the walked price of its school and shape (SpellCraft.will_cost), else the
+## catalogue's own, which goes by the matter the spell moves. A written spell carries its price (ValleyM9SpellBridge.cost_fn).
+func _row_cost(row: Dictionary) -> float:
+	var c := -1.0 if row.has("recipe_hash") else SpellCraft.will_cost(String(row.get("substance", "")), String(row.get("form", "")))
+	return c if c >= 0.0 else float(row.get("will_cost", 0.0))
 
 
 ## Spends a spell's Will for `actor_id` (MagicSystem's rule: overcast into debt down to -50 % of the pool, refused
@@ -774,14 +840,17 @@ func will_short(player_slot: int) -> bool:
 func charge_will(actor_id: int, spell_id: String) -> Dictionary:
 	var row := data.spell(spell_id)
 	var w := will_of(actor_id)
-	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	var cost := _row_cost(row) * float(knobs["magic.cost_scale"])
 	# cloud SK: the caster's magic skill (by the school) prices the cast and sets how deep into debt it may go.
 	var b := sk_book()
 	var ps := _slot_of_actor(actor_id)
 	var sub := String(row.get("substance", ""))
-	cost *= sk_school_fx(b, ps, sub, ".will_cost_mult", 1.0)
-	if float(w.cur) - cost < -sk_debt_floor(b, ps, sub) * float(w.max):
-		return {why = "not enough will", cost = cost, over = 0.0}
+	cost *= sk_school_fx(b, ps, sub, ".will_cost_mult", 1.0) * hand_mult
+	var room := maxf(0.0, float(w.cur) + sk_debt_floor(b, ps, sub) * float(w.max))
+	if cost > room:
+		if not sk_blood(ps, sub, cost - room, true):
+			return {why = "not enough will", cost = cost, over = 0.0}
+		cost = room                                # cloud SK act: what Will there is, and blood for the rest
 	var over := maxf(0.0, cost - float(w.cur))
 	w.cur = float(w.cur) - cost
 	w.last_cast = _will_t
@@ -811,6 +880,8 @@ func _regen_will(dt: float) -> void:
 		var w: Dictionary = will_of(id)   # cloud SK: will_of keeps the pool's size (mysteries.will_pool_mult)
 		# cloud SK: the caster's mysteries perks (sk_regen): how soon and how fast Will comes back.
 		var rg := sk_regen(b, _slot_of_actor(id))
+		if _will_t < float(w.get("hushed_until", -1e9)):
+			continue                             # cloud SK magic: hush_will
 		if _will_t - float(w.last_cast) >= float(rg.wait_s) and float(w.cur) < float(w.max):
 			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * float(rg.rate_mult) * dt)
 

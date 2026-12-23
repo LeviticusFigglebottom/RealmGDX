@@ -17,7 +17,7 @@
     },
     "medicine_2a": {
       "name": "Field Dressing",
-      "doc": "Your band's fallen get up sooner: a downed member lies 30% less long before standing again."
+      "doc": "Reach a fallen member of your band with a dressing in your pack and you can bind them up where they lie: they stand at once. Left alone, they lie 30% less long before standing again."
     },
     "medicine_2b": {
       "name": "Healer's Courtesy",
@@ -87,5 +87,10 @@
       "name": "No One Left Behind",
       "doc": "Your band's downed get up in 40% less time and with a fifth more of their health."
     }
+  },
+  "lines": {
+    "act.medicine.dress": "You bind the wound. They are up.",
+    "act.medicine.dress.none": "You have nothing to bind it with.",
+    "act.medicine.dress.prompt": "Bind up {name}"
   }
 }

@@ -311,6 +311,15 @@ func riposte_window_open() -> bool:
 	return clock < _riposte_until
 
 
+## cloud SK: whom the parry opened, and that opening used up by something other than a blow (SkActs, the bind).
+func riposte_on() -> String:
+	return _riposte_on
+
+
+func spend_riposte() -> void:
+	_riposte_until = 0.0
+
+
 # ---------------------------------------------------------------------------------------------- helpers
 
 func _apply_hitstop(s: float) -> void:

@@ -1,6 +1,17 @@
 {
  "format": "realm-errands/1",
  "schema_version": 1,
- "doc": "Errands: small authored quests a data pack posts on the settlement's notice board (ValleyErrands, docs/MODDING.md). The game ships none; a pack adds rows. Row: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}.",
- "errands": []
+ "doc": "Errands: small authored quests a data pack posts on the settlement's notice board (ValleyErrands, docs/MODDING.md). The game ships one, offered only while nothing else on the board can be done (when_idle); a pack adds rows. Row: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board) or {slain} (a person key of people/data/valley_cast.json), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}.",
+ "errands": [
+  {
+   "id": "crag_captain",
+   "title": "The Captain on the Crag",
+   "offer": "Gorm Ironhand and his men hold the crag. The watch pays for his death, and asks no more than that.",
+   "objective": "Kill Gorm Ironhand on the crag, then come to the board for the pay.",
+   "done_line": "The watch pays you for Gorm Ironhand. The crag road is quiet.",
+   "goal": {"slain": "bandit_cleaver"},
+   "reward": {"pay": 40},
+   "when_idle": true
+  }
+ ]
 }

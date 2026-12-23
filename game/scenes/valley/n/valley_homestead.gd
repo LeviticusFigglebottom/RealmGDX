@@ -27,6 +27,7 @@ extends Node3D
 ##   SAVES    ValleyHomesteadSave (TRVL valley_homestead) + the livelihoods (TRVL livelihoods_json).
 ## Per player slot, no singletons, RealmRng draws only, nouns and lines from data.
 
+const OWN_HOURS := 6                 # cloud SK act: what a stage raised with one's own hands takes of the day
 const NODE_NAME := "ValleyHomestead"
 const DATA_PATH := "progression/homestead_live.json"
 const HOME_ID := "plot_home"
@@ -707,6 +708,9 @@ func table_choices(slot: int) -> Array:
 				var wage := build_wage(s, slot, plan_id, stg)
 				out.append({"id": "hire", "text": word("hire", {"next": word("next_stage_%d" % (stg + 1)), "wage": wage}),
 					"enabled": have >= wage, "hint": word("hire_hint")})
+				if SkActs.has_act(s, slot, "engineering.act_own_hands"):      # cloud SK act: no builders, his own back
+					out.append({"id": "own_hands", "text": SkActs.words(s, "act.engineering.own", {"next": word("next_stage_%d" % (stg + 1))}),
+						"enabled": not _night(), "hint": SkActs.words(s, "act.engineering.own.hint")})
 			out.append({"id": "camp", "text": word("camp"), "enabled": _night(), "hint": word("camp_hint") if _night() else word("sleep_hint_day")})
 		"home":
 			var biz := business(slot)
@@ -873,6 +877,20 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			st["paid_stage"] = stg
 			st["work_days"] = 0
 			return {"ok": true, "line": word("hired", {"next": word("next_stage_%d" % (stg + 1))})}
+		"own_hands":
+			# cloud SK act (engineering.act_own_hands): the stage without a wage: his own OWN_HOURS now, and a day more.
+			var st4: Dictionary = state.get(slot, {})
+			var stg4 := stage(slot)
+			if phase(slot) != "building" or int(st4.get("paid_stage", -1)) == stg4 or not SkActs.has_act(s, slot, "engineering.act_own_hands"):
+				return {"ok": false, "error": "nothing"}
+			st4["paid_stage"] = stg4
+			st4["work_days"] = -1
+			var a4 := _actor(slot)
+			if a4 != null and a4.vitals != null:
+				a4.vitals.stamina = minf(a4.vitals.stamina, a4.vitals.max_stamina * 0.1)
+			if host != null and slot == _slot():
+				ValleyOrientation.pass_minutes(host, OWN_HOURS * 60)
+			return {"ok": true, "line": SkActs.words(s, "act.engineering.own.done")}
 		"furnish":
 			var item := String((cfg().get("furnish", {}) as Dictionary).get(arg, ""))
 			var cost := furnish_cost(s, slot, item)

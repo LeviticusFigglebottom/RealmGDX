@@ -35,8 +35,12 @@ const K_SAB := 0x0A40
 
 static var _doc: Dictionary = {}
 
+const NODE := "TownOwnStalls"
+
 var _last_day := -1
 var _inj_t := 0.0
+var _drawn := ""
+var look: Dictionary = {}       # the founded stalls that stand now, for tests and the PC's pictures: {bid: {pos, yaw, minded}}
 
 
 # ------------------------------------------------------------------ data
@@ -296,6 +300,11 @@ static func rival_share_bp(e: Dictionary) -> int:
 	if String(e.get("markup", "fair")) == "high" and order.find(String(r.get("markup", "fair"))) < order.find("high"):
 		s += int(rv.get("undercut_bp", 2500))
 	return clampi(s, 0, 7000)
+
+
+## The part of `week` the business was the player's, in bp (TownOwnTrade.part_of_week: the one rule, two lanes had it).
+static func open_days_bp(e: Dictionary, week: int) -> int:
+	return roundi(TownOwnTrade.part_of_week(e, week) * float(BP))
 
 
 ## One week of `e` (pure, does not change `e`): {week, takings, wages, tax, theft, net, rival_bp, goods, sold, rent}.
@@ -685,7 +694,43 @@ func _uninject(tl: Object, lv: Node, bid: String) -> void:
 				bs.remove_at(i)
 
 
+## The shop a merchant's journey starts with (experiences.json `own_business`; cloud PR): the first business of the
+## first kind named that the walked town has. {} when this journey brings none.
+static func start_shop(tl: Object, lv: Node) -> Dictionary:
+	var s: Object = lv.get(&"session") if lv != null else null
+	var j: Variant = s.get(&"journey") if s != null else null
+	if tl == null or not (j is Dictionary) or not (j as Dictionary).has("experience_business"):
+		return {}
+	var had := String((j as Dictionary)["experience_business"])
+	var ts: Array = tl.call(&"towns", lv) as Array
+	if ts.is_empty():
+		return {}
+	var bs: Array = (ts[0] as Dictionary)["businesses"]
+	for kind: Variant in JourneyExperiences.find(String(((j as Dictionary).get("experience", {}) as Dictionary).get("id", ""))).get("own_business", []):
+		for b: Dictionary in bs:
+			if (had == "" and String(b["kind"]) == String(kind)) or (had != "" and String(b["bid"]) == had):
+				return b
+	return {}
+
+
+## Hands it over once: the entry a purchase makes, the keeper staying on, nothing taken from the purse.
+func _hand_over(tl: Object, lv: Node) -> void:
+	var j: Variant = lv.get(&"session").get(&"journey")
+	if not (j is Dictionary) or String((j as Dictionary).get("experience_business", "-")) != "":
+		return
+	var b := start_shop(tl, lv)
+	if b.is_empty():
+		return
+	(j as Dictionary)["experience_business"] = String(b["bid"])
+	var rec := record(lv)
+	if not owns(rec, String(b["bid"])):
+		(rec["owned"] as Dictionary)[String(b["bid"])] = new_entry(_seed(lv), _slot(lv), b, sale_price(b), TownLife.today(lv), false,
+			_rival_biz(tl, lv, String(b["sid"]), String(b["kind"]), String(b["bid"])))
+
+
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	if lv != null and lv.get(&"session") != null:
+		_hand_over(tl, lv)
 	if lv == null or lv.get(&"session") == null or not _has_rec(lv):
 		return
 	_inj_t -= dt
@@ -698,6 +743,62 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		_last_day = day
 		sync(tl, lv, rec)
 	inject(tl, lv, rec)
+	_stand(lv, rec)
+
+
+## A business founded where no house was free is a stall of its own: its table and goods, and whoever is hired behind it
+## from opening to closing. With nobody hired the table stands alone.
+func _stand(lv: Node, rec: Dictionary) -> void:
+	var here: Array = []
+	var hour := TownLife.hour_of(lv)
+	for e: Dictionary in (rec.get("owned", {}) as Dictionary).values():
+		if bool(e.get("founded", false)) and String(e.get("building_id", "")) == valley_front_id():
+			var minded := not (e.get("staff", []) as Array).is_empty() and TownModel.is_open(e, hour)
+			here.append([e, minded])
+	var key := "%d;" % lv.get_instance_id() + ",".join(PackedStringArray(here.map(func(r: Array) -> String: return "%s:%s:%s" % [(r[0] as Dictionary)["bid"], (r[0] as Dictionary)["pos"], r[1]])))
+	if key == _drawn:
+		return
+	_drawn = key
+	look = {}
+	var old := lv.get_node_or_null(NODE)
+	if old != null:
+		old.name = NODE + "Gone"
+		old.queue_free()
+	if here.is_empty():
+		return
+	var f := cfg("found")
+	var stand := f.get("stand", {}) as Dictionary
+	var si := StandIns.make(lv, NODE)
+	var w: Object = lv.get(&"world")
+	var yaw := deg_to_rad(float((f.get("valley_frontage", {}) as Dictionary).get("yaw_deg", 0.0)))
+	var out := Vector3(sin(yaw), 0.0, cos(yaw))      # the side the customers stand on
+	var side := Vector3(out.z, 0.0, -out.x)
+	for r: Array in here:
+		var e: Dictionary = r[0]
+		var p: Array = e["pos"] as Array
+		var at := StandIns.low_ground(w, Vector3(float(p[0]), float(p[1]), float(p[2])), 0.6)
+		look[String(e["bid"])] = {"pos": at, "yaw": yaw, "minded": bool(r[1])}
+		if bool(r[1]):
+			si.person("hand:" + String(e["bid"]), {"role": &"merchant", "wealth": &"common"}, StandIns.low_ground(w, at - out * 1.1), yaw, &"idle_look")
+		var props: Array = stand.get(String(e["kind"]), stand.get("other", [])) as Array
+		var where := [Vector3.ZERO, side * 1.5, -side * 1.4]
+		for i in mini(props.size(), where.size()):
+			si.prop(String(props[i]), StandIns.low_ground(w, at + (where[i] as Vector3)), yaw, i == 0)
+
+
+static func valley_front_id() -> String:
+	return "%s:%s:frontage" % [TownLife.VALLEY_SID, PART]
+
+
+## Where a stall founded in the walked town stands: kept free by others who set up there (TownVisitors). [] without a world.
+static func valley_front(lv: Node) -> Array:
+	var vf := cfg("found").get("valley_frontage", {}) as Dictionary
+	var w: Object = lv.get(&"world")
+	if w == null or not w.has_method(&"get_landmarks"):
+		return []
+	var at: Variant = (w.call(&"get_landmarks") as Dictionary).get(String(vf.get("landmark", "")), null)
+	var off: Array = vf.get("off", [0.0, 0.0]) as Array
+	return [(at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))] if at is Vector3 else []
 
 
 ## The town's host for founding: the first of found.host_kinds the town has.
@@ -730,6 +831,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	if _has_rec(lv):
 		sync(tl, lv, rec)
 		inject(tl, lv, rec)
+	if bool(biz.get("visiting", false)):       # gone tomorrow: nobody buys a stall that leaves
+		return out
 	if owns(rec, bid):
 		out.append(_manage_choice(rec, bid, word("manage")))
 	else:
@@ -1184,15 +1287,9 @@ func frontage(tl: Object, lv: Node, town: Dictionary) -> Dictionary:
 			if String(b.get("type", "")) == String(t_v) and not used.has(String(b.get("id", ""))):
 				return {"building_id": String(b.get("id", "")), "pos": b.get("pos", Vector3.ZERO)}
 	if String(town.get("sid", "")) == TownLife.VALLEY_SID:
-		var vf := cfg("found").get("valley_frontage", {}) as Dictionary
-		var bid := "%s:%s:frontage" % [TownLife.VALLEY_SID, PART]
-		var w: Object = lv.get(&"world")
-		if used.has(bid) or w == null or not w.has_method(&"get_landmarks"):
-			return {}
-		var at: Variant = (w.call(&"get_landmarks") as Dictionary).get(String(vf.get("landmark", "")), null)
-		if at is Vector3:
-			var off: Array = vf.get("off", [0.0, 0.0]) as Array
-			return {"building_id": bid, "pos": (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))}
+		var at := valley_front(lv)
+		if not used.has(valley_front_id()) and not at.is_empty():
+			return {"building_id": valley_front_id(), "pos": at[0]}
 	return {}
 
 

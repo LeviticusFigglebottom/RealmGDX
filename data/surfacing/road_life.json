@@ -827,6 +827,12 @@
       "Morning. If it is still morning; the road makes the hours long.",
       "Peace on your way."
     ],
+    "greet_dark": [
+      "Who's there? Oh. Good evening, then.",
+      "Late to be out, for you and for us.",
+      "We meant to be under a roof by now. You too, I suppose.",
+      "Evening. Walk where I can see your hands, and we'll be friends."
+    ],
     "greet_night": [
       "Sit by the fire if you like; it is a long night.",
       "Quiet. Others are sleeping."
@@ -838,7 +844,10 @@
       "Off to the fair, are you? So is half the valley."
     ],
     "greet_war": [
-      "Keep your eyes open. There's war on the wind."
+      "Keep your eyes open. There's a war on.",
+      "You carry your own arms? Good. The war makes thieves of hungry men.",
+      "Every town asks us which side we're for. We're for getting home.",
+      "If you see banners, get off the road and let them by. We do."
     ],
     "reply_greet": "\"And to you. We are bound for {to}, out of {from}.\"",
     "reply_way": "\"This is {road}. Back that way lies {from}; on ahead, {to}, some {dist} on.\"",

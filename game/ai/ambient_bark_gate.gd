@@ -56,6 +56,9 @@ var _pick_n := 0
 var memory: LineMemory = null
 var memory_slot := 0
 var weather_fn: Callable = Callable()
+## Cloud X rank: (resident key or "", entity id, role, age band, max chars, the moment's tags, where a road person is
+## bound) -> a word in passing for who the player is (ValleyRegard.street_line), "" for a stranger. Unset: nothing changes.
+var regard_line_fn: Callable = Callable()
 var clock: Object = null                 # ValleyClock (day(), minute_of_day()) for a memory of the gate's own
 var _own_memory := false
 
@@ -247,7 +250,18 @@ func pick_road_line(speaker: String, group_type: String, entity_id: int, road :=
 	var out: Dictionary = ends.get("out", {}) as Dictionary
 	var to := String(ends.get("in", "town")) if s_dir < 0.0 else String(out.get(road, out.get("", "the next town")))
 	var band := LineMemory.time_band(int(clock.call(&"minute_of_day")) if clock != null else 720)
+	if regard_line_fn.is_valid():
+		var rl := String(regard_line_fn.call("", entity_id, group_type, "adult", max_chars - speaker.length() - 2, _moment(band), to))
+		if rl != "":
+			return rl
 	return _pick_fitting(speaker, ((_doc.get("road", {}) as Dictionary).get(group_type, []) as Array), entity_id, _moment(band), {"to": to})
+
+
+## What a resident passing the player says of who he is ("" = nothing: they speak of their work or the hour).
+func regard_line(speaker: String, key: String, entity_id: int, role: String, age: String, hour_f: float) -> String:
+	if not regard_line_fn.is_valid():
+		return ""
+	return String(regard_line_fn.call(key, entity_id, role, age, max_chars - speaker.length() - 2, _moment(LineMemory.time_band(int(hour_f * 60.0))), ""))
 
 
 ## The moment's tags: the weather (weather_fn) and the hour's band.

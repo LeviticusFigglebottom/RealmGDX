@@ -26,6 +26,37 @@ func _init(p_session: Object, p_slot: int = 0, p_strings: UiStrings = null) -> v
 	super(p_session, p_slot, p_strings)
 
 
+# ------------------------------------------------------------------ attributes (cloud SK: the skill trees' own model answers)
+
+var _trees: SkillTreeModel = null
+
+
+func trees() -> SkillTreeModel:
+	if _trees == null:
+		_trees = SkillTreeModel.new(session, player_slot, strings)
+	return _trees
+
+
+## Points to spend, then the six attributes; `actions` holds "raise_attribute" while a point can go there.
+func attribute_cards() -> Array:
+	var tm := trees()
+	var cards := tm.attribute_cards()
+	if cards.is_empty():
+		return cards
+	for c: Dictionary in cards:
+		c["actions"] = ["raise_attribute"] if bool(c.get("enabled", false)) else []
+	return [tm.summary_card()] + cards
+
+
+func raise_attribute(attr_id: String) -> Dictionary:
+	var r := trees().raise_attribute(attr_id)
+	if bool(r.get("ok", false)):
+		r["message"] = t("skilltree.raised", {"name": SkillBook.of(session).word("attributes", attr_id), "value": int(r["value"])})
+	else:
+		r["message"] = t("skilltree.reason.attr_full" if String(r.get("reason", "")) == "max" else "skilltree.reason.no_attr_points")
+	return r
+
+
 # ------------------------------------------------------------------ backend readers
 
 func _weapon_skills() -> WeaponSkills:

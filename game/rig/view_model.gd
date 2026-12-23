@@ -265,6 +265,26 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 		sleeve.set_surface_override_material(0, _vm_mat)
 		fore.add_child(sleeve)
 		apply_viewmodel_shader(arm)
+	_mark_arms()
+
+
+## The marks on his own hands and forearms (VoxelRig.set_marks: the same numbers).
+var marks := Vector4.ZERO
+
+
+func set_marks(to: Vector4) -> void:
+	if to != marks:
+		marks = to
+		_mark_arms()
+
+
+func _mark_arms() -> void:
+	for arm: Node3D in [arm_r, arm_l]:
+		if arm == null:
+			continue
+		for n: Node in arm.get_children() + arm.get_node("Fore").get_children():
+			if n is MeshInstance3D:
+				(n as MeshInstance3D).set_instance_shader_parameter(&"body_marks", marks)
 
 
 ## Shows one shape of hand (HandMesh.SHAPES); nothing to do until the sculpted arms are in.

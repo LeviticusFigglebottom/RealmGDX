@@ -275,6 +275,12 @@ func _process(dt: float) -> void:
 		_meal_accum = 0.0
 		_run_meals(_slot())
 	if not active():
+		_accum += dt
+		if _accum >= SAMPLE_S:                  # needs off: a shrine's blessing (cloud CT) and a meal (_run_meals) move the hero's wind
+			_accum = 0.0
+			var hero := _actor(_slot())
+			if hero != null:
+				_apply_effects(_slot(), hero)
 		return
 	var slot := _slot()
 	var a := _actor(slot)
@@ -523,13 +529,15 @@ static func _shown_diseases(st: Dictionary) -> Array[String]:
 # ------------------------------------------------------------------ effects and readout
 
 ## The hero's stamina regenerates at the needs' pace (FullNeedsDiseaseSim.stamina_regen_mult), bounded to
-## [EFFECT_FLOOR, EFFECT_CEIL] of the hero's own rate. Untouched when the pace is normal.
+## [EFFECT_FLOOR, EFFECT_CEIL] of the hero's own rate, times a shrine's blessing while one runs (TownBlessing, cloud CT;
+## it holds in every needs mode). Untouched when the pace is normal.
 func _apply_effects(slot: int, a: RigActor) -> void:
 	if a.vitals == null:
 		return
 	var pace := pace_for(LoreSk.book(_session()), slot, float(_state(slot).get("stamina_regen_mult", 1.0))) if active() \
 		else 1.0 + (0.0 if planted_idle_meal else float(_sim().meal_bonus(slot)["stamina"]) if _sim() != null else 0.0)   # cloud SK, cloud W
 	var mult := clampf(pace, EFFECT_FLOOR, EFFECT_CEIL)
+	mult *= TownBlessing.stamina_mult(host, slot)
 	if is_equal_approx(mult, 1.0):
 		_restore_regen(slot)
 		return

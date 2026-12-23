@@ -247,6 +247,11 @@ func choices(station: String) -> Array:
 		_mend_row(out, sess, sc, slot)
 	if station == "kitchen":
 		_eat_row(out, sess, slot)
+	var scrap := sc.scrap_piece(sess, slot) if station == "forge" else null      # cloud SK act: smithing.act_melt
+	if scrap != null:
+		var coal := sc.shortfall(sess, slot, {"goods": {"timber": 1}, "flora": {}})
+		out.append({"id": "melt", "text": SkActs.words(sess, "act.smithing.melt", {"piece": scrap.display_name}), "hint": SkActs.words(sess, "act.smithing.melt.hint"),
+			"enabled": coal.is_empty()})
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
@@ -403,6 +408,8 @@ func _on_choice(id: String) -> void:
 			res = send(&"station_sell", {"station": st})
 		"buy":
 			res = send(&"station_buy", {"station": st})
+		"melt":
+			res = send(&"station_sell", {"station": st, "melt": true})
 		_:
 			if id.begins_with("deep:"):
 				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "process": pk["process"], "mode": "deep", "step": id.substr(5)})

@@ -114,7 +114,7 @@ func _learn(source_id: String, amount: float) -> Dictionary:
 # ------------------------------------------------------------------ roguery
 
 func _on_deed(rec: Dictionary) -> void:
-	if int(rec.get("slot", -1)) != slot or String(rec.get("kind", "")) != "Theft" or String(rec.get("subkind", "")) != "stall":
+	if int(rec.get("slot", -1)) != slot or String(rec.get("kind", "")) != "Theft" or not (String(rec.get("subkind", "")) in ["stall", "purse"]):
 		return
 	# Both kinds of lift share the day's five (a thief who is always caught still learns, a little).
 	if not _allow("lift", LIFTS_PER_DAY):

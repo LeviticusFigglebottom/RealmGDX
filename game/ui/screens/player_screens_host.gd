@@ -683,8 +683,10 @@ func bind_m7_m8(
 	var bus := _command_bus
 	var aid := _actor_id
 	var seqp := _seq_provider
-	_defer(&"character", func(s: Control) -> void: (s as CharacterScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
+	var trees_fn: Callable = extra_ctx.get("skill_trees", Callable()) if extra_ctx.get("skill_trees") is Callable else Callable()
+	_defer(&"character", func(s: Control) -> void:
+		(s as CharacterScreen).skill_trees_fn = trees_fn      # cloud SK: attribute points and perk choices
+		(s as CharacterScreen).bind(ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
 	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
 		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
 	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()

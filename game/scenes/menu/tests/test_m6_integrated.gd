@@ -273,7 +273,7 @@ func _test_schema_config() -> void:
 	# Lane M: the count follows data/config/schema.json (275 at the M6 pin, lanes add knobs) instead of a fixed number.
 	var file_knobs := _schema_file_knob_count()
 	_check(file_knobs >= 275 and int(lr["knob_count"]) == file_knobs, "schema_275_knobs", "got %d of %d" % [int(lr["knob_count"]), file_knobs])
-	_check(int(lr["group_count"]) == 25, "schema_25_groups", "got %d" % int(lr["group_count"]))
+	_check(int(lr["group_count"]) == 26, "schema_26_groups", "got %d" % int(lr["group_count"]))
 	_check(int(lr["preset_count"]) == 6, "schema_6_presets", "got %d" % int(lr["preset_count"]))
 
 	# Dynamic UI widget coverage: 276/276 + 277th dynamic knob
