@@ -101,3 +101,6 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **G150.** Hunting has four entries for one trade. Wanted: one way to begin and one buyer, the other three gone or led there. Measured: QA starts, hunts and sells in one afternoon without a second card. Agree with Y on A05.
 4. **A04.** Mining is a card at one quarry face. Wanted: ore as coloured seams that shrink where he digs, and a second place with another ore. Measured: by keys, two places, seams differ before and after, kept after F9. Agree with DG.
 5. **A14.** Nothing ever breaks a night's sleep. Wanted: now and then a real party nearby wakes him, with a choice to hide, talk or fight. Measured: about one night in ten outside, the party found in the Chronicle, never in the first night.
+
+## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
+**The march moves the Chronicle and not the sky:** 61 minutes apart at the first blow, 40 after the terms (QA, on cloud-z-next2 42c8d9671). The clock is yours: one path for time that passes, and U's march uses it. Agree the call with U through their inbox; a test plays march, battle and terms and compares both clocks at each step.

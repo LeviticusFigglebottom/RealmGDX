@@ -161,3 +161,10 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **G131.** Errands he leaves vanish without a word. Wanted: when others solve one, a townsman says who did it and what came of it, within two days. Measured: QA leaves one notice for ten days and hears its end.
 4. **G026.** The Flagon sings of fixed heroes, never of this world. Wanted: a song each season on the year's biggest event, with its real names. Measured: two seeds, two different songs, each event found in the log.
 5. **G044.** Quirks hardly show: the quirk bark has one line. Wanted: ten more lines and one habit seen in the evening for each quirk. Measured: QA names the quirk of three townspeople after one evening without being told.
+
+## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
+1. **The Crown was not reached**: QA's player stood still on day 5 in a fenced pen by the yard near (28, 36). QA runs it again; find out whether it is the player's walk or the line, and mend what is yours.
+2. **In four lines the goal line does not name the next meeting** ("Rest the night at the Sunken Flagon."), only the map's mark knows. The goal line says who, where and when.
+3. **What You Left Behind is over in one hour of the first afternoon**, and a line that speaks of market day is told the same day. Give it days, as the other six have, with something that happens to the player between the meetings.
+4. The newcomer is not drawn into the seven lines: each needs one hook that comes to him in ordinary play, spread out (V198: not more than one new system in ten minutes).
+5. 6 of 41 endings were seen by QA. Show by your own player which endings can be reached by keys; those that cannot are faults.

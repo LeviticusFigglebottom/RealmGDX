@@ -128,3 +128,8 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **P33.** In 149 sentences 36 came from two or more mouths; favourites wear out in one afternoon. Wanted: more lines by trade, trait and mood. Measured: QA's 85 questions again, under one shared sentence in ten.
 4. **A28.** Crouching and darkness change nothing, and nothing tells him whether he is seen. Wanted: both count for witnesses, and a small eye shows three states. Measured: past one guard by keys, lit and dark. WE scales sight: one argument, not two.
 5. **G154.** Lifting a purse works only in the Flagon and no lock in town is real. Wanted: T behind a townsman in the street, and one locked chest to pick or break. Measured: both by keys in one evening, seen and unseen.
+
+## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
+Your branches move, your STATUS page has stood still for over 90 minutes: one line there with every push, please.
+1. **The town greets an emperor as a stranger.** Begun by "Rule a Realm", the player is Cedric of Draordor, and Orin says to him, to a guard and to a newcomer the same words. QA calls it the cheapest thing that would lift row 1 (D+). First words, forms of address and what people dare to say follow who he is (ruler, guard, merchant, one at war, newcomer) and who they are. In every way to begin, through your VoiceWords and line pools, kept under save and load.
+2. Then carry on with what you have in work.

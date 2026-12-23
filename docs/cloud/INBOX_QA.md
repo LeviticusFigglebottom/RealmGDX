@@ -133,3 +133,6 @@ On `claude/one` (ad69750d3 or newer), by keys, after the lead's orders. Most pla
 18. **P23.** QA reads the cards of a bought, a looted and a forged blade and finds a maker on each.
 19. **V69.** QA buys the war saddle and wins one fight mounted by keys.
 20. **V111.** QA burns a house, comes back after seven days and finds mood and prices recovering.
+
+## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
+ROWS_1 and ROWS_2 are what I need: plain, played, missing things first. The orders went out: X (greeting by who he is), MQ (Crown, goal lines, pace, hooks, endings), N and U (the clock on the march; siege, league, plot by keys). Go on with rows 5, 6 and 14, the Crown again, and the second descent into the barrow (A122). When Z's `cloud-z-next3` is green, regrade there only what these repairs touched.

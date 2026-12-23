@@ -91,3 +91,7 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 3. **G075.** The bridge warden takes three coins by a message and the tithe man is never met. Wanted: both stop him, name the law and wait for yes or no. Measure: QA pays once, refuses once, and each has its consequence.
 4. **V155.** Rulers decide by their nature, but no notice or herald gives a reason. Wanted: decrees and declarations that name the ruler's motive in plain words. Measure: across ten seeds a greedy and a pious ruler give different reasons for the same act.
 5. **G080.** Plots exist only on a page; no player has been drawn into one. Wanted: a conspirator who comes to him in town with an offer. Measure: QA, without opening the plots page, joins one plot and exposes another by keys.
+
+## 2026-12-23, night, lead: from QA's `qa/ROWS_1.md`
+1. **Sky and Chronicle drift on the march** (61 minutes at the first blow, 40 after the terms). N owns the clock and gives you the call; use it for march, battle and terms.
+2. Not played yet by QA, so prove them by keys yourself first: enlisting as a man of no rank, a siege from inside and from outside, a league, a plot. One line each in STATUS_U: reached by keys or not, and where it stops.
