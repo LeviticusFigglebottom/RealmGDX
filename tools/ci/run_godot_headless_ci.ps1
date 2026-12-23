@@ -535,6 +535,8 @@ $godotSuites = @(
     @{ Name = "test_ws3_talk"; Script = "res://tests/slice_ws3/test_ws3_talk.gd" },
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
     @{ Name = "test_ws3_bribe_kept"; Script = "res://tests/slice_ws3/test_ws3_bribe_kept.gd" },
+    # Cloud MQ: a fine paid, or a quiet going, in the talk panel counts as on the card (about 1.5 min).
+    @{ Name = "test_ws3_arrest_in_talk"; Script = "res://tests/slice_ws3/test_ws3_arrest_in_talk.gd" },
     @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
     @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
     # prod-quest: the orientation questline "The Road In" (docs/slice/prod-quest/README.md): the line's rules, journal,

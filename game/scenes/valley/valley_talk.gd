@@ -332,7 +332,24 @@ func _maud_trade(slot: int) -> void:
 		m.open_stable_card(slot)
 
 
+## The guard who has come for him, spoken to before his card opened: the answer goes the card's way (law, bounty, cell), and
+## the fine he names is the charge sheet's.
+func _arrest_answer(choice: String) -> Dictionary:
+	var d := _deeds()
+	var dp: ValleyDeedsPresenter = host.get(&"deeds_presenter") as ValleyDeedsPresenter if host != null and &"deeds_presenter" in host else null
+	if d == null or dp == null or int(d.arrest_goal(player_slot).get("guard", 0)) != talking:
+		return {}
+	var npc := talking
+	var r := dp.arrest_act(choice)
+	if not bool(r.get("ok", false)):
+		return {}
+	var lines: Array = (r["lines"] as Array).map(func(t: String) -> Dictionary: return {"who": npc, "text": t, "kind": "threat"})
+	return {"npc": npc, "player": _player_person(), "speaker": _giver_name(npc), "lines": lines, "menu": r["menu"], "closed": String(r["outcome"]) != "", "outcome": String(r["outcome"])}
+
+
 func _scene_choice(choice: String) -> Dictionary:
+	if choice.begins_with("arrest:"):
+		return _arrest_answer(choice.trim_prefix("arrest:"))
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
