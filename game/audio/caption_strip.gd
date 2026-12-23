@@ -422,8 +422,13 @@ static func split_to_fit(text: String, font: Font, font_size: int, room: float) 
 		var more := i < words.size() - 1
 		var shown := trial + (" …" if more else "")
 		if cur != "" and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
-			out.append(cur + " …")
-			cur = w
+			var end := maxi(cur.rfind(". "), maxi(cur.rfind("! "), cur.rfind("? ")))
+			if end > 0 and font.get_string_size(cur.left(end + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room * 0.25:
+				out.append(cur.left(end + 1))      # back to the last whole sentence: half of the next one is worth nothing in a fight
+				cur = cur.substr(end + 2) + " " + w
+			else:
+				out.append(cur + " …")
+				cur = w
 		else:
 			cur = trial
 			# A sentence end past the half-way mark is a better place to stop than the last word that fits.

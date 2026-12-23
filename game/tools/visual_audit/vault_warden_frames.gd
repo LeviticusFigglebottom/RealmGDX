@@ -117,6 +117,12 @@ func _run() -> void:
 		await _swing()
 	await create_timer(1.4).timeout
 	await _shot("%02d_kneels" % (n + 1))
+	pc.set_view(&"fp")                    # (over his shoulder the hero stands before the seal; his own eyes see it)
+	var knee := hz.get_warden_position()
+	knee.y -= 0.7                         # (_face looks two metres over what it is given)
+	_face(knee)
+	await _frames(8)
+	await _shot("%02d_kneels_fp" % (n + 1))
 	await create_timer(4.0).timeout
 	await _shot("%02d_what_he_gives" % (n + 2))
 	var seal := bool(hz.get_slot_profile(0).get("iron_seal_awarded", false))

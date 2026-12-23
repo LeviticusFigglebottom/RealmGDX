@@ -12,6 +12,7 @@ extends SceneTree
 ##        the way in, who draws off is come for, and with his four fires lit he is relieved without a blow
 ##   VW16 the warning's light does not paint him
 ##   VW15 the words under a blow are that blow's
+##   VW17 a line too long for the strip breaks where a sentence ends
 ##   VW7  walking off yields, falling loses: no seal, he is home, and he can be taken on again; a save in mid-fight
 ##        gives no seal and leaves him to be fought
 ## godot --headless --path game --script res://scenes/dungeon/tests/test_vault_warden.gd -- --player-session
@@ -143,6 +144,15 @@ func _run() -> void:
 	var w2: Array = warns.call(false)
 	_ok(String(w1[0]).begins_with("No guard will hold that.") and String(w1[0]).contains("The Vault Warden turns") and String(w1[1]) == "" and String(w2[1]).begins_with("No guard"),
 		"VW15 the sweep's warning opens with what to do and is gone under the next blow; planted: left alone it stands there still (%s)" % str(w1))
+
+	# ---------------------------------------------------------------- VW17
+	var long := "Meet it: a blow like that can be turned. The Vault Warden raises the halberd straight up over his crest."
+	var font := ThemeDB.fallback_font
+	var wide := font.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var pages := CaptionStrip.split_to_fit(long, font, 16, wide * 0.82)
+	var run_on := CaptionStrip.split_to_fit(long.replace(". ", ", "), font, 16, wide * 0.82)
+	_ok(pages.size() == 2 and pages[0].ends_with("turned.") and pages[1].begins_with("The Vault") and run_on.size() == 2 and run_on[0].ends_with("…"),
+		"VW17 a long line breaks at its sentence's end; one with no such end at a word (%s, %s)" % [str(pages), str(run_on)])
 
 	# ---------------------------------------------------------------- VW5
 	var nearest := 9.0
