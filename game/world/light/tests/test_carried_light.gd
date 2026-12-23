@@ -116,13 +116,12 @@ func _run() -> void:
 	var still := L.carries(lv.local_slot)
 	_burn(burn * 1.1)
 	await _phys(2)
-	_ok("CL2", half >= 45 and half <= 55 and second != null and second.item_id == torches[1] and on_key == torches[1] and still and ends == [["kit.torch", true], ["kit.torch", false]] and G.worn("off_hand") == null and L.light_at(chest.call() as Vector3) < 0.3,
+	_ok("CL2", half >= 45 and half <= 55 and second != null and second.item_id == torches[1] and on_key == torches[1] and still and G.item(torches[0]) == null and G.item(torches[1]) == null and ends == [["kit.torch", true], ["kit.torch", false]] and G.worn("off_hand") == null and L.light_at(chest.call() as Vector3) < 0.3,
 		"half way %d of 100 left; the next is lit and on the key: %s; then dark: %.2f; %s" % [half, second != null and on_key == torches[1], L.light_at(chest.call() as Vector3), str(ends)])
 
 	var third := _give("torch", 1)[0]
 	var lantern := _give("lantern", 1)[0]
-	lv.action_equip_weapon_in_slot(2, "greatsword", "iron")
-	lv.action_select_weapon_slot(2)
+	G.equip(_give("wpn.blade.great", 1)[0], "main_hand")
 	G.equip(third, "off_hand")
 	await _phys(3)
 	var two := GearCatalog.hands_of(G.in_hand()) if G.in_hand() != null else 0
@@ -143,7 +142,7 @@ func _run() -> void:
 	await _phys(2)
 	_ok("CL4", full > 90 and gone and G.item(lantern) != null and not L.carries(lv.local_slot), "a new candle: %d of 100, the candle used %s; then none: the lantern is his still and dark" % [full, gone])
 
-	lv.action_select_weapon_slot(1)
+	G.unequip("main_hand")
 	G.equip(third, "off_hand")
 	await _phys(3)
 	var flame := CarriedLight.flame_at(a)

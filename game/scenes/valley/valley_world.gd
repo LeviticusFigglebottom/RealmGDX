@@ -1885,6 +1885,7 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.pre_planned = d_pre_best
+	dungeon_bestiary.light_here = light_here
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
 	_change_watch()

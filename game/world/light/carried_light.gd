@@ -37,7 +37,7 @@ static func burning(gear: PlayerGear) -> Dictionary:
 		return {}
 	var it := gear.worn("off_hand")
 	var row := row_of(it)
-	if row.is_empty() or String(it.condition.get("state", "sound")) == "broken":
+	if row.is_empty() or empty(it, row) or String(it.condition.get("state", "sound")) == "broken":
 		return {}
 	var hand := gear.in_hand()
 	var both := hand != null and GearCatalog.hands_of(hand) == 2
@@ -74,6 +74,9 @@ func _physics_process(dt: float) -> void:
 
 ## One body's light for `dt` seconds.
 func step(a: RigActor, gear: PlayerGear, here: LightHere, dt: float) -> void:
+	var dry := gear.worn("off_hand") if gear != null and gear.active() else null
+	if dry != null and empty(dry, row_of(dry)):               # he has bought candles since
+		_fill(a.slot, gear, dry, String(row_of(dry).get("fuel", "")))
 	var b := burning(gear)
 	_full_hands(a.slot, gear, b.is_empty())
 	if b.is_empty() or a.is_down() or a.is_swimming:
@@ -103,7 +106,7 @@ func step(a: RigActor, gear: PlayerGear, here: LightHere, dt: float) -> void:
 
 func _full_hands(slot: int, gear: PlayerGear, dark: bool) -> void:
 	var it := gear.worn("off_hand") if dark and gear != null and gear.active() else null
-	if it == null or row_of(it).is_empty() or String(it.condition.get("state", "sound")) == "broken":
+	if it == null or row_of(it).is_empty() or empty(it, row_of(it)) or String(it.condition.get("state", "sound")) == "broken":
 		_held_out.erase(slot)
 	elif not _held_out.has(slot):
 		_held_out[slot] = true
@@ -117,32 +120,53 @@ func _burn(slot: int, gear: PlayerGear, it: ItemModel, row: Dictionary, dt: floa
 	_spent[it.item_id] = s - hits * hit_s
 	if hits <= 0:
 		return
+	var fuel := String(row.get("fuel", ""))
+	var left := int(it.condition.get("durability_hits", 1))
+	if fuel != "":                                   # a lantern is never broken by burning: it stands empty (one hit left)
+		if left > 1:
+			gear.ledger.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": mini(hits, left - 1), "durability_scale": 1.0})
+		if left - hits > 1:
+			return
+		_spent.erase(it.item_id)
+		var filled := _fill(slot, gear, it, fuel)
+		_say(slot, "The candle in your lantern is burned down. You set another in it." if filled else "The candle in your lantern is burned down, and you have no other.")
+		burned_out.emit(slot, it.base_id, filled)
+		return
 	var r := gear.ledger.submit_command(slot, "wear_item", {"item_id": it.item_id, "hits_lost": hits, "durability_scale": 1.0})
 	if String(r.get("state", "")) != "broken":
 		return
 	_spent.erase(it.item_id)
-	var fuel := String(row.get("fuel", ""))
-	var next: ItemModel = null
-	for o: ItemModel in gear.ledger.list_items(slot):
-		if o.item_id != it.item_id and gear.slot_of(o.item_id) == "" and o.base_id == ("kit." + fuel if fuel != "" else it.base_id) \
-				and String(o.condition.get("state", "sound")) != "broken" and not gear.ledger.is_away(slot, o.item_id):
-			next = o
-			break
-	if fuel != "":
-		if next != null:
-			gear.ledger.submit_command(slot, "repair_item", {"item_id": it.item_id})
-			_use_up(slot, gear, next)
-		_say(slot, "The candle in your lantern is burned down. You set another in it." if next != null else "The candle in your lantern is burned down, and you have no other.")
-	else:
-		var cell := gear.quick_cell_of(it.item_id)
-		gear.unequip("off_hand")
-		_use_up(slot, gear, it)
-		if next != null:
-			gear.equip(next.item_id, "off_hand")
-			if cell != 0:
-				gear.set_quick(cell, {"kind": "item", "item_id": next.item_id})
-		_say(slot, "Your torch is burned down. You light the next from its last flame." if next != null else "Your torch is burned down. You have no other.")
+	var next := _another(slot, gear, it, it.base_id)
+	var cell := gear.quick_cell_of(it.item_id)
+	gear.unequip("off_hand")
+	_use_up(slot, gear, it)
+	if next != null:
+		gear.equip(next.item_id, "off_hand")
+		if cell != 0:
+			gear.set_quick(cell, {"kind": "item", "item_id": next.item_id})
+	_say(slot, "Your torch is burned down. You light the next from its last flame." if next != null else "Your torch is burned down. You have no other.")
 	burned_out.emit(slot, it.base_id, next != null)
+
+
+func _another(slot: int, gear: PlayerGear, than: ItemModel, base_id: String) -> ItemModel:
+	for o: ItemModel in gear.ledger.list_items(slot):
+		if o.item_id != than.item_id and o.base_id == base_id and gear.slot_of(o.item_id) == "" \
+				and String(o.condition.get("state", "sound")) != "broken" and not gear.ledger.is_away(slot, o.item_id):
+			return o
+	return null
+
+
+## Sets a new candle in an empty lantern, if he has one.
+func _fill(slot: int, gear: PlayerGear, it: ItemModel, fuel: String) -> bool:
+	var next := _another(slot, gear, it, "kit." + fuel)
+	if next == null or not bool(gear.ledger.submit_command(slot, "repair_item", {"item_id": it.item_id}).get("ok", false)):
+		return false
+	_use_up(slot, gear, next)
+	return true
+
+
+static func empty(it: ItemModel, row: Dictionary) -> bool:
+	return String(row.get("fuel", "")) != "" and int(it.condition.get("durability_hits", 1)) <= 1
 
 
 func _use_up(slot: int, gear: PlayerGear, it: ItemModel) -> void:

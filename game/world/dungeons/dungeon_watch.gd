@@ -56,7 +56,7 @@ static func roles(ids: Array, species: String, p_seed: int, tick: int) -> Dictio
 	order.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and String(a[1]) < String(b[1])))
 	var n := order.size()
 	var guards := maxi(1, roundi(n * float(share.guard)))
-	var gone := mini(n - guards, floori(n * float(share.out)))
+	var gone := mini(n - guards, floori(n * float(share.out) + posmod(RealmRng.hash_string("%s|%d|%d" % [species, p_seed, int(bell[1])]), 1000) * 0.001) if float(share.out) > 0.0 else 0)
 	var asleep := mini(n - guards - gone, roundi(n * float(share.sleep)))
 	for i in n:
 		out[String((order[i] as Array)[1])] = GUARD if i < guards else (OUT if i < guards + gone else (SLEEP if i < guards + gone + asleep else IDLE))
