@@ -14,9 +14,13 @@ extends SceneTree
 ##        hours gone, the book still there; an honest one sells, one from a grave is another's
 ##   MT6  quick save and load keep the favour, the regard, what was learned and the book
 ##   MT7  when the tutor is dead the next one teaches; when all are, nobody does
-##   MT8  the story of the guilds, taken up by its own meetings, pays with a book as a choice beside the coin
+##   MT8  the story of the guilds, taken up by its own meetings, pays with a book as a choice beside the coin; that very
+##        book is read from the pack and teaches its shape
+##   MT9  in a week when the market has a tome (the days are waited out) it is bought over the stall's own card and boards,
+##        put on a quick key from the pack and read by that key, laid down and taken up again, and sold back at the stall
 ## Planted: SK_MAGIC_FAULT (sk_magic_journey.gd), e.g. tutor.favour.gives=0 fails MT3, tutor.refuse_below=-1000 fails MT2,
-## schools.earth.regard fails MT3, tomes.tome_mantle fails MT5 and MT8, schools.cold.at="table" fails MT0.
+## schools.earth.regard fails MT3, tomes.tome_mantle fails MT8, schools.cold.at="table" fails MT0,
+## tomes.tome_sigil.level=9 fails MT9b.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_tutor.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -44,7 +48,7 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 func _end(j: Dictionary) -> void:
 	await LJ.finish(self, j)
 	print("sk_magic_tutor: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 13 else 0)
+	quit(1 if fails > 0 or checks < 18 else 0)
 
 
 func _c() -> SpellCraft:
@@ -78,7 +82,7 @@ func _run() -> void:
 	await J.frames(self, 10)
 	slot = v.local_slot
 	var only := OS.get_environment("SK_TUTOR_ONLY")      # one part by itself, while working on it (then it cannot pass)
-	for part: String in ["_person", "_favour", "_tome", "_saved", "_dead", "_story"]:
+	for part: String in ["_person", "_favour", "_tome", "_saved", "_dead", "_story", "_stall"]:
 		if only == "" or part in only.split(","):
 			await call(part)
 	await _end(j)
@@ -340,6 +344,156 @@ func _story() -> void:
 	var run := e.run_of(slot, "guilds")
 	_gate("MT8", not coin.is_empty() and got.size() == before + 1 and got.any(func(i: ItemModel) -> bool: return i.base_id == "kit.tome_mantle") and String(run.get("stage", "")) == "g4"
 		and c.coin(slot) == purse0, "the guild master's work is paid with a book, a choice beside the coin", "%s; %d -> %d tomes, coin choice '%s'" % [trail, before, got.size(), coin.get("text", "")])
+	var paid := got.filter(func(i: ItemModel) -> bool: return i.base_id == "kit.tome_mantle")
+	if paid.is_empty():
+		return
+	_practised("forms", "aura")
+	var use := await _use_from_pack((paid[0] as ItemModel).item_id)
+	var read := await J.click(self, v, "read")
+	await J.frames(self, 3)
+	_gate("MT8b", bool(use.card) and read and c.knows(slot, "forms", "aura") and _tomes().size() == got.size(), "the book the story paid with is read from the pack and teaches the mantle", [use, _ml().last_line])
+
+
+## A little practice, and a shape or school forgotten again: what a book is to teach.
+func _practised(kind: String, id: String) -> void:
+	SkillBook.of(v.session).seed_slot(slot, {"levels": {"elements": 5, "mysteries": 5}})
+	(_c()._st(slot)[kind] as Array).erase(id)
+
+
+## A stall's boards by E and "wares", at whichever stall front is kept now. Null when none is.
+func _boards() -> ExchangeWindow:
+	var dp := v._deeds_presenter()
+	var places: Object = v.ai_director.residents.get(&"places")
+	for i in int(places.call(&"anchor_count", "market", "stall_front")):
+		await LJ.walk_to(self, v, dp.stall_front_at(i, v.player_actor.global_position.y), 0.3)
+		await J.press(self, &"interact")
+		await J.frames(self, 5)
+		if LJ.card_ids(v).has("wares"):
+			LJ.press_card(v, "wares")
+			await J.frames(self, 5)
+			return v.valley_gear._exchange if v.valley_gear.is_exchange_open() else null
+		if not LJ.card_ids(v).is_empty():
+			dp.close_card()
+			await J.frames(self, 3)
+	return null
+
+
+## On the boards: a thing pressed, then the one button (Buy or Sell).
+func _deal(w: ExchangeWindow, key: String) -> bool:
+	if not w._socks.has(key):
+		return false
+	(w._socks[key] as ItemSocket).pressed.emit()
+	await J.frames(self, 2)
+	var act := w._acts.get_node_or_null("ActButton") as Button
+	if act == null or act.disabled:
+		return false
+	act.pressed.emit()
+	await J.frames(self, 3)
+	return true
+
+
+func _shut(w: ExchangeWindow) -> void:
+	w.win.close_button.pressed.emit()
+	await J.frames(self, 6)
+
+
+## The minutes until ten in the morning of the first day on which the market has a tome (0: it has one now).
+func _until_a_tome() -> int:
+	var shop := ItemTrade.open(v.session, slot, "market")
+	var ctx := GearMaker.context(v.session, shop.place & 0x7FFFFFFF)
+	for k in 40:
+		var week := shop._week() + k
+		var plan := ItemSources.shop_plan("market", shop.place & 0x7FFFFFFF, week, v.session.world_seed, shop.population(), String(ctx["biome"]), String(ctx["culture"]))
+		if plan.any(func(e: Dictionary) -> bool: return String(e["base"]).begins_with("tome_")):
+			var day := maxi(week * ItemSources.DAYS, shop.p_day() + (0 if ValleyLawLife.of(v).minute_of_day(v) < 600 else 1))
+			if day / ItemSources.DAYS == week:
+				return day * 1440 + 600 - _c().now_tick()
+	return -1
+
+
+func _stall() -> void:
+	var c := _c()
+	var wait := _until_a_tome()
+	var left := wait
+	while left > 0:
+		ValleyLawLife.pass_minutes(v, mini(left, 720))
+		left -= 720
+		await J.frames(self, 20)
+	await J.frames(self, 80)
+	v.session.surfaces.credit_coin(slot, maxi(0, 300 - c.coin(slot)))
+	v.session.purse.reconcile(slot)
+	var had := _tomes().map(func(i: ItemModel) -> int: return i.item_id)
+	var w := await _boards()
+	var paid := c.coin(slot)
+	var key := ""
+	if w != null:
+		var things := w.their_things()
+		for i in things.size():
+			if things[i].base_id.begins_with("kit.tome_"):
+				key = "their:%d" % i
+		await _deal(w, key)
+		await _shut(w)
+	paid -= c.coin(slot)
+	var new := _tomes().filter(func(i: ItemModel) -> bool: return not had.has(i.item_id))
+	_gate("MT9a", new.size() == 1 and paid > 0, "a tome is bought at a stall of the market, over its card and boards", "waited %d days, boards %s, '%s', paid %d, got %s" % [wait / 1440, w != null, key, paid,
+		new.map(func(i: ItemModel) -> String: return i.display_name)])
+	if new.is_empty():
+		return
+	var it := new[0] as ItemModel
+	var row := SpellCraft.tome(it.base_id.trim_prefix("kit."))
+	_practised(String(row["kind"]), String(row["id"]))
+	await J.press(self, &"open_inventory")
+	await J.frames(self, 12)
+	var inv := v.hud_orchestrator.screens_host.inventory_screen as InventoryScreen
+	(inv._sockets["pack:%d" % it.item_id] as Control).grab_focus()
+	await J.frames(self, 3)
+	await _code(KEY_7)
+	var cell := v.valley_gear.gear.quick_cell_of(it.item_id)
+	await _code(KEY_ESCAPE)
+	await J.frames(self, 6)
+	await _code(KEY_7)
+	await J.frames(self, 6)
+	var page := _ml().card() != null and _ml().step() == "tome"
+	var read := await J.click(self, v, "read")
+	await J.frames(self, 3)
+	_gate("MT9b", cell == 7 and page and read and c.knows(slot, String(row["kind"]), String(row["id"])), "put on a quick key from the pack, the key opens its page and it is read", [cell, page, read, _ml().last_line])
+
+	await J.press(self, &"open_inventory")
+	await J.frames(self, 12)
+	inv.select_item(it.item_id)
+	await J.frames(self, 3)
+	var down := inv.find_child("DropActionButton", true, false) as Button
+	if down != null:
+		down.pressed.emit()
+	await _code(KEY_ESCAPE)
+	await J.frames(self, 6)
+	var ledger := v.valley_gear.gear.ledger
+	var lies := ledger.is_away(slot, it.item_id) and v.valley_gear.gear.heaps().size() == 1
+	await J.press(self, &"interact")
+	await J.frames(self, 4)
+	var back := not ledger.is_away(slot, it.item_id) and ledger.get_item(slot, it.item_id) != null
+	_gate("MT9c", down != null and lies and back, "the book is laid down from the pack, lies on the ground and is taken up with the interact key", [down != null, lies, back, v.interact_prompt()])
+	var coin0 := c.coin(slot)
+	for _i in 6:                                   # the reading took the morning: when the stalls are shut, the next one
+		w = await _boards()
+		if w != null:
+			break
+		ValleyLawLife.pass_minutes(v, 180)
+		await J.frames(self, 40)
+	var sold := w != null and await _deal(w, "mine:%d" % it.item_id)
+	if w != null:
+		await _shut(w)
+	_gate("MT9d", sold and ledger.get_item(slot, it.item_id) == null and c.coin(slot) > coin0, "and it is sold at the stall once it is read", "coin %d -> %d" % [coin0, c.coin(slot)])
+
+
+func _code(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = down
+		root.push_input(e)
+		await J.frames(self, 2)
 
 
 static func _pick(spec: Dictionary, id: String) -> Dictionary:
