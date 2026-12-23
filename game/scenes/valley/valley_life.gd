@@ -36,6 +36,7 @@ static func of(lv: Node) -> ValleyLife:
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
+	add_provider("council_hall", TownCouncilHall.new())  # cloud CT, V91: the council's chamber under its hall (game/world/townlife/council_hall.gd)
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("home_visits", HomeVisits.new())  # cloud CT, P50: the ordinary homes, knocked at and walked into (game/world/townlife/home_visits.gd)
 	add_provider("law", ValleyLawLife.new())  # cloud X B2 part 5: lock-up, assize, fence (valley_law_life.gd)
@@ -70,9 +71,19 @@ func provider_names() -> Array[String]:
 	return _order.duplicate()
 
 
+## The provider whose own closed room `pos` is in ("" for none): the street above it is out of reach there.
+func room_of(lv: Node, pos: Vector3) -> String:
+	for n: String in _order:
+		var p: Object = _providers[n]
+		if p != null and p.has_method(&"holds_player") and bool(p.call(&"holds_player", lv, pos)):
+			return n
+	return ""
+
+
 func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var out: Array = []
-	for n: String in _order:
+	var only := room_of(lv, pos)
+	for n: String in ([only] as Array[String] if only != "" else _order):
 		var p: Object = _providers[n]
 		if p == null or not p.has_method(&"interact_candidates"):
 			continue

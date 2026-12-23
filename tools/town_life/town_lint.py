@@ -43,6 +43,14 @@ and of `towns/blessings.json` (what a prayer gives, TownBlessing), when the fold
     B02 a blessing that changes nothing, or carries a number (`*_bp`) nothing reads
     B03 an act's `bless`, or a wild shrine's `blessing` / pilgrims' `bless` (data/surfacing), names no blessing
 
+and of `towns/council_hall.json` (the council's chamber, TownCouncilHall), when the folder has one:
+
+    H01 the evening's hours: from_hour < to_hour <= 23, both inside `open`'s end, and the vote's minutes 1..120
+    H02 a word wins no vote, more than two, or a mind further off than a lobby may move (FactionLedger.SWAY_MAX, 60)
+    H03 a motion the council may bring (faction_hall.json council.motions) without a line of each side, or lines for no motion
+    H04 a word the code asks for is missing, or a prompt does not start with `[@interact] `
+    H05 fewer than 8 hearers, or more than the floor holds (12)
+
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
 """
@@ -431,6 +439,52 @@ def validate_blessings(d: dict, named: dict[str, str]) -> list[str]:
     return out
 
 
+HALL_CODE = ROOT / "game" / "world" / "townlife" / "council_hall.gd"
+FACTION_HALL = ROOT / "data" / "progression" / "faction_hall.json"
+SWAY_MAX = 60       # FactionLedger.SWAY_MAX
+
+
+NOT_WORDS = {"local_slot", "motion_kind", "tabled_by", "motion_id"}      # other keys on the same lines
+
+
+def hall_words_asked(code: str) -> set[str]:
+    """The word keys council_hall.gd asks for: every key-like string on a line that calls W(...); a key put together from a
+    side ("says_" + mind) stands for all of its sides."""
+    out: set[str] = set()
+    for line in code.splitlines():
+        if re.search(r"\bW\(", line):
+            for k in re.findall(r'"([a-z]+(?:_[a-z]*)+|leave|won|stay|counted|nobody|business)"', line):
+                out |= {k + s for s in ("aye", "nay", "abstain") if s != "abstain" or k == "says_"} if k.endswith("_") else {k}
+    return out - NOT_WORDS
+
+
+def validate_hall(d: dict, motions: set[str], asked: set[str]) -> list[str]:
+    out: list[str] = []
+    a, b, op = d.get("from_hour"), d.get("to_hour"), d.get("open", [0, 0])
+    if not (isinstance(a, int) and isinstance(b, int) and op[0] <= a < b <= 23 and a < op[1]) or not 1 <= d.get("vote_minutes", 0) <= 120:
+        out.append(f"H01 hours: {a}..{b}, open {op}, vote_minutes {d.get('vote_minutes')}")
+    sp = d.get("speech", {})
+    if not (1 <= sp.get("votes", 0) <= sp.get("votes_member", 0) <= 2 and 4 < sp.get("reach", 0) <= SWAY_MAX):
+        out.append(f"H02 speech: {sp}")
+    lines = d.get("speakers", {})
+    for m in sorted(motions | set(lines)):
+        if m not in motions or any(not lines.get(m, {}).get(s) for s in ("aye", "nay", "abstain")):
+            out.append(f"H03 speakers: {m}")
+    words = d.get("words", {})
+    for k in sorted(asked - set(words)):
+        out.append(f"H04 words: '{k}' is asked for and not there")
+    for k, w in words.items():
+        if k.startswith("prompt_") and not w.startswith("[@interact] "):
+            out.append(f"H04 words: '{k}' is no prompt: {w}")
+    if not 8 <= d.get("hearers", 0) <= 12:
+        out.append(f"H05 hearers: {d.get('hearers')}")
+    return out
+
+
+def council_motions(path: Path = FACTION_HALL) -> set[str]:
+    return set(json.loads(path.read_text(encoding="utf-8"))["council"]["motions"])
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -454,6 +508,9 @@ def main(argv=None) -> int:
     bp = root / "blessings.json"
     if bp.exists():
         found += validate_blessings(json.loads(bp.read_text(encoding="utf-8")), blessings_named(kinds))
+    hp = root / "council_hall.json"
+    if hp.exists():
+        found += validate_hall(json.loads(hp.read_text(encoding="utf-8")), council_motions(), hall_words_asked(HALL_CODE.read_text(encoding="utf-8")))
     for f in found:
         print(f)
     print(f"town_lint: {len(kinds)} kinds, {len(found)} findings")

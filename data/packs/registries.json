@@ -4000,6 +4000,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.council_hall",
+   "match": "themes/*/towns/council_hall.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.homes",
    "match": "themes/*/towns/homes.json",
    "collections": []

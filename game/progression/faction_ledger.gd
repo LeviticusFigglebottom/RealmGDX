@@ -119,6 +119,9 @@ const DEED_ALIASES: Dictionary = {
 const COUNCIL_NOTABLE_SCAN := 512
 const COUNCIL_ROLE_ORDER: Array[String] = ["ruler", "heir", "noble", "official", "priest", "guard", "merchant", "scholar"]
 
+const VOTE_AT := 4.0                 # a councillor votes aye from this score, nay from its opposite
+const SWAY_MAX := 60                 # what talk can move one councillor on one motion, either way
+
 const RIVALRY_SPILLOVER_RATIO := 0.45
 const ALLY_SPILLOVER_RATIO := 0.25
 
@@ -1337,6 +1340,95 @@ func cast_player_vote(player_slot: int, faction_id: String, motion_id: String, v
 	}
 
 
+## How each councillor would vote on an open motion now, by the one rule resolve_council_vote counts with: {ballots,
+## standing_sway, baseline_ayes, baseline_nays}. `less` (councillor id as a string -> sway) is taken off first: the same
+## vote without somebody's word.
+func council_ballots(faction_id: String, motion_id: String, less: Dictionary = {}) -> Dictionary:
+	var fac: Dictionary = factions[faction_id]
+	var mot: Dictionary = (fac["motions"] as Dictionary)[motion_id]
+	var mdef: Dictionary = MOTION_CATALOG[String(mot["motion_kind"])]
+	var base_score := float(mdef["base_score"])
+	var weights: Dictionary = mdef["trait_weights"]
+	var sponsor_slot := int(mot["sponsor_slot"])
+	var sponsor_standing := 0
+	if has_slot(sponsor_slot) and String(mot.get("tabled_by", "")) == "":
+		sponsor_standing = int(((_slots[sponsor_slot]["factions"] as Dictionary)[faction_id] as Dictionary)["standing"])
+	var standing_sway := clampf(float(sponsor_standing) / 80.0, -10.0, 12.0)
+	var lmap: Dictionary = mot["lobby_sway"]
+	var mhash := RealmRng.hash_string(motion_id)
+	var out := {"ballots": [], "standing_sway": standing_sway, "baseline_ayes": 0, "baseline_nays": 0}
+	for c_v: Variant in fac["councillors"]:
+		var cd: Dictionary = c_v
+		var cid := int(cd["id"])
+		var tr: Dictionary = cd["traits"]
+		var trait_term := 0.0
+		for tk: Variant in weights.keys():
+			trait_term += float(weights[tk]) * float(tr.get(String(tk), 0))
+		var noise := RealmRng.draw_bell(world_seed, cid, RealmRng.STREAM_POL_SUCCESSION, mhash, 1.5, 0)
+		var baseline_score := base_score + trait_term + noise
+		if baseline_score >= VOTE_AT:
+			out["baseline_ayes"] = int(out["baseline_ayes"]) + 1
+		elif baseline_score <= -VOTE_AT:
+			out["baseline_nays"] = int(out["baseline_nays"]) + 1
+
+		var lobby := float(int(lmap.get(str(cid), 0)) - int(less.get(str(cid), 0)))
+		var final_score := baseline_score + standing_sway + lobby
+		var ballot := "abstain"
+		if final_score >= VOTE_AT:
+			ballot = "aye"
+		elif final_score <= -VOTE_AT:
+			ballot = "nay"
+
+		(out["ballots"] as Array).append({
+			"voter_kind": "npc",
+			"id": cid,
+			"name": String(cd["name"]),
+			"role": String(cd["role"]),
+			"vote": ballot,
+			"weight": 1,
+			"score": snappedf(final_score, 0.01),
+			"baseline_score": snappedf(baseline_score, 0.01),
+			"standing_sway": snappedf(standing_sway, 0.01),
+			"lobby_sway": int(lobby),
+		})
+	return out
+
+
+## A motion of the council's own, put by no player: `tabled_by` names who put it (open, so no second of its kind). Its
+## sponsor lends it no standing. {ok, motion_id}.
+func table_motion(faction_id: String, motion_kind: String) -> Dictionary:
+	if not factions.has(faction_id) or not MOTION_CATALOG.has(motion_kind):
+		return {"ok": false, "error": "unknown faction or motion"}
+	var fac: Dictionary = factions[faction_id]
+	if (fac["councillors"] as Array).is_empty() or not is_faction_category_enabled(String(fac.get("kind", "realm"))):
+		return {"ok": false, "error": "no_council"}
+	for m_v: Variant in (fac["motions"] as Dictionary).values():
+		if String((m_v as Dictionary).get("motion_kind", "")) == motion_kind and String((m_v as Dictionary).get("status", "")) == "open":
+			return {"ok": false, "error": "duplicate_open_motion"}
+	for ep_v: Variant in fac["enacted_policies"]:
+		if String((ep_v as Dictionary).get("motion_kind", "")) == motion_kind:
+			return {"ok": false, "error": "policy_already_enacted"}
+	var mid := "mot_%s_%03d" % [faction_id, _next_motion_seq]
+	_next_motion_seq += 1
+	var mot := {"motion_id": mid, "faction_id": faction_id, "motion_kind": motion_kind, "title": String((MOTION_CATALOG[motion_kind] as Dictionary)["title"]),
+		"sponsor_slot": 0, "tabled_by": "council", "status": "open", "lobby_sway": {}, "player_votes": {}, "result": {}}
+	(fac["motions"] as Dictionary)[mid] = mot
+	var best := {}
+	for bl: Dictionary in council_ballots(faction_id, mid)["ballots"]:      # whoever wants it most put it
+		if best.is_empty() or float(bl["score"]) > float(best["score"]):
+			best = bl
+	mot["tabled_by"] = String(best["name"])
+	return {"ok": true, "motion_id": mid}
+
+
+## Moves one councillor's mind on an open motion by `sway`, inside the bounds a lobby keeps. Returns what was moved.
+func sway_councillor(faction_id: String, motion_id: String, councillor_id: int, sway: int) -> int:
+	var lmap: Dictionary = (((factions[faction_id] as Dictionary)["motions"] as Dictionary)[motion_id] as Dictionary)["lobby_sway"]
+	var was := int(lmap.get(str(councillor_id), 0))
+	lmap[str(councillor_id)] = clampi(was + sway, -SWAY_MAX, SWAY_MAX)
+	return int(lmap[str(councillor_id)]) - was
+
+
 func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) -> Dictionary:
 	if not factions.has(faction_id):
 		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
@@ -1351,67 +1443,28 @@ func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) 
 		return {"ok": false, "error": "motion_already_resolved"}
 
 	var mdef: Dictionary = MOTION_CATALOG[String(mot["motion_kind"])]
-	var base_score := float(mdef["base_score"])
-	var weights: Dictionary = mdef["trait_weights"]
 	var sponsor_slot := int(mot["sponsor_slot"])
-	var sponsor_standing := 0
-	if has_slot(sponsor_slot):
-		sponsor_standing = int(((_slots[sponsor_slot]["factions"] as Dictionary)[faction_id] as Dictionary)["standing"])
-	var standing_sway := clampf(float(sponsor_standing) / 80.0, -10.0, 12.0)
-	var lmap: Dictionary = mot["lobby_sway"]
-	var mhash := RealmRng.hash_string(motion_id)
-
+	var tabled := String(mot.get("tabled_by", "")) != ""
+	var npc := council_ballots(faction_id, motion_id)
+	var standing_sway := float(npc["standing_sway"])
+	var ballots: Array[Dictionary] = []
+	ballots.assign(npc["ballots"] as Array)
+	var npc_ayes_baseline := int(npc["baseline_ayes"])
+	var npc_nays_baseline := int(npc["baseline_nays"])
 	var ayes := 0
 	var nays := 0
 	var abstains := 0
-	var npc_ayes_baseline := 0
-	var npc_nays_baseline := 0
-	var ballots: Array[Dictionary] = []
-
-	for c_v: Variant in fac["councillors"]:
-		var cd: Dictionary = c_v
-		var cid := int(cd["id"])
-		var tr: Dictionary = cd["traits"]
-		var trait_term := 0.0
-		for tk: Variant in weights.keys():
-			trait_term += float(weights[tk]) * float(tr.get(String(tk), 0))
-		var noise := RealmRng.draw_bell(world_seed, cid, RealmRng.STREAM_POL_SUCCESSION, mhash, 1.5, 0)
-		var baseline_score := base_score + trait_term + noise
-		if baseline_score >= 4.0:
-			npc_ayes_baseline += 1
-		elif baseline_score <= -4.0:
-			npc_nays_baseline += 1
-
-		var lobby := float(int(lmap.get(str(cid), 0)))
-		var final_score := baseline_score + standing_sway + lobby
-		var ballot := "abstain"
-		if final_score >= 4.0:
-			ballot = "aye"
-			ayes += 1
-		elif final_score <= -4.0:
-			ballot = "nay"
-			nays += 1
-		else:
-			abstains += 1
-
-		ballots.append({
-			"voter_kind": "npc",
-			"id": cid,
-			"name": String(cd["name"]),
-			"role": String(cd["role"]),
-			"vote": ballot,
-			"weight": 1,
-			"score": snappedf(final_score, 0.01),
-			"baseline_score": snappedf(baseline_score, 0.01),
-			"standing_sway": snappedf(standing_sway, 0.01),
-			"lobby_sway": int(lobby),
-		})
+	for bl: Dictionary in ballots:
+		match String(bl["vote"]):
+			"aye": ayes += 1
+			"nay": nays += 1
+			_: abstains += 1
 
 	var pvotes: Dictionary = mot["player_votes"]
 	var pkeys: Array = pvotes.keys()
 	pkeys.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a).to_int() < String(b).to_int())
 	var notify_slots: Array[int] = []
-	if is_valid_slot(sponsor_slot):
+	if is_valid_slot(sponsor_slot) and not tabled:
 		notify_slots.append(sponsor_slot)
 	for pk: Variant in pkeys:
 		var pv: Dictionary = pvotes[pk]
@@ -1481,7 +1534,7 @@ func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) 
 			if notice_feed.has_slot(ns):
 				notice_feed.push_event(ns, ev_kind, {
 					"settlement_id": setl_id,
-					"player_caused": (ns == sponsor_slot),
+					"player_caused": (ns == sponsor_slot and not tabled),
 					"importance": 0.85,
 					"tick": tick,
 					"text": "Council vote (%s): '%s' %s (%d-%d)." % [String(fac["name"]), String(mot["title"]), outcome_word, ayes, nays],
@@ -1682,6 +1735,8 @@ func from_shared_save_dict(d: Variant, clear_slots: bool = true) -> Dictionary:
 			if not is_valid_slot(mm.get("sponsor_slot", 0)):
 				return {"ok": false, "error": "invalid sponsor_slot in motion"}
 			mm["sponsor_slot"] = int(mm.get("sponsor_slot", 0))
+			if not (mm.get("tabled_by", "") is String):
+				return {"ok": false, "error": "motion tabled_by must be a String"}
 			if not (mm.get("lobby_sway") is Dictionary):
 				return {"ok": false, "error": "motion lobby_sway must be Dictionary"}
 			var cl: Dictionary = {}

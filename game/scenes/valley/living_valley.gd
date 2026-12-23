@@ -3218,6 +3218,8 @@ func interact_candidates() -> Array:
 		return out
 	var pos := player_actor.global_position
 	var fwd := interact_forward()
+	if ValleyLife.of(self).room_of(self, pos) != "":        # cloud CT: in a room under the town only what is in it answers
+		return ValleyLife.of(self).candidates(self, pos, fwd)
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
 		if not ce.is_empty():
