@@ -158,6 +158,7 @@ var _climbs := {}
 const SPOIL_M := 45.0
 var _spoils: Array = []               # [biome index, its dead trees] of the laid biomes that sicken their neighbours' woods (data `spoils`)
 var _harsh := {}                       # ... as a set: they do not spoil each other
+const Burial := preload("res://world/nature/burial_ground.gd")
 const APART_M := 2.2                  # no two stems stand nearer
 const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -213,12 +214,18 @@ func biome_at(x: float, z: float) -> int:
 	return w.size() - 1
 
 
+func _barrows(bi: int) -> bool:
+	return String(design.biome_ids[bi]) == Burial.LAND
+
+
 ## [] for a biome the data does not list (the caller keeps Belorgard's rule); [""] for nothing here; else
 ## [variant, is_tree]. `b` is the design's sample_biome at the point, `copse` and `clump` the scatter's own noises.
 func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
 	var bi := biome_at(x, z)
 	if bi < 0 or bi >= entries.size() or entries[bi] == null:
 		return []
+	if _barrows(bi) and Burial.bars_tree(Burial.fields(design, Rect2(x, z, 0.1, 0.1).grow(4.0)), Vector2(x, z)):
+		return [""]
 	var got := _choose_of(entries[bi], bi, String(design.biome_ids[bi]), x, z, gi, gj, s, b, road, clump, copse)
 	if got.size() > 1 and bool(got[1]) and not _harsh.has(bi):
 		for sick: Array in _spoils:

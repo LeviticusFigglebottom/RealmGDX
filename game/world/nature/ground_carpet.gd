@@ -15,6 +15,7 @@ extends Node3D
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const BloomMap := preload("res://world/nature/bloom_map.gd")
+const Burial := preload("res://world/nature/burial_ground.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -714,6 +715,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	var design: RegionDesign = region.design if is_instance_valid(region) else null
 	var look: RegionBiomeLook = region.look if is_instance_valid(region) and not home else null
 	var ringed := 1 if ring == "near" else (2 if ring == "mid" else 3)
+	var graves: Array = Burial.fields(design, rect.grow(4.0)) if not home else []
 	var subs: Array = []                               # per 2 m square: [habitats of its biome, height wave, path, tints by material]
 	subs.resize(16)
 	for sj in 4:
@@ -738,7 +740,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var path := _nature.path_dist(sx, sz) if wild else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if wild else 0.0
 			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0,
-				_hollow(design, sx, sz) if bool(hb.get("hollows", false)) and is_instance_valid(design) else 1.0]
+				_hollow(design, sx, sz) if bool(hb.get("hollows", false)) and is_instance_valid(design) else 1.0,
+				Burial.at(graves, Vector2(sx, sz)) if not graves.is_empty() else Vector2(INF, 0.0)]
 	# Round houses the geese and the goats keep the grass down, and only what thrives there flowers: a village is where a
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false
@@ -815,6 +818,11 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					if roll < acc:
 						kind = list[q][0]
 						break
+				var tomb: Vector2 = sub[9]
+				if tomb.x < 0.6:                                      # the way of the dead is walked and ridden
+					continue
+				if tomb.y > 0.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 11) < 0.55 * tomb.y:
+					kind = "asphodel"
 				if kind == "":
 					continue
 				if path2 < 0.9 and hab == "forest":
@@ -839,6 +847,13 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				if path2 < 1.3:
 					high *= 0.55
 					fill *= 0.45 if path2 > 0.5 else 0.18
+				var tomb2: Vector2 = sub[9]
+				if tomb2.x < 1.0:
+					fill *= 0.22 if tomb2.x < 0.0 else 0.6
+					high *= 0.45
+				elif tomb2.y > 0.0:                                  # it comes up between the stones, and is kept low
+					fill = maxf(fill, 0.75)
+					high *= 0.7
 				if road < 1.4:
 					high *= 0.80 if road > 0.25 else 0.45
 				if hab == "verge":

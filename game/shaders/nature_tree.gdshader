@@ -182,7 +182,9 @@ void fragment() {
 		// From below a bough is dark: snow only on the side that looks up.
 		vec3 face = normalize(cross(dFdx(world_pos), dFdy(world_pos)));
 		face *= sign(dot(face, CAMERA_POSITION_WORLD - world_pos));
-		shade_c = mix(shade_c, snow_on.rgb, snow_on.a * smoothstep(-0.02, 0.22, face.y));
+		// A far fir's side is many boughs: white at their rim, dark in under them, with an edge between.
+		float lies = leafy > 0.5 && kind < 0.9 ? smoothstep(0.50, 0.64, snow_on.a) : snow_on.a;
+		shade_c = mix(shade_c, snow_on.rgb, lies * smoothstep(-0.02, 0.22, face.y));
 	}
 	ALBEDO = shade_c * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;
