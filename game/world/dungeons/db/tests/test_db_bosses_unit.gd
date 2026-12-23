@@ -420,6 +420,13 @@ func _initialize() -> void:
 	_ok(figure16 == "boss_barrow_king" and String(own16[0].species) == figure16 and String(own16[1].species) == "draugr" and String(own16[0].pack_key) == bkey
 			and String(rows16[0].species) == "draugr" and String(none16[0].species) == "draugr",
 		"BU16 the boss stands in the body his row names (%s), his household in theirs, the pack's key as it was; a body that is not there yet leaves the borrowed one" % figure16)
+	# the dragon's own body is 22 m long: only a level laid out as a roost fields it
+	var roost16 := {site_id = "bu16d", kind = "dragon_roost", tier = 5, seed = 5, levels = [{style = "halls"}], occupants = {packs = [{level = 0, room = "R9", species = "hearth_drake", role = "boss", count = [1, 1]}]}}
+	var rrow16: Array = [{id = "%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(roost16)), species = "hearth_drake"}]
+	var hall16 := String(DbBossBook.own_body(rrow16, roost16, {}, {"boss_roost_dragon": true})[0].species)
+	(roost16.levels as Array)[0].style = "roost"
+	var roostb16 := String(DbBossBook.own_body(rrow16, roost16, {}, {"boss_roost_dragon": true})[0].species)
+	_ok(hall16 == "hearth_drake" and roostb16 == "boss_roost_dragon", "BU16 the dragon's great body waits for a roost (a common hall fields %s, a roost %s)" % [hall16, roostb16])
 	var wd16 := SlayWorld.new()
 	var vsd := ValleySiteDungeons.new(wd16)
 	var bodies16: Dictionary = ValleySiteDungeons.field_roster(own16, []).pack_bodies
