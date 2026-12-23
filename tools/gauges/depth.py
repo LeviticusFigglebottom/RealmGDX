@@ -51,6 +51,7 @@ WALKS = ["traveller", "variants", "lord", "siege", "wartime"]
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
                   r"map_knowledge|fog_cells|(xp|level)/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
                   r"(audio|vfx|caption)_log/|last_(badge|cue|summary)_by_|(decree|plot)_mode$|valley_craft/mode$|"      # sound, pictures and what page a card was on
+                  r"needs(_sim)?/(body_temp_c|cold|wetness|stamina_regen_mult)$|store/_(arrival|serial|tag_index)|wild_encounters/last_min|"      # rain on the coat, counters
                   r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
                   r"((^|/|_)tick(_i64)?|/day|_day|_days?_left|/date|/ms)$|persons/\d+/wealth")
 # Records: what happened is written down. Alone they are not a change that lasts.
@@ -79,6 +80,7 @@ OWNERS = [
     ("nature", r"wild_places|wilderness|^GATH|valley_land|valley_water|wildlife|ecology|LAIR"),
     ("people's minds", r"valley_people|dialogue|mood|opinion"),
     ("realm", r"^CHRON|politics|directive|siege|war_campaign|realm"),
+    ("body and needs", r"journey/defeats"),
     ("magic", r"m9|spell|magic|arcane"),
     ("dungeon", r"^DUNG|barrow|site_dungeon"),
 ]
@@ -320,6 +322,9 @@ def tables(runs):
         for c in [c for c in m["choices"] if c["id"].startswith("page:") and not c["now"]]:
             leafed[m["point"][5:]] += 1
             m["choices"].remove(c)
+    opens = {(m["point"], tuple(m["at"])[:n]) for m in uniq for n in range(1, len(m["at"]) + 1)}
+    for m in uniq:                                          # an act that only opens the next card, or goes back, is the way to a choice
+        m["choices"] = [c for c in m["choices"] if c["now"] or not (re.search(r"_(back|more)$", c["id"]) or (m["point"], (*m["at"], c["id"])) in opens)]
     dis = disrupted(runs)
     out = ["| System | Moments with a choice | Choices tried | Real decisions (two or more different results) | Take it or leave it | Still different after a week | ... beyond purse, pack, shop and practice | Other systems touched | Interrupted by | Put right |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -339,16 +344,16 @@ def tables(runs):
         touch.pop(HOME_OWNER.get(s, ""), None)
         cut = [(w, v) for w, v in dis.get(s, {}).items() if v[1]]
         calm = max([v[0] for v in dis.get(s, {}).values()] or [0])
+        few = " (thinly sampled)" if n["real"] <= 1 and n["choices"] < 3 else ""      # too little tried to call it shallow
         shut = "; ".join(f"{w} shuts {v[1]} of {calm}" for w, v in cut) or ("nothing tried" if calm else "not measured")
         right = "; ".join(f"{w}: of {v[1]} back " + ", ".join(f"{n} in {d} days" for d, n in v[2].items()) for w, v in cut) or "-"
-        out.append(f"| {s} | {n['moments']} | {n['choices']} | **{n['real']}** | {n['one']} | **{n['week']}** | {n['deep']} | "
+        out.append(f"| {s}{few} | {n['moments']} | {n['choices']} | **{n['real']}** | {n['one']} | **{n['week']}** | {n['deep']} | "
                    f"{len(touch)}: {', '.join(k for k, _ in touch.most_common()) or 'none'} | {shut} | {right} |")
     out.append(f"| **All** | {total['moments']} | {total['choices']} | **{total['real']}** | {total['one']} | **{total['week']}** | {total['deep']} | | | |")
     out += ["", "Not measured:", ""]
     for s in missing:
         out.append(f"- {s}: {WHY_NOT.get(s, 'no point of the walk opened a choice of it')}.")
-    opens = {(m["point"], tuple(m["at"])[:n]) for m in uniq for n in range(1, len(m["at"]) + 1)}
-    dead = [(m, c) for m in uniq for c in m["choices"] if not c["now"] and (m["point"], (*m["at"], c["id"])) not in opens]
+    dead = [(m, c) for m in uniq for c in m["choices"] if not c["now"]]
     gone = [(m, c) for m in uniq for c in m["choices"] if c["now"] and not c["week"]]
     alike = []
     for m in uniq:
