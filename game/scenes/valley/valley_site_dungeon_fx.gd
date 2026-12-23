@@ -13,7 +13,9 @@ const MAX_FLAMES := 120
 const FLAME := {"bowls": [1.35, 16, 0.0], "braziers": [0.8, 11, 0.0], "torches": [0.55, 9, 0.0], "hearth": [1.05, 14, 0.0], "candles": [0.24, 4, 0.6]}
 const FIRE_KINDS := ["bowls", "braziers", "torches", "hearth", "candles", "wisps", "vents", "lava"]
 
-var _fires: Array = []                # [OmniLight3D, base energy, phase]
+var _fires: Array = []                # [OmniLight3D, base energy, phase, how much it burns]
+var _flames: Array = []               # [VoxelFlame, its size]
+var _soft_lights: Array = []          # [OmniLight3D, its energy]
 var _air: GPUParticles3D
 var _t := 0.0
 
@@ -46,6 +48,7 @@ func setup(built: Dictionary, off: Vector3, mood: Dictionary) -> void:
 			fl.position = (Vector3(p_v) + off + Vector3(0.0, float(f[2]) - 0.5, 0.0)) * S
 			fl.field = field
 			add_child(fl)
+			_flames.append([fl, fl.size])
 			n += 1
 	for p: Vector3 in an.get("shaft", []):
 		_shaft((p + off) * S, float((built.volume as VoxelVolume).get_size().y) * S)
@@ -178,7 +181,29 @@ func _chains(list: Array, off: Vector3) -> void:
 func add_light(o: OmniLight3D, kind: String) -> void:
 	add_child(o)
 	if kind in FIRE_KINDS:
-		_fires.append([o, o.light_energy, RealmRng.draw_f01(1, roundi(o.position.x * 16.0) * 4099 + roundi(o.position.z * 16.0), RealmRng.STREAM_FIRE_SPREAD, 7, 0) * TAU])
+		_fires.append([o, o.light_energy, RealmRng.draw_f01(1, roundi(o.position.x * 16.0) * 4099 + roundi(o.position.z * 16.0), RealmRng.STREAM_FIRE_SPREAD, 7, 0) * TAU, 1.0])
+	else:
+		_soft_lights.append([o, o.light_energy])
+
+
+## Puts the fire within `r` metres of a world place to `k` of itself: its light, and the flame that is drawn (SiteStage).
+func dim(at: Vector3, r: float, k: float) -> void:
+	for f: Array in _fires:
+		var o: OmniLight3D = f[0]
+		if o.global_position.distance_to(at) <= maxf(r, 0.8):
+			f[3] = k
+			o.light_energy = float(f[1]) * k
+	for e: Array in _flames:
+		var fl: VoxelFlame = e[0]
+		if fl.global_position.distance_to(at) <= r:
+			fl.size = float(e[1]) * k
+
+
+## The soft light that stands in a box of the world (no fire's: what lets one see a room at all), to `k` of itself.
+func dim_soft(box: AABB, k: float) -> void:
+	for l: Array in _soft_lights:
+		if box.has_point((l[0] as OmniLight3D).global_position):
+			(l[0] as OmniLight3D).light_energy = float(l[1]) * k
 
 
 func _process(dt: float) -> void:
@@ -194,7 +219,7 @@ func _process(dt: float) -> void:
 		if o.global_position.distance_squared_to(eye) > 900.0:
 			continue
 		var ph: float = f[2]
-		o.light_energy = float(f[1]) * (1.0 + 0.10 * sin(_t * 9.1 + ph) + 0.07 * sin(_t * 17.3 + ph * 2.0))
+		o.light_energy = float(f[1]) * float(f[3]) * (1.0 + 0.10 * sin(_t * 9.1 + ph) + 0.07 * sin(_t * 17.3 + ph * 2.0))
 
 
 ## Daylight through a hole in the roof: a soft standing beam and a lamp from above, brightest on the floor.
