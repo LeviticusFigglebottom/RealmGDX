@@ -391,16 +391,19 @@ func _belorgards_trees(country: bool) -> void:
 	var ov := vw.overworld
 	var said := "N9 with the country " if country else "N9 without the country "
 	_ok(vw.ground_carpet != null and vw.ground_carpet.heads_fn == vw.player_heads, said + "the carpet is told where the players' heads are, not only their lenses")
-	var drawn := {}                                     # 4 m cell -> [Vector2]
+	var drawn := {}                                     # 4 m cell -> [[middle of a solid box of a drawn plant, as the plant stands; its kind]]
 	for v: String in ov.field_nodes._cells:
+		var own_boxes: Array = ov.bank.boxes_for(v)
 		for ck: Vector2i in ov.field_nodes._cells[v]:
 			for buf: PackedFloat32Array in ov.field_nodes._cells[v][ck]:
 				for o in range(0, buf.size(), FloraField.STRIDE):
-					var p := Vector2(buf[o + 3], buf[o + 11])
-					var k := Vector2i((p / 4.0).floor())
-					if not drawn.has(k):
-						drawn[k] = []
-					(drawn[k] as Array).append(p)
+					for bx: Array in own_boxes:
+						var m: Vector3 = bx[0]
+						var p := Vector2(buf[o] * m.x + buf[o + 1] * m.y + buf[o + 2] * m.z + buf[o + 3], buf[o + 8] * m.x + buf[o + 9] * m.y + buf[o + 10] * m.z + buf[o + 11])
+						var k := Vector2i((p / 4.0).floor())
+						if not drawn.has(k):
+							drawn[k] = []
+						(drawn[k] as Array).append([p, v])
 	var lost: Array = []
 	var leafy: Array = []
 	var solid := {}                                     # 4 m cell -> [[centre, size]] of every collider
@@ -415,19 +418,23 @@ func _belorgards_trees(country: bool) -> void:
 			var size := (b.shape_owner_get_shape(own, 0) as BoxShape3D).size
 			var c := Vector2(xf.origin.x, xf.origin.z)
 			var near := INF
-			for j in range(-2, 3):
-				for i in range(-2, 3):
-					for q: Vector2 in drawn.get(Vector2i((c / 4.0).floor()) + Vector2i(i, j), []):
-						near = minf(near, q.distance_to(c))
-			if near > maxf(size.x, size.z) * 0.75 + 0.3:
-				lost.append("%s %.1f" % [c, near])
+			var whose := ""
+			for j in range(-1, 2):
+				for i in range(-1, 2):
+					for q: Array in drawn.get(Vector2i((c / 4.0).floor()) + Vector2i(i, j), []):
+						var far_off := (q[0] as Vector2).distance_to(c)
+						if far_off < near:
+							near = far_off
+							whose = q[1]
+			if near > 0.1:
+				lost.append("%s %.2f (%s)" % [c, near, whose])
 			var bot := xf.origin.y - size.y * 0.5 - vw.ground_y_at(c.x, c.y)
 			var sk := Vector2i((c / 4.0).floor())
 			if not solid.has(sk):
 				solid[sk] = []
 			(solid[sk] as Array).append([xf.origin, size])
 			if bot > 0.6 and bot < 2.9 and size.x > 0.2:
-				leafy.append([xf.origin, size, bot])
+				leafy.append([xf.origin, size, bot, whose])
 			if size.y > 2.0 and bot < 0.3:                # a bole's post
 				posts.append([c, maxf(size.x, size.z) * 0.5])
 				if maxf(size.x, size.z) > 2.6:
@@ -446,7 +453,7 @@ func _belorgards_trees(country: bool) -> void:
 			for i in range(-1, 2):
 				by.append_array(solid.get(Vector2i((Vector2(l[0].x, l[0].z) / 4.0).floor()) + Vector2i(i, j), []))
 		if _hangs(l[0], l[1], by):
-			hang.append("(%.1f, %.1f) %.2f" % [l[0].x, l[0].z, l[2]])
+			hang.append("%s (%.1f, %.1f) %.2f" % [l[3], l[0].x, l[0].z, l[2]])
 	_ok(hang.is_empty(), said + "no leaves stop a body: %d crowns collide lower than 2.9 m with nothing solid under them, %d upper parts of bushes stand on their own lower ones %s" % [hang.size(), leafy.size() - hang.size(), hang.slice(0, 5)])
 	_ok(posts.size() > 50 and fat.is_empty(), said + "%d boles, none wider than 2.6 m: %s" % [posts.size(), fat.slice(0, 5)])
 	_ok(in_road.is_empty(), said + "no bole within 0.4 m of a road: %s" % [in_road.slice(0, 5)])

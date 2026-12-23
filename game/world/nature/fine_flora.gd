@@ -23,7 +23,7 @@ const HABITS := {
 	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
 	"poplar": {"wide": 0.105, "stem": 0.12, "up": 3.0, "lean": 0.01, "kink": 0.05, "rings": [[0.27, 0.30, 3, 0.74, 1.7], [0.44, 0.34, 3, 0.78, 1.8], [0.61, 0.30, 3, 0.72, 1.8], [0.77, 0.14, 2, 0.66, 1.9], [0.92, 0.0, 1, 0.46, 2.2]]},
 }
-const HEAD_M := 3.45                 # crowns collide from here up: over a rider's head on the smallest tree, its foot sunk in a slope
+const HEAD_M := 4.05                 # crowns collide from here up: 2.9 m over the ground at its bole on the smallest tree (x 1.09), sunk 1.5 m into the steepest slope one holds on
 const BOLE_M := 1.15                 # a bole's post is as wide as the bole is here, over the flare of its roots
 const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
 
