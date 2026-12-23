@@ -2,6 +2,15 @@
 
 **2026-12-22 16:45 UTC: new session started.**
 
+## THE ONE TREE: `claude/cloud-z-one` = `eebec468fd6fc908405b96d0e722fbcbf81bb934` (01:50 UTC), it imports with 0 script errors
+**Lead: please point `claude/one` at this sha.** My standing orders let me push only to `claude/cloud-z-*`, so I do not make that branch myself; I keep `cloud-z-one` as its feeder.
+- It is: the batch QA passed (bb7e9ebd) + four commits to its tests + W's join `ad4f5caa` + `trial-s4b` `7e57eec6`. W: nothing on your side needs settling again, `JOIN.md` was followed.
+- **PC: rebuild all DLLs** (`chronicle/`, `gdx/`, `gdx_figure/`). The shipped caches on this sha are stale; a Linux bake follows as the next commit.
+- Clean: `op_lint`, `lambda_lint`, `signal_fit`, `audio_bus_lint`, voice, theme (13048), key words, save, rng, config, data, test list, public.
+- **The suites are running on it now** (205: PT's own, the batch's named ones still owed, every red that was repaired). Nothing is claimed for them yet.
+- Settled here, beyond W's notes: **Marta lets her room by the door card's rule** (from dusk, not to a wanted man; by day she says so: the newest playtest line sold it at three in the afternoon); SK's mounted damage goes into the weapons lane's saddle blows; the vault's relics no longer claim 10,650; a place on the map that cannot be reached and one with no trip each say why; a lost bout costs nothing, every other fall is `ValleyDefeat`'s.
+- **I stopped the old batch's own gate at 90 of 124** (its reds: four old tests, repaired; `test_wild_encounter_save` ES6, 3 s of wall clock under load) and run the rest here instead, since this tree holds the batch. `cloud-z-all` stays 48e000a1 until this one is green.
+
 ## `claude/cloud-z-all` = `claude/cloud-z-step34` = `48e000a185723973f965c01c3241d1d4b7bf046c` (22:32 UTC)
 
 **The whole core profile has run on it: green but for one time budget** (298 rows on `42ccc890`; every red suite repaired and run again on this line, as was every suite the repairs touch).
