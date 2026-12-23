@@ -9,6 +9,7 @@ extends "res://tests/w_travel/test_w_court_live.gd"
 ##   D6  to the stocks: the accused's own body is led there and kept, can be spoken to, their work says who is away; let out, they go back
 ##   D7  the talk of the evening knows the verdict: the accused, the wronged one, the town
 ##   D8  a newcomer's town holds its bench by itself on the second day; the player may speak for the accused
+##   D10 the player may give gaol; it holds after a load, and they stay within reach
 ##   D9  at the end nobody is held, nobody is staged
 ##   godot --headless --path game --script res://tests/w_travel/test_court_day.gd
 
@@ -212,6 +213,14 @@ func _with_a_seat(v: LivingValley) -> void:
 	await _stand(v, (bench["pos"] as Vector3) + Vector3(60.0, 0.0, 10.0), bench["pos"])
 	var judged := await _pump(day, 480.0, func() -> bool: return String(day._st.get("verdict", "")) != "")
 	_gate("D5", judged and String(day._st["verdict"]) in ["acquit", "fine", "stocks"] and int(ct.town(ct._sid())["roll"].back()["judge_slot"]) == -1, "the player is gone: the reeve judges", str(day._st.get("verdict", "")))
+	var words := {}
+	for deed: String in ["Assault", "Wound", "Arson", "Yield", "Steal", "Murder"]:
+		for source: String in ["deed", "watch"]:
+			for lean: int in [-1, 0, 1]:
+				for n in 120:
+					var w := day.reeve_verdict({"id": n, "deed": deed, "source": source}, lean)
+					words[w] = int(words.get(w, 0)) + 1
+	_gate("D5", not words.has("gaol") and words.has("acquit") and words.has("fine"), "the reeve never says gaol, whatever the deed", str(words))
 	await _pump(day, 220.0, func() -> bool: return day.step() == "")
 	if not (ct.town(ct._sid())["stocks"] as Dictionary).is_empty():
 		ct.free_stocks(v.local_slot)
@@ -229,12 +238,12 @@ func _with_a_seat(v: LivingValley) -> void:
 	day.call_case(c3, v.local_slot)
 	await _pump(day, 160.0, func() -> bool: return day.step() == "gathering")
 	_stride = 0.0
-	await _pump(day, 1.0)
+	await _pump(day, 5.0)
 	var walked := _stride
 	_jump = true
 	await _pump(day, DT * 1.5)
 	_jump = false
-	_gate("D2", walked < 0.35 and _stride > 1.0, "planted, one who is put two metres on is caught", "%.2f m, then %.2f" % [walked, _stride])
+	_gate("D2", walked > 0.05 and walked < 0.35 and _stride > 1.0, "planted, one who is put two metres on is caught", "%.2f m, then %.2f" % [walked, _stride])
 	await _pump(day, 480.0, func() -> bool: return day.step() == "sitting")
 	var jr := ct.judge(v.local_slot, c3, "stocks")
 	await _pump(day, 14.0)
@@ -257,6 +266,25 @@ func _with_a_seat(v: LivingValley) -> void:
 	ct.free_stocks(v.local_slot)
 	await _pump(day, 2.0)
 	_gate("D6", orin.kept == &"" and not orin.summoned and not r.external_hold.has(orin.eid) and ct.absences().is_empty(), "let out, they go back to their day", orin.activity)
+	# D10
+	_up(day, ["orin_forge", "dain_copper", "torwald_reed", "garren_pike"])
+	var c4 := _new_case(ct, "orin_forge", "dain_copper")
+	day.call_case(c4, v.local_slot)
+	await _pump(day, 480.0, func() -> bool: return day.step() == "sitting")
+	var gr := ct.judge(v.local_slot, c4, "gaol")
+	await _pump(day, 220.0, func() -> bool: return day.step() == "")
+	await _pump(day, 1.0)
+	_reload(v)
+	await _pump(day, 1.0)
+	var hour := posmod(ct._tick(), 1440) / 60
+	var outside := hour >= 6 and hour < 21
+	talk = false
+	for c: Node in v.find_children("*", "", true, false):
+		if c is ValleyTalk:
+			talk = (c as ValleyTalk)._candidates().any(func(x: Dictionary) -> bool: return x["key"] == "orin_forge")
+	ab = ct.absences()
+	_gate("D10", bool(gr.get("ok", false)) and orin.kept == &"gaol" and outside and talk and ab.size() == 1 and String(ab[0]["kind"]) == "gaol",
+		"the player's own word of gaol holds after a load: by the watch post in the day, can be spoken to, named at their work", "%s, hour %d, talk %s, %s" % [orin.kept, hour, talk, ab])
 
 
 func _without(v: LivingValley) -> void:

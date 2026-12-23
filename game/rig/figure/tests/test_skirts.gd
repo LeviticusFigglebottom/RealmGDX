@@ -95,7 +95,7 @@ func _run() -> void:
 		if not String(w[0]) in ["kilt", "wrap skirt", "coat"]:
 			check(bare > 0.03, "%s: planted, cloth that does not give way shows the knee (%.0f mm)" % [w[0], bare * 1000.0])
 		var kneel: Dictionary = RigAnimator.new(style).evaluate(1.0 / 60.0)
-		ResidentPoses.apply(kneel, &"kneel", 0.0, rig.leg_drop_m)
+		ResidentPoses.apply(kneel, &"kneel", 0.0, (((rig.desc.joints[&"lower_leg_l"] as Vector3) - (rig.desc.root as Vector3)).y - 1.0) / 16.0 / rig.leg_k)
 		rig.set_pose(kneel)
 		for i in 60:
 			rig._cloth.call(&"step", RID(), 0, Transform3D.IDENTITY, _legs(rig), Vector3.ZERO, 1.0 / 60.0)

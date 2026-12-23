@@ -184,14 +184,14 @@ func _run() -> void:
 			if hu.seats[id].place == "judge" and float(hu.seats[id].up) > 0.0:
 				rose = minf(rose, k * DT)
 	_ok("AS5 the hands come down, then the head rises", last > 0.0 and rose > last and rose < 3.0, "hands %.1f s, head %.1f s" % [last, rose])
-	var worst := {&"sit_cross": "", &"sit_ground": ""}
+	var sunk_in := {&"sit_cross": "", &"sit_ground": ""}
 	for who: Dictionary in [{sex = &"m", culture = &"steppe_riders"}, {sex = &"f", culture = &"wellfolk"}, {sex = &"m", culture = &"canopy_kin", age_band = &"elder"}]:
 		var p := {person_seed = 77, role = &"commoner", wealth = &"common", age_band = &"adult"}
 		p.merge(who, true)
 		var rig := VoxelRig.new()
 		rig.build(NpcAssembler.build_rig_desc(NpcAssembler.look_for(p, {culture = p.culture})), null, null)
 		root.add_child(rig)
-		for way_down: StringName in worst:
+		for way_down: StringName in sunk_in:
 			var on := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
 			on.fit(rig)
 			on.sit = way_down
@@ -203,10 +203,10 @@ func _run() -> void:
 			for bone: StringName in [&"hips", &"lower_leg_r", &"lower_leg_l", &"foot_r", &"foot_l"]:
 				var at := (Transform3D(Basis(Vector3.UP, hu.seats["speaker0"].face), hu.seats["speaker0"].home)).affine_inverse() * (rig.bones[bone] as Node3D).global_position
 				if maxf(absf(at.x), absf(at.z)) > 0.46 or at.y < 0.05 or at.y > 0.3:
-					worst[way_down] += "%s %s %s; " % [p.culture, bone, at.snapped(Vector3.ONE * 0.01)]
+					sunk_in[way_down] += "%s %s %s; " % [p.culture, bone, at.snapped(Vector3.ONE * 0.01)]
 		rig.queue_free()
-	_ok("AS5 who sits on the ground is on the mat, legs and all", worst[&"sit_cross"] == "", worst[&"sit_cross"])
-	_ok("AS5 planted, legs stretched out through the mat are caught", worst[&"sit_ground"] != "", worst[&"sit_ground"])
+	_ok("AS5 who sits on the ground is on the mat, legs and all", sunk_in[&"sit_cross"] == "", sunk_in[&"sit_cross"])
+	_ok("AS5 planted, legs stretched out through the mat are caught", sunk_in[&"sit_ground"] != "", sunk_in[&"sit_ground"])
 	var wide: Array = []
 	for row: Dictionary in Assembly.SPEAK.values() + Assembly.LISTEN.values() + [Assembly.NAY, Assembly.OATH, Assembly.KNOCK, Assembly.HOLD_STILL, Assembly.BOUND, Assembly.TAKE_ARMS, Assembly.HOLD_ARMS, Assembly.PAY]:
 		for k: String in ["r", "l", "both"]:

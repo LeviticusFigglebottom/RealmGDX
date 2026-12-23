@@ -50,6 +50,7 @@ func _run() -> void:
 			"pair": await _pair(stage, cam)
 			"gait": await _gait(stage, cam)
 			"meet": await _meet(stage, cam)
+			"backs": await _backs(stage, cam)
 			"rise": await _rise(stage, cam)
 			"crowd": await _crowd(stage, cam)
 			"walk": await _walk(stage, cam)
@@ -605,6 +606,34 @@ func _meet(stage: Node3D, cam: Camera3D) -> void:
 			(rigs[id] as Node).queue_free()
 		for m: Node in things:
 			m.queue_free()
+
+
+## The hearers of the court one by one, close: from behind, aslant, from the side, from before; and two on their knees.
+func _backs(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 26.0
+	var cells: Array = []
+	var rows: Array = AssemblyFloor.places("court", "hearthfolk").rows
+	for i in rows.size():
+		if not rows[i].place in ["hearer", "accused"]:
+			continue
+		var knees: bool = rows[i].place == "accused"
+		var rig := _person({person_seed = 4100 + i * 173, culture = &"hearthfolk", sex = &"f" if i % 3 == 2 else &"m", role = &"beggar" if knees else &"commoner"})
+		stage.add_child(rig)
+		await _near(rig)
+		for yaw: float in [PI, PI * 0.75, PI * 0.5, 0.3]:
+			rig.rotation.y = yaw
+			for k in 20:
+				_stand(rig, -1.0, 0.0, &"", func(p: Dictionary) -> void:
+					if knees:
+						ResidentPoses.apply(p, &"kneel", 0.0, rig.leg_drop_m))
+				await process_frame
+			cam.look_at_from_position(Vector3(0, 1.7, 4.0), Vector3(0, 0.95, 0))
+			var im: Image = await _shot()
+			var w := im.get_height() * 7 / 10
+			cells.append([im.get_region(Rect2i((im.get_width() - w) / 2, 0, w, im.get_height())), "%d %s" % [i, "kneeling" if knees else ""]])
+			cells.back()[0].resize(w / 2, im.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+		rig.queue_free()
+	await _grid("backs", cells, 8)
 
 
 func _walk(stage: Node3D, cam: Camera3D) -> void:

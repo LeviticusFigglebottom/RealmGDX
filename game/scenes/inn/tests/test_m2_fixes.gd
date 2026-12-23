@@ -466,6 +466,15 @@ func _wake() -> void:
 					within = within or sc.solid_v(c + Vector3i(0, up, 0))
 				if within and sc.solid_v(c + Vector3i(0, -1, 0)):
 					spots.append(Vector3(c) + Vector3(0.5, 0, 0.5))
+	if spots.is_empty():
+		for t: TableThings in get_nodes_in_group(TableThings.GROUP):
+			for th: Dictionary in t.things.slice(0, 3):
+				var v := vox(th.at)
+				var col := ""
+				for y in range(floori(v.y) - DungeonKit.TABLE_H - 3, floori(v.y) + 3):
+					col += "#" if sc.solid_v(Vector3i(floori(v.x), y, floori(v.z))) else "."
+				print("    %s at %s, solid from %d under it: %s" % [th.model, v, DungeonKit.TABLE_H + 3, col])
+		print("    %d groups of things" % get_nodes_in_group(TableThings.GROUP).size())
 	var stuck := 0
 	var free := 0
 	var low := 0
