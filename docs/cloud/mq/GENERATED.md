@@ -127,6 +127,8 @@ The same fifteen worlds, `probe_what_is_asked.gd` without `base`:
 Every first evening has work of the town's own, and so has every one of the 31 days in all fifteen worlds. The 88 away are
 grain for other towns.
 
+`ambition_blocked` is no longer thought up either: the walked town's are its own people's, met in their own talk (WISHES.md).
+
 ## 3. Verdict by kind
 
 | Kind | Before | Now |
