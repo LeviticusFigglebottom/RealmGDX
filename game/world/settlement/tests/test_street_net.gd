@@ -171,10 +171,7 @@ func _frames(d: AiDirector, viewers: Array) -> Dictionary:
 
 
 func _run() -> void:
-	# (the engine's part of it: what an append through a cast does to the array that is kept)
-	var kept: Array = [PackedInt32Array()]
-	(kept[0] as PackedInt32Array).append(7)
-	print("NOTE an append through `as PackedInt32Array` %s the array it was asked of" % ("reaches" if (kept[0] as PackedInt32Array).size() == 1 else "does not reach"))
+	# (what an append through a cast does is copy_write_lint's to say: the copy is thrown away)
 	var seeds: Array = [1, 4]
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):

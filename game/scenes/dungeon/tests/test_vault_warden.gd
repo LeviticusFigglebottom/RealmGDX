@@ -10,6 +10,7 @@ extends SceneTree
 ##   VW8  in the fight no prompt offers E and the plates in the floor sleep; after it both are as before
 ##   VW10 to VW14  his words, what asking changes, beaten stays beaten and the plates know the seal, struck down he wakes at
 ##        the way in, who draws off is come for, and with his four fires lit he is relieved without a blow
+##   VW16 the warning's light does not paint him
 ##   VW15 the words under a blow are that blow's
 ##   VW7  walking off yields, falling loses: no seal, he is home, and he can be taken on again; a save in mid-fight
 ##        gives no seal and leaves him to be fought
@@ -258,6 +259,11 @@ func _run() -> void:
 	_ok(wf._body != null and not piv.visible and missing.is_empty(), "VW9 he is seen as the stone knight and the plates are hidden; every moment of the fight was shown (missing: %s)" % str(missing))
 	_ok(_gathers() and wf.visor_light(["kneel", 1.0]) > 0.9 and wf.visor_light(["plinth", 0.0]) <= 0.0, "VW9 the light behind the visor gathers before a blow, stays while he kneels and is out when his watch is over")
 	_ok(_false_up(0.8) and not _false_up(0.0), "VW9 a false overhead goes up as `feint` and comes down as the great sweep; planted: with no false stroke marked it does not")
+	var l := hz._warden_visor_light
+	var skins := wf._body.find_children("*", "GeometryInstance3D", true, false)
+	var lit_by := func(o: OmniLight3D) -> int: return skins.filter(func(g: Node) -> bool: return ((g as GeometryInstance3D).layers & o.light_cull_mask) != 0).size()
+	_ok(skins.size() >= 2 and wf._edge != null and int(lit_by.call(l)) == 0 and int(lit_by.call(wf._edge)) == skins.size() and (VaultWardenFight.STONE_LAYER & (PlayerController.OWN_VIEW_HIDE | ViewModel.VM_LAYER)) == 0 and wf._edge.light_energy <= 0.34 * maxf(l.light_energy, 0.001) + 0.001,
+		"VW16 the light of his visor falls on the hall; on himself a third of it at most (%d parts)" % skins.size())
 	print("test_vault_warden: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 

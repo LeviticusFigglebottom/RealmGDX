@@ -417,6 +417,9 @@ func _show(dt: float) -> void:
 		hz._warden_root.add_child(_body)
 		_body.step.connect(_on_step)
 		_body.dust.connect(_on_dust)
+		for g: Node in _body.get_children():
+			if g is GeometryInstance3D:
+				(g as GeometryInstance3D).layers = STONE_LAYER
 	var piv: Node3D = hz._warden_body_pivot
 	piv.visible = false
 	var sh := _shield()
@@ -447,6 +450,12 @@ func _show(dt: float) -> void:
 	_light(m, dt)
 
 
+## The hall takes the light of his visor; he himself takes ON_HIM of it, from behind and above, so that it runs along his
+## edges and stone, moss and cloth keep their own colours. (He stands on a render layer of his own for it.)
+const STONE_LAYER := 1 << 14
+const ON_HIM := 0.3
+var _edge: OmniLight3D = null
+
 const VISOR_COLOR := {"cold": Color("#5ad4ff"), "amber": Color("#ffa52e"), "green": Color("#6fe39a"), "out": Color("#5ad4ff")}
 
 
@@ -474,6 +483,17 @@ func _light(m: Array, dt: float) -> void:
 	_glow = lerpf(_glow, VISOR_ENERGY * visor_light(m), 1.0 - exp(-14.0 * dt))
 	l.light_energy = _glow
 	l.light_color = l.light_color.lerp(VISOR_COLOR[_body.light_in(String(m[0]), float(m[1]))], 1.0 - exp(-14.0 * dt))
+	l.light_cull_mask = 0xFFFFF & ~STONE_LAYER
+	if _edge == null:
+		_edge = OmniLight3D.new()
+		_edge.name = "WardenEdgeLight"
+		_edge.light_cull_mask = STONE_LAYER
+		_edge.omni_range = l.omni_range
+		_edge.shadow_enabled = false
+		hz._warden_root.add_child(_edge)
+	_edge.global_position = _body.point("visor") - _body.global_basis.z * 0.9 + Vector3.UP * 0.7
+	_edge.light_color = l.light_color
+	_edge.light_energy = _glow * ON_HIM
 
 
 # ------------------------------------------------------------------ the statue

@@ -178,6 +178,7 @@ func _stroke(k: int, nm: String, phase := 0) -> void:
 	hero.hp = 100.0
 	hero.vitals.hp = 100.0
 	rec.hold_t = 0.0
+	wf._told.clear()                        # each blow with its own words on the picture
 	wf.fight.phase = phase
 	wf.swing_n = k
 	var t0 := Time.get_ticks_msec()
@@ -187,6 +188,8 @@ func _stroke(k: int, nm: String, phase := 0) -> void:
 	while float(rec.hold_t) > 0.30:
 		await process_frame
 	await _shot(nm + "_a_raised")
+	var strip := wf.hz.get_slot_caption_strip(0)
+	print("WARDEN SAYS %s: %s" % [nm, String(strip._active_captions[0].raw_text) if strip != null and not strip._active_captions.is_empty() else "(nothing)"])
 	var turned := wf.turned_n
 	while float(rec.hold_t) > 0.0:
 		await process_frame
