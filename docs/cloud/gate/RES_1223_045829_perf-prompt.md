@@ -1,4 +1,4 @@
-# Result 1223_045829_perf-prompt (partial, 05:45 UTC, by GT5; 12 of 15)
+# Result 1223_045829_perf-prompt (partial, 05:46 UTC, by GT5; 13 of 15)
 - branch: claude/prod-perf-prompt @ f721f6dd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
@@ -15,5 +15,12 @@
 | test_orientation_live | PASS | 262 | 4.4 | 0 | 1 |
 | test_flagon_door | PASS | 99 | 4.4 | 0 | 0 |
 | test_throwing | PASS | 97 | 2.7 | 0 | 0 |
+| test_m2_ux_and_knobs | **red** (exit 1) | 251 | 4.8 | 0 | 0 |
 
-Still to come: test_live_play_fixes_a, test_m2_ux_and_knobs, test_items_valley_live
+Still to come: test_live_play_fixes_a, test_items_valley_live
+
+test_m2_ux_and_knobs:
+```
+  [FAIL] U1 negative control: old close camera offset fails comfortable two-shot distance & head-size gates old_close d_marta=0.62 m ok=false marta_head=18.0%
+M2 UX AND KNOBS FAIL 19/20
+```
