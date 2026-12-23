@@ -9,6 +9,7 @@ Base of all four: `9bc6ff90d` = `cloud-mq-drawn-in` 766f8afb + `cloud-z-next2` 4
 | The errand that cannot be done (your 00:05 ET) | `claude/cloud-mq-carter` | grain into a carter's hands, the cart drives, the village is credited; no notice without a way, ten seeds, every kind |
 | Drawn in, part two (row 12) | `claude/cloud-mq-drawn-in2` | the guild seat with three sides, the usurper spoken of, the great events argued over, more for the known man and the man of rank, one runner at a time with U |
 | Generated quests (row 8) | `claude/cloud-mq-errands` | each kind that is offered can be done, two ways, and is named a week later; also the bribe that costs a fine, "Fidgets" spoken aloud |
+| Ten errands with a choice and a follow-up (SP, V88) | `claude/cloud-mq-shelf` | begun 05:35 UTC. SP's G047 (the guild seat) is the first item of drawn-in2 |
 | The great lines (row 8) | `claude/cloud-mq-lines2` | a second, most different ending of each by keys, the week after, the dullest repaired; the goal line shows a meeting that is due |
 
 ## READY for the playtest: the memory of autosaves
