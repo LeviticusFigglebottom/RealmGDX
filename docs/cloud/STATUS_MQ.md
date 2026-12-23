@@ -10,6 +10,7 @@ Base of all four: `9bc6ff90d` = `cloud-mq-drawn-in` 766f8afb + `cloud-z-next2` 4
 | Drawn in, part two (row 12) | `claude/cloud-mq-drawn-in2` | the guild seat with three sides, the usurper spoken of, the great events argued over, more for the known man and the man of rank, one runner at a time with U |
 | Generated quests (row 8) | `claude/cloud-mq-errands` | each kind that is offered can be done, two ways, and is named a week later; also the bribe that costs a fine, "Fidgets" spoken aloud |
 | Ten errands with a choice and a follow-up (SP, V88) | `claude/cloud-mq-shelf` | begun 05:35 UTC. SP's G047 (the guild seat) is the first item of drawn-in2 |
+| A chronicler with a bias (G025) | `claude/cloud-mq-chronicler` | begun 05:45 UTC. Of the same order: V131 and V132 are in `cloud-mq-drawn-in` 766f8afb (READY; QA plays it blind), G047 in drawn-in2, V88 in shelf |
 | The great lines (row 8) | `claude/cloud-mq-lines2` | a second, most different ending of each by keys, the week after, the dullest repaired; the goal line shows a meeting that is due |
 
 ## READY for the playtest: the memory of autosaves
