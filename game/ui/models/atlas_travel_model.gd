@@ -167,6 +167,8 @@ func _count_dungeons_by_settlement() -> Dictionary:
 	var nears: Dictionary = (roster_v as Dictionary).get("near_by_site_id", {})
 	for sid_k: Variant in nears.keys():
 		var nr: Variant = nears[sid_k]
+		if not SitePreset.known(session, player_slot, ((roster_v as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(sid_k, {})):
+			continue
 		if nr is Dictionary:
 			var nsid := int((nr as Dictionary).get("settlement_id", 0))
 			if nsid > 0:
