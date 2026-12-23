@@ -2,6 +2,62 @@
 
 **2026-12-23 10:00 UTC: new session started** (fourth X session). It goes on from `cloud-x-rank` b102a0b00 and `cloud-x-silence` 835d08556; first a joined, tested branch of both.
 
+<!-- handoff-23-dec -->
+## HANDOFF 23 Dec (fourth X session; kept true with every push)
+
+**Read this first, then the parts below, then the pages in `docs/cloud/x/` on `claude/cloud-x-join2`.** Everything is pushed. All runs were headless Linux; nothing was seen on a screen.
+
+### Branches
+
+| Branch | Sha | State |
+| --- | --- | --- |
+| `claude/cloud-x-town` | `d36a007766d9199b9fc1712f3872bd2459d6a8e9` | rank in talk + a witness silenced, on `claude/one` 818bd4e47. **`bd03f723b` (the same on 022f0390) is READY**, all its rows green. On the newer sha: data_tools 99/99, every_script_loads, data_packs, regard_station, life_silence green; life_law and flagon_night not finished. Wholly inside `cloud-x-join` |
+| **`claude/cloud-x-join`** | `6932c0b3b28c54fa6092e447d1f49660efda0484` | **the one to finish:** `claude/one` 5db69a54 + rank, silence, lives, stealth (with WE's sight), lines, night, falls, wanted. In test, list below. **Not READY** |
+| **`claude/cloud-x-join2`** | `2f74eb6f09339db9aaf89b68fdc66bea0d6cb36e` | `cloud-x-join` + the last words of `-wanted` + the house (with CT's `cloud-ct-trade` 81bbf2a05). Merged, **nothing run on it** |
+| `claude/cloud-x-defeat` | `f25d8c2929ccc239a9481ad73f5cdd87fb0239a9` | V85 a defeat below ground, G107 permadeath, captivity, the cell's price. In work, not merged; its page `docs/cloud/x/defeat.md` |
+| `claude/cloud-x-roles` | `6d6aedb99ff4224e442ed06a00367a1328d896a8` | law, homes, hall and stable by role in every town, worldgen's gate: 10 of 40 places. In work, not merged into the joins (16 files conflicted; its worker was told to merge `cloud-x-join` into it). Holds W's `cloud-w-duties` and `prod-worldgen-duty` |
+| `claude/cloud-x-friends` | `3e5ff4dabe4ba9bb9a5f0a48d5894744ce266f00` | any resident may come along, companions object, one earned betrayal. In work, from an early `cloud-x-join` |
+| `-lives`, `-stealth`, `-lines`, `-night`, `-falls`, `-wanted`, `-house` | see below | finished parts; all inside the joins, nothing more to take from them |
+| `claude/cloud-x-base` | `923634b791ee3b4a61eeb6e7fcbbc5f2a3d6b7e8` | superseded by `cloud-x-join` |
+
+### Tests on `cloud-x-join` so far
+data_tools 99/99. Green: every_script_loads, life_silence, life_wanted 9/9, life_curfew, life_sentence. **Red: `test_life_stealth` SL8**, one of its two planted faults: "dark ignored: seen at 0 of 163" (it was caught on the branch; the rule itself, SL1 to SL7, holds). So on this tree the check does not prove that the dark counts: look whether the new trunk put something between him and the watchman, or whether the watchman stands elsewhere.
+Queued and not finished: lock_purse, births_deaths, lines, companion_falls, z_e_rule, life_law, save_released_formats, z_first_hour, life_family_home, valley_player_words, valley_polish, sk_grit, voice_slips, crime_seen, fix_crime, flagon_night_counts, regard_station, town_life_journey, z_belorgard_fit, defeat_frame.
+On `cloud-x-wanted`: life_family_home (courting from another day on), n_family_e2e, life_law, ws7_economy, w_grain_run, opening_g32 green.
+
+### Known red, and whose
+- `test_life_silence` 6/8 on the old base `8b64d269a` and on `-night`, `-roles`; green on `cloud-x-town` and on `cloud-x-join`.
+- `test_said_gestures` SG2/SG4, `test_rumours_journey` RJ7, `test_inn_purse` IP09: the same on the base `8b64d269a`; not run on the new trunk.
+- `test_valley_mounts` 106/112 and `test_settlement_actors` 36/39 on `-roles`; `theme_lint` there on worldgen's files. Causes not proved.
+- `test_z_stations_purse` SE1, `test_z_long_play` LP1/LP4 on `-house`: not compared with a base.
+
+### Next three steps
+1. **Finish `cloud-x-join`:** SL8's cause, then the queued rows. Done when all are green or proved not ours; then READY for Z, with "DLLs: rebuild, WE's knobs" beside it.
+2. **`cloud-x-join2`:** every_script_loads, life_house_inside, life_property, life_inheritance, homes_enter, town_home_journey, trade_rooms, voice_slips, opening_g32, data_tools. Then merge `-defeat` and `-friends`, each with its own tests.
+3. **`cloud-x-roles`:** join into it, the mounts' cause, ten more places of worldgen's gate, then the last twenty.
+After that: P16, a house struck by a rival (plan in `docs/cloud/x/lives.md`, waits for `prod-burnt`); A34 bounty hunters; A36 witnesses at the assize; A30 more real locks.
+
+### Decisions, and why
+- **The player's sentences (prison, exile, gallows) are U's** (`cloud-u-plot`), townspeople's custody is PEOPLE's (`ValleyCourt`); X keeps the one record.
+- A third fall by blade in one day kills a companion, warned at the second: QA found that they never died, so the will was never read.
+- Keepers answer a warrant by nature: greed sells dear, honesty and fear refuse, the rest warn.
+- The forge asks before six hours; so the trunk's rule "never before its words were seen" is not needed there and was dropped in the merge.
+- Two burials and three births a year in Belorgard; Marta and Ser Aldric never die.
+- A runner is lost at 12 paces in the dark (was 24). Lowered while a test's route was being fixed: judge it in play.
+- The old debt is told as 120 coppers, its true sum in the books (12 crowns of 10).
+
+### Traps
+- **Do not bake the shipped caches**; the lead bakes once per join. At a merge take the trunk's `game/shipped_cache` whole.
+- `schema.json` and `chronicle/src/knob_ids.h` change with WE's sight: run `tools/ci/cloud_linux_toolchain.sh` after each merge; the PC rebuilds the DLLs.
+- A Godot run grows to 3.2 GB, in the country to 5 GB. More than three at once on 15 GB are killed (exit 137: no result, run again). About 35 runs an hour is what one box gives.
+- Work at the forge is a card now: a test that presses E there must answer it, `LifeJourney.take_shift(v)`.
+- `LifeJourney.press` reaches only the valley; pages (I, J, K) need a real key event.
+- A test that courts on the first day sets `ValleyFamily.court_at_first_sight`.
+
+### Waiting for
+Z: to take `cloud-x-town` or, better, `cloud-x-join` when READY. PC: pictures (lists in the parts below), the runner's distance, the camera in the small rooms. U: whether the cell needs a longer term or a ransom row. Worldgen: nothing lacking at the first ten places.
+<!-- /handoff-23-dec -->
+
 ## Now (fourth session, since 10:00 UTC)
 
 | Part | Branch | State |
