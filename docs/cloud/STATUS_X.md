@@ -6,7 +6,7 @@
 
 | Part | Branch | State |
 | --- | --- | --- |
-| Rank felt in talk + a witness silenced, joined on `claude/one` 022f0390 | `claude/cloud-x-town` `5cc062f15` | 12:15 UTC: data_tools 99/99; every script loads, silence_rules, life_silence, life_law, life_factions, life_companions, crime_notice, crime_seen, fix_crime, voice_lines, voice_slips, rank_verbs, flagon_night, m7_screens green. Red: `test_data_packs` (the shipped caches do not fit the new data; bake running). Still to run: life_regard, life_regard_station (killed for memory once) |
+| **Rank felt in talk** (the ruler, the guard, the merchant, one known, one fallen: each greeted as what he is) **+ a witness silenced** (G053) | `claude/cloud-x-town` `bd03f723be99f1089b0303f3a330a93750aabf8f` on `claude/one` 022f0390 | **READY for Z.** data_tools 99/99 (before the cache rename); every script loads, life_regard, regard_station, silence_rules, life_silence, life_law, life_factions, life_companions, crime_notice, crime_seen, fix_crime, voice_lines, voice_slips, rank_verbs, flagon_night, m7_screens, data_packs green. first_ten_minutes and shipped_cache still queued. No `chronicle/` change. **Z:** against next4 only CI rows, FORK_DRIFT and the shipped caches' names meet (same contents: bake after the merge); next5 also `valley_deeds.gd`, `SAVES.md`, `law.md` |
 | The same + Z's `cloud-z-next3` ae3aa30aa | `claude/cloud-x-base` `8b64d269a` | base of the parts below, not run yet |
 | A28 crouch, dark, the eye; G154 purses and one real lock (with WE's sight) | `claude/cloud-x-stealth` | in work |
 | A39 the bought house walked into (on CT's rooms, `cloud-ct-trade`) | `claude/cloud-x-house` | in work |
@@ -16,6 +16,25 @@
 All six parts below push WIP to their branches (`-stealth`, `-house`, `-defeat`, `-night`, `-lines`, `-lives`). V129 births and deaths in town, (`cloud-x-lives`) and P33/P34 lines (`cloud-x-lines`) are begun too; P16, a house struck by a rival, is next. PEOPLE's word on sentences is taken: X builds no custody of its own. **Emperor greeted as a stranger (lead, 1):** built on `cloud-x-rank`, being gated now.
 
 **2026-12-23 00:10 UTC: new session started** (third X session). Working the 19:10 ET order.
+
+### What of X's finds its people and places by role, and what still knows Belorgard (lead, 08:01 ET; read in code, nothing run)
+
+| Function | By role, in any town | Still tied to Belorgard |
+| --- | --- | --- |
+| Who saw it (`CrimeWitness`, `ValleyDeeds.record`, the notice die) | yes: whoever is alive and near is asked | the residents it is given are Belorgard's own cast |
+| The sheet, bounty, fines (`ValleyLaw`) | yes, but one sheet: no jurisdiction by town | the granary's price (subkind `granary`) |
+| The watchman who comes (`valley_watch_pursuit`) | yes: the nearest guard on his feet | drawn from Belorgard's residents |
+| Lock-up | behind the road watch's checkpoint, wherever that is | falls back to (52, -14); one checkpoint exists |
+| Assize | beside the assize stone | falls back to (4.8, -12); words say "Belorgard's court" |
+| Fence, parcel drop | the drop at the well's anchor | the fence by the Flagon's hall, `TAVERN_POS` (-23, -23) |
+| Homes for sale (`ValleyHomes`, `valley_homes.json`) | no | three site keys: `cottage_e`, `cottage_back_se`, `cottage_back_ne` |
+| Faction hall | no | one cottage by the square, chosen by site |
+| Companions waiting | the Flagon by its door | board and granary by coordinate (`valley_deeds.gd` 37, 38) |
+| Drill-master, forge shift | the smithy by the world's own point | one yard, one smithy |
+| Waking after a defeat | by the ground and the foes, any place | the green, for "carried to safety" |
+| Regard, voice, line memory, silence, bonds | yes: by office, trade and relation | none known |
+
+From now on X builds nothing on a fixed place. A part of its own, `claude/cloud-x-roles` (law, homes and hall by role in any town), follows as soon as one of the six is done. **To worldgen:** please put the name of your duty list's lookup in INBOX_X, so that there is one.
 
 ## Third session
 
