@@ -85,8 +85,8 @@ static func shapes(def: Dictionary, i: int) -> Array:
 
 ## One blow of shape `sh` in phase `i`, met with `how` at `lead` seconds before it lands:
 ## {hit, tell, seen (since when it was shown as what it is), result, hp, wind (shares of the whole), free, next}.
-static func meet(bot: DelveBot, bl: DbBossLive, home: Vector3, spot: Vector3, i: int, sh: Dictionary, how: String, lead: float, plant := "") -> Dictionary:
-	var hero := bot.hero
+static func meet(bot: Object, bl: DbBossLive, home: Vector3, spot: Vector3, i: int, sh: Dictionary, how: String, lead: float, plant := "") -> Dictionary:
+	var hero: RigActor = bot.get("hero")
 	var rec := bl.boss_rec()
 	var ai: MonsterAI = rec.ai
 	# both as they were: he whole, on his feet and free, the boss at home and about to strike
@@ -160,13 +160,13 @@ static func meet(bot: DelveBot, bl: DbBossLive, home: Vector3, spot: Vector3, i:
 				"back":
 					if clock - began >= REACT_S:
 						acted = true
-						bot._step_straight(hero.global_position - Vector3(to.x, 0.0, to.z).normalized() * 3.0, float(bot.pace.get("walk_mps", 2.6)) * DT)
+						bot.call(&"_step_straight", hero.global_position - Vector3(to.x, 0.0, to.z).normalized() * 3.0, float((bot.get("pace") as Dictionary).get("walk_mps", 2.6)) * DT)
 				"turn":
 					if left <= lead + 1e-4:
 						acted = true
 						hero.face_yaw = atan2(-to.x, -to.z)
 						hero.rotation.y = hero.face_yaw
-		bot._tick(DT)
+		bot.call(&"_tick", DT)
 		if plant == "unguardable":
 			rec["guard_break_blow"] = true
 		elif plant == "unshown" and float(rec.hold_t) > 0.1:
@@ -185,7 +185,7 @@ static func meet(bot: DelveBot, bl: DbBossLive, home: Vector3, spot: Vector3, i:
 		got.result = String(blows[0].get("result", ""))
 		var low := hero.vitals.stamina
 		for _k in 3:                             # (a gaze lands in the same breath as the blow that carries it)
-			bot._tick(DT)
+			bot.call(&"_tick", DT)
 			low = minf(low, hero.vitals.stamina)
 		got.hp = (hp0 - hero.vitals.hp) / hero.vitals.max_hp
 		got.wind = 1.0 - low / hero.vitals.max_stamina
@@ -197,14 +197,14 @@ static func meet(bot: DelveBot, bl: DbBossLive, home: Vector3, spot: Vector3, i:
 				after += DT
 				if float(got.free) <= 0.0 and hero.fsm.state == ActionFSM.State.IDLE and not hero.vitals.is_winded():
 					got.free = after
-				bot._tick(DT)
+				bot.call(&"_tick", DT)
 			got.next = after if not blows.is_empty() else INF
 	bl.best.enemy_attack_resolved.disconnect(note)
 	return got
 
 
 ## What every answer is worth against one shape: the row of the table.
-static func row_of(bot: DelveBot, bl: DbBossLive, home: Vector3, spot: Vector3, i: int, sh: Dictionary, plant := "") -> Dictionary:
+static func row_of(bot: Object, bl: DbBossLive, home: Vector3, spot: Vector3, i: int, sh: Dictionary, plant := "") -> Dictionary:
 	var gaze := String(sh.name) == "gaze"
 	var r := {phase = i, name = String(sh.name) + (" (dark)" if bool(sh.dark) else ""), gaze = gaze, parry = [], dodge = []}
 	var st := meet(bot, bl, home, spot, i, sh, "stand", 0.0, plant)
@@ -306,11 +306,11 @@ static func line_of(id: String, r: Dictionary) -> String:
 
 
 ## His rows, all of them or (for a plant) the first phase's only.
-static func rows_of(bot: DelveBot, bl: DbBossLive, plant := "") -> Array:
+static func rows_of(bot: Object, bl: DbBossLive, plant := "") -> Array:
 	var out: Array = []
 	var def: Dictionary = bl.card.def
 	var home := Vector3(bl.boss_rec().cell)
-	var spot := bot.hero.global_position
+	var spot := (bot.get("hero") as RigActor).global_position
 	for i in ((def.phases as Array).size() if plant == "" else 1):
 		for sh: Dictionary in shapes(def, i):
 			var r := row_of(bot, bl, home, spot, i, sh, plant)

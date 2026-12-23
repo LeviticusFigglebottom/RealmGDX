@@ -8,6 +8,8 @@ extends SceneTree
 ##   VW5  the five raised poses are told apart by where the halberd's point is
 ##   VW6  half his health: the shield falls; no health: he kneels, the seal is given and saved, the shield goes back up
 ##   VW8  in the fight no prompt offers E and the plates in the floor sleep; after it both are as before
+##   VW10 to VW14  his words, what asking changes, beaten stays beaten and the plates know the seal, struck down he wakes at
+##        the way in, who draws off is come for, and with his four fires lit he is relieved without a blow
 ##   VW7  walking off yields, falling loses: no seal, he is home, and he can be taken on again; a save in mid-fight
 ##        gives no seal and leaves him to be fought
 ## godot --headless --path game --script res://scenes/dungeon/tests/test_vault_warden.gd -- --player-session
@@ -80,6 +82,15 @@ func _run() -> void:
 	# ---------------------------------------------------------------- VW1
 	hero.global_position = hz.get_warden_position() + Vector3(1.6, 0.05, 1.6)
 	hz.open_warden_duel_panel(0)
+	var ids := func() -> Array: return (wf.words(0).choices as Array).map(func(c: Dictionary) -> String: return String(c.id))
+	var first: Array = ids.call()
+	var greet := String(wf.words(0).body)
+	hz._on_card_choice("ask")
+	var told := String(wf.words(0).body)
+	_ok(hz.is_panel_open and first == ["live", "ask", "leave"] and told != greet and told.length() > 60 and not (ids.call() as Array).has("ask") and wf._names_answers(0),
+		"VW10 he can be asked what he guards: he answers, and from then on his blows name their answers (%s)" % str(first))
+	wf.answer("relieve", 0)
+	_ok(wf.done == "" and not wf.active, "VW10 planted: with his fires out nobody relieves him")
 	hz._on_card_choice("live")
 	_ok(not hz.is_panel_open and wf.active and hz.get_warden_duel_state(0).status == "active", "VW1 \"Draw, and face him\" closes the card and he is on")
 	vf.set_process(false)
@@ -148,14 +159,21 @@ func _run() -> void:
 	var after := hz.export_state_dict()
 	_tick(60 * 14)
 	_ok(Vector2(piv.position.x, piv.position.z).length() < 0.1 and wf._shield_parent == null and absf(piv.scale.y - 1.0) < 0.02, "VW6 he walks home and takes his shield up again")
+	var refused: Dictionary = wf.begin(0)
+	_ok(wf.done == "beaten" and not bool(refused.ok) and not wf.active and (wf.words(0).choices as Array).size() == 1, "VW11 beaten he stays beaten: %s" % str(refused.get("error", "")))
+	hero.global_position = plate + Vector3(0.0, 0.05, 0.0)
+	_ok(String(hz.check_step_hazards(plate, 0).get("reason", "")) == "asleep", "VW11 the plates in the floor know his seal and lie still")
 	_ok(bool(hz.import_state_dict_checked(mid).get("ok", false)) and not bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 loading the save from mid-fight: no seal, he waits")
 	_ok(bool(hz.import_state_dict_checked(after).get("ok", false)) and bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 loading the save after it: the seal is kept")
 
+	wf._remember()
+	_ok(wf.done == "beaten", "VW11 and after a load he is known for beaten by his seal")
+	hz.import_state_dict_checked(mid)
+	wf._remember()
 	hero.global_position = plate + Vector3(0.0, 0.05, 0.0)
 	var bites := hz.check_step_hazards(plate, 0)
-	_ok(not dung.foe_on_him() and bool(bites.get("triggered", false)), "VW8 planted: when it is over the prompts are back and the same plate bites")
+	_ok(not dung.foe_on_him() and bool(bites.get("triggered", false)), "VW8 planted: while he keeps his watch and nobody fights him the prompts are there and the same plate bites")
 	# ---------------------------------------------------------------- VW7
-	hz.import_state_dict_checked(mid)
 	hero.global_position = hz.get_warden_position() + Vector3(1.6, 0.05, 1.6)
 	var again: Dictionary = wf.begin(0)
 	_tick(60)
@@ -173,12 +191,67 @@ func _run() -> void:
 		riposte = false, clip_t = 0.0, counter = false, attack_id = "t", attacker_name = "t"})
 	_tick(5)
 	_ok(bool(third.ok) and hero.is_down() and not wf.active and hz.get_warden_duel_state(0).status == "defeat" and not bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 a hero who falls has lost, and no seal")
+	# ---------------------------------------------------------------- VW12: struck down, he is carried out; VW13: who draws off is come for
+	for i in 260:
+		vf._process(DT)
+	_ok(not hero.is_down() and hero.global_position.distance_to(hz.get_warden_position()) > VaultWardenFight.YIELD_M and not wf.wake(0),
+		"VW12 he wakes where he came in, %.1f m from the Warden, once" % hero.global_position.distance_to(hz.get_warden_position()))
+	var slow := 0.0
+	var where := ""
+	var tried := 0
+	var never := 0
+	for k in 12:
+		var a := TAU * k / 12.0
+		var stand := vf.stand_near(hz.get_warden_position() + Vector3(sin(a), 0.0, cos(a)) * 9.0, hz.get_warden_position(), 6.0)
+		if stand.x < 0:
+			continue
+		var far := vf.bestiary.cell_to_world(Vector3(stand))
+		if far.distance_to(hz.get_warden_position()) > 10.5:
+			continue
+		hero.revive(hz.get_warden_position() + Vector3(1.6, 0.05, 1.6), 0.0)
+		if not bool(wf.begin(0).ok):
+			continue
+		tried += 1
+		hero.global_position = far
+		var took := 0.0
+		while took < 30.0 and wf.active and wf.strokes_shown == 0:
+			_tick(1)
+			took += DT
+		if wf.strokes_shown == 0:
+			never += 1
+		if took > slow:
+			slow = took
+			where = "%.1f, %.1f" % [far.x - hz.get_warden_position().x, far.z - hz.get_warden_position().z]
+		if wf.active:
+			wf._home("")
+	_ok(tried >= 5 and never == 0 and slow < 12.0, "VW13 whoever draws off inside the hall is come for: from %d places, never from %d, the longest took %.1f s (at %s)" % [tried, never, slow, where])
+
+	# ---------------------------------------------------------------- VW14: his four fires lit, he is relieved
+	for b: String in DungeonHazardsWarden.BRAZIER_ORDER:
+		hz._braziers[b]["lit"] = true
+	wf.asked.clear()
+	hz.open_warden_duel_panel(0)
+	var offers := (wf.words(0).choices as Array).map(func(c: Dictionary) -> String: return String(c.id))
+	hz._on_card_choice("relieve")
+	_ok(offers.has("relieve") and offers.has("live") and wf.done == "relieved" and not wf.active and not hz.is_panel_open and bool(hz.get_slot_profile(0).get("iron_seal_awarded", false))
+		and String(wf.moment({}, false)[0]) == "kneel", "VW14 with his four fires lit he can be relieved: he kneels and gives his seal without a blow")
+	_tick(60 * 8)
+	_ok(wf.visor_light(wf.moment({}, false)) == 0.0 and String(hz.check_step_hazards(plate, 0).get("reason", "")) == "asleep", "VW14 his light stays out and the plates lie still")
+
 	# ---------------------------------------------------------------- VW9
 	var missing := ["step_down", "stand", "shield_falls", "kneel", "plinth", "overhead", "left_cut", "right_cut", "thrust", "great_sweep"].filter(func(k: String) -> bool: return not seen.has(k))
 	_ok(wf._body != null and not piv.visible and missing.is_empty(), "VW9 he is seen as the stone knight and the plates are hidden; every moment of the fight was shown (missing: %s)" % str(missing))
-	_ok(wf.visor_light(["thrust", 0.5]) > 2.0 * wf.visor_light(["stand", 0.0]) and wf.visor_light(["kneel", 1.0]) <= 0.0, "VW9 the light behind the visor gathers before a blow and is out when he has knelt")
+	_ok(_gathers() and wf.visor_light(["kneel", 1.0]) <= 0.0, "VW9 the light behind the visor gathers before a blow and is out when he has knelt")
 	print("test_vault_warden: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+func _gathers() -> bool:
+	var was := wf.done
+	wf.done = ""
+	var up := wf.visor_light(["thrust", 0.5]) > 2.0 * wf.visor_light(["stand", 0.0])
+	wf.done = was
+	return up
 
 
 func _tick(n: int) -> void:

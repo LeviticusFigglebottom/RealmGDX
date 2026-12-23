@@ -598,6 +598,9 @@ func _process(dt: float) -> void:
 		if a.is_down():
 			_downed_t[sl] = float(_downed_t.get(sl, 0.0)) + dt
 			if float(_downed_t[sl]) >= DOWNED_S:
+				if warden != null and is_instance_valid(warden) and warden.wake(sl):
+					_downed_t.erase(sl)          # the Warden has carried him to the way in
+					continue
 				var at: Vector3 = dungeon.call(&"get_reliquary_altar_position")
 				a.revive(at + Vector3(0.0, 0.05, 1.2), 0.0)
 				_downed_t.erase(sl)

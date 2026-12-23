@@ -17,6 +17,10 @@ const FOLLOW_S := 0.45
 const PLINTH_Y := 0.26
 const KNEEL_S := 1.2
 const VISOR_ENERGY := 1.1
+const SURETY_SHARE := 0.33             # of the purse, laid on his plinth when he strikes a traveller down
+const SURETY_MOST_CP := 600
+const LEFT_BEHIND_CP := 450           # what others left with him and never came for: his who makes him kneel
+const WAKE_VOX := Vector3(88, 48, 264) # the middle of the way in (dungeons lane measured it)
 const STEP_OFF_M := 1.25              # where he stands when he has stepped down
 
 ## His parts by stroke, in degrees and metres: [weapon arm raised, weapon arm struck through, body turn raised, body turn
@@ -43,6 +47,9 @@ var _shield_home := Transform3D.IDENTITY
 var _shield_parent: Node = null
 var _kneel := -1.0
 var _striker := 0
+var done := ""                         # his watch is over: "beaten" or "relieved" (the journey keeps it)
+var asked: Dictionary = {}             # slot -> fires lit when he was asked; from then on he tells the answer to what he raises
+var _fell_to_him: Dictionary = {}      # slot -> what he took as surety, until that one wakes
 var _posed := false
 var _body: VaultWardenBody = null      # how he is seen (monsters lane): the plates below are posed as before, and hidden
 var _body_yaw := 0.0
@@ -58,18 +65,25 @@ static func attach(p_vault: VaultFight, p_hz: DungeonHazardsWarden) -> VaultWard
 	n.hz = p_hz
 	p_vault.add_child(n)
 	p_hz.live_duel = n.begin
+	p_hz.live_words = n.words
+	p_hz.live_choice = n.answer
+	n._remember()
 	return n
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(hz) and hz.live_duel == Callable(self, &"begin"):
 		hz.live_duel = Callable()
+		hz.live_words = Callable()
+		hz.live_choice = Callable()
 
 
 ## `slot` takes him on: he steps down and the fight is on. {ok, error}.
 func begin(p_slot: int) -> Dictionary:
 	if active:
 		return {"ok": false, "error": "already_fighting"}
+	if done != "":
+		return {"ok": false, "error": "his_watch_is_over"}
 	if vault == null or vault.bestiary == null or not is_instance_valid(hz._warden_body_pivot):
 		return {"ok": false, "error": "no_vault"}
 	best = vault.bestiary
@@ -82,11 +96,9 @@ func begin(p_slot: int) -> Dictionary:
 	var at := vault.stand_near(home + (to.normalized() if to.length() > 0.1 else Vector3.BACK) * STEP_OFF_M, home, STEP_OFF_M * 0.8)
 	if at.x < 0:
 		return {"ok": false, "error": "no_ground"}
-	var def := DbBossBook.def_of(PACK)
-	var tx: Dictionary = (DbBossBook.text().get("bosses", {}) as Dictionary).get(PACK, {})
-	var nm := String(tx.get("title", ""))
-	card = {id = PACK, def = def, tx = tx, pack_key = PACK, species = String((def.get("bodies", []) as Array)[0]), level = 0,
-		room = "hall", named = false, region = false, name = nm, given = nm, title = nm, body = nm, place = "", near = "", site_id = ""}
+	_make_card()
+	var def: Dictionary = card.def
+	var nm := String(card.name)
 	_clear_body()
 	best._spawn_one({id = BODY_ID, uid = 9001, species = card.species, display_name = nm, room_id = "hall", hoard = "", cell = at,
 		yaw = atan2(to.x, to.z)}, {})
@@ -107,6 +119,7 @@ func begin(p_slot: int) -> Dictionary:
 	if not best.combat_hit.is_connected(on_hit):
 		best.combat_hit.connect(on_hit)
 	engaged = true
+	met = true                             # he is taken on face to face, and he walks out to whoever draws off with a bow
 	finished = false
 	active = true
 	hz.set_plates_asleep(true)
@@ -124,6 +137,133 @@ func begin(p_slot: int) -> Dictionary:
 	return {"ok": true}
 
 
+func _make_card() -> void:
+	var def := DbBossBook.def_of(PACK)
+	var tx: Dictionary = (DbBossBook.text().get("bosses", {}) as Dictionary).get(PACK, {})
+	var nm := String(tx.get("title", ""))
+	card = {id = PACK, def = def, tx = tx, pack_key = PACK, species = String((def.get("bodies", []) as Array)[0]), level = 0,
+		room = "hall", named = false, region = false, name = nm, given = nm, title = nm, body = nm, place = "", near = "", site_id = ""}
+
+
+# ------------------------------------------------------------------ what is said, and what it changes
+
+func _journey() -> VaultJourney:
+	var j: Variant = vault.dungeon.get(&"vault_journey") if vault != null and is_instance_valid(vault.dungeon) else null
+	return j as VaultJourney if j != null and is_instance_valid(j) else null
+
+
+## What an earlier visit left him as (and the hazards' own save, which knows only that the seal was given).
+func _remember() -> void:
+	if card.is_empty():
+		_make_card()
+	var j := _journey()
+	done = j.warden if j != null else ""
+	if done == "" and bool(hz.get_slot_profile(int(vault.dungeon.get(&"local_slot"))).get("iron_seal_awarded", false)):
+		done = "beaten"
+	hz.set_plates_asleep(done != "")
+
+
+func _line(key: String, extra: Dictionary = {}) -> String:
+	return DbBossBook.line(card, "talk/" + key, extra)
+
+
+## All his four fires burn.
+func all_lit() -> bool:
+	return is_instance_valid(hz) and hz.get_lit_brazier_count() >= DungeonHazardsWarden.BRAZIER_ORDER.size()
+
+
+## The card before the fight: {title, body, choices, prompt}. The last thing he said stands in place of his greeting.
+func words(p_slot: int) -> Dictionary:
+	var j := _journey()
+	var held := j.surety_cp if j != null else 0
+	var out := {"title": _capital(String(card.name)), "prompt": _line("prompt"), "body": "", "choices": []}
+	if done != "":
+		out.body = _line("done_" + done)
+		out.choices = [{"id": "leave", "text": _line("part"), "hint": ""}]
+		return out
+	if int(asked.get(p_slot, -1)) == hz.get_lit_brazier_count():
+		out.body = _line("asked")
+	elif all_lit():
+		out.body = _line("greet_lit")
+	else:
+		out.body = _line("greet_surety", {"cost": str(held)}) if held > 0 else _line("greet")
+	var c: Array = []
+	if all_lit():
+		c.append({"id": "relieve", "text": _line("relieve"), "hint": _line("relieve_hint")})
+	c.append({"id": "live", "text": _line("draw"), "hint": _line("draw_hint")})
+	if not asked.has(p_slot):
+		c.append({"id": "ask", "text": _line("ask"), "hint": _line("ask_hint")})
+	c.append({"id": "leave", "text": _line("leave"), "hint": _line("leave_hint")})
+	out.choices = c
+	return out
+
+
+## An answer on the card other than drawing and leaving.
+func answer(id: String, p_slot: int) -> void:
+	if done != "" or active:
+		return
+	if id == "ask":
+		asked[p_slot] = hz.get_lit_brazier_count()
+	elif id == "relieve" and all_lit():
+		_striker = p_slot
+		hz.close_panel()
+		_say(_line("relieved"))
+		_kneel = 0.0
+		_over("relieved", 0)
+
+
+## His watch is over: the seal, what he held, and the plates in the floor lie still for good.
+func _over(how: String, more: int) -> void:
+	done = how
+	hz.record_live_duel(_striker, "victory", strokes_shown)
+	hz.set_plates_asleep(true)
+	var j := _journey()
+	if j == null:
+		return
+	var back := j.warden_done(how, more)
+	if more > 0:
+		_say_after(_line("paid" if back > 0 else "paid_none", {"cost": str(back), "more": str(more)}))
+	elif back > 0:
+		_say_after(_line("back", {"cost": str(back)}))
+
+
+## A second line, once the first has been read.
+func _say_after(t: String) -> void:
+	if is_inside_tree():
+		get_tree().create_timer(4.5).timeout.connect(_say.bind(t))
+	else:
+		_say(t)
+
+
+static func _capital(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
+
+## One he struck down wakes where he came in, lighter by what lies on the plinth. False when it was not he who did it.
+func wake(p_slot: int) -> bool:
+	if not _fell_to_him.has(p_slot):
+		return false
+	var a := vault.fight_actor(p_slot)
+	var c := int(_fell_to_him[p_slot])
+	_fell_to_him.erase(p_slot)
+	if a == null:
+		return false
+	a.revive(wake_place(), 0.0)
+	_say(_line("woke_surety", {"cost": str(c)}) if c > 0 else _line("woke"))
+	return true
+
+
+func wake_place() -> Vector3:
+	var home := hz.get_warden_position()
+	var want: Vector3 = vault.dungeon.call(&"vpos", WAKE_VOX)
+	var at := vault.stand_near(want, home, YIELD_M)
+	return (vault.bestiary.cell_to_world(Vector3(at)) if at.x >= 0 else want) + Vector3(0.0, 0.05, 0.0)
+
+
+func _names_answers(p_slot: int) -> bool:
+	return asked.has(p_slot) or known(p_slot)
+
+
 func _clear_body() -> void:
 	for i in range(best.occupants.size() - 1, -1, -1):
 		if String(best.occupants[i].id) == BODY_ID:
@@ -132,7 +272,7 @@ func _clear_body() -> void:
 
 ## He is known when all the light there is to see him by is lit: then his raised arm is seen for the opening it is.
 func known(_player_slot: int) -> bool:
-	return is_instance_valid(hz) and hz.get_lit_brazier_count() >= DungeonHazardsWarden.BRAZIER_ORDER.size()
+	return all_lit()
 
 
 func _process(dt: float) -> void:
@@ -152,17 +292,20 @@ func _run(dt: float) -> void:
 		_home("")
 		return
 	if hero.is_down():
-		_home("He grounds his halberd over you, and goes back to his plinth.", "defeat")
+		var j := _journey()
+		_fell_to_him[_striker] = j.lay_surety(SURETY_SHARE, SURETY_MOST_CP) if j != null else 0
+		_home(_line("downed"), "defeat")
 		return
 	var home := hz.get_warden_position()
 	if Vector2(hero.global_position.x - home.x, hero.global_position.z - home.z).length() > YIELD_M:
-		_home("You give him the hall. He goes back to his plinth, and waits.", "retreated")
+		_home(_line("yielded"), "retreated")
 		return
 	var n0 := swing_n
 	step()
 	if swing_n != n0:
 		strokes_shown += 1
-		_last = String(_cur.get("stroke", ""))
+	if String(_cur.get("stroke", "")) != "" and active:      # (a false stroke turns into the other while it is up)
+		_last = String(_cur.stroke)
 	if fight.phase > 0:                    # (a blow moves the phase, between two frames)
 		_drop_shield()
 	var rec := boss_rec()
@@ -177,8 +320,7 @@ func _finish(rec: Dictionary) -> void:
 	super._finish(rec)
 	_kneel = 0.0
 	active = false
-	hz.set_plates_asleep(false)
-	hz.record_live_duel(_striker, "victory", strokes_shown)
+	_over("beaten", LEFT_BEHIND_CP)
 	rec.corpse_t = 1.0e6                    # the statue is his body: no fallen draugr
 	if vault.fight_ctrl(_striker) != null and vault.fight_ctrl(_striker).lock != null and vault.fight_ctrl(_striker).lock.target_id == BODY_ID:
 		vault.fight_ctrl(_striker).lock.clear()
@@ -204,6 +346,23 @@ func _say(t: String) -> void:
 			var line := t.strip_edges()
 			strip.clear_captions()          # a warning is of now: the one before it must not still stand there
 			strip.push_caption(&"warden_line", line.left(1).to_upper() + line.substr(1), SoundBank.BUS_SFX)
+
+
+# ------------------------------------------------------------------ what the hall feels of him
+
+func _on_step(_foot: int, at: Vector3) -> void:
+	hz._play_3d_cue(&"step_stone_2", at, _striker, "", "")
+
+
+## His feet and his blows are felt by whoever stands near, by their own shake (motion reduction holds).
+func _on_dust(at: Vector3, much: float) -> void:
+	var a := vault.fight_actor(_striker)
+	if a == null or not a.has_meta(&"controller"):
+		return
+	var pc: Variant = a.get_meta(&"controller")
+	var near := 1.0 - a.global_position.distance_to(at) / 9.0
+	if near > 0.0 and is_instance_valid(pc) and pc is PlayerController:
+		(pc as PlayerController).add_shake(much * near * 0.35)
 
 
 # ------------------------------------------------------------------ his body
@@ -233,6 +392,8 @@ func _show(dt: float) -> void:
 			return
 		_body = VaultWardenBody.new()
 		hz._warden_root.add_child(_body)
+		_body.step.connect(_on_step)
+		_body.dust.connect(_on_dust)
 	var piv: Node3D = hz._warden_body_pivot
 	piv.visible = false
 	var sh := _shield()
@@ -268,8 +429,8 @@ func visor_light(m: Array) -> float:
 	if VaultWardenBody.STROKES.has(String(m[0])):
 		return lerpf(1.0, 2.2, smoothstep(0.0, VaultWardenBody.HELD, t)) if t < VaultWardenBody.LANDS else lerpf(2.2, 1.0, clampf((t - VaultWardenBody.LANDS) * 4.0, 0.0, 1.0))
 	if String(m[0]) == "kneel":
-		return 1.0 - t
-	return 1.0
+		return 0.0 if done != "" and _kneel > KNEEL_S else 1.0 - t
+	return 0.0 if done != "" else 1.0
 
 
 func _light(m: Array, dt: float) -> void:

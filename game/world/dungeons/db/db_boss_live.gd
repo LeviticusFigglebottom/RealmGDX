@@ -191,6 +191,11 @@ func known(player_slot: int) -> bool:
 	return save != null and not save.boss_known(player_slot, site_id).is_empty()
 
 
+## Does his tell say its answer to `player_slot`?
+func _names_answers(player_slot: int) -> bool:
+	return known(player_slot)
+
+
 func _save() -> SiteDungeonSave:
 	var w: Object = sd.world if sd != null else null
 	return SiteDungeonSave.of(w.get(&"session")) if w != null else null
@@ -287,7 +292,7 @@ func step() -> void:
 				var ts := DbBossBook.line(card, "tells/%s" % String(w.stroke))
 				if String(w.read) != "":
 					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
-				if known(striker):
+				if _names_answers(striker):
 					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
 				_say(ts)
 			_cue(fight.phase, "stroke_" + String(w.stroke))

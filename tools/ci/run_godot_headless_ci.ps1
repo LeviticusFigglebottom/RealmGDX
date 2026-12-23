@@ -594,6 +594,9 @@ $godotSuites = @(
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },
+    # The Vault Warden fought with the sword: his strokes, his words, what is kept of him; and his table of answers.
+    @{ Name = "test_vault_warden"; Script = "res://scenes/dungeon/tests/test_vault_warden.gd" },
+    @{ Name = "test_vault_warden_answers"; Script = "res://scenes/dungeon/tests/test_vault_warden_answers.gd" },
     @{ Name = "test_vault_way_up"; Script = "res://scenes/dungeon/tests/test_vault_way_up.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_drop_words"; Script = "res://scenes/valley/tests/test_drop_words.gd" },

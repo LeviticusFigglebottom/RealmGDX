@@ -51,6 +51,8 @@ signal warden_defeated(slot_id: int, reward_record: Dictionary)
 ## Where there is a hero with a sword (VaultFight), the duel is fought: begin(slot) -> {ok}. The card then holds only the
 ## words before it. Unset (a panel shown without a hero), the card's own duel stands in.
 var live_duel := Callable()
+var live_words := Callable()             # (slot) -> {title, body, choices, prompt}: what he says on the card
+var live_choice := Callable()            # (choice id, slot): any answer on it but "live" and "leave"
 var plates_asleep := false             # he has bidden the plates in the floor be still: nobody fights him on a live trap
 var live_posed := false                # the fight draws the statue now
 
@@ -1501,7 +1503,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 		prompt_words = ("Look at the %s · made safe" if tst == "disarmed" else "Disarm the %s") % String(tr["label"]).to_lower()
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
-		prompt_words = "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
+		prompt_words = String((live_words.call(active_slot_id) as Dictionary).get("prompt", "")) if live_words.is_valid() else "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
 	_prompt_label.text = "[%s] %s" % [key_hint, prompt_words]
 	_prompt_panel.visible = not host_prompt
 	return true
@@ -2991,11 +2993,7 @@ func _present_card(prof: Dictionary) -> void:
 		spec["choices"] = [{"id": "look", "text": "Look it over", "hint": "Find the catch before you touch it"}, {"id": "undo", "text": "Work at the catch", "hint": "Slowly", "enabled": not safe},
 			{"id": "salvage", "text": "Take the workings", "hint": "Good bronze, once it is safe", "enabled": safe and not taken}]
 	elif live_duel.is_valid():
-		var won := bool(prof.get("iron_seal_awarded", false))
-		spec["title"] = "The Vault Warden"
-		spec["body"] = "He stands as he has always stood, and looks down at you. \"You have my seal. Will you have the lesson again?\"" if won \
-			else "The stone head turns. \"Nobody passes me who has not stood against me. Draw, or go back up the stair.\""
-		spec["choices"] = [{"id": "live", "text": "Draw, and face him", "hint": "Walk away from him to yield"}, {"id": "leave", "text": "Not yet", "hint": "He will be here"}]
+		spec.merge(live_words.call(active_slot_id) as Dictionary, true)
 		last = ""
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
@@ -3036,7 +3034,13 @@ func _on_card_choice(id: String) -> void:
 			var sid := active_slot_id
 			close_panel()
 			live_duel.call(sid)
-		_: action_warden_duel_move(id, active_slot_id)
+		_:
+			if live_choice.is_valid() and active_panel_mode == "warden":
+				live_choice.call(id, active_slot_id)
+				if is_panel_open:
+					_refresh_overlay_ui()
+			else:
+				action_warden_duel_move(id, active_slot_id)
 
 
 # ==============================================================================

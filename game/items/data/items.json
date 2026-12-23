@@ -54,6 +54,7 @@
     "scales": {"name": "Merchant's balance", "kind": "tool", "weight_kg": 0.8, "price_cp": 45},
     "herb_satchel": {"name": "Satchel of herbs", "kind": "tool", "weight_kg": 0.4, "price_cp": 14},
     "saint_aldric_reliquary_chalice": {"name": "Chalice of Saint Aldric", "kind": "loot_unique", "weight_kg": 0.9, "price_cp": 420, "story": "Gilt over silver, and dry since the water came. The monks went down with the lamps lit and left it where they thought nobody would swim."},
+    "wardens_iron_seal": {"name": "Warden's iron seal", "kind": "loot_unique", "weight_kg": 0.3, "price_cp": 60, "story": "A fist of iron with four flames cut in it. The Vault Warden gave it up on one knee, and the plates in his floor know it."},
     "sunforged_ward_signet": {"name": "Sunforged ward-signet", "kind": "loot_unique", "weight_kg": 0.05, "price_cp": 150, "story": "Bronze, cut with a sun. It sealed the vault from the inside."},
     "barony_chronicle_codex": {"name": "Codex of the Barony", "kind": "loot_unique", "weight_kg": 2.4, "price_cp": 190, "story": "Who held which field, who swore to whom, and one page scraped clean."},
     "silver_groat_coffer": {"name": "Coffer of worn groats", "kind": "loot_unique", "weight_kg": 3.2, "price_cp": 140, "story": "Old silver, too worn to pass as coin. It sells by weight."},

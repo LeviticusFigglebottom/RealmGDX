@@ -1576,6 +1576,8 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 		if vj != null:
 			_vault_road["minutes"] = int(_vault_road["minutes"]) + vj.minutes_inside()
 			_vault_road["taken"] = vj.taken
+			_vault_road["warden"] = vj.warden
+			_vault_road["surety_cp"] = vj.surety_cp
 			var out := vj.purse_out()
 			if not out.is_empty():
 				if _vault_road.get("purse_out") is Dictionary:      # his second time down before he was home again
