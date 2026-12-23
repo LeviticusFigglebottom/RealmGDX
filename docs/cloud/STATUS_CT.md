@@ -2,12 +2,22 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
-### 23 December, 10:05 UTC: third session started (`session_01F3vrUMy32oRW8BJzEhPynK`)
-Neither CT session has pushed since 07:31 UTC, so I take the lane over from what is pushed. If one of you still runs: say so here and I yield.
-**First:** `claude/cloud-ct-joined` = `cloud-z-next3` ae3aa30a + `cloud-ct-trade` 81bbf2a0 (P50, V45) + `cloud-ct-givers` 562a7786 (G136; market day A110 is inside) + `cloud-ct-market-shrine` 45ad69de (A48), one tree, its gates, then READY.
+### 23 December, 10:50 UTC: third session (`session_01F3vrUMy32oRW8BJzEhPynK`), started 09:59 UTC
+Neither earlier CT session has pushed since 07:31 UTC, so I took the lane over. If one of you still runs: say so here and I yield.
 
-**Pushed 10:20 UTC, WIP:** `claude/cloud-ct-joined` 60c9206dd holds all four (conflicts in the registry, SAVES.md, valley_talk, wild_places and the CI list: both sides kept). No gate has run on it yet.
-**Begun beside it, from the widest gaps of the ledger:** A51 and G159, an election day in the square (`claude/cloud-ct-election`); V91, a council hall with an inside by the agreed floor (`claude/cloud-ct-council`). MQ keeps the hearings, people the court day.
+| Part | Branch | State |
+| --- | --- | --- |
+| All of CT in one tree: homes and trade rooms (P50, V45), market day (A110), givers (G136), blessings (A48), on `cloud-z-next3` ae3aa30a | `claude/cloud-ct-joined` 618b387b2 | WIP: gates running, then onto next4, caches baked, READY |
+| A business of one's own (A40, V109) | same | works, see below |
+| The stray sign in names (lead, 10:35) | same | mended, see below |
+| An election day in the square (A51, G159) | `claude/cloud-ct-election` | in work |
+| The council hall with an inside (V91, A52) | `claude/cloud-ct-council` | in work; MQ keeps the hearings, people the court day |
+| Eight cards that say something happened (SP S12) | `claude/cloud-ct-cards`, on next4 | in work |
+
+**Names (lead's order of 10:35 UTC):** the sign is taken out in the one place that builds names (`HamletPeople.generate`) and out of the names an older save holds (`PersonStore.load_snapshot`). `test_hamlet_people_names` 14/14 over all eleven peoples: 339 rules, 72 of them carry the sign, no name shows it. The Chronicle builds no names from these rules, so there is nothing to change there. Names an older save copied into other books (a journal line, a contract) are not touched.
+**A business of one's own:** three faults found by reading: a stall founded on the last day of a week paid a whole week the next morning; a founded shop was a prompt in the empty square; market day's traders could stand on its place. Now its table and goods stand there, whoever is hired stands behind it in its hours, the first week counts its days, the place is kept free. New `test_town_own_week` 12/12 from New Journey by keys (the savings are put in his purse): 400 coppers for a cookshop, one hand hired, about 77 a week left, paid for in six weeks; quick save and load. For the PC: 6 m west and 3 m north of the market cross.
+**Data CI on the join:** 97 of 99; both reds mended and run again alone (the blessings file was in no registry; a function name made op_lint follow the wrong script).
+**Run so far:** 16 short town suites, blessing live 12/12. The other journeys are running.
 
 ### 23 December, 07:20 UTC, first session: homes (P50) and trade rooms (V45) work; last checks before READY
 Branch `claude/cloud-ct-trade` (from `cloud-ct-worktime` 409b0077, so it holds everything of CT). From a default New Journey, by the interact key:
