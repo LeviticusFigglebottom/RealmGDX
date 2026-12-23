@@ -319,3 +319,4 @@
 - heartbeat 2026-12-23 19:04 UTC (running: 155637_one-playtest3_c test_z_belorgard_fit,155637_one-playtest3_c test_z_first_hour,183402_horse13 test_every_script_loads; 73 waiting)
 - heartbeat 2026-12-23 19:22 UTC (running: 155637_one-playtest3_c test_story_play_war,155637_one-playtest3_c test_story_play_below; 3 waiting)
 - 2026-12-23 19:31 UTC: INBOX 14:26 ET read: first-morning runs now on 5ab9c11b, before everything else.
+- heartbeat 2026-12-23 19:40 UTC (running: 182359_first-morning test_orientation_live,182359_first-morning test_flagon_night_counts,182359_first-morning test_l10n_runtime_leak_audit; 7 waiting)
