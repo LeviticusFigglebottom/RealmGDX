@@ -71,13 +71,17 @@ func _mount(id: String) -> Dictionary:
 			sid = String(k)
 	var plan := SitePresetProof.plan_for(id)
 	plan["site_id"] = sid
-	(roster.plans_by_site_id as Dictionary)[sid] = plan
+	var kept := SiteDungeonSave.of(lv.session)      # the one before was slain in this very save, and his house has its own life after
+	(kept.after.get("sites", {}) as Dictionary).erase(sid)
+	# (into the roster the session keeps: ensure_* may hand out a copy laid over it)
+	for holder: Dictionary in [roster, lv.session.site_dungeon_roster]:
+		(holder.plans_by_site_id as Dictionary)[sid] = plan
+		holder.erase("after_base")
 	sd._drain(slot)
 	sd.unmount(slot)
-	var kept := SiteDungeonSave.of(lv.session)      # the one before was slain in this very save
-	kept.shared.clear()
-	kept.slots.clear()
-	kept.after.clear()
+	((kept.shared.get(sid, {}) as Dictionary).get("packs_slain", []) as Array).clear()
+	var stands: Dictionary = sd.site_for_slot(slot).get("plan", {})
+	print("BOW     asked for %s, the slot gives %s" % [id, String(stands.get("preset", stands.get("kind", "?")))])
 	var level := int(DbBossBook.boss_pack(plan).get("level", 0))
 	sd.prefetch(slot, level)
 	sd._drain(slot)
