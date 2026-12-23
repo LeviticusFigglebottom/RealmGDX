@@ -80,11 +80,17 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> 
 		rule = "vast"
 	elif realms >= FEUDING and share < FEUD_SHARE:
 		rule = "feuding"
-	return {"rule": rule, "hold": "" if realm.is_empty() else ("shaky" if minf(float(realm.get("legitimacy", 1.0)), float(realm.get("cohesion", 1.0))) < SHAKY else "firm"),
+	var out := {"rule": rule, "hold": "" if realm.is_empty() else ("shaky" if minf(float(realm.get("legitimacy", 1.0)), float(realm.get("cohesion", 1.0))) < SHAKY else "firm"),
 		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
-		"wild": _level(ov, "monsters.pressure", 1), "undead": _level(ov, "monsters.undead", 2),
-		"bandits": _level(ov, "factions.bandits", 2), "cults": _level(ov, "factions.cults", 1), "guilds": _level(ov, "factions.guilds", 2),
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
+	out.merge(levels(ov))
+	return out
+
+
+## How much of each trouble the journey's rules bring (LEVELS).
+static func levels(ov: Dictionary) -> Dictionary:
+	return {"wild": _level(ov, "monsters.pressure", 1), "undead": _level(ov, "monsters.undead", 2), "bandits": _level(ov, "factions.bandits", 2),
+		"cults": _level(ov, "factions.cults", 1), "guilds": _level(ov, "factions.guilds", 2)}
 
 
 ## The facts of the town the session is in now ({} without a living world).

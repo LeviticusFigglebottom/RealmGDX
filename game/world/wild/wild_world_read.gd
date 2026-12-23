@@ -14,6 +14,7 @@ extends RefCounted
 ## facts (true = 1), so data/surfacing/wild_encounters.json can weigh them; words for the texts in ctx.names.
 ## Read-only: nothing here writes to the session or the Chronicle.
 
+const JourneyKnobsT := preload("res://core/journey_knobs.gd")
 const VOX_PER_M := 16.0
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
@@ -122,6 +123,11 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 	var spirit_filter: Dictionary = ((kinds.get("ghost", {}) as Dictionary).get("cast", {}) as Dictionary).get("monster", {})
 	f["beasts_near"] = 0.0 if beast_filter.is_empty() else clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(beast_filter, ctx)) / 3.0, 0.0, 1.0)
 	f["spirits_near"] = 0.0 if spirit_filter.is_empty() else clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(spirit_filter, ctx)) / 2.0, 0.0, 1.0)
+	# What kind of world it is (cloud PR; TownWorld.facts' levels, 0 at the usual): rules reach the valley's own roads too.
+	var lv: Dictionary = TownWorld.levels(JourneyKnobsT.overrides_of(session)) if session != null else {}
+	f["wild_world"] = clampf((float(lv.get("wild", 1)) - 1.0) / 3.0, 0.0, 1.0)
+	f["dead_walk"] = 1.0 if int(lv.get("undead", 2)) >= 3 else 0.0
+	f["outlaw_world"] = 1.0 if int(lv.get("bandits", 2)) >= 3 else 0.0
 	return {"facts": f, "ctx": ctx}
 
 

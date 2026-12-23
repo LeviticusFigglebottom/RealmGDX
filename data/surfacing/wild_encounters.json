@@ -79,7 +79,7 @@
       "who": "toll-takers",
       "weight": {
         "base": 0.55,
-        "add": {
+        "add": {"wild_world": 0.4, "outlaw_world": 1.4, 
           "far_from_town": 0.3,
           "bandit_lairs_near": 0.9,
           "home_unrest": 0.8,
@@ -440,7 +440,7 @@
           "season_autumn": 0.3,
           "refugees_recent": -0.2
         },
-        "mult": {
+        "mult": {"wild_world": -0.7, 
           "night": -0.7,
           "storm": -0.6,
           "war": -0.3
@@ -889,7 +889,7 @@
           "caravans_transit": 0.7,
           "road_arterial": 0.2
         },
-        "mult": {
+        "mult": {"wild_world": -0.5, 
           "night": -0.8,
           "storm": -0.5,
           "war": -0.3
@@ -1067,7 +1067,7 @@
       "who": "beast",
       "weight": {
         "base": 0.25,
-        "add": {
+        "add": {"wild_world": 2.6, 
           "far_from_town": 0.8,
           "beasts_near": 0.7,
           "lairs_near": 0.3,
@@ -1165,7 +1165,7 @@
       "who": "ghost",
       "weight": {
         "base": 0.0,
-        "add": {
+        "add": {"dead_walk": 1.2, 
           "far_from_town": 0.6,
           "crossroads": 0.8,
           "barrows_near": 0.5,
