@@ -78,6 +78,14 @@ func _run() -> void:
 	u.check(bool(auto.get("saved", false)) and _tags(String(auto.get("path", ""))).has("DIRV"), "RS5: the journey's own save holds it too", auto.get("error", auto.get("reason", "")))
 	var again := lv.action_quick_save(true)
 	u.check(bool(again.get("ok", false)), "RS6: saved again after the load", again.get("error", ""))
+	# A great deed's word is on the road to the other towns (record NEWS, cloud U 2026-12-23): the save holds it. Planted fault:
+	# without NEWS in SaveGame.REGISTRY every quick save after a deed is refused.
+	var deed: Dictionary = lv.session.perform_deed(0, "burn_granary", {"advance_days": 0})
+	(lv.session.chronicle as Object).call(&"run_to_tick", int((lv.session.chronicle as Object).call(&"get_tick")) + 60)
+	var told := lv.action_quick_save(true)
+	u.check(bool(deed.get("ok", false)) and bool(told.get("ok", false)) and _tags(lv.quick_save_path()).has("NEWS"), "RS7: saved while the word of a deed is on the road", [deed.get("ok"), told.get("error", ""), _tags(lv.quick_save_path())])
+	var heard := lv.action_quick_load(true)
+	u.check(bool(heard.get("ok", false)), "RS8: and loaded", heard.get("error", ""))
 	lv.queue_free()
 	await _settle(4)
 	quit(u.finish())
