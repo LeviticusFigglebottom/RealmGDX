@@ -167,18 +167,20 @@ func _town(tag: String, rec: Dictionary) -> void:
 	var left := dark(rec, bs)
 	_gate("EH%s1" % tag, left.is_empty() and not bs.is_empty(), "%s, a %s of the %s: %d houses of a trade, none dark" % [nm, rec.get("tier", ""), rec["culture"], bs.size()], str(left))
 	if tag == "a":
-		_gate("EH5", dark(rec, bs.slice(1)).size() == 1, "planted: a business taken out of the plan is found dark", str(dark(rec, bs.slice(1))))
+		var caught := bs.filter(func(x: Dictionary) -> bool: return dark(rec, bs.filter(func(y: Dictionary) -> bool: return y["bid"] != x["bid"])).size() == 1).size()
+		_gate("EH5", caught >= bs.size() / 2, "planted: a business taken out of the plan leaves its house dark", "%d of %d; the rest share a house or stand at a market or a lodging" % [caught, bs.size()])
 	var inn: Dictionary = {}
 	for b: Dictionary in bs:
 		if String(b["kind"]) == "inn" or (inn.is_empty() and String(b["kind"]) == "slum_lodging"):
 			inn = b
 	await _bed(inn)
-	var day0 := TownLife.today(v)
+	var until := TownLife.now_min(v) + 1440.0     # a day round: begun in the afternoon, it ends the next one, with a night in a bed
+	var slept := TownLife.hour_of(v) < 12.0
 	var met: Dictionary = {}
 	var wrong: Array = []
 	var did: Dictionary = {}
 	var lap := 0
-	while did.size() < bs.size() and lap < 40 and TownLife.now_min(v) < float(day0) * 1440.0 + 23.5 * 60.0:
+	while did.size() < bs.size() and lap < 80 and TownLife.now_min(v) < until:
 		for b: Dictionary in bs:
 			var bid := String(b["bid"])
 			if did.has(bid) or (met.has(bid) and not tl.is_open_now(v, b)):
@@ -198,7 +200,11 @@ func _town(tag: String, rec: Dictionary) -> void:
 					did[bid] = ""
 			await _close()
 		lap += 1
-		if did.size() < bs.size():
+		if did.size() < bs.size() and not slept and ValleyOrientation.may_sleep(v):
+			await _bed(inn)
+			slept = TownLife.hour_of(v) < 12.0
+			print("  %5.2f h after the night" % TownLife.hour_of(v))
+		elif did.size() < bs.size():
 			await D.frames(600)                 # the player idles about the square while the hour goes on
 	_gate("EH%s2" % tag, wrong.is_empty() and met.size() == bs.size(), "%s: every one of %d doors has its keeper and its words" % [nm, met.size()], str(wrong))
 	var done := did.values().filter(func(x: String) -> bool: return x != "").size()
