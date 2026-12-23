@@ -940,6 +940,9 @@ func _read_locale_file(loc: String, dir_path: String) -> Dictionary:
 func _resolve_raw_entry(key: String) -> Dictionary:
 	if key == "":
 		return {"found": false, "value": null, "locale": ""}
+	var own := ThemeWording.ui(key)         # the active theme's own sentence (words/ui.json); none for the default theme
+	if own != "":
+		return {"found": true, "value": own, "locale": DEFAULT_LOCALE}
 	for layer: Dictionary in _layers:
 		var tbl: Dictionary = layer["strings"]
 		if tbl.has(key):

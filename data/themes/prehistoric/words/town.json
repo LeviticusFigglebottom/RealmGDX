@@ -4,6 +4,11 @@
   "theme": "prehistoric",
   "doc": "The theme's words for the valley's hand-made town (ThemeData.word): each key replaces the default text where the town shows it (cards, prompts); a key left out keeps the default text.",
   "words": {
+    "hero.greet": "Warm fire.|Good hunting to you.|A word, if you've time.",
+    "talk.farewell": "Walk warm.",
+    "pause.journal": "Journal",
+    "card.begin": "Smoke first, then dogs, then the fire itself.",
+    "card.tips": "What you leave at dusk may be different by morning.|People remember who you fed, and who you did not.|The furs by the long hearth are for the night. By day they are aired.|Ama trades goods for goods. Nobody here has seen a coin, or would want one.|The weir gives four baskets a day, and then it rests.|A choice made at the racks is still there the next day.|[@pause] opens the menu and its settings; [@toggle_help] shows the keys for the place you are in.",
     "prompt.flagon_door": "Go in to the long hearth",
     "prompt.board": "Read the speaking stone",
     "prompt.granary": "The drying racks",

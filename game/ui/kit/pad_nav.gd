@@ -22,6 +22,7 @@ const NAV_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_r
 const SCROLL_STEP := 96.0
 ## A held stick repeats a page turn no faster than this.
 const STEP_REPEAT_MS := 220
+const GROUP := &"pad_nav"
 
 ## The control that shows and hides (the window); focus and input only count while it is visible in the tree.
 var page: Control = null
@@ -53,6 +54,7 @@ static func attach(p_page: Control, opts: Dictionary = {}) -> Node:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if page == null:
 		page = get_parent() as Control
 	if focus_root == null:
@@ -87,6 +89,30 @@ func has_focus_inside() -> bool:
 		return false
 	var fo := page.get_viewport().gui_get_focus_owner()
 	return fo != null and (fo == focus_root or focus_root.is_ancestor_of(fo))
+
+
+## True when a shown page drawn over this one holds the focus. A button's press comes through _unhandled_input too
+## (Godot takes only its release): the page behind must not pull the focus away then, or the press never lands (the
+## Mods page over the title: Enter on "Turn on" went to New Journey).
+func _a_page_above_has_focus() -> bool:
+	for n: Node in get_tree().get_nodes_in_group(GROUP) if is_inside_tree() else []:
+		if n == self or not bool(n.call(&"has_focus_inside")):
+			continue
+		var other: Control = n.get(&"page")
+		if page.is_ancestor_of(other):
+			return true
+		if other.is_ancestor_of(page):
+			continue
+		var la := _layer_of(other)
+		var lb := _layer_of(page)
+		if la > lb or (la == lb and other.is_greater_than(page)):
+			return true
+	return false
+
+
+static func _layer_of(c: Control) -> int:
+	var l := c.get_canvas_layer_node()
+	return l.layer if l != null else 0
 
 
 ## Puts focus on the page. Returns the control that took it (null when the page is hidden).
@@ -300,6 +326,8 @@ func handle_event(event: InputEvent) -> bool:
 	if pressed(event, NAV_ACTIONS):
 		follow_focus_in(focus_root)       # rows rebuilt since the page opened
 	if not has_focus_inside() and pressed(event, NAV_ACTIONS):
+		if _a_page_above_has_focus():
+			return false
 		return focus_page() != null
 	# B9: a direction Godot's focus search found nothing for (it reached _unhandled_input): the nearest control of
 	# the page that way, so a column or panel beside the focused one is never a dead end for the pad.

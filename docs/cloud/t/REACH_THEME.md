@@ -1,5 +1,93 @@
 # REACH: the second theme (`prehistoric`) from Title to the walked world (B5 / M10)
 
+## 0. Now: a small world of its own (row 14, branch `claude/cloud-t-world2`)
+
+Sections 1 to 6 below are the earlier parts, kept as history. Where they differ from this section, this one is true:
+the default town no longer stands under the second theme, and its notice board, market stall and inn are not offered.
+
+**The path.** Title, New Journey, Setting: Prehistoric, Begin. The player arrives in the clan's camp in the valley:
+the long hearth where the default town has its inn, a great fire, eleven dwellings no two alike, the knapping floor,
+the spring, trading mats, the speaking stone, a log bridge, the fish weir, and the barter ring, bone lodge, totem ring,
+pit-house, drying racks, birch stand and the outcasts' fire by the path.
+
+**The daily loop**, all on the interact key:
+
+| | Where | What |
+|---|---|---|
+| Eat, sleep | the long hearth | meat into the pot; guest furs from dusk, "sit until dusk" before that; a night saves and wakes at first light |
+| Talk | anyone in the camp | greeting, what they have heard you did, and questions of their own |
+| Barter | the ring | whole goods for whole goods at the Chronicle's worths; no coin is reachable |
+| Work, day 1 | Nira at the bone lodge | "The Bare Racks": three baskets from the weir, then **hang them for the clan or set them down before the outcasts' child** |
+| Work, day 2 | Ukko, or Nira | racks full: the outcasts' fire is dead, "small tracks" lead north (bring them home, or leave them). Child fed: raise a roof, in the camp or out by the path |
+| After | weir, birch stand | a day's catch, rack poles (repeat); Ketu's blades at the ring once he has a tent |
+
+What was chosen shows: other racks stand, a fire is dead or a mended tent stands, one more offer is at the ring,
+keepers' words change, and people bring it up in talk and call it across the camp.
+
+**How it is data** (no theme is named in code; `theme_lint branches` = 0):
+
+| File in `data/themes/<theme>/` | Read by | Says |
+|---|---|---|
+| `structures/town.json` | `ThemeTown` | what stands at each site of the start town (a type, `absent`, `keep`), ground, and three lists of what the town **has**: `offers`, `keys`, `systems`. A list, not a blocklist: whatever the default town gains later stays out by itself |
+| `structures/ops.json`, `theme.json` types | `ThemeOpRegistry` | the buildings, as data steps (new: cone, dome, gable, lean, arch, scatter, flame) |
+| `structures/world_sites.json` | `ThemeSites` | the places with a use, their keepers, words, `when` |
+| `quests/work.json` | `ThemeLife` | arrival, goals, works with ends, mentions, questions |
+| `words/ui.json`, `words/town.json`, `dialogue/` | `UiStrings`, `ThemeData.word`, `TextGrammar` | whole sentences |
+| `words/terms.json` | `ThemeWording` | **names and single nouns only**, laid over drawn text |
+| `overrides/ai/*.json` | `DataPacks` theme layer | who lives here, their hours and places |
+
+A theme without `structures/town.json` (the default one, always) gets the town exactly as before.
+
+**The sweep and the honest debt.** `test_camp_e2e` reads every text as it is drawn through two days, the pages, the
+Title and a Continue (193 different texts), and fails on any of 367 words and names taken from the default theme's own
+data (people, places, building types, coin, months, peoples, gods, feasts); a planted line is caught. It also reads all
+lines the camp's people may greet, part or mutter with, drawn that day or not.
+
+25 different texts passed through the overlay in that run (`ThemeWording.overlaid`). It counts what a control asked for,
+also on pages that were not open: the calendar drawer is not drawn here. No whole sentence is replaced; what was put
+right in them is a name or a noun:
+- 14 for a **month** (clock, save rows, feast days): `calendar_season_hud.gd`, the pause menu and the save list print
+  the default theme's month table. Owed: read `chronicle/calendar.json` of the active theme there, and the overlay goes.
+- 7 for a **place** ("Belorgard", "West River Bend & Watermill"): the home town's name is in the Chronicle's record.
+- 2 for the **hero's name**, which New Journey picked from the default pools.
+- 1 for "Purse" on the pack line of the HUD.
+- 1 for the town's name in a developer's line that players do not see.
+
+**New Journey** offers a setting only when it has a world of its own: `ThemeRegistry.has_world` asks for
+`structures/town.json` (the default theme always counts). The others stay registered, so a save made in one still loads.
+With one setting left the row is not shown.
+
+**A mod changes it.** `tools/mod_lint/examples/shore_traders`: see `docs/MODDING.md` section 10 and `REACH_MODS.md`.
+
+**Owed, for the full second world after the slice:**
+- Its look: sky, light, seasons, the terrain's own palette, and people's clothes and faces (the default town's rigs).
+- The Chronicle's own names (rulers, realms, towns; C++ `chronicle/theme/theme.cpp`). They are kept away from the
+  player here: the rumour, chronicle, ledger and codex pages are not offered.
+- New Journey's own pages (presets, backgrounds, birthplaces) speak in the default theme's words before Begin.
+- The country beyond the camp is off (`country: false`): no roads out, no other settlement, no dungeon.
+- Only wolves are a danger. The clan's work is five pieces; after the second day it repeats.
+- The river landing by the weir is still the default town's jetty, with its lamp post.
+- On a fresh start of the game the Title's Continue line names a camp save by the record ("Belorgard", "Ciderfall"):
+  no setting is chosen yet when it is drawn.
+- Everything here is headless, but for one software render (llvmpipe, compatibility renderer / NOT GPU-verified): the
+  camp stands as laid out and nothing of the default town is in view. Grass and flowers came out flat blue and red
+  there, over the default valley's own plants: to be looked at on a GPU.
+
+**For the PC to photograph** (seed 9, Quick Begin with Prehistoric):
+1. The arrival card and the first view of the camp, dusk.
+2. From the great fire at 10:00, one turn round: the eleven dwellings, the long hearth. Do they read as one place?
+3. Inside view of the long hearth from (-22, -20) at 21:00: its fire, the guest furs.
+4. The barter ring (-26, 30), its card open. The bone lodge (-44, 14) and totem ring (-41, -22), 10:00 and 22:00.
+5. The racks (24, -20) bare, then after hanging three baskets; the same spot, same hour.
+6. The outcasts' fire (-43, 28) at 22:00; the next morning, dead.
+7. The fish weir (-66, 36) and the log bridge, from the bank: does the water meet them?
+8. The tent in the north (-14, -66), and Ketu's mended tent (-16, 39) after they come home.
+9. With the mod on: the shell shelter (14, 18), 10:00, and Suri's card.
+
+---
+
+# Earlier parts (history)
+
 Cloud lead T, part `theme`, branch `claude/cloud-t-theme`, audited at `c416fbbc` (`claude/trial-stage3`).
 Headless Linux; anything rendered is llvmpipe / NOT GPU-verified. Earlier ranked audit (lane c-theme):
 `docs/prod/theme/AUDIT.md`; machine counts: `docs/prod/theme/FINDINGS.md`. This file is the player's path.

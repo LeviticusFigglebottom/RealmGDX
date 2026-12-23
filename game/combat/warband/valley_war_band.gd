@@ -382,8 +382,10 @@ func frame(dt: float) -> void:
 		tick(dt)
 	if host != null:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
+	if host != null and ThemeTown.runs("musters"):
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
+	if host != null and ThemeTown.runs("war"):
 		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
 
 

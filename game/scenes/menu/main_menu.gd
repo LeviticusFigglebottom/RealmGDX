@@ -587,6 +587,11 @@ func registered_theme_ids() -> Array[String]:
 		return [ThemeData.DEFAULT_ID]
 	return theme_registry.ordered_ids()
 
+
+## The settings New Journey offers: those with a world of their own (ThemeRegistry.has_world).
+func offered_theme_ids() -> Array[String]:
+	return theme_registry.offered_ids() if theme_registry != null else ([ThemeData.DEFAULT_ID] as Array[String])
+
 func _effective_text_scale() -> float:
 	var tscale := 1.0
 	if prefs_store != null:
@@ -2475,9 +2480,9 @@ func _build_realm_page() -> void:
 	_update_preset_forecast_label(true)
 
 
-## The setting (Fantasy, Prehistoric, Steampunk), only when more than one is installed.
+## The setting, only when more than one has a world to begin in.
 func _build_setting_row() -> void:
-	var theme_ids := registered_theme_ids()
+	var theme_ids := offered_theme_ids()
 	if theme_ids.size() < 2:
 		return
 	var trow := HBoxContainer.new()

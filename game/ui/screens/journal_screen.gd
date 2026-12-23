@@ -114,7 +114,8 @@ var _right_box: VBoxContainer
 
 
 static func tr_key(key: String) -> String:
-	return String(STRINGS.get(key, key))
+	var own := ThemeWording.ui(key)      # B5: a theme with a town of its own says this in its own words
+	return own if own != "" else String(STRINGS.get(key, key))
 
 
 func _ready() -> void:
@@ -245,7 +246,7 @@ func apply_skin(
 
 
 func select_tab(tab_id: StringName) -> bool:
-	if not (tab_id in TAB_ORDER):
+	if not (tab_id in TAB_ORDER) or not ThemeTown.offers("page:journal.%s" % String(tab_id)):
 		set_error("Unknown journal section '%s'." % String(tab_id))
 		return false
 	_active_tab = tab_id
@@ -695,6 +696,7 @@ func _render_current_view() -> void:
 		var base_lbl: String = tr_key("ui.journal.tab_" + String(tid))
 		var cnt: int = int(counts.get(tid, 0))
 		tb.text = "%s (%d)" % [base_lbl, cnt] if tid != &"chronicle" else base_lbl
+		tb.visible = ThemeTown.offers("page:journal.%s" % String(tid))      # B5: a section the theme's town has not
 		Page.toolbar_button(tb, page_theme(), text_scale, tid == _active_tab)
 
 	_clear_container(_left_list)

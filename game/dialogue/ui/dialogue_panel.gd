@@ -828,7 +828,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if _menu.is_empty():
 				close()
 			else:
-				_pick("farewell", "Farewell.")
+				_pick("farewell", ThemeData.word("talk.farewell", "Farewell."))
 			get_viewport().set_input_as_handled()
 			return
 	if _menu.is_empty():

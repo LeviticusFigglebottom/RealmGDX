@@ -17,6 +17,8 @@ var people: Array[Dictionary] = []
 ## Lane M: residents away from the valley (store key -> reason, e.g. "levy"): they take the road out and stay away.
 ## Held by reference from RealmWatch.absent_keys (AiDirector.setup), which only ever changes it in place.
 var absent: Dictionary = {}
+## B5: people of the active theme who are not here now (their row's `when`, ThemeLife): key -> true, kept by ThemeSites.
+var hidden: Dictionary = {}
 ## The town's TownPressure reason tokens (PersonStore.town_reasons, worst first). `town_acts` in the residents data
 ## turns them into small changes of where people are (a siege keeps them in, a famine queues them at the granary...).
 ## Set directly (tests), or read through `town_source` when one is bound (AiDirector: the valley's ValleyDeeds).
@@ -88,6 +90,7 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 				"look": (r.get("look", {}) as Dictionary),
 				"patrol_loop": String(r.get("patrol_loop", "")),
 				"shift_min": shift,
+				"when": r.get("when"),
 			})
 
 
@@ -148,6 +151,8 @@ func at(row_key: String, minute: int, market_day: bool = false, shift_min: int =
 
 ## The same for one person (their own jitter applied).
 func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dictionary:
+	if not hidden.is_empty() and hidden.has(String(person.get("key", ""))):
+		return {"zone": "homes", "activity": "asleep", "source": "hidden", "brain_state": "", "brain_zone": ""}
 	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}

@@ -797,7 +797,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		world_seed = int(wizard_ch.call(&"get_seed"))
 	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
-	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
+	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() and ThemeTown.country() else HOME_LAND))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -1140,6 +1140,8 @@ var _start_who := {}                  # player_slot -> {creator, background}, se
 
 
 func _grant_starting_gear(player_slot: int, person_id: int) -> Dictionary:
+	if not ThemeTown.runs("start_gear"):
+		return {"ok": true, "kind": "none", "items": []}    # B5: this theme's newcomer carries its goods, not the default kit
 	var who: Dictionary = (_start_who.get(player_slot, {}) as Dictionary).duplicate()
 	who["person"] = person_id
 	who["seed"] = world_seed

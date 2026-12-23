@@ -524,6 +524,767 @@
             }
           }
         ]
+      },
+      "hide_tent": {
+        "role": "dwelling",
+        "name": "Hide Tent",
+        "blurb": "A family's tent of poles and marked hides.",
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
+        "ops": [
+          {
+            "op": "hide_tent",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          1.9
+        ],
+        "size": [
+          1.9,
+          1.9,
+          3.4
+        ],
+        "nav": [
+          [
+            -1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            0.0,
+            -1.4,
+            1.5,
+            0.4
+          ]
+        ]
+      },
+      "bent_hut": {
+        "role": "dwelling",
+        "name": "Turf-Backed Hut",
+        "blurb": "Bent birch under moss, warm and low.",
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
+        "ops": [
+          {
+            "op": "bent_hut",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          1.9
+        ],
+        "size": [
+          1.9,
+          1.9,
+          3.4
+        ],
+        "nav": [
+          [
+            -1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            0.0,
+            -1.4,
+            1.5,
+            0.4
+          ]
+        ]
+      },
+      "turf_house": {
+        "role": "dwelling",
+        "name": "Stone-Ringed House",
+        "blurb": "A stone ring under turf: somebody means to stay.",
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
+        "ops": [
+          {
+            "op": "turf_house",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          1.9
+        ],
+        "size": [
+          1.9,
+          1.9,
+          3.4
+        ],
+        "nav": [
+          [
+            -1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            0.0,
+            -1.4,
+            1.5,
+            0.4
+          ]
+        ]
+      },
+      "tusk_hut": {
+        "role": "dwelling",
+        "name": "Tusk-Door Hut",
+        "blurb": "The door stands between two pairs of tusks.",
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
+        "ops": [
+          {
+            "op": "tusk_hut",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          1.9
+        ],
+        "size": [
+          1.9,
+          1.9,
+          3.4
+        ],
+        "nav": [
+          [
+            -1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            1.35,
+            0.0,
+            0.45,
+            1.5
+          ],
+          [
+            0.0,
+            -1.4,
+            1.5,
+            0.4
+          ]
+        ]
+      },
+      "twin_tents": {
+        "role": "dwelling",
+        "name": "Twin Tents",
+        "blurb": "Two tents, one fire.",
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
+        "ops": [
+          {
+            "op": "twin_tents",
+            "params": {}
+          }
+        ],
+        "door": [
+          -1.0,
+          1.4
+        ],
+        "size": [
+          2.8,
+          2.2,
+          3.2
+        ],
+        "nav": [
+          [
+            -1.0,
+            -0.6,
+            1.2,
+            1.0
+          ],
+          [
+            1.25,
+            -0.5,
+            1.1,
+            1.0
+          ]
+        ]
+      },
+      "lean_shelter": {
+        "role": "dwelling",
+        "name": "Hunters' Windbreak",
+        "blurb": "Three beds of furs out of the wind.",
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
+        "ops": [
+          {
+            "op": "lean_shelter",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          1.0
+        ],
+        "size": [
+          2.2,
+          1.4,
+          2.4
+        ],
+        "nav": [
+          [
+            0.0,
+            -1.2,
+            2.2,
+            0.7
+          ]
+        ]
+      },
+      "long_hearth": {
+        "role": "hall",
+        "name": "The Long Hearth",
+        "blurb": "Where the clan eats, talks and sleeps its guests.",
+        "lot_size": [
+          208,
+          80,
+          160
+        ],
+        "ops": [
+          {
+            "op": "long_hearth_hall",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          4.5
+        ],
+        "size": [
+          6.3,
+          4.6,
+          4.4
+        ],
+        "nav": [
+          [
+            0.0,
+            -4.7,
+            6.0,
+            0.3
+          ],
+          [
+            -2.75,
+            -1.25,
+            1.4,
+            1.0
+          ],
+          [
+            -2.75,
+            1.625,
+            1.4,
+            1.0
+          ],
+          [
+            0.625,
+            -0.875,
+            1.4,
+            1.0
+          ],
+          [
+            5.3,
+            -0.8,
+            0.5,
+            2.4
+          ],
+          [
+            -5.6,
+            -0.6,
+            0.7,
+            2.6
+          ]
+        ]
+      },
+      "great_fire": {
+        "role": "plaza",
+        "name": "The Great Fire",
+        "blurb": "The fire that is never let out.",
+        "lot_size": [
+          112,
+          72,
+          112
+        ],
+        "ops": [
+          {
+            "op": "great_fire",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          3.0
+        ],
+        "size": [
+          2.8,
+          2.8,
+          2.0
+        ],
+        "nav": [
+          [
+            0.0,
+            0.0,
+            1.1,
+            1.1
+          ]
+        ]
+      },
+      "totem_post": {
+        "role": "marker",
+        "name": "The Clan Post",
+        "blurb": "The clan's beasts, one over another.",
+        "lot_size": [
+          48,
+          84,
+          48
+        ],
+        "ops": [
+          {
+            "op": "totem_post",
+            "params": {}
+          }
+        ],
+        "size": [
+          0.6,
+          0.6,
+          4.6
+        ]
+      },
+      "knapping_floor": {
+        "role": "workshop",
+        "name": "The Knapping Floor",
+        "blurb": "Chips of flint lie here like first snow.",
+        "lot_size": [
+          128,
+          56,
+          100
+        ],
+        "ops": [
+          {
+            "op": "knapping_floor",
+            "params": {}
+          }
+        ],
+        "door": [
+          0.0,
+          1.6
+        ],
+        "size": [
+          3.2,
+          2.4,
+          2.4
+        ],
+        "nav": [
+          [
+            0.0,
+            -1.9,
+            2.8,
+            0.4
+          ],
+          [
+            -1.25,
+            1.0,
+            0.6,
+            0.6
+          ],
+          [
+            1.25,
+            0.75,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "knapping_stone": {
+        "role": "workshop",
+        "name": "The Struck Stone",
+        "blurb": "A hollow worn by ten thousand blows.",
+        "lot_size": [
+          64,
+          24,
+          64
+        ],
+        "ops": [
+          {
+            "op": "knapping_stone",
+            "params": {}
+          }
+        ],
+        "size": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      "water_hole": {
+        "role": "well",
+        "name": "The Spring",
+        "blurb": "Cold, clean, and never dry.",
+        "lot_size": [
+          80,
+          56,
+          80
+        ],
+        "ops": [
+          {
+            "op": "water_hole",
+            "params": {}
+          }
+        ],
+        "size": [
+          1.2,
+          1.2,
+          2.4
+        ]
+      },
+      "trading_mat_0": {
+        "role": "market",
+        "name": "Trading Mat",
+        "blurb": "What one family can spare.",
+        "lot_size": [
+          80,
+          44,
+          48
+        ],
+        "ops": [
+          {
+            "op": "trading_mat_0",
+            "params": {}
+          }
+        ],
+        "size": [
+          2.0,
+          0.9,
+          2.3
+        ],
+        "nav": [
+          [
+            0.0,
+            -0.1,
+            1.9,
+            0.4
+          ]
+        ]
+      },
+      "trading_mat_1": {
+        "role": "market",
+        "name": "Trading Mat",
+        "blurb": "What one family can spare.",
+        "lot_size": [
+          80,
+          44,
+          48
+        ],
+        "ops": [
+          {
+            "op": "trading_mat_1",
+            "params": {}
+          }
+        ],
+        "size": [
+          2.0,
+          0.9,
+          2.3
+        ],
+        "nav": [
+          [
+            0.0,
+            -0.1,
+            1.9,
+            0.4
+          ]
+        ]
+      },
+      "trading_mat_2": {
+        "role": "market",
+        "name": "Trading Mat",
+        "blurb": "What one family can spare.",
+        "lot_size": [
+          80,
+          44,
+          48
+        ],
+        "ops": [
+          {
+            "op": "trading_mat_2",
+            "params": {}
+          }
+        ],
+        "size": [
+          2.0,
+          0.9,
+          2.3
+        ],
+        "nav": [
+          [
+            0.0,
+            -0.1,
+            1.9,
+            0.4
+          ]
+        ]
+      },
+      "speaking_stone": {
+        "role": "notice",
+        "name": "The Speaking Stone",
+        "blurb": "The clan's news, in ochre.",
+        "lot_size": [
+          64,
+          56,
+          48
+        ],
+        "ops": [
+          {
+            "op": "speaking_stone",
+            "params": {}
+          }
+        ],
+        "size": [
+          1.0,
+          0.3,
+          3.0
+        ]
+      },
+      "racks_hung": {
+        "role": "store",
+        "name": "The Drying Racks",
+        "blurb": "The winter, hung up to dry.",
+        "lot_size": [
+          116,
+          48,
+          80
+        ],
+        "ops": [
+          {
+            "op": "racks_hung",
+            "params": {}
+          }
+        ],
+        "size": [
+          3.2,
+          1.5,
+          2.4
+        ]
+      },
+      "racks_bare": {
+        "role": "store",
+        "name": "The Drying Racks",
+        "blurb": "Bare poles, and a winter to come.",
+        "lot_size": [
+          116,
+          48,
+          80
+        ],
+        "ops": [
+          {
+            "op": "racks_bare",
+            "params": {}
+          }
+        ],
+        "size": [
+          3.2,
+          1.5,
+          2.4
+        ]
+      },
+      "lookout_cairn": {
+        "role": "marker",
+        "name": "The Lookout Cairn",
+        "blurb": "Whoever keeps watch can be seen to be there.",
+        "lot_size": [
+          96,
+          92,
+          96
+        ],
+        "ops": [
+          {
+            "op": "lookout_cairn",
+            "params": {}
+          }
+        ],
+        "size": [
+          1.7,
+          1.7,
+          5.0
+        ]
+      },
+      "fish_weir": {
+        "role": "workshop",
+        "name": "The Fish Weir",
+        "blurb": "Stakes and wattle, and baskets that fill themselves.",
+        "lot_size": [
+          132,
+          90,
+          164
+        ],
+        "ops": [
+          {
+            "op": "fish_weir",
+            "params": {}
+          }
+        ],
+        "ground_y": 52,
+        "raised": true,
+        "nav": [],
+        "size": [
+          4.0,
+          5.0,
+          1.6
+        ]
+      },
+      "birch_poles": {
+        "role": "workshop",
+        "name": "The Birch Stand",
+        "blurb": "Felled, trimmed and bundled.",
+        "lot_size": [
+          100,
+          64,
+          88
+        ],
+        "ops": [
+          {
+            "op": "birch_poles",
+            "params": {}
+          },
+          {
+            "op": "canopy_tree",
+            "params": {
+              "x": 86,
+              "z": 70,
+              "height": 26,
+              "crown_r": 7.0,
+              "bark_role": "birch_bark",
+              "leaf_role": "foliage"
+            }
+          },
+          {
+            "op": "canopy_tree",
+            "params": {
+              "x": 12,
+              "z": 56,
+              "height": 24,
+              "crown_r": 6.0,
+              "bark_role": "birch_bark",
+              "leaf_role": "foliage"
+            }
+          }
+        ]
+      },
+      "ragged_tent": {
+        "role": "dwelling",
+        "name": "An Outcast's Tent",
+        "blurb": "Patched with whatever could be carried.",
+        "lot_size": [
+          80,
+          48,
+          80
+        ],
+        "ops": [
+          {
+            "op": "ragged_tent",
+            "params": {}
+          }
+        ]
+      },
+      "cold_ring": {
+        "role": "ruin",
+        "name": "A Dead Fire",
+        "blurb": "Ash, and small tracks going away.",
+        "lot_size": [
+          80,
+          16,
+          80
+        ],
+        "ops": [
+          {
+            "op": "cold_ring",
+            "params": {}
+          }
+        ]
+      },
+      "mended_tent": {
+        "role": "dwelling",
+        "name": "A Mended Tent",
+        "blurb": "New poles, whole hides, a proper fire.",
+        "lot_size": [
+          88,
+          62,
+          92
+        ],
+        "ops": [
+          {
+            "op": "mended_tent",
+            "params": {}
+          }
+        ]
+      },
+      "log_bridge": {
+        "role": "bridge",
+        "name": "The Log Bridge",
+        "blurb": "Split trunks on piles, railed with rope.",
+        "lot_size": [
+          480,
+          140,
+          108
+        ],
+        "ops": [
+          {
+            "op": "log_bridge",
+            "params": {}
+          }
+        ],
+        "ground_y": 80,
+        "raised": true,
+        "nav": [],
+        "size": [
+          0.1,
+          0.1,
+          0.1
+        ]
       }
     },
     "data_ops": "structures/ops.json"

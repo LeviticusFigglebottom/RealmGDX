@@ -1,0 +1,149 @@
+{
+ "format": "realm-theme-town/1",
+ "schema_version": 1,
+ "theme": "prehistoric",
+ "doc": "What stands in the start town under this theme, and what is offered there (ThemeTown, game/themes/theme_town.gd, says what every key means). The clan's camp round the great fire: the long hearth where the default town has its inn, eleven dwellings no two alike, the knapping floor, the spring, the trading mats, the speaking stone. The rest of the default town, its field walls and its landmarks are not there. The places the player uses (barter ring, lodge, racks, weir...) are in world_sites.json.",
+ "sites": [
+  {"id": "tavern", "type": "long_hearth"},
+  {"id": "market_fountain", "type": "great_fire"},
+  {"id": "market_cross", "type": "totem_post"},
+  {"id": "village_well", "type": "water_hole"},
+  {"id": "smithy", "type": "knapping_floor"},
+  {"id": "forge_yard", "type": "knapping_stone"},
+  {"id": "notice_board", "type": "speaking_stone"},
+  {"id": "stall_a", "type": "trading_mat_0"},
+  {"id": "stall_b", "type": "trading_mat_1"},
+  {"id": "stall_c", "type": "trading_mat_2"},
+  {
+   "id": "stall_d",
+   "type": "trading_mat_0",
+   "with": {}
+  },
+  {"id": "stall_e", "type": "trading_mat_1"},
+  {"id": "cottage_flagon", "type": "hide_tent"},
+  {"id": "cottage_nw", "type": "turf_house"},
+  {"id": "cottage_n", "type": "tusk_hut"},
+  {"id": "cottage_ne", "type": "bent_hut"},
+  {"id": "cottage_e", "type": "twin_tents"},
+  {
+   "id": "cottage_s",
+   "type": "hide_tent",
+   "with": {
+    "hide_tent": {
+     "r": 22,
+     "h": 60
+    }
+   }
+  },
+  {
+   "id": "cottage_back_nw",
+   "type": "bent_hut",
+   "with": {
+    "bent_hut": {
+     "rx": 24,
+     "rz": 30,
+     "h": 33
+    }
+   }
+  },
+  {
+   "id": "cottage_back_ne",
+   "type": "turf_house",
+   "with": {
+    "turf_house": {
+     "h": 56
+    }
+   }
+  },
+  {"id": "cottage_back_se", "type": "lean_shelter"},
+  {"id": "farmstead_barn", "type": "lean_shelter"},
+  {"id": "watchtower", "type": "lookout_cairn"},
+  {"id": "stone_bridge", "type": "log_bridge", "y": 0.0},
+  {
+   "id": "fish_weir",
+   "type": "fish_weir",
+   "new": true,
+   "at": [-66.5, 36.0],
+   "y": -1.6,
+   "rot": 3
+  },
+  {"id": "fishing_jetty", "keep": true},
+  {"id": "standing_stones", "keep": true},
+  {"id": "type.roadside_campfire", "keep": true},
+  {"id": "type.fallen_tree_detour", "keep": true},
+  {"id": "type.standing_stones_or_fairy_ring", "keep": true},
+  {"id": "type.hunters_lean_to", "keep": true},
+  {"id": "any", "absent": true}
+ ],
+ "boundaries": false,
+ "country": false,
+ "ground": {
+  "COBBLE": "DIRT",
+  "COBBLE_Z": "DIRT",
+  "FLAG": "YARD",
+  "KERB": "VERGE",
+  "STUBBLE": "DRY",
+  "SOIL": "MEADOW",
+  "RUT": "DIRT"
+ },
+ "pads_off": [
+  [-96.0, 24.5, 14.0],
+  [-14.0, 135.0, 6.0],
+  [-10.0, -39.75, 2.0],
+  [11.0, -38.25, 2.0],
+  [-33.75, 11.25, 2.0],
+  [-17.0, 28.0, 2.0],
+  [39.25, -11.75, 2.0],
+  [-11.0, 26.0, 2.0]
+ ],
+ "offers": [
+  "theme_site:*",
+  "talk:*",
+  "line:greet",
+  "line:life",
+  "line:farewell",
+  "line:deed_consequence",
+  "line:topic",
+  "talk_row:farewell",
+  "notice:own",
+  "page:journal",
+  "page:journal.active",
+  "page:journal.settled",
+  "page:inventory"
+ ],
+ "keys": [
+  "move_*",
+  "look_*",
+  "camera_*",
+  "ui_*",
+  "menu_*",
+  "dialogue_*",
+  "sprint",
+  "crouch",
+  "jump",
+  "sit",
+  "toggle_view",
+  "interact",
+  "rest_wait",
+  "pause",
+  "open_inventory",
+  "open_journal",
+  "toggle_help",
+  "quick_save",
+  "quick_load",
+  "attack",
+  "heavy_attack",
+  "block",
+  "dodge",
+  "shove",
+  "lock_on*",
+  "swap_weapon",
+  "weapon_slot_*",
+  "use_quick_item",
+  "dev_console"
+ ],
+ "systems": [
+  "weave",
+  "needs"
+ ]
+}

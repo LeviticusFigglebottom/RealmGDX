@@ -668,6 +668,8 @@ func page_title() -> String:
 
 
 func page_subtitle() -> String:
+	if ThemeSitesLedger.is_barter():         # B5: where nothing is bought there is no purse to count
+		return "Load %.1f / %.0f kg" % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 	return GearCatalog.word("purse_load") % [VoiceWords.money(_cached_coin), _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 
 

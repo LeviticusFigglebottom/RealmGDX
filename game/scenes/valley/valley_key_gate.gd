@@ -52,6 +52,8 @@ static func pick_distance(host: Object) -> float:
 static func yields(host: Object, my_distance_m: float, system := "") -> bool:
 	if planted_off:
 		return false
+	if not ThemeTown.offers("key:" + system):
+		return true                  # B5: the active theme's town does not offer this system
 	if pick_distance(host) < my_distance_m:
 		return true
 	var fh := (host as Node).get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour if host is Node else null

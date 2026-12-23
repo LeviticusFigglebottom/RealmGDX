@@ -178,6 +178,9 @@ func _find_bank() -> SoundBank:
 ## The `n`-th bark of `kind` on its way: {kind, line, notes, cadence, seed, task, out: [AudioStreamWAV]}.
 func _make(kind: StringName, text: String, n: int) -> Dictionary:
 	var lines: Array = LINES.get(kind, [])
+	var own := ThemeData.word("hero.%s" % String(kind), "")      # B5: the theme's own words, "|" between them
+	if own != "":
+		lines = Array(own.split("|"))
 	var line := text if text != "" else (String(lines[n % lines.size()]) if not lines.is_empty() else "")
 	var syl := clampi(line.split(" ", false).size() + (1 if kind == &"hurt" else 2), 1, 6)
 	var vn := HeroLook.voice_notes(appearance, syl)

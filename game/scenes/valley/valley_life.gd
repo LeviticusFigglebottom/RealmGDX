@@ -54,7 +54,7 @@ func register_all(_lv: Node) -> void:
 func add_provider(name: String, p: Object) -> void:
 	if p == null or name == "":
 		return
-	if not _providers.has(name):
+	if not _providers.has(name) and ThemeTown.runs("life:" + name):   # B5: a theme's own town runs the systems it names
 		_order.append(name)
 	_providers[name] = p
 

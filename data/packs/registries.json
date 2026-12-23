@@ -3608,6 +3608,96 @@
    ]
   },
   {
+   "id": "themes.structures.town",
+   "match": "themes/*/structures/town.json",
+   "collections": [
+    {
+     "path": "sites",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.work",
+   "match": "themes/*/quests/work.json",
+   "collections": [
+    {
+     "path": "goals",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "text"
+     ]
+    },
+    {
+     "path": "works",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "giver",
+      "title",
+      "ends"
+     ]
+    },
+    {
+     "path": "mentions",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "text"
+     ]
+    },
+    {
+     "path": "talk",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "ask",
+      "says"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.words.terms",
+   "match": "themes/*/words/terms.json",
+   "collections": [
+    {
+     "path": "names",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "path": "nouns",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "from",
+      "to"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.words.ui",
+   "match": "themes/*/words/ui.json",
+   "collections": []
+  },
+  {
    "id": "themes.people.names",
    "match": "themes/*/people/names.json",
    "collections": []

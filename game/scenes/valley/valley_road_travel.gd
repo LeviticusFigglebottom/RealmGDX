@@ -264,7 +264,7 @@ func tick() -> void:
 
 func ensure_places() -> ValleyTravelPlaces:
 	var w := _world()
-	if w == null or w.landscape == null:
+	if w == null or w.landscape == null or not ThemeTown.runs("road_travel"):      # B5: the default town's counting house and ferry
 		return null
 	var tp := ValleyTravelPlaces.ensure(host)
 	if not tp.is_built_for(w):

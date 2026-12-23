@@ -266,6 +266,8 @@ func can_pay(player_slot: int, total_cp: int) -> bool:
 
 ## The slot's purse in copper (-1 for an unknown slot). The valley's one purse (ValleyPurse mirrors it).
 func coin_of(player_slot: int) -> int:
+	if exchange != null and _players.has(player_slot):
+		return 0                     # B5: where goods are bartered there is no coin to hold, find or be paid
 	return int(_players[player_slot].coin) if _players.has(player_slot) else -1
 
 
@@ -274,6 +276,8 @@ func coin_of(player_slot: int) -> int:
 func credit_coin(player_slot: int, delta_cp: int) -> int:
 	if not _players.has(player_slot):
 		return -1
+	if exchange != null:
+		return 0
 	var p: Dictionary = _players[player_slot]
 	p.coin = clampi(int(p.coin) + delta_cp, 0, MAX_COIN)
 	return int(p.coin)
