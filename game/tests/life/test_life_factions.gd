@@ -129,6 +129,15 @@ func _wait_for_dusk() -> void:
 		await _frames_pass(3)
 
 
+## `n` more night watches, one a night, by the verb the card's button calls; their hours are not run on the clock.
+func _more_nights(n: int) -> void:
+	var rv := ValleyRankVerbs.of(v.session)
+	var dusk := ValleyRankVerbs.night_of(ValleyOrientation.visible_minute(v)) * 1440 + 20 * 60
+	for i in n:
+		rv.perform("rank_volunteer_watch", v.local_slot, dusk + (i + 1) * 1440)
+	ValleySkillLessons.of(v.session).take_owed_minutes(v.local_slot)
+
+
 func _elder_earned() -> bool:
 	var need: Dictionary = FactionLedger.RANK_LADDER[4]
 	var r := _rep()
@@ -270,8 +279,9 @@ func _run() -> void:
 	var rest_prompt := ""
 	# QA audit 4 item 5: the unpaid watch goes out at dusk and walks until dawn, once a night, and a night counts for less
 	# (24 with the realm, it was 60 at a click by day). So the player waits for dusk, stands it, takes the paid shift in
-	# the morning, and it is more nights than the 14 clicks this loop had.
-	for day in 26:
+	# the morning: fourteen nights played so. The thirty after them, up to the ceiling, are asked of the same verb a night
+	# apart without the walking (`_more_nights`): played, they took this suite past half an hour.
+	for day in 14:
 		await _wait_for_dusk()
 		await LJ.walk_to(self, v, cp, 1.0)
 		await _key(KEY_E)
@@ -311,6 +321,7 @@ func _run() -> void:
 				if c.today() > d0:
 					break
 		await _press("leave")
+	_more_nights(30)
 	var rep := _rep()
 	var st_routine := int(rep.get("standing", 0))
 	var ceiling := ValleyRankVerbs.ROUTINE_STANDING_CEILING
