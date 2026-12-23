@@ -221,6 +221,8 @@ func _open(player_id: int, npc: int) -> Dictionary:
 		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")
 	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
+		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
+			tl = {"text": _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "deed": "", "reason": ""}   # a good season is not the news beside a war
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")
 			if String(tl.deed) != "":

@@ -378,37 +378,57 @@ static func prologue_years(schema_config: Object) -> int:
 
 
 ## A world whose rules say wars are frequent opens on one (cloud PR: in half the seeds of "A dozen feuding lords" the
-## player's own realm was at peace): history runs on, a month at a time and WAR_WAIT_MONTHS at most, until the realm of the town New Journey begins in is at war;
-## when it never is, until any two realms are. `ch` is the grown Chronicle. Returns the months waited.
-const WAR_WAIT_MONTHS := 36
+## player's own realm was at peace). History runs on from one possible opening day to the next, WAR_WAIT_YEARS at most,
+## until the realm of the town New Journey begins in is at war on that very day. A journey begins a few days before a
+## holiday, up to a season away (JourneyStart.opening_start), and a war can end in that time: here the war outranks the
+## fair and any day will do (`near` 0, which the menu hands on), unless the player set start.near_holiday_days himself.
+## Returns {waits, tick, own, near}: the opening day to begin on, `own` when the war is his realm's. When none was, `tick` is the
+## first day on which any realm was at war (0: none), which lies behind: the caller grows the world again up to it.
+const WAR_WAIT_YEARS := 3
 
 
-## The realm of the town a new journey begins in unless the player picks another: the largest (SpawnPicker's roster order).
-static func first_town_owner(ch: Object) -> int:
+static func wait_for_war(ch: Object, schema_config: Object) -> Dictionary:
+	var out := {"waits": 0, "tick": 0, "own": false, "near": -1}
+	if ch == null or schema_config == null or not (String(schema_config.call(&"get_value", "politics.war_frequency")) in ["high", "constant"]):
+		return out
+	const Start := preload("res://scenes/valley/journey_start.gd")
+	var mine: Dictionary = schema_config.call(&"get_user_overrides")
+	var near := int(mine[Start.NEAR_HOLIDAY_KNOB]) if mine.has(Start.NEAR_HOLIDAY_KNOB) else 0
+	out["near"] = near
+	var last := int(ch.call(&"get_tick")) + WAR_WAIT_YEARS * 360 * 1440
+	while int(ch.call(&"get_tick")) < last:
+		var town := first_town(ch)
+		var day := int(Start.opening_start(int(ch.call(&"get_tick")), _culture_of(ch, int(town.get("id", 0))), near)["day"]) * 1440
+		if day > int(ch.call(&"get_tick")):
+			ch.call(&"run_to_tick", day)
+		town = first_town(ch)
+		for r: Variant in ch.call(&"get_realms"):
+			if not (r is Dictionary) or int((r as Dictionary).get("wars", 0)) <= 0 or not bool((r as Dictionary).get("alive", false)):
+				continue
+			if int((r as Dictionary).get("id", 0)) == int(town.get("owner", 0)):
+				return {"waits": out["waits"], "tick": int(ch.call(&"get_tick")), "own": true, "near": near}
+			if int(out["tick"]) == 0:
+				out["tick"] = int(ch.call(&"get_tick"))
+		out["waits"] = int(out["waits"]) + 1
+		ch.call(&"advance_days", maxi(near + 1, 15))          # past this holiday, to the next
+	return out
+
+
+## The town a new journey begins in unless the player picks another: the largest (SpawnPicker's roster order).
+static func first_town(ch: Object) -> Dictionary:
 	var best := {}
 	for t: Variant in ch.call(&"get_settlements"):
 		if t is Dictionary and (best.is_empty() or int((t as Dictionary).get("population", 0)) > int(best.get("population", 0))
 				or (int((t as Dictionary).get("population", 0)) == int(best.get("population", 0)) and int((t as Dictionary)["id"]) < int(best["id"]))):
 			best = t
-	return int(best.get("owner", 0))
+	return best
 
 
-static func wait_for_war(ch: Object, schema_config: Object) -> int:
-	if ch == null or schema_config == null or not (String(schema_config.call(&"get_value", "politics.war_frequency")) in ["high", "constant"]):
-		return 0
-	var any := -1
-	for m in WAR_WAIT_MONTHS + 1:
-		var owner := first_town_owner(ch)
-		for r: Variant in ch.call(&"get_realms"):
-			if not (r is Dictionary) or int((r as Dictionary).get("wars", 0)) <= 0 or not bool((r as Dictionary).get("alive", false)):
-				continue
-			any = m
-			if int((r as Dictionary).get("id", 0)) == owner:
-				return m
-		if m == WAR_WAIT_MONTHS or (any == m and m >= WAR_WAIT_MONTHS / 2):
-			return m
-		ch.call(&"advance_days", 30)
-	return WAR_WAIT_MONTHS
+## The culture whose holidays set the opening day, as the valley will read it (ValleySession.settlement_culture).
+static func _culture_of(ch: Object, sid: int) -> String:
+	var vm: Object = (load("res://scenes/valley/valley_map.gd") as GDScript).new()
+	vm.call(&"build_from_chronicle", ch, sid)
+	return String((vm.call(&"hamlet_by_settlement", sid) as Dictionary).get("culture", "hearthfolk"))
 
 
 ## True when the realm's rules ask to watch history first (history.start_mode = watch): New Journey then shows the

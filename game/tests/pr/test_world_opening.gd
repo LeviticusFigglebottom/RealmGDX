@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud PR gate: a world opens as its words say, and its dangers walk the valley's own roads.
 ##   WO01 Shattered Provinces opens on a war in every seed tried, the realm he begins in, in most; the same seed the same day
-##   WO02 a world of rare wars is not kept waiting (The Old Empire: no month added)
+##   WO02 a world of rare wars is not kept waiting (The Old Empire: no day added)
 ##   WO03 the road's facts: beasts, the dead and outlaws weigh more where the rules bring them, and are as before elsewhere
 ##   WO04 the roads of a Dark Age are less quiet; a traveller's own rate still counts, and 0 is still none
 ##   WO05 a colony's share is asked in a colony's words; a crown's collector keeps his
@@ -12,6 +12,8 @@ extends SceneTree
 
 const U := preload("res://people/tests/t_util.gd")
 const JK := preload("res://core/journey_knobs.gd")
+const JS := preload("res://scenes/valley/journey_start.gd")
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const SEEDS: Array[int] = [11, 1, 2, 3, 4, 5, 6, 7]
 
 
@@ -42,6 +44,24 @@ func _wars(ch: Object) -> Array:
 	return [n, mine]
 
 
+## The Chronicle New Journey hands over for this world, grown by the menu itself.
+func _menu_world(preset: String, sd: int) -> Object:
+	if _menu == null:
+		var tmp := OS.get_user_data_dir().path_join("pr_opening")
+		DirAccess.make_dir_recursive_absolute(tmp)
+		var la: RealmLauncher = FD.make_launcher(self, tmp, "opening")
+		for _i in 3:
+			await process_frame
+		_menu = la.menu_node
+	_menu.select_preset(preset)
+	_menu.set_world_seed(sd)
+	_menu._grow_prologue()
+	return _menu.watch_mode.ch
+
+
+var _menu: MainMenu = null
+
+
 func _session(ov: Dictionary, preset := "old_empire") -> ValleySession:
 	var vs := ValleySession.new()
 	var gs := GameSession.new(11, "", false)
@@ -59,22 +79,25 @@ func _go() -> void:
 	var open := []
 	var peace_before := 0
 	for sd in SEEDS:
-		var ch := _grown(sc, sd, 80)
-		if not bool(_wars(ch)[1]):
-			peace_before += 1
-		var waited := JK.wait_for_war(ch, sc)
-		open.append([sd, waited, _wars(ch)])
-	var again := _grown(sc, 11, 80)
-	var w2 := JK.wait_for_war(again, sc)
-	var third := _grown(sc, 11, 80)
-	JK.wait_for_war(third, sc)
-	print("openings [seed, months waited, [realms at war, ours]]: ", open)
-	u.check(open.all(func(o: Array) -> bool: return int(o[2][0]) > 0) and open.filter(func(o: Array) -> bool: return bool(o[2][1])).size() >= 5
-		and w2 == int(open[0][1]) and String(again.call(&"state_hash")) == String(third.call(&"state_hash")), "WO01 a feuding land opens on a war", open)
-	var peace_after := open.filter(func(o: Array) -> bool: return not bool(o[2][1])).size()
-	u.check(peace_before * 3 >= SEEDS.size() and peace_before > peace_after, "WO06 planted fault: without the wait our own realm is more often at peace", [peace_before, peace_after])
+		# Before: the world as the prologue leaves it, on the day the player would have arrived.
+		var old := _grown(sc, sd, 80)
+		var town := JK.first_town(old)
+		old.call(&"run_to_tick", int(JS.opening_start(int(old.call(&"get_tick")), JK._culture_of(old, int(town["id"])), JS.DEFAULT_NEAR_HOLIDAY_DAYS)["tick"]))
+		peace_before += 0 if bool(_wars(old)[1]) else 1
+		# Now: what New Journey itself grows, read on the day he does arrive.
+		var ch := await _menu_world("shattered_provinces", sd)
+		var t0 := int(ch.call(&"get_tick"))
+		ch.call(&"run_to_tick", int(JS.opening_start(t0, JK._culture_of(ch, int(JK.first_town(ch)["id"])), _menu._opening_near)["tick"]))
+		open.append([sd, "year %d" % int(ch.call(&"get_year")), _wars(ch), (int(ch.call(&"get_tick")) - t0) / 1440])
+	var again := await _menu_world("shattered_provinces", 11)
+	var third := await _menu_world("shattered_provinces", 11)
+	print("openings on the day he arrives [seed, year, [realms at war, his own], days run on after the wait]: ", open, " | his own at peace before: ", peace_before)
+	var own_now := open.filter(func(o: Array) -> bool: return bool(o[2][1])).size()
+	u.check(open.all(func(o: Array) -> bool: return int(o[2][0]) > 0 and int(o[3]) == 0) and own_now >= 5
+		and String(again.call(&"state_hash")) == String(third.call(&"state_hash")), "WO01 a feuding land opens on a war, on the day itself", open)
+	u.check(peace_before > SEEDS.size() - own_now and peace_before * 3 >= SEEDS.size(), "WO06 planted fault: without the wait his realm is more often at peace that day", [peace_before, own_now])
 	sc.apply_preset("old_empire")
-	u.check(JK.wait_for_war(_grown(sc, 11, 5), sc) == 0, "WO02 a world of rare wars is not kept waiting")
+	u.check(int(JK.wait_for_war(_grown(sc, 11, 5), sc)["tick"]) == 0, "WO02 a world of rare wars is not kept waiting")
 	var facts := {}
 	for p: String in ["old_empire", "shattered_provinces", "dark_age"]:
 		facts[p] = TownWorld.levels(JK.world_rules(p, {}))

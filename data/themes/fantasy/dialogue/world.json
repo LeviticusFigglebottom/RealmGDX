@@ -375,6 +375,13 @@
      "world.far_a"
     ],
     "w": 3
+   },
+   {
+    "t": "You've come at a bad time. #politics.war#",
+    "when": [
+     "world.wars >= 1"
+    ],
+    "w": 4
    }
   ],
   "world.rule_any": [
