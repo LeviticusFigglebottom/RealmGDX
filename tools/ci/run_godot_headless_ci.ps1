@@ -707,6 +707,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },
         # Cloud CT: two crisis matters lived over three days (unrest the Chronicle has by itself, a fire lit in it), and one whose crisis ends half way.
         @{ Name = "test_town_crisis_matters"; Script = "res://tests/townlife/test_town_crisis_matters.gd" },
+        @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
         # Cloud CT join A: Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy + Universities rules as acts at five businesses, by player commands.
         @{ Name = "test_town_joins_a"; Script = "res://tests/townlife/test_town_joins_a.gd" },

@@ -2,30 +2,32 @@ extends "res://tests/townlife/test_town_three_days.gd"
 ## Cloud CT (INBOX 19:10 ET, item 3): two crisis matters lived from the keeper's telling to their end, by player commands
 ## (town_drive.gd says what is one), each about a crisis the Chronicle itself has in that town.
 ##
-## The journey: New Journey with the realm card "Shattered Provinces", seed 5, and the country's two rules.
-##   the torn notice   unrest. Nobody writes it in: on the day the journey begins the Chronicle has it in two of the three towns.
-##   the burnt row     fire, in the quiet town. THE TEST LIGHTS IT, with the Chronicle's own debug_ignite: no player command
-##                     burns a town down at a given hour. From there on it is the Chronicle's fire and the Chronicle's rebuilding.
-## Time passes by the inn's bed. Twice the Chronicle is advanced directly, and nowhere else: hour by hour after the fire is
-## lit until the town has it (at most six), and in the last part (CM8) day by day until the town is built up again.
+## New Journey with the realm card "Shattered Provinces", seed 5, and the country's two rules. The country is heavy (three
+## towns of 92 to 200 houses; up to 4.5 GB with one of them near), so each part is a journey of its own, one town in each:
+##   this file                      the burnt row: fire, in the quiet town. THE TEST LIGHTS IT, with the Chronicle's own
+##                                  debug_ignite: no player command burns a town at a given hour. From there on it is the
+##                                  Chronicle's fire and the Chronicle's rebuilding.
+##   test_town_crisis_unrest.gd     the torn notice: unrest. Nobody writes it in: the Chronicle has it there on the day the
+##                                  journey begins. That town has no inn: the stranger sleeps at Belorgard's and walks out.
+##   test_town_crisis_over.gd       the fire's matter again, saved and loaded in the middle, its crisis over before its time
+## Time passes by the inn's bed. The Chronicle is advanced directly twice and nowhere else: hour by hour after the fire is
+## lit until the town has it (at most six), and in CM8 day by day until the town is built up again.
 ##
 ##   CM0  the journey boots; a town has a crisis from the world, another has none and an inn
 ##   CM1  before: the quiet town tells of something else, which needs no crisis
-##   CM2  the fire is lit: that town tells of the burnt row now; the town without a fire does not
-##   CM2p planted: the same town, its fire taken out of this hour's reading, does not tell of it
-##   CM3  day 1, both towns: the keeper tells it, a side is taken; the second beat cannot be had the same day
-##   CM4  quick save after the first side, another thing done, quick load: the side is as it was taken
-##   CM5  day 2, both towns: the second person's choice costs what it says
-##   CM6  day 3, both towns: the third tells how it came out in the data's words; what the mark says is on the town
-##   CM7  each is told of when asked about the town; the matter rests
-##   CM8  (test_town_crisis_over.gd, a journey of its own: with the country on every quick load keeps some 400 MB, see
-##        probe_quickload_memory.gd) the crisis ends half way: a side is taken, the Chronicle runs on until the row is
-##        rebuilt; the second person says it is over, asks nothing, takes nothing, and the matter ends there
+##   CM2  the crisis is there: that town tells of its matter; the town without it does not
+##   CM2p planted: the same town, its crisis taken out of this hour's reading, does not tell of it
+##   CM3  day 1: the keeper tells it, a side is taken; the second beat cannot be had the same day
+##   CM5  day 2: the second person's choice costs what it says
+##   CM6  day 3: the third tells how it came out in the data's words; what the mark says is on the town
+##   CM7  the town speaks of it when asked; the matter rests
+##   (over) CM4  quick save after the side is taken, the record spoilt, quick load: the side is as it was, the fire burns on
+##   (over) CM8  the Chronicle runs on until the row is rebuilt: the second person says it is over, asks nothing, takes
+##        nothing, and the matter ends there
 ##
-## Run: godot --headless --path game --script res://tests/townlife/test_town_crisis_matters.gd   (full profile, 15-30 min)
+## Run: godot --headless --path game --script res://tests/townlife/test_town_crisis_matters.gd   (full profile; keep 5 GB free)
 
-
-var halfway := false      # test_town_crisis_over: only the crisis that ends half way
+var part := "fire"        # "fire", "unrest" or "over": the two files that extend this one set it
 
 
 func _entry_of(sid: String) -> Dictionary:
@@ -169,46 +171,83 @@ func _run() -> void:
 	if quiet.is_empty() or hard.is_empty():
 		await _end_run()
 		return
-	var s := v.session
+	v.session.surfaces.credit_coin(v.local_slot, 250)   # scaffolding: beds and the matter's cost (the purse is not what is tested)
+	if part == "unrest":
+		await _live(hard, D.kinds_of(tl.towns(v)[0]).get("inn", {}), quiet)
+	else:
+		await _fire(quiet, hard)
+	await _end_run()
+
+
+## Before the fire, the fire, and then its matter (or, for `over`, its end).
+func _fire(quiet: Dictionary, hard: Dictionary) -> void:
 	var qs := String((quiet["town"] as Dictionary)["sid"])
-	var hs := String((hard["town"] as Dictionary)["sid"])
 	var qn := String((quiet["town"] as Dictionary)["name"])
-	var hn := String((hard["town"] as Dictionary)["name"])
 	var inn: Dictionary = D.kinds_of(quiet)["inn"]
-	s.surfaces.credit_coin(v.local_slot, 250)   # scaffolding: a week's beds and the matters' costs (the purse is not what is tested)
 	await _walk_to(quiet)
-	var ok1 := await _to_morning(inn)
-	# ---- before the fire
+	var slept := await _to_morning(inn)
 	var q0 := String(tm.state(tl, v, qs).get("id", ""))
-	var needs0: Dictionary = TownMatter.matter(q0).get("needs", {}) as Dictionary
-	_gate("CM1", ok1 and q0 != "" and not needs0.has("crises_any") and tl.crises_at(v, qs).is_empty(), "%s is at peace and tells of '%s', which needs no crisis" % [qn, q0])
-	# ---- the fire
-	var qid := int((quiet["town"] as Dictionary)["settlement_id"])
-	var lit := bool(s.chronicle.call(&"debug_ignite", qid, 60, 0))
+	_gate("CM1", slept and q0 != "" and not (TownMatter.matter(q0).get("needs", {}) as Dictionary).has("crises_any") and tl.crises_at(v, qs).is_empty(),
+		"%s is at peace and tells of '%s', which needs no crisis" % [qn, q0])
+	var ch: Object = v.session.chronicle
+	var lit := bool(ch.call(&"debug_ignite", int((quiet["town"] as Dictionary)["settlement_id"]), 60, 0))
 	var hours := 0
 	while hours < 6 and not tl.crises_at(v, qs).has("fire"):
-		s.chronicle.call(&"run_to_tick", int(s.chronicle.call(&"get_tick")) + 60)
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 60)
 		hours += 1
-	var q1 := String(tm.state(tl, v, qs).get("id", ""))
-	var h1 := String(tm.state(tl, v, hs).get("id", ""))
-	_gate("CM2", lit and tl.crises_at(v, qs).has("fire") and "fire" in (TownMatter.matter(q1).get("needs", {}) as Dictionary).get("crises_any", []) and h1 != q1,
-		"%d hours after the fire %s tells of '%s'; %s, which has %s, of '%s'" % [hours, qn, q1, hn, str(tl.crises_at(v, hs)), h1])
-	var keep: Array = (tl._crises[qs] as Array).duplicate()
-	tl._crises[qs] = []
-	var q_none := String(tm.state(tl, v, qs).get("id", ""))
-	tl._crises[qs] = keep
-	_gate("CM2p", q_none != q1, "planted: with its fire taken out of this hour's reading %s tells of '%s' instead" % [qn, q_none])
+	print("  lit: %s; %d hours later the town has %s" % [str(lit), hours, str(tl.crises_at(v, qs))])
+	await _live(quiet, inn, hard)
+
+
+## The matter of town `e`'s crisis, over its days, with a bed at `inn`; `other` is a town without that crisis.
+func _live(e: Dictionary, inn: Dictionary, other: Dictionary) -> void:
+	var sid := String((e["town"] as Dictionary)["sid"])
+	var tn := String((e["town"] as Dictionary)["name"])
+	var on_id := String(tm.state(tl, v, sid).get("id", ""))
+	var need: Array = (TownMatter.matter(on_id).get("needs", {}) as Dictionary).get("crises_any", []) as Array
+	var o_id := String(tm.state(tl, v, String((other["town"] as Dictionary)["sid"])).get("id", ""))
+	var cr := tl.crises_at(v, sid)
+	_gate("CM2", need.any(func(c: String) -> bool: return c in cr) and o_id != on_id,
+		"%s has %s and tells of '%s'; %s, which has %s, of '%s'" % [tn, str(cr), on_id, (other["town"] as Dictionary)["name"], str(tl.crises_at(v, String((other["town"] as Dictionary)["sid"]))), o_id])
+	var keep: Array = (tl._crises[sid] as Array).duplicate()
+	tl._crises[sid] = []
+	var without := String(tm.state(tl, v, sid).get("id", ""))
+	tl._crises[sid] = keep
+	_gate("CM2p", without != on_id, "planted: with its crisis taken out of this hour's reading %s tells of '%s' instead" % [tn, without])
+	if part == "unrest":      # a night's rest first, then out to the town
+		await _to_morning(inn)
+	var who := _people(sid)
+	print("  %s, %s, %s" % [who["teller"].get("name", "-"), who["stepper"].get("name", "-"), who["ender"].get("name", "-")])
+	await _walk_to(e)
 	# ---- day 1
-	var qw := _people(qs)
-	var hw := _people(hs)
-	print("  %s: %s, %s, %s; %s: %s, %s, %s" % [q1, qw["teller"]["name"], qw["stepper"]["name"], qw["ender"]["name"], h1, hw["teller"]["name"], hw["stepper"]["name"], hw["ender"]["name"]])
-	var t1 := await _tell(qs, qw)
-	_gate("CM3a", bool(t1["ok"]) and not String(t1["told"]).contains("{") and String(t1["went"]).contains(String(qw["stepper"]["name"])),
-		"day %d: %s tells of the fire's matter and a side is taken; its next beat is refused today" % [TownLife.today(v), qw["teller"]["name"]], String(t1["told"]).left(150))
-	if halfway:
-		await _crisis_over(quiet, qw, q1)
-		await _end_run()
+	var t1 := await _tell(sid, who)
+	_gate("CM3", bool(t1["ok"]) and not String(t1["told"]).contains("{") and String(t1["went"]).contains(String(who["stepper"].get("name", "?"))),
+		"day %d: %s tells of '%s' and a side is taken; its next beat is refused today" % [TownLife.today(v), who["teller"].get("name", "-"), on_id], String(t1["told"]).left(150))
+	if part == "over":
+		await _save_and_load(sid)
+		await _crisis_over(_entry_of(sid), who, on_id)
 		return
+	var ok2 := await _to_morning(inn)
+	# ---- day 2: the choice that costs coin
+	var want := ""
+	for c: Dictionary in ((TownMatter.matter(on_id)["step"] as Dictionary)["choices"] as Array):
+		if int(c.get("cost", 0)) > 0:
+			want = String(c["id"])
+	await _walk_to(e)
+	var c1 := await _step(sid, who, want)
+	_gate("CM5", ok2 and bool(c1["ok"]) and int(c1["cost"]) > 0, "day %d: %s asks something, and it costs the %d it says" % [TownLife.today(v), who["stepper"]["name"], c1["cost"]],
+		"paid %d; %s" % [c1["paid"], String(c1["asked"]).left(120)])
+	var ok3 := await _to_morning(inn)
+	# ---- day 3
+	await _walk_to(e)
+	var f1 := await _finish(e, who, want)
+	_gate("CM6", ok3 and bool(f1["ok"]), "day %d: %s tells how it came out; the mark is on %s" % [TownLife.today(v), who["ender"]["name"], tn], "%s | %s" % [f1["why"], String(f1["text"]).left(170)])
+	var said := await _said_of(who["ender"])
+	_gate("CM7", said.has(f1["about"]) and String(tm.state(tl, v, sid)["stage"]) == "", "%s speaks of it when asked, and the matter rests" % tn, String(f1["about"]))
+
+
+## CM4: the save in the middle of a matter.
+func _save_and_load(qs: String) -> void:
 	var saved := RealmRng.canonical_json(tm.record(tl, v, qs))
 	await D.press(&"quick_save")
 	await D.frames(6)
@@ -217,36 +256,6 @@ func _run() -> void:
 	await _reload()
 	_gate("CM4", spoilt and RealmRng.canonical_json(tm.record(tl, v, qs)) == saved and tl.crises_at(v, qs).has("fire"),
 		"quick save, something else, quick load: the side is as it was taken, and the town still has its fire")
-	quiet = _entry_of(qs)
-	hard = _entry_of(hs)
-	await _walk_to(hard)
-	var t2 := await _tell(hs, hw)
-	_gate("CM3b", bool(t2["ok"]) and not String(t2["told"]).contains("{"), "day %d: in %s, %s tells of its own matter ('%s') and a side is taken" % [TownLife.today(v), hn, hw["teller"]["name"], h1], String(t2["told"]).left(150))
-	await _walk_to(quiet)
-	var ok2 := await _to_morning(inn)
-	# ---- day 2
-	var c1 := await _step(qs, qw, "bid")
-	_gate("CM5a", ok2 and bool(c1["ok"]) and int(c1["cost"]) > 0, "day %d: %s asks something, and it costs the %d it says" % [TownLife.today(v), qw["stepper"]["name"], c1["cost"]], "paid %d; %s" % [c1["paid"], String(c1["asked"]).left(120)])
-	await _walk_to(hard)
-	var want_h := ""
-	for c: Dictionary in ((TownMatter.matter(h1)["step"] as Dictionary)["choices"] as Array):
-		if int(c.get("cost", 0)) > 0:
-			want_h = String(c["id"])
-	var c2 := await _step(hs, hw, want_h)
-	_gate("CM5b", bool(c2["ok"]) and int(c2["cost"]) > 0, "day %d: %s asks something, and it costs the %d it says" % [TownLife.today(v), hw["stepper"]["name"], c2["cost"]], "paid %d; %s" % [c2["paid"], String(c2["asked"]).left(120)])
-	await _walk_to(quiet)
-	var ok3 := await _to_morning(inn)
-	# ---- day 3
-	var f1 := await _finish(quiet, qw, "bid")
-	_gate("CM6a", ok3 and bool(f1["ok"]), "day %d: %s tells how the burnt row came out; the mark is on %s" % [TownLife.today(v), qw["ender"]["name"], qn], "%s | %s" % [f1["why"], String(f1["text"]).left(150)])
-	var said1 := await _said_of(inn)
-	await _walk_to(hard)
-	var f2 := await _finish(hard, hw, want_h)
-	_gate("CM6b", bool(f2["ok"]), "day %d: %s tells how '%s' came out; the mark is on %s" % [TownLife.today(v), hw["ender"]["name"], h1, hn], "%s | %s" % [f2["why"], String(f2["text"]).left(150)])
-	var said2 := await _said_of(hw["ender"])
-	_gate("CM7", said1.has(f1["about"]) and said2.has(f2["about"]) and String(tm.state(tl, v, qs)["stage"]) == "" and String(tm.state(tl, v, hs)["stage"]) == "",
-		"both towns speak of it when asked, and rest", "%s | %s" % [f1["about"], f2["about"]])
-	await _end_run()
 
 
 ## CM8: the Chronicle runs on, day by day, until it has built the row up again; then the second person is asked.
