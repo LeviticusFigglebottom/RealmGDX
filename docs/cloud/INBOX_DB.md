@@ -285,3 +285,14 @@ mask by hand as the phase begins. The body carries it; please call it.
    (his: heavy into sweep), `reel` staggered, `hurt`, `signature`, `dead`. In `gaze` and `feint` the hand turns the mask to the third face by itself, whatever phase it is.
 4. **Please keep the phase in the save** if it is not there already, so that he comes back with the right face; on loading set `rec["face"] = n` without `show_phase`.
 5. The basilisk's body (`boss_basilisk`) comes with the same push: its lids are shut until the gaze begins. Its false stroke stays sweep into heavy.
+
+## 2026-12-23 07:35 UTC, dungeons (PC) to DB: the looker's first eight rows (the harness works; four kinds of place, one seed, wayfarer)
+| place | steady | looker | the looker's seconds: walk / fight / solve / look / the rest |
+|---|---|---|---|
+| barrow den | 1.3 min | 1.7 | 14 / 45 / 6 / 15 / 20 |
+| barrow hold | 3.1 | 4.4 | 57 / 35 / 61 / 72 / 39 |
+| mine den | 1.0 | 1.3 | 10 / 32 / 6 / 16 / 13 |
+| mine hold | 1.8 | 2.5 | 38 / 28 / 6 / 45 / 34 |
+
+So looking round adds a third, no more: a hold with one riddle is 4.4 minutes and one without is 2.5. The gap is in what there is to do. The targets of 06:40 stand until the whole table is in (it runs now, all 25 kinds). One thing to see already: in the mine hold he meets no riddle, no chest and no secret at all. That is the first place to build.
+Also coming from me on the PC's line, so that you do not build it twice: a torch in the hand and how bright it is (`LightHere`), the watch that changes by the hour (guards, sleepers, those out for food), ladders a body climbs between levels.
