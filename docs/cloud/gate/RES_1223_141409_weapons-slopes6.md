@@ -1,4 +1,4 @@
-# Result 1223_141409_weapons-slopes6 (part, 1 to come, 15:01 UTC, by GT8)
+# Result 1223_141409_weapons-slopes6 (part, 1 to come, 15:07 UTC, by GT8)
 - branch: claude/prod-slopes-keep@f81463df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -104,5 +104,9 @@ The step:`    LEDGE west_bridge_mill at (-55.8, 5.5) 4->0` (road, x and z in met
      LOW LEDGE (-131.6, 240.6) to (-130.1, 240.6), 0 kg, dry after ten seconds but no further that way: at (-130.39, -1.24, 240.6), 0.36 over the water
   [FAIL] OW2 :: 54 places in plate, 1 hold him, the longest 60.0 s, 41 leaps
 ```
+
+test_every_place_stands and _b: green.
+
+**test_every_place_stands_c: red at one seed of the ones done:** home land 987654321 of ground 2: "ValleyMounts: no clear ground for the stable near (13.0, 38.0); standing it there anyway". It still runs.
 
 
