@@ -131,13 +131,13 @@ func _run() -> void:
 			dropped = true
 			break
 	_ok("K1b", not wind_row.is_empty() and not bool(wind_row.valid) and bool(wind_row.get("telegraph_valid", false))
-			and String(wind_row.state) == "windup" and ring_on and ring_at.is_finite() and absf(ring_at.y - floor_p.y) < 0.01
-			and Vector2(ring_at.x - floor_p.x, ring_at.z - floor_p.z).length() < 0.05 and lock_in_windup != sid,
-		"During the drop wind-up the telegraph ring shows on the ground under the spider, and no lock or marker takes it",
-		"row valid=%s telegraph_valid=%s state=%s; ring=%s at %s (floor under it %s); lock during wind-up: '%s'" % [
+			and String(wind_row.state) == "windup" and ring_on and ring_at.is_finite() and absf(ring_at.y - hero.global_position.y) < 0.15
+			and Vector2(ring_at.x - hero.global_position.x, ring_at.z - hero.global_position.z).length() < 0.05 and lock_in_windup != sid,
+		"During the drop wind-up the telegraph ring shows on the ground where it will land, at his feet, and no lock or marker takes it",
+		"row valid=%s telegraph_valid=%s state=%s; ring=%s at %s (he at %s); lock during wind-up: '%s'" % [
 			str(wind_row.get("valid", "?")), str(wind_row.get("telegraph_valid", "?")), String(wind_row.get("state", "?")),
 			str(ring_on), str(ring_at.snapped(Vector3.ONE * 0.01)) if ring_at.is_finite() else "none",
-			str(floor_p.snapped(Vector3.ONE * 0.01)), lock_in_windup])
+			str(hero.global_position.snapped(Vector3.ONE * 0.01)), lock_in_windup])
 	vfx.clear_all()
 	holder.remove_child(vfx)
 	vfx.free()
