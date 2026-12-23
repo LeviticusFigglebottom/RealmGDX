@@ -8,8 +8,8 @@
 
 **test_n_needs_e2e 15 of 16: NE07, "a room at the Flagon: the night passes"; no time passed at all (tick 2876220 before and after, 9 in the morning).** **Green on the trunk 5db69a54.** **It is not this branch's: red in the same way on aaf29368, where the branch left the trunk, and green on 5db69a54. Merging the trunk mends it.**
 
-**test_grounded_props 53 of 58:** wandering_minstrel and flagon_kitchen find no place: the known fault of the natural slopes, mended on the trunk since. **test_n_land_e2e 44 of 45, PEN:** three eggs are laid, and "collect" stands on the card shut off.
-**Superseded at 19:47 UTC by 1223_194320_key-looks-b (b86fa50b, with the trunk 5db69a54 in it);** what had not begun is dropped, these reds run again there.
+**test_grounded_props 53 of 58:** wandering_minstrel and flagon_kitchen find no place: the known fault of the natural slopes, mended on the trunk since (5db69a54 is green, run here). **test_n_land_e2e 44 of 45, PEN:** three eggs are laid, and "collect" stands on the card shut off.
+**Superseded at 19:45 UTC by 1223_194320_key-looks-b (b86fa50b, with the trunk 5db69a54 in it);** what had not begun is dropped, these reds run again there.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
