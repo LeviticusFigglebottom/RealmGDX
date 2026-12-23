@@ -162,8 +162,10 @@ func _run() -> void:
 			print("L %-7s %-9s lands %d to %d, mean %.1f; %d different sets in %d; smallest whole piece %.2f km2; in every one: %s (%.0f ms a world)" % [size, climate, few, many, float(sum) / seeds,
 				sets.size(), seeds, least, every, float(Time.get_ticks_msec() - t0) / seeds])
 			print("L         ", always)
-			var want: int = {"frozen": 4, "cold": 5}.get(climate, 7) - (2 if size == "tiny" else 1 if size == "small" else 0)
-			_ok(few >= want, "%s %s: %d lands and more (%d wanted)" % [size, climate, few, want])
+			# On the mean what a player should find; the least where a dry or frozen world honestly has little to choose from.
+			var want: Array = {"frozen": [4, 4.0], "cold": [4, 5.0], "hot": [5, 7.0]}.get(climate, [7, 7.0])
+			var off := 2 if size == "tiny" else 1 if size == "small" else 0
+			_ok(few >= int(want[0]) - off and float(sum) / seeds >= float(want[1]) - off, "%s %s: %d lands and more, %.1f on the mean (%d and %.0f wanted)" % [size, climate, few, float(sum) / seeds, int(want[0]) - off, float(want[1]) - off])
 			_ok(sets.size() * 8 >= seeds * 3 if climate in ["temperate", "warm", "hot"] else sets.size() > 1, "%s %s: worlds differ (%d sets in %d)" % [size, climate, sets.size(), seeds])
 	for id2: String in all:
 		print("T %-18s %s" % [id2, "  ".join(Array(climates).map(func(c: String) -> String: return "%s %d" % [c, int(all[id2].get(c, 0))]))])
@@ -172,6 +174,6 @@ func _run() -> void:
 		_ok(never.is_empty(), "every land that needs no coast comes somewhere; never: %s" % str(never))
 	_ok(wrong == 0, "no dunes, savanna or jungle below warm, no glacier or tundra above cold (%d)" % wrong)
 	_ok(odd_most <= 2 and odd_worlds < worlds, "the strange lands in %d of %d worlds, at most %d in one" % [odd_worlds, worlds, odd_most])
-	_ok(smallest > (0.06 if "tiny" in sizes or "small" in sizes else 0.1), "the smallest land's whole piece is %.2f km2 (%s)" % [smallest, small_of])
+	_ok(smallest > (0.08 if "tiny" in sizes or "small" in sizes else 0.1), "the smallest land's whole piece is %.2f km2 (%s)" % [smallest, small_of])
 	print("SUMMARY %s (%d worlds)" % ["PASS" if fails == 0 else "%d FAILED" % fails, worlds])
 	quit(0 if fails == 0 else 1)

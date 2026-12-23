@@ -679,6 +679,46 @@ func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, pat
 	return sel
 
 
+## How many nodes the largest whole piece of each of `k` lands has.
+func _pieces(win: PackedInt32Array, k: int) -> PackedInt32Array:
+	var most := PackedInt32Array()
+	most.resize(k)
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var q := PackedInt32Array()
+	q.resize(n * n)
+	for o in n * n:
+		if seen[o] == 1:
+			continue
+		var b := win[o]
+		var tail := 1
+		var head := 0
+		q[0] = o
+		seen[o] = 1
+		while head < tail:
+			var c := q[head]
+			head += 1
+			var i := c % n
+			if i > 0 and seen[c - 1] == 0 and win[c - 1] == b:
+				seen[c - 1] = 1
+				q[tail] = c - 1
+				tail += 1
+			if i < n - 1 and seen[c + 1] == 0 and win[c + 1] == b:
+				seen[c + 1] = 1
+				q[tail] = c + 1
+				tail += 1
+			if c >= n and seen[c - n] == 0 and win[c - n] == b:
+				seen[c - n] = 1
+				q[tail] = c - n
+				tail += 1
+			if c < n * n - n and seen[c + n] == 0 and win[c + n] == b:
+				seen[c + n] = 1
+				q[tail] = c + n
+				tail += 1
+		most[b] = maxi(most[b], tail)
+	return most
+
+
 func _build_biomes() -> Dictionary:
 	var rb: Dictionary = rules["biomes"]
 	var rc: Dictionary = rules["climate"]
@@ -833,18 +873,24 @@ func _build_biomes() -> Dictionary:
 		if not low:
 			break
 
-	# Guarantee: a biome that still leads on too little ground gets one coherent patch where it fits best.
+	# Guarantee: a biome that still leads on too little ground, or on scraps none of which is a walk of its own, gets one
+	# coherent patch where it fits best.
 	var need := int(ceilf(min_share * float(n * n)))
 	var locked := hold.duplicate()
 	var reach_m := sqrt(float(need)) * cell
+	var whole := float(rb["piece_km2"]) * 1.0e6 / (cell * cell)
 	for _iter in 2 * k:
 		counts = PackedInt32Array()
 		counts.resize(k)
 		for o in n * n:
 			counts[win[o]] += 1
+		var pieces := _pieces(win, k)
 		var poor := -1
+		var least := 1.0
 		for si in k:
-			if counts[si] < need and (poor < 0 or counts[si] < counts[poor]):
+			var has := minf(float(counts[si]) / float(need), float(pieces[si]) / whole if si != basin_idx else 1.0)
+			if has < least:
+				least = has
 				poor = si
 		if poor < 0:
 			break
