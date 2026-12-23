@@ -118,7 +118,7 @@ func _run() -> void:
 				if int(man.stuck) > 0:
 					jerk.append("%s sticks at a man" % who)
 				if float(rat.jump) > 0.2:
-					jerk.append("%s %.2f" % [who, rat.jump])
+					jerk.append("%s %.2f m" % [who, rat.jump])
 				if absf(float(rat.feet) - float(man.feet)) > FEET_M:
 					feet.append("%s %.2f" % [who, float(rat.feet) - float(man.feet)])
 				if float(rat.gap) > TOUCH_M:

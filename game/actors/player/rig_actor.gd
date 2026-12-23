@@ -1170,6 +1170,8 @@ func _pose(pose: Dictionary) -> void:
 const EARTH_IN_M := 0.03             # so far the steel goes into the ground
 const EARTH_FREE := 0.45             # held till this share of the recovery, then drawn out over the rest
 const EARTH_PULL := 3.0              # no faster than this many times the recovery's own pace
+const EARTH_SPEED := 9.0             # m/s: nor does the steel itself come up faster than this (a long haft doubles every turn of the arm)
+var _earth_y := 0.0                  # how high it was in the last tick
 var _earth_out := Vector2.ZERO        # [share of the recovery, how far drawn out] in the last tick
 var _earth_pose := {}                # how he stood when it stuck; empty: it does not stick
 var _earth_was := {}
@@ -1213,6 +1215,7 @@ func _earth(pose: Dictionary) -> void:
 		_earth_on = false
 		_earth_pose = _earth_was
 		_earth_out = Vector2(EARTH_FREE, 0.0)
+		_earth_y = -EARTH_IN_M
 		weapon.transform = _earth_lay                 # (nor does the haft roll in his hands while it sticks)
 		rig.set_pose(_earth_pose)
 		anim._last = _earth_pose                      # whatever he does next begins from here
@@ -1236,6 +1239,15 @@ func _earth(pose: Dictionary) -> void:
 		now = RigAnimator._lerp_pose(_earth_pose, pose, out if out > 0.01 else 0.0)
 		weapon.transform = _earth_lay.interpolate_with(rolled, out if out > 0.01 else 0.0)
 		rig.set_pose(now)
+	var step := EARTH_SPEED * maxf(0.0, u - _earth_out.x) * (float(c.length) - a1)
+	for i in 8:
+		if out <= _earth_out.y + 0.001 or _steel_y() - _earth_y <= step:
+			break
+		out = lerpf(_earth_out.y, out, 0.6)
+		now = RigAnimator._lerp_pose(_earth_pose, pose, out)
+		weapon.transform = _earth_lay.interpolate_with(rolled, out)
+		rig.set_pose(now)
+	_earth_y = _steel_y()
 	anim._last = now
 	_earth_out = Vector2(u, out if out > 0.01 else 0.0)
 
