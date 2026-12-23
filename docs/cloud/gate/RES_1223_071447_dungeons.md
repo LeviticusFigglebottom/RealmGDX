@@ -1,10 +1,11 @@
-# Result 1223_071447_dungeons (part, 4 to come, 10:49 UTC, by GT8)
+# Result 1223_071447_dungeons (part, 3 to come, 10:55 UTC, by GT8)
 - branch: claude/prod-moments-one@92923f95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | moments_sewer | 0 | 226 | 0 | 0 |
 | play_2seeds_a | 0 | 392 | 0 | 0 |
+| play_2seeds_b | 0 | 465 | 0 | 0 |
 | test_db_bots | 0 | 766 | 0 | 0 |
 | test_shipped_cache | 0 | 41 | 0 | 0 |
 | test_site_dungeon_build | 124 | 1501 | 0 | 0 |
@@ -22,6 +23,11 @@ SUMMARY test_site_moments: 4 passed, 0 failed
 **play_2seeds_a** (rc=0, 392 s)
 ```
 SUMMARY: 12/12 PASS, 0 FAIL
+```
+
+**play_2seeds_b** (rc=0, 465 s)
+```
+SUMMARY: 13/13 PASS, 0 FAIL
 ```
 
 **test_db_bots** (rc=0, 766 s)
