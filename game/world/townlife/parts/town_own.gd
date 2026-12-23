@@ -15,7 +15,7 @@ extends RefCounted
 ##          yet settled), markup, till, staff [{name, trait, wage}], rival {name, markup, strength, gone, gone_week,
 ##          bought}, ledger [{week, takings, wages, tax, theft, net, quit}] (newest last, at most ledger_keep),
 ##          bad_run, offer, sab_week, serial, and TownOwnTrade's town_id, pop0, dear0, rent, rent_from, late, seen, stall};
-##          a ledger row also has goods, rent, robbed (copper; TownOwnTrade)
+##          a ledger row also has goods, rent, robbed (copper; TownOwnTrade). A week also keeps `hard`, the crises that thinned its custom (absent in older saves).
 ## Time is lazy: weeks are settled from TownLife.today(lv) when a card opens, or in tick at most once a day.
 ## Dice: RealmRng STREAM_TWN_ACT, keys 0x0A00.. (this part's namespace), entity from the slot and the business.
 
@@ -32,6 +32,7 @@ const K_NOISE := 0x0A10
 const K_THEFT := 0x0A20
 const K_APP := 0x0A30
 const K_SAB := 0x0A40
+const K_DAY := 0x0A50
 
 static var _doc: Dictionary = {}
 
@@ -121,7 +122,8 @@ static func normalize(rec: Dictionary) -> Dictionary:
 				var l: Dictionary = l_v
 				led.append({"week": int(l.get("week", 0)), "takings": int(l.get("takings", 0)), "wages": int(l.get("wages", 0)),
 					"tax": int(l.get("tax", 0)), "theft": int(l.get("theft", 0)), "net": int(l.get("net", 0)), "quit": String(l.get("quit", "")),
-					"goods": int(l.get("goods", 0)), "rent": int(l.get("rent", 0)), "robbed": int(l.get("robbed", 0))})
+					"goods": int(l.get("goods", 0)), "rent": int(l.get("rent", 0)), "robbed": int(l.get("robbed", 0)),
+					"hard": (l.get("hard", []) as Array).map(func(c: Variant) -> String: return String(c)) if l.get("hard", []) is Array else []})
 		e["ledger"] = led
 		owned[String(bid_v)] = e
 	return rec
@@ -319,8 +321,11 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 	f *= float(int((mk.get("margin_bp", {}) as Dictionary).get(m, 2800))) / BP
 	f *= float(staff_bp(e.get("staff", []) as Array)) / BP
 	var cb := cfg("crisis_bp")
+	var hard: Array = []             # what kept custom away, for the week's line
 	for c: Variant in crises:
 		f *= float(int(cb.get(String(c), BP))) / BP
+		if int(cb.get(String(c), BP)) < BP and not hard.has(String(c)):
+			hard.append(String(c))
 	f *= float(TownOwnTrade.custom_bp(ctx)) / BP * float(TownOwnTrade.slack_bp(e, week, ctx)) / BP
 	var part := TownOwnTrade.part_of_week(e, week)
 	f *= part
@@ -350,7 +355,7 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 		tax = ((takings + goods) * int(tx.get("war_bp" if "war" in crises else "bp", 1000))) / BP
 	var rent := TownOwnTrade.rent_due(e, week)
 	return {"week": week, "takings": takings, "wages": wages, "tax": tax, "theft": theft, "net": takings + goods - theft - wages - tax - rent,
-		"rival_bp": rbp, "goods": goods, "sold": own["sold"], "rent": rent}
+		"rival_bp": rbp, "goods": goods, "sold": own["sold"], "rent": rent, "hard": hard}
 
 
 ## Moves the rival one week on: back toward its mean, knocked by your low prices, fed by your high ones; it reacts to
@@ -410,7 +415,7 @@ static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 		e["till"] = mini(till, cap)
 		var led: Array = e.get("ledger", []) as Array
 		led.append({"week": wn, "takings": int(r["takings"]), "wages": int(r["wages"]), "tax": int(r["tax"]), "theft": int(r["theft"]),
-			"net": int(r["net"]), "quit": String(r["quit"]), "goods": int(r["goods"]), "rent": int(r["rent"]), "robbed": int(r["robbed"])})
+			"net": int(r["net"]), "quit": String(r["quit"]), "goods": int(r["goods"]), "rent": int(r["rent"]), "robbed": int(r["robbed"]), "hard": (r["hard"] as Array).duplicate()})
 		while led.size() > int(wk.get("ledger_keep", 4)):
 			led.pop_front()
 		e["ledger"] = led
@@ -1050,9 +1055,11 @@ static func _noun(kind_id: String) -> String:
 
 
 ## The few lines of how the weeks went (newest first), the rival, a buyer's offer.
-static func summary(e: Dictionary, town_name: String) -> String:
+static func summary(e: Dictionary, town_name: String, running := "") -> String:
 	var mw := _money_word()
 	var lines: Array[String] = []
+	if running != "":
+		lines.append(running)
 	var led: Array = (e.get("ledger", []) as Array).duplicate()
 	led.reverse()
 	for l: Dictionary in led:
@@ -1062,10 +1069,14 @@ static func summary(e: Dictionary, town_name: String) -> String:
 		for k: String in ["goods", "rent", "robbed"]:
 			if int(l.get(k, 0)) > 0:
 				line += " " + TownModel.fill(word("week_" + k), {"n": int(l[k]), "money": mw})
+		var hard: Array = (l.get("hard", []) as Array).map(func(c: Variant) -> String: return _trait("hard", String(c)))
+		if not hard.is_empty():
+			var last := String(hard.pop_back())
+			line += " " + TownModel.fill(word("hard_line"), {"what": last if hard.is_empty() else word("hard_and") % [", ".join(PackedStringArray(hard)), last]})
 		if String(l.get("quit", "")) != "":
 			line += " " + TownModel.fill(word("staff_quit"), {"who": String(l["quit"])})
 		lines.append(line)
-	if lines.is_empty():
+	if led.is_empty():
 		lines.append(word("page_body_new"))
 	var r: Dictionary = e.get("rival", {}) as Dictionary
 	if r.is_empty():
@@ -1078,6 +1089,53 @@ static func summary(e: Dictionary, town_name: String) -> String:
 	return "\n".join(lines)
 
 
+## The week that runs, from its second day on: about how much has come in, and something of yesterday (`days`). "" on the
+## first day, when nothing has happened yet.
+static func running_line(e: Dictionary, today: int, ctx: Dictionary) -> String:
+	var week := week_of(today)
+	var from := maxi(int(e.get("since", 0)), week * int(cfg("week").get("days", 7)))
+	var of := (week + 1) * int(cfg("week").get("days", 7)) - from
+	var gone := today - from
+	if gone <= 0:
+		return ""
+	var taken := int(week_result(e, week, ctx)["takings"]) * gone / maxi(1, of)
+	return (TownModel.fill(word("running_line"), {"day": gone + 1, "of": of, "taken": taken}) + " " + day_note(e, today, ctx)).strip_edges()
+
+
+## What the book says of the day before `today`: the lines that fit the business as it stands, in this business's own
+## order, one after the other day by day, so that no two days running say the same.
+static func day_note(e: Dictionary, today: int, ctx: Dictionary) -> String:
+	var fit: Array = []
+	var rows: Array = doc().get("days", []) as Array
+	var ent := _ent(int(ctx.get("slot", 0)), String(e.get("bid", "")))
+	for i in rows.size():
+		var who := _fits((rows[i] as Dictionary).get("if", {}) as Dictionary, e, ctx.get("crises", []) as Array)
+		if who != "no":
+			fit.append([RealmRng.draw_f01(int(ctx.get("seed", 1)), ent, RealmRng.STREAM_TWN_ACT, K_DAY + i, 0), String((rows[i] as Dictionary)["text"]), who])
+	if fit.is_empty():
+		return ""
+	fit.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var r: Array = fit[posmod(today, fit.size())]
+	return TownModel.fill(String(r[1]), {"who": String(r[2]), "rival": String((e.get("rival", {}) as Dictionary).get("name", ""))})
+
+
+## The hand a day's line is about ("" for none), or "no" when the line does not fit.
+static func _fits(cond: Dictionary, e: Dictionary, crises: Array) -> String:
+	var staff: Array = e.get("staff", []) as Array
+	var rival: Dictionary = e.get("rival", {}) as Dictionary
+	var there := not rival.is_empty() and not bool(rival.get("gone", false))
+	if cond.has("nobody") and not staff.is_empty() or cond.has("markup") and String(cond["markup"]) != String(e.get("markup", "fair")) \
+			or cond.has("rival") and not there or cond.has("rival_markup") and (not there or String(rival.get("markup", "fair")) != String(cond["rival_markup"])) \
+			or cond.has("crisis") and not crises.has(String(cond["crisis"])):
+		return "no"
+	if not cond.has("trait"):
+		return ""
+	for s: Dictionary in staff:
+		if String(s.get("trait", "")) == String(cond["trait"]):
+			return String(s.get("name", ""))
+	return "no"
+
+
 ## The business's page: how the weeks went, the till, prices, staff, the rival.
 func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> Dictionary:
 	var rec := record(lv)
@@ -1088,7 +1146,7 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 	TownOwnTrade.bind(lv, e)
 	var mw := _money_word()
 	var town: Dictionary = tl.call(&"town_of", lv, String(e["sid"])) as Dictionary
-	var body := summary(e, String(town.get("name", "")))
+	var body := summary(e, String(town.get("name", "")), running_line(e, TownLife.today(lv), _ctx(tl, lv, e)))
 	if extra != "":
 		body = extra + "\n\n" + body
 	var choices: Array = []

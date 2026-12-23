@@ -767,6 +767,26 @@ func update(main_cam: Camera3D, dt: float) -> void:
 	_bind_events()
 	_step_springs(main_cam, dt)
 	update_pose(dt)
+	_lower_hands(dt)
+
+
+## His weapons are put away (RigActor._put_away): in his own view the hands go down out of the picture with them, and come up
+## with them again; for a blow or a guard they are there on the same frame. A rider's are on the reins.
+const LOWER_S := 0.45
+const RAISE_S := 0.22
+const LOWER_M := 0.75
+var _lowered := 0.0
+
+
+func _lower_hands(dt: float) -> void:
+	var body := player as RigActor
+	var away := body != null and body.rig != null and body.rig.stowed and not body.is_riding()
+	if body != null and body.fsm != null and (body.fsm.is_attack() or body.fsm.state != ActionFSM.State.IDLE and not away):
+		_lowered = 0.0
+	else:
+		_lowered = move_toward(_lowered, 1.0 if away else 0.0, dt / (LOWER_S if away else RAISE_S))
+	if _lowered > 0.0 and is_inside_tree():
+		global_position -= global_basis.y.normalized() * LOWER_M * _lowered * _lowered
 
 
 ## Evaluates and applies the viewmodel arm/weapon pose (can also be driven standalone with an

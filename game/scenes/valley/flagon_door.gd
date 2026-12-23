@@ -190,7 +190,7 @@ func first_visit() -> bool:
 
 
 ## Tests only: the shared journeys (test_flagon_door.make_launcher) ask for a room on their first afternoon and wait for dusk
-## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW5 holds the rule itself.
+## in the common room, as somebody Marta knows; they turn this off. test_z_one_on_the_way OW6 holds the rule itself.
 static var one_verb := true
 
 

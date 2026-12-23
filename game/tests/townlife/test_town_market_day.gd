@@ -103,6 +103,8 @@ func _week() -> void:
 		for k in i:
 			clear = clear and (at[i] as Vector3).distance_to(at[k]) >= 4.0
 	# ---- an ordinary day
+	while TownVisitors.is_market(int(v.session.world_seed), tl.town_of(v, TownLife.VALLEY_SID), TownLife.today(v)):
+		await _night()             # some worlds open on market day: the day after is an ordinary one
 	if at.size() > 0:
 		await D.run_to(at[0], (at[0] as Vector3) + Vector3(0, 0, 3))
 	var words := ""
