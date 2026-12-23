@@ -2,7 +2,7 @@ extends SceneTree
 ## Gates for the region's biome looks (docs/cloud/l/LOOKS.md, RegionBiomeLook):
 ##   data: every listed biome has a look, 3-6 shades per class, valid hex, no two biomes share a turf ramp;
 ##   determinism: the same seed gives the same ground map bytes, another seed a different map;
-##   transition: across a border between two biomes the ground colour changes over >= 20 m (one in fifteen steeper, none under 10 m), near monotone, no big
+##   transition: across a border between two biomes the ground colour changes over >= 20 m, near monotone, no big
 ##     single-metre jump in the blend, and patchy (the grain dither makes clumps, not a gradient);
 ##   region off: Belorgard's terrain and water materials keep the look path off, and the page material is a copy;
 ##   the map builds on workers (time recorded), and the viewer queries answer.
@@ -223,13 +223,13 @@ func _transition(lk: RegionBiomeLook) -> void:
 			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
 			found_n += 1
 			break
-	# Every clean border the 64 lines meet, not the first few: where both the warp and a clump lean the same way one is steeper.
+	# Every clean border the 64 lines meet, not the first few.
 	widths.sort()
-	_ok(_wide_enough(widths), "borders change colour over >= 20 m, one in fifteen may be steeper, none under 10 m (%s)" % str(widths))
-	_ok(not _wide_enough([13, 14, 25, 30, 40, 40, 50, 50, 60, 70]) and not _wide_enough([8, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]), "planted: two steep ones of ten, and a hard edge, are caught")
+	_ok(_wide_enough(widths), "every border changes colour over >= 20 m (%s)" % str(widths))
+	_ok(not _wide_enough([13, 25, 30, 40, 50, 60]) and not _wide_enough([]), "planted: one soft border of 13 m among five wide ones is caught, and so is a run that met none")
 	var found := found_n >= 5
 	_ok(found, "a border between two looked biomes was found and sampled (%d sampled of %d candidates)" % [found_n, tries])
 
 
 static func _wide_enough(sorted_m: Array) -> bool:
-	return sorted_m.is_empty() or int(sorted_m[0]) >= 10 and sorted_m.filter(func(w: int) -> bool: return w < 20).size() <= maxi(1, sorted_m.size() / 15)
+	return not sorted_m.is_empty() and int(sorted_m[0]) >= 20
