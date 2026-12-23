@@ -6,7 +6,8 @@ finished walls were one solid box and "inside" was a card at the door.
 ## What a player meets
 
 1. **The door.** A leaf hangs in the front doorway, shut and solid. On the step E is "Go in": it opens, he walks through,
-   and it falls shut behind him. Two strides off the step E is "See to your house": the old card (furnish, open a shop,
+   and it falls shut behind him. Where the plot's ground lies lower than the doorstep, a tread or two of the same stone
+   lead up to it, so nothing on the way is higher than he climbs. Two strides off the step E is "See to your house": the old card (furnish, open a shop,
    sleep), with "Go in" as its first row. Inside at the door E is "Go out".
 2. **The rooms.** The town grammar's own house for the plan (hall, stairs and upper floor or wing), without a stranger's
    furniture. Every slot of the plan (bed, hearth, chest, workbench, shelves) has a place that can be reached on foot. An
@@ -38,8 +39,9 @@ Pets are not shown inside (the hound waits where `ValleyFamily` keeps him).
 
 Lane CT's homes (`HomeVisits`, `claude/cloud-ct-homes`, not on this tree) are entered through the town world's
 `home_inside` and an open doorway, and only looked at. This house is in no town plan, so that table does not reach it. Shared
-with them: `CottageInterior`, `InteriorView`, the ValleyLife provider. Both have a leaf or none by choice, so the one thing to
-settle at the merge is `CottageInterior`: they add `trades and natures` there, this branch only extends the class.
+with them: `CottageInterior`, `InteriorView`, the ValleyLife provider. At the merge the one thing
+to check is `CottageInterior`: they add trades and natures to it, this branch extends the class (`HomesteadRooms`
+overrides `_hearth`, `_fire`, `_furnish` and `_rescan`).
 
 ## Proof
 
@@ -56,6 +58,7 @@ them).
 | `game/world/cottage_builder.gd` | one line: a plan's `interior.rooms` may name the script that furnishes it |
 | `game/scenes/valley/living_valley.gd` | the rain's shelter box, and no wetting under his roof |
 | `game/scenes/valley/valley_life.gd` | the provider `homestead` |
+| `game/scenes/valley/n/valley_needs.gd`, `valley_weave.gd` | dry and by a fire under his roof; "out of the house" is the plot's front, not the line from its middle to the door |
 | `game/scenes/valley/valley_economy_binding.gd` | the node is built after `ValleyHomestead` |
 | `data/progression/homestead_live.json` | words, `hearth` numbers |
 
@@ -69,7 +72,7 @@ door and furnished.
 The plot is by the road south of Belorgard past Harrow's Stable, about (15, 2.25, 55).
 
 1. By day, the finished house from the road, door shut, then on the step with "Go in" on the HUD, then with the leaf open.
-   The drawn house now stands where its walls are (its mesh was about 3 m beside them before this branch).
+   The steps at the door: same stone, no gap. The drawn house now stands where its walls are (its mesh was about 3 m beside them before this branch).
 2. Inside the hall before anything is bought: the pegged places. Then with everything bought, the fire lit, by night.
 3. The bed in its first and in its second place, the upper floor, and the way up the stairs.
 4. With a spouse and a child in the hall around 20:00. Look for: nobody in a wall or in the furniture, the camera in a corner,

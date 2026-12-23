@@ -18,7 +18,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   HI09 OUT      E at the door leaves him before it, on the ground, and the family is behind the door again
 ##   HI10 DRY      under his roof no rain wets him
 ##   WK06 ERRORS   0 script errors
-## Planted (N_INSIDE_PLANT=...): box (the finished house one solid block again: HI01, HI03 red), nohold (the spouse is
+## Planted (N_INSIDE_PLANT=..., several with commas): box (the finished house one solid block again: HI01, HI03 red), nohold (the spouse is
 ## left to the schedule: HI06 red), nochest (what goes in the chest is not kept in the ledger: HI04 or HI07 red),
 ## twochest (the chest lies outside the save: what was moved after F5 stays moved: HI07 red), unset (the save forgets where
 ## he set his furniture: HI07 red), stay (E at the door inside does nothing: HI09 red).
@@ -32,7 +32,7 @@ var launcher: RealmLauncher = null
 
 
 func _plant(p: String) -> bool:
-	return OS.get_environment("N_INSIDE_PLANT") == p
+	return p in OS.get_environment("N_INSIDE_PLANT").split(",", false)
 
 
 func _bind() -> void:
