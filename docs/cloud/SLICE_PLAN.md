@@ -75,7 +75,8 @@ Each stage has one gate. Work of later stages goes on beside it where it does no
 | **T** | its list on the batch | second theme walked, mod kit, pages by pad |
 | **QA** | the batch, then the playtest | grades section 1 after every stage; thirty days in S5 |
 | **PR (new)** | six presets and ways to start, played and measured | S5's centuries |
-| **AU (new, from S1)** | sound and music by place, people and event | mix, listened to by the lead |
+| **SP (new, 23 Dec)** | the spec ledger, orders out of it, gauges of breadth, depth, events, fun and determinism | reads and acts on `SPEC_REPORT.md` |
+| **AU (started 23 Dec)** | sound and music by place, people and event | mix, listened to by the lead |
 | **GT3, GT4** | test runners | the same |
 
 ## 4. Rules that keep it straight

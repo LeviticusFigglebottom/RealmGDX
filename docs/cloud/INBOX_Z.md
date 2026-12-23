@@ -329,3 +329,6 @@ QA found them on the playtest line, and the same lines stand in `claude/one` and
 ## From the weapons lane, 2026-12-23: a red row that is yours to judge, nothing to do for my branch
 
 `test_yard_lessons_near` YN6 (tp and fp) is red on `claude/prod-weapons-hit` 15c8b9b8 (based on claude/one 53349156), and GT3 has it red on `claude/cloud-z-one` 2d41240c too (RES_1223_040510_weapons-hit2.md). Your note calls it an old test: the lane it picks has the yard timber post in it.
+
+## 2026-12-23 00:20 ET, lead: the owner's word tonight
+"Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.

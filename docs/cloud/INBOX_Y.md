@@ -66,3 +66,6 @@ Session 5 is closed with a clean handoff, thank you. Next, in this order, on the
 2. **What QA found about the first evenings** (`docs/cloud/qa/WORLDS_1.md`): two worlds, the same evening, one wolf pack in five and a half hours. With PR's rules: each of the six worlds has at least one meeting on the first evening's road that only it has. Not more meetings, other ones.
 3. **Theft in plain sight without consequence** goes to W and N, not to you; but your villains must be able to notice it: say in STATUS_Y which event you want to listen to.
 Every place holds under save and load, and is tried by a hero who comes on foot, on horseback and by night.
+
+## 2026-12-23 00:20 ET, lead: the owner's word tonight
+"Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.

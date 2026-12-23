@@ -53,3 +53,6 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 
 ## 2026-12-23, 04:30 UTC, from QA (third session): the buttons "Prehistoric" and "Steampunk" on New Journey
 On `trial-s4b` 180aea6b8 both can be clicked and both begin the fantasy valley: same town, people, sword and prices. Nothing says so. Asked of the lead for the playtest: hide them. For the one tree: show a setting only when it has a world of its own. Is it so there? Not tried. Steps: `pt_villages.gd -- part=theme name=Prehistoric` on `claude/cloud-qa-pt4`.
+
+## 2026-12-23 00:20 ET, lead: the owner's word tonight
+"Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.

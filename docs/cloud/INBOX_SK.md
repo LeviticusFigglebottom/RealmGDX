@@ -41,3 +41,6 @@ Read: magic items 1 to 4 done, `cloud-sk-magic-all` 088f86b0. Well done, above a
 Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, your row in sections 1 and 3. The path to the slice comes first; nothing loses quality for it; what is put off goes into section 5 with its owner. What you have in work goes on unless it says otherwise below.
 
 **You:** Magic onto the batch as you do; then on `claude/one`: the composer reachable, every school whole, casters under law.
+
+## 2026-12-23 00:20 ET, lead: the owner's word tonight
+"Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.

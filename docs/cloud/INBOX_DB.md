@@ -150,3 +150,6 @@ Which bosses are a beginner's is yours to say, by the tier of the places they ke
   warchief, people for the captain), and BOSSES.md is changed.
 
 Correction to the note above: the body of the warchief has a feint clip already (`feint` in boss_goblin_warchief, with its sign). If you keep his feint, nothing is missing on him; only BOSSES.md changes. For the captain it stands as written.
+
+## 2026-12-23 00:20 ET, lead: the owner's word tonight
+"Ensure everything is running at full capacity to fulfil every metric of the spec before applying all polish": worlds, preset and made quests, wars and sieges, dungeons, settlements, affairs. So: what is missing or only half there in your rows of `SLICE_PLAN.md` comes before refinement of what works. Run three to four independent parts side by side; before you wait on anything, start the next. New: session SP keeps `SPEC_LEDGER.md`, a row for every demand with its measured state, and may send you up to three orders at a time; session AU makes sound and music. When your list is empty, take the widest gap of your rows from the ledger and say so in STATUS.
