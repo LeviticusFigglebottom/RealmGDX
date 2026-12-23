@@ -1999,6 +1999,7 @@ func _process(dt: float) -> void:
 	ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
+		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
@@ -4417,7 +4418,32 @@ func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dic
 	return dungeon_fight().land_swing(local_slot, sw, row, contact)
 
 
-## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand).
+## What the bow (sling, crossbow) in his hand looses at `draw`: {speed (m/s), variant}. The shot and the feather that
+## shows where the wind will put it (ValleyWindAim) both ask here.
+func _bow_shot(draw: float, arrow_variant := "arrow") -> Dictionary:
+	var from_hand := GearHolds.model(_equipped_world_weapon)
+	if from_hand == "sling":
+		return {"speed": lerpf(16.0, 35.0, draw), "variant": "sling_stone"}      # (it loosed an arrow)
+	var top := maxf(46.0, float(weapon_loadout.get_active_moveset().get("projectile_speed_mps", 58.0)))
+	var bk := SkillBook.of(session) if session != null else null
+	return {"speed": lerpf(28.0, top, draw) * (bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0),
+		"variant": "bolt" if from_hand == "crossbow" else arrow_variant}
+
+
+## The wind's mark at the crosshair while a shot is drawn or a throw held back (cloud WE).
+var wind_aim := ValleyWindAim.new()
+func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
+	if not drawing or _in_dungeon:
+		return {}
+	if arch == "recurve_bow":
+		return _bow_shot(clampf(maxf(0.45, _bow_draw_t), 0.25, 1.0))
+	if player_actor.fsm != null and player_actor.throwing == player_actor.fsm.swing_id:
+		return {"speed": float(Throwing.force(player_actor.fsm.heavy).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon)}
+	return {}
+
+
+## Looses an arrow that lands under the crosshair in still air (ballistic solve from the bow hand); the wind carries it
+## from there.
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
@@ -4425,27 +4451,21 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	_set_bow_rig_draw(clamped_draw)
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
-	var speed := lerpf(28.0, maxf(46.0, float(mv.get("projectile_speed_mps", 58.0))), clamped_draw)
+	var loosed := _bow_shot(clamped_draw, arrow_variant)
+	var speed := float(loosed["speed"])
+	arrow_variant = String(loosed["variant"])
 	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
 	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
 	# cloud SK: the bow tree. A faster arrow, a short draw that still bites, a sharper head shot; and the felt armour
 	# pierce of the bow in hand (RigActor.skill_mods, bounded by FELT_CAPS) is now carried by the arrow itself.
 	var bk := SkillBook.of(session) if session != null else null
-	var sk_speed := bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0
 	var sk_snap := bk.fx(local_slot, "ranged.snap_add") if bk != null else 0.0
 	var sk_head := bk.fx(local_slot, "ranged.headshot_mult") if bk != null else 1.0
-	speed *= sk_speed
 	if sk_snap > 0.0:
 		dmg = snappedf(float(mv.get("base_damage", 28.0)) * lerpf(minf(1.25, 0.65 + sk_snap), 1.25, clamped_draw), 0.1)
 	if String(player_actor.skill_mods.get("family", "")) == "ranged":
 		ap = clampf(ap + float(player_actor.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
 
-	var from_hand := GearHolds.model(_equipped_world_weapon)
-	if from_hand == "sling":
-		arrow_variant = "sling_stone"           # (it loosed an arrow)
-		speed = lerpf(16.0, 35.0, clamped_draw)
-	elif from_hand == "crossbow":
-		arrow_variant = "bolt"
 	if player_actor.saddle != null and not player_actor.saddle.bears():
 		if hud != null:
 			hud.show_toast("You cannot bring it round to that side.")
@@ -4464,6 +4484,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		player_actor.actor_id
 	)
 	proj.headshot_mult = 1.5 * sk_head
+	proj.wind = ValleyWindAim.push(self, arrow_variant)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -4702,6 +4723,7 @@ func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
 	sp.ladder_changed.connect(func(rung_id: String, _info: Dictionary) -> void:
 		if hud != null and rung_id == "overload":
 			hud.show_toast("The air is thick with fire: new flames gutter out."))
+	ValleyWeatherFire.of(self).bind_caster(sp)          # cloud WE: sparks on the wind, told and drawn
 	_mount_spell_hud(sp)
 
 
@@ -4903,6 +4925,7 @@ func action_throw(hard: bool) -> Dictionary:
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
 	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
 		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
+	proj.wind = ValleyWindAim.push(self, name)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -5032,6 +5055,7 @@ func _tick_live_combat(dt: float) -> void:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
 		drawing = true
+	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0

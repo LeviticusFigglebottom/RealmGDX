@@ -646,12 +646,30 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 	return rec
 
 
+## What becomes of fire put to a wet thatch, by what wetted it (cloud WE).
+const SMOULDER := {
+	&"rain": "Rain runs off the thatch. Your fire smokes, hisses and goes out. The tithe granary stands.",
+	&"soaked": "The thatch is still soaked from the rains. Your fire smokes, sulks and goes out. The tithe granary stands.",
+	&"snow": "Snow slides off the thatch onto your fire and puts it out. The tithe granary stands.",
+}
+
+
 ## Setting the tithe granary alight: Arson against its keeper (Old Wendel, whose harvest fills it) + the Chronicle's
 ## DEED_BURN_BUILDING (prices, a shortage Situation, the granary's condition).
-func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:
+## Cloud WE: a thatch that is wet (WeatherActs.thatch_refuses; the card says so before he tries) only smokes and goes
+## out. That is damage to property if it is seen, never an arson, and the Chronicle hears nothing. `gutted`: the fire
+## has eaten into the building already (matter that burned), so it stands whatever the sky does.
+func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), gutted := false) -> Dictionary:
 	var st: Dictionary = session.get_structure_state(0) if session != null else {}
 	if bool(st.get("granary_burned", false)):
 		return {"ok": false, "error": "the granary is already ash"}
+	var why := WeatherActs.thatch_refuses(session) if not gutted else &""
+	if why != &"":
+		var tried := record(slot, &"Vandalism", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
+			"magnitude": 0.5, "subkind": "smoulder", "place_key": "granary"})
+		tried["smoulder"] = true
+		caption.emit(ThemeData.word("granary.smoulder_" + String(why), String(SMOULDER[why])), "deed")
+		return tried
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
 	var unseen := (rec.get("witnesses", []) as Array).is_empty()

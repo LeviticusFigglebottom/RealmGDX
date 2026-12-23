@@ -113,9 +113,15 @@ static func nose(from: Variant) -> float:
 
 # ------------------------------------------------------------------ arrows and fire
 
-## The sideways acceleration (m/s2) the wind gives an arrow in flight.
+## The sideways acceleration (m/s2) the wind gives an arrow in flight: none up to `arrow_calm_ms`, then a share of what
+## blows above that.
 static func arrow_push(from: Variant) -> Vector3:
-	return wind_ms(from) * float(rules().get("arrow_push", 0.0)) * strength(from)
+	var w := wind_ms(from)
+	var v := w.length()
+	var over := v - float(rules().get("arrow_calm_ms", 0.0))
+	if over <= 0.0 or v <= 0.0:
+		return Vector3.ZERO
+	return w / v * over * float(rules().get("arrow_push", 0.0)) * strength(from)
 
 
 ## The share of an open flame's heat the falling wet takes now, 0..1 (nothing under a roof: the caller knows).
@@ -133,6 +139,27 @@ static func ember_reach(from: Variant) -> Vector3:
 		return Vector3.ZERO
 	var share := clampf((v - lo) / maxf(0.1, float(c.get("full_ms", 14.0)) - lo), 0.0, 1.0)
 	return w / v * share * float(c.get("reach_m", 14.0)) * minf(1.0, strength(from)) * (1.0 - damp01(from))
+
+
+## How wet the thatch of a roof is, 0..1: soaked while rain falls, wet yet after days of it, buried under deep snow.
+static func thatch_wet01(from: Variant) -> float:
+	var ws := sim_of(from)
+	var k := minf(1.0, strength(from))
+	if ws == null or k <= 0.0:
+		return 0.0
+	var t: Dictionary = rules().get("thatch", {})
+	var lo := float(t.get("soak_from", 0.4))
+	var soak := clampf((float(ws.ground_soak_bps) / 10000.0 - lo) / maxf(0.01, float(t.get("soak_full", 0.8)) - lo), 0.0, 1.0)
+	return maxf(maxf(1.0 if rain01(ws) > 0.0 else 0.0, soak), snow01(ws)) * k
+
+
+## Why a thatch would only smoke and go out if fire were put to it now: "rain", "soaked", "snow", or "" (it would burn).
+static func thatch_refuses(from: Variant) -> StringName:
+	if thatch_wet01(from) < float((rules().get("thatch", {}) as Dictionary).get("refuses", 0.5)):
+		return &""
+	if rain01(from) > 0.0:
+		return &"rain"
+	return &"snow" if snow01(from) >= 0.5 else &"soaked"
 
 
 ## The chance in an hour that lightning strikes something dry near by.

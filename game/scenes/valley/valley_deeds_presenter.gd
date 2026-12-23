@@ -241,13 +241,28 @@ func open_granary() -> Dictionary:
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
-			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
+			"hint": burn_hint()},
 	]
 	_card_kind = "granary"
 	_ensure_card()
 	return _card.present({"title": ThemeData.word("granary.title", "The Tithe Granary"), "subtitle": s.settlement_name(),
 		"body": body, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+
+
+## What he can see of a fire before he sets it (cloud WE): a wet thatch will not take, and in a wind the sparks fly on.
+func burn_hint() -> String:
+	match WeatherActs.thatch_refuses(_session()):
+		&"rain":
+			return ThemeData.word("granary.wet_rain", "The thatch runs with rain. Fire put to it now would smoke and go out, and whoever sees you will remember it all the same. Wait for a dry day.")
+		&"soaked":
+			return ThemeData.word("granary.wet_soaked", "The thatch is still soaked from the rains. Fire put to it now would smoke and go out. Give it a dry day or two.")
+		&"snow":
+			return ThemeData.word("granary.wet_snow", "The thatch lies under snow. Fire put to it now would smoke and go out.")
+	var line := ThemeData.word("granary.burn_hint", "Fire is a deed. Whoever sees it will remember it, and so will the price of bread.")
+	if ValleyWeatherFire.of(valley).lee_roofs("granary") > 0:
+		line += " " + ThemeData.word("granary.wind", "The wind blows toward the next roof, and sparks go with it.")
+	return line
 
 
 func open_board() -> Dictionary:
@@ -405,7 +420,10 @@ func _on_choice(id: String) -> void:
 		"granary":
 			if id == "burn":
 				close_card()
-				_done(dl.burn_granary(player_slot, pos, observers(), _los))
+				var lit: Dictionary = dl.burn_granary(player_slot, pos, observers(), _los)
+				_done(lit)
+				if bool(lit.get("ok", false)) and not bool(lit.get("smoulder", false)):
+					ValleyWeatherFire.of(valley).building_burnt("granary")
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
@@ -685,7 +703,7 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 	var near_granary := Vector2(at.x, at.z).distance_to(Vector2(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z)) <= GRANARY_REACH_M
 	var rec: Dictionary
 	if kind_name == "Arson" and near_granary:
-		rec = dl.burn_granary(player_slot, at, observers(), _los)
+		rec = dl.burn_granary(player_slot, at, observers(), _los, String(d.get("from_kind", "")) == "BuildingDamaged")
 	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:
 		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(), "los": _los,
 			"magnitude": clampf(float(d.get("magnitude", 1.0)), 0.1, 2.0), "subkind": String(d.get("subkind", "")),
