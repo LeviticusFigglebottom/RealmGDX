@@ -1,4 +1,4 @@
-# Result 1223_194009_worldgen (part, 4 to come, 19:47 UTC, by GT3)
+# Result 1223_194009_worldgen (part, 3 to come, 19:48 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 3229fadb9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_planner on 3229fadb: 15 of 20, four rows red by measure and one by time:**
@@ -13,11 +13,12 @@ The suite was green when it last stood in an answer, on older commits. To see wh
 
 3229fadb is 200a955b and one viewing tool more; what is green on 200a955b (1223_181215, 1223_181347: home_land, z_belorgard_fit, kept_ground, every_script_loads, biome_looks, region_plan) holds for it. test_region_pages runs.
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_settlement_planner | **red** | 119 | 2.2 | 3 |
+| test_settlement_planner.on_48a763c1 | PASS | 79 | 2.1 | 3 |
 
 test_settlement_planner:
 ```
