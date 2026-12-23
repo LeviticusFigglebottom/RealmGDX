@@ -7,6 +7,7 @@ extends SceneTree
 ##   TW05 every pool of world.json has a line that can be said in every one of the six worlds
 ##   TW07 three hundred draws of the notice board: the jobs that hang there differ between any two worlds, and lean as told
 ##   TW08 planted fault: without the lean the Dark Age's board has no more threats than an even one
+##   TW09 strangers are told of the ruler or the danger unasked; hopes differ by world; small talk sees the true sky
 ##   TW06 planted fault: with the cast's constants, as before, all six read the same
 ##
 ##   godot --headless --path game --script res://people/tests/test_town_world.gd   (exit = failures)
@@ -118,6 +119,24 @@ func _go() -> void:
 	u.check(int(osi["world"]["wild"]) == 4 and (osi["policies"] as Array).has("magic_ban") and str(_answers(own)) != str(said["old_empire"]),
 		"TW04 the player's own rules are spoken of", osi["world"])
 	u.check(dead.is_empty(), "TW05 no pool is empty in any world", dead)
+	var hope := {}
+	for p: String in PRESETS:
+		hope[p] = [3, 4, 5].map(func(i: int) -> String: return TownWorld.hope(info[p], i))
+	var sky := _boot("dark_age")
+	var talk: Object = sky.deeds.dialogue
+	sky.weather_sim.set_weather_override("snow")
+	var seen := String(talk.overrides_for(0).get("weather", ""))
+	sky.weather_sim.set_weather_override("overcast")
+	var pid := int(sky.game_session.slots.person_of(0))
+	var told := 0
+	var opened := []
+	for id: int in _speakers(sky, 14):
+		var ls: Array = (talk.choose(pid, id, "open") as Dictionary).get("lines", [])
+		opened.append(ls.map(func(l: Dictionary) -> String: return String(l.get("text", ""))))
+		told += 1 if ls.any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "town") else 0
+	print("strangers told: %d of %d %s" % [told, opened.size(), str(opened.slice(0, 6))])
+	u.check(seen == "snow" and String(talk.overrides_for(0).get("weather", "")) == "cloudy" and told >= 4 and hope["dark_age"] != hope["old_empire"]
+		and hope["frontier_colonies"] != hope["free_cities"], "TW09 told unasked, hopes by world, the true sky", [seen, told, hope])
 	var hung := {}
 	for p: String in PRESETS:
 		hung[p] = _board(_boot(p), true)

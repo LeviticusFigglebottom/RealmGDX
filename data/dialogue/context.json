@@ -255,6 +255,7 @@
     "world": {
       "doc": "What kind of world the town stands in (game/people/town_world.gd), from the live realms and the journey's rules.",
       "rule": "none | colony | free_city | council | theocracy | chiefdom | vast | feuding | crown",
+      "hold": "firm | shaky, whether people trust the realm to last",
       "realms": "how many realms stand",
       "realms_said": "the same, as a person says it",
       "share": "0..1, the part of the held towns this town's realm holds",

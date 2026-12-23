@@ -8,6 +8,7 @@ extends RefCounted
 ##
 ##   rule     none | colony | free_city | council | theocracy | chiefdom | vast (one realm holds half the towns or more)
 ##            | feuding (FEUDING or more, none large) | crown
+##   hold     firm | shaky (SHAKY), "" without a realm
 ##   realms   how many realms stand      share   the part of the held towns this town's realm holds (0..1)
 ##   wars     how many wars the town's realm is in
 ##   wild     0..4, monsters.pressure    undead, bandits, cults, guilds   0..3 (off, few, normal, many)
@@ -22,6 +23,8 @@ const FEUDING := 5
 const FEUD_SHARE := 0.35
 const VAST_SHARE := 0.5
 const LEVELS := {"off": 0, "none": 0, "few": 1, "rare": 1, "low": 1, "normal": 2, "medium": 2, "many": 3, "plentiful": 3, "high": 3, "very_high": 4}
+## Below this legitimacy or cohesion people doubt that their realm will hold.
+const SHAKY := 0.45
 const NUMBERS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "a dozen or more"]
 const KINDS := ["free_city", "council", "theocracy", "chiefdom", "colony"]
 ## A tax this far over a fair ruler's (2 in 100) is one people complain of.
@@ -77,7 +80,8 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> 
 		rule = "vast"
 	elif realms >= FEUDING and share < FEUD_SHARE:
 		rule = "feuding"
-	return {"rule": rule, "realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
+	return {"rule": rule, "hold": "" if realm.is_empty() else ("shaky" if minf(float(realm.get("legitimacy", 1.0)), float(realm.get("cohesion", 1.0))) < SHAKY else "firm"),
+		"realms": realms, "realms_said": NUMBERS[realms] if realms < NUMBERS.size() else "a score of", "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
 		"wild": _level(ov, "monsters.pressure", 1), "undead": _level(ov, "monsters.undead", 2),
 		"bandits": _level(ov, "factions.bandits", 2), "cults": _level(ov, "factions.cults", 1), "guilds": _level(ov, "factions.guilds", 2),
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
@@ -145,6 +149,23 @@ static func board_lean(w: Dictionary) -> Dictionary:
 			add.call("debt", 1.4)
 			add.call("plot_forming", 1.5)
 	return out
+
+
+## What a person here hopes for ("One day I'll have ..."), by the world they live in.
+static func hope(w: Dictionary, id: int) -> String:
+	var pool: Array = ["a workshop of my own", "a bit of land with my name on it"]
+	match String(w.get("rule", "")):
+		"none", "colony":
+			pool = ["a field past the last fence", "a stone house on my own claim", "a well that nobody else drinks from"]
+		"vast":
+			pool = ["a post in the capital", "the bailiff's chair", "a seal of my own"]
+		"feuding":
+			pool = ["the lord's favour", "a quiet farm no army marches through", "a captain's pay"]
+	if int(w.get("wild", 1)) >= 4:
+		pool = ["a house with stone walls and one good door", "a winter with nobody missing at the end of it", "a dog that never sleeps"]
+	elif int(w.get("guilds", 2)) >= 3:
+		pool = pool + ["the guild seat", "a stall under the guild's own roof"]
+	return String(pool[posmod(id, pool.size())])
 
 
 ## The laws people speak of, each only while the world keeps it.

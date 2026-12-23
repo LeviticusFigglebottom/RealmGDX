@@ -42,6 +42,10 @@ var coin_word := "crowns"
 ## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
 ## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
 var price_board_fn: Callable = Callable()
+## The weather people see over their heads: Callable() -> String (a WeatherClimateSim state). Unset: `overrides`, else clear.
+var weather_fn: Callable = Callable()
+## The simulator's states in the words small talk asks for.
+const SKY := {"overcast": "cloudy", "thunderstorm": "storm", "blizzard": "snow", "heatwave": "heat"}
 ## Cloud SK: the skill book whose charm perks act on talk (set by the walked valley's presence hooks; null at the
 ## inn and in headless tests: every number then stays the default). Read per speaker's slot (`store.slot_of`).
 var skill_book: SkillBook = null
@@ -115,9 +119,14 @@ func _seed(npc: int, topic: String, ev: int = 0, k: int = 0) -> int:
 ## The Bubble overrides plus this player's own per-player knobs (MULTIPLAYER_READY rule 10).
 func overrides_for(player_id: int) -> Dictionary:
 	var pk: Dictionary = player_knobs.get(player_id, {})
-	if pk.is_empty():
+	var sky := String(weather_fn.call()) if weather_fn.is_valid() else ""
+	if pk.is_empty() and sky == "":
 		return overrides
 	var o := overrides.duplicate()
+	if sky != "":
+		o["weather"] = String(SKY.get(sky, sky))
+	if pk.is_empty():
+		return o
 	var k: Dictionary = (o.get("knobs", {}) as Dictionary).duplicate()
 	k.merge(pk, true)
 	o["knobs"] = k
@@ -185,6 +194,8 @@ func _open(player_id: int, npc: int) -> Dictionary:
 				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
 				if int(dd.get("event", 0)) != 0:
 					mem.mark_told(npc, int(dd.event))
+	elif first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() and (_seed(npc, "world_hello") & 1) == 0:
+		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")   # cloud PR
 	# At most one deed hook (DIALOGUE §6 mention rules).
 	if not hostile:
 		var hook := _deed_hook(player_id, npc, c)
@@ -459,6 +470,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_self(player_id, npc, c, lines)
 				"smalltalk":
 					_line(lines, npc, _say(c, "smalltalk.weather", _seed(npc, "smalltalk"), player_id), "topic")
+					if not (c.get("world", {}) as Dictionary).is_empty():
+						_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "smalltalk_world") & 1) == 0 else "world.ways", _seed(npc, "smalltalk_world"), player_id, {"quirk_tics": false}), "topic")
 				"your_deeds":
 					_topic_deeds(player_id, npc, c, lines)
 				"prices":
@@ -668,12 +681,17 @@ func _topic_ruler(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 	var sym := "world.rule.%s" % String(w.get("rule", "crown"))
 	_line(lines, npc, _say(c, sym if grammar.has_symbol(sym) else "world.rule.crown", _seed(npc, "ruler"), player_id, {"quirk_tics": false}), "topic")
 	var second := ""
-	if int(w.get("wars", 0)) > 0:
+	if String(w.get("rule", "")) == "vast" and String(w.get("hold", "")) == "shaky":
+		second = "world.hold.shaky"
+	elif int(w.get("wars", 0)) > 0:
 		second = "politics.war"
 	elif not (c.place.policies as Array).is_empty():
 		second = "politics.policy"
 	elif String(w.get("rule", "")) != "none":
-		second = "politics.ruler_praise" if float(c.settlement.unrest) < 0.3 and (_seed(npc, "ruler_view") & 1) == 0 else "politics.ruler_complain"
+		if String(w.get("hold", "")) != "" and (_seed(npc, "ruler_hold") % 3) == 0:
+			second = "world.hold.%s" % String(w["hold"])
+		else:
+			second = "politics.ruler_praise" if float(c.settlement.unrest) < 0.3 and (_seed(npc, "ruler_view") & 1) == 0 else "politics.ruler_complain"
 	if second != "":
 		_line(lines, npc, _say(c, second, _seed(npc, "ruler_second"), player_id, {"quirk_tics": false}), "topic")
 	_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "ruler_third") & 1) == 0 else "world.ways", _seed(npc, "ruler_world"), player_id, {"quirk_tics": false}), "topic")
