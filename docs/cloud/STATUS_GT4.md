@@ -128,3 +128,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 03:02 UTC: 025743 runs, three at a time; behind it the last six of 020701, then lead-one's second half (192 rows, answers in RES_1223_024748_lead-one_b.md).
 - 2026-12-23 03:07 UTC: GT4 takes 030604_weapons-ways at once (beside the breath3 runs).
 - 2026-12-23 03:11 UTC: GT4 takes 031024_weapons-hit (after 030604 and the breath3 runs).
+- 2026-12-23 03:14 UTC: **030604: test_barrow_ways_round 3 of 3 green on 143437a9.** GT4 takes 031154_weapons-wayfarer2 (in place of the rest of 020701, which is stopped).
