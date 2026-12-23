@@ -151,7 +151,7 @@ func _run() -> void:
 	await _click("go_on")
 	await _close_cards()
 	print("[V10] F5/F9 after: %s; battles %s" % [await _save_load(), str(_st().get("battles"))])
-	await _wait(func() -> bool: return false, 20)
+	await night_after()
 	look("a day later")
 	at = ValleyDeeds.NOTICE_BOARD_POS
 	await p.run_to(at, 1.4)
@@ -166,3 +166,41 @@ func _run() -> void:
 	look("the journal a day later")
 	print("[V10] told in all: %s" % str(_sv().log_lines.map(func(l: Dictionary) -> String: return String(l.text))).left(3000))
 	quit(0)
+
+
+## The night after the battle, step by step: he goes back to the Flagon by keys and takes a bed; what the HUD and the cards say, and
+## where he stands. (U's _wait went round and round here in the first run: no time passed.)
+func night_after() -> void:
+	print("[V10] %s after the battle he stands at %s; panel '%s'; battle %s; march %s" % [p.clock(), str(v.player_actor.global_position.round()), p.modal_state(), ValleyBattle.of(v).is_active(), str(_st().get("march"))])
+	for t in 6:
+		var e := FlagonDoor.of(v).entry()
+		var door: Vector3 = e["door"]
+		var od: Vector3 = e["out_dir"]
+		await p.run_to(door + od * 2.0)
+		QP.LJ.face(v, door + od * 6.0)
+		await _frames(4)
+		var hud := p.hud_prompt()
+		await p.press(&"interact")
+		await _frames(8)
+		var rq := ValleyRest.of(v)
+		var ids: Array = Array(rq.choice_ids()) if rq.card_open() else []
+		print("[V10] %s E at the Flagon (%d), at %s: HUD '%s' | card %s %s | modal '%s' | toast %s" % [p.clock(), t, str(v.player_actor.global_position.round()), hud, str(rq.card_open()), str(ids), p.modal_state(), str(p.new_toasts())])
+		if ids.has("sleep"):
+			rq._card.choice_selected.emit("sleep")
+			await _frames(30)
+			print("[V10] %s slept: %s | toast %s" % [p.clock(), str(rq.last_result), str(p.new_toasts())])
+			if hours() > 20.0 or p.hour() < 12.0:
+				return
+		elif ids.has("wait_dusk") or ids.has("wait_hour"):
+			rq._card.choice_selected.emit("wait_dusk" if ids.has("wait_dusk") else "wait_hour")
+			await _frames(20)
+		await _close_cards()
+		await p.press(&"rest_wait")
+		await _frames(8)
+		print("[V10] %s the wait key: card %s %s | line '%s' | refusal '%s'" % [p.clock(), str(rq.card_open()), str(rq.choice_ids()) if rq.card_open() else "", rq.last_line, rq.wait_refusal()])
+		if rq.card_open() and rq.choice_ids().has("wait_dawn"):
+			rq._card.choice_selected.emit("wait_dawn")
+			await _frames(30)
+			print("[V10] %s waited till first light: %s" % [p.clock(), str(rq.last_result)])
+			return
+		await _close_cards()
