@@ -22,22 +22,6 @@ func _up() -> int:
 	return _t().drops.filter(func(d: Dictionary) -> bool: return bool(_best().find(String(d.occupant)).get("lurk", false))).size()
 
 
-## He does not walk into silk: the way he takes goes round every web that still hangs.
-func _walk(to: Vector3, stop := 0.6, until := Callable()) -> bool:
-	var ways := _best().paths
-	var kept: Array[String] = []
-	for w: Dictionary in _t().webs:
-		if not bool(w.spent):
-			var side := Vector3i(absi((w.into as Vector3i).z), 0, absi((w.into as Vector3i).x)) * int(w.half)
-			var along := (w.into as Vector3i).abs() * 6
-			ways.shut_door("walk:" + String(w.id), (w.at as Vector3i) - side - along, (w.at as Vector3i) + side + along + Vector3i(0, 40, 0))
-			kept.append("walk:" + String(w.id))
-	var there: bool = await super(to, stop, until)
-	for id: String in kept:
-		ways.open_door(id)
-	return there
-
-
 ## He stands and looks about him, a turn of the camera.
 func _look_round(until: Callable) -> void:
 	for k in 8:

@@ -67,7 +67,59 @@ func _toasted(has: String, since := 0) -> bool:
 
 
 ## By W to the world place `to`, along the way the dwellers themselves know (DungeonPaths). `until` ends it early.
+## He has been told of the webs (DbBarrowTraps). He takes a way round those that still hang, unless it leads through the hall
+## of one who still sits there; then he cuts the web by its words, and the threads behind it.
 func _walk(to: Vector3, stop := 0.6, until := Callable()) -> bool:
+	var ways := _best().paths
+	var here := lv.world.barrow
+	var kept: Array[String] = []
+	for w: Dictionary in (here.traps.webs if here.traps != null else []):
+		if not bool(w.spent):
+			var side := Vector3i(absi((w.into as Vector3i).z), 0, absi((w.into as Vector3i).x)) * int(w.half)
+			var along := (w.into as Vector3i).abs() * 6
+			ways.shut_door("walk:" + String(w.id), (w.at as Vector3i) - side - along, (w.at as Vector3i) + side + along + Vector3i(0, 40, 0))
+			kept.append("walk:" + String(w.id))
+	var round := ways.way(_best().world_to_cell(_me()), _best().world_to_cell(to))
+	var good := not round.is_empty() and _best().cell_to_world(round[-1]).distance_to(to) < 2.0
+	var bl := here.boss_live()
+	if good and bl != null and bool(bl.boss_rec().get("db_seated", false)) and here.room_at(0, to) != String(here.found.hall):
+		good = not Array(round).any(func(c: Vector3) -> bool: return here.room_at(0, _best().cell_to_world(c)) == String(here.found.hall))
+	var there := await _walk_there(to, stop, until) if good else false
+	for id: String in kept:
+		ways.open_door(id)
+	if good:
+		return there
+	await _cut_through(to)
+	return await _walk_there(to, stop, until)
+
+
+## E at the first web on the way to `to`, and at the end of every thread behind it.
+func _cut_through(to: Vector3) -> void:
+	var t := lv.world.barrow.traps
+	if t == null:
+		return
+	for c: Vector3 in _best().paths.way(_best().world_to_cell(_me()), _best().world_to_cell(to)):
+		for w: Dictionary in t.webs:
+			if bool(w.spent) or not t._in_web(w, _best().cell_to_world(c), 0.4):
+				continue
+			var from := signf(t._by_web(w, _me()).x)               # the side of it he comes from
+			var at: Vector3 = lv.world.barrow._stand_world(0, w.at)
+			await _walk_there(at + Vector3(w.into as Vector3i) * from * 1.1, 0.35, Callable())
+			p.look_at(at + Vector3(0.0, 1.2, 0.0))
+			await p.frames(12)
+			if p.hud_prompt().contains("Cut the web"):
+				await p.key("E")
+				await p.frames(12)
+			for d: Dictionary in t.drops:
+				await _walk_there(lv.world.barrow._stand_world(0, d.foot), 0.5, Callable())
+				await p.frames(12)
+				if p.hud_prompt().contains("Cut the thread"):
+					await p.key("E")
+					await p.frames(12)
+			return
+
+
+func _walk_there(to: Vector3, stop: float, until: Callable) -> bool:
 	for _try in 6:
 		var way := _best().paths.way(_best().world_to_cell(_me()), _best().world_to_cell(to))
 		var pts: Array[Vector3] = []
