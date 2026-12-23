@@ -282,7 +282,7 @@
   "content.lock_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
   "monsters.named_rate": "Read only by a system no player meets (docs/cloud/ct/LEDGER.md).",
   "economy.goods_set": "The Chronicle, the stalls and the crafts know eight goods; 'extended' names six more that nobody makes or sells. Comes back with a ninth good (SPEC_LEDGER G058).",
-  "settlement.walls_threshold": "No town of the valley decides on a wall by itself: the check that reads it (M8EconomySiege.evaluate_fortification_charter) has no caller. Walls are raised by a ruler's order (politics.directive_wall_*).",
+  "settlement.walls_threshold": "No town of the valley decides on a wall by itself: the check that reads it (M8EconomySiege.evaluate_fortification_charter) has no caller. Walls are raised by a ruler's order (his decree to build a wall).",
   "people.talent_spread": "Read only by the council's own notables model, whose gifts no page a player opens shows.",
   "people.faith_diversity": "Read only by the council's own notables model; the people a player meets take their faith from their culture.",
   "people.quirk_count": "Read only by the council's own notables model; the people a player talks with have their quirks from the person store.",
