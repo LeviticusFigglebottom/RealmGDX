@@ -1677,6 +1677,7 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 	var has := paths.room(from, w) if w > DungeonPaths.TIGHT else w
 	var way_out := paths.out_of(from, w) if has < w else Vector3.INF
 	var delta := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var shut := paths != null and not paths.shut.is_empty()
 	if delta.length() < 0.01:
 		var s0 := _stand_at(from)
 		return Vector3(from.x, float(s0.y), from.z) if s0.x >= 0 else from
@@ -1690,7 +1691,14 @@ func _move_clamped(_rec: Dictionary, from: Vector3, to: Vector3) -> Vector3:
 			if w > DungeonPaths.TIGHT and not paths.room_at(next, w) and (has >= w or (paths.room(next, w) < has
 					and not (way_out.is_finite() and next.distance_squared_to(way_out) < from.distance_squared_to(way_out)))):
 				continue
+			if shut and paths.shut_between(from, next):
+				continue                     # (a long step or a leap does not carry it over a thin leaf)
 			return next
+	if shut:
+		var off := paths.off_leaf(from)          # the leaf holds it: out, to its own side
+		if off.is_finite():
+			var o := from.move_toward(off, maxf(delta.length(), 1.0))
+			return Vector3(o.x, off.y, o.z)
 	return from
 
 
@@ -2284,6 +2292,8 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 	if bool(rec.lurk):
 		if q.is_empty():
 			return true
+		if wall_between(Vector3(rec.cell), world_to_cell((q.actor as RigActor).global_position)):
+			return true                         # he is behind a door or a wall: it stays up
 		var drop := _attack(ai.species_data, "drop")
 		var d := float(q.dist)
 		if _another_down(rec):
@@ -2335,6 +2345,8 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 	rec.special_slot = -1
 	var row := _row_for(rows, slot)
 	var actor := row.get("actor") as RigActor if not row.is_empty() else null
+	if actor != null and is_instance_valid(actor) and wall_between(Vector3(rec.cell), world_to_cell(actor.global_position)):
+		return                               # a door fell shut between them while it gathered itself
 	if kind == "drop":
 		rec.lurk = false
 	if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
@@ -2466,6 +2478,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	if rec.is_empty() or not bool(rec.alive):
 		rec = {}
 		var best_d := 0.45
+		var from_c := world_to_cell(hit_pos - dir * 0.25)      # (a hand's breadth back, on the side it came from)
 		for r: Dictionary in occupants:
 			if not bool(r.alive):
 				continue
@@ -2474,7 +2487,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 			if hit_pos.y < tp.y - 0.2 or hit_pos.y > tp.y + h + 0.2:
 				continue
 			var dd := Vector2(hit_pos.x - tp.x, hit_pos.z - tp.z).length() - float(r.radius)
-			if dd < best_d:
+			# (not one who stands behind the door or the wall it stuck in)
+			if dd < best_d and not wall_between(Vector3(from_c.x, float(r.cell.y), from_c.z), Vector3(r.cell)):
 				best_d = dd
 				rec = r
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
@@ -2491,7 +2505,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 			res["matter"] = m
 		if String(ELEMENT_DTYPE.get(element, "")) == "heat":
 			for b: Dictionary in occupants:
-				if not bool(b.alive) and float(b.rise_at) >= 0.0 and cell_to_world(b.cell).distance_to(hit_pos) <= BONES_REACH_M + 0.6:
+				if not bool(b.alive) and float(b.rise_at) >= 0.0 and cell_to_world(b.cell).distance_to(hit_pos) <= BONES_REACH_M + 0.6 \
+						and not wall_between(Vector3(world_to_cell(hit_pos - dir * 0.25).x, b.cell.y, world_to_cell(hit_pos - dir * 0.25).z), Vector3(b.cell)):
 					res["bones"] = _break_bones(b, "burned", slot)
 	return res
 
