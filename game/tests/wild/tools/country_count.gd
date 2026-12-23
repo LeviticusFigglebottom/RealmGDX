@@ -483,7 +483,7 @@ func follow(path: PackedVector2Array, label: String) -> bool:
 			_hold()
 	_release()
 	await p.frames(2)
-	var r := {"leg": label, "ok": ok, "played_s": snappedf(played_s() - t0, 0.1), "metres": roundi(_metres - m0),
+	var r := {"leg": label, "ok": ok, "t0": snappedf(t0, 0.1), "played_s": snappedf(played_s() - t0, 0.1), "metres": roundi(_metres - m0),
 		"route_m": roundi(_len(path)), "stuck": how["step"] + how["nudge"] - steps0, "mode": mode,
 		"end_off_m": snappedf(_xz().distance_to(path[n - 1]), 0.1)}
 	legs.append(r)

@@ -333,6 +333,7 @@ gate "signal_fit tests"                                           pytest_suite t
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
+gate "road_gauge tests"                                           pytest_suite tools/roadside/tests
 gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests
 gate "copy_write_lint check (no write lost in a cast)"            $PY -I -B tools/copy_write_lint/copy_write_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
