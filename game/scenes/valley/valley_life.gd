@@ -35,7 +35,6 @@ static func of(lv: Node) -> ValleyLife:
 
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
-	add_provider("board_ends", ValleyBoardEnds.new())  # cloud MQ: the people and places that end a notice's matter (docs/cloud/mq/ENDS.md)
 	add_provider("carters", ValleyCarters.new())  # cloud MQ: grain for another town on a real cart (game/world/carters)
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
 	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
@@ -45,6 +44,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("named", ValleyNamed.new())  # cloud MQ: the day after, somebody names what he did (game/world/matters)
 	add_provider("onward", ValleyOnward.new())  # cloud Y: short threads for days two to four (game/world/onward)
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
+	add_provider("pleas", ValleyPleas.new())  # cloud MQ: the people a notice is about, and the deed done with them (game/world/pleas)
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)
 	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)

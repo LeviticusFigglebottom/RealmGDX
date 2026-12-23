@@ -411,7 +411,7 @@ func _by_the_streets(to: Vector3, stop: float) -> float:
 		for c: Vector2 in way:
 			var at := Vector3(c.x, 0.0, c.y)
 			var last := _flat(at, to) < 1.2
-			var near := stop if last else 0.6
+			var near := stop if last else (0.25 if _fine else 0.6)
 			if await _walk_until_stuck(to if last else at, near) > near + 0.1:
 				var q := pos()
 				var ahead := Vector2(at.x - q.x, at.z - q.z).normalized()
@@ -453,12 +453,56 @@ func _way_round(to: Vector3) -> Array[Vector2]:
 			if _snags.has(c) or not space.intersect_shape(body, 1).is_empty():
 				grid.set_point_solid(c, true)
 	var ids := grid.get_id_path(a, b, true)
+	_fine = false
+	if ids.is_empty() or ids[-1] != b:
+		var fine := _way_out(to)
+		_fine = not fine.is_empty()
+		if _fine:
+			return fine
+	return _corners(ids, 1.0)
+
+
+static func _corners(ids: Array[Vector2i], cell: float) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for k in range(1, ids.size()):
 		if k + 1 < ids.size() and ids[k + 1] - ids[k] == ids[k] - ids[k - 1]:
 			continue                                      # straight on: only the corners
-		out.append(Vector2(ids[k]))
+		out.append(Vector2(ids[k]) * cell)
 	return out
+
+
+## Indoors and in a yard a door is a metre wide and stands between two whole metres: nearer than FINE_M he looks half a metre at a
+## time, with his own shoulders for a measure, for the way that brings him nearest to `to`. [] when he is as near as he gets.
+const FINE_M := 24.0
+var _fine := false                                     # the way he is on was found so: he keeps to its corners
+
+
+func _way_out(to: Vector3) -> Array[Vector2]:
+	var me := pos()
+	var a := Vector2i(roundi(me.x * 2.0), roundi(me.z * 2.0))
+	var r := int(FINE_M * 2.0)
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(a - Vector2i(r, r), Vector2i(r * 2 + 1, r * 2 + 1))
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var space := v.get_world_3d().direct_space_state
+	var body := PhysicsShapeQueryParameters3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.36
+	shape.height = 0.9
+	body.shape = shape
+	body.exclude = [v.player_actor.get_rid()]
+	for x in range(a.x - r, a.x + r + 1):
+		for z in range(a.y - r, a.y + r + 1):
+			if Vector2i(x, z) == a:
+				continue
+			body.transform = Transform3D(Basis.IDENTITY, Vector3(x * 0.5, float(v.world.landscape.ground_y_at(x * 0.5, z * 0.5)) + 1.25, z * 0.5))
+			if not space.intersect_shape(body, 1).is_empty():
+				grid.set_point_solid(Vector2i(x, z), true)
+	var off := Vector2(to.x - me.x, to.z - me.z)
+	var goal := Vector2(me.x, me.z) + off.limit_length(FINE_M - 1.0)
+	var ids := grid.get_id_path(a, Vector2i(roundi(goal.x * 2.0), roundi(goal.y * 2.0)), true)
+	return _corners(ids, 0.5) if ids.size() > 3 else ([] as Array[Vector2])
 
 
 ## walk_keys, but a wall is noticed after three quarters of a second.
@@ -984,6 +1028,18 @@ func greet() -> Array:
 				_lived(who, "(%s)" % l["kind"], String(l["text"]))
 	await close_all()
 	return out
+
+
+## Passes the nights until the map says so, and hears it. "" when nobody came in sixteen nights.
+func hear_after(title: String) -> String:
+	want_span = ""
+	for _n in 16:
+		var said := await _hear_after_now(title)
+		if said != "":
+			return said
+		await sleep_flagon("(a week after the ending)")
+	lost_here("after", "nobody had a word about it")
+	return ""
 
 
 ## If the map says "X has a word for you (title)": goes there, hears it. The words on the card, or "".

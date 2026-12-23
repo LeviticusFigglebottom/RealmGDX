@@ -644,6 +644,9 @@ func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -
 			popts["amount"] = int(opts["amount"])
 		if opts.has("pct"):
 			popts["pct"] = int(opts["pct"])
+		for k: String in ["sit_id", "caravan_id", "target_id"]:   # the situation, the cart or the creature a deed is about
+			if opts.has(k):
+				popts[k] = int(opts[k])
 		# ws4's QuestDirector.skip_settled_closed: quests closed on earlier syncs are not rebuilt on the deed's two syncs
 		# (they cost 250-350 ms each otherwise). Transitions from active are still seen, so proclamations hold.
 		var qd: Object = session.quest_director

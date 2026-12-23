@@ -32,12 +32,9 @@ var _density_joined: Dictionary = {}       # slot -> true
 var _open_seen: Dictionary = {}            # Chronicle quest ids open at the last on_sync
 ## Errands a data pack posts on the board, and the town's own work when the world posts little (ValleyErrands).
 var errands: ValleyErrands = null
-## The town's own work as it was drawn, {day, rows} (ValleyErrands.refresh), and the taken matters' places and steps, "slot:quest
-## id" -> {at, done, mode} (BoardEnds). They are saved with the board.
+## The town's own work as it was drawn, {day, rows} (ValleyErrands.refresh). Saved with the board.
 var town_work: Dictionary = {}
-var ends_state: Dictionary = {}
 var asked_state: Dictionary = {}           # "slot:errand id" -> what became of a resident's errand (ValleyErrands.asked_state)
-var _ends: BoardEnds = null
 
 
 func _init(p_session: Object = null) -> void:
@@ -51,7 +48,14 @@ func ensure_density() -> Object:
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
 	density.real_wishes_only = true         # spec G047: a thwarted wish here is a named townsman's (ValleyMatters), never drawn
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
-	density.sync_valley_from_chronicle(session.chronicle, 5, int(session.active_settlement_id))
+	# The town he lives in is always one of the director's, and it thinks up only what somebody there can be met about (cloud MQ).
+	var home := AwayTown.home_of(session)
+	density.sync_valley_from_chronicle(session.chronicle, 5, home)
+	if not PleaBook.planted_nobody:
+		density.kinds_allowed = PleaBook.thought_up()
+		density.spawn_only_at = home
+		if density.opening_hook and density.density_knob > 0.0:
+			density.try_spawn_situation("", home)  # somebody at home wants something on the first evening too
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density
@@ -80,6 +84,8 @@ func on_sync(q_sync: Dictionary) -> void:
 		density = null                          # the Chronicle went back (a save was loaded)
 		_density_joined.clear()
 	ensure_density()
+	if density != null and not PleaBook.planted_nobody and not density._settlements.has(AwayTown.home_of(session)):
+		density.sync_valley_from_chronicle(session.chronicle, 5, AwayTown.home_of(session))   # a save from before the home was among them
 	if density != null:
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
@@ -94,7 +100,8 @@ func on_sync(q_sync: Dictionary) -> void:
 				var q2: Dictionary = density.beat_engine.get_quest(qid)
 				var st := String(q2.get("state", "active"))
 				if st != "active":
-					close_own(q2, st)
+					_journal_closes(q2, st)
+					_proclaim(q2, st, "m5")
 		if int(density.current_tick) + TICKS_PER_DAY <= now:
 			density.current_tick = now          # a long jump (travel): the M5 clock rejoins the Chronicle's
 	errand_book().refresh()
@@ -116,39 +123,24 @@ func on_sync(q_sync: Dictionary) -> void:
 	_open_seen = still
 
 
-## Cloud MQ (SPEC_LEDGER G131): an errand he took and left has closed without him: somebody of the town comes and says who
-## saw to it and what came of it (TownMatters' runner, within its days).
-func _left(slot: int, q: Dictionary, entry: Dictionary, state: String, said: String) -> void:
-	if int(q.get("resolved_by_slot", -1)) == slot or not (state in ["moot", "failed"]) or String(entry.get("status", "")) == "completed":
-		return
-	var t := TownMatters.of(session)
-	if t == null:
-		return
-	var words: Dictionary = TownMatters.data().get("left", {})
-	var what := ""
-	var id := int(q.get("close_event", 0))
-	if id != 0:
-		for ev: Dictionary in session.chronicle.call(&"events_since", id - 1, 0.0, false):
-			if int(ev.get("id", 0)) == id:
-				what = PeopleTies.news_words(String(ev.get("text", "")))
-			break
-	if what == "":
-		what = String(q.get("moot_cause", q.get("close_cause", "")))
-		if what.contains("]"):
-			what = what.get_slice("]", 1).strip_edges()       # "Y2 M07 - [Caravan] A missing caravan reaches ..."
-		elif what.contains("rganically") or what.contains("player"):
-			what = ""                                            # the log's own words, nobody's in the town
-	what = what.trim_suffix(".")
-	var args := {"title": String((q.get("surfaces", {}) as Dictionary).get("title", "")), "event": (what.left(1).to_upper() + what.substr(1) + ". ") if what != "" else "", "said": said if state == "moot" else ""}      # the giver's thanks are not for him who let it run out
-	t.add_word(slot, String(words.get("title", "")).format(args), String(words.get(state, "")).format(args).replace(". \"", ".\""))
-
-
-## A quest of the M5 engine closed: the journals that hold it say so too, and the board (`slot`: who ended it, -1 the world).
-func close_own(q: Dictionary, state: String, line := "", slot := -1) -> void:
+## The journal of whoever took a quest of the density director's closes with it, as a Chronicle quest's does by QuestDirector.sync.
+func _journal_closes(q: Dictionary, state: String) -> void:
 	var s: Dictionary = q.get("surfaces", {})
-	session.quest_log.record_transition_for_subscribers(String(q["quest_id"]), state, int(session.chronicle.call(&"get_tick")), String(q.get("moot_cause", "")),
-		line if line != "" else String(s.get("giver_thanks" if state == "resolved" else "giver_moot", "")), [], slot >= 0, slot, "", false, String(s.get("giver_moot", "")))
-	_proclaim(q, state, "m5")
+	var line := String(s.get("giver_moot", "")) if state == "moot" else String(q.get("moot_cause", ""))
+	session.quest_log.record_transition_for_subscribers(String(q["quest_id"]), state, int(session.chronicle.call(&"get_tick")),
+		String(q.get("moot_cause", "")) if state == "moot" else "Nobody came in time.", line, [], false)
+
+
+## `slot` ended quest `qid` by a way of his own (ValleyPleas): it is proclaimed in the words of what he did.
+func answered(qid: String, title: String, settlement_id: int, words: String) -> void:
+	if session == null or _seen_closed.has(qid):
+		return
+	_seen_closed[qid] = true
+	var tick := int(session.chronicle.call(&"get_tick"))
+	proclamations.push_front({"quest_id": qid, "kind": "resolved", "source": "pleas", "title": title, "tick": tick, "settlement_id": settlement_id,
+		"date": _ChronicleFormat.format_calendar_tick(tick), "text": PleaBook.word("answered", {"place": session.settlement_name(settlement_id), "title": title, "text": words})})
+	if proclamations.size() > MAX_PROCLAMATIONS:
+		proclamations.resize(MAX_PROCLAMATIONS)
 
 
 func _proclaim(q: Dictionary, state: String, source: String) -> void:
@@ -182,7 +174,6 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 		for slot: int in session.quest_log.slot_ids():
 			var ent: Dictionary = session.quest_log.get_entry(slot, qid)
 			if not ent.is_empty():
-				_left(slot, q, ent, state, said)
 				_pin(slot, ("Settled: %s" % title) if state != "failed" else ("Too late: %s" % title), int(q.get("settlement_id", 0)))
 	elif session != null and density != null:
 		for slot: int in density.slot_ids():
@@ -209,19 +200,23 @@ static func clock_text(q: Dictionary) -> String:
 var roads_shut := false
 
 
-## Can the work of `q` be done from the town `sid`? Here: when an act of the player ends it (BoardEnds.ends). Elsewhere, with
-## the roads shut, only a want of grain: the carters take that (ValleyCarters; QA AUDIT_PLAYTEST_2, fifth round). The beat
-## engine's own quests are ended only here.
+## Can the work of `q` be done from the town `sid`? A want of grain: at the granary here, elsewhere by the carters (ValleyCarters).
+## Anything else only where somebody stands he can do the deed with, which is at home (PleaBook.offered). What nobody can end from
+## here is not on the board (QA AUDIT_PLAYTEST_2, fifth round).
 func doable(q: Dictionary, sid: int) -> bool:
-	if int(q.get("settlement_id", 0)) in [0, sid]:
-		return ends_book().ends(q)
-	return not BoardEnds.is_m5(q) and (not roads_shut or wants_grain(q))
+	if PleaBook.planted_nobody:
+		return true
+	if String(q.get("situation_kind", "")) == "shortage":
+		return q.has("subject_ids") and (int(q.get("settlement_id", 0)) == sid or wants_grain(q))      # the density director's own has no stores behind it
+	if String(q.get("situation_kind", "")) == "caravan_missing" and q.has("subject_ids") and ValleyPleas._cart_of(session, q) == 0:
+		return false                                     # robbed to the last wheel: the Chronicle has no deed that brings it in
+	return PleaBook.offered(q, 0 if AwayTown.is_away(session) else AwayTown.home_of(session))
 
 
-func ends_book() -> BoardEnds:
-	if _ends == null:
-		_ends = BoardEnds.new(self)
-	return _ends
+## Does `q` hang there for whoever has the journal entry `e` ({}: he has not taken it)? One whose part in it is done sees it no
+## more; the matter itself may go on without him.
+func _to_end(e: Dictionary, q: Dictionary, sid: int) -> bool:
+	return doable(q, sid) if e.is_empty() or PleaBook.planted_nobody else String(e.get("status", "")) == "active"
 
 
 static func wants_grain(q: Dictionary) -> bool:
@@ -252,13 +247,13 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		return out
 	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
 	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
-		var taken: bool = not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty()
-		if taken or doable(q, sid):
-			out.append(_with_way(_notice(q, "chronicle", taken, sid), slot, q))
+		var e: Dictionary = session.quest_log.get_entry(slot, String(q.quest_id))
+		if _to_end(e, q, sid):
+			out.append(_with_way(_notice(q, "chronicle", not e.is_empty(), sid), slot, q))
 	if density != null:
 		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
-			if acc.has(String(q.quest_id)) or doable(q, sid):
+			if _to_end(session.quest_log.get_entry(slot, String(q.quest_id)), q, sid):
 				out.append(_with_way(_notice(q, "m5", acc.has(String(q.quest_id)), sid), slot, q))
 	for q3: Dictionary in errand_book().open_for(slot, out.size()):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
@@ -286,8 +281,6 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 	var s: Dictionary = q.get("surfaces", {})
 	var c: Dictionary = q.get("clock", {})
 	var offer := String(s.get("notice", s.get("giver_offer", "")))
-	if wants_grain(q) and int(q.get("settlement_id", 0)) != sid:
-		offer = (offer + " " + ValleyCarters.way_words(roads_shut)).strip_edges()       # nobody stands before a closed road
 	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", "Work posted")),
 		"offer": offer, "objective": String(s.get("objective", "")),
 		"clock": clock_text(q), "days_remaining": int(c.get("days_remaining", 0)), "stage": String(c.get("stage", "simmer")),
@@ -295,14 +288,16 @@ func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Diction
 		"local": int(q.get("settlement_id", 0)) == sid, "accepted": accepted}
 
 
-## The notice says how it is done, in the words of BoardEnds.way.
+## The notice says how it is done: the granary, the carters, or whom to see and where (ValleyPleas has them stand there).
 func _with_way(n: Dictionary, slot: int, q: Dictionary) -> Dictionary:
-	var w := ends_book().way(slot, q, bool(n["local"]))
-	if w != "" and not String(n["offer"]).contains(w):
-		n["offer"] = (String(n["offer"]) + " " + w).strip_edges()
+	var w := ""
+	if String(q.get("situation_kind", "")) == "shortage":
+		w = PleaBook.word("grain_here") if bool(n["local"]) else ValleyCarters.way_words(roads_shut)
+	elif not PleaBook.planted_nobody:
+		w = PleaBook.of(session).whom_to_see(slot, String(n["quest_id"]))
 	if w != "":
-		n["objective"] = w
-	n["way"] = w
+		n["offer"] = (String(n["offer"]) + " " + w).strip_edges()
+		n["way_words"] = w
 	return n
 
 
@@ -328,7 +323,7 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		if bool(res.get("ok", false)):
 			var q: Dictionary = session.quest_director.get_quest(quest_id)
 			_pin(slot, "%s (%s)" % [String((q.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q)], int(q.get("settlement_id", 0)), int(q.get("giver_id", 0)))
-			ends_book().begin(slot, q)
+			_grain_way(slot, q)
 		res["source"] = "chronicle"
 		return res
 	_ensure_density_slot(slot)
@@ -339,10 +334,16 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 			# The journal is the player's quest log: an M5 quest is written there as well, with its clock.
 			session.quest_log.accept_quest(slot, q2, int(session.chronicle.call(&"get_tick")))
 			_pin(slot, "%s (%s)" % [String((q2.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q2)], int(q2.get("settlement_id", 0)), int(q2.get("giver_id", 0)))
-			ends_book().begin(slot, q2)
 		r2["source"] = "m5"
 		return r2
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
+
+
+## A want of grain is nobody's plea: the journal says itself where the grain goes.
+func _grain_way(slot: int, q: Dictionary) -> void:
+	if String(q.get("situation_kind", "")) == "shortage":
+		var here := int(q.get("settlement_id", 0)) == int(session.active_settlement_id)
+		session.quest_log.set_objective(slot, String(q["quest_id"]), PleaBook.word("grain_here") if here else ValleyCarters.way_words(roads_shut))
 
 
 ## Hands an accepted errand in at the board (its goal in the player's pack): the reward is paid and the journal

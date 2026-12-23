@@ -564,10 +564,16 @@ $godotSuites = @(
     # by the board's card, the granary's key, a save on the way, an ambush, the arrival and the word brought back (about 2.5 min).
     @{ Name = "test_grain_carts"; Script = "res://tests/world/test_grain_carts.gd" },
     @{ Name = "test_carters"; Script = "res://tests/world/test_carters.gd" },
-    # Cloud MQ: ten seeds, two presets, the country closed: no notice without an end, no empty board; one of each kind ended (about 2 min).
-    @{ Name = "test_board_ends"; Script = "res://tests/world/test_board_ends.gd" },
-    # Cloud MQ: a notice's matter ended on foot by the interact key and the cards; the places clear; a save in the middle (about 1 min).
-    @{ Name = "test_board_ends_walked"; Script = "res://tests/world/test_board_ends_walked.gd" },
+    # Cloud MQ, the generated quests (docs/cloud/mq/GENERATED.md): the rules and words (seconds); every way out in the walked valley; the
+    # Chronicle's own; two kinds played by keys from New Journey; what he left, told by a townsman.
+    @{ Name = "test_plea_book"; Script = "res://tests/pleas/test_plea_book.gd" },
+    @{ Name = "test_pleas_live"; Script = "res://tests/pleas/test_pleas_live.gd" },
+    @{ Name = "test_pleas_chronicle"; Script = "res://tests/pleas/test_pleas_chronicle.gd" },
+    @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
+    @{ Name = "test_pleas_play_2"; Script = "res://tests/pleas/test_pleas_play_2.gd" },
+    @{ Name = "test_pleas_left"; Script = "res://tests/pleas/test_pleas_left.gd" },
+    # The same, and the town's own work: ten seeds, two presets, no notice without an end, no empty board (about 2 min).
+    @{ Name = "test_pleas_board"; Script = "res://tests/pleas/test_pleas_board.gd" },
     # Cloud MQ: the residents' ten errands: both ends of each, what comes of them days later, three planted faults (about half a minute).
     @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
     # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
