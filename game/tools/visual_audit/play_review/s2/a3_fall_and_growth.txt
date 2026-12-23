@@ -1,0 +1,24 @@
+#! seed=11 quit_s=285
+# A defeat, the fade and the waking; then a night that brings a choice of skill
+till 17
+at 150 -9 190 -14 -0.12 0.5
+stage highwaymen
+use 157 -10 toll|speak|stand|road
+pick fight
+note beaten on the road: the fight as it goes wrong, the hero standing still
+film fall_fight 6 1.5
+film fall_fade 16 0.7
+wait 3
+note awake again: where, with what words, no black frame left
+shot fall_awake
+screen open_journal fall_journal
+note the healer sees to wounds
+use -22.5 11.5 edyth|healer
+shot healer_hurt
+esc
+do tool._practise("blade", 60000.0)
+at -23 -13 -23 -18
+key interact
+wait 2
+note "Thinking Over the Days": two perks and their words, "Decide later"
+shot perk_card

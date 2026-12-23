@@ -1,0 +1,42 @@
+#! seed=11 quit_s=285
+# Roads and wayside as they live (docs/cloud/u/TRAFFIC.md, WAYSIDE.md, RUMOURS.md)
+till 7
+at 10 -60 12 -90
+note shepherd and flock on the quarry road
+shot flock
+till 10
+at 135 -10 170 -13
+wait 5
+note the highroad at ten: two or three parties
+shot highroad
+wait 8
+shot highroad_later
+at 92 6 100 24
+note fields worked by the scarecrow corner
+shot fields
+at -120 28 -150 38
+note charcoal clearing or woodcutters
+shot woodcutters
+at 116 36 122 43
+note the gallows crossroads
+shot gallows
+at -40 30 -62 50
+wait 1
+note the reeds
+shot reeds
+at -214 -206 -100 -100 0.0
+note from the valley's highest ground
+shot lookout
+hours 48
+till 10
+at 100 -14 88 -6
+note a fair on day three
+shot fair
+till 21.5
+at 36 70 38 76
+note a camp at night: fire and travellers
+shot camp
+at 140 -4 170 -13
+wait 3
+note parties camped off the highroad
+shot road_camp

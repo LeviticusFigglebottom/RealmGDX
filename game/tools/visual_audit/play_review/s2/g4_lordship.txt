@@ -1,0 +1,39 @@
+#! seed=11 exp=ruler quit_s=285
+# A ruler's peace: decrees that show in the town, the court, the stocks
+till 17
+use -33.5 -24 map table|council|study
+pick realm_decrees|decree
+note the decrees' page
+shot decrees
+pick tax|raise
+wait 0.6
+esc
+use -33.5 -24 map table|council|study
+pick realm_decrees|decree
+pick wall|build
+wait 0.6
+esc
+night
+till 10
+at -12 -28 -16 -33
+note the crier's notice post near the market
+shot crier
+at -36 -42 -42 -48
+note the scaffold at the town's edge
+shot scaffold
+use 13.4 -8.3 court|bench|assize
+note the day's cases
+shot court_card
+pick case
+shot case_card
+pick stocks
+wait 1
+esc
+at -8 8 -11.1 12.8
+note the sentenced behind the board: kneeling?
+shot stocks
+hours 72
+till 9
+at -36 -42 -42 -48
+note the wall and tower, finished, in the same place
+shot wall_done

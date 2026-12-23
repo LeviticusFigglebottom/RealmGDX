@@ -1,0 +1,57 @@
+#! seed=11 quit_s=290
+# The great lines' set pieces 2
+night
+till 8
+note WILD axe day: carts of axes, the woodfolk silent at the green's edge
+scene wild w9
+shot wild_axe_day
+note WAR the deserter's bridge: the sergeant on the parapet
+scene war hunted
+shot war_deserter
+key interact
+shot war_deserter_card
+esc
+till 12
+note PAST the collector eating an apple on the fountain's rim
+scene past s2
+shot past_collector
+note GUILDS noon on the green: the ledger read aloud
+scene guilds g12
+shot guilds_noon
+note CROWN the hand and the boy: a cage, flat light
+scene crown cage
+shot crown_cage
+key interact
+shot crown_cage_card
+esc
+till 15
+note PAST both names: the elder clapping, a slow crowd
+scene past s7
+shot past_names
+note FAITH the cart on the shrine path
+scene faith f5n
+shot faith_cart
+note WAR behind the granary in the siege: bread-days notched on a frame
+till 18.5
+scene war siege
+shot war_granary
+key interact
+shot war_granary_card
+esc
+note FAITH the granary door: a crowd with axes
+scene faith f6
+shot faith_granary
+key interact
+shot faith_granary_card
+esc
+till 19
+note WILD the stones at dusk: a white stag, three starlings
+scene wild w3
+shot wild_stones
+till 20.5
+note WILD the mill flood: knee-deep with a goat
+scene wild w6
+shot wild_flood
+note BELOW the one who came back
+scene below s5
+shot below_back

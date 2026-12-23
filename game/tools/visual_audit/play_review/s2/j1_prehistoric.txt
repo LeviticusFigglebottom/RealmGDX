@@ -1,0 +1,35 @@
+#! seed=9 theme=prehistoric knobs=player.needs:light quit_s=285
+# The second theme (docs/cloud/t/REACH_THEME.md)
+at 30 10 -40 25
+note the green west at first sight: does it read as one place?
+shot wide_first
+till 22
+at -58 16 -66 24
+note the hearth-ring by night
+shot hearth_night
+night
+till 10
+at -17 39 -26 30
+note the barter ring: posts, bone caps, hides; it sits on the ground
+shot barter_ring
+use -26 30 barter|ama
+shot barter_card
+esc
+at -36 8 -44 14
+note mammoth-bone lodge
+shot lodge
+at -32 34 -40 40
+note winter pit-dwelling
+shot pit
+at -58 16 -66 24
+shot hearth_day
+use 6.5 -22.5 stone|read
+note the speaking stone
+shot stone_card
+esc
+use -44 14 nira|clan|lodge
+shot nira_card
+esc
+screen open_journal journal
+at 0 -9 -6 -22
+shot square

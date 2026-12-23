@@ -18,9 +18,31 @@ extends SceneTree
 ##   do EXPR                   an expression with v (LivingValley), s (session), a (the hero's body); printed
 ##   coin N                    puts N copper in the purse (staging, logged)
 ##   people R                  prints who and what stands within R m of the hero
+##   note TEXT                 what the next picture has to show (its caption on the sheet)
+##   expect WORDS              EXPECT ok / MISS in the log: the prompt, the open card or the screen says WORDS ("a|b": either)
+##   find X Z WORDS            stands near X,Z where the prompt says WORDS (staging: tries spots round it)
+##   use X Z WORDS             `find`, then the interact key
+##   till H                    the living clock on to hour H as the wait key passes it (people and shops follow)
+##   night                     a night's rest in the Flagon
+##   click WORDS               the first button on screen whose name is or whose text holds WORDS
+##   screen ACTION NAME        presses the key, a picture, Esc
+##   esc                       closes whatever is open
+##   scene LINE STAGE [cam]    a great line stood at one of its stages (staging: the run is put there), the hero 3 m off
+##   town N                    the hero on the square of the N-th generated town (0 = most kinds of business; `towns` lists them)
+##   keepers N MAX NAME        before each open business of town N in turn: a picture of the door and its keeper, E, the card
+##   mouth N [M]               M metres (default 6) before the N-th dungeon's mouth, looking at it (region=1)
+##   country N [M]             the same before the N-th wild place of the open country (region=1)
+##   ride NAME                 the atlas's ride to a settlement whose name holds NAME
+##   size WxH                  the window's size from here on
+## The first line may carry the run's own arguments: `#! seed=3 exp=war region=1 knobs=player.needs:full theme=... quit_s=280`.
+## With `menu=1` the script begins at the title: `click`, `shot`, `wait` and `size` work there, `begin` goes in.
+## Every run writes shots.json (name, caption, hour, place, prompt, card) beside the pictures; `EXPECT MISS` and
+## `NO SPOT` lines are what to read first. dry=1 (headless) does all of it but the pictures.
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const TownDrive := preload("res://tests/townlife/town_drive.gd")
+const ZJ := preload("res://tests/z/z_journey.gd")
 
 var _a := {"script": "", "out": "user://play_review", "res": "1920x1080", "seed": "11", "preset": "old_empire",
 	"family": "market_craft", "quit_s": "280", "start": "0"}
@@ -29,14 +51,26 @@ var _launcher: Node = null
 var _cam: Camera3D = null
 var _t0 := 0
 var _n := 0
+var _note := ""
+var _shots: Array = []
+var _miss := 0
+var _tmp := ""
 var _dry := false                # headless: every step, prompt and card in the log, no pictures
 
 
 func _initialize() -> void:
+	var given := {}
 	for a: String in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2:
-			_a[kv[0]] = kv[1]
+			given[kv[0]] = kv[1]
+	var head := FileAccess.get_file_as_string(String(given.get("script", ""))).get_slice("\n", 0)
+	if head.begins_with("#!"):                          # the run's own arguments; the command line's win
+		for a: String in head.substr(2).split(" ", false):
+			_a[a.get_slice("=", 0)] = a.get_slice("=", 1).strip_edges()
+	_a.merge(given, true)
+	if String(_a.get("region", "")) != "":
+		OS.set_environment("REALM_REGION", String(_a.region))
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 
@@ -78,11 +112,34 @@ func _run() -> void:
 	await _frames(4)
 	var tmp := OS.get_user_data_dir().path_join("play_review_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(tmp)
+	_tmp = tmp
 	_launcher = DoorTest.make_launcher(self, tmp, "play")
 	await _frames(3)
+	if String(_a.get("menu", "")) == "1":
+		await _seconds(1.5)
+		await _lines(lines)
+		_finish()
+		return
 	if String(_a.get("exp", "")) != "":
 		(_launcher.get("menu_node") as MainMenu).select_experience(String(_a.exp))
-	var j: Dictionary = DoorTest.wizard_journey(_launcher as RealmLauncher, String(_a.preset), int(String(_a.seed)), int(String(_a.start)), String(_a.family))
+	if _a.has("text"):                                 # the reader's text size, as the settings page would have saved it
+		print("play_review: text size %s ok=%s" % [_a.text, (_launcher.get("prefs_store") as Object).call(&"set_pref", 0, "accessibility.text_size", float(String(_a.text))) if _launcher.get("prefs_store") != null else false])
+	var j: Dictionary
+	if _a.has("disc"):
+		j = await _by_creator()
+	elif _a.has("knobs") or _a.has("theme"):             # a preset sets the rules afresh, so they are picked after it (z_journey.gd)
+		var menu := _launcher.get("menu_node") as MainMenu
+		if _a.has("theme"):
+			print("play_review: theme %s ok=%s" % [_a.theme, menu.select_theme(String(_a.theme)).get("ok")])
+		menu.select_preset(String(_a.preset))
+		menu.set_world_seed(int(String(_a.seed)))
+		for kv: String in String(_a.get("knobs", "")).split(",", false):
+			var raw: Variant = JSON.parse_string(kv.get_slice(":", 1))
+			var r: Dictionary = menu.schema_config.set_knob(kv.get_slice(":", 0), kv.get_slice(":", 1) if raw == null else raw)
+			print("play_review: rule %s ok=%s" % [kv, r.get("ok")])
+		j = ZJ._wizard_rest(_launcher as RealmLauncher, String(_a.family))
+	else:
+		j = DoorTest.wizard_journey(_launcher as RealmLauncher, String(_a.preset), int(String(_a.seed)), int(String(_a.start)), String(_a.family))
 	await _frames(4)
 	v = _launcher.get("active_world") as LivingValley
 	if v != null and _a.has("adopt"):                  # live as a lord of the valley's realm (the take-over start)
@@ -91,6 +148,44 @@ func _run() -> void:
 		push_error("play_review: no valley: %s" % String(j.get("error", "")))
 		quit(1)
 		return
+	await _arrive()
+	await _lines(lines)
+	_finish()
+
+
+## New Journey through "Who You Are" with the discipline `disc` (blade, bow, staff, hybrid...), as first_look.gd goes.
+func _by_creator() -> Dictionary:
+	var menu := _launcher.get("menu_node") as MainMenu
+	menu.start_new_game_flow(1)
+	await _seconds(0.5)
+	menu.set_world_seed(int(String(_a.seed)))
+	for st: int in [MainMenu.STEP_REALM, MainMenu.STEP_RULES, MainMenu.STEP_HISTORY, MainMenu.STEP_ORIGIN]:
+		menu.set_wizard_step(st)
+		await _seconds(1.0)
+	(menu.find_child("WizardNextButton", true, false) as Button).pressed.emit()
+	await _seconds(0.8)
+	var cc: CharacterCreator = menu._creator_view
+	if cc == null:
+		return {"ok": false, "error": "the creator did not open"}
+	cc.apply_preset("wayfarer")
+	cc.set_page("lifepath")
+	var stages := CreatorRules.stage_ids()
+	var path := ["raised.market_town", "youth.poacher", "became.hunter", "drive.debt"]
+	for i in stages.size():
+		cc.choose_option(stages[i], path[i], false)
+	cc.choose_discipline(String(_a.disc))
+	cc.set_character_name("Maud Fenwick")
+	cc.set_page("summary")
+	await _seconds(0.3)
+	(cc.find_child("CreatorNextButton", true, false) as Button).pressed.emit()
+	var t := Time.get_ticks_msec()
+	while not (_launcher.get("active_world") is LivingValley) and Time.get_ticks_msec() - t < 120000:
+		await process_frame
+	return {"ok": _launcher.get("active_world") is LivingValley, "error": "the creator's Begin did not reach the valley"}
+
+
+## The card lifts, the arrival's question comes and is answered.
+func _arrive() -> void:
 	var veil: CanvasLayer = _launcher.call(&"loading_veil") if is_instance_valid(_launcher) else null
 	while veil != null and veil.visible and Time.get_ticks_msec() - _t0 < 90000:
 		await process_frame
@@ -106,6 +201,9 @@ func _run() -> void:
 			await _act(&"dialogue_choice_1")
 			await _seconds(1.0)
 	print("play_review: arrival question answered=%s after %.1f s" % [not ValleyOrientation.is_asking(v), (Time.get_ticks_msec() - t_ask) / 1000.0])
+
+
+func _lines(lines: PackedStringArray) -> void:
 	for raw: String in lines:
 		var ln := raw.strip_edges()
 		if ln == "" or ln.begins_with("#"):
@@ -113,9 +211,22 @@ func _run() -> void:
 		if _over():
 			print("play_review: OUT OF TIME at '%s'" % ln)
 			break
+		if v == null and not w0_in_menu(ln):
+			print("play_review: '%s' needs the valley; `begin` first" % ln)
+			continue
 		await _do(ln)
-	print("play_review: done, %d pictures in %.0f s" % [_n, (Time.get_ticks_msec() - _t0) / 1000.0])
-	DoorTest._rm_tree(tmp)
+
+
+static func w0_in_menu(ln: String) -> bool:
+	return ln.get_slice(" ", 0) in ["click", "shot", "wait", "size", "note", "expect", "begin", "rule", "hover", "scroll"]
+
+
+func _finish() -> void:
+	var f := FileAccess.open("%s/shots.json" % _a.out, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(_shots, " "))
+	print("play_review: done, %d pictures in %.0f s, %d expectations missed" % [_n, (Time.get_ticks_msec() - _t0) / 1000.0, _miss])
+	DoorTest._rm_tree(_tmp)
 	OS.kill(OS.get_process_id())
 
 
@@ -271,8 +382,313 @@ func _do(ln: String) -> void:
 			await _to_person(w[1], float(w[2]) if w.size() > 2 else 1.7)
 		"people":
 			_people(float(w[1]))
+		"note":
+			_note = ln.substr(5)
+		"expect":
+			_expect(ln.substr(7))
+		"find":
+			await _find(float(w[1]), float(w[2]), " ".join(w.slice(3)))
+		"use":
+			if await _find(float(w[1]), float(w[2]), " ".join(w.slice(3))):
+				await _act(&"interact")
+				await _seconds(0.9)
+		"till":
+			var left := posmod(int(roundf(float(w[1]) * 60.0)) - ValleyOrientation.visible_minute(v), 1440)
+			while left > 0:                             # an hour at a time: the street empties and fills on the way
+				ValleyOrientation.pass_minutes(v, mini(left, 60))
+				left -= 60
+				await _frames(2)
+			await _seconds(1.5)
+			print("play_review: waited until %.2f" % v.atmosphere_rig.get_hour())
+		"night":
+			await _leave_card()
+			if await LJ.stand_for_rest(self, v):
+				await _act(&"interact")
+				await _seconds(0.5)
+				print("play_review: a night's rest taken=%s" % await LJ.answer_inn(self, v))
+			else:
+				print("play_review: NO SPOT where the Flagon offers a room")
+			await _seconds(1.5)
+		"click":
+			await _click(ln.substr(6))
+		"screen":
+			await _act(StringName(w[1]))
+			await _seconds(1.0)
+			await _shot(w[2])
+			await _esc()
+		"esc":
+			await _esc()
+		"scene":
+			await _scene(w[1], w[2])
+		"towns":
+			for e: Dictionary in _towns():
+				var t: Dictionary = e["town"]
+				print("play_review: town %s, %s, %s, at %s, %d businesses: %s" % [t["name"], t["tier"], t["culture"], t["centre"], (e["businesses"] as Array).size(), ",".join(TownDrive.kinds_of(e).keys())])
+		"town":
+			await _town(int(w[1]))
+		"keepers":
+			await _keepers(int(w[1]), int(w[2]), w[3])
+		"mouth":
+			var ents: Array = v.world.region.design.entrances if v.world.region != null else []
+			if int(w[1]) >= ents.size():
+				_miss += 1
+				print("play_review: EXPECT MISS no mouth %s of %d" % [w[1], ents.size()])
+				return
+			var en: Dictionary = ents[int(w[1])]
+			var mp: Vector2 = en["mouth"]
+			var from := mp + (en["out"] as Vector2).normalized() * (float(w[2]) if w.size() > 2 else 6.0)
+			print("play_review: mouth %s slot %s piece %s at %s" % [en["id"], en["slot"], en["piece"], mp])
+			v.world.teleport_player(v.player_actor, _gp(from.x, from.y, 0.1))
+			await _ground_wait()
+			await _stand(Vector3(from.x, 0, from.y), Vector3(mp.x, 0, mp.y), -0.05, 2.5)
+		"country":
+			await _country(int(w[1]), float(w[2]) if w.size() > 2 else 9.0)
+		"ride":
+			await _ride(ln.substr(5))
+		"size":
+			root.size = Vector2i(int(w[1].get_slice("x", 0)), int(w[1].get_slice("x", 1)))
+			await _seconds(0.8)
+		"rule":
+			var rv: Variant = JSON.parse_string(w[2])
+			print("play_review: rule %s ok=%s" % [ln, ((_launcher.get("menu_node") as MainMenu).schema_config.set_knob(w[1], w[2] if rv == null else rv) as Dictionary).get("ok")])
+		"scroll":                                      # the visible page's scroll, down W[1] pixels
+			for n: Node in root.find_children("*", "ScrollContainer", true, false):
+				if (n as Control).is_visible_in_tree():
+					(n as ScrollContainer).scroll_vertical += int(w[1])
+			await _seconds(0.4)
+		"begin":
+			await _click("WizardQuickBeginButton")
+			var tb := Time.get_ticks_msec()
+			while not (_launcher.get("active_world") is LivingValley) and Time.get_ticks_msec() - tb < 120000:
+				await process_frame
+			v = _launcher.get("active_world") as LivingValley
+			if v == null:
+				print("play_review: EXPECT MISS begin did not reach the valley")
+				_miss += 1
+				return
+			await _arrive()
 		_:
 			print("play_review: unknown '%s'" % ln)
+
+
+## Every word on screen now, lower case.
+func _words() -> String:
+	var out: PackedStringArray = []
+	for n: Node in root.find_children("*", "Control", true, false):
+		if (n as Control).is_visible_in_tree() and (n is Label or n is RichTextLabel or n is Button):
+			out.append(String((n as RichTextLabel).get_parsed_text() if n is RichTextLabel else n.get(&"text")))
+	return " / ".join(out).to_lower()
+
+
+func _prompt() -> String:
+	if v == null:
+		return ""
+	var shown := String(v.hud.prompt_text()) if v.hud != null and v.hud.has_method(&"prompt_text") and v.hud.is_prompt_visible() else ""
+	return shown if shown != "" else String(v.interact_prompt())
+
+
+func _expect(want: String) -> void:
+	await _frames(2)
+	var have := (_prompt() + " / " + _words()).to_lower()
+	for one: String in want.to_lower().split("|"):
+		if have.contains(one.strip_edges()):
+			print("play_review: EXPECT ok '%s'" % one)
+			return
+	_miss += 1
+	print("play_review: EXPECT MISS '%s'; prompt '%s'; on screen: %s" % [want, _prompt(), have.right(-0).left(300)])
+
+
+## Stands where the prompt near X,Z says one of the words: rings round the point, looking at it.
+func _find(x: float, z: float, want: String) -> bool:
+	await _leave_card()
+	var look := Vector3(x, 0, z)
+	var last := ""
+	for r: float in [1.4, 2.2, 0.8, 3.0, 4.2]:
+		for k in 8:
+			var ang := TAU * k / 8.0
+			var p := look + Vector3(sin(ang), 0, cos(ang)) * r
+			v.world.teleport_player(v.player_actor, _gp(p.x, p.z, 0.1))
+			LJ.face(v, look)
+			await _frames(3)
+			var pr := _prompt()
+			if pr != "":
+				last = pr
+			for one: String in want.to_lower().split("|"):
+				if one != "" and pr.to_lower().contains(one):
+					await _stand(p, look, -0.14, 0.5)
+					print("play_review: found '%s' %.1f m off (%.1f, %.1f)" % [pr, r, x, z])
+					return true
+	_miss += 1
+	await _stand(look + Vector3(0, 0, 3.0), look)
+	print("play_review: NO SPOT with '%s' round (%.1f, %.1f) at %.2f; last prompt '%s'" % [want, x, z, v.atmosphere_rig.get_hour(), last])
+	return false
+
+
+func _click(want: String) -> void:
+	for one: String in want.split("|"):
+		for by_name: bool in [true, false]:
+			for n: Node in root.find_children("*", "BaseButton", true, false):
+				var b := n as BaseButton
+				if not b.is_visible_in_tree() or b.disabled:
+					continue
+				if (String(b.name) == one) if by_name else (b is Button and (b as Button).text.to_lower().contains(one.to_lower())):
+					if b.toggle_mode:
+						b.button_pressed = true
+					b.pressed.emit()
+					print("play_review: clicked %s" % b.name)
+					await _seconds(0.8)
+					return
+	_miss += 1
+	print("play_review: EXPECT MISS no button '%s'" % want)
+
+
+func _esc() -> void:
+	await _leave_card()
+	for _i in 5:
+		if not v._is_any_modal_open():
+			break
+		await _act(&"ui_cancel")
+		await _frames(4)
+	if v.pause_menu != null and v.pause_menu.visible:
+		await _act(&"ui_cancel")
+	if v._is_any_modal_open():
+		print("play_review: EXPECT MISS something stays open after Esc")
+		_miss += 1
+
+
+## The generated towns, the one with the most kinds of business first.
+func _towns() -> Array:
+	var tl := ValleyLife.of(v).provider("townlife") as TownLife
+	var out: Array = tl.towns(v).filter(func(e: Dictionary) -> bool: return bool((e["town"] as Dictionary).get("own_people", false)))
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return TownDrive.kinds_of(x).size() > TownDrive.kinds_of(y).size())
+	return out
+
+
+func _ground_wait() -> void:
+	var t := Time.get_ticks_msec()
+	while v.world.has_method(&"is_held") and bool(v.world.call(&"is_held", v.player_actor)) and Time.get_ticks_msec() - t < 45000:
+		await process_frame
+
+
+func _town(i: int) -> void:
+	var all := _towns()
+	if i >= all.size():
+		print("play_review: EXPECT MISS there is no town %d of %d (region on?)" % [i, all.size()])
+		_miss += 1
+		return
+	var c: Vector2 = ((all[i] as Dictionary)["town"] as Dictionary)["centre"]
+	v.world.teleport_player(v.player_actor, _gp(c.x + 14.0, c.y + 14.0, 0.1))
+	await _ground_wait()
+	await _stand(Vector3(c.x + 14.0, 0, c.y + 14.0), Vector3(c.x, 0, c.y), -0.08, 2.5)
+
+
+func _keepers(i: int, most: int, nm: String) -> void:
+	var all := _towns()
+	if i >= all.size():
+		return
+	var tl := ValleyLife.of(v).provider("townlife") as TownLife
+	var c: Vector2 = ((all[i] as Dictionary)["town"] as Dictionary)["centre"]
+	var by_kind := TownDrive.kinds_of(all[i])
+	var done := 0
+	for k: String in by_kind:
+		var b: Dictionary = by_kind[k]
+		if done >= most or _over():
+			break
+		if not tl.is_open_now(v, b):
+			print("play_review: %s (%s) is shut at %.1f" % [b["name"], k, TownLife.hour_of(v)])
+			continue
+		done += 1
+		var p: Vector3 = b["pos"]
+		var best := Vector3.ZERO                        # the side of the door with the most open ground before it
+		var open_m := 0.0
+		for n in 12:
+			var dir := Vector3(sin(TAU * n / 12.0), 0, cos(TAU * n / 12.0))
+			var from := _gp(p.x, p.z, 1.4) + dir * 0.6
+			var hit := v.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + dir * 7.0, 1, [v.player_actor.get_rid()]))
+			var m := 7.0 if hit.is_empty() else from.distance_to(hit.position)
+			if m > open_m + 0.05:
+				open_m = m
+				best = dir
+		await _stand(p + best * minf(4.5, maxf(open_m - 0.6, 1.4)), p, -0.05, 1.5)
+		await _ground_wait()
+		_note = "%s, %s: the keeper before or at the door, the house reads as its trade" % [b["name"], k]
+		await _shot("%s_%02d_%s" % [nm, done, k])
+		await _stand(p + best * 1.4, p, -0.1, 0.5)
+		await _act(&"interact")
+		await _seconds(0.8)
+		if not tl.card_open():
+			print("play_review: EXPECT MISS no card at %s (%s); prompt '%s'" % [b["name"], k, _prompt()])
+			_miss += 1
+		await _shot("%s_%02d_%s_card" % [nm, done, k])
+		await _leave_card()
+	print("play_review: %d keepers of %d kinds at %s" % [done, by_kind.size(), c])
+
+
+## Staging, logged by `do`: practice put into a skill, so that a night's rest has a choice to offer.
+func _practise(skill: String, xp: float) -> Dictionary:
+	return SkillBook.of(v.session).practise(v.local_slot, skill, xp)
+
+
+## The interface scale as the settings page saves it.
+func _scale(k: float) -> bool:
+	(_launcher.get("prefs_store") as ClientPrefsStore).set_pref(0, "display.ui_scale", k)
+	AccessibilityLive.apply_ui_scale(_launcher, _launcher.get("prefs_store") as ClientPrefsStore, 0)
+	return true
+
+
+func _country(i: int, m: float) -> void:
+	var rows: Array = (ValleyLife.of(v).provider("places") as ValleyPlaces).country_list
+	if i >= rows.size():
+		_miss += 1
+		print("play_review: EXPECT MISS no country place %d of %d" % [i, rows.size()])
+		return
+	var p: Vector3 = rows[i]["pos"]
+	print("play_review: country place %s at %s" % [rows[i].get("id", rows[i].get("poi", "?")), p])
+	v.world.teleport_player(v.player_actor, _gp(p.x + m, p.z, 0.1))
+	await _ground_wait()
+	await _stand(Vector3(p.x + m, 0, p.z), Vector3(p.x, 0, p.z), -0.05, 2.5)
+
+
+func _ride(name_part: String) -> void:
+	for st: Dictionary in v.session.chronicle.call(&"get_settlements"):
+		if v.session.settlement_name(int(st.id)).to_lower().contains(name_part.to_lower()):
+			var trip: Dictionary = (preload("res://ui/models/atlas_travel_model.gd")).new(v.session, v.local_slot).travel(int(st.id), "trot")
+			await _seconds(5.0)
+			await _ground_wait()
+			print("play_review: rode to %s: %s; now in %s" % [name_part, str(trip.get("message", trip.get("error", ""))).left(200), v.session.settlement_name(v.session.active_settlement_id)])
+			if v.session.active_settlement_id != int(st.id):
+				_miss += 1
+				print("play_review: EXPECT MISS the ride did not arrive")
+			return
+	_miss += 1
+	print("play_review: EXPECT MISS no settlement like %s" % name_part)
+
+
+## A great line put at one of its stages, cast from this world, its people at their anchor; the hero three metres off.
+func _scene(line_id: String, stage: String) -> void:
+	var vs := ValleyLife.of(v).provider("stories") as ValleyStories
+	var e := StoryEngine.of(v.session)
+	if vs == null or e == null or not (StoryEngine.line(line_id).get("stages", {}) as Dictionary).has(stage):
+		print("play_review: EXPECT MISS no scene %s %s" % [line_id, stage])
+		_miss += 1
+		return
+	vs.sync(v)
+	var snap := ValleyStories.snapshot(v.session)
+	var cast := e.cast_line(snap, line_id)
+	var past: Dictionary = snap.get("past", {})
+	var d := int(snap["day"])
+	(e.runs(v.local_slot) as Dictionary).clear()        # one line at a time, so its person has the anchor alone
+	var run := {"line": line_id, "state": "active", "stage": stage, "cast": cast, "started": d, "stage_day": d - 30, "clock_due": -1,
+		"vars": {"past": String(past.get("preset", "")), "tie": String(past.get("tie", "")), "family": String(past.get("family", ""))},
+		"history": [], "ending": "", "notes": [], "world": e._watch_state(snap, cast), "seen": d}
+	e.runs(v.local_slot)[line_id] = run
+	vs._sync_bodies(v)
+	var anc := String(e.stage_of(run).get("at", ""))
+	var at := ValleyStories.anchor_pos(anc)
+	var f: Array = (StoryEngine.anchors().get(anc, {}) as Dictionary).get("face", [0, 0])
+	var out := (Vector3(float(f[0]), 0, float(f[1])) - at).normalized()
+	await _stand(at + out * 3.0, at)
+	print("play_review: STAGED scene %s/%s at %s %s, hours %s" % [line_id, stage, anc, at, str(e.stage_of(run).get("hours", ""))])
 
 
 func _gp(x: float, z: float, up: float) -> Vector3:
@@ -499,6 +915,10 @@ func _shot(n: String, talk := true) -> void:
 		img.convert(Image.FORMAT_RGB8)
 		img.save_jpg("%s/%s.jpg" % [_a.out, n], 0.9)
 	_n += 1
+	var row := {"name": n, "note": _note}
+	if v != null:
+		row.merge({"hour": snappedf(v.atmosphere_rig.get_hour(), 0.01), "at": str(v.player_actor.global_position.snappedf(0.1)), "prompt": _prompt(), "card": _card_line()})
+	_shots.append(row)
+	_note = ""
 	if talk:
-		print("play_review: SHOT %s h=%.2f at=%s purse=%d prompt='%s' card=%s" % [n, v.atmosphere_rig.get_hour(),
-			str(v.player_actor.global_position.snappedf(0.1)), _purse(), v.interact_prompt(), _card_line()])
+		print("play_review: SHOT %s %s" % [n, JSON.stringify(row)])

@@ -1,0 +1,75 @@
+#! seed=11 quit_s=285
+# Belorgard's own trades: seven businesses, the bank, the hall, the kitchen, the wise-woman, by day and shut
+till 18.4
+find 0.5 -23 shop|shut
+note the general shop shut at dusk: shutters, a lamp
+shot shop_shut
+night
+till 8
+use 0.5 -23 shop
+note the shop open: a front with a sign, a keeper
+shot shop_open_card
+esc
+at 0.5 -17 0.5 -23
+shot shop_open
+find 17.5 11 smith|counter
+note the smith's counter: must not read as the forge
+shot smith_counter
+key interact
+shot smith_card
+esc
+find 23 -22.5 baker|bread
+note bread by the granary, smoke in the morning
+shot bakery
+key interact
+shot bakery_card
+esc
+use 23.2 13.6 forge
+note the forge's card; the farrier's anvil is 2.6 m off
+shot forge_card
+esc
+use -13.8 -24.2 kitchen|cook
+note table, barrel, crate and bench on the ground, read as a kitchen
+shot kitchen_card
+esc
+at -10 -19 -13.8 -24.2
+shot kitchen
+use -22 15 bench|wise|herb
+note the wise-woman's bench by the cottage
+shot wise_card
+esc
+at -17 17 -22 13.5
+note healer and wise-woman 3.5 m apart
+shot healer_wise
+use -22.5 11.5 edyth|healer
+shot healer_card
+esc
+at 4.2 -26 10 -31
+note counting house and the realm hall's banner side by side: neither in the other
+shot bank_hall
+use 10 -31 counting|bank
+shot bank_card
+esc
+go hall 5
+note the hall's door with pole and red banner
+shot hall
+go hall 1.3
+key interact
+shot hall_card
+esc
+use 106 18 stable
+note the farmland's stable: hay, trough, a horse
+shot stable_card
+esc
+use 88 -13 shrine|temple|pray
+note the shrine: candles, a box, somebody by it
+shot temple_card
+esc
+use 39 10 watch|tower
+note the watch post
+shot watch_card
+esc
+till 21
+find 39 10 watch|tower
+note the post by night: a brazier
+shot watch_night

@@ -1,0 +1,38 @@
+#! seed=7 exp=war quit_s=290
+# War for one who rules nothing: the serjeant, the drum, the sally by night (docs/cloud/u/ENLIST.md); sellswords and the muster
+coin 400
+at 47 22 51 25.5
+note the serjeant, the banner, the prompt
+shot serjeant
+use 51 25.5 serjeant|recruit
+note banners that take men, each with its war in a line
+shot serjeant_card
+pick terms|hear
+note six facts and four buttons fit
+shot terms
+pick sign|7
+wait 1
+shot signed
+esc
+use 25 23.5 captain|sellsword
+note the sellswords' camp
+shot captain_card
+esc
+at 28 30 25 23
+shot sellswords
+use 35.5 23.6 muster|war band|levy
+note the muster card: wages, owed
+shot muster_card
+esc
+till 21
+until 40 fall_in|march
+note the call
+shot call
+pick fall_in|march
+wait 4
+note can the two sides be told apart in the dark?
+shot night_battle
+film night_fight 10 0.8
+do tool._fight_line()
+until 40 close|leave
+shot after_battle

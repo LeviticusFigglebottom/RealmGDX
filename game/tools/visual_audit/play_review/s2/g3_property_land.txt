@@ -1,0 +1,48 @@
+#! seed=11 quit_s=285
+# A house bought and furnished, the farm strip, the pens, the quarry, the buyer of produce
+coin 6000
+till 16
+use 29.55 -11.75 for sale|eastgate|buy
+note the sale card
+shot sale_card
+pick buy
+wait 0.6
+shot bought
+esc
+use 29.55 -11.75 home|eastgate
+pick furnish
+wait 0.5
+esc
+at 24 -11.75 30 -11.75
+note bench and planter against the front wall
+shot furnished_1
+use 29.55 -11.75 home|eastgate
+shot home_card
+pick furnish
+wait 0.5
+esc
+till 19.3
+at 24 -11.75 30 -11.75
+note lamp post lit, a barrel
+shot furnished_2
+use -4.6 -18.4 produce|buyer
+note the buyer of produce, his crate and basket
+shot buyer_card
+esc
+night
+till 10
+land field 3
+note the rented strip: hoe and sack
+shot strip
+key interact
+shot strip_card
+esc
+land pen 3
+note the pen gate
+shot pen
+key interact
+shot pen_card
+esc
+land quarry 3
+note the old quarry face: hammer and crate
+shot quarry

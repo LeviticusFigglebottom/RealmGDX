@@ -1,0 +1,12 @@
+#! seed=5 region=1 knobs=world.generator:v2,settlement.size_distribution:few_large quit_s=285
+# Two smaller places of other peoples: do they differ at a glance?
+towns
+till 10
+town 1
+note the second town: another people's building, another trade
+shot town1_square
+keepers 1 5 town1
+town 2
+note the third place, a village
+shot town2_square
+keepers 2 5 town2

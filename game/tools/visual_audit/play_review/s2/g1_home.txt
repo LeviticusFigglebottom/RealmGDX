@@ -1,0 +1,43 @@
+#! seed=11 quit_s=285
+# A homestead built, day by day (docs/cloud/n/reach/home.md); the wedding on the green
+coin 9000
+till 10
+use 9 50 land agent|plot|agent
+note the agent's card: a plot, a plan, a price
+shot agent_card
+pick buy
+wait 0.5
+pick shopfront|plan
+wait 0.5
+shot plan_card
+pick hire|build|start
+esc
+at 3 47 15 55
+note the plot bought: stakes, the table clear of them
+shot plot
+hours 24
+till 9
+wait 2
+at 3 47 15 55
+note the plinth: no float, no sink
+shot build_1
+hours 24
+wait 2
+shot build_2
+hours 24
+wait 2
+shot build_3
+hours 48
+till 9
+wait 2
+note the finished house faces the road and is of the town's own stuff
+shot build_done
+at 9 62 15 55
+shot build_done_back
+use 9 50 land agent|plot|agent|home|door
+shot home_card
+esc
+till 21
+at 3 47 15 55
+note the door by night
+shot home_night

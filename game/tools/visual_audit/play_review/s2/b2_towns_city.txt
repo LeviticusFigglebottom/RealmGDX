@@ -1,0 +1,17 @@
+#! seed=5 region=1 knobs=world.generator:v2,settlement.size_distribution:few_large quit_s=285
+# The country's largest town with its keepers at their doors, by day
+towns
+till 11
+town 0
+note the square of the biggest town: its landmark, people, no house on another
+shot city_square
+hud off
+at 0 0 0 0
+town 0
+shot city_square_clean
+hud on
+keepers 0 9 city
+till 20.5
+town 0
+note the same square in the evening
+shot city_evening

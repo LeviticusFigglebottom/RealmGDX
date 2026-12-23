@@ -8,6 +8,9 @@ extends SceneTree
 ##   walk=<s>  instead: the hero walks the level by the move and attack actions (no teleports after the entry), room by
 ##       room toward the deepest, fighting what comes within reach; a frame at each new room, fight and trap.
 ##       kinds=home walks the barrow of slot 0 itself.
+##   kinds=all: every kind of the theme's own table, each in the biome its family table loves best.
+##   shots=bossface: the boss met face to face from the hero's lens, HUD on: a film of its wind-ups, then the same with
+##       two thirds and one third of its health (its phases, the room taking part). The hero's health is kept up.
 ## Shots per kind: entry (the hero's own lens, HUD on), hall (the largest room that is not the boss's), fight (the
 ## hero's lens on the nearest pack), trap, loot, pool, boss (the deepest room), out (the way back, or up).
 
@@ -78,6 +81,8 @@ func _run() -> void:
 	SettlementEntrances.of(_lv).enter(e_pick)
 	await _frames(10)
 	var kinds: Array = Array(String(_args.kinds).split(",")) if _args.has("kinds") else KINDS
+	if kinds == ["all"]:
+		kinds = (SiteDungeonPlanner.theme_kinds().get("kinds", {}) as Dictionary).keys()
 	for k: String in kinds:
 		if k == "home":
 			SettlementEntrances.of(_lv)
@@ -115,7 +120,7 @@ func _kind(kind: String) -> void:
 	var sid := _sid()
 	var seed := int(_args.get("seed", "4242"))
 	var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = sid, seed = seed, kind = kind,
-		tier = int(_args.get("tier", "3")), biome = String(_args.get("biome", HOME.get(kind, "mixed_forest")))}),
+		tier = int(_args.get("tier", "3")), biome = String(_args.get("biome", HOME.get(kind, _home_of(kind))))}),
 		DungeonRoster.resolve_knobs({}))
 	(_lv.session.site_dungeon_roster.plans_by_site_id as Dictionary)[sid] = plan
 	var nl := (plan.levels as Array).size()
@@ -144,6 +149,47 @@ func _kind(kind: String) -> void:
 			await _walk(sd.state(SLOT).built, SLOT, "%s_L%d" % [kind, lv], float(_args.walk))
 			continue
 		await _level(kind, lv, nl, want, seen)
+
+
+## Kinds newer than HOME: a biome of the family that bears them most.
+static func _home_of(kind: String) -> String:
+	const BY_FAMILY := {volcanic = "ashlands", wetland = "fen", tropical = "jungle", cold = "taiga", highland = "alpine", dark = "witchwood",
+		arcane = "witchwood", arid = "badlands", hot = "savanna", subterranean = "karst", coastal = "river_delta", temperate = "temperate_meadow"}
+	var bias: Dictionary = SiteDungeonPlanner.theme_kinds().get("family_kind_bias", {})
+	var best := "temperate"
+	var bw := 0.0
+	for f: String in bias:
+		var w := float((bias[f] as Dictionary).get(kind, 0.0))
+		if w > bw and BY_FAMILY.has(f):
+			bw = w
+			best = f
+	return String(BY_FAMILY[best])
+
+
+## The boss from the hero's own lens, 4.5 m off: wind-ups at full health, then in each later phase.
+func _boss_face(b: Dictionary, st: Dictionary, tag: String) -> void:
+	var bl := st.get("boss") as DbBossLive
+	if bl == null or bl.boss_rec().is_empty():
+		print("dungeon_frames: NO BOSS in ", tag)
+		return
+	var rec := bl.boss_rec()
+	var a := _lv.player_actor
+	var ai: MonsterAI = rec.ai
+	print("BOSS %s: %s, body %s, hp %.0f, room %s" % [tag, rec.display_name, rec.species, ai.max_hp, bl.card.get("room", "")])
+	_lv.world.teleport_player(a, _open_near(b, _rec_pos(rec), 4.5))
+	_lv.player_ctrl.set_view(&"fp" if String(_args.get("view", "tp")) == "fp" else &"tp")
+	for part: Array in [["full", 1.0], ["phase2", 0.6], ["phase3", 0.28]]:
+		if float(part[1]) < 1.0:
+			ai.hp = ai.max_hp * float(part[1])
+			bl.on_hit({"target_id": bl.boss_id, "slot": _lv.local_slot})
+		for i in int(_args.get("film", "7")):
+			a.vitals.hp = a.vitals.max_hp
+			var p := _rec_pos(rec)
+			a.face_yaw = atan2(p.x - a.global_position.x, p.z - a.global_position.z)
+			_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
+			await _hero_shot("%s_bossface_%s_%d" % [tag, part[0], i], 10)
+			await create_timer(0.35).timeout
+	_lv.player_ctrl.set_view(&"tp")
 
 
 func _level(kind: String, lv: int, nl: int, want: Array, seen: Dictionary) -> void:
@@ -212,6 +258,8 @@ func _level(kind: String, lv: int, nl: int, want: Array, seen: Dictionary) -> vo
 				break
 	if want.has("boss") and boss_id != "":
 		await _room_shot(b, boss_id, tag + "_boss")
+	if want.has("bossface") and boss_id != "":
+		await _boss_face(b, st, tag)
 	if want.has("out") and lv == nl - 1:
 		for id: String in (b.link_points as Dictionary).keys():
 			await _at_point(b, b.link_points[id], tag + "_out")

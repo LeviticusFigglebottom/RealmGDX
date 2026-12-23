@@ -1,0 +1,27 @@
+#! menu=1 seed=11 quit_s=270
+# Interface scale at its highest, a mod turned on, New Journey's own pages at large text
+size 1600x900
+click settings
+click display
+scroll 300
+note interface scale: the slider and the line under it
+shot scale_row
+do tool._scale(1.25)
+wait 1
+note the title at 1.25
+shot scale_settings_125
+click back|close|done
+shot title_125
+click NewGameButton
+shot nj_125
+do tool._scale(0.75)
+wait 1
+shot nj_075
+do tool._scale(1.0)
+click WizardBackButton
+click ModsLinkButton
+note the heathland kit in the list, and what its button says
+shot mods_list
+click heath
+wait 1
+shot mods_on

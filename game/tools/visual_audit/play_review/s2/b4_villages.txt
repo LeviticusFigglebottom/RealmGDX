@@ -1,0 +1,39 @@
+#! seed=11 quit_s=285
+# Other towns with the country off (docs/cloud/y/VILLAGES.md): each has its own people
+till 10
+ride zanigard
+note the arrival card
+shot zanigard_arrival
+esc
+till 12
+at -38 3 -33 6
+note Zanigard's woodreeve with the staff
+shot zanigard_woodreeve
+at 0 -8 -6 -22
+shot zanigard_stalls
+ride wilimere
+esc
+till 12
+at -15 -10 -20 -14
+note Wilimere's pit-warden
+shot wilimere_warden
+at 0 -8 -6 -22
+note five stalls, five strangers behind them
+shot wilimere_stalls
+ride uloholt
+esc
+till 7.25
+at -2 18 -6 14
+note Uloholt's ferry-elder with the pail, clear of the well
+shot uloholt_elder
+till 12
+at 6 -14 2 -20
+note no Vespera here
+shot uloholt_square
+at 27 12 34 16
+note the drill yard: no Ser Aldric, no recruits in a line
+shot uloholt_yard
+at 9 34 12 40
+note the stable: no Maud, no prompt
+shot uloholt_stable
+expect maud

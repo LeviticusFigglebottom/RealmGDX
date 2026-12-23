@@ -1,0 +1,56 @@
+#! seed=11 menu=1 quit_s=290
+# The great crown attacks: the host, the battle, the siege of Ulengard (docs/cloud/u/SIEGE.md)
+click NewGameButton
+click Experience_ruler
+wait 4
+click Crown_great
+begin
+esc
+use -33.5 -24 map table|council|study
+pick realm_plots|plots
+note the plots page
+shot plots
+key ui_cancel
+use -33.5 -24 map table|council|study
+pick realm_decrees|decree
+shot decrees
+pick muster
+wait 1
+esc
+at 4 0 6 8
+note the levy on the green
+shot levy
+use -33.5 -24 map table|council|study
+pick realm_decrees|decree
+pick war|declare
+wait 1
+shot declared
+esc
+night
+till 8
+hours 1
+wait 2
+shot march_card
+pick march|with_host|lead
+wait 4
+note the battle as it opens round you
+shot battle_open
+film battle 10 0.8
+do tool._fight_line()
+until 60 terms|fight_on|accept
+shot terms
+pick fight_on|on
+hours 6
+wait 2
+shot siege_card
+pick ride|siege|go
+wait 6
+tosiege 7
+note the camp, the works, the engines before Ulengard
+shot siege_works
+tosiege 1.4
+key interact
+shot siege_choice
+pick storm|ladders|attack
+wait 2
+film storm 10 0.8

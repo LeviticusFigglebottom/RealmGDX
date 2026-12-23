@@ -1,0 +1,39 @@
+#! seed=1 quit_s=285
+# Boats, the ferry, the race, the swim (docs/cloud/n/reach/water.md)
+coin 400
+till 14
+at -55 21 -60 23
+note the ferry's landing by day
+shot ferry
+use -60 23 ferry|cross
+shot ferry_card
+esc
+till 17
+use -55 28.4 wade|boat|hire
+note Wade's Boats
+shot wade_card
+pick hire
+wait 1
+esc
+at -66 30 -71 30.3 -0.2
+note the skiff off the jetty's head
+shot skiff
+at -69.1 30.25 -71.3 30.25 -0.3
+key interact
+wait 1
+shot aboard
+hold move_forward 3
+note the rower, side on, with empty hands
+film rowing 6 0.5
+land fishing 1.6
+note pail and basket on the bank
+shot race
+key interact
+pick buy:rod
+pick cast
+shot cast
+esc
+till 21
+at -55 21 -60 23
+note the ferry tied up
+shot ferry_night

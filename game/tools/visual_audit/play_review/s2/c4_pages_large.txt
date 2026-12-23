@@ -1,0 +1,24 @@
+#! seed=11 text=1.75 quit_s=285
+# The pages with the text at its largest
+coin 600
+note the HUD with the largest text
+shot hud_large
+screen open_character sheet_large
+screen open_inventory pack_large
+screen open_journal journal_large
+screen open_map map_large
+screen open_ledger ledger_large
+screen open_crafting crafting_large
+screen open_travel travel_large
+use 6.5 -22.5 notice board
+shot board_large
+esc
+talk any
+key interact
+wait 1
+shot talk_large
+esc
+key pause
+wait 0.8
+shot pause_large
+esc

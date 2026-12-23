@@ -1,0 +1,34 @@
+#! seed=11 disc=hybrid quit_s=285
+# Spells against men who strike back: the road and the crag (docs/cloud/sk/reach/magic_bodies.md, magic_foes.md)
+till 10
+at 150 -9 190 -14 -0.12 0.5
+key weapon_slot_2
+stage highwaymen
+note toll-takers, a hedge-caster among them if the draw gives one
+shot road_foes
+use 157 -10 toll|speak|stand|road
+pick fight
+wait 1.0
+film road_windup 8 0.3
+key cast_bolt
+film road_flame 5 0.2
+key spell_slot_2
+key cast_bolt
+film road_tide 5 0.2
+do tool._fight_line()
+view
+wait 0.5
+key spell_slot_3
+key cast_bolt
+film road_storm_fp 5 0.2
+view
+film road_after 4 0.5
+do tool._fight_line()
+at -34 166 -34 176 -0.1
+note the crag's fire, tower and men
+shot crag
+key spell_slot_1
+key cast_bolt
+film crag_flame 6 0.25
+key cast_touch
+film crag_touch 6 0.25
