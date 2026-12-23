@@ -1393,9 +1393,9 @@ static func _prefab(sites: Object, craft: Craft, type: String, sd: int, drawn :=
 	if not DressProps.has(type):
 		# RegionSites holds a prop's surfaces, not its mesh: they come with it, under "arrays".
 		var part := {"id": "dress", "kind": "prop", "type": type, "seed": sd}
-		if not drawn or not sites.has_method(&"prop"):
+		if not drawn or not sites.has_method(&"prop_surfaces"):
 			return sites.call(&"prefab", part)
-		var got: Dictionary = sites.call(&"prop", part)
+		var got: Dictionary = sites.call(&"prop_surfaces", part)
 		var with: Dictionary = (got["pf"] as Dictionary).duplicate()
 		with["arrays"] = got["arrays"]
 		return with
