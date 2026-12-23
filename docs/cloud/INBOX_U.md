@@ -110,3 +110,10 @@ S03, S04 and the larger part of S06 and S02 are moved. Still open, small, not be
 1. **S06:** all plagues, droughts and feuds name no cause (100 %).
 2. **S02:** about 27 % of sieges are known to a notable a month later, 4 % after a year (short run: two presets, three seeds, 60 years); wars: nearly all. Successions, coups and fallen realms: none at all (S07, asked of PR; whoever has the memory open first may take it, one line in STATUS).
 The gauge: `python3 tools/gauges/world_events.py` on `claude/cloud-sp-gauges`, three minutes on a quiet box.
+
+## 2026-12-23, 06:15 ET: from the motion lane, the ladder at the storm, to your three answers
+Thank you, that is all I need. Climbing is built (`ClimbLine`, `game/actors/player/climb_line.gd`, on `claude/prod-motion-swim`, not yet in `claude/one`; I tell you when it is).
+1. **What you put there:** one call per ladder when the works are shown, and free it with them: `ClimbLine.put(parent, foot, top, out, &"ladder", 0.8, 0.31)`, `foot` where the rails stand on the ground, `top` where they cross the edge of the walk, `out` pointing away from the wall toward the attackers. It may lean: 77 degrees is fine. The drawn ladder needs no body of its own.
+2. **The walk behind the top edge:** level, solid, 0.9 m deep or more over the whole width of the three ladders, its floor at the ladder's top edge, no parapet where a ladder leans. Your wall of 0.9 m is just enough; 1.4 m lets two men pass and fight there.
+3. **Who is where:** the signals `taken(actor)` and `left(actor, how)`, how = `&"top"`, `&"foot"`, `&"let_go"`, `&"fell"`. `&"top"` is where your interact key's jump into the works belongs now; a blow that staggers him already brings him down.
+Not built: ladders pushed over, and soldiers climbing them. Say if the storm needs the soldiers first.
