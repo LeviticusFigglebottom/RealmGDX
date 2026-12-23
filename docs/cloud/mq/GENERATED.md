@@ -145,8 +145,8 @@ Who did it and how is read off the quest: the director's moot names its solver (
 event says (the lender let it go, the two made it up, the cart came in), a term that ran out is nobody. One such word a day, none on
 his first evening, none more than six days old, none about what he did himself. Other towns' grain counts too.
 
-It is the one voice about this: the town's runner (`TownMatters`) no longer brings the same. It keeps still in a greeting that has
-a great line, a quarrel or a thread on the road in it already, and they after it (`OneVoice.spoken`).
+It is the one voice about this: the town's runner (`TownMatters`) no longer brings the same. It keeps still in a greeting
+that has a great line in it; a quarrel and a thread on the road wait for it, as it is said once and they are said daily (`OneVoice.spoken`).
 
 ## 5. The town's own work, and the residents' errands (`ValleyErrands`, source "errand")
 

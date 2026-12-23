@@ -3,7 +3,7 @@ extends SceneTree
 ## Flagon). Whoever he speaks with, or passes, tells him how the notices he left were ended, and by whom.
 ##   LF0  New Journey; the board read by E; nothing taken    LF1  nobody speaks of it on the first evening
 ##   LF2  a townsman says how a notice ended, truly by the quest's own state, at most one a day, and on the first day after its end that
-##        he speaks with anybody who has not a quarrel, a story or the road to talk of (OneVoice: that comes first, this another day).
+##        he speaks with anybody who has not a great line to talk of (OneVoice: that comes first, this another day).
 ##        (It was "within two days". Three may end in one night, and one is told a day; so each day is looked at by itself.)
 ##   LF3  0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_left.gd [-- planted]   (PLANTED: silence; LF2 must fail)
@@ -57,7 +57,7 @@ func _greet() -> Array:
 		if ValleyTalk.of(p.v).is_open():
 			var kinds: Array = ValleyTalk.of(p.v).last_response.get("lines", []).map(func(l: Dictionary) -> String: return String(l.get("kind", "")))
 			print("  greets %s: %s" % [key, kinds])
-			if not kinds.any(func(k: String) -> bool: return k in ["stories", "onward", "matters"]):
+			if not kinds.any(func(k: String) -> bool: return k == "stories"):
 				_free[int(p.v.session.chronicle.call(&"get_tick")) / 1440] = true
 			for l: Dictionary in ValleyTalk.of(p.v).last_response.get("lines", []):
 				if String(l.get("kind", "")) == "pleas":
