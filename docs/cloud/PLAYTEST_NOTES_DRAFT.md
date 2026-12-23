@@ -1,9 +1,9 @@
-# REALM: Living World, playtest of 2026-12-23 (`@SHA@`): DRAFT, nothing is published
+# REALM: Living World, playtest of 2026-12-23 (`427dbe9da`): DRAFT, nothing is published
 
 A playtest build of the overhaul in progress. It is a pre-release: `main` has not taken the overhaul yet.
 
 ## Download and run
-1. Download **`REALM_Playtest_@SHA@_win64.zip`** (`@SIZE@` bytes, SHA-256 `@HASH@`).
+1. Download **`REALM_Playtest_427dbe9da_win64.zip`** (`173583566` bytes, SHA-256 `e9715d3511a5b52856e7ab214a5ad39bcedfd6b8bb21f755717618479214271e`).
 2. Extract it to any folder.
 3. Run `PLAY_REALMGDX.bat` (or `RealmGDX.exe`). `HOW_TO_PLAY.txt` lists the controls.
 
@@ -30,7 +30,7 @@ New here: every New Journey now has its own save. In the older builds, a second 
 
 ## Known problems, being worked on
 - Begin with **A Guided Beginning**. The other five ways to begin are early.
-- Loading a journey takes a while: @LOAD@ on our PC.
+- Loading a journey takes a while: about 35 seconds on our PC.
 - The guards shout after a thief but come very late, and a burnt granary is hardly spoken of.
 - Grain is dear on your first morning in the first world you are offered: Marta's errand takes 48 of your 150 coppers. The stall tells you the price first.
 - The first notice on the board, "Bread for Fenarfell", cannot be finished: the road there is still closed. Ser Aldric offers it too.
