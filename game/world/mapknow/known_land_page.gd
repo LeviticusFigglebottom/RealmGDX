@@ -106,6 +106,8 @@ func _show_near(near: bool) -> void:
 	atlas_view.visible = near
 	_near_btn.set_pressed_no_signal(near)
 	_far_btn.set_pressed_no_signal(not near)
+	_near_btn.theme_type_variation = &"PrimaryButton" if near else &""      # which page lies open, whoever has the focus
+	_far_btn.theme_type_variation = &"" if near else &"PrimaryButton"
 	orch.call(&"_queue_text_floor_pass")       # the window measures its page again
 	if near:
 		atlas_view.call(&"refresh", true)
