@@ -1,4 +1,4 @@
-# Result 1223_134824_dungeons (part, 1 to come, 13:58 UTC, by GT8)
+# Result 1223_134824_dungeons (final, 13:58 UTC, by GT8)
 - branch: claude/prod-ladders@bc7332b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | build_sewer_fey_hollow | 0 | 215 | 0 | 0 |
 | ladders | 1 | 176 | 0 | 0 |
 | ladders_plant_bare | 1 | 142 | 0 | 0 |
+| op_lint | 0 | 91 | 0 | 0 |
 
 **build_sewer_fey_hollow** (rc=0, 215 s)
 ```
@@ -40,6 +41,16 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 SUMMARY test_site_ladders: 1 passed, 2 failed
 ```
 
+**op_lint** (rc=0, 91 s)
+```
+```
+
 Run on claude/prod-ladders bc7332b0, as the text asks (the header names another branch). test_site_dungeon_builder and test_site_dungeon_walk do not exist there; test_site_dungeon_build of the two kinds with ladders (sewer, fey_hollow) builds and walks, and runs in their place. Added: `--plant=bare`.
+
+**LA1 and LA2 are green** (12 ladders, nothing missing, nothing in front of them; the way down taken, climbed, and out again). `--plant=bare`: LA2 red as asked.
+
+**LA3 is still red, and it is not the place he walks to.** Two things seen, from the output and the code (not traced further):
+1. The test puts him at 0.0 aside, 1.0 m out; twenty ticks later, with no push of the stick, he stands at 0.31 aside, 0.25 m out. Something shoves him 0.8 m while he stands still, so the floor there or a body beside it is not as free as LA1 finds it.
+2. Where he ends (up 0.009, aside -0.336, out 0.223, move_dir 0.99 into the ladder) every bound of `LineClimb.seek` for a ladder that leads up is met: aside under 0.4, out between -0.05 and 0.795, on the floor or within its reach. So the refusal must lie before or beside those bounds: the ladder of level 1 not in the group or not visible in the tree, its `hangs_from`, or `RigActor._seek_line` returning early (down, staggered, blocking). One print of those four would settle it.
 
 
