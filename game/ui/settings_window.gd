@@ -682,7 +682,7 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 		_log_place.name = "PlayLogPlace"
 		_log_place.custom_minimum_size = Vector2(200, 0)
 		_log_place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_log_place.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY   # a path has no spaces to break at
+		_log_place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # breaks where _may_break says
 		right.get_parent().get_child(0).add_child(_log_place)
 	_rows[key] = rec
 
@@ -696,14 +696,22 @@ func _refresh_log_place() -> void:
 	var on := bool(_read(PLAY_LOG_KEY))
 	if scene is LivingValley:
 		var p := ValleyPlayLog.of(scene as LivingValley).place()
-		_log_place.text = ("Written to: %s" if on else "It would be written to: %s") % p
+		_log_place.text = ("Written to: %s" if on else "It would be written to: %s") % _may_break(p)
 	else:
 		var root_dir := String(_opts.get("saves_root", "user://saves"))
-		_log_place.text = "One file for each sitting, in the journey's own folder under %s" % ProjectSettings.globalize_path(root_dir)
+		_log_place.text = "One file for each sitting, in the journey's own folder under %s" % _may_break(ProjectSettings.globalize_path(root_dir))
+
+
+## A path has no spaces to break a line at: an unseen break is put after each of its marks.
+static func _may_break(path: String) -> String:
+	var out := path
+	for mark: String in ["/", "\\", "_", "-", "."]:
+		out = out.replace(mark, mark + "\u200b")
+	return out
 
 
 func log_place_text() -> String:
-	return _log_place.text if _log_place != null else ""
+	return _log_place.text.replace("\u200b", "") if _log_place != null else ""
 
 
 func _show_scale() -> void:

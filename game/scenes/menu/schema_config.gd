@@ -53,6 +53,7 @@ var _values: Dictionary = {}
 var _preset_baseline: Dictionary = {}
 var _user_overrides: Dictionary = {}
 var _last_forecast: Dictionary = {}
+const RuleAdvice := preload("res://scenes/menu/rule_advice.gd")
 var _dynamic_keys: Dictionary = {}
 ## c-config: whether the menu offers the rules the country round Belorgard reads (schema `reach_region`): -1 asks
 ## the game (JourneyPlaces.region_on(), the switch ValleyWorld builds the region by), 0 no, 1 yes (tests).
@@ -409,6 +410,7 @@ func apply_preset(preset_id: String) -> Dictionary:
 	_values = next_vals
 	_preset_baseline = next_vals.duplicate(true)
 	_user_overrides.clear()
+	_last_forecast = {}                # it was of the realm chosen before
 	return {"ok": true, "error": "", "preset": preset_id}
 
 
@@ -880,6 +882,17 @@ func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionar
 	}
 	_last_forecast = result
 	return result
+
+
+## A rule report the forecast's own run brought (JourneyForecast), in run_forecast's form.
+func weighed(ok: bool, report: String) -> Dictionary:
+	var parsed := parse_rule_report(report)
+	var counts: Dictionary = parsed["counts"]
+	var exp_knobs := get_experimental_knobs()
+	var status := "rejected" if not ok else "adjusted" if int(counts["adjust"]) > 0 else "warnings" if int(counts["warn"]) > 0 or not exp_knobs.is_empty() else "healthy"
+	_last_forecast = {"ok": ok, "status": status, "preset": active_preset_id, "seed": active_seed, "error": "", "raw_report": report,
+		"hits": parsed["hits"], "derived": parsed["derived"], "counts": counts, "experimental": exp_knobs, "preview": {}}
+	return _last_forecast
 
 
 func get_last_forecast() -> Dictionary:
@@ -1508,7 +1521,7 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 	state_box["syncing"] = true
 
 	var pd := get_preset(active_preset_id)
-	(ui_handle["pitch_label"] as Label).text = "%s: %s" % [String(pd.get("label", active_preset_id)), String(pd.get("pitch", ""))]
+	(ui_handle["pitch_label"] as Label).text = "%s: %s" % [JourneyRules.realm_name(String(pd.get("label", active_preset_id)), _user_overrides, {}), String(pd.get("pitch", ""))]
 
 	var preset_buttons: Dictionary = ui_handle["preset_buttons"]
 	for pid in preset_buttons.keys():
@@ -1670,34 +1683,29 @@ func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
 		hits_vb.add_child(_make_label("These rules agree with one another; the realm will grow as set.", 14, Color("#9de0ad"), true))
 		return
 
+	# RuleAdvice: the worst first, in plain words, with a button that takes the advice.
+	const COLOURS := {"error": Color("#ff8a80"), "warn": Color("#ffc46b"), "adjust": Color("#8fd1ff")}
 	var shown := 0
-	for h in hits:
-		if shown >= 4:
-			break
-		var hd: Dictionary = h
-		var sev := String(hd.get("severity", "info")).to_upper()
-		var col := Color("#c7bca7")
-		if sev == "ERROR":
-			col = Color("#ff8a80")
-		elif sev == "WARN":
-			col = Color("#ffc46b")
-		elif sev == "ADJUST":
-			col = Color("#8fd1ff")
-		var act := String(hd.get("action", ""))
-		var sev_word := String({"ERROR": "Will not grow", "WARN": "Take care", "ADJUST": "Adjusted"}.get(sev, "Note"))
-		var txt := "%s: %s%s" % [sev_word, String(hd.get("message", "")), ("" if act.is_empty() else " (" + act + ")")]
-		hits_vb.add_child(_make_label(txt, 14, col, true))
-		shown += 1
-
-	for ex in exp_list:
+	for hd: Dictionary in RuleAdvice.sorted(hits):
 		if shown >= 5:
 			break
-		var ed: Dictionary = ex
-		var sr: Array = ed.get("supported_range", [])
-		var sr_txt := str(sr) if not sr.is_empty() else "tiny..huge (2..8 km)"
-		var txt := "Outside tried range: %s is %s (tried at %s)" % [rule_label(String(ed["key"])), str(ed["value"]), sr_txt]
+		var line := _make_label("", 14, COLOURS.get(String(hd.get("severity", "info")), Color("#c7bca7")), true)
+		hits_vb.add_child(RuleAdvice.row(self, hd, line, _advice_taken.bind(ui_handle)))
+		shown += 1
+
+	for ed: Dictionary in exp_list:
+		var txt := RuleAdvice.untried(self, ed)
+		if shown >= 7 or txt == "":
+			continue
 		hits_vb.add_child(_make_label(txt, 14, Color("#ffad6b"), true))
 		shown += 1
+
+
+## The advice of a clash was taken by its button: the rows follow, and a pad or keyboard player stands on the rule list's
+## first control again (the button is gone).
+func _advice_taken(ui_handle: Dictionary) -> void:
+	refresh_ui(ui_handle, true)
+	(ui_handle["tier_opt"] as Control).grab_focus()
 
 
 # ------------------------------------------------------------------ Player wording

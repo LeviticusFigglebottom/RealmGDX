@@ -79,7 +79,7 @@ static func _widest_word(c: Control, text: String) -> Array:
 	var best := 0.0
 	var word := ""
 	for line: String in text.split("\n"):
-		for wd: String in line.split(" ", false):
+		for wd: String in line.replace("\u200b", " ").split(" ", false):      # an unseen break is a break too
 			var w := f.get_string_size(wd, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			if w > best:
 				best = w
