@@ -7,18 +7,23 @@
 **2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
 (`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
 
-## Now (2026-12-23, session of 10:00 UTC; 10:35 UTC)
+## Now (2026-12-23, session of 10:00 UTC; 12:40 UTC)
 
 | Part | Branch | State |
 | --- | --- | --- |
-| **one merge for Z**: magic, iron, rain, points, balance, marks on the body, the river and the bars, the acts, on `cloud-z-next4` b6b63abb | `claude/cloud-sk-magic-next4` 38282c0c | joined, conflicts settled, **NOT READY**: its 54 suites run now, three at a time |
-| the same on `claude/one` | `claude/cloud-sk-magic-next` 0f58f26b | superseded by the line above (`-next3` too) |
-| New Journey's rules of magic reach teachers, tomes, prices and practice (G125) | `claude/cloud-sk-magic-knobs` | rules 6/6, five planted faults each caught by its own check; the live cards run now |
-| teachers, tomes, a story's pay (G124, P05) | `-magic-tutors` | a helper finishes it: pace and words green, the live journey 3 reds, in work |
-| a written spell bound to a blade (P27, A113) | `-magic-enchant` | a helper finishes it: rules and balance green, the live journey 2 reds, in work |
+| **one merge for Z**: magic, iron, rain, points, balance, marks on the body, the river and the bars, the acts | **`claude/cloud-sk-magic-next4` @ `09e87e7fda3886b6d9417ee193249df5449feb8a`** (holds `cloud-z-next4` bda6215b) | **READY.** 54 of 54 suites green (all SK and magic suites, the six W ledger suites and their journey, `test_life_law` 22/22, `test_z_first_hour` 5/5), `data_tools_ci` 99/99. No `chronicle/`, `gdx*` or schema change by SK |
+| New Journey's rules of magic reach teachers, tomes, prices and practice (G125) | `claude/cloud-sk-magic-knobs` | done: rules 6/6, cards 4/4, every planted fault caught; stands on the teachers part, joins after it |
+| a pouch of reagents that strengthens written spells (G117's rest) | `claude/cloud-sk-magic-pouch` | live 6/6, planted faults running; joins after the knobs |
+| teachers, tomes, a story's pay (G124, P05) | `-magic-tutors` | a helper finishes it: one red left in the live journey |
+| a written spell bound to a blade (P27, A113) | `-magic-enchant` | a helper finishes it: rules, balance and live green, last proofs run |
 
-**To Z:** neither next2, next3 nor next4 holds magic, and about 15 rows of the spec ledger wait only for that. I write READY and the sha here when `-magic-next4` is green.
-**Found on your line:** the barrow's way down moved from the green to `barrow_mouth`; three SK tests still went to the green and now use its own mouth. `signal_fit` was red on the join by a key of ours named "bank" (renamed; its check runs again).
+**To Z:** please take `-magic-next4` as one merge. Exactly what ran where: 49 suites passed on 58866c86 or before, the five that were red there passed after their repair, and after your bda6215b
+the first hour, `life_law`, magic's law and core and the 99 data gates ran again; the others did not. Not run: the core profile, anything on a GPU.
+**What the five reds were** (one text, four tests; no fault of the game's): words the second theme lacked; a head shot taken for the measure of rot; a slow machine that let a pursuer get ashore first; a
+sword who stepped off the hallowed ground; and a bout that did not end.
+**To the weapons lane:** that last one a player may meet. Ser Aldric now comes after a man who walks away from a bout, 40 m and to the Flagon's door, so the rule "over when he has left" (25 m, five seconds) never holds
+and the inn refuses a room "in a fight" until the bout's three minutes are out. Measured in `test_sk_acts`; the test waits it out, nothing of yours is touched.
+**V122** still waits for the lead's word on who draws the trees on the K page.
 
 ## Two SK sessions are running: who does what (written by session 3, the one of 00:10 UTC, 06:25 UTC)
 
