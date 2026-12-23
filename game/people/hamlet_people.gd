@@ -138,7 +138,7 @@ static func generate(culture: String, rule: String, seed: int, entity: int) -> S
 			ok = ok and not is_instance_valid(re.search(out.to_lower()))
 		if ok:
 			break
-	return out
+	return out.replace("~", "")      # the mark that keeps a particle small ("~ter"; docs/CULTURES.md, Finishing) is never shown
 
 
 static func _expand(rules: Dictionary, rule: String, seed: int, entity: int, attempt: int, n: Array, depth: int) -> String:

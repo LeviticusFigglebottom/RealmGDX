@@ -520,6 +520,8 @@ $godotSuites = @(
     @{ Name = "test_town_work_time"; Script = "res://tests/townlife/test_town_work_time.gd" },
     @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
     @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
+    # Cloud CT, A40 and V109: a stall of his own founded, staffed and run for two weeks by keys.
+    @{ Name = "test_town_own_week"; Script = "res://tests/townlife/test_town_own_week.gd" },
     # Cloud CT, A48: the paired run from New Journey, with and without a prayer (the wind that comes back, what a keeper asks).
     @{ Name = "test_town_blessing_live"; Script = "res://tests/townlife/test_town_blessing_live.gd" },
     @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },

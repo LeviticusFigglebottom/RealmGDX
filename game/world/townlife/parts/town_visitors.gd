@@ -128,6 +128,7 @@ func spots(tl: Object, lv: Node) -> Array:
 	_centre = c
 	var taken: Array = ((tl.call(&"valley_town", lv) as Dictionary).get("places", []) as Array).map(func(p: Dictionary) -> Vector3: return p["pos"])
 	taken.append_array(fronts)
+	taken.append_array(TownOwn.valley_front(lv))      # a player's own stall may stand there
 	var gap := float(cfg().get("gap_m", 4.0))
 	for o: Array in (cfg().get("at", []) as Array):
 		var p := c + Vector3(float(o[0]), 0.0, float(o[1]))

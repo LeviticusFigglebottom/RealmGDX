@@ -6,6 +6,7 @@ extends SceneTree
 ##   N2  a single-string terminal (imperial `cognomen_rufus`) gives its own text
 ##   N3  same seed and entity give the same name twice (deterministic); two entities differ somewhere
 ##   N4  list-only cultures (hearthfolk given_m / family) still give names in bounds
+##   N5  the mark that keeps a particle small ("~ter") is never in a name, and the particle stays small
 ##   godot --headless --path game --script res://people/tests/test_hamlet_people_names.gd
 
 var _fails := 0
@@ -42,5 +43,13 @@ func _initialize() -> void:
 			if n.length() < 3 or n.length() > 13:
 				bad += 1
 		_ok(bad == 0, "N4 hearthfolk.%s: %d of 40 out of bounds" % [rule, bad])
+	var marked := 0
+	var small := 0
+	for e in 60:
+		var n := HamletPeople.generate("fenfolk", "family", 3, e)
+		marked += int(n.contains("~"))
+		small += int(n.contains("van ") or n.contains("ter "))
+	_ok(marked == 0, "N5 fenfolk.family: %d of 60 show the ~ mark" % marked)
+	_ok(small > 0, "N5 no fenfolk family with a particle in 60: the check above saw nothing")
 	print("test_hamlet_people_names: %d/%d" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
