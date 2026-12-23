@@ -31,7 +31,7 @@ approval is `CompanionParty`'s, and the time is the valley's own clock.
   less, and poise to 0.7x-1.5x. A war band full of retainers keeps a new companion at the rail (`WarBand.cap_for`).
   The camp fire burns for 25 s and leaving bodies walk for 12 s; both are then freed.
 - **Simple by default:** E on a person; one card per person (talk, weapon, follow, hold, camp, part ways).
-  **Deep on request:** the card's facts show approval and tier, the weapon, the order and the loyalty perk at 70.
+  **Deep on request:** the card's facts show approval and tier, the weapon, the order and the bond at 70 (what it gives, felt within 12 m: LIFE_GAPS.md plan 1).
 - Per player slot: everything reads `lv.local_slot`, and the deed handler judges the deed's own slot. No random draws
   (camp banter is `CompanionParty`'s RealmRng pick).
 

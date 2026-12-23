@@ -61,7 +61,7 @@ func hall_pos(v: Node) -> Vector3:
 func interact_candidates(v: Node, _pos: Vector3, _fwd: Vector3) -> Array:
 	lv = v
 	var at := hall_pos(v)
-	if at == Vector3.INF or council() == null:
+	if at == Vector3.INF or council() == null or AwayTown.is_away(v):   # cloud Y: the hall stands in the home town
 		return []
 	var reach := float((ValleyCouncil.data().get("hall", {}) as Dictionary).get("reach_m", 2.6))
 	return [{"id": "faction_hall", "pos": at, "reach": reach, "fixed": true}]
@@ -320,14 +320,14 @@ func _on_choice(id: String) -> void:
 			_open_room()
 			return
 		"sleep":
-			last_result = sleep_until(_next_morning_tick())
-			_say(W("room_title"), W("slept"))
-			_open_room()
+			last_result = sleep_until(_next_morning_tick(), func() -> void:
+				_say(W("room_title"), W("slept"))
+				_open_room())
 			return
 		"wait":
-			last_result = sleep_until(_sitting_morning_tick())
-			_say(W("room_title"), W("waited") + (" " + last_crier if last_crier != "" else ""))
-			_open_room()
+			last_result = sleep_until(_sitting_morning_tick(), func() -> void:
+				_say(W("room_title"), W("waited") + (" " + last_crier if last_crier != "" else ""))
+				_open_room())
 			return
 		"records":
 			var lines: PackedStringArray = []
@@ -373,30 +373,24 @@ func _sitting_morning_tick() -> int:
 	return day * 1440 + _wake_minute()
 
 
-## Runs the living clock on to `target` (the sky follows), as a night's rest does (ValleyOrientation).
-func sleep_until(target: int) -> Dictionary:
-	var s := _session()
-	var ch: Object = s.get(&"chronicle") as Object
-	var t0 := int(ch.call(&"get_tick"))
-	if target <= t0:
+## Runs the living clock on to `target` (the sky follows), as a night's rest does (ValleyOrientation.pass_then), then
+## calls `then`: at once, or when the hours have passed behind the card.
+func sleep_until(target: int, then := Callable()) -> Dictionary:
+	var minutes := target - ValleyOrientation.visible_minute(lv)
+	if minutes <= 0:
+		if then.is_valid():
+			then.call()
 		return {"ok": true, "advanced_min": 0}
-	var clock: Variant = lv.get(&"living_clock")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(target - t0)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", target)
-		s.call(&"sync_all")
+	return ValleyOrientation.pass_then(lv, minutes, ValleyOrientation.SLEEP_TITLE, ValleyOrientation.SLEEP_LINE, _slept.bind(then))
+
+
+func _slept(then: Callable) -> void:
+	var s := _session()
 	if s.has_method(&"flush_p5_day"):
 		s.call(&"flush_p5_day")
-	var t1 := int(ch.call(&"get_tick"))
-	var rig: Variant = lv.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(t1, 1440)) / 60.0, r.is_clock_held())
-		r.acknowledge_tick(t1)
 	on_valley_tick(lv, 0.0)
-	return {"ok": true, "from_tick": t0, "to_tick": t1, "advanced_min": t1 - t0}
+	if then.is_valid():
+		then.call()
 
 
 # ------------------------------------------------------------------ the banner at the door

@@ -166,3 +166,71 @@ func _run() -> void:
 	var corrupt := (d as Dictionary).duplicate(true)
 	corrupt["biz"] = []
 	_gate("TM19", not bool(log2.from_dict(0, corrupt).get("ok", true)), "planted: a corrupt saved section is refused")
+	# ---- a house raised for a trade is kept by it (generated towns), whatever the draw or the trade says
+	var bt := {"sid": "bt", "entity": 1, "name": "Brewton", "tier": "town", "wealth": 1, "culture": "", "family": "", "trades": ["fish"], "facts": {},
+		"own_people": true, "buildings": [{"id": "x", "type": "brewery", "pos": Vector3.ZERO, "district": "", "role": "work"}]}
+	var bt_no := bt.duplicate(true)
+	bt_no["buildings"] = []
+	var held := 0
+	var bare := 0
+	for e2 in 40:
+		bt["entity"] = e2
+		bt_no["entity"] = e2
+		held += int(TownModel.may_have(seed, bt, "brewery"))
+		bare += int(TownModel.may_have(seed, bt_no, "brewery"))
+	_gate("TM20", held == 40 and bare == 0, "a brewery the planner raised always has its brewer; planted: the same towns without the house do not (%d, %d of 40)" % [held, bare])
+	# ---- how long an act takes: its own minutes, a night's work until its hour, a bed and a part's page nothing of their own
+	var watch_w := {"id": "w", "from_hour": 18, "until_hour": 6}
+	_gate("TM30", TownModel.minutes_of({"id": "j", "minutes": 60}, 600) == 60 and TownModel.minutes_of(watch_w, 22 * 60) == 480 and TownModel.minutes_of(watch_w, 120) == 240
+		and TownModel.minutes_of({"id": "b", "minutes": 30, "effects": [{"sleep": true}]}, 0) == 0 and TownModel.minutes_of({"id": "p", "handler": "arena"}, 0) == 0
+		and TownModel.minutes_of({"id": "q"}, 0) == int(TownCatalog.top()["act_minutes"]) and int(TownCatalog.top()["act_minutes"]) > 0, "an act takes the time it names; one that names none, the short default")
+	_gate("TM31", TownModel.in_its_hours(watch_w, 18 * 60) and TownModel.in_its_hours(watch_w, 5 * 60 + 59) and not TownModel.in_its_hours(watch_w, 6 * 60) and not TownModel.in_its_hours(watch_w, 12 * 60)
+		and TownModel.in_its_hours({"id": "j"}, 720), "a night's work begins from dusk to dawn only")
+	var gt := {"kind": "guard_tower", "bid": "x", "sid": "x"}
+	var by_day := TownModel.acts_for(gt, {"open": true, "day": 1, "done": {}, "money": 99, "minute": 720}).filter(func(e: Dictionary) -> bool: return String(e["act"]["id"]) == "night_watch")
+	var by_night := TownModel.acts_for(gt, {"open": true, "day": 1, "done": {}, "money": 99, "minute": 1200}).filter(func(e: Dictionary) -> bool: return String(e["act"]["id"]) == "night_watch")
+	_gate("TM32", String(by_day[0]["why"]) == "night" and bool(by_night[0]["enabled"]), "the night watch is not on offer at noon, and is at eight in the evening")
+	_gate("TM33", TownModel.takes_words({"minutes": 60}) == "Takes an hour." and TownModel.takes_words({"minutes": 180}) == "Takes 3 hours." and TownModel.takes_words(watch_w) == "Lasts until 06:00."
+		and TownModel.takes_words({"minutes": 10}) == "", "its button says how long", TownModel.takes_words({"minutes": 45}))
+	var twice: Array = []
+	for kid_l: String in TownCatalog.kind_ids():
+		for a_l: Dictionary in (TownCatalog.kind(kid_l).get("acts", []) as Array):
+			var btn := TownModel.priced(String(a_l["label"]), int(a_l.get("cost", 0)))
+			if int(a_l.get("cost", 0)) > 0 and (not btn.contains(str(int(a_l["cost"]))) or btn.count(" copper)") > 1):
+				twice.append(btn)
+	_gate("TM34", twice.is_empty() and TownModel.priced("Throw", 3) == "Throw (3 copper)" and TownModel.priced("Throw (3 copper a go)", 3) == "Throw (3 copper a go)"
+		and TownModel.priced("Throw (13 at a time)", 3) == "Throw (13 at a time) (3 copper)", "every button says its price, once", str(twice))
+	# ---- no workplace of a generated town stands dark, past the tier's cap too; a second house of a trade is a second business
+	var dk := {"sid": "dk", "entity": 3, "name": "Darkwell", "tier": "village", "wealth": 1, "culture": "", "family": "", "trades": ["grain"], "facts": {},
+		"own_people": true, "buildings": []}
+	var i_b := 0
+	for ty: String in ["inn", "smithy", "bakery", "temple", "temple", "temple", "watermill", "sawmill", "pottery", "tannery", "churchyard", "cooperage", "warehouse", "posting_house", "tavern", "lockup"]:
+		(dk["buildings"] as Array).append({"id": "h%d" % i_b, "type": ty, "pos": Vector3(float(i_b) * 10.0, 0, 0), "district": "", "role": "work"})
+		i_b += 1
+	(dk["buildings"] as Array).append({"id": "g", "type": "gibbet", "pos": Vector3(500, 0, 0), "district": "", "role": "work"})
+	var dkb := TownModel.plan_town(seed, dk)
+	var at: Dictionary = {}
+	var names_d: Dictionary = {}
+	var bids_d: Dictionary = {}
+	for b_d: Dictionary in dkb:
+		at[String(b_d["building_id"])] = String(b_d["kind"])
+		names_d[String(b_d["name"])] = true
+		bids_d[String(b_d["bid"])] = true
+	var dark: Array = (dk["buildings"] as Array).filter(func(b_x: Dictionary) -> bool: return not at.has(String(b_x["id"]))).map(func(b_x: Dictionary) -> String: return String(b_x["type"]))
+	var temples := dkb.filter(func(b_x: Dictionary) -> bool: return String(b_x["kind"]) == "temple").size()
+	_gate("TM21", dark == ["gibbet"] and temples == 3 and names_d.size() == dkb.size() and bids_d.size() == dkb.size() and dkb.size() > 8,
+		"a village of 16 workhouses keeps them all (its cap is 8), three temples as three; only the gibbet has no keeper", "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
+	dk["own_people"] = false
+	_gate("TM21p", TownModel.plan_town(seed, dk).size() <= 8, "planted: without the rule the same village stops at its cap")
+	# ---- a trade that lives only in its own house takes no place from one that needs a shop front (the bathhouse, the arena)
+	var fc := {"sid": "fc", "entity": 5, "name": "Fullcity", "tier": "city", "wealth": 2, "culture": "", "family": "", "trades": ["grain", "timber"], "facts": {},
+		"own_people": true, "buildings": []}
+	for i_f in 60:
+		(fc["buildings"] as Array).append({"id": "s%d" % i_f, "type": "townhouse", "pos": Vector3(float(i_f) * 10.0, 0, 0), "district": "", "role": "home"})
+	var before := TownModel.plan_town(seed, fc).map(func(b_x: Dictionary) -> String: return String(b_x["kind"]))
+	for ty: String in ["cooperage", "goldsmith", "glassworks", "sawmill", "charcoal_camp", "pottery"]:
+		(fc["buildings"] as Array).append({"id": "w_" + ty, "type": ty, "pos": Vector3(0, 0, 500), "district": "", "role": "work"})
+	var after := TownModel.plan_town(seed, fc).map(func(b_x: Dictionary) -> String: return String(b_x["kind"]))
+	var gone := before.filter(func(k_x: String) -> bool: return not after.has(k_x))
+	_gate("TM22", gone.is_empty() and after.size() == before.size() + 6 and before.size() >= 20,
+		"six house trades more in a full city push nobody out (%d kinds, then %d)" % [before.size(), after.size()], str(gone))
