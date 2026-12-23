@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 20 to come, 13:01 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 19 to come, 13:03 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_compass_goal | 1 | 1 | 1 | 0 |
 | test_orientation_card_moves_on | 1 | 118 | 0 | 1 |
 | test_orientation_line | 0 | 39 | 0 | 0 |
+| test_orientation_live | 0 | 351 | 0 | 2 |
 | test_orientation_never_sticks | 0 | 33 | 0 | 0 |
 | test_orientation_save_and_multislot | 0 | 65 | 0 | 1 |
 | test_qa_first_hour_and_save_fuzz_bot | 0 | 42 | 0 | 0 |
@@ -58,6 +59,11 @@ ORIENTATION MOVES ON: FAIL (4 checks, 4 failed)
 
 **test_orientation_line** (rc=0, 39 s)
 ```
+```
+
+**test_orientation_live** (rc=0, 351 s)
+```
+PROD_QUEST_LIVE: passed=19 failed=0
 ```
 
 **test_orientation_never_sticks** (rc=0, 33 s)
