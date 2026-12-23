@@ -37,6 +37,7 @@ var turn_y := 0.0                     # ... and how it is turned
 var _k := 0
 var _stream := 0
 var bark_skin := ""                   # what a trunk's bark is marked with near by: "furrow", "plate", "scar", "dash" or nothing
+var airy := false                     # a light crown (birch, willow, a young ash): no dark heart, more leaves, the sky shows through
 var _bole := false                    # the limb being built is a trunk: _skin() lays its moss, not limb()
 var _rings: Array = []                # the last limb's rings and its sides' colours and normals, for _skin()
 var _side_c := PackedColorArray()
@@ -272,10 +273,11 @@ func crown(ce: Vector3, rad: Vector3, role: String, dens: float, size: float, dr
 		mass(ce, rad * 1.02, role, 0.20, tone, sway * 0.5)
 		return
 	var area := 4.0 * PI * pow((pow(rad.x * rad.y, 1.6) + pow(rad.x * rad.z, 1.6) + pow(rad.y * rad.z, 1.6)) / 3.0, 1.0 / 1.6)
-	var count := int(area * dens * (1.30 if lod == NEAR else 0.24))
+	var count := int(area * dens * (1.30 if lod == NEAR else 0.24) * (1.30 if airy else 1.0))
 	var sz := size * (1.18 if lod == NEAR else 2.6)
 	# A darker heart, so a crown is deep and not a shell; gaps between the masses still let the sky through.
-	mass(ce - Vector3(0, rad.y * 0.05, 0), rad * 0.54, role, 0.34, tone * 0.58, sway * 0.5, 0.35)
+	if not airy:
+		mass(ce - Vector3(0, rad.y * 0.05, 0), rad * 0.54, role, 0.34, tone * 0.58, sway * 0.5, 0.35)
 	var gold := PI * (3.0 - sqrt(5.0))
 	var turn := r() * TAU
 	var keep := _k

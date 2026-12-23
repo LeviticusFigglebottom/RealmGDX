@@ -269,6 +269,7 @@ func _habit(hb: Dictionary) -> void:
 	stream(50)
 	var bole := h * 0.86
 	bark_skin = "scar" if String(p.get("habit", "")) == "beech" else "furrow"
+	airy = num("airy", 0.0) > 0.0
 	var pts := trunk(bole, girth, girth * 0.26, Vector3(r() - 0.5, 0, r() - 0.5) * h * float(hb["lean"]) * 2.0, float(hb["kink"]) * h * 0.13, "bark", 9, 7, moss)
 	roots(int(num("roots", 6.0)), girth * 2.4, girth, girth * 2.0, "bark", moss)
 	var rings: Array = hb["rings"]
@@ -327,6 +328,7 @@ func _birch() -> void:
 	var girth := 0.115 + h * 0.008
 	stream(50)
 	bark_skin = "dash" if has("mark") else ""
+	airy = true
 	var pts := trunk(h, girth, 0.028, Vector3(r() - 0.5, 0, r() - 0.5) * 1.5, 0.30, "bark", 7, 9, 0.0)
 	roots(4, girth * 2.0, girth, girth * 1.6, "mark" if has("mark") else "bark", 0.0)
 	stream(200)
@@ -483,34 +485,56 @@ func _snag() -> void:
 ## Willow: a stout bole, arching limbs, curtains of long leaves to a little over a rider's head.
 func _weeping() -> void:
 	var h := num("height", 84.0) / 16.0
+	var rise := num("rise", 1.0)
+	var wide := num("spread", 1.0)
 	const G := 0.30
 	stream(50)
+	airy = true
 	bark_skin = "furrow"
-	var pts := trunk(h * 0.62, G, G * 0.6, Vector3(r() - 0.5, 0, r() - 0.5) * 0.9, 0.4, "bark", 8, 5, 0.8)
+	var side := TAU * r()
+	var lean := Vector3(cos(side), 0.0, sin(side)) * num("lean", 0.4)
+	var pts := trunk(h * 0.62, G, G * 0.6, lean, 0.4, "bark", 8, 5, 0.8)
 	roots(6, 0.8, G, 0.55, "bark", 0.8)
 	stream(200)
-	var ends: Array = []
+	# A high uneven dome: a ring of boughs, each at its own height and lower on the side it leans to, a heart, and a few
+	# boughs that rise above it all.
+	var masses: Array[Vector3] = []
+	var sizes: Array[Vector3] = []
 	var top := pts[pts.size() - 1]
-	for i in 7:
-		var a := TAU * (float(i) + rr(-0.2, 0.2)) / 7.0
-		var reach := rr(1.25, 1.85)
-		var from := along(pts, rr(0.75, 1.0))
-		var to := top + Vector3(cos(a) * reach, rr(0.85, 1.5), sin(a) * reach)
-		bough(from, to, G * 0.36, G * 0.10, "bark", 5, 0.12, 3)
-		ends.append(to)
+	for i in 6:
+		var a := TAU * (float(i) + rr(-0.28, 0.28)) / 6.0
+		var reach := rr(1.05, 1.85) * wide
+		var to := top + Vector3(cos(a) * reach, rr(0.25, 1.15) * rise - 0.35 * cos(a - side), sin(a) * reach)
+		bough(along(pts, rr(0.72, 1.0)), to, G * 0.36, G * 0.10, "bark", 5, 0.12, 3)
+		masses.append(to)
+		sizes.append(Vector3(0.92, rr(0.48, 0.68), 0.92) * rr(0.88, 1.10))
+	masses.append(top + Vector3(0, 1.30 * rise, 0) - lean * 0.2)
+	sizes.append(Vector3(1.12 * wide, 0.86, 1.12 * wide))
+	for i in int(num("risers", 3.0)):
+		var a := side + PI + TAU * (float(i) + rr(-0.3, 0.3)) / maxf(num("risers", 3.0), 1.0)
+		var to := top + Vector3(cos(a) * rr(0.35, 0.95) * wide, (1.95 + 0.55 * float(i) * r()) * rise, sin(a) * rr(0.35, 0.95) * wide)
+		bough(pts[pts.size() - 1], to, G * 0.34, G * 0.08, "bark", 5, 0.05, 3)
+		masses.append(to)
+		sizes.append(Vector3(0.66, 0.60, 0.66) * rr(0.85, 1.15))
 	stream(300)
-	for e: Vector3 in ends:
-		crown(e, Vector3(0.95, 0.48, 0.95), "leaf", 13.0, 0.30, 0.8, 0.34, 0.5)
-	crown(top + Vector3(0, 1.45, 0), Vector3(1.25, 0.62, 1.25), "leaf", 13.0, 0.30, 0.7, 0.34, 0.5, 1.1)
+	for i in masses.size():
+		crown(masses[i], sizes[i], "leaf", 12.0, 0.30, 0.8, 0.34, 0.5, 1.1 if i > 6 else 1.0)
 	stream(400)
+	# The strands hang from the masses' own rims: long ones off the ring, short falls off the boughs above, so the crown comes
+	# down in steps.
 	var strands := int(num("strands", 34.0)) * (3 if lod == NEAR else 1)
 	for i in strands:
-		var a := TAU * (float(i) + r()) / float(strands)
-		var q := rr(1.2, 2.55)
-		var y0 := top.y + 1.15 - (q - 1.4) * 0.35 + rr(-0.25, 0.25)
-		var y1 := rr(1.75, 2.55)
-		var x := top.x * 0.8 + cos(a) * q
-		var z := top.z * 0.8 + sin(a) * q
+		var m := posmod(i, 6) if posmod(i, 4) != 3 else 7 + posmod(i / 4, maxi(masses.size() - 7, 1))
+		m = mini(m, masses.size() - 1)
+		var high := m > 5
+		var out := atan2(masses[m].z - top.z, masses[m].x - top.x)
+		var a := out + rr(-1.5, 1.5)
+		var x := masses[m].x + cos(a) * sizes[m].x * rr(0.55, 1.02)
+		var z := masses[m].z + sin(a) * sizes[m].z * rr(0.55, 1.02)
+		var y0 := masses[m].y + rr(-0.20, 0.15)
+		var y1 := y0 - rr(0.9, 1.7) if high else rr(1.55, 2.75)
+		if y0 - y1 < 0.3:
+			continue
 		var u := Vector3(cos(a), 0.25, sin(a)).normalized()
 		var hh := r()
 		if lod == FAR:
