@@ -382,10 +382,14 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 		for poi: String in scenic_of(bm):
 			if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi):
 				continue
-			for k in at.size():
+			var level := bool((wp.places.get(poi, {}) as Dictionary).get("level", false))
+			for kk in at.size() * (2 if level else 1):       # water wants level ground: once round for that, then as it comes
+				var k := posmod(kk, at.size())
 				key += 1
 				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed)
 				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
+					continue
+				if level and kk < at.size() and _fall(t, q) > float(_r("scenic_level_m", 0.9)):
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
@@ -409,3 +413,12 @@ static func _open_side(roads: Array, p: Vector2) -> float:
 				best = q.distance_to(p)
 				to = q - p
 	return atan2(to.x, to.y)
+
+
+## How far the ground falls or rises within ten metres of a spot.
+static func _fall(t: CountryTerrain, q: Vector3) -> float:
+	var worst := 0.0
+	for i in 8:
+		var a := TAU * float(i) / 8.0
+		worst = maxf(worst, absf(t.height(q.x + cos(a) * 10.0, q.z + sin(a) * 10.0) - q.y))
+	return worst

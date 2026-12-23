@@ -148,7 +148,8 @@
      "result": "It is lighter than it should be. Behind you the tide says something in the doorway.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:puffin_parliament": {
    "template": "scenic",
@@ -190,7 +191,8 @@
      "result": "Warm, and dirty white. The whole session falls silent and looks at you.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:glass_footprints": {
    "template": "scenic",
@@ -538,7 +540,8 @@
      },
      "result": "It goes over all at once, like a bride falling downstairs. Below, a wheel starts to grumble."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:long_table": {
    "template": "scenic",
@@ -616,7 +619,8 @@
      },
      "result": "It squeezes up cold between your toes. The sheep watch as if it were about time."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:white_hand": {
    "template": "scenic",
@@ -658,7 +662,8 @@
      "result": "It leaves a hole, right where one would feel for a pulse.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:organ_cave": {
    "template": "scenic",
@@ -740,7 +745,8 @@
      },
      "result": "There are eight there already, all green. You put yours down beside the smallest. {boon_text}"
     }
-   ]
+   ],
+   "level": true
   },
   "sc:rose_window": {
    "template": "scenic",
@@ -1019,7 +1025,8 @@
      "result": "At the end is a boat with nobody in it, and on the seat something left as a fare.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:butter_hole": {
    "template": "scenic",
@@ -1060,7 +1067,8 @@
      "result": "A keg, wax-sealed, with a hand print in the lid. The frog has gone to tell someone.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:breathing_ring": {
    "template": "scenic",
@@ -1224,7 +1232,8 @@
      "result": "You stop when you see that his hand has always been between the brooch and you.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:cairn_of_names": {
    "template": "scenic",
@@ -1385,7 +1394,8 @@
      "result": "It lets you. Your fingers go numb, then your elbow. In the leaf it leaves a bead of something worth a good deal to the wrong people.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:needle_bridge": {
    "template": "scenic",
@@ -1470,7 +1480,8 @@
      "result": "Your fingers close on a mussel the river had not finished opening.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:upside_down_boat": {
    "template": "scenic",
@@ -1506,7 +1517,8 @@
      },
      "result": "He looks at the lake for a long time. \"Next year,\" he says. But he has put his boots on. {boon_text}"
     }
-   ]
+   ],
+   "level": true
   },
   "sc:heron_court": {
    "template": "scenic",
@@ -1549,7 +1561,8 @@
      "result": "Long and grey, with a point as if it had been cut to write with.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:lamp_trees": {
    "template": "scenic",
@@ -1595,7 +1608,8 @@
      "result": "It comes up blue, cross, and holding a smaller one.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:stilt_shrine": {
    "template": "scenic",
@@ -1635,7 +1649,8 @@
      },
      "result": "Two knots on a floating log open, and look at you, and shut. {boon_text}"
     }
-   ]
+   ],
+   "level": true
   },
   "sc:stump_school": {
    "template": "scenic",
@@ -1831,7 +1846,8 @@
      },
      "result": "It is only water. The boy does not shout. He goes to tell his grandmother, which is worse."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:palm_of_debts": {
    "template": "scenic",
@@ -2026,7 +2042,8 @@
      },
      "result": "It runs like a clock again. Two men might be working here, if you did not look."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:ladder_town": {
    "template": "scenic",
@@ -2157,7 +2174,8 @@
      "result": "Your hand finds a gutter, and in the gutter a string of something round. A fish looks out of a window at you.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:silt_library": {
    "template": "scenic",
@@ -2194,7 +2212,8 @@
      },
      "result": "\"The road by the three willows is the safe one,\" it says, \"tell him so, if he comes.\" You would know those willows anywhere. {boon_text}"
     }
-   ]
+   ],
+   "level": true
   },
   "sc:ship_of_birds": {
    "template": "scenic",
@@ -2238,7 +2257,8 @@
      "result": "Green, as long as your finger. Every bird goes up at once, and for a moment she is under sail.",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:salt_widow": {
    "template": "scenic",
@@ -2280,7 +2300,8 @@
      "result": "It is very good salt. You look down the road too. It is hard not to. {boon_text}",
      "refused_state": "It has given what it had. Leave it some days."
     }
-   ]
+   ],
+   "level": true
   },
   "sc:judges_baobab": {
    "template": "scenic",
@@ -2396,7 +2417,8 @@
      },
      "result": "You hold the copper over the pool and let go of it. It turns over once, winks, and goes up like a lark. {boon_text}"
     }
-   ]
+   ],
+   "level": true
   },
   "sc:staircase_house": {
    "template": "scenic",
