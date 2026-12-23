@@ -17,7 +17,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import au_kit as k  # noqa: E402
+import animal_voices as av  # noqa: E402
 import generate_sfx_pack as g  # noqa: E402
+import people_sounds as ps  # noqa: E402
 
 SR = k.SR
 ROOT = Path(__file__).resolve().parents[2]
@@ -245,6 +247,206 @@ def hull_lift(n, rng):
     return x, 0.35
 
 
+def ramp(n: int, *pts) -> np.ndarray:
+    return np.interp(np.arange(n) / n, [p[0] for p in pts], [p[1] for p in pts])
+
+
+def breath(n: int, rng, lo: float, hi: float) -> np.ndarray:
+    x = g.sos_filter(g.colored_noise(n, "pink", rng), lo, hi, order=2)
+    return x / np.std(x) * 0.2
+
+
+def candle(rng, n: int = 9000) -> np.ndarray:
+    """One flame goes: the puff that takes it, then the wet hiss of the wick."""
+    puff = breath(n, rng, 160, 900) * ramp(n, (0, 0), (0.06, 1), (0.25, 0.12), (1, 0))
+    hiss = breath(n, rng, 2600, 9500) * ramp(n, (0, 0), (0.12, 0.2), (0.3, 0.3), (0.6, 0.08), (1, 0))
+    return puff + 0.7 * hiss
+
+
+def wick_out(n, rng):
+    x = np.zeros(n)
+    for i in range(int(rng.integers(4, 6))):                          # a cluster: four or five, not at once
+        put(x, candle(rng, int(rng.uniform(0.13, 0.2) * SR)), 0.005 + 0.045 * i + rng.uniform(0, 0.02), rng.uniform(0.45, 1.0))
+    return x, 0.08
+
+
+def dark_falls(n, rng):
+    """The room's air goes under; what is left is a slow breath in the low, twice, too large for a man."""
+    air = breath(n, rng, 70, 1500) * ramp(n, (0, 0), (0.03, 1), (0.22, 0.5), (0.42, 0.05), (1, 0.0))
+    chest = breath(n, rng, 38, 150) * ramp(n, (0, 0), (0.36, 0.0), (0.52, 1.0), (0.64, 0.25), (0.8, 0.85), (1, 0))
+    throat = breath(n, rng, 260, 620) * ramp(n, (0, 0), (0.4, 0.0), (0.53, 0.16), (0.64, 0.02), (0.8, 0.12), (1, 0))
+    return 0.45 * air + 1.5 * chest + throat, 0.5
+
+
+def wick_takes(n, rng):
+    x = breath(n, rng, 140, 800) * ramp(n, (0, 0), (0.1, 0.15), (0.24, 0.8), (0.4, 0.3), (1, 0))
+    x += 0.35 * breath(n, rng, 1500, 6500) * ramp(n, (0, 0), (0.05, 0.9), (0.2, 0.5), (0.5, 0.1), (1, 0))
+    for _ in range(11):                                               # the wick spits as it takes
+        put(x, ps.burst(0.006, 1800, 8000, 0.0012, rng), rng.uniform(0.02, 0.42), rng.uniform(0.08, 0.35))
+    return x, 0.15
+
+
+def heads(n, rng, turns: int, last: float, stop: bool) -> np.ndarray:
+    """Stone turning on stone: each head its own weight, its own start, a slow grind with catches in it."""
+    x = np.zeros(n)
+    for j in range(turns):
+        size = rng.uniform(0.7, 1.3)
+        d = rng.uniform(0.75, 1.15)
+        at = rng.uniform(0, max(0.05, last - d))
+        body = [(148 / size, 0.02, 1.0), (276 / size, 0.014, 0.8), (505 / size, 0.009, 0.6), (980 / size, 0.005, 0.35), (1900 / size, 0.003, 0.16)]
+        rate = rng.uniform(38, 70)
+        gr = groan(d, [(0, rate * 0.5), (0.3, rate), (0.55, rate * 0.7), (0.8, rate * 1.1), (1, rate * 0.35)], body, rng, 0.55)
+        env = ramp(gr.size, (0, 0), (0.15, 0.8), (0.45, 1.0), (0.52, 0.45), (0.6, 0.95), (0.9, 0.6), (1, 0))
+        dust = 0.5 * grit(gr.size, rng, 1200, 5000, 700)
+        put(x, (gr + dust) * env, at, rng.uniform(0.3, 1.0) ** 1.4)
+    if stop:                                                          # and all stand
+        put(x, stone(0.85, rng, 0.55), last - 0.02, 1.25)
+        put(x, stone(0.12, rng), last + 0.16, 0.12)
+    return x
+
+
+def heads_turn(n, rng):
+    return heads(n, rng, 10, 1.95, False), 0.12
+
+
+def heads_away(n, rng):
+    return heads(n, rng, 10, 1.9, True), 0.2
+
+
+def bench_over(n, rng):
+    x = np.zeros(n)
+    m = int(0.24 * SR)
+    put(x, groan(0.24, [(0, 60), (1, 130)], BEAM, rng, 0.5) * ramp(m, (0, 0), (0.6, 1), (1, 0.2)), 0.0, 0.3)
+    for at, a, size in ((0.11, 0.55, 0.3), (0.23, 0.65, 0.35), (0.36, 1.0, 0.9)):             # two benches, then the long table
+        put(x, ps.thud(170 - 80 * size, 62, 0.28, rng, 1.4, 0.2), at, 0.4 * a)
+        put(x, ps.struck("wood", "blunt", rng), at, 0.7 * a)
+        put(x, ps.struck("wood", "point", rng), at + rng.uniform(0.05, 0.09), 0.3 * a)
+    for j in range(8):                                                # tin and cups after
+        f = rng.uniform(900, 2100)
+        cup = ps.modes(0.22, [f, f * 1.72, f * 2.61, f * 3.9], [0.05, 0.035, 0.02, 0.012], rng) if j % 2 else ps.modes(0.08, [f * 0.6, f * 1.3], [0.009, 0.006], rng)
+        put(x, cup / np.max(np.abs(cup)), 0.42 + 0.075 * j + rng.uniform(0, 0.04), rng.uniform(0.08, 0.24) * (1 - 0.07 * j))
+    return x, 0.12
+
+
+def men_called(n, rng):
+    """One calls; from the next room two answer: duller, later, not together. No words."""
+    x = np.zeros(n)
+    put(x, ps.shout(rng, 178.0, 1.0, 0.42), 0.0, 1.0)
+    far = np.zeros(n)
+    put(far, ps.shout(rng, 142.0, 1.06, 0.36), 0.66, 1.0)
+    put(far, ps.shout(rng, 205.0, 0.95, 0.3), 0.88, 0.75)
+    room = g.sos_filter(far, 120, 1100, order=2)
+    late = np.zeros(n)
+    for d, a in ((0.019, 0.5), (0.037, 0.4), (0.061, 0.28), (0.09, 0.18)):
+        put(late, room, d, a)
+    return x + 0.75 * (room + late), 0.2
+
+
+def skin(rng, hz: float, hard: float) -> np.ndarray:
+    n = int(0.75 * SR)
+    t = np.arange(n) / SR
+    glide = 1 + 0.12 * np.exp(-t / 0.03)
+    x = sum(a * np.sin(2 * math.pi * hz * r * np.cumsum(glide) / SR) * np.exp(-t / d) for r, a, d in ((1, 1, 0.2), (1.59, 0.5, 0.11), (2.14, 0.35, 0.08), (2.65, 0.2, 0.06)))
+    slap = ps.burst(0.03, 300, 1200 + 3000 * hard, 0.006, rng)
+    put(x, slap / np.max(np.abs(slap)), 0.0, 0.15 + 0.5 * hard)
+    return fade(x / np.max(np.abs(x)), 0.0015, 0.1)
+
+
+def drum_below(n, rng):
+    x = np.zeros(n)
+    for at, a in ((0.03, 1.0), (0.6, 0.8), (1.17, 0.95)):
+        put(x, skin(rng, 68, 0.0), at + rng.uniform(-0.01, 0.01), a)
+    x = g.sos_filter(x, 30, 260, order=2)                             # through a floor of earth
+    late = np.zeros(n)
+    for d, a in ((0.045, 0.45), (0.11, 0.3), (0.19, 0.18)):
+        put(late, x, d, a)
+    return x + g.sos_filter(late, None, 160, order=2), 0.3
+
+
+def drum_near(n, rng):
+    x = np.zeros(n)
+    for i, at in enumerate((0.0, 0.27, 0.54, 0.69, 0.96, 1.23, 1.38)):
+        put(x, skin(rng, 92 if i not in (3, 6) else 121, 0.8), at + 0.004 + rng.uniform(0, 0.008), (1.0, 0.7, 0.85, 0.5, 0.95, 0.75, 1.0)[i])
+    return x, 0.25
+
+
+def paw(rng, w: float) -> np.ndarray:
+    n = int(0.16 * SR)
+    soft = ps.thud(105 - 30 * w, 52, 0.12, rng, 1.0, 0.05)
+    x = np.zeros(n)
+    put(x, soft, 0.0, 0.5 * w)
+    x += 0.8 * grit(n, rng, 900, 5500, 2600) * ramp(n, (0, 0), (0.1, 1), (0.4, 0.35), (1, 0))
+    return x
+
+
+def pads_round(n, rng):
+    x = np.zeros(n)
+    t = 0.05
+    i = 0
+    while t < 2.3:                                                    # four feet at a slow walk, nearer and farther as it circles
+        near = 0.55 + 0.45 * math.sin(2 * math.pi * t / 2.5 - 0.7)
+        put(x, paw(rng, 1.0), t, near * (1.0 if i % 2 else 0.75))
+        t += (0.13 if i % 2 else 0.27) * rng.uniform(0.9, 1.12)
+        i += 1
+    for at, d in ((0.35, 0.65), (1.35, 0.75)):                        # breath, through an open mouth
+        b = av._grunt(rng, 58.0, d, 0.7)
+        put(x, 0.22 * b + 0.3 * breath(b.size, rng, 300, 1700) * np.sin(np.linspace(0, math.pi, b.size)) ** 1.5, at, 0.8)
+    return x, 0.3
+
+
+def pack_comes(n, rng):
+    x = np.zeros(n)
+    for beast in range(4):
+        t = rng.uniform(0, 0.12)
+        stride = rng.uniform(0.27, 0.33)
+        a = rng.uniform(0.5, 1.0)
+        while t < 1.1:                                                # a gallop: four feet close together, then the leap
+            for k_ in range(4):
+                put(x, paw(rng, 1.2), t + 0.035 * k_ + rng.uniform(0, 0.01), a * (0.45 + 0.6 * t))
+            t += stride * rng.uniform(0.94, 1.06)
+        put(x, av._grunt(rng, rng.uniform(70, 110), 0.22), rng.uniform(0.3, 0.85), 0.35 * a)
+    return x, 0.1
+
+
+def bodies(n, rng, per_s: float, env: np.ndarray, squeaks: int) -> np.ndarray:
+    """Small wet bodies: slaps of wet fur, claws on brick, and now and then one is trodden on."""
+    x = np.zeros(n)
+    t = 0.0
+    while t < n / SR - 0.05:
+        a = float(env[int(t * SR)])
+        d = rng.uniform(0.02, 0.06)
+        put(x, ps.burst(d, 180, rng.uniform(700, 1900), d * 0.3, rng, 0.004), t, a * rng.uniform(0.1, 0.5))
+        if rng.uniform() < 0.6:
+            put(x, ps.burst(0.004, 2500, 9000, 0.0009, rng), t + rng.uniform(0, 0.02), a * rng.uniform(0.05, 0.28))
+        t += rng.exponential(1.0 / (per_s * (0.25 + a)))
+    wet = bubbles_of(n, rng, env)
+    x += 0.35 * wet
+    for _ in range(squeaks):
+        at = float(rng.uniform(0.15, 0.85)) * n / SR
+        f = rng.uniform(2300, 3900)
+        put(x, av._chirp([(0, f), (0.4, f * 1.18), (1, f * 0.8)], rng.uniform(0.04, 0.1), rng), at, 0.13 * float(env[int(at * SR)]))
+    return x
+
+
+def bubbles_of(n, rng, env):
+    x = np.zeros(n)
+    for _ in range(int(55 * n / SR)):
+        at = rng.uniform(0, n / SR - 0.05)
+        put(x, g.minnaert_bubble(rng.uniform(300, 1300), rng.uniform(0.012, 0.035)), at, float(env[int(at * SR)]) * rng.uniform(0.2, 0.8))
+    return x
+
+
+def backs_move(n, rng):
+    return bodies(n, rng, 170, ramp(n, (0, 0.05), (0.35, 0.55), (0.6, 0.9), (0.85, 0.45), (1, 0.0)), 5), 0.25
+
+
+def rats_come(n, rng):
+    env = ramp(n, (0, 0.12), (0.4, 0.45), (0.8, 1.0), (1, 0.9))
+    x = bodies(n, rng, 420, env, 24)
+    rush = breath(n, rng, 120, 900) * env ** 1.5
+    return x + 0.5 * rush, 0.12
+
+
 # name: (maker, seconds, LUFS, what it is)
 CUES = {
     "gallery_groan": (gallery_groan, 1.8, -20.0, "Props under load: a groan that rises, three cracks of thick timber, grit running; it ends open"),
@@ -256,6 +458,19 @@ CUES = {
     "tide_turn": (tide_turn, 1.2, -26.0, "The first water runs in under rock"),
     "tide_rise": (tide_rise, 14.0, -23.0, "A basin fills: it starts thin and ends broad and calm"),
     "hull_lift": (hull_lift, 3.0, -21.0, "An old hull comes off the sand: one long groan, then ropes and slow wood"),
+    **{f"wick_out_{i}": (wick_out, 0.4, -31.0, "A cluster of candles goes out: a small breath and a hiss") for i in (1, 2, 3)},
+    "dark_falls": (dark_falls, 2.5, -30.0, "The last light is out: the air of the room goes under, something large breathes low"),
+    "wick_takes": (wick_takes, 0.6, -28.0, "A cluster of candles is lit again"),
+    "heads_turn": (heads_turn, 2.0, -22.0, "Ten stone heads begin to turn, stone on stone, not together"),
+    "heads_away": (heads_away, 2.5, -21.0, "The stone heads turn away and end with one stop"),
+    "bench_over": (bench_over, 1.2, -16.0, "Two benches and a long table go over, tin and cups after"),
+    "men_called": (men_called, 1.5, -18.0, "A shout without words, answered from the next room"),
+    "drum_below": (drum_below, 2.0, -25.0, "Three beats of a skin drum under the floor"),
+    "drum_near": (drum_near, 2.0, -15.0, "The answering drum, close by and faster"),
+    "pads_round": (pads_round, 2.5, -27.0, "A heavy beast circles on gravel, breathing"),
+    "pack_comes": (pack_comes, 1.2, -18.0, "More than one beast, running at him"),
+    "backs_move": (backs_move, 2.0, -28.0, "Hundreds of small wet bodies turn over on a ledge"),
+    "rats_come": (rats_come, 2.0, -18.0, "The same bodies pour down and toward him"),
 }
 
 
@@ -284,7 +499,9 @@ def main() -> int:
         print(f"{name:16s} {m['s']:5.2f} s {m['lufs']:6.1f} LUFS peak {m['peak_db']:5.1f} centre {m['bands']['centre_hz']} Hz")
         sheet += [{"x": x, "say": f"{name}, {what}", "gap": 1.2}]
     k.manifest(ROOT / "game/audio/moment_sounds.json", "What happens in a dungeon kind's own room (moments.json); made by tools/audio_synth/moment_sounds.py, mono, heard to 34 m.", rows)
-    if a.sheet:
+    if a.sheet and a.only:
+        print(k.sheet(sheet, a.sheet, "Moments of the dungeon kinds: catacomb, crypt, ruin hideout, warren, beast nest, sewer", "Each sound alone, in the order of the table. Asked for by the dungeons lane."))
+    elif a.sheet:
         seq = [dict(r) for r in sheet]
         by = {r["say"].split(",")[0]: r["x"] for r in sheet}
         t = sum(r["x"].shape[0] / SR + r["gap"] for r in seq) + 2.0

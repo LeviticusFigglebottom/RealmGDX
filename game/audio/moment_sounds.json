@@ -118,6 +118,141 @@
    "category": "dungeon",
    "ext": "ogg",
    "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_out_1",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "A cluster of candles goes out: a small breath and a hiss, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_out_2",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "A cluster of candles goes out: a small breath and a hiss, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_out_3",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "prompt": "A cluster of candles goes out: a small breath and a hiss, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "dark_falls",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "The last light is out: the air of the room goes under, something large breathes low, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "wick_takes",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A cluster of candles is lit again, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "heads_turn",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Ten stone heads begin to turn, stone on stone, not together, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "heads_away",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "The stone heads turn away and end with one stop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "bench_over",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "Two benches and a long table go over, tin and cups after, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "men_called",
+   "kind": "sfx",
+   "seconds": 1.5,
+   "prompt": "A shout without words, answered from the next room, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "drum_below",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Three beats of a skin drum under the floor, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "drum_near",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "The answering drum, close by and faster, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pads_round",
+   "kind": "sfx",
+   "seconds": 2.5,
+   "prompt": "A heavy beast circles on gravel, breathing, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "pack_comes",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "prompt": "More than one beast, running at him, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "backs_move",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "Hundreds of small wet bodies turn over on a ledge, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
+  },
+  {
+   "name": "rats_come",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "The same bodies pour down and toward him, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/moment_sounds.py"
   }
  ]
 }

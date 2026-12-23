@@ -20,7 +20,7 @@ REPO = os.path.dirname(os.path.dirname(TOOL))
 SIBLINGS = {      # manifest beside sounds.json: its cues
     "mount_sounds.json": 20,        # prod-mount-b
     "creature_sounds.json": 86,     # creatures
-    "moment_sounds.json": 13,       # AU, for the dungeon kinds' moments
+    "moment_sounds.json": 28,       # AU, for the dungeon kinds' moments
     "place_sounds.json": 314,       # AU places
     "people_sounds.json": 689,      # cloud AU people
     "score_sounds.json": 33,        # cloud AU, music: 32 pieces and the war's drums
