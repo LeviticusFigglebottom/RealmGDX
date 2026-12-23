@@ -12,7 +12,7 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 | 4 Music: 32 pieces from one motif, ten peoples, tavern players | `claude/cloud-au-music` | 64caa69c6 | done; not heard; fight, death, feast, council not yet met in the live valley | test_score_voice 79/0, score_in_inn 8/0, music tests 128, m14 235/0 | `au/sheets/music/` 1 to 6; in play: does a cut into a fight click, are the pauses right |
 | 5 Mix: room for speech and danger, limiter, voices, walls; recorder of the mixer's output | `claude/cloud-au-mix` | on claude/one ad69750d3 | first version, runs in the valley | test_mix_desk 24/0 (2.7 us a frame), the four older audio suites 0 failed, level_audit, op_lint, signal_fit, bus and public lint clean | nothing alone: its sheet comes with the other lanes |
 | Moments of the dungeon kinds (inbox 00:50) | `claude/cloud-au-moments` | 4784bbc17 | 13 cues made; not yet played in the game's own moment | level_audit 13/0, audio_audit tests green | `au/sheets/moments.ogg`, 1:27; seconds in `moments.md` |
-| **All of it joined** | `claude/cloud-au-all` | growing | trial join on the way to READY | on the join so far: 13 suites 0 failed, level_audit 1049/0 | to come |
+| **All of it joined** | `claude/cloud-au-all` | growing | on claude/one 022f03905; faults of play being mended, not READY yet | on the join so far: 13 suites 0 failed, level_audit 1049/0 | to come |
 
 ### To the dungeons lane: how to take the thirteen
 `claude/cloud-au-moments` sits on `claude/one` + the mix lane. LivingValley takes in `game/audio/moment_sounds.json`, so the base names `stone_drop` and `rubble_pull` pick a variant. Made at their true pitch and loudness, so the rows become:
@@ -35,3 +35,11 @@ Nothing yet.
 - 07:00 UTC: music and people have reported; the join of all lanes is being tested. 1,049 made sounds, 30.6 MB, none outside the plan of loudness.
 - 07:10 UTC (container clock): second batch of moments made. The inn and the Vault have the people's layer and the mix as well (test_score_in_inn 10/0, test_vault_fight 19/0 with and without).
 - 10:05 UTC: a new session takes over from `claude/cloud-au-all` 08c8bc632 (the last push was 07:25). Toolchain building. Next: the gates on the joined branch, HEARD.md a third time on the joined line (barrow, ride, fight, siege, biomes, cost), a walk with closed eyes from the real mixer.
+- 11:22 UTC: toolchain 31 min. On the join: data gates 102/102 (in two runs: my time limit cut the first at 78), the eleven sound suites 0 failed. The finished world was then recorded from the mixer, scene by scene, and that found what the suites could not. **A correction to this file: the Vault was not done.** Mended on `claude/cloud-au-all`, each with a test and a planted fault:
+  - The Vault played its older music and a meadow with songbirds under the score, -14.7 LUFS in all: it keeps its HUD as `vault_hud`, which the score did not know. Now one music, -24.7 LUFS. It had no sound bridge either: his steps and blows there reached nobody.
+  - The hero's own voice stood at the world's origin (a 3D player under a plain Node), 190 m from a fight at the crag. The same for his shift at the forge, the saw and the scythe.
+  - A tree's crown counted as a roof: under trees the world went dull and a timber room creaked. The barrow's stone mouth had the same timber.
+  - Captions told of drips, thunder and crickets nobody heard; now only of what sounds.
+  - Older files lay up to 65 dB apart and were all played alike (a coin 6 dB over a sword's blow): a table of trims, the files untouched.
+  - Water and skeleton cues had no file and were made in the frame that asked, 13 to 24 ms: thirteen sounds made. None is left.
+  The recordings run again on the mended line; HEARD.md's third version and a sheet of a day follow.
