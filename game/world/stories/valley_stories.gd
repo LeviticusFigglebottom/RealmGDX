@@ -319,8 +319,8 @@ func spots(lv: Node) -> Array:
 
 
 const SEASON_DAYS := 28
-const SONG_KINDS := {"WarDeclared": "war", "Battle": "battle", "FellInBattle": "battle", "Sacked": "battle", "SettlementCaptured": "battle", "Massacre": "battle", "Succession": "throne", "SuccessionCrisis": "throne", "RealmFell": "throne",
-	"Revolt": "throne", "Coronation": "throne", "Death": "death", "Killed": "death", "Execution": "death", "Famine": "hunger", "PlagueDeath": "hunger", "FireStarted": "fire", "BuildingBurned": "fire"}
+const SONG_KINDS := {"WarDeclared": "war", "Battle": "battle", "FellInBattle": "battle", "Sacked": "battle", "SettlementCaptured": "battle", "Massacre": "battle", "Succession": "seat", "SuccessionCrisis": "seat", "RealmFell": "seat",
+	"Revolt": "seat", "Coronation": "seat", "Death": "death", "Killed": "death", "Execution": "death", "Famine": "hunger", "PlagueDeath": "hunger", "FireStarted": "fire", "BuildingBurned": "fire"}
 static var _season_cache: Dictionary = {}
 
 

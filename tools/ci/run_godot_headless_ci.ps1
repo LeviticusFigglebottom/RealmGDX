@@ -511,6 +511,10 @@ $godotSuites = @(
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
     # runner with the outcome; and a week later, the paper for names, the hearing at the hall and the council's vote (about 2 min each).
     @{ Name = "test_town_matters"; Script = "res://tests/matters/test_town_matters.gd" },
+    # Cloud MQ: what the town says of itself: news and ties with their names, the errand he left, the season's song (about 1 min each); his deed, named the next day (3 min).
+    @{ Name = "test_town_talk_names"; Script = "res://tests/matters/test_town_talk_names.gd" },
+    @{ Name = "test_town_remembers"; Script = "res://tests/matters/test_town_remembers.gd" },
+    @{ Name = "test_valley_named"; Script = "res://tests/matters/test_valley_named.gd" },
     @{ Name = "test_valley_matters"; Script = "res://tests/matters/test_valley_matters.gd" },
     @{ Name = "test_valley_matters_2"; Script = "res://tests/matters/test_valley_matters_2.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
