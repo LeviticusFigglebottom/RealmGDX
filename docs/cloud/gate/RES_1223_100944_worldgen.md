@@ -1,1 +1,43 @@
-# Result 1223_100944_worldgen (taken by GT3, 10:10 UTC)
+# Result 1223_100944_worldgen (part, 7 to come, 10:32 UTC, by GT3)
+- branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
+- save_audit (tests and mapping): `game/world/settlement/tools/peoples_table.gd::_run` (line 21, writes json) has no row in docs/SAVES.md.
+- theme_lint (tests and check): `game/world/structures/door_fit.gd` 16 to 18 (smithy, bakery, brewery, barracks, manor twice) and `game/world/structures/harbour_props.gd` (7 times "iron", 48 colours in code).
+- op_lint: 16 open operators in functions reached by worker threads (the operator race): harbour_props.gd `_boards` 137, `_jetty` 146 147 156, `_mole` 179, `_mole_head` 286, `_quay` 100 to 112, and people_walls.gd `pieces` 37 (== object).
+
+**test_region_plan:** only the three RGN-D3 digests are red, and the branch has left the expected values empty; the new ones stand below, not blessed here.
+
+0 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| data_tools | **red** | 1015 | 2.1 | 3 |
+| test_region_plan | **red** | 58 | 1.9 | 3 |
+
+data_tools:
+```
+=================================== FAILURES ===================================
+FAILED tools/save_audit/tests/test_save_audit.py::test_real_repo_mapping_is_complete
+-- FAIL: save_audit tests (9 s)
+--check FAILED: 1 problem(s) in docs/SAVES.md
+-- FAIL: save_audit mapping (--check docs/SAVES.md) (7 s)
+=================================== FAILURES ===================================
+FAILED tools/theme_lint/tests/test_theme_lint.py::test_repo_baseline_holds - ...
+-- FAIL: theme_lint tests (11 s)
+-- FAIL: theme_lint check (no new hardcoded theme nouns/palettes) (4 s)
+op_lint: FAIL. The head of tools/op_lint/op_lint.py says why, and what to write instead.
+-- FAIL: op_lint check (no open operators in worker code) (76 s)
+FAILED: save_audit tests
+FAILED: save_audit mapping (--check docs/SAVES.md)
+FAILED: theme_lint tests
+FAILED: theme_lint check (no new hardcoded theme nouns/palettes)
+FAILED: op_lint check (no open operators in worker code)
+```
+
+test_region_plan:
+```
+  [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected  got 8504d1222d54211fc508de311977cd86ed0ea2d658f977f5a37633880be7a343
+  [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected  got 058eb652f7445188d0d78f6e740b813473f304a90a0ba16e80f3b513904051fa
+  [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected  got 88af352b57419fcb66b5b7e3fcf2719c6e308bcf7732560c028af0718f2bd737
+```
