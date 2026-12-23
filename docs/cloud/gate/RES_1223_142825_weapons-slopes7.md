@@ -3,7 +3,18 @@
 - 0 pass, 1 red; SCRIPT ERROR 0
 
 **She does gallop; she is stopped by the smith's stock.** From (-17, 18) she comes up to 10.7 m/s, run-up 19.6 m, the lance down (down=1.00), and at (13.5, 16.1), 5.8 m before the man, she stands from one look to the next: `refusal=wall`, run 0.0. That is why the summary says "run-up 0.0 m".
-At that spot the plan puts `["smith_stock", "smith_stock", Vector2(13.75, 15.5), 3, 120]` (game/world/grammar/valley_site_plan.gd:324). On batch 1 (5bd352fb) it is the same thing on the same place with **turn 1 instead of 3**: f9e5a757 turned it round, "its horseshoe board looks to the square". Turned, it reaches into the lane the test rides (z 16.1 to 16.6 there). Whether its body is what the ray meets is being probed here; the place and the date fit. Either the stock goes half a metre north, or the test takes another lane.
+At that spot the plan puts `["smith_stock", "smith_stock", Vector2(13.75, 15.5), 3, 120]` (game/world/grammar/valley_site_plan.gd:324). On batch 1 (5bd352fb) it is the same thing on the same place with **turn 1 instead of 3**: f9e5a757 turned it round, "its horseshoe board looks to the square". Turned, it reaches into the lane the test rides (z 16.1 to 16.6 there). **Probed (rays along x from 11.5, at 0.4, 0.9 and 1.4 m over the ground, on f81463df): a solid thing stands across the lane at x = 15.09**, 1.6 m before the place where she stops and 1.34 m east of the stock's own point; the body is the craft's (`VoxelDressing/CraftCollision_64_49`):
+
+| z | 0.4 m | 0.9 m | 1.4 m |
+|---|---|---|---|
+| 15.5 | x 15.09 | x 15.09 | x 15.09 |
+| 15.8 | free | free | free |
+| 16.1 | x 15.09 | x 15.09 | x 15.09 |
+| 16.4, 16.7 | free | free | free |
+| 17.0 | free | free | x 15.03 |
+| 17.3 | x 12.59 | x 12.59 | x 15.09 |
+
+Upright posts with gaps, like the board: too narrow for a horse. The ground itself is even there (3.25 to 3.00 from x 8 to 19). Batch 1 was not probed. Either the stock goes half a metre north, or the test takes another lane.
 
 The six red rows are the same as on batch 2 and batch 4; the three of the riding cuts are a matter of their own (she goes 1.7 to 1.95 m/s there).
 
