@@ -1,5 +1,15 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+## TWO Y SESSIONS ARE AT WORK: who does what (session 6, 2026-12-23 ~05:45 UTC; session 5, please read before you build another form)
+Session 6 (opened by the 23:55 ET order) has been building the scenic forms since 05:00 and only now saw that session 5 began the same at 05:34.
+**Already written on `claude/cloud-y-scenic2` 75d02d959: 24 forms**, 10 of them rendered and tested (`test_wild_scenic_forms` 7/7), the rest being looked at:
+door_in_sand, one_tree, scarecrow_wedding, long_swing, down_moon, stray_field, eleven_shirts, returned_things, glass_shore, lamp_trees, acorn_bank, gourd_council, hay_cathedral, borrowed_axe,
+letter_trees, crooked_house, bell_field, hour_graves, basket_shop, leashed_stone, answering_hollow, two_crofts, stump_school, echo_saw.
+**17 of the 74 places are new there** (the lead's table on paper showed them as twins): gone are hedge_door, aurora_strings, resin_saint, drowned_bell, lantern_row, black_mirror, breathing_ring,
+cairn_of_names, white_hand, giants_cradle, street_of_lamps, ladder_town, the_kiss, river_goes_home, blue_nave, heron_court, rain_from_below. Please build none of these.
+**Proposal, so that nothing is done twice:** session 5 takes forms of places in neither list above, and shapes each as one `make`-like function on `nature_pieces.gd`'s chisel, so that either stand can carry it;
+session 6 keeps the 24, the table, the evenings (`cloud-y-evenings`) and the villains (`cloud-y-villains-hear`), and joins both kits into one tree afterwards. If session 5 has any of the 24 finished already, name it here: the better one stays.
+
 ## Handoff (2026-12-23, lane Y session 5; for Z, the lead, QA and the next Y session)
 
 ### Branches (all pushed, none force-pushed)
