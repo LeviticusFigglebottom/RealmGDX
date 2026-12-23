@@ -61,12 +61,46 @@
       "temperature_c": [
         -2,
         12
+      ],
+      "elevation_m": [
+        0,
+        240
+      ],
+      "rainfall": [
+        0.68,
+        1.0
+      ]
+    },
+    "birch_hills": {
+      "temperature_c": [
+        -3,
+        10
+      ]
+    },
+    "highland_moor": {
+      "temperature_c": [
+        -2,
+        9
+      ]
+    },
+    "pine_upland": {
+      "temperature_c": [
+        -4,
+        9
       ]
     },
     "lakeland": {
       "temperature_c": [
         -2,
         14
+      ],
+      "elevation_m": [
+        0,
+        320
+      ],
+      "rainfall": [
+        0.5,
+        0.95
       ]
     },
     "jungle": {
