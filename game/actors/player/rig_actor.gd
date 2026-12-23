@@ -826,7 +826,7 @@ func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
 	climb.t = 0.0
 	climb.held = 0.0
 	climb.over = maxf((e.land as Vector3).y, (e.edge as Vector3).y) + 0.03
-	climb.dur = lerpf(0.55, 1.5, clampf(float(e.rise) / 1.6, 0.0, 1.0)) * (1.0 + minf(kg, 60.0) / 60.0)
+	climb.dur = lerpf(0.75, 1.5, clampf(float(e.rise) / 1.6, 0.0, 1.0)) * (1.0 + minf(kg, 60.0) / 60.0)
 	vitals.spend(minf(vitals.stamina, float(e.rise) * (4.0 + 0.35 * kg)))
 	_find_grips()
 	velocity = Vector3.ZERO
@@ -1438,7 +1438,7 @@ func _sheathes() -> bool:
 
 
 func _put_away(dt: float) -> void:
-	var fighting := fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK)
+	var fighting := fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK) or saddle != null and saddle.wants_weapon()
 	_fought_t = 0.0 if fighting else _fought_t + dt
 	_wet_s = DRY_HANDS_S if (is_swimming or climbing()) and not fighting else maxf(0.0, _wet_s - dt) if not fighting else 0.0
 	var want := _sheathes() and not fighting and (_wet_s > 0.0 or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())

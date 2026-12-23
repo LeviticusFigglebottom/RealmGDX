@@ -43,8 +43,10 @@ extends Node3D
 
 const S := 1.0 / 16.0
 const SOCKET := 1.0 * S                      # the most a shoulder leaves its socket, in any pose (6 cm)
+const HAFT_GAP := 0.025                      # so far off its place on a haft a hand still holds it (m; test_hand_grip allows 3 cm)
+const MAIN_GIVES := 0.08                     # the most the main hand comes in for the other one on a haft (m)
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
-const GRIP_REACH := 10.9         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.4)
+const GRIP_REACH := 10.5         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.0, SOCKET)
 const PLANT_FULL := 2.5          # gear_ik.z at which a staff is wholly planted (RigStances._STAFF_PLANTED)
 const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
 const QUIVER_AT := Vector3(-4.1, 1.4, -0.6)     # vox from the hips joint: the quiver's mouth, right hip
@@ -1491,6 +1493,21 @@ func _gear_ik(g: Vector3) -> void:
 					and g.x > 0.999 and grip.position.y > least + 0.001:
 				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
 				target = grip.global_position
+			# Still short of it (the end of a wide cut): the shoulder gives no more, so the main hand comes nearer by what
+			# is missing, the weapon with it, and the left hand has it.
+			var hl := bones[&"hand_l"] as Node3D
+			var short := target - hl.global_transform * Vector3(0.0, -FIST_DROP * S, 0.0)
+			short -= short.limit_length(HAFT_GAP)
+			if short.length() > 0.001:
+				var hr := bones[&"hand_r"] as Node3D
+				var kept := hr.global_basis
+				# (the elbow follows into line with the hand, or the wrist breaks as the hand comes in)
+				var elbow_r := (bones[&"lower_arm_r"] as Node3D).global_position
+				var along := (kept * (bind.get(&"hand_r", Basis.IDENTITY) as Basis)).y.normalized()
+				var straight := hr.global_position + along * elbow_r.distance_to(hr.global_position)
+				reach(&"_r", hr.global_position - short.limit_length(MAIN_GIVES), elbow_r.lerp(straight, minf(short.length() / 0.015, 1.0) * 0.7), 0.0)
+				hr.global_basis = kept
+				_take(&"_l", target - short.limit_length(MAIN_GIVES), main.global_transform.basis.y, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true)
 	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
 		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
@@ -1522,7 +1539,7 @@ func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float
 			turned = turned * RigPoseKit.UNSLANT
 		if w < 0.999:
 			turned = was.slerp(turned, w)
-		reach(side, at - turned * hook * size, pole, 0.0, 1.4 * S)
+		reach(side, at - turned * hook * size, pole, 0.0)
 	hand.global_basis = turned.scaled(Vector3.ONE * size) * (_bind_inv.get(StringName("hand" + side), Basis.IDENTITY) as Basis)
 	return hand.global_position.distance_to(at - turned * hook * size)
 
@@ -1684,7 +1701,7 @@ func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, pr
 	var sh := parent * up.position
 	var excess := sh.distance_to(target) - (l1 + l2) * 0.98
 	if excess > 0.0:
-		var shift := (target - sh).normalized() * minf(excess, protract)
+		var shift := (target - sh).normalized() * minf(excess, protract * parent.basis.get_scale().y)
 		up.position += parent.basis.inverse() * shift
 		sh += shift
 	var to := target - sh
