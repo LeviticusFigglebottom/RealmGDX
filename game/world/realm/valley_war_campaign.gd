@@ -595,10 +595,18 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 	# 1. the declaration
 	if not _told(slot, "decl|" + key):
 		_mark(slot, "decl|" + key)
-		if bool((war.row as Dictionary).get("brought", false)):
+		if int(war.won) + int(war.lost) > 0 and _now() - int(war.since) > 1440:
+			# A war older than this life (a crown taken up in the middle of it, or a place come to): its battles are history,
+			# not news. Told once with its count; the terms the count gives are offered as after any battle.
+			_mark(slot, "battles|%s|%d|%d" % [key, int(war.won), int(war.lost)])
+			@warning_ignore("integer_division")
+			_tell(slot, "war_old", words("war_old") % [vars.realm, vars.enemy, (_now() - int(war.since)) / 1440, int(war.won), int(war.lost), vars.men, vars.their_men])
+			_offer_terms(slot, w, war, "old|" + key)
+		elif bool((war.row as Dictionary).get("brought", false)):
 			_offer_brought(slot, w, war, words("brought") % [vars.enemy, vars.realm, vars.capital, vars.men, vars.their_men, vars.a_day] + _after(why_war(war.row)))
 		elif bool(war.decree):
-			_tell(slot, "declared", words("declared") % [
+			var out_before := not theirs.is_empty() and int(theirs.get("created", 0)) < int(war.since)     # their host was in the field before the heralds rode
+			_tell(slot, "declared", words("declared_out" if out_before else "declared") % [
 				vars.enemy, vars.realm, vars.capital, vars.men, vars.enemy, vars.their_men, vars.a_day])
 		else:
 			_tell(slot, "declared", "War with %s. The host of %s is %s." % [vars.enemy, vars.realm,
@@ -656,7 +664,7 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 		if not fought_here:
 			var tell_it := func(t: String) -> void: send_word(slot, t) if _rules(slot, int(w.realm)) else _tell(slot, "battle", t)
 			tell_it.call("News of the battle: the host of %s %s %s. Ours now %d men, theirs %d. The war stands at %d won, %d lost." % [
-				vars.realm, "beat" if int(war.score) > 0 else "was beaten by", vars.enemy, vars.men, vars.their_men, int(war.won), int(war.lost)])
+				vars.realm, "beat" if _last_won(slot, war) else "was beaten by", vars.enemy, vars.men, vars.their_men, int(war.won), int(war.lost)])
 		_end_march(slot, "", int(w.realm))
 		_offer_terms(slot, w, war, bk)
 	elif int(war.won) + int(war.lost) > 0:
@@ -665,6 +673,14 @@ func _war_step(slot: int, w: Dictionary, war: Dictionary) -> void:
 			(slot_state(slot)["told"] as Dictionary).erase("terms_refused|" + key)
 			_offer_terms(slot, w, war, "again|%s|%d" % [key, _now()])
 	_siege_step(slot, w, war)
+
+
+## Whether the newest battle of the war was ours: the count told before it had one battle won fewer (a town taken or a battle
+## lost earlier moves the score, not this).
+func _last_won(slot: int, war: Dictionary) -> bool:
+	if int(war.won) == 0 or int(war.lost) == 0:
+		return int(war.won) > 0
+	return _told(slot, "battles|%s|%d|%d" % [String(war.key), int(war.won) - 1, int(war.lost)])
 
 
 ## 6. The siege (docs/cloud/u/SIEGE.md): when our host stands before one of their towns, or theirs before one of ours that

@@ -72,11 +72,21 @@ func _only() -> String:
 	return OS.get_environment("U_ENLIST_ONLY")
 
 
+## Another realm's card clicked after "A Land at War" (test_enlist_<preset>.gd); "" leaves the way its own.
+func _preset() -> String:
+	return ""
+
+
+## The world seed of the war's journeys.
+func _war_seed() -> int:
+	return WAR_SEED
+
+
 # ------------------------------------------------------------------ the player's means
 
 func _boot(tag: String, way: String, seed_v: int) -> bool:
 	p = QP.new(self, "u_enlist_" + tag)
-	var b: Dictionary = await p.boot(way, seed_v)
+	var b: Dictionary = await p.boot(way, seed_v, "", _preset() if way == "war" else "")
 	v = p.v
 	if not bool(b.get("ok", false)) or v == null:
 		return false
@@ -361,7 +371,7 @@ func _war_boot(tag: String, gate: String, seed_v: int) -> int:
 
 
 func _journey_serve() -> void:
-	var rid := await _war_boot("serve", "SERVE", WAR_SEED)
+	var rid := await _war_boot("serve", "SERVE", _war_seed())
 	if rid == 0:
 		return
 	var before := _st().duplicate(true)

@@ -476,6 +476,13 @@ $godotSuites = @(
     @{ Name = "test_war_reasons"; Script = "res://tests/war/test_war_reasons.gd" },
     @{ Name = "test_town_reasons"; Script = "res://tests/war/test_town_reasons.gd" },
     @{ Name = "test_envoys"; Script = "res://tests/war/test_envoys.gd" },
+    # Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms of the settings that were never walked, one a row.
+    @{ Name = "test_war_preset_dark"; Script = "res://tests/war/test_war_preset_dark.gd" },
+    @{ Name = "test_war_preset_cities"; Script = "res://tests/war/test_war_preset_cities.gd" },
+    @{ Name = "test_war_preset_frontier"; Script = "res://tests/war/test_war_preset_frontier.gd" },
+    @{ Name = "test_war_preset_wide"; Script = "res://tests/war/test_war_preset_wide.gd" },
+    @{ Name = "test_war_preset_bound"; Script = "res://tests/war/test_war_preset_bound.gd" },
+    @{ Name = "test_war_preset_old"; Script = "res://tests/war/test_war_preset_old.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
@@ -489,6 +496,7 @@ $godotSuites = @(
     @{ Name = "test_enlist_fell"; Script = "res://tests/war/test_enlist_fell.gd" },
     @{ Name = "test_enlist_peace"; Script = "res://tests/war/test_enlist_peace.gd" },
     @{ Name = "test_enlist_walk"; Script = "res://tests/war/test_enlist_walk.gd" },
+    @{ Name = "test_enlist_frontier"; Script = "res://tests/war/test_enlist_frontier.gd" },
     @{ Name = "test_enlist_absent"; Script = "res://tests/war/test_enlist_absent.gd" },
     # Cloud CT: town life, pure (catalogue, plan, hours, crises, the restock loop, prices in the band, acts, save; planted faults).
     @{ Name = "test_town_model"; Script = "res://world/townlife/tests/test_town_model.gd" },

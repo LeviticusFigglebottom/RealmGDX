@@ -58,7 +58,7 @@ func _done() -> void:
 ## The league against the neighbour with the most men (the one _declare names), where there is a row for it.
 func _league_row() -> Dictionary:
 	var men := {}
-	for t: Dictionary in v.session.chronicle.call(&"war_targets", v.session.directive_desk().person_of(v.local_slot)):
+	for t: Dictionary in DirectiveDesk.targets_of(v.session.chronicle, v.session.directive_desk().person_of(v.local_slot)):
 		men[int(t.settlement)] = int(t.enemy_levy)
 	var best := {}
 	for o: Dictionary in v.session.directive_desk().options(v.local_slot):
