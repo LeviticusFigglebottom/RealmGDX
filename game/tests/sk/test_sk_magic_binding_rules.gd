@@ -17,7 +17,7 @@ extends SceneTree
 ##   SB10 the law: Rot on a blade is forbidden under a ban, Flame only where it is feared or banned, Tide harms nobody
 ## Planted faults (SK_MAGIC_FAULT=<path in data/magic/walked.json>[=<json>], ";" between), each with the gate it must fail:
 ## binding.hold_will SB2, binding.charges=1 SB3 and SB7, binding.max_held=9 SB8, binding.level=0 SB1, bodies.blow.raw SB3,
-## bodies.schools.rot.bite_hp SB4, bodies.schools.sanctity.dead_from=0 SB5, law.feared_schools SB10,
+## bodies.schools.rot.bite_hp SB4, bodies.blow.bite SB4, bodies.schools.sanctity.dead_from=0 SB5, law.feared_schools SB10,
 ## binding.schools=["heat"] SB0, binding.renew.cost SB7. SK_BIND_FAULT=seal: a blade answers any hand, SB6 must fail;
 ## SK_BIND_FAULT=save: the craft's list is left out of the save, SB9 must fail.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_binding_rules.gd
@@ -269,7 +269,7 @@ func _schools() -> void:
 			got["all_bites"] = hero.vitals.max_hp - hero.vitals.hp
 			got["stain"] = c.rot_today(S)
 	_gate("SB4", got["cold"] == ["chilled"] and got["water"] == ["wet"] and got["earth"] == ["off_balance"] and got["rot"] == ["rotted"] and float(got["shoved"]) < 0.05 and float(got["storm"]) > 1.2
-		and is_equal_approx(got["bite"], 6.0) and got["rot_spent"] == 3 and is_equal_approx(got["all_bites"], 18.0) and got["stain"], "each school does its own; Rot bites and ends at the bottom of the armour", str(got))
+		and is_equal_approx(got["bite"], 3.0) and got["rot_spent"] == 3 and is_equal_approx(got["all_bites"], 9.0) and got["stain"], "each school does its own; Rot bites and ends at the bottom of the armour", str(got))
 
 
 func _hallowed() -> void:

@@ -27,7 +27,7 @@ var fails := 0
 var v: LivingValley
 var slot := 0
 var keep := false
-var bars: Array[String] = []
+var swung := 0                 # how many presses of the last _strike became a swing
 
 
 func _initialize() -> void:
@@ -128,6 +128,7 @@ func herbs() -> int:
 
 ## The attack key at a body until `cond` or `n` presses; how many of the presses it took.
 func _strike(where: Callable, n: int, cond: Callable) -> int:
+	swung = 0
 	for i in n:
 		var at: Vector3 = where.call()
 		if at == Vector3.INF:
@@ -139,7 +140,11 @@ func _strike(where: Callable, n: int, cond: Callable) -> int:
 		v.player_ctrl.cam_yaw = atan2(at.x - v.player_actor.global_position.x, at.z - v.player_actor.global_position.z) + PI
 		LJ.face(v, at)
 		await J.press(self, &"attack")
+		var began := false
 		for _k in 90:
+			if not began and v.player_actor.fsm.is_attack():
+				began = true
+				swung += 1
 			if cond.call():
 				return i + 1
 			if not v.player_actor.fsm.is_attack() and _k > 6:
@@ -227,9 +232,10 @@ func _post() -> void:
 	var hits := [0]
 	var hear := func(h: Dictionary) -> void: hits[0] += int(String(h.get("target_kind", "")) == "dummy")
 	v.combat_encounters.combat_hit.connect(hear)
-	await _strike(func() -> Vector3: return post, 8, func() -> bool: return hits[0] >= 2)
+	var n := await _strike(func() -> Vector3: return post, 8, func() -> bool: return hits[0] >= 2)
 	v.combat_encounters.combat_hit.disconnect(hear)
-	_gate("BL3", hits[0] >= 2 and left() == 12, "straw spends nothing", "%d blows on the post, %d left" % [hits[0], left()])
+	_gate("BL3", hits[0] >= 2 and left() == 12, "straw spends nothing", "%d blows on the post (%d presses, %d swings), %d left; he stands %.2f m off, modal %s, stamina %.0f, stowed %s, last hit %s" % [hits[0], n, swung,
+		left(), v.player_actor.global_position.distance_to(post), v._is_any_modal_open(), v.player_actor.vitals.stamina, v.hands_stowed_by, v.dungeon_fight().last_of(slot).get("target_id", "none")])
 
 
 func _meet() -> bool:

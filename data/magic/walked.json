@@ -127,7 +127,7 @@
   "max_bodies": 32,
   "max_flights": 8,
   "base": {"touch": 26.0, "bolt": 22.0, "cone": 15.0, "wave": 17.0, "rune": 32.0, "aura": 5.0, "ward": 7.0},
-  "blow": {"doc": "A blow of a blade with a spell bound in it: raw hurt beside the steel's own before the school's `hurt`. It shoves nobody: a body pushed out of his reach is no help to a swordsman (measured).", "raw": 5.0},
+  "blow": {"doc": "A blow of a blade with a spell bound in it: raw hurt beside the steel's own before the school's `hurt`. It shoves nobody: a body pushed out of his reach is no help to a swordsman (measured). bite: the share of the school's `bite_hp` that a blow takes of the hand (measured: at a whole one a Rot blade cost half his health a fight and saved a tenth of the time).", "raw": 5.0, "bite": 0.5},
   "known_bolt": {"doc": "Flame, Tide and Storm off the staff (they fly as projectiles of their own): their share of the staff's listed damage, the poise they break, and whether a raised shield stops them. Stone is the school that breaks a guard.",
    "damage_mult": 0.75, "poise": 14.0, "breaks_guard": false},
   "soft": ["leather", "cloth", "padded"],
