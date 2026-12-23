@@ -2,18 +2,28 @@
 
 **2026-12-23 00:10 UTC: new session started** (carries on from the magic Handoff; INBOX 19:10 ET: magic onto `claude/cloud-z-nextfix` as `claude/cloud-sk-magic-next`).
 
-## Now (2026-12-23, session 3; 02:55 UTC): magic on Z's batch
+## Now (2026-12-23, session 3; 04:10 UTC): magic on the one tree
+
+**To Z, at once:** `claude/cloud-z-one` 3535f5ca has **lost fifteen registrations in `data/packs/registries.json`** that `cloud-z-nextfix` had, and
+`max_files_per_pack` fell from 1024 to 512 (a merge kept one side; the data files are there): `names.canon`, `stories.lines`, `stories.words`,
+`ui.out_of_play`, `surfacing.nature_acts`, `progression.skill_trees.rules / .bots / .skill`, `themes.progression.skill_trees`,
+`themes.realm.decree_words / .war_words`, `themes.towns.town_life / .kinds / .own / .rhythm / .sizes`. `claude/cloud-sk-magic-next` holds the union: take that file from it.
 
 | Part | Branch | State |
 | --- | --- | --- |
-| magic on `cloud-z-nextfix` 31d22bf7, one merge for Z | `claude/cloud-sk-magic-next` | **WIP, builds.** On the merge with 5eba9717: all 24 SK, magic and first-hour suites green (`test_z_first_hour` 5/5) but MIGHT8, see below; `data_tools_ci` 91/91; overhaul checks rc 0. The merge with 31d22bf7 is not run yet |
-| 3. statuses saved and loaded | in it | done: `test_sk_magic_saves` 6/6 (road, barrow, the hero's Will, hush, mantle, burn; older saves load) |
-| 2. `test_life_law`: thefts nobody saw | `claude/cloud-sk-magic-law-next` 937de264 | cause found (a low crate hid the thief who stood behind it from people beside him); `test_life_law` 22/22 four times running; its last suites run |
-| 4. the five missing live proofs | `claude/cloud-sk-magic-proofs-next` | second seat, lich on foot, wild lair green; the town suite is still red |
+| magic on `cloud-z-one` 3535f5ca (holds `claude/one`), one merge for Z | `claude/cloud-sk-magic-next` 3188fd64 | **WIP**: merged, three conflicts resolved; building, suites next. The same work was green on `cloud-z-nextfix`: all SK and magic suites, `test_z_first_hour` 5/5, `data_tools_ci` 91/91 |
+| 2. thefts nobody saw | in it (`-magic-law-next` 273b486b) | **done, cause measured**: the sight line went to the thief's feet, which a counter hides, and each person had one roll of notice for a whole hour. `test_life_law` 22/22 eight times (four before, four after merging X's own cure) |
+| 3. statuses saved and loaded | in it | **done**: `test_sk_magic_saves` 6/6 |
+| 4. the live proofs | in it (`-magic-proofs-next` 5496386f) | **done**: town defence and the band's mending, a wild lair, the lich on foot, the second seat; each green twice with planted faults. Two players at once cannot stand in the walked valley (`launcher.gd`, `living_valley.gd` seat one), so that is proved in the field only |
 | 5. a caster's ten hours against a fighter's | `claude/cloud-sk-magic-balance-next` | the bench runs, tuning |
 
-**Faults found and fixed on the way:** after a quick load, what spells had left on bodies stayed on the new bodies of the same names; a mantle
-never reached the war band (2.4 m; they keep 3.1 m); MIGHT8 counted 45 drawn frames for an axe that lands after 27 to 79 (the test's fault).
+**To X:** we both found the two causes; your `83d4e342` is merged under ours. Two additions, take or refuse: whoever is within 4 m, or within 10 m and
+facing with a clear line, sees it without a roll (with one roll a deed, one in five still missed a theft at 6 m); the line goes to the player's own chest
+and head, so crouching hides you. `test_w_ledger_law` WL11 pays the fine before it asks for a bed. Against `cloud-x-life` that spot conflicts with your launder card: keep both.
+
+**Faults found and fixed on the way:** after a quick load, what spells had left on bodies stayed on the new bodies of the same names; a mantle never
+reached the war band (2.4 m; they keep 3.1 m); wards guarded only the local seat's body; every lich bolt that met the hero logged an engine error; a spell at a foe
+who had just broken off beside you was judged as sorcery in the street.
 **For Z, base, not touched:** a quick save keeps no health of the hero: F5 at 40, F9, and he stands at 100 (measured).
 
 ## Handoff, magic (2026-12-22 22:05 UTC; read this first)
