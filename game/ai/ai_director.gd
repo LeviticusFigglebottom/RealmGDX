@@ -212,7 +212,7 @@ func _fauna_weather() -> Dictionary:
 	if not (ws is Object and is_instance_valid(ws)):
 		return {}
 	var az := deg_to_rad(float((ws as Object).get(&"wind_azimuth_deg")))
-	return {"foul_ahead": weather_life != null and weather_life.foul_ahead, "state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index")),
+	return {"foul_ahead": weather_life != null and weather_life.foul_ahead, "state": WeatherActs.state(ws), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index")),
 		"season_t": float(posmod(int((ws as Object).get(&"day")), 90)) / 90.0 if bool((ws as Object).get(&"knob_seasons")) else 0.5}      # WeatherClimateSim.DAYS_PER_SEASON
 
 

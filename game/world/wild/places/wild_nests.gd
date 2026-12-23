@@ -82,8 +82,17 @@ func words() -> Dictionary:
 
 # ------------------------------------------------------------------ calendar
 
-static func season_of_day(day: int) -> String:
-	return SEASONS[clampi(posmod(day, WeatherClimateSim.DAYS_PER_YEAR) / WeatherClimateSim.DAYS_PER_SEASON, 0, 3)]
+## The journey's calendar (WeatherClimateSim.season_shift_days): a journey begun in winter has winter's beasts on its first day.
+var season_shift := 0
+var season_len := WeatherClimateSim.DAYS_PER_SEASON      # its season's days (time.days_per_season)
+
+
+func season_at(day: int) -> String:
+	return season_of_day(day + season_shift, season_len)
+
+
+static func season_of_day(day: int, days_per := WeatherClimateSim.DAYS_PER_SEASON) -> String:
+	return SEASONS[(posmod(day, WeatherClimateSim.DAYS_PER_YEAR) / days_per) % 4]
 
 
 ## How much the beasts move at this hour (activity_by_hour): dawn and dusk high, noon quiet.
@@ -130,7 +139,7 @@ func floor_of(id: String) -> float:
 func step_day(id: String, st: Dictionary, day: int, world: Dictionary) -> Array:
 	var out: Array = []
 	var r := rec(id)
-	var season := season_of_day(day)
+	var season := season_at(day)
 	var n := float(st.get("n", 0.0))
 	var ke := k_eff(id, world)
 	if int(st.get("resettle_day", -1)) >= 0 and day >= int(st["resettle_day"]) and n <= 0.0 and season != "winter" \
@@ -208,7 +217,7 @@ func pressure(id: String, st: Dictionary, day: int, hour: float) -> float:
 	if is_cleared(st) or int(st.get("paused_until", -1)) > day:
 		return 0.0
 	var frac := float(st.get("n", 0.0)) / maxf(1.0, float(rec(id).get("capacity", 1)))
-	return frac * roam_of(season_of_day(day)) * activity_at(hour)
+	return frac * roam_of(season_at(day)) * activity_at(hour)
 
 
 ## The chance a stalk succeeds: thick game and a moving hour help; reading the sign first helps more.

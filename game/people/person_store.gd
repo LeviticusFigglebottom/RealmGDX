@@ -76,6 +76,7 @@ var _hour_noise := 60
 var settlement_info: Dictionary = {}
 var town_pressure := 0             # TownPressure target the valley sets from the Chronicle settlement (crisis < 0)
 var town_mood := 0                 # the felt town mood in tenths, eased hourly toward town_pressure x 10 (PeopleSim)
+var season_shift := 0              # days this journey's calendar runs ahead of a year that begins with spring (ValleyDeeds; read by talk)
 var town_reasons: Array = []       # TownPressure reason tokens behind town_pressure, worst first
 var town_story: Dictionary = {}    # TownStory: each matter's stage (coming, here, easing, over) and who left (presentation)
 var town_names: Dictionary = {}    # what the town's talk names: settlement, realm, ruler, enemy, building (Chronicle words)

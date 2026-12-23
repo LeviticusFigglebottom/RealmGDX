@@ -1,5 +1,5 @@
 {
-  "doc": "What people say and see of the weather (cloud WE; game/scenes/valley/we/we_weather_life.gd). air: what each thing that shortens sight is called. words: the lines the player reads when it mattered ({0} = the air, {1} = names). cover: added to the hint of a deed when few would see it. signs: said in passing before a change comes, by the state that is coming; `old` only by the old, whose knees know ({when} = rough time). Name and line together must fit 48 characters. calls, goods, passed: called out when it turns. ask: the question in a talk; answers by the state that is coming, holds by the state that stays ({when}, {hours}). knee: an old one's opening. Every sign and answer is read off the weather that truly comes.",
+  "doc": "What people say and see of the weather (cloud WE; game/scenes/valley/we/we_weather_life.gd). air: what each thing that shortens sight is called. words: the lines the player reads when it mattered ({0} = the air, {1} = names). cover: added to the hint of a deed when few would see it. signs: said in passing before a change comes, by the state that is coming; `old` only by the old, whose knees know ({when} = rough time). Name and line together must fit 48 characters. calls, goods, passed: called out when it turns. ask: the question in a talk; answers by the state that is coming, holds by the state that stays ({when}, {hours}). drought: how they begin while the country has had no rain for weeks. river: added to an answer while the rivers run high or in flood. knee: an old one's opening. Every sign and answer is read off the weather that truly comes.",
   "air": {"fog": "fog", "rain": "rain", "storm": "storm", "snow": "falling snow", "blizzard": "blizzard", "sandstorm": "blowing sand", "dark": "dark"},
   "words": {
     "hid_person": "The {0} hides you. Somebody near would have seen you on a clear day.",
@@ -56,6 +56,11 @@
   "passed": ["It's blown over.", "Out you go, it's done.", "There. That's the worst."],
   "ask": "What will the weather do?",
   "knee": ["My knee's ached since I woke. ", "I've buried three weather-prophets. Listen. ", "Old bones don't lie. "],
+  "drought": [
+    "Not a drop that counts. Look at the wheat: straw before it was ever corn. ",
+    "The well-rope is two spans longer than it was in spring. ",
+    "The priest prays for rain and the miller counts his sacks. I know who I believe. "
+  ],
   "answers": {
     "clear": ["It'll clear {when}, {hours}.", "This won't last. Fair sky {when}, {hours}, if the wind keeps."],
     "overcast": ["It'll cloud over {when}, {hours}. No worse than that, yet.", "Grey sky {when}, {hours}. Dry, though."],
@@ -78,6 +83,48 @@
     "sandstorm": ["Half a day more of it at the least. Cover your mouth."],
     "heatwave": ["Hot, and it'll stay hot. Half a day at the least."]
   },
+  "river": {"high": " The river's up, mind. It pulls.", "flood": " And the river's in flood. Go by the bridge or stay on this side."},
   "when": {"soon": "soon", "night": "tonight", "morning": "by morning", "noon": "by noon", "afternoon": "by afternoon", "evening": "by evening"},
-  "hours": {"one": "within the hour", "some": "in {0} hours or so", "names": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]}
+  "hours": {"one": "within the hour", "some": "in {0} hours or so", "names": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]},
+  "country_doc": "The open country (ValleyOpenSky). enter: said once on coming into a land ({0} its name, {1} its sky, from `sky`). ahead: what is seen over the land ahead ({0} its name). coming: what the land shows before a change ({0} = rough time). says_ahead: added by a traveller who is asked. The rest: heat, the hum before lightning and what comes of it, a gale.",
+  "country": {
+    "enter": "{0}. {1}",
+    "sky": {"clear": "A clear sky.", "overcast": "Grey and dry.", "fog": "Fog lies on it.", "rain": "It is raining here.", "storm": "There is thunder in it.", "snow": "Snow is falling.", "blizzard": "A white wind blows.", "sandstorm": "Sand is blowing.", "heatwave": "The heat stands still."},
+    "ahead": {
+      "fog": "White fog lies over the {0} ahead.",
+      "rain": "A grey curtain of rain hangs over the {0} ahead.",
+      "storm": "Dark cloud stands over the {0} ahead, and it flickers.",
+      "snow": "The sky over the {0} ahead is pale with snow.",
+      "blizzard": "The {0} ahead is gone behind a white wall.",
+      "sandstorm": "A yellow wall stands over the {0} ahead.",
+      "heatwave": "The air over the {0} ahead trembles with heat."
+    },
+    "says_ahead": "As for the {0} ahead: {1}",
+    "coming": {
+      "rain": "Swallows hunt low over the grass. Rain {0}.",
+      "storm": "The birds have gone to ground, and the cloud piles up. Thunder {0}.",
+      "fog": "The wind has dropped and the far hills are going grey. Fog {0}.",
+      "snow": "There is a ring round the sun, and the air smells of iron. Snow {0}.",
+      "blizzard": "The herds stand close, tails to the wind. A blizzard {0}.",
+      "sandstorm": "The edge of the sky has gone yellow. Blowing sand {0}.",
+      "heatwave": "No dew, and not a leaf moves. Great heat {0}.",
+      "clear": "The birds fly high again. It will clear {0}."
+    },
+    "mist_evening": "A still evening, and the damp settles in the hollows. There will be mist at dawn.",
+    "heat_morning": "The far ground trembles already. By noon it will be hot: shade and water then, or ride early and late.",
+    "heat_felt": "The sun is heavy on you. Shade, water or lighter clothes would ease it.",
+    "heat_heavy": "The heat has you: your breath comes back slowly. Find shade or water.",
+    "heat_heavy_ride": "The heat has you, and your horse is in a lather. Find shade or water.",
+    "hud_hot": "Hot",
+    "hud_heavy": "Worn by the heat",
+    "hum": "The air hums, and the hair stands on your arms. You are the highest thing here: go down, or crouch low!",
+    "hum_ride": "The air hums, and your horse shies. You are the highest thing here: ride down off the height!",
+    "hum_tree": "The air hums in the branches over you. Get away from this tree!",
+    "hum_tree_ride": "The air hums in the branches, and your horse shies. Get away from this tree!",
+    "hum_gone": "The humming fades. It has lost you.",
+    "missed": "The bolt comes down where you might have stood.",
+    "struck": "Lightning! It throws you down, and your ears ring.",
+    "gale": "The wind leans on you. With it at your back, or in the lee of a hill, you would go faster.",
+    "gale_ride": "Your horse puts her head down into the wind. With it at your back she would go faster."
+  }
 }

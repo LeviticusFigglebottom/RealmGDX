@@ -54,6 +54,7 @@ const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
 const _GraphicsQualityT := preload("res://polish/graphics_quality.gd")
 const _VoxelOverworldT := preload("res://world/grammar/voxel_overworld.gd")
 const _RegionPagerT := preload("res://world/region/region_pager.gd")
+const RegionWater := preload("res://world/region/region_water.gd")
 
 const SURFACE_STREAM_BIOMES := [
 	"temperate_meadow",
@@ -394,6 +395,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:
 				voice.flows.append(region.water_flow)
+				voice.river = region
 			voice.focus_fn = _overworld_focus_points
 			nature_voice = NatureVoice.new()
 			nature_voice.name = "NatureVoice"
@@ -472,6 +474,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+		session.swim.current_query = river_current
 	if build_visuals_enabled and DisplayServer.get_name() != "headless":
 		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
 		var under := Underwater.new()
@@ -1744,6 +1747,27 @@ func query_water_y(w_pos: Vector3) -> float:
 	if bed_y < water_level - 0.08:
 		return water_level
 	return -INF
+
+
+## How the water runs over the open country's river bed at a point (m/s, flat): what carries a swimmer and a horse. ZERO in
+## Belorgard, under the ground and in still water.
+func river_current(p: Vector3) -> Vector3:
+	if region == null or in_dungeon(p) or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)):
+		return Vector3.ZERO
+	var fl := region.current(p.x, p.z)
+	return Vector3(fl.x, 0.0, fl.y)
+
+
+## Whether a ridden horse will swim the river here: &"" she will, &"wide" (or no river she knows) and &"flood" she will not.
+## The land's own rule (WeatherActs.river): she swims it only where it is narrow, and never when it is in flood.
+func horse_swims(p: Vector3) -> StringName:
+	if region == null or region.water_flow == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(p.x, p.z)):
+		return &"deep"
+	if RegionWater.share(p.x, p.z, region.design) <= 0.0:
+		return &"deep"
+	if WeatherActs.river_state(session) == &"flood":
+		return &"flood"
+	return &"" if region.design._query_river_info(p.x, p.z).y <= WeatherActs.river_num("horse_half_m", 6.0) else &"wide"
 
 
 # ===================================================================== Villagers & Physical PBR Caravans

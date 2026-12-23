@@ -536,11 +536,12 @@ func active_hamlet_biome() -> String:
 
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.
 ## Preserves active manual weather override when `preserve_override == true` on surface biomes.
-func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true) -> Dictionary:
+func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true, own_land := false) -> Dictionary:
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
-	elif weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+	elif weather_sim != null and not own_land and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+		# `own_land`: a land of the open country, laid by the planner to the world's climate already, has its own weather.
 		# A surface biome (the valley world's own) lives under the journey's climate; underground ones keep theirs.
 		var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
 		if climate != "":
@@ -728,6 +729,7 @@ func _register_session_subsystems() -> void:
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
+	ValleySickness.register(self)  # cloud WE: which towns' plague he was told of (TRVL, valley_sickness)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
@@ -2175,10 +2177,15 @@ func advance_world_days(days: int = 1) -> Dictionary:
 			slot_list.append(int(sk))
 		slot_list.sort()
 	if livelihoods != null:
+		# Cloud WE: the fields get what fell on them, day by day (a bare true for rain was no water to them: a strip never
+		# drank a drop, and the sky of the one midnight stood for all the days).
+		var sky: Array[Dictionary] = []
+		if weather_sim != null and weather_sim.systems_weather_enabled:
+			sky = weather_sim.field_days(active_hamlet_biome(), n_days)      # (under world.climate that is the climate's own land)
 		for sl: int in slot_list:
 			if livelihoods.has_slot(sl):
-				for _d in n_days:
-					livelihoods.advance_slot_day(sl, w_dict)
+				for d_i in n_days:
+					livelihoods.advance_slot_day(sl, sky[d_i] if d_i < sky.size() else w_dict)
 				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
 	if m13_session != null and not m13_session.active_slots().is_empty():
 		# Every caller has already moved the Chronicle by these days: M13 only catches up with it. Handing it the
@@ -3155,6 +3162,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyCourt.begin_load(self)  # W lord play: the court
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
+	ValleySickness.begin_load(self)  # cloud WE
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh

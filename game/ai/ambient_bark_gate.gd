@@ -137,6 +137,11 @@ func visible_count() -> int:
 	return 1 if now_s < _current_until_s else 0
 
 
+## Whether an ambient line would be let through now (cloud WE: nobody spends a line of the day on a taken strip).
+func has_room() -> bool:
+	return visible_count() == 0 and now_s >= _current_until_s and now_s >= _last_caption_end_s + gap_after_caption_s
+
+
 ## A role id, a placeholder or nothing is never a caption speaker.
 func is_real_name(speaker: String) -> bool:
 	var s := speaker.strip_edges()
