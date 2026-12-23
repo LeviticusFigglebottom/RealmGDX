@@ -596,10 +596,13 @@ $godotSuites = @(
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
+    # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
+    @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
     # Cloud CT: Belorgard's businesses from New Journey by player commands (shut at dusk, sleep, buy, haggle, work, save, steal).
     @{ Name = "test_town_life_journey"; Script = "res://tests/townlife/test_town_life_journey.gd" },
     @{ Name = "test_town_work_time"; Script = "res://tests/townlife/test_town_work_time.gd" },
     @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
+    @{ Name = "test_town_fair_day"; Script = "res://tests/townlife/test_town_fair_day.gd" },
     @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
     # Cloud CT, A40 and V109: a stall of his own founded, staffed and run for two weeks by keys.
     @{ Name = "test_town_own_week"; Script = "res://tests/townlife/test_town_own_week.gd" },

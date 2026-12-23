@@ -346,6 +346,8 @@ static func rows_of(biz: Dictionary, crises: Array = []) -> Array:
 	var drops: Array = []
 	var w := _wealth_row(k, int(biz.get("wealth", 1)))
 	rows.append_array((w.get("add", []) as Array).duplicate(true))
+	if bool(biz.get("fair", false)) and k.has("rare"):      # what a trader from away brings to a fair and to no market
+		rows.append((k["rare"] as Dictionary).duplicate(true))
 	drops.append_array(w.get("drop", []) as Array)
 	var cu := _culture_row(k, biz)
 	rows.append_array((cu.get("add", []) as Array).duplicate(true))

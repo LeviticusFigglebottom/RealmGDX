@@ -323,6 +323,9 @@ func open_board() -> Dictionary:
 	var feast := TownFeast.notice(s)                                                              # cloud PR: a feast today or near
 	if not feast.is_empty():
 		facts.push_front(feast)
+	var fair := TownFair.notice(valley)                                                             # cloud CT: the season's fair, days before
+	if not fair.is_empty():
+		facts.push_front(fair)
 	for t: Dictionary in bd.tidings(player_slot):                         # cloud PR: news of elsewhere, not work
 		facts.append({"k": "News from %s" % String(t.place), "v": String(t.title)})
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
