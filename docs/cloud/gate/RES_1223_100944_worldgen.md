@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (part, 3 to come, 10:59 UTC, by GT3)
+# Result 1223_100944_worldgen (part, 2 to come, 11:04 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -25,7 +25,7 @@ seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 
 **On the parent 837751e2 test_settlement_tiers is green (21 of 21, 0 faults): the seven places above come with f3d5b9bd.**
 
-3 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+3 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -37,6 +37,7 @@ seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 | test_region_plan | **red** | 58 | 1.9 | 3 |
 | test_settlement_tiers | **red** | 417 | 2.0 | 3 |
 | test_settlement_tiers.on_parent_837751e2 | PASS | 392 | 2.0 | 3 |
+| test_settlement_tiers.run2 | **red** | 446 | 1.9 | 3 |
 
 data_tools:
 ```
@@ -78,6 +79,11 @@ test_region_plan:
 ```
 
 test_settlement_tiers:
+```
+FAIL every town, city and metropolis of seeds 1 to 4 is sound (7 faults)
+```
+
+test_settlement_tiers.run2:
 ```
 FAIL every town, city and metropolis of seeds 1 to 4 is sound (7 faults)
 ```
