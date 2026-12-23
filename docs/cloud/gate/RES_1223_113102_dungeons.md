@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 10 to come, 12:57 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 11 to come, 13:01 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -324,5 +324,7 @@ test_db_kinds is 21 of 21 on the base: the reds are this branch's. **test_db_jud
 **Compared:** claude/one 022f03905 has all three green (test_site_dungeon_plan 109 of 109, test_db_kinds 21 of 21, test_s_site_dungeon_reach 6 of 6). So every one of these reds is this branch's. The newer 0e2da5ade has the same reds in all three (11, 7 and SR3): drawing small sites more often does not mend the dens.
 
 **test_save_memory M2:** after ten saves 44.7 MB more are held, the bound is 40; the autosaves stay inside theirs (7.0 of 8). Memory measured under load; run again (again_) and on claude/one (BASE_) before a verdict. op_lint: 0 open operators.
+
+**test_db_bots BT5:** the same seed and skill did not play the same run (28 against 31 swings, 2.2 against 2.3 min). It was green on prod-moments-one 92923f95 here this morning; run again (again_test_db_bots).
 
 
