@@ -14,10 +14,10 @@
  "form": "call A B A coda; A and B are home's own, note for note",
  "players": {
   "horn": {"instrument": "horn", "role": "lead", "octave": 3, "pan": -0.2, "gain": 0},
-  "fiddle": {"instrument": "fiddle", "role": "lead", "octave": 4, "pan": 0.2, "gain": 0},
+  "fiddle": {"instrument": "fiddle", "role": "lead", "octave": 4, "pan": 0.2, "gain": 2},
   "flute": {"instrument": "flute", "role": "second", "octave": 5, "pan": 0.35, "gain": -7},
-  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -2},
-  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.05, "gain": -5},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.05, "gain": -7},
   "bells": {"instrument": "bells", "role": "colour", "octave": 5, "pan": 0.45, "gain": -13},
   "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.1, "gain": -8}
  },

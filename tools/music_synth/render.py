@@ -212,7 +212,7 @@ def make(name: str) -> tuple[str, list[dict], str]:
     told = []
     lines = rows(p, parts)
     for row, (layer, x) in zip(lines, parts.items()):
-        mono = bool(p.doc.get("mono", False)) or layer == "drums"
+        mono = bool(p.doc.get("mono", False))
         size = encode(x, OUT / (row["name"] + ".ogg"), mono, q["rate"], q["quality_mono"] if mono else q["quality"], layer == "main")
         told.append(f"{row['name']}: {row['seconds']} s, {k.lufs(x):.1f} LUFS, peak {k.peak_db(x):.1f} dB, {size // 1024} KiB")
     return name, lines, "\n".join(told)

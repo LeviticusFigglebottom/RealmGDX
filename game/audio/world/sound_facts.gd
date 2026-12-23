@@ -230,8 +230,10 @@ func _read_occasion(lv: Node, below: bool) -> void:
 	var world := lv.get(&"world") as Object
 	var region: Object = world.get(&"region") if world != null else null
 	var design: Object = region.get(&"design") if region != null else null
+	if design == null and world != null:              # the valley without its country round it
+		design = world.get(&"landscape") as Object
 	road_m = 99.0
-	if design != null and not below:
+	if design != null and not below and design.has_method(&"_query_road_info"):
 		road_m = maxf(0.0, (design.call(&"_query_road_info", pos.x, pos.z) as Vector2).x)
 	holy = 0.0
 	if world != null and not below and world.get(&"shrines") is Array:

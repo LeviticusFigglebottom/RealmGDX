@@ -13,9 +13,9 @@
  "form": "intro A B A coda; A is the day's road in another mode",
  "players": {
   "viol": {"instrument": "low_fiddle", "role": "lead", "octave": 3, "pan": -0.1, "gain": 0},
-  "hum": {"instrument": "hum", "role": "pad", "octave": 4, "pan": 0.25, "gain": -6, "far": 1.6},
+  "hum": {"instrument": "hum", "role": "pad", "octave": 4, "pan": 0.25, "gain": -8, "far": 1.6},
   "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.35, "gain": -1},
-  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.15, "gain": -8}
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.15, "gain": -10}
  },
  "figures": {"drip": "r - f R - T", "held": "r+f"},
  "sections": {

@@ -13,10 +13,10 @@
  "most_a_second": 16,
  "form": "intro A A B A C A coda; C remembers home once, in the middle of the way",
  "players": {
-  "fiddle": {"instrument": "fiddle", "role": "lead", "octave": 4, "pan": -0.1, "gain": 0},
-  "flute": {"instrument": "flute", "role": "second", "octave": 4, "pan": 0.35, "gain": -3},
-  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -2},
-  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -7},
+  "fiddle": {"instrument": "fiddle", "role": "lead", "octave": 4, "pan": -0.1, "gain": 1},
+  "flute": {"instrument": "flute", "role": "second", "octave": 4, "pan": 0.35, "gain": 0},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -9},
   "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.15, "gain": -13}
  },
  "figures": {"walk": "r f R f T f", "wide": "r+f R T R f R", "step": "Dq Ke Tq Ke"},

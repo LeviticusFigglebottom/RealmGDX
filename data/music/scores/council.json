@@ -13,7 +13,7 @@
  "form": "A A B A coda; the first line always asks",
  "players": {
   "viol": {"instrument": "low_fiddle", "role": "lead", "octave": 3, "pan": -0.3, "gain": 0},
-  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 3, "pan": 0.35, "gain": -3},
+  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 3, "pan": 0.35, "gain": 0},
   "lute": {"instrument": "lute", "role": "figure", "octave": 2, "pan": 0.1, "gain": -4},
   "low": {"instrument": "low_fiddle", "role": "bass", "octave": 2, "pan": 0, "gain": -4},
   "organ": {"instrument": "organ", "role": "pad", "octave": 3, "pan": 0, "gain": -13}

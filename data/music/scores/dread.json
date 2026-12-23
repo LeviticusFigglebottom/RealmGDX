@@ -15,7 +15,7 @@
   "viol": {"instrument": "low_fiddle", "role": "lead", "octave": 3, "pan": -0.15, "gain": 0},
   "deep": {"instrument": "low_choir", "role": "lead", "octave": 3, "pan": 0.1, "gain": -1, "far": 1.4},
   "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0, "gain": -4},
-  "veil": {"instrument": "fiddle", "role": "colour", "octave": 4, "pan": 0.4, "gain": -13, "far": 1.8, "as": {"vib": 0, "attack": 0.7, "release": 0.6}},
+  "veil": {"instrument": "fiddle", "role": "colour", "octave": 4, "pan": 0.4, "gain": -10, "far": 1.8, "as": {"vib": 0, "attack": 0.7, "release": 0.6}},
   "flute": {"instrument": "low_flute", "role": "lead", "octave": 4, "pan": 0.3, "gain": -3, "far": 2.0},
   "drum": {"instrument": "war_drum", "role": "drum", "octave": 3, "pan": 0, "gain": -9, "far": 1.7}
  },

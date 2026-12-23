@@ -15,13 +15,13 @@
  "most_a_second": 30,
  "form": "intro A B C ending; A to C goes round while the war lasts, the ending is played when it stops",
  "players": {
-  "horn": {"instrument": "horn", "role": "lead", "octave": 3, "pan": -0.2, "gain": 0},
+  "horn": {"instrument": "horn", "role": "lead", "octave": 3, "pan": -0.2, "gain": 6},
   "horn2": {"instrument": "horn", "role": "second", "octave": 3, "pan": 0.3, "gain": -4},
-  "men": {"instrument": "low_choir", "role": "pad", "octave": 3, "pan": 0, "gain": -1, "far": 1.2},
-  "strings": {"instrument": "low_fiddle", "role": "figure", "octave": 3, "pan": 0.35, "gain": -6},
-  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": -0.05, "gain": -4},
-  "frame": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.2, "gain": -9},
-  "drums": {"instrument": "war_drum", "role": "drum", "octave": 3, "pan": 0, "gain": 1, "layer": "drums", "far": 1.2}
+  "men": {"instrument": "low_choir", "role": "pad", "octave": 3, "pan": 0, "gain": 1, "far": 1.2},
+  "strings": {"instrument": "low_fiddle", "role": "figure", "octave": 3, "pan": 0.35, "gain": -9},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": -0.05, "gain": -7},
+  "frame": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.2, "gain": -12},
+  "drums": {"instrument": "war_drum", "role": "drum", "octave": 3, "pan": 0, "gain": 3, "layer": "drums", "far": 1.2}
  },
  "figures": {"saw": "r r r f r r r f", "hold": "r+f", "tap": "De Ke Te Ke De De Te Ke", "beat": "Dq> Te Te Dq Te Te", "roll": "Dq> Te Te Dq Rq"},
  "sections": {

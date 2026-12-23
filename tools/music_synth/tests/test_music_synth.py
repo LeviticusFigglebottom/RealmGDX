@@ -338,3 +338,16 @@ def test_nothing_lies_about():
     names = {p.stem for p in render.OUT.glob("sc_*.ogg")}
     assert names == set(MANIFEST)
     assert sum(p.stat().st_size for p in render.OUT.glob("sc_*.ogg")) < 13.5e6
+
+
+def test_the_tune_is_not_buried():
+    """Where a tune leads it stands no more than 7 LU under everything else together (two loud pieces, played again)."""
+    for name in ("war", "feast"):
+        low = {s: d for s, _, d in render.balance(name)}
+        assert min(low.values()) > -7.0, (name, low)
+    p = render.piece("home")                                            # planted: a flute that whispers
+    p.players["flute"]["gain"] = -14
+    alone = sum(render.mix(p, "flute").values())
+    rest = sum(render.mix(p).values()) - alone
+    i, j = int(p.bars[4] * SR), int(p.bars[12] * SR)
+    assert k.lufs(alone[i:j]) - k.lufs(rest[i:j]) < -7.0

@@ -13,12 +13,12 @@
  "most_a_second": 30,
  "form": "intro A A B A C B A coda",
  "players": {
-  "shawm": {"instrument": "shawm", "role": "lead", "octave": 4, "pan": -0.2, "gain": -3},
-  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 4, "pan": 0.3, "gain": 0},
-  "gurdy": {"instrument": "hurdy_gurdy", "role": "pad", "octave": 3, "pan": 0, "gain": -8},
-  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.45, "gain": -2},
-  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -5},
-  "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.15, "gain": -6}
+  "shawm": {"instrument": "shawm", "role": "lead", "octave": 4, "pan": -0.2, "gain": 4},
+  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 4, "pan": 0.3, "gain": 1},
+  "gurdy": {"instrument": "hurdy_gurdy", "role": "pad", "octave": 3, "pan": 0, "gain": -12},
+  "lute": {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.45, "gain": -4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -8},
+  "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.15, "gain": -9}
  },
  "figures": {"strum": "r+f R T r+f R T", "hold": "R+F", "step": "De Ks Ks Te De Te Ke"},
  "sections": {

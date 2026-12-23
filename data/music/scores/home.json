@@ -4,11 +4,11 @@
  "tonic": "D", "mode": "dorian", "meter": "3/4", "bpm": 88, "room": "hall", "lufs": -22, "most_a_second": 14,
  "form": "intro A A B A coda",
  "players": {
-  "flute":  {"instrument": "flute", "role": "lead", "octave": 5, "pan": -0.15, "gain": -1},
-  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 4, "pan": 0.35, "gain": -4},
-  "lute":   {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -2},
+  "flute":  {"instrument": "flute", "role": "lead", "octave": 5, "pan": -0.15, "gain": 0},
+  "fiddle": {"instrument": "fiddle", "role": "second", "octave": 4, "pan": 0.35, "gain": -1.5},
+  "lute":   {"instrument": "lute", "role": "figure", "octave": 3, "pan": -0.4, "gain": -4},
   "harp":   {"instrument": "harp", "role": "colour", "octave": 4, "pan": 0.5, "gain": -7},
-  "low":    {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -6}
+  "low":    {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0.1, "gain": -9}
  },
  "figures": {"rock": "r f R T R f", "open": "r+R - f R T f", "drops": "- R - T - F"},
  "sections": {
@@ -35,6 +35,6 @@
   {"sec": "A", "mark": "A2", "flute": "tune", "fiddle": "second", "lute": "@rock", "low": "bass", "harp": "@drops", "dyn": "mf"},
   {"sec": "B", "fiddle": "tune", "flute": "second-", "lute": "@open", "low": "bass", "dyn": "mf"},
   {"sec": "A", "mark": "A3", "flute": "tune", "fiddle": "second", "lute": "@rock", "low": "bass", "harp": "@drops", "dyn": "mf"},
-  {"sec": "coda", "fiddle": "tune", "flute": "second", "lute": "@open", "low": "bass", "dyn": "mp", "rit": 0.72, "rit_bars": 3}
+  {"sec": "coda", "fiddle": "tune", "flute": "second-", "lute": "@open", "low": "bass", "dyn": "mp", "rit": 0.72, "rit_bars": 3}
  ]
 }
