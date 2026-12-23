@@ -4,8 +4,8 @@ extends SceneTree
 ##   RULES    the set days, what men take, the carriage, the road's danger, a town's purse
 ##   PARTY    a Chronicle caravan's record read as out, back, home or lost
 ##   SAVE     the loads go through make -> JSON -> validate -> read unchanged; a slot with none writes nothing
-##   BOUND    120 days on three worlds: a man who does nothing but put coin on every cart that pays earns at most
-##            twice an honest day (HONEST_DAY_CP), and is not ruined by it
+##   BOUND    120 days on three worlds: a man who does nothing but put coin on every cart that pays earns less
+##            than an honest day's work (HONEST_DAY_CP), and is not ruined by it
 ##   ROAD     over those days some carts are stopped, most are not
 ##   PLANTED  the bound without the cart's room, the glut and the carriage is broken; a caravan lost read as home is caught; half a bale in
 ##            a save is refused
@@ -150,7 +150,7 @@ func _run() -> void:
 		stopped += int(r["stopped"])
 		if int(r["net"]) < -200:
 			worst = INF
-	_ok("BOUND", "coin on every cart that pays earns at most twice an honest day, and ruins nobody", worst <= 2.0 * HONEST_DAY_CP, "best %.0f a day; %s" % [worst, "; ".join(per)])
+	_ok("BOUND", "coin on every cart that pays earns less than an honest day's work, and ruins nobody", worst <= HONEST_DAY_CP, "best %.0f a day; %s" % [worst, "; ".join(per)])
 	_ok("ROAD", "some carts are stopped, most are not", trips >= 20 and stopped >= 1 and stopped * 2 < trips, "%d of %d" % [stopped, trips])
 	var g := _live(77, 60, true)
-	_ok("PLANTED", "a cart without end, stalls that never fill and no carriage break the bound", float(g["net"]) / 60.0 > 2.0 * HONEST_DAY_CP, "%.0f a day %s" % [float(g["net"]) / 60.0, str(g)])
+	_ok("PLANTED", "a cart without end, stalls that never fill and no carriage break the bound", float(g["net"]) / 60.0 > HONEST_DAY_CP, "%.0f a day %s" % [float(g["net"]) / 60.0, str(g)])

@@ -964,9 +964,7 @@ func sell_in_town(sid: int, good: StringName, qty: int, board_bp: int, coin: int
 func price_path(good: StringName, qty: int, buying: bool) -> PackedInt32Array:
 	if shared.is_empty() or not (good in GLUT_GOODS):
 		return PackedInt32Array()
-	var s := _session()
-	if s != null:
-		_glut_follow_town(s)
+	_apply_market()          # a price the board set since the last look is the mean now, not only from the next tick on
 	return path_of(cfg("market"), String(good), base_bp(good), glut_bp(good), qty, buying, _band())
 
 

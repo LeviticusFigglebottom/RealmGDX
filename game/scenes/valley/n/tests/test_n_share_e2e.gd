@@ -1,6 +1,6 @@
 extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
-## Lane N (docs/cloud/n/reach/caravan_share.md): a share in a cart, lived through. New Journey (seed 1, whose town has a
-## Chronicle caravan); E at the loader's stand, the card's buttons, the walk beside the cart, the sword, nights at the Flagon.
+## Lane N (docs/cloud/n/reach/caravan_share.md): a share in a cart, lived through. New Journey (seed 1, and seed 11, whose
+## town has a Chronicle caravan); E at the loader's stand, the card's buttons, the walk beside the cart, the sword, nights at the Flagon.
 ## Code places the hero, puts the goods in his pack, and says whether men wait for the cart (N: `_men`), so both are met.
 ##   SH01 STAND     E at the stand opens the card: the town, the day, the road, by the loader; shut words by night
 ##   SH02 LOAD      goods go from the pack onto the cart and come off again; with coin they are bought at the market first
@@ -17,6 +17,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   SH11 CARAVAN   the Chronicle's caravan takes a load on the day it loads, and brings the coin when it comes home
 ##   WK06 ERRORS    0 script errors
 ## Planted (N_SHARE_PLANT=blind): men who wait take nothing from an unguarded cart: SH09 must go red.
+## N_SHARE=tessa|caravan runs one of the two journeys.
 ## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_share_e2e.gd
 
 var sh: ValleyShare = null
@@ -124,17 +125,38 @@ func _fight(most_s: float) -> void:
 
 func _run() -> void:
 	print("test_n_share_e2e: a share in a cart")
-	var j: Dictionary = await LJ.begin(self, "n_share", "old_empire", 1)
+	var only := OS.get_environment("N_SHARE")
+	if only != "caravan":
+		await _tessa()
+	if only != "tessa":
+		var j: Dictionary = await _journey("n_share_car", 11)
+		if v != null:
+			await _caravan(v.local_slot)
+			await LJ.finish(self, j)
+	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
+	print("test_n_share_e2e: %d passed, %d failed" % [_passed, _failed])
+	quit(_failed)
+
+
+func _journey(tag: String, seed_val: int) -> Dictionary:
+	var j: Dictionary = await LJ.begin(self, tag, "old_empire", seed_val)
 	v = j.get("v")
 	if v == null or not bool(j.get("ok", false)):
+		v = null
 		_ok("BOOT", "New Journey reaches the valley", false, String(j.get("error", "")))
-		quit(1)
-		return
+		return j
 	v.enable_autosave = false
 	await _frames(60)
 	land = ValleyLand.of(v)
 	n = ValleyNeeds.of(v)
 	sh = ValleyShare.of(v)
+	return j
+
+
+func _tessa() -> void:
+	var j := await _journey("n_share", 1)
+	if v == null:
+		return
 	var sl := v.local_slot
 	var sf := v.session.surfaces
 	if ValleyRest.of(v) != null and hour() >= 19.0:
@@ -287,13 +309,7 @@ func _run() -> void:
 	await _frames(40)
 	_ok("SH10", "he runs and they have their third; nobody is left on the road", were == "out" and sh.ride.is_empty() and int((_load()["taken"] as Dictionary).get("stone", 0)) == 4 and String(_load()["stage"]) != "loading"
 		and sh._traffic().held.is_empty() and v.combat_encounters._targets_by_id.keys().filter(func(k: Variant) -> bool: return String(k).begins_with("road_toll")).is_empty(), str(_load()))
-
-	# The Chronicle's caravan.
-	await _caravan(sl)
-	_ok("WK06", "0 script errors", trap.count == 0, "\n".join(trap.lines))
-	print("test_n_share_e2e: %d passed, %d failed" % [_passed, _failed])
 	await LJ.finish(self, j)
-	quit(_failed)
 
 
 ## Daytime, at the stand's hours.
@@ -321,7 +337,11 @@ func _caravan(sl: int) -> void:
 		v.session.surfaces.credit_coin(sl, 40)
 		await sleep()
 	if o.is_empty():
-		_ok("SH11", "the town's caravan loads within a fortnight", false)
+		var seen: Array = []
+		for c: Dictionary in v.session.chronicle.call(&"view").call(&"get_active_caravans"):
+			if int(c["home"]) == sh._home_sid():
+				seen.append("%s to %s, %d-%d" % [c["status"], str(c["destination"]), int(c["depart"]), int(c["arrive"])])
+		_ok("SH11", "the town's caravan loads within a fortnight", false, "now %d: %s" % [sh.now(), str(seen)])
 		return
 	_stone(&"cloth", 4)
 	await open("carter")
