@@ -1,6 +1,6 @@
-# Result 1223_122952_weapons-batch4a (part, 12:47 UTC)
+# Result 1223_122952_weapons-batch4a (final)
 - branch: claude/pc-one-batch4 @ aaf29368; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 6 pass, 1 red; SCRIPT ERROR 0
+- 7 pass, 1 red; SCRIPT ERROR 0
 
 **data_tools 97 of 99 on aaf29368; the seven red gates of batch 3a are cured. The two left have one cause: the parity fixture of mod_lint is stale** (tools/mod_lint/tests/expected.json does not know the `sweep` attack that data/ai/combat_enemies.json has now).
 Mend, one command: `python3 tools/mod_lint/tests/gen_expected.py`, and commit the file. Tried here (not pushed): 30 lines added, nothing else changed, and the gate's own --check then says "up to date". It came with 3af6cd17 and 03400f5b, Ser Aldric's sweep.
@@ -14,6 +14,7 @@ Mend, one command: `python3 tools/mod_lint/tests/gen_expected.py`, and commit th
 | test_key_as_told | - | PASS | 87 | 3.2 | 0 | 122 | aaf29368 |
 | data_tools | - | RED (exit 1) | 792 | 2.1 | 0 | - | aaf29368 |
 | test_orientation_live | - | PASS | 222 | 4.4 | 0 | 366 | aaf29368 |
+| test_pressed_home | - | PASS | 2 | 0.0 | 0 | - | aaf29368 |
 
 data_tools, the failing lines:
 ```
@@ -48,5 +49,3 @@ data_tools, the failing lines:
 407 passed in 28.77s
 11 passed in 0.07s
 ```
-
-To come: test_pressed_home
