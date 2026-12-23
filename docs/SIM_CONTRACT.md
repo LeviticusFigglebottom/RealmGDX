@@ -1921,6 +1921,10 @@ A league called with a friend in it replaces the pact.
 `AllianceCall` `subkind` 4 (a pact offered) or 5 (a tribute asked; payload the coin), actors the realm that sends, the player's, its ruler. Open for five days (`embassies`) until `envoy_pact`, `pay_demand 19`,
 `send_home 20` or the daily lapse (`send_home` with the player's silence). A tribute sent home costs 100 of that ruler's opinion and, by a draw keyed on the embassy (a half, by Bold and Kind), brings his war.
 
+**Fame travels** (cloud U; SPEC_LEDGER G052). A player's deed is judged at once in the town where it was done. The province's notables (standing 2) and the realm's court (standing 3) hear of it on the day word reaches
+their town: a day for every 15 km begun (`news_days`, at most 40), and think of him then. The words under way are `World::news` (chunk `NEWS`, optional: absent while empty, so worlds without a player and older saves are
+unchanged). `news_day` runs daily, serial, without a draw.
+
 **What the history remembers** (cloud U; SPEC_LEDGER S02, S03, S04, S06; `politics.model` living only, so the goldens keep their meaning):
 - `EK_SIEGE_LAID` (105): place the town, actors {the besieging realm, the town's realm, the host}, cause the war, payload {men, tier}. The first host before a town keeps the siege; a second one helps it on.
   `EK_SIEGE_LIFTED` (106): actors {the town's realm, the besieger, the host}, cause the laying, payload {days}, `subkind` `SiegeEnd` (`marched off 0, host gone 1, peace 2, driven off 3`). A town taken is `SettlementCaptured` alone.

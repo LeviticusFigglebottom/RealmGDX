@@ -364,6 +364,10 @@ struct Deed {
     u8 trace = 0; u8 attribution = 0; u8 slot = 0; u32 bubble_seq = 0;
 };
 
+// News on the road (NEWS, optional table; cloud U, SPEC_LEDGER G052): a player's deed told beyond the town where it was done. The province's
+// notables (from standing 2) and the realm's court (from 3) hear of it when word has come as far as they live, not at once. In order of
+// the telling; gone when it has reached everybody it goes to. Absent from a world without one.
+struct News { EventId event = 0; EntityId agent = 0, place = 0; Tick since = 0; i32 change = 0; u8 salience = 0, reach = 0; };
 // Directive (DIRV, staged optional contract table; P5 leader verbs): one active row per faction, sorted by
 // faction. A row lives from `since` (the tick the directive was taken) until `until` (it lapses at the first
 // daily pass at or after it). `target` is the settlement of a build_wall (0 otherwise); `event` is the
@@ -461,6 +465,7 @@ struct World {
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
     std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
+    std::vector<News> news;                                       // NEWS: deeds on their way to other towns
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table

@@ -207,6 +207,8 @@ void apply_strike(World& w, const Command& c);                  // OP_STRIKE
 bool plot_holds_land(const World& w, const Situation& s);        // a town outside the capital that would rise with it
 bool plot_may_strike(const World& w, EntityId faction);         // a plot old and strong enough, with no player in it
 EventId war_grievance(const World& w, EntityId a, EntityId b);  // what a holds against b, from the history (0: nothing)
+void news_day(World& w, Tick t);                                // daily, serial: a player's deeds reach the towns they are told in
+i64 news_days(const World& w, EntityId from, EntityId to);      // how many days word takes between two towns
 i64 war_answer_men(const World& w, EntityId faction);         // the men it sends to a neighbour's side
 // The neighbours who would answer a declaration together with `enemy` (at most politics.war_answer_max), and their men.
 std::vector<EntityId> war_answerers(const World& w, EntityId faction, EntityId enemy);

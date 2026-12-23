@@ -17,6 +17,7 @@
 //       by treaty, costs coin and the strong neighbour's good will, and their men march in the caller's host.
 //   [12] a player's ruler is not killed by the dice of a battle he never saw.   [13] a war another ruler brings to a player's
 //       realm is held like a decree war.   [14] a league partner's call to arms: answered, refused, or left three days.
+//   [20] a player's deed is known at once where it was done, and elsewhere when word has come (SPEC_LEDGER G052).
 //   [19] sieges, causes of war and coups in worlds without a player (SPEC_LEDGER S02, S04, S06).
 //   [18] embassies at his court: a tribute asked, a pact offered, silence, politics.court_initiative 0.
 //   [17] envoys: a gift, a pact, a friend's defence both ways, a broken word.
@@ -791,6 +792,51 @@ int main() {
         check(open_end * 20 <= lifted && stale <= 2, "history.a_siege_given_up_is_lifted", n(open_end) + " without a beginning, " + n(stale) + " stale");
         check(wars > 20 && taught * 10 >= wars * 7, "history.most_wars_say_why", n(taught) + " of " + n(wars));
         check(coups > 0 && player_flag == 0, "history.a_crown_is_taken_by_force", n(coups) + " in 600 years");
+    }
+    // ---------------------------------------------------------------- [20] a name travels with the news
+    {
+        Chronicle g(nullptr, 64); std::string err;
+        check(g.load_bytes(peace, kSchema, err), "news.load", err);
+        World& m = g.world_mut();
+        const EntityId here = m.faction(fid).capital;
+        m.settlement(here).fire_active = 0;
+        Deed d; d.kind = DK_ARSON; d.agent = pid; d.place = here; d.magnitude = FX_ONE; d.slot = 0; d.bubble_seq = 1;
+        d.subkind = DS_BURN_BUILDING; d.targets[0] = here; d.payload[0] = GOOD_FARE; d.payload[1] = 90; d.witness_count = 1; d.witnesses[0] = pid;   // an evil deed of a man everybody watches
+        std::vector<std::pair<i64, EntityId>> far;                 // the realm's notables of other towns, by the days word needs
+        std::vector<i32> was;
+        m.each_living([&](const Person& p) {
+            if ((p.flags & PF_NOTABLE) && p.liege == fid && p.residence != here && p.role != ROLE_CHILD && p.id != pid && p.residence) far.push_back({news_days(m, here, p.residence), p.id});
+        });
+        std::sort(far.begin(), far.end());
+        check(far.size() >= 2, "news.notables_elsewhere", n((i64)far.size()));
+        const auto heard = [&](const World& w0, EntityId x, EventId ev) { for (auto& f : w0.person(x).facts) if (f.event == ev) return true; return false; };
+        g.submit_deed(d, m.tick + 1);
+        g.run_until(m.tick + 2, nullptr);
+        EventId ev = 0;
+        for (auto& e : m.events) if (e.kind == EK_DEED && e.actors[0].id == pid && e.deed_kind == DK_ARSON) ev = e.id;
+        check(ev != 0 && !m.news.empty(), "news.a_ruler's_deed_is_on_the_road");
+        const Tick told = m.tick;
+        int early = 0;
+        for (auto& x : far) if (heard(m, x.second, ev)) ++early;
+        check(early == 0, "news.the_court_does_not_know_yet", n(early));
+        if (ev && !far.empty()) {
+            const std::vector<u8> road = g.save_bytes();
+            const i64 first = far.front().first, last = far.back().first;
+            // Midnight ends the first day: whoever lives d days away hears at the d-th midnight.
+            const auto midnight = [&](i64 k) { return (told / TICKS_PER_DAY + k) * TICKS_PER_DAY + 1; };
+            int before = 0, after = 0;
+            g.run_until(midnight(first) - 2, nullptr);
+            for (auto& x : far) if (x.first >= first && heard(m, x.second, ev)) ++before;
+            g.run_until(midnight(first), nullptr);
+            for (auto& x : far) if (x.first == first && (heard(m, x.second, ev) || !(m.person(x.second).flags & PF_ALIVE))) ++after;
+            check(before == 0 && after > 0, "news.it_comes_on_the_day_of_the_road", "nearest " + n(first) + ", farthest " + n(last) + " days");
+            Chronicle h(nullptr, 64);
+            check(h.load_bytes(road, kSchema, err) && h.world().news.size() >= 1, "news.the_road_is_saved", err);
+            h.run_until(midnight(first), nullptr);
+            check(h.save_bytes() == g.save_bytes(), "news.save_and_load_the_same");
+            g.run_until(midnight(41), nullptr);
+            check(m.news.empty(), "news.gone_when_everybody_has_heard");
+        }
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
     return g_fails ? 1 : 0;

@@ -110,20 +110,15 @@ void nudge_locals_for_deed(World& w, EntityId sid, EntityId agent, EventId ev, i
     if (!valid_settlement_id(w, sid) || !ev || id_index(ev) >= w.events.size()) return;
     const Event& e = w.event(ev);
     // Standing (deed_standing): the town's opinion moves by op_delta x standing; from 2 the province's notables hear
-    // of it and move by half that; from 3 the realm's court (its ruler and the notables sworn to it) does too.
+    // of it and move by half that; from 3 the realm's court (its ruler and the notables sworn to it) does too. They hear of it when
+    // word has come to where they live (news_day), so a man can be a day ahead of his name.
     const fx st = deed_standing(w, agent);
     const i32 od = (i32)fx_round(fx_mul(fx_from_int(op_delta), st));
-    const EntityId prov = w.settlement(sid).province;
-    const EntityId realm = w.settlement(sid).owner;
-    const bool wide = st >= fx_from_int(2), court = st >= fx_from_int(3);
+    if (st >= fx_from_int(2)) w.news.push_back(News{ev, agent, sid, w.tick, od / 2, salience, (u8)(st >= fx_from_int(3) ? 2 : 1)});
     w.each_living([&](Person& p) {
-        if (!(p.flags & PF_ALIVE) || p.role == ROLE_CHILD || p.id == agent) return;
-        i32 d = 0;
-        if (p.residence == sid) d = od;
-        else if (wide && (p.flags & PF_NOTABLE) && valid_settlement_id(w, p.residence) && w.settlement(p.residence).province == prov) d = od / 2;
-        else if (court && (p.flags & PF_NOTABLE) && realm && p.liege == realm) d = od / 2;
-        else return;
-        w.learn(p, e, p.residence == sid ? 0 : 1, salience);
+        if (!(p.flags & PF_ALIVE) || p.role == ROLE_CHILD || p.id == agent || p.residence != sid) return;
+        const i32 d = od;
+        w.learn(p, e, 0, salience);
         if (d != 0 && alive_person(w, agent)) {
             i32 cur = w.opinion(p, agent);
             w.set_opinion(p, agent, (i16)std::clamp(cur + d, -1000, 1000));
@@ -145,6 +140,32 @@ void refresh_site_condition(World& w, EntityId sid) {
     w.site(s.site).condition = (u8)(total ? 255 - (255 * down) / total : 255);
 }
 } // namespace
+
+// Word of a player's deed on the road: a day for every kNewsDay metres, never less than one, and no further than kNewsDays. Each
+// notable it goes to hears it on the day it reaches his town, and thinks of the doer then. Daily, serial, no draw.
+constexpr i64 kNewsDay = 15000, kNewsDays = 40;
+i64 news_days(const World& w, EntityId from, EntityId to) {
+    const Settlement &a = w.settlement(from), &b = w.settlement(to);
+    const i64 dx = (i64)a.x - b.x, dz = (i64)a.z - b.z;
+    return std::clamp<i64>((i64)isqrt_u64((u64)(dx * dx + dz * dz)) / kNewsDay + 1, 1, kNewsDays);
+}
+void news_day(World& w, Tick t) {
+    if (w.news.empty()) return;
+    for (const News& n : w.news) {
+        const i64 day = t / TICKS_PER_DAY - n.since / TICKS_PER_DAY;
+        if (day < 1 || day > kNewsDays || id_index(n.event) >= w.events.size() || !valid_settlement_id(w, n.place)) continue;
+        const Event e = w.event(n.event);
+        const EntityId prov = w.settlement(n.place).province, realm = w.settlement(n.place).owner;
+        w.each_living([&](Person& p) {
+            if (!(p.flags & PF_ALIVE) || p.role == ROLE_CHILD || p.id == n.agent || !(p.flags & PF_NOTABLE) || p.residence == n.place || !valid_settlement_id(w, p.residence)) return;
+            if (w.settlement(p.residence).province != prov && !(n.reach >= 2 && realm && p.liege == realm)) return;
+            if (news_days(w, n.place, p.residence) != day) return;
+            w.learn(p, e, 1, n.salience);
+            if (n.change != 0 && alive_person(w, n.agent)) w.set_opinion(p, n.agent, (i16)std::clamp<i32>(w.opinion(p, n.agent) + n.change, -1000, 1000));
+        });
+    }
+    w.news.erase(std::remove_if(w.news.begin(), w.news.end(), [&](const News& n) { return t / TICKS_PER_DAY - n.since / TICKS_PER_DAY >= kNewsDays; }), w.news.end());
+}
 
 PlayerSlot* World::slot_row(u8 slot) {
     auto it = std::lower_bound(slots.begin(), slots.end(), slot, [](const PlayerSlot& r, u8 s) { return r.slot < s; });
