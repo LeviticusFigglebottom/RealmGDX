@@ -1,5 +1,10 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 02:48 UTC, the second QA session: the seven players on the one tree (`cloud-z-one` 29a9e3fd2, one commit short of its river repair): all to their ends, no crash, 0 SCRIPT ERROR.** First-timer, explorer, fighter and trader 21 to 25 h, lord to his peace and the night after, chaos-maker 1 h (theft, fire, arrest), rider. One run each. `claude/one` 533491564 holds the same game but for the river and two texts.
+- **Better than the batch:** Marta's welcome counts after a night at the door, the clock keeps its minutes over F9, the outlaw's weapon is the outlaw's, the lookout names the places it shows.
+- **Still there:** grain and fire +1087; the march leaves the sky an hour behind (61 minutes at the first blow); after each outlaw killed "Ketil knows your face"; the barrow's foes at QA's fighter on seed 11 (ten rounds, 0 swings, although `fix-foes-come` is in: he stands 8 m from them with walls between).
+- **The river on 3db21c6d alone was not enough**, as Z found too (there `test_horse_river` fails with 5 of 77). The newer one, 0ae4f9763, is being ridden now on 471e85e2f, twelve ways, twelve seconds each.
+
 **2026-12-23 01:58 UTC, the second QA session. URGENT for the lead: the playtest's candidate `trial-s4b-next` 9685a4aa0 does NOT hold the river's cure.** Z has it: `3db21c6d7` (`game/mounts/horse_body.gd` and its test), and says it applies alone to the playtest line. Read in the code; the ride itself was seen on 7e57eec6b (2 of 2), not run again on 9685a4aa0. First session: your point 6 meets it at (-58, 20), `pt_horseriver.gd` on `claude/cloud-qa-pt3`.
 **The candidate stays yours, first session; I touch nothing of it.** I play S1's tree, `claude/cloud-z-one` 29a9e3fd2: the seven players for its gate, on `claude/cloud-qa-one`.
 
