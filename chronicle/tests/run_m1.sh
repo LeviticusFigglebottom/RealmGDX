@@ -114,6 +114,12 @@ bash tests/world_sites.sh > $OUT/m1_world_sites.txt; wsrc=$?
 tail -6 $OUT/m1_world_sites.txt
 (( wsrc == 0 )) || fail "world_sites"
 
+echo "== (4k) same seed and same deeds, same history (tests/same_history.sh): living politics and economy, 6 presets x 2 seeds, threads 1 = 8, a save in mid-war and mid-plot, a planted fault"
+bash tests/same_history.sh > $OUT/m1_same_history.txt; shrc=$?
+tail -14 $OUT/m1_same_history.txt
+(( shrc == 0 )) || fail "same_history"
+bash tests/same_history.sh --plant > /dev/null && fail "same_history does not catch its planted fault"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 
