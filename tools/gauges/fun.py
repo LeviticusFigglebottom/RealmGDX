@@ -131,7 +131,8 @@ class Journey:
         return [r for r in self.rows if r["k"] in kinds]
 
     def spar(self, r):
-        return any(a <= r["t"] <= b for a, b in self.spars)
+        """In Ser Aldric's bout: the journal says so itself; a journal from before it did has the driver's windows."""
+        return r["spar"] if "spar" in r else any(a <= r["t"] <= b for a, b in self.spars)
 
     def count(self):
         first = {}
@@ -338,7 +339,7 @@ def details(js):
     return "\n".join(out)
 
 
-def play(who, preset, seed, days, out, plant="", max_s=5400, fps=20):
+def play(who, preset, seed, days, out, plant="", max_s=5400, fps=60):
     path = os.path.join(out, f"{who}_{preset}_{seed}{'_' + plant if plant else ''}.jsonl")
     if os.path.exists(path):
         os.remove(path)
@@ -461,7 +462,7 @@ def main():
     a.add_argument("--seeds", default="11,5")
     a.add_argument("--days", type=int, default=2)
     a.add_argument("--max-s", type=int, default=5400, help="stop a journey after so many seconds of play")
-    a.add_argument("--fps", type=int, default=20, help="frames in a second of play (bodies move 60 times a second whatever it is)")
+    a.add_argument("--fps", type=int, default=60, help="frames in a second of play; at 20 a journey is a third shorter, but his cuts and arrows miss: not for a result")
     a.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "fun_gauge"))
     a.add_argument("--read", nargs="*")
     a.add_argument("--self-test", action="store_true")

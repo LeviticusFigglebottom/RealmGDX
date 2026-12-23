@@ -14,6 +14,7 @@ const WPS := 200.0 / 60.0           # reading speed, words a second
 const PAGE_MAX_S := 45.0            # nobody reads a whole codex page: a page takes at most this long
 const FAST := 4.0                   # time runs this much faster while he only stands or reads (fewer frames)
 const DANGER_M := 15.0
+const ALDRIC := "duelist_ser_aldric"
 
 var out: FileAccess = null
 var span := {}                      # the running stretch of one class: {cls, t, s, m}
@@ -38,6 +39,7 @@ var _pg_goal := ""
 var _hp := -1.0
 var _defeats := -1
 var _inn_panel := false
+var _spar_t := -99.0               # the last second in which Ser Aldric's bout was on
 var _toast_t := 0.0
 var _toast_was := ""
 
@@ -130,6 +132,11 @@ var _fighting := false
 var _speed := 0.0
 
 
+## Ser Aldric's friendly bout: asked for, bloodless, and no danger.
+func bout_on() -> bool:
+	return bool(v.combat_encounters.get_target_status(ALDRIC).get("spar_active", false))
+
+
 func _foe_on_him() -> bool:
 	for r: Dictionary in foes():
 		if String(r.get("kind", "")) != "dummy" and (bool(r.get("aggro", false)) or String(r.get("state", "")) == "windup") \
@@ -166,13 +173,16 @@ func _look() -> void:
 	if g != _pg_goal and g != "":
 		_pg_goal = g
 		ev("goal", {"text": g})
+	if bout_on():
+		_spar_t = sim_s
+	var spar := sim_s - _spar_t < 3.0      # a lost bout ends in the moment of the last blow
 	var hp := v.player_actor.hp
 	if _hp >= 0.0 and hp < _hp - 0.5:
-		ev("hurt", {"hp": roundi(hp), "by": roundi(_hp - hp)})
+		ev("hurt", {"hp": roundi(hp), "by": roundi(_hp - hp), "spar": spar})
 	_hp = hp
 	var ds := int(v.get(&"_defeat_seq"))
 	if _defeats >= 0 and ds > _defeats:
-		ev("defeat", {"plan": str(v.defeat_plan).left(200)})
+		ev("defeat", {"plan": str(v.defeat_plan).left(200), "spar": spar})
 	_defeats = ds
 	if _n % 10 == 0:
 		for r: Dictionary in foes():
@@ -180,7 +190,7 @@ func _look() -> void:
 			var d := v.player_actor.global_position.distance_to(r["pos"])
 			if d < DANGER_M and not known_foes.has(id) and String(r.get("kind", "")) != "dummy" and (bool(r.get("hostile", false)) or bool(r.get("aggro", false))):
 				known_foes[id] = true
-				ev("danger", {"name": String(r.get("name", id)), "m": roundi(d), "aggro": bool(r.get("aggro", false))})
+				ev("danger", {"name": String(r.get("name", id)), "m": roundi(d), "aggro": bool(r.get("aggro", false)), "spar": id == ALDRIC})
 	if _n % 30 == 0:
 		note_state()
 		var c := Vector2i(floori(_pos.x / 40.0), floori(_pos.z / 40.0))
@@ -511,6 +521,8 @@ func duel(style: String, max_s := 60.0, note := "", max_m := 30.0, react := 0.2)
 		last_hp = a.hp
 		if f.is_empty():
 			break
+		if note.contains("start") and now - start > 1500 and (String(f.id) == ALDRIC and not bout_on() or bd < 3.0 and now - last_contact > 10000):
+			break                         # the bout is over, or he and the other have stood face to face for ten seconds: nobody waits on (the gauge's change)
 		look_at(f["pos"])
 		var reach := 1.9 + float(f.get("radius", 0.45)) * 0.5
 		if bd > reach:
