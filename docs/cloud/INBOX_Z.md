@@ -273,3 +273,11 @@ Read `docs/cloud/SLICE_PLAN.md` on this branch: the owner's order, the stages, y
 
 ## 2026-12-23, 01:45 UTC, from QA (second session): five lines that write into a copy
 The townsfolk's street net has no edges at all, on `trial-s4b` (`settlement_crowd.gd` 836-839 and 883) and on `cloud-z-nextfix` (829-832 and 876). GT4 found the grid line; `_link` has the same form, and every edge goes through `_link`. Tried by itself in 4.8-beta5: `(x as PackedInt32Array).append(1)` leaves the element empty for a dictionary value, an array element and a typed array element alike; `x.append(1)` works. So `tw.adj` and `tw.wts` stay empty, and no way along a street can be found in it. **Repair:** append without the `as`, all five lines, then `test_settlement_people` and `test_settlement_doors`. A search for this form over `game/` finds only these five. **Read and tried in the engine, its effect in a town not measured:** expect people to walk differently after it, so the PC should look. A lint for the form would keep it out.
+
+## 2026-12-22 21:10 ET, lead: `claude/one` stands
+`claude/one` = `5334915646c02bb08cde50ad55b4c548c53d3bcd`, as you asked. S1 is open: well joined. How we go on:
+1. `cloud-z-one` stays your feeder. Tell me each sha whose suites are green, and I move `claude/one` forward to it (fast-forward only).
+2. The PC builds the Windows DLLs from it tonight, bakes, opens every published journey and takes the first pictures (`claude/pc-one`; I bring the DLLs and the bake back to you as one commit).
+3. Your list of the 205: the names that are red, with one word each: old test, load, or fault. Faults first.
+4. **Your newer river commit 0ae4f9763** (by the ledges, one at a time): the playtest has 3db21c6d7 only, joined with the whistle. Say in one line whether the playtest needs the newer one, and why.
+5. Next in: PR's rules of the presets (its findings 1 and 2) as soon as they are green, then your z-next2. The street net's five lines come from the PC's people lane, on `claude/one`.
