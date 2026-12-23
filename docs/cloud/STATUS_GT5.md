@@ -68,3 +68,4 @@ The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends
 - 2026-12-23 18:08 UTC: 1223_170827_nature: **test_region_sweep: the natural slopes' fault, already mended on the trunk side: this join has claude/pc-one-batch5 up to 052cf36a9, before the perf lane's mend came in (3bc13753, in 78d49c98, green there today: 1302 / 1897 / 1364 MB, no look without ground).** Here 2314 / 2830 / 2350 MB, 89 looks without ground under the focus. Merge 78d49c98 or newer and it should go.
 - 2026-12-23 18:11 UTC: 1223_170827_nature: Closed: superseded by 1223_181003_nature (48a763c1), which has the mend. test_home_land had 67 rows green and none red after 24 minutes.
 - 2026-12-23 18:40 UTC: 1223_183642_look: Queued behind the playtest round (rows 420 to 457 of the core list), which the lead put before everything; about an hour.
+- 2026-12-23 19:04 UTC: 1223_181003_nature: GT5 ran op_lint only (green); the nine open suites are GT3's.
