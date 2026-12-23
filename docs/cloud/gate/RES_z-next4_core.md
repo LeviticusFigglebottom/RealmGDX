@@ -1,7 +1,7 @@
 # RES z-next4_core
 - **in work, 265 to go**, GT7, 2026-12-23 15:56 UTC. claude/cloud-z-next4, the core profile, begun on bda6215b3 and since 12:41 UTC on **818bd4e47** (only tests differ; 457 rows; the lead's word of 06:45 ET). Left out: the 33 rows STATUS_Z names as green there (11:30 UTC). First life_law, voice_slips, war_march and small_crown, which Z wants again; last the rows that were green on next3's f8bf3087c.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **156 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 87 suites.
+- **156 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 88 suites.
 
 - **For the lead (09:05 ET), `test_valley_matter_perf` alone on the box, in turn, 14:06 to 14:18 UTC: next4 is not dearer, all six green. The red of 13:44 (p95 4.814 ms) was load: two jobs beside.**
 
@@ -45,6 +45,11 @@
 - `test_fix_companions` rc -9 (killed, memory?), 79 s, 0 SCRIPT ERROR, peak 2978 MB, 1 beside at start
     - no FAIL line; last lines:
     - Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+- `test_fix_companions` rc 1, 200 s, 0 SCRIPT ERROR, peak 3177 MB, alone
+    - FAIL FC1 the first-timer's E and first button take on only Maren; every other card shuts join, not first, with its reason  [joined=[] bad=["comp_maren", "comp_torin", "comp_vespera"] purse 130->130]
+    - FAIL FC2 planted faults: Torin's terms wiped makes a second free join (caught); the Ledger's door is refused  [torin_free_join=false ledger=ask_in_person]
+    - FAIL FC3 before any deed, Talk on a companion's card is shut with a reason and nothing is said  [hint: ]
+    - FAIL FC7 a good deed earns Alden and he is named; the party cap of 4 keeps him waiting  [told=Word of what you did reaches Ser Alden of Oakhaven. He would ride with you now, if you ask him. hint=]
     - claude/one 022f0390: still to run
 
 ## Green (seconds)

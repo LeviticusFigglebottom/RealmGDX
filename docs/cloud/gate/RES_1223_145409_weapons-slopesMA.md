@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
+- **All six green**, with them the stable of `test_kept_ground` and FIT7 of `test_z_belorgard_fit`, both red on 348afa4fe.
+
 ## Red
 none
 
