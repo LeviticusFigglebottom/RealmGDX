@@ -1,1 +1,59 @@
-# Result 1223_114207_dungeons (taken by GT8, 11:43 UTC)
+# Result 1223_114207_dungeons (part, 28 to come, 11:52 UTC, by GT8)
+- branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|
+| moments_crypt | 0 | 165 | 0 | 0 |
+| moments_delve_hold | 0 | 110 | 0 | 0 |
+| moments_haunted_manor | 0 | 133 | 0 | 0 |
+| moments_mine | 1 | 180 | 0 | 0 |
+| moments_siege_tunnel | 1 | 169 | 0 | 0 |
+
+**moments_crypt** (rc=0, 165 s)
+```
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_delve_hold** (rc=0, 110 s)
+```
+SUMMARY test_site_moments: 3 passed, 0 failed
+```
+
+**moments_haunted_manor** (rc=0, 133 s)
+```
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_mine** (rc=1, 180 s)
+```
+  [FAIL] MO4 a second player from within: "[@interact] Make it safe", 0 pulls, open false, written ["begun:0"]
+SUMMARY test_site_moments: 9 passed, 1 failed
+(tail)
+  [PASS] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: false); then it falls (true), passable false, written ["begun:0"]; way 0 of 2, in it ''
+  [PASS] MO3 who stands still through all the stones loses 27 of 100 (100 before)
+  [PASS] MO7 loaded after the fall: the heap lies in way 0 (true), it can be dug
+  [PASS] MO4 from the outside: "[E] Pull the stones away", 4 pulls, open true, written ["begun:0", "dug"]
+  [FAIL] MO4 a second player from within: "[@interact] Make it safe", 0 pulls, open false, written ["begun:0"]
+  [PASS] MO4 loaded again it is still open, and there is nothing to dig
+  [PASS] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
+SUMMARY test_site_moments: 9 passed, 1 failed
+```
+
+**moments_siege_tunnel** (rc=1, 169 s)
+```
+  [FAIL] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
+SUMMARY test_site_moments: 9 passed, 1 failed
+(tail)
+  [PASS] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: false); then it falls (true), passable false, written ["begun:1"]; way 1 of 2, in it ''
+  [PASS] MO3 who stands still through all the stones loses 27 of 100 (100 before)
+  [PASS] MO7 loaded after the fall: the heap lies in way 1 (true), it can be dug
+  [PASS] MO4 from the outside: "[E] Dig through the fall", 4 pulls, open true, written ["begun:1", "dug"]
+  [PASS] MO4 a second player from within: "[E] Dig through the fall", 4 pulls, open true, written ["begun:1", "dug"]
+  [PASS] MO4 loaded again it is still open, and there is nothing to dig
+  [FAIL] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
+SUMMARY test_site_moments: 9 passed, 1 failed
+```
+
+Kept short as in 1223_113102: dungeon_play with `--seeds 2`, build and entrance in parts at their own seeds. "The site save suites": no suite of that name exists; test_save_released_formats and test_save_memory run in their place.
+
+
