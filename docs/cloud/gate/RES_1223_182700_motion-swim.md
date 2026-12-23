@@ -1,14 +1,15 @@
-# Result 1223_182700_motion-swim (part, 14 to come, 18:47 UTC, by GT3)
+# Result 1223_182700_motion-swim (part, 11 to come, 18:50 UTC, by GT3)
 - branch: claude/prod-motion-swim-one @ 78f6c796c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **So far on 78f6c796 no red: test_line_climb is mended (LC3 0.092 m, 0.10 allowed), swim_pose, climb_out, leap_out, ledge, hero_way, dodge_feet and the rest below PASS.** The valley suites follow.
 
-25 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+28 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_arm_clear | PASS | 24 | 0.3 | 3 |
 | test_arms_worn | PASS | 4 | 0.3 | 3 |
+| test_bow_draw_pose | PASS | 4 | 0.3 | 3 |
 | test_camera_lock_mouse | PASS | 4 | 0.3 | 3 |
 | test_climb_out | PASS | 221 | 0.3 | 3 |
 | test_defeat_order | PASS | 2 | 0 | 3 |
@@ -23,6 +24,7 @@
 | test_overhaul_p5_locomotion | PASS | 24 | 0.3 | 3 |
 | test_relaxed_no_cost | PASS | 11 | 0.3 | 3 |
 | test_ride_pose | PASS | 8 | 0.3 | 3 |
+| test_rig | PASS | 129 | 0.3 | 3 |
 | test_rock_climb | PASS | 95 | 0.3 | 3 |
 | test_saddle_fight | PASS | 44 | 0.3 | 3 |
 | test_shoulder_attach | PASS | 15 | 0.3 | 3 |
@@ -30,5 +32,6 @@
 | test_skirts | PASS | 83 | 0.3 | 3 |
 | test_swim_pose | PASS | 94 | 0.3 | 3 |
 | test_swing_contact | PASS | 106 | 0.3 | 3 |
+| test_viewmodel_coverage | PASS | 13 | 0.3 | 3 |
 | test_weapon_fit | PASS | 27 | 0.3 | 3 |
 | test_windup_pose_face | PASS | 21 | 0.3 | 3 |
