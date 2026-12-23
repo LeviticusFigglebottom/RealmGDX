@@ -257,6 +257,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		_seen_load = ad.load_seq
 		put_away()
 		state.clear()
+		fire.forget_embers()
 		_clear_nodes()
 		for s_v: Variant in ad.restored.keys():
 			apply_restored(int(s_v), ad.take_restored(int(s_v)))
@@ -273,7 +274,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 func capture_slot(slot: int) -> Dictionary:
 	if not state.has(slot) or _all(slot).is_empty() and int(_st(slot)["next_id"]) == 1:
 		return {}
-	return ValleyWorksSave.make_slot(_all(slot), int(_st(slot)["next_id"]))
+	return ValleyWorksSave.make_slot(_all(slot), int(_st(slot)["next_id"]), fire.alight(slot))
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
@@ -284,6 +285,7 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 	for p: Dictionary in (d["pieces"] as Array):
 		list.append(WorksRules.canonical(p))
 	state[slot] = {"next_id": int(d["next_id"]), "pieces": list}
+	fire.relight(slot, d.get("alight", []) as Array)
 
 
 func _exit_tree() -> void:

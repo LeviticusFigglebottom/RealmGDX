@@ -71,6 +71,7 @@ func play() -> void:
 	_mend()
 	await _spell()
 	await _save()
+	await _save_alight()
 
 
 func _id_of(kind: String, mat: String, near: Vector3) -> int:
@@ -235,3 +236,59 @@ func _save() -> void:
 		ok("SAVE", "save, title and Continue", false, false)
 		return
 	ok("SAVE", "what burnt is gone after save, title and Continue, and the rest stands", JSON.stringify(w.capture_slot(slot)) == cap and w.here(slot).size() == n, w.here(slot).size() == n + lost.size(), "%d pieces" % n)
+
+
+## Saved while his second house burns: after Continue it burns on, from the same pieces, and takes what fire takes.
+func _save_alight() -> void:
+	lv.set_process(false)
+	lv.set_physics_process(false)
+	sp = lv._valley_spells()
+	sp.set_physics_process(false)
+	sp.set_process(false)
+	w.set_physics_process(false)
+	lost.clear()
+	w.work_removed.connect(func(_s: int, r: Dictionary) -> void: lost.append(r))
+	lv.player_actor.global_position = o2 + Vector3(9.0, 0.1, 2.0)
+	var wall := _id_of("wall", "timber", o2 + Vector3(4.0, 1.0, 1.0))
+	ok("EMBERS", "nothing burns: nothing is written of a fire", not w.capture_slot(slot).has("alight"), w.here(slot).is_empty())
+	w.fire.set_alight(slot, wall)
+	var k := 0
+	while k < 1500 and w.fire.alight(slot).is_empty():
+		await _run(1)
+		k += 1
+	await _run(60)
+	var before := w.fire.alight(slot)
+	var n := w.here(slot).size()
+	lv.set_process(true)
+	lv.set_physics_process(true)
+	if before.is_empty() or not await round_trip():
+		ok("EMBERS", "saved while it burns, title and Continue", false, false, str(before))
+		return
+	lv.set_process(false)
+	lv.set_physics_process(false)
+	var after := w.fire.alight(slot)
+	ok("EMBERS", "the save knows which pieces burn", not before.is_empty() and w.here(slot).size() == n and after.size() > 0, after.has(-1), "%s, and after Continue %s" % [str(before), str(after)])
+	lv.player_actor.global_position = o2 + Vector3(9.0, 0.1, 2.0)
+	sp = lv._valley_spells()
+	sp.set_physics_process(false)
+	sp.set_process(false)
+	sp.prewarm = false
+	w.set_physics_process(false)
+	lost.clear()
+	w.work_removed.connect(func(_s: int, r: Dictionary) -> void: lost.append(r))
+	# planted: the save's pieces not lit again
+	var kept: Dictionary = w.fire._embers.duplicate(true)
+	var held: Array = w.fire._torches.duplicate(true)
+	ValleyWorksFire.planted = &"no_embers"
+	w.fire.forget_embers()
+	w.fire.relight(slot, before)
+	for _i in 200:
+		w.fire.tick()
+		sp.step_async_once()
+	var dark := w.fire.burning()
+	ValleyWorksFire.planted = &""
+	w.fire._embers = kept
+	w.fire._torches.assign(held)
+	var r := await _run(9000)
+	ok("EMBERS", "it burns on after Continue, and takes what fire takes", int(r["fires"]) > 0 and lost.size() > 0 and bool(r["out"]), dark, "%s, %d pieces went" % [str(r), lost.size()])
+	ok("EMBERS", "and when it is out nothing is written of it", not w.capture_slot(slot).has("alight"), not before.is_empty() and before == w.fire.alight(slot))

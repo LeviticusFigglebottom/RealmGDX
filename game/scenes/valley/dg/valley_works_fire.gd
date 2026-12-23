@@ -14,6 +14,9 @@ signal went_out(slot: int, lost: int)
 
 const GONE_AT := 0.4                   # of its wood left: it stands no longer
 const COLD_S := 12.0                   # after the last flame, until it is his house again and no fire's
+const EMBERS_MAX := 6                  # so many places of a fire are kept over a save
+const EMBER_REACH_M := 1.2             # a flame so near a piece is that piece's
+const EMBER_WAKE_M := 50.0             # inside ValleySpellCaster.SLEEP_M: a site further off does not step
 const TORCH_C := 900.0
 const TORCH_S := 14.0                  # a torch is held to a wall so long at most
 
@@ -25,6 +28,7 @@ var caster: ValleySpellCaster = null
 var _live := {}                        # site id -> {slot, ids, fuel, look, lost, cold, burning, sig, turn}
 var _torches: Array[Dictionary] = []   # {slot, id (piece), left, actor}
 var _kept := {}                        # slot -> [works.changes, its frames]
+var _embers := {}                      # slot -> [piece ids]: alight when the journey was saved, lit again when he is near
 
 
 func _init(p_works: ValleyWorks) -> void:
@@ -215,6 +219,68 @@ func _gone(slot: int, id: int, l: Dictionary) -> void:
 		burnt.emit(slot, int(dead["id"]), String(dead["kind"]))
 
 
+# ------------------------------------------------------------------ a fire over a save
+
+## The slot's pieces that burn now, by number, for the save: those a flame of a live site is in or beside.
+func alight(slot: int) -> Array[int]:
+	var out: Array[int] = []
+	for id: int in _embers.get(slot, []):
+		out.append(id)
+	for site: ValleyMatterSite in (caster.sites if is_instance_valid(caster) else ([] as Array[ValleyMatterSite])):
+		var l: Dictionary = _live.get(site.site_id, {})
+		if l.is_empty() or int(l["slot"]) != slot:
+			continue
+		for f: Dictionary in site.watch.fires.values():
+			var at := site.to_world(f["pos"] as Vector3)
+			var best := 0
+			var best_d := EMBER_REACH_M
+			for id2: int in l["ids"]:
+				var r := works.piece(slot, id2)
+				if r.is_empty():
+					continue
+				var b := WorksMatter.box_of(r)
+				var d := at.distance_to(at.clamp(b.position, b.end))
+				if d < best_d:
+					best_d = d
+					best = id2
+			if best != 0 and not out.has(best):
+				out.append(best)
+	out.sort()
+	return out.slice(0, EMBERS_MAX)
+
+
+## What the save had alight. It burns on once somebody is near enough for a fire to burn at all (ValleySpellCaster).
+func relight(slot: int, ids: Array) -> void:
+	_embers.erase(slot)
+	var list: Array[int] = []
+	for id_v: Variant in ids:
+		var r := works.piece(slot, int(id_v))
+		if not r.is_empty() and not is_stone(r) and planted != &"no_embers":
+			list.append(int(id_v))
+	if not list.is_empty():
+		_embers[slot] = list
+
+
+func forget_embers() -> void:
+	_embers.clear()
+	_torches.clear()                    # another journey's
+
+
+func _blow_on_embers() -> void:
+	var a: Variant = works.host.get(&"player_actor") if works.host != null else null
+	if not (a is Node3D and is_instance_valid(a) and (a as Node3D).is_inside_tree()):
+		return
+	for slot: int in _embers.keys():
+		for id: int in (_embers[slot] as Array).duplicate():
+			var r := works.piece(slot, id)
+			if r.is_empty() or WorksMatter.box_of(r).get_center().distance_to((a as Node3D).global_position) < EMBER_WAKE_M:
+				(_embers[slot] as Array).erase(id)
+				if not r.is_empty() and set_alight(slot, id):
+					(_torches[-1] as Dictionary)["again"] = true
+		if (_embers[slot] as Array).is_empty():
+			_embers.erase(slot)
+
+
 # ------------------------------------------------------------------ somebody sets it alight
 
 ## `actor` (a Chronicle or body id, 0 nobody's) holds a torch to the piece `id` of `slot`. False when it will not burn.
@@ -237,7 +303,7 @@ func _hold_torches() -> void:
 			caster.wake_near(b.get_center())    # on a worker: it takes when it is there
 			continue
 		t["left"] = float(t["left"]) - ValleySpellCaster.STEP_DT
-		if r.is_empty() or float(t["left"]) <= 0.0 or site.watch.fires.size() > 1:
+		if r.is_empty() or float(t["left"]) <= 0.0 or (site.watch.fires.size() > 1 and not t.has("again")):
 			_torches.erase(t)
 			continue
 		var at := b.get_center()
@@ -249,5 +315,7 @@ func _hold_torches() -> void:
 
 ## Torches wait for their house to wake even while no site steps.
 func tick() -> void:
+	if not _embers.is_empty():
+		_blow_on_embers()
 	if is_instance_valid(caster) and not _torches.is_empty() and caster.sites.is_empty():
 		_hold_torches()
