@@ -20,6 +20,7 @@ const KIND := "life"
 
 var _providers: Dictionary = {}   # name -> Object
 var _order: Array[String] = []
+var quiet := RoadQuiet.new()      # cloud Y (G137): the road's everyday life does not ask at every step
 
 
 static func of(lv: Node) -> ValleyLife:
@@ -81,7 +82,7 @@ func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 				d["kind"] = KIND
 				d["provider"] = n
 				out.append(d)
-	return out
+	return quiet.filter(out, pos)
 
 
 func prompt(lv: Node, t: Dictionary) -> String:
@@ -99,6 +100,9 @@ func use(lv: Node, t: Dictionary) -> bool:
 
 
 func tick(lv: Node, dt: float) -> void:
+	var a := lv.get(&"player_actor") as Node3D
+	if a != null and is_instance_valid(a):
+		quiet.tick(a.global_position, dt)
 	for n: String in _order:
 		var p: Object = _providers[n]
 		if p != null and p.has_method(&"on_valley_tick"):
