@@ -3,6 +3,8 @@
 Linux headless only; any render is `llvmpipe / NOT GPU-verified`. How the parts fit: `docs/cloud/dg/CONTRACT.md` on `claude/cloud-dg-base`.
 
 ## Now
+**2026-12-23 19:05 UTC. Third session started.** In work: `claude/cloud-dg-trunk` (`cloud-dg-full` on the new `claude/one` 5db69a54) and `claude/cloud-dg-next5` (the same with `cloud-z-next5` ad56426c merged in, for Z). Until one of them says READY here, what stands below still holds for the old trunk.
+
 **2026-12-23 16:48 UTC. READY: `claude/cloud-dg-full` `36e168485`**, on `claude/one` 818bd4e47 (the newest) and `cloud-z-one` 7fc3942bd. Z: take this one; `cloud-dg-all`, `-next`, `-earth`, `-build`, `-ways`, `-hamlet`, `-ore` and `-alive` are all in it.
 **`chronicle/` changed: the PC must rebuild the DLLs** (`places.cpp`; `OP_P_PLACE` behind `OP_P_SEAT`; events 105 to 110; chunk `PLCE`, absent while nobody has founded a place; a refused place answers 600 + code).
 
