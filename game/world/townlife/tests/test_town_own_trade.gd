@@ -141,7 +141,7 @@ func _initialize() -> void:
 
 	# An old save's entry (no fields of this lane) loads and starts its count now.
 	var old := _own()
-	for k: String in ["town_id", "pop0", "rent", "rent_from", "late", "seen", "stall"]:
+	for k: String in ["town_id", "pop0", "dear0", "rent", "rent_from", "late", "seen", "stall"]:
 		old.erase(k)
 	old["week"] = 40
 	var orec := {"owned": {"t1:" + KIND: old}}

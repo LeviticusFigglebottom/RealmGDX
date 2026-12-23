@@ -3,7 +3,8 @@ extends RefCounted
 ## Cloud W: what makes an owned business (TownOwn) part of the town's one economy. The rules are pure; the few world
 ## readers at the end take the valley.
 ##   Custom    the week's custom follows the town: fewer people buy less (Chronicle population against the day it was
-##             bought), dear goods on the town's board thin it (people hold their coin).
+##             bought), dear goods on the town's board thin it (people hold their coin),
+##             dear against the day he came: some goods stand high in any year.
 ##   Shelves   goods from the owner's pack lie in a storeroom that is an ItemLedger AWAY container (a move, not a
 ##             copy). Each week the counter sells from it what it would else have bought in, at the price the town's
 ##             stalls pay a seller; never more than the custom takes.
@@ -14,7 +15,7 @@ extends RefCounted
 ##             somebody else, with what lies in it.
 ##   Selling   to a buyer, after resale.min_weeks, for less than was paid.
 ## Tunables: the theme's towns/own.json (trade, lease, resale, neglect). Entry fields, all optional in an old save:
-##   town_id, pop0 (0 = not read yet), rent, rent_from, late (weeks), seen (week the owner last looked), stall [x, z, yaw]
+##   town_id, pop0, dear0 (the board's mean multiplier when he came; 0 = not read yet), rent, rent_from, late (weeks), seen (week the owner last looked), stall [x, z, yaw]
 
 const BP := 10000
 const K_ROB := 0x0A50
@@ -30,7 +31,7 @@ static func _c(section: String, key: String, dflt: Variant) -> Variant:
 # ------------------------------------------------------------------ the record
 
 static func normalize(e: Dictionary) -> void:
-	for k: String in ["town_id", "pop0", "rent", "rent_from", "late"]:
+	for k: String in ["town_id", "pop0", "rent", "rent_from", "late", "dear0"]:
 		e[k] = int(e.get(k, 0))
 	e["seen"] = int(e.get("seen", e.get("week", 0)))      # an older save starts its count now
 	var st: Array = []
@@ -48,8 +49,8 @@ static func part_of_week(e: Dictionary, wn: int) -> float:
 
 # ------------------------------------------------------------------ the week
 
-## The town's own say in a week's custom (bp). ctx: people_bp (people now against then), dear_bp (the board's mean
-## multiplier over the goods the kind buys). A ctx without them is a plain week.
+## The town's own say in a week's custom (bp). ctx: people_bp (people now against then), dear_bp (the goods the
+## kind buys, on the town's board: now against then). A ctx without them is a plain week.
 static func custom_bp(ctx: Dictionary) -> int:
 	var pb: Array = _c("trade", "people_band", [4000, 12000]) as Array
 	var db: Array = _c("trade", "dear_band", [5500, 11000]) as Array
@@ -188,10 +189,11 @@ static func people_of(s: Object, sid: int) -> int:
 
 ## Notes the town `e` stands in and its people on the day he came to it, once.
 static func bind(lv: Node, e: Dictionary) -> void:
-	if int(e.get("town_id", 0)) > 0 and int(e.get("pop0", 0)) > 0:
-		return
 	var s: Object = lv.get(&"session")
-	e["pop0"] = people_of(s, town_id(s, e))
+	if int(e.get("town_id", 0)) <= 0 or int(e.get("pop0", 0)) <= 0:
+		e["pop0"] = people_of(s, town_id(s, e))
+	if int(e.get("dear0", 0)) <= 0:
+		e["dear0"] = dear_of(town_prices(s, e, buys(e)))
 
 
 ## {good: {pay (what the town's stalls pay a seller), bp (its board multiplier)}} for `goods` in `e`'s town. Where the
@@ -213,6 +215,14 @@ static func town_prices(s: Object, e: Dictionary, goods: Array) -> Dictionary:
 	return out
 
 
+## The mean board multiplier (bp) over `tp`; 0 when the town has no board.
+static func dear_of(tp: Dictionary) -> int:
+	var sum := 0
+	for g: String in tp:
+		sum += int((tp[g] as Dictionary)["bp"])
+	return maxi(1, sum / tp.size()) if not tp.is_empty() else 0
+
+
 ## Fills `ctx` with the town as it stands: its people, its prices, the storeroom.
 static func fill_ctx(lv: Node, slot: int, e: Dictionary, ctx: Dictionary) -> void:
 	var s: Object = lv.get(&"session")
@@ -224,12 +234,10 @@ static func fill_ctx(lv: Node, slot: int, e: Dictionary, ctx: Dictionary) -> voi
 	var goods := buys(e)
 	var tp := town_prices(s, e, goods)
 	var prices: Dictionary = {}
-	var sum := 0
 	for g: String in tp:
 		prices[g] = int((tp[g] as Dictionary)["pay"])
-		sum += int((tp[g] as Dictionary)["bp"])
-	if not tp.is_empty():
-		ctx["dear_bp"] = sum / tp.size()
+	if int(e.get("dear0", 0)) > 0 and not tp.is_empty():
+		ctx["dear_bp"] = (dear_of(tp) * BP) / int(e["dear0"])
 	ctx["prices"] = prices
 	ctx["goods"] = store_view(lv, slot, String(e.get("bid", "")))
 

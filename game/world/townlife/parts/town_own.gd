@@ -14,7 +14,7 @@ extends RefCounted
 ##   entry {bid, sid, kind, name, wealth, founded, building_id, pos [x, y, z], paid, since (day), week (first week not
 ##          yet settled), markup, till, staff [{name, trait, wage}], rival {name, markup, strength, gone, gone_week,
 ##          bought}, ledger [{week, takings, wages, tax, theft, net, quit}] (newest last, at most ledger_keep),
-##          bad_run, offer, sab_week, serial, and TownOwnTrade's town_id, pop0, rent, rent_from, late, seen, stall};
+##          bad_run, offer, sab_week, serial, and TownOwnTrade's town_id, pop0, dear0, rent, rent_from, late, seen, stall};
 ##          a ledger row also has goods, rent, robbed (copper; TownOwnTrade)
 ## Time is lazy: weeks are settled from TownLife.today(lv) when a card opens, or in tick at most once a day.
 ## Dice: RealmRng STREAM_TWN_ACT, keys 0x0A00.. (this part's namespace), entity from the slot and the business.
@@ -199,7 +199,7 @@ static func new_entry(seed: int, slot: int, biz: Dictionary, paid: int, day: int
 		"wealth": clampi(int(biz.get("wealth", 1)), 0, 3), "founded": founded, "building_id": String(biz.get("building_id", "")),
 		"pos": [pv.x, pv.y, pv.z], "paid": paid, "since": day, "week": week_of(day), "markup": "fair", "till": 0, "staff": staff,
 		"rival": rival, "ledger": [], "bad_run": 0, "offer": 0, "sab_week": -1, "serial": 0,
-		"town_id": 0, "pop0": 0, "rent": 0, "rent_from": 0, "late": 0, "seen": week_of(day), "stall": []}
+		"town_id": 0, "pop0": 0, "dear0": 0, "rent": 0, "rent_from": 0, "late": 0, "seen": week_of(day), "stall": []}
 
 
 ## Buying `biz` at `price` with `money` in the purse: refused when short or already owned; else the entry is recorded

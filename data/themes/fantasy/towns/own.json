@@ -25,7 +25,7 @@
   "days": 7,
   "settle_max": 12,
   "ledger_keep": 4,
-  "turns_per_week": 1.5,
+  "turns_per_week": 2.0,
   "wealth_bp": [6500, 10000, 13000, 16000],
   "takings_cap": [90, 220, 480, 900],
   "noise": 0.12,
@@ -88,7 +88,7 @@
   "dear_band": [5500, 11000],
   "store_max": 40,
   "lot": 5,
-  "doc": "The town's one economy (TownOwnTrade). town_cap[wealth]: the most one town spends in a week with one owner, whatever number of shops he has there (240 in Belorgard: about two honest days' work after wages and levy). Custom follows the town's people (now against the day of purchase, inside people_band) and thins by dear_share_bp of how far the goods the kind buys stand over their usual price on the town's board (inside dear_band). Goods from the pack (at most store_max units in the storeroom, moved lot at a time) sell in place of stock the shop would buy in, at what the town's stalls pay a seller."
+  "doc": "The town's one economy (TownOwnTrade). town_cap[wealth]: the most one town spends in a week with one owner, whatever number of shops he has there (240 in Belorgard: about two honest days' work after wages and levy). Custom follows the town's people (now against the day of purchase, inside people_band) and thins by dear_share_bp of how far the goods the kind buys stand dearer on the town's board than when he came (inside dear_band). Goods from the pack (at most store_max units in the storeroom, moved lot at a time) sell in place of stock the shop would buy in, at what the town's stalls pay a seller."
  },
  "lease": {
   "friend": 8,

@@ -26,7 +26,7 @@ New code: `game/world/townlife/parts/town_own_trade.gd` (`TownOwnTrade`); hooks 
 | Before | Now |
 |---|---|
 | Out of a newcomer's reach (150 copper) | **Lease**: a keeper who has traded with him a little (friendship 8) lets the shop for four weeks' rent down (about 112), then about 28 a week out of the till. Rent missed three weeks running: he takes it back |
-| Takings from catalogue prices only | **The town's own people and prices**: custom follows the Chronicle's population since the day he came, and thins as the goods the shop deals in stand dear on the board |
+| Takings from catalogue prices only | **The town's own people and prices**: custom follows the Chronicle's population since the day he came, and thins as the goods the shop deals in grow dearer on the board than they were then |
 | Nothing could be stocked | **The storeroom**: goods from the pack, five at a time, forty at most, only what the shop deals in. An `ItemLedger` away container (`own_shop:<business>`): a move, not a copy. They sell in place of goods the shop would buy in, at what the stalls pay a seller |
 | Seven shops, seven times the takings | **One town, one purse**: all he owns in a town takes at most `town_cap` a week (240 in Belorgard) |
 | A shop bought on the last day of a week took a whole week | The first week runs from the day he came |
