@@ -1569,7 +1569,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
 		if rec.has("db_boss") and float(rec.recover_s) > 0.0:
-			rec.reel_t = float(rec.recover_s)
+			rec.reel_t = opening_s(rec, true)
 			rec.reel_kind = "recover"
 		enemy_attack_resolved.emit(base)
 		return base
@@ -1609,7 +1609,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		rec.reel_t = float(rec.reel_s) * float(rec.get("parry_reel_k", 1.0))   # a parried monster reels: a riposte opening (longer when the blow asked for it)
 		rec.reel_kind = "staggered"
 	elif (result != &"dodged" or rec.has("db_boss")) and result != &"dead" and float(rec.recover_s) > 0.0:   # cloud DB: a boss's blow that finds nobody leaves him open too
-		rec.reel_t = float(rec.recover_s)       # P3: it recovers from its blow (the punish window)
+		rec.reel_t = opening_s(rec, result == &"dodged")       # P3: it recovers from its blow (the punish window)
 		rec.reel_kind = "recover"
 	enemy_attack_resolved.emit(base)
 	return base
@@ -1637,6 +1637,14 @@ func _hop_in(rec: Dictionary, rows: Array) -> void:
 
 
 ## P3 combat-feel: a knockback slide (CombatFeelHooks), kept on the walkable flood.
+## How long it stands open after its blow. A boss may stand open longer where his blow met nobody (`missed_add_s`: stepping
+## out of it risks the most and gave the least back) and after the heavy one (`heavy_add_s`), by his row in bosses.json.
+static func opening_s(rec: Dictionary, missed: bool) -> float:
+	var o: Dictionary = rec.get("opens", {})
+	return float(rec.recover_s) + (float(o.get("missed_add_s", 0.0)) if missed else 0.0) \
+		+ (float(o.get("heavy_add_s", 0.0)) if bool(rec.get("heavy_blow", false)) else 0.0)
+
+
 func nudge_target(id: String, delta: Vector3) -> void:
 	var rec := find(id)
 	if rec.is_empty() or not bool(rec.alive):

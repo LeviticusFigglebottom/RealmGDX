@@ -146,6 +146,7 @@ func _take_body() -> void:
 	rec["db_boss"] = String(card.id)
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
+	rec["opens"] = def.get("opens", {})
 	base_windup = float(rec.windup_s)
 	# the escort waits in the walls until a phase calls it out (at most adds_max of them), or, when none does, until the
 	# boss's first later phase that leaves the room alone: every boss is met alone first, so his tells can be learnt
@@ -331,6 +332,7 @@ func step() -> void:
 func _shape(rec: Dictionary, w: Dictionary) -> void:
 	rec["tell"] = String(w.stroke) if String(w.stroke) != "" else String(w.sig)
 	rec["deal_k"] = float(w.deal_k)
+	rec["heavy_blow"] = String(w.sig) == "heavy"
 	rec["guard_break_blow"] = bool(w.guard_break)
 	rec["parry_reel_k"] = float(w.parry_reel_k)
 	rec["blow_cone_deg"] = float(w.cone_deg)
