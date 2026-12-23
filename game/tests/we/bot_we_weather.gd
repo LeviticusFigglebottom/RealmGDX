@@ -112,8 +112,8 @@ func _out_now() -> int:
 	var rs: ValleyResidents = v.ai_director.residents
 	var n := 0
 	for a: ValleyResidents.Agent in rs.agents:
-		if a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK:
-			n += 1
+		if (a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK) and not bool(a.act.get("eaves", false)):
+			n += 1                             # those pressed under the eaves are not out in it
 	return n
 
 
@@ -149,11 +149,11 @@ func _look(day: int, hour: int) -> void:
 		var h := snappedf(float(plan.get("travel_hours", 0.0)), 0.5)
 		var key := "%s %s" % [String(d["name"]), str(h) if bool(plan.get("ok", false)) else "shut"]
 		_hours[key] = int(_hours.get(key, 0)) + 1
-		for f: String in ["road_note", "weather_word", "why", "error"]:
+		for f: String in ["slow_why", "why", "error"]:
 			if String(plan.get(f, "")) != "":
 				_road_words[String(plan[f])] = true
 		road += "%s %s; " % [String(d["name"]), "%.1f h" % h if bool(plan.get("ok", false)) else "no way (%s)" % String(plan.get("error", ""))]
-	_tell("Day %d, %02d:00. %s. %d people out of doors. %s%s%s" % [day, hour, label, people,
+	_tell("Day %d, %02d:25. %s. %d people out of doors. %s%s%s" % [day, hour, label, people,
 		"Said near me: " + " ".join(said.slice(0, 3)) + ". " if not said.is_empty() else "",
 		"On the screen: " + " | ".join(fresh.slice(0, 4)) + ". " if not fresh.is_empty() else "", "Roads: " + road if hour == 9 else ""])
 
@@ -191,7 +191,7 @@ func _run() -> void:
 	var same := true
 	for d in days:
 		for h: int in looks:
-			await _to(h * 60)
+			await _to(h * 60 + 25)             # a turn of the weather on the hour has had its time to send people in
 			_look(d + 1, h)
 		if d == days / 2:
 			var ws := v.session.weather_sim
@@ -201,7 +201,11 @@ func _run() -> void:
 			var was := [ws.weather_state, ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_pass_bps, ws.ground_ice_bps, ws.peek_turns(3)]
 			ws.ground_soak_bps = 77
 			await LJ.press(self, v, &"quick_load")
-			await _frames(120)
+			for _f in 1500:                   # the load runs behind its card: until the planted mud is gone
+				await process_frame
+				if v.session != null and v.session.weather_sim != null and v.session.weather_sim.ground_soak_bps != 77 and not v._is_any_modal_open():
+					break
+			await _frames(30)
 			ws = v.session.weather_sim
 			var now := [ws.weather_state, ws.ground_soak_bps, ws.ground_snow_bps, ws.ground_pass_bps, ws.ground_ice_bps, ws.peek_turns(3)]
 			same = str(was) == str(now)
