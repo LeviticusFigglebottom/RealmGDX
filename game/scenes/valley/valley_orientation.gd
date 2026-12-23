@@ -14,7 +14,7 @@ extends Node
 ##            bolts), parry_triggered and enemy_attack_resolved "blocked" from Aldric's own blows
 ##   road     the three Watchtower Crag outlaws down (ValleyCombatEncounters' targets)
 ##   stable   prod-mount's `mount_acquired` (bought, or earned through `quest_offer_taken`)
-##   barrow   mounted within BARROW_REACH_M of the Sunken Barrow's archway, or into the barrow by its portal
+##   barrow   mounted within BARROW_REACH_M of the archway of the Hollowbone Barrow, or gone down into it
 ## It also keeps the orientation card (OnboardingOverlay.set_quest_beat) on the current step, offers the skip in the
 ## journal (JournalScreen.quest_actions_provider), and speaks the step's lines through toasts and the talk panel.
 ## Per player slot (the scene's local slot); no singletons; no RNG.

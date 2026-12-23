@@ -848,6 +848,8 @@ func apply_restored() -> Dictionary:
 		if d.get("loadout") is Dictionary:      # a journey from before the quick bar: its four weapons become his own things
 			var pid := int((vg as ValleyGear).ledger().slot_state(_slot()).get("person_id", 0)) if (vg as ValleyGear).ledger() != null else 0
 			(vg as ValleyGear).gear.adopt_old_loadout(d["loadout"], GearMaker.context(session, pid))
+		if host.get("world") is ValleyWorld:
+			(vg as ValleyGear).settle_heaps((host.get("world") as ValleyWorld).settled)
 		(vg as ValleyGear).sync(true)
 		res["loadout"] = true
 	var actor: Variant = host.get("player_actor")

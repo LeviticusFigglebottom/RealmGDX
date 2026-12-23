@@ -296,7 +296,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var line := stall_goods(keeper)
 	var sf: ValleySurfaces = s.surfaces
 	var choices: Array = [
-		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
+		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": grain_offer()},
 	]
 	var barter := sf.exchange != null
 	for g: String in line:
@@ -461,6 +461,12 @@ func _on_choice(id: String) -> void:
 				_resist_grace = RESIST_GRACE_S
 			if bool(r.get("paid", false)):
 				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
+
+
+## What the stall says beside the offer: today's price and the purse, before he pays, so that no coin leaves it unasked.
+func grain_offer() -> String:
+	var s := _session()
+	return ThemeData.word("stall.buy_offer", "%s at today's price. Your purse holds %d.") % [VoiceWords.money(s.surfaces.buy_price_for(player_slot, &"grain")), int(s.surfaces.coin_of(player_slot))]
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
