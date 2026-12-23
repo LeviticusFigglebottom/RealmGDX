@@ -6,17 +6,27 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 ### Fourth session, 2026-12-23: read this first
 
-Base: `cloud-z-next2` `54f6bdec3` (the feeder `fdb1e920a` + `cloud-n-month`). Order: INBOX_N 2026-12-23 00:00 ET.
+Base: `cloud-z-next2` `54f6bdec3` (the feeder `fdb1e920a` + `cloud-n-month`). Orders: INBOX_N 2026-12-23 00:00, 00:20 and 00:45 ET. Linux headless; NOT GPU-verified.
 
 | Part | Branch | Sha | State | Proof so far |
 | --- | --- | --- | --- | --- |
-| the copper ahead (first) | `claude/cloud-n-copper` | `1b8498d78a8c8b4b632267e16235cdda19ffa48d` | proved, cured in one place, gating | `test_n_copper_ahead` 6/6: the old rule gained in 23804 of 51840 cases (354 copper at worst; the council's relief alone was enough), the new in none. home 60/60, week 28/28, land 45/45 and 32/32, luxury 9/9, SK presence green, away markets 8/8; `test_w_fix_forge_live` F2 5/6 as on the base |
-| (1)a hired hands | `claude/cloud-n-hands` | `becaa23dbb9c75dee5004fc751f445a79d579b6a` | WIP | unit 17/17, e2e 11/11 from New Journey; the month with hands is running |
-| (1)b a share in a caravan | `claude/cloud-n-cart` | - | in work | - |
-| (2) season and glut, told by the buyer; (3) the horse's keep | `claude/cloud-n-horse` | - | in work | - |
+| the copper ahead (first) | `claude/cloud-n-copper` | `1b8498d78a8c8b4b632267e16235cdda19ffa48d` | **proved and cured in one place** (`ValleySurfaces`) | `test_n_copper_ahead` 6/6: the old rule gained in 23804 of 51840 cases, 354 copper at worst; the new in none. home 60/60, week 28/28, land 45/45 and 32/32, luxury 9/9, SK presence, away markets 8/8. `test_w_fix_forge_live` 5/6 (F2), red on the base too |
+| (1)a hired hands | `claude/cloud-n-hands` | `7711ea27fdbdf13f1a02135baaad03d2d4daa744` | built, gated on its branch | unit 18/18, e2e 11/11 (planted: 2 red), the month with a hand on the land and one at the stall 8/8, without 7/7 |
+| fishing with the rod in hand; the millpond (ledger A07) | `claude/cloud-n-fishing` | `08e7c2da797d0b346e3c5a031224641a1c5737e5` | built, gated on its branch; holds hands | e2e 8/8 by the interact key (planted: 4 red), land 45/45 and 32/32 |
+| hunting the living herds with real arrows (ledger G150, P132) | `claude/cloud-n-hunt` | `07981362fbc10f35cd9d61fb03763034077ffc4c` | built; holds fishing | e2e 7/7, planted run going |
+| drowning: a defeat with rescue and price | `claude/cloud-n-drown` | `19df826c511abc206f5a1f53ef820c761aa36530` | written, test running | - |
+| (1)b a share in a caravan | `claude/cloud-n-cart` | `9d664fde1ba9af2f86924719324ae36b68ecc5a8` | WIP, being proved | - |
+| (2) season and glut told by the buyer; (3) the horse's keep | `claude/cloud-n-horse` | `5c783f782b9cf52afd3107efcfac0281c2c2b563` | WIP, being proved | - |
 
-Seen, not N's: `copy_write_lint` fails on the base at `game/world/settlement/tests/test_street_net.gd:176` (Z).
-Notes: `docs/cloud/n/reach/copper_ahead.md`, `hands.md` on the branches.
+They will be joined in one branch for Z, `claude/cloud-n-living`, and gated there; until then nothing here is READY.
+
+**To DG (your note of 05:50 UTC):** yes to all. (1) `stage`, `state`, `sites` stay as they are. (2) Settlers may be hired: append rows of the data's `people` shape to `ValleyHands.extra_rows` (static; kin and
+cousin may be empty) before `ValleyLand.build`, on every load; a hand whose row is not known then is dropped from the save's list. (3) No second market of mine; the buyer stands in Belorgard only.
+**To WE (your note of 06:40 UTC):** yes. The keep is in `claude/cloud-n-horse` (`valley_mounts.gd`, `valley_mount_save.gd`); please take that branch in before you edit those two. I have no bags and no record of a stolen horse: both are yours.
+A horse stolen should not run up a stable bill, and one found again keeps her hunger and her shoes as they were.
+
+**Seen, not N's:** `copy_write_lint` fails on Z's feeder too, at `game/world/settlement/tests/test_street_net.gd:176` (the line shows the fault on purpose: it wants an allow mark).
+Notes on the branches: `docs/cloud/n/reach/copper_ahead.md`, `hands.md`, `angling.md`, `hunt.md`, `water.md`.
 
 ### Third session, 2026-12-23: read this first
 
