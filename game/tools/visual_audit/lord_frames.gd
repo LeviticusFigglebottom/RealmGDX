@@ -4,7 +4,8 @@ extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ##   godot --path game --script res://tools/visual_audit/lord_frames.gd -- out=<dir> kinds=barrow,cave tier=3 [lords=a,b] [only=rear,dead]
 
 const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon", "catacomb": "boss_bone_lich", "warren": "boss_goblin_warchief",
-	"delve_hold": "boss_forge_thrall", "lava_depth": "boss_obsidian_warden", "sunken_temple": "boss_deep_serpent"}
+	"delve_hold": "boss_forge_thrall", "lava_depth": "boss_obsidian_warden", "sunken_temple": "boss_deep_serpent",
+	"beast_nest": "boss_den_mother", "fey_hollow": "boss_bog_hag", "flooded_depth": "boss_naga_oracle"}
 
 
 func _kind(kind: String) -> void:

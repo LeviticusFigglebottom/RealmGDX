@@ -287,12 +287,16 @@ def _hag_clips(k, lift_arm):
     held = arms(k.clips["rear2"]["keys"][-1]["pose"])
     turned = lambda m, a: {n: [r(v[0] * math.cos(math.radians(a)) + v[2] * math.sin(math.radians(a)), 2), v[1], r(-v[0] * math.sin(math.radians(a)) + v[2] * math.cos(math.radians(a)), 2)] for n, v in m.items()}      # noqa: E731
     P.once("strike2", [dict(wide1, t=0), dict(t=LAND, pose=mix(lash["pose"], held), feet=turned(wide["feet"], 88)), dict(t=.74, pose=mix(lash2["pose"], held), feet=turned(wide["feet"], 162)), dict(t=.80, pose=mix(lash2["pose"], held), feet=turned(wide["feet"], 162)), dict(stand, t=1, pose=mix(stand["pose"], {"body": [0, 360, 0]}))], .8)
-    # the false one: she goes up as before, and nobody sings: the bell hangs dead, the hands have gone in
-    lie = dict(high, pose=mix(high["pose"], {"bell": [-24, 0, 0], "jaw": [-24, 0, 0], "head": [-10, 0, 0]}, shut))
-    drop = dict(high, pose=mix({"body": [6, 0, 0, 0, .4 * u, -.4 * u], "spine": [0, 0, 0], "head": [-10, 0, 0]}, roots((36, -34, -22, 0, 14)), shut), R=(-8.0, 22.0, 6.0), feet={"leg_l": [1.6, 0, .8], "leg_r": [-1.6, 0, -.8]})
-    mute = lambda m: dict(m, pose=mix(m["pose"], shut))               # noqa: E731
-    P.once("feint", [s0, dict(lie, t=.30), dict(lie, t=.45), dict(drop, t=.58), dict(mute(wide), t=.74), dict(mute(wide), t=.88), dict(wide1, t=1)], 1.7)
-    k.extra["feint"] = {"turn": .45, "end": 1.0, "hit": "strike2"}
+    # the false one: down she goes and out go the roots, and nobody sings: the bell hangs dead, the hands have gone in.
+    # Then the roots clap to the ground and throw her up, and it is the pole that comes
+    mute = lambda m, *more: dict(m, pose=mix(m["pose"], {"jaw": [-24, 0, 0]}, shut, *more))      # noqa: E731
+    P.once("feint", [s0, dict(mute(wide, {"bell": [30, 0, 0]}), t=.32), dict(mute(wide, {"bell": [30, 0, 0]}), t=.46), dict(mute(high, {"bell": [-20, 0, 0]}), t=.74), dict(high, t=.88), dict(high1, t=1)], 1.7)
+    k.extra["feint"] = {"turn": .46, "end": 1.0, "hit": "strike"}
+    # LOOK AWAY: everything of her is drawn in and still. Only the light comes, at the end of the pole, slowly, to your face
+    tight = {"pose": mix({"body": [2, 0, 0, 0, 1.0 * u, -.6 * u], "chest": [2, 0, 0], "head": [-2, 0, 0], "jaw": [-6, 0, 0]}, roots((26, -52, -30, 10, 16)), shut), "feet": gf, "R": (-3.5, 20.0, 8.0), "L": (4.0, 20.5, 8.5), "blade": ((.05, .97, .24), (0, -.24, .97))}
+    plant(tight)
+    shine = dict(tight, pose=mix(tight["pose"], {"body": [4, 0, 0, 0, 0, 1.0 * u], "jaw": [30, 0, 0], "bell": [20, 0, 0], "choir": [0, 0, 0, 0, -3.4, 0]}), R=(-3.0, 19.0, 12.5), L=(9.5, 21.0, 9.0), blade=((.10, .16, .98), (0, -.98, .16)))
+    P.once("gaze", [s0, dict(tight, t=.26), dict(tight, t=.52), dict(shine, t=.72), dict(shine, t=.88), end], 2.1)
     # the plain blow: her nails
     cock = dict(stand, pose=mix(stand["pose"], {"body": [-2, 22, 0, 0, 0, -.8 * u], "chest": [-4, 16, 0], "head": [0, -32, 0], "jaw": [10, 0, 0], "bell": [0, 0, 16]}), L=(12.5, 19.0, 0.5))
     claw = dict(stand, pose=mix(stand["pose"], {"body": [8, -20, 0, 0, -1.2 * u, 1.8 * u], "chest": [6, -20, 0], "head": [-8, 34, 0], "jaw": [22, 0, 0], "bell": [0, 0, -30]}), L=(0.0, 12.0, 16.5))

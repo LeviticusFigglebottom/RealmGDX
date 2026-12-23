@@ -332,9 +332,14 @@ def boss_goblin_warchief():
     x, y, z = grip_r(k)
     k.tube("cl_grip", "wood", "hand_r", [[x, y, z - 1.8, .42, .44], [x, y, z + 1.8, .36, .40]])
     k.tube("cl_blade", "iron", "hand_r", [[x, y - .3, z + 1.8, .20, .9], [x, y - .9, z + 3.2, .19, 1.6], [x, y - 1.1, z + 10.6, .16, 2.1], [x, y - .1, z + 12.6, .08, .9]])
+    # whetted till it shines, and toothed with limewash: it has to be seen against a black roof, and he knows it
+    k.colors.update({"whet": "#e6ebe6", "lime": "#d8d2bd"})
+    k.mat("whet", "matte", "whet", grain=.05)
+    k.tube("cl_edge", "whet", "hand_r", [[x, y - 2.35, z + 3.0, .13, .34], [x, y - 3.0, z + 7.0, .13, .40], [x, y - 3.1, z + 10.6, .12, .40], [x, y - .9, z + 12.9, .07, .30]])
     k.tint("rust", .6, ["cl_blade"], spots={"scale": 1.0, "min": .5, "seed": 29})
-    k.cut(["cl_blade"], ball={"at": [r(x), r(y - 3.4), r(z + 7.0)], "r": [2, .9, .9]})
-    k.cut(["cl_blade"], ball={"at": [r(x), r(y - 3.4), r(z + 4.6)], "r": [2, .6, .5]})
+    k.tint("lime", .8, ["cl_blade"], spots={"scale": .55, "min": .60, "seed": 6, "stretch": [1, .3, 1]})
+    k.cut(["cl_blade", "cl_edge"], ball={"at": [r(x), r(y - 3.4), r(z + 7.0)], "r": [2, .9, .9]})
+    k.cut(["cl_blade", "cl_edge"], ball={"at": [r(x), r(y - 3.4), r(z + 4.6)], "r": [2, .6, .5]})
     lx, ly, lz = -x, y, z
     k.tube("fl_grip", "wood", "hand_l", [[lx, ly, lz - 1.6, .36, .36], [lx, ly, lz + 2.4, .34, .34]], lopsided=True)
     k.bone("flail0", [lx, ly, lz + 2.4], "hand_l")

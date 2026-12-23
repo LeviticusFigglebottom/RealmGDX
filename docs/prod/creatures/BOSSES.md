@@ -52,7 +52,7 @@ goes into the pack as ever.
 | 3 | obsidian_warden | black glass; its light runs into the arm that will strike | the light runs into one arm, the other strikes: a thin line of light goes across the chest | the light wanders through the whole body once, looking for a way, and goes out |
 | 3 | deep_serpent | a lantern in its throat, seen under water before the head | the lantern stays where it is and the tail comes: the water moves behind you | the lantern goes down into the body, slower and slower, and out |
 | 4 | den_mother | scarred, one ear, spear shafts in her hump; she stands over her young | she rears, and comes down into a low rush: her ears lie back | she turns to the nest as she falls, and lies before it |
-| 4 | bog_hag | walks on roots; the drowned sing from the bell on her back | the head comes forward, and the roots sweep: the bell is silent | the bell rolls off and rings once |
+| 4 | bog_hag | walks on roots; the drowned sing from the bell on her back | down she goes and out go the roots, and it is the pole that comes, from above: the bell is silent and the hands have gone in | the bell rolls off and rings once |
 | 4 | naga_oracle | blindfolded, with eyes open on her hood | the hood opens, and the tail comes: one pair of eyes looks where it will land | the eyes on the hood close, two by two; the blindfold slips |
 | 5 | thorn_queen | her chair rises with her: it is her skirt | an arm goes up, and the skirt opens wide: the flowers in it close | the chair takes her back, and flowers where she sat |
 | 5 | smuggler_queen (person) | a ship's lamp in one hand, a boathook in the other | the lamp is thrust in the face, and the hook comes low: she shuts one eye | she sets the lamp down upright before she falls; it burns on |
@@ -90,6 +90,9 @@ Every pose keeps under the lowest roof of its halls: troll 4.1 m, roost 18 m, th
 | forge_thrall | 2.4 / 3.9 | the tongs |
 | obsidian_warden | 3.0 / 3.7 | the keyhole out of its breast |
 | deep_serpent | 2.9 / 3.8 | the lantern, where it went out |
+| den_mother | 2.7 / 3.4 | the spearhead out of her hump |
+| bog_hag | 3.0 / 3.9 | the lamp off her pole |
+| naga_oracle | 3.1 / 3.8 | the gem out of her crown |
 
 ## Open
 

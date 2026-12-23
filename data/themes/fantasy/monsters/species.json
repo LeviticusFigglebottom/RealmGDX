@@ -1073,6 +1073,105 @@
     "Hoof-churned grass in a wide arc near {settlement}.",
     "Deal honestly with them. They remember."
    ]
+  },
+  "boss_barrow_king": {
+   "name": "Barrow King",
+   "plural": "Barrow Kings",
+   "collective": "hall",
+   "blurb": "The king the mound was raised over. He has not finished being king.",
+   "rumours": [
+    "A barrow whose door is swept. Leave it be."
+   ]
+  },
+  "boss_bone_lich": {
+   "name": "Bone Lich",
+   "plural": "Bone Liches",
+   "collective": "hall",
+   "blurb": "A scholar with nothing left on the bones but the reading.",
+   "rumours": [
+    "Candles burning in a room nobody has entered. Leave it be."
+   ]
+  },
+  "boss_goblin_warchief": {
+   "name": "Goblin Warchief",
+   "plural": "Goblin Warchiefs",
+   "collective": "hall",
+   "blurb": "Broad as three of his kind, crowned with a cooking pot, and he keeps every shield he ever took.",
+   "rumours": [
+    "Shields missing from a watch house. Leave it be."
+   ]
+  },
+  "boss_pillar_troll": {
+   "name": "Pillar Troll",
+   "plural": "Pillar Trolls",
+   "collective": "hall",
+   "blurb": "It carries what used to hold the roof up.",
+   "rumours": [
+    "A hall with one pillar fewer than it needs. Leave it be."
+   ]
+  },
+  "boss_forge_thrall": {
+   "name": "Forge Thrall",
+   "plural": "Forge Thralls",
+   "collective": "hall",
+   "blurb": "Bound to a hearth that nobody has told to stop.",
+   "rumours": [
+    "Hammering from below at the same hour. Leave it be."
+   ]
+  },
+  "boss_obsidian_warden": {
+   "name": "Obsidian Warden",
+   "plural": "Obsidian Wardens",
+   "collective": "hall",
+   "blurb": "Black glass with a light in it, and a keyhole where the heart would be.",
+   "rumours": [
+    "Glass splinters swept into a line. Leave it be."
+   ]
+  },
+  "boss_deep_serpent": {
+   "name": "Deep Serpent",
+   "plural": "Deep Serpents",
+   "collective": "hall",
+   "blurb": "It swallowed a lantern long ago. The lantern is still lit.",
+   "rumours": [
+    "A light moving under black water. Leave it be."
+   ]
+  },
+  "boss_den_mother": {
+   "name": "Den Mother",
+   "plural": "Den Mothers",
+   "collective": "hall",
+   "blurb": "One ear, three broken spears in her hump, and something behind her she will not let you near.",
+   "rumours": [
+    "Snapped spear shafts at a cave mouth. Leave it be."
+   ]
+  },
+  "boss_bog_hag": {
+   "name": "Hag of the Drowned Bell",
+   "plural": "Hags of the Drowned Bell",
+   "collective": "hall",
+   "blurb": "She stood so long in one place that it grew into her, and now it walks for her.",
+   "rumours": [
+    "A bell under the water. Leave it be."
+   ]
+  },
+  "boss_naga_oracle": {
+   "name": "Naga Oracle",
+   "plural": "Naga Oracles",
+   "collective": "hall",
+   "blurb": "She bound her own eyes. The ones on her hood stay open.",
+   "rumours": [
+    "Eyes painted on a wall, all looking at one spot. Leave it be."
+   ]
+  },
+  "boss_roost_dragon": {
+   "name": "Roost Dragon",
+   "plural": "Roost Dragons",
+   "collective": "hall",
+   "blurb": "Old, torn in one wing, and at home.",
+   "rumours": [
+    "Cattle gone and no tracks. Leave it be."
+   ]
   }
  }
 }
