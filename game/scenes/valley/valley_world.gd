@@ -315,6 +315,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
+		if session != null:
+			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past

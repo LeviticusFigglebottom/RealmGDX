@@ -634,7 +634,7 @@ class Lay extends RefCounted:
 	## room that already touches the main way further on is joined to it; where none does, one to three new rooms are cut
 	## through free rock from one room of the way to another.
 	func _second_way() -> void:
-		if entry == "" or not by_id.has(entry):
+		if entry == "" or not by_id.has(entry) or not bool(ctx.get("second_way", true)):
 			return
 		var most_c := max_cells
 		max_cells += 1                             # (a level that is full to its edge may grow by one cell for it)
