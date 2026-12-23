@@ -212,23 +212,36 @@ func _run_four() -> void:
 	var found := {}
 	for e: Dictionary in ValleyMatters.events(v):
 		found[String(e["id"])] = String((e["args"] as Dictionary).get("text", ""))
+	# How soon a caravan is lost is the world's affair: where this one has lost none, the same realm is lived on by itself until
+	# it does (two years at most), and that Chronicle is read by the same call.
 	var lost_ev := {}
-	for e: Dictionary in v.session.chronicle.call(&"events_since", 0, 0.0, false):
-		if int(e["kind"]) == ValleyMatters._K_LOST and int(e.get("place", 0)) != 0:
-			lost_ev = e
+	var teller := v.session
+	var months := 0
+	while lost_ev.is_empty() and months <= 24:
+		for e: Dictionary in teller.chronicle.call(&"events_since", 0, 0.0, false):
+			if int(e["kind"]) == ValleyMatters._K_LOST and int(e.get("place", 0)) != 0:
+				lost_ev = e
+		if lost_ev.is_empty():
+			if teller == v.session:
+				teller = ValleySession.new()
+				teller.boot({"preset": "old_empire", "seed": 42, "jump_in_year": 2, "player_slots": [0], "threads": 2})
+			teller.chronicle.call(&"advance_days", 30)
+			months += 1
 	if not lost_ev.is_empty():
-		v.session.active_settlement_id = int(lost_ev["place"])
+		teller.active_settlement_id = int(lost_ev["place"])
 		t.day = int(lost_ev["tick"]) / 1440
 		t.ev_index = int(lost_ev["index"])
 		t.lost = []
-		ValleyMatters._note_lost(v.session, t)
-		v.session.active_settlement_id = sid
+		ValleyMatters._note_lost(teller, t)
+	v.session.active_settlement_id = sid
+	if teller != v.session:
+		teller.release()
 	var lost_found := ValleyMatters.events(v).any(func(e: Dictionary) -> bool: return String(e["id"]) == "caravan_lost")
 	t.day = _day() + 30
 	var old := ValleyMatters.events(v).filter(func(e: Dictionary) -> bool: return String(e["id"]) != "feast_soon")
 	var want := ["war_goes_on", "peace_made", "new_ruler", "two_claimants", "host_near", "refugees"]
 	_ok("VM35", want.all(func(x: String) -> bool: return found.has(x) and String(found[x]) != "") and not str(found).contains("Hear ye") and not lost_ev.is_empty() and lost_found and old.is_empty(),
-		"each great event has its true source", [found.keys(), lost_ev.get("text", "none lost"), lost_found, old.size()])
+		"each great event has its true source", [found.keys(), lost_ev.get("text", "none lost"), "after %d months" % months, lost_found, old.size()])
 
 	# VM36
 	var tell := func(with: Object) -> Array:

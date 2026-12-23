@@ -628,6 +628,12 @@ static func _may_come(lv: Node, t: TownMatters) -> bool:
 	return OneVoice.planted_crowd or (t.came_day(_slot(lv)) != t.day and OneVoice.may(lv, "matters"))
 
 
+## May a runner set out: nobody is at odds before him now, and the town has not come today, unless this is the same word he would
+## not stop for a while ago.
+func _may_run(lv: Node, t: TownMatters) -> bool:
+	return _phase == "" and (_may_come(lv, t) or (_run_tries > 0 and OneVoice.may(lv, "matters")))
+
+
 func _call_pair(lv: Node) -> void:
 	var t := _tm(lv)
 	var res := _res(lv)
@@ -635,7 +641,7 @@ func _call_pair(lv: Node) -> void:
 		return
 	var hearing := hearing_now(lv)
 	var h := _hour(lv)
-	if not (hearing and t.involved(_slot(lv))) and not _may_come(lv, t):      # his own great line has him today, or the town came to him already
+	if not (hearing and t.involved(_slot(lv))) and (_run != null or not _may_come(lv, t)):      # his own great line has him today, or the town came to him already
 		return
 	var ev := not hearing and not t.ev.is_empty() and int(t.ev["heard"]) == 0           # the realm's news before the town's own quarrel
 	if not hearing and (t.talk_day == t.day or h < float(TownMatters.rule("from_hour")) or h >= float(TownMatters.rule("to_hour"))):
@@ -901,7 +907,7 @@ func _send_runner(lv: Node) -> void:
 	if t == null or res == null or not _free(lv) or not _ctx.is_empty():
 		return
 	var n := t.next_news(_slot(lv))
-	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0 or other_runner(lv) or (String(n["kind"]) != "sits" and not _may_come(lv, t)):
+	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0 or other_runner(lv) or (String(n["kind"]) != "sits" and not _may_run(lv, t)):
 		return                                        # the day of a sitting cannot wait; the rest of the news can
 	var me := _player(lv)
 	var best := RUN_LEASH_M
