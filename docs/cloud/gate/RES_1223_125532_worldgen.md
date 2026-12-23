@@ -1,4 +1,4 @@
-# Result 1223_125532_worldgen (part, 5 to come, 13:02 UTC, by GT3)
+# Result 1223_125532_worldgen (part, 4 to come, 13:05 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 1f092a557; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **A thing beside the tests: 1f092a55 turns all 312 lines of `game/dialogue/dialogue_context.gd` into CRLF and changes no word in them.** Everybody else's edit of that file will conflict with it; better taken back before the merge.
@@ -6,9 +6,14 @@
 **test_land_of PASS, as it stands in the branch now; both plants fail on their own row as they must** (word: "jungle lies 36 degrees off"; atlas: "3268 of 3268 cells wrong"). The two reds in the table are those.
 
 **test_region_lands: medium one red row (3 on 83245ec2): tundra with 0.56 of its country (frozen, seed 22; 0.5 allowed). Tiny, small, large, 12 seeds, two (3 before):** a fen in 4 of 26 temperate worlds with a wet side, and savanna with 0.66 of its country (tiny hot, seed 11). The strange lands and the smallest pieces are within their bars now.
-**test_region_plan: only the three RGN-D3 digests differ** (new values below, not blessed here; a second run follows).
+**test_region_plan: only the three RGN-D3 digests differ** (not blessed here); two runs give the same new values:.
+```
+seed1_default 3820093e75db5fea881c8b1c50249a66a10e7bb7b403786ca41703047137f227
+seed7_default ca492b096ed53f1fea30e86e7c0d104850f0dee132f76cdd64e44f4338621bf8
+seed424242_tiny_cold b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9a0441
+```
 
-1 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+1 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -18,6 +23,7 @@
 | test_region_lands_seeds_12_sizes_tiny_small_large | **red** | 106 | 1.9 | 3 |
 | test_region_lands_seeds_40_sizes_medium | **red** | 114 | 1.9 | 3 |
 | test_region_plan | **red** | 68 | 1.9 | 3 |
+| test_region_plan.run2 | **red** | 61 | 1.9 | 2 |
 
 test_land_of_plant_atlas:
 ```
@@ -45,6 +51,13 @@ SUMMARY 1 FAILED (200 worlds)
 ```
 
 test_region_plan:
+```
+  [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got 3820093e75db5fea881c8b1c50249a66a10e7bb7b403786ca41703047137f227
+  [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got ca492b096ed53f1fea30e86e7c0d104850f0dee132f76cdd64e44f4338621bf8
+  [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9a0441
+```
+
+test_region_plan.run2:
 ```
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got 3820093e75db5fea881c8b1c50249a66a10e7bb7b403786ca41703047137f227
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got ca492b096ed53f1fea30e86e7c0d104850f0dee132f76cdd64e44f4338621bf8

@@ -1,4 +1,4 @@
-# Result 1223_113753_worldgen (part, 2 to come, 13:04 UTC, by GT3)
+# Result 1223_113753_worldgen (part, 1 to come, 13:05 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which nothing had begun; test_home_land_climate stands in RES_1223_115723_worldgen.md.
@@ -12,7 +12,7 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 
 **test_shipped_cache_fresh 1 of 2: the same thing as test_shipped_cache, 15 files** made otherwise today than they are shipped. One rebake, once the look of the land is settled, mends both.
 
-5 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_shipped_cache_fresh, test_two_journeys
+6 pass, 7 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_shipped_cache_fresh, test_two_journeys
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ Run on the branch's newer 5f10b7bc (1223_115723) instead of 77091d61, of which n
 | test_biome_looks.on_prod-worldgen-lands_9d396fd3 | **red** | 92 | 1.9 | 3 |
 | test_biome_looks.run2 | **red** | 94 | 1.9 | 3 |
 | test_config_live_world | PASS | 31 | 2.0 | 2 |
+| test_country_biomes | PASS | 2 | 0 | 2 |
 | test_home_land | **red** | 1410 | 3.8 | 2 |
 | test_nature | PASS | 145 | 4.4 | 2 |
 | test_preset_rules_reach | PASS | 65 | 2.0 | 2 |
