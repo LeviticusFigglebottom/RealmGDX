@@ -523,7 +523,12 @@ func _gate_assize(recs: Array) -> void:
 	var shout := {"speaker": stall_keeper, "kind": "crime", "text": "Thief!"}
 	# (before the fix every shout was toasted wherever the player stood: heard everywhere)
 	var rule := dp().has_method(&"crime_shout_heard")
-	var heard_here: bool = kp != Vector3.INF and (not rule or dp().call(&"crime_shout_heard", shout, {stall_keeper: kp}, v.player_actor.global_position))
+	# The court may lie within a shout of the stall: the listener is taken further off than one carries, the same way.
+	var carries: float = float(v.session.deeds.barks.get(&"hearing")) if v.session.deeds.barks != null else 14.0
+	var me := v.player_actor.global_position
+	var away := Vector3(me.x - kp.x, 0.0, me.z - kp.z)
+	var ear := me if away.length() > carries + 2.0 else kp + (away.normalized() if away.length() > 0.5 else Vector3.RIGHT) * (carries + 6.0)
+	var heard_here: bool = kp != Vector3.INF and (not rule or dp().call(&"crime_shout_heard", shout, {stall_keeper: kp}, ear))
 	var heard_there: bool = kp != Vector3.INF and (not rule or dp().call(&"crime_shout_heard", shout, {stall_keeper: kp}, kp + Vector3(1.5, 0, 0)))
 	_ok("ASSIZE", "a shout from the stall is heard at the stall and not at the court (stale shouts do not bury the verdict)",
-		kp != Vector3.INF and heard_there and not heard_here, "keeper %.0f m from the player" % (kp.distance_to(v.player_actor.global_position) if kp != Vector3.INF else -1.0))
+		kp != Vector3.INF and heard_there and not heard_here, "keeper %.0f m from the player, asked %.0f m off" % ([kp.distance_to(me), kp.distance_to(ear)] if kp != Vector3.INF else [-1.0, -1.0]))

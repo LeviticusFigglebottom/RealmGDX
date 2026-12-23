@@ -145,8 +145,25 @@ static func road_points(landscape: Object, x: float, z: float) -> Array:
 	return out
 
 
-## The road point a place is given its way from: the nearest whose eye sees the place over the ground (of the
-## ROAD_TRIES nearest), else the nearest. [Vector2, float distance, bool seen] ([INF, INF, false] with no road near).
+## Something built by the road (a landmark, a stall, a wayside heap: the site plan's own discs) stands across the way
+## from `q` to the place at `at`. What stands at the place itself is not in its way.
+static func built_across(landscape: Object, q: Vector2, at: Vector3) -> bool:
+	var plan: Variant = landscape.get(&"site_plan") if landscape != null else null
+	if not (plan is Object) or plan == null:
+		return false
+	var a := Vector2(at.x, at.z)
+	for st: Dictionary in ((plan as Object).get(&"sites") as Array):
+		var p: Vector2 = st["pos"]
+		var r := float(st.get("radius", 0.0))
+		if r <= 0.0 or p.distance_to(a) <= r + IGNORE_NEAR_M:
+			continue
+		if Geometry2D.get_closest_point_to_segment(p, q, a).distance_to(p) < r:
+			return true
+	return false
+
+
+## The road point a place is given its way from: the nearest whose eye sees the place over the ground with nothing built
+## across the line (of the ROAD_TRIES nearest), else the nearest that sees it over the ground, else the nearest. [Vector2, float distance, bool seen] ([INF, INF, false] with no road near).
 static func road_for(landscape: Object, at: Vector3) -> Array:
 	var pts := road_points(landscape, at.x, at.z)
 	if pts.is_empty():
@@ -154,12 +171,19 @@ static func road_for(landscape: Object, at: Vector3) -> Array:
 		return [nr[0], nr[1], false]
 	var ground := Callable(landscape, &"ground_y_at")
 	var tops: Array = [at + Vector3(0.0, 1.2, 0.0), at + Vector3(0.0, 2.6, 0.0)]
+	var second: Array = []
 	for k in mini(ROAD_TRIES, pts.size()):
 		var q: Vector2 = pts[k][0]
 		var eye := Vector3(q.x, float(ground.call(q.x, q.y)) + EYE_H, q.y)
 		for t: Vector3 in tops:
 			if over_ground(eye, t, ground):
-				return [q, pts[k][1], true]
+				if not built_across(landscape, q, at):
+					return [q, pts[k][1], true]
+				if second.is_empty():
+					second = [q, pts[k][1], true]
+				break
+	if not second.is_empty():
+		return second
 	return [pts[0][0], pts[0][1], false]
 
 
@@ -192,6 +216,10 @@ static func clear_for_places(overworld: Object, landscape: Object, session: Vall
 		return []
 	var c := clearings(landscape, session)
 	(overworld.get(&"keep_clear") as Array).append_array(c["circles"])
+	var crowns: Variant = overworld.get(&"place_clear")
+	if crowns is Array:
+		for s: Dictionary in c["spots"]:
+			(crowns as Array).append(Vector3((s["pos"] as Vector3).x, (s["pos"] as Vector3).z, CLEAR_M + 0.1))
 	var lanes: Variant = overworld.get(&"keep_lanes")
 	if lanes is Array:
 		(lanes as Array).append_array(c["lanes"])
