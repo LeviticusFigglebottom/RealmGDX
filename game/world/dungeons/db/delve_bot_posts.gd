@@ -108,6 +108,11 @@ func _go(at: Vector3i, low := false) -> bool:
 	return not bot.hero.is_down() and int(bot.out.deaths) + int(bot.out.retreats) == trips
 
 
+## He fell, or went back up, while he was at it: the level he was on is no longer there.
+func _gone(pl: SitePostsLive) -> bool:
+	return not is_instance_valid(pl) or not pl.is_inside_tree() or bot.hero.is_down()
+
+
 func _low(on: bool) -> void:
 	bot.hero.command(&"crouch", {"on": on})
 	bot._tick(0.05)
@@ -132,7 +137,7 @@ func _prize(pl: SitePostsLive, id: String, p: Dictionary) -> bool:
 			_low(false)
 			return true
 		bot._wait_as("use", (4.0 if low else 1.0) * float(bot.pace.get("use_s", 2.0)))
-		if not bot.hero.is_down():
+		if not _gone(pl):
 			_note("sleeper:" + ("low" if not pl.sleeper(room).is_empty() else "up") if bool(_use(use_id).ok) else "sleeper:no")
 		_low(false)
 		return true
@@ -144,27 +149,30 @@ func _prize(pl: SitePostsLive, id: String, p: Dictionary) -> bool:
 		if not _go((pl.points["%s:%s" % [ask, room]] as Dictionary).cell):
 			return true
 		bot._wait_as("solve", float(bot.pace.get("read_s", 6.0)))
-		if bot.hero.is_down():
+		if _gone(pl):
 			return true
 		_note("%s:%s" % [ask, "paid" if bool(_use("p|%s:%s" % [ask, room]).ok) else "poor"])
 	else:
 		_note(ask + ":pried")
 	if _go(p.cell):
 		bot._wait_as("use", float(bot.pace.get("use_s", 2.0)))
-		if not bot.hero.is_down():
+		if not _gone(pl):
 			_use(use_id)
 	return true
 
 
 func _rest(pl: SitePostsLive, id: String) -> bool:
 	var times := int(SitePosts.rules("rest").get("times", 1))
-	if SitePostsSave.rests(bot.save, bot.site_id, bot.level) >= times or not _go((pl.points[id] as Dictionary).cell):
+	if SitePostsSave.rests(bot.save, bot.site_id, bot.level) >= times:
 		_done["rest:%d" % bot.level] = true
 		return false
+	if not _go((pl.points[id] as Dictionary).cell):
+		return _gone(pl)
 	var r := _use("p|" + id)
 	if not bool(r.ok):
 		return false
-	bot._wait_as("wait", float(SitePosts.rules("rest").get("card_s", 8.0)))
+	bot.t += float(SitePosts.rules("rest").get("card_s", 8.0))        # behind the card nobody strikes him
+	bot._spent["wait"] = float(bot._spent.get("wait", 0.0)) + float(SitePosts.rules("rest").get("card_s", 8.0))
 	SitePostsLive.mend(bot.hero.vitals)
 	pl.watch_comes(int(r.act.k), bot.pslot)
 	bot.out.downtime_h = float(bot.out.downtime_h) + float(int(r.act.rest)) / 60.0
@@ -212,7 +220,7 @@ func _den(pl: SitePostsLive) -> bool:
 			_use("p|ask")
 			bot._wait_as("solve", float(bot.pace.get("read_s", 6.0)) + 15.0)
 			var i := 0 if _wants("riddle", "riddle") else 1
-			if bot.hero.is_down() or not pl.points.has("answer:%d" % i) or not _go((pl.points["answer:%d" % i] as Dictionary).cell):
+			if _gone(pl) or not pl.points.has("answer:%d" % i) or not _go((pl.points["answer:%d" % i] as Dictionary).cell):
 				return true
 			_use("p|answer:%d" % i)
 			_note("den:riddle:" + ("right" if i == 0 else "wrong"))
@@ -249,11 +257,11 @@ func _den(pl: SitePostsLive) -> bool:
 			b["called_slot"] = bot.pslot                # he shouts: it comes to him by the way under the stone
 			b["call_m"] = maxf(float(b.get("call_m", 0.0)), 30.0)
 			var until := bot.t + 20.0
-			while bot.t < until and not pl.under() and not bot.hero.is_down() and not pl._boss().is_empty():
+			while bot.t < until and not _gone(pl) and not pl.under() and not bot.hero.is_down() and not pl._boss().is_empty():
 				bot._tick(0.05)
 				if pl.best.cell_to_world((pl._rec(boss) as Dictionary).cell).distance_to(bot.hero.global_position) < 1.8:
 					break
-			if bot.hero.is_down() or pl._boss().is_empty():
+			if _gone(pl) or pl._boss().is_empty():
 				return true
 			_note("den:trap:" + ("hit" if pl.under() else "miss"))
 			_use("p|rope")

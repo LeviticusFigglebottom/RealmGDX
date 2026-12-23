@@ -49,8 +49,8 @@
   "weights": {"round": 3, "trap": 4, "riddle": 4},
   "minds": ["barrow_lord", "arch_undead", "hag", "outlaw_band", "goblinkin", "trickster_fey", "wild_guardian", "haunting", "cult", "water_fey", "restless_dead", "construct"],
   "crawl_s": 6.0,
-  "hurt": 0.35,
-  "reel_s": 3.0,
+  "hurt": 0.25,
+  "reel_s": 2.0,
   "under_m": 1.8
  }
 }

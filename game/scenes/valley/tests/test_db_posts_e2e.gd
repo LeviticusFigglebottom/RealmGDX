@@ -9,7 +9,7 @@ extends SceneTree
 ##   PE3 a hold: the dish says what it takes; the level's eyes go dark, the box is open, the find is in the pack
 ##   PE4 a held room: they shoot at who stands in the open, never leave it, and do not hear one who comes low behind them
 ##   PE5 a den: the riddle answered spares the fight: the boss is gone, settled in the save, his hoard still to be had
-##   PE6 a den: the stone does nothing until he stands under it; then it takes a third of his health
+##   PE6 a den: the stone does nothing until he stands under it; then it takes a quarter of his health
 ## Planted faults beside each. [NEEDS PC GPU REVIEW] nothing here is a look.
 ## godot --headless --path game --script res://scenes/valley/tests/test_db_posts_e2e.gd
 
@@ -360,7 +360,7 @@ func _trap(e: Dictionary, _plan: Dictionary) -> void:
 	_ok(lv.interact_prompt() == SitePosts.line("den/trap/under"), "PE6 he stands under it: the prompt says so")
 	await _press()
 	var hp1 := float((b.ai as MonsterAI).hp)
-	_ok(hp1 < hp0 * 0.75 and hp1 > 0.0 and SitePostsSave.den_said(SiteDungeonSave.of(lv.session), pl.site_id) == "hit", "PE6 the stone takes a third of him (%.0f, %.0f), once" % [hp0, hp1])
+	_ok(hp1 < hp0 * 0.85 and hp1 > 0.0 and SitePostsSave.den_said(SiteDungeonSave.of(lv.session), pl.site_id) == "hit", "PE6 the stone takes a quarter of him (%.0f, %.0f), once" % [hp0, hp1])
 
 
 func _end() -> void:

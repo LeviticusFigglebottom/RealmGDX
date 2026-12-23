@@ -41,7 +41,7 @@ three bodies of the level's own kind, by tier and delve setting, from the next r
 within 14 m.
 
 **A den** asks one of three: *round* (a crawl from the room before to behind the boss: a first blow that counts double, or his
-hoard lifted low while he watches the door), *trap* (a stone hung over the hall, let go from the door: 0.35 of his health and 3 s
+hoard lifted low while he watches the door), *trap* (a stone hung over the hall, let go from the door: a quarter of his health and 2 s
 on the floor if he stands under it, nothing if not), *riddle* (a question, three stones, one try: right, and he goes and leaves
 his hoard; wrong, and he comes; only for those who would keep their word).
 
