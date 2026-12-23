@@ -340,3 +340,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 18:14 UTC: GT3 takes 1223_181215_worldgen (200a955b).
 - 2026-12-23 18:14 UTC: **1223_175048_motion-shoulder c804cc80: 15 of 16 green, test_at_ease red in four rows** (long sword drawn while running, left hand 15 to 22 cm at tick 27; crossbow, small, 14.9 cm); a traced run follows. 1223_172447_worldgen done: tiers and belorgard_fit green, region_sweep the known rows perf's keep mends.
 - 2026-12-23 18:15 UTC: GT3 takes 1223_181347_worldgen (200a955b).
+- 2026-12-23 18:18 UTC: GT3 takes 1223_181729_motion-shoulder (f68ea6ab).
