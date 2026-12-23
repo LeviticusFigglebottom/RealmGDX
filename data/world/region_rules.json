@@ -27,13 +27,13 @@
     "altitude_base_m": 40.0, "altitude_scale": 6.0,
     "lapse_c_per_km": 6.5,
     "gradient_c": 3.0, "noise_c": 1.25,
-    "ends_by_km": [[2, 1.0], [4, 1.5], [8, 2.2]], "rain_by_c": [[-14, 0.45], [-4, 0.5], [9, 0.58], [18, 0.5], [27, 0.45]], "rain_draw": 0.22, "rain_noise": 0.2, "rain_gradient": 0.14, "rain_orographic": 0.08
+    "ends_by_km": [[1.6, 1.3], [2.0, 1.6], [2.8, 2.3]], "rain_by_c": [[-14, 0.45], [-4, 0.5], [9, 0.58], [18, 0.5], [27, 0.4]], "rain_draw": 0.25, "rain_noise": 0.2, "rain_gradient": 0.14, "rain_orographic": 0.08
   },
   "biomes": {
-    "auto_count": [[2, 6.0], [3, 7.5], [4, 8.5], [6, 11.0], [8, 13.0]], "strong_fit": 0.6, "near_equal": 0.6,
+    "auto_count": [[1.6, 6.5], [2.0, 8.5], [2.4, 9.5], [2.8, 11.0]], "strong_fit": 0.6, "near_equal": 0.6,
     "strange": ["necropolis_plain", "witchwood", "crystal_barrens", "ashlands", "obsidian_fields"], "strange_p": [0.35, 0.45, 0.2],
-    "patch_wavelength_frac": 0.45, "speck_passes": 2, "min_km2": 0.45, "min_share": 0.06, "min_share_valid": 0.02,
-    "river_required_m": 110.0, "river_prefer_m": 140.0, "river_prefer_gain": 0.35,
+    "patch_wavelength_frac": 0.45, "speck_passes": 2, "min_km2": 0.18, "min_share": 0.06, "min_share_valid": 0.02,
+    "river_required_m": 160.0, "river_prefer_m": 140.0, "river_prefer_gain": 0.35,
     "balance_rounds": 6, "balance_gain": 1.4,
     "basin_core_frac": 0.85, "basin_reach_frac": 1.45, "basin_gain": 3.0
   },
