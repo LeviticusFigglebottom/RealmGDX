@@ -522,8 +522,9 @@ func _slope(i: int, j: int) -> float:
 # ===================================================================== Biomes
 
 ## Score of one biome at every `stride`-th node: lerp(patchwork noise, climate fit, fidelity) x weight.
-## Writes into `into` when given (stride 1); returns the mean.
-func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, stride: int, into: Variant) -> float:
+## Writes into `into` when given (stride 1). With `fits` it appends the climate fit alone, 0..1, a value per node visited, and
+## to `quality` the score before its weight.
+func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, stride: int, into: Variant, fits: Variant = null, quality: Variant = null) -> void:
 	var rb: Dictionary = rules["biomes"]
 	var req_m := float(rb["river_required_m"])
 	var pref_m := float(rb["river_prefer_m"])
@@ -544,8 +545,6 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 	var river_mode := String(d.get("river", "any"))
 	var mode := 1 if river_mode == "required" else (2 if river_mode == "prefer" else 0)
 	var out: PackedFloat64Array = into if into != null else PackedFloat64Array()
-	var total := 0.0
-	var count := 0
 	for j in range(0, n, stride):
 		var z := _gx(j)
 		for i in range(0, n, stride):
@@ -576,9 +575,97 @@ func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, st
 			var s := (sb + (fit - sb) * fidelity) * w
 			if into != null:
 				out[o] = s
-			total += s
-			count += 1
-	return total / float(maxi(count, 1))
+			if fits != null:
+				(fits as Array).append(fit)
+				(quality as Array).append(s / w)
+
+
+## Which lands this world has, as indices into `elig`: the basin's own first, then again and again the one that adds most to
+## what is already there. What a land adds is how far its score rises over the best so far, on the mean over the map, so
+## that strong ground in one corner counts and an all-rounder that is second everywhere does not; among those that add nearly as
+## much a draw decides, weighted by it, so that worlds differ. A land the climate has too little ground for is not asked. The
+## strange ones (rules biomes.strange) are places and no usual country: a draw says how many a world has, mostly one or none.
+const LANDS_KEY := 60                  # these draws' keys in the biome stream
+
+func _choose_lands(elig: Array, elig_w: PackedFloat64Array, fidelity: float, patch_wl: float, basin_biome: String, all: bool) -> Array:
+	var rb: Dictionary = rules["biomes"]
+	var ne := elig.size()
+	var want := int(knobs.get("biome_target_count", 0))
+	var auto := want <= 0
+	if auto:                               # by the length of a side: [[km, lands]], straight between
+		var by: Array = rb["auto_count"]
+		var km := half * 2.0 / 1000.0
+		var c := float(by[0][1])
+		for q in range(1, by.size()):
+			c = lerpf(float(by[q - 1][1]), float(by[q][1]), clampf((km - float(by[q - 1][0])) / (float(by[q][0]) - float(by[q - 1][0])), 0.0, 1.0)) if km > float(by[q - 1][0]) else c
+		want = int(floorf(c + _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 0)))
+	want = clampi(want, 1, ne)
+	var step := maxi(3, n / 60)
+	var fits: Array = []
+	var quality: Array = []
+	for b in ne:
+		fits.append([])
+		quality.append([])
+		_biome_scores(elig[b], elig_w[b], fidelity, patch_wl, step, null, fits[b], quality[b])
+	var m := (fits[0] as Array).size()
+	var strange: Array = rb["strange"]
+	var odd := want                        # how many strange ones may come: no bound where the player named the lands
+	if all and auto:
+		var u := _f01(RealmRng.STREAM_WG_BIOMES, LANDS_KEY, 1)
+		var p: Array = rb["strange_p"]
+		odd = 0 if u < float(p[0]) else (1 if u < float(p[0]) + float(p[1]) or want < 7 else 2)
+	var pool: Array = []
+	var sel: Array = []
+	var best := PackedFloat64Array()
+	best.resize(m)
+	var add := func(b: int) -> void:
+		sel.append(b)
+		pool.erase(b)
+		var qb: Array = quality[b]
+		for o in m:
+			best[o] = maxf(best[o], qb[o])
+	for b2 in ne:
+		if String(elig[b2]["id"]) == basin_biome:
+			add.call(b2)
+	for b3 in ne:
+		if sel.has(b3):
+			continue
+		var strong := 0
+		for v: float in fits[b3]:
+			strong += 1 if v >= float(rb["strong_fit"]) else 0
+		if not all or not auto or float(strong) >= float(rb["min_share"]) * float(m):
+			pool.append(b3)
+	for turn in range(sel.size(), want):
+		var left := want - turn
+		var gains := {}
+		var top := 0.0
+		for b4: int in pool:
+			var is_odd := strange.has(String(elig[b4]["id"]))
+			if is_odd and odd <= 0 or not is_odd and odd >= left and odd < want:
+				continue                   # the strange ones come last, when the usual country is chosen
+			var g := 0.0
+			var q2: Array = quality[b4]
+			for o2 in m:
+				g += maxf(float(q2[o2]) - best[o2], 0.0)
+			g *= sqrt(elig_w[b4])
+			gains[b4] = g
+			top = maxf(top, g)
+		if gains.is_empty():
+			if odd > 0 and odd < want:
+				odd = 0                    # none of them fits here
+				continue
+			break
+		var near: Array = []
+		var ws: Array = []
+		for b5: int in pool:
+			if gains.has(b5) and float(gains[b5]) >= top * float(rb["near_equal"]):
+				near.append(b5)
+				ws.append(float(gains[b5]) + 1.0e-9)
+		var pick: int = near[clampi(RealmRng.pick_weighted_index(ws, seed, 0, RealmRng.STREAM_WG_BIOMES, LANDS_KEY + 2, turn), 0, near.size() - 1)]
+		if strange.has(String(elig[pick]["id"])) and odd < want:
+			odd -= 1
+		add.call(pick)
+	return sel
 
 
 func _build_biomes() -> Dictionary:
@@ -649,29 +736,8 @@ func _build_biomes() -> Dictionary:
 
 	# Score of every eligible biome at every node: lerp(patchwork noise, climate fit, fidelity) x weight.
 	var patch_wl := clampf(float(knobs.get("biome_patch_scale_km", 1.0)), 0.25, 8.0) * 1000.0 * float(rb["patch_wavelength_frac"])
-	var ne := elig.size()
-	var mean := PackedFloat64Array()
-	mean.resize(ne)
-	for b in ne:
-		mean[b] = _biome_scores(elig[b], elig_w[b], fidelity, patch_wl, 3, null)
-
-	# Which K biomes: the best mean scores; the basin's own biome is always in.
-	var want := int(knobs.get("biome_target_count", 0))
-	if want <= 0:
-		want = int(rb["auto_count"])
-	var k := clampi(want, 1, ne)
-	var order: Array = []
-	for b in ne:
-		order.append(b)
-	order.sort_custom(func(a: int, b: int) -> bool:
-		var ba := String(elig[a]["id"]) == basin_biome
-		var bb := String(elig[b]["id"]) == basin_biome
-		if ba != bb:
-			return ba
-		if mean[a] != mean[b]:
-			return mean[a] > mean[b]
-		return a < b)
-	var sel: Array = order.slice(0, k)
+	var sel := _choose_lands(elig, elig_w, fidelity, patch_wl, basin_biome, all)
+	var k := sel.size()
 	sel.sort()
 	sel_defs = []
 	var basin_idx := 0
