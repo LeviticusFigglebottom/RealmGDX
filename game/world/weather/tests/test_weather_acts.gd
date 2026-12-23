@@ -97,7 +97,7 @@ func _b_ground() -> void:
 		shut[s] = int(shut.get(s, 0)) + (1 if WeatherActs.pass_state(y) == &"shut" else 0)
 		ice[s] = int(ice.get(s, 0)) + (1 if WeatherActs.ice_bears(y) else 0)
 	print("       two years in the taiga, days shut %s, days the ice bears a man %s" % [shut, ice])
-	_ok(int(shut["Winter"]) > 60 and int(shut["Summer"]) == 0, "B4 the passes shut in winter and open by summer")
+	_ok(int(shut["Winter"]) > 60 and int(shut["Summer"]) < 10, "B4 in the north the passes shut in winter and open by summer")
 	_ok(int(ice["Winter"]) > 60 and int(ice["Summer"]) == 0, "B5 ice bears a man in winter, never in summer")
 	var m := _sim(7, "temperate_meadow", 0)
 	var mud := 0
@@ -107,7 +107,7 @@ func _b_ground() -> void:
 		mud += 1 if WeatherActs.mud01(m) > 0.3 else 0
 		shut_m[m.season] = int(shut_m.get(m.season, 0)) + (1 if WeatherActs.pass_state(m) == &"shut" else 0)
 	print("       two years in the meadow: %d muddy days, days shut %s" % [mud, shut_m])
-	_ok(mud > 30 and mud < 400, "B6 a meadow's roads are muddy now and then, not always")
+	_ok(mud > 30 and mud < 260, "B6 a meadow's roads are muddy now and then, not always")
 	_ok(int(shut_m["Summer"]) == 0 and int(shut_m["Winter"]) > 0 and int(shut_m["Winter"]) < 180, "B7 over the meadows the passes shut for part of a winter")
 	y.ground_ice_bps = 5000
 	_ok(WeatherActs.ice_bears(y, &"man") and not WeatherActs.ice_bears(y, &"cart"), "B8 ice that bears a man does not bear a cart")

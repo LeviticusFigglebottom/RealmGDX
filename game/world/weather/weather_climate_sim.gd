@@ -1119,7 +1119,7 @@ func advance_ticks(ticks: int) -> Dictionary:
 ## snow lies while it freezes and melts into the soak, still water freezes and thaws. The hour's warmth is the season's
 ## own curve with the state's shift (no roll), so the ground never depends on when it is asked for.
 const PASS_COLDER_DC := 95              # a pass lies some 1500 m over the valley
-const _GROUND_DRY_BPS := {"clear": 170, "overcast": 90, "fog": 40, "rain": 0, "storm": 0, "snow": 20, "blizzard": 20,
+const _GROUND_DRY_BPS := {"clear": 330, "overcast": 190, "fog": 80, "rain": 0, "storm": 0, "snow": 20, "blizzard": 20,
 	"sandstorm": 380, "heatwave": 420}
 @warning_ignore("integer_division")
 func _step_ground(from_tick: int, to_tick: int) -> void:
@@ -1147,7 +1147,7 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 			t_dc = mini(t_dc, -15)
 			ground_snow_bps += falls / 9        # a snowy half day lies deep
 		else:
-			ground_soak_bps += falls / 7        # some eight hours' rain is a road under water
+			ground_soak_bps += falls / 13       # half a day's rain is a road under water
 		if t_dc > 0:
 			var melt := mini(ground_snow_bps, t_dc * 6)
 			ground_snow_bps -= melt
@@ -1157,11 +1157,13 @@ func _step_ground(from_tick: int, to_tick: int) -> void:
 			ground_ice_bps += 20 + (-t_dc) * 3
 		var pass_dc := t_dc - PASS_COLDER_DC
 		if pass_dc <= 0:
-			ground_pass_bps += falls / 14       # rain below is snow above
+			ground_pass_bps += falls / 45       # rain below is snow above
 		else:
-			ground_pass_bps -= pass_dc * 2
+			ground_pass_bps -= pass_dc * 3
+		ground_pass_bps -= ground_pass_bps / 400   # it settles, and the road wardens dig
 		ground_pass_bps = clampi(ground_pass_bps, 0, BPS_SCALE)
 		var dry := int(_GROUND_DRY_BPS.get(weather_state, 100))
+		ground_soak_bps -= ground_soak_bps / 80     # what runs off by itself
 		ground_soak_bps -= dry * clampi(60 + t_dc / 2, 20, 260) / 100
 		ground_soak_bps = clampi(ground_soak_bps, 0, BPS_SCALE)
 		ground_snow_bps = clampi(ground_snow_bps, 0, BPS_SCALE)
