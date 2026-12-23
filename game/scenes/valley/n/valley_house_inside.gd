@@ -24,7 +24,9 @@ const STEP_OUT_M := 1.2               # "Go in" is offered this far out from the
 const STEP_SIDE_M := 1.0              # ... and this far to either side of the doorway's middle
 const STEP_BIAS_DEG := 200.0
 const IN_M := 1.15                    # going in, he stops this far inside the wall
-const OUT_M := 1.05                   # going out, this far before it
+const OUT_M := 1.05                   # going out, this far before it at least, and clear of the steps
+const TREAD_VOX := 5                    # where the ground lies lower than the doorstep, treads this deep go on down
+const RISE_VOX := 3
 const WALK_MPS := 2.6
 const SHUT_BEHIND_M := 1.9
 const DOOR_TURN := 5.0                # rad/s
@@ -47,6 +49,8 @@ var _built_for := ""                  # signature of the house whose leaf and pi
 var _leaf: Node3D = null
 var _pieces: Dictionary = {}          # slot -> {sig, node}
 var _walk: Array[Vector3] = []
+var _walk_at := Vector3.ZERO          # where the walk has brought him (the body would be put back at a step's edge)
+var _steps_m := 0.0                   # how far out the steps reach
 var _view: InteriorView = null
 var _dressed: Dictionary = {}         # MeshInstance3D id -> [node, the materials it had]
 var _fire_light: OmniLight3D = null
@@ -301,7 +305,68 @@ func _build_leaf(g: Dictionary) -> void:
 			_leaf.add_child(mi)
 	_leaf.set_meta(&"yaw0", _leaf.rotation.y)
 	_leaf.set_meta(&"turn", 0.0)
+	_build_steps(g)
 	_swing(door_open)
+
+
+## The house stands level on the plot's highest ground; where that leaves the grammar's doorstep above the ground, a tread
+## or two of the same stone lead down to it.
+func _build_steps(g: Dictionary) -> void:
+	var c: CottageBuilder = g["c"]
+	var h: Vector3i = ((g["home"] as Dictionary)["door"] as Dictionary)["hinge"]
+	var wide := int(((g["home"] as Dictionary)["door"] as Dictionary)["w"]) + 6
+	var vol: VoxelVolume = (g["pf"] as Dictionary)["vol"]
+	var x := h.x + 1 + int(((g["home"] as Dictionary)["door"] as Dictionary)["w"]) / 2
+	var z := h.z                                  # the doorstep's last row, and its upper face there
+	var top := c.y0 + 7
+	for zz in range(h.z + 1, mini(h.z + 24, vol.get_size().z)):
+		var y1 := c.y0 + 7
+		while y1 > c.y0 and vol.get_voxel(x, y1 - 1, zz) == 0:
+			y1 -= 1
+		if y1 <= c.y0:
+			break
+		z = zz
+		top = y1
+	_steps_m = float(z + 1 - h.z) * S
+	var stone := vol.get_voxel(x, top - 1, z)
+	var tops: Array[int] = []
+	var y := top - RISE_VOX
+	while tops.size() < 5:
+		var at := to_world(g, Vector3(x, y, z + 1 + (float(tops.size()) + 0.5) * TREAD_VOX))
+		if at.y - world.terrain_y_at(at.x, at.z) < 1.5 * S:
+			break
+		tops.append(y)
+		y -= RISE_VOX
+	if tops.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = "HomeSteps"
+	add_child(root)
+	var foot: int = tops[-1] - 12                  # down into the ground
+	var lo := Vector3i(x - wide / 2, foot, z + 1)
+	root.global_transform = Transform3D((g["xf"] as Transform3D).basis, to_world(g, Vector3(lo)))
+	var v := VoxelVolume.new()
+	v.create(Vector3i(wide, tops[0] - foot, tops.size() * TREAD_VOX))
+	c.pal.apply_to(v)
+	var body := StaticBody3D.new()
+	body.name = "Body"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	root.add_child(body)
+	for i in tops.size():
+		var high := tops[i] - foot
+		v.fill_box(Vector3i(0, 0, i * TREAD_VOX), Vector3i(wide - 1, high - 1, (i + 1) * TREAD_VOX - 1), stone)
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(wide, high, TREAD_VOX) * S
+		cs.shape = box
+		cs.position = Vector3(wide * 0.5, high * 0.5, (float(i) + 0.5) * TREAD_VOX) * S
+		body.add_child(cs)
+	_steps_m += float(tops.size() * TREAD_VOX) * S
+	if visuals:
+		var mi := _mesh_of(v, Vector3.ZERO)
+		if mi != null:
+			root.add_child(mi)
 
 
 func _mesh_of(v: VoxelVolume, at: Vector3) -> MeshInstance3D:
@@ -421,11 +486,12 @@ func go(inward: bool) -> bool:
 	_swing(true)
 	var at: Vector3 = dw["at"]
 	var out: Vector3 = dw["out"]
-	var foot := at + out * OUT_M
+	var foot := at + out * maxf(OUT_M, _steps_m + 0.35)
 	foot.y = maxf(world.terrain_y_at(foot.x, foot.z), foot.y - 1.2) + 0.03
 	var inner := at - out * IN_M + Vector3(0.0, 0.03, 0.0)
 	var sill := at + Vector3(0.0, 0.03, 0.0)
-	_walk = [sill, inner] as Array[Vector3] if inward else [sill, foot] as Array[Vector3]
+	_walk_at = a.global_position
+	_walk.assign([sill, inner if inward else foot])
 	var face := -out if inward else out
 	a.face_yaw = atan2(face.x, face.z)
 	var pc: Variant = host.get("player_ctrl")
@@ -447,11 +513,12 @@ func _step_walk(a: RigActor, dt: float) -> void:
 	var left := WALK_MPS * dt
 	while left > 0.0 and not _walk.is_empty():
 		var to := _walk[0]
-		var d := a.global_position.distance_to(to)
-		a.global_position = a.global_position.move_toward(to, left)
+		var d := _walk_at.distance_to(to)
+		_walk_at = _walk_at.move_toward(to, left)
 		left -= d
-		if d <= left + 0.001 or a.global_position.distance_to(to) < 0.01:
+		if _walk_at.distance_to(to) < 0.01:
 			_walk.pop_front()
+	a.global_position = _walk_at
 	a.velocity = Vector3.ZERO
 
 
@@ -805,6 +872,8 @@ func _chest_book(slot: int) -> PropertyDeeds:
 		return null
 	if _book == null:
 		_book = PropertyDeeds.new()
+	if not _book.has_slot(slot):
+		_book.register_slot(slot, 0)
 	var hs := _homestead()
 	_book.properties = {BOOK_ID: {"building_id": BOOK_ID, "owner_slot": slot, "storage_chest_id": chest_id(slot), "stash": {},
 		"settlement_id": int((hs.state.get(slot, {}) as Dictionary).get("settlement", 0))}}

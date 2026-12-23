@@ -22,6 +22,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ## left to the schedule: HI06 red), nochest (what goes in the chest is not kept in the ledger: HI04 or HI07 red),
 ## twochest (the chest lies outside the save: what was moved after F5 stays moved: HI07 red), unset (the save forgets where
 ## he set his furniture: HI07 red), stay (E at the door inside does nothing: HI09 red).
+## With a plant N_INSIDE_FAST=1 may stand for the nights of building (the sim's own deliveries): the plants are about the house.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_home_inside_e2e.gd
 
 var hs: ValleyHomestead = null
@@ -138,6 +139,12 @@ func build_house(plan: String) -> bool:
 	await hs_pick("buy_plot")
 	await hs_pick("plan:" + plan)
 	await hs_pick("leave")
+	if OS.get_environment("N_INSIDE_FAST") != "":          # for the plants: the four stages built by the sim's own op
+		for stg in ValleyHomestead.stage_count(plan):
+			v.session.livelihoods.homesteads.deliver_materials(sl, ValleyHomestead.HOME_ID, ValleyHomestead.stage_bill(plan, stg))
+		hs._refresh_house(sl)
+		await _frames(4)
+		return hs.phase(sl) == "home"
 	for stg in ValleyHomestead.stage_count(plan):
 		for g: String in hs.missing(sl).keys():
 			hs._add_pile(sl, g, int(hs.missing(sl)[g]))      # code: the carter has been
@@ -186,7 +193,7 @@ func _run() -> void:
 		cs.global_position = rb.get_center()
 	await _door()
 	await _rooms()
-	await _set()
+	await _set_places()
 	await _chest()
 	await _hearth()
 	await _people()
@@ -215,8 +222,24 @@ func _door() -> void:
 	var walked := await _until(func() -> bool: return hi.is_in and not hi.going(), 200)
 	await _frames(20)
 	var floor_y: float = door_at().y
+	_ok("HI01", "from the ground to the sill no step is higher than he climbs", _climb() <= 0.26, "%.2f m" % _climb())
 	_ok("HI01", "E leads him in: he stands on his own floor", walked and v.player_actor.is_on_floor() and absf(v.player_actor.global_position.y - floor_y) < 0.12 and hi.is_in,
 		"in %s floor %s y %.2f of %.2f at %s" % [str(hi.is_in), str(v.player_actor.is_on_floor()), v.player_actor.global_position.y, floor_y, str(ValleyHouseInside.at_doorway(ValleyHouseInside.doorway(hi.geo()), v.player_actor.global_position))])
+
+
+## The highest single step on the straight way from the ground to the sill (solid faces, by rays).
+func _climb() -> float:
+	var last := v.world.terrain_y_at(front(2.4).x, front(2.4).z)
+	var most := 0.0
+	for i in range(48, -1, -1):
+		var p := front(float(i) * 0.05)
+		var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, door_at().y + 0.6, p.z), Vector3(p.x, door_at().y - 2.0, p.z), 1)
+		q.exclude = [v.player_actor.get_rid()]
+		var hit := v.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			most = maxf(most, (hit["position"] as Vector3).y - last)
+			last = (hit["position"] as Vector3).y
+	return most
 
 
 ## Every place of the plan by foot: a way over the hall's walkable cells, walked with the held key.
@@ -286,7 +309,7 @@ func path_to(k: String, other := false) -> Array[Vector3]:
 		for d: Vector2i in [Vector2i(0, 0), Vector2i(5, 0), Vector2i(-5, 0), Vector2i(0, 5), Vector2i(0, -5), Vector2i(4, 4), Vector2i(-4, 4), Vector2i(4, -4), Vector2i(-4, -4)]:
 			if solid.has(Vector3i(x + d.x, (y + 2) / 32, z + d.y)):
 				return false
-			for u in range(y + 5, y + 26, 3):
+			for u in range(y + 9, y + 26, 2):      # (lower than that it may be the next treads of a stair)
 				if vol.get_voxel(x + d.x, u, z + d.y) != 0:
 					return false
 		return true
@@ -340,7 +363,7 @@ func solid_at(at: Vector3) -> bool:
 
 
 ## The bed and the chest set in their second places, walked to by the movement key.
-func _set() -> void:
+func _set_places() -> void:
 	var can: Array = (hs.home(sl)["furnishings"] as Dictionary).keys().filter(func(k: String) -> bool: return not hi.place_at(k, true).is_empty())
 	_ok("HI11", "the house has a second place for some of his furniture", can.has("bed") or can.has("chest"), str(can))
 	for k: String in can:
@@ -649,7 +672,7 @@ func _out() -> void:
 	await _frames(60)
 	var a := v.player_actor
 	var r := ValleyHouseInside.at_doorway(ValleyHouseInside.doorway(hi.geo()), a.global_position)
-	_ok("HI09", "E at the door leaves him before it, on his feet", said_words == "[@interact] " + ValleyHomestead.word("go_out") and not hi.is_in and r.x > 0.6 and r.x < 1.6 and a.is_on_floor() and absf(a.global_position.y - v.world.terrain_y_at(a.global_position.x, a.global_position.z)) < 0.7, "%s at %s" % [said_words, str(r)])
+	_ok("HI09", "E at the door leaves him before it, on his feet", said_words == "[@interact] " + ValleyHomestead.word("go_out") and not hi.is_in and r.x > 0.6 and r.x < 2.3 and a.is_on_floor() and absf(a.global_position.y - v.world.terrain_y_at(a.global_position.x, a.global_position.z)) < 0.7, "%s at %s" % [said_words, str(r)])
 	a.global_position = front(4.0)
 	await _frames(40)
 	_ok("HI09", "the door falls shut and the family is behind it", not hi.door_open and hi.within.is_empty() and hi.children_within.is_empty(), "open %s within %s" % [str(hi.door_open), str(hi.within)])

@@ -67,11 +67,19 @@ func _volume(size: Vector3i) -> VoxelVolume:
 	return v
 
 
+## Before the hearth, where its use point lies: `_fire`'s own frame looks into the room, the furniture's at the wall.
+func _hearth() -> void:
+	super._hearth()
+	var h: Dictionary = (_home["slots"] as Dictionary).get("hearth", {})
+	if not h.is_empty():
+		var at: Vector2i = ((fl[&"g"].targets as Array)[-1] as Array)[0]
+		h["use"] = Vector3i(at.x, int(fl[&"g"].y), at.y)
+
+
 ## The fire is the hearth he buys: the stone, the crane and the pot stand from the first, the bed of embers is a piece.
 func _fire(o: Vector3i, a: Vector3i, d: Vector3i, w: int, dep: int) -> void:
 	var far := o + a * (w - 1) + d * (dep - 1) + Vector3i(0, 6, 0)
-	var use := o + a * (w / 2) - d * 12
-	_put("hearth", o, far, a, d, w, 2, use, func() -> void: _burn(o, a, d, w, dep), &"g")
+	_put("hearth", o, far, a, d, w, 2, o, func() -> void: _burn(o, a, d, w, dep), &"g")
 
 
 func _burn(o: Vector3i, a: Vector3i, d: Vector3i, w: int, dep: int) -> void:
@@ -188,7 +196,8 @@ func _place(slot: String, f: StringName, room: StringName, w: int, dep: int, h: 
 ## The second place: well away from the first, on the other floor or at another wall.
 func _away_from(first: Dictionary, f: StringName) -> Callable:
 	var b := Vector2((first["at"] as Vector3i).x, (first["at"] as Vector3i).z)
-	var same: bool = first["f"] == f
+	var on: StringName = first["f"]
+	var same: bool = on == f
 	return func(_f: StringName, p: Vector2) -> float: return -p.distance_to(b) if same else 0.0
 
 
