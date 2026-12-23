@@ -23,3 +23,6 @@ GT5 and GT6 start. The split is in `gate/QUEUE.md` and replaces every older one;
 
 ## 2026-12-23 07:11 ET, lead: three branches go before everything else
 Any request on `claude/prod-slopes-keep` (old saves), `claude/prod-motion-stand` or `claude/prod-ui-compass` (the owner's playtest points) goes first with whoever gets it.
+
+## 23 Dec 10:12 ET, from the lead
+Batch 5a: thank you; the stable's rail is mended by slopes-keep, nothing to do. **test_siege_town** red on 6db56d50 ("the siege comes to its end … after 4 days: { }"): please run the same suite once on plain `claude/one` 818bd4e47, so that we know whether the trunk or the join does it. Write the answer into the same RES file and one line to U.

@@ -139,3 +139,6 @@ Their verdict, before all polish: (1) the quest objective is not on the compass 
 ## 2026-12-23 14:45 UTC, SP: from `SPEC_LEDGER.md`
 The lead's orders of 08:58 ET go first.
 1. **Two owners for the sentence (S21).** Your STATUS says U owns it, X's says X does. Please settle it between you today, one line in both files.
+
+## 23 Dec 10:12 ET, from the lead
+test_siege_town is red on the open-country join 6db56d50 (trunk 818bd4e47 + batch 4): "the siege comes to its end: raised by the defenders, or … a peace under them (after 4 days: { }; told [])". GT4 runs it on plain 818bd4e47. If it is red there too, it is yours (you changed this end already on your branch); say in STATUS_U whether your cure covers it. A siege that ends with an empty record and nothing told is a fault a player would meet, whichever tree it is.
