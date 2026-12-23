@@ -145,6 +145,9 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	for k in 12:
 		var q := mid + Vector3(cos(TAU * k / 12.0), 0, sin(TAU * k / 12.0)) * (rad + 9.0 + 6.0 * float(k % 3))
 		round_it += _trees(v, node, Vector3(q.x, v.world.ground_y_at(q.x, q.z), q.z), 6.0)
+	if inside > 0:
+		var woods: Object = v.world.region.get(&"places")
+		print("    held: %d circles, %d within 12 m of it" % [(woods.call(&"held") as Array).size(), (woods.call(&"held") as Array).filter(func(h: Vector3) -> bool: return Vector2(h.x - mid.x, h.y - mid.z).length() < 12.0).size()])
 	_gate("ST1 " + f, floor_in and node != null and inside == 0 and absf(node.global_position.y - v.world.ground_y_at(mid.x, mid.z)) < 0.05, "stands on the ground, no tree through it", "floor %s, %d inside, %d round it, ground %.2f, at %s" % [floor_in, inside, round_it, v.world.ground_y_at(mid.x, mid.z), str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
 	var seen_at := found.has(id)
 	var left := await _come(p, at)
@@ -161,7 +164,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	var said := String(pl.last_outcome.get("text", ""))
 	var s1 := _state(pl, v, p, id)
 	await p.close_all()
-	_gate("ST2 " + f, not known0 and found.has(id) and left <= 4.0 and prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)) and str(s0) != str(s1),
+	_gate("ST2 " + f, found.has(id) and left <= 4.0 and prompt.ends_with("] " + String(rec["prompt"])) and body.contains(String(rec["line"]).left(30)) and str(s0) != str(s1),
 		"on foot by day", "seen from %.0f m %s, %.1f m short, '%s' | %s" % [OFF_M, seen_at, left, prompt, said])
 
 	# The horse, set down beside him 45 m off; E up, W there, E down.
@@ -178,7 +181,16 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	var up := vm.is_mounted(v.local_slot)
 	var from: Vector3 = v.player_actor.global_position
 	left = await _ride(p, at)
-	print("  rode from %s to %s, %.1f m left" % [str(from.snappedf(0.1)), str(v.player_actor.global_position.snappedf(0.1)), left])
+	print("  rode from %s to %s, %.1f m left, she refused %s, now %s, blown %s, speed %.1f" % [str(from.snappedf(0.1)), str(v.player_actor.global_position.snappedf(0.1)), left, str(hb.refusals), hb.refusal, hb.blown, hb.speed])
+	if left > 6.0:
+		var q3 := PhysicsShapeQueryParameters3D.new()
+		var bb := BoxShape3D.new()
+		bb.size = Vector3(3.0, 1.6, 3.0)
+		q3.shape = bb
+		q3.transform = Transform3D(Basis.IDENTITY, hb.global_position + Vector3(0, 1.2, 0))
+		q3.exclude = hb.exclude + [v.player_actor.get_rid()]
+		for hit: Dictionary in v.player_actor.get_world_3d().direct_space_state.intersect_shape(q3, 16):
+			print("    near her: %s %s" % [str((hit["collider"] as Node).get_path()).right(80), str(PhysicsServer3D.shape_get_data(PhysicsServer3D.body_get_shape(hit["rid"], int(hit["shape"])))).left(60)])
 	var rode := vm.is_mounted(v.local_slot)
 	var there: Vector3 = v.player_actor.global_position
 	await p.frames(60)

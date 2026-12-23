@@ -448,7 +448,7 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z)), "road": road_point(roads_v, Vector2(q.x, q.z))})
 				if ScenicStand.seen_m(poi) > 0.0:
 					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
-					if rough >= LEVEL_M or steepest(t, Vector2(q.x, q.z), row["road"]) > RIDE_SLOPE:
+					if rough >= LEVEL_M or not in_view(t, Vector2(q.x, q.z), row["road"], ScenicStand.seen_m(poi), ScenicStand.tall_m(poi)) or steepest(t, Vector2(q.x, q.z), row["road"]) > RIDE_SLOPE:
 						if rough < steep_s:
 							steep_s = rough
 							steep = row
@@ -461,6 +461,14 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 				out.append(steep)
 				added.append(steep)
 	return added
+
+
+## From the road, does the land itself leave the top of a thing `tall` metres high at `at` in view? (Farther off than `far` it need not.)
+static func in_view(t: CountryTerrain, at: Vector2, road: Vector2, far: float, tall: float) -> bool:
+	if road.distance_to(at) > far:
+		return true
+	return WildSight.ground_clear(Vector3(road.x, t.height(road.x, road.y) + 1.6, road.y), Vector3(at.x, t.height(at.x, at.y) + maxf(tall * 0.8, 1.0), at.y),
+		func(x: float, z: float) -> float: return t.height(x, z), 3.0, 0.1)
 
 
 const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such

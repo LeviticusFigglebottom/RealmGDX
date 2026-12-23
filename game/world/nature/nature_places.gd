@@ -42,8 +42,15 @@ func hold(circles: Array[Vector3], floors: Array) -> void:
 	_lock.unlock()
 
 
+func held() -> Array[Vector3]:
+	_lock.lock()
+	var out := _held                      # never changed in place: hold() puts a new one there
+	_lock.unlock()
+	return out
+
+
 func _is_held(q: Vector2, rad: float) -> bool:
-	for h: Vector3 in _held:
+	for h: Vector3 in held():
 		if Vector2(h.x, h.y).distance_to(q) < h.z + rad:
 			return true
 	return false
@@ -140,7 +147,7 @@ func keep_clear(r: Rect2) -> Array:
 	for it: Dictionary in items_in(r.grow(14.0)):
 		var p: Vector2 = it["pos"]
 		out.append(Vector3(p.x, p.y, float(it["radius"]) - 0.6))
-	for h: Vector3 in _held:
+	for h: Vector3 in held():
 		if r.grow(h.z).has_point(Vector2(h.x, h.y)):
 			out.append(h)
 	return out
@@ -156,7 +163,10 @@ func bare(r: Rect2) -> Array:
 	for it: Dictionary in items_in(r.grow(9.0)):
 		if BARE.has(it["kind"]):
 			out.append([it["pos"], float(it["yaw"]), BARE[it["kind"]]])
-	for f: Array in _held_bare:
+	_lock.lock()
+	var floors := _held_bare
+	_lock.unlock()
+	for f: Array in floors:
 		if r.grow(9.0).has_point(f[0] as Vector2):
 			out.append(f)
 	return out

@@ -54,7 +54,7 @@ func _run() -> void:
 	var stand := ScenicStand.new()
 	Forms.warm()
 	var only := String(a.get("only", "")).split(",", false)
-	for id: String in Forms.FORMS:
+	for id: String in Forms.forms():
 		if not only.is_empty() and not only.has(id):
 			continue
 		var t0 := Time.get_ticks_usec()

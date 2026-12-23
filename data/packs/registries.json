@@ -3849,11 +3849,6 @@
    "collections": []
   },
   {
-   "id": "surfacing.nature_acts",
-   "match": "surfacing/nature_acts.json",
-   "collections": []
-  },
-  {
    "id": "themes.lands.file",
    "match": "themes/*/lands/*.json",
    "collections": []

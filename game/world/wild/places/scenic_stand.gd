@@ -37,16 +37,16 @@ func setup(p_world: Object, list: Array, key: int, p_visuals: bool) -> void:
 
 ## How much level ground a scenic place asks for, metres round it (a place without a form: a little).
 static func radius_of(poi: String) -> float:
-	return float((Forms.FORMS.get(poi.trim_prefix(WildPlaces.SCENIC), {}) as Dictionary).get("radius", 3.0))
+	return float((Forms.forms().get(poi.trim_prefix(WildPlaces.SCENIC), {}) as Dictionary).get("radius", 3.0))
 
 
 ## How far off a scenic place is made out, metres (0: no form, the common rule).
 static func seen_m(poi: String) -> float:
-	return float((Forms.FORMS.get(poi.trim_prefix(WildPlaces.SCENIC), {}) as Dictionary).get("seen", 0.0)) if poi.begins_with(WildPlaces.SCENIC) else 0.0
+	return float((Forms.forms().get(poi.trim_prefix(WildPlaces.SCENIC), {}) as Dictionary).get("seen", 0.0)) if poi.begins_with(WildPlaces.SCENIC) else 0.0
 
 
 static func tall_m(poi: String) -> float:
-	return float((Forms.FORMS.get(poi.trim_prefix(WildPlaces.SCENIC), {}) as Dictionary).get("tall", 0.0)) if poi.begins_with(WildPlaces.SCENIC) else 0.0
+	return float((Forms.forms().get(poi.trim_prefix(WildPlaces.SCENIC), {}) as Dictionary).get("tall", 0.0)) if poi.begins_with(WildPlaces.SCENIC) else 0.0
 
 
 ## The ground the forms stand on, for the woods to keep out of: [circles (x, z, radius), floors [centre, yaw, half extents]].
@@ -54,7 +54,7 @@ func ground_held() -> Array:
 	var circles: Array[Vector3] = []
 	var floors: Array = []
 	for r in rows:
-		var f: Dictionary = Forms.FORMS[r["form"]]
+		var f: Dictionary = Forms.forms()[r["form"]]
 		var yaw := float(r["yaw"])
 		var mid := middle(r["at"], yaw, String(r["form"]))
 		circles.append(Vector3(mid.x, mid.z, float(f["radius"]) + 1.0))
@@ -84,7 +84,7 @@ func node_of(id: String) -> Node3D:
 
 ## Where the middle of a form stands, given where its visitor does.
 static func middle(at: Vector3, yaw: float, form: String) -> Vector3:
-	var spot: Vector3 = Forms.FORMS[form]["spot"]
+	var spot: Vector3 = Forms.forms()[form]["spot"]
 	return at - spot.rotated(Vector3.UP, yaw)
 
 

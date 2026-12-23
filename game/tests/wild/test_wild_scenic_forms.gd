@@ -146,7 +146,7 @@ func _run() -> void:
 	var bad: Array[String] = []
 	var slow := 0.0
 	var words := WildPlaces.load_json(WildPlaces.SCENIC_REL)
-	for id: String in Forms.FORMS:
+	for id: String in Forms.forms():
 		if not (words["places"] as Dictionary).has("sc:" + id):
 			bad.append(id + " has no words")
 		var t0 := Time.get_ticks_usec()
@@ -194,7 +194,7 @@ func _run() -> void:
 			bad.append("%s in the saddle: %s" % [id, way])
 	var shut: Array = (made["down_moon"]["solids"] as Array).duplicate()
 	shut.append([Vector3(0, 1, 3.4), Vector3(4, 2, 0.3), 0.0])
-	_gate("SF3", bad.is_empty() and _in_the_way(shut, Forms.FORMS["down_moon"]["spot"], Vector3(0, 0, 9), 0.38, 1.9) != "", "the way to each is open, on foot and in the saddle", str(bad))
+	_gate("SF3", bad.is_empty() and _in_the_way(shut, Forms.forms()["down_moon"]["spot"], Vector3(0, 0, 9), 0.38, 1.9) != "", "the way to each is open, on foot and in the saddle", str(bad))
 
 	bad.clear()
 	var g := PackedFloat32Array()
@@ -236,6 +236,8 @@ func _run() -> void:
 	var hill := Hill.new()
 	if WildCountry.steepest(hill, Vector2(0, 0), Vector2(80, 0)) < 0.5 or WildCountry.steepest(hill, Vector2(0, 0), Vector2(0, 80)) > 0.05:
 		off.append("the steepest of the way is misread")
+	if WildCountry.in_view(hill, Vector2(-20, 0), Vector2(80, 0), 200.0, 3.0) != true or WildCountry.in_view(hill, Vector2(20, 0), Vector2(90, 0), 200.0, 2.0) != false:
+		off.append("what the land hides is misread")
 	_gate("SF7", off.is_empty(), "its open side to the road; the way up from it is measured", str(off))
 	print("test_wild_scenic_forms: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)

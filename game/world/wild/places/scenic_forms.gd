@@ -16,33 +16,26 @@ const GRID := 17               # the ground's samples each way
 const GRID_M := 16.0           # ... out to so many metres from the middle
 
 ## A place's form: which way in, how wide, how far off it is made out (metres). Its method is `_f_<id>`.
-const FORMS := {
-	"door_in_sand": {"spot": Vector3(0.0, 0.0, 1.5), "radius": 3.0, "seen": 90.0, "tall": 2.6},
-	"one_tree": {"spot": Vector3(0.0, 0.0, 3.1), "radius": 4.0, "seen": 70.0, "tall": 1.7},
-	"scarecrow_wedding": {"spot": Vector3(0.0, 0.0, 5.2), "radius": 9.0, "seen": 90.0, "tall": 1.7, "bare": Rect2(-1.0, -5.6, 2.0, 10.6)},
-	"long_swing": {"spot": Vector3(1.7, 0.0, 1.6), "radius": 6.0, "seen": 140.0, "tall": 11.0},
-	"down_moon": {"spot": Vector3(0.0, 0.0, 2.5), "radius": 6.0, "seen": 160.0, "tall": 3.3},
-	"stray_field": {"spot": Vector3(0.0, 0.0, 4.6), "radius": 7.0, "seen": 90.0, "tall": 2.6, "bare": Rect2(-5.6, -4.2, 11.2, 8.4)},
-	"eleven_shirts": {"spot": Vector3(0.9, 0.0, 1.1), "radius": 4.0, "seen": 140.0, "tall": 5.2},
-	"returned_things": {"spot": Vector3(0.0, 0.0, 0.6), "radius": 6.0, "seen": 80.0, "tall": 1.9, "bare": Rect2(-4.4, -5.0, 8.8, 7.6)},
-	"glass_shore": {"spot": Vector3(0.0, 0.0, -1.6), "radius": 7.5, "seen": 80.0, "tall": 0.5, "bare": Rect2(-5.6, -8.2, 11.2, 9.2)},
-	"lamp_trees": {"spot": Vector3(0.0, 0.0, 3.6), "radius": 9.0, "seen": 110.0, "tall": 5.0, "bare": Rect2(-7.4, -7.8, 14.8, 10.4)},
-	# scenic_forms_b.gd
-	"acorn_bank": {"spot": Vector3(0.0, 0.0, 1.7), "radius": 3.5, "seen": 80.0, "tall": 8.5},
-	"gourd_council": {"spot": Vector3(0.0, 0.0, 2.6), "radius": 6.0, "seen": 90.0, "tall": 3.0, "bare": Rect2(-2.4, -2.4, 4.8, 4.8)},
-	"hay_cathedral": {"spot": Vector3(0.4, 0.0, 4.3), "radius": 7.5, "seen": 150.0, "tall": 6.2},
-	"borrowed_axe": {"spot": Vector3(0.0, 0.0, 1.9), "radius": 5.0, "seen": 60.0, "tall": 2.0},
-	"letter_trees": {"spot": Vector3(0.6, 0.0, 1.6), "radius": 9.5, "seen": 80.0, "tall": 6.0},
-	"crooked_house": {"spot": Vector3(-0.3, 0.0, 3.4), "radius": 5.5, "seen": 100.0, "tall": 5.5},
-	"bell_field": {"spot": Vector3(0.0, 0.0, 1.6), "radius": 6.5, "seen": 90.0, "tall": 3.4},
-	"hour_graves": {"spot": Vector3(0.0, 0.0, 8.6), "radius": 9.0, "seen": 170.0, "tall": 9.0},
-	"basket_shop": {"spot": Vector3(0.9, 0.0, 3.2), "radius": 5.0, "seen": 170.0, "tall": 13.0},
-	"answering_hollow": {"spot": Vector3(0.0, 0.0, 6.6), "radius": 11.0, "seen": 110.0, "tall": 6.5},
-	"two_crofts": {"spot": Vector3(2.3, 0.0, 3.3), "radius": 6.5, "seen": 110.0, "tall": 3.4},
-	"stump_school": {"spot": Vector3(0.0, 0.0, 3.9), "radius": 6.5, "seen": 70.0, "tall": 2.4, "bare": Rect2(-0.7, -2.6, 1.4, 5.8)},
-	"echo_saw": {"spot": Vector3(0.6, 0.0, 3.9), "radius": 7.5, "seen": 100.0, "tall": 4.2, "bare": Rect2(-4.7, -7.4, 2.0, 14.8)},
-	"leashed_stone": {"spot": Vector3(1.6, 0.0, 1.8), "radius": 7.0, "seen": 170.0, "tall": 11.0},
-}
+static var _forms: Dictionary = {}
+
+
+## A place's form: which way in, how wide, how high, how far off it is made out (metres), where no blade grows: scenic_palette.json `forms`.
+## Its method is `_f_<id>`.
+static func forms() -> Dictionary:
+	if _forms.is_empty():
+		var own: Variant = ThemeData.load_json("lands/scenic_palette.json")
+		var out := {}
+		for id: String in ((own as Dictionary).get("forms", {}) as Dictionary if own is Dictionary else {}):
+			var d: Dictionary = ((own as Dictionary)["forms"] as Dictionary)[id]
+			var sp: Array = d["spot"]
+			var f := {"spot": Vector3(float(sp[0]), float(sp[1]), float(sp[2])), "radius": float(d["radius"]), "seen": float(d["seen"]), "tall": float(d["tall"])}
+			if d.has("bare"):
+				var q: Array = d["bare"]
+				f["bare"] = Rect2(float(q[0]), float(q[1]), float(q[2]), float(q[3]))
+			out[id] = f
+		_forms = out
+	return _forms
+
 
 static var _roles: Dictionary = {}
 
@@ -59,11 +52,12 @@ var pin_y := 0.0               # ... and how high: a corner moves by how far it 
 
 
 static func has_form(id: String) -> bool:
-	return FORMS.has(id)
+	return forms().has(id)
 
 
 ## The shades, read once on the main thread before any worker asks (warm()).
 static func warm() -> void:
+	forms()
 	if _roles.is_empty():
 		var own: Variant = ThemeData.load_json("lands/scenic_palette.json")
 		var all: Dictionary = (Plants.palette()["pieces"] as Dictionary).duplicate()
@@ -78,15 +72,24 @@ static func make_form(id: String, key: int, ground := PackedFloat32Array(), leve
 	m.set(&"lod", level)
 	m.set(&"grid", ground)
 	m.call(&"set_groups", _roles)
-	m.call(&"stream", 1000)
-	m.call(StringName("_f_" + id))
+	m.call(&"_shape_it", id)
 	var out: Dictionary = m.call(&"result")
 	for k: String in ["solids", "water", "lights", "beasts", "swing", "ride", "lamp"]:
 		out[k] = m.get(StringName(k))
-	var f: Dictionary = FORMS[id]
+	var f: Dictionary = forms()[id]
 	out["spot"] = f["spot"]
 	out["radius"] = f["radius"]
 	return out
+
+
+func _shape_it(id: String) -> void:
+	stream(1000)
+	call(StringName("_f_" + id))
+
+
+## The light of a lamp, by its shade's name.
+static func lamp_shade(role: String) -> Color:
+	return Color(String((_roles[role] as Array)[0]))
 
 
 ## The ground's height at (x, z) of the form, against its middle.
@@ -340,7 +343,7 @@ func _f_door_in_sand() -> void:
 		box(b * Vector3((float(k) - 4.0) * 0.165, H + 0.20, 0.155), Vector3(0.085, 0.085, 0.03), b * Basis(Vector3.BACK, PI * 0.25), "door_blue", WOOD, 1.1)
 	box(b * Vector3(0.0, H + 0.46, 0.0), Vector3(W * 0.80, 0.15, 0.24), b, "plank", WOOD, 1.05)
 	box(b * Vector3(0.0, H + 0.60, 0.0), Vector3(W * 0.42, 0.13, 0.22), b, "plank", WOOD, 1.1)
-	gem(b * Vector3(0.0, H + 0.74, 0.0), 0.07, 0.12, "brass", false, METAL)
+	gem(b * Vector3(0.0, H + 0.74, 0.0), 0.07, 0.12, "metal_yellow", false, METAL)
 	# The leaf: five boards, two rows of raised panels, every edge catching light.
 	for k in 5:
 		box(b * Vector3((float(k) - 2.0) * W / 5.0, H * 0.5 + 0.13, -0.02), Vector3(W / 5.0 - 0.008, H - 0.03, 0.055), b, "door_blue")
@@ -350,15 +353,15 @@ func _f_door_in_sand() -> void:
 			box(b * Vector3(s * W * 0.235, y, 0.040), Vector3(W * 0.27, 0.58, 0.03), b, "door_blue", WOOD, 1.12)
 	# Hinges, a ring to knock with, the plate that it has struck bright.
 	for y: float in [0.38, 1.98]:
-		box(b * Vector3(-W * 0.32, y, 0.034), Vector3(0.34, 0.05, 0.025), b, "iron", METAL)
-	turned(b * Vector3(0.0, 1.12, 0.05), PackedVector2Array([Vector2(-0.07, 0.05), Vector2(0.0, 0.075), Vector2(0.07, 0.05)]), 8, "brass", METAL, 1.0, 0.4)
+		box(b * Vector3(-W * 0.32, y, 0.034), Vector3(0.34, 0.05, 0.025), b, "metal_dark", METAL)
+	turned(b * Vector3(0.0, 1.12, 0.05), PackedVector2Array([Vector2(-0.07, 0.05), Vector2(0.0, 0.075), Vector2(0.07, 0.05)]), 8, "metal_yellow", METAL, 1.0, 0.4)
 	var ring := PackedVector3Array()
 	var rad := PackedFloat32Array()
 	for k in 11:
 		var a := TAU * float(k) / 10.0
 		ring.append(b * Vector3(sin(a) * 0.085, 1.02 + cos(a) * 0.085, 0.092))
 		rad.append(0.013)
-	_of(METAL, func() -> void: limb(ring, rad, "brass", 5))
+	_of(METAL, func() -> void: limb(ring, rad, "metal_yellow", 5))
 	_solid(Vector3(0.0, 1.25, 0.0), Vector3(W + 0.5, 2.5, 0.30))
 	# In its shade: the pot, dry, with a brush across it, and drops of other years' blue on the sand.
 	turned(on(0.95, -0.42), PackedVector2Array([Vector2(0.0, 0.085), Vector2(0.10, 0.115), Vector2(0.19, 0.10), Vector2(0.21, 0.115)]), 9, "rust", METAL)
@@ -596,7 +599,7 @@ func _f_long_swing() -> void:
 				k += 1
 		box(Vector3(0.0, 0.575, at_z), Vector3(0.72, 0.045, 0.25), Basis.IDENTITY, "driftwood", WOOD, 1.1)))
 	for s: float in [-1.0, 1.0]:                      # the iron staples he drove, nobody knows how
-		turned(Vector3(s * 0.27, HANG - 0.02, at_z), PackedVector2Array([Vector2(0.0, 0.06), Vector2(0.20, 0.05)]), 6, "iron", METAL)
+		turned(Vector3(s * 0.27, HANG - 0.02, at_z), PackedVector2Array([Vector2(0.0, 0.06), Vector2(0.20, 0.05)]), 6, "metal_dark", METAL)
 	swing = Vector4(0.0, 1.0, 0.115, 6.3)
 
 
@@ -625,7 +628,7 @@ func _f_down_moon() -> void:
 	turned(on(1.35, 1.55), PackedVector2Array([Vector2(0.0, 0.14), Vector2(0.30, 0.18)]), 10, "plank", WOOD, 1.1, 1.0, false)
 	turned(on(1.35, 1.55), PackedVector2Array([Vector2(0.25, 0.165), Vector2(0.26, 0.165)]), 10, "lime")
 	for y: float in [0.07, 0.24]:
-		turned(on(1.35, 1.55, y), PackedVector2Array([Vector2(0.0, 0.165 + y * 0.09), Vector2(0.025, 0.168 + y * 0.09)]), 10, "iron", METAL, 1.0, 1.0, false)
+		turned(on(1.35, 1.55, y), PackedVector2Array([Vector2(0.0, 0.165 + y * 0.09), Vector2(0.025, 0.168 + y * 0.09)]), 10, "metal_dark", METAL, 1.0, 1.0, false)
 	patch(1.42, 1.72, 0.30, 0.22, "lime", 0.015)
 	limb(PackedVector3Array([on(0.95, 1.95, 0.02), Vector3(0.64, 1.2, 1.80), Vector3(0.35, 2.38, 1.68)]), PackedFloat32Array([0.022, 0.020, 0.018]), "wood", 5)
 	box(Vector3(0.33, 2.45, 1.70), Vector3(0.30, 0.16, 0.10), Basis(Vector3.RIGHT, -0.3), "lime", CLOTH)
@@ -847,7 +850,7 @@ func _lost(k: int, w: float) -> void:
 				limb(PackedVector3Array([Vector3(0.22, 0.15, 0), Vector3(0.24, 0.29, 0), Vector3(0.40, 0.29, 0), Vector3(0.42, 0.15, 0)]), PackedFloat32Array([0.01, 0.01, 0.01, 0.01]), "kettle", 4))
 		1:                                            # a row of buttons, a spoon, a tin soldier, a horseshoe
 			for q in 9:
-				turned(Vector3(-0.42 + 0.085 * float(q), 0, 0.22), PackedVector2Array([Vector2(0.0, 0.026), Vector2(0.010, 0.024)]), 7, ["brass", "bone", "kettle", "hatred"][posmod(q * 3, 4)], METAL)
+				turned(Vector3(-0.42 + 0.085 * float(q), 0, 0.22), PackedVector2Array([Vector2(0.0, 0.026), Vector2(0.010, 0.024)]), 7, ["metal_yellow", "bone", "kettle", "hatred"][posmod(q * 3, 4)], METAL)
 			plank(Vector3(-0.30, 0.012, 0.0), Vector3(-0.08, 0.012, 0.03), 0.016, 0.008, "ice", Vector3.UP, METAL)
 			limb(PackedVector3Array([Vector3(0.10, 0.0, -0.08), Vector3(0.10, 0.09, -0.08), Vector3(0.10, 0.15, -0.08)]), PackedFloat32Array([0.018, 0.026, 0.014]), "hatred", 5)
 			gem(Vector3(0.10, 0.175, -0.08), 0.02, 0.03, "ink", false)
@@ -857,7 +860,7 @@ func _lost(k: int, w: float) -> void:
 				var a := PI * 0.15 + PI * 1.7 * float(q) / 7.0
 				hs.append(Vector3(0.36 + cos(a) * 0.075, 0.012, -0.05 + sin(a) * 0.085))
 				rs.append(0.013)
-			_of(METAL, func() -> void: limb(hs, rs, "iron", 4))
+			_of(METAL, func() -> void: limb(hs, rs, "metal_dark", 4))
 		2:                                            # a ladder, the lower half of it
 			for s: float in [-1.0, 1.0]:
 				plank(Vector3(s * 0.19, 0.02, 0.45), Vector3(s * 0.17, 1.55 + 0.2 * s, -0.55), 0.06, 0.04, "driftwood")
@@ -897,7 +900,7 @@ func _lost(k: int, w: float) -> void:
 				plank(Vector3(0.25, 0.42, -0.05), Vector3(0.25 + sin(a) * 0.09, 0.42 + cos(a) * 0.40, -0.05 + sin(a) * 0.40), 0.04, 0.03, "driftwood")
 		_:                                            # an ice axe, a mug, a book frozen open
 			plank(Vector3(-0.45, 0.02, 0.15), Vector3(0.30, 0.02, 0.02), 0.035, 0.03, "wood")
-			plank(Vector3(0.24, 0.03, -0.14), Vector3(0.33, 0.03, 0.20), 0.03, 0.02, "iron", Vector3.UP, METAL)
+			plank(Vector3(0.24, 0.03, -0.14), Vector3(0.33, 0.03, 0.20), 0.03, 0.02, "metal_dark", Vector3.UP, METAL)
 			for s: float in [-1.0, 1.0]:
 				box(Vector3(s * 0.085, 0.03, -0.22), Vector3(0.17, 0.035, 0.23), Basis(Vector3.BACK, s * 0.16), "bone", CLOTH)
 			turned(Vector3(0.42, 0, 0.24), PackedVector2Array([Vector2(0.0, 0.05), Vector2(0.11, 0.055)]), 9, "kettle", METAL)
@@ -996,7 +999,7 @@ func _f_lamp_trees() -> void:
 				_flies(e, Vector3(1.05, 0.62, 1.05) * kk, 15)
 			crown(Vector3(0.05, h + 3.1, 0), Vector3(1.25, 0.72, 1.25) * kk, "mangroveleaf", 15.0, 0.20, 0.1, 0.42, 0.4)
 			_flies(Vector3(0.05, h + 3.1, 0), Vector3(1.3, 0.76, 1.3) * kk, 24))
-		lights.append({"at": o + Vector3(0, h + 1.5, 0), "color": Color("#cfe870"), "energy": 1.5, "range": 7.5, "beat": true})
+		lights.append({"at": o + Vector3(0, h + 1.5, 0), "color": lamp_shade("lamp_green"), "energy": 1.5, "range": 7.5, "beat": true})
 	# Shoots of the next hundred years, coming up through the water; the boatmen's pole, worn where hands go.
 	for k in 26:
 		var a := r() * TAU

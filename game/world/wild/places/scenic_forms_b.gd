@@ -42,7 +42,7 @@ func _f_acorn_bank() -> void:
 			var u := Vector3(cos(a), 0.0, sin(a))
 			_stud(ce + u * (r0 * 0.985), u)
 	# The brass plate, not quite straight; cups and chips about the foot.
-	box(Vector3(0.02, 1.52, 0.66), Vector3(0.44, 0.27, 0.025), Basis(Vector3.BACK, 0.05), "brass", METAL)
+	box(Vector3(0.02, 1.52, 0.66), Vector3(0.44, 0.27, 0.025), Basis(Vector3.BACK, 0.05), "metal_yellow", METAL)
 	for ln in 3:
 		plank(Vector3(-0.14, 1.60 - 0.075 * float(ln), 0.676), Vector3(0.16 - 0.05 * float(ln), 1.605 - 0.075 * float(ln), 0.676), 0.022, 0.006, "ink", Vector3.BACK)
 	for k in 90:
@@ -159,8 +159,8 @@ func _f_gourd_council() -> void:
 	for k in 3:
 		var a := TAU * float(k) / 3.0 + 0.5
 		limb(PackedVector3Array([st + Vector3(cos(a) * 0.11, 0.38, sin(a) * 0.11), st + Vector3(cos(a) * 0.20, 0.0, sin(a) * 0.20)]), PackedFloat32Array([0.022, 0.018]), "wood", 5)
-	lights.append({"at": Vector3(-1.5, 0.9, -1.2), "color": Color("#ff9a3c"), "energy": 1.6, "range": 6.5, "beat": false})
-	lights.append({"at": Vector3(1.6, 0.8, -0.6), "color": Color("#ffa848"), "energy": 1.4, "range": 6.5, "beat": false})
+	lights.append({"at": Vector3(-1.5, 0.9, -1.2), "color": lamp_shade("lamp_low"), "energy": 1.6, "range": 6.5, "beat": false})
+	lights.append({"at": Vector3(1.6, 0.8, -0.6), "color": lamp_shade("lamp_warm"), "energy": 1.4, "range": 6.5, "beat": false})
 	beast("crow", on(2.9, 2.1, 0.0), 3.6, "stand")
 
 
@@ -247,7 +247,7 @@ func _f_borrowed_axe() -> void:
 	var o := Vector3(0.0, 1.34, TR * 0.93)
 	mass(o, Vector3(0.23, 0.27, 0.12), "bark", 0.20, 1.5, 0.0, 0.8, STONE)
 	mass(o + Vector3(0, 0.12, 0.05), Vector3(0.17, 0.08, 0.10), "bark", 0.15, 1.7, 0.0, 0.8, STONE)
-	box(o + Vector3(0.0, 0.0, 0.10), Vector3(0.05, 0.14, 0.10), Basis.IDENTITY, "iron", METAL, 1.1)
+	box(o + Vector3(0.0, 0.0, 0.10), Vector3(0.05, 0.14, 0.10), Basis.IDENTITY, "metal_dark", METAL, 1.1)
 	limb(PackedVector3Array([o + Vector3(0.0, 0.0, 0.12), o + Vector3(0.03, 0.02, 0.42), o + Vector3(0.02, -0.04, 0.74), o + Vector3(0.0, -0.08, 0.86)]), PackedFloat32Array([0.022, 0.020, 0.023, 0.028]), "rope", 7)
 	var peg := o + Vector3(0.02, -0.02, 0.60)
 	_hung(peg, func() -> void:
@@ -329,7 +329,7 @@ func _letter_birch(k: int, phase: float) -> void:
 		_spray(e, Vector3(0.66, 0.52, 0.66), "larchneedle", 105, 0.13, 0.95)
 	if k == 6:                                       # the knife, rusty, left in a fork
 		plank(Vector3(0.02, 1.95, r0), Vector3(0.10, 2.10, r0 + 0.10), 0.03, 0.02, "wood")
-		plank(Vector3(-0.05, 1.82, r0 - 0.06), Vector3(0.02, 1.95, r0), 0.028, 0.006, "iron", Vector3.UP, METAL)
+		plank(Vector3(-0.05, 1.82, r0 - 0.06), Vector3(0.02, 1.95, r0), 0.028, 0.006, "metal_dark", Vector3.UP, METAL)
 
 
 ## A dark stroke lying on a round trunk from angle a0 to a1, from height y0 to y1 against `ce`.
@@ -391,8 +391,8 @@ func _f_crooked_house() -> void:
 	# The door, round at the top, a shade too narrow; a mat.
 	box(o + b * Vector3(-0.35, 0.92, D * 0.5 + 0.06), Vector3(0.80, 1.78, 0.05), b, "door_dark", WOOD, 0.9)
 	for y: float in [0.45, 1.45]:
-		box(o + b * Vector3(-0.35, y, D * 0.5 + 0.10), Vector3(0.70, 0.05, 0.02), b, "iron", METAL)
-	gem(o + b * Vector3(-0.05, 0.95, D * 0.5 + 0.12), 0.04, 0.04, "brass", false, METAL)
+		box(o + b * Vector3(-0.35, y, D * 0.5 + 0.10), Vector3(0.70, 0.05, 0.02), b, "metal_dark", METAL)
+	gem(o + b * Vector3(-0.05, 0.95, D * 0.5 + 0.12), 0.04, 0.04, "metal_yellow", false, METAL)
 	box(o + b * Vector3(-0.35, 0.02, D * 0.5 + 0.36), Vector3(1.15, 0.07, 0.62), b, "plank", WOOD, 1.2)
 	box(on(-0.35, 2.15, 0.20), Vector3(0.90, 0.09, 0.32), Basis(Vector3.UP, 0.1), "plank", WOOD, 1.1)
 	box(o + b * Vector3(-0.35, 0.065, D * 0.5 + 0.38), Vector3(0.62, 0.02, 0.36), b, "straw", CLOTH)
@@ -431,7 +431,7 @@ func _f_crooked_house() -> void:
 	var cp := PackedVector3Array([o + b * Vector3(0.95, 2.6, -0.5), o + b * Vector3(1.05, 3.9, -0.5), o + b * Vector3(1.40, 4.5, -0.45), o + b * Vector3(1.35, 5.0, -0.45)])
 	limb(cp, PackedFloat32Array([0.24, 0.20, 0.17, 0.19]), "stone", 7, 0.25, 0.4)
 	_solid(Vector3(0.05, 1.6, 0), Vector3(W + 0.1, 3.2, D + 0.1))
-	lights.append({"at": o + b * Vector3(0.85, 1.35, D * 0.5 + 0.7), "color": Color("#ffb860"), "energy": 1.2, "range": 5.0, "beat": false})
+	lights.append({"at": o + b * Vector3(0.85, 1.35, D * 0.5 + 0.7), "color": lamp_shade("lamp_window"), "energy": 1.2, "range": 5.0, "beat": false})
 	beast("crow", top + Vector3(0, 0.10, 1.2), 0.4, "stand")
 
 
@@ -471,13 +471,13 @@ func _f_bell_field() -> void:
 		var drop := rr(0.03, 0.22)
 		_hung(hook, func() -> void: _of(METAL + HANGS, func() -> void:
 			limb(PackedVector3Array([hook, hook - Vector3(0, drop, 0)]), PackedFloat32Array([0.006, 0.006]), "leather", 3)
-			turned(hook - Vector3(0, drop + big * 2.2, 0), PackedVector2Array([Vector2(0.0, big * 1.10), Vector2(big * 0.25, big * 0.92), Vector2(big * 1.2, big * 0.72), Vector2(big * 1.9, big * 0.52), Vector2(big * 2.2, big * 0.12)]), 9, "bronze", METAL, rr(1.0, 1.4), 1.0, false)
-			gem(hook - Vector3(0, drop + big * 2.35, 0), big * 0.22, big * 0.30, "iron", false, METAL)))
+			turned(hook - Vector3(0, drop + big * 2.2, 0), PackedVector2Array([Vector2(0.0, big * 1.10), Vector2(big * 0.25, big * 0.92), Vector2(big * 1.2, big * 0.72), Vector2(big * 1.9, big * 0.52), Vector2(big * 2.2, big * 0.12)]), 9, "metal_brown", METAL, rr(1.0, 1.4), 1.0, false)
+			gem(hook - Vector3(0, drop + big * 2.35, 0), big * 0.22, big * 0.30, "metal_dark", false, METAL)))
 	swing = Vector4(0.3, 1.0, 0.16, 1.9)
 	# Three have come down into the gentians; pegs and pliers in a pocket of rock.
 	for k in 3:
 		var o := on(rr(-2.5, 2.5), rr(-1.2, -0.3), 0.05)
-		mass(o, Vector3(0.09, 0.08, 0.11), "bronze", 0.05, 1.2, 0.0, 0.9, METAL)
+		mass(o, Vector3(0.09, 0.08, 0.11), "metal_brown", 0.05, 1.2, 0.0, 0.9, METAL)
 	stream(1700)
 	for k in 46:
 		var x := rr(-5.5, 5.5)
@@ -627,7 +627,7 @@ func _f_leashed_stone() -> void:
 		var a := TAU * float(k) / 12.0
 		hoop.append(ring + Vector3(cos(a) * 0.20, 0.16 + sin(a) * 0.22, 0.05 * cos(a)))
 		hr.append(0.045)
-	_of(METAL, func() -> void: limb(hoop, hr, "iron", 6))
+	_of(METAL, func() -> void: limb(hoop, hr, "metal_dark", 6))
 	var foot := ring + Vector3(0, 0.34, 0)
 	var head := rock + Vector3(1.0, -1.55, 0.75)
 	var d := head - foot
@@ -645,7 +645,7 @@ func _f_leashed_stone() -> void:
 			lr.append(0.030)
 		pin = Vector2(rock.x, rock.z)                 # the pull runs down it and dies at the ring
 		pin_y = ce.y + t
-		_of(METAL + RIDES, func() -> void: limb(lnk, lr, "iron", 4))
+		_of(METAL + RIDES, func() -> void: limb(lnk, lr, "metal_dark", 4))
 		pin = Vector2.INF
 	_solid(on(1.1, 0.7, 0.3), Vector3(0.7, 0.9, 0.6))
 	ride = Vector4(0.16, 4.6, 0.0, 0.0)
@@ -678,7 +678,7 @@ func _floating(ce: Vector3) -> void:
 		var a := TAU * float(k) / 14.0
 		var o := ce + Vector3(cos(a) * 1.9, -0.6 - 0.4 * r(), sin(a) * 1.5)
 		limb(PackedVector3Array([o, o + Vector3(rr(-0.1, 0.1), -0.7, rr(-0.1, 0.1)), o + Vector3(rr(-0.25, 0.25), -rr(1.2, 2.2), rr(-0.25, 0.25))]), PackedFloat32Array([0.045, 0.028, 0.008]), "root", 4, 0.4)
-	turned(ce + Vector3(1.0, -1.70, 0.75), PackedVector2Array([Vector2(0.0, 0.10), Vector2(0.35, 0.16)]), 8, "iron", METAL + RIDES)
+	turned(ce + Vector3(1.0, -1.70, 0.75), PackedVector2Array([Vector2(0.0, 0.10), Vector2(0.35, 0.16)]), 8, "metal_dark", METAL + RIDES)
 	stuff = CLOTH + RIDES
 	for s: float in [-1.0, 1.0]:                      # the ribbon
 		sheet(ce + Vector3(1.0, -1.45, 0.92), ce + Vector3(1.12, -1.45, 0.92), ce + Vector3(1.35 + 0.35 * s, -2.55, 1.15), ce + Vector3(1.20 + 0.35 * s, -2.62, 1.15), 1, 5, "ropered", 1.2)
@@ -845,7 +845,7 @@ func _f_two_crofts() -> void:
 		mass(Vector3(0.34 + rr(-0.22, 0.22), 0.17, rr(-0.28, 0.28)), Vector3(0.07, 0.05, 0.06), "char", 0.3, 1.2, 0.0, 0.8, STONE)
 	for k in 11:
 		_of(LAMP, func() -> void: gem(Vector3(0.34 + rr(-0.18, 0.18), 0.215, rr(-0.24, 0.24)), 0.035, 0.03, "gourdlit", false, LAMP))
-	lights.append({"at": Vector3(0.6, 0.55, 0.0), "color": Color("#ff8a3c"), "energy": 1.1, "range": 4.0, "beat": false})
+	lights.append({"at": Vector3(0.6, 0.55, 0.0), "color": lamp_shade("lamp_ember"), "energy": 1.1, "range": 4.0, "beat": false})
 	# The ram they fell out over.
 	var sk := Vector3(2.25, 1.86, D_GABLE + 0.06)
 	box(Vector3(2.25, 1.72, D_GABLE), Vector3(1.25, 0.16, 0.50), Basis.IDENTITY, "driftwood", WOOD, 0.9)
@@ -911,9 +911,9 @@ func _f_stump_school() -> void:
 		crown(e + Vector3(0.3, 0.45, 0), Vector3(0.7, 0.4, 0.6), "leaf", 11.0, 0.2, 0.1, 0.55, 0.5)
 		var hook := Vector3(1.75, 2.62, 0.68)
 		_hung(hook, func() -> void: _of(METAL + HANGS, func() -> void:
-			limb(PackedVector3Array([hook, hook - Vector3(0, 0.16, 0)]), PackedFloat32Array([0.010, 0.010]), "iron", 4)
-			turned(hook - Vector3(0, 0.44, 0), PackedVector2Array([Vector2(0.0, 0.155), Vector2(0.05, 0.13), Vector2(0.18, 0.10), Vector2(0.27, 0.07), Vector2(0.30, 0.02)]), 10, "iron", METAL, 1.2, 1.0, false)
-			gem(hook - Vector3(0, 0.46, 0), 0.03, 0.04, "iron", false, METAL)
+			limb(PackedVector3Array([hook, hook - Vector3(0, 0.16, 0)]), PackedFloat32Array([0.010, 0.010]), "metal_dark", 4)
+			turned(hook - Vector3(0, 0.44, 0), PackedVector2Array([Vector2(0.0, 0.155), Vector2(0.05, 0.13), Vector2(0.18, 0.10), Vector2(0.27, 0.07), Vector2(0.30, 0.02)]), 10, "metal_dark", METAL, 1.2, 1.0, false)
+			gem(hook - Vector3(0, 0.46, 0), 0.03, 0.04, "metal_dark", false, METAL)
 			limb(PackedVector3Array([hook - Vector3(0, 0.46, 0), hook - Vector3(0, 1.10, 0)]), PackedFloat32Array([0.008, 0.008]), "rope", 3)))
 		_solid(Vector3(0.05, 1.3, 0), Vector3(0.7, 2.6, 0.7)))
 	swing = Vector4(1.0, 0.0, 0.10, 2.6)
