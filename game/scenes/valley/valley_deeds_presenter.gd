@@ -208,6 +208,9 @@ func closed_stall_line() -> String:
 ## The shut stall's line at minute `m`: by day, the keepers who march with the levy are named.
 func stall_line_now(m: int) -> String:
 	var rw: Variant = _session().get(&"realm_watch")
+	var held := ValleyCustody.stall_line(valley) if stalls_kept_at(m) else ""      # cloud X night: a keeper under a sentence
+	if held != "":
+		return held
 	if stalls_kept_at(m) and rw is RealmWatch:
 		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so
 		if not gone.is_empty():
@@ -363,11 +366,12 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var dearth := ""
 	if not barter and int((sf.market.price_mult_bp as Dictionary).get(&"grain", 0)) >= int(stall_cfg().get("grain_dear_at_bp", 25000)):
 		dearth = "\n" + String(stall_cfg().get("grain_dear", "")) % dl.store.first_name(keeper)
+	var away := ValleyCustody.stall_line(valley)      # the next stall's keeper, when the law has them
 	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
 		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
 	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
 		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
-			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth,
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals) + dearth + ("" if away == "" else "\n" + away),
 		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
 	if not notice.is_empty():
 		spec["notice"] = notice

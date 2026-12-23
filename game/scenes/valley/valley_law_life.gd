@@ -266,6 +266,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
+	choices.append_array(ValleyNightLife.of(lv).court_choices(lv))      # somebody he saw in the night (cloud X night)
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "%s's court" % String(lv.get(&"session").call(&"settlement_name")), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
@@ -360,6 +361,9 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				var pl := String(lw.pay_posted(slot).get("line", ""))
 				_say(lv, pl)
 				open_verdict(lv, "The clerk's roll", pl, false)
+				return
+			if id == "report_night":
+				open_verdict(lv, "The clerk's roll", ValleyNightLife.of(lv).report_at_court(lv), false)
 				return
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))

@@ -3460,7 +3460,10 @@ func use_interact_target(t: Dictionary) -> bool:
 			last_combat_interact_receipt = ce_res.duplicate(true)
 			if bool(ce_res.get("ok", false)):
 				var ce_kind := String(ce_res.get("kind", ""))
-				if ce_kind == "armory_rack":
+				var smith_away := ValleyCustody.away_line(self, "orin_forge") if ce_kind == "armory_rack" else ""
+				if smith_away != "":
+					ce_res["notice"] = smith_away      # cloud X night: the bench has the smith, nobody sells
+				elif ce_kind == "armory_rack":
 					valley_gear.open_shop(String(ce_res.get("keeper", "smith")))
 				if hud_orchestrator != null:
 					hud_orchestrator.play_ui_foley(&"button_click")

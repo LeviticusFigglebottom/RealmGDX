@@ -1331,10 +1331,10 @@
    "Gatherings of more than six people after dark are forbidden."
   ],
   "town.notice.unrest.here": [
-   "Curfew at dusk by order of {town.ruler}. Anyone found out will be taken to the watch-house."
+   "By order of {town.ruler} the watch is doubled. Whoever raises a hand in the street answers for it at the bench."
   ],
   "town.notice.unrest.easing": [
-   "The curfew is lifted."
+   "The watch goes back to its usual rounds."
   ],
   "town.notice.unrest.over": [
    "Market hours as normal."
@@ -2340,7 +2340,7 @@
    "The war"
   ],
   "town.notice.title.unrest": [
-   "Curfew"
+   "Public order"
   ],
   "town.notice.title.want": [
    "Market notice"

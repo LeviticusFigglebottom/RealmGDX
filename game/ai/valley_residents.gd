@@ -98,6 +98,9 @@ class Agent extends RefCounted:
 	var bark_t := 0.0
 	var draws := 0
 	var hidden_as_duelist := false
+	## Called away from their day (a court, the watch, an errand by night), held in external_hold: no plan, no passing word.
+	var summoned := false
+	var kept: StringName = &""     # &"stocks", &"gaol": there until the sentence has run (ValleyCustody), one may talk with them
 
 
 var clock: ValleyClock = null
@@ -289,6 +292,8 @@ func _goods_list() -> Array:
 func settle() -> void:
 	_slots.clear()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		places.release_seat(a.key)
 		a.seat_id = ""
 		a.zone = ""
@@ -296,6 +301,8 @@ func settle() -> void:
 	var minute := clock.minute_of_day()
 	var market := clock.is_market_day()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		var plan := table.at_person(a.person, minute, market)
 		_begin(a, plan, true)
 	_last_minute = minute
@@ -571,6 +578,8 @@ func tick(dt: float, players: Array = []) -> void:
 		var market := clock.is_market_day()
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else 1.0
 		for a: Agent in agents:
+			if a.summoned:
+				continue
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
 				_fs["begin"] = int(_fs.get("begin", 0)) + 1
@@ -1152,7 +1161,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
