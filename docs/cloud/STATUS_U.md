@@ -7,6 +7,11 @@ joined on Z's newest batch `cloud-z-next3` ae3aa30aa: **`claude/cloud-u-joined`,
 in its long prologue: 7,177 of them in one world, 41 of the save's 52 MB; reading it back hung the game and took over 8 GB. Seen after calling a league, but any sync of all places does it. Cure on `claude/cloud-u-next` 718b2ad7e
 (`quest_director.gd` `_is_old_history`: an affair settled over a year ago that no board held and no player touched is history); it stands alone and can be picked. `test_quest_old_history` (new CI row): 0 of 3,646, 0.7 MB; with the rule taken out 3,646 and 21 MB, red.
 
+**For the lead, before the owner plays "A Land at War" (QA AUDIT_6, 17:50 UTC): `claude/cloud-u-warname` `9646714f46798be9f2685429dd7c67239d0759ba` is READY**, one commit on `claude/pc-playtest3` c6f5dee3d, to be taken alone; no `chronicle/`, no cache, no compass or map file.
+(1) The line under the sky sends him to the serjeant by the training yard until he signs on; the notice board and the map table name the war near here by both realms, their men and the distance. (2) The unreadable save's cure (`_is_old_history`, above).
+Gates: `test_enlist_serve` 23/23, `test_enlist_field` 19/19 (GOAL and BOARD are new in both), `test_quest_old_history`, `test_every_script_loads`; datalint, input, save, theme, config, fork, op_lint, l10n strict clean. Not in it, for they need parts that build has not:
+people telling of the war when asked what has gone wrong, and the start in a land with a sure war (`WarStart`); both are on `cloud-u-next`. Not GPU-verified.
+
 **Lead, 10:12 ET, the siege that ends with nothing told:** on `cloud-u-next` `test_siege_town` is 18/18: the siege ends, its record is filled and the town is told. The rule changed there (a host in good heart is driven off only once it has
 been beaten back at these walls, `chronicle/src/apply.cpp`, and the end has words of its own); I have not run the test on 818bd4e47 itself, so whether that is the same fault GT4 sees is likely, not proved.
 **Red on plain `cloud-z-next5` too, not U's:** `test_town_work_time` WT3, WT6 (the smith's card gives no throw at 16:12; for T), `test_w_fix_ruler_live` R7 (nobody of the town is with the levy in the hundred-year world; for W).
