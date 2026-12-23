@@ -6,7 +6,7 @@ extends RefCounted
 ## set next week's rents higher or lower. The tenants are people of the town: they remember it, and so do their kin.
 ## State: meta[estate]["dues"] {day, until, sum, short, who, names, rent_bp, done} and meta["rent_bp"], saved with the
 ## manor. A lord nobody finds in two days gets the coin put in the chest. Words and numbers: progression/manor_live.json
-## `dues`. The body is RealmArrivalsView's (role "reeve").
+## `dues`. The body is RealmArrivalsView's (role "dues").
 
 const TICKS_PER_DAY := 1440
 const BP := 10000
@@ -122,7 +122,7 @@ static func walker(s: ValleySession, slot: int) -> Dictionary:
 	var mn := posmod(m.now_tick(), TICKS_PER_DAY)
 	if mn < int(cfg().get("from_minute", 480)) or mn >= int(cfg().get("to_minute", 1200)):
 		return {}
-	return {"id": "reeve:%d" % (int(w.eid) & 0xFFFF), "role": "reeve", "name": reeve_name(int(w.eid)), "road": "north_quarry_road",
+	return {"id": "reeve:%d" % (int(w.eid) & 0xFFFF), "role": "dues", "name": reeve_name(int(w.eid)), "road": "north_quarry_road",
 		"phase": "stay", "stand": Vector2.INF, "seed": (int(w.eid) & 0xFFFF) * 13 + 3, "sex": "m"}
 
 

@@ -19,7 +19,7 @@ const DRAW_M := 180.0
 ## A walker whose stay began less than this many game minutes ago walks in from the road; later, it is placed.
 const WALK_IN_WINDOW_MIN := 90
 ## Cloud W: the counting house's collector goes to the player wherever he is in the town.
-const SEEKERS: Array[String] = ["debt", "reeve"]      # and a lord's reeve with the week's dues (ValleyManorDues)
+const SEEKERS: Array[String] = ["debt", "dues"]      # and a lord's man with the week's dues (ValleyManorDues)
 const SEEK_SPEED := 2.2
 const SEEK_STOP_M := 1.9
 const SEEK_REPATH_M := 2.5
@@ -176,8 +176,8 @@ func _sync(rc: RealmCollectors) -> void:
 	var want := {}
 	var specs := rc.walkers(now)
 	var debt := ValleyDebtCollector.walker(_session() as ValleySession, local_slot())
-	var reeve := ValleyManorDues.walker(_session() as ValleySession, local_slot())
-	for one: Dictionary in [debt, reeve]:
+	var dues := ValleyManorDues.walker(_session() as ValleySession, local_slot())
+	for one: Dictionary in [debt, dues]:
 		if not one.is_empty():
 			specs.append(one)
 	for spec: Dictionary in specs:
@@ -205,7 +205,7 @@ func _stand_of(spec: Dictionary) -> Vector2:
 	var st: Vector2 = spec.get("stand", Vector2.INF)
 	if String(spec.role) in SEEKERS:      # he sets out from the counting house's table
 		var tp := ValleyTravelPlaces.ensure(host)
-		var at: Variant = tp.use_point("counting_house") if tp != null else null
+		var at: Variant = tp.use_point("counting_house") if tp != null else null      # theme-lint: ok (a place id)
 		return Vector2((at as Vector3).x, (at as Vector3).z) if at is Vector3 else RealmCollectors.COLLECTOR_STAND
 	if st == Vector2.INF and String(spec.role) == "toll_keeper":
 		return _keeper_stand()
@@ -353,7 +353,7 @@ func _look_person(w: Walker) -> Dictionary:
 	var role: StringName = &"commoner"
 	var wealth: StringName = &"common"
 	match String(w.spec.role):
-		"collector", "debt", "reeve":
+		"collector", "debt", "dues":
 			role = &"merchant"
 			wealth = &"wealthy"
 		"toll_keeper":
@@ -401,7 +401,7 @@ func _draw(w: Walker, dt: float, pp: Variant) -> void:
 	if not w.walking:
 		var kind: StringName = &"idle_look"
 		match String(w.spec.role):
-			"collector", "debt", "reeve":
+			"collector", "debt", "dues":
 				kind = &"talk"
 			"toll_keeper":
 				kind = &"guard"
@@ -504,7 +504,7 @@ static func prompt_for(t: Dictionary) -> String:
 	match String(t.get("role", "")):
 		"collector":
 			return "[@interact] Speak with %s (the realm's tax)" % String(t.get("name", "the collector"))
-		"reeve":
+		"dues":
 			return "[@interact] " + ValleyManorDues.word("prompt", {"name": String(t.get("name", ""))})
 		"debt":
 			return "[@interact] " + ValleyDebtCollector.word("prompt", {"name": String(t.get("name", ""))})
@@ -544,7 +544,7 @@ func card_spec(walker_id: String, notice: Dictionary = {}) -> Dictionary:
 			spec = rc.tithe_card(local_slot())
 		"toll_keeper":
 			spec = rc.toll_card(local_slot())
-		"reeve":
+		"dues":
 			spec = ValleyManorDues.card(_session() as ValleySession, local_slot())
 		"debt":
 			spec = ValleyDebtCollector.card(_session() as ValleySession, local_slot())
@@ -564,7 +564,7 @@ func _on_card_choice(choice_id: String) -> void:
 		if bool(said.get("ok", false)):
 			_card.dismiss()
 		return
-	if w != null and String(w.spec.role) == "reeve":
+	if w != null and String(w.spec.role) == "dues":
 		var told := ValleyManorDues.act(_session() as ValleySession, local_slot(), choice_id)
 		_toast(String(told.get("text", "")))
 		if bool(told.get("open", false)):
