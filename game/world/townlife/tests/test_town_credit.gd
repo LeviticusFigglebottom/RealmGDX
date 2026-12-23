@@ -26,6 +26,8 @@ class Surf:
 class Chron:
 	extends RefCounted
 	var tick := 1440 * 30 + 600
+	func run_to_tick(t: int) -> void:      # an act passes its minutes
+		tick = t
 
 	func get_tick() -> int:
 		return tick
@@ -39,6 +41,9 @@ class Sess:
 	var deeds: Object = null
 	var purse: Object = null  # theme-lint: ok (the one purse's field name)
 	var game_session: Object = null
+
+	func sync_all() -> void:
+		pass
 
 	func display_town_name() -> String:
 		return "Testford"

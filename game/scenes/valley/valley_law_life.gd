@@ -266,7 +266,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
-	return _present(lv, "court", {"title": "The Assize", "subtitle": "Belorgard's court", "body": body, "facts": facts,
+	return _present(lv, "court", {"title": "The Assize", "subtitle": "%s's court" % String(lv.get(&"session").call(&"settlement_name")), "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
 
@@ -470,7 +470,8 @@ func _check_release(lv: Node, force := false) -> void:
 	for g: Variant in (r.get("held_inv", {}) as Dictionary).keys():
 		n += int(r.held_inv[g])
 	if n == 0:
-		_say(lv, "The guard unlocks the gate. \"Time served. Off you go.\"")
+		_say(lv, "The guard unlocks the gate. \"Time served. Off you go.\"" if int(r.get("items_kept", 0)) == 0
+			else "The guard unlocks the gate. \"Time served. What you stole stays here. Off you go.\"")
 	else:
 		_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %s back in your pack." % VoiceWords.count(n, "thing"))
 

@@ -41,7 +41,7 @@
  "till": [400, 900, 1800, 3500],
  "acts": [
   {
-   "id": "audience",
+   "id": "audience", "minutes": 90,
    "label": "Ask for an audience with the lord",
    "hint": "Wait on the bench, be called, bow properly, say something worth hearing. The lord's favour opens doors all over the city; a bad impression shuts them.",
    "once_per_day": true,
@@ -52,7 +52,7 @@
     "lose_text": "Two hours on the bench, three minutes in the hall. \"Yes, yes. Thank you.\" You are ushered out before you finish your sentence."}
   },
   {
-   "id": "dinner",
+   "id": "dinner", "minutes": 180,
    "label": "Dine at the lord's table (buy a place for 25 copper)",
    "hint": "Seven courses, forty guests and a seating plan that is a battlefield. Charm the table and the city talks about you; spill the sauce on a bishop and it talks too.",
    "cost": 25,
@@ -64,7 +64,7 @@
     "lose_text": "Swan, eels, a sugar castle, and a fork you have never seen before. You use it on the wrong course. Somebody laughs, and keeps laughing."}
   },
   {
-   "id": "petition",
+   "id": "petition", "minutes": 60,
    "label": "Petition the lord on the town's behalf",
    "hint": "The well at the slum end is foul, the bridge toll is cruel: ask the lord to act. Win and the town owes you; lose and the lord thinks you an agitator.",
    "once_per_day": true,
@@ -86,7 +86,7 @@
    "lose_text": "\"Search them.\" The steward does not raise his voice; he does not need to. The guards find it in your sleeve."}
  },
  "lord": {
-  "id": "peer_call",
+  "id": "peer_call", "minutes": 60,
   "label": "Call on them as a peer and ask for their levy of men and coin",
   "hint": "Your rank lets you sit at their table as an equal and demand their share for the realm. They pay, and they plot.",
   "rank_min": 3,
@@ -95,7 +95,7 @@
   "text": "The lord pours you wine from his own decanter, counts out the levy, and smiles the smile of a man adding your name to a list."
  },
  "friend": {
-  "id": "guest_room",
+  "id": "guest_room", "minutes": 60,
   "label": "Stay as a guest of the house",
   "hint": "For friends of the family: supper in the small hall, a feather bed, breakfast before you leave.",
   "min_friend": 50,

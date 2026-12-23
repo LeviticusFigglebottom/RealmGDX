@@ -173,6 +173,21 @@ func _pass_days(s: ValleySession, e: StoryEngine, n: int) -> void:
 	e.advance(_snap(s))
 
 
+## Moves the Chronicle on to the hours the run's meeting keeps (a stage's "hours"), when they are not now.
+func _pass_to_hours(s: ValleySession, e: StoryEngine, run: Dictionary) -> void:
+	if not (String(run.get("state", "")) in ["lead", "active"]):
+		return
+	for _try in 3:                     # the Chronicle steps whole hours: round up, and stop if it does not move
+		var m := e.minutes_to_hours(e.stage_of(run))
+		if m <= 0:
+			return
+		var t0 := int(s.chronicle.call(&"get_tick"))
+		s.chronicle.call(&"run_to_tick", t0 + ((m + 59) / 60) * 60)
+		if int(s.chronicle.call(&"get_tick")) == t0:
+			return
+		e.advance(_snap(s))
+
+
 ## Plays one plan; returns {ending, state, steps, days, saved}.
 func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Array, stat: Dictionary, opts: Dictionary) -> Dictionary:
 	var def := StoryEngine.line(lid)
@@ -188,6 +203,8 @@ func _play(s: ValleySession, host: Node, e: StoryEngine, lid: String, plan: Arra
 		var st := e.stage_of(run)
 		var wait := int(run.get("stage_day", e.day)) + int(st.get("wait_days", 0)) - e.day
 		_pass_days(s, e, maxi(wait, 1 if steps % 2 == 1 else 0))
+		run = e.run_of(0, lid)
+		_pass_to_hours(s, e, run)          # a night meeting waits for the night (StoryEngine.minutes_to_hours)
 		run = e.run_of(0, lid)
 		for o: Dictionary in e.drain(0):
 			ValleyStories.new().apply_effects(host, o.get("effects", []))
@@ -348,6 +365,31 @@ func _run() -> void:
 				if not end_hit.has(lid + "|" + en):
 					end_hit[lid + "|" + en] = []
 				(end_hit[lid + "|" + en] as Array).append(String(pr[0]))
+			# a plan the living world cut short (a ruler changed, a war, a death between meetings: "passed" and the like)
+			# is played again, at most twice a plan and 12 times a line, so each choice is still met somewhere
+			var retries := 0
+			for k in range(plans(StoryEngine.line(lid)).size()):
+				var plan: Array = plans(StoryEngine.line(lid))[k]
+				for _again in 2:
+					var open := false
+					for st_v: Variant in plan:
+						var st_a: Array = st_v
+						if String(st_a[1]) != "__clock" and not edge_hit.has("%s|%s|%s|%s" % [lid, String(st_a[0]), String(st_a[1]), String(st_a[2])]):
+							open = true
+					if not open or retries >= 12:
+						break
+					retries += 1
+					var r := _play(s, host, e, lid, plan, stat, {})
+					n += 1
+					stat["plays"] = int(stat["plays"]) + 1
+					stat["retries"] = int(stat.get("retries", 0)) + 1
+					if not (String(r["state"]) in ["done", "refused", "left"]):
+						stat["stuck"] = int(stat["stuck"]) + 1
+					var en := String(r["ending"])
+					ends[en] = int(ends.get(en, 0)) + 1
+					if not end_hit.has(lid + "|" + en):
+						end_hit[lid + "|" + en] = []
+					(end_hit[lid + "|" + en] as Array).append(String(pr[0]))
 			# the world's answers: every "dead:<role>" rule of the line, met once (the role killed after the first meeting)
 			for a: Dictionary in StoryEngine.line(lid).get("adapt", []):
 				var w := String(a.get("when", ""))

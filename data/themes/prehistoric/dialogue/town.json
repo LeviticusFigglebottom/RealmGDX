@@ -1246,6 +1246,11 @@
    }
   ],
   "town.bark.siege.here": [
+   "Did you hear their drums?",
+   "Nobody goes beyond the stakes.",
+   "How many fires tonight?",
+   "They were singing last night.",
+   "Water by the stakes, quickly!",
    "Stay inside the stakes!",
    {
     "t": "Their fires, all around.",

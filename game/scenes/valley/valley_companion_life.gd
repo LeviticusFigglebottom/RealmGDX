@@ -213,7 +213,7 @@ func place_of(lv: Node, cid: String) -> Vector3:
 
 func _waiting(cp: CompanionParty, slot: int) -> Array[String]:
 	var out: Array[String] = []
-	if cp == null or not cp.has_slot(slot):
+	if cp == null or not cp.has_slot(slot) or AwayTown.is_away(_lv):   # cloud Y: they wait in the home town
 		return out
 	var dep := cp.get_departed(slot)
 	var ids: Array = (doc.get("candidates", {}) as Dictionary).keys()

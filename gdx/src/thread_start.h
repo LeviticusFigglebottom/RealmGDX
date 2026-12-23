@@ -1,9 +1,11 @@
 #pragma once
-// Threads on a machine that may have none left to give. std::thread throws when the system refuses one, and its join throws when
-// MinGW's pthreads has lost a thread that ended very quickly ("Invalid argument", seen once in some fifty runs of thousands of
-// short threads). The extension is built without exceptions (as Godot is), so nothing could catch either and the game closed.
+// Threads on a machine that may have none left to give. std::thread throws when the system refuses one, and the extension is built
+// without exceptions (as Godot is), so nothing could catch it and the game closed.
+// On Windows the crew makes its threads itself. MinGW's std::thread (win32 model) starts a thread and only then reads its handle
+// from a note which the thread frees when it ends: a thread that ends at once leaves a foreign handle behind. Its join then waited
+// for and closed something else ("Invalid argument"; invalid handle 0xC0000008 in 3 of 100 starts of the finished game).
 // Every thread of the extension belongs to a Crew: a refusal is an answer (the caller does the work itself), and a crew is
-// finished when its work is done, whatever join says.
+// finished when its work is done. No short-lived std::thread beside it.
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -25,7 +27,11 @@ public:
 	int size() const { return (int)th.size(); }
 
 private:
+#ifdef _WIN32
+	std::vector<void *> th;                     // handles, each closed once, by finish()
+#else
 	std::vector<std::thread> th;
+#endif
 	std::shared_ptr<std::atomic<int>> out;      // threads still in their fn
 };
 

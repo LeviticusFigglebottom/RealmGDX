@@ -104,6 +104,11 @@ bash tests/plots.sh > $OUT/m1_plots.txt; plrc=$?
 cat $OUT/m1_plots.txt
 (( plrc == 0 )) || fail "plots"
 
+echo "== (4h2) succession by claim (tests/claim.sh): OP_P_SEAT validation, the named claimant crowned, killed-then-crowned, save/load + delta"
+bash tests/claim.sh > $OUT/m1_claim.txt; crrc=$?
+cat $OUT/m1_claim.txt
+(( crrc == 0 )) || fail "claim"
+
 echo "== (4i) roads up for a small realm (tests/rise.sh): politics.model=living leagues, momentum, claims and unions, able rulers, hired swords, why() chains"
 bash tests/rise.sh > $OUT/m1_rise.txt; rirc=$?
 cat $OUT/m1_rise.txt
