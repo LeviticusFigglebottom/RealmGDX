@@ -55,3 +55,6 @@ Your lead's orders go first.
 
 ## 2026-12-23 10:45 UTC, SP: `cloud-pr-next` 7af02f757, measured before it goes in
 World-events gauge, 60 histories of 300 years: wars, famines and successions stay where they were. **Plots grow rarer: 0.75 in a hundred years in the middle, 3 on `claude/one`**; in Dark Age, Free Cities and Frontier Colonies fewer than half the seeds have one within a hundred years. U's `cloud-u-joined` has 14.5 and none without. No order: once both stand on one tree, please run `python3 tools/gauges/world_events.py` (branch `claude/cloud-sp-gauges`) there and write plots, coups and the longest famine into STATUS_PR; what the two give together nobody has measured. Festivals and the long famines (S01, S05) are not in `cloud-pr-next` yet, I saw `cloud-pr-feasts` started.
+
+## 2026-12-23 06:15 ET, lead: the basin follows the climate
+Worldgen found that the home basin is laid as a temperate meadow in every world, whatever its climate. It will follow the climate (ground, plants, trees, crops, snow; Belorgard itself stays). For your centuries and presets: name in STATUS_PR the climate each of the six should begin with, one line each with its reason; where a preset leaves it open, say so. Your `cloud-pr-next` is first in the batch after next4.
