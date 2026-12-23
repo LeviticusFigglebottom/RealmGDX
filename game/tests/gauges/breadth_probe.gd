@@ -70,6 +70,19 @@ func _answers(at: Vector3, want: Callable) -> bool:
 				break
 		if ok:
 			break
+	if not ok:                                   # the coarse look missed: every half metre, 24 ways, looking a little past it too
+		for i in range(1, 11):
+			for k in 24:
+				var a := TAU * k / 24.0
+				var p := Vector3(at.x + sin(a) * i * 0.5, 0.0, at.z + cos(a) * i * 0.5)
+				p.y = v.world.ground_y_at(p.x, p.z) + 0.1
+				pa.global_position = p
+				for turn: float in [0.0, 0.5, -0.5]:
+					pa.face_yaw = a + PI + turn
+					var t := v.interact_target()
+					ok = ok or (not t.is_empty() and bool(want.call(t)))
+			if ok:
+				break
 	pa.global_position = keep
 	pa.face_yaw = yaw
 	return ok
@@ -115,7 +128,6 @@ func _run() -> void:
 	_dungeons()
 	_shops()
 	_places()
-	_spells()
 	_foes()
 	_stories(true)
 	_villains()
@@ -130,6 +142,7 @@ func _run() -> void:
 	_crimes()
 	_offices()
 	_villains()
+	_spells()
 	info["deeds_ms"] = Time.get_ticks_msec() - tm
 	info["all_ms"] = Time.get_ticks_msec() - t0
 	var f := FileAccess.open(_env("BR_OUT", "user://breadth.json"), FileAccess.WRITE)
@@ -437,22 +450,39 @@ func _spells() -> void:
 	_declare("spells of his own making", pairs)
 	var model := SpellComposerModel.new(sp.m9_bridge, SLOT)
 	var why := {}
+	var castable := _composed_is_cast(sp)
+	info["composed_castable"] = castable
 	for sc: String in M9SpellComposer.M9_SCHOOLS:
 		for f: String in M9SpellComposer.M9_FORMS:
 			_add(present, "spells of his own making", sc + " " + f)
 			var r := model._dry(sc, f, [], "")
 			if bool(r.get("ok", false)):
-				_add(reach, "spells of his own making", sc + " " + f)
+				info["composable"] = int(info.get("composable", 0)) + 1
+				if castable:
+					_add(reach, "spells of his own making", sc + " " + f)
 			else:
 				why[String(r.get("error", "?"))] = int(why.get(String(r.get("error", "?")), 0)) + 1
 	info["spell_refusals"] = why
-	info["staff"] = _has_staff()
 
 
-func _has_staff() -> bool:
-	if v.weapon_loadout == null:
-		return false
-	return str(v.weapon_loadout.get(&"loadout")).contains("staff") or str(v.weapon_loadout.get(&"slots")).contains("staff")
+## Writes a spell of his own into the book, takes a staff in hand and gives every cast the game's keys lead to
+## (LivingValley.action_press_cast, action_cast_spell, action_cast_spell_touch): does the composed one go off?
+func _composed_is_cast(sp: ValleySpellCaster) -> bool:
+	var rec := sp.compose_spell(SLOT, "cold", "bolt")
+	sp.select_composed_spell(SLOT, 0)
+	v.action_equip_weapon_in_slot(1, "spell_staff")
+	v.action_select_weapon_slot(1)
+	info["staff_in_hand"] = v._active_archetype() == "spell_staff"
+	info["composed_ok"] = bool(rec.get("ok", false))
+	sp._last_composed_exec = {}
+	var first := sp.spells_of(SLOT).size() == ValleySpellCaster.SPELLS.size()
+	v.action_press_cast()
+	v.action_cast_spell(1.0)
+	v.action_cast_spell_touch()
+	var by_key := not sp._last_composed_exec.is_empty() or not first
+	v.action_cast_composed(0)                    # the control: the code behind it does cast, only no key asks for it
+	info["composed_casts_in_code"] = not sp._last_composed_exec.is_empty()
+	return by_key
 
 
 # ------------------------------------------------------------------ stories, villains, quests
@@ -540,6 +570,7 @@ func _quests(first := false) -> void:
 		if not _quest_seen.has(key):
 			_quest_seen[key] = true
 			_add(present, "board quests", k)
+			_quest_from[String(n["source"])] = int(_quest_from.get(String(n["source"]), 0)) + 1
 		# The board's card shows the first five (ValleyDeedsPresenter.open_board); a quest whose place he cannot go to is not in reach.
 		if i < 5 and near.has(int(n["settlement_id"])) and not _quest_reached.has(key):
 			_quest_reached[key] = true
@@ -552,6 +583,7 @@ func _quests(first := false) -> void:
 var _quest_seen := {}
 var _quest_reached := {}
 var _quest_far := {}
+var _quest_from := {}                         # who posted it: chronicle | m5 -> how many
 var _day := 0
 
 
@@ -559,13 +591,7 @@ var _day := 0
 
 func _live_at_arrival() -> void:
 	_declare("quarrels and needs", E.SITUATION_KINDS)
-	var near := _near_ids()
-	for q: Dictionary in ch.call(&"get_all_situations", 0):
-		if String(q.get("state_token", "")) in ["moot", "resolved", "failed", "expired", "closed"]:
-			continue
-		_add(present, "quarrels and needs", String(q["kind_token"]))
-		if near.has(int(q["place"])):
-			_add(reach, "quarrels and needs", String(q["kind_token"]))
+	_quarrels()
 	var live := {"war": 0, "siege": 0, "famine": 0, "fire": 0, "ruined town": 0, "unrest over half": 0}
 	for r: Dictionary in ch.call(&"get_realms"):
 		live["war"] += int(r.get("wars", 0)) if bool(r.get("alive", false)) else 0
@@ -577,6 +603,24 @@ func _live_at_arrival() -> void:
 		live["ruined town"] += int(int(r.get("ruined", 0)) != 0)
 		live["unrest over half"] += int(float(r.get("unrest", 0.0)) > 0.5)
 	look["live"] = live
+
+
+var _quarrel_seen := {}
+
+## The Chronicle's open situations, each counted once however many days it stands.
+func _quarrels() -> void:
+	var near := _near_ids()
+	for q: Dictionary in ch.call(&"get_all_situations", 0):
+		if _quarrel_seen.has(q["id"]) or _closed(q):
+			continue
+		_quarrel_seen[q["id"]] = true
+		_add(present, "quarrels and needs", String(q["kind_token"]))
+		if near.has(int(q["place"])):
+			_add(reach, "quarrels and needs", String(q["kind_token"]))
+
+
+func _closed(q: Dictionary) -> bool:
+	return String(q.get("state_token", "")) in ["moot", "resolved", "failed", "expired", "closed"]
 
 
 ## What the first day holds before he has done anything.
@@ -591,7 +635,7 @@ func _first_day() -> void:
 	look["prices"] = prices
 	var quarrels: Array = []
 	for q: Dictionary in ch.call(&"get_all_situations", _home()):
-		if not (String(q.get("state_token", "")) in ["moot", "resolved", "failed", "expired", "closed"]):
+		if not _closed(q):
 			quarrels.append(String(q["kind_token"]))
 	look["quarrels"] = quarrels
 	var realm := _realm_of(_home())
@@ -602,7 +646,6 @@ func _first_day() -> void:
 	look["enemies"] = foes
 	var mill: ValleyRumours = ValleyLife.of(v).provider("rumours")
 	look["rumour_subjects"] = mill.subjects(v).map(func(x: Dictionary) -> String: return String(x["id"]))
-	look["weather"] = String(s.weather_sim.get(&"current_state")) if s.weather_sim != null and s.weather_sim.get(&"current_state") != null else ""
 
 
 func _days(days: int) -> void:
@@ -623,6 +666,7 @@ func _days(days: int) -> void:
 				_encounters()
 		_stories()
 		_quests()
+		_quarrels()
 		if d % 5 == 0:
 			await process_frame
 	for ev: Dictionary in ch.call(&"events_since", idx, 0.0, false):
@@ -635,6 +679,8 @@ func _days(days: int) -> void:
 		_add(reach, "news told", String(n.get("entry_key", "")))
 		_add(present, "news told", String(n.get("entry_key", "")))
 	info["quests_shown_too_far"] = _quest_far.size()
+	info["quests_from"] = _quest_from
+	info["quests_posted"] = _quest_seen.size()
 	info["quests_reached"] = _quest_reached.size()
 
 
