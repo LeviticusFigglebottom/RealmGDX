@@ -21,8 +21,12 @@ func gate(id: String, ok: bool, what: String, detail := "") -> bool:
 
 
 func boot(tree: SceneTree, tag: String) -> bool:
+	return await boot_seed(tree, tag, 5, TD.COUNTRY)
+
+
+func boot_seed(tree: SceneTree, tag: String, seed_val: int, knobs: Dictionary) -> bool:
 	D = TD.new(tree, tag)
-	var j: Dictionary = await D.boot("", 5, TD.COUNTRY)
+	var j: Dictionary = await D.boot("", seed_val, knobs)
 	v = D.v
 	if not bool(j.get("ok", false)):
 		print("  boot: ", j)

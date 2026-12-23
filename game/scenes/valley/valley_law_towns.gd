@@ -269,6 +269,31 @@ func judge(sid: int) -> int:
 	return enrol(store, tw, who[0]) if not who.is_empty() else 0
 
 
+## What resident `key` of the country says of a crime of the player's he saw himself ("" when he saw none, or was paid or
+## frightened out of saying it): the newest, in the words of settlement_talk.json `witness`.
+func what_saw(key: String) -> String:
+	var store := _store()
+	var id := int(_known(store).get(key, 0)) if store != null else 0
+	if id == 0:
+		return ""
+	var law := ValleyLaw.of(_valley().get(&"session"))
+	var slot := int(_valley().get(&"local_slot"))
+	var pid: int = (law.deeds() as ValleyDeeds).person_of(slot)
+	var best := 0
+	for row: Dictionary in ((store.get(&"info") as Dictionary).get(id, []) as Array):
+		var ev: Dictionary = (store.get(&"events") as Dictionary).get(int(row.event), {})
+		if int(row.hops) == 0 and PeopleSim._is_crime_event(ev, store) and PeopleSim._actor(ev, ValleyDeeds.E.R_AGENT) == pid and not PeopleSim.keeps_quiet(store, id, int(row.event)):
+			best = maxi(best, int(row.event))
+	if best == 0:
+		return ""
+	var words: Dictionary = SettlementPeople._data(SettlementPeople.TALK_REL).get("witness", {})
+	var ev2: Dictionary = (store.get(&"events") as Dictionary)[best]
+	var kind := String(ValleyDeeds.E.DEED_KINDS[int(ev2.deed_kind)]).to_lower()
+	var open := law.open_charges(slot).any(func(ch: Dictionary) -> bool: return int(ch.ev) == best)
+	var lines: Array = words.get(kind if open and words.has(kind) else ("deed" if open else "answered"), [])
+	return String(lines[posmod(id, lines.size())]) if not lines.is_empty() else ""
+
+
 func _store() -> Object:
 	var d: Variant = (_valley().get(&"session") as Object).get(&"deeds")
 	return (d as Object).call(&"ensure") if d is Object else null

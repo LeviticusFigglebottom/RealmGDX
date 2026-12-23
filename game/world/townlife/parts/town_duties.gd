@@ -53,7 +53,7 @@ static func at(tl: TownLife, lv: Node, settlement_id: int, duty: String) -> Dict
 	if sid == TownLife.VALLEY_SID and row_of(duty).has("home"):
 		var h: Variant = _home_place(lv, String(row_of(duty)["home"]))
 		return {"ok": h is Vector3, "pos": h, "keeper": "", "name": "", "building_id": "", "home": true}
-	if sid == TownLife.VALLEY_SID:
+	if sid == TownLife.VALLEY_SID and row_of(duty).has("station"):
 		var p: Variant = ValleyCraftStations.anchor_of(lv, String(row_of(duty).get("station", "")))
 		return {"ok": p is Vector3, "pos": p, "keeper": "", "name": "", "building_id": "", "home": true}
 	var b := house_of(tl, lv, sid, duty)
@@ -91,13 +91,53 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	var v := t.vars_of(lv, biz)
 	for r: Dictionary in rows():
 		if r.has("row") and (not barred or r.has("opens")) and _offered(lv, r) and String(house_of(t, lv, String(biz["sid"]), String(r["id"])).get("bid", "")) == String(biz["bid"]):
-			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r["row"]), v), "enabled": true, "hint": TownModel.fill(String(r["hint"]), v)})
+			var led_out := "_out" if String(r.get("opens", "")) == "stable" and _horse_here(lv, biz) else ""
+			v.merge(_horse_words(lv, r), true)
+			out.append({"id": "%s:%s" % [PART, String(r["id"])], "text": TownModel.fill(String(r["row" + led_out]), v), "enabled": true, "hint": TownModel.fill(String(r["hint" + led_out]), v)})
 	return out
 
 
+static func _horse_words(lv: Node, r: Dictionary) -> Dictionary:
+	if String(r.get("opens", "")) != "stable":
+		return {}
+	return {"horse": String(ValleyMounts.of(lv).horse_state(int(lv.get(&"local_slot"))).get("name", "")), "price": int(r["price"])}
+
+
+## Whether his horse stands in this house's stable.
+static func _horse_here(lv: Node, biz: Dictionary) -> bool:
+	var hs := ValleyMounts.of(lv).horse_state(int(lv.get(&"local_slot")))
+	return String(hs["state"]) == "stabled" and (hs["pos"] as Vector3).distance_to(biz["pos"]) < ValleyMounts.STABLE_NEAR_M
+
+
+## His horse put up in a town's stable or led out of it: {ok, text}.
+func _stable(t: TownLife, lv: Node, biz: Dictionary, r: Dictionary, v: Dictionary) -> Dictionary:
+	var m := ValleyMounts.of(lv)
+	var slot := int(lv.get(&"local_slot"))
+	v.merge(_horse_words(lv, r), true)
+	if _horse_here(lv, biz):
+		m.lead_out(slot, biz["pos"])
+		return {"ok": true, "text": TownModel.fill(String(r["out"]), v)}
+	if TownLife.money_of(lv.get(&"session"), slot) < int(r["price"]):
+		return {"ok": false, "text": TownModel.fill(String(r["poor"]), v)}
+	if not bool(m.put_up(slot, biz["pos"]).get("ok", false)):
+		return {"ok": false, "text": TownModel.fill(String(r["far"]), v)}
+	t.pay(lv, -int(r["price"]))
+	return {"ok": true, "text": TownModel.fill(String(r["in"]), v)}
+
+
+## What the watch of the town has written of him: {ok, text}.
+func _sheet(lv: Node, r: Dictionary, v: Dictionary) -> Dictionary:
+	var lw := ValleyLawLife.of(lv).law(lv)
+	var here := lw.charges_here(int(lv.get(&"local_slot")))
+	v["charges"] = ", ".join(PackedStringArray(here.map(func(ch: Dictionary) -> String: return lw.charge_line(ch))))
+	return {"ok": true, "text": TownModel.fill(String(r["clean" if here.is_empty() else "held"]), v)}
+
+
 ## A row for somebody the duty concerns: the court's is for whoever has a charge or a posted fine to answer, the hall's for
-## whoever is in a realm's land.
+## whoever is in a realm's land, the stable's for whoever has a horse.
 static func _offered(lv: Node, r: Dictionary) -> bool:
+	if String(r.get("opens", "")) == "stable":
+		return ValleyMounts.of(lv).owns_horse(int(lv.get(&"local_slot")))
 	if String(r.get("opens", "")) == "hall":
 		var cn := ValleyCouncil.of(lv.get(&"session"))
 		return cn != null and cn.home(int(lv.get(&"local_slot"))) != ""
@@ -114,6 +154,10 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		return {"ok": false, "text": ""}
 	var v := (tl as TownLife).vars_of(lv, biz)
 	v["house"] = String(biz["name"])
+	if String(r.get("opens", "")) in ["stable", "sheet"]:
+		var res := _stable(tl as TownLife, lv, biz, r, v) if String(r["opens"]) == "stable" else _sheet(lv, r, v)
+		(tl as TownLife).present_main(lv, String(res["text"]))
+		return res
 	(tl as TownLife).put_down()        # one card at a time: the house's makes way for the station's
 	if String(r.get("opens", "")) == "court":
 		return {"ok": bool(ValleyLawLife.of(lv).open_court(lv).get("ok", true)), "text": ""}

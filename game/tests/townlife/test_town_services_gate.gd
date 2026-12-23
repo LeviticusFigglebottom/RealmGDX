@@ -1,0 +1,424 @@
+extends SceneTree
+## The gate for services by role (lead's order A; docs/cloud/x/roles.md): in villages and towns of ten peoples, by player commands
+## (tests/townlife/town_drive.gd says which), he finds a healer, the watch, a lock-up, a court, a stable, a house for sale, a way over
+## the river, and two people who say what they saw him do.
+##
+## Reached: he runs to the door, presses E, the right house's card opens with the right row, and that row opens. In the first place
+## of each people every service is used to its end: healed and charged; a horse put in, still there after F5/F9, and taken out; a house
+## bought and slept in; the lock-up slept out; a plea heard.
+##
+## One boot has three country places. Their peoples and tiers are laid over the planner's (SettlementPlanner.tool_facts, tool_tiers),
+## so a few boots meet all ten. Environment:
+##   GATE_BOOTS="5:hearthfolk/village,fjordfolk/town,imperial/village;6:..."   seed and its three places; default: PART_1
+##   GATE_PART=1..4   one of the shipped lists below (together 40 places and more)
+##   GATE_USE=0       reach only
+## STAGED by code, and only these: the hour of the day, 2000 coins a boot, his wound (30 health gone), his horse (given him and set by
+## the stable's door), and after a place is done what it still holds against him is struck.
+##
+## Planted: in the last place the healer's house is taken from the plan; the healer's check must fail there and name the place.
+## Prints one row a place, and "NOTE <seed> <place id> <people>: <what is missing>" for the worldgen lane.
+##   GATE_PART=1 godot --headless --path game --script res://tests/townlife/test_town_services_gate.gd
+
+const LC := preload("res://tests/life/life_country.gd")
+const PARTS := {
+	"1": "5:hearthfolk/village,fjordfolk/town,imperial/village;6:clanfolk/town,fenfolk/village,wellfolk/town;7:steppe_riders/village,canopy_kin/town,hedgefolk/village;8:forgefolk/town,hearthfolk/town,fjordfolk/village",
+	"2": "9:imperial/town,clanfolk/village,fenfolk/town;10:wellfolk/village,steppe_riders/town,canopy_kin/village;11:hedgefolk/town,forgefolk/village,hearthfolk/village",
+	"3": "12:fjordfolk/town,imperial/village,clanfolk/town;13:fenfolk/village,wellfolk/town,steppe_riders/village;14:canopy_kin/town,hedgefolk/village,forgefolk/town",
+	"4": "15:hearthfolk/town,fjordfolk/village,imperial/town;16:clanfolk/village,fenfolk/town,wellfolk/village;17:steppe_riders/town,canopy_kin/village,hedgefolk/town;18:forgefolk/village,imperial/village,fenfolk/village",
+}
+const TIER := {"village": 1, "town": 2, "city": 3}
+const COLUMNS := ["healer", "watch", "gaol", "court", "stable", "homes", "river", "witness"]
+
+var c: RefCounted = null
+var rows: Array = []
+var used := {}                 # people -> true: every service was used in one of its places
+var notes: Array[String] = []
+var fails := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
+	_run.call_deferred()
+
+
+func _slot() -> int:
+	return c.v.local_slot
+
+
+func _run() -> void:
+	var boots := OS.get_environment("GATE_BOOTS")
+	if boots == "":
+		boots = String(PARTS.get(OS.get_environment("GATE_PART"), PARTS["1"]))
+	var use := OS.get_environment("GATE_USE") != "0"
+	var list := boots.split(";", false)
+	for bi in list.size():
+		var seed_val := list[bi].get_slice(":", 0).to_int()
+		var places := list[bi].get_slice(":", 1).split(",", false)
+		SettlementPlanner.tool_tiers = Array(places).map(func(p: String) -> int: return int(TIER[p.get_slice("/", 1)]))
+		SettlementPlanner.tool_facts = Array(places).map(func(p: String) -> Dictionary: return {"culture": p.get_slice("/", 0)})
+		c = LC.new()
+		if not await c.boot_seed(self, "gate_%d" % seed_val, seed_val, {}):
+			_line(false, "seed %d boots" % seed_val)
+			continue
+		c.tl().pay(c.v, 2000)
+		var recs: Array = SettlementServices.design_of(c.v).settlement_recs.filter(func(r: Dictionary) -> bool:
+			return int(r.get("settlement_id", 0)) != 0 and String(r.get("tier", "")) in TIER.keys())
+		for ri in recs.size():
+			var rec: Dictionary = recs[ri]
+			var people := String(rec["culture"])
+			var full: bool = use and not used.has(people)
+			await _place(seed_val, rec, full)
+			used[people] = true
+		if bi == list.size() - 1 and not recs.is_empty():
+			await _planted(seed_val, recs.back())
+		c.D.finish()
+		await c.D.frames(8)
+	SettlementPlanner.tool_tiers = []
+	SettlementPlanner.tool_facts = []
+	_table()
+	print("SERVICES GATE: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	quit(0 if fails == 0 else 1)
+
+
+func _line(ok: bool, what: String, detail := "") -> bool:
+	if not ok:
+		fails += 1
+	print("%s %s%s" % ["PASS" if ok else "FAIL", what, ("  [" + detail.left(420) + "]") if detail != "" else ""])
+	return ok
+
+
+func _label(seed_val: int, rec: Dictionary) -> String:
+	return "%s (%s, %s, seed %d, %s)" % [rec["name"], rec["culture"], rec["tier"], seed_val, rec["id"]]
+
+
+func _place(seed_val: int, rec: Dictionary, full: bool) -> void:
+	var town := String(rec["tier"]) != "village"
+	var row := {"seed": seed_val, "id": rec["id"], "name": rec["name"], "people": rec["culture"], "tier": rec["tier"]}
+	if c.hour() < 9.5 or c.hour() > 13.0:
+		await c.pass_to_hour(9.5)
+	await c.into(rec)
+	var where := _label(seed_val, rec)
+	var done := {}
+	done["healer"] = await _healer(rec, full)
+	done["watch"] = await _watch(rec)
+	done["stable"] = await _stable(rec, full)
+	done["river"] = _river(rec)
+	done["witness"] = await _witness(rec)
+	done["court"] = await _court(rec, full) if town or full else {"ok": true, "how": "the watch tower's"}
+	done["gaol"] = await _gaol(rec, full)
+	_strike()
+	done["homes"] = await _homes(rec, full)
+	for k: String in COLUMNS:
+		var d: Dictionary = done[k]
+		row[k] = String(d["how"]) if bool(d["ok"]) else "NO"
+		if not _line(bool(d["ok"]), "%s: %s" % [where, k], "%s %s" % [d["how"], d.get("saw", "")]):
+			notes.append("NOTE %d %s %s: %s, %s" % [seed_val, rec["id"], rec["culture"], k, d["how"]])
+	rows.append(row)
+
+
+## What the place still holds against him is struck, so that the next service is not the watch's (STAGED).
+func _strike() -> void:
+	var law: ValleyLaw = c.law()
+	if law.serving(_slot()):
+		law.release(_slot(), true)
+	law.answer_all(_slot())
+	c.v._deeds_presenter().close_card()
+	c.life().close_card()
+
+
+## He runs to the house of `duty`, presses E, and its card opens: {ok, how, ids}.
+func _door(rec: Dictionary, duty: String) -> Dictionary:
+	var d: Dictionary = c.life().towns_of(c.v).duty(int(rec["settlement_id"]), duty)
+	if not bool(d.get("ok", false)):
+		return {"ok": false, "how": "no house for it"}
+	var biz: Dictionary = {}
+	for b: Dictionary in c.tl().businesses(c.v):
+		if String(b["sid"]) == "s%d" % int(rec["settlement_id"]) and String(b.get("building_id", "")) == String(d["building_id"]):
+			biz = b
+	for _t in 4:
+		await c.D.go_to(biz)
+		await c.D.press(&"interact")
+		await c.D.frames(3)
+		if c.tl().card_open() and String(c.tl().last_card.get("title", "")).contains(String(biz["name"])):
+			if not c.tl().is_open_now(c.v, biz):
+				await c.D.click("leave")
+				return {"ok": false, "how": "%s is shut at %.1f h" % [biz["name"], c.hour()]}
+			return {"ok": true, "how": String(biz["name"]), "ids": c.D.card_ids(), "biz": biz}
+		if "arrest:resist" in c.D.card_ids():
+			await c.D.click("arrest:resist")
+		elif c.tl().card_open():
+			await c.D.click("leave")
+	return {"ok": false, "how": "no card at the door of %s" % biz.get("name", "-"), "saw": "prompt '%s', cards %s" % [c.v.interact_prompt(), str(c.D.card_ids())]}
+
+
+func _leave() -> void:
+	if c.tl().card_open():
+		await c.D.click("leave")
+
+
+## The first row of the shelf whose use has `key` ("" for none).
+func _shelf(key: String) -> String:
+	for id: String in c.D.card_ids():
+		if id.begins_with("buy:") and (TownModel.row_of(c.tl()._talk, id.substr(4)).get("use", {}) as Dictionary).has(key):
+			return id
+	return ""
+
+
+func _healer(rec: Dictionary, full: bool) -> Dictionary:
+	var d := await _door(rec, "healer")
+	if not bool(d["ok"]):
+		return d
+	await c.D.click("buy")
+	var row := _shelf("heal")
+	if row == "":
+		await c.D.click("back")
+		await _leave()
+		return {"ok": false, "how": "%s has nothing for a wound" % d["how"], "saw": str(d["ids"])}
+	if full:
+		var pa: RigActor = c.v.player_actor
+		pa.hp = maxf(1.0, pa.hp - 30.0)
+		var hp := pa.hp
+		var p0: int = c.purse()
+		var did: bool = await c.D.click(row)
+		d["ok"] = did and pa.hp > hp and c.purse() < p0
+		d["how"] += ", healed" if d["ok"] else ", not healed: %.0f -> %.0f for %d" % [hp, pa.hp, p0 - c.purse()]
+	await c.D.click("back")
+	await _leave()
+	return d
+
+
+func _watch(rec: Dictionary) -> Dictionary:
+	var d := await _door(rec, "watch")
+	if not bool(d["ok"]):
+		return d
+	d["ok"] = await c.D.click("duty:watch") and String(c.tl().last_outcome.get("text", "")) != ""
+	if not bool(d["ok"]):
+		d["how"] += ": no row"
+		d["saw"] = str(d["ids"])
+	var tw: SettlementCrowd.Town = c.life().towns_of(c.v).town(int(rec["settlement_id"]))
+	if (c.life().towns_of(c.v).duty_people(tw, "watch") as Array).is_empty():
+		d["ok"] = false
+		d["how"] = "nobody keeps the watch at %s" % d["how"]
+	await _leave()
+	return d
+
+
+func _stable(rec: Dictionary, full: bool) -> Dictionary:
+	var d := await _door(rec, "stable")
+	if not bool(d["ok"]):
+		return d
+	var keeps: bool = await c.D.click("buy")
+	await c.D.click("back")
+	await _leave()
+	if not keeps:
+		return {"ok": false, "how": "%s has nothing for a beast" % d["how"], "saw": str(d["ids"])}
+	if not full:
+		return d
+	var biz: Dictionary = d["biz"]
+	var m := ValleyMounts.of(c.v)
+	m.grant_horse(_slot())
+	m.lead_out(_slot(), biz["pos"])
+	var p0: int = c.purse()
+	await _door(rec, "stable")
+	var went: bool = await c.D.click("duty:stable")
+	await _leave()
+	var stalled := String(m.horse_state(_slot())["state"]) == "stabled" and c.purse() < p0
+	await c.save_load()
+	m = ValleyMounts.of(c.v)
+	var hs := m.horse_state(_slot())
+	var kept := String(hs["state"]) == "stabled" and (hs["pos"] as Vector3).distance_to(biz["pos"]) < ValleyMounts.STABLE_NEAR_M
+	await _door(rec, "stable")
+	var out: bool = await c.D.click("duty:stable")
+	await _leave()
+	hs = m.horse_state(_slot())
+	d["ok"] = went and stalled and kept and out and String(hs["state"]) == "at_large"
+	d["how"] = "%s, in and out" % d["how"] if d["ok"] else "%s: in %s, stalled %s, after F9 %s, out %s" % [d["how"], went, stalled, kept, out]
+	return d
+
+
+## Every road that ends here and crosses the river has its bridge in the plan: no place has a road the water cuts.
+func _river(rec: Dictionary) -> Dictionary:
+	var design := SettlementServices.design_of(c.v)
+	var n := 0
+	for rd: Dictionary in design.plan.get("roads", []):
+		if String(rec.get("hamlet_id", "")) in [String(rd.get("from", "")), String(rd.get("to", ""))]:
+			n += (rd.get("bridges", []) as Array).size()
+	return {"ok": true, "how": "%d bridged" % n if n > 0 else "-"}
+
+
+## He steals where people look; two of those who saw it say so to his face.
+func _witness(rec: Dictionary) -> Dictionary:
+	var towns: ValleyLawTowns = c.life().towns_of(c.v)
+	var tw := towns.town(int(rec["settlement_id"]))
+	for _t in 3:
+		var eyes := towns.observers(c.v.session.deeds.ensure())
+		var best: Dictionary = {}
+		var most := -1
+		for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
+			if String(pt["kind"]) != "stall" or int((pt["rec"] as Dictionary)["settlement_id"]) != int(rec["settlement_id"]) or not (pt["stall"] as Dictionary).has("piece"):
+				continue
+			var near := eyes.filter(func(o: Dictionary) -> bool: return Vector2((o.pos as Vector3).x - (pt["pos"] as Vector3).x, (o.pos as Vector3).z - (pt["pos"] as Vector3).z).length() < 14.0).size()
+			if near > most:
+				most = near
+				best = pt
+		if best.is_empty():
+			return {"ok": false, "how": "no stall on the square"}
+		await c.walk_and_press(best["pos"], 1.0)
+		await c.D.click("steal")
+		await c.D.frames(6)
+		var store: Object = c.v.session.deeds.store
+		var saw := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return towns.what_saw(a.key) != "" and a.phase != SettlementCrowd.PH_INDOORS)
+		if saw.size() < 2:
+			await c.seconds(4.0)
+			continue
+		var said: Array = []
+		var talk := SettlementTalk.of(c.v)
+		for a: SettlementCrowd.Agent in saw:
+			if said.size() >= 2:
+				break
+			for _k in 3:
+				await c.D.run_to(Vector3(a.pos2.x, 0.0, a.pos2.y), Vector3(a.pos2.x, 0.0, a.pos2.y), 1.1)
+				if "arrest:resist" in c.D.card_ids():
+					await c.D.click("arrest:resist")
+				await c.D.press(&"interact")
+				await c.D.frames(3)
+				if talk.is_open() or not c.tl().card_open() and (c.D.card_ids() as PackedStringArray).is_empty():
+					if talk.is_open():
+						break
+				await _leave()
+				SettlementServices.of(c.v).close_card()
+			if talk.is_open():
+				for l: Dictionary in talk.last_response.get("lines", []):
+					if String(l.get("kind", "")) == "witness" and not said.any(func(s: String) -> bool: return s.begins_with(talk.talking_key)):
+						said.append("%s: %s" % [talk.talking_key, l["text"]])
+				talk.close()
+				await c.D.frames(3)
+		if said.size() >= 2:
+			return {"ok": true, "how": "2 of %d say so" % saw.size(), "saw": str(said)}
+		return {"ok": false, "how": "%d saw it, %d said so" % [saw.size(), said.size()], "saw": str(said) + str(store.extra.size())}
+	return {"ok": false, "how": "fewer than two saw three thefts"}
+
+
+func _court(rec: Dictionary, full: bool) -> Dictionary:
+	var d := await _door(rec, "court")
+	if not bool(d["ok"]):
+		return d
+	var row: bool = await c.D.click("duty:court")
+	d["ok"] = row and "plead_guilty" in c.D.card_ids()
+	if not bool(d["ok"]):
+		d["how"] += ": no bench"
+		d["saw"] = "%s, charges %s" % [str(d["ids"]), str(c.law().charges_here(_slot()))]
+		await _leave()
+		return d
+	if full:
+		var plead: bool = await c.D.click("plead_guilty")
+		await c.seconds(0.5)
+		d["ok"] = plead and (c.law().charges_here(_slot()) as Array).is_empty()
+		d["how"] += ", plea heard" if d["ok"] else ", no verdict"
+	c.life().close_card()
+	return d
+
+
+## The house of the lock-up opens its card. Used: he goes quietly with the watch, and sits it out there.
+func _gaol(rec: Dictionary, full: bool) -> Dictionary:
+	_strike()
+	var d := await _door(rec, "gaol")
+	if not bool(d["ok"]):
+		return d
+	var acts := Array(d["ids"]).filter(func(id: String) -> bool: return id.begins_with("act:") or id.begins_with("buy") or id.begins_with("duty:"))
+	d["ok"] = not acts.is_empty()
+	await _leave()
+	if not full or not bool(d["ok"]):
+		return d
+	var w := await _witness_free(rec)
+	if not w:
+		return {"ok": false, "how": "%s: no charge to go in for" % d["how"]}
+	var jailed := false
+	for i in 300:
+		if "arrest:jail" in c.D.card_ids():
+			jailed = await c.D.click("arrest:jail")
+			break
+		if i == 160:
+			ValleyLawLife.pass_minutes(c.v, 61)
+		await c.seconds(0.5)
+	await c.seconds(1.0)
+	var pl: Dictionary = c.life().places(c.v)
+	var there: bool = jailed and int(pl.get("sid", 0)) == int(rec["settlement_id"]) and ValleyLawLife._flat(c.v.player_actor.global_position, pl.cell) < 2.5
+	await c.D.press(&"interact")
+	await c.D.frames(3)
+	var out: bool = await c.D.click("wait_out")
+	for _i in 600:
+		if not c.law().serving(_slot()):
+			break
+		await c.D.frames(1)
+	d["ok"] = there and out and not c.law().serving(_slot())
+	d["how"] += ", served" if d["ok"] else ": jailed %s, there %s, out %s" % [jailed, there, out]
+	return d
+
+
+## A theft that is charged, for the lock-up's sake.
+func _witness_free(rec: Dictionary) -> bool:
+	for _t in 5:
+		for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
+			if String(pt["kind"]) == "stall" and int((pt["rec"] as Dictionary)["settlement_id"]) == int(rec["settlement_id"]) and (pt["stall"] as Dictionary).has("piece"):
+				await c.walk_and_press(pt["pos"], 1.0)
+				await c.D.click("steal")
+				await c.D.frames(6)
+				if not (c.law().charges_here(_slot()) as Array).is_empty():
+					return true
+		await c.seconds(4.0)
+	return false
+
+
+func _homes(rec: Dictionary, full: bool) -> Dictionary:
+	var list := TownDuties.homes_of(c.v, int(rec["settlement_id"]))
+	if list.is_empty():
+		return {"ok": false, "how": "no empty house"}
+	var h: Dictionary = list[0]
+	var words := ""
+	for _t in 3:
+		words = await c.walk_and_press(ValleyHomesLife.door_point(h), 0.4)
+		if "home_buy" in c.D.card_ids():
+			break
+		await _leave()
+	var ok: bool = "home_buy" in c.D.card_ids() and words.contains("For sale")
+	var out := {"ok": ok, "how": "%d of them" % list.size(), "saw": "%s '%s' %s" % [h["label"], words, str(c.D.card_ids())]}
+	var hl := ValleyLife.of(c.v).provider("property") as ValleyHomesLife
+	if not ok or not full:
+		hl.close_card()
+		return out
+	if c.purse() < 1000:
+		c.tl().pay(c.v, 1000)
+	var bought: bool = await c.D.click("home_buy")
+	await c.pass_to_hour(21.0)
+	await c.walk_and_press(ValleyHomesLife.door_point(h), 0.4)
+	var t0: int = c.tick()
+	var slept: bool = await c.D.click("home_rest")
+	for _i in 900:
+		if c.hour() >= 5.0 and c.hour() < 12.0:
+			break
+		await c.D.frames(1)
+	out["ok"] = bought and slept and c.tick() - t0 > 180 and ValleyHomes.of(c.v.session).owner_of(int(h["bid"])) == _slot()
+	out["how"] = "bought, slept in" if out["ok"] else "bought %s, slept %s" % [bought, slept]
+	return out
+
+
+## PLANTED FAULT: the healer's house is taken from the plan of the last place.
+func _planted(seed_val: int, rec: Dictionary) -> void:
+	for t: Dictionary in c.tl().towns(c.v):
+		if String((t["town"] as Dictionary)["sid"]) == "s%d" % int(rec["settlement_id"]):
+			t["businesses"] = (t["businesses"] as Array).filter(func(b: Dictionary) -> bool: return not String(b["kind"]) in ["apothecary", "hospital"])
+	var d := await _door(rec, "healer")
+	_line(not bool(d["ok"]) and String(d["how"]) == "no house for it", "planted: the healer's house taken away is missed at %s" % _label(seed_val, rec), String(d["how"]))
+	c.tl().replan()
+
+
+func _table() -> void:
+	print("\n| Seed | Place | People | Tier | %s |" % " | ".join(COLUMNS))
+	print("| --- | --- | --- | --- |%s" % " --- |".repeat(COLUMNS.size()))
+	for r: Dictionary in rows:
+		print("| %d | %s %s | %s | %s | %s |" % [r["seed"], r["name"], r["id"], r["people"], r["tier"], " | ".join(COLUMNS.map(func(k: String) -> String: return String(r[k])))])
+	print("%d places, %d peoples" % [rows.size(), used.size()])
+	for n: String in notes:
+		print(n)

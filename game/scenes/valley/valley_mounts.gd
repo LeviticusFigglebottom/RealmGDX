@@ -739,12 +739,53 @@ func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
+## Whether she stands in Harrow's Stable and not in another town's (put_up).
+func _at_home_stable(hb: HorseBody) -> bool:
+	return stable.is_empty() or hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
+
+
+## Cloud X roles: puts her up in a town's stable, whose door is at `door` (TownDuties' stable row takes the price). Ridden or
+## near. She stands by its wall till she is led out; a load finds her there (apply_restored).
+func put_up(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionary:
+	var hb := body(slot, horse_id)
+	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
+		return {"ok": false, "error": "not_owned"}
+	if hb.mode == &"stabled" or hb.global_position.distance_to(door) > STABLE_NEAR_M:
+		return {"ok": false, "error": "too_far"}
+	if riding.has(slot):
+		var r := dismount(slot, true)
+		if not bool(r.get("ok", false)):
+			return r
+	hb.mode = &"stabled"
+	_beside(hb, door)
+	horse_stabled.emit(slot, horse_id)
+	return {"ok": true, "error": ""}
+
+
+## Leads her out of that stable to the door.
+func lead_out(slot: int, door: Vector3, horse_id: String = "bramble") -> void:
+	var hb := body(slot, horse_id)
+	hb.mode = &"idle"
+	hb.befriend(_actor(slot))
+	_beside(hb, door)
+
+
+## Stands her on clear ground by a door: the nearest of eight ways round it.
+func _beside(hb: HorseBody, door: Vector3) -> void:
+	for d: float in [3.0, 4.5, 6.0, 8.0]:
+		for k in 8:
+			var p := door + Vector3(d, 0.0, 0.0).rotated(Vector3.UP, TAU * k / 8.0)
+			hb.place(Vector3(p.x, terrain.ground_y(p.x, p.z), p.z), TAU * k / 8.0)
+			if _clear_for(hb):
+				return
+
+
 ## Leads her out of her stall to stand at the rail beside the player.
 func saddle_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var hb := body(slot, horse_id)
 	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
-	if hb.mode != &"stabled":
+	if hb.mode != &"stabled" or not _at_home_stable(hb):
 		return {"ok": false, "error": "not_stabled"}
 	# mount-b: tied at the rail's right-hand ring, on the road side, her nose over the rail (it stands lower than her
 	# head) and her body clear of the stable, the trough and the bale. (She used to be put 2.2 m to the side across
@@ -998,7 +1039,7 @@ func card_choices(slot: int) -> Array:
 			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": "Maud may have work that would pay for her" if awake else shut, "enabled": awake})
 	else:
 		var hb := body(slot, hid)
-		if hb != null and hb.mode == &"stabled":
+		if hb != null and hb.mode == &"stabled" and _at_home_stable(hb):
 			out.append({"id": "saddle", "text": "Saddle %s" % hname, "hint": "She is led out to the rail beside you" if awake else "You lead her out yourself; Maud sleeps on", "enabled": true})
 		else:
 			var near := hb != null and hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
@@ -1404,6 +1445,8 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		match String(h["state"]):
 			"stabled":
 				_stall(hb)
+				if not stable.is_empty() and ValleyMountSave.horse_pos(h).distance_to(stable_anchor()) > STABLE_NEAR_M:
+					hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))      # another town's stable has her
 			_:
 				hb.mode = &"idle"
 				var at := ValleyMountSave.horse_pos(h)

@@ -192,6 +192,10 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var lines: Array = resp.get("lines", [])
 	if opening:
 		lines.append_array(_news(npc, b))
+		var ll := ValleyLawLife.of(host) if host is LivingValley else null
+		var saw := ll.towns_of(host).what_saw(talking_key) if ll != null else ""      # cloud X roles: he says what he saw you do
+		if saw != "":
+			lines.append({"who": npc, "text": saw, "kind": "witness", "place": _cur, "feel": "stern"})
 	var start := RealmRng.draw_int_range(crowd().seed_val, AiData.key_id(talking_key), RealmRng.STREAM_CNT_TEXT, said.size(), 0, 0, pool.size() - 1)
 	for k in pool.size():
 		if want <= 0:
