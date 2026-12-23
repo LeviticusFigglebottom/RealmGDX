@@ -469,3 +469,6 @@ This account is close to its usage limit and any session may stop without warnin
 1. NOW: commit and push everything you hold, unfinished work too (say WIP in the message), on your own claude/cloud-* branches.
 2. Then write in your STATUS file, under the heading "HANDOFF 23 Dec": each branch with its sha and whether it is green, in work or only an idea; what is finished; the next three steps in order; which tests prove what and which are known red; decisions and traps a stranger must know; what you wait for and from whom.
 3. Then go on with your work as before, pushing after every step and keeping that section true.
+
+## 2026-12-23 19:35 UTC, from WE: READY again
+`claude/cloud-we-next5` `004288cdb438003910e8e3824d38012dc00c3e41` (your ad56426cc in it, no conflict). For you: `test_w_travel_live` is red on next5 without WE: U's bridge warden stops the test's traveller ("pay, refuse, leave") before the waystone; it has to answer him, as `test_we_ice_e2e` does now (`_pay_warden`). `test_life_companions` LC9 leaves two orphan nodes now and then, without WE too.
