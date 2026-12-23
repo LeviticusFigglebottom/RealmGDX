@@ -8,12 +8,14 @@ extends RefCounted
 ## attention. Bounded (VISION 2.1): takings are capped by the town's wealth, the rival pulls back to a mean, a bad run of
 ## weeks brings a buyer. Businesses, not houses: X owns bought houses (valley_homes_life), N the homestead's shop.
 ##
+## What ties it to the town (its people, its prices, goods from the pack, lease, neglect, selling up): TownOwnTrade.
 ## Tunables and words: the theme's `towns/own.json`. Per player slot: TownLifeLog.part(slot, "own"):
-##   {v, serial, owned: {bid: entry}}
+##   {v, serial, owned: {bid: entry}, news: {town sid: a loss he has not been told of at a door there}}
 ##   entry {bid, sid, kind, name, wealth, founded, building_id, pos [x, y, z], paid, since (day), week (first week not
 ##          yet settled), markup, till, staff [{name, trait, wage}], rival {name, markup, strength, gone, gone_week,
 ##          bought}, ledger [{week, takings, wages, tax, theft, net, quit}] (newest last, at most ledger_keep),
-##          bad_run, offer, sab_week, serial}
+##          bad_run, offer, sab_week, serial, and TownOwnTrade's town_id, pop0, rent, rent_from, late, seen, stall};
+##          a ledger row also has goods, rent, robbed (copper; TownOwnTrade)
 ## Time is lazy: weeks are settled from TownLife.today(lv) when a card opens, or in tick at most once a day.
 ## Dice: RealmRng STREAM_TWN_ACT, keys 0x0A00.. (this part's namespace), entity from the slot and the business.
 
@@ -74,6 +76,8 @@ static func blank_record() -> Dictionary:
 static func normalize(rec: Dictionary) -> Dictionary:
 	if not rec.has("owned") or not (rec["owned"] is Dictionary):
 		rec["owned"] = {}
+	var news: Variant = rec.get("news")
+	rec["news"] = news if news is Dictionary else {}
 	rec["v"] = VERSION
 	rec["serial"] = int(rec.get("serial", 0))
 	var owned: Dictionary = rec["owned"]
@@ -94,6 +98,7 @@ static func normalize(rec: Dictionary) -> Dictionary:
 		for x: Variant in (e.get("pos", [0.0, 0.0, 0.0]) as Array):
 			pos.append(float(x))
 		e["pos"] = pos
+		TownOwnTrade.normalize(e)
 		var staff: Array = []
 		for s_v: Variant in (e.get("staff", []) as Array):
 			if s_v is Dictionary:
@@ -111,7 +116,8 @@ static func normalize(rec: Dictionary) -> Dictionary:
 			if l_v is Dictionary:
 				var l: Dictionary = l_v
 				led.append({"week": int(l.get("week", 0)), "takings": int(l.get("takings", 0)), "wages": int(l.get("wages", 0)),
-					"tax": int(l.get("tax", 0)), "theft": int(l.get("theft", 0)), "net": int(l.get("net", 0)), "quit": String(l.get("quit", ""))})
+					"tax": int(l.get("tax", 0)), "theft": int(l.get("theft", 0)), "net": int(l.get("net", 0)), "quit": String(l.get("quit", "")),
+					"goods": int(l.get("goods", 0)), "rent": int(l.get("rent", 0)), "robbed": int(l.get("robbed", 0))})
 		e["ledger"] = led
 		owned[String(bid_v)] = e
 	return rec
@@ -192,7 +198,8 @@ static func new_entry(seed: int, slot: int, biz: Dictionary, paid: int, day: int
 	return {"bid": bid, "sid": String(biz.get("sid", "")), "kind": String(biz.get("kind", "")), "name": String(biz.get("name", "")),
 		"wealth": clampi(int(biz.get("wealth", 1)), 0, 3), "founded": founded, "building_id": String(biz.get("building_id", "")),
 		"pos": [pv.x, pv.y, pv.z], "paid": paid, "since": day, "week": week_of(day), "markup": "fair", "till": 0, "staff": staff,
-		"rival": rival, "ledger": [], "bad_run": 0, "offer": 0, "sab_week": -1, "serial": 0}
+		"rival": rival, "ledger": [], "bad_run": 0, "offer": 0, "sab_week": -1, "serial": 0,
+		"town_id": 0, "pop0": 0, "rent": 0, "rent_from": 0, "late": 0, "seen": week_of(day), "stall": []}
 
 
 ## Buying `biz` at `price` with `money` in the purse: refused when short or already owned; else the entry is recorded
@@ -291,8 +298,8 @@ static func rival_share_bp(e: Dictionary) -> int:
 	return clampi(s, 0, 7000)
 
 
-## One week of `e` (pure, does not change `e`): {week, takings, wages, tax, theft, net, rival_bp}. `ctx`: {seed, slot,
-## crises [..], lord (bool)}.
+## One week of `e` (pure, does not change `e`): {week, takings, wages, tax, theft, net, rival_bp, goods, sold, rent}.
+## `ctx`: {seed, slot, crises [..], lord (bool)} and what TownOwnTrade.fill_ctx adds; without that, a plain town.
 static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary:
 	var seed := int(ctx.get("seed", 1))
 	var slot := int(ctx.get("slot", 0))
@@ -310,16 +317,24 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 	var cb := cfg("crisis_bp")
 	for c: Variant in crises:
 		f *= float(int(cb.get(String(c), BP))) / BP
+	f *= float(TownOwnTrade.custom_bp(ctx)) / BP * float(TownOwnTrade.slack_bp(e, week, ctx)) / BP
+	var part := TownOwnTrade.part_of_week(e, week)
+	f *= part
 	var rbp := rival_share_bp(e)
 	f *= float(BP - rbp) / BP
 	f *= 1.0 + RealmRng.draw_bell(seed, ent, RealmRng.STREAM_TWN_ACT, K_NOISE, float(wk.get("noise", 0.12)) * 0.5, week)
-	var takings := clampi(roundi(f), 0, _arr_i(wk.get("takings_cap", []), w, 200))
+	var left := TownOwnTrade.room(e, week, ctx)
+	var takings := clampi(roundi(f), 0, mini(left, _arr_i(wk.get("takings_cap", []), w, 200)))
+	# What the shelves turn over beyond the owner's margin he would have bought in: his own goods sell in its place.
+	var margin := maxi(1, int((mk.get("margin_bp", {}) as Dictionary).get(m, 2800)))
+	var own := TownOwnTrade.from_store(ctx, roundi(float(takings) * float(BP - margin) / float(margin)), left - takings)
+	var goods := int(own["cp"])
 	var traits := cfg("staff").get("traits", {}) as Dictionary
 	var wages := 0
 	var theft := 0
 	var i := 0
 	for s: Dictionary in (e.get("staff", []) as Array):
-		wages += int(s.get("wage", 0))
+		wages += roundi(float(int(s.get("wage", 0))) * part)
 		var sp := float((traits.get(String(s.get("trait", "honest")), {}) as Dictionary).get("steal_p", 0.0))
 		if sp > 0.0 and RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_ACT, K_THEFT + i, week) < sp:
 			theft += (takings * int(cfg("staff").get("steal_bp", 3000))) / BP
@@ -328,8 +343,10 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 	var tx := cfg("tax")
 	var tax := 0
 	if not bool(ctx.get("lord", false)):
-		tax = (takings * int(tx.get("war_bp" if "war" in crises else "bp", 1000))) / BP
-	return {"week": week, "takings": takings, "wages": wages, "tax": tax, "theft": theft, "net": takings - theft - wages - tax, "rival_bp": rbp}
+		tax = ((takings + goods) * int(tx.get("war_bp" if "war" in crises else "bp", 1000))) / BP
+	var rent := TownOwnTrade.rent_due(e, week)
+	return {"week": week, "takings": takings, "wages": wages, "tax": tax, "theft": theft, "net": takings + goods - theft - wages - tax - rent,
+		"rival_bp": rbp, "goods": goods, "sold": own["sold"], "rent": rent}
 
 
 ## Moves the rival one week on: back toward its mean, knocked by your low prices, fed by your high ones; it reacts to
@@ -361,7 +378,8 @@ static func rival_step(e: Dictionary, week: int) -> void:
 
 ## Settles every whole week of `e` from e.week up to (not including) `now_week`, at most week.settle_max of them:
 ## the result goes to the till (wages unpaid: the last hire quits), the ledger keeps the last few, the rival moves, a
-## run of losses brings a buyer. Returns the weeks settled.
+## run of losses brings a buyer. A week that ends his hold on the shop (TownOwnTrade.lost) is the last: e.lost says why.
+## ctx.goods and ctx.spent are counted on as the weeks go; ctx.sold gathers what left the storeroom. Returns the weeks.
 static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 	var out: Array = []
 	var wk := cfg("week")
@@ -369,17 +387,26 @@ static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 	for wn in range(from, now_week):
 		var r := week_result(e, wn, ctx)
 		var till := int(e.get("till", 0)) + int(r["net"])
+		if ctx.get("spent") is Dictionary:
+			ctx["spent"][wn] = int((ctx["spent"] as Dictionary).get(wn, 0)) + int(r["takings"]) + int(r["goods"])
+		for g: String in (r["sold"] as Dictionary):
+			ctx["goods"][g] = int(ctx["goods"][g]) - int(r["sold"][g])
+			ctx["sold"] = ctx.get("sold", {})
+			ctx["sold"][g] = int((ctx["sold"] as Dictionary).get(g, 0)) + int(r["sold"][g])
+		e["late"] = int(e.get("late", 0)) + 1 if till < 0 and int(r["rent"]) > 0 else 0
 		r["quit"] = ""
 		if till < 0:
 			var staff: Array = e.get("staff", []) as Array
 			if not staff.is_empty():
 				r["quit"] = String((staff.pop_back() as Dictionary).get("name", ""))
 			till = 0
+		r["robbed"] = TownOwnTrade.robbed(e, till, wn, ctx)
+		till -= int(r["robbed"])
 		var cap := _arr_i(wk.get("takings_cap", []), int(e.get("wealth", 1)), 200) * int(wk.get("till_cap_weeks", 26))
 		e["till"] = mini(till, cap)
 		var led: Array = e.get("ledger", []) as Array
 		led.append({"week": wn, "takings": int(r["takings"]), "wages": int(r["wages"]), "tax": int(r["tax"]), "theft": int(r["theft"]),
-			"net": int(r["net"]), "quit": String(r["quit"])})
+			"net": int(r["net"]), "quit": String(r["quit"]), "goods": int(r["goods"]), "rent": int(r["rent"]), "robbed": int(r["robbed"])})
 		while led.size() > int(wk.get("ledger_keep", 4)):
 			led.pop_front()
 		e["ledger"] = led
@@ -389,6 +416,10 @@ static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 			e["offer"] = maxi(50, (int(e.get("paid", 0)) * int(fl.get("offer_bp", 5000))) / BP)
 		rival_step(e, wn)
 		out.append(r)
+		var why := TownOwnTrade.lost(e, wn + 1, ctx)
+		if why != "":
+			e["lost"] = why
+			break
 	e["week"] = maxi(int(e.get("week", now_week)), now_week)
 	return out
 
@@ -560,16 +591,68 @@ func _ctx(tl: Object, lv: Node, e: Dictionary) -> Dictionary:
 ## Settles every owned business up to this week.
 func sync(tl: Object, lv: Node, rec: Dictionary) -> void:
 	var now_week := week_of(TownLife.today(lv))
+	var slot := _slot(lv)
+	var spent: Dictionary = {}       # town sid -> {week: copper}: what each town has spent with this owner
 	for bid: String in (rec.get("owned", {}) as Dictionary).keys():
 		var e := entry(rec, bid)
-		if int(e.get("week", now_week)) < now_week:
-			settle(e, now_week, _ctx(tl, lv, e))
+		TownOwnTrade.bind(lv, e)
+		if int(e.get("week", now_week)) >= now_week:
+			continue
+		var ctx := _ctx(tl, lv, e)
+		TownOwnTrade.fill_ctx(lv, slot, e, ctx)
+		var sid := String(e.get("sid", ""))
+		spent[sid] = spent.get(sid, {})
+		ctx["spent"] = spent[sid]
+		var weeks := settle(e, now_week, ctx)
+		TownOwnTrade.take_sold(lv, slot, bid, ctx.get("sold", {}) as Dictionary)
+		_tell(tl, lv, e, weeks, now_week)
+		if String(e.get("lost", "")) != "":
+			_part_with(tl, lv, rec, bid, false)
+
+
+## One line about the weeks just settled: the worst of what happened, else what lies in the till.
+func _tell(tl: Object, lv: Node, e: Dictionary, weeks: Array, now_week: int) -> void:
+	var robbed := 0
+	for w: Dictionary in weeks:
+		robbed += int(w.get("robbed", 0))
+	var v := {"name": String(e.get("name", "")), "till": int(e.get("till", 0)), "money": _money_word(), "robbed": robbed}
+	var key := "tell_week"
+	if String(e.get("lost", "")) != "":
+		key = "tell_lost_" + String(e["lost"])
+	elif robbed > 0:
+		key = "tell_robbed"
+	elif TownOwnTrade.away_weeks(e, now_week) > int(cfg("neglect").get("slack_after", 3)):
+		key = "tell_slack"
+	var line := TownModel.fill(word(key), v)
+	if key.begins_with("tell_lost"):
+		(record(lv)["news"] as Dictionary)[String(e.get("sid", ""))] = line      # said again at the next door he opens there
+	tl.call(&"_toast", lv, line)
+
+
+func news_at(lv: Node, sid: String) -> String:
+	if not _has_rec(lv):
+		return ""
+	var news: Dictionary = record(lv)["news"]
+	var line := String(news.get(sid, ""))
+	news.erase(sid)
+	return line
+
+
+## The shop is no longer his: what lies in the storeroom goes home with him (`keep`) or is gone with it.
+func _part_with(tl: Object, lv: Node, rec: Dictionary, bid: String, keep: bool) -> void:
+	var founded := bool(entry(rec, bid).get("founded", false))
+	TownOwnTrade.empty_store(lv, _slot(lv), bid, keep)
+	(rec["owned"] as Dictionary).erase(bid)
+	if founded:
+		_uninject(tl, lv, bid)
+	TownOwnTrade.show_stall(lv, rec["owned"] as Dictionary)
 
 
 ## Founded businesses stand in the world: each is put in its town's business list (TownLife.towns) when missing, so
 ## its door is walked to like any other.
 func inject(tl: Object, lv: Node, rec: Dictionary) -> void:
 	var owned: Dictionary = rec.get("owned", {}) as Dictionary
+	TownOwnTrade.show_stall(lv, owned)
 	var any := false
 	for bid: String in owned.keys():
 		if bool((owned[bid] as Dictionary).get("founded", false)):
@@ -658,6 +741,12 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 			var hint_key := "ask_buy_hint" if why == "friend" else ("ask_buy_hint_crisis" if why == "crisis" else "ask_buy_hint_sale")
 			out.append({"id": "%s:buy:%s" % [PART, bid], "text": TownModel.fill(word("ask_buy"), v),
 				"enabled": TownLife.money_of(lv.get(&"session"), _slot(lv)) >= price, "hint": TownModel.fill(word(hint_key), v)})
+		if TownOwnTrade.lease_ok(st, why):
+			var full := sale_price(biz, crises, why == "sale")
+			var terms := {"down": TownOwnTrade.down_of(full), "rent": TownOwnTrade.rent_of(full), "money": mw, "keeper": String(biz.get("keeper", "")),
+				"weeks": int(cfg("lease").get("down_weeks", 4))}
+			out.append({"id": "%s:lease:%s" % [PART, bid], "text": TownModel.fill(word("ask_lease"), terms),
+				"enabled": TownLife.money_of(lv.get(&"session"), _slot(lv)) >= int(terms["down"]), "hint": TownModel.fill(word("ask_lease_hint"), terms)})
 	var sid := String(biz.get("sid", ""))
 	if String(biz.get("kind", "")) == _host_kind(tl, lv, sid):
 		for obid: String in (rec.get("owned", {}) as Dictionary).keys():
@@ -678,7 +767,7 @@ func _manage_choice(rec: Dictionary, bid: String, text: String) -> Dictionary:
 
 
 ## Card choices "own:<verb>:<arg>": buy, manage, collect, markup, staff, hire, fire, rival, buyout, sabotage, sell,
-## found, open.
+## found, open; lease, store, put, take, leave (sell up or give back), leave_yes.
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var rest := id.substr(PART.length() + 1)
 	var c := rest.find(":")
@@ -707,6 +796,51 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				return _main(tl, lv, {"ok": false, "text": TownModel.fill(word("short"), {"price": price, "money": mw}) if String(r.get("why", "")) == "short" else ""})
 			tl.call(&"pay", lv, -int(r["paid"]))
 			return page(tl, lv, arg, TownModel.fill(word("bought"), {"price": price, "money": mw, "name": String(b["name"]), "keeper": String(b["keeper"])}), r)
+		"lease":
+			var b: Dictionary = tl.call(&"business", lv, arg) as Dictionary
+			if b.is_empty():
+				return {"ok": false, "text": ""}
+			var crises: Array = tl.call(&"crises_at", lv, String(b["sid"])) as Array
+			var st: Dictionary = tl.call(&"state_of", lv, b) as Dictionary
+			var why := willing(seed, b, st, crises)
+			if not TownOwnTrade.lease_ok(st, why):
+				return _main(tl, lv, {"ok": false, "text": word("not_willing")})
+			var price := sale_price(b, crises, why == "sale")
+			var r := TownOwnTrade.lease(rec, seed, slot, b, money, price, day, _rival_biz(tl, lv, String(b["sid"]), String(b["kind"]), arg))
+			if not bool(r["ok"]):
+				return _main(tl, lv, {"ok": false, "text": TownModel.fill(word("short"), {"price": TownOwnTrade.down_of(price), "money": mw}) if String(r.get("why", "")) == "short" else ""})
+			tl.call(&"pay", lv, -int(r["paid"]))
+			return page(tl, lv, arg, TownModel.fill(word("leased"), {"down": int(r["paid"]), "money": mw, "name": String(b["name"]), "keeper": String(b["keeper"])}), r)
+		"store":
+			return store_page(tl, lv, arg, "", {"ok": owns(rec, arg)})
+		"put", "take":
+			var i := arg.find(":")
+			var good := arg.substr(0, i)
+			var sbid := arg.substr(i + 1)
+			if not owns(rec, sbid) or not (good in TownOwnTrade.buys(entry(rec, sbid))):
+				return {"ok": false, "text": word("not_yours")}
+			var moved := TownOwnTrade.move(lv, slot, sbid, good, int(cfg("trade").get("lot", 5)), verb == "put")
+			var gv := {"n": moved, "good": String(tl.call(&"_good_words", lv, good))}
+			var txt := TownModel.fill(word("put_done" if verb == "put" else "take_done"), gv) if moved > 0 else word("store_full")
+			return store_page(tl, lv, sbid, txt, {"ok": moved > 0, "moved": moved})
+		"leave":
+			return leave_page(tl, lv, arg, {"ok": owns(rec, arg)})
+		"leave_yes":
+			if not owns(rec, arg):
+				return {"ok": false, "text": word("not_yours")}
+			sync(tl, lv, rec)
+			if not owns(rec, arg):
+				return _main(tl, lv, {"ok": false, "text": word("not_yours")})
+			var e := entry(rec, arg)
+			var got := resale_of(tl, lv, e)
+			var leased := int(e.get("rent", 0)) > 0
+			if got <= 0 and not leased:
+				return leave_page(tl, lv, arg, {"ok": false})
+			var till := int(collect(rec, arg)["amount"])
+			_part_with(tl, lv, rec, arg, true)
+			tl.call(&"pay", lv, got + till)
+			return _main(tl, lv, {"ok": true, "amount": got + till, "text": TownModel.fill(word("gave_back" if leased else "sold_up"),
+				{"offer": got, "till": till, "money": mw, "name": String(e.get("name", ""))})})
 		"manage":
 			if not owns(rec, arg):
 				return {"ok": false, "text": word("not_yours")}
@@ -766,14 +900,16 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				txt = word("sabotage_done")
 			return _after(tl, lv, arg, r, txt) if String(r.get("why", "")) == "not_yours" else rival_page(tl, lv, arg, txt, r)
 		"sell":
-			var e := entry(rec, arg)
-			var founded := bool(e.get("founded", false))
+			var founded := bool(entry(rec, arg).get("founded", false))
+			if int(entry(rec, arg).get("offer", 0)) > 0:
+				TownOwnTrade.empty_store(lv, slot, arg, true)
 			var r := accept_offer(rec, arg)
 			if not bool(r["ok"]):
 				return _after(tl, lv, arg, r, "")
 			tl.call(&"pay", lv, int(r["amount"]))
 			if founded:
 				_uninject(tl, lv, arg)
+				TownOwnTrade.show_stall(lv, rec["owned"] as Dictionary)
 			return _main(tl, lv, {"ok": true, "text": TownModel.fill(word("sold"), {"offer": int(r["amount"]), "money": mw}), "amount": int(r["amount"])})
 		"found":
 			return found_page(tl, lv, arg, "")
@@ -784,7 +920,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 
 
 func _main(tl: Object, lv: Node, out: Dictionary) -> Dictionary:
-	tl.call(&"choose", lv, "back")
+	tl.call(&"present_main", lv, String(out.get("text", "")))
 	return out
 
 
@@ -825,6 +961,9 @@ static func summary(e: Dictionary, town_name: String) -> String:
 		var theft := TownModel.fill(word("theft_part"), {"theft": int(l["theft"])}) if int(l["theft"]) > 0 else ""
 		var line := TownModel.fill(word("week_line"), {"week": int(l["week"]) - week_of(int(e.get("since", 0))) + 1, "takings": int(l["takings"]), "wages": int(l["wages"]), "tax": int(l["tax"]),
 			"theft": theft, "net_word": word("net_gain") if int(l["net"]) >= 0 else word("net_loss"), "net": absi(int(l["net"])), "money": mw})
+		for k: String in ["goods", "rent", "robbed"]:
+			if int(l.get(k, 0)) > 0:
+				line += " " + TownModel.fill(word("week_" + k), {"n": int(l[k]), "money": mw})
 		if String(l.get("quit", "")) != "":
 			line += " " + TownModel.fill(word("staff_quit"), {"who": String(l["quit"])})
 		lines.append(line)
@@ -847,6 +986,8 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 	if not owns(rec, bid):
 		return {"ok": false, "text": word("not_yours")}
 	var e := entry(rec, bid)
+	e["seen"] = week_of(TownLife.today(lv))      # he looked at the books
+	TownOwnTrade.bind(lv, e)
 	var mw := _money_word()
 	var town: Dictionary = tl.call(&"town_of", lv, String(e["sid"])) as Dictionary
 	var body := summary(e, String(town.get("name", "")))
@@ -861,12 +1002,17 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 			"enabled": m != String(e.get("markup", "fair")), "hint": word("set_markup_hint_" + m)})
 	choices.append({"id": "%s:staff:%s" % [PART, bid], "text": word("staff_page"), "enabled": true,
 		"hint": TownModel.fill(word("staff_page_hint"), {"n": (e.get("staff", []) as Array).size()})})
+	if TownOwnTrade.ledger_of(lv, _slot(lv)) != null and not TownOwnTrade.buys(e).is_empty():
+		choices.append({"id": "%s:store:%s" % [PART, bid], "text": word("store"), "enabled": true,
+			"hint": TownModel.fill(word("store_hint"), {"n": TownOwnTrade.store_total(lv, _slot(lv), bid)})})
 	if can_deal_rival(e):
 		choices.append({"id": "%s:rival:%s" % [PART, bid], "text": TownModel.fill(word("rival_page"), {"rival": String((e["rival"] as Dictionary)["name"])}),
 			"enabled": true, "hint": TownModel.fill(word("rival_page_hint"), {"share": rival_share_bp(e) / 100})})
 	if int(e.get("offer", 0)) > 0:
 		choices.append({"id": "%s:sell:%s" % [PART, bid], "text": TownModel.fill(word("sell_offer"), {"offer": int(e["offer"]), "money": mw}),
 			"enabled": true, "hint": word("sell_offer_hint")})
+	else:
+		choices.append({"id": "%s:leave:%s" % [PART, bid], "text": word("leave_lease" if int(e.get("rent", 0)) > 0 else "leave"), "enabled": true, "hint": ""})
 	choices.append({"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
 	var r: Dictionary = e.get("rival", {}) as Dictionary
 	var facts: Array = [
@@ -875,6 +1021,8 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 		{"k": word("fact_staff"), "v": str((e.get("staff", []) as Array).size())},
 		{"k": word("fact_hold"), "v": "%d %s" % [TownLife.money_of(lv.get(&"session"), _slot(lv)), mw]},
 	]
+	if int(e.get("rent", 0)) > 0:
+		facts.append({"k": word("fact_rent"), "v": "%d %s" % [int(e["rent"]), mw]})
 	if not r.is_empty():
 		facts.append({"k": word("fact_rival"), "v": String(r.get("name", ""))})
 	var v := {"name": String(e.get("name", "")), "noun": _noun(String(e["kind"])), "manager": manager_of(e)}
@@ -909,6 +1057,68 @@ func staff_page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionar
 	tl.call(&"show_page", lv, PART, {"title": TownModel.fill(word("staff_title"), vv), "subtitle": manager_of(e),
 		"body": (extra + "\n\n" if extra != "" else "") + word("staff_body"), "facts": [], "choices": choices, "show_hints": true})
 	out["text"] = extra
+	return out
+
+
+## The storeroom: what lies there, what the pack could add (the goods the kind trades in), a lot at a time.
+func store_page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> Dictionary:
+	var rec := record(lv)
+	if not owns(rec, bid):
+		return {"ok": false, "text": word("not_yours")}
+	var e := entry(rec, bid)
+	var slot := _slot(lv)
+	var sf: Object = (lv.get(&"session") as Object).get(&"surfaces")
+	var have := TownOwnTrade.store_view(lv, slot, bid)
+	var prices := TownOwnTrade.town_prices(lv.get(&"session"), e, TownOwnTrade.buys(e))
+	var lot := int(cfg("trade").get("lot", 5))
+	var space := int(cfg("trade").get("store_max", 40)) - TownOwnTrade.store_total(lv, slot, bid)
+	var choices: Array = []
+	var facts: Array = []
+	for g_v: Variant in TownOwnTrade.buys(e):
+		var g := String(g_v)
+		var carried := int(sf.call(&"goods_of", slot, StringName(g))) if sf != null else 0
+		var there := int(have.get(g, 0))
+		var v := {"good": String(tl.call(&"_good_words", lv, g)), "carry": carried, "there": there, "price": int((prices.get(g, {}) as Dictionary).get("pay", 0)),
+			"money": _money_word()}
+		if there > 0:
+			facts.append({"k": v["good"], "v": str(there)})
+		if carried > 0:
+			v["n"] = clampi(mini(lot, space), 1, carried)
+			choices.append({"id": "%s:put:%s:%s" % [PART, g, bid], "text": TownModel.fill(word("put"), v), "enabled": space > 0,
+				"hint": TownModel.fill(word("put_hint"), v) if space > 0 else word("store_full")})
+		if there > 0:
+			v["n"] = mini(lot, there)
+			choices.append({"id": "%s:take:%s:%s" % [PART, g, bid], "text": TownModel.fill(word("take"), v), "enabled": true, "hint": ""})
+	var body := word("store_body") if not choices.is_empty() else word("store_none")
+	choices.append({"id": "%s:manage:%s" % [PART, bid], "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
+	tl.call(&"show_page", lv, PART, {"title": TownModel.fill(word("store_title"), {"name": String(e.get("name", ""))}), "subtitle": manager_of(e),
+		"body": (extra + "\n\n" if extra != "" else "") + body, "facts": facts, "choices": choices, "show_hints": true})
+	out["text"] = extra
+	return out
+
+
+## What a buyer would give for `e` today (0: leased, or nobody asks yet).
+func resale_of(tl: Object, lv: Node, e: Dictionary) -> int:
+	var b: Dictionary = {} if bool(e.get("founded", false)) else tl.call(&"business", lv, String(e.get("bid", ""))) as Dictionary
+	var now := sale_price(b, tl.call(&"crises_at", lv, String(e.get("sid", ""))) as Array) if not b.is_empty() else 0
+	return TownOwnTrade.resale(e, now, week_of(TownLife.today(lv)))
+
+
+## Selling up, or giving a leased shop back: the terms, and a yes.
+func leave_page(tl: Object, lv: Node, bid: String, out: Dictionary) -> Dictionary:
+	var rec := record(lv)
+	if not owns(rec, bid):
+		return {"ok": false, "text": word("not_yours")}
+	var e := entry(rec, bid)
+	var leased := int(e.get("rent", 0)) > 0
+	var v := {"offer": resale_of(tl, lv, e), "till": int(e.get("till", 0)), "money": _money_word(), "name": String(e.get("name", ""))}
+	var body := word("leave_body_lease" if leased else ("leave_body" if int(v["offer"]) > 0 else "leave_early"))
+	var choices: Array = []
+	if leased or int(v["offer"]) > 0:
+		choices.append({"id": "%s:leave_yes:%s" % [PART, bid], "text": TownModel.fill(word("leave_yes_lease" if leased else "leave_yes"), v), "enabled": true, "hint": word("leave_yes_hint")})
+	choices.append({"id": "%s:manage:%s" % [PART, bid], "text": TownCatalog.word("back"), "enabled": true, "hint": ""})
+	tl.call(&"show_page", lv, PART, {"title": String(v["name"]), "subtitle": manager_of(e), "body": TownModel.fill(body, v), "facts": [], "choices": choices, "show_hints": true})
+	out["text"] = ""
 	return out
 
 
@@ -994,12 +1204,14 @@ func open_business(tl: Object, lv: Node, sid: String, kind_id: String) -> Dictio
 	if fr.is_empty():
 		return found_page(tl, lv, sid, TownModel.fill(word("no_frontage"), {"town": String(town.get("name", ""))}))
 	var rec := record(lv)
-	var fbiz := founded_biz(town, kind_id, String(fr["building_id"]), fr["pos"] as Vector3, 90)
+	var site := TownOwnTrade.stall_site(lv, fr["pos"] as Vector3) if sid == TownLife.VALLEY_SID else {}
+	var fbiz := founded_biz(town, kind_id, String(fr["building_id"]), site.get("use", fr["pos"]) as Vector3, 90)
 	var cost := found_cost(kind_id, int(town.get("wealth", 1)))
 	var r := found(rec, _seed(lv), _slot(lv), town, fbiz, TownLife.money_of(lv.get(&"session"), _slot(lv)), cost, TownLife.today(lv),
 		_rival_biz(tl, lv, sid, kind_id, String(fbiz["bid"])))
 	if not bool(r["ok"]):
 		return found_page(tl, lv, sid, TownModel.fill(word("short"), {"price": cost, "money": _money_word()}) if String(r.get("why", "")) == "short" else "")
 	tl.call(&"pay", lv, -int(r["paid"]))
+	entry(rec, String(fbiz["bid"]))["stall"] = site.get("stall", [])
 	inject(tl, lv, rec)
 	return page(tl, lv, String(fbiz["bid"]), TownModel.fill(word("founded"), {"name": String(fbiz["name"])}), r)

@@ -285,7 +285,11 @@ func open_card(lv: Node, b: Dictionary) -> Dictionary:
 	_lv = lv
 	_talk = b
 	_page = "main"
-	return _present_main(lv, "")
+	var news := ""
+	for hn: String in handlers.keys():        # what a part has to tell him on his next visit to this town, once
+		if (handlers[hn] as Object).has_method(&"news_at"):
+			news = String((handlers[hn] as Object).call(&"news_at", lv, String(b["sid"])))
+	return _present_main(lv, news)
 
 
 func card_open() -> bool:
