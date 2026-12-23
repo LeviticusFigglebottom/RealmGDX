@@ -1,6 +1,6 @@
-# Result 1223_053618_one-trial (part, 5 to come, by GT6)
+# Result 1223_053618_one-trial (part, 4 to come, by GT6)
 - branch: claude/pc-one-trial @ 6578bc11; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **27 pass, 6 red, 5 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit
+- **27 pass, 7 red, 4 to come**; SCRIPT ERROR lines: 0; leaks at exit: test_leaving_asks, test_barrow_end, test_two_journeys, test_barrow_no_standstill --fixed-fps 60, test_ws8b_valley_barrow, test_barrow_mouth, test_ws5c_one_purse, test_w_ledger_law, test_flagon_door, test_key_as_told, test_valley_site_dungeon_mount, test_vault_journey, test_z_first_hour, test_press_every_button, test_flagon_night_counts, test_z_belorgard_fit
 
 Names that are not on the branch, and what was run for them: test_released_formats = test_save_released_formats; test_flagon_night = test_flagon_night_counts; test_realm_travel = test_wave9_realm_travel; **test_wide_bodies is not on this branch (claude/prod-wide-bodies is not merged)**: on that branch it is green (1223_045124). op_lint runs alone and inside data_tools.
 test_life_journey does not exist either (life_journey.gd is a helper): test_town_life_journey and test_road_life_journey run in its place.
@@ -58,6 +58,7 @@ They are old on ad69750d (4 red there: these two, the frieze and the ledger's pe
 | test_save_released_formats | pass | 36 | 0 |
 | test_flagon_night_counts | **FAIL** rc=1 | 149 | 0 |
 | test_z_belorgard_fit | pass | 490 | 0 |
+| test_db_boss_duels | **FAIL** rc=1 | 468 | 0 |
 
 **test_ws8b_valley_barrow** (rc=1, 88 s)
 ```
@@ -115,5 +116,10 @@ FAILED: mod_lint tests
   [FAIL] FN2 :: the same after F9 and after Continue -- [[false, "welcome", ["arrival"], [], "A Cup at the Sunken Flagon"], [false, "welcome", ["arrival"], [], "A Cup at the Sunken Flagon"]]
   [FAIL] FN4 :: a bed elsewhere is a night, not her welcome -- [[], ["arrival", "welcome"], "Hold on — I know your face well enough. You still owe me twelve crowns from last we met, and I mean to collect."]
 FLAGON NIGHT COUNTS: FAIL (5 checks, 4 failed)
+```
+
+**test_db_boss_duels** (rc=1, 468 s)
+```
+  [FAIL] DD1 whoever reads it beats every boss (25), by parry, by dodge and by guard -- ["barrow_king/dodge:fell boss 32%", "barrow_king/guard:fell boss 21%", "house_founder/guard:fell boss 4%", "grey_lady/dodge:fell boss 6%", "grey_lady/guard:fell boss 11%"]
 ```
 

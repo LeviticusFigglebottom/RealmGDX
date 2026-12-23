@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:32 UTC (running: 053618_one-trial test_db_boss_duels, 062433_dungeons test_site_moments, 053618_one-trial_s4b test_flagon_night_counts, 053618_one-trial test_flagon_night_counts (changed copy: presses ValleyRest card); 251 suites waiting)
+Heartbeat: 2026-12-23 06:33 UTC (running: 062433_dungeons test_site_moments, 053618_one-trial_s4b test_flagon_night_counts, 053618_one-trial test_flagon_night_counts (changed copy: presses ValleyRest card), 062433_dungeons test_site_moments -- --plant=forget; 250 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -10,7 +10,7 @@ Heartbeat: 2026-12-23 06:32 UTC (running: 053618_one-trial test_db_boss_duels, 0
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 33/38 done, 6 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 34/38 done, 7 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/13 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 3/3 done, 2 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
