@@ -8,6 +8,7 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   OR04 SAVE      an open promise comes back through F5 and F9
 ##   OR05 THANKS    days later the neighbour, met in the street, tells him what came of it; once
 ##   OR06 BROKEN    a promise not kept is told and costs him in that neighbour's opinion
+##   OR08 NO        a wish may be turned down: gone at once, no ill will
 ##   OR07 MEAL      eating of his own goods takes them out of the pack
 ##   WK06 ERRORS    0 script errors
 ## Planted (N_ORDERS_PLANT=glut): the sum is the glutted one: OR03 must go red.
@@ -140,6 +141,18 @@ func _run() -> void:
 			await sleep()
 		op2 = _opinion(who2)
 	_ok("OR06", "a broken promise is told and remembered", broke and op2 < op1 and String(o2["id"]) != String(o["id"]), "%s: opinion %d -> %d" % [str(o2), op1, op2])
+	# A wish turned down: gone at once, and nobody the worse for it.
+	var third := await _until_asked(6)
+	if hour() < 7.0 or hour() >= 19.0:
+		await sleep()
+	var o3: Dictionary = (_rec().get("order", {}) as Dictionary).duplicate()
+	var who3 := String(ValleyOrders.kind(String(o3.get("id", ""))).get("who", ""))
+	var op3 := _opinion(who3) if third else 0
+	await open("buyer")
+	var no := await pick("order:pass")
+	await leave()
+	_ok("OR08", "a wish may be turned down with no ill will", third and bool(no.get("ok", false)) and (_rec().get("order", {}) as Dictionary).is_empty() and _opinion(who3) == op3, "%s | %s" % [str(o3), String(no.get("line", ""))])
+
 	# A meal from his own goods uses them up (it did not: one measure of grain fed a man for ever).
 	land._give(sl, &"grain", 2 - land._goods(sl, &"grain"))
 	var had := land._goods(sl, &"grain")

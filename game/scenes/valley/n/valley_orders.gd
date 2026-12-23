@@ -76,6 +76,13 @@ static func _noted(rec: Dictionary, id: String) -> String:
 	return ",".join(l.slice(-maxi(1, int(cfg().get("recent", 5)))))
 
 
+## A wish turned down before it was promised: no ill will, and the next one comes after the gap.
+static func pass_by(rec: Dictionary, d: int) -> void:
+	rec["order_last"] = _noted(rec, String((rec["order"] as Dictionary)["id"]))
+	rec["order_next"] = d + int(cfg().get("gap_days", 2))
+	rec["order"] = {}
+
+
 ## The order is brought: the record after it, with the thanks still to come.
 static func fulfil(rec: Dictionary, d: int) -> void:
 	var o: Dictionary = rec["order"]

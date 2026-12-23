@@ -34,7 +34,10 @@ func sell_all() -> int:
 	var held := {}
 	if await open("buyer"):
 		if offered("order:take"):
-			await pick("order:take")
+			var wish: Dictionary = land.slot_state(sl).get("order", {})
+			var can: bool = String(wish["good"]) in ["meat_fish", "stone", "grain", "luxury"]
+			print("      day %d: asked for %d %s (%s)" % [day_no, int(wish["qty"]), String(wish["good"]), "promised" if can else "turned down"])
+			await pick("order:take" if can else "order:pass")
 		if offered("order:give"):
 			var c1 := purse()
 			if bool((await pick("order:give")).get("ok", false)):
@@ -55,6 +58,18 @@ func sell_all() -> int:
 
 
 var orders_kept := 0
+
+
+## The strip bears what is wanted: grain while a neighbour waits for grain, else what the season offers first.
+func day_farm(d: int) -> void:
+	var o: Dictionary = land.slot_state(v.local_slot).get("order", {})
+	if String(o.get("good", "")) == "grain" and await open("field"):
+		if offered("till"):
+			await work("field", "till", 25.0)
+		if offered("sow:turnip"):
+			await work("field", "sow:turnip", 1.0)
+		await leave()
+	await super.day_farm(d)
 
 
 func _step(what: String, cp: int) -> void:
@@ -195,6 +210,8 @@ func _run() -> void:
 			dry = 0 if int(r.get("caught", 0)) > 0 else dry + 1
 		await leave()
 		var what: String = ["quarry", "hunt", "farm"][d % 3]
+		var wants := String((land.slot_state(v.local_slot).get("order", {}) as Dictionary).get("good", ""))
+		what = {"stone": "quarry", "grain": "farm", "luxury": "farm"}.get(wants, what)
 		await call(&"day_" + what, d)
 		_keep_grain = false
 		var h1 := hour()

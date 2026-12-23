@@ -579,7 +579,7 @@ func order_rows(slot: int) -> Dictionary:
 	var have := _goods(slot, StringName(String(o["good"])))
 	var more := {"have": have}
 	if int(o["taken"]) == 0:
-		return {"body": order_word("ask", o), "choices": [{"id": "order:take", "text": order_word("take", o), "enabled": true, "hint": order_word("take_hint", o)}],
+		return {"body": order_word("ask", o), "choices": [{"id": "order:take", "text": order_word("take", o), "enabled": true, "hint": order_word("take_hint", o)}, {"id": "order:pass", "text": order_word("pass", o), "enabled": true, "hint": order_word("pass_hint", o)}],
 			"fact": order_word("fact_v", o)}
 	return {"body": order_word("taken", o, more), "fact": order_word("fact_v", o), "choices": [{"id": "order:give", "text": order_word("give", o),
 		"enabled": have >= int(o["qty"]), "hint": "" if have >= int(o["qty"]) else order_word("give_short", o, more)}]}
@@ -595,6 +595,11 @@ func _order(slot: int, what: String) -> Dictionary:
 			return {"ok": false, "line": ""}
 		o["taken"] = 1
 		return {"ok": true, "line": order_word("took", o)}
+	if what == "pass":
+		if int(o["taken"]) == 1:
+			return {"ok": false, "line": ""}
+		ValleyOrders.pass_by(rec, _day())
+		return {"ok": true, "line": order_word("passed", o)}
 	var good := StringName(String(o["good"]))
 	var have := _goods(slot, good)
 	if int(o["taken"]) != 1 or have < int(o["qty"]):
@@ -1517,8 +1522,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 			var ord := order_rows(slot)
 			if not ord.is_empty():
 				facts.append({"k": String((ValleyOrders.cfg().get("words", {}) as Dictionary).get("fact", "")), "v": String(ord["fact"])})
-				for oc: Dictionary in ord["choices"]:
-					choices.push_front(oc)
+				choices = (ord["choices"] as Array) + choices
 				body = String(ord["body"])
 			if not keeper_here(place_id):
 				body = keeper_gone_line(place_id)
