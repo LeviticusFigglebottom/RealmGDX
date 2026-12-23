@@ -120,6 +120,10 @@ A preset passes a band when at most one of its ten seeds misses it.
 | Classic map, `politics.model = living`, the economy as it was (with the markets band) | see `docs/WORLD_VITALITY.md` |
 | **Now, what New Journey makes (classic map, `politics.model = living`, `economy.model = living`)** | **6 of 6** |
 
+- **Prices at the ceiling, found and fixed (2026-12-23, run AA).** New Journey's worlds opened with about half of all prices
+  pinned at four times their worth, the same in every preset; a band now holds the ceiling as it holds the floor. By preset at
+  year 2 the share fell from 0.45-0.55 to 0.16-0.31, at year 100 to 0.03-0.05. 5 of 6 presets are within every band on seeds 1 to
+  10 (free_cities misses one probe band, 0.064 against 0.060), 6 of 6 on seeds 11 to 20.
 - **Convergence, found and fixed.** On the classic map one realm swallowed the world within 50–100 years in most
   seeds and stayed. Towns rising against an over-stretched or foreign crown (`OP_UPRISING`) and the rest of the
   v2 politics only ran on the v2 map. The new knob `politics.model` (auto | living) runs them on any map; New
