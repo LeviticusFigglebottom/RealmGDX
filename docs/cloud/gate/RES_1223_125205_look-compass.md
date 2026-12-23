@@ -1,4 +1,4 @@
-# Result 1223_125205_look-compass (part, 6 to come, 13:13 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 4 to come, 13:16 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -23,7 +23,9 @@
 | test_orientation_save_and_multislot | 0 | 65 | 0 | 1 |
 | test_overhaul_p6b_live_combat | 137 | 155 | 0 | 0 |
 | test_pad_first_hour | 0 | 315 | 0 | 1 |
+| test_player_screens | 0 | 51 | 0 | 0 |
 | test_qa_first_hour_and_save_fuzz_bot | 0 | 42 | 0 | 0 |
+| test_settlement_reasons | 0 | 167 | 0 | 1 |
 | test_ten_screens_host | 0 | 52 | 0 | 0 |
 | test_ui_safe_zone | 0 | 98 | 0 | 0 |
 | test_valley_polish | 1 | 490 | 0 | 10 |
@@ -197,12 +199,23 @@ CHECK ok   ON4 a step passed over is closed in the journal and pays its gift onc
 === test_pad_first_hour: 48 passed, 0 failed ===
 ```
 
+**test_player_screens** (rc=0, 51 s)
+```
+PLAYER SCREENS SUITE: PASS (34/34 passed, failed=0, 8713 ms)
+```
+
 **test_qa_first_hour_and_save_fuzz_bot** (rc=0, 42 s)
 ```
 ok   [FUZZ_1_MARKET] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
 ok   [FUZZ_2_QUEST] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
 ok   [FUZZ_3_DEED] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
 ok   [FUZZ_4_FINAL] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+```
+
+**test_settlement_reasons** (rc=0, 167 s)
+```
+SETTLEMENT REASONS: PASS (53 passed, 0 failed)
+SUMMARY 53/53
 ```
 
 **test_ten_screens_host** (rc=0, 52 s)
