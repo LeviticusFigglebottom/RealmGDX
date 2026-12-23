@@ -1093,7 +1093,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_st.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = ScreenWords.w("valley.living.use", {"short_label": String(near_st.get("short_label", ScreenWords.w("valley.hud.station")))})
+					best_txt = ScreenWords.raw("valley.living.use", {"short_label": String(near_st.get("short_label", ScreenWords.w("valley.hud.station")))})
 
 		var enc_v: Variant = parent_scene.get("road_encounters")
 		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
@@ -1102,7 +1102,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_enc.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = ScreenWords.w("valley.living.speak_with", {"short_label": String(near_enc.get("short_label", ScreenWords.w("valley.hud.traveller")))})
+					best_txt = ScreenWords.raw("valley.living.speak_with", {"short_label": String(near_enc.get("short_label", ScreenWords.w("valley.hud.traveller")))})
 
 		var wild_v: Variant = parent_scene.get("wilderness_sites")
 		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
@@ -1111,7 +1111,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_w.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = ScreenWords.w("valley.living.inspect", {"short_label": String(near_w.get("short_label", ScreenWords.w("valley.hud.landmark")))})
+					best_txt = ScreenWords.raw("valley.living.inspect", {"short_label": String(near_w.get("short_label", ScreenWords.w("valley.hud.landmark")))})
 
 		var ws_v: Variant = parent_scene.get("pillar_hub")
 		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -1120,7 +1120,7 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var d := float(near_ws.get("distance_m", 99.0))
 				if d <= best_d:
 					best_d = d
-					best_txt = ScreenWords.w("valley.living.inspect", {"short_label": String(near_ws.get("short_label", ScreenWords.w("valley.hud.notice_post")))})
+					best_txt = ScreenWords.raw("valley.living.inspect", {"short_label": String(near_ws.get("short_label", ScreenWords.w("valley.hud.notice_post")))})
 
 	# The old Flagon/smithy/barrow uses: the scene's own table (LivingValley.legacy_use), the one the key acts by.
 	if parent_scene.has_method(&"legacy_use"):

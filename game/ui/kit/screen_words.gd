@@ -10,6 +10,12 @@ static func w(key: String, params: Dictionary = {}) -> String:
 	return UiPanelModel.shared_strings().tr_key(key, params)
 
 
+## The words with their action markers ("[@interact]") still in them, for a prompt, a toast or any line whose drawer sets
+## the key in itself. `w` names the key of this very moment.
+static func raw(key: String, params: Dictionary = {}) -> String:
+	return UiPanelModel.shared_strings().tr_marked(key, params)
+
+
 static func wp(key: String, count: int, params: Dictionary = {}) -> String:
 	return UiPanelModel.shared_strings().tr_plural(key, count, params)
 
@@ -34,7 +40,7 @@ static func put(words: String, args: Array) -> String:
 ## said in words: a copy, of the same shape and types. Anything that is no key stays as it is.
 static func said(table: Variant) -> Variant:
 	if table is String:
-		return w(table) if (table as String).contains(".") and UiPanelModel.shared_strings().has_key(table) else table
+		return raw(table) if (table as String).contains(".") and UiPanelModel.shared_strings().has_key(table) else table
 	if table is Array:
 		var rows: Array = (table as Array).duplicate()
 		for i in rows.size():

@@ -145,13 +145,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	match String(t.get("what", "")):
 		"cell":
-			return ScreenWords.w("valley.law_life.call_the_guard_at_the_lock_up")   # lane N cards (review item 30): say what E does
+			return ScreenWords.raw("valley.law_life.call_the_guard_at_the_lock_up")   # lane N cards (review item 30): say what E does
 		"court":
-			return ScreenWords.w("valley.law_life.go_before_the_assize")
+			return ScreenWords.raw("valley.law_life.go_before_the_assize")
 		"fence":
-			return ScreenWords.w("valley.law_life.speak_to_the_hooded_man") if fence_here(lv) else ScreenWords.w("valley.law_life.look_down_the_alley")
+			return ScreenWords.raw("valley.law_life.speak_to_the_hooded_man") if fence_here(lv) else ScreenWords.raw("valley.law_life.look_down_the_alley")
 		"drop":
-			return ScreenWords.w("valley.law_life.leave_the_parcel")
+			return ScreenWords.raw("valley.law_life.leave_the_parcel")
 	return ""
 
 

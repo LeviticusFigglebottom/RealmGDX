@@ -1715,7 +1715,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseHearthActivityButton"
-	InputPrompt.live(_modal_close_btn, ScreenWords.w("inn.hearth_activities.close"))
+	InputPrompt.live(_modal_close_btn, ScreenWords.raw("inn.hearth_activities.close"))
 	_modal_close_btn.custom_minimum_size = Vector2(98.0, 26.0)
 	_modal_close_btn.add_theme_font_size_override(&"font_size", 12)
 	_modal_close_btn.rotation = 0.0
@@ -1924,7 +1924,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "HearthFooter"
-	InputPrompt.live(_footer_lbl, ScreenWords.w("inn.hearth_activities.choose_close"))   # the button in focus takes ui_accept; E never chose here
+	InputPrompt.live(_footer_lbl, ScreenWords.raw("inn.hearth_activities.choose_close"))   # the button in focus takes ui_accept; E never chose here
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
 	_footer_lbl.add_theme_color_override(&"font_color", muted_col)

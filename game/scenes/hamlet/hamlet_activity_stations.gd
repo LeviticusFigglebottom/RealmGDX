@@ -2243,7 +2243,7 @@ func _refresh_modal() -> void:
 				btn_label = ScreenWords.w("hamlet.activity_stations.sell_of", {"unit": _a(String(qm["unit"])), "label": String(qm["label"]).to_lower(), "sell_silver": VoiceWords.money(int(qm["sell_silver"]))})
 		_modal_action_buttons[i].text = "%s  ·  %s" % [btn_label, String(ad["hint"])]
 
-	InputPrompt.live(_modal_footer_label, ScreenWords.w("hamlet.activity_stations.actions_taken_close", {"actions_taken": int(st["actions_taken"])}))
+	InputPrompt.live(_modal_footer_label, ScreenWords.raw("hamlet.activity_stations.actions_taken_close", {"actions_taken": int(st["actions_taken"])}))
 	if ModalCard.active():
 		var choices: Array = []
 		for i in mini(3, acts.size()):

@@ -3200,7 +3200,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 				best = {
 					"id": String(d["id"]),
 					"kind": "loot_drop",
-					"prompt": ScreenWords.w("valley.combat_encounters.search", {"name": String(d.get("name", ScreenWords.w("valley.combat_encounters.the_fallen")))}),
+					"prompt": ScreenWords.raw("valley.combat_encounters.search", {"name": String(d.get("name", ScreenWords.w("valley.combat_encounters.the_fallen")))}),
 					"distance_m": snappedf(dist, 0.01),
 					"pos": dp,
 					"archetype": String(d["archetype"]),
@@ -3216,7 +3216,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 			best = {
 				"id": "armory_weapon_rack",
 				"kind": "armory_rack",
-				"prompt": ScreenWords.w("valley.combat_encounters.look_over_the_smiths_rack"),
+				"prompt": ScreenWords.raw("valley.combat_encounters.look_over_the_smiths_rack"),
 				"distance_m": snappedf(rack_d, 0.01),
 				"pos": _armory_rack_pos,
 			}
@@ -3234,7 +3234,7 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 				best = {
 					"id": "duelist_ser_aldric",
 					"kind": "sparring_duelist",
-					"prompt": ScreenWords.w("valley.combat_encounters.spar_with_ser_aldric_of"),
+					"prompt": ScreenWords.raw("valley.combat_encounters.spar_with_ser_aldric_of"),
 					"distance_m": snappedf(dd, 0.01),
 					"pos": dpos,
 				}

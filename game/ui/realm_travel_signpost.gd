@@ -734,9 +734,9 @@ func _ensure_ui_built() -> void:
 
 	_pill_btn = Button.new()
 	_pill_btn.name = "OpenTravelButton"
-	InputPrompt.live(_pill_btn, ScreenWords.w("travel.waypost_living_valley"))
+	InputPrompt.live(_pill_btn, ScreenWords.raw("travel.waypost_living_valley"))
 	_pill_btn.focus_mode = Control.FOCUS_NONE
-	InputPrompt.live(_pill_btn, ScreenWords.w("travel.open_cross_realm_waypost"), 0, &"tooltip_text")
+	InputPrompt.live(_pill_btn, ScreenWords.raw("travel.open_cross_realm_waypost"), 0, &"tooltip_text")
 	_pill_btn.flat = true
 	_pill_btn.rotation = 0.0
 	if label_font != null:
@@ -788,7 +788,7 @@ func _ensure_ui_built() -> void:
 
 	_close_btn = Button.new()
 	_close_btn.name = "CloseTravelButton"
-	InputPrompt.live(_close_btn, ScreenWords.w("travel.close"))
+	InputPrompt.live(_close_btn, ScreenWords.raw("travel.close"))
 	_close_btn.focus_mode = Control.FOCUS_ALL
 	_close_btn.custom_minimum_size = Vector2(96.0, 26.0)
 	_close_btn.add_theme_font_size_override(&"font_size", 12)
@@ -1063,7 +1063,7 @@ func _ensure_ui_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "TravelFooterLabel"
-	InputPrompt.live(_footer_lbl, ScreenWords.w("travel.visit_any_roadside_waypost_or"))
+	InputPrompt.live(_footer_lbl, ScreenWords.raw("travel.visit_any_roadside_waypost_or"))
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_footer_lbl.custom_minimum_size = Vector2(520.0, 16.0)

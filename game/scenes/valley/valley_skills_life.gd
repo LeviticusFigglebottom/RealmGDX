@@ -124,7 +124,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	if String(t.get("id", "")) == TRAINER_ID:
-		var txt := ScreenWords.w("valley.skills_life.ask_the_drill_master_for_a")
+		var txt := ScreenWords.raw("valley.skills_life.ask_the_drill_master_for_a")
 		var bl := ValleySkillLessons.of(_session(lv))
 		var chk: Dictionary = bl.bound_check(_slot(lv), "lesson") if bl != null else {"ok": true}
 		return txt if bool(chk["ok"]) else ScreenWords.w("valley.skills_life.taken_today_again_after_dawn", {"txt": txt, "at": String(chk["at"])})

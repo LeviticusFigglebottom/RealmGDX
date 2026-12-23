@@ -393,9 +393,9 @@ func refresh() -> void:
 		else ScreenWords.w(_DAY_WORDS.get(_day_phase(day_lbl), ScreenWords.w("pause.a_quiet_hour")))
 	_btn_history.visible = dev
 	_btn_time.visible = dev
-	_btn_history.text = InputPrompt.fill(ScreenWords.w("pause.switch_history_control_no_fire") if is_ign else ScreenWords.w("pause.switch_history_year_20_fire_ign"))
-	_btn_time.text = InputPrompt.fill(ScreenWords.w("pause.cycle_time_of_day_2", {"day_lbl": day_lbl}))
-	_btn_camera.text = InputPrompt.fill(ScreenWords.w("pause.camera_2", {"cam_s": cam_s})) if dev else ScreenWords.w("pause.camera_3", {"cam_s": cam_s})
+	_btn_history.text = InputPrompt.fill(ScreenWords.raw("pause.switch_history_control_no_fire") if is_ign else ScreenWords.raw("pause.switch_history_year_20_fire_ign"))
+	_btn_time.text = InputPrompt.fill(ScreenWords.raw("pause.cycle_time_of_day_2", {"day_lbl": day_lbl}))
+	_btn_camera.text = InputPrompt.fill(ScreenWords.raw("pause.camera_2", {"cam_s": cam_s})) if dev else ScreenWords.w("pause.camera_3", {"cam_s": cam_s})
 
 
 const _DAY_WORDS := {

@@ -78,6 +78,7 @@ var requested_locale: String = DEFAULT_LOCALE
 var base_dir: String = DEFAULT_BASE_DIR
 var dev_mode: bool = true
 var pseudo_localize_enabled: bool = false
+var _keep_markers := false      # while tr_marked asks
 
 # Priority-ordered locale layers: [{locale, meta, strings, path}]
 var _layers: Array[Dictionary] = []
@@ -283,6 +284,15 @@ func tr_key(key: String, params: Dictionary = {}, fallback: String = "") -> Stri
 
 	var template := String(val)
 	return _render_resolved_template(key, template, params)
+
+
+## `tr_key`, with action markers ("[@interact]") left as they are: for a line that is kept and drawn later (a prompt, a
+## toast, a page of the codex), whose drawer names the key or pad button of that moment.
+func tr_marked(key: String, params: Dictionary = {}) -> String:
+	_keep_markers = true
+	var out := tr_key(key, params)
+	_keep_markers = false
+	return out
 
 
 ## Resolves a plural entry for `key` (`one` / `other` / optional `zero`) using `count`.
@@ -976,7 +986,7 @@ func _resolve_plural_template(key: String, count: int) -> Dictionary:
 func _render_resolved_template(key: String, template: String, params: Dictionary) -> String:
 	var effective := pseudo_localize(template) if pseudo_localize_enabled else template
 	if not effective.contains("{") and not effective.contains("}"):      # most words: nothing to set in
-		return InputPrompt.fill(effective) if effective.contains("[@") else effective
+		return InputPrompt.fill(effective) if effective.contains("[@") and not _keep_markers else effective
 	var formatted := format_template_checked(effective, params)
 	var missing: PackedStringArray = formatted["missing"]
 	if dev_mode and not missing.is_empty() and _lint_issues.size() < MAX_LINT_ISSUES:
@@ -986,7 +996,7 @@ func _render_resolved_template(key: String, template: String, params: Dictionary
 			"missing": missing,
 		})
 	# An action marker ("[@interact]") reads as the present key or pad button (InputPrompt).
-	return InputPrompt.fill(String(formatted["text"]))
+	return String(formatted["text"]) if _keep_markers else InputPrompt.fill(String(formatted["text"]))
 
 
 func _resolve_missing_output(key: String, params: Dictionary, fallback: String) -> String:

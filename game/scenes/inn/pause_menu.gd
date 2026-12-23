@@ -443,7 +443,7 @@ func _build() -> void:
 
 	var foot := Label.new()
 	foot.name = "PauseFooter"
-	InputPrompt.live(foot, ScreenWords.w("pause.resumes_in_game_lists_the"))
+	InputPrompt.live(foot, ScreenWords.raw("pause.resumes_in_game_lists_the"))
 	foot.theme_type_variation = "SubtitleLabel"
 	v.add_child(foot)
 

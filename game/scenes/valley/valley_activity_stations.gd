@@ -681,7 +681,7 @@ func _build_station_mesh(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		InputPrompt.live(lbl, ScreenWords.w("valley.activity_stations.approach", {"short_label": String(rec["short_label"])}))
+		InputPrompt.live(lbl, ScreenWords.raw("valley.activity_stations.approach", {"short_label": String(rec["short_label"])}))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

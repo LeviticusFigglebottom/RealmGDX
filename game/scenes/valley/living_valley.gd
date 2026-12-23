@@ -408,7 +408,7 @@ func _check_startup_prereqs() -> String:
 	var data_err := _DataRoot.missing_error()
 	if data_err != "":
 		return data_err
-	for cname: String in ["Chronicle", "ChronicleView", "VoxelWorld", "MatterSim", "TerrainStreamer", "VoxelNav", "VoxelVolume", "VoxelLiquid"]:
+	for cname: String in ["Chronicle", "ChronicleView", "VoxelWorld", "MatterSim", "TerrainStreamer", "VoxelNav", "VoxelVolume", "VoxelLiquid"]:  # l10n: ok (names of classes)
 		if not ClassDB.class_exists(cname):
 			return ScreenWords.w("valley.living.realm_living_valley_native", {"cname": cname})
 	return ""
@@ -2844,7 +2844,7 @@ func site_dungeon_prompt() -> String:
 	if slot < 0:
 		return world.barrow_end.prompt(player_actor.global_position) if _in_dungeon and world != null and world.barrow_end != null else ""
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
-		return ScreenWords.w(WAY_OUT_WORDS)
+		return ScreenWords.raw(WAY_OUT_WORDS)
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
 
 
@@ -3370,7 +3370,7 @@ func interact_target() -> Dictionary:
 func interact_prompt() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
-		return ScreenWords.w("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
+		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
 	return String(key_use().get("words", ""))
 
 
@@ -3399,30 +3399,30 @@ func pick_words(t: Dictionary) -> String:
 		"combat":
 			return String(t.get("prompt", ""))
 		"caravan":
-			return ScreenWords.w("valley.living.meet_the_caravan")
+			return ScreenWords.raw("valley.living.meet_the_caravan")
 		"rehost":
 			return "[@interact] %s" % String((t.rec as Dictionary).get("prompt", (t.rec as Dictionary).get("label", ScreenWords.w("valley.land.look"))))
 		"station":
-			return ScreenWords.w("valley.living.use", {"short_label": String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", ScreenWords.w("valley.living.station")))})
+			return ScreenWords.raw("valley.living.use", {"short_label": String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", ScreenWords.w("valley.living.station")))})
 		"waystone":
-			return ScreenWords.w("valley.living.inspect", {"short_label": String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", ScreenWords.w("valley.living.notice_post")))})
+			return ScreenWords.raw("valley.living.inspect", {"short_label": String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", ScreenWords.w("valley.living.notice_post")))})
 		"road_encounter":
-			return ScreenWords.w("valley.living.speak_with", {"short_label": String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", ScreenWords.w("valley.living.traveller")))})
+			return ScreenWords.raw("valley.living.speak_with", {"short_label": String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", ScreenWords.w("valley.living.traveller")))})
 		"wilderness_site":
-			return ScreenWords.w("valley.living.inspect", {"short_label": String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", ScreenWords.w("valley.living.landmark")))})
+			return ScreenWords.raw("valley.living.inspect", {"short_label": String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", ScreenWords.w("valley.living.landmark")))})
 		"flagon_door":
 			return "[@interact] %s" % ThemeData.word("prompt.flagon_door", ScreenWords.w("valley.living.enter_the_sunken_flagon"))
 		"settlement_service":
 			var sp: Dictionary = t.get("pt", {})
 			if String(sp.get("kind", "")) == "bed":
-				return ScreenWords.w("valley.living.take_a_bed_at_the_inn") if String(sp.get("seller", "")) == "" else ScreenWords.w("valley.living.ask_for_a_bed", {"seller": String(sp["seller"])})
-			return ScreenWords.w("valley.living.trade") if String(sp.get("seller", "")) == "" else ScreenWords.w("valley.living.trade_with", {"seller": String(sp["seller"])})
+				return ScreenWords.raw("valley.living.take_a_bed_at_the_inn") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.ask_for_a_bed", {"seller": String(sp["seller"])})
+			return ScreenWords.raw("valley.living.trade") if String(sp.get("seller", "")) == "" else ScreenWords.raw("valley.living.trade_with", {"seller": String(sp["seller"])})
 		"talk", "settlement_talk":
-			return ScreenWords.w("valley.living.talk_to", {"name": String(t.get("name", "them"))})
+			return ScreenWords.raw("valley.living.talk_to", {"name": String(t.get("name", "them"))})
 		"gear_heap":
-			return ScreenWords.w("valley.living.take_up", {"name": String(t.get("name", ScreenWords.w("valley.living.your_things")))})
+			return ScreenWords.raw("valley.living.take_up", {"name": String(t.get("name", ScreenWords.w("valley.living.your_things")))})
 		"home_chest":
-			return ScreenWords.w("valley.living.open_your_chest")
+			return ScreenWords.raw("valley.living.open_your_chest")
 		"deeds_board":
 			return "[@interact] %s" % ThemeData.word("prompt.board", ScreenWords.w("valley.living.read_the_notice_board"))
 		"deeds_granary":
@@ -3435,8 +3435,8 @@ func pick_words(t: Dictionary) -> String:
 			var dm_site := String(dm.get("site_id", ""))
 			# cloud DB: one place, one name (the plan's title, as the banner has it; the POI's name only when there is no
 			# plan); life after (what became of the place); the reading (signs; kind and size band from SiteSize; danger)
-			var dm_go := ScreenWords.w("valley.living.go_down_into", {"near": SiteDungeonStory.title_name(dm.plan, dm.get("near", {}))}) if not dm.is_empty() \
-				else ScreenWords.w("valley.living.go_down_into_the", {"name": String(t.get("name", "dark"))})
+			var dm_go := ScreenWords.raw("valley.living.go_down_into", {"near": SiteDungeonStory.title_name(dm.plan, dm.get("near", {}))}) if not dm.is_empty() \
+				else ScreenWords.raw("valley.living.go_down_into_the", {"name": String(t.get("name", "dark"))})
 			return SiteAfterLive.mouth_prompt(session, dm_site, dm_go) + DelveLive.mouth_line(self, dm_rec)
 		"deeds_stall_shut":
 			return "[@interact] %s" % ThemeData.word("prompt.stall_shut", ScreenWords.w("valley.living.look_over_the_stall"))
@@ -3454,7 +3454,7 @@ func pick_words(t: Dictionary) -> String:
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
 		"poi_hook":
-			return String({"loot": ScreenWords.w("valley.living.open_the_chest"), "person": ScreenWords.w("valley.living.talk")}.get(String(t.get("hook", "")), ScreenWords.w("valley.living.look_closer")))
+			return String({"loot": ScreenWords.raw("valley.living.open_the_chest"), "person": ScreenWords.raw("valley.living.talk")}.get(String(t.get("hook", "")), ScreenWords.raw("valley.living.look_closer")))
 	return ""
 
 

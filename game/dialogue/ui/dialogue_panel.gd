@@ -176,8 +176,8 @@ func _refresh_key_hint() -> void:
 	# Actions, not keys: the slot's present keys or pad buttons (InputPrompt), redrawn on a remap or device switch.
 	var slot := player_slot
 	InputPrompt.live(_hint_label, func() -> String:
-		var choose := ScreenWords.w("dialogue.choose") if InputDeviceMode.is_pad(slot) else ScreenWords.w("dialogue.choose_2")
-		return choose + ScreenWords.w("dialogue.leave"), slot)
+		var choose := ScreenWords.raw("dialogue.choose") if InputDeviceMode.is_pad(slot) else ScreenWords.raw("dialogue.choose_2")
+		return choose + ScreenWords.raw("dialogue.leave"), slot)
 
 
 func _build() -> void:
@@ -231,7 +231,7 @@ func _build() -> void:
 	_hint_label = Label.new()
 	_hint_label.name = "KeyHint"
 	_hint_label.theme_type_variation = "SectionLabel"
-	_hint_label.text = InputPrompt.fill(ScreenWords.w("dialogue.choose_leave"), player_slot)
+	_hint_label.text = InputPrompt.fill(ScreenWords.raw("dialogue.choose_leave"), player_slot)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_head.add_child(_hint_label)

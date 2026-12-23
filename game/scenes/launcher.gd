@@ -2003,7 +2003,7 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 		walk_btn = Button.new()
 		walk_btn.name = "WalkModeButton"
 		walk_btn.focus_mode = Control.FOCUS_NONE
-		walk_btn.tooltip_text = InputPrompt.fill(ScreenWords.w("launcher.switch_between_first_person"))   # the dungeon reads debug_freecam_toggle, never F12
+		walk_btn.tooltip_text = InputPrompt.fill(ScreenWords.raw("launcher.switch_between_first_person"))   # the dungeon reads debug_freecam_toggle, never F12
 		walk_btn.rotation = 0.0
 		var sync_walk_btn := func() -> void:
 			if not is_instance_valid(world_inst) or not is_instance_valid(walk_btn):
@@ -2042,7 +2042,7 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 	# Actions, not keys (the dungeon's handlers: move_*, block held to look, interact, debug_freecam_toggle, pause).
 	InputPrompt.live(hint, func() -> String:
 		var mv := "[@move_forward]" if InputDeviceMode.is_pad(0) else "[@move_forward][@move_left][@move_back][@move_right]"
-		return mv + ScreenWords.w("launcher.move_look_doors_walk_fly_free"))
+		return mv + ScreenWords.raw("launcher.move_look_doors_walk_fly_free"))
 	hint.theme_type_variation = &"SubtitleLabel"
 	hint.add_theme_font_size_override(&"font_size", 13)
 	hint.add_theme_color_override(&"font_color", Color.html("#e4dac6"))

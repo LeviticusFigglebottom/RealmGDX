@@ -14,7 +14,7 @@ A key counts as used when one of these holds:
 
 Findings (all errors):
   K001  unused key: not U1, U2 or U3
-  K003  a key asked of ScreenWords (w("...") / wp("...")) that the table lacks
+  K003  a key asked of ScreenWords (w("...") / wp("...") / raw("...")) that the table lacks
   K002  stale allow-list entry: the key is used after all (U1/U2) or no longer exists, or a prefix matches nothing
 
 Usage:
@@ -91,7 +91,7 @@ def collect(root: str) -> tuple[set[str], list[re.Pattern], list[str]]:
     return literals, [patterns[s] for s in srcs], srcs
 
 
-ASKED_RE = re.compile(r'\b\w*Words\w*\.wp?\(\s*"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"\s*[,)]')
+ASKED_RE = re.compile(r'\b\w*Words\w*\.(?:wp?|raw)\(\s*"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"\s*[,)]')
 
 
 def asked(root: str) -> dict:

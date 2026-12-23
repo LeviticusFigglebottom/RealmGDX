@@ -1229,7 +1229,7 @@ func _build_archery_butts_visual(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ArcheryButtsLabel3D"
-		InputPrompt.live(lbl, ScreenWords.w("hamlet.living_events.archery_butts_3_arrow_fair"))
+		InputPrompt.live(lbl, ScreenWords.raw("hamlet.living_events.archery_butts_3_arrow_fair"))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1364,7 +1364,7 @@ func _build_crier_actor_visual() -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "TownCrierLabel3D"
-		InputPrompt.live(lbl, ScreenWords.w("hamlet.living_events.town_crier_proclamations_fair"))
+		InputPrompt.live(lbl, ScreenWords.raw("hamlet.living_events.town_crier_proclamations_fair"))
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -2559,7 +2559,7 @@ func _refresh_modal() -> void:
 			_modal_action_ids[i] = ""
 			abtn.visible = false
 
-	InputPrompt.live(_modal_footer_label, ScreenWords.w("hamlet.living_events.fair_actions_close", {"actions_taken": int(st["actions_taken"])}))
+	InputPrompt.live(_modal_footer_label, ScreenWords.raw("hamlet.living_events.fair_actions_close", {"actions_taken": int(st["actions_taken"])}))
 	if ModalCard.active():
 		var choices: Array = []
 		for i in mini(_modal_action_buttons.size(), acts.size()):
