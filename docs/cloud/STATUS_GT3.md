@@ -215,3 +215,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 10:32 UTC: 103048_oldbodies is GT6's (it was first); GT3 goes on with 100944_worldgen, 102741_motion and its core, 062155's memory rounds. The bv parts, warden3, warden4 and arms3 are left to the others.
 - 2026-12-23 10:34 UTC: GT3 takes 1223_103330_creatures (1911b53f).
 - 2026-12-23 10:35 UTC: GT3 takes 1223_103434_lordfights (5e4a8599).
+- 2026-12-23 10:37 UTC: GT3 takes 1223_103640_worldgen (8fc3b4b5).
