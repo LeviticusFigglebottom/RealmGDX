@@ -125,7 +125,7 @@ static func weapons_for(role: String, seed_val: int, person: int, biome := "", c
 	var far := _pick(row.get("ranged", {}), mult, seed_val, person, 3)
 	if far.begins_with("wpn."):
 		out.append({"base": far, "opts": {"quick": true, "arrows": far != "wpn.ranged.sling"}})
-	return out
+	return out.filter(func(e: Dictionary) -> bool: return not ItemSources.held_back(String(e["base"])))
 
 
 static func _country_weights(biome: String, culture: String) -> Dictionary:

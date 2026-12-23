@@ -317,7 +317,7 @@ func _run() -> void:
 			await p.frames(8)
 			said.append("%s: %s" % [cid, String(pl.last_outcome.get("text", ""))])
 			ch = CP.changed(b0, has_now(p))
-	_gate("WN3", prompt == "[E] " + String((pl.wn.rec(id)["words"] as Dictionary)["prompt"]) and card.contains("card:") and not ch.is_empty() and idle,
+	_gate("WN3", prompt == "[@interact] " + String((pl.wn.rec(id)["words"] as Dictionary)["prompt"]) and card.contains("card:") and not ch.is_empty() and idle,
 		"at it: its prompt, E, its card, and a button changes the pack, the purse or the health (planted fault: no press, no change)",
 		"%.1f m '%s' %s | %s | %s" % [dist, prompt, card, str(said), str(ch)])
 	if not nest:

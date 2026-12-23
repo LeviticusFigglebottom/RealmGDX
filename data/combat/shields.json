@@ -7,7 +7,7 @@
     {
       "id": "shd.buckler",
       "mass_kg": 1.5,
-      "block_eff": 0.8,
+      "block_eff": 0.93,
       "stability": 1.2,
       "cover_deg": 40,
       "planks": 0,

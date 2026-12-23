@@ -30,15 +30,15 @@ const VERB := {
 	"add_file": "add file", "replace_file": "replace file", "remove_file": "remove file",
 }
 
-static var _ready := false
+static var _ready := false      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 static var _mutex := Mutex.new()
-static var _data_dir := ""
+static var _data_dir := ""      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 static var _cfg: Dictionary = {}
-static var _spec: DataPackSpec = null
-static var _theme := ""
-static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]
-static var _setup: DataPackMerge.Report = null
-static var _content_key := ""         # memo of content_key(); "" = not worked out yet
+static var _spec: DataPackSpec = null      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _theme := ""      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _setup: DataPackMerge.Report = null      # op_lint: static ok, _ensure builds under _mutex and says _ready last
+static var _content_key := ""         # memo of content_key(); "" = not worked out yet      # op_lint: static ok, _ensure builds under _mutex and says _ready last
 
 
 # ------------------------------------------------------------------------------------------------ set-up
@@ -149,14 +149,14 @@ static func _ensure() -> void:
 ## shipped, and every test that enables no pack) the rule file is not even read and every query below is the
 ## plain core read.
 static func _may_layer(theme: String, no_mods: bool) -> bool:
-	if DirAccess.open(DataRoot.path("%s/%s/%s" % [THEME_DIR, theme, OVERRIDES_DIR])) != null:
+	if is_instance_valid(DirAccess.open(DataRoot.path("%s/%s/%s" % [THEME_DIR, theme, OVERRIDES_DIR]))):
 		return true
 	if no_mods:
 		return false
 	if _cfg.has("pack_dirs"):
 		return not (_cfg["pack_dirs"] as Array).is_empty()
 	var mods := mods_dir()
-	if DirAccess.open(mods) == null:
+	if not is_instance_valid(DirAccess.open(mods)):
 		return false
 	var enabled := mods.path_join(ENABLED_FILE)
 	return FileAccess.file_exists(enabled) or DataPackScan._is_link(enabled)
@@ -175,7 +175,7 @@ static func _build() -> void:
 	if not _may_layer(_theme, no_mods):
 		return
 	_spec = DataPackSpec.from_doc(DataRoot.load_core_json(DataPackSpec.SPEC_REL))
-	if _spec == null:
+	if not is_instance_valid(_spec):
 		# A data folder without usable pack rules: nothing can be layered, core data is served as is.
 		_setup.add("reject", "mods", "", "", "", "", "the pack rules (data/%s) are missing; no pack is loaded"
 				% DataPackSpec.SPEC_REL)
@@ -201,7 +201,7 @@ static func _new_layer(kind: String, id: String, priority := 0, version := "") -
 static func _add_theme_layer() -> void:
 	var th := _spec.theme
 	var root := DataRoot.path("%s/%s/%s" % [String(th["dir"]), _theme, String(th["overrides_dir"])])
-	if DirAccess.open(root) == null:
+	if not is_instance_valid(DirAccess.open(root)):
 		return
 	var layer := _new_layer("theme", "theme:" + _theme)
 	_walk_theme(root, "", layer, 0)
@@ -212,7 +212,7 @@ static func _add_theme_layer() -> void:
 static func _walk_theme(root: String, sub: String, layer: Dictionary, depth: int) -> void:
 	var here := root.path_join(sub) if sub != "" else root
 	var da := DirAccess.open(here)
-	if da == null or depth > DataPackScan.MAX_DIR_DEPTH:
+	if not is_instance_valid(da) or depth > DataPackScan.MAX_DIR_DEPTH:
 		return
 	var files: Array = Array(da.get_files())
 	files.sort()
@@ -235,7 +235,7 @@ static func _walk_theme(root: String, sub: String, layer: Dictionary, depth: int
 ## Pack folders to load from a mods folder: the ids in enabled.json, sorted; the list's order means nothing.
 static func _discover(mods: String) -> Array:
 	var out: Array = []
-	if DirAccess.open(mods) == null:
+	if not is_instance_valid(DirAccess.open(mods)):
 		return out
 	var got := DataPackScan.read_enabled(mods, _spec)
 	if String(got["reason"]) != "":
@@ -249,7 +249,7 @@ static func _discover(mods: String) -> Array:
 		present[d] = true
 	for pid: Variant in ids:
 		var root := mods.path_join(String(pid))
-		if not present.has(String(pid)) or DirAccess.open(root) == null or DataPackScan._is_link(root):
+		if not present.has(String(pid)) or not is_instance_valid(DirAccess.open(root)) or DataPackScan._is_link(root):
 			_setup.add("reject", "mods", "", "", "", "", "enabled pack '%s' has no folder" % String(pid))
 			continue
 		out.append(root)
@@ -363,7 +363,7 @@ static func lists_differ(abs_dir: String) -> bool:
 static func file_exists(abs_path: String) -> bool:
 	var rel := overlaid_rel(abs_path)
 	if rel != "":
-		return load_json(rel) != null
+		return typeof(load_json(rel)) != TYPE_NIL
 	return FileAccess.file_exists(abs_path)
 
 
@@ -407,8 +407,8 @@ static func load_json(rel: String) -> Variant:
 
 static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 	var doc: Variant = DataRoot.load_core_json(rel)
-	var owner := CORE if doc != null else ""
-	if _spec == null or _spec.safe_rel(rel) != "" or _spec.is_closed(rel):
+	var owner := CORE if typeof(doc) != TYPE_NIL else ""
+	if not is_instance_valid(_spec) or _spec.safe_rel(rel) != "" or _spec.is_closed(rel):
 		return doc
 	var owners := {}
 	var gone := ""                 # the layer whose remove_files took the file away, while it stays away
@@ -418,7 +418,7 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 		var layer := layer_v as Dictionary
 		var lid := String(layer["id"])
 		if (layer["remove_files"] as Array).has(rel):
-			if doc == null:
+			if typeof(doc) == TYPE_NIL:
 				rep.add("noop", lid, rel, "", "", "", "nothing to remove: no such file")
 			elif owner == CORE:
 				rep.add("reject", lid, rel, "", "", "", DataPackMerge.CORE_FILE_REASON)
@@ -440,7 +440,7 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 			rep.add("reject", lid, rel, "", "", "", reason)
 			continue
 		var ctx := DataPackMerge.Ctx.new(_spec, rel, lid, rep, owners, owner)
-		if doc == null:
+		if typeof(doc) == TYPE_NIL:
 			ctx.reference = _reference_shape(rel)
 			ctx.gone_owner = gone if gone != lid else ""
 		doc = DataPackMerge.merge_document(doc, got["value"], ctx)
@@ -458,21 +458,21 @@ static func _reference_shape(rel: String) -> Variant:
 	var reg: Variant = _spec.registry_for(rel)
 	var folder := rel.get_base_dir()
 	var da := DirAccess.open(DataRoot.path(folder))
-	var names: Array = Array(da.get_files()) if da != null else []
+	var names: Array = Array(da.get_files()) if is_instance_valid(da) else []
 	names.sort()
 	var docs: Array = []
 	for fn_v: Variant in names:
 		var other := folder + "/" + String(fn_v)
 		if String(fn_v).ends_with(".json") and is_same(_spec.registry_for(other), reg):
 			var doc: Variant = DataRoot.load_core_json(other)
-			if doc != null:
+			if typeof(doc) != TYPE_NIL:
 				docs.append(doc)
 	# A theme's own document is also held to the default theme's copy of it: the callers were written against that.
 	var parts := rel.split("/")
 	if parts.size() > 2 and parts[0] == THEME_DIR and parts[1] != DEFAULT_THEME:
 		parts[1] = DEFAULT_THEME
 		var twin: Variant = DataRoot.load_core_json("/".join(parts))
-		if twin != null:
+		if typeof(twin) != TYPE_NIL:
 			docs.append(twin)
 	return DataPackMerge.shape_of(docs) if not docs.is_empty() else null
 
@@ -483,7 +483,7 @@ static func list_json(dir_rel: String) -> Array[String]:
 	var clean := dir_rel.trim_prefix("/").trim_suffix("/")
 	var names := {}
 	var da := DirAccess.open(DataRoot.path(clean))
-	if da != null:
+	if is_instance_valid(da):
 		for fn: String in da.get_files():
 			if fn.ends_with(".json"):
 				names[fn] = true
@@ -498,6 +498,9 @@ static func list_json(dir_rel: String) -> Array[String]:
 			var rel := String(rel_v)
 			if rel.begins_with(prefix) and not rel.substr(prefix.length()).contains("/"):
 				names[rel.substr(prefix.length())] = true
+	if clean == "biomes" and DataRoot.country_on():      # the country's own biomes: the folder and the index name the same ones (DataRoot._with_country)
+		for e: Variant in DataRoot.country_registry().get("add", []):
+			names[String((e as Dictionary).get("id", "")) + ".json"] = true
 	var out: Array[String] = []
 	for n: Variant in names:
 		out.append(String(n))
@@ -588,7 +591,7 @@ static func content_key() -> String:
 ## Sorted paths (under data/) of the JSON files below data/<dir_rel>/, core files only.
 static func _walk_core(dir_rel: String, out: Array[String], depth: int) -> void:
 	var da := DirAccess.open(DataRoot.path(dir_rel))
-	if da == null or depth > DataPackScan.MAX_DIR_DEPTH:
+	if not is_instance_valid(da) or depth > DataPackScan.MAX_DIR_DEPTH:
 		return
 	var files: Array = Array(da.get_files())
 	files.sort()

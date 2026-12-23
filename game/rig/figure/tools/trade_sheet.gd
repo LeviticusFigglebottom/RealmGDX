@@ -1,8 +1,9 @@
 extends SceneTree
 ## People at their trades as ValleyResidents poses them (the weapons lane's hands sheet, cut down to the trades): each
 ## loop at two moments, from 2 m and 6 m, front, three-quarter and side, with the game's third-person lens.
-## godot --path game --script res://rig/figure/tools/trade_sheet.gd -- out=<dir> [only=cloaks]
-## Writes <out>/trades.png.
+## godot --path game --script res://rig/figure/tools/trade_sheet.gd -- out=<dir> [only=cloaks|worn|said|hoe]
+## Writes <out>/trades.png (cloaks.png; worn.png: tools on the back and at the belt, from behind too, 2.2 m;
+## said.png: what a line says its speaker does, SaidGestures).
 
 const DT := 1.0 / 60.0
 const WINDOW := Vector2i(1920, 1080)
@@ -23,9 +24,54 @@ const PEOPLE: Array = [
 	["walking with a scythe", &"scythe", &"", &"shoulder", 0.7, true, {role = &"farmer", sex = &"f"}],
 ]
 
+## Tools as they are worn (only=worn). `want`: the first seed from `person_seed` on whose look has all of these.
+const WORN: Array = [
+	["farmer, spade", &"", &"", &"", 0.5, false, {role = &"farmer", want = {back = "spade", over = ""}}],
+	["the same, hoeing", &"hoe", &"", &"hoe", 0.5, false, {role = &"farmer", want = {back = "spade", over = ""}}],
+	["farmer, apron, a straw, walking", &"", &"", &"", 0.3, true, {role = &"farmer", want = {back = "spade", over = "apron", face = "straw", bare = true}}],
+	["old farmer", &"", &"", &"", 0.5, false, {role = &"farmer", age_band = &"elder", want = {back = "spade"}}],
+	["miner in a shawl", &"", &"", &"", 0.5, false, {role = &"miner", sex = &"f", culture = &"clanfolk", want = {back = "pick"}}],
+	["miner, fjordfolk", &"", &"", &"", 0.5, false, {role = &"miner", sex = &"f", culture = &"fjordfolk", want = {back = "pick"}}],
+	["woodcutter", &"", &"", &"", 0.5, false, {role = &"woodcutter", want = {back = "axe"}}],
+	["smith, hammer at the belt", &"", &"", &"", 0.5, false, {role = &"smith", want = {belt = "hammer"}}],
+	["the same, at work", &"hammer", &"", &"hammer", 0.45, false, {role = &"smith", want = {belt = "hammer"}}],
+]
+
+## One stroke of the hoe (only=hoe), 4 m.
+const HOE: Array = [
+	["hoe, going up", &"hoe", &"", &"hoe", 0.2, false, {role = &"farmer"}],
+	["hoe, up", &"hoe", &"", &"hoe", 0.5, false, {role = &"farmer"}],
+	["hoe, bites", &"hoe", &"", &"hoe", 1.2, false, {role = &"farmer"}],
+	["hoe, bites, a stout old woman", &"hoe", &"", &"hoe", 1.2, false, {role = &"farmer", sex = &"f", age_band = &"elder"}],
+]
+
+## The gestures of lines (only=said): the words, seconds into it, who.
+const SAID: Array = [
+	["*whittles*", 1.2, {role = &"farmer"}],
+	["*takes a swig from a flask*", 1.2, {role = &"woodcutter"}],
+	["*takes a swig from a flask*", 2.1, {role = &"woodcutter", want = {teeth = "free"}}],
+	["*shuffles a greasy deck of cards*", 1.3, {role = &"merchant"}],
+	["*lights another candle*", 1.2, {role = &"scholar", sex = &"f"}],
+	["*munches on cheese*", 1.7, {role = &"farmer", sex = &"f"}],
+	["*counts on their fingers*", 1.2, {role = &"merchant", sex = &"f"}],
+	["*fidgets*", 1.2, {}],
+	["*rattles dice in a pocket*", 1.2, {role = &"commoner"}],
+	["*looks over a shoulder*", 0.95, {sex = &"f"}],
+	["*shudders* Wolves.", 1.2, {}],
+	["*adjusts their hair*", 1.2, {sex = &"f"}],
+	["*touches a cord on their wrist - the oath*", 1.2, {}],
+	["*sniffs*", 1.2, {}],
+	["*spits* Wolves.", 1.0, {}],
+	["*peers at your gear*", 1.2, {}],
+]
+## Habits of their own that raise an arm to the head or over it (only=raised).
+const RAISED: Array = [[&"head", {}], [&"brow", {role = &"farmer"}], [&"look_far", {role = &"herder", sex = &"f"}], [&"stretch", {}]]
+
+var _keep := Callable()               # run before every frame of a row
 var _out := "user://trade_sheet"
 var _only := ""
 var _yaws: Array[float] = YAWS
+var _dist: Array[float] = DIST
 var _t := 0.3
 
 
@@ -92,6 +138,25 @@ func _run() -> void:
 	cam.make_current()
 	if _only == "cloaks":
 		await _cloaks(stage, cam)
+	elif _only == "worn":
+		_yaws = [0.0, -40.0, -90.0, 180.0]
+		_dist = [2.2]
+		await _people(stage, cam, WORN, "worn")
+	elif _only == "hoe":
+		_dist = [4.0]
+		await _people(stage, cam, HOE, "hoe")
+	elif _only == "said":
+		_dist = [2.2]
+		var all: Array = []
+		for g: Array in SAID:
+			all.append([g[0], &"", &"", &"", 0.5, false, g[2], g[1]])
+		await _people(stage, cam, all, "said")
+	elif _only == "raised":
+		_dist = [3.0]
+		var all: Array = []
+		for g: Array in RAISED:
+			all.append([String(g[0]), &"", &"", &"", 0.5, false, g[1], 0.0, IdleManners.HABITS[g[0]]])
+		await _people(stage, cam, all, "raised")
 	else:
 		await _people(stage, cam)
 	stage.queue_free()
@@ -100,7 +165,7 @@ func _run() -> void:
 	quit()
 
 
-func _people(stage: Node3D, cam: Camera3D) -> void:
+func _people(stage: Node3D, cam: Camera3D, who: Array = PEOPLE, sheet := "trades") -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = ResourceLoader.load("res://shaders/voxel.gdshader") as Shader
 	mat.set_shader_parameter(&"conditions", 0.0)
@@ -110,13 +175,18 @@ func _people(stage: Node3D, cam: Camera3D) -> void:
 	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var factory := CrowdRigFactory.new(false)
 	var rows: Array[Image] = []
-	for i in PEOPLE.size():
-		var e := PEOPLE[i] as Array
+	for i in who.size():
+		var e := who[i] as Array
 		var person := {person_seed = 4242 + i * 97, lineage_seed = 3 + i, culture = &"hearthfolk", role = &"commoner", wealth = &"common",
 			sex = &"m", age_band = &"adult"}
 		person.merge(e[6] as Dictionary, true)
+		if e[6].has("want"):
+			person["person_seed"] = 5000
+		if person.has("want"):
+			_seek(person, person["want"] as Dictionary)
+			person.erase("want")
 		factory.begin_frame()
-		factory.request(i, person, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
+		factory.request(i, person, {culture = person.culture, wealth = &"common", variety = 1.0, gore = "off"})
 		var got := factory.take(i, mat, glow)
 		var rig := got["rig"] as CrowdRig
 		var look := got["look"] as NpcLook
@@ -135,6 +205,15 @@ func _people(stage: Node3D, cam: Camera3D) -> void:
 			pose = anim.evaluate(DT)
 		pose = NpcAssembler.apply_posture(pose, look, false, 7.0)
 		ResidentPoses.apply(pose, e[3], float(e[4]), rig.leg_drop_m)
+		_keep = Callable()
+		if e.size() > 8:
+			IdleManners.lay(pose, e[8], look)
+		elif e.size() > 7:
+			rig.say([[e[0], "rest"]])
+			rig._said_seen = Time.get_ticks_msec()
+			rig._said_from = Time.get_ticks_msec() - int(float(e[7]) * 1000.0)
+			IdleManners.apply(pose, look, 0.0, true, true, rig)
+			_keep = func() -> void: rig._said_seen = Time.get_ticks_msec()
 		rig.set_pose(pose)
 		var anvil: Node3D = null
 		if e[3] == &"hammer":
@@ -149,7 +228,24 @@ func _people(stage: Node3D, cam: Camera3D) -> void:
 		rig.queue_free()
 		await process_frame
 	factory.close()
-	await _save(rows, "trades")
+	await _save(rows, sheet)
+
+
+static func _seek(person: Dictionary, want: Dictionary) -> void:
+	for i in 3000:
+		var l := NpcAssembler.look_for(person, {culture = person.culture, wealth = &"common", variety = 1.0, gore = "off"})
+		var ok := true
+		for k: String in want:
+			match k:
+				"face": ok = ok and str(l.acc(&"face_items", [])).contains(str(want[k]))
+				"belt": ok = ok and str(l.acc(&"belt_items", [])).contains(str(want[k]))
+				"teeth": ok = ok and not str(l.acc(&"face_items", [])).contains("pipe") and not str(l.acc(&"face_items", [])).contains("straw")
+				"bare": ok = ok and String(l.feature(&"beard", &"")) == ""
+				_: ok = ok and String(l.acc(StringName(k), &"")) == str(want[k])
+		if ok:
+			return
+		person["person_seed"] = int(person["person_seed"]) + 1
+	push_warning("trade_sheet: nobody has %s" % str(want))
 
 
 ## What is worn over the shoulders, one person for each kind, at rest: front, three-quarter and back.
@@ -206,7 +302,7 @@ func _anvil(hand: Node3D) -> Node3D:
 
 ## One subject: six cells. The camera looks at the height of the hands; the cut is the middle of the window.
 func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Image:
-	var out := Image.create(CELL.x * DIST.size() * _yaws.size(), CELL.y + HEAD, false, Image.FORMAT_RGB8)
+	var out := Image.create(CELL.x * _dist.size() * _yaws.size(), CELL.y + HEAD, false, Image.FORMAT_RGB8)
 	out.fill(Color(0.07, 0.07, 0.09))
 	_label(out, title, Vector2i(6, 3))
 	var hr := (rig.bones[&"hand_r"] as Node3D).global_position
@@ -219,7 +315,7 @@ func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Imag
 			for m: Node in it.find_children("*", "MeshInstance3D", true, false) + ([it] if it is MeshInstance3D else []):
 				whole = whole.merge((m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb())
 	var c := 0
-	for d: float in DIST:
+	for d: float in _dist:
 		for yaw: float in _yaws:
 			var dir := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(yaw))
 			var at := Vector3(mid.x, 1.12, mid.z)
@@ -228,11 +324,13 @@ func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Imag
 			cam.global_position = at + dir * d + Vector3(0, 0.25, 0)
 			cam.look_at(at)
 			for k in (40 if c == 0 else 20):      # the sculpted body and the full meshes come in over some frames
+				if _keep.is_valid():
+					_keep.call()
 				if not pose.is_empty():
 					rig.set_pose(pose)
 				await process_frame
 			for k in 240:             # the near mesh is in, and not in a blink
-				if rig._full and rig._shown.get(&"eyes", &"eyes_open") == &"eyes_open":
+				if rig._full and rig.face.blink < 0.05:
 					break
 				await process_frame
 			await RenderingServer.frame_post_draw

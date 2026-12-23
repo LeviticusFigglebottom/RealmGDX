@@ -265,7 +265,7 @@ func _talk(p: Dictionary) -> Dictionary:
 		await _stand(Vector2(pp.x, pp.z) + Vector2(1.6, 0.0), Vector2(pp.x, pp.z))
 		await process_frame
 		out["prompt"] = LJ.prompt(v)
-		if String(out["prompt"]).begins_with("[E] Talk to "):
+		if String(out["prompt"]).begins_with("[@interact] Talk to "):
 			break
 	await LJ.press(self, v, &"interact")
 	out["ids"] = Array(LJ.card_ids(v))
