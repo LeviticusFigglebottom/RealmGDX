@@ -21,6 +21,7 @@ const CARD_NODE := "ValleyHomesCard"
 const DECOR_NODE := "ValleyHomesDecor"
 const DOOR_REACH_M := 2.4
 const NEAR_M := 8.0
+const DOOR_BIAS_DEG := 12.0             # the way in before the deed beside it, unless he looks at the deed
 const ROOM_BIAS_DEG := 60.0             # "furnish the room" answers only where nothing else does
 
 var last_text := ""                     # the last thing said (toast), for tests and tools
@@ -44,7 +45,23 @@ func _homes(lv: Node) -> ValleyHomes:
 	var h := ValleyHomes.of(s as Object)
 	if h != null:
 		h.ensure_houses(lv.get(&"world") as Object)
+		_real_doors(lv, h)
 	return h
+
+
+## The plan knows a cottage's door as the middle of its front; the raised house has it where its grammar put it. From
+## then on every reader of ValleyHomes.houses (the prompts, the props, the family's doorstep) has the doorway itself.
+func _real_doors(lv: Node, h: ValleyHomes) -> void:
+	for site: String in h.site_ids():
+		var hs := h.house(site)
+		if hs.has("raised"):
+			continue
+		var f := room.frame(lv, site)
+		if not f.is_empty():
+			hs["door"] = f["door"]
+			hs["out"] = f["out"]
+			hs["side"] = f["side"]
+			hs["raised"] = true
 
 
 func _slot(lv: Node) -> int:
@@ -76,9 +93,14 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 		var f := room.frame(lv, site)
 		if ValleyHouseRoom.in_house(f, pos):
 			return _inside_candidates(lv, h, site, bid, f, pos, fwd)
-		out.append({"id": "home:" + site, "site": site, "bid": bid, "pos": Vector3(at.x, pos.y, at.z),
-			"reach": DOOR_REACH_M, "fixed": true})
-		if not f.is_empty() and h.door_open_for(_slot(lv), bid):
+		if f.is_empty() or not h.door_open_for(_slot(lv), bid):
+			out.append({"id": "home:" + site, "site": site, "bid": bid, "pos": Vector3(at.x, pos.y, at.z),
+				"reach": DOOR_REACH_M, "fixed": true})
+		else:
+			# His own open doorway: he looks into it to go in, and at the wall beside it for the deed.
+			var dw: Vector3 = f["door"]
+			out.append({"id": "home:" + site, "site": site, "bid": bid, "pos": Vector3(dw.x, pos.y, dw.z),
+				"reach": DOOR_REACH_M + 0.6, "fixed": true, "bias_deg": DOOR_BIAS_DEG})
 			var by := deed_point(f)
 			out.append({"id": "home_deed:" + site, "site": site, "bid": bid, "do": "deed", "pos": Vector3(by.x, pos.y, by.z), "reach": DOOR_REACH_M, "fixed": true})
 	return out

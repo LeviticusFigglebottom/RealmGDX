@@ -56,6 +56,14 @@ func _run() -> void:
 		var out: Vector3 = hi["out"]
 		var from := door + out * 1.5
 		from.y = v.world.ground_y_at(from.x, from.z)
+		if bool((homes[id] as Dictionary).get("own", false)):
+			var kept_out: float = await _push(from, door - out * 1.5)
+			_ok(kept_out < 1.5, "%s: shut while it is not the player's (%.2f m)" % [id, kept_out])
+			v.world.teleport_player(v.player_actor, from)
+			var vh := ValleyHomes.of(v.session)         # his by code: buying it is test_life_house_inside's
+			(vh.deeds_book().properties[int(vh.house(id)["bid"])] as Dictionary)["owner_slot"] = v.local_slot
+			for _i in 90:
+				await physics_frame
 		var got: float = await _push(from, door - out * 1.5)
 		_ok(got >= 2.95, "%s: from 1.5 m outside to 1.5 m inside (%.2f m of 3)" % [id, got])
 		var on_floor := absf(v.player_actor.global_position.y - door.y) < 0.35
