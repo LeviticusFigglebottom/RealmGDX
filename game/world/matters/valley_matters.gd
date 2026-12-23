@@ -358,9 +358,11 @@ func _ended(lv: Node, t: TownMatters, row: Dictionary) -> void:
 	var his := {}
 	for k: Variant in (row["said"] as Dictionary).keys() + (row["worked"] as Dictionary).keys() + (row.get("acted", {}) as Dictionary).keys():
 		his[int(String(k))] = true
+	var settled := _settle_wishes(lv, row)
 	for k: int in his:
 		t.add_news(k, "ends", String(row["id"]), String(row["won"]))
-		_remember(lv, row, k)
+		if not settled:
+			_remember(lv, row, k)
 	for k in SaveGame.SHARED_SECTION:
 		_journal_end(lv, t, row, k)
 	_end_claimant(lv, row)
@@ -427,6 +429,42 @@ static func _journal_end(lv: Node, t: TownMatters, row: Dictionary, slot: int) -
 		ql.call(&"complete_quest", slot, qid, _now(lv), String(row["text"]))
 	else:
 		ql.call(&"fail_quest", slot, qid, _now(lv), String(row["text"]))
+
+
+## The people lane's PeopleAmbitions, when this build has it (looked up by name, no hard reference); a test's stand-in first.
+static var people_ambitions: Object = null
+
+
+static func _ambitions() -> Object:
+	if people_ambitions != null:
+		return people_ambitions
+	for c: Dictionary in ProjectSettings.get_global_class_list():
+		if String(c["class"]) == "PeopleAmbitions":
+			return load(String(c["path"])) as Object
+	return null
+
+
+## A matter that was somebody's own wish ("settles": the ambition's template) is told to PeopleAmbitions, once a claimant, won
+## or not, with the player's deed that brought it about (0 when none did). It writes the event, the mood and the opinions, so
+## where it is here nothing is written besides: true. False without it.
+static func _settle_wishes(lv: Node, row: Dictionary) -> bool:
+	var id := String(row["id"])
+	var m := TownMatters.matter(id)
+	var pa := _ambitions() if m.has("settles") else null
+	var d := _session(lv).deeds
+	if pa == null or d == null or not pa.has_method(&"settle"):
+		return false
+	d.ensure()
+	var won := String(row["won"])
+	var deed := 0
+	for k: Variant in (row.get("deeds", {}) as Dictionary).keys():
+		if String((row["worked"] as Dictionary).get(k, "")) == won:
+			deed = int((row["deeds"] as Dictionary)[k])
+	for s: String in TownMatters.sides(id):
+		var who := int(d.store.person_by_key(StringName(String((m[s] as Dictionary)["key"]))))
+		if who != 0:
+			pa.call(&"settle", d.store, who, StringName(String(m["settles"])), s == won, deed)
+	return true
 
 
 ## The people of a matter think of him by where he stood (their opinion in the town's own store): well when he stood by them,
@@ -872,7 +910,8 @@ func _send_runner(lv: Node) -> void:
 	if key != "":
 		_run = _take(res, key, me, me)
 		_run_words = "after_bark" if String(n["kind"]) == "after" else "runner_bark"
-		_last_runner = key
+		if String(n["kind"]) != "after":
+			_last_runner = key
 		_run_since = _now(lv)
 	_run_t = 0.0
 	_run_called = false
@@ -1431,7 +1470,8 @@ func _work(lv: Node, t: TownMatters, s: String) -> Dictionary:
 				return {"ok": false, "why": "cost", "text": TownMatters.word("why_cost")}
 			if String(w["do"]) == "lie":
 				opts["victim_key"] = String((m[TownMatters.other(s)] as Dictionary)["key"])
-			ses.deeds.record(slot, {"lie": &"Lie", "pay_in": &"Gift"}.get(String(w["do"]), &"Trade"), opts)
+			var rec := ses.deeds.record(slot, {"lie": &"Lie", "pay_in": &"Gift"}.get(String(w["do"]), &"Trade"), opts)
+			t.note_deed(slot, int(rec.get("event", 0)))
 	t.work(slot, s)
 	log.append({"day": t.day, "what": "work", "id": id, "side": s})
 	return {"ok": true, "text": text}

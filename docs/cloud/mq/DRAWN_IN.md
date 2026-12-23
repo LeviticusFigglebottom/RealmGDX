@@ -97,7 +97,8 @@ councillors for six weeks, who votes as was promised for the seat (`mandate`) on
 from the Chronicle. Orin would pay the watch and lower the toll; Marta would lower the toll and pay the watch no more; Lyra would pay the watch and leave the toll.
 It is the first quarrel of a new journey whenever the seat is empty. Seven of the trades write a name; his word and the names he brings are counted with them; the day is said by all three, the book is read that day.
 Whoever he takes it up for is an errand in the journal ("Lyra and the trades' seat": what is left to do, when it is read), closed as done or failed that day; the losers think less of him, the one he stood by
-better, won or lost (`PersonStore.nudge_rel`). Asked about themselves, the three name each other (and the holder afterwards) instead of "the guild seat" in one voice.
+better, won or lost (`PersonStore.nudge_rel`). When the people lane's `PeopleAmbitions` is in the build it is told instead, once a claimant (`settle(store, holder, template, won, deed event)`),
+and writes the event, the mood and the opinions itself. Asked about themselves, the three name each other (and the holder afterwards) instead of "the guild seat" in one voice.
 The valley's quest director no longer draws an `ambition_blocked` with nobody behind it (`real_wishes_only`); chronicle/ is untouched.
 
 **The claimant.** While the wanted board names somebody after the ruler's chair, whoever is asked knows the name, for or against. Dain and Rowan argue it as a matter. Paying the party feeds it, evidence written down opens the
@@ -134,4 +135,29 @@ three people in a row began "You'll have heard ..." (six openings, taken in turn
 **Found only by living it:** a situation in the Chronicle broke the day's reading, and two people still stood quarrelling the noon after a night; both have a check now (VM14).
 
 The driver's own part: it carried Vela's paper but asked nobody for a name, so in the three votes only his word counted, and whether it turned any of them was not measured; that names turn a vote is `test_valley_matters_2` VM10 and VM12.
+
+### Part two, the same two journeys (2026-12-23)
+
+The driver now stands about for a great event too, speaks for the first side in every other quarrel and in every event, and goes to the hall whenever the matter is settled the next morning. Same machine, NOT GPU-verified.
+
+| | A Land at War, seed 11 | sandbox, seed 7 |
+| --- | --- | --- |
+| The quarrels | the trades' seat (day 2), the claim on the ruler's chair (day 13), the iron (day 24) | the trades' seat (day 2), the claim (day 13), the stall toll (day 24) |
+| Great events | Harvest Home (heard on day 3), a second feast a fortnight later | Harvest Home (day 3), the Fortnight Fair (day 23) |
+| Heard with his own ears | 6 quarrels and 2 events | 6 and 2 |
+| Could step up | 10 times (2 at the hall's door) | 11 (3 at the hall) |
+| Told by others he greeted | 11 | 11 |
+| Somebody ran up to him | 4 | 6 |
+| He took a side / took on a side's work | 4 / 2 | 4 / 2 |
+| What came of it | the seat to Marta, **against** his word for Orin (3 names each and the draw); the town shut its doors to the claimant, without him; the iron to the forge, as he worked | the seat to Orin, as he spoke; the doors shut, without him; the toll left, against his word |
+| Named a week later | 3, two of them his: "We lost it, you and me. I'd ask you again." | 2, both his: "You spoke for me. I sit there in a clean shirt because of it." |
+| In his journal | "Orin and the trades' seat": failed | "Orin and the trades' seat": completed; "Vela and the stall toll": failed |
+| SCRIPT ERROR | 0 | 0 |
+
+**What this does not show.** In neither world did a host, a peace, a new ruler, a lost caravan or people on the road come within the thirty days (section 1 says how rare they are): only the feasts were lived.
+That each of the others is found where the world tells it, and is played out, is `test_valley_matters_4` VM35 and `test_valley_matters_3` VM27 (a host cried by the herald's own code).
+The driver takes a paper and asks nobody for a name. Its man has no rank: the acts of rank are `test_valley_matters_4` VM31 to VM34.
+
+SILENT_ROW
+
 Next: QA plays it blind and says in plain words what the realm's quarrel was about.

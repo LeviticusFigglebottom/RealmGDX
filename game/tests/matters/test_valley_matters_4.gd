@@ -9,7 +9,16 @@ extends "res://tests/matters/test_valley_matters_3.gd"
 ##   VM34  the claimant: he may back him by the plot desk; a plot of the realm's about somebody else is never named on the card
 ##   VM35  every great event is found where the world really tells it: the herald's own cries and the refugees' (RealmWatch), a
 ##         caravan the Chronicle lost; planted: after the days they are news, none of them
+##   VM36  the trades' seat is told to the people lane's PeopleAmbitions once a claimant, won or not, with his deed (a stand-in
+##         here), and nothing is written besides; without it the town remembers by itself
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters_4.gd
+
+
+class StandIn extends RefCounted:
+	var calls: Array = []
+	func settle(store: Object, holder: int, template: StringName, won: bool, deed: int) -> void:
+		calls.append([store != null, holder, template, won, deed])
+
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 
@@ -218,6 +227,43 @@ func _run_four() -> void:
 	var want := ["war_goes_on", "peace_made", "new_ruler", "two_claimants", "host_near", "refugees"]
 	_ok("VM35", want.all(func(x: String) -> bool: return found.has(x) and String(found[x]) != "") and not str(found).contains("Hear ye") and not lost_ev.is_empty() and lost_found and old.is_empty(),
 		"each great event has its true source", [found.keys(), lost_ev.get("text", "none lost"), lost_found, old.size()])
+
+	# VM36
+	var tell := func(with: Object) -> Array:
+		ValleyMatters.people_ambitions = with
+		begin.call({"council": true})
+		t.cur["lean"] = 0
+		t.seat = {}
+		ValleyManor.of(v.session).purse_move(slot, 50)
+		vm._ctx = {"kind": "matter"}
+		vm.act(v, "side:b")
+		var worked := vm.act(v, "work:b")
+		vm._ctx = {}
+		var was := [_opinion("marta_quillfeather"), _opinion("orin_forge")]
+		var row := {}
+		for e: Dictionary in t.advance({"seed": 11, "day": int(t.cur["decide"]), "bands": {}, "situations": [], "motions": {}, "closed": {}, "can_table": [], "council": true}):
+			if e.has("ended"):
+				row = e["ended"]
+		vm._ended(v, t, row)
+		return [bool(worked.get("ok", false)), row, _opinion("marta_quillfeather") - int(was[0]), _opinion("orin_forge") - int(was[1])]
+	var si := StandIn.new()
+	var with_it: Array = tell.call(si)
+	t.day = _day()
+	t.seat = {}
+	var without: Array = tell.call(null)
+	var theirs := ValleyMatters._ambitions() != null                 # their class is in this build: then it writes, not we
+	var row36: Dictionary = with_it[1]
+	var deed_id := int((row36["deeds"] as Dictionary).get(str(slot), 0))
+	var seen := {}
+	for c36: Array in si.calls:
+		seen[int(c36[1])] = c36
+	var right := si.calls.size() == 3 and seen.size() == 3
+	for s36: String in ["a", "b", "c"]:
+		var pid := _person(String((TownMatters.matter("trades_seat")[s36] as Dictionary)["key"]))
+		right = right and seen.has(pid) and bool(seen[pid][0]) and String(seen[pid][2]) == String(TownMatters.matter("trades_seat")["settles"]) and bool(seen[pid][3]) == (s36 == String(row36["won"])) \
+			and int(seen[pid][4]) == (deed_id if String(row36["won"]) == "b" else 0)
+	_ok("VM36", bool(with_it[0]) and right and deed_id != 0 and int(with_it[2]) == 0 and int(with_it[3]) == 0 and (theirs or int(without[2]) > 0) and si.calls.size() == 3,
+		"told once a claimant, and written once", [si.calls, row36.get("won"), with_it.slice(2), without.slice(2), theirs])
 	v.queue_free()
 	for _i in 3:
 		await process_frame

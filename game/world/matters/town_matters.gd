@@ -251,7 +251,7 @@ func _decided(snap: Dictionary) -> String:
 
 func _end(won: String) -> Dictionary:
 	var row := {"id": String(cur["id"]), "began": int(cur["began"]), "day": day, "won": won, "heard": int(cur["heard"]) + int(bool(cur.get("told", false))), "said": (cur["said"] as Dictionary).duplicate(), "worked": (cur["worked"] as Dictionary).duplicate(),
-		"told": {}, "args": (cur.get("args", {}) as Dictionary).duplicate(), "acted": (cur.get("acted", {}) as Dictionary).duplicate(),
+		"told": {}, "deeds": (cur.get("deeds", {}) as Dictionary).duplicate(), "args": (cur.get("args", {}) as Dictionary).duplicate(), "acted": (cur.get("acted", {}) as Dictionary).duplicate(),
 		"text": String(((matter(String(cur["id"])).get("ends", {}) as Dictionary).get(won, {}) as Dictionary).get("text", "")).format(cur.get("args", {}))}
 	if (matter(String(cur["id"]))["ground"] as Dictionary).has("seat"):
 		seat = {"key": String((matter(String(cur["id"]))[won] as Dictionary)["key"]), "since": day, "until": day + rule("seat_days")}
@@ -367,6 +367,14 @@ func work(slot: int, s: String) -> Dictionary:
 		return {"ok": false, "why": why}
 	cur["worked"][str(slot)] = s
 	return {"ok": true, "side": s}
+
+
+## The event his work for a side left in the town's store: the cause of what comes of it.
+func note_deed(slot: int, event: int) -> void:
+	if not cur.is_empty() and event != 0:
+		if not cur.has("deeds"):
+			cur["deeds"] = {}
+		cur["deeds"][str(slot)] = event
 
 
 ## A name on the paper he carries. Returns {ok, n, need, full}.

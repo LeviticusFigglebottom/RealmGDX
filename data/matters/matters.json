@@ -491,7 +491,7 @@
           "b_with": "We lost to a woman who was yawning. I shan't forget you tried."
         }
       },
-      "wish": true
+      "wish": true, "settles": "guild_seat"
     },
     "usurper": {
       "title": "the claim on the ruler's chair",
