@@ -327,7 +327,9 @@
   "politics.succession_crisis_rate": "No draw uses it: neither the Chronicle nor the council's model asks it when a crown changes hands (the same worlds at 0 and at 3).",
   "time.travel_compression": "A trip is told when it is made, not ridden in real time: the seconds it reckons are shown nowhere.",
   "rng.salt.mag": "Drawn only for spells of one's own making, which no key casts.",
-  "crafting.promoted_cap": "A bound on what the machine keeps, not a rule of a journey: it lets go of a made thing's story only past sixty-four of them."
+  "crafting.promoted_cap": "A bound on what the machine keeps, not a rule of a journey: it lets go of a made thing's story only past sixty-four of them.",
+  "history.chronicler_bias": "Applied only to a summary of the book no page asks for (JournalChronicleModel.chronicle_book); the book a player opens is written the same.",
+  "content.gore_decay_days": "Read only by the wildlife model's tracks, which never age in play: the trails a player reads are laid fresh."
  },
  "knob_options": {
   "sim.injector_set": {

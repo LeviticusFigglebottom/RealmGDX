@@ -4710,7 +4710,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {
@@ -4752,7 +4753,8 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
-        "res://tests/config_live/test_config_live_road_sims.gd"
+        "res://tests/config_live/test_config_live_road_sims.gd",
+        "res://tests/config_live/test_config_live_wilds.gd"
       ]
     },
     {

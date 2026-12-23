@@ -15,6 +15,7 @@ extends SceneTree
 ##   JW07  factions.cults off: no cult leader rises where one would have
 ##   JW08  planted: the same rules under misspelt keys change nothing
 ##   JW09  player.gather_yield: what a dig, a hunt and a snare bring home
+##   JW10  culture.holiday_density and culture.minor_observances: the feast days Belorgard keeps in a year (TownRhythm)
 ##   godot --headless --path game --script res://tests/config_live/test_config_live_wilds.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -131,6 +132,7 @@ func _go() -> void:
 	_rules()
 	_caster()
 	_villains()
+	_feast_rules()
 	quit(u.finish())
 
 
@@ -188,6 +190,26 @@ func _rules() -> void:
 	var dark := JourneyWilds.road_scales({"monsters.night_bonus": 0.0}, true)
 	u.check(is_zero_approx(float(dark.get("beast_on_kill", 1.0))) and is_zero_approx(float(dark.get("ghost", 1.0))) and JourneyWilds.road_scales({"monsters.night_bonus": 0.0}, false).is_empty(),
 		"JW05 night bonus 0: none after dark, as before by day", dark)
+
+
+## Feast days in one year at a town, under the journey's rules laid on it as the valley lays them.
+static func _feasts(ov: Dictionary) -> Dictionary:
+	var town := TownRhythm.with_feast_rules({"entity": 5, "tier": "town", "culture": "hearthfolk"}, ov)
+	var out := {"holiday": 0, "observance": 0}
+	for d in 360:
+		var r := TownRhythm.feast_of(11, town, "hearthfolk", d, d + 1)
+		if not r.is_empty():
+			out[String(r["from"])] += 1
+	return out
+
+
+func _feast_rules() -> void:
+	var got := {"as_it_is": _feasts({}), "core": _feasts({"culture.holiday_density": 0.0}), "long": _feasts({"culture.holiday_density": 2.0}),
+		"none_small": _feasts({"culture.minor_observances": 0.0}), "often": _feasts({"culture.minor_observances": 2.0}), "fault": _feasts({"culture.holidays": 0.0})}
+	u.check(got["core"]["holiday"] < got["as_it_is"]["holiday"] and got["core"]["holiday"] > 0 and got["long"]["holiday"] > got["as_it_is"]["holiday"],
+		"JW10 the town keeps only the core holidays, or keeps every one longer", got)
+	u.check(got["none_small"]["observance"] == 0 and got["none_small"]["holiday"] == got["as_it_is"]["holiday"] and got["often"]["observance"] > got["as_it_is"]["observance"] and got["as_it_is"]["observance"] > 0
+		and got["fault"] == got["as_it_is"], "JW10 the small feast days: none, or oftener; planted: a misspelt rule changes nothing", got)
 
 
 class FakeSession extends RefCounted:
