@@ -178,3 +178,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 05:54 UTC: 055027_spider7 final: 18 of 18, S4d green (3 of 3 visits).
 - 2026-12-23 06:04 UTC: **054750_answers3 final: parries mended for all 25 bosses; hive_queen still cannot be dodged; DD1 red for barrow_king, gaoler and grey_lady.** **054304_press: the branch breaks Ser Aldric's lesson (no parry counted, OQ06 to OQ12 red) and his prompt after a lost bout (BT1); the feeder is 31 of 31 in test_bout_and_guard.** arms2: parts 2 and 3 run.
 - 2026-12-23 06:09 UTC: 054304_press: checked on the parent ad69750d as well, 31 of 31: the empty prompt is the branch's. 052942_aldric2 final: its one red, MIGHT8 (c), is on 533491564 too.
+- 2026-12-23 06:10 UTC: 054754_arms2: two of the four parts were killed for memory (each fight's own site is never let go, 0.4 GB a foe); it goes on in pieces of three foes, 10 of 107 are there.
