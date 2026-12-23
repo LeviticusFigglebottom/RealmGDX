@@ -130,7 +130,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	_apply_camera(float(feel.kick_deg), float(feel.kick_deg) * 0.45 * yaw_sign, float(feel.shake), float(feel.fov_punch))
 	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", dir) as Vector3)
 	_play(feel.audio, at)
-	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill):
+	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill) and not _driven(tid, dir, ev):
 		_knock(tid, dir, float(feel.knock_m))
 	if bool(ev.riposte):
 		_riposte_until = 0.0
@@ -461,6 +461,14 @@ func _knock(id: String, dir: Vector3, metres: float) -> void:
 	var kb: Dictionary = CombatImpactFeel.doc().get("knockback_m", {})
 	var secs := float(kb.get("knock_ms", 160)) / 1000.0
 	_knocks.append({"id": id, "dir": dir, "left": metres, "speed": metres / maxf(secs, 0.02)})
+
+
+## A heavy blow or a riposte that goes home may send him where the place has him (PlaceDanger).
+func _driven(tid: String, dir: Vector3, ev: Dictionary) -> bool:
+	if String(ev.kind) == "blocked_by_enemy" or not (bool(ev.heavy) or bool(ev.riposte)) or host == null or not host.has_method(&"_melee_foes"):
+		return false
+	var foes: Variant = host.call(&"_melee_foes")
+	return foes != null and foes.has_method(&"drive") and not (foes.call(&"drive", tid, dir, slot) as Dictionary).is_empty()
 
 
 func _step_knocks(dt: float) -> void:

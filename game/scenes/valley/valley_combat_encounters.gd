@@ -55,6 +55,10 @@ var visuals_built: bool = false
 var sim_time: float = 0.0
 
 var _world: ValleyWorld = null
+## The place in the fight (PlaceDanger), as DungeonBestiary has it.
+signal drives(id: String, who: String, kind: String)
+signal went_over(id: String, who: String, danger: Dictionary, slot: int)
+var place := PlaceDanger.new()
 var _style: RigStyle = null
 
 var _encounters_root: Node3D = null
@@ -141,6 +145,8 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	prepare_for_teardown()
 	_torn_down = false
 	_world = world
+	place.floor_fn = _place_floor
+	place.barred_fn = _place_barred
 	world_seed = p_seed
 	visuals_built = build_visuals
 	sim_time = 0.0
@@ -272,6 +278,17 @@ func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
 	if _world != null and is_instance_valid(_world):
 		return _world.ground_y_at(x, z)
 	return fallback_y
+
+
+func _place_floor(p: Vector3) -> Dictionary:
+	if _world == null or not is_instance_valid(_world):
+		return {}
+	var y := _world.ground_y_at(p.x, p.z)
+	return {"y": y, "lava": false} if is_finite(y) else {}
+
+
+func _place_barred(a: Vector3, b: Vector3) -> bool:
+	return is_inside_tree() and HitSweeper.world_blocks(get_world_3d().direct_space_state, a + Vector3(0.0, 0.8, 0.0), Vector3(b.x, a.y + 0.8, b.z))
 
 
 func _resolve_anchors(world: ValleyWorld) -> Dictionary:
@@ -1130,7 +1147,7 @@ func apply_player_melee_hit(
 
 	for tgt_v: Variant in _all_targets():
 		var tgt: Dictionary = tgt_v as Dictionary
-		if not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)):
+		if not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)) or tgt.has("over"):
 			continue
 		var friend := bool(tgt.get("friendly", false))
 		if friend and ff <= 0.0:
@@ -1815,6 +1832,8 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		src["said_press"] = true
 		duelist_said.emit("\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"", false)
 	src["attack_connected"] = true
+	if String(info.get("attack_id", "")) == "drive" and result == "hit":
+		ev["drove"] = src.get("drive", {})
 	FoeTemper.landed(src, target, res)
 	if res == "parry":
 		_parry_seq += 1
@@ -1973,7 +1992,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"state": state,
 			"windup_frac": clampf(float(t.get("windup_clock", t.get("state_t", 0.0))) / windup, 0.0, 1.0) if state == "windup" else 0.0,
 			"windup_sec": windup,
-			"heavy": bool(t.get("attack_heavy", false)) or bool(t.get("guard_break", false)),
+			"heavy": bool(t.get("attack_heavy", false)) or bool(t.get("guard_break", false)) or not (t.get("drive", {}) as Dictionary).is_empty(),
 			"hostile": (bool(t.get("aggro", false)) or bool(t.get("spar_active", false))) and not friendly,
 			"friendly": friendly,
 			"side": String(t.get("side", "")),
@@ -2100,6 +2119,8 @@ func tick_encounters(
 
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
 	for f: Dictionary in _fighters:
+		if _tick_over(f, safe_dt):
+			continue
 		_tick_thrown(f, safe_dt)
 		if not bool(f["alive"]):
 			_tick_corpse(f, safe_dt)
@@ -2115,6 +2136,9 @@ func tick_encounters(
 	# 3. Step Deepwood Wolves with <= 95 m culling
 	var beasts_moved := false
 	for w: Dictionary in _wolves:
+		if _tick_over(w, safe_dt):
+			beasts_moved = true
+			continue
 		if not bool(w["alive"]):
 			if float(w.get("corpse_t", -1.0)) > 0.0:
 				w["corpse_t"] = float(w["corpse_t"]) - safe_dt
@@ -2209,7 +2233,7 @@ func _player_shoves(rows: Array) -> void:
 		var best: Dictionary = {}
 		var best_m := float(by.get("shove_reach_m", 1.75))
 		for f: Dictionary in _fighters:
-			if not bool(f["alive"]) or not bool(f.get("present", true)) or bool(f.get("friendly", false)) or not (bool(f["aggro"]) or bool(f["spar_active"])):
+			if not bool(f["alive"]) or not bool(f.get("present", true)) or bool(f.get("friendly", false)) or not (bool(f["aggro"]) or bool(f["spar_active"])) or f.has("over"):
 				continue
 			var to := ((f["pos"] as Vector3) - a.global_position) * Vector3(1, 0, 1)
 			var gap := to.length() - (float(by.get("shove_give_m", 0.5)) if String(f["id"]) == String(mine.at) else 0.0)
@@ -2226,7 +2250,94 @@ func _player_shoves(rows: Array) -> void:
 		var sh := CombatData.shove()
 		_apply_damage_to_target(best, {"raw_damage": float(sh.get("dmg_crush", 2.0)), "armor_pierce": 0.0, "poise_damage": float(sh.get("poise", 1.5)) * 10.0,
 			"guard_break": bool(best.get("blocking", false)), "hit_stop_ms": 40, "hit_dir": ahead, "attacker_slot": int(r["slot"]), "attacker_pos": a.global_position, "source": "melee"})
-		nudge_target(String(best["id"]), ahead * float(by.get("shove_knock_m", 0.35)))
+		if drive(String(best["id"]), ahead, int(r["slot"])).is_empty():
+			nudge_target(String(best["id"]), ahead * float(by.get("shove_knock_m", 0.35)))
+
+
+## Pushed hard along `way` by the player of `by_slot`: DungeonBestiary.drive, on the open ground. He who goes over an edge
+## lands below and fights on from there if he can; out of deep water he climbs where he went in. His pack stays on the edge.
+func drive(id: String, way: Vector3, by_slot: int) -> Dictionary:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or not bool(t.get("present", true)) or bool(t.get("friendly", false)) \
+			or not (String(t.get("kind", "")) in ["bandit", "soldier", "chief", "wolf"]) or t.has("over") or String(t.get("state", "")) in ["yielded", "defeated"]:
+		return {}
+	var feet: Vector3 = t["pos"]
+	var d := place.ahead(feet, way, PlaceDanger.num("push", "reach_m", 0.8) + float(t.get("radius", 0.45)) * 0.5)
+	if d.is_empty() or String(d.kind) == "load":
+		return {}
+	var strong := String(t["kind"]) == "chief" or float(t.get("height", 1.7)) > PlaceDanger.num("push", "big_m", 2.4)
+	if strong and sim_time < float(t.get("place_at", -INF)):
+		return {}
+	t["place_at"] = sim_time + PlaceDanger.num("push", "again_s", 6.0)
+	var kind := String(d.kind)
+	var row := PlaceDanger.kind_row(kind)
+	var part := PlaceDanger.share(d, strong, float(t.get("armor_dr", 0.0)))
+	var raw := float(t["max_hp"]) * part / maxf(0.15, 1.0 - float(t.get("armor_dr", 0.0)) * 0.1)      # (no mail helps against it)
+	if strong and float(t["hp"]) <= raw * 1.5:
+		raw = 0.0
+	var reel := PlaceDanger.num("strong", "reel_s", 0.7) if strong else float(row.get("reel_s", 1.0))
+	if not strong:
+		if kind == "fire":
+			nudge_target(id, way.normalized() * (float(d.d) + 0.3))
+		else:
+			t["over"] = PlaceDanger.over(d)
+			if kind == "edge":                       # the ground goes on down there: he does not come up again
+				t["over"]["whole"] = float(t["over"]["down"])
+				t["over"]["stays"] = true
+			else:
+				t["over"]["whole"] = maxf(float(t["over"]["whole"]), reel)
+				reel = 0.6                           # (of it the most is spent down there)
+	if raw > 0.0:
+		_apply_damage_to_target(t, {"raw_damage": raw, "armor_pierce": 0.9, "poise_damage": 0.0, "unguarded": true, "hit_stop_ms": 90, "hit_dir": way,
+			"source": "place", "damage_type": String(row.get("dtype", "crush")), "attacker_slot": by_slot})
+	if bool(t["alive"]):
+		_stagger_target(t, reel + (float(t["over"]["whole"]) if t.has("over") else 0.0))
+		t["stagger_t"] = maxf(reel, float(t.get("net_t", 0.0)))      # (it runs from when he is on his feet's ground again)
+		t["drive"] = {}
+	went_over.emit(id, String(t["display_name"]), d.merged({"strong": strong, "dead": not bool(t["alive"])}), by_slot)
+	return d
+
+
+## On his way down, lying there, or climbing out: true while the place has him and his own mind does not move him.
+func _tick_over(t: Dictionary, dt: float) -> bool:
+	if not t.has("over"):
+		return false
+	var o: Dictionary = t["over"]
+	var alive := bool(t["alive"])
+	o.t = float(o.t) + dt
+	var from: Vector3 = t["over_from"] if t.has("over_from") else t["pos"]
+	t["over_from"] = from
+	var at := PlaceDanger.over_at(o, from, alive and not o.has("stays"))
+	var actor := t.get("actor", null) as EncounterActor
+	if actor == null:                                # a beast: its record is where it is drawn
+		t["pos"] = at
+	elif is_instance_valid(actor):
+		actor.global_position = at
+		t["lies_y"] = at.y
+	if alive and float(o.t) >= float(o.whole):
+		t["pos"] = Vector3(at.x, _ground_y(at.x, at.z, at.y), at.z) if o.has("stays") else from
+		for k: String in ["over", "over_from", "lies_y"]:
+			t.erase(k)
+		return false
+	if not alive:
+		if float(o.t) >= float(o.down) and actor == null:
+			t.erase("over")
+		return false
+	if actor != null and is_instance_valid(actor):
+		actor.targets = []
+		actor.move_speed_now = 0.0
+		actor.encounter_tick(dt)
+		actor.global_position = at
+	return true
+
+
+## Has he the hero between himself and a danger? Then his next blow is a shove that is meant to put him in it.
+func _drive_for(f: Dictionary, row: Dictionary) -> Dictionary:
+	var hero := row.get("actor", null) as RigActor
+	if sim_time < place.free_at or String(f["kind"]) != "bandit" and String(f["kind"]) != "chief" or bool(f.get("ranged", false)) \
+			or hero == null or not is_instance_valid(hero) or hero.is_down() or hero.carrier != null or hero.is_swimming:
+		return {}
+	return place.ahead(hero.global_position, hero.global_position - (f["pos"] as Vector3), PlaceDanger.num("drive", "reach_m", 1.1))
 
 
 ## An arrow reached a body: the body answers it (block in the front arc, parry, dodge i-frames) like any blow.
@@ -2270,7 +2381,7 @@ func _tick_corpse(f: Dictionary, dt: float) -> void:
 	if t > _CORPSE_S - _CORPSE_STILL_S:
 		actor.encounter_tick(dt)
 	elif t < _CORPSE_LEAVE_S:
-		actor.global_position.y = (f["pos"] as Vector3).y - smoothstep(0.0, 1.0, 1.0 - maxf(t, 0.0) / _CORPSE_LEAVE_S) * 0.6
+		actor.global_position.y = float(f.get("lies_y", (f["pos"] as Vector3).y)) - smoothstep(0.0, 1.0, 1.0 - maxf(t, 0.0) / _CORPSE_LEAVE_S) * 0.6
 	if t <= 0.0:
 		actor.visible = false
 
@@ -2420,6 +2531,8 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 ## From how far the loaded attack is started: the weapon's own reach (capsule centre to tip) for a cut, an arm's
 ## length for the shield, a leg's length for the boot.
 func _attack_start_m(f: Dictionary) -> float:
+	if not (f.get("drive", {}) as Dictionary).is_empty():
+		return PlaceDanger.num("drive", "from_m", 1.1)
 	match String(f["attack_id"]):
 		"buckler_bash":
 			return 1.0
@@ -2441,6 +2554,12 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 		return false
 	var spec := _attack_spec(f)
 	FoeTemper.shape(f, spec)
+	var over: Dictionary = f.get("drive", {})
+	if not over.is_empty():                         # his weight behind it: no guard stops it, a step aside does
+		spec.merge({"id": "drive", "dir": "thrust", "heavy": false, "kind": &"shove", "guard_break": false,
+			"seg": EncounterActor.SEG_FOOT if String(f.get("shield_kind", "")).is_empty() else EncounterActor.SEG_SHIELD,
+			"windup_s": maxf(float(spec["windup_s"]), PlaceDanger.num("drive", "windup_s", 0.95)),
+			"damage": float(spec["damage"]) * PlaceDanger.num("drive", "damage", 0.35), "knock_mps": PlaceDanger.num("drive", "knock_mps", 10.0)}, true)
 	var began := actor.begin(spec) if actor != null else (striker.begin(spec) if striker != null else false)
 	if not began:
 		pool.release(String(f["id"]), sim_time)
@@ -2452,6 +2571,10 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	f["blocking"] = false
 	f["attack_connected"] = false
 	f["swings"] = int(f.get("swings", 0)) + 1
+	if not over.is_empty():
+		f["windup_sec"] = float(spec["windup_s"])
+		place.free_at = sim_time + PlaceDanger.num("drive", "again_s", 7.0)
+		drives.emit(String(f["id"]), String(f["display_name"]), String(over.kind))
 	if bool(f.get("spar_active", false)) and String(f["attack_id"]) == "sweep" and not bool(f.get("said_sweep", false)):
 		f["said_sweep"] = true
 		duelist_said.emit("\"Now the wide one. No guard holds it and no blade turns it. Step out of it!\"", false)
@@ -2720,6 +2843,13 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					var off := angle_difference(hero.rotation.y, atan2(pos.x - player_pos.x, pos.z - player_pos.z))
 					if absf(off) > _FLANK_MAX_RAD:
 						apart = -signf(off) * 0.5
+				f["drive"] = _drive_for(f, row) if ready and dist < 3.0 else {}
+				if absf(apart) < 0.5 and hero != null and is_instance_valid(hero):       # round to where he can be driven from
+					var bad := place.bad_side(hero, player_pos, sim_time)
+					if bad != Vector3.ZERO:
+						var side := angle_difference(atan2(pos.x - player_pos.x, pos.z - player_pos.z), atan2(-bad.x, -bad.z))
+						if absf(side) > 0.35:
+							apart = signf(side) * 0.5
 				if ready and dist <= _attack_start_m(f):
 					if not _brain_begin_windup(f, pool):
 						f["cooldown_t"] = 0.25
@@ -2792,6 +2922,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		pos = round_it.next(was, pos, dt, player_pos if engaged and closing else (f["home_pos"] as Vector3 if state in ["return", "flee"] else Vector3.INF))
 	if round_it.bent and move_speed_actual > 0.3 and (closing or door != Vector2.INF or not engaged or state in ["return", "flee"]):
 		f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(pos.x - was.x, pos.z - was.z), 12.0 * dt)
+	if String(f["kind"]) != "soldier" or place.fires_fn.is_valid() and not (place.fires_fn.call() as Array).is_empty():
+		pos = place.step(was, pos, engaged and String(f["kind"]) != "soldier" and not (state in ["return", "flee"]))
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
 
@@ -3225,6 +3357,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
 
 	pos = WalkRound.of(w).next(w["pos"], pos, dt)
+	if state != "active":                             # (a spring that is begun carries it where it carries it)
+		pos = place.step(w["pos"], pos, bool(w["aggro"]) and state != "return")
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)

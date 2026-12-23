@@ -51,6 +51,8 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 	_bounds_lo = p_centre - Vector3(REACH_M, 40.0, REACH_M)
 	_bounds_hi = p_centre + Vector3(REACH_M, 40.0, REACH_M)
 	add_to_group(PROJECTILE_GROUP)
+	place.floor_fn = _place_floor
+	place.barred_fn = _place_barred
 	_spawn_occupants()
 	for rec: Dictionary in occupants:
 		rec.lurk = false                  # there is no ceiling to cling to out here
@@ -60,6 +62,15 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 			if c is GeometryInstance3D:
 				(c as GeometryInstance3D).visibility_range_end = DRAW_M
 				(c as GeometryInstance3D).layers = 1
+
+
+func _place_floor(p: Vector3) -> Dictionary:
+	var gy := float(wild.call(&"ground_y_at", p.x, p.z))
+	return {"y": gy, "lava": false} if is_finite(gy) else {}
+
+
+func _place_barred(a: Vector3, b: Vector3) -> bool:
+	return is_inside_tree() and HitSweeper.world_blocks(get_world_3d().direct_space_state, a + Vector3(0.0, 0.8, 0.0), Vector3(b.x, a.y + 0.8, b.z))
 
 
 ## The nearest place to stand on the column of `c`, or (-1, -1, -1): the world's ground, unless it is water, a cliff or

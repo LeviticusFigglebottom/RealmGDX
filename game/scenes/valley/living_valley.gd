@@ -1932,6 +1932,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.combat_hit.connect(_on_combat_hit)
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 		df.stirring.connect(_on_foe_stirring)
+		_place_to(df)
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
@@ -2804,7 +2805,14 @@ func site_dungeon_trap_tick() -> String:
 		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
-	var at := t.pos as Vector3
+	_trap_goes_off(row, t.pos as Vector3)
+	if hud != null:
+		hud.show_toast(String(row[3]))
+	_hud_last_sig = ""
+	return String(t.trap)
+
+
+func _trap_goes_off(row: Array, at: Vector3) -> void:
 	if String(row[1]) != "":
 		var fx := spell_form_vfx()
 		match String(row[2]):
@@ -2812,10 +2820,6 @@ func site_dungeon_trap_tick() -> String:
 			"vent": fx.play(String(row[1]), "cone", at, at + Vector3(0.0, 2.4, 0.0), {scale = 1.2})
 			"cloud": fx.play(String(row[1]), "aura", at, at, {life = 4.0})
 			_: fx.play(String(row[1]), "touch", at + Vector3(0.0, 1.0, 0.0), at + Vector3(0.0, 0.1, 0.0), {scale = 2.2})
-	if hud != null:
-		hud.show_toast(String(row[3]))
-	_hud_last_sig = ""
-	return String(t.trap)
 
 
 const WAY_OUT_WORDS := "[@interact] Climb back up"
@@ -2976,6 +2980,8 @@ func action_cycle_hamlet() -> void:
 func _rebuild_world_for_hamlet(idx: int) -> void:
 	if _thrown_works != null and is_instance_valid(_thrown_works):
 		_thrown_works.clear()
+	if _place_fight != null and is_instance_valid(_place_fight):
+		_place_fight.clear()
 	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
@@ -3899,6 +3905,7 @@ func _mount_combat_stack() -> void:
 				_deeds_presenter().struck_aldric())
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
+	_place_to(combat_encounters)
 
 
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
@@ -4942,6 +4949,21 @@ func _throw_wanted() -> bool:
 
 
 ## What a net and a flask do where they come down.
+var _place_fight: PlaceFight = null
+## What an edge, lava, water, fire and set traps do in a fight, on the hero's side of it.
+func place_fight() -> PlaceFight:
+	if _place_fight == null or not is_instance_valid(_place_fight):
+		_place_fight = PlaceFight.new()
+		_place_fight.name = "PlaceFight"
+		_place_fight.host = self
+		add_child(_place_fight)
+	return _place_fight
+
+
+func _place_to(foes: Object) -> void:
+	place_fight().serve(foes)
+
+
 var _thrown_works: ThrownWorks = null
 func thrown_works() -> ThrownWorks:
 	if _thrown_works == null or not is_instance_valid(_thrown_works):
@@ -5308,7 +5330,7 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
-	var burnt := String(hit_info.get("source", "")) == "fire"      # burning oil goes on by itself: no blow of his, no wear, no shock in the hand
+	var burnt := String(hit_info.get("source", "")) in ["fire", "place"]      # burning oil goes on by itself, and so does a fall: no blow of his, no wear, no shock in the hand
 	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy" and not burnt:
 		valley_gear.on_blow_landed()
 	_deeds_presenter().on_combat_hit(hit_info)
@@ -5414,6 +5436,8 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 
 func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 	last_enemy_attack_event = event_info.duplicate(true)
+	if event_info.get("drove") is Dictionary and player_actor != null and int(event_info.get("target_slot", local_slot)) == local_slot:
+		place_fight().hero_driven(event_info.drove)
 	CombatSysLiveBridge.report(combat_sys, local_slot, event_info)
 	var res := String(event_info.get("result", ""))
 	var at: Vector3 = event_info.get("spark_pos", event_info.get("hit_pos", Vector3.ZERO))

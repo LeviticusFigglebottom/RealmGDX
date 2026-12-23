@@ -360,6 +360,7 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, _space: PhysicsDirectS
 	dmg *= counter
 	var kb: Dictionary = CombatData.combat("feedback").get("knockback_mps", {})
 	var knock_v := float(kb.get("shove", 3.4)) if shove else (float(fam.knock[1 if fsm.heavy else 0]) if fam.has("knock") else 1.2)
+	knock_v = float(spec.get("knock_mps", knock_v))                  # (a shove meant to drive him somewhere: PlaceDanger)
 	var hp_before := target.hp
 	var info := {
 		attacker = self, attacker_id = actor_id, target = target, target_id = target.actor_id, zone = hb.zone,

@@ -47,6 +47,13 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
   where it came down and can be taken up. The flask breaks and burns for some seconds under foe, friend and thrower alike, lights straw, silk and timber through MatterSim, is out
   sooner in rain (twice to three times, by how hard it rains; low flames and steam; a roof keeps it off) and does not
   burn on water, nor what of the pool lies over its edge. `game/combat/tests/test_net_flask.gd`.
+- **The place counts** (`PlaceDanger`, `PlaceFight`; numbers and words in `data/combat/place.json`): the ground is read along the line of a push. An edge, open lava, a burning floor, deep
+  water or a set trap that lets something fall takes whoever is shoved, struck hard or answered with a riposte within 0.8 m of it; a rail or a wall holds him. The harm is a part of his own
+  health (a fall by its height). A kill and its loot are his who pushed; a survivor in a dungeon climbs out where he went over, in the open country he goes on from below. A master, a chief and
+  a giant are only shaken, 6 s apart, and never lose the last breath to it. Foes keep clear of all this by themselves; those with wits (`drive.wits`) come round to the side the hero can be driven from
+  and set a shove, wound up at least 0.95 s, marked as a heavy blow and told in words. No guard stops it, a roll or a step aside does. A fall he was driven to hurts the hero by its height; one he chose
+  costs what it always did. The hero's shove now also works on a dungeon's dwellers and the lairs' (`DungeonBestiary._hero_shoves`). `game/combat/tests/test_place_fight.gd`, film
+  `game/tools/visual_audit/place_film.gd`.
 - **The sling looses a stone** and is whirled faster as it is drawn, with a whirr each turn. The crossbow looses a bolt.
 - **Arms worn are the arms fought with** (`ArmsWorn`): the hero's quick-key weapons hang on him, one at the hip and one on the back; a drawn sword leaves its
   scabbard, cut to the section of that very blade. Gate: `game/rig/tests/test_arms_worn.gd`. Fighters lose the sculpted shield, bow case and dirk that did not match their hands.
