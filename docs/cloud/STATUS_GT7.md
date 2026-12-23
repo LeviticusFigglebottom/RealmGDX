@@ -15,3 +15,4 @@
 - heartbeat 2026-12-23 11:17 UTC. 1223_072905_one-batch1: 28 green, 5 red, 4 to go; 1223_105745_one-batch2b: 0 green, 0 red, 18 to go; 1223_070900_z-next3: 0 green, 2 red, 388 to go; 1223_024748_lead-one: 0 green, 0 red, 210 to go
 - 2026-12-23 11:21 UTC: INBOX 06:25 ET read. **test_ways_ridden set=0 on 5bd352fbf: the place is (60.0, -700.0), road_1, the middle of hamlet_1.** The box is cleared for it: alone on 5bd352fbf now, then alone on pc-one-batch2 9f1d60db6.
 - heartbeat 2026-12-23 11:33 UTC. 1223_072905_one-batch1: 29 green, 5 red, 4 to go; 1223_105745_one-batch2b: 0 green, 0 red, 18 to go; 1223_070900_z-next3: 0 green, 2 red, 388 to go; 1223_024748_lead-one: 0 green, 0 red, 210 to go
+- 2026-12-23 11:35 UTC: **ways set 0 alone on 5bd352fbf: (60, -700) is there this time, but hamlet_1's gate at (-27.8, -680.1) has no ground.** Same town, same kind of wait. Slow or never: a copy that says what is missing runs after the one on batch2.
