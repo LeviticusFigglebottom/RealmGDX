@@ -193,6 +193,10 @@ struct WarCall { EntityId partner = 0, threat = 0; Tick since = 0, until = 0; bo
 struct Envoy { DirectiveReject why = DR_OK; fxl cost = 0; i32 opinion = 0, wants = 0; Tick again = 0; };
 Envoy envoy_check(const World& w, EntityId faction, EntityId other, u8 kind);   // a gift, a pact or its breaking: may he, and at what price
 std::vector<EntityId> pact_friends(const World& w, EntityId faction);           // the realms a TK_PACT binds to it
+struct Embassy { EntityId from = 0; bool demand = false; i64 coin = 0; Tick since = 0, until = 0; EventId event = 0; };
+std::vector<Embassy> embassies(const World& w, EntityId faction);                // those that wait for a player's answer
+void court_initiative(World& w, Tick t);                        // monthly, serial: a neighbour's court turns to a player's
+void embassies_lapse(World& w, Tick t);                         // daily, serial: five days without an answer
 std::vector<WarCall> war_calls(const World& w, EntityId faction);
 void war_calls_lapse(World& w, Tick t);                         // daily, serial: a call left unanswered ends the league for him
 void war_brought(World& w, EntityId attacker, EntityId defender, EventId ev);   // a war declared on a player's realm is held like a decree war

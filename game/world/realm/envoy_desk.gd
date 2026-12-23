@@ -91,3 +91,70 @@ static func choose(c: ValleyWarCampaign, slot: int, realm: int, choice_id: Strin
 	c._tell(slot, "envoy_sent" if bool(r.get("ok", false)) else "envoy_refused", String(r.get("text", "")) if bool(r.get("ok", false)) else String(r.get("reason_text", "")))
 	c.show_envoys(slot, realm)
 	return r
+
+
+# ------------------------------------------------------------------ embassies at his own court
+
+static func _e(key: String) -> String:
+	return ValleyWarCampaign.words("embassy." + key)
+
+
+static func _key(k: Dictionary) -> String:
+	return "%d|%d" % [int(k.realm), int(k.since)]
+
+
+## The embassy of `key` while it waits for the slot's answer, else {}.
+static func waiting(c: ValleyWarCampaign, slot: int, key: String) -> Dictionary:
+	for k: Dictionary in (c._desk().embassies(slot) if c._desk() != null else []):
+		if _key(k) == key:
+			return k
+	return {}
+
+
+## Once a Chronicle minute: a new embassy is told and asked in; one that was let wait, again after a day.
+static func step(c: ValleyWarCampaign, slot: int) -> void:
+	if c._desk() == null:
+		return
+	var told: Dictionary = c.slot_state(slot)["told"]
+	for k: Dictionary in c._desk().embassies(slot):
+		var key := _key(k)
+		var shut := int(told.get("embassy_wait|" + key, -1))
+		if not c._told(slot, "embassy|" + key):
+			c._mark(slot, "embassy|" + key)
+			c._tell(slot, "embassy", _e("told_demand") % [String(k.realm_name), int(k.coin)] if bool(k.demand) else _e("told_offer") % String(k.realm_name))
+			offer(c, slot, k, key)
+		elif shut >= 0 and c._now() - shut >= 1440:
+			told.erase("embassy_wait|" + key)
+			offer(c, slot, k, key)
+
+
+static func offer(c: ValleyWarCampaign, slot: int, k: Dictionary, key: String) -> void:
+	if k.is_empty():
+		return
+	var ask := bool(k.demand)
+	var way := "demand" if ask else "offer"
+	var until := ValleyWarCampaign.when(int(k.until), c._now())
+	var poor := ask and int(k.treasury) < int(k.coin)
+	var yes := {"id": "pay_demand:%d" % int(k.town), "text": _e("pay"), "hint": _e("poor") % int(k.treasury) if poor else _e("pay_hint") % int(k.coin), "enabled": not poor} if ask \
+		else {"id": "envoy_pact:%d" % int(k.town), "text": _e("take"), "hint": _e("take_hint"), "enabled": true}
+	c._enqueue({"slot": slot, "kind": "embassy", "key": key, "spec": {
+		"title": _e("title_" + way), "subtitle": String(k.realm_name), "body": _e("body_demand") % [String(k.realm_name), int(k.coin), until] if ask else _e("body_offer") % [String(k.realm_name), until],
+		"facts": [{"k": _w("fact.ruler"), "v": String(k.ruler_name)}, {"k": _w("fact.men"), "v": ValleyWarCampaign.words("stands.men") % int(k.men)},
+			{"k": ValleyWarCampaign.words("stands.fact.host"), "v": ValleyWarCampaign.words("stands.men") % int(k.our_men)}],
+		"choices": [yes, {"id": "send_home:%d" % int(k.town), "text": _e("home_" + way), "hint": _e("home_" + way + "_hint"), "enabled": true},
+			{"id": "embassy_later", "text": _e("later"), "hint": _e("later_hint"), "enabled": true}],
+		"show_hints": true, "realm_material": ValleyWarCampaign.words("card_material")}})
+
+
+static func answer(c: ValleyWarCampaign, slot: int, key: String, choice_id: String) -> Dictionary:
+	if choice_id == "embassy_later" or c._desk() == null:
+		c._mark(slot, "embassy_wait|" + key)
+		return {"ok": true}
+	var r := c._desk().issue(slot, choice_id)
+	if bool(r.get("ok", false)):
+		c._tell(slot, "embassy_answered", String(r.get("text", "")))
+		c.poll()
+	else:
+		c._mark(slot, "embassy_wait|" + key)
+		c._tell(slot, "envoy_refused", String(r.get("reason_text", "")))
+	return r

@@ -661,6 +661,7 @@ void resolve_directive_params(World& w, const Knobs& k) {
     P.war_tribute = fx_clamp(k.fixed(KnobId::politics_war_tribute_share, F(1, 10)), 0, F(3, 10));
     P.war_answer_max = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_answer_max, fx_from_int(2))), 0, 6);
     P.war_siege_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_siege_days, fx_from_int(6))), 1, 360);
+    P.court_initiative = fx_clamp(k.fixed(KnobId::politics_court_initiative, FX_ONE), 0, fx_from_int(4));
     P.war_league_max = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_league_max, fx_from_int(3))), 0, 6);
     P.war_floor = fx_clamp(k.fixed(KnobId::politics_war_levy_floor_share, 0), 0, F(3, 10));
     P.war_fear = fx_clamp(k.fixed(KnobId::politics_war_answer_fear, F(3, 2)), FX_ONE, fx_from_int(10));
@@ -687,7 +688,7 @@ void resolve_live_params(World& w, const Knobs& k) {
 const char* directive_kind_token(u8 kind) {
     static const char* n[] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall", "declare_war",
                               "terms_white", "terms_take_tribute", "terms_pay_tribute", "terms_take_town", "terms_cede_town",
-                              "recall_war", "terms_dictated", "call_league", "leave_league", "envoy_gift", "envoy_pact", "break_pact"};
+                              "recall_war", "terms_dictated", "call_league", "leave_league", "envoy_gift", "envoy_pact", "break_pact", "pay_demand", "send_home"};
     return kind < DIR_COUNT ? n[kind] : "unknown";
 }
 const char* directive_reject_token(u8 r) {
@@ -738,7 +739,7 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u
         if (threat) for (const WarCall& k : war_calls(w, fid)) if (k.threat == threat) return DR_OK;
         return threat && !league_with(w, fid, threat).empty() ? DR_OK : DR_NO_PARTNER;
     }
-    if (kind >= DIR_ENVOY_GIFT && kind <= DIR_BREAK_PACT) {
+    if (kind >= DIR_ENVOY_GIFT && kind <= DIR_SEND_HOME) {
         if (f.leader != issuer) return DR_NOT_RULER;
         return envoy_check(w, fid, directive_war_target(w, target), kind).why;
     }
@@ -815,7 +816,7 @@ void apply_directive(World& w, const Command& c) {
         return;
     }
     if (kind == DIR_CALL_LEAGUE) { apply_league_call(w, c, fid, directive_war_target(w, target)); return; }
-    if (kind >= DIR_ENVOY_GIFT && kind <= DIR_BREAK_PACT) { apply_envoy(w, c, fid, directive_war_target(w, target), kind); return; }
+    if (kind >= DIR_ENVOY_GIFT && kind <= DIR_SEND_HOME) { apply_envoy(w, c, fid, directive_war_target(w, target), kind); return; }
     if (kind == DIR_LEAVE_LEAGUE) { leave_league(w, fid, directive_war_target(w, target), c.issuer); return; }
     if (kind >= DIR_TERMS_WHITE) { apply_terms(w, c, kind, fid, target); return; }
     Faction& f = w.faction(fid);
@@ -1809,9 +1810,10 @@ LeagueCall league_check(const World& w, EntityId fid, EntityId threat) {
 }
 
 // ---- envoys in peace (cloud U): a ruler who is a player has more than war to say to his neighbours.
-constexpr i64 kGiftCoin = 60;              // a gift worth showing at another court
+constexpr i64 kGiftCoin = 60, kGiftMost = 500;   // a gift worth showing at another court: a twentieth of the treasury between these
 constexpr i64 kGiftDays = 30;              // and not twice in a month to the same one
-constexpr i32 kGiftWarms = 120, kPactWants = 100, kPactWarms = 60, kPactBroken = 300, kFaithless = 60;
+constexpr i32 kGiftWarms = 120, kPactWants = 100, kPactGreat = 150,   // a court that outweighs his has less need of him
+               kPactWarms = 60, kPactBroken = 300, kFaithless = 60;
 
 std::vector<EntityId> pact_friends(const World& w, EntityId fid) {
     std::vector<EntityId> out;
@@ -1825,6 +1827,92 @@ static void drop_pact(World& w, EntityId a, EntityId b) {
         v.erase(std::remove_if(v.begin(), v.end(), [&, o = y](const War& t) { return t.kind == TK_PACT && t.other == o; }), v.end());
     }
 }
+static bool outweighs(const World& w, EntityId big, EntityId small) {
+    return fxl_from_int(war_power(w, big)) >= fxl_mul(fxl_from_int(war_power(w, small)), w.P.war_fear);
+}
+// ---- courts that come to him: a strong neighbour asks a tribute, a friendly or a threatened one offers a pact. The Chronicle's
+// own rulers have no need of it (their wars and leagues are drawn). One embassy at a time, and two months between two of them.
+constexpr i64 kEmbassyDays = 5, kEmbassyGap = 60;
+constexpr i64 kDemandLeast = 50, kDemandMost = 400;
+
+std::vector<Embassy> embassies(const World& w, EntityId fid) {
+    std::vector<Embassy> out;
+    if (!faction_alive_u(w, fid)) return out;
+    std::vector<EntityId> answered;
+    for (size_t i = w.events.size(); i-- > 0 && w.events[i].tick > w.tick - (kEmbassyDays + 1) * TICKS_PER_DAY;) {
+        const Event& e = w.events[i];
+        if (e.kind == EK_POLICY_ENACTED && e.actors[1].id == fid && (e.subkind == DIR_ENVOY_PACT || e.subkind == DIR_PAY_DEMAND || e.subkind == DIR_SEND_HOME)) answered.push_back(e.actors[2].id);
+        if (e.kind != EK_ALLIANCE_CALL || (e.subkind != AC_PACT_OFFERED && e.subkind != AC_TRIBUTE_ASKED) || e.actors[1].id != fid) continue;
+        const EntityId x = e.actors[0].id;
+        if (std::find(answered.begin(), answered.end(), x) != answered.end() || !faction_alive_u(w, x) || w.at_war(fid, x)) continue;
+        out.push_back({x, e.subkind == AC_TRIBUTE_ASKED, e.payload[0], e.tick, e.tick + kEmbassyDays * TICKS_PER_DAY, e.id});
+    }
+    return out;
+}
+static std::vector<EntityId> played_realms(const World& w) {
+    std::vector<EntityId> out;
+    for (const PlayerSlot& s : w.slots)
+        if (s.person && w.person_exists(s.person) && (w.person(s.person).flags & PF_ALIVE)) {
+            const EntityId f = w.person(s.person).liege;
+            if (f && faction_alive_u(w, f) && w.faction(f).leader == s.person && std::find(out.begin(), out.end(), f) == out.end()) out.push_back(f);
+        }
+    return out;
+}
+void court_initiative(World& w, Tick t) {
+    if (w.P.court_initiative <= 0 || !w.P.politics_living) return;
+    for (EntityId fid : played_realms(w)) {
+        if (!w.faction(fid).wars.empty()) continue;
+        Tick last = -1;
+        for (size_t i = w.events.size(); i-- > 0 && last < 0 && w.events[i].tick > t - kEmbassyGap * TICKS_PER_DAY;) {
+            const Event& e = w.events[i];
+            if (e.kind == EK_ALLIANCE_CALL && (e.subkind == AC_PACT_OFFERED || e.subkind == AC_TRIBUTE_ASKED) && e.actors[1].id == fid) last = e.tick;
+        }
+        if (last >= 0) continue;
+        std::vector<EntityId> near;
+        for (EntityId s : w.faction(fid).settlements)
+            for (u32 j : w.routes[id_index(s)]) {
+                const EntityId o = w.settlements[j].owner;
+                if (o && o != fid && faction_alive_u(w, o) && w.faction(o).kind == FK_REALM) near.push_back(o);
+            }
+        std::sort(near.begin(), near.end()); near.erase(std::unique(near.begin(), near.end()), near.end());
+        for (EntityId x : near) {
+            const Faction& f = w.faction(x);
+            if (!f.leader || w.is_player(f.leader) || !f.wars.empty() || w.pacted(x, fid)) continue;
+            const Person& r = w.person(f.leader);
+            const i32 op = w.opinion(r, w.faction(fid).leader);
+            const bool strong = outweighs(w, x, fid);
+            bool shared = false;                                 // somebody who outweighs them both, at their borders
+            for (EntityId y : near) if (y != x && outweighs(w, y, x) && outweighs(w, y, fid)) shared = true;
+            const fx temper = fx_max(F(2, 10), fx_add(FX_ONE, fx_mul(F(1, 2), FXR((i64)r.traits[T_GREEDY] + r.traits[T_BOLD] - r.traits[T_KIND], 100))));
+            fx p = 0; bool demand = false;
+            if (strong && op < kPactWants) { p = fx_mul(F(15, 100), temper); demand = true; }
+            else if (op >= kPactWants + (strong ? kPactGreat : 0)) p = F(25, 100);
+            else if (shared && op >= 0) p = F(15, 100);
+            p = fx_mul(p, w.P.court_initiative);
+            // A counter draw on the realm's own diplomacy stream, at a key no monthly pass uses.
+            if ((fx)((rng(w.R, x, Stream::POL_Diplomacy, 0xE0B0000000ull + (u64)(t / TICKS_PER_MONTH), 0) >> 48)) >= p) continue;
+            const i64 coin = demand ? std::clamp<i64>(fxl_floor(w.faction(fid).treasury) / 10, kDemandLeast, kDemandMost) : 0;
+            const EventId ev = w.emit(EK_ALLIANCE_CALL, w.faction(fid).capital, {{x, AR_AGENT}, {fid, AR_TARGET}, {f.leader, AR_AGENT}}, 0, 0, FX_ONE, F(5, 10), coin);
+            w.events.back().subkind = demand ? AC_TRIBUTE_ASKED : AC_PACT_OFFERED;
+            w.witness(ev);
+            ++w.faction_gen;
+            break;
+        }
+    }
+}
+static void send_home(World& w, EntityId fid, const Embassy& e, bool said, EventId ev);
+void embassies_lapse(World& w, Tick t) {
+    for (EntityId fid : played_realms(w))
+        for (const Embassy& e : embassies(w, fid))
+            if (t >= e.until) {
+                const EntityId lead = w.faction(fid).leader;
+                const EventId ev = w.emit(EK_POLICY_ENACTED, w.faction(fid).capital, {{lead, AR_AGENT}, {fid, AR_BENEFICIARY}, {e.from, AR_TARGET}}, e.event, 0, FX_ONE, F(4, 10), e.demand ? 1 : 0, 0,
+                                          EF_PLAYER, (u8)EO_PLAYER);
+                w.events.back().subkind = DIR_SEND_HOME;
+                w.witness(ev);
+                send_home(w, fid, e, false, ev);
+            }
+}
 Envoy envoy_check(const World& w, EntityId fid, EntityId other, u8 kind) {
     Envoy r;
     if (!other || other == fid || !faction_alive_u(w, fid) || !faction_alive_u(w, other) || w.faction(other).kind != FK_REALM) { r.why = DR_BAD_SETTLEMENT; return r; }
@@ -1834,7 +1922,7 @@ Envoy envoy_check(const World& w, EntityId fid, EntityId other, u8 kind) {
     const std::vector<EntityId> fr = pact_friends(w, fid);
     const bool bound = std::find(fr.begin(), fr.end(), other) != fr.end();
     if (kind == DIR_BREAK_PACT) { r.why = bound ? DR_OK : DR_NO_PARTNER; return r; }
-    if (kind == DIR_ENVOY_GIFT) r.cost = fxl_from_int(kGiftCoin);
+    if (kind == DIR_ENVOY_GIFT) r.cost = fxl_from_int(std::clamp<i64>(fxl_floor(f.treasury) / 20, kGiftCoin, kGiftMost));
     if (!o.leader) { r.why = DR_NO_PARTNER; return r; }
     if (w.at_war(fid, other)) { r.why = DR_AT_WAR; return r; }
     if (kind == DIR_ENVOY_GIFT) {
@@ -1845,15 +1933,40 @@ Envoy envoy_check(const World& w, EntityId fid, EntityId other, u8 kind) {
         if (f.treasury < r.cost) r.why = DR_TREASURY;
         return r;
     }
-    r.wants = kPactWants;
+    const Embassy* sent = nullptr;
+    const std::vector<Embassy> here = embassies(w, fid);
+    for (const Embassy& e : here) if (e.from == other) sent = &e;
+    if (kind == DIR_PAY_DEMAND) {
+        if (!sent || !sent->demand) { r.why = DR_NO_PARTNER; return r; }
+        r.cost = fxl_from_int(sent->coin);
+        if (f.treasury < r.cost) r.why = DR_TREASURY;
+        return r;
+    }
+    if (kind == DIR_SEND_HOME) { if (!sent) r.why = DR_NO_PARTNER; return r; }
+    r.wants = kPactWants + (outweighs(w, other, fid) ? kPactGreat : 0);
     if (w.pacted(fid, other)) { r.why = DR_PACTED; return r; }
+    if (sent && !sent->demand) return r;                         // they offered it themselves
     if (r.opinion < kPactWants) r.why = DR_COLD;
     return r;
+}
+// An embassy goes home without what it came for: an offer refused cools, a tribute refused is a grievance, and a bold ruler makes war of it.
+static void send_home(World& w, EntityId fid, const Embassy& e, bool said, EventId ev) {
+    (void)said;
+    const EntityId them = w.faction(e.from).leader, me = w.faction(fid).leader;
+    if (!them || !me) return;
+    w.set_opinion(w.person(them), me, (i16)std::max<i32>(-1000, w.opinion(w.person(them), me) - (e.demand ? kPactWants : kPactWarms / 2)));
+    if (!e.demand) return;
+    const fx p = fx_clamp(fx_add(F(1, 2), fx_mul(F(1, 4), FXR((i64)w.person(them).traits[T_BOLD] - w.person(them).traits[T_KIND], 100))), F(1, 10), F(9, 10));
+    if ((fx)((rng(w.R, e.from, Stream::POL_Diplomacy, 0xE0C0000000ull + (u64)id_index(e.event), 0) >> 48)) >= p) return;
+    Command wc{e.from, 0, OP_DECLARE_WAR, 0, fid, {0, 0, 0, 0}, ev, 0, 0, 0};
+    apply_command(w, wc, nullptr);
 }
 static void apply_envoy(World& w, const Command& c, EntityId fid, EntityId other, u8 kind) {
     const Envoy q = envoy_check(w, fid, other, kind);
     if (q.why != DR_OK) return;
     const EntityId me = w.faction(fid).leader, them = w.faction(other).leader;
+    Embassy asked;
+    for (const Embassy& e : embassies(w, fid)) if (e.from == other) asked = e;
     const EventId ev = w.emit(EK_POLICY_ENACTED, w.faction(other).capital, {{c.issuer, AR_AGENT}, {fid, AR_BENEFICIARY}, {other, AR_TARGET}, {them, AR_WITNESS}}, 0, 0, FX_ONE,
                               F(5, 10), (i64)kind, fxl_floor(q.cost), w.is_player(c.issuer) ? EF_PLAYER : 0, w.is_player(c.issuer) ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
     w.events.back().subkind = kind;
@@ -1870,6 +1983,16 @@ static void apply_envoy(World& w, const Command& c, EntityId fid, EntityId other
             v.insert(std::lower_bound(v.begin(), v.end(), t, [](const War& p, const War& s) { return p.other < s.other; }), t);
         }
         warm(them, kPactWarms);
+    } else if (kind == DIR_PAY_DEMAND) {
+        w.faction(fid).treasury -= q.cost; w.faction(other).treasury += q.cost;
+        warm(them, kPactWarms);
+        w.faction(fid).legitimacy = fx_clamp(fx_sub(w.faction(fid).legitimacy, F(1, 100)), 0, FX_ONE);
+    } else if (kind == DIR_SEND_HOME) {
+        w.events.back().payload[0] = asked.demand ? 1 : 0;
+        w.witness(ev);
+        send_home(w, fid, asked, true, ev);
+        ++w.faction_gen;
+        return;
     } else {
         drop_pact(w, fid, other);
         warm(them, -kPactBroken);

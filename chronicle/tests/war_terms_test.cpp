@@ -17,6 +17,7 @@
 //       by treaty, costs coin and the strong neighbour's good will, and their men march in the caller's host.
 //   [12] a player's ruler is not killed by the dice of a battle he never saw.   [13] a war another ruler brings to a player's
 //       realm is held like a decree war.   [14] a league partner's call to arms: answered, refused, or left three days.
+//   [18] embassies at his court: a tribute asked, a pact offered, silence, politics.court_initiative 0.
 //   [17] envoys: a gift, a pact, a friend's defence both ways, a broken word.
 //   [16] a realm that is losing to him does not end the war for nothing.
 //   [15] sixty years on, a player's realm has begun no war, league or union its ruler did not order.
@@ -693,6 +694,70 @@ int main() {
         Chronicle s0(nullptr, 64); s0.load_bytes(sworn, kSchema, err);
         s3.run_until(s0.world().tick + 40 * TICKS_PER_DAY, nullptr);
         check(s1.save_bytes() == s3.save_bytes(), "envoy.save_and_load_the_same");
+    }
+    // ---------------------------------------------------------------- [18] courts that come to him: a tribute asked, a pact offered
+    {
+        int months = 0, demands = 0, offers = 0, wars = 0, home = 0, small = 0, none = 0;
+        std::vector<u8> asked; EntityId af = 0, ap = 0;
+        for (u64 seed = 1; seed <= 8; ++seed)
+            for (int quiet = 0; quiet < 2; ++quiet) {
+                Knobs k; std::string err;
+                if (!k.load(kSchema, kPreset, {{"politics.model", "living"}, {"politics.court_initiative", quiet ? "0" : "1"}}, err)) return 2;
+                Chronicle g(nullptr, 64);
+                g.create(k, seed);
+                g.run_until(T0, nullptr);
+                EntityId f0 = 0, big = 0;                              // the weakest crown with a neighbour that outweighs it
+                for (auto& f : g.world().factions) {
+                    if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM || !f.capital || !f.wars.empty() || f0) continue;
+                    for (EntityId sid : f.settlements) for (u32 j : g.world().routes[id_index(sid)]) {
+                        const EntityId o = g.world().settlements[j].owner;
+                        if (!f0 && o && o != f.id && faction_alive_test(g.world(), o) && war_power(g.world(), o) > 2 * war_power(g.world(), f.id) && !g.world().pacted(o, f.id)) { f0 = f.id; big = o; }
+                    }
+                }
+                if (!f0) continue;
+                (void)big;
+                if (!quiet) ++small;
+                const EntityId who = crown_player(g, f0);
+                World& m = g.world_mut();
+                const Tick from = m.tick;
+                for (int d = 0; d < 36 * 30 && (m.faction(f0).flags & FF_ALIVE); d += 5) {
+                    g.run_until(from + d * TICKS_PER_DAY, nullptr);
+                    if (!quiet && asked.empty()) for (auto& e : embassies(m, f0)) if (e.demand) { asked = g.save_bytes(); af = f0; ap = who; }
+                }
+                if (!quiet) months += (int)((m.tick - from) / TICKS_PER_MONTH);
+                for (auto& ev : m.events) {
+                    if (ev.tick < from) continue;
+                    const bool emb = ev.kind == EK_ALLIANCE_CALL && ev.actors[1].id == f0 && (ev.subkind == AC_PACT_OFFERED || ev.subkind == AC_TRIBUTE_ASKED);
+                    if (quiet) { none += emb; continue; }
+                    demands += emb && ev.subkind == AC_TRIBUTE_ASKED; offers += emb && ev.subkind == AC_PACT_OFFERED;
+                    home += ev.kind == EK_POLICY_ENACTED && ev.subkind == DIR_SEND_HOME;
+                    wars += ev.kind == EK_WAR_DECLARED && ev.actors[1].id == f0;
+                }
+            }
+        check(demands > 0 && none == 0, "court.a_strong_neighbour_asks_a_tribute", n(small) + " small crowns, " + n(months) + " months: " + n(demands) + " demands, " + n(offers) + " offers, " + n(home) + " sent home by silence, " + n(wars) + " wars brought");
+        check(home > 0 && wars > 0, "court.silence_is_an_answer_and_may_be_war");
+        check(!asked.empty(), "court.a_demand_to_answer");
+        if (!asked.empty()) {
+            std::string err;
+            Chronicle a(nullptr, 64), b(nullptr, 64), c(nullptr, 64), d(nullptr, 64);
+            a.load_bytes(asked, kSchema, err); b.load_bytes(asked, kSchema, err);
+            World& x = a.world_mut();
+            const Embassy e = embassies(x, af)[0];
+            const EntityId t = x.faction(e.from).settlements[0];
+            x.faction(af).treasury = fxl_from_int(e.coin);
+            const i32 op0 = x.opinion(x.person(x.faction(e.from).leader), ap);
+            directive(a, ap, af, DIR_PAY_DEMAND, t);
+            check(x.faction(af).treasury == 0 && embassies(x, af).empty() && !x.at_war(af, e.from) && x.opinion(x.person(x.faction(e.from).leader), ap) > op0, "court.a_tribute_paid_buys_peace", n(e.coin) + " coin");
+            World& y = b.world_mut();
+            directive(b, ap, af, DIR_SEND_HOME, t);
+            check(embassies(y, af).empty() && y.opinion(y.person(y.faction(e.from).leader), ap) < op0, "court.sent_home_is_a_grievance", y.at_war(af, e.from) ? "and war" : "no war this time");
+            c.load_bytes(asked, kSchema, err); d.load_bytes(asked, kSchema, err);
+            const Tick t0 = c.world().tick;
+            c.run_until(t0 + 12 * TICKS_PER_DAY, nullptr);
+            d.run_until(t0 + 2 * TICKS_PER_DAY, nullptr);
+            Chronicle d2(nullptr, 64); d2.load_bytes(d.save_bytes(), kSchema, err); d2.run_until(t0 + 12 * TICKS_PER_DAY, nullptr);
+            check(embassies(c.world(), af).empty() && c.save_bytes() == d2.save_bytes(), "court.save_and_load_the_same");
+        }
     }
     std::printf("war_terms: %s (%d failures)\n", g_fails ? "FAILED" : "ok", g_fails);
     return g_fails ? 1 : 0;

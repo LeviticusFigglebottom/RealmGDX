@@ -46,7 +46,7 @@ const LEAGUE_ID := "call_league"
 const LEAVE_ID := "leave_league"
 const LEAVE_KIND := 15
 ## Envoys in peace, "<id>:<town of the realm they ride to>" (Chronicle DIR_ENVOY_GIFT, DIR_ENVOY_PACT, DIR_BREAK_PACT; EnvoyDesk's card).
-const ENVOY_KINDS := {"envoy_gift": 16, "envoy_pact": 17, "break_pact": 18}
+const ENVOY_KINDS := {"envoy_gift": 16, "envoy_pact": 17, "break_pact": 18, "pay_demand": 19, "send_home": 20}
 const LEAGUE_KIND := 14
 
 
@@ -412,6 +412,13 @@ func courts(player_slot: int) -> Array:
 	var ch := _chronicle()
 	var pid := person_of(player_slot)
 	return ch.call(&"envoys", pid) if ch != null and pid != 0 and ch.has_method(&"envoys") else []
+
+
+## The embassies that wait for the slot's ruler (Chronicle.embassies).
+func embassies(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch.call(&"embassies", pid) if ch != null and pid != 0 and ch.has_method(&"embassies") else []
 
 
 ## Issues directive `directive_id` for `player_slot`. Goes CommandBus -> Chronicle.submit_directive; with

@@ -130,6 +130,7 @@ public:
     bool debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours);
     bool debug_declare_war(int64_t realm_id, int64_t on_realm_id);   // cloud U: journaled test setup (a war another ruler brings)
     Array envoys(int64_t actor_id) const;                     // cloud U: the courts a ruler may send to
+    Array embassies(int64_t actor_id) const;                  // cloud U: those that wait for a ruler's answer
     Array war_calls(int64_t actor_id) const;                  // cloud U: calls to arms not yet answered
     bool debug_set_host_troops(int64_t army_id, int64_t troops);   // cloud U: journaled test setup (a stronger host)
 

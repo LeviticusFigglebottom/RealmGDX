@@ -173,6 +173,10 @@ std::string describe(const World& w, const Event& e) {
     case EK_ALLIANCE_CALL:      // politics.model=living: leagues against the strongest realm (sys_politics.cpp "Roads up")
         if (e.subkind == AC_LEAGUE_DISBANDED)
             std::snprintf(b, sizeof b, "LEAGUE    the league against %s disbands (%lld realms)", realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        else if (e.subkind == AC_PACT_OFFERED)
+            std::snprintf(b, sizeof b, "ENVOY     %s offers %s a pact", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str());
+        else if (e.subkind == AC_TRIBUTE_ASKED)
+            std::snprintf(b, sizeof b, "ENVOY     %s asks a tribute of %lld coin of %s", realm_name(w, A(0)).c_str(), (long long)e.payload[0], realm_name(w, A(1)).c_str());
         else if (e.subkind == AC_WAR_ANSWERED)
             std::snprintf(b, sizeof b, "WAR       %s answers beside %s against %s with %lld men", realm_name(w, A(2)).c_str(),
                           realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
@@ -293,6 +297,8 @@ std::string describe(const World& w, const Event& e) {
                                                 realm.c_str(), realm_name(w, A(2)).c_str(), town(w, e.place).c_str()); break;
         case DIR_ENVOY_GIFT: std::snprintf(b, sizeof b, "ENVOY     %s sends gifts worth %lld coin to the court of %s", who.c_str(), (long long)e.payload[1], realm_name(w, A(2)).c_str()); break;
         case DIR_ENVOY_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are sworn to peace, and to each other's defence", realm.c_str(), realm_name(w, A(2)).c_str()); break;
+        case DIR_PAY_DEMAND: std::snprintf(b, sizeof b, "ENVOY     %s pays %s the %lld coin it asked", who.c_str(), realm_name(w, A(2)).c_str(), (long long)e.payload[1]); break;
+        case DIR_SEND_HOME: std::snprintf(b, sizeof b, e.payload[0] ? "ENVOY     %s sends the embassy of %s home without its tribute" : "ENVOY     %s lets the embassy of %s go home without a pact", who.c_str(), realm_name(w, A(2)).c_str()); break;
         case DIR_BREAK_PACT: std::snprintf(b, sizeof b, "PACT      %s breaks the pact of %s with %s", who.c_str(), realm.c_str(), realm_name(w, A(2)).c_str()); break;
         case DIR_LEAVE_LEAGUE: std::snprintf(b, sizeof b, e.payload[1] >= 2 ? "PACT      %s does not come to a friend's defence against %s; the pact is dead" : e.payload[1] ? "LEAGUE    %s leaves the league against %s" : "LEAGUE    %s does not answer the call to arms, and stands no longer in the league against %s", who.c_str(), realm_name(w, A(2)).c_str()); break;
         case DIR_CALL_LEAGUE: std::snprintf(b, sizeof b, "LEAGUE    %s calls a league of %lld realms against %s", who.c_str(), (long long)e.payload[0], realm_name(w, A(2)).c_str()); break;

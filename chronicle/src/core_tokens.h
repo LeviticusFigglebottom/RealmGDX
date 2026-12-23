@@ -53,7 +53,8 @@ enum Bond : u16 { BOND_KIN = 1, BOND_SPOUSE = 2, BOND_RIVAL = 4, BOND_OATH = 8, 
 enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2,
     TK_PACT = 3 };
 // EK_ALLIANCE_CALL.subkind and EK_INHERITANCE.subkind (politics.model=living, sys_politics.cpp "Roads up"). APPEND-ONLY.
-enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3 };
+enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3,
+    AC_PACT_OFFERED = 4, AC_TRIBUTE_ASKED = 5 };   // an embassy to a player's court (players.cpp court_initiative)
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
@@ -172,6 +173,9 @@ enum DirectiveKind : u8 {
     // Envoys in peace (cloud U; players.cpp envoy_check). a1 = a town of the realm they ride to. At once: a gift from the
     // treasury warms its ruler; a pact (TK_PACT) keeps both from war and brings each to the other's defence; breaking one shames.
     DIR_ENVOY_GIFT = 16, DIR_ENVOY_PACT = 17, DIR_BREAK_PACT = 18,
+    // The answers to an embassy at a player's court (a1 = a town of the realm that sent it): the tribute paid, or the embassy sent
+    // home (an offered pact is taken by DIR_ENVOY_PACT). Five days' silence sends it home too.
+    DIR_PAY_DEMAND = 19, DIR_SEND_HOME = 20,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.

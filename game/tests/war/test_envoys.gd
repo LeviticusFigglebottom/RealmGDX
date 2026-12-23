@@ -10,7 +10,11 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 
 func _run() -> void:
 	print("== envoys in peace ==")
-	await _journey()
+	var only := OS.get_environment("U_ENVOYS_ONLY")                               # "" | envoys | embassy
+	if only != "embassy":
+		await _journey()
+	if only != "envoys":
+		await _journey_embassy()
 	print("war_campaign_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
 
@@ -99,4 +103,48 @@ func _journey() -> void:
 	text = await _wait_card("envoys")
 	now = _court(int(k.realm))
 	_ok("BREAK", "a pact broken is gone, and their ruler does not forgive it", not bool(now.get("pact", true)) and int(now.opinion) < 0 and text.contains("Nothing binds you"), text.left(300))
+	await _quit_journey()
+
+
+## A small crown and its great neighbour: the seasons go by (SETUP: by the Chronicle) until an embassy stands at his court.
+func _journey_embassy() -> void:
+	if not await _boot("embassy", "beset", 6, "shattered_provinces"):
+		_ok("EMBASSY", "New Journey boots the valley", false)
+		return
+	var desk := v.session.directive_desk()
+	var ch: Object = v.session.chronicle
+	var days := 0
+	while desk.embassies(v.local_slot).is_empty() and days < 900 and int(_pol().get("wars", 0)) == 0:
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+		days += 1
+	var asked: Array = desk.embassies(v.local_slot)
+	_ok("EMBASSY", "within two years and a half a neighbour's court turns to him by itself", not asked.is_empty(), "after %d days, wars %d" % [days, int(_pol().get("wars", 0))])
+	if asked.is_empty():
+		await _quit_journey()
+		return
+	var k: Dictionary = asked[0]
+	var text := await _wait_card("embassy")
+	_ok("EMBASSY", "the card says who asks what, both hosts, and until when", text.contains(String(k.ruler_name)) and text.contains("%d men" % int(k.men)) and text.contains("days from now")
+		and (text.contains("%d coin" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
+	await _click("embassy_later")
+	await _press(&"quick_save")
+	await _frames(4)
+	await _press(&"quick_load")
+	await _frames(20)
+	_ok("EMBASSY", "let wait, and after F5/F9 he waits still", v.session.directive_desk().embassies(v.local_slot).size() == 1)
+	ch = v.session.chronicle
+	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1441)                       # SETUP: a day
+	text = await _wait_card("embassy")
+	_ok("EMBASSY", "he is asked in again a day later", text != "", text.left(200))
+	var t0 := _treasury()
+	var row: Dictionary = v.session.directive_desk().embassies(v.local_slot)[0]
+	if bool(row.demand) and t0 >= int(row.coin):
+		await _click("pay_demand:")
+		await _frames(6)
+		_ok("EMBASSY", "the tribute paid: the coin is gone, the embassy too, and there is peace", _treasury() == t0 - int(row.coin) and v.session.directive_desk().embassies(v.local_slot).is_empty() and int(_pol().get("wars", 0)) == 0,
+			"treasury %d -> %d; %s" % [t0, _treasury(), str(_told("embassy_answered"))])
+	else:
+		await _click("send_home:" if bool(row.demand) else "envoy_pact:")
+		await _frames(6)
+		_ok("EMBASSY", "his answer is given and the embassy is gone", v.session.directive_desk().embassies(v.local_slot).is_empty(), str(_told("embassy_answered")))
 	await _quit_journey()

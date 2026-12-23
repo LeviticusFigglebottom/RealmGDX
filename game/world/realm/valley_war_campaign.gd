@@ -199,6 +199,9 @@ func _ask_again(slot: int, w: Dictionary, kind: String, key: String, text: Strin
 	if kind == "fallen" or kind == "dictated":
 		_offer_news(slot, kind, key, text)
 		return
+	if kind == "embassy":
+		EnvoyDesk.offer(self, slot, EnvoyDesk.waiting(self, slot, key), key)
+		return
 	if kind == "call":
 		for k: Dictionary in _desk().calls(slot):
 			if key == "%d|%d|%d" % [int(k.partner), int(k.threat), int(k.since)]:
@@ -242,6 +245,7 @@ func poll() -> void:
 	for war: Dictionary in w.wars:
 		_war_step(slot, w, war)
 	_call_step(slot, w)
+	EnvoyDesk.step(self, slot)
 	_peace_step(slot, w)
 	_reign_step(slot)
 
@@ -867,6 +871,8 @@ func choose(slot: int, kind: String, key: String, choice_id: String) -> Dictiona
 	_answered(slot, kind, key)
 	if kind == "siege" and not choice_id.begins_with("ride:"):
 		_tell(slot, "siege_stay", words("siege_card.stayed"))
+	if kind == "embassy":
+		return EnvoyDesk.answer(self, slot, key, choice_id)
 	if kind == "envoys":
 		return EnvoyDesk.choose(self, slot, int(key), choice_id)
 	if kind in ["fallen", "dictated", "stands"] or (kind in ["answer", "brought"] and choice_id == "stand"):
@@ -980,6 +986,8 @@ func show_envoys(slot: int, realm := 0) -> void:
 func _stale(q: Dictionary) -> bool:
 	if String(q.kind) in ["fallen", "dictated", "stands", "envoys"]:
 		return false
+	if String(q.kind) == "embassy":
+		return EnvoyDesk.waiting(self, int(q.slot), String(q.key)).is_empty()
 	if String(q.kind) == "call":
 		var dk := _desk()
 		return dk == null or not dk.calls(int(q.slot)).any(func(k: Dictionary) -> bool: return String(q.key) == "%d|%d|%d" % [int(k.partner), int(k.threat), int(k.since)])
@@ -1027,6 +1035,8 @@ func _on_card_dismissed() -> void:
 	_answered(_card_slot, _card_kind, _card_key)
 	if _card_kind == "terms":
 		_mark(_card_slot, "terms_refused|" + _card_key)      # closed without a choice: as "Fight on"
+	if _card_kind == "embassy":
+		_mark(_card_slot, "embassy_wait|" + _card_key)
 	if _card_kind == "call":
 		_mark(_card_slot, "call_wait|" + _card_key)          # closed without a word: the rider waits, and is asked in again
 	if _card_kind == "siege" and _card_sid != 0:

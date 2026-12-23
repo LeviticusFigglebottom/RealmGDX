@@ -1355,6 +1355,28 @@ Array Chronicle::envoys(int64_t actor_id) const {
     return out;
 }
 
+// cloud U: the embassies that wait for the actor's answer (only a ruler has any): {realm, realm_name, ruler_name, town, demand, coin,
+// treasury, men, our_men, since, until}.
+Array Chronicle::embassies(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || w.faction(fid).leader != (chr::EntityId)actor_id) return out;
+    for (const chr::Embassy& e : chr::embassies(w, fid)) {
+        const chr::Faction& of = w.faction(e.from);
+        if (of.settlements.empty()) continue;
+        Dictionary d;
+        d["realm"] = (int64_t)e.from; d["realm_name"] = S(theme::realm_name(w, e.from)); d["ruler_name"] = of.leader ? S(theme::person_name(w, of.leader)) : String();
+        d["town"] = (int64_t)of.settlements[0]; d["demand"] = e.demand; d["coin"] = (int64_t)e.coin; d["treasury"] = (int64_t)chr::fxl_floor(w.faction(fid).treasury);
+        d["men"] = (int64_t)chr::war_power(w, e.from); d["our_men"] = (int64_t)chr::war_power(w, fid);
+        d["since"] = (int64_t)e.since; d["until"] = (int64_t)e.until;
+        out.push_back(d);
+    }
+    return out;
+}
+
 // cloud U: the calls to arms the actor's realm has not answered (only a ruler is called): {partner, partner_name, threat, threat_name,
 // town (of the threat; what a declare_war or leave_league decree names), men (the partner's), threat_men, our_men, until}.
 Array Chronicle::war_calls(int64_t actor_id) const {
@@ -1678,6 +1700,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
     ClassDB::bind_method(D_METHOD("debug_declare_war", "realm_id", "on_realm_id"), &Chronicle::debug_declare_war);
     ClassDB::bind_method(D_METHOD("envoys", "actor_id"), &Chronicle::envoys);
+    ClassDB::bind_method(D_METHOD("embassies", "actor_id"), &Chronicle::embassies);
     ClassDB::bind_method(D_METHOD("war_calls", "actor_id"), &Chronicle::war_calls);
     ClassDB::bind_method(D_METHOD("debug_set_host_troops", "army_id", "troops"), &Chronicle::debug_set_host_troops);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
