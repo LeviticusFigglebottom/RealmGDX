@@ -174,16 +174,24 @@ static func ready(tree: SceneTree, v: LivingValley, spell_name: String) -> bool:
 	return false
 
 
-## Looks at a point in the world, from the camera the player has.
+## Lays the crosshair on a point in the world, as a player does: he turns until it rests there. (The lens glides to its
+## place behind him and sways, so an angle worked out once ends beside or above the mark.)
 static func look(tree: SceneTree, v: LivingValley, at: Vector3) -> void:
 	LJ.face(v, at)
 	await frames(tree, 3)
-	for _i in 4:
-		var cam := v.player_ctrl.cam
-		var d := at - cam.global_position
-		v.player_ctrl.cam_yaw = atan2(d.x, d.z) + PI
-		v.player_ctrl.cam_pitch = atan2(d.y, Vector2(d.x, d.z).length())
-		await frames(tree, 3)
+	var still := 0
+	var end := Time.get_ticks_msec() + 4000
+	while still < 4 and Time.get_ticks_msec() < end:
+		var ray := v._player_aim_ray()
+		var f := (ray["forward"] as Vector3).normalized()
+		var d := (at - (ray["origin"] as Vector3)).normalized()
+		var yaw := angle_difference(atan2(f.x, f.z), atan2(d.x, d.z))
+		var pitch := asin(clampf(d.y, -1.0, 1.0)) - asin(clampf(f.y, -1.0, 1.0))
+		still = still + 1 if absf(yaw) < 0.01 and absf(pitch) < 0.01 else 0
+		v.player_ctrl.cam_yaw += yaw
+		v.player_ctrl.cam_pitch += pitch
+		await tree.physics_frame
+		await tree.process_frame
 
 
 ## One press of the cast key; the caster's report of that cast ({} when none came).
