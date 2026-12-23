@@ -83,6 +83,70 @@ static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> 
 		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
 
 
+## The facts of the town the session is in now ({} without a living world).
+static func of_session(session: Object) -> Dictionary:
+	var ch: Object = session.get(&"chronicle") as Object if session != null else null
+	if ch == null or not ch.has_method(&"get_realms") or not ch.has_method(&"get_settlements"):
+		return {}
+	var sid := int(session.get(&"active_settlement_id")) if session.get(&"active_settlement_id") != null else 0
+	var owner := 0
+	for s: Variant in ch.call(&"get_settlements"):
+		if s is Dictionary and int((s as Dictionary).get("id", 0)) == sid:
+			owner = int((s as Dictionary).get("owner", 0))
+			break
+	var realm := {}
+	var held := 0
+	var n := 0
+	for r: Variant in ch.call(&"get_realms"):
+		if r is Dictionary and bool((r as Dictionary).get("alive", false)) and int((r as Dictionary).get("settlements", 0)) > 0:
+			n += 1
+			held += int((r as Dictionary)["settlements"])
+			if owner != 0 and int((r as Dictionary).get("id", 0)) == owner:
+				realm = r
+	return facts(n, realm, held, JK.overrides_of(session))
+
+
+## What troubles this world brings to a notice board: kind of situation -> weight against the others (1 is usual).
+## A world with nothing marked about it leans nowhere.
+static func board_lean(w: Dictionary) -> Dictionary:
+	var out := {}
+	if w.is_empty():
+		return out
+	var add := func(kind: String, m: float) -> void: out[kind] = float(out.get(kind, 1.0)) * m
+	var wild := int(w.get("wild", 1))
+	if wild >= 2:
+		add.call("threat", 1.0 + 0.9 * float(wild - 1))
+		add.call("missing_person", 1.0 + 0.4 * float(wild - 1))
+	if int(w.get("bandits", 2)) >= 3:
+		add.call("caravan_missing", 2.6)
+		add.call("threat", 1.4)
+	if int(w.get("cults", 1)) >= 3:
+		add.call("heresy", 3.0)
+	if int(w.get("guilds", 2)) >= 3:
+		add.call("debt", 2.6)
+		add.call("ambition_blocked", 2.6)
+	if int(w.get("wars", 0)) > 0:
+		add.call("siege", 1.6)
+		add.call("feud", 1.6)
+	match String(w.get("rule", "crown")):
+		"vast":
+			add.call("plot_forming", 2.2)
+			add.call("succession", 1.8)
+		"feuding":
+			add.call("feud", 2.6)
+			add.call("siege", 1.8)
+		"none", "colony":
+			add.call("shortage", 2.4)
+			add.call("lost_item", 1.6)
+			add.call("plot_forming", 0.2)
+			add.call("succession", 0.1)
+			add.call("siege", 0.3)
+		"free_city", "council":
+			add.call("debt", 1.4)
+			add.call("plot_forming", 1.5)
+	return out
+
+
 ## The laws people speak of, each only while the world keeps it.
 static func policies(policy: Dictionary, w: Dictionary) -> Array:
 	var out: Array = []

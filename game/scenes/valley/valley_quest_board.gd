@@ -45,6 +45,7 @@ func ensure_density() -> Object:
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
 	density.sync_valley_from_chronicle(session.chronicle, 5)
+	density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))   # cloud PR: this world's own troubles
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density
@@ -74,6 +75,7 @@ func on_sync(q_sync: Dictionary) -> void:
 		_density_joined.clear()
 	ensure_density()
 	if density != null:
+		density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
 		var guard := 0

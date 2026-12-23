@@ -5,6 +5,8 @@ extends SceneTree
 ##   TW03 the ruler topic is offered and answers with the live ruler's world; the six answers differ
 ##   TW04 a world of the player's own rules (Old Empire with very many monsters, magic banned) speaks of them
 ##   TW05 every pool of world.json has a line that can be said in every one of the six worlds
+##   TW07 three hundred draws of the notice board: the jobs that hang there differ between any two worlds, and lean as told
+##   TW08 planted fault: without the lean the Dark Age's board has no more threats than an even one
 ##   TW06 planted fault: with the cast's constants, as before, all six read the same
 ##
 ##   godot --headless --path game --script res://people/tests/test_town_world.gd   (exit = failures)
@@ -46,6 +48,29 @@ func _answers(vs: ValleySession, n := 6) -> Array:
 		var r: Dictionary = vs.deeds.dialogue.choose(pid, id, "topic:ruler")
 		out.append((r.get("lines", []) as Array).map(func(l: Dictionary) -> String: return String(l.get("text", ""))))
 	return out
+
+
+## The kinds the world's board would post over many draws (the director's own choice, day after day).
+func _board(vs: ValleySession, lean: bool) -> Dictionary:
+	var d: Object = vs.quest_board.ensure_density()
+	if not lean:
+		d.set("kind_lean", {})
+	var out := {}
+	var none: Array[Dictionary] = []
+	for day in 300:
+		d.set("next_situation_id", 600000 + day)
+		var k := String(d.call("_pick_kind_for_spawn", vs.active_settlement_id, none, 1000 + day * 40))
+		out[k] = int(out.get(k, 0)) + 1
+	return out
+
+
+func _share(h: Dictionary, kinds: Array) -> float:
+	var n := 0
+	var all := 0
+	for k: String in h:
+		all += int(h[k])
+		n += int(h[k]) if k in kinds else 0
+	return float(n) / maxf(1.0, float(all))
 
 
 func _go() -> void:
@@ -93,6 +118,19 @@ func _go() -> void:
 	u.check(int(osi["world"]["wild"]) == 4 and (osi["policies"] as Array).has("magic_ban") and str(_answers(own)) != str(said["old_empire"]),
 		"TW04 the player's own rules are spoken of", osi["world"])
 	u.check(dead.is_empty(), "TW05 no pool is empty in any world", dead)
+	var hung := {}
+	for p: String in PRESETS:
+		hung[p] = _board(_boot(p), true)
+		print("board %s: %s" % [p, str(hung[p])])
+	var alike := []
+	for i in PRESETS.size():
+		for k in range(i + 1, PRESETS.size()):
+			if str(hung[PRESETS[i]]) == str(hung[PRESETS[k]]):
+				alike.append([PRESETS[i], PRESETS[k]])
+	var even := _board(_boot("dark_age"), false)
+	u.check(alike.is_empty() and _share(hung["dark_age"], ["threat", "missing_person", "heresy"]) > _share(hung["old_empire"], ["threat", "missing_person", "heresy"]),
+		"TW07 the notice board hangs this world's own troubles", [alike, hung])
+	u.check(_share(even, ["threat", "missing_person", "heresy"]) < _share(hung["dark_age"], ["threat", "missing_person", "heresy"]), "TW08 planted fault: without the lean it does not", even)
 	var cast := {}
 	for p: String in ["old_empire", "dark_age"]:
 		cast[JSON.stringify(preload("res://people/valley_people.gd").build(11, 0, {}).settlement_info)] = true
