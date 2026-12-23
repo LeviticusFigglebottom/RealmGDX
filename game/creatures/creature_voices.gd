@@ -68,6 +68,8 @@ func _f(id: int, lo: float, hi: float) -> float:
 ## One frame. `ear` is where the listener stands; `gait` how he moves (WildlifeHerds.gait_of).
 func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardAnimals], wild: WildlifeHerds, traffic: RoadTraffic, combat: Object) -> void:
 	now += dt
+	if not _due.is_empty():
+		_come_down()                      # on the beat, not at the next look round
 	_wait += dt
 	if _wait < POLL_S:
 		return
@@ -165,7 +167,21 @@ func _will_fall(id: int, species: String, p: Vector3) -> void:
 		return
 	var takes := float((MonsterLook.clips(c).get("dead", {}) as Dictionary).get("cycle_s", 1.2))
 	for f: Array in MonsterPresence.falls_of(c):
-		_due.append({"t": now + float(f[0]) * takes, "id": id, "species": species, "p": p, "h": h, "much": float(f[1])})
+		_due.append({"t": now + float(f[0]) * takes, "id": id, "species": species, "p": p, "h": h, "bulk": bulk_of(c), "much": float(f[1])})
+
+
+## Its radius squared times its longer side (m3): what a man, a boar and a troll differ in, when all stand as high as a man.
+static func bulk_of(creature: String) -> float:
+	var st := MonsterLook.stature(creature)
+	return pow(float(st.get("radius", 0.2)), 2.0) * maxf(float(st.get("height", 1.0)), float(st.get("length", 1.0)))
+
+
+## The row for a body of this height and bulk: "great", "heavy" or "man".
+func _falls_as(h: float, bulk: float) -> String:
+	var F: Dictionary = _doc.get("fall", {})
+	if h >= MonsterPresence.HEAVY_M or bulk >= float(F.get("great_bulk", 2.5)):
+		return "great"
+	return "heavy" if bulk >= float(F.get("heavy_bulk", 0.15)) else "man"
 
 
 func _come_down() -> void:
@@ -175,8 +191,10 @@ func _come_down() -> void:
 			continue
 		_due.remove_at(i)
 		var big := clampf(float(q.h) / 8.0, 0.0, 1.0)
-		var row := {"cue": "spell_earth_impact" if float(q.h) >= MonsterPresence.HEAVY_M else "thud_cloth", "n": 0, "reach": 22.0 + 60.0 * big, "db": -9.0 + 9.0 * big - 7.0 * (1.0 - float(q.much)),
-			"pitch": lerpf(1.0, 0.55, big)}
+		var how := _falls_as(float(q.h), float(q.get("bulk", 1.0)))
+		var take: Array = (_doc.get("fall", {}) as Dictionary).get(how, ["thud_cloth", 0])
+		var row := {"cue": String(take[0]), "n": int(take[1]), "reach": 22.0 + 60.0 * big, "db": (-9.0 if how == "man" else -5.0) + 5.0 * big - 7.0 * (1.0 - float(q.much)),
+			"pitch": lerpf(1.18, 0.78, clampf(float(q.h) / 12.0, 0.0, 1.0)) if how == "great" else lerpf(1.0, 0.55, big) if how == "man" else 1.0}
 		_say(int(q.id), String(q.species), {"fall": row, "mouth_m": 0.1}, "fall", q.p, (q.p as Vector3).distance_to(_ear), "fight")
 
 

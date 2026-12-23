@@ -113,6 +113,98 @@ func _country() -> void:
 	_ok("COUNTRY", "planted: voices that are not told of the lands say nothing of them", deaf.said.is_empty())
 
 
+static func _fall_of(v: CreatureVoices, kind: String) -> String:
+	return v._falls_as(float(MonsterLook.stature(kind).get("height", 0.0)), CreatureVoices.bulk_of(kind))
+
+
+## When each thing was heard: what -> [s ...].
+static func _times(l: LordVoices) -> Dictionary:
+	var out := {}
+	for h: Array in l.heard:
+		if not out.has(h[0]):
+			out[h[0]] = []
+		(out[h[0]] as Array).append(float(h[2]))
+	return out
+
+
+## "" or what is wrong with the wight's false stroke that lands at `land`, spends him till `shut`.
+static func _arm_wrong(t: Dictionary, land: float, shut: float) -> String:
+	for what: String in ["breaks", "open", "open.ends", "mends"]:
+		if (t.get(what, []) as Array).size() != 1:
+			return "%s %d times" % [what, (t.get(what, []) as Array).size()]
+	if absf(land - float(t.breaks[0]) - 0.66) > 0.05:
+		return "the crack %.2f s before the stroke lands" % (land - float(t.breaks[0]))
+	if absf(float(t.open[0]) - land) > 0.05 or absf(float(t["open.ends"][0]) - shut) > 0.05 or absf(float(t.mends[0]) - shut) > 0.05:
+		return "lands %.2f, open %.2f to %.2f, mends %.2f, shut %.2f" % [land, t.open[0], t["open.ends"][0], t.mends[0], shut]
+	return ""
+
+
+## A lord's body: the wight's arm and the queen's hive, by records as the bestiary keeps them.
+func _lords() -> void:
+	const DT := 1.0 / 60.0
+	var l := LordVoices.new()
+	root.add_child(l)
+	var spec := CreatureLibrary.spec_of("boss_rime_wight")
+	var wight := {"uid": 1, "figure": "boss_rime_wight", "alive": true, "awake": true, "drawn": Vector3.ZERO, "clip": "rear", "hold_t": 1.8, "turns_s": 0.7, "attack_t": -1.0, "reel_t": 0.0}
+	var land := -1.0
+	var shut := -1.0
+	for i in 420:                                      # his false stroke, 2.5 s spent, and a true stroke after it
+		if float(wight.hold_t) > 0.0:
+			wight.hold_t = maxf(0.0, float(wight.hold_t) - DT)
+			if float(wight.hold_t) == 0.0:
+				wight.attack_t = 0.0
+				if land < 0.0:
+					land = l._now + DT
+					wight.reel_t = 2.5
+		elif float(wight.attack_t) >= 0.0:
+			wight.attack_t = float(wight.attack_t) + DT if float(wight.attack_t) < 0.35 else -1.0
+			if float(wight.attack_t) < 0.0:
+				wight.turns_s = 0.0
+		LordShow.maim(spec, wight, DT)
+		if float(wight.reel_t) > 0.0 and float(wight.hold_t) == 0.0:
+			wight.reel_t = maxf(0.0, float(wight.reel_t) - DT)
+			if float(wight.reel_t) == 0.0 and shut < 0.0:
+				shut = l._now + DT
+		if i == 330:
+			wight.hold_t = 1.0
+		l.step(DT, [wight])
+	var t := _times(l)
+	_ok("LORD", "the wight's arm cracks so that the report falls as the stroke lands, grates while he is open and grows as he closes; a true stroke breaks nothing", _arm_wrong(t, land, shut) == "", "%s %s" % [_arm_wrong(t, land, shut), t])
+	_ok("LORD", "planted: a crack that begins with the landing is found", _arm_wrong({"breaks": [land], "open": t.get("open", []), "open.ends": t.get("open.ends", []), "mends": t.get("mends", [])}, land, shut) != "")
+	l.heard.clear()
+	wight.clip = "walk"
+	for i in 60 * 30:
+		l.step(DT, [wight])
+	var goes: Array = _times(l).get("goes", [])
+	_ok("LORD", "as he walks he creaks now and then: %d times in 30 s" % goes.size(), goes.size() >= 3 and goes.size() <= 9)
+
+	l.heard.clear()
+	var queen := {"uid": 2, "figure": "boss_hive_queen", "alive": true, "awake": true, "drawn": Vector3.ZERO, "clip": "stand", "hold_t": 0.0, "turns_s": 0.0, "attack_t": -1.0, "reel_t": 0.0}
+	for i in 60:
+		l.step(DT, [queen])
+	var before := (_times(l).get("hum", []) as Array).size() == 1 and not _times(l).has("hum.ends")
+	queen.hold_t = 1.2                                    # a true stroke: she hums on
+	l.step(DT, [queen])
+	before = before and not _times(l).has("hum.ends")
+	queen.turns_s = 0.6                                   # a false one: it stops with its beginning, till it is over
+	l.step(DT, [queen])
+	var stopped: bool = (_times(l).get("hum.ends", []) as Array).size() == 1
+	queen.hold_t = 0.0
+	queen.attack_t = 0.1
+	l.step(DT, [queen])
+	stopped = stopped and (_times(l)["hum"] as Array).size() == 1
+	queen.attack_t = -1.0
+	queen.turns_s = 0.0
+	l.step(DT, [queen])
+	var again: bool = (_times(l)["hum"] as Array).size() == 2
+	queen.alive = false
+	l.step(DT, [queen])
+	l.step(DT, [queen])
+	var ends: Array = l.heard.slice(-2).map(func(h: Array) -> String: return String(h[0]))
+	_ok("LORD", "the hive hums, through a true stroke too, is still through a false one, hums again; dead she is still, and single wings are left", before and stopped and again and ends == ["hum.ends", "last"], str(l.heard))
+	l.free()
+
+
 func _count(v: CreatureVoices, species: String, kind: String) -> int:
 	var n := 0
 	for e in v.said:
@@ -305,9 +397,12 @@ func _run() -> void:
 	v.fighters = Callable()
 	var low := 0
 	for e in v.said:
-		low += 1 if String(e["cue"]) == "spell_earth_impact" and String(e["species"]) == "stone_giant" else 0
+		low += 1 if String(e["cue"]).begins_with("beast_falls_") and String(e["species"]) == "stone_giant" else 0
 	_ok("FIGHT", "a giant and a man are heard coming down, on each beat of their falls once",
 		low == MonsterPresence.falls_of("stone_giant").size() and low > 0 and _count(v, "bandit", "fall") == MonsterPresence.falls_of("bandit").size(), str(v.said.size()))
+	_ok("FIGHT", "a giant falls great, a boar and a troll heavy, a man as cloth; a basilisk of a hall is great though it lies low",
+		v._falls_as(6.1, 9.0) == "great" and _fall_of(v, "dire_boar") == "heavy" and _fall_of(v, "hill_troll") == "heavy" and _fall_of(v, "bandit") == "man" and _fall_of(v, "boss_basilisk") == "great")
+	_lords()
 	# combat-feel's sound tell naming the species' own wind-up cue takes the wind-up over: it is not said twice
 	var cv := CreatureVoices.new(1)
 	var handed := cv.told.has("giant_spider") and cv.told.has("wolf")

@@ -20,6 +20,7 @@ var wildlife: WildlifeHerds = null
 var wild: WildMonsters = null          # the monsters' lairs of the open country (region on)
 var yard: YardAnimals = null
 var voices: CreatureVoices = null      # what the animals say
+var lords: LordVoices = null           # and what a lord's body is heard to do
 ## The outlying settlements' people (region on only; null in Belorgard alone): world/settlement/settlement_crowd.gd.
 var settlements: SettlementCrowd = null
 ## Their tame animals (region on only): world/settlement/settlement_animals.gd, through YardAnimals.
@@ -202,6 +203,10 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices.play = _animal_sound
 	voices.caption_free = func() -> bool: return gate != null and gate.visible_count() == 0
 	voices.fighters = _barrow_fighters
+	lords = LordVoices.new()
+	lords.deed = _lord_deed
+	lords.loop = _lord_loop
+	add_child(lords)
 	if region_fauna != null:
 		voices.country = region_fauna.heard
 	if wild != null:
@@ -264,15 +269,34 @@ func _fauna_weather() -> Dictionary:
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
 func _barrow_fighters() -> Array:
-	if wild != null and not wild.lairs.is_empty():
-		var rows: Array = []
+	var rows: Array = []
+	if wild != null:
 		for w: Variant in wild.all():
 			rows.append_array((w as WildBestiary).get_lock_on_candidates())
-		return rows
-	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null
-	if b != null and is_instance_valid(b) and b is DungeonBestiary:
-		return (b as DungeonBestiary).get_lock_on_candidates()
-	return []
+	var b := _bestiary_here()
+	if b != null:
+		rows.append_array(b.get_lock_on_candidates())
+	return rows
+
+
+## Those of the dungeon the listener stands in: a site's own, else the barrow's.
+func _bestiary_here() -> DungeonBestiary:
+	if world == null or not is_instance_valid(world):
+		return null
+	var ear := _listener()
+	var b: Variant = world.call(&"bestiary_at", ear["pos"]) if not ear.is_empty() and world.has_method(&"bestiary_at") else world.get(&"dungeon_bestiary")
+	return b as DungeonBestiary if b is DungeonBestiary and is_instance_valid(b) else null
+
+
+func _lord_deed(when: String, at: Vector3) -> void:
+	var br: Variant = valley.get(&"audio_bridge") if valley != null and is_instance_valid(valley) else null
+	if br is WorldAudioBridge and is_instance_valid(br):
+		(br as WorldAudioBridge).deed(when, at, local_slot)
+
+
+func _lord_loop(when: String, under: Node) -> LoopVoice:
+	var br: Variant = valley.get(&"audio_bridge") if valley != null and is_instance_valid(valley) else null
+	return (br as WorldAudioBridge).deed_loop(when, under) if br is WorldAudioBridge and is_instance_valid(br) else null
 
 
 ## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the
@@ -390,6 +414,9 @@ func teardown() -> void:
 	wildlife = null
 	yard = null
 	voices = null
+	if is_instance_valid(lords):
+		lords.free()
+	lords = null
 	settlement_animals = null
 	settlements = null
 	places = null
@@ -511,6 +538,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		for i in actors.size():
 			var sl: Variant = (actors[i] as Node3D).get(&"slot")
 			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
+				var lair := _bestiary_here()
+				lords.step(dt, lair.occupants if lair != null else [])
 				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat)
 				break
 	tp = _part(parts, "voices", tp)
