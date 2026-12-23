@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 07:26 UTC, the third QA session: `qa/ROWS_1.md` is complete for my rows; SP: V14 yes, V188 yes, P23 two of three, A122 yes, A81 yes, V13 yes, V06 five of six, V198 no, V15 no. V189 is answered but for the first-person view, which I did not prove.**
+**Handoff of the third session, so that anybody can go on:**
+- Branches: `claude/cloud-qa-rows` f1330bd95 (on `cloud-z-next3` 04effe61f, **all drivers: use this one**), `claude/cloud-qa-presets` 2ffec5fb5 (next2), `claude/cloud-qa-pt4` 47b0d8a51 (the playtest's line, with `test_two_journeys` and its trial patch). Nothing unpushed.
+- **Not done:** a league and a plot by keys; bosses (row 6), none was met; the other 34 endings; a dungeon from door to door (waits for DB's bot, `_refresh`); a forged blade's maker; the regrade when Z calls `cloud-z-next3` green, only of what the repairs touched: X's greetings, MQ's goal lines and pace, V198.
+- **Open on the playtest build 427dbe9da, for the owner's list:** the "Prehistoric" and "Steampunk" buttons change nothing, and the notes do not say so.
+
 **2026-12-23 07:17 UTC, the third QA session, `cloud-z-next3` 04effe61f:** the march's clock is **cured**; the besieger's siege 20 of 20, the campaign 23 of 23, enlisting 21 of 21 (U's players, 1 run each, 0 script errors). The Emperor is still greeted as a stranger. `qa/ROWS_1.md`. Next: SP's P23, V14 and the hour of V188.
 
 **2026-12-23 07:09 UTC, the third QA session: `qa/ROWS_1.md`, now with `cloud-z-next3` 04effe61f.** Politics and war **B**: a man of no rank enlists, fights and is made file-leader; a siege in the player's own town is played to its end, 16 of 16. Modular **D**. SP: **A122 yes**, with a second descent.

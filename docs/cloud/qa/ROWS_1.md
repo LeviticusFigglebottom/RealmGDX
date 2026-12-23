@@ -51,7 +51,9 @@ Played with MQ's own player (keys and clicks, F5 and F9 in the middle, the way f
 | --- | --- | --- |
 | **A81** wounded, odd minute, quit, Continue | **yes** | 37 health at 15:24, back at 37 and 15:24; purse, pack, quest, place the same |
 | **V06** six ways begun, first evening, saved and loaded | **no, five of six** | "A Merchant's Life" is not offered while the country is off (Z, on purpose). The others: yes, 0 errors |
-| **V188** the 18 and 21 December journeys | **half** | Both open by Continue, walk, go down the barrow, F5 and F9. The hour of play in each is not done |
+| **V188** the 18 and 21 December journeys | **yes**, next3 | Both open by Continue; every page opens; an hour of town, talk, board, F5 and F9, 0 errors. (The two fixtures hold the same hour of the same town, so this is one journey twice; going down the barrow was played on next2) |
+| **P23** a maker on each blade | **two of three**, next3 | Every thing he comes with, a bought cap and an outlaw's mace name theirs ("Made by Wilmot Reed of the watchtower camp, year 5"). What he bought was a cap, not a blade; the rack's blades name their makers before the sale. A blade of his own forging was **not played** |
+| **V14** a watched history, entered as himself | **yes**, next3 | Advanced, History, twice "+10 years", "Begin Here", his own character: he arrives in year 25, the annals know a war of year 19, talk and F5 work. **Slip:** the annals' page is headed "Chronicle of Selomar", the town is called Belorgard everywhere else (Z). And the card still says "a stranger", the people still say the harvest is good |
 | **A122** all seven of the barrow | **yes** | Five of seven fell in the first descent, then he fell too, was carried to the village (four to five hours, 50 health), went in again, and the last ones fell. Dodging and guarding, 1 run each, 1 defeat each. The fallen stay fallen |
 
 | **V198** first hour, one new system and eight names in ten minutes | **no**, next3 the same | Minutes 30 to 39 bring **five** systems in six minutes, all on the way to the Flagon: a companion (Vespera), a stray dog, a second companion, a great line, the performer's barrel; and 14 new names. The other ten-minute stretches keep it (3 and 7 names; minutes 20 to 29 do not count, he opened six pages) |
@@ -65,3 +67,6 @@ Played with MQ's own player (keys and clicks, F5 and F9 in the middle, the way f
 
 ## What a ruler hears
 Begun by "Rule a Realm" he is now the Emperor himself, Cedric of Draordor: 4075 coin, "Councillor (+820)", his word at the war table. The smith Orin to him, to a guard and to a newcomer, word for word: "Hullo! You've the look of someone with stories. Sit, sit." (X; the cheapest thing that would lift row 1.) **On next3 the same,** word for word, to the Emperor and to the guard.
+
+## Small things met on the way
+- After every outlaw he kills: "Nobody else saw you, but **Ketil** knows your face." Ketil is the dead man. Reported in AUDIT_4, still there on next3 (X).
