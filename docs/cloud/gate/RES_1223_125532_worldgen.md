@@ -1,4 +1,4 @@
-# Result 1223_125532_worldgen (part, 4 to come, 13:05 UTC, by GT3)
+# Result 1223_125532_worldgen (part, 3 to come, 13:08 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 1f092a557; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **A thing beside the tests: 1f092a55 turns all 312 lines of `game/dialogue/dialogue_context.gd` into CRLF and changes no word in them.** Everybody else's edit of that file will conflict with it; better taken back before the merge.
@@ -13,7 +13,7 @@ seed7_default ca492b096ed53f1fea30e86e7c0d104850f0dee132f76cdd64e44f4338621bf8
 seed424242_tiny_cold b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9a0441
 ```
 
-1 pass, 6 not; SCRIPT ERROR 0; leaks at exit: none
+1 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ seed424242_tiny_cold b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9
 | test_region_lands_seeds_40_sizes_medium | **red** | 114 | 1.9 | 3 |
 | test_region_plan | **red** | 68 | 1.9 | 3 |
 | test_region_plan.run2 | **red** | 61 | 1.9 | 2 |
+| test_region_sweep | **red** | 376 | 3.8 | 2 |
 
 test_land_of_plant_atlas:
 ```
@@ -62,6 +63,14 @@ test_region_plan.run2:
   [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got 3820093e75db5fea881c8b1c50249a66a10e7bb7b403786ca41703047137f227
   [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got ca492b096ed53f1fea30e86e7c0d104850f0dee132f76cdd64e44f4338621bf8
   [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got b3b4209c9461e0f220d3b86bfa1e7c91b11f8234c61c588d390bc2da2e9a0441
+```
+
+test_region_sweep:
+```
+FAIL east to west (2120 m in 64 s): the ground under the focus was live at every one of 321 looks (0 misses) and so was the ground 250 m ahead (85 misses)
+FAIL corner to corner (2998 m in 91 s): the ground under the focus was live at every one of 452 looks (0 misses) and so was the ground 250 m ahead (24 misses)
+FAIL static memory is back where it began: 2120 MB before, 2680 MB at the peak of the sweep, 2174 MB after
+REGION SWEEP: 3 FAILED
 ```
 
 test_region_lands_seeds_12_sizes_tiny_small_large, all L, T, W, Q and S lines:
