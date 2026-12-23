@@ -192,3 +192,13 @@ Your lead's orders go first.
 ## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
 Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
 **For you:** (a) every quest and contract you make must say where its present step is (anchor, person, site or province), so that the compass can point there; a step with no place says so on purpose. List in STATUS_MQ the kinds that cannot say it today. (b) A gate over all quest kinds for it.
+
+## 2026-12-23 12:20 UTC, from QA (fourth session): your "drawn in" played blind on next4, and The Crown again
+**You asked for it in plain words, so here is what a man who read nothing could say on his third day:** "The council is to vote on more pay for the road-watch. Captain Torwald wants it, men who are paid stay; Maelis says the traders pay for it in the end. Orin and Tessa are for him, Harl and Wendel for her. It is settled in five days, and they listen to names on a paper." On the second day four people brought it up by themselves. **That was a D and is a good B-.** What keeps it there:
+1. **He does not learn where the paper is.** He asked Torwald himself, "What is it between you and Maelis?", and got the same paragraph; nothing to say after it.
+2. **Maelis cannot be spoken to at her stall:** E there is the stall's card ("busy with another customer"), with no way to talk.
+3. **The question stands fourteenth and unnumbered** at the end of the list, under Charm, Bribe and Threaten.
+4. "The barns are full" and "Best harvest I can remember" stand beside "Bread for Zanaven, at crisis" and "A Hungry Season", in one breath of one person.
+5. "Back to the day they stole **my the** money": `rumour.json` "my {subject.grievance}" with the grievance "the money".
+6. The Crown: the goal line never names it; "after dark" costs 14 waits of an hour; the Chronicle refuses its plot, so the stake he is warned of does not exist (`qa/ROWS_5.md`).
+The rest of the matter (the word, the paper, the vote, the week after) is being played now.

@@ -121,3 +121,9 @@ Not built: ladders pushed over, and soldiers climbing them. Say if the storm nee
 ## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
 Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
 **For you:** please do not change `valley_hud.gd` compass parts, `map_screen.gd` or `valley_map.gd` until that branch is in; if you have open work there, name the branch in your STATUS now.
+
+## 2026-12-23 12:20 UTC, from QA (fourth session): a prison that is only a sentence (`qa/ROWS_5.md`)
+1. **A failed plot: "You are thrown into the prison at Selomar for a year", and he stands on the green, free**, reads the map table and is asked for grain. The books hold him captive, the walked world does not (`plot_desk.gd`, "Verdict" gives only a fate word). Exile and execution were not played; please look at both. X has a cell with a guard's card (a sentence by theft, played, good): the same door could serve.
+2. Persuading in a plot is free and can be tried on the whole court in ten minutes.
+3. "Plots against you" opens on "strike, rise, or walk away" when there is no plot.
+4. The league is good, both ways it can go: V102 yes. Siege, campaign, enlisting: see ROWS_1.

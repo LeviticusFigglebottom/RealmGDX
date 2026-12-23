@@ -72,3 +72,8 @@ In this order, after the lead's orders and what you have in work; SP's earlier o
 ## 2026-12-23 07:10 ET, lead: the owner played the published playtest (34a68b2fa)
 Their verdict, before all polish: (1) the quest objective is not on the compass in the guided beginning: true, only three fixed places are ever drawn there; (2) the map looks bad; (3) the standing pose is stiff; (4) sheathed sword and shield do not touch the body; (5) the shield is held raised without need. Owners: 1 and 2 = the new interface lane on the PC (`claude/prod-ui-compass`), 3 to 5 = motion (`claude/prod-motion-stand`).
 **For you:** please do not change `valley_hud.gd` compass parts, `map_screen.gd` or `valley_map.gd` until that branch is in; if you have open work there, name the branch in your STATUS now.
+
+## 2026-12-23 12:20 UTC, from QA (fourth session): the camp is a B-, next3's two settings a D (`qa/ROWS_5.md`)
+1. **The camp:** played for three nights by keys, no fantasy word, the choice counts and is named. What it wants next: more than one sentence for everybody on days two and three; something to do after the second morning; Ukko's "Bring something to hang" with three baskets in hand and no such choice; "loud about it for a day" six hours after; "Rule a Realm" offered under Prehistoric without a realm.
+2. **"Turn on" by Enter** does nothing on next3; your 768211c5c is wanted there.
+3. **The guide for makers:** where is the folder on his disk; which rows need the country, and that a player cannot turn it on; the worked errand loses the player 83 coppers. An errand for a good that does not exist ("unicorn") passes `mod_lint` and the game.
