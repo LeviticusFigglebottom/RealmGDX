@@ -50,9 +50,11 @@ enum Bond : u16 { BOND_KIN = 1, BOND_SPOUSE = 2, BOND_RIVAL = 4, BOND_OATH = 8, 
                   BOND_LIEGE = 128, BOND_COMPANION = 256, BOND_LIFE_DEBT = 512 };
 // TK_LEAGUE (politics.model=living): a league against the strongest realm (OP_LEAGUE); the threat is actors[1] of the
 // treaty's cause event (EK_ALLIANCE_CALL subkind AC_LEAGUE_FORMED). APPEND-ONLY.
-enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2 };
+enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2,
+    TK_PACT = 3 };
 // EK_ALLIANCE_CALL.subkind and EK_INHERITANCE.subkind (politics.model=living, sys_politics.cpp "Roads up"). APPEND-ONLY.
-enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3 };
+enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_WAR_ANSWERED = 3,
+    AC_PACT_OFFERED = 4, AC_TRIBUTE_ASKED = 5 };   // an embassy to a player's court (players.cpp court_initiative)
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
@@ -81,9 +83,12 @@ enum EventKind : u16 {
     // Live caravan hazards (SIM_CONTRACT §20.11; only while a player is joined): subkind = CaravanHazard,
     // payload {days late, new arrival tick}, place = the settlement nearest to where it was held up.
     EK_CARAVAN_DELAYED,
+    // A siege in the history (cloud U; politics.model living): laid by actors[0] before a town of actors[1] (its war the cause), and
+    // lifted: subkind SiegeEnd, the laying its cause. A town taken needs no lifting (EK_SETTLEMENT_CAPTURED).
+    EK_SIEGE_LAID, EK_SIEGE_LIFTED,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -140,6 +145,9 @@ enum Op : u16 {
     // Succession by claim (SIM_CONTRACT §20.13): a player's act seats a chosen living claimant on a realm's throne.
     // target = the realm, a0 = the claimant, a1 = a cause event (the deed that opened the way; 0 = none).
     OP_P_SEAT,
+    // A plot's own leader strikes for the crown (cloud U; politics.model living, no player among the plotters): target = the realm,
+    // a0 = the unit draw against plot_odds' strike, the odds a player has. Won: a coup; lost: the plot is crushed.
+    OP_STRIKE,
 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
@@ -147,6 +155,8 @@ enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCO
 // Why a caravan was held up or lost on the road while a player is joined (EK_CARAVAN_DELAYED.subkind, and
 // EK_CARAVAN_LOST.subkind of a road loss; 0 = the classic army raid). APPEND-ONLY.
 enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4, CH_COUNT };
+// EK_SIEGE_LIFTED.subkind. APPEND-ONLY.
+enum SiegeEnd : u8 { SE_MARCHED_OFF = 0, SE_HOST_GONE = 1, SE_PEACE = 2, SE_DRIVEN_OFF = 3 };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
 // BP_SIEGE (cloud U): a day at the walls. target = the besieging host, a0 = the town, a1 = phase | outcome << 4 |
 // SiegeAct << 8 | (1 << 12 when the player stood with the town), a2 = the counts, the player's side first.
@@ -171,6 +181,12 @@ enum DirectiveKind : u8 {
     // A ruler leaves the league against the realm of a1's town: he will not answer its call to arms (players.cpp war_calls).
     // At once; the treaties go and its other rulers think the worse of him. Three days without an answer say the same.
     DIR_LEAVE_LEAGUE = 15,
+    // Envoys in peace (cloud U; players.cpp envoy_check). a1 = a town of the realm they ride to. At once: a gift from the
+    // treasury warms its ruler; a pact (TK_PACT) keeps both from war and brings each to the other's defence; breaking one shames.
+    DIR_ENVOY_GIFT = 16, DIR_ENVOY_PACT = 17, DIR_BREAK_PACT = 18,
+    // The answers to an embassy at a player's court (a1 = a town of the realm that sent it): the tribute paid, or the embassy sent
+    // home (an offered pact is taken by DIR_ENVOY_PACT). Five days' silence sends it home too.
+    DIR_PAY_DEMAND = 19, DIR_SEND_HOME = 20,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
@@ -182,6 +198,7 @@ enum DirectiveReject : u8 {
     DR_TERMS = 16,        // the enemy does not accept these terms (war_score), or there is nothing to give
     DR_NO_PARTNER = 17,   // nobody would answer the call to a league
     DR_NOT_FEARED = 18,   // the realm named does not outweigh this one
+    DR_COLD = 19,         // their ruler does not think well enough of this one for a pact
     DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the

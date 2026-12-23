@@ -119,6 +119,7 @@ func _journey_brought() -> void:
 	var men := int(_pol().get("army_troops", 0))
 	var bound := DirectiveDesk.answer_men(th.bound)
 	_ok("BROUGHT", "the herald's card: who comes, both hosts by number, and who stands beside him", text.contains("War is brought to you") and text.contains(String(th.name)) and text.contains("%d men" % men)
+		and (text.contains("the herald says") or text.contains("names no wrong")) and (text.contains("It is said of") or text.contains("What "))
 		and (th.bound as Array).all(func(a: Dictionary) -> bool: return text.contains(String(a.realm_name))), text.left(800))
 	_ok("BROUGHT", "his levy is out already, and it is told what the war costs", men >= 40 and not _told("declared").is_empty() and String(_told("declared")[0].text).contains("declares war on"), str(_told("declared")).left(400))
 	await _click("stand")

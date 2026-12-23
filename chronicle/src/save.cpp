@@ -208,6 +208,10 @@ template <class A> void situ(A& a, World& w) { vec_size(a, w.situations); for (a
 template <class A> void anml(A& a, World& w) { vec_size(a, w.animals); for (auto& n : w.animals) io_animal(a, n); }
 template <class A> void pslt(A& a, World& w) { vec_size(a, w.slots); for (auto& s : w.slots) io_slot(a, s); }
 template <class A> void dirv(A& a, World& w) { vec_size(a, w.directives); for (auto& d : w.directives) io_directive(a, d); }
+template <class A> void news(A& a, World& w) {
+    vec_size(a, w.news);
+    for (auto& n : w.news) { a.v(n.event); a.v(n.agent); a.v(n.place); a.v(n.since); a.v(n.change); a.v(n.salience); a.v(n.reach); }
+}
 template <class A> void schd(A& a, World& w) {
     a.v(w.tick); a.v(w.next_tick);
     vec_size(a, w.reactions);
@@ -249,6 +253,7 @@ const ChunkDef kChunks[] = {
     {"ANML", 1, anml<Out>, anml<In>, true},   // v1 (M4, §6.13): 76-byte fixed width, 16 scalars
     {"PSLT", 1, pslt<Out>, pslt<In>, true},   // v0.3
     {"DIRV", 1, dirv<Out>, dirv<In>, true, true},   // staged optional (player directives): absent while empty
+    {"NEWS", 1, news<Out>, news<In>, true, true},   // optional (a player's deeds on the road): absent while empty
     {"SCHD", 1, schd<Out>, schd<In>, true},
     {"JRNL", 2, jrnl<Out>, jrnl<In>, false},  // v2: slot, ext
 };
@@ -262,7 +267,8 @@ struct Rec : Out {
 
 // An optional chunk (DIRV) that holds no rows is not part of the world: not hashed, not saved, not in a delta.
 bool chunk_absent(const ChunkDef& d, const World& w) {
-    return d.optional && std::memcmp(d.tag, "DIRV", 4) == 0 && w.directives.empty();
+    if (!d.optional) return false;
+    return std::memcmp(d.tag, "DIRV", 4) == 0 ? w.directives.empty() : std::memcmp(d.tag, "NEWS", 4) == 0 && w.news.empty();
 }
 u32 fourcc(const char* t) { return (u32)(u8)t[0] | (u32)(u8)t[1] << 8 | (u32)(u8)t[2] << 16 | (u32)(u8)t[3] << 24; }
 u64 hash_chunk(const char* tag, const std::vector<u8>& b) {
@@ -525,6 +531,8 @@ const RowTable kRowTables[] = {
     // DIRV (optional): the whole table is one row (key 0), sent only when the base or the target has directives.
     RowTable{"DIRV", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
              [](Rec& r, World& w, u64) { dirv(r, w); }, [](In& in, World& w, u64, bool) { dirv(in, w); return true; }},
+    RowTable{"NEWS", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
+             [](Rec& r, World& w, u64) { news(r, w); }, [](In& in, World& w, u64, bool) { news(in, w); return true; }},
     RowTable{"SCHD", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
              [](Rec& r, World& w, u64) { schd(r, w); }, [](In& in, World& w, u64, bool) { schd(in, w); return true; }},
     RowTable{"JRNL", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
@@ -533,7 +541,7 @@ const RowTable kRowTables[] = {
 #undef CHR_DENSE
 enum : u8 { DM_PATCH = 0, DM_FULL = 1 };
 constexpr u32 kDeltaMagic = 0x32544C44;   // "DLT2": per-table chunk versions
-bool optional_table(const RowTable& t) { return std::memcmp(t.tag, "DIRV", 4) == 0; }
+bool optional_table(const RowTable& t) { return std::memcmp(t.tag, "DIRV", 4) == 0 || std::memcmp(t.tag, "NEWS", 4) == 0; }
 // True when the next table header in `in` is not `t` (an optional table left out of the delta).
 bool table_skipped(const RowTable& t, const In& in) {
     if (!optional_table(t)) return false;

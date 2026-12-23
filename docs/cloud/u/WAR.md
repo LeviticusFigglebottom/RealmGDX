@@ -235,3 +235,26 @@ a small crown mostly loses the wars it begins.
 | No answer never lapses | [14] three days' silence |
 | A called war still needs a common border | [14] beyond the border |
 | The losing side may draw its peace | [16]: 24 wars ended for nothing |
+
+## Envoys (2026-12-23, `claude/cloud-u-envoys`)
+
+- "Send an envoy" at the map table, for a crown only: the courts around him, then one court with its ruler, what he thinks of the player, his men, and the price of each thing or why not.
+- **A gift** (a twentieth of the treasury, 60 to 500 coin, once a month to a court) warms its ruler. **A pact** needs a ruler who thinks kindly of him, and a court that outweighs his needs more (250 against 100: three gifts, not one): neither makes war on the other, and each comes when the other is attacked. A friend's
+  own wars of conquest call nobody. **A broken pact** is not forgiven there, and every other court hears of it.
+- Small realms can now live by friends as well as by a league: the league is against one great neighbour, a pact is with one court against anybody.
+- Tests: `war_terms_test` [17], [18]; `game/tests/war/test_envoys.gd` (`U_ENVOYS_ONLY=envoys|embassy`). Planted faults caught in [17]: a cold court swears, a friend's own war calls, a friend stays at home, a broken word costs nothing.
+- **Courts come to him too** (`politics.court_initiative`, default 1, 0 to 4): once a month at most, two months between two embassies. A neighbour that outweighs him asks a tribute (a tenth of the treasury,
+  50 to 400 coin); a friendly one, or one that fears the same neighbour, offers a pact. Pay, swear, send him home, or let him wait; five days' silence sends him home. A tribute refused is a grievance, and
+  a bold ruler makes war of it. Measured on 8 small crowns over 280 months with nobody answering: 34 demands, 3 offers, 17 wars brought. This answers the older question whether a beset crown should be attacked.
+- **Not done:** no marriage between houses by his order; coin or grain asked of a friend; the envoy is not a body on the road.
+
+## The history remembers (2026-12-23, `claude/cloud-u-history`; SPEC_LEDGER S02, S03, S04, S06)
+
+| Demand | Before | Now (`tools/gauges/world_events.py`, six presets, seeds 1 to 4, 300 years) |
+| --- | --- | --- |
+| S02 a siege leaves a trace | no event; known by nobody | laid and lifted with their cause; known by 13 % of the people within reach after a month, 3 % after a year |
+| S06 wars say why | nothing named behind 64 to 75 % | a cause behind 87 % (`war_terms_test` [19]): an old peace broken, a league, a town taken, hunger, a new ruler |
+| S04 a crown taken by force without the player | none in 60 histories | see the table in STATUS_U; `war_terms_test` [19] |
+| S03 free cities plot | 1 seed of 10 | 2 of 4 within a hundred years |
+
+The gauge reads the new event for its row "sieges" (three words in `world_events.cpp`; the rest of it is lane SP's).

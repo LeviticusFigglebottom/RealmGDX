@@ -45,6 +45,8 @@ const LEAGUE_ID := "call_league"
 ## "leave_league:<town>": out of the league against that town's realm (Chronicle DIR_LEAVE_LEAGUE); the answer to a call to arms he will not follow.
 const LEAVE_ID := "leave_league"
 const LEAVE_KIND := 15
+## Envoys in peace, "<id>:<town of the realm they ride to>" (Chronicle DIR_ENVOY_GIFT, DIR_ENVOY_PACT, DIR_BREAK_PACT; EnvoyDesk's card).
+const ENVOY_KINDS := {"envoy_gift": 16, "envoy_pact": 17, "break_pact": 18, "pay_demand": 19, "send_home": 20}
 const LEAGUE_KIND := 14
 
 
@@ -60,6 +62,8 @@ static func is_directive(directive_id: String) -> bool:
 			return true
 	if directive_id.begins_with("terms_") and directive_id.get_slice(":", 1).is_valid_int():
 		return TERMS.any(func(t: Dictionary) -> bool: return String(t["id"]) == kind_of(directive_id))
+	if ENVOY_KINDS.has(kind_of(directive_id)):
+		return directive_id.get_slice(":", 1).is_valid_int()
 	return (directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":")) and directive_id.get_slice(":", 1).is_valid_int()
 
 
@@ -87,6 +91,7 @@ const REASONS := {
 	"terms": "They will not hear of these terms now.",
 	"no_partner": "Nobody who fears them has a free hand to answer.",
 	"not_feared": "They do not outweigh your realm.",
+	"cold": "Their ruler does not think well enough of you.",
 }
 
 ## Terms of peace (cloud U, AUDIT_2 #1): Chronicle directive kinds 7-11, applied at once (players.cpp terms_check
@@ -395,12 +400,36 @@ func calls(player_slot: int) -> Array:
 	return ch.call(&"war_calls", pid) if ch != null and pid != 0 and ch.has_method(&"war_calls") else []
 
 
+## True when the slot's person wears the crown of the realm he is sworn to.
+func is_ruler(player_slot: int) -> bool:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch != null and pid != 0 and (ch.call(&"get_realms") as Array).any(func(r: Dictionary) -> bool: return int(r.get("leader", 0)) == pid and bool(r.get("alive", false)))
+
+
+## The courts the slot's ruler may send to (Chronicle.envoys); empty for one who does not rule.
+func courts(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch.call(&"envoys", pid) if ch != null and pid != 0 and ch.has_method(&"envoys") else []
+
+
+## The embassies that wait for the slot's ruler (Chronicle.embassies).
+func embassies(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch.call(&"embassies", pid) if ch != null and pid != 0 and ch.has_method(&"embassies") else []
+
+
 ## Issues directive `directive_id` for `player_slot`. Goes CommandBus -> Chronicle.submit_directive; with
 ## opts.apply_now (default true) the Chronicle runs one minute so P0 applies it and the result can be read at once.
 ## Returns {ok, reason, reason_text, event_id, text, directive, realm}.
 func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dictionary:
 	var kind_row := {}
 	var war_town := 0
+	if ENVOY_KINDS.has(kind_of(directive_id)):
+		war_town = int(directive_id.get_slice(":", 1))
+		kind_row = {"id": kind_of(directive_id), "kind": int(ENVOY_KINDS[kind_of(directive_id)])}
 	if directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":") or directive_id.begins_with("terms_"):
 		war_town = int(directive_id.get_slice(":", 1))
 	for k: Dictionary in TERMS:
