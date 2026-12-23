@@ -24,6 +24,39 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **Not proved:** any frame; frame times on the PC; the slow-box runs of `valley_mounts` once met a wall on the open road (639 refusals), not again in the one rerun; other player slots than the local one are kept apart in the state but not played.
 
+## HANDOFF 23 Dec
+Written 19:35 UTC for a stranger. The lane is WE: weather that acts, seasons, horses as goods, poaching, household skills. Its pages: `docs/cloud/we/` here and on the branches (`country.md`, `sky.md`, `water.md`, `sickness.md`, and the older ones).
+
+**Branches**
+| Branch | Commit | What | State |
+|---|---|---|---|
+| `claude/cloud-we-next5` | `004288cdb438003910e8e3824d38012dc00c3e41` | the eight parts of the brief on Z's next5 ad56426cc (trunk 5db69a54a in it) | **READY**, for Z; needs its own DLLs; `chronicle_ci` runs once more on it |
+| `claude/cloud-we-country` | `ede81f147439338d05988768774f33d6dae80876` | the open country on `claude/one` 5db69a54a: core + open sky + sickness | works, green as listed below; **not READY: rivers missing, no last whole run** |
+| `claude/cloud-we-country-water` | `3d815a1e5efb14887a798a76ad3b561d4bea075f` | rivers that rise, brown and pull; the horse swims; core and sky merged in | in work, its journey test being run |
+| `claude/cloud-we-country-sky` 36e578d5f, `claude/cloud-we-sickness` c8838bffd | | inside `cloud-we-country` | nobody needs them any more |
+| `claude/cloud-we-next4`, `-crowd` and older | | inside `cloud-we-next5` | nobody needs them any more |
+
+**Finished:** the brief's parts 1 to 8; the lead's order of 10:55 ET points 1 (but for rivers) and 3; of point 2 the rows A98, A59, the drought in the sky, rain on the fields, one season for beasts and talk.
+
+**Next three steps**
+1. Merge `cloud-we-country-water` into `cloud-we-country`, `--import`, then: `test_every_script_loads`, `test_weather_lands`, `test_weather_acts`, `test_we_country_e2e`, `test_we_open_sky` and its journey, the two sickness tests, the water tests, `test_horse_river`, `test_n_water_e2e`, `test_out_of_the_water`, `test_region_safety`, `data_tools_ci`.
+2. Bring it onto next5: merge `cloud-we-next5` and `cloud-we-country`. Both hold the trunk now, so the clash of batch5 with next5 is Z's work already done. Expect conflicts in `dialogue_context.gd`, `person_store.gd`, `SAVES.md`, `valley_deeds_presenter.gd`. Then READY for Z.
+3. The bot (brief, 8) once through a stormy week in the open country; then ledger row A115 (the steppe camp moves with the season) with worldgen's word.
+
+**What proves what** (country branch): `world/weather/tests/test_weather_lands` 23/23 each land's ground, weather, rivers, one hard condition, fields; `tests/we/test_we_country_e2e` a border by W, F5/F9, drought; `test_we_open_sky` 22/22 and `test_we_open_sky_journey` 17/17 heat, lightning, mist, gale; `test_we_sickness_unit` and `_journey` 28/28 each; `test_we_ice_e2e`, `test_we_sight_journey` 17/17, `test_we_fire_journey` 24/24, `test_we_roads_e2e`, `test_region_safety` 83/83 (before the trunk's last ten commits), `data_tools_ci` 99/99 (before sky and sickness).
+**Known red:** `test_valley_mounts` PERF (100 to 110 us of 100, on `claude/one` too); on next5 without WE: `test_w_travel_live` (the bridge warden stops the test's traveller), `client_prefs`, `copy_write_lint`, `l10n key_usage`, `voice_lint` V01; `test_life_companions` LC9 now and then.
+
+**Decisions and traps**
+- One source: a rule asks `WeatherActs`, never `weather_state`. A land's own weather is `WeatherClimateSim.land_states`: pure of seed, land and calendar; do not give it memory.
+- A season is asked of the sim (`season_on_day`, `season_shift_days`): a journey may begin in any season, and day 0 is not spring.
+- `field_days` hands the farm numbers; a bare `true` for rain waters nothing.
+- Tests: fire, night and trade want a dry sky first (`LJ.dry_sky`); wait while `world.is_held(player)` after a far move; near the bridge the warden (next5) must be paid; a line in a talk may be followed by a story's own.
+- A journey in the country takes 4 to 5 GB of memory: at most three Godots on a 16 GB box, or the kernel kills one without a word.
+- The import writes `.uid` and `.import` files that block a merge: delete the untracked ones first, never commit them. Do not bake caches: the lead does.
+- Ledger row A50 waits for a deeper past: a new world's history is five years long.
+
+**Waiting for:** Z to take `cloud-we-next5`; the PC for its DLLs and for every frame (the lists in this file and in the pages); N's word, if any, on sickness.
+
 ## The ledger's rows of weather, seasons, harvest, fire and sickness: WE's order
 | # | Row | What is missing | WE |
 |---|---|---|---|
