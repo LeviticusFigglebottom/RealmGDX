@@ -1,6 +1,6 @@
-# Result 1223_045220_standstill (part, 05:42 UTC)
+# Result 1223_045220_standstill (final)
 - branch: claude/fix-barrow-stalemates @ 38659a56; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 18 pass, 3 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 8 runs, 244 objects in 2 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 20 pass, 3 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 8 runs, 244 objects in 2 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A: green. The three stalemates do not come up again on 38659a56.** ST1: the goblin with 6 health in the corner strikes after 1.6 s and breaks no blow off. ST2: from none of the places in reach without clear floor between does it fail to begin a blow. ST2b: the skeleton on the brink strikes at once at him in the water. ST3: on his feet 0.9 s after the guard broke, and each of the five, step, dodge, shove, cut and heavy strike, is done before the next blow.
 
@@ -62,6 +62,8 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
 | test_foes_come | PASS | 356 | 2.8 |  |
 | test_rig | PASS | 28 | 0.3 |  |
 | test_site_dungeon_play | **TIMEOUT** | 1502 | 4.1 |  |
+| test_site_dungeon_play, the other kinds, 2 seeds, part 1 | PASS | 204 | 2.0 |  |
+| test_site_dungeon_play, the other kinds, 2 seeds, part 2 | PASS | 150 | 2.0 |  |
 | test_two_players | PASS | 4 | 0.3 |  |
 | test_ws8_dungeon_occupants | **FAIL** (exit 1) | 86 | 1.8 |  |
 | test_ws8_valley_dungeon_combat | PASS | 64 | 2.4 |  |
@@ -81,5 +83,3 @@ test_site_dungeon_play
 test_ws8_dungeon_occupants
   [FAIL] [W3] The giant spider spins live MatterSim mon_web at its quarry (cells blamed on it) -- web 0 -> 0, blame_slot=13 cells=0, events=0, tick 0.14 ms over 40 frames
 ```
-
-To come: test_site_dungeon_play, the other kinds, 2 seeds, part 1, test_site_dungeon_play, the other kinds, 2 seeds, part 2
