@@ -282,4 +282,6 @@ SUMMARY: 10/10 PASS, 0 FAIL
 
 **The one red: 418 test_db_boss_duels DD1, and it is old.** A player who reads the blows still loses five of the fights: the barrow king by dodge (boss at 32 %) and by guard (21 %), the house founder by guard (4 %), the grey lady by dodge (6 %) and by guard (11 %). The same five with the same health left stood on claude/pc-one-trial 6578bc11 (1223_053618) and on 69aff63f (1223_095739) last night, so it is steady and not of this round; for that reason it was not repeated alone. The trunk 818bd4e4 runs for the verdict (BASE_).
 
+**Verdict: the trunk 818bd4e4 has the same red, the same five fights and the same health left. Rows 382 to 419 bring nothing new against the trunk: 37 green, 1 old red.** Final.
+
 
