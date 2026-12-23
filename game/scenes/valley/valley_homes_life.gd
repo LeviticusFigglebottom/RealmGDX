@@ -168,7 +168,9 @@ func open_sale(lv: Node, bid: int) -> Dictionary:
 	]
 	var need := h.min_standing_of(bid)
 	if need > 0:
-		facts.append({"k": ValleyHomes.word("fact_standing"), "v": "%d (%d)" % [need, h.standing_of(slot)]})
+		# The town's standing, not the realm's the hall's book keeps: named as such (ValleyRankVerbs.standing_words).
+		facts.append({"k": ValleyHomes.word("fact_standing", {"place": String(lv.get(&"session").call(&"settlement_name"))}),
+			"v": ValleyHomes.word("fact_standing_v", {"need": need, "have": h.standing_of(slot)})})
 	_card_kind = "sale"
 	_card_bid = bid
 	_ensure_card(lv)

@@ -337,7 +337,7 @@ func _rest() -> int:
 	for dist: float in [2.0, 1.5, 2.6]:
 		look_at(door + od * 10.0)
 		await frames(3)
-		if v.hud.prompt_text().contains("Rest at the Tavern"):
+		if v.hud.prompt_text().contains("Rest at the tavern"):
 			break
 		await LJ.walk_to(self, v, door + od * dist, 0.0)
 	await key(KEY_E)

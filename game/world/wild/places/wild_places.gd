@@ -501,9 +501,13 @@ func snap(t: Terrain, x: float, z: float, snap_m: float) -> Vector3:
 
 # ------------------------------------------------------------------ hours and states
 
+## `night` is the dark and `day` is the rest of it (OrientationLine.is_dark, the valley's one rule), so no hour is too dark
+## for work and too bright for stars at once. Dusk and dawn keep their hours in the data's `rules`.
 func in_hours(kind: String, hour: float) -> bool:
 	if kind == "":
 		return true
+	if kind == "night" or kind == "day":
+		return OrientationLine.is_dark(floori(hour * 60.0 + 0.0001)) == (kind == "night")
 	var r: Array = rules.get(kind + "_hours", [0, 24])
 	var a := float(r[0])
 	var b := float(r[1])

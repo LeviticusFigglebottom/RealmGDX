@@ -63,6 +63,10 @@ static func assign(plan: Dictionary, lib: Dictionary) -> Dictionary:
 		# deep on the last)
 		# exact roles first for every required purpose, then fallback roles; a fallback never takes the boss room
 		# or the entrance (their own purposes need them)
+		if String(plan.get("preset", "")) != "":             # laid out by hand: every room is what its author made it
+			for id: Variant in ids:
+				given[id] = String((rooms[id] as Dictionary).get("purpose", ""))
+				kc[given[id]] = int(kc.get(given[id], 0)) + 1
 		for pass_i in 2:
 			for spec: Dictionary in PR:
 				if not bool(spec.get("required", false)) or int(kc.get(String(spec.purpose), 0)) >= 1:
@@ -202,7 +206,7 @@ static func _pair_score(prog: Dictionary, p: String, id: String, given: Dictiona
 		if other == "":
 			continue
 		for r: Variant in dist:
-			if r != id and String(given.get(r, "")) == other:
+			if String(r) != id and String(given.get(r, "")) == other:
 				s += 1.2
 				break
 	for pair: Variant in prog.get("far", []):
@@ -214,7 +218,7 @@ static func _pair_score(prog: Dictionary, p: String, id: String, given: Dictiona
 		if other == "":
 			continue
 		for r: Variant in dist:
-			if r != id and String(given.get(r, "")) == other:
+			if String(r) != id and String(given.get(r, "")) == other:
 				s -= 5.0
 				break
 	return s
