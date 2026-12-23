@@ -1,6 +1,6 @@
-# Result 1223_185811_key-looks (part, 27 to come, by GT6)
+# Result 1223_185811_key-looks (part, 26 to come, by GT6)
 - branch: claude/prod-key-looks @ d35dcb30; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 27 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
+- **1 pass, 1 red, 26 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
 
 **test_key_by_the_look (new): 4 of 6.**
 - **KL1: 1637 of 1672 places are right, 35 wrong.** The test prints twelve of them, and all twelve are one corner: the player's home chest and the Flagon's door beside each other. Before the chest the door takes the key six times, also when the door is 143 to 151 degrees behind his look; before the door it is Marta (3), nobody (2) and the chest (1).
@@ -9,6 +9,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_key_by_the_look | d35dcb30 | **FAIL** rc=1 | 165 | 3.2 | 1 |
+| test_key_as_told | d35dcb30 | pass | 108 | 3.1 | 0 |
 
 **test_key_by_the_look** @ d35dcb30 (rc=1, 165 s)
 ```
