@@ -661,16 +661,16 @@ void intent_demography(Ctx& c) {
     }
     // A famine is a want of hands in the fields as often as a want of rain: towns starved for up to 149 years beside
     // empty fields (392 plots, 11 farmers), because a trade is given up only when its own price sinks. In a famine the
-    // hands go to whichever of the land's own trades has room and bears best; one craft household in five a year.
+    // hands go to whichever of the land's own trades has room and bears best; half the craft households a year.
     // Only where hands are what is wanting: where those in the fields and with the flocks would grow less than two thirds
-    // of what the town eats even in an ordinary year with worn tools (x 1.5). Else it is a bad season and the crafts are
-    // kept: a drought of three months sent half the woodcutters, masons and smiths to the plough for good, and their goods
+    // of what the town eats even in an ordinary year with worn tools (x 1.5), or where the famine has seen two turns of the
+    // year. Else it is a bad season and the crafts are kept: a drought of three months sent half the woodcutters, masons and smiths to the plough for good, and their goods
     // stood at the ceiling (WORLD_VITALITY.md, run AB).
     bool short_hands = false;
     if (starving) {
         const fxl grown = (fxl)std::min(s.workers[GOOD_STAPLE], s.land[GOOD_STAPLE]) * 46 * s.yield[GOOD_STAPLE]
                         + (fxl)std::min(s.workers[GOOD_FARE], s.land[GOOD_FARE]) * 32 * s.yield[GOOD_FARE];
-        short_hands = grown * 3 / 2 < fxl_from_int(s.population) * 10;
+        short_hands = (s.flags & SF_FAMINE_LONG) || grown * 3 / 2 < fxl_from_int(s.population) * 10;
     }
     if (short_hands) {
         const bool field = s.workers[GOOD_STAPLE] < s.land[GOOD_STAPLE], flock = s.workers[GOOD_FARE] < s.land[GOOD_FARE];
@@ -774,9 +774,10 @@ void intent_demography(Ctx& c) {
         }
         i64 trade_arg = need_good;
         if (trades_move && !promoted && survivors > 0 && h.good < NUM_GOODS && h.good != need_good
-                && h.good != GOOD_STAPLE && h.good != GOOD_FARE && (u32)((heh >> 40) % 5) == trade_slice
-                && (short_hands || (s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
-                      && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv)))
+                && h.good != GOOD_STAPLE && h.good != GOOD_FARE && (short_hands ? (u32)((heh >> 40) % 2) == trade_slice % 2
+                    : (u32)((heh >> 40) % 5) == trade_slice
+                      && s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
+                      && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv))
             trade_arg |= (i64)(need_good + 1) << 8;
         if (dmask || births || smask || (trade_arg >> 8)) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, trade_arg);
         if (push && mig_dest && !promoted && survivors > 0) {

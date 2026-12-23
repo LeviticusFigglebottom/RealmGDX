@@ -15,6 +15,8 @@ bool lair_alive(const World& w, EntityId id);
 EventId lair_raid(World& w, EntityId lair, EventId cause);
 // Beasts killed at the den; the last of them empties it. `by` = who did it (a person or the town).
 void lair_cull(World& w, EntityId lair, u32 killed);
+// The beasts one hunt of `men` of the watch brings down (the month's own hunt and the moot's): it thins a den.
+u32 lair_hunt_bag(i32 men);
 
 // The guard against a standstill (GAME_PLAN 2 "dynamism meter"; ledger G033; sim.stagnation_guard, living politics).
 constexpr i64 kStandstillYears = 50;

@@ -854,7 +854,7 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
                         open_ev, 0, FX_ONE, F(25, 100), g, 30);
         } else if (effect == 2 && valid_settlement(w, place)) {
             const bool den = lair_alive(w, sub1);           // the watch thinned the den out; the last beasts may be left
-            if (den) lair_cull(w, sub1, 2 + (u32)w.settlement(place).garrison / 4);
+            if (den) lair_cull(w, sub1, lair_hunt_bag(w.settlement(place).garrison));
             w.settlement(place).safety = fx_min(FX_ONE, fx_add(w.settlement(place).safety, F(12, 100)));
             ev = w.emit(EK_SITE_CLEARED, place, {{place, AR_AGENT}, {den ? sub1 : sub0, AR_TARGET}},
                         open_ev, 0, FX_ONE, F(25, 100));
