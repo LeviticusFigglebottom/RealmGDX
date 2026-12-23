@@ -6,6 +6,11 @@
 |---|---|---|---|
 | **the join**: `cloud-z-all` `48e000a1` + `trial-s4b` `1a96e6f7` + `prod-weapons-saddle-alone` `4a778655` (the weapons lane's own join of its saddle fight with N's war saddle) | `claude/cloud-w-join` | **WIP**, every conflict settled (`docs/cloud/w/JOIN.md` on the branch) | import 0 script errors; op_lint, lambda_lint, signal_fit, audio_bus_lint ok; data_tools 89/92 on the first run, the three reds (op_lint twice, signal_fit) mended and rerun; caches baked again; released_formats 50/50; the other suites run now (23:40 UTC) |
 
+**00:05 UTC**: `chronicle_ci` ALL PORTABLE GATES PASS. Green: released saves, orientation live, first ten minutes, esc_takes_the_top, health_and_minute, z_e_rule. Mended, rerun queued:
+`test_bout_and_guard` (a guard of mine too many), `test_key_as_told` (KT4 asked for a bed at 07:00; rooms are let by night). `test_valley_saddle` 44/45: the planted heavier cut never
+started; two reruns queued. **For the playtest line**: `test_home_land` is red on `trial-s4b` 1a96e6f7 by itself (3 checks): the ground was changed after the seed-7 fixture was made,
+so an old journey does not stand on its old ground to the cell. Its houses and hero do. Say whether that is wanted; the fixture is untouched.
+
 Checked, not trusted: `chronicle/` is unchanged on the playtest line since the merge base `b2389d7a`. Its `gdx/` and `gdx_figure/` did change. The join has no
 one ledger yet: `cloud-w-ledger` is in `cloud-z-next`, not in `48e000a1`. `trial-s4b` has moved to `f19a6d39` since the order; it comes in when the lead names the sha.
 
