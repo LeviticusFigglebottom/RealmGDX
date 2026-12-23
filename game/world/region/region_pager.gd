@@ -23,6 +23,8 @@ const FIELD_M := 560.0              # a page's field is started inside this dist
 const FIELD_DROP_M := 700.0
 const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
+var held_sites_first := true         # what a held arrival waits for goes first (_held_steps_to_front) ...
+var held_alone := true               # ... and has the frame and the threads while nobody plays; a measurement switches both off (tools/perf/slow_ground.gd)
 const ALL_HELD_M := 64.0
 const HELD_BUDGET_US := 12000        # ... but this much while an arrival is held: the card is up and nobody sees the frames
 const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place stands whole, further off as its silhouette
@@ -784,7 +786,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 ## True while someone is held and every point the country is wanted round is his (within ALL_HELD_M: his body, his camera):
 ## with a second player in the world the other's frames and threads stay his own.
 func _nobody_plays(focus: Array[Vector3]) -> bool:
-	if _first.is_empty():
+	if not held_alone or _first.is_empty():
 		return false
 	for p in focus:
 		var his := false
@@ -802,6 +804,8 @@ func _nobody_plays(focus: Array[Vector3]) -> bool:
 func _run_steps(t0: int) -> void:
 	var ran := 0
 	var held := _held_to_front()
+	if held_sites_first:
+		_held_steps_to_front()
 	var budget := HELD_BUDGET_US if _all_held else frame_budget_us
 	while true:
 		if ran > 0 and Time.get_ticks_usec() - t0 > budget:
@@ -860,6 +864,42 @@ func _held_to_front() -> bool:
 				_commit.push_front(b)
 			return true
 	return false
+
+
+## What a held arrival waits for goes before every other misc step, each kind in its own order: the sites he will stand at
+## (collision_live), then those near enough to stand whole (houses_stand), each with the prefabs it needs, then the
+## silhouettes of the pages whose sites he will see. A town's houses are hundreds of steps, and they stood in one queue with
+## the far trees and the far ground of the whole country. Order alone: it takes no frame time from another player.
+func _held_steps_to_front() -> void:
+	if _first.is_empty() or _misc_steps.size() < 2:
+		return
+	var sites := {}                      # SiteRun -> 0 or 1, its place in the order
+	var keys := {}
+	var far := {}                        # pages
+	for run in site_runs:
+		var d := _distance(run.rect, _first)
+		if d <= load_m:
+			far[run.block.page.id] = true
+		if run.state == LIVE or d > HOUSES_WHOLE_M:
+			continue
+		var at := 0 if d <= HELD_REACH_M else 1
+		sites[run] = at
+		for key: String in run.keys:
+			keys[key] = mini(int(keys.get(key, at)), at)
+	var rows: Array = [[], [], [], []]
+	for st in _misc_steps:
+		var args := st.get_bound_arguments()
+		var of: Variant = args[0] if not args.is_empty() else null
+		var row := 3
+		if of is SiteRun:
+			row = int(sites.get(of, 3))
+		elif of is String:
+			row = int(keys.get(of, 3))
+		elif st.get_method() == &"_step_far_sites" and far.has(args[1]):
+			row = 2
+		(rows[row] as Array).append(st)
+	if rows[0].size() + rows[1].size() + rows[2].size() > 0:
+		_misc_steps.assign(rows[0] + rows[1] + rows[2] + rows[3])
 
 
 # ------------------------------------------------------------------ a block, on a worker
@@ -1023,7 +1063,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.gen = best.block.gen
 		var mat := overworld.material() if visuals else null
 		var glow := overworld.glow_material() if visuals else null
-		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), false, "region site")
+		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), best_d < 0.0, "region site")   # ahead of the pool's scenery when someone waits
 	if visuals:
 		_want_far_sites()
 		if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
