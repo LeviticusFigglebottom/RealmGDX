@@ -1,6 +1,6 @@
 # The animal calls of the open country, judged
 
-For the creatures lane, 2026-12-23. The files: `claude/prod-roost-beast` 9ed0ead78. Mended: `claude/cloud-au-creatures` e690ff051, on top of it.
+For the creatures lane, 2026-12-23. The files: `claude/prod-roost-beast` 9ed0ead78. Mended: `claude/cloud-au-creatures` 4120d22b2, on top of it.
 **Nobody has listened.** Judged by pitch, pulses, length and spectrum against what I know of the animal; there was no recording to compare with. "Fits" means only: nothing measured speaks against it. The ear decides.
 
 **What gave most of them away:** the echo baked into the file. It is a comb's, and it held the last pitch: after a chirp or a hoot a thin tone stood still for 0.25 to more than 1 s. No animal does that, and out of doors the game adds the place's own echo. Taken down in 18 files; the tail from -14 to -32 dB is now 30 to 300 ms.
