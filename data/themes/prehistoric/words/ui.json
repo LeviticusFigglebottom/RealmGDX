@@ -3,5 +3,9 @@
  "schema_version": 1,
  "theme": "prehistoric",
  "doc": "Interface sentences this theme says in its own words, by the keys of game/ui/strings/en_ui.json (ThemeWording.ui).",
- "strings": {"hud.goal.free": "The day is yours: work for Nira or Ukko, trade at the ring, hear Kael at the totems."}
+ "strings": {
+  "empty.journal_active": "Nothing is asked of you just now. Ask Nira at the bone lodge, or listen at the long hearth.",
+  "empty.inventory_pack": "Your bundle holds nothing but lint and trail dust.",
+  "hud.goal.free": "The day is yours: work for Nira or Ukko, trade at the ring, hear Kael at the totems."
+ }
 }

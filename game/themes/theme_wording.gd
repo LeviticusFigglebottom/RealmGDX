@@ -43,6 +43,7 @@ static func follow(theme_id: String) -> void:
 		return
 	_ui = (_doc(UI).get("strings", {}) as Dictionary)
 	_read_terms(_doc(TERMS))
+	_read_months()
 	if _re != null:
 		_held = new()
 		_held.locale = TranslationServer.get_locale()
@@ -91,6 +92,17 @@ static func _read_terms(doc: Dictionary) -> void:
 	_compile()
 
 
+## The months of the default theme's year, which some pages still print, in this theme's own (chronicle/calendar.json).
+static func _read_months() -> void:
+	var was: Variant = DataRoot.load_json(ThemeData.rel("chronicle/calendar.json", ThemeData.DEFAULT_ID))
+	var own: Array = _doc("chronicle/calendar.json").get("months", [])
+	if was is Dictionary and _held == null and not own.is_empty():
+		var old: Array = (was as Dictionary).get("months", [])
+		for i in mini(old.size(), own.size()):
+			_exact[String(old[i])] = String(own[i])
+		_compile()
+
+
 static func _compile() -> void:
 	var names: Array = _exact.keys() + _places.keys()
 	var nouns: Array = _to.keys()
@@ -121,6 +133,7 @@ static func bind_places(session: Object) -> void:
 	if want.is_empty():
 		return
 	_places = {}
+	_bind_hero(session)
 	var i := 0
 	var hub := int((session.get(&"valley_map") as Object).call(&"hub_settlement_id"))
 	var ch: Variant = session.get(&"chronicle")
@@ -133,6 +146,26 @@ static func bind_places(session: Object) -> void:
 		_places[nm] = String(want[i % want.size()])
 		i += 1
 	_compile()
+
+
+## A hero the game named itself (New Journey's own pools of names) gets a name of this theme's people; a name the
+## player wrote stays his.
+static func _bind_hero(session: Object) -> void:
+	var j: Variant = session.get(&"journey")
+	var nm := ""
+	for k: Array in [["creator", "name"], ["background", "character_name"]]:
+		if nm == "" and j is Dictionary and (j as Dictionary).get(k[0]) is Dictionary:
+			nm = String(((j as Dictionary)[k[0]] as Dictionary).get(k[1], "")).strip_edges()
+	for style: Variant in M6SpawnPicker.CULTURE_NAMES_BY_STYLE:
+		var pool: Dictionary = M6SpawnPicker.CULTURE_NAMES_BY_STYLE[style]
+		var first := nm.get_slice(" ", 0)
+		if not (first in (pool["given"] as Array)) or not (nm.trim_prefix(first).strip_edges() in (pool["bynames"] as Array)):
+			continue
+		var seed := int(session.get(&"world_seed"))
+		var given := HamletPeople.generate("", "given_m" if (pool["given"] as Array).find(first) % 2 == 0 else "given_f", seed, 1)
+		_places[nm] = "%s %s" % [given, HamletPeople.generate("", "family", seed, 1)]
+		_places[first] = given
+		return
 
 
 ## `s` in the theme's words; `s` itself when the theme says nothing about it.

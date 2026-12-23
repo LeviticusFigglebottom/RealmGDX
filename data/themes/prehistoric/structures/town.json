@@ -107,6 +107,8 @@
   "talk_row:farewell",
   "notice:own",
   "page:journal",
+  "page:journal.active",
+  "page:journal.settled",
   "page:inventory"
  ],
  "keys": [

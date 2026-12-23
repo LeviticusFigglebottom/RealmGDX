@@ -55,6 +55,13 @@ func _do(gid: String, what: String, site: String, ids: Array) -> bool:
 	return bool(r.ok)
 
 
+func _verb(page: Node, key: String) -> Button:
+	for b: Node in page.find_children("*", "Button", true, false):
+		if (b as Button).is_visible_in_tree() and (b as Button).text == UiPanelModel.shared_strings().tr_key(key):
+			return b as Button
+	return null
+
+
 func _go() -> void:
 	u = U.new("camp_mod_e2e")
 	d = Drive.new(self)
@@ -75,16 +82,12 @@ func _go() -> void:
 	var opened := await d.press_named(menu, "ModsLinkButton")
 	await d.until(func() -> bool: return menu.mod_manager != null and menu.mod_manager.is_visible_in_tree() if menu.mod_manager is Control else menu.mod_manager != null, 10.0)
 	await d.frames(6)
-	var on: Button = null
-	for b: Node in menu.mod_manager.find_children("*", "Button", true, false):
-		if (b as Button).is_visible_in_tree() and (b as Button).text == UiPanelModel.shared_strings().tr_key("ledger.verb.turn_on"):
-			on = b as Button
-	if on == null:
-		for b: Node in menu.mod_manager.find_children("*", "Button", true, false):
-			d.note("button '%s' (%s)" % [(b as Button).text, b.name])
-	var reached := await d.arrow_to(on)
-	await d.tap(KEY_ENTER)
-	await d.frames(4)
+	var reached := true
+	for verb: String in ["turn_on", "write_mod_list"]:      # "Turn on", then "Keep these for next start"
+		var on := _verb(menu.mod_manager, "ledger.verb." + verb)
+		reached = await d.arrow_to(on) and reached
+		await d.tap(KEY_ENTER)
+		await d.frames(6)
 	var kept: Variant = JSON.parse_string(FileAccess.get_file_as_string(_mods.path_join("enabled.json"))) if FileAccess.file_exists(_mods.path_join("enabled.json")) else null
 	u.check(opened and reached and kept is Dictionary and (kept.get("enabled", []) as Array).has(PACK), "K1: turned on in the game's own Mods page, by keys", kept)
 	d.launcher.queue_free()

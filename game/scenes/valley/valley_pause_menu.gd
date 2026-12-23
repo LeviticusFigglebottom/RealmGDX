@@ -148,7 +148,7 @@ func _build() -> void:
 	_main_view.add_child(_btn_resume)
 	_menu_buttons.append(_btn_resume)
 
-	_btn_journal_map = _make_button("Journal & Map", func() -> void:
+	_btn_journal_map = _make_button(ThemeData.word("pause.journal", "Journal & Map"), func() -> void:
 		close(false)
 		if scene != null:
 			if scene.has_method(&"action_open_realm_hub"):

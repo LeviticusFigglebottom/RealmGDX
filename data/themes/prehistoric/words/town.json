@@ -4,6 +4,9 @@
   "theme": "prehistoric",
   "doc": "The theme's words for the valley's hand-made town (ThemeData.word): each key replaces the default text where the town shows it (cards, prompts); a key left out keeps the default text.",
   "words": {
+    "hero.greet": "Warm fire.|Good hunting to you.|A word, if you've time.",
+    "talk.farewell": "Walk warm.",
+    "pause.journal": "Journal",
     "prompt.flagon_door": "Go in to the long hearth",
     "prompt.board": "Read the speaking stone",
     "prompt.granary": "The drying racks",

@@ -38,6 +38,18 @@
    {
     "t": "You've walked a long way, by your feet. Sit.",
     "tags": ["learned", "warm"]
+   },
+   {
+    "t": "A new face at the fire. Well, {listener.address}.",
+    "tags": ["warm", "chatty"]
+   },
+   {
+    "t": "Mind the drying racks. They're low, and so is Ukko.",
+    "tags": ["warm", "folksy"]
+   },
+   {
+    "t": "You've walked a long way, by your feet. Sit.",
+    "tags": ["learned", "warm"]
    }
   ],
   "greet.again": [

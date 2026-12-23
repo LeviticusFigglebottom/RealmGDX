@@ -161,6 +161,9 @@ func _find_bank() -> SoundBank:
 ## Speaks a bark in the character's voice. `text` empty: the kind's own line. Returns the bark row.
 func speak(kind: StringName, text := "") -> Dictionary:
 	var lines: Array = LINES.get(kind, [])
+	var own := ThemeData.word("hero.%s" % String(kind), "")      # B5: the theme's own words, "|" between them
+	if own != "":
+		lines = Array(own.split("|"))
 	var line := text if text != "" else (String(lines[_count % lines.size()]) if not lines.is_empty() else "")
 	var syl := clampi(line.split(" ", false).size() + (1 if kind == &"hurt" else 2), 1, 6)
 	var vn := HeroLook.voice_notes(appearance, syl)

@@ -42,6 +42,9 @@ func _init(theme_id: String) -> void:
 		for k: String in ["major", "minor", "slang"]:
 			for w: Variant in cur.get(k, []):
 				out[String(w)] = true
+	var cal: Variant = DataRoot.load_core_json(dd + "chronicle/calendar.json")
+	for m: Variant in ((cal as Dictionary).get("months", []) if cal is Dictionary else []):
+		out[String(m)] = true
 	var line: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://quests/data/orientation.json"))
 	if line is Dictionary:
 		for st: Variant in (line as Dictionary).get("steps", []):
