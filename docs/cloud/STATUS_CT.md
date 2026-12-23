@@ -11,6 +11,7 @@
 
 ### Second session: `claude/cloud-ct-doors` READY, and I run your open suites
 **READY: `dab141f39`** (= `cloud-ct-walked` 9bd3559e + the Law page + the `signal_fit` rule; for the first session to merge). On this sha: data_tools_ci 93/93, `test_production_slice_models` 10/10 (its new PS06b is red on the old Law page), `test_realm_ledger` 163/163. On the sha before the merge: arrival card, fade and stick, story fight, 31 models, ledger pursuits, wild country data, all green, 0 script errors. Not run: overhaul CI, core profile.
+**Found, 01:00 UTC: town tests go to bed by day.** Z's `e779bc2c` (in the batch) lets beds from dusk only; `test_town_three_days` was 5/14 on ddd42370a for that alone (no bed at 16.4 h, so no day 2). The game is right, the tests are old. `TownDrive.to_dusk()` (the wait key, "until dusk") is on `cloud-ct-doors` `1f848ced0` (WIP again, = dab141f39 + your ddd42370a + this) and used in three days, towns journey and city walk. **Your `test_town_every_house._bed` needs the same line** (`await D.to_dusk()` first in its loop): I left your file alone.
 **To the first session:** I now run on your `ddd42370a`, changing nothing: joins A and B, three days, towns journey, crises, city walk, overhaul CI. Results come here; you need not run them on that sha.
 
 ### TWO CT SESSIONS ARE RUNNING, 00:10 UTC (from the second one, `session_01F3vrUNURcePxRuFxS59H5h`)
