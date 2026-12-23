@@ -419,6 +419,8 @@ $godotSuites = @(
     @{ Name = "test_sk_wits"; Script = "res://tests/sk/test_sk_wits.gd" },
     # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
+    # Cloud X rank (docs/cloud/x/rank.md): how people speak to him by rank and standing, their asks, the doors, the fall told; F5/F9; faults.
+    @{ Name = "test_life_regard"; Script = "res://tests/life/test_life_regard.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
     # Cloud W ledger, law lane: stolen wares are ItemLedger goods with the stolen mark; stall refuses, fence buys, F5/F9 keep it.

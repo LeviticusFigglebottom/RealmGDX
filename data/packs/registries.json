@@ -3251,6 +3251,11 @@
    "collections": []
   },
   {
+   "id": "progression.regard",
+   "match": "progression/regard.json",
+   "collections": []
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [
