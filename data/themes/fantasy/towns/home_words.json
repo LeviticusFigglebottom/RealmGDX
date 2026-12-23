@@ -200,8 +200,7 @@
    "kind": "general_shop",
    "looks": {
     "counter": "Worn into a dip in the middle, where forty years of elbows have haggled.",
-    "goods": "Rope beside candles beside a cheese. There is an order to it, and only one person alive knows what it is.",
-    "counting_table": "The day's takings, in piles. The smallest pile is labelled 'mine'."
+    "goods": "Rope beside candles beside a cheese. There is an order to it, and only one person alive knows what it is."
    }
   },
   "cottage_sw": {
@@ -235,9 +234,8 @@
    "looks": {
     "anvil": "It rings if you so much as look at it. The horn has been worn bright by three generations of the same wrist.",
     "forge": "Banked low, and still too hot to stand by. The coals breathe when the door opens.",
-    "bellows": "Patched with four sorts of leather, one of which used to be a boot.",
     "quench": "Black water, and at the bottom of it a ring that somebody has not yet come to ask about.",
-    "tools": "Every hammer in its own outline on the wall. One outline is empty, and has been painted round twice."
+    "counter": "Nails by weight, hinges by the pair, and a horseshoe hung upside down by somebody who was told off for it."
    }
   },
   "farmstead_barn": {

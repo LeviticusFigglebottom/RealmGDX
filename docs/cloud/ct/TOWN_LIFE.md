@@ -155,3 +155,8 @@ Belorgard's four lived-in cottages and every ordinary house of the country's tow
   house never follows it. The country's houses are shared shapes: of them only their wealth and household are told.
 - **Words** are `towns/home_words.json`. A line about a piece that does not stand in that house fails the journey test.
 Another house: a row in both files, and its people's `home` in `data/ai/belorgard_residents.json`.
+
+**The trade houses (V45)** are rows of `trades` in the same words file and rows with `"trade"` in `homes.json`: shop
+(cottage_flagon), bakery (cottage_sw), chapel (cottage_back_nw), watch house (cottage_back_ne), smithy, stable
+(farmstead_barn). The door goes by the business's hours; while it is open its keeper stands at the room's `keeper` look
+and opens the same card as at the spot outside. The Flagon keeps its own scene.

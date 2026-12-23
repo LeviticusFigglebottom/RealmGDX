@@ -54,7 +54,7 @@ func _visit(site: String, h: Dictionary) -> void:
 	var b := hv.business_of(v, site)
 	var pr: String = D.prompt()
 	await D.press(&"interact")
-	_gate("VR1 " + site, open and pr.contains(String(b["name"])) and hv.card_open() and str(hv.last_card["facts"]).contains(String(b["keeper"])) and hv.last_card["choices"].size() == 2,
+	_gate("VR1 " + site, open and pr.contains(String(b["name"])) and hv.card_open() and str(hv.last_card["facts"]).contains(String(b["keeper"])) and hv.last_card["choices"].size() == 2 and not str(hv.last_card["facts"]).contains("_"),
 		"'%s'; %s" % [pr, str((hv.last_card["facts"] as Array)[0]["v"])], str(hv.last_card.get("subtitle", "")))
 	hv._card.choice_selected.emit("go_in")
 	await D.frames(60)

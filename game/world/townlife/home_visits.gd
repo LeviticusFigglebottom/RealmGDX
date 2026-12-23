@@ -172,7 +172,7 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 	if not b.is_empty():
 		var v := (ValleyLife.of(lv).provider("townlife") as TownLife).vars_of(lv, b)
 		v["owner"] = String(b["keeper"])
-		v["people"] = ", ".join(PackedStringArray((b["staff"] as Array).map(func(p: Dictionary) -> String: return "%s (%s)" % [p["name"], p["role"]])))
+		v["people"] = ", ".join(PackedStringArray((b["staff"] as Array).map(func(p: Dictionary) -> String: return "%s (%s)" % [p["name"], String(p["role"]).replace("_", " ")])))
 		return v
 	var people := household(lv, site)
 	var names: Array = people.map(func(p: Dictionary) -> String: return String(p["name"]))
