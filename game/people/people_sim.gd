@@ -408,6 +408,8 @@ static func _tell_intent(s: Object, sp: int, members: Array, base_pm: int) -> Di
 		var agent := _actor(ev, E.R_AGENT)
 		if agent == sp and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)]):
 			continue                                   # nobody spreads their own crime
+		if Judge.took_bribe(s, sp, ev):
+			continue                                   # nor the bribe they took
 		if agent == listener:
 			continue                                   # nor tells the culprit about it
 		if (int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40:
@@ -457,8 +459,8 @@ static func _guard_intent(s: Object, g: int) -> Dictionary:
 		if int(r.confidence) < ARREST_CONFIDENCE:
 			continue
 		var ev: Dictionary = s.events.get(int(r.event), {})
-		if not _is_crime_event(ev, s):
-			continue
+		if not _is_crime_event(ev, s) or Judge.took_bribe(s, g, ev):
+			continue                                   # (and nobody comes for the one who paid him)
 		if s.handled.has("%d:%d" % [g, int(r.event)]) or _warrant_holder(s, int(r.event)) != 0:
 			continue                                   # one warrant per crime, however many guards heard of it
 		var agent := _actor(ev, E.R_AGENT)

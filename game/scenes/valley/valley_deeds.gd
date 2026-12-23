@@ -843,20 +843,27 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		if not sheet.is_empty():
 			fine = maxi(1, law.fine_due(slot, sheet))
 	var sheet_fine := fine
+	var words := law.charge_words(slot, sheet) if law != null and not sheet.is_empty() else ""
+	if words == "":                              # no sheet: the warrant's own crime
+		words = Judge.charge_word(store, store.event(int(g.cause)))
 	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
+	dialogue.arrest_charge_fn = func(_p: int, _c: int) -> String: return words
 	var r: Dictionary = dialogue.choose(pid, int(g.guard), "open" if choice == "open" else "arrest:" + choice)
 	dialogue.arrest_fine_fn = Callable()
+	dialogue.arrest_charge_fn = Callable()
 	store.advance_ticks(0)
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
 	if paid:
 		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %s to %s of the watch, and the matter is closed." % [VoiceWords.money(fine), String(g.guard_name)])
 	var have := after if after >= 0 else int(store.persons[pid].wealth) / E.FX_ONE
-	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
+	return {"ok": true, "guard": g,
+		# Told on a card and in a toast, with nobody's name before it: his words only, never what he does meanwhile.
+		"lines": (r.get("lines", []) as Array).map(func(l): return BarkLabel.spoken(String(l.text))).filter(func(t: String) -> bool: return t != ""),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
 		"outcome": String(r.get("outcome", "")), "fine": fine, "purse_before": before, "purse": have,
 		"affordable": have >= fine, "paid": paid, "charges": sheet,
-		"charge_words": law.charge_words(slot, sheet) if law != null and not sheet.is_empty() else ""}
+		"charge_words": words}
 
 
 # ------------------------------------------------------------------ the one purse (WS5c)

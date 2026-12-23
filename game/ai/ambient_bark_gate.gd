@@ -150,7 +150,7 @@ func is_real_name(speaker: String) -> bool:
 ## Returns true when the line was shown (on the strip, or over the speaker's head).
 func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	var sp := speaker.strip_edges()
-	var line := text.strip_edges()
+	var line := BarkLabel.spoken(text) if text.contains("*") else text.strip_edges()     # an action is acted, not said
 	var priority := int(opts.get("priority", PRIORITY_BARK))
 	if line.is_empty() or not is_real_name(sp):
 		dropped += 1

@@ -595,7 +595,9 @@ func show_response(resp: Dictionary) -> void:
 			if told != "":
 				_history.append({"kind": "emote", "text": told})
 		else:
-			_history.append({"kind": "line", "text": safe})
+			var line := BarkLabel.staged(BarkLabel.known_as(_name.text), safe) if safe.contains("*") else safe
+			if line != "":
+				_history.append({"kind": "line", "text": line})
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
 	if sits_low:
 		# The question just asked and its answer: what was said before it has been read.

@@ -629,7 +629,7 @@ func charge_words(slot: int, charges: Array = []) -> String:
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.bounty) > int(b.bounty) or (int(a.bounty) == int(b.bounty) and int(a.crime_id) < int(b.crime_id)))
 	var words: Array = []
 	for ch: Dictionary in rows:
-		var w := _crime_word(String(ch.kind), String(ch.get("subtype", "")))
+		var w := charge_word(ch)
 		if not (w in words):
 			words.append(w)
 	if words.is_empty():
@@ -639,23 +639,14 @@ func charge_words(slot: int, charges: Array = []) -> String:
 	return ", ".join(words.slice(0, words.size() - 1)) + " and " + String(words[-1])
 
 
-static func _crime_word(kind: String, subtype: String = "") -> String:
-	if subtype == RESIST_SUBKIND:
+## One charge of the sheet (an open_charges row) in words; the deed itself says more than its kind (whom you bribed).
+func charge_word(ch: Dictionary) -> String:
+	if String(ch.get("subtype", "")) == RESIST_SUBKIND:
 		return "resisting the watch"
-	match kind:
-		"Theft", "Pickpocket":
-			return "theft"
-		"Arson":
-			return "arson"
-		"Assault", "Wound":
-			return "assault"
-		"Kill":
-			return "murder"
-		"Vandalism":
-			return "damage to property"
-		"Fine":
-			return "an unpaid fine"
-	return kind.to_lower()
+	var s: Object = store()
+	if s != null and s.events.has(int(ch.get("ev", 0))):
+		return Judge.charge_word(s, s.events[int(ch.ev)])
+	return Judge.crime_word(String(ch.kind))
 
 
 ## What the watch asks to settle the charges on the sheet: their bounties, never above the caps (cap_of).

@@ -96,6 +96,7 @@
       "infamy": "0..1 local infamy as known to speaker",
       "rank": "highest faction rank token shared with speaker's factions",
       "bounty": "coin on the player's head in this realm (0 if none)",
+      "charge": "what the watch wants the player for, in words ('bribing the watch'); set in the arrest talk only",
       "background": "background tag",
       "morph.soot": "bool: fire-casting soot on hands (player.morphology)",
       "morph.glow": "bool: piety glow",
