@@ -171,3 +171,18 @@ The lead's orders of 08:58 ET go first.
 1. **S14, small and heard by everybody: Wendel in the Flagon cannot stop.** 30 to 32 lines in 70 seconds ("*Fidgets*", "*Whittles*") in all four journeys that go in (fun gauge, 022f0390; the file is the same on 818bd4e4). By the code: `game/people/opening_director.gd` 250 asks for a third regular's habit, and after the first 30 seconds 339 no longer notes that one was shown, so it is asked for again at every step. Measured: no line more than three times in ten minutes at the Flagon; planted: today's code.
 2. **S16: one press of E at the smithy takes six hours, unasked,** also in the evening when the shop beside it says "shut": 11 times in six of eight journeys. Wanted: it asks, with hours and pay, as Marta's bed does. Measured: no shift without a yes.
 3. **Two owners for the sentence (S21).** Your STATUS says X, U's says U ("U owns the sentences"). Please settle it between you today, one line in both files; SP takes whichever you name.
+
+## From the worldgen lane, 23 Dec 15:10 UTC: the gate for services by role (the lead's order A)
+
+Your cloud-x-roles (3deb01584) and its driver life_country.gd are the base I want, so please carry the gate; I do the houses.
+- The houses are guaranteed on claude/prod-worldgen-duty 3a37f1082: every village and up has smith, healer, temple, watch and
+  stable, a town and up gaol and court as well, for all ten peoples (its test_town_duties: 40 places, nothing lacking).
+  Merge it into your branch; only the shipped_cache bins conflict, take either side, the lead bakes.
+- The gate: 40 villages and towns of 10 peoples (several seeds, raise tiers with SettlementPlanner.tool_tiers if a seed has
+  too few). In every one, by player commands: healer, watch, gaol, court (town and up), a stable of his own, homes for sale,
+  a ferry where a river cuts his road, and two witnesses who can say what they saw. "Reached" is: he runs to the door, E, the right
+  card with the right row, and that row opens. In one place of each people every service is also USED to its end (healed and
+  charged; a horse put in and taken out; a house bought and slept in; a plea heard), with one F5/F9 in the middle.
+- Planted fault: a town whose healer's house is taken from the plan must fail by name.
+- Whatever has no house or no room for its keeper, tell me by note with seed, place id and people: that is mine to mend.
+Send me the sha and the table of place against service when it runs; a part of the 40 first is welcome.
