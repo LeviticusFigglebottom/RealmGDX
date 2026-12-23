@@ -3699,6 +3699,16 @@
    "collections": []
   },
   {
+   "id": "themes.towns.homes",
+   "match": "themes/*/towns/homes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.home_words",
+   "match": "themes/*/towns/home_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.interiors.blueprints",
    "match": "themes/*/interiors/blueprints.json",
    "collections": [

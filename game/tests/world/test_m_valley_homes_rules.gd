@@ -64,7 +64,7 @@ func _run() -> void:
 	w.landscape.site_plan.sites = [
 		{"id": "cottage_e", "type": "cottage", "pos": Vector2(32.75, -11.75), "rot": 3, "half": Vector2(3.1, 3.5)},
 		{"id": "cottage_back_se", "type": "cottage", "pos": Vector2(37.0, 32.0), "rot": 2, "half": Vector2(3.5, 3.1)},
-		{"id": "cottage_back_ne", "type": "cottage", "pos": Vector2(33.0, -37.0), "rot": 0, "half": Vector2(3.5, 3.1)},
+		{"id": "cottage_back_sw", "type": "cottage", "pos": Vector2(-30.0, 38.0), "rot": 2, "half": Vector2(3.5, 3.1)},
 	]
 	var h := ValleyHomes.of(s)
 	var n := h.ensure_houses(w)
@@ -160,7 +160,7 @@ func _wills(s: ValleySession, h: ValleyHomes, w: Object) -> void:
 	var cp := s.progression.companion_party
 	cp.recruit_gate = Callable()
 	var book := h.deeds_book()
-	var bid := int(h.house("cottage_back_ne")["bid"])
+	var bid := int(h.house("cottage_back_sw")["bid"])
 	h.purse_move(0, 500 - h.purse_of(0))
 	h.purse_move(1, 500 - h.purse_of(1))
 	var seen := PackedStringArray([h.standing_at_door(0, bid)])
@@ -185,11 +185,11 @@ func _wills(s: ValleySession, h: ValleyHomes, w: Object) -> void:
 	cp.resolve_companion_defeat(0, "comp_alden", 5, true)
 	h.take_news(0)
 	h.on_companion_fallen(0, "comp_alden", 5)
-	var news := h.take_news(0)
+	var news := h.take_later(0).map(func(e: Dictionary) -> String: return String(e["text"]))
 	var told: Array = (s.surfaces.player_state(0).get("journal", []) as Array).map(func(e: Dictionary) -> String: return String(e["body"]))
 	_gate("H9j", news.size() == 1 and told.count(String(news[0])) == 1, "what he left stands in the slot's journal once, in the same words", str(told.slice(-2)))
 	h.on_companion_fallen(0, "comp_alden", 6)
-	var again := h.take_news(0)
+	var again := h.take_later(0).map(func(e: Dictionary) -> String: return String(e["text"]))
 	var other := h.standing_at_door(1, bid)
 	var no := [h.claim(1, bid), h.buy(1, bid)]
 	var p0 := h.purse_of(0)

@@ -137,6 +137,8 @@ func build() -> void:
 	_furnish()
 	c.anchors[&"stairs"] = [stair] if not stair.is_empty() else []
 	c.anchors[&"uses"] = _uses()
+	if plan.interior.has("also"):
+		c.anchors[&"looks"] = _looks()
 	c.anchors[&"lamps"] = host.anchors.lamps.duplicate()
 	c.anchors[&"candles"] = host.anchors.candles.duplicate()
 	c.anchors[&"hearth"] = host.anchors.hearth.duplicate()
@@ -207,6 +209,17 @@ func _mark(f: StringName, p: Vector2i, v: int, only_free := true) -> void:
 	if float(v) == 2 and int(F.occ[i]) == 1:
 		return
 	F.occ[i] = v
+
+
+## The keeper of a trade's house (TradeRooms) stands at `at` on the ground floor, facing `way`.
+func keeper(at: Vector2i, way: Vector2i) -> void:
+	_target(&"g", [at], &"keeper")
+	_keeper_way = way
+
+
+var _keeper_way := Vector2i.ZERO
+var _middle := {}                  # "floor:target" -> the middle of the wall piece it is the use point of
+var placed: Array = []             # the wall pieces of the ground floor in order: [kind, its use point, toward its wall]
 
 
 func _target(f: StringName, alts: Array, kind := &"") -> void:
@@ -484,6 +497,42 @@ func _uses() -> Array:
 	for f: StringName in fl:
 		for i in (fl[f].targets as Array).size():
 			out.append({floor = f, y = fl[f].y, at = fl[f].targets[i], kind = fl[f].kinds[i]})
+	return out
+
+
+## A named house (HomeDwellers): where a body stands to look at each piece, [kind, floor, x, y, z] per use point: the
+## nearest reachable capsule centre with all the furniture in place. Doorways and the stair's foot are not looked at.
+func _looks() -> Array:
+	var out: Array = []
+	for f: StringName in fl:
+		var F: Dictionary = fl[f]
+		var occ: PackedByteArray = F.occ
+		var seen := _reach(f, F.walk)
+		for t in (F.targets as Array).size():
+			var kind := String(F.kinds[t])
+			if kind == "" or kind.begins_with("door_") or kind.begins_with("in_") or kind == "stair_foot":
+				continue
+			var best := Vector2i(-1, -1)
+			var bd := REACH * REACH + 1
+			for p: Vector2i in F.targets[t]:
+				for dz in range(-REACH, REACH + 1):
+					for dx in range(-REACH, REACH + 1):
+						var q := p + Vector2i(dx, dz)
+						if dx * dx + dz * dz < bd and _in(q) and seen[_i(q)] == 1 and occ[_i(q)] != 1:
+							bd = dx * dx + dz * dz
+							best = q
+			if best.x < 0:
+				notes.append("unreached %s %s" % [kind, f])
+				continue
+			var row: Array = [kind, String(f), best.x, int(F.y), best.y]
+			if kind == "keeper":
+				row.append_array([_keeper_way.x, _keeper_way.y])
+			elif plan.interior.has("own"):
+				# The player uses these: which way the piece lies from its spot (two spots may be a step apart).
+				var h: Vector3 = host.anchors.hearth[0] if kind == "hearth" else Vector3.ZERO
+				var mid: Vector2i = _middle.get("%s:%d" % [f, t], Vector2i(int(h.x), int(h.z)))
+				row.append_array([mid.x - best.x, mid.y - best.y])
+			out.append(row)
 	return out
 
 
@@ -915,6 +964,12 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 ## Room programs (STRUCTURES.md §5): hall/kitchen below, chambers above; the role's workplace in the
 ## lean-to when there is one. Counts and extras scale with wealth.
 func _furnish() -> void:
+	if plan.interior.has("trade"):
+		preload("res://world/trade_rooms.gd").new(self).fill_rooms(plan.interior.trade, fl.has(&"u") and not stair.is_empty())
+		return
+	if plan.interior.has("own"):
+		_furnish_own(fl.has(&"u") and not stair.is_empty())
+		return
 	var rich := wealth == &"wealthy"
 	var poor := wealth == &"poor"
 	var two := fl.has(&"u") and not stair.is_empty()
@@ -923,8 +978,13 @@ func _furnish() -> void:
 	var lean_big: bool = fl.g.rooms.has("lean") and float(fl.g.base.get("lean", 0)) >= 400
 	var work_room := &"lean" if lean_big else (&"wing" if fl.g.rooms.has("wing") and two else &"main")
 	# Hall: a table with seats, near the hearth (in a one-room house the beds claim their walls first).
+	var named: bool = plan.interior.has("also")
+	if named and two:
+		_trade_of(role, _below(&"main"))         # what a named house lives by comes before all
 	if two:
 		_table_group(&"g", &"main", rich, poor)
+	if named and two:
+		_dwellers(work_room)                     # a named house: what tells who lives here claims its place first
 	# Beds: the couple's, then the rest of the household, in the chambers first, then the wing, then the hall.
 	var rooms: Array = []
 	if two:
@@ -937,7 +997,7 @@ func _furnish() -> void:
 	# double shut in a cupboard, for the couple) or a straw pallet on the floor (one sleeper, 4 high, so
 	# it never closes a passage). A small plan thus sleeps its whole household (V12).
 	var placed := 0
-	var want := household
+	var want := mini(household, 2) if named and not two else household    # a named one-room house: its trade needs the walls
 	while placed < want:
 		var rem := want - placed
 		var kinds: Array = []
@@ -962,6 +1022,8 @@ func _furnish() -> void:
 			break
 		placed += 2 if got in [&"bed_double", &"bed_box", &"bed_bunk"] else 1
 	if not two:
+		if named:
+			_trade_of(role, _below(work_room))    # what the house lives by, before the table takes the floor
 		# A one-room cottage under ~13 m2 (4 x 3 bays) takes its table against a wall: the free-standing
 		# table and its benches (23 deep) left no floor for the rest of the household's things (V11).
 		var mr: Rect2i = fl.g.rooms.main
@@ -973,6 +1035,8 @@ func _furnish() -> void:
 		_table_group(&"g", &"main", rich, true, true)   # a small table for two, then
 	if plan.interior.has("clear") and notes[-1].begins_with("table g: no place"):
 		_wall_table_any(&"g", &"main", poor)             # the open floor is kept: the table goes to a wall
+	if named and not two:
+		_dwellers(work_room)
 	# Storage and washing by the beds.
 	_wall(sleep_f, sleep_room, 14, 10, 11, _chest, &"chest", _far_from_door(sleep_f))
 	if not poor:
@@ -987,7 +1051,8 @@ func _furnish() -> void:
 	if clutter >= 0.5:
 		_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _near_hearth(false))
 	# The trade.
-	_workplace(work_room)
+	if not named:
+		_workplace(work_room)
 	# Stores by the door, a peg rail with cloaks, a rug, lights, herbs drying.
 	if clutter >= 0.5:
 		_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _near_door())
@@ -1018,7 +1083,79 @@ func _furnish() -> void:
 			_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _far_from_door(&"g"))
 			if two:
 				_wall(&"u", &"up", 10, 10, 10, _crate, &"crate", _far_from_door(&"u"))
+	if (plan.interior.get("nature", []) as Array).has(&"children"):
+		if not (two and _free_small(&"u", &"up", 11, 8, 4, _toys, &"toys", true)):
+			_free_small(&"g", &"main", 11, 8, 4, _toys, &"toys", true)
 	_lights(two)
+
+
+## A house the player may own (HomeDwellers `own`): a bed for two, a chest at its foot, pegs by the door, a shelf over
+## head height, light. The floor is left to him.
+func _furnish_own(two: bool) -> void:
+	var rooms: Array = [[&"u", &"up"]] if two else []
+	rooms.append_array([[&"g", &"wing"], [&"g", &"main"]])
+	for kind: StringName in [&"bed_double", &"bed", &"bed_pallet"]:
+		if _sleep_piece(kind, rooms, false, 0):
+			break
+	for fr: Array in rooms:
+		if _wall(fr[0], fr[1], 14, 10, 11, _chest, &"chest", _far_from_door(fr[0])):
+			break
+	_wall(&"g", &"main", 14, 3, 25, _pegs, &"pegs", _near_door())
+	_high_shelf(&"g", &"main", _near_hearth(false))
+	_lights(two)
+
+
+## A named house (HomeDwellers), after the trade it lives by: the other trades under its roof, then its natures, each
+## piece in the first room that takes it.
+func _dwellers(work_room: StringName) -> void:
+	var below := _below(work_room)
+	for t: StringName in plan.interior.also:
+		_trade_of(t, below)
+	var nature: Array = plan.interior.get("nature", [])
+	if nature.has(&"devout"):
+		_piece(below, 13, 6, 28, _wall_shrine, &"shrine", _far_from_door(&"g"))
+	if nature.has(&"collector"):
+		_piece(below, 16, 5, 27, _curios, &"bones", _any())
+	if nature.has(&"bookish"):
+		_piece(below, 14, 6, 28, _bookcase, &"books", _far_from_door(&"g"))     # theme-lint: ok (a use point's kind)
+
+
+func _below(work_room: StringName) -> Array[StringName]:
+	var out: Array[StringName] = [work_room]
+	for r: StringName in [&"main", &"wing", &"lean"]:
+		if not out.has(r):
+			out.append(r)
+	return out
+
+
+func _trade_of(t: StringName, below: Array[StringName]) -> void:
+	match t:
+		&"guard":
+			_piece(below, 20, 4, 29, _weapon_rack, &"weapon_rack", _near_door())
+		&"champion":
+			_piece(below, 13, 8, 34, _harness_stand, &"harness_stand", _far_from_door(&"g"))
+		&"merchant":
+			_piece(below, 24, 9, 19, _counting_table, &"counting_table", _any())
+		&"smith":
+			_piece(below, 16, 10, 27, _anvil, &"anvil", _near_hearth(false))     # theme-lint: ok (a use point's kind)
+		&"healer":
+			_piece(below, 17, 6, 31, _herb_rack, &"herbs", _near_hearth(false))
+		&"farmer":
+			_piece(below, 14, 3, 30, _tools, &"tools", _near_door())
+		&"baker":
+			_piece(below, 18, 7, 10, _trough, &"trough", _near_hearth(false))
+			_piece(below, 12, 8, 9, _sacks, &"flour", _any())
+		_:
+			role = t
+			_workplace(below[0])
+
+
+## _wall in the first of the ground floor's `rooms` that takes the piece, else in the chamber.
+func _piece(rooms: Array[StringName], w: int, dep: int, h: int, draw: Callable, kind: StringName, score: Callable) -> bool:
+	for r: StringName in rooms:
+		if _wall(&"g", r, w, dep, h, draw, kind, score):
+			return true
+	return _wall(&"u", &"up", w, dep, h, draw, kind, _far_from_door(&"u") if fl.has(&"u") else score)
 
 
 ## One sleeping piece of `kind` on the first floor/room in `rooms` that takes it. Notes "<kind> <f> at".
@@ -1187,6 +1324,9 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 		for q: Vector2i in cells:
 			_mark(f, q, 1, false)
 		_target(f, cd[5], kind)
+		_middle["%s:%d" % [f, (fl[f].kinds as Array).size() - 1]] = bb.get_center()
+		if f == &"g":
+			placed.append([kind, cd[5][0], d])
 		_rescan(f, bb.grow(3))
 		_overhang(f, bb.grow(3), before, cells, kind)
 		notes.append("%s %s at %s" % [kind, f, str(o)])
@@ -1223,8 +1363,9 @@ func _overhang(f: StringName, r: Rect2i, before: Dictionary, cells: Array, kind:
 		notes.append("overhang %s %s: %d columns outside its footprint" % [kind, f, n])
 
 
-## A free-standing piece (no wall behind it), axis-aligned w x dep.
-func _free_small(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Callable, kind: StringName) -> bool:
+## A free-standing piece (no wall behind it), axis-aligned w x dep. `looked`: it is a use point like the wall pieces
+## (from any of its four sides).
+func _free_small(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Callable, kind: StringName, looked := false) -> bool:
 	var F: Dictionary = fl[f]
 	var r: Rect2i = F.rooms[room]
 	var cands: Array = []
@@ -1246,13 +1387,16 @@ func _free_small(f: StringName, room: StringName, w: int, dep: int, h: int, draw
 				cands.append([rng.randf(), Vector2i(x, z), cells])
 	cands.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
 	for cd: Array in cands.slice(0, 20):
-		if not _ok(f, cd[2]):
-			continue
 		var o: Vector2i = cd[1]
+		var sides: Array = [o + Vector2i(w / 2, -6), o + Vector2i(w / 2, dep + 5), o + Vector2i(-6, dep / 2), o + Vector2i(w + 5, dep / 2)] if looked else []
+		if not _ok(f, cd[2], [sides] if looked else []):
+			continue
 		var before := _walk_copy(f, Rect2i(o, Vector2i(w, dep)).grow(3))
 		draw.call(Vector3i(o.x, F.y, o.y), w, dep)
 		for q: Vector2i in cd[2]:
 			_mark(f, q, 1, false)
+		if looked:
+			_target(f, sides, kind)
 		_rescan(f, Rect2i(o, Vector2i(w, dep)).grow(3))
 		_overhang(f, Rect2i(o, Vector2i(w, dep)).grow(3), before, cd[2], kind)
 		notes.append("%s %s at %s" % [kind, f, str(o)])
@@ -1791,3 +1935,253 @@ func _tools(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 
 func _cat(o: Vector3i, w: int, dep: int) -> void:
 	kit.cat(o + Vector3i(w / 2, 0, dep / 2), [&"fur", &"ginger"][rng.randi() % 2])
+
+
+# ---------- the pieces of a named house (HomeDwellers) ----------
+
+const BOUND := &"book"             # theme-lint: ok (a palette group's key)
+const METAL := &"iron"            # theme-lint: ok (a palette group's key)
+const BRASS := &"brass"           # theme-lint: ok (a palette group's key)
+const GILT := &"gold"             # theme-lint: ok (a palette group's key)
+
+
+## A filled block of one group in the piece's frame, corners inclusive.
+func _vb(o: Vector3i, a: Vector3i, d: Vector3i, lo: Vector3i, hi: Vector3i, g: StringName, shade: int) -> void:
+	for k in range(lo.z, hi.z + 1):
+		for j in range(lo.y, hi.y + 1):
+			for i in range(lo.x, hi.x + 1):
+				_v(o, a, d, i, j, k, g, shade)
+
+
+## Arms on the wall (20 x 4 x 29): a spear, two swords point down between two rails, a round shield.
+func _weapon_rack(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for k: int in [8, 20]:
+		_vb(o, a, d, Vector3i(0, 3, k), Vector3i(19, 3, k + 1), &"dtimber", 1)
+	for i: int in [0, 19]:
+		_vb(o, a, d, Vector3i(i, 3, 0), Vector3i(i, 3, 23), &"dtimber", 2)
+	_vb(o, a, d, Vector3i(2, 2, 0), Vector3i(2, 2, 24), &"dplank", 2)        # the spear
+	_vb(o, a, d, Vector3i(2, 2, 25), Vector3i(2, 2, 28), METAL, 0)
+	for i: int in [1, 3]:
+		_v(o, a, d, i, 2, 25, METAL, 1)
+	for i: int in [5, 9]:
+		_vb(o, a, d, Vector3i(i, 2, 3), Vector3i(i, 2, 18), METAL, 0)
+		_vb(o, a, d, Vector3i(i + 1, 2, 5), Vector3i(i + 1, 2, 18), METAL, 1)
+		_vb(o, a, d, Vector3i(i - 1, 2, 19), Vector3i(i + 2, 2, 19), BRASS, 1)      # guard
+		_vb(o, a, d, Vector3i(i, 2, 20), Vector3i(i, 2, 22), &"belt", 0)
+		_v(o, a, d, i, 2, 23, BRASS, 0)
+	for dk in range(-3, 4):                                                  # the shield, quartered
+		for di in range(-3, 4):
+			var r2 := di * di + dk * dk
+			if r2 > 12:
+				continue
+			var g: StringName = METAL if r2 > 7 or r2 == 0 else &"rug"
+			_v(o, a, d, 15 + di, 1, 13 + dk, g, 0 if g == METAL else (0 if (di > 0) == (dk > 0) else 1))
+			_v(o, a, d, 15 + di, 2, 13 + dk, &"dplank", 1)
+
+
+## A harness on its stand (13 x 8 x 34), facing the room: legs, breastplate, shoulders, a plumed helmet.
+func _harness_stand(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	_vb(o, a, d, Vector3i(2, 1, 0), Vector3i(10, 7, 0), &"dtimber", 1)
+	_vb(o, a, d, Vector3i(6, 4, 1), Vector3i(6, 4, 14), &"dtimber", 2)
+	for k in range(13, 25):
+		var half := 3 if k < 17 else (4 if k < 22 else 6)
+		for i in range(6 - half, 7 + half):
+			for j in range(2, 7):
+				if (absi(i - 6) == half) and (j == 2 or j == 6):
+					continue
+				_v(o, a, d, i, j, k, &"belt" if k == 16 else METAL, 0 if k == 16 else (1 if i == 6 or absi(i - 6) > 4 else 0))
+	for i: int in [1, 11]:                                                   # the arms hang
+		_vb(o, a, d, Vector3i(i, 3, 14), Vector3i(i, 5, 22), METAL, 1)
+	for k in range(25, 31):
+		for i in range(4, 9):
+			for j in range(2, 7):
+				if (i == 4 or i == 8) and (j == 2 or j == 6 or k == 30):
+					continue
+				_v(o, a, d, i, j, k, METAL, 0 if k < 30 else 1)
+	_vb(o, a, d, Vector3i(5, 2, 28), Vector3i(7, 2, 28), &"dark", 0)        # visor
+	_vb(o, a, d, Vector3i(6, 2, 31), Vector3i(6, 7, 32), &"paint", 0)       # crest
+	_v(o, a, d, 6, 7, 30, &"paint", 0)
+
+
+## A merchant's counting table (24 x 9 x 19, low enough to stand under a window): a ledger, coins in stacks, scales, an iron-bound strongbox.
+func _counting_table(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	_vb(o, a, d, Vector3i(0, 1, 11), Vector3i(23, 8, 11), &"dplank", 1)
+	_vb(o, a, d, Vector3i(1, 0, 11), Vector3i(22, 0, 11), &"rug", 1)        # a cloth over the front edge
+	_vb(o, a, d, Vector3i(8, 0, 8), Vector3i(15, 0, 10), &"rug", 1)
+	for i: int in [1, 22]:
+		for j: int in [1, 7]:
+			_vb(o, a, d, Vector3i(i, j, 0), Vector3i(i, j, 10), &"dtimber", 1)
+	_vb(o, a, d, Vector3i(1, 7, 4), Vector3i(22, 7, 4), &"dtimber", 2)
+	for i in range(1, 8):                                                    # the strongbox
+		for j in range(3, 8):
+			for k in range(12, 17):
+				var band := i == 2 or i == 6 or k == 12 or k == 16
+				_v(o, a, d, i, j, k, METAL if band else &"dplank", 0 if band else 3)
+	_v(o, a, d, 4, 2, 14, BRASS, 0)
+	for i in range(10, 15):                                                  # the open ledger
+		for j in range(2, 6):
+			_v(o, a, d, i, j, 12, &"dark" if i == 12 else &"linen", 0)
+	for s: Vector3i in [Vector3i(9, 7, 3), Vector3i(11, 7, 1), Vector3i(13, 7, 2), Vector3i(15, 6, 1)]:
+		_vb(o, a, d, Vector3i(s.x, s.y, 12), Vector3i(s.x, s.y, 11 + s.z), GILT, 0)
+	_vb(o, a, d, Vector3i(19, 5, 12), Vector3i(19, 5, 17), BRASS, 1)     # the scales
+	_vb(o, a, d, Vector3i(18, 4, 12), Vector3i(20, 6, 12), BRASS, 1)
+	_vb(o, a, d, Vector3i(16, 5, 18), Vector3i(22, 5, 18), BRASS, 0)
+	for i: int in [16, 22]:
+		var low := 14 if i == 16 else 15
+		_vb(o, a, d, Vector3i(i, 5, low), Vector3i(i, 5, 17), &"rope", 0)
+		_vb(o, a, d, Vector3i(i - 1, 4, low), Vector3i(mini(i + 1, 23), 6, low), BRASS, 0)
+
+
+## A smith's corner at home (16 x 10 x 27): a small anvil on its stump, hammers and tongs on a rail behind it.
+func _anvil(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i in range(4, 11):
+		for j in range(1, 7):
+			if (i == 4 or i == 10) and (j == 1 or j == 6):
+				continue
+			_vb(o, a, d, Vector3i(i, j, 0), Vector3i(i, j, 7), &"wood", 1 if (i + j) % 3 else 0)
+	_vb(o, a, d, Vector3i(5, 2, 8), Vector3i(9, 5, 8), METAL, 1)
+	_vb(o, a, d, Vector3i(6, 3, 9), Vector3i(8, 4, 9), METAL, 1)
+	_vb(o, a, d, Vector3i(4, 2, 10), Vector3i(11, 5, 12), METAL, 0)
+	_vb(o, a, d, Vector3i(2, 3, 11), Vector3i(3, 4, 12), METAL, 0)        # the horn
+	_vb(o, a, d, Vector3i(0, 3, 12), Vector3i(1, 3, 12), METAL, 0)
+	_vb(o, a, d, Vector3i(6, 3, 13), Vector3i(8, 4, 14), METAL, 1)        # a hammer left on it
+	_vb(o, a, d, Vector3i(9, 3, 13), Vector3i(13, 3, 13), &"dplank", 2)
+	_vb(o, a, d, Vector3i(0, 9, 24), Vector3i(15, 9, 25), &"dtimber", 1)
+	for i: int in [2, 7]:                                                    # hammers, heads up on the rail
+		_vb(o, a, d, Vector3i(i, 8, 15), Vector3i(i, 8, 23), &"dplank", 2)
+		_vb(o, a, d, Vector3i(i - 1, 7, 24), Vector3i(i + 1, 8, 26), METAL, 1)
+	for i: int in [11, 13]:                                                  # tongs
+		_vb(o, a, d, Vector3i(i, 8, 14), Vector3i(i, 8, 21), METAL, 1)
+	_vb(o, a, d, Vector3i(12, 8, 21), Vector3i(12, 8, 23), METAL, 0)
+
+
+## A healer's rack (17 x 6 x 31): bunches drying from a rail, jars and a mortar on the board, bottles below.
+func _herb_rack(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i: int in [0, 16]:
+		_vb(o, a, d, Vector3i(i, 5, 0), Vector3i(i, 5, 30), &"dtimber", 1)
+		_vb(o, a, d, Vector3i(i, 1, 0), Vector3i(i, 1, 10), &"dtimber", 1)
+	_vb(o, a, d, Vector3i(0, 0, 11), Vector3i(16, 5, 11), &"dplank", 1)
+	_vb(o, a, d, Vector3i(0, 1, 4), Vector3i(16, 5, 4), &"dplank", 2)
+	_vb(o, a, d, Vector3i(0, 3, 29), Vector3i(16, 3, 29), &"dtimber", 1)    # the drying rail
+	_vb(o, a, d, Vector3i(0, 4, 30), Vector3i(0, 4, 30), &"dtimber", 1)
+	for n in 4:
+		var i := 2 + n * 4
+		_vb(o, a, d, Vector3i(i, 3, 27), Vector3i(i, 3, 28), &"rope", 0)
+		for k in range(19, 27):
+			var half := 1 if k < 25 else 0
+			for di in range(-half, half + 1):
+				for dj in range(-half, half + 1):
+					var r := VoxelVolume.hash3(o.x + i + di, k, o.z + dj)
+					if r < 0.85:
+						_v(o, a, d, i + di, 3 + dj, k, &"hay" if n == 2 else (&"flower" if n == 1 and k < 21 else &"herb"), int(r * 3.5))
+	for n in 3:                                                              # jars, their cloth caps tied down
+		var i := 1 + n * 4
+		_vb(o, a, d, Vector3i(i, 2, 12), Vector3i(i + 2, 4, 15), &"clay", n % 2)
+		_vb(o, a, d, Vector3i(i, 2, 16), Vector3i(i + 2, 4, 16), &"linen", n % 2)
+	_vb(o, a, d, Vector3i(13, 2, 12), Vector3i(15, 4, 14), &"stone", 1)      # mortar and pestle
+	_v(o, a, d, 14, 3, 14, &"herb", 1)
+	_vb(o, a, d, Vector3i(15, 3, 14), Vector3i(15, 3, 17), &"bone", 1)
+	for n in 5:
+		_vb(o, a, d, Vector3i(2 + n * 3, 3, 5), Vector3i(3 + n * 3, 4, 7), &"tunic", n % 3)
+		_v(o, a, d, 2 + n * 3, 3, 8, &"dtimber", 0)
+
+
+## A wall shrine (13 x 6 x 28): a cloth-laid step with three candles and a bowl, over it a gabled niche with a small figure.
+func _wall_shrine(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	_vb(o, a, d, Vector3i(1, 2, 0), Vector3i(11, 5, 8), &"dtimber", 1)
+	_vb(o, a, d, Vector3i(0, 1, 9), Vector3i(12, 5, 9), &"dplank", 1)
+	_vb(o, a, d, Vector3i(4, 1, 3), Vector3i(8, 1, 8), &"linen", 0)         # the cloth's fall
+	_vb(o, a, d, Vector3i(4, 1, 10), Vector3i(8, 5, 10), &"linen", 0)
+	for r: Vector2i in [Vector2i(5, 5), Vector2i(6, 4), Vector2i(7, 5), Vector2i(6, 6)]:      # a small sun worked on it
+		_v(o, a, d, r.x, 0, r.y, GILT, 0)
+	for k in range(11, 25):                                                  # the niche
+		for i in range(1, 12):
+			_v(o, a, d, i, 5, k, &"rug", 1)
+		for i: int in [1, 11]:
+			_vb(o, a, d, Vector3i(i, 3, k), Vector3i(i, 4, k), &"dtimber", 1)
+	for i in range(0, 13):
+		var k := 24 + mini(i, 12 - i) / 2
+		_vb(o, a, d, Vector3i(i, 3, k), Vector3i(i, 5, k), &"dtimber", 2)
+	_vb(o, a, d, Vector3i(5, 3, 11), Vector3i(7, 4, 12), &"stone", 1)        # the figure on its foot, arms raised
+	_vb(o, a, d, Vector3i(6, 4, 13), Vector3i(6, 4, 18), &"bone", 0)
+	_vb(o, a, d, Vector3i(5, 4, 13), Vector3i(7, 4, 15), &"bone", 1)
+	_vb(o, a, d, Vector3i(6, 4, 19), Vector3i(6, 4, 20), GILT, 0)
+	for i: int in [4, 8]:
+		_vb(o, a, d, Vector3i(i, 4, 17), Vector3i(i, 4, 19), &"bone", 0)
+	for n in 3:
+		var at := o + a * ([2, 10, 3][n] as int) + d * ([3, 3, 2][n] as int) + Vector3i(0, 10, 0)
+		kit.candle(at, 3 + n % 2)
+
+
+## A shelf of odd things (16 x 5 x 27): a skull and long bones, a horn, a shell, a blue stone, a stopped bottle.
+func _curios(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i: int in [0, 15]:
+		_vb(o, a, d, Vector3i(i, 1, 0), Vector3i(i, 4, 26), &"dtimber", 1)
+	for k: int in [3, 11, 19, 26]:
+		_vb(o, a, d, Vector3i(0, 1, k), Vector3i(15, 4, k), &"dplank", 1)
+	_vb(o, a, d, Vector3i(0, 4, 0), Vector3i(15, 4, 26), &"dplank", 0)
+	for k in range(12, 17):                                                  # the skull
+		for i in range(2, 7):
+			if (k == 12 or k == 16) and (i == 2 or i == 6):
+				continue
+			_vb(o, a, d, Vector3i(i, 1, k), Vector3i(i, 3, k), &"bone", 0)
+	for i: int in [3, 5]:
+		_vb(o, a, d, Vector3i(i, 1, 14), Vector3i(i, 1, 14), &"dark", 0)
+	_v(o, a, d, 4, 1, 13, &"dark", 0)
+	for k in 5:                                                              # a horn, curving up
+		_vb(o, a, d, Vector3i(9 + (k + 1) / 2, 2, 12 + k), Vector3i(11 + k / 3 - k / 4, 3, 12 + k), &"bone" if k > 2 else &"belt", 1)
+	_vb(o, a, d, Vector3i(13, 2, 12), Vector3i(14, 3, 13), &"tunic", 0)     # the blue stone
+	for n in 3:                                                              # long bones laid in a row
+		_vb(o, a, d, Vector3i(2, 1 + n, 20 + n), Vector3i(9, 1 + n, 20 + n), &"bone", n % 2)
+		_v(o, a, d, 2, 1 + n, 21 + n, &"bone", 0)
+		_v(o, a, d, 9, 1 + n, 21 + n, &"bone", 0)
+	_vb(o, a, d, Vector3i(11, 2, 20), Vector3i(13, 3, 23), &"tunic", 1)
+	_v(o, a, d, 12, 2, 24, &"dtimber", 0)
+	for r in 4:                                                              # a ridged shell on the low board
+		_vb(o, a, d, Vector3i(2 + r, 2, 4), Vector3i(8 - r, 3, 4 + r), &"clay" if r % 2 == 0 else &"linen", 0)
+	kit.item(&"bottle", o + a * 11 + d + Vector3i(0, 4, 0), a, d, 7)
+
+
+## A bookcase (14 x 6 x 28): three boards of books, some lying, a lectern board with one open.
+func _bookcase(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+	for i: int in [0, 13]:
+		_vb(o, a, d, Vector3i(i, 1, 0), Vector3i(i, 5, 27), &"dtimber", 1)
+	_vb(o, a, d, Vector3i(0, 5, 0), Vector3i(13, 5, 27), &"dplank", 0)
+	for k: int in [2, 11, 19, 27]:
+		_vb(o, a, d, Vector3i(0, 1, k), Vector3i(13, 5, k), &"dplank", 1)
+	for k: int in [3, 12, 20]:
+		var i := 1
+		while i < 13:
+			var r := VoxelVolume.hash3(o.x + i, k, o.z)
+			var tall := 5 + int(r * 2.9)
+			var thick := 1 + int(r * 7.0) % 2
+			if r < 0.12:                                                      # a gap, a small pile lying in it
+				_vb(o, a, d, Vector3i(i, 2, k), Vector3i(mini(i + 3, 12), 4, k), BOUND, int(r * 40.0) % 5)
+				i += 4
+				continue
+			tall = mini(tall, 7 if k == 12 or k == 20 else 8) - (1 if k == 12 else 0)
+			_vb(o, a, d, Vector3i(i, 2, k), Vector3i(mini(i + thick - 1, 12), 4, k + tall - 1), BOUND, int(r * 97.0) % 6)
+			if r > 0.6:
+				_v(o, a, d, i, 2, k + tall - 2, GILT, 0)
+			i += thick
+	_vb(o, a, d, Vector3i(3, 0, 11), Vector3i(10, 0, 11), &"dplank", 2)     # one lies open on the board's lip
+	_vb(o, a, d, Vector3i(4, 0, 12), Vector3i(9, 1, 12), &"linen", 0)
+	_vb(o, a, d, Vector3i(6, 0, 12), Vector3i(6, 1, 12), &"belt", 0)
+
+
+## Toys left on the floor (11 x 8, 4 high): a wooden horse on wheels, a ball, building blocks.
+func _toys(o: Vector3i, w: int, dep: int) -> void:
+	var a := Vector3i(1, 0, 0)
+	var d := Vector3i(0, 0, 1)
+	for i: int in [1, 4]:
+		for j: int in [1, 3]:
+			_v(o, a, d, i, j, 0, &"dark", 0)
+	_vb(o, a, d, Vector3i(1, 1, 1), Vector3i(4, 3, 1), &"dplank", 3)
+	_vb(o, a, d, Vector3i(1, 2, 2), Vector3i(4, 2, 2), &"paint", 0)
+	_v(o, a, d, 4, 2, 3, &"paint", 0)
+	_v(o, a, d, 5, 2, 3, &"dark", 0)
+	_vb(o, a, d, Vector3i(7, 1, 0), Vector3i(8, 2, 1), &"paint", 1)         # the ball
+	_vb(o, a, d, Vector3i(7, 1, 1), Vector3i(8, 1, 1), GILT, 0)
+	for n in 3:
+		var at := Vector3i([6, w - 2, w - 3][n], dep - 2 - n, 0)
+		_vb(o, a, d, at, at + Vector3i(1, 1, 1), [&"rug", &"tunic", GILT][n], 0)
