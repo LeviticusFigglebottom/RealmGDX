@@ -15,6 +15,7 @@ extends RefCounted
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const ZJ := preload("res://tests/z/z_journey.gd")
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 
 
 class ErrorTrap extends Logger:
@@ -83,8 +84,85 @@ func boot(all_rules := false, preset := "old_empire", seed_val := 11) -> bool:
 	return true
 
 
+## Round 3 (AUDIT_2): New Journey by button clicks only, as qa_play_common.gd (play 2) does it: Title's "New Journey"
+## button, the seed typed into SeedSpin (so runs compare), the way to begin left open (a reader of nothing) or the
+## card `experience_id` clicked, then "Begin Journey". Every press is a Button.pressed emit (a click on it).
+var boot_info := {}
+
+
+func boot_clicks(experience_id := "", seed_val := 11) -> bool:
+	var tmp := OS.get_user_data_dir().path_join("qa3_" + tag)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag)
+	for _i in 4:
+		await tree.process_frame
+	var menu := launcher.menu_node
+	var ng := menu.find_child("NewGameButton", true, false) as Button
+	boot_info = {"how": "clicks", "new_game_button": ng != null}
+	if ng == null:
+		print("QA BOOT FAILED: no NewGameButton on the title")
+		return false
+	ng.pressed.emit()
+	for _i in 3:
+		await tree.process_frame
+	var spin := menu.find_child("SeedSpin", true, false)
+	if spin is SpinBox:
+		(spin as SpinBox).value = seed_val
+		boot_info["seed_typed"] = seed_val
+	for _i in 2:
+		await tree.process_frame
+	if experience_id != "":
+		var eb := menu.find_child("Experience_" + experience_id, true, false) as Button
+		boot_info["experience_button"] = eb != null
+		if eb != null:
+			eb.pressed.emit()
+		for _i in 2:
+			await tree.process_frame
+	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
+	boot_info["begin_button"] = qb != null and qb.visible
+	if qb == null:
+		print("QA BOOT FAILED: no Begin Journey button")
+		return false
+	var t_boot := Time.get_ticks_msec()
+	qb.pressed.emit()
+	for _i in 8:
+		await tree.process_frame
+	for _i in 30:
+		await tree.physics_frame
+	boot_info["boot_ms"] = Time.get_ticks_msec() - t_boot
+	var st := menu.find_child("WizardStatusLabel", true, false) as Label
+	boot_info["status"] = st.text if st != null else ""
+	v = launcher.active_world as LivingValley
+	j = {"ok": v != null, "launcher": launcher, "v": v, "tmp": tmp}
+	if v == null or v.session == null:
+		print("QA BOOT FAILED (clicks): %s" % str(boot_info))
+		return false
+	t0_tick = tick()
+	_next_mark = 10
+	await frames(90)
+	_prev = state()
+	print("QA BOOT (clicks) %s" % str(boot_info))
+	return true
+
+
 func finish() -> void:
 	await LJ.finish(tree, j)
+
+
+## The goal line on the HUD (ValleyHUD.goal_text, cloud Z first hour): "" when hidden.
+func goal() -> String:
+	if v == null or v.hud == null or not v.hud.has_method(&"goal_text"):
+		return "(no goal line in this build)"
+	return String(v.hud.goal_text()) if bool(v.hud.is_goal_visible()) else ""
+
+
+## Followers gained, by the words the player is told (war band joins, a pet that follows).
+var followers: Array = []          # {at, played, text}
+var goal_log: Array = []           # {at, played, text}: each change of the goal line
+var _last_goal := "~"
+var goal_hidden_frames := 0
+var goal_frames := 0
+var _bar_seen := 0
 
 
 # ------------------------------------------------------------------ eyes
@@ -186,6 +264,14 @@ func items() -> Dictionary:
 	for it: ItemModel in led.list_items(v.local_slot):
 		var nm := String(it.get(&"display_name")) if it.get(&"display_name") != null else String(it.get(&"def_id"))
 		out[nm] = int(out.get(nm, 0)) + maxi(1, int(it.get(&"qty")) if it.get(&"qty") != null else 1)
+	# Round 3: the pack's goods (meat, hides, fowl, a ring...) live in the slot's commodities, not in list_items.
+	var comms: Variant = led.slot_state(v.local_slot).get("commodities", {})
+	if comms is Dictionary:
+		for k: Variant in (comms as Dictionary):
+			var c: Variant = (comms as Dictionary)[k]
+			if c is Dictionary:
+				var nm2 := "goods:" + String((c as Dictionary).get("id", k))
+				out[nm2] = int(out.get(nm2, 0)) + int((c as Dictionary).get("count", 1))
 	return out
 
 
@@ -269,13 +355,41 @@ func _note_terms(text: String) -> void:
 		var w := m.get_string()
 		if not terms_seen.has(w):
 			terms_seen[w] = clock_str()
+			terms_bin[w] = int(played_min() / 10)
 			_bin()["terms"] = int(_bin()["terms"]) + 1
+	var rl := RegEx.create_from_string("(?<![.!?] )\\b[a-z][a-z']{3,}\\b")
+	for m: RegExMatch in rl.search_all(text):
+		lower_seen[m.get_string()] = true
+
+
+## Proper names by ten-minute bin: new capitalised words never also seen in lower case (so "Look", "Talk", "Rest"
+## at a sentence's start do not count). Measured at the end of a run.
+var terms_bin := {}
+var lower_seen := {}
+
+
+func names_by_bin() -> Dictionary:
+	var out := {}
+	for w: String in terms_bin:
+		if lower_seen.has(w.to_lower()):
+			continue
+		var b := int(terms_bin[w])
+		if not out.has(b):
+			out[b] = []
+		(out[b] as Array).append(w)
+	return out
 
 
 ## One frame of the eyes: toasts, prompt, panels.
 var _last_obs_ms := 0
+var _loading := ""                # set while a load key is in flight: its time goes to `loads`, not to hitches
 var slow_ms := 0                  # the slowest frame since the last row (wall ms)
 var hitches: Array = []           # frames over 1 s: {at, ms, doing}
+
+
+## The batch gate (first hour and one night): QA_CAP_MIN=1300 stops any driver after that many played minutes.
+var _cap_min := int(OS.get_environment("QA_CAP_MIN")) if OS.has_environment("QA_CAP_MIN") else 0
+var _capped := false
 
 
 func observe() -> void:
@@ -284,16 +398,41 @@ func observe() -> void:
 	var now_ms := Time.get_ticks_msec()
 	if _last_obs_ms > 0:
 		var dt := now_ms - _last_obs_ms
+		if _loading != "":
+			if dt > 200:
+				loads.append({"at": clock_str(), "ms": dt, "what": _loading})
+				print("    LOAD %s took %d ms (time to load, not a frame)" % [_loading, dt])
+			dt = 0
 		slow_ms = maxi(slow_ms, dt)
 		if dt > 1000 and hitches.size() < 200:
 			hitches.append({"at": clock_str(), "ms": dt, "doing": doing, "panel": panel()})
 			print("    HITCH %d ms at %s (%s)" % [dt, clock_str(), doing])
 	_last_obs_ms = now_ms
+	if _cap_min > 0 and played_min() >= _cap_min and not _capped:
+		_capped = true
+		log_row("(cap)", "the gate's %d played minutes are over: the run stops here" % _cap_min)
+		print_bins()
+		print("  toast repeats: " + str(summary().toast_repeats))
+		write_json()
+		tree.quit(0)
+	var dseq: Variant = v.get(&"_defeat_seq")
+	var sky_now := _sky_min()
+	var ch_now := chron()
+	if dseq != null and int(dseq) != _last_dseq:
+		if _last_dseq >= 0:
+			defeat_events.append({"seq": int(dseq), "at": clock_str(), "sky_before": _prev_sky, "chron_before": _prev_chron, "sky_at": sky_now, "chron_at": ch_now,
+				"real_ms": now_ms})
+			print("    DEFEAT seq %d at %s: sky %d chron %d (frame before: sky %d chron %d)" % [int(dseq), clock_str(), sky_now, ch_now, _prev_sky, _prev_chron])
+		_last_dseq = int(dseq)
+	if _prev_sky >= 0 and sky_now >= 0:
+		sky_played += posmod(sky_now - _prev_sky, 1440)
+	_prev_sky = sky_now
+	_prev_chron = ch_now
 	if played_min() >= _next_mark:
 		_next_mark = (int(played_min() / 10) + 1) * 10
 		if not _in_mark:
 			_in_mark = true
-			log_row("(ten-minute mark)", "doing: " + doing)
+			log_row("(ten-minute mark)", "doing: %s | GOAL '%s'" % [doing, goal()])
 			_in_mark = false
 	var lbl: Label = v.hud.get(&"_status_toast_lbl")
 	var txt := lbl.text if lbl != null else ""
@@ -301,12 +440,23 @@ func observe() -> void:
 		var old := _last_toast_text.split("\n")
 		for line: String in txt.split("\n"):
 			if line.strip_edges() != "" and not old.has(line):
-				toasts.append({"at": clock_str(), "played": played_min(), "text": line})
-				toast_seen[line] = int(toast_seen.get(line, 0)) + 1
-				_bin()["toasts"] = int(_bin()["toasts"]) + 1
-				_note_terms(line)
-				print("    TOAST [%s] %s" % [clock_str(), line])
+				_toast(line, "line")
 		_last_toast_text = txt
+	var bar: Variant = v.hud.get(&"toast_bar")
+	if bar != null and int(bar.get(&"cards_shown")) > _bar_seen:
+		var st: Array = bar.get(&"shown_texts")
+		for i in range(_bar_seen, int(bar.get(&"cards_shown"))):
+			_toast(String(st[i]) if i < st.size() else "(notice card %d)" % i, "bar")
+		_bar_seen = int(bar.get(&"cards_shown"))
+	var g := goal()
+	if g != _last_goal:
+		_last_goal = g
+		goal_log.append({"at": clock_str(), "played": played_min(), "text": g})
+		print("    GOAL [%s +%dm] '%s'" % [clock_str(), played_min(), g])
+	if panel() == "" and not v._is_any_modal_open():
+		goal_frames += 1                   # the goal line steps aside while a card or panel is open (by design)
+		if g == "":
+			goal_hidden_frames += 1
 	var pr := v.hud.prompt_text() if v.hud.is_prompt_visible() else ""
 	if pr != _last_prompt:
 		_last_prompt = pr
@@ -323,6 +473,33 @@ func observe() -> void:
 			panels_seen[pn] = int(panels_seen.get(pn, 0)) + 1
 			(_bin()["panels"] as Dictionary)[pn] = true
 			_note_terms(pn)
+
+
+func _toast(line: String, ch: String) -> void:
+	toasts.append({"at": clock_str(), "played": played_min(), "text": line, "ch": ch})
+	toast_seen[line] = int(toast_seen.get(line, 0)) + 1
+	_bin()["toasts"] = int(_bin()["toasts"]) + 1
+	_note_terms(line)
+	print("    TOAST%s [%s +%dm] %s" % ["" if ch == "line" else "(bar)", clock_str(), played_min(), line])
+	var low := line.to_lower()
+	if low.find("joins your war band") >= 0 or low.find("follows you now") >= 0 or low.find("join your war band") >= 0:
+		followers.append({"at": clock_str(), "played": played_min(), "text": line})
+		_bin()["followers"] = int(_bin().get("followers", 0)) + 1
+
+
+## Game minutes as the sky has shown them since arrival (each frame's forward step of the sky clock, sleeps included).
+## A defeat moves the Chronicle without the sky (AUDIT_1 #8), so played_min() (Chronicle-based) runs ahead of it.
+var sky_played := 0
+var defeat_events: Array = []     # {seq, at, sky_before, chron_before, sky_at, chron_at}: each _defeat_seq step, both clocks
+var _last_dseq := -1
+var _prev_sky := -1
+var _prev_chron := -1
+
+
+## The sky clock's minute of the day (AtmosphereRig.get_hour), -1 without one.
+func _sky_min() -> int:
+	var rig: Variant = v.get(&"atmosphere_rig") if v != null else null
+	return int(float(rig.call(&"get_hour")) * 60.0) if rig != null else -1
 
 
 func frames(n: int) -> void:
@@ -352,6 +529,7 @@ func key(name: String, hold_frames := 1) -> void:
 	var kc: int = KEYS.get(name, KEY_NONE)
 	keys_used[name] = int(keys_used.get(name, 0)) + 1
 	_bin()["keys"] = int(_bin()["keys"]) + 1
+	_loading = "F9 quick load" if name == "F9" else ""
 	for pressed: bool in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = kc as Key
@@ -359,6 +537,7 @@ func key(name: String, hold_frames := 1) -> void:
 		ev.pressed = pressed
 		Input.parse_input_event(ev)
 		await frames(hold_frames if pressed else 2)
+	_loading = ""
 
 
 func click_left(hold := 2) -> void:
@@ -481,10 +660,73 @@ func go(to: Vector3, stop := 1.5, sprint := true) -> String:
 		return "keys(stopped for prompt)"
 	if v._is_any_modal_open():
 		return "keys(interrupted: %s)" % panel()
-	await LJ.walk_to(tree, v, to, stop)
+	var here := v.player_actor.global_position
+	stuck_spots.append({"at": clock_str(), "pos": "(%.1f, %.1f, %.1f)" % [here.x, here.y, here.z],
+		"to": "(%.1f, %.1f)" % [to.x, to.z], "left_m": snappedf(left, 0.1), "on": _what_blocks(to), "doing": doing})
+	print("    STUCK %.0f m short at %s heading (%.0f,%.0f): %s" % [left, stuck_spots[-1]["pos"], to.x, to.z, stuck_spots[-1]["on"]])
+	await _step_to(to, stop)
 	how["step"] += 1
 	await frames(2)
 	return "keys+step(stuck %.0fm short)" % left
+
+
+## Round 2 (lead's note 05:35): the driver's own stepping, one physics frame at a time, observing every frame, so a
+## stuck walk is not counted as one long frame. LifeJourney.walk_to never called observe().
+var stuck_spots: Array = []   # {at, pos, to, left_m, on, doing}: where the keys could not carry the body
+
+
+func _step_to(to: Vector3, stop_short := 1.2) -> void:
+	var from := v.player_actor.global_position
+	var flat := Vector2(to.x - from.x, to.z - from.z)
+	var d := maxf(0.0, flat.length() - stop_short)
+	var dir := flat.normalized() if flat.length() > 0.001 else Vector2.ZERO
+	var n := maxi(1, ceili(d / (LJ.WALK_MPS / float(Engine.physics_ticks_per_second))))
+	for i in range(1, n + 1):
+		var f := d * float(i) / n
+		LJ.stand(v, Vector3(from.x + dir.x * f, 0.0, from.z + dir.y * f), to)
+		await tree.physics_frame
+		observe()
+	LJ.face(v, to)
+	await tree.physics_frame
+	observe()
+
+
+## What stands between the body and the goal: a ray at knee and chest height toward it (collider name and its parent).
+func _what_blocks(to: Vector3) -> String:
+	var body := v.player_actor
+	var space := body.get_world_3d().direct_space_state
+	var out: PackedStringArray = []
+	for h: float in [0.15, 0.4, 0.8, 1.2]:
+		var a := body.global_position + Vector3(0, h, 0)
+		var dir := Vector3(to.x - a.x, 0.0, to.z - a.z)
+		if dir.length() < 0.01:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(a, a + dir.normalized() * 3.0)
+		q.exclude = [body.get_rid()] if body is CollisionObject3D else []
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			out.append("h%.1f: nothing within 3 m" % h)
+		else:
+			var c: Object = hit.get("collider")
+			var nm := "?"
+			if c is Node:
+				nm = "%s/%s" % [String((c as Node).get_parent().name) if (c as Node).get_parent() != null else "", String((c as Node).name)]
+			out.append("h%.1f: %s at %.1f m" % [h, nm, (hit.get("position") as Vector3).distance_to(a)])
+	# what the body stands on, and whether the controller thinks it is on the floor
+	var dq := PhysicsRayQueryParameters3D.create(body.global_position + Vector3(0, 0.5, 0), body.global_position + Vector3(0, -2.0, 0))
+	dq.exclude = [body.get_rid()] if body is CollisionObject3D else []
+	var dh := space.intersect_ray(dq)
+	var under := "nothing"
+	if not dh.is_empty() and dh.get("collider") is Node:
+		var cn := dh.get("collider") as Node
+		under = "%s/%s" % [String(cn.get_parent().name) if cn.get_parent() != null else "", String(cn.name)]
+	var on_floor := (body as CharacterBody3D).is_on_floor() if body is CharacterBody3D else false
+	out.append("under: %s; on_floor %s; ground_y %.2f body_y %.2f" % [under, str(on_floor), float(v.world.landscape.ground_y_at(body.global_position.x, body.global_position.z)), body.global_position.y])
+	return "; ".join(out)
+
+
+## Time to load (F9 or a menu load) is its own number, not a frame (see `_loading` in observe()).
+var loads: Array = []   # {at, ms, what}
 
 
 func teleport(to: Vector3) -> void:
@@ -592,7 +834,8 @@ func summary() -> Dictionary:
 	return {"tag": tag, "rows": rows, "toasts": toasts, "toast_repeats": repeats, "prompts": prompts_seen,
 		"keys": keys_used, "panels": panels_seen, "how": how, "errors": trap.count, "warnings": trap.warn,
 		"error_lines": trap.lines, "bins": bins, "terms": terms_seen.size(), "terms_list": terms_seen.keys().slice(0, 300),
-		"hitches": hitches, "toasts_shown_hud": v.hud.toasts_shown if v != null and v.hud != null else -1}
+		"hitches": hitches, "loads": loads, "stuck_spots": stuck_spots, "goal_log": goal_log, "followers": followers,
+		"goal_hidden_frames": goal_hidden_frames, "defeat_events": defeat_events, "names_by_bin": names_by_bin(), "goal_frames": goal_frames, "boot_info": boot_info, "toasts_shown_hud": v.hud.toasts_shown if v != null and v.hud != null else -1}
 
 
 func write_json() -> void:
@@ -608,12 +851,15 @@ func write_json() -> void:
 
 func print_bins() -> void:
 	print("  ten-minute bins (played minutes): toasts / distinct prompts / keys / panels / new terms / errors")
+	var nb := names_by_bin()
 	var ks := bins.keys()
 	ks.sort()
 	for b: int in ks:
 		var x: Dictionary = bins[b]
-		print("   %4d-%4d  toasts %2d  prompts %2d  keys %2d  panels %2d  terms %2d  errors %d" % [b * 10, b * 10 + 9, int(x.toasts),
-			(x.prompts as Dictionary).size(), int(x.keys), (x.panels as Dictionary).size(), int(x.terms), int(x.errors)])
+		print("   %4d-%4d  toasts %2d  prompts %2d  keys %2d  panels %2d  terms %2d  followers %d  errors %d" % [b * 10, b * 10 + 9, int(x.toasts),
+			(x.prompts as Dictionary).size(), int(x.keys), (x.panels as Dictionary).size(), int(x.terms), int(x.get("followers", 0)), int(x.errors)])
+		if nb.has(b):
+			print("              names %d: %s" % [(nb[b] as Array).size(), ", ".join(PackedStringArray(nb[b] as Array)).left(400)])
 
 
 ## The words on the open screen or card (every visible Label/RichTextLabel/Button under it), for the log.
@@ -669,17 +915,54 @@ func sleep_flagon(note := "") -> int:
 	doing = "going to sleep at the Flagon"
 	var prev_stop := stop_on_prompt
 	stop_on_prompt = false
-	var via := await go(door + od * 2.0, 0.6)   # under the rest's words: no words, no act (QA audit 1 item 3)
+	# Round 3: under the rest's words only (AUDIT_1 item 3: no words, no act). 2 m out from the door, facing out;
+	# if the HUD does not say "Rest", step round the door by keys until it does. (Z's edit: the same 2 m.)
+	var via := await go(door + od * 2.0, 0.6)
 	look_at(door + od * 10.0)
 	await frames(3)
+	if not hud_prompt().containsn("rest"):
+		for k in 10:
+			var a := TAU * float(k) / 10.0
+			await walk_keys(door + od * 2.0 + Vector3(sin(a), 0, cos(a)) * 1.5, 0.4, 3.0)
+			await frames(3)
+			if hud_prompt().containsn("rest"):
+				break
 	var t0 := tick()
 	var p0 := purse()
 	var hp_s := hud_prompt()
+	if not hp_s.containsn("rest"):
+		log_row("sleep: no rest words found at the Flagon %s" % note, "HUD '%s'" % hp_s, via)
+		stop_on_prompt = prev_stop
+		return 0
 	await key("E")
-	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")
 	await frames(10)
+	# Lane N time (8ad22a4b): the Flagon asks first. Its question is ValleyRest's own card: read its buttons and
+	# click (choice_selected, as a click sends it); by day only "until dusk" may be offered: take it, then E again.
+	# (LJ.answer_inn does the same but presses E through _unhandled_input, not a player's key: not used here.)
+	var asked := ""
+	for _round in 2:
+		var rq := ValleyRest.of(v)
+		var ids: PackedStringArray = rq.choice_ids() if rq.card_open() else card_ids()
+		if ids.is_empty():
+			break
+		asked += "ASKED %s (%s); " % [str(ids), card_text().left(160)]
+		var want := choose(ids, ["sleep", "night", "room", "wait_dusk"], ["cancel", "leave", "no"])
+		if not ids.has(want) or want == "":
+			break
+		var t_w := tick()
+		if rq.card_open():
+			rq._card.choice_selected.emit(want)
+		else:
+			await press_card(want)
+		keys_used["click"] = int(keys_used.get("click", 0)) + 1
+		await frames(10)
+		asked += "clicked '%s' (+%d min); " % [want, tick() - t_w]
+		if want == "sleep" or want == "night" or want == "room":
+			break
+		await key("E")
+		await frames(10)
 	var slept := tick() - t0
-	log_row("sleep: E at the Flagon forecourt %s (HUD said '%s')" % [note, hp_s], "clock +%d min, purse %+d, panel '%s' %s" % [slept, purse() - p0, panel(), card_text()], via)
+	log_row("sleep: E at the Flagon %s (HUD said '%s')" % [note, hp_s], "%sclock +%d min, purse %+d, panel '%s' %s" % [asked, slept, purse() - p0, panel(), card_text()], via)
 	await close_all()
 	stop_on_prompt = prev_stop
 	return slept
