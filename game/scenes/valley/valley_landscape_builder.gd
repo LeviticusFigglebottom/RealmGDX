@@ -495,7 +495,7 @@ func sample_height(x: float, z: float) -> float:
 	var ss_t := 1.0 - _smoothstep(13.0, 28.0, ss_d)
 	h = lerpf(h, 10.4 + n_fine * 0.25, ss_t * 0.90)
 
-	# 5. Watchtower Crag & Sunken Barrow Cliff (x in [-130, +35], z in [+112, +232] -> dramatic +18..+23.5 m granite massif!).
+	# 5. Watchtower Crag & Hollowbone Barrow Cliff (x in [-130, +35], z in [+112, +232] -> dramatic +18..+23.5 m granite massif!).
 	var crag_dx := (x - (-44.0)) / 78.0
 	var crag_dz := (z - 178.0) / 56.0
 	var crag_r := sqrt(crag_dx * crag_dx + crag_dz * crag_dz)
@@ -508,7 +508,7 @@ func sample_height(x: float, z: float) -> float:
 	var wt_t := 1.0 - _smoothstep(10.0, 20.0, wt_d)
 	h = lerpf(h, 20.6 + n_fine * 0.18, wt_t * 0.92)
 
-	# Carved recessed cliff shelf for the Sunken Barrow Stone Archway (-14, +136) at y ~ +11.6 m.
+	# Carved recessed cliff shelf for the Hollowbone Barrow's Stone Archway (-14, +136) at y ~ +11.6 m.
 	var brw_d := Vector2(x - (-14.0), z - 136.0).length()
 	var brw_t := 1.0 - _smoothstep(7.5, 16.5, brw_d)
 	h = lerpf(h, 11.6, brw_t * 0.92)
@@ -1025,7 +1025,7 @@ func get_district_at(pos: Vector3) -> String:
 	if Vector2(x, z).length() <= 54.0:
 		return "Belorgard Village"
 	if Vector2(x - (-42.0), z - 172.0).length() <= 62.0 or Vector2(x - (-14.0), z - 136.0).length() <= 36.0:
-		return "Watchtower Crag & Sunken Barrow"
+		return "Watchtower Crag & Hollowbone Barrow"
 	if x >= 62.0 and z >= 90.0:
 		return "Deepwood Glade & Standing Stones"
 	if z <= -95.0:
@@ -1104,12 +1104,12 @@ const SITE_RECORDS := {
 	"market_cross": [0.9, 0.9, 3.9, "Belorgard Village"],
 	"cottage": [3.0, 2.6, 7.8, "Belorgard Village"],
 	"farmstead": [3.4, 3.2, 7.5, "East Terraced Farmlands"],
-	"watchtower": [2.2, 2.2, 8.5, "Watchtower Crag & Sunken Barrow"],
+	"watchtower": [2.2, 2.2, 8.5, "Watchtower Crag & Hollowbone Barrow"],
 	"watermill": [2.6, 1.6, 8.5, "West River Bend & Watermill"],
 	"market_stall": [1.75, 0.35, 2.9, "Belorgard Village"],
 	"forge_yard": [0.7, 0.8, 5.5, "Belorgard Village"],
 	"standing_stones_or_fairy_ring": [4.4, 4.4, 3.2, "Deepwood Glade & Standing Stones"],
-	"barrow_arch": [4.0, 2.2, 6.5, "Watchtower Crag & Sunken Barrow"],
+	"barrow_arch": [4.0, 2.2, 6.5, "Watchtower Crag & Hollowbone Barrow"],
 	"waygate": [2.7, 0.6, 3.4, "Belorgard Village"],
 	"quarry_crane": [3.8, 3.8, 9.4, "Northern Pine Uplands & Quarry"],
 	"village_well": [0.9, 0.9, 2.9, "Belorgard Village"],
