@@ -3,18 +3,22 @@
 ## Now
 | Part | Branch | Commit | State | Gates |
 | --- | --- | --- | --- | --- |
-| The ledger | `claude/cloud-hub` `SPEC_LEDGER.md`; data and checks `tools/spec_ledger/` on `claude/cloud-sp-gauges` | see log | 616 rows | own check 0 faults, 8 planted faults caught |
-| Gauge: world events | `claude/cloud-sp-gauges` `tools/gauges/world_events.py` | same | runs, 3 minutes | 2 planted faults caught |
-| Gauge: determinism | same, `tools/gauges/same_history.py --valley` | same | runs, 7 minutes beside three others | 2 planted faults caught, 2 small differences found |
-| Gauge: breadth | `claude/cloud-sp-breadth` | cb6e462c8 | in work | - |
-| Gauge: depth, and who can do what in each world event | `claude/cloud-sp-depth` | 87923a5d6 | in work | - |
-| Gauge: fun in numbers | `claude/cloud-sp-fun` | d0c72e7ac | in work | - |
+| The ledger | `claude/cloud-hub` `SPEC_LEDGER.md`; data and checks `tools/spec_ledger/` on `claude/cloud-sp-gauges` | 4d5885a44 | 621 rows on `claude/one` 022f03905 | own check 0 faults, 9 planted faults caught |
+| Gauge: world events | `claude/cloud-sp-gauges` | same | runs, 3 minutes | 2 planted faults caught |
+| Gauge: determinism | same, `same_history.py --valley` | same | measured on ad69750d3; to run again on 022f03905 | 2 planted faults caught |
+| Gauge: breadth | merged into the same branch | same | done on 533491564 (28 worlds); six presets are being counted again on 022f03905 | 3 planted faults caught |
+| Gauge: depth, and who can do what in each world event | `claude/cloud-sp-depth` | - | being run | - |
+| Gauge: fun in numbers | `claude/cloud-sp-fun` | - | being run | - |
 
-Measured tree: `claude/one` ad69750d3; the determinism gauge ran on it, the world events on 533491564 (no `chronicle/` source changed between them). The planted faults of the first two gauges and of the ledger are in `chronicle_ci.sh` and `data_tools_ci.sh` on `claude/cloud-sp-gauges`.
+All gauges are on one branch with `claude/one` 022f03905 under it. Not offered to Z yet: depth and fun must be in first.
 
-**616 demands (45 doubles folded): 18 met by a player, 398 partial, 88 built but not reached, 63 missing, 44 not measured, 5 put off by the lead.** The widest single cause: the country is off (`REALM_REGION`), and most of rows 2 to 6 wait behind it.
+**621 demands: 24 met by a player, 396 partial, 87 built but not reached, 65 missing, 44 not measured, 5 put off by the lead.** The widest single cause stays: the country is off (`REALM_REGION`).
 
-**From 533491564 to ad69750d3.** Up: V52 the six hand-made dungeons are in the tree (missing -> built, not reached, they lie in the country); V64 bosses by all three answers (missing -> partial, 71 of 75). Down: none. Better inside their state: V05 a preset's rules reach the valley, V84 the horse leaves the river, V157 the night watch takes the night. V190, two journeys on one seed, is still open there: Z took the repair out again to wait for the trial.
+**From ad69750d3 to 022f03905.** Up, seven: V13 the Open World, V14 a watched history, V188 published saves, V190 two journeys on one seed, A81 health and minute kept, A122 the barrow's seven, all met now; P57 the Barrow's hero room (out of reach -> partial). Down: none. New rows, found by QA, MQ, Z and the breadth gauge: S09 to S13.
+
+**S09, the worst of them: no fight inside the seven great lines can be won**, on `claude/one` and on `cloud-z-next3` ae3aa30a. Run here on 022f03905 with MQ's test: 20 blows, no hit. MQ's cure is e0484032a, one word; asked of Z at 10:06 UTC.
+
+**What the breadth gauge found** (`tools/gauges/results/breadth.md`, 28 worlds): of 15 to 85 notices a month none or one is about a town he can go to (S10). Presets differ no more than seeds do: 20 percent of what he lives in and does; three pairs of presets are one world under another name (V03). Of 25 kinds of dungeon one is in reach, four with the country on; no great boss, three with it on; eight bosses stand in no world counted. In 30 days none to three kinds of event come to his own town (S11).
 
 ## What the determinism gauge found
 - The history is the same in 12 worlds over a year: again in another process, hour by hour, in uneven steps, with 8 workers, and across a save.
@@ -87,14 +91,15 @@ PR S05, S01, G019. U S02, S03/S04, S06. MQ V88, G047. X A100, V129. W A112/P146.
 | worldgen | P54 | No town shows its past. Wanted: one grown town with a thatched old core, a stone quarter from the good years and a scar from a siege, each true to its history. Measure: QA names the three and finds them in the Chronicle. |
 
 ## Nobody
-Empty: every row has a lane (lead's answers of 00:45 ET are in the ledger). Open with the owner: A91 the written permission, G141 first or third person.
+Every row has a lane. **One decision for the lead, V06:** "A Merchant's Life" is hidden on next3 while the country is off; PR has given him a shop of his own (`cloud-pr-next`): may he be offered again? Open with the owner: A91 the written permission, G141 first or third person.
 
-**First to bring into `claude/one`:** V190, a second New Journey on one seed writes over the first one's save. Cured on `trial-s4b`.
+**First to bring into `claude/one`:** S09, e0484032a of `cloud-mq-all`: the great lines' fights.
 
 ## Not measured here, for the PC lead
-48 rows are "not measured"; those that need eyes, ears or a graphics card begin with "PC:" in the last column of the ledger (search for `PC:`).
+44 rows are "not measured"; those that need eyes, ears or a graphics card begin with "PC:" in the last column of the ledger (search for `PC:`).
 
 ## Log
+- 2026-12-23 10:22 UTC: new session (the one before stopped at about 07:10). Ledger moved to 022f03905 with QA's `ROWS_1` and `ROWS_2`; 100 rows that waited on part branches now name the lanes' joined ones, and `--arrived` reads branch names. Run here on 022f03905: `test_two_journeys` 9/9, `test_barrow_end` all green, MQ's `test_story_fight` red. Orders: Z S09, V198; CT S12; W V110 (the herb strip); PR V15, V03; MQ S10. Goldens, `chronicle/` and `game/` features untouched. The toolchain builds here in about 11 minutes.
 - 2026-12-23 06:40 UTC: determinism measured on ad69750d3, now with a walking hero. SPEC_REPORT's first page is out (06:11).
 - 2026-12-23 06:20 UTC: the lead's three orders of 00:45 ET. (1) `ledger.py --arrived REF` names the rows whose wait a new `claude/one` ends. (2) Every open row has its one step and a rank; five orders to each lane. (3) Twenty rows handed to QA. Goldens untouched; `tools/ci` got two gates for the ledger and two for the gauges.
 - 2026-12-23 06:05 UTC: ledger moved to ad69750d3, determinism gauge. Answers read: MQ has V88, G047, G025; W the forge game; T P94, G091, G058.
