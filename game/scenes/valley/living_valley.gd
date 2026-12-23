@@ -3231,6 +3231,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	out.append_array(ValleyEarth.of(self).interact_candidates(pos))  # lane DG: out of a pit too deep to climb
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
@@ -3379,6 +3380,8 @@ func pick_words(t: Dictionary) -> String:
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
+		"earth_out":                                # lane DG
+			return ValleyEarth.word("way_out_prompt")
 		"needs":  # lane N needs
 			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
 		"theme_site":
@@ -3467,6 +3470,9 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyLordWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
+		"earth_out":                                # lane DG
+			ValleyEarth.of(self).climb_out(local_slot, t["to"])
+			return true
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).interact(t)
 		"theme_site":
@@ -4034,11 +4040,15 @@ func action_equip_weapon_in_slot(
 func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	if weapon_loadout == null or player_actor == null or not is_instance_valid(player_actor):
 		return
-	var st := weapon_loadout.get_active_loadout()
-	var mv := weapon_loadout.get_active_moveset()
+	var digger := ValleyEarth.of(self).hand(local_slot)      # lane DG: a spade or a pick in hand
+	var tool_load := digger.loadout() if digger != null else null
+	var st := weapon_loadout.get_active_loadout() if tool_load == null else tool_load.get_active_loadout()
+	var mv := weapon_loadout.get_active_moveset() if tool_load == null else tool_load.get_active_moveset()
 	var hands := int(mv.get("hands", 1))
 	var stowed := not hands_stowed_by.is_empty()   # lane N cards (review item 29): aboard a boat, in the lock-up
 	var rig_fam: StringName = &"" if stowed else (&"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &""))
+	if tool_load != null and not stowed:
+		rig_fam = &"heavy"
 
 	player_actor.family = rig_fam
 	if player_actor.fsm != null:
@@ -4049,8 +4059,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 		player_actor.anim.bow_draw_weight = 0.0
 	player_actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 
-	var world_wpn := weapon_loadout.build_active_weapon_node() if not stowed else null
-	var world_sh := weapon_loadout.build_active_shield_node() if not stowed else null
+	var world_wpn := (digger.tool_node() if tool_load != null else weapon_loadout.build_active_weapon_node()) if not stowed else null
+	var world_sh := weapon_loadout.build_active_shield_node() if not stowed and tool_load == null else null
 	if player_actor.rig != null:
 		player_actor.rig.hold(&"weapon_r", world_wpn)
 		player_actor.rig.hold(&"weapon_l", world_sh)
@@ -4068,10 +4078,10 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 			PlayerController._layer_all(world_sh, PlayerController.FP_HIDE_LAYER)
 		player_ctrl._weapon_seen = world_wpn
 		if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
-			vm_wpn = weapon_loadout.build_active_weapon_node() if not stowed else null
+			vm_wpn = (digger.tool_node() if tool_load != null else weapon_loadout.build_active_weapon_node()) if not stowed else null
 			player_ctrl.vm.set_weapon(vm_wpn, rig_fam)
 			# First person carries what the body carries: the shield rides the view model's left forearm.
-			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed else null)
+			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node() if not stowed and tool_load == null else null)
 			_equipped_vm_weapon = vm_wpn
 		else:
 			_equipped_vm_weapon = null

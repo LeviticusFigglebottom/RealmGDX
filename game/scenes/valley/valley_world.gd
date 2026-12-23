@@ -125,6 +125,7 @@ var kill_y := -18.0
 
 var stream_col: RefCounted = null
 var fall_net: _FallNetT
+var earth: ValleyEarth = null          # lane DG: the ground hands have changed (it sets this while it lives)
 var nav: VoxelNav = null
 var water_field: SwimController.WaterField = null
 var dungeon_water_field: RefCounted = null
@@ -642,8 +643,18 @@ func _populate_world_anchors_and_structures() -> void:
 	}
 
 
-## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
+## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!), with
+## what hands have dug away or heaped up there (lane DG).
 func ground_y_at(x: float, z: float) -> float:
+	if earth != null:
+		var ey := earth.changed_y(x, z)
+		if not is_nan(ey):
+			return ey
+	return natural_y_at(x, z)
+
+
+## `ground_y_at` as the world was made, whatever has been dug since.
+func natural_y_at(x: float, z: float) -> float:
 	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return region.ground_y(x, z)
 	if is_instance_valid(landscape):
@@ -665,6 +676,10 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 
 ## Top of the voxel ground (m) at (x, z): VoxelTerrainField.height_at, else the design's height.
 func terrain_y_at(x: float, z: float) -> float:
+	if earth != null:                     # lane DG
+		var ey := earth.changed_y(x, z)
+		if not is_nan(ey):
+			return ey
 	var f := terrain_field_at(x, z)
 	if f != null:
 		return f.height_at(x, z)
@@ -1103,7 +1118,7 @@ func dungeon_entry(slot: int) -> Transform3D:
 func ground_live_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return true
-	return region.collision_live(x, z)
+	return region.collision_live(x, z) and (earth == null or earth.ready_at(Vector3(x, 0.0, z)))   # lane DG: dug ground is open
 
 
 ## True where there is, or can come to be, ground: Belorgard, or an open page inside the playable country (the

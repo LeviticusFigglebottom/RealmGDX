@@ -1,0 +1,271 @@
+class_name EarthLedger
+extends RefCounted
+## Every cell of ground that a hand has changed, and nothing else (lane DG). Main thread only; workers get a copy
+## (`snapshot`). A cell is a 0.25 m cube on the world's own grid (VoxelTerrainField's), so it means the same in
+## Belorgard and on every page of the country, loaded or not.
+##
+## Edits lie by plot (8 m x 8 m, 32 x 32 columns). In a save a plot is a string of runs, about a byte a cell.
+
+const CELL := 0.25
+const PLOT := 32                      # cells a side
+const PLOT_M := 8.0
+const Y0 := 2048
+const Y_MAX := 4095
+const FORMAT := 1
+
+var seed_val := 1
+## (x, z) in metres -> VoxelTerrainField or null. A column with no field answers from `height_fn`.
+var field_fn := Callable()
+var height_fn := Callable()           # (x, z) -> float, the ground's height where no field is built yet
+var plots := {}                       # Vector2i -> {int key: int material}
+var tops := {}                        # Vector2i column -> int: first air cell above the highest ground open to the sky
+var count := 0
+
+
+static func cell_of(p: Vector3) -> Vector3i:
+	return Vector3i(floori(p.x / CELL), floori(p.y / CELL), floori(p.z / CELL))
+
+
+static func centre(c: Vector3i) -> Vector3:
+	return (Vector3(c) + Vector3(0.5, 0.5, 0.5)) * CELL
+
+
+static func plot_of(cx: int, cz: int) -> Vector2i:
+	return Vector2i(cx >> 5, cz >> 5)
+
+
+static func key_of(cx: int, cy: int, cz: int) -> int:
+	return ((cy + Y0) << 10) | ((cz & 31) << 5) | (cx & 31)
+
+
+static func cell_of_key(p: Vector2i, k: int) -> Vector3i:
+	return Vector3i(p.x * PLOT + (k & 31), (k >> 10) - Y0, p.y * PLOT + ((k >> 5) & 31))
+
+
+func _field(cx: int, cz: int) -> VoxelTerrainField:
+	return field_fn.call((float(cx) + 0.5) * CELL, (float(cz) + 0.5) * CELL) as VoxelTerrainField if field_fn.is_valid() else null
+
+
+## The natural ground's height (cells: the first air cell) and material in a column.
+func base_top(cx: int, cz: int) -> int:
+	var f := _field(cx, cz)
+	if f != null:
+		return f.cell_h(cx - roundi(f.x0 / CELL), cz - roundi(f.z0 / CELL))
+	return roundi(float(height_fn.call((float(cx) + 0.5) * CELL, (float(cz) + 0.5) * CELL)) / CELL) if height_fn.is_valid() else 0
+
+
+func base_mat(cx: int, cz: int) -> int:
+	var f := _field(cx, cz)
+	return f.cell_m(cx - roundi(f.x0 / CELL), cz - roundi(f.z0 / CELL)) >> 2 if f != null else 0
+
+
+func natural(c: Vector3i) -> int:
+	return EarthStrata.natural(c.x, c.y, c.z, base_top(c.x, c.z), base_mat(c.x, c.z), seed_val)
+
+
+func material(c: Vector3i) -> int:
+	var pl: Variant = plots.get(plot_of(c.x, c.z))
+	if pl != null:
+		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
+		if m >= 0:
+			return m
+	return natural(c)
+
+
+func solid(c: Vector3i) -> bool:
+	var pl: Variant = plots.get(plot_of(c.x, c.z))
+	if pl != null:
+		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
+		if m >= 0:
+			return m != EarthStrata.AIR
+	return c.y < base_top(c.x, c.z)
+
+
+## Sets a cell. A cell put back as nature had it is forgotten, so filling a hole makes the save small again.
+func set_cell(c: Vector3i, m: int) -> bool:
+	if c.y < -Y0 or c.y > Y_MAX - Y0 or m < 0 or m > EarthStrata.MAX_ID or material(c) == m:
+		return false
+	var p := plot_of(c.x, c.z)
+	var k := key_of(c.x, c.y, c.z)
+	var pl: Dictionary = plots.get(p, {})
+	if natural(c) == m:
+		if pl.erase(k):
+			count -= 1
+		if pl.is_empty():
+			plots.erase(p)
+	else:
+		if not pl.has(k):
+			count += 1
+		pl[k] = m
+		plots[p] = pl
+	_retop(c.x, c.z)
+	return true
+
+
+## First air cell above the highest ground open to the sky.
+func top(cx: int, cz: int) -> int:
+	var t: int = tops.get(Vector2i(cx, cz), -(1 << 30))
+	return t if t > -(1 << 30) else base_top(cx, cz)
+
+
+## True where the ground's surface is no longer nature's (a tunnel under whole turf does not count).
+func altered(cx: int, cz: int) -> bool:
+	return tops.has(Vector2i(cx, cz))
+
+
+func _retop(cx: int, cz: int) -> void:
+	var col := Vector2i(cx, cz)
+	var bt := base_top(cx, cz)
+	var pl: Dictionary = plots.get(plot_of(cx, cz), {})
+	var y := bt - 1
+	var up := 0                           # placed blocks above nature's top: look a little way up, past gaps
+	while up < 48:
+		var m: int = pl.get(key_of(cx, bt + up, cz), 0)
+		if m != 0:
+			y = bt + up
+		up += 1
+	while y > -Y0:
+		var m2: int = pl.get(key_of(cx, y, cz), -1)
+		if m2 > 0 or (m2 < 0 and y < bt):
+			break
+		y -= 1
+	# A block set down in the place of nature's own top cell is an altered surface too.
+	if y + 1 == bt and not pl.has(key_of(cx, bt - 1, cz)):
+		tops.erase(col)
+	else:
+		tops[col] = y + 1
+
+
+func retop_all() -> void:
+	tops.clear()
+	count = 0
+	for p: Vector2i in plots:
+		var cols := {}
+		for k: int in plots[p]:
+			cols[k & 1023] = true
+			count += 1
+		for c: int in cols:
+			_retop(p.x * PLOT + (c & 31), p.y * PLOT + (c >> 5))
+
+
+# ------------------------------------------------------------------ the save
+
+static func _put(out: PackedByteArray, v: int) -> void:
+	while v >= 128:
+		out.push_back((v & 127) | 128)
+		v >>= 7
+	out.push_back(v)
+
+
+## {"format", "plots": [[x, z, runs as base64]]}. Runs go along x, then z, then up: skip, length * 32 + material.
+func to_dict() -> Dictionary:
+	var rows: Array = []
+	var ps := plots.keys()
+	ps.sort()
+	for p: Vector2i in ps:
+		var ks: Array = (plots[p] as Dictionary).keys()
+		ks.sort()
+		var out := PackedByteArray()
+		var at := 0
+		var i := 0
+		while i < ks.size():
+			var k0: int = ks[i]
+			var m: int = plots[p][k0]
+			var n := 1
+			while i + n < ks.size() and int(ks[i + n]) == k0 + n and int(plots[p][ks[i + n]]) == m:
+				n += 1
+			_put(out, k0 - at)
+			_put(out, n * 32 + m)
+			at = k0 + n
+			i += n
+		rows.append([p.x, p.y, Marshalls.raw_to_base64(out)])
+	return {"format": FORMAT, "plots": rows}
+
+
+## Reads what `to_dict` wrote. "" or what is wrong with it; a refused record leaves the ledger as it was.
+func from_dict(d: Dictionary) -> String:
+	if int(d.get("format", 0)) != FORMAT:
+		return "unknown format"
+	if not (d.get("plots") is Array):
+		return "no plots"
+	var got := {}
+	for row: Variant in d["plots"]:
+		if not (row is Array) or (row as Array).size() != 3 or not (row[2] is String):
+			return "a plot is not a row"
+		var p := Vector2i(int(row[0]), int(row[1]))
+		if got.has(p):
+			return "a plot stands twice"
+		var raw := Marshalls.base64_to_raw(row[2])
+		var pl := {}
+		var at := 0
+		var i := 0
+		while i < raw.size():
+			var vals: Array[int] = [0, 0]
+			for q in 2:
+				var sh := 0
+				while true:
+					if i >= raw.size() or sh > 28:
+						return "a run is cut short"
+					var b := raw[i]
+					i += 1
+					vals[q] |= (b & 127) << sh
+					sh += 7
+					if b < 128:
+						break
+			var n := vals[1] >> 5
+			var m := vals[1] & 31
+			at += vals[0]
+			if n < 1 or m > EarthStrata.MAX_ID or at + n > (Y_MAX + 1) << 10:
+				return "a run is out of bounds"
+			for q in n:
+				pl[at + q] = m
+			at += n
+		if pl.is_empty():
+			return "an empty plot"
+		got[p] = pl
+	plots = got
+	retop_all()
+	return ""
+
+
+# ------------------------------------------------------------------ for the workers
+
+## All a worker needs to mesh plot `p`: the natural columns and the edits of the plot and one cell round it, on a
+## 34 x 34 grid. Nothing in it is shared with the ledger.
+func snapshot(p: Vector2i) -> EarthSnap:
+	const W := EarthSnap.W
+	var s := EarthSnap.new()
+	s.plot = p
+	s.seed_val = seed_val
+	s.h.resize(W * W)
+	s.m.resize(W * W)
+	s.t.resize(W * W)
+	var ox := p.x * PLOT - 1
+	var oz := p.y * PLOT - 1
+	var mid := _field(ox + 17, oz + 17)      # a plot lies whole on one field; the ring round it may not
+	for j in W:
+		for i in W:
+			var cx := ox + i
+			var cz := oz + j
+			var f := _field(cx, cz) if i == 0 or j == 0 or i == W - 1 or j == W - 1 else mid
+			var k := j * W + i
+			if f != null:
+				var ci := cx - roundi(f.x0 / CELL)
+				var cj := cz - roundi(f.z0 / CELL)
+				s.h[k] = f.cell_h(ci, cj)
+				s.m[k] = f.cell_m(ci, cj)
+			else:
+				s.h[k] = base_top(cx, cz)
+			s.t[k] = 1 if tops.has(Vector2i(cx, cz)) else 0
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var q := p + Vector2i(dx, dz)
+			if not plots.has(q):
+				continue
+			var pl: Dictionary = plots[q]
+			for k2: int in pl:
+				var i2 := (k2 & 31) + dx * PLOT + 1
+				var j2 := ((k2 >> 5) & 31) + dz * PLOT + 1
+				if i2 >= 0 and j2 >= 0 and i2 < W and j2 < W:
+					s.e[((k2 >> 10) << 12) | (j2 << 6) | i2] = pl[k2]
+	return s

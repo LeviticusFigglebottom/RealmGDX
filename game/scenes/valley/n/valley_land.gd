@@ -1087,6 +1087,14 @@ func _give(slot: int, good: StringName, qty: int) -> void:
 	_reconcile(slot)
 
 
+## lane DG: goods out of the pack (a block set into the ground).
+func _take_good(slot: int, good: StringName, qty: int) -> void:
+	var s := _session()
+	if qty > 0 and s != null and s.surfaces != null:
+		s.surfaces.credit_goods(slot, good, -qty)
+		_reconcile(slot)
+
+
 func _reconcile(slot: int) -> void:
 	var s := _session()
 	if s == null:
