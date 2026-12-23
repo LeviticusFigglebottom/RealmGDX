@@ -3584,6 +3584,11 @@
    "collections": []
   },
   {
+   "id": "ai.night_waking",
+   "match": "ai/night_waking.json",
+   "collections": []
+  },
+  {
    "id": "themes.theme",
    "match": "themes/*/theme.json",
    "collections": []

@@ -253,6 +253,12 @@ func wait(minutes: int) -> Dictionary:
 		_toast(why)
 		return {"ok": false, "error": why}
 	var m := clampi(minutes, 0, MAX_WAIT_MIN)
+	if _mode != "inn":
+		var broken := ValleyWaking.of(host).break_wait(_slot(), m)     # lane N waking: a night waited out in the open
+		if broken.has("ok"):
+			broken["id"] = "wait"
+			return broken
+		m -= int(broken.get("passed", 0))
 	var res := ValleyOrientation.pass_minutes(host, m)
 	var now := ValleyOrientation.visible_minute(host)
 	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))
