@@ -349,6 +349,7 @@
     },
     {
       "key": "world.river_density",
+      "offered_when": {"world.generator": "v2"},
       "type": "float",
       "default": 1.0,
       "tier": "advanced",
@@ -369,6 +370,7 @@
     },
     {
       "key": "world.lake_density",
+      "offered_when": {"world.generator": "v2"},
       "type": "float",
       "default": 1.0,
       "tier": "advanced",

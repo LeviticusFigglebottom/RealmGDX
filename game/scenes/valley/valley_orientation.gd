@@ -349,7 +349,10 @@ func horse_is_theirs() -> bool:
 ## What the player's place lets them do, in their words (orientation.json offer_takeover.skip_hint by group).
 func place_duty(place: Dictionary) -> String:
 	var hints: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary).get("skip_hint", {}) as Dictionary
-	return _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
+	var vl := ValleyLife.of(host) if host != null else null
+	var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}      # a merchant's own (cloud PR)
+	var mine := TownModel.fill(String((LineT.data().get("offer_takeover", {}) as Dictionary).get("shop", "")), {"name": String(shop["name"]), "keeper": String(shop.get("keeper", ""))}) + " " if not shop.is_empty() else ""
+	return mine + _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
 
 
 ## The card a journey opens with when New Journey chose its way to begin (orientation.json `offer_ways`): who you are,

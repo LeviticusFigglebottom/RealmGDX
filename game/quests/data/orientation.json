@@ -41,7 +41,8 @@
       "trade": "Your trade is your own: the market ({open_market}) buys and sells, and its prices move with the whole realm. {horse}",
       "default": "Your household and your standing are your own. {horse}"
     },
-    "toast": "You take up your life as {name}. {duty}"
+    "toast": "You take up your life as {name}. {duty}",
+    "shop": "{name} is yours, and {keeper} minds it for you. Look in there to set your prices, take on hands and empty the till."
   },
   "journal_skip_action": "Set the guided road aside",
   "pass_outcome": "The first evening went another way.",
