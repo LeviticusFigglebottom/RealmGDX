@@ -44,6 +44,8 @@ var boss_id := ""
 var add_ids: Array[String] = []
 var points: Dictionary = {}          # point id -> {kind, cell: Vector3i (absolute voxel) | follow: true, ending?}
 var arena_check: Dictionary = {}
+var seen: Dictionary = {}                   # how far each blow of his body is drawn (MonsterLook.reach): it hurts no farther
+const SEEN_MORE_M := 0.2                    # a hand's breadth beyond what is drawn
 var engaged := false
 var finished := false
 var swing_n := 0
@@ -147,6 +149,9 @@ func _take_body() -> void:
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
 	base_windup = float(rec.windup_s)
+	seen = MonsterLook.reach(DungeonBestiary.creature_of(String(rec.species)))
+	if not seen.is_empty():                                # his own body: he comes as near as his shorter blow needs
+		rec["reach_m"] = _near_reach(rec) + SEEN_MORE_M - maxf(float(rec.radius), float(rec.front_m)) - DungeonBestiary.PLAYER_RADIUS_M - 0.35
 	# the escort waits in the walls until a phase calls it out (at most adds_max of them), or, when none does, until the
 	# boss's first later phase that leaves the room alone: every boss is met alone first, so his tells can be learnt
 	_quiet_escort()
@@ -329,8 +334,13 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 	rec["guard_break_blow"] = bool(w.guard_break)
 	rec["parry_reel_k"] = float(w.parry_reel_k)
 	rec["blow_cone_deg"] = float(w.cone_deg)
-	rec["blow_reach_add_m"] = float(w.reach_add_m)
+	var shape := "heavy" if rec.tell == "heavy" else ("sweep" if rec.tell == "sweep" else "plain")
+	rec["blow_reach_add_m"] = float(w.reach_add_m) if seen.is_empty() else float(seen.get(shape, 0.0)) * float(rec.size_k) - _near_reach(rec)
 	rec["stroke"] = String(w.stroke)
+
+
+func _near_reach(rec: Dictionary) -> float:
+	return minf(float(seen.get("plain", 9.0)), float(seen.get("heavy", 9.0))) * float(rec.size_k)
 
 
 func _gaze_off(rec: Dictionary) -> void:

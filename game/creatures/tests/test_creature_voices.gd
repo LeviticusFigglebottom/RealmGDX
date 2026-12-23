@@ -239,6 +239,22 @@ func _run() -> void:
 		cues.append(String(e["cue"]))
 	_ok("FIGHT", "a barrow spider shrieks once when hurt and as it dies (its hiss at the wind-up is the combat tell's); a kind with no row is silent",
 		v.told.has("giant_spider") and cues == ["spider_shriek_1", "spider_shriek_1"], str(cues))
+	# a great body coming down is heard on its beats, deep; a man's softer; each beat once
+	v.said.clear()
+	var giant := {"id": "giant_t", "kind": "stone_giant", "pos": at, "state": "chase", "hp": 60.0, "fallen": false}
+	var man := {"id": "bandit_t", "kind": "bandit", "pos": at, "state": "chase", "hp": 60.0, "fallen": false}
+	v.fighters = func() -> Array: return [giant, man]
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
+	giant["fallen"] = true
+	man["fallen"] = true
+	for _i in 50:
+		v.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
+	v.fighters = Callable()
+	var low := 0
+	for e in v.said:
+		low += 1 if String(e["cue"]) == "spell_earth_impact" and String(e["species"]) == "stone_giant" else 0
+	_ok("FIGHT", "a giant and a man are heard coming down, on each beat of their falls once",
+		low == MonsterPresence.falls_of("stone_giant").size() and low > 0 and _count(v, "bandit", "fall") == MonsterPresence.falls_of("bandit").size(), str(v.said.size()))
 	# combat-feel's sound tell naming the species' own wind-up cue takes the wind-up over: it is not said twice
 	var cv := CreatureVoices.new(1)
 	var handed := cv.told.has("giant_spider") and cv.told.has("wolf")
