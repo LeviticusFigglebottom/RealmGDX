@@ -25,3 +25,6 @@ Still to come: test_horse_ride, test_out_of_the_water, test_nature, test_settlem
 FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
 FAILED (1)
 ```
+
+## Notes
+- test_settlement_actors: the red row is the test's planted fault, not the game: 0 legs astray as wanted, but with the links taken out seed 4 finds 0 astray too. The same on batch 4 (cef96a0f); green on 6b9b2aab, the fauna branch by itself, so the joined ground or settlements of batch 1 or 2 give a hamlet where the links are not needed. The test needs another seed or settlement for its planted row.
