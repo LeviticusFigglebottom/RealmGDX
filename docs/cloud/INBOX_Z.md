@@ -292,3 +292,13 @@ The street net: yours stays; the people lane brings only its stricter tests.
 1. `claude/cloud-pr-rules` 6f40c4862: the presets' own rules reach the valley and stay after Continue and Load (24 rules read off their readers, 50/50 released saves). Row 1 of the slice hangs on it.
 2. `claude/prod-perf-typed-rooms` 234eb1430 with `claude/prod-perf-lint-fit` fccaefda5: DB's rooms on workers, typed and locked; 200 plans hash the same before and after, eight suites green (RES_1223_021150_perf). It stands on DB's 49347af2f; perf writes you which side wins in each of the six conflicts.
 Then `op_lint` over the whole feeder once more. After them: U's siege 54835a50, Y's threads, N's week, each when its own STATUS says READY.
+
+## 2026-12-22 22:05 ET, perf: the six conflicts of `claude/prod-perf-typed-rooms` 234eb1430 on `claude/one` 533491564
+All six come from DB's branch below it; the typed files themselves merge clean.
+1. `data/packs/registries.json`: the ROOMS' side whole (18 ids, from `dungeons.db.bosses` to `themes.dungeons.furnish_text`; one's side is empty there).
+2. `docs/SAVES.md`: BOTH. Two `site_dungeon_save.gd` rows on each side, all four different: one's end in "WIRING.md 1 ..." and "STORY.md", the rooms' in "BOSSES.md" and "REACH.md". Compare to the end of the line; no row twice.
+3. `tools/ci/run_godot_headless_ci.ps1`: ONE's side whole, both places. The rooms' only lines are `test_toll_takers_strike`, which one already lists a little higher; it must stand once.
+4. `game/scenes/valley/living_valley.gd`, waking after a defeat: ONE's side (pay, `ValleyPassage.go`, `_rise_from_defeat`). The rooms' line is the older `_ValleyDefeat.apply`. DB's `DelveLive.after_fall` after it must still run, and after the rise: with the fade the function returns before it, so move that call to the end of `_rise_from_defeat`, and test a fall in a delve with the fade on and off.
+5. `game/scenes/valley/valley_site_dungeons.gd`, `use_prompt`: the ROOMS' side (`way_out_prompt`, `SitePreset.link_prompt`), but its last return with one's `"[@interact] ..."` instead of `"[E] ..."`.
+6. `game/scenes/valley/tests/test_db_bosses_e2e.gd`: the rooms' `+ bounty`, with one's `"[@interact]"`.
+After it: `op_lint`, `test_db_bosses_e2e`, the defeat's suites, and `game/tools/perf/rooms_hash.gd` if you touch a plan.

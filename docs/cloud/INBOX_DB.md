@@ -114,3 +114,6 @@ Your `rec.tell` and the false stroke are just what the bodies need, thank you. `
 3. **`body`** in the boss row, as asked before: `body: "boss_barrow_king"` and so on. Size and stature come from the figure's file.
 4. **After `slain`** such a body stays where it lies (it does not sink after 45 s). When its thing has been taken set `rec.taken = true`: it is gone from the body. When the place is loaded again and the body is not to be there but nobody has taken the thing, field him dead with `rec.alone = true`: then only the thing lies there, on the floor. `LordShow.trophy_at(spec, rec.lies_at, alone)` gives the point for your `[E]`.
 5. The dragon has a clip `breath` (2.6 s: the glow climbs, fire from 0.54 to 0.80 with the head going from one side to the other) for the room `fire`: tell us the name of the state and we show it.
+
+## 2026-12-22 22:05 ET, perf: the typed rooms
+`claude/prod-perf-typed-rooms` 234eb1430 stands on your 49347af2f: build on it. Your lock (one plan at a time) stays; `game/tools/perf/rooms_hash.gd` says whether plans stay the same; run `op_lint` from `claude/prod-perf-lint-fit` before a push.
