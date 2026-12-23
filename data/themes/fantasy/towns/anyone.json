@@ -4,7 +4,7 @@
  "doc": "New Journey's \"live as someone who is already here\" (game/scenes/menu/town_folk.gd, TownFolk): the whole town, page by page. The people with a name in the Chronicle come first by standing, then the grown members of its households. The Chronicle keeps households by trade and has none for the poor or for those in service, so TownFolk says who they are, the same for the same town and day: `beggars` (who has the fewest at home, eldest first) and `servants` (hands of the town, `per_house` to each of the `houses`). Whoever is chosen is raised in the Chronicle with that role when the journey begins. `first_page` are the lives the first page always ends with. `groups` are the ways to look at the list. `names` says which given names are a woman's or a man's; any other name goes by the household's own record.",
  "page": 12,
  "first_page": ["servant", "beggar"],
- "beggars": {"per_hundred": 1, "least": 1, "age": [18, 62]},
+ "beggars": {"per_hundred": 1, "least": 1, "age": [18, 48]},
  "servants": {"per_house": 2, "age": [16, 50], "role": "laborer", "houses": ["ruler", "noble", "heir", "official", "merchant"]},
  "styles": {"f": "my lady", "m": "my lord"},
  "role_words": {"laborer": "labourer"},

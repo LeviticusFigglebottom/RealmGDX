@@ -677,11 +677,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif current_screen != SCREEN_TITLE:
 			show_screen(SCREEN_TITLE)
 			get_viewport().set_input_as_handled()
-	elif current_screen == SCREEN_NEW_GAME and current_wizard_step == STEP_ORIGIN and not advanced_world_rules_open:
-		for turn: Array in [[&"ui_page_down", 1], [&"ui_page_up", -1]]:      # the town's folk, a page at a time
-			if event.is_action_pressed(turn[0]) and _wizard_body.find_child("TakeoverPager", true, false) != null:
-				turn_folk_page(turn[1])
-				get_viewport().set_input_as_handled()
 
 
 # ------------------------------------------------------------------------------
@@ -2724,6 +2719,8 @@ func _build_origin_page() -> void:
 		detail.add_child(split)
 		place_col = VBoxContainer.new()
 		who_col = VBoxContainer.new()
+		place_col.name = "PlaceColumn"          # named, so the focus finds its way back when the page is built anew
+		who_col.name = "WhoColumn"
 		for col: VBoxContainer in [place_col, who_col]:
 			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			col.add_theme_constant_override(&"separation", 8)

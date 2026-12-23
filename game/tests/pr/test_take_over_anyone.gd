@@ -3,14 +3,14 @@ extends SceneTree
 ## knows him. The Old Empire, seed 11, by keys, pad and mouse from "Where you begin" to the evening.
 ##   TA01 the pages hold every grown person of the town once (the Chronicle's notables and its households), and go round
 ##   TA02 the first page has a servant and a beggar; the kinds of folk narrow the list (the poor: one press)
-##   TA03 the pages turn by Page Down, by the pad on the button, and by the mouse; focus stays under the thumb
+##   TA03 the pages turn by Enter, by the pad and by the mouse on their buttons; focus stays under the thumb
 ##   TA04 the list lies inside the window at 16:9 and 21:9
 ##   TA05 a beggar chosen by keys is that very person in the Chronicle: id, name, age, house, and a beggar by role
 ##   TA06 he starts with a beggar's purse, clothes and standing, and his card and journal never call him a stranger
 ##   TA07 three townsfolk met by E call him by name, and nobody speaks as to a stranger; F5 and F9 change nothing
 ##   TA08 he comes to the evening; the Flagon's people know him too
-##   TA09 a lord is known the same way to the evening, by name and as a lord
-##   TA10 a servant has the house he serves and his own people at home, and gets his day's work in that house's name
+##   TA09 (test_take_over_lord) a lord is known the same way to the evening, by name and as a lord
+##   TA10 (test_take_over_servant) a servant has the house he serves and his own people at home, and gets his day's work in that house's name
 ##   TA11 planted faults: without the mark he is a stranger again; the same town gives the same list; a Chronicle that
 ##        cannot name its common people offers its notables
 ##
@@ -24,6 +24,7 @@ const STRANGER := "(?i)stranger|new face|traveller|wanderer|outlander|don't know
 var u: Object
 var la: RealmLauncher
 var menu: MainMenu
+var view: Viewport                 # where the menu is: a window of a known size for the list, the game itself for a journey
 var v: LivingValley
 var strange := RegEx.create_from_string(STRANGER)
 
@@ -44,7 +45,7 @@ func _key(code: Key) -> void:
 		e.keycode = code
 		e.physical_keycode = code
 		e.pressed = down
-		root.push_input(e)
+		view.push_input(e)
 	await _frames(3)
 
 
@@ -54,7 +55,7 @@ func _pad(btn: JoyButton) -> void:
 		e.button_index = btn
 		e.pressed = down
 		e.pressure = 1.0 if down else 0.0
-		root.push_input(e)
+		view.push_input(e)
 	await _frames(3)
 
 
@@ -68,7 +69,7 @@ func _click(c: Control) -> void:
 		e.pressed = down
 		e.position = at
 		e.global_position = at
-		root.push_input(e, true)
+		view.push_input(e, true)
 	await _frames(3)
 
 
@@ -87,6 +88,25 @@ func _menu(tag: String) -> void:
 	la = FD.make_launcher(self, tmp, tag)
 	await _frames(3)
 	menu = la.menu_node
+	view = root
+	await _origin()
+
+
+## The menu alone in a window of 16:9 (a headless root window has no real size: test_ui_safe_zone).
+func _menu_in_window(tag: String) -> void:
+	view = SubViewport.new()
+	(view as SubViewport).size = Vector2i(1600, 900)
+	root.add_child(view)
+	menu = (load("res://scenes/menu/main_menu.tscn") as PackedScene).instantiate()
+	menu.saves_root = OS.get_user_data_dir().path_join("pr_anyone_%s/saves" % tag)
+	menu.prefs_dir = OS.get_user_data_dir().path_join("pr_anyone_%s/prefs" % tag)
+	menu.auto_quit_on_exit = false
+	view.add_child(menu)
+	menu.ensure_initialized()
+	await _origin()
+
+
+func _origin() -> void:
 	menu.start_new_game_flow(1)
 	menu.select_preset("old_empire")
 	menu.set_world_seed(11)
@@ -108,7 +128,7 @@ func _first(station: String) -> Dictionary:
 ## Moves the focus with the arrow keys to `c`: down the page, across a row. False when they cannot reach it.
 func _arrow_to(c: Control) -> bool:
 	for _i in 90:
-		var f := root.gui_get_focus_owner()
+		var f := view.gui_get_focus_owner()
 		if f == c:
 			return true
 		if f == null:
@@ -120,7 +140,7 @@ func _arrow_to(c: Control) -> bool:
 			await _key(KEY_DOWN if b.y > a.y else KEY_UP)
 		else:
 			await _key(KEY_RIGHT if b.x > a.x else KEY_LEFT)
-		if root.gui_get_focus_owner() == f:           # the way is shut here: step sideways and go on
+		if view.gui_get_focus_owner() == f:           # the way is shut here: step sideways and go on
 			await _key(KEY_RIGHT if b.x > a.x else KEY_LEFT)
 	return false
 
@@ -129,14 +149,14 @@ func _arrow_to(c: Control) -> bool:
 func _begin_as(who: Dictionary) -> bool:
 	var card := _find("Takeover_%d" % int(who["id"]))
 	if card == null or not await _arrow_to(card.get_node("Choose") as Control):
-		print("  the arrows did not reach ", who["name"], "; focus on ", root.gui_get_focus_owner())
+		print("  the arrows did not reach ", who["name"], "; focus on ", view.gui_get_focus_owner())
 		return false
 	await _key(KEY_ENTER)
 	if int(menu.spawn_picker.get_selected_background(0).get("adopt_person", 0)) != int(who["id"]):
 		return false
 	print("card: ", (menu.spawn_picker.get_selected_background(0)["summary"]))
 	if not await _arrow_to(menu._wizard_next_btn):
-		print("  the arrows did not reach Begin Journey; focus on ", root.gui_get_focus_owner())
+		print("  the arrows did not reach Begin Journey; focus on ", view.gui_get_focus_owner())
 		return false
 	await _key(KEY_ENTER)
 	for _i in 600:
@@ -208,9 +228,14 @@ func _leave() -> void:
 func _go() -> void:
 	await process_frame
 	u = U.new("take_over_anyone")
-	root.size = Vector2i(1600, 900)
+	await _part()
+	quit(u.finish())
+
+
+## One journey a process (a walked valley takes 2 to 3 GB): the lord's and the servant's are suites of their own.
+func _part() -> void:
 	(InputBinder.new(true) as InputBinder).apply_slot_to_input_map(0)
-	await _menu("list")
+	await _menu_in_window("list")
 	var ch: Object = menu.watch_mode.ch
 	var sid := int(menu.spawn_picker.get_slot_state(0)["settlement_id"])
 
@@ -226,11 +251,12 @@ func _go() -> void:
 	var seen := {}
 	var twice := 0
 	var first := _shown()
+	(_find("TakeoverPager").get_node("Next") as Button).grab_focus()
 	for _p in pages:
 		for id: int in _shown():
 			twice += 1 if seen.has(id) else 0
 			seen[id] = true
-		await _key(KEY_PAGEDOWN)
+		await _key(KEY_ENTER)
 	print("%d people of %d named and %d common, %d pages; %s" % [town.size(), named, common.size(), pages, (_find("TakeoverCount") as Label).text])
 	u.check(common.size() > 40 and town.size() == named + common.size() and seen.size() == town.size() and twice == 0 and _shown() == first and String(ch.call(&"state_hash")) == before,
 		"TA01 the pages hold the whole town once and go round; looking changes nothing", [town.size(), named, common.size(), seen.size(), twice])
@@ -247,38 +273,44 @@ func _go() -> void:
 	(_find("TakeoverPager").get_node("Next") as Button).grab_focus()
 	await _pad(JOY_BUTTON_A)
 	var by_pad := _shown()
-	var held := root.gui_get_focus_owner()
+	var held := view.gui_get_focus_owner() != null and view.gui_get_focus_owner().name == &"Next"
 	await _click(_find("TakeoverPager").get_node("Next") as Control)
 	var by_mouse := _shown()
-	await _key(KEY_PAGEUP)
-	await _key(KEY_PAGEUP)
-	u.check(by_pad != first and by_mouse != by_pad and by_mouse != first and _shown() == first and held != null and held.name == &"Next" and held.is_inside_tree(),
+	await _arrow_to(_find("TakeoverPager").get_node("Previous") as Control)
+	await _key(KEY_ENTER)
+	await _key(KEY_ENTER)
+	u.check(by_pad != first and by_mouse != by_pad and by_mouse != first and _shown() == first and held,
 		"TA03 pad, mouse and keys turn the page", [first.slice(0, 2), by_pad.slice(0, 2), by_mouse.slice(0, 2), held])
 
 	var out: Array = []
-	for sz: Vector2i in [Vector2i(1600, 900), Vector2i(2100, 900)]:
-		root.size = sz
+	for sz: Vector2i in [Vector2i(1600, 900), Vector2i(2133, 900)]:
+		(view as SubViewport).size = sz
 		await _frames(4)
 		var room := (menu._wizard_scroll as ScrollContainer).get_global_rect()
 		for nm: String in ["TakeoverList", "TakeoverGroups", "TakeoverPager"]:
 			var r := _find(nm).get_global_rect()
 			if r.size.x < 200.0 or r.position.x < room.position.x - 1.0 or r.end.x > room.end.x + 1.0:
 				out.append([sz, nm, r, room])
-	root.size = Vector2i(1600, 900)
-	await _frames(4)
 	u.check(out.is_empty(), "TA04 inside the window at 16:9 and 21:9", out)
 	var again := menu.spawn_picker
 	again._folk = {}
 	var same := str(_everyone()) == str(town)
+	u.check(KnownHere.station_of({"title": "Noble of Elmere"}) == "rule" and KnownHere.station_of({"title": "Priest of Elmere"}) == KnownHere.HOME
+		and not KnownHere.taken_over({"background": {"archetype": "market_craft"}}), "TA06b a journey saved before stations were kept is known by its title")
 	u.check(same and TownFolk.commoners(RefCounted.new(), sid, []).is_empty(), "TA11a the same town, the same list; an older Chronicle offers its notables", same)
 
+	view.queue_free()
+	await _frames(3)
+
 	# TA05 to TA08: the beggar
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	await _menu("beggar")
+	ch = menu.watch_mode.ch
 	var who := _first("beggar")
 	var house: Array = ch.call(&"household_people", int(who["common"]["household"]))
 	var ok := await _begin_as(who)
 	u.check(ok, "TA05a a beggar is chosen and begun by keys", who)
 	if not ok:
-		quit(u.finish())
 		return
 	var me := _person(int(who["id"]))
 	var row: Dictionary = (v.session.chronicle.call(&"players") as Array)[0]
@@ -327,37 +359,3 @@ func _go() -> void:
 	print("planted: ", plain)
 	u.check(plain.values().any(func(t: String) -> bool: return not t.contains(given)), "TA11 planted: without the mark nobody knows his name", plain)
 	await _leave()
-
-	# TA09: a lord
-	await _menu("lord")
-	who = _everyone()[0]
-	ok = await _begin_as(who)
-	words = _card_words() if ok else ""
-	given = String(who["name"]).get_slice(" ", 0)
-	ValleyOrientation.of(v).choose("skip")
-	ValleyOrientation.of(v).set_process(false)
-	met = await _meet(3)
-	await _to_hour(20.0)
-	eve = await _meet(1, met.keys())
-	print("lord %s: %s\n%s\n%s" % [who, words, met, eve])
-	var style := String(KnownHere.of(v.session.deeds.ensure(), v.session.deeds.person_of(0)).get("style", ""))
-	met.merge(eve)
-	u.check(ok and String(who["station"]) == "rule" and words.contains(String(who["name"])) and strange.search(words) == null and met.size() == 4 and style in ["my lady", "my lord"]
-		and met.values().all(func(s: Array) -> bool: return String(s[0]).contains(given) and strange.search(String(s[1])) == null), "TA09 a lord to the evening", [who["name"], style, met.size()])
-	await _leave()
-
-	# TA10: a servant
-	await _menu("servant")
-	who = _first("servant")
-	ok = await _begin_as(who)
-	words = _card_words() if ok else ""
-	await _frames(40)
-	var rec := TownDuty.record(v)
-	ValleyOrientation.of(v).set_process(false)
-	met = await _meet(2)
-	print("servant %s: %s\n%s" % [who, words, met])
-	given = String(who["name"]).get_slice(" ", 0)
-	u.check(ok and words.contains("servant in the house of " + String(who["master"])) and not rec.is_empty() and TownDuty.lord_of(v) == String(who["master"]) and (words.contains("share a roof") or words.contains("nobody at home"))
-		and met.size() == 2 and met.values().all(func(s: Array) -> bool: return String(s[0]).contains(given) and strange.search(String(s[1])) == null), "TA10 a servant, his house and his own people", [who, rec, TownDuty.lord_of(v)])
-	await _leave()
-	quit(u.finish())

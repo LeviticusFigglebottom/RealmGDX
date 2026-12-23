@@ -27,7 +27,7 @@
     "address.stranger": ["stranger", "traveller", "friend", "outlander", "wanderer"],
     "address.known": ["{listener.first}", "neighbour", "{listener.first}"],
     "address.known.rule": ["{listener.style}", "{listener.style}", "{listener.first}"],
-    "address.known.beggar": ["{listener.first}", "poor {listener.first}", {"t": "you", "tags": ["cold", "curt"]}, {"t": "love", "tags": ["warm"]}],
+    "address.known.beggar": ["{listener.first}", "{listener.first}", {"t": "you", "tags": ["cold", "curt"]}, {"t": "love", "tags": ["warm"]}],
     "address.cold": ["you", "traveller", "stranger"],
     "address.neutral": ["friend", "traveller", "neighbour", "{listener.name}"],
 
