@@ -95,6 +95,11 @@ func _planted(d: RegionDesign) -> void:
 	part["of"] = ""
 	_ok(_has(d, rec, "prop"), "a thing of nobody's is caught")
 	part["of"] = of
+	var mid: Dictionary = rec["centre_pieces"][0]
+	var stood: Vector2 = mid["pos"]
+	mid["pos"] = rec["pos"]                                 # where every well stood until 2026-12-22: where the ways meet
+	_ok(_has(d, rec, "square"), "a well in the middle of the way is caught")
+	mid["pos"] = stood
 	var walls: Array = rec["walls"]
 	for w: Dictionary in walls:
 		if String(w["side"]) == "gate":
@@ -108,6 +113,33 @@ func _planted(d: RegionDesign) -> void:
 			w["gate"] = true
 			w["side"] = "gate"
 			break
+	for wq: Dictionary in walls:
+		if bool(wq["gate"]) and String(wq["side"]) == "gate" and is_finite(d.graded_way(wq["pos"])):
+			wq["y"] = float(wq["y"]) + 0.35
+			_ok(_has(d, rec, "way"), "a gate with its sill a foot above the road is caught")
+			wq["y"] = float(wq["y"]) - 0.35
+			break
+	# the way in: a street torn up, and one raised a metre and a half across
+	var keep_pads := d.site_pads.duplicate()
+	var bare := PackedFloat64Array()
+	for p0 in range(0, keep_pads.size(), 8):
+		if not RegionPageField.is_way(keep_pads, p0):
+			bare.append_array(keep_pads.slice(p0, p0 + 8))
+	d.site_pads = bare
+	d.index_site_pads()
+	_ok(_has(d, rec, "way"), "a gate with turf behind it is caught")
+	d.site_pads = keep_pads.duplicate()
+	for wg: Dictionary in walls:
+		if not bool(wg["gate"]) or String(wg["side"]) != "gate":
+			continue
+		for p1 in range(0, d.site_pads.size(), 8):
+			var off := Vector2(d.site_pads[p1], d.site_pads[p1 + 1]).distance_to(wg["pos"])
+			if RegionPageField.is_way(d.site_pads, p1) and off > 14.0 and off < 22.0:
+				d.site_pads[p1 + 3] += 2.5
+	d.index_site_pads()
+	_ok(_has(d, rec, "way"), "a stair across the way in is caught")
+	d.site_pads = keep_pads
+	d.index_site_pads()
 	for i in walls.size():
 		if String(walls[i]["side"]) == "run":
 			var w2: Dictionary = walls[i]

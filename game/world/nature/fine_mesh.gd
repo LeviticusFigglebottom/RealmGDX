@@ -16,6 +16,7 @@ const WOOD := 3.0
 const NEAR := 0
 const MID := 1
 const FAR := 2
+const STOUT_M := 0.08                 # half the thickness of the thinnest bough that stops a shot
 const ICO := [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1]
 
 var v := PackedVector3Array()
@@ -34,6 +35,7 @@ var bark_gain := 1.35                 # bark is lifted this much over its data s
 var glow := {}                        # role -> true
 var org := Vector3.ZERO               # added to every vertex: where the piece being built stands (NaturePieces)
 var turn_y := 0.0                     # ... and how it is turned
+var stout: Array = []                 # the wood thick enough to stop a shot: [from, to, half its thickness], for the collision boxes
 var _k := 0
 var _stream := 0
 
@@ -55,7 +57,7 @@ func result() -> Dictionary:
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_TEX_UV2] = uv2
 	a[Mesh.ARRAY_INDEX] = ix
-	var out := {"arrays": a}
+	var out := {"arrays": a, "stout": stout}
 	if gx.is_empty():
 		return out
 	var remap := {}
@@ -162,6 +164,8 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 		sides = maxi(3, sides - 2)
 	elif lod == FAR:
 		sides = 3
+	if lod == MID and pts[pts.size() - 1].y > pts[0].y - 0.5:
+		_note_stout(pts, rad)
 	var rings: Array = []
 	var side := Vector3.RIGHT
 	for i in pts.size():
@@ -206,6 +210,20 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 			var m2 := Vector2(mid.x, mid.z)
 			tri(a, e, b, nm, foot, top, foot, Vector3.ZERO, WOOD, m2)
 			tri(b, e, f, nm, foot, top, top, Vector3.ZERO, WOOD, m2)
+
+
+## Notes the thick part of a limb, two of its segments to a box where it runs straight. A bole counts though it is slim.
+func _note_stout(pts: PackedVector3Array, rad: PackedFloat32Array) -> void:
+	var least := STOUT_M * 0.5 if pts[0].y < 0.1 else STOUT_M
+	var i := 0
+	while i < pts.size() - 1:
+		var j := mini(i + 2, pts.size() - 1)
+		if j == i + 2 and Geometry3D.get_closest_point_to_segment(pts[i + 1], pts[i], pts[j]).distance_to(pts[i + 1]) > rad[i + 1] * 0.5:
+			j = i + 1
+		var r := (rad[i] + rad[j]) * 0.5
+		if r >= least:
+			stout.append([pts[i], pts[j], r * 0.9])
+		i = j
 
 
 ## A straight or bowed limb from a to b.
