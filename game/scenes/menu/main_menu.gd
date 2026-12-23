@@ -3011,6 +3011,10 @@ func _folk_group_row(town: Array) -> Control:
 			_folk_page = 0
 			_rebuild_wizard_step_body())
 		row.add_child(b)
+	var n := row.get_child_count()             # left and right walk the kinds in order, over the end of a line too
+	for i in n:
+		(row.get_child(i) as Control).focus_neighbor_left = NodePath("../%s" % row.get_child(posmod(i - 1, n)).name)
+		(row.get_child(i) as Control).focus_neighbor_right = NodePath("../%s" % row.get_child((i + 1) % n).name)
 	return row
 
 
