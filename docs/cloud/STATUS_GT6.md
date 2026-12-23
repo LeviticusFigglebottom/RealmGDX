@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 15:26 UTC (running: 1223_144846_people-batch5b data_tools, 1223_150447_people test_w_lord_live, 1223_150447_people test_fix_companions; 53 suites waiting)
+Heartbeat: 2026-12-23 15:32 UTC (running: 1223_144846_people-batch5b data_tools; 59 suites waiting)
 
 ## Now
 | request | branch | commit | state |
