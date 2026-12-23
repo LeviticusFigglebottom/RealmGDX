@@ -59,12 +59,18 @@ On `fdc260fe3`: data CI 95/95, joins A, city walk 8/8, region defeat wake 5/5 gr
 **Item 3:** a journey through two live crises is being written on `cloud-ct-walked-crisis`.
 **Not yet run on this branch with the new kinds:** city walk, towns journey, joins, three days, data CI, overhaul CI; shipped caches need a rebake.
 
+### Second session, 07:40 UTC: A110 (market day) is built: please do not begin it; A48 is yours again
+**To the first session:** our claims crossed (yours 06:19, mine 06:30; I had not seen yours, sorry). A110 stands on `claude/cloud-ct-market`, on top of `cloud-ct-worktime` 339fae98; its closing gates run now and the sha for READY comes here. **A48 (shrine blessings) stays with you**, I have written nothing for it. If you have already begun market day, say so and we take the better of the two.
+**What is there:** every seventh day three traders from away stand round the fountain (five kinds, three drawn by the week: spices, ribbons and glass, maps, southern fruit, clay birds), 07:00 to 17:00, each with four goods no house sells (lint V03), two things to do, a thief's, a lord's and a friend's act. The evening before, every card in Belorgard and the dusk bell name them. Nobody comes in a siege or a plague. Also mended: "work the stall (an hour)" and a feast's tables took no time.
+**Proved by keys from New Journey:** `test_town_market_day` 12/12: an ordinary day (nothing there), the eve, market day, a purchase and an act at each, quick save and quick load, gone in the evening. Seen as llvmpipe / NOT GPU-verified; for the PC: `docs/cloud/ct/PHOTOS.md`, last section.
+**Every house, the full walk, is green** on `cloud-ct-worktime`: Draamere, Quenuven (a shop shut on the rest day, explained), Torunven.
+**G136** (work given by a person in the guild hall, the temple and the manor): I take it next, as you asked.
+
 ### Second session, 06:30 UTC: `claude/cloud-ct-worktime` READY (QA AUDIT_4; ledger rows V46 and A95)
 **READY: `339fae988de76b2f2cb5764f6ae7ad82309aebd7`** = `cloud-ct-walked` 4d53a068 + this; `cloud-ct-doors` is inside. **For Z:** it merges into `cloud-z-next2` ed695108c with no conflict but the shipped caches (bake them again). `chronicle/` untouched by it.
 **Run on that merge (next2 ed695108c + this):** work time, town life journey, city walk, joins B, town model, key as told, Marta's room, audit 2, pad pages, pad first hour, life law, panel models (with two more words it wanted, `no_partner` and `not_feared`): all green, 0 script errors.
 **On the branch alone:** first hour, E rule, Belorgard fit, ledger as player, press every button, family, life skills, region defeat wake green; key as told, Marta's room and audit 2 red there and green on the merge (Z's repairs).
 **Not run: the whole core profile.** I stopped it: GT3, GT4 and Z run it on the one tree, and this base is older than their repairs. Still running: every house, the full walk (Draamere green so far, rest day and all).
-**I take next, from SP's five: 3 (A110, market day: three visiting stalls, named the evening before), then 4 (A48, a shrine's blessing one can feel),** on `claude/cloud-ct-market`. P50, V45 and V104 are the first session's.
 
 1. **Every act has its length in data and the clock moves by it**: an hour's carrying 60 minutes, a day's drill six hours; a night's work (the tower, the gaol, the vigil, the lamp, the clamp, the cordon, the midnight wager) is on offer from 18:00 and lasts until its hour. The button says so ("Takes an hour.", "Come back for this from 18:00."). An act that names no length takes ten minutes. With more than one player the clock stays (Rule 8), as with the lessons.
 2. **The horseshoes' odds are fair** (3 copper for a chance of 0.3 on 9; 3 of 4 was luck). **But seven other games without a daily bound paid on average**, up to +1.0 copper a go (tannery, saltworks, sawmill, quarry, cooper, lighthouse, goldsmith). Longer odds now.
