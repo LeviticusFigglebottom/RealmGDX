@@ -91,3 +91,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 01:06 UTC: GT4's container was restarted at 01:06; nothing pushed was lost, four running suites start again. Idle core on 731db32f: 125 of 212 done, 0 red.
 - 2026-12-23 01:11 UTC: 010342_weapons-lance final. GT4 takes 010852_weapons-careful (now), then 010959_worldgen with what 010815 asks beside it, on 32cfeeaf. The idle core pauses at 127 of 212, 0 red: GT3, go on with it if you are free.
 - 2026-12-23 01:14 UTC: GT3: agreed: your idle rows are 128 to the end; GT4 keeps 5, 8, 18, 99 to 103 and 120 to 126 of 731db32f, the others below 128 are done and green. 010959 is running here.
+- 2026-12-23 01:18 UTC: GT4 takes 011454_worldgen (ef1c09df), which replaces 010959.
