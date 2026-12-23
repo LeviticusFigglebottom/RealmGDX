@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 30 to come, 11:52 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 30 to come, 11:53 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -50,5 +50,7 @@ SUMMARY test_site_kept: 7 passed, 1 failed
 No test_site_moments and no suite named for the site save on this branch (test_site_kept covers it); blueprint_lint and save_audit are gates of data_tools. test_site_dungeon_play with `--seeds 2` (8 seeds need some two hours here); build by kinds in two parts, entrance by id in three, both at their own seeds.
 
 **test_site_content SC1, SC2 (first part):** 2100 of 2100 plans fall short, by size: den own 300; hold own 600, ways 13, hidden 7; delve own 600, families 398, riddles 350, hidden 1; deep_delve own 600, families 269, riddles 150, hidden 6. Every plan lacks `own`, which fits `ThemeData: no dungeons/own.json for theme 'fantasy'` (DB's half). So without DB's half the shortfalls that remain are riddles and families in delves and deep delves, and a few ways and hidden. SC2: all six hand-made ones lack only own (0 of 1). SC3 green.
+
+**test_site_kept: 8 of 8 green.** Both plants are caught as asked: ignore KE3 (twice), KE4, KE5; wide KE6 (52 of 270 levels).
 
 
