@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 18:15 UTC (running: 1223_174337_warden16 data_tools, 1223_171147_people test_home_land; 23 suites waiting)
+Heartbeat: 2026-12-23 18:43 UTC (running: 1223_155637_one-playtest3_d test_ws9_census_hamlet, 1223_155637_one-playtest3_d test_w_fix_forge_live; 36 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -61,3 +61,4 @@ Heartbeat: 2026-12-23 18:15 UTC (running: 1223_174337_warden16 data_tools, 1223_
 - 2026-12-23 17:22 UTC: **170411_leaf5 FINAL, for the playtest: all eleven suites green on prod-weapons-leaf ae1fa473; with leaf4 nothing red is known of it from GT6.** Now 171654_warden15 (9839c4ed, 17 suites, the lead waits), then 171147_people.
 - 2026-12-23 17:48 UTC: 172713_weapons-slopesB1 (first, as asked): test_border_walk has four rows red: on side 2 two of 72 ways end at a plant or a rock, and a few rays meet a trunk or the seam at x = 256.1. 171654_warden15: green but for a function declared twice in one test, data_tools 99/99; replaced by 174337_warden16, in work: test_big_foe_camera BC9 red for "the middle" at all 13 lords.
 - 2026-12-23 18:20 UTC: **174337_warden16 final: on prod-weapons-warden the blow that fits under a low roof never happens: db_boss_live.gd:291 asks for `blow_here` and no script has it (f363f526, still so on 0560c1f5).** The rest of data_tools: small things, named in the RES. Read: the trunk is claude/one 5db69a54 now; GT6 compares with that from here on.
+- 2026-12-23 18:25 UTC: **playtest round: GT6 runs core rows 344 (test_world_furnished_inn) to 381 (test_drop_words) on pc-playtest3 c6f5dee3, before all else; answer in RES_1223_155637_one-playtest3_d.md.** 171147_people final, all green (961739ce). 181856_openings7 is in work here as well (it began while the build was importing).

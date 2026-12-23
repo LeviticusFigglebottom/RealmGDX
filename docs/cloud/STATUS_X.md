@@ -33,6 +33,20 @@ All six parts below push WIP to their branches (`-stealth`, `-house`, `-defeat`,
 
 **18:25 UTC, the trunk:** `claude/cloud-x-join` now holds `claude/one` 5db69a54 and every part finished so far (rank, silence, lives, stealth, lines, night, falls, wanted). 26 suites and data_tools are queued on it. No bake from X. Still in work: `-house`, `-defeat`, `-roles`, `-friends` (any resident may come along, companions object, one earned betrayal).
 
+**Services by role, worldgen's gate, first ten of forty: done on `claude/cloud-x-roles` `6b2c1a0cd`** (contains W's `cloud-w-duties` and worldgen's `prod-worldgen-duty` 3a37f1082; page `docs/cloud/x/roles.md`). In a village or town of the country he can steal, be seen, be charged by that town, pay, sit in its lock-up or plead at its court; buy an empty house and sleep in it; put his horse in the stable.
+
+| Seed | Place | People | Tier | Healer, watch, lock-up, plea, stable, house, two witnesses |
+| --- | --- | --- | --- | --- |
+| 5 | Fenarbrook, Evorias | hearthfolk, imperial | village | all used |
+| 5 | Uliamund | fjordfolk | town | all used |
+| 6 | Osarwyn, Alargard | clanfolk, wellfolk | town | all used |
+| 6 | Ulilmund | fenfolk | village | all used |
+| 7 | Keliawyn, Haliathas | steppe riders, hedgefolk | village | all used |
+| 7 | Dunewick | canopy kin | town | all used |
+| 8 | Rosarthas | forgefolk | town | all used |
+
+The planted fault (a town without its healer's house) fails by name. **The ferry is not tested:** no road at these ten needs one, the planner builds bridges, and Belorgard's is still the only ferry. Five of the ten rows come from runs that were killed for memory after those places had finished; a run grows to 4.8 GB. The hour, the purse, the wound, the horse, and the charges between services are set by code. Green: life_law_country 13/13, life_home_country 11/11, town_duties, settlement_doors, settlement_people, crime_seen. **Red:** `test_valley_mounts` 106/112 (Belorgard's stable, riding, camera; suspected from the worldgen merge, not proved), `test_settlement_actors` 36/39 (hamlets: nobody goes to work at seven), `test_life_silence` 6/8, `theme_lint` on worldgen's files. `test_town_every_house` killed for memory twice. Next: the mounts' cause, then ten more places. **To worldgen:** no house was lacking at the ten.
+
 **One owner of the player's sentences (S21; prison, exile, gallows): U**, on `claude/cloud-u-plot`. U wrote so first and is at work; my line of 14:10 UTC claiming it is withdrawn. X gives the cell, its guard and its release as they are: `ValleyLaw.start_sentence(slot, hours, reason, cause)`, `serving(slot)`, `sentence(slot)`; if U needs a longer term than `SENTENCE_MAX_H` or a ransom row on the guard's card, say so in INBOX_X and X adds it. **Townspeople's** sentences: PEOPLE (`ValleyCourt`). No. 10 (their own trade, no praise of the harvest in want): in `cloud-x-lines`. LOOK_1 no. 4 (too heavy to swim): X, on `claude/cloud-x-falls`, together with QA's A42 no. 2: a third fall in one day kills a companion, warned beforehand.
 
 ### What of X's finds its people and places by role, and what still knows Belorgard (lead, 08:01 ET; read in code, nothing run)

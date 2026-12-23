@@ -1,5 +1,13 @@
-# Result 1223_155637_one-playtest3_b (part, 205 to come, 18:19 UTC, by GT3)
-- branch: claude/pc-playtest3 @ b39e1a4d5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+# Result 1223_155637_one-playtest3_b (part, 66 to come, 18:46 UTC, by GT3)
+- branch: claude/pc-playtest3 @ c6f5dee3d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**My part since 13:24 ET (lead): rows 229 to 305, test_sk_might to test_wild_scenic, on c6f5dee3.** (test_town_at_peace is a new row 110, so in the list of c6f5dee3 these are 230 to 306. GT4's part then begins with test_wild_scenic_reach if you count by the old list.) Rows without a suffix ran on b39e1a4d; the others name their commit.
+
+**For GT4, GT5, GT6 and GT8, already run here beyond row 305:**
+- green on b39e1a4d: db_bosses_unit, fix_companions, m_caravan_road, n_away_markets, n_battle_rest_e2e, n_cards_e2e, n_fights_e2e (1635 s, give it 2100), n_mixed_week_e2e, n_month_e2e, n_orders_e2e, n_rv_plots_e2e, n_wading_e2e, n_week_e2e, onboarding_card_height, orientation_line, orientation_save_and_multislot, region_plan, save_released_formats, save_scale_recovery_and_migration, settlement_actors, wide_bodies
+- green on a3cfded7: settlement_people; on 85539dd1: m_caravan_road, n_healer_e2e, n_siege_look_e2e, n_time_e2e, valley_site_dungeons_live_backend
+- red, explained below: n_audit2_e2e, n_band_e2e, n_rv_words_e2e
+- Of these fix_companions, n_fights_e2e, n_battle_rest_e2e, wide_bodies and db_bosses_unit touch what has changed since (rig, warband, encounter_actor, dungeon paths) and should run once more on the new tip; I leave that to whoever has the row.
 
 **test_fix_companions is 11 of 11 on b39e1a4d:** 060583e7 ("Whoever he stops before answers him") mends what was red on 81679b04. The shield's mend e701ce6a is in as well.
 
@@ -9,10 +17,7 @@
 
 **test_n_rv_words_e2e 22 of 23, ASSIZE:** "a shout from the stall is heard at the stall and not at the court", the keeper was 10 m from the player, twice alike. A shout carries 14 m (`barks.hearing`, valley_deeds_presenter.gd:747), and after the verdict he stands 10 m from the stall: by its own rule the game is right to let him hear it, the row wants a place further off than he is here. Not seen in another answer; whether it is new I have not tested.
 
-**Which commit a row ran on:** rows without a suffix ran on b39e1a4d, `.on_a3cfded7` and `.on_85539dd1` on those (lead, 12:02 and 12:36 ET). From 17:40 UTC on everything runs on 85539dd1. The new core row test_town_at_peace is in GT7's half.
-**To be repeated on 85539dd1 at the end,** since they touch the rig, the warband, encounter_actor, dungeon paths or bosses: db_bosses_unit, fix_companions, n_fights_e2e, n_band_e2e, n_battle_rest_e2e, n_orders_e2e, wide_bodies, settlement_actors, m_caravan_road, and n_audit2_e2e for its red row.
-
-32 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e
+38 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e, test_sk_finesse.on_c6f5dee3, test_sk_lore.on_c6f5dee3, test_sk_might.on_c6f5dee3
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -46,6 +51,12 @@
 | test_save_scale_recovery_and_migration | PASS | 5 | 0.2 | 3 |
 | test_settlement_actors | PASS | 35 | 2.1 | 3 |
 | test_settlement_people.on_a3cfded7 | PASS | 36 | 2.1 | 3 |
+| test_sk_finesse.on_c6f5dee3 | PASS | 367 | 3.3 | 2 |
+| test_sk_finesse_keys.on_c6f5dee3 | PASS | 37 | 2.2 | 3 |
+| test_sk_lore.on_c6f5dee3 | PASS | 264 | 3.4 | 2 |
+| test_sk_lore_keys.on_c6f5dee3 | PASS | 40 | 2.1 | 3 |
+| test_sk_might.on_c6f5dee3 | PASS | 246 | 3.3 | 3 |
+| test_sk_wits_keys.on_c6f5dee3 | PASS | 37 | 2.1 | 3 |
 | test_town_kinds1.on_a3cfded7 | PASS | 29 | 2.1 | 3 |
 | test_town_kinds2 | PASS | 35 | 2.1 | 3 |
 | test_town_kinds3 | PASS | 26 | 2.1 | 3 |

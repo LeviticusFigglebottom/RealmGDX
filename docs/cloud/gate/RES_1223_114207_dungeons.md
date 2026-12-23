@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 8 to come, 18:12 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 6 to come, 18:36 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | again_siege_tunnel | 1 | 190 | 0 | 0 |
 | crypt_plant_stiff | 1 | 194 | 0 | 0 |
 | cult_shrine_plant_deaf | 1 | 197 | 0 | 0 |
+| data_tools | 1 | 1360 | 0 | 0 |
 | haunted_manor_plant_deaf | 1 | 189 | 0 | 0 |
 | mine_plant_forget | 1 | 174 | 0 | 0 |
 | mine_plant_harsh | 1 | 173 | 0 | 0 |
@@ -23,6 +24,7 @@
 | moments_siege_tunnel | 1 | 169 | 0 | 0 |
 | moments_smugglers_cove | 0 | 209 | 0 | 0 |
 | moments_vault_library | 0 | 130 | 0 | 0 |
+| play_2seeds_a | 0 | 542 | 0 | 0 |
 | test_barrow_halls | 0 | 386 | 0 | 0 |
 | test_db_site_after | 0 | 39 | 0 | 0 |
 | test_save_memory | 0 | 208 | 0 | 1 |
@@ -87,6 +89,61 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [FAIL] MO11 cult_shrine: 1 in the room and 4 near; 0 called, 0 of them came nearer; 0 boards over: true; 0 stood in them
   [PASS] MO11 cult_shrine: loaded again it does not begin a second time
 SUMMARY test_site_moments: 3 passed, 1 failed
+```
+
+**data_tools** (rc=1, 1360 s)
+```
+15 passed in 1.11s
+28 passed in 0.73s
+321 passed in 2.35s
+39 passed in 0.58s
+19 passed in 0.75s
+25 passed in 0.20s
+21 passed in 0.22s
+3 passed in 0.06s
+1 failed, 47 passed, 1 skipped in 8.50s
+-- FAIL: save_audit tests (9 s)
+-- FAIL: save_audit mapping (--check docs/SAVES.md) (8 s)
+17 passed in 0.13s
+23 passed, 1 skipped in 4.02s
+1 failed, 49 passed in 24.61s
+-- FAIL: input_lint tests (25 s)
+18 passed in 0.27s
+19 passed in 0.17s
+20 passed in 0.55s
+10 passed in 0.11s
+30 passed in 121.82s (0:02:01)
+11 passed in 0.77s
+19 passed in 0.09s
+5 passed in 0.06s
+14 passed in 0.41s
+18 passed in 128.28s (0:02:08)
+22 passed in 0.36s
+27 passed in 11.96s
+15 passed in 0.27s
+14 passed in 0.87s
+14 passed in 1.31s
+12 passed in 10.57s
+407 passed in 59.56s
+-- FAIL: key_text_lint check (no key name in a player sentence: [@action]) (6 s)
+11 passed in 0.07s
+1 failed, 13 passed in 24.37s
+-- FAIL: determinism_lint tests (24 s)
+-- FAIL: raw_rng_lint check (21 s)
+11 passed in 0.09s
+24 passed in 20.09s
+-- FAIL: voice_lint check (VOICE.md 7: no new findings per file) (11 s)
+78 passed in 21.44s
+54 passed in 4.84s
+31 passed in 5.53s
+16 passed in 2.91s
+128 passed in 1.37s
+176 passed in 272.55s (0:04:32)
+8 passed in 0.15s
+3 passed in 0.03s
+11 passed in 2.71s
+5 passed in 0.38s
+== summary (92/99 passed, 1359 s, reports in /tmp/data_tools_ci.wlttZC)
 ```
 
 **haunted_manor_plant_deaf** (rc=1, 189 s)
@@ -205,6 +262,11 @@ SUMMARY test_site_moments: 4 passed, 0 failed
 SUMMARY test_site_moments: 3 passed, 0 failed
 ```
 
+**play_2seeds_a** (rc=0, 542 s)
+```
+SUMMARY: 15/15 PASS, 0 FAIL
+```
+
 **test_barrow_halls** (rc=0, 386 s)
 ```
 SUMMARY: 11/11 PASS, 0 FAIL
@@ -251,5 +313,17 @@ Plant deaf on haunted_manor: MO9 red; its MO11 half runs on cult_shrine.
 Plant deaf on cult_shrine: MO11 red. All five plants are caught.
 
 **The THEN part (plan, build, play, entrance, puzzles, barrow_halls, site_after, mount, saves, data_tools) runs on the newer 7ebcd06d** of the same branch, which came while it waited; op_lint of that commit stands in RES_1223_142639_dungeons. All rows named moments_, again_ or _plant_ are of 96cb3763.
+
+**data_tools on 7ebcd06d: 92 of 99; seven gates, three causes, all this branch's:**
+1. `[E]` written out in words for the player: site_stage.gd:423 and site_stage_rooms.gd:604 (key_text_lint, voice_lint, and with them input_lint tests). It wants `[@interact]`; a player who has moved the key reads the wrong one.
+2. Two uses of the global random in site_stage.gd (raw_rng_lint and determinism_lint tests); it wants RealmRng:
+```
+272:			_dust(_way_at(way) + Vector3(randf_range(-0.6, 0.6), 2.0, randf_range(-0.6, 0.6)), 10, 0.25)
+317:		var a := rng.randf() * TAU
+318:		var r := rng.randf_range(float(ring[0]), float(ring[1])) if i > 0 else 0.0     # the first where he stands now: he must step aside
+```
+3. docs/SAVES.md line 454: the scope of site_dungeon_save.gd is "shared" there and "mixed" in the registry (save_audit mapping and its tests).
+
+Green on 7ebcd06d: test_site_dungeon_plan 109, test_site_puzzles, test_barrow_halls 11, test_db_site_after 36, test_valley_site_dungeon_mount 21, test_save_released_formats 50, test_save_memory, play_2seeds_a 15. build and entrance come after the playtest round (lead, 13:23 ET).
 
 

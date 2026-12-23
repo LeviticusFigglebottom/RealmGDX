@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 18:50 UTC, the fifth QA session, LEAD, `prod-ui-first-morning` 2077447b6 played by keys:**
+- **The morning is mended: YES.** `test_q6_morning_errand` green (QE1, QE2). By keys: the banner goes to the board first, and the goal line says "It opens at half past seven", then "Nobody keeps a stall just now". The evening: "Marta lets her rooms from dusk, at six. Look about the town, or pass the time till then (N)." Good words.
+- **STILL OPEN in it: the bare hands after the yard.** `test_q6_lent_arms` QL2 is red there too. It came an hour after the first four, so it may have been missed. **Please take it into this playtest:** the next thing the goal asks of him is three outlaws.
+- The day after the yard is being played on it now.
+- **Second and third world, next5 c779857d4 (first answer):** they differ now. Of about 110 sentences heard in two days, Dark Age and Frontier Colonies share about 55 with the Old Empire; the same world played twice shares 95 (the control). In the morning's audit 127 of 150 were the same.
+
 **2026-12-23 18:00 UTC, the fifth QA session, LEAD, for `prod-ui-first-morning` if it can still go in: after the yard's last lesson he is left with BARE HANDS** (Aldric takes the staff back; his own sword stays in the pack, no word said) and is sent to three outlaws. Played on 85539dd18: fists, 84 s, 100 to 33 health; still bare-handed in the barrow. Red test `test_q6_lent_arms.gd`, `claude/cloud-qa-pl3` dc322f312. The rest of the guided road, title to barrow, can be played by goal and compass alone. The shield: ready 6 to 7 s after a blow with no foe near, all away after 8 to 9 s. `qa/AUDIT_6.md` has both. Next: the map, then a second and a third world on next5, then the mended sha.
 
 **2026-12-23 17:45 UTC, the fifth QA session: `qa/AUDIT_6.md`, the first page, on `pc-playtest3` b39e1a4d5. Nothing met so far stops the build.** The goal is on the compass, he stands well, the arms lie on the body, everybody answers, no save loses anything, a journey of the published build opens. **The worst thing left:** on the first morning the compass leads him to shut stalls for an hour (red test `test_q6_morning_errand.gd` on `claude/cloud-qa-pl3`). Still being played: the map, the guard, the day after the yard; now on the newer tip 85539dd18.
