@@ -12,7 +12,7 @@ extends Node
 ##            (TownNav) to wherever the lord is; he follows a lord who walks on, and waits outside a door.
 ##   HERE     the interact key within REACH_M hears him: the card.
 ##   LEAVING  answered: he walks back until out of sight.
-##   WAITING  the rider by the inn (TO_INN on his way there).
+##   WAITING  the rider by the inn (`to_post` on his way there).
 ## ONE AT A TIME  only one of them walks; the next sets out when the last is gone, the most urgent first (`rank`). A rider who
 ##            stands by the inn is not in anybody's way.
 ## LATE       nobody came to hear him within LATE_MIN of the valley's time, or the hour of the matter is near (`margin` before
@@ -41,17 +41,17 @@ const STUCK_S := 150.0              # on his way out, or to the inn, for longer 
 ## kind -> who brings it. `words`: his keys in war_words.json; `rank`: the lower goes first; `margin`: minutes before the
 ## matter's last hour at which the card opens by itself; `role`, `prop`: his body, from what the road's people have.
 const ROLES := {
-	"brought": {"words": "herald", "rank": 0, "margin": 60, "mps": 2.0, "role": "guard", "prop": "staff"},
+	"brought": {"words": "brought", "rank": 0, "margin": 60, "mps": 2.0, "role": "guard", "prop": "staff"},
 	"word": {"words": "messenger", "rank": 1, "margin": 0, "mps": RUN_MPS, "role": "guard", "prop": ""},
-	"terms": {"words": "envoy", "rank": 2, "margin": 0, "mps": 2.0, "role": "merchant", "prop": "staff"},
-	"call": {"words": "rider", "rank": 3, "margin": 720, "mps": RUN_MPS, "role": "guard", "prop": ""},
+	"terms": {"words": "terms", "rank": 2, "margin": 0, "mps": 2.0, "role": "merchant", "prop": "staff"},
+	"call": {"words": "call", "rank": 3, "margin": 720, "mps": RUN_MPS, "role": "guard", "prop": ""},
 }
 
 
 class Person extends RefCounted:
 	var kind := ""
 	var key := ""
-	var state := ""                 # coming | here | leaving | to_inn | waiting
+	var state := ""                 # coming | here | leaving | to_post | waiting
 	var pos := Vector3.ZERO
 	var yaw := 0.0
 	var id := 0
@@ -238,7 +238,7 @@ func _errands(slot: int) -> Array:
 
 
 func _errand_over(slot: int, p: Person) -> void:
-	if p.state == "leaving" or p.state == "to_inn" and campaign.call_waits(slot, p.key):
+	if p.state == "leaving" or p.state == "to_post" and campaign.call_waits(slot, p.key):
 		return
 	if p.kind == "word":
 		if _word(slot).is_empty():
@@ -253,8 +253,8 @@ func _errand_over(slot: int, p: Person) -> void:
 		return
 	if p.kind == "call" and campaign.call_waits(slot, p.key):
 		if p.state != "waiting":
-			p.turn_to("to_inn")
-			campaign._caption(ValleyWarCampaign.words("rider.waits"))
+			p.turn_to("to_post")
+			campaign._caption(ValleyWarCampaign.words("call.waits"))
 	elif p.state != "waiting" or walker() == null:
 		p.turn_to("leaving")
 
@@ -411,7 +411,7 @@ func _walk(p: Person, dt: float) -> void:
 		if p.pos.distance_to(goal) < 2.0 or p.pos.distance_to(a.global_position) > 90.0 or p.t > STUCK_S:
 			people.erase(p)
 			return
-	elif p.state == "to_inn":
+	elif p.state == "to_post":
 		goal = _inn_spot(p)
 		if Vector2(goal.x - p.pos.x, goal.z - p.pos.z).length() < 0.6 or p.t > STUCK_S:
 			p.yaw = _inn_yaw()
@@ -488,7 +488,7 @@ func _near() -> Person:
 	var best: Person = null
 	var best_d := REACH_M
 	for p: Person in people:
-		if p.state == "leaving" or p.state == "to_inn" or not _has_word(slot, p):
+		if p.state == "leaving" or p.state == "to_post" or not _has_word(slot, p):
 			continue
 		var d := Vector2(a.global_position.x - p.pos.x, a.global_position.z - p.pos.z).length()
 		if d <= best_d:

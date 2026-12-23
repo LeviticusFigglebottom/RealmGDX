@@ -6,7 +6,7 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 ##         day one order (storm, the climb by the interact key, engines, the gates asked for) until the town is taken; it
 ##         shows it: burnt houses, thin stalls, dear food, the works in ruins; ride home.
 ##   TOWN  the beset crown: the battle lost, "Fight on" until their host rings the player's own town; man the walls, lead a
-##         sally, mend; the Chronicle's siege answers each; F5/F9 in the siege; the siege raised, or its terms on the card.
+##         sally, mend; nobody but the besieger's envoy comes in through the ring; the Chronicle's siege answers each; F5/F9 in the siege; the siege raised, or its terms on the card.
 ## Run: godot --headless --path game --script res://tests/war/test_siege_journey.gd   (U_WAR_ONLY=host | town for one)
 ## Planted faults: docs/cloud/u/SIEGE.md.
 
@@ -227,6 +227,27 @@ func _after(gate: String, town: int, taken: bool) -> void:
 	_ok(gate, "AFTER: houses stand burnt when the town is next built", burnt.size() >= (3 if taken else 0), str(burnt))
 
 
+## Who gets in through the ring. SETUP by hand (labelled): a word from the captains and an offer of terms, because no seed
+## promises that both come on the first day of the siege.
+func _ringed() -> void:
+	await _close_cards()
+	var m := _wc().messenger
+	var left := _told("word_left").size()
+	_wc().send_word(v.local_slot, "The host is gathering again.")
+	var runner := false
+	for _i in 120:
+		await _frames(1)
+		runner = runner or m.people.any(func(q: WarMessenger.Person) -> bool: return q.kind == "word" and q.state != "leaving")
+	_ok("RING", "no runner gets in through their lines: the word comes over the wall", not runner and _told("word_left").size() == left + 1
+		and String(_told("word_left").back().text).contains("over the wall"), str(_told("word_left")))
+	if not _wc().pending().has("terms"):
+		var w := _wc().read_world()
+		_wc()._offer_terms(v.local_slot, w, w.wars[0], "setup")
+	var r := await _hear_person("terms", "Hear the envoy")
+	_ok("RING", "the besieger's own envoy is let in, and is heard", bool(r.ok), "%s; from %s, their camp %s" % [String(r.detail), str(r.from), str(_vs().camp_pos())])
+	await _close_cards()
+
+
 func _journey_town() -> void:
 	print("-- TOWN")
 	if not await _boot("siege_town", "beset"):
@@ -246,6 +267,7 @@ func _journey_town() -> void:
 	if not _vs().is_besieged():
 		await _quit_journey()
 		return
+	await _ringed()
 	var days := 0
 	var moved := false
 	var acts := {}
