@@ -10,7 +10,7 @@ has a writer, and a second book on the same years, by a writer of the other side
   then what is nearer home. The last leaf says how many matters the book passes over.
 - **Ask why** (a button of the page: arrows and Enter, the pad, the mouse) turns the leaf into the town's plain record of the
   same matters with their causes, exactly the page as it was before there was a writer. What the writer left out is marked.
-- **The other book.** A kept market stall and Marta have it for 14 coppers. It lies beside the town's own: a button of the
+- **The other book.** A kept market stall has it for 14 coppers, and so has Marta when he talks to her out of doors. It lies beside the town's own: a button of the
   page turns from one to the other and stays at the same matter. It is written out on the day it is sold and never changes;
   after 60 days there is a newer one.
 - **The people** (chapter IV) are judged too: "loyal" in one book is "somebody's dog" in the other.
@@ -30,7 +30,7 @@ One event, two books (old_empire, seed 11):
 | The writer | `ChroniclerShelf.pick_home`: a living, grown person of the Chronicle; the town's own first, then its realm's; by trade (scholar, priest, official, entertainer, noble, merchant ...), then the lowest id. Never a player. Kept until that person dies. |
 | The other side | `pick_other`: the realm the town's realm fights, broke from or lost; else the greatest other realm; else, when one realm holds all, another town. Of another temper than the town's writer. |
 | Temper | The strongest trait, with what the trade adds, picks one of 13 voices (`voices` in the data). |
-| Side | own / foe / none by the subject of the event (a realm, or the realm that holds the place). Each of 74 kinds of event has words for each. |
+| Side | own / foe / none by the subject of the event (a realm, or the realm that holds the place). Each of 89 kinds of event has words for each. |
 | Weight | `interest` = base + side + what the voice dwells on + the player's deed + importance - what it skims, times temper, times the knob. Above three marks: the word set, a remark, somebody to blame. |
 | Blame | Only somebody who stands in the event, in its true causes (`why`), or the realm that holds the place. |
 | Left out | At most 15 in a hundred matters at the default (5 at most): own shame (only voices that hide it), the same small thing a third time, what the voice skims. Never a player's deed. |

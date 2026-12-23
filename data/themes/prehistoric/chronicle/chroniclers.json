@@ -571,6 +571,18 @@
   }
  },
  "kind_words": {
+  "recognised": {
+   "own": [
+    "{A} lets {b} go its own way. It was a grace, and ought to be remembered as one.",
+    "{A} has accepted that {b} is gone. One does not run after such people.",
+    "{A} lets {b} go. They will be back, when the snow comes."
+   ],
+   "foe": [
+    "{A} has had to admit it at last: {b} is free, and bows to nobody.",
+    "{A} has accepted what everyone could see: {b} is its own master now.",
+    "{A} lets {b} go, as one lets go of a hot stone."
+   ]
+  },
   "annexed": {
    "own": [
     "{B} comes under {a}, and not a spear thrown. That is how grown folk do it."
@@ -590,6 +602,12 @@
     "{A} burned {place}. There is a word for people who do that, and it is not 'realm'."
    ]
   },
+  "delay_home": {
+   "own": [
+    "A caravan on its way home to {place} was held up by {w}, within sight of the town, and came {n} days late. One could have waved to it.",
+    "A caravan all but home to {place} was held up by {w}, and came {n} days late. The meat waited."
+   ]
+  },
   "raid_near": {
    "own": [
     "A caravan of {place} was robbed by {a} on the road near {near}. Those were our packs."
@@ -601,7 +619,8 @@
   "crown": {
    "foe": [
     "{R} has found itself another one: {a}, after {b}{how}.",
-    "{A} follows {b} in {r}{how}. The sitting-stone is still warm and they still argue."
+    "{A} follows {b} in {r}{how}. The sitting-stone is still warm and they still argue.",
+    "After {b} comes {a}, in {r}{how}. Nobody over here has lit a fire for it."
    ]
   },
   "ruler_dead": {
@@ -653,10 +672,26 @@
     "{A} and {b} are bound by marriage. Two hearths, one pot."
    ]
   },
+  "plot_sold": {
+   "own": [
+    "{P} has betrayed the conspiracy of {a} to {r}. We are obliged, and we shall count the spears."
+   ]
+  },
+  "tribute_won": {
+   "foe": [
+    "{P} has made peace for {a}, and {b} pays a tribute of {n}. That is not a peace, that is a robbery with a song to it."
+   ]
+  },
   "plague": {
    "own": [
     "There was pestilence in the province of {place}, and we do not speak of it when we eat.",
+    "Pestilence came to the province of {place}. I say that part quickly.",
     "Pestilence came to the province of {place}. We know the names. That is enough."
+   ],
+   "foe": [
+    "There was pestilence in the province of {place}. We kept our distance.",
+    "Pestilence came to the province of {place}. I would not wish it on them, or not twice.",
+    "There was pestilence in the province of {place}. We let nobody near our fires, and felt bad about it, a little."
    ]
   },
   "famine": {

@@ -13,9 +13,9 @@
   "temper_floor": 0.85,
   "temper_full": 120.0,
   "temper_cap": 1.25,
-  "words_at": 0.28,
-  "remark_at": 0.5,
-  "blame_at": 0.6,
+  "words_at": 0.4,
+  "remark_at": 0.62,
+  "blame_at": 0.75,
   "omit_share": 0.15,
   "omit_max": 5,
   "min_age": 16,
@@ -78,6 +78,9 @@
   " (after the drought/plague)": " after the bad year"
  },
  "singular": {
+  "days": "day",
+  "realms": "realm",
+  "towns": "town",
   "homes": "home",
   "settlements": "settlement",
   "parts": "part",
@@ -204,11 +207,15 @@
    ],
    "own": [
     "{A} has gone to war with {b}, and about time.",
-    "{A} declares war on {b}. Patience has an end, and {b} went looking for it."
+    "{A} declares war on {b}. Patience has an end, and {b} went looking for it.",
+    "{A} has declared war on {b}. Let nobody say they were not asked nicely first.",
+    "So it is war: {a} has declared war on {b}. I will not pretend to be sorry for {b}."
    ],
    "foe": [
     "{A} could not leave well alone. It has declared war on {b}.",
-    "With a straight face, {a} declares war on {b}."
+    "With a straight face, {a} declares war on {b}.",
+    "{A} has declared war on {b}. They will tell you it was duty. It is always duty.",
+    "So it is war, and {a} has declared war on {b}. Mark who, and not only when."
    ],
    "none": [
     "{A} has declared war on {b}.",
@@ -268,10 +275,12 @@
    ],
    "own": [
     "There is peace between {us} and {them}. It is more than {them} deserves, to my mind.",
-    "{Us} has made its peace with {them}. We can be generous, and now it is on record."
+    "{Us} has made its peace with {them}. We can be generous, and now it is on record.",
+    "{Us} and {them} have made peace. We won it, whatever they say over there."
    ],
    "foe": [
-    "There is peace between {us} and {them}. It is more than {them} deserves, to my mind."
+    "There is peace between {us} and {them}. I would sleep with one eye open, if I were {us}.",
+    "{Us} and {them} have made peace. {Them} will want to be thanked for it."
    ],
    "none": [
     "{A} and {b} have made peace. Let us see who sleeps soundly.",
@@ -290,11 +299,13 @@
    ],
    "own": [
     "{P} stood up to {a}, and {n} settlements stood up too. They are {b} now, and nobody's servants.",
+    "{P} rose against {a}, and {n} settlements rose with it. They took the name of {b}, and they have earned it.",
     "{P} had enough of {a}, and so had {n} settlements. That is how {b} began."
    ],
    "foe": [
     "{P} turned traitor to {a} and took {n} settlements along. {B}, they call it. I call it theft.",
-    "{P} rose against {a}, and {n} settlements were fool enough to follow. They have named the mess {b}."
+    "{P} rose against {a}, and {n} settlements were fool enough to follow. They have named the mess {b}.",
+    "{P} rose against {a} and left with {n} settlements under one arm. {B}, if you please."
    ],
    "none": [
     "{P} has risen against {a}. {N} settlements have broken away and call themselves {b}."
@@ -310,10 +321,14 @@
     "\\{a\\}.*(let|accept|admit|granted).*\\{b\\}"
    ],
    "own": [
-    "{A} lets {b} go its own way. It was a grace, and ought to be remembered as one."
+    "{A} lets {b} go its own way. It was a grace, and ought to be remembered as one.",
+    "{A} has accepted that {b} is gone. One does not run after such people.",
+    "{A} lets {b} go. They will be back, when the roof leaks."
    ],
    "foe": [
-    "{A} has had to admit it at last: {b} is free, and bows to nobody."
+    "{A} has had to admit it at last: {b} is free, and bows to nobody.",
+    "{A} has accepted what everyone could see: {b} is its own master now.",
+    "{A} lets {b} go, as one lets go of a hot pan."
    ],
    "none": [
     "{A} has accepted that {b} goes its own way."
@@ -430,7 +445,8 @@
    "harm": true,
    "shame": "object",
    "truth": [
-    "\\{a\\}.*\\b(beat|broke|better of)\\b.*\\{b\\}.*\\{n\\}"
+    "\\{a\\}.*\\b(beat|broke|better of)\\b.*\\{b\\}.*\\{n\\}",
+    "\\{a\\} met \\{b\\}.*and broke them.*\\{n\\}"
    ],
    "own": [
     "Near {place}, {a} beat {b}, and beat them well. {N} fell.",
@@ -453,7 +469,8 @@
    "harm": true,
    "shame": "object",
    "truth": [
-    "\\{a\\}.*\\b(beat|broke|better of)\\b.*\\{b\\}.*\\{n\\}"
+    "\\{a\\}.*\\b(beat|broke|better of)\\b.*\\{b\\}.*\\{n\\}",
+    "\\{a\\} met \\{b\\}.*and broke them.*\\{n\\}"
    ],
    "own": [
     "{A} beat {b} in the field, and beat them well. {N} fell.",
@@ -512,6 +529,46 @@
    ]
   },
   {
+   "id": "delay_home",
+   "re": "^[Aa] caravan on its way home to (?<place>.+?) (?:is|was) held up within sight of it by (?<w>.+?): (?<n>\\d+) days? late$",
+   "group": "trade",
+   "subject": "place",
+   "truth": [
+    "caravan.*home to \\{place\\} was held up by \\{w\\}.*\\{n\\} days? late"
+   ],
+   "own": [
+    "A caravan on its way home to {place} was held up by {w}, within sight of the town, and came {n} days late. One could have waved to it.",
+    "A caravan all but home to {place} was held up by {w}, and came {n} days late. Supper waited."
+   ],
+   "foe": [
+    "A caravan on its way home to {place} was held up by {w}, within sight of the town, and came {n} days late. They cannot manage the last mile, either.",
+    "A caravan all but home to {place} was held up by {w}, and came {n} days late. I wonder that they noticed."
+   ],
+   "none": [
+    "A caravan on its way home to {place} was held up by {w}, within sight of the town, and came {n} days late."
+   ]
+  },
+  {
+   "id": "delay",
+   "re": "^[Aa] caravan of (?<place>.+?) bound for (?<to>.+?) (?:is|was) held up near (?<near>.+?) by (?<w>.+?): (?<n>\\d+) days? late$",
+   "group": "trade",
+   "subject": "place",
+   "truth": [
+    "caravan of \\{place\\}, bound for \\{to\\}, was held up near \\{near\\} by \\{w\\}.*\\{n\\} days? late"
+   ],
+   "own": [
+    "A caravan of {place}, bound for {to}, was held up near {near} by {w}, and came {n} days late. Nobody who drove it was to blame.",
+    "A caravan of {place}, bound for {to}, was held up near {near} by {w}: {n} days late, and we heard about every one of them."
+   ],
+   "foe": [
+    "A caravan of {place}, bound for {to}, was held up near {near} by {w}, and came {n} days late. It is what one expects of them.",
+    "A caravan of {place}, bound for {to}, was held up near {near} by {w}: {n} days late, and no word of sorry."
+   ],
+   "none": [
+    "A caravan of {place}, bound for {to}, was held up near {near} by {w}, and came {n} days late."
+   ]
+  },
+  {
    "id": "raid_near",
    "re": "^[Aa] caravan of (?<place>.+?) is plundered by (?<a>.+?) on the road near (?<near>.+)$",
    "group": "trouble",
@@ -559,15 +616,18 @@
    "subject": "r",
    "truth": [
     "\\{a\\}.*\\b(follows|after)\\b.*\\{b\\}.*\\{r\\}",
-    "\\{r\\}.*\\{a\\}.*\\bafter \\{b\\}"
+    "\\{r\\}.*\\{a\\}.*\\bafter \\{b\\}",
+    "After \\{b\\} comes \\{a\\}, in \\{r\\}"
    ],
    "own": [
     "{A} follows {b} in {r}{how}. We are in good hands.",
-    "{A} follows {b} in {r}{how}, and long may it last."
+    "{A} follows {b} in {r}{how}, and long may it last.",
+    "After {b} comes {a}, in {r}{how}. We stood in the rain for it, and gladly."
    ],
    "foe": [
     "{R} has found itself another one: {a}, after {b}{how}.",
-    "{A} follows {b} in {r}{how}. The chair is still warm and they still argue."
+    "{A} follows {b} in {r}{how}. The chair is still warm and they still argue.",
+    "After {b} comes {a}, in {r}{how}. Nobody over here has put out a flag."
    ],
    "none": [
     "{A} follows {b} in {r}{how}."
@@ -981,7 +1041,7 @@
     "{Us} and {them} are bound by marriage. We shall have to be civil."
    ],
    "foe": [
-    "{Us} and {them} are bound by marriage. We shall have to be civil."
+    "{Us} and {them} are bound by marriage. I wish {us} joy of it."
    ],
    "none": [
     "{A} and {b} are bound by marriage. Two houses, one breakfast."
@@ -1024,6 +1084,251 @@
    ]
   },
   {
+   "id": "league",
+   "re": "^(?<a>.+?) and (?<c>.+?) league against (?<b>.+?), who holds (?<n>\\d+)% of the towns \\((?<m>\\d+) realms\\)$",
+   "group": "crown",
+   "subject": "a",
+   "object": "b",
+   "harm": true,
+   "truth": [
+    "\\{a\\} and \\{c\\}.*against \\{b\\}.*\\{n\\} towns in the hundred.*\\{m\\} realms?"
+   ],
+   "own": [
+    "{A} and {c} have joined hands against {b}, which holds {n} towns in the hundred. They are {m} realms now. It was that, or be eaten one by one.",
+    "{A} and {c} stand together against {b}, with its {n} towns in the hundred. That makes {m} realms with their backs to one wall."
+   ],
+   "foe": [
+    "{A} and {c} have put their heads together against {b}, which holds {n} towns in the hundred. They are {m} realms, and not one of them would dare it alone.",
+    "{A} and {c} have ganged up against {b}, for holding {n} towns in the hundred. That makes {m} realms and one good reason, which is envy."
+   ],
+   "none": [
+    "{A} and {c} are in league against {b}, which holds {n} towns in the hundred. They are {m} realms in all."
+   ]
+  },
+  {
+   "id": "league_gone",
+   "re": "^[Tt]he league against (?<b>.+?) disbands \\((?<m>\\d+) realms\\)$",
+   "group": "crown",
+   "subject": "b",
+   "truth": [
+    "league against \\{b\\} has broken up.*\\{m\\} realms?"
+   ],
+   "own": [
+    "The league against {b} has broken up, all {m} realms of it. That is what comes of making friends out of fear."
+   ],
+   "foe": [
+    "The league against {b} has broken up, all {m} realms of it. We shall miss it when {b} comes calling."
+   ],
+   "none": [
+    "The league against {b} has broken up, {m} realms in all."
+   ]
+  },
+  {
+   "id": "prison",
+   "re": "^(?<a>.+?) is held in (?<place>.+?) at the pleasure of (?<p>.+)$",
+   "group": "loss",
+   "subject": "place",
+   "truth": [
+    "\\{a\\}.*held.*\\{place\\}.*\\{p\\}"
+   ],
+   "own": [
+    "{A} is held in {place} at the pleasure of {p}. There will have been a reason."
+   ],
+   "foe": [
+    "{A} is held in {place} at the pleasure of {p}. I am sure it is a pleasure."
+   ],
+   "none": [
+    "{A} is held in {place} at the pleasure of {p}."
+   ]
+  },
+  {
+   "id": "released",
+   "re": "^(?<a>.+?) walks free from the prison of (?<place>.+)$",
+   "group": "joy",
+   "subject": "place",
+   "truth": [
+    "\\{a\\} walked free from the prison of \\{place\\}"
+   ],
+   "own": [
+    "{A} walked free from the prison of {place}. Let that be the end of it."
+   ],
+   "foe": [
+    "{A} walked free from the prison of {place}. Even they get one right."
+   ],
+   "none": [
+    "{A} walked free from the prison of {place}."
+   ]
+  },
+  {
+   "id": "bounty",
+   "re": "^(?<r>.+?) sets a price of (?<n>\\d+) on the head of (?<a>.+)$",
+   "group": "trouble",
+   "subject": "r",
+   "truth": [
+    "\\{r\\}.*price of \\{n\\} on the head of \\{a\\}"
+   ],
+   "own": [
+    "{R} has set a price of {n} on the head of {a}. If you see {a1}, you did not hear it from me."
+   ],
+   "foe": [
+    "{R} has set a price of {n} on the head of {a}. I think the better of {a1} for it."
+   ],
+   "none": [
+    "{R} has set a price of {n} on the head of {a}."
+   ]
+  },
+  {
+   "id": "plot_sold",
+   "re": "^(?<p>.+?) betrays the conspiracy of (?<a>.+?) to (?<r>.+)$",
+   "group": "crown",
+   "subject": "r",
+   "harm": true,
+   "truth": [
+    "\\{p\\} has betrayed the conspiracy of \\{a\\} to \\{r\\}"
+   ],
+   "own": [
+    "{P} has betrayed the conspiracy of {a} to {r}. We are obliged, and we shall count the spoons."
+   ],
+   "foe": [
+    "{P} has betrayed the conspiracy of {a} to {r}. There is always one."
+   ],
+   "none": [
+    "{P} has betrayed the conspiracy of {a} to {r}."
+   ]
+  },
+  {
+   "id": "plot_crushed",
+   "re": "^[Tt]he blow struck by (?<p>.+?) against (?<r>.+?) fails; the conspiracy of (?<a>.+?) is crushed$",
+   "group": "crown",
+   "subject": "r",
+   "harm": true,
+   "truth": [
+    "\\{p\\} struck at \\{r\\} and missed.*conspiracy of \\{a\\} is crushed"
+   ],
+   "own": [
+    "{P} struck at {r} and missed, and the conspiracy of {a} is crushed. Sleep well."
+   ],
+   "foe": [
+    "{P} struck at {r} and missed, and the conspiracy of {a} is crushed. It was nearly a good day."
+   ],
+   "none": [
+    "{P} struck at {r} and missed, and the conspiracy of {a} is crushed."
+   ]
+  },
+  {
+   "id": "seek_peace",
+   "re": "^(?<p>.+?) bids (?<r>.+?) seek peace with its enemies$",
+   "group": "joy",
+   "subject": "r",
+   "truth": [
+    "\\{p\\}.*\\{r\\}.*seek peace with its enemies"
+   ],
+   "own": [
+    "{P} has bidden {r} seek peace with its enemies. It takes more nerve than the other thing."
+   ],
+   "foe": [
+    "{P} has bidden {r} seek peace with its enemies. They must be losing."
+   ],
+   "none": [
+    "{P} has bidden {r} seek peace with its enemies."
+   ]
+  },
+  {
+   "id": "peace_white",
+   "re": "^(?<p>.+?) makes peace for (?<a>.+?) with (?<b>.+?); nothing changes hands$",
+   "group": "joy",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{p\\}.*peace for \\{a\\} with \\{b\\}.*nothing changes hands"
+   ],
+   "own": [
+    "{P} has made peace for {a} with {b}, and nothing changes hands. All that, to stand where we stood."
+   ],
+   "foe": [
+    "{P} has made peace for {a} with {b}, and nothing changes hands. They will call it a gift."
+   ],
+   "none": [
+    "{P} has made peace for {a} with {b}, and nothing changes hands."
+   ]
+  },
+  {
+   "id": "tribute_won",
+   "re": "^(?<p>.+?) makes peace for (?<a>.+?): (?<b>.+?) pays a tribute of (?<n>\\d+) coin$",
+   "group": "joy",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{p\\}.*peace for \\{a\\}.*\\{b\\} pays.*\\{n\\}"
+   ],
+   "own": [
+    "{P} has made peace for {a}, and {b} pays a tribute of {n}. They started it, and they can finish paying for it."
+   ],
+   "foe": [
+    "{P} has made peace for {a}, and {b} pays a tribute of {n}. That is not a peace, that is a robbery with a seal on it."
+   ],
+   "none": [
+    "{P} has made peace for {a}, and {b} pays a tribute of {n}."
+   ]
+  },
+  {
+   "id": "tribute_paid",
+   "re": "^(?<p>.+?) buys peace for (?<a>.+?) from (?<b>.+?) with a tribute of (?<n>\\d+) coin$",
+   "group": "joy",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{p\\} has bought peace for \\{a\\} from \\{b\\}.*\\{n\\}"
+   ],
+   "own": [
+    "{P} has bought peace for {a} from {b} with a tribute of {n}. It is cheaper than funerals."
+   ],
+   "foe": [
+    "{P} has bought peace for {a} from {b} with a tribute of {n}. We ought to have asked for more."
+   ],
+   "none": [
+    "{P} has bought peace for {a} from {b} with a tribute of {n}."
+   ]
+  },
+  {
+   "id": "town_won",
+   "re": "^(?<p>.+?) makes peace for (?<a>.+?): (?<b>.+?) gives up (?<place>.+)$",
+   "group": "joy",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{p\\}.*peace for \\{a\\}.*\\{b\\} gives up \\{place\\}"
+   ],
+   "own": [
+    "{P} has made peace for {a}, and {b} gives up {place}. {Place} may take a while to unpack."
+   ],
+   "foe": [
+    "{P} has made peace for {a}, and {b} gives up {place}. Nobody asked {place}."
+   ],
+   "none": [
+    "{P} has made peace for {a}, and {b} gives up {place}."
+   ]
+  },
+  {
+   "id": "town_ceded",
+   "re": "^(?<p>.+?) buys peace for (?<a>.+?) from (?<b>.+?) with the town of (?<place>.+)$",
+   "group": "joy",
+   "subject": "a",
+   "object": "b",
+   "truth": [
+    "\\{p\\} has bought peace for \\{a\\} from \\{b\\} with the town of \\{place\\}"
+   ],
+   "own": [
+    "{P} has bought peace for {a} from {b} with the town of {place}. I have friends in {place}. I had."
+   ],
+   "foe": [
+    "{P} has bought peace for {a} from {b} with the town of {place}. {Place} will like it here."
+   ],
+   "none": [
+    "{P} has bought peace for {a} from {b} with the town of {place}."
+   ]
+  },
+  {
    "id": "plague",
    "re": "^[Pp]estilence in the province of (?<place>.+)$",
    "group": "loss",
@@ -1034,11 +1339,13 @@
    ],
    "own": [
     "There was pestilence in the province of {place}, and we do not speak of it at table.",
+    "Pestilence came to the province of {place}. I have written that line quickly.",
     "Pestilence came to the province of {place}. We know the names. That is enough."
    ],
    "foe": [
     "There was pestilence in the province of {place}. We kept our distance.",
-    "Pestilence came to the province of {place}. I would not wish it on them, or not twice."
+    "Pestilence came to the province of {place}. I would not wish it on them, or not twice.",
+    "There was pestilence in the province of {place}. We shut our own gates, and felt bad about it, a little."
    ],
    "none": [
     "There was pestilence in the province of {place}."

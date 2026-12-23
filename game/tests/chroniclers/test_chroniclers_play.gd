@@ -5,8 +5,10 @@ extends SceneTree
 ##   CP1  F11: the book names its writer, their leaning and their side; no second book is there yet
 ##   CP2  "Ask why" (arrows, Enter) shows the town's plain record of the same matter with its causes; again: the writer's words
 ##   CP3  F5; at a kept stall the card sells the other side's book; the purse pays its price and the journal says so
-##   CP4  F11, arrows and Enter: the other book lies open at the same matter, by another writer, in other words
+##   CP4  F11, arrows and Enter: the other book lies open at the same matter, by another writer; at least four matters in
+##        five are in other words (what touches neither side is told plainly in both)
 ##   CP5  F9 to the save from before the sale: the coin is back and the book is gone (the check can fail)
+##   CP8  no leaf of either book, nor of the plain record, runs off the page
 ##   CP6  bought again, F5, F9: the book is there and reads the same, letter for letter
 ##
 ## Run: godot --headless --path game --script res://tests/chroniclers/test_chroniclers_play.gd [-- seed=11]
@@ -18,6 +20,8 @@ const ROW := "rumours:other_side"
 var p: SP
 var checks := 0
 var fails := 0
+var over: Array = []          # leaves whose words do not fit
+var leaves := 0
 
 
 func _initialize() -> void:
@@ -102,6 +106,10 @@ func _first_matter() -> int:
 func _read_through() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for _i in _book().get_page_count():
+		var box: Control = _book()._body_box
+		leaves += 1
+		if box.get_combined_minimum_size().y > box.size.y + 1.0:
+			over.append("%s, leaf %d: %.0f on %.0f" % ["rolls" if _book().asking_why else String(_book().open_hand().get("id", "")), _book().current_page + 1, box.get_combined_minimum_size().y, box.size.y])
 		out.append_array(_seen())
 		await p.key(KEY_PAGEDOWN)
 		await p.frames(2)
@@ -211,7 +219,7 @@ func _play() -> void:
 			both += 1
 			other_words += 1 if String(home_words[int(e["id"])]) != String(e["told"]) else 0
 	_gate("CP4", turned and String(h.get("id", "")) == "other" and seen.contains(String(ow["name"])) and int(ow["id"]) != int(w["id"]) and int(ow["realm"]) != int(w["realm"]) and seen.contains(String(h["title"]))
-		and _first_matter() == id2 and both >= 10 and other_words * 10 >= both * 9, "the other book lies open at the same matter: another writer, another side, other words",
+		and _first_matter() == id2 and both >= 10 and other_words * 5 >= both * 4, "the other book lies open at the same matter: another writer, another side, other words",
 		"%s and %s: %d matters in both, %d told otherwise" % [w["name"], ow.get("name", "?"), both, other_words])
 	await _close_book()
 
@@ -226,6 +234,11 @@ func _play() -> void:
 	await _open_book()
 	await _press_in_book("OtherHandButton")
 	var before := await _read_through()
+	await _press_in_book("OtherHandButton")
+	await _read_through()
+	await _press_in_book("AskWhyButton")
+	await _read_through()
+	_gate("CP8", leaves >= 9 and over.is_empty(), "no leaf runs off the page", "%d leaves; %s" % [leaves, str(over)])
 	await _close_book()
 	var loaded := await p.quick_save_load()
 	await p.frames(20)

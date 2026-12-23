@@ -202,9 +202,9 @@ static func stand(row: Dictionary, writer: Dictionary, ctx: Dictionary) -> Dicti
 	var harm := bool(kind.get("harm", false))
 	var stance := subj
 	if bool(kind.get("mutual", false)):
-		stance = 1 if subj > 0 or obj > 0 else 0
-		if stance > 0:
-			var us_first := subj > 0
+		stance = 1 if subj > 0 or obj > 0 else (-1 if (subj < 0) != (obj < 0) else 0)
+		if stance != 0:                                # the two are equals: the writer's side, or whoever faces the foe, is "us"
+			var us_first := subj > 0 or (subj == 0 and obj < 0)
 			slots["us"] = slots[String(kind["subject"]) if us_first else String(kind["object"])]
 			slots["them"] = slots[String(kind["object"]) if us_first else String(kind["subject"])]
 	elif stance == 0 and harm and obj != 0:
@@ -306,7 +306,7 @@ static func tell_rows(rows: Array, writer: Dictionary, ctx: Dictionary, bias: fl
 		e["stance"] = st["stance"]
 		e["omitted"] = false
 		var told := neutral
-		if heat >= reg("words_at", 0.28) and not (st["kind"] as Dictionary).is_empty():
+		if heat >= reg("words_at", 0.4) and not (st["kind"] as Dictionary).is_empty():
 			var pool := words_for(st["kind"], "self" if bool(st["self"]) else String(st["stance"]))
 			var tpl := _pick(pool, used, ctx, eid, writer, 0)
 			if tpl == "":                                  # every turn of phrase is spent: said plainly, not twice
@@ -317,7 +317,7 @@ static func tell_rows(rows: Array, writer: Dictionary, ctx: Dictionary, bias: fl
 		if told != "" and not (told.right(1) in [".", "!", "?"]):
 			told += "."
 		var g := String(st["group"])
-		if heat >= reg("remark_at", 0.5) and g != "" and not bool(st["self"]):
+		if heat >= reg("remark_at", 0.62) and g != "" and not bool(st["self"]):
 			var rp: Array = voice.get(g, [])
 			if String(st["stance"]) == "foe" and bool(st["harm"]) and g in ["war", "loss", "trouble"]:
 				rp = voice.get("foe_loss", [])
@@ -328,7 +328,7 @@ static func tell_rows(rows: Array, writer: Dictionary, ctx: Dictionary, bias: fl
 				told += " " + remark
 		e["told"] = told
 		var under := ""
-		if bool(st["harm"]) and heat >= reg("blame_at", 0.6):
+		if bool(st["harm"]) and heat >= reg("blame_at", 0.75):
 			var who := culprit(row, st, writer, ctx)
 			if who != "":
 				under = _pick(voice.get("blame", []), used, ctx, eid, writer, 2)
@@ -414,17 +414,26 @@ static func breaks(tag: String, neutral: String, told: String, known: Array = []
 		var keys: Array = slots.keys()
 		keys.sort_custom(func(a: String, b: String) -> bool: return String(slots[a]).length() > String(slots[b]).length())
 		var bare := told
+		var said: Dictionary = {}                   # text -> the slot that stands for it (two slots may hold one name)
+		var twin: Dictionary = {}
 		for k: String in keys:
 			if k == "how":
 				continue
 			var val := String(slots[k])
+			if said.has(val):
+				twin[k] = said[val]
+				continue
+			said[val] = k
 			var r := rx("(?i)(?<![\\w{])" + _escape(val) + "(?![\\w}])")
 			if r.search(bare) == null:
 				out.append("lost %s '%s'" % [k, val])
 			bare = r.sub(bare, "{%s}" % k, true)
 		var ok := false
 		for p: Variant in (got["kind"] as Dictionary).get("truth", []):
-			ok = ok or rx(String(p)).search(bare) != null
+			var pat := String(p)
+			for k: String in twin.keys():
+				pat = pat.replace("\\{%s\\}" % k, "\\{%s\\}" % String(twin[k]))
+			ok = ok or rx(pat).search(bare) != null
 		if not ok:
 			out.append("the outcome reads otherwise: %s" % bare)
 		body = bare
