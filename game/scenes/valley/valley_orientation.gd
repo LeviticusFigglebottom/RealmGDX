@@ -970,6 +970,7 @@ func card_beat() -> Dictionary:
 ##   rest    "early" while no bed is let yet (from dusk: may_sleep)
 ##   errand  nothing bought yet and no stall is kept: "shut" before half past seven and after six, "away" by day; with
 ##           "_read" when the board has been read already
+##   yard    "straw" while the lesson is one for the straw men
 func step_now() -> String:
 	var l := line()
 	if l == null or not l.has_slot(slot) or not l.is_active(slot):
@@ -983,6 +984,8 @@ func step_now() -> String:
 				return ""
 			var held := "away" if ValleyDeedsPresenter.stalls_kept_at(visible_minute(host)) else "shut"
 			return held + ("_read" if l.count(slot, sid, "board_read") > 0 else "")
+		"yard":
+			return "straw" if l.next_lesson(slot) in LineT.ON_STRAW else ""
 	return ""
 
 

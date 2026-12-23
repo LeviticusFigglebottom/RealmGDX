@@ -13,6 +13,7 @@ extends RefCounted
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
+const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
 
 
 static func _log(lv: Node) -> PlayerQuestLog:
@@ -137,6 +138,11 @@ static func _step_place(lv: Node, slot: int, sid: String) -> Dictionary:
 					return st
 			return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
 		"yard":
+			if l != null and l.next_lesson(slot) in LineT.ON_STRAW and not planted_nearest:
+				var straw := _foe(lv, [STRAW_MAN])
+				if not straw.is_empty():
+					straw["person"] = false
+					return straw
 			var al := _foe(lv, [ValleyOrientation.DUELIST_ID])
 			if not al.is_empty():
 				return al

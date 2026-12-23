@@ -674,6 +674,20 @@ func checklist(slot: int) -> Array:
 	return out
 
 
+## The lessons a pupil does on the straw men, not on Ser Aldric.
+const ON_STRAW := ["light", "heavy", "bow", "spell"]
+
+
+## The lesson the yard teaches now: the first of his order that is not learnt yet; "" outside the yard's step.
+func next_lesson(slot: int) -> String:
+	if not is_active(slot) or not bool(step_def(current_step_id(slot)).get("lessons", false)):
+		return ""
+	for c: Dictionary in checklist(slot):
+		if int(c["have"]) < int(c["need"]):
+			return String(c["counter"])
+	return ""
+
+
 func _step_done(slot: int) -> bool:
 	var sid := current_step_id(slot)
 	if sid == "":

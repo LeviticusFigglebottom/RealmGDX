@@ -483,6 +483,8 @@
           "spell": 2
         }
       },
+      "objective_straw": "Learn the yard's lessons on the straw men in Ser Aldric's yard.",
+      "hint_straw": "This lesson is on the straw men in Ser Aldric's yard: strike one of them, not him.",
       "lesson_order": {
         "default": [
           "guard",
