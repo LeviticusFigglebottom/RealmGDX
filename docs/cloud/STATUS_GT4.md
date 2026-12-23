@@ -277,3 +277,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - heartbeat 2026-12-23 16:39 UTC (running: 141212_leaf3_b shut_leaf_seed_2,141212_leaf3_b shut_leaf_seed_3,163603_look-map-d test_player_screens; 7 waiting)
 - heartbeat 2026-12-23 16:57 UTC (running: 163950_weapons-slopesP2 test_home_land,163950_weapons-slopesP2 test_valley_mounts,164043_weapons-slopesP1 test_every_place_stands_b; 17 waiting)
 - 2026-12-23 17:03 UTC: **leaf3 (owner's next playtest), seeds 2 and 3: every door shut (SL1, 2, 3, 5). SL6 is a monster trembling in the corner beside a shut door, one line in `_move_clamped` mends it; SL4 is the test. Both mends tried here: green. RES_1223_141212_leaf3_b.** stoop15 green; look-map-d green (6 of 6).
+- heartbeat 2026-12-23 17:15 UTC (running: 164043_weapons-slopesP1 test_every_place_stands_b,164043_weapons-slopesP1 test_every_place_stands_c,164043_weapons-slopesP1 test_out_of_the_water; 9 waiting)
