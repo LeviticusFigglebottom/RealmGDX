@@ -15,7 +15,7 @@ No crash, no lost save, 0 SCRIPT ERROR in any run; seed 1, country off, headless
 | 2. Chaos-maker, stress | To his end, a night and two arrests; 5,274,000 mixer calls lived through |
 | 3. Fighter | Hollowbone to the hero's room, 8 of 8 foes: guarding, 100 -> 14 health, never down; dodging, down once and up again. The crag's three outlaws 100 -> 63 and 100 -> 83. Aldric's lessons all count, the heavy blow by Mouse 5 and by the held button. Tense and fair |
 | 4. Published journeys | Both fixtures and one of my own: Continue, up, down, save, load, all right. One of `d001a62ba` too |
-| 5. The Vault | Five seals, the altar, the Warden, the alcove, home. The Warden falls to the same button pressed four times, no parry needed: the dullest fight in the build |
+| 5. The Vault | Five seals, the altar, the Warden, the alcove, home. The Warden falls in four clicks on his panel (the heavy blow each time it can be pressed), with no parry landed: the dullest fight in the build |
 | 6. The horse | The river is cured: ridden in at (-62, 24) she came out on the town's side. Whistled for from over the river she stops on the near bank instead of in the water, and comes at the next call. Past 160 m he is told she cannot hear |
 
 The ten repair tests of playtest 2 pass (7 and 3).
