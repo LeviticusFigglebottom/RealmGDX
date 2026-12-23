@@ -1,0 +1,38 @@
+#! seed=11 quit_s=285
+# Every page of the game from its own key, 16:9
+coin 600
+screen open_character sheet_skills
+screen open_inventory pack
+screen open_journal journal
+screen open_map map
+screen open_crafting crafting
+screen open_market market
+screen open_companions companions
+screen open_council council
+screen open_crime crime
+screen open_travel travel
+screen open_chronicle chronicle
+screen open_chronicle_book book
+screen open_worldline worldline
+screen open_ledger ledger
+screen toggle_help help
+screen spell_radial spells
+key pause
+wait 0.8
+shot pause
+esc
+use 43.5 17.4 drill
+note the drill-master's lessons
+shot lessons
+esc
+at 45 20 43.5 17.4
+note he stands in his ring
+shot drillmaster
+use 23.5 -7.75 signpost
+note the signpost's words
+shot signpost
+esc
+use -53 0 waystone
+note the waystone while the country is off says why no trip is offered
+shot waystone
+esc

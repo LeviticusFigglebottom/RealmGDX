@@ -1,0 +1,49 @@
+#! menu=1 seed=11 quit_s=270
+# Every page before the game, at 16:9 and 21:9
+size 1920x1080
+note the title
+shot title
+click settings
+note settings as they open
+shot settings
+click display
+note display: interface scale and the line under it
+shot settings_display
+click controls
+note controls: presets, reset, the moving group
+shot settings_controls
+scroll 500
+shot settings_controls_low
+click accessib
+shot settings_access
+click back|close|done
+click ModsLinkButton
+note the mods page
+shot mods
+click back|close|done
+click NewGameButton
+note New Journey: the ways to begin
+shot nj_ways
+click Experience_war
+shot nj_way_war
+click Experience_ruler
+wait 3
+note the crowns to choose from, and the line above them
+shot nj_crowns
+scroll 500
+shot nj_crowns_low
+size 2560x1080
+note the same at 21:9
+shot nj_crowns_wide
+size 1920x1080
+click Experience_sandbox
+click AdvancedWorldRulesButton
+note the rules: "The places below", needs, encounters
+shot nj_rules
+scroll 600
+shot nj_rules_2
+scroll 600
+shot nj_rules_3
+click prehistoric
+note the second theme chosen
+shot nj_prehistoric

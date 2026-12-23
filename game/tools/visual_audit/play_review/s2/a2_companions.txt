@@ -1,0 +1,49 @@
+#! seed=11 quit_s=285
+# Companions: joined, followed, armed, camped with; the crowd before the ruin; hard times
+coin 3000
+use 10 -19 maren
+pick join
+use 2.5 -19.5 vespera
+note a companion's card after the first answer
+pick hear
+shot vespera_heard
+esc
+use 28.75 11.5 bram
+note Bram's card: terms, "join" and why it is shut or open
+shot bram_card
+pick join
+wait 1
+esc
+use -29 -16.8 hilda|hearthguard|brennick
+pick join
+wait 1
+esc
+at 0 -6 0 -20
+wait 2
+note those who joined behind you: beside, not in, one another
+cam 0 1.8 -13 0 1 -5 55
+shot band_front
+cam off
+talk maren 1.8
+key interact
+shot follower_card
+pick weapon|give
+note a weapon given
+shot weapon_given
+esc
+walk 40 -6 14
+wait 1.5
+note they trail to the side on the road
+cam 46 2 -3 37 1 -6.5 55
+shot band_walking
+cam off
+till 21
+at 70 -6 90 -8
+wait 2
+talk maren 1.6
+key interact
+pick camp
+wait 2.5
+note a fire ahead of you and the party round it
+shot camp
+wait 1

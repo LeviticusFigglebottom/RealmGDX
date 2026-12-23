@@ -1,0 +1,31 @@
+#! seed=11 region=1 quit_s=290
+# The open country: wild places on the pages between towns, the road out
+till 16
+at 140 -11 170 -13
+wait 4
+shot out_of_town
+country 0 10
+note a country place from the way to it: does its marker read as a thing or as a post
+shot c0
+country 0 2
+key interact
+shot c0_card
+esc
+country 1 10
+shot c1
+country 2 10
+shot c2
+country 3 10
+shot c3
+country 4 10
+shot c4
+country 5 10
+shot c5
+till 18.5
+country 6 10
+shot c6
+country 7 10
+shot c7
+country 8 10
+shot c8
+screen open_map country_map

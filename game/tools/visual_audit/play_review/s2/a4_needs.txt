@@ -1,0 +1,17 @@
+#! seed=11 knobs=player.needs:full quit_s=285
+# Needs at full: hunger, thirst, the hatch, the well
+night
+till 12
+at -2 -4 -8.5 6.5
+note noon after a night: the HUD's hunger and thirst line
+shot needs_hud
+use -8.5 6.5 well|drink
+note drink from the well
+shot well
+use -26 -14.5 hatch|serving|meal
+note the serving hatch three metres left of the door: meal, ale, room
+shot hatch_card
+esc
+hours 20
+note a day without food: the words and the bars
+shot starving

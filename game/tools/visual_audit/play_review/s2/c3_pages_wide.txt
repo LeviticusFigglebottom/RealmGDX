@@ -1,0 +1,12 @@
+#! seed=11 res=2560x1080 quit_s=285
+# The same pages at 21:9
+coin 600
+screen open_character sheet_wide
+screen open_inventory pack_wide
+screen open_journal journal_wide
+screen open_map map_wide
+screen open_ledger ledger_wide
+screen open_council council_wide
+use 6.5 -22.5 notice board
+shot board_wide
+esc

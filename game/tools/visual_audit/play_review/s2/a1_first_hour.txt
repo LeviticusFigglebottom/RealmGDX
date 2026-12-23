@@ -1,0 +1,78 @@
+#! seed=11 quit_s=285
+# People and the first hour: from the arrival at three in the afternoon to the dead of night
+note the first sight of the game: the square at 15:00, stalls open, people about; 29 shadows lit
+shot arrival
+at 0 -9 -6 -22
+note stalls open, their keepers behind them, buyers before them
+shot square_market
+at 6.5 -12 6.5 -22.5
+note board, wanted post, Maren and Vespera: four things in 13 m, none in another
+shot board_cluster
+use 6.5 -22.5 notice board
+note the board's card
+shot board_card
+esc
+use 9.5 -22.5 wanted
+note the wanted card
+shot wanted_card
+esc
+use 10 -19 maren
+note Sister Maren's card, "join" open, faces and hands at arm's length
+shot maren_card
+esc
+use 2.5 -19.5 vespera
+note Vespera's card: "Hear her out" first
+shot vespera_card
+esc
+talk any 1.6
+key interact
+note a talk: the face fills its frame, the menu fits
+shot talk_any
+key dialogue_choice_1
+wait 1
+note a line spoken, the mouth's owner looks at you
+shot talk_any_1
+esc
+find -23 -17.5 enter the sunken flagon
+note the step says "Enter the Sunken Flagon"
+shot flagon_step
+find -23 -14.5 rest at the tavern
+note one pace back: "Rest at the tavern"
+shot flagon_rest
+till 18.75
+at -22 -6 -22 -18
+note forecourt at evening: Hilda, Alden, dice, barrel, hound, cat, a crowd; nobody inside anybody
+shot forecourt
+at -29 -11.5 -29 -16.8
+note Hilda by the door
+shot hilda
+use -29 -16.8 hilda|hearthguard|brennick
+shot hilda_card
+esc
+use -17.5 -14.5 dice
+note the dice card
+shot dice_card
+esc
+find -18.4 -14.1 barrel
+note the performer's barrel, case and hat beside it
+shot barrel
+key interact
+wait 1
+shot barrel_card
+esc
+find -19 -9 hound|stray|dog
+note the stray hound
+shot hound
+till 21
+at -27 -34 -28.2 -28.6
+note the hooded man: he stands, faces the Flagon, holds a lantern
+shot fence
+use -28.2 -28.6 hooded|alley|whisper
+shot fence_card
+esc
+at 0 6 -6 -20
+note the square at 21:00: lamps, windows, who is still out
+shot square_night
+till 23.5
+at -14 2 6 -20
+shot square_midnight

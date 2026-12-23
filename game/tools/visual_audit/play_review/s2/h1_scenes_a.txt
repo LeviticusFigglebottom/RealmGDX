@@ -1,0 +1,56 @@
+#! seed=11 quit_s=290
+# The great lines' set pieces 1 (docs/cloud/mq/SETPIECES.md): each stood at its stage, its card open, at its own hour
+till 18.5
+note PAST the tie at the door: the Flagon's lit door behind, dusk
+scene past s1
+shot past_tie
+key interact
+note its words and choices
+shot past_tie_card
+esc
+till 20
+note CROWN the petition outside the Flagon
+scene crown petition
+shot crown_petition
+till 21.5
+note GUILDS behind the Flagon: lamp and barrels, night
+scene guilds g4
+shot guilds_flagon
+key interact
+shot guilds_flagon_card
+esc
+note CROWN the night of the feast: rebels by the mill, the hall's lights far off
+scene crown feast
+shot crown_feast
+note GUILDS the back-lane fight: window light on the blade
+scene guilds g6
+shot guilds_lane
+key interact
+shot guilds_lane_card
+esc
+note WAR eve of battle: the captain at the map, fires on two ridges
+scene war eve
+shot war_eve
+key interact
+shot war_eve_card
+esc
+till 23.5
+note CROWN the last door: the king alone, one candle
+scene crown last
+shot crown_last
+note BELOW the barrow
+scene below s8
+shot below_deep
+key interact
+shot below_deep_card
+esc
+till 6
+note FAITH the basket at the shrine: grey dawn, a hungry crowd
+scene faith f2
+shot faith_basket
+note PAST on the bridge: morning mist, the hunter's back to the rail
+scene past s6
+shot past_bridge
+key interact
+shot past_bridge_card
+esc

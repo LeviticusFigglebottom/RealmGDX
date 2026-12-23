@@ -1,0 +1,30 @@
+#! seed=1 region=1 quit_s=290
+# Dungeon mouths as the player meets them, by day and at dusk, and a first room behind two of them
+till 15
+mouth 0 9
+note a mouth from the road: does it draw the eye; the prompt's reading of its danger
+shot mouth0
+mouth 0 2.2
+shot mouth0_prompt
+key interact
+wait 6
+note the entry room with a lantern; the toast on arrival
+shot inside0
+key interact
+wait 4
+mouth 1 9
+shot mouth1
+mouth 2 9
+shot mouth2
+mouth 3 9
+shot mouth3
+mouth 4 9
+shot mouth4
+till 19.5
+mouth 5 9
+note at dusk: waymark cairns, the cairn lamps
+shot mouth5_dusk
+mouth 6 9
+shot mouth6_dusk
+mouth 7 9
+shot mouth7_dusk

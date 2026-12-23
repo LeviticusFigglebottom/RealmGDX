@@ -1,0 +1,55 @@
+#! seed=11 disc=hybrid quit_s=285
+# Spells in the training yard and before the law (docs/cloud/sk/reach/magic_*.md)
+till 10
+do s.surfaces.credit_coin(0, 500)
+find -19 15 writing|write|table
+note the writing table
+shot table
+key interact
+note the table's card: schools, shapes, what is shut and why
+shot table_card
+pick rule|law
+shot table_rule
+esc
+at 34 17.2 34 13.3
+key weapon_slot_2
+wait 1
+note staff in hand before the posts, third person
+shot staff_tp
+key cast_bolt
+film flame_tp 6 0.15
+key spell_slot_2
+wait 0.5
+key cast_bolt
+film tide_tp 6 0.15
+key spell_slot_3
+wait 0.5
+key cast_bolt
+film storm_tp 6 0.15
+view
+wait 0.8
+key spell_slot_1
+key cast_bolt
+film flame_fp 6 0.15
+key cast_touch
+film touch_fp 5 0.15
+view
+at 0 -9 -6 -22
+key cast_bolt
+wait 1.5
+note a spell on the square by day: the warning on the feedback line
+shot cast_in_square
+key cast_bolt
+wait 1.5
+note the second time: seen casting without a licence
+shot cast_again
+screen open_crime crime_magic
+use 88 -14.4 shrine|kneel
+note the shrine's card with the vigil
+shot shrine_vigil
+esc
+till 20
+use -30.8 -28.6 alley|rot|page
+note the stained pages by the alley
+shot alley_rot
+esc

@@ -1,0 +1,28 @@
+#! seed=1 exp=war quit_s=285
+# A town besieged, hungry, burnt: what the square shows of it
+till 9.5
+note the square on an ordinary morning, for comparison
+at -22 -8 6 -8
+shot plain_square
+do s.chronicle.debug_ignite(s.active_settlement_id, 255, 0)
+hours 26
+till 11
+wait 4
+at -17 13 -17 21.5
+note a crowd before the ruin
+shot ruin_crowd
+at 24 -12 24.25 -19.75
+note the granary's door
+shot granary
+at 6 -14 4 -22
+note talk and quarrels on the square after the fire
+shot square_after
+go board 1.6
+key interact
+shot board_after
+esc
+talk any
+key interact
+note the town's trouble in a resident's mouth
+shot talk_after
+esc
