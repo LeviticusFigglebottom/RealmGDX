@@ -5,6 +5,9 @@ extends "res://tests/w_travel/test_w_travel_live.gd"
 ##   TD3  the row opens the forge's card in that house's name, with orders to its own smith and without the walk to the home anvil
 ##   TD4  stock bought, a knife made and sold there: the coin is his, and the books are that town's, not home's
 ##   TD6  a piece ordered there bears that town's smith's name when it is fetched, and home's smith knows of no order
+##   TD7  a loan lapses while he is in that town: the counting house's man comes out of the house that does the counting
+##        there, walks up to him and speaks
+##   TD8  planted: a house that sends nobody is caught by TD7's check
 ##   TD5  planted: with the row's kinds emptied the town has no forge, and TD1's count says so
 ##   godot --headless --path game --script res://tests/w_travel/test_w_duties_live.gd
 
@@ -128,8 +131,53 @@ func _duties(v: LivingValley) -> void:
 	s.slot_locations[slot] = sid
 	_gate("TD6", mine.size() == 1 and got != null and got.maker_name == String(forge["keeper"]) and at_home == 0, "a piece ordered of the smith there bears the smith's name",
 		"%d order, by '%s', the keeper is '%s'" % [mine.size(), got.maker_name if got != null else "nobody", forge["keeper"]])
+	await _debt(v, sid, home_sid)
 	var r := TownDuties.row_of("forge")
 	var kinds: Array = r["kinds"]
 	r["kinds"] = []
 	_gate("TD5", _lacking(tl, v).size() == towns.size(), "planted: a duty no kind serves is missed in every town", "%d" % _lacking(tl, v).size())
 	r["kinds"] = kinds
+
+
+## The first debt's collector, once he stands before the player and speaks: where he was first seen, {} when nobody comes.
+func _comes(v: LivingValley, sec: float) -> Dictionary:
+	var view := v.get_node(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	var from := Vector3.INF
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(sec * 1000.0):
+		for w: Variant in view.walkers.values():
+			if String((w as Object).get(&"spec").get("role", "")) == "debt" and from == Vector3.INF:
+				from = (w as Object).get(&"pos")
+		if view._card != null and view._card.is_open() and view._card_ref.begins_with("debt:"):
+			return {"from": from, "says": String(view.card_spec(view._card_ref).get("body", ""))}
+		await _frames(10)
+	return {}
+
+
+func _debt(v: LivingValley, sid: int, home_sid: int) -> void:
+	var s := v.session
+	var slot := v.local_slot
+	var lent := s.submit_sim_command(slot, &"bank_loan", {"branch_id": home_sid, "principal": 200, "term_days": 7, "collateral_value": 0})
+	for _d in 14:
+		if not ValleyDebtCollector.debts(s, slot).is_empty():
+			break
+		v.living_clock.call(&"advance_minutes", 1440)
+		v.living_clock.call(&"flush_jobs")
+		await _frames(20)
+	while posmod(ValleyOrientation.visible_minute(v), 1440) / 60 != 10:
+		v.living_clock.call(&"advance_minutes", 60)
+		v.living_clock.call(&"flush_jobs")
+		await _frames(4)
+	var tl := ValleyLife.of(v).provider("townlife") as TownLife
+	var house := TownDuties.at(tl, v, sid, "counting")
+	ValleyDebtCollector.planted_nobody = true
+	var nobody := await _comes(v, 6.0)
+	ValleyDebtCollector.planted_nobody = false
+	_gate("TD8", nobody.is_empty(), "planted: a house that sends nobody is seen to send nobody")
+	var got := await _comes(v, 150.0)
+	var off := (got.get("from", Vector3.INF) as Vector3).distance_to(house["pos"] as Vector3) if not got.is_empty() else -1.0
+	_gate("TD7", bool(lent.get("ok", false)) and bool(house["ok"]) and off >= 0.0 and off < 12.0, "a loan lapsed, the counting house's man comes out of %s and speaks to him" % house.get("name", "no house"),
+		"first seen %.1f m from its door: %s" % [off, String(got.get("says", "")).left(140)])
+	var view := v.get_node(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	view._card.dismiss()
+	await _frames(4)

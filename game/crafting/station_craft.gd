@@ -481,6 +481,10 @@ func quote(session: Object, slot: int, station: String, item: ItemModel) -> Dict
 		var work := int((made as Dictionary).get("hours_cp", fair)) if made is Dictionary else fair
 		gf = float(fair - work + roundi(float(work) * gf)) / float(maxi(1, fair))
 	var price := maxi(1, int(round(float(fair) * gf * (sk_fx(session, slot, "smithing.sale_mult") if station == "forge" else 1.0))))  # cloud SK
+	# Cloud W: a dish that has stood for days feeds less (TableRules.food_share), and the innkeeper pays for what it feeds.
+	var share := TableRules.food_share(_ledger(session), item, _tick(session))
+	if share < 1.0:
+		price = maxi(1, int(round(float(price) * share)))
 	# A piece worth more than his day's purse is not turned away for good: he offers the purse, if that is half its worth or more.
 	var left := buyer_purse(session, station) - int(b["spent_cp"])
 	var short := price > left and left * 2 >= price

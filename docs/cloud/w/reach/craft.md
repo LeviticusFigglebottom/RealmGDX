@@ -315,6 +315,9 @@ Branch `claude/cloud-w-table`. Checked headless only; nothing here was seen.
   (stamina comes back a quarter slower: CRAFTING's "queasy", always and milder instead of by a draw); with the needs full it can give the ague, as before. No keeper buys it.
 - **Eat it** in the pack (`Eat`), from the quick bar, or off the kitchen's card ("Eat your stew").
 
+A dish that has stood is worth less, by the same share by which it feeds less (`TableRules.food_share`), and its tag counts
+what it still fills (`test_w_table_live` TB10).
+
 ### Now: mending
 
 On the forge's card, "Mend worn gear" (`MendRules`, `data/ai/valley_mend.json`, command `station_mend`):
@@ -330,8 +333,7 @@ On the forge's card, "Mend worn gear" (`MendRules`, `data/ai/valley_mend.json`, 
 ### Not done
 
 - The other buffs of CRAFTING section 9 (hearty, fortified, clear head, soothing) and palate fatigue: no rule in the walked
-  world reads them yet. A dish that has gone stale still sells at its full worth until it is spoilt.
-- The tag of a spoilt dish still counts what it would have filled ("Fills you"), above the words that say not to eat it.
+  world reads them yet.
 - Dishes do not show their state on the pack's picture, only in words.
 
 ### Photograph (PC, GPU)

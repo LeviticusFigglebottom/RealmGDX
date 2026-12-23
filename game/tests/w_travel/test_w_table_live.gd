@@ -12,6 +12,7 @@ extends SceneTree
 ##   TB7  it ends on time, says so, and the stamina is as it was
 ##   TB8  a dish in the pack goes off by the days, its tag says so; spoilt it feeds nobody and turns his stomach; the
 ##        innkeeper will not have it
+##   TB10 as it goes off, what its tag says it fills and what the innkeeper offers for it both fall
 ##   TB9  the same with the needs off and with the needs full, from the kitchen's own card
 ##   godot --headless --path game --script res://tests/w_travel/test_w_table_live.gd
 const TC := preload("res://tests/w_travel/w_table_common.gd")
@@ -196,15 +197,25 @@ func _run() -> void:
 
 	# ---- it goes off
 	var words: Array = []
+	var fills: Array = []       # [state, what its tag says it fills, what the innkeeper offers] by the day
+	var rx := RegEx.create_from_string("Fills you\\D*(\\d+)")
 	for _i in 4:
 		var page := await p.look_at_thing(kept)
 		if page != null:
 			words.append(p.tag_text(page).get_slice("Eaten now", 0).right(60))
+			var m := rx.search(p.tag_text(page))
+			var q := StationCraft.of(p.v.session).quote(p.v.session, slot, "kitchen", p.ledger().get_item(slot, kept))
+			fills.append([String(_fresh(kept)["state"]), int(m.get_string(1)) if m != null else 0, int(q["price"])])
 		await p.close_all()
 		if String(_fresh(kept)["state"]) == "spoiled":
 			break
 		await p.sleep_flagon()
 	_ok("TB8", String(_fresh(kept)["state"]) == "spoiled" and words.size() >= 3, "a stew goes off in the pack by the days", " | ".join(PackedStringArray(words)))
+	var less := fills.size() >= 3
+	for i in range(1, fills.size()):
+		if fills[i][0] != fills[i - 1][0]:
+			less = less and int(fills[i][1]) < int(fills[i - 1][1]) and int(fills[i][2]) < int(fills[i - 1][2])
+	_ok("TB10", less and fills[0][0] != fills[-1][0] and int(fills[-1][1]) == 0, "as it goes off its tag says it fills him less, and it is worth less", str(fills))
 	await p.station("kitchen")
 	var c0 := p.purse()
 	var sells := p.row("sell")

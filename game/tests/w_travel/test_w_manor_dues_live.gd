@@ -6,6 +6,8 @@ extends SceneTree
 ##   MD3  rents raised: more comes next week, a household falls short, and all who pay think less of the lord
 ##   MD4  F5 and F9 with the reeve on the way: he still comes; the short household let off is grateful
 ##   MD5  pressed instead, it is not, and the chest has the coin
+##   MD7  G063: a caravan met on the road to his land offers the lord its due, which goes into the chest; the next owes
+##        half, and nobody owes it to a man with no land there (planted: another town's road shows no such row)
 ##   MD6  planted: tenants who mind nothing are caught by MD3's and MD5's check
 ##   godot --headless --path game --script res://tests/w_travel/test_w_manor_dues_live.gd   (exit 0 = all pass)
 
@@ -150,6 +152,7 @@ func _run() -> void:
 	await p.close_all()
 	_ok("MD5", pressed and _love(who) < o1 and _chest() - c1 == due, "pressed, they are not, and the chest has it all", ["%d -> %d" % [o1, _love(who)], _chest() - c1, due])
 
+	await _caravans()
 	ValleyManorDues.planted_deaf = true
 	var l2 := _all_love()
 	await _next_tax_day()
@@ -161,3 +164,41 @@ func _run() -> void:
 	_ok("MD6", not moved, "PLANTED FAULT: tenants who mind nothing are caught", "%d -> %d" % [l2, _all_love()])
 	print("W_MANOR_DUES: %d failed" % _failed)
 	quit(1 if _failed > 0 else 0)
+
+
+## Meets a caravan bound for `to_id`, staged as the road stages one; the sum its card names as the due, 0 when it names none.
+func _caravan(to_id: int) -> int:
+	var rt := ValleyRoadTravel.of(p.v)
+	var slot := p.v.local_slot
+	var at := p.v.player_actor.global_position
+	rt._stage(slot, "caravan_merchant", {"to_id": to_id, "to_name": p.v.session.settlement_name(to_id), "from_id": 0, "from_name": "", "tick_to": 1}, {"at": at, "out": Vector3(1.0, 0.0, 0.0)})
+	rt.open_road(slot)
+	await p.frames(4)
+	var rx := RegEx.create_from_string("\\((\\d+) coppers?\\)")
+	for c: Dictionary in p.read_card().get("choices", []):
+		if String(c.id) == "tax" and bool(c.on):
+			var m := rx.search(String(c.text))
+			return int(m.get_string(1)) if m != null else -1
+	return 0
+
+
+func _caravans() -> void:
+	var s: ValleySession = p.v.session
+	var home := s.active_settlement_id
+	var c0 := _chest()
+	var first := await _caravan(home)
+	var took := await _click("tax")
+	await p.close_all()
+	var c1 := _chest()
+	var next := await _caravan(home)
+	await _click("leave")
+	await p.close_all()
+	var other := 0
+	for h: Dictionary in s.valley_map.hamlets:
+		if int(h["settlement_id"]) != home:
+			other = int(h["settlement_id"])
+	var away := await _caravan(other)
+	await _click("leave")
+	await p.close_all()
+	_ok("MD7", first > 0 and took and c1 - c0 == first and next == first / 2 and away == 0, "a caravan on his own road pays the due into the chest, the next one half, another town's none",
+		[first, c1 - c0, next, away])

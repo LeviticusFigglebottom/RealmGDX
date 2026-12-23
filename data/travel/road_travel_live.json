@@ -167,6 +167,8 @@
     "caravan_cargo_none": "It carries odds and ends.",
     "caravan_escort": "See it safely into {to} (fee {fee|money})",
     "caravan_raid": "Fall on it (the guards will remember you)",
+    "caravan_tax": "Take the road's due for {estate} ({sum|money})",
+    "caravan_taxed": "The carter counts out {sum|money} for the use of your road. It goes into the chest at {estate}. \"We will come lighter next time,\" he says.",
     "caravan_news": "Ask the carters for news",
     "caravan_escorted": "You walk the cart in through the last mile. The carters pay {fee|money} and speak well of you.",
     "caravan_plundered": "You strip the cart. A bounty of {bounty|money} is on your name; {dest} will feel the loss in its market.",

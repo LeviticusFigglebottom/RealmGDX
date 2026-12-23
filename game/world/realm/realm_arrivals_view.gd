@@ -44,6 +44,7 @@ class Walker extends RefCounted:
 	var stand_yaw := NAN
 	var pose_accum := 0.0
 	var quiet := 0.0              # role "debt": seconds until he speaks to the player again
+	var town := 0                 # a seeker: the settlement he set out in
 
 
 var host: Node = null
@@ -184,6 +185,10 @@ func _sync(rc: RealmCollectors) -> void:
 		var id := String(spec.id)
 		want[id] = spec
 		var w: Walker = walkers.get(id, null)
+		if w != null and String(spec.role) in SEEKERS and w.town != _town_now():      # his man has gone to another town, and he after him
+			_drop_rig(w)
+			walkers.erase(id)
+			w = null
 		if w == null:
 			w = _spawn(spec, now, rc)
 			if w == null:
@@ -201,9 +206,26 @@ func _sync(rc: RealmCollectors) -> void:
 			_leave(walkers[id2])
 
 
+func _town_now() -> int:
+	return int(_session().get(&"active_settlement_id")) if _session() != null else 0
+
+
+## The door of the house that does the counting in the town he is in now; Vector2.INF in the home valley.
+func _away_house() -> Vector2:
+	var life := ValleyLife.of(host)
+	var tl := life.provider("townlife") as TownLife if life != null else null
+	var house := TownDuties.at(tl, host as Node, _town_now(), "counting") if tl != null else {}
+	if not bool(house.get("ok", false)) or bool(house["home"]):
+		return Vector2.INF
+	return Vector2((house["pos"] as Vector3).x, (house["pos"] as Vector3).z)
+
+
 func _stand_of(spec: Dictionary) -> Vector2:
 	var st: Vector2 = spec.get("stand", Vector2.INF)
-	if String(spec.role) in SEEKERS:      # he sets out from the counting house's table
+	if String(spec.role) in SEEKERS:      # he sets out from the counting house's table, elsewhere from the house that serves as one
+		var house := _away_house()
+		if house != Vector2.INF:
+			return house
 		var tp := ValleyTravelPlaces.ensure(host)
 		var at: Variant = tp.use_point("counting_house") if tp != null else null      # theme-lint: ok (a place id)
 		return Vector2((at as Vector3).x, (at as Vector3).z) if at is Vector3 else RealmCollectors.COLLECTOR_STAND
@@ -216,6 +238,7 @@ func _spawn(spec: Dictionary, now: int, rc: RealmCollectors) -> Walker:
 	var w := Walker.new()
 	w.id = String(spec.id)
 	w.spec = spec
+	w.town = _town_now()
 	var stand := _stand_of(spec)
 	if stand == Vector2.INF:
 		return null
@@ -273,6 +296,11 @@ func _leave(w: Walker) -> void:
 	w.leaving = true
 	w.at_stand = false
 	w.walk = null
+	var back := _away_house() if String(w.spec.role) in SEEKERS else Vector2.INF
+	if back != Vector2.INF:      # back into the house he came out of; no road of the valley is near
+		w.path = PackedVector2Array([back])
+		w.path_i = 0
+		return
 	var road_path := _road_in(String(w.spec.get("road", "")))
 	if road_path.size() < 2 or String(w.spec.role) == "toll_keeper":
 		w.path = PackedVector2Array()

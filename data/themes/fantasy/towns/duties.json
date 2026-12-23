@@ -19,6 +19,7 @@
    "row": "Throw a pot", "hint": "A lump of {keeper}'s clay, and the kiln when it is fired.",
    "title": "{house}", "body": "{keeper} wipes the wheel down and sets a bucket of water by it. The kiln ticks as it cools."},
   {"id": "ferry", "kinds": ["wharf", "inn", "tavern", "general_shop"], "opens": "ferry", "home_prop": "ferry_landing",
-   "row": "Ask for the boat back over the water", "hint": "{keeper} knows when the ferryman puts out."}
+   "row": "Ask for the boat back over the water", "hint": "{keeper} knows when the ferryman puts out."},
+  {"id": "counting", "kinds": ["bank", "money_changer", "town_hall", "general_shop", "inn"]}
  ]
 }

@@ -32,7 +32,13 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 	grid.add_theme_constant_override(&"h_separation", 14)
 	grid.add_theme_constant_override(&"v_separation", 1)
 	box.add_child(grid)
+	var share := TableRules.food_share(opts.get("ledger", null), it, (opts["ledger"] as ItemLedger).now_tick()) if opts.get("ledger", null) != null else 1.0
 	for r: Dictionary in GearCatalog.stat_rows(it):
+		if String(r["key"]) == "food" and share < 1.0:      # cloud W: what a dish still gives after its days in the pack
+			if share <= 0.0:
+				continue
+			r["value"] = float(r["value"]) * share
+			r["text"] = "%.0f" % float(r["value"])
 		grid.add_child(_cell(String(r["label"]), true))
 		grid.add_child(_cell(String(r["text"]), false))
 		grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
