@@ -124,6 +124,8 @@ static func _prepare(def: Dictionary, own: Dictionary) -> Dictionary:
 	var out := {}
 	for hab: String in def:
 		var src: Dictionary = own.get(hab, def[hab])
+		if not own.has(hab) and own.has("else") and hab in ["lush", "dry", "verge"]:
+			src = own[String(own["else"])]           # no poppies in the verges of a land that has no meadows
 		if hab == "grass" or hab == "air":
 			out[hab] = src
 			continue

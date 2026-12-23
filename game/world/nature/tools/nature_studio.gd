@@ -1,10 +1,11 @@
 extends SceneTree
 ## The plants, trees and set pieces by themselves under the valley's kind of sun, for judging shapes and colours before
 ## walking to them. Needs a window.
-##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces]
+##   godot --path game --script res://world/nature/tools/nature_studio.gd -- out=<dir> [rows=plants,trees,under,pieces,cave]
 ##     [only=a,b] [season=0..4, its fraction how far through it] [hour=low]
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
+const Cave := preload("res://world/nature/cave_plants.gd")
 const Pieces := preload("res://world/nature/nature_pieces.gd")
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
@@ -91,10 +92,19 @@ func _run() -> void:
 			"pieces":
 				names = Pieces.KINDS
 				step = 17.0
+			"cave":                                         # as a cave shows them: no sun, a torch in the room, their own small lights
+				names = Cave.kinds()
+				step = 3.4
+				sun.visible = false
+				env.environment.background_color = Color("#0b0d12")
+				env.environment.ambient_light_energy = 0.16
+				fm.albedo_color = Color("#4c4a48")
 		names = names.filter(_wanted)
 		var per := 8 if row != "pieces" else 3
 		if row == "trees":
 			per = 6
+		elif row == "cave":
+			per = 5
 		var page := 0
 		while page * per < names.size():
 			var holder := Node3D.new()
@@ -118,6 +128,8 @@ func _run() -> void:
 						var mi := MultiMeshInstance3D.new()
 						mi.multimesh = mm
 						holder.add_child(mi)
+				elif row == "cave":
+					_cave(holder, nm, Vector3(x, 0, 0))
 				elif row == "pieces":
 					var r := Pieces.make(nm, 77 + i)
 					_mesh(holder, r, tmat, gmat, Vector3(x, 0, 0), 1.0, 2.0)
@@ -138,6 +150,15 @@ func _run() -> void:
 				"plants":
 					cam.position = Vector3(0, 1.5, 5.6)
 					cam.look_at(Vector3(0, 0.45, 0))
+				"cave":
+					var torch := OmniLight3D.new()
+					torch.position = Vector3(-3.0, 2.6, 5.0)
+					torch.light_color = Color("#ffb070")
+					torch.light_energy = 2.4
+					torch.omni_range = 16.0
+					holder.add_child(torch)
+					cam.position = Vector3(0, 3.0, 19.0 if page < 2 else 24.0)
+					cam.look_at(Vector3(0, 1.4 if page < 2 else 3.0, 0))
 				"under":
 					cam.position = Vector3(0, 4.0, 19.0)
 					cam.look_at(Vector3(0, 0.9, 0))
@@ -158,6 +179,32 @@ func _run() -> void:
 
 func _wanted(v: String) -> bool:
 	return _only.is_empty() or _only.has(v)
+
+
+## A plant of the caves with its light, beside a post as high as a man.
+func _cave(holder: Node3D, kind: String, at: Vector3) -> void:
+	var d := Cave.grow(kind, 0)
+	var am := ArrayMesh.new()
+	for side: Array in [[d["arrays"], false], [d["glow_arrays"], true]]:
+		if not (side[0] as Array).is_empty():
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, side[0])
+			am.surface_set_material(am.get_surface_count() - 1, Cave.material(side[1]))
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	mi.position = at + (Vector3(0, 1.3, 0) if kind == Cave.WALL else Vector3.ZERO)
+	holder.add_child(mi)
+	if d["glow"] != Color.BLACK:
+		var l := OmniLight3D.new()
+		l.light_color = d["glow"]
+		l.light_energy = 0.7
+		l.omni_range = 4.0
+		l.position = at + Vector3(0, float(d["height_m"]) * 0.6, 0.7)
+		holder.add_child(l)
+	var post := MeshInstance3D.new()
+	post.mesh = BoxMesh.new()
+	(post.mesh as BoxMesh).size = Vector3(0.08, 1.8, 0.08)
+	post.position = at + Vector3(1.6, 0.9, 0)
+	holder.add_child(post)
 
 
 func _mesh(holder: Node3D, r: Dictionary, tmat: Material, gmat: Material, at: Vector3, s: float, like: float, kind := "") -> void:

@@ -18,6 +18,7 @@ const HABITS := {
 	"lime": {"wide": 0.27, "stem": 0.24, "up": 1.1, "lean": 0.02, "kink": 0.08, "rings": [[0.36, 0.40, 5, 0.50, 0.95], [0.54, 0.46, 5, 0.54, 1.0], [0.72, 0.36, 4, 0.52, 1.05], [0.88, 0.0, 1, 0.52, 1.15]]},
 	"ash": {"wide": 0.25, "stem": 0.46, "up": 1.9, "lean": 0.03, "kink": 0.10, "rings": [[0.56, 0.52, 4, 0.36, 0.80], [0.71, 0.60, 5, 0.36, 0.85], [0.85, 0.34, 4, 0.34, 0.95], [0.96, 0.0, 1, 0.28, 1.2]]},
 	"beech": {"wide": 0.42, "stem": 0.28, "up": 0.25, "lean": 0.03, "kink": 0.06, "rings": [[0.40, 0.74, 7, 0.40, 0.46], [0.53, 0.66, 6, 0.42, 0.52], [0.68, 0.52, 5, 0.42, 0.56], [0.84, 0.18, 3, 0.42, 0.66]]},
+	"yew": {"wide": 0.52, "stem": 0.16, "up": 0.6, "lean": 0.05, "kink": 0.34, "rings": [[0.42, 0.74, 7, 0.30, 0.44], [0.60, 0.52, 5, 0.34, 0.50], [0.80, 0.22, 3, 0.32, 0.58]]},
 	"maple": {"wide": 0.32, "stem": 0.30, "up": 0.8, "lean": 0.05, "kink": 0.14, "rings": [[0.46, 0.50, 5, 0.50, 0.80], [0.66, 0.46, 5, 0.52, 0.84], [0.84, 0.06, 2, 0.52, 0.84]]},
 	"rowan": {"wide": 0.24, "stem": 0.30, "up": 1.6, "lean": 0.10, "kink": 0.18, "rings": [[0.50, 0.40, 4, 0.48, 1.0], [0.72, 0.36, 3, 0.46, 1.0], [0.90, 0.0, 1, 0.42, 1.1]]},
 	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
@@ -504,6 +505,32 @@ func _habit(hb: Dictionary) -> void:
 			var tall := float(rg[4])
 			ce.y = maxf(ce.y, CLEAR_M + q * tall * 1.12)
 			spots.append([ce, q, tall, lerpf(0.86, 1.08, float(k) / maxf(float(rings.size() - 1), 1.0)) * rr(0.94, 1.06)])
+	# A tree at the wood's edge or alone in a field: a skirt of low boughs, and a crown the wind has been at (`skirt` boughs, `broken` 0..1).
+	var broken := num("broken", 0.0)
+	if broken > 0.0:
+		stream(220)
+		var kept: Array = []
+		for i in spots.size():
+			var s0: Array = spots[i]
+			var gone := r() < broken * 0.32 and i > 0
+			var size_k := rr(1.0 - broken * 0.8, 1.0 + broken * 0.55)
+			var at := (s0[0] as Vector3) + Vector3(rr(-1, 1), rr(-0.4, 0.7), rr(-1, 1)) * w * broken * 0.42
+			var q0 := float(s0[1]) * size_k
+			at.y = maxf(at.y, CLEAR_M + q0 * float(s0[2]) * 1.12)
+			if not gone:
+				kept.append([at, q0, s0[2], s0[3]])
+		spots = kept
+	var skirt := int(num("skirt", 0.0))
+	if skirt > 0:
+		stream(230)
+		var turn2 := r() * TAU
+		for i in skirt:
+			var a4 := turn2 + TAU * (float(i) + rr(-0.35, 0.35)) / float(skirt)
+			var q4 := w * rr(0.17, 0.30)
+			var out4 := w * rr(0.62, 1.04)
+			var y4 := CLEAR_M + q4 * 0.52 + rr(0.0, 0.10) * h
+			var st := along(pts, y4 / bole)
+			spots.append([Vector3(st.x + cos(a4) * out4, y4, st.z + sin(a4) * out4), q4, 0.46, rr(0.80, 0.94)])
 	stream(240)
 	var limbs := 0
 	for s: Array in spots:
@@ -597,7 +624,7 @@ func _spire() -> void:
 		return
 	for i in tiers:
 		var t := float(i) / float(tiers)
-		var y := lerpf(bole, h * 0.965, t)
+		var y := lerpf(bole, h * 0.97, float(i) / float(maxi(tiers - 1, 1)))
 		var q := w * pow(1.0 - t, taper * 0.82) * rr(0.86, 1.12) + 0.13
 		var nf := int(clampf(5.0 + q * 5.5, 5.0, 12.0) * (1.0 if lod == NEAR else 0.62))
 		var o := along(pts, y / h)
@@ -630,7 +657,7 @@ func _spire() -> void:
 						leaf(f, u * 0.75 + side * s * 0.85 + Vector3(0, -0.10 * droop, 0), sl, sl * 0.46, nm, c0, c1, 0.45, open, false, -0.10)
 	for k in 4:
 		var a3 := TAU * float(k) / 4.0
-		leaf(pts[pts.size() - 1] - Vector3(0, 0.25, 0), Vector3(cos(a3) * 0.10, 1, sin(a3) * 0.10), 0.50, 0.09, Vector3(cos(a3), 0.3, sin(a3)).normalized(),
+		leaf(pts[pts.size() - 1] - Vector3(0, 0.42, 0), Vector3(cos(a3) * 0.13, 1, sin(a3) * 0.13), 0.78, 0.15, Vector3(cos(a3), 0.3, sin(a3)).normalized(),
 			col("needle", 0.5, 0.8), col("snow" if snow > 0.0 else "needle", 0.5, 1.1), 0.4)
 
 
