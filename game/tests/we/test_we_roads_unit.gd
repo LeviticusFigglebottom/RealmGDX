@@ -135,7 +135,7 @@ const SEASONS: Array[String] = ["spring", "summer", "autumn", "winter"]
 
 ## The best a hoard of `good` brings a day over the half year it takes: ninety days of buying `n` in the season worth `lo`,
 ## ninety of selling in the one worth `hi`, by the market's own rules: a unit bought or sold moves its price, half of that
-## is gone by morning, and the market's purse holds 2000 and gets 160 a day (`purse` false: it never runs dry).
+## is gone by morning, and the market's purse holds 2000 and gets 160 a day (`purse` false: it never runs dry, and no sale presses the price).
 ## `sell_bp` is what the stall pays of its price. {day, n}
 static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse := true) -> Dictionary:
 	var m := ValleyLand.cfg("market")
@@ -146,6 +146,8 @@ static func hoard(good: StringName, lo: float, hi: float, sell_bp: int, purse :=
 	var up_most := ValleyLand.step_of(m, "dearth_max_bp", g, 3000)
 	var down := ValleyLand.step_of(m, "glut_step_bp", g, 300)
 	var down_most := ValleyLand.step_of(m, "glut_max_bp", g, 3000)
+	if not purse:      # the planted fault: stalls that never tire of one good, either (cloud W's steeper timber caught it alone)
+		down = 0
 	for n: int in [1, 2, 3, 4, 6, 8, 12, 16, 24, 40]:
 		var coin := 0
 		var glut := 0
@@ -189,7 +191,7 @@ func _hoards(ws: WeatherClimateSim) -> void:
 				what = "%s, %d a day" % [g, int(h["n"])]
 		_ok("H", top < HONEST_DAY * 0.5, "the best hoard at %d%%: %.1f coppers a day (%s)" % [sell_bp / 100, top, what])
 	var bad := hoard(&"timber", 0.8, 3.0, 9000, false)
-	_ok("H", float(bad["day"]) > HONEST_DAY * 0.5, "(fault) firewood at three times its price and a purse without a bottom is caught: %.0f a day" % float(bad["day"]))
+	_ok("H", float(bad["day"]) > HONEST_DAY * 0.5, "(fault) firewood at three times its price a purse without a bottom and stalls that never tire are caught: %.0f a day" % float(bad["day"]))
 	# Things (ItemTrade): the keeper's own rates; no glut and no purse there, so laying by must not pay at all.
 	var worst := 0.0
 	var raw := 0.0

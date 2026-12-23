@@ -161,12 +161,10 @@ func _debt(v: LivingValley, sid: int, home_sid: int) -> void:
 	for _d in 14:
 		if not ValleyDebtCollector.debts(s, slot).is_empty():
 			break
-		v.living_clock.call(&"advance_minutes", 1440)
-		v.living_clock.call(&"flush_jobs")
+		ValleyOrientation.pass_minutes(v, 1440)      # with the Chronicle, whose days the collector keeps
 		await _frames(20)
 	while posmod(ValleyOrientation.visible_minute(v), 1440) / 60 != 10:
-		v.living_clock.call(&"advance_minutes", 60)
-		v.living_clock.call(&"flush_jobs")
+		ValleyOrientation.pass_minutes(v, 60)      # with the Chronicle, whose days the collector keeps
 		await _frames(4)
 	var tl := ValleyLife.of(v).provider("townlife") as TownLife
 	var house := TownDuties.at(tl, v, sid, "counting")
