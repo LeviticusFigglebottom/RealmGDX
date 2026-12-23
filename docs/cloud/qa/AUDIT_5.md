@@ -1,6 +1,6 @@
 # QA audit 5 (2026-12-23, 13:41 UTC): the verdict on next3 and next4, in one page
 
-**Trees:** `cloud-z-next3` ae3aa30aa, `cloud-z-next4` 69fef55be; T's camp on `cloud-t-one` adeb9f3ab. About 90 runs by keys and clicks, three players of QA side by side. No script error from the game in the runs read; a dozen runs were killed because the machine ran out of memory and were played again. Pictures: software renderer, NOT GPU-verified.
+**Trees:** `cloud-z-next3` ae3aa30aa, `cloud-z-next4` 69fef55be; T's camp on `cloud-t-one` adeb9f3ab. About 90 runs by keys and clicks, three players of QA side by side. No script error from the game in the runs read; seven runs were killed because the machine ran out of memory, and played again. Pictures: software renderer, NOT GPU-verified.
 **Detail:** `ROWS_3.md` (SP's rows, drawn in), `ROWS_4.md` (dungeons, bosses), `ROWS_5.md` (second setting, mod, Crown, league, plot), `LOOK_1.md` (the first five minutes, with pictures).
 
 ## Verdict

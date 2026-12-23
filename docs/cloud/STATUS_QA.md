@@ -2,7 +2,7 @@
 
 **2026-12-23 13:41 UTC, the fourth QA session: `qa/AUDIT_5.md`, one page, grades and the ten that would help most. SP's twenty rows are all answered (`qa/ROWS_3.md`).**
 - New: S09 yes; V10 yes for the deed, half for how he learns of it; A42 half; V95 half.
-- **Handoff.** Branches, all pushed: `claude/cloud-qa-rows` 15e8906f5 (next4 69fef55be with **all drivers but three groups: use this one**), `claude/cloud-qa-next4` 0dc18bc6f (war, story fight, will, heir), `claude/cloud-qa-dungeon` ebf1177e9 (dungeons, bosses), `claude/cloud-qa-modular` eb6456a95 (settings, mods, Crown, plot).
+- **Handoff.** Branches, all pushed: `claude/cloud-qa-rows` ff2ea80e9 (next4 69fef55be with **all drivers of all four: use this one**), `claude/cloud-qa-next4` 0dc18bc6f (war, story fight, will, heir), `claude/cloud-qa-dungeon` ebf1177e9 (dungeons, bosses), `claude/cloud-qa-modular` eb6456a95 (settings, mods, Crown, plot).
 - **How to work here:** a Godot run takes 3 GB; never more than three at once on this machine. Pictures work: `xvfb-run` with `--rendering-driver opengl3`, `pt_look.gd`, two minutes a boot.
 - **Blocked, waiting on others:** seed 1's first dungeon again (the lead names the branch with the puzzles by hand); next5 (Z, not green); the camp in the one tree (T, Z).
 - **Not done, free to take:** a plot that ends in exile or on the gallows; a second ending of The Crown; the council's evening with him in the hall; the other bank of the river; a rich arsonist; thirty days in one world (S5).
