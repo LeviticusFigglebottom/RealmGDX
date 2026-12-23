@@ -65,6 +65,9 @@ func _run() -> void:
 				var y := foot.y + 4.0
 				while y < top.y - 0.5:
 					var c := Vector3i((Vector3(foot.x, y + 0.5, foot.z) + face * 0.5).floor())
+					if c.y < 0:
+						y += 4.0
+						continue
 					if vol.get_voxel(c.x, c.y, c.z) == 0:
 						bad.append("%d/%d a rung missing at %s" % [s, lv, str(c)])
 						break
@@ -115,7 +118,9 @@ func _run() -> void:
 		await _phys(20)
 		var on := func() -> bool: return hero.on_line != null
 		var toward := start + (out if down else -out) * 3.0
+		print("   he stands at %s of the ladder (up, aside, out), on the floor: %s, high %.2f, top_out %s" % [str(c.of(hero.global_position)), hero.is_on_floor(), c.high, c.top_out])
 		var took: bool = await _go(toward, 240, on)
+		print("   after walking at it: %s, move_dir %s" % [str(c.of(hero.global_position)), str(hero.move_dir)])
 		# up is toward the ladder, down is away from it
 		var arrived: bool = await _go(hero.global_position + (out if down else -out) * 30.0, 60 * 12, func() -> bool: return sd.climbed_to(SLOT, hero.global_position) != "")
 		await _phys(2)
