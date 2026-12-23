@@ -18,6 +18,10 @@
 | QA audit 4, the dead man who "knows your face" | in `cloud-x-life` | `test_valley_crime_chain` 30 checks |
 | next (slice plan): standing felt in talk, asks and doors | `claude/cloud-x-rank` | started |
 
+**05:25 UTC, on the merged tree** (`cloud-x-life` `f4f8300fb` and on): `test_defeat_frame` and `test_sleep_frame` green on a quiet box (longest frame 84 to 97 ms), `test_life_law` 22/22, crime_notice, crime_seen, fix_crime, life_bond, life_companions, life_factions, life_family_home, life_property and 25 neighbours green, data_tools 97/97. Last runs under way: the inheritance journey 13/14 (its last red was the test's own comparison, mended) and the suites after the newest repairs.
+**Faults of the game found by these runs and mended:** a companion killed just before F9 died again in the loaded journey (the old bodies were kept); after any load skills, factions, companions and houses told their news to the feed left behind; the law's waits lost up to an hour between the sky and the Chronicle each time.
+**QA's 04:20 list:** the bribed sergeant keeps his word (he neither arrests for it nor tells it); "Fidgets" is gone (it was the catch-all for everybody without a quirk). The starts of station greeted as strangers are in `cloud-x-rank`.
+
 **QA's 2 to 9 s waking frames:** yes, the autosave, but the sleep's own, not a held-back one. Headless it is written inside the wake's frame (3.1 and 3.7 s measured, 1.6 to 1.8 s of CPU). In a window a worker writes it, and the hitch was the reading of the session: 280 to 430 ms, on top of 160 to 220 ms for the hours. Now both go in small parts behind the card.
 
 ## Handoff 2 (2026-12-22, second X session): the 13:35 ET order is done
