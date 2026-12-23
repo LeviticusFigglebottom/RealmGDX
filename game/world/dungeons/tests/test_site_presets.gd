@@ -106,13 +106,13 @@ func _voxels(id: String, p: Dictionary) -> Array:
 	_ok(s.is_empty(), "P2b:" + id, "room to fight, clear height, ways wide enough, after dressing", str(s.slice(0, 5)))
 	_ok(SitePresetProof.view_faults(p, built).is_empty(), "P2c:" + id, "the boss's room is seen from the way in", "%d places" % SitePresetProof.sight(p, built[0]))
 	var st := SitePresetProof.steps_of(p, built)
-	var said := "%d down, %d wide, risers %d, %d high, disc %d, %d stands (%d by a jump), %d out of his reach" % [int(st.fall), int(st.w), int(st.riser), int(st.head),
+	var said := "%d down, %d wide, risers %d, %d high, disc %d, %d stands (%d off the walked floor), %d out of his reach" % [int(st.fall), int(st.w), int(st.riser), int(st.head),
 		int(st.disc), int(st.stands), int(st.jumped), int(st.safe)]
 	if GO_DOWN.has(id):
 		_ok((st.faults as Array).is_empty(), "PSa:" + id, "one comes down into the boss's room by steps, and nobody is out of his reach", "%s %s" % [said, str(st.faults) if not (st.faults as Array).is_empty() else ""])
 		_steps_planted(id, p, built, st)
 	else:
-		_ok(int(st.fall) == 0, "PSb:" + id, "this one is gone into level", said)
+		_ok(int(st.fall) == 0 and int(st.safe) == 0, "PSb:" + id, "this one is gone into level, and nobody is out of his reach", "%d stands (%d off the walked floor)" % [int(st.stands), int(st.jumped)])
 	var r := SitePresetProof.play(p, built)
 	_ok(bool(r.ok), "P3a:" + id, "played from the mouth to the boss and out behind shut doors, puzzles by their own moves, then every secret, saved and loaded",
 		str((r.why as Array).slice(0, 5)) if not bool(r.ok) else "%d locks, puzzle moves %s, %d rounds, %.1f s" % [int(r.locks), str((r.puzzles as Dictionary).values()), int(r.rounds), (Time.get_ticks_msec() - t) / 1000.0])

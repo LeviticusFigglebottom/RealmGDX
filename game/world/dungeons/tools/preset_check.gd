@@ -50,7 +50,7 @@ func _one(a: PackedStringArray, id: String, seed_v: int, biome: String) -> int:
 		print("  built in %d ms, the end seen from %d places in the first room" % [Time.get_ticks_msec() - t, SitePresetProof.sight(p, built[0])])
 		if ((p.levels[0] as Dictionary).rooms[String(p.mission.boss.room)] as Dictionary).has("steps"):
 			var st := SitePresetProof.steps_of(p, built)
-			print("  steps: %d down, %d wide, risers %d, %d high over them, disc %d, %d stands (%d by a jump), %d out of his reach%s" % [int(st.fall), int(st.w),
+			print("  steps: %d down, %d wide, risers %d, %d high over them, disc %d, %d stands (%d off the walked floor), %d out of his reach%s" % [int(st.fall), int(st.w),
 				int(st.riser), int(st.head), int(st.disc), int(st.stands), int(st.jumped), int(st.safe), "" if (st.faults as Array).is_empty() else ": %s" % str(st.faults)])
 			bad += (st.faults as Array).size()
 		for part: Array in [["walk", SitePresetProof.walk_faults(p, built)], ["space", SitePresetProof.space_faults(p, built)],

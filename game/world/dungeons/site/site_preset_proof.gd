@@ -20,8 +20,8 @@ const STEPS_W := 48                  # the steps' least width
 const STEPS_HEAD := 44               # the least height over every tread: the lens 2.35 m up, with room round it
 const RISER := 4
 const JUMP := 10                     # what a hero jumps up to
-const ARM := 20                      # a boss strikes this far (voxels, middle to middle): under the least of MonsterAI's own ...
-const ARM_UP := 12                   # ... and this far up or down
+const ARM := 20                      # a boss strikes this far (voxels, middle to middle): inside the 1.5 m he stands off at ...
+const ARM_UP := 18                   # ... and this far up or down (the shortest of their primary attacks reaches 1.2 m)
 
 
 static func plan_for(id: String, seed_v := 4242, biome := "mixed_forest", near := {}) -> Dictionary:
@@ -185,7 +185,7 @@ static func space_faults(p: Dictionary, built: Array) -> Array:
 ## The boss's room come down into by steps, read from the voxels as they stand after dressing (doors open):
 ## {faults, fall (voxels from the way in down to the fight), w (clear width of the steps), riser (the highest), head (least
 ## height over a tread), disc (clear radius), stands (places a hero gets to in the room, on foot or by jumps), jumped (of
-## them by jumps), safe (of them out of the boss's reach), at}. A boss walks where DungeonBestiary lets him.
+## them off the walked floor), safe (of them out of the boss's reach), at}. A boss walks where DungeonBestiary lets him.
 static func steps_of(p: Dictionary, built: Array) -> Dictionary:
 	var lv := int((p.mission.boss as Dictionary).level)
 	var rid := String((p.mission.boss as Dictionary).room)
@@ -280,7 +280,7 @@ static func steps_of(p: Dictionary, built: Array) -> Dictionary:
 	return out
 
 
-## Where a hero gets to in the boss's room (on foot, by a jump, by another from there), and how many of those places no
+## Where a hero gets to in the boss's room (on foot, by jumps, on foot again up there), and how many of those places no
 ## blow of the boss can reach from any place he can walk to.
 static func _boss_reach(p: Dictionary, b: Dictionary, lv: int, rm: Dictionary, full: Callable, out: Dictionary) -> void:
 	var lo: Vector3i = rm.lo
@@ -288,7 +288,7 @@ static func _boss_reach(p: Dictionary, b: Dictionary, lv: int, rm: Dictionary, f
 	var o: Vector3i = b.get("origin", Vector3i.ZERO)
 	var reach: Dictionary = SiteDungeonWalk.lint(b, p, lv, {keep_reach = true}).get("reach", {})
 	var cols := {}                                    # Vector2i -> [heights one stands at]
-	var stands := {}                                  # place -> by a jump
+	var stands := {}                                  # place -> off the walked floor
 	for c: Vector3i in reach:
 		if c.x < lo.x - 16 or c.x >= hi.x + 16 or c.z < lo.z - 16 or c.z >= hi.z + 16 or c.y < lo.y - 8 or c.y >= hi.y:
 			continue
@@ -322,14 +322,15 @@ static func _boss_reach(p: Dictionary, b: Dictionary, lv: int, rm: Dictionary, f
 			if stand.call(q.x + 3, y, q.z, 6) >= 0 and stand.call(q.x - 3, y, q.z, 6) >= 0 and stand.call(q.x, y, q.z + 3, 6) >= 0 and stand.call(q.x, y, q.z - 3, 6) >= 0:
 				his[q] = true
 				todo.append(q)
-	# up a jump, and up another from there (looked for a quarter of a metre apart)
+	# whatever else he gets to, looked for a quarter of a metre apart in the voxels: up a jump, about on foot from there and
+	# up again as far as it goes, and any floor the walk flood does not know (the boss walks on nothing else)
 	var from: Array = stands.keys().filter(func(c: Vector3i) -> bool: return posmod(c.x, 4) == 0 and posmod(c.z, 4) == 0)
-	for _k in 2:
+	while not from.is_empty():
 		var next: Array = []
 		for c: Vector3i in from:
 			for dx: int in [-8, -4, 0, 4, 8]:
 				for dz: int in [-8, -4, 0, 4, 8]:
-					for y in range(c.y + JUMP, c.y + RISER, -1):
+					for y in range(c.y + JUMP, c.y - RISER - 1, -1):
 						if not full.call(c.x + dx, y - 1, c.z + dz) or full.call(c.x + dx, y, c.z + dz):
 							continue
 						var q := Vector3i(c.x + dx, y, c.z + dz)

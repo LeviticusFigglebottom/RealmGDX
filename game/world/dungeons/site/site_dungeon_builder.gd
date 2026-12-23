@@ -894,8 +894,10 @@ class _B extends RefCounted:
 				while y < size.y - 1 and air(x, y, z):
 					y += 1
 				head = mini(head, y - landing)
-			var lo := Vector3i(mini(a0, a1), fy, c - w / 2) if ax == 0 else Vector3i(c - w / 2, fy, mini(a0, a1))
-			var hi := Vector3i(maxi(a0, a1) + 1, int(rm.top), c - w / 2 + w) if ax == 0 else Vector3i(c - w / 2 + w, int(rm.top), maxi(a0, a1) + 1)
+			# (their whole breadth and the landing to the wall: the walk flood reads the heights it is told of, and a boss walks
+			# on nothing the flood does not know)
+			var lo := Vector3i(r.position.x, fy, r.position.y)
+			var hi := Vector3i(r.end.x, int(rm.top), r.end.y)
 			stairs.append({id = "%s:steps" % String(rm.id), edge = String(d.edge), width = w, rise = RISE, going = GOING, min_headroom = head,
 				foot = Vector3i(a0, fy, c) if ax == 0 else Vector3i(c, fy, a0), top = Vector3i(a1, landing, c) if ax == 0 else Vector3i(c, landing, a1),
 				lo = lo, hi = hi, axis = ax, dir = out, spiral = false})
