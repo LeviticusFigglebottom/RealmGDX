@@ -166,7 +166,11 @@ func _pay_owed_time(lv: Node) -> void:
 	var owed := bl.take_owed_minutes(_slot(lv))
 	if owed <= 0 or s.surfaces == null or s.surfaces.slots.count() > 1:
 		return
-	last_paid_min = ValleyLawLife.pass_minutes(lv, owed)
+	last_paid_min = owed
+	if ValleyOrientation.behind_card(lv):
+		ValleyLawLife.pass_hours(lv, owed, func() -> void: pass, ValleyOrientation.WORK_TITLE, ValleyOrientation.WAIT_LINE)
+	else:
+		last_paid_min = ValleyLawLife.pass_minutes(lv, owed)
 
 
 var _trainer_body: StandIns = null
@@ -185,6 +189,11 @@ func _stand_trainer(lv: Node) -> void:
 
 # ------------------------------------------------------------------ (a) felt in play
 
+## The loyal companions at the player's side, folded in after the hand and the tree (ValleyCompanionLife.bond_mods). A
+## test plants its faults here.
+var bond_fn: Callable = ValleyCompanionLife.bond_mods
+
+
 ## Puts the weapon in hand's felt modifiers on the player's own body. Returns what was applied ({} = untrained).
 func apply_felt_mods(lv: Node) -> Dictionary:
 	var actor := lv.get(&"player_actor") as RigActor
@@ -196,6 +205,9 @@ func apply_felt_mods(lv: Node) -> Dictionary:
 	var sk := ValleySkillBookLife.of(lv)
 	if sk != null and sk.book() != null:
 		mods = ValleySkillBookLife.weapon_felt(sk.book(), _slot(lv), mods)  # cloud SK: the tree's weapon keys
+	var pr: Variant = _session(lv).get(&"progression")
+	if pr != null:
+		mods = bond_fn.call((pr as Object).get(&"companion_party"), lv.get_node_or_null(ValleyWarBand.NODE_NAME), _slot(lv), mods)
 	actor.skill_mods = mods
 	if actor.fsm != null:
 		actor.fsm.draw_speed_mult = float(mods.get("draw_mult", 1.0)) if String(mods.get("family", "")) == "ranged" else 1.0
