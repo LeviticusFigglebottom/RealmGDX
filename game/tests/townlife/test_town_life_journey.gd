@@ -124,6 +124,9 @@ func _run() -> void:
 	var hour2 := TownLife.hour_of(v)
 	_gate("TJ5", slept and TownLife.now_min(v) > t0 + 300.0 and hour2 >= 6.5 and hour2 < 9.0, "a night's sleep: the player wakes at %.1f h" % hour2, "the inn's bed")
 	# ---- morning: open; buy bread
+	if TownLife.hour_of(v) < 7.05:                              # first light may come a minute before the shutters go up
+		ValleyLawLife.pass_minutes(v, 10)
+		await process_frame
 	await _go(v, shop)
 	_gate("TJ6", tl.is_open_now(v, shop) and LJ.prompt(v).contains(String(TownCatalog.kind("general_shop")["words"]["verb"])), "at first light the shop is open", LJ.prompt(v))
 	await D.press(&"interact")
