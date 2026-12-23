@@ -263,6 +263,7 @@ func open_court(lv: Node) -> Dictionary:
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
+		choices.append_array(ValleyHuntingLaw.of(lv).court_rows(lv, slot))   # cloud WE: the village was hungry
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "Belorgard's court", "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
 
@@ -301,6 +302,7 @@ func open_fence(lv: Node) -> Dictionary:
 			"hint": ("He offers %s for the lot." % VoiceWords.money(lw.fence_quote(slot))) if not goods.is_empty() else "You carry nothing he would want."},
 	]
 	choices.append_array(ValleyHorseDealings.of(lv).fence_rows(lv, slot))   # cloud WE: a horse that is not his
+	choices.append_array(ValleyHuntingLaw.of(lv).quiet_rows(lv, slot))      # cloud WE: game nobody asks about
 	if not owned:
 		choices.append({"id": "buy_disguise", "text": "Buy a hood and coat (%s)" % VoiceWords.money(ValleyLaw.DISGUISE_PRICE_CP), "enabled": true,
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
@@ -348,6 +350,11 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				_say(lv, pl)
 				open_verdict(lv, "The clerk's roll", pl, false)
 				return
+			if id == "plead_hunger":
+				var hl := ValleyHuntingLaw.of(lv).plead_hunger(lv, slot)      # cloud WE
+				_say(lv, hl)
+				open_verdict(lv, "The verdict", hl, false)
+				return
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))
 			var held := bool(r.get("ok", false)) and lw.serving(slot)
@@ -382,6 +389,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 					r2 = lw.take_job(slot)
 				"collect_job":
 					r2 = lw.collect_job(slot)
+				"we_game":
+					r2 = ValleyHuntingLaw.of(lv).sell_quietly(lv, slot)
 				_:
 					if id.begins_with("horse_sell:"):
 						r2 = ValleyHorseDealings.of(lv).fence_sell(lv, slot, id.trim_prefix("horse_sell:"))

@@ -684,6 +684,8 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 			return "murder"
 		"Vandalism":
 			return "damage to property"
+		"Poach":
+			return "poaching"                         # cloud WE
 		"Fine":
 			return "an unpaid fine"
 	return kind.to_lower()

@@ -362,7 +362,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	return out
 
 
-func interact_prompt(_lv: Node, t: Dictionary) -> String:
+func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
@@ -372,7 +372,8 @@ func interact_prompt(_lv: Node, t: Dictionary) -> String:
 		return "[@interact] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
 	var r := wn.rec(id)
 	if not r.is_empty():
-		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
+		var hl := ValleyHuntingLaw.of(lv)          # cloud WE: whose game it is, before he shoots
+		return "[@interact] " + String((r.get("words", {}) as Dictionary).get("prompt", "")) + (hl.prompt_tail(lv, id) if hl != null else "")
 	return ""
 
 
@@ -1190,8 +1191,11 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			choices.append({"id": String(c[0]), "text": String(w.get(String(c[1]), "")), "hint": String(w.get(String(c[2]), "")) if String(c[2]) != "" else "", "enabled": true})
 	var title_key := "ground_title" if String(wn.rec(id)["kind"]) == "ground" else "nest_title"
 	var body_key := "ground_body" if String(wn.rec(id)["kind"]) == "ground" else "nest_body"
-	return {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
+	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
 		"facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+	if ValleyHuntingLaw.of(lv) != null:
+		ValleyHuntingLaw.of(lv).on_spec(lv, id, spec)        # cloud WE: the law of the ground, the licence, the forester
+	return spec
 
 
 func _raids_word(id: String, ns: Dictionary, day: int) -> String:
@@ -1242,6 +1246,9 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				out["taken"] = 1
 				out["goods"] = goods
 				out["text"] = WildPlaces.fill(String(w.get("stalk_ok", "")), {"yield": _yield_words(goods)})
+				if ValleyHuntingLaw.of(lv) != null and ValleyHuntingLaw.kept(id):
+					out["law"] = ValleyHuntingLaw.of(lv).on_kill(lv, slot, id, (lv.get(&"player_actor") as Node3D).global_position)   # cloud WE
+					out["text"] = String(out["text"]) + " " + ValleyHuntingLaw.of(lv).last_line
 				if float(ns.get("n", 0.0)) <= wn.floor_of(id) + 0.5:
 					_rumour(lv, "wild_ground:%s:thin:%d" % [id, day], WildPlaces.fill(String(w.get("hunted_rumour", "")), vars))
 			else:
