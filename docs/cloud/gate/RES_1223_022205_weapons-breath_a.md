@@ -12,3 +12,30 @@ Mended in the scratch clone only, and running again:
 +		if String(rec.species) == "goblin_tribe" and gob.is_empty():
 ```
 - test_bout_and_guard: PASS, 110 s. The others follow.
+
+## 02:41 UTC: what has run, every row of the mended test_valley_breath
+```
+  [PASS] [BR0] in the barrow, before a goblin
+  [PASS] [BR1] he is up with 6.0 s of breath, told 'You get back on your feet. They give you a breath: step away, bind your wounds.'
+  [FAIL] [BR2] health 100 to 100, it stood 0.3 m off at the nearest, still minding him; he walked 2.3 m
+  [PASS] [BR3] after it he goes down a second time and gets up
+  [PASS] [BR4] 5.7 s left behind his guard, 0.0 after his own blow
+  [PASS] [BR5] planted: without the breath he is hurt within its six seconds
+```
+(BR5, the planted row, was still to come when this was written.)
+- **BR2 is red:** his health stays whole (100 to 100) and the goblin minds him, but it stands 0.3 m from him at the nearest where more than 1.6 m is asked. In the last 3 s of the breath the test walks him to the left, 2.3 m in all, so he may have walked up to it himself: the row does not tell the two apart.
+
+| suite | 2fbc6d7b | seconds |
+|---|---|---|
+| test_bout_and_guard | PASS | 110 |
+| test_health_and_minute | PASS | 216 |
+| test_ws8b_ranged_spells | PASS | 40 |
+| test_ws8_dungeon_occupants | **10/11, W3** | 77 |
+| test_every_foe_hurts | **5/6, EF2** | 109 |
+| test_foes_come, test_journey_card | running | - |
+
+```
+[FAIL] [W3] The giant spider spins live MatterSim mon_web at its quarry (cells blamed on it) -- web 0 -> 0, blame_slot=13 cells=0, events=0, tick 0.12 ms over 40 frames
+[FAIL] EF2 the cut takes health from every foe: { "bandit_skirmisher": 12.0, "bandit_cleaver": 0.0, "bandit_marksman": 17.9, ... } UNHURT ["bandit_cleaver"]
+```
+- Both red ones run on a62d002e now, and a second time here.
