@@ -48,6 +48,8 @@ var sit := &""                # &"" | &"sit" | &"sit_ground"
 var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
+var aim_off := Vector2.ZERO   # where a shot, a cast or a throw goes: rad to the left of the body's front, rad up (the actor's, each tick)
+var aim_w := 0.0              # how far the body is turned and bent along it (RigAim)
 var look_yaw := 0.0           # rad, + = to the figure's left: the head (and the trunk a little) turned to someone in a talk
 var _look := 0.0
 var family := &""             # &"blade" | &"heavy" | &"" (unarmed) | Phase 6 families
@@ -449,7 +451,26 @@ func evaluate(dt: float) -> Dictionary:
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
 		p[&"plant"] = Vector3(plant_w, 0.16 if deep else 0.07, 0.0)
 	_last = p
-	return _to_radians(p)
+	var out := _to_radians(p)
+	_aim_on(dt, dead or yield_w > 0.5)
+	if aim_w > 0.001:
+		out[&"aim"] = Vector3(aim_off.x, aim_off.y, aim_w)
+	return out
+
+
+## The body goes along the shot from the moment the bow comes up until the follow-through is over; a crossbow while it is
+## shouldered; a staff while it is charged and thrust; a throw from the arm going back to its following through.
+const AIM_UP_S := 0.13
+func _aim_on(dt: float, helpless: bool) -> void:
+	var want := 0.0
+	if not helpless and fsm != null and _mclip == &"":
+		var attacking := fsm.is_attack()
+		if _last_weapon_stance == &"bow_draw" or (saddle != null and saddle.shoots()):
+			var rel := 1.0 - smoothstep(0.3, 0.62, _bow_rel_t) if _bow_rel_t >= 0.0 else 0.0
+			want = maxf(rel, 1.0 if fsm.state == ActionFSM.State.WINDUP and wind_w <= 0.0 else 0.0)
+		elif attacking and (throwing != &"" or casting):
+			want = 1.0 if fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE] else 1.0 - smoothstep(0.1, 0.4, fsm.state_t)
+	aim_w = move_toward(aim_w, want, dt / AIM_UP_S) if dt > 0.0 else aim_w
 
 
 # ---------- 1. base ----------
@@ -1390,7 +1411,7 @@ func _bow_string() -> float:
 func _bow_key() -> String:
 	if shooter != &"":
 		return "%s|%.3f|%.3f|%.3f|%.3f" % [shooter, bow_draw_weight, _bow_rel_t, wind_w, t if shooter == &"sling" and bow_draw_weight > 0.0 else 0.0]
-	return "%.3f|%.3f|%.3f" % [_bow_string(), _bow_nock_w(), _bow_rel_t]
+	return "%.3f|%.3f|%.3f|%.3f" % [_bow_string(), _bow_nock_w(), _bow_rel_t, minf(_bow_wind_t, BOW_NOCK_T)]
 
 
 ## The bow's stance targets: the body comes side-on and the bow arm up before the string comes back (the draw
@@ -1403,7 +1424,9 @@ func _bow_spec(sp: Dictionary) -> Dictionary:
 	if _bow_rel_t >= 0.0:
 		rel = 1.0 - smoothstep(0.22, 0.62, _bow_rel_t)
 		snap = smoothstep(0.0, 0.05, _bow_rel_t) * (1.0 - smoothstep(0.3, 0.6, _bow_rel_t))
-	var drawn_w := maxf(smoothstep(0.0, 0.55, d), rel)
+	# The bow comes up while the string hand is at the quiver: an arrow is never on the string of a bow that hangs across him.
+	var up := smoothstep(0.02, 0.15, _bow_wind_t) if _bow_wind_t > 0.0 else 0.0
+	var drawn_w := maxf(maxf(smoothstep(0.0, 0.55, d), rel), up)
 	if drawn_w > 0.0:
 		sp = RigPoseKit.mix(sp, RigStances.stance_spec(&"bow_draw", &"drawn"), drawn_w)
 	var nk := _bow_nock_w()
@@ -1445,6 +1468,7 @@ func _shooter_spec(sp: Dictionary) -> Dictionary:
 ## The sling's whirl: slow at first and faster as it is drawn, so its pace says how hard it will be loosed (turns a second).
 const SLING_TURNS := Vector2(1.3, 3.4)
 var whirl := 0.0              # radians
+var casting := false          # the blow in hand is a spell (the host says so)
 var throwing := &""           # what throw the blow in hand is (Throwing `pose`); &"" = a blow
 
 

@@ -86,6 +86,7 @@ var _bind_inv := {}
 var _body: Node3D        # the whole body (root_rot turns this about the feet)
 var _hands_posed := false
 var _in_gear_ik := false
+var _aim := Vector3.ZERO          # the pose's &"aim" (RigAim)
 const GRIP_POLE := Vector3(0.35, -0.3, 0.35)   # the forward hand's elbow out and forward: the arm passes before the chest
 var _grip_pole := GRIP_POLE
 var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
@@ -968,6 +969,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
 	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
 	_grip_pole = pose.get(&"grip_pole", GRIP_POLE)
+	_aim = pose.get(&"aim", Vector3.ZERO)
 	if _hands_posed:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
@@ -1644,6 +1646,16 @@ func _rest_in_body(b: StringName) -> Transform3D:
 	return local if par == &"" else _rest_in_body(par) * local
 
 
+## What was a bone's front (+Z of the body) when it was bound, in the bone's own axes.
+func bind_front(b: StringName) -> Vector3:
+	if not _bind_fronts.has(b):
+		_bind_fronts[b] = _rest_in_body(b).basis.orthonormalized().inverse() * Vector3.BACK
+	return _bind_fronts[b]
+
+
+var _bind_fronts := {}
+
+
 ## The walk's legs (lane prod-motion): each ankle is put where the gait has that foot (RigAnimator._step_legs) and the leg
 ## is bent to it from wherever the pose, the posture and the load have left the hips, so a foot that stands on the ground
 ## stays on its spot whatever the body above it does, for every length of leg. `how` = (weight, way of travel x, z).
@@ -1868,6 +1880,11 @@ func _gear_ik(g: Vector3) -> void:
 				var hand_h := (global_transform.affine_inverse() * sock.origin).y
 				slide = clampf(float(carried.get_meta(&"butt_m")) - hand_h / up, -0.4, 0.4) * minf(g.z / PLANT_FULL, 1.0)
 		carried.position = Vector3(0.0, slide + haft_out, 0.0)
+	var bow := _held_with(&"set_draw_amount")
+	if bow != null and not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
+		bow.call(&"set_draw_amount", g.y)
+	if _aim.z > 0.001:
+		RigAim.turn(self, _aim, bow if bow != null else carried)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		if main != null and main.has_meta(&"in_hand"):
@@ -1901,10 +1918,7 @@ func _gear_ik(g: Vector3) -> void:
 					and g.x > 0.999 and grip.position.y > least + 0.001:
 				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
 				target = grip.global_position
-	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
-		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
-			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
 			_take(&"_r", nock.global_position, bow.global_transform.basis.y, torso.global_transform * Vector3(-0.9, 0.1, -0.35), 1.0,
