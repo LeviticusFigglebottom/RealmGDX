@@ -9,6 +9,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/bloom_far.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
@@ -117,7 +118,7 @@ ivec2 bank_cover(vec3 wp, float steep, int mat, int state) {
 	if (smoothstep(mat == 3 ? 0.22 : 0.4, mat == 3 ? 0.95 : 0.7, steep) < own) {
 		return ivec2(mat * 4 + state, 0);
 	}
-	float lean = mat == M_SCREE ? 0.22 : (mat == 3 ? 0.06 : 0.0);
+	float lean = mat == M_SCREE ? 0.08 : (mat == 3 ? 0.06 : 0.0);
 	float bare = bank_bare(p, steep) + lean;
 	int tone = clamp(int(vnoise3(p * vec3(0.7, 1.9, 0.7) + 11.0) * 5.0 - 0.5), 0, 3);
 	if (bare > 0.0) {
@@ -173,6 +174,7 @@ void fragment() {
 	int mat = ms / 4;
 	int state = ms - mat * 4;
 	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
+	float px = length(fwidth(world_pos.xz));
 	float under_lip = 1.0;
 	if (region_look && world_nrm.y > 0.04 && world_nrm.y < 0.965 && (mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS || mat == M_SCREE)) {
 		// A bank's cover lies in patches along the slope. The page's cells are squares on the map, so on a steep bank each is an
@@ -188,6 +190,10 @@ void fragment() {
 	}
 	if (region_look) {
 		alb = look_recolour(alb, ms, world_pos, world_nrm, face_kind) * under_lip;   // region pages only (RegionBiomeLook)
+	}
+	if (world_nrm.y > 0.04) {
+		vec4 far_bloom = bloom_far(world_pos.xz, length(VERTEX), mat, px);     // the flowers past the reach of their plants
+		alb = mix(alb, far_bloom.rgb, far_bloom.a);
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && (face_kind - floor(face_kind + 0.05) > 0.1 || (face_kind > 9.5 && face_kind < 10.5))) {
 		// Turf and soil round over their steps: the face takes most of the sky and sun its top does. A small step is a fold in
