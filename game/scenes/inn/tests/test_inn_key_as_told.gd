@@ -45,15 +45,22 @@ func _look(at: Vector3) -> void:
 	sc.pc.cam_pitch = clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.6, 0.6)
 
 
-## Waits until the lens has come round to where he looks (five frames without a move).
+## Waits for the lens to come round to where he looks (it is never quite still: he breathes) and for the door he last
+## swung to hang still, since its handle, and so his reach to it, moves with the leaf.
 func _still() -> void:
 	var still := 0
-	var was := Transform3D()
-	for _i in 90:
+	var hung := Vector3.ZERO
+	var at := a.global_position
+	for _i in 120:
 		await _frames(1)
-		still = still + 1 if (sc.pc.cam as Camera3D).global_transform.is_equal_approx(was) else 0
-		was = (sc.pc.cam as Camera3D).global_transform
-		if still >= 5:
+		if Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() > 0.3:
+			return                     # he has been put back on the floor: the spot is no good
+		var hang := Vector3.ZERO
+		for x: DungeonDoor in sc._doors:
+			hang += x.handle_position()
+		still = still + 1 if hang.is_equal_approx(hung) else 0
+		hung = hang
+		if still >= 7:
 			break
 
 
@@ -140,7 +147,7 @@ func _run() -> void:
 	var plant := Vector3.INF
 	for pl: Array in places:
 		for r: float in [1.2, 2.0, 2.8]:
-			for k in 7:
+			for k in (7 if r < 2.5 else 3):     # thickest within the old 2.2 m
 				for facing: float in [1.0, -1.0]:
 					var ang := TAU * k / 7.0 + r
 					var c: Vector3 = pl[2]
