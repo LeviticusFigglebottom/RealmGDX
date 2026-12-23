@@ -1,0 +1,20 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Riding",
+    "doc": "The beast under you: her pace, her wind, your seat, and fighting from her back.",
+    "work": "riding"
+  },
+  "perks": {
+    "riding_2b": {
+      "name": "Deep Seat"
+    },
+    "riding_3a": {
+      "name": "Bare Back"
+    },
+    "riding_8b": {
+      "name": "Known Call"
+    }
+  }
+}

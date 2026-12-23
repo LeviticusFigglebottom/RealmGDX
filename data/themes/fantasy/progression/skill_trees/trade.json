@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Trade",
+    "doc": "Buying cheap and selling dear at the stalls, and keeping the craft buyers glad to see you.",
+    "work": "haggling"
+  },
+  "perks": {
+    "trade_1a": {
+      "name": "Sharp Bargainer",
+      "doc": "You pay 8 in a hundred less for goods at the market stall."
+    },
+    "trade_1b": {
+      "name": "Honest Weight",
+      "doc": "The stall pays you 8 in a hundred more for what you sell (never near what it would charge you)."
+    },
+    "trade_2a": {
+      "name": "Regular Custom",
+      "doc": "Each craft buyer takes one more piece from you a day (4, not 3)."
+    },
+    "trade_2b": {
+      "name": "Many Buyers",
+      "doc": "A craft buyer's glut lowers his price to you a quarter less."
+    },
+    "trade_3a": {
+      "name": "Good Patter",
+      "doc": "The stall pays you 6 in a hundred more."
+    },
+    "trade_3b": {
+      "name": "Thrifty Eye",
+      "doc": "You pay 6 in a hundred less at the stall."
+    },
+    "trade_4a": {
+      "name": "Spread the Load",
+      "doc": "A buyer's glut lowers his price to you a fifth less."
+    },
+    "trade_4b": {
+      "name": "Known Face",
+      "doc": "Each craft buyer takes one more piece from you a day."
+    },
+    "trade_5a": {
+      "name": "Both Sides of the Stall",
+      "doc": "You pay 6 in a hundred less and are paid 6 in a hundred more at the stall."
+    },
+    "trade_5b": {
+      "name": "Workshop Trade",
+      "doc": "Craft buyers take one more piece a day and their glut weighs less."
+    },
+    "trade_6a": {
+      "name": "Silver Scales",
+      "doc": "The stall pays you 8 in a hundred more."
+    },
+    "trade_6b": {
+      "name": "Hard Haggler",
+      "doc": "You pay 8 in a hundred less at the stall."
+    },
+    "trade_7a": {
+      "name": "Standing Order",
+      "doc": "Each craft buyer takes one more piece from you a day."
+    },
+    "trade_7b": {
+      "name": "Wide Market",
+      "doc": "A buyer's glut lowers his price to you a quarter less."
+    },
+    "trade_8a": {
+      "name": "Bulk Buyer",
+      "doc": "You pay 8 in a hundred less at the stall."
+    },
+    "trade_8b": {
+      "name": "Seller's Name",
+      "doc": "The stall pays you 8 in a hundred more."
+    },
+    "trade_9a": {
+      "name": "Patient Dealer",
+      "doc": "Glut weighs a fifth less with craft buyers, and the stall charges you less."
+    },
+    "trade_9b": {
+      "name": "Busy Hands",
+      "doc": "Craft buyers take one more piece a day, and the stall pays you more."
+    },
+    "trade_10a": {
+      "name": "Merchant Prince",
+      "doc": "You pay a tenth less at the stall."
+    },
+    "trade_10b": {
+      "name": "Golden Tongue",
+      "doc": "The stall pays you a tenth more (never near what it would charge you)."
+    }
+  }
+}

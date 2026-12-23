@@ -51,16 +51,16 @@ const MATERIAL_TIER_DMG_MULT := {
 }
 
 const FALLBACK_WEAPONS := {
-	"wpn.blade.arming": {"id": "wpn.blade.arming", "family": "blade", "hands": 1, "reach_m": 0.95, "speed": 1.0, "swing": {"cut": 18, "crush": 2}, "thrust": {"pierce": 16}, "ap": 0.10, "poise": 1.0, "stamina": 1.0, "block_eff": 0.70, "parry": 1.0},
+	"wpn.blade.arming": {"id": "wpn.blade.arming", "family": "blade", "hands": 1, "reach_m": 0.95, "speed": 1.0, "swing": {"cut": 18, "crush": 2}, "thrust": {"pierce": 16}, "ap": 0.10, "poise": 1.0, "stamina": 1.0, "block_eff": 0.75, "parry": 1.0},
 	"wpn.blade.long": {"id": "wpn.blade.long", "family": "blade", "hands": [1, 2], "reach_m": 1.10, "speed": 0.92, "swing": {"cut": 21, "crush": 2}, "thrust": {"pierce": 19}, "ap": 0.15, "poise": 1.15, "stamina": 1.10, "block_eff": 0.75, "parry": 1.10},
-	"wpn.blade.curved": {"id": "wpn.blade.curved", "family": "blade", "hands": 1, "reach_m": 0.90, "speed": 1.10, "swing": {"cut": 19}, "thrust": {"pierce": 9}, "ap": 0.0, "poise": 0.90, "stamina": 0.95, "block_eff": 0.65, "parry": 0.90},
-	"wpn.heavy.axe": {"id": "wpn.heavy.axe", "family": "heavy", "hands": 1, "reach_m": 0.85, "speed": 1.0, "swing": {"cut": 21, "crush": 3}, "ap": 0.10, "poise": 1.40, "stamina": 1.15, "block_eff": 0.45, "parry": 0.60},
-	"wpn.heavy.great_axe": {"id": "wpn.heavy.great_axe", "family": "heavy", "hands": 2, "reach_m": 1.30, "speed": 1.0, "swing": {"cut": 26, "crush": 4}, "ap": 0.15, "poise": 1.80, "stamina": 1.40, "block_eff": 0.55, "parry": 0.50},
-	"wpn.blunt.mace": {"id": "wpn.blunt.mace", "family": "blunt", "hands": 1, "reach_m": 0.80, "speed": 1.0, "swing": {"crush": 19}, "ap": 0.35, "poise": 1.50, "stamina": 1.10, "block_eff": 0.45, "parry": 0.60},
-	"wpn.blunt.warhammer": {"id": "wpn.blunt.warhammer", "family": "blunt", "hands": 2, "reach_m": 1.25, "speed": 0.90, "swing": {"crush": 24, "pierce": 8}, "ap": 0.45, "poise": 1.75, "stamina": 1.30, "block_eff": 0.50, "parry": 0.55},
-	"wpn.polearm.lucerne": {"id": "wpn.polearm.lucerne", "family": "polearm", "hands": 2, "reach_m": 1.90, "speed": 0.90, "swing": {"crush": 24, "pierce": 8}, "thrust": {"pierce": 16}, "ap": 0.45, "poise": 1.75, "stamina": 1.30, "block_eff": 0.50, "parry": 0.55},
-	"wpn.polearm.spear": {"id": "wpn.polearm.spear", "family": "polearm", "hands": [1, 2], "reach_m": 2.00, "speed": 1.0, "swing": {"cut": 8}, "thrust": {"pierce": 20}, "ap": 0.20, "poise": 1.00, "stamina": 1.00, "block_eff": 0.50, "parry": 0.80},
-	"wpn.polearm.halberd": {"id": "wpn.polearm.halberd", "family": "polearm", "hands": 2, "reach_m": 2.20, "speed": 0.85, "swing": {"cut": 26, "crush": 4}, "thrust": {"pierce": 20}, "ap": 0.30, "poise": 1.70, "stamina": 1.35, "block_eff": 0.55, "parry": 0.70},
+	"wpn.blade.curved": {"id": "wpn.blade.curved", "family": "blade", "hands": 1, "reach_m": 0.90, "speed": 1.10, "swing": {"cut": 19}, "thrust": {"pierce": 9}, "ap": 0.0, "poise": 0.90, "stamina": 0.95, "block_eff": 0.70, "parry": 0.90},
+	"wpn.heavy.axe": {"id": "wpn.heavy.axe", "family": "heavy", "hands": 1, "reach_m": 0.85, "speed": 1.0, "swing": {"cut": 21, "crush": 3}, "ap": 0.10, "poise": 1.40, "stamina": 1.15, "block_eff": 0.55, "parry": 0.60},
+	"wpn.heavy.great_axe": {"id": "wpn.heavy.great_axe", "family": "heavy", "hands": 2, "reach_m": 1.30, "speed": 1.0, "swing": {"cut": 26, "crush": 4}, "ap": 0.15, "poise": 1.80, "stamina": 1.40, "block_eff": 0.70, "parry": 0.50},
+	"wpn.blunt.mace": {"id": "wpn.blunt.mace", "family": "blunt", "hands": 1, "reach_m": 0.80, "speed": 1.0, "swing": {"crush": 19}, "ap": 0.35, "poise": 1.50, "stamina": 1.10, "block_eff": 0.55, "parry": 0.60},
+	"wpn.blunt.warhammer": {"id": "wpn.blunt.warhammer", "family": "blunt", "hands": 2, "reach_m": 1.25, "speed": 0.90, "swing": {"crush": 24, "pierce": 8}, "ap": 0.45, "poise": 1.75, "stamina": 1.30, "block_eff": 0.65, "parry": 0.55},
+	"wpn.polearm.lucerne": {"id": "wpn.polearm.lucerne", "family": "polearm", "hands": 2, "reach_m": 1.90, "speed": 0.90, "swing": {"crush": 24, "pierce": 8}, "thrust": {"pierce": 16}, "ap": 0.45, "poise": 1.75, "stamina": 1.30, "block_eff": 0.65, "parry": 0.55},
+	"wpn.polearm.spear": {"id": "wpn.polearm.spear", "family": "polearm", "hands": [1, 2], "reach_m": 2.00, "speed": 1.0, "swing": {"cut": 8}, "thrust": {"pierce": 20}, "ap": 0.20, "poise": 1.00, "stamina": 1.00, "block_eff": 0.65, "parry": 0.80},
+	"wpn.polearm.halberd": {"id": "wpn.polearm.halberd", "family": "polearm", "hands": 2, "reach_m": 2.20, "speed": 0.85, "swing": {"cut": 26, "crush": 4}, "thrust": {"pierce": 20}, "ap": 0.30, "poise": 1.70, "stamina": 1.35, "block_eff": 0.70, "parry": 0.70},
 	"wpn.short.dagger": {"id": "wpn.short.dagger", "family": "short", "hands": 1, "reach_m": 0.50, "speed": 1.15, "swing": {"cut": 11}, "thrust": {"pierce": 15}, "ap": 0.15, "poise": 0.50, "stamina": 0.75, "block_eff": 0.35, "parry": 0.90},
 	"wpn.ranged.longbow": {"id": "wpn.ranged.longbow", "family": "ranged", "hands": 2, "draw_time": 0.85, "hold_time": 1.4, "speed_mps": 58.0, "dmg_mult": 1.45, "range_eff_m": 70.0},
 	"wpn.unarmed.fists": {"id": "wpn.unarmed.fists", "family": "unarmed", "hands": 1, "reach_m": 0.6, "speed": 1.0, "swing": {"crush": 8}, "ap": 0.0, "poise": 0.8, "stamina": 0.8, "block_eff": 0.15, "parry": 0.5},
@@ -68,7 +68,7 @@ const FALLBACK_WEAPONS := {
 }
 
 const FALLBACK_SHIELDS := {
-	"shd.buckler": {"id": "shd.buckler", "mass_kg": 1.5, "block_eff": 0.80, "stability": 1.2, "cover_deg": 40, "planks": 0, "parry": 1.5, "bash_poise": 1.6},
+	"shd.buckler": {"id": "shd.buckler", "mass_kg": 1.5, "block_eff": 0.93, "stability": 1.2, "cover_deg": 40, "planks": 0, "parry": 1.5, "bash_poise": 1.6},
 	"shd.round": {"id": "shd.round", "mass_kg": 4.0, "block_eff": 0.95, "stability": 1.0, "cover_deg": 90, "planks": 6, "parry": 0.9, "bash_poise": 2.5},
 	"shd.heater": {"id": "shd.heater", "mass_kg": 5.0, "block_eff": 0.95, "stability": 0.9, "cover_deg": 110, "planks": 7, "parry": 0.8, "bash_poise": 2.3},
 	"shd.tower": {"id": "shd.tower", "mass_kg": 9.0, "block_eff": 1.00, "stability": 0.8, "cover_deg": 160, "planks": 10, "parry": 0.6, "bash_poise": 3.0},
@@ -411,7 +411,10 @@ func build_active_weapon_node() -> Node3D:
 	var st := get_active_loadout()
 	if bool(st.get("empty", true)) or (String(st["archetype"]) == UNARMED and not VoxelGear.has_item(String(st.get("model", "")))):
 		return null
-	return WeaponMeshFactory.build_item(String(st.get("model", "")), String(st["archetype"]), String(st.get("material_tier", "steel")))
+	var n := WeaponMeshFactory.build_item(String(st.get("model", "")), String(st["archetype"]), String(st.get("material_tier", "steel")))
+	if n != null:
+		n.set_meta(&"weapon_id", String(st.get("weapon_id", "")))
+	return n
 
 
 func build_active_shield_node() -> Node3D:

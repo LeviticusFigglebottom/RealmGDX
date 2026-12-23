@@ -9,6 +9,7 @@ count per file and category, and fails when a file gains one. Ranked analysis: `
 python3 -I -B tools/theme_lint/theme_lint.py check
 python3 -I -B tools/theme_lint/theme_lint.py report --out docs/prod/theme/FINDINGS.md
 python3 -I -B tools/theme_lint/theme_lint.py shrink
+python3 -I -B tools/theme_lint/theme_lint.py branches   # B5 hard gate (T03), absolute, no baseline
 ```
 
 - **noun / rule:** a word from `terms.json` (groups structure, role, item, species = noun; currency, feudal,
@@ -17,6 +18,10 @@ python3 -I -B tools/theme_lint/theme_lint.py shrink
 - **palette:** a non-grey `"#rrggbb[aa]"` literal or a numeric `Color(...)`, `Color8(...)`, `Color.html(...)`.
 - **path:** a literal holding `themes/fantasy` or exactly `"fantasy"`.
 - **branch:** a theme id compared with a string literal (`theme_id == "x"`, `== "fantasy"`, `match theme_id`).
+- **T03 (`branches`, the B5 hard gate):** any branch finding, and any string literal that is exactly a theme id
+  other than the default (`"prehistoric"`, `"steampunk"`...), in every scope, gated or report-only, fails. No
+  baseline: the answer must be none. Themes are found from data (`ThemeRegistry.build_default`); code compares with
+  `ThemeData.DEFAULT_ID` only. Planted faults in `tests/test_theme_lint.py` (`test_branches_gate_*`).
 - Gated scopes (in `terms.json`): `game/core`, `game/economy`, `game/themes/*.gd`, `chronicle/src`,
   `chronicle/gdx/src`, `gdx/src`, `game/world`, `game/quests`, `game/ui`. `report` also covers the
   audit-only scopes `game/scenes`, `chronicle/theme` and `pc_models` (the PC lanes' rig, mount, actor, people,

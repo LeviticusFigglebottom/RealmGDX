@@ -637,9 +637,14 @@ void intent_demography(Ctx& c) {
     fx birth_p = fx_mul(fx_mul(F(24, 100), fx_add(F(35, 100), fx_mul(F(65, 100), fs))), w.P.growth_rate);
     // Split-off households take the most rewarding trade here: price over base, times local yield.
     u8 need_good = GOOD_STAPLE; fx bestv = 0;
+    // v2: a hungry town's new households take to the fields and flocks. Below a month of food in store the land's
+    // own trades (STAPLE, FARE) weigh up to 4x (1 + 3 x the shortfall), so a cold town short of food grows its
+    // farmers back instead of drifting into crafts while it starves (docs/WORLD_VITALITY.md, run F).
+    const fx hunger_w = w.P.gen_v2 ? fx_add(FX_ONE, fx_mul(fx_from_int(3), fx_sub(FX_ONE, fx_clamp(fs, 0, FX_ONE)))) : FX_ONE;
     for (u8 g = 0; g < NUM_GOODS; ++g) {
         fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), s.yield[g]);
         if (g == GOOD_STAPLE) v = fx_mul(v, F(13, 10));                         // the fields always need hands
+        if ((g == GOOD_STAPLE || g == GOOD_FARE) && hunger_w != FX_ONE) v = fx_mul(v, hunger_w);
         if (s.workers[g] >= s.land[g]) v = v / 4;                               // no land left: a quarter yield
         if (g == GOOD_TOOL || g == GOOD_LUXURY)                                  // a smithy needs iron to work
             v = fx_mul(v, fx_clamp(fx_ratio(s.stock[GOOD_METAL], s.demand[GOOD_METAL] + FX_ONE), 0, FX_ONE));
@@ -649,11 +654,12 @@ void intent_demography(Ctx& c) {
     // times as much here, takes that trade up; about one in five such households a year (a fixed slice of the
     // household's own hash, so no extra draw), never the land's own (STAPLE, FARE) and never a notable's household.
     fx trade_v[NUM_GOODS] = {};
-    const bool trades_move = w.P.economy_living && need_good != GOOD_STAPLE;
+    const bool trades_move = w.P.economy_living && (need_good != GOOD_STAPLE || w.P.gen_v2);   // v2: a sunk trade may take to the fields
     if (trades_move) {
         for (u8 g = 0; g < NUM_GOODS; ++g) {
             fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), s.yield[g]);
             if (g == GOOD_STAPLE) v = fx_mul(v, F(13, 10));
+            if ((g == GOOD_STAPLE || g == GOOD_FARE) && hunger_w != FX_ONE) v = fx_mul(v, hunger_w);
             if (s.workers[g] >= s.land[g]) v = v / 4;
             trade_v[g] = v;
         }

@@ -35,6 +35,7 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
 const PLACE_TITLE := "The Sunken Vault"
 const PLACE_LINE := "Beneath the drowned stair"
+const PAUSE_LINE := "Your journey is kept from the hour you set out. What you find here is kept when you are home."
 
 ## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
 signal return_to_menu_requested
@@ -127,6 +128,9 @@ var _teardown_done := false
 ## toggle and the quick-view keys are developer tools (`--dev-shortcuts`).
 var vault_player_mode := false
 var vault_player_hud: PlayerHudT = null
+## The launcher's travel config; with `vault_road` (VaultJourney.pack_for) his own purse and pack came down with him.
+var session_config := {}
+var vault_journey: VaultJourney = null
 var vault_pause: ValleyPauseMenu = null
 var vault_prefs: ClientPrefsStore = null
 var vault_binder: InputBinder = null
@@ -189,6 +193,8 @@ func _ready() -> void:
 	_vault_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 	if vault_player_mode:
 		_mount_player_hud()
+		if session_config.get("vault_road") is Dictionary:
+			vault_journey = VaultJourney.mount(self, session_config["vault_road"], vault_hud_ctx.get("ledger") as ItemLedger, local_slot)
 
 
 ## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
@@ -253,11 +259,17 @@ func _mount_player_hud() -> void:
 		if recapture and _walking and DisplayServer.get_name() != "headless":
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
-	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PLACE_LINE, true)
+	host.on_back_taken = _panel_takes_back
+	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
 	add_child(vault_pause)
 	_vault_host = host
 	set_view(&"entrance")
 	_mount_hero.call_deferred()
+
+
+## The altar, the traps, the Warden and the alcove shut on the back key before the pause menu opens.
+func _panel_takes_back() -> bool:
+	return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
 
 
 ## The player's hero at the entrance: their created body (CreatorJourney.slot_desc_or, the slot the launcher

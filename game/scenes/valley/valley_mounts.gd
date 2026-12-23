@@ -8,8 +8,9 @@ extends Node3D
 ##
 ## One node under LivingValley (`of()`), built from ValleyEconomyBinding.after_world_ready. Everything is keyed by
 ## player slot; the local slot's input arrives here first (a child gets _unhandled_input before its parent): interact
-## mounts, dismounts or opens the stable's card; `call_horse` whistles. Fighting from the saddle is not in this
-## release: an attack, guard, dodge or shove asked for in the saddle does nothing but tell the player to dismount.
+## mounts, dismounts or opens the stable's card; `call_horse` whistles. Fighting from the saddle needs a war saddle
+## (lane N water, ValleySaddle); otherwise an attack, guard, dodge or shove asked for in the saddle does nothing but
+## tell the player to dismount (guard, dodge and shove always).
 
 signal mount_acquired(slot: int, horse_id: String, how: String)
 signal mounted(slot: int, horse_id: String)
@@ -265,7 +266,7 @@ static func stable_boxes() -> Array[AABB]:
 		var o: Array = m.get("origin", [0, 0, 0])
 		var xf: Transform3D = p["xf"]
 		var oy := int(o[1])
-		for v_v: Variant in (m.get("voxels", []) as Array):
+		for v_v: Variant in AiVoxelModels.cells_of(String(p["model"])):
 			var v: Array = v_v
 			var vy := int(v[1]) - oy
 			if vy < STABLE_SOLID_LO or vy > STABLE_SOLID_HI:
@@ -663,8 +664,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	var op := cmd.op
 	if op == &"sit":
 		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
-	if a.saddle != null and op in [&"attack_press", &"block"]:
-		return                            # he may fight up there (SaddleFight): the body has it
+	if a.saddle != null and op in [&"attack_press", &"attack_release", &"attack_retarget", &"block"]:
+		return                            # a rider in a war saddle fights up there (SaddleFight, ValleySaddle): the body has it
 	var refused := false
 	match op:
 		&"attack_press", &"shove":
@@ -681,7 +682,14 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	combat_refusals += 1
 	combat_refused.emit(slot, op)
 	if op != &"block" or bool(cmd.args.get("on", false)):
-		_toast(MountData.prompt("fight"))
+		_toast(_refusal_line(slot))
+
+
+## Why he may not do that up there. In a riding saddle the line names the war saddle; in a war saddle it is the shove, the
+## dodge or the spell that needs the ground.
+func _refusal_line(slot: int) -> String:
+	var gear := ValleySaddle.find(host)
+	return MountData.prompt("on_foot" if gear != null and gear.can_fight(slot) else "fight")
 
 
 # ------------------------------------------------------------------ calling, stabling
@@ -697,7 +705,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_toast(MountData.prompt("call_stabled"))
 		return {"ok": false, "error": "stabled"}
 	var d := hb.global_position.distance_to(a.global_position)
-	if d > MountData.rf("call_radius_m", 160.0):
+	if d > MountData.rf("call_radius_m", 160.0) * float(rider_skill(_book(), slot)["call"]):   # cloud SK: riding
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
 	hb.call_to(a.global_position)
@@ -786,9 +794,17 @@ func try_interact(slot: int) -> bool:
 ## rail) or "maud", "distance_m"}, {} for nothing. The nearest wins, so a horse tied at the rail no longer hides the
 ## card from someone standing at the rail; Maud is talked to only when she is clearly nearer than the rail (the rail
 ## is where business is done), awake and in the yard.
+## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var t := _own_interact_target(slot)
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses"):
+		return {}
+	return t
+
+
+func _own_interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
-	if a == null or terrain == null:
+	if a == null or terrain == null or a.is_down():
 		return {}
 	var best := {}
 	var best_d := INF
@@ -888,7 +904,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif riding.has(slot) and event.is_action_pressed(&"cast_bolt", false, true):
 		combat_refusals += 1
 		combat_refused.emit(slot, &"cast")
-		_toast(MountData.prompt("fight"))
+		_toast(_refusal_line(slot))
 		get_viewport().set_input_as_handled()
 
 
@@ -921,15 +937,8 @@ func prompt_for(slot: int) -> String:
 
 func _sync_prompt() -> void:
 	var txt := prompt_for(_slot())
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get("hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_clear_prompt()
 
 
 func _clear_prompt() -> void:
@@ -973,8 +982,8 @@ func card_choices(slot: int) -> Array:
 	if not (owned.get(slot, {}) as Dictionary).has(hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
-		out.append({"id": "buy", "text": "Buy %s (%d copper)" % [hname, price],
-			"hint": shut if not awake else (("Your purse holds %d copper." % have) if have >= price else ("Your purse holds %d copper; she costs %d." % [have, price])),
+		out.append({"id": "buy", "text": "Buy %s (%s)" % [hname, VoiceWords.money(price)],
+			"hint": shut if not awake else (("Your purse holds %s." % VoiceWords.money(have)) if have >= price else ("Your purse holds %s; she costs %d." % [VoiceWords.money(have), price])),
 			"enabled": awake and have >= price})
 		if quest_offer.has(slot):
 			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": "Maud may have work that would pay for her" if awake else shut, "enabled": awake})
@@ -987,6 +996,12 @@ func card_choices(slot: int) -> Array:
 			out.append({"id": "stable", "text": "Stable %s" % hname, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
 	if awake:
 		out.append({"id": "talk", "text": "Talk with %s" % String(MountData.master().get("name", "Maud")), "hint": "", "enabled": true})
+	var gear := ValleySaddle.find(host)
+	if gear != null and owns_horse(slot):
+		var row := gear.stable_card_row(slot)            # lane N water: tack and gear
+		if not gear.owns_item(slot, "war_saddle"):
+			row["hint"] = MountData.line("war_saddle_hint").format({"price": int(MountGear.item("war_saddle").get("price_cp", 0))})
+		out.append(row)
 	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
 	return out
 
@@ -1002,7 +1017,7 @@ func _present_card(notice: Dictionary) -> void:
 		"subtitle": "%s, stablemaster" % String(MountData.master().get("name", "")),
 		"body": body_line,
 		"facts": [{"k": "Horse", "v": "%s, a bay mare" % String(MountData.horse(hid).get("name", ""))},
-			{"k": "Price", "v": "%d copper" % price_cp(hid)}],
+			{"k": "Price", "v": VoiceWords.money(price_cp(hid))}],
 		"notice": notice,
 		"choices": card_choices(slot),
 		"show_hints": true,
@@ -1037,6 +1052,10 @@ func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "talk":
 		_card.dismiss()
 		talk_to_master(_card_slot)
+		return
+	if choice_id == "gear" and ValleySaddle.find(host) != null:
+		_card.dismiss()
+		ValleySaddle.find(host).open_card(_card_slot)   # lane N water: the gear card
 		return
 	var out := choose(_card_slot, choice_id)
 	if choice_id == "earn" or (bool(out.get("ok", false)) and choice_id in ["saddle", "stable"]):
@@ -1209,9 +1228,9 @@ func _physics_process(dt: float) -> void:
 		var step := _accum
 		_accum = 0.0
 		_tick_master(step)
+		_apply_rider_skill(slot)
 		for k: Variant in _remark_cool.keys():
 			_remark_cool[k] = float(_remark_cool[k]) - step
-		_sync_prompt()
 
 
 ## prod-first-look: the lantern on the stable's bracket (rendering/hung_lantern.gd), lit with the village's windows.
@@ -1229,6 +1248,8 @@ func _burn_lantern() -> void:
 func _process(dt: float) -> void:
 	_burn_lantern()
 	_drive_camera(_slot(), dt)
+	if terrain != null:
+		_sync_prompt()      # every frame, after the body has moved: the words never lag the key (ValleyKeyGate.put_words)
 
 
 func _residents() -> ValleyResidents:
@@ -1397,3 +1418,34 @@ func draw_meshes() -> int:
 		for hb: Variant in (d as Dictionary).values():
 			n += (hb as HorseBody).draw_meshes()
 	return n
+
+
+# ------------------------------------------------------------------ cloud SK: the riding tree
+
+func _book() -> SkillBook:
+	var sess := _session()
+	return SkillBook.of(sess) if sess != null else null
+
+
+## The rider's tree on the horse: {speed (riding.speed_mult), drain (riding.drain_mult), call
+## (riding.call_radius_mult)}; all 1.0 with no book or no perk.
+static func rider_skill(b: SkillBook, slot: int) -> Dictionary:
+	if b == null:
+		return {"speed": 1.0, "drain": 1.0, "call": 1.0}
+	return {"speed": b.fx(slot, "riding.speed_mult"), "drain": b.fx(slot, "riding.drain_mult"),
+		"call": b.fx(slot, "riding.call_radius_mult")}
+
+
+## Puts the rider's tree on the horse he rides (HorseBody.rider_speed, rider_drain); every other horse of the slot
+## goes back to 1.0 (a horse runs on her own legs when nobody rides her).
+func _apply_rider_skill(slot: int) -> void:
+	var rs := rider_skill(_book(), slot)
+	var ridden := String(riding.get(slot, ""))
+	for hid: Variant in (bodies.get(slot, {}) as Dictionary):
+		var hv: Variant = (bodies[slot] as Dictionary)[hid]
+		if not is_instance_valid(hv) or not (hv is HorseBody):
+			continue
+		var hb := hv as HorseBody
+		var on := String(hid) == ridden and hb.mode == &"ridden"
+		hb.rider_speed = float(rs["speed"]) if on else 1.0
+		hb.rider_drain = float(rs["drain"]) if on else 1.0

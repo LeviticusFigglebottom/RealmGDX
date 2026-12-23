@@ -424,6 +424,49 @@ def write_baseline(path: Path, data: dict) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def theme_named(text: str, suffix: str = ".gd") -> list[tuple[int, str]]:
+    """(line, snippet) for each string literal that is exactly a theme id other than the default one ("prehistoric",
+    "steampunk", ...): core naming a theme. Lines carrying the pragma are skipped, as in scan_text."""
+    split = split_line_gd if suffix == ".gd" else split_line_cpp
+    state: dict = {}
+    out = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        _, lits = split(raw, state)
+        if PRAGMA in raw:
+            continue
+        for lit in lits:
+            if lit.strip().lower() in THEME_IDS[1:]:
+                out.append((n, raw.strip()[:80]))
+                break
+    return out
+
+
+def branches(root: Path = ROOT, terms: dict | None = None) -> list[str]:
+    """B5 hard gate (T03): every theme branch (`theme == "x"`, `match theme_id`, `== "fantasy"`) and every literal
+    naming a non-default theme, in every scope the lint knows, gated or report-only (boot and PC model code too).
+    Absolute: no baseline, the answer must be none."""
+    terms = terms or load_terms()
+    scopes = dict(terms["scopes"])
+    scopes.update(terms["report_only"])
+    errs, seen = [], set()
+    for specs in scopes.values():
+        for spec in specs:
+            for rel in iter_scope(root, spec):
+                if rel in seen:
+                    continue
+                seen.add(rel)
+                p = root / rel
+                text = p.read_text(encoding="utf-8", errors="replace")
+                for n, cat, _, snip in scan_text(text, p.suffix, terms):
+                    if cat == "branch":
+                        errs.append(f"ERROR   T03 {rel}:{n}: theme branch `{snip}`. Put the difference in the theme's "
+                                    f"data (data/themes/<theme>/...) and read it, never `if theme == ...`")
+                for n, snip in theme_named(text, p.suffix):
+                    errs.append(f"ERROR   T03 {rel}:{n}: a theme named in core `{snip}`. Discover themes from data "
+                                f"(ThemeRegistry.build_default) and compare with ThemeData.DEFAULT_ID only")
+    return errs
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=ROOT)
@@ -437,8 +480,15 @@ def main(argv=None) -> int:
     j.add_argument("--out", type=Path)
     sub.add_parser("shrink")
     sub.add_parser("init", help="write today's counts as the baseline (only when adding a scope or term group)")
+    sub.add_parser("branches", help="B5 hard gate: no theme branch and no non-default theme named, in any scope")
     args = ap.parse_args(argv)
     terms = load_terms(args.terms)
+    if args.cmd == "branches":
+        errs = branches(args.root, terms)
+        for e in errs:
+            print(e)
+        print(f"{len(errs)} T03 errors (theme branches or themes named in core)")
+        return 1 if errs else 0
     if args.cmd in ("report", "json"):
         found = scan(args.root, terms, report_only=True)
         if args.cmd == "report":

@@ -40,7 +40,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -104,7 +104,7 @@ const ALL_WORLD_SCENES: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_INN, 
 var input_binder: InputBinder = null
 var prefs_store: ClientPrefsStore = null
 var theme_registry: ThemeRegistry = null
-var active_theme_id: String = "fantasy"
+var active_theme_id: String = ThemeData.DEFAULT_ID
 var menu_node: MainMenu = null
 var active_world: Node = null
 var active_scene_id: String = ""
@@ -150,6 +150,7 @@ var _veiled_busy: bool = false
 ## ws7b: the purse, satchel and deeds of a door-entered interior left by realm travel (F7) instead of its door, held
 ## until the next valley arrival (JourneyPurse / InnDeedsBridge apply it there).
 var _pending_interior_purse: Dictionary = {}
+var _vault_road: Dictionary = {}               # dungeons lane: what the traveller has on him between the valley and the vault
 
 
 func _ready() -> void:
@@ -1056,6 +1057,36 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	print("LOADING_CARD ", last_veiled_timings)
 
 
+func is_veiled() -> bool:
+	return _veiled_busy or _transitioning
+
+
+## A valley that builds itself anew (a journey or a quick load with the country off): `job` behind the card, which stays up until
+## the first frames after it are calm (one of 1.6 s follows the build). `done` is called when the card lifts.
+const CALM_FRAMES := 30
+const CALM_MS := 60.0
+const CALM_WAIT_MS := 5000
+
+func build_veiled(title: String, line: String, place: String, job: Callable, done: Callable) -> void:
+	await _veiled(title, line, place, _build_then_calm.bind(job))
+	if done.is_valid():
+		done.call()
+
+
+func _build_then_calm(job: Callable) -> void:
+	if not job.is_valid():
+		return                                # the valley went while the card was being drawn
+	job.call()
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var until := Time.get_ticks_msec() + CALM_WAIT_MS
+	var calm := 0
+	while calm < CALM_FRAMES and Time.get_ticks_msec() < until:
+		var t := Time.get_ticks_usec()
+		await get_tree().process_frame
+		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
+
+
 ## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
 ## never lifts off bare ground.
 func _ground_grown() -> void:
@@ -1083,7 +1114,8 @@ func leave_interior_veiled(opts: Dictionary = {}) -> void:
 	if _veiled_busy or _transitioning or active_interior.is_empty():
 		return
 	var place := String(active_journey.get("settlement_name", ""))
-	_veiled(place if place != "" else "The Living Valley", "The night air is cold after the warmth of the Flagon.", "",
+	_veiled(place if place != "" else "The Living Valley", "The room under the eaves smells of lavender and old rain." if bool(opts.get("to_room", false)) \
+			else "The night air is cold after the warmth of the Flagon.", "",
 		leave_interior.bind(opts))
 
 
@@ -1126,7 +1158,8 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 
 	var saved_theme := String(hdr.get("theme_id", "")).strip_edges().to_lower()
 	var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
-	if (saved_theme == "" or saved_theme == "fantasy") and chunks_by_tag.has("TRVL"):
+	# An empty header theme, or the default one (older saves wrote the default there), defers to TRVL's own record.
+	if (saved_theme == "" or saved_theme == ThemeData.DEFAULT_ID) and chunks_by_tag.has("TRVL"):
 		var trvl_secs: Dictionary = (chunks_by_tag["TRVL"] as Dictionary).get("decoded_sections", {})
 		var sh_key := str(SaveGame.SHARED_SECTION)
 		if trvl_secs.has(sh_key) and trvl_secs[sh_key] is Dictionary:
@@ -1136,7 +1169,7 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 				if trvl_theme != "":
 					saved_theme = trvl_theme
 	if saved_theme == "":
-		saved_theme = "fantasy"
+		saved_theme = ThemeData.DEFAULT_ID
 
 	world_load_requested.emit(save_path, hdr, route)
 	var session_cfg := {
@@ -1162,7 +1195,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	var cfg := session_config.duplicate(true)
 	var req_theme := String(cfg.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if req_theme == "":
-		req_theme = "fantasy"
+		req_theme = ThemeData.DEFAULT_ID
 	if theme_registry != null and theme_registry.has_pack(req_theme):
 		theme_registry.switch_theme(req_theme)
 		active_theme_id = req_theme
@@ -1317,7 +1350,7 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		eff_slot = slot
 	var eff_theme := String(opts.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if eff_theme == "":
-		eff_theme = active_theme_id if active_theme_id != "" else "fantasy"
+		eff_theme = active_theme_id if active_theme_id != "" else ThemeData.DEFAULT_ID
 
 	var from_scene := active_scene_id
 	var was_muted := AudioServer.is_bus_mute(0)
@@ -1357,6 +1390,8 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 			next_cfg["enable_autosave"] = bool(active_session_config["enable_autosave"])
 	_apply_journey_to_travel_cfg(next_cfg, opts, norm, eff_theme)
 	_carry_interior_purse(next_cfg, opts, norm)   # ws7b: F7 out of a door-entered inn hands the purse back too
+	if not door_hop:
+		_carry_vault_road(next_cfg, norm, from_scene, eff_slot)
 
 	_park_next = parking
 	if unparking:
@@ -1462,6 +1497,8 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 	var r := travel_to_realm(back if back != "" else SCENE_VALLEY, o)
 	if bool(r.get("ok", false)):
 		active_interior = {}
+		if bool(opts.get("to_room", false)) and active_world is LivingValley:
+			(active_world as LivingValley).action_rest_tavern()      # Marta's room, taken inside: he comes out in the morning
 	return r
 
 
@@ -1497,6 +1534,46 @@ func _carry_interior_purse(next_cfg: Dictionary, opts: Dictionary, norm: String)
 	if not next_cfg.has("journey_purse") and not _pending_interior_purse.is_empty():
 		next_cfg["journey_purse"] = _pending_interior_purse
 	_pending_interior_purse = {}
+
+
+## Dungeons lane: the traveller's own purse, pack and hours on the way to the Sunken Vault and home (VaultJourney). However
+## many hops lie between, they reach the valley on the next arrival there. A road that never touches the vault is left as
+## it was.
+func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, eff_slot: int) -> void:
+	var valley: Node = active_world if from_scene == SCENE_VALLEY else (_parked_valley if _parked_valley_ok() else null)
+	if _vault_road.is_empty() and norm != SCENE_VALLEY and valley != null and is_instance_valid(valley) and valley.get("session") != null:
+		_vault_road = VaultJourney.pack_for(valley.get("session") as Object, eff_slot)
+		if not _vault_road.is_empty():
+			if not _pending_interior_purse.is_empty():             # out of the inn by the signpost: what he has is the inn's
+				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(_pending_interior_purse.get("coin_out", 0)),
+					"ledger": _pending_interior_purse.get("ledger_out", {}), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
+			_vault_road["minutes"] = 0
+			# The vault keeps no save of its own: leaving the game down there, he stands at this hour again, with nothing lost before it.
+			if from_scene == SCENE_VALLEY and norm == SCENE_DUNGEON and valley.has_method(&"request_valley_autosave"):
+				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Setting out for the Sunken Vault", true, {"force": true, "background": false})
+			var rig: Variant = valley.get("atmosphere_rig")
+			_vault_road["left_minute"] = floori((rig as AtmosphereRig).get_hour() * 60.0) if rig is AtmosphereRig and is_instance_valid(rig) else -1
+	if _vault_road.is_empty():
+		return
+	if from_scene == SCENE_DUNGEON or norm == SCENE_DUNGEON:
+		_vault_road["minutes"] = int(_vault_road["minutes"]) + RealmTravelSignpostT.route_minutes(from_scene, norm)
+	if from_scene == SCENE_DUNGEON and active_world != null and is_instance_valid(active_world):
+		var vj := active_world.get("vault_journey") as VaultJourney
+		if vj != null:
+			_vault_road["minutes"] = int(_vault_road["minutes"]) + vj.minutes_inside()
+			_vault_road["taken"] = vj.taken
+			var out := vj.purse_out()
+			if not out.is_empty():
+				if _vault_road.get("purse_out") is Dictionary:      # his second time down before he was home again
+					out["coin_in"] = int((_vault_road["purse_out"] as Dictionary)["coin_in"])
+					out["ledger_in"] = (_vault_road["purse_out"] as Dictionary)["ledger_in"]
+				_vault_road["purse_out"] = out
+				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(out["coin_out"]), "ledger": out["ledger_out"], "cp_per_crown": JourneyPurse.CP_PER_CROWN}
+	if norm == SCENE_DUNGEON:
+		next_cfg["vault_road"] = _vault_road.duplicate(true)
+	elif norm == SCENE_VALLEY:
+		next_cfg["vault_road_home"] = _vault_road
+		_vault_road = {}
 
 
 ## Opens the upright Cross-Realm Waypost & Carriage Route overlay for `slot_id`.
@@ -1556,6 +1633,7 @@ func _begin_journey(cfg: Dictionary) -> void:
 	active_journey = {}
 	active_interior = {}
 	_pending_interior_purse = {}
+	_vault_road = {}
 	for k: String in JOURNEY_KEYS:
 		if cfg.has(k):
 			var v: Variant = cfg[k]
@@ -1903,7 +1981,7 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 		walk_btn = Button.new()
 		walk_btn.name = "WalkModeButton"
 		walk_btn.focus_mode = Control.FOCUS_NONE
-		walk_btn.tooltip_text = "Switch between First-Person Walk Mode and Free-Fly Camera [F12]"
+		walk_btn.tooltip_text = InputPrompt.fill("Switch between First-Person Walk Mode and Free-Fly Camera [@debug_freecam_toggle]")   # the dungeon reads debug_freecam_toggle, never F12
 		walk_btn.rotation = 0.0
 		var sync_walk_btn := func() -> void:
 			if not is_instance_valid(world_inst) or not is_instance_valid(walk_btn):
@@ -1939,7 +2017,10 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 
 	var hint := Label.new()
 	hint.name = "DungeonControlsHint"
-	hint.text = "WASD Move · RMB Look · E Doors · F12 Walk/Fly · Esc Free Cursor"
+	# Actions, not keys (the dungeon's handlers: move_*, block held to look, interact, debug_freecam_toggle, pause).
+	InputPrompt.live(hint, func() -> String:
+		var mv := "[@move_forward]" if InputDeviceMode.is_pad(0) else "[@move_forward][@move_left][@move_back][@move_right]"
+		return mv + " Move · [@block] Look · [@interact] Doors · [@debug_freecam_toggle] Walk/Fly · [@pause] Free Cursor")
 	hint.theme_type_variation = &"SubtitleLabel"
 	hint.add_theme_font_size_override(&"font_size", 13)
 	hint.add_theme_color_override(&"font_color", Color.html("#e4dac6"))

@@ -1,0 +1,21 @@
+{
+ "errands": [
+  {
+   "id": "peat_for_the_hearth",
+   "title": "Peat for the hearth",
+   "offer": "The heath cutters are short of hands. Bring two loads of timber for the peat racks.",
+   "objective": "Bring 2 timber to the notice board.",
+   "done_line": "The cutters stack the racks and press a heath charm into your hand.",
+   "days": 5,
+   "goal": {
+    "good": "timber",
+    "count": 2
+   },
+   "reward": {
+    "pay": 12,
+    "hoard": "heath_gift",
+    "spell": "peat_spark"
+   }
+  }
+ ]
+}

@@ -401,7 +401,7 @@ func _run() -> void:
 	bot_bar.add_child(bot_vb)
 
 	var bot_hdr := Label.new()
-	bot_hdr.text = "LIVE BELONGARD VALLEY ROADSIDE ENCOUNTERS SCORECARD (REAL SIMULATOR STATE · MULTI-SLOT ISOLATED · 0 ORPHANS)"
+	bot_hdr.text = "LIVE BELORGARD VALLEY ROADSIDE ENCOUNTERS SCORECARD (REAL SIMULATOR STATE · MULTI-SLOT ISOLATED · 0 ORPHANS)"
 	bot_hdr.theme = neutral_th
 	bot_hdr.theme_type_variation = &"SectionLabel"
 	bot_hdr.add_theme_font_size_override(&"font_size", 11)

@@ -1,0 +1,63 @@
+{
+ "format": "realm-town-sizes",
+ "schema_version": 1,
+ "doc": "Cloud CT: towns by size (docs/cloud/ct/TOWN_LIFE.md). Read by game/world/townlife/town_sizes.gd (TownSizes), which turns a settlement record (SettlementPlanner's: tier, wealth, trade, culture, biome, fit, districts, walls, buildings) and the Chronicle's row for it (prosperity, unrest, at_war, founding_reason) into a town record for TownModel.plan_town, so a kind's needs.facts are answered by the world. `facts`: each fact is true when any of its tests is (a building type, a district, the plan's kind, the founding reason, a word in the biome id, the river fit, a Chronicle value, another fact). `synth`: plausible settlements of each tier for tests (the types data/structures/settlements.json and settlement_rules would give).",
+ "facts": {
+  "coast": {"types": ["wharf", "shipyard", "sea_wall", "lighthouse"], "districts": ["docks"], "plan_kinds": ["port"], "founding": ["found.harbour"], "biome_words": ["coast", "coastal", "shore", "delta", "fjord", "beach", "island", "salt"]},
+  "river": {"fit_min": 0.5, "types": ["watermill", "bridge", "river_fort"]},
+  "water": {"any_of": ["coast", "river"]},
+  "temple": {"types": ["temple", "chapel", "cathedral", "temple_citadel", "twin_temple", "monastery", "grove_sanctuary"], "districts": ["temple", "precinct"]},
+  "garrison": {"types": ["barracks", "citadel", "watch_house", "stone_keep", "river_fort", "fortified_manor", "concentric_castle"], "districts": ["garrison", "fort"]},
+  "walls": {"types": ["curtain_wall", "palisade", "gatehouse", "wall_tower", "earthwork"], "record_walls": true},
+  "market": {"types": ["market_cross", "market_hall", "covered_bazaar", "exchange"], "districts": ["market"]},
+  "noble": {"types": ["noble_mansion", "palace"], "districts": ["noble", "palace"]},
+  "slum": {"types": ["tenement", "shanty"], "districts": ["slum"]},
+  "learning": {"types": ["library", "academy", "printing_house"]},
+  "at_war": {"chronicle": "at_war"},
+  "unrest": {"chronicle_min": {"unrest": 0.5}},
+  "prosperous": {"chronicle_min": {"prosperity": 0.65}},
+  "poor": {"chronicle_max": {"prosperity": 0.3}}
+ },
+ "crises": {"at_war": "war", "unrest": "unrest"},
+ "crises_doc": "A fact that is also a crisis at the town (TownModel's crisis ids): the Chronicle's war and unrest reach the shelves, the hours and the rhythm's curfew.",
+ "wealth_cuts": [0.3, 0.55, 0.8],
+ "wealth_cuts_doc": "A settlement record without a wealth takes it from the Chronicle's prosperity: below the first cut poor (0), then common, well off, rich.",
+ "always": ["general_shop"],
+ "always_doc": "Kinds that may stand in every settlement of a tier (TownSizes' test: no other kind is in every one of ten towns of the same tier).",
+ "synth": {
+  "cultures": ["hearthfolk", "fjordfolk", "imperial", "clanfolk", "fenfolk", "wellfolk", "forgefolk", "hedgefolk"],
+  "trades": ["farming", "herding", "fishing", "timber", "mining", "weaving", "smithing", "brewing", "trade"],
+  "coast": {"types": ["wharf", "shipyard", "fishery", "sea_wall", "warehouse"], "district": "docks", "tier_min": "village"},
+  "biome_by_shore": {"coast": "coastal_cliffs", "inland": "temperate_meadow"},
+  "tiers": {
+   "hamlet": {
+    "wealth": [0, 1],
+    "required": ["well"],
+    "typical": [["farmstead", 0.8], ["barn", 0.7], ["wayside_shrine", 0.5], ["smithy", 0.3], ["watermill", 0.25], ["charcoal_camp", 0.2], ["shepherd_hut", 0.3]],
+    "frontage": [["cottage", 3, 9], ["croft", 0, 3]],
+    "districts": []
+   },
+   "village": {
+    "wealth": [0, 2],
+    "required": ["well", "market_cross"],
+    "typical": [["chapel", 0.85], ["tavern", 0.8], ["farmstead", 0.7], ["barn", 0.6], ["granary", 0.5], ["smithy", 0.6], ["watermill", 0.4], ["windmill", 0.3], ["churchyard", 0.4], ["lockup", 0.3], ["manor_house", 0.3], ["bakery", 0.4], ["wayside_inn", 0.3], ["toll_house", 0.15], ["trading_post", 0.2], ["brewery", 0.2], ["gallows", 0.15]],
+    "frontage": [["cottage", 10, 30], ["shop_house", 0, 3], ["smithy_house", 0, 1]],
+    "districts": []
+   },
+   "town": {
+    "wealth": [1, 3],
+    "required": ["market_cross", "temple", "inn", "tavern", "moot_hall", "granary", "smithy"],
+    "typical": [["market_hall", 0.5], ["merchant_house", 0.7], ["guildhall", 0.6], ["warehouse", 0.6], ["courthouse", 0.5], ["gaol", 0.5], ["barracks", 0.4], ["bathhouse", 0.4], ["gallows", 0.3], ["trading_post", 0.4], ["curtain_wall", 0.3], ["palisade", 0.3], ["gatehouse", 0.3], ["watch_house", 0.4], ["almshouse", 0.3], ["bakery", 0.6], ["brewery", 0.4], ["apothecary", 0.4], ["armourer", 0.3], ["bowyer", 0.3], ["weaver", 0.4], ["tavern", 0.5], ["gaming_house", 0.25], ["library", 0.15], ["wayside_inn", 0.3], ["shambles", 0.4], ["posting_house", 0.3]],
+    "frontage": [["shop_house", 5, 12], ["townhouse", 3, 8], ["townhouse_row", 1, 4], ["cottage", 10, 25]],
+    "districts": ["market", "craft", "temple"]
+   },
+   "city": {
+    "wealth": [1, 3],
+    "required": ["market_hall", "temple", "temple", "guildhall", "guildhall", "gatehouse", "curtain_wall", "warehouse", "gaol", "barracks", "inn", "inn", "tavern", "tavern", "courthouse", "moot_hall"],
+    "typical": [["cathedral", 0.5], ["noble_mansion", 0.8], ["theatre", 0.7], ["library", 0.7], ["almshouse", 0.6], ["watch_house", 0.8], ["exchange", 0.6], ["covered_bazaar", 0.5], ["execution_scaffold", 0.4], ["arena", 0.35], ["academy", 0.4], ["printing_house", 0.25], ["bathhouse", 0.7], ["gaming_house", 0.6], ["apothecary", 0.8], ["alchemist", 0.5], ["armourer", 0.7], ["bowyer", 0.5], ["weaver", 0.6], ["bakery", 0.9], ["brewery", 0.7], ["goldsmith", 0.6], ["shambles", 0.7], ["posting_house", 0.6], ["tenement", 0.8], ["wall_tower", 0.8], ["citadel", 0.3], ["palace", 0.2], ["pilgrim_hospice", 0.3], ["plague_house", 0.2], ["merchant_house", 0.9], ["caravanserai", 0.3], ["trading_post", 0.5], ["glassworks", 0.3], ["pottery", 0.4]],
+    "frontage": [["shop_house", 14, 24], ["townhouse", 8, 14], ["townhouse_row", 3, 7], ["merchant_house", 2, 5], ["tenement", 3, 8]],
+    "districts": ["market", "craft", "noble", "temple", "slum", "garrison"]
+   }
+  }
+ }
+}

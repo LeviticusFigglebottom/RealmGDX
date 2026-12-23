@@ -279,9 +279,13 @@ static func build_item(model: String, archetype: String, material_tier: String =
 static func build_shield_item(shield_id: String, shield_kind: String, material_tier: String = "steel") -> Node3D:
 	var m := String(SHIELD_MODEL_OF.get(shield_id, ""))
 	if m == "" or not VoxelGear.has_item(m):
-		return build_shield(shield_kind, material_tier)
+		var plain := build_shield(shield_kind, material_tier)
+		if plain != null and shield_id != "":
+			plain.set_meta(&"shield_id", shield_id)
+		return plain
 	var n := VoxelGear.build_shield(m, normalize_material_tier(material_tier))
 	n.set_meta(&"model", m)
+	n.set_meta(&"shield_id", shield_id)
 	n.set_meta(&"shield_kind", shield_kind)
 	return n
 

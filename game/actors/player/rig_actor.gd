@@ -174,6 +174,14 @@ var _auto_swing := false      # simple style: this swing was an attack_press {di
 var _chain := 0
 var _last_attack_clock := -10.0
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
+## B2 skills (cloud X): what this body's skill with the weapon in hand changes (WeaponSkills.felt_combat_mods, set by
+## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
+## (reach_add_m, poise_mult, pierce_add).
+var skill_mods: Dictionary = {}
+## Cloud SK: the athletics perks felt on the player's own body (put by game/scenes/valley/sk/hooks/sk_hooks_grit.gd;
+## {} = none): "sprint_mult" (top sprint speed), "wind_mult" (stamina regen), "swim_mult" (stroke), "land_mult" (how
+## much a hard landing checks the stride).
+var athletic_mods: Dictionary = {}
 var _block_t := 99.0          # seconds since the guard went up (parry window)
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
@@ -429,7 +437,7 @@ func _press_attack(d: StringName) -> void:
 	if fsm.begin_attack(d, true):
 		throwing = fsm.swing_id if throws else -1
 		fsm.patient = throws
-		vitals.spend(cost)
+		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
 		_last_attack_clock = _clock      # buffered into the combo window
@@ -508,7 +516,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen))
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)))  # cloud SK
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -521,11 +529,12 @@ func tick(dt: float) -> void:
 	fsm.tick(dt)
 	if fsm.heavy and fsm.is_attack() and _paid_heavy != fsm.swing_id:
 		_paid_heavy = fsm.swing_id      # the heavy surcharge, once per swing
+		var sk_m := float(skill_mods.get("stamina_mult", 1.0))
 		if not fsm.tuning.is_empty():
-			vitals.spend(maxf(0.0, fsm.tuned_stamina(true) - fsm.tuned_stamina(false)))
+			vitals.spend(maxf(0.0, fsm.tuned_stamina(true) - fsm.tuned_stamina(false)) * sk_m)
 		else:
 			var light := CombatRules.attack_stamina(family, fsm.dir, false, stance)
-			vitals.spend(CombatRules.attack_stamina(family, fsm.dir, true, stance) - light)
+			vitals.spend((CombatRules.attack_stamina(family, fsm.dir, true, stance) - light) * sk_m)
 	if fsm.hitstop <= 0.0:
 		if _pending_knock != Vector3.ZERO:
 			knock += _pending_knock
@@ -563,7 +572,7 @@ func _move(dt: float) -> void:
 		var dec_t := SPRINT_RAMP_SEC * (0.55 if (crouched or move_dir.length_squared() <= 0.01) else 0.75)
 		sprint_ramp = maxf(0.0, sprint_ramp - dt / maxf(dec_t, 0.01))
 	sprint_blend = sprint_ramp * sprint_ramp * (3.0 - 2.0 * sprint_ramp)
-	move_speed = CROUCH if crouched else lerpf(WALK, SPRINT, sprint_blend)
+	move_speed = CROUCH if crouched else lerpf(WALK, SPRINT * float(athletic_mods.get("sprint_mult", 1.0)), sprint_blend)  # cloud SK
 	if md.dot(fwd) < -0.3:
 		move_speed *= BACKPEDAL
 	if fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK or anim.ready:
@@ -588,6 +597,8 @@ func _move(dt: float) -> void:
 		busy_slow *= lerpf(1.0, 1.0 - 0.28 * _landing_absorb_k, absorb_w)
 		_landing_absorb_t = maxf(0.0, _landing_absorb_t - dt)
 	var want := move_dir * move_speed * busy_slow
+	if is_swimming:
+		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
 		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
@@ -697,7 +708,7 @@ func _move(dt: float) -> void:
 		if fall_speed > 1.2:
 			_landing_dip_v -= landing_impact * 2.4
 			_landing_absorb_t = LANDING_ABSORB_SEC
-			_landing_absorb_k = landing_impact
+			_landing_absorb_k = landing_impact * float(athletic_mods.get("land_mult", 1.0))  # cloud SK
 		_peak_fall_speed = 0.0
 		landed.emit(landing_impact, fall_speed)
 		noise.emit(&"land", global_position)
@@ -2117,6 +2128,27 @@ func stagger_for(t: float) -> void:
 	fsm.stagger(t)
 
 
+## The row (shields.json) of the shield on his arm, {} with none: what a raised guard meets the blow with.
+func arm_shield() -> Dictionary:
+	var off: Node3D = rig.held(&"weapon_l") if rig != null else null
+	if off == null or String(off.get_meta(&"shield_kind", "")) == "":
+		return {}
+	if off.get_parent() == rig.sockets.get(&"shield_back") or off.get_parent() == rig.sockets.get(&"buckler_belt"):
+		return {}                          # slung (a bow or a staff in hand)
+	return WeaponLoadoutController.get_shield_entry(String(off.get_meta(&"shield_id",
+		WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(String(off.get_meta(&"shield_kind")), "shd.heater"))))
+
+
+## What his raised guard catches a blow on: the shield, else the weapon in his hand by its own row; {} lets the family stand
+## for it.
+func caught_on() -> Dictionary:
+	var sh := arm_shield()
+	if not sh.is_empty() or weapon == null or not is_instance_valid(weapon):
+		return sh
+	var id := String(weapon.get_meta(&"weapon_id", WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(String(weapon.get_meta(&"archetype", "")), "")))
+	return CombatData.weapon(id) if id != "" else {}
+
+
 ## Resolves a blow against this actor. Returns &"hit", &"blocked", &"guard_break", &"parried", &"dodged",
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
@@ -2159,7 +2191,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				emit_anim_event(&"block_impact", {result = &"parried", point = info.get("point", global_position), heavy = info.heavy})
 				hit_taken.emit(info)
 				return &"parried"
-			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode)
+			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
 			if info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina:
 				vitals.spend(float(bc.cost))
 				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))
@@ -2249,7 +2281,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		_down(push)
 		var d := deeds.emit(CombatDeeds.DEFEAT, agent, [actor_id], global_position,
 				{subkind = vk, payload = [1 if yielded else 0, int(overkill)], witnesses = wits, magnitude = overkill})
-		var pv := DefeatRules.preview(vk, attacker.traits if attacker else {}, config.get("combat.defeat_outcomes", []), hash([actor_id, d.bubble_seq]))
+		var pv := DefeatRules.preview(vk, attacker.traits if attacker else {}, config.get("combat.defeat_outcomes", []), hash([actor_id, d.bubble_seq]), config)
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
 	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill, info.family, info.kind == &"shove")

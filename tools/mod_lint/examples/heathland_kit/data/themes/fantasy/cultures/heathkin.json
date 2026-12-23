@@ -1,0 +1,1716 @@
+{
+ "schema": "realm-culture-text/1",
+ "culture": "heathkin",
+ "display": {
+  "name": "Heathkin",
+  "adjective": "Heathish",
+  "plural": "the Heathkin",
+  "homeland": "the Ember Heath",
+  "language": "Lowspeech"
+ },
+ "summary": "Village folk of thatch, hedgerow and market cross: the reference cottage language unchanged. Warm, hospitable, fond of feasts and of rules about feasts.",
+ "blurb": "Thatch, hedgerows and a pump on the green. The Hearthfolk will feed you before they ask your name, and they will remember forever if you refuse the pie.",
+ "names": {
+  "min_len": 3,
+  "max_len": 13,
+  "capitalize": "words",
+  "forbid": [
+   "(\\w{2,3})\\1",
+   "oo$",
+   "aa",
+   "hollywood",
+   "wynwyn",
+   "^ed(ie|a)$"
+  ],
+  "rules": {
+   "given_m": [
+    [
+     "<m_root><m_end>",
+     6
+    ],
+    [
+     "<m_short>",
+     3
+    ]
+   ],
+   "m_root": [
+    [
+     "Ald",
+     1
+    ],
+    [
+     "Bran",
+     1
+    ],
+    [
+     "Cuth",
+     1
+    ],
+    [
+     "Ed",
+     1
+    ],
+    [
+     "God",
+     1
+    ],
+    [
+     "Hal",
+     1
+    ],
+    [
+     "Os",
+     1
+    ],
+    [
+     "Rad",
+     1
+    ],
+    [
+     "Wil",
+     1
+    ],
+    [
+     "Wyn",
+     1
+    ],
+    [
+     "Ber",
+     1
+    ],
+    [
+     "Elf",
+     1
+    ],
+    [
+     "Tam",
+     1
+    ],
+    [
+     "Hum",
+     1
+    ],
+    [
+     "Wat",
+     1
+    ],
+    [
+     "Gar",
+     1
+    ],
+    [
+     "Lam",
+     1
+    ],
+    [
+     "Ted",
+     1
+    ],
+    [
+     "Har",
+     1
+    ],
+    [
+     "Ead",
+     1
+    ],
+    [
+     "Sim",
+     1
+    ],
+    [
+     "Hug",
+     1
+    ]
+   ],
+   "m_end": [
+    [
+     "ric",
+     3
+    ],
+    [
+     "win",
+     2
+    ],
+    [
+     "mund",
+     2
+    ],
+    [
+     "bert",
+     2
+    ],
+    [
+     "wald",
+     2
+    ],
+    [
+     "ard",
+     2
+    ],
+    [
+     "ley",
+     1
+    ],
+    [
+     "wick",
+     1
+    ],
+    [
+     "kin",
+     2
+    ],
+    [
+     "o",
+     1
+    ]
+   ],
+   "m_short": [
+    [
+     "Hob",
+     1
+    ],
+    [
+     "Wat",
+     1
+    ],
+    [
+     "Kit",
+     1
+    ],
+    [
+     "Ned",
+     1
+    ],
+    [
+     "Dob",
+     1
+    ],
+    [
+     "Perkin",
+     1
+    ],
+    [
+     "Robin",
+     1
+    ],
+    [
+     "Simkin",
+     1
+    ],
+    [
+     "Hodge",
+     1
+    ],
+    [
+     "Piers",
+     1
+    ],
+    [
+     "Col",
+     1
+    ],
+    [
+     "Jory",
+     1
+    ],
+    [
+     "Tobin",
+     1
+    ],
+    [
+     "Hal",
+     1
+    ],
+    [
+     "Gil",
+     1
+    ]
+   ],
+   "given_f": [
+    [
+     "<f_root><f_end>",
+     6
+    ],
+    [
+     "<f_short>",
+     3
+    ]
+   ],
+   "f_root": [
+    [
+     "Ead",
+     1
+    ],
+    [
+     "Mil",
+     1
+    ],
+    [
+     "Ros",
+     1
+    ],
+    [
+     "Wen",
+     1
+    ],
+    [
+     "Mar",
+     1
+    ],
+    [
+     "Hild",
+     1
+    ],
+    [
+     "Elf",
+     1
+    ],
+    [
+     "Ysol",
+     1
+    ],
+    [
+     "Ag",
+     1
+    ],
+    [
+     "Bet",
+     1
+    ],
+    [
+     "Win",
+     1
+    ],
+    [
+     "Gwen",
+     1
+    ],
+    [
+     "Mer",
+     1
+    ],
+    [
+     "Lett",
+     1
+    ],
+    [
+     "Ad",
+     1
+    ],
+    [
+     "Eth",
+     1
+    ],
+    [
+     "Cic",
+     1
+    ],
+    [
+     "Mabb",
+     1
+    ]
+   ],
+   "f_end": [
+    [
+     "a",
+     3
+    ],
+    [
+     "wyn",
+     2
+    ],
+    [
+     "ith",
+     2
+    ],
+    [
+     "ie",
+     2
+    ],
+    [
+     "elle",
+     1
+    ],
+    [
+     "ett",
+     2
+    ],
+    [
+     "ilda",
+     1
+    ],
+    [
+     "en",
+     1
+    ],
+    [
+     "isse",
+     1
+    ],
+    [
+     "ly",
+     1
+    ]
+   ],
+   "f_short": [
+    [
+     "Mab",
+     1
+    ],
+    [
+     "Tib",
+     1
+    ],
+    [
+     "Nell",
+     1
+    ],
+    [
+     "Bess",
+     1
+    ],
+    [
+     "Moll",
+     1
+    ],
+    [
+     "Kat",
+     1
+    ],
+    [
+     "Elly",
+     1
+    ],
+    [
+     "Dot",
+     1
+    ],
+    [
+     "Pru",
+     1
+    ],
+    [
+     "Sib",
+     1
+    ],
+    [
+     "Joan",
+     1
+    ],
+    [
+     "Meg",
+     1
+    ],
+    [
+     "Hettie",
+     1
+    ],
+    [
+     "Wenna",
+     1
+    ]
+   ],
+   "family": [
+    [
+     "<trade>",
+     3
+    ],
+    [
+     "<fam_a><fam_b>",
+     3
+    ],
+    [
+     "<whimsy_fam>",
+     2
+    ],
+    [
+     "<m_root><m_end>son",
+     1
+    ],
+    [
+     "<m_root><m_end>s",
+     1
+    ]
+   ],
+   "trade": [
+    [
+     "Miller",
+     1
+    ],
+    [
+     "Thatcher",
+     1
+    ],
+    [
+     "Cooper",
+     1
+    ],
+    [
+     "Fletcher",
+     1
+    ],
+    [
+     "Chandler",
+     1
+    ],
+    [
+     "Tanner",
+     1
+    ],
+    [
+     "Brewer",
+     1
+    ],
+    [
+     "Carter",
+     1
+    ],
+    [
+     "Dyer",
+     1
+    ],
+    [
+     "Mason",
+     1
+    ],
+    [
+     "Fowler",
+     1
+    ],
+    [
+     "Reeve",
+     1
+    ],
+    [
+     "Baker",
+     1
+    ],
+    [
+     "Wainwright",
+     1
+    ],
+    [
+     "Shepherd",
+     1
+    ],
+    [
+     "Smith",
+     1
+    ],
+    [
+     "Weaver",
+     1
+    ],
+    [
+     "Potter",
+     1
+    ],
+    [
+     "Hayward",
+     1
+    ],
+    [
+     "Collier",
+     1
+    ],
+    [
+     "Sawyer",
+     1
+    ],
+    [
+     "Cheeseman",
+     1
+    ]
+   ],
+   "fam_a": [
+    [
+     "Under",
+     1
+    ],
+    [
+     "Brook",
+     1
+    ],
+    [
+     "Hill",
+     1
+    ],
+    [
+     "Ash",
+     1
+    ],
+    [
+     "Holly",
+     1
+    ],
+    [
+     "Mill",
+     1
+    ],
+    [
+     "Thorn",
+     1
+    ],
+    [
+     "Marsh",
+     1
+    ],
+    [
+     "Wood",
+     1
+    ],
+    [
+     "Church",
+     1
+    ],
+    [
+     "Bramble",
+     1
+    ],
+    [
+     "Apple",
+     1
+    ],
+    [
+     "Hedge",
+     1
+    ],
+    [
+     "Stile",
+     1
+    ],
+    [
+     "Moss",
+     1
+    ],
+    [
+     "Elder",
+     1
+    ]
+   ],
+   "fam_b": [
+    [
+     "hill",
+     1
+    ],
+    [
+     "side",
+     1
+    ],
+    [
+     "ford",
+     1
+    ],
+    [
+     "by",
+     1
+    ],
+    [
+     "combe",
+     1
+    ],
+    [
+     "field",
+     1
+    ],
+    [
+     "gate",
+     1
+    ],
+    [
+     "croft",
+     1
+    ],
+    [
+     "well",
+     1
+    ],
+    [
+     "stone",
+     1
+    ],
+    [
+     "worth",
+     1
+    ],
+    [
+     "bank",
+     1
+    ]
+   ],
+   "whimsy_fam": [
+    [
+     "Goodbody",
+     1
+    ],
+    [
+     "Merriweather",
+     1
+    ],
+    [
+     "Puddlefoot",
+     1
+    ],
+    [
+     "Applewhite",
+     1
+    ],
+    [
+     "Honeysett",
+     1
+    ],
+    [
+     "Lightfoot",
+     1
+    ],
+    [
+     "Longshanks",
+     1
+    ],
+    [
+     "Featherstone",
+     1
+    ],
+    [
+     "Goodenough",
+     1
+    ],
+    [
+     "Fairweather",
+     1
+    ],
+    [
+     "Pennywhistle",
+     1
+    ],
+    [
+     "Butterfield",
+     1
+    ],
+    [
+     "Pottage",
+     1
+    ],
+    [
+     "Hartnoll",
+     1
+    ],
+    [
+     "Crumb",
+     1
+    ]
+   ],
+   "settlement": [
+    [
+     "<proot_{biome_family}><suffix_{found}>",
+     8
+    ],
+    [
+     "<pre> <proot_{biome_family}><suffix_{found}>",
+     2
+    ]
+   ],
+   "pre": [
+    [
+     "Great",
+     1
+    ],
+    [
+     "Little",
+     2
+    ],
+    [
+     "Upper",
+     1
+    ],
+    [
+     "Nether",
+     1
+    ],
+    [
+     "Old",
+     1
+    ],
+    [
+     "Long",
+     1
+    ],
+    [
+     "East",
+     1
+    ],
+    [
+     "West",
+     1
+    ],
+    [
+     "Kings",
+     1
+    ]
+   ],
+   "proot_default": [
+    [
+     "Ash",
+     1
+    ],
+    [
+     "Oak",
+     1
+    ],
+    [
+     "Thorn",
+     1
+    ],
+    [
+     "Brook",
+     1
+    ],
+    [
+     "Mill",
+     1
+    ],
+    [
+     "Bram",
+     1
+    ],
+    [
+     "Gold",
+     1
+    ],
+    [
+     "Mead",
+     1
+    ],
+    [
+     "Ox",
+     1
+    ],
+    [
+     "Swan",
+     1
+    ],
+    [
+     "Bell",
+     1
+    ],
+    [
+     "Apple",
+     1
+    ],
+    [
+     "Hay",
+     1
+    ],
+    [
+     "Wheat",
+     1
+    ],
+    [
+     "Cherry",
+     1
+    ],
+    [
+     "Wych",
+     1
+    ],
+    [
+     "Elm",
+     1
+    ],
+    [
+     "Fox",
+     1
+    ],
+    [
+     "Hare",
+     1
+    ],
+    [
+     "Lark",
+     1
+    ],
+    [
+     "Honey",
+     1
+    ],
+    [
+     "Briar",
+     1
+    ],
+    [
+     "Bart",
+     1
+    ],
+    [
+     "Ald",
+     1
+    ]
+   ],
+   "proot_wetland": [
+    [
+     "Reed",
+     1
+    ],
+    [
+     "Willow",
+     1
+    ],
+    [
+     "Eel",
+     1
+    ],
+    [
+     "Fen",
+     1
+    ],
+    [
+     "Moor",
+     1
+    ],
+    [
+     "Heron",
+     1
+    ],
+    [
+     "Sedge",
+     1
+    ],
+    [
+     "Mere",
+     1
+    ],
+    [
+     "Duck",
+     1
+    ],
+    [
+     "Rush",
+     1
+    ]
+   ],
+   "proot_highland": [
+    [
+     "Crag",
+     1
+    ],
+    [
+     "Stone",
+     1
+    ],
+    [
+     "Fell",
+     1
+    ],
+    [
+     "Pike",
+     1
+    ],
+    [
+     "High",
+     1
+    ],
+    [
+     "Scar",
+     1
+    ],
+    [
+     "Cold",
+     1
+    ],
+    [
+     "Raven",
+     1
+    ],
+    [
+     "Heather",
+     1
+    ],
+    [
+     "Tor",
+     1
+    ]
+   ],
+   "proot_coastal": [
+    [
+     "Sand",
+     1
+    ],
+    [
+     "Gull",
+     1
+    ],
+    [
+     "Salt",
+     1
+    ],
+    [
+     "Shell",
+     1
+    ],
+    [
+     "Cliff",
+     1
+    ],
+    [
+     "Tide",
+     1
+    ],
+    [
+     "Wreck",
+     1
+    ],
+    [
+     "Crab",
+     1
+    ],
+    [
+     "Seal",
+     1
+    ]
+   ],
+   "proot_cold": [
+    [
+     "Frost",
+     1
+    ],
+    [
+     "Snow",
+     1
+    ],
+    [
+     "White",
+     1
+    ],
+    [
+     "Rime",
+     1
+    ],
+    [
+     "Wolf",
+     1
+    ]
+   ],
+   "proot_dark": [
+    [
+     "Grim",
+     1
+    ],
+    [
+     "Black",
+     1
+    ],
+    [
+     "Crow",
+     1
+    ],
+    [
+     "Gallow",
+     1
+    ],
+    [
+     "Bone",
+     1
+    ],
+    [
+     "Mourn",
+     1
+    ],
+    [
+     "Wither",
+     1
+    ],
+    [
+     "Cinder",
+     1
+    ],
+    [
+     "Hollow",
+     1
+    ]
+   ],
+   "proot_arid": [
+    [
+     "Dust",
+     1
+    ],
+    [
+     "Red",
+     1
+    ],
+    [
+     "Sun",
+     1
+    ],
+    [
+     "Dry",
+     1
+    ],
+    [
+     "Flint",
+     1
+    ]
+   ],
+   "proot_hot": "<proot_arid>",
+   "suffix_default": [
+    [
+     "ton",
+     3
+    ],
+    [
+     "ham",
+     2
+    ],
+    [
+     "wick",
+     1
+    ],
+    [
+     "ley",
+     2
+    ],
+    [
+     "bury",
+     1
+    ],
+    [
+     "by",
+     1
+    ],
+    [
+     "field",
+     1
+    ],
+    [
+     "stead",
+     1
+    ],
+    [
+     "worth",
+     1
+    ],
+    [
+     "thorpe",
+     1
+    ],
+    [
+     "hurst",
+     1
+    ],
+    [
+     "combe",
+     1
+    ]
+   ],
+   "suffix_ford": [
+    [
+     "ford",
+     4
+    ],
+    [
+     "bridge",
+     2
+    ],
+    [
+     "wath",
+     1
+    ]
+   ],
+   "suffix_crossroads": [
+    [
+     "gate",
+     2
+    ],
+    [
+     " Cross",
+     2
+    ],
+    [
+     "way",
+     1
+    ],
+    [
+     "stow",
+     1
+    ]
+   ],
+   "suffix_mine": [
+    [
+     " Delving",
+     2
+    ],
+    [
+     "pits",
+     1
+    ],
+    [
+     "dell",
+     1
+    ]
+   ],
+   "suffix_shrine": [
+    [
+     "minster",
+     2
+    ],
+    [
+     " Abbey",
+     1
+    ],
+    [
+     "church",
+     1
+    ],
+    [
+     "well",
+     2
+    ]
+   ],
+   "suffix_harbour": [
+    [
+     "haven",
+     3
+    ],
+    [
+     "mouth",
+     2
+    ],
+    [
+     "port",
+     1
+    ],
+    [
+     " Quay",
+     1
+    ]
+   ],
+   "region": [
+    [
+     "<proot_default><region_end>",
+     1
+    ]
+   ],
+   "region_end": [
+    [
+     "mark",
+     1
+    ],
+    [
+     "vale",
+     2
+    ],
+    [
+     "land",
+     1
+    ],
+    [
+     "shire",
+     1
+    ],
+    [
+     "march",
+     1
+    ],
+    [
+     "dale",
+     1
+    ],
+    [
+     "mere",
+     1
+    ],
+    [
+     "downs",
+     1
+    ],
+    [
+     "weald",
+     1
+    ]
+   ],
+   "realm_monarchy": [
+    [
+     "~the Kingdom ~of <region>",
+     3
+    ],
+    [
+     "~the Crown ~of <region>",
+     1
+    ]
+   ],
+   "realm_council": [
+    [
+     "~the <region> Moot",
+     1
+    ],
+    [
+     "~the Commonwealth ~of <region>",
+     1
+    ]
+   ],
+   "realm_theocracy": [
+    [
+     "~the Hearth-Church ~of <region>",
+     1
+    ]
+   ],
+   "realm_free_city": [
+    [
+     "~the Free Town ~of <proot_default><suffix_default>",
+     1
+    ]
+   ],
+   "realm_chiefdom": [
+    [
+     "~the Hundred ~of <region>",
+     1
+    ]
+   ],
+   "deity": [
+    [
+     "Old <d_noun>",
+     2
+    ],
+    [
+     "Saint <given_m>",
+     2
+    ],
+    [
+     "Saint <given_f>",
+     2
+    ],
+    [
+     "~the <d_adj> <d_noun>",
+     1
+    ]
+   ],
+   "d_noun": [
+    [
+     "Ploughman",
+     1
+    ],
+    [
+     "Shepherd",
+     1
+    ],
+    [
+     "Miller",
+     1
+    ],
+    [
+     "Weaver",
+     1
+    ],
+    [
+     "Ferryman",
+     1
+    ],
+    [
+     "Hob",
+     1
+    ],
+    [
+     "Lady",
+     1
+    ],
+    [
+     "Stranger",
+     1
+    ],
+    [
+     "Gaffer",
+     1
+    ],
+    [
+     "Granny",
+     1
+    ]
+   ],
+   "d_adj": [
+    [
+     "Hollow",
+     1
+    ],
+    [
+     "Merry",
+     1
+    ],
+    [
+     "Patient",
+     1
+    ],
+    [
+     "Lame",
+     1
+    ],
+    [
+     "Weeping",
+     1
+    ],
+    [
+     "Grey",
+     1
+    ]
+   ]
+  }
+ },
+ "epithets": {
+  "slayer": [
+   "Wolfsbane",
+   "the Bold",
+   "Giantkiller"
+  ],
+  "burner": [
+   "the Burner",
+   "Firebrand",
+   "Matchstick"
+  ],
+  "fire_tamer": [
+   "Bucket",
+   "Firewarden"
+  ],
+  "rescuer": [
+   "Goodheart",
+   "the Kind"
+  ],
+  "hangman": [
+   "Ropewright"
+  ],
+  "thief": [
+   "Lightfingers",
+   "Magpie"
+  ],
+  "victor": [
+   "Lionheart",
+   "the Victorious"
+  ],
+  "unlucky": [
+   "Lackland",
+   "the Unlucky"
+  ],
+  "founder": [
+   "Firststone",
+   "the Founder"
+  ],
+  "young": [
+   "the Young"
+  ],
+  "old": [
+   "Greybeard",
+   "the Old"
+  ],
+  "watchful": [
+   "Sharp-Eye"
+  ],
+  "rich": [
+   "Moneybags"
+  ],
+  "maimed": [
+   "One-Hand",
+   "Peg"
+  ],
+  "good": [
+   "the Good"
+  ],
+  "cruel": [
+   "Black-Heart",
+   "the Cruel"
+  ]
+ },
+ "titles": {
+  "ruler": {
+   "monarchy": [
+    "King",
+    "Queen"
+   ],
+   "council": [
+    "Lord Mayor"
+   ],
+   "theocracy": [
+    "Hearth-Abbot",
+    "Hearth-Abbess"
+   ],
+   "free_city": [
+    "Mayor"
+   ],
+   "chiefdom": [
+    "Hundred-Lord",
+    "Hundred-Lady"
+   ]
+  },
+  "heir": [
+   "Prince",
+   "Princess"
+  ],
+  "noble": [
+   "Lord",
+   "Lady"
+  ],
+  "priest": [
+   "Parson"
+  ],
+  "guard": [
+   "Watchman"
+  ],
+  "executioner": [
+   "Hangman"
+  ],
+  "gravedigger": [
+   "Sexton"
+  ],
+  "healer": [
+   "Wise-wife",
+   "Leech"
+  ],
+  "official": [
+   "Reeve"
+  ],
+  "scholar": [
+   "Clerk"
+  ],
+  "merchant": [
+   "Chapman"
+  ]
+ },
+ "deities": {
+  "hearth_mother": {
+   "name": "Old Mother Ember",
+   "epithets": [
+    "Keeper of the Banked Fire",
+    "Who Warms the Cradle"
+   ],
+   "symbol": "a banked fire under a pot"
+  },
+  "green_jack": {
+   "name": "Jack-in-the-Green",
+   "epithets": [
+    "the Leaf-Faced",
+    "Who Laughs in the Hedge"
+   ],
+   "symbol": "a mask of leaves"
+  },
+  "lantern_tom": {
+   "name": "Lantern Tom",
+   "epithets": [
+    "Who Walks the Dead Home",
+    "the Last Lamp"
+   ],
+   "symbol": "a horn lantern on a staff"
+  }
+ },
+ "holidays": {
+  "plough_blessing": {
+   "name": "Plough Monday",
+   "bark": [
+    "Mind the plough, it's holier than you today."
+   ]
+  },
+  "mayfeast": {
+   "name": "Mayfeast",
+   "bark": [
+    "Ribbons on the pole by noon, or it's bad luck all summer!"
+   ]
+  },
+  "harvest_home": {
+   "name": "Harvest Home",
+   "lean_name": "the Thin Sheaf",
+   "bark": [
+    "Last sheaf's in! Somebody fetch the fiddler.",
+    "Thin year. We'll burn the doll and hope."
+   ]
+  },
+  "bonfire_night": {
+   "name": "Bonfire Night",
+   "bark": [
+    "Whose face is on the guy this year? Ooh. Theirs.",
+    "Buckets by the pump, lads, same as every year."
+   ]
+  },
+  "midwinter_wassail": {
+   "name": "Wassail Eve",
+   "bark": [
+    "Wassail! Open up or your apples rot!"
+   ]
+  }
+ },
+ "proverbs": [
+  "A guest unfed is a curse unread.",
+  "Mend the thatch before the rain, not during.",
+  "Every village has a fool; if you can't see yours, check the well.",
+  "Feasts are for the living; the dead get the crusts.",
+  "Never trust a man who won't dance at a harvest."
+ ],
+ "greetings": [
+  "Come in, come in, mind the cat.",
+  "You'll have had your supper? No? Sit down.",
+  "Mornin'. Fair weather for it."
+ ],
+ "eras": {
+  "war": [
+   [
+    "~the <region> War",
+    1
+   ],
+   [
+    "~the War of the <proot_default> Ford",
+    1
+   ]
+  ],
+  "plague": [
+   [
+    "~the Coughing Years",
+    1
+   ],
+   [
+    "~the Sweat",
+    1
+   ]
+  ],
+  "great_fire": [
+   [
+    "~the Great Fire ~of <settlement>",
+    1
+   ]
+  ],
+  "golden_age": [
+   [
+    "~the Long Summer",
+    1
+   ],
+   [
+    "~the Fat Years",
+    1
+   ]
+  ]
+ },
+ "samples": {
+  "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
+  "given_m": [
+   "Halwick",
+   "Branmund",
+   "Col",
+   "Branwick",
+   "Tedwin",
+   "Simmund",
+   "Watric",
+   "Branley",
+   "Tamo",
+   "Halkin"
+  ],
+  "given_f": [
+   "Moll",
+   "Cicwyn",
+   "Ethilda",
+   "Agwyn",
+   "Betith",
+   "Gwenly",
+   "Ysolett",
+   "Gwenith",
+   "Elfie",
+   "Ysola"
+  ],
+  "full_names": [
+   "Piers Eadwinson",
+   "Ysolilda Applewhite",
+   "Simo Radkinson",
+   "Winisse Goodbody",
+   "Hal Goodenough",
+   "Eadly Lamwaldson"
+  ],
+  "settlements": [
+   {
+    "name": "Elmley",
+    "gloss": null,
+    "founding_reason": "found.default",
+    "biome": "temperate_meadow"
+   },
+   {
+    "name": "Bramford",
+    "gloss": null,
+    "founding_reason": "found.ford",
+    "biome": "mixed_forest"
+   },
+   {
+    "name": "Thorngate",
+    "gloss": null,
+    "founding_reason": "found.crossroads",
+    "biome": "chalk_downs"
+   },
+   {
+    "name": "Mead Delving",
+    "gloss": null,
+    "founding_reason": "found.mine",
+    "biome": "blossom_vale"
+   },
+   {
+    "name": "Sedge Abbey",
+    "gloss": null,
+    "founding_reason": "found.shrine",
+    "biome": "lakeland"
+   },
+   {
+    "name": "Brookport",
+    "gloss": null,
+    "founding_reason": "found.harbour",
+    "biome": "birch_hills"
+   },
+   {
+    "name": "Briarby",
+    "gloss": null,
+    "founding_reason": "found.default",
+    "biome": "temperate_meadow"
+   },
+   {
+    "name": "Bramley",
+    "gloss": null,
+    "founding_reason": "found.default",
+    "biome": "mixed_forest"
+   }
+  ],
+  "realms": {
+   "monarchy": "the Kingdom of Millshire",
+   "council": "the Hareweald Moot",
+   "theocracy": "the Hearth-Church of Cherrymarch",
+   "free_city": "the Free Town of Oxthorpe",
+   "chiefdom": "the Hundred of Hayweald"
+  },
+  "generated_deities": [
+   "Saint Lambert",
+   "Old Hob",
+   "Saint Hob",
+   "Old Stranger"
+  ],
+  "eras": [
+   {
+    "kind": "war",
+    "name": "the Millmere War"
+   },
+   {
+    "kind": "reign",
+    "name": "the Reign of Branwin"
+   },
+   {
+    "kind": "plague",
+    "name": "the Sweat"
+   },
+   {
+    "kind": "golden_age",
+    "name": "the Long Summer"
+   },
+   {
+    "kind": "great_fire",
+    "name": "the Great Fire of Bartby"
+   }
+  ],
+  "epithets": {
+   "slayer": "Wolfsbane",
+   "burner": "the Burner",
+   "fire_tamer": "Bucket",
+   "rescuer": "Goodheart",
+   "hangman": "Ropewright"
+  }
+ },
+ "fire_customs_text": {
+  "alarm": "church bell"
+ }
+}

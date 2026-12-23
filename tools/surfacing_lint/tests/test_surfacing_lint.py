@@ -334,6 +334,30 @@ def test_theme_dialogue_without_notices_fails_strict(tmp_path):
     assert ("E11", "themes/fantasy/dialogue/notices.json") in codes(f)
 
 
+def test_second_theme_layers_over_the_default_pack(tmp_path):
+    """B5: a second theme's dialogue pack without notices.json speaks the default theme's toasts; an over_default
+    notices.json fills only what it words. Planted faults: the default pack missing a toast still fails, and a
+    second theme's notices.json that is not a layer must be whole."""
+    whole = {"deed.Kill": ["You were seen."], "situation.shortage.crisis": ["Hunger."], "situation.fire.crisis": ["Fire!"]}
+    write_notices(tmp_path, whole)
+    g = tmp_path / "data" / "themes" / "second" / "dialogue" / "greeting.json"
+    g.parent.mkdir(parents=True, exist_ok=True)
+    g.write_text(json.dumps({"symbols": {}}), encoding="utf-8")
+    rc, report, f = run(tmp_path)
+    assert rc == 0, report
+    lay = tmp_path / "data" / "themes" / "second" / "dialogue" / "notices.json"
+    lay.write_text(json.dumps({"layer": "over_default", "notices": {"deed.Kill": ["Seen by the clan."]}}), encoding="utf-8")
+    rc, report, f = run(tmp_path)
+    assert rc == 0, report
+    lay.write_text(json.dumps({"notices": {"deed.Kill": ["Seen by the clan."]}}), encoding="utf-8")
+    rc, _r, f = run(tmp_path)
+    assert rc == 1 and ("E11", "situation.fire.crisis") in codes(f)
+    lay.unlink()
+    write_notices(tmp_path, {"deed.Kill": ["You were seen."], "situation.shortage.crisis": ["Hunger."]})
+    rc, _r, f = run(tmp_path)
+    assert rc == 1 and ("E11", "situation.fire.crisis") in codes(f)
+
+
 def test_malformed_notices_json_exits_2(tmp_path):
     write_notices(tmp_path, {}, raw='{"notices": {')
     rc, report, _f = run(tmp_path, strict=False)

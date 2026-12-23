@@ -528,12 +528,24 @@ func _panel(mat: int, x0: float, x1: float, y0: float, y1: float, back: bool, th
 		o.box(bone, mat, c, r, 0.0, op)
 
 
-## A band of cloth from one shoulder across the chest and back to the other hip.
-func band(mat: int, width: float, side: int, thick := 0.28, opt := {}) -> void:
+## A band of cloth from one shoulder across the chest and back to the other hip. `to_belt`: a strap, which ends under the
+## belt before and behind; without a belt a ring holds its ends there.
+func band(mat: int, width: float, side: int, thick := 0.28, opt := {}, to_belt := false) -> void:
 	var op := {mode = FigureOps.SHELL, thick = thick, rot = Vector3(0, 0, side * -0.62)}
 	op.merge(opt, true)
+	var at := Vector3(side * 0.5, (tt + ty) * 0.5 + 1.2, 0)
+	var long := 9.0
+	if to_belt:
+		var down := (at.y - (ty + 1.9)) / cos(0.62)
+		var over := (9.0 - down) * 0.5
+		at += Vector3(side * sin(0.62), cos(0.62), 0) * over
+		long = (9.0 + down) * 0.5
 	for bone: StringName in [TORSO, HIPS]:
-		o.box(bone, mat, Vector3(side * 0.5, (tt + ty) * 0.5 + 1.2, 0), Vector3(width, 9.0, 9.0), 0.0, op)
+		o.box(bone, mat, at, Vector3(width, long, 9.0), 0.0, op)
+	if to_belt and not has(&"belt"):
+		var end := Vector3(side * (0.5 - ((tt + ty) * 0.5 + 1.2 - ty - 1.9) * tan(0.62)), ty + 1.9, 0)
+		for bone: StringName in [TORSO, HIPS]:
+			o.box(bone, m(&"metal"), end, Vector3(width + 0.25, 0.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = thick + 0.1})
 
 
 func _overs() -> void:

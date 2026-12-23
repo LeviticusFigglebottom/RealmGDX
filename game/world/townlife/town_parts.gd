@@ -1,0 +1,17 @@
+class_name TownParts
+extends RefCounted
+## Cloud CT: the parts of town life that are code, not data (docs/cloud/ct/TOWN_LIFE.md section 4). One line per part,
+## sorted by name, so parallel parts each touch one line. A part is an Object with any of:
+##   handle(tl, lv, biz, act, ctx) -> {ok, text, effects}   an act whose `handler` is the part's name
+##   choose(tl, lv, biz, id) -> Dictionary                   a card choice whose id starts with "<name>:"
+##   extra_choices(tl, lv, biz, st) -> Array                 choices added to every business's main card
+##   rhythm_at(tl, lv, sid) -> Dictionary                    (the rhythm part only) the town's day
+##   tick(tl, lv, dt)                                        on the valley's frame
+
+
+static func register_all(tl: Object) -> void:
+	(tl as Object).call(&"add_handler", "arena", TownArena.new())  # cloud CT: bouts, betting, the champion (parts/town_arena.gd)
+	(tl as Object).call(&"add_handler", "bank", TownBank.new())  # cloud CT: deposits, loans, letters of credit, the vault (parts/town_bank.gd)
+	(tl as Object).call(&"add_handler", "brew", TownBrew.new())  # cloud CT: the alchemist's bench through StationCraft (parts/town_brew.gd)
+	(tl as Object).call(&"add_handler", "own", TownOwn.new())  # cloud CT: buy or found a business (parts/town_own.gd)
+	(tl as Object).call(&"add_handler", "rhythm", TownRhythm.new())  # cloud CT: market days, feasts, curfew, bells (parts/town_rhythm.gd)

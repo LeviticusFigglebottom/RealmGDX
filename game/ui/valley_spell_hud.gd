@@ -205,7 +205,7 @@ func _refresh() -> void:
 
 
 func _refresh_keys() -> void:
-	var pad := _KeyCap.pad_connected()
+	var pad := _KeyCap.pad_connected(player_slot)
 	var texts := PackedStringArray()
 	for a: StringName in ACTIONS:
 		texts.append(cap_of(a, pad))
@@ -221,7 +221,9 @@ func _refresh_keys() -> void:
 
 ## The selected substance's name (tests).
 func selected_name() -> String:
-	return String(ValleySpellCaster.SPELLS[selected].name)
+	if caster != null:   # B8: a spell learned from an errand sits after the three (ValleySpellCaster.spells_of)
+		return String(caster.spell_of(player_slot).name)
+	return String(ValleySpellCaster.SPELLS[posmod(selected, ValleySpellCaster.SPELLS.size())].name)
 
 
 ## "G  Bolt    Caps Lock  Touch": the cast keys as this slot has them bound (the caps' words; tests and readers).

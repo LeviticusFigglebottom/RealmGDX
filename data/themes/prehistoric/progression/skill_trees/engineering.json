@@ -1,0 +1,23 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Building",
+    "doc": "Raising shelters of wood and stone.",
+    "work": "building"
+  },
+  "perks": {
+    "engineering_2b": {
+      "name": "Bench-Maker"
+    },
+    "engineering_5a": {
+      "name": "Stool-Maker"
+    },
+    "engineering_8b": {
+      "name": "Wood-Worker"
+    },
+    "engineering_10b": {
+      "name": "Elder Builder"
+    }
+  }
+}

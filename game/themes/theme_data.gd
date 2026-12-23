@@ -12,6 +12,8 @@ extends RefCounted
 ## Under the default theme every path is exactly the old literal, so fantasy output is byte-identical.
 
 const DEFAULT_ID := "fantasy"  # theme-lint: ok (the one home of the default theme id; schema.json "theme")
+## A theme document with this "layer" names only what it changes over the default theme's copy (`over_default`).
+const LAYER_OVER_DEFAULT := "over_default"
 
 static var _active := DEFAULT_ID
 ## theme id -> folder laid out like `data/themes/<id>/`, read ahead of the data root. The slot the layered
@@ -81,6 +83,41 @@ static func load_json(sub: String) -> Variant:
 	v = DataRoot.load_json(rel(sub))
 	if typeof(v) == TYPE_NIL and _active != DEFAULT_ID:
 		v = DataRoot.load_json(rel(sub, DEFAULT_ID))
+	return over_default(v, sub)
+
+
+## The layer rule for a theme document (generic; no theme is named): a document whose top level carries
+## `"layer": "over_default"` holds only what the theme changes, and is merged onto the default theme's copy of the
+## same document (`sub`, read under `base_dir`, default the data root): dictionaries key by key, recursively;
+## arrays and values replace. Any other document is returned as it is, so the default theme reads exactly as before.
+static func over_default(doc: Variant, sub: String, base_dir: String = "") -> Variant:
+	if not (doc is Dictionary) or String((doc as Dictionary).get("layer", "")) != LAYER_OVER_DEFAULT:
+		return doc
+	var root := base_dir.strip_edges()
+	var base_path := rel(sub, DEFAULT_ID) if root == "" else root.path_join(rel(sub, DEFAULT_ID))
+	var base: Variant = DataRoot.load_json(base_path)
+	if not (base is Dictionary):
+		return doc
+	var out: Variant = merge_over(base, doc)
+	(out as Dictionary).erase("layer")
+	return out
+
+
+## `top` merged onto `base`: dictionaries key by key (recursively), anything else from `top`. New containers.
+static func merge_over(base: Variant, top: Variant) -> Variant:
+	if base is Dictionary and top is Dictionary:
+		var d: Dictionary = (base as Dictionary).duplicate(true)
+		for k: Variant in top:
+			d[k] = merge_over(d.get(k), (top as Dictionary)[k]) if d.has(k) else _copy((top as Dictionary)[k])
+		return d
+	return _copy(top)
+
+
+static func _copy(v: Variant) -> Variant:
+	if v is Dictionary:
+		return (v as Dictionary).duplicate(true)
+	if v is Array:
+		return (v as Array).duplicate(true)
 	return v
 
 
@@ -163,3 +200,25 @@ static func clear_cache() -> void:
 	_lock.lock()
 	_tables.clear()
 	_lock.unlock()
+
+
+## A word of the hand-made town the active theme may re-word (B5): `words/town.json` {"words": {key: text}} of the
+## active theme; `fallback` (the default theme's text, kept where it is written) when the theme ships no such word.
+## The default theme ships no words/town.json, so its text is exactly the fallback.
+const TOWN_WORDS := "words/town.json"
+
+
+static func word(key: String, fallback: String) -> String:
+	if _active == DEFAULT_ID:
+		return fallback
+	var have: Variant = _tables.get("%s|%s|%s|has" % [_active, DataRoot.dir(), TOWN_WORDS])
+	if have == null:
+		have = FileAccess.file_exists(DataRoot.path(rel(TOWN_WORDS))) or _pack_roots.has(_active)
+		_lock.lock()
+		_tables["%s|%s|%s|has" % [_active, DataRoot.dir(), TOWN_WORDS]] = have
+		_lock.unlock()
+	if not bool(have):
+		return fallback
+	var w: Variant = (table(TOWN_WORDS).get("words", {}) as Dictionary).get(key)
+	return String(w) if w is String else fallback
+

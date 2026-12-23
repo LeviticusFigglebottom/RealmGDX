@@ -1,0 +1,585 @@
+class_name ValleyStories
+extends RefCounted
+## Cloud MQ part 1: the ValleyLife provider "stories" (docs/cloud/mq/STORIES.md). In the walked valley the player
+## meets the great stories through people: StoryEngine says who waits where today (one gentle lead at a time, then
+## each line's current meeting), this provider puts them at their anchor (data/stories/stories.json "anchors"), names
+## them on the HUD, opens their card and carries out what a choice does to the world:
+##   purse (ValleyManor), deeds in the Chronicle (submit_deed), a death (DEED_KILL_BANDIT_CAPTAIN through
+##   QuestDirector: the person dies there), a trait nudge (Chronicle.nudge), a price on the head (the law), rumours
+##   in the journal, notices, the board's proclamations, map pins, R's plot desk, and a real fight
+##   (ValleyCombatEncounters.spawn_battle_fighter) whose end moves the story.
+## The engine's shared mood and price terms reach the town through TownPressure ("story", ValleyDeeds) and the price
+## board; the songs are sung at the Flagon by the singer (an anchor of its own).
+##
+## MULTIPLAYER_READY: everything is for lv.local_slot; the lines' lasting marks are StoryEngine's shared state.
+
+const NAME := "stories"
+const ID_PREFIX := "stories:"
+const REACH_M := 2.6
+const POLL_S := 1.0
+## DeedKind (chronicle/src/core_tokens.h): the names a line's "deed" effect may use.
+const DK := {"KILL": 1, "WOUND": 2, "ASSAULT": 3, "THEFT": 4, "ARSON": 5, "VANDALISM": 6, "RESCUE": 8, "HEAL": 9, "GIFT": 10,
+	"TRADE": 11, "BRIBE": 12, "THREATEN": 13, "LIE": 14, "DESECRATE": 15, "CONSECRATE": 16, "FREE": 17, "IMPRISON": 18,
+	"BUILD": 20, "REPAIR": 21, "SPARED": 24, "ACCUSE": 25, "RECRUIT": 26, "ESCORT": 27, "MEDIATE": 28, "INFORM": 29,
+	"BETRAY": 30, "DEFEAT": 33, "YIELD": 34, "POISON": 35}
+const FIGHT_HP := 80.0
+const FIGHT_DAMAGE := 12.0
+const FIGHT_GIVE_UP_M := 45.0     # walk this far from a fight and it is lost (the story moves on)
+
+var _poll_t := 0.0
+var _card: InteractionCardPresenter = null
+var _lv_ref: WeakRef = null
+var _ctx: Dictionary = {}                 # the open card: {line} or {singer: true}
+var _fight: Dictionary = {}               # {line, fid, slot, at}
+var _bodies: Node3D = null
+var _body_sig := ""
+var _told: Dictionary = {}                # "line:stage" journal lines already written to the quest log
+var last_result: Dictionary = {}
+var applied: Array[Dictionary] = []       # every world effect carried out {do, ok, ...} (tests and the doc read it)
+
+
+# ------------------------------------------------------------------ the Chronicle snapshot
+
+## StoryEngine's input from the live Chronicle and the journey. {} when no Chronicle.
+static func snapshot(session: Object) -> Dictionary:
+	var ch: Object = session.get(&"chronicle") as Object if session != null else null
+	if ch == null:
+		return {}
+	var sid := int(session.get(&"active_settlement_id"))
+	var setl := {}
+	var realm := 0
+	for s_v: Variant in ch.call(&"get_settlements"):
+		var s: Dictionary = s_v
+		setl[int(s["id"])] = {"x": int(s.get("x", 0)), "z": int(s.get("z", 0)), "unrest": float(s.get("unrest", 0.0)), "name": String(s.get("name", "")),
+			"owner": int(s.get("owner", 0)), "ruined": int(s.get("ruined", 0)), "besieged": bool(s.get("besieged", false)), "famine": bool(s.get("famine", false)),
+			"prosperity": float(s.get("prosperity", 0.0)), "population": int(s.get("population", 0))}
+		if int(s["id"]) == sid:
+			realm = int(s.get("owner", 0))
+	var realms: Array = ch.call(&"get_realms")
+	var realm_name := ""
+	for r: Variant in realms:
+		if int((r as Dictionary).get("id", 0)) == realm:
+			realm_name = String((r as Dictionary).get("name", ""))
+	var home_name := String(session.call(&"settlement_name", sid)) if session.has_method(&"settlement_name") else ""
+	var journey: Dictionary = session.get(&"journey") if session.get(&"journey") is Dictionary else {}
+	var op: Dictionary = journey.get("opening", {}) if journey.get("opening") is Dictionary else {}
+	var bg: Dictionary = journey.get("background", {}) if journey.get("background") is Dictionary else {}
+	var past := {"family": String(bg.get("archetype", "")), "preset": String(op.get("preset", "")), "tie": String(op.get("kind", "")),
+		"partner_id": int(op.get("partner_id", 0)), "partner_name": String(op.get("partner_name", "")), "title": String(bg.get("title", ""))}
+	var players: Array = []
+	for row: Variant in ch.call(&"players"):
+		if row is Dictionary and int((row as Dictionary).get("person", 0)) != 0:
+			players.append(int((row as Dictionary)["person"]))
+	return {"players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "home": sid,
+		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
+		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
+
+
+## The stories' lasting price term (StoryEngine.price_bp, within +-25%) on every good of the town's price board, after
+## the Chronicle's prices and a siege's are set (ValleySession._sync_market_prices_from_chronicle).
+static func apply_market(session: Object) -> void:
+	var e := StoryEngine.of(session)
+	var surf: Variant = session.get(&"surfaces") if session != null else null
+	if e == null or e.price_bp == 0 or not (surf is Object) or surf == null:
+		return
+	var m: Dictionary = (surf as Object).get(&"market").price_mult_bp
+	for g: Variant in m.keys():
+		m[g] = clampi(int(m[g]) * (ValleySurfaces.BP + e.price_bp) / ValleySurfaces.BP, ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+
+
+static func _engine(lv: Node) -> StoryEngine:
+	var s: Variant = lv.get(&"session") if lv != null else null
+	return StoryEngine.of(s as Object) if s is Object else null
+
+
+## Brings the stories up to the Chronicle's day, carries out what the world's answer queued, writes the journal.
+func sync(lv: Node) -> int:
+	var e := _engine(lv)
+	if e == null:
+		return 0
+	var slot := int(lv.get(&"local_slot"))
+	e.join(slot)
+	var snap := snapshot(lv.get(&"session"))
+	if snap.is_empty():
+		return 0
+	var n := 0
+	if e.day < 0 or int(snap["day"]) > e.day:
+		n = e.advance(snap)
+	for o: Dictionary in e.drain(slot):
+		apply_effects(lv, o.get("effects", []))
+	_tell(lv, e, slot)
+	return n
+
+
+func on_valley_tick(lv: Node, dt: float) -> void:
+	_lv_ref = weakref(lv)
+	_poll_t -= dt
+	if _poll_t <= 0.0:
+		_poll_t = POLL_S
+		sync(lv)
+		_sync_bodies(lv)
+	_watch_fight(lv)
+
+
+## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is
+## the current meeting (who, where, why) and whose notes grow by one line a stage; an ending settles it; a line put
+## aside is marked moot. A lead is not in the journal: it is a person you have not yet spoken to.
+func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
+	var session: Object = lv.get(&"session")
+	var ql: Object = session.get(&"quest_log") if session != null else null
+	if ql == null or not ql.has_method(&"ensure_slot"):
+		return
+	var tick := e.day * StoryEngine.TICKS_PER_DAY
+	var sid := int(session.get(&"active_settlement_id"))
+	var accepted: Dictionary = (ql.call(&"ensure_slot", slot) as Dictionary).get("accepted", {})
+	for j: Dictionary in e.journal(slot):
+		var qid := "story:" + String(j["line"])
+		var state := String(j["state"])
+		if state == "lead":
+			continue
+		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
+		if _told.has(key):
+			continue
+		_told[key] = true
+		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]), "why": String(j["why"])})
+		if state == "active":
+			if not accepted.has(qid):
+				ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": sid,
+					"giver_name": String(j["who"]), "player_linked": true,
+					"surfaces": {"title": String(j["title"]), "objective": obj, "journal_full": String(j["why"])},
+					"clock": {"days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
+			else:
+				var q: Dictionary = accepted[qid]
+				if String(q.get("status", "")) == "active":
+					q["objective"] = obj
+					q["giver_name"] = String(j["who"])
+					q["days_remaining"] = maxi(0, int(j["clock_days"]))
+					var notes: Array = q.get("notes", [])
+					if not (String(j["why"]) in notes):
+						notes.append(String(j["why"]))
+		elif accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
+			if state == "done":
+				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
+			else:
+				ql.call(&"mark_moot", slot, qid, tick, "left", StoryEngine.word("put_aside_done"))
+
+
+# ------------------------------------------------------------------ where they are met
+
+static func anchor_pos(anchor_id: String) -> Vector3:
+	var a: Dictionary = StoryEngine.anchors().get(anchor_id, {})
+	var p: Array = a.get("at", [0, 0])
+	return Vector3(float(p[0]), 0.0, float(p[1]))
+
+
+## Today's meetings for the local slot, each at its anchor: [{line, at, pos, who, lead}]. Two lines meeting at one
+## anchor share it (the card offers the first; the next waits its turn): one body per anchor.
+func spots(lv: Node) -> Array:
+	var e := _engine(lv)
+	if e == null:
+		return []
+	var out: Array = []
+	var used := {}
+	for m: Dictionary in e.meetings(int(lv.get(&"local_slot"))):
+		var at := String(m["at"])
+		if used.has(at) or (not _fight.is_empty() and String(_fight.get("line", "")) == String(m["line"])):
+			continue
+		used[at] = true
+		m["pos"] = anchor_pos(at)
+		out.append(m)
+	if not e.songs.is_empty():
+		out.append({"line": "", "singer": true, "at": "singer", "pos": anchor_pos("singer"), "who": {"name": StoryEngine.word("singer.name")}})
+	return out
+
+
+func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var out: Array = []
+	for s: Dictionary in spots(lv):
+		var at: Vector3 = s["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
+			continue
+		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
+			"singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+	return out
+
+
+func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if bool(t.get("singer", false)):
+		return StoryEngine.word("singer.prompt")
+	var e := _engine(lv)
+	if e == null:
+		return ""
+	var slot := int(lv.get(&"local_slot"))
+	var run := e.run_of(slot, String(t.get("line", "")))
+	if run.is_empty():
+		return ""
+	var st := e.stage_of(run)
+	var p := String(st.get("prompt", ""))
+	if p == "":
+		var role := String(st.get("who", ""))
+		var label := String((((StoryEngine.line(String(run["line"])).get("roles", {}) as Dictionary).get(role, {})) as Dictionary).get("label", ""))
+		return StoryEngine.word("prompt", {"who": e.fmt(slot, run, "{%s}" % role), "label": label})
+	return StoryEngine.word("prompt_custom", {"text": e.fmt(slot, run, p)})
+
+
+func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	_lv_ref = weakref(lv)
+	sync(lv)
+	if bool(t.get("singer", false)):
+		_ctx = {"singer": true}
+	else:
+		var line_id := String(t.get("line", ""))
+		if line_id == "":
+			return false
+		_ctx = {"line": line_id}
+	last_result = {}
+	_present(lv)
+	return true
+
+
+# ------------------------------------------------------------------ the cards
+
+func _purse(lv: Node) -> int:
+	var mn := ValleyManor.of(lv.get(&"session"))
+	return mn.purse_of(int(lv.get(&"local_slot"))) if mn != null else 0
+
+
+func _purse_move(lv: Node, delta: int) -> bool:
+	var mn := ValleyManor.of(lv.get(&"session"))
+	return mn.purse_move(int(lv.get(&"local_slot")), delta) if mn != null else false
+
+
+func _choice(id: String, text: String, hint := "", enabled := true) -> Dictionary:
+	return {"id": id, "text": text, "hint": hint, "enabled": enabled}
+
+
+func card_spec(lv: Node) -> Dictionary:
+	var e := _engine(lv)
+	var slot := int(lv.get(&"local_slot"))
+	if bool(_ctx.get("singer", false)):
+		var lines_txt: Array[String] = []
+		for sg: Dictionary in e.songs:
+			lines_txt.append(String(sg.get("text", "")))
+		return {"title": StoryEngine.word("singer.title"), "subtitle": StoryEngine.word("singer.subtitle", {"home": String(e.names.get("home", ""))}),
+			"body": "\n\n".join(lines_txt) if not lines_txt.is_empty() else StoryEngine.word("singer.none"), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
+	var line_id := String(_ctx.get("line", ""))
+	var run := e.run_of(slot, line_id)
+	var def := StoryEngine.line(line_id)
+	if run.is_empty() or not e.ready(run):
+		var body := String(last_result.get("text", ""))
+		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
+		if not en.is_empty():
+			body = (body + "\n\n" if body != "" else "") + e.fmt(slot, run, String(en.get("text", "")))
+		return {"title": e.fmt(slot, run, String(en.get("title", def.get("title", "")))) if not run.is_empty() else "", "subtitle": String(def.get("title", "")),
+			"body": body, "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
+	var st := e.stage_of(run)
+	var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
+	var facts: Array = [{"k": StoryEngine.word("facts.who"), "v": String(who.get("name", ""))},
+		{"k": StoryEngine.word("facts.where"), "v": StoryEngine.word("anchors.%s.name" % String(st.get("at", "")))},
+		{"k": StoryEngine.word("facts.purse"), "v": "%d" % _purse(lv)}]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	var due := int(run.get("clock_due", -1))
+	if due >= 0:
+		facts.append({"k": StoryEngine.word("facts.clock"), "v": StoryEngine.word("days", {"days": maxi(0, due - e.day)})})
+	var body := e.fmt(slot, run, String(st.get("body", "")))
+	var since: Array[String] = []
+	for n: Dictionary in run.get("notes", []):
+		if int(n.get("day", 0)) >= int(run.get("seen", 0)):
+			since.append(String(n.get("text", "")))
+	if not since.is_empty():
+		body = StoryEngine.word("since", {"text": " ".join(since)}) + "\n\n" + body
+	if String(last_result.get("text", "")) != "" and String(last_result.get("line", "")) == line_id:
+		body = String(last_result["text"]) + "\n\n" + body
+	var choices: Array = []
+	for c: Dictionary in e.choices_of(slot, run, {"purse": _purse(lv)}):  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+		var hint := String(c["hint"])
+		if not bool(c["enabled"]):
+			hint = (hint + " " if hint != "" else "") + StoryEngine.word("why." + String(c["why"]))
+		choices.append(_choice(String(c["id"]), String(c["text"]), hint, bool(c["enabled"])))
+	if String(run["state"]) == "active":
+		choices.append(_choice("story:leave", StoryEngine.word("put_aside"), StoryEngine.word("put_aside_hint")))
+	choices.append(_choice("close", StoryEngine.word("later")))
+	var sub := StoryEngine.word("act", {"title": String(def.get("title", "")), "act": int(st.get("act", 1))})
+	return {"title": e.fmt(slot, run, String(st.get("title", ""))), "subtitle": sub, "body": body, "facts": facts, "choices": choices,
+		"show_hints": true, "realm_material": String(def.get("material", "forge_iron"))}  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+
+
+func _present(lv: Node) -> void:
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "StoriesCard"
+		lv.add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(lv.get(&"hud_orchestrator"), int(lv.get(&"local_slot")))
+	_card.present(card_spec(lv))
+	if lv.has_method(&"sync_modal_input_state"):
+		lv.call(&"sync_modal_input_state", true)
+
+
+func _close(lv: Node) -> void:
+	if _card != null and is_instance_valid(_card):
+		_card.dismiss()
+	_ctx = {}
+	if lv != null and lv.has_method(&"sync_modal_input_state"):
+		lv.call(&"sync_modal_input_state", false)
+
+
+func _on_card_dismissed() -> void:
+	_ctx = {}
+
+
+func _on_card_choice(id: String) -> void:
+	var lv: Node = _lv_ref.get_ref() as Node if _lv_ref != null else null
+	if lv == null:
+		return
+	choose(lv, id)
+
+
+## One card choice for the local slot (the card's buttons call this). Returns the engine's result.
+func choose(lv: Node, id: String) -> Dictionary:
+	var e := _engine(lv)
+	var slot := int(lv.get(&"local_slot"))
+	if id == "close":
+		last_result = {}
+		_close(lv)
+		return {"ok": true, "choice": id}
+	var line_id := String(_ctx.get("line", ""))
+	if e == null or line_id == "":
+		return {"ok": false, "why": "no_card"}
+	var run := e.run_of(slot, line_id)
+	if not run.is_empty():
+		run["seen"] = e.day + 1
+	if id == "story:leave":
+		var r := e.leave(slot, line_id)
+		last_result = {"line": line_id, "text": StoryEngine.word("put_aside_done")} if bool(r.get("ok", false)) else {}
+		_close(lv)
+		return r
+	var res := e.choose(slot, line_id, id, {"purse": _purse(lv)})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	if not bool(res.get("ok", false)):
+		return res
+	apply_effects(lv, res.get("effects", []))
+	if not (res.get("fight", {}) as Dictionary).is_empty():
+		res["fight_started"] = start_fight(lv, line_id, res["fight"])
+		last_result = res
+		_close(lv)
+		return res
+	last_result = res
+	# the next meeting at the same place, today, follows on the same card; anything else closes it
+	var nrun := e.run_of(slot, line_id)
+	if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
+		var same := e.ready(nrun) and String(e.stage_of(nrun).get("at", "")) == String(e.stage_of(run).get("at", "")) and String(nrun.get("state", "")) == "active"
+		if same or String(nrun.get("state", "")) in ["done", "left", "refused"]:
+			_present(lv)
+		else:
+			var note := String(res.get("text", ""))
+			var j := StoryEngine.word("next_meeting", {"where": StoryEngine.word("anchors.%s.name" % String(e.stage_of(nrun).get("at", ""))),
+				"who": String(((nrun["cast"] as Dictionary).get(String(e.stage_of(nrun).get("who", "")), {}) as Dictionary).get("name", ""))})
+			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": (note + "\n\n" if note != "" else "") + j,
+				"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true})
+	sync(lv)
+	return res
+
+
+# ------------------------------------------------------------------ effects on the world
+
+## Carries out the world effects a choice, a clock or an ending handed back (the engine already applied its own).
+func apply_effects(lv: Node, effects: Array) -> void:
+	for ef_v: Variant in effects:
+		var ef: Dictionary = ef_v
+		var ok := _apply_one(lv, ef)
+		var row := ef.duplicate()
+		row["ok"] = ok
+		applied.append(row)
+		if applied.size() > 200:
+			applied.remove_at(0)
+
+
+func _apply_one(lv: Node, ef: Dictionary) -> bool:
+	var s: Object = lv.get(&"session")
+	var slot := int(lv.get(&"local_slot"))
+	var cast: Dictionary = ef.get("cast", {})
+	var person := int(cast.get("ref", 0)) if String(cast.get("kind", "")) == "person" else 0
+	var tick := int(s.get(&"chronicle").call(&"get_tick")) if s != null and s.get(&"chronicle") != null else 0
+	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
+	match String(ef.get("do", "")):
+		"purse":  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+			return _purse_move(lv, int(ef.get("by", 0)))
+		"deed":
+			return _deed(lv, int(DK.get(String(ef.get("kind", "")), 0)), person if person != 0 else int(ef.get("target", 0)))
+		"kill":
+			if person == 0:
+				return false
+			var qd: Object = s.get(&"quest_director")
+			if qd == null:
+				return false
+			var r: Dictionary = qd.call(&"deed_kill_bandit_captain", s.get(&"chronicle"), slot, sid, person, s.get(&"quest_log"))
+			return bool(r.get("ok", false))
+		"nudge":
+			var ch: Object = s.get(&"chronicle")
+			if ch == null or person == 0:
+				return false
+			return bool(ch.call(&"nudge", person, int(StoryCast.TRAIT_IDS.get(String(ef.get("trait", "")), 0)), int(ef.get("by", 0))))
+		"bounty":
+			var res: Variant = ValleyCausalRipples._record_trial_crime(s, slot, {"deed_kind": String(ef.get("crime", "Assault")), "subtype": "story",
+				"bounty_delta": int(ef.get("by", 50)), "confidence": 200, "traced": true, "witness_ids": []})
+			return res != null
+		"rumour":
+			var ql: Object = s.get(&"quest_log")
+			return ql != null and bool(ql.call(&"record_rumor", slot, {"rumor_id": "story_r_%d_%d" % [tick, String(ef.get("text", "")).hash()], "settlement_id": sid,
+				"tick": tick, "text": String(ef.get("text", ""))}))
+		"notice":
+			var nf: Object = s.get(&"notice_feed")
+			if nf == null or not nf.has_method(&"push_notice"):
+				return false
+			nf.call(&"push_notice", slot, "event.Story", {"text": String(ef.get("text", "")), "settlement_id": sid, "player_settlement_id": sid,
+				"in_settlement": true, "tick": tick, "importance": 0.7})
+			return true
+		"proclaim":
+			var bd: Variant = s.get(&"quest_board")
+			if not (bd is Object) or bd == null:
+				return false
+			var procs: Array = (bd as Object).get(&"proclamations")
+			procs.push_front({"quest_id": "story:%d:%d" % [tick, String(ef.get("text", "")).hash()], "kind": "story", "source": NAME,
+				"title": String(ef.get("title", StoryEngine.word("proclaim_title"))), "text": String(ef.get("text", "")), "tick": tick,
+				"date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": sid})
+			if procs.size() > ValleyQuestBoard.MAX_PROCLAMATIONS:
+				procs.resize(ValleyQuestBoard.MAX_PROCLAMATIONS)
+			return true
+		"pin":
+			var surf: Variant = s.get(&"surfaces")
+			if not (surf is Object):
+				return false
+			(surf as Object).call(&"submit", slot, &"add_map_pin", {pos = anchor_pos(String(ef.get("at", ""))), label = String(ef.get("label", ef.get("text", ""))), confidence = 80})
+			(surf as Object).call(&"flush")
+			return true
+		"plot":
+			if not s.has_method(&"plot_desk"):
+				return false
+			var desk: Object = s.call(&"plot_desk")
+			if desk == null or not desk.has_method(&"issue"):
+				return false
+			var out: Dictionary = desk.call(&"issue", slot, String(ef.get("act", "start")))
+			return bool(out.get("ok", false))
+		"fight", "item":
+			return false
+	return false
+
+
+## Records an act in the Chronicle (submit_deed by numeric kind, the slot's next client seq from QuestDirector).
+func _deed(lv: Node, kind: int, target: int) -> bool:
+	var s: Object = lv.get(&"session")
+	var ch: Object = s.get(&"chronicle") if s != null else null
+	if ch == null or kind == 0:
+		return false
+	var slot := int(lv.get(&"local_slot"))
+	var actor := 0
+	for row_v: Variant in ch.call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) == slot:
+			actor = int(row.get("person", 0))
+	if actor == 0:
+		return false
+	var qd: Object = s.get(&"quest_director")
+	var seq := int(qd.call(&"_next_seq_for_slot", ch, slot, s.get(&"quest_log"))) if qd != null and qd.has_method(&"_next_seq_for_slot") else 1
+	var targets: Array = [target] if target != 0 else []
+	return bool(ch.call(&"submit_deed", {"slot": slot, "bubble_seq": seq, "agent": actor, "kind": kind, "targets": targets,
+		"place": int(s.get(&"active_settlement_id")), "witnesses": [actor], "magnitude": 1.0}))
+
+
+# ------------------------------------------------------------------ a fight in a story
+
+func fight_id() -> String:
+	return String(_fight.get("fid", ""))
+
+
+## Puts a cast member on the ground before the player as a real fighter; the fight's end moves the story.
+func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
+	var enc: Object = lv.get(&"combat_encounters")
+	if enc == null or not is_instance_valid(enc):
+		var e := _engine(lv)
+		if e != null:
+			apply_effects(lv, e.fight_over(int(lv.get(&"local_slot")), line_id, false).get("effects", []))
+		return {}
+	var cast: Dictionary = f.get("cast", {})
+	var player: Node3D = lv.get(&"player_actor") as Node3D
+	var from := player.global_position if player != null else Vector3.ZERO
+	var fwd := Vector3(sin(float(player.get(&"face_yaw"))), 0.0, cos(float(player.get(&"face_yaw")))) if player != null else Vector3.FORWARD
+	var at := from + fwd * 2.4
+	var world: Object = lv.get(&"world")
+	if world != null and world.get(&"landscape") != null:
+		at.y = float(world.get(&"landscape").call(&"ground_y_at", at.x, at.z))
+	var fid := "story_%s_%d" % [line_id, Time.get_ticks_msec() % 100000]
+	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "duelist", "faction": "story_" + line_id, "role": &"bandit",
+		"gear_kit": StringName(String(f.get("gear", "outlaw"))), "archetype": String(f.get("archetype", "falchion")), "material_tier": "iron", "shield_kind": "",  # theme-lint: ok (combat spec keys and material tier ids)
+		"armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": float(f.get("hp", FIGHT_HP)), "poise": 30.0,  # theme-lint: ok (combat spec keys)
+		"attack_damage": float(f.get("damage", FIGHT_DAMAGE)), "attack_poise": 12.0, "windup_sec": 0.55, "active_sec": 0.15, "recover_sec": 0.55,
+		"guard_break": false, "move_speed": 3.0, "hostile": true, "pos": at, "patrol_points": [at], "person_seed": maxi(1, int(cast.get("ref", 7)) % 1000003),
+		"loot_index": 0, "with_trail": false, "side": "b", "brain_id": "bandit_cleaver"}
+	var fr: Dictionary = enc.call(&"spawn_battle_fighter", spec)
+	if fr.is_empty():
+		return {}
+	fr["aggro"] = true
+	fr["state"] = "chase"
+	_fight = {"line": line_id, "fid": fid, "slot": int(lv.get(&"local_slot")), "at": at}
+	return {"fid": fid, "pos": at}
+
+
+func _watch_fight(lv: Node) -> void:
+	if _fight.is_empty():
+		return
+	var enc: Object = lv.get(&"combat_encounters")
+	var e := _engine(lv)
+	var line_id := String(_fight["line"])
+	if enc == null or not is_instance_valid(enc) or e == null:
+		_fight = {}
+		return
+	var st: Dictionary = enc.call(&"get_target_status", String(_fight["fid"]))
+	var won := not st.is_empty() and not bool(st.get("alive", true))
+	var player: Node3D = lv.get(&"player_actor") as Node3D
+	var gone := st.is_empty() or (player != null and player.global_position.distance_to(_fight["at"]) > FIGHT_GIVE_UP_M)
+	var downed := lv.has_method(&"player_is_down") and bool(lv.call(&"player_is_down"))
+	if won or gone or downed:
+		var slot := int(_fight["slot"])
+		_fight = {}
+		var r := e.fight_over(slot, line_id, won)
+		apply_effects(lv, r.get("effects", []))
+		last_result = {"line": line_id, "text": StoryEngine.word("fight.won" if won else "fight.lost")}
+		sync(lv)
+
+
+# ------------------------------------------------------------------ bodies (visuals on only)
+
+func _sync_bodies(lv: Node) -> void:
+	var enc: Object = lv.get(&"combat_encounters")
+	if not StandIns.shown() or enc == null or not is_instance_valid(enc) or not bool(enc.get(&"visuals_built")):
+		return
+	var sp := spots(lv)
+	var sig := ""
+	for s: Dictionary in sp:
+		sig += "%s:%s:%s|" % [String(s["line"]), String(s["at"]), String((s.get("who", {}) as Dictionary).get("name", ""))]
+	if sig == _body_sig and _bodies != null and is_instance_valid(_bodies):
+		return
+	_body_sig = sig
+	if _bodies != null and is_instance_valid(_bodies):
+		_bodies.queue_free()
+	var si := StandIns.make(lv, "StoryBodies%d" % (Time.get_ticks_msec() % 100000))
+	_bodies = si
+	var world: Object = lv.get(&"world")
+	var e := _engine(lv)
+	for s: Dictionary in sp:
+		var at := StandIns.low_ground(world, s["pos"])
+		var a: Dictionary = StoryEngine.anchors().get(String(s["at"]), {})
+		var face_v: Array = a.get("face", [0, 0])
+		var yaw := StandIns.yaw_to(at, Vector3(float(face_v[0]), 0.0, float(face_v[1])))
+		var who: Dictionary = s.get("who", {})
+		var look := {"role": &"commoner", "person_seed": maxi(1, int(who.get("ref", 0)) % 1000003)}
+		if String(s["line"]) != "":
+			var run := e.run_of(int(lv.get(&"local_slot")), String(s["line"]))
+			var role := String(e.stage_of(run).get("who", ""))
+			var spec: Dictionary = ((StoryEngine.line(String(s["line"])).get("roles", {}) as Dictionary).get(role, {}) as Dictionary)
+			var lk: Dictionary = spec.get("look", {})
+			for k: String in lk.keys():
+				look[k] = StringName(String(lk[k])) if k in ["role", "gear_kit", "wealth", "sex", "age_band"] else lk[k]
+			si.person("story_" + String(s["line"]), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
+		else:
+			si.person("story_singer", {"role": &"commoner", "wealth": &"poor"}, at, yaw, &"idle_look", &"lute")
