@@ -203,6 +203,7 @@ func _found() -> void:
 	_ok("FOUND", "with nobody by, no charge", not bool(r.get("seen", true)) and _law().bounty(slot) == 0, hl.last_line)
 	var row: Dictionary = hl.stall_rows(v, slot, _keeper())[0]
 	_ok("FOUND", "before it is found a stall has heard nothing", String(row["hint"]).contains("Nobody has said"), String(row["hint"]))
+	hl._acc = -1.0e9                      # the forester's own look waits until the test has laid the snow
 	await _until(17)
 	_sky("clear", 0, 9000)
 	hl._look_for_carcass(v, slot)
@@ -216,6 +217,7 @@ func _found() -> void:
 	await _until(17)
 	_sky("clear")
 	hl._look_for_carcass(v, slot)
+	hl._acc = 0.0
 	_ok("FOUND", "on his evening round he finds what is left", hl.asked(v, slot), hl.last_line)
 	row = hl.stall_rows(v, slot, _keeper())[0]
 	_ok("FOUND", "now the stall's row warns him beforehand", String(row["hint"]).contains("licence"), String(row["hint"]))
