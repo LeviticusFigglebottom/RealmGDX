@@ -133,6 +133,7 @@ func _run() -> void:
 	lv.autosave_root = tmp.path_join("saves")
 	lv.prefs_dir = tmp.path_join("prefs")
 	lv.enable_autosave = false
+	lv.world_visuals = true                                 # (without them no tree is laid)
 	root.add_child(lv)
 	await _frames(20)
 	a = lv.player_actor
