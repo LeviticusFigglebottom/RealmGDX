@@ -221,7 +221,7 @@ func restore_minutes(d: Dictionary) -> void:
 	_known_tick = _tick()
 	_event_cursor = _event_count()
 	_last_run_minutes = rig.get_run_minutes()
-	_pending_minutes = clampf(float(d.get("ahead_c", 0)) / 100.0, 0.0, float(step_minutes))
+	_pending_minutes = clampf(float(d.get("ahead_c", 0)) / 100.0, -float(step_minutes), float(step_minutes))
 	rig.set_hour(clampf(float(d["sky_c"]) / 6000.0, 0.0, 23.9999), false)
 	rig.acknowledge_tick(_known_tick)
 
@@ -245,6 +245,11 @@ func pump() -> StringName:
 	if _known_tick >= 0 and now_t != _known_tick:
 		# Someone else moved the Chronicle (a deed's days, the console). Their news is theirs to surface.
 		_external_jumps += 1
+		# An order or a deed runs the Chronicle on to the minute that takes it, an hour at most. The sky has still to live
+		# those minutes: the next step waits for it. Without this every order set the two further apart (QA ROWS_1: 40
+		# minutes after the terms). Whole days (a deed's own) are the caller's to show.
+		if now_t > _known_tick and now_t - _known_tick <= step_minutes:
+			_pending_minutes = maxf(_pending_minutes - float(now_t - _known_tick), -float(step_minutes))
 		_known_tick = now_t
 		_event_cursor = _event_count()
 	if not _jobs.is_empty():
@@ -257,6 +262,14 @@ func pump() -> StringName:
 	var us := Time.get_ticks_usec() - us0
 	_max_pump_usec = maxi(_max_pump_usec, us)
 	return did
+
+
+## The sky was put to a minute `ahead` of the Chronicle's (below 0: behind it, an order ran the Chronicle on). What moved the
+## Chronicle before this is counted in it.
+func settle(ahead: int) -> void:
+	_known_tick = _tick()
+	_event_cursor = _event_count()
+	_pending_minutes = float(clampi(ahead, -step_minutes, maxi(step_minutes - 1, 0)))
 
 
 ## The sky has run far enough for a Chronicle step (then the clock pumps this frame, not at its next read).

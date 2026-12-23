@@ -93,7 +93,9 @@ func _journey() -> void:
 			foe = int(r.id)
 	v.session.chronicle.call(&"debug_declare_war", foe, int(k.realm))
 	v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"get_tick")) + 2)
-	text = await _wait_card("call")
+	var rider := await _hear_person("call", "Hear the rider")
+	_ok("FRIEND", "his rider finds the ruler and is heard by the interact key", bool(rider.ok), String(rider.detail))
+	text = String(rider.text)
 	_ok("FRIEND", "the friend is attacked and calls on the pact, in numbers", foe != 0 and text.contains("A friend is attacked") and text.contains("the pact you sealed") and text.count(" men") >= 3, text.left(500))
 	await _click("declare_war:")
 	await _frames(6)
@@ -124,7 +126,9 @@ func _journey_embassy() -> void:
 		await _quit_journey()
 		return
 	var k: Dictionary = asked[0]
-	var text := await _wait_card("embassy")
+	var came := await _hear_person("embassy", "Hear the envoy")
+	_ok("EMBASSY", "the envoy walks in and is heard by the interact key; no card opens before that", bool(came.ok), String(came.detail))
+	var text := String(came.text)
 	_ok("EMBASSY", "the card says who asks what, both hosts, and until when", text.contains(String(k.ruler_name)) and text.contains("%d men" % int(k.men)) and text.contains("days from now")
 		and (text.contains("%d coin" % int(k.coin)) if bool(k.demand) else text.contains("pact")), text.left(700))
 	await _click("embassy_later")
@@ -135,7 +139,8 @@ func _journey_embassy() -> void:
 	_ok("EMBASSY", "let wait, and after F5/F9 he waits still", v.session.directive_desk().embassies(v.local_slot).size() == 1)
 	ch = v.session.chronicle
 	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1441)                       # SETUP: a day
-	text = await _wait_card("embassy")
+	came = await _hear_person("embassy", "Hear the envoy")
+	text = String(came.text)
 	_ok("EMBASSY", "he is asked in again a day later", text != "", text.left(200))
 	var t0 := _treasury()
 	var row: Dictionary = v.session.directive_desk().embassies(v.local_slot)[0]

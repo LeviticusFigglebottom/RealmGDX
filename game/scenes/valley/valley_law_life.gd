@@ -392,27 +392,8 @@ static func pass_minutes(lv: Node, minutes: int) -> int:
 		return 0
 	var ch: Object = s.get(&"chronicle")
 	var t0 := int(ch.call(&"get_tick"))
-	var target := t0 + minutes
-	var rig: Variant = lv.get(&"atmosphere_rig")
-	# The sky (and the residents' clock that follows it) runs up to a Chronicle step ahead of the Chronicle: the wait
-	# is counted on the sky, so "until dark" is dark where the people are.
-	var sky_min := posmod(t0, 1440)
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		sky_min = clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
-	var clock: Variant = lv.get(&"living_clock")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(minutes)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", target)
-		s.call(&"sync_all")
+	ValleyOrientation.pass_minutes(lv, minutes)            # the one way time passes: sky and Chronicle together
 	var t1 := int(ch.call(&"get_tick"))
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(sky_min + minutes, 1440)) / 60.0, r.is_clock_held())
-		r.acknowledge_tick(t1)
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).set(&"_pending_minutes", float(clampi(target - t1, 0, maxi((clock as LivingClock).step_minutes - 1, 0))))
 	var d: Variant = s.get(&"deeds")
 	if d != null:
 		(d as Object).call(&"sync")

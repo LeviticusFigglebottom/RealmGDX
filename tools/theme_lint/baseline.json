@@ -2,7 +2,7 @@
   "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'); ef298243 brought +79 (12793, see 'raised'), 3 moved to theme data at the merge (12790); abe8c832 brought +2 (12792, see 'raised'); this lane's fixes 12773; 502242af brought +3 (12776, see 'raised'); 28a14763 brought +28 (12804, see 'raised'); c8ac3ee2 brought +6 (12810, see 'raised'); 6453f306 brought +55, 3 moved out at the merge (12862, see 'raised'). claude/duet-k-dungeons (Cloud Duet: cloud-k-dungeons 8d6adb23, written before theme_lint, merged onto b0a01e7b) brought +130 in game/world/dungeons/site/ (13067, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
-      "rule": 3
+      "rule": 2
     },
     "chronicle/src/animals.cpp": {
       "rule": 1
@@ -1026,9 +1026,9 @@
       }
     }
   ],
-  "total": 13048,
+  "total": 13047,
   "terms": {
-    "chronicle/gdx/src/chronicle_gd.cpp": {"rule:coin": 1, "rule:heraldry": 1, "rule:liege": 1},
+    "chronicle/gdx/src/chronicle_gd.cpp": {"rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
     "chronicle/src/knob_ids.h": {"noun:dragon": 1, "noun:manor": 3, "noun:undead": 2, "noun:witch": 1, "rule:coin": 1, "rule:empire": 1, "rule:guild": 1, "rule:guilds": 1, "rule:tithe": 2},
     "chronicle/src/m4_views.cpp": {"noun:tavern": 1},

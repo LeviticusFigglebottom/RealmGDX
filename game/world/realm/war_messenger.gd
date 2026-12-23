@@ -45,6 +45,7 @@ const ROLES := {
 	"word": {"words": "messenger", "rank": 1, "margin": 0, "mps": RUN_MPS, "role": "guard", "prop": ""},
 	"terms": {"words": "terms", "rank": 2, "margin": 0, "mps": 2.0, "role": "merchant", "prop": "staff"},
 	"call": {"words": "call", "rank": 3, "margin": 720, "mps": RUN_MPS, "role": "guard", "prop": ""},
+	"embassy": {"words": "embassy", "rank": 4, "margin": 720, "mps": WALK_MPS, "role": "merchant", "prop": "staff"},
 }
 
 
