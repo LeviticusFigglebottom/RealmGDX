@@ -57,4 +57,12 @@ static func _tag(e: Dictionary) -> String:
 
 static func _line(e: Dictionary) -> String:
 	var parsed := MenuFormat.parse_event_line(String(e.get("text", "")), int(e.get("tick", 0)))
-	return MenuFormat.capitalize_first(WatchT._plain_history(ChronicleFormat.prose(String(parsed.get("tag", "")), String(parsed["body"])))).strip_edges()
+	return _said(MenuFormat.capitalize_first(WatchT._plain_history(ChronicleFormat.prose(String(parsed.get("tag", "")), String(parsed["body"])))).strip_edges())
+
+
+## The log's shorthand in words; what happened, to whom and where stays as it is.
+static func _said(s: String) -> String:
+	for r: Array in [["\\s*\\(taken by ([^)]+)\\)", ", taken by $1"], ["\\s*\\(ruler\\) dies", ", who ruled, dies"], ["\\s*\\([^)]*\\)", ""],
+			["\\b1 settlements? breaks? away", "one town breaks away"], ["\\b(\\d+) settlements\\b", "$1 towns"]]:
+		s = RegEx.create_from_string(String(r[0])).sub(s, String(r[1]), true)
+	return "" if s == "" else (s if s.right(1) in [".", "!", "?"] else s + ".")

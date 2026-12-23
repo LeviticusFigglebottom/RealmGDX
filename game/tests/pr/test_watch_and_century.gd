@@ -110,6 +110,9 @@ func _go() -> void:
 	u.check([10, 11].all(func(sd: int) -> bool: return (told[sd] as Array).size() == 5 and _true_there(told[sd], worlds[sd].ch) and _in_order(told[sd])),
 		"HL01 five true headlines, oldest first")
 	u.check(told[10].map(func(h: Dictionary) -> String: return h["text"]) != told[11].map(func(h: Dictionary) -> String: return h["text"]), "HL01 two seeds tell of different years")
+	var raw := RegEx.create_from_string("[()\\[\\]/]|\\b1 settlements|\\bkind \\d")
+	u.check([10, 11].all(func(sd: int) -> bool: return (told[sd] as Array).all(func(h: Dictionary) -> bool: return raw.search(String(h["text"])) == null and String(h["text"]).ends_with("."))),
+		"HL01 said in words, not in the log's shorthand", told)
 	u.check(not _true_there(told[10], worlds[11].ch), "HL01 planted fault: another world's headlines are not in this log")
 	var veil := LoadingVeil.new()
 	root.add_child(veil)
