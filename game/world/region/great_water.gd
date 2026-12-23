@@ -12,13 +12,14 @@ extends RefCounted
 enum { BEACH, CLIFF, MARSH, FJORD, FORMS }
 const FORM_NAMES: Array[String] = ["beach", "cliff", "marsh", "fjord"]
 enum { G_LEVEL, G_X0, G_Z0, G_CELL, G_NX, G_NZ, G_HOT, G_SEED, G_N }
-enum { T_EDGE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_N }
+enum { T_EDGE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_LAND, T_N }
 const STEP_M := 8.0                    # from one station of the shore line to the next
 const CELL_M := 12.0                   # and between the nodes of the grid
 const HOLD_M := 456.0                  # the grid tells distances up to here, and goes so far past the line
 const NEAR_M := 420.0                  # further inland than this no height is changed
 const FAR_M := 1.0e6                   # the edge where a country has no great water
 const REACH_M := 2600.0                # the table goes on so far past the country's bounds
+const LANDING_M := 58.0                # along rock a landing every so often (none more than 80 m from the next)
 const KEY := 70                        # these draws' keys in the river stream
 const WORDS: Array[String] = ["auto", "always", "never"]      # what a journey may say of it; "" none is known of (one from before)
 
@@ -158,7 +159,62 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 		isles.append_array(PackedFloat32Array([_q(mx + uz * v2 + ux * out_m), _q(mz - ux * v2 + uz * out_m), r, 0.55 + 0.45 * _f01(seed_v, 13, 40 + q2), 5.0 + 0.24 * r]))
 	return {"level": level, "kind": "lake" if _f01(seed_v, 13, 0) < 0.4 else "sea", "side": "south", "salt": _f01(seed_v, 13, 0) >= 0.4,
 		"mouth": mouth, "ux": _q(ux), "uz": _q(uz), "v0": v0, "half": half, "hot": hot, "seed": seed_v % 65521,
-		"land": land, "kinds": kinds, "highs": highs, "arms": arms, "isles": isles}
+		"land": land, "kinds": kinds, "highs": highs, "arms": arms, "isles": isles,
+		"landings": _landings(seed_v, mx, mz, ux, uz, v0, land, kinds, arms, isles)}
+
+
+## Where a swimmer or a boat's crew comes ashore along rock (cliffs, fjords and their arms, islands): [x, z, way inland x, z, metres
+## it goes in, ...]. A gully or a fan of shingle there runs up at 29 degrees, some nine metres wide (`shape`). Beaches and marshes
+## need none.
+static func _landings(seed_v: int, mx: float, mz: float, ux: float, uz: float, v0: float, land: PackedFloat32Array, kinds: PackedInt32Array, arms: Array, isles: PackedFloat32Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var at := func(i: int) -> Vector2:
+		var v := v0 + float(i) * STEP_M
+		return Vector2(mx + uz * v + ux * land[i], mz - ux * v + uz * land[i])
+	var run := LANDING_M * 0.5
+	for i in range(2, land.size() - 2):
+		if kinds[i] == BEACH or kinds[i] == MARSH:
+			run = LANDING_M * 0.6
+			continue
+		var p: Vector2 = at.call(i)
+		run += p.distance_to(at.call(i - 1))
+		if run < LANDING_M + 8.0 * (_f01(seed_v, 30, i) - 0.5):
+			continue
+		run = 0.0
+		var t: Vector2 = ((at.call(i + 2) as Vector2) - (at.call(i - 2) as Vector2)).normalized()
+		var n := t.orthogonal()
+		if n.dot(Vector2(ux, uz)) > 0.0:
+			n = -n
+		_add_landing(out, p, n, 60.0)
+	for a: PackedFloat32Array in arms:
+		var count := a.size() / 3
+		var gone := [LANDING_M * 0.6, LANDING_M * 0.2]
+		for k in range(1, count):
+			var c := Vector2(a[k * 3], a[k * 3 + 1])
+			var was := Vector2(a[k * 3 - 3], a[k * 3 - 2])
+			var w := (c - was).normalized()
+			for s in 2:
+				gone[s] = float(gone[s]) + c.distance_to(was)
+				if float(gone[s]) >= LANDING_M - 6.0:
+					gone[s] = 0.0
+					var n2 := w.orthogonal() * (1.0 if s == 0 else -1.0)
+					_add_landing(out, c + n2 * a[k * 3 + 2], n2, 60.0)
+			if k == count - 1:
+				_add_landing(out, c + w * a[k * 3 + 2], w, 60.0)
+	for k in range(0, isles.size(), 5):
+		var r := isles[k + 2]
+		var sides := maxi(2, int(ceilf(TAU * r / LANDING_M)))
+		for q in sides:
+			var ang := TAU * (float(q) + 0.5 * _f01(seed_v, 31, k)) / float(sides)
+			var c2 := SettlementCity.round24()[int(roundf(ang / TAU * 24.0)) % 24]
+			var p2 := Vector2(isles[k] + c2.x * r, isles[k + 1] + c2.y * r * isles[k + 3])
+			var in_to := Vector2(isles[k], isles[k + 1]) - p2
+			_add_landing(out, p2, in_to.normalized(), in_to.length())
+	return out
+
+
+static func _add_landing(out: PackedFloat32Array, p: Vector2, way: Vector2, long: float) -> void:
+	out.append_array(PackedFloat32Array([_q(p.x), _q(p.y), _q(way.x), _q(way.y), _q(long)]))
 
 
 ## One arm from `at` along `way`: [x, z, half width, ...] every 12 m, thinner and thinner; it bends, and stays off the basin.
@@ -188,7 +244,7 @@ static var _lock := Mutex.new()
 
 ## The grid for a plan's record: {num (G_*), tab (T_N numbers a node)}. Pure; the last few are kept, planner and design ask for the same.
 static func field(rec: Dictionary) -> Dictionary:
-	var key := hash([rec["mouth"], rec["level"], rec["land"], rec["kinds"], rec["highs"], rec["arms"], rec["isles"], rec["half"]])
+	var key := hash([rec["mouth"], rec["level"], rec["land"], rec["kinds"], rec["highs"], rec["arms"], rec["isles"], rec["landings"], rec["half"]])
 	_lock.lock()
 	for row: Array in _last:
 		if int(row[0]) == key:
@@ -318,7 +374,7 @@ static func _field(rec: Dictionary) -> Dictionary:
 	for _pass in 3:
 		for axis in 2:
 			var step := T_N if axis == 0 else nx * T_N
-			for q in range(T_BEACH, T_N):
+			for q in range(T_BEACH, T_LAND):
 				for j in range(0 if axis == 0 else 1, nz if axis == 0 else nz - 1):
 					var prev := tab[(j * nx) * T_N + q] if axis == 0 else 0.0
 					for c in range(1 if axis == 0 else 0, nx - 1 if axis == 0 else nx):
@@ -334,6 +390,17 @@ static func _field(rec: Dictionary) -> Dictionary:
 		var sum := tab[b + T_BEACH] + tab[b + T_CLIFF] + tab[b + T_MARSH] + tab[b + T_FJORD]
 		for f in FORMS:
 			tab[b + T_BEACH + f] = tab[b + T_BEACH + f] / sum
+	# the landings, from a few strokes out up into the land
+	var ls: PackedFloat32Array = rec["landings"]
+	for k in range(0, ls.size(), 5):
+		var ax := ls[k] - ls[k + 2] * 12.0
+		var az := ls[k + 1] - ls[k + 3] * 12.0
+		var bx := ls[k] + ls[k + 2] * ls[k + 4]
+		var bz := ls[k + 1] + ls[k + 3] * ls[k + 4]
+		for j in range(maxi(int((minf(az, bz) - 14.0 - z0) / CELL_M), 0), mini(int((maxf(az, bz) + 14.0 - z0) / CELL_M) + 2, nz)):
+			for c in range(maxi(int((minf(ax, bx) - 14.0 - x0) / CELL_M), 0), mini(int((maxf(ax, bx) + 14.0 - x0) / CELL_M) + 2, nx)):
+				var b := (j * nx + c) * T_N
+				tab[b + T_LAND] = maxf(tab[b + T_LAND], 1.0 - _ss(4.5, 13.0, sqrt(_seg2(x0 + float(c) * CELL_M, z0 + float(j) * CELL_M, ax, az, bx, bz))))
 	var g := PackedFloat32Array()
 	g.resize(G_N)
 	g[G_LEVEL] = float(rec["level"])
@@ -428,6 +495,11 @@ static func edge(g: PackedFloat32Array, tab: PackedFloat32Array, x: float, z: fl
 	return e
 
 
+## How much of a fan of scree lies on a fjord's side where the broad noise is `n1` (see `shape`).
+static func scree(n1: float) -> float:
+	return 1.0 - _ss(0.26, 0.36, n1)
+
+
 ## The ground's height near the water: `h` as it would be, `e` and `form` as `edge` gives them, `n1` and `n2` two noises of 0..1 at
 ## the place (some 45 m and 11 m to a turn), `riv` how far this is the country's and not the river's own bed (0 in it).
 static func shape(g: PackedFloat32Array, form: PackedFloat64Array, h: float, e: float, n1: float, n2: float, riv: float) -> float:
@@ -443,6 +515,7 @@ static func shape(g: PackedFloat32Array, form: PackedFloat64Array, h: float, e: 
 		var d_fjord := minf(2.0 + s * 0.9, 14.0)
 		var d := d_beach * form[T_BEACH] + d_cliff * form[T_CLIFF] + d_marsh * form[T_MARSH] + d_fjord * form[T_FJORD] - (n2 - 0.5) * 0.4
 		d += (9.0 + 3.0 * (n1 - 0.5) - d) * _ss(90.0, 230.0, s)      # far out one bottom, whatever the shore is
+		d += (minf(d, 0.1 + 0.28 * s) - d) * _ss(0.3, 0.65, form[T_LAND])      # at a landing one feels the ground early
 		var bed := lv - maxf(d, 0.12)
 		return bed if riv > 0.0 or h > bed else h                # the river's own deeper bed runs on into it
 	var hs := 0.0
@@ -457,11 +530,20 @@ static func shape(g: PackedFloat32Array, form: PackedFloat64Array, h: float, e: 
 		hs += b * form[T_BEACH]
 	if form[T_CLIFF] > 0.0:
 		var top := form[T_HIGH] * (0.75 + 0.5 * n1)
-		var foot := 1.0 + 3.0 * n2                                  # a ledge of rock at the water, here and there
+		# The face: a ledge of rock at the water here and there, slots the sea has cut into it, and where it is not sheer it goes up
+		# in shelves some 4.5 m over each other, wide enough to see from the water.
+		var slot := (1.0 - _ss(0.05, 0.2, absf(n2 - 0.5))) * _ss(0.38, 0.5, n1)
+		var foot := 1.0 + 3.0 * n2 + 5.0 * slot
 		var up := maxf(h, lv + top * (1.0 - _ss(30.0, 210.0, e)))
 		up = minf(up, lv + top + 5.0 + maxf(e - 6.0, 0.0) * 0.4)
 		var ledge := lv + 0.35 + 0.5 * n2
-		hs += (ledge + (up - ledge) * _ss(foot, foot + 2.5, e)) * form[T_CLIFF]
+		var shelf := _ss(0.36, 0.52, n1)
+		var rise := maxf(up - ledge, 0.0)
+		var p := _ss(foot, foot + 2.5 + shelf * rise * 0.6, e)
+		var c := rise * p
+		var ck := floorf(c / 4.5)
+		c += ((ck + _ss(0.45, 0.95, c / 4.5 - ck)) * 4.5 - c) * shelf * (1.0 - _ss(0.85, 1.0, p))
+		hs += (ledge + c) * form[T_CLIFF]
 	if form[T_MARSH] > 0.0:
 		var m := minf(h, lv + 0.3 + e * 0.006 + maxf(e - 90.0, 0.0) * 0.13 + 0.35 * (n2 - 0.4))
 		m = maxf(m, lv + 0.12)
@@ -471,9 +553,14 @@ static func shape(g: PackedFloat32Array, form: PackedFloat64Array, h: float, e: 
 		hs += m * form[T_MARSH]
 	if form[T_FJORD] > 0.0:
 		var tall := form[T_HIGH] * (0.8 + 0.4 * n1)
-		var side := lv + 0.4 + tall * _ss(1.0, 64.0, e) + 3.0 * _ss(0.5, 3.0, e)
+		# rock stands in the water here, and there the slope runs down to it: one wall the whole way made a canal of an arm
+		var side := lv + 0.4 + tall * _ss(0.0, 64.0, e) + 3.4 * _ss(0.47, 0.62, n1) * _ss(0.5, 2.0 + 5.0 * n2, e)
+		# a fan of scree here and there: an even slope from the water up into the hillside
+		var fan := scree(n1) * (1.0 - _ss(26.0, 46.0, e))
+		side += (lv + 0.3 + 0.52 * e - side) * fan
 		var y := maxf(h, lv + (side - lv) * (1.0 - _ss(110.0, 300.0, e)))
 		y = minf(y, side + maxf(e - 40.0, 0.0) * 0.5)
 		hs += y * form[T_FJORD]
+	hs += (minf(hs, lv + 0.1 + 0.55 * e) - hs) * _ss(0.3, 0.65, form[T_LAND])
 	var out := h + (hs - h) * riv
 	return out + (h - out) * _ss(NEAR_M - 120.0, NEAR_M, e)

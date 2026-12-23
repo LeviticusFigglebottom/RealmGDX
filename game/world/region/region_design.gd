@@ -2364,12 +2364,14 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 	var rise := _rise(x, z)
 	# The great water's shore: no mountain stands in it, nor close over its strand, but where the shore is a fjord's.
 	var ge := GreatWater.FAR_M
+	var by_shore := 1.0                    # its shore has a shape of its own: no field's benches, tors or river terraces run down into it
 	var gf := PackedFloat64Array()
 	if not _gw.is_empty():
 		gf.resize(GreatWater.T_N)
 		ge = GreatWater.edge(_gw, _gwt, x, z, gf)
 		if ge < 460.0:
 			rise *= _ss(40.0 - 30.0 * gf[GreatWater.T_FJORD], 460.0, ge)
+		by_shore = _ss(50.0, 190.0, ge)
 	o[O_RISE] = rise
 	# The biome's landforms, faded out by roads, the river, pads, the mountains' shoulders and over the skirt.
 	var lf_on := _lfk[K_LF_ON] > 0.0
@@ -2379,7 +2381,7 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		road_fade = _ss(_lfk[K_ROAD0], _lfk[K_ROAD1], o[O_ROAD])
 		# On the mountains' shoulders the slope is relief enough: a tor or a crag at full height there was a wall of
 		# blocks (7 m in 2 m).
-		var lf_fade := road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - _lfk[K_RISE_KEEP]) * _ss(_lfk[K_RISE0], _lfk[K_RISE1], rise))
+		var lf_fade := road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - _lfk[K_RISE_KEEP]) * _ss(_lfk[K_RISE0], _lfk[K_RISE1], rise)) * by_shore
 		if o[O_CA] > 0.0:
 			# A mesa's cap rock lies level whatever the plain under it does: the ground under the cap goes in ledges.
 			var cl := _lfk[K_MESA_LEDGE]
@@ -2412,7 +2414,7 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		if lf_on and o[O_TA] > 0.0:
 			# Terraces up the valley's sides: flat treads and short risers above the river's surface.
 			var st := o[O_TS] / o[O_TA]
-			var tw := o[O_TA] * _ss(6.0, 12.0, edge) * (1.0 - _ss(30.0, RIVER_REACH_M, edge)) * road_fade * (1.0 - pad) * t
+			var tw := o[O_TA] * _ss(6.0, 12.0, edge) * (1.0 - _ss(30.0, RIVER_REACH_M, edge)) * road_fade * (1.0 - pad) * t * by_shore
 			var rel := (h - s) / st
 			var kq := floorf(rel)
 			var th := s + (kq + _ss(0.62, 1.0, rel - kq)) * st
@@ -2435,11 +2437,17 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 	if lf_on:
 		h = _basins(x, z, h, o)
 	if ge < GreatWater.NEAR_M:
-		h = GreatWater.shape(_gw, gf, h, ge, _vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed_val + 601), _vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed_val + 603), _ss(0.0, 14.0, edge))
+		var n1 := _vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed_val + 601)
+		h = GreatWater.shape(_gw, gf, h, ge, n1, _vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed_val + 603), _ss(0.0, 14.0, edge))
 		if ge < 8.0 or gf[GreatWater.T_MARSH] > 0.4 and ge < 95.0 and h < float(_gw[GreatWater.G_LEVEL]):
 			o[O_WATER] = float(_gw[GreatWater.G_LEVEL])
 		if ge < o[O_EDGE]:
 			o[O_EDGE] = ge
+		# A beach's sand: dryness over 1 (RegionPageField._page_material); no wood stands on it.
+		var strand := gf[GreatWater.T_BEACH] * _ss(-6.0, 0.0, ge) * (1.0 - _ss(34.0, 62.0, ge))
+		o[O_DRY] = o[O_DRY] + (3.0 - o[O_DRY]) * strand
+		if ge > 0.0:                          # bare rock on a cliff's edge, scree on a fjord's fans
+			o[O_ROCK] = o[O_ROCK] + (1.0 - o[O_ROCK]) * (gf[GreatWater.T_CLIFF] * (1.0 - _ss(14.0, 30.0, ge)) + 0.6 * gf[GreatWater.T_FJORD] * GreatWater.scree(n1) * (1.0 - _ss(26.0, 46.0, ge)))
 	if t < 1.0:
 		# Over the skirt: from Belorgard's border value to the region's own. Along the river the region's channel
 		# holds to within 14 m of the border (Belorgard's north rim stands over its own river: the stream ends at a
@@ -2468,7 +2476,7 @@ func node(x: float, z: float, o: PackedFloat64Array) -> float:
 	var patch := _fb(x * 0.0085 - 3.0, z * 0.0085 + 17.0, 3, 307)
 	var w := clampf(f + (patch - 0.5) * 1.6 * (4.0 * f * (1.0 - f) + 0.15), 0.0, 1.0)
 	var bare := _ss(50.0, 170.0, o[O_RISE])
-	w = w * (1.0 - bare) * (1.0 - o[O_PAD])
+	w = w * (1.0 - bare) * (1.0 - o[O_PAD]) * (1.0 - _ss(1.1, 1.7, o[O_DRY]))      # (no wood in a beach's sand)
 	var rock := clampf(o[O_ROCK] + bare * 0.5, 0.0, 1.0)
 	# Outside Belorgard the ground cover eases from Belorgard's own (its woodland floor, plain turf) to the region's
 	# over a distance that changes from place to place, COVER_NEAR_M to COVER_FAR_M: Belorgard's woods end in tongues
@@ -2935,11 +2943,17 @@ func sample_biome(x: float, z: float) -> Dictionary:
 		sp = "spruce"
 	elif pick < o[O_PINE] + o[O_SPRUCE] + o[O_BIRCH]:
 		sp = "birch"
-	var dry := o[O_DRY]
+	var dry := minf(o[O_DRY], 1.0)                        # (over 1: a beach's sand)
 	var grass := clampf(0.9 - 0.35 * w - 0.2 * maxf(dry, 0.0), 0.2, 0.95)
 	var flower := clampf(0.5 - 0.3 * w - 0.25 * dry, 0.05, 0.9)
 	var reed := 0.0
-	if r_edge < 4.5:
+	var sea := shore_at(x, z) if r_edge < 18.0 and not _gw.is_empty() else {}
+	if not sea.is_empty() and float(sea["edge"]) <= r_edge + 0.01 and String(sea["form"]) != "marsh":
+		if r_edge < 4.5:                                  # the great water's own shore: no river's willows and reeds, but fallen blocks under its rock
+			forest = 0.0
+		if String(sea["form"]) != "beach":
+			rock = maxf(rock, 0.9)
+	elif r_edge < 4.5:
 		forest = 0.0
 		reed = 0.92
 	elif r_edge < 18.0 and o[O_RISE] < 20.0:

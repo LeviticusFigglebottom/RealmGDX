@@ -66,6 +66,8 @@ func _run() -> void:
 		till = Time.get_ticks_msec() + 2500
 		while Time.get_ticks_msec() < till:
 			await process_frame
+		for n: Node in root.find_children("*", "CanvasLayer", true, false):      # the arrival's page came up since
+			(n as CanvasLayer).visible = false
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s_s%d_%s.png" % [out, climate, sd, s["name"]])
 		print("SH %s eye %s look %s, water at %.2f, fps %d" % [s["name"], eye, to, float(rg.design.great_water["level"]), int(Engine.get_frames_per_second())])
@@ -126,10 +128,16 @@ static func shots(d: RegionDesign, forms: PackedStringArray, views: PackedString
 				if maxf(absf(c.x), absf(c.y)) > d.half - 60.0:
 					continue
 				var h := d.sample_height(c.x, c.y)
-				if h > hi:
+				if h <= hi or d.woods(c.x, c.y) > 0.2:
+					continue
+				var clear := true                             # nothing stands between the eye and the waterline
+				for m in range(1, 12):
+					var on := c.lerp(s, float(m) / 12.0)
+					clear = clear and d.sample_height(on.x, on.y) < lerpf(h + 1.6, lv, float(m) / 12.0)
+				if clear:
 					hi = h
 					top = c
-			list.append({"name": form + "_hill", "at": top, "look": s + out_dir * 60.0, "h": 2.6 if hi > lv + 16.0 else 14.0, "y": lv})
+			list.append({"name": form + "_hill", "at": top, "look": s + out_dir * 60.0, "h": 2.6 if hi > lv + 10.0 else 16.0, "y": lv})
 		if views.has("town"):
 			for r: Dictionary in d.settlement_recs:
 				var c2: Vector2 = r["pos"]

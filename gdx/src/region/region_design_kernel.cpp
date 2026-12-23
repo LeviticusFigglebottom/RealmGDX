@@ -48,7 +48,7 @@ enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POO
 
 // GreatWater's enums (great_water.gd).
 enum { G_LEVEL, G_X0, G_Z0, G_CELL, G_NX, G_NZ, G_HOT, G_SEED, G_N };
-enum { T_EDGE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_N };
+enum { T_EDGE, T_BEACH, T_CLIFF, T_MARSH, T_FJORD, T_HIGH, T_LAND, T_N };
 constexpr double GW_HOLD_M = 456.0, GW_NEAR_M = 420.0, GW_FAR_M = 1.0e6;
 inline double mind(double a, double b) { return a < b ? a : b; }
 
@@ -81,7 +81,7 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 }
 
 // GreatWater.edge: metres to the shoreline, negative on the water.
-double RegionDesignKernel::gw_edge(double x, double z, double form[6]) const {
+double RegionDesignKernel::gw_edge(double x, double z, double form[7]) const {
 	const float *g = gw.ptr(), *tab = gwt.ptr();
 	double px = (x - (double)g[G_X0]) / (double)g[G_CELL], pz = (z - (double)g[G_Z0]) / (double)g[G_CELL];
 	double qx = clampd(px, 0.0, (double)g[G_NX] - 1.001), qz = clampd(pz, 0.0, (double)g[G_NZ] - 1.001);
@@ -104,7 +104,7 @@ double RegionDesignKernel::gw_edge(double x, double z, double form[6]) const {
 }
 
 // GreatWater.shape: the ground near the water, form by form.
-double RegionDesignKernel::gw_shape(const double form[6], double h, double e, double n1, double n2, double riv) const {
+double RegionDesignKernel::gw_shape(const double form[7], double h, double e, double n1, double n2, double riv) const {
 	const double lv = (double)gw.ptr()[G_LEVEL];
 	if (e >= GW_NEAR_M) return h;
 	if (e <= 0.0) {
@@ -116,6 +116,7 @@ double RegionDesignKernel::gw_shape(const double form[6], double h, double e, do
 		double d_fjord = mind(2.0 + s * 0.9, 14.0);
 		double d = d_beach * form[T_BEACH] + d_cliff * form[T_CLIFF] + d_marsh * form[T_MARSH] + d_fjord * form[T_FJORD] - (n2 - 0.5) * 0.4;
 		d += (9.0 + 3.0 * (n1 - 0.5) - d) * ss(90.0, 230.0, s);
+		d += (mind(d, 0.1 + 0.28 * s) - d) * ss(0.3, 0.65, form[T_LAND]);
 		double bed = lv - maxd(d, 0.12);
 		return riv > 0.0 || h > bed ? bed : h;
 	}
@@ -131,11 +132,18 @@ double RegionDesignKernel::gw_shape(const double form[6], double h, double e, do
 	}
 	if (form[T_CLIFF] > 0.0) {
 		double top = form[T_HIGH] * (0.75 + 0.5 * n1);
-		double foot_ = 1.0 + 3.0 * n2;
+		double slot = (1.0 - ss(0.05, 0.2, std::fabs(n2 - 0.5))) * ss(0.38, 0.5, n1);
+		double foot_ = 1.0 + 3.0 * n2 + 5.0 * slot;
 		double up = maxd(h, lv + top * (1.0 - ss(30.0, 210.0, e)));
 		up = mind(up, lv + top + 5.0 + maxd(e - 6.0, 0.0) * 0.4);
 		double ledge = lv + 0.35 + 0.5 * n2;
-		hs += (ledge + (up - ledge) * ss(foot_, foot_ + 2.5, e)) * form[T_CLIFF];
+		double shelf = ss(0.36, 0.52, n1);
+		double rise = maxd(up - ledge, 0.0);
+		double p = ss(foot_, foot_ + 2.5 + shelf * rise * 0.6, e);
+		double c = rise * p;
+		double ck = std::floor(c / 4.5);
+		c += ((ck + ss(0.45, 0.95, c / 4.5 - ck)) * 4.5 - c) * shelf * (1.0 - ss(0.85, 1.0, p));
+		hs += (ledge + c) * form[T_CLIFF];
 	}
 	if (form[T_MARSH] > 0.0) {
 		double m = mind(h, lv + 0.3 + e * 0.006 + maxd(e - 90.0, 0.0) * 0.13 + 0.35 * (n2 - 0.4));
@@ -146,18 +154,21 @@ double RegionDesignKernel::gw_shape(const double form[6], double h, double e, do
 	}
 	if (form[T_FJORD] > 0.0) {
 		double tall = form[T_HIGH] * (0.8 + 0.4 * n1);
-		double side = lv + 0.4 + tall * ss(1.0, 64.0, e) + 3.0 * ss(0.5, 3.0, e);
+		double side = lv + 0.4 + tall * ss(0.0, 64.0, e) + 3.4 * ss(0.47, 0.62, n1) * ss(0.5, 2.0 + 5.0 * n2, e);
+		double fan = (1.0 - ss(0.26, 0.36, n1)) * (1.0 - ss(26.0, 46.0, e));
+		side += (lv + 0.3 + 0.52 * e - side) * fan;
 		double y = maxd(h, lv + (side - lv) * (1.0 - ss(110.0, 300.0, e)));
 		y = mind(y, side + maxd(e - 40.0, 0.0) * 0.5);
 		hs += y * form[T_FJORD];
 	}
+	hs += (mind(hs, lv + 0.1 + 0.55 * e) - hs) * ss(0.3, 0.65, form[T_LAND]);
 	double out = h + (hs - h) * riv;
 	return out + (h - out) * ss(GW_NEAR_M - 120.0, GW_NEAR_M, e);
 }
 
 double RegionDesignKernel::great_edge(double x, double z) const {
 	if (gw.size() == 0) return GW_FAR_M;
-	double form[6];
+	double form[7];
 	return gw_edge(x, z, form);
 }
 
@@ -663,10 +674,11 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	o.pad = pad;
 	h += det * (1.0 - pad);
 	double rs_ = rise(x, z);
-	double ge = GW_FAR_M, gf[6];
+	double ge = GW_FAR_M, gf[7], by_shore = 1.0;
 	if (gw.size() > 0) {
 		ge = gw_edge(x, z, gf);
 		if (ge < 460.0) rs_ *= ss(40.0 - 30.0 * gf[T_FJORD], 460.0, ge);
+		by_shore = ss(50.0, 190.0, ge);
 	}
 	o.rise = rs_;
 	const double *K = lfk.ptr();
@@ -675,7 +687,7 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	if (lf_on) {
 		road(x, z, o);
 		road_fade = ss(K[K_ROAD0], K[K_ROAD1], o.road);
-		double lf_fade = road_fade * ss(K[K_RIV0], K[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - K[K_RISE_KEEP]) * ss(K[K_RISE0], K[K_RISE1], rs_));
+		double lf_fade = road_fade * ss(K[K_RIV0], K[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - K[K_RISE_KEEP]) * ss(K[K_RISE0], K[K_RISE1], rs_)) * by_shore;
 		if (o.ca > 0.0) {
 			double cl = K[K_MESA_LEDGE];
 			double crel = h / cl;
@@ -704,7 +716,7 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 		double s = o.s;
 		if (lf_on && o.ta > 0.0) {
 			double st = o.ts / o.ta;
-			double tw = o.ta * ss(6.0, 12.0, edge) * (1.0 - ss(30.0, RIVER_REACH_M, edge)) * road_fade * (1.0 - pad) * t;
+			double tw = o.ta * ss(6.0, 12.0, edge) * (1.0 - ss(30.0, RIVER_REACH_M, edge)) * road_fade * (1.0 - pad) * t * by_shore;
 			double rel = (h - s) / st;
 			double kq = std::floor(rel);
 			double th = s + (kq + ss(0.62, 1.0, rel - kq)) * st;
@@ -728,9 +740,13 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	if (lf_on) h = basins(x, z, h, o);
 	if (ge < GW_NEAR_M) {
 		const double lv = (double)gw.ptr()[G_LEVEL];
-		h = gw_shape(gf, h, ge, vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed + 601), vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed + 603), ss(0.0, 14.0, edge));
+		const double n1 = vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed + 601);
+		h = gw_shape(gf, h, ge, n1, vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed + 603), ss(0.0, 14.0, edge));
 		if (ge < 8.0 || (gf[T_MARSH] > 0.4 && ge < 95.0 && h < lv)) o.water = lv;
 		if (ge < o.edge) o.edge = ge;
+		double strand = gf[T_BEACH] * ss(-6.0, 0.0, ge) * (1.0 - ss(34.0, 62.0, ge));
+		o.dry = o.dry + (3.0 - o.dry) * strand;
+		if (ge > 0.0) o.rock = o.rock + (1.0 - o.rock) * (gf[T_CLIFF] * (1.0 - ss(14.0, 30.0, ge)) + 0.6 * gf[T_FJORD] * (1.0 - ss(0.26, 0.36, n1)) * (1.0 - ss(26.0, 46.0, ge)));
 	}
 	if (t < 1.0) {
 		double tr = t;
@@ -752,7 +768,7 @@ double RegionDesignKernel::node(double x, double z, Out &o) const {
 	double patch = fb(x * 0.0085 - 3.0, z * 0.0085 + 17.0, 3, 307);
 	double w = clampd(f + (patch - 0.5) * 1.6 * (4.0 * f * (1.0 - f) + 0.15), 0.0, 1.0);
 	double bare = ss(50.0, 170.0, o.rise);
-	w = w * (1.0 - bare) * (1.0 - o.pad);
+	w = w * (1.0 - bare) * (1.0 - o.pad) * (1.0 - ss(1.1, 1.7, o.dry));
 	double rock = clampd(o.rock + bare * 0.5, 0.0, 1.0);
 	double bdx = maxd(std::fabs(x) - HALF_B, 0.0), bdz = maxd(std::fabs(z) - HALF_B, 0.0);
 	double bd = std::sqrt(bdx * bdx + bdz * bdz);
