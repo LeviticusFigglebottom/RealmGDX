@@ -1853,7 +1853,7 @@ func _refresh_map_modal(session: ValleySession) -> void:
 			jlines.append("• %s" % String(ne.get("text", "")))
 	if jlines.is_empty():
 		jlines.append("No journal entries yet. Rest at an inn, work a shift, trade, or wander the roads.")
-	_map_journal_lbl.text = "\n".join(jlines)
+	_map_journal_lbl.text = VoiceWords.say("\n".join(jlines))
 	if _map_canvas != null:
 		_map_canvas.queue_redraw()
 

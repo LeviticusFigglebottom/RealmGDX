@@ -859,7 +859,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 	_right_box.add_child(know_hdr)
 
 	var notes: Array = q.get("notes", [])
-	var plea_text: String = String(notes[0]) if not notes.is_empty() else String(q.get("objective", ""))
+	var plea_text: String = VoiceWords.say(String(notes[0]) if not notes.is_empty() else String(q.get("objective", "")))
 	if _hint_level == "none":
 		var minimal := Label.new()
 		minimal.text = plea_text if plea_text != "" else ("Heard in %s." % place)
@@ -868,7 +868,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		_right_box.add_child(minimal)
 	else:
 		if _hint_level == "full":
-			var obj_s: String = String(q.get("objective", "")).strip_edges()
+			var obj_s: String = VoiceWords.say(String(q.get("objective", "")).strip_edges())
 			if obj_s != "":
 				var obj_lbl := Label.new()
 				obj_lbl.text = "Objective: " + obj_s
@@ -876,7 +876,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 				obj_lbl.custom_minimum_size = Vector2(80, 0)
 				_right_box.add_child(obj_lbl)
 		for n_v in notes:
-			var nt: String = String(n_v).strip_edges()
+			var nt: String = VoiceWords.say(String(n_v).strip_edges())
 			if nt == "":
 				continue
 			var nl := Label.new()
@@ -984,7 +984,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	_right_box.add_child(HSeparator.new())
 
 	var body := Label.new()
-	body.text = String(item.get("text", ""))
+	body.text = PlayerWords.our_names(String(item.get("text", "")))
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(body)
