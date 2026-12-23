@@ -10,6 +10,8 @@ extends SceneTree
 ##   SHOW    which clip answers which stroke, a false one turns when the rules say, a wind-up never jumps
 ##   END     the light goes out of a dead body after the fall and not with it; what is taken from it can be reached, is gone
 ##           from the body in the coat `taken`, and is all there is in the coat `alone`
+##   LIES    nobody takes a dead lord for one asleep: his bones end far from where they are at rest, however one turns him
+##           (planted: one that only sinks down where it stands, as the basilisk first did)
 ## Run: godot --headless --path game --script res://creatures/tests/test_lord_bodies.gd
 
 var _passed := 0
@@ -41,6 +43,8 @@ func _run() -> void:
 		_false(id)
 		_mends(id)
 		_ends(id)
+		_lies(id)
+	_far_planted()
 	_phases(lords)
 	_after_the_fall()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
@@ -291,6 +295,88 @@ func _ends(id: String) -> void:
 
 
 ## With the phase he shows himself, whole, and wears that phase's face from then on; one who has only one face keeps it.
+const FAR := 0.16                                                   # of his own greatest length, the mean of his bones; the basilisk's and the wyrm's first ends had 0.07 and 0.13
+const LIGHT := ["sway", "lid", "film", "brow", "ball", "petri"]     # what turns by itself, or in its socket
+
+const HERSELF := {"boss_thorn_queen": ["head", "sway_bust", "sway_waist", "sway_face", "sway_larm", "sway_rarm", "sway_lhand", "sway_rhand"]}      # she is asked, not the seat she falls out of
+
+
+## Does this bone count? One that hangs by its own nature does not, unless he is made of nothing else (the lady, the wight).
+func _counts(id: String, m: CreatureMotion, bone: String) -> bool:
+	if HERSELF.has(id):
+		return (HERSELF[id] as Array).any(func(q: String) -> bool: return bone.begins_with(q))
+	var firm := 0
+	for n in m.names:
+		firm += int(not n.begins_with("sway"))
+	return not LIGHT.any(func(q: String) -> bool: return bone.begins_with(q) and (q != "sway" or firm >= 8))
+
+
+## Where his bones are at one moment, metres: the middle of what hangs on each.
+func _bones(sp: Dictionary, m: CreatureMotion, clip: String, phase: float) -> PackedVector3Array:
+	for c in m.clip_list:
+		if String(c.name) == clip:
+			m.begin()
+			m.add(c, phase)
+			m.solve()
+	var arr: Array = CreatureMesh.new(sp).arrays({})
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var at := PackedVector3Array()
+	at.resize(m.names.size())
+	var n := PackedInt32Array()
+	n.resize(m.names.size())
+	for i in vs.size():
+		at[bi[i * 4]] += vs[i]
+		n[bi[i * 4]] += 1
+	var out := PackedVector3Array()
+	for b in m.names.size():
+		if n[b] > 0 and _counts(String(sp["id"]), m, m.names[b]):
+			out.append(m.xf[b] * (at[b] / float(n[b])))
+	return out
+
+
+## How far the bones of `a` are from those of `b` on the whole, laid over each other as well as pushing and turning on the floor allow.
+func _far(a: PackedVector3Array, b: PackedVector3Array) -> float:
+	var ca := Vector3.ZERO
+	var cb := Vector3.ZERO
+	for i in a.size():
+		ca += a[i] / float(a.size())
+		cb += b[i] / float(b.size())
+	ca.y = 0.0
+	cb.y = 0.0
+	var best := INF
+	for k in 72:
+		var turn := Basis(Vector3.UP, TAU * k / 72.0)
+		var sum := 0.0
+		for i in a.size():
+			sum += (turn * (a[i] - ca)).distance_to(b[i] - cb)
+		best = minf(best, sum / float(a.size()))
+	return best
+
+
+func _long(p: PackedVector3Array) -> float:
+	var box := AABB(p[0], Vector3.ZERO)
+	for q in p:
+		box = box.expand(q)
+	return box.get_longest_axis_size()
+
+
+func _lies(id: String) -> void:
+	var sp := CreatureLibrary.spec_of(id)
+	var m := CreatureMotion.new(sp)
+	var far := _far(_bones(sp, m, "dead", 1.0), _bones(sp, m, "rest", 0.0)) / _long(_bones(sp, m, "stand", 0.0))
+	_ok("LIES", "%s: at least five of his bones are asked" % id, _bones(sp, m, "rest", 0.0).size() >= 5)
+	_ok("LIES", "%s: dead, he does not lie as he sleeps" % id, is_finite(far) and far >= FAR, "his bones %.2f of his length away" % far)
+
+
+func _far_planted() -> void:
+	var sp := CreatureLibrary.spec_of("boss_basilisk")
+	var m := CreatureMotion.new(sp)
+	var stand := _bones(sp, m, "stand", 0.0)
+	var far := _far(stand, _bones(sp, m, "rest", 0.0)) / _long(stand)
+	_ok("LIES", "planted: one that sinks down over its own legs is not dead enough", far < FAR * 0.8, "%.2f" % far)
+
+
 func _phases(lords: Array[String]) -> void:
 	var b := DungeonBestiary.new()
 	var faces := 0

@@ -150,7 +150,8 @@ def _head(k):
     k.along("lip_l", "hide", "head", [(27.0, 4.9, 14.0, .9, 1.0), (31.0, 3.9, 13.9, .9, .9), (35.0, 2.6, 13.9, .7, .8), (37.6, 1.8, 13.9, .5, .7)], c=.3)
     k.along("chin", "belly", "jaw", [(25.6, 0, 12.9, 4.3, 1.5), (30.0, 0, 12.5, 3.9, 1.4), (34.5, 0, 12.5, 2.6, 1.15), (38.4, 0, 12.7, 1.5, .8)], c=.6, bot=.7)
     k.along("palate", "maw", "head", [(27.5, 0, 13.6, 3.8, .5), (36.5, 0, 13.7, 1.9, .5)])
-    k.along("tongue", "maw", "jaw", [(28.0, 0, 13.9, 1.5, .4), (33.5, 0, 13.9, 1.2, .4), (36.4, 0, 14.1, .6, .25)])
+    k.bone("tongue", [0, 13.9, 28.0], "jaw")                            # it hangs out of him when he is dead
+    k.along("tongue", "maw", "tongue", [(28.0, 0, 13.9, 1.5, .4), (33.5, 0, 13.9, 1.2, .4), (36.4, 0, 14.1, .6, .25)])
     for i, (x, z, n) in enumerate(((1.9, 37.0, 1.9), (2.7, 34.4, 1.4), (3.4, 31.9, 1.7), (3.9, 29.4, 1.1))):
         k.tube("tooth%d_l" % i, "tooth", "head", [[x, 13.7, z, .38, .38], [x * 1.02, 13.7 - n * .6, z + .1, .28, .28], [x, 13.7 - n, z - .2, .05, .05]])
     for i, (x, z, n) in enumerate(((1.35, 37.4, 1.6), (2.3, 34.0, 1.2), (3.0, 31.0, 1.3))):
@@ -228,17 +229,18 @@ def _garden(k):
         k.parts[-1]["rings"] = [{"s": r(-h), "w": r(w), "h": r(d)}, {"s": r(h * .25), "w": r(w * .96), "h": r(d * .9), "x": r(.2 * rnd.random())}, {"s": r(h), "w": r(w * .55), "h": r(d * .6), "x": r(w * .35 * (rnd.random() - .5)), "v": r(d * .3 * (rnd.random() - .5)), "tilt": r(16 * (rnd.random() - .5))}]
     # a man's arm out of the right shoulder, the hand still open against what he saw
     a = [np.array(p, float) for p in ((-6.6, 14.6, 9.6), (-9.0, 18.4, 9.4), (-9.2, 22.8, 11.8))]
-    k.tube("manarm", "man", "chest", [list(a[0]) + [1.15, 1.15], list((a[0] + a[1]) / 2) + [1.2, 1.2], list(a[1]) + [.95, .95]], lopsided=True)
-    k.tube("manarm_fore", "man", "chest", [list(a[1] - [0, .3, 0]) + [1.0, 1.0], list(a[1] * .6 + a[2] * .4) + [.95, .95], list(a[2]) + [.62, .62]], lopsided=True)
+    k.bone("stonearm", [r(v) for v in a[0]], "chest")                  # it breaks off under him when he falls
+    k.tube("manarm", "man", "stonearm", [list(a[0]) + [1.15, 1.15], list((a[0] + a[1]) / 2) + [1.2, 1.2], list(a[1]) + [.95, .95]], lopsided=True)
+    k.tube("manarm_fore", "man", "stonearm", [list(a[1] - [0, .3, 0]) + [1.0, 1.0], list(a[1] * .6 + a[2] * .4) + [.95, .95], list(a[2]) + [.62, .62]], lopsided=True)
     d = (a[2] - a[1]) / np.linalg.norm(a[2] - a[1])
     s = np.cross(d, [0, 0, 1.0])
     s /= np.linalg.norm(s)
     pal = a[2] + d * 1.1
-    k.tube("manpalm", "man", "chest", [list(a[2]) + [.6, .5], list(pal) + [1.05, .45], list(a[2] + d * 2.0) + [1.1, .42]], up=[0, 0, 1], lopsided=True)
+    k.tube("manpalm", "man", "stonearm", [list(a[2]) + [.6, .5], list(pal) + [1.05, .45], list(a[2] + d * 2.0) + [1.1, .42]], up=[0, 0, 1], lopsided=True)
     for i, (q, n) in enumerate(((-.85, 1.5), (-.28, 2.0), (.3, .9), (.88, 1.6))):      # the ring finger is gone
         o = a[2] + d * 1.8 + s * q
-        k.tube("manfinger%d" % i, "man", "chest", [list(o) + [.27, .27], list(o + d * n * .6 + s * q * .35) + [.25, .25], list(o + d * n + s * q * .5 + np.array([0, 0, .35])) + [.17, .17]], lopsided=True)
-    k.tube("manthumb", "man", "chest", [list(a[2] + d * .6 - s * .8) + [.3, .3], list(a[2] + d * 1.5 - s * 1.9) + [.26, .26], list(a[2] + d * 2.2 - s * 2.1) + [.16, .16]], lopsided=True)
+        k.tube("manfinger%d" % i, "man", "stonearm", [list(o) + [.27, .27], list(o + d * n * .6 + s * q * .35) + [.25, .25], list(o + d * n + s * q * .5 + np.array([0, 0, .35])) + [.17, .17]], lopsided=True)
+    k.tube("manthumb", "man", "stonearm", [list(a[2] + d * .6 - s * .8) + [.3, .3], list(a[2] + d * 1.5 - s * 1.9) + [.26, .26], list(a[2] + d * 2.2 - s * 2.1) + [.16, .16]], lopsided=True)
     # half a face between the scales of the left one, looking where it goes
     R = pm.euler([math.radians(v) for v in (-12, 30, -14)])
     c = np.array([6.2, 15.6, 14.4])
@@ -253,9 +255,10 @@ def _garden(k):
     for i, x in enumerate((-.55, .8)):
         blk("faceeye%d" % i, x, .45, .92, .36, .26, .12, m="mandeep")
     # and a sword nobody drew again, by the haunch
-    k.tube("oldblade", "man", "hind", [[-4.6, 14.6, -11.2, .7, .22], [-6.3, 18.6, -12.6, .7, .22], [-7.0, 20.2, -13.2, .5, .2]], up=[0, 0, 1], lopsided=True)
-    k.tube("oldguard", "man", "hind", [[-7.4, 19.6, -11.6, .3, .3], [-6.6, 20.0, -14.6, .3, .3]], lopsided=True)
-    k.tube("oldgrip", "man", "hind", [[-7.0, 20.0, -13.1, .3, .3], [-7.8, 22.0, -13.8, .3, .3], [-7.9, 22.5, -13.9, .5, .5]], lopsided=True)
+    k.bone("oldsword", [-4.6, 14.6, -11.2], "hind")                    # and this is pressed flat
+    k.tube("oldblade", "man", "oldsword", [[-4.6, 14.6, -11.2, .7, .22], [-6.3, 18.6, -12.6, .7, .22], [-7.0, 20.2, -13.2, .5, .2]], up=[0, 0, 1], lopsided=True)
+    k.tube("oldguard", "man", "oldsword", [[-7.4, 19.6, -11.6, .3, .3], [-6.6, 20.0, -14.6, .3, .3]], lopsided=True)
+    k.tube("oldgrip", "man", "oldsword", [[-7.0, 20.0, -13.1, .3, .3], [-7.8, 22.0, -13.8, .3, .3], [-7.9, 22.5, -13.9, .5, .5]], lopsided=True)
 
 
 def _colours(k):
@@ -528,65 +531,126 @@ def _eyes(pose, eyes):
     return dict(copy.deepcopy(pose), **eyes)
 
 
-def _flat_down(clip, A):
-    """It is too broad to roll over: it comes down on its whole belly, the head straight out before it, so that both eyes are seen."""
-    import monster_kit as mk
-    g = mk._Ground(A.spec)
-    chain = ["body", "neck1", "neck2", "head", "jaw"]
-    tail = ["tail%d" % i for i in range(TAIL)]
-    gave = {n: 0.0 for n in tail}
-    under = {n: np.isin(g.b, [A.names.index(b) for b in ((n,) if n != "body" else ("body", "chest", "hind"))]) for n in chain + tail}
+FALL = 3.7                                                           # seconds, until the last of the tail is down
 
-    def low(q, *ns):
-        A.mo.spec["clips"]["_"] = {"keys": [dict(q, t=0), dict(q, t=1)]}
-        M = A.mo.pose("_", 0)
-        return min(float((np.einsum("nj,nj->n", M[g.b[under[n]]][:, 1, :3], g.v[under[n]]) + M[g.b[under[n]]][:, 1, 3]).min()) for n in ns)
-    for q in clip["keys"]:
-        pose = q["pose"]
-        was = low(q, "body")
-        for b, y, z in (("body", 1, .25), ("neck1", .3, .4), ("neck2", .3, .4), ("head", .3, .3)):
-            if b in pose:
-                pose[b][1], pose[b][2] = r(pose[b][1] * y, 2), r(pose[b][2] * z, 2)
-        pose["body"] = (list(pose["body"]) + [0] * 6)[:6]
-        for _ in range(4):
-            _in_reach(A.mo, pose, q["feet"], .985)
-            pose["body"][4] = r(pose["body"][4] - (low(q, "body") - max(was, .03)) * 16 / A.size, 2)          # the game rounds the belly out some 5 cm lower than these corners
-        for _ in range(40):                                            # the neck gives until head and chin lie on the floor and not in it
-            if low(q, "neck1", "neck2", "head", "jaw") > -.02:
-                break
-            pose["neck1"][0] = r(pose["neck1"][0] - .7, 2)
-            pose["head"][0] = r(pose["head"][0] + .35, 2)
-        for j, n in enumerate(tail):                                   # and the tail lies with it, joint by joint
-            was, best = list(pose.get(n, [0, 0, 0])), None
-            for a in range(-24, 25, 3):
-                pose[n] = [r(was[0] + a, 2)] + was[1:]
-                y = low(q, *tail[j:j + 2])
-                bad = max(0.0, -.01 - y) * 5 + (max(0.0, y - .03) if q["t"] > .6 else 0.0) + 1.2e-3 * abs(a - gave[n]) + 2e-4 * abs(a)
-                if best is None or bad < best[0]:
-                    best = (bad, a, list(pose[n]))
-            gave[n], pose[n] = best[1:]
-    A.mo.spec["clips"]["_"] = clip
+
+def _over(spec):
+    """It rears once more; the legs of its right side give way under it, and it goes over on that side and half on its back: the legs of the
+    other side stay in the air and close, the neck comes down after the body, the tail last of all. The left eye lies uppermost."""
+    import falls
+    at = falls.at
+    f = falls.Fall(spec)
+    n, keys = 48, []
+    stand, trunk = spec["clips"]["stand"], f.ids("body", "chest", "hind")
+    neck, tails = ["neck1", "neck2", "head"], ["tail%d" % i for i in range(TAIL)]
+    front = {"fore": 0, "mida": .05, "midb": .10, "hind": .16}
+    for i in range(n):
+        t = FALL * i / (n - 1)
+        up = at([(0, 0), (.62, 1, "soft"), (.92, 1.03), (1.42, 0, "in")], t)
+        p = f.base(t / FALL, (.1, .6))
+        roll = at([(0, 0), (.62, -3), (.95, 5), (1.35, 30, "in"), (1.98, 110, "in"), (2.16, 99, "out"), (2.36, 105, "in"), (2.6, 104)], t)
+        p["body"] = f._six([-20 * up + at([(1.0, 0), (1.42, 5), (1.98, 0)], t), at([(.8, 0), (1.98, 13)], t), roll, 0, 0, -3.0 * up])
+        p["body"][4] = -3.2 + 5.4 * up
+        p["hind"] = f._six([21 * up, 0, at([(1.0, 0), (1.5, -26, "soft"), (2.1, 0, "in")], t)])
+        p["chest"] = f._six([-30 * up + at([(1.98, 0), (2.5, 7)], t), at([(1.4, 0), (2.2, -6)], t), at([(1.98, 0), (2.4, -6)], t)])
+        p["neck1"] = f._six([-9 + 5 * up + at([(1.0, 0), (1.5, -16, "out"), (2.5, 4, "in")], t), at([(1.0, 0), (1.6, 16), (2.55, 8, "in")], t), 0])
+        p["neck2"] = f._six([-8 + 14 * up + at([(1.0, 0), (1.6, -14, "out"), (2.55, -6, "in")], t), at([(1.0, 0), (1.7, 14), (2.55, 6, "in")], t), 0])
+        p["head"] = f._six([18 + 37 * up + at([(1.0, 0), (1.7, 14), (2.55, -34, "in"), (2.7, -28, "out")], t), at([(1.0, 0), (1.7, 18), (2.55, 4, "in")], t), at([(1.9, 0), (2.55, -20, "in")], t)])
+        p["jaw"] = f._six([at([(0, 5), (.5, 46, "out"), (1.1, 40), (1.9, 22), (2.05, 48, "out"), (2.55, 30, "in"), (2.68, 37, "out"), (3.0, 34)], t), at([(2.2, 0), (2.7, -7)], t), 0])
+        out = at([(1.7, 0), (2.62, 1, "in")], t)
+        p["tongue"] = [-6 * out, -30 * out, 22 * out, -.4 * out, .5 * out, 5.4 * out]
+        for j, b in enumerate(tails):                                  # it whips up as the haunches go over, and falls from the root to the club
+            late = 2.30 + .16 * j
+            lie = (-7, -10, -9, -6, 4, 12, 14)[j]
+            p[b] = f._six([at([(.6, 0), (1.5 + .06 * j, (-9 if j < 3 else 5), "soft"), (late, 0, "in")], t), stand["pose"].get(b, [0, 0])[1] * at([(1.2, 1), (2.0, 0)], t) + at([(1.4, 0), (1.9 + .05 * j, 7), (late, lie, "in")], t), 0])
+        att = at([(1.38, 0), (1.92, 1, "soft")], t)
+        fs = {}
+        for q in f.legs:
+            stem, sd = q[:-2], q[-1]
+            sg = 1 if sd == "l" else -1
+            w = front[stem]
+            g = (list(stand["feet"].get(q, [])) + [0] * 4)[:4]
+            h = {"fore": (1.5, 25.0, 1.0, 46), "mida": (2.6, 9.0, 2.5, 26), "midb": (.6, 0, -.6, 0), "hind": (1.0, 0, -1.6, 0)}[stem]
+            s_ = max(0.0, min(1.0, up))
+            v = [g[c] * (1 - s_) + h[c] * (sg if c == 0 else 1) * s_ for c in range(4)]
+            if sd == "r":                                              # this side gives: the feet slide out from under him
+                a = at([(.95 + w, 0), (1.5 + w, 1, "in")], t)
+                v[0] -= 3.4 * a
+                d = {"fore": (9.4, -5.0, 4.0, 30), "mida": (9.0, -7.5, -1.5, 14), "midb": (9.6, -6.2, -4.0, 24), "hind": (8.6, -4.0, -6.5, 8)}[stem]
+            else:                                                      # and these are left in the air, and close
+                d = {"fore": (-9.0, -2.0, -4.5, 60), "mida": (-12.6, -2.6, 2.4, 34), "midb": (-10.0, -4.0, -3.0, 66), "hind": (-7.6, -5.0, -6.4, 30)}[stem]
+            kick = at([(1.7 + w, 0), (1.95 + w, 1, "out"), (2.45 + w, 0, "in")], t) * (1 if sd == "l" else 0)
+            d = (d[0] + 4.5 * kick, d[1] - 1.5 * kick, d[2] + (2.5 if stem in ("fore", "midb") else -2.5) * kick, d[3] - 30 * kick)
+            fs[q] = [x * (1 - att) + y * att for x, y in zip(v, d)]
+        key = {"t": t / FALL, "pose": p, "feet": fs, "attach": att}
+        if att < 1:
+            feet_ = {q: list(v) for q, v in fs.items()}
+            if att == 0:
+                _in_reach(f.g.mo, p, feet_, .985)
+                key["feet"] = feet_
+            f.drop(key, trunk, -.01, only_up=True)
+        if att > .5:
+            y = p["body"][4]
+            f.drop(key, trunk, -.02)
+            p["body"][4] = y + (p["body"][4] - y) * at([(1.62, 0), (1.92, 1, "soft")], t)
+        flat_ = at([(1.7, 0), (1.98, 1, "in")], t)                     # the old sword in his haunch lies down along the hide
+        p["oldsword"] = [0.0, 0.0, -44 * flat_, 0.0, 0.0, 0.0]
+        if att > 0:
+            f.lift_legs(key)
+        if t > 1.5:
+            for _ in range(2 if t > 2.5 else 1):
+                f.lay(key, neck, both=t > 2.5, ch=1)
+            for _ in range(24):                                        # lids and brow and crest are not under it either
+                if f.low(key, f.under("head")) > -.02:
+                    break
+                p["neck1"][1] += 1.2
+                p["neck2"][1] += .6
+        f.lay(key, tails, both=t > 3.4, reach=60, ch=1 if roll > 60 else 0)
+        keys.append(key)
+    for _ in range(3):                                                 # the floor was asked at each moment by itself: joints and feet flow from one to the next
+        was = copy.deepcopy(keys)
+        for i in range(1, n - 1):
+            if 1.2 < FALL * keys[i]["t"] < 3.3:
+                for part, names in (("pose", tails), ("feet", list(f.legs))):
+                    for b in names:
+                        keys[i][part][b] = [(x + 2 * y + z) / 4 for x, y, z in zip(was[i - 1][part][b], was[i][part][b], was[i + 1][part][b])]
+    f.keys = keys
+    f.soften(30.0)
+    under = trunk + f.ids("tail*")
+    for _ in range(3):                                                 # and nothing is in the floor between two of them
+        for a, b in zip(keys, keys[1:]):
+            if FALL * a["t"] < 1.3:
+                continue
+            for u in (0, .5):
+                q = {"pose": {c: [x + (y - x) * u for x, y in zip(a["pose"][c], b["pose"][c])] for c in a["pose"]}, "feet": {c: [x + (y - x) * u for x, y in zip(a["feet"][c], b["feet"][c])] for c in a["feet"]}, "attach": a["attach"] + (b["attach"] - a["attach"]) * u}
+                lift = -.05 - f.low(q, under)
+                if lift > 0:
+                    for k_ in (a, b) if u else (a,):
+                        k_["pose"]["body"][4] += min(lift, .25) * 16 / f.size
+    return f._write(FALL)
 
 
 @end_of("boss_basilisk")
 def _the_eyes_are_stone(spec, clip, A):
-    """It sinks down over its legs and shuts its eyes, the pale lids and the grey. When the grey ones slide open again there is stone behind them."""
-    n = len(clip["keys"]) - 1
+    """It goes over and lies on its side, the grey lids half shut. The lower eye stays so; the other opens once more, and there is stone behind it."""
     tr = lambda u, a, b: (lambda w: w * w * (3 - 2 * w))(max(0.0, min(1.0, (u - a) / (b - a))))      # noqa: E731
+    clip.update(_over(spec))
+    n = len(clip["keys"]) - 1
     for i, q in enumerate(clip["keys"]):
         u = i / n
-        q["pose"].update({b: list(v) for b, v in lids(lerp(.36, .55, tr(u, .1, .6)), 1).items()})
-        for name, x, z in (("fore_l", 3.6, 2.6), ("mida_l", 5.4, 1.2), ("midb_l", 5.2, -1.8), ("hind_l", 4.0, -3.0), ("fore_r", -3.4, -1.0), ("mida_r", -4.8, .2), ("midb_r", -4.6, -2.4), ("hind_r", -3.0, -1.4)):      # not one of the eight holds it any more
-            w = tr(u, .10 if name[-1] == "l" else .22, .62)
-            f = (list(q.setdefault("feet", {}).get(name, [])) + [0] * 4)[:4]
-            g = spec["clips"]["stand"]["feet"][name]                   # it falls from where its feet were
-            v = 1 - tr(u, 0, .22)
-            q["feet"][name] = [r(f[0] + x * w + g[0] * v, 2), f[1], r(f[2] + z * w + g[2] * v, 2), f[3]]
-    _flat_down(clip, A)
+        o = lerp(.36, .10, tr(u, 0, .16)) + .62 * tr(u, .3, .6)        # wide open once, as it rears
+        q["pose"].update({b: list(v) for b, v in lids(lerp(o, 1.0, tr(u, .5, .7)), 1, left=(o, 1)).items()})
+    A.mo.spec["clips"]["_"] = clip
+    A.fell = FALL
+    spec["falls"] = [[r(1.40 / FALL, 3), .6, .9], [r(1.98 / FALL, 3), 1.0, 0.0], [r(2.56 / FALL, 3), .5, 2.0], [r(3.30 / FALL, 3), .45, -3.6]]
+    A.mo = pm.Motion(A.spec)
+    A.last = clip["keys"][-1]
+    out = np.array([-2.3, .10, 1.0])                                   # snapped by his weight, it slides out from under him and lies on the floor
+    A.roll("stonearm", [(1.86, None, None), (2.02, lambda p_: p_ * [1, 0, 1] + [-.45, .30, .1], {"yaw": 30, "lean": 20, "roll": 40}), (2.5, out, {"yaw": 75, "lean": 40, "roll": 60})], keys=[(q["t"] * FALL, q) for q in clip["keys"]])
+    A.mo.spec["clips"]["_"] = clip
     A.last = clip["keys"][-1]
     A.M = A.mo.pose("_", 1.0)
     A.scene(3.4)
     for u, q in A.keys:
-        film = 1.0 if u < .45 else 0.0
-        outer = lerp(.55, 1.0, tr(u, .14, .32)) - .92 * tr(u, .60, .90)
-        q["pose"].update({b: list(v) for b, v in lids(outer, film, .7 * tr(u, .6, .9), stone=tr(u, .38, .50)).items()})
+        left = lerp(.72, 1.0, tr(u, .14, .32)) - .86 * tr(u, .60, .90)
+        q["pose"].update({b: list(v) for b, v in lids(1.0, 1.0, .7 * tr(u, .6, .9), stone=tr(u, .38, .50), left=(left, 1.0 if u < .45 else 0.0)).items()})

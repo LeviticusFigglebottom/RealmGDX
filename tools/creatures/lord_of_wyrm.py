@@ -526,7 +526,7 @@ def _clips(k):
     M.once("strike", [(0, tower1), (.27, toppling, "in"), (LAND, down, "in"), (.63, moment(down, chest=[1], head=[-6, 0, 0, 0, 0, 1.4])), (.78, moment(down, crust=[v * .7 for v in burst])), (1, s0)], .75)
 
     # NO PARRY: flat, the skirts stand off, and the spades are out to either side as far as they go
-    span = arm((31.0, 10.6, 9.0), (0, 1, -.3), (.97, .02, .22), (0, 1, 0))
+    span = arm((30.0, 17.0, 9.0), (0, 1, -.3), (.97, .02, .22), (0, 1, 0))
     flat = moment(calm, body=[0, 9, 0], hump=[3], chest=[3, 3, 0], neck1=[0, 0, 0, 0, 0, -1.6], neck2=[0, 0, 0, 0, 0, -1.8], head=[6, 4, 0, 0, 0, -1.8], jaw=[-3], skirt=[18, 24, 28, 28, 22], arms=span, round=9, tail=[-7, -9, -6, -4])
     flat1 = moment(flat, body=[0, 17, 0], round=17, tail=[-12, -11, -7, -4])
     M.once("rear2", [(0, s0), (.20, moment(calm, chest=[-3], arms=arm((23.0, 13.0, 13.0), (.3, .9, -.4), (.7, .1, .7)))), (.62, flat), (.84, flat), (1, flat1)], 1.2)
@@ -573,23 +573,30 @@ def _clips(k):
 
 
 def _dying(M, s0):
-    """Once more it gets up with all its seams open, and comes down as it stood. Then the crust closes over it: from the tail on every piece
-    draws shut and goes grey, and drives the fire before it. The last of it rolls out of its mouth. Then the eyes."""
-    fall, whole = 1.7, 6.6
+    """Once more it gets up with all its seams open; the left spade slips from under it, and the hill goes over upon that flank, the other
+    spade standing up over it and falling last. Then the crust closes over it: from the tail on every piece draws shut and goes grey, and
+    drives the fire before it. The last of it rolls out of its mouth. Then the eyes."""
+    fall, whole = 2.7, 7.6
     f = fall / whole
     wide = [24, 30, 36, 42, 42, 36]
     up = moment(body=[-11, 0, 3, 0, 0, -2], hump=[-14], chest=[-13, 6, 0], neck1=[-2, 0, 0, 0, 0, 2], neck2=[0, 0, 0, 0, 0, 2], head=[6, 8, 8, 0, 0, 2], jaw=[34], tail=[6, 8, -4, -8], crust=wide, skirt=[20, 26, 30, 30, 26], arms=arm((21.0, 11.0, 13.0), (.6, .7, -.4), (.6, .4, .6)))
-    lain = moment(body=[0, 0, 0, 0, 0, 3], hump=[1], chest=[3, 3, 0], neck1=[7, 5, 0, 0, 0, 2], neck2=[3, 6, 0, 0, 0, 2], head=[-9, 6, 7, 0, 0, 1.5], jaw=[5], tail=[9, 11, 4, -6], crust=[v * .7 for v in wide], skirt=[24, 30, 34, 34, 30], l=arm((24.5, 4.0, 23.0), (.9, .25, -.2), (.7, -.10, .7)), r=arm((28.0, 4.0, 3.0), (.6, .3, -.7), (.95, -.10, -.2), (.1, 1, .1)))
-    rows = [(0, s0), (.30 * f, up), (.62 * f, lain, "in"), (.72 * f, moment(lain, hump=[0], chest=[1, 3, 0], head=[-6, 6, 7, 0, 0, 1.5], jaw=[13])), (f, lain)]
+    gives = moment(up, body=[-9, -4, -10, 1, 0, -1], hump=[-11, 0, -5], chest=[-10, 0, -7], head=[4, 14, 14, 0, 0, 2], jaw=[40], l=arm((25.0, 5.0, 15.0), (.9, .3, -.2), (.95, -.1, .3)), r=arm((18.0, 22.0, 12.0), (.7, .5, -.5), (.5, .8, .3)))
+    limp = arm((12.5, 5.0, 24.0), (.8, .5, .2), (.72, -.52, .45), (.3, .5, .8))
+    lain = moment(body=[0, 10, -52, 2, 0, 2], hump=[3, 0, -9], chest=[5, 5, -9], neck1=[6, 5, -4, 0, 0, 2], neck2=[4, 6, -4, 0, 0, 2], head=[-6, 10, -10, 0, 0, 1.5], jaw=[17], tail=[-11, -13, -7, 6], cl=[0] * 6, cr=[v * .8 for v in wide], sl=[0] * 5, sr=[26, 34, 38, 38, 32],
+                  l=arm((27.0, 4.0, 21.0), (.7, .5, -.3), (.8, -.10, .6)), r=limp)
+    high = arm((11.0, 36.0, 15.0), (.9, .2, -.4), (.1, .9, .4), (0, -.4, .9))
+    struck = moment(lain, body=[0, 10, -57, 2, 0, 2], jaw=[36], r=high)
+    back = moment(lain, body=[0, 10, -48, 2, 0, 2], hump=[0, 0, -8], head=[-10, 10, -4, 0, 0, 1.5], jaw=[24], r=arm((13.0, 33.0, 19.0), (.9, .3, -.2), (.2, .8, .5), (0, -.4, .9)))
+    rows = [(0, s0), (.50 / whole, up), (.86 / whole, gives), (1.50 / whole, struck, "in"), (1.72 / whole, back, "out"), (1.95 / whole, moment(lain, r=arm((15.0, 26.0, 23.0), (.9, .4, 0), (.4, .4, .8), (0, -.2, .9)))), (2.30 / whole, moment(lain, jaw=[20]), "in"), (f, lain)]
     tr = lambda u, a, b: (lambda w: w * w * (3 - 2 * w))(max(0.0, min(1.0, (u - a) / (b - a))))      # noqa: E731
     for n in range(1, 25):
         u = n / 24
         shut = [tr(u, .06 + .085 * i, .20 + .085 * i) for i in range(8)]      # each piece from the tail to the brow
-        c = [r(.7 * wide[i] * (1 - shut[i + 1]) + 9 * math.sin(math.pi * shut[i + 1]) * (1 - shut[i + 1]), 2) for i in range(6)]
-        s = [r(lain["sl"][i] * (1 - shut[i + 1]), 2) for i in range(5)]
-        m = moment(lain, crust=c, skirt=s, ash=shut, lid=[tr(u, .86, .93), tr(u, .90, 1.0)])
-        m["jaw"] = [r(5 + 13 * tr(u, .56, .68) - 9 * tr(u, .84, .98), 2), 0, 0, 0, 0, 0]
-        m["hump"] = [1 - 1.0 * math.sin(math.pi * tr(u, .3, .8)), 0, 0, 0, 0, 0]
+        c = [r(.8 * wide[i] * (1 - shut[i + 1]) + 9 * math.sin(math.pi * shut[i + 1]) * (1 - shut[i + 1]), 2) for i in range(6)]
+        s = [r(lain["sr"][i] * (1 - shut[i + 1]), 2) for i in range(5)]
+        m = moment(lain, cr=c, sr=s, ash=shut, lid=[tr(u, .86, .93), tr(u, .90, 1.0)])
+        m["jaw"] = [r(17 + 13 * tr(u, .56, .68) - 9 * tr(u, .84, .98), 2), 0, 0, 0, 0, 0]
+        m["hump"][0] = 3 - 1.5 * math.sin(math.pi * tr(u, .3, .8))
         back = shut[6]                                                 # the neck goes in again, and shuts
         for b, z in (("neck1", 2.0), ("neck2", 2.0), ("head", 1.5)):
             m[b][5] = r(z * (1 - back) - 1.1 * back, 2)
@@ -597,7 +604,7 @@ def _dying(M, s0):
         go = 1 - (1 - max(0.0, min(1.0, (u - .70) / .24))) ** 2
         m["coal"] = [w, r(2.0 - 7.5 * go, 2), r(47.0 + 8.0 * go, 2), r(330 * go, 2), 0]
         rows.append((f + (1 - f) * u, m))
-    keys = M.keys(rows[:5], 3)[:-1] + M.keys(rows[4:], 1)
+    keys = M.keys(rows[:8], 4)[:-1] + M.keys(rows[7:], 1)
     for a, b in zip(keys, keys[1:]):
         for n, v in b["pose"].items():
             w = a["pose"].get(n, [0, 0, 0])
@@ -606,7 +613,7 @@ def _dying(M, s0):
     for q in keys:
         for n in used:
             q["pose"][n] = (q["pose"].get(n, []) + [0] * 6)[:6]
-    _END["dead"] = {"keys": keys, "cycle_s": whole, "falls": [[r(.62 * f, 3), 1.0, 1.2], [r(.74 * f, 3), .4, -1.0]]}
+    _END["dead"] = {"keys": keys, "cycle_s": whole, "falls": [[r(1.50 / whole, 3), 1.0, .4], [r(1.80 / whole, 3), .4, -1.0], [r(2.30 / whole, 3), .55, 2.0]]}
 
 
 @end_of("boss_ember_wyrm")

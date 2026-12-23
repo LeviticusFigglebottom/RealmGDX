@@ -83,9 +83,9 @@ def _den_clips(k):
     lf = {"fore_l": [1.2 * u, 0, 6.6 * u], "fore_r": [-1.2 * u, 0, 6.0 * u], "hind_l": [1.0 * u, 0, 1.6 * u], "hind_r": [-1.0 * u, 0, .8 * u]}
     once("rear", [(0, s0, guard), (.58, high, hf), (.82, high, hf), (1, high1, hf)], 1.2)
     once("strike", [(0, high1, hf), (LAND, low, lf), (.78, mix(low, {"head": [5, 0, 0]}), lf), (1, s0, guard)], .56)
-    # NO PARRY: down on her chest, the forelegs spread as wide as they go and the claws off the ground, her head low between them
+    # NO PARRY: down on her chest, the forelegs spread as wide as they go and the claws up as high as her shoulder, so that they are seen past him who stands before her, her head low between them
     wide = {"body": [15, 0, 0, 0, -6.4 * u, .6 * u], "chest": [6, 0, 0], "neck1": [16, 0, 0], "neck2": [4, 0, 0], "head": [-20, 0, 0], "jaw": [26, 0, 0], "tail0": [0, 0, 0], **ears_back}
-    wf = {"fore_l": [10.4 * u, 5.4 * u, 3.0 * u, -20], "fore_r": [-10.4 * u, 5.4 * u, 3.0 * u, -20], "hind_l": [5.4 * u, 0, 1.0 * u], "hind_r": [-5.4 * u, 0, 1.0 * u]}
+    wf = {"fore_l": [10.0 * u, 11.0 * u, 3.0 * u, 10], "fore_r": [-10.0 * u, 11.0 * u, 3.0 * u, 10], "hind_l": [5.4 * u, 0, 1.0 * u], "hind_r": [-5.4 * u, 0, 1.0 * u]}
     wide1 = mix(wide, {"body": [1, 0, 0, 0, -.4 * u, -1.0 * u]})
     rush = {"body": [6, 14, 0, 0, -4.0 * u, 7.0 * u], "chest": [6, 10, 0], "neck1": [18, -10, 0], "neck2": [4, -8, 0], "head": [-22, -8, 0], "jaw": [38, 0, 0], **ears_back}
     rf = {"fore_l": [4.0 * u, 3.0 * u, 10.0 * u, 20], "fore_r": [2.6 * u, 3.6 * u, 14.0 * u, 20], "hind_l": [1.6 * u, 0, 3.0 * u], "hind_r": [-1.6 * u, 0, 1.0 * u]}
