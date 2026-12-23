@@ -11,7 +11,7 @@ extends SceneTree
 ##   MW2  the Frost Fan close up: hurt and chilled, and it goes at half its pace. Fault: bodies.statuses.chilled
 ##   MW3  the Rot Dart: its hide eaten (the same Flame bites deeper) and its arm weak. Fault: bodies.schools.rot
 ##   MW4  killed by his spells: the kill is his (planted: another slot's count and pack are untouched), what it carried is
-##        in his pack or purse, and the lair remembers its dead when he has gone away and come back
+##        in his pack or purse, and the lair remembers its dead when he has gone away and come back. Fault: WildMonsters._drop not keeping `slain`
 ##   MW5  the engine said no error in all of it
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_wilds.gd
 

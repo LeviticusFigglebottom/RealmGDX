@@ -4,10 +4,12 @@ extends SceneTree
 ## Seeded, said here: Elements and Mysteries at 12, the purse at 400, Sanctity, the Mantle and the Wall known (learning is
 ## test_sk_magic_core / _places); the toll-takers are put ahead on the road as test_sk_magic_foes does it (the draw of
 ## what waits there is test_wild_encounters_journey's), 64 m from the square, where the road's own draw puts them before
-## one who comes home by it (26 m ahead of him, from 85 m out), their number moved on to one without a caster. Everything after is played: E, "Fight them", and
-## the hero runs back into the town with them behind him, inside their own leash (40 m). His health is kept up (not
-## during the mending) and his Will filled before a cast. He walks as LifeJourney walks: the body stepped over the ground.
-##   MD0  New Journey; two spells written by the cards, two swords hired at the yard's card, told to hold a little way in
+## one who comes home by it (26 m ahead of him, from 85 m out), their number moved on to one without a
+## caster. Everything after is played: E, "Fight them", and he runs back into the town with them behind him, inside their own leash (40 m). His health is kept up (not
+## during the mending) and his Will filled before a cast; once MD1 is told and a sword of his is hurt, the toll-takers who
+## still live are put down by the encounters' own damage path (more Flame among the cottages burns them: that is arson, and
+## the watch comes in the middle; one who fled comes back). He walks as LifeJourney walks: the body stepped over the ground.
+##   MD0  New Journey; three spells written by the cards, two swords hired at the yard's card, told to hold a little way in
 ##   MD1  toll-takers on him inside the town, before eyes: Flame at them is defence: no warning, no deed, no bounty
 ##        Fault: law.defence_m=0
 ##   MD2  they lie dead; the same Flame from the same place, before eyes, with nobody on him: a warning, then a charge
@@ -318,13 +320,15 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 	_gate("MD1", n >= 2 and got.size() >= 2 and saw > 0 and got.all(func(w: String) -> bool: return w == "defence") and MagicLaw.in_town(v, here())
 		and not ValleyMagicLife.craft(v).warned(slot) and deeds() == 0 and law.bounty(slot) == 0,
 		"Flame at the toll-takers on him in the town is defence", "%d of them; the law said %s before %d eyes, %.1f m off, %.0f m from the square; bounty %d" % [n, got, saw, closest, Vector2(here().x, here().z).length(), law.bounty(slot)])
-	# the fight is played out: his swords and his Flame
+	# his swords fight on until one of them is hurt and on his feet; then the test puts down whoever still lives
 	t0 = v.combat_encounters.sim_time
-	while not toll().is_empty() and v.combat_encounters.sim_time - t0 < 120.0:
-		if _worst().size() > 0 and float(_worst().hurt) > 15.0 or v.combat_encounters.sim_time - t0 > 40.0:
-			var f := nearest(toll())
-			await _flame(func() -> Vector3: return (f.pos as Vector3) + Vector3(0.0, 1.0, 0.0))
-		await _secs(0.5)
+	while v.combat_encounters.sim_time - t0 < 60.0 and not toll().is_empty() and (_worst().is_empty() or float(_worst().hurt) < 20.0):
+		await _secs(0.3)
+	for id: Variant in wild.live_of(slot).get("fighters", []):
+		var f: Dictionary = v.combat_encounters._targets_by_id.get(String(id), {})
+		if not f.is_empty() and bool(f.alive):
+			v.combat_encounters._apply_damage_to_target(f, {"raw_damage": 2000.0, "source": "spell_tick", "hit_stop_ms": 0, "attacker_slot": slot})
+	await _secs(1.0)
 	print("INFO the fight: %d toll-takers left, swords %s, deeds %s, bounty %d" % [toll().size(), band().living(slot).map(func(m: Dictionary) -> String: return "%s %.0f/%.0f" % [m.name, body(m).hp, m.max_hp]),
 		v.session.deeds.log.map(func(r: Dictionary) -> String: return String(r.get("kind", ""))), law.bounty(slot)])
 	keep_well = false
@@ -408,8 +412,9 @@ func _mends() -> void:
 
 	# ---- the wall: hallowed ground
 	await J.press(self, &"warband_hold")
+	await _secs(5.0)                               # he walks to his place in the line, where the shout was
 	var was := Vector3.INF
-	for _i in 20:                                  # until he stands in his place
+	for _i in 20:
 		await _secs(0.5)
 		if body(m).global_position.distance_to(was) < 0.05:
 			break

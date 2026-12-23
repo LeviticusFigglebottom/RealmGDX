@@ -12,8 +12,8 @@ extends SceneTree
 ##   ML1  the mouth, the levels and the stairs down on foot to his level, and into his room: he wakes, casts, and it is
 ##        shown for a second and more (his line, the lock-on row)
 ##   ML2  one who stands takes it, once (the planted side of all below)
-##   ML3  the walk key pressed as he commits: it flies past
-##   ML4  his own Stone Wall raised between them: it is turned. Fault: bodies.turns.solid=[] or bodies.shapes.ward.keep=0
+##   ML3  the walk key pressed as he commits: it flies past. Fault: foes.spells.cold_lance.speed_mps=80 and .commit_s=0
+##   ML4  his own Stone Wall raised between them: it is turned. Fault: bodies.turns.solid=[]
 ##   ML5  his own Stone Dart breaks it in the lich's hand, and he reels. Fault: bodies.schools.earth.poise=0
 ##   ML6  the engine said no error on the way or in the fight. (It did, once a spell that met him: BossCaster._fly asked
 ##        for a meta that is only there in the unit test. Put back, this gate fails.)

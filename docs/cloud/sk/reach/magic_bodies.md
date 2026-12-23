@@ -33,8 +33,11 @@ Design: `docs/cloud/sk/MAGIC.md`. Code: `game/magic/spell_field.gd` (`SpellField
 
 | Test | Result |
 | --- | --- |
-| `test_sk_magic_bodies_keys` (no valley) | 16 of 16 |
+| `test_sk_magic_bodies_keys` (no valley) | 17 of 17 |
 | `test_sk_magic_bodies` (New Journey, keys and cards) | 10 of 10; earlier runs failed on the test's own stands (see below) |
+| `test_sk_magic_town` (New Journey: defence in town, the band mended) | 5 of 5, twice |
+| `test_sk_magic_wilds` (New Journey, country on: a lair on foot) | 6 of 6, twice |
+| `test_sk_magic_seat` (New Journey from the second seat) | 6 of 6, twice |
 | `test_valley_spell_matter` / `_barrow` / `_hud` | 24/24, 6/6, 14/14 |
 | `test_valley_m9_spell_composer_backend` | 16 checks, 0 failed |
 | `test_ws8b_ranged_spells` | 8/8 |
