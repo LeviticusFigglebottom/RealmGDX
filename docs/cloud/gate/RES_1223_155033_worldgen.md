@@ -1,15 +1,18 @@
-# Result 1223_155033_worldgen (part, 6 to come, 16:00 UTC, by GT3)
+# Result 1223_155033_worldgen (part, 5 to come, 16:01 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 0569b1cf7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_biome_flora does not parse on 0569b1cf: lines 148 and 149 use `what`, which nothing declares** (beside `var at := {}` it wants `var what := {}`). test_every_script_loads names it as well. I run a scratch copy with that one line added (REPAIRED_COPY).
 **The rest of this request and 1223_155109 wait behind the third playtest's core list** (claude/pc-playtest3 b39e1a4d), by the lead's order.
 
-0 pass, 2 not; SCRIPT ERROR 2; leaks at exit: none
+**test_region_lands, medium, 40 seeds: the tundra of seed 22 still, 0.56, unchanged since cc6e5360.** Why it is never reached: the planner wears a wide land back from four fitting lands on, and here only three fit ("lands_fit": 3); the test counts five names, a strange land and an overlay among them (RES_1223_150029_worldgen.md).
+
+0 pass, 3 not; SCRIPT ERROR 2; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | **red** | 103 | 2.2 | 2 |
 | test_region_lands_seeds_40_sizes_medium | **red** | 108 | 2.1 | 3 |
+| test_region_plan | **red** | 67 | 2.1 | 3 |
 
 test_every_script_loads:
 ```
@@ -22,6 +25,13 @@ test_region_lands_seeds_40_sizes_medium:
 ```
 FAIL no land takes half a country of five lands and more: 0.56 (tundra in medium frozen seed 22) ["crystal_barrens", "glacier", "skyshard_reach", "taiga", "tundra"] [0.09375, 0.1181640625, 0.0263671875, 0.1982421875, 0.564453125] { "lands_fit": 3, "overlays": 1 }
 SUMMARY 1 FAILED (200 worlds)
+```
+
+test_region_plan:
+```
+  [FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected 0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef got bca86000741a51e63ddc77abaff807273193395af7be5263760d4632efc3560a
+  [FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e got 62c6e637c508618671066dbb002f7e7833dce5b6ed6cc91506b6c05ca51864e1
+  [FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected 11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df got be1ebb4ba91915eaeed8752243e9dd4b3d67c274b6b66e994e87a80d1f456945
 ```
 
 test_region_lands_seeds_40_sizes_medium, all L, T, W, Q and S lines:
