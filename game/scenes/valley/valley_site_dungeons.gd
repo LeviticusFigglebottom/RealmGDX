@@ -757,7 +757,7 @@ func title(slot: int) -> String:
 
 
 ## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
-func nearest_use(slot: int, w: Vector3) -> Dictionary:
+func nearest_use(slot: int, w: Vector3, player_slot := 0) -> Dictionary:
 	if not slots.has(slot):
 		return {}
 	var built: Dictionary = slots[slot].built
@@ -778,10 +778,15 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	var sps := SiteLive.points(slots[slot].plan, int(slots[slot].level))
 	var sids := sps.keys()
 	sids.sort()
+	var seen := clues_read(slot, player_slot)
 	for id: Variant in sids:
 		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
-		if d <= POINT_REACH_M and d < bd:
+		if d > POINT_REACH_M:
+			continue
+		if seen.has(String((sps[id] as Dictionary).get("ref", ""))):
+			d += POINT_REACH_M                  # (two notes on one spot: what he has read lets the other speak)
+		if d < bd:
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
 	# cloud DB: the boss's points (DbBossLive.use_points), id "b|<point id>"

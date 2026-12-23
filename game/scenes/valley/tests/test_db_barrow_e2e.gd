@@ -225,6 +225,10 @@ func _run() -> void:
 		hits += int(String(h.target_id) == bl.boss_id))
 	var secs := await _fight(bl)
 	await p.frames(240)
+	for _i in 40:                    # (the screen says one thing after the other, and a kill has several)
+		if bool((lv.get_meta(&"db_loot_last", {}) as Dictionary).get("boss", false)):
+			break
+		await p.frames(30)
 	_ok(bl.finished and not bool(king.alive) and fell == 0, "BE4 he is beaten by keys, by one whose answer is the %s, in %.0f s" % [style, secs],
 		"health %.0f of %.0f, his blows %s, he has %.0f left" % [lv.player_actor.hp, lv.player_actor.max_hp, str(how), (king.ai as MonsterAI).hp])
 	var hoard: Dictionary = lv.get_meta(&"db_loot_last", {})
