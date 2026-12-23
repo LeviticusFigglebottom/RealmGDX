@@ -1,6 +1,6 @@
 extends SceneTree
-## What a shot flies through: the shrubs' boxes and the wide ones of fallen trunks and wild apples hang on bodies that bear the mark,
-## all else on bodies that do not, in the valley and in the country round it. A shot that meets a fallen trunk or an apple meets wood
+## What a shot flies through: the shrubs' boxes and the wide ones of fallen trunks hang on bodies that bear the mark,
+## all else on bodies that do not, in the valley and in the country round it. A shot that meets a fallen trunk meets wood
 ## one sees; and for all who ask layer 1 every plant stands as it stood.
 ## godot --headless --path game --script res://world/foliage/tests/test_shots_fly_through.gd
 
@@ -30,7 +30,7 @@ static func _kinds(size: Vector3, bank: RefCounted, names: Array) -> Array[Strin
 	return out
 
 
-## Whether a shot should fly through this box: all of a shrub; of a fallen trunk and an apple the boxes a walker meets, not the wood
+## Whether a shot should fly through this box: all of a shrub; of a fallen trunk the boxes a walker meets, not the wood
 ## after them; of any other tree its crown (`old`: which boxes, first and last).
 static func _open(key: String, old: Dictionary) -> bool:
 	var v := key.get_slice("|", 0)
@@ -96,7 +96,7 @@ func _run() -> void:
 		if not names.has(v):
 			names.append(v)
 	var old := {}
-	for v: String in ["deadfall", "apple_wild"]:
+	for v: String in ["deadfall"]:
 		var bl: Array = bank.call(&"boxes_for", v)
 		var arr: Array = bank.call(&"arrays_of", v + "@near")
 		arr = arr if not arr.is_empty() else bank.call(&"arrays_of", v)
@@ -110,7 +110,7 @@ func _run() -> void:
 		var wood := bl.filter(func(bx: Array) -> bool: return not Bank.lets_through(bx))
 		old[v] = Vector2i(0, wide.size())
 		print("     %s %s" % [v, bl])
-		var hs := [0.1, 0.25, 0.4, 0.55, 0.7, 0.9] if v == "deadfall" else [0.55, 0.8, 1.05, 1.3, 1.55, 1.8]
+		var hs := [0.1, 0.25, 0.4, 0.55, 0.7, 0.9]
 		var was := _air(tm, wide, hs)
 		var now := _air(tm, wood, hs)
 		wood = wood.filter(func(bx: Array) -> bool: return bx.size() < 4)       # the boughs' own boxes are judged below
@@ -135,7 +135,7 @@ func _run() -> void:
 		for i in range(posts, plain):
 			crowns += 1
 		for i in posts:
-			if (bl[i][0] as Vector3).y - (bl[i][1] as Vector3).y * 0.5 > 0.1:
+			if not Bank.is_round(bl[i]) and (bl[i][0] as Vector3).y - (bl[i][1] as Vector3).y * 0.5 > 0.1:      # (a round one is a stem, test_boles)
 				bare.append("%s stops a shot at a box of its crown" % v)
 		if plain > posts and bl.size() == plain:
 			bare.append("%s has no wood over its post" % v)

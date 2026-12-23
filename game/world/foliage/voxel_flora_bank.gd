@@ -46,7 +46,7 @@ const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "
 ## a shot goes on past such a body.
 const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
 ## Of these only the wood stops a shot: their old boxes stay for bodies and the lens, and narrow ones inside them take the shot.
-const SHOTS_MEET_WOOD: Array[String] = ["deadfall", "apple_wild", "mangrove_tree"]
+const SHOTS_MEET_WOOD: Array[String] = ["deadfall"]
 const SHOTS_PASS := &"shots_pass"
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
@@ -488,8 +488,8 @@ static func lie_of(bx: Array) -> Basis:
 
 ## The boxes `bl` of a plant (`stout`: a tree's thick wood, FineMesh), each with a third entry where shots are told apart: true, a shot flies through; false, wood added for
 ## shots alone, inside the others (Fine.wood_boxes).
-static func for_shots(v: String, arr: Array, bl: Array, fine: bool, stout: Variant = null) -> Array:
-	var wood: Array = Fine.wood_boxes(v, arr, bl) if fine and v in SHOTS_MEET_WOOD else []
+static func for_shots(v: String, _arr: Array, bl: Array, fine: bool, stout: Variant = null) -> Array:
+	var wood: Array = Fine.wood_boxes(v, bl) if fine and v in SHOTS_MEET_WOOD else []
 	var tree := not v in SHOTS_FLY_THROUGH and stout is Array
 	if not v in SHOTS_FLY_THROUGH and wood.is_empty() and not tree:
 		return bl

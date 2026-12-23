@@ -11,7 +11,7 @@ extends SceneTree
 
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const SHRUBS: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
-const WOOD_WITHIN: Array[String] = ["deadfall", "apple_wild"]      # their wide boxes are marked, narrow ones round the wood are not
+const WOOD_WITHIN: Array[String] = ["deadfall"]      # their wide boxes are marked, narrow ones round the wood are not
 const TRUNKS: Array[String] = ["oak_old", "pine_a", "birch_a"]
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
 const UP_M := 400.0             # over the valley, where nothing else stands

@@ -105,28 +105,16 @@ static func boxes(arr: Array, tree: bool) -> Array:
 	return out
 
 
-## The wood of a plant that a shot meets, in narrow boxes, each inside one of its collision boxes `bl` so a walker meets nothing new.
-static func wood_boxes(v: String, arr: Array, bl: Array) -> Array:
+## The wood of a fallen trunk that a shot meets, in narrow boxes, each inside one of its collision boxes `bl` so a walker meets nothing new.
+static func wood_boxes(v: String, bl: Array) -> Array:
 	var cut: Array[AABB] = []
-	if v == "deadfall":
-		var q: Dictionary = (load("res://world/foliage/voxel_flora_bank.gd").call(&"fine_spec", v) as Dictionary)["p"]
-		var l := float(q["length"])
-		var g := float(q["girth"])
-		for part: Array in [[-l * 0.5 - 0.28, -l * 0.5, 1.25], [-l * 0.5, 0.0, 0.90], [0.0, l * 0.5, 0.72]]:      # the roots, the thick half, the thin
-			var x0 := float(part[0])
-			var rad := g * float(part[2])
-			cut.append(AABB(Vector3(x0, 0.0, -rad), Vector3(float(part[1]) - x0, g * 0.74 + rad, rad * 2.0)))
-	else:
-		var y := 0.45                                    # below it the roots spread: the first slice reaches down to the ground
-		while y < CLEAR_M - 0.05:
-			var y1 := minf(y + 0.25, CLEAR_M)
-			var foot := _girth(arr, y, y1)
-			if not cut.is_empty() and maxf(foot.size.x, foot.size.y) > 1.25 * maxf(cut[-1].size.x, cut[-1].size.z):
-				foot = Rect2(cut[-1].position.x, cut[-1].position.z, cut[-1].size.x, cut[-1].size.z)       # boughs set in here: the bole goes on as it was
-			if foot.size.x > 0.0:
-				var bot := y if not cut.is_empty() else 0.0
-				cut.append(AABB(Vector3(foot.position.x, bot, foot.position.y), Vector3(foot.size.x, y1 - bot, foot.size.y)))
-			y = y1
+	var q: Dictionary = (load("res://world/foliage/voxel_flora_bank.gd").call(&"fine_spec", v) as Dictionary)["p"]
+	var l := float(q["length"])
+	var g := float(q["girth"])
+	for part: Array in [[-l * 0.5 - 0.28, -l * 0.5, 1.25], [-l * 0.5, 0.0, 0.90], [0.0, l * 0.5, 0.72]]:      # the roots, the thick half, the thin
+		var x0 := float(part[0])
+		var rad := g * float(part[2])
+		cut.append(AABB(Vector3(x0, 0.0, -rad), Vector3(float(part[1]) - x0, g * 0.74 + rad, rad * 2.0)))
 	var out: Array = []
 	for c: AABB in cut:
 		for bx: Array in bl:
@@ -326,29 +314,6 @@ static func stout_boxes(stout: Array) -> Array:
 		var side := up.cross(Vector3.BACK if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
 		out.append([(a + b) * 0.5, Vector3(float(w[2]) * 2.0, a.distance_to(b), float(w[2]) * 2.0), false, Basis(side, up, side.cross(up)), true])
 	return out
-
-
-## The wood of a mesh between two heights, seen from above.
-static func _girth(arr: Array, y0: float, y1: float) -> Rect2:
-	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
-	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	var lo := Vector2(INF, INF)
-	var hi := Vector2(-INF, -INF)
-	for t in range(0, ii.size(), 3):
-		if kinds[ii[t]].y <= 1.5:
-			continue
-		for k in 3:
-			var a := vv[ii[t + k]]
-			var b := vv[ii[t + posmod(k + 1, 3)]]
-			var on := PackedVector3Array([a]) if a.y >= y0 and a.y <= y1 else PackedVector3Array()
-			for y: float in [y0, y1]:
-				if (a.y - y) * (b.y - y) < 0.0:
-					on.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
-			for q in on:
-				lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.z))
-				hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.z))
-	return Rect2(lo, hi - lo) if hi.x > lo.x else Rect2()
 
 
 ## One plant at one level. `groups`: role -> [hex or linear Color...]; `glows`: roles that glow -> true.
