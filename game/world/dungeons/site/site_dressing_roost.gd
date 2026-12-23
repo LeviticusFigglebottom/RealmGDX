@@ -206,7 +206,8 @@ static func _hoard(b: RefCounted, rm: Dictionary) -> void:
 			if high < 1.0:
 				continue
 			for y: int in range(fy, fy + int(high)):
-				if not b.air(x, y, z):
+				var free: bool = b.air(x, y, z)
+				if not free:
 					break
 				vol.set_voxel(x, y, z, gold[int(VoxelVolume.hash3(x, y * 7 + z, 97) * float(gold.size())) % gold.size()])
 	for k: int in 150:
