@@ -274,6 +274,14 @@ func _of_climate(v: String, tree: bool, gi: int, gj: int, s: int, road: float) -
 	return String(to[0]) if (not tree and climb(v) > 0.0 and climb(got) == 0.0) or (tree and road < 4.0 and got.ends_with("_old")) else got          # no thorns where feet climb
 
 
+## The tree a townsman plants in this climate where the temperate town has `v`: always one that stands, never thicket or gap.
+func town_tree(v: String) -> String:
+	if _home_as.is_empty():
+		return v
+	var to: Array = _home_as.get(v, _home_as["*tree"])
+	return v if String(to[0]) == "" or String(to[0]).begins_with(".") else String(to[0])
+
+
 func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
 	var fw := clampf(float(b["forest_weight"]) * float(e.get("forest_mul", 1.0)) + float(e.get("forest_add", 0.0)), 0.0, 0.95)
 	if float(b.get("reed_weight", 0.0)) > 0.5:

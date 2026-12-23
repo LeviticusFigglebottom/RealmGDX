@@ -938,7 +938,10 @@ func _build_flora() -> void:
 			var txf := _xf(tp.x, tp.y, int(_h2(int(tp.x), int(tp.y), s + 7) * 4.0))
 			txf.origin.y += 0.2          # the bed's earth
 			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
-			var tkey := "%d|%d|%s" % [int((tp.x + 256.0) / REGION_M), int((tp.y + 256.0) / REGION_M), String(tt["variant"])]
+			var kind := String(tt["variant"])
+			if is_instance_valid(home_flora):
+				kind = home_flora.call(&"town_tree", kind)
+			var tkey := "%d|%d|%s" % [int((tp.x + 256.0) / REGION_M), int((tp.y + 256.0) / REGION_M), kind]
 			if not buckets.has(tkey):
 				buckets[tkey] = []
 			(buckets[tkey] as Array).append(txf)

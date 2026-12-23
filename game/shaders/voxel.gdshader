@@ -140,10 +140,11 @@ void fragment() {
 		rough = mix(rough, 0.55, r.z * film);
 		spec = mix(spec, 0.42, r.z * film);
 	}
-	if (snowy && foliage < 0.5 && openness > 0.45) {
+	if (snowy && openness > 0.45) {
 		vec3 n_s = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 		// A thatch's steps are finer than its snow: their fronts are covered with their treads.
-		float holds = n_s.y > 0.5 ? 1.0 : (abs(kind - 7.0) < 0.5 && abs(n_s.y) < 0.5 ? 0.85 : 0.0);
+		// Hedges and bushes carry it on the leaves that lie flat.
+		float holds = foliage > 0.5 ? 0.9 * smoothstep(0.3, 0.6, abs(n_s.y)) : n_s.y > 0.5 ? 1.0 : (abs(kind - 7.0) < 0.5 && abs(n_s.y) < 0.5 ? 0.85 : 0.0);
 		if (holds > 0.0) {
 			vec3 vx = floor(world_pos * 16.0 + 0.01) / 16.0;
 			float lies = look_snow_on(world_pos, 0.35) * holds * smoothstep(0.45, 0.65, openness);

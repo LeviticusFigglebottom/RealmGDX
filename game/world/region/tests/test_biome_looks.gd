@@ -156,6 +156,17 @@ func _transition(lk: RegionBiomeLook) -> void:
 				continue
 			tries += 1
 			var c := (p + q) * 0.5
+			# One border and no more: where the line meets a third land or comes back into the first, it says nothing about how two meet.
+			var turns := 0
+			var was := ida
+			for k0 in 101:
+				var s0 := c + dir * (float(k0) * 2.0 - 100.0)
+				var here := lk.biome_at(Vector3(s0.x, 0.0, s0.y))
+				turns += 1 if k0 == 0 and here != ida or here != was and here != idb else 0
+				turns += 1 if here == ida and was == idb else 0
+				was = here
+			if turns > 0:
+				continue
 			var smooth: Array[Color] = []
 			var grain: Array[Color] = []
 			for k in 201:

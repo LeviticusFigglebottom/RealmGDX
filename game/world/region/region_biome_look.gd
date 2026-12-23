@@ -200,6 +200,8 @@ func _build_palette() -> void:
 		var g: Dictionary = e.get("ground", {})
 		var snow: Dictionary = e.get("snow", {})
 		var snow_on: Array = snow.get("on", [])
+		if worn != "" and id == worn and not snow.is_empty():
+			snow_on = snow_on + ["soil", "stubble"]      # the basin is farmed: snow lies on its ploughland as on the meadow beside it
 		for cls: String in CLASS_MATS:
 			if not g.has(cls):
 				continue
@@ -229,7 +231,7 @@ func _build_palette() -> void:
 		var sn: Array = snow.get("hex", ["#eef0f4"])
 		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
 		var sk: Dictionary = e.get("skin", {})
-		pal.set_pixel(C_SNOW_HOW, s, Color(float(snow.get("least", 0.0)), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
+		pal.set_pixel(C_SNOW_HOW, s, Color(maxf(float(snow.get("least", 0.0)), WORN_SNOW if worn != "" and id == worn and not snow.is_empty() else 0.0), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
 		pal.set_pixel(C_SKIN, s, Color(float(sk.get("grass", 1.0)), float(sk.get("ripples", 0.0)), float(sk.get("cracks", 0.0)), float(sk.get("ice", 0.0))))
 		var layered := String(st.get("mode", "hash")) == "layers"
 		pal.set_pixel(C_BEDS, s, Color(float(st.get("tilt", 0.07 if layered else 0.03)), float(st.get("warp_m", 2.2 if layered else 0.8)),
@@ -268,6 +270,14 @@ func belorgard_weight(x: float, z: float) -> float:
 	if d <= hold:
 		return 1.0
 	return 1.0 - smoothstep(0.0, 1.0, clampf(u, 0.0, 1.0))
+
+
+## 1 on Belorgard's own ground, 0 from 160 m past its edge: the open farmland that a land's own mist and thin snow are not made for.
+const OPEN_FOG := 0.0009
+const WORN_SNOW := 0.7
+
+func belorgard_ground(x: float, z: float) -> float:
+	return 1.0 - smoothstep(0.0, 160.0, maxf(absf(x), absf(z)) - RegionDesign.HALF_B)
 
 
 ## The ground map's texel for a world point: [slot a, slot b, t toward b (0..1), Belorgard weight].
@@ -588,6 +598,7 @@ static func _mix_hex(pairs: Array) -> String:
 func atmosphere_at(pos: Vector3) -> Dictionary:
 	var ws := weights_at(pos)
 	var bl: Dictionary = looks.get("biomes", {})
+	var open := belorgard_ground(pos.x, pos.z) if worn != "" else 0.0
 	var sky: Array = []
 	var light: Array = []
 	var fogc: Array = []
@@ -599,7 +610,8 @@ func atmosphere_at(pos: Vector3) -> Dictionary:
 		sky.append([String(at.get("sky_tint", reg_w.get("sky_tint", "#9cc8ee"))), wv])
 		light.append([String(at.get("light_tint", reg_w.get("light_tint", "#fff2d8"))), wv])
 		fogc.append([String(at.get("fog_color", "#c8d8e4")), wv])
-		dens += float(at.get("fog_density", 0.0008)) * wv
+		var thick := float(at.get("fog_density", 0.0008))
+		dens += lerpf(thick, minf(thick, OPEN_FOG + maxf(thick - OPEN_FOG, 0.0) * 0.25), open) * wv
 	return {"biome": biome_at(pos), "weights": ws, "sky_tint": _mix_hex(sky), "light_tint": _mix_hex(light),
 		"fog_color": _mix_hex(fogc), "fog_density": dens}
 
