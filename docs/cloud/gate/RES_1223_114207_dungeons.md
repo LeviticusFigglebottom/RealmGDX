@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 6 to come, 18:35 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 6 to come, 18:36 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -313,5 +313,17 @@ Plant deaf on haunted_manor: MO9 red; its MO11 half runs on cult_shrine.
 Plant deaf on cult_shrine: MO11 red. All five plants are caught.
 
 **The THEN part (plan, build, play, entrance, puzzles, barrow_halls, site_after, mount, saves, data_tools) runs on the newer 7ebcd06d** of the same branch, which came while it waited; op_lint of that commit stands in RES_1223_142639_dungeons. All rows named moments_, again_ or _plant_ are of 96cb3763.
+
+**data_tools on 7ebcd06d: 92 of 99; seven gates, three causes, all this branch's:**
+1. `[E]` written out in words for the player: site_stage.gd:423 and site_stage_rooms.gd:604 (key_text_lint, voice_lint, and with them input_lint tests). It wants `[@interact]`; a player who has moved the key reads the wrong one.
+2. Two uses of the global random in site_stage.gd (raw_rng_lint and determinism_lint tests); it wants RealmRng:
+```
+272:			_dust(_way_at(way) + Vector3(randf_range(-0.6, 0.6), 2.0, randf_range(-0.6, 0.6)), 10, 0.25)
+317:		var a := rng.randf() * TAU
+318:		var r := rng.randf_range(float(ring[0]), float(ring[1])) if i > 0 else 0.0     # the first where he stands now: he must step aside
+```
+3. docs/SAVES.md line 454: the scope of site_dungeon_save.gd is "shared" there and "mixed" in the registry (save_audit mapping and its tests).
+
+Green on 7ebcd06d: test_site_dungeon_plan 109, test_site_puzzles, test_barrow_halls 11, test_db_site_after 36, test_valley_site_dungeon_mount 21, test_save_released_formats 50, test_save_memory, play_2seeds_a 15. build and entrance come after the playtest round (lead, 13:23 ET).
 
 
