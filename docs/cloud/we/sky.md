@@ -38,6 +38,10 @@ idea of fog (they read the sim past `WeatherActs`), the barks. A waiting road en
 card; faults: consequences 0, the same height standing and crouched, a settlement). In both, the planted faults are caught.
 In the journey the clock is run on to a bolt, the body and the horse are set down on the hill, the roof that shades him is a box put there, and in OJ6 60 of heat is given him.
 
+Neighbours on the joined branch: `test_we_sight` 25/25, `test_we_sight_journey` (failed once of three runs: J4, the talk gave another line; not explained), `test_we_fire_weather` 13/13,
+`test_we_settlement_sky` 19/19, `test_n_needs_unit` 9/9, `test_swim_and_needs` 36/36, `test_weather_acts` 33/33, weather climate 1120, `test_weather_lands` 23/23, road life model 37,
+wayside model 30/30. `test_valley_mounts` fails its time check (102.8 and 169.9 us of 100 on a box shared by three; this part adds one multiplication to that tick; not measured without it).
+
 ## Not proved
 - No frame was drawn. The hum is an electric cue pitched up, very soft.
 - Hilltops are few: some 2 to 3 % of the ground and 1 to 4 % of the roads (seeds 1, 4, 15) stand high enough on foot; more from the saddle.

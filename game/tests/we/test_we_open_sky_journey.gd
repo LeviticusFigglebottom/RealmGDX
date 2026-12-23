@@ -246,7 +246,9 @@ func _run_hot(a: RigActor, o: ValleyOpenSky) -> void:
 	var hot := false
 	for leg in 40:
 		v.player_ctrl.cam_yaw = PI * float(leg % 2)
-		hot = await _until(func() -> bool: return float(v.session.needs.state_of(0)["heat"]) >= 60.0, 1.0)
+		for _i in Engine.physics_ticks_per_second * 3:          # three seconds of the game's time, however slow the box
+			await physics_frame
+		hot = float(v.session.needs.state_of(0)["heat"]) >= 60.0
 		if hot:
 			break
 	Input.action_release(&"sprint")
