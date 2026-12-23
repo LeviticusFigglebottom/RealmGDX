@@ -240,9 +240,14 @@ func open_granary() -> Dictionary:
 	var choices: Array = [
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
+	]
+	for w: Dictionary in (_board() as ValleyQuestBoard).sends().slice(0, 2):     # the roads are shut to him, not to the carters
+		choices.append({"id": "send:%d" % int(w["settlement_id"]), "text": ThemeData.word("granary.send", "Send your grain to {place} with the carters").format({"place": w["name"]}), "enabled": grain > 0,
+			"hint": ("You carry %s of grain. " % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. ") + "%s would lift the shortage there." % VoiceWords.count(int(w["measures"]), "measure")})
+	choices.append_array([
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
-	]
+	])
 	_card_kind = "granary"
 	_ensure_card()
 	return _card.present({"title": ThemeData.word("granary.title", "The Tithe Granary"), "subtitle": s.settlement_name(),
@@ -409,6 +414,11 @@ func _on_choice(id: String) -> void:
 			elif id == "deliver":
 				close_card()
 				_done(dl.deliver_grain(player_slot, pos, observers()))
+			elif id.begins_with("send:"):
+				close_card()
+				for w: Dictionary in (_board() as ValleyQuestBoard).sends():
+					if int(w["settlement_id"]) == int(id.trim_prefix("send:")):
+						_done(dl.deliver_grain(player_slot, pos, observers(), -1, false, int(w["settlement_id"]), String(w["name"])))
 		"board":
 			if id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
@@ -730,6 +740,9 @@ func tick(dt: float) -> void:
 	var dl := _deeds()
 	if dl == null or dl.store == null:
 		return
+	var work := _board() as ValleyQuestBoard
+	if work != null:
+		work.roads_shut = ValleyRoadTravel.of(valley).roads_shut() != ""
 	var pos := _player_pos()
 	var pid: int = dl.person_of(player_slot)
 	if pos != Vector3.INF and pid != 0 and dl.barks != null:

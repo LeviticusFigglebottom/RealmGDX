@@ -661,7 +661,7 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 
 ## Giving grain to the granary: a Gift to the town (Wendel keeps the tithe barn) + the Chronicle's DEED_DELIVER_GOODS.
 ## Needs grain in the player's pack (bought at the market) unless `free` (tools).
-func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1, free: bool = false) -> Dictionary:
+func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1, free: bool = false, to_sid: int = 0, to_name: String = "") -> Dictionary:
 	var have := pack_grain(slot)
 	var n := have if measures < 0 else mini(measures, have)
 	if free:
@@ -669,10 +669,17 @@ func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1
 	if n <= 0:
 		return {"ok": false, "error": "you carry no grain"}
 	if not free:
-		_pack_adjust(slot, 0, -n, "Grain given to the granary", "You gave %d measures of grain to the tithe granary." % n)
-	var rec := record(slot, &"Gift", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers,
-		"magnitude": 1.2, "subkind": "grain", "place_key": "granary", "chronicle": "deliver_grain", "amount": maxi(400, n * 400)})
+		_pack_adjust(slot, 0, -n, "Grain given to the granary", ("You gave %d measures of grain to the tithe granary." % n) if to_sid == 0 else "You sent %d measures of grain to %s with the carters." % [n, to_name])
+	var opts := {"victim_key": "wendel_marsh", "pos": pos, "observers": observers,
+		"magnitude": 1.2, "subkind": "grain", "place_key": "granary", "chronicle": "deliver_grain", "amount": maxi(400, n * 400)}
+	if to_sid != 0:
+		opts["settlement_id"] = to_sid               # the carters take it on: the Chronicle's grain goes where it is wanted
+	var rec := record(slot, &"Gift", opts)
 	rec["measures"] = n
+	if to_sid != 0:
+		caption.emit("You load %d measures of grain on the carters' cart for %s." % [n, to_name], "deed")
+		rec["chronicle"] = ""                        # nothing changes at this granary
+		return rec
 	caption.emit("You stack %d measures of grain inside the tithe granary." % n, "deed")
 	return rec
 

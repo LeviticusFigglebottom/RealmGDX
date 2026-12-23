@@ -502,6 +502,8 @@ $godotSuites = @(
     @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
+    # Cloud MQ: with the country closed the board posts only what can be done; grain goes to the hungry with the carters (about 1.5 min).
+    @{ Name = "test_carters"; Script = "res://tests/world/test_carters.gd" },
     # Cloud MQ: the story engine on a real Chronicle: casting, one lead at a time, clocks, the world's answers, save (about 15 s).
     @{ Name = "test_story_engine"; Script = "res://tests/stories/test_story_engine.gd" },
     # Cloud MQ: a great line from New Journey by player commands (the Flagon, the green, the hall, the bridge, the singer, save).

@@ -161,6 +161,40 @@ static func clock_text(q: Dictionary) -> String:
 	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
 
 
+## The country is closed (ValleyRoadTravel.roads_shut; the valley says so): no way leads to another town.
+var roads_shut := false
+
+
+## Can the work of `q` be done from the town `sid`? With the roads shut only what is here, or a want of grain elsewhere:
+## the granary sends that on with the carters (ValleyDeeds.deliver_grain; QA AUDIT_PLAYTEST_2, fifth round).
+func doable(q: Dictionary, sid: int) -> bool:
+	return not roads_shut or int(q.get("settlement_id", 0)) in [0, sid] or wants_grain(q)
+
+
+static func wants_grain(q: Dictionary) -> bool:
+	return String(q.get("situation_kind", "")) == "shortage" and String(q.get("good_theme_id", "")) == "grain"
+
+
+## What the granary offers to send on: nothing while he can take it there himself.
+func sends() -> Array[Dictionary]:
+	return far_wants() if roads_shut else ([] as Array[Dictionary])
+
+
+## The towns whose posted want of grain is open and not the slot's own: [{settlement_id, name, measures}].
+func far_wants() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if session == null:
+		return out
+	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
+		var sid := int(q.get("settlement_id", 0))
+		if sid == int(session.active_settlement_id) or not wants_grain(q) or out.any(func(o: Dictionary) -> bool: return int(o["settlement_id"]) == sid):
+			continue
+		var sh := ValleyDeedConsequences.shortage(session, sid)
+		if bool(sh.get("open", false)):
+			out.append({"settlement_id": sid, "name": String(q.get("settlement_name", "")), "measures": int(sh["measures"])})
+	return out
+
+
 ## What the notice board shows `slot`'s player: open work first (most urgent first), then the proclamations.
 ## Each notice: {quest_id, source ("chronicle" | "m5"), title, offer, objective, clock, days_remaining, stage,
 ## settlement_id, accepted}.
@@ -170,11 +204,14 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		return out
 	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
 	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
-		out.append(_notice(q, "chronicle", not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty(), sid))
+		var taken: bool = not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty()
+		if taken or doable(q, sid):
+			out.append(_notice(q, "chronicle", taken, sid))
 	if density != null:
 		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
 		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
-			out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
+			if acc.has(String(q.quest_id)) or doable(q, sid):
+				out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
 	for q3: Dictionary in errand_book().open_for(slot):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)
