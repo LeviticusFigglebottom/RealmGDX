@@ -466,12 +466,12 @@ func may_dig(slot: int, c: Vector3i) -> Dictionary:
 	return out
 
 
-## How deep the country can be opened: its far ground (RegionPager.far_ground_arrays) lies under every page, FAR_SINK
-## below the lowest ground of each 8 m square, and must not show in a pit.
+## How deep the country can be opened: its far ground (RegionPager.far_ground_arrays) lies under every page, nowhere higher
+## than FAR_SINK below the lowest ground of each 8 m square (RegionPager.far_corner), and must not show in a pit.
 func _country_floor(p: Vector2i) -> float:
 	if not _floors.has(p):
 		var hr := world.height_range_at((float(p.x) + 0.5) * EarthLedger.PLOT_M, (float(p.y) + 0.5) * EarthLedger.PLOT_M, 4.0, 4.0)
-		_floors[p] = floorf(hr.x - RegionPager.FAR_SINK)
+		_floors[p] = ceilf((hr.x - RegionPager.FAR_SINK) / EarthLedger.CELL) * EarthLedger.CELL
 	return _floors[p]
 
 

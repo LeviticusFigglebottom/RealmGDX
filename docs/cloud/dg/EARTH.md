@@ -27,7 +27,7 @@ What a player does, how it works, what is proved and what is not. Code: `game/wo
 Before the yields were set, plain ground alone paid 756 on the first day. Cells to a measure and minutes a cell are the two knobs, both in the data.
 
 ## The open country
-With the country on (`REALM_REGION=1`) every page can be dug. A pit's plots close when their block is let go and open again before anybody is set down there. One may not dig as deep there: the far ground drawn under every page (`RegionPager.far_ground_arrays`) lies 1.5 to 3.5 m below, and must not show in a pit.
+With the country on (`REALM_REGION=1`) every page can be dug. A pit's plots close when their block is let go and open again before anybody is set down there. One may not dig as deep there: the far ground drawn under every page (`RegionPager.far_ground_arrays`) lies 1.5 m and more below the lowest ground of each 8 m square, and must not show in a pit.
 
 ## How it works
 - The world's ground stays a height table. `EarthStrata` says what lies under it as a function of the seed, so only changed cells are stored (`EarthLedger`).
