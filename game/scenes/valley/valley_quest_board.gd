@@ -207,6 +207,11 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 			if not _his_to_end(slot, q):
 				continue
 			out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
+	for n: Dictionary in out:                       # whom to see about it, and where (ValleyPleas has them stand there)
+		var ask := PleaBook.of(session).whom_to_see(slot, String(n["quest_id"])) if not PleaBook.planted_nobody else ""
+		if ask != "":
+			n["way_words"] = ask
+			n["offer"] = (String(n["offer"]) + " " + ask).strip_edges()
 	for q3: Dictionary in errand_book().open_for(slot):
 		var n3 := _notice(q3, "errand", bool(q3.accepted), sid)
 		n3["ready"] = bool(q3.ready)

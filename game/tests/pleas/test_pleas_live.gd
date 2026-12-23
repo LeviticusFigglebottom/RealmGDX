@@ -12,6 +12,7 @@ extends SceneTree
 ##   PL6  a word a week later that wants an answer takes one (the surety that is called in)
 ##   PL7  he walked away from it: it lapses, and nobody is left standing
 ##   PL8  PLANTED (PleaBook.planted_nobody): the board as it was: a siege on it, nobody to do anything with
+##   PL10 a foe of a great story can be hurt (he was spawned as the drill-master's duelist, whom no blow touches out of a bout)
 ##   PL9  0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_live.gd [-- kinds=feud,debt]   (exit = failures)
 
@@ -181,7 +182,7 @@ func _win(fid: String) -> bool:
 		var t: Dictionary = (enc.get(&"_targets_by_id") as Dictionary)[fid]
 		LJ.stand(v, (t["actor"] as Node3D).global_position + Vector3(1.2, 0, 0))
 		LJ.face(v, (t["actor"] as Node3D).global_position)
-		enc.call(&"_apply_damage_to_target", t, {"damage": 40.0, "poise_damage": 10.0, "attacker_slot": v.local_slot, "slot": v.local_slot, "source_pos": v.player_actor.global_position})
+		enc.call(&"_apply_damage_to_target", t, {"raw_damage": 60.0, "attacker_slot": v.local_slot})
 		await process_frame
 	return false
 
@@ -227,6 +228,7 @@ func _run(only: Array) -> void:
 		var money := _purse()
 		var want := 0
 		var ev0 := int(v.session.chronicle.call(&"event_count"))
+		var trail: Array = [_purse()]
 		for st: Array in c[2]:
 			run = _book()[qid]
 			var why := await _speak(qid, String(st[0]))
@@ -254,8 +256,10 @@ func _run(only: Array) -> void:
 					bad.append("the fight did not end")
 				for _i in 6:
 					await process_frame
+			trail.append([st, _purse(), v.session.deeds.log.back().get("kind", "") if not v.session.deeds.log.is_empty() else ""])
 			LJ.press_card(v, "close")
 			await process_frame
+			trail.append(_purse())
 			if not loaded and st[1] == "hear":
 				loaded = true
 				var was := JSON.stringify(PleaBook.of(v.session).to_dict(v.local_slot))
@@ -286,8 +290,8 @@ func _run(only: Array) -> void:
 			bad.append("somebody still stands there")
 		if v.session.quest_board.notices(v.local_slot).any(func(n: Dictionary) -> bool: return String(n["quest_id"]) == qid):
 			bad.append("the notice still hangs")
-		_ok("PL2", bad.is_empty(), tag, bad if not bad.is_empty() else [run["sum"], "purse %+d" % want])
-		v.session.chronicle.call(&"run_to_tick", int(v.session.chronicle.call(&"get_tick")) + 1)
+		_ok("PL2", bad.is_empty(), tag, [bad, trail] if not bad.is_empty() else [run["sum"], "purse %+d" % want])
+		v.living_clock.advance_minutes(60)                 # the Chronicle takes a deed in on its next hour
 		_ok("PL4", _deeds_since(ev0) > 0, tag + ": the Chronicle has it", _deeds_since(ev0))
 		ended.append([tag, qid])
 
@@ -339,6 +343,16 @@ func _run(only: Array) -> void:
 	var e7 := v.session.quest_log.get_entry(v.local_slot, qid7)
 	_ok("PL7", stood == 2 and String(_book()[qid7]["state"]) == "lapsed" and String(e7.get("status", "")) in ["moot", "failed"] and not vp.spots(v).any(func(s: Dictionary) -> bool: return String(s["qid"]) == qid7),
 		"left alone it ends without him", [stood, _book()[qid7]["state"], e7.get("status", ""), e7.get("moot_cause", ""), e7.get("outcome_note", "")])
+
+	# PL10: a great story's foe is a foe, not the drill-master's kind of duelist, whom no blow hurts outside a bout
+	var vs := ValleyLife.of(v).provider("stories") as ValleyStories
+	var sf: Dictionary = vs.start_fight(v, "war", {"cast": {"name": "Rook", "ref": 7}})
+	var foe: Dictionary = (v.combat_encounters.get(&"_targets_by_id") as Dictionary).get(String(sf.get("fid", "")), {})
+	var hp0 := float(foe.get("hp", 0.0))
+	v.combat_encounters.call(&"_apply_damage_to_target", foe, {"raw_damage": 30.0, "attacker_slot": v.local_slot, "guard_break": true})
+	_ok("PL10", hp0 > 0.0 and float(foe["hp"]) < hp0, "a blow hurts a story's foe", [hp0, foe.get("hp")])
+	vs._fight = {}
+	v.combat_encounters.call(&"remove_battle_fighter", String(sf.get("fid", "")))
 
 	# PL8
 	PleaBook.planted_nobody = true

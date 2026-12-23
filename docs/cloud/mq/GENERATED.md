@@ -66,3 +66,70 @@ What each asks, and how it could be done in the walked valley (searched by code:
 - **A week later:** nobody says anything. The board proclaims a line drawn at random from the kind's thanks ("The cow stays"), whatever he did.
 - **A quest of the director's, once taken, stayed in the journal for good:** when it ran out nothing told the journal.
 
+## 2. As it is now
+
+Every notice of the town is about people who stand in it. `PleaBook` (`game/world/pleas/plea_book.gd`, saved per slot) keeps
+who asks, who else it concerns, where they stand, what he has heard and how he ended it; `ValleyPleas` (a `ValleyLife` provider)
+puts them there and carries out what he does; the kinds, the ways, the prices and every word are data (`data/pleas/pleas.json`,
+the prehistoric words over them in `data/themes/prehistoric/pleas/pleas.json`).
+
+1. **Asked.** By day (6 to 21) the one who asks stands near one of the great stories' places (each walked to by
+   `test_story_anchor_reach`), whether he has read the board or not. E: what they say, "I'll see what I can do". Or the board
+   (or a resident's "I'll take the work"), which now says whom to ask for, and where.
+2. **Heard.** The journal, the goal line and one map pin say who is next. The other side stands where they are said to be.
+3. **Ended.** A card's button, each with its price under it before he presses. Some ways open only when both have been heard.
+4. **A week later** somebody it concerned stands before the Flagon, is told of once and pinned, and says what came of it, by
+   the end he chose. Two of them want an answer.
+
+| Kind | Ways, and what each costs him | In the Chronicle |
+| --- | --- | --- |
+| debt | pay it (24 to 54, nobody pays him back) / stand surety (nothing now; in 2 of 5 the lender comes for it in a week) / take the loom for the lender (paid; the debtor has no living) | `DEED_SETTLE_DEBT` |
+| feud | sit them down at one table (a supper, 10 to 16, no pay; both must be heard) / swear for the one or the other (paid 18 to 38; the loser remembers) | `DEED_MEDIATE_FEUD`; an accusation of the loser, and the feud itself goes on |
+| missing_person, gone by choice | bring them home against their will (paid) / tell the kin the truth (no pay) / say nothing was found (paid; the kin goes on waiting) | `DEED_RESCUE_MISSING`; word brought; a lie |
+| missing_person, hurt | carry them (three hours; the foot sets crooked) / the bonesetter (12 to 20; it sets straight) | `DEED_RESCUE_MISSING` |
+| missing_person, held | pay (22 to 44, more than he gets) / fight for them | `DEED_RESCUE_MISSING` |
+| caravan_missing, broken down | an axle (14 to 22) / unload and load again (five hours) / sell part of the load (theft, by the law) | `DEED_ESCORT_CARAVAN` when its cart is on the road, else its load delivered; a theft |
+| caravan_missing, stopped | pay the toll (24 to 42) / fight | the same |
+| threat, a band | fight their speaker / pay them to go (30 to 54; nobody can promise they stay gone) | `DEED_KILL_BANDIT_CAPTAIN`; money given, and the threat runs on by the Chronicle's own clock |
+| threat, wolves | poisoned bait (12 to 20; the pack dies) / sit up with the flock (ten hours; they hunt elsewhere) | `DEED_KILL_BANDIT_CAPTAIN` on the pack; spared |
+| lost_item | buy it from whoever has it / say he will be back with the watch (the holder loses the money) / keep it and say it was not found (a pedlar pays more) | a gift, a lie |
+| ambition_blocked | four hours of talk until they share the mill / make up the price / lean on the owner (a threat: the watch may fine it) | mediation, a gift, a threat |
+| shortage | the granary's card, as before; other towns' grain is the carter lane's (`BOARD_REACH.md`) | `DEED_DELIVER_GOODS` |
+
+A fight for the crag's captain, or a cart walked in by the vale's own way, still ends a threat or a late wagon; whoever asked then
+has a word (and money) for him a week later too.
+
+**What is no longer offered:** a siege, an empty throne, a plot, a heresy, a famine or a threat *made up by the density
+director*. Only the Chronicle may say those, and nobody could do anything about them. The director now spawns at the town he can
+walk in, only the six kinds above that are between a few people (`SituationDensityDirector.kinds_allowed`, `spawn_only_at`; both
+empty by default, so every other user and golden of it is as before), and one of them on the first evening. A notice of another
+town of any kind but shortage is not shown: nobody there can be spoken to from here.
+
+The same fifteen worlds, `probe_what_is_asked.gd` without `base`:
+
+| Kind | Source | Where | Notices, 15 worlds x 30 days | Worlds | Days it hangs |
+| --- | --- | --- | --- | --- | --- |
+| ambition_blocked | director | here | 15 | 15 of 15 | 20.0 |
+| feud | director | here | 15 | 15 of 15 | 12.1 |
+| lost_item | director | here | 15 | 15 of 15 | 12.2 |
+| caravan_missing | director | here | 12 | 12 of 15 | 6.5 |
+| debt | director | here | 12 | 12 of 15 | 7.5 |
+| missing_person | director | here | 9 | 9 of 15 | 5.3 |
+| feud | Chronicle | here | 2 | 2 of 15 | 14.5 |
+| shortage | Chronicle | here | 2 | 2 of 15 | 7.0 |
+| threat | Chronicle | here | 1 | 1 of 15 | 9.0 |
+| shortage | Chronicle | away | 88 | 11 of 15 | 6.6 |
+
+Every first evening has work of the town's own, and so has every one of the 31 days in all fifteen worlds. The 88 away are
+grain for other towns.
+
+## 3. Verdict by kind
+
+| Kind | Before | Now |
+| --- | --- | --- |
+| feud, debt, missing_person, caravan_missing, lost_item, ambition_blocked | not doable | whole |
+| threat | half | whole |
+| shortage, home | whole but for a second way | unchanged |
+| shortage, away | not doable | the carter lane's |
+| succession, plot, heresy, siege (director's) | not doable, not true | not offered; the great lines, W's war and U's realm have the true ones |
+

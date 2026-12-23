@@ -288,6 +288,12 @@
      "after": {
       "body": "\"I ran that stretch again,\" says {d}. \"Nobody. Not a soul. I sang the whole way so they'd know I wasn't nervous.\""
      }
+    },
+    "other": {
+     "sum": "You saw a sledge safely in to {place}.",
+     "after": {
+      "body": "\"They came in,\" says {g}. \"I'd been going to send you to ask about them, and then I looked up and there you were, walking beside the dogs. I'd made up my mind what to give. Here.\" It is {give}."
+     }
     }
    }
   },
@@ -321,6 +327,11 @@
      "sum": "You gave {s}'s band what they asked to leave. They left.",
      "after": {
       "body": "\"There's smoke again, two ridges over,\" says {w}. \"Not our ridge. I've sent a runner to the camp whose ridge it is. I didn't tell him to say how we managed ours.\""
+     }
+    },
+    "other": {
+     "after": {
+      "body": "\"I'd something put by for whoever talked to {s},\" says {w}. \"Then you went and did it from the other end. I haven't seen {s} since. I haven't seen anyone. Take it, before the elders ask what it was for.\" It is {give}."
      }
     }
    }

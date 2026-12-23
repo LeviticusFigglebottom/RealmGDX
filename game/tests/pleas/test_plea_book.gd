@@ -95,6 +95,10 @@ func _theme(th: String) -> void:
 						faults.append("%s/%s %s: nothing a week later" % [k, vr, e])
 					for aw: Dictionary in a.get("ways", []):
 						words.append_array([PleaBook.fill(c, aw["label"]), PleaBook.fill(c, aw["hint"]), PleaBook.fill(c, aw["text"])])
+			if (d["kinds"][k]["ends"] as Dictionary).has("other"):
+				var o: Dictionary = r.duplicate(true)
+				PleaBook.close(o, "other", 10, 1)
+				words.append_array([o["sum"], PleaBook.after(o, 17)["body"]])
 			all.append_array(words)
 			for w: String in words:
 				n += 1

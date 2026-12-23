@@ -134,6 +134,15 @@ func outcome_words(qid: String) -> String:
 	return ""
 
 
+## "Ask Hobb, the green.": the one a notice's reader must see, "" for a quest that is nobody's here.
+func whom_to_see(slot: int, qid: String) -> String:
+	var run := run_of(slot, qid)
+	if run.is_empty() or not (String(run["state"]) in ["open", "asked"]):
+		return ""
+	var p: Dictionary = run["people"][String((run_def(run)["first"] as Array)[0])]
+	return word("see", {"who": p["name"], "where": StoryEngine.word("anchors.%s.name" % String(p["at"]))})
+
+
 # ------------------------------------------------------------------ a run
 
 ## `ctx`: {seed, day, subkind, names: {s0, s1}, ids: {giver, s0, s1}, origin, good, item, place, urgency}. Made once; the same quest gives the same people.

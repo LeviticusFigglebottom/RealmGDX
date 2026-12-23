@@ -12,6 +12,7 @@
  "words": {
   "prompt": "[@interact] Speak with {who}",
   "prompt_after": "[@interact] Hear what {who} has to say",
+  "see": "Ask for {who}: {where}, by day.",
   "take": "I'll see what I can do",
   "take_hint": "It goes in your journal.",
   "taken": "You have given your word.",
@@ -503,7 +504,7 @@
      "id": "carry",
      "at": "x",
      "label": "Carry {x} home on your back",
-     "hint": "Three hours, and it costs you nothing. The foot will set as it sets.",
+     "hint": "Three hours, and it costs you nothing. The foot will set as it sets. {k} gives you {pay}.",
      "text": "{x} is heavier than {x} looks, and apologises at every stile.",
      "variant": "hurt",
      "hours": 3,
@@ -835,6 +836,17 @@
       "at": "fountain",
       "body": "\"I drove that stretch again,\" says {d}. \"Nobody. Not a soul. I sang the whole way so they'd know I wasn't nervous.\""
      }
+    },
+    "other": {
+     "dk": "INFORM",
+     "people": "",
+     "m5": "ransom_recover",
+     "sum": "You saw a cart safely in to {place}.",
+     "after": {
+      "who": "g",
+      "body": "\"They came in,\" says {g}. \"I'd been going to send you to ask about them, and then I looked up and there you were, walking beside the horses. I'd made up my mind what to pay. Here.\" It is {give}.",
+      "give": 30
+     }
     }
    }
   },
@@ -950,6 +962,17 @@
      "after": {
       "who": "w",
       "body": "\"There's smoke again, two hills over,\" says {w}. \"Not our hill. I've written to the town whose hill it is. I didn't say how we managed ours.\""
+     }
+    },
+    "other": {
+     "dk": "INFORM",
+     "people": "",
+     "m5": "slay_captain",
+     "sum": "You ended the danger to {place} your own way.",
+     "after": {
+      "who": "w",
+      "body": "\"I'd a purse put by for whoever talked to {s},\" says {w}. \"Then you went and did it from the other end. I haven't seen {s} since. I haven't seen anyone. Take it, before the council asks what it was for.\" It is {give}.",
+      "give": 30
      }
     }
    }

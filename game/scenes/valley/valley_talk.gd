@@ -283,6 +283,8 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
 	if clock != "":
 		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
+	if String(n.get("way_words", "")) != "":
+		work += " " + String(n["way_words"])      # how it is done from here today (QuestWays)
 	lines.append({"who": npc, "text": work, "kind": "request"})
 	resp["lines"] = lines
 

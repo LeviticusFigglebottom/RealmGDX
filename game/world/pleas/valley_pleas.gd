@@ -99,7 +99,10 @@ func sync(lv: Node) -> void:
 			run["state"] = "asked"
 			st = "asked"
 			log.append({"day": day, "qid": qid, "what": "asked", "scene": run["scene"]})
-		if (st == "open" and not open.has(qid)) or (st == "asked" and String(e.get("status", "")) != "active"):
+		if st == "asked" and String(e.get("status", "")) == "completed" and (PleaBook.run_def(run)["ends"] as Dictionary).has("other"):
+			PleaBook.close(run, "other", day, s.world_seed)       # he did it another way (the crag's captain, a cart walked in): they know
+			log.append({"day": day, "qid": qid, "what": "ended", "scene": run["scene"], "variant": run["variant"], "end": "other", "pay": 0})
+		elif (st == "open" and not open.has(qid)) or (st == "asked" and String(e.get("status", "")) != "active"):
 			run["state"] = "lapsed"                 # others ended it, or its time ran out: the journal says so
 			log.append({"day": day, "qid": qid, "what": "lapsed", "scene": run["scene"]})
 		elif st == "ended" and day > int(run["end_day"]) + int(PleaBook.rule("after_days") + PleaBook.rule("after_for")):
@@ -592,7 +595,7 @@ func _draw_on(lv: Node, run: Dictionary, w: Dictionary) -> Dictionary:
 	var role := String(f["name"])
 	var at := spot(lv, run, role)
 	var fid := "plea_%s_%d" % [String(run["qid"]), Time.get_ticks_msec() % 100000]
-	var spec := {"id": fid, "display_name": String(run["people"][role]["name"]), "kind": "duelist", "faction": "plea", "role": &"bandit", "gear_kit": &"outlaw", "archetype": "falchion",
+	var spec := {"id": fid, "display_name": String(run["people"][role]["name"]), "kind": "bandit", "faction": "plea", "role": &"bandit", "gear_kit": &"outlaw", "archetype": "falchion",
 		"material_tier": "iron", "shield_kind": "", "armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": FIGHT_HP, "poise": 30.0,  # theme-lint: ok (combat spec keys and material tier ids)
 		"attack_damage": FIGHT_DAMAGE, "attack_poise": 12.0, "windup_sec": 0.55, "active_sec": 0.15, "recover_sec": 0.55, "guard_break": false, "move_speed": 3.0, "hostile": true,
 		"pos": at, "patrol_points": [at], "person_seed": absi(hash(String(run["people"][role]["name"]))) % 1000003, "loot_index": 0, "with_trail": false, "side": "b", "brain_id": "bandit_cleaver"}
