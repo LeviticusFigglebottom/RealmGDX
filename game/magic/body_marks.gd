@@ -163,7 +163,7 @@ static func _tick_now(lv: Node) -> int:
 	return c.now_tick() if c != null else 0
 
 
-static func done(lv: Node, slot: int, deed: String, n := 1, written := false) -> void:
+static func deed_done(lv: Node, slot: int, deed: String, n := 1, written := false) -> void:
 	var c := SpellCraft.of(lv.get(&"session") as Object)
 	if c == null or c.bridge() == null:
 		return
@@ -174,19 +174,19 @@ static func done(lv: Node, slot: int, deed: String, n := 1, written := false) ->
 ## A spell has left this player's hand (ValleyMagicLife.left_hand): known or written, on a building or in the open.
 ## `written`: a written spell on a building's matter, which the bridge has put in the counters itself.
 static func on_cast(lv: Node, slot: int, recipe: Dictionary, written := false) -> void:
-	done(lv, slot, M9CasterLawMorph.deed_of_spell(String(recipe.get("substance", "")), bool(recipe.get("profane", false))), 1, written)
+	deed_done(lv, slot, M9CasterLawMorph.deed_of_spell(String(recipe.get("substance", "")), bool(recipe.get("profane", false))), 1, written)
 
 
 static func on_vigil(lv: Node, slot: int) -> void:
 	var v: Dictionary = rules().get("vigil", {})
-	done(lv, slot, String(v.get("deed", "")), int(v.get("count", 1)))
+	deed_done(lv, slot, String(v.get("deed", "")), int(v.get("count", 1)))
 
 
 ## A blow of the local player's (LivingValley._on_combat_hit, the valley's foes and those below ground): a foe struck
 ## down hand to hand.
 static func on_blow(lv: Node, hit: Dictionary) -> void:
 	if bool(hit.get("defeated", false)) and String(hit.get("source", "melee")) == "melee" and String(hit.get("target_kind", "")) != "dummy":
-		done(lv, int(lv.get(&"local_slot")), "heavy_kills")
+		deed_done(lv, int(lv.get(&"local_slot")), "heavy_kills")
 
 
 # ------------------------------------------------------------------ the body
@@ -215,9 +215,9 @@ func _wounds(lv: Node, slot: int, a: RigActor) -> void:
 	var down := a.is_down()
 	if a.get_instance_id() == _hp_of:                   # (another body: a load, a new world; nothing struck him between)
 		if down and not _was_down:
-			done(lv, slot, "scars_taken")
+			deed_done(lv, slot, "scars_taken")
 		elif not down and _hp - hp >= a.vitals.max_hp * float((rules()["wound"] as Dictionary)["blow_share"]):
-			done(lv, slot, "scars_taken")
+			deed_done(lv, slot, "scars_taken")
 	_hp_of = a.get_instance_id()
 	_hp = hp
 	_was_down = down

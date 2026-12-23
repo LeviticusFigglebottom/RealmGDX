@@ -77,7 +77,10 @@ func _run() -> void:
 	BodyMarks.rule("soot")["per_day"] = 1000
 	var planted := _until(_law(), "soot", 1, 60)
 	BodyMarks.rule("soot")["per_day"] = was
-	_gate("KR1", first == 0 and in_a_day == was and int(lots.get_deeds(0)["fire_spells_cast"]) == 400 and days.min() >= 2 and days.max() <= 4 and planted == 1,
+	var by_bridge := _law()
+	by_bridge.record_deed(0, "fire_spells_cast", 1)
+	BodyMarks.count(by_bridge, 0, "fire_spells_cast", 1, 5, true)
+	_gate("KR1", int(by_bridge.get_deeds(0)["fire_spells_cast"]) == 1 and BodyMarks.amount(by_bridge, 0, "soot") == 1 and first == 0 and in_a_day == was and int(lots.get_deeds(0)["fire_spells_cast"]) == 400 and days.min() >= 2 and days.max() <= 4 and planted == 1,
 		"six fires leave no mark, four hundred in one day count as a day's, the first step takes days",
 		"day's %d, days to the first step %s, planted %d" % [in_a_day, days, planted])
 

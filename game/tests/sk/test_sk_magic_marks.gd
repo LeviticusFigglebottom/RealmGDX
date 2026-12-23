@@ -17,6 +17,8 @@ extends SceneTree
 ##   MK8   he falls and wakes: the same marks
 ##   MK9   down in the barrow: the marks are there, and a frost cast there counts; up again: still there
 ##   MK10  the mill pond: the soot goes, the scar stays
+##   MK9b  a foe there struck down by the hero's melee hit counts for his arm, one shot does not (the blow is placed: DungeonBestiary's own hit)
+##   MK13  a written fire by the cast key counts once; the shrine card's vigil (its own call) counts as six
 ##   MK11  rot on his hand: a resident's greeting can speak of it and charm is harder; a glove hides it; a light on him: the devout listen
 ##   MK12  another person (a second journey): his own marks, none
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_marks.gd
@@ -54,7 +56,7 @@ func _end(j: Dictionary) -> void:
 	FigureModel.settle()
 	await LJ.finish(self, j)
 	print("sk_magic_marks: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 13 else 0)
+	quit(1 if fails > 0 or checks < 15 else 0)
 
 
 # ------------------------------------------------------------------ what the drawn body says
@@ -199,6 +201,7 @@ func _run() -> void:
 	await _fall()
 	await _barrow()
 	await _pond()
+	await _written()
 	await _people()
 	await _end(j)
 
@@ -354,10 +357,19 @@ func _barrow() -> void:
 	await fire()
 	await settle(40)
 	var darker := hero()
+	var df := v._dungeon_foes()
+	var kills := deeds("heavy_kills")
+	var fell := []
+	for src: String in ["melee", "arrow"]:
+		for o: Dictionary in (df.occupants if df != null else []):
+			if bool(o.alive) and fell.size() < (1 if src == "melee" else 2):
+				df._damage_occupant(o, 99999.0, "blunt", slot, Vector3.FORWARD, 0, src)
+				fell.append([src, not bool(o.alive), deeds("heavy_kills") - kills])
 	if v._in_dungeon:
 		await J.press(self, &"interact")
 		await J.frames(self, 40)
 	await settle(40)
+	_gate("MK9b", fell == [["melee", true, 1], ["arrow", true, 1]], "a foe struck down hand to hand counts for the arm, one shot does not", str(fell))
 	_gate("MK9", below and there == had and is_equal_approx(darker.x, float(BodyMarks.rule("soot")["strength"][1])) and hero() == darker and not v._in_dungeon,
 		"the marks go down into the barrow and grow there, and come up again", "below %s, %s -> %s -> %s, up %s '%s'" % [below, had, darker, hero(), not v._in_dungeon, LJ.prompt(v)])
 
@@ -375,6 +387,22 @@ func _pond() -> void:
 		"the mill pond takes the soot off his hands and leaves the scar", "%s -> %s, in the water %s" % [had, hero(), wet])
 	v.world.teleport_player(v.player_actor, LJ.ground(v, v.world.world_pos(Vector3(v.world.anchors.spawn_road))) + Vector3.UP * 0.3)
 	await J.frames(self, 60)
+
+
+## A written spell, and a vigil through the shrine card's own call.
+func _written() -> void:
+	J.grant(v, 20, 400, [], ["cone"])
+	var c := ValleyMagicLife.craft(v)
+	var wrote := bool(c.write(slot, "heat", "cone").get("ok", false))
+	await J.staff(self, v)
+	var got := await J.ready(self, v, ValleyMagicLife.spell_name({"substance": "heat", "form": "cone"}))
+	var fires := deeds("fire_spells_cast")
+	J.fill(v)
+	var res := await J.cast(self, v)
+	var light := deeds("sanctity_blessings")
+	var kept := ValleyMagicLife.keep_vigil(v, ValleyMagicLife.VIGIL + "sanctity")
+	_gate("MK13", wrote and got and bool(res.get("ok", false)) and String(res.get("form", "")) == "cone" and deeds("fire_spells_cast") == fires + 1 and bool(kept["ok"]) and deeds("sanctity_blessings") == light + 6,
+		"a written fire counts once, a vigil as six blessings", "written %s, %s, matter %s, fires +%d, vigil +%d" % [wrote, res.get("why", ""), res.get("matter", false), deeds("fire_spells_cast") - fires, deeds("sanctity_blessings") - light])
 
 
 ## Greetings of every resident for this player as things stand: [how many people, how many speak of the hand or the light].
