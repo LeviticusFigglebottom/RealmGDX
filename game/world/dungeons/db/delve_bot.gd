@@ -867,6 +867,11 @@ func _enter_room(room: String) -> void:
 	# what he notices on coming in: a plate (spot_traps), a wall with a tell (search)
 	for id: String in _points().keys():
 		var mp: Dictionary = _points()[id]
+		# a secret wall has the room BEHIND it for its room: he who plays to the end sees it from this side, as a player does
+		# (the measuring bots learn of one only from what they read, until DB says otherwise)
+		if to_the_last and id.begins_with("secret:") and _door_seen(mp):
+			(m.searched as Dictionary)[id] = "search"
+			continue
 		if _room_of_point(mp) != room:
 			continue
 		if id.begins_with("trap:") and R.chance(float(skill.get("spot_traps", 0.5))):
