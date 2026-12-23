@@ -10,7 +10,10 @@ extends SceneTree
 ##   L4  DEARTH  in Wilimere each luxury bought costs more than the one before.
 ##   L5  THIN    in Belorgard each luxury sold fetches at least 10% less than the one before (a thin market).
 ##   L6  BOUND   three days of the run (a trader who stops buying when the margin is gone) earn on average at most
-##               twice an honest day (HONEST_DAY_CP), and the first day still pays (it is worth doing).
+##               twice an honest day (HONEST_DAY_CP). That its first day pays is no longer asked: the Chronicle's prices do
+##               not all open at their ceiling now, and this route may stand the other way about (pr/NOTE_W_PRICES.md).
+##   L9  WORTH   instead, a waystone that names a good worth carrying is right: bought here at the price it says and sold
+##               there, the load brings more than it cost, and no more than twice an honest day.
 ##   L8  CLOCK   every trip takes the hours the waystone says, by the clock the player sees, and it named the hour of
 ##               arrival (and that the stalls are shut then, when they are). AUDIT_2 (trader): "3.5 h" took 2 h.
 ##   L7  SAVE    quick save and load keep Wilimere's dearth (the next unit's price).
@@ -282,8 +285,9 @@ func _run() -> void:
 	var mean := 0.0
 	for n: Variant in nets:
 		mean += float(n) / float(maxi(nets.size(), 1))
-	_gate("L6", nets.size() == 3 and mean <= 2.0 * HONEST_DAY_CP and int(nets[0]) > 0,
-		"BOUND: three days of the run earn on average at most twice an honest day (%d), and the first day pays" % (2 * HONEST_DAY_CP), "nets %s, mean %.0f" % [str(nets), mean])
+	_gate("L6", nets.size() == 3 and mean <= 2.0 * HONEST_DAY_CP,
+		"BOUND: three days of the run earn on average at most twice an honest day (%d)" % (2 * HONEST_DAY_CP), "nets %s, mean %.0f" % [str(nets), mean])
+	await _worth()
 	var rh := RegEx.create_from_string("([0-9.]+) h\\)")
 	var ra := RegEx.create_from_string("be there about (\\d\\d):(\\d\\d)")
 	var bad: Array = []
@@ -299,6 +303,61 @@ func _run() -> void:
 	_gate("L8", _clock.size() >= 6 and bad.is_empty(), "CLOCK: every trip takes the hours the waystone says and ends at the hour it names",
 		"%d trips; bad %s; first '%s'" % [_clock.size(), str(bad), String((_clock[0] as Dictionary).said) if not _clock.is_empty() else ""])
 	_finish()
+
+
+## L9: the trader carries what the waystone calls worth carrying, to the town where it gains most.
+func _worth() -> void:
+	var rx := RegEx.create_from_string("Worth carrying there: (.+), (\\d+) coppers? at the stalls here and (\\d+) coppers? there")
+	var end := Time.get_ticks_msec() + 240000
+	while float(posmod(p.fine_tick(), 1440)) / 60.0 < 8.05 and Time.get_ticks_msec() < end:
+		await p.frames(30)
+	var c := await _waystone_card()
+	var best := {}
+	for ch: Dictionary in c.get("choices", []):
+		var m := rx.search(String(ch.get("hint", ""))) if String(ch.id).begins_with("trip_") else null
+		if m != null:
+			print("  worth: %s" % m.get_string(0))
+			if best.is_empty() or int(m.get_string(3)) - int(m.get_string(2)) > int(best.there) - int(best.here):
+				best = {"label": m.get_string(1), "here": int(m.get_string(2)), "there": int(m.get_string(3)), "row": String(ch.text)}
+	await p.close_all()
+	if best.is_empty():
+		_gate("L9", false, "WORTH: some town is worth a load from here")
+		return
+	var good := ""
+	for g: StringName in ValleySurfaces.BASE_PRICES:
+		if ValleySurfaces.display_name(g).to_lower() == String(best.label):
+			good = String(g)
+	var town := ""
+	for d: Dictionary in ValleyRoadTravel.find(p.v).destinations(p.v.local_slot):
+		if String(best.row).contains(String(d["name"])):
+			town = String(d["name"])
+	var asked := _sf().buy_price(StringName(good))
+	var had := _sf().goods_of(p.v.local_slot, StringName(good))
+	var cost := 0
+	await _stall_with("buy:" + good)
+	for k in 6:
+		if _sf().buy_price(StringName(good)) >= int(float(best.there) * (1.0 - 0.12 * float(k))):
+			break
+		var p0 := p.purse()
+		if await p.click_choice(["buy:" + good]) == "":
+			break
+		cost += p0 - p.purse()
+	await p.close_all()
+	var carried := _sf().goods_of(p.v.local_slot, StringName(good)) - had
+	await _trip(town)
+	var got := 0
+	var first := 0
+	await _stall_with("sell:" + good)
+	for k in carried:
+		var p1 := p.purse()
+		if await p.click_choice(["sell:" + good]) == "":
+			break
+		first = p.purse() - p1 if k == 0 else first
+		got += p.purse() - p1
+	await p.close_all()
+	_gate("L9", asked == int(best.here) and carried > 0 and got > cost and got - cost <= 2 * HONEST_DAY_CP,
+		"WORTH: what the waystone calls worth carrying costs what it says and pays there, within twice an honest day",
+		"%s to %s: said %d and %d; %d bought for %d, sold for %d, the first at %d" % [good, town, int(best.here), int(best.there), carried, cost, got, first])
 
 
 func _finish() -> void:

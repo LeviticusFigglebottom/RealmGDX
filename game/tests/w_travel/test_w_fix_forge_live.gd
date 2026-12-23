@@ -144,6 +144,9 @@ func _run() -> void:
 	await p.close_all()
 	var kp: Array = p.find(["prop:flagon_kitchen"])
 	var k_min := -1
+	# A ledger that has not heard of the time (it stood at its own first year through every game: QA ROWS_3). The new
+	# journeys open on year 100, the ledger's first year, so the test sets it wrong instead of trusting the two to differ.
+	StationCraft._ledger(p.v.session).current_year = 7
 	var k_line := "not found"
 	if not kp.is_empty():
 		await _open_forge(kp[0])
@@ -157,7 +160,7 @@ func _run() -> void:
 		await p.close_all()
 	var dish: ItemModel = StationCraft._ledger(p.v.session).get_item(p.v.local_slot, int((sc.last_by_slot.get(p.v.local_slot, {}) as Dictionary).get("item_id", 0)))
 	var year := int(p.v.session.chronicle.call(&"get_year"))
-	_gate("F6", dish != null and dish.crafted_year == year and year != 100, "DATED: what he makes carries the year he made it in", "made %s, year %d" % [str(dish.crafted_year) if dish != null else "nothing", year])
+	_gate("F6", dish != null and dish.crafted_year == year and year != 7, "DATED: what he makes carries the year he made it in", "made %s, year %d" % [str(dish.crafted_year) if dish != null else "nothing", year])
 	_gate("F5", k_min >= 55 and k_min <= 75, "KITCHEN: a dish at the Flagon's kitchen takes its hour on the walked clock", "%d min; %s" % [k_min, k_line])
 	_finish()
 

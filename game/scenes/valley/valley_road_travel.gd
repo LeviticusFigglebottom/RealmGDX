@@ -563,6 +563,8 @@ func _give_cargo(slot: int, take: Dictionary) -> String:
 ## (else the good dearest there), what a unit fetches at that town's stalls and here. AUDIT_2 #3 (cloud W): "here" is
 ## the stall's price now (the market the player stands in, with what he sold or bought today), "there" the board of
 ## that town with the glut or dearth he left there (ValleyLand.town_mult_bp). "" when neither board is known.
+## Then what is worth carrying there: the good that fetches most above what it costs at the stalls here, if any does
+## (towns stand at different prices since the Chronicle's no longer all open at their ceiling; NOTE_W_PRICES).
 func price_word(slot: int, sid: int) -> String:
 	var s := _session()
 	if s == null or s.surfaces == null:
@@ -576,19 +578,25 @@ func price_word(slot: int, sid: int) -> String:
 	var best := {}
 	var best_d := -1000000
 	var carried := false
+	var bring := {}
+	var bring_d := 0
 	for r: Dictionary in (there.get("goods", []) as Array):
 		var g := String(r["theme_id"])
 		if not home.has(g):
 			continue
 		var gsn := StringName(g)
 		var has := s.surfaces.goods_of(slot, gsn) > 0
-		if carried and not has:
-			continue
 		var here_cp := s.surfaces.sell_price_for(slot, gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
 		var there_cp := int(r["shop_sell_cp"])
 		if land != null and ValleySurfaces.BASE_PRICES.has(gsn):
 			var bp := land.town_mult_bp(sid, gsn, clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP))
 			there_cp = s.surfaces.sell_price_at(slot, gsn, bp)
+			var cost := s.surfaces.buy_price_for(slot, gsn)
+			if there_cp - cost > bring_d:
+				bring_d = there_cp - cost
+				bring = {"good": String(r["label"]).to_lower(), "there": there_cp, "cost": cost}
+		if carried and not has:
+			continue
 		var d := there_cp - here_cp
 		if (has and not carried) or d > best_d:
 			best_d = d
@@ -596,7 +604,7 @@ func price_word(slot: int, sid: int) -> String:
 			carried = carried or has
 	if best.is_empty():
 		return ""
-	return word("trip_price_word", best)
+	return word("trip_price_word", best) + (word("trip_bring_word", bring) if not bring.is_empty() else "")
 
 
 func _busy(slot: int) -> bool:

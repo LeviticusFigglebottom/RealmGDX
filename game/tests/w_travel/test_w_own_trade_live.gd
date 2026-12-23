@@ -95,6 +95,16 @@ func _morning() -> void:
 	await p.frames(60)
 
 
+## Waits by the hour for the shop to be open: a journey may begin on a day of rest or in a town's trouble, when it is shut.
+func _till_open(shop: Dictionary) -> void:
+	for _i in 24 * 8:
+		if tl.is_open_now(p.v, shop):
+			break
+		ValleyOrientation.pass_minutes(p.v, 60)
+		await p.frames(4)
+	print("  the shop is open: %s, hour %.1f, %s" % [tl.is_open_now(p.v, shop), tl.hour_of(p.v), str(TownModel.hours_of(shop, tl.crises_at(p.v, "valley"), tl.rhythm_at(p.v, "valley")))])
+
+
 func _grain() -> int:
 	return p.v.session.surfaces.goods_of(p.v.local_slot, &"grain")
 
@@ -128,6 +138,7 @@ func _run() -> void:
 	await _morning()
 	var shop := _shop()
 	var bid := String(shop["bid"])
+	await _till_open(shop)
 	print("  the purse on the first morning: %d; the town's troubles: %s" % [p.purse(), str(tl.crises_at(p.v, "valley"))])
 	var opened := await _visit(shop)
 	var stranger := _row("own:lease:" + bid).is_empty()

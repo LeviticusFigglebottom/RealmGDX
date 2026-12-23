@@ -59,14 +59,17 @@ func _shut() -> void:
 	await _frames(3)
 
 
-## The first ware he sells: its good and the sum on its button.
-func _ware() -> Array:
+## The dearest ware he sells: its good and the sum on its button (a tenth off a cheap one rounds away to nothing).
+func _ware(only := "") -> Array:
+	var best: Array = ["", -1, ""]
 	for id: String in _card_ids(v):
-		if id.begins_with("buy:"):
+		if id.begins_with("buy:") and (only == "" or id == only):
 			var b := _card_button(v, id)
 			var rx := RegEx.create_from_string("(\\d+)").search(b.text if b != null else "")
-			return [id.trim_prefix("buy:"), int(rx.get_string(1)) if rx != null else -1, id]
-	return ["", -1, ""]
+			var w: Array = [id.trim_prefix("buy:"), int(rx.get_string(1)) if rx != null else -1, id]
+			if int(w[1]) > int(best[1]):
+				best = w
+	return best
 
 
 func _far() -> void:
@@ -97,7 +100,7 @@ func _far() -> void:
 	if "take" in _card_ids(v):
 		_click(v, "take")
 		await _frames(3)
-	var w1 := _ware()
+	var w1 := _ware(String(w0[2]))
 	var said := _card_text(v)
 	var p0 := s.purse.coin(slot)
 	_click(v, String(w1[2]))

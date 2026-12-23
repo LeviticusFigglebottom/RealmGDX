@@ -470,7 +470,7 @@ func _the_roads() -> void:
 			await _stand(v, ba + Vector3(0.0, 0.0, 1.0), ba)
 			await _press_action(&"interact")
 			var bids := _card_ids(v)
-			_click(v, "duty:ferry")
+			_click(v, "service:ferry")
 			await _frames(3)
 			var offered := _card_text(v)
 			var pb := s.purse.coin(slot)
@@ -479,7 +479,7 @@ func _the_roads() -> void:
 				await _frames(1)
 				if s.active_settlement_id == home_sid and not v.world.is_held(v.player_actor):
 					break
-			_gate("T6", "duty:ferry" in bids and offered.contains(s.settlement_name(home_sid)) and s.active_settlement_id == home_sid and s.purse.coin(slot) < pb,
+			_gate("T6", "service:ferry" in bids and offered.contains(s.settlement_name(home_sid)) and s.active_settlement_id == home_sid and s.purse.coin(slot) < pb,
 				"the boat back is asked for at %s in the far town, and brings him home for the fare" % String(boat["name"]), "%s | purse %d -> %d, now %s" % [str(bids), pb, s.purse.coin(slot), s.settlement_name(s.active_settlement_id)])
 		else:
 			_gate("T6", false, "somebody in the far town knows of the boat back", str(boat))

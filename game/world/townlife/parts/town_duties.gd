@@ -9,7 +9,7 @@ extends RefCounted
 ## station's row on the house's card; `opens`: "ferry" puts the boat's there, at the ferry's far town; `home_prop` names the home valley's grounded prop for a duty without a station.
 ## Nothing is saved here.
 
-const PART := "duty"
+const PART := "service"      # row ids "service:<duty>"; `duty` is the household's day's work (TownDuty)
 const DATA_SUB := "towns/duties.json"
 const _ThemeData := preload("res://themes/theme_data.gd")
 

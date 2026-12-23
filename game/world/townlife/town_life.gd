@@ -17,6 +17,7 @@ const VALLEY_SID := "valley"
 
 var last_card: Dictionary = {}
 var last_outcome: Dictionary = {}
+var name_clashes: PackedStringArray = []      # names two parts asked for (must stay empty: test_w_duties_live TD0)
 var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
 var _towns: Array = []             # [{town, businesses}]
 var _towns_key := ""
@@ -35,6 +36,8 @@ func _init() -> void:
 ## A part's handler (arena, bank, own): an Object with `handle(tl, lv, biz, act, ctx) -> {ok, text, effects}`.
 func add_handler(name: String, h: Object) -> void:
 	if h != null and name != "":
+		if handlers.has(name):      # the later one would silently take the earlier one's rows off every card
+			name_clashes.append(name)
 		handlers[name] = h
 
 

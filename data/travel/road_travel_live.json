@@ -116,6 +116,7 @@
     "trip_arrive": " You would be there about {clock}.",
     "trip_arrive_shut": " You would be there about {clock}, when the stalls are shut.",
     "trip_price_word": " Word from there: {good} fetches {there|money} a unit (here {here|money}).",
+    "trip_bring_word": " Worth carrying there: {good}, {cost|money} at the stalls here and {there|money} there.",
     "trip_cargo_risk": " Your goods for sale ({cargo|money}) draw eyes on the road.",
     "bandits_cargo": " They have seen your packs: a quarter of your goods ({goods}) goes with the toll.",
     "bandits_took_cargo": " They take {goods} from your packs.",

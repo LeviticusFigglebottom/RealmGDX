@@ -47,6 +47,10 @@ func _duties(v: LivingValley) -> void:
 	var s := v.session
 	var slot := v.local_slot
 	var tl := ValleyLife.of(v).provider("townlife") as TownLife
+	var twin := TownLife.new()
+	twin.add_handler("twice", TownDuties.new())
+	twin.add_handler("twice", TownDuties.new())
+	_gate("TD0", tl.name_clashes.is_empty() and twin.name_clashes.size() == 1, "no two parts of town life share a name (planted: two that do are told)", str(tl.name_clashes))
 	var towns := tl.towns(v).filter(func(t: Dictionary) -> bool: return int((t["town"] as Dictionary).get("settlement_id", 0)) != 0)
 	var lack := _lacking(tl, v)
 	for t: Dictionary in towns:
@@ -82,8 +86,8 @@ func _duties(v: LivingValley) -> void:
 	await _stand(v, at + Vector3(0.0, 0.0, 1.0), at)
 	await _press_action(&"interact")
 	var ids := _card_ids(v)
-	_gate("TD2", s.active_settlement_id == sid and "duty:forge" in ids, "in %s, E at %s opens its card with the forge's row" % [s.settlement_name(sid), forge["name"]], str(ids))
-	_click(v, "duty:forge")
+	_gate("TD2", s.active_settlement_id == sid and "service:forge" in ids, "in %s, E at %s opens its card with the forge's row" % [s.settlement_name(sid), forge["name"]], str(ids))
+	_click(v, "service:forge")
 	await _frames(4)
 	var cs := ValleyCraftStations.of(v)
 	ids = _card_ids(v)
