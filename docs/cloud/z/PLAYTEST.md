@@ -15,6 +15,7 @@ Start a New Journey; you arrive in Belorgard at three in the afternoon, with the
   stolen wares, and the watch keeps them when it lets you out.
 - **Crafting** at the forge, the Flagon's yard kitchen and the wise-woman's bench; flooding the market lowers prices.
 - **The land.** Fish the mill race, farm a strip, keep goats, dig at the quarry, hunt; sell at the market cross.
+- **Work in the towns' houses** takes the hours it names; night work is on offer from six in the evening.
 - **Banking.** A counting house in the market: deposits and loans (default means a bounty).
 
 ## Family and home
@@ -26,15 +27,19 @@ Start a New Journey; you arrive in Belorgard at three in the afternoon, with the
 
 ## Law and crime
 - **Factions.** The hall north of the notice board: join, rise, vote on motions that change prices.
-- **Crime.** Caught thieves sit in the lock-up east of town; a hooded fence works behind the Flagon at night;
+- **Crime.** A theft somebody saw brings the watch within the hour. Caught thieves sit in the lock-up east of town; a hooded fence works behind the Flagon at night;
   the wanted can face the assize.
 - **Losing a fight costs you.** You may be robbed, captured, left in debt or wounded.
 
 ## War and the realm
 - **Wages.** Soldiers want daily pay or desert. Hire sellswords at the yard.
-- **Sieges.** Travel to a besieged town for its siege camp and four ways to take part.
+- **Enlist.** A serjeant stands under a banner east of the training yard: hear his terms, serve 7 or 30 days for a wage,
+  answer the drum, rise to serjeant, or run and be wanted for it. Peace-time worlds only garrison; "A Land at War" is at war.
+- **Sieges.** Travel to a besieged town for its siege camp. A ruler gives the day's orders at the lines (storm, engines, terms)
+  or holds his own walls; what you do there moves the real siege. In a besieged town people speak of little else.
 - **A crown's war.** Declare it at the map table: the card says the price. The host marches next morning; you can march
-  with it. A war can be won, bought off or lost, and a realm can fall.
+  with it. A war can be won, bought off or lost, and a realm can fall. A runner brings word of a battle you were not in;
+  a small realm can call a league at the map table; and neighbours may declare war on you.
 - **Ruling.** Decrees show in town (tax notice, levy, walls); rulers hold court and use the stocks.
 - **Plots.** A lord can plot against the ruler from the war-council table. Small realms can rise over time.
 
@@ -60,7 +65,7 @@ Start a New Journey; you arrive in Belorgard at three in the afternoon, with the
 ## Known gaps
 - Many figures are stand-ins and beasts are fought by odds. Nothing has been checked on a real graphics card yet.
 - The drill-master has no body, homes can't be entered, and children aren't shown.
-- A siege's end ignores what you did there; court cases come only from the watch.
+- Court cases come only from the watch. The league's men march in one host without their own colours.
 - In tests no plot ever toppled a ruler. How fast realms rise is the owner's call.
 - Nobody in Belorgard is born or dies.
 - There's no sea to sail. The Prehistoric style still uses fantasy town buildings.

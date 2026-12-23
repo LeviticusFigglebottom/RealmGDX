@@ -778,10 +778,19 @@ $godotSuites = @(
     @{ Name = "test_n_wading_e2e"; Script = "res://scenes/valley/n/tests/test_n_wading_e2e.gd" }
     # lane N: a stranger lives a week by one trade (five journeys): it pays, prints no money, does not dry up; an empty market purse fills again (~8 min).
     @{ Name = "test_n_week_e2e"; Script = "res://scenes/valley/n/tests/test_n_week_e2e.gd" }
+    # lane N: a horse's keep and the seasons of the land's trades (rules; lived through from New Journey, ~3 min).
+    @{ Name = "test_n_horse_unit"; Script = "res://scenes/valley/n/tests/test_n_horse_unit.gd" }
+    @{ Name = "test_n_horse_e2e"; Script = "res://scenes/valley/n/tests/test_n_horse_e2e.gd" }
     # lane N: while a battle is open nobody passes the time and no bed is let (~1 min).
     @{ Name = "test_n_battle_rest_e2e"; Script = "res://scenes/valley/n/tests/test_n_battle_rest_e2e.gd" }
+    # lane N: a fast road takes the hours its signpost names, there and back, over midnight, on sky and Chronicle (~5 min).
+    @{ Name = "test_n_fast_road_e2e"; Script = "res://scenes/valley/n/tests/test_n_fast_road_e2e.gd" }
     # lane N: the outlying markets' purses and shelves come back by the day and are read back from the save (~10 s).
     @{ Name = "test_n_away_markets"; Script = "res://scenes/valley/n/tests/test_n_away_markets.gd" }
+    # lane N: a share in a cart: the rules, the Chronicle's caravan read right, the save, 120 days bounded on three worlds (~1 min).
+    @{ Name = "test_n_share_unit"; Script = "res://scenes/valley/n/tests/test_n_share_unit.gd" }
+    # lane N: a share in a cart lived from New Journey: loaded, walked beside, fought for, saved, sold, told, robbed (~5 min).
+    @{ Name = "test_n_share_e2e"; Script = "res://scenes/valley/n/tests/test_n_share_e2e.gd" }
     # lane N: a week of mixed work, walked by keys: it feeds a man, buys the mare and a wish, prints no money (long).
     @{ Name = "test_n_mixed_week_e2e"; Script = "res://scenes/valley/n/tests/test_n_mixed_week_e2e.gd" }
     # lane N: a neighbour's order at the produce buyer: asked, promised, kept, thanked, broken, turned down (~3 min).
@@ -838,6 +847,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_crisis_matters"; Script = "res://tests/townlife/test_town_crisis_matters.gd" },
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
+        @{ Name = "test_quickload_lets_go"; Script = "res://tests/townlife/test_quickload_lets_go.gd" },
         # Cloud CT join A: Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy + Universities rules as acts at five businesses, by player commands.
         @{ Name = "test_town_joins_a"; Script = "res://tests/townlife/test_town_joins_a.gd" },
         # Cloud CT joins B: the library, theatre, arena, bathhouse and brewery's acts joined from five old sims, from New Journey by player commands.

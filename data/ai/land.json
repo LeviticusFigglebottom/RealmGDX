@@ -17,7 +17,9 @@
     {"id": "hunt", "keeper": {"who": "The warden", "hours": [6, 20], "look": {"role": "hunter", "sex": "f"}, "holds": "spear", "at": [1.0, -0.6]}, "kind": "hunt", "near": "prop:hunters_trailhead", "offset": [2.0, 1.5], "reach_m": 2.6, "label": "The hunting ground", "prompt": {"own": "Hunt the wood", "trade": "Buy a bow from the warden", "shut": "Look over the hunting ground"},
      "props": [["spear", 0.3, 0.0, 0]], "doc": "The edge of the wood the spoor post watches."},
     {"id": "buyer", "keeper": {"who": "The buyer", "hours": [6, 20], "look": {"role": "merchant", "wealth": "wealthy", "sex": "f"}, "holds": "ledger", "at": [0.1, -1.35]}, "kind": "buyer", "near": "market_cross", "offset": [2.5, 2.5], "reach_m": 2.6, "label": "The produce buyer", "prompt": {"trade": "Sell your produce", "shut": "Look over the buyer's empty stand"},
-     "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."}
+     "props": [["crate", 0.0, -0.5, 0], ["basket_goods", 0.6, 0.0, 1]], "doc": "The buyer at the market cross takes what the land gives, at the market's price."},
+    {"id": "carter", "keeper": {"who": "Tessa's loader", "hours": [6, 20], "look": {"role": "commoner", "sex": "m"}, "holds": "ledger", "at": [0.1, -1.35]}, "kind": "share", "near": "village_center", "offset": [35, 6], "reach_m": 2.6, "label": "The loader's stand", "prompt": {"own": "Ask after your load", "trade": "Send goods with the cart", "shut": "Look over the loader's stand"},
+     "props": [["crate", -0.6, 0.0, 0], ["sack", 0.6, 0.3, 1], ["barrel", 0.0, 0.7, 0]], "doc": "Where the carts for the other towns are loaded, by the east highroad (ValleyShare, data/ai/cart_share.json)."}
   ],
   "tools": {
     "doc": "What each work needs, who sells it, and its price. A bought tool is a thing in the pack (ItemLedger item `kit.<thing>`, items.json things): carried, it does the work; sold, lost or left in a chest, it does not.",
@@ -90,6 +92,36 @@
     "doc_day_stock": "Cloud W (QA 2026-12-23, the burnt granary): a stall sells a day_stock good until its dearth is full (grain: 10000 / 500 = 20 measures), then no more that day; half comes back each dawn with the dearth. A town in want (the board's price at short_at_bp of the base or more) pays its price for the first measures only: each one sold there lowers it by short_glut_step_bp, down to short_glut_max_bp under it. Buying grain for a town in want is not limited (the relief of a famine).",
     "doc_dearth": "Cloud W (AUDIT_2 #3, the luxury run): each unit the player buys makes the good dearer at that town's stalls by dearth_step_bp (a negative glut, at most dearth_max_bp above the board's mean); it eases by decay_per_day like a glut. Luxury is a thin market: its steps are larger, so carrying it between towns pays about twice a day's work, not five times.",
     "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). Units sold together each lower the price for the next. Of a glut, glut_keep_per_day is left the next day (it falls by at least glut_ease_min_bp), so the same goods brought day after day pay less and less, down to about half, while another trade's goods still fetch their price; left alone, the price comes back to the board's mean over a week or two (luxury, a trader's thin market, halves each day: glut_keep_per_day_by_good). The market's purse (ValleySurfaces market.merchant_coin, which pays for every sale) comes back too: each day it moves at most purse_step_cp toward purse_mean_cp, so what the town can pay a seller is bounded and never runs dry for good."
+  },
+  "seasons": {
+    "doc": "Lane N (docs/cloud/n/reach/horse_keep.md, the seasons): how fast each place comes back in a season, in basis points of its regen_per_day (over the year each averages 10000), and what the keepers and the buyer say of it. good_from / poor_to: from which share a season counts as a trade's good or poor time. No trade is the best all year: the race in spring, the face in summer, the wood in autumn and winter. The strip has its own seasons (the crops').",
+    "good_from": 11500, "poor_to": 8500,
+    "regen_bp": {
+      "fishing": {"spring": 14000, "summer": 10000, "autumn": 9500, "winter": 6500},
+      "quarry": {"spring": 9500, "summer": 14000, "autumn": 9500, "winter": 7000},
+      "hunt": {"spring": 7000, "summer": 8000, "autumn": 13000, "winter": 12000}
+    },
+    "words": {
+      "good": "{season}, the good time for it",
+      "poor": "{season}, a poor time for it",
+      "now": {
+        "spring": "\"The race is full of fish running up, and the does are left alone with their young. Fish is what I see most of.\"",
+        "summer": "\"Dry weather: they are bringing good stone down from the face. The race is as it is, and the wood keeps to its shade.\"",
+        "autumn": "\"The deer are fat now, and the whole town wants something hanging before the cold.\"",
+        "winter": "\"The race is slow under the cold and the face is frozen hard. Who eats fresh meat now has a bow to thank.\""
+      },
+      "next": {
+        "spring": "\"When summer dries the face, a pick will earn more than a rod.\"",
+        "summer": "\"Come autumn the deer are fat. A bow will be worth having.\"",
+        "autumn": "\"In winter the race and the face give little. Keep the bow, or sow rye while the ground lets you.\"",
+        "winter": "\"Wait for the thaw: in spring the race fills, and a rod is worth more than a bow.\""
+      },
+      "soon": "\"{next} is {days} off.\"",
+      "ask": "Ask what is worth bringing",
+      "ask_hint": "What the stalls want, and what the season is good for",
+      "full": "\"Of {good} I have more than I can sell.\"",
+      "want": "\"Bring me {good}: the stalls are bare of it, and it makes {price}.\""
+    }
   },
   "orders": {
     "first_after_days": 2, "gap_days": 2, "recent": 5, "open_days": 6, "pay_over_bp": 500, "thanks_after_days": 3, "thanks_keep_days": 12, "reach_m": 6.0,

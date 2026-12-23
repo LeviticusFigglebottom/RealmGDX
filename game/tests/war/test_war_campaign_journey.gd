@@ -669,7 +669,19 @@ func _journey_walls() -> void:
 			await _day_and_night()
 			spent += 1
 			await _frames(10)
+			if spent % 20 == 0:             # what a war that will not end stands on
+				var w1: Dictionary = _wc().read_world()
+				for wr: Dictionary in w1.get("wars", []):
+					var sieges: Array[String] = []
+					for t: Dictionary in (w1.setl as Dictionary).values():
+						if int(t.get("besieger", 0)) != 0 and (int(t.owner) == int(w1.realm) or int(t.owner) == int(wr.enemy)):
+							sieges.append("%s %.3f by %d" % [String(t.name), float(t.get("siege_progress", 0.0)), int(t.besieger)])
+					print("  night %d: %s, ours %s, theirs %s, won %d lost %d, sieges %s" % [spent, String(wr.enemy_name), str((w1.armies as Dictionary).get(int(w1.army), {})).left(260),
+						str((w1.armies as Dictionary).get(int(wr.enemy_army), {})).left(260), int(wr.won), int(wr.lost), str(sieges)])
 		print("  war %d: night %d, treasury %d, wars %s, last told %s" % [wars_lost, spent, _treasury(), str(_pol().get("wars", 0)), str(_wc().log_lines.back()).left(260)])
+	if _told("fallen").is_empty():       # a reign that would not end: what the town was told, for whoever looks for the cause
+		for l: Dictionary in _wc().log_lines.slice(-60):
+			print("  told day %d %s: %s" % [int(l.t) / 1440, String(l.kind), String(l.text).left(220)])
 	var me := v.session.directive_desk().person_of(v.local_slot)
 	print("  the one who ruled: %s" % str((v.session.chronicle.call(&"get_notables", 0) as Array).filter(func(n: Dictionary) -> bool: return int(n.id) == me)).left(300))
 	_ok("FALL", "a realm with nothing left falls, and the town hears whose it is now", not _told("fallen").is_empty(), "after %d wars, %d more nights: %s" % [wars_lost, spent, str(_told("fallen"))])

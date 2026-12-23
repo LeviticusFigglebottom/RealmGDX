@@ -574,8 +574,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     case OP_MAKE_PEACE: {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
+        if (!w.directives.empty()) drop_war_directives(w, a, b);   // a decree war ends with its peace (cloud U); while the war still stands
         w.end_war(a, b);
-        if (!w.directives.empty()) drop_war_directives(w, a, b);   // a decree war ends with its peace (cloud U)
         if (w.P.politics_living) {
             // Roads up 4 and 6 (sys_politics.cpp), the loop back: a claim is pressed by one war. At the peace each
             // side gives up its claim on the other, so a claim drives a war, not a feud without end.
