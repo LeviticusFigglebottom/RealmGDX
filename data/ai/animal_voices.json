@@ -11,6 +11,13 @@
     "caption_again_s": 180,
     "young_pitch": 1.45
   },
+  "fall_doc": "A body that comes down (CreatureVoices), by its height (MonsterPresence.HEAVY_M on: great) or its bulk (radius squared times its longer side, cubic metres): [cue, how many takes]. A man is 0.08, a boar 0.18, a troll 0.3, a basilisk of a hall 21.",
+  "fall": {"great": ["beast_falls", 2], "heavy": ["beast_drops", 2], "man": ["thud_cloth", 0], "great_bulk": 2.5, "heavy_bulk": 0.15},
+  "lords_doc": "What a lord's body is heard to do (LordVoices, by figure): what -> a row of data/audio/deeds.json. breaks_s: so long before his false stroke lands the crack begins (the sound's own report comes then).",
+  "lords": {
+    "boss_rime_wight": {"high_m": 2.0, "breaks": "lord.arm_breaks", "breaks_s": 0.66, "open": "lord.open", "mends": "lord.mends", "goes": "lord.creak", "goes_every_s": [3.5, 9.0]},
+    "boss_hive_queen": {"high_m": 1.6, "hum": "lord.hum", "last": "lord.wings_last"}
+  },
   "kin_doc": "The voices of monsters, by kind: data/creatures/<id>.json `voice` names one and says how deep. `n` 0: the cue is one take, named as it stands. notice: it has seen him; windup, hurt, kill as in a fight.",
   "kin": {
     "goblin": {
