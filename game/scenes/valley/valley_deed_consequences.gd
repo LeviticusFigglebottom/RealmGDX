@@ -17,6 +17,7 @@ extends RefCounted
 ## is `ValleyDeeds.UNITS_PER_MEASURE` units (valley_deeds.gd deliver_grain). A shortage lifts when the stock reaches
 ## `LIFT_DAYS` days of the town's demand (chronicle/src/players.cpp DEED_DELIVER_GOODS: stock * 30 >= demand * 8).
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const UNITS_PER_MEASURE := 400
 const LIFT_DAYS := 8
 const DAYS_PER_MONTH := 30
@@ -241,6 +242,8 @@ static func talk_line(session: Object, slot: int, knows: bool) -> String:
 		return ""
 	var c: Dictionary = d.consequences
 	var b: Dictionary = c.get("before", {})
+	if int(session.chronicle.call(&"get_tick")) - int(b.get("tick", 0)) >= OldDeeds.OLD_TICKS:
+		return ""          # cloud PR: after a year it is no news; OldDeeds.tale tells it
 	var a: Dictionary = c.get("after", {})
 	var sid := int(d.get("settlement_id", 0))
 	var now := snapshot(session, sid)
