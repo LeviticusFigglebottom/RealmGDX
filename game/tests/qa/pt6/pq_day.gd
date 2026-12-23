@@ -293,24 +293,27 @@ func lesson() -> void:
 		return
 	var far := c.containsn("bow") or c.containsn("staff")
 	if far:
-		var here := p.v.player_actor.global_position
-		var back := (here - d)
-		back.y = 0
-		await p.go(d + back.normalized() * 6.0, 0.6, false)
+		await p.go(d + Vector3(0.3, 0, 5.0), 0.6, false)       # the yard's open side: Ser Aldric stands in the line from elsewhere
 	else:
 		await p.go(d, 1.3, false)
 	p.look_at(d)
-	for k in 5:
-		if far:
+	if far:
+		for _q in 5:                                # Q until it is in his hand
+			var arch := String(p.v.player_actor.weapon.get_meta(&"archetype", "?")) if p.v.player_actor.weapon != null else "nothing"
+			if arch.contains("bow" if c.containsn("bow") else "staff"):
+				break
 			await p.key("Q")
-			await p.idle(1.2)
-			say("Q: in hand %s" % (String(p.v.player_actor.weapon.get_meta(&"archetype", "?")) if p.v.player_actor.weapon != null else "nothing"))
-			p.look_at(d)
+			await p.idle(1.4)
+		say("in hand: %s; the straw man at %.1f m" % [String(p.v.player_actor.weapon.get_meta(&"archetype", "?")) if p.v.player_actor.weapon != null else "nothing", p.v.player_actor.global_position.distance_to(d)])
+	for k in 8:
+		if far:
+			await aim(d + Vector3(0, 1.1, 0))
 			if c.containsn("staff"):
 				await p.key("G")
 			else:
 				p.mouse(MOUSE_BUTTON_LEFT, true)
-				await p.idle(1.2)
+				await p.idle(1.3)
+				await aim(d + Vector3(0, 1.1, 0))
 				p.mouse(MOUSE_BUTTON_LEFT, false)
 		else:
 			p.mouse(MOUSE_BUTTON_LEFT, true)
@@ -321,3 +324,15 @@ func lesson() -> void:
 			say("done, after %d" % (k + 1))
 			return
 	say("five tries and the card has not moved")
+
+
+## The mouse's work: the camera turned until the crosshair rests on `at` (pt_ranged.gd).
+func aim(at: Vector3) -> void:
+	var pc := p.v.player_ctrl
+	for _i in 6:
+		var ray: Dictionary = p.v._player_aim_ray()
+		var f: Vector3 = ray.get("dir", ray.get("forward", Vector3.FORWARD))
+		var to: Vector3 = at - (ray.get("from", ray.get("origin", pc.cam.global_position)) as Vector3)
+		pc.cam_yaw += wrapf(atan2(-to.x, -to.z) - atan2(-f.x, -f.z), -PI, PI)
+		pc.cam_pitch += atan2(to.y, Vector2(to.x, to.z).length()) - asin(clampf(f.normalized().y, -1.0, 1.0))
+		await p.frames(3)

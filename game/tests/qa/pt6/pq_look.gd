@@ -131,6 +131,7 @@ func _run() -> void:
 		"a": await part_a()
 		"b": await part_b()
 		"c": await part_c()
+		"b2": await part_b2()
 	print("[look] errors %d %s" % [p.trap.count, str(p.trap.lines).left(900)])
 	quit(0)
 
@@ -166,6 +167,8 @@ func part_a() -> void:
 ## The arrival's question comes some seconds after the curtain and stays until it is answered.
 func answer() -> void:
 	var t := Time.get_ticks_msec()
+	if part != "a":
+		ValleyOrientation.of(p.v).ask_road_choice()       # HARNESS: at one frame a second the arrival's camera takes ten minutes
 	while not ValleyOrientation.is_asking(p.v) and Time.get_ticks_msec() - t < 600000:
 		Input.action_press(&"move_forward")          # somebody who walks on hurries the arrival's camera
 		await p.idle(0.3)
@@ -195,6 +198,22 @@ func part_b() -> void:
 	await p.click_left()
 	await p.idle(0.8)
 	await moving("run_drawn", true)
+	await drawn_rest()
+
+
+func part_b2() -> void:
+	await answer()
+	await p.close_all()
+	await p.click_left()
+	await p.idle(1.0)
+	await moving("run_drawn", true)
+	await drawn_rest()
+
+
+func drawn_rest() -> void:
+	var pc := p.v.player_ctrl
+	await p.idle(8.0)
+	await turn("drawn_waiting_front", PI)
 	p.mouse(MOUSE_BUTTON_RIGHT, true)
 	await p.idle(0.8)
 	await turn("guard_front", PI)
