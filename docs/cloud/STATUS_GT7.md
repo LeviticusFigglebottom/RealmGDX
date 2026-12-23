@@ -41,3 +41,5 @@
 - heartbeat 2026-12-23 14:42 UTC. z-next4_core: 146 green, 5 red, 278 to go
 - 2026-12-23 14:42 UTC: **test_valley_mounts alone, six in turn, all green: ridden tick next4 86.8, 94.8, 93.7 us; old trunk 93.2, 94.6, 88.9 (100 allowed): level.** test_esc_takes_the_top ET5: red 2 of 2 on 818bd4e47, green on 022f03905, so new; its cause is looked for now.
 - 2026-12-23 14:43 UTC: **test_esc_takes_the_top ET5 explained: Y's new guard in the pause menu (is_dialogue_open) stands before the one the planted menu is deaf to, so the plant no longer bites. The game is right; two ways to mend the test in RES_z-next4_core.md.**
+- 2026-12-23 14:56 UTC: GT7 takes 1223_145409_weapons-slopesMA and 145422_weapons-slopesMB (prod-slopes-keep e8a77e759), ahead of the core. next4/trunk core: 153 green, 5 red.
+- heartbeat 2026-12-23 14:58 UTC. 1223_145422_weapons-slopesMB: 0 green, 0 red, 8 to go; 1223_145409_weapons-slopesMA: 0 green, 0 red, 6 to go; z-next4_core: 155 green, 6 red, 266 to go
