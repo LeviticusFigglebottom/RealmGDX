@@ -335,7 +335,7 @@ func _sync_candidates(lv: Node, cp: CompanionParty, slot: int) -> void:
 		if _cand.has(cid) or not at.is_finite():
 			if _cand.has(cid) and at.is_finite():
 				var a := _cand[cid] as EncounterActor
-				if Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() > 0.5:
+				if Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() > 0.5 or absf(a.global_position.y - at.y) > 0.02:
 					a.place(at, a.rotation.y)            # a load or travel rebuilt the ground under them
 			continue
 		var a := _make_body(root, cp, slot, cid, at)

@@ -981,6 +981,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"radius": float(rec.radius),
 			"yaw": float(rec.yaw),
 			"target_slot": ai.target_slot,
+			"boss": rec.has("db_boss"),
 		})
 	return out
 

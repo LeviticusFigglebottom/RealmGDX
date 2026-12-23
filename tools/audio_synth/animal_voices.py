@@ -431,6 +431,27 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
         g.scatter_grains(buf, 0.02, 0.4, 16, 2600.0, 8200.0, 0.008, 0.5, rng, sharpness=2.6, spread=0.3)
         return -1.8, 0.35, 0.14
 
+    if base == "stone_grate":                        # a slab, or one who sleeps like a slab, moves: the weight, and over it a dry scrape
+        n = int(1.2 * SR)
+        u = np.arange(n) / n
+        slow = g.sos_filter(rng.standard_normal(n), None, 9.0, order=2)
+        slow = np.clip(0.62 + 0.55 * slow / max(1e-9, float(np.max(np.abs(slow)))), 0.0, None)     # it goes by jerks
+        loud = _line([(0, 0), (0.12, 1.0), (0.55, 0.75), (0.8, 0.9), (1, 0)], u)
+        low = g.sos_filter(g.colored_noise(n, "brown", rng), 30.0, 210.0, order=3)
+        add(low / max(1e-9, float(np.max(np.abs(low)))) * loud, 0.01, 0.95)
+        add(g.impact_thud(0.42, 66.0, 28.0, drive=1.5, noise_mix=0.12, rng=rng), 0.07, 0.6)
+        teeth = np.zeros(n)                          # grain against grain: the edge catches and lets go, 70 to 130 times a second
+        t0 = 0.0
+        while t0 < 1.19:
+            i = int(t0 * SR)
+            m = min(n - i, int(0.012 * SR))
+            teeth[i:i + m] += np.exp(-np.arange(m) / (0.0028 * SR)) * rng.uniform(0.45, 1.0)
+            t0 += rng.uniform(1.0 / 130.0, 1.0 / 70.0)
+        dry = g.sos_filter(rng.standard_normal(n) * (0.18 + teeth), 420.0, 1900.0, order=3)
+        dry = dry / max(1e-9, float(np.max(np.abs(dry)))) * loud * slow
+        add(dry, 0.02, 1.6)
+        return -2.0, 0.42, 0.14
+
     # ---------------------------------------------------------------- feet
     if base == "step_cloven":                        # one small split hoof on turf: sheep, goats, pigs, deer
         add(g.impact_thud(0.08, 190.0 * k, 88.0 * k, drive=1.2, noise_mix=0.35, rng=rng), 0.003, 0.9)

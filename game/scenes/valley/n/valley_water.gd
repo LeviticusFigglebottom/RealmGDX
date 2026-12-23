@@ -132,6 +132,14 @@ func rowboats() -> RowboatSim:
 
 # ------------------------------------------------------------------ building
 
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the post and the boats' carriers on `p_world` (idempotent per world), wires the save capture and puts back
 ## what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -142,8 +150,11 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	if ad != null:
 		ad.capture_boats = Callable(self, &"capture_slot")
 		ad.capture_body = Callable(self, &"capture_body")
-	if p_world != world:
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or _stale:
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		post_pos = _find_post()

@@ -488,6 +488,23 @@ poses = {
 &"upper_leg_l": Vector3(-74, 0, 12),
 &"upper_leg_r": Vector3(-82, 0, -10)
 },
+&"kd_flat": {
+&"foot_l": Vector3(-26, 0, 0),
+&"foot_r": Vector3(12, 0, 0),
+&"hand_r": Vector3(86, 0, 0),
+&"head": Vector3(4, 24, 0),
+&"hips": Vector3(-84, 0, 0),
+&"hips_offset": Vector3(0, -9, -4),
+&"lower_arm_l": Vector3(-22, 0, 0),
+&"lower_arm_r": Vector3(-4, 0, 0),
+&"lower_leg_l": Vector3(62, 0, 0),
+&"lower_leg_r": Vector3(7, 0, 0),
+&"torso": Vector3(-2, 0, 4),
+&"upper_arm_l": Vector3(-8, 0, 52),
+&"upper_arm_r": Vector3(4, 0, -64),
+&"upper_leg_l": Vector3(-34, 0, 8),
+&"upper_leg_r": Vector3(-3, 0, -10)
+},
 &"kd_kneel": {
 &"foot_l": Vector3(-30, 0, 0),
 &"foot_r": Vector3(0, 0, 0),
@@ -811,6 +828,14 @@ clips = {
 &"fade": 0.12,
 &"keys": [[0.0, &"stagger_a"], [0.13440000000000002, &"stagger_a"], [0.47040000000000004, &"kd_fall"], [0.8736000000000002, &"kd_down"], [1.2544000000000002, &"kd_kneel"], [1.568, &"stagger_c"]],
 &"length": 1.568,
+&"loop": false,
+&"mask": &"full"
+},
+&"laid_out": {
+&"fade": 0.12,
+&"keys": [[0.0, &"stagger_a"], [0.08960000000000001, &"stagger_a"], [0.3808000000000001, &"kd_fall"], [0.6496000000000001, &"kd_flat"], [1.064, &"kd_flat"], [1.5456, &"kd_down"], [2.0160000000000005, &"kd_kneel"], [2.3520000000000003, &"stagger_c"]],
+&"length": 2.3520000000000003,
+&"lie": 0.8,
 &"loop": false,
 &"mask": &"full"
 },

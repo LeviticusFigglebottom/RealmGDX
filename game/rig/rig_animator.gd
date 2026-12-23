@@ -193,7 +193,7 @@ var _bow_beats := 0           # bit 1 nock sent, bit 2 full draw sent (this wind
 var _charge_beat := false
 var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
 var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
-var _mclip := &""             # &"mount" | &"dismount" | &"": the clip getting on or off
+var _mclip := &""             # &"mount" | &"dismount" | &"thrown" | &"": getting on or off, or struck out of the saddle
 var _mclip_t := 0.0
 var _mclip_turn := 0.0            # ... and how far round he was from the way he faces now (radians)
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
@@ -505,6 +505,8 @@ func evaluate(dt: float) -> Dictionary:
 	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
 	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
 	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
+	if fsm != null and fsm.state == ActionFSM.State.STAGGER and fsm.clip == &"laid_out":
+		standing = 0.0                     # flat on his back
 	_step_legs(p, dead)
 	if fsm != null and fsm.state == ActionFSM.State.DODGE and dodge_steps and not dead:
 		_dodge_legs(p)
@@ -2146,7 +2148,32 @@ func _sole(u: float, a: float, b: float, hang: Vector2) -> Vector3:
 	return Vector3(lerpf(lerpf(hang.x, minf(hang.x, -0.34), up), climb_to.x, on), lerpf(hang.y, climb_to.y, up) + over, lerpf(48.0, 0.0, smoothstep(0.35, 1.0, f)))
 
 
+## Struck out of the saddle: the limbs are the knockdown's (ActionFSM.stagger), only the hips come from up there: across
+## at an even pace and down as anything falls.
+const THROWN_LIFT_M := 0.12
+const THROWN_G := 9.8
+
+
+func _thrown_layer(p: Dictionary, dt: float) -> void:
+	_mclip_t += dt
+	var end := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
+	var up := maxf(_mclip_from.y - end.y, 0.05)
+	var v0 := sqrt(2.0 * THROWN_G * THROWN_LIFT_M)
+	var land := (v0 + sqrt(v0 * v0 + 2.0 * THROWN_G * up)) / THROWN_G
+	if _mclip_t >= land:
+		_mclip = &""
+		event.emit(&"body_fall", {weight = 1.0})
+		return
+	var u := _mclip_t / land
+	var y := _mclip_from.y + v0 * _mclip_t - 0.5 * THROWN_G * _mclip_t * _mclip_t
+	p[&"hips_offset"] = Vector3(lerpf(_mclip_from.x, end.x, u), y, lerpf(_mclip_from.z, end.z, u))
+	p[&"hips_abs"] = Vector3.ONE
+
+
 func _mount_layer(p: Dictionary, dt: float) -> void:
+	if _mclip == &"thrown":
+		_thrown_layer(p, dt)
+		return
 	var c := style.clip(_mclip)
 	if c.is_empty():
 		_mclip = &""

@@ -403,9 +403,7 @@ func to_dict(include_checksum := true) -> Dictionary:
 		"combat": combat.to_dict(),
 		"alchemy_forge": alchemy_forge.to_dict(),
 	}
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256") if include_checksum else body
 
 
 func save_json() -> String:

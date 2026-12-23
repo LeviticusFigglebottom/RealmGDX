@@ -727,6 +727,9 @@ Section 20's street layer (`SettlementTown.network`), its quarter-turn wall ring
    (`part.dir`, stretched by `part.sx` to meet; `RegionSites.part_xf`). A share of the homes (`suburb`) stands outside, on the roads.
 7. **History.** The oldest looks at the heart, the newest at the rim; the sacked quarter in the rebuilt look, some of its houses
    still black shells (`style.state` "burnt") for about 25 years.
+   What befalls a house later (burnt, scorched, under scaffold) is kept by TownMarks for every town and read when the country is laid.
+   **Known gap:** a house out in the country that already stands is not drawn anew at once, only at the next visit to the game, and
+   only Belorgard's houses can catch fire in play. A marked house is a kind of its own, on disk too, so it comes back as marked.
 8. **Peoples** (`town_cultures`). Each culture's homes by wealth and district, `swap` (the form it gives a civic type), looks,
    paving, square, lamp and wall. The forms are `CultureForms` (26 buildings: yurts and wagon tents, bowed longhouses and a stave
    hall, court, dome and wind houses, stilt houses, tree houses and saddle roofs, holds cut in rock, villas and insulae,
@@ -747,3 +750,26 @@ Tools: `tools/town_lab.gd` (plans of real Chronicle places, `tests/site_plans.js
 cache) with `tools/worldgen/town_plan_draw.py`; `tools/tier_frames.gd` (GPU frames in the game); `tools/culture_kit.gd` (a row of
 buildings a culture, in colour and as a black silhouette: the cultures must be told apart by the silhouette alone).
 Gates: `test_settlement_placement`, `test_settlement_tiers`, `structures/tests/test_culture_forms`.
+
+## 22. The ways a rider takes (the lead's rule of 2026-12-22)
+
+Along every road, through every gate and over every bridge: no lip above 0.10 m, no slope a cart cannot climb, nothing in a horse's way,
+**on the collision, not on the plan**.
+
+1. **The floor is the picture.** The mesher draws a road as a slope (`_road_grade`, 3 m); the collision used to keep the quarter-metre
+   steps of the cells. `RegionPager._grade_ways` gives a way's nodes the same mean.
+2. **A street is a way.** A street's pad carries its material number and a half (`RegionPageField.WAY`); its cells get the road flag.
+   Every road of the region that comes onto a town's ground has a street, for `give_ground` takes the road's bed away there.
+3. **A gate has one height**, its road's (`RegionDesign.graded_bed`), in quarter metres. The way through it is laid last of all
+   (`RegionSites._gate_ways`): level for 2.5 m to either side, then one even slope to the street and the road by 12 m. No gate has a sill or boards of its own.
+4. **The wall comes down to its gates**: `WALL_STEP` from piece to piece, up and down. Two gates too near for their difference in
+   height each give half way. (Before, gates were lifted with the wall, up to seven metres above their road.)
+5. **Where roads meet at the wall** the gate stands clear of the junction, on the one road that leads out (`SettlementCity.meeting`).
+6. **A way stands at the weighted mean of its pads** (`RegionPageField._ways`, `RegionDesign.pads_height`), not at the last one laid.
+7. **No street steeper than one in five** (`RegionSites._ease_ways`): all way pads as one net, gates pinned; streets whose surfaces
+   touch are held to each other as well.
+8. **Nothing in the way**: a square's furniture leaves its ways open (`_square`); low boughs, fallen trunks and thorns keep off the
+   country's roads (`RegionPager._off_the_way`).
+
+Gates: `region/tests/test_ways_ridden` (rays on three tracks every 10 cm and a box of a horse's bulk; args `set=0..4`, `only=gates`),
+`region/tests/test_hub_bridge_ridden` (Belorgard's own bridge, in CI), `SettlementAudit.gate_ways` on the plan. Each has planted faults.
