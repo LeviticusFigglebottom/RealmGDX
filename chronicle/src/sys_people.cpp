@@ -661,8 +661,18 @@ void intent_demography(Ctx& c) {
     }
     // A famine is a want of hands in the fields as often as a want of rain: towns starved for up to 149 years beside
     // empty fields (392 plots, 11 farmers), because a trade is given up only when its own price sinks. In a famine the
-    // hands go to whichever of the land's own trades has room and bears best; about half the craft households a year.
+    // hands go to whichever of the land's own trades has room and bears best; half the craft households a year.
+    // Only where hands are what is wanting: where those in the fields and with the flocks would grow less than two thirds
+    // of what the town eats even in an ordinary year with worn tools (x 1.5), or where the famine has seen two turns of the
+    // year. Else it is a bad season and the crafts are kept: a drought of three months sent half the woodcutters, masons and smiths to the plough for good, and their goods
+    // stood at the ceiling (WORLD_VITALITY.md, run AB).
+    bool short_hands = false;
     if (starving) {
+        const fxl grown = (fxl)std::min(s.workers[GOOD_STAPLE], s.land[GOOD_STAPLE]) * 46 * s.yield[GOOD_STAPLE]
+                        + (fxl)std::min(s.workers[GOOD_FARE], s.land[GOOD_FARE]) * 32 * s.yield[GOOD_FARE];
+        short_hands = (s.flags & SF_FAMINE_LONG) || grown * 3 / 2 < fxl_from_int(s.population) * 10;
+    }
+    if (short_hands) {
         const bool field = s.workers[GOOD_STAPLE] < s.land[GOOD_STAPLE], flock = s.workers[GOOD_FARE] < s.land[GOOD_FARE];
         const fxl by_field = (fxl)46 * s.yield[GOOD_STAPLE], by_flock = (fxl)32 * s.yield[GOOD_FARE];   // a day's work: kRate (sys_economy.cpp) 4.6 and 3.2
         need_good = flock && (!field || by_flock > by_field) ? GOOD_FARE : GOOD_STAPLE;
@@ -671,7 +681,7 @@ void intent_demography(Ctx& c) {
     // times as much here, takes that trade up; about one in five such households a year (a fixed slice of the
     // household's own hash, so no extra draw), never the land's own (STAPLE, FARE) and never a notable's household.
     fx trade_v[NUM_GOODS] = {};
-    const bool trades_move = w.P.economy_living && (need_good != GOOD_STAPLE || w.P.gen_v2 || starving);   // v2: a sunk trade may take to the fields
+    const bool trades_move = w.P.economy_living && (need_good != GOOD_STAPLE || w.P.gen_v2 || short_hands);   // v2: a sunk trade may take to the fields
     if (trades_move) {
         for (u8 g = 0; g < NUM_GOODS; ++g) {
             fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), w.P.economy_living ? fx_div(s.yield[g], kOrdinaryYield[g]) : s.yield[g]);
@@ -764,7 +774,7 @@ void intent_demography(Ctx& c) {
         }
         i64 trade_arg = need_good;
         if (trades_move && !promoted && survivors > 0 && h.good < NUM_GOODS && h.good != need_good
-                && h.good != GOOD_STAPLE && h.good != GOOD_FARE && (starving ? (u32)((heh >> 40) % 2) == trade_slice % 2
+                && h.good != GOOD_STAPLE && h.good != GOOD_FARE && (short_hands ? (u32)((heh >> 40) % 2) == trade_slice % 2
                     : (u32)((heh >> 40) % 5) == trade_slice
                       && s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
                       && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv))

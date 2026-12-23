@@ -441,4 +441,39 @@ bool schedule_of(const World& w, EntityId person_id, Tick t, ScheduleAnchor& out
     return true;
 }
 
+std::vector<FateRow> fates_remembered(const World& w, EntityId settlement, Tick max_age) {
+    std::vector<FateRow> out;
+    if (!settlement || id_type(settlement) != T_SETTLEMENT || id_index(settlement) >= w.settlements.size()) return out;
+    auto hear = [&](const Person& p) {
+        if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.role == ROLE_CHILD) return;
+        for (const Fact& f : p.facts) {
+            const Event& e = w.event(f.event);
+            if ((e.kind != EK_SUCCESSION && e.kind != EK_REALM_FELL && e.kind != EK_PLAGUE) || w.tick - e.tick > max_age) continue;
+            auto it = std::find_if(out.begin(), out.end(), [&](const FateRow& r) { return r.event == e.id; });
+            if (it == out.end()) {
+                FateRow r; r.event = e.id; r.tick = e.tick; r.place = e.place;
+                if (e.kind == EK_SUCCESSION) {
+                    r.what = e.subkind == SH_COUP ? "coup" : e.subkind == SH_CLAIM ? "claim" : "heir";
+                    r.realm = e.actors[0].id; r.ruler = e.actors[1].id; r.old_ruler = e.actors[2].id;
+                    const u16 by = e.causes[0] ? w.event(e.causes[0]).kind : (u16)EK_NONE;
+                    const bool lives = r.old_ruler && w.person_exists(r.old_ruler) && (w.person(r.old_ruler).flags & PF_ALIVE);
+                    r.how = lives ? "driven_out" : by == EK_FELL_IN_BATTLE ? "battle" : by == EK_EXECUTION ? "gallows" : "died";
+                } else if (e.kind == EK_REALM_FELL) {
+                    r.what = "fallen"; r.realm = e.actors[0].id; r.conqueror = e.actors[1].id; r.old_ruler = e.actors[2].id;
+                } else {
+                    r.what = "plague";
+                }
+                it = out.insert(out.end(), r);
+            }
+            ++it->holders;
+            if (p.residence == settlement) ++it->holders_here;
+        }
+    };
+    const EntityId owner = w.settlement(settlement).owner;
+    w.each_settlement_living(settlement, hear);
+    if (owner) w.each_faction_living(owner, [&](const Person& p) { if (p.residence != settlement) hear(p); });
+    std::sort(out.begin(), out.end(), [](const FateRow& a, const FateRow& b) { return a.event > b.event; });
+    return out;
+}
+
 } // namespace chr

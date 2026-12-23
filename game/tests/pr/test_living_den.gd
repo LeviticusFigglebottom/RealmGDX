@@ -57,31 +57,37 @@ func _go() -> void:
 		return
 	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
 	pl.ensure_plan(v)
-	pl.live_to_today(v)
 	var ch: Object = v.session.chronicle
 	var sid := int(v.session.active_settlement_id)
+	# Dens come and go in the history: the years run (sixty at most) until a strong one hunts round this town.
+	for _m in 720:
+		if int(pl.history_den(v).get("beasts", 0)) >= 14:
+			break
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 30 * 1440)
+	v.session.sync_all()
+	pl.live_to_today(v)
 	var ns := pl.nest_state(v, DEN)
 	var den := pl.history_den(v)
 	u.check(int(den.get("beasts", 0)) > 0 and String(ns.get("history_den", "")) == str(den["id"]), "LD01 the den in the wood is the history's den", [den, ns])
 	print("den %s" % str(den))
 	await _prowl(u, v, pl)
-	# LD02: the days go by and nobody goes there.
+	# LD02: the days go by, one by one as he lives them, and nobody goes there. A strong den raids about once a year.
 	var ev0 := int(ch.call(&"event_count"))
 	var raid := {}
-	for _i in 60:
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 10 * 1440)
+	for _d in 7200:
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
 		for e: Dictionary in ch.call(&"events_since", ev0, 0.0, false):
-			if String(e.get("kind_token", "")) == "monster_raid" and int(e.get("place", 0)) == sid:
+			if String(e.get("text", "")).contains("beasts out of the wild fall on") and int(e.get("place", 0)) == sid:
 				raid = e
-		if not raid.is_empty():
+		ev0 = int(ch.call(&"event_count"))
+		v.session.deeds.sync()                             # the town hears its news day by day
+		if not raid.is_empty() and int(_threat(ch, sid).get("subkind", 0)) == 1:
 			break
 	v.session.sync_all()
-	v.session.deeds.sync()
-	v.session.deeds.take_town_news(int(raid.get("tick", 0)) - 1, int(raid.get("tick", 0)))
 	var heard := 0
 	var st: Object = v.session.deeds.store
 	for e_v: Variant in st.events.values():
-		heard += 1 if int(e_v.get("kind", 0)) == int(raid.get("kind", -1)) else 0
+		heard += 1 if int((e_v.get("payload", [0]) as Array)[0]) == int(raid.get("id", -1)) else 0
 	var th := _threat(ch, sid)
 	var asked := _asked(v)
 	u.check(not raid.is_empty() and heard > 0 and int(th.get("subkind", 0)) == 1 and not asked.is_empty(), "LD02 left alone it raids, people hear, the board asks", [raid.get("text", ""), raid.get("date", ""), heard, th.get("subjects", []), asked])
@@ -215,6 +221,8 @@ func _shocks(u: Object, v: LivingValley) -> void:
 		c.fact = Ctx.fact(st, who, row, 0, gr)
 		said[kind] = gr.realise("rumour.body", c, 7, {"transforms": false})
 	print("told: %s" % str(said))
+	for kind: StringName in said.keys():                       # a word may stand at the head of its sentence
+		said[kind] = String(said[kind]).to_lower()
 	# The Chronicle's own: years go by until both have happened somewhere.
 	var ch: Object = v.session.chronicle
 	var n0 := int(ch.call(&"event_count"))

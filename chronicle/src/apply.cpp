@@ -702,6 +702,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_SUCCESSION, f.capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}}, c.cause, 0,
                             FX_ONE, F(6, 10), by_heir ? 0 : 1);
         w.faction(fid).last_succession = ev;
+        if (w.P.politics_living) w.witness(ev);                   // the realm's notables remember it (§20.15)
         if (kin_realm && faction_alive(w, kin_realm)) {
             auto& cl = w.faction(kin_realm).claims;
             if (!std::binary_search(cl.begin(), cl.end(), fid)) {
@@ -792,6 +793,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (c.a[0] == 0) {
             EventId ev = w.emit(EK_PLAGUE, pv.capital, {{pv.id, AR_VICTIM}}, 0, 0, FX_ONE, F(6, 10), 0, 0, EF_GORE, EO_INJECTOR);
             w.province(c.target).plague_until = w.tick + c.a[1]; w.province(c.target).plague_event = ev;
+            if (w.P.politics_living) w.witness(ev);               // §20.15
         } else if (c.a[0] == 1) {
             EventId ev = w.emit(EK_DROUGHT, pv.capital, {{pv.id, AR_VICTIM}}, 0, 0, FX_ONE, F(4, 10), 0, 0, 0, EO_INJECTOR);
             w.province(c.target).drought_until = w.tick + c.a[1]; w.province(c.target).drought_event = ev;

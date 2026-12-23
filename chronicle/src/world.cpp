@@ -908,7 +908,14 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     }
 }
 
-i8 fact_valence(const World&, const Person& p, const Event& e) {
+// The fates of realms and lands a notable keeps in mind (living politics, SIM_CONTRACT §20.15): who took a throne,
+// which realm is no more, the plague. They weigh on no opinion (fact_subject is 0) and at most kFateFacts of a
+// person's FACT_CAP rows are of them, so the wars and what a person lived through keep their place.
+constexpr size_t kFateFacts = 2;
+constexpr u8 kFateSalience = 230;     // who sees one happen holds it as he holds a war declared (0.9)
+static bool is_fate(u16 kind) { return kind == EK_SUCCESSION || kind == EK_REALM_FELL || kind == EK_PLAGUE; }
+
+i8 fact_valence(const World& w, const Person& p, const Event& e) {
     const i8* t = p.traits;
     const bool home = e.place && e.place == p.residence;
     switch (e.kind) {
@@ -965,6 +972,13 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
         return home ? (i8)-25 : 0;
     case EK_DEBT_COLLECTED:
         return home ? (i8)(t[T_KIND] > 0 ? -10 : 10) : 0;
+    case EK_SUCCESSION:                          // the realm's own people; the loyal grieve, the rest look forward
+        if (!w.P.politics_living || !(home || p.liege == e.actors[0].id)) return 0;
+        return t[T_LOYAL] >= 0 ? (i8)-10 : (i8)10;
+    case EK_REALM_FELL:                          // its people are sworn to the conqueror by now (fold_faction)
+        if (!w.P.politics_living || !(home || (p.liege && p.liege == e.actors[1].id))) return 0;
+        return home ? (i8)-50 : (i8)15;
+    case EK_PLAGUE: return w.P.politics_living && home ? (i8)-40 : 0;
     default: return 0;
     }
 }
@@ -979,6 +993,16 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
     i8 v = fact_valence(*this, p, e);
     if (v == 0) return false;
     Fact f{e.id, fact_subject(*this, p, e), v, salience, hops, tick};
+    size_t drop = p.facts.size(), fates = 0;       // drop: the row to let go (none yet)
+    if (is_fate(e.kind)) {                         // an old fate makes way for a new one before anything else does
+        size_t oldest = drop;
+        for (size_t i = 0; i < p.facts.size(); ++i) {
+            if (!is_fate(event(p.facts[i].event).kind)) continue;
+            ++fates;
+            if (oldest == p.facts.size() || p.facts[i].learned < p.facts[oldest].learned) oldest = i;
+        }
+        if (fates >= kFateFacts) drop = oldest;
+    }
     if (p.facts.size() >= FACT_CAP) {     // evict: lowest salience, then oldest, then lowest event id
         size_t worst = 0;
         for (size_t i = 1; i < p.facts.size(); ++i) {
@@ -986,8 +1010,9 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
             if (a.salience < b.salience || (a.salience == b.salience && a.learned < b.learned)) worst = i;
         }
         if (p.facts[worst].salience > salience) return false;
-        p.facts.erase(p.facts.begin() + (long)worst);
+        if (drop == p.facts.size()) drop = worst;
     }
+    if (drop < p.facts.size()) p.facts.erase(p.facts.begin() + (long)drop);
     it = std::lower_bound(p.facts.begin(), p.facts.end(), e.id, [](const Fact& a, EventId x) { return a.event < x; });
     p.facts.insert(it, f);
     return true;
@@ -996,6 +1021,7 @@ bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
 void World::witness(EventId ev) {
     const Event& e = event(ev);
     u8 sal = (u8)std::clamp((i32)(e.base_importance >> 8), 32, 255);
+    if (P.politics_living && is_fate(e.kind)) sal = std::max(sal, kFateSalience);
     EntityId fids[5] = {};
     int nf = 0;
     auto push_fid = [&](EntityId f) {

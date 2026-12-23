@@ -702,6 +702,9 @@ void generate_world(World& w) {
         for (i32 r = 0; r < NR; ++r) if (w.province_hops[p][rseed[(size_t)r]] < bestd) { bestd = w.province_hops[p][rseed[(size_t)r]]; br = r; }
         owner[p] = br;
     }
+    // One great realm is an empire only where the world's own rules let a realm grow so great (politics.max_realm_share):
+    // in a small land of free cities one of them may hold half the towns and is a city all the same.
+    const bool great_realms = P.max_realm_share >= F(1, 2);
     auto realm_towns = [&](size_t r) { u32 n = 0; for (u32 p = 0; p < NP; ++p) if (owner[p] == (i32)r) n += (u32)w.provinces[p].settlements.size(); return n; };
     for (i32 r = 0; r < NR; ++r) {
         Faction f; f.id = make_id(T_FACTION, (u64)r + 1); f.flags = FF_ALIVE; f.kind = FK_REALM;
@@ -719,7 +722,7 @@ void generate_world(World& w) {
             int pick = 0;
             while (pick < 4 && u >= w.wd.gov_w[pick]) { u = fx_sub(u, w.wd.gov_w[pick]); ++pick; }
             f.government = (TagId)(GOV_MONARCHY + pick);
-        } else if (P.politics_living && realm_towns((size_t)r) * 2 < N) {
+        } else if (P.politics_living && (realm_towns((size_t)r) * 2 < N || !great_realms)) {
             // living, on the classic map: the same draw, the last of this cursor (nothing after it moves). A crown keeps the
             // classic marks 1 and 2; a realm that holds half the towns or more is one crown's work whatever the mix says.
             // Cities, councils and temples choose their heads, as the free towns that rise later do (OP_UPRISING).
@@ -731,7 +734,7 @@ void generate_world(World& w) {
             if (pick) f.government = (TagId)(GOV_MONARCHY + pick);
             if (pick >= 1 && pick <= 3) f.succession_law = SUCC_ELECTIVE;
         }
-        if (P.politics_living && r == 0 && realm_towns(0) * 2 < N) f.flags |= FF_KINGDOM;
+        if (P.politics_living && r == 0 && (realm_towns(0) * 2 < N || !great_realms)) f.flags |= FF_KINGDOM;
         if (P.politics_living && r == 0 && realm_towns(0) * 2 >= N && P.max_realm_share >= F(75, 100)) f.flags |= FF_MANDATE;
         w.factions.push_back(f);
     }
