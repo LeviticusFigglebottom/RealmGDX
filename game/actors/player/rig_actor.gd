@@ -1333,7 +1333,9 @@ var _low_key := ""
 func _fit_low() -> bool:
 	if _edge_planning or anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
 		return false
-	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
+	# (once as it begins, once more shortly before the edge is live: by then the body's own turn for the blow is all there)
+	var late := fsm.clip_t > float((style.clip(fsm.clip).active as Array)[0]) * 0.6
+	var key := "%d|%s|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy, late]
 	if key == _low_key:
 		return false
 	var had := anim.low_left(fsm.clip_t) + anim.strike_fit_off
