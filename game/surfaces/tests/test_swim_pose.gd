@@ -199,9 +199,10 @@ func _run() -> void:
 				most = p.distance_to(was[b])
 				where = "%s at tick %d, swimming %s, wet %s, on floor %s, x %.1f, his own way %.2f m, turned %.0f degrees" % [b, i, a.is_swimming, a.in_water, a.is_on_floor(), a.global_position.x, a.global_position.distance_to(_was_at), rad_to_deg(absf(angle_difference(_was_yaw, a.rotation.y)))]
 			was[b] = (a.rig.bones[b] as Node3D).global_position
-		if OS.has_environment("SP_TRACE") and i > 374 and i < 386:
-			var hl := a.global_transform.affine_inverse() * (a.rig.bones[&"hand_l"] as Node3D).global_position
-			print("TR %d hand %s ph %.3f turn %d flat %.2f back %.2f crawl %.2f pitch %.1f v %s yawr %.1f up %s lo %s" % [i, hl.snappedf(0.001), a.anim.swim_ph, a.anim._swim_turn, a.anim.swim_flat, a.anim._swim_back, a.anim._swim_crawl, a.anim.swim_pitch, a.anim.swim_v.snappedf(0.01), a.anim.yaw_rate, (a.rig.bones[&"upper_arm_l"] as Node3D).rotation_degrees.snappedf(1.0), (a.rig.bones[&"lower_arm_l"] as Node3D).rotation_degrees.snappedf(1.0)])
+		if OS.has_environment("SP_TRACE") and i > 740 and i < 790:
+			var fl := a.global_transform.affine_inverse() * (a.rig.bones[&"foot_l"] as Node3D).global_position
+			var fr := a.global_transform.affine_inverse() * (a.rig.bones[&"foot_r"] as Node3D).global_position
+			print("TR %d l %s r %s y %.2f v %s floor %s step %.3f climb %s land %.2f leg_w %.2f up %.2f swim_w %.2f" % [i, fl.snappedf(0.001), fr.snappedf(0.001), a.global_position.y, a.velocity.snappedf(0.01), a.is_on_floor(), a.step_smooth, a.climbing(), a.anim.land_t, a.anim.leg_w, a.anim._swim_up, a.anim.swim_w])
 		_was_at = a.global_position
 		_was_yaw = a.rotation.y
 	_ok("SP5", wet and most < MOST_M, "shore, wading, swimming and back: the furthest in a tick %.3f m (%s)" % [most, where])

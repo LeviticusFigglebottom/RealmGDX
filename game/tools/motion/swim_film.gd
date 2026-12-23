@@ -184,9 +184,10 @@ func _clip(clip: String, eye: String) -> void:
 			cam.look_at_from_position(q + Vector3(way.x, 0.0, way.y) * 3.2 + Vector3.UP * 0.8, q + Vector3.UP * 0.7)
 		await process_frame
 		if i >= lead and (i - lead) % 5 == 0:
-			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_jpg("%s/%s_%s_%02d.jpg" % [_out, clip, eye, n], 0.9)
-			if clip == "wade" and n > 24:
+			if DisplayServer.get_name() != "headless":     # headless: the printed lines alone
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg("%s/%s_%s_%02d.jpg" % [_out, clip, eye, n], 0.9)
+			if clip == "wade":
 				print("  wade %s %02d climb %s floor %s land %.2f k %.2f trunk %.0f hips %.2f swim %.2f head %.2f" % [eye, n, _a.climbing(), _a.is_on_floor(), _a.anim.land_t, _a.anim.land_k,
 					rad_to_deg((_a.rig.bones[&"torso"] as Node3D).global_basis.y.angle_to(Vector3.UP)), (_a.rig.bones[&"hips"] as Node3D).position.y, _a.anim.swim_w, _a.global_position.y - level])
 			if n % 6 == 0:
