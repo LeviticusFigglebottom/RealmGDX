@@ -2,10 +2,23 @@
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **34 pass, 16 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 37
 
+**FINAL. Rows 344 to 381, all 38 run: 32 green, 6 red. No red is a load matter: each came again alone on the frozen tree 5ab9c11b with the same numbers.**
+
+| row | suite | verdict |
+|---|---|---|
+| 363 | test_ws9_census_inn | **new** against 818bd4e4: drawing budget, 176 of 170 and 17 of 15 materials |
+| 365 | test_ws9_census_hamlet | **new** against 818bd4e4: 10 of 9 materials |
+| 364 | test_ws9_census_valley | on the trunk too, further over here |
+| 357 | test_health_and_minute HM2 | old, the same on the trunk |
+| 369 | test_w_fix_forge_live F2 | old, the same on the trunk; the test's own reading |
+| 374 | test_inn_purse IP09 | old, the same on the trunk; a player can meet it |
+
+Nothing here stands against the playtest. Rows 344 to 375, 377 to 380 ran on c6f5dee3; 376, 381 and all the repeats on 5ab9c11b.
+
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 From 18:52 UTC on everything runs on the frozen tree **5ab9c11b** (lead, 13:48 ET); each row says its commit.
 
-## The red rows and their verdicts (each runs once more alone after the last row)
+## The red rows and their verdicts in full
 **The three census rows (363, 364, 365) are one matter: this build draws a little more than the trunk in the inn, the valley and the hamlet, mostly new meshes with a material each. No fault a player meets; a cost.**
 - **Row 357, test_health_and_minute, HM2: old, the trunk has it with the same numbers** ([900, 960, 960, 1141.0] on 818bd4e4 too). After F9 the sky is back at the saved 18:41 (HM1 green), but the Chronicle's own clock stands at 15:00, where the journey began, not at 18:00.
 - **Row 363, test_ws9_census_inn: NEW in this build, green on 818bd4e4.** The inn is over its drawing budget: estimate_in_play 176, trunk 160 (170 allowed), materials 17, trunk 15 (15 allowed). In the census the inn has gained two meshes, each with a material of its own and a shadow (geometry 129 to 131).
