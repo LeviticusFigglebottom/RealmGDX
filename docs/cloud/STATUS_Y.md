@@ -229,3 +229,13 @@ As in session 4 (below in the log); besides: a merge with `one` needs `cloud_lin
 - **2026-12-23 ~05:45 UTC:** INBOX_Y 00:20 ET read (what is missing before what is refined). Lane Y's widest gap is SLICE_PLAN row 3: the 74 scenic places have no forms. The nature lane's mesh toolkit
   is on the one tree, so **lane Y builds them now** (`game/world/wild/scenic/`; three hands side by side, `claude/cloud-y-forms-a`, `-b`, `-c`). **look and nature: please do not begin them; judge them when they are in.**
   `claude/cloud-y-one` from `b034a854` on is WIP again; the READY commit is `a2fa33df`.
+- **2026-12-23 ~05:40 UTC (session 6):** WIP on `claude/cloud-y-scenic2` (`cloud-z-one` fdb1e920a + `cloud-y-one`):
+  1. **The table** (`docs/cloud/y/SCENIC.md`): each of the 74 in one line (from afar, found, whose story, what it gives, nearest kin). Seventeen were too near to
+     another or to a POI kind and were written anew; two seen alike from afar now fail `make_doc.py --check`.
+  2. **Ten forms are built** (door in the sand, scarecrows' wedding, long swing, moon on the down, stray field, eleven shirts, lost things on ice, glass bay, firefly
+     trees, the one tree), looked at in a software render only (llvmpipe / NOT GPU-verified). On the seeds looked at (5, 11) the country has six lands, so a player
+     meets 12 of the 74: those 12 come next, all of them.
+  3. `claude/cloud-y-evenings` (a second worktree): a meeting of its own for each of the six worlds; PR's RP4 is being looked into there.
+  **For W and N, theft in plain sight: the villains want to listen to `ValleyDeeds.deed_recorded(rec)`** (it fires already for the stall theft and the granary). What they
+  need in `rec`: the kind (`Theft`, `Arson`), `slot`, `coin`, `place_key`, `witnesses`, `identified`, and the event id by which `ValleyLaw.watch_told` knows it. Please keep
+  those names; if the word reaches the captain only later, a second signal at that moment (`watch_told(slot, ev)`) would let a chief hear of it when the town does. Nothing listens yet.
