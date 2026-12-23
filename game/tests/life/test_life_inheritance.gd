@@ -114,8 +114,7 @@ func _kill_alden() -> bool:
 
 
 func _written() -> String:
-	var nf := v.session.notice_feed
-	return str(nf.get_journal(v.local_slot)) + str(nf.get_notice_board(v.local_slot, _homes().hub_settlement_id()))
+	return str(v.session.surfaces.player_state(v.local_slot).get("journal", []))
 
 
 func _run() -> void:
@@ -221,10 +220,12 @@ func _at_the_crag() -> void:
 	var told := door.last_text
 	door.last_text = ""
 	await _frames(60)
+	var again := door.last_text
 	_gate("HE6", fought and at >= 0.0 and at < 30.0 and dead and told.contains("left you a house: Alden's Cottage") and told.contains("north-east")
-		and door.last_text == "" and not before.contains("has left you Alden's Cottage") and _written().contains("has left you Alden's Cottage"),
+		and door.last_text == "" and not before.contains("left you a house: Alden's Cottage") and _written().contains("left you a house: Alden's Cottage"),
 		"loyal Alden falls at the crag: the player is told what he left and where, once; it is in the journal",
-		"fought=%s %.1f m from the camp | %s" % [fought, at, told])
+		"fought=%s %.1f m from the camp | %s | again '%s' | written before %s, after %s, feed bound %s" % [fought, at, told, again,
+		before.contains("left you a house: Alden's Cottage"), _written().contains("left you a house: Alden's Cottage"), _homes().deeds_book().notice_feed == v.session.notice_feed])
 	for _i in 4:
 		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
 		await process_frame

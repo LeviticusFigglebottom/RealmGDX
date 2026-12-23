@@ -235,11 +235,21 @@ func on_companion_fallen(slot: int, cid: String, tick: int) -> Dictionary:
 			book.set_will(pid, slot, "companion")
 			book.record_notable_death(pid, maxi(0, tick))
 			_say(slot, word("told_will", args))
+			_write(slot, String(args["label"]), word("told_will", args))
 			return {"settled": "will", "bid": bid}
 		book.escheat_to_town(bid, tick)
 		_say(slot, word("told_sale", args))
+		_write(slot, String(args["label"]), word("told_sale", args))
 		return {"settled": "sale", "bid": bid}
 	return {"settled": ""}
+
+
+## In the slot's own journal (the news of a death waits for the next arrival in the town, and he may be standing in it).
+func _write(slot: int, title: String, body: String) -> void:
+	var sf: Variant = session.get(&"surfaces") if session != null else null
+	if sf is ValleySurfaces and (sf as ValleySurfaces).has_player(slot):
+		(sf as ValleySurfaces).submit(slot, &"add_journal", {"kind": &"home", "title": title, "body": body})
+		(sf as ValleySurfaces).flush()
 
 
 ## Only a companion who was loyal when they fell. `departed` is their row in CompanionParty.get_departed.

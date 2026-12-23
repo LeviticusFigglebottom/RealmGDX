@@ -320,11 +320,16 @@ func _run() -> void:
 	var said11 := "%s %s at tick %d of %s" % [life().card_kind(), str(LJ.card_ids(v)), law().now_tick(), str(v.session.hub_cc.underworld.launder_jobs_by_slot.get(slot, {}).values().map(func(x: Dictionary) -> int: return int(x["ready_tick"])))]
 	var col := {"ok": await _press_card("launder_collect")}
 	await _clear_cards()
+	# The keeper robbed first may have counted his till meanwhile and named him: the Flagon lets a wanted man no room.
+	# What he owes the law is not this test's: it is answered here by code.
+	if law().refuses_rest(slot):
+		law().answer_charges(slot, law().open_charges(slot))
 	await _rest()
 	var w11 := wares()
 	var c11 := purse()
 	var st11 := await _manned_stall(func(r: Dictionary) -> float: return 100.0 - float(_near(r, 10.0)))
 	var sold := not st11.is_empty() and await _at_stall(st11, "offer_goods")
+	said11 += "; stall %s at %d, sold %s: %s" % [str(st11.get("i", "none")), posmod(tick(), 1440), str(sold), v.hud._status_toast_lbl.text]
 	await _clear_cards()
 	_gate("WL11", bool(col.get("ok", false)) and int(w11.honest) == 1 and int(w11.stolen) == 0 and sold and int(wares().honest) == 0 and purse() > c11,
 		"collected from the fence the ware has no mark, and the honest stall buys it", "honest %d, purse %d -> %d, %s" % [int(w11.honest), c11, purse(), said11])
