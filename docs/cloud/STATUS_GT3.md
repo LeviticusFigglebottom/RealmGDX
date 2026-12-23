@@ -337,3 +337,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 18:07 UTC: GT3 takes 1223_180636_creatures (2e38a2e4).
 - 2026-12-23 18:08 UTC: GT3 takes 1223_180655_worldgen (a053633a).
 - 2026-12-23 18:11 UTC: **1223_plants_worldgen done, for the lead's merge: one plant of 11263 (voxel) and one of 6244 (live) moved between cf221e33 and 5e8b9611, only in height (2 cm, 45 cm), 5.1 and 2.0 m from the mended stand; FAR 0; all four digests are the right ones** (RES file).
+- 2026-12-23 18:14 UTC: GT3 takes 1223_181215_worldgen (200a955b).
