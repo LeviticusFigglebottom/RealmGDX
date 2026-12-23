@@ -416,6 +416,8 @@ $godotSuites = @(
     # Cloud X fix (QA audit 1 round 2 #2, #3, #10): downed at the bandits' camp, the wolf den and the barrow by keys:
     # one defeat, one consequence, woken clear of the foes; the Ironman hint says what the code does (about 8 min).
     @{ Name = "test_fix_defeat"; Script = "res://tests/life/test_fix_defeat.gd" },
+    # Cloud CT: beaten out in the country he wakes on the ground there, not under it (about 3 min).
+    @{ Name = "test_region_defeat_wake"; Script = "res://tests/life/test_region_defeat_wake.gd" },
     # Cloud X defeat frame: the lost hours behind the card: the same hash as in one call, no frame over 0.1 s, and a second
     # blow, a save, a load and leaving in the middle (about 2 min).
     @{ Name = "test_defeat_frame"; Script = "res://tests/life/test_defeat_frame.gd" },
