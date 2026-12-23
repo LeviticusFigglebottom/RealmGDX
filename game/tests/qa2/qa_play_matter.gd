@@ -32,13 +32,41 @@ func with_key(key: String) -> void:
 		print("[drawn]    a card: %s: %s | %s" % [c.title, String(c.get("body", "")).replace("\n", " ").left(500), str((c.get("choices", []) as Array).map(func(x: Dictionary) -> String: return ("" if bool(x.on) else "(off)") + String(x.id) + "=" + String(x.text) + " {" + String(x.hint).left(100) + "}")).left(900)])
 		for x: Dictionary in c.get("choices", []):
 			var t := (String(x.id) + " " + String(x.text)).to_lower()
-			if bool(x.on) and (t.contains(side) or t.contains("work") or t.contains("name") or t.contains("paper") or t.contains("ask")) and not t.contains("leave"):
+			if bool(x.on) and not ["steal", "lift", "buy", "sell", "act:", "own:", "court"].any(func(w: String) -> bool: return t.contains(w)) and (t.contains(side) or t.contains("work") or t.contains("name") or t.contains("paper") or t.contains("ask")) and not t.contains("leave"):
 				print("[drawn]    clicks '%s'" % await p.click_choice([String(x.id)]))
 				await p.frames(20)
 				hear(key)
-	await chase(key)
+	if p.modal_state().contains("talk"):                 # only in a talk: a stall's card is not an answer
+		await chase(key)
 	await p.close_all()
 	hear("after " + key)
+
+
+## Stands about in the square for some minutes with his eyes open: who comes, what they say, what the key offers there.
+func stand_about() -> void:
+	await p.run_to(Vector3(0, 0, -14), 1.0)
+	var seen := {}
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < 75000:
+		await p.frames(20)
+		hear("the square")
+		p.v.player_actor.face_yaw += 0.35
+		var h := p.hud_prompt()
+		if h != "" and not seen.has(h):
+			seen[h] = true
+			print("[drawn] %s | in the square the HUD says '%s'" % [p.clock(), h.replace("\n", " ")])
+			if ["torwald", "maelis", "quarrel", "word", "both"].any(func(w: String) -> bool: return h.containsn(w)):
+				await p.press(&"interact")
+				await p.frames(25)
+				hear("the two")
+				var c := p.read_card()
+				print("[drawn]    a card: %s: %s | %s" % [c.get("title", ""), String(c.get("body", "")).replace("\n", " ").left(600), str((c.get("choices", []) as Array).map(func(x: Dictionary) -> String: return ("" if bool(x.on) else "(off)") + String(x.id) + "=" + String(x.text) + " {" + String(x.hint).left(120) + "}")).left(1200)])
+				var mine: Array = (c.get("choices", []) as Array).filter(func(x: Dictionary) -> bool: return bool(x.on) and (String(x.id) + String(x.text)).containsn(side))
+				if not mine.is_empty():
+					print("[drawn]    clicks '%s'" % await p.click_choice([String(mine[-1].id)]))
+					await p.frames(30)
+					hear("the two")
+				await p.close_all()
 
 
 func _run() -> void:
@@ -65,6 +93,7 @@ func _run() -> void:
 				rq._card.choice_selected.emit("wait_hour")
 			await p.frames(20)
 			await p.close_all()
+		await stand_about()
 		for key: String in ["torwald_reed", "maelis_coin", "harl_tenpenny", "orin_forge", "tessa_road", "ser_aldric", "vela_loom", "odile_vane", "wendel_marsh"]:
 			if p.hour() > 18.0:
 				break

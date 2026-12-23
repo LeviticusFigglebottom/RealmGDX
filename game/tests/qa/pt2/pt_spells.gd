@@ -102,7 +102,7 @@ func _run() -> void:
 	var casts: Array = []
 	sp.cast_submitted.connect(func(_s: int, o: Dictionary) -> void: casts.append("%s %s %s will %.0f" % [o.get("spell", "?"), "ok" if bool(o.get("ok", false)) else "REFUSED", o.get("why", ""), float(o.get("will", -1))]))
 	var a := p.v.player_actor
-	for i in 3:
+	for i: int in ([2, 1, 0] if OS.get_cmdline_user_args().has("storm=first") else [0, 1, 2]):
 		var w := p.foes().filter(func(r: Dictionary) -> bool: return String(r.kind) == "wolf")
 		if w.is_empty():
 			print("[spells] no wolf left")

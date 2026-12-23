@@ -17,7 +17,7 @@ func chase(said: String) -> bool:
 	var any := false
 	var done := {}
 	for i in 8:
-		var bs := buttons().filter(func(b: Button) -> bool: return not done.has(b.text) and rank(b) < 99)
+		var bs := buttons().filter(func(b: Button) -> bool: return not done.has(b.text) and rank(b) < 99 and not ["court", "steal", "lift", "buy"].any(func(w: String) -> bool: return b.text.containsn(w)))
 		if bs.is_empty():
 			break
 		bs.sort_custom(func(a: Button, b: Button) -> bool: return rank(a) < rank(b))

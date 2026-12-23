@@ -33,8 +33,11 @@ func _run() -> void:
 
 
 func marta() -> void:
-	ValleyOrientation.sleep_until_morning(p.v)            # HARNESS: the night before
-	await p.idle(3.0)
+	for _k in 3:
+		ValleyOrientation.sleep_until_morning(p.v)        # HARNESS: the night before (eight hours each, whatever the hour)
+		await p.idle(3.0)
+		if float(p.v.atmosphere_rig.get_hour()) > 6.5 and float(p.v.atmosphere_rig.get_hour()) < 12.0:
+			break
 	say("the morning, day tick %d" % p.tick())
 	var t0 := p.tick()
 	var c0 := p.purse()
