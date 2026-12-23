@@ -1,6 +1,6 @@
-# Result 1223_185811_key-looks (part, 17 to come, by GT6)
+# Result 1223_185811_key-looks (part, 16 to come, by GT6)
 - branch: claude/prod-key-looks @ d35dcb30; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 pass, 3 red, 17 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 19
+- **10 pass, 4 red, 16 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 21
 
 **test_key_by_the_look (new): 4 of 6.**
 - **KL1: 1637 of 1672 places are right, 35 wrong.** The test prints twelve of them, and all twelve are one corner: the player's home chest and the Flagon's door beside each other. Before the chest the door takes the key six times, also when the door is 143 to 151 degrees behind his look; before the door it is Marta (3), nobody (2) and the chest (1).
@@ -21,6 +21,7 @@
 | test_martas_room | d35dcb30 | pass | 98 | 4.4 | 0 |
 | test_items_valley_live | d35dcb30 | pass | 120 | 3.4 | 0 |
 | test_n_needs_e2e | d35dcb30 | **FAIL** rc=1 | 179 | 3.4 | 0 |
+| test_grounded_props | d35dcb30 | **FAIL** rc=5 | 88 | 3.0 | 0 |
 | test_n_needs_e2e (trunk_5db69a54) | 5db69a54 | pass | 175 | 3.4 | 0 |
 | test_n_needs_e2e (where_it_branched_off) | aaf29368 | **FAIL** rc=1 | 183 | 3.4 | 0 |
 
@@ -35,6 +36,16 @@ TEST key_by_the_look FAIL (6 checks, 2 failed)
 **test_n_needs_e2e** @ d35dcb30 (rc=1, 179 s)
 ```
   [FAIL] [NE07] a room at the Flagon: the night passes and you wake rested -- fatigue 37.5->37.5 tick 2876220->2876220 (minute 540)
+```
+
+**test_grounded_props** @ d35dcb30 (rc=5, 88 s)
+```
+  [FAIL] GROUND :: all 10 props are placed — placed=["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade", "hunters_blind", "road_patrol", "wise_bench"]
+  [FAIL] GROUND :: wandering_minstrel placed
+  [FAIL] GROUND :: flagon_kitchen placed
+  [FAIL] OPEN :: every mechanic opens from its own prop — 8/10
+  [FAIL] DRAW :: 10 props = 10 meshes, 10 surfaces, no shadow casters (10 draw calls in all) — meshes=8 surfaces=8 shadows=0
+SUMMARY 53/58
 ```
 
 **test_n_needs_e2e (where_it_branched_off)** @ aaf29368 (rc=1, 183 s)
