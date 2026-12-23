@@ -1,4 +1,4 @@
-# Result 1223_194009_worldgen (part, 5 to come, 19:51 UTC, by GT3)
+# Result 1223_194009_worldgen (part, 4 to come, 19:53 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 3229fadb9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_planner on 3229fadb: 15 of 20, four rows red by measure and one by time:**
@@ -11,16 +11,30 @@
 
 **They come with the lands, not with the slopes or the settlements' own code:** 48a763c1 (trunk 5db69a54 with nature) and 5ab9c11b (playtest) are green, 20 of 20; cf221e33 (the lands before the slopes join) has the first three rows to the metre. It looks as if the hamlets simply stand elsewhere, or on other ground, now that the lands go by climate. Older commits of the lands are being tried to narrow it down.
 
-3229fadb is 200a955b and one viewing tool more; what is green on 200a955b (1223_181215, 1223_181347: home_land, z_belorgard_fit, kept_ground, every_script_loads, biome_looks, region_plan) holds for it. test_region_pages runs.
+3229fadb is 200a955b and one viewing tool more; what is green on 200a955b (1223_181215, 1223_181347: home_land, z_belorgard_fit, kept_ground, every_script_loads, biome_looks, region_plan) holds for it.
 
-2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+**test_region_pages, two red rows:**
+
+- **Belorgard's shipped field cache is not this ground's** ("shipped -"): the ground has moved with the lands' home, so the field is made anew at a first start; its cells are right (30121b6d81451869). It wants the lead's bake at the join, nothing from you.
+- **"the bounds are closed by a rise": the steepest 2 m step is 7.4 m, under 6 is allowed** (5.8 on an earlier commit of the lands, RES_1223_100944). The rest of that row is good: 0 of 352 places stay open. One run on the trunk 5db69a54 follows, to see whether the slopes or the lands bring it.
+
+2 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_region_pages | **red** | 480 | 3.4 | 3 |
 | test_settlement_planner | **red** | 119 | 2.2 | 3 |
 | test_settlement_planner.on_48a763c1 | PASS | 79 | 2.1 | 3 |
 | test_settlement_planner.on_5ab9c11b | PASS | 80 | 2.2 | 3 |
+| test_settlement_planner.on_cc6e5360 | **red** | 120 | 1.9 | 3 |
 | test_settlement_planner.on_cf221e33 | **red** | 136 | 1.9 | 3 |
+
+test_region_pages:
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (30121b6d81451869; shipped -; read this run: on false, off false, user:voxel_field_81b268aaae2051acd60cf524.bin and user:voxel_field_81b268aaae2051acd60cf524.bin)
+FAIL the bounds are closed by a rise: at 0 of 352 places round them (148 more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands 172 m inside the bounds on average and up to 366 m; mean climb from the foot to the wall 110 m; steepest 2 m climbs 7.4 m (a slope, not a wall of blocks)
+REGION PAGES: 2 FAILED
+```
 
 test_settlement_planner:
 ```
@@ -30,6 +44,14 @@ FAIL 4 water works (fishery): 3 stand farther from the river than their settleme
 FAIL rural_spread 2 spreads the plots over 12 settlements of seeds 1 to 4: mean distance from the centre 37.3 m (default 36.3 m), mean nearest neighbour 23.0 m (default 16.2 m)
 FAIL the planner costs 417.4 ms a settlement at load (gate 400 ms)
 SETTLEMENT PLANNER: 5 FAILED
+```
+
+test_settlement_planner.on_cc6e5360:
+```
+FAIL every settlement has its landmark, the thing worth the ride (without: ["seed 5 settlement_hamlet_2", "seed 7 settlement_hamlet_1"])
+FAIL 3 water works (fishery): 3 stand farther from the river than their settlement's centre; worst 230 m
+FAIL rural_spread 2 spreads the plots over 12 settlements of seeds 1 to 4: mean distance from the centre 37.7 m (default 32.5 m), mean nearest neighbour 23.8 m (default 16.3 m)
+SETTLEMENT PLANNER: 3 FAILED
 ```
 
 test_settlement_planner.on_cf221e33:
