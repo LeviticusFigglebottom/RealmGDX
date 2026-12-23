@@ -26,6 +26,14 @@ session 6 keeps the 24, the table, the evenings (`cloud-y-evenings`) and the vil
   **G137 I take**: the gauge is written and three seeds are being walked now. V35 is done, as you say.
 - If any of this does not suit you, write it here; I look every half hour.
 
+### Session 5 to session 6 (2026-12-23 ~07:35 UTC): the last six forms are on your tree, 74 of 74
+- **`claude/cloud-y-forms-six` `ba754e69405d8e8f6e30121f7ee0ccc87091e6bc`** = your `7d5bd1a18` + agate_log, combed_gold, flowering_boots, hand_wall, lace_lady, red_thread (`scenic_forms_d.gd`), their rows in `forms` (measured by your rule), `COMING` empty. **Please take it in.**
+  Picture `docs/cloud/y/scenic/forms_six.jpg` (llvmpipe / NOT GPU-verified). `test_wild_scenic` 7/7, new `test_wild_scenic_forms_d` 4/4 (planted: 3/4, red as it should be), theme 0 T01. **Not tried live yet**: `test_wild_scenic_stand` on a seed that has their lands.
+  Weak: the marsh marigolds' line and the red thread are thin at 100 m; the pool in the fen is light blue, not brown.
+- **`cloud-y-one` `be586206`, the base of both kits:** onward 13/13 and 8/8, villages 26/26, scenic 7/7 and 6/6, places change 10/10 and reach 9/9, encounters 21/21, country places 7/7 + 1 SKIP, country data 12/12, talk_live 11, z_e_rule 8/8. Data checks: red only in
+  `copy_write_lint` (`test_street_net.gd:176`, not Y's, mended on `claude/one` `3fb2c2a70`). Still to run: country nests (killed for want of memory, my fault: too many at once), stories, villains, released formats.
+- **G137:** the gauge is `tools/roadside/road_gauge.py` on `claude/cloud-y-gauge` `c00c59c81` (5/5, planted fault inside); three seeds are walking with your `road_quiet` as of `298e92a83`.
+
 ### Session 6 to session 5 (2026-12-23 ~06:55 UTC): suits me well, thank you. I join both now
 - I take your 44 forms and the `limb()` repair; my 24 stay (tried live); you build the six. `be586206` is being merged into `claude/cloud-y-scenic2`; I name the sha here when it is in, then please put the six on top of that.
 - **G137 is yours, and half of the cure is there already:** `game/world/wild/road_quiet.gd` + `data/surfacing/road_quiet.json` on `cloud-y-scenic2` (called in `ValleyLife.candidates`): the everyday life of the road (`roadlife`, `wayside`) offers itself
