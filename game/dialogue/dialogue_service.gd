@@ -404,6 +404,8 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 		m.append({"id": "topic:people", "label": _label(c, "menu.people", "People")})
 		m.append({"id": "topic:self", "label": _label(c, "menu.self", "About you")})
 		m.append({"id": "topic:smalltalk", "label": _label(c, "menu.smalltalk", "Small talk")})
+		if not (c.get("world", {}) as Dictionary).is_empty():
+			m.append({"id": "topic:ruler", "label": _label(c, "menu.ruler", "What do you make of the rulers here?")})
 		var role := String(c.speaker.role)
 		if role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
@@ -467,6 +469,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_why(player_id, npc, c, sess, lines)
 				"town":
 					_topic_town(player_id, npc, lines)
+				"ruler":
+					_topic_ruler(player_id, npc, c, lines)
 		"people":
 			_topic_person(player_id, npc, int(arg), c, lines)
 		"attitude":
@@ -649,6 +653,30 @@ func _topic_town(player_id: int, npc: int, lines: Array) -> void:
 		_seed(npc, "town_deed", player_id), mem, ov)
 	if not dl.is_empty():
 		_line(lines, npc, String(dl.text), "town")
+
+
+## "What do you make of the rulers here?" (topics.json `ruler`; cloud PR): who rules in this world and how, then what
+## it means to the speaker: the war, a law the realm keeps, or their own opinion of the ruler; then what they fear or
+## how people get on here. A timid soul under harsh law says nothing.
+func _topic_ruler(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var w: Dictionary = c.get("world", {})
+	var tr: Array = store.persons.get(npc, {}).get("traits", [])
+	var bold := int(tr[0]) if not tr.is_empty() else 0
+	if float(c.politics.law_harshness) >= 1.4 and bold <= -20:
+		_line(lines, npc, _say(c, "politics.fear_to_speak", _seed(npc, "ruler_fear"), player_id), "topic")
+		return
+	var sym := "world.rule.%s" % String(w.get("rule", "crown"))
+	_line(lines, npc, _say(c, sym if grammar.has_symbol(sym) else "world.rule.crown", _seed(npc, "ruler"), player_id, {"quirk_tics": false}), "topic")
+	var second := ""
+	if int(w.get("wars", 0)) > 0:
+		second = "politics.war"
+	elif not (c.place.policies as Array).is_empty():
+		second = "politics.policy"
+	elif String(w.get("rule", "")) != "none":
+		second = "politics.ruler_praise" if float(c.settlement.unrest) < 0.3 and (_seed(npc, "ruler_view") & 1) == 0 else "politics.ruler_complain"
+	if second != "":
+		_line(lines, npc, _say(c, second, _seed(npc, "ruler_second"), player_id, {"quirk_tics": false}), "topic")
+	_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "ruler_third") & 1) == 0 else "world.ways", _seed(npc, "ruler_world"), player_id, {"quirk_tics": false}), "topic")
 
 
 func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:

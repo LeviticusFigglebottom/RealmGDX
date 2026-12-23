@@ -255,6 +255,7 @@ func update_town_pressure() -> Dictionary:
 			break
 	if row.is_empty():
 		return {}
+	TownWorld.refresh(store, session, row)   # cloud PR: the people speak of the realm, laws and dangers they really live under
 	row = ValleySiegeLook.row_for(session, row)   # lane N item 26: the walked town's siege (a forced one too) is felt
 	var at_war := false
 	var owner := int(row.get("owner", 0))

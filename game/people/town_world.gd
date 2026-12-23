@@ -1,0 +1,96 @@
+class_name TownWorld
+extends RefCounted
+## What kind of world the walked town stands in, read from the living Chronicle and the journey's rules (cloud PR).
+##
+## The people's talk took its ruler, realm, safety and laws from the cast file (valley_cast.json `settlement`), so in
+## every world they named the same lord and the same bridge toll. `refresh` writes the true ones into the store's
+## settlement_info, where DialogueContext.world already reads them, and adds `world`, the few facts a line may ask for:
+##
+##   rule     none | colony | free_city | council | theocracy | chiefdom | vast (one realm holds half the towns or more)
+##            | feuding (FEUDING or more realms) | crown
+##   realms   how many realms stand      share   the part of the held towns this town's realm holds (0..1)
+##   wars     how many wars the town's realm is in
+##   wild     0..4, monsters.pressure    undead, bandits, cults, guilds   0..3 (off, few, normal, many)
+##   magic    culture | free | licensed | feared | banned        climate   frozen .. hot
+##
+## Keyed to facts and rules, never to a preset's name: a world of the player's own making speaks the same way.
+## A law is named only when the world keeps it (policies: conscription, tolls, magic_ban). Pure reads; no draws.
+
+const JK := preload("res://core/journey_knobs.gd")
+const FEUDING := 7
+const VAST_SHARE := 0.5
+const LEVELS := {"off": 0, "none": 0, "few": 1, "rare": 1, "low": 1, "normal": 2, "medium": 2, "many": 3, "plentiful": 3, "high": 3, "very_high": 4}
+const KINDS := ["free_city", "council", "theocracy", "chiefdom", "colony"]
+## A tax this far over a fair ruler's (2 in 100) is one people complain of.
+const HARD_TAX := 0.025
+
+
+## Rewrites `store.settlement_info` for the town `row` (one get_settlements() row) in `session`'s world.
+static func refresh(store: Object, session: Object, row: Dictionary) -> Dictionary:
+	if store == null or session == null or row.is_empty():
+		return {}
+	var ch: Object = session.get(&"chronicle") as Object
+	var realms: Array = []
+	if ch != null and ch.has_method(&"get_realms"):
+		realms = (ch.call(&"get_realms") as Array).filter(func(r: Variant) -> bool:
+			return r is Dictionary and bool((r as Dictionary).get("alive", false)) and int((r as Dictionary).get("settlements", 0)) > 0)
+	var owner := int(row.get("owner", 0))
+	var realm := {}
+	var held := 0
+	for r: Dictionary in realms:
+		held += int(r["settlements"])
+		if int(r.get("id", 0)) == owner:
+			realm = r
+	var policy: Dictionary = ch.call(&"get_realm_policy", owner) if owner != 0 and ch != null and ch.has_method(&"get_realm_policy") else {}
+	var w := facts(realms.size(), realm, held, JK.overrides_of(session))
+	var si: Dictionary = (store.settlement_info as Dictionary).duplicate(true)
+	for k: String in ["safety", "prosperity", "food_security", "unrest", "garrison", "walls"]:
+		if row.has(k):
+			si[k] = row[k]
+	if realms.is_empty() and owner == 0 and ch != null and not ch.has_method(&"get_realms"):
+		return w           # a stand-in Chronicle (tests, tools): the cast's own words stand
+	si["government"] = String(realm.get("government", "none")) if not realm.is_empty() else "none"
+	if realm.is_empty():
+		si["faction"] = "nobody's realm"
+		si["ruler"] = "the elders"
+	else:
+		si["faction"] = String(realm.get("name", ""))
+		si["ruler"] = String(realm.get("leader_name", "")) if String(realm.get("leader_name", "")) != "" else "an empty seat"
+	si["policies"] = policies(policy, w)
+	si["world"] = w
+	store.settlement_info = si
+	return w
+
+
+static func facts(realms: int, realm: Dictionary, held: int, ov: Dictionary) -> Dictionary:
+	var share := float(realm.get("settlements", 0)) / maxf(1.0, float(held))
+	var gov := String(realm.get("government", "monarchy"))
+	var rule := "crown"
+	if realm.is_empty():
+		rule = "none"
+	elif gov in KINDS:
+		rule = gov
+	elif share >= VAST_SHARE:
+		rule = "vast"
+	elif realms >= FEUDING:
+		rule = "feuding"
+	return {"rule": rule, "realms": realms, "share": snappedf(share, 0.01), "wars": int(realm.get("wars", 0)),
+		"wild": _level(ov, "monsters.pressure", 1), "undead": _level(ov, "monsters.undead", 2),
+		"bandits": _level(ov, "factions.bandits", 2), "cults": _level(ov, "factions.cults", 1), "guilds": _level(ov, "factions.guilds", 2),
+		"magic": String(ov.get("magic.legality", "culture")), "climate": String(ov.get("world.climate", "temperate"))}
+
+
+## The laws people speak of, each only while the world keeps it.
+static func policies(policy: Dictionary, w: Dictionary) -> Array:
+	var out: Array = []
+	if int(policy.get("army_troops", 0)) > 0:
+		out.append("conscription")      # RealmWatch: Belorgard's own march with the realm's host
+	if float(policy.get("tax_rate", 0.0)) >= HARD_TAX:
+		out.append("tolls")
+	if String(w.get("magic", "")) == "banned":
+		out.append("magic_ban")
+	return out
+
+
+static func _level(ov: Dictionary, key: String, fallback: int) -> int:
+	return int(LEVELS.get(String(ov.get(key, "")), fallback))

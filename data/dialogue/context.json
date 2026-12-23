@@ -252,6 +252,20 @@
       "plotter": "a plot member the speaker knows (only if they hold the fact)",
       "law_harshness": "knob politics.law_harshness (also used by procl.penalty)"
     },
+    "world": {
+      "doc": "What kind of world the town stands in (game/people/town_world.gd), from the live realms and the journey's rules.",
+      "rule": "none | colony | free_city | council | theocracy | chiefdom | vast | feuding | crown",
+      "realms": "how many realms stand",
+      "share": "0..1, the part of the held towns this town's realm holds",
+      "wars": "wars the town's realm is in",
+      "wild": "0..4, monsters.pressure",
+      "undead": "0..3",
+      "bandits": "0..3",
+      "cults": "0..3",
+      "guilds": "0..3",
+      "magic": "culture | free | licensed | feared | banned",
+      "climate": "frozen | cold | temperate | warm | hot"
+    },
     "quirk": {
       "arg": "argument of the quirk being voiced, rendered via lexicon.quirk_args"
     },

@@ -149,8 +149,10 @@ static func world(store: Object, overrides: Dictionary = {}) -> Dictionary:
 		knob[k] = store.knob(k)
 	for k in overrides.get("knobs", {}):
 		knob[k] = overrides.knobs[k]
-	return {"place": place, "settlement": settlement, "knob": knob,
-		"politics": {"law_harshness": float(store.knob("politics.law_harshness", 1.0)), "enemy": "the hill clans", "plotter": ""}}
+	var tn: Variant = store.get(&"town_names")
+	var enemy := String((tn as Dictionary).get("enemy", "")) if tn is Dictionary else ""
+	return {"place": place, "settlement": settlement, "knob": knob, "world": si.get("world", {}),   # cloud PR: TownWorld.facts
+		"politics": {"law_harshness": float(store.knob("politics.law_harshness", 1.0)), "enemy": enemy if enemy != "" else "the hill clans", "plotter": ""}}
 
 
 ## Full conversation context for `speaker_id` talking to `player_id`.
