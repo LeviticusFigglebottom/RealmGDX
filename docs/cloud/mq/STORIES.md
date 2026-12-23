@@ -171,7 +171,7 @@ the fish weir for the mill, the drying racks for the granary.
 "Two Halls, One Town" is the first line of its kind: a quarrel of two guilds, over within three days, offered on the first evening
 and only where the world is such (`requires: ["guild_town"]`: the realm is a free city or a council, and `factions.guilds` is many).
 
-- `sets`: `[{"id", "args"}]`, one of which this world has (by its seed; `run.set`): the two guilds, the matter, both cases, the
+- `sets`: `[{"id", "good", "args"}]`, one of which this world has (by its seed; `run.set`): the two guilds, the matter, both cases, the
   proof, who was behind it and the good whose price it moves. Every set names the same words. A theme words them by `id`.
 - `lead.notice` `{title, text, objective}`: the lead hangs on the notice board (`StoryEngine.board`), first, and is taken up there.
 - `lead.settles` `{days, end}`: a lead nobody took up ends by itself. `town_talk: true`: the townsfolk speak of it, open and for

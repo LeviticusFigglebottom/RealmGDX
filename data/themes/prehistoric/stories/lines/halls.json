@@ -7,7 +7,7 @@
   "lead": {
     "notice": {
       "title": "{guild_a} and {guild_b}: a stranger's word wanted",
-      "text": "The elders hear the quarrel over {matter} in two days. Anyone with no cousin at either fire may speak. Ask {teller}, by the spring.",
+      "text": "The elders are to hear the quarrel over {matter}. Anyone with no cousin at either fire may speak. Ask {teller}, by the spring.",
       "objective": "Hear what {teller} has to say, by the spring."
     }
   },
@@ -17,7 +17,6 @@
         "guild_a": "the Hide-stitchers",
         "guild_b": "the Sled-pullers",
         "matter": "the hide road",
-        "good": "cloth",
         "good_word": "a good hide",
         "story": "For thirty winters the Sled-pullers have hauled the Hide-stitchers' hides. This spring the Hide-stitchers struck hands with a stranger at half the share, and there has been a sled lying across their path ever since.",
         "case_a": "Thirty winters, and every winter they wanted more. We struck hands with somebody cheaper. That is all we did. Hides will cost fewer shells here, and I am told that is a wrong.",
@@ -32,7 +31,6 @@
         "guild_a": "the Axe-makers",
         "guild_b": "the Blade-knappers",
         "matter": "a stolen learner",
-        "good": "tools_weapons",
         "good_word": "a good blade",
         "story": "The Blade-knappers had one learner who could strike a long blade, and the Axe-makers have him now. He went over the bank by night with his hammerstone and the Blade-knappers' way of doing it.",
         "case_a": "He is not a beast on a thong. He walked. We feed better, we have more work, and with two shelters striking long blades a blade will cost fewer shells. Ask the Blade-knappers what they fed him.",
@@ -47,7 +45,6 @@
         "guild_a": "the Hearth-mothers",
         "guild_b": "the Seed-grinders",
         "matter": "the measuring stone",
-        "good": "grain",
         "good_word": "seed",
         "story": "A Hearth-mother dropped the measuring stone, and it broke, and it was clay inside. Every basket the Seed-grinders have shared out by it since harvest was a fist short, or so the Hearth-mothers say. The Seed-grinders say that it was sound when they had it.",
         "case_a": "A fist short on every basket, since harvest. We want it back in meal. I don't say who made it. I say who measured by it.",
@@ -81,8 +78,8 @@
   "stages": {
     "h1": {
       "title": "Told Unasked",
-      "body": "{teller} has been waiting by the spring for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The elders hear it in two days, and until then half the camp won't eat with the other half. Somebody ought to go and talk to both. Nobody who sleeps here can.\"",
-      "journal": "{guild_a} and {guild_b} are at odds over {matter}. The elders hear it in two days. The heads of both fires will talk to a stranger.",
+      "body": "{teller} has been waiting by the spring for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The elders hear it any day now, and until then half the camp won't eat with the other half. Somebody ought to go and talk to both. Nobody who sleeps here can.\"",
+      "journal": "{guild_a} and {guild_b} are at odds over {matter}. The elders hear it any day now. The heads of both fires will talk to a stranger.",
       "choices": {
         "first_a": {
           "text": "I'll talk to {guild_a} first.",

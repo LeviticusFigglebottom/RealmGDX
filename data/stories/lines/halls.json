@@ -8,7 +8,7 @@
     "first_hour": true,
     "notice": {
       "title": "{guild_a} and {guild_b}: a stranger's word wanted",
-      "text": "The council hears the quarrel over {matter} in two days. Anyone with no cousin in either hall may speak. Ask {teller}, by the fountain.",
+      "text": "The council is to hear the quarrel over {matter}. Anyone with no cousin in either hall may speak. Ask {teller}, by the fountain.",
       "objective": "Hear what {teller} has to say, by the fountain."
     },
     "settles": {
@@ -29,7 +29,6 @@
         "guild_a": "the Weavers",
         "guild_b": "the Carters",
         "matter": "the cloth contract",
-        "good": "cloth",
         "good_word": "cloth",
         "story": "For thirty years the Carters have hauled the Weavers' cloth. This spring the Weavers signed with a stranger at half the price, and since Tuesday there has been a wagon parked across the Weavers' gate.",
         "case_a": "Thirty years, and every year they asked more. We signed with somebody cheaper. That is all we did. Cloth will cost less in this town, and I am told that is a crime.",
@@ -37,7 +36,8 @@
         "proof_a": "The old contract. It ran out in the winter. They were free to sign with anybody.",
         "proof_b": "The new contract. It was signed in the winter, while the old one still had a month to run.",
         "truth": "the stranger who hauls at half the price is a clerk of mine"
-      }
+      },
+      "good": "cloth"
     },
     {
       "id": "journeyman",
@@ -45,7 +45,6 @@
         "guild_a": "the Smiths",
         "guild_b": "the Cutlers",
         "matter": "a poached journeyman",
-        "good": "tools_weapons",
         "good_word": "a good knife",
         "story": "The Cutlers had one journeyman who could temper a long blade, and the Smiths have him now. He went over the wall on Tuesday with his hammer and the Cutlers' way of doing it.",
         "case_a": "He is not a cow. He walked. We pay better, we have more work, and with two shops making long blades a knife will cost less in this town. Ask the Cutlers what they fed him.",
@@ -53,7 +52,8 @@
         "proof_a": "His indenture. It says seven years, and somebody has made it nine in another ink.",
         "proof_b": "His indenture. Nine years, and his own mark under it. He had two to serve.",
         "truth": "the purse that bought the journeyman was mine"
-      }
+      },
+      "good": "tools_weapons"
     },
     {
       "id": "weight",
@@ -61,7 +61,6 @@
         "guild_a": "the Bakers",
         "guild_b": "the Millers",
         "matter": "the town weight",
-        "good": "grain",
         "good_word": "grain",
         "story": "On Tuesday a Baker dropped the town weight, and it bounced. It is hollow. Every sack the Millers have sold by it since harvest was a fist short, or so the Bakers say. The Millers say that it was sound when they had it.",
         "case_a": "A fist short on every sack, since harvest. We want it back in flour, and then bread can cost what it ought to. I don't say who bored it. I say who sold by it.",
@@ -69,7 +68,8 @@
         "proof_a": "The house book. The Millers borrowed the weight at harvest for three days, and signed for it.",
         "proof_b": "The house book. The weight went out for mending after harvest, and no Miller signed for it.",
         "truth": "the hollow weight was cast for me"
-      }
+      },
+      "good": "grain"
     }
   ],
   "roles": {
@@ -138,8 +138,8 @@
       "at": "fountain",
       "who": "teller",
       "title": "Told Unasked",
-      "body": "{teller} has been waiting by the fountain for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The council hears it in two days, and until then half the town won't eat with the other half. Somebody ought to go and talk to both. Nobody who lives here can.\"",
-      "journal": "{guild_a} and {guild_b} are at odds over {matter}. The council hears it in two days. The heads of both halls will talk to a stranger.",
+      "body": "{teller} has been waiting by the fountain for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The council hears it any day now, and until then half the town won't eat with the other half. Somebody ought to go and talk to both. Nobody who lives here can.\"",
+      "journal": "{guild_a} and {guild_b} are at odds over {matter}. The council hears it any day now. The heads of both halls will talk to a stranger.",
       "choices": [
         {
           "id": "first_a",

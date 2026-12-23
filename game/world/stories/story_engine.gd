@@ -324,6 +324,8 @@ static func validate_line(def: Dictionary) -> Array[String]:
 	for k: String in (def.get("args", {}) as Dictionary).keys():
 		known_args.append(k)
 	var sets: Array = def.get("sets", [])
+	if not sets.is_empty():
+		known_args.append("good")
 	for i in sets.size():
 		var sa: Dictionary = (sets[i] as Dictionary).get("args", {})
 		if String((sets[i] as Dictionary).get("id", "")) == "" or sa.is_empty():
@@ -588,7 +590,10 @@ func args_of(s: int, run: Dictionary) -> Dictionary:
 ## The words of the run's own set ({} for a line without sets).
 static func set_args(run: Dictionary) -> Dictionary:
 	var sets: Array = line(String(run.get("line", ""))).get("sets", [])
-	return (sets[posmod(int(run.get("set", 0)), sets.size())] as Dictionary).get("args", {}) if not sets.is_empty() else {}
+	if sets.is_empty():
+		return {}
+	var got: Dictionary = sets[posmod(int(run.get("set", 0)), sets.size())]
+	return (got.get("args", {}) as Dictionary).merged({"good": String(got.get("good", ""))})      # the good's id is no word: a theme leaves it
 
 
 func fmt(s: int, run: Dictionary, text: String, extra: Dictionary = {}) -> String:
@@ -1023,7 +1028,7 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	var past: Dictionary = snap.get("past", {})
 	var vars := {"past": String(past.get("preset", "")), "tie": String(past.get("tie", "")), "family": String(past.get("family", ""))}
 	var run := {"line": best, "state": "lead", "stage": String(def["start"]), "cast": cast, "vars": vars, "started": d, "stage_day": d,
-		"set": RealmRng.hash_string("%d:%s:set" % [seed_v, best]) % maxi(1, (def.get("sets", []) as Array).size()),
+		"set": posmod(RealmRng.hash_string("%d:%s:set" % [seed_v, best]), maxi(1, (def.get("sets", []) as Array).size())),
 		"clock_due": -1, "history": [], "ending": "", "notes": [], "world": _watch_state(snap, cast), "seen": d}
 	runs(s)[best] = run
 	sl["lead"] = best
