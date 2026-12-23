@@ -41,9 +41,9 @@
  "till": [200, 450, 900, 1800],
  "acts": [
   {
-   "id": "rent_bench",
+   "id": "rent_bench", "minutes": 240,
    "label": "Rent the bench and brew a draught yourself (6 copper)",
-   "hint": "A day at the alembic. Bring two bunches of herbs, or the alchemist sells you some. What you brew is yours to keep or sell.",
+   "hint": "An afternoon at the alembic. Bring two bunches of herbs, or the alchemist sells you some. What you brew is yours to keep or sell.",
    "cost": 6,
    "once_per_day": true,
    "handler": "brew",
@@ -64,7 +64,7 @@
    "text": "The alchemist clears a corner of the bench and lights the lamp under the alembic."
   },
   {
-   "id": "test_elixir",
+   "id": "test_elixir", "minutes": 30,
    "label": "Volunteer to taste the new elixir (paid 6 copper)",
    "hint": "The alchemist needs a subject. Six copper either way. It might make you stronger. It might turn your tongue blue.",
    "once_per_day": true,
@@ -75,7 +75,7 @@
     "lose_text": "Hic. Your tongue is bright blue. \"Fascinating,\" says the alchemist, and pays you."}
   },
   {
-   "id": "transmutation",
+   "id": "transmutation", "minutes": 90,
    "label": "Stake 10 copper on the great transmutation",
    "hint": "Your coin goes in the crucible with the lead. If the work succeeds, you share the gold. It rarely does. It's a show worth watching anyway.",
    "cost": 10,
@@ -107,7 +107,7 @@
   "text": "The alchemist signs, pays, and mutters something that may be a formula or a curse."
  },
  "friend": {
-  "id": "private_formula",
+  "id": "private_formula", "minutes": 60,
   "label": "Ask to be shown a private formula",
   "hint": "For a trusted friend: the elixir the alchemist keeps for themself.",
   "min_friend": 50,

@@ -104,6 +104,8 @@ var policy_buy_relief_bp := 0
 ## newest applied buy or sell moved (learning by doing reads it after command_applied).
 var skill_book: SkillBook = null
 var last_trade_cp := 0
+## Lane N: Callable(good, qty, first unit's price) -> copper for the lot at the home market (ValleyLand.lot_price). Derived.
+var lot_rule := Callable()
 ## A shut market (the walked town under siege, ValleySiege.apply_market): buy and sell are refused with this reason.
 ## Not saved: re-derived from the siege at every Chronicle price sync.
 var market_closed_reason := ""
@@ -118,7 +120,7 @@ var market: Dictionary = {
 ## otherwise, and then neither is saved, so Belorgard's digests are unchanged). Opened by SettlementServices from the
 ## settlement's data and prices; a buy or sell with args.market = id trades there, a rent_room at a registered inn
 ## costs that inn's rate.
-##   markets: id -> {name, merchant_coin, stock {good: int}, price_mult_bp {good: int}}
+##   markets: id -> {name, merchant_coin, stock {good: int}, price_mult_bp {good: int}, day (last looked at, refill_market)}
 ##   inns:    inn id -> {name, rate}
 var markets: Dictionary = {}
 var inns: Dictionary = {}
@@ -338,6 +340,20 @@ func sell_price_for(player_slot: int, good: StringName, market_id: StringName = 
 	return maxi(unit, mini(roundi(float(unit) * m), (buy_price_for(player_slot, good, market_id) * 9) / 10))
 
 
+## What `player_slot` gets for `qty` of `good` sold together. At Belorgard's market each unit of a lot already lies in the
+## stalls when the next is weighed (`lot_rule`, ValleyLand.lot_price: the glut), so a cartload does not fetch the first
+## unit's price for every one. Elsewhere, and with no rule set, the unit's price times the count.
+func lot_payout(player_slot: int, good: StringName, qty: int, market_id: StringName = &"") -> int:
+	var unit := sell_price_for(player_slot, good, market_id)
+	if qty > 1 and market_id == &"" and lot_rule.is_valid():
+		return int(lot_rule.call(good, qty, unit))
+	return unit * maxi(qty, 0)
+
+
+static func lot_words(unit: int, payout: int, qty: int) -> String:
+	return "%d each" % unit if payout == unit * qty else "%d for the first, less for each after" % unit
+
+
 ## What a stall whose board stands at `mult_bp` for `good` would pay `player_slot`: sell_price_for's rule for a market that
 ## is not open yet (the waystone's word from another town).
 func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
@@ -377,6 +393,51 @@ func open_market(market_id: StringName, p_name: String, mult_bp: Dictionary, sto
 		if BASE_PRICES.has(StringName(str(g2))):
 			m.price_mult_bp[StringName(str(g2))] = clampi(int(mult_bp[g2]), MIN_PRICE_MULT_BP, MAX_PRICE_MULT_BP)
 	return m
+
+
+## Lane N: the days that passed since an outlying market was last looked at. Its purse goes back toward `coin_mean` by
+## `coin_bp` of it a day and each stock toward `stock_mean` by `stock_bp` of it (at least one), from above or from below,
+## as Belorgard's purse does (ValleyLand.purse_after_day). A market first looked at (or from an old save) only takes the
+## day. Before, a purse once emptied and a stock once bought out stayed so for good.
+func refill_market(market_id: StringName, day: int, coin_mean: int, stock_mean: Dictionary, coin_bp: int, stock_bp: int) -> void:
+	if market_id == &"" or not markets.has(market_id):
+		return
+	var m: Dictionary = markets[market_id]
+	var last := int(m.get("day", day))
+	m["day"] = day
+	var days := mini(day - last, 400)
+	if days <= 0:
+		return
+	var c_step := maxi(1, (coin_mean * coin_bp) / BP) * days
+	m.merchant_coin = clampi(int(m.merchant_coin) + clampi(coin_mean - int(m.merchant_coin), -c_step, c_step), 0, MAX_COIN)
+	for gv: Variant in stock_mean:
+		var g := StringName(str(gv))
+		if not BASE_PRICES.has(g):
+			continue
+		var mean := int(stock_mean[gv])
+		var have := int(m.stock.get(g, 0))
+		var s_step := maxi(1, (mean * stock_bp) / BP) * days
+		m.stock[g] = clampi(have + clampi(mean - have, -s_step, s_step), 0, MAX_QTY)
+
+
+## The outlying markets and inns of a save (`to_dict`'s "markets" and "inns"); what was open before goes. One reader for
+## `from_dict` and the valley's journey: that one wrote them and never read them, so each Continue filled every purse.
+func load_places(d: Dictionary) -> void:
+	markets.clear()
+	inns.clear()
+	if d.get("markets") is Dictionary:
+		for mk: Variant in d["markets"]:
+			if not (d["markets"][mk] is Dictionary):
+				continue
+			var md: Dictionary = d["markets"][mk]
+			var m := open_market(StringName(str(mk)), String(md.get("name", "")), md.get("price_mult_bp", {}), md.get("stock", {}), int(md.get("merchant_coin", 0)))
+			if md.has("day"):
+				m["day"] = int(md["day"])
+	if d.get("inns") is Dictionary:
+		for ik: Variant in d["inns"]:
+			if d["inns"][ik] is Dictionary:
+				var idd: Dictionary = d["inns"][ik]
+				open_inn(StringName(str(ik)), String(idd.get("name", "")), int(idd.get("rate", INN_ROOM_RATE)))
 
 
 ## cloud F: registers an outlying settlement's inn and its rate per night.
@@ -755,7 +816,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			mk.stock[good] = avail - qty
 			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
 			var at_b := display_name(market.settlement_id) if mid == &"" else _place_name(mid)
-			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%d each) at %s." % [total, unit, at_b])
+			_add_trade_entry(p, "Bought", good, qty, total, at_b, ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%d each) at %s." % [total, unit, at_b])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
 			return {ok = true}
@@ -777,7 +838,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			if smk.is_empty():
 				return {ok = false, reason = "unknown market %s" % smid}
 			var unit := sell_price_for(s, good, smid)   # cloud SK: the slot's trade perk
-			var payout := unit * qty
+			var payout := lot_payout(s, good, qty, smid)
 			last_trade_cp = payout
 			last_exchange = {}
 			if exchange != null:
@@ -794,7 +855,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			p.inventory[good] = have - qty
 			smk.stock[good] = int(smk.stock.get(good, 0)) + qty
 			var at_s := display_name(market.settlement_id) if smid == &"" else _place_name(smid)
-			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%d each) at %s." % [payout, unit, at_s])
+			_add_trade_entry(p, "Sold", good, qty, payout, at_s, ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%s) at %s." % [payout, lot_words(unit, payout, qty), at_s])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Always buying—here's your coin.")
 			return {ok = true}
@@ -901,6 +962,25 @@ func _add_journal_entry(p: Dictionary, kind: StringName, title: String, body: St
 	})
 	if (p.journal as Array).size() > JOURNAL_KEEP:
 		p.journal = (p.journal as Array).slice((p.journal as Array).size() - JOURNAL_KEEP)
+
+
+## A trade's line. Bought or sold on without anything between, at one place within the hour, it is one line that grows
+## (QA: sixty measures of grain were sixty lines). What it adds up is not saved: after a load the next trade begins a new line.
+func _add_trade_entry(p: Dictionary, verb: String, good: StringName, qty: int, coin: int, at: String, body: String) -> void:
+	var j: Array = p.journal
+	var key := "%s|%s|%s|%d" % [verb, good, at, world_hour]
+	var last: Dictionary = j.back() if not j.is_empty() else {}
+	if exchange == null and String(last.get("trade", "")) == key:
+		last["qty"] = int(last["qty"]) + qty
+		last["coin"] = int(last["coin"]) + coin
+		last["title"] = "%s %dx %s" % [verb, int(last["qty"]), display_name(good)]
+		last["body"] = "%s %d copper in all at %s." % ["Paid" if verb == "Bought" else "Received", int(last["coin"]), at]
+		return
+	_add_journal_entry(p, &"trade", "%s %dx %s" % [verb, qty, display_name(good)], body)
+	last = (p.journal as Array).back()
+	last["trade"] = key
+	last["qty"] = qty
+	last["coin"] = coin
 
 
 func _emit_deed(kind: StringName, player_slot: int, payload: Dictionary) -> void:
@@ -1092,6 +1172,8 @@ func to_dict() -> Dictionary:
 			for g2: Variant in m.price_mult_bp:
 				mu_o[String(g2)] = int(m.price_mult_bp[g2])
 			mk_out[String(mid)] = {"name": String(m.name), "merchant_coin": int(m.merchant_coin), "stock": st_o, "price_mult_bp": mu_o}
+			if m.has("day"):
+				(mk_out[String(mid)] as Dictionary)["day"] = int(m["day"])
 		out["markets"] = mk_out
 	if not inns.is_empty():
 		var inn_out := {}
@@ -1132,14 +1214,7 @@ static func from_dict(d: Dictionary, p_needs: RefCounted = null, p_audio: Materi
 		for mk in raw_mult:
 			sim.market.price_mult_bp[StringName(str(mk))] = int(raw_mult[mk])
 
-	if d.get("markets") is Dictionary:
-		for mk2: Variant in d["markets"]:
-			var md2: Dictionary = d["markets"][mk2]
-			sim.open_market(StringName(str(mk2)), String(md2.get("name", "")), md2.get("price_mult_bp", {}), md2.get("stock", {}), int(md2.get("merchant_coin", 0)))
-	if d.get("inns") is Dictionary:
-		for ik2: Variant in d["inns"]:
-			var idd: Dictionary = d["inns"][ik2]
-			sim.open_inn(StringName(str(ik2)), String(idd.get("name", "")), int(idd.get("rate", INN_ROOM_RATE)))
+	sim.load_places(d)
 
 	if d.has("pending_compression") and d["pending_compression"] is Dictionary:
 		var pc: Dictionary = d["pending_compression"]

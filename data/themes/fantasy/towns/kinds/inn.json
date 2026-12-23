@@ -2,6 +2,7 @@
  "id": "inn",
  "doc": "Beds for the road: a room for the night, a hot supper by the fire, a tub and a stall in the yard. Open day and night; a porter keeps the door after dark. Buys the kitchen's meat and grain and the linen's cloth.",
  "types": ["inn", "wayside_inn", "posting_house", "caravanserai"],
+ "roles": ["inn"],
  "frontage": true,
  "districts": ["market", "docks"],
  "tier_min": "village",
@@ -44,7 +45,7 @@
  "till": [150, 320, 650, 1200],
  "acts": [
   {
-   "id": "hearth_tales",
+   "id": "hearth_tales", "minutes": 30,
    "label": "Trade road tales at the hearth",
    "hint": "Tell your best story to the room. A good one buys you a round; a bad one, laughter.",
    "once_per_day": true,
@@ -67,7 +68,7 @@
     "lose_text": "Knock. Knock. Knock. At dawn there is nothing at the door, and frost on the inside of the glass."}
   },
   {
-   "id": "wash_pots",
+   "id": "wash_pots", "minutes": 60,
    "label": "Work the kitchen for your supper",
    "hint": "An hour at the pots and the spit. Supper and a few coppers, and the cook remembers you.",
    "once_per_day": true,
@@ -114,7 +115,17 @@
   "norse": {"drop": ["hot_bath"], "add": [{"id": "sweat_house", "words": "an hour in the sweat-house and a plunge", "price": 5, "qty": [2, 6], "use": {"buff": {"id": "bathed", "label": "Steamed and plunged", "hours": 14}, "heal": 0.15}}, {"id": "fish_stew", "words": "a bowl of fish and barley stew", "price": 7, "qty": [6, 16], "use": {"eat": {"nutrition": 55.0, "buff": {"id": "fed_warm", "label": "Fish stew inside you", "hours": 6, "stamina": 0.1, "warmth": 0.2}}}}], "words": {"greet": ["\"Shut the door, the wind's from the sea. Bench by the long-fire is free.\"", "\"Sleep in the loft, eat at the fire. Mead's extra.\""]}},
   "latin": {"price_bp": 10500, "add": [{"id": "bath_suite", "words": "the warm, hot and cold baths, with oil", "price": 9, "qty": [2, 5], "use": {"buff": {"id": "bathed", "label": "Bathed in the old style", "hours": 16}, "heal": 0.15}}], "words": {"greet": ["\"Welcome, traveller. The baths are hot and the rooms swept. Your name for the register?\"", "\"Wine is watered at this table, unless you ask. Ask.\""]}},
   "fey": {"add": [{"id": "dream_pillow", "words": "a pillow stuffed with sleepwort", "price": 12, "qty": [1, 3], "use": {"sleep": true, "buff": {"id": "sweet_dreams", "label": "Sweet, strange dreams", "hours": 12}}}], "words": {"greet": ["\"Rooms under the roots, beds of moss. You will wake when you are rested, not before.\""]}},
-  "steppe_riders": {"stock_bp": 12000, "add": [{"id": "yard_tent", "words": "a felt tent in the caravan yard", "price": 6, "qty": [4, 10], "use": {"sleep": true}}], "words": {"greet": ["\"Your horse first, then you. Water's in the trough, tea's in the pot.\""]}}
+  "steppe_riders": {"price_bp": 9500, "stock_bp": 12000, "add": [{"id": "yard_tent", "words": "a felt tent in the caravan yard", "price": 6, "qty": [4, 10], "use": {"sleep": true}}], "words": {"greet": ["\"Your horse first, then you. Water's in the trough, tea's in the pot.\""]}},
+  "hearthfolk": {"price_bp": 9500, "stock_bp": 11000, "add": [{"id": "harvest_supper", "words": "a harvest supper of ham, new potatoes and cider", "price": 9, "qty": [6, 14], "use": {"eat": {"nutrition": 65.0, "buff": {"id": "fed_warm", "label": "A harvest supper inside you", "hours": 6, "stamina": 0.12, "warmth": 0.1}}}}], "words": {"greet": ["\"Come in out of the weather, love. Supper's on, the beds are aired, and there's singing later whether you like it or not.\""]}},
+  "fjordfolk": {"price_bp": 10000, "stock_bp": 9500, "drop": ["hot_bath"], "add": [{"id": "smoke_sauna", "words": "a turn in the smoke-sauna and a roll in the snow", "price": 5, "qty": [2, 6], "use": {"buff": {"id": "bathed", "label": "Smoked and snow-rolled", "hours": 14}, "heal": 0.15}}, {"id": "longfire_bench", "words": "a place on the bench by the long-fire for the night", "price": 6, "qty": [4, 12], "use": {"sleep": true}}], "words": {"greet": ["\"Guest right holds under this roof. Hang your axe by the door and take the bench by the fire.\"", "\"Mead's at the high table, sleep's on the benches. Wake the skald and you buy his next horn.\""]}},
+  "imperial": {"price_bp": 11500, "stock_bp": 11000, "add": [{"id": "registered_room", "words": "a numbered room with a lamp, entered in the register", "price": 22, "qty": [2, 5], "use": {"sleep": true, "buff": {"id": "well_rested", "label": "Slept in a registered room", "hours": 10}}}, {"id": "posca_cup", "words": "a cup of soldier's vinegar-water", "price": 1, "qty": [10, 24], "use": {"drink": 40.0}}], "words": {"greet": ["\"Name, origin and business, for the register. Then the baths, then supper, in that order.\""]}},
+  "clanfolk": {"price_bp": 9500, "stock_bp": 9000, "add": [{"id": "box_bed", "words": "a box bed in the wall by the peat fire", "price": 8, "qty": [2, 6], "use": {"sleep": true}}, {"id": "heather_ale", "words": "a jug of heather ale", "price": 3, "qty": [8, 20], "use": {"drink": 35.0, "buff": {"id": "warmed", "label": "Heather ale in your belly", "hours": 3}}}], "words": {"greet": ["\"No one's turned from this door, not even a man of a clan we're feuding with. Sit. Eat first, then tell us your name.\""]}},
+  "fenfolk": {"price_bp": 9500, "stock_bp": 10500, "drop": ["stall_night"], "add": [{"id": "punt_mooring", "words": "a mooring for your punt and a lantern on the post", "price": 2, "qty": [4, 10], "use": {"buff": {"id": "moored", "label": "Your boat is moored and watched", "hours": 12}}}, {"id": "eel_stew", "words": "a bowl of eel and onion stew", "price": 6, "qty": [6, 16], "use": {"eat": {"nutrition": 55.0, "buff": {"id": "fed_warm", "label": "Eel stew inside you", "hours": 6, "stamina": 0.1, "warmth": 0.15}}}}], "words": {"greet": ["\"Boots off at the door, we keep a clean floor. Room's up the ladder; the water won't reach it this year.\""]}},
+  "wellfolk": {"price_bp": 9000, "stock_bp": 10500, "add": [{"id": "bread_and_salt", "words": "bread and salt at the door, and three days a guest", "price": 1, "qty": [6, 16], "use": {"eat": {"nutrition": 15.0}}}, {"id": "courtyard_room", "words": "a cool room off the fountain court", "price": 14, "qty": [2, 6], "use": {"sleep": true, "buff": {"id": "well_rested", "label": "Slept cool by the fountain", "hours": 10}}}], "words": {"greet": ["\"You have eaten our bread and salt. For three days no one here may raise a hand to you.\"", "\"Sleep through the noon heat. The court is cool by evening and the trading starts after dark.\""]}},
+  "canopy_kin": {"price_bp": 9500, "stock_bp": 9000, "drop": ["stall_night"], "add": [{"id": "eave_hammock", "words": "a hammock under the long eaves", "price": 6, "qty": [4, 12], "use": {"sleep": true}}, {"id": "palm_wine", "words": "a gourd of palm wine", "price": 3, "qty": [8, 20], "use": {"drink": 30.0}}], "words": {"greet": ["\"Climb up, leave your sandals at the ladder. The hammocks are dry, and the fireflies come out after supper.\""]}},
+  "hedgefolk": {"price_bp": 11000, "stock_bp": 9500, "add": [{"id": "secret_bed", "words": "a feather bed, paid for partly with a small secret", "price": 4, "qty": [1, 4], "use": {"sleep": true, "buff": {"id": "sweet_dreams", "label": "A bed bought with a secret", "hours": 10}}}], "words": {"greet": ["\"Room for the night? Coin, or a little secret. Secrets go further here.\"", "\"Mind the lantern by your bed. If it goes out in the night, don't tell me.\""]}},
+  "forgefolk": {"price_bp": 10500, "stock_bp": 9000, "add": [{"id": "flue_bunk", "words": "a bunk in the warm hall over the forge flues", "price": 8, "qty": [4, 10], "use": {"sleep": true, "buff": {"id": "warmed", "label": "Slept over the flues", "hours": 8}}}, {"id": "cave_ale", "words": "a stone mug of dark cave ale", "price": 3, "qty": [10, 24], "use": {"drink": 35.0}}], "words": {"greet": ["\"Bunks over the flues, warm as a banked forge. Breakfast is at the first hammer.\""]}},
+  "goblin_warren": {"price_bp": 8500, "stock_bp": 7000, "drop": ["private_room"], "add": [{"id": "sack_pile", "words": "a pile of sacks in the corner, probably not lice", "price": 3, "qty": [4, 12], "use": {"sleep": true}}, {"id": "grub_stew", "words": "a bowl of grub stew, no questions", "price": 4, "qty": [6, 16], "use": {"eat": {"nutrition": 45.0}}}], "words": {"greet": ["\"Bed's three copper. Lock's extra. Lock's broken. Still extra.\"", "\"Sleep with your boots on, friend. Boots walk here.\""]}}
  },
  "crisis": {
   "siege": {"price_bp": 16000, "stock_bp": 5000, "drop": ["private_room", "hot_bath", "stall_night"]},

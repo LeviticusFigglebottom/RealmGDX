@@ -45,6 +45,7 @@ const STATION_STATE_TAG := 0x6B00000000000000
 ## P5 realm decrees at the war-council map-table (DirectiveDesk): a second page of choices.
 const DECREES_OPEN := "realm_decrees"
 const DECREES_BACK := "decrees_back"
+const WAR_STANDS := "war_stands"         # cloud U: "How does the war stand?" (WarStands), on a card of the campaign's
 const DECREE_PREFIX := "decree_"
 ## Plots against the ruler (PlotDesk, SIM_CONTRACT §20.12): a third page of choices at the map-table.
 const PLOTS_OPEN := "realm_plots"
@@ -1742,6 +1743,13 @@ func _ensure_modal_built() -> void:
 func _on_card_choice(choice_id: String) -> void:
 	if not is_modal_open() or not _by_id.has(_active_station_id):
 		return
+	if choice_id == WAR_STANDS:
+		var asked := _active_slot_id
+		close_station(true)
+		var wc: Node = get_parent().get_node_or_null(ValleyWarCampaign.NODE_NAME)
+		if wc is ValleyWarCampaign:
+			(wc as ValleyWarCampaign).show_stands(asked)
+		return
 	if choice_id == DECREES_OPEN or choice_id == DECREES_BACK:   # P5: the map-table's realm decrees page
 		ensure_slot_initialized(_active_slot_id)["decree_mode"] = choice_id == DECREES_OPEN
 		_refresh_modal()
@@ -1951,6 +1959,7 @@ func _refresh_modal() -> void:
 			choices.append({"id": a_id, "text": _choice_words(String(ad.get("label", ""))), "hint": a_hint, "enabled": a_on})
 		if desk != null:
 			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Taxes, peace and war, the levy, the walls", "enabled": true})
+			choices.append({"id": WAR_STANDS, "text": ValleyWarCampaign.words("stands.choice"), "hint": ValleyWarCampaign.words("stands.choice_hint"), "enabled": true})
 		if pdesk != null:
 			var ruler := pdesk.is_ruler(_active_slot_id)
 			choices.append({"id": PLOTS_OPEN, "text": pdesk.text("plot.page.open.ruler" if ruler else "plot.page.open"),

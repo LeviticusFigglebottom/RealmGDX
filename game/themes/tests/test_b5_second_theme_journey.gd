@@ -256,10 +256,11 @@ func _go() -> void:
 	dp.open_stall(keeper)
 	await _frames(2)
 	var sb := dp._card.choice_button_at(0) if dp._card != null else null
+	var had_button := sb != null            # (the card is made anew after a trade, and this button with it)
 	if sb != null:
 		sb.pressed.emit()
 	await _frames(2)
-	u.check(sf.exchange != null and sb != null and sf.goods_of(0, &"grain") == grain0 + 1 and sf.coin_of(0) == coin_m0
+	u.check(sf.exchange != null and had_button and sf.goods_of(0, &"grain") == grain0 + 1 and sf.coin_of(0) == coin_m0
 		and ledger.carried(0, pay_first) < pay0 and not sf.last_exchange.is_empty(),
 		"J9: the stall card's button buys a measure with %.2f %s; the purse stays %d" % [pay0 - ledger.carried(0, pay_first), pay_first, sf.coin_of(0)], sf.last_exchange)
 	if dp._card != null:

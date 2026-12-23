@@ -19,6 +19,8 @@
   "poor": {"chronicle_max": {"prosperity": 0.3}}
  },
  "crises": {"at_war": "war", "unrest": "unrest"},
+ "crisis_of_reason": {"siege": "siege", "famine": "famine", "fire": "fire", "ruins": "fire", "war": "war", "unrest": "unrest"},
+ "crisis_of_reason_doc": "The town's felt reasons (TownPressure tokens, from the Chronicle's settlement row) as crisis ids: how Belorgard and every region town read a crisis live.",
  "crises_doc": "A fact that is also a crisis at the town (TownModel's crisis ids): the Chronicle's war and unrest reach the shelves, the hours and the rhythm's curfew.",
  "wealth_cuts": [0.3, 0.55, 0.8],
  "wealth_cuts_doc": "A settlement record without a wealth takes it from the Chronicle's prosperity: below the first cut poor (0), then common, well off, rich.",

@@ -45,7 +45,7 @@
  "till": [200, 420, 850, 1600],
  "acts": [
   {
-   "id": "tasting_flight",
+   "id": "tasting_flight", "minutes": 30,
    "label": "Sit for a tasting flight and name the brews (2 copper)",
    "hint": "Five cups, five brews, unnamed. Name them all and the brewer pours you a sixth from the cellar and puts your name on the board.",
    "cost": 2,
@@ -68,7 +68,7 @@
     "lose_text": "The barrel goes left. You go right. The cobbles meet your knees."}
   },
   {
-   "id": "turn_the_mash",
+   "id": "turn_the_mash", "minutes": 60,
    "label": "Turn the mash with the long paddle for an hour",
    "hint": "Hot, sweet steam and aching arms. A copper wage and a jug of the last batch.",
    "once_per_day": true,
@@ -76,7 +76,7 @@
    "text": "Round and round the tun. The brewer tastes, nods, and pays you five copper and a jug."
   },
   {
-   "id": "brew_cask",
+   "id": "brew_cask", "minutes": 240,
    "label": "Brew a cask of your own in the brewer's copper",
    "hint": "Your malt, the brewer's copper and barm. Seal it tight and it keeps; drive the bung in crooked and in three days it is vinegar.",
    "cost": 12,
@@ -100,7 +100,7 @@
     "lose_text": "The tap gives a thin sour trickle. The seal failed months ago. The pickler pays four copper for the lot, and you taste it so you know."}
   },
   {
-   "id": "feast_pour",
+   "id": "feast_pour", "minutes": 90,
    "label": "Pour for a guild feast in the brewer's name",
    "hint": "The guild wants ale to suit its guests. Choose the brew well and the hall drinks your health; pour a sour cask and the whole guild remembers your face.",
    "once_per_day": true,
@@ -122,7 +122,7 @@
    "lose_text": "A drayman's whip cracks over your head. \"That's Thursday's order, that is.\""}
  },
  "lord": {
-  "id": "excise",
+  "id": "excise", "minutes": 60,
   "label": "Gauge the tuns and collect the excise",
   "hint": "Your right to tax every barrel brewed in the town. The brewer has a second set of books, no doubt.",
   "rank_min": 3,

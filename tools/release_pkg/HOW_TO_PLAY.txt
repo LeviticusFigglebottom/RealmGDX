@@ -96,8 +96,8 @@ whole game can also be played with a gamepad (section 5).
       for a few coppers. At the anvil itself, E opens the farrier's trade.
     - The training yard: Ser Aldric of Belorgard will spar with you (E).
       He fights fair and yields before he falls. The weapon rack by the
-      smithy (E) arms you from its blades, axes, hammers, spears, bows and
-      staves; your four weapon slots hold what you carry.
+      smithy (E) sells blades, axes, hammers, spears, bows and staves; a
+      good blade costs many times what you arrive with.
     - The market: at a working stall (E) the keeper sells grain by the
       measure. A quick hand can lift something while the keeper looks away.
     - The notice board on the square (E): take on a notice and it goes into
@@ -181,8 +181,8 @@ whole game can also be played with a gamepad (section 5).
   MAGIC
     Spells need a staff in hand. With a staff, the attack (left mouse) or G
     casts the spell you have chosen. A spell on your quick bar is chosen by
-    its number (1 to 7); in the Sunken Flagon 5, 6 and 7 choose Flame, Tide
-    and Storm.
+    its number (1 to 7). If you began as a caster, 5, 6 and 7 hold spells
+    you know; in the Sunken Flagon they choose Flame, Tide and Storm.
     While the staff is in hand, the lower right corner shows the three
     substances, the one you have chosen marked with a diamond, and what your
     next cast will be. Fire spreads
@@ -432,6 +432,11 @@ whole game can also be played with a gamepad (section 5).
     Settings:  %APPDATA%\Godot\app_userdata\Realm\
   Removing the settings files resets your keys and options; your saves in
   saves\ are not touched.
+
+  IMPORTANT: every playtest build uses this same folder. Do not open a journey
+  from this build with an older one (18 or 21 December): the older build shows
+  an empty journey, and saving there replaces your real one. Delete the older
+  build, or copy the saves\ folder somewhere safe first.
 
 --------------------------------------------------------------------------------
 8. IF SOMETHING GOES WRONG

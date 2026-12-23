@@ -14,7 +14,7 @@ extends Node
 ##            bolts), parry_triggered and enemy_attack_resolved "blocked" from Aldric's own blows
 ##   road     the three Watchtower Crag outlaws down (ValleyCombatEncounters' targets)
 ##   stable   prod-mount's `mount_acquired` (bought, or earned through `quest_offer_taken`)
-##   barrow   mounted within BARROW_REACH_M of the Sunken Barrow's archway, or into the barrow by its portal
+##   barrow   mounted within BARROW_REACH_M of the archway of the Hollowbone Barrow, or gone down into it
 ## It also keeps the orientation card (OnboardingOverlay.set_quest_beat) on the current step, offers the skip in the
 ## journal (JournalScreen.quest_actions_provider), and speaks the step's lines through toasts and the talk panel.
 ## Per player slot (the scene's local slot); no singletons; no RNG.
@@ -89,8 +89,9 @@ static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
 
 ## The rest hook (LivingValley.action_rest_tavern): when the rest went through (the surfaces' rest count grew), the
 ## living clock runs on to first light (WAKE_HOUR) through LivingClock.advance_minutes, the sky follows, and the
-## orientation counts the night. Returns the clock move.
-static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
+## orientation counts the night. Returns the clock move. `at_flagon`: the bed was Marta's: he has reached her door and been
+## taken in, so the night counts for the whole of the first evening (QA, 2026-12-22). A bed elsewhere is only a night.
+static func after_rest(valley: Node, rest_count_before: int, at_flagon := false) -> Dictionary:
 	var s: Object = valley.get(&"session") as Object
 	if s == null or s.get(&"chronicle") == null:
 		return {}
@@ -98,6 +99,12 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	var ps: Dictionary = (s.get(&"surfaces") as Object).call(&"player_state", sl)
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
 		return {"ok": false, "reason": "no rest"}
+	var o := of(valley)
+	if at_flagon:
+		o._event("at_flagon")
+		o._event("welcomed")
+		if o.line() != null:
+			o.line().marta_learns(sl, LineT.MARTA_GUEST)
 	var res := sleep_until_morning(valley)
 	# Lane N (QA audit 1 round 2): a night in a bed mends the body, not only the purse's record of it (ValleySurfaces
 	# set its hp to the maximum; the fighter woke at hp 31 of 100 after three paid nights).
@@ -106,10 +113,35 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 		var vit: Object = (pa as Object).get(&"vitals")
 		vit.set(&"hp", float(vit.get(&"max_hp")))
 		vit.set(&"stamina", float(vit.get(&"max_stamina")))
-	var o := of(valley)
 	o._event("rested")
 	o._poll_facts()
 	return res
+
+
+## Marta opens a talk (`resp`, before it is shown; `store`: the people it is held in). To one who has slept in her house, or
+## whom she has spoken with where these people do not remember it (a load builds the village's anew; the Flagon keeps its own), she
+## does not speak as to a new face, nor find his face out a second time.
+static func marta_opens(valley: Node, resp: Dictionary, store: Object) -> Dictionary:
+	var o := of(valley)
+	var l := o.line()
+	var lines: Array = resp.get("lines", [])
+	if l == null or not l.has_slot(o.slot) or store == null or o._marta_heard.has(store.get_instance_id()) or lines.is_empty():
+		return resp
+	o._marta_heard[store.get_instance_id()] = true
+	var knows := l.marta_knows(o.slot)
+	l.marta_learns(o.slot, LineT.MARTA_KNOWS)
+	if knows == LineT.MARTA_NEW or not (String((lines[0] as Dictionary).get("kind", "")) in ["greet", "personal_tie"]):
+		return resp
+	var tie: Dictionary = resp.get("personal_tie", {})
+	var words := LineT.marta_words(knows, String(tie.get("kind", "")), String(tie.get("item", "")))
+	if words == "":
+		return resp
+	var out := resp.duplicate(true)
+	((out["lines"] as Array)[0] as Dictionary)["text"] = words
+	return out
+
+
+var _marta_heard: Dictionary = {}        # the people (a store's instance id) in which she has opened a talk with him
 
 
 ## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep), counted from the minute
@@ -801,7 +833,7 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	if l == null or not l.is_active(slot):
 		return []
 	var out: Array = []
-	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.flavour(slot)):
+	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.words_key(slot, l.current_step_id(slot))):
 		out.append({"who": npc, "text": String(t), "kind": "orientation"})
 	return out
 
@@ -1048,7 +1080,7 @@ func _on_step_completed(p_slot: int, step_id: String) -> void:
 		_offer_stable(false)
 	if step_id == "yard":
 		_yard_arms(false)
-	_toast(LineT.step_text(step_id, "done", l.flavour(slot) if l != null else "blade"))
+	_toast(l.done_words(slot, step_id) if l != null else LineT.step_text(step_id, "done", "blade"))
 
 
 func _on_step_started(p_slot: int, step_id: String) -> void:
