@@ -14,7 +14,8 @@ extends Node
 ## file_levels.json, else the RMS of a WAV's samples). An estimate: reverb, filters, panning and masking are left out.
 ##
 ## A sound "played" at -79 dB or less, on a muted bus or that never comes above it is SILENT and listed apart. A sound above
-## that but under AUDIBLE_DB at the listener is FAINT: it runs, and is not counted as heard. Checks that run headless mute Master
+## that but out of a placed sound's max_distance for its whole life is BEYOND: a voice spent on nothing. One that is
+## in reach but under AUDIBLE_DB at the listener is FAINT: it runs, and is not counted as heard. Checks that run headless mute Master
 ## themselves; that mute is no player's, so headless it is left out (`count_master_mute` = true counts it).
 ##
 ## Seen besides: a voice taken away from a sound that had not ended (`stolen`, pools steal in turn), requests the bank
@@ -42,6 +43,7 @@ class Voice:
 	var span := 0.0
 	var gain_top := -200.0              # loudest gain without the file's own level: tells silent from quiet
 	var was_on := false
+	var reached := true                 # a placed one: ever within its max_distance
 
 
 var host: Node = null:                    # LivingValley or another scene; duck typed
@@ -314,6 +316,7 @@ func _watch(v: Voice, dt: float, at: Vector3) -> void:
 		var d := p.global_position.distance_to(at)
 		if not v.row.has("dist"):
 			v.row["dist"] = snappedf(d, 0.1)
+		v.reached = v.reached or p.max_distance <= 0.0 or d < p.max_distance or gain <= SILENT_DB
 		gain = falloff_db(p, d) if gain > SILENT_DB else -200.0
 	elif gain <= SILENT_DB:
 		gain = -200.0
@@ -333,6 +336,7 @@ func _begin(v: Voice, s: AudioStream) -> void:
 	v.gain_top = -200.0
 	v.sum = 0.0
 	v.span = 0.0
+	v.reached = v.kind != 1
 	v.last_pos = 0.0
 	var len_s := s.get_length() if s != null else 0.0
 	var pitch: float = v.node.get(&"pitch_scale")
@@ -377,12 +381,18 @@ func _end(v: Voice, how: String) -> void:
 	r["s"] = snappedf(v.span, 0.01)
 	r["top"] = snappedf(v.top, 0.1)
 	r["level"] = snappedf(linear_to_db(sqrt(v.sum / v.span)), 0.1) if v.span > 0.0 and v.sum > 0.0 else -200.0
-	r["heard"] = "silent" if v.gain_top <= SILENT_DB else ("heard" if v.top > AUDIBLE_DB else "faint")
+	r["heard"] = _verdict(v)
 	if how == "stolen":
 		r["left"] = snappedf(v.ends - v.age, 0.01) if v.ends < INF else -1.0
 		_stolen.append(r)
 	rows.append(r)
 	_write(r)
+
+
+static func _verdict(v: Voice) -> String:
+	if not v.reached:
+		return "beyond"
+	return "silent" if v.gain_top <= SILENT_DB else ("heard" if v.top > AUDIBLE_DB else "faint")
 
 
 func _write(r: Dictionary) -> void:
@@ -500,7 +510,7 @@ func _on_caption(_slot: int, _cue: StringName, text: String, bus: StringName) ->
 
 ## A new scene from here on. The last one is summed (when it lasted at all).
 func mark(p_scene: String, p_place := "") -> void:
-	if _scene_t > 0.5:
+	if _scene_t > 0.0:
 		sums.append(sum_up())
 		_write(sums[-1])
 	rows.clear()
@@ -530,7 +540,7 @@ func sum_up() -> Dictionary:
 			r["s"] = v.span
 			r["top"] = v.top
 			r["level"] = linear_to_db(sqrt(v.sum / v.span)) if v.sum > 0.0 else -200.0
-			r["heard"] = "silent" if v.gain_top <= SILENT_DB else ("heard" if v.top > AUDIBLE_DB else "faint")
+			r["heard"] = _verdict(v)
 			all.append(r)
 			v.sum = 0.0                                          # a loop that runs on is told anew in the next scene
 			v.span = 0.0
@@ -579,7 +589,7 @@ func sum_up() -> Dictionary:
 
 
 func finish() -> Array[Dictionary]:
-	if _scene_t > 0.5:
+	if _scene_t > 0.0:
 		sums.append(sum_up())
 		_write(sums[-1])
 	if out != null:

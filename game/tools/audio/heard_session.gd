@@ -3,7 +3,9 @@ extends SceneTree
 ## scenario a run, by keys where the project's drivers have keys (QA's qa_play_lib) and set down by the harness where not.
 ##
 ##   REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/heard_session.gd -- scen=night [out=DIR] [seed=11]
-##   scen: day night country weather forge inn barrow vault ride fight siege biomes beds menu
+##   rec=1: the mixer's own output of the whole run goes to heard_<scen>.wav, with the second each scene begins in
+##   heard_<scen>_scenes.json (world_recorder.gd of the mix lane; effects on Master run before its mute)
+##   scen: day night weather forge inn barrow vault ride fight siege biomes cost beds menu housefire
 ##
 ## Headless hides sound that a player hears. What this driver does about each (nothing of it is reported as silence):
 ##   - Master is muted by every check and by the game itself headless: the gauge leaves that mute out.
@@ -19,7 +21,10 @@ const LJ := preload("res://tests/life/life_journey.gd")
 var g: HeardGauge
 var p: QP
 var v: LivingValley
-var args := {"scen": "day", "out": "user://heard", "seed": "11"}
+const RECORDER := "res://tools/audio/world_recorder.gd"
+var rec: RefCounted
+var rec_marks: Array = []
+var args := {"rec": "0", "scen": "day", "out": "user://heard", "seed": "11"}
 
 
 func _initialize() -> void:
@@ -35,7 +40,11 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(args["out"])
 	var scen: String = args["scen"]
 	g = HeardGauge.mount(self, String(args["out"]).path_join("heard_%s.jsonl" % scen))
-	if scen in ["beds", "menu"]:
+	if args["rec"] == "1" and ResourceLoader.exists(RECORDER):
+		rec = (load(RECORDER) as GDScript).new()
+		rec.call(&"start", 20.0)
+		process_frame.connect(_rec_frame)
+	if scen in ["beds", "menu", "housefire"]:
 		await call("_" + scen)
 	else:
 		p = QP.new(self, "heard_" + scen)
@@ -47,6 +56,7 @@ func _run() -> void:
 		_like_play()
 		await call("_" + scen)
 	var sums := g.finish()
+	_rec_save(scen)
 	print("\n===== HEARD %s (seed %s) =====" % [scen, args["seed"]])
 	for s: Dictionary in sums:
 		if s["scene"] != "start":
@@ -56,6 +66,26 @@ func _run() -> void:
 		await p.finish()
 	g.free()
 	quit(0)
+
+
+func _rec_frame() -> void:
+	rec.call(&"pump")
+	var now := [g.scene, g.place]
+	if rec_marks.is_empty() or rec_marks[-1]["scene"] != now[0] or rec_marks[-1]["place"] != now[1]:
+		rec_marks.append({"scene": now[0], "place": now[1], "at_s": snappedf((rec.get(&"frames") as PackedVector2Array).size() / AudioServer.get_mix_rate(), 0.1)})
+
+
+func _rec_save(scen: String) -> void:
+	if rec == null:
+		return
+	process_frame.disconnect(_rec_frame)
+	var pcm: PackedVector2Array = rec.call(&"stop")
+	var base := String(args["out"]).path_join("heard_" + scen)
+	var err: Error = rec.call(&"save_wav", pcm, base + ".wav")
+	var f := FileAccess.open(base + "_scenes.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(rec_marks, " "))
+	f.close()
+	print("HEARD recorded %.0f s, lost %d frames, error %d" % [pcm.size() / AudioServer.get_mix_rate(), rec.get(&"lost"), err])
 
 
 ## What a window would have and headless leaves out.
@@ -76,7 +106,7 @@ func _like_play() -> void:
 		var nv := NatureVoice.new()
 		nv.name = "NatureVoice"
 		nv.region = region
-		nv.seed_val = w.ground_seed
+		nv.seed_val = v.valley_seed
 		nv.basin = String(w.biome_id)
 		nv.focus_fn = w._overworld_focus_points
 		nv.night_fn = func() -> float: return SoundFacts.night_of(g.facts.hour) if g.facts != null else 0.0
@@ -349,6 +379,65 @@ func _vault() -> void:
 	await create_timer(25.0).timeout
 
 
+## Point 6's baseline: what the audio nodes take of a frame, what the sound holds in memory, what a door loads.
+func _cost() -> void:
+	await _at(_green(), 4.0)
+	g.mark("cost", "the green")
+	var o := v.hud_orchestrator
+	var nodes := {"SoundBank._process": [v.sound_bank, &"_process"], "WorldAudioBridge._physics_process": [v.audio_bridge, &"_physics_process"],
+		"SpatialAcousticsDirector._process": [o.acoustics_director, &"_process"], "AdaptiveMusicDirector._process": [o.music_director, &"_process"],
+		"NatureVoice._process": [v.world.nature_voice, &"_process"], "WaterVoice._process": [v.world._terrain_root.get_node(^"WaterVoice"), &"_process"]}
+	if WorldSound.of(v) != null:
+		nodes["WorldSound._process (facts, no layer)"] = [WorldSound.of(v), &"_process"]
+	var sum := 0.0
+	for k: String in nodes:
+		var n: Object = nodes[k][0]
+		var a: Array[float] = []
+		for _i in 300:
+			var t := Time.get_ticks_usec()
+			n.call(nodes[k][1], 1.0 / 60.0)
+			a.append(float(Time.get_ticks_usec() - t))
+		a.sort()
+		var mean := 0.0
+		for x in a:
+			mean += x / a.size()
+		sum += mean
+		print("COST frame %-38s mean %.0f us, median %.0f, p99 %.0f, worst %.0f" % [k, mean, a[150], a[297], a[299]])
+	print("COST frame all of them %.0f us" % sum)
+	_held("in the valley")
+	for down: bool in [true, false]:
+		LoadTrace.spans.clear()
+		v.action_toggle_dungeon()
+		print("COST barrow door %s: %s" % ["down" if down else "up", str(LoadTrace.spans)])
+		await p.idle(4.0)
+	_held("after the barrow")
+	g.mark("cost", "done")
+
+
+func _held(when: String) -> void:
+	const CA := preload("res://tools/audio/cost_audio.gd")
+	var seen := {}
+	var by := {}
+	for k: String in v.sound_bank._stream_cache:
+		var c: Dictionary = v.sound_bank._stream_cache[k]
+		var s: AudioStream = c["stream"]
+		var kk := "%s %s" % [c["kind"], c["source"]]
+		seen[s.get_instance_id()] = true
+		by[kk] = int(by.get(kk, 0)) + CA.bytes_of(s)
+	for k: String in v.hud_orchestrator.music_director._stem_cache:
+		var s2: AudioStream = v.hud_orchestrator.music_director._stem_cache[k]["stream"]
+		if not seen.has(s2.get_instance_id()):
+			by["music stems (muted in play)"] = int(by.get("music stems (muted in play)", 0)) + CA.bytes_of(s2)
+	for pl: Node in v.find_children("*", "AudioStreamPlayer", true, false) + v.find_children("*", "AudioStreamPlayer3D", true, false):
+		var s3 := pl.get(&"stream") as AudioStream
+		if s3 != null and not seen.has(s3.get_instance_id()):
+			seen[s3.get_instance_id()] = true
+			by["held by players only"] = int(by.get("held by players only", 0)) + CA.bytes_of(s3)
+	for k: String in by:
+		by[k] = "%.2f MB" % (int(by[k]) / 1048576.0)
+	print("COST memory %s: %s; %d players" % [when, str(by), v.find_children("*", "AudioStreamPlayer", true, false).size() + v.find_children("*", "AudioStreamPlayer3D", true, false).size()])
+
+
 # ------------------------------------------------------------------ without the valley
 
 ## Which bed each of the 37 biomes has, and how loud (the harness asks; in play only the start's biome is ever asked).
@@ -382,3 +471,26 @@ func _menu() -> void:
 	sb.set_music(&"shop_theme", 3.0, 0, -14.0)
 	await create_timer(20.0).timeout
 	menu.free()
+
+
+## A fire in a house, as MatterWatch tells the bridge of it in the inn: begun, burning for 90 s, put out; then 30 s more.
+func _housefire() -> void:
+	var bank := SoundBank.new()
+	root.add_child(bank)
+	bank.setup()
+	var br := WorldAudioBridge.new()
+	root.add_child(br)
+	br.setup(bank, null, 0, int(args["seed"]))
+	var fire := {"pos": Vector3(4, 0, 0)}
+	g.mark("housefire", "burning")
+	br._active_fires["1:1"] = {"pos": fire["pos"], "acc": 0.0, "slot": 0}       # as _on_matter_fire_started
+	br.on_fire_event(&"ignite", fire["pos"], 0)
+	await create_timer(90.0).timeout
+	br._active_fires.erase("1:1")                                              # as _on_matter_fire_out
+	br.on_fire_event(&"douse", fire["pos"], 0)
+	await create_timer(3.0).timeout
+	g.mark("housefire", "after it is out")
+	await create_timer(20.0).timeout
+	g.mark("housefire", "done")
+	br.free()
+	bank.free()

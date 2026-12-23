@@ -84,7 +84,7 @@ func _run() -> void:
 	var p2 := _player(_tone(0.5), &"Voice", 0.0)
 	await _wait(0.3)
 	s = g.sum_up()
-	_check(_row(s, "heard").is_empty() and (s["cues"] as Array).size() >= 1 and int(_row(s, "silent")["n"]) == 1 or (s["cues"] as Array).size() == 2, "planted: a sound at -80 dB and one on a muted bus are silent: %s" % str(s["cues"]))
+	_check(int(_row(s, "silent").get("n", 0)) == 2, "planted: a sound at -80 dB and one on a muted bus are silent: %s" % str(s["cues"]))
 	_check((s["cues"] as Array).all(func(c: Dictionary) -> bool: return c["heard"] == "silent"), "planted: nothing of it is called heard")
 	_check(float(s["starts_per_min"]) == 0.0 and int(s["voices_max"]) == 0, "and it is no voice")
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Voice"), false)
@@ -121,7 +121,7 @@ func _run() -> void:
 	g.mark("far")
 	p3.play()
 	await _wait(0.3)
-	_check(_row(g.sum_up(), "heard").is_empty(), "planted: beyond max_distance it is not heard")
+	_check(String(g.sum_up()["cues"][0]["heard"]) == "beyond", "planted: beyond max_distance it is not heard")
 	p3.free()
 
 	# The bank's pool: 32 voices; the 33rd takes one that had not ended.
