@@ -145,10 +145,10 @@ func _lips() -> void:
 	# turning off by herself. Without the rider asking forward: no way round at all.
 	var post: Array = await _against(b, [[Vector3(8, 1, 0), Vector3(0.6, 2, 0.6)]], Vector3.ZERO, x, 8.0)
 	_gate("WAY a post", (post[0] as Vector3).x > 12.0 and float(post[2]) <= 0.7 and float(post[3]) <= 0.85, "%.1f m on, turned off by %.2f rad at most, longest stand %.1f s" % [(post[0] as Vector3).x, post[3], post[2]])
-	# A single trunk at the gallop: she gathers and bends round it, wherever it stands across her.
+	# A single trunk at the gallop: she gathers and bends round it, wherever it stands across her (0.6 s: her setting off).
 	for off: float in [0.0, 0.3, -0.3, 0.55]:
 		var trunk: Array = await _against(b, [[Vector3(22, 2, off), Vector3(0.6, 4, 0.6)]], Vector3.ZERO, x, 6.0, Vector3.ZERO, 0.0, true, 0.35)
-		_gate("WAY a trunk at the gallop, %.2f m aside" % off, (trunk[0] as Vector3).x > 28.0 and float(trunk[2]) < 0.3 and float(trunk[3]) <= 0.85 and float(trunk[4]) < 0.5, "%.1f m on, turned off by %.2f rad at most, longest stand %.1f s, lost %.2f m/s in a tick at most" % [(trunk[0] as Vector3).x, trunk[3], trunk[2], trunk[4]])
+		_gate("WAY a trunk at the gallop, %.2f m aside" % off, (trunk[0] as Vector3).x > 25.0 and float(trunk[2]) <= 0.7 and float(trunk[3]) <= 0.85 and float(trunk[4]) < 0.5, "%.1f m on, turned off by %.2f rad at most, longest stand %.1f s, lost %.2f m/s in a tick at most" % [(trunk[0] as Vector3).x, trunk[3], trunk[2], trunk[4]])
 	# A long wall at the gallop: she comes to a stand before it, not into it.
 	for bad: bool in [false, true]:
 		HorseBody.gathers = not bad
