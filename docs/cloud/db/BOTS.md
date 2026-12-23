@@ -118,7 +118,26 @@ column is the finding. The wayfarer den and hold rows were played just before ti
 tier 1 changed after). At tier 3 the hero is given what a journey would have given him by then (bots.json `fit`: a steel
 sword for the starting dagger, armour turning 0.12 more): with the starting gear steady clears almost no delve. Minutes
 are of play inside, not counting trips to town, and remain well under the size bands' 30-90 for a delve. Not run on
-these numbers: the novice, deep delves, delves under the three other settings, more than one seed.
+these numbers: the novice, most deep delves, delves under the three other settings, more than one seed.
+
+### Deep delves (tier 5, wayfarer), a part of the run
+
+The run was cut off when its machine restarted: 20 of 50 runs, 11 kinds. The expert cleared 7 of 9, the steady player
+1 of 11, in 11 to 41 minutes. So on the default setting a deep delve is a place for a player who reads tells.
+
+| kind | steady | expert |
+|---|---|---|
+| barrow | gave up, 4 falls, 12 min | cleared, 0 falls, 29 min |
+| beast_nest | gave up, 2 falls, 14 min | cleared, 1 falls, 26 min |
+| catacomb | gave up, 2 falls, 31 min | cleared, 0 falls, 27 min |
+| cave | gave up, 2 falls, 34 min | cleared, 0 falls, 36 min |
+| crypt | gave up, 3 falls, 40 min | cleared, 0 falls, 25 min |
+| cult_shrine | cleared, 0 falls, 41 min | cleared, 0 falls, 28 min |
+| delve_hold | gave up, 1 falls, 36 min | cleared, 0 falls, 22 min |
+| dragon_roost | gave up, 4 falls, 13 min | gave up, 3 falls, 17 min |
+| fey_hollow | gave up, 2 falls, 26 min | gave up, 1 falls, 38 min |
+| flooded_depth | gave up, 1 falls, 30 min | not run |
+| haunted_manor | gave up, 3 falls, 38 min | not run |
 
 ## Results
 

@@ -21,14 +21,14 @@
  "levels": [
   {
    "name": "the chapel",
-   "size": [640, 176, 440],
+   "size": [640, 192, 440],
    "entry": "chapel",
    "exit": "lodge",
    "rooms": {
     "chapel": {
      "at": [300, 222],
      "half": [64, 80],
-     "floor": 104,
+     "floor": 120,
      "ceil": 58,
      "shape": "rect",
      "role": "entrance",
@@ -39,7 +39,7 @@
     "lodge": {
      "at": [110, 222],
      "half": [52, 52],
-     "floor": 104,
+     "floor": 120,
      "ceil": 52,
      "shape": "rect",
      "role": "stair_down",
@@ -47,9 +47,9 @@
      "label": "the sexton's stair"
     },
     "ante": {
-     "at": [530, 300],
+     "at": [560, 300],
      "half": [60, 60],
-     "floor": 24,
+     "floor": 48,
      "ceil": 54,
      "shape": "rect",
      "role": "stair_up",
@@ -57,9 +57,9 @@
      "label": "the last stair"
     },
     "heir": {
-     "at": [530, 120],
+     "at": [560, 120],
      "half": [44, 40],
-     "floor": 24,
+     "floor": 48,
      "ceil": 50,
      "shape": "rect",
      "role": "secret",
@@ -68,9 +68,10 @@
     },
     "tomb": {
      "at": [300, 300],
-     "half": [112, 112],
+     "half": [156, 112],
      "floor": 24,
-     "ceil": 64,
+     "ceil": 76,
+     "steps": {"side": "e", "rise": 24},
      "shape": "rect",
      "role": "boss",
      "purpose": "founders_tomb",
@@ -83,7 +84,7 @@
     {"a": "ante", "b": "tomb", "kind": "door", "w": 52, "lock": {"id": "lock1", "kind": "seal", "key": "effigies"}},
     {"a": "ante", "b": "heir", "w": 36, "h": 40, "secret": {"id": "sec0", "room": "heir", "tell": "odd_brick"}}
    ],
-   "views": [{"kind": "well", "from": "chapel", "to": "tomb", "lo": [280, 78, 262], "hi": [320, 104, 298]}]
+   "views": [{"kind": "well", "from": "chapel", "to": "tomb", "lo": [280, 78, 262], "hi": [320, 120, 298]}]
   },
   {
    "name": "the family vaults",
@@ -221,7 +222,7 @@
   "choice": "give_it_back",
   "way_out": "hoist"
  },
- "stores": {"1": [["healing_draught", 1], ["bandages", 1]]},
+ "stores": {"0": [["healing_draught", 1], ["bandages", 2]], "1": [["healing_draught", 1], ["bandages", 1]]},
  "packs": [
   {"room": "elders", "role": "guard", "species": "skeleton", "count": [1, 2]},
   {"room": "loculi", "role": "guard", "species": "restless_ghost", "count": [1, 1]},

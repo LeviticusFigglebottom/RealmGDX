@@ -18,7 +18,8 @@ extends RefCounted
 ## Pure and worker-safe (files through SiteDungeonBuilder.data's locked cache); ids only, every noun is the theme's.
 ##
 ## Plan keys only a preset has: `preset` (its id), rooms' `name`, `L.entries` (rooms a link sets a body down in beside
-## the level's own entry), `L.views` (openings one room is seen through from another: SiteDungeonBuilder._views).
+## the level's own entry), `L.views` (openings one room is seen through from another: SiteDungeonBuilder._views), a
+## room's `steps` {side, rise} (it is come down into: SiteDungeonBuilder._lay_steps).
 
 const INDEX_SUB := "dungeons/handmade/index.json"
 const DOC_SUB := "dungeons/handmade/%s.json"
@@ -63,13 +64,18 @@ static func of(p: Dictionary) -> Dictionary:
 	return doc(id) if id != "" else {}
 
 
+## A plan may carry its author's words itself (`words`: DbBarrow, which has no document).
+static func _words_of(p: Dictionary) -> Dictionary:
+	return p.get("words", of(p).get("words", {}))
+
+
 static func word(p: Dictionary, key: String) -> String:
-	var w: Variant = (of(p).get("words", {}) as Dictionary).get(key, "")
+	var w: Variant = _words_of(p).get(key, "")
 	return String(w) if w is String else ""
 
 
 static func words(p: Dictionary, key: String) -> Array:
-	var w: Variant = (of(p).get("words", {}) as Dictionary).get(key, [])
+	var w: Variant = _words_of(p).get(key, [])
 	return w as Array if w is Array else []
 
 
@@ -155,6 +161,8 @@ static func _level(D: Dictionary, li: int, kind: String, style: String, K: Dicti
 			hi = Vector3i(int(at[0]) + int(half[0]), fy + int(r.get("ceil", 56)), int(at[1]) + int(half[1])), floor_y = fy,
 			shape = String(r.get("shape", "rect")), role = String(r.get("role", "room")), purpose = String(r.get("purpose", "")),
 			zone = 0, depth = 0, tags = (r.get("tags", []) as Array).duplicate(), features = ft, cell = Rect2i(n - 1, 0, 1, 1)}
+		if r.has("steps"):               # come down into by steps along one wall: a way in that wall ends at their head
+			rooms[id]["steps"] = {side = String((r.steps as Dictionary).side), rise = int((r.steps as Dictionary).rise)}
 		floors[fy] = true
 	var edges: Array = []
 	for e: Dictionary in A.get("edges", []):
@@ -220,7 +228,13 @@ static func route(a: Dictionary, b: Dictionary, e: Dictionary, w: int) -> Array:
 		pts.append(Vector2i(pa.x, mz))
 		pts.append(Vector2i(pb.x, mz))
 	pts.append(pb)
-	return _climb(pts, int(a.floor_y), int(b.floor_y), w)
+	return _climb(pts, way_y(a, sa), way_y(b, sb), w)
+
+
+## The height a way in wall `side` of room `r` has: its floor, or the head of its steps when they stand along that wall.
+static func way_y(r: Dictionary, side: String) -> int:
+	var st: Dictionary = r.get("steps", {})
+	return int(r.floor_y) + (int(st.rise) if String(st.get("side", "")) == side else 0)
 
 
 static func _door(r: Dictionary, c: Vector2i, side: String, at: int) -> Vector2i:

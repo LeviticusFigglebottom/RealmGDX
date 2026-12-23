@@ -1,0 +1,321 @@
+extends SceneTree
+## Cloud DB (docs/cloud/db/HOME_SITE.md): the great boss of the default game, from New Journey, by keys. The Title's own
+## buttons; then W with the camera turned, the mouse for the blow and the guard, the dodge key, the quick item, and the
+## interact key where the HUD shows words. The region is off, as a player finds the game.
+##   BE1  E at the barrow's mouth by its words, and down
+##   BE2  W through the halls to the room before his; the words name the bundle, E reads it: his weakness is learnt
+##   BE3  the king keeps his seat until the hero is in his hall; then he rises, and the HUD has his name and his words
+##   BE4  he is fought and beaten by keys (--style=parry|dodge|guard, parry when not said); the HUD tells the hoard
+##   BE5  E takes his ring where he lies
+##   BF1  planted: the same words asked for out of reach of the bundle are not there
+##   BE6  the quick save holds it: Continue finds the hall without him, his ring gone, the hoard given once
+## The lodgers of the side halls are held still (they have their own tests), and so is nobody of his.
+## godot --headless --path game --script res://scenes/valley/tests/test_db_barrow_e2e.gd [-- --style=dodge] (--fixed-fps 60: sooner)
+
+const QP := preload("res://tests/qa/qa_play_lib.gd")
+const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
+
+var _passed := 0
+var _failed := 0
+var p: QP
+var lv: LivingValley
+var style := "parry"
+var how := {}
+var fell := 0
+var swings := 0
+var hits := 0
+var verbose := OS.get_environment("REALM_PLAY_BLOWS") == "1"
+
+
+func _ok(cond: bool, label: String, detail: String = "") -> void:
+	_passed += int(cond)
+	_failed += int(not cond)
+	print("  [%s] %s%s" % ["PASS" if cond else "FAIL", label, (" -- " + detail) if detail != "" else ""])
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	create_timer(1500.0, true, false, true).timeout.connect(func() -> void:
+		print("FAIL watchdog: the test ran past 1500 s")
+		quit(2))
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--style="):
+			style = a.trim_prefix("--style=")
+	_run.call_deferred()
+
+
+func _end() -> void:
+	for a: StringName in [&"move_forward", &"block", &"dodge"]:
+		Input.action_release(a)
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [_passed, _passed + _failed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _me() -> Vector3:
+	return lv.player_actor.global_position
+
+
+func _best() -> DungeonBestiary:
+	return lv.world.dungeon_bestiary
+
+
+func _toasted(has: String, since := 0) -> bool:
+	for i in range(since, p.toasts.size()):
+		if String((p.toasts[i] as Dictionary).text).contains(has):
+			return true
+	return false
+
+
+## By W to the world place `to`, along the way the dwellers themselves know (DungeonPaths). `until` ends it early.
+func _walk(to: Vector3, stop := 0.6, until := Callable()) -> bool:
+	for _try in 6:
+		var way := _best().paths.way(_best().world_to_cell(_me()), _best().world_to_cell(to))
+		var pts: Array[Vector3] = []
+		for i in range(2, way.size(), 3):
+			pts.append(_best().cell_to_world(way[i]))
+		pts.append(to)
+		var good := true
+		for i in pts.size():
+			var last := i == pts.size() - 1
+			var near := INF
+			var since := 0
+			Input.action_press(&"move_forward")
+			while true:
+				if until.is_valid() and bool(until.call()):
+					Input.action_release(&"move_forward")
+					return true
+				var d := Vector2(pts[i].x - _me().x, pts[i].z - _me().z).length()
+				if d <= (stop if last else 0.7):
+					break
+				since = 0 if d < near - 0.03 else since + 1
+				near = minf(near, d)
+				if since > 90:
+					good = false
+					break
+				p.look_at(pts[i])
+				await p.frames(1)
+			if not good:
+				break
+		Input.action_release(&"move_forward")
+		if good:
+			await p.frames(4)
+			return true
+	return false
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "")
+	p = QP.new(self, "db_barrow")
+	if not await p.boot():
+		_ok(false, "BE0 New Journey")
+		_end()
+		return
+	lv = p.v
+	var mouth := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))
+	var by := await p.go(mouth, 1.0)
+	p.look_at(mouth)
+	await p.frames(10)
+	var words := p.hud_prompt()
+	_ok(lv.world.region == null and words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
+	await p.key("E")
+	await p.frames(30)
+	var here := lv.world.barrow
+	if not lv._in_dungeon or here == null or here.boss_live() == null or here.boss_live().boss_rec().is_empty():
+		_ok(false, "BE1 down in the barrow, and somebody sits in its hall")
+		_end()
+		return
+	var bl := here.boss_live()
+	var king := bl.boss_rec()
+	var hall := String(here.found.hall)
+	for rec: Dictionary in _best().occupants:
+		if String(rec.room_id) != hall:
+			rec.hold_t = 1.0e9
+			rec["wake_m"] = 0.0
+	_ok(true, "BE1 down in the barrow; %s sits in its hall" % String(bl.card.name))
+
+	var got_there := await _walk(bl.use_points()["record"], 0.8)
+	await p.frames(10)
+	words = p.hud_prompt()
+	await p.key("E")
+	await p.frames(20)
+	_ok(got_there and words.contains("tally") and bl.known(lv.local_slot) and _toasted("Learnt:"), "BE2 in the room before his hall E reads what lies there", words)
+	_ok(not here.words_at(bl.use_points()["record"] + Vector3(4.0, 0.0, 0.0)).contains("tally"), "BF1 planted: four metres from it there are no such words, and BE2 would fail")
+
+	var at0 := Vector3(king.cell)
+	var t0 := p.toasts.size()
+	var kept := true
+	var in_hall := func() -> bool: return here.room_at(0, _me()) == hall
+	var went := await _walk(_best().cell_to_world(king.cell), 2.5, func() -> bool:
+		if in_hall.call():
+			return true
+		kept = kept and bool(king.get("db_seated", false)) and Vector3(king.cell) == at0
+		return false)
+	await p.frames(30)
+	_ok(went and kept and bl.engaged and not bool(king.get("db_seated", false)), "BE3 he keeps his seat until the hero stands in his hall, and then he rises")
+	_ok(_toasted(String(bl.card.name), t0), "BE3 the HUD has his name and his words", String((p.toasts.back() as Dictionary).text).left(120) if not p.toasts.is_empty() else "")
+
+	t0 = p.toasts.size()
+	_best().enemy_attack_resolved.connect(func(ev: Dictionary) -> void:
+		if String(ev.attacker_id) == bl.boss_id:
+			how[String(ev.result)] = int(how.get(String(ev.result), 0)) + 1)
+	_best().combat_hit.connect(func(h: Dictionary) -> void:
+		hits += int(String(h.target_id) == bl.boss_id))
+	var secs := await _fight(bl)
+	await p.frames(240)
+	_ok(bl.finished and not bool(king.alive) and fell == 0, "BE4 he is beaten by keys, by one whose answer is the %s, in %.0f s" % [style, secs],
+		"health %.0f of %.0f, his blows %s, he has %.0f left" % [lv.player_actor.hp, lv.player_actor.max_hp, str(how), (king.ai as MonsterAI).hp])
+	var hoard: Dictionary = lv.get_meta(&"db_loot_last", {})
+	_ok(bool(hoard.get("boss", false)) and not (hoard.get("item_ids", []) as Array).is_empty() and _toasted("You take", t0), "BE4 the hoard is his, and the HUD says what is in it", " / ".join(PackedStringArray(hoard.get("lines", []))).left(200))
+	if not bl.finished:
+		_end()
+		return
+
+	var tp: Vector3 = bl.use_points().get("trophy", Vector3.INF)
+	var there := tp.is_finite() and await _walk(tp, 0.8)
+	await p.frames(10)
+	words = p.hud_prompt()
+	await p.key("E")
+	await p.frames(10)
+	var sid := DbBarrow.site_id_of()
+	_ok(there and words.contains("oath-ring") and String(SiteTrophy.state(lv.session, sid, bl.plan, bl.near).state) == "taken", "BE5 E takes the ring from where he lies", words)
+
+	var saves := OS.get_user_data_dir().path_join("db_barrow_continue")
+	DirAccess.make_dir_recursive_absolute(saves)
+	lv.quick_save_base = saves.path_join("q.rlmsav")
+	var sv: Dictionary = lv.action_quick_save(true)
+	var items := p.items()
+	var lch: Node = p.j.launcher
+	lv.prepare_for_teardown()
+	lch.get_parent().remove_child(lch)
+	lch.free()
+	await process_frame
+	var lv2 := (load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
+	lv2.autosave_root = saves
+	lv2.prefs_dir = saves
+	lv2.enable_autosave = false
+	lv2.apply_session_config({"save_path": saves.path_join("q.rlmsav"), "enable_autosave": false})
+	root.add_child(lv2)
+	for _i in 30:
+		await physics_frame
+	p.v = lv2
+	lv = lv2
+	var bl2 := lv2.world.barrow.boss_live()
+	_ok(bool(sv.get("ok", false)) and lv2._in_dungeon and bl2 != null and bl2.boss_rec().is_empty() and not bl2.use_points().has("trophy"),
+		"BE6 Continue: the hall is without him and his ring is gone from it", str(bl2.use_points().keys()) if bl2 != null else "no fight node")
+	_ok(str(p.items()) == str(items) and SiteLootBook.boss_taken(SiteDungeonSave.of(lv2.session), sid), "BE6 Continue: the hero has what he took, once", str(p.items().keys()).left(200))
+	lv2.prepare_for_teardown()
+	root.remove_child(lv2)
+	lv2.free()
+	await process_frame
+	_end()
+
+
+## A person sees sixty pictures a second; a busy machine draws ten. The clock of the fight goes by the pictures, so that one
+## who answers by what he sees is asked no more of here than there.
+var _seen_ms := 0
+var _pace_ms := 17.0
+
+
+func _steady() -> void:
+	var now := Time.get_ticks_msec()
+	if _seen_ms > 0 and now > _seen_ms:
+		var n := maxi(1, Engine.get_process_frames() - _seen_at)
+		_pace_ms = lerpf(_pace_ms, float(now - _seen_ms) / n, 0.2)
+	_seen_ms = now
+	_seen_at = Engine.get_process_frames()
+	if not OS.get_cmdline_args().has("--fixed-fps"):
+		Engine.time_scale = clampf(16.7 / _pace_ms, 0.08, 1.0)
+
+
+var _seen_at := 0
+
+
+## The king fought by keys: one answer of his own (style) to what a guard or a parry holds, the dodge to what they do not.
+## Seconds it took.
+func _fight(bl: DbBossLive) -> float:
+	var a := lv.player_actor
+	var king := bl.boss_rec()
+	var t0 := _best().sim_time
+	var guard := false
+	var answered := -1.0
+	var drinks := 0
+	while not bl.finished and _best().sim_time - t0 < 200.0:
+		_steady()
+		if a.downed_t >= 0.0 or not lv._in_dungeon:
+			fell += 1
+			break
+		if verbose and Engine.get_process_frames() % 90 == 0:
+			print("    %.0f s: he %.0f at %.1f m %s hold %.2f reel %.2f %s awake %s cell %s; hero %.0f, wind %.0f, %s, swings %d hits %d, %s" % [_best().sim_time - t0, (king.ai as MonsterAI).hp, _best().cell_to_world(king.cell).distance_to(_me()),
+				String((king.ai as MonsterAI).state), float(king.hold_t), float(king.reel_t), String(king.reel_kind), str(king.awake), str(king.cell), a.hp, a.vitals.stamina, str(a.fsm.state), swings, hits, str(how)])
+		var row := {}
+		for f: Dictionary in _best().get_lock_on_candidates(0):
+			if bool(f.valid) and (String(f.id) == bl.boss_id or (bool(f.aggro) and not bool(_best().find(String(f.id)).get("db_held", false)))) and (row.is_empty() or (f.feet as Vector3).distance_to(_me()) < (row.feet as Vector3).distance_to(_me())):
+				row = f
+		# whoever is winding up, he looks at; else the king, unless one of the others is on him
+		var tell := {}
+		for f: Dictionary in _best().get_lock_on_candidates(0):
+			if bool(f.valid) and bool(f.telegraph_valid) and (f.feet as Vector3).distance_to(_me()) < 4.5:
+				var l := float(f.windup_sec) * (1.0 - float(f.windup_frac))
+				if l > (0.85 if bool(f.heavy) else (0.75 if style == "guard" else 0.55)):
+					continue                       # there is time yet: he goes on with what he does
+				if tell.is_empty() or l < float(tell.left):
+					tell = f.duplicate()
+					tell["left"] = l
+		if not tell.is_empty():
+			var left := float(tell.left)
+			p.look_at(tell.feet as Vector3)
+			var dodge := bool(tell.heavy) or style == "dodge"
+			if not dodge and style == "guard" and not guard:
+				Input.action_press(&"block")
+				guard = true
+			elif not dodge and style == "parry" and left < 0.10 and not guard:
+				Input.action_press(&"block")
+				guard = true
+			elif dodge and guard:
+				Input.action_release(&"block")
+				guard = false
+			if dodge and left < 0.22 and _best().sim_time - answered > 0.6:
+				Input.action_release(&"move_forward")
+				answered = _best().sim_time
+				Input.action_press(&"dodge")
+				await p.frames(2)
+				Input.action_release(&"dodge")
+			await p.frames(1)
+			continue
+		if guard:
+			await p.frames(8)
+			Input.action_release(&"block")
+			guard = false
+			await p.frames(2)
+			continue
+		if a.hp < a.max_hp * 0.6 and drinks < 6:
+			drinks += 1
+			for down: bool in [true, false]:
+				var ev := InputEventAction.new()
+				ev.action = &"use_quick_item"
+				ev.pressed = down
+				Input.parse_input_event(ev)
+				await p.frames(2)
+			await p.frames(20)
+			continue
+		if row.is_empty():
+			await p.frames(1)
+			continue
+		p.look_at(row.feet as Vector3)
+		var d := (row.feet as Vector3).distance_to(_me())
+		if d > 1.7:
+			Input.action_press(&"move_forward")
+			await p.frames(1)
+		else:
+			Input.action_release(&"move_forward")
+			var open := String(row.state) in ["recover", "staggered"]
+			if open or a.vitals.stamina > 45.0:
+				await p.click_left(3)
+				swings += 1
+				await p.frames(8)
+			else:
+				await p.frames(1)
+	Engine.time_scale = 1.0
+	for x: StringName in [&"move_forward", &"block", &"dodge"]:
+		Input.action_release(x)
+	return _best().sim_time - t0

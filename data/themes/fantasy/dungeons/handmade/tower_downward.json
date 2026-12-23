@@ -21,7 +21,7 @@
  "levels": [
   {
    "name": "the well",
-   "size": [640, 280, 460],
+   "size": [680, 280, 460],
    "entry": "vestibule",
    "exit": "first_turn",
    "rooms": {
@@ -49,7 +49,7 @@
     "west": {
      "at": [110, 214],
      "half": [72, 72],
-     "floor": 120,
+     "floor": 132,
      "ceil": 56,
      "shape": "octagon",
      "role": "room",
@@ -60,7 +60,7 @@
     "study": {
      "at": [110, 372],
      "half": [48, 42],
-     "floor": 120,
+     "floor": 132,
      "ceil": 50,
      "shape": "rect",
      "role": "secret",
@@ -70,7 +70,7 @@
     "east": {
      "at": [490, 214],
      "half": [72, 72],
-     "floor": 120,
+     "floor": 132,
      "ceil": 56,
      "shape": "octagon",
      "role": "room",
@@ -79,10 +79,10 @@
      "features": ["bookshelves"]
     },
     "ante": {
-     "at": [530, 300],
+     "at": [580, 300],
      "half": [60, 60],
-     "floor": 24,
-     "ceil": 54,
+     "floor": 56,
+     "ceil": 50,
      "shape": "rect",
      "role": "stair_up",
      "purpose": "spiral_up",
@@ -90,9 +90,10 @@
     },
     "sanctum": {
      "at": [300, 300],
-     "half": [116, 116],
+     "half": [168, 116],
      "floor": 24,
-     "ceil": 72,
+     "ceil": 76,
+     "steps": {"side": "e", "rise": 32},
      "shape": "round",
      "role": "boss",
      "purpose": "sanctum",

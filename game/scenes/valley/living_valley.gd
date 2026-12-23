@@ -1944,7 +1944,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	var res := df.tick_combat(dt, [{
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
-	}], frozen)
+	}], frozen or SiteDescent.is_waiting(self))     # cloud DB: behind the loading card of a stair nobody strikes him
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
 	if _downed_t < 0.0 and player_actor.is_down():
@@ -2838,8 +2838,11 @@ const WAY_OUT_WORDS := "[@interact] Climb back up"
 ## The interact prompt under ground ("" when nothing is in reach: the key then does nothing). The way out is where he came in.
 func site_dungeon_prompt() -> String:
 	var slot := site_dungeon_slot_here()
-	if slot < 0:
-		return world.barrow_end.prompt(player_actor.global_position) if _in_dungeon and world != null and world.barrow_end != null else ""
+	if slot < 0:                    # the barrow is no roster site: its lord's things first (cloud DB), then its end and its way out
+		if not _in_dungeon or world == null or player_actor == null:
+			return ""
+		var lords: String = world.barrow.words_at(player_actor.global_position) if world.barrow != null else ""
+		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return WAY_OUT_WORDS
 	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
@@ -2858,6 +2861,8 @@ func at_way_out(pos: Vector3) -> bool:
 func site_dungeon_interact() -> bool:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
+		if world.barrow != null and world.barrow.interact(self, player_actor.global_position, local_slot):
+			return true                # cloud DB: the lord's things
 		return world.barrow_end != null and world.barrow_end.use(self, player_actor.global_position)
 	var sd: ValleySiteDungeons = world.site_dungeons
 	var pos := player_actor.global_position

@@ -199,6 +199,8 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 				(out.lines as Array).append(cat.text("gone_unique"))
 			continue
 		var g := {cls = cls, id = got}
+		if cls == "history":                     # the thing with a true line: whose killing, read from the Chronicle now
+			g = SiteHistory.find_for(session, site_id)
 		if cls == "keepsake":
 			var owner := _owner(session, cat.row("keepsakes", got))
 			if owner.is_empty():
@@ -239,6 +241,9 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 		match String(g.cls):
 			"unique":
 				SiteLootBook.take(save, String(g.id), site_id)
+			"history":
+				SiteHistory.mark_told(session, g, site_id)
+				(out.lines as Array).append(SiteHistory.line_of(led.get_item(slot, iid)))
 			"keepsake":
 				SiteLootBook.take(save, String(g.id), site_id)
 				var ow: Dictionary = g["_owner"]
@@ -569,6 +574,26 @@ static func lantern_line(session: Object, player_slot: int, plan: Dictionary, le
 		if int(s.get("level", -1)) == level and not found.has(String(s.get("id", ""))):
 			return _fill(_or(_relic_line(session, player_slot, "lantern"), cat.text("lantern")), {"tell": String(tells.get(String(s.get("tell", "")), String(s.get("tell", ""))))})
 	return ""
+
+
+const HOARD_AFTER_S := 3.0          # the fall and its words first, then what he kept (the HUD holds three lines at once)
+
+
+## ValleySiteDungeons._on_site_hit hook: the boss's hoard went into the pack with his fall; the player is told what it was,
+## a moment after the fall itself. `sent`: the slay command's answer. True when there was something to tell.
+static func on_hoard(lv: Node, slot: int, sent: Dictionary) -> bool:
+	var res: Dictionary = sent.get("result", sent) if sent.get("result", sent) is Dictionary else {}
+	var loot: Dictionary = res.get("loot", {}) if res.get("loot", {}) is Dictionary else {}
+	if loot.is_empty() or lv == null or lv.get(&"hud") == null or slot != int(lv.get(&"local_slot")):
+		return false
+	var tell := func() -> void:
+		if is_instance_valid(lv):
+			on_reward(lv, slot, {results = [{result = {loot = loot}}]})
+	if lv.is_inside_tree():
+		lv.get_tree().create_timer(HOARD_AFTER_S).timeout.connect(tell)
+	else:
+		tell.call()
+	return true
 
 
 ## Scene hook after a reward point is used: the find said in a toast; a chart's site goes on the map. True when the

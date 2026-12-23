@@ -139,6 +139,9 @@ var pre_planned: Dictionary = {}
 ## A delve setting's profile (cloud DB difficulty, DelveSettings.profile): {} here leaves every body as it was (the
 ## barrow, the wild lairs); a site level's bestiary is handed its journey's setting before setup (DelveWits).
 var delve: Dictionary = {}
+## Cloud DB: bodies that stand here beside the faction (rows in the layout's shape, set before setup: the barrow's king,
+## DbBarrow.guests). They fight like the rest; the faction's plan, its layout hash and its save know nothing of them.
+var guests: Array = []
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -383,6 +386,8 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["still_t"] = sim_time
 	var held := sim_time - float(rec.get("still_t", sim_time)) > STILL_S and me.distance_to(hero) * S > float(rec.radius) + PLAYER_RADIUS_M + float(rec.reach_m)
 	var walled := wall_between(me, hero)
+	if _from_archer(rec, hw, hero, walled):
+		return true
 	if held and not walled and me.distance_to(hero) * S <= (short - 3.0) * S + FROM_HERE_M and not _token_held_by_other(rec, rows):
 		# something low keeps it a hand's breadth out of its reach: it strikes from where it is
 		var ai0: MonsterAI = rec.ai
@@ -415,6 +420,78 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 		rec["round"] = false                 # as near as there is a way: he is over there
 		_face(rec, hw)
 		return wall_between(me, hero)
+	return true
+
+
+## Cloud DB: shot at by somebody no way leads to (a window, a gap, water, a shut gate). Whoever has a door of his own to
+## open opens it and comes (rec.opens, a boss's: DbBossLive._open_for); whoever has none leaves the archer's sight, waits
+## there, and comes again when there is a way. Arrows hurt as they always do. True when this step went to that.
+const SHOT_S := 4.0              # so long after a hit he counts as shot at
+const COVER_S := 10.0            # and so long after the last hit he stays out of sight
+const COVER_FAR := 320.0         # cells: how far he goes for it
+const COVER_TRIES := 40
+static var from_afar := true     # (a test plants false: whom no way leads to him stands and is shot)
+
+func _from_archer(rec: Dictionary, hw: Vector3, hero: Vector3, walled: bool) -> bool:
+	var shot := float(rec.get("shot_t", -INF))
+	var cover: Dictionary = rec.get("cover", {})
+	if not from_afar or (cover.is_empty() and sim_time - shot > SHOT_S):
+		return false
+	var w := _way_to(rec, hero)
+	if bool(w.get("later", false)):
+		return not cover.is_empty()
+	if bool(w.whole) or (not cover.is_empty() and sim_time - shot > COVER_S):
+		rec.erase("cover")
+		return false
+	if cover.is_empty():
+		var opens: Variant = rec.get("opens", null)
+		if opens is Callable and (opens as Callable).is_valid() and bool((opens as Callable).call(rec, hero)):
+			rec.erase("way")                     # there is a way now
+			return false
+		if walled:
+			return false                         # he is out of the line as he stands
+		cover = _cover_from(Vector3(rec.cell), hero)
+		if cover.is_empty():
+			return false
+		rec["cover"] = cover
+	if not _along(rec, cover, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * HURRY):
+		if not walled:
+			rec.erase("cover")                   # (the archer has moved: another place)
+			return false
+		_face(rec, hw)
+	return true
+
+
+## The nearest place a body at `me` can walk to that nobody at `hero` sees: the way there, {} when there is none.
+func _cover_from(me: Vector3, hero: Vector3) -> Dictionary:
+	var near: Array = []
+	for i: int in paths.graph.get_point_ids():
+		var at := paths.graph.get_point_position(i)
+		var d := at.distance_to(me)
+		if d < COVER_FAR:
+			near.append([d, i])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) or (float(a[0]) == float(b[0]) and int(a[1]) < int(b[1])))
+	var tried := 0
+	for n: Array in near:
+		var at := paths.graph.get_point_position(int(n[1]))
+		if not wall_between(at, hero) or not _well_hidden(at, hero):
+			continue
+		tried += 1
+		if tried > COVER_TRIES:
+			break
+		var pts := paths.way(me, at)
+		if not pts.is_empty() and pts[-1].distance_to(at) < 2.0:
+			return {way = pts, i = 0, t = sim_time}
+	return {}
+
+
+## Out of sight with an arm's length to spare on every side: a body sways, and an archer shifts his feet.
+const COVER_SPARE := 12.0        # cells
+
+func _well_hidden(at: Vector3, hero: Vector3) -> bool:
+	for off: Vector3 in [Vector3(COVER_SPARE, 0.0, 0.0), Vector3(-COVER_SPARE, 0.0, 0.0), Vector3(0.0, 0.0, COVER_SPARE), Vector3(0.0, 0.0, -COVER_SPARE)]:
+		if paths.walk_clear(at, at + off) and not wall_between(at + off, hero):
+			return false
 	return true
 
 
@@ -578,7 +655,9 @@ func _spawn_occupants() -> void:
 	var led := {}                             # the first body of a hero-room line leads it, and wears its leader's look
 	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
 		led[String(ln.species)] = String(ln.get("where", "")) != "hero_room"
-	for o: Dictionary in layout.get("occupants", []):
+	for g: Dictionary in guests:
+		led[String(g.species)] = false
+	for o: Dictionary in (layout.get("occupants", []) as Array) + guests:
 		var sid := String(o.species)
 		var figure := creature_of(sid)
 		var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
@@ -969,6 +1048,8 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"windup_sec": _cur_windup(rec),
 			"swing": String(rec.get("side", "")) if winding else "",
 			"heavy": winding and bool(rec.get("guard_break_blow", false)),   # cloud DB: no guard holds it, shown in the other colour
+			"tell": String(rec.get("tell", "")) if winding else "",           # cloud DB: a boss's stroke by name (DbBossLive._shape)
+			"gaze_s": maxf(0.0, float(rec.get("gaze_until", 0.0)) - sim_time),    # cloud DB: a gaze lands in so long (the lock lets go)
 			"hostile": true,
 			"aggro": bool(rec.awake),
 			"node": null,
@@ -1070,6 +1151,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
+	if source != "melee" and source != "room" and source != "matter":
+		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
@@ -1189,9 +1272,20 @@ static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
 	for it: Variant in loot.get("items", []):
 		if it is ItemModel:
 			bits.append((it as ItemModel).display_name if (it as ItemModel).display_name != "" else String((it as ItemModel).base_id).replace("_", " "))
-	if bits.is_empty():
-		return "The %s falls. It carried nothing of worth." % String(rec.display_name).to_lower()
-	return "The %s falls. You take: %s." % [String(rec.display_name).to_lower(), ", ".join(bits)]
+	# cloud DB: the same thing several times over is said once with its number, and a lord by his name as it is written
+	var said: Array[String] = []
+	for b: String in bits:
+		if not said.has(b):
+			said.append(b)
+	for i in said.size():
+		var n := bits.count(said[i])
+		if n > 1:
+			said[i] = "%d × %s" % [n, said[i]]
+	var nm := String(rec.display_name)
+	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower()
+	if said.is_empty():
+		return "%s falls. It carried nothing of worth." % who
+	return "%s falls. You take: %s." % [who.left(1).to_upper() + who.substr(1), ", ".join(said)]
 
 
 # ------------------------------------------------------------------ tick
@@ -1316,7 +1410,7 @@ func _keep_apart() -> void:
 
 ## One occupant's AI step. Returns true when it sensed its lair's matter (at most one body a step may: `may_sense`).
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
-	if not bool(rec.alive):
+	if not bool(rec.alive) or bool(rec.get("db_seated", false)):      # cloud DB: a boss on his seat waits for who comes in
 		return false
 	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0:
 		return false
@@ -2476,12 +2570,17 @@ const TEMP_EPS_C := 2                 # a cell within this many whole degrees of
 const SAVE_AI_STATES := ["idle", "stalk", "flank", "flee", "enrage"]
 
 
+## The faction's own bodies come first in `occupants`, its guests after them.
+func own_count() -> int:
+	return occupants.size() - guests.size()
+
+
 ## The shared (section 255) state: per occupant alive/dead, hp, a coarse position (whole voxels, 1/16 m) and facing,
 ## loot taken, the skeleton's rise; per lair arena its boxes and the silk, straw, ash and char cells. Whole numbers
 ## only, so the save reads back byte for byte.
 func capture_state() -> Dictionary:
 	var occ: Array = []
-	for rec: Dictionary in occupants:
+	for rec: Dictionary in occupants.slice(0, own_count()):
 		var ai: MonsterAI = rec.ai
 		var c := Vector3(rec.cell)
 		occ.append({
@@ -2561,9 +2660,9 @@ func validate_state(d: Dictionary) -> String:
 	elif String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
 		return "barrow state is for another barrow (layout %s)" % String(d.get("layout_hash", "")).substr(0, 12)
 	var occ: Variant = d.get("occupants", null)
-	if not (occ is Array) or (occ as Array).size() != occupants.size():
-		return "barrow state has %s occupants, the barrow %d" % [str((occ as Array).size()) if occ is Array else "no", occupants.size()]
-	for i in occupants.size():
+	if not (occ is Array) or (occ as Array).size() != own_count():
+		return "barrow state has %s occupants, the barrow %d" % [str((occ as Array).size()) if occ is Array else "no", own_count()]
+	for i in own_count():
 		var o: Variant = (occ as Array)[i]
 		if not (o is Dictionary) or String((o as Dictionary).get("id", "")) != String(occupants[i].id):
 			return "barrow occupant %d does not match" % i
@@ -2581,7 +2680,7 @@ func restore_state(d: Dictionary) -> String:
 		return err
 	var occ: Array = d.occupants
 	var moved := int(d.get("schema_version", 0)) < SAVE_SCHEMA_HALLS
-	for i in occupants.size():
+	for i in own_count():
 		var rec: Dictionary = occupants[i]
 		var o: Dictionary = occ[i]
 		var ai: MonsterAI = rec.ai
@@ -3105,7 +3204,7 @@ func _sync_crowds(dt: float) -> void:
 			clip = "strike"
 			phase = lerpf(STRIKE_LANDS, 1.0, clampf(float(rec.attack_t) / 0.35, 0.0, 1.0))
 			lunge = float(rec.get("lunged", 0.0))
-		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
+		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false))):   # cloud DB: a held escort stands, it does not cower
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
 		elif float(rec.seen_t) >= 0.0:

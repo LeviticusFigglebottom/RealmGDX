@@ -25,13 +25,17 @@ const MIN_BOSSES := 15
 static var _data: Dictionary = {}
 static var _text: Dictionary = {}
 static var _text_theme := ""
+static var _lock := Mutex.new()      # the levels' workers ask for the bosses too (own_body): one fills the table, the others wait
 
 
 static func data() -> Dictionary:
+	_lock.lock()
 	if _data.is_empty():
 		var v: Variant = DataRoot.load_json(DATA_REL)
 		_data = v if v is Dictionary else {}
-	return _data
+	var out: Dictionary = _data
+	_lock.unlock()
+	return out
 
 
 static func rules() -> Dictionary:
@@ -40,11 +44,51 @@ static func rules() -> Dictionary:
 
 ## The active theme's boss text (cached; a theme change reloads it).
 static func text() -> Dictionary:
+	_lock.lock()
 	if _text_theme != ThemeData.active_id() or _text.is_empty():
 		_text_theme = ThemeData.active_id()
 		var v: Variant = ThemeData.load_json(TEXT_SUB)
 		_text = v if v is Dictionary else {}
-	return _text
+	var out: Dictionary = _text
+	_lock.unlock()
+	return out
+
+
+## The boss's own body: `rows` (SiteDungeonOccupants.plan's, one a body) with the boss of `plan` standing in the figure its
+## row names (`body`, a species id), its escort in their own. The plan, its pack and the pack's key stay as the save knows
+## them. A row without `body`, or with one the species do not hold yet, leaves the plan's borrowed one.
+static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> Array:
+	var body := body_of(plan, D, known_species)
+	if body == "":
+		return rows
+	var id := "%s#0" % SiteDungeonSave.pack_key(boss_pack(plan))
+	var out: Array = []
+	for r_v: Variant in rows:
+		var r: Dictionary = r_v
+		if String(r.get("id", "")) == id:
+			r = r.duplicate()
+			r["species"] = body
+		out.append(r)
+	return out
+
+
+## The species the boss of `plan` stands in when it is his own ("" when he wears the plan's borrowed one: his row names
+## none, the species do not hold it yet, or it is too great for this hall). The one rule for who asks what he wears.
+static func body_of(plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> String:
+	var pk := boss_pack(plan)
+	var row: Dictionary = pick(plan, D) if not pk.is_empty() else {}
+	var body := String(row.get("body", ""))
+	var known: Dictionary = known_species if known_species is Dictionary else species_ids()      # (workers run this: typed, op_lint)
+	if body == "" or not known.has(body):
+		return ""
+	# a body too great for a common hall (`body_style`: the dragon) waits for a level laid out for it
+	var fit := String(row.get("body_style", ""))
+	if fit != "":
+		var levels: Array = plan.get("levels", [])
+		var at: int = int(pk.get("level", 0))
+		if at >= levels.size() or String((levels[at] as Dictionary).get("style", "")) != fit:
+			return ""
+	return body
 
 
 static func def_of(id: String, D: Dictionary = {}) -> Dictionary:
@@ -252,6 +296,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 			if not species.is_empty() and not species.has(String(sp)):
 				errs.append("%s:unknown_body:%s" % [id, String(sp)])
 		var hp_k := float(b.get("hp_k", 1.0))
+		if b.has("body") and String(b.body) != "boss_" + id:
+			errs.append("%s:body_not_its_own:%s" % [id, String(b.body)])      # nobody shares one
 		if hp_k < 1.0 or hp_k > float(R.get("hp_k_max", 4.0)):
 			errs.append("%s:hp_k_out_of_band" % id)
 		var ph: Array = b.get("phases", [])
@@ -270,6 +316,20 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 		for want: String in ["parry", "dodge"]:
 			if not reads.has(want):
 				errs.append("%s:no_%s_read" % [id, want])
+		for i in ph.size():
+			var fe: Dictionary = (ph[i] as Dictionary).get("feint", {}) if ph[i] is Dictionary else {}
+			if fe.is_empty():
+				continue
+			if bool(b.get("beginner", false)):
+				errs.append("%s:phase_%d_feint_on_a_beginners_boss" % [id, i])
+			var row: Dictionary = ph[i]
+			var shown: Array = [String(row.get("sig", "")), String(row.get("sig2", ""))] if (row.get("strokes", []) as Array).is_empty() else row.strokes
+			var into := String(fe.get("into", ""))
+			var gone := sigs if (row.get("strokes", []) as Array).is_empty() else strokes
+			if i == 0 or not shown.has(String(fe.get("of", ""))) or not gone.has(into) or into in ["gaze", String(fe.get("of", ""))] or String(fe.get("of", "")) == "gaze":
+				errs.append("%s:phase_%d_feint_unknown" % [id, i])
+			if float(fe.get("turns_s", 0.0)) < float((R.get("feint", {}) as Dictionary).get("turns_min_s", 0.6)):
+				errs.append("%s:phase_%d_feint_too_late" % [id, i])
 		var last := 2.0
 		for i in ph.size():
 			var p: Dictionary = ph[i] if ph[i] is Dictionary else {}

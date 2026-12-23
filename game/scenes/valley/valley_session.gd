@@ -3588,6 +3588,9 @@ func record_site_dungeon_progress(
 	var plans: Dictionary = roster.get("plans_by_site_id", {})
 	var plan: Dictionary = plans.get(site_id, {})
 	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	if plan.is_empty():             # cloud DB: the barrow every journey has stands on no roster
+		plan = DbBarrow.plan_in(self, site_id)
+		near = DbBarrow.near_in(self) if not plan.is_empty() else near
 	var res: Dictionary
 	match action:
 		"take_errand":
@@ -3620,6 +3623,8 @@ func record_site_dungeon_progress(
 			res = save.learn_boss(player_slot, site_id, String(arg))
 		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
+		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
+			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
 		_:
 			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
 

@@ -105,6 +105,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
+	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -174,7 +175,7 @@ static func field_roster(rows: Array, slain: Array) -> Dictionary:
 			continue
 		var r: Dictionary = r_v
 		var key := String(r.get("pack_key", ""))
-		if slain.has(key):
+		if SiteTrophy.left_out(r, slain):
 			continue
 		var sp := String(r.get("species", ""))
 		if sp == "":
@@ -186,6 +187,8 @@ static func field_roster(rows: Array, slain: Array) -> Dictionary:
 		count[sp] = int(count[sp]) + 1
 		if String(r.get("role", "")) == "boss":
 			boss[sp] = true
+		if SiteTrophy.is_alone(r, slain):       # cloud DB: a dead boss fielded for what lies there: no kill to count
+			continue
 		var pl: Array = packs[sp]
 		if pl.is_empty() or String((pl[pl.size() - 1] as Array)[0]) != key:
 			pl.append([key, 0])
@@ -204,7 +207,7 @@ static func layout_of(rows: Array, slain: Array, md: MonsterData) -> Dictionary:
 	var lairs := {}
 	for r_v: Variant in rows:
 		var r: Dictionary = r_v
-		if slain.has(String(r.get("pack_key", ""))) or String(r.get("species", "")) == "":
+		if SiteTrophy.left_out(r, slain) or String(r.get("species", "")) == "":
 			continue
 		var sid := String(r.species)
 		var display := sid.capitalize()
@@ -263,6 +266,7 @@ func prefetch(slot: int, level := -1) -> bool:
 		return true
 	var save := save_of(world.get(&"session"))
 	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
+	slain = SiteTrophy.with_alone(slain, save, String(site.site_id), site.plan)
 	var jobs: Dictionary = _pending.get_or_add(slot, {})
 	if jobs.has(lv):
 		if (jobs[lv].slain as Array) == slain:
@@ -598,11 +602,15 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		p[1] = int(p[1]) - 1
 		if tid == "site_%s#0" % String(p[0]) and _is_boss_pack(st.plan, String(p[0])):
 			p[1] = 0           # cloud DB: the boss itself fell: its pack is slain though its held escort still stands
+		if int(p[1]) == 0 and _is_boss_pack(st.plan, String(p[0])) and tid.begins_with("site_%s#" % String(p[0])) and not tid.ends_with("#0"):
+			return             # cloud DB: the last of his household fell and he still stands: the pack is not slain
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
-				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
+				var sent: Variant = session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
+				if sent is Dictionary:
+					SiteLoot.on_hoard(world.get_parent(), int(hit.get("slot", 0)), sent as Dictionary)   # cloud DB: what the boss kept is told
 		return
 
 

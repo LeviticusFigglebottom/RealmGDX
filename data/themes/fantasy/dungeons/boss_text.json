@@ -3,7 +3,8 @@
  "schema_version": 1,
  "theme": "fantasy",
  "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
- "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away."}, 
+ "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.",
+      "turned": "It was a feint!"}, 
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
   "record_prompt": "[@interact] Read {what}",
@@ -43,7 +44,9 @@
    "ward": "A ward rises about {name}."
   },
   "gaze_hit": "You met its eyes. Your limbs turn to lead.",
-  "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
+    "unbars": "Somewhere below a bar is thrown back. {name} is coming for you.",
+    "gaze_held": "You bowed your head behind your guard. The gaze took your breath and no more.",
+    "gaze_miss": "You kept your eyes off it, and the gaze found nothing.",
   "who": "a survivor",
   "what": "a torn record"
  },
