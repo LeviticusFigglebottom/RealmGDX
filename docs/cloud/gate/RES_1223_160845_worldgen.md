@@ -1,4 +1,4 @@
-# Result 1223_160845_worldgen (part, 5 to come, 16:18 UTC, by GT3)
+# Result 1223_160845_worldgen (part, 4 to come, 16:21 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5e8b96115; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 
@@ -24,12 +24,13 @@ FAIL borders change colour over >= 20 m, one in fifteen may be steeper, none und
 FAIL: 137 passed, 6 failed
 ```
 
-2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_kept_ground
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_biome_looks | **red** | 101 | 2.2 | 3 |
 | test_every_script_loads | PASS | 119 | 2.2 | 3 |
+| test_kept_ground | PASS | 302 | 3.6 | 3 |
 | test_region_lands_seeds_40_sizes_medium | PASS | 115 | 2.1 | 3 |
 | test_region_plan | **red** | 71 | 2.1 | 3 |
 
