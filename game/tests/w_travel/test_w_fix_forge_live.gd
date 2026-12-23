@@ -116,7 +116,7 @@ func _run() -> void:
 		honest = honest and int(o.cost) == int(o.town_cost) and int(o.cost) > 0
 		var r := float(o.fair) / maxf(1.0, float(o.cost))
 		worth_ok = worth_ok and r >= 0.35 - 0.01 and r <= 1.6 * 1.6 + 0.01 and int(o.offer) <= int(o.fair) and (int(o.paid) == int(o.offer) or int(o.paid) == 0)
-	worth_ok = worth_ok and offers.size() >= 2 and int(offers[0].paid) == int(offers[0].offer) and int(offers[0].paid) > 0
+	worth_ok = worth_ok and int(offers[0].paid) == int(offers[0].offer) and int(offers[0].paid) > 0
 	var said_ok := not made_lines.is_empty() and offers.size() == made_lines.size()
 	for i in made_lines.size():
 		said_ok = said_ok and String(made_lines[i]).contains("the materials cost %d" % int(offers[i].cost))
@@ -131,11 +131,15 @@ func _run() -> void:
 	# glut from him, so his second offer is as good as his first and the third is not. (Read since the card says "coppers":
 	# till then no offer was read here at all, and -1 / fair passed for a sag.)
 	var last: Dictionary = offers[offers.size() - 1] if not offers.is_empty() else {}
-	var sag := offers.size() >= 3 and float(last.offer) / maxf(1.0, float(last.fair)) < float(offers[0].offer) / maxf(1.0, float(offers[0].fair)) - 0.05
+	# Where iron is dear the first piece may spend the smith's whole day purse (140 at ordinary prices: with 420 a master
+	# earned 600 to 995 a day, test_w_no_money_loop NL5). Then he must stop because of the purse, and not before.
+	var purse_left := sc.buyer_purse(p.v.session, "forge") - int(sc.buyer_state(p.v.session, p.v.local_slot, "forge")["spent_cp"])
+	var spent_out := offers.size() < 3 and purse_left < sc.supply_price(p.v.session, "forge")
+	var sag := spent_out or offers.size() >= 3 and float(last.offer) / maxf(1.0, float(last.fair)) < float(offers[0].offer) / maxf(1.0, float(offers[0].fair)) - 0.05
 	var spent := start_purse - p.purse()
-	_gate("F4", offers.size() >= 2 and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
+	_gate("F4", not offers.is_empty() and sag and not buy3.is_empty() and not bool(buy3.get("on", true)) and absi(spent) <= sc.buyer_purse(p.v.session, "forge") + 3 * 200,
 		"BOUNDED: offers sag with each sale, the purse moves within the day's bounds, and once the smith takes no more work he sells no more stock today",
-		"purse %d -> %d, buy now %s" % [start_purse, p.purse(), str(buy3)])
+		"purse %d -> %d, %d sold, the smith's purse %d, buy now %s" % [start_purse, p.purse(), offers.size(), purse_left, str(buy3)])
 	# F5: the Flagon's kitchen keeps the same rule (QA audit 2 top-ten, PLAY_2 #14).
 	await p.close_all()
 	var kp: Array = p.find(["prop:flagon_kitchen"])
