@@ -280,7 +280,11 @@ func _soft() -> void:
 		for el: String in DungeonBestiary.ELEMENT_DTYPE:
 			if String(DungeonBestiary.ELEMENT_DTYPE[el]) == "heat":
 				bolt.element = el
+		var hp0 := a.vitals.hp
 		(foes as DungeonBestiary).register_projectile_hit(bolt)
+		for i in 180:
+			await physics_frame
+		_ok("SB11", a.vitals.hp >= hp0, "it burns away an arm's length from him and he is not burnt: %.0f of %.0f health after 3 s" % [a.vitals.hp, hp0])
 		var cleared: Dictionary = sd.slots[slot].cleared
 		_ok("SB11", cold and cleared.has(String(burns.thing.id)) and not cleared.has(String(rope.thing.id)), "a bolt of flame (%s) takes the vines, another does not; the rope holds" % bolt.element)
 	else:
