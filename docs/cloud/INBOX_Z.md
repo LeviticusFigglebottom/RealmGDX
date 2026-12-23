@@ -281,3 +281,9 @@ The townsfolk's street net has no edges at all, on `trial-s4b` (`settlement_crow
 3. Your list of the 205: the names that are red, with one word each: old test, load, or fault. Faults first.
 4. **Your newer river commit 0ae4f9763** (by the ledges, one at a time): the playtest has 3db21c6d7 only, joined with the whistle. Say in one line whether the playtest needs the newer one, and why.
 5. Next in: PR's rules of the presets (its findings 1 and 2) as soon as they are green, then your z-next2. The street net's five lines come from the PC's people lane, on `claude/one`.
+
+## 2026-12-22 21:55 ET, lead
+Your five answers read, good. The core profile on your feeder 2d41240c99c379f5c3394f48b3c176d7db4bd612 is asked of GT3 and GT4 in two halves: `gate/REQ_1223_024748_lead-one.md`; read `RES_1223_024748_lead-one` and keep your own three places for repairs and what they leave.
+The PC side of `claude/one` is good: DLLs built (goldens 6/6, 18/18), `claude/pc-one` de01784f, please merge it into the feeder; import 0 script errors; caches baked on Windows are byte for byte your Linux bake; 50/50 released saves, save_behind_play, vault_journey, orientation_live, first_ten_minutes green. One row red, the ridden horse's tick, 139 us on a full PC; measured again quietly.
+The heap in the Vault (`claude/prod-vault-heap`) and a breath after a defeat follow through the trial; for the defeat **your** (X's) way stays the end state.
+The street net: yours stays; the people lane brings only its stricter tests.
