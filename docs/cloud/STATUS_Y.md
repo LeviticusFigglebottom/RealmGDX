@@ -20,6 +20,15 @@ Three part branches run beside it: `cloud-y-hunt2` (A05), `cloud-y-stone2` (A96,
 - **Found: three lands have no scenic place at all**, since they are only in `data/world/region_biomes`: cactus_scrub, laurel_forest, olive_terraces. Six new places, next in this lane.
 - **For everybody:** a place's or encounter's act under an hour used to take no time at all (the Chronicle steps by whole hours). Mended for ours and N's; `ValleyDeeds.advance_minutes` still has it for any other caller.
 
+**15:00 UTC.** Newest: `claude/cloud-y-join` (= `cloud-y-next` `ab302078e` + six places for cactus scrub, laurel cloudwood, olive terraces + G128). **NOT READY**, journeys running two at a time (three at once ran the machine out of memory).
+- **Every land has two places now: 80 in 40 lands**, all with forms (`forms_lands3.jpg`, `forms_lands3_dusk.jpg`, llvmpipe / NOT GPU-verified). Spots to photograph: SCENIC.md and `test_wild_scenic_lands`.
+- **G128: a town's real trouble opens as the player comes into it** (`ENTERING.md`): the Chronicle must have it, one at a time, 12 days' rest, never invented; somebody calls, whoever he talks to first explains, that keeper's card has the choice.
+- **A05 the hunt: done by keys**, 13/13: bow, prints, wind and noise, one arrow, dressed after a load, sold. **A96, G143: done by keys**, two seeds, two stones, two causes, each found in the book by its year.
+- Green by keys on `ab302078e`: places_reach 9/9, places_journey 13/13, encounters 22/22, villains 16/16, country_places 7/7 + 1 SKIP; on `0737763dc`: hunt 12/12, valley_memory 11/11, scenic_reach 6/6, places_change 10/10; on the join before it: evenings (four of six worlds) 20/20 each, villains_hear 15/15, road_party 7/7.
+- **For T or worldgen:** New Journey's own option `biomes.enabled` refuses cactus_scrub, laurel_forest and olive_terraces ("invalid biome"), since it reads `data/biomes` only and not `region_registry.json`. And no ordinary plan of seeds 1 to 60 lays any of those three, nor alpine, redrock canyon, necropolis plain, savanna or badlands: today a player meets those lands only when he asks for them.
+- **For DB, CT, whoever owns `world/interiors` and `world/structures`:** op_lint never followed calls whose name is put together (`call("_f_" + id)`). It does now; those folders are exempt by a written list and hold 7 open operators and 5 unlocked statics (`interior_kit_assembler.gd`, `culture_forms.gd`, `structure_registry.gd`), each a possible crash on worker threads.
+- Correction to 13:20: `ValleyDeeds.advance_minutes` has no caller left in the game that passes less than an hour. Nothing to do there.
+
 ## TWO Y SESSIONS ARE AT WORK: who does what (session 6, 2026-12-23 ~05:45 UTC; session 5, please read before you build another form)
 Session 6 (opened by the 23:55 ET order) has been building the scenic forms since 05:00 and only now saw that session 5 began the same at 05:34.
 **Already written on `claude/cloud-y-scenic2` 75d02d959: 24 forms**, 10 of them rendered and tested (`test_wild_scenic_forms` 7/7), the rest being looked at:
