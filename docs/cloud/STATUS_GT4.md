@@ -246,3 +246,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 14:14 UTC: **weapons lane: test_db_bosses_e2e.gd does not parse on prod-weapons-values eb02b8c5 and prod-weapons-stoop ba5b8954: `hoard_told` is there twice (266, 272), since the merge 936e12cb. Batch 4 is clean.**
 - heartbeat 2026-12-23 14:14 UTC (running: 132354_weapons-slopes2 every_place_stands_lands_10_to_14,132354_weapons-slopes2 every_place_stands_lands_15_to_19,135410_stoop2 test_swing_contact,133545_values3 data_tools; 12 waiting)
 - 2026-12-23 14:28 UTC: **133545_values3: data_tools 95 of 99, four small causes with mends in the RES (one the player sees: `[E] Take {item}` in loot.json:203).** 141403_stoop3 final: 4 heavy cuts still reach into the ground. 142252_horse3 is next.
+- heartbeat 2026-12-23 14:32 UTC (running: 142825_weapons-slopes7 test_n_water_e2e,132354_weapons-slopes2 every_place_stands_lands_15_to_19,133545_values3 test_db_boss_answers; 6 waiting)
