@@ -17,8 +17,8 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 
 **In work or waiting here, in this order (the next three steps are the first three)**
 1. `1223_185402_weapons-slopesB3`: test_border_walk on prod-slopes-border 1b256b14 (19 minutes; compare with `1223_172713_weapons-slopesB1`).
-2. `1223_190737_people` (1175a91d): the last suites.
-3. `1223_185811_key-looks` (d35dcb30): 28 suites, one done; reds to be compared with claude/one 5db69a54.
+2. (`1223_190737_people` on 1175a91d is final: all green.)
+3. `1223_185811_key-looks` (d35dcb30): 28 suites, some done (the RES says which); reds to be compared with claude/one 5db69a54.
 4. Old and of little weight, none begun: `1223_133257_leaf1` 7 suites (on ae1fa473), `1223_100549_breaks6` 2 parts of test_site_dungeon_play, `1223_054554_dungeons` 4 parts with plant=stood (WB5 must be red), `1223_113208_people-batch3b` test_region_valley_build (needs up to 11 GB, alone) and test_out_of_the_water on 022f0390, `1223_063208_dungeons` 5 bot runs of up to 100 minutes. Ask the lanes whether they still want them.
 
 **Open faults GT6 found and nobody has reported mended**
