@@ -1,6 +1,6 @@
-# Result 1223_160438_weapons-siege (part, 16:20 UTC)
+# Result 1223_160438_weapons-siege (part, 16:23 UTC)
 - branch: claude/pc-one-batch5 @ 052cf36a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 2 pass, 0 red; SCRIPT ERROR 0
+- 3 pass, 0 red; SCRIPT ERROR 0
 
 `test_fight_prompts` does not exist on 052cf36a (valley_key_gate.gd names it in a comment, as the user of its planted switch): nothing run under that name. The rows of the fight rule are in test_bout_and_guard (BT4) and test_door_in_a_fight.
 
@@ -8,5 +8,6 @@
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 126 | 2.3 | 0 | - | 052cf36a |
 | test_bout_and_guard | - | PASS | 154 | 3.3 | 0 | 122 | 052cf36a |
+| test_siege_town | - | PASS | 255 | 3.5 | 0 | 122 | 052cf36a |
 
-To come: test_siege_host, test_siege_town, test_z_first_hour
+To come: test_siege_host, test_z_first_hour
