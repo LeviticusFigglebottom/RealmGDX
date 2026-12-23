@@ -261,7 +261,7 @@ func _dungeons() -> void:
 	info["sites"] = (ch.call(&"get_sites", "") as Array).size()
 	# What he can go down into: the barrow under Belorgard, and with the country on each mouth's own level.
 	var names: Array = []
-	var bpos := v.world.world_pos(Vector3(v.world.anchors.dungeon_portal))
+	var bpos: Vector3 = v.world.barrow_pos          # the archway on the hill; `dungeon_portal` is a point of the green and no way down
 	if plant != "no_dungeons" and v.world.dungeon_bestiary != null and _answers_barrow(bpos):
 		for d: Dictionary in [present, reach]:
 			_add(d, "dungeon kinds", "barrow")
