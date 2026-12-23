@@ -1,0 +1,669 @@
+{
+ "format": "realm-dark-places/1",
+ "schema_version": 1,
+ "doc": "Two places near home that this world's own history puts there (docs/cloud/y/PLACES.md, 'Two places the past has left'; game/world/wild/memory/valley_memory.gd). events: how a line of the Chronicle is read, what picture it makes on the stone, what dark place it leaves. stone: the carved stone's words and acts. kinds: the four dark places, each with its stages (0 as it was left, 1 put right, 2 robbed), its acts by stage, the person in town a word can be carried to, what is said of it afterwards (talk, by how it ended: 1 own hands, 2 word carried, 3 robbed, 4 robbed and put right, 5 without him). An act: needs/unless (read, asked, clean, struck), minutes, money, cost, heal, hurt, item, standing, law_by_day, boon [id, days], reveal, stage, how, sets, token, opens. relief: the picture's motifs (l a line x0 y0 x1 y1 r0 r1, e an oval x y rx ry turn, b a box x y w h turn, t a triangle, a a piece of a ring x y r thick from to; a c before it cuts in), the realms' arms, the scenes.",
+ "place": {
+  "doc": "road_m: how far from a road's edge; town_m: how far from the town's middle; radius: the level ground asked for; apart_m: from every other place; stay_days: how long a place put right or robbed stands before a new cause may take it; peace_days: how long after a peace the hosts fetch their dead; talk_days: how long the town speaks of it.",
+  "road_m": [9.0, 38.0],
+  "town_m": [84.0, 215.0],
+  "radius": {"stone": 4.0, "dark": 7.5},
+  "apart_m": 44.0,
+  "stay_days": 14,
+  "alone_days": 45,
+  "peace_days": 3,
+  "talk_days": 5
+ },
+ "near": {
+  "doc": "How near an event must have been to be told or felt here: at home counts home, in the realm that holds the town own, else by distance (half at half_vox voxels). A dark cause loses half its weight in fade_days.",
+  "home": 2.2,
+  "own": 1.0,
+  "other": 0.55,
+  "half_vox": 14000.0,
+  "fade_days": 400.0,
+  "min": 0.05
+ },
+ "kept": {"doc": "What the Chronicle book sets over the two events.", "stone": "On the picture stone", "dark": "Still to be seen by the road"},
+ "events": {
+  "doc": "What the Chronicle writes, by the number of its event kind (chronicle/src/core_tokens.h): how its line is read (named groups), the picture it makes, and the dark place it leaves (form; weight; fresh_days: how long it stays so; needs_war: only while that war goes on).",
+  "1": {"read": "^(?<r0>.+) is founded at (?<town>.+) under (?<name>.+)$", "scene": "founding"},
+  "2": {"read": "^(?<name>.+?) \\((?<role>.+?)\\) dies aged (?<n>\\d+) at (?<town>.+)$", "scene": "death", "role": "ruler"},
+  "3": {"read": "^(?<name>.+?) succeeds (?<other>.+?) in (?<r0>.+?)(?: \\(elected\\))?$", "scene": "crown"},
+  "4": {"read": "^(?<r0>.+) declares war on (?<r1>.+)$", "scene": "war"},
+  "5": {"read": "^(?<r0>.+) and (?<r1>.+) make peace$", "scene": "peace"},
+  "6": {
+   "read": "^(?<r0>.+?)(?: defeats | and )(?<r1>.+?)(?: clash)?(?: near (?<town>.+?))?(?:; neither breaks)? \\((?<n>\\d+) fall\\)$",
+   "scene": "battle",
+   "dark": {"form": "field", "weight": 1.15, "fresh_days": 360, "needs_war": true}
+  },
+  "7": {"read": "^(?<r0>.+) takes (?<town>.+?) \\(pop (?<n>\\d+)\\) from (?<r1>.+)$", "scene": "take", "dark": {"form": "field", "weight": 0.95, "fresh_days": 300}},
+  "8": {"read": "^(?<r0>.+) absorbs (?<r1>.+) peacefully$", "scene": "peace"},
+  "12": {
+   "read": "^(?<name>.+) is hanged at (?<town>.+) by order of (?<other>.+)$",
+   "scene": "hanging",
+   "deed": "plotted against {other}",
+   "dark": {"form": "gibbet", "weight": 1.6, "fresh_days": 1080}
+  },
+  "13": {"read": "^(?<name>.+) is exiled$", "scene": "exile"},
+  "14": {"read": "^(?<name>.+?) rises against (?<r1>.+?): (?<n>\\d+) settlements break away as (?<r0>.+)$", "scene": "rising", "dark": {"form": "field", "weight": 0.9, "fresh_days": 300}},
+  "16": {"read": "^(?<r0>.+) is no more \\(taken by (?<r1>.+)\\)$", "scene": "fell"},
+  "17": {"read": "^hunger in (?<town>.+?)(?: \\(.+\\))?$", "scene": "famine", "dark": {"form": "pit", "weight": 0.85, "fresh_days": 540}},
+  "19": {"read": "^pestilence in the province of (?<town>.+)$", "scene": "plague", "dark": {"form": "pit", "weight": 1.1, "fresh_days": 900}},
+  "21": {"read": "^a rich lode is struck at (?<town>.+)$", "scene": "lode"},
+  "36": {"read": "^the fire in (?<town>.+) is out: (?<n>\\d+)% burned, (?<m>\\d+) homes lost$", "scene": "fire", "dark": {"form": "farm", "weight": 0.8, "fresh_days": 360}},
+  "37": {"read": "^the great fire of (?<town>.+): (?<n>\\d+) homes in ashes$", "scene": "fire", "dark": {"form": "farm", "weight": 1.0, "fresh_days": 540}},
+  "38": {"read": "^(?<town>.+) rises again from the ashes$", "scene": "rebuilt"},
+  "39": {"read": "^a caravan of (?<town>.+?) is plundered by (?<name>.+?)(?: on the road near (?<other>.+))?$", "scene": "raid"},
+  "42": {"read": "^(?<r0>.+) and (?<r1>.+) are bound by marriage$", "scene": "wedding"},
+  "43": {"read": "^(?<r0>.+) puts (?<town>.+) to the torch$", "scene": "sack", "dark": {"form": "farm", "weight": 1.35, "fresh_days": 720}},
+  "45": {"read": "^(?<name>.+?) founds (?<r0>.+) at (?<town>.+?) \\((?<n>\\d+) holds\\)$", "scene": "colony"},
+  "53": {"read": "^the threat to (?<town>.+) is ended$", "scene": "", "dark": {"form": "gibbet", "weight": 0.92, "fresh_days": 540}},
+  "55": {"read": "^raiders strike (?<town>.+?)(?: \\(.+\\))?$", "scene": "", "dark": {"form": "farm", "weight": 0.72, "fresh_days": 270}}
+ },
+ "stone": {
+  "title": "the picture stone",
+  "prompt": "Look at the carved stone",
+  "doc": "The carved stone. scenes: what is told of each picture ({a0} {a1} the realms' arms, {r0} {r1} the realms, {town} {name} {other} {n} from the event). weight: how much a stone would want to tell it.",
+  "line": {
+   "grown": "A slab taller than you, in what is left of a wall. Its face is one picture, and moss has the better half of it.",
+   "clean": "A slab taller than you, in what is left of a wall. The moss is off it and the old red shows behind the figures.",
+   "struck": "A slab taller than you, in what is left of a wall. Somebody has been at the picture with an edge, and the holes are fresh."
+  },
+  "who": {"none": "nobody", "kept": "nobody now, but the candles are this morning's"},
+  "acts": [
+   {"id": "read", "text": "Kneel and read it", "hint": "The picture first, then the strokes under it.", "result": "{look} Under it a mason has cut {strokes}. The Chronicle tells it so: \"{told}\"", "reveal": true, "note": "read"},
+   {"id": "book", "text": "Find the year in the Chronicle", "hint": "The same day, in ink.", "result": "", "needs": "read", "opens": "book"},
+   {"id": "clean", "text": "Scrape the moss off it", "hint": "Three quarters of an hour, and your nails.", "result": "Under the moss the ground of the picture is red. It was meant to be seen from the road. Once you are done, it is.", "unless": ["clean", "struck"], "minutes": 45, "sets": {"clean": "day"}, "standing": "civic_service", "boon": ["ancestors_nod", 1], "rumour": "clean"},
+   {"id": "strike", "text": "Prise the bronze out of it", "hint": "Nine copper in old nails. They hold the names on.", "result": "Nine copper's worth of green nails. The names come away with them, and one of the faces.", "unless": ["struck"], "money": 9, "sets": {"struck": "day"}, "standing": "steal", "law_by_day": "Theft", "boon": ["ill_omen", 3], "rumour": "struck"},
+   {"id": "leave", "text": "Leave it standing", "hint": "", "result": "", "leave": true}
+  ],
+  "rumour": {
+   "clean": "Somebody has had the moss off the old picture stone outside {home}. You can see from the road what it is now.",
+   "struck": "Somebody has had the bronze out of the picture stone outside {home}. Nine copper, that is worth. My mother used to take me to see it."
+  },
+  "talk": {
+   "clean": ["They tell me you cleaned the old stone. My children asked me who the people on it were, and I had to go and read it myself.", "There are candles at the picture stone again. Two, last night. I don't know who puts them there, and I'm not asking."],
+   "struck": ["Have you seen what they did to the picture stone? There's a hole where a man's face was. For nails."]
+  },
+  "strokes": {"0": "a ring, for the year they began to count", "n": "{roman} strokes deep, for the year {year}"},
+  "arms": {
+   "lion": "a lion",
+   "eagle": "an eagle",
+   "tower": "a tower",
+   "crown": "a crown",
+   "stag": "a stag",
+   "oak": "an oak",
+   "wave": "three waves",
+   "star": "a star",
+   "anvil": "an anvil",
+   "crescent": "a crescent"
+  },
+  "same_arms": "another like it",
+  "scenes": {
+   "battle": {"weight": 0.8, "look": "Two lines of men with spears, {a0} over the one and {a1} over the other. Whoever cut it took most trouble with the ones lying down."},
+   "war": {"weight": 0.72, "look": "Two crowned men with a sword stood on its point between them, {a0} above the one and {a1} above the other. Neither is looking at the sword."},
+   "peace": {"weight": 0.78, "look": "Two crowned men and one knot between them, {a0} and {a1} hung up on either side. Thumbs have worn the knot smooth."},
+   "crown": {"weight": 0.86, "look": "One on their knees, and a crown on its way down. In the corner, very small, lies the one who wore it before."},
+   "death": {"weight": 0.86, "look": "A long shape on a bier, and a crown hung up over it with nobody under it. The four at the ends have their hoods pulled down."},
+   "take": {"weight": 0.84, "look": "A tower with {a0} on its staff, and one on their knees holding up a key. The town behind is cut very small."},
+   "sack": {"weight": 0.98, "look": "Roofs, and on each of them a fire as tall as the roof again. A rider under {a0} is on his way out, and does not look round."},
+   "fire": {"weight": 0.55, "look": "Two houses with fire on their heads, and a row of people with buckets. They are too few, and the mason has let you see it."},
+   "founding": {"weight": 0.42, "look": "A staff with {a0} on it, a hand held out, a plough, and a hall with a good roof. Nobody in it is lying down, which is rare on a stone."},
+   "colony": {"weight": 0.8, "look": "A ship on three waves with {a0} on its sail, and a hall going up on the shore. The one on the beach stands with their back to the ship."},
+   "plague": {"weight": 0.86, "look": "A door with two boards nailed across it, a cart, and what the cart carries. A bell hangs in the sky with nobody to ring it."},
+   "famine": {"weight": 0.74, "look": "A sun as big as a cartwheel, a bare tree, corn with its head down, and a bowl. The bowl is cut deep and there is nothing in it."},
+   "hanging": {"weight": 0.8, "look": "A gallows with one upon it, and a crowned one pointing. Two in hoods stand where they were let stand."},
+   "exile": {"weight": 0.7, "look": "A gate with a guard on either side, and one walking away from it. The mason has given them no bundle."},
+   "rising": {"weight": 0.9, "look": "Picks and mattocks before a tower, {a0} on the flag behind them, and a small crown on the ground among the feet."},
+   "fell": {"weight": 0.95, "look": "A crown as large as a house, stood down on the grass, and {a0} hung over it. The tower behind it burns."},
+   "wedding": {"weight": 0.74, "look": "One crowned, one hooded, and two rings linked over them, {a0} and {a1} at their shoulders, and corn on either side."},
+   "lode": {"weight": 0.58, "look": "A pick over a shoulder, and stars. They are not in the sky. They are in the ground, where the pick is going."},
+   "rebuilt": {"weight": 0.62, "look": "Houses with whole roofs, corn, a great sun. Somebody wanted it known that they built it all again."},
+   "raid": {"weight": 0.44, "look": "A loaded cart with the horse still in its shafts, and riders on both sides of it who have not come to buy."}
+  }
+ },
+ "kinds": {
+  "field": {
+   "form": "war_field",
+   "title": "the field by the road",
+   "prompt": "Walk out onto the field",
+   "names": {"kin": ["Ysolt Tarn", "Bettris Hale", "Maud Cressy", "Annot Fell", "Hild Orrin"]},
+   "sex": "f",
+   "person": ["odile_vane", "Sister Odile Vane"],
+   "cause": {
+    "6": "{r0} beat {r1} in the year {year}, and {n} fell. These got this far on the way home.",
+    "7": "{r0} took {town} in the year {year}. Those who would not be taken ran, and these got this far.",
+    "14": "{name} rose against {r1} in the year {year}. These went along, and got this far on the way back."
+   },
+   "line": {
+    "0": "Spears standing where they were let go, shields face down, and a row of cloaks with somebody under each. {cause}",
+    "1": "One long mound with the spears stood along it, and a shield from either side at its head. {cause}",
+    "2": "The cloaks lie anyhow now, and the coats are inside out. {cause}"
+   },
+   "who": {
+    "0": {"day": "{kin}, turning back one cloak after another", "night": "crows, and a lantern going from cloak to cloak"},
+    "1": {"day": "{kin}, with nothing left to look for", "night": "nobody"},
+    "2": {"default": "crows"}
+   },
+   "stand": {"0": {"look": {"role": "commoner", "sex": "f", "wealth": "poor"}, "at": [-1.6, 0.1]}, "1": {"look": {"role": "commoner", "sex": "f", "wealth": "poor"}, "at": [1.4, 0.9]}},
+   "acts": {
+    "0": [
+     {"id": "word", "text": "Ask {kin} whom she is looking for", "hint": "It costs nothing to ask.", "result": "\"My brother. He has one blue sock and one grey, because I knitted them.\" She is half way down the row. \"The Sister at the chapel wants the names, and I can't walk in and look at the same time. Would you take her these?\" It is a string with a knot for each.", "unless": ["asked"], "token": true, "reveal": false},
+     {"id": "mend", "text": "Take the spade out of the ground", "hint": "Three hours. Nobody will stop you.", "result": "You dig the long one deep enough. {kin} does the cloaks. Toward the end she says \"There,\" quite quietly, and sits down by the one with a blue sock and a grey.", "minutes": 180, "stage": 1, "how": 1, "standing": "help_poor", "boon": ["quiet_dead", 3], "rumour": "mend"},
+     {"id": "rob", "text": "Go through their coats", "hint": "Fourteen copper or so, and a blade. {kin} can see you.", "result": "Fourteen copper, a blade, and a knitted sock you did not need to find. When you stand up she has stopped looking at them and is looking at you.", "money": 14, "item": "old_weapon", "stage": 2, "how": 3, "standing": "steal", "law_by_day": "Theft", "boon": ["ill_omen", 3], "rumour": "rob"},
+     {"id": "leave", "text": "Go round it", "hint": "", "result": "", "leave": true}
+    ],
+    "1": [
+     {"id": "sit", "text": "Sit down with them a while", "hint": "Once a day.", "result": "Nobody says anything. After a time you find you have been listening to a lark.", "heal": 0.3, "daily": true},
+     {"id": "tale", "text": "Read the shields", "hint": "{a0} and {a1}.", "result": "On the one {a0}, on the other {a1}. Somebody has turned them so that they lean on each other. The Chronicle has it so: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Leave them lying", "hint": "", "result": "", "leave": true}
+    ],
+    "2": [
+     {"id": "mend", "text": "Turn the coats back and dig", "hint": "Four hours, alone.", "result": "It takes longer when nobody hands you anything. When it is done it looks the same as if it had been done by somebody better.", "minutes": 240, "stage": 1, "how": 4, "standing": "help_poor", "rumour": "late"},
+     {"id": "tale", "text": "Look at what is left", "hint": "Not much.", "result": "Buttons, a buckle, a string with knots in it, trodden into the mud. The Chronicle has it so: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Go round it", "hint": "", "result": "", "leave": true}
+    ]
+   },
+   "give": {
+    "label": "Give her the string with the knots",
+    "says": "She counts the knots with her thumb, twice. \"I had hoped for fewer,\" she says. \"We'll go out tonight, with the cart and the good spades. You needn't come. You've done the walking.\"",
+    "standing": "help_poor",
+    "law": "Gift"
+   },
+   "rumour": {
+    "mend": "Whoever fell on the field outside {home} is in the ground now. One pair of hands did it, they say, and a girl who carried the cloaks.",
+    "rob": "They have been through the coats of the dead on the field outside {home}. By daylight, too.",
+    "late": "The field outside {home} is dug at last. Nobody wants to say who did it, and I would not ask.",
+    "word": "The Sister took the cart out last night, and there is a mound now where the field was, outside {home}.",
+    "lapse": "The two hosts have made it up, and sent a cart and a priest each for the dead outside {home}."
+   },
+   "talk": {
+    "1": ["You dug, they say. Out at the field. My cousin was on one side of it and my wife's cousin on the other, so that's two of us you've put to rest."],
+    "2": ["The Sister was out with the cart half the night, and singing on the way back, which she never does. Somebody brought her a string, she says."],
+    "3": ["{kin}'s brother had fourteen copper sewn in his coat. For her. It isn't there now. You wouldn't know."],
+    "4": ["It's dug, that field. It was robbed first, and then it was dug. I try not to think it was the same hands."],
+    "5": ["They came for their dead in the end, one cart from either side. They shared a jug before they went."]
+   }
+  },
+  "gibbet": {
+   "form": "gibbet",
+   "title": "the gibbet by the road",
+   "prompt": "Look up at the gibbet",
+   "names": {"who": ["Jory Vane-End", "Corm Haddock", "Pask Rudd", "Lew Tansy", "Hob Sallow", "Watt Greel"], "kin": ["Dilly Rudd", "Senna Marrow", "Joan Haddock", "Tib Sallow", "Wyn Greel"]},
+   "sex": "f",
+   "person": ["torwald_reed", "Captain Torwald Reed"],
+   "deeds": ["took a carter's horse, and then the carter", "held the road for two winters", "rode with the raiders and held the lantern", "burnt a barn with the men still in it", "sold the watch's hours to the raiders"],
+   "cause": {"12": "{who} was hanged at {town} in the year {year}, by order of {other}.", "53": "The threat to {town} was ended in the year {year}, and this is how one of them ended."},
+   "line": {
+    "0": "An iron cage on a post, hung high enough that you have to look up. The board says {who}, and under it: {deed}. {cause} Somebody has put flowers down where the shadow falls.",
+    "1": "The cage stands open on the grass. A few steps off there is a mound with a stone at its head. It has no name on it. The board has. {cause}",
+    "2": "The one in the cage is in a shirt now. The board says {who}, and under it: {deed}. {cause}"
+   },
+   "who": {
+    "0": {"day": "{who}, and two crows", "night": "{who}, and somebody in a hood who stops when you stop"},
+    "1": {"default": "fresh flowers, and nobody"},
+    "2": {"default": "{who}, colder than before"}
+   },
+   "stand": {
+    "0": {"look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "elder"}, "at": [-1.7, 0.3], "hours": "dusk"},
+    "1": {"look": {"role": "commoner", "sex": "f", "wealth": "poor", "age_band": "elder"}, "at": [-1.2, 2.0], "hours": "dusk"}
+   },
+   "acts": {
+    "0": [
+     {"id": "word", "text": "Wait for whoever brings the flowers", "hint": "Half an hour behind the hedge.", "result": "{kin} comes with her hood up. \"{who} did it. I'm not saying he didn't. But that's my sister's boy, and it's coming on to rain.\" She does not go into town. \"The captain could have him let down, if anybody asked. Nobody asks.\" She gives you a ring off a bootlace, to show whom you mean.", "unless": ["asked"], "token": true, "minutes": 30},
+     {"id": "mend", "text": "Cut him down and dig", "hint": "An hour and a half. The law hung him there, and by day the law can see you.", "result": "The chain gives with a noise you can hear in the next parish. You dig a little way off, where the ground is not trodden. In the morning there will be a stone on it. You did not put it there.", "minutes": 90, "stage": 1, "how": 1, "law_by_day": "Vandalism", "standing": "help_poor", "boon": ["quiet_dead", 3], "rumour": "mend"},
+     {"id": "rob", "text": "Climb up for the coat and boots", "hint": "Eleven copper, to somebody who does not ask.", "result": "They are good boots. He looks smaller without them, and the cage goes on turning for a while after you are down. Eleven copper.", "money": 11, "item": "victim_belongings", "stage": 2, "how": 3, "standing": "steal", "law_by_day": "Theft", "boon": ["ill_omen", 3], "rumour": "rob"},
+     {"id": "leave", "text": "Walk on under it", "hint": "", "result": "", "leave": true}
+    ],
+    "1": [
+     {"id": "sit", "text": "Stand by the stone a while", "hint": "Once a day.", "result": "The chain knocks on the post when the wind gets up. With nothing on it, it sounds like somebody working.", "heal": 0.3, "daily": true},
+     {"id": "tale", "text": "Read the board", "hint": "It is still up.", "result": "\"{who}. {deed}.\" Below it somebody has scratched, small: \"and could whistle\". The Chronicle has it so: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Walk on", "hint": "", "result": "", "leave": true}
+    ],
+    "2": [
+     {"id": "mend", "text": "Cut him down after all", "hint": "An hour and a half. By day the law can see you.", "result": "He weighs nothing. You put him where the ground is soft, and his own flowers on top, since they are there.", "minutes": 90, "stage": 1, "how": 4, "law_by_day": "Vandalism", "standing": "help_poor", "rumour": "late"},
+     {"id": "tale", "text": "Read the board", "hint": "It is still up.", "result": "\"{who}. {deed}.\" The Chronicle has it so: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Walk on under it", "hint": "", "result": "", "leave": true}
+    ]
+   },
+   "give": {
+    "label": "Show him the ring on the bootlace",
+    "says": "He knows whose it is before it has stopped swinging. \"He's been up long enough to be read,\" he says. \"By law it's until he falls. I can have him fall tonight.\" He gives you back the ring. \"Tell her it was the wind.\"",
+    "standing": "help_poor",
+    "law": "Gift"
+   },
+   "rumour": {
+    "mend": "Somebody cut {who} down from the gibbet outside {home}, and dug for him too. The watch is asking. Not very hard.",
+    "rob": "The one on the gibbet outside {home} has lost his boots. You would think a man was safe from thieves up there.",
+    "late": "{who} is down from the gibbet outside {home}. In his shirt, but down.",
+    "word": "{who} fell from the gibbet outside {home} last night. It was the wind, the captain says. There was no wind.",
+    "lapse": "They have taken {who} down from the gibbet outside {home}. It is wanted for somebody else."
+   },
+   "talk": {
+    "1": ["{who} is down, I see. He had it coming, and he'd had it long enough. Whoever it was, I never saw you."],
+    "2": ["The captain says the wind took {who} down. I've known the captain nine years, and I never knew him to blame the weather."],
+    "3": ["Somebody had the boots off {who}. Up a post, in the dark, for boots."],
+    "4": ["{who} is in the ground, then. Without his boots. Well. Half of it's better than none."],
+    "5": ["They took {who} down. My youngest used to wave to him. I didn't like to say."]
+   }
+  },
+  "pit": {
+   "form": "lime_pit",
+   "title": "the lime pit",
+   "prompt": "Go up to the post with the bell",
+   "names": {"kin": ["Old Cobb", "Dunstan Lymer", "Peg-Leg Amis", "Tolly Barr"]},
+   "sex": "m",
+   "person": ["edyth_barrow", "Matron Edyth Barrow"],
+   "cause": {
+    "19": "Pestilence came through {town} in the year {year}. They were put here by night, by the cartload, and nobody wrote down who.",
+    "17": "There was hunger in {town} in the year {year}. They came out on the roads to look for bread. These got this far, and nobody wrote down who."
+   },
+   "line": {
+    "0": "A long low hump, white in patches, and a post with a yellow rag and a bell. {cause}",
+    "1": "The hump has a row of stakes along it now, one to a house, each with its ribbon. {cause}",
+    "2": "The cart has been tipped over and what was in it lies about. The bell is gone from its post, or nobody rings it. {cause}"
+   },
+   "who": {
+    "0": {"day": "{kin}, who drove the cart, and is asked in nowhere", "night": "nobody at all"},
+    "1": {"day": "two women reading the ribbons, and {kin}, a good way off", "night": "a candle"},
+    "2": {"default": "nobody"}
+   },
+   "stand": {
+    "0": {"look": {"role": "farmer", "sex": "m", "wealth": "poor", "age_band": "elder"}, "at": [-1.9, 0.4], "holds": "staff"},
+    "1": {"look": {"role": "farmer", "sex": "m", "wealth": "poor", "age_band": "elder"}, "at": [2.6, 1.2], "holds": "staff"}
+   },
+   "acts": {
+    "0": [
+     {"id": "word", "text": "Ask {kin} if he remembers them", "hint": "Nobody has.", "result": "\"Every one. I've a stick.\" It is as long as your arm and notched from end to end, and he goes down it with his thumb and says a house for every notch. \"The matron would know what to do with it. I'm not let in.\" He holds it out by the very end, so that you need not touch his hand.", "unless": ["asked"], "token": true},
+     {"id": "mend", "text": "Cut stakes with him, one to a house", "hint": "Three hours. He knows the houses.", "result": "He says a house, you cut a stake. When you run out of wood he takes the side off his cart. He won't be needing it, he says, and looks as if he had only now noticed.", "minutes": 180, "stage": 1, "how": 1, "standing": "help_poor", "boon": ["quiet_dead", 3], "rumour": "mend"},
+     {"id": "rob", "text": "Go through what is in the cart", "hint": "Twelve copper in a stocking. Whatever they had, you may have too.", "result": "Twelve copper in a stocking. You wash your hands in the ditch, and then again, and by evening your head aches.", "money": 12, "hurt": 0.2, "stage": 2, "how": 3, "standing": "steal", "boon": ["ill_omen", 3], "rumour": "rob"},
+     {"id": "leave", "text": "Ring the bell and go round", "hint": "", "result": "", "leave": true}
+    ],
+    "1": [
+     {"id": "sit", "text": "Walk along the stakes", "hint": "Once a day.", "result": "A house to every stake. Some of the ribbons are new. One has a wooden spoon hung on it, and you will never know why.", "heal": 0.3, "daily": true},
+     {"id": "tale", "text": "Ask whose the tallest is", "hint": "It has three ribbons.", "result": "\"That's the house that took the others in.\" The Chronicle has only this: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Go on", "hint": "", "result": "", "leave": true}
+    ],
+    "2": [
+     {"id": "mend", "text": "Right the cart, and cut stakes", "hint": "Four hours. {kin} watches from the road.", "result": "After the tenth stake he comes over and says a house. After the twentieth he takes the knife out of your hand and does the notches himself.", "minutes": 240, "stage": 1, "how": 4, "standing": "help_poor", "rumour": "late"},
+     {"id": "tale", "text": "Read the board on the post", "hint": "It is short.", "result": "\"Keep off.\" The Chronicle has a little more: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Go round", "hint": "", "result": "", "leave": true}
+    ]
+   },
+   "give": {
+    "label": "Give her the notched stick",
+    "says": "She reads it as he did, with her thumb, and her lips move. At one notch she stops for some time. \"There'll be a stake for each by morning,\" she says, \"and that man shall have soup at my table, and anybody who minds may eat in the yard.\"",
+    "standing": "help_poor",
+    "law": "Gift"
+   },
+   "rumour": {
+    "mend": "There are stakes on the lime pit outside {home}, one for each house. {kin} knew them all. Nobody had asked him.",
+    "rob": "Somebody has been through the cart at the lime pit outside {home}. I would not shake hands with anyone this week.",
+    "late": "There are stakes on the lime pit outside {home} at last, and {kin}'s cart is back on its wheels.",
+    "word": "The matron had stakes put on the lime pit outside {home}, one for each house, and {kin} had soup in her kitchen.",
+    "lapse": "Grass is coming up on the lime pit outside {home}. They have taken the bell down."
+   },
+   "talk": {
+    "1": ["I found our house, out at the pit. I'd walked round that hump for a year. Thank you for the stake."],
+    "2": ["{kin} had soup at the matron's. Sat at the table and everything. He'd forgotten what to do with the spoon."],
+    "3": ["You've a cough, haven't you? No? Stand over there anyway. They've been at the cart by the pit."],
+    "4": ["{kin} says a stranger robbed him and came back and mended it. He says it's more than most do."],
+    "5": ["There's clover on the pit already. I don't know if I like it."]
+   }
+  },
+  "farm": {
+   "form": "burnt_farm",
+   "title": "the burnt farm",
+   "prompt": "Go into what is left of the farm",
+   "names": {"kin": ["Rafe Thatcher", "Gil Oxley", "Ned Barrowby", "Simm Tolland"]},
+   "sex": "m",
+   "person": ["wendel_marsh", "Old Wendel Marsh"],
+   "cause": {
+    "43": "{r0} put {town} to the torch in the year {year}, and did the farms along the road on the way.",
+    "55": "Raiders struck {town} in the year {year}. They did this one on the way back, for the light.",
+    "36": "{town} had its fire in the year {year}. This one took from a spark, a day later, when everybody had gone to bed.",
+    "37": "{town} had its great fire in the year {year}. This one took from a spark, a day later, when everybody had gone to bed."
+   },
+   "line": {
+    "0": "A chimney, a kettle on the hearth, four black posts, and a bed. {cause}",
+    "1": "New posts on the old footings, yellow as butter, and half the rafters up. {cause}",
+    "2": "A chimney, a kettle, four black posts, and the mark in the ash where a chest stood. {cause}"
+   },
+   "who": {
+    "0": {"day": "{kin}, sitting on a chest", "night": "{kin}, asleep across a chest"},
+    "1": {"day": "{kin}, on a ladder, singing the wrong words", "night": "nobody, and a smell of new wood"},
+    "2": {"default": "nobody"}
+   },
+   "stand": {"0": {"look": {"role": "farmer", "sex": "m", "wealth": "poor"}, "at": [1.9, 0.2]}, "1": {"look": {"role": "farmer", "sex": "m", "wealth": "poor"}, "at": [1.9, 0.4], "holds": "hammer"}},
+   "acts": {
+    "0": [
+     {"id": "word", "text": "Ask {kin} what is in the chest", "hint": "He has not let go of it.", "result": "\"Seed barley. It's what I went back in for. There was time for one thing.\" He looks at the bed. \"Marsh has the next field, and oxen, and hands to spare. We've not spoken since the hedge.\" He puts a palmful of it in your pocket. \"He'll know the barley. It was his father's.\"", "unless": ["asked"], "token": true},
+     {"id": "mend", "text": "Rake it out with him, and stand a post", "hint": "Three hours, and your shirt.", "result": "The first post goes in crooked. The second does not. When it is up he hangs his coat on it, steps back to look, and says that will be the kitchen.", "minutes": 180, "stage": 1, "how": 1, "standing": "help_poor", "boon": ["guest_right", 3], "rumour": "mend"},
+     {"id": "rob", "text": "Take the chest while he is at the well", "hint": "Seed for a field. Fifteen copper to a miller.", "result": "It is heavier than it looks. You are over the rise before he is back. He does not shout. You would have heard him.", "money": 15, "stage": 2, "how": 3, "standing": "steal", "law_by_day": "Theft", "boon": ["ill_omen", 3], "rumour": "rob"},
+     {"id": "leave", "text": "Leave him to it", "hint": "", "result": "", "leave": true}
+    ],
+    "1": [
+     {"id": "sit", "text": "Hold the other end of a beam", "hint": "Once a day.", "result": "You hold, he hammers. There is cider afterwards, out of the kettle.", "heal": 0.3, "daily": true},
+     {"id": "tale", "text": "Ask him how it was", "hint": "He tells it better now.", "result": "\"They came from there, and it went up like that.\" The Chronicle tells it shorter: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Leave him singing", "hint": "", "result": "", "leave": true}
+    ],
+    "2": [
+     {"id": "mend", "text": "Rake it out, and stand a post", "hint": "Four hours, alone.", "result": "You put four posts up, and a sack of barley under the driest corner. By the time you have gone, somebody is standing at the edge of the field.", "cost": 8, "minutes": 240, "stage": 1, "how": 4, "standing": "help_poor", "rumour": "late"},
+     {"id": "tale", "text": "Look at the bed", "hint": "What is left.", "result": "Two sizes of shoe under it. The Chronicle has it so: \"{told}\"", "reveal": true},
+     {"id": "book", "text": "Find the day in the Chronicle", "hint": "What was written of it.", "result": "", "opens": "book"},
+     {"id": "leave", "text": "Leave it", "hint": "", "result": "", "leave": true}
+    ]
+   },
+   "give": {
+    "label": "Show him the barley",
+    "says": "He rolls a grain between two fingers and bites it. \"That's ours,\" he says. \"That's from before the hedge.\" He looks for his hat, and it is on his head. \"I'll bring the oxen round. You tell nobody I was asked.\"",
+    "standing": "help_poor",
+    "law": "Gift"
+   },
+   "rumour": {
+    "mend": "There is a post up at the burnt farm outside {home}. It is crooked, but it is up.",
+    "rob": "Somebody took the seed barley off the man at the burnt farm outside {home}. He had carried it out of the fire.",
+    "late": "There are posts up at the burnt farm outside {home}, and seed. He does not know who. He thinks he does.",
+    "word": "Old Marsh took his oxen over to the burnt farm outside {home}. That is the hedge mended, too.",
+    "lapse": "His brothers came in the end, to the burnt farm outside {home}. They brought a roof with them, in pieces."
+   },
+   "talk": {
+    "1": ["You stood a post for {kin}. It's crooked. He won't have it touched, he shows it to people."],
+    "2": ["Marsh and {kin} were at one table last night. After the hedge! I'd have paid to see it."],
+    "3": ["{kin} carried that barley out of the fire, and somebody carried it off. I hope it doesn't come up for them."],
+    "4": ["{kin}'s got his seed again. Eight copper's worth, and a bad conscience, my wife says, by the look of the posts."],
+    "5": ["They've a roof on at {kin}'s. I'd got used to seeing the chimney by itself."]
+   }
+  }
+ },
+ "relief": {
+  "motifs": {
+   "man": [["l", -0.075, 0.02, -0.045, 0.46, 0.04, 0.055], ["l", 0.1, 0.02, 0.045, 0.46, 0.04, 0.055], ["l", -0.075, 0.02, -0.02, 0.015, 0.03, 0.022], ["l", 0.1, 0.02, 0.155, 0.015, 0.03, 0.022], ["t", -0.135, 0.36, 0.135, 0.36, 0.0, 0.8], ["l", 0, 0.46, 0.0, 0.75, 0.075, 0.098], ["l", 0.03, 0.74, 0.17, 0.56, 0.036, 0.03], ["e", 0.012, 0.915, 0.066, 0.078]],
+   "spearman": [["l", -0.075, 0.02, -0.045, 0.46, 0.04, 0.055], ["l", 0.1, 0.02, 0.045, 0.46, 0.04, 0.055], ["l", -0.075, 0.02, -0.02, 0.015, 0.03, 0.022], ["l", 0.1, 0.02, 0.155, 0.015, 0.03, 0.022], ["t", -0.135, 0.36, 0.135, 0.36, 0.0, 0.8], ["l", 0, 0.46, 0.0, 0.75, 0.075, 0.098], ["l", 0.03, 0.74, 0.19, 0.62, 0.036, 0.03], ["e", 0.012, 0.915, 0.066, 0.078], ["l", 0.2, 0.1, 0.2, 1.34, 0.013, 0.013], ["t", 0.172, 1.32, 0.228, 1.32, 0.2, 1.47], ["e", -0.03, 0.6, 0.125, 0.165], ["e", -0.03, 0.6, 0.035, 0.045], ["t", -0.06, 0.955, 0.085, 0.955, 0.012, 1.06]],
+   "swordsman": [["l", -0.075, 0.02, -0.045, 0.46, 0.04, 0.055], ["l", 0.1, 0.02, 0.045, 0.46, 0.04, 0.055], ["l", -0.075, 0.02, -0.02, 0.015, 0.03, 0.022], ["l", 0.1, 0.02, 0.155, 0.015, 0.03, 0.022], ["t", -0.135, 0.36, 0.135, 0.36, 0.0, 0.8], ["l", 0, 0.46, 0.0, 0.75, 0.075, 0.098], ["l", 0.03, 0.74, 0.18, 0.8, 0.036, 0.03], ["e", 0.012, 0.915, 0.066, 0.078], ["l", 0.19, 0.8, 0.36, 1.28, 0.018, 0.01], ["l", 0.145, 0.845, 0.245, 0.8, 0.014, 0.014], ["e", -0.09, 0.6, 0.115, 0.155], ["t", -0.06, 0.955, 0.085, 0.955, 0.012, 1.06]],
+   "king": [["t", -0.2, 0.0, 0.2, 0.0, 0.0, 0.92], ["l", -0.075, 0.02, -0.045, 0.46, 0.04, 0.055], ["l", 0.1, 0.02, 0.045, 0.46, 0.04, 0.055], ["l", -0.075, 0.02, -0.02, 0.015, 0.03, 0.022], ["l", 0.1, 0.02, 0.155, 0.015, 0.03, 0.022], ["t", -0.135, 0.36, 0.135, 0.36, 0.0, 0.8], ["l", 0, 0.46, 0.0, 0.75, 0.075, 0.098], ["l", 0.03, 0.74, 0.19, 0.66, 0.036, 0.03], ["e", 0.012, 0.915, 0.066, 0.078], ["t", -0.075, 0.975, -0.025, 0.975, -0.085, 1.1], ["t", -0.03, 0.975, 0.055, 0.975, 0.012, 1.13], ["t", 0.05, 0.975, 0.1, 0.975, 0.11, 1.1], ["b", 0.012, 0.985, 0.17, 0.035], ["l", 0.2, 0.05, 0.2, 1.02, 0.014, 0.014], ["e", 0.2, 1.05, 0.036, 0.036]],
+   "kneeler": [["l", -0.16, 0.05, 0.02, 0.1, 0.05, 0.06], ["l", 0.02, 0.1, 0.12, 0.3, 0.06, 0.05], ["l", 0.12, 0.3, 0.13, 0.05, 0.05, 0.045], ["l", 0.02, 0.18, 0.03, 0.52, 0.085, 0.095], ["l", 0.05, 0.5, 0.22, 0.52, 0.036, 0.028], ["e", 0.055, 0.67, 0.066, 0.076]],
+   "mourner": [["t", -0.19, 0.0, 0.17, 0.0, 0.02, 0.86], ["l", -0.02, 0.1, 0.02, 0.7, 0.13, 0.1], ["e", 0.075, 0.8, 0.075, 0.085], ["l", 0.02, 0.62, 0.14, 0.7, 0.04, 0.03], ["cl", -0.09, 0.05, -0.02, 0.55, 0.01, 0.006], ["cl", 0.05, 0.05, 0.03, 0.5, 0.01, 0.006]],
+   "fallen": [["l", -0.42, 0.06, -0.12, 0.09, 0.04, 0.055], ["l", -0.4, 0.05, -0.12, 0.07, 0.035, 0.05], ["l", -0.12, 0.09, 0.18, 0.11, 0.085, 0.095], ["e", 0.335, 0.1, 0.075, 0.068], ["l", 0.14, 0.1, 0.1, 0.02, 0.034, 0.026]],
+   "shroud": [["l", -0.42, 0.07, 0.18, 0.1, 0.055, 0.105], ["e", 0.3, 0.1, 0.085, 0.08], ["cl", -0.3, 0.02, -0.3, 0.15, 0.008, 0.008], ["cl", -0.12, 0.0, -0.12, 0.18, 0.008, 0.008], ["cl", 0.06, 0.0, 0.06, 0.2, 0.008, 0.008]],
+   "bier": [["b", 0, 0.3, 0.98, 0.05], ["l", -0.4, 0.0, -0.4, 0.3, 0.03, 0.03], ["l", 0.4, 0.0, 0.4, 0.3, 0.03, 0.03], ["l", -0.42, 0.4, 0.18, 0.43000000000000005, 0.055, 0.105], ["e", 0.3, 0.43000000000000005, 0.085, 0.08], ["cl", -0.3, 0.35000000000000003, -0.3, 0.48, 0.008, 0.008], ["cl", -0.12, 0.33, -0.12, 0.51, 0.008, 0.008], ["cl", 0.06, 0.33, 0.06, 0.53, 0.008, 0.008]],
+   "hanged": [["l", 0, 1.0, 0, 1.34, 0.01, 0.01], ["t", -0.1, 0.16, 0.1, 0.16, 0, 0.8], ["l", 0, 0.3, 0, 0.74, 0.075, 0.09], ["e", 0.03, 0.9, 0.06, 0.072], ["l", -0.04, 0.1, -0.03, 0.3, 0.036, 0.045], ["l", 0.045, 0.08, 0.03, 0.3, 0.036, 0.045]],
+   "gallows": [["l", -0.34, 0, -0.34, 1.62, 0.045, 0.045], ["l", 0.34, 0, 0.34, 1.62, 0.045, 0.045], ["b", 0, 1.6, 0.9, 0.075], ["l", -0.34, 1.32, -0.12, 1.58, 0.025, 0.025], ["l", 0.34, 1.32, 0.12, 1.58, 0.025, 0.025]],
+   "horse": [["l", -0.26, 0.42, 0.2, 0.44, 0.115, 0.105], ["l", 0.2, 0.48, 0.36, 0.74, 0.085, 0.055], ["l", 0.36, 0.76, 0.5, 0.66, 0.055, 0.038], ["t", 0.32, 0.78, 0.37, 0.78, 0.345, 0.88], ["l", -0.28, 0.38, -0.33, 0.02, 0.05, 0.028], ["l", -0.2, 0.36, -0.17, 0.02, 0.045, 0.028], ["l", 0.14, 0.36, 0.1, 0.02, 0.045, 0.028], ["l", 0.22, 0.38, 0.32, 0.2, 0.045, 0.03], ["l", 0.32, 0.2, 0.26, 0.05, 0.028, 0.024], ["l", -0.36, 0.46, -0.47, 0.18, 0.03, 0.018]],
+   "rider": [["l", -0.26, 0.42, 0.2, 0.44, 0.115, 0.105], ["l", 0.2, 0.48, 0.36, 0.74, 0.085, 0.055], ["l", 0.36, 0.76, 0.5, 0.66, 0.055, 0.038], ["t", 0.32, 0.78, 0.37, 0.78, 0.345, 0.88], ["l", -0.28, 0.38, -0.33, 0.02, 0.05, 0.028], ["l", -0.2, 0.36, -0.17, 0.02, 0.045, 0.028], ["l", 0.14, 0.36, 0.1, 0.02, 0.045, 0.028], ["l", 0.22, 0.38, 0.32, 0.2, 0.045, 0.03], ["l", 0.32, 0.2, 0.26, 0.05, 0.028, 0.024], ["l", -0.36, 0.46, -0.47, 0.18, 0.03, 0.018], ["l", -0.02, 0.52, -0.01, 0.86, 0.075, 0.085], ["e", 0.02, 1.02, 0.062, 0.072], ["l", 0.02, 0.82, 0.18, 0.72, 0.034, 0.028], ["l", -0.02, 0.5, 0.06, 0.22, 0.045, 0.03], ["l", 0.18, 0.42, 0.24, 1.42, 0.012, 0.012], ["t", 0.21, 1.4, 0.27, 1.4, 0.243, 1.54]],
+   "tower": [["b", 0, 0.6, 0.46, 1.2], ["b", 0, 1.21, 0.58, 0.12], ["b", -0.24, 1.33, 0.1, 0.13], ["b", -0.08, 1.33, 0.1, 0.13], ["b", 0.08, 1.33, 0.1, 0.13], ["b", 0.24, 1.33, 0.1, 0.13], ["ce", 0, 0.16, 0.09, 0.17], ["cb", 0, 0.08, 0.18, 0.16], ["cb", -0.1, 0.8, 0.045, 0.15], ["cb", 0.1, 0.8, 0.045, 0.15], ["cl", -0.22, 0.45, 0.22, 0.45, 0.006, 0.006], ["cl", -0.22, 1.02, 0.22, 1.02, 0.006, 0.006]],
+   "house": [["b", 0, 0.24, 0.58, 0.48], ["t", -0.4, 0.46, 0.4, 0.46, 0, 0.9], ["cb", 0, 0.15, 0.13, 0.3], ["cb", -0.18, 0.3, 0.09, 0.09], ["cb", 0.18, 0.3, 0.09, 0.09], ["cl", -0.34, 0.47, 0.34, 0.47, 0.008, 0.008], ["cl", -0.22, 0.55, -0.05, 0.8, 0.005, 0.005], ["cl", 0.22, 0.55, 0.05, 0.8, 0.005, 0.005]],
+   "hall": [["b", 0, 0.26, 0.94, 0.52], ["t", -0.58, 0.5, -0.3, 0.5, -0.32, 0.92], ["t", 0.58, 0.5, 0.3, 0.5, 0.32, 0.92], ["b", 0, 0.7, 0.7, 0.44], ["cb", 0, 0.17, 0.16, 0.34], ["cb", -0.3, 0.3, 0.09, 0.14], ["cb", 0.3, 0.3, 0.09, 0.14], ["cl", -0.5, 0.51, 0.5, 0.51, 0.008, 0.008]],
+   "flame": [["l", -0.13, 0.14, -0.2, 0.34, 0.085, 0.045], ["l", -0.2, 0.34, -0.13, 0.56, 0.045, 0.004], ["l", 0.13, 0.14, 0.2, 0.38, 0.085, 0.045], ["l", 0.2, 0.38, 0.12, 0.64, 0.045, 0.004], ["l", 0.0, 0.16, -0.045, 0.46, 0.115, 0.07], ["l", -0.045, 0.46, 0.05, 0.7, 0.07, 0.035], ["l", 0.05, 0.7, 0.0, 0.98, 0.035, 0.003], ["cl", 0.0, 0.12, 0.02, 0.4, 0.03, 0.004]],
+   "smoke": [["a", 0, 0.12, 0.1, 0.03, -40, 200], ["a", 0.1, 0.34, 0.12, 0.028, 120, 380], ["a", 0.02, 0.6, 0.13, 0.026, -60, 190]],
+   "tree": [["l", 0, 0, 0.01, 0.52, 0.045, 0.032], ["l", 0.0, 0.36, -0.16, 0.6, 0.022, 0.015], ["l", 0.01, 0.4, 0.17, 0.64, 0.022, 0.015], ["e", 0, 0.92, 0.2, 0.2], ["e", -0.19, 0.72, 0.17, 0.16], ["e", 0.19, 0.74, 0.17, 0.16], ["e", 0, 0.68, 0.17, 0.15], ["ca", -0.19, 0.72, 0.09, 0.007, 200, 340], ["ca", 0.19, 0.74, 0.09, 0.007, 200, 340], ["ca", 0, 0.93, 0.11, 0.007, 200, 340]],
+   "bare": [["l", 0, 0, 0.01, 0.55, 0.045, 0.03], ["l", 0.0, 0.38, -0.2, 0.72, 0.024, 0.01], ["l", 0.01, 0.46, 0.21, 0.8, 0.024, 0.01], ["l", 0.01, 0.52, -0.02, 0.98, 0.024, 0.008], ["l", -0.11, 0.57, -0.27, 0.62, 0.014, 0.006], ["l", 0.11, 0.63, 0.27, 0.62, 0.014, 0.006], ["l", -0.01, 0.76, 0.1, 0.95, 0.012, 0.006]],
+   "sun": [["e", 0, 0, 0.17, 0.17], ["t", 0.207, -0.036, 0.207, 0.036, 0.36, 0.0], ["t", 0.197, 0.073, 0.161, 0.134, 0.312, 0.18], ["t", 0.134, 0.161, 0.073, 0.197, 0.18, 0.312], ["t", 0.036, 0.207, -0.036, 0.207, 0.0, 0.36], ["t", -0.073, 0.197, -0.134, 0.161, -0.18, 0.312], ["t", -0.161, 0.134, -0.197, 0.073, -0.312, 0.18], ["t", -0.207, 0.036, -0.207, -0.036, -0.36, 0.0], ["t", -0.197, -0.073, -0.161, -0.134, -0.312, -0.18], ["t", -0.134, -0.161, -0.073, -0.197, -0.18, -0.312], ["t", -0.036, -0.207, 0.036, -0.207, -0.0, -0.36], ["t", 0.073, -0.197, 0.134, -0.161, 0.18, -0.312], ["t", 0.161, -0.134, 0.197, -0.073, 0.312, -0.18]],
+   "moon": [["e", 0, 0, 0.2, 0.2], ["ce", 0.09, 0.05, 0.165, 0.165]],
+   "starlet": [["t", 0.027, 0.048, -0.027, 0.048, 0.0, 0.14], ["t", -0.027, 0.048, -0.055, 0.0, -0.121, 0.07], ["t", -0.055, 0.0, -0.028, -0.048, -0.121, -0.07], ["t", -0.028, -0.048, 0.028, -0.048, -0.0, -0.14], ["t", 0.027, -0.048, 0.055, -0.0, 0.121, -0.07], ["t", 0.055, -0.0, 0.027, 0.048, 0.121, 0.07], ["e", 0, 0, 0.052, 0.052]],
+   "snow": [["l", -0.05, 0.1, -0.35, 0.1, 0.02, 0.02], ["l", -0.125, 0.23, -0.275, -0.03, 0.02, 0.02], ["l", -0.275, 0.23, -0.125, -0.03, 0.02, 0.02], ["l", 0.34, -0.02, -0.02, -0.02, 0.02, 0.02], ["l", 0.25, 0.136, 0.07, -0.176, 0.02, 0.02], ["l", 0.07, 0.136, 0.25, -0.176, 0.02, 0.02], ["l", 0.06, -0.22, -0.18, -0.22, 0.02, 0.02], ["l", 0.0, -0.116, -0.12, -0.324, 0.02, 0.02], ["l", -0.12, -0.116, -0.0, -0.324, 0.02, 0.02]],
+   "leaf": [["l", -0.34, -0.1, 0.3, 0.12, 0.016, 0.012], ["e", -0.22, 0.06, 0.105, 0.05, 60], ["e", -0.05, 0.12, 0.105, 0.05, 60], ["e", 0.12, 0.18, 0.105, 0.05, 60], ["e", -0.14, -0.16, 0.105, 0.05, -30], ["e", 0.04, -0.1, 0.105, 0.05, -30], ["e", 0.21, -0.04, 0.105, 0.05, -30], ["e", 0.4, 0.16, 0.105, 0.05, 20]],
+   "wave": [["a", -0.3, -0.02, 0.16, 0.03, 20, 170], ["a", 0.02, -0.02, 0.16, 0.03, 20, 170], ["a", 0.34, -0.02, 0.16, 0.03, 20, 170], ["a", -0.13, -0.02, 0.09, 0.022, 200, 320], ["a", 0.19, -0.02, 0.09, 0.022, 200, 320]],
+   "ship": [["t", -0.55, 0.22, 0.55, 0.22, -0.3, 0.0], ["t", 0.55, 0.22, 0.3, 0.0, -0.3, 0.0], ["l", -0.55, 0.22, -0.66, 0.42, 0.035, 0.015], ["l", 0.55, 0.22, 0.68, 0.46, 0.035, 0.015], ["l", 0, 0.2, 0, 1.05, 0.02, 0.016], ["b", 0, 0.68, 0.56, 0.5], ["cl", -0.14, 0.44, -0.14, 0.92, 0.006, 0.006], ["cl", 0.14, 0.44, 0.14, 0.92, 0.006, 0.006], ["cl", -0.48, 0.17, 0.48, 0.17, 0.007, 0.007]],
+   "cart": [["b", 0, 0.36, 0.76, 0.2], ["l", 0.38, 0.34, 0.66, 0.3, 0.018, 0.015], ["a", -0.2, 0.17, 0.135, 0.026, 0, 360], ["a", 0.2, 0.17, 0.135, 0.026, 0, 360], ["l", -0.32, 0.17, -0.08, 0.17, 0.01, 0.01], ["l", 0.08, 0.17, 0.32, 0.17, 0.01, 0.01], ["l", -0.2, 0.05, -0.2, 0.29, 0.01, 0.01], ["l", 0.2, 0.05, 0.2, 0.29, 0.01, 0.01]],
+   "load": [["e", -0.2, 0.54, 0.15, 0.12], ["e", 0.08, 0.56, 0.17, 0.14], ["e", 0.27, 0.51, 0.11, 0.1]],
+   "dead_load": [["l", -0.28, 0.5, 0.1, 0.52, 0.05, 0.075], ["e", 0.2, 0.52, 0.06, 0.06], ["l", -0.2, 0.62, 0.16, 0.64, 0.05, 0.075], ["e", 0.27, 0.64, 0.06, 0.06]],
+   "bowl": [["e", 0, 0.2, 0.24, 0.17], ["cb", 0, 0.32, 0.6, 0.2], ["b", 0, 0.225, 0.5, 0.03], ["b", 0, 0.03, 0.2, 0.05]],
+   "ear": [["l", 0, 0, 0.03, 0.62, 0.011, 0.009], ["e", -0.015, 0.6, 0.022, 0.045, 25], ["e", 0.075, 0.6, 0.022, 0.045, -25], ["e", -0.015, 0.675, 0.022, 0.045, 25], ["e", 0.075, 0.675, 0.022, 0.045, -25], ["e", -0.015, 0.75, 0.022, 0.045, 25], ["e", 0.075, 0.75, 0.022, 0.045, -25], ["e", -0.015, 0.825, 0.022, 0.045, 25], ["e", 0.075, 0.825, 0.022, 0.045, -25], ["e", -0.015, 0.9, 0.022, 0.045, 25], ["e", 0.075, 0.9, 0.022, 0.045, -25], ["e", 0.04, 1.0, 0.022, 0.05]],
+   "droop": [["l", 0, 0, 0.01, 0.42, 0.011, 0.009], ["a", 0.1, 0.42, 0.09, 0.014, 10, 180], ["e", 0.19, 0.4, 0.022, 0.036, 10], ["e", 0.202, 0.345, 0.022, 0.036, 10], ["e", 0.214, 0.29, 0.022, 0.036, 10], ["e", 0.226, 0.235, 0.022, 0.036, 10]],
+   "crownbig": [["b", 0, 0.05, 0.62, 0.12], ["t", -0.31, 0.1, -0.13, 0.1, -0.35, 0.42], ["t", -0.17, 0.1, 0.17, 0.1, 0, 0.5], ["t", 0.13, 0.1, 0.31, 0.1, 0.35, 0.42], ["e", -0.35, 0.44, 0.035, 0.035], ["e", 0, 0.52, 0.04, 0.04], ["e", 0.35, 0.44, 0.035, 0.035], ["ce", -0.16, 0.05, 0.03, 0.03], ["ce", 0, 0.05, 0.03, 0.03], ["ce", 0.16, 0.05, 0.03, 0.03]],
+   "sword": [["t", -0.035, 0.28, 0.035, 0.28, 0, 1.0], ["b", 0, 0.42, 0.07, 0.3], ["b", 0, 0.255, 0.3, 0.045], ["l", 0, 0.06, 0, 0.25, 0.02, 0.02], ["e", 0, 0.035, 0.038, 0.038], ["cl", 0, 0.3, 0, 0.85, 0.005, 0.003]],
+   "crow": [["l", -0.1, 0.1, 0.08, 0.16, 0.055, 0.06], ["e", 0.14, 0.22, 0.052, 0.05], ["t", 0.17, 0.245, 0.17, 0.205, 0.27, 0.21], ["t", -0.12, 0.14, -0.1, 0.06, -0.3, 0.03], ["l", 0.0, 0.1, 0.0, 0.0, 0.01, 0.01], ["l", 0.05, 0.1, 0.05, 0.0, 0.01, 0.01]],
+   "crowfly": [["l", -0.12, 0.0, 0.1, 0.02, 0.03, 0.036], ["e", 0.14, 0.035, 0.036, 0.034], ["t", -0.04, 0.02, 0.06, 0.02, -0.1, 0.24], ["t", -0.04, 0.0, 0.06, 0.0, -0.16, -0.17], ["t", -0.1, 0.02, -0.1, -0.02, -0.22, 0.0]],
+   "banner": [["l", 0, 0, 0, 1.55, 0.016, 0.016], ["e", 0, 1.57, 0.03, 0.035], ["b", 0.25, 1.27, 0.5, 0.48], ["t", 0.0, 1.04, 0.22, 1.04, 0.11, 0.88], ["t", 0.28, 1.04, 0.5, 1.04, 0.39, 0.88], ["cb", 0.255, 1.27, 0.43, 0.41]],
+   "shield": [["b", 0, 0.12, 0.5, 0.28], ["e", 0, -0.02, 0.25, 0.24], ["t", -0.235, -0.1, 0.235, -0.1, 0, -0.38], ["cb", 0, 0.12, 0.42, 0.21], ["ce", 0, -0.02, 0.205, 0.2], ["ct", -0.17, -0.12, 0.17, -0.12, 0, -0.29]],
+   "knot": [["a", -0.13, 0, 0.13, 0.028, 0, 360], ["a", 0.13, 0, 0.13, 0.028, 0, 360]],
+   "plough": [["l", -0.4, 0.32, 0.3, 0.1, 0.022, 0.022], ["l", -0.4, 0.32, -0.52, 0.52, 0.018, 0.018], ["l", 0.02, 0.18, 0.1, -0.02, 0.03, 0.012], ["t", 0.02, 0.1, 0.2, 0.02, 0.02, -0.04]],
+   "door": [["b", 0, 0.45, 0.52, 0.9], ["e", 0, 0.9, 0.26, 0.2], ["cb", 0, 0.42, 0.36, 0.8], ["ce", 0, 0.82, 0.18, 0.14], ["l", -0.17, 0.1, 0.17, 0.8, 0.024, 0.024], ["l", 0.17, 0.1, -0.17, 0.8, 0.024, 0.024]],
+   "bell": [["e", 0, 0.3, 0.15, 0.2], ["t", -0.22, 0.08, 0.22, 0.08, 0, 0.52], ["b", 0, 0.07, 0.5, 0.05], ["e", 0, 0.01, 0.045, 0.045], ["a", 0, 0.54, 0.05, 0.018, 0, 360]],
+   "key": [["a", 0, 0.3, 0.075, 0.022, 0, 360], ["l", 0, 0.22, 0, -0.05, 0.016, 0.016], ["b", 0.04, -0.03, 0.08, 0.03], ["b", 0.035, 0.04, 0.07, 0.03]],
+   "bucket": [["b", 0, 0.07, 0.12, 0.12], ["a", 0, 0.13, 0.06, 0.01, 0, 180]],
+   "pick": [["l", 0, 0, 0.0, 0.52, 0.014, 0.014], ["a", 0, 0.28, 0.26, 0.02, 50, 130]],
+   "gate": [["b", -0.3, 0.45, 0.16, 0.9], ["b", 0.3, 0.45, 0.16, 0.9], ["b", 0, 0.9, 0.86, 0.14], ["cl", -0.2, 0.0, -0.2, 0.8, 0.004, 0.004], ["b", -0.36, 1.02, 0.1, 0.12], ["b", -0.12, 1.02, 0.1, 0.12], ["b", 0.12, 1.02, 0.1, 0.12], ["b", 0.36, 1.02, 0.1, 0.12]]
+  },
+  "arms": {
+   "lion": [["l", -0.12, -0.02, 0.07, 0.02, 0.045, 0.055], ["e", 0.11, 0.075, 0.065, 0.062], ["l", -0.12, -0.04, -0.13, -0.17, 0.024, 0.018], ["l", -0.05, -0.04, -0.03, -0.17, 0.022, 0.018], ["l", 0.07, -0.02, 0.15, -0.08, 0.022, 0.018], ["l", 0.02, -0.03, 0.04, -0.17, 0.022, 0.018], ["a", -0.17, 0.07, 0.07, 0.014, 60, 270]],
+   "eagle": [["l", 0, -0.1, 0, 0.08, 0.04, 0.04], ["e", 0.01, 0.14, 0.035, 0.035], ["t", 0.03, 0.155, 0.03, 0.125, 0.09, 0.13], ["t", -0.03, 0.08, -0.03, -0.04, -0.2, 0.14], ["t", 0.03, 0.08, 0.03, -0.04, 0.2, 0.14], ["t", -0.03, 0.0, -0.03, -0.08, -0.19, 0.02], ["t", 0.03, 0.0, 0.03, -0.08, 0.19, 0.02], ["t", -0.06, -0.18, 0.06, -0.18, 0, -0.04]],
+   "tower": [["b", 0, -0.04, 0.18, 0.26], ["b", 0, 0.1, 0.24, 0.05], ["b", -0.09, 0.145, 0.05, 0.06], ["b", 0, 0.145, 0.05, 0.06], ["b", 0.09, 0.145, 0.05, 0.06], ["cb", 0, -0.12, 0.06, 0.1]],
+   "crown": [["b", 0, -0.09, 0.3, 0.06], ["t", -0.15, -0.06, -0.05, -0.06, -0.17, 0.12], ["t", -0.07, -0.06, 0.07, -0.06, 0, 0.16], ["t", 0.05, -0.06, 0.15, -0.06, 0.17, 0.12]],
+   "stag": [["l", -0.1, -0.02, 0.06, 0.0, 0.042, 0.042], ["l", 0.06, 0.02, 0.12, 0.09, 0.026, 0.024], ["e", 0.14, 0.11, 0.035, 0.026], ["l", 0.12, 0.12, 0.06, 0.2, 0.01, 0.007], ["l", 0.13, 0.12, 0.18, 0.2, 0.01, 0.007], ["l", -0.11, -0.04, -0.12, -0.18, 0.017, 0.012], ["l", -0.06, -0.04, -0.05, -0.18, 0.017, 0.012], ["l", 0.03, -0.03, 0.02, -0.18, 0.017, 0.012], ["l", 0.07, -0.03, 0.12, -0.13, 0.017, 0.012]],
+   "oak": [["l", 0, -0.18, 0, 0.02, 0.026, 0.02], ["e", 0, 0.1, 0.09, 0.08], ["e", -0.09, 0.03, 0.08, 0.07], ["e", 0.09, 0.03, 0.08, 0.07]],
+   "wave": [["a", -0.1, 0.03, 0.07, 0.018, 20, 170], ["a", 0.06, 0.03, 0.07, 0.018, 20, 170], ["a", -0.02, -0.07, 0.07, 0.018, 20, 170], ["a", 0.13, -0.07, 0.07, 0.018, 20, 170], ["a", -0.17, -0.07, 0.07, 0.018, 20, 120]],
+   "star": [["t", 0.044, 0.061, -0.044, 0.061, 0.0, 0.18], ["t", -0.044, 0.061, -0.071, -0.023, -0.171, 0.056], ["t", -0.071, -0.023, -0.0, -0.075, -0.106, -0.146], ["t", -0.0, -0.075, 0.071, -0.023, 0.106, -0.146], ["t", 0.071, -0.023, 0.044, 0.061, 0.171, 0.056], ["e", 0, 0, 0.071, 0.071]],
+   "anvil": [["b", 0.0, 0.07, 0.26, 0.08], ["t", 0.12, 0.11, 0.12, 0.04, 0.22, 0.1], ["b", 0, -0.01, 0.1, 0.1], ["b", 0, -0.09, 0.22, 0.06]],
+   "crescent": [["e", 0, 0, 0.16, 0.16], ["ce", 0, 0.07, 0.125, 0.125]]
+  },
+  "scenes": {
+   "battle": [
+    {"m": "banner", "x": -0.86, "y": 0.13, "s": 0.8, "arms": 0, "d": 0.6},
+    {"m": "banner", "x": 0.86, "y": 0.13, "s": 0.8, "arms": 1, "f": 1, "d": 0.6},
+    {"m": "spearman", "x": -0.7, "y": 0.17, "s": 0.62, "d": 0.6},
+    {"m": "spearman", "x": 0.7, "y": 0.17, "s": 0.62, "f": 1, "d": 0.6},
+    {"m": "spearman", "x": -0.5, "y": 0.11000000000000001, "s": 0.7},
+    {"m": "spearman", "x": 0.5, "y": 0.11000000000000001, "s": 0.7, "f": 1},
+    {"m": "swordsman", "x": -0.22, "y": 0.07, "s": 0.8, "d": 1.1},
+    {"m": "swordsman", "x": 0.22, "y": 0.07, "s": 0.8, "f": 1, "d": 1.1},
+    {"m": "fallen", "x": 0, "y": 0.02, "s": 0.56, "d": 1.2},
+    {"m": "fallen", "x": -0.58, "y": 0.0, "s": 0.52, "d": 1.2, "many": 1},
+    {"m": "fallen", "x": 0.6, "y": 0.0, "s": 0.52, "f": 1, "d": 1.2, "many": 2},
+    {"m": "crowfly", "x": -0.18, "y": 1.2, "s": 0.55, "many": 1},
+    {"m": "crowfly", "x": 0.24, "y": 1.3, "s": 0.45, "f": 1, "many": 2}
+   ],
+   "war": [
+    {"m": "king", "x": -0.62, "y": 0.07, "s": 0.92},
+    {"m": "king", "x": 0.62, "y": 0.07, "s": 0.92, "f": 1},
+    {"m": "shield", "x": -0.62, "y": 1.28, "s": 0.5, "arms": 0},
+    {"m": "shield", "x": 0.62, "y": 1.28, "s": 0.5, "arms": 1},
+    {"m": "sword", "x": 0, "y": 0.07, "s": 1.12, "d": 1.1},
+    {"m": "spearman", "x": -0.27, "y": 0.07, "s": 0.5, "d": 0.6},
+    {"m": "spearman", "x": 0.27, "y": 0.07, "s": 0.5, "f": 1, "d": 0.6}
+   ],
+   "peace": [
+    {"m": "king", "x": -0.34, "y": 0.07, "s": 0.98},
+    {"m": "king", "x": 0.34, "y": 0.07, "s": 0.98, "f": 1},
+    {"m": "knot", "x": 0, "y": 0.72, "s": 0.52, "d": 1.2},
+    {"m": "shield", "x": -0.74, "y": 0.98, "s": 0.62, "arms": 0},
+    {"m": "shield", "x": 0.74, "y": 0.98, "s": 0.62, "arms": 1},
+    {"m": "tree", "x": -0.78, "y": 0.07, "s": 0.52, "d": 0.7},
+    {"m": "tree", "x": 0.78, "y": 0.07, "s": 0.52, "d": 0.7},
+    {"m": "@sky", "x": 0, "y": 1.32, "s": 0.5}
+   ],
+   "crown": [
+    {"m": "king", "x": -0.42, "y": 0.07, "s": 0.95, "name": 1},
+    {"m": "kneeler", "x": 0.06, "y": 0.07, "s": 0.95, "name": 1},
+    {"m": "crownbig", "x": 0.11, "y": 0.92, "s": 0.42, "d": 1.2, "name": 1},
+    {"m": "banner", "x": 0.62, "y": 0.07, "s": 0.86, "arms": 0},
+    {"m": "spearman", "x": 0.44, "y": 0.07, "s": 0.58, "d": 0.6, "f": 1},
+    {"m": "spearman", "x": 0.88, "y": 0.07, "s": 0.58, "d": 0.6, "f": 1},
+    {"m": "bier", "x": -0.8, "y": 0.07, "s": 0.4, "d": 0.6},
+    {"m": "@sky", "x": -0.8, "y": 1.24, "s": 0.55}
+   ],
+   "death": [
+    {"m": "bier", "x": 0, "y": 0.07, "s": 1.0, "d": 1.1, "name": 1},
+    {"m": "crownbig", "x": 0.0, "y": 0.92, "s": 0.55, "name": 1},
+    {"m": "mourner", "x": -0.72, "y": 0.07, "s": 0.86},
+    {"m": "mourner", "x": 0.72, "y": 0.07, "s": 0.86, "f": 1},
+    {"m": "mourner", "x": -0.93, "y": 0.12000000000000001, "s": 0.72, "d": 0.6},
+    {"m": "mourner", "x": 0.93, "y": 0.12000000000000001, "s": 0.72, "f": 1, "d": 0.6},
+    {"m": "shield", "x": -0.52, "y": 1.24, "s": 0.44, "arms": 0, "d": 0.8},
+    {"m": "@sky", "x": 0.55, "y": 1.28, "s": 0.5}
+   ],
+   "take": [
+    {"m": "banner", "x": 0.18, "y": 0.77, "s": 0.46, "arms": 0, "d": 0.8},
+    {"m": "tower", "x": 0.18, "y": 0.07, "s": 0.66},
+    {"m": "kneeler", "x": -0.3, "y": 0.07, "s": 0.62, "f": 0},
+    {"m": "man", "x": -0.62, "y": 0.07, "s": 0.76, "f": 0, "d": 1.1, "name": 1},
+    {"m": "spearman", "x": -0.86, "y": 0.07, "s": 0.66, "d": 0.7},
+    {"m": "house", "x": 0.66, "y": 0.07, "s": 0.52, "d": 0.7},
+    {"m": "house", "x": 0.92, "y": 0.07, "s": 0.42, "d": 0.6},
+    {"m": "key", "x": -0.1, "y": 0.62, "s": 0.34, "d": 1.2},
+    {"m": "@sky", "x": -0.52, "y": 1.28, "s": 0.5}
+   ],
+   "sack": [
+    {"m": "house", "x": -0.52, "y": 0.07, "s": 0.72},
+    {"m": "tower", "x": 0.0, "y": 0.07, "s": 0.8},
+    {"m": "house", "x": 0.52, "y": 0.07, "s": 0.66},
+    {"m": "flame", "x": -0.52, "y": 0.62, "s": 0.66, "d": 1.1},
+    {"m": "flame", "x": 0.0, "y": 1.1, "s": 0.42, "d": 1.1},
+    {"m": "flame", "x": 0.52, "y": 0.6, "s": 0.6, "d": 1.1},
+    {"m": "rider", "x": -0.86, "y": 0.0, "s": 0.46, "d": 1.2},
+    {"m": "spearman", "x": 0.8, "y": 0.0, "s": 0.52, "f": 1, "d": 1.2},
+    {"m": "man", "x": 0.28, "y": 0.0, "s": 0.4, "d": 1.1},
+    {"m": "fallen", "x": -0.28, "y": 0.0, "s": 0.44, "d": 1.2},
+    {"m": "shield", "x": 0.84, "y": 1.22, "s": 0.56, "arms": 0}
+   ],
+   "fire": [
+    {"m": "house", "x": -0.58, "y": 0.07, "s": 0.8},
+    {"m": "house", "x": 0.06, "y": 0.07, "s": 0.7},
+    {"m": "flame", "x": -0.58, "y": 0.7, "s": 0.74, "d": 1.1},
+    {"m": "flame", "x": 0.06, "y": 0.6, "s": 0.62, "d": 1.1},
+    {"m": "flame", "x": -0.26, "y": 0.1, "s": 0.5, "d": 1.1},
+    {"m": "smoke", "x": -0.86, "y": 1.0, "s": 0.62, "d": 0.6},
+    {"m": "smoke", "x": 0.36, "y": 0.95, "s": 0.62, "d": 0.6},
+    {"m": "man", "x": 0.44, "y": 0.0, "s": 0.46, "f": 1, "d": 1.2},
+    {"m": "bucket", "x": 0.33, "y": 0.3, "s": 0.6, "d": 1.2},
+    {"m": "man", "x": 0.68, "y": 0.0, "s": 0.46, "f": 1, "d": 1.2},
+    {"m": "bucket", "x": 0.57, "y": 0.3, "s": 0.6, "d": 1.2}
+   ],
+   "founding": [
+    {"m": "hall", "x": 0.36, "y": 0.07, "s": 0.86},
+    {"m": "man", "x": -0.62, "y": 0.07, "s": 0.92, "d": 1.1, "name": 1},
+    {"m": "banner", "x": -0.42, "y": 0.07, "s": 0.8, "arms": 0},
+    {"m": "plough", "x": -0.02, "y": 0.04, "s": 0.46, "d": 1.2, "f": 1},
+    {"m": "tree", "x": 0.9, "y": 0.07, "s": 0.62, "d": 0.7},
+    {"m": "man", "x": -0.88, "y": 0.07, "s": 0.64, "d": 0.7},
+    {"m": "ear", "x": -0.18, "y": 0.07, "s": 0.34, "d": 0.8},
+    {"m": "ear", "x": -0.24, "y": 0.07, "s": 0.3, "d": 0.8},
+    {"m": "@sky", "x": 0.52, "y": 1.26, "s": 0.62}
+   ],
+   "colony": [
+    {"m": "ship", "x": -0.4, "y": 0.2, "s": 0.92},
+    {"m": "wave", "x": -0.7, "y": 0.16, "s": 0.52},
+    {"m": "wave", "x": -0.3, "y": 0.1, "s": 0.52},
+    {"m": "wave", "x": 0.06, "y": 0.16, "s": 0.4},
+    {"m": "hall", "x": 0.62, "y": 0.13, "s": 0.62},
+    {"m": "man", "x": 0.24, "y": 0.07, "s": 0.56, "d": 1.1, "name": 1},
+    {"m": "tree", "x": 0.9, "y": 0.13, "s": 0.62, "d": 0.7},
+    {"m": "shield", "x": -0.4, "y": 0.86, "s": 0.42, "arms": 0, "d": 1.1},
+    {"m": "@sky", "x": 0.52, "y": 1.26, "s": 0.62}
+   ],
+   "plague": [
+    {"m": "door", "x": -0.68, "y": 0.07, "s": 0.92},
+    {"m": "cart", "x": 0.1, "y": 0.02, "s": 0.92, "d": 1.1},
+    {"m": "dead_load", "x": 0.1, "y": 0.02, "s": 0.92, "d": 1.1},
+    {"m": "mourner", "x": 0.66, "y": 0.07, "s": 0.84},
+    {"m": "mourner", "x": 0.9, "y": 0.12000000000000001, "s": 0.66, "d": 0.6},
+    {"m": "bell", "x": 0.4, "y": 1.12, "s": 0.52},
+    {"m": "crowfly", "x": -0.1, "y": 1.18, "s": 0.6},
+    {"m": "crowfly", "x": 0.06, "y": 1.36, "s": 0.44}
+   ],
+   "famine": [
+    {"m": "bare", "x": -0.72, "y": 0.07, "s": 1.06},
+    {"m": "droop", "x": -0.36, "y": 0.07, "s": 0.62},
+    {"m": "droop", "x": -0.22, "y": 0.07, "s": 0.52},
+    {"m": "droop", "x": 0.52, "y": 0.07, "s": 0.58},
+    {"m": "bowl", "x": 0.1, "y": 0.07, "s": 1.0, "d": 1.1},
+    {"m": "mourner", "x": 0.72, "y": 0.07, "s": 0.86},
+    {"m": "mourner", "x": 0.92, "y": 0.07, "s": 0.52, "d": 0.7},
+    {"m": "sun", "x": 0.12, "y": 1.1, "s": 0.86}
+   ],
+   "hanging": [
+    {"m": "gallows", "x": 0, "y": 0.07, "s": 0.78},
+    {"m": "hanged", "x": 0, "y": 0.24000000000000002, "s": 0.76, "d": 1.1, "name": 1},
+    {"m": "king", "x": -0.7, "y": 0.07, "s": 0.92, "name": 1},
+    {"m": "spearman", "x": -0.42, "y": 0.07, "s": 0.54, "d": 0.6},
+    {"m": "mourner", "x": 0.58, "y": 0.07, "s": 0.74},
+    {"m": "mourner", "x": 0.8, "y": 0.07, "s": 0.6, "d": 0.7},
+    {"m": "crow", "x": 0.4, "y": 1.33, "s": 0.52},
+    {"m": "shield", "x": -0.68, "y": 1.3, "s": 0.36, "arms": 0}
+   ],
+   "exile": [
+    {"m": "gate", "x": -0.62, "y": 0.07, "s": 1.0},
+    {"m": "spearman", "x": -0.8, "y": 0.07, "s": 0.5, "d": 1.1},
+    {"m": "spearman", "x": -0.42, "y": 0.07, "s": 0.5, "d": 1.1},
+    {"m": "man", "x": 0.36, "y": 0.07, "s": 0.84, "d": 1.1, "name": 1},
+    {"m": "tree", "x": 0.86, "y": 0.07, "s": 0.78, "d": 0.7},
+    {"m": "shield", "x": -0.62, "y": 1.26, "s": 0.4, "arms": 0},
+    {"m": "@sky", "x": 0.42, "y": 1.28, "s": 0.5}
+   ],
+   "rising": [
+    {"m": "tower", "x": 0.62, "y": 0.07, "s": 0.86},
+    {"m": "man", "x": -0.66, "y": 0.07, "s": 0.72},
+    {"m": "man", "x": -0.4, "y": 0.07, "s": 0.8, "d": 1.1, "name": 1},
+    {"m": "man", "x": -0.14, "y": 0.07, "s": 0.7},
+    {"m": "pick", "x": -0.48, "y": 0.44, "s": 0.92, "d": 1.1},
+    {"m": "pick", "x": -0.76, "y": 0.4, "s": 0.8},
+    {"m": "pick", "x": -0.02, "y": 0.4, "s": 0.8},
+    {"m": "flame", "x": 0.18, "y": 0.02, "s": 0.42},
+    {"m": "crownbig", "x": 0.3, "y": 0.07, "s": 0.24, "d": 1.1, "name": 1},
+    {"m": "banner", "x": -0.88, "y": 0.07, "s": 0.86, "arms": 0, "d": 0.7},
+    {"m": "@sky", "x": 0.16, "y": 1.28, "s": 0.46}
+   ],
+   "fell": [
+    {"m": "crownbig", "x": 0, "y": 0.06, "s": 1.0, "d": 1.1, "name": 1},
+    {"m": "tower", "x": -0.66, "y": 0.07, "s": 0.78, "d": 0.7},
+    {"m": "flame", "x": -0.66, "y": 1.04, "s": 0.42},
+    {"m": "bare", "x": 0.68, "y": 0.07, "s": 1.06},
+    {"m": "crow", "x": 0.56, "y": 1.1, "s": 0.62},
+    {"m": "shield", "x": 0.0, "y": 1.12, "s": 0.62, "arms": 0, "f": 1},
+    {"m": "fallen", "x": -0.62, "y": 0.0, "s": 0.5, "d": 1.2}
+   ],
+   "wedding": [
+    {"m": "king", "x": -0.24, "y": 0.07, "s": 0.98},
+    {"m": "mourner", "x": 0.24, "y": 0.07, "s": 0.94, "f": 1},
+    {"m": "knot", "x": 0, "y": 1.22, "s": 0.62, "d": 1.2},
+    {"m": "shield", "x": -0.66, "y": 1.1, "s": 0.62, "arms": 0},
+    {"m": "shield", "x": 0.66, "y": 1.1, "s": 0.62, "arms": 1},
+    {"m": "ear", "x": -0.62, "y": 0.07, "s": 0.58},
+    {"m": "ear", "x": -0.74, "y": 0.07, "s": 0.52},
+    {"m": "ear", "x": 0.62, "y": 0.07, "s": 0.58},
+    {"m": "ear", "x": 0.74, "y": 0.07, "s": 0.52},
+    {"m": "tree", "x": 0.92, "y": 0.07, "s": 0.5, "d": 0.6},
+    {"m": "tree", "x": -0.92, "y": 0.07, "s": 0.5, "d": 0.6}
+   ],
+   "lode": [
+    {"m": "man", "x": -0.36, "y": 0.07, "s": 0.84, "d": 1.1},
+    {"m": "pick", "x": -0.2, "y": 0.52, "s": 1.0, "d": 1.1},
+    {"m": "starlet", "x": 0.24, "y": 0.42, "s": 1.1},
+    {"m": "starlet", "x": 0.46, "y": 0.66, "s": 0.8},
+    {"m": "starlet", "x": 0.52, "y": 0.28, "s": 0.8},
+    {"m": "house", "x": 0.8, "y": 0.07, "s": 0.44, "d": 0.7},
+    {"m": "man", "x": -0.72, "y": 0.07, "s": 0.7},
+    {"m": "cart", "x": -0.02, "y": 0.0, "s": 0.34, "d": 1.2},
+    {"m": "@sky", "x": 0.0, "y": 1.26, "s": 0.62}
+   ],
+   "rebuilt": [
+    {"m": "house", "x": -0.4, "y": 0.07, "s": 0.92},
+    {"m": "hall", "x": 0.44, "y": 0.07, "s": 0.7},
+    {"m": "man", "x": -0.86, "y": 0.07, "s": 0.64, "d": 1.1},
+    {"m": "man", "x": 0.02, "y": 0.0, "s": 0.56, "d": 1.2},
+    {"m": "ear", "x": 0.86, "y": 0.07, "s": 0.5},
+    {"m": "ear", "x": 0.94, "y": 0.07, "s": 0.44},
+    {"m": "tree", "x": -0.9, "y": 0.12000000000000001, "s": 0.92, "d": 0.5},
+    {"m": "sun", "x": 0.1, "y": 1.26, "s": 0.7}
+   ],
+   "raid": [
+    {"m": "cart", "x": -0.1, "y": 0.0, "s": 0.82, "d": 1.1},
+    {"m": "load", "x": -0.1, "y": 0.0, "s": 0.82, "d": 1.1},
+    {"m": "horse", "x": 0.52, "y": 0.02, "s": 0.66},
+    {"m": "rider", "x": -0.76, "y": 0.04, "s": 0.66},
+    {"m": "swordsman", "x": 0.88, "y": 0.02, "s": 0.6, "f": 1},
+    {"m": "fallen", "x": 0.18, "y": 0.0, "s": 0.46, "d": 1.3},
+    {"m": "bare", "x": -0.42, "y": 0.17, "s": 1.0, "d": 0.5},
+    {"m": "@sky", "x": 0.42, "y": 1.28, "s": 0.5}
+   ]
+  },
+  "sky": {"spring": "leaf", "summer": "sun", "autumn": "moon", "winter": "snow"}
+ }
+}

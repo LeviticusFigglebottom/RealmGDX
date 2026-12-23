@@ -3365,6 +3365,11 @@
    "collections": []
   },
   {
+   "id": "surfacing.dark_places",
+   "match": "surfacing/dark_places.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.realm_collectors",
    "match": "surfacing/realm_collectors.json",
    "collections": []
