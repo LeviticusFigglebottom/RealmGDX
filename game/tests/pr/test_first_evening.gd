@@ -7,6 +7,7 @@ extends SceneTree
 ##   FE04 the night outside costs more in a Dark Age: hungrier wolves that follow farther, busier roads after dark
 ##   FE05 a loaded journey is not given the first day's refugees again
 ##   FE07 a notice whose trouble has struck says so, instead of days that run backwards
+##   FE08 in the feuding land the war is his own realm's in the journey itself, at the minute he arrives
 ##   FE06 planted fault: with the old hand-over (no rules told) the Dark Age's wolves and nights are The Old Empire's
 ##
 ##   godot --headless --path game --script res://tests/pr/test_first_evening.gd   (exit = failures)
@@ -61,7 +62,7 @@ func _go() -> void:
 		var hunger := ce.wolf_hunger()
 		got[p] = {"card": String(o.road_offer().get("body", "")), "seen": o.world_seen(), "first": lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.get("kind", ""), l.get("text", "")]),
 			"refugees": rc.refugees.map(func(g: Dictionary) -> String: return "%s from %s" % [", ".join(PackedStringArray(g["names"])), g["place"]]), "hunger": hunger, "wolf": [wolf0, float(ce._wolves[0]["attack_damage"])],
-			"day": WildEncounters.rate_of(v.session)}
+			"day": WildEncounters.rate_of(v.session), "world": st.settlement_info.get("world", {}), "date": String(v.session.chronicle.call(&"get_date"))}
 		var ch: Object = v.session.chronicle
 		ch.call(&"run_to_tick", (int(ch.call(&"get_tick")) / 1440) * 1440 + 23 * 60)
 		got[p]["night"] = WildEncounters.rate_of(v.session)
@@ -93,5 +94,6 @@ func _go() -> void:
 	var now := ValleyQuestBoard.clock_text({"state": "active", "clock": {"days_remaining": 1, "stage": "boil", "strikes": 0}})
 	var after := ValleyQuestBoard.clock_text({"state": "active", "clock": {"days_remaining": 3, "stage": "simmer", "strikes": 1}})
 	u.check(now == "1 day left; it is coming to the boil" and after == "it has struck once already; 3 days before the next", "FE07 a blow that fell is said", [now, after])
-	u.check(not str(oe["first"]).contains("Plenty"), "FE02b a good season does not come first", oe["first"])
+	u.check(not RegEx.create_from_string("(?i)plenty for|everyone's buying|best harvest").search(str(oe["first"]) + str(sp["first"])), "FE02b a good season does not come first", [oe["first"], sp["first"]])
+	u.check(int(sp["world"].get("wars", 0)) > 0 and int(oe["world"].get("wars", 0)) == 0, "FE08 the war is his own", [sp["date"], sp["world"], oe["world"]])
 	quit(u.finish())

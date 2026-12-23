@@ -920,11 +920,24 @@ func _grow_world_if_needed() -> Dictionary:
 
 
 ## The history before the player, then, in a world of frequent wars, on until one has begun (JourneyKnobs.wait_for_war).
+var _opening_near := -1                 # days before a holiday this world's journey begins (-1: as the rule says)
+
+
 func _grow_prologue() -> Dictionary:
-	var res := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
-	if bool(res.get("ok", false)) and JourneyKnobsT.wait_for_war(watch_mode.ch, schema_config) > 0:
-		res["year"] = int(watch_mode.ch.get_year())
-		res["state_hash"] = String(watch_mode.ch.state_hash())
+	_opening_near = -1
+	var years := JourneyKnobsT.prologue_years(schema_config)
+	var res := start_watch_world(years)
+	if not bool(res.get("ok", false)):
+		return res
+	var war := JourneyKnobsT.wait_for_war(watch_mode.ch, schema_config)
+	_opening_near = int(war["near"]) if int(war["tick"]) > 0 else -1
+	if int(war["tick"]) > 0 and int(war["tick"]) < int(watch_mode.ch.get_tick()):
+		res = start_watch_world(years)                      # his own realm never was: the same world again, up to a day others were
+		if not bool(res.get("ok", false)):
+			return res
+		watch_mode.ch.run_to_tick(int(war["tick"]))
+	res["year"] = int(watch_mode.ch.get_year())
+	res["state_hash"] = String(watch_mode.ch.state_hash())
 	return res
 
 
@@ -1121,6 +1134,8 @@ func launch_new_world() -> Dictionary:
 	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).
 	if start_place() != JourneyPlaces.HUB and open_start_places(_start_roster()).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
 		(session_config["overrides"] as Dictionary)["start.place"] = start_place()
+	if _opening_near >= 0:                                  # a land at war begins on the day the war is on, holiday or not
+		(session_config["overrides"] as Dictionary)[JourneyStartT.NEAR_HOLIDAY_KNOB] = _opening_near
 	HeroLook.set_creator_for_slot(player_slot, creator)
 	start_world.emit(session_config)
 	return session_config
