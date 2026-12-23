@@ -223,8 +223,9 @@ func _run() -> void:
 	for h: int in both:
 		a += _mean(foul, [h]) / both.size()
 		b += _mean(fair, [h]) / both.size()
-	_gate("WB2", not both.is_empty() and a < b - 2.0, "fewer people out in foul weather", "%.1f foul, %.1f fair, at the hours %s" % [a, b, both])
-	_gate("WB3", _hours.size() > ValleyRoadTravel.of(v).destinations(v.local_slot).size() and not _road_words.is_empty(), "the roads answered the weather, and said why", [_hours, _road_words.keys()])
+	if mode != "save":                        # two days are no comparison of streets or roads
+		_gate("WB2", not both.is_empty() and a < b - 2.0, "fewer people out in foul weather", "%.1f foul, %.1f fair, at the hours %s" % [a, b, both])
+		_gate("WB3", _hours.size() > ValleyRoadTravel.of(v).destinations(v.local_slot).size() and not _road_words.is_empty(), "the roads answered the weather, and said why", [_hours, _road_words.keys()])
 	_tell("In the end: %.1f people out in foul weather against %.1f in fair at the same hours; the roads asked %s." % [a, b, _hours.keys()])
 	var f := FileAccess.open("user://we_bot_%s.md" % mode, FileAccess.WRITE)
 	if f != null:

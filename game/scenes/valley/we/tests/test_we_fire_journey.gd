@@ -4,6 +4,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   WF1  storm: the granary's card says before he tries that the thatch is wet; pressed all the same, it smokes and
 ##        goes out: the granary stands, the Chronicle is told nothing, nobody is charged with arson.
 ##        PLANTED: with the weather's consequences off the same card says nothing of the wet
+##   WF7  on the screen the feather hangs to the lee side of the crosshair
 ##   WF2  storm, bow drawn by the attack key: the feather hangs beside the crosshair, downwind, and the arrow let go
 ##        comes down by it; at ten metres there is none. PLANTED: in still air there is none either
 ##   WF3  an enemy's arrow takes the same wind
@@ -16,7 +17,6 @@ extends "res://tests/life/test_fix_crime.gd"
 
 
 func _run() -> void:
-	root.size = Vector2i(1600, 900)                 # a headless window has no size, and nothing stands beside a crosshair in it
 	_log = _Log.new()
 	OS.add_logger(_log)
 	var j := await LJ.begin(self, "we_fire")
@@ -33,6 +33,7 @@ func _run() -> void:
 			await call(part)
 	var errs: Array = _log.get(&"errors") if _log.get(&"errors") is Array else []
 	_gate("WF6", errs.is_empty(), "no script errors", str(errs.slice(0, 3)))
+	await _feather()
 	await LJ.finish(self, j)
 	_over()
 
@@ -126,11 +127,8 @@ func _bow() -> void:
 	var far := from + Vector3(0.0, 1.0, -30.0)
 	await _draw(far)
 	var m: Dictionary = v.wind_aim.mark.duplicate()
-	var off: Vector2 = v.hud.wind_mark_offset()
 	_gate("WF2", v._bow_draw_t > 0.5, "the attack key draws the bow", "%.2f" % v._bow_draw_t)
-	_gate("WF2", not m.is_empty() and v.hud.is_wind_mark_visible() and (m["drift"] as Vector3).x > 0.1 and off.length() > 2.0,
-		"the feather hangs downwind of the crosshair", "drift %s, %s on the screen; hud held back %s, modal %s, on %s, seen %s, ahead %s, looks %s, window %s, land %s" % [m.get("drift"), off, v.aim_hud._suppressed,
-			v._is_any_modal_open(), v.hud._wind_on, v.hud._wind_mark.visible, not v.player_ctrl.cam.is_position_behind(m.get("land", far)), -v.player_ctrl.cam.global_basis.z, root.size, (m.get("land", far) as Vector3) - v.player_ctrl.cam.global_position])
+	_gate("WF2", not m.is_empty() and v.hud.is_wind_mark_visible() and (m["drift"] as Vector3).x > 0.1, "a feather stands by the crosshair, for a shot carried downwind", str(m.get("drift")))
 	var p := await _loose()
 	_gate("WF2", p != null and p.wind.x > 1.0, "the arrow he looses takes the wind", str(p.wind) if p != null else "none")
 	# `landing` against the flown arrow is test_we_wind_shot W5; here: the game's own arrow has the mark's wind.
@@ -147,6 +145,20 @@ func _bow() -> void:
 	ce._fire_marksman_arrow(foe, from)
 	var ea: RangedArrowProjectile = ce._live_arrow(ce._enemy_arrows[-1]) if ce._enemy_arrows.size() > n else null
 	_gate("WF3", ea != null and ea.wind.x > 1.0, "an enemy's arrow takes the same wind", str(ea.wind) if ea != null else "")
+
+
+## Where the feather stands on the screen. Last, for a headless window has no size (in its picture of two pixels nothing stands beside
+## anything); given one, the engine complains of every input it turns through that window.
+func _feather() -> void:
+	await _esc()
+	_sky("storm", 213, 270)
+	v.action_equip_weapon_in_slot(v.weapon_loadout.get_active_slot(), "recurve_bow")
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_size = Vector2i(1600, 900)
+	await _draw(v.player_actor.global_position + Vector3(0.0, 1.0, -30.0))
+	var off := v.hud.wind_mark_offset()
+	_gate("WF7", v.hud.is_wind_mark_visible() and off.x > 5.0 and absf(off.y) < off.x, "looking north in a west wind the feather hangs to the right of the crosshair", str(off))
+	await _loose()
 
 
 func _bolt() -> void:
