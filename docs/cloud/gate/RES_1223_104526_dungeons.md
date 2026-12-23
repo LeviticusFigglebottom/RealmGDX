@@ -1,14 +1,29 @@
-# Result 1223_104526_dungeons (part, 26 to come, 10:55 UTC, by GT8)
+# Result 1223_104526_dungeons (part, 24 to come, 10:58 UTC, by GT8)
 - branch: claude/prod-light@93747f90; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | carried_light | 0 | 107 | 0 | 1 |
+| carried_light_plant_eternal | 1 | 100 | 0 | 1 |
+| dungeon_watch | 0 | 295 | 0 | 1 |
 | light_here | 0 | 45 | 0 | 0 |
 
 **carried_light** (rc=0, 107 s)
 ```
 SUMMARY test_carried_light: 7 passed, 0 failed
+```
+
+**carried_light_plant_eternal** (rc=1, 100 s)
+```
+  [FAIL] CL2 half way 100 of 100 left; the next is lit and on the key: false; then dark: 0.97; []
+  [FAIL] CL4 a new candle: 100 of 100, the candle used false; then none: the lantern is his still and dark
+  [FAIL] CL7 100 of 100 left, and as many in the save
+SUMMARY test_carried_light: 4 passed, 3 failed
+```
+
+**dungeon_watch** (rc=0, 295 s)
+```
+SUMMARY test_dungeon_watch: 5 passed, 0 failed
 ```
 
 **light_here** (rc=0, 45 s)
