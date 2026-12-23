@@ -1,0 +1,158 @@
+{
+ "kinds": {
+  "peat_cutting": {
+   "origin_story": "mine",
+   "style": "drift",
+   "entrance": "mine_adit",
+   "pitch": 236,
+   "room_half": [
+    70,
+    84
+   ],
+   "corridor_w": [
+    54,
+    60
+   ],
+   "corridor_h": 50,
+   "loop_bias": 0.7,
+   "occupancy": 0.8,
+   "floors": [
+    24,
+    40
+   ],
+   "ceil": [
+    54,
+    64
+   ],
+   "builder_cultures": {
+    "hearthfolk": 3,
+    "clanfolk": 2
+   },
+   "factions": {
+    "beasts": 3,
+    "bandits": 2,
+    "vermin": 2,
+    "goblins": 1
+   },
+   "purposes": {
+    "entrance": [
+     "adit_mouth"
+    ],
+    "junction": [
+     "drift_junction"
+    ],
+    "room": [
+     "stope",
+     "ore_chute",
+     "tool_store",
+     "miners_bunks",
+     "pump_room",
+     "powder_store"
+    ],
+    "side": [
+     "worked_out_stope"
+    ],
+    "reward": [
+     "ore_cache"
+    ],
+    "key": [
+     "foremans_office"
+    ],
+    "lever": [
+     "winch"
+    ],
+    "boss": [
+     "mother_lode"
+    ],
+    "secret": [
+     "sealed_stope"
+    ],
+    "stair_up": [
+     "shaft_top"
+    ],
+    "stair_down": [
+     "shaft_bottom"
+    ],
+    "set_piece": [
+     "collapsed_gallery",
+     "flooded_sump"
+    ]
+   },
+   "shapes": {
+    "room": {
+     "rect": 4,
+     "blob": 1
+    },
+    "junction": {
+     "rect": 1
+    },
+    "boss": {
+     "blob": 1,
+     "rect": 1
+    }
+   },
+   "features": {
+    "room": [
+     "timber_frames",
+     "rails",
+     "ore_carts"
+    ],
+    "junction": [
+     "timber_frames",
+     "rails"
+    ],
+    "boss": [
+     "ore_veins",
+     "timber_frames"
+    ]
+   },
+   "mechanics": {
+    "water_level": 3,
+    "collapse_floor": 2
+   },
+   "traps": {
+    "gas": 3,
+    "pit": 2
+   },
+   "rewards": {
+    "cache": 3,
+    "hoard": 1,
+    "lore": 1
+   },
+   "reasons": {
+    "missing_party": 3,
+    "beast_raids": 2,
+    "lost_child": 1
+   },
+   "storeys_per_level": 1,
+   "links": "shaft",
+   "variants": {
+    "incline": 3,
+    "bent": 2,
+    "straight": 1
+   },
+   "sizes": {
+    "den": 0.25
+   }
+  }
+ },
+ "poi_kind": {
+  "abandoned_mine": {
+   "peat_cutting": 6
+  },
+  "cave_mouth": {
+   "peat_cutting": 3
+  },
+  "sinkhole": {
+   "peat_cutting": 3
+  },
+  "monster_lair": {
+   "peat_cutting": 2
+  }
+ },
+ "origin_kind": {
+  "mine": {
+   "peat_cutting": 2
+  }
+ }
+}

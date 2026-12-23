@@ -180,6 +180,11 @@ $godotSuites = @(
     # B8 modding kit: the heathland_kit example pack turned on in the Mod Manager reaches New Journey and the valley
     # (biome, culture, building, errand quest, item, spell; all data). About 100 s headless (one region design).
     @{ Name = "test_modkit_pack_e2e"; Script = "res://tests/modkit/test_modkit_pack_e2e.gd" },
+    # V177: the example mod's own short story line, asked for, played to its earned ending and heard of a week later by keys;
+    # a broken line left out with words, a sleeping one while the mod is off (~5 min).
+    @{ Name = "test_pack_story_play"; Script = "res://tests/modkit/test_pack_story_play.gd" },
+    # V176: the example mod's own kind of dungeon, placed by the region (REALM_REGION=1, seed 1), found and entered (~3 min).
+    @{ Name = "test_pack_dungeon_e2e"; Script = "res://tests/modkit/test_pack_dungeon_e2e.gd" },
     # Stage 3 C2: the 14 secondary screens print no slot handles or simulation names (CLAUDE_VISUAL_HOOKUP_MAP §2.5).
     @{ Name = "test_screen_jargon_scrub"; Script = "res://ui/tests/test_screen_jargon_scrub.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },

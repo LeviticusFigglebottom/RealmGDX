@@ -145,6 +145,10 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 		var state := String(j["state"])
 		if state == "lead":
 			continue
+		if state == "asleep":               # a mod's story, and the mod is off: the journal says so
+			if accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
+				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
+			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
 		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
 			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
