@@ -4,6 +4,7 @@ extends SceneTree
 ##   SP2  still, he is upright and his face is out of the water
 ##   SP3  the hand is ahead of his head and at the water's face the very tick the stroke is told (RigActor.stroked)
 ##   SP4  under water his trunk points where he goes, down and level
+##   SP14  no breath left and held on the bed: he hangs over it, turns, his arms drift up; he does not stand
 ##   SP5  no limb jumps: from standing on the shore through wading and swimming, no hand, foot or head goes further in a tick than MOST_M
 ##   SP6  his hands are empty in the water, and he has his weapon again on land
 ##   SP7  the stroke is felt: the speed rises and falls with it, about the same mean as before; the crawl costs wind
@@ -158,6 +159,31 @@ func _run() -> void:
 		"the head's joint over the water, lowest and highest: fresh %.2f %.2f, tired %.2f %.2f, no breath %.2f %.2f" % [fresh.x, fresh.y, tired.x, tired.y, gone.x, gone.y])
 	var again := await _afloat(still, &"")
 	_ok("SP12", again.x > fresh.x - LOWER, "planted, rested again he is not taken for tired (%.2f)" % again.x)
+
+	# Held down on the bed with no breath: he hangs over it, sinks as his strength goes, the water turns him, his arms drift up.
+	for kg: float in [0.0, 45.0]:
+		_box(Vector3(20, WATER - 2.9, 40), Vector3(26, WATER - 2.4, 46))
+		var h := _man(Vector3(23, WATER - 2.38, 43), kg)
+		var hs := _swim._npc_states[SwimController.actor_key(h.slot, h.actor_id)] as Dictionary
+		var least := 99.0
+		var turned := 0.0
+		var stood := 0.0
+		for i in 330:
+			hs["breath"] = 0.0
+			if i > 90:
+				h.vitals.hp = maxf(h.vitals.max_hp * (1.0 - (i - 90) / 240.0), 1.0)
+			h.swim_vertical = -1.0
+			await _tick(h)
+			var sole := minf((h.rig.bones[&"foot_l"] as Node3D).global_position.y, (h.rig.bones[&"foot_r"] as Node3D).global_position.y) - (WATER - 2.4)
+			if i == 1:
+				stood = sole
+			if i > 90:
+				least = minf(least, sole)
+				turned = maxf(turned, h.anim._swim_adrift)
+		var arms := ((h.rig.bones[&"hand_l"] as Node3D).global_position.y + (h.rig.bones[&"hand_r"] as Node3D).global_position.y) * 0.5 - (h.rig.bones[&"torso"] as Node3D).global_position.y
+		_ok("SP14", h.is_swimming and least > stood + 0.05 and turned > 40.0 and arms > 0.3, "%.0f kg: his soles never nearer the bed than %.2f m (standing on it %.2f), the water turned him %.0f degrees, his hands %.2f m over his waist" % [kg, least, stood, turned, arms])
+		h.queue_free()
+		await _tick(still)
 
 	for kg: float in [0.0, 45.0]:
 		var gone_under := _man(Vector3(0, WATER - 1.07, 22 + kg * 0.1), kg)

@@ -83,6 +83,27 @@ static func limp(t: float, lies: float) -> Dictionary:
 	return out
 
 
+## His strength is gone and the water has not quite got him: upright in it, arms drifting up over his head, legs loose, his face
+## to the light and then no more (`over` 0..1).
+static func hang(t: float, over: float) -> Dictionary:
+	var a := sin(t * 1.1)
+	var b := sin(t * 0.8 + 1.7)
+	var out := {}
+	for side: float in [1.0, -1.0]:
+		var sfx := "_l" if side > 0.0 else "_r"
+		var w := a if side > 0.0 else b
+		out[StringName("upper_arm" + sfx)] = Vector3(-118.0 - 9.0 * w - 14.0 * over, 0.0, side * (34.0 + 7.0 * w))
+		out[StringName("lower_arm" + sfx)] = Vector3(-34.0 - 9.0 * w, 0.0, 0.0)
+		out[StringName("hand" + sfx)] = Vector3(24.0 + 8.0 * w, 0.0, 0.0)
+		out[StringName("upper_leg" + sfx)] = Vector3(-16.0 + 8.0 * w * side, 0.0, side * 8.0)
+		out[StringName("lower_leg" + sfx)] = Vector3(30.0 - 8.0 * w * side, 0.0, 0.0)
+		out[StringName("foot" + sfx)] = Vector3(34.0, 0.0, 0.0)
+	out[&"hips"] = Vector3(10.0 + 4.0 * b + 14.0 * over, 0.0, 6.0 * a)
+	out[&"torso"] = Vector3(4.0 + 3.0 * a, 0.0, -3.0 * b)
+	out[&"head"] = Vector3(lerpf(-34.0, 18.0, over), 6.0 * b, 0.0)
+	return out
+
+
 ## The whole pose in degrees. `u` the clock, `t` seconds; weights 0..1: `flat` he lies and strokes (else he treads water),
 ## `crawl` the fast stroke, `back` he goes backwards, `spent` tired or short of breath, `drown` no breath left.
 ## `turn` which of three turns of the clock this is (the crawl breathes at every third stroke, now left, now right), `eyes` 1

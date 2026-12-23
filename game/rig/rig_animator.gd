@@ -110,6 +110,9 @@ var swim_fast := 0.0          # 0 breast stroke .. 1 the crawl
 var swim_low := 0.0           # 0 cloth .. 1 plate: low in the water, the legs hang
 var swim_spent := 0.0         # 0 fresh .. 1 out of wind or nearly out of breath
 var swim_drown := 0.0         # 0 .. 1 no breath left
+var swim_fades := 0.0         # 0 he still fights for air .. 1 his strength is gone (RigActor._swim_look; under water, no breath)
+var _swim_fade := 0.0
+var _swim_adrift := 0.0       # degrees the water has turned him since
 var swim_limp := 0.0          # 1: downed in the water, he hangs in it limp (RigActor._topple; gone with reset_death)
 var swim_bed := false         # ... and the bed is under him: he lies on it
 var _swim_limp := 0.0
@@ -329,6 +332,9 @@ func reset_death() -> void:
 	_death_t = 0.0
 	_fell = false
 	swim_limp = 0.0
+	swim_fades = 0.0
+	_swim_fade = 0.0
+	_swim_adrift = 0.0
 	_swim_limp = 0.0
 	_swim_lies = 0.0
 	_limp.clear()
@@ -1075,13 +1081,14 @@ func _air_arms(p: Dictionary, dt: float) -> void:
 	var busy := fsm != null and (fsm.is_busy() or fsm.state == ActionFSM.State.BLOCK)
 	# (a tick or two off the floor on a slope is no jump)
 	var want := 0.0 if busy else smoothstep(0.4, 1.0, air_w) * (1.0 - swim_w) * (1.0 - line_w) * (1.0 - ride_w)
-	var ease_k := 1.0 - exp(-12.0 * dt)
+	var ease_k := 1.0 - exp(-(12.0 if busy or not on_floor else 7.0) * dt)      # (landed, they sink after him; a stroke has them at once)
 	if want < 0.01 and _air_arm < 0.005:
 		_air_arm = 0.0
 		_air_fall = 0.0
 		return
 	_air_arm = lerpf(_air_arm, want, ease_k)
-	_air_fall = lerpf(_air_fall, clampf(0.5 - vy / 4.0, 0.0, 1.0), ease_k)
+	if not on_floor:
+		_air_fall = lerpf(_air_fall, clampf(0.5 - vy / 4.0, 0.0, 1.0), ease_k)
 	var both := _last_weapon_stance in TWO_HAND_STANCES or _last_weapon_stance == &"bow_draw"
 	var falls := _air_fall
 	var w := _air_arm * (0.35 if both else 1.0)
@@ -1900,11 +1907,22 @@ func _swim_layer(p: Dictionary, dt: float) -> void:
 	_swim_was = swim_ph
 	var q := SwimPose.pose(swim_ph, t, swim_flat, _swim_crawl, _swim_back, swim_spent, swim_drown, swim_pitch,
 		_swim_bank * swim_flat, _swim_deep, _swim_turn, swim_eyes)
+	_swim_fade = move_toward(_swim_fade, maxf(swim_fades, float(swim_limp > 0.0)), dt / 0.8)
+	if _swim_fade > 0.0:
+		var hangs := SwimPose.hang(t, swim_fades)
+		var f := smoothstep(0.0, 1.0, _swim_fade)
+		for b: StringName in q:
+			q[b] = _lerp_near(q[b], hangs.get(b, Vector3.ZERO), f)
+		_swim_adrift += 26.0 * f * (1.0 - _swim_lies) * dt
+	elif _swim_adrift != 0.0:                 # he has air again: round to his own front, the short way
+		_swim_adrift = move_toward(wrapf(_swim_adrift, -180.0, 180.0), 0.0, 150.0 * dt)
 	var gone := smoothstep(0.0, 1.0, _swim_limp)
 	if gone > 0.0:
 		var slack := SwimPose.limp(t, smoothstep(0.0, 1.0, _swim_lies))
 		for b: StringName in q:
 			q[b] = _lerp_near(q[b], slack.get(b, Vector3.ZERO), gone)
+	if _swim_adrift != 0.0:
+		q[&"hips"] = (q[&"hips"] as Vector3) + Vector3(0.0, _swim_adrift, 0.0)
 	var had := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	if p.has(&"gear_ik"):
 		var g: Vector3 = p[&"gear_ik"]

@@ -74,6 +74,8 @@ func _run() -> void:
 	var hud: Variant = _lv.get("hud")
 	if hud is CanvasItem or hud is CanvasLayer:
 		hud.visible = false
+	if _lv.caption_strip != null:
+		_lv.caption_strip.set_suppressed(true)      # (the sounds' words are the HUD's, hidden with it)
 	_find_street()
 	print("FOOT: from %s toward %s" % [_start, _way])
 	for clip: String in CLIPS:
@@ -159,7 +161,7 @@ func _clip(clip: String, eye: String) -> void:
 	_lv.atmosphere_rig.apply_snapshot(snap, {"target_center": _a.global_position, "volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 0.0})
 	_a.face_yaw = atan2(_way.x, _way.z)
 	_pc.cam_yaw = atan2(-_way.x, -_way.z)
-	_pc.cam_pitch = -0.12
+	_pc.cam_pitch = PlayerController.TP_INITIAL_PITCH if eye != "fp" else -0.12      # as the game stands behind him
 	_pc.set_view(&"fp" if eye == "fp" else &"tp")
 	var cam: Camera3D = null
 	if eye == "side":

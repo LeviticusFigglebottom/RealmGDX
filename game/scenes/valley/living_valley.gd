@@ -1837,15 +1837,15 @@ func _wake_clear_of_foes() -> void:
 		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
 		if delve:
 			woke = "site_mouth"
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
-			to = town
-			woke = "town"
-		elif bool(last_defeat.get("water", false)) and not delve:
+		if bool(last_defeat.get("water", false)) and not delve:
 			to = ValleyWater.of(self).nearest_bank(p)      # the water gives him back on the nearest bank
 			woke = "bank"
 			if not to.is_finite():
 				to = town
 				woke = "town"
+		elif String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
+			to = town
+			woke = "town"
 		elif not foe_at.is_empty():
 			var flat := Vector2(town.x - p.x, town.z - p.z)
 			var dir := flat.normalized() if flat.length() > 1.0 else Vector2(0.0, 1.0)
@@ -1872,6 +1872,8 @@ func _wake_clear_of_foes() -> void:
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.stand_down()
 	_revive_grace_t = DEFEAT_WAKE_GRACE_S
+	if bool(last_defeat.get("water", false)):      # he comes to where he was laid down: the first key he moves by gets him up
+		player_actor.command(&"sit", {"pose": &"sit_ground"})
 	last_defeat["woke"] = woke
 	last_defeat["woke_at"] = player_actor.global_position
 

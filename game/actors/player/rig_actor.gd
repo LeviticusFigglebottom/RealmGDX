@@ -105,6 +105,8 @@ var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rota
 var turn_rate := 12.0         # rad/s
 const SWIM_TURN := Vector2(7.0, 4.2)         # the fastest he comes round in the water, upright and lying flat (rad/s)
 var aim_pitch := 0.0
+const SAT_LEAST_S := 0.8
+var _sat_t := 0.0
 var sitting := &""
 var carrier: Node = null:     # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
 	set(v):
@@ -598,6 +600,11 @@ func _move(dt: float) -> void:
 		busy_slow = 0.3 / maxf(move_speed, 0.01)          # crawl (defeat.json downed_state.crawl_mps)
 	elif fsm.state == ActionFSM.State.BLOCK:
 		busy_slow = 0.6
+	_sat_t = _sat_t + dt if sitting != &"" else 0.0
+	if slot >= 0 and sitting == &"sit_ground" and _sat_t > SAT_LEAST_S and (move_dir.length_squared() > 0.04 or want_jump):
+		sitting = &""                            # whoever sits on the ground gets up by walking, not only by the key he sat down with
+		want_jump = false
+		jump_buffer_t = 0.0
 	if sitting != &"":
 		busy_slow = 0.0
 	if _landing_absorb_t > 0.0:
@@ -656,6 +663,8 @@ func _move(dt: float) -> void:
 	if is_swimming and is_down():             # nothing bears him up any more: he goes down slowly, in plate faster
 		var sinks := lerpf(LIMP_SINK, LIMP_SINK_PLATE, smoothstep(15.0, 40.0, float(swim_info.get("armour_mass_kg", 0.0))))
 		velocity.y = lerpf(vy_dry, -sinks, 1.0 - exp(-2.5 * dt))
+	elif is_swimming and _airless(swim_info):
+		_hangs(vy_dry, dt)
 	if _leap(md, want_jump or swim_vertical > 0.5, float(swim_info.get("water_y", -INF)), dt):
 		is_swimming = false                   # in the air above all: the jump's pose, and the water does not brake it
 		floor_snap_length = 0.0
@@ -1683,6 +1692,30 @@ func _kicks(was: float, crawls: bool) -> void:
 	_wake.kick(Vector3(p.x, level, p.z), 1.0 if crawls else 0.35)
 
 
+## Under water with no breath left (the seconds in which he can yet come up).
+func _airless(info: Dictionary) -> bool:
+	return bool(info.get("head_under", false)) and float(info.get("breath", 100.0)) <= 0.0 and not is_down()
+
+
+## How far his strength is gone by then: he fights for the first third of it.
+func _fades() -> float:
+	return smoothstep(0.7, 0.15, vitals.hp / maxf(vitals.max_hp, 1.0)) if _airless(_swim_info) else 0.0
+
+
+## He does not stand on the bed: the water carries him a little over it, in plate too, and he sinks to it as his strength goes.
+## Swimming up is his own as before.
+const HANG_M := 0.55
+func _hangs(was: float, dt: float) -> void:
+	if swim_vertical > 0.05:
+		return
+	var from := global_position + Vector3.UP * 0.5
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.6, 1, [get_rid()]))
+	var goes := -0.22
+	if not hit.is_empty():
+		goes = clampf((lerpf(HANG_M, 0.16, _fades()) - (global_position.y - (hit.position as Vector3).y)) * 1.6, -0.45, 0.45)
+	velocity.y = lerpf(was, goes, 1.0 - exp(-4.0 * dt))
+
+
 func _swim_look(dt: float) -> void:
 	anim.swim = is_swimming and swims_lying and (not is_down() or anim.swim_limp > 0.0) or anim.swim_limp > 0.0 and in_water
 	anim.swim_bed = is_on_floor()
@@ -1703,6 +1736,7 @@ func _swim_look(dt: float) -> void:
 	var air := float(_swim_info.get("breath", 100.0)) / maxf(float(_swim_info.get("max_breath", 100.0)), 1.0)
 	anim.swim_spent = maxf(1.0 if vitals.is_winded() else smoothstep(0.35, 0.05, vitals.stamina / maxf(vitals.max_stamina, 1.0)), smoothstep(0.5, 0.15, air))
 	anim.swim_drown = smoothstep(0.12, 0.0, air)
+	anim.swim_fades = _fades()
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	if _wake == null and is_inside_tree() and DisplayServer.get_name() != "headless":
 		_wake = SwimWake.of(get_parent())
@@ -1739,10 +1773,12 @@ func _sheathes() -> bool:
 
 
 func _put_away(dt: float) -> void:
+	if is_down() and anim.swim_limp > 0.0:      # what the water took him with stays where he had put it
+		return
 	var fighting := fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK) or saddle != null and saddle.wants_weapon()
 	_fought_t = 0.0 if fighting else _fought_t + dt
 	_wet_s = DRY_HANDS_S if (is_swimming or climbing()) and not fighting else maxf(0.0, _wet_s - dt) if not fighting else 0.0
-	var want := _sheathes() and not fighting and (_wet_s > 0.0 or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
+	var want := _sheathes() and not fighting and (_wet_s > 0.0 or sitting == &"sit_ground" or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
 	if want != rig.stowed:
 		if fighting or climbing() or dt <= 0.0 or not _sheathes():
 			rig.stowed = want and dt > 0.0
