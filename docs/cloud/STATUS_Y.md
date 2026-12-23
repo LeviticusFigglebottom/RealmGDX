@@ -5,7 +5,7 @@
 ### Branches (all pushed, none force-pushed)
 | Branch | Sha | Base | State |
 |---|---|---|---|
-| **`claude/cloud-y-one`** | `621af332ec1d6a033ed241af37eb86cc5f4d599e` | merged with `claude/one` `53349156` | **READY. Take this one.** **It contains everything of session 5** |
+| **`claude/cloud-y-one`** | `a2fa33dfdee84bddd83c9f0a15e9d8bcb68554be` (after `621af332`, where the gates ended, only the count tool and COUNTRY.md changed) | merged with `claude/one` `53349156` | **READY. Take this one.** **It contains everything of session 5** |
 | `claude/cloud-y-onward` | `69bf029b` | `cloud-z-all` `48e000a1` + `cloud-y-country` | READY for that base: threads and villages |
 | `claude/cloud-y-scenic`, `claude/cloud-y-onward-villages` | - | - | part branches, contained |
 
@@ -26,10 +26,15 @@ No `chronicle/` change, no DLL.
 their own people instead; that is done, but on `one` no player can meet it. Open the roads again, or leave them shut until the country is on by default?
 I changed nothing in the rule. My advice: leave them shut if S3 comes soon, since the ground and the houses there are still Belorgard's.
 
+### For the lead and lane U: the roads are far too busy on the one tree
+Counted on three seeds with the country on: **42 to 51 things to act on per ten minutes** of sprinting (4 to 10 before), the longest quiet stretch 37 to 50 s
+(95 to 111 before). The owner's aim is one every five minutes or so. Four in five are the everyday road: travellers to talk to, animals to watch, camps and field work
+(`road_life.json`, `wayside.json`). Lane Y's own part has not grown. U's to tune; numbers and three suggestions in `COUNTRY.md` "Third count".
+
 ### What is proved, on `claude/cloud-y-one`, headless Linux, 0 SCRIPT ERROR
 | On sha | Tests |
 |---|---|
-| `621af332` (the head) | `test_onward_villages` 26/26 (its trips opened by the developer's switch, see the question); save_audit, theme 0 T01, fork_drift, raw_rng |
+| `621af332` | `test_onward_villages` 26/26 (its trips opened by the developer's switch, see the question); save_audit, theme 0 T01, fork_drift, raw_rng, op_lint, voice_lint |
 | `a83dba78` / `b6aed0d2` (after them only two test files changed) | `test_wild_country_nests` 8/8, `test_wild_scenic_reach` 5/5, `test_wild_scenic` 5/5, `test_wild_country_data` 12/12, `test_wild_country_places` 7/7 + 1 SKIP (WC3: no place behind a rise on the way) |
 | `f4b21a72` (after it: scenic places keep clear of dens; tests and docs) | `test_onward_journey` 13/13, `test_wild_encounters_journey` 21/21, `test_ws3_valley_talk_live` 11/11, `test_z_e_rule` 8/8, `test_wild_places_data` 14/14, `test_save_released_formats` 50/50, `test_wild_places_reach` 9/9, `test_villains_journey` 16/16, `test_stories_journey` 11/11, `test_wild_places_change` 10/10, `test_wild_director` 58/58 |
 | `68cf6903` | `data_tools_ci.sh` 97/97 (its lints included) |
@@ -48,7 +53,7 @@ Fail without the repair: `test_wild_country_places` is 3/7 on plain `claude/one`
 ### Next steps, in order
 1. The lead's answer on the roads. Done when `VILLAGES.md` says which it is and `test_onward_villages` VW12 agrees.
 2. Scenic forms with look and nature, the ten named in `SCENIC.md` first. Done when each has its form and the lead has judged a frame.
-3. Count the country again (`country_count.gd`, three seeds) with the scenic places and the nature lane's set pieces in it. Done when it is not denser than COUNTRY.md's last table.
+3. (done: the count, see the finding below.)
 4. Beast bodies in encounters and dens: blocked on the PC's creatures lane.
 
 ### Photo list and bodies wanted
@@ -219,3 +224,5 @@ As in session 4 (below in the log); besides: a merge with `one` needs `cloud_lin
   lost but the runs under way, which were run again. One question for the lead (the roads to other towns) stands in the Handoff.
 - **2026-12-23 ~04:55 UTC:** new session started (session 6). INBOX_Y 23:55 ET read. `cloud-y-one` `621af332` is in the repository as the Handoff says; it is not yet in
   `cloud-z-one` `fdb1e920a`, so the work starts on a merge of both. Toolchain bootstrapping.
+- **2026-12-23, end of session 5:** the country counted again on the one tree (above). What is left waits: on the lead (the roads to other towns), on look and nature (74 forms),
+  on the creatures lane (beast bodies), on U (how busy the roads are).
