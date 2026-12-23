@@ -498,17 +498,53 @@ func _start_weeks(slot: int) -> void:
 
 ## Takes the house a will leaves to `slot`, for the town's tenth. The hearth stays where it is (a first house becomes it;
 ## sleeping there makes it the hearth, as in any house). {ok, text, error}.
+## Why the owner may not do `act` ("claim" | "furnish" | "let" | "evict" | "pay") at the house now, in the house's own words; ""
+## when they may. The one rule for each deed below and for its button (S12).
+func refusal(slot: int, bid: int, act: String) -> String:
+	var book := deeds_book()
+	if book == null or house_by_bid(bid).is_empty():
+		return word("claim_refused" if act == "claim" else "locked")
+	_reconcile(slot)
+	match act:
+		"claim":
+			var no := book.inheritance_refusal(slot, bid, _tax_rate())
+			if no.is_empty():
+				return ""
+			return word("claim_poor", {"tax": int(no["tax_cp"]), "have": int(no["available_cp"])}) \
+				if String(no["error"]) == "insufficient_coin_for_inheritance_tax" else word("claim_refused")
+		"pay":
+			if owner_of(bid) != slot:
+				return word("locked")
+			var owed := int(deed(bid).get("tax_arrears_cp", 0))
+			return "" if purse_of(slot) >= owed else word("cannot_pay", {"owed": owed, "have": maxi(0, purse_of(slot))})
+		"evict":
+			var hl := home_state(slot, bid)
+			var back := rent_ahead_of(slot, bid, int(hl.get("ahead", 0)))      # cloud SK act: what he paid ahead goes with him
+			return "" if purse_of(slot) >= back else SkActs.words(session, "act.stewardship.ahead.owed", {"lodger": String(hl["lodger"]), "n": back})
+	if not door_open_for(slot, bid):
+		return word("locked")
+	var hs := home_state(slot, bid)
+	if act == "furnish":
+		var skb := LoreSk.book(session)   # cloud SK: stewardship's sets and price
+		if int(hs["sets"]) >= max_sets_for(skb, slot):
+			return word("furnish_full")
+		var price := furnish_price_for(skb, slot)
+		return "" if purse_of(slot) >= price else word("why_insufficient_coin", {"price": price, "have": maxi(0, purse_of(slot))})
+	if String(hs["lodger"]) != "":
+		return word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})
+	return word("let_needs_furnish") if int(hs["sets"]) < num("lodger.min_sets", 1) else ""
+
+
 func claim(slot: int, bid: int) -> Dictionary:
 	var book := deeds_book()
 	var h := house_by_bid(bid)
 	if book == null or h.is_empty():
 		return {"ok": false, "error": "no_house", "text": word("claim_refused")}
 	_reconcile(slot)
+	var why := refusal(slot, bid, "claim")
 	var res := book.claim_inheritance(slot, bid, _tax_rate(), false, now_tick())
 	if not bool(res.get("ok", false)):
-		var err := String(res.get("error", ""))
-		return {"ok": false, "error": err, "text": word("claim_poor", {"tax": int(res["tax_cp"]), "have": int(res["available_cp"])})
-			if err == "insufficient_coin_for_inheritance_tax" else word("claim_refused")}
+		return {"ok": false, "error": String(res.get("error", "")), "text": why}
 	_reconcile(slot)
 	_move_in(slot, bid)
 	return {"ok": true, "text": word("claimed", {"holder": holder_name(bid), "label": String(h["label"])}), "receipt": res.get("receipt", {})}
@@ -521,29 +557,20 @@ func set_hearth(slot: int, bid: int) -> Dictionary:
 
 ## Buys one furnishing set (bounded by furnish.max_sets). {ok, text}.
 func furnish(slot: int, bid: int) -> Dictionary:
-	if not door_open_for(slot, bid):
-		return {"ok": false, "text": word("locked")}
+	var no := refusal(slot, bid, "furnish")
+	if no != "" or not purse_move(slot, -furnish_price_for(LoreSk.book(session), slot)):
+		return {"ok": false, "text": no}
 	var hs := home_state(slot, bid)
-	var skb := LoreSk.book(session)   # cloud SK: stewardship's sets and price
-	if int(hs["sets"]) >= max_sets_for(skb, slot):
-		return {"ok": false, "text": word("furnish_full")}
-	var price := furnish_price_for(skb, slot)
-	var have := purse_of(slot)
-	if not purse_move(slot, -price):
-		return {"ok": false, "text": word("why_insufficient_coin", {"price": price, "have": maxi(0, have)})}
 	hs["sets"] = int(hs["sets"]) + 1
 	return {"ok": true, "text": word("furnished"), "sets": int(hs["sets"])}
 
 
 ## Lets the spare room to a lodger (needs lodger.min_sets furnishing sets; one lodger a house). {ok, text}.
 func let_room(slot: int, bid: int) -> Dictionary:
-	if not door_open_for(slot, bid):
-		return {"ok": false, "text": word("locked")}
+	var no := refusal(slot, bid, "let")
+	if no != "":
+		return {"ok": false, "text": no}
 	var hs := home_state(slot, bid)
-	if String(hs["lodger"]) != "":
-		return {"ok": false, "text": word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})}
-	if int(hs["sets"]) < num("lodger.min_sets", 1):
-		return {"ok": false, "text": word("let_needs_furnish")}
 	hs["lodger"] = lodger_name(bid)
 	return {"ok": true, "text": word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})}
 
@@ -577,9 +604,10 @@ func evict(slot: int, bid: int) -> Dictionary:
 	var who := String(hs["lodger"])
 	if who == "":
 		return {"ok": false, "text": ""}
-	var back := rent_ahead_of(slot, bid, int(hs.get("ahead", 0)))      # cloud SK act: what he paid ahead goes with him
-	if back > 0 and not purse_move(slot, -back):
-		return {"ok": false, "text": SkActs.words(session, "act.stewardship.ahead.owed", {"lodger": who, "n": back})}
+	var no := refusal(slot, bid, "evict")
+	if no != "":
+		return {"ok": false, "text": no}
+	purse_move(slot, -rent_ahead_of(slot, bid, int(hs.get("ahead", 0))))
 	hs["ahead"] = 0
 	hs["lodger"] = ""
 	return {"ok": true, "text": word("lodger_out", {"lodger": who})}
@@ -588,13 +616,13 @@ func evict(slot: int, bid: int) -> Dictionary:
 ## Pays the house's upkeep arrears (PropertyDeeds.settle_arrears) and lifts a repossession notice. {ok, text}.
 func pay_arrears(slot: int, bid: int) -> Dictionary:
 	var book := deeds_book()
-	if book == null or owner_of(bid) != slot:
-		return {"ok": false, "text": word("locked")}
+	var no := refusal(slot, bid, "pay")
+	if no != "":
+		return {"ok": false, "text": no}
 	var owed := int(deed(bid).get("tax_arrears_cp", 0))
-	_reconcile(slot)
 	var r := book.settle_arrears(slot, bid)
 	if not bool(r.get("ok", false)):
-		return {"ok": false, "text": word("cannot_pay", {"owed": owed, "have": maxi(0, purse_of(slot))})}
+		return {"ok": false, "text": word("locked")}
 	_reconcile(slot)
 	var hs := home_state(slot, bid)
 	var was := bool(hs["seized"])

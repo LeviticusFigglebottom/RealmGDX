@@ -208,10 +208,15 @@ func open_will(lv: Node, bid: int) -> Dictionary:
 			{"k": ValleyHomes.word("fact_upkeep"), "v": _money(h.upkeep_of(bid))},
 			{"k": ValleyHomes.word("fact_purse"), "v": _money(maxi(0, h.purse_of(_slot(lv))))},
 		], "show_hints": true, "realm_material": "manuscript", "choices": [
-			{"id": "home_claim", "text": ValleyHomes.word("claim"), "enabled": true,
-				"hint": ValleyHomes.word("claim_hint", {"tax": tax, "upkeep": h.upkeep_of(bid)})},
+			_row(h, _slot(lv), bid, "claim", ValleyHomes.word("claim"), ValleyHomes.word("claim_hint", {"tax": tax, "upkeep": h.upkeep_of(bid)})),
 			{"id": "home_leave", "text": ValleyHomes.word("leave"), "enabled": true, "hint": ""},
 		]})
+
+
+## A deed of the house as a button: shut, with the house's own refusal under it, when it would be refused.
+static func _row(h: ValleyHomes, slot: int, bid: int, act: String, text: String, hint: String) -> Dictionary:
+	var no := h.refusal(slot, bid, act)
+	return {"id": "home_" + act, "text": text, "enabled": no == "", "hint": no if no != "" else hint}
 
 
 func open_home(lv: Node, bid: int) -> Dictionary:
@@ -233,22 +238,21 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 	if owed > 0:
 		facts.append({"k": ValleyHomes.word("fact_arrears"), "v": _money(owed)})
 	var fprice := ValleyHomes.furnish_price_for(LoreSk.book(h.session), slot)   # cloud SK: stewardship's price
+	var no_bed := rest_refusal(lv, bid)
 	var choices: Array = [
-		{"id": "home_rest", "text": ValleyHomes.word("rest"), "enabled": true, "hint": ValleyHomes.word("rest_hint")},
+		{"id": "home_rest", "text": ValleyHomes.word("rest"), "enabled": no_bed == "", "hint": no_bed if no_bed != "" else ValleyHomes.word("rest_hint")},
 		{"id": "home_chest", "text": ValleyHomes.word("chest"), "enabled": true, "hint": ValleyHomes.word("chest_hint")},
-		{"id": "home_furnish", "text": ValleyHomes.word("furnish", {"price": fprice}) if sets < max_sets else ValleyHomes.word("furnish_full"),
-			"enabled": sets < max_sets, "hint": ValleyHomes.word("furnish_hint")},
+		_row(h, slot, bid, "furnish", ValleyHomes.word("furnish", {"price": fprice}) if sets < max_sets else ValleyHomes.word("furnish_full"), ValleyHomes.word("furnish_hint")),
 	]
 	if lodger == "":
-		choices.append({"id": "home_let", "text": ValleyHomes.word("let", {"rent": h.rent_of(slot, bid)}), "enabled": true,
-			"hint": ValleyHomes.word("let_hint") if sets >= ValleyHomes.num("lodger.min_sets", 1) else ValleyHomes.word("let_needs_furnish")})
+		choices.append(_row(h, slot, bid, "let", ValleyHomes.word("let", {"rent": h.rent_of(slot, bid)}), ValleyHomes.word("let_hint")))
 	else:
 		if h.may_ask_ahead(slot, bid):      # cloud SK act: stewardship.act_ahead
 			choices.append({"id": "home_ahead", "text": SkActs.words(h.session, "act.stewardship.ahead", {"n": h.rent_ahead_of(slot, bid, ValleyHomes.AHEAD_WEEKS)}),
 				"enabled": true, "hint": SkActs.words(h.session, "act.stewardship.ahead.hint", {"weeks": ValleyHomes.AHEAD_WEEKS})})
-		choices.append({"id": "home_evict", "text": ValleyHomes.word("evict", {"lodger": lodger}), "enabled": true, "hint": ""})
+		choices.append(_row(h, slot, bid, "evict", ValleyHomes.word("evict", {"lodger": lodger}), ""))
 	if owed > 0:
-		choices.append({"id": "home_pay", "text": ValleyHomes.word("pay_arrears", {"owed": owed}), "enabled": true, "hint": ""})
+		choices.append(_row(h, slot, bid, "pay", ValleyHomes.word("pay_arrears", {"owed": owed}), ""))
 	choices.append({"id": "home_leave", "text": ValleyHomes.word("leave"), "enabled": true, "hint": ""})
 	_card_kind = "home"
 	_card_bid = bid
@@ -273,7 +277,7 @@ func open_seized(lv: Node, bid: int) -> Dictionary:
 		"body": ValleyHomes.word("seized_body", {"owed": owed}),
 		"facts": [{"k": ValleyHomes.word("fact_arrears"), "v": _money(owed)}, {"k": ValleyHomes.word("fact_stash"), "v": _stash_line(h.stash_of(slot, bid))}],
 		"choices": [
-			{"id": "home_pay", "text": ValleyHomes.word("pay_arrears", {"owed": owed}), "enabled": true, "hint": ""},
+			_row(h, slot, bid, "pay", ValleyHomes.word("pay_arrears", {"owed": owed}), ""),
 			{"id": "home_chest", "text": ValleyHomes.word("chest"), "enabled": true, "hint": ValleyHomes.word("chest_hint")},
 			{"id": "home_leave", "text": ValleyHomes.word("leave"), "enabled": true, "hint": ""},
 		], "show_hints": true, "realm_material": "manuscript"})
@@ -450,18 +454,24 @@ func _on_choice(id: String) -> void:
 
 # ------------------------------------------------------------------ the bed
 
+## Why nobody sleeps there now ("" when the bed is free to use): asked by the button and by rest().
+func rest_refusal(lv: Node, bid: int) -> String:
+	var h := _homes(lv)
+	if h == null or not h.door_open_for(_slot(lv), bid):
+		return ValleyHomes.word("locked")
+	if not ValleyOrientation.may_sleep(lv):  # lane N time (QA audit 1 item 8): beds are for the night, one sleep a night
+		return ValleyHomes.word("not_night")
+	return ValleyRest.fight_refusal(lv, _slot(lv))       # lane N: one rule for every bed
+
+
 ## Sleeps in the slot's own bed until the next first light (at least an hour away; at most a day): free, heals, warm
 ## and dry, and the house becomes the hearth home. The living clock moves as the tavern bed moves it.
 func rest(lv: Node, bid: int) -> Dictionary:
 	var h := _homes(lv)
 	var slot := _slot(lv)
-	if h == null or not h.door_open_for(slot, bid):
-		return {"ok": false, "text": ValleyHomes.word("locked")}
-	if not ValleyOrientation.may_sleep(lv):  # lane N time (QA audit 1 item 8): beds are for the night, one sleep a night
-		return {"ok": false, "text": ValleyHomes.word("not_night")}
-	var fighting := ValleyRest.fight_refusal(lv, slot)       # lane N: one rule for every bed
-	if fighting != "":
-		return {"ok": false, "text": fighting}
+	var no := rest_refusal(lv, bid)
+	if no != "":
+		return {"ok": false, "text": no}
 	var s: Object = lv.get(&"session")
 	var t0 := int((s.get(&"chronicle") as Object).call(&"get_tick"))
 	# Cloud Z: one way to sleep. A night in an owned house takes the same path as the Flagon's room and lane N's
