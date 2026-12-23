@@ -74,6 +74,27 @@ static func biome_settlement(biome_id: String) -> Dictionary:
 	return out
 
 
+## How warm a land is to build in: frozen, warm, hot, or "" (cool, as at home), by the middle of its own temperatures.
+static func land_warmth(biome_id: String) -> String:
+	var key := "warmth:" + biome_id
+	_cache_mutex.lock()
+	var hit: Variant = _biome_cache.get(key)
+	_cache_mutex.unlock()
+	if hit is String:
+		return hit
+	var out := ""
+	var v: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(biome_id + ".json")) if biome_id != "" else null
+	if v is Dictionary:
+		var t: Array = ((v as Dictionary).get("placement", {}) as Dictionary).get("temperature_c", [])
+		if t.size() == 2:
+			var mid := (float(t[0]) + float(t[1])) * 0.5
+			out = "frozen" if mid <= 1.0 else ("hot" if mid >= 22.0 else ("warm" if mid >= 17.0 else ""))
+	_cache_mutex.lock()
+	_biome_cache[key] = out
+	_cache_mutex.unlock()
+	return out
+
+
 ## The people cultures of the registry: [{id, top_biomes, default_weight, layout}] in registry order.
 static func cultures() -> Array:
 	_cache_mutex.lock()

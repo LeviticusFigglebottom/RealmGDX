@@ -37,6 +37,29 @@ func _design(seed_v: int) -> RegionDesign:
 	return d
 
 
+## The hearthfolk build with what the land gives: no straw in the snow or under a hot sun, thatch at home.
+func _warmth(r: Dictionary) -> void:
+	var home := SettlementCity.culture_rules(r, "hearthfolk")
+	var straw := {}
+	for land: String in ["cactus_scrub", "savanna", "olive_terraces", "taiga", "tundra", "temperate_meadow", "steppe"]:
+		straw[land] = _straw(r, home, land)
+	_ok(straw["cactus_scrub"] == 0 and straw["savanna"] == 0 and straw["olive_terraces"] == 0, "no thatch in the hot and warm lands %s" % str(straw))
+	_ok(straw["taiga"] == 0 and straw["tundra"] == 0, "no thatch in the frozen lands")
+	_ok(straw["temperate_meadow"] > 0 and straw["steppe"] > 0, "thatch in the cool lands, as at home")
+	var stiff := home.duplicate(true)
+	stiff.erase("by_warmth")
+	_ok(_straw(r, stiff, "cactus_scrub") > 0, "planted: a people that builds alike everywhere is caught")
+
+
+func _straw(r: Dictionary, rules_of: Dictionary, land: String) -> int:
+	var b := SettlementCity.Build.new()
+	b.r = r
+	b.cr = rules_of
+	b.style = {"culture": "hearthfolk", "biome": land, "wealth": 1}
+	b.setup_looks({"culture": "hearthfolk", "trade": "grain"}, {}, {}, 1, 2)
+	return b.looks.filter(func(l: Dictionary) -> bool: return String(l["roof"]).contains("thatch")).size()
+
+
 func _area(poly: PackedVector2Array) -> float:
 	var a := 0.0
 	for i in poly.size():
@@ -131,6 +154,7 @@ func _run() -> void:
 			for j in range(i + 1, look_sets.size()):
 				if not (look_sets[i] as Dictionary).is_empty() and (look_sets[i] as Dictionary).keys() == (look_sets[j] as Dictionary).keys():
 					alike_pairs.append("seed %d: settlements %d and %d have one set of looks" % [s, i, j])
+	_warmth(r)
 	print("  inn models over %d seeds: %s; settlements without an inn: %d" % [SEEDS.size(), ", ".join(models_seen.keys()), no_inn])
 	_ok(inn_dupes == 0, "no two inns of a valley share a variant while variants last (%d repeats)" % inn_dupes)
 	_ok(models_seen.size() >= 3, "at least three inn models stand over the seeds (%d)" % models_seen.size())

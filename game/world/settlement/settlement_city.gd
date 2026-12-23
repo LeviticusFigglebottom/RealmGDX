@@ -1915,7 +1915,10 @@ class Build:
 	# -------------------------------------------------------------- looks and age
 
 	func setup_looks(pf: Dictionary, tr: Dictionary, cplan: Dictionary, s: int, ent: int) -> void:
-		looks = (cr.get("looks", []) as Array).map(func(x: Array) -> Dictionary: return {"walls": String(x[0]), "roof": String(x[1])})
+		var own := cr                        # a people that builds with what the land gives: logs in the snow, lime and clay under the sun
+		if not lk.has("adapt") or LookKnobs.num(lk, "adapt") >= 0.4:
+			own = (cr.get("by_warmth", {}) as Dictionary).get(SettlementPlanner.land_warmth(String(style["biome"])), cr)
+		looks = (own.get("looks", []) as Array).map(func(x: Array) -> Dictionary: return {"walls": String(x[0]), "roof": String(x[1])})
 		if looks.is_empty():
 			looks = SettlementPlanner.looks_for(r, String(style["biome"]), String(pf["trade"]), s, ent, lk, String(pf["culture"]))
 		elif int(pf.get("kin", 0)) > 0:                  # another town of its people stands in this valley
@@ -1925,13 +1928,13 @@ class Build:
 				looks.insert(1, {"walls": String(pf["land_wall"]), "roof": String((looks[0] as Dictionary)["roof"])})
 			elif looks.size() > 2:
 				looks.pop_back()
-		if LookKnobs.num(lk, "variety") < 1.0 and not (cr.get("looks", []) as Array).is_empty():
+		if LookKnobs.num(lk, "variety") < 1.0 and not (own.get("looks", []) as Array).is_empty():
 			looks = looks.slice(0, maxi(1, int(roundf(float(looks.size()) * LookKnobs.num(lk, "variety")))))
 		var lk_b := LookKnobs.of_building(lk)
 		if not lk_b.is_empty():
 			style["k"] = lk_b
 		dwealth = tr.get("district_wealth", {})
-		rebuilt = cr.get("rebuilt_look", tr.get("district_rebuilt_look", {}))
+		rebuilt = own.get("rebuilt_look", tr.get("district_rebuilt_look", {}))
 		for q0: Variant in cplan.get("quarters", []):
 			var q: Dictionary = q0
 			match String(q.get("name", "")):
