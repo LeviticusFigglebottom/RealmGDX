@@ -1,5 +1,5 @@
 # RES 1223_155637_one-playtest3
-- **in work, 63 to go**, GT7, 2026-12-23 17:31 UTC. claude/pc-playtest3, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file). Begun on b39e1a4d5; since 17:03 UTC on **a3cfded76** (lead, 12:02 ET), with the eight suites the lead names run there again or for the first time. Every row says its commit.
+- **in work, 63 to go**, GT7, 2026-12-23 17:33 UTC. claude/pc-playtest3, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file). Begun on b39e1a4d5; since 17:03 UTC on **a3cfded76** (lead, 12:02 ET), with the eight suites the lead names run there again or for the first time. Every row says its commit.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **173 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 82 suites.
 
