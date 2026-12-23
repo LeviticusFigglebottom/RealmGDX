@@ -25,6 +25,7 @@ signal landed(impact: float, fall_speed: float)
 ## slot, family, stance (the weapon stance), dir, heavy, swing_id, clock and tip (the weapon tip, world), plus the
 ## kind's own fields. Emitted only on real ticks (never from the swing sub-steps), in the FSM's own order.
 signal anim_event(kind: StringName, info: Dictionary)
+signal brace_wanted                       # a charge comes at him and his spear is not set (Brace.coming): told once
 
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const S := 1.0 / 16.0
@@ -58,7 +59,6 @@ const JUMP_BUFFER_TIME := 0.12  # pre-landing jump input buffer window (s)
 const LANDING_ABSORB_SEC := 0.08 # brief horizontal velocity absorption after hard landings (s)
 const SLOPE_MAX_ANGLE_DEG := 48.0
 const FLOOR_SNAP_LEN := 0.35
-const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guard.back_and_flanks)
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
 
@@ -128,6 +128,9 @@ var block_dir := &""          # the guarded direction (directional blocks); &"" 
 var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
 var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
 var is_swimming := false
+var brace_t := 0.0            # seconds his polearm has been set against a charge (Brace)
+var charge_t := 0.0           # a charge is on its way to him for this long yet
+var brace_told := false
 var in_water := false
 var leap_out := true          # (a test plants false: the jump from the water as it was, which the water's drag eats)
 var _leap_left := 0.0         # s left of a jump out of the water; its way and the edge's height
@@ -188,12 +191,14 @@ var _guard_kept := false      # it came up by itself, the button still down
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
 ## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
-## receive_hit asks it instead of the stance window below. Unset (NPC duels, rig tests): CombatRules.parry_window.
+## receive_hit asks it instead of his weapon's own time. Unset (NPC duels, rig tests): parry_sec().
 var parry_judge: Callable = Callable()
 ## A host that resolves this body's melee blows itself (the valley's hero, P3 combat-feel MeleeContact): called on every
 ## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
 ## so the blow is decided when the blade gets there and the hit-stop holds that pose. Unset: nothing.
 var strike_host: Callable = Callable()
+## The same host says, when a swing begins, how tall what it goes at stands (m; INF: nothing there, or as tall as a man).
+var strike_height: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -439,6 +444,8 @@ func _press_attack(d: StringName) -> void:
 	if fsm.begin_attack(d, true):
 		throwing = fsm.swing_id if throws else -1
 		fsm.patient = throws
+		if throws:
+			fsm.wind = Throwing.wind(Throwing.model(weapon))
 		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
@@ -526,6 +533,7 @@ func tick(dt: float) -> void:
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
 		_block_t += dt
+	Brace.tick(self, dt)
 	if saddle != null:
 		saddle.tick(dt)
 	# Simple style: a held auto swing turns into the family's heavy direction.
@@ -1025,6 +1033,11 @@ func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
 	var S_ := ActionFSM.State
 	var ranged := anim != null and anim.get_effective_weapon_stance() in [&"bow_draw", &"staff_channel"]
 	if to == S_.WINDUP:
+		if anim != null:
+			anim.strike_low = RigCombatMotion.low_of(float(strike_height.call())) if strike_height.is_valid() and saddle == null and not ranged else 0.0
+			anim.strike_fit = PackedFloat32Array()
+			anim.strike_fit_off = 0.0
+			_low_key = ""
 		emit_anim_event(&"windup_start", {chained = from == S_.RECOVER or (from == S_.IDLE and _beat_idle_clock == _clock),
 			windup_s = fsm.windup_sec(), ranged = ranged})
 	elif from == S_.WINDUP and to == S_.ACTIVE:
@@ -1136,6 +1149,8 @@ func play_gesture(kind: StringName) -> void:
 
 
 func _pose(pose: Dictionary) -> void:
+	if _fit_low():
+		pose = anim.evaluate(0.0)
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
@@ -1148,6 +1163,131 @@ func _pose(pose: Dictionary) -> void:
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
 	var off := rig.held(&"weapon_l")
 	anim.buckler = off != null and String(off.get_meta(&"shield_kind", "")) == "buckler"
+	if not _edge_planning:
+		_earth(pose)
+
+
+const EARTH_IN_M := 0.03             # so far the steel goes into the ground
+const EARTH_FREE := 0.45             # held till this share of the recovery, then drawn out over the rest
+const EARTH_PULL := 3.0              # no faster than this many times the recovery's own pace
+const EARTH_SPEED := 9.0             # m/s: nor does the steel itself come up faster than this (a long haft doubles every turn of the arm)
+var _earth_y := 0.0                  # how high it was in the last tick
+var _earth_out := Vector2.ZERO        # [share of the recovery, how far drawn out] in the last tick
+var _earth_pose := {}                # how he stood when it stuck; empty: it does not stick
+var _earth_was := {}
+var _earth_last := {}                # the same as the animator keeps it (degrees): the next clip fades in from there
+var _earth_lay := Transform3D.IDENTITY   # and how the weapon lay in his hands
+var _earth_on := false               # the steel was on the ground in the last live tick
+
+
+## A blow led down to what lies low, with a haft too long for any bow (a held spear, a Dane axe): he bows as far as the steel
+## stays on the ground, so it skims along it and still meets what lies there. Is it on the ground when the blow is spent, it
+## sticks for a moment and he draws it out as he recovers. Says `earth_struck` {point} once, as it sticks.
+func _earth(pose: Dictionary) -> void:
+	if _earth_level != null and weapon != null:
+		if not GearHolds.rolls(weapon):               # (a round haft is laid anew every tick, _face_turn)
+			weapon.transform = _earth_level
+		_earth_level = null
+	if anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
+		_earth_pose = {}
+		_earth_was = {}
+		_earth_on = false
+		if anim != null:
+			anim.strike_cut = 1.0
+		return
+	if fsm.state != ActionFSM.State.RECOVER:
+		_earth_pose = {}
+		anim.strike_cut = 1.0
+	var on := _earth_pose.is_empty() and _steel_y() < -EARTH_IN_M
+	if on:
+		var lo := 0.0
+		var hi := 1.0
+		for i in 6:
+			var mid := (lo + hi) * 0.5
+			anim.strike_cut = mid
+			rig.set_pose(anim.evaluate(0.0))
+			if _steel_y() >= -EARTH_IN_M:
+				lo = mid
+			else:
+				hi = mid
+		anim.strike_cut = lo
+		pose = anim.evaluate(0.0)
+		anim.strike_cut = 1.0
+		rig.set_pose(pose)
+	if fsm.state != ActionFSM.State.RECOVER:
+		_earth_was = pose
+		_earth_last = anim._last
+		_earth_lay = weapon.transform
+		if fsm.state == ActionFSM.State.ACTIVE:
+			_earth_on = on
+		return
+	if _earth_on:                                    # the blow is spent, and the steel is in the ground
+		_earth_on = false
+		_earth_pose = _earth_was
+		_earth_out = Vector2(EARTH_FREE, 0.0)
+		_earth_y = -EARTH_IN_M
+		weapon.transform = _earth_lay                 # (nor does the haft roll in his hands while it sticks)
+		rig.set_pose(_earth_pose)
+		anim._last = _earth_last                      # whatever he does next begins from here
+		anim.strike_cut = 0.0                         # he comes up out of the bow: the way he recovers a blow at a man, over the ground
+		var seg := _segment()
+		var tip: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
+		emit_anim_event(&"earth_struck", {point = tip, heavy = fsm.heavy})
+		return
+	if _earth_pose.is_empty():
+		return
+	var c := style.clip(fsm.clip)
+	var a1 := float((c.active as Array)[1])
+	var u := (fsm.clip_t - a1) / maxf(float(c.length) - a1, 0.001)
+	# (what held it back a moment is not made up for in one jerk)
+	var out := minf(smoothstep(EARTH_FREE, 1.0, u), _earth_out.y + EARTH_PULL * maxf(0.0, u - _earth_out.x))
+	var rolled := weapon.transform
+	weapon.transform = _earth_lay.interpolate_with(rolled, out)
+	var now := _over_ground(RigAnimator._lerp_pose(_earth_pose, pose, out))
+	var step := EARTH_SPEED * maxf(0.0, u - _earth_out.x) * (float(c.length) - a1)
+	for i in 8:
+		if out <= _earth_out.y + 0.001 or _steel_y() - _earth_y <= step:
+			break
+		out = lerpf(_earth_out.y, out, 0.6)
+		weapon.transform = _earth_lay.interpolate_with(rolled, out)
+		now = _over_ground(RigAnimator._lerp_pose(_earth_pose, pose, out))
+	_earth_y = _steel_y()
+	anim._last = RigAnimator._lerp_pose(_earth_last, anim._last, out)
+	_earth_out = Vector2(u, out)
+
+
+## The arms go from the one pose to the other by angles, and half way the long haft would swing half a metre through the
+## earth: he lets its far end up in his right hand by just so much that it stays out of it (the left goes with the haft,
+## VoxelRig gear_ik). Once it is out it does not go back in.
+const EARTH_CLEAR := 0.08
+var _earth_level: Variant = null       # how the weapon lay in his hand before it was tilted
+func _over_ground(p: Dictionary) -> Dictionary:
+	rig.set_pose(p)
+	_earth_level = null
+	var least := clampf(_earth_y, -EARTH_IN_M, EARTH_CLEAR)
+	if _steel_y() >= least - 0.005:
+		return p
+	_earth_level = weapon.transform
+	for i in 3:
+		var seg := _segment()
+		var low: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
+		var hand := weapon.global_position
+		var v := low - hand
+		var axis := v.cross(Vector3.UP)
+		if axis.length() < 0.01 or v.length() < 0.2:
+			break
+		var up := asin(clampf((global_position.y + least - hand.y) / v.length(), -1.0, 1.0)) - asin(clampf(v.y / v.length(), -1.0, 1.0))
+		weapon.global_transform = Transform3D(Basis(axis.normalized(), up) * weapon.global_transform.basis, hand)
+		rig.set_pose(p)
+		if _steel_y() >= least - 0.005:
+			break
+	return p
+
+
+func _steel_y() -> float:
+	var seg := _segment()
+	return minf((seg[0] as Vector3).y, (seg[1] as Vector3).y) - global_position.y if seg.size() >= 2 else INF
+
 
 ## Which gear leads with one edge, either or none, which round hafts roll in the hands (a wrist cannot follow a cut through a
 ## quarter turn and more; the fingers let a round haft through) and which hammers land heavy blows with the beak: GearHolds.
@@ -1305,6 +1445,87 @@ func _plan_edge(ct: float, a0: float, a1: float) -> int:
 		cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
 	_edge_planning = false
 	return 1 if float(cost[0]) <= float(cost[1]) else -1
+
+
+## A long haft swung by a man bowed low would go into the ground. When such a blow begins (or a held one turns heavy) the body is posed through its
+## live frames, and where the steel would come under LOW_CLEAR_M he bows only as far as it stays above. Whether he now
+## stands otherwise than before the call.
+const LOW_STEPS := 9
+const LOW_CLEAR_M := 0.03
+var _low_key := ""
+
+
+func _fit_low() -> bool:
+	if _edge_planning or anim == null or anim.strike_low <= 0.0 or not fsm.is_attack() or weapon == null:
+		return false
+	# (once as it begins, once more shortly before the edge is live: by then the body's own turn for the blow is all there)
+	var late := fsm.clip_t > float((style.clip(fsm.clip).active as Array)[0]) * 0.6
+	# (one still held is heavy by the time it falls: measured as the blow it will be)
+	var will := fsm.heavy or fsm.hold >= ActionFSM.HOLD_T
+	var key := "%d|%s|%s|%s" % [fsm.swing_id, fsm.clip, will, late]
+	if key == _low_key:
+		return false
+	var had := anim.low_left(fsm.clip_t) + anim.strike_fit_off
+	var anew := _low_key != ""
+	_low_key = key
+	anim.strike_fit = PackedFloat32Array()
+	anim.strike_fit_off = 0.0
+	var active: Array = style.clip(fsm.clip).active
+	var a0 := float(active[0])
+	var a1 := float(active[1])
+	var ct := fsm.clip_t
+	var was := fsm.state
+	var fade := anim._xfade
+	var full := anim.strike_low
+	var was_heavy := fsm.heavy
+	fsm.heavy = will
+	_edge_planning = true
+	fsm.state = ActionFSM.State.ACTIVE
+	anim._xfade = 0.0
+	var fit: Array[float] = []
+	var cut := false
+	for i in LOW_STEPS:
+		var t := lerpf(a0, a1, float(i) / float(LOW_STEPS - 1))
+		var deep := _steel_over_ground(t)
+		var k := 1.0
+		if deep < LOW_CLEAR_M:
+			anim.strike_low = full * 0.5                # (two straight pieces are near enough to the bow's curve)
+			var half := _steel_over_ground(t)
+			if half >= LOW_CLEAR_M:
+				k = 0.5 + 0.5 * (half - LOW_CLEAR_M) / (half - deep)
+			else:
+				anim.strike_low = 0.0
+				var none := _steel_over_ground(t)
+				k = 0.5 * clampf((none - LOW_CLEAR_M) / maxf(none - half, 0.001), 0.0, 1.0)
+			anim.strike_low = full
+			cut = true
+		fit.append(k)
+	fsm.state = was
+	fsm.heavy = was_heavy
+	anim._xfade = fade
+	fsm.clip_t = ct
+	_edge_planning = false
+	if not cut:
+		anim.strike_fit_off = had - 1.0 if anew else 0.0
+		return true
+	# The least of three neighbours, then the mean of three: he rises evenly, and nowhere bows deeper than was measured.
+	for pass_n in 2:
+		var next: Array[float] = []
+		for i in LOW_STEPS:
+			var p := fit[maxi(i - 1, 0)]
+			var q := fit[mini(i + 1, LOW_STEPS - 1)]
+			next.append(minf(fit[i], minf(p, q)) if pass_n == 0 else (p + fit[i] + q) / 3.0)
+		fit = next
+	anim.strike_fit = PackedFloat32Array(fit)
+	anim.strike_fit_t = Vector2(a0, a1)
+	anim.strike_fit_off = had - anim.low_left(ct) if anew else 0.0
+	return true
+
+
+func _steel_over_ground(ct: float) -> float:
+	_pose_at(ct)
+	var seg := _segment()
+	return minf((seg[0] as Vector3).y, (seg[1] as Vector3).y) - global_position.y if seg.size() >= 2 else INF
 
 
 ## A round haft's roll through a blow, planned once and then followed (weapons, stage four: rolled tick by tick from the
@@ -1795,6 +2016,22 @@ func caught_on() -> Dictionary:
 	return CombatData.weapon(id) if id != "" else {}
 
 
+## How long a guard he has just raised parries: his weapon's own time in his stance (profiles.json), the same for everyone who
+## holds it. A body no table was given to (a duel's, a villager's) goes by the weapon in his hand, else by his fists.
+func parry_sec() -> float:
+	if fsm.tuning.has("parry_ms"):
+		return CombatProfiles.stance_parry_sec(fsm.tuning, stance)
+	var arch := "unarmed"
+	if weapon != null and is_instance_valid(weapon):
+		arch = CombatProfiles.held_key(String(weapon.get_meta(&"archetype", arch)), String(weapon.get_meta(&"weapon_id", "")))
+	return CombatProfiles.parry_window_sec(arch, "tp", stance)
+
+
+func _fresh_guard() -> bool:
+	var open := parry_sec()
+	return open > 0.0 and _block_t <= open       # (a bow turns no blow, however quick the hand)
+
+
 ## Resolves a blow against this actor. Returns &"hit", &"blocked", &"guard_break", &"parried", &"dodged",
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
@@ -1808,7 +2045,7 @@ func receive_hit(info: Dictionary) -> StringName:
 	push = push.normalized() if push.length() > 0.001 else -global_transform.basis.z
 	var to_attacker := -push
 	var faces := global_transform.basis.z if saddle == null else global_transform.basis.z.rotated(Vector3.UP, saddle.twist)   # a rider guards where he has turned to
-	var front := faces.dot(to_attacker) > FRONT_ARC_COS
+	var front := faces.dot(to_attacker) > CombatProfiles.guard_arc_cos()
 	var attacker: RigActor = info.get("attacker")
 	var flags := CombatDeeds.FLAG_DISHONOUR if yielded else 0
 	if armour_turn.is_valid():
@@ -1830,7 +2067,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				matched = true
 				mode = &"assist"
 		if not needs_match or matched:
-			var in_window := false if _guard_kept else bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
+			var in_window := false if _guard_kept else bool(parry_judge.call()) if parry_judge.is_valid() else _fresh_guard()
 			if in_window and not info.get("guard_break", false):
 				_guard_broken_row = 0
 				_riposte = float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("riposte_window", 0.6))

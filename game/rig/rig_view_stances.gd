@@ -258,7 +258,7 @@ const FROM_THE_EAR := {
 		&"overhead_mid": {fist = [0.62, 0.46, 0.72], blade = Vector3(-0.05, 0.55, -0.83), fore = Vector3(0.30, -0.45, 0.84)},
 		&"overhead_end": {fist = [0.42, 1.02, 0.58], blade = Vector3(-0.35, -0.60, -0.72), fore = Vector3(0.45, -0.60, 0.66)},
 }
-const ITEM_SWINGS := {&"javelin": JAVELIN, &"throwing_axe": FROM_THE_EAR, &"throwing_knife": FROM_THE_EAR, &"sling_stone": FROM_THE_EAR, &"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
+const ITEM_SWINGS := {&"javelin": JAVELIN, &"throwing_axe": FROM_THE_EAR, &"throwing_knife": FROM_THE_EAR, &"sling_stone": FROM_THE_EAR, &"casting_net": FROM_THE_EAR, &"oil_flask": FROM_THE_EAR, &"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
 
 ## The lowest place of the way back to the hold: the fist sinks out of the view and the point leads up into the hold from the
 ## lower right. (Stage four: brought home along the bottom with the point hanging, the last thing seen of every cut was a butt

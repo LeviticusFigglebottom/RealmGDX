@@ -124,6 +124,17 @@ func perform_swing(slot: int, heavy: bool) -> Dictionary:
 	return land_swing(slot, sw, row, (row.get("point", Vector3.ZERO) as Vector3) if not row.is_empty() else Vector3.ZERO)
 
 
+## RigActor.strike_height: how tall the one stands whom a swing begun now would go at. A step farther than the blade reaches
+## (the swing carries him in).
+func strike_height(slot: int) -> float:
+	var loadout: WeaponLoadoutController = host.call(&"fight_loadout", slot)
+	if loadout == null:
+		return INF
+	var reach := float(loadout.get_active_moveset().get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
+	var row := pick_target(slot, reach + 0.6, 0.5)
+	return float(row.get("height", INF))
+
+
 ## RigActor.strike_host: one physics tick of the hero's strike. The whoosh, the trail and the step in belong to the
 ## first tick; the damage, the hit-stop and everything the blow feels like wait for the steel.
 func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> void:

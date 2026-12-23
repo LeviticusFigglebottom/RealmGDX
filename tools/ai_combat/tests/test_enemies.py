@@ -39,7 +39,7 @@ def test_unknown_pattern_attack_is_an_error():
     assert "E03" in codes(en.check(d, *rest))
 
 
-def test_token_drift_from_group_fights_is_an_error():
+def test_fewer_tokens_in_a_harder_fight_is_an_error():
     d, *rest = ctx()
     d = copy.deepcopy(d)
     d["tokens"]["melee_by_difficulty"]["normal"] = 9

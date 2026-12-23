@@ -120,6 +120,7 @@ func _exit_tree() -> void:
 		_hero.parry_judge = Callable()
 	if _hero.strike_host == Callable(_hero_strikes):
 		_hero.strike_host = Callable()
+		_hero.strike_height = Callable()
 
 
 ## Builds the bones on the vault's hall. `dungeon` is the Sunken Vault scene (dungeon.gd).
@@ -191,6 +192,7 @@ func _bind_strike() -> void:
 		return
 	_hero = hero as RigActor
 	_hero.strike_host = _hero_strikes
+	_hero.strike_height = fight.strike_height.bind(int(dungeon.get(&"local_slot")))
 
 
 func _hero_strikes(a: RigActor, t0: float, t1: float, a1: float) -> void:

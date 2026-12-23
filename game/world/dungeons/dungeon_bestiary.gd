@@ -664,6 +664,9 @@ func _spawn_one(o: Dictionary, led: Dictionary) -> void:
 	_apply_tuning(rec, ai)
 	if String(rec.age) != "" and String(rec.age) != "grown":
 		_apply_age(rec, ai)
+	if PersonFoe.rows().has(sid):
+		var of_his: Dictionary = (PersonFoe.rows()[sid] as Dictionary).get(_look_name(rec), {})
+		FoeTemper.settle(rec, ai, String(of_his.get("shield", "")), leads, world_seed)
 	DelveWits.tune(rec, ai, delve, WAKE_M, LEASH_M)   # cloud DB: the journey's delve setting (no-op when {})
 	_give_room(rec)
 	occupants.append(rec)
@@ -1244,10 +1247,16 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 				rec.rise_anim_t = -1.0
 		if float(rec.hold_t) > 0.0:
 			rec.hold_t = maxf(0.0, float(rec.hold_t) - dt)
+			if rec.has("charge"):
+				_run_at(rec, rows, dt)
 			if bool(rec.get("lunging", false)) and float(rec.hold_t) <= OccupantBody.STRIKE_S:
 				_hop_in(rec, rows)                   # the lunge carries it in with the strike, not after it
 			if float(rec.hold_t) <= 0.0 and bool(rec.alive) and (String(rec.special) != "" or (rec.ai as MonsterAI).state == &"telegraph"):
 				due.append(rec)
+		elif rec.has("charge"):
+			_end_charge(rec)                         # struck out of it
+		_set_spear(rec, rows, dt, out)
+		_net_tick(rec, dt)
 		if float(rec.reel_t) > 0.0:
 			rec.reel_t = maxf(0.0, float(rec.reel_t) - dt)
 			if float(rec.reel_t) <= 0.0:
@@ -1279,6 +1288,8 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 	# P3: the blow falls on the tick its wind-up ends (the drawn strike ends there too), not on the AI's next 10 Hz step.
 	for rec: Dictionary in due:
 		_step_one(rec, rows, out, false)
+		if rec.has("charge"):
+			_end_charge(rec)
 	_step_arenas(dt, rows)
 	_ai_accum += dt
 	var step := 1.0 / AI_HZ
@@ -1338,7 +1349,7 @@ func _keep_apart() -> void:
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
 	if not bool(rec.alive):
 		return false
-	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0:
+	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0 or float(rec.get("brace_t", 0.0)) > 0.0:
 		return false
 	if String(rec.special) != "":
 		_resolve_special(rec, rows, out)    # its wind-up has run: the spit flies, or it drops
@@ -1424,7 +1435,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		return false
 	if (rec.ai as MonsterAI).state != &"telegraph" and _step_round(rec, rows):
 		return false
-	if _try_lunge(rec, rows):
+	if _try_charge(rec, rows) or _try_lunge(rec, rows):
 		return false
 	var before := Vector3(rec.cell)
 	ai.cell_pos = before - a_off
@@ -1444,7 +1455,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	rec["venom_was"] = venom
 	var res := ai.step_tick(reactor)
 	var wanted := ai.cell_pos + a_off
-	if is_equal_approx(float(rec.pace), 1.0):
+	if is_equal_approx(_pace_of(rec), 1.0):
 		rec.cell = _move_clamped(rec, before, wanted)
 	else:
 		_walk(rec, before, wanted)
@@ -1495,7 +1506,7 @@ func _at_bay(rec: Dictionary, rows: Array, st: String) -> void:
 ## wall is stepped over, and never past where its quarry's body begins.
 func _walk(rec: Dictionary, before: Vector3, wanted: Vector3) -> void:
 	var d := Vector3(wanted.x - before.x, 0.0, wanted.z - before.z)
-	var left := d.length() * float(rec.pace)
+	var left := d.length() * _pace_of(rec)
 	if left < 0.01:
 		rec.cell = _move_clamped(rec, before, wanted)
 		return
@@ -1721,7 +1732,128 @@ func _hop_in(rec: Dictionary, rows: Array) -> void:
 	if actor == null or not is_instance_valid(actor):
 		rec.lunging = false
 		return
+	var way := (actor.global_position - cell_to_world(rec.cell)) * Vector3(1, 0, 1)
+	var leap := float(EncounterTuning.species(String(rec.species)).get("lunge_m", 0.0))
+	if _on_a_point(rec, actor, way, leap / OccupantBody.STRIKE_S, leap):
+		return
 	_hop_to(rec, actor.global_position)
+
+
+# ------------------------------------------------------------------ the charge, and the spear set against one (Brace)
+
+## What runs onto this player's set spear: stopped, hurt by its own speed and reeling. False: he has none in its way.
+func _on_a_point(rec: Dictionary, a: RigActor, way: Vector3, mps: float, step := 0.0) -> bool:
+	var at := cell_to_world(rec.cell)
+	var m := Brace.meets(a, at, way, mps, _girth(rec, a.global_position), step, String(rec.species))
+	if m.is_empty():
+		return false
+	Brace.caught(a, way)
+	rec.lunging = false
+	_damage_occupant(rec, float(m.damage), "pierce", int(_slot_by_actor.get(a.actor_id, 0)), -way.normalized(), 90, "brace", float(m.poise), at + way.normalized() * float(rec.radius) + Vector3.UP * _height_of(rec) * 0.5)
+	rec.hold_t = 0.0
+	if bool(rec.alive):
+		rec.reel_t = float(m.stagger_s)
+		rec.reel_kind = "staggered"
+		if (rec.ai as MonsterAI).state == &"telegraph":
+			(rec.ai as MonsterAI).call("_transition", &"stalk")
+	return true
+
+
+## A beast whose kind has a charge (encounter_tuning.json kinds.<kind>.charge) begins one at a player far enough off.
+func _try_charge(rec: Dictionary, rows: Array) -> bool:
+	var ai: MonsterAI = rec.ai
+	var c: Dictionary = EncounterTuning.kind(String(ai.species_data.get("archetype_id", ""))).get("charge", {})
+	if c.is_empty() or not (c.species as Array).has(String(rec.species)) or ai.state == &"flee" or String(rec.special) != "":
+		return false
+	if not rec.has("charge_at"):
+		rec["charge_at"] = sim_time + float(c.first_s)
+	if sim_time < float(rec.charge_at):
+		return false
+	var me := cell_to_world(rec.cell)
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
+			continue
+		var to := (actor.global_position - me) * Vector3(1, 0, 1)
+		var gap := to.length() - PLAYER_RADIUS_M - _girth(rec, actor.global_position)
+		if gap < float(c.from_m[0]) or gap > float(c.from_m[1]) or wall_between(Vector3(rec.cell), world_to_cell(actor.global_position)):
+			continue
+		ai.target_slot = int(row.get("slot", 0))
+		ai.call("_transition", &"telegraph")
+		ai.telegraph_ticks_left = 1
+		rec["charge"] = {"run_s": gap / float(c.run_mps), "windup_s": float(c.windup_s), "mps": float(c.run_mps), "miss_s": float(c.miss_s), "way": Vector3.ZERO}
+		rec.hold_t = _cur_windup(rec)
+		rec.windup_at = sim_time
+		rec.charge_at = sim_time + float(c.cool_s)
+		rec.swing_n = int(rec.swing_n) + 1
+		rec["side"] = &""
+		rec.yaw = atan2(to.x, to.z)
+		return true
+	return false
+
+
+## One tick of a charge: it paws and follows him with its eyes, then runs straight.
+func _run_at(rec: Dictionary, rows: Array, dt: float) -> void:
+	var c: Dictionary = rec.charge
+	var row := _row_for(rows, (rec.ai as MonsterAI).target_slot)
+	var actor := row.get("actor") as RigActor if not row.is_empty() else null
+	if actor != null and is_instance_valid(actor):
+		Brace.coming(actor)
+		if float(rec.hold_t) > float(c.run_s):
+			_face(rec, actor.global_position)
+	if float(rec.hold_t) > float(c.run_s):
+		return
+	if (c.way as Vector3) == Vector3.ZERO:
+		c.way = Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw)))
+		rec["blow_cone_deg"] = 100.0             # its tusks are before it: who stepped aside is missed
+		rec["blow_yaw"] = float(rec.yaw)
+	if actor != null and is_instance_valid(actor):
+		if _on_a_point(rec, actor, c.way, float(c.mps)):
+			return
+		var to := (actor.global_position - cell_to_world(rec.cell)) * Vector3(1, 0, 1)
+		if to.length() - PLAYER_RADIUS_M - _girth(rec, actor.global_position) < 0.3 and to.dot(c.way as Vector3) > 0.0:
+			return                                  # breast to breast with him: the blow falls
+	rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + (c.way as Vector3) * float(c.mps) * dt / S)
+
+
+func _end_charge(rec: Dictionary) -> void:
+	if bool(rec.alive) and float(rec.reel_t) <= 0.0:
+		rec.reel_t = float((rec.charge as Dictionary).miss_s)
+		rec.reel_kind = "recover"
+	rec.erase("charge")
+	rec.erase("blow_cone_deg")
+	rec.erase("blow_yaw")
+
+
+## A man of theirs with a polearm (people.json) sets it for a rider who comes at him, and holds his ground while he does.
+func _set_spear(rec: Dictionary, rows: Array, dt: float, out: Dictionary) -> void:
+	if not rec.has("spear"):
+		var his: Dictionary = (PersonFoe.rows().get(String(rec.species), {}) as Dictionary).get(_look_name(rec), {})
+		rec["spear"] = Brace.arms(String(his.get("weapon", "")))
+	if (rec.spear as Dictionary).is_empty():
+		return
+	if not bool(rec.alive) or not bool(rec.awake) or float(rec.hold_t) > 0.0 or float(rec.reel_t) > 0.0 or String(rec.special) != "" or (rec.ai as MonsterAI).state == &"flee":
+		rec["brace_t"] = 0.0
+		return
+	var seen := Brace.watch(rec, cell_to_world(rec.cell), float(rec.yaw), float(rec.spear.reach), rows, dt)
+	if seen.is_empty():
+		return
+	rec.yaw = rotate_toward(float(rec.yaw), float(seen.yaw), Brace.foe("turn") * dt)
+	if not bool(seen.met):
+		return
+	rec["brace_t"] = 0.0
+	rec.reel_t = maxf(float(rec.recover_s), 0.6)     # the shock is his too
+	rec.reel_kind = "recover"
+	var hb := seen.horse as HorseBody
+	var hurts := float(((rec.ai as MonsterAI).species_data.get("stats", {}) as Dictionary).get("damage", 14.0))
+	var info := Brace.throw_back(hb, hurts * Brace.num("mult") * Brace.speed_k(hb.speed), {"name": String(rec.display_name), "id": String(rec.id)})
+	if info.is_empty():
+		return
+	var told := {"attacker_id": String(rec.id), "attacker_name": String(rec.display_name), "species": String(rec.species), "hit_pos": info.point, "spark_pos": info.point,
+		"result": String(info.result), "hp_lost": info.hp_lost, "damage": info.damage, "counter": false, "guard_break": true}
+	(out.events as Array).append(told)
+	out.player_damage_applied = float(out.player_damage_applied) + float(info.hp_lost)
+	enemy_attack_resolved.emit(told)
 
 
 ## P3 combat-feel: a knockback slide (CombatFeelHooks), kept on the walkable flood.
@@ -1892,6 +2024,7 @@ func _try_lunge(rec: Dictionary, rows: Array) -> bool:
 		rec.hold_t = float(rec.windup_s)
 		rec.windup_at = sim_time
 		rec.lunging = true
+		Brace.coming(actor)
 		rec.lunge_cool_at = sim_time + float(t.get("lunge_cool_s", 2.5))
 		rec.yaw = atan2(hp.x - me.x, hp.z - me.z)
 		return true
@@ -1901,6 +2034,11 @@ func _try_lunge(rec: Dictionary, rows: Array) -> bool:
 ## P3: a riposte ends the opening it punished.
 func cut_stagger(id: String, left: float) -> void:
 	var rec := find(id)
+	if float(rec.get("net_t", 0.0)) > 0.0:       # the blow cut cords too: the net gives sooner, and it stays open until then
+		rec["net_t"] = maxf(0.0, float(rec["net_t"]) - float((rec.get("net_spec", {}) as Dictionary).get("blow_frees_s", 1.2)))
+		left = maxf(left, float(rec["net_t"]))
+		if float(rec["net_t"]) <= 0.0:
+			rec["net_free_at"] = sim_time + float((rec.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
 	if not rec.is_empty() and String(rec.reel_kind) == "staggered":
 		rec.reel_t = minf(float(rec.reel_t), left)
 
@@ -1946,6 +2084,8 @@ static func _hook_unless(resolved: Dictionary, kind: String) -> Array:
 func _cur_windup(rec: Dictionary) -> float:
 	if String(rec.special) != "":
 		return maxf(0.05, float(_attack((rec.ai as MonsterAI).species_data, String(rec.special)).get("windup_s", 0.5)))
+	if rec.has("charge"):
+		return float(rec.charge.windup_s) + float(rec.charge.run_s)
 	return float(rec.windup_s)
 
 
@@ -2312,6 +2452,8 @@ func slot_of_shooter(shooter_id: int, fallback := 0) -> int:
 ## silk burns), and Flame on a fallen skeleton's bones burns them.
 func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
+	if Throwing.work(String(hit_info.get("variant", ""))) == &"net":
+		return {"hit": false, "target_id": "", "damage": 0.0}      # it wraps, it does not strike (ThrownWorks)
 	if _bounds_hi != _bounds_lo and not _seg_near_bounds(hit_pos, hit_pos):
 		return {"hit": false, "target_id": "", "damage": 0.0}
 	var slot := int(hit_info.get("attacker_slot", slot_of_shooter(int(hit_info.get("shooter_id", 0)))))
@@ -2340,11 +2482,15 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 				rec = r
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
 	if not rec.is_empty():
-		var dtype := "pierce" if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
+		var dtype := String(ELEMENT_DTYPE.get(element, "arcane"))
+		if variant != "spell_bolt":
+			dtype = String(hit_info.get("damage_type", ""))      # a thrown weapon says what it does; an arrow pierces
+			if dtype == "":
+				dtype = "pierce"
 		if bool(rec.lurk):
 			rec.lurk = false                     # a wounded spider lets go of the ceiling
 		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)), dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
-				50, variant)
+				50, variant, float(hit_info.get("poise_damage", 0.0)))
 		res["is_headshot"] = bool(hit_info.get("is_headshot", false))
 	if variant == "spell_bolt":
 		var m := _spell_matter(hit_pos, dir, element, slot)
@@ -2363,6 +2509,101 @@ func _magic_data() -> MagicData:
 	return _magic
 
 
+# ------------------------------------------------------------------ nets and burning oil (ThrownWorks)
+
+## Whom a net or a fire can reach: {id, pos, height, radius}.
+func work_rows() -> Array:
+	var out: Array = []
+	for rec: Dictionary in occupants:
+		if bool(rec.alive) and not bool(rec.get("dormant", false)) and not bool(rec.get("db_held", false)) and float(rec.rise_anim_t) < 0.0:
+			out.append({"id": String(rec.id), "pos": _body_pos(rec), "height": _height_of(rec), "radius": float(rec.radius), "friend": false})
+	return out
+
+
+## Seconds the net on it will still hold.
+func net_left(id: String) -> float:
+	var rec := find(id)
+	return float(rec.get("net_t", 0.0)) if not rec.is_empty() and bool(rec.alive) else 0.0
+
+
+## A net comes down on it (weapons.json `net`): {said, left}, as ValleyCombatEncounters.entangle. One that hangs on the
+## ceiling comes down with it.
+func entangle(id: String, spec: Dictionary, by_slot: int) -> Dictionary:
+	var rec := find(id)
+	if rec.is_empty() or not bool(rec.alive):
+		return {"said": &"", "left": 0.0}
+	rec.awake = true
+	rec.hurt_by_slot = by_slot
+	rec.seen_t = -1.0
+	if rec.has("db_boss"):
+		rec["slow_until"] = sim_time + float(spec.get("slow_s", 2.5))
+		rec["slow_k"] = float(spec.get("slow_k", 0.5))
+		return {"said": &"strong", "left": 0.0}
+	if float(rec.get("net_t", 0.0)) > 0.0 or sim_time < float(rec.get("net_free_at", -1.0)):
+		return {"said": &"wary", "left": 0.0}
+	var ai: MonsterAI = rec.ai
+	var big := _height_of(rec) > float(spec.get("big_m", 2.4)) or float(rec.radius) > float(spec.get("big_m", 2.4)) * 0.5
+	var s := float(spec.get("big_s" if big else "hold_s", 3.0))
+	rec["net_t"] = s
+	rec["net_spec"] = spec
+	rec.lurk = false
+	rec.special = ""
+	rec.hold_t = 0.0
+	rec["lunging"] = false
+	rec.attack_t = -1.0
+	rec.reel_t = maxf(float(rec.reel_t), s)
+	rec.reel_kind = "staggered"
+	if String(ai.state) == "telegraph":
+		ai.call("_transition", &"stalk")
+	return {"said": &"held", "left": s}
+
+
+func _net_tick(rec: Dictionary, dt: float) -> void:
+	var left := float(rec.get("net_t", 0.0))
+	if left <= 0.0:
+		return
+	left = maxf(0.0, left - dt) if bool(rec.alive) else 0.0
+	rec["net_t"] = left
+	if left > 0.0:
+		rec.reel_t = maxf(float(rec.reel_t), left)
+		rec.reel_kind = "staggered"
+	else:
+		rec["net_free_at"] = sim_time + float((rec.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
+
+
+## Burning oil under it. Its wind-up goes on: fire hurts, it does not stop an arm.
+func burn(id: String, hurt: float, by_slot: int) -> Dictionary:
+	var rec := find(id)
+	if rec.is_empty() or not bool(rec.alive):
+		return {"hit": false, "target_id": id}
+	var held := float(rec.hold_t)
+	var res := _damage_occupant(rec, hurt, "heat", by_slot, Vector3.ZERO, 0, "fire")
+	rec.burn_acc = 0.0                       # (its lair's own fire does not burn it a second time in the same moment)
+	if bool(rec.alive):
+		rec.hold_t = held
+	return res
+
+
+## Bones that would stand again and lie in the burning oil will not.
+func burn_bones(at: Vector3, r: float, by_slot: int) -> int:
+	var n := 0
+	for b: Dictionary in occupants:
+		if not bool(b.alive) and float(b.rise_at) >= 0.0 and not bool(b.bones_broken) and cell_to_world(b.cell).distance_to(at) <= r + 0.4:
+			_break_bones(b, "burned", by_slot)
+			n += 1
+	return n
+
+
+## Burning oil on the lair's own straw and silk: the ops of the flask's row, blamed on the slot that threw it.
+func spill(at: Vector3, what: String, ops: Array, by_slot: int) -> Dictionary:
+	return _matter_ops(at, Vector3.DOWN, what, ops, by_slot)
+
+
+## How fast it goes against MonsterAI's own walk, a net's drag on a strong one counted in.
+func _pace_of(rec: Dictionary) -> float:
+	return float(rec.pace) * (float(rec.get("slow_k", 1.0)) if sim_time < float(rec.get("slow_until", -1.0)) else 1.0)
+
+
 ## The bolt's spell ops (data/magic/spells.json) applied to the lair arena the point lies in, blamed on the caster's
 ## slot. Returns {room_id, spell, blame_slot, ops} or {} when the point is in no arena.
 func _spell_matter(hit_pos: Vector3, dir: Vector3, element: String, slot: int) -> Dictionary:
@@ -2372,6 +2613,10 @@ func _spell_matter(hit_pos: Vector3, dir: Vector3, element: String, slot: int) -
 	var row := _magic_data().spell(spell_id)
 	if row.is_empty():
 		return {}
+	return _matter_ops(hit_pos, dir, spell_id, row.get("ops", []), slot)
+
+
+func _matter_ops(hit_pos: Vector3, dir: Vector3, spell_id: String, row_ops: Array, slot: int) -> Dictionary:
 	var rids := arenas.keys()
 	rids.sort()
 	for rid: Variant in rids:
@@ -2385,7 +2630,7 @@ func _spell_matter(hit_pos: Vector3, dir: Vector3, element: String, slot: int) -
 		var blame := clampi(PLAYER_BLAME_BASE + maxi(0, slot), 1, 9)
 		var ops: Array[String] = []
 		reactor.sim.set_op_blame(blame)
-		for op: Dictionary in row.get("ops", []):
+		for op: Dictionary in row_ops:
 			match String(op.get("op", "")):
 				"paint":
 					var r := float(op.get("radius_cells", 1.0))
@@ -2625,6 +2870,10 @@ func restore_state(d: Dictionary) -> String:
 		rec.awake = false
 		rec.hurt_by_slot = -1
 		rec.hold_t = 0.0
+		if float(rec.get("net_t", 0.0)) > 0.0:
+			rec["net_t"] = 0.0                    # (the net itself lies in the thrower's book)
+			rec.reel_t = 0.0
+			rec.reel_kind = ""
 		rec.attack_t = -1.0
 		rec.hurt_t = -1.0
 		rec.rise_anim_t = -1.0
@@ -3134,6 +3383,8 @@ func _sync_crowds(dt: float) -> void:
 				phase = STRIKE_LANDS * s
 				var gap := _quarry_gap(rec)
 				lunge = (clampf(gap - float(rec.radius) - PLAYER_RADIUS_M, 0.0, OccupantBody.STEP_MAX_M) if gap < 3.5 else 0.2) * smoothstep(0.0, 1.0, s)
+			elif rec.has("charge") and float(rec.hold_t) <= float(rec.charge.run_s):
+				clip = "run"
 			else:
 				clip = "rear"
 				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
@@ -3146,6 +3397,9 @@ func _sync_crowds(dt: float) -> void:
 		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
+			if float(rec.get("net_t", 0.0)) > 0.0:       # it fights the net: it bends and turns under it
+				phase = 0.4 + 0.3 * sin(sim_time * 10.0 + float(rec.uid))
+				basis = basis * Basis(Vector3.UP, 0.22 * sin(sim_time * 7.0 + float(rec.uid)))
 		elif float(rec.seen_t) >= 0.0:
 			clip = String(rec.get("seen_clip", "notice"))
 			phase = clampf(float(rec.seen_t) / float(rec.get("seen_s", NOTICE_S)), 0.0, 1.0)
@@ -3198,7 +3452,7 @@ func _sync_crowds(dt: float) -> void:
 				presence = MonsterPresence.new()
 				add_child(presence)
 			presence.feel(int(rec.uid), String(rec.figure), clip, play.phase, world_base + at, float(rec.drawn_yaw), float(rec.size_k), dt, ears, int(rec.coat))
-		if kit and _as_person(rec, key, Transform3D(basis, at), clip, play.phase, dt):
+		if kit and _as_person(rec, key, Transform3D(basis, at), "guard" if float(rec.get("brace_t", 0.0)) > 0.0 and bool(rec.alive) else clip, play.phase, dt):
 			continue
 		var solid := 1.0 - _ghost(rec, world_base + at, dt)
 		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
@@ -3238,8 +3492,9 @@ func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, pha
 	if not PersonFoe.has(sid):
 		return false
 	if not rec.has("person"):
-		var names: Array = (CreatureLibrary.spec_of(String(rec.figure)).get("coats", {}) as Dictionary).keys()
-		rec.person = PersonFoe.make(self, sid, String(names[int(rec.coat)]) if int(rec.coat) < names.size() else "", int(rec.uid), world_seed)
+		rec.person = PersonFoe.make(self, sid, _look_name(rec), int(rec.uid), world_seed)
+		if rec.person != null:
+			(rec.person as PersonFoe).stance = StringName(String(rec.get("stance", "")))
 	var who := rec.person as PersonFoe
 	if who == null:
 		return false

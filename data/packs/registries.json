@@ -572,6 +572,11 @@
    ]
   },
   {
+   "id": "combat.brace",
+   "match": "combat/brace.json",
+   "collections": []
+  },
+  {
    "id": "combat.combat_systems",
    "match": "combat/combat_systems.json",
    "collections": []
@@ -3606,6 +3611,11 @@
   {
    "id": "ai.valley_weave",
    "match": "ai/valley_weave.json",
+   "collections": []
+  },
+  {
+   "id": "ai.foe_tempers",
+   "match": "ai/foe_tempers.json",
    "collections": []
   },
   {

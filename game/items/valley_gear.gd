@@ -464,6 +464,20 @@ func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
 		gear.drop(it.item_id, place)
 
 
+## A flask is used up where it breaks.
+func thrown_spent(heap: String) -> void:
+	_flying.erase(heap)
+	if gear == null:
+		return
+	for it: ItemModel in gear.ledger.list_away(slot, heap):
+		gear.ledger.remove_item(slot, it.item_id)
+
+
+## Something thrown is not coming down after all (the world it flew in is gone): it lies where he threw it from.
+func thrown_dropped(heap: String) -> void:
+	_flying.erase(heap)
+
+
 ## After a load: what lies where the ground has changed since is laid on the ground there is now (ValleyWorld.settled).
 func settle_heaps(settled: Callable) -> void:
 	if gear == null:
@@ -638,6 +652,11 @@ static func thrown_node(items: Array, place: Dictionary) -> Node3D:
 		return heap_node(items)
 	var v := GearCatalog.weapon_view(items[0])
 	var n := Throwing.flying(String(v["model"]), String(v["material_tier"]))
+	if n is NetCords:
+		(n as NetCords).lie(items[0].look_seed)
+	var rag := n.find_child("Rag", true, false)
+	if rag != null:
+		rag.free()                                # out, by the time it lies there whole
 	var t: Array = place["turn"]
 	n.basis = Basis.from_euler(Vector3(float(t[0]), float(t[1]), float(t[2])) / 1000.0)
 	var root := Node3D.new()

@@ -35,7 +35,7 @@ Variety comes from **families × materials × personalities × places**, not fro
 | `armour_pieces.json` | 8 constructions, 27 pieces over 7 slots and 4 layers, example kits |
 | `destruction.json` | voxel damage formula, per-type × class table, staged targets, environmental kills |
 | `personalities.json` | 26 trait-driven behaviour parameters, 15 quirk hooks, 12 archetypes |
-| `group_fights.json` | attack tokens, ring, roles, formations, orders, morale and rout, friendly fire, scale |
+| `group_fights.json` | roles, formations, orders, morale and rout, friendly fire, scale |
 | `defeat.json` | downed vs dead, yield, sparing, victor-kind outcome tables, outcome scenes, wounds, brawls, duels |
 | `gore.json` | 14 combat events × `off` / `low` / `full` |
 | `feedback.json` | hit-stop, shake, knockback, sound pairs, and the P3 ledger |
@@ -55,7 +55,7 @@ Schema tags: core files use `realm-combat/1` and theme files use `realm-theme-co
 | Short | `short` | quiet, close, final | backstab ×3, finish, slip inside reach, pickpocket | silent kills, cuts bonds, pries locks |
 | Heavy (axes, picks) | `heavy` | committed swings that stagger and break guards | hyper-armour, guard break, hook shields, fell | doors, crates, timber walls, trees fall as bodies, shields split |
 | Blunt | `blunt` **(new token)** | crush through plate, knock out, take prisoners | dent, knock out (never kills outright), daze, shatter | shatters ice, glass, bone armour; ground slam; dents |
-| Polearms | `polearm` | reach and control | reach, brace (×2.5 vs charges), hook-trip, sweep 3 | holds doorways and bridges; pokes down lanterns and hives |
+| Polearms | `polearm` | reach and control | reach, brace (×2.5 vs charges; live: `game/combat/brace.gd`, `data/combat/brace.json`), hook-trip, sweep 3 | holds doorways and bridges; pokes down lanterns and hives |
 | Bows / crossbows / slings | `ranged` | aim, arc, light, pin | draw, ballistic arcs with wind, light arrows at any flame, pin cloth to wood | fire arrows ignite fuel; arrows stick and stay; sling stones break glass |
 | Thrown | `thrown` **(new token)** | throw anything, including liquids | flick, overhand, lob, entangle | flasks paint oil, water, acid or holy water; thrown lanterns start fires; rocks are free |
 | Unarmed and shields | `unarmed` | the environment is the weapon | shove, bash, grapple (throw, choke out, human shield, disarm), kick | into fire, water, lava, off ledges; kick doors; shields catch arrows and burn |
@@ -68,7 +68,8 @@ There is one FSM for every actor (already built in the spike): `idle → windup 
 
 - **Heavy = held light** (rig spike): hold for more than 0.22 s, then windup ×1.8, active ×1.15, recover ×1.35, damage ×1.75, stamina ×2.2, poise ×2.2, plus stagger-on-hit. Heavy and blunt heavies break guards and have hyper-armour (×1.5 / ×1.4 poise during active frames).
 - Timings are for the family's reference weapon. A weapon's `speed` divides them. Blade timings (0.20 / 0.14 / 0.24) and heavy timings (0.32 / 0.18 / 0.40) are the spike's clip numbers.
-- Every actor can shove (2 crush, 3.4 m/s knockback) and dodge (0.28 s i-frames, 1.35 m hop, 18 stamina). The hop shortens under armour load.
+- Every actor can shove (2 crush, 3.4 m/s knockback) and dodge (18 stamina; how long it protects and how far it goes is the weapon's, `profiles.json`).
+- **The view is a matter of taste, never of advantage.** Parry window, guard (its price, what it lets through, 120 degrees) and the protected frames and price of a dodge are the weapon's and the same in first and third person; they stand in `profiles.json` under `tp` alone. First person keeps its own step (length, break-off, cooldown) and pace of blows. Foes parry by the same table (`RigActor.parry_sec`).
 - **Specials** carry the family verbs: riposte, half-sword, backstab, finish, throat hold, hook, chop, ground slam, brace, hook-trip, butt-shove, light arrow, volley, quick draw, grapple (throw / choke / human shield / disarm / bucket on the head), shield bash.
 
 **Weapons** (`weapons.json`). Each base has hands, mass, reach, speed, a `swing` and `thrust` damage profile per type, armour penetration `ap`, poise and stamina multipliers, `block_eff`, a parry multiplier, durability, `voxel_power`, allowed head materials, tags (`tool`, `concealable`, `hooked`, `improvised_ok`, `nonlethal_pref`…) and a relative value. Examples of the range:
@@ -98,7 +99,7 @@ Quality (crude/common/fine/masterwork) and durability states (sound → worn →
 |---|---|---|
 | Attack | tap = next light in the family chain; hold = family heavy; E = thrust | the mouse direction in the 0.15 s before the click picks right / left / overhead / thrust; hold = heavy in that direction |
 | Block | omnidirectional, stamina ×1.25, no chip | must match the incoming direction; ×1.0; no chip; a mismatch is a clean hit |
-| Parry | block inside the stance parry window | the same, but the direction must match; perk `blade_100` adds the M&B **chamber** |
+| Parry | block inside the weapon's parry window (`profiles.json`, x stance) | the same, but the direction must match; perk `blade_100` adds the M&B **chamber** |
 | Feint | windup-cancel into block | change direction during windup, or RMB-cancel (+6 stamina) |
 | Damage by direction | the chain order sets it | per-family `direction_bias` (overhead chops hit harder, axe thrusts are haft jabs) |
 | NPC blocking | any block works | NPCs pick a block direction after a **read delay** (0.38 − 0.20·skill − 0.06·Calm + 0.08·Hot s); if your windup is faster, they guess |
@@ -154,7 +155,7 @@ All of this is in `vitals.json`.
 | physical | cut, pierce, crush | cut makes bleeds; pierce leaves stuck projectiles; crush dazes, dents and knocks out |
 | matter | heat, cold, charge, rot, sanctity | the MatterSim substance tokens. Heat ignites gear, cold chills, charge stuns and chains, rot corrodes, sanctity harms only the undead and the cursed |
 
-**Formula** (summary; full form in `vitals.json → formula`):
+**Formula:**
 
 ```
 raw   = weapon[profile][type] × material × quality × attack × heavy × stance × direction × chain × Might × skill × perks
@@ -254,7 +255,7 @@ Targets break in visible stages:
 
 | Parameter | Formula | Effect |
 |---|---|---|
-| stance weights | Guard 1 + 1.5·Timid + 0.8·Calm + 0.5·Loyal; Press 1 + 1.5·Bold + 1.0·Hot + 0.5·Ambitious; Flow 1 + 1.0·Calm + 0.8·Deceitful + 0.6·skill | which stance they fight in |
+| stance weights | Guard 1 + 1.5·Timid + 0.8·Calm + 0.5·Loyal; Press 1 + 1.5·Bold + 1.0·Hot + 0.5·Ambitious; Flow 1 + 1.0·Calm + 0.8·Deceitful + 0.6·skill | which stance they fight in (live: `game/ai/foe_temper.gd`, `data/ai/foe_tempers.json`) |
 | `flee_hp` | 0.15 + 0.30·Timid − 0.10·Loyal + 0.10·Greedy | the health fraction at which they run |
 | `mercy` | 0.5 + 0.45·Kind − 0.15·Hot (× requested `combat.npc_mercy`) | whether they spare a downed or yielded foe |
 | `execute` | 0.45·Cruel + 0.2·Hot | whether they finish the downed |
@@ -489,7 +490,7 @@ The baker always carries the same knife because the draw comes from a plan seed.
 
 - **Defeat** is defined only in `defeat.json`; each outcome names its contract Situation kind (`situation_kind`). Captivity is `missing_person` with you as subject. `rescued` is a life-debt Bond with a guaranteed callback (the proto-companion path before M7). `none` is the brawl result and is not a member of `combat.defeat_outcomes`.
 - **Judgement:** yield, sparing and finishing produce Deeds (`Yield`, `Spared`, `Defeat`, `Kill` with flag `dishonour`) judged through the canonical table in `data/dialogue/deed_surfacing.json`; this file keeps no trait weights.
-- **Monsters** key `weak`/`resist` on damage types (`cut`, `pierce`, `crush`) from each family's `damage_mix`, so the `blunt` split works as intended (request 5 above is done).
+- **Monsters** key `weak`/`resist` on damage types (`cut`, `pierce`, `crush`) from each weapon's own types (`weapons.json` swing, thrust, bash), so the `blunt` split works as intended (request 5 above is done).
 - **Ids:** `wpn.heavy.bearded_axe` → `wpn.heavy.axe` (the display name stays in the theme). The other weapon ids name generic shapes and stay.
 - **Skill count:** see the consolidated recommendation in `docs/DESIGN_DATA_INDEX.md` (8 families, 6 weapon skills via the §2 fallback).
 - **Readable styles (P3):** the 24 named styles only matter if a player can read them on an enemy. Stance silhouettes must be exaggerated in first person: Guard = weapon high and shield square, Press = forward lean with the weapon cocked back past the shoulder, Flow = side-on with the weapon low and moving. Each style also gets one signature idle (a blade twirl, a shield tap, a spit) and a bark on entering the stance. Add this to the M5 contact sheet.

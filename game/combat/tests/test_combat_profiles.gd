@@ -4,7 +4,7 @@ extends SceneTree
 ##   2. A light swing driven through ActionFSM spends the table's windup / active / recovery frames.
 ##   3. NPC windups never go under feedback.json `telegraph_min_ms` (0.40 s), in the FSM and in the valley's
 ##      encounter tables.
-##   4. Parry window, dodge i-frames and stamina come from the table and differ between the views.
+##   4. Parry window, dodge i-frames and stamina come from the table; what protects is the same in both views.
 ## Run: godot --headless --path game --script res://combat/tests/test_combat_profiles.gd   (exit = failed checks)
 
 var fails := 0
@@ -152,9 +152,9 @@ func _views_differ() -> void:
 	var tp := CombatProfiles.resolve("arming_sword", "tp")
 	var fp := CombatProfiles.resolve("arming_sword", "fp")
 	check(int(tp["light"]["total"]) == 44 and int(fp["light"]["total"]) == 32, "arming sword light: 44 f third person, 32 f first person")
-	check(CombatProfiles.parry_window_sec("arming_sword", "tp") > CombatProfiles.parry_window_sec("arming_sword", "fp"),
+	check(is_equal_approx(CombatProfiles.parry_window_sec("arming_sword", "tp"), CombatProfiles.parry_window_sec("arming_sword", "fp")),
 		"parry window %.3f s third person, %.3f s first person" % [CombatProfiles.parry_window_sec("arming_sword", "tp"), CombatProfiles.parry_window_sec("arming_sword", "fp")])
-	check(CombatProfiles.iframes_sec("arming_sword", "tp") > 0.0, "dodge i-frames %.3f s third person, %.3f s first person" % [CombatProfiles.iframes_sec("arming_sword", "tp"), CombatProfiles.iframes_sec("arming_sword", "fp")])
+	check(CombatProfiles.iframes_sec("arming_sword", "tp") > 0.0 and is_equal_approx(CombatProfiles.iframes_sec("arming_sword", "tp"), CombatProfiles.iframes_sec("arming_sword", "fp")), "dodge i-frames %.3f s third person, %.3f s first person" % [CombatProfiles.iframes_sec("arming_sword", "tp"), CombatProfiles.iframes_sec("arming_sword", "fp")])
 	var style := RigWorld.style(&"default")
 	var fsm := ActionFSM.new(style)
 	CombatProfiles.bind(fsm, "arming_sword", &"tp")

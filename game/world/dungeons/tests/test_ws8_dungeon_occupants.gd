@@ -123,7 +123,7 @@ func _run() -> void:
 		hero.global_position = best.cell_to_world(Vector3(spot))
 		web_before = best.count_matter(String(spider.room_id), "mon_web")
 		var t_tick := Time.get_ticks_usec()
-		for _i in 40:
+		for _i in 120:                       # (since abf0a0a5d she warns 1.6 s before she lets go, then notices him: four seconds are not enough)
 			ticks_run += 1
 			best.tick_combat(0.1, [{"slot": 0, "actor": hero, "untouchable": false}])
 			hero.fsm.hitstop = 0.0

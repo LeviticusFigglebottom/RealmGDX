@@ -20,7 +20,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_answers.gd [-- --only=<boss id>,...] [--tier=N]
 
 const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
-const DT := 1.0 / 40.0
+const DT := 1.0 / 60.0                    # the step the game runs at: a parry of four such steps is not to fall between two
 const REACT_S := 0.25                    # a quick hand on a thing it waits for: nothing shorter can be answered by seeing it
 const TELL_S := 0.51
 const TELL_DARK_S := 0.55
@@ -81,6 +81,9 @@ static func shapes(def: Dictionary, i: int) -> Array:
 				seen[nm] = true
 				out.append({name = nm, n = n, of = of if turns else "", dark = f.dark})
 	return out
+
+
+static var carries := false      # does a dodge take him from the spot? (measure_dodge_carry)
 
 
 ## One blow of shape `sh` in phase `i`, met with `how` at `lead` seconds before it lands:
@@ -168,6 +171,10 @@ static func meet(bot: Object, bl: DbBossLive, home: Vector3, spot: Vector3, i: i
 						acted = true
 						hero.face_yaw = atan2(-to.x, -to.z)
 						hero.rotation.y = hero.face_yaw
+		if carries and hero.fsm.state == ActionFSM.State.DODGE:
+			var go := hero._dodge_v * (1.0 - clampf(hero.fsm.state_t / 0.42, 0.0, 1.0)) * 1.6 * DT      # (as RigActor's own step)
+			if bl.best._stand_at(bl.best.world_to_cell(hero.global_position + go)).x >= 0:
+				hero.global_position += go
 		bot.call(&"_tick", DT)
 		if plant == "unguardable":
 			rec["guard_break_blow"] = true

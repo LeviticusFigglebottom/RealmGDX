@@ -258,6 +258,18 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 		&"weapon":
 			var mv := moveset(it)
 			var ranged := String(mv["family"]) == "ranged"
+			var hurled := WeaponMeshFactory.model_of(it.base_id, archetype_of(it)) if it.base_id.begins_with("wpn.thrown.") else ""
+			match Throwing.work(hurled):
+				&"net":
+					out.append(_row("holds", "Thrown, holds a man", float((Throwing.data(hurled)["net"] as Dictionary)["hold_s"]), "%.0f seconds", 1))
+				&"fire":
+					out.append(_row("burns", "Thrown, burns", float((Throwing.data(hurled)["fire"] as Dictionary)["burn_s"]), "%.0f seconds", 1))
+				_:
+					if hurled != "":
+						out.append(_row("thrown", "Thrown, damage", float(Throwing.force(hurled, true).damage) * float(mv["base_damage"]) / WeaponLoadoutController.NO_PROFILE_DMG, "%.0f", 1))
+			if Throwing.work(hurled) != &"":
+				out.append(_row("weight", "Weight", it.effective_weight_kg(), "%.1f kg", -1))
+				return out
 			out.append(_row("damage", "Damage", float(mv["base_damage"]), "%.0f", 1))
 			if ranged:
 				out.append(_row("range", "Carries", float(mv["reach_m"]), "%.0f m", 1))

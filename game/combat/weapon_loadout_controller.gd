@@ -42,6 +42,7 @@ const SHIELD_KIND_DEFAULT_ID := {
 	"heater_shield": "shd.heater",
 }
 
+const NO_PROFILE_DMG := 18.0     # a weapon with neither swing nor thrust in its row (the thrown ones, struck with)
 const MATERIAL_TIER_DMG_MULT := {
 	"iron": 1.0,
 	"steel": 1.10,
@@ -679,7 +680,7 @@ static func point_mult(weapon_id: String) -> float:
 static func _primary_weapon_damage(wrow: Dictionary, mode: String) -> float:
 	var prof: Dictionary = wrow.get(mode, {})
 	if prof.is_empty():
-		prof = wrow.get("swing", wrow.get("thrust", {"cut": 18.0}))
+		prof = wrow.get("swing", wrow.get("thrust", {"cut": NO_PROFILE_DMG}))
 	var total := 0.0
 	for k: String in prof:
 		total += float(prof[k])

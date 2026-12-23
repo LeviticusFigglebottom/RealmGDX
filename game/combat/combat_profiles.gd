@@ -2,6 +2,8 @@ class_name CombatProfiles
 extends RefCounted
 ## Reads data/combat/profiles.json: one tuning table per weapon family and per view ("tp" Souls-like third
 ## person, "fp" Skyrim-like first person), with a multiplier row per weapon archetype
+## (parry window, guard and the protected frames of a dodge stand in the tp row alone and hold in both views:
+## the view is a matter of taste, never of advantage)
 ## (docs/COMBAT_CONTROLS_AUDIT_SPEC.md section 4). `resolve()` returns the final numbers for one archetype in
 ## one view; it is the same arithmetic as tools/combat_profiles/profiles.py `resolve_one`, and
 ## game/combat/tests/test_combat_profiles.gd checks every archetype against docs/combat-profiles/resolved.json.
@@ -105,6 +107,11 @@ static func shared_value(key: String, fallback: Variant = null) -> Variant:
 	return (doc().get("shared", {}) as Dictionary).get(key, fallback)
 
 
+## How far round a raised guard covers him, in either view: the cosine of half the arc.
+static func guard_arc_cos() -> float:
+	return cos(deg_to_rad(float(shared_value("guard_arc_deg", 120.0)) * 0.5))
+
+
 static func view_rules(profile: String) -> Dictionary:
 	return (doc().get("profiles", {}) as Dictionary).get(profile, {}) as Dictionary
 
@@ -150,6 +157,7 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 	if not fam.has(profile):
 		return {}
 	var p: Dictionary = fam[profile]
+	var base: Dictionary = fam.get("tp", {})        # what protects him is the weapon's, whichever eye he sees through
 	var fm := float(arch.get("frame_mult", 1.0)) * float(own.get("frames", 1.0))
 	var pm := float(arch.get("poise_mult", 1.0)) * float(own.get("poise", 1.0))
 	var parm := float(arch.get("parry_mult", 1.0)) * float(own.get("parry", 1.0))
@@ -194,11 +202,12 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 		out["hyper_armour"] = ha
 		out["move_mult"] = p["move_mult"]
 		out["lunge_m"] = p["lunge_m"]
-	out["parry_f"] = roundi(float(p.get("parry_f", 0)) * parm)
+	out["parry_f"] = roundi(float(p.get("parry_f", base.get("parry_f", 0))) * parm)
 	out["parry_ms"] = _ms(int(out["parry_f"]))
 	out["hitstop_ms"] = (p["hitstop_ms"] as Dictionary).duplicate()
-	out["block"] = (p["block"] as Dictionary).duplicate()
+	out["block"] = (p.get("block", base["block"]) as Dictionary).duplicate()
 	var dodge: Dictionary = (p["dodge"] as Dictionary).duplicate()
+	dodge.merge({"iframes_f": (base["dodge"] as Dictionary)["iframes_f"]})
 	dodge["iframes_ms"] = _ms(int(dodge["iframes_f"]))
 	out["dodge"] = dodge
 	if not own.is_empty():
@@ -230,7 +239,11 @@ static func family_extras(archetype: String, profile: String) -> Dictionary:
 
 ## Parry window in seconds for an archetype in a view and stance (Guard 1.0, Flow 0.67, Press 0.44).
 static func parry_window_sec(archetype: String, profile: String, stance: StringName = &"guard") -> float:
-	var r := resolve(archetype, profile)
+	return stance_parry_sec(resolve(archetype, profile), stance)
+
+
+## The same of a resolved table.
+static func stance_parry_sec(r: Dictionary, stance: StringName) -> float:
 	if r.is_empty():
 		return 0.0
 	var scales: Dictionary = shared_value("stance_parry_scale", {}) as Dictionary

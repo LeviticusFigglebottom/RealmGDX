@@ -109,6 +109,7 @@ var peak_simultaneous_swings := 0
 ## Enemy blows that touched a body, by how the body answered: hit, blocked, guard_broken, parry, dodged.
 var swept_blows := 0
 var swing_results: Dictionary = {}
+var _shoved: Dictionary = {}      # player body -> his shove in hand: {swing, at: whom it is for, done}
 var _player_targets: Array = []
 ## P5 war band: () -> Array of target rows for the allied fighters (ValleyWarBand.encounter_rows). Enemies may strike
 ## them as they strike a player; each row has a member's own `slot` (WarBand.row_slot) and `ally = true`.
@@ -736,6 +737,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"swings": 0,
 	}
 	actor.hit_dealt.connect(_on_fighter_blow.bind(f))
+	FoeTemper.give(f, spec, world_seed)
 	return f
 
 
@@ -1214,6 +1216,8 @@ func apply_player_melee_hit(
 func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
 	projectile_landed.emit(hit_pos)
+	if Throwing.work(String(hit_info.get("variant", ""))) == &"net":
+		return {"hit": false, "target_id": "", "damage": 0.0, "impact_material": "cloth"}      # it wraps, it does not strike (ThrownWorks)
 	var collider: Variant = hit_info.get("collider", null)
 	var target: Dictionary = {}
 
@@ -1248,7 +1252,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)),
 		"armor_pierce": float(hit_info.get("armor_pierce", 0.25)),
-		"poise_damage": 22.0 if variant == "spell_bolt" else 16.0,
+		"poise_damage": 22.0 if variant == "spell_bolt" else float(hit_info["poise_damage"]) if float(hit_info.get("poise_damage", 0.0)) > 0.0 else 16.0,
+		"damage_type": String(hit_info.get("damage_type", "")),
 		"guard_break": variant == "spell_bolt",
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
@@ -1334,7 +1339,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	# A heavy swing in its active frames is not stopped by a light blow (hyper-armour, as for the hero).
 	if body != null and body.fsm.hyper_armour():
 		poise_dmg *= 0.3
-	var guarded := bool(target.get("blocking", false))
+	var guarded := bool(target.get("blocking", false)) and not bool(params.get("unguarded", false))
 	var sk_p: Dictionary = params.get("sk", {}) if params.get("sk") is Dictionary else {}
 	var sk_stagger := float(sk_p.get("stagger_add_s", 0.0))   # cloud SK: <family>.stagger_add_s (apply_player_melee_hit)
 	if guarded and bool(sk_p.get("through_guard", false)):
@@ -1346,7 +1351,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			StringName(String(target.get("last_cut", ""))), hash([tid, int(target.get("hits_taken", 0))]))
 		target["last_cut"] = String(from_side)
 	if guarded and String(target.get("state", "")) != "staggered":
-		if guard_break or poise_dmg >= 28.0:
+		if guard_break or poise_dmg >= 28.0 or not FoeTemper.holds(target, raw_dmg):
 			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)) + sk_stagger)
 			guard_broken = true
 		else:
@@ -1389,7 +1394,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 
 	if kind != "dummy":
 		target["hp"] = maxf(0.0, float(target["hp"]) - final_dmg)
-		target["poise"] = float(target["poise"]) - poise_dmg
+		target["poise"] = float(target["poise"]) - poise_dmg / FoeTemper.mod(target, "poise")
 		# Who did it: the enemy turns on the slot that hurt it (spec 5.2).
 		var by_slot := int(params.get("attacker_slot", -1))
 		if by_slot < 0 and not _rows.is_empty():
@@ -1453,6 +1458,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			if _wolf_tokens != null:
 				_wolf_tokens.release(tid, sim_time)
 			target["corpse_t"] = _CORPSE_S
+			target["fell_at"] = sim_time
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
 				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
@@ -1494,6 +1500,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	}
 	if not sk_p.is_empty():
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
+	if String(params.get("damage_type", "")) != "":
+		result["damage_type"] = String(params["damage_type"])
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
 		ally_hit.emit(result)
@@ -1807,6 +1815,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		src["said_press"] = true
 		duelist_said.emit("\"Twice I have beaten that guard down. The third time I come through it. Move your feet.\"", false)
 	src["attack_connected"] = true
+	FoeTemper.landed(src, target, res)
 	if res == "parry":
 		_parry_seq += 1
 		if not src.is_empty() and bool(src.get("alive", false)) and source == "":
@@ -1828,7 +1837,7 @@ func _stagger_target(target: Dictionary, t: float) -> void:
 	if _wolf_tokens != null:
 		_wolf_tokens.release(id, sim_time)
 	target["state"] = "staggered"
-	target["stagger_t"] = t
+	target["stagger_t"] = maxf(t, float(target.get("net_t", 0.0)))      # (a blow does not get him out of a net)
 	target["blocking"] = false
 	target["swing_done"] = false
 	target["committed"] = false
@@ -1843,6 +1852,92 @@ func _stagger_target(target: Dictionary, t: float) -> void:
 	if striker != null:
 		striker.fsm.hitstop = 0.0
 		striker.stagger(t)
+
+
+# ------------------------------------------------------------------ nets and burning oil (ThrownWorks)
+
+## Whom a net or a fire can reach: {id, pos, height, radius}. Straw men and whoever is not in the fight are left out: Ser
+## Aldric but in a bout, the yielded.
+func work_rows() -> Array:
+	var out: Array = []
+	for t: Dictionary in _all_targets():
+		var kind := String(t.get("kind", ""))
+		if kind == "dummy" or not bool(t.get("alive", false)) or not bool(t.get("present", true)) or String(t.get("state", "")) in ["yielded", "defeated"] \
+				or (kind == "duelist" and not bool(t.get("spar_active", false))):
+			continue
+		out.append({"id": String(t["id"]), "pos": t["pos"], "height": float(t.get("height", 1.6)), "radius": float(t.get("radius", 0.45)), "friend": bool(t.get("friendly", false))})
+	return out
+
+
+## Seconds the net on him will still hold (0: none on him).
+func net_left(id: String) -> float:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or (String(t.get("kind", "")) != "stag" and String(t.get("state", "")) != "staggered"):
+		return 0.0
+	return float(t.get("net_t", 0.0))
+
+
+## A net comes down on him (weapons.json `net`): {said, left}. `said`: &"held", &"strong" (a chief is only slowed), &"wary"
+## (he was in one a moment ago), &"" (not his affair).
+func entangle(id: String, spec: Dictionary, by_slot: int) -> Dictionary:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or bool(t.get("friendly", false)):
+		return {"said": &"", "left": 0.0}
+	var kind := String(t.get("kind", ""))
+	t["hurt_by_slot"] = by_slot
+	t["hurt_at"] = sim_time
+	if bool(t.get("hostile", false)):
+		t["aggro"] = true
+		if kind == "bandit":
+			_alert_bandit_camp()
+		elif kind == "wolf":
+			_alert_wolf_pack()
+	if kind == "chief":
+		t["slow_until"] = sim_time + float(spec.get("slow_s", 2.5))
+		t["slow_k"] = float(spec.get("slow_k", 0.5))
+		return {"said": &"strong", "left": 0.0}
+	if net_left(id) > 0.0 or sim_time < float(t.get("net_free_at", -1.0)):
+		return {"said": &"wary", "left": 0.0}
+	var s := float(spec.get("big_s" if float(t.get("height", 1.6)) > float(spec.get("big_m", 2.4)) or float(t.get("radius", 0.45)) > float(spec.get("big_m", 2.4)) * 0.5 else "hold_s", 3.0))
+	t["net_t"] = s
+	t["net_spec"] = spec
+	if kind == "stag":
+		return {"said": &"held", "left": s}          # (it has no fight to lose: _tick_stag stands while it is on)
+	_stagger_target(t, s)
+	var actor := t.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.stagger_for(NET_JERK_S)
+	return {"said": &"held", "left": s}
+
+
+## The net's time on him runs, and he fights it: he jerks and turns, again and again, instead of standing like a post.
+const NET_JERK_S := 0.6
+func _net_tick(t: Dictionary, dt: float) -> void:
+	var left := float(t.get("net_t", 0.0))
+	if left <= 0.0:
+		return
+	left = maxf(0.0, left - dt)
+	t["net_t"] = left
+	t["yaw"] = float(t["yaw"]) + sin(sim_time * 11.0) * 2.2 * dt
+	if left <= 0.0:
+		t["net_free_at"] = sim_time + float((t.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
+		return
+	var actor := t.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor) and actor.fsm.state != ActionFSM.State.STAGGER:
+		actor.stagger_for(NET_JERK_S)
+
+
+## Burning oil under him: no guard helps, and it breaks nobody's stance.
+func burn(id: String, hurt: float, by_slot: int) -> Dictionary:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)):
+		return {"hit": false, "target_id": id}
+	if bool(t.get("friendly", false)):
+		hurt *= friendly_fire_mult()
+		if hurt <= 0.0:
+			return {"hit": false, "target_id": id}
+	return _apply_damage_to_target(t, {"raw_damage": hurt, "armor_pierce": 0.9, "poise_damage": 0.0, "unguarded": true, "hit_stop_ms": 0,
+		"hit_pos": (t["pos"] as Vector3) + Vector3(0.0, 0.4, 0.0), "source": "fire", "damage_type": "heat", "attacker_slot": by_slot})
 
 
 ## Candidate rows for the camera's lock-on, the melee reach test and the telegraph marks (camera request 12):
@@ -1954,6 +2049,12 @@ func _tick_thrown(f: Dictionary, dt: float) -> void:
 ## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
 func cut_stagger(id: String, left: float) -> void:
 	var t: Dictionary = _targets_by_id.get(id, {})
+	if net_left(id) > 0.0:
+		# The blow cut cords, not only him: the net gives sooner, and he stays open until it does.
+		t["net_t"] = maxf(0.0, float(t["net_t"]) - float((t.get("net_spec", {}) as Dictionary).get("blow_frees_s", 1.2)))
+		left = maxf(left, float(t["net_t"]))
+		if float(t["net_t"]) <= 0.0:
+			t["net_free_at"] = sim_time + float((t.get("net_spec", {}) as Dictionary).get("wary_s", 6.0))
 	if not t.is_empty() and String(t.get("state", "")) == "staggered":
 		t["stagger_t"] = minf(float(t.get("stagger_t", 0.0)), left)
 		t["poise"] = float(t.get("max_poise", t.get("poise", 0.0)))
@@ -1979,6 +2080,7 @@ func tick_encounters(
 	var rows := _target_rows(player_pos, player_blocking, player_parry_window, player_sprinting)
 	_player_targets = []
 	_rows = rows
+	_player_shoves(rows)
 
 	# 1. Step Armor Test Dummy spring wobble oscillations
 	for d: Dictionary in _dummies:
@@ -2086,6 +2188,45 @@ func tick_encounters(
 		"events": _events,
 		"in_combat": is_player_in_combat(),
 	}
+
+
+## The player's shove (RigActor SHOVE) on the foe before him: a raised guard is thrown open, an open man loses poise. The
+## foes' hurtboxes are off the physics layers, so the body's own sweep never meets them.
+func _player_shoves(rows: Array) -> void:
+	for r: Dictionary in rows:
+		var a := r.get("actor") as RigActor
+		if a == null or bool(r.get("ally", false)) or bool(r.get("proxy", false)) or a.fsm.state != ActionFSM.State.SHOVE:
+			continue
+		# He is taken as the shove begins, and it lands on him unless he has got clear of it since.
+		var mine: Dictionary = _shoved.get(a.get_instance_id(), {})
+		if int(mine.get("swing", -1)) != a.fsm.swing_id:
+			mine = {"swing": a.fsm.swing_id, "at": "", "done": false}
+			_shoved[a.get_instance_id()] = mine
+		if bool(mine.done):
+			continue
+		var by: Dictionary = FoeTemper.doc().get("opened_by", {})
+		var ahead := Vector3(sin(a.rotation.y), 0.0, cos(a.rotation.y))
+		var best: Dictionary = {}
+		var best_m := float(by.get("shove_reach_m", 1.75))
+		for f: Dictionary in _fighters:
+			if not bool(f["alive"]) or not bool(f.get("present", true)) or bool(f.get("friendly", false)) or not (bool(f["aggro"]) or bool(f["spar_active"])):
+				continue
+			var to := ((f["pos"] as Vector3) - a.global_position) * Vector3(1, 0, 1)
+			var gap := to.length() - (float(by.get("shove_give_m", 0.5)) if String(f["id"]) == String(mine.at) else 0.0)
+			if gap <= best_m and absf((f["pos"] as Vector3).y - a.global_position.y) < 1.2 \
+					and to.normalized().dot(ahead) >= cos(deg_to_rad(float(by.get("shove_arc_deg", 100.0)) * 0.5)):
+				best = f
+				best_m = gap
+		if best.is_empty():
+			continue
+		mine.at = String(best["id"])
+		if not a.fsm.is_active():
+			continue
+		mine.done = true
+		var sh := CombatData.shove()
+		_apply_damage_to_target(best, {"raw_damage": float(sh.get("dmg_crush", 2.0)), "armor_pierce": 0.0, "poise_damage": float(sh.get("poise", 1.5)) * 10.0,
+			"guard_break": bool(best.get("blocking", false)), "hit_stop_ms": 40, "hit_dir": ahead, "attacker_slot": int(r["slot"]), "attacker_pos": a.global_position, "source": "melee"})
+		nudge_target(String(best["id"]), ahead * float(by.get("shove_knock_m", 0.35)))
 
 
 ## An arrow reached a body: the body answers it (block in the front arc, parry, dodge i-frames) like any blow.
@@ -2299,10 +2440,12 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	if not pool.request(String(f["id"]), String(f.get("attack_token", "melee")), sim_time):
 		return false
 	var spec := _attack_spec(f)
+	FoeTemper.shape(f, spec)
 	var began := actor.begin(spec) if actor != null else (striker.begin(spec) if striker != null else false)
 	if not began:
 		pool.release(String(f["id"]), sim_time)
 		return false
+	FoeTemper.begun(f, spec)
 	f["state"] = "windup"
 	f["state_t"] = 0.0
 	f["windup_clock"] = 0.0
@@ -2419,11 +2562,15 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
 	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"])))
 	var yaw_to_p := atan2(dir_p.x, dir_p.z)
-	var speed := float(f["move_speed"])
+	FoeTemper.look(f, dt, sim_time, engaged, rows, _fighters)
+	var speed := float(f["move_speed"]) * FoeTemper.mod(f, "move_speed") * (float(f.get("slow_k", 1.0)) if sim_time < float(f.get("slow_until", -1.0)) else 1.0)
 	var closing := false
 
-	if state == "staggered":
+	if _set_spear(f, actor, rows, dt):
+		_release_tokens(id)                      # a horse comes at him: he stands, his point set for her
+	elif state == "staggered":
 		_release_tokens(id)
+		_net_tick(f, dt)
 		f["stagger_t"] = maxf(0.0, float(f["stagger_t"]) - dt)
 		f["blocking"] = false
 		if float(f["stagger_t"]) <= 0.0:
@@ -2495,7 +2642,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if String(f.get("attack_token", "melee")) == "ranged" and actor.windup_clock >= float(f["windup_sec"]) - dt * 0.5:
 				actor.loose()
 		elif state == "active" or state == "recover":
-			pass                                     # the facing is fixed while the blow lands and while it is recovered
+			var after := FoeTemper.step_in(f, dt)    # the facing is fixed while the blow lands and while it is recovered
+			if after > 0.0:
+				pos += Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"]))) * after
+				move_speed_actual = after / dt
 		else:
 			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 8.0 * dt)
 			var left := false
@@ -2519,7 +2669,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if left:
 				pass
 			elif is_ranged:
-				var keep: Array = beh.get("keep_m", [10.0, 22.0]) as Array
+				var keep: Array = (beh.get("keep_m", [10.0, 22.0]) as Array).map(func(m: float) -> float: return m * float(FoeTemper.row(f).get("keep_mult", 1.0)))
 				var kick_m := float(beh.get("kick_within_m", 2.5))
 				var tangent_r := Vector3(-dir_p.z, 0.0, dir_p.x) * float(f["strafe_sign"])
 				if float(f["relocate_t"]) > 0.0:
@@ -2562,7 +2712,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					f["strafe_sign"] = -float(f["strafe_sign"])
 				# P3: one at a time leaves the ring to strike; whoever waits keeps his distance and his own side of the
 				# player, so every fighter is a separate figure and the one stepping in is the one to watch.
-				var ready := float(f["cooldown_t"]) <= 0.0 and pool.may_step_in(id, sim_time)
+				var ready := float(f["cooldown_t"]) <= 0.0 and not FoeTemper.unready(f) and pool.may_step_in(id, sim_time)
 				var apart := _bearing_push(f, pos, player_pos)
 				# Nobody waits behind the player's back, where he reads as nothing (or stands in the lens): round to a flank.
 				var hero := row.get("actor", null) as RigActor
@@ -2574,8 +2724,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if not _brain_begin_windup(f, pool):
 						f["cooldown_t"] = 0.25
 				elif ready:
-					pos += (dir_p + Vector3(-dir_p.z, 0.0, dir_p.x) * apart * 0.5).normalized() * speed * dt
-					move_speed_actual = speed
+					pos += (dir_p + Vector3(-dir_p.z, 0.0, dir_p.x) * apart * 0.5).normalized() * speed * FoeTemper.mod(f, "forward_speed") * dt
+					move_speed_actual = speed * FoeTemper.mod(f, "forward_speed")
 					closing = true
 				else:
 					# Between attacks: back to his ring, circle, shield up. The cleaver and the teacher wait closer in.
@@ -2584,11 +2734,14 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if pushes or kind == "duelist":
 						lo = reach + 0.55
 						hi = reach + 1.0
+					var way := FoeTemper.ring(f, lo, hi, reach)
+					lo = way.x
+					hi = way.y
 					var radial := 0.0
-					var pace := 0.45
+					var pace := 0.45 * float(FoeTemper.row(f).get("circle", 1.0))
 					if dist < lo:
 						radial = -1.6
-						pace = 0.9
+						pace = 0.9 * float(FoeTemper.row(f).get("back", 1.0))
 					elif dist > hi:
 						radial = 1.2
 						pace = 0.8
@@ -2599,7 +2752,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * pace * dt
 					move_speed_actual = speed * pace
 					if not String(f["shield_kind"]).is_empty():
-						f["blocking"] = true
+						f["blocking"] = FoeTemper.shields(f)
 		pos = _brain_separate(f, pos, _fighters)
 		# Never into the body it is fighting.
 		if has_target and (closing or move_speed_actual > 0.0):
@@ -2673,6 +2826,53 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
 	if trail != null and is_instance_valid(trail):
 		trail.step_trail(dt)
+
+
+## A man with a polearm sets it for a rider who comes at him (Brace.watch), and she is stopped on it. True: he stands so now.
+func _set_spear(f: Dictionary, actor: EncounterActor, rows: Array, dt: float) -> bool:
+	var spear := Brace.arms(String(f.get("archetype", "")))
+	var was := float(f.get("brace_t", 0.0)) > 0.0
+	var seen := {}
+	if not spear.is_empty() and String(f["state"]) in ["chase", "alert"]:
+		seen = Brace.watch(f, f["pos"] as Vector3, float(f["yaw"]), float(spear.reach), rows, dt)
+	if seen.is_empty():
+		f["brace_t"] = 0.0
+		if was:
+			f["blocking"] = false
+			actor.fsm.set_block(false)
+		return false
+	f["blocking"] = true
+	actor.fsm.set_block(true)
+	f["yaw"] = _lerp_angle_step(float(f["yaw"]), float(seen.yaw), Brace.foe("turn") * dt)
+	if bool(seen.met):
+		f["brace_t"] = 0.0
+		f["blocking"] = false
+		actor.fsm.set_block(false)
+		actor.anim.block_impact(1.4)
+		var hb := seen.horse as HorseBody
+		var info := Brace.throw_back(hb, float(f["attack_damage"]) * Brace.num("mult") * Brace.speed_k(hb.speed), {"name": String(f["display_name"]), "id": String(f["id"])})
+		if not info.is_empty():
+			_report_blow(info, f, "")
+	return true
+
+
+## The wolf in its spring has run onto a set spear: stopped, hurt and thrown down, and it bites nobody.
+func _on_a_point(w: Dictionary, pos: Vector3, way: Vector3, mps: float, rows: Array) -> bool:
+	for row: Dictionary in rows:
+		var a := row.get("actor") as RigActor
+		if a == null or bool(row.get("untouchable", false)):
+			continue
+		var m := Brace.meets(a, pos, way, mps, 0.6, 0.0, "wolf")
+		if m.is_empty():
+			continue
+		Brace.caught(a, way)
+		w["lunge_left"] = 0.0
+		_apply_damage_to_target(w, {"raw_damage": m.damage, "armor_pierce": 0.2, "poise_damage": m.poise, "hit_pos": pos + way * 0.6 + Vector3.UP * 0.6, "hit_dir": -way,
+			"hit_stop_ms": 90, "attacker_slot": a.slot, "attacker_pos": a.global_position, "heavy": true})
+		if bool(w["alive"]):
+			_stagger_target(w, float(m.stagger_s))
+		return true
+	return false
 
 
 ## Is the bout over without his yielding? The man he fights is down, the time is up, or the hero has gone.
@@ -2759,6 +2959,7 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 				var beh: Dictionary = _brain.behaviour(id)
 				f["cooldown_t"] = float(EncounterTuning.fighter_row(id).get("cooldown_s",
 					0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)))
+				f["cooldown_t"] = FoeTemper.rest(f, float(f["cooldown_t"]))
 				if done == "kick":
 					f["relocate_t"] = 1.6      # back off after the kick
 				_brain_select_attack(f, "")
@@ -2789,6 +2990,10 @@ func _fighter_overlay(f: Dictionary) -> Dictionary:
 			return {&"torso": Vector3(18.0, 0.0, 0.0) * D, &"head": Vector3(8.0, 0.0, 0.0) * D}
 		"yielded":
 			return {&"torso": Vector3(24.0, 0.0, 0.0) * D, &"head": Vector3(18.0, 0.0, 0.0) * D}
+		"chase":
+			if FoeTemper.blown(f):               # out of wind: bent over his weapon, his shoulders going
+				var heave := sin(sim_time * 7.0) * 4.0
+				return {&"torso": Vector3(20.0 + heave, 0.0, 0.0) * D, &"head": Vector3(6.0 - heave, 0.0, 0.0) * D}
 	return {}
 
 
@@ -2843,6 +3048,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 
 	if state == "staggered":
 		_wolf_tokens.release(id, sim_time)
+		_net_tick(w, dt)
 		frame = "crouch"
 		w["stagger_t"] = maxf(0.0, float(w["stagger_t"]) - dt)
 		if float(w["stagger_t"]) <= 0.0:
@@ -2883,6 +3089,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			if not bool(w.get("committed", false)) and clock >= wu * _brain.commit_frac():
 				w["committed"] = true
 				w["lunge_dir"] = Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
+			if String(w["attack_id"]) == "lunge":
+				Brace.coming(row.get("actor") as RigActor)
 		elif state == "active":
 			# A straight, fixed path: no homing. A sidestep after the commit point is a clean dodge, and the jaw is
 			# swept through whatever it crosses, so a raised guard or a roll answers it.
@@ -2896,7 +3104,7 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 				pos += ldir * step_m
 				w["yaw"] = atan2(ldir.x, ldir.z)
 			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
-			for info: Dictionary in striker.sweep(pos, float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
+			for info: Dictionary in [] if _on_a_point(w, pos, ldir, move_spd, rows) else striker.sweep(pos, float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
 				_report_blow(info, w, "")
 		elif state == "recover":
 			frame = "stand"
@@ -3112,7 +3320,7 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		aim_vel,
 		"arrow",
 		"steel",
-		float(f.get("attack_damage", 16.0)),
+		float(f.get("attack_damage", 16.0)) * FoeTemper.mod(f, "damage"),
 		0.15,
 		9000 + _fighters.find(f)
 	)
@@ -3135,6 +3343,12 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 
 ## `near` is the nearest target row ({} when nobody is about).
 func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
+	if float(s.get("net_t", 0.0)) > 0.0:
+		_net_tick(s, dt)
+		s["frame"] = "stand"
+		if is_instance_valid(s.get("node", null)):
+			(s["node"] as Node3D).rotation = Vector3(0.0, float(s["yaw"]), 0.0)
+		return
 	var pos: Vector3 = s["pos"] as Vector3
 	var player_pos: Vector3 = (near["pos"] as Vector3) if not near.is_empty() else pos + Vector3(0.0, 0.0, 4000.0)
 	var dist := _flat_dist(pos, player_pos)

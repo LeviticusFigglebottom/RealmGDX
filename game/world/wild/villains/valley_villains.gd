@@ -622,7 +622,8 @@ func start_fight(lv: Node, vid: String) -> Dictionary:
 		"armor_dr": 0.12, "impact_material": "flesh", "hp": CHIEF_HP, "poise": 30.0, "attack_damage": CHIEF_DAMAGE, "attack_poise": 14.0,  # theme-lint: ok (combat spec keys)
 		"windup_sec": 0.5, "active_sec": 0.15, "recover_sec": 0.55, "guard_break": false, "move_speed": 3.0, "hostile": true,
 		"pos": at, "patrol_points": [at], "person_seed": int(v.get("person", 1)) % 1000003, "loot_index": 0, "with_trail": false,
-		"side": "b", "brain_id": "bandit_cleaver"}
+		"side": "b", "brain_id": "bandit_cleaver",
+		"traits": VillainRoll._traits(VillainRoll._notable(snapshot(lv.get(&"session")), int(v.get("person", 0))))}      # he fights as he is
 	var f: Dictionary = enc.call(&"spawn_battle_fighter", spec)
 	if f.is_empty():
 		return {}
