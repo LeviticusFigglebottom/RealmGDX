@@ -1232,6 +1232,7 @@ void plot_coup(World& w, const Command& c, EntityId fid, EntityId sid) {
 } // namespace
 
 // ---- a plot strikes without a player (cloud U, SPEC_LEDGER S04)
+constexpr i32 kAcclaimSworn = 4;           // so many sworn, most of the court among them, seat a lord of lesser standing
 constexpr i64 kStrikeAge = 60;             // days a plot gathers before its leader dares
 bool plot_holds_land(const World& w, const Situation& s) { return plot_has_lands(w, s); }
 bool plot_may_strike(const World& w, EntityId fid) {
@@ -1260,6 +1261,14 @@ void apply_strike(World& w, const Command& c) {
 }
 
 fx player_standing(const World& w, EntityId person) { return deed_standing(w, person); }
+
+// Below a great lord's standing one may still take the seat oneself when most of the court has sworn to it: kAcclaimSworn people at least,
+// and more than half of the realm's officers (cloud U; politics.model living). The strike's own odds are drawn as ever.
+bool acclaimed(const World& w, EntityId actor, EntityId fid) {
+    if (!w.P.politics_living) return false;
+    const PlotOdds o = plot_odds(w, actor, fid);
+    return o.members >= kAcclaimSworn && o.officers_in * 2 > o.officers;
+}
 
 // What a player in a revealed plot would suffer, by standing (sentence_plotter's own rule).
 PlotFate plot_fate(const World& w, EntityId actor, EntityId fid, bool leads) {
@@ -1427,7 +1436,7 @@ PlotReject plot_check(const World& w, EntityId actor, EntityId fid, u8 action, E
             return leader_dares(w, actor, fid, *mine) ? PR_OK : PR_NOT_READY;
         }
         if (!lead) return PR_STANDING;
-        if (action == PA_STRIKE && seat_of(w, *mine) == actor && st < fx_from_int(kStandSeatSelf)) return PR_STANDING;
+        if (action == PA_STRIKE && seat_of(w, *mine) == actor && st < fx_from_int(kStandSeatSelf) && !acclaimed(w, actor, fid)) return PR_STANDING;
         if (action == PA_REVOLT && !plot_has_lands(w, *mine)) return PR_NO_LANDS;
         return PR_OK;
     case PA_EXPOSE:

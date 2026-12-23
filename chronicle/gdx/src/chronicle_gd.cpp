@@ -1616,7 +1616,7 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
     // What a word in the ear tells (cloud U plot): how old it is, what the actor would suffer and be paid, whether its leader dares.
     static const char* kFate[] = {"gallows", "prison", "exile"};
     d["fate"] = String(kFate[chr::plot_fate(w, (chr::EntityId)actor_id, fid, o.leader == (chr::EntityId)actor_id)]);
-    d["reward"] = (int64_t)chr::plot_reward(w, (chr::EntityId)actor_id, fid); d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin;
+    d["reward"] = (int64_t)chr::plot_reward(w, (chr::EntityId)actor_id, fid); d["cp_per_unit"] = (int64_t)w.P.tax_cp_per_coin;
     if (o.plot) {
         const chr::Situation& s = w.situation(o.plot);
         d["formed_tick"] = (int64_t)s.created; d["formed_event"] = (int64_t)s.event;

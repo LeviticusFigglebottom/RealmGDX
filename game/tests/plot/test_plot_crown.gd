@@ -1,0 +1,130 @@
+extends "res://tests/plot/test_plot_join.gd"
+## Cloud U plot (docs/cloud/u/PLOT.md; spec P13): start a plot, win the court, take the seat at fair odds, and rule the realm next morning.
+## New Journey as a noble of a small realm (the wizard's "Adopt Notable"; The Old Empire, seed 7), then walking, the interact key at the map
+## table and clicks on its plots page (a plot of one's own is begun there), F5/F9 before the blow, the inn's bed, the table again.
+##   START   the noble starts a plot; the seat is not his to take yet, and the page says so
+##   COURT   people are won one by one with the odds on the page, until most of the court has sworn
+##   BLOW    F5/F9, the strike at the page's own odds: he rules the same realm, or it is said why not
+##   RULE    next morning the map table offers him the decrees, and one is given
+## Run: godot --headless --path game --script res://tests/plot/test_plot_crown.gd
+
+
+func _run() -> void:
+	print("== from a noble to the crown ==")
+	await _crown(int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else 7)
+	print("plot_crown: %d/%d checks pass" % [_checks - _fails, _checks])
+	quit(1 if _fails > 0 else 0)
+
+
+## New Journey's wizard as a noble or official of the realm with the fewest towns (test_n_rv_plots_e2e's calls).
+func _begin_noble(seed_val: int) -> bool:
+	p = QP.new(self, "u_plot_crown")
+	var tmp := OS.get_user_data_dir().path_join("u_plot_crown")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	_launcher = LJ.FD.make_launcher(self, tmp, "u_plot_crown")
+	await _frames(3)
+	var menu := _launcher.menu_node
+	menu.select_preset("old_empire")
+	menu.set_world_seed(seed_val)
+	if not bool(menu.start_watch_world(5).get("ok", false)):
+		return false
+	var ch: Object = menu.watch_mode.ch
+	var towns := {}
+	var owner := {}
+	for s: Dictionary in ch.call(&"get_settlements"):
+		owner[int(s.id)] = int(s.get("owner", 0))
+		towns[int(s.get("owner", 0))] = int(towns.get(int(s.get("owner", 0)), 0)) + 1
+	var best := ""
+	var best_n := 999
+	for row: Dictionary in menu.spawn_picker.inspect_settlements(ch):
+		var n := int(towns.get(int(owner.get(int(row["id"]), 0)), 999))
+		if int(owner.get(int(row["id"]), 0)) == 0 or n >= best_n:
+			continue
+		for bg: Dictionary in (menu.spawn_picker.generate_backgrounds(ch, int(row["id"]), 0).get("backgrounds", []) as Array):
+			var title := String(bg.get("title", ""))
+			if String(bg.get("archetype", "")) == "adopt_notable" and (title.ends_with("(Noble)") or title.ends_with("(Official)")):
+				best = String(bg["id"])
+				best_n = n
+				print("     %s, a realm of %d towns" % [title, n])
+				break
+	if best == "":
+		return false
+	menu.spawn_picker.select_background(0, best)
+	var cfg := menu.launch_new_world()
+	await _frames(6)
+	v = _launcher.active_world as LivingValley
+	p.launcher = _launcher
+	p.v = v
+	if v == null or not bool(cfg.get("ok", false)):
+		return false
+	v.enable_autosave = false
+	await _frames(20)
+	await p.survey("arrival")
+	return true
+
+
+func _page(name: String) -> bool:
+	await _close_cards()
+	await _table()
+	if not _card_ids().has("realm_plots"):
+		return false
+	await _click("realm_plots")
+	if name != "" and _card_ids().has("plots_page:" + name):
+		await _click("plots_page:" + name)
+	return true
+
+
+func _crown(seed_val: int) -> void:
+	if not await _begin_noble(seed_val):
+		_ok("BOOT", "New Journey as a noble boots the valley", false)
+		return
+	var desk := v.session.plot_desk()
+	var st := _plot()
+	print("     %s" % str(st))
+	_ok("BOOT", "a noble of the realm, not its ruler", not bool(st.is_ruler) and float(st.standing) >= 2.0, "%.2f" % float(st.standing))
+	await _page("")
+	await _click("plot_start")
+	st = _plot()
+	_ok("START", "a plot of his own", bool(st.in_plot) and int(st.leader) == desk.person_of(0))
+	_ok("START", "alone he may not take the seat himself", String((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).reason) == "standing")
+	var tries := 0
+	while tries < 30 and bool(_plot().get("in_plot", false)):
+		if bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok) and float(_plot().strike) >= 0.6:
+			break
+		if not await _page("court"):
+			break
+		# The page's own order: the most willing first; whoever would surely tell is let be.
+		var pick := ""
+		for o: Dictionary in desk.options(v.local_slot):
+			if String(o.id).begins_with("win_persuade:") and bool(o.enabled) and float(o.get("tell", 1.0)) * (1.0 - float(o.get("accept", 0.0))) < 0.25 and _card_ids().has("plot_" + String(o.id)):
+				pick = "plot_" + String(o.id)
+				break
+		if pick == "":
+			break
+		await _click(pick)
+		await _frames(3)
+		tries += 1
+	st = _plot()
+	print("     after %d approaches: %d sworn, %d of %d at court, strike %.2f" % [tries, int(st.get("members", 0)), int(st.get("officers_in", 0)), int(st.get("officers", 0)), float(st.get("strike", 0.0))])
+	_ok("COURT", "most of the court has sworn, and the seat is his to take", bool(st.get("in_plot", false)) and bool((v.session.chronicle.call(&"plot_check", desk.person_of(0), 6, 0, 0) as Dictionary).ok), str(desk.last_result(0).get("text", "")))
+	await _close_cards()
+	await _save_load()
+	_ok("COURT", "F5/F9 keeps the plot", int(_plot().members) == int(st.members))
+	await _page("blow")
+	var realm := int(st.get("realm", 0))
+	var got := await _click("plot_strike")
+	st = _plot()
+	_ok("BLOW", "the blow holds, and he rules the same realm", got == "plot_strike" and bool(st.get("is_ruler", false)) and int(st.get("realm", 0)) == realm, str(desk.last_result(0).get("notice_text", "")))
+	await _close_cards()
+	await _flagon("sleep")
+	await _close_cards()
+	_ok("RULE", "next morning he rules still", bool(_plot().get("is_ruler", false)))
+	await _decrees_page()
+	var on := Array(_card_ids()).filter(func(id: String) -> bool: return id.begins_with("decree_"))
+	_ok("RULE", "the map table offers him the decrees", on.size() >= 3, str(on))
+	var before := (v.session.chronicle.call(&"get_directives") as Array).size()
+	await _click("decree_lower_taxes")
+	await _frames(4)
+	_ok("RULE", "and one is given", (v.session.chronicle.call(&"get_directives") as Array).size() > before or bool(v.session.directive_desk().last_result(0).get("ok", false)), str(v.session.directive_desk().last_result(0)).left(250))
+	await _close_cards()
+	await _quit_journey()

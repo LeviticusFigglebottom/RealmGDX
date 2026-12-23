@@ -222,7 +222,9 @@ func _plot_over(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -
 	var v := {"leader": String(before.get("leader_name", "")), "ruler": String(before.get("ruler_name", "")), "realm": String(before.get("realm_name", "")),
 		"old": String(before.get("ruler_name", "")), "seat": "", "how": ""}
 	var out := {"outcome": "gone", "fate": "", "judged": "none", "price": 0, "plot": int(t.plot)}
+	var seen := {}
 	for e: Dictionary in _ch(lv).call(&"events_since", int(t.ev), 0.0, false):
+		seen[int(e.get("id", 0))] = true
 		var kind := String(DirectiveDesk._event_kind_name(int(e.get("kind", 0))))
 		var who: Array = Array(e.get("actors", [])).map(func(a: Variant) -> int: return ValleyWarCampaign._actor_id(a))
 		var first: int = who[0] if not who.is_empty() else 0
@@ -271,7 +273,8 @@ func _plot_over(lv: Node, s: int, t: Dictionary, before: Dictionary, now: int) -
 	out["member"] = member
 	out["by"] = _name(lv, int(t.by)) if int(t.by) != 0 else String(v.leader)
 	out["role"] = _role(lv, int(t.by))
-	var by_page := int(_desk(lv).last_result(s).get("event_id", 0)) != 0 and String(_desk(lv).last_result(s).get("outcome", "")) in PlotDesk.PUBLIC_OUTCOMES
+	var last := _desk(lv).last_result(s)              # his own act at the map table has told him already
+	var by_page := not bool(last.get("quiet", true)) and int(last.get("event_id", 0)) != 0 and seen.has(int(last.event_id))
 	if o == "coup":
 		_town_talk(lv, s, W("board.coup", v), now)
 	elif o in ["crushed", "exposed", "out"]:
@@ -345,7 +348,7 @@ func _row(lv: Node, pid: int) -> Dictionary:
 func _vars(extra: Dictionary = {}) -> Dictionary:
 	var v := {"leader": String(_st.get("leader_name", "")), "ruler": String(_st.get("ruler_name", "")), "realm": String(_st.get("realm_name", "")),
 		"count": VoiceWords.count(int(_st.get("members", 0)), "person", "people"), "odds": pct(float(_st.get("strike", 0.0))), "leak": pct(float(_st.get("leak", 0.0))),
-		"coin": VoiceWords.money(int(_st.get("reward", 0)) * int(_st.get("cp_per_coin", 10)))}
+		"sum": VoiceWords.money(int(_st.get("reward", 0)) * int(_st.get("cp_per_unit", 10)))}
 	v.merge(extra, true)
 	return v
 
@@ -433,7 +436,7 @@ func _task_card(lv: Node, s: int, t: Dictionary, out: Dictionary) -> void:
 	var paid := _odds_of(lv, s, pid, 5, maxi(gift, GIFT_LEAST))
 	var row := _row(lv, pid)
 	var v := _vars({"name": String(row.get("name", "")), "role": role_words(String(row.get("role", ""))), "accept": pct(float(plain.get("accept", 0.0))), "tell": pct(float(plain.get("tell", 0.0))),
-		"coin": VoiceWords.money(maxi(gift, GIFT_LEAST))})
+		"sum": VoiceWords.money(maxi(gift, GIFT_LEAST))})
 	var a := float(plain.get("accept", 0.0))
 	out["title"] = W("task.title", v)
 	out["subtitle"] = W("task.sub", v)
@@ -461,7 +464,7 @@ func _odds_of(lv: Node, s: int, pid: int, action: int, amount: int) -> Dictionar
 func _news_card(n: Dictionary, kind: String, out: Dictionary) -> void:
 	var o := String(n.get("outcome", ""))
 	var v: Dictionary = (n.get("vars", {}) as Dictionary).duplicate()
-	v.merge({"coin": VoiceWords.money(int(n.get("paid", 0))), "price": VoiceWords.money(int(n.get("price", 0)) * 10), "place": String(n.get("place", "")), "name": String(n.get("by", "")),
+	v.merge({"sum": VoiceWords.money(int(n.get("paid", 0))), "price": VoiceWords.money(int(n.get("price", 0)) * 10), "place": String(n.get("place", "")), "name": String(n.get("by", "")),
 		"role": role_words(String(n.get("role", ""))), "judged": W("judged." + String(n.get("judged", "none")), v)}, true)
 	if kind == "fate":
 		var f := String(n.get("fate", ""))
@@ -876,7 +879,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return out
 	for p: WarMessenger.Person in bodies:
 		if p.state in ["here", "coming", "waiting"] and p.pos.distance_to(pos) <= REACH_M + 1.0:
-			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": -60.0, "plot_kind": p.kind, "person": p.key.to_int()})
+			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 200.0, "plot_kind": p.kind, "person": p.key.to_int()})
 	return out
 
 

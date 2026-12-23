@@ -28,7 +28,7 @@ func _expose(seed_val: int) -> void:
 	var st := _plot()
 	var leader := int(st.leader)
 	var purse := p.purse()
-	var reward := int(st.reward) * int(st.cp_per_coin)
+	var reward := int(st.reward) * int(st.cp_per_unit)
 	_ok("OFFER", "what the ruler pays for it is on the card", String(r.text).contains(VoiceWords.money(reward)), str(reward))
 	await _click("expose")
 	await _frames(6)

@@ -2092,11 +2092,13 @@ frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters a
   plot's own leader strikes at `plot_odds` as above, if `leader_dares`: strike odds of at least 0.10 - 0.05 x the leader's boldness;
   else `not_ready` (16) and nothing is lost. `OP_STRIKE` (a leader's own hour, §20.12 S04) now also comes with a player among
   the members, never when a player leads or organises.
+- `strike` seats the organiser below standing 3 too (from 2, as ever) when at least 4 are sworn and they are more than half of the
+  realm's officers (`acclaimed`; `politics.model living`): the court has chosen him. The odds are the strike's own.
 - A coup thanks a player who stood in it without leading or sitting: fame 0.3, 400 of the new ruler's regard, and the informer's sum
   from the treasury (`plot_reward`). An informer loses 400 of the regard of each plotter given up.
 - A ruler who is a player may `expose` the plot against them (`a2` = 1: its leader hangs, else is exiled): `PlotRevealed.subkind`
   = ruler (4), actor 2 = the ruler; no reward. Any other act stays `is_ruler`.
-- Reads: `plot_state` adds `fate` (gallows | prison | exile, `sentence_plotter`'s rule), `reward`, `cp_per_coin`, `formed_tick`,
+- Reads: `plot_state` adds `fate` (gallows | prison | exile, `sentence_plotter`'s rule), `reward`, `cp_per_unit`, `formed_tick`,
   `formed_event`, `leak` (the court's monthly chance, `plot_leak`), `dares`; `plot_people(actor_id)` lists the plotters, the leader
   first, each with what they hold against the ruler (`why`: the Facts their opinion is made of, heaviest first).
 

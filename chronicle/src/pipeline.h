@@ -248,6 +248,7 @@ struct PlotOdds {
     bool lands = false;
 };
 PlotOdds plot_odds(const World& w, EntityId actor, EntityId faction);
+bool acclaimed(const World& w, EntityId actor, EntityId faction);   // most of the court has sworn: the organiser may sit himself below standing 3
 enum PlotFate : u8 { PFA_GALLOWS = 0, PFA_PRISON = 1, PFA_EXILE = 2 };
 PlotFate plot_fate(const World& w, EntityId actor, EntityId faction, bool leads);
 i64 plot_reward(const World& w, EntityId actor, EntityId faction);

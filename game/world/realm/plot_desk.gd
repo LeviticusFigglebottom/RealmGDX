@@ -268,7 +268,8 @@ func issue(player_slot: int, option_id: String, opts: Dictionary = {}) -> Dictio
 			return _fail(player_slot, why)
 	if action == "win_pay" and String(res.get("outcome", "")) in ["refused", "betrayed"]:
 		_purse_move(player_slot, amount)               # a gift refused stays in the purse
-	if not bool(opts.get("quiet", false)):             # quiet: somebody will come and tell him, and bring his reward (PlotLife)
+	res["quiet"] = bool(opts.get("quiet", false))
+	if not bool(res.quiet):                            # quiet: somebody will come and tell him, and bring his reward (PlotLife)
 		if String(res.get("outcome", "")) == "exposed":    # what the Chronicle's treasury paid him is in his purse
 			res["paid_cp"] = pay(player_slot, reward_cp(before))
 		_surface(player_slot, res)
@@ -278,7 +279,7 @@ func issue(player_slot: int, option_id: String, opts: Dictionary = {}) -> Dictio
 
 ## The reward `st` (state()) promises, in copper pennies.
 static func reward_cp(st: Dictionary) -> int:
-	return int(st.get("reward", 0)) * int(st.get("cp_per_coin", 10))
+	return int(st.get("reward", 0)) * int(st.get("cp_per_unit", 10))
 
 
 func pay(player_slot: int, cp: int) -> int:
