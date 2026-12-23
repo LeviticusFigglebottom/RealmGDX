@@ -151,6 +151,8 @@ func _fight(max_s: float) -> void:
 	var held := 0                       # when he pressed the attack for a spell; 0 = not held
 	var next := 0
 	var quiet := Time.get_ticks_msec()
+	var touched := quiet                # when a blow last landed on either side
+	var foes_hp := 0.0
 	_since_spell = 0.0
 	_was = fsm.state
 	while Time.get_ticks_msec() - start < int(max_s * 1000.0) and not a.is_down() and p.v._in_dungeon and not p.v._is_any_modal_open():
@@ -159,10 +161,12 @@ func _fight(max_s: float) -> void:
 		var bd := 12.0
 		var close := 0
 		var coming := false
+		var sum := 0.0
 		for r: Dictionary in p.foes():
 			var d := a.global_position.distance_to(r["pos"])
 			if not bool(r.get("aggro", false)) and d > 6.0:
 				continue
+			sum += float(r.get("hp", 0.0))
 			var st := String(r.get("state", ""))
 			if st in ["active", "attack"] and d < 5.0:
 				coming = true
@@ -173,6 +177,9 @@ func _fight(max_s: float) -> void:
 				near = r
 		if near.is_empty():
 			break
+		if a.hp < hp - 0.01 or not is_equal_approx(sum, foes_hp):
+			touched = now
+		foes_hp = sum
 		if a.hp < hp - 0.01:
 			var who := _blame()
 			out.hurt_by[who] = snappedf(float(out.hurt_by.get(who, 0.0)) + hp - a.hp, 0.1)
@@ -182,11 +189,12 @@ func _fight(max_s: float) -> void:
 		coming = coming or (float(tell.t) < 90.0 and float(tell.get("seen", 0.0)) >= 0.2)
 		var reach := 1.9 + float(near.get("radius", 0.45)) * 0.5
 		var badly := a.hp < a.vitals.max_hp * 0.35
+		var bold := now - touched > 12000   # nobody has struck for long: he takes heart and goes in
 		var back := false
 		var on := false
 		var strike := false
 		if arm == "staff":
-			back = bd < 4.0 and not coming
+			back = bd < 4.0 and not coming and not bold
 			on = bd > 9.0
 			if held == 0 and not coming and bd > 2.4 and now >= next and _sees(near):
 				held = now
@@ -198,7 +206,7 @@ func _fight(max_s: float) -> void:
 				next = now + 450
 			strike = held == 0 and not coming and bd <= 2.0 and now >= next
 		else:
-			back = not coming and (close >= 2 or badly) and String(near.get("state", "")) not in ["recover", "staggered", "reel"] and now - quiet < 6000
+			back = not coming and (close >= 2 or badly) and String(near.get("state", "")) not in ["recover", "staggered", "reel"] and now - quiet < 6000 and not bold
 			on = bd > reach and not back
 			strike = not coming and bd <= reach + 0.2 and now >= next and (String(near.get("state", "")) in ["recover", "staggered", "reel"] or now - quiet > 3000)
 		if coming != guard and held == 0:

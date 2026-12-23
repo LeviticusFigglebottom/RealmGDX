@@ -507,7 +507,7 @@ func idle(sec: float) -> void:
 const KEYS := {"E": KEY_E, "K": KEY_K, "J": KEY_J, "I": KEY_I, "M": KEY_M, "L": KEY_L, "N": KEY_N, "P": KEY_P,
 	"U": KEY_U, "O": KEY_O, "F1": KEY_F1, "F5": KEY_F5, "F7": KEY_F7, "F9": KEY_F9, "ESC": KEY_ESCAPE, "TAB": KEY_TAB,
 	"Y": KEY_Y, "H": KEY_H, "Z": KEY_Z, "T": KEY_T, "Q": KEY_Q, "G": KEY_G, "1": KEY_1, "2": KEY_2, "3": KEY_3,
-	"R": KEY_R, "V": KEY_V, "B": KEY_B, "C": KEY_C, "F": KEY_F, "X": KEY_X, "SPACE": KEY_SPACE, "ALT": KEY_ALT, "ENTER": KEY_ENTER, "EQUAL": KEY_EQUAL, "4": KEY_4, "SEMICOLON": KEY_SEMICOLON, "APOSTROPHE": KEY_APOSTROPHE, "F8": KEY_F8, "F11": KEY_F11, "BACKSLASH": KEY_BACKSLASH}
+	"R": KEY_R, "V": KEY_V, "B": KEY_B, "C": KEY_C, "F": KEY_F, "X": KEY_X, "SPACE": KEY_SPACE, "ALT": KEY_ALT, "ENTER": KEY_ENTER, "EQUAL": KEY_EQUAL, "4": KEY_4, "5": KEY_5, "6": KEY_6, "SEMICOLON": KEY_SEMICOLON, "APOSTROPHE": KEY_APOSTROPHE, "F8": KEY_F8, "F11": KEY_F11, "BACKSLASH": KEY_BACKSLASH}
 
 
 ## One press and release of a physical key through the whole viewport (every node's _input/_unhandled_input).
