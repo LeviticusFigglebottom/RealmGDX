@@ -38,3 +38,4 @@ SCRIPT ERROR 9
 [FAIL] SM2 at the entry the key is the way out (prompt '[E] Climb back up', out at (8184.634, 1.508895, 533.0581))
 ```
 - The words stand there, but after the key he is still below: that place is in the dungeon's space. On 924cbb6b the same check brought him out at (-880.0, 53.0, 70.05). One run so far; it is repeated twice here and once on 924cbb6b.
+- 00:15 UTC: repeated with 3 jobs beside: SM2 green twice on d934385a and green on 924cbb6b (SM14 red under that load, as always). So SM2 is red 1 of 3 here, and the red run was the one with the box to itself: perhaps a matter of a FAST machine. Three quiet runs on each commit follow.
