@@ -40,3 +40,13 @@ def test_watching_a_beast_is_nothing_to_act_on(tmp_path):
 
 def test_planted_the_middle_taken_out_turns_red(tmp_path):
     assert run(tmp_path, doc([5, 10, 15], 22.0), "--plant") == 1
+
+
+def test_the_open_country_is_gauged_without_the_streets():
+    d = doc([0.5, 6, 11.5], 12.0)
+    d["legs"][0]["metres"] = 2000
+    d["events"] += [{"t": 60.0, "cat": "draw", "kind": "town", "text": "left A", "leg": "A -> B"},
+                    {"t": 660.0, "cat": "look", "kind": "town", "text": "entered B", "leg": "A -> B"}]
+    got = list(g.open_country(d))
+    assert [(r[1], r[2], len(r[3])) for r in got] == [(60.0, 660.0, 1)]
+    assert len(list(g.open_country(d, plant=True))[0][3]) == 0

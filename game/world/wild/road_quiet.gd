@@ -2,9 +2,13 @@ class_name RoadQuiet
 extends RefCounted
 ## Lane Y (SPEC_LEDGER G137, the third count in docs/cloud/y/COUNTRY.md): the road's everyday life offers itself to the interact
 ## key now and then, not at every step. ValleyLife asks `filter` for what may show; data/surfacing/road_quiet.json holds the numbers.
-##   mean    one offer, then between_s seconds of play without another, counted from when its words went;
+##   mean    one offer, then between_s seconds of play without another, counted from when its words went; and none for after_any_s
+##           once anybody's words were up (a townsman's, a toll's, an encounter's), nor with a town less than town_ahead_m ahead:
+##           what comes next is the town;
 ##   loop    he walks on: quiet. He stops by somebody: that is a wish, and everyone he stands by may speak;
-##   bounds  an offer that is up stays until he leaves it; nothing outside `everyday` is ever held back.
+##   bounds  an offer that is up stays until he leaves it; nothing outside the everyday (`everyday` names providers; a candidate
+##           may call itself so: `everyday`) is ever held back.
+## The encounters ask it too (WildEncounters): nobody is set on the road while other words have only just gone.
 ## One a valley and local slot; nothing to save: after a load the first offer comes at once.
 
 const REL := "surfacing/road_quiet.json"
@@ -20,6 +24,10 @@ var _still := 0.0
 var _rest := 0                        # frames in a row without a step
 var _now := 0.0
 var _last := -INF
+var _any := -INF                      # when words of any kind were last up
+var _town_m := INF
+var _nearing := false                 # the nearest town comes closer
+var _also: Array = []                 # everyday offers of the valley's own, for the next filter only
 var _up := ""                         # the everyday offer that has the word while he walks
 var _at := Vector3.INF
 
@@ -46,6 +54,34 @@ func tick(at: Vector3, dt: float) -> void:
 	_still = _still + dt if speed < float(rules.get("still_mps", 0.6)) else 0.0
 
 
+## Words are up, whoever's they are.
+func heard() -> void:
+	_any = _now
+
+
+## Seconds of play since words were last up (0 while they are).
+func since_words() -> float:
+	return _now - _any
+
+
+## How far the edge of the nearest town is; asked while he walks.
+func town(m: float) -> void:
+	if absf(m - _town_m) > 0.05:
+		_nearing = m < _town_m
+		_town_m = m
+
+
+## A town less than `m` ahead of him, and nearing.
+func town_ahead(m: float) -> bool:
+	return _nearing and _town_m > 0.0 and _town_m < m
+
+
+## An everyday offer from outside ValleyLife (the caravan on its way): it is weighed with the rest at the next filter.
+func also(c: Dictionary) -> void:
+	c["everyday"] = true
+	_also.append(c)
+
+
 func standing() -> bool:
 	return _rest >= REST_FRAMES or (speed < float(rules.get("still_mps", 0.6)) and _still >= float(rules.get("still_s", 0.25)))
 
@@ -53,12 +89,15 @@ func standing() -> bool:
 ## The candidates that may show their words now (ValleyLife's: provider, id, pos).
 func filter(cands: Array, pos: Vector3) -> Array:
 	var everyday: Array = rules.get("everyday", [])
+	if not _also.is_empty():
+		cands = cands + _also
+		_also = []
 	if planted_open or everyday.is_empty():
 		return cands
 	var out: Array = []
 	var held: Array = []
 	for c: Dictionary in cands:
-		(held if String(c.get("provider", "")) in everyday else out).append(c)
+		(held if bool(c.get("everyday", false)) or String(c.get("provider", "")) in everyday else out).append(c)
 	if held.is_empty():
 		_up = ""
 		return out
@@ -72,7 +111,8 @@ func filter(cands: Array, pos: Vector3) -> Array:
 			one = c
 	if one.is_empty():
 		_up = ""
-		if _now - _last < float(rules.get("between_s", 150.0)):
+		if _now - _last < float(rules.get("between_s", 150.0)) or since_words() < float(rules.get("after_any_s", 0.0)) \
+				or town_ahead(float(rules.get("town_ahead_m", 0.0))):
 			return out
 		var best := INF
 		for c: Dictionary in held:

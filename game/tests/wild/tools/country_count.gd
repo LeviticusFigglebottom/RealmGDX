@@ -59,6 +59,8 @@ var mode := "walk"               # walk | ride
 var mode_why := ""
 var how := {"key_frames": 0, "step": 0, "nudge": 0, "cards_closed": 0}
 
+var _plan := {}
+var _wrote_s := 0.0
 var _toast_n := 0
 var _last_prompt := ""
 var _prompt_last_t := {}         # text -> played s it was last up
@@ -160,6 +162,8 @@ func watch() -> void:
 	if t != _town:
 		if t != "":
 			_ev("look", "town", "entered " + t)
+		else:
+			_ev("draw", "town", "left " + _town)
 		_town = t
 	# set pieces within 30 m
 	_refresh_places()
@@ -435,6 +439,8 @@ func follow(path: PackedVector2Array, label: String) -> bool:
 		await physics_frame
 		how["key_frames"] += 1
 		watch()
+		if played_s() - _wrote_s >= BIN_S:
+			_write(_plan, true)
 		if played_s() > cap_s:
 			_fail("played-time cap %.0f min reached on '%s'" % [cap_s / 60.0, label])
 			break
@@ -488,6 +494,7 @@ func follow(path: PackedVector2Array, label: String) -> bool:
 		"end_off_m": snappedf(_xz().distance_to(path[n - 1]), 0.1)}
 	legs.append(r)
 	print("COUNT LEG %s" % str(r))
+	_write(_plan, true)
 	if not ok:
 		_fail("leg '%s' not finished: %.0f m from its end" % [label, r["end_off_m"]])
 	return ok
@@ -661,6 +668,7 @@ func _run() -> void:
 		mode = "walk"
 		mode_why = why
 	print("COUNT mode %s: %s" % [mode, mode_why])
+	_plan = plan
 	plan["mode"] = mode
 	plan["mode_why"] = mode_why
 	# ---- the loop by keys
@@ -832,19 +840,24 @@ func _event_at(t: float) -> Dictionary:
 	return {"t": t}
 
 
-func _write(plan: Dictionary) -> void:
+## partial: the count so far (after each leg and every ten minutes of play), without the printed summary: a killed walk tells it too.
+func _write(plan: Dictionary, partial := false) -> void:
+	_plan = plan
+	_wrote_s = played_s()
 	var sm := _summary() if v != null else {}
 	plan["set_piece_list"] = _set_pieces.map(func(sp: Dictionary) -> Dictionary: return {"id": sp["id"], "kind": sp["kind"],
 		"x": roundi((sp["pos"] as Vector2).x), "z": roundi((sp["pos"] as Vector2).y), "basin": absf((sp["pos"] as Vector2).x) <= 256.0 and absf((sp["pos"] as Vector2).y) <= 256.0,
 		"closest_m": roundi(float(sp.get("closest", -1.0))) if sp.has("closest") else -1, "closest_t": sp.get("closest_t", -1), "closest_leg": sp.get("closest_leg", "")})
 	plan["traffic"] = traffic_max
-	var doc := {"seed": seed_val, "preset": preset, "region": OS.get_environment("REALM_REGION"), "fixed_fps": Engine.physics_ticks_per_second,
+	var doc := {"partial": partial, "seed": seed_val, "preset": preset, "region": OS.get_environment("REALM_REGION"), "fixed_fps": Engine.physics_ticks_per_second,
 		"plan": plan, "summary": sm, "legs": legs, "how": how, "stuck": stuck, "failures": failures, "events": events,
 		"errors": p.trap.lines.slice(0, 20) if p != null else [], "error_count": p.trap.count if p != null else 0}
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(doc, "  "))
 		f.close()
+	if partial:
+		return
 	if not sm.is_empty():
 		print("COUNT SUMMARY seed %d: %.1f played min (%d game min, %d s wall), %d m, looks %d (%.1f/10 min; %d moments, %d echoes), acts %d (%.1f/10 min), longest nothing %d s at %s" % [
 			seed_val, sm["played_min"], sm["game_min"], sm["wall_s"], sm["metres"], sm["looks"], sm["looks_per_10"], sm["look_moments"], sm["echo_toasts"], sm["acts"], sm["acts_per_10"],

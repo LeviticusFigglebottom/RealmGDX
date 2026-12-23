@@ -5,6 +5,9 @@ extends SceneTree
 ##   RQ2  whoever stops by somebody has his words within a tenth of a second, however lately another spoke, and the words of all he stands by
 ##   RQ3  what is not everyday is never held back, walking or running
 ##   RQ4  an offer that is up stays the same one until he has left it; a trip across the map is not a walk
+##   RQ5  after anybody's words (a townsman's, a toll's) the everyday is silent for two minutes, and so it is with a town just ahead;
+##        going away from the town, or stopping, it speaks (planted: without the two rules it speaks at once in both)
+##   RQ6  the caravan on its way and a farmstead count as everyday; their words come with the next filter once, not twice
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_road_quiet.gd
 
@@ -54,6 +57,41 @@ static func _walk(minutes: float) -> Array[float]:
 			out.append(t)
 		up = id
 	return out
+
+
+static func _rules(change: Dictionary) -> Dictionary:
+	var d: Dictionary = (DataRoot.load_json(RoadQuiet.REL) as Dictionary).duplicate(true)
+	d.merge(change, true)
+	return d
+
+
+## A townsman's words go; he walks on past somebody every step: seconds until one of them speaks.
+static func _after_words(change: Dictionary) -> float:
+	var q := RoadQuiet.new(_rules(change))
+	var t := 0.0
+	for i in 9000:
+		var at := Vector3(WALK * DT * i, 0, 0)
+		q.tick(at, DT)
+		if i < 30:
+			q.heard()
+			continue
+		t += DT
+		if not q.filter([_c("roadlife", "a%d" % i, at)], at).is_empty():
+			return t
+	return INF
+
+
+## Somebody stands by the road 150 m from a town; he comes by, walking to it (-1) or away (1).
+static func _at_town(way: float, change: Dictionary) -> int:
+	var q := RoadQuiet.new(_rules(change))
+	var n := 0
+	for i in 60:
+		var at := Vector3(150.0 + way * WALK * DT * i, 0, 0)
+		q.tick(at, DT)
+		q.town(at.x)
+		if i > 10:
+			n = maxi(n, q.filter([_c("roadlife", "a", at)], at).size())
+	return n
 
 
 static func _least(ts: Array[float]) -> float:
@@ -110,4 +148,15 @@ func _run() -> void:
 	one.tick(Vector3(400, 0, 0), DT)                      # a trip
 	for i in 12:
 		one.tick(Vector3(400, 0, 0), DT)
+	var r5 := [_after_words({}), _after_words({"after_any_s": 0.0}), _at_town(-1.0, {}), _at_town(1.0, {}), _at_town(-1.0, {"town_ahead_m": 0.0})]
+	_gate("RQ5", float(r5[0]) >= 119.0 and float(r5[0]) <= 125.0 and float(r5[1]) < 1.0 and int(r5[2]) == 0 and int(r5[3]) == 1 and int(r5[4]) == 1,
+		"after a townsman's words, and with a town ahead, the road keeps quiet", str(r5))
+
+	var car := RoadQuiet.new()
+	car.tick(Vector3.ZERO, DT)
+	car.tick(Vector3(WALK * DT, 0, 0), DT)
+	car.also({"id": "caravan:1", "kind": "caravan", "pos": Vector3(2, 0, 0)})
+	var c1 := car.filter([{"provider": "places", "id": "farm", "everyday": true, "pos": Vector3(9, 0, 0)}, _c("wild", "e", Vector3.ZERO)], Vector3.ZERO)
+	var c2 := car.filter([_c("wild", "e", Vector3.ZERO)], Vector3.ZERO)
+	_gate("RQ6", c1.size() == 2 and String(c1[1]["id"]) == "caravan:1" and c2.size() == 1, "one everyday voice of two, the nearer; asked once", "%d, then %d" % [c1.size(), c2.size()])
 	_gate("RQ4", names.size() == 1 and one.standing(), "one voice at a time; set down by a trip he stands", str(names.keys()))

@@ -24,7 +24,9 @@
     "reach_km": 60.0,
     "trace_window": 8,
     "log_cap": 48,
-    "repeat_window_play_min": 60.0, "quiet_play_s": 210.0, "floor_play_s": 45.0, "hold_place_s": 75.0, "hold_town_s": 45.0, "hold_doc": "Meant quiet: after a place is found, and after he leaves an outlying town, nobody is set on the road for this many seconds of play (divided by the rate): one thing at a time to look at, then the road, then the next.", "quiet_play_doc": "Seconds of play (the slot's play clock) between two encounters, divided by the rate, never under floor_play_s: with the metres and game minutes it keeps the road to about one meeting in four to five minutes on the road at rate 1 (COUNTRY.md measured one a minute without it).",
+    "repeat_window_play_min": 60.0, "quiet_play_s": 210.0, "floor_play_s": 45.0, "hold_place_s": 75.0, "hold_town_s": 120.0,
+  "hold_words_s": 110.0,
+  "hold_ahead_m": 380.0, "hold_doc": "Meant quiet: after a place is found, and after he leaves an outlying town, nobody is set on the road for this many seconds of play (divided by the rate); in the wide country also not for hold_words_s after anybody's words were up, nor with a town less than hold_ahead_m ahead: one thing at a time to look at, then the road, then the next.", "quiet_play_doc": "Seconds of play (the slot's play clock) between two encounters, divided by the rate, never under floor_play_s: with the metres and game minutes it keeps the road to about one meeting in four to five minutes on the road at rate 1 (COUNTRY.md measured one a minute without it).",
     "repeat_window_doc": "No kind is met again within this many minutes of play (the slot's play clock: real seconds in the valley, saved), on top of the short memory. Play time, not the valley clock: the clock runs 48 game minutes a real minute and jumps on a sleep or a trip, so an hour on it would be 75 seconds of walking. 0 keeps the short memory only. docs/cloud/y/ENCOUNTERS.md."
   },
   "country": {

@@ -102,7 +102,7 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	log.add_play(slot, _dt)                          # the slot's play clock (the no-repeat window runs on it)
 	var town := town_at(lv, pos)
 	var in_town := bool(town["in_town"])
-	if in_town and int(town["town_idx"]) > 0:         # an outlying town: the road out of it starts quiet
+	if in_town and int(town["town_idx"]) >= 0:        # the wide country's towns: the road out of each starts quiet
 		log.hold(slot, WildEncounterDirector.hold_s(WildEncounterDirector.doc(), "town", rate_of(s)))
 	var jumped := false
 	if prev.is_finite():
@@ -144,8 +144,27 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	if walked < float(_next_check[slot]):
 		return
 	_next_check[slot] = walked + cm
+	if road_busy(lv, rate_of(s)):
+		return
 	check(lv, pos, now)
 	last_draw["from"] = pos                         # where the player stood for this check
+
+
+## Somebody's words were up a moment ago, or a town is just ahead (the wide country only): nobody is set down now.
+static func road_busy(lv: Node, rate: float) -> bool:
+	if not is_country(lv):
+		return false
+	var q := ValleyLife.of(lv).quiet
+	var d := WildEncounterDirector.doc()
+	return q.since_words() < WildEncounterDirector.hold_s(d, "words", rate) or q.town_ahead(float(_pacing().get("hold_ahead_m", 0.0)))
+
+
+## Metres to the edge of the nearest town, 0 inside one.
+static func town_edge_m(lv: Node, pos: Vector3) -> float:
+	var t := town_at(lv, pos)
+	if bool(t["in_town"]):
+		return 0.0
+	return float(t["town_m"]) if float(t["town_m"]) >= 0.0 else Vector2(pos.x, pos.z).length() - float(_pacing().get("town_clear_m", 85.0))
 
 
 # ------------------------------------------------------------------ drawing and placing
