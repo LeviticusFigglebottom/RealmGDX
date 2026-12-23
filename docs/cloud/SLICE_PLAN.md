@@ -104,9 +104,9 @@ Kept here so that nothing is forgotten; each is taken up when the slice stands, 
 If a lane finds something intended that stands neither in section 1 nor here, it adds it here and tells the lead.
 
 ## 6. Where it stands
-| Stage | State, 2026-12-22 evening |
+| Stage | State, 2026-12-22 21:15 ET |
 |---|---|
-| S0 | shrubs in; horse in its suites; the barrow proved in the cloud and next; then the Flagon's night, the Vault's hole, pictures, build |
-| S1 | QA said yes to the batch; W's join stands with two conflicts against the newest trial |
-| S3 | memory: steps 1 to 3 written, unproved |
+| S0 | candidate `claude/trial-s4b-next` d21acc66c: shrubs, horse (whistle, river), barrow, Flagon's night in; QA and the barrow runs play it. Missing: rubble in the Vault's hole, smaller hit flash if its pictures are good, pictures, engine audits, build, 100 starts, the owner's yes |
+| S1 | **open: `claude/one` = 5334915646c0.** Z's suites run in the cloud (feeder `cloud-z-one`); PC: DLLs built, goldens 6/6 and 18/18, first opening and old saves queued (`claude/pc-one`). Next in: PR's preset rules, the street net's edges, U's siege, z-next2 |
+| S3 | memory: steps 1 to 4 written (prod-worldgen-near cbc5deff), unproved; ground 53 s late at (287, -610) is the first item; the street net without edges is repaired on `claude/fix-street-net`, being measured |
 | S4, S5 | see the STATUS files |
