@@ -75,6 +75,7 @@ std::string broken(const World& w) {
     }
     for (const Faction& f : w.factions) if (f.flags & FF_ALIVE) {
         if (f.settlements.empty()) return "a realm of nothing";
+        if (empty_place(w, w.settlement(f.capital))) return "a court in empty houses";
         if (w.settlement(f.capital).owner != f.id) return "a court in another realm";
         if (f.leader && (!w.person_exists(f.leader))) return "a throne of nobody";
     }
@@ -150,8 +151,8 @@ int survey(const std::string& preset, u64 seed, int years, const std::string& sc
         auto T = std::chrono::steady_clock::now();
         const Tick end = t0 + (Tick)d * 10 * TICKS_PER_YEAR;
         int leg = 0;
-        while (a.w().tick < end) {
-            a.ch.run_until(std::min<Tick>(end, a.w().tick + 10 * TICKS_PER_DAY), nullptr);
+        for (Tick at = end - 10 * TICKS_PER_YEAR; at < end;) {               // (World::tick is the last hour lived, not `at`)
+            a.ch.run_until(at += 10 * TICKS_PER_DAY, nullptr);
             const Settlement& s = a.w().settlement(a.pl);
             ++n;
             if (!s.population) ++empty;
@@ -193,9 +194,42 @@ int survey(const std::string& preset, u64 seed, int years, const std::string& sc
     std::printf("END %s %d %s founder alive %d active %d broken: %s\n", preset.c_str(), (int)seed, scene.c_str(), (int)!!(a.w().person(a.me).flags & PF_ALIVE), (int)!!(a.w().slot_row(0)->flags & PSF_ACTIVE), bad.empty() ? "nothing" : bad.c_str());
     return bad.empty() ? 0 : 1;
 }
+
+// `--bands PRESET YEARS SEEDS...`: four histories of each seed, played with a player in the world: as it was, with one sack of
+// grain more in the home town's store (the smallest cause there is), and with a place that is kept or stands empty.
+int bands(const std::string& preset, int years, const std::vector<u64>& seeds) {
+    static const char* kind[4] = {"none", "sack", "kept", "bare"};
+    for (u64 seed : seeds) for (int k = 0; k < 4; ++k) {
+        Game g;
+        if (!g.start(preset, seed)) return 2;
+        if (k == 1) g.ch.world_mut().settlement(g.home).stock[GOOD_STAPLE] += fxl_from_int(50);
+        if (k >= 2 && !g.found(6, k == 2 ? 2000 : 0)) return 2;
+        const Tick t0 = 2 * TICKS_PER_YEAR + 8 * TICKS_PER_DAY;
+        u32 pop10 = 0; double cpu = 0;
+        for (int y = 10; y <= years; y += y >= 100 ? 50 : 10) {
+            const auto T = std::chrono::steady_clock::now();
+            g.ch.run_until(t0 + (Tick)y * TICKS_PER_YEAR, nullptr);
+            cpu += secs(T);
+            const Shape x = shape_of(g.w());
+            if (y == 10) pop10 = x.pop;
+            if (y != 10 && y != 50 && y % 100) continue;
+            u32 near = 0; int wars = 0, taken = 0;
+            for (u32 j : g.w().routes[id_index(g.home)]) if (!g.w().place_of(g.w().settlements[j].id)) near += g.w().settlements[j].population;
+            for (const Event& e : g.w().events) { wars += e.kind == EK_WAR_DECLARED; taken += e.kind == EK_SETTLEMENT_CAPTURED; }
+            std::printf("B %s %d %s %d pop %u rel %.3f realms %u eff %.3f top %.3f glut %.3f dear %.3f home %u near %u wars %d taken %d events %zu cpu %.4f %s\n", preset.c_str(), (int)seed, kind[k], y, x.pop,
+                        (double)x.pop / pop10, x.realms, x.eff, x.top, x.glut, x.ceiling, g.w().settlement(g.home).population, near, wars, taken, g.w().events.size(), cpu / y, broken(g.w()).c_str());
+            std::fflush(stdout);
+        }
+    }
+    return 0;
+}
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc >= 5 && !std::strcmp(argv[1], "--bands")) {
+        std::vector<u64> v; for (int i = 4; i < argc; ++i) v.push_back((u64)std::atoi(argv[i]));
+        return bands(argv[2], std::atoi(argv[3]), v);
+    }
     if (argc >= 5 && !std::strcmp(argv[1], "--survey"))
         return survey(argv[2], (u64)std::atoi(argv[3]), std::atoi(argv[4]), argc > 5 ? argv[5] : "stay", argc > 6 ? std::atoi(argv[6]) : 6, argc > 7 ? std::atoi(argv[7]) : 2000, argc > 8 ? std::atoi(argv[8]) : 0);
     return 0;

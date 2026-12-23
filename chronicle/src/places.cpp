@@ -7,11 +7,15 @@
 //   - people come and go one household at a time, a week apart, out of the towns its roads lead to, each with a
 //     reason that is true of the town it leaves (hunger, a burnt house, a war, a hard levy, fear, sickness, no land of
 //     its own, a good word about the founder);
-//   - its safety drifts to what the country around it is worth (nobody else keeps watch over a hamlet);
-//   - whoever robs caravans on the road (sys_economy.cpp road_danger) or marches against its realm robs it too;
+//   - its safety drifts to what the country around it is worth. keep_watch is the one rule that owns it (the healing of
+//     towns' roads in caravan_hazards leaves a place out);
+//   - the outlaws of the next town's roads (sys_economy.cpp outlaw_danger) or a host marching against its realm rob it.
+//     Beasts come only by their den's own month (lairs.cpp): one raid, one victim, the town or the place on its ground;
+//   - empty, it is no prize: hosts pass it by, and it is held by whoever holds the town next to it;
 //   - towns whose notables think well of the founder send food when it goes hungry or has been robbed.
 // All serial. Draws: DEM_Migration and TRV_Encounter with entity = the place and the tick ^ "PLCE" as the key.
 #include <algorithm>
+#include "lairs.h"
 #include "pipeline.h"
 
 namespace chr {
@@ -125,6 +129,19 @@ Push push_of(const World& w, const Settlement& s, EntityId founder) {
 bool may_send(const World& w, const Settlement& s, EntityId founder) {
     return !w.place_of(s.id) && s.households.size() >= 8 && regard_of(w, s.id, founder) > -150;
 }
+// Houses that were lived in and have stood empty for a year: whoever comes now brings their own food and begins again.
+bool deserted(const World& w, const Place& p) {
+    return w.settlement(p.settlement).population == 0 && p.came > 0 && w.tick - std::max(p.last_came, p.last_left) >= TICKS_PER_YEAR;
+}
+// The town next to `s` where people would be safer than there, 0 when they would gain nothing by going.
+EntityId safer_town(const World& w, const Settlement& s) {
+    EntityId best = 0; fx bs = fx_add(s.safety, F(5, 100));
+    for (u32 j : w.routes[id_index(s.id)]) {
+        const Settlement& o = w.settlements[j];
+        if (!w.place_of(o.id) && !besieged(w, o) && o.safety > bs) { bs = o.safety; best = o.id; }
+    }
+    return best;
+}
 // A household free to go: at least one grown member, nobody promoted (people with a name of their own have ties).
 bool free_to_go(const World& w, const Household& h) {
     if (!(h.flags & HF_ALIVE) || h.members.empty()) return false;
@@ -159,6 +176,7 @@ void bring_household(World& w, size_t pi, Tick t) {
     const u32 k = r.pick_weighted(weight.data(), (u32)weight.size());
     // People leave a hungry or a burning town readily, a quiet one now and then.
     if (!r.chance(fx_min(F(85, 100), fx_add(F(30, 100), FXR(push[k].weight, 14))))) return;
+    const bool cold_start = deserted(w, w.places[pi]);
     std::vector<EntityId> free;
     for (EntityId hid : w.settlement(from[k]).households) if (free_to_go(w, w.household(hid))) free.push_back(hid);
     if (free.empty()) return;
@@ -168,7 +186,8 @@ void bring_household(World& w, size_t pi, Tick t) {
     if (w.household(hid).settlement != pid) return;
     const i64 heads = (i64)w.household(hid).members.size();
     Settlement& home = w.settlement(from[k]);
-    const fxl carried = fxl_min(home.stock[GOOD_STAPLE] / 8, fxl_from_int(heads * 5));   // what a cart holds
+    // What a cart holds; to a deserted place, whose fields nobody works yet, they take enough for the first weeks.
+    const fxl carried = fxl_min(home.stock[GOOD_STAPLE] / 8, fxl_from_int(heads * (cold_start ? kFoodDays : 5)));
     home.stock[GOOD_STAPLE] -= carried; w.settlement(pid).stock[GOOD_STAPLE] += carried;
     take_up_work(w, hid, w.settlement(pid));
     const EventId ev = w.emit(EK_HOUSEHOLD_CAME, pid, {{hid, AR_AGENT}, {from[k], AR_TARGET}, {founder, AR_BENEFICIARY}}, push[k].cause, 0,
@@ -185,8 +204,8 @@ void lose_household(World& w, size_t pi, Tick t, u8 why, EventId cause) {
     EntityId hid = 0;                                                   // the last to come is the first to go
     for (EntityId h : hh) if (free_to_go(w, w.household(h)) && (!hid || w.household(h).household_slot > w.household(hid).household_slot)) hid = h;
     if (!hid) return;
-    EntityId dest = 0; fx bf = -1;
-    for (u32 j : w.routes[id_index(pid)]) {
+    EntityId dest = why == PWHY_FEAR ? safer_town(w, w.settlement(pid)) : 0; fx bf = -1;
+    if (!dest) for (u32 j : w.routes[id_index(pid)]) {
         const Settlement& s = w.settlements[j];
         if (w.place_of(s.id) || besieged(w, s)) continue;
         if (s.food_security > bf) { bf = s.food_security; dest = s.id; }
@@ -203,24 +222,22 @@ void lose_household(World& w, size_t pi, Tick t, u8 why, EventId cause) {
     w.events.back().subkind = why;
     w.witness(ev);
 }
-// Robbers, beasts or a hostile host come for the store. Half as often where the place has a fence.
-void maybe_raided(World& w, size_t pi, Tick t) {
+// Is there anything to rob, and is the last raid a month past?
+bool worth_robbing(const World& w, const Place& p, Tick t) {
+    const Settlement& s = w.settlement(p.settlement);
+    return s.population > 0 && s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE] >= fxl_from_int(10) && w.P.car_raid > 0 &&
+           (p.last_raid < 0 || t - p.last_raid >= TICKS_PER_MONTH);
+}
+// They fall on it: 30 to 60 % of the store (beasts want only the food) and, one time in four, a life.
+EventId sack_place(World& w, size_t pi, Tick t, u8 why, EntityId who, RngCursor& r) {
     const EntityId pid = w.places[pi].settlement;
-    const Settlement& s = w.settlement(pid);
-    const fxl food = s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE];
-    if (s.population == 0 || food < fxl_from_int(10) || w.P.car_raid <= 0) return;
-    if (w.places[pi].last_raid >= 0 && t - w.places[pi].last_raid < TICKS_PER_MONTH) return;
-    fx danger = 0; u8 why = CH_BANDITS; EntityId who = 0;
-    raid_danger(w, s.x, s.z, pid, danger, why, who);
-    fx p = fx_mul(danger, F(4, 100));
-    if (const EntityId foe = hostile_host_near(w, s.owner, s.x, s.z, 32000)) { why = CH_WAR; who = w.party(foe).owner; p = F(15, 100); }
-    if (w.places[pi].fenced) p = p / 2;
-    RngCursor r(w.R, pid, Stream::TRV_Encounter, (u64)t ^ kPlaceKey);
-    if (!r.chance(fx_mul(p, w.P.car_raid))) return;
     Settlement& h = w.settlement(pid);
     const fx share = fx_add(F(3, 10), fx_mul(F(3, 10), r.unit()));
     fxl lost = 0;
-    for (u8 g = 0; g < NUM_GOODS; ++g) { const fxl d = fxl_mul(h.stock[g], share); h.stock[g] -= d; if (g <= GOOD_FARE) lost += d; }
+    for (u8 g = 0; g < NUM_GOODS; ++g) {
+        if (g > GOOD_FARE && why == CH_BEASTS) break;
+        const fxl d = fxl_mul(h.stock[g], share); h.stock[g] -= d; if (g <= GOOD_FARE) lost += d;
+    }
     i64 dead = 0;
     if (r.chance(F(1, 4))) {                                            // someone stood in the door
         for (EntityId hid : h.households) {
@@ -240,6 +257,18 @@ void maybe_raided(World& w, size_t pi, Tick t) {
                               fxl_floor(lost), dead, dead ? EF_GORE : 0);
     w.events.back().subkind = why;
     w.witness(ev);
+    return ev;
+}
+// Robbers or a hostile host come for the store. Half as often where the place has a fence.
+void maybe_raided(World& w, size_t pi, Tick t) {
+    if (!worth_robbing(w, w.places[pi], t)) return;
+    const Settlement& s = w.settlement(w.places[pi].settlement);
+    u8 why = CH_BANDITS; EntityId who = 0;
+    fx p = fx_mul(outlaw_danger(w, w.settlements[nearest_old_town(w, s.x, s.z)]), F(4, 100));
+    if (const EntityId foe = hostile_host_near(w, s.owner, s.x, s.z, 32000)) { why = CH_WAR; who = w.party(foe).owner; p = F(15, 100); }
+    if (w.places[pi].fenced) p = p / 2;
+    RngCursor r(w.R, s.id, Stream::TRV_Encounter, (u64)t ^ kPlaceKey);
+    if (r.chance(fx_mul(p, w.P.car_raid))) sack_place(w, pi, t, why, who, r);
 }
 void maybe_helped(World& w, size_t pi, Tick t) {
     const EntityId pid = w.places[pi].settlement, founder = w.places[pi].founder;
@@ -266,10 +295,11 @@ void maybe_helped(World& w, size_t pi, Tick t) {
 }
 void keep_watch(World& w, const Place& p, Tick t) {
     Settlement& s = w.settlement(p.settlement);
-    fx danger = 0; u8 why = 0; EntityId who = 0;
-    // The place's own safety is what is being worked out, so the country's danger is read at the town next to it.
-    raid_danger(w, s.x, s.z, w.settlements[nearest_old_town(w, s.x, s.z)].id, danger, why, who);
-    fx target = fx_sub(F(75, 100), danger);
+    // The place's own safety is what is being worked out, so the country's danger is read at the town next to it: its
+    // outlaws, and the den that hunts round it (as much as a full one frightens for a month when it has come).
+    const Settlement& town = w.settlements[nearest_old_town(w, s.x, s.z)];
+    fx target = fx_sub(F(75, 100), outlaw_danger(w, town));
+    if (const EntityId den = lair_of_town(w, town.id)) target = fx_sub(target, fx_mul(w.site(den).threat, F(15, 100)));
     if (p.fenced) target = fx_add(target, F(10, 100));
     if (p.last_raid >= 0 && t - p.last_raid < TICKS_PER_MONTH) target = fx_sub(target, F(15, 100));
     if (hostile_host_near(w, s.owner, s.x, s.z, 64000)) target = fx_sub(target, F(35, 100));
@@ -298,6 +328,13 @@ void answer_raid(World& w, Place& p, i64 id, i64 permille) {
     const EventId ev = w.emit(EK_PLACE_HELD, p.settlement, {{p.founder, AR_AGENT}, {p.settlement, AR_BENEFICIARY}}, (EventId)id, 0, FXR(permille, 1000), F(40, 100),
                               back, permille, EF_PLAYER, EO_PLAYER);
     w.witness(ev);
+}
+// Empty houses are nobody's prize: they are held by whoever holds the town next to them. So no realm lives on in one.
+void follow_the_town(World& w, EntityId pid) {
+    const Settlement& s = w.settlement(pid);
+    if (s.population > 0) return;
+    const EntityId lord = w.settlements[nearest_old_town(w, s.x, s.z)].owner;
+    if (lord != s.owner) w.set_settlement_owner(pid, lord, 0);
 }
 void forget_the_gone(World& w, Place& p) {
     p.settlers.erase(std::remove_if(p.settlers.begin(), p.settlers.end(), [&](const Settler& s) {
@@ -450,8 +487,8 @@ u8 place_needs(const World& w, const Place& p) {
     u8 n = 0;
     if (!p.hearth) n |= PN_HEARTH;
     if (s.households.size() >= p.homes) n |= PN_HOMES;
-    if (s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE] < fxl_from_int(((i64)s.population + kLeanHousehold) * kFoodDays)) n |= PN_FOOD;
-    if (s.safety < F(4, 10) || besieged(w, s) || s.fire_active || pv.plague_until > w.tick) n |= PN_SAFETY;
+    if (!deserted(w, p) && s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE] < fxl_from_int(((i64)s.population + kLeanHousehold) * kFoodDays)) n |= PN_FOOD;
+    if ((s.safety < F(4, 10) && safer_town(w, s)) || besieged(w, s) || s.fire_active || pv.plague_until > w.tick) n |= PN_SAFETY;
     if (p.road_m > kRoadMax) n |= PN_ROAD;
     if (!n) {
         bool any = false;
@@ -461,6 +498,21 @@ u8 place_needs(const World& w, const Place& p) {
     return n;
 }
 
+EventId place_takes_raid(World& w, EntityId lair, EntityId town, Tick t) {
+    for (size_t pi = 0; pi < w.places.size(); ++pi) {
+        const Settlement& s = w.settlement(w.places[pi].settlement);
+        if (!worth_robbing(w, w.places[pi], t) || w.settlements[nearest_old_town(w, s.x, s.z)].id != town) continue;
+        RngCursor r(w.R, s.id, Stream::TRV_Encounter, (u64)t ^ kPlaceKey ^ 2);
+        if (!r.chance(fx_min(FX_ONE, fx_mul(w.places[pi].fenced ? F(1, 4) : F(1, 2), w.P.car_raid)))) continue;
+        w.touched.clear();
+        const EventId ev = sack_place(w, pi, t, CH_BEASTS, lair, r);
+        refresh_touched(w);
+        return ev;
+    }
+    return 0;
+}
+bool empty_place(const World& w, const Settlement& s) { return !w.places.empty() && s.population == 0 && w.place_of(s.id); }
+
 void place_day(World& w, Tick t) {
     w.touched.clear();
     for (size_t pi = 0; pi < w.places.size(); ++pi) {
@@ -468,6 +520,7 @@ void place_day(World& w, Tick t) {
         keep_watch(w, w.places[pi], t);
         maybe_raided(w, pi, t);
         maybe_helped(w, pi, t);
+        follow_the_town(w, w.places[pi].settlement);
         if ((i64)(mix64(w.places[pi].settlement) % 6) != dow(t)) continue;   // once a week somebody makes up their mind
         const Settlement& s = w.settlement(w.places[pi].settlement);
         const Place& p = w.places[pi];
@@ -476,7 +529,7 @@ void place_day(World& w, Tick t) {
         if (s.population > 0) {
             if (!p.hearth || s.households.size() > p.homes) why = PWHY_NO_ROOF;
             else if (s.food_security < F(15, 100)) why = PWHY_HUNGER;
-            else if (besieged(w, s) || s.safety < F(25, 100)) { why = PWHY_FEAR; cause = last_event_at(w, s, EK_PLACE_RAIDED, t - TICKS_PER_MONTH); }
+            else if (besieged(w, s) || (s.safety < F(25, 100) && safer_town(w, s))) { why = PWHY_FEAR; cause = last_event_at(w, s, EK_PLACE_RAIDED, t - TICKS_PER_MONTH); }
         }
         if (why != PWHY_NONE) { if (why == PWHY_NO_ROOF || r.chance(F(6, 10))) lose_household(w, pi, t, why, cause); }
         else if (!place_needs(w, p)) bring_household(w, pi, t);

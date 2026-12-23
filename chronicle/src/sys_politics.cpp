@@ -554,10 +554,10 @@ void intent_army(Ctx& c) {
         }
     }
     EntityId goal = a.goal;
-    if (!goal || !w.at_war(a.owner, w.settlement(goal).owner)) {
+    if (!goal || !w.at_war(a.owner, w.settlement(goal).owner) || empty_place(w, w.settlement(goal))) {
         goal = 0; i64 best = -1;
         for (auto& s : w.settlements) {
-            if (!w.at_war(a.owner, s.owner)) continue;
+            if (!w.at_war(a.owner, s.owner) || empty_place(w, s)) continue;
             i64 dx = (i64)s.x - a.x, dz = (i64)s.z - a.z, d2 = dx * dx + dz * dz;
             if (best >= 0 && d2 >= (best + 1) * (best + 1)) continue;      // isqrt(d2) > best: cannot win (exact)
             i64 d = (i64)isqrt_u64((u64)d2);

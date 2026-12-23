@@ -791,7 +791,7 @@ void caravan_raided(World& w, Party& p, EntityId near, u8 why, EntityId agent) {
     }
 }
 // How dangerous the country is at (x, z), 0..1, and whose danger it is: half the province's danger and what the nearest
-// town's safety lacks of a half (robbers), or the strongest lair within 4 km (beasts). Caravans and a player's place.
+// town's safety lacks of a half (robbers), or the strongest lair within 4 km (beasts).
 void road_danger(const World& w, const std::vector<u32>& lairs, size_t prov, i32 x, i32 z, EntityId near, fx& danger, u8& why, EntityId& who) {
     const Settlement& ns = w.settlement(near);
     const fx bandits = fx_add(fx_mul(prov < w.provinces.size() ? w.provinces[prov].danger : 0, F(1, 2)), fx_max(0, fx_sub(F(1, 2), ns.safety)));
@@ -809,12 +809,6 @@ void road_danger(const World& w, const std::vector<u32>& lairs, size_t prov, i32
 }
 } // namespace
 
-bool raid_danger(const World& w, i32 x, i32 z, EntityId near, fx& danger, u8& hazard, EntityId& who) {
-    std::vector<u32> lairs;
-    for (u32 i = 0; i < (u32)w.sites.size(); ++i) if (w.sites[i].kind == SR_LAIR && w.sites[i].threat > 0) lairs.push_back(i);
-    road_danger(w, lairs, id_index(w.settlement(near).province), x, z, near, danger, hazard, who);
-    return danger > 0;
-}
 EntityId hostile_host_near(const World& w, EntityId owner, i32 x, i32 z, i64 range) { return hostile_army_near(w, owner, x, z, range); }
 
 constexpr u32 kPassWaitDays = 3;      // a caravan at a shut pass waits so long before it looks again
@@ -822,9 +816,10 @@ void caravan_hazards(World& w, Tick t) {
     const Params& P = w.P;
     // Outlaws once gone, a town's roads grow safe again: a twenty-fifth of what they lack of the ordinary (6/10) every ten days,
     // most of it back within the year. While a threat stands open there it does not heal; who clears it breaks the chain.
+    // A player's place is left out: its safety has one owner, keep_watch (places.cpp).
     if (P.car_raid > 0 && (t / TICKS_PER_DAY) % 10 == 0)
         for (auto& s : w.settlements)
-            if (s.safety < F(6, 10) && !has_open_situation(w, s.id, SK_THREAT)) s.safety = fx_add(s.safety, fx_max(1, fx_mul(fx_sub(F(6, 10), s.safety), F(4, 100))));
+            if (s.safety < F(6, 10) && (w.places.empty() || !w.place_of(s.id)) && !has_open_situation(w, s.id, SK_THREAT)) s.safety = fx_add(s.safety, fx_max(1, fx_mul(fx_sub(F(6, 10), s.safety), F(4, 100))));
     if (w.live_caravans.empty() || (P.car_weather <= 0 && P.car_war <= 0 && P.car_raid <= 0)) return;
     std::vector<EntityId> ids;
     for (EntityId pid : w.live_caravans) {

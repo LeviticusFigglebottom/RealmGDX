@@ -728,6 +728,7 @@ void intent_demography(Ctx& c) {
                 for (u32 k : w.routes[j]) {
                     const Settlement& t = w.settlements[k];
                     if (t.id == s.id || t.food_security < F(1, 2)) continue;
+                    if (!w.places.empty() && w.place_of(t.id)) continue;   // nor does a crowd of the hungry settle on it
                     if (best < 0 || t.food_security > w.settlements[(size_t)best].food_security) best = (i32)k;
                 }
         if (best >= 0) mig_dest = w.settlements[(size_t)best].id;
