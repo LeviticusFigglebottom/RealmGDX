@@ -1,9 +1,10 @@
-# Result 1223_125205_look-compass (part, 21 to come, 12:59 UTC, by GT8)
+# Result 1223_125205_look-compass (part, 20 to come, 13:01 UTC, by GT8)
 - branch: claude/prod-ui-compass@c09edd67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
 | compass_goal_mended_copy | 1 | 0 | 1 | 0 |
+| compass_goal_mended_copy2 | 1 | 134 | 0 | 1 |
 | test_compass_goal | 1 | 1 | 1 | 0 |
 | test_orientation_card_moves_on | 1 | 118 | 0 | 1 |
 | test_orientation_line | 0 | 39 | 0 | 0 |
@@ -21,6 +22,17 @@ SCRIPT ERROR: Parse Error: Cannot call non-static function "call()" on the class
           at: GDScript::reload (res://tests/ui/test_compass_goal_gt8.gd:408)
 ERROR: Failed to load script "res://tests/ui/test_compass_goal_gt8.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+```
+
+**compass_goal_mended_copy2** (rc=1, 134 s)
+```
+CHECK FAIL CG2: Ser Aldric walks and the mark goes with him (worst 12.55 degrees, it moved 0) 
+CHECK FAIL CG15: at (1280, 720) the banner, the lock mark, talk over a head and the prompt's side are true [3960.11474609375, 1079.56091308594, 1079.56091308594, [0.0, 1.0]]
+CHECK FAIL CG15: at (1920, 1080) the banner, the lock mark, talk over a head and the prompt's side are true [3964.57495117188, 1079.56091308594, 1079.56091308594, [0.0, 1.0]]
+CHECK FAIL CG15: at (2560, 1440) the banner, the lock mark, talk over a head and the prompt's side are true [3964.60180664062, 1079.56103515625, 1079.56103515625, [0.0, 1.0]]
+CHECK FAIL CG15: at (3440, 1440) the banner, the lock mark, talk over a head and the prompt's side are true [3964.43798828125, 1079.56091308594, 1079.56091308594, [0.0, 1.0]]
+CHECK FAIL CG16: 30 to 40 cm over a head of 0.00 m and one of 0.00 m; Ser Aldric stands 0.00 m []
+TEST compass_goal FAIL (39 checks, 6 failed)
 ```
 
 **test_compass_goal** (rc=1, 1 s)
@@ -68,5 +80,7 @@ ok   [FUZZ_4_FINAL] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verifica
 **test_compass_goal does not load:** "There is already a variable named "over" declared in this scope" at line 406 (the first is at 254). Nothing of it runs on c09edd67. To have a verdict all the same, GT8 runs a copy in which only the second one is renamed (`overs`, lines 406, 410, 413, 414): the row compass_goal_mended_copy. The branch itself is untouched.
 
 Behind it stands a second one, at line 408: `Goal.call(&"_resident", ...)` on the script itself ("Cannot call non-static function "call()" on the class"). Written `Goal._resident(v, a.speaker)` in the copy: row compass_goal_mended_copy2. (compass_goal_mended_copy has only the first mend and does not load.)
+
+**test_orientation_card_moves_on: 4 of 4 red** on c09edd67 (OM1 to OM4: the card does not move on). Whether the base has it: GT6 runs it on af736fff (1223_125825).
 
 
