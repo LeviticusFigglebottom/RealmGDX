@@ -14,6 +14,9 @@ cart". Two carts take another man's goods.
 | late | a storm keeps it in the yard; men stop it on the highroad | the Chronicle's own hold-ups (snow, a host, brigands, beasts), in the news' words |
 | lost | never wholly: men take a third | the Chronicle's `CaravanLost`: the load on the way out, the purse on the way home |
 
+How often the town's caravan loads is the Chronicle's business: in forty days of New Journey 13 times on seed 11, 8 on seed 1
+(none between day 3 and day 25), never on seed 3. Tessa's cart always goes.
+
 He loads his own goods, or puts in coin, which buys goods at the market here (so they grow dear by it). The card says
 what the lot would fetch there and here, the day, the way back, and the road in one word. The load is sold at that
 town's board, each unit for less than the last, as far as the town's purse goes; its stalls are the fuller for it, by the
@@ -36,10 +39,22 @@ cleared. Everything else is read from the world.
 A man who only puts coin on every cart that pays earns 4 to 44 copper a day over 120 days (three worlds); an honest day of
 mixed work is 166. Room is ten measures, coin buys six at most, and a town's purse holds 600.
 
+## Proof
+
+- `test_n_share_unit` 13/13: rules, the Chronicle's record read right, the save, the bound; four planted faults caught.
+- `test_n_share_e2e` 15/15, two New Journeys by E, card buttons, the sword and F5/F9 (N_SHARE=tessa | caravan for one of them).
+  Code places the hero, fills the pack, keeps his health up in the fight and says whether men wait. Planted
+  (N_SHARE_PLANT=blind): SH09 and SH10 red.
+- Neighbours: released saves 50/50, land e2e 45/45, copper ahead 6/6, valley life 17/17, `test_road_life_journey`,
+  `test_z_e_rule` and `test_z_belorgard_fit` exit 0, `test_ws7_economy` 57/57.
+
+`test_ws7_economy` was red (56/57) from the copper-ahead change, not from the carts: a price the board had just set was not
+yet the path's mean. `ValleyLand.price_path` now takes it at once.
+
 ## For the PC to photograph
 
 1. The stand by day, New Journey, (35, 3, 6), from the road: crates, sack, barrel, the loader; does it stand clear of the highroad?
-2. Its card with cloth and stone in the pack, at 16:9 and 21:9: up to nine buttons.
+2. Its card with cloth and stone in the pack, at 16:9 and 21:9, once with the town's caravan loading as well.
 3. On a leaving day at about 07:00, "Walk out beside Tessa's cart": the cart appears at the town's end of the highroad,
    some nine metres from the stand. Is it seen to jump there? If so, it should come out of the yard behind a wall.
 4. Forty metres on: two men before the mule, the cart standing, the fight beside it.
