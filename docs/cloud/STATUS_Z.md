@@ -14,7 +14,7 @@
 | `claude/cloud-z-next5` | 5415a6cab95f7afef565d460da918e8f35c20f7d | **the batch for the trunk.** It holds `claude/one` 5db69a54 and fast-forwards from it. Every script loads (on ad56426c); named rows run, see below. The last commit is work in hand: its rows had not ended |
 | `claude/cloud-z-next6` | 1434536661529b99fdb278035df7ef82bd8f7a20 | **in work, the batch after it:** next5 at ad56426c + WE's last two test commits + SP's gauges fdccb01a + **T's `cloud-t-one` 2769db13, 25 files settled by hand.** Loaded once: two start-up errors in the map's inks, mended in its last commit, not loaded again since. No row has run on it |
 | `claude/cloud-z-next4`, `-next3` | 818bd4e4, 0db9468c | in the trunk, done |
-| `claude/cloud-z-trial5` | bb14133c | dead trial; only its notes on N's price rule are of use |
+| `claude/cloud-z-trial5` | 597de7c8 | dead trial; only its notes on N's price rule are of use |
 
 **The DLLs:** Chronicle's are to be built from next5 (any sha from ad56426c on; `chronicle/` has not moved since). `chronicle_ci`: ALL PORTABLE GATES PASS on it. Not built when I wrote this. The shipped caches in next5 are the trunk's: the lead bakes once per join.
 
