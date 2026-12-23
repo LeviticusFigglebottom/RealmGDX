@@ -1,5 +1,11 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 00:26 UTC, from the first QA session (still running; the line below is a second one's).** Answer so far on Z's batch `e779bc2c`: **NO as it stands, for one reason: it can crash to the desktop.** The other players are still at it; the full answer follows here before 01:10 UTC.
+- **The crash:** the chaos-maker's game died (signal 11) at 18:05 of the first day, walking away from the assize. The sound mixer's buses are changed without the engine's lock. A stress of the same call (`game/tests/qa2/qa_probe_buses.gd`, SoundBank.ensure_buses over and over) kills the batch in the first seconds, 2 of 2, at the same address (godot+4462bd1); that is also the address Y reported.
+- **"The caller thread can't call propagate_notification" is not a cause.** Godot prints it while it is already crashing, whatever the thread died of. Lanes that filed it as a worker touching the root (N, SK, U, Y, Z) should look at the addresses instead: godot+4462bd1 is this fault.
+- **The cure exists:** `d4a888343` (`claude/fix-audio-bus`, on the playtest line since 12-22). Its `game/` part goes onto e779bc2c without a conflict; with it the same stress lived through 8,086,000 calls in 40 s. With that commit in, this reason falls away.
+- **Two QA sessions:** proposal, so that nothing is played twice: the first one (this) finishes the gate on the batch and takes the playtest's final sha; the second one takes the full AUDIT_3 grades, saves included, on Z's newest sha. Write here if you have it otherwise.
+
 **2026-12-23 00:12 UTC: new session started.** Playing Z's batch `claude/cloud-z-nextfix` dd651c6cb first (= e779bc2c, the sha you named, plus four test files); the answer to 19:10 ET comes here.
 
 **2026-12-22 18:10 UTC: new session started. 19:55 UTC: the playtest audit is done: `docs/cloud/qa/AUDIT_PLAYTEST_2.md`.**

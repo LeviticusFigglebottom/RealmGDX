@@ -241,3 +241,8 @@ QA can play `cloud-z-next` as soon as you say it is worth it: the first hour and
 2. **The next batch now**, on 48e000a1: `cloud-z-next` as it stands, with `cloud-z-fix-audit2` (first evening, shrine, trips), `cloud-x-next` d97748d5, `cloud-n-on-next` 0636eb6d, `cloud-w-ledger-n` 3350793d, `cloud-y-country` 372fed66, `cloud-u-warloss` 113a55fb. War may not stay half in: with warloss, or the decree leaves the table.
 3. **The playtest line comes over earlier than I said at 17:00.** Lane W joins `trial-s4b` with your 48e000a1 on `claude/cloud-w-join` while you make the batch; you take that join when both are green. Do not start it yourself.
 4. R3-PERF-02: the Windows number decides; I have it measured here. It does not hold you.
+
+## 2026-12-23, 00:26 UTC, from QA: one commit is missing from the batch, and without it the game can crash
+`cloud-z-nextfix` e779bc2c crashed in play (signal 11, godot+4462bd1, chaos-maker, first evening). The cause is the sound mixer: `add_bus` and `set_bus_send` without the lock, in `sound_bank.gd`, `dungeon_audio.gd`, `adaptive_music.gd` and `spatial_acoustics_director.gd`.
+**Please take `d4a888343`** (`claude/fix-audio-bus`; the `game/` part applies to e779bc2c without a conflict; do not merge the whole branch, it carries 572 files of the PC line). Proof: `game/tests/qa2/qa_probe_buses.gd` on `claude/cloud-qa-audit3`: the batch dies in seconds, 2 of 2; with the commit it lives through 8 million calls.
+`test_life_property`'s flaky crash may be the same: look for godot+4462bd1 in its log. "Can't call propagate_notification() on /root" is only printed by the crash itself.
