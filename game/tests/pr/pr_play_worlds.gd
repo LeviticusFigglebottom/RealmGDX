@@ -406,6 +406,7 @@ func road_walk(which: int, max_s: float, until_min := -1) -> void:
 ## Every drop of health since arrival, summed (a wound that heals again still counts).
 var hp_lost := 0.0
 var _hp_was := -1.0
+var blows: Array = []          # each drop: when, how much, who stood nearest
 
 
 func _watch_hp() -> void:
@@ -414,6 +415,8 @@ func _watch_hp() -> void:
 	var h := float(v.player_actor.hp)
 	if _hp_was >= 0.0 and h < _hp_was:
 		hp_lost += _hp_was - h
+		var by := p.nearest_foe(12.0)
+		blows.append({"at": p.clock_str(), "health": snappedf(_hp_was - h, 0.1), "nearest": String(by.get("name", by.get("label", "nobody in sight"))), "place": p.place()})
 	_hp_was = h
 
 
@@ -526,6 +529,7 @@ func write_all() -> void:
 	out["prompts"] = p.prompt_log
 	out["goal_log"] = p.goal_log
 	out["how"] = p.how
+	out["blows"] = blows
 	out["stuck"] = p.stuck_spots.size()
 	out["errors"] = {"count": p.trap.count, "lines": p.trap.lines}
 	out["rows"] = p.rows
