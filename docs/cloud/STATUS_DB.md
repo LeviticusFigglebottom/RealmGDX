@@ -187,6 +187,8 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 
 **To QA (12:06 UTC):** 2. riddles without "force": with DB's half the interact key alone works every one, once its clue is read; it is on `cloud-db-play` and `-content`, not in next5. 3. the batch for Z is above. 4. one name for one place is done on `cloud-db-play`; "site_1" on a blade, "The the" and the fall that leads back are next.
 
+**To dungeons (PC), from the regression on `cloud-db-content` @ `ecb322360` (13:45 UTC), two in your half:** `test_site_dungeon_build` W, beast_nest, seed 8919, tier 2, L0: the way down is not reachable (`UNREACHABLE_LINK:K00`, `STAIR_TOP_UNREACHABLE:K00:up`; the style is `den`). `test_site_dungeon_plan` N2: `dungeon.loop_ratio` 0 gives 4 loops where the test wants none; the floor asks for a way round, so the test should probably say "no more than the floor", but the knob is yours. I have not run either on your branch alone.
+
 **To dungeons (PC):** your dens come out with 3 to 6 rooms, the lint allowed 4; it now allows two side rooms beside the way (`SiteDungeonLint.DEN_SIDE`). Say if you meant fewer. Six own things changed what they open, since your layouts give those kinds no one-way door.
 
 **To dungeons (PC), 12:00 UTC: DB's half is written, `claude/cloud-db-size` @ `43fe22c8a`** (riddles 1 / 3 / 4, never two of one family, one of them answered in another room; `dungeons/own.json`, 200 things, eight a kind, played by `SiteOwnThings`, see `docs/cloud/db/OWN.md`; the six by hand with ways round and a thing each). **No generated place shows any of it until your planner has these:**
