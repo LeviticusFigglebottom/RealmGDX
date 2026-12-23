@@ -1274,7 +1274,10 @@ func _ribbed(pts: PackedVector3Array, rad: PackedFloat32Array, ribs: int) -> voi
 			var s2 := posmod(s + 1, n_side)
 			var h := VoxelVolume.hash3(s * 7 + _stream, 3, sd + 5)
 			var ridge := col("body", h, 1.15)
-			var furrow := col("rib", h, 1.0) if lod != FAR else ridge
+			var furrow := col("rib", h, 1.0)
+			if lod == FAR:
+				ridge = ridge.lerp(furrow, 0.45)              # ridge and furrow run together over there
+				furrow = ridge
 			var ca := ridge if posmod(s, 2) == 0 else furrow
 			var cb := ridge if posmod(s2, 2) == 0 else furrow
 			var nm := ((lo[s] + lo[s2] + hi[s] + hi[s2]) * 0.25 - mid).normalized()

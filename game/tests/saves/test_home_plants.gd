@@ -90,7 +90,14 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 			var up := n
 			while up != null and up != lv.world and up != lv and up.get_parent() != null and up.get_parent() != lv.world:
 				up = up.get_parent()
-			say.call("%s/%s" % [up.name if up != null else &"", who.rstrip("0123456789@")], p)
+			var whose := ""
+			if who == "Solid":
+				whose = " of %s at %s" % [n.get_parent().name, (n as Node3D).global_position]
+			elif who.begins_with("CraftCollision"):
+				for st: Dictionary in lv.world.landscape.site_plan.sites:
+					if (st["pos"] as Vector2).distance_to(Vector2(at.x, at.z)) < 9.0:
+						whose += " %s %s" % [st["id"], st["pos"]]
+			say.call("%s/%s%s" % [up.name if up != null else &"", who.rstrip("0123456789@"), whose], p)
 		looked += 1
 	return bad
 
@@ -100,6 +107,7 @@ func _judge(lv: LivingValley, name: String) -> Array:
 		await physics_frame
 	var all := plants(lv)
 	var bad := _in_the_way(lv, all)
+	print("     the hero of the save: ", str(lv.session.player_save._slots if lv.session.player_save != null else {}).left(400))
 	_ok(all.size() > 3000, "%s: %d plants, ground %d, places kept: %d" % [name, all.size(), lv.session.saved_ground_rev, lv.session.kept_places.size()])
 	_ok(bad.is_empty() and looked == all.size() and looked > 3000, "%s: none in the way of anything (%d looked at)" % [name, looked])
 	for what: String in bad:
