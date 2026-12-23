@@ -71,9 +71,9 @@ static func words(key: String, t: Dictionary) -> String:
 
 # ------------------------------------------------------------------ which thing, and where
 
-## The figure the boss of `plan` wears: his row's own `body`, else his species'.
+## The figure the boss of `plan` wears: his own `body` when he is fielded in it (DbBossBook.body_of), else his species'.
 static func figure_of(plan: Dictionary) -> String:
-	var own := String(DbBossBook.pick(plan).get("body", ""))
+	var own := DbBossBook.body_of(plan)
 	return own if own != "" else String(DbBossBook.boss_pack(plan).get("species", ""))
 
 

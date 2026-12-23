@@ -51,20 +51,10 @@ static func text() -> Dictionary:
 ## row names (`body`, a species id), its escort in their own. The plan, its pack and the pack's key stay as the save knows
 ## them. A row without `body`, or with one the species do not hold yet, leaves the plan's borrowed one.
 static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> Array:
-	var pk := boss_pack(plan)
-	var row: Dictionary = pick(plan, D) if not pk.is_empty() else {}
-	var body := String(row.get("body", ""))
-	# a body too great for a common hall (`body_style`: the dragon) waits for a level laid out for it
-	var fit := String(row.get("body_style", ""))
-	if fit != "":
-		var levels: Array = plan.get("levels", [])
-		var at: int = int(pk.get("level", 0))
-		if at >= levels.size() or String((levels[at] as Dictionary).get("style", "")) != fit:
-			return rows
-	var known: Dictionary = known_species if known_species is Dictionary else species_ids()      # (workers run this: typed, op_lint)
-	if body == "" or not known.has(body):
+	var body := body_of(plan, D, known_species)
+	if body == "":
 		return rows
-	var id := "%s#0" % SiteDungeonSave.pack_key(pk)
+	var id := "%s#0" % SiteDungeonSave.pack_key(boss_pack(plan))
 	var out: Array = []
 	for r_v: Variant in rows:
 		var r: Dictionary = r_v
@@ -73,6 +63,25 @@ static func own_body(rows: Array, plan: Dictionary, D: Dictionary = {}, known_sp
 			r["species"] = body
 		out.append(r)
 	return out
+
+
+## The species the boss of `plan` stands in when it is his own ("" when he wears the plan's borrowed one: his row names
+## none, the species do not hold it yet, or it is too great for this hall). The one rule for who asks what he wears.
+static func body_of(plan: Dictionary, D: Dictionary = {}, known_species: Variant = null) -> String:
+	var pk := boss_pack(plan)
+	var row: Dictionary = pick(plan, D) if not pk.is_empty() else {}
+	var body := String(row.get("body", ""))
+	var known: Dictionary = known_species if known_species is Dictionary else species_ids()      # (workers run this: typed, op_lint)
+	if body == "" or not known.has(body):
+		return ""
+	# a body too great for a common hall (`body_style`: the dragon) waits for a level laid out for it
+	var fit := String(row.get("body_style", ""))
+	if fit != "":
+		var levels: Array = plan.get("levels", [])
+		var at: int = int(pk.get("level", 0))
+		if at >= levels.size() or String((levels[at] as Dictionary).get("style", "")) != fit:
+			return ""
+	return body
 
 
 static func def_of(id: String, D: Dictionary = {}) -> Dictionary:
