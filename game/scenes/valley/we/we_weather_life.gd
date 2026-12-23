@@ -38,6 +38,7 @@ var said: Array[String] = []         # what was shown to the player here (tests)
 var _t := 0.0
 var _cover_t := 0.0
 var _leapt := 0.0
+var _clock_at := INF
 var _eyes := 1.0
 var _eyes_lit := 1.0
 var _scent := 1.0
@@ -85,7 +86,7 @@ func tick(dt: float) -> void:
 	_t += dt
 	_cover_t += dt
 	_leapt = maxf(0.0, _leapt - dt)
-	if director != null and director.clock != null and director.clock.jumped():
+	if _clock_leapt():
 		_leapt = LEAP_S
 		_t = READ_S                  # before the people are put where the new hour has them
 	if _t < READ_S:
@@ -98,6 +99,16 @@ func tick(dt: float) -> void:
 	if _cover_t >= COVER_S:
 		_cover_t = 0.0
 		_cover_stalls()
+
+
+## Whether the clock went farther since the last frame than a frame can (its own flag stays up until the residents take it).
+func _clock_leapt() -> bool:
+	if director == null or director.clock == null:
+		return false
+	var at := director.clock.day() * 1440.0 + director.clock.minute_f()
+	var was := _clock_at
+	_clock_at = at
+	return is_finite(was) and absf(at - was) > 45.0
 
 
 ## Looks at the sky now. `first`: the town stands as this weather has it, nobody walks for it.
