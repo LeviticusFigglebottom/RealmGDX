@@ -13,7 +13,7 @@
   },
   "doc": "The walked valley's countryside (valley_landscape_builder.gd, 512 m square round Belorgard). Spacing: a POI's min_spacing_km scales to valley metres by km_to_valley_m and never falls under min_spacing_m. Anchors put a place where the valley already has its landmark (no marker prop is built there).",
   "reach_doc": "How far from a place's own point its prompt is offered (metres, flat): a place is an area, not a post. By the place's POI id, else its template, else default. Nests and grounds carry their own reach_m in wild_nests.json.",
-  "reach_m": {"default": 6.0, "running": 3.0, "templates": {"shrine": 8.0, "camp": 10.0, "battle": 9.0, "wonder": 8.0, "ruin": 7.0, "haunt": 6.0, "grave": 6.0, "spring": 6.0, "entrance": 6.0}, "places": {"standing_stones": 13.0, "waterfall_grotto": 9.0}},
+  "reach_m": {"default": 6.0, "running": 3.0, "templates": {"scenic": 9.0, "shrine": 8.0, "camp": 10.0, "battle": 9.0, "wonder": 8.0, "ruin": 7.0, "haunt": 6.0, "grave": 6.0, "spring": 6.0, "entrance": 6.0}, "places": {"standing_stones": 13.0, "waterfall_grotto": 9.0}},
   "vantages_doc": "High places with no place of their own: E there marks every place, nest and ground within reveal_m that the player has not found (map pin, journal, found), once a day. bias_deg < 0 lets a person standing there (the bandit chief at his lookout) take the key first.",
   "vantages": [
    {"id": "switchback_lookout", "xz": [-66.0, 151.0], "reach_m": 9.0, "bias_deg": -15.0, "title": "the lookout on the switchback", "prompt": "Look out over the valley", "reveal_m": 230.0}

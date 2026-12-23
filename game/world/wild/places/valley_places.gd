@@ -415,6 +415,7 @@ func _track_speed(lv: Node, dt: float) -> void:
 	_speed_at = at
 
 
+var scenic: ScenicView = null            # the forms of the scenic places near him (game/world/wild/scenic)
 var _day_people: Array[String] = []     # StandIns ids of those who work or live at a place, there by day
 
 
@@ -428,6 +429,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	ensure_plan(lv)
 	live_to_today(lv)
 	_discover(lv)
+	_stand_scenic(lv)
 	_watch_wolves(lv)
 	_calm_pack(lv)
 	var rig: Variant = lv.get(&"atmosphere_rig")
@@ -1517,6 +1519,17 @@ func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: D
 
 # ------------------------------------------------------------------ what stands at a place (visuals on only)
 
+## The scenic places near him stand in their forms (ScenicView), also without a display: their solids are the world's.
+func _stand_scenic(lv: Node) -> void:
+	var w := _world(lv)
+	var a := lv.get(&"player_actor") as Node3D
+	if w == null or a == null or country_list.is_empty():
+		return
+	if scenic == null or not is_instance_valid(scenic) or scenic.world != w:
+		scenic = ScenicView.make(w)
+	scenic.step(country_list.filter(func(r: Dictionary) -> bool: return String(r["poi"]).begins_with(WildPlaces.SCENIC)), a.global_position)
+
+
 ## The model a place shows is data: wild_places.json valley.props (by the place's id, else by its template).
 func _build_markers(lv: Node) -> void:
 	if _markers != null and is_instance_valid(_markers):
@@ -1535,6 +1548,8 @@ func _build_markers(lv: Node) -> void:
 	var plain := String(by_tpl.get("wonder", ""))
 	for p: Dictionary in plan_list:
 		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:"):     # the farmstead stands already
+			continue
+		if ScenicPieces.has(String(p["poi"]).trim_prefix(WildPlaces.SCENIC)):         # it has a form of its own (_stand_scenic)
 			continue
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))

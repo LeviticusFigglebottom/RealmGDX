@@ -9,6 +9,9 @@ extends SceneTree
 ##   SC4  a made-up country of each biome gets both of that biome's places, once each, never another biome's, clear of
 ##        towns and water as every place is, the same twice (planted: without the once-only rule a place stands twice)
 ##   SC5  the shipped file is what its sources say (tools/scenic/build_scenic.py writes it)
+##   SC6  every scenic place has a form (ScenicPieces)
+##   SC7  each form is whole, at most 60 000 triangles and 46 m, the same each time, follows the ground, no two alike, and
+##        leaves the spot and the way to it open (planted: a wall before it)
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic.gd
 
@@ -165,6 +168,8 @@ func _run() -> void:
 	_gate("SC4", wrong.is_empty() and n == 2 and not once, "each biome's country has both of its places, once, on fit ground, the same every time",
 		"%s; slowest plan %.0f ms" % [str(wrong.slice(0, 5)), worst])
 
+	_forms(ps)
+
 	var ex: Array = []
 	var py := "python3"
 	var rc := OS.execute(py, ["-I", "-B", ProjectSettings.globalize_path("res://").path_join("../tools/scenic/build_scenic.py"), "--check"], ex)
@@ -172,3 +177,60 @@ func _run() -> void:
 		print("SKIP SC5 no python3 here")
 	else:
 		_gate("SC5", rc == 0, "the shipped file is what its sources say", str(ex).strip_edges())
+
+
+## What is wrong with a made form: [] when it is sound.
+static func form_faults(id: String, made: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if made.is_empty() or (made["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+		return ["%s: nothing built" % id]
+	var vs: PackedVector3Array = made["arrays"][Mesh.ARRAY_VERTEX]
+	var tris := (made["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	if tris > 60000:
+		out.append("%s: %d triangles" % [id, tris])
+	var box := AABB(vs[0], Vector3.ZERO)
+	for q: Vector3 in vs:
+		if not q.is_finite():
+			return ["%s: a corner at no place" % id]
+		box = box.expand(q)
+	if maxf(box.size.x, box.size.z) > 46.0 or box.position.y < -6.0 or box.size.y > 48.0:
+		out.append("%s: %s big" % [id, str(box.size)])
+	for s: Array in made["solids"]:                                      # the spot, and three metres towards the road, stay open
+		var inv := Transform3D(Basis(Vector3.UP, float(s[2])), s[0] as Vector3).affine_inverse()
+		for z: float in [0.0, 1.0, 2.0, 3.0]:
+			var l := inv * Vector3(0, 0.9, z)
+			var h: Vector3 = (s[1] as Vector3) * 0.5
+			if absf(l.x) < h.x + 0.35 and absf(l.z) < h.z + 0.35 and absf(l.y) < h.y + 0.8:
+				out.append("%s: a solid at %s stands in the way at z %.0f" % [id, str(s[0]), z])
+				break
+	return out
+
+
+func _forms(ps: Dictionary) -> void:
+	var none: Array[String] = []
+	var bad: Array[String] = []
+	var alike := {}
+	var slow := 0.0
+	for id_v: Variant in ps.keys():
+		var id := String(id_v).trim_prefix(WildPlaces.SCENIC)
+		if not ScenicPieces.has(id):
+			none.append(id)
+			continue
+		var t0 := Time.get_ticks_usec()
+		var a := ScenicPieces.make(id, 77)
+		slow = maxf(slow, float(Time.get_ticks_usec() - t0) / 1000.0)
+		bad.append_array(form_faults(id, a))
+		var va: PackedVector3Array = a["arrays"][Mesh.ARRAY_VERTEX]
+		if va != (ScenicPieces.make(id, 77)["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			bad.append(id + ": another form the second time")
+		var up := ScenicPieces.make(id, 77, func(x: float, _z: float) -> float: return x * 0.12)
+		if (up["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array) == va:
+			bad.append(id + ": does not follow the ground")
+		var h := hash(va)
+		if alike.has(h):
+			bad.append("%s is %s" % [id, alike[h]])
+		alike[h] = id
+	var wall := {"arrays": ScenicPieces.make("one_tree", 77)["arrays"], "solids": [[Vector3(0, 1, 1), Vector3(2, 2, 1), 0.0]]}
+	_gate("SC6", none.is_empty(), "every scenic place has a form", "%d without: %s" % [none.size(), str(none.slice(0, 12))])
+	_gate("SC7", bad.is_empty() and not form_faults("planted", wall).is_empty(), "each form is whole, bounded, the same each time, on its ground, and leaves the spot open (planted: a wall before it)",
+		"%s; slowest %.0f ms" % [str(bad.slice(0, 6)), slow])

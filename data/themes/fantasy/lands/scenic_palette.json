@@ -1,0 +1,341 @@
+{
+ "format": "realm-scenic-palette/1",
+ "schema_version": 1,
+ "doc": "Colours of the scenic places' forms (game/world/wild/scenic), beside nature_palette.json `pieces`, whose roles they may use too. A role: a few shades of one thing, drawn from by the seed.",
+ "pieces": {
+  "red": [
+   "#a8342c",
+   "#b84034",
+   "#8c2a26"
+  ],
+  "orange": [
+   "#d9772a",
+   "#e58a34",
+   "#c4641f"
+  ],
+  "gold": [
+   "#c89a3a",
+   "#dcb04c",
+   "#a87e2c"
+  ],
+  "bronze": [
+   "#7a5a30",
+   "#8c6a3a",
+   "#665028"
+  ],
+  "verdigris": [
+   "#4f8a76",
+   "#5e9a84",
+   "#417664"
+  ],
+  "iron": [
+   "#4a4d52",
+   "#585c62",
+   "#3a3d42"
+  ],
+  "silver": [
+   "#b8bcc0",
+   "#cdd1d4",
+   "#9ca0a6"
+  ],
+  "brass": [
+   "#b08c3e",
+   "#c49e4a"
+  ],
+  "blood": [
+   "#5c1f1c",
+   "#6c2622"
+  ],
+  "poppy": [
+   "#c8281e",
+   "#dc3a28",
+   "#a81e18"
+  ],
+  "skyblue": [
+   "#4a86b8",
+   "#5c98c8",
+   "#3c749f"
+  ],
+  "turquoise": [
+   "#2f9a9a",
+   "#44b0ac",
+   "#268484"
+  ],
+  "teal": [
+   "#1f6a70",
+   "#2a7c80",
+   "#17565c"
+  ],
+  "violet": [
+   "#6a5488",
+   "#7c649c",
+   "#584474"
+  ],
+  "rose": [
+   "#d08a9a",
+   "#e0a0ae",
+   "#b87284"
+  ],
+  "pink": [
+   "#f0b8cc",
+   "#f8d0de"
+  ],
+  "ice": [
+   "#a8d0e4",
+   "#c4e2f0",
+   "#88bcd8"
+  ],
+  "icedeep": [
+   "#4a90b8",
+   "#5ca2c8",
+   "#3a7aa4"
+  ],
+  "snow": [
+   "#eef4f8",
+   "#ffffff",
+   "#dfe8f0"
+  ],
+  "chalk": [
+   "#efece2",
+   "#f8f6ee",
+   "#e2ddd0"
+  ],
+  "salt": [
+   "#f2efec",
+   "#ffffff",
+   "#e4dfdc"
+  ],
+  "sand": [
+   "#d8b478",
+   "#e4c48a",
+   "#c8a268"
+  ],
+  "cream": [
+   "#e8d8b8",
+   "#f0e4c8",
+   "#d8c8a4"
+  ],
+  "redrock": [
+   "#a8523a",
+   "#b86048",
+   "#94452f"
+  ],
+  "ochre": [
+   "#b07c34",
+   "#c08c40",
+   "#986a2a"
+  ],
+  "ash": [
+   "#5a5654",
+   "#686462",
+   "#4a4644"
+  ],
+  "cinder": [
+   "#2c2826",
+   "#383230",
+   "#201d1c"
+  ],
+  "sulphur": [
+   "#e0cc3a",
+   "#ecd850",
+   "#d0a82c"
+  ],
+  "clay": [
+   "#a87858",
+   "#b88868",
+   "#94684a"
+  ],
+  "clayrose": [
+   "#c08a7c",
+   "#cc9a8a"
+  ],
+  "claygreen": [
+   "#8a9478",
+   "#98a284"
+  ],
+  "mud": [
+   "#4e4032",
+   "#5a4a3a",
+   "#42362a"
+  ],
+  "silt": [
+   "#8a7a5c",
+   "#988868"
+  ],
+  "glassblack": [
+   "#0e0f13",
+   "#17181e",
+   "#08090c"
+  ],
+  "ember": [
+   "#ff7a22",
+   "#ff9a3a",
+   "#f05a12"
+  ],
+  "flame": [
+   "#ffd27a",
+   "#ffb84a",
+   "#ffe6a8"
+  ],
+  "crystalblue": [
+   "#4a78d8",
+   "#6a98ec",
+   "#345cb8"
+  ],
+  "crystalrose": [
+   "#d86a9c",
+   "#ec8ab4",
+   "#b84e80"
+  ],
+  "wisp": [
+   "#7cf0a0",
+   "#a8ffc4"
+  ],
+  "tealglow": [
+   "#40d8c8",
+   "#78f0e0"
+  ],
+  "firefly": [
+   "#e8f07a",
+   "#fff8b0"
+  ],
+  "amber": [
+   "#d8902a",
+   "#e8a83e",
+   "#c0781c"
+  ],
+  "jade": [
+   "#3a8a5c",
+   "#4c9c6c"
+  ],
+  "plaster": [
+   "#d8ccb4",
+   "#e4dac4",
+   "#c8baa0"
+  ],
+  "thatch": [
+   "#b8944e",
+   "#c8a45c",
+   "#a08040"
+  ],
+  "tile": [
+   "#9a4a34",
+   "#a85640",
+   "#863e2a"
+  ],
+  "tar": [
+   "#26211d",
+   "#302a25"
+  ],
+  "rope": [
+   "#a08a5c",
+   "#b09a6a"
+  ],
+  "linen": [
+   "#e8e0cc",
+   "#f4eee0"
+  ],
+  "clothgreen": [
+   "#4a6a48",
+   "#587a54"
+  ],
+  "skin": [
+   "#c89a7a",
+   "#d8ac8a",
+   "#a87a5c"
+  ],
+  "hair": [
+   "#3a2a20",
+   "#5a4230"
+  ],
+  "fur": [
+   "#7a7470",
+   "#8c8682",
+   "#65605c"
+  ],
+  "feather": [
+   "#8a929c",
+   "#a0a8b0",
+   "#707882"
+  ],
+  "featherwhite": [
+   "#f0f0ec",
+   "#ffffff"
+  ],
+  "beak": [
+   "#e08a2a",
+   "#f09a34"
+  ],
+  "hay": [
+   "#d4b050",
+   "#e0c064",
+   "#bc9840"
+  ],
+  "reed": [
+   "#8a8a4a",
+   "#9a9a56",
+   "#76763e"
+  ],
+  "heather": [
+   "#8a5a8c",
+   "#9c6a9c",
+   "#744a78"
+  ],
+  "heath": [
+   "#7a5a3a",
+   "#8a6844"
+  ],
+  "lichen": [
+   "#b8b89a",
+   "#a8b0a0",
+   "#c8b8a0"
+  ],
+  "grass": [
+   "#5a7a34",
+   "#688a3e",
+   "#4c6a2c"
+  ],
+  "drygrass": [
+   "#b8a058",
+   "#c8b068",
+   "#a08c48"
+  ],
+  "jungle": [
+   "#2a6a34",
+   "#367c3e",
+   "#205a2a"
+  ],
+  "palm": [
+   "#5a8a3a",
+   "#6a9a44"
+  ],
+  "mush": [
+   "#5a7ab0",
+   "#4a9aa0",
+   "#7a6ab0"
+  ],
+  "mushstem": [
+   "#d0d4c8",
+   "#bcc4b8"
+  ],
+  "grave": [
+   "#8a8a92",
+   "#9898a0",
+   "#76767e"
+  ],
+  "blight": [
+   "#6a5a72",
+   "#7a6880",
+   "#58495f"
+  ],
+  "blightvein": [
+   "#a060d0",
+   "#b880e0"
+  ],
+  "gourd": [
+   "#d8741e",
+   "#e8862a",
+   "#c0600f"
+  ]
+ }
+}

@@ -390,7 +390,22 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
 				var row := _row(poi, q, "scenic")
+				row["yaw"] = _open_side(roads_v, Vector2(q.x, q.z))
 				out.append(row)
 				added.append(row)
 				break
 	return added
+
+
+## The way a scenic place's open side (+z) turns: to the nearest road, where he comes from.
+static func _open_side(roads: Array, p: Vector2) -> float:
+	var best := INF
+	var to := Vector2(0, 1)
+	for rd: Dictionary in roads:
+		var pts: PackedVector2Array = rd["points"]
+		for i in range(1, pts.size()):
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i - 1], pts[i])
+			if q.distance_to(p) < best:
+				best = q.distance_to(p)
+				to = q - p
+	return atan2(to.x, to.y)
