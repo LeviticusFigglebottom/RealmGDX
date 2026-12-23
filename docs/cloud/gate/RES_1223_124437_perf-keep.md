@@ -1,4 +1,4 @@
-# Result 1223_124437_perf-keep (partial, 14:50 UTC, by GT5; 18 of 21)
+# Result 1223_124437_perf-keep (partial, 14:55 UTC, by GT5; 19 of 21)
 - taken by GT5, 2026-12-23 12:46 UTC
 - branch: claude/prod-perf-keep @ c2b24555; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -22,8 +22,9 @@
 | test_ways_ridden_set_4 | PASS | 381 | 3.3 | 0 | 0 |
 | test_ways_ridden_set_5 | PASS | 387 | 3.5 | 0 | 0 |
 | test_ways_ridden_set_6 | PASS | 225 | 3.0 | 0 | 0 |
+| test_ways_ridden_set_1_on_batch4 | **red** (exit -9) | 318 | 5.6 | 0 | 0 |
 
-Still to come: test_region_safety_again, test_ways_ridden_set_1_on_batch4, test_ways_ridden_set_1_again
+Still to come: test_region_safety_again, test_ways_ridden_set_1_again
 
 ### test_region_sweep: 4 lines
 ```
@@ -72,6 +73,25 @@ FAIL gate: 2 places a cart would stop at
 ```
 FAIL R1 the loading card came up 930 ms into the 15326 ms hold and is gone once he is set down
 REGION SAFETY: FAILED (82 passed, 1 failed)
+```
+
+### test_ways_ridden_set_1_on_batch4: failing lines
+```
+
+region settlement hamlet_1 "" at (-540, -40): cloth, green round market, 77 buildings, fenfolk, mixed_forest
+region settlement hamlet_2 "" at (-320, 500): grain, street round market, 147 buildings, imperial, temperate_meadow
+region settlement hamlet_3 "" at (-400, -500): timber, scatter round market, 43 buildings, hedgefolk, deepwood
+ok   set 1: a country opened, seed 2
+ok   its seed is the one asked for, 3 towns
+ok   no mouth and no farmstead stands in a road
+ok   entrance_site_1 put back on its road is caught
+ok   entrance_site_2 put back on its road is caught
+ok   entrance_site_3 put back on its road is caught
+       ["town:fenfolk", "city:imperial", "village:hedgefolk"]; 9 gates, 0 bridges
+ok   a sill 0.14 m high across the way is felt
+ok   and is under a horse's bulk
+ok   a sill 0.90 m high across the way is felt
+ok   and stands in the way of a horse's bulk
 ```
 
 ## Notes
