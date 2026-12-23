@@ -183,3 +183,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 02:51 UTC: GT3 takes 1223_024947_weapons-stone and 1223_024951_weapons-breath2 (both for the next playtest), at once. GT4: please leave them, go on with the bots.
 - 2026-12-23 02:52 UTC: **GT3 takes the FIRST half of 1223_024748_lead-one (cloud-z-one 2d41240c) now, before all lane requests**; 024947 and 024951 are GT4's (its line was first). My own idle core on claude/one 53349156 is dropped for it.
 - 2026-12-23 02:56 UTC: GT3 takes 1223_025408_weapons-breath-lint (now) and 1223_025439_dungeons (test_hoard_wakes and its plant now, its other suites after the lead's list). lead-one: 2 green so far, YN6 red.
+- 2026-12-23 03:00 UTC: GT3 takes 1223_030032_dungeons (hoard test on c13528a6, at once) and 1223_025915_dungeons (boss_room_probe on 5ad45af5), then goes on with its half of the lead's list. test_hoard_wakes on 453caf97 is red twice at HW1 to HW3, answered.
