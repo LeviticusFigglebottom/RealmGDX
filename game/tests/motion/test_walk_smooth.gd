@@ -162,7 +162,7 @@ func _judge(sec: String, rate: String, r: Dictionary) -> void:
 		"forward blips %d, backward steps %d, pops %d, worst jump %.3f m" % [int(r["lurch"]), int(r["back"]), int(r["pop"]), float(r["worst_jump_m"])])
 	_gate(id + " pauses", float(r["longest_stall_s"]) <= 0.1, "longest pause in mid walk %.2f s, %d frames" % [float(r["longest_stall_s"]), int(r["stall"])])
 	_gate(id + " stride", absf(float(r["match"]) - 1.0) <= 0.08, "covers %.2f m for each metre the legs walk" % float(r["match"]))
-	if bool(r.get("feet", true)) and not String(r["name"]).ends_with(FAR_BAND):
+	if bool(r.get("feet", true)):
 		_gate(id + " feet", float(r["slide"]) <= 0.25 and float(r["foot_pop"]) <= maxf(3.0, float(r["walk_frames"]) * 0.01),
 			"the standing foot moves at %.2f of the body's speed, %d frames a foot jumps" % [float(r["slide"]), int(r["foot_pop"])])
 
