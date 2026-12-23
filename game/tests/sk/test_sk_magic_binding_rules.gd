@@ -16,7 +16,7 @@ extends SceneTree
 ##   SB9  ledger and craft through a save's own JSON: the binding, the seal and the held Will; an older save, and rubbish
 ##   SB10 the law: Rot on a blade is forbidden under a ban, Flame only where it is feared or banned, Tide harms nobody
 ## Planted faults (SK_MAGIC_FAULT=<path in data/magic/walked.json>[=<json>], ";" between), each with the gate it must fail:
-## binding.hold_will SB2, binding.charges=1 SB3 and SB7, binding.max_held=9 SB8, binding.level=0 SB1, bodies.blow.raw SB3,
+## binding.hold_will SB2, binding.charges=1 SB4 to SB7, binding.max_held=9 SB8, binding.level=0 SB1, bodies.blow.raw SB3,
 ## bodies.schools.rot.bite_hp SB4, bodies.blow.bite SB4, bodies.schools.sanctity.dead_from=0 SB5, law.feared_schools SB10,
 ## binding.schools=["heat"] SB0, binding.renew.cost SB7. SK_BIND_FAULT=seal: a blade answers any hand, SB6 must fail;
 ## SK_BIND_FAULT=save: the craft's list is left out of the save, SB9 must fail.

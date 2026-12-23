@@ -15,8 +15,8 @@ extends SceneTree
 ##   BL7  filled again at the table by its card, for herbs alone
 ##   BL8  Rot on the drawn blade in the street: a cry and one charge, not a second that day (with the blade put away: none)
 ##   BL9  the watch's fine paid by its card if it reaches him; let go of at the table: the blade is plain, the Will free
-## Planted faults (SK_MAGIC_FAULT, sk_magic_journey.gd plant): binding.level=0 BL0, binding.hold_will BL2, binding.charges=1 BL3
-## to BL5, bodies.statuses.burning.s BL4, binding.renew.cost BL7, binding.look_s=9999 BL8.
+## Planted faults (SK_MAGIC_FAULT, sk_magic_journey.gd plant): binding.level=0 BL0, binding.hold_will BL2, binding.charges=1 BL2
+## to BL7, bodies.schools.heat BL4, binding.renew.cost BL7, binding.look_s=9999 BL8.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_binding.gd
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
@@ -139,7 +139,11 @@ func _strike(where: Callable, n: int, cond: Callable) -> int:
 			LJ.stand(v, at + (away.normalized() if away.length() > 0.05 else Vector3.BACK) * 1.2, at)
 		v.player_ctrl.cam_yaw = atan2(at.x - v.player_actor.global_position.x, at.z - v.player_actor.global_position.z) + PI
 		LJ.face(v, at)
-		await J.press(self, &"attack")
+		# Held for whole steps of the body: headless frames can be shorter than a step, and a click between two is never read.
+		Input.parse_input_event(LJ.action_event(&"attack", true))
+		for _k in 4:
+			await physics_frame
+		Input.parse_input_event(LJ.action_event(&"attack", false))
 		var began := false
 		for _k in 90:
 			if not began and v.player_actor.fsm.is_attack():
