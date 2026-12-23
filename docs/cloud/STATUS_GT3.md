@@ -198,3 +198,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 04:46 UTC: GT3 takes 1223_044434_nature (56a0da91). 035826 and 043128 answered. 1223_044109_people is GT4's.
 - 2026-12-23 04:51 UTC: GT3 takes 1223_045028_dungeons (c4873b91, bow bot). lead-one: 126 of 192 green, 6 red.
 - 2026-12-23 04:55 UTC: GT3 takes 1223_045124_dungeons (5eed965a). For the lead: biome_flora's 192 missing trees are intended clearings; claude/prod-nature-bark has the renewed digests.
+- 2026-12-23 05:00 UTC: GT3 takes 1223_045734_dungeons (bow bot, widows_light), 1223_045819_perf-gpu (a2113509) and 1223_045829_perf-prompt (033ee9b0). 045734_aldric is GT4's. **For the lead: on cloud-z-one 2d41240c the interact key at the granary and the notice board opens no card (test_valley_deeds_live 7 of 18 red, test_pad_pages); the base run of the first follows.**
