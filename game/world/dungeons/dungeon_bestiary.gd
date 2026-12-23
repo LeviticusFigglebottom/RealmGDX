@@ -1321,6 +1321,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		reactor = arena.get("reactor", null)
 		rec.ai_steps = 0
 		sensed = true
+	var venom := {}                         # slot -> what he had in his blood before this step (a bite that misses adds none)
+	for vs: int in ai.debuffs_by_slot:
+		venom[vs] = int((ai.debuffs_by_slot[vs] as Dictionary).get("venom", 0))
+	rec["venom_was"] = venom
 	var res := ai.step_tick(reactor)
 	var wanted := ai.cell_pos + a_off
 	if is_equal_approx(float(rec.pace), 1.0):
@@ -1328,7 +1332,6 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	else:
 		_walk(rec, before, wanted)
 	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
-	_apply_venom(ai, rows)
 	var st := String(res.get("state", "idle"))
 	_at_bay(rec, rows, st)
 	if st == "telegraph":
@@ -1347,6 +1350,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		if Vector2(to.x, to.z).length() > 0.5:
 			rec.yaw = atan2(to.x, to.z)
 	_consume_events(rec, rows, out, reactor, a_off)
+	_apply_venom(ai, rows)                 # (after the blow is judged: _consume_events takes back what a miss left)
 	return sensed
 
 
@@ -1439,6 +1443,10 @@ func _consume_events(rec: Dictionary, rows: Array, out: Dictionary, reactor: Sim
 				if actor != null and is_instance_valid(actor):
 					var info := _blow(rec, actor, float(ev.get("dmg", 10.0)), bool(ev.get("guard_break", false)))
 					(out.events as Array).append(info)
+					# MonsterAI poisons whoever it bites at: only fangs that went in do (not a dodged bite, a miss or a guard).
+					var bitten: Dictionary = ai.debuffs_by_slot.get(slot, {})
+					if not bitten.is_empty() and not String(info.get("result", "")) in ["hit", "downed", "killed"]:
+						bitten["venom"] = mini(int(bitten.get("venom", 0)), maxi(0, int((rec.get("venom_was", {}) as Dictionary).get(slot, 0)) - 1))
 					out.player_damage_applied = float(out.player_damage_applied) + float(info.get("hp_lost", 0.0))
 			"exploit_matter_web", "exploit_matter_torch_throw", "exploit_matter_fire_breath":
 				_matter_dirty = true
