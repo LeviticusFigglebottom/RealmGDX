@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_e (part, 10 to come, 18:42 UTC, by GT8)
+# Result 1223_155637_one-playtest3_e (part, 7 to come, 18:45 UTC, by GT8)
 - branch: claude/pc-playtest3@c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -31,6 +31,9 @@
 | 408_test_valley_site_dungeon_mount | 0 | 237 | 0 | 3 |
 | 409_test_s_site_dungeon_reach | 0 | 157 | 0 | 1 |
 | 410_test_db_kinds_e2e | 0 | 117 | 0 | 1 |
+| 411_test_hoard_wakes | 0 | 157 | 0 | 1 |
+| 413_test_db_site_after | 0 | 49 | 0 | 0 |
+| 415_test_delve_settings | 0 | 41 | 0 | 0 |
 
 All 2 rows whole: `RES_1223_155637_one-playtest3_e_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -171,6 +174,21 @@ SUMMARY: 6/6 PASS, 0 FAIL
 **410_test_db_kinds_e2e** (rc=0, 117 s)
 ```
 SUMMARY: 8/8 PASS, 0 FAIL
+```
+
+**411_test_hoard_wakes** (rc=0, 157 s)
+```
+SUMMARY: 6 passed, 0 failed
+```
+
+**413_test_db_site_after** (rc=0, 49 s)
+```
+DB_SITE_AFTER_SUMMARY: passed=36 failed=0 total=36
+```
+
+**415_test_delve_settings** (rc=0, 41 s)
+```
+SUMMARY: 67/67 PASS, 0 FAIL
 ```
 
 **Core rows 382 (test_review_loot_rebuild) to 419 (test_db_bosses_e2e), taken by GT8 at the lead's word of 13:23 ET.** Counted as in GT7's, GT4's and GT6's files: the list of b39e1a4d, the five lints first (306 test_wild_scenic_reach, 344 test_world_furnished_inn, 381 test_drop_words). The number stands before each name. Run as the CI script runs them, without extra flags. A red one runs once more alone, then on claude/one 818bd4e4. test_draw_call_count (393) goes last and nearly alone: it needs 5 to 6 GB.
