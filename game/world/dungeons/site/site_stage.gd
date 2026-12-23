@@ -600,7 +600,7 @@ func _set_tide(clock: float) -> void:
 		_step = step
 		var wf: Variant = sd.state(slot).get("water_field", null)
 		if wf is RefCounted:
-			SiteMoments.set_water(built, wf as RefCounted, k)
+			SiteMoments.set_water(built, wf as RefCounted, step / float(TIDE_STEPS))
 
 
 func _tide_tick(dt: float) -> void:
