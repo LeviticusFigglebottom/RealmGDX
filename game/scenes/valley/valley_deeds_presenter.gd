@@ -297,6 +297,11 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
 	]
 	var barter := sf.exchange != null
+	if not barter:      # what a measure costs now, and how many the stall has yet today (ValleyLand.day_stock_left)
+		var grain_left := int(sf.market.stock.get(&"grain", 0))
+		choices[0]["enabled"] = grain_left > 0
+		choices[0]["hint"] = String(stall_cfg().get("grain_hint", "%d copper a measure; %d left today.")) % [sf.buy_price_for(player_slot, &"grain"), grain_left] \
+			if grain_left > 0 else String(stall_cfg().get("grain_out", "Sold out. More comes at dawn."))
 	for g: String in line:
 		if g == "grain":
 			continue
@@ -428,6 +433,7 @@ func _on_choice(id: String) -> void:
 					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
+				_reopen_stall()      # (the card went on saying the price and the stock of before)
 			elif id.begins_with("buy:"):
 				_toast(buy_good(StringName(id.trim_prefix("buy:"))))
 				_reopen_stall()
