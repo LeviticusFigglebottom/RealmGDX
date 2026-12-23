@@ -795,7 +795,8 @@ func _update_wind_mark() -> void:
 		return
 	_wind_mark.modulate.a = 1.0
 	var xf := (vp.get_final_transform() if vp is Window else Transform2D.IDENTITY).affine_inverse()
-	_wind_mark.set_off(xf * cam.unproject_position(_wind_world) - xf * (vp.get_visible_rect().size * 0.5))
+	# Against what the lens looks at, projected the same way, so no window size or stretch comes between the two.
+	_wind_mark.set_off(xf * cam.unproject_position(_wind_world) - xf * cam.unproject_position(cam.global_position - cam.global_basis.z * 10.0))
 
 
 func _update_lock_marker() -> void:
