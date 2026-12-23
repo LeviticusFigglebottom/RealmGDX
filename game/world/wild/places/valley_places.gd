@@ -78,6 +78,7 @@ var _acc := 0.0
 var _card: InteractionCardPresenter = null
 var _open: Dictionary = {}       # {type: place | nest | ground, id}
 var _markers: Node3D = null
+var scenic: ScenicStand = null      # the scenic places' own forms (the country on)
 var _wolf_alive: Dictionary = {}
 
 
@@ -216,7 +217,33 @@ func _plan_country(lv: Node) -> void:
 	country_nests = wcn.plan(_seed(lv), t, country_list)
 	wc.add_scenic(_seed(lv), t, country_list, country_nests, float(wcn.rules.get("place_clear_m", 260.0)))
 	wn.set_country(country_nests)
+	_stand_scenic(lv, w, region)
 	country_ms = float(wc.stats.get("ms", 0.0)) + float(wcn.stats.get("ms", 0.0))
+
+
+## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
+func _stand_scenic(lv: Node, w: Object, region: Object) -> void:
+	if is_instance_valid(scenic):
+		scenic.queue_free()
+	scenic = ScenicStand.new()
+	scenic.name = "ScenicPlaces"
+	lv.add_child(scenic)
+	scenic.setup(w, country_list, _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
+	var woods: Object = region.get(&"places") as Object
+	if is_instance_valid(woods) and woods.has_method(&"hold"):
+		var held := scenic.ground_held()
+		woods.call(&"hold", held[0], held[1])
+
+
+func _tend_scenic(lv: Node) -> void:
+	if not is_instance_valid(scenic):
+		return
+	var a := lv.get(&"player_actor") as Node3D
+	var eyes: Array[Vector3] = []
+	if a != null and is_instance_valid(a):
+		eyes.append(a.global_position)
+	var h := hour(lv)
+	scenic.tend(eyes, clampf(maxf((h - 18.5) / 1.5, (6.5 - h) / 1.5), 0.0, 1.0))
 
 
 func place_by_id(id: String) -> Dictionary:
@@ -430,6 +457,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_discover(lv)
 	_watch_wolves(lv)
 	_calm_pack(lv)
+	_tend_scenic(lv)
 	var rig: Variant = lv.get(&"atmosphere_rig")
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
@@ -447,7 +475,7 @@ func _discover(lv: Node) -> void:
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen)["seen"]):
+		if not found.has(String(p["id"])) and bool(sees(lv, p["pos"], sight_m_of(String(p["id"])) + keen, ScenicStand.tall_m(String(p["poi"])))["seen"]):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], sight_m_of(String(n["id"])))["seen"]):   # bit first)
@@ -460,6 +488,8 @@ func sight_m_of(id: String) -> float:
 	var base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
 	var p := plan_row(id)
 	if not p.is_empty():
+		if ScenicStand.seen_m(String(p["poi"])) > 0.0:         # a form is made out as far as it is tall and strange
+			return ScenicStand.seen_m(String(p["poi"]))
 		return float((wp.data.get("country", {}) as Dictionary).get("sight_m", base)) if String(p.get("source", "")) == WildCountry.SOURCE else base
 	return maxf(base, float(wcn.rules.get("sight_m", base)) if wn.is_country(id) else reach_of(id) + 6.0)
 
@@ -478,13 +508,16 @@ func facing(lv: Node) -> Vector3:
 
 ## Does the player see the point `at` from where they stand, within `sight_m` (WildSight: the cone, the ground between,
 ## walls through a physics ray)? {seen, why}.
-func sees(lv: Node, at: Vector3, sight_m: float) -> Dictionary:
+## `tall`: how high the thing there stands; its top shows over what hides its foot.
+func sees(lv: Node, at: Vector3, sight_m: float, tall := 0.0) -> Dictionary:
 	var actor := lv.get(&"player_actor") as Node3D
 	var w := _world(lv)
 	if actor == null or w == null:
 		return {"seen": false, "why": "nobody"}
 	var rules: Dictionary = (wp.valley.get("sight", {}) as Dictionary).duplicate()
 	rules["sight_m"] = sight_m
+	if tall > 0.0:
+		rules["post_h"] = (WildSight.rule(rules, "post_h") as Array) + [tall]
 	var pos := actor.global_position
 	if Vector2(at.x - pos.x, at.z - pos.z).length() > sight_m:
 		return {"seen": false, "why": "far"}
@@ -518,7 +551,7 @@ func _wall_ray(from: Vector3, to: Vector3, actor: Node3D) -> bool:
 		if hit.is_empty():
 			return false
 		var hp: Vector3 = hit["position"]
-		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5:
+		if Vector2(hp.x - to.x, hp.z - to.z).length() <= 2.5 or (is_instance_valid(scenic) and scenic.is_ancestor_of(hit["collider"] as Node)):
 			return false
 		if not _is_thin(hit, float(rules.get("thin_m", 0.0))):
 			return true
@@ -1534,7 +1567,7 @@ func _build_markers(lv: Node) -> void:
 	var by_nest: Dictionary = props.get("nests", {})
 	var plain := String(by_tpl.get("wonder", ""))
 	for p: Dictionary in plan_list:
-		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:"):     # the farmstead stands already
+		if bool(p.get("anchor", false)) or String(p["poi"]).begins_with("site:") or ScenicStand.seen_m(String(p["poi"])) > 0.0:     # these stand already
 			continue
 		var poi := String(p["poi"])
 		var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))

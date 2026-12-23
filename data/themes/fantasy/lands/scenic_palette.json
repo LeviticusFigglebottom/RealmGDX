@@ -1,0 +1,22 @@
+{
+ "format": "realm-scenic-palette/1", "schema_version": 1,
+ "doc": "The shades of the scenic places' forms (game/world/wild/places/scenic_forms.gd), added to nature_palette.json's `pieces`. Each role: shades drawn face by face.",
+ "roles": {
+  "sand": ["#d8b47c", "#e2c08a", "#cda870", "#dcb980"], "door_blue": ["#2f6fa8", "#3a7cb6", "#2a659c"], "door_dark": ["#234f7a", "#1f4870"], "brass": ["#c89a3c", "#e0b656", "#a87c2a"],
+  "driftwood": ["#a39a8a", "#b4ab9a", "#91887a"], "rope": ["#b79a68", "#a5895a", "#c4aa7a"], "ropered": ["#a8483a"], "ropeblue": ["#4a6a8a"], "ink": ["#2a2420"], "lichen": ["#b8a89a", "#c88a7a", "#a8b08a", "#d0c4b0"], "willow": ["#8a9a5a", "#9cab68", "#76874c"],
+  "sack": ["#c2a878", "#b2976a", "#cfb688"], "barley": ["#d2a850", "#e0bc68", "#c09442", "#cda24c"], "barleyfoot": ["#8f7a3a", "#9c8644"], "coat_a": ["#5a4a6a", "#64537a"], "coat_b": ["#6a7a52", "#748659"], "coat_c": ["#8a4a3a", "#96543f"], "coat_d": ["#3f5a74", "#486580"], "coat_e": ["#9a7a44", "#a7864e"], "coat_f": ["#7c6a5c", "#877467"], "black": ["#26242a", "#302e36"], "hatstraw": ["#d8b868", "#c8a656"], "gown": ["#f0ebe0", "#faf6ee", "#e4ddd0"],
+  "red_a": ["#a65238", "#b15b3e", "#9a4931"], "red_b": ["#c27650", "#cb825b", "#b66c48"], "red_c": ["#d8a47c", "#e0b08a"], "red_d": ["#83402c", "#8c4732"],
+  "chalk": ["#eeeadf", "#f7f4ea", "#e4dfd2"], "lime": ["#ffffff", "#fbfaf4"], "wornturf": ["#a9a27a", "#b7af88", "#9b946c"], "turf": ["#5f7f3c", "#6d8d46"],
+  "reed": ["#b8a35e", "#c8b36c", "#a28e50"], "soil": ["#3e3024", "#48382a", "#34281e"], "log": ["#6a5238", "#765c40"], "bean": ["#4c8a3a", "#5b9a44", "#3f7a32"], "beanflower": ["#c83a2c", "#d84a34"], "cabbage": ["#7ab08a", "#8fc09a", "#69a07c"], "cabbageheart": ["#b8d8a0", "#c8e2ae"], "sunleaf": ["#5a8a38", "#6a9a42"], "sunpetal": ["#f0b820", "#f8c838", "#e8a818"], "sunheart": ["#4a3020", "#5a3a24"], "gatepaint": ["#3f8a78", "#4a9684"], "root": ["#8a7458", "#776349"],
+  "shirt": ["#f4f2ea", "#ffffff", "#e8e6de"], "mast": ["#8f8474", "#7f7566", "#9d9282"], "heather": ["#8a5a8a", "#9a689a", "#7a4c7c"], "heathgreen": ["#5a6a3c", "#667646"],
+  "ice": ["#8ec8e0", "#a8d8ea", "#74b4d4", "#c0e4f0"], "dirtysnow": ["#d8dee2", "#c8ced2", "#e6ebee"], "kettle": ["#3a3a3e", "#46464a"], "hatred": ["#b8322c", "#c43c34"], "fiddle": ["#9a4a22", "#aa5628"], "leather": ["#6a4a30", "#5a3e28"],
+  "pebble": ["#8f938e", "#a5a7a0", "#7b807d", "#b5b0a4"], "glass_green": ["#4ab088", "#62c49a", "#3a9a78"], "glass_blue": ["#2a62c8", "#3a78dc", "#2450a8"], "glass_amber": ["#e09a30", "#eeb048", "#c88424"], "glass_clear": ["#c0e0dc", "#d4ece8"], "net": ["#6f6a52", "#807a60"],
+  "mangrove": ["#6a5644", "#75604c", "#5c4a3a"], "mangroveleaf": ["#3f7a4a", "#4d8a54", "#356a40", "#5a985c"], "mud": ["#5a4e3c", "#665944", "#4e4334"], "firefly": ["#d8f070", "#c8e858", "#e8f890"],
+  "bronze": ["#a87a3a", "#8a6430", "#6a8a70"], "larch": ["#5a4434", "#665040"], "larchneedle": ["#8aa84a", "#98b456"], "gentian": ["#2a4ac0", "#3a5ad0"], "wire": ["#4a4a4a"],
+  "gourd": ["#e07a1c", "#ec8a2a", "#cc6a14", "#d8902c"], "gourdlit": ["#ffb030", "#ff9a20"], "witchbark": ["#2c2428", "#362c30", "#221c20"], "fallleaf": ["#d0641c", "#c04a18", "#e08a2c", "#a83c18"],
+  "obelisk": ["#26262c", "#2e2e36", "#1e1e24"], "gilt": ["#f0c040", "#f8d060"], "slab": ["#dcd8d0", "#e8e4dc", "#cfcbc2"], "gravel": ["#a89cb0", "#b4a8ba"],
+  "karst": ["#a8aca4", "#b8bbb2", "#949a92"], "karstrust": ["#b08a68", "#a07c5c"], "ficus": ["#4a8a44", "#5a9a50", "#3c7638"], "wicker": ["#b48c50", "#a47e46"], "slate": ["#3c4448", "#465054"],
+  "iron": ["#5a5650", "#66605a", "#6e4e3a"], "skyrock": ["#8a8494", "#9a94a4", "#7a7484"],
+  "boot": ["#5a3e2a", "#4a3222", "#6a4a34", "#3e2e24"], "bootred": ["#b8342c"], "marigold": ["#f4c81c", "#fcd838"], "blackmud": ["#2a2620", "#34302a"]
+ }
+}

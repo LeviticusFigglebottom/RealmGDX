@@ -233,7 +233,9 @@ func _beside(t: CountryTerrain, poi: String, at: Vector2, dir: Vector2, key: int
 
 
 ## Off-road ground near `at` (a ring of tries): INF when none.
-func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int) -> Vector3:
+func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world_seed: int, level_m := 0.0) -> Vector3:
+	var best := Vector3.INF                              # with level_m: the most level of them over so many metres
+	var best_s := INF
 	var a0 := RealmRng.draw_f01(world_seed, ENTITY, STREAM_PLACE, key, 9) * TAU
 	for k in 16:
 		var a := a0 + float(k) * TAU * 0.381966
@@ -243,8 +245,43 @@ func _near(t: CountryTerrain, at: Vector2, r0: float, r1: float, key: int, world
 		if t.road_edge(q.x, q.y) < float((_r("off_road_m", [8.0, 18.0]) as Array)[0]):
 			continue
 		if ground_ok(t, q.x, q.y) == "":
-			return Vector3(q.x, t.height(q.x, q.y), q.y)
-	return Vector3.INF
+			if level_m <= 0.0:
+				return Vector3(q.x, t.height(q.x, q.y), q.y)
+			var s := unevenness(t, q, level_m)
+			if s < best_s - 0.01:
+				best_s = s
+				best = Vector3(q.x, t.height(q.x, q.y), q.y)
+	return best
+
+
+## The metres between the highest and the lowest of the ground round `q`, water and roads counted as cliffs.
+static func unevenness(t: CountryTerrain, q: Vector2, rad: float) -> float:
+	var lo := INF
+	var hi := -INF
+	var off := 0.0
+	for k in 13:
+		var d := 0.0 if k == 0 else (rad if k % 2 == 0 else rad * 0.55)
+		var p := q + Vector2(cos(TAU * float(k) / 12.0), sin(TAU * float(k) / 12.0)) * d
+		var h := t.height(p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+		if t.road_edge(p.x, p.y) < 1.0 or t.river_edge(p.x, p.y) < 1.0 or not t.building_clear(p.x, p.y):
+			off += 3.0
+	return hi - lo + off
+
+
+## The way from `p` to the nearest road, as a yaw: a scenic place turns its open side to whoever comes from there.
+static func road_yaw(roads: Array, p: Vector2) -> float:
+	var best := INF
+	var to := Vector2(0.0, 1.0)
+	for rd: Dictionary in roads:
+		var pts: PackedVector2Array = rd["points"]
+		for i in range(1, pts.size()):
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i - 1], pts[i])
+			if q.distance_to(p) < best:
+				best = q.distance_to(p)
+				to = q - p
+	return atan2(to.x, to.y)
 
 
 ## The metres to the next place on a road: one of road_gaps_m by weight.
@@ -384,12 +421,12 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 				continue
 			for k in at.size():
 				key += 1
-				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed)
+				var q := _near(t, at[int(ranked[k][1])] as Vector2, 10.0, 90.0, key, world_seed, ScenicStand.radius_of(poi))
 				if not q.is_finite() or t.biome(q.x, q.z) != bm or not _spaced(Vector2(q.x, q.z), poi, out):
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
-				var row := _row(poi, q, "scenic")
+				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z))})
 				out.append(row)
 				added.append(row)
 				break

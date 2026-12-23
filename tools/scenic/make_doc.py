@@ -7,6 +7,8 @@ import json, os, re, sys
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 D = json.load(open(os.path.join(R, "data/surfacing/scenic.json"), encoding="utf-8"))
 W = json.load(open(os.path.join(R, "data/surfacing/wild_places.json"), encoding="utf-8"))
+ACTS = json.load(open(os.path.join(R, "data/surfacing/nature_acts.json"), encoding="utf-8"))
+ITEMS = {**W["items"], **ACTS.get("items", {})}
 DOC = os.path.join(R, "docs/cloud/y/SCENIC.md")
 STOP = set("a an the of and in on to with that as at by it is its one two for from round under like no not which than small tall long row line".split())
 
@@ -25,7 +27,7 @@ def gives(p):
     got = []
     for m in p["more"]:
         e, g = m["effect"], []
-        if "item" in e: g.append(re.sub(r"^(a|an|the) ", "", W["items"][e["item"]]["name"] if isinstance(W["items"][e["item"]], dict) else str(W["items"][e["item"]])))
+        if "item" in e: g.append(re.sub(r"^(a|an|the) ", "", str(ITEMS.get(e["item"], e["item"].replace("_", " ")))))
         if "heal" in e: g.append("rest")
         if "drink" in e: g.append("water")
         if "tend_days" in e: g.append("care, spoken of")
