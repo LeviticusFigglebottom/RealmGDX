@@ -1,4 +1,4 @@
-# Result 1223_142639_dungeons (part, 11 to come, 16:33 UTC, by GT8)
+# Result 1223_142639_dungeons (part, 7 to come, 16:36 UTC, by GT8)
 - branch: claude/prod-moments-one@7ebcd06d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,8 +7,12 @@
 | moments_beast_nest | 0 | 130 | 0 | 0 |
 | moments_catacomb | 0 | 121 | 0 | 0 |
 | moments_crypt | 0 | 160 | 0 | 0 |
+| moments_delve_hold | 0 | 98 | 0 | 0 |
+| moments_haunted_manor | 0 | 125 | 0 | 0 |
 | moments_mine | 0 | 165 | 0 | 0 |
 | moments_ruin_hideout | 0 | 120 | 0 | 0 |
+| moments_sewer | 0 | 127 | 0 | 0 |
+| moments_siege_tunnel | 0 | 136 | 0 | 0 |
 | moments_smugglers_cove | 0 | 226 | 0 | 0 |
 | moments_spire | 1 | 108 | 0 | 0 |
 | moments_warren | 0 | 145 | 0 | 0 |
@@ -42,6 +46,20 @@ SUMMARY test_site_moments: 5 passed, 0 failed
 SUMMARY test_site_moments: 5 passed, 0 failed
 ```
 
+**moments_delve_hold** (rc=0, 98 s)
+```
+  [PASS] MO2 delve_hold: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 delve_hold: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+SUMMARY test_site_moments: 4 passed, 0 failed
+```
+
+**moments_haunted_manor** (rc=0, 125 s)
+```
+  [PASS] MO2 haunted_manor: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 haunted_manor: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
 **moments_mine** (rc=0, 165 s)
 ```
   [PASS] MO2 mine: staged in 6 of 6 levels, new faults of the walk [], no room in []
@@ -55,6 +73,21 @@ SUMMARY test_site_moments: 11 passed, 0 failed
   [PASS] MO2 ruin_hideout: staged in 6 of 6 levels, new faults of the walk [], no room in []
   [PASS] MO30 ruin_hideout: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
 SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
+**moments_sewer** (rc=0, 127 s)
+```
+  [PASS] MO2 sewer: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 sewer: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+SUMMARY test_site_moments: 5 passed, 0 failed
+```
+
+**moments_siege_tunnel** (rc=0, 136 s)
+```
+  [PASS] MO2 siege_tunnel: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 siege_tunnel: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+  [PASS] MO8 begun by the second player: it falls here too (true, in it ''), and only once: ["begun:0"]
+SUMMARY test_site_moments: 11 passed, 0 failed
 ```
 
 **moments_smugglers_cove** (rc=0, 226 s)
