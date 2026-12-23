@@ -728,6 +728,7 @@ func _register_session_subsystems() -> void:
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
 	RumourBook.register(self); MapKnowledge.register(self)  # cloud U parts 4/5: rumours heard, the map's knowledge (PLYR, rumours / map_knowledge)
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
+	ValleySickness.register(self)  # cloud WE: which towns' plague he was told of (TRVL, valley_sickness)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
@@ -3134,6 +3135,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyCourt.begin_load(self)  # W lord play: the court
 	ValleyExtendedSave.begin_load(self)
 	ValleyNeedsSave.begin_load(self)  # lane N needs
+	ValleySickness.begin_load(self)  # cloud WE
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh

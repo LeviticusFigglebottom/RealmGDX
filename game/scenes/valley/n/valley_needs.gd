@@ -365,7 +365,7 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 	last_exertion = ex
 	_exert_sum[slot] = 0.0
 	_exert_t[slot] = 0.0
-	var env := _env(slot, ex)
+	var env := ValleySickness.chill_env(host, _env(slot, ex), resting, minutes)      # cloud WE: the winter fever
 	var left := float(minutes) / 60.0
 	while left > 0.0001:
 		var h := minf(left, MAX_STEP_H)

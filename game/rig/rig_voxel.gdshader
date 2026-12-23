@@ -15,6 +15,8 @@ instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal br
 // 0 = solid .. 1 = gone: an ordered-dither cut (no blending, no sorting, no extra draw), set per character
 // by ActorFader when the figure stands between a third-person camera and its hero. Shadows stay whole.
 instance uniform float fade = 0.0;
+// 0 = hale .. 1 = deathly pale: the blood gone out of the skin (VoxelRig.set_pallor; cloud WE, the sick).
+instance uniform float pallor = 0.0;
 // Wood and leather: a hint of sheen only. At 0.25 the side of a brown boot in a low sun turned as pale as a bare foot.
 // No test sees a highlight: after a change look at rig/figure/tools/heads.gd only=leather.
 uniform float leather_spec = 0.06;
@@ -77,6 +79,10 @@ void fragment() {
 	} else {
 		// The sky fills shadows with blue, which turns a pale cheek grey: skin gives some of it back as warmth.
 		ALBEDO = abs(kind - KIND_SKIN) < 0.5 ? COLOR.rgb * vec3(1.0, 0.91, 0.80) : COLOR.rgb;
+		if (pallor > 0.0 && abs(kind - KIND_SKIN) < 0.5) {
+			float lum = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
+			ALBEDO = mix(ALBEDO, lum * vec3(1.02, 1.05, 0.96), pallor);
+		}
 		// Hair (MATTE): a little of the sun wraps round into its shade, warm, as light does through a mass of strands.
 		// Without it the sky alone lights the shaded side, and grey or white hair there reads as slate, a mail coif
 		// (creator sheet 27), fair hair as olive. Grey hair is warmed a little in its own colour too.

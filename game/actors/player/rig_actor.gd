@@ -1087,7 +1087,27 @@ func _animate(dt: float) -> void:
 	var pose := anim.evaluate(dt)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
+	_ill_pose(pose, dt)
 	_pose(pose)
+
+
+## Cloud WE: how sick he looks to others (0 hale .. 1; ValleySickness sets it from the shown stage of what he has): stooped,
+## pale, coughing into his fist. Looks only: in a fight, in the water, in the saddle or lying down it is not laid over.
+var illness := 0.0
+var ill_upright := false      # seen through his own eyes: pale, but the head is held still
+var _ill_t := 0.0
+var _ill_k := 0.0
+
+
+func _ill_pose(pose: Dictionary, dt: float) -> void:
+	rig.set_pallor(ResidentPoses.ILL_PALLOR * illness)
+	if illness <= 0.0 and _ill_k <= 0.0:
+		return
+	var at_ease := not ill_upright and fsm.state == ActionFSM.State.IDLE and carrier == null and is_on_floor() and anim.ready_w < 0.1 and not sprint
+	_ill_t += dt
+	_ill_k = move_toward(_ill_k, illness if at_ease else 0.0, dt * 2.0)
+	if _ill_k > 0.0:
+		ResidentPoses.ill(pose, _ill_t, weapon == null or anim.ready_w < 0.1 and anim.weapon_stance == &"fists", _ill_k)
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,
