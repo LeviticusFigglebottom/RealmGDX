@@ -5,9 +5,11 @@
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
 
 ## The red rows and their verdicts (each runs once more alone after the last row)
+**The three census rows (363, 364, 365) are one matter: this build draws a little more than the trunk in the inn, the valley and the hamlet, mostly new meshes with a material each. No fault a player meets; a cost.**
 - **Row 357, test_health_and_minute, HM2: old, the trunk has it with the same numbers** ([900, 960, 960, 1141.0] on 818bd4e4 too). After F9 the sky is back at the saved 18:41 (HM1 green), but the Chronicle's own clock stands at 15:00, where the journey began, not at 18:00.
 - **Row 363, test_ws9_census_inn: NEW in this build, green on 818bd4e4.** The inn is over its drawing budget: estimate_in_play 176, trunk 160 (170 allowed), materials 17, trunk 15 (15 allowed). In the census the inn has gained two meshes, each with a material of its own and a shadow (geometry 129 to 131).
 - **Row 364, test_ws9_census_valley: red on the trunk too, but this build is further over**: start view 66 (trunk 51, 35 allowed), worst heading 81 (67, 48), geometry 72 (59, 49), mesh surfaces 73 (60, 50). Thirteen meshes more than on the trunk, each with a material of its own (materials 6 to 19), ten of them cast a shadow: one shared material, or one mesh, would take back most of it.
+- **Row 365, test_ws9_census_hamlet: NEW in this build, green on 818bd4e4.** One material too many: 10, trunk 8 (9 allowed). What else moved in its census, trunk and here: estimate_in_play 207 to 217, estimate_in_play_worst 256 to 264, estimate_start_view 258 to 266, estimate_worst_heading 279 to 287, geometry 136 to 138, mesh_surfaces 141 to 143, shadow_casters 44 to 46, shadow_surfaces 44 to 46.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
