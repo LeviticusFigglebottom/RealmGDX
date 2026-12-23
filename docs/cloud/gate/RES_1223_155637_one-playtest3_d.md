@@ -3,7 +3,7 @@
 - **30 pass, 9 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 30
 
 **Core rows 344 (test_world_furnished_inn) to 381 (test_drop_words), taken by GT6 at the lead's word of 13:23 ET.** Counted as in GT7's and GT4's files: the list of b39e1a4d, 457 rows, the five lints first (306 test_wild_scenic_reach, 343 test_z_stations_purse). The row's number stands behind each suite. A red one runs once more alone, then on claude/one 818bd4e4.
-From 18:55 UTC on everything runs on the frozen tree **5ab9c11b** (lead, 13:48 ET); each row says its commit.
+From 18:52 UTC on everything runs on the frozen tree **5ab9c11b** (lead, 13:48 ET); each row says its commit.
 
 ## The red rows and their verdicts (each runs once more alone after the last row)
 **The three census rows (363, 364, 365) are one matter: this build draws a little more than the trunk in the inn, the valley and the hamlet, mostly new meshes with a material each. No fault a player meets; a cost.**
