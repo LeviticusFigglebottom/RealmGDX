@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 07:16 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout, 054554_dungeons test_wide_bodies -- --seeds=2 --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren, 063208_dungeons run_db_bots -- --mode=full --kinds=barrow,beast_nest,catacomb,cave,crypt,cult_shrine --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21; 11 suites waiting)
+Heartbeat: 2026-12-23 07:17 UTC (running: 054554_dungeons test_wide_bodies -- --seeds=2 --only=sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren, 063208_dungeons run_db_bots -- --mode=full --kinds=barrow,beast_nest,catacomb,cave,crypt,cult_shrine --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 063208_dungeons run_db_bots -- --mode=full --kinds=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern --sizes=den,hold,delve --skills=looker,steady --setting=wayfarer --seeds=21, 060123_one-trial2 test_home_land; 11 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -11,10 +11,10 @@ Heartbeat: 2026-12-23 07:16 UTC (running: 054554_dungeons test_wide_bodies -- --
 | 053618_one-trial | claude/pc-one-trial | 6578bc11 | 42/42 done, 11 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 8/8 done, 2 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 5/5 done, 3 red |
-| 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 2/12 done, 1 red |
+| 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 3/12 done, 2 red |
 | 054644_dungeons | claude/prod-moments | 3565a8fc | 4/4 done, 4 red |
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 4/4 done, 0 red |
-| 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
+| 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/9 done, 3 red |
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 13/13 done, 2 red |
 | 062433_dungeons | claude/prod-moments | 6676012c | 4/4 done, 4 red |
 | 063208_dungeons | claude/prod-looker | c99b5ec2 | 1/6 done, 0 red |
@@ -36,3 +36,4 @@ Heartbeat: 2026-12-23 07:16 UTC (running: 054554_dungeons test_wide_bodies -- --
 - 2026-12-23 06:46 UTC: GT6 takes 064420_people.
 - 2026-12-23 06:58 UTC: INBOX 02:10 ET read. GT7: the core rows of 024748_lead-one (second half) are yours, none begun here. GT8: 052001 (none begun here), 052006, 051943, 051948, 051952, 051957 are yours; GT6 keeps 054554, 063208, 063217, 063423. The people requests 041112, 041204, 041618, 044109 are superseded by 064420_people (claude/people-bearing bfe4d3ff); their RES files are GT4's and still being written, so the line stands here: GT4 may stop them. 053618_one-trial is answered (40 rows; short summary on top).
 - 2026-12-23 07:07 UTC: GT6 takes 070437_people.
+- 2026-12-23 07:16 UTC: **for the lead and Z: test_home_land is red on the feeder ad69750d (the old save: its own ground; saved again and loaded; stands on the old ground);** being run on pc-one-trial b6d58511.

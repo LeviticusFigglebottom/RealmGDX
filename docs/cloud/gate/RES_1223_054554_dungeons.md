@@ -1,6 +1,6 @@
-# Result 1223_054554_dungeons (part, 10 to come, by GT6)
+# Result 1223_054554_dungeons (part, 9 to come, by GT6)
 - branch: claude/prod-wide-bodies @ c9b28ceb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **1 pass, 1 red, 10 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
+- **1 pass, 2 red, 9 to come**; SCRIPT ERROR lines: 0; leaks at exit: none
 
 In one piece on c9b28ceb `--seeds=2` was not done after 1500 s (it had reached dragon_roost/s2/L2; the same test took under 22 minutes on 5eed965a), and the two plants were stopped at 1100 s. **It has become much slower.** So each of the three runs now goes in four parts, by kinds; together they cover all 25.
 WB5 in the first part (barrow to cult_shrine) is red **only because of the split**: those six kinds field no wide body ("0 wide ones"), and the check wants at least one. Nobody stood too near a wall.
@@ -9,10 +9,17 @@ WB5 in the first part (barrow to cult_shrine) is red **only because of the split
 |---|---|---|---|
 | test_wide_bodies -- --seeds=2 --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine | **FAIL** rc=1 | 400 | 0 |
 | test_wide_bodies -- --seeds=2 --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern | pass | 498 | 0 |
+| test_wide_bodies -- --seeds=2 --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout | **FAIL** rc=1 | 378 | 0 |
 
 **test_wide_bodies -- --seeds=2 --only=barrow,beast_nest,catacomb,cave,crypt,cult_shrine** (rc=1, 400 s)
 ```
   [FAIL] WB5 292 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
+SUMMARY: 7 passed, 1 failed
+```
+
+**test_wide_bodies -- --seeds=2 --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout** (rc=1, 378 s)
+```
+  [FAIL] WB5 277 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
 SUMMARY: 7 passed, 1 failed
 ```
 
@@ -56,5 +63,25 @@ levels 30, walks 55, longest graph 2693 ms, longest change of width 2.82 ms
   [PASS] WB6 a door narrower than he is opens: he went as 12 cells, now as 3, and comes to 0.2 m of the way out
   [PASS] WB6 45 doors opened before 242 wide bodies, 2 told apart anew, 0 kept in by their width []
 SUMMARY: 8 passed, 0 failed
+```
+
+## whole output: test_wide_bodies -- --seeds=2 --only=insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  width 15 cells: ["bone_dragon", "canyon_wyvern"]
+  width 9 cells: ["chalk_giant", "crow_murder", "roc"]
+  width 6 cells: ["crystal_golem", "frost_giant", "green_man", "stone_giant"]
+  width 12 cells: ["kraken_spawn", "prism_drake", "river_drake", "salamander_drake"]
+  [PASS] WB1 103 figures in 5 widths, [] without a radius
+  [PASS] WB1 a boss of 1.13 m asks for 12 cells
+levels 30, walks 14, longest graph 1419 ms, longest change of width 0.99 ms
+  SQUEEZED lava_depth/s1/L0 L0R04 ["salamander_drake"]: 1 of 122 steps
+  [PASS] WB2 14 walks: 0 species shut in, 0 no more to the door
+  [PASS] WB3 112 pushes against the walls, 0 ended too near []
+  [PASS] WB4 100 put in tight places, 0 stayed there []
+  [FAIL] WB5 277 bodies fielded, 0 wide ones, 0 stand too near a wall and are not named []
+  [PASS] WB6 a door narrower than he is opens: he went as 12 cells, now as 3, and comes to 0.2 m of the way out
+  [PASS] WB6 49 doors opened before 184 wide bodies, 0 told apart anew, 0 kept in by their width []
+SUMMARY: 7 passed, 1 failed
 ```
 
