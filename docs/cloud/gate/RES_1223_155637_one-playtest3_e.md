@@ -1,5 +1,5 @@
-# Result 1223_155637_one-playtest3_e (part, 4 to come, 18:50 UTC, by GT8)
-- branch: claude/pc-playtest3@c6f5dee3,; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+# Result 1223_155637_one-playtest3_e (part, 2 to come, 18:53 UTC, by GT8)
+- branch: claude/pc-playtest3@c6f5dee3, some rows @5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
@@ -19,9 +19,11 @@
 | 396_test_two_slot_valley_soak | 0 | 42 | 0 | 0 |
 | 397_test_four_slot_lockstep_soak | 0 | 42 | 0 | 1 |
 | 398_test_qa_first_hour_and_save_fuzz_bot | 0 | 43 | 0 | 0 |
+| 398_test_qa_first_hour_and_save_fuzz_bot_on_5ab9c11b | 0 | 61 | 0 | 0 |
 | 399_test_save_scale_recovery_and_migration | 0 | 5 | 0 | 0 |
 | 400_test_save_released_formats | 0 | 52 | 0 | 0 |
 | 401_test_l10n_runtime_leak_audit | 0 | 50 | 0 | 0 |
+| 401_test_l10n_runtime_leak_audit_on_5ab9c11b | 0 | 58 | 0 | 0 |
 | 402_test_settlement_start | 0 | 68 | 0 | 0 |
 | 403_test_settlement_people | 0 | 48 | 0 | 0 |
 | 404_test_settlement_doors | 0 | 289 | 0 | 0 |
@@ -122,6 +124,14 @@ ok   [FUZZ_3_DEED] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verificat
 ok   [FUZZ_4_FINAL] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
 ```
 
+**398_test_qa_first_hour_and_save_fuzz_bot_on_5ab9c11b** (rc=0, 61 s)
+```
+ok   [FUZZ_1_MARKET] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+ok   [FUZZ_2_QUEST] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+ok   [FUZZ_3_DEED] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+ok   [FUZZ_4_FINAL] SaveGame.validate_file passed Format-3 CRC/TLV/END_ verification
+```
+
 **399_test_save_scale_recovery_and_migration** (rc=0, 5 s)
 ```
 ```
@@ -132,6 +142,11 @@ RELEASED_SAVE_FORMATS_SUMMARY: passed=50 failed=0
 ```
 
 **401_test_l10n_runtime_leak_audit** (rc=0, 50 s)
+```
+L10N_RUNTIME_LEAK_AUDIT_SUMMARY: passed=16 failed=0 accessed_keys=270
+```
+
+**401_test_l10n_runtime_leak_audit_on_5ab9c11b** (rc=0, 58 s)
 ```
 L10N_RUNTIME_LEAK_AUDIT_SUMMARY: passed=16 failed=0 accessed_keys=270
 ```
