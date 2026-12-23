@@ -679,12 +679,15 @@ func _move(dt: float) -> void:
 	var before := global_position
 	var was_floor := on_floor
 	var vy_before := velocity.y
+	# The river's pull is not his own movement: added for the step only, as a knock is (cloud WE, docs/cloud/we/water.md).
+	var drift := swim_info.get("drift", Vector3.ZERO) as Vector3 if not leaping() else Vector3.ZERO
+	velocity += drift
 	move_and_slide()
 	if not is_swimming:
 		_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
-	velocity.x -= knock.x
-	velocity.z -= knock.z
+	velocity.x -= knock.x + drift.x
+	velocity.z -= knock.z + drift.z
 	if is_swimming:
 		# Water exit assist: step cleanly onto a low bank when swimming into shore.
 		if is_on_wall() and bool(swim_info.get("near_surface", false)):

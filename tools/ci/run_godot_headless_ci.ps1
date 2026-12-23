@@ -73,6 +73,7 @@ $godotSuites = @(
     # Cloud WE: the wind on arrows, the mark that shows it, its planted faults (seconds).
     @{ Name = "test_we_wind_shot"; Script = "res://scenes/valley/we/tests/test_we_wind_shot.gd" },
     @{ Name = "test_we_roads_unit"; Script = "res://tests/we/test_we_roads_unit.gd" },
+    @{ Name = "test_we_water_unit"; Script = "res://tests/we/test_we_water_unit.gd" },
     @{ Name = "test_weather_lands"; Script = "res://world/weather/tests/test_weather_lands.gd" },
     @{ Name = "test_we_horse_unit"; Script = "res://scenes/valley/we/tests/test_we_horse_unit.gd" },
     @{ Name = "test_we_sight"; Script = "res://scenes/valley/tests/test_we_sight.gd" },
@@ -237,6 +238,7 @@ $godotSuites = @(
     @{ Name = "test_we_sickness_journey"; Script = "res://scenes/valley/we/tests/test_we_sickness_journey.gd" },
     @{ Name = "test_we_settlement_sky"; Script = "res://scenes/valley/we/tests/test_we_settlement_sky.gd" },
     @{ Name = "test_we_roads_e2e"; Script = "res://tests/we/test_we_roads_e2e.gd" },
+    @{ Name = "test_we_water_e2e"; Script = "res://tests/we/test_we_water_e2e.gd" },
     @{ Name = "test_we_country_e2e"; Script = "res://tests/we/test_we_country_e2e.gd" },
     @{ Name = "test_we_ice_e2e"; Script = "res://tests/we/test_we_ice_e2e.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).

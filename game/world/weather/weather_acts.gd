@@ -366,3 +366,27 @@ static func air_c(from: Variant) -> float:
 	if t < cold_from:
 		return cold_from + (t - cold_from) * bears(ws, &"cold")
 	return heat_from + (t - heat_from) * bears(ws, &"heat") if t > heat_from else t
+
+
+# ------------------------------------------------------------------ the rivers (docs/cloud/we/water.md)
+
+static func river_num(key: String, d: float) -> float:
+	return float((rules().get("river", {}) as Dictionary).get(key, d))
+
+
+## How the rivers run, in a word: &"low", &"high" (it pulls) or &"flood" (no horse takes it).
+static func river_state(from: Variant) -> StringName:
+	return river_word(river01(from))
+
+
+static func river_word(r: float) -> StringName:
+	if r >= river_num("flood", 0.65):
+		return &"flood"
+	return &"high" if r >= river_num("high", 0.3) else &"low"
+
+
+## What a river at height `r` (0..1) is to the world: {rise: metres over its low level, quick: its current against that at low
+## water, silt: how brown}. The drawn water, the depth and the pull are all made of these three.
+static func river_ways(r: float) -> Dictionary:
+	var u := clampf(r, 0.0, 1.0)
+	return {"rise": u * river_num("rise_m", 0.45), "quick": lerpf(1.0, river_num("quick", 2.0), u), "silt": smoothstep(0.1, river_num("flood", 0.65), u)}

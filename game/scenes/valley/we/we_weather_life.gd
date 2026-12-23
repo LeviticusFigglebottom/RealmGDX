@@ -280,6 +280,8 @@ func answer(npc: int, old := false) -> String:
 	var t := String(pool[posmod(pick, pool.size())])
 	if not c.is_empty():
 		t = t.replace("{when}", when_word(_minute(), float(c["in_hours"]))).replace("{hours}", hours_word(float(c["in_hours"])))
+	if v != null and v.get(&"world") is ValleyWorld and (v.get(&"world") as ValleyWorld).region != null:
+		t += String((doc().get("river", {}) as Dictionary).get(String(WeatherActs.river_state(v)), ""))
 	var knee: Array = doc().get("knee", [])
 	var ws := WeatherActs.sim_of(v)
 	var dry: Array = doc().get("drought", [])
