@@ -82,3 +82,6 @@ Answer in one line first, yes or no, then the three worst things. A fault of the
 ## 2026-12-22 21:03 ET, lead: the river's cure is in, new sha of the candidate
 `claude/trial-s4b-next` = `1e284f877366227848e67b413e82864227c35928`: 9685a4aa0 + Z's 3db21c6d7 joined with the whistle, + the card calls the barrow by its one name. Nothing else changed: runs already going on 9685a4aa0 keep their worth, **do not start them again**. Only point 6 (the horse) please on the new sha: (-58, 20), and the whistle from over the river, where she stopped in the water at (-76, 12) and never came again; does the cure help her there too, without a rider?
 Known and coming: a heap of rubble in the Vault's hole. The street net without edges is with the people lane, thank you both.
+
+## 2026-12-22 21:10 ET, lead: the candidate's horse, newest sha
+`claude/trial-s4b-next` = `d21acc66ca37e769c0478dbc504828ca533f1579`: the river part of Z's 0ae4f9763 on top (ledges under the bank; the whistled horse at (-76, 12)). Horse files and their test only. **Point 6 (the horse) on this sha**; every other run already going keeps its worth.
