@@ -1449,6 +1449,7 @@ func _bind_hud_orchestrator() -> void:
 	ValleyFirstHour.of(self).bind()  # cloud Z first hour: the goal line and the notices' gate, before the feed's first poll
 	hud_orchestrator.bind_world(ctx)
 	_bind_pad_pages()
+	preload("res://world/mapknow/known_land_page.gd").bind(self)      # cloud U: what this slot knows of the valley, drawn in the atlas and on the hub's map
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
