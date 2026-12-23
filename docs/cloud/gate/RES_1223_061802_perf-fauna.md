@@ -1,4 +1,4 @@
-# Result 1223_061802_perf-fauna (partial, 06:49 UTC, by GT5; 9 of 10)
+# Result 1223_061802_perf-fauna (final, 07:19 UTC, by GT5; 10 of 10)
 - branch: claude/prod-perf-fauna @ 3f7de64d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 3 other jobs beside; SCRIPT ERROR 0
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
@@ -12,8 +12,7 @@
 | test_settlement_animals | PASS | 48 | 1.5 | 0 | 0 |
 | test_wildlife_ecology_integrated | PASS | 2 | 0.3 | 0 | 1 |
 | test_walk_smooth | PASS | 910 | 4.3 | 0 | 0 |
-
-Still to come: test_stealth_gather_integrated
+| test_stealth_gather_integrated | PASS | 2 | 0.2 | 0 | 0 |
 
 test_herds_unseen:
 ```
