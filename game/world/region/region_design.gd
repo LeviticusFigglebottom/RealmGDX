@@ -43,6 +43,7 @@ const FLOOR_FAR_M := 240.0
 const RIM_FROM_M := 300.0             # the far ring's closing rim begins this far past the open pages' edge,
 const RIM_FULL_M := 640.0             # ... stands in full from here to the ring's end (768 m),
 const RIM_Y := 230.0                  # ... and is this high at least (`sample_vista_height`),
+const RIM_PEAK_M := 110.0             # ... with peaks up to this much higher,
 const RIM_OVER_M := 12.0              # ... and at least this much over the highest ground inside the unseen wall (`rim_y`)
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
@@ -2359,7 +2360,9 @@ func sample_vista_height(x: float, z: float) -> float:
 	var h := design_height(x, z)
 	var d := maxf(absf(x), absf(z)) - ext
 	if d > RIM_FROM_M:
-		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (rim_y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383))
+		# Peaks and saddles stand on it, so that the end of the world has a mountain's outline and never a wall's.
+		var ridge := 1.0 - absf(2.0 * _fb(x * 0.0052 - 3.1, z * 0.0052 + 8.4, 3, 389) - 1.0)
+		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (rim_y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383) + RIM_PEAK_M * ridge * ridge)
 		if h < rim:
 			h = rim
 	return h

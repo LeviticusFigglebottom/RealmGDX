@@ -199,6 +199,16 @@ static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float
 	return vol.build_mesh(from, to, scale, offset)
 
 
+## Whoever merges the prefab's surfaces with others itself (RegionSites) wants the arrays, not a mesh to read back from the card.
+var surfaces_only := false
+
+
+func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
+	if surfaces_only and vol.has_method(&"mesh_surfaces"):
+		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
+	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
+
+
 ## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
 ## and in build_structure is the same offset in metres, which lights, doors and chimney tops are written in.
 ## Collision triangles INSIDE solid masses: one horizontal sheet every half metre wherever two stacked voxels are
@@ -493,8 +503,8 @@ func finish_structure(g: Dictionary) -> Dictionary:
 				"color": Color(float(l[3]), float(l[4]), float(l[5]), float(l[6])), "energy": 1.5, "range": 6.0})
 		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
 		solid_slices(vol, off, scol)
-		out.merge({"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
-			"col": scol,
+		out.merge(_drawn(vol, Vector2i(lot.x + 4, lot.z + 4), off / S))
+		out.merge({"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
@@ -508,10 +518,10 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
-	var out2 := {"mesh": mesh_of(vol, Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
-		"col": ccol,
+	var out2 := _drawn(vol, Vector2i(sz.x, sz.z), off2 / S)
+	out2.merge({"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-		"hooks": [], "top": _chimney_top(vol, off2)}
+		"hooks": [], "top": _chimney_top(vol, off2)})
 	if meta.has("front_door"):
 		var fd: Array = meta["front_door"]
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
@@ -536,10 +546,14 @@ func coarse_arrays(g: Dictionary, half: VoxelVolume) -> Array:
 		var hi2 := _v3i(meta["hi"])
 		off = Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(int(meta["y0"])), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var hs := half.get_size()
-	var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
 	var bt := Kit.Batch.new()
-	if is_instance_valid(m):
-		bt.add_mesh(m, Transform3D.IDENTITY)
+	if half.has_method(&"mesh_surfaces"):
+		for hf: Array in half.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0), merged_on()):
+			bt.add_arrays(hf[0] as Array, Transform3D.IDENTITY, bool(hf[1]))
+	else:
+		var m := mesh_of(half, Vector2i.ZERO, Vector2i(hs.x, hs.z), S * 2.0, off / (S * 2.0))
+		if is_instance_valid(m):
+			bt.add_mesh(m, Transform3D.IDENTITY)
 	var out: Array = [null, null]
 	for sf: Array in RegionPager.batch_surfaces(bt, null, null):
 		out[1 if bool(sf[2]) else 0] = sf[0]
@@ -1153,8 +1167,8 @@ func _falls_rock(sd: int) -> Dictionary:
 		for y in int(b[2]):
 			var t := float(y) / float(b[2])
 			var rr: float = float(b[3]) * pow(1.0 - t * t * t, 0.5) + 0.5 * sin(float(y) * 0.45 + float(b[0]))
-			# Dark where the water keeps it wet, moss on the crown.
-			p.drum(&"dark" if t < 0.3 else (&"dstone" if t < 0.85 else &"stone"), int(b[0]) + int(t * 2.0), int(b[1]), y, y, maxf(rr, 1.5))
+			# Dark stone, moss on the crown. (A black foot read as a hollow under the boulder wherever it stood dry.)
+			p.drum(&"dstone" if t < 0.85 else &"stone", int(b[0]) + int(t * 2.0), int(b[1]), y, y, maxf(rr, 1.5))
 		p.drum(&"moss", int(b[0]) + 2, int(b[1]), int(b[2]) - 1, int(b[2]) - 1, float(b[3]) * 0.45)
 	return _finish(p)
 
@@ -1528,7 +1542,11 @@ func _bench(sd: int) -> Dictionary:
 	p.box(&"oak", -14, 0, -3, -12, 7, 3)
 	p.box(&"oak", 12, 0, -3, 14, 7, 3)
 	p.slab(&"plank", -16, 8, -4, 16, 9, 4, 1)
-	p.slab(&"plank", -16, 10, -4, 16, 16, -4, 3)
+	# The back: two rails on three uprights with air between them, so it is a bench from behind too and not a board.
+	p.slab(&"plank", -16, 11, -4, 16, 13, -4, 3)
+	p.slab(&"plank", -16, 15, -4, 16, 16, -4, 2)
+	for ux: int in [-15, -1, 14]:
+		p.box(&"oak", ux, 8, -5, ux + 1, 17, -5)
 	p.hook("sit", 0, 6)
 	return _finish(p)
 
@@ -1685,7 +1703,11 @@ func _flower_tubs(sd: int) -> Dictionary:
 	p.box(&"oak", -14, 0, -3, -12, 7, 3)
 	p.box(&"oak", 12, 0, -3, 14, 7, 3)
 	p.slab(&"plank", -16, 8, -4, 16, 9, 4, 1)
-	p.slab(&"plank", -16, 10, -4, 16, 16, -4, 3)
+	# The back: two rails on three uprights with air between them, so it is a bench from behind too and not a board.
+	p.slab(&"plank", -16, 11, -4, 16, 13, -4, 3)
+	p.slab(&"plank", -16, 15, -4, 16, 16, -4, 2)
+	for ux: int in [-15, -1, 14]:
+		p.box(&"oak", ux, 8, -5, ux + 1, 17, -5)
 	p.hook("sit", 0, 6)
 	return _finish(p)
 
@@ -2206,6 +2228,14 @@ func _jetty(sd: int) -> Dictionary:
 		p.fill(p.one(&"oak", px), px, -56, pz, px + 2, top, pz + 2)
 		if top > 0:
 			p.fill(p.one(&"rope", 0), px - 1, 5, pz - 1, px + 3, 6, pz + 3)
+	# Fender posts under its edge down to the bed, too close for a man: under the deck a swimmer found no way out, and in plate he
+	# walked in along the bed.
+	for run: Array in [[-99, -43, -18, -43], [-99, 42, -18, 42], [-99, -43, -99, 42], [-18, -43, -18, -15], [-18, 14, -18, 42], [-15, -13, 98, -13], [-15, 12, 98, 12]]:
+		var n := maxi(absi(int(run[2]) - int(run[0])), absi(int(run[3]) - int(run[1]))) / 10
+		for k in n + 1:
+			var fx := int(run[0]) + (int(run[2]) - int(run[0])) * k / n
+			var fz := int(run[1]) + (int(run[3]) - int(run[1])) * k / n
+			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -56, fz, fx + 1, -5, fz + 1)
 	# Lantern post, net rack, fish barrel and baskets.
 	p.fill(p.one(&"oak", 1), -98, 0, 20, -97, 40, 21)
 	p.fill(p.one(&"oak", 1), -98, 39, 20, -92, 40, 21)
@@ -2283,17 +2313,31 @@ func _bridge(sd: int) -> Dictionary:
 			p.fill(sto[posmod((x + 300) / 16, sto.size())], x, yt + 14, int(zs[0]) - 1, x, yt + 15, int(zs[1]) + 1)
 	# Cutwaters: pointed stone prows on both faces of the two piers, capped below the springing.
 	for pc: int in [-75, 75]:
-		for d in 14:
-			var hw := 16 - d
-			p.fill(sto[posmod(d, sto.size())], pc - hw, -80, -51 - d, pc + hw - 1, -8 - d, -51 - d)
-			p.fill(sto[posmod(d + 1, sto.size())], pc - hw, -80, 50 + d, pc + hw - 1, -8 - d, 50 + d)
+		# Laid in courses of blocks half a metre long, each tier under a weathered coping: slices a finger thick stood here, a nest
+		# of plates at the waterline.
+		for tier: Array in [[0, 8, 14, -7], [8, 15, 7, -13]]:
+			for d in range(int(tier[0]), int(tier[1])):
+				var hw := int(tier[2])
+				var top := int(tier[3])
+				for y0 in range(-80, top + 1, 6):
+					var row := (y0 + 80) / 6
+					var x := -hw
+					while x < hw:
+						var blk := (x + 48 + (row & 1) * 4) / 8
+						var x1 := mini(x + 7 - (x + 48 + (row & 1) * 4) % 8, hw - 1)
+						var idv := int(sto[posmod(row, sto.size())]) if y0 + 6 > top else int(ash[posmod(blk * 5 + row * 3 + int(tier[2]), ash.size())])
+						p.fill(idv, pc + x, y0, -51 - d, pc + x1, mini(y0 + 5, top), -51 - d)
+						p.fill(idv, pc + x, y0, 50 + d, pc + x1, mini(y0 + 5, top), 50 + d)
+						x = x1 + 1
 	# Moss and damp at the waterline.
 	var moss: Array = pal.groups[&"moss"]
 	for k in 60:
 		var mx := -HALF + int(p.r(k) * float(HALF * 2 - 12))
 		var face := -50 if (k & 1) == 0 else 49
 		if p.vol.get_voxel(p.cx + mx, p.gy - 20, p.cz + face) != 0:
-			p.fill(moss[k % moss.size()], mx, -26 + int(p.r(k + 90) * 4.0), face, mx + 4 + int(p.r(k + 40) * 6.0), -19 + int(p.r(k + 70) * 5.0), face)
+			for i in 5 + int(p.r(k + 40) * 6.0):                # a ragged beard, not a plate
+				var h := int((1.0 - absf(float(i) - 4.0) / 7.0) * (3.0 + p.r(k + 70) * 5.0) + p.r(k * 13 + i) * 3.0)
+				p.fill(moss[(k + i) % moss.size()], mx + i, -27, face, mx + i, -27 + h, face)
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
 	# Lanterns on iron posts at the quarter points of each parapet.
 	for lx: int in [-140, 139]:
@@ -2794,7 +2838,11 @@ func _smith_stock(sd: int) -> Dictionary:
 		p.fill(p.one(&"iron", k), -4 + k * 2, 1, -22, -4 + k * 2, 30, -22)
 	# Horseshoe board.
 	p.box(&"oak", 26, 0, -24, 27, 34, -23)
-	p.slab(&"plank", 20, 18, -22, 34, 32, -22, 3)
+	p.slab(&"plank", 20, 18, -22, 34, 32, -22, 5)
+	for jy: int in [22, 27]:                              # three boards, held by battens behind
+		p.fill(p.one(&"oak", 0), 20, jy, -22, 34, jy, -22)
+	for bx: int in [21, 32]:
+		p.box(&"oak", bx, 17, -23, bx + 1, 33, -23)
 	for k2 in 6:
 		var hx := 22 + (k2 % 3) * 4
 		var hy := 20 + (k2 / 3) * 6
