@@ -464,6 +464,7 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
         const fx cap = fx_from_int(40 + 30 * home.tier);
         const fxl capv = fxl_mul(cap, FX_ONE);
         const bool cap_fast = capv < (1ll << 30);
+        const bool pass_shut = w.road_weather.pass == RP_SHUT && w.road_weather_at(home.x, home.z);
         fxl qcap[NUM_GOODS]; fx ask[NUM_GOODS];
         int sg[NUM_GOODS], ns = 0;
         for (int g = 0; g < NUM_GOODS; ++g) {
@@ -484,6 +485,7 @@ void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const Entit
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const EcoPassCache::SettSnap& d = sett[j];
+            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.13: nobody sets out over a shut pass
             if (home_at_war) {
                 if (w.at_war(home.owner, d.owner)) continue;
                 if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
@@ -616,6 +618,7 @@ void intent_caravan(Ctx& c) {
         const bool home_hostile_army = home_at_war && id_serial(home.owner) < w.faction_has_hostile_army.size() &&
                                        w.faction_has_hostile_army[id_serial(home.owner)] != 0;
         const fxl capv = fxl_mul(cap, FX_ONE);
+        const bool pass_shut = w.road_weather.pass == RP_SHUT && w.road_weather_at(home.x, home.z);
         fxl qcap[NUM_GOODS]; fx ask[NUM_GOODS];
         int sg[NUM_GOODS], ns = 0;
         for (int g = 0; g < NUM_GOODS; ++g) {
@@ -630,6 +633,7 @@ void intent_caravan(Ctx& c) {
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
+            if (pass_shut && w.over_mountain(home.x, home.z, d.x, d.z)) continue;   // §20.13: nobody sets out over a shut pass
             if (home_at_war) {
                 if (w.at_war(home.owner, d.owner)) continue;
                 if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
@@ -687,7 +691,7 @@ void intent_caravan(Ctx& c) {
 // the hazard that cost most days, place = the town nearest to it, payload {days, new arrival}). Each draw is one
 // counter draw keyed on (caravan, tick); caravans are visited in ascending id. No player: never called.
 const char* caravan_hazard_token(u8 h) {
-    static const char* n[] = {"none", "weather", "war", "bandits", "beasts"};
+    static const char* n[] = {"none", "weather", "war", "bandits", "beasts", "mud", "snow", "storm", "pass_shut"};
     return h < CH_COUNT ? n[h] : "unknown";
 }
 namespace {
@@ -717,6 +721,7 @@ void caravan_raided(World& w, Party& p, EntityId near, u8 why, EntityId agent) {
 }
 } // namespace
 
+constexpr u32 kPassWaitDays = 3;      // a caravan at a shut pass waits so long before it looks again
 void caravan_hazards(World& w, Tick t) {
     const Params& P = w.P;
     if (w.live_caravans.empty() || (P.car_weather <= 0 && P.car_war <= 0 && P.car_raid <= 0)) return;
@@ -748,7 +753,26 @@ void caravan_hazards(World& w, Tick t) {
         }
         u32 days[CH_COUNT] = {};
         EntityId agent[CH_COUNT] = {};
-        if (P.car_weather > 0) {
+        // The players' own sky where the host has told it (§20.13), the season's dice everywhere else.
+        i32 foot_x = x, foot_z = z;
+        if (P.car_weather > 0 && w.road_weather_at(x, z)) {
+            const RoadWeather& rw = w.road_weather;
+            const Settlement& hs = w.settlement(p.home);
+            const Settlement& gs = w.settlement(p.goal);
+            const bool high = rw.pass != RP_OPEN && w.over_mountain(hs.x, hs.z, gs.x, gs.z);
+            if (high && rw.pass == RP_SHUT) {
+                if (t < p.depart) continue;                          // it stands at the foot of the pass already
+                if (t < p.arrive) {
+                    days[CH_PASS_SHUT] = kPassWaitDays;
+                    // It stands on the near side: at the leg's start when it has got past the first height on paper.
+                    if (!w.over_mountain(x, z, gs.x, gs.z)) { foot_x = p.x; foot_z = p.z; }
+                }
+            } else if (rw.cart_loss) {
+                RngCursor r(w.R, pid, Stream::TRV_Weather, (u64)t);
+                const fx pw = fx_mul(FXR((i64)rw.cart_loss * (high ? 2 : 1), 10000), P.car_weather);
+                if (r.chance(pw)) days[rw.why] = 1 + (rw.why == CH_STORM ? r.below(2) : 0);
+            }
+        } else if (P.car_weather > 0) {
             fx pw = fx_mul(kSeason[season], P.car_weather);
             if (biome == BC_UPLAND || biome == BC_MOUNTAIN) pw = fx_mul(pw, fx_from_int(2));
             else if (biome == BC_WETLAND) pw = fx_mul(pw, F(3, 2));
@@ -790,6 +814,7 @@ void caravan_hazards(World& w, Tick t) {
         for (u8 k = 1; k < CH_COUNT; ++k) { total += days[k]; if (days[k] > days[main]) main = k; }
         if (!total) continue;
         if (total > 5) total = 5;
+        if (days[CH_PASS_SHUT]) { x = foot_x; z = foot_z; }
         const Tick d = (Tick)total * TICKS_PER_DAY, leg = p.arrive - p.depart;
         p.depart += d; p.arrive += d;
         const Tick el = t - p.depart;                                 // the caravan stays where it stands

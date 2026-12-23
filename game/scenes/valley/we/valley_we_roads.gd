@@ -1,0 +1,188 @@
+class_name ValleyWeRoads
+extends Node
+## The weather on the roads (cloud WE; WeatherActs is the one source, docs/cloud/we/roads.md). Made by LivingValley beside
+## ValleyRoadTravel. It
+##   - puts the ground's pace under the feet of whoever walks the valley (the player, his horse, those he fights or walks
+##     with, the carts and the travellers of the road), with one word when the way first turns bad;
+##   - tells the Chronicle the weather that lies here (Chronicle.set_road_weather, SIM_CONTRACT §20.13), so the caravans and
+##     hosts near by meet the sky the player sees, and the news says what it was;
+##   - answers what a trip costs in this weather, and which way it can go when a pass is shut (`way`).
+## Nothing here is saved: all of it is read off the saved ground of the weather and the Chronicle's own save.
+
+const NODE_NAME := "ValleyWeRoads"
+const TICK_S := 0.25
+## From this much lying snow a foot and a hoof are heard in it.
+const SNOW_FELT := 0.2
+const MUD_FELT := 0.15
+const ROOF_M := 9.0
+
+var host: Node = null
+var told := {}                    # what the Chronicle was last told
+var said_day := {}                # slot -> the day and the reason last spoken of
+var last_word := ""
+var _accum := TICK_S
+var _told_id := 0
+
+
+static func of(p_host: Node) -> ValleyWeRoads:
+	var n := p_host.get_node_or_null(NODE_NAME) as ValleyWeRoads if p_host != null else null
+	if n != null:
+		return n
+	n = ValleyWeRoads.new()
+	n.name = NODE_NAME
+	n.host = p_host
+	p_host.add_child(n)
+	return n
+
+
+func _session() -> ValleySession:
+	return host.get(&"session") as ValleySession if host != null and is_instance_valid(host) else null
+
+
+func _process(dt: float) -> void:
+	_accum += dt
+	if _accum < TICK_S:
+		return
+	_accum = 0.0
+	tick()
+
+
+func tick() -> void:
+	var s := _session()
+	if s == null or s.weather_sim == null or not bool(host.get(&"_ready_done")):
+		return
+	tell_chronicle(s)
+	var slot := int(host.get(&"local_slot"))
+	var a := host.get(&"player_actor") as RigActor
+	var under := bool(host.get(&"_in_dungeon"))
+	var firm := true
+	if a != null and is_instance_valid(a):
+		firm = under or _roofed(a)
+		var paved := firm or _paved(a.global_position)
+		a.ground_pace = 1.0 if firm else WeatherActs.pace(s, WeatherActs.FOOT, paved)
+		_say(s, slot, a, firm or paved)
+	var foes := host.get(&"combat_encounters") as ValleyCombatEncounters
+	if foes != null and is_instance_valid(foes):
+		var share := 1.0 if under else WeatherActs.pace(s, WeatherActs.FOOT)
+		for f: Dictionary in foes._fighters:
+			var fa: Variant = f.get("actor")
+			if fa is RigActor and is_instance_valid(fa):
+				(fa as RigActor).ground_pace = share if a == null or a.ground_pace < 1.0 else 1.0     # nobody fights on a better footing than he
+	var mounts := ValleyMounts.of(host) if host.has_node(ValleyMounts.NODE_NAME) else null
+	if mounts != null:
+		for hv: Variant in (mounts.bodies.get(slot, {}) as Dictionary).values():
+			var hb := hv as HorseBody
+			if hb != null and is_instance_valid(hb):
+				hb.ground_pace = 1.0 if under else WeatherActs.pace(s, WeatherActs.HORSE, _paved(hb.global_position))
+	var ai := host.get(&"ai_director") as AiDirector
+	if ai != null and is_instance_valid(ai):
+		if ai.traffic != null and is_instance_valid(ai.traffic):
+			ai.traffic.pace_foot = WeatherActs.pace(s, WeatherActs.FOOT)
+			ai.traffic.pace_cart = WeatherActs.pace(s, WeatherActs.CART)
+		if ai.roadside_travellers != null and is_instance_valid(ai.roadside_travellers):
+			ai.roadside_travellers.pace = WeatherActs.pace(s, WeatherActs.FOOT)
+
+
+## Laid stone, a plank deck, a floor: only a share of the mud and snow lies on it.
+func _paved(p: Vector3) -> bool:
+	var w := host.get(&"world") as ValleyWorld
+	return ValleyGround.surface_at(w, p + Vector3(0.0, 0.05, 0.0)) in [int(VoxelPalette.Surface.STONE), int(VoxelPalette.Surface.WOOD)]
+
+
+## Something solid over his head: no mud and no snow under it.
+func _roofed(a: RigActor) -> bool:
+	if not a.is_inside_tree():
+		return false
+	var from := a.global_position + Vector3(0.0, RigActor.HEIGHT + 0.1, 0.0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, ROOF_M, 0.0), 1, [a.get_rid()])
+	return not a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## One word when he first steps into it, and again only when it is something else or another day.
+func _say(s: ValleySession, slot: int, a: RigActor, firm: bool) -> void:
+	if firm or Vector2(a.velocity.x, a.velocity.z).length() < 0.6 and a.carrier == null:
+		return
+	var who := WeatherActs.HORSE if a.carrier != null else WeatherActs.FOOT
+	var why := WeatherActs.pace_why(s, who)
+	if why == &"":
+		return
+	@warning_ignore("integer_division")
+	var key := "%s %d" % [why, s.weather_sim.current_tick / 1440 / 3]
+	if String(said_day.get(slot, "")) == key:
+		return
+	said_day[slot] = key
+	last_word = ValleyRoadTravel.word("ground_%s_%s" % [why, who])
+	ValleyRoadTravel.of(host)._toast(last_word)
+
+
+# ------------------------------------------------------------------ the Chronicle hears of it
+
+## What lies on the roads here as the Chronicle takes it: {known, pass, why, cart_loss, host_loss}. A caravan keeps partly to
+## made roads and has the day to do its way in: it loses WeatherActs' `caravan.share` of what a cart loses.
+static func road_weather(from: Variant) -> Dictionary:
+	var ws := WeatherActs.sim_of(from)
+	if ws == null or WeatherActs.strength(ws) <= 0.0:
+		return {"known": false, "pass": 0, "why": "weather", "cart_loss": 0.0, "host_loss": 0.0}
+	var c: Dictionary = WeatherActs.rules().get("caravan", {})
+	var cart := (1.0 - WeatherActs.pace(ws, WeatherActs.CART)) * float(c.get("share", 0.5))
+	var why := String(WeatherActs.pace_why(ws, WeatherActs.CART))
+	if WeatherActs.state(ws) in ["storm", "blizzard"]:
+		cart += float(c.get("storm", 0.15)) * WeatherActs.strength(ws)
+		why = "storm"
+	return {"known": true, "pass": ["open", "hard", "shut"].find(String(WeatherActs.pass_state(ws))),
+		"why": why if why != "" else "weather", "cart_loss": snappedf(clampf(cart, 0.0, 0.9), 0.05),
+		"host_loss": snappedf(1.0 - WeatherActs.pace(ws, WeatherActs.HOST), 0.05)}
+
+
+func tell_chronicle(s: ValleySession) -> void:
+	var ch: Object = s.chronicle
+	if ch == null or not ch.has_method(&"set_road_weather"):
+		return
+	var now := road_weather(s)
+	if _told_id == ch.get_instance_id() and now == told:
+		return
+	if _told_id != ch.get_instance_id():             # a journey just opened: what its save knows already is not told twice
+		_told_id = ch.get_instance_id()
+		var was: Dictionary = ch.call(&"get_road_weather")
+		was.erase("since")
+		if _same(was, now):
+			told = now
+			return
+	if bool(ch.call(&"set_road_weather", now["known"], now["pass"], now["why"], now["cart_loss"], now["host_loss"])):
+		told = now
+
+
+static func _same(a: Dictionary, b: Dictionary) -> bool:
+	return bool(a.get("known", false)) == bool(b["known"]) and int(a.get("pass", 0)) == int(b["pass"]) and String(a.get("why", "")) == String(b["why"]) \
+		and is_equal_approx(float(a.get("cart_loss", 0.0)), float(b["cart_loss"])) and is_equal_approx(float(a.get("host_loss", 0.0)), float(b["host_loss"]))
+
+
+# ------------------------------------------------------------------ a trip in this weather
+
+## Whether the straight way between two towns goes over a mountain (the Chronicle's own map).
+static func high(ch: Object, a: int, b: int) -> bool:
+	return ch != null and ch.has_method(&"road_over_mountain") and bool(ch.call(&"road_over_mountain", a, b))
+
+
+## The way from town `a` to town `b` now: {state: open | hard | shut, round: the town it goes round by (0: none), km}.
+## `km_of`: (a, b) -> kilometres. A shut pass sends him round by a town that both ends reach on low roads, if there is one
+## and it is no more than `pass.round_most` times the way; else the way is shut.
+static func way(s: ValleySession, a: int, b: int, km_of: Callable) -> Dictionary:
+	var km := float(km_of.call(a, b))
+	var st := WeatherActs.pass_state(s)
+	if st == &"open" or not high(s.chronicle, a, b):
+		return {"state": &"open", "round": 0, "km": km}
+	if st == &"hard":
+		return {"state": &"hard", "round": 0, "km": km}
+	var best := 0
+	var best_km := km * float((WeatherActs.rules().get("pass", {}) as Dictionary).get("round_most", 3.0))
+	if s.valley_map != null:
+		for h: Dictionary in s.valley_map.hamlets:
+			var v := int(h.get("settlement_id", 0))
+			if v == 0 or v == a or v == b or high(s.chronicle, a, v) or high(s.chronicle, v, b):
+				continue
+			var k := float(km_of.call(a, v)) + float(km_of.call(v, b))
+			if k < best_km:
+				best_km = k
+				best = v
+	return {"state": &"open", "round": best, "km": best_km} if best != 0 else {"state": &"shut", "round": 0, "km": km}

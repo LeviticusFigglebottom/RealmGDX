@@ -208,6 +208,11 @@ template <class A> void situ(A& a, World& w) { vec_size(a, w.situations); for (a
 template <class A> void anml(A& a, World& w) { vec_size(a, w.animals); for (auto& n : w.animals) io_animal(a, n); }
 template <class A> void pslt(A& a, World& w) { vec_size(a, w.slots); for (auto& s : w.slots) io_slot(a, s); }
 template <class A> void dirv(A& a, World& w) { vec_size(a, w.directives); for (auto& d : w.directives) io_directive(a, d); }
+// RWTH v1 (cloud WE, staged optional chunk): the weather on the roads as the host last told it; one row.
+template <class A> void rwth(A& a, World& w) {
+    RoadWeather& r = w.road_weather;
+    a.v(r.known); a.v(r.pass); a.v(r.why); a.v(r.cart_loss); a.v(r.host_loss); a.v(r.since);
+}
 template <class A> void schd(A& a, World& w) {
     a.v(w.tick); a.v(w.next_tick);
     vec_size(a, w.reactions);
@@ -249,6 +254,7 @@ const ChunkDef kChunks[] = {
     {"ANML", 1, anml<Out>, anml<In>, true},   // v1 (M4, §6.13): 76-byte fixed width, 16 scalars
     {"PSLT", 1, pslt<Out>, pslt<In>, true},   // v0.3
     {"DIRV", 1, dirv<Out>, dirv<In>, true, true},   // staged optional (player directives): absent while empty
+    {"RWTH", 1, rwth<Out>, rwth<In>, true, true},   // staged optional (§20.13): absent until a host tells the weather
     {"SCHD", 1, schd<Out>, schd<In>, true},
     {"JRNL", 2, jrnl<Out>, jrnl<In>, false},  // v2: slot, ext
 };
@@ -262,7 +268,8 @@ struct Rec : Out {
 
 // An optional chunk (DIRV) that holds no rows is not part of the world: not hashed, not saved, not in a delta.
 bool chunk_absent(const ChunkDef& d, const World& w) {
-    return d.optional && std::memcmp(d.tag, "DIRV", 4) == 0 && w.directives.empty();
+    if (!d.optional) return false;
+    return std::memcmp(d.tag, "DIRV", 4) == 0 ? w.directives.empty() : !w.road_weather.known;
 }
 u32 fourcc(const char* t) { return (u32)(u8)t[0] | (u32)(u8)t[1] << 8 | (u32)(u8)t[2] << 16 | (u32)(u8)t[3] << 24; }
 u64 hash_chunk(const char* tag, const std::vector<u8>& b) {
@@ -391,6 +398,7 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     w.persons.clear(); w.hpersons.clear(); w.households.clear(); w.settlements.clear(); w.provinces.clear();
     w.factions.clear(); w.parties.clear(); w.situations.clear(); w.events.clear(); w.reactions.clear(); w.journal.clear();
     w.slots.clear(); w.buildings.clear(); w.sites.clear(); w.animals.clear(); w.directives.clear();
+    w.road_weather = RoadWeather{};
     bool staged_missing = false, sites_missing = false, anml_missing = false;
     for (auto& d : kChunks) {
         u32 cc = 0; u16 ver = 0, flags = 0; u64 len = 0; u32 crc = 0;
@@ -525,6 +533,9 @@ const RowTable kRowTables[] = {
     // DIRV (optional): the whole table is one row (key 0), sent only when the base or the target has directives.
     RowTable{"DIRV", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
              [](Rec& r, World& w, u64) { dirv(r, w); }, [](In& in, World& w, u64, bool) { dirv(in, w); return true; }},
+    // RWTH (optional): one row, sent only when the base or the target knows the weather on the roads.
+    RowTable{"RWTH", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
+             [](Rec& r, World& w, u64) { rwth(r, w); }, [](In& in, World& w, u64, bool) { rwth(in, w); return true; }},
     RowTable{"SCHD", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
              [](Rec& r, World& w, u64) { schd(r, w); }, [](In& in, World& w, u64, bool) { schd(in, w); return true; }},
     RowTable{"JRNL", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
@@ -533,7 +544,10 @@ const RowTable kRowTables[] = {
 #undef CHR_DENSE
 enum : u8 { DM_PATCH = 0, DM_FULL = 1 };
 constexpr u32 kDeltaMagic = 0x32544C44;   // "DLT2": per-table chunk versions
-bool optional_table(const RowTable& t) { return std::memcmp(t.tag, "DIRV", 4) == 0; }
+bool optional_table(const RowTable& t) { return std::memcmp(t.tag, "DIRV", 4) == 0 || std::memcmp(t.tag, "RWTH", 4) == 0; }
+bool table_empty(const RowTable& t, const World& w) {
+    return std::memcmp(t.tag, "DIRV", 4) == 0 ? w.directives.empty() : !w.road_weather.known;
+}
 // True when the next table header in `in` is not `t` (an optional table left out of the delta).
 bool table_skipped(const RowTable& t, const In& in) {
     if (!optional_table(t)) return false;
@@ -560,7 +574,7 @@ std::vector<u8> Chronicle::encode_delta(const Chronicle& base_c, DeltaStats* st)
     o.v(kDeltaMagic); o.v(base.tick); o.v(cur.tick); o.v(base_c.state_hash(nullptr)); o.v(state_hash(nullptr));
     DeltaStats s;
     for (auto& t : kRowTables) {
-        if (optional_table(t) && base.directives.empty() && cur.directives.empty()) continue;
+        if (optional_table(t) && table_empty(t, base) && table_empty(t, cur)) continue;
         std::vector<u64> keys; t.keys(cur, keys);
         Out body; u32 nrows = 0;
         for (u64 key : keys) {

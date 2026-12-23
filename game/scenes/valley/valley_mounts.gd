@@ -366,8 +366,10 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 		s = int(VoxelPalette.Surface.STONE)      # the lookup above knows no setts: the valley's roads came out as earth
 	_last_surface = s
 	match s:
-		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:
-			return &"dirt" if on_road else &"turf"
+		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.SOIL:
+			if WeatherActs.snow01(_session()) >= ValleyWeRoads.SNOW_FELT:
+				return &"turf"                       # cloud WE: lying snow takes the ring out of a hoof
+			return &"dirt" if on_road or s == VoxelPalette.Surface.SOIL else &"turf"
 		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS:
 			return &"stone"
 		VoxelPalette.Surface.WOOD:
@@ -382,6 +384,8 @@ func ground_wet(_p: Vector3, kind: StringName) -> bool:
 	if kind == &"water" or _last_surface == VoxelPalette.Surface.MUD:
 		return true
 	var s := _session()
+	if WeatherActs.mud01(s) > 0.0 or WeatherActs.snow01(s) >= ValleyWeRoads.SNOW_FELT:
+		return true                              # cloud WE: the rain is over and the road still wet
 	var ws: Variant = s.get(&"weather_sim") if s != null else null
 	if ws is WeatherClimateSim:
 		var w := ws as WeatherClimateSim

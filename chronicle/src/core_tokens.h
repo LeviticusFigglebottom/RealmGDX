@@ -137,13 +137,21 @@ enum Op : u16 {
     // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
     // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
     OP_DEBUG_HOST,
+    // The weather that lies on the roads round the players (cloud WE; SIM_CONTRACT §20.13), journaled as host/system
+    // input: a0 = 1 known / 0 forgotten (the season's own dice again), a1 = pass (RoadPass) | why (CaravanHazard) << 8 |
+    // what a loaded cart loses of its day << 16 | what a host loses << 32 (both in basis points, 0..10000).
+    OP_ROAD_WEATHER,
 };
+// How the ways over the high ground lie (World::road_weather, OP_ROAD_WEATHER a1 & 255). APPEND-ONLY.
+enum RoadPass : u8 { RP_OPEN = 0, RP_HARD = 1, RP_SHUT = 2, RP_COUNT };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
 enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCOME = 3, TR_BAD_AMOUNT = 4, TR_BAD_SETTLEMENT = 5, TR_COUNT };
 // Why a caravan was held up or lost on the road while a player is joined (EK_CARAVAN_DELAYED.subkind, and
 // EK_CARAVAN_LOST.subkind of a road loss; 0 = the classic army raid). APPEND-ONLY.
-enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4, CH_COUNT };
+enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4,
+    // The weather that really was, where the host has told it (OP_ROAD_WEATHER); CH_WEATHER stays the season's dice.
+    CH_MUD = 5, CH_SNOW = 6, CH_STORM = 7, CH_PASS_SHUT = 8, CH_COUNT };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
 enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1 };
 enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABANDONED = 3 };

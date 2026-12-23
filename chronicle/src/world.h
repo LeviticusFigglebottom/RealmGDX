@@ -433,6 +433,14 @@ struct Params {
     fx car_weather = FX_ONE, car_war = FX_ONE, car_raid = FX_ONE;
 };
 
+// The weather that lies on the roads round the players, as the host's own sky has it (OP_ROAD_WEATHER, §20.13).
+struct RoadWeather {
+    u8 known = 0;                        // 0: nobody has told it: caravans take the season's dice, hosts march as ever
+    u8 pass = RP_OPEN, why = CH_WEATHER; // RoadPass; the CaravanHazard a hold-up is put down to
+    u16 cart_loss = 0, host_loss = 0;    // basis points of a day's way lost on it
+    Tick since = 0;
+};
+
 class Knobs;
 struct World {
     Params P;
@@ -460,6 +468,7 @@ struct World {
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
     std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
+    RoadWeather road_weather;            // RWTH (staged, optional): absent until a host tells it
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
@@ -769,6 +778,12 @@ struct World {
     bool is_player(EntityId person) const { return person && person_exists(person) && (this->person(person).flags & PF_PLAYER); }
     // Region scope (§1.1, §20.4): the union over active slots of the focus province and its neighbours.
     std::vector<EntityId> region_provinces() const;
+    // The host's road weather (OP_ROAD_WEATHER) holds at (x, z): it is known, a player is joined and the place lies in
+    // the players' region. Elsewhere nobody's sky is known, and the old rules stand.
+    bool road_weather_at(i32 x, i32 z) const;
+    // The way from a to b (voxels) goes over a mountain (map cells of BC_MOUNTAIN on the line, a town's own ground at
+    // either end left out). False without a map.
+    bool over_mountain(i32 ax, i32 az, i32 bx, i32 bz) const;
     u16 compression_factor() const;                  // §20.6: smallest open request if every active slot has one, else 1
 };
 

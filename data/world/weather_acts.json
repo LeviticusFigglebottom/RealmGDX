@@ -1,7 +1,7 @@
 {
   "format": "realm-weather-acts",
   "schema_version": 1,
-  "doc": "How the weather acts (cloud WE, docs/cloud/we/REACH.md). Read by game/world/weather/weather_acts.gd, the only place where a rule asks what the weather does. States are WeatherClimateSim.WEATHER_STATES. sight: how much of his sight an eye keeps in each state (person, beast) and in full dark without a light; floor: never less. nose: how much of its scent range a beast keeps. arrow_push: the share of the wind's speed an arrow takes up as sideways acceleration in a second. damp: how much of a flame's heat each state's rain takes. carry: from this wind (m/s) sparks fly, and at full they reach reach_m. pace: how much of his pace each traveller loses in full mud and in full snow; paved ways lose paved_share of it. pass: snow on the passes (0..1) where the way grows hard and where it shuts. ice: how thick (0..1) it must be to bear a man, a horse, a cart. lightning_h: chance in an hour of a storm that a dry tree or a thatch near by is struck.",
+  "doc": "How the weather acts (cloud WE, docs/cloud/we/REACH.md). Read by game/world/weather/weather_acts.gd, the only place where a rule asks what the weather does. States are WeatherClimateSim.WEATHER_STATES. sight: how much of his sight an eye keeps in each state (person, beast) and in full dark without a light; floor: never less. nose: how much of its scent range a beast keeps. arrow_push: the share of the wind's speed an arrow takes up as sideways acceleration in a second. damp: how much of a flame's heat each state's rain takes. carry: from this wind (m/s) sparks fly, and at full they reach reach_m. pace: how much of his pace each traveller loses in full mud and in full snow; paved ways lose paved_share of it. pass: snow on the passes (0..1) where the way grows hard and where it shuts. hard_pace, hard_danger: what a hard pass leaves of the pace and adds to the road's danger; round_most: how much longer a way round may be; guide_*: a guide over a shut pass: his pace, the danger, his price (guide_cp + guide_cp_per_km a kilometre), the chance the way is lost and the hours that costs. caravan: the share of a cart's loss a caravan has in a day, and what a storm adds. ice: how thick (0..1) it must be to bear a man, a horse, a cart. lightning_h: chance in an hour of a storm that a dry tree or a thatch near by is struck.",
   "sight": {
     "clear": {"person": 1.0, "beast": 1.0},
     "overcast": {"person": 1.0, "beast": 1.0},
@@ -26,7 +26,9 @@
     "floor": 0.4
   },
   "mud_from": 0.25,
-  "pass": {"hard": 0.35, "shut": 0.65},
+  "pass": {"hard": 0.35, "shut": 0.65, "hard_pace": 0.75, "hard_danger": 0.06, "round_most": 3.0,
+    "guide_pace": 0.5, "guide_danger": 0.1, "guide_cp": 40, "guide_cp_per_km": 2, "guide_lost": 0.15, "guide_lost_hours": 6},
+  "caravan": {"share": 0.5, "storm": 0.15},
   "ice": {"man": 0.3, "horse": 0.6, "cart": 0.85},
   "lightning_h": 0.04
 }

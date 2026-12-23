@@ -128,6 +128,9 @@ public:
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
     // Debug fire (host journal entry, OP_FIRE_IGNITE at the next tick), as chronicle_cli --ignite.
     bool debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours);
+    bool set_road_weather(bool known, int64_t pass, const godot::String &why, double cart_loss, double host_loss);   // cloud WE, §20.13
+    godot::Dictionary get_road_weather() const;
+    bool road_over_mountain(int64_t from_id, int64_t to_id) const;
     bool debug_set_host_troops(int64_t army_id, int64_t troops);   // cloud U: journaled test setup (a stronger host)
 
 protected:

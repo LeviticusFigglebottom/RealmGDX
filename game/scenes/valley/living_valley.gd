@@ -683,6 +683,7 @@ func _ready() -> void:
 	_rt_mark(&"restore_states")  # P1 perf: _ready phases
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	ValleyRoadTravel.of(self)  # W travel: fast travel, the road, news on arrival, counting house, ferry
+	ValleyWeRoads.of(self)  # cloud WE: mud and snow under foot, hoof and wheel; the Chronicle hears what lies on the roads
 	ValleyLordWorks.of(self)  # W lord play: a decree's results in the town (tax notice and stall prices, levy, wall works)
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
@@ -1242,7 +1243,8 @@ func _build_orchestrator_sites() -> Array:
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
 			"reachable": true,
-			"no_road": shut,
+			"no_road": shut if shut != "" or sid == session.active_settlement_id else ValleyRoadTravel.of(self).way_said(local_slot, sid).get("shut", ""),
+			"way": "" if shut != "" or sid == session.active_settlement_id else ValleyRoadTravel.of(self).way_said(local_slot, sid).get("slow", ""),
 			"badges": (h.get("alert_badges", []) as Array).duplicate(),  # cloud M part 4: what deeds did here
 			"status": ValleyDeedConsequences._badge_text(h.get("alert_badges", [])).capitalize() if not (h.get("alert_badges", []) as Array).is_empty() else "",
 		})
@@ -1656,7 +1658,13 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	if _in_dungeon:
 		return VoxelPalette.Surface.STONE
 	# B1 readers: the ground's material at the foot's world position, any page (docs/slice/b1/READERS.md item 1).
-	return ValleyGround.surface_at(world, at)
+	var under := ValleyGround.surface_at(world, at)
+	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
+		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
+			return VoxelPalette.Surface.GRASS
+		if WeatherActs.mud01(session) >= ValleyWeRoads.MUD_FELT and under == int(VoxelPalette.Surface.SOIL):
+			return VoxelPalette.Surface.MUD
+	return under
 
 
 func _spawn_local_player() -> void:

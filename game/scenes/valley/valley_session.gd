@@ -1280,7 +1280,8 @@ func _settlement_record_by_id(sid: int) -> Dictionary:
 
 
 ## Pure deterministic route forecast between `player_slot`'s current settlement and `to_settlement_id`.
-func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot") -> Dictionary:
+## `by`: "road", "guide" (a hired man over a shut pass) or "ferry" (no mud and no snow on the water).
+func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot", by: String = "road") -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	var from_id := int(slot_locations.get(player_slot, active_settlement_id))
@@ -1292,17 +1293,30 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var to_rec := _settlement_record_by_id(to_settlement_id)
 	if to_rec.is_empty():
 		return {"ok": false, "error": "unknown destination settlement %d" % to_settlement_id}
-	var dx := float(to_rec.get("x", 0.0)) - float(from_rec.get("x", 0.0))
-	var dz := float(to_rec.get("z", 0.0)) - float(from_rec.get("z", 0.0))
-	var raw_m := sqrt(dx * dx + dz * dz)
-	var dist_km := maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+	var dist_km := _road_km(from_id, to_settlement_id)
+	# Cloud WE: the weather on the way. A shut pass sends him round, or nowhere without a guide (ValleyWeRoads.way).
+	var way: Dictionary = {"state": &"open", "round": 0, "km": dist_km} if by == "ferry" else ValleyWeRoads.way(self, from_id, to_settlement_id, _road_km)
+	var guided: bool = by == "guide" and way["state"] == &"shut"
+	if way["state"] == &"shut" and not guided:
+		var shut_why := ValleyRoadTravel.word("pass_shut", {"to": settlement_name(to_settlement_id)})
+		return {"ok": false, "error": shut_why, "why": shut_why, "pass": "shut", "distance_km": dist_km,
+			"from_id": from_id, "to_id": to_settlement_id}
+	dist_km = snappedf(float(way["km"]), 0.1)
 	var norm_gait := gait.strip_edges().to_lower()
 	if not (norm_gait in ["walk", "trot", "gallop"]):
 		norm_gait = "trot"
 	var mounted := slot_has_mount(player_slot)
 	var gait_mult := 1.0 if norm_gait == "walk" else (1.18 if norm_gait == "trot" else 1.40)
 	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
-	var hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var dry_hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var pr: Dictionary = WeatherActs.rules().get("pass", {})
+	var rider := WeatherActs.HORSE if mounted else WeatherActs.FOOT
+	var ground := 1.0 if by == "ferry" else WeatherActs.pace(self, rider)
+	if way["state"] == &"hard":
+		ground *= float(pr.get("hard_pace", 0.75))
+	elif guided:
+		ground *= float(pr.get("guide_pace", 0.5))
+	var hours := maxf(1.0, snappedf(dry_hours / maxf(ground, 0.1), 0.5))
 	var days := clampi(int(ceil(hours / 10.0)), 1, 30)
 	var ov := _JourneyKnobs.overrides_of(self)
 	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
@@ -1326,10 +1340,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	if cargo_cp > 0 and int(cr.get("per_cp", 0)) > 0:
 		cargo_add = minf(float(cr.get("max", 0.25)), float(cargo_cp) / float(cr["per_cp"]) * float(cr.get("add", 0.05)))
 	danger += cargo_add
+	if way["state"] == &"hard":
+		danger += float(pr.get("hard_danger", 0.06))
+	elif guided:
+		danger += float(pr.get("guide_danger", 0.1))
 	var enc_chance := clampf(danger * rate * clampf(float(days) * 0.5, 0.5, 2.0), 0.0, 0.90)
 	return {
 		"cargo_cp": cargo_cp,
 		"cargo_danger": snappedf(cargo_add, 0.01),
+		"dry_hours": dry_hours,
+		"ground": snappedf(ground, 0.01),
+		"slow_why": "" if hours <= dry_hours and int(way["round"]) == 0 else ValleyRoadTravel.slow_words(self, way, hours, dry_hours, rider),
+		"pass": "guide" if guided else String(way["state"]),
+		"round_id": int(way["round"]),
 		"ok": true,
 		"from_id": from_id,
 		"to_id": to_settlement_id,
@@ -1348,11 +1371,19 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	}
 
 
+## The kilometres between two towns, as the crow flies over the Chronicle's own map.
+func _road_km(a: int, b: int) -> float:
+	var ra := _settlement_record_by_id(a)
+	var rb := _settlement_record_by_id(b)
+	var raw_m := Vector2(float(rb.get("x", 0.0)) - float(ra.get("x", 0.0)), float(rb.get("z", 0.0)) - float(ra.get("z", 0.0))).length()
+	return maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+
+
 ## Executes deterministic multi-settlement fast travel with Chronicle time compression, road encounter roll
 ## (STREAM_TRV_ENCOUNTER obeying `travel.encounter_rate`), market sync, journal entry & News-on-Arrival digest.
 func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Dictionary = {}) -> Dictionary:
 	var gait := String(opts.get("gait", "trot"))
-	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait)
+	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait, String(opts.get("mode", "road")))
 	if not bool(plan.get("ok", false)):
 		return plan
 	var days := int(plan["travel_days"])

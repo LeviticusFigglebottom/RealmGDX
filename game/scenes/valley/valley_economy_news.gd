@@ -51,7 +51,12 @@ const HAZARD_WEATHER := 1
 const HAZARD_WAR := 2
 const HAZARD_BANDITS := 3
 const HAZARD_BEASTS := 4
-## The weather a hold-up is put down to, by season (0 spring, 1 summer, 2 autumn, 3 winter; 90-day seasons).
+## Cloud WE (SIM_CONTRACT §20.13): the weather that really lay on the roads round the player.
+const HAZARD_MUD := 5
+const HAZARD_SNOW := 6
+const HAZARD_STORM := 7
+const HAZARD_PASS_SHUT := 8
+## The weather a hold-up FAR from any player is put down to, by season (nobody here saw that sky) (0 spring, 1 summer, 2 autumn, 3 winter; 90-day seasons).
 const SEASON_WEATHER := ["mud on the road", "summer storms", "autumn rains", "snow"]
 
 signal day_news(summary: Dictionary)
@@ -675,6 +680,14 @@ func hazard_words(hazard: int, tick: int, realm: int = 0) -> String:
 			return "brigands"
 		HAZARD_BEASTS:
 			return "beasts from a lair"
+		HAZARD_MUD:
+			return "mud on the road"
+		HAZARD_SNOW:
+			return "snow on the road"
+		HAZARD_STORM:
+			return "a storm"
+		HAZARD_PASS_SHUT:
+			return "snow on the pass"
 	return "the road"
 
 
