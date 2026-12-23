@@ -79,7 +79,7 @@ func _pick() -> bool:
 	for zz in range(-120, -40, 2):
 		var mid := -INF
 		for x in range(-100, -40):
-			if fw.deep(x + 0.5, zz + 0.5):
+			if _deep(x + 0.5, zz + 0.5):
 				mid = x + 0.5
 				break
 		if mid == -INF:
@@ -115,6 +115,11 @@ func _open_line(a: Vector3, b: Vector3) -> bool:
 	return true
 
 
+## Too deep to wade, by this test's own measure (the rule itself may be the planted one).
+func _deep(x: float, zz: float) -> bool:
+	return fw.depth(x, zz) > 0.85
+
+
 ## The first open water on his line west of him.
 func _open_ahead() -> float:
 	var x := here().x
@@ -135,7 +140,7 @@ func _walk_on(to: float) -> void:
 	var end := Time.get_ticks_msec() + 25000
 	while Time.get_ticks_msec() < end and here().x > to:
 		p.look_at(Vector3(here().x - 5.0, 0.0, z + (z - here().z) * 1.5))
-		if fw.deep(here().x - 1.3, z) or fw.deep(here().x - 0.7, here().z):
+		if _deep(here().x - 1.3, z) or _deep(here().x - 0.7, here().z):
 			break
 		await physics_frame
 	_hold(&"move_forward", false)
