@@ -244,7 +244,9 @@ void fragment() {
 			float grain = 0.90 + 0.12 * vnoise(g2 * 0.42 + 6.0) + 0.05 * floor(h2(g2 + 2.0) * 3.0);     // weathered: pitted, rough to the eye at one's feet
 			float lichen = smoothstep(0.58, 0.70, vnoise(g2 * 0.075 - 17.0)) * step(0.42, vnoise(g2 * 0.46 + 29.0));
 			vec3 face = mix(alb * (1.0 + s.y * 0.05) * grain, vec3(dot(alb, vec3(0.34))) * vec3(0.98, 1.10, 0.74), lichen * (mat == M_WET ? 0.55 : 0.38));
-			alb = mix(alb, mix(face, alb * 0.70, s.x), fade);
+			// On a level face whole cracks read as laid flags: there they open and close again, and most of the rock is sound.
+			float open = mix(1.0, smoothstep(0.50, 0.68, vnoise(g2 * 0.055 + 71.0)) * 0.8, smoothstep(0.75, 0.95, world_nrm.y));
+			alb = mix(alb, mix(face, alb * 0.70, s.x * open), fade);
 			{
 				// The beds the hill is made of run on through it, level but for a slow swell: seen from afar as well.
 				float lie = world_pos.y * 0.9 + vnoise(world_pos.xz * 0.045) * 3.0;
