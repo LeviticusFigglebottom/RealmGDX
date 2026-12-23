@@ -1,4 +1,4 @@
-"""Planted faults for the matters rules (M01-M09) of tools/town_life/town_lint.py."""
+"""Planted faults for the matters rules (M01-M10) of tools/town_life/town_lint.py."""
 from __future__ import annotations
 
 import copy
@@ -40,6 +40,8 @@ def test_shipped_matters_are_clean():
     ("M06", lambda m: outcome(m)["win"]["mark"].update(shelves={"bakery": 3})),
     ("M07", lambda m: m["needs"].update(crises_any=["dragons"])),
     ("M08", lambda m: m["tell"].update(text="Ask {nobody}.")),
+    ("M10", lambda m: m.pop("over")),
+    ("M10", lambda m: m["needs"].clear()),
 ])
 def test_planted(code, fault):
     d = copy.deepcopy(DOC)

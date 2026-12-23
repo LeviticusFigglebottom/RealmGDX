@@ -29,8 +29,11 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 	var ti := maxi(0, TownCatalog.tier_index(String(town.get("tier", "village"))))
 	var cap := int((tiers.get("kinds_max", [8]) as Array)[mini(ti, (tiers.get("kinds_max", [8]) as Array).size() - 1)])
 	var allowed: Array[String] = []
+	# A trade kept only in its own house (`over_cap`: the cooper, the glassworks) takes no place under the cap from one that
+	# needs a shop front (the bathhouse, the arena): _keep_the_rest opens every such house after them.
+	var own := bool(town.get("own_people", false))
 	for id: String in TownCatalog.kind_ids():
-		if may_have(seed, town, id):
+		if may_have(seed, town, id) and not (own and bool(TownCatalog.kind(id).get("over_cap", false))):
 			allowed.append(id)
 	var out: Array = []
 	var used_b: Dictionary = {}
@@ -76,7 +79,7 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 			used_b[String(pick.get("id", ""))] = true
 			out.append(_make(seed, town, kid, out.size(), String(pick.get("id", "")), pick.get("pos", Vector3.ZERO)))
 			have[kid] = true
-	if bool(town.get("own_people", false)):
+	if own:
 		_keep_the_rest(seed, town, bs, used_b, have, out)
 	return out
 
@@ -104,13 +107,14 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 		if used_b.has(String(b.get("id", ""))) or not (String(b.get("role", "")) in roles):
 			continue
 		var pick := ""
-		for want_new: bool in [true, false]:
+		# A trade the town has not yet and is big enough for; else a second house of one it has; else any trade of that
+		# house: a village with a lock-up has its turnkey.
+		for step in 3:
 			for kid: String in TownCatalog.kind_ids():
-				if pick != "" or have.has(kid) == want_new or (not want_new and not (kid in seconds)):
+				if pick != "" or have.has(kid) != (step == 1) or (step == 1 and not (kid in seconds)):
 					continue
 				var types: Array = TownCatalog.kind(kid).get("types", []) as Array
-				# Too small a place for the trade, unless the house was raised for it (the kind's first-named type).
-				if want_new and ti < TownCatalog.tier_index(String(TownCatalog.kind(kid).get("tier_min", "hamlet"))) and String(b.get("type", "")) != String(types[0]):
+				if step == 0 and ti < TownCatalog.tier_index(String(TownCatalog.kind(kid).get("tier_min", "hamlet"))) and String(b.get("type", "")) != String(types[0]):
 					continue
 				if String(b.get("type", "")) in types:
 					pick = kid

@@ -5,7 +5,7 @@
   "quarry",
   "mine_head"
  ],
- "frontage": false,
+ "frontage": false, "over_cap": true,
  "tier_min": "hamlet",
  "rarity": 0.0,
  "needs": {},

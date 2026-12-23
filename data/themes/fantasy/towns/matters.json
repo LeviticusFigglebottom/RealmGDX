@@ -1,7 +1,7 @@
 {
  "format": "realm-town-matters",
  "schema_version": 1,
- "doc": "Cloud CT part \"matter\" (docs/cloud/ct/TOWNS.md section 7): what is going on in a generated town, in three beats over days between its own people. Read by game/world/townlife/parts/town_matter.gd (TownMatter); linted by tools/town_life/town_lint.py (M01-M08). A town has at most one matter at a time, chosen from the world's facts (`needs`: crises_any, trades_any, facts, cultures, families, wealth_min, wealth_max, lacks_any (a kind it has not), neighbour, rival; the most particular first). tell: a keeper says what is wrong and the player takes one of two sides, or leaves it be. step: from the next day another keeper (with `abroad`, one in the nearest neighbour town) has a choice that costs something. end: from the day after, a third says how it came out: `outcomes` by the step's choice, with a chance `p` moved by the side taken (`p_side`). A mark stays for `mark_days`: `prices` (kind, or * for all: basis points added), `shelves` (kind: the share left, which refills by the usual loop), `friends` (kind: friendship), `about` (a line in what keepers say). Tokens: {town}, {neighbour}, {lack}, {teller}, {stepper}, {ender} and their shops {teller_shop}, {stepper_shop}, {ender_shop}.",
+ "doc": "Cloud CT part \"matter\" (docs/cloud/ct/TOWNS.md section 7): what is going on in a generated town, in three beats over days between its own people. Read by game/world/townlife/parts/town_matter.gd (TownMatter); linted by tools/town_life/town_lint.py (M01-M08). A town has at most one matter at a time, chosen from the world's facts (`needs`: crises_any, trades_any, facts, cultures, families, wealth_min, wealth_max, lacks_any (a kind it has not), neighbour, rival; the most particular first). tell: a keeper says what is wrong and the player takes one of two sides, or leaves it be. step: from the next day another keeper (with `abroad`, one in the nearest neighbour town) has a choice that costs something. end: from the day after, a third says how it came out: `outcomes` by the step's choice, with a chance `p` moved by the side taken (`p_side`). A mark stays for `mark_days`: `prices` (kind, or * for all: basis points added), `shelves` (kind: the share left, which refills by the usual loop), `friends` (kind: friendship), `about` (a line in what keepers say). `over` (every matter that needs a crisis has one): what the step's keeper says when the crisis has ended before the player came; the matter ends there with its `about` line and no outcome. A matter whose step was done keeps its outcome, told after the words `end_over`. Tokens: {town}, {neighbour}, {lack}, {teller}, {stepper}, {ender} and their shops {teller_shop}, {stepper_shop}, {ender_shop}.",
  "settings": {
   "rest_days": 3,
   "wait_days": 7,
@@ -22,6 +22,7 @@
   "set_aside_text": "\"No, no. You have your own road.\"",
   "taken": "Go and see {stepper} at {stepper_shop} about it, tomorrow or after.",
   "taken_abroad": "Go and see {stepper} at {stepper_shop} in {neighbour} about it, tomorrow or after.",
+  "end_over": "\"That is all behind us now, and thank goodness. But you had a hand in it, so you shall hear.\"",
   "stepped": "It will be known by tomorrow. {ender} at {ender_shop} will have heard.",
   "about_offer": "Something is wrong in {town} just now. {teller} at {teller_shop} could tell you.",
   "about_step": "They say you have a hand in a matter here. {stepper} at {stepper_shop} is waiting to see you.",
@@ -46,6 +47,8 @@
      {"id": "keep", "label": "Say it should be made to last", "hint": "A slow hunger is better than a quick one"}
     ]
    },
+   "over": {"text": "{stepper} is sweeping an empty store with both doors open. \"There are carts on the road again. I turned the key myself this morning and nobody even ran. You are too late to be brave about it, and so am I.\"",
+    "about": "The locked store in {town} was opened the day the carts came back, and nobody had to ask twice."},
    "step": {
     "at": ["general_shop", "warehouse", "market_hall"],
     "text": {
@@ -61,7 +64,7 @@
     "at": ["temple", "inn", "tavern"],
     "outcomes": {
      "ration": {"p": 0.65, "p_side": {"keep": 0.1},
-      "win": {"text": "\"A cup each and no more, and not one voice raised. They were too surprised to be angry. There is enough for nine days at that measure.\"", "effects": [{"fame": 3}, {"friend": 5}], "mark": {"prices": {"bakery": -1500, "general_shop": -1000}, "friends": {"general_shop": 8}, "about": "In {town} they still weigh the grain by the cup, the way you showed them."}},
+      "win": {"text": "\"A cup each and no more, and not one voice raised. They were too surprised to be angry. There was enough for nine days at that measure.\"", "effects": [{"fame": 3}, {"friend": 5}], "mark": {"prices": {"bakery": -1500, "general_shop": -1000}, "friends": {"general_shop": 8}, "about": "In {town} they still weigh the grain by the cup, the way you showed them."}},
       "lose": {"text": "\"Somebody had put a thumb on the scale. Not you. It did not matter. The door is off its hinges and the store is swept clean, and {stepper} is sitting on the step laughing.\"", "effects": [{"fame": -1}, {"friend": 2}], "mark": {"prices": {"general_shop": 1500}, "shelves": {"general_shop": 0.2}, "about": "The store in {town} was broken open. Nobody will say by whom, and everybody ate."}}},
      "buy": {"p": 0.55, "p_side": {"share": 0.15},
       "win": {"text": "\"Three sacks, and then {stepper} came out with a fourth, scarlet to the ears. Shame is a great opener of doors.\"", "effects": [{"fame": 4}, {"friend": 6}], "mark": {"prices": {"bakery": -1000}, "friends": {"general_shop": 4}, "about": "There is a street in {town} that ate because of you."}},
@@ -80,6 +83,8 @@
      {"id": "shut", "label": "The lane must be kept safe", "hint": "Forty people live along it"}
     ]
    },
+   "over": {"text": "{stepper} has put the nails back in their box. \"The sickness has gone out of {town}. They washed the chalk off that door today, all five of them, taking turns with the rag. I never had to choose. I think about that a good deal.\"",
+    "about": "The chalk has been washed off the last door in {town}."},
    "step": {
     "at": ["smith", "guard_tower", "general_shop", "tavern"],
     "text": {
@@ -99,7 +104,7 @@
       "lose": {"text": "\"Two are gone. The rest will live. The woman asked who left the bread every day, and I told her your name. I hope that was right.\"", "effects": [{"fame": 2}, {"friend": 4}], "mark": {"about": "There are two new graves in {town}, and three people who are not in them."}}},
      "watch": {"p": 0.6, "p_side": {"shut": 0.1},
       "win": {"text": "\"It never got past the lane. The watch played cards at the end of it for a night and a day and turned back a priest, a dog and the tax man.\"", "effects": [{"fame": 3}, {"friend": 3}], "mark": {"prices": {"*": -500}, "about": "The sickness in {town} stopped at the end of one lane."}},
-      "lose": {"text": "\"The watch was paid to stand, and stood. Then it was paid a little more to look away. It is in the next street now.\"", "effects": [{"fame": -2}], "mark": {"prices": {"apothecary": 2000}, "shelves": {"apothecary": 0.3}, "about": "In {town} they do not trust a hired watch any more."}}}
+      "lose": {"text": "\"The watch was paid to stand, and stood. Then it was paid a little more to look away. It was in the next street by morning.\"", "effects": [{"fame": -2}], "mark": {"prices": {"apothecary": 2000}, "shelves": {"apothecary": 0.3}, "about": "In {town} they do not trust a hired watch any more."}}}
     }
    }
   },
@@ -114,6 +119,8 @@
      {"id": "hide", "label": "Get the boy out of sight", "hint": "Rolls are only paper"}
     ]
    },
+   "over": {"text": "{stepper} is using the roll to light the stove. \"Peace, or near enough to it. They will not be wanting a boy of fifteen now, nor of eighteen. His mother has not let go of his sleeve since the bell rang.\"",
+    "about": "The muster roll of {town} went into a stove the day the war ended."},
    "step": {
     "at": ["town_hall", "guard_tower", "barracks", "temple", "general_shop"],
     "text": {
@@ -148,6 +155,8 @@
      {"id": "sell", "label": "They should get a fair price and go", "hint": "Ash does not keep the rain off"}
     ]
    },
+   "over": {"text": "{stepper} points with a thumb. You can smell the new wood from here. \"All built up again. It went quicker than anybody's opinion of it. The two men with the string have taken their string elsewhere.\"",
+    "about": "The burnt row in {town} stands again, and smells of new wood."},
    "step": {
     "at": ["general_shop", "warehouse", "smith", "market_hall"],
     "text": {
@@ -164,7 +173,7 @@
     "at": ["tavern", "inn", "temple"],
     "outcomes": {
      "timber": {"p": 0.75, "p_side": {"rebuild": 0.1},
-      "win": {"text": "\"By dark there were forty beams on it. Somebody gave a door, with the knocker still on. The first ridge pole goes up on the next dry day.\"", "effects": [{"fame": 4}, {"friend": 5}], "mark": {"prices": {"general_shop": -1000}, "friends": {"general_shop": 5}, "about": "One of the new beams in {town} is yours, and they can tell you which."}},
+      "win": {"text": "\"By dark there were forty beams on it. Somebody gave a door, with the knocker still on. The first ridge pole went up before anybody had agreed whose it was.\"", "effects": [{"fame": 4}, {"friend": 5}], "mark": {"prices": {"general_shop": -1000}, "friends": {"general_shop": 5}, "about": "One of the new beams in {town} is yours, and they can tell you which."}},
       "lose": {"text": "\"The pile was there at midnight and not at dawn. Forty beams do not walk. We are all being very polite to one another.\"", "effects": [{"friend": 2}], "mark": {"prices": {"general_shop": 1000}, "about": "Somebody in {town} has a great deal of timber and will not meet your eye."}}},
      "bid": {"p": 0.5, "p_side": {"sell": 0.2},
       "win": {"text": "\"They went up to four times the first price, just to spite you. The widow kissed the contract. Here is your earnest money, and something over.\"", "effects": [{"coin": 16}, {"fame": 3}], "mark": {"friends": {"inn": 6}, "about": "In {town} they tell how you bid for a heap of ashes and never blinked."}},
@@ -186,6 +195,8 @@
      {"id": "order", "label": "The tearing has to stop", "hint": "Take the town's part"}
     ]
    },
+   "over": {"text": "{stepper} looks almost sorry. \"It hung there all night and nobody touched it. People have stopped being angry, or have started being tired. Either way I have put the ladder back in the shed.\"",
+    "about": "The toll notice in {town} hangs where it was nailed, and nobody minds it."},
    "step": {
     "at": ["guard_tower", "town_hall", "gatehouse", "smith", "temple"],
     "text": {
@@ -202,7 +213,7 @@
     "outcomes": {
      "petition": {"p": 0.55, "p_side": {"folk": 0.15},
       "win": {"text": "\"Forty-three marks, and one was a paw. The toll is halved till harvest. They nailed that up at eye level, and it is still there.\"", "effects": [{"fame": 4}, {"friend": 5}], "mark": {"prices": {"*": -700}, "about": "The toll in {town} was halved, and your mark is at the top of the paper."}},
-      "lose": {"text": "\"They thanked us for the list of names. That is how they put it. The list of names. People are locking their doors early.\"", "effects": [{"fame": -2}], "mark": {"prices": {"*": 700}, "friends": {"tavern": -5}, "about": "Forty people in {town} wish they had never learnt to make their mark."}}},
+      "lose": {"text": "\"They thanked us for the list of names. That is how they put it. The list of names. People have taken to locking their doors early.\"", "effects": [{"fame": -2}], "mark": {"prices": {"*": 700}, "friends": {"tavern": -5}, "about": "Forty people in {town} wish they had never learnt to make their mark."}}},
      "meet": {"p": 0.6, "p_side": {"order": 0.1},
       "win": {"text": "\"It was the notice-writer. All this time! He cannot bear the spelling. He has written it out fresh, and he sleeps now, and so do we.\"", "effects": [{"fame": 3}, {"friend": 5}], "mark": {"friends": {"guard_tower": 6}, "about": "The best-spelt toll notice in the country hangs in {town}."}},
       "lose": {"text": "\"Four of them came, and none for the ale. They have the notice, the hammer and your jug. The watch would like to know whose jug it was.\"", "effects": [{"fame": -1}, {"tire": 30}], "mark": {"friends": {"guard_tower": -5}, "about": "Your jug is evidence in {town}."}}}

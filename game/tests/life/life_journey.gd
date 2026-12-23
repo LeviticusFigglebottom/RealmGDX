@@ -31,7 +31,7 @@ static func begin(tree: SceneTree, tag: String, preset := "old_empire", seed_val
 
 
 static func ground(v: LivingValley, p: Vector3) -> Vector3:
-	return Vector3(p.x, float(v.world.landscape.ground_y_at(p.x, p.z)) + 0.1, p.z)
+	return Vector3(p.x, float(v.world.ground_y_at(p.x, p.z)) + 0.1, p.z)
 
 
 static func stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> void:

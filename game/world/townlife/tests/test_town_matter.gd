@@ -77,6 +77,13 @@ func _run() -> void:
 	_gate("MA6", TownMatter.score(fire, c["town"], near["town"], {}, []) == -1 and TownMatter.score(fire, c["town"], near["town"], {}, ["fire"]) >= 10,
 		"planted: a matter of the fire is refused in a town that has none")
 	_gate("MA7", TownMatter.hosts(fire, (c["bs"] as Array).slice(0, 1), []).is_empty(), "planted: with one keeper in town there is no matter")
+	var no_over: Array = []
+	for mo: Dictionary in (TownMatter.doc()["matters"] as Array):
+		var needs: Array = (mo["needs"] as Dictionary).get("crises_any", []) as Array
+		var od: Dictionary = mo.get("over", {}) as Dictionary
+		if needs.is_empty() == TownMatter.over(mo, []) or not needs.is_empty() and (TownMatter.over(mo, [needs[-1]]) or String(od.get("text", "")) == "" or String(od.get("about", "")) == ""):
+			no_over.append(mo["id"])
+	_gate("MA7b", no_over.is_empty(), "a matter about a crisis is over when the crisis is, and has words for it; the others never are", str(no_over))
 	# ---- the beats
 	var rec := TownMatter.blank()
 	var got2 := TownMatter.pick(SEED, c["town"], c["bs"], near["town"], near["bs"], [], 0, "")
