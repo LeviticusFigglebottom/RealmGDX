@@ -1757,7 +1757,7 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
-		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log)
+		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log, JourneyRules.of_session(session))
 		_book_modal.visible = true
 		_sync_ambient_visibility()
 	return _book_modal.visible

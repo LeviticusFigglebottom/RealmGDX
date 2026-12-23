@@ -2,7 +2,8 @@ class_name ChronicleBook
 extends Control
 ## In-Inn Chronicle Book Reader (Step 2b integrated from M4 "The Living Valley").
 ## - Reads live Chronicle state strictly via `chronicle.view()` (ChronicleView) and read-only getters.
-## - Four chapters: Valley Annals, Local Ledger, Deeds & Rumors, Notable Fates.
+## - Five chapters: Valley Annals, Local Ledger, Deeds & Rumors, Notable Fates, and the rules the journey was begun with
+##   (JourneyRules, made from the schema; what the player changed comes first).
 ## - Per-slot bookmarking via `PlayerQuestLog` keyed by `player_slot: int` / `PlayerSlots` (zero player singletons!).
 ## - Parchment-styled Godot UI Control + deterministic plain-text export for headless verification.
 
@@ -15,12 +16,13 @@ const _WordRow = preload("res://ui/kit/word_row.gd")
 const _Words = preload("res://ui/kit/player_words.gd")
 const _ScreenWords = preload("res://ui/kit/screen_words.gd")
 
-const CHAPTER_KEYS: Array[String] = ["annals", "ledger", "deeds_rumors", "notables"]
+const CHAPTER_KEYS: Array[String] = ["annals", "ledger", "deeds_rumors", "notables", "rules"]
 const CHAPTER_TITLES: Array[String] = [
 	"I. Valley Annals",
 	"II. Local Ledger",
 	"III. Deeds & Rumors",
 	"IV. Notable Fates",
+	"V. The Rules You Began With",
 ]
 
 const TRAIT_POS: Array[String] = ["Bold", "Kind", "Honest", "Greedy", "Pious", "Ambitious", "Loyal", "Hot"]
@@ -42,6 +44,7 @@ const ITEMS_PER_PAGE := {
 	"ledger": 8,
 	"deeds_rumors": 5,
 	"notables": 7,
+	"rules": 9,
 }
 
 var book_data: Dictionary = {}
@@ -351,10 +354,12 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	}
 
 
-func open_for_settlement(chronicle: Object, settlement_id: int, player_slot: int = 0, quest_log: _PlayerQuestLog = null) -> void:
+## `rules`: JourneyRules.of_session, for the last chapter (empty where no journey's rules are known).
+func open_for_settlement(chronicle: Object, settlement_id: int, player_slot: int = 0, quest_log: _PlayerQuestLog = null, rules: Array[Dictionary] = []) -> void:
 	active_slot = player_slot
 	_quest_log = quest_log
 	book_data = build_book_data(chronicle, settlement_id, player_slot, quest_log)
+	(book_data["chapters"] as Dictionary)["rules"] = rules
 	if _quest_log != null:
 		var bm := _quest_log.get_chronicle_bookmark(player_slot, int(book_data.get("settlement_id", settlement_id)))
 		current_chapter = clampi(int(bm.get("chapter", 0)), 0, CHAPTER_KEYS.size() - 1)
@@ -730,6 +735,8 @@ func _render_ui() -> void:
 			_render_deeds_rumors(chapters.get("deeds_rumors", []))
 		"notables":
 			_render_notables(chapters.get("notables", []))
+		"rules":
+			_render_rules(chapters.get("rules", []))
 
 	var total_pages := get_page_count()
 	_page_label.text = "Leaf %d of %d" % [current_page + 1, total_pages]
@@ -860,6 +867,32 @@ func _render_notables(items: Array) -> void:
 		var nature := RegEx.create_from_string("\\s*\\([+-]?\\d+\\)").sub(String(n["trait_summary"]), "", true).to_lower()
 		_entry("", "%s, %s of %s, aged %d." % [String(n["name"]), String(n["role"]).replace("_", " "), String(n["residence_name"]), int(n["age"])],
 			["Known as %s." % nature] if nature != "" else [])
+
+
+func _render_rules(items: Array) -> void:
+	var per := int(ITEMS_PER_PAGE["rules"])
+	var start := current_page * per
+	if items.is_empty():
+		_quiet(_ScreenWords.w("screen.rules.unknown"))
+		return
+	if start == 0 and not items.any(func(r: Dictionary) -> bool: return String(r["kind"]) == "changed"):
+		_quiet(_ScreenWords.w("screen.rules.none_changed"))
+	for i in range(start, mini(items.size(), start + per)):
+		var r: Dictionary = items[i]
+		match String(r["kind"]):
+			"start":
+				_entry(_ScreenWords.w("screen.rules.start_head"), _ScreenWords.w("screen.rules.start", {"realm": r["name"], "seed": r["value"]}))
+			"changed":
+				_entry(String(r["name"]), _ScreenWords.w("screen.rules.changed", {"value": r["value"], "was": r["was"]}), [String(r["doc"])],
+					_ScreenWords.w("screen.rules.mark"))
+			"head":
+				var h := Label.new()
+				h.theme_type_variation = &"HeadingLabel"
+				h.text = String(r["name"])
+				h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				_body_box.add_child(h)
+			_:
+				_entry("", _ScreenWords.w("screen.rules.rule", {"name": r["name"], "value": r["value"]}), [String(r["doc"])])
 
 
 static func _decorate_event(ev: Dictionary, view: Object, setl_names: Dictionary, is_wl: bool) -> Dictionary:
