@@ -32,6 +32,14 @@ Whoever is within 70 m of the hearth in that time meets them: two men and one mo
 - Nobody there, or nobody stopped: the raid stays as the Chronicle told it. The dead stay dead either way.
 - A journey saved in the middle of a raid finds them still there.
 
+## In work (lane DG perils, branch `claude/cloud-dg-perils`)
+Done in code, **not yet run**: 1. a fire of the place seen (`valley_hamlet_fire.gd`, his own bucket in `valley_works_fire.gd`, suite `test_dg_perils_fire_e2e`); 2. beasts met
+(`valley_hamlet_raid.gd` `_beasts_come`, `spawn_battle_beast` in the encounters: a pack of its own).
+Next, in order: run and mend 1; a suite for 2 (`test_dg_perils_beasts_e2e`); 3. the dead of a raid lie there and are buried (a part of the ways beside `earth_ways_grave.gd`);
+4. fit settlers fight (`spawn_battle_fighter`, side "a", `battle_rows_fn` as `ValleyBattle.rows_for`); then this page and `docs/SAVES.md`.
+Traps: `RegionPager.FAR_STEP` was gone after the last merge and `valley_earth.gd` did not compile (mended here). Settlers' names go by their place in the household's list: when the
+Chronicle takes a dead one out, those after him would change names. `ValleyPlaces` moves the wood's own pack every half hour: the place's pack must stay apart from it.
+
 ## Proofs
 | Suite | Result | What |
 |---|---|---|

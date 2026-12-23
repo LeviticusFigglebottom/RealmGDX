@@ -628,6 +628,8 @@ func news_line(_for_slot: int, p: Dictionary, ev: Dictionary) -> String:
 		EK_RAIDED:
 			return word("raided_dead" if int(ev.get("payload1", 0)) > 0 else "raided", {"place": nm, "who": word("who_" + HAZARDS[clampi(sub, 0, HAZARDS.size() - 1)])})
 		EK_HELD:
+			if raid.last_who == ValleyHamletRaid.BEASTS:
+				return word("held_beasts", {"place": nm, "n": maxi(1, roundi(float(ev.get("payload0", 0)) / rule("units_per_measure")))})
 			return word("held_all" if int(ev.get("payload1", 0)) >= 1000 else "held_part", {"place": nm, "n": maxi(1, roundi(float(ev.get("payload0", 0)) / rule("units_per_measure")))})
 		EK_HELPED:
 			return word("helped", {"place": nm, "town": town_name(_actor_id(ev, 0))})
