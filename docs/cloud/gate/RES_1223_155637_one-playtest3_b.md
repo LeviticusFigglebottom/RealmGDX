@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_b (part, 71 to come, 18:32 UTC, by GT3)
+# Result 1223_155637_one-playtest3_b (part, 70 to come, 18:38 UTC, by GT3)
 - branch: claude/pc-playtest3 @ c6f5dee3d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **My part since 13:24 ET (lead): rows 229 to 305, test_sk_might to test_wild_scenic, on c6f5dee3.** (test_town_at_peace is a new row 110, so in the list of c6f5dee3 these are 230 to 306. GT4's part then begins with test_wild_scenic_reach if you count by the old list.) Rows without a suffix ran on b39e1a4d; the others name their commit.
@@ -17,7 +17,7 @@
 
 **test_n_rv_words_e2e 22 of 23, ASSIZE:** "a shout from the stall is heard at the stall and not at the court", the keeper was 10 m from the player, twice alike. A shout carries 14 m (`barks.hearing`, valley_deeds_presenter.gd:747), and after the verdict he stands 10 m from the stall: by its own rule the game is right to let him hear it, the row wants a place further off than he is here. Not seen in another answer; whether it is new I have not tested.
 
-33 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e, test_sk_might.on_c6f5dee3
+34 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_fix_companions, test_n_audit2_e2e, test_n_audit2_e2e.on_81679b04, test_n_band_e2e, test_n_battle_rest_e2e, test_n_cards_e2e, test_n_fights_e2e, test_n_healer_e2e.on_85539dd1, test_n_mixed_week_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_rv_plots_e2e, test_n_rv_words_e2e, test_n_rv_words_e2e.run2, test_n_siege_look_e2e.on_85539dd1, test_n_time_e2e.on_85539dd1, test_n_wading_e2e, test_n_week_e2e, test_sk_might.on_c6f5dee3
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@
 | test_save_scale_recovery_and_migration | PASS | 5 | 0.2 | 3 |
 | test_settlement_actors | PASS | 35 | 2.1 | 3 |
 | test_settlement_people.on_a3cfded7 | PASS | 36 | 2.1 | 3 |
+| test_sk_lore_keys.on_c6f5dee3 | PASS | 40 | 2.1 | 3 |
 | test_sk_might.on_c6f5dee3 | PASS | 246 | 3.3 | 3 |
 | test_town_kinds1.on_a3cfded7 | PASS | 29 | 2.1 | 3 |
 | test_town_kinds2 | PASS | 35 | 2.1 | 3 |
