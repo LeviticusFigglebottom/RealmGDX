@@ -2,6 +2,10 @@
 - branch: claude/pc-one-batch5 @ 6db56d50; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 2 pass, 1 red; SCRIPT ERROR 0
 
+**For batch 5: claude/prod-slopes-keep is not in it (6db56d50 lacks f81463df and bd0264cb), so it has the natural slopes with all their known faults:** old saves lose their ground (test_home_land is green only on bd0264cb), and the ferry landing, three waystones, the Flagon's kitchen and the wandering minstrel are not placed (the same six warnings in the logs here).
+
+**test_valley_mounts 111 of 112: the stable's rail.** `STABLE :: ... rail within 8 m of the road's edge — 48.7 m out, road 9.3 m`: the same number as on batch 2 (9f1d60db); green on batch 1; mended in f81463df (`RAIL_M := 7.9`). The PERF rows are green (ridden 84.5 us).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_door_in_a_fight | - | PASS | 217 | 3.7 | 0 | 122 | 6db56d50 |
