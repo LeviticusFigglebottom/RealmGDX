@@ -1,6 +1,6 @@
-# Result 1223_030604_weapons-ways (part, 03:18 UTC)
+# Result 1223_030604_weapons-ways (part, 03:20 UTC)
 - branch: claude/fix-barrow-stone @ 143437a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 2 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 3 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A and B say what the lane expects: the ground behind the stone was the cause, and the fix holds.**
 - A, on 143437a9: test_barrow_ways_round 3 of 3 green. test_barrow_nowhere_safe with seed=11, which was red at 37 places on d32fce20, is green, 2 of 2.
@@ -27,6 +27,17 @@ WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for de
    at: cleanup (core/object/object.cpp:2609)
 ```
 
+A. test_barrow_nowhere_safe, seed=42, whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] [NS0] the leader at the hoard, and the bier
+  bier (8178.5, 1.5, -12.875), stone (8178.531, 2.75, -13.71875), chest (8180.656, 1.8125, -11.96875), leader at home (66.0, 24.0, 267.0) = (8174.625, 1.5, -5.3125)
+  [PASS] [NS1] 69 places tried round the bier; it never struck him at 0: 
+BARROW_NOWHERE_SAFE_SUMMARY: passed=2 failed=0
+WARNING: 122 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
 B. the same test_barrow_ways_round on a62d002e, whole output:
 ```
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
@@ -39,6 +50,7 @@ BARROW_WAYS_ROUND_SUMMARY: passed=1 failed=2
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | test_barrow_nowhere_safe:seed=11 | PASS | 118 | 2.4 |  |
+| test_barrow_nowhere_safe:seed=42 | PASS | 138 | 2.4 |  |
 | test_barrow_ways_round | PASS | 312 | 1.7 |  |
 | test_barrow_ways_round_on_a62d002e | **FAIL** (exit 1) | 308 | 1.7 |  |
 
@@ -48,4 +60,4 @@ test_barrow_ways_round_on_a62d002e
   [FAIL] [WR2] round behind the stone, more than 9 m or no way: 1233533940 29.1 m, 1930790595 28.9 m, 4075 28.9 m, 4112 28.9 m, 4149 29.1 m, 4186 29.1 m, 4223 29.1 m, 4260 29.1 m, 4371 29.1 m, 4408 29.1 m, 4445 28.9 m
 ```
 
-To come: test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_barrow_nowhere_safe:seed=42, test_dungeon_roster, test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock
+To come: test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_dungeon_roster, test_dungeon_space, test_every_foe_hurts, test_foes_come, test_living_valley_integrated, test_out_of_the_water, test_valley_site_dungeon_mount, test_way_back, test_ws8_dungeon_occupants, test_ws8_valley_dungeon_combat, test_ws8b_barrow_save, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8b_valley_barrow, test_ws8c_barrow_fire_save, test_ws8c_lurk_lock

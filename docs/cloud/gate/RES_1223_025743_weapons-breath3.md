@@ -1,4 +1,4 @@
-# Result 1223_025743_weapons-breath3 (part, 03:18 UTC)
+# Result 1223_025743_weapons-breath3 (part, 03:20 UTC)
 - branch: claude/fix-defeat-breath @ 2b05e7f9 (with) and a62d002e (without); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 1 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 

@@ -1,4 +1,4 @@
-# Result 1223_020701_weapons-seventh (part, GT4)
+# Result 1223_020701_weapons-seventh (final, GT4)
 - branch: claude/pt-barrow-careful @ 2aed1338, own checkout; Godot 4.8-beta5 Linux headless (no GPU), real time, own XDG_DATA_HOME, two at a time (beside the first ones the last runs of 014358)
 - 3 of 9 runs (sword_hoard is 1223_020934's, driver of 2c4da24d) done
 
@@ -6,6 +6,8 @@
 **The chest (1223_020934, run `sword_hoard`): the leader does not wake.** He reached the hero's chest and opened it (`opened` true); `barrow_skeleton_1` stood asleep 6.7 m away through all eight looks (`woke_at_m` -1). It woke only when he walked up to it, fought for 16.5 s and died: again 0 of 7 left, 0 downs.
 
 **2. The staff, first run (staff1): he and the seventh skeleton stand and look at each other to the end.** The round of the rooms went without a down; then, 4.0 m from `barrow_skeleton_1`, he cast without a pause for ten minutes (states WINDUP, ACTIVE, RECOVER in turn, `sees true`) and **not one spell took a point off it** (64 from first to last), while it stayed in "stalk" at (8179.6, 1.5, 14.4) and never came nearer. He stood at (8180.2, 1.5, 10.4), just before the stone that offers "Read the stone" at (8179, 11). The sword runs killed the same skeleton at the same place by walking up to it. So two questions for the lane: what do his spells strike at 4 m (the driver's ray to 0.6 m above its feet is free), and why does it not come. The run is stopped at 1200 s, so it has no CAREFUL line.
+
+**Final: three of nine runs.** staff 2 to 4 and wayfarer 1 to 3 are replaced by 1223_031154_weapons-wayfarer2, by the lane's word. The stand-off of staff1 is explained: on seed 11 that skeleton had no way round the bier (1223_024947, 1223_030604), and 143437a9 mends it.
 
 
 | run | alive after the round | alive at the end | the last ones | downs (by) | bandages, food | lowest health after a fight | longest fight s | fights to the 75 s limit | below s | casts begun, left, broken, given up, longest without |
