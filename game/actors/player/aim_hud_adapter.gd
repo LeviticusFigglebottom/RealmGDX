@@ -70,6 +70,12 @@ func set_combat_sides(on: bool, mine: StringName = &"", guarding := false, their
 		_widget.call(&"set_combat_sides", on and not _suppressed, mine, guarding, theirs)
 
 
+## The feather that shows where the wind will put the shot in hand (cloud WE; ValleyHUD.set_wind_mark).
+func set_wind_mark(shown: bool, world_point := Vector3.ZERO) -> void:
+	if is_forwarding() and _widget.has_method(&"set_wind_mark"):
+		_widget.call(&"set_wind_mark", shown and not _suppressed, world_point)
+
+
 ## Marks `world_point` (the locked target's lock point). The HUD projects it and hides it behind the lens.
 func set_lock_marker(shown: bool, world_point := Vector3.ZERO, _cam: Camera3D = null) -> void:
 	var was := _lock_on
@@ -92,5 +98,6 @@ func set_suppressed(on: bool) -> void:
 	if on:
 		_widget.call(&"set_crosshair", &"none")
 		_widget.call(&"clear_lock_on")
+		set_wind_mark(false)
 	else:
 		_widget.call(&"set_crosshair", _last_style)

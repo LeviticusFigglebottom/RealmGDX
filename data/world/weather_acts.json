@@ -1,7 +1,7 @@
 {
   "format": "realm-weather-acts",
   "schema_version": 1,
-  "doc": "How the weather acts (cloud WE, docs/cloud/we/REACH.md). Read by game/world/weather/weather_acts.gd, the only place where a rule asks what the weather does. States are WeatherClimateSim.WEATHER_STATES. sight: how much of his sight an eye keeps in each state (person, beast) and in full dark without a light; floor: never less. nose: how much of its scent range a beast keeps. arrow_push: the share of the wind's speed an arrow takes up as sideways acceleration in a second. damp: how much of a flame's heat each state's rain takes. carry: from this wind (m/s) sparks fly, and at full they reach reach_m. pace: how much of his pace each traveller loses in full mud and in full snow; paved ways lose paved_share of it. pass: snow on the passes (0..1) where the way grows hard and where it shuts. ice: how thick (0..1) it must be to bear a man, a horse, a cart. lightning_h: chance in an hour of a storm that a dry tree or a thatch near by is struck.",
+  "doc": "How the weather acts (cloud WE, docs/cloud/we/REACH.md). Read by game/world/weather/weather_acts.gd, the only place where a rule asks what the weather does. States are WeatherClimateSim.WEATHER_STATES. sight: how much of his sight an eye keeps in each state (person, beast) and in full dark without a light; floor: never less. nose: how much of its scent range a beast keeps. arrow_calm_ms: a wind up to this moves no arrow; arrow_push: the share of the wind's speed above it an arrow takes up as sideways acceleration in a second. damp: how much of a flame's heat each state's rain takes. thatch: ground this wet (soak_from..soak_full) means thatch still wet after the rain; at `refuses` a thatch only smokes and goes out. carry: from this wind (m/s) sparks fly, and at full they reach reach_m. pace: how much of his pace each traveller loses in full mud and in full snow; paved ways lose paved_share of it. pass: snow on the passes (0..1) where the way grows hard and where it shuts. ice: how thick (0..1) it must be to bear a man, a horse, a cart. lightning_h: chance in an hour of a storm that a dry tree or a thatch near by is struck.",
   "sight": {
     "clear": {"person": 1.0, "beast": 1.0},
     "overcast": {"person": 1.0, "beast": 1.0},
@@ -16,9 +16,11 @@
   "dark": {"person": 0.62, "beast": 0.95},
   "sight_floor": 0.25,
   "nose": {"rain": 0.6, "storm": 0.45, "snow": 0.8, "blizzard": 0.4, "sandstorm": 0.4, "fog": 1.15},
-  "arrow_push": 0.14,
+  "arrow_calm_ms": 3.0,
+  "arrow_push": 0.5,
   "damp": {"rain": 0.55, "storm": 0.85, "snow": 0.3, "blizzard": 0.55, "fog": 0.05},
-  "carry": {"from_ms": 4.0, "full_ms": 14.0, "reach_m": 14.0},
+  "thatch": {"soak_from": 0.4, "soak_full": 0.8, "refuses": 0.5},
+  "carry": {"from_ms": 4.0, "full_ms": 10.0, "reach_m": 14.0},
   "pace": {
     "mud": {"foot": 0.12, "mount": 0.22, "haul": 0.45, "host": 0.35},
     "snow": {"foot": 0.25, "mount": 0.2, "haul": 0.5, "host": 0.45},

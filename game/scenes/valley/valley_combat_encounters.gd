@@ -3058,6 +3058,7 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		0.15,
 		9000 + _fighters.find(f)
 	)
+	proj.wind = WeatherActs.arrow_push(get_parent())      # cloud WE: the wind takes his shots as it takes the hero's
 	var col: StaticBody3D = f.get("collider", null) as StaticBody3D
 	if col != null and is_instance_valid(col):
 		proj.exclude_rids.append(col.get_rid())

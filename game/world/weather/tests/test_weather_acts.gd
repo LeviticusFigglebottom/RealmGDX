@@ -69,7 +69,7 @@ func _a_one_source() -> void:
 	_ok(WeatherActs.damp01(ws) > 0.6 and WeatherActs.rain01(ws) > 0.8, "A5 a storm damps an open flame")
 	var push := WeatherActs.arrow_push(ws)
 	var az := deg_to_rad(float(ws.wind_azimuth_deg))
-	_ok(push.length() > 0.2 and push.length() < 3.5 and push.normalized().dot(Vector3(-sin(az), 0.0, cos(az))) > 0.99, "A6 an arrow is pushed downwind, %.2f m/s2" % push.length())
+	_ok(push.length() > 0.2 and push.length() < 6.0 and push.normalized().dot(Vector3(-sin(az), 0.0, cos(az))) > 0.99, "A6 an arrow is pushed downwind, %.2f m/s2" % push.length())
 	ws.set_weather_override("clear", null, -1, 20)
 	_ok(WeatherActs.ember_reach(ws) == Vector3.ZERO, "A7 no sparks fly in still air")
 	ws.set_weather_override("clear", null, -1, 260, 90)

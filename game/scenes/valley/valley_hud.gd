@@ -153,6 +153,9 @@ var _crosshair: _Crosshair
 var _crosshair_style: StringName = CROSSHAIR_NONE
 var _side_mark: _SideMark
 var _lock_marker: _ArtPiece
+var _wind_mark: _WindMark                      # cloud WE: where the wind will put the shot in hand
+var _wind_on := false
+var _wind_world := Vector3.ZERO
 var _lock_active: bool = false
 var _lock_world: Vector3 = Vector3.ZERO
 var _lock_use_world: bool = false
@@ -371,6 +374,8 @@ func _sync_ambient_visibility() -> void:
 		_side_mark.visible = (not hide_talk) and _side_mark.on
 	if _lock_marker != null:
 		_lock_marker.visible = (not hide_talk) and _lock_active
+	if _wind_mark != null:
+		_wind_mark.visible = (not hide_talk) and _wind_on
 	if toast_bar != null:
 		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
 	if controls_help != null:
@@ -651,6 +656,26 @@ func is_lock_on_visible() -> bool:
 	return _lock_marker != null and _lock_marker.visible
 
 
+## Cloud WE: the feather by the crosshair, on the world point where the wind will bring the drawn shot down
+## (ValleyWindAim). Projected every frame like the lock marker; off when nothing is drawn or the air is still.
+func set_wind_mark(on: bool, world_pos := Vector3.ZERO) -> void:
+	var was := _wind_on
+	_wind_on = on
+	_wind_world = world_pos
+	_update_wind_mark()
+	if was != on:
+		_sync_ambient_visibility()
+
+
+func is_wind_mark_visible() -> bool:
+	return _wind_mark != null and _wind_mark.visible and _wind_mark.modulate.a > 0.0
+
+
+## Where the feather stands against the screen's centre, in the HUD's own units (tests).
+func wind_mark_offset() -> Vector2:
+	return _wind_mark.off if _wind_mark != null else Vector2.ZERO
+
+
 ## Holds the target bar while a target is locked (no timeout). Pass locked = false to let it fade.
 func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
 	_target_locked = locked
@@ -758,6 +783,19 @@ func target_poise() -> float:
 func set_target_poise(ratio: float) -> void:
 	if _target_poise_bar != null:
 		_target_poise_bar.set_ratio(ratio)
+
+
+func _update_wind_mark() -> void:
+	if _wind_mark == null or not _wind_on:
+		return
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	if cam == null or cam.is_position_behind(_wind_world):
+		_wind_mark.modulate.a = 0.0
+		return
+	_wind_mark.modulate.a = 1.0
+	var xf := (vp.get_final_transform() if vp is Window else Transform2D.IDENTITY).affine_inverse()
+	_wind_mark.set_off(xf * cam.unproject_position(_wind_world) - xf * (vp.get_visible_rect().size * 0.5))
 
 
 func _update_lock_marker() -> void:
@@ -955,6 +993,7 @@ func _process(dt: float) -> void:
 		_apply_prompt(_prompt_text)
 	_sync_compass_and_prompt_from_parent()
 	_update_lock_marker()
+	_update_wind_mark()
 
 
 ## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
@@ -1407,6 +1446,11 @@ func _build_hud() -> void:
 	_side_mark.visible = false
 	_root.add_child(_side_mark)
 	_pin(_side_mark, 0.5, 0.5, Vector2.ZERO)
+	_wind_mark = _WindMark.new()
+	_wind_mark.name = "WindMark"
+	_wind_mark.visible = false
+	_root.add_child(_wind_mark)
+	_pin(_wind_mark, 0.5, 0.5, Vector2.ZERO)
 	_lock_marker = _ArtPiece.new("hud_iron/lock_on", 1.0, false)
 	_lock_marker.name = "LockOnMarker"
 	_lock_marker.visible = false
@@ -1467,6 +1511,7 @@ func _apply_skins() -> void:
 	_prompt_key.apply(full, ink)
 	_crosshair.apply(s)
 	_side_mark.apply(s)
+	_wind_mark.apply(s)
 
 
 ## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).
@@ -2424,6 +2469,48 @@ class _SideMark extends Control:
 				_barb(d, R_IN, 8.0, 14.0, GILT if k == mine else IRON)
 			if k == theirs:
 				_barb(-d, -(R_IN + 40.0), 12.0, 20.0, Color("#d0483a"))
+
+
+## A feather's vane, ivory on a dark edge, its quill toward the crosshair and a thin thread between: the shot in hand
+## comes down at the vane's root.
+class _WindMark extends Control:
+	const IVORY := Color(0.93, 0.89, 0.78, 0.95)
+	const DARK := Color(0.04, 0.04, 0.05, 0.75)
+	var off := Vector2.ZERO
+	var _s := 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		apply(1.0)
+
+	func apply(s: float) -> void:
+		_s = s
+		custom_minimum_size = Vector2(40.0, 40.0) * s
+		size = custom_minimum_size
+		pivot_offset = size * 0.5
+		queue_redraw()
+
+	func set_off(o: Vector2) -> void:
+		if o.distance_squared_to(off) > 0.25:
+			off = o
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var at := c + off
+		var d := off.normalized() if off.length() > 1.0 else Vector2.RIGHT
+		var n := Vector2(-d.y, d.x)
+		if off.length() > 16.0 * _s:
+			draw_line(c + d * 9.0 * _s, at, Color(IVORY, 0.35), 1.2 * _s, true)
+		var pts := PackedVector2Array([at, at + (d * 5.0 + n * 4.0) * _s, at + (d * 14.0 + n * 3.2) * _s, at + d * 19.0 * _s,
+			at + (d * 12.0 - n * 2.6) * _s, at + (d * 5.0 - n * 3.0) * _s])
+		var back := PackedVector2Array()
+		var mid := at + d * 9.0 * _s
+		for p: Vector2 in pts:
+			back.append(p + (p - mid).normalized() * 1.5 * _s)
+		draw_colored_polygon(back, DARK)
+		draw_colored_polygon(pts, IVORY)
+		draw_line(at, at + d * 17.0 * _s, DARK, 1.0 * _s, true)
 
 
 class _Crosshair extends Control:
