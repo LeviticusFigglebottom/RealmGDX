@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-23 17:15 UTC; running: test_every_script_loads test_out_of_the_water test_site_dungeon_build; 40 jobs queued or running
+Heartbeat: 2026-12-23 17:29 UTC; running: test_biome_flora test_site_dungeon_build test_site_dungeon_play; 42 jobs queued or running
 
 ## Now
 The verdicts stand in `gate/RES_<name>.md`, pushed one by one as each suite ends. Everything this runner answered before 07:36 UTC is listed there too.
