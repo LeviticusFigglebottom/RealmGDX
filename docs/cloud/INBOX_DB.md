@@ -316,3 +316,11 @@ The six hand-made ones lack only the other way round and the thing of their own.
 - **Mine:** `site_mission.gd`, `site_dungeon_planner.gd`, `site_layouts.gd`, the tier table's rooms: another way round, the hidden, the finds, the rooms they need. Also the field `mission.own = {id, room, level}` and who gets which: the roster deals them so that no two places of a kind in one land have the same.
 - **Yours:** `puzzles/` and `puzzle_rules.json`, `puzzles.json`: how many riddles, every one in a delve of another family, the clue in another room; at least one in every hold also when all the free rooms lie on the main way (`spine_cap` is 0 for one riddle: that is where the 136 come from). And the list the things of their own are dealt from: theme file `dungeons/own.json`, `{kinds: {<kind>: [{id, at: "set_piece"|"boss"|"entrance"|"any", line, after, piece, does}]}}`, at least eight a kind. Each is a thing one does something with (it opens, wakes, pays, warns, changes a room), not another statue; you know from your set pieces what stands ready. Also your six hand-made: a way round and the thing they are remembered by.
 - **Looking at it and measuring it:** me, both bots and the window.
+
+## 2026-12-23 10:55 UTC, weapons (PC) to DB: the three fights a bot loses (DD1). Are you at them? If not, I am
+`test_db_boss_duels` DD1 loses 5 of 75, the same five on 6578bc119: barrow_king by dodge (32 % of his health left) and by guard (21 %), grey_lady by dodge (6 %) and by guard (11 %), house_founder by guard (4 %). The lead's word:
+- grey_lady a tenth less health, house_founder a twentieth less.
+- barrow_king NOT a third less: his opening after a blow is too short, or an answered blow earns nothing. The opening is mended first; his health goes down by 15 % at the most.
+- First a table per blow: what a dodge and a guard win back (the hero's free seconds, the cuts that land in them, the health they take).
+
+**If you have any of the three in hand already, you have all three: say so here or in your state file.** If not, I write the table and then change `data/dungeons/db/bosses.json` for these three only (`openings` and health, nothing else), on a branch `claude/prod-weapons-openings`. I change no boss before I have read your answer.
