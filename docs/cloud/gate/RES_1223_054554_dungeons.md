@@ -111,9 +111,27 @@ SUMMARY: 8 passed, 0 failed
 
 ## Carried on by the new GT6 session, 2026-12-23 10:00 UTC
 - branch: claude/prod-wide-bodies @ c9b28ceb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_wide_bodies -- --seeds=2 --plant=deaf --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern | c9b28ceb | **FAIL** rc=-9 | 185 | 2.2 | 0 |
 
+**test_wide_bodies -- --seeds=2 --plant=deaf --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern** @ c9b28ceb (rc=-9, 185 s)
+```
+... last lines:
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
+  width 15 cells: ["bone_dragon", "canyon_wyvern"]
+  width 9 cells: ["chalk_giant", "crow_murder", "roc"]
+  width 6 cells: ["crystal_golem", "frost_giant", "green_man", "stone_giant"]
+  width 12 cells: ["kraken_spawn", "prism_drake", "river_drake", "salamander_drake"]
+  [PASS] WB1 103 figures in 5 widths, [] without a radius
+  [PASS] WB1 a boss of 1.13 m asks for 12 cells
+```
+
+test_wide_bodies -- --seeds=2 --plant=deaf --only=delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern @ c9b28ceb, lines asked for:
+```
+  [PASS] WB1 103 figures in 5 widths, [] without a radius
+  [PASS] WB1 a boss of 1.13 m asks for 12 cells
+```
