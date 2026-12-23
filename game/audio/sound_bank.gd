@@ -564,6 +564,17 @@ func warm() -> void:
 			row["got"] = _try_load_disk_asset(n, String(row["kind"]), String(row["kind"]) == "loop"), false, "SoundBank.warm")
 
 
+## A layer that reads its own files on a worker (WorldSound's) hands them over: play_3d then never reads them itself.
+func lend(cue: StringName, stream: AudioStream, path: String, kind := "sfx") -> void:
+	_stream_cache["disk:%s" % String(cue)] = {"stream": stream, "source": "disk", "path": path, "kind": kind}
+
+
+## Stops the pool's player `index` if it still plays `stream` (its place was asked for by something that matters more).
+func hush(index: int, stream: AudioStream) -> void:
+	if index >= 0 and index < _pool_3d.size() and _pool_3d[index].stream == stream:
+		_pool_3d[index].stop()
+
+
 func is_warm() -> bool:
 	return _warm_task < 0
 

@@ -59,6 +59,15 @@ static func mount(p_host: Node, p_bank: SoundBank, p_bridge: WorldAudioBridge, p
 	return ws
 
 
+## The game says that something befell at `pos` (INF: where he stands) that is heard: "wedding", "death", "feast", "alarm",
+## "cheer", "door:locked", "door:open" ... One line at the place it happens; nothing without this node or its people.
+static func tell(p_host: Node, what: String, pos: Vector3) -> void:
+	var ws := of(p_host)
+	var who := ws.layer(&"people") if ws != null else null
+	if who != null:
+		who.call(&"hear", what, pos)
+
+
 func layer(key: StringName) -> Node:
 	return layers.get(key, null) as Node
 
