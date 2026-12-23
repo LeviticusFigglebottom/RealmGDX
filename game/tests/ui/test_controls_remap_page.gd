@@ -290,8 +290,9 @@ func _r11_pad() -> void:
 	await u.pad(JOY_BUTTON_RIGHT_STICK)
 	await u.pad_up(JOY_BUTTON_LEFT_SHOULDER)
 	await u.frames(2)
-	if bool(page.call(&"is_prompt_open")):
-		await u.pad(JOY_BUTTON_B)
+	if bool(page.call(&"is_prompt_open")):              # the chord is Build's since lane DG: Replace takes it from there
+		await u.pad(JOY_BUTTON_DPAD_RIGHT)
+		await u.pad(JOY_BUTTON_A)
 	var want := "JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_RIGHT_STICK" if chord_ok else "JOY_BUTTON_RIGHT_STICK"
 	var have := str(ib.get_effective_binding(0, "toggle_view")["gamepad"])
 	u.ok(have == want or (not chord_ok and have == tv_before),
