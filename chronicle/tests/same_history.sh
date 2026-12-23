@@ -1,6 +1,6 @@
 #!/bin/bash
 # Same seed and same deeds give the same history, also across a save (VISION 4.2; cloud PR, centuries). For all six
-# presets as New Journey makes them (politics.model and economy.model living), two seeds each, with two players in the
+# presets as New Journey makes them (politics.model and economy.model living), three seeds each, with two players in the
 # world (tests/players/same_history.txt: a ruler's war, a lord's year of deeds and his plot):
 #   1. run twice, on 1 thread and on 8: the same hash at year 12 and the same save, byte for byte;
 #   2. saved at year 6 (between them the saves must hold open wars and open plots with a player in each), loaded in a
@@ -29,12 +29,12 @@ one() {  # preset seed
   $CLI --preset ../data/config/presets/$1.json --seed $2 --years 6 --quiet --open $LIV --threads 2 --players "$SAVED_WITH" --save-at 6:"$d/k.sav" > "$d/k.txt" 2>&1
   $CLI --load "$d/k.sav" --schema ../data/config/schema.json --years $Y --hash --quiet --threads 2 --players $PLY --save-at $Y:"$d/c.sav" > "$d/c.txt" 2>&1
 }
-for p in ../data/config/presets/*.json; do for s in 1 3; do
+for p in ../data/config/presets/*.json; do for s in 1 3 5; do
   one "$(basename $p .json)" $s &
   [ $(jobs -rp | wc -l) -ge "${JOBS:-2}" ] && wait -n
 done; done
 wait
-for p in ../data/config/presets/*.json; do for s in 1 3; do
+for p in ../data/config/presets/*.json; do for s in 1 3 5; do
   name=$(basename $p .json); d="$T/${name}_$s"; n=$((n+1)); bad=""
   a=$(end "$d/a.txt"); b=$(end "$d/b.txt"); c=$(end "$d/c.txt"); o=$(end "$d/o.txt")
   [ -n "$a" ] || bad="$bad no-hash"
