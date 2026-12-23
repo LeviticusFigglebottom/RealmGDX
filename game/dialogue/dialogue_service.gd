@@ -42,6 +42,10 @@ var coin_word := "crowns"
 ## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
 ## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
 var price_board_fn: Callable = Callable()
+## The weather people see over their heads: Callable() -> String (a WeatherClimateSim state). Unset: `overrides`, else clear.
+var weather_fn: Callable = Callable()
+## The simulator's states in the words small talk asks for.
+const SKY := {"overcast": "cloudy", "thunderstorm": "storm", "blizzard": "snow", "heatwave": "heat"}
 ## Cloud SK: the skill book whose charm perks act on talk (set by the walked valley's presence hooks; null at the
 ## inn and in headless tests: every number then stays the default). Read per speaker's slot (`store.slot_of`).
 var skill_book: SkillBook = null
@@ -55,13 +59,13 @@ var arrest_fine_fn: Callable = Callable()
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
 	store = p_store
-	grammar = p_grammar if p_grammar != null else Grammar.shared()
+	grammar = p_grammar if is_instance_valid(p_grammar) else Grammar.shared()
 	deed_surfacing = D.data("dialogue/deed_surfacing.json")
 	attitudes = D.data("dialogue/attitudes.json")
 	topics = D.data("dialogue/topics.json")
 	# Ops this service consumes or emits (CommandOps.register is idempotent; names stay stable for the journal).
 	var ops: Variant = load("res://core/commands/command_ops.gd") if ResourceLoader.exists("res://core/commands/command_ops.gd") else null
-	if ops != null:
+	if is_instance_valid(ops):
 		ops.register(&"learn_fact", 0, ["event"])
 		ops.register(&"converse", 0, ["npc"])
 
@@ -115,9 +119,14 @@ func _seed(npc: int, topic: String, ev: int = 0, k: int = 0) -> int:
 ## The Bubble overrides plus this player's own per-player knobs (MULTIPLAYER_READY rule 10).
 func overrides_for(player_id: int) -> Dictionary:
 	var pk: Dictionary = player_knobs.get(player_id, {})
-	if pk.is_empty():
+	var sky := String(weather_fn.call()) if weather_fn.is_valid() else ""
+	if pk.is_empty() and sky == "":
 		return overrides
 	var o := overrides.duplicate()
+	if sky != "":
+		o["weather"] = String(SKY.get(sky, sky))
+	if pk.is_empty():
+		return o
 	var k: Dictionary = (o.get("knobs", {}) as Dictionary).duplicate()
 	k.merge(pk, true)
 	o["knobs"] = k
@@ -150,9 +159,37 @@ func _say(c: Dictionary, symbol: String, seed: int, player_id: int, opts: Dictio
 	return grammar.realise(symbol, c, seed, o)
 
 
-func _line(lines: Array, who: int, text: String, kind: String) -> void:
+## `feel`: how the line is meant, one of FacePlay.MOODS; only the speaker's face reads it (ResidentTalk.play_lines).
+func _line(lines: Array, who: int, text: String, kind: String, feel := "") -> void:
 	if text.strip_edges() != "":
-		lines.append({"who": who, "text": text, "kind": kind})
+		var l := {"who": who, "text": text, "kind": kind}
+		if feel != "":
+			l["feel"] = feel
+		lines.append(l)
+
+
+## The face that goes with each answer to a deed (reaction()), and with news of what happened in the world.
+const FEEL_OF_REACTION := {"grief": "grief", "vengeful": "angry", "thank": "joy", "disbelief": "curious", "complicit": "sly",
+	"greedy_interest": "sly", "pious_outrage": "angry", "blessing": "pleased", "amused": "laugh", "fear": "afraid", "admire": "joy",
+	"approve": "pleased", "condemn": "stern", "gossip": "curious"}
+const FEEL_OF_EVENT := {&"Death": "sad", &"Burial": "sad", &"FellInBattle": "sad", &"MissingPresumedDead": "sad", &"Massacre": "grief",
+	&"Famine": "afraid", &"Plague": "afraid", &"MonsterRaid": "afraid", &"WarDeclared": "afraid", &"SettlementCaptured": "afraid", &"Sacked": "afraid",
+	&"Battle": "afraid", &"FireStarted": "afraid", &"ThreatEscalated": "afraid", &"Flood": "afraid", &"BuildingBurned": "sad", &"Drought": "weary",
+	&"CaravanLost": "sad", &"Shipwreck": "sad", &"Execution": "stern", &"Exile": "stern", &"Riot": "stern", &"Purge": "stern", &"Expulsion": "stern",
+	&"WitchTrial": "sly", &"PlotRevealed": "sly", &"PlotFormed": "sly", &"PlotJoined": "sly", &"Married": "joy", &"Birth": "joy", &"Feast": "joy",
+	&"Harvest": "joy", &"Peace": "joy", &"CaravanRecovered": "joy", &"PlagueEnded": "joy", &"FireContained": "pleased", &"Rebuilt": "pleased",
+	&"Reconciled": "pleased", &"DebtForgiven": "pleased", &"ContestWon": "pleased", &"MarriagePact": "pleased", &"Pardon": "pleased"}
+var _deed_feel := ""               # the face of the deed line told last (deed_line)
+
+
+## How `npc` looks telling of an event; "lying" for one who tells what he knows was made up.
+func _feel_of_news(npc: int, ev: Dictionary, c: Dictionary) -> String:
+	if int(ev.flags) & E.E_FABRICATED and (_actor(ev, E.R_AGENT) == npc or grammar.pole_value(c, "honest") <= -30):
+		return "lying"
+	var kind: StringName = E.EVENT_KINDS[int(ev.kind)]
+	if kind == &"Deed":
+		return String(FEEL_OF_REACTION.get(reaction(npc, ev, c), ""))
+	return String(FEEL_OF_EVENT.get(kind, ""))
 
 
 func _label(c: Dictionary, symbol: String, fallback: String) -> String:
@@ -185,11 +222,13 @@ func _open(player_id: int, npc: int) -> Dictionary:
 				var dd := Town.player_deed(store, npc, player_id, {"reason": String(tl.reason)})
 				if int(dd.get("event", 0)) != 0:
 					mem.mark_told(npc, int(dd.event))
+	elif first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() and (_seed(npc, "world_hello") & 1) == 0:
+		_line(lines, npc, _say(c, "world.hello", _seed(npc, "world_hello_line"), player_id, {"quirk_tics": false}), "town")   # cloud PR
 	# At most one deed hook (DIALOGUE §6 mention rules).
 	if not hostile:
 		var hook := _deed_hook(player_id, npc, c)
 		if not hook.is_empty():
-			_line(lines, npc, hook.text, "deed")
+			_line(lines, npc, hook.text, "deed", String(hook.get("feel", "")))
 			mem.mark_told(npc, int(hook.event))
 	# First-meeting quirk tic, guaranteed for notables (P4: visible within 30 s).
 	if first_meeting and (int(store.persons[npc].flags) & E.P_NOTABLE):
@@ -241,7 +280,7 @@ func _deed_hook(player_id: int, npc: int, c: Dictionary) -> Dictionary:
 	var rng := R.Local.new(_seed(npc, "deed_hook", int(best.event), player_id))
 	if rng.unit() >= chance:
 		return {}
-	return {"text": deed_line(player_id, npc, best, c), "event": int(best.event)}
+	return {"text": deed_line(player_id, npc, best, c), "event": int(best.event), "feel": _deed_feel}
 
 
 func _about_player_rows(player_id: int, npc: int) -> Array:
@@ -308,6 +347,7 @@ func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> Stri
 	if hedge != "" and int(c.fact.confidence) < 200:
 		body += " " + Grammar._lower_first(_say(c, hedge, seed ^ 4, player_id, {"transforms": false}), names).rstrip(".")
 	var react := reaction(npc, ev, c)
+	_deed_feel = String(FEEL_OF_REACTION.get(react, ""))
 	var reaction_text := _say(c, "deeds.react.%s" % react, seed ^ 5, player_id, {"quirk_tics": false, "address": false})
 	var out: String = Grammar._tidy(Grammar._sentence_case(Grammar._tidy(body + ". " + reaction_text)))
 	var kind_sn := StringName(dk)
@@ -404,6 +444,8 @@ func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
 		m.append({"id": "topic:people", "label": _label(c, "menu.people", "People")})
 		m.append({"id": "topic:self", "label": _label(c, "menu.self", "About you")})
 		m.append({"id": "topic:smalltalk", "label": _label(c, "menu.smalltalk", "Small talk")})
+		if not (c.get("world", {}) as Dictionary).is_empty():
+			m.append({"id": "topic:ruler", "label": _label(c, "menu.ruler", "What do you make of the rulers here?")})
 		var role := String(c.speaker.role)
 		if role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
 			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
@@ -457,6 +499,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_self(player_id, npc, c, lines)
 				"smalltalk":
 					_line(lines, npc, _say(c, "smalltalk.weather", _seed(npc, "smalltalk"), player_id), "topic")
+					if not (c.get("world", {}) as Dictionary).is_empty():
+						_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "smalltalk_world") & 1) == 0 else "world.ways", _seed(npc, "smalltalk_world"), player_id, {"quirk_tics": false}), "topic")
 				"your_deeds":
 					_topic_deeds(player_id, npc, c, lines)
 				"prices":
@@ -467,6 +511,8 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 					_topic_why(player_id, npc, c, sess, lines)
 				"town":
 					_topic_town(player_id, npc, lines)
+				"ruler":
+					_topic_ruler(player_id, npc, c, lines)
 		"people":
 			_topic_person(player_id, npc, int(arg), c, lines)
 		"attitude":
@@ -508,7 +554,7 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 		cc.fact = Ctx.fact(store, npc, r, player_id, grammar)
 		if told == 0:
 			_line(lines, npc, _say(cc, "rumour.intro", _seed(npc, "rumour_intro"), player_id, {"transforms": false}), "topic")
-		_line(lines, npc, _say(cc, "rumour.line", _seed(npc, "rumours", int(r.event), told), player_id), "rumour")
+		_line(lines, npc, _say(cc, "rumour.line", _seed(npc, "rumours", int(r.event), told), player_id), "rumour", _feel_of_news(npc, ev, cc))
 		mem.mark_told(npc, int(r.event))
 		sess.last_fact = {"event": int(r.event), "cause_event": int(ev.causes[0])}
 		# The player now holds the fact (DIALOGUE §12 request 1: journaled LearnFact).
@@ -526,7 +572,7 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 			continue
 		var cs := c.duplicate(true)
 		cs.situation = _situation_ctx(sit, npc)
-		_line(lines, npc, _say(cs, "rumour.situation", _seed(npc, "situation", int(sit.id)), player_id), "rumour")
+		_line(lines, npc, _say(cs, "rumour.situation", _seed(npc, "situation", int(sit.id)), player_id), "rumour", "afraid" if String(E.SITUATION_KINDS[int(sit.kind)]) in ["threat", "siege", "fire"] else "")
 		mem.mark_told(npc, int(sit.event))
 		told += 1
 	if told == 0:
@@ -600,9 +646,13 @@ func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Ar
 	else:
 		sym = "people.neutral"
 	# A secret lover is not discussed as a lover with strangers.
+	var denied := false
 	if bond == "lover" and "secret(lover)" in c.speaker.quirks and int(c.rel.familiarity) < 160:
 		sym = "people.likes"
-	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id, {"quirk_tics": false} if sym == "people.trait_gossip" else {}), "topic")
+		denied = true
+	# and the face knows it
+	var feel := "lying" if denied else String({"people.rival": "stern", "people.dislikes": "disgust", "people.likes": "pleased", "people.lover": "joy", "people.spouse": "pleased", "people.debt": "weary"}.get(sym, ""))
+	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id, {"quirk_tics": false} if sym == "people.trait_gossip" else {}), "topic", feel)
 	if sym != "people.trait_gossip" and int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
 		_line(lines, npc, _say(c, "people.trait_gossip", _seed(npc, "pole", subj), player_id, {"quirk_tics": false}), "topic")
 
@@ -627,7 +677,8 @@ func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 		return
 	_line(lines, npc, _say(c, "deeds.intro", _seed(npc, "deeds_intro"), player_id, {"transforms": false}), "topic")
 	for r in rows.slice(0, 3):
-		_line(lines, npc, deed_line(player_id, npc, r, c), "deed")
+		var told := deed_line(player_id, npc, r, c)
+		_line(lines, npc, told, "deed", _deed_feel)
 		memory(player_id).mark_told(npc, int(r.event))
 
 
@@ -649,6 +700,35 @@ func _topic_town(player_id: int, npc: int, lines: Array) -> void:
 		_seed(npc, "town_deed", player_id), mem, ov)
 	if not dl.is_empty():
 		_line(lines, npc, String(dl.text), "town")
+
+
+## "What do you make of the rulers here?" (topics.json `ruler`; cloud PR): who rules in this world and how, then what
+## it means to the speaker: the war, a law the realm keeps, or their own opinion of the ruler; then what they fear or
+## how people get on here. A timid soul under harsh law says nothing.
+func _topic_ruler(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var w: Dictionary = c.get("world", {})
+	var tr: Array = store.persons.get(npc, {}).get("traits", [])
+	var bold := int(tr[0]) if not tr.is_empty() else 0
+	if float(c.politics.law_harshness) >= 1.4 and bold <= -20:
+		_line(lines, npc, _say(c, "politics.fear_to_speak", _seed(npc, "ruler_fear"), player_id), "topic")
+		return
+	var sym := "world.rule.%s" % String(w.get("rule", "crown"))
+	_line(lines, npc, _say(c, sym if grammar.has_symbol(sym) else "world.rule.crown", _seed(npc, "ruler"), player_id, {"quirk_tics": false}), "topic")
+	var second := ""
+	if String(w.get("rule", "")) == "vast" and String(w.get("hold", "")) == "shaky":
+		second = "world.hold.shaky"
+	elif int(w.get("wars", 0)) > 0:
+		second = "politics.war"
+	elif not (c.place.policies as Array).is_empty():
+		second = "politics.policy"
+	elif String(w.get("rule", "")) != "none":
+		if String(w.get("hold", "")) != "" and (_seed(npc, "ruler_hold") % 3) == 0:
+			second = "world.hold.%s" % String(w["hold"])
+		else:
+			second = "politics.ruler_praise" if float(c.settlement.unrest) < 0.3 and (_seed(npc, "ruler_view") & 1) == 0 else "politics.ruler_complain"
+	if second != "":
+		_line(lines, npc, _say(c, second, _seed(npc, "ruler_second"), player_id, {"quirk_tics": false}), "topic")
+	_line(lines, npc, _say(c, "world.fear" if (_seed(npc, "ruler_third") & 1) == 0 else "world.ways", _seed(npc, "ruler_world"), player_id, {"quirk_tics": false}), "topic")
 
 
 func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
@@ -864,13 +944,13 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 	match verb:
 		"charm":
 			if ok:
-				_line(lines, npc, _say(c, "attitude.charm.ok", _seed(npc, "charm_ok", int(sess.turn)), player_id), "attitude")
+				_line(lines, npc, _say(c, "attitude.charm.ok", _seed(npc, "charm_ok", int(sess.turn)), player_id), "attitude", "joy")
 				_converse(player_id, npc, 4, roundi(float(40 + 40 * 30 / 100) * sk_fx(player_id, "charm.opinion_mult", 1.0)))  # cloud SK
 			else:
 				var sym := "attitude.charm.seen_through" if pol.call("honest") >= 40 else "attitude.charm.fail"
 				if roll > 0.95 and pol.call("cruel") >= 40:
 					sym = "attitude.charm.mocked"
-				_line(lines, npc, _say(c, sym, _seed(npc, "charm_fail", int(sess.turn)), player_id), "attitude")
+				_line(lines, npc, _say(c, sym, _seed(npc, "charm_fail", int(sess.turn)), player_id), "attitude", "laugh" if sym == "attitude.charm.mocked" else ("stern" if sym == "attitude.charm.seen_through" else "bored"))
 				_converse(player_id, npc, 2, -50)
 		"bribe":
 			if int(store.persons[player_id].wealth) < coin * E.FX_ONE:
@@ -878,12 +958,12 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				_line(lines, npc, _say(c, "haggle.no_coin", _seed(npc, "nocoin"), player_id), "attitude")
 				return false
 			if ok:
-				_line(lines, npc, _say(c, "attitude.bribe.taken", _seed(npc, "bribe_ok", int(sess.turn)), player_id), "attitude")
+				_line(lines, npc, _say(c, "attitude.bribe.taken", _seed(npc, "bribe_ok", int(sess.turn)), player_id), "attitude", "sly")
 				store.submit_deed({"kind": "Bribe", "agent": player_id, "targets": [npc], "place": store.venue, "magnitude": 0.3,
 					"payload": [coin, 0], "witnesses": _witnesses(player_id, npc), "attribution": 0, "slot": store.slot_of(player_id)})
 			else:
 				var sym2 := "attitude.bribe.insulted" if pol.call("honest") >= 60 else "attitude.bribe.refused"
-				_line(lines, npc, _say(c, sym2, _seed(npc, "bribe_fail", int(sess.turn)), player_id), "attitude")
+				_line(lines, npc, _say(c, sym2, _seed(npc, "bribe_fail", int(sess.turn)), player_id), "attitude", "angry" if sym2 == "attitude.bribe.insulted" else "stern")
 				if pol.call("honest") >= 60:
 					# The attempt becomes a witnessed Bribe Deed (no coin moves).
 					store.submit_deed({"kind": "Bribe", "subkind": "refused", "agent": player_id, "targets": [npc], "place": store.venue,
@@ -902,7 +982,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 				elif pol.call("timid") >= 50:
 					sym3 = "attitude.threaten.flees"
 					ends = true
-			_line(lines, npc, _say(c, sym3, _seed(npc, "threat", int(sess.turn)), player_id), "attitude")
+			_line(lines, npc, _say(c, sym3, _seed(npc, "threat", int(sess.turn)), player_id), "attitude", "afraid" if sym3 in ["attitude.threaten.cowed", "attitude.threaten.flees"] else ("stern" if sym3 == "attitude.threaten.arrest" else "angry"))
 			store.submit_deed({"kind": "Threaten", "agent": player_id, "targets": [npc], "place": store.venue,
 				"magnitude": 0.3 + 0.5 * float(c.listener.infamy), "payload": [0, 0], "witnesses": _witnesses(player_id, npc),
 				"trace": 2 if sym3 == "attitude.threaten.flees" else 1, "slot": store.slot_of(player_id)})
@@ -912,7 +992,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 		sess.strikes = int(sess.strikes) + 1
 		if int(sess.strikes) >= int(attitudes.get("strikes", {}).get("max", 3)) + int(sk_fx(player_id, "charm.patience_add", 0.0)):  # cloud SK
 			c.refusal = {"reason": "fed_up"}
-			_line(lines, npc, _say(c, "refusal.fed_up", _seed(npc, "fed_up"), player_id), "refusal")
+			_line(lines, npc, _say(c, "refusal.fed_up", _seed(npc, "fed_up"), player_id), "refusal", "angry")
 			return true
 	return false
 
@@ -926,7 +1006,7 @@ func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) 
 	var row: Dictionary = store.info_row(npc, int(goal.cause))
 	c.fact = Ctx.fact(store, npc, row if not row.is_empty() else {"event": int(goal.cause), "hops": 1, "confidence": 200}, player_id, grammar)
 	var lines: Array = []
-	_line(lines, npc, _say(c, "threat.arrest", _seed(npc, "arrest", int(goal.cause)), player_id, {"quirk_tics": false}), "threat")
+	_line(lines, npc, _say(c, "threat.arrest", _seed(npc, "arrest", int(goal.cause)), player_id, {"quirk_tics": false}), "threat", "stern")
 	var menu: Array = []
 	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
 	menu.append({"id": "arrest:jail", "label": "Go quietly"})
@@ -962,7 +1042,7 @@ func _arrest_choice(player_id: int, npc: int, arg: String, c: Dictionary, sess: 
 			outcome.emit(player_id, npc, "jailed")
 			return _resp(player_id, npc, lines, [], true, "jailed")
 		_:
-			_line(lines, npc, _say(c, "threat.arrest_choice_resist", _seed(npc, "resist"), player_id), "threat")
+			_line(lines, npc, _say(c, "threat.arrest_choice_resist", _seed(npc, "resist"), player_id), "threat", "angry")
 			sessions.erase(_key(player_id, npc))
 			outcome.emit(player_id, npc, "combat")
 			return _resp(player_id, npc, lines, [], true, "combat")

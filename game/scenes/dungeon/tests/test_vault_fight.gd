@@ -121,7 +121,15 @@ func _run() -> void:
 	dung.add_child(vf2)
 	vf2.setup(dung, DungeonReliquaryBridge.DEFAULT_SEED, false)
 	_ok(h1 != "" and h1 == String(vf2.bestiary.layout.get("layout_hash", "")), "the same vault seed lays the same bones (%s)" % h1.left(12))
+	# A fight that leaves takes from the hero what it gave him: nothing asks a freed one for its foes, his parry or his strike.
+	var pc := dung.get("vault_hero_pc") as PlayerController
+	await _frames(2)
+	var with_two := pc.lock.providers.size()
 	vf2.queue_free()
+	await _frames(3)
+	var owners: Array = pc.lock.providers.map(func(p: Callable) -> Object: return p.get_object())
+	var struck := (dung.get("vault_hero") as RigActor).strike_host
+	_ok(with_two == 2 and owners == [vf] and struck.is_valid() and struck.get_object() == vf, "a second fight that leaves takes its foes and its strike off the hero (%d lists of foes with it, %d after)" % [with_two, owners.size()])
 	_ok(dung.call("mount_vault_fight", false) == summ, "mounting again changes nothing")
 
 	# Their numbers are the barrow's.

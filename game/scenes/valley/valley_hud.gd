@@ -1000,13 +1000,19 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		_compass_ribbon.set_heading(yaw, landmarks)
 
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
-	if not _manual_prompt_active and not _in_dungeon:
+	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
+		if _prompt_text != "":
+			_apply_prompt("")           # on the ground there is nothing to use until he is up
+	elif not _manual_prompt_active and not _in_dungeon:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
 		_prompt_to_target_side(p, actor.global_position)
-	elif _in_dungeon and not _manual_prompt_active and _prompt_text != "":
-		_apply_prompt("")               # what stood beside him above ground does not follow him down
+	elif _in_dungeon and not _manual_prompt_active:
+		# Below, the key always does something (at the last, it is the way out), so there are always words for it.
+		var below := String(p.call(&"dungeon_prompt")) if p.has_method(&"dungeon_prompt") else ""
+		if below != _prompt_text:
+			_apply_prompt(below)
 
 
 ## First-look round nine: the prompt stands at the side of its band where the thing it names is, never over the hero.

@@ -257,6 +257,9 @@ func is_offered(key: String) -> bool:
 		return true
 	if String(kd.get("tier", "advanced")) == "hidden":
 		return false
+	for need: Variant in (kd.get("offered_when", {}) as Dictionary):      # acts only beside another choice (rivers: the map that has them)
+		if str(get_value(String(need))) != str((kd["offered_when"] as Dictionary)[need]):
+			return false
 	if String(kd.get("reach", "")) in ["live", "chronicle"]:
 		return true
 	return String(kd.get("reach_region", "")) == "live" and region_offered()

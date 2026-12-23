@@ -114,6 +114,12 @@ func watch_fighters(rows: Array) -> void:
 		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
 
 
+## One call by name (a spider moving on its web, before it lets go). False when that kind has no such call or it is too far.
+func cry(kind: String, call: String, at: Vector3) -> bool:
+	var sp: Dictionary = _species.get(kind, {}) as Dictionary
+	return not sp.is_empty() and _say(AiData.key_id("%s|%s" % [kind, call]), kind, sp, call, at, at.distance_to(_ear), "fight")
+
+
 ## A monster's calls: its kin's row (animal_voices.json `kin`), as deep as its own figure says (data/creatures `voice`).
 const NOTICE_GAP_S := 3.0
 var _monsters: Dictionary = {}

@@ -15,17 +15,18 @@ const BY_SLOT := {"head": "helm", "torso": "tunic", "arms": "glove", "hands": "g
 const BY_THING := {
 	"cheese": "cheese", "apple": "apple", "smoked_venison": "meat", "salted_provisions": "meat", "small_beer": "flask", "waterskin": "flask", "healing_draught": "draught",
 	"bandages": "bandage", "arrow_quiver": "quiver", "bolt_case": "quiver", "torch": "torch", "lantern": "lantern", "rope": "rope", "bedroll": "rope", "ledger": "book", "books": "book",
-	"ink_quills": "quill", "quill_and_ink": "quill", "herb_satchel": "herb", "papers": "letter", "writ": "letter", "debt_note": "letter", "kin_letter": "letter", "torn_broadsheet": "letter",
+	"ink_quills": "quill", "quill_and_ink": "quill", "herb_satchel": "herb", "papers": "letter", "writ": "letter", "debt_note": "letter", "barony_chronicle_codex": "book", "silver_groat_coffer": "coins", "saint_aldric_reliquary_chalice": "flask", "kin_letter": "letter", "torn_broadsheet": "letter",
 	"lockpicks": "tools", "forge_tongs": "tools", "work_tools": "tools", "whetstone": "tools", "spade": "tools",
 }
 
 const Art := preload("res://ui/kit/ui_art.gd")
 
 static var _has := {}
+static var _has_lock := Mutex.new()      # workers may ask first
 
 
 static func key_of(it: ItemModel) -> String:
-	if it == null:
+	if not is_instance_valid(it):
 		return ""
 	var own := GearCatalog.icon_key(it)
 	if own != "" and has(own):
@@ -48,6 +49,13 @@ static func key_of(it: ItemModel) -> String:
 
 
 static func has(key: String) -> bool:
+	_has_lock.lock()
+	var got := _has_locked(key)
+	_has_lock.unlock()
+	return got
+
+
+static func _has_locked(key: String) -> bool:
 	if key == "":
 		return false
 	if not _has.has(key):

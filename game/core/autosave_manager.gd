@@ -143,7 +143,7 @@ func reset_state() -> void:
 # ---- Host Policy Readers (ClientPrefsStore + combat.permadeath) ----
 
 func get_autosave_slots() -> int:
-	if prefs != null and prefs.has_pref("save.autosave_slots"):
+	if is_instance_valid(prefs) and prefs.has_pref("save.autosave_slots"):
 		return clampi(int(prefs.get_pref(0, "save.autosave_slots")), MIN_AUTOSAVE_SLOTS, MAX_AUTOSAVE_SLOTS)
 	return DEFAULT_AUTOSAVE_SLOTS
 

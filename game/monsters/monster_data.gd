@@ -55,13 +55,13 @@ static func _read_json(rel_path: String) -> Dictionary:
 		# A theme override or a data pack touches this file: take the layered document
 		# (docs/prod/packs/DESIGN.md). Untouched files are read below exactly as before.
 		var merged: Variant = DataPacks.load_json(rel_path)
-		if merged == null:
+		if typeof(merged) == TYPE_NIL:
 			return {"_error": "cannot_open:" + full}
 		if typeof(merged) != TYPE_DICTIONARY:
 			return {"_error": "json_root_not_dict:" + rel_path}
 		return merged
 	var f := FileAccess.open(full, FileAccess.READ)
-	if f == null:
+	if not is_instance_valid(f):
 		return {"_error": "cannot_open:" + full}
 	var j := JSON.new()
 	var err := j.parse(f.get_as_text())

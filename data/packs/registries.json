@@ -2881,6 +2881,27 @@
    ]
   },
   {
+   "id": "world.region_registry",
+   "match": "world/region_registry.json",
+   "collections": [
+    {
+     "path": "add",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "name",
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.region_biome",
+   "match": "world/region_biomes/*.json",
+   "collections": []
+  },
+  {
    "id": "world.region_names",
    "match": "world/region_names.json",
    "collections": []
@@ -3432,6 +3453,21 @@
   {
    "id": "themes.settlements.services",
    "match": "themes/*/settlements/services.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.file",
+   "match": "themes/*/lands/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.fauna_creature",
+   "match": "themes/*/lands/fauna_creatures/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.pois",
+   "match": "themes/*/lands/pois/*.json",
    "collections": []
   },
   {

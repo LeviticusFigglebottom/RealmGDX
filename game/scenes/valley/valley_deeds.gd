@@ -69,20 +69,23 @@ func _init(p_session: Object = null) -> void:
 
 
 func chronicle_tick() -> int:
-	if session == null or session.get(&"chronicle") == null:
+	if not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")):
 		return 0
 	return int(session.chronicle.call(&"get_tick"))
 
 
 ## Builds the people on first use, at the Chronicle's tick.
 func ensure() -> Object:
-	if store != null:
+	if is_instance_valid(store):
 		return store
-	store_seed = int(session.get(&"world_seed")) if session != null else 1
+	store_seed = int(session.get(&"world_seed")) if is_instance_valid(session) else 1
 	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick(), _JourneyKnobs.overrides_of(session))   # the journey's knobs (c-config)
 	dialogue = Svc.new(store)
 	dialogue.coin_word = VoiceWords.unit(2)
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
+	dialogue.weather_fn = func() -> String:
+		var ws: Variant = session.get(&"weather_sim") if session != null else null
+		return String((ws as Object).call(&"get_snapshot").get("weather_state", "")) if ws is Object and ws != null else ""
 	barks = Barks.new(store)
 	barks.memory_of = func(pid: int) -> Object: return dialogue.memory(pid) if dialogue != null else null   # no bark twice a day
 	_news_cursor = int(session.chronicle.call(&"event_count")) if session != null and session.get(&"chronicle") != null else 0
@@ -241,7 +244,7 @@ func take_town_news(from_tick: int, to_tick: int) -> int:
 ## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
 ## Returns the TownPressure result, or {} with no Chronicle.
 func update_town_pressure() -> Dictionary:
-	if store == null or session == null or session.get(&"chronicle") == null \
+	if not is_instance_valid(store) or not is_instance_valid(session) or not is_instance_valid(session.get(&"chronicle")) \
 			or not (session.chronicle as Object).has_method(&"get_settlements"):
 		return {}
 	if not (session.chronicle as Object).has_method(&"get_settlements"):
@@ -255,6 +258,7 @@ func update_town_pressure() -> Dictionary:
 			break
 	if row.is_empty():
 		return {}
+	TownWorld.refresh(store, session, row)   # cloud PR: the people speak of the realm, laws and dangers they really live under
 	row = ValleySiegeLook.row_for(session, row)   # lane N item 26: the walked town's siege (a forced one too) is felt
 	var at_war := false
 	var owner := int(row.get("owner", 0))

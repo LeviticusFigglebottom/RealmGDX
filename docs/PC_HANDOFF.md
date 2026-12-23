@@ -13,20 +13,19 @@ One entry point for the local PC Claude lead after Stage 3. It says where every 
 only the PC can do, and what is left on the road to the full production game. It does not repeat the long documents;
 it tells you which section of each to read and in what order.
 
-## Now (2026-12-22, 05:20 ET): read this before section 1, which describes 21 December
+## Now (2026-12-22, 11:15 ET): read this before section 1, which describes 21 December
 
-**Integration is `b033b701`.** On it since Stage 3 (`4f99e8ed`): UI, combat, people, thirteen kinds of site dungeon, the inn, items (one inventory, `ItemLedger`), the bestiary's bodies, the illustrated codex, walking with planted feet, towns with walls, gates and streets, far houses, and autosaves written behind play. Full core list on Linux: 188 of 193; the five were compared with the version before: two old failures (repaired since in `2307b8aa`), two that fail only under load, one timing limit that the old version misses as well.
-**Never set `SceneTree.physics_interpolation` while the world stands** (`f1041703`: every tree on the village square, all headless tests green). Look at frames before every push of this branch: `first_look.gd` and `capture_contact_sheet.gd`.
+**Integration is `ff0909c1`** (core 192 of 194, both reds are timing limits that the version before misses too; grand audit 44/44, release smoke 8/8, flow probe 9/9, looked at on the GPU). **`claude/trial-stage3`** is ahead of it: round-five people, saves of every published build open (`test_save_released_formats`, 50/50), the river with mill, weir, bridge and farm lane (`claude/look-road-ramp`), the barrow drawn only while somebody is in it (`claude/fix-barrow-pieces`, P4-06 11/11). On that merge 13 named suites are green; core and the look gate have not run on it yet.
 
-**Next on `claude/trial-stage3`:** a ruler's journey can be saved (`DIRV`), the voxel library's exit crash, saves proved against kills and damaged files, combat round five. After it: motion (`claude/prod-motion-ticks-2`), the two freezes with the country on (`claude/look-voxel-crash-fix` `c73fa675`), wider dungeons (`claude/prod-dungeons`), `claude/scrub-local-paths`, `claude/prod-perf-typed-2`, `claude/prod-perf-graphics`, then `claude/prod-look` (water, terrain) and `claude/prod-nature` on top of it.
+**Next playtest, in this order:** typed worker code (`claude/prod-perf-typed-2`), the patched release template (`claude/prod-perf-engine`), woods and meadows (`claude/prod-nature`), then, once judged, people round six (`claude/prod-people`), weapons round six (`claude/prod-weapons`), and if green the climb out of the water (`claude/fix-swim-climb`) and foes that find their way (`claude/fix-foes-come`). Then look gate, core, release build, 100 starts with at least 50 on an empty user folder.
 
-**The country beyond the valley is still off by default** (`REALM_REGION=1`). It goes on when a ten-minute ride through two towns shows no long frames, the triangles on rock steps are gone and a release export starts with a cold and a warm cache.
+**The engine race** (`OPCODE_OPERATOR` in `gdscript_vm.cpp`) reaches the home valley: two of eight loads in the editor engine died. The next release ships with the patched template or not at all. Worker code: type everything; no whole-number `/` or `%`, no `match` on named constants, no `object == null`, no `x in [list]`.
 
-**The engine race.** Godot at our commit writes an untyped operator's signature before its function pointer (`gdscript_vm.cpp`, `OPCODE_OPERATOR`); two threads running such a line for the first time can crash or read a wrong value. Release builds are hit in more places than debug builds (whole-number `/` and `%`, `object == null`), so no test sees it. Answer: typed worker code with `tools/op_lint`, and a patched release template built from source (`tools/engine/`), in work.
+**Never set `SceneTree.physics_interpolation` while the world stands.** Look at frames before every push of integration.
 
-**Cloud:** `docs/cloud/AUDIT1_ORDERS.md` on `claude/cloud-hub` rules the cloud lanes: repair what QA's six players broke before adding anything. Z merges the repairs into `claude/cloud-z-all`; its `chronicle/` differs from integration, so rebuild the DLLs when that tree comes over. Test runners: ask with `docs/cloud/gate/REQ_*.md`.
+**The country beyond the valley stays off** (`REALM_REGION=1`) until a cold ride in real time stands nowhere longer than half a second, buffers are near 2 GB on High, a release starts with cold and warm caches, and the laid town itself is kept in the save.
 
-**Public repository:** `tools/public_lint` (on `claude/scrub-local-paths`) fails on any home folder with a name in it.
+**Cloud:** `docs/cloud/qa/AUDIT_2.md` on `claude/cloud-hub` is the newest audit; each `STATUS_*.md` there has a "Handoff" section. The merged cloud tree is `claude/cloud-z-all`, its next candidate `claude/cloud-z-step34`; its `chronicle/` differs, so rebuild the DLLs when it comes over.
 
 ## 0. Read in this order
 

@@ -6,6 +6,10 @@
     1. Runs tools/release_pkg/verify_release_readiness.py --root <repo> --strict.
     2. Locates Godot 4.8+ and verifies Windows export templates are installed
        (printing exact install instructions if templates are absent).
+       Which release template is used is written down in tools/engine/template.json. When it says "patched", the
+       template of tools/engine/build_template.sh is taken from -ReleaseTemplate or REALM_RELEASE_TEMPLATE, and the
+       build stops if that file is missing or its SHA-256 is not the one in template.json: nobody ships the official
+       template by accident.
     3. Runs Godot headless import + export (--export-release when all release
        GDExtension DLLs are present, or --export-debug fallback when only
        template_debug DLLs are checked in unless -StrictReleaseDll is set).
@@ -35,6 +39,7 @@ param(
     [string]$PresetName = "Windows Desktop",
     [ValidateSet("release", "debug")]
     [string]$Mode = "release",
+    [string]$ReleaseTemplate = "",
     [switch]$StrictReleaseDll,
     [switch]$SkipVerify,
     [switch]$SmokeTest,
@@ -247,6 +252,30 @@ if (-not (Test-Path -LiteralPath $templatePath)) {
     exit 2
 }
 
+# The engine this repository says it ships with (tools/engine/template.json).
+$enginePlan = Get-Content -LiteralPath (Join-Path $root "tools\engine\template.json") -Raw | ConvertFrom-Json
+if ($enginePlan.release_template -notin @("official", "patched")) {
+    throw "tools/engine/template.json: release_template must be 'official' or 'patched', not '$($enginePlan.release_template)'"
+}
+$exportAppData = $env:APPDATA
+if ($effectiveMode -eq "release" -and $enginePlan.release_template -eq "patched") {
+    $patched = if ($ReleaseTemplate) { $ReleaseTemplate } else { "$env:REALM_RELEASE_TEMPLATE" }
+    if (-not $patched -or -not (Test-Path -LiteralPath $patched)) {
+        throw "This game ships with the patched release template (tools/engine), and it is not at '$patched'. Build it with tools/engine/build_template.sh, then pass -ReleaseTemplate <file> or set REALM_RELEASE_TEMPLATE. No release is built with another."
+    }
+    $have = (Get-FileHash -LiteralPath $patched -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($have -ne "$($enginePlan.patched_sha256)".ToLowerInvariant()) {
+        throw "The template at '$patched' is not the one this game ships with: SHA-256 $have, tools/engine/template.json says $($enginePlan.patched_sha256). No release is built with it."
+    }
+    # Only the export below sees this folder of templates, and it holds nothing but the patched one.
+    $exportAppData = Join-Path ([System.IO.Path]::GetTempPath()) ("realm_template_" + [System.Guid]::NewGuid().ToString("N"))
+    $only = Join-Path $exportAppData "Godot\export_templates\$tmplDirName"
+    New-Item -ItemType Directory -Force -Path $only | Out-Null
+    Copy-Item -LiteralPath $patched -Destination (Join-Path $only "windows_release_x86_64.exe")
+    $templatePath = $patched
+    Write-Host "Engine     : patched template, SHA-256 $have"
+}
+
 Write-Host "Template   : $templatePath (OK)"
 
 # -----------------------------------------------------------------------------
@@ -265,10 +294,19 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $exePath = Join-Path $OutDir "RealmGDX.exe"
-if ($effectiveMode -eq "release") {
-    & $godot --headless --path $gameDir --export-release $PresetName $exePath
-} else {
-    & $godot --headless --path $gameDir --export-debug $PresetName $exePath
+$usualAppData = $env:APPDATA
+try {
+    $env:APPDATA = $exportAppData
+    if ($effectiveMode -eq "release") {
+        & $godot --headless --path $gameDir --export-release $PresetName $exePath
+    } else {
+        & $godot --headless --path $gameDir --export-debug $PresetName $exePath
+    }
+} finally {
+    $env:APPDATA = $usualAppData
+    if ($exportAppData -ne $usualAppData) {
+        Remove-Item -LiteralPath $exportAppData -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 if ($LASTEXITCODE -ne 0) {
     throw "Godot --export-$effectiveMode failed with exit code $LASTEXITCODE"

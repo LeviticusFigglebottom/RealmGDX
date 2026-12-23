@@ -14,8 +14,8 @@ const GAP := 6                    # voxels of air that part one column into two 
 
 const WAYS_IN: Array[String] = ["camp_tent", "barrow_mouth", "mine_mouth"]      # with a way in, in the middle of the front
 
-static var _boxes: Dictionary = {}        # "model@scale" -> Array[AABB]
-static var _shapes: Dictionary = {}       # "model@scale" -> Array[BoxShape3D]
+static var _boxes: Dictionary = {}        # op_lint: static ok, "model@scale" -> Array[AABB]; main thread only (a worker's call of `on` or `boxes` is another class's: the name alone)
+static var _shapes: Dictionary = {}       # op_lint: static ok, "model@scale" -> Array[BoxShape3D]; as _boxes
 
 
 ## The boxes of `model` drawn at `scale` (1 = its own size), in the model's own frame, metres as drawn.

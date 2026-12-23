@@ -58,7 +58,7 @@ static func build_gibbet(st: M5StructureBuilder._BuildState) -> void:
 
 	# Centerpiece Crossroads Gibbet (mast lx=32..35, iron cage lx=49..59, ly=20..40, lz=33..43 over stone cairn!)
 	st.place_op(&"gibbet", Vector3i(40, 0, 38), {facing = Vector3i(0, 0, 1)})
-	if st.plan.variant == &"sluice_gibbet":
+	if str(st.plan.variant) == "sluice_gibbet":
 		# Lakeland fenfolk shallow sluice channel along north edge!
 		for lz in range(8, 20):
 			for lx in range(6, st.lot.x - 6):
@@ -183,7 +183,7 @@ static func build_hex_hut(st: M5StructureBuilder._BuildState) -> void:
 	st.fill_ground_pad()
 	var x0 := 24
 	var z0 := 22
-	var rstyle: StringName = &"turf" if st.plan.variant == &"witchwood" else st.prof.roof_style
+	var rstyle: StringName = &"turf" if str(st.plan.variant) == "witchwood" else st.prof.roof_style
 	var bp := st.make_cottage_plan(4, 3, 1.0, {
 		south = ["window", "plain", "door", "brace_r"],
 		north = ["brace_l", "plain", "window", "brace_r"],
@@ -518,7 +518,7 @@ static func build_boss_hall(st: M5StructureBuilder._BuildState) -> void:
 	st.fill_timber_box(Vector3i(x0, wall_top, z0), Vector3i(x1, wall_top + 1, z1), false, tim_g)
 	var mid_z := (z0 + z1) / 2
 	var patch_mats: Array[StringName] = [&"shingle", &"dplank", &"straw", &"slate"]
-	if not st.prof.is_underground:
+	if not bool(st.prof.is_underground):
 		for step in 28:
 			var ry := wall_top + 2 + step
 			var rz0 := z0 - 4 + step

@@ -80,7 +80,7 @@ static func build(shape: StringName, right: bool, size: float, what: StringName,
 	_lock.lock()
 	var h: HandMesh = _made.get(key)
 	_lock.unlock()
-	if h != null:
+	if is_instance_valid(h):
 		return h
 	h = HandMesh.new()
 	h.kind = what
@@ -119,7 +119,7 @@ static func wear_of(sc: FigureSculpt) -> Dictionary:
 
 ## A person's hand against the one drawn here. A child's is small for its arm's sake, not only by its height.
 static func size_of(sc: FigureSculpt) -> float:
-	return float(sc.ops.physique.get("hand", RigPhysique.HAND)) / RigPhysique.HAND * (0.82 if sc.spec.age == "child" else 1.0)
+	return float(sc.ops.physique.get("hand", RigPhysique.HAND)) / RigPhysique.HAND * (0.82 if str(sc.spec.age) == "child" else 1.0)
 
 
 ## STRING_AT for a hand of this size.
@@ -148,7 +148,7 @@ func arrays(wear: Dictionary) -> Array:
 	cols.resize(tones.size())
 	# A bare hand is the face's own skin (one ramp), a step browner: hands are out in the weather, and a hand's back lies
 	# open to the sky where a face stands upright, so in the same paint hands read as white gloves (trades sheet, 12-19).
-	var tan := 0.4 if wear.kind == &"skin" else 0.0
+	var tan := 0.4 if str(wear.kind) == "skin" else 0.0
 	for i in tones.size():
 		var t := tones[i] + tan
 		if not seen.has(t):
@@ -255,7 +255,7 @@ func _wrap(at: Vector3, l: Array, z: float, handle: Dictionary, slant: float, lo
 		var t := THICK * (0.5 - 0.035 * s)
 		var best := 0.0
 		var b := 0.0
-		while b <= MOST[s]:
+		while b <= float(MOST[s]):
 			var a := turn + b
 			var d := Vector2(-sin(a), -cos(a))
 			if _clear(p, d, float(l[s]) * (0.94 if s == 2 else 1.0), t, c, hx, hy):
@@ -381,7 +381,7 @@ static func _ring(c: Vector3, side: Vector3, back: Vector3, hw: float, up: float
 func _finger_tone(s: int, n: int, j: int, i: int, rings: int) -> float:
 	var t: float = 1.0 + float([0.0, -0.10, 0.04, 0.12][i])
 	if n == 4:
-		return t + [0.55, 0.9, -0.1, 0.9][s]
+		return t + float([0.55, 0.9, -0.1, 0.9][s])
 	match s:
 		0, 1, 7:
 			t += 0.45
@@ -430,9 +430,9 @@ func _palm(mid: float, shape: StringName, coarse: bool) -> void:
 			var u := (s + 1) % n
 			var tone := 1.0
 			if coarse:
-				tone += [0.5, 0.25, 0.0, 0.4][s]
+				tone += float([0.5, 0.25, 0.0, 0.4][s])
 			else:
-				tone += [0.55, 0.45, 0.25, 0.1, -0.12, -0.05, 0.15, 0.45, 0.6][s]
+				tone += float([0.55, 0.45, 0.25, 0.1, -0.12, -0.05, 0.15, 0.45, 0.6][s])
 			if not coarse and (s == 4 or s == 5) and j > 0 and kind == &"glove":
 				_seamed(a[s], a[u], b[u], b[s], mid_p, tone, 0.34 if s == 4 else 0.64)
 			else:
@@ -617,9 +617,8 @@ static func _sleeve_r(y: float) -> float:
 	return lerpf(0.0480, 0.0540, clampf((y - 0.29) / 1.01, 0.0, 1.0))
 
 
-## What the sculpted forearm wears, read from its own mesh: the tone and surface that cover most of it.
-static func sleeve_of(arm: ArrayMesh) -> Dictionary:
-	var a := arm.surface_get_arrays(0)
+## What the sculpted forearm wears, read from its own arrays (FigureModel.bone_arrays): the tone and surface that cover most of it.
+static func sleeve_of(a: Array) -> Dictionary:
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var col: PackedColorArray = a[Mesh.ARRAY_COLOR]
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
