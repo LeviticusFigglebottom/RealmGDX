@@ -1,10 +1,11 @@
-# Result 1223_132424_weapons-slopes3 (part, 13:56 UTC)
+# Result 1223_132424_weapons-slopes3 (part, 14:01 UTC)
 - branch: claude/prod-slopes-keep @ 5f029402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 2 pass, 0 red; SCRIPT ERROR 0
+- 3 pass, 0 red; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_horse_ride | - | PASS | 40 | 2.0 | 0 | - | 5f029402 |
 | test_region_callers | - | PASS | 120 | 2.8 | 0 | - | 5f029402 |
+| test_region_far | - | PASS | 298 | 4.7 | 0 | - | 5f029402 |
 
-To come: test_region_pages, test_region_readers, test_two_journeys, test_valley_life, test_house_room, test_region_far
+To come: test_two_journeys, test_valley_life, test_house_room, test_region_pages, test_region_readers
