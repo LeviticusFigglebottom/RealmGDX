@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Gauge: depth. How many real decisions each system offers in the walked valley, and what is left of them a week later.
+
+    python3 tools/gauges/depth.py                      every point of the valley (about 40 minutes, see below)
+    python3 tools/gauges/depth.py --only 'home:|law:'  only the points whose id matches (a minute, and 8 s a choice)
+    python3 tools/gauges/depth.py --from DIR           no run: the tables again from the files of an earlier one (--keep DIR)
+    python3 tools/gauges/depth.py --roles              what a bystander, a servant and a lord can do in each world event
+    python3 tools/gauges/depth.py --self-test          the planted faults (about 3 minutes)
+
+The walked half is game/tests/gauges/depth_choices.gd: New Journey by its buttons, then every card, talk, shop and page
+the keys open. Each choice is taken from the same saved and restored start, seven game days run on, and the whole save
+and the Chronicle are compared with a run that opened the same card and left. It is long because every choice needs its
+own restore (3 s) and its own week (2 s), and there are some hundreds. GODOT names the program to run Godot with.
+Exit 1 when two runs that do nothing differ in more than the masked rows, when a restore is not the saved start, or
+when an anchor of --roles is gone.
+"""
+import argparse
+import collections
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import depth_roles
+
+ROOT = depth_roles.ROOT
+SCRIPT = "res://tests/gauges/depth_choices.gd"
+LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
+
+# Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
+# to be spoken, the picture of where he has stood.
+MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
+                  r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm")
+# Records: what happened is written down. Alone they are not a change that lasts.
+RECORD = re.compile(r"journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
+                    r"rest_count|store/(events|info)/|people/log|dialogue/memory|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
+# Owner of a changed row, first match wins.
+OWNERS = [
+    ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/(27|coin)|realm_collectors/slot|ledger/coin"),
+    ("crime and law", r"valley_law|crime_page|warrant|bounty|crim_|/court|valley_court|infamy"),
+    ("family", r"family|spouse|heir|/pets"),
+    ("companions and band", r"war_band|warband|companion|retinue|sellsword|/party/"),
+    ("mounts", r"mount|horse|saddle|stable"),
+    ("home and land owned", r"property_deeds|valley_homes|homestead|manor|estate|stash"),
+    ("standing", r"faction_ledger|standing|rank_verbs|reputation|/fame|renown|valley_council|faction_council"),
+    ("quests and stories", r"^QDIR|quest|valley_board|errand|stories|villains"),
+    ("skills", r"skill|/xp/|perk|weapon_skills|lessons|trade_skill"),
+    ("body and needs", r"vitals|needs|hardship|disease|hunger|/hp|stamina|swim|wounds|buff|livelihoods"),
+    ("shops and prices", r"shops|valley_surfaces|CHRON/prices|town_life|market|price|valley_economy"),
+    ("pack and gear", r"^LDGR|item|inventory|loadout|gear"),
+    ("roads and caravans", r"caravan|road_life|road_encounters|wild_encounters|wayside|CHRON/parties|rumours"),
+    ("nature", r"wild_places|wilderness|^GATH|valley_land|valley_water|wildlife|ecology|LAIR"),
+    ("people's minds", r"valley_people|dialogue|mood|opinion"),
+    ("realm", r"^CHRON|politics|directive|siege|war_campaign|realm"),
+    ("magic", r"m9|spell|magic|arcane"),
+    ("dungeon", r"^DUNG|barrow|site_dungeon"),
+]
+OWNERS = [(n, re.compile(p)) for n, p in OWNERS]
+SMALL = {"purse", "pack and gear", "shops and prices"}      # what any purchase changes
+
+# System of a moment: first match on "<point> <choices so far> <title>".
+SYSTEMS = [
+    ("talk", r"^(talk:|roadlife:|rumours:|arrival:|stories:past)|minstrel"),
+    ("politics and decrees", r"realm_decrees|open_council|lord:(works|levy|notice)"),
+    ("plots", r"realm_plots"),
+    ("war", r"warband_muster|sellswords|war_council|muster_field"),
+    ("crises (siege)", r"side:siege"),
+    ("companions", r"^comp:|open_companions"),
+    ("crime and law", r"^law:|lord:(court|stocks)|open_crime|guild_strongbox|villains:board"),
+    ("standing and rank", r"faction_hall|assize_exchequer|grand_guild|road_patrol"),
+    ("home", r"^home:|homestead|home_chest"),
+    ("family", r"side:family"),
+    ("mounts", r"mounts|rehost:smithy"),
+    ("quests", r"deeds:board|open_journal"),
+    ("skills", r"skills:|sparring_ring|open_character"),
+    ("needs", r"^needs:|rest_wait|wayside:.*camp|valley:inn"),
+    ("day labour", r"valley:(bakery|guard_tower)"),
+    ("crafting", r"craft:|kitchen|wise_bench|open_crafting|valley:smith"),
+    ("economy", r"counting_house|deeds:granary|land:buyer"),
+    ("trade", r"deeds:stall|general_shop|armory|open_market|caravan:|theme"),
+    ("nature and gathering", r"^land:|^places:|hunters|herbalist|side:water|wayside:"),
+    ("travel", r"^travel:|open_travel|wayfarer"),
+    ("faith", r"temple"),
+]
+SYSTEMS = [(n, re.compile(p)) for n, p in SYSTEMS]
+HOME_OWNER = {"trade": "shops and prices", "crafting": "pack and gear", "home": "home and land owned", "family": "family", "needs": "body and needs",
+              "skills": "skills", "crime and law": "crime and law", "standing and rank": "standing", "companions": "companions and band",
+              "mounts": "mounts", "quests": "quests and stories", "war": "companions and band", "politics and decrees": "realm", "plots": "realm",
+              "economy": "shops and prices", "crises (siege)": "realm", "nature and gathering": "nature", "talk": "people's minds"}
+ASKED = ["trade", "crafting", "day labour", "home", "family", "needs", "skills", "crime and law", "standing and rank", "companions", "mounts",
+         "magic", "combat", "quests", "dungeon", "war", "politics and decrees", "plots", "economy", "crises (siege)", "nature and gathering", "talk"]
+WHY_NOT = {
+    "magic": "the spell in hand is thrown by aim, not chosen on a card; no card or page of the walk offers one",
+    "combat": "a fight is played with the mouse and the feet; the gauge has no hand for it",
+    "dungeon": "below ground the key acts on rooms, not on cards; the gauge does not walk the levels",
+}
+
+
+def godot():
+    return os.environ.get("GODOT") or os.path.expanduser("~/.cache/realmgdx-cloud/godot/godot")
+
+
+def play(folder, tag, **opts):
+    """One Godot run; its rows. A fresh save folder each time."""
+    out = os.path.join(folder, tag + ".jsonl")
+    with tempfile.TemporaryDirectory() as home:
+        env = dict(os.environ, XDG_DATA_HOME=home)
+        cmd = [godot(), "--headless", "--fixed-fps", "60", "--path", os.path.join(ROOT, "game"), "--script", SCRIPT, "--", "out=" + out]
+        cmd += [f"{k}={v}" for k, v in opts.items()]
+        with open(os.path.join(folder, tag + ".log"), "w") as log:
+            subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=4 * 3600)
+    return load(out)
+
+
+def load(path):
+    rows = [json.loads(line) for line in open(path, encoding="utf-8")] if os.path.exists(path) else []
+    if not rows or rows[-1].get("kind") != "end":
+        print(f"warning: {os.path.basename(path)} did not run to its end", file=sys.stderr)
+    return rows
+
+
+# ------------------------------------------------------------------ reading a run
+
+def shape(path):
+    return re.sub(r"\d+", "N", path)
+
+
+class Reader:
+    def __init__(self, rows):
+        self.noise = next((r for r in rows if r["kind"] == "noise"), {"same": {}, "idle": {}, "restore": {}})
+        # What two more seconds of standing about change by themselves is no choice's doing.
+        self.idle = {shape(k) for k in self.noise["idle"]}
+
+    def kept(self, diff):
+        return {k: v for k, v in (diff or {}).items() if not MASK.search(k) and shape(k) not in self.idle}
+
+    def world(self, diff):
+        """The changed rows that count, without the records."""
+        return {k: v for k, v in self.kept(diff).items() if not RECORD.search(k)}
+
+
+def owner(path):
+    return next((n for n, p in OWNERS if p.search(path)), "other")
+
+
+def owners(diff):
+    return {owner(k) for k in diff}
+
+
+def result(diff, drop=()):
+    return frozenset((k, json.dumps(v[1])) for k, v in diff.items() if owner(k) not in drop)
+
+
+def system(point, at=(), title=""):
+    key = " ".join([point, *at, title or ""])
+    return next((n for n, p in SYSTEMS if p.search(key)), "other")
+
+
+def moments(rows):
+    """[{system, point, at, title, choices: [{id, now, week}]}]"""
+    r = Reader(rows)
+    out = {}
+    for row in rows:
+        if row["kind"] != "choice":
+            continue
+        key = (row["point"], tuple(row["at"]))
+        m = out.setdefault(key, {"point": row["point"], "at": row["at"], "title": row["title"], "system": system(row["point"], row["at"]), "choices": [], "failed": 0})
+        if not row.get("pressed") or row.get("left_valley"):
+            m["failed"] += 1
+            continue
+        m["choices"].append({"id": row["choice"], "min": row.get("min", 0), "now": r.world(row.get("now")), "week": r.world(row.get("week"))})
+    for row in rows:                                        # a key that acts at once, without a card, is one choice
+        if row["kind"] == "point" and r.world(row.get("press")):
+            out[(row["point"], ("E",))] = {"point": row["point"], "at": ["E"], "title": row["prompt"], "system": system(row["point"]), "failed": 0,
+                                           "choices": [{"id": "E", "min": 0, "now": r.world(row["press"]), "week": {}}]}
+    return list(out.values())
+
+
+def judge(m):
+    """How many different results the moment's choices have: at once, after a week, and after a week beyond purse and pack."""
+    now = {result(c["now"]) for c in m["choices"]} - {frozenset()}
+    week = {result(c["week"]) for c in m["choices"]} - {frozenset()}
+    deep = {result(c["week"], SMALL) for c in m["choices"]} - {frozenset()}
+    return {"now": len(now), "week": len(week), "deep": len(deep)}
+
+
+def disrupted(rows):
+    """{system: {what: (offers in calm, shut by it, back after 7 days, back after 28)}}"""
+    by = {(r["what"], r["days"]): r["offers"] for r in rows if r["kind"] == "disrupt" and r.get("ok")}
+    out = collections.defaultdict(dict)
+    for what in ["night", "no coin", "wanted", "siege", "fire"]:
+        if (what, 0) not in by:
+            continue
+        for p, calm in by[("calm", 0)].items():
+            shut = set(calm) - set(by[(what, 0)].get(p, []))
+            s = system(p)
+            n = out[s].get(what, [0, 0, 0, 0])
+            back = [sum(1 for c in shut if c in by.get((what, d), {}).get(p, []) or c not in by.get(("calm", d), {}).get(p, [])) for d in (7, 28)]
+            out[s][what] = [n[0] + len(calm), n[1] + len(shut), n[2] + back[0], n[3] + back[1]]
+    return out
+
+
+def tables(runs, commit, date):
+    ms = [dict(m, run=tag) for tag, rows in runs.items() if tag != "variants" for m in moments(rows)]
+    seen, uniq = set(), []
+    for m in ms:                                            # the lord meets the same cards; what only he is offered is new
+        key = (m["point"], tuple(m["at"]), tuple(sorted(c["id"] for c in m["choices"])))
+        if key not in seen:
+            seen.add(key)
+            uniq.append(m)
+    dis = disrupted(runs.get("variants", []))
+    out = ["| System | Moments with a choice | Choices tried | Real decisions (two or more different results) | Take it or leave it | Still different after a week | ... beyond purse, pack and shop | Other systems touched | Interrupted by | Put right |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    names = ASKED + sorted({m["system"] for m in uniq} - set(ASKED))
+    missing, total = [], collections.Counter()
+    for s in names:
+        mine = [m for m in uniq if m["system"] == s and m["choices"]]
+        if not mine:
+            missing.append(s)
+            continue
+        j = [judge(m) for m in mine]
+        n = {"moments": len(mine), "choices": sum(len(m["choices"]) for m in mine), "real": sum(1 for x in j if x["now"] >= 2),
+             "one": sum(1 for x in j if x["now"] == 1), "week": sum(1 for x in j if x["now"] >= 2 and x["week"] >= 2),
+             "deep": sum(1 for x in j if x["now"] >= 2 and x["deep"] >= 2)}
+        total.update(n)
+        touch = collections.Counter(o for m in mine for o in set().union(*[owners(c["week"]) for c in m["choices"]]))
+        touch.pop(HOME_OWNER.get(s, ""), None)
+        cut = [(w, v) for w, v in dis.get(s, {}).items() if v[1]]
+        calm = max([v[0] for v in dis.get(s, {}).values()] or [0])
+        shut = "; ".join(f"{w} shuts {v[1]} of {calm}" for w, v in cut) or ("nothing tried" if calm else "not measured")
+        right = "; ".join(f"{w}: {v[2]} of {v[1]} back in 7 days, {v[3]} in 28" for w, v in cut) or "-"
+        out.append(f"| {s} | {n['moments']} | {n['choices']} | **{n['real']}** | {n['one']} | **{n['week']}** | {n['deep']} | "
+                   f"{len(touch)}: {', '.join(k for k, _ in touch.most_common()) or 'none'} | {shut} | {right} |")
+    out.append(f"| **All** | {total['moments']} | {total['choices']} | **{total['real']}** | {total['one']} | **{total['week']}** | {total['deep']} | | | |")
+    out += ["", "Not measured:", ""]
+    for s in missing:
+        out.append(f"- {s}: {WHY_NOT.get(s, 'no point of the walk opened a choice of it')}.")
+    dead = [(m, c) for m in uniq for c in m["choices"] if not c["now"]]
+    gone = [(m, c) for m in uniq for c in m["choices"] if c["now"] and not c["week"]]
+    alike = []
+    for m in uniq:
+        g = collections.defaultdict(list)
+        for c in m["choices"]:
+            if c["now"]:
+                g[result(c["week"])].append(c["id"])
+        alike += [(m, v) for k, v in g.items() if len(v) > 1 and k]
+    unreached = sorted({r["point"] for rows in runs.values() for r in rows if r["kind"] == "point" and not r["reached"]})
+    lab = lambda m, c="": f"{m['point']}" + (" > " + " > ".join(m["at"]) if m["at"] else "") + (f" > {c}" if c else "")
+    out += ["", f"Choices that changed nothing at all, pages and words apart ({len(dead)}):", "", ", ".join(f"`{lab(m, c['id'])}`" for m, c in dead) or "none",
+            "", f"Choices that changed something, of which nothing was left after a week ({len(gone)}):", "", ", ".join(f"`{lab(m, c['id'])}`" for m, c in gone) or "none",
+            "", f"Choices with the same world a week later ({len(alike)} groups):", "", "; ".join(f"`{lab(m)}`: {', '.join(v)}" for m, v in alike) or "none",
+            "", f"Points the walk could not open ({len(unreached)}): " + (", ".join(f"`{u}`" for u in unreached) or "none") + "."]
+    return "\n".join(out), uniq
+
+
+def faults(runs):
+    out = []
+    for tag, rows in runs.items():
+        n = next((r for r in rows if r["kind"] == "noise"), None)
+        if n is None:
+            out.append(f"{tag}: the run gave no noise row")
+            continue
+        if n["restore"]:
+            out.append(f"{tag}: two restores of the same start differ in {len(n['restore'])} rows")
+        left = {k for k in n["same"] if not MASK.search(k)}
+        if left:
+            out.append(f"{tag}: two runs that did nothing differ in {len(left)} rows that are not masked, first {sorted(left)[:3]}")
+        end = next((r for r in rows if r["kind"] == "end"), None)
+        if end is None:
+            out.append(f"{tag}: the run stopped before its end")
+        elif end["restore_bad"]:
+            out.append(f"{tag}: {end['restore_bad']} of {end['restore_checked']} checked restores were not the saved start")
+    return out
+
+
+def noise_words(runs):
+    out = []
+    for tag, rows in runs.items():
+        n = next((r for r in rows if r["kind"] == "noise"), None)
+        e = next((r for r in rows if r["kind"] == "end"), {"restores": 0, "ms": 0})
+        if n:
+            left = [k for k in n["same"] if not MASK.search(k)]
+            out.append(f"- {tag}: {n['paths']} rows compared a run; two restores differ in {len(n['restore'])}; two weeks of doing nothing differ in {len(n['same'])}, "
+                       f"all in the notice bar's order" * (not left) + f", {len(left)} unmasked" * bool(left)
+                       + f"; two seconds of standing elsewhere change {len(n['idle'])} rows, masked. {e['restores']} restores, {e['ms'] // 60000} minutes.")
+    return "\n".join(out)
+
+
+def self_test(folder):
+    ok = True
+    point = "^deeds:granary$|^home:cottage_e$"
+    for tag, undo in (("whole", 0), ("undone", 1)):
+        ms = moments(play(folder, tag, only=point, depth=1, undo=undo))
+        real = sum(1 for m in ms if judge(m)["now"] >= 2 or judge(m)["now"] == 1)
+        want = real > 0 if not undo else real == 0 and any(m["choices"] for m in ms)
+        ok &= want
+        print(f"{'ok  ' if want else 'FAIL'} {tag}: {real} of {len(ms)} moments change something" + (" (every choice was undone after it was taken)" if undo else ""))
+    same = {"point": "x", "at": [], "choices": [{"id": a, "now": {"LDGR/a": [0, 1]}, "week": {"LDGR/a": [0, 1]}} for a in "ab"]}
+    ok &= judge(same)["now"] == 1
+    print(f"{'ok  ' if judge(same)['now'] == 1 else 'FAIL'} two choices with one result count as one")
+    gone = "game/scenes/valley/valley_court.gd::func judge"
+    named = [f for f in depth_roles.check([gone])[2] if "valley_court.gd" in f]
+    clean = depth_roles.check()[2]
+    ok &= bool(named) and not clean
+    print(f"{'ok  ' if named and not clean else 'FAIL'} an anchor that is not there: {named[:1]}")
+    return ok
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", default="")
+    ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--keep", help="keep the raw rows of each run in this folder")
+    ap.add_argument("--from", dest="src", help="read an earlier run's folder")
+    ap.add_argument("--roles", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--write", action="store_true", help="write tools/gauges/results/depth.md")
+    a = ap.parse_args()
+    if a.roles and not a.write:
+        rows, idle, bad = depth_roles.check()
+        print(depth_roles.table(rows, idle))
+        print("\n" + ("\n".join("FAULT " + b for b in bad) or f"Every one of the {len(rows)} verbs still has its place in the code and a caller outside tests."))
+        return 1 if bad else 0
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = a.src or a.keep or tmp
+        os.makedirs(folder, exist_ok=True)
+        if a.self_test:
+            return 0 if self_test(folder) else 1
+        runs = {}
+        if a.src:
+            runs = {f[:-6]: load(os.path.join(folder, f)) for f in sorted(os.listdir(folder)) if f.endswith(".jsonl")}
+        else:
+            runs["traveller"] = play(folder, "traveller", seed=a.seed, only=a.only)
+            if not a.only:
+                runs["lord"] = play(folder, "lord", seed=a.seed, start="rule", only=LORD)
+                runs["siege"] = play(folder, "siege", seed=a.seed, siege=1)
+                runs["variants"] = play(folder, "variants", seed=a.seed, variants=1)
+        commit = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        text, _ = tables(runs, commit, "")
+        bad = faults(runs)
+        rows, idle, gone = depth_roles.check()
+        page = [f"# Depth: the decisions of the walked valley\n\nMeasured on {commit}, {datetime.date.today():%d %B %Y}, by `python3 tools/gauges/depth.py`. Seed {a.seed}, The Old Empire.\n",
+                text, "\n## How sure\n\n" + noise_words(runs), "\nFaults: " + ("; ".join(bad) if bad else "none") + "."]
+        roles = ["\n## What each role can do in each event (`--roles`)\n", depth_roles.table(rows, idle), "\n" + ("\n".join("FAULT " + g for g in gone) or f"All {len(rows)} verbs have their place in the code and a caller outside tests.")]
+        page = "\n".join(page + roles) + "\n"
+        print(page)
+        if a.write:
+            with open(os.path.join(ROOT, "tools", "gauges", "results", "depth.md"), "w", encoding="utf-8") as f:
+                f.write(page)
+        return 1 if bad or gone else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

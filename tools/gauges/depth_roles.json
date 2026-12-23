@@ -1,0 +1,128 @@
+{
+  "doc": "What a bystander, a servant and a lord can do in each world event today. One entry a verb: 'verb' as the player reads it, 'at' the place in code that offers it or does it (file::text; a function is written 'func name'), 'reads' where that offer is made or answered when 'at' is a line of data; 'by' the caller, where the check cannot find it by name. depth.py --roles checks that every 'at' and 'reads' is still there and has a caller outside tests. 'idle' are verbs built with no caller; the check says when one gains a caller. A bystander has no rank and no lord; a servant is sworn, hired or enlisted; a lord rules, holds an estate or sits in the council.",
+  "events": {
+    "wars": {
+      "bystander": [
+        {"verb": "Meet deserters on the road: ask about the war, give bread money, report them, rob them, or leave", "at": "data/surfacing/wild_encounters.json::Ask them about the war", "reads": "game/world/wild/wild_encounters.gd::choices"},
+        {"verb": "Hire sellswords and a band with coin", "at": "game/scenes/valley/valley_sellswords.gd::\"sign:%d\"", "reads": "game/scenes/valley/valley_sellswords.gd::func choose"},
+        {"verb": "Sign the levy's roll, or put it off, in the story line The War (12 stages, 8 endings)", "at": "data/stories/lines/war.json::Make your mark on the roll.", "reads": "game/world/stories/valley_stories.gd::func choose"}
+      ],
+      "servant": [
+        {"verb": "March with the levy, and fight in the realm's battle", "at": "game/combat/warband/valley_war_band.gd::func march_choice"},
+        {"verb": "Take a paid guard shift (double pay in war)", "at": "data/progression/rank_privileges.json::watch_shift", "reads": "game/scenes/valley/valley_rank_verbs.gd::func perform"},
+        {"verb": "Shout orders to the band: follow, hold, charge, fall back", "at": "data/input/actions.json::warband_charge", "reads": "game/combat/warband/valley_war_band.gd::warband_charge"}
+      ],
+      "lord": [
+        {"verb": "Declare war on a neighbour", "at": "game/world/realm/directive_desk.gd::\"declare_war\"", "reads": "game/scenes/valley/valley_activity_stations.gd::directive_desk"},
+        {"verb": "Muster the levies; raise or lower the taxes; seek peace", "at": "game/world/realm/directive_desk.gd::\"muster\"", "reads": "game/scenes/valley/valley_activity_stations.gd::directive_desk"},
+        {"verb": "Name terms: tribute, a town, or nothing; or fight on", "at": "game/world/realm/directive_desk.gd::func terms_options"},
+        {"verb": "March with the host, or stay", "at": "game/world/realm/valley_war_campaign.gd::func begin_march"},
+        {"verb": "Call the war off when the enemy's friends answer", "at": "game/world/realm/directive_desk.gd::\"terms_recall_war\"", "reads": "game/world/realm/valley_war_campaign.gd::terms_recall_war:"}
+      ]
+    },
+    "sieges": {
+      "bystander": [
+        {"verb": "Man the walls against the next assault", "at": "data/combat/walked_siege.json::Man the walls against the next assault", "reads": "game/scenes/valley/valley_siege.gd::\"defend\""},
+        {"verb": "Join the besiegers' assault for pay", "at": "data/combat/walked_siege.json::Join the besiegers' assault", "reads": "game/scenes/valley/valley_siege.gd::\"attack\""},
+        {"verb": "Slip past the lines and bring back grain", "at": "data/combat/walked_siege.json::Slip past the lines", "reads": "game/scenes/valley/valley_siege.gd::\"sneak\""},
+        {"verb": "Buy a truce of some days from the captain", "at": "data/combat/walked_siege.json::Ask the besiegers' captain for terms", "reads": "game/scenes/valley/valley_siege.gd::\"bargain\""}
+      ],
+      "servant": [
+        {"verb": "The same four answers, with the hired band beside you on the walls", "at": "game/combat/warband/valley_battle.gd::func open_local"}
+      ],
+      "lord": [
+        {"verb": "Raise the town walls (before it comes)", "at": "game/world/realm/directive_desk.gd::\"build_wall\"", "reads": "game/scenes/valley/valley_activity_stations.gd::directive_desk"},
+        {"verb": "End the war with terms: pay tribute or give up a town", "at": "game/world/realm/directive_desk.gd::\"terms_cede_town\"", "reads": "game/world/realm/directive_desk.gd::func terms_options"}
+      ]
+    },
+    "sacks": {
+      "bystander": [
+        {"verb": "Hear the refugees' story on the green (a card to read, nothing to choose)", "at": "game/world/realm/realm_collectors.gd::func refugee_card"},
+        {"verb": "Meet refugees on the road: give money for bread, show the way to town, rob them, or walk past", "at": "data/surfacing/wild_encounters.json::Give them money for bread", "reads": "game/world/wild/wild_encounters.gd::choices"}
+      ],
+      "servant": [
+        {"verb": "Storm the enemy's town, carry terms or spare it, in the story line The War", "at": "data/stories/lines/war.json::Tell {foe} the answer is the ditch.", "reads": "game/world/stories/valley_stories.gd::func choose"}
+      ],
+      "lord": []
+    },
+    "famines": {
+      "bystander": [
+        {"verb": "Give your grain to the granary", "at": "game/scenes/valley/valley_deeds_presenter.gd::\"deliver\"", "reads": "game/scenes/valley/valley_deeds.gd::func deliver_grain"},
+        {"verb": "Set the granary's thatch alight", "at": "game/scenes/valley/valley_deeds_presenter.gd::\"burn\"", "reads": "game/scenes/valley/valley_deeds.gd::func burn_granary"},
+        {"verb": "Give alms at the temple", "at": "data/themes/fantasy/towns/kinds/temple.json::Give alms for the poor", "reads": "game/world/townlife/town_life.gd::func do_act"},
+        {"verb": "Take on the shortage's notice at the board", "at": "game/scenes/valley/valley_quest_board.gd::func accept", "by": "game/scenes/valley/valley_deeds_presenter.gd::_board().accept("}
+      ],
+      "servant": [
+        {"verb": "Plead with the collector for relief, by rank", "at": "game/world/realm/realm_collectors.gd::\"plead\"", "reads": "game/world/realm/realm_collectors.gd::func tithe_act"}
+      ],
+      "lord": [
+        {"verb": "Lower the taxes (calms the towns; brings no bread)", "at": "game/world/realm/directive_desk.gd::\"lower_taxes\"", "reads": "game/scenes/valley/valley_activity_stations.gd::directive_desk"}
+      ]
+    },
+    "plagues": {
+      "bystander": [
+        {"verb": "Buy a remedy from the healer, or have wounds dressed", "at": "game/scenes/valley/n/valley_needs.gd::func buy_remedy"}
+      ],
+      "servant": [
+        {"verb": "In a town with a hospital: work the wards, hold the plague cordon, burn sulphur", "at": "data/themes/fantasy/towns/kinds/hospital.json::Keep the night watch at the plague cordon", "reads": "game/world/townlife/town_life.gd::func do_act"}
+      ],
+      "lord": []
+    },
+    "successions": {
+      "bystander": [
+        {"verb": "Carry the petition, find the claimant or walk away, in the story line The Crown (12 stages, 6 endings)", "at": "data/stories/lines/crown.json::Carry the petition to the hall.", "reads": "game/world/stories/valley_stories.gd::func choose"}
+      ],
+      "servant": [
+        {"verb": "Back a claimant in a plot", "at": "game/world/realm/plot_desk.gd::\"back:%d\"", "reads": "game/scenes/valley/valley_activity_stations.gd::plot_desk"},
+        {"verb": "Stand with the court or the claimant in The Crown", "at": "data/stories/lines/crown.json::Ride with {hand}'s men to the terraces.", "reads": "game/world/stories/valley_stories.gd::func choose"}
+      ],
+      "lord": [
+        {"verb": "Hand your own life on to your heir", "at": "game/scenes/valley/n/valley_family.gd::func hand_on"}
+      ]
+    },
+    "plots": {
+      "bystander": [
+        {"verb": "Tell the ruler of a plot", "at": "game/world/realm/plot_desk.gd::_row(\"expose\"", "reads": "game/scenes/valley/valley_activity_stations.gd::plot_desk"}
+      ],
+      "servant": [
+        {"verb": "Start or join a plot, back a claimant, win people with words or 500 copper", "at": "game/world/realm/plot_desk.gd::_row(\"start\"", "reads": "game/scenes/valley/valley_activity_stations.gd::plot_desk"},
+        {"verb": "Strike for the seat, raise a rising, or leave the plot", "at": "game/world/realm/plot_desk.gd::_row(\"strike\"", "reads": "game/scenes/valley/valley_activity_stations.gd::plot_desk"}
+      ],
+      "lord": []
+    },
+    "feuds": {
+      "bystander": [
+        {"verb": "Take on the feud's notice at the board (there is no act that settles it)", "at": "game/scenes/valley/valley_quest_board.gd::func accept", "by": "game/scenes/valley/valley_deeds_presenter.gd::_board().accept("}
+      ],
+      "servant": [],
+      "lord": [
+        {"verb": "Judge the town's people from the bench: pardon, fine, stocks and more (the watch's cases, not the feud itself)", "at": "game/scenes/valley/valley_court.gd::func judge"}
+      ]
+    },
+    "festivals": {
+      "bystander": [
+        {"verb": "Walk round the fair's stalls, or talk (every tenth day outside the winter and war)", "at": "data/surfacing/wayside_life.json::Walk round the stalls", "reads": "game/world/wayside/wayside_life.gd::choices"}
+      ],
+      "servant": [],
+      "lord": []
+    },
+    "raids": {
+      "bystander": [
+        {"verb": "Walk with a caravan, or fall on it", "at": "game/scenes/valley/valley_economy_binding.gd::\"escort\"", "reads": "game/scenes/valley/valley_caravan_parties.gd::func begin_escort"},
+        {"verb": "Kill the bandit captain on the crag", "at": "game/scenes/valley/valley_deeds.gd::func bandit_slain"},
+        {"verb": "Meet highwaymen: pay, talk past, go round, or fight", "at": "data/surfacing/wild_encounters.json::Talk your way past", "reads": "game/world/wild/wild_encounters.gd::choices"}
+      ],
+      "servant": [
+        {"verb": "Stand a watch unpaid, or take a paid guard shift", "at": "data/progression/rank_privileges.json::volunteer_watch", "reads": "game/scenes/valley/valley_rank_verbs.gd::func perform"}
+      ],
+      "lord": [
+        {"verb": "Call on the levy to garrison your estate", "at": "game/scenes/valley/valley_manor.gd::func call_levy"},
+        {"verb": "Hire a watchman for your estate", "at": "game/scenes/valley/valley_manor.gd::func hire"}
+      ]
+    }
+  },
+  "idle": [
+    {"event": "feuds", "verb": "Mediate a feud (the Chronicle's own deed)", "at": "game/quests/quest_director.gd::func deed_mediate_feud"},
+    {"event": "festivals", "verb": "Enter a festival's tourney", "at": "game/world/festivals/festival_tourney_sim.gd::func enter_tourney"}
+  ]
+}

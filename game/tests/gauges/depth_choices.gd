@@ -114,10 +114,24 @@ func boot() -> void:
 
 # ------------------------------------------------------------------ the whole world, flat
 
+const SKIP: Array[String] = ["TRVL/valley_state/voxel_summary", "PLYR/map_knowledge/fog"]     # a second copy; a picture of where he has stood
+
+
 static func flat(x: Variant, path: String, o: Dictionary) -> void:
 	if x is Dictionary:
-		for k: Variant in x:
-			flat((x as Dictionary)[k], path + "/" + str(k), o)
+		var d: Dictionary = x
+		if d.size() <= 2 and d.get("d") is Array and _pairs(d["d"]):      # a saved dictionary written as [key, value] pairs
+			for kv: Array in d["d"]:
+				var k0: Variant = kv[0]
+				flat(kv[1], path + "/" + str((k0 as Dictionary).get("v", (k0 as Dictionary).get("d", k0)) if k0 is Dictionary else k0), o)
+			return
+		if d.size() == 2 and d.has("t") and d.has("d") and not (d["d"] is Array):
+			o[path] = str(d["d"])
+			return
+		for k: Variant in d:
+			var to := path + "/" + str(k)
+			if not SKIP.has(to) and String(str(k)) != "craft_profile":
+				flat(d[k], to, o)
 	elif x is Array:
 		var arr: Array = x
 		for i in arr.size():
@@ -128,6 +142,12 @@ static func flat(x: Variant, path: String, o: Dictionary) -> void:
 			flat(e, path + "/" + key, o)
 	elif x is Object:
 		o[path] = "object"
+	elif x is String and (x as String).length() > 40 and (x as String).begins_with("{"):
+		var j: Variant = JSON.parse_string(x)
+		if j is Dictionary:
+			flat(j, path, o)
+		else:
+			o[path] = x
 	else:
 		o[path] = str(x)
 
@@ -150,6 +170,13 @@ func snap() -> Dictionary:
 		if int(st.id) == v.session.active_settlement_id:
 			flat(ch.call(&"get_settlement_prices", int(st.id)), "CHRON/prices", o)
 	return o
+
+
+static func _pairs(a: Array) -> bool:
+	for e: Variant in a:
+		if not (e is Array) or (e as Array).size() != 2:
+			return false
+	return true
 
 
 ## {path: [as the do-nothing run has it, as it is now]}; null where one side has no such row.
@@ -179,6 +206,7 @@ func run_on(days: int) -> void:
 		ValleyLawLife.pass_minutes(v, mini(1440, left))
 		await p.frames(2)
 	await p.close_all()
+	await p.frames(75)                   # the systems that look once a second have looked
 
 
 # ------------------------------------------------------------------ what is offered now, and pressing it
@@ -197,8 +225,9 @@ func offers() -> Array:
 			o.append({"id": String(m.get("id", "")), "text": String(m.get("label", m.get("text", ""))), "on": bool(m.get("enabled", true))})
 	elif v._exchange_open():
 		var w: ExchangeWindow = v.valley_gear._exchange
-		for it: ItemModel in w.their_things():
-			o.append({"id": "%s:%s" % ["buy" if w.shop != null else "take", it.item_id], "text": it.display_name, "on": true})
+		var theirs := w.their_things()
+		for i in theirs.size():
+			o.append({"id": "%s:%d %s" % ["buy" if w.shop != null else "take", i, theirs[i].display_name], "text": theirs[i].display_name, "on": true})
 		for it: ItemModel in v.valley_gear.ledger().list_items(v.local_slot):
 			o.append({"id": "%s:%s" % ["sell" if w.shop != null else "put", it.item_id], "text": it.display_name, "on": true})
 	elif v.hud_orchestrator.is_screens_open():
@@ -243,8 +272,9 @@ func press_offer(id: String) -> bool:
 		var mine := id.begins_with("sell:") or id.begins_with("put:")
 		var things: Array = v.valley_gear.ledger().list_items(v.local_slot) if mine else w.their_things()
 		var hit: ItemModel = null
-		for it: ItemModel in things:
-			if str(it.item_id) == id.get_slice(":", 1):
+		for i in things.size():
+			var it: ItemModel = things[i]
+			if (str(it.item_id) if mine else "%d %s" % [i, it.display_name]) == id.substr(id.find(":") + 1):
 				hit = it
 		if hit == null:
 			return false
