@@ -1,4 +1,4 @@
-# Result 1223_144347_weapons-batch5a (part, 15:09 UTC)
+# Result 1223_144347_weapons-batch5a (part, 15:10 UTC)
 - branch: claude/pc-one-batch5 @ 6db56d50; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 4 pass, 3 red; SCRIPT ERROR 0
 
@@ -7,6 +7,8 @@
 **test_valley_mounts 111 of 112: the stable's rail.** `STABLE :: ... rail within 8 m of the road's edge — 48.7 m out, road 9.3 m`: the same number as on batch 2 (9f1d60db); green on batch 1; mended in f81463df (`RAIL_M := 7.9`). The PERF rows are green (ridden 84.5 us).
 
 **test_valley_saddle 54 of 55: the known FIND row of batch 4** (1223_124338_weapons-batch4b, with its cause): beside the horse the stable's counter is nearer than she is, so the key opens "Harrow's Stable". It goes with the stable's place above.
+
+**test_siege_town 13 of 14 on 6db56d50: "the siege comes to its end" is red, and before it the test prints twice `the lines' card did not open: prompt ''`: at the siege lines the key does nothing.** What is suspected: the rule of aedbd37e, "in a fight the world offers nothing to use". ValleySiege asks `ValleyKeyGate.yields(host, d)` without naming itself (valley_siege.gd:562), and in a fight that answers "not yours"; in a siege foes stand near. Two runs settle it: the same suite with that rule off by its own test switch (siege_town_rule_off, running), and on plain claude/one 818bd4e4, which does not have the rule (siege_town_on_claude_one, asked by the lead, next).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -35,4 +37,4 @@ test_valley_saddle, the failing lines:
 VALLEY_SADDLE_SUMMARY: passed=54 failed=1
 ```
 
-To come: siege_town_rule_off
+To come: siege_town_on_claude_one, siege_town_rule_off
