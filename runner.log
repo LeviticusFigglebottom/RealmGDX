@@ -581,3 +581,15 @@
 19:49:22 1223_194009_worldgen {'name': 'test_settlement_planner.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 80, 'peak': 2.2, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:49'}
 19:49:48 1223_191548_creatures {'name': 'test_fauna_life', 'verdict': 'PASS', 'rc': 0, 'sec': 200, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:49'}
 19:51:09 1223_194009_worldgen {'name': 'test_settlement_planner.on_cf221e33', 'verdict': 'red', 'rc': 1, 'sec': 136, 'peak': 1.9, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:51'}
+19:51:51 1223_191548_creatures {'name': 'test_beast_hunt', 'verdict': 'PASS', 'rc': 0, 'sec': 121, 'peak': 2.9, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:51'}
+19:52:06 1223_155637_one-playtest3_b {'name': 'test_war_recall.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 163, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:52'}
+19:53:04 1223_194009_worldgen {'name': 'test_region_pages', 'verdict': 'red', 'rc': 1, 'sec': 480, 'peak': 3.4, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:53'}
+19:53:10 1223_194009_worldgen {'name': 'test_settlement_planner.on_cc6e5360', 'verdict': 'red', 'rc': 1, 'sec': 120, 'peak': 1.9, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:53'}
+19:54:16 1223_194009_worldgen {'name': 'test_settlement_planner.on_ecc5410d', 'verdict': 'red', 'rc': 1, 'sec': 129, 'peak': 2.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:54'}
+19:55:31 1223_194009_worldgen {'name': 'test_settlement_planner.on_e40c79f5', 'verdict': 'red', 'rc': 1, 'sec': 147, 'peak': 1.9, 'se': 0, 'leak': False, 'beside': 2, 'end': '19:55'}
+19:55:42 1223_194009_worldgen {'name': 'test_settlement_planner.on_6c4a625e', 'verdict': 'red', 'rc': 1, 'sec': 148, 'peak': 1.9, 'se': 0, 'leak': False, 'beside': 3, 'end': '19:55'}
+19:57:22 1223_155637_one-playtest3_b {'name': 'test_war_lose.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 167, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:57'}
+19:57:26 1223_191548_creatures {'name': 'test_biome_fauna', 'verdict': 'PASS', 'rc': 0, 'sec': 113, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 3, 'end': '19:57'}
+20:03:21 1223_155637_one-playtest3_b {'name': 'test_war_walls.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 359, 'peak': 3.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:03'}
+20:05:38 1223_155637_one-playtest3_b {'name': 'test_toll_takers_strike.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 748, 'peak': 3.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:05'}
+20:05:53 1223_155637_one-playtest3_b {'name': 'test_small_crown.on_5ab9c11b', 'verdict': 'PASS', 'rc': 0, 'sec': 508, 'peak': 4.8, 'se': 0, 'leak': True, 'beside': 2, 'end': '20:05'}
