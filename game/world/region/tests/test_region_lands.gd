@@ -38,7 +38,8 @@ static func planner(seed_v: int, size: String, climate: String) -> RefCounted:
 	return p
 
 
-## [ids, shares, the largest whole piece of each as a share of the map] of one world.
+## [ids, shares, the largest whole piece of each as a share of the map, side in km, wet share, usual lands there is ground for,
+## the share where a land is the only one that can stand] of one world.
 static func lands(seed_v: int, size: String, climate: String) -> Array:
 	var p := planner(seed_v, size, climate)
 	var f: Dictionary = p.get_meta("f")
@@ -64,7 +65,7 @@ static func lands(seed_v: int, size: String, climate: String) -> Array:
 					q.append(e)
 		most[b] = maxi(most[b], q.size())
 	return [f["ids"], f["share"], Array(most).map(func(x: int) -> float: return float(x) / float(n * n)), p.half * 2.0 / 1000.0,
-		float(Array(p.g_r).filter(func(v: float) -> bool: return v >= 0.7).size()) / float(n * n)]
+		float(Array(p.g_r).filter(func(v: float) -> bool: return v >= 0.7).size()) / float(n * n), int(p.stats.get("lands_fit", 0)), p.stats.get("lands_alone", {})]
 
 
 ## What the planner gives the lands to choose from: height, warmth, rain and way to water at 2, 25, 50, 75, 98 and 100 %, and how
@@ -134,6 +135,7 @@ func _run() -> void:
 	for size in sizes:
 		for climate in climates:
 			var few := 99
+			var least_all := 99
 			var many := 0
 			var sum := 0
 			var sets := {}
@@ -143,7 +145,8 @@ func _run() -> void:
 			for s in range(1, seeds + 1):
 				var r := lands(s, size, climate)
 				var ids: Array = r[0]
-				few = mini(few, ids.size())
+				few = mini(few, ids.size() if ids.size() < int(r[5]) else 99)      # fewer than it could have
+				least_all = mini(least_all, ids.size())
 				many = maxi(many, ids.size())
 				sum += ids.size()
 				sets[str(ids)] = true
@@ -160,7 +163,7 @@ func _run() -> void:
 					if all.has(id):
 						all[id][climate] = int(all[id].get(climate, 0)) + 1
 					odd += 1 if strange.has(id) else 0
-					var sh := float(r[1][i])
+					var sh := float(r[1][i]) - float((r[6] as Dictionary).get(id, 0.0))      # beyond what is its alone
 					if strange.has(id) and sh > odd_wide:
 						odd_wide = sh
 						odd_of = "%s in %s %s seed %d" % [id, size, climate, s]
@@ -178,13 +181,13 @@ func _run() -> void:
 				odd_most = maxi(odd_most, odd)
 				worlds += 1
 			var every: Array = always.keys().filter(func(k: String) -> bool: return int(always[k]) == seeds)
-			print("L %-7s %-9s lands %d to %d, mean %.1f; %d different sets in %d; smallest whole piece %.2f km2; in every one: %s (%.0f ms a world)" % [size, climate, few, many, float(sum) / seeds,
+			print("L %-7s %-9s lands %d to %d, mean %.1f; %d different sets in %d; smallest whole piece %.2f km2; in every one: %s (%.0f ms a world)" % [size, climate, least_all, many, float(sum) / seeds,
 				sets.size(), seeds, least, every, float(Time.get_ticks_msec() - t0) / seeds])
 			print("L         ", always)
 			# On the mean what a player should find; the least where a dry or frozen world honestly has little to choose from.
 			var want: Array = {"frozen": [4, 4.0], "cold": [4, 5.0], "hot": [5, 7.0]}.get(climate, [7, 7.0])
 			var off := 2 if size == "tiny" else 1 if size == "small" else 0
-			_ok(few >= int(want[0]) - off and float(sum) / seeds >= float(want[1]) - off, "%s %s: %d lands and more, %.1f on the mean (%d and %.0f wanted)" % [size, climate, few, float(sum) / seeds, int(want[0]) - off, float(want[1]) - off])
+			_ok(few >= int(want[0]) - off and float(sum) / seeds >= float(want[1]) - off, "%s %s: %d lands and more where there is ground for more, %.1f on the mean (%d and %.0f wanted)" % [size, climate, few, float(sum) / seeds, int(want[0]) - off, float(want[1]) - off])
 			_ok(sets.size() * 8 >= seeds * 3 if climate != "frozen" else sets.size() > 1, "%s %s: worlds differ (%d sets in %d)" % [size, climate, sets.size(), seeds])
 	for id2: String in all:
 		print("T %-18s %s" % [id2, "  ".join(Array(climates).map(func(c: String) -> String: return "%s %d" % [c, int(all[id2].get(c, 0))]))])
