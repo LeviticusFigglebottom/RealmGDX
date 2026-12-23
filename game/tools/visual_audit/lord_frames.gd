@@ -3,7 +3,8 @@ extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## matters: standing, each tell, struck, staggered, dying, and through a man's own eyes from behind his shield.
 ##   godot --path game --script res://tools/visual_audit/lord_frames.gd -- out=<dir> kinds=barrow,cave tier=3 [lords=a,b] [only=rear,dead]
 
-const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon", "catacomb": "boss_bone_lich", "warren": "boss_goblin_warchief"}
+const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair": "boss_roost_dragon", "catacomb": "boss_bone_lich", "warren": "boss_goblin_warchief",
+	"delve_hold": "boss_forge_thrall", "lava_depth": "boss_obsidian_warden", "sunken_temple": "boss_deep_serpent"}
 
 
 func _kind(kind: String) -> void:
@@ -27,7 +28,7 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	best.visible = false
 	var sp := CreatureLibrary.spec_of(id)
 	var tall := float(sp["stature"]["height"])
-	var off := float(sp["stature"]["radius"]) + (2.3 if tall < 5.0 else 8.0)
+	var off := float(sp["stature"]["radius"]) + (2.3 if tall < 5.0 else 12.5)
 	var rm: Dictionary = b.rooms[room]
 	var fy := float((rm.lo as Vector3i).y)
 	# he stands where there is most room round him, and looks the way it is longest
@@ -76,6 +77,8 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	var far := off + 0.9 + tall * 0.42
 	_cam.fov = 52.0 if tall < 5.0 else 70.0
 	var eye := here + fwd * far + side * 0.8 + Vector3(0, 1.75, 0)
+	if tall >= 5.0:                             # from the front it is a tower: from its shoulder one sees what it is
+		eye = here + fwd * (far * 0.86) + side * far * 0.62 + Vector3(0, 2.4, 0)
 	var look := here + Vector3(0, minf(tall * 0.5, 5.0), 0)
 	var only: Array = Array(String(_args.only).split(",")) if _args.has("only") else []
 	var shots := [["stand", 0.0], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.55], ["blow", 0.5], ["feint", float(sp["feint"]["turn"])], ["hurt", 0.35], ["reel", 0.5], ["rest", 0.0], ["dead", 0.25], ["dead", 0.45], ["dead", 0.65], ["dead", 1.0]]

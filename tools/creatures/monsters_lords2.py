@@ -373,7 +373,7 @@ def _warchief_clips(k):
     for n, a in (("walk", 4), ("run", 8)):
         k.clips[n]["osc"] += [{"bone": "fan_l", "ch": "rz", "amp": a, "k": 2, "at": .1}, {"bone": "fan_r", "ch": "rz", "amp": -a, "k": 2, "at": .1}, {"bone": "flail0", "ch": "rx", "amp": a * 2, "at": .2}]
     # PARRY: up on his toes, the cleaver as high as he can, and the whole fan open behind him
-    high = {"pose": mix({"body": [-8, -8, 0, 0, 1.6 * u, -.4 * u], "spine": [-6, 0, 0], "chest": [-10, -8, 0], "head": [14, 14, 0], "jaw": [26, 0, 0]}, open_, hang), "feet": {"leg_l": [1.4, .5, 1.8, 24], "leg_r": [-1.4, .5, -2.2, 24]}, "R": (-6.0, 31.5, .5), "L": (13.5, 14.0, 3.0), "blade": ((.10, .95, -.30), (0, .30, .95)), "palm": stand["palm"]}
+    high = {"pose": mix({"body": [-8, -8, 0, 0, 1.6 * u, -.4 * u], "spine": [-6, 0, 0], "chest": [-10, -8, 0], "head": [14, 14, 0], "jaw": [26, 0, 0]}, open_, hang), "feet": {"leg_l": [1.4, .5, 1.8, 24], "leg_r": [-1.4, .5, -2.2, 24]}, "R": (-6.0, 31.5, .5), "L": (13.5, 14.0, 3.0), "blade": ((.10, .95, -.30), (-.96, .15, .25)), "palm": stand["palm"]}
     high1 = dict(high, R=(-5.5, 31.0, -1.0), pose=mix(high["pose"], {"chest": [-3, 0, 0]}))
     hit = {"pose": mix({"body": [18, 6, 0, 0, -3.6 * u, 2.4 * u], "spine": [8, 4, 0], "chest": [16, 8, 0], "head": [-26, -10, 0], "jaw": [30, 0, 0]}, half, {"flail0": [40, 0, 0], "flail1": [10, 0, 0]}), "feet": {"leg_l": [1.0, 0, 1.0], "leg_r": [-1.0, 0, 3.8]}, "R": (-2.5, 8.8, 16.0), "L": (12.5, 13.0, -2.0), "blade": ((.04, -.30, .95), (0, -.95, -.30)), "palm": stand["palm"]}
     P.once("rear", [dict(stand, t=0), dict(high, t=.5), dict(high, t=.8), dict(high1, t=1)], .9)

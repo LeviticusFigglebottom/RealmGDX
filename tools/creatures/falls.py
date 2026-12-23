@@ -722,7 +722,7 @@ def beast_fall(f):
     bh = f.y["body"]
     hip = bh * f.size / 16
     wide = float(np.percentile(np.abs(f.at[np.isin(g.b, f.ids("body", "chest", "hind"))][:, 0]), 92)) * 16 / f.size
-    breast = winged or bool(spec.get("grand")) or not fore or bh < wide * (2.3 if sum(n.startswith("tail") for n in f.names) > 3 else 1.5)        # it is too broad or too low to roll over
+    breast = winged or (bool(spec.get("grand")) and not spec.get("rolls")) or not fore or bh < wide * (2.3 if sum(n.startswith("tail") for n in f.names) > 3 else 1.5)        # it is too broad or too low to roll over
     roll = (20 if winged else 15) if breast else 74
     paw = "hoof" not in spec.get("mats", {})
     neck = [n for n in ("neck1", "neck2", "head") if n in f.has]
@@ -826,7 +826,7 @@ def man_fall(f, back):
     winged = "wing0_l" in f.has
     hip = f.y["body"]
     m = hip * f.size / 16
-    trunk = [i for i in g.trunk if f.names[i] not in ("sway",) and not f.names[i].startswith(("sway", "wing")) and not f.names[i].endswith("bone")]
+    trunk = [i for i in g.trunk if f.names[i] not in ("sway", "capital") and not f.names[i].startswith(("sway", "wing", "chain", "anvil")) and not f.names[i].endswith("bone")]
     tails = sorted((n for n in f.names if n.startswith("tail") and n[4:].isdigit()), key=lambda n: int(n[4:]))
     hand, prev, keys, end = None, {}, {}, None
     knees, down = (.30, .66) if not back else (.24, .56)

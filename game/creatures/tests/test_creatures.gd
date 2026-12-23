@@ -106,7 +106,7 @@ func _mirror(key: String, cm: CreatureMesh, spec: Dictionary) -> void:
 	var off := 0.0
 	for b in cm.bones:
 		var n := String(b["name"])
-		if CreatureSpec.other(n) != n:
+		if CreatureSpec.other(n) != n and cm.bone_index.has(CreatureSpec.other(n)):      # a hand that opens may have no fellow
 			off = maxf(off, (b["at"] as Vector3).distance_to((cm.bones[int(cm.bone_index[CreatureSpec.other(n)])]["at"] as Vector3) * Vector3(-1, 1, 1)))
 	# The middle of the body is as wide to the left as to the right.
 	var lop := 0.0

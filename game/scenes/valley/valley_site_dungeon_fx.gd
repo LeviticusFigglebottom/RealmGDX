@@ -266,9 +266,10 @@ func _open_roof(at: Vector3, top_y: float) -> void:
 	sp.position = Vector3(at.x + 2.0, top_y + 6.0, at.z + 1.5)
 	sp.rotation = Vector3(-PI * 0.5 + 0.06, 0.0, 0.08)
 	sp.light_color = Color(1.0, 0.96, 0.88)
-	sp.light_energy = 26.0
-	sp.spot_range = 34.0
-	sp.spot_attenuation = 0.5
+	# day is as bright under the hole as on the floor: falling off from the lamp, it burned a raised wing white
+	sp.light_energy = 3.3
+	sp.spot_range = 60.0
+	sp.spot_attenuation = 0.0
 	sp.spot_angle = 38.0
 	sp.spot_angle_attenuation = 1.4
 	sp.shadow_enabled = true
@@ -277,10 +278,10 @@ func _open_roof(at: Vector3, top_y: float) -> void:
 		var day := OmniLight3D.new()
 		day.position = Vector3(at.x, top_y - ROOF_AIR_M + up, at.z)
 		day.light_color = Color(0.80, 0.87, 0.95) if up > 5.0 else Color(0.93, 0.86, 0.72)
-		day.light_energy = 2.6
+		day.light_energy = 0.8
 		day.light_specular = 0.1
 		day.omni_range = 34.0
-		day.omni_attenuation = 0.55
+		day.omni_attenuation = 0.0       # they hang in the open air of the hall: what flies past one is lit like the walls
 		add_child(day)
 
 

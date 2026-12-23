@@ -51,7 +51,7 @@ class After:
             for b in bones:
                 q["pose"][b] = list(self.spec_stand.get(b, [0, 0, 0]))
 
-    def drape(self, bones, start, lands, starts=None):
+    def drape(self, bones, start, lands, starts=None, aside=50):
         """Cloth falls after the body, over it and down to the ground: `bones` from its hem's root on, let go at `start`,
         lying at `lands` (shares of the fall)."""
         import monster_kit as mk
@@ -92,7 +92,7 @@ class After:
             for b in bones:
                 for c in (0, 2, 1):
                     for d in (-step, step):
-                        while abs(now[b][c] + d) < (95 if c == 0 else 50):
+                        while abs(now[b][c] + d) < (95 if c == 0 else aside):
                             now[b][c] += d
                             q = bad()
                             if q < best - 1e-5:
@@ -134,21 +134,32 @@ class After:
                 whole = sum(float(np.linalg.norm(c - a)) for a, c in zip(at_, at_[1:]))
                 far = float(np.linalg.norm(at_[-1] - at_[0])) / max(1e-6, whole)
                 return max(0.0, float(y[foot].min()) - .01 * up) + .25 * max(0.0, float(y[foot].max()) - .30 * up) + 4 * max(0.0, -float(y.min()) - .02 * up) + 12 * max(0.0, far - .92) + 4e-4 * up * (sum(abs(a - c) for a, c in zip(now[:3], first)) + .05 * abs(now[3] - first[3]))
-            best = cost()
-            for step in (6, 3, 1.5, .7):
-                for _ in range(6):
-                    moved = False
-                    for c in range(4):
-                        for d in (step, -step):
-                            d = d * 6 if c == 3 else d
-                            now[c] += d
-                            n = cost()
-                            if n < best - 1e-5 and (c != 3 or abs(now[3] - first[3]) <= 70):
-                                best, moved = n, True
-                            else:
-                                now[c] -= d
-                    if not moved:
-                        break
+            def settle():
+                best = cost()
+                for step in (6, 3, 1.5, .7):
+                    for _ in range(6):
+                        moved = False
+                        for c in range(4):
+                            for d in (step, -step):
+                                d = d * 6 if c == 3 else d
+                                now[c] += d
+                                n = cost()
+                                if n < best - 1e-5 and (c != 3 or abs(now[3] - first[3]) <= 70):
+                                    best, moved = n, True
+                                else:
+                                    now[c] -= d
+                        if not moved:
+                            break
+                return best
+            best = settle()
+            if best > .10 * up:                                       # caught with the shin in the air: look for a place for it from other sides
+                kept = list(now)
+                for dx, dz in ((0, -9), (0, 9), (9, 0), (-9, 0), (8, -8), (-8, -8)):
+                    now[:] = [first[0] + dx, first[1] - 6, first[2] + dz, first[3]]
+                    b2 = settle()
+                    if b2 < best:
+                        best, kept = b2, list(now)
+                now[:] = kept
             n = len(self.clip["keys"]) - 1
             for i, k in enumerate(self.clip["keys"]):
                 u = self.f.at([(start, 0), (lands, 1)], i / n)
@@ -157,6 +168,24 @@ class After:
         self.last = self.clip["keys"][-1]
         self.mo.spec["clips"]["_"] = self.clip
         self.M = self.mo.pose("_", 1.0)
+
+    def feet_out(self, most=.02):
+        """No foot goes through the floor on the way down."""
+        import monster_kit as mk
+        g = mk._Ground(self.spec)
+        for q in self.clip["keys"]:
+            for n in q.get("feet", {}):
+                ids = [i for i, b in enumerate(self.names) if b.startswith(n)]
+                w = np.isin(g.b, ids)
+                for _ in range(3):
+                    self.mo.spec["clips"]["_"] = {"keys": [dict(q, t=0), dict(q, t=1)]}
+                    M = self.mo.pose("_", 0)
+                    low = float((np.einsum("nj,nj->n", M[g.b[w]][:, 1, :3], g.v[w]) + M[g.b[w]][:, 1, 3]).min())
+                    if low > -most:
+                        break
+                    v = (list(q["feet"][n]) + [0] * 4)[:4]
+                    v[1] = r(v[1] - low * 16 / self.size, 2)
+                    q["feet"][n] = v
 
     def turn(self, t0, t1, to):
         for b, v in to.items():
@@ -270,6 +299,8 @@ def after(spec, first=None):
         if {q["name"] for q in A.mo.legs} == {"leg_l", "leg_r"}:
             A.shins_down()
         f(spec, clip, A)
+        if {q["name"] for q in A.mo.legs} == {"leg_l", "leg_r"}:
+            A.feet_out()
         A.close()
         # every key names the same bones
         used = sorted({b for q in clip["keys"] for b in q["pose"]})
@@ -596,6 +627,8 @@ def boss_pillar_troll():
     # stone has gone on up the arm and over that shoulder
     for i, (x, y, z, w, h, d, rz) in enumerate(((-sh - 1.6, sy + 1.4, fs - .6, 2.2, 1.5, 2.6, 24), (-sh + 1.6, sy + 3.0, fs - 1.6, 2.0, 1.2, 2.2, 12), (-sh - 2.6, sy - 2.6, fs - .8, 1.2, 2.0, 1.9, 8))):
         k.block("plate%d" % i, "stone", "chest" if i < 2 else "upper_arm_r", [x, y, z], (w, h, d), rot=[-14, 0, rz], c=.6, lopsided=True)
+    # a yoke of muscle from the neck over both shoulders: it carried a roof
+    k.slices("yoke", "skin", "chest", [(sy + 4.6, 0, fs - .2, 3.6, 3.4), (sy + 2.8, 0, fs - .4, 7.4, 4.3), (sy + .2, 0, fs - .3, 10.0, 4.7), (sy - 3.4, 0, fs - .1, 9.4, 4.9), (sy - 6.2, 0, fs - .2, 7.6, 5.0)], c=1.8, smooth=2)
     # its back: ridge, moss, ferns of root
     for i in range(6):
         t = i / 5
@@ -618,8 +651,8 @@ def boss_pillar_troll():
     k.tube("tusk_stump", "tooth", "jaw", [[-hw * .78, my - .8, mz - .5, .82, .80], [-hw * 1.02, my + .7, mz + 1.2, .74, .70], [-hw * 1.05, my + 1.2, mz + 1.45, .40, .55]], lopsided=True)
     k.tint("tooth_deep", .7, ["tusk*"], y=[-9, my + 1.0], soft=1.5)
     # hide
-    k.tint("light", .55, ["torso", "arm_l", "neck"], z=[2.4, 99], soft=2.0, n=[0, 0, 1], nmin=.2)
-    k.tint("deep", .6, ["torso", "arm_l", "rgt_arm", "leg_*", "skull", "jaw", "grown*", "collar"], spots={"scale": 2.6, "min": .56, "seed": 5})
+    k.tint("light", .55, ["torso", "yoke", "arm_l", "neck"], z=[2.4, 99], soft=2.0, n=[0, 0, 1], nmin=.2)
+    k.tint("deep", .6, ["torso", "yoke", "arm_l", "rgt_arm", "leg_*", "skull", "jaw", "grown*", "collar"], spots={"scale": 2.6, "min": .56, "seed": 5})
     k.tint("deep", .7, ["torso", "leg_*", "arm_l", "skull"], spots={"scale": .8, "min": .68, "seed": 15, "stretch": [2.2, .5, 1]})
     k.tint("deep", .6, ["spine*", "finger*", "palm_l", "foot_*", "toe*"])
     k.tint("inner", .5, ["jaw"], y=[my - .8, 99])
@@ -690,11 +723,13 @@ def _troll_clips(k):
     lifted = dict(stand, R=(-22.0, 24.0, 12.0), L=(18.0, 14.0, 12.0), pose=mix(stand["pose"], {"body": [-10, 0, 4, 0, 1.4 * u, 0], "chest": [-12, 0, 6]}))
     P.once("signature", [dict(sat, t=0), dict(sat, t=.10, pose=mix(sat["pose"], {"head": [-40, 0, -8]})), dict(stand, t=.30), dict(lifted, t=.44), dict(slam, t=.54), dict(slam, t=.62, pose=mix(slam["pose"], {"head": [-6, -10, 0], "jaw": [6, 0, 0]})), dict(slam, t=.84, pose=mix(slam["pose"], {"head": [-4, 10, 0]})), dict(stand, t=1)], 3.6)
     P.once("notice", [dict(stand, t=0), dict(lifted, t=.28), dict(slam, t=.46), dict(slam, t=.78, pose=mix(slam["pose"], {"head": [-6, 0, 0]})), dict(stand, t=1)], 1.7)
-    k.once("dead", [(0, k.clips["stand"]["pose"], up), (1, {"body": [80, 0, 0, 0, -10, 0]})], 1.0)
     more = lambda d, **q: dict(stand, pose=mix(stand["pose"], d), **q)      # noqa: E731
-    k.clips["dead"]["before"] = P.keys("before", [dict(stand, t=0), more({"body": [-5, 6, 4], "chest": [-10, 6, 6], "head": [-14, -6, 8], "jaw": [30, 0, 0]}, t=.22, L=(19.0, 16.0, 7.0)),
+    rows = P.keys("before", [dict(stand, t=0), more({"body": [-5, 6, 4], "chest": [-10, 6, 6], "head": [-14, -6, 8], "jaw": [30, 0, 0]}, t=.22, L=(19.0, 16.0, 7.0)),
                                                   more({"body": [4, -4, -5, 0, -1.4 * u, 0], "spine": [5, 0, 0], "chest": [8, -4, -8], "head": [24, 0, -8], "jaw": [14, 0, 0]}, t=.55, L=(-4.0, 13.5, 15.5)),
-                                                  more({"body": [5, -5, -6, 0, -1.9 * u, 0], "spine": [6, 0, 0], "chest": [9, -5, -9], "head": [10, 0, -10], "jaw": [18, 0, 0]}, t=.82, L=(-4.0, 13.0, 15.5)), dict(stand, t=1)])
+                                                  more({"body": [5, -5, -6, 0, -1.9 * u, 0], "spine": [6, 0, 0], "chest": [9, -5, -9], "head": [10, 0, -10], "jaw": [18, 0, 0]}, t=.82, L=(-4.0, 13.0, 15.5)),
+                                                  more({"body": [4, -3, -4, 0, -1.6 * u, 0], "spine": [5, 0, 0], "chest": [6, -4, -7], "head": [20, 0, -6], "jaw": [10, 0, 0]}, t=1, L=(-2.0, 11.0, 14.5))])
+    k.once("dead", [(0, k.clips["stand"]["pose"], up), (1, {"body": [80, 0, 0, 0, -10, 0]})], 1.0)
+    k.clips["dead"]["before"] = rows
     k.reach_bad = P.bad
 
 
@@ -705,6 +740,14 @@ def _pillar_breaks(spec, clip, A):
     A.before(1.5, A.first)
     keys = [(q["t"], q) for q in clip["keys"]]
     t0 = 1.5 / A.fell
+    # it never stands up again: the fall was reckoned from standing, so what it hangs down by goes over into it bit by bit
+    hung = {b: [a - c for a, c in zip((list(v) + [0] * 6)[:6], (list(A.spec_stand.get(b, [])) + [0] * 6)[:6])] for b, v in A.first[-1]["pose"].items()}
+    for t, q in keys:
+        w = 1 - (t - t0) / .20
+        if t >= t0 - 1e-6 and w > 0:
+            w = w * w * (3 - 2 * w)
+            for b, d in hung.items():
+                q["pose"][b] = [r(a + c * w, 2) for a, c in zip((list(q["pose"].get(b, [])) + [0] * 6)[:6], d)]
     out = lambda x, y, z: (lambda s: s * [1, 0, 1] + np.array([x, y, z]))      # noqa: E731
     A.roll("capital", [(t0, None, None), (t0 + .02, None, None), (t0 + .16, None, None), (t0 + .30, out(-.44, .50, .10), {"from_here": 1, "yaw": 0, "lean": 88, "roll": 0}),
                        (t0 + .36, out(-.62, .46, .14), {"from_here": 1, "yaw": 0, "lean": 97, "roll": 0}), (t0 + .44, out(-.70, .44, .16), {"from_here": 1, "yaw": 6, "lean": 90, "roll": 0})], keys)
@@ -911,8 +954,11 @@ def _dragon_clips(k):
     flat = {n: v for n, v in k.wing["flat"].items() if n.endswith("_r")}
     half = {n: [r(x * .45 + y * .55, 1) for x, y in zip(trail[n], (k.wing["show"][n] + [0, 0, 0])[:3])] for n in trail}      # as high as it still goes
     rest_w = mix(fold, trail)
+    # its height is in its back; the neck is carried low and forward, so that whoever stands before it is looked in the eye
+    carry = {"neck1": [10, 0, 0], "neck2": [46, 0, 0], "head": [-34, 0, 0], "jaw": [3, 0, 0]}
     for n in ("stand", "walk", "run"):
         C[n]["pose"].update(copy.deepcopy(rest_w))
+        C[n]["pose"].update(copy.deepcopy(carry))
     for n in ("walk", "run"):                                         # it catches on the ground at every step
         C[n]["osc"] += [{"bone": "wing0_l", "ch": "rz", "amp": 3.0 if n == "walk" else 5.0, "k": 2, "at": .1}, {"bone": "wing1_l", "ch": "ry", "amp": 4.0, "at": .3}, {"bone": "body", "ch": "rz", "amp": 1.6, "at": .1}]
     base = {"pose": rest_w}
@@ -922,7 +968,7 @@ def _dragon_clips(k):
         for q in C[name]["keys"]:
             for b, v in rest_w.items():
                 q.setdefault("pose", {}).setdefault(b, list(v))
-    s0 = {}
+    s0 = carry
     # PARRY: up on its haunches, the breast open and alight, both forefeet over him (17.5 m: its hall has 18)
     high = mix({"body": [-43, 0, 0, 0, 3.2 * u - 3.4, -3.4 * u], "chest": [-8, 0, 0], "neck1": [10, 0, 0], "neck2": [14, 0, 0], "head": [32, 0, 0], "jaw": [30, 0, 0], "tail0": [40, 0, 0]}, up, half)
     high1 = mix(high, {"body": [-3, 0, 0], "neck1": [-4, 0, 0]})
