@@ -66,6 +66,9 @@ func _run() -> void:
 	hz.open_warden_duel_panel(0)
 	await _frames(20)
 	await _shot("00_card")
+	hz._on_card_choice("ask")
+	await _frames(8)
+	await _shot("00_card_asked")
 	hz._on_card_choice("live")
 	await _frames(24)
 	await _shot("01_steps_down")
@@ -88,6 +91,23 @@ func _run() -> void:
 		await _swing()
 	await _frames(30)
 	await _shot("%02d_shield_down" % n)
+	# the second phase, near and from across the hall: can it be told from the first?
+	var second: Array = ((wf.card.def as Dictionary).phases[1] as Dictionary).strokes
+	for id: String in ["overhead", "thrust", "great_sweep"]:
+		await _stroke(second.find(id), "%02d_second_%s" % [n, id], 1)
+	wf.fight._earnest = {"overhead": true}
+	await _stroke(second.find("overhead"), "%02d_second_false_overhead" % n, 1)
+	for v: StringName in [&"tp", &"fp"]:
+		pc.set_view(v)
+		var here := vf.bestiary.cell_to_world(rec.cell)
+		var off := vf.stand_near(here + (hero.global_position - here).normalized() * 8.0, here, 7.0)
+		if off.x >= 0:
+			hero.global_position = vf.bestiary.cell_to_world(Vector3(off))
+		_face(here)
+		await _frames(12)
+		await _shot("%02d_second_across_%s" % [n, v])
+	pc.set_view(&"tp")
+	wf.fight.phase = 1
 	ai.hp = 4.0
 	for i in 14:
 		hero.vitals.hp = 100.0
@@ -97,6 +117,34 @@ func _run() -> void:
 		await _swing()
 	await create_timer(1.4).timeout
 	await _shot("%02d_kneels" % (n + 1))
+	await create_timer(4.0).timeout
+	await _shot("%02d_what_he_gives" % (n + 2))
+	var seal := bool(hz.get_slot_profile(0).get("iron_seal_awarded", false))
+	# another visit: struck down, he wakes in the way in; and with the four fires lit
+	(hz._slot_profiles[0] as Dictionary)["iron_seal_awarded"] = false
+	wf._remember()
+	await create_timer(9.0).timeout
+	hero.revive(hz.get_warden_position() + Vector3(1.9, 0.05, 1.9), 0.0)
+	_face(hz.get_warden_position())
+	wf.begin(0)
+	await create_timer(1.5).timeout
+	hero.die()
+	await create_timer(1.2).timeout
+	await _shot("%02d_struck_down" % (n + 3))
+	await create_timer(3.0).timeout
+	await _shot("%02d_wakes" % (n + 4))
+	for b: String in DungeonHazardsWarden.BRAZIER_ORDER:
+		dung.call(&"action_ignite_brazier", b, 0)
+	hero.global_position = hz.get_warden_position() + Vector3(1.9, 0.05, 1.9)
+	_face(hz.get_warden_position())
+	await _frames(60)
+	hz.open_warden_duel_panel(0)
+	await _frames(12)
+	await _shot("%02d_card_fires_lit" % (n + 5))
+	hz._on_card_choice("relieve")
+	await create_timer(1.6).timeout
+	await _shot("%02d_relieved" % (n + 6))
+	print("WARDEN: seal after the fight %s, relieved %s" % [seal, wf.done])
 	print("WARDEN frames: phase %d, active %s, seal %s, lens %.2f m" % [wf.fight.phase, wf.active, hz.get_slot_profile(0).get("iron_seal_awarded", false), pc.cam.global_position.distance_to(hero.global_position + Vector3.UP * 1.4)])
 	quit()
 
@@ -120,13 +168,14 @@ func _swing() -> void:
 
 
 ## He is made to begin the `k`th stroke of his round on a hero before him; taken at the top of the tell and as it lands.
-func _stroke(k: int, nm: String) -> void:
+func _stroke(k: int, nm: String, phase := 0) -> void:
 	var rec := wf.boss_rec()
 	var ai: MonsterAI = rec.ai
 	ai.hp = ai.max_hp
 	hero.hp = 100.0
 	hero.vitals.hp = 100.0
 	rec.hold_t = 0.0
+	wf.fight.phase = phase
 	wf.swing_n = k
 	var t0 := Time.get_ticks_msec()
 	while wf.swing_n == k and Time.get_ticks_msec() - t0 < 15000:
@@ -135,8 +184,11 @@ func _stroke(k: int, nm: String) -> void:
 	while float(rec.hold_t) > 0.30:
 		await process_frame
 	await _shot(nm + "_a_raised")
+	var turned := wf.turned_n
 	while float(rec.hold_t) > 0.0:
 		await process_frame
+	if wf.turned_n > turned:
+		print("WARDEN: %s turned while it was up" % nm)
 	await _frames(2)
 	await _shot(nm + "_b_lands")
 	await create_timer(0.8).timeout
