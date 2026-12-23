@@ -117,6 +117,7 @@ var _amb_fade_rates: Array[float] = [0.5, 0.5]
 var _amb_active_idx: int = 0
 var _amb_current_cue: StringName = &""
 
+var music_yields := false                  # ScoreVoice plays the music (world/score_voice.gd): set_music begins nothing
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_ch_cues: Array[StringName] = [&"", &""]
 var _music_targets: Array[float] = [0.0, 0.0]
@@ -1250,6 +1251,8 @@ func set_music(
 	seed: int = 0,
 	volume_db: float = -9.0
 ) -> Dictionary:
+	if music_yields and cue != &"":
+		return {"ok": true, "cue": cue, "resolved_name": &"", "source": "yields", "crossfading": false}
 	_ensure_players()
 	ensure_buses()
 	var target_lin := db_to_linear(clampf(volume_db if is_finite(volume_db) else -9.0, SILENT_DB, 6.0))

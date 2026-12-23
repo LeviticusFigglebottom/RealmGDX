@@ -40,6 +40,7 @@
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
 #  (21) signal_fit tests + check        handlers, callbacks and calls by name that do not fit what calls them
+#       music_synth tests              the score: tuning, rules of composition, bar lines and loudness of every piece (docs/MUSIC.md)
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
 #  (21) copy_write_lint tests + check   no write through a cast to a packed array: it fills a copy
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
@@ -333,6 +334,7 @@ gate "signal_fit tests"                                           pytest_suite t
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
 gate "level_audit (made sounds held to data/audio/mix.json)"          $PY -B tools/audio_synth/level_audit.py
+gate "music_synth tests (instruments, composition, files)"          pytest_suite tools/music_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
 gate "copy_write_lint tests"                                      pytest_suite tools/copy_write_lint/tests

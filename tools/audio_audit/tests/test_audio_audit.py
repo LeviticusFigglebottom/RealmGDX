@@ -23,6 +23,7 @@ SIBLINGS = {      # manifest beside sounds.json: its cues
     "moment_sounds.json": 13,       # AU, for the dungeon kinds' moments
     "place_sounds.json": 314,       # AU places
     "people_sounds.json": 689,      # cloud AU people
+    "score_sounds.json": 33,        # cloud AU, music: 32 pieces and the war's drums
 }
 
 _spec = importlib.util.spec_from_file_location("audio_audit_under_test", os.path.join(TOOL, "audio_audit.py"))

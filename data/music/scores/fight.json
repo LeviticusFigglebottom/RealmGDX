@@ -1,0 +1,55 @@
+{
+ "format": "realm-score/1",
+ "id": "fight",
+ "title": "Blades in the Lane",
+ "about": "somebody attacks: a fiddle and a low string in six, short; it stops when it is over",
+ "seed": 52,
+ "tonic": "D",
+ "mode": "aeolian",
+ "meter": "6/8",
+ "bpm": 132,
+ "room": "chamber",
+ "lufs": -19,
+ "loop": ["A", "A3", "ending"],
+ "seconds": [38, 100],
+ "most_a_second": 30,
+ "form": "intro A A2 B C A3 ending; A to A3 goes round while blades are out",
+ "players": {
+  "fiddle": {"instrument": "fiddle", "role": "lead", "octave": 4, "pan": -0.2, "gain": 2},
+  "viol": {"instrument": "low_fiddle", "role": "second", "octave": 3, "pan": 0.35, "gain": -4},
+  "low": {"instrument": "low_fiddle", "role": "bass", "octave": 3, "pan": 0, "gain": -6},
+  "drum": {"instrument": "frame_drum", "role": "drum", "octave": 3, "pan": 0.1, "gain": -6}
+ },
+ "figures": {"run": "r - f r r f", "hold": "r+f", "tap": "De Ks Ks Ke Te Ke Ke"},
+ "sections": {
+  "intro": {"bars": 2, "chords": "1o 1o", "bass": "1h. | 1h."},
+  "A": {
+   "bars": 8,
+   "tune": "1e> 1 5 6 5 3 | 2q. 1 | 1e> 1 5 6 5 3 | 4q. 2q. /? | 1'e> 7 6 5q 6e | 5e 4 3 2q 3e | 1e 3 2 1 7, 2 | 1h. /",
+   "bass": "1q. 4, | 5,q. 1 | 1q. 4, | 4,q. 7, | 6,q. 3, | 1q. 5, | 6,q. 5, | 1h. /",
+   "chords": "1_4 5_1 1_4 4_7 6_3 1_5 6_5 1o"
+  },
+  "B": {
+   "bars": 8,
+   "tune": "3q.> 5 | 4e 3 4 6q 5e | 4q. 2 | 3h. /? | 5q.> 1' | 7e 6 7 2'q 1'e | 7q. 6 | 5h. /?",
+   "bass": "1q. 3, | 4,q. 4, | 7,q. 7, | 6,h. | 3,q. 6, | 5,q. 7, | 3,q. 4, | 1h. /",
+   "chords": "1_3 4 7 6 3_6 5_7 3_4 1o"
+  },
+  "C": {
+   "bars": 8,
+   "tune": "5h. | 6h. | 5h. | (4q. 5q.) /? | 6h. | (1'q. 7) | (6q. 4) | 5h. /?",
+   "bass": "1h. | 4,h. | 3,h. | 2q. 1 | 4,h. | 6,q. 5, | 4,q. 7, | 5,h. /?",
+   "chords": "1o 4 3 4_1 4 6_5 4_7 5o"
+  },
+  "ending": {"bars": 4, "tune": "1e> 1 5 6 5 3 | 2q. 7, | 1h. | 1h. /", "bass": "1q. 4, | 5,q. 5, | 1h. | 1,h. /", "chords": "1_4 5 1o 1o"}
+ },
+ "order": [
+  {"sec": "intro", "viol": "@run", "low": "bass", "drum": "%tap", "dyn": "f"},
+  {"sec": "A", "fiddle": "tune", "low": "bass", "viol": "@run-", "drum": "%tap", "dyn": "f"},
+  {"sec": "A", "mark": "A2", "fiddle": "tune", "viol": "&under", "low": "bass", "drum": "%tap", "dyn": "f"},
+  {"sec": "B", "fiddle": "tune", "viol": "@run-", "low": "bass", "drum": "%tap", "dyn": "ff"},
+  {"sec": "C", "viol": "tune", "fiddle": "@run-", "low": "bass", "drum": "%tap-", "dyn": "mf"},
+  {"sec": "A", "mark": "A3", "fiddle": "tune", "viol": "&under", "low": "bass", "drum": "%tap", "dyn": "ff"},
+  {"sec": "ending", "fiddle": "tune", "viol": "@run-", "low": "bass", "drum": "%tap", "dyn": "f", "rit": 0.7}
+ ]
+}
