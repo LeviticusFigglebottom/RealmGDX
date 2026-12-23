@@ -17,6 +17,7 @@ Windows 10/11, x86-64, a Vulkan-capable GPU. Please have about 6 GB of memory an
 - **Most foes in dungeons come for you** once they notice you, instead of standing in their rooms, and a foe without a weapon fights with what it has.
 - **The people** move, sit and dress better, and their faces and hands were reworked.
 - **Woods, shrubs and leaves** were redrawn; leaves give way before the camera, and the dark specks on far hills are gone.
+- **Fairer fights:** your guard comes down when you let go of it, a spider bite that misses no longer poisons you, and foes in the barrow no longer stand still in a corner.
 - **The market stall names its price** before you pay.
 - **More stable:** the game runs on Godot 4.8 beta 5 with one small fix of ours for a crash while loading, and several other causes of freezes and crashes are repaired.
 
@@ -34,7 +35,7 @@ New here: every New Journey now has its own save. In the older builds, a second 
 - Grain is dear on your first morning in the first world you are offered: Marta's errand takes 48 of your 150 coppers. The stall tells you the price first.
 - The first notice on the board, "Bread for Fenarfell", cannot be finished: the road there is still closed. Ser Aldric offers it too.
 - New Journey offers one place to begin, Belorgard; the guide in the folder still speaks of a choice.
-- In rare fights in the barrow a foe stops striking: strike him. And if your guard is broken with your back to a corner, do not raise it again at once: step away, dodge, shove or strike, any of them gets you out.
+- If your guard is broken with your back to a corner, do not raise it again at once: step away, dodge, shove or strike, any of them gets you out.
 - You cannot fight from the saddle yet.
 - The six worlds of New Journey still play nearly alike in the valley.
 - The Warden of the Vault is still too easy.
