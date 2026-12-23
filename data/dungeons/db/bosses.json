@@ -96,7 +96,7 @@
    ]
   },
   {
-   "id": "house_founder", "body": "boss_house_founder",
+   "id": "house_founder", "band_k": 0.8, "body": "boss_house_founder",
    "kinds": [
     "crypt"
    ],
@@ -112,15 +112,15 @@
    "phases": [
     {
      "at": 1.0,
-     "windup_k": 1.0,
-     "damage_k": 1.0,
+     "windup_k": 1.25,
+     "damage_k": 0.85,
      "sig": "heavy",
      "room": []
     },
     {
      "at": 0.62,
-     "windup_k": 0.95,
-     "damage_k": 1.1,
+     "windup_k": 1.15,
+     "damage_k": 0.95,
      "sig": "sweep", "sig2": "heavy",
      "room": [
       "ward"
@@ -128,8 +128,8 @@
     },
     {
      "at": 0.3,
-     "windup_k": 0.88,
-     "damage_k": 1.25,
+     "windup_k": 1.0,
+     "damage_k": 1.05,
      "sig": "heavy",
      "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": [
       "adds"
@@ -326,7 +326,7 @@
    "endings": [{"id": "quench_the_vent", "kind": "starve", "needs_known": true, "forfeit_reward": false, "result": "sealed"}]
   },
   {
-   "id": "basilisk", "body": "boss_basilisk", "kinds": ["lair", "beast_nest", "ruin_hideout"], "factions": ["great_beast"], "bodies": ["basilisk", "sand_wyrm"],
+   "id": "basilisk", "band_k": 0.75, "body": "boss_basilisk", "kinds": ["lair", "beast_nest", "ruin_hideout"], "factions": ["great_beast"], "bodies": ["basilisk", "sand_wyrm"],
    "named": false, "hp_k": 2.8, "poise": 60,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},

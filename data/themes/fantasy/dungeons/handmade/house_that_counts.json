@@ -221,7 +221,7 @@
   "choice": "give_it_back",
   "way_out": "hoist"
  },
- "stores": {"1": [["healing_draught", 1], ["bandages", 1]]},
+ "stores": {"0": [["healing_draught", 1], ["bandages", 2]], "1": [["healing_draught", 1], ["bandages", 1]]},
  "packs": [
   {"room": "elders", "role": "guard", "species": "skeleton", "count": [1, 2]},
   {"room": "loculi", "role": "guard", "species": "restless_ghost", "count": [1, 1]},
