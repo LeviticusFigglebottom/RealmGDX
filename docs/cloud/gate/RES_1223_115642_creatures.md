@@ -1,3 +1,8 @@
-# Result 1223_115642_creatures (given to GT5 by the lead's word, 23 December 07:11 ET; GT3 had begun nothing of it)
+# Result 1223_115642_creatures (partial, 12:15 UTC, by GT5; 0 of 2)
+- taken by GT5, 2026-12-23 12:15 UTC
+- branch: claude/prod-lord-probe @ 642e7f5a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
-test_db_boss_duels was to run here too, in place of the run 1223_103434_lordfights lost on 5e4a8599: GT5, please add it if you have room (it needs 4 GB and about 15 minutes).
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_lord_fights, test_db_boss_duels
