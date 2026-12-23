@@ -247,9 +247,9 @@ func _books() -> void:
 	var again := b.read_book(0, "estate_rolls")
 	b.seed_slot(0, {"levels": {"medicine": b.limit(0, "medicine")}})
 	var full := b.read_book(0, "herbal")
-	_gate("TR7", String(hard["reason"]) == "too_hard" and float(first.get("gained", 0.0)) > 0.0 and String(again["reason"]) == "read_before" and String(full["reason"]) == "at_limit"
+	_gate("TR7", String(hard.get("reason", "")) == "too_hard" and float(first.get("gained", 0.0)) > 0.0 and String(again.get("reason", "")) == "read_before" and String(full.get("reason", "")) == "at_limit"
 		and not (b.state(0)["read"] as Array).has("herbal") and int(b.check_book(0, "rune_primer")["minutes"]) >= 60 and String(b.check_book(0, "doc")["reason"]) == "unknown",
-		"read once, by a head it suits, and not spent on one who can learn no more", [hard["reason"], first.get("gained"), again["reason"], full["reason"]])
+		"read once, by a head it suits, and not spent on one who can learn no more", [hard.get("reason"), first.get("gained"), again.get("reason"), full.get("reason")])
 
 
 func _finds() -> void:

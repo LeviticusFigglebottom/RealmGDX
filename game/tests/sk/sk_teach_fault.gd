@@ -9,7 +9,7 @@ static func plant(book_rules: Dictionary) -> void:
 	for f: String in OS.get_environment("SK_TEACH_FAULT").split(";", false):
 		var kv := f.split("=", true, 1)
 		var file := kv[0].get_slice(":", 0)
-		if file == "b" and book_rules.is_empty():
+		if (file == "b") == book_rules.is_empty():      # asked once without them (the files), and for each book with its own
 			continue
 		var cur: Variant = {"t": SkillTeachers.rules(), "s": ItemSources.doc(), "b": book_rules}[file]
 		var parts := kv[0].get_slice(":", 1).split(".")

@@ -275,6 +275,7 @@ func _all() -> void:
 		"wrong %s; %s; heir %d -> %d" % [bad, trail, before, while_away])
 	b.seed_slot(slot, {"levels": {"stewardship": 50}})
 	var done := await _ask("rowan_ash", "stewardship", 80)
+	_t().close_card()
 	b.seed_slot(slot, {"levels": {"stewardship": 5}})
 	_gate("TL7", bool(done.met) and String(done.row) == "" and not bool(done.card), "one who has outgrown the clerk is not offered his lesson", done)
 
