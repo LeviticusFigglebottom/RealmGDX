@@ -45,7 +45,10 @@ EntityId open_plot(World& w, EntityId leader, EntityId fid, EventId cause, u16 k
 // The realm's commander: a Bold adult ruler leads in person, else the boldest office holder.
 EntityId commander(const World& w, EntityId fid) {
     const Faction& f = w.faction(fid);
-    if (f.leader) {
+    // A player who wears the crown (cloud U) rides to a battle on his own feet or not at all: his host is led by an
+    // officer, or by nobody. The dice of a battle he never saw may not kill him.
+    const bool played = f.leader && (w.person(f.leader).flags & PF_PLAYER);
+    if (f.leader && !played) {
         const Person& r = w.person(f.leader);
         i64 age = w.age_years(r.birth_tick);
         if (r.traits[T_BOLD] > 0 && age >= 18 && age <= 65) return r.id;
@@ -54,7 +57,7 @@ EntityId commander(const World& w, EntityId fid) {
     w.each_faction_living(fid, [&](const Person& p) {
         if ((p.flags & PF_ALIVE) && p.liege == fid && p.office && p.id != f.leader && p.traits[T_BOLD] > bb) { best = p.id; bb = p.traits[T_BOLD]; }
     });
-    return best ? best : f.leader;
+    return best ? best : played ? 0 : f.leader;
 }
 fx command_mult(const World& w, const Party& p) {
     if (!p.leader || !w.person_exists(p.leader) || !(w.person(p.leader).flags & PF_ALIVE)) return FX_ONE;
@@ -286,6 +289,11 @@ void apply_league(World& w, const Command& c) {
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
     if (c.op == OP_DEBUG_HOST) {                                  // test setup only (Chronicle.debug_set_host_troops)
+        if (c.target && id_type(c.target) == T_FACTION && id_index(c.target) < w.factions.size() && c.a[0]) {   // Chronicle.debug_declare_war
+            Command dc{c.target, c.seq, OP_DECLARE_WAR, 0, (EntityId)c.a[0], {0, 0, 0, 0}, 0, 0, 0, 0};
+            apply_command(w, dc, nullptr);
+            return;
+        }
         if (c.target && id_type(c.target) == T_PARTY && id_index(c.target) < w.parties.size()) {
             Party& p = w.party(c.target);
             if ((p.flags & PTF_ALIVE) && p.kind == PK_ARMY && c.a[0] >= 40 && c.a[0] <= 100000) {
@@ -560,6 +568,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         };
         add(a, b); add(b, a);
         w.witness(ev);
+        war_brought(w, a, b, ev);                                 // players.cpp: a war on a player's realm (cloud U)
         return;
     }
     case OP_MAKE_PEACE: {
@@ -825,6 +834,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             Party& p = w.party(k == 0 ? c.issuer : c.target);
             EntityId lid = p.leader;
             if (!lid || !w.person_exists(lid) || !(w.person(lid).flags & PF_ALIVE)) continue;
+            if (w.person(lid).flags & PF_PLAYER) continue;            // a host raised before he was a player's (cloud U)
             bool lost = p.id == lose_id;
             fx pd = fx_add(lost ? F(25, 1000) : F(5, 1000), fx_mul(lost ? F(5, 100) : F(2, 100), fx_max(0, FXR(w.person(lid).traits[T_BOLD], 100))));
             if ((fx)c.a[2 + k] >= pd) continue;

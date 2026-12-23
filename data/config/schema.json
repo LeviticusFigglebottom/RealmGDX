@@ -7176,6 +7176,24 @@
       "live": true,
       "staged": true,
       "reach": "chronicle"
+    },
+    {
+      "key": "politics.war_league_max",
+      "type": "int",
+      "default": 3,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "A ruler's war: at most this many realms answer when a small crown calls a league against a neighbour that outweighs it; their men join its host. 0: no such call.",
+      "range": [
+        0,
+        6
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

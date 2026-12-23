@@ -81,7 +81,7 @@ func purse() -> int:
 
 ## Title -> New Journey -> a way to begin -> Begin Journey, by the buttons a player clicks. `crown`
 ## (great | middling | beset, "Rule a Realm" only) clicks that realm's card once this world's realms are counted.
-func boot(experience_id: String, seed_val := 11, crown := "") -> Dictionary:
+func boot(experience_id: String, seed_val := 11, crown := "", preset := "") -> Dictionary:
 	if experience_id == "trade" and not ValleyWorld.region_on():
 		JourneyExperiences.offer_all = true      # New Journey hides a merchant's life while the country is off (test_journey_experiences X2)
 	var tmp := OS.get_user_data_dir().path_join("qa_play_" + tag)
@@ -108,6 +108,12 @@ func boot(experience_id: String, seed_val := 11, crown := "") -> Dictionary:
 		(spin as SpinBox).value = seed_val          # the player types a seed (reproducible runs)
 		info["seed_typed"] = seed_val
 	await frames(2)
+	if preset != "":                               # the realm's own card, clicked (cloud U: a league to call)
+		var pb: Button = menu._preset_cards_buttons.get(preset) as Button
+		info["preset_button"] = pb != null
+		if pb != null:
+			pb.pressed.emit()
+			await frames(3)
 	var eb := menu.find_child("Experience_" + experience_id, true, false) as Button
 	info["experience_button"] = eb != null
 	if eb != null:

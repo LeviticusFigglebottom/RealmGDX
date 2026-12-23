@@ -3958,6 +3958,16 @@
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
    "collections": []
+  },
+  {
+   "id": "combat.service",
+   "match": "combat/service.json",
+   "collections": []
+  },
+  {
+   "id": "themes.realm.service_words",
+   "match": "themes/*/realm/service_words.json",
+   "collections": []
   }
  ]
 }

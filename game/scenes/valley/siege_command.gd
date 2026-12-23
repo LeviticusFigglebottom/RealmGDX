@@ -434,8 +434,7 @@ func _rest(slot: int) -> Dictionary:
 	var to := (now / DAY) * DAY + 7 * 60
 	if to <= now:
 		to += DAY
-	(clock as LivingClock).advance_minutes(to - now)
-	(clock as LivingClock).flush_jobs()
+	ValleyOrientation.pass_minutes(vs.host, to - now)
 	(s as Object).call(&"sync_all")
 	vs._last_tick = -1
 	var woke := words("rest.woke") if not vs.state().siege.is_empty() else ""

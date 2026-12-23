@@ -292,6 +292,9 @@ func shout(slot: int, order: String) -> Dictionary:
 	shout_log.append({"slot": slot, "order": order, "ok": bool(r.get("ok", false)), "shout": String(r.get("shout", "")),
 		"acks": r.get("acks", []), "t": sim_time})
 	if not bool(r.get("ok", false)):
+		var vb := ValleyBattle.of(host)
+		if vb.is_active() and int(vb.battle.slot) == slot:      # nobody of his own, but he stands in a line
+			r = vb.line_shout(order)
 		if slot == local_slot():
 			_toast(String(r.get("line", "")))
 		return r
@@ -385,6 +388,7 @@ func frame(dt: float) -> void:
 		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
 		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
 		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
+		ValleyService.of(host).frame(dt)           # cloud U enlist: serving in a realm's host for a wage
 
 
 func tick(dt: float) -> void:

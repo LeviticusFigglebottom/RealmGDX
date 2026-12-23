@@ -642,6 +642,8 @@ func charge_words(slot: int, charges: Array = []) -> String:
 static func _crime_word(kind: String, subtype: String = "") -> String:
 	if subtype == RESIST_SUBKIND:
 		return "resisting the watch"
+	if subtype == ValleyService.DEED_SUBKIND:
+		return ServiceTerms.words("charge")
 	match kind:
 		"Theft", "Pickpocket":
 			return "theft"

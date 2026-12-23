@@ -1062,7 +1062,7 @@ func _sync_experience_rules() -> void:
 		if mine.has(key):
 			continue
 		var before: Variant = schema_config.get_value(key)
-		if bool(schema_config.set_knob(key, rules[key]).get("ok", false)):
+		if bool(schema_config.set_knob(key, rules[key], true).get("ok", false)):
 			_experience_rules[key] = {"before": before, "set": rules[key]}
 
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.

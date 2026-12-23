@@ -165,6 +165,12 @@ enum DirectiveKind : u8 {
     // Before the hosts march the crown may call its heralds back (its standing pays). A peace dictated under the walls
     // of a player's capital is never a directive anyone issues: it is only an event's subkind (players.cpp war_dictate).
     DIR_RECALL_WAR = 12, DIR_TERMS_DICTATED = 13,
+    // A small crown calls a league against a neighbour that outweighs it (cloud U; players.cpp league_check). a1 = a town of
+    // that realm. Applied at once: OP_LEAGUE's own treaties, never held in World::directives.
+    DIR_CALL_LEAGUE = 14,
+    // A ruler leaves the league against the realm of a1's town: he will not answer its call to arms (players.cpp war_calls).
+    // At once; the treaties go and its other rulers think the worse of him. Three days without an answer say the same.
+    DIR_LEAVE_LEAGUE = 15,
     DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
@@ -174,6 +180,8 @@ enum DirectiveReject : u8 {
     DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14,
     DR_CANT_FEED = 15,    // a second war while the treasury cannot keep the hosts (players.cpp war_feed_need)
     DR_TERMS = 16,        // the enemy does not accept these terms (war_score), or there is nothing to give
+    DR_NO_PARTNER = 17,   // nobody would answer the call to a league
+    DR_NOT_FEARED = 18,   // the realm named does not outweigh this one
     DR_COUNT
 };
 // OP_P_PLOT actions (a0) and rejections (diagnostics reason = 400 + code). APPEND-ONLY. The actions are also the
