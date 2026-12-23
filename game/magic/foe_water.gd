@@ -136,7 +136,7 @@ func step(enc: ValleyCombatEncounters, rec: Dictionary, was: Vector3, pos: Vecto
 		return _swim(enc, rec, was, pos, hunts, dt)
 	rec.erase("in_water")
 	if world.ice == null or world.ice.top_at(was.x, was.z) == -INF:
-		rec["bank"] = was
+		rec["ashore"] = was
 	if not hunts:
 		rec.erase("fw_cut")
 		return pos
@@ -181,10 +181,10 @@ func _hold(was: Vector3, pos: Vector3) -> Vector3:
 func _swim(enc: ValleyCombatEncounters, rec: Dictionary, was: Vector3, pos: Vector3, hunts: bool, dt: float) -> Vector3:
 	rec["in_water"] = true
 	if hunts or String(rec.get("state", "")) == "staggered":
-		var bank: Vector3 = rec.get("bank", Vector3.INF)
+		var bank: Vector3 = rec.get("ashore", Vector3.INF)
 		if bank == Vector3.INF or RiverIce.cell_of(bank.x, bank.z) == RiverIce.cell_of(was.x, was.z):
 			bank = _nearest_bank(was)
-			rec["bank"] = bank
+			rec["ashore"] = bank
 		enc.keep_reeling(rec, 0.25)
 		var d := Vector3(bank.x - was.x, 0.0, bank.z - was.z)
 		pos = was + d.normalized() * minf(d.length(), num("swim_mps", 1.5) * dt)

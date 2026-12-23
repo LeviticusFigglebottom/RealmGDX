@@ -195,9 +195,7 @@ func _road() -> void:
 func _barrow() -> void:
 	var wild := ValleyLife.of(v).provider("wild") as WildEncounters
 	wild._clear(v, slot)
-	await LJ.walk_to(self, v, v.world.world_pos(Vector3(v.world.anchors.dungeon_portal)), 1.2)
-	await J.press(self, &"interact")
-	await J.frames(self, 40)
+	await J.into_barrow(self, v)
 	var df := v._dungeon_foes()
 	if df == null:
 		_gate("MS5", false, "the barrow", "prompt '%s'" % LJ.prompt(v))

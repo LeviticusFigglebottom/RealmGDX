@@ -345,9 +345,7 @@ func _fall() -> void:
 func _barrow() -> void:
 	J.grant(v, 12, 200, ["cold"], [])
 	var had := hero()
-	await LJ.walk_to(self, v, v.world.world_pos(Vector3(v.world.anchors.dungeon_portal)), 1.2)
-	await J.press(self, &"interact")
-	await J.frames(self, 40)
+	await J.into_barrow(self, v)
 	var below := v._in_dungeon
 	await settle(40)
 	var there := hero()
