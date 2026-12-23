@@ -40,7 +40,11 @@ func setup(p_ws: WorldSound) -> void:
 	_limiter.ceiling_db = float(lim.get("ceiling_db", -1.0))
 	_limiter.release = float(lim.get("release_s", 0.12))
 	AudioServer.add_bus_effect(0, _limiter)
-	if ws != null and ws.bank != null:
+	_take_bank()
+
+
+func _take_bank() -> void:
+	if ws != null and ws.bank != null and is_instance_valid(ws.bank) and not ws.bank.voice_fn.is_valid():
 		ws.bank.voice_fn = choose_voice
 
 
@@ -69,6 +73,7 @@ func hold(state: StringName, seconds: float) -> void:
 
 func tick(dt: float, f: SoundFacts) -> void:
 	_rays = 0
+	_take_bank()                                       # (the inn and the Vault have theirs only after a while)
 	var states: Dictionary = cfg.get("states", {})
 	if f.talking or _speech_heard():
 		hold(&"speech", float((states.get("speech", {}) as Dictionary).get("hold_s", 0.5)))

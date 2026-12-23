@@ -50,13 +50,27 @@ static func mount(p_host: Node, p_bank: SoundBank, p_bridge: WorldAudioBridge, p
 	ws.facts = SoundFacts.new(slot)
 	p_host.add_child(ws)
 	for key: StringName in LAYERS:
-		if (only.is_empty() or only.has(key)) and ResourceLoader.exists(LAYERS[key]):
-			var layer := (load(LAYERS[key]) as GDScript).new() as Node
-			layer.name = String(key)
-			ws.add_child(layer)
-			ws.layers[key] = layer
-			layer.call(&"setup", ws)
+		if only.is_empty() or only.has(key):
+			ws.add_layer(key)
 	return ws
+
+
+## One more layer, kept in the order of LAYERS (the mix is called last). A scene that has its bank and its bridge only
+## after its first frames (the inn, the Vault) brings the people then.
+func add_layer(key: StringName) -> Node:
+	if layers.has(key) or not ResourceLoader.exists(LAYERS[key]):
+		return layer(key)
+	var made := (load(LAYERS[key]) as GDScript).new() as Node
+	made.name = String(key)
+	add_child(made)
+	layers[key] = made
+	var sorted := {}
+	for k: StringName in LAYERS:
+		if layers.has(k):
+			sorted[k] = layers[k]
+	layers = sorted
+	made.call(&"setup", self)
+	return made
 
 
 ## The game says that something befell at `pos` (INF: where he stands) that is heard: "wedding", "death", "feast", "alarm",

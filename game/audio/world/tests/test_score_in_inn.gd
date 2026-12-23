@@ -62,6 +62,13 @@ func _run() -> void:
 		pip.seat_action = &"talk"
 		return s.players.tune == "", 2.0)
 	_check(stopped and not s.players._p.playing, "he turns to talk: the tune stops")
+	var pv := stage.ws.layer(&"people")
+	_check(pv != null and sc.audio_bridge.people == pv, "the people's layer has the inn's bridge: steps and blows are its own there too")
+	_check(stage.ws.layers.keys().back() == &"mix" and sc.sound_bank.voice_fn.is_valid(), "the mix desk is last and has the inn's bank: %s" % [stage.ws.layers.keys()])
+	if pv != null:
+		await _wait(func() -> bool: return bool(pv.call(&"has_base", "pe_step_wood_common")) or bool(pv.call(&"is_loaded")), 20.0)
+		pip.noise.emit(&"footstep", pip.global_position)
+		await process_frame
 	print("score_in_inn: %d checks, %d failed" % [_n, _fails])
 	sc.queue_free()
 	await process_frame

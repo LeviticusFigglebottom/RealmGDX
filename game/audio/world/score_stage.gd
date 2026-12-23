@@ -1,7 +1,9 @@
 class_name ScoreStage
 extends Node
 ## The score where there is no valley: the inn (scenes/inn) and the Sunken Vault (scenes/dungeon) are scenes of their own.
-## It mounts a WorldSound with the score alone, tells it the few facts such a place has, and brings the people who play:
+## It mounts a WorldSound with the score and the mix, the people's layer (steps, blows, doors) as soon as the scene has its
+## bank and its bridge, tells it the few facts such a place has, and brings the people who play. The rooms' own beds stay
+## DungeonAudio's: the places' layer is not mounted here.
 ## in the inn whoever has "strum" for what he does and sits at it. The inn has no other music.
 
 var host: Node3D = null
@@ -14,7 +16,7 @@ static func mount(p_host: Node3D, p_seed: int) -> ScoreStage:
 	if not WorldSound.on():
 		return null
 	var bank: Variant = p_host.get(&"sound_bank")
-	var made := WorldSound.mount(p_host, bank as SoundBank if bank is SoundBank else null, null, p_seed, 0, [&"score"])
+	var made := WorldSound.mount(p_host, bank as SoundBank if bank is SoundBank else null, null, p_seed, 0, [&"score", &"mix"])
 	if made == null:
 		return null
 	made.host = null                                      # nobody reads a valley here: this node sets the facts
@@ -33,10 +35,22 @@ func _process(dt: float) -> void:
 		read()
 
 
+func _people() -> void:
+	if ws.layer(&"people") != null:
+		return
+	var vf: Variant = host.get(&"vault_fight")
+	var br: Variant = (vf as VaultFight).audio_bridge if vf is VaultFight and is_instance_valid(vf) else host.get(&"audio_bridge")
+	if br is WorldAudioBridge and is_instance_valid(br) and (br as WorldAudioBridge).sound_bank != null:
+		ws.bridge = br
+		ws.bank = ws.bridge.sound_bank
+		ws.add_layer(&"people")
+
+
 func read() -> void:
 	var f := ws.facts
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
 		return
+	_people()
 	f.pos = host.call(&"player_position")
 	f.paused = host.get_tree().paused
 	var bubble: Variant = host.get(&"bubble")               # InnBubble: the inn's people
