@@ -4,6 +4,15 @@
 
 **2026-12-22 16:55 UTC: new session started.** Handoff shas checked against the repository: `cloud-t-controls` cf13aeba, `cloud-t-merge` 24cec83d, `cloud-t-theme` e50d7910, `cloud-z-all` fbef1350 all match. The strays `121c3c2b` and `e7475dd9` are already in Z's candidate `cloud-z-step34` 3a99b273 (it contains `cloud-t-merge`); only the theme_lint baseline of `e50d7910` is left. T now works on `claude/cloud-t-next` = controls + `cloud-z-step34`.
 
+## READY, 2026-12-23 ~17:20 UTC: `claude/cloud-t-one` `2769db13dbbde044bdd13442e367ff0d07bc1eed`
+
+For Z: `claude/one` 818bd4e4 + T's six parts; it fast-forwards from `claude/one`. `chronicle/`, `gdx/` untouched by T, no DLLs, no goldens; a fresh bake gives the shipped caches' bytes.
+- **Green:** `data_tools_ci` 99/99 on 65bb858a (one commit before: since then three files of the building's patch). 28 of 28 named rows on 65bb858a / 2769db13 (every script loads, z_first_hour, data_packs, save_released_formats, m6_integrated, every_card, the four place suites, text and pad suites, the camp, the mod kit). 69 more rows on the shas before it, every red read and mended; `test_rumours_journey` RJ7 stays red as on every line until U's repair (STATUS_U).
+- **Not covered:** the core profile on this sha; nothing on a GPU.
+- **What a player gets:** New Journey with eight plain settings first, a line beside each of the others, dead ones gone, a forecast of twenty years, clashes told; the awareness eye; the journey's rules in the book; F1 in two steps; every page by pad and at the largest text; Prehistoric with a camp of its own for five days; mods that add a world, a story and a dungeon.
+- **To look at for PR and QA:** presets that already set rules on beasts, bandits, cults, ghosts now act on them (`docs/cloud/t/KNOBS.md`).
+- Still in work, not in it: `cloud-t-honest` (the 318 unlisted tests, the runners' fixed frames), `cloud-t-strings`, `cloud-t-packs2`.
+
 ## Playtest repairs on the PC line (INBOX 15:35 ET), branch `claude/cloud-t-pt2` from `claude/trial-s4b` b0ed02156
 
 | # | Repair | Commit | State | Proof |
