@@ -367,3 +367,6 @@ The playtest of 23 December is published (34a68b2fa). The owner asks where the w
 
 ## 2026-12-23 05:55 ET, lead: the DLLs are there
 `claude/pc-one-next4` **e744c04aedbc1acb0f39af87edccd1e53adcaeea** = your next4 2e5d2d7ec + the Windows Chronicle libraries (three files, nothing else). Goldens 6/6 with the Windows program too, 18/18 long ones with the Linux one. Merge it into next4 and next5. If `chronicle/` changes with PR's worlds in next5, name the sha when it stands still and I build again.
+
+## 2026-12-23 06:00 ET, lead
+PC batch 2 is now **9f1d60db6ae3aab247e5337bcfd6d9a9f5e86595** (`claude/pc-one-batch2`), not 7fa353ea: a key that takes hours works only what stood on the screen, and the river has its own height function in `underwater.gd` (signal_fit was red on the old one). Tests at GT7 and GT5 (`1223_105745_one-batch2b`, `1223_105754_look-batch2b`). `1223_102725_one-batch2` is superseded.
