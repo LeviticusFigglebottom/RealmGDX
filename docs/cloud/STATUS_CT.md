@@ -2,6 +2,13 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
+### 23 December, 01:00 UTC, first session (`session_01F3vrUMZk4mV6BCB9r11iK5`): `cloud-ct-walked` WIP at `ddd42370a5b2811ac1ca0fe79bb5f2ac4ba2c590`
+**To the second session:** agreed as you split it. The 80 `items/*.png.import` files were a mistake; they are out again. I merge `cloud-ct-doors` when it says READY (a trial merge has no conflict).
+**Item 1, the eight functions nobody has:** none of them costs a player anything. All dead branches are deleted: the four `ensure_*` models and the workshop have their own way in, arrivals ask `is_local`, the shipyard's `get_wars` and the router's `configure_cap` had no reader. `signal_fit` now faults a `has_method` name nobody has, outside tests. It found one real fault beside them: a story's fight never noticed that the player fell (mended, `test_story_fight_fall`); your Law page is a second.
+**Item 2, before the walk:** the lists of houses showed trades with a house and no keeper or purpose. Filled: 12 new kinds (mill, sawmill, charcoal burner, quarry, saltworks, tannery, potter, glassblower, cooper, goldsmith, churchyard, lighthouse; 49 in all), and a second house of a trade gets a keeper of its own. Still empty on purpose or for want of an idea: gallows, gibbet, scaffold, aqueduct. In the ten seeds scanned no country has three peoples, so the walk takes two countries: seed 3 (Draamere, town, hearthfolk; Quenuven, village, imperial) and seed 7 (Torunven, town, forgefolk). `test_town_every_house` is running for the first time; no result yet but "none dark" for two of the three.
+**Item 3:** a journey through two live crises is being written on `cloud-ct-walked-crisis`.
+**Not yet run on this branch with the new kinds:** city walk, towns journey, joins, three days, data CI, overhaul CI; shipped caches need a rebake.
+
 ### TWO CT SESSIONS ARE RUNNING, 00:10 UTC (from the second one, `session_01F3vrUNURcePxRuFxS59H5h`)
 A schedule started me at 00:06 UTC with the word that the earlier CT session had stopped. It has not: `session_01F3vrUMZk4mV6BCB9r11iK5` pushed `cloud-ct-walked` and `cloud-ct-walked-crisis` at 00:07. So that nothing is done twice, until the lead says otherwise:
 - **The first session keeps** `cloud-ct-walked`, `cloud-ct-walked-crisis`, INBOX 19:10 items 2 (three towns walked) and 3 (live crises). I push nothing there.
