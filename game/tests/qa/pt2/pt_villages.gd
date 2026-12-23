@@ -13,7 +13,9 @@ func _run() -> void:
 		if s.begins_with("pick="):
 			pick = int(s.trim_prefix("pick="))
 	p = PT.new(self, "vil_%s%d" % [part, pick])
-	if part == "begin":
+	if part == "theme" or part == "iron":
+		await worlds_and_iron(part)
+	elif part == "begin":
 		if not await begin_elsewhere():
 			quit(1)
 			return
@@ -263,3 +265,75 @@ func decree() -> void:
 		print("[decree] pressed '%s', said %s" % [pressed, str(said_since(n0))])
 		if pressed == "":
 			break
+
+
+## part=theme name=Prehistoric: the button beside Fantasy on New Journey, begun as it stands. part=iron: Ironman, and whether a second
+## Ironman journey on the same seed leaves the first one its file (HARNESS: the rule is set in the menu's model, not clicked).
+func worlds_and_iron(part: String) -> void:
+	var name := "Prehistoric"
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("name="):
+			name = s.trim_prefix("name=")
+	var tmp := OS.get_user_data_dir().path_join("qa3_" + p.tag + name)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	for round_n in (2 if part == "iron" else 1):
+		var la: RealmLauncher = preload("res://tests/slice_ws2/test_flagon_door.gd").make_launcher(self, tmp, "th")
+		for _i in 4:
+			await process_frame
+		var menu := la.menu_node
+		(menu.find_child("NewGameButton", true, false) as Button).pressed.emit()
+		for _i in 6:
+			await process_frame
+		(menu.find_child("SeedSpin", true, false) as SpinBox).value = 1
+		if part == "theme":
+			for b: Button in menu.find_children("*", "Button", true, false):
+				if b.is_visible_in_tree() and b.text == name:
+					print("[theme] clicks '%s' (disabled %s, tooltip '%s')" % [b.text, b.disabled, b.tooltip_text])
+					b.pressed.emit()
+					break
+			for _i in 20:
+				await process_frame
+			print("[theme] the page now: %s" % visible_text(menu).left(900))
+		else:
+			print("[iron] rule set: %s" % str(menu.schema_config.set_knob("combat.permadeath", true)))
+		(menu.find_child("WizardQuickBeginButton", true, false) as Button).pressed.emit()
+		for _i in 3000:
+			await process_frame
+			if la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done:
+				break
+		p.v = la.active_world as LivingValley
+		p.j = {"ok": p.v != null, "launcher": la, "v": p.v, "tmp": tmp}
+		if p.v == null:
+			print("[%s] no valley: %s" % [part, visible_text(menu).left(300)])
+			return
+		p.t0_tick = p.tick()
+		await p.frames(60)
+		if part == "iron":
+			print("[iron] round %d: ironman %s, closed %s; F5 says %s" % [round_n + 1, p.v.session.game_session.ironman, p.v.autosave_manager.is_ironman_closed(p.v.session.game_session.world_id), await p.save_key()])
+			var r := p.v.save_before_leaving()
+			print("[iron] Save and leave: ok %s %s" % [str(r.get("ok")), str(r.get("path", r.get("error", "")))])
+			await p.idle(1.5)
+			for d: String in DirAccess.get_directories_at(tmp.path_join("th_saves")):
+				for f: String in DirAccess.get_files_at(tmp.path_join("th_saves").path_join(d)):
+					print("[iron]   %s/%s %s" % [d, f, FileAccess.get_sha256(tmp.path_join("th_saves").path_join(d).path_join(f)).left(10)])
+			p.v = null
+			la.queue_free()
+			for _i in 8:
+				await process_frame
+		else:
+			print("[theme] arrived: %s | %s" % [JSON.stringify(p.body_state()), visible_text(p.v.hud).left(600)])
+			for o: Dictionary in p.v._deeds_presenter().observers().slice(0, 2):
+				await p.go(o.pos, 1.5)
+				p.look_at(o.pos)
+				await p.idle(0.3)
+				var h := p.hud_prompt()
+				await p.key("E")
+				await p.idle(1.0)
+				print("[theme] %s: %s" % [h, p.screen_text(300)])
+				await p.close_all()
+			for k: String in ["I", "J", "SEMICOLON"]:
+				await p.key(k)
+				await p.idle(0.7)
+				print("[theme] page %s: %s" % [k, p.screen_text(500)])
+				await p.close_all()
+			print("[theme] F5 %s F9 %s" % [await p.save_key(), await p.load_key()])
