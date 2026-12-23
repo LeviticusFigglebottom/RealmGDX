@@ -1091,6 +1091,21 @@ func prefetch_site_dungeon(slot: int) -> bool:
 	return site_dungeons.prefetch(slot)
 
 
+## The inside of a named house of the walked town (towns/homes.json), in the world, as its walls stand:
+## {door (the doorway's centre on its sill), out (unit, outward), w, h, looks: [{kind, pos (floor under a body that
+## looks at the piece, reachable from the door), floor ("g" | "u")}]}; {} for a site that has none.
+func home_inside(site_id: String) -> Dictionary:
+	var ins: Dictionary = overworld.insides.get(site_id, {}) if is_instance_valid(overworld) else {}
+	var fd: Dictionary = ins.get("front_door", {})
+	if fd.is_empty():
+		return {}
+	var xf: Transform3D = ins["xf"]
+	var looks: Array[Dictionary] = []
+	for l: Dictionary in ins["looks"]:
+		looks.append({"kind": String(l["kind"]), "pos": xf * (l["pos"] as Vector3), "floor": String(l["floor"])})
+	return {"door": xf * (fd["at"] as Vector3), "out": xf.basis * Vector3(0, 0, 1), "w": float(fd["w"]), "h": float(fd["h"]), "looks": looks}
+
+
 ## Where a body is set down on going into dungeon slot `slot` (its entry, world): today the barrow's entrance moved to
 ## that slot's origin. The dungeon thread's build per slot gives each its own (docs/slice/b1/ENTRANCES.md).
 func dungeon_entry(slot: int) -> Transform3D:

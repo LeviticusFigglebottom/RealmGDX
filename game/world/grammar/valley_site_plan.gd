@@ -8,6 +8,7 @@ extends RefCounted
 
 const Grammar := preload("res://world/grammar/world_grammar.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 
 ## Pad radius (m) and pad ground per vignette type.
 const VIGNETTE_PAD := {
@@ -290,6 +291,10 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_boundaries()
 	_bridge_verge(landscape)
 	sites.assign(sites.filter(func(st: Dictionary) -> bool: return not CLEARED_FOR_WALKING.has(String(st["id"]))))
+	var homes := HomeDwellers.all()
+	for st: Dictionary in sites:
+		if homes.get(String(st["id"])) is Dictionary and String(st["type"]) == "cottage":
+			st["home"] = homes[String(st["id"])]          # who its inside is furnished for (the walls stay the seed's)
 
 
 ## Life at the square's edges and along the four lanes out of town (round three: the hamlet reference is denser):

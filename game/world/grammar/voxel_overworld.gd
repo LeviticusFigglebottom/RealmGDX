@@ -427,6 +427,7 @@ const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#
 var _far := {}
 var _far_q := {}
 var _pf_job: CraftJob = null
+var insides := {}                    # named houses: site id -> {xf, front_door, looks} (prefab space; ValleyWorld.home_inside)
 var flora_k := 1.0                   # content.flora_density: trees, undergrowth and grass (LookKnobs; 1 on a default journey)
 
 
@@ -1744,6 +1745,9 @@ func _build_dressing(between := Callable()) -> void:
 		var y := float(st["y"]) if st.has("y") else field.height_at(pos.x, pos.y)
 		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(pos.x, y, pos.y))
 		xf_of.append(xf)
+		if st.has("home"):
+			var hp: Dictionary = prefab_of[CraftJob.key_of(st)]
+			insides[String(st["id"])] = {"xf": xf, "front_door": hp.get("front_door", {}), "looks": hp.get("looks", [])}
 		var key := _cell_key(pos.x, pos.y)
 		if not by_cell.has(key):
 			by_cell[key] = []
@@ -1764,7 +1768,7 @@ func _build_dressing(between := Callable()) -> void:
 		var faces := PackedVector3Array()
 		for si: int in by_cell[cell_keys[ci]]:
 			var st2: Dictionary = sites[si]
-			var pf2: Dictionary = prefab_of["%s|%s|%d" % [st2["kind"], st2["type"], int(st2["seed"])]]
+			var pf2: Dictionary = prefab_of[CraftJob.key_of(st2)]
 			if pf2.is_empty():
 				continue
 			for sf: Array in pf2["surfaces"]:
@@ -1809,7 +1813,7 @@ func _build_dressing(between := Callable()) -> void:
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
-		var pf: Dictionary = prefab_of["%s|%s|%d" % [st["kind"], st["type"], int(st["seed"])]]
+		var pf: Dictionary = prefab_of[CraftJob.key_of(st)]
 		if pf.is_empty():
 			continue
 		var xf: Transform3D = xf_of[i]

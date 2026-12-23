@@ -8,6 +8,7 @@ extends RefCounted
 ## hooks: Array}. Its origin is the footprint centre at ground level; +Z is its front.
 
 const S := 1.0 / 16.0
+const HomeDwellers := preload("res://world/grammar/home_dwellers.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -452,6 +453,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	if CottageGrammar.plan_refused(plan2) != "":
 		desc["type"] = "cottage"
 		plan2 = CottageGrammar.plan_for(desc, cctx)
+	var home: Dictionary = ctx.get("home", {})
+	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
@@ -464,6 +467,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var at: Vector3i = d["at"]
 			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
 			break
+	if not home.is_empty():
+		meta2["looks"] = (pf.c as CottageBuilder).anchors.get(&"looks", [])
 	return {"vol": pf.vol, "meta": meta2}
 
 
@@ -517,6 +522,13 @@ func finish_structure(g: Dictionary) -> Dictionary:
 		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
 		out2["front_door"] = {"at": Vector3(float(fd[0]), float(fd[1]), float(fd[2]) + 1.0) * S + off2,
 			"w": float(fd[3]) * S, "h": float(fd[4]) * S}
+	if meta.has("looks"):
+		# Prefab space: where a body stands to look at each piece of a named house (ValleyWorld.home_inside).
+		var looks: Array = []
+		for l: Array in meta["looks"]:
+			looks.append({"kind": String(l[0]), "floor": String(l[1]),
+				"pos": Vector3(float(l[2]) + 0.5, float(l[3]), float(l[4]) + 0.5) * S + off2})
+		out2["looks"] = looks
 	return out2
 
 
