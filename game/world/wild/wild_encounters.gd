@@ -588,7 +588,7 @@ func _take_up(lv: Node, slot: int, row: Dictionary, now: float) -> void:
 
 func _resume_fight(lv: Node, slot: int, e: Dictionary) -> void:
 	var c: Dictionary = {}
-	for c_v: Variant in _spec(String(e["kind"])).get("choices", []):
+	for c_v: Variant in choices_of(_spec(String(e["kind"])), e):
 		if String((c_v as Dictionary).get("id", "")) == String(e["fight_choice"]):
 			c = c_v
 	var rows: Array = e["rows"]
@@ -699,7 +699,7 @@ func open_card(lv: Node) -> Dictionary:
 	var v: Dictionary = e["vars"]
 	var money := money_of(s, slot)
 	var choices: Array = []
-	for c_v: Variant in spec.get("choices", []):
+	for c_v: Variant in choices_of(spec, e):
 		var c: Dictionary = c_v
 		var ok := true
 		var need: Dictionary = c.get("needs", {})
@@ -739,7 +739,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		return {"ok": false, "error": "nothing to answer"}
 	var spec := _spec(String(e["kind"]))
 	var c: Dictionary = {}
-	for c_v: Variant in spec.get("choices", []):
+	for c_v: Variant in choices_of(spec, e):
 		if String((c_v as Dictionary).get("id", "")) == choice_id:
 			c = c_v
 	if c.is_empty():
@@ -770,10 +770,22 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	return out
 
 
+## The kind's choices as they stand now: by night where the wild is at its worst, a choice's `hungry` block replaces the
+## easy answer (cloud PR: waiting beside a feeding pack cost nothing in a Dark Age either).
+static func choices_of(spec: Dictionary, e: Dictionary) -> Array:
+	var hungry := float((e.get("facts", {}) as Dictionary).get("wild_night", 0.0)) >= 0.99
+	return (spec.get("choices", []) as Array).map(func(c: Dictionary) -> Dictionary:
+		if not hungry or not c.has("hungry"):
+			return c
+		var out := c.duplicate(true)
+		out.merge(c["hungry"] as Dictionary, true)
+		return out)
+
+
 static func _base_effects(c: Dictionary) -> Dictionary:
 	var eff: Dictionary = {}
 	for k: Variant in c.keys():
-		if not (String(k) in ["id", "label", "hint", "needs", "odds", "win", "lose", "won"]):
+		if not (String(k) in ["id", "label", "hint", "needs", "odds", "win", "lose", "won", "hungry"]):
 			eff[k] = c[k]
 	return eff
 

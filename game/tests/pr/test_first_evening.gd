@@ -9,6 +9,7 @@ extends SceneTree
 ##   FE07 a notice whose trouble has struck says so, instead of days that run backwards
 ##   FE08 in the feuding land the war is his own realm's in the journey itself, at the minute he arrives
 ##   FE09 a chosen way to begin has the same sentence on its own card; the road greets by night as by night
+##   FE10 by night in a Dark Age waiting beside a feeding pack is a risk; by day, or in The Old Empire, it is not
 ##   FE06 planted fault: with the old hand-over (no rules told) the Dark Age's wolves and nights are The Old Empire's
 ##
 ##   godot --headless --path game --script res://tests/pr/test_first_evening.gd   (exit = failures)
@@ -60,7 +61,10 @@ func _go() -> void:
 			if n is ValleyCombatEncounters:
 				ce = n
 		var wolf0 := float(ce._wolves[0]["attack_damage"])
+		for w: Dictionary in ce._wolves:
+			ce._brain_init(w)                       # as in play: the strikes' base is set before the pack is roused
 		var hunger := ce.wolf_hunger()
+		ce._wolves[0]["attack_damage"] = float(ce._wolves[0]["base_damage"])      # what the next strike is reckoned from
 		var had: Variant = v.session.journey.get("experience", {})
 		v.session.journey["experience"] = {"id": "sandbox", "road": "sandbox"}
 		var chosen := String(o.way_words().get("body", ""))
@@ -108,4 +112,9 @@ func _go() -> void:
 		by[n] = range(4).map(func(i: int) -> String: return rl._greet_line({"id": i}))
 	u.check(WORLDS.all(func(p: String) -> bool: return String(got[p]["chosen"]).contains(got[p]["seen"])) and str(by[0.0]).contains("Morning") and not str(by[1.0]).contains("Morning"),
 		"FE09 a chosen way says it too; no good morning by night", [da["chosen"], by])
+	var spec: Dictionary = ((DataRoot.load_json("surfacing/wild_encounters.json") as Dictionary)["kinds"] as Dictionary)["beast_on_kill"]
+	var wait := func(wn: float) -> Dictionary: return WildEncounters.choices_of(spec, {"facts": {"wild_night": wn}}).filter(func(c: Dictionary) -> bool: return c["id"] == "wait")[0]
+	var dark: Dictionary = wait.call(1.0)
+	u.check(dark.has("odds") and int(dark["lose"]["hp"]) < -15 and not (wait.call(0.0) as Dictionary).has("odds") and not WildEncounters._base_effects(wait.call(0.0)).has("hungry"),
+		"FE10 waiting is a risk in the dark of a dark age", dark)
 	quit(u.finish())
