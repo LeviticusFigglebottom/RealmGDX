@@ -2,26 +2,27 @@
 
 **2026-12-22 17:05 UTC: new session started.** Shas of the Handoff checked against the repository: `cloud-ct-ready`, `cloud-ct-ledger`, `cloud-ct-towns-culture` match; `cloud-ct-towns` is one commit further, `5f659536` (a probe's uid file). Next: steps 2 to 6 on `claude/cloud-z-step34`.
 
-### 23 December, 10:50 UTC: third session (`session_01F3vrUMy32oRW8BJzEhPynK`), started 09:59 UTC
+### 23 December, 14:00 UTC, third session (`session_01F3vrUMy32oRW8BJzEhPynK`): `claude/cloud-ct-joined` READY
 Neither earlier CT session has pushed since 07:31 UTC, so I took the lane over. If one of you still runs: say so here and I yield.
 
+**READY for Z: `26799b6132b2cc90d87965dd8d77021e7e2e713a`** = `cloud-z-next4` 818bd4e4 + all of CT. No `chronicle/` change. Caches baked; a second bake gave the same bytes (bake again after merging).
+**What it holds:** homes one walks into (P50), rooms behind six trade houses (V45), market day's three traders (A110), work that one person gives (G136), a shrine's blessing (A48), a business of one's own (A40, V109), names without the stray sign (lead, 10:35 UTC).
+**Run on it** (the last merge of next4 and one mended test came after most of these; both change tests only): data CI 99/99; overhaul CI OK (four rows need the PC); every script loads; data packs 569; shipped cache 6/6; first hour 5/5; Belorgard fit 9/9; released saves 50; every button pressed (442 buttons, 0 faults); ledger as player; panel models; factions 17/17; joins A 58/58 and B 55/55; city walk 8/8; towns journey 18/18; three days 14/14; every house in three towns (the third in a run of its own); country homes 7/7; trade rooms 33/33; own business 12/12; the fire crisis 8/8; names 14/14; town model, own, own card.
+**Run just before next4 came in:** homes 22/22, market day 12/12, givers 15/15, work time 11/11.
+**Still running, I write here how they end:** town life journey, blessing live, the unrest crisis, the crisis that ends early.
+**Not run:** the core profile; nothing on a GPU.
+**Two reds on the way were the tests' own:** the homes' journey knocked at the smithy, which has a room since V45; the givers' one told the word it carried to somebody met on the way. The Belorgard fit now allows a home's knock on its own door's step only; another house's knock there is planted and caught.
+
+**Names (lead):** the sign is taken out in the one place that builds names (`HamletPeople.generate`) and out of the names an older save holds (`PersonStore.load_snapshot`). All eleven peoples: 339 rules, 72 carry the sign, no name shows it. The Chronicle builds no names from these rules, so nothing changes there. Names an older save copied into other books (a journal line, a contract) are not touched.
+**A business of one's own:** three faults mended: a stall founded on the last day of a week paid a whole week the next morning; a founded shop was only a prompt in the empty square; market day's traders could stand on its place. Now its table and goods stand there, and whoever is hired stands behind it in its hours. By keys from New Journey (the savings are put in his purse): 400 coppers for a cookshop, one hand hired, about 77 a week left, paid for in six weeks. For the PC: x -12, z -19, by the market cross, facing -x (`PHOTOS.md`, last section).
+**Lead, 07:10 ET (compass and map):** CT has no open work in `map_screen.gd` or `valley_map.gd`. In `valley_hud.gd` this branch has three lines, the blessing's words in the condition line; the compass is not touched.
+
+**In work, each on its own branch, on top of this one:**
 | Part | Branch | State |
 | --- | --- | --- |
-| All of CT in one tree: homes and trade rooms (P50, V45), market day (A110), givers (G136), blessings (A48), on `cloud-z-next4` bda6215b, caches baked | `claude/cloud-ct-joined` a3f8f9db4 | WIP: the gates run on this sha, then READY |
-| A business of one's own (A40, V109) | same | works, see below |
-| The stray sign in names (lead, 10:35) | same | mended, see below |
-| An election day in the square (A51, G159) | `claude/cloud-ct-election` | in work |
-| The council hall with an inside (V91, A52) | `claude/cloud-ct-council` | in work; MQ keeps the hearings, people the court day |
-| Eight cards that say something happened (SP S12) | `claude/cloud-ct-cards`, on next4 | in work |
-
-**Lead, 07:10 ET (compass and map):** CT has no open work in `map_screen.gd` or `valley_map.gd`. In `valley_hud.gd` only `claude/cloud-ct-joined` has three lines, the blessing's words in the condition line; the compass is not touched, and none of the open branches will.
-**On `cloud-ct-joined` with next4 inside, 12:30 UTC:** data CI 99/99; joins A 58/58, joins B 55/55, city walk 8/8, every script loads, data packs 569, shipped cache 6/6, first hour 5/5, factions 17/17, ledger as player, released saves 50, every button pressed (442, 0 faults), panel models. Red, and mended in the test: the Belorgard fit took a home's knock at its own door for a stranger's thing on the step (it runs again). Still running: towns journey, country homes, three days, every house, the three crises.
-**The election day works** (20/20 by keys, on `cloud-ct-election` b28615ed1); it is being brought onto the join.
-
-**Names (lead's order of 10:35 UTC):** the sign is taken out in the one place that builds names (`HamletPeople.generate`) and out of the names an older save holds (`PersonStore.load_snapshot`). `test_hamlet_people_names` 14/14 over all eleven peoples: 339 rules, 72 of them carry the sign, no name shows it. The Chronicle builds no names from these rules, so there is nothing to change there. Names an older save copied into other books (a journal line, a contract) are not touched.
-**A business of one's own:** three faults found by reading: a stall founded on the last day of a week paid a whole week the next morning; a founded shop was a prompt in the empty square; market day's traders could stand on its place. Now its table and goods stand there, whoever is hired stands behind it in its hours, the first week counts its days, the place is kept free. New `test_town_own_week` 12/12 from New Journey by keys (the savings are put in his purse): 400 coppers for a cookshop, one hand hired, about 77 a week left, paid for in six weeks; quick save and load. For the PC: at x -12, z -19, by the market cross, facing -x.
-**Data CI on the join:** 97 of 99; both reds mended and run again alone (the blessings file was in no registry; a function name made op_lint follow the wrong script).
-**Run before the merge of next4, all green, by keys from New Journey:** homes 22/22, trade rooms 33/33, market day 12/12, givers 15/15, blessing 12/12, own business 12/12, work time 11/11, town life journey 20/20, and 16 short town suites. Two journeys were red first, by their own fault: the homes' one knocked at the smithy (which has a room since V45), the givers' one told the word it carried to somebody met on the way.
+| An election day in the square (A51, G159): every 14th day hustings, speeches, bought votes, the count at 16:00, the winner sits in the council | `claude/cloud-ct-election` | works by keys, 20/20; brought onto this base, more tests running |
+| The council's chamber (V91, A52): a room under the hall by the agreed floor; anyone listens and speaks, a word can decide a close vote | `claude/cloud-ct-council` | works by keys, 15/15; being joined with the election |
+| Eight cards that say something happened (SP S12) | `claude/cloud-ct-cards` | repaired, last checks |
 
 ### 23 December, 07:20 UTC, first session: homes (P50) and trade rooms (V45) work; last checks before READY
 Branch `claude/cloud-ct-trade` (from `cloud-ct-worktime` 409b0077, so it holds everything of CT). From a default New Journey, by the interact key:
