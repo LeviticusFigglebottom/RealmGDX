@@ -185,3 +185,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 02:56 UTC: GT3 takes 1223_025408_weapons-breath-lint (now) and 1223_025439_dungeons (test_hoard_wakes and its plant now, its other suites after the lead's list). lead-one: 2 green so far, YN6 red.
 - 2026-12-23 03:00 UTC: GT3 takes 1223_030032_dungeons (hoard test on c13528a6, at once) and 1223_025915_dungeons (boss_room_probe on 5ad45af5), then goes on with its half of the lead's list. test_hoard_wakes on 453caf97 is red twice at HW1 to HW3, answered.
 - 2026-12-23 03:14 UTC: GT3 takes 1223_031104_dungeons (probe on 5e37435c, at once) and 1223_031158_nature (b80ef1f3); then the nine suites of 025439 and on with lead-one's first half (49 green, 1 red so far: YN6 of test_yard_lessons_near, twice red on 2d41240c, green on a62d002e).
+- 2026-12-23 03:18 UTC: GT3 takes 1223_031708_creatures (8f7fb47a). 031104 answered: the probe's planted fault (--jump=60) is not caught.
