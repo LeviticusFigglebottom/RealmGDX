@@ -282,3 +282,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - heartbeat 2026-12-23 17:33 UTC (running: 163829_trees4 test_tree_felling,173059_horse9 test_every_script_loads,171753_horse8 data_tools; 12 waiting)
 - 2026-12-23 17:35 UTC: **For the lead, a freeze that is open in the trunk by the code: the main thread waits for a low-priority worker task while the region pager's site task (`region_sites.mesh_arrays`, `surface_get_arrays` on a worker) waits for the main thread; on 4 cores the pool runs only one low-priority task at a time. Seen twice in test_tree_felling, stacks read from the process: RES_1223_163829_trees4. My reading on trees3 (the saw itself) was wrong and is corrected there.**
 - heartbeat 2026-12-23 17:51 UTC (running: 173059_horse9 test_ride_roads,174705_horse10 test_every_script_loads,171753_horse8 test_horse_river; 8 waiting)
+- heartbeat 2026-12-23 18:09 UTC (running: 174705_horse10 test_ride_roads; 6 waiting)
