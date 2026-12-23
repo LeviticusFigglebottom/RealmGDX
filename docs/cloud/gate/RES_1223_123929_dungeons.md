@@ -1,10 +1,46 @@
-# Result 1223_123929_dungeons (part, 4 to come, 12:49 UTC, by GT8)
+# Result 1223_123929_dungeons (part, 2 to come, 12:52 UTC, by GT8)
 - branch: claude/prod-moments-one@22059f03; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| moments_mine | 0 | 221 | 0 | 0 |
+| moments_siege_tunnel | 1 | 224 | 0 | 0 |
 | moments_spire | 1 | 142 | 0 | 0 |
 | op_lint | 0 | 124 | 0 | 0 |
+
+**moments_mine** (rc=0, 221 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 20 kinds with a stage []
+  [PASS] MO2 mine: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO7 a save in which nothing has happened has no such row
+  [PASS] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: false); then it falls (true), passable false, written ["begun:0"]; way 0 of 2, in it ''
+  [PASS] MO3 who stands still through all the stones loses 27 of 100 (100 before)
+  [PASS] MO7 loaded after the fall: the heap lies in way 0 (true), it can be dug
+  [PASS] MO4 from the outside: "[E] Pull the stones away", 4 pulls, open true, written ["begun:0", "dug"]
+  [PASS] MO4 a second player from within: "[E] Pull the stones away", 4 pulls, open true, written ["begun:0", "dug"]
+  [PASS] MO4 loaded again it is still open, and there is nothing to dig
+  [PASS] MO8 begun by the second player: it falls here too (true, in it ''), and only once: ["begun:0"]
+SUMMARY test_site_moments: 10 passed, 0 failed
+```
+
+**moments_siege_tunnel** (rc=1, 224 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MO1 20 kinds with a stage []
+  [PASS] MO2 siege_tunnel: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO7 a save in which nothing has happened has no such row
+  [PASS] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: false); then it falls (true), passable false, written ["begun:1"]; way 1 of 2, in it ''
+  [PASS] MO3 who stands still through all the stones loses 27 of 100 (100 before)
+  [PASS] MO7 loaded after the fall: the heap lies in way 1 (true), it can be dug
+  [PASS] MO4 from the outside: "[E] Dig through the fall", 4 pulls, open true, written ["begun:1", "dug"]
+  [PASS] MO4 a second player from within: "[E] Dig through the fall", 4 pulls, open true, written ["begun:1", "dug"]
+  [PASS] MO4 loaded again it is still open, and there is nothing to dig
+  [FAIL] MO8 begun by the second player: it falls here too (false, in it 'site_0/L0R01/wolf#0'), and only once: ["begun:0"]
+SUMMARY test_site_moments: 9 passed, 1 failed
+```
 
 **moments_spire** (rc=1, 142 s)
 ```
