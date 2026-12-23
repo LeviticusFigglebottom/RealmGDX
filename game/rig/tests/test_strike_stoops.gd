@@ -33,7 +33,7 @@ func _initialize() -> void:
 
 ## One swing at a body `tall` m high: {tip: the lowest the steel comes in the strike, gap: to a rat at arm's length, feet, path, after}
 func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float) -> Dictionary:
-	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0, low = INF, jump = 0.0, last = INF, stuck = 0}
+	var out := {tip = INF, gap = INF, feet = INF, high = -INF, path = PackedVector3Array(), after = 0.0, low = INF, jump = 0.0, last = INF, stuck = 0, turns = 0, top = -INF, floor = INF, way = 0}
 	a.strike_height = func() -> float: return tall
 	a.vitals.reset()
 	for i in 40:
@@ -52,6 +52,14 @@ func _swing(a: RigActor, dir: StringName, heavy: bool, tall: float, stand: float
 			if not a._earth_pose.is_empty():
 				out.stuck = int(out.stuck) + 1
 				out.jump = maxf(float(out.jump), absf(now - float(out.last)))
+				# (a turn: up and then down, or down and then up, by more than 5 cm: a weapon that shakes)
+				out.top = maxf(float(out.top), now)
+				out.floor = minf(float(out.floor), now)
+				if int(out.way) != -1 and float(out.top) - now > 0.05 or int(out.way) != 1 and now - float(out.floor) > 0.05:
+					out.way = -1 if float(out.top) - now > 0.05 else 1
+					out.turns = int(out.turns) + 1
+					out.top = now
+					out.floor = now
 		out.last = now
 		if a.fsm.state != ActionFSM.State.ACTIVE:
 			continue
@@ -119,6 +127,8 @@ func _run() -> void:
 					jerk.append("%s sticks at a man" % who)
 				if float(rat.jump) > 0.2:
 					jerk.append("%s %.2f m" % [who, rat.jump])
+				if int(rat.turns) > 2:
+					jerk.append("%s shakes, %d turns" % [who, rat.turns])
 				if absf(float(rat.feet) - float(man.feet)) > FEET_M:
 					feet.append("%s %.2f" % [who, float(rat.feet) - float(man.feet)])
 				if float(rat.gap) > TOUCH_M:
@@ -132,7 +142,7 @@ func _run() -> void:
 		a.free()
 	_ok("ST1", high.is_empty(), "%d blows go down to a rat %s" % [n, ", ".join(high)])
 	_ok("ST2", deep.is_empty() and feet.is_empty(), "none into the ground %s, the feet stay %s" % [", ".join(deep), ", ".join(feet)])
-	_ok("ST5", jerk.is_empty() and not sticks.is_empty(), "%s stick in the ground, and are drawn out, never in a jump of 20 cm in a tick %s" % [", ".join(sticks), ", ".join(jerk)])
+	_ok("ST5", jerk.is_empty() and not sticks.is_empty(), "%s stick in the ground, and are drawn out, never in a jump of 20 cm in a tick, nor shaking %s" % [", ".join(sticks), ", ".join(jerk)])
 	_ok("ST3", wide.is_empty(), "each passes within %.0f cm of the rat itself %s" % [TOUCH_M * 100.0, ", ".join(wide)])
 	_ok("ST4", other.is_empty() and bent.is_empty(), "a blow at a man is what it was %s, and he stands up again %s" % [", ".join(other), ", ".join(bent)])
 	_ok("STP", over > n / 2, "planted: not told, %d of %d pass over the rat" % [over, n])

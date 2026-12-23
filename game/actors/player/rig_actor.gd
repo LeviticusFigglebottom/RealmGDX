@@ -1187,8 +1187,13 @@ func _earth(pose: Dictionary) -> void:
 		_earth_pose = {}
 		_earth_was = {}
 		_earth_on = false
+		if anim != null:
+			anim.strike_cut = 1.0
 		return
-	var on := _steel_y() < -EARTH_IN_M
+	if fsm.state != ActionFSM.State.RECOVER:
+		_earth_pose = {}
+		anim.strike_cut = 1.0
+	var on := _earth_pose.is_empty() and _steel_y() < -EARTH_IN_M
 	if on:
 		var lo := 0.0
 		var hi := 1.0
@@ -1205,7 +1210,6 @@ func _earth(pose: Dictionary) -> void:
 		anim.strike_cut = 1.0
 		rig.set_pose(pose)
 	if fsm.state != ActionFSM.State.RECOVER:
-		_earth_pose = {}
 		_earth_was = pose
 		_earth_lay = weapon.transform
 		if fsm.state == ActionFSM.State.ACTIVE:
@@ -1219,6 +1223,7 @@ func _earth(pose: Dictionary) -> void:
 		weapon.transform = _earth_lay                 # (nor does the haft roll in his hands while it sticks)
 		rig.set_pose(_earth_pose)
 		anim._last = _earth_pose                      # whatever he does next begins from here
+		anim.strike_cut = 0.0                         # he comes up out of the bow: the way he recovers a blow at a man, over the ground
 		var seg := _segment()
 		var tip: Vector3 = seg[0] if (seg[0] as Vector3).y < (seg[1] as Vector3).y else seg[1]
 		emit_anim_event(&"earth_struck", {point = tip, heavy = fsm.heavy})
@@ -1234,11 +1239,6 @@ func _earth(pose: Dictionary) -> void:
 	weapon.transform = _earth_lay.interpolate_with(rolled, out)
 	var now := RigAnimator._lerp_pose(_earth_pose, pose, out)
 	rig.set_pose(now)
-	while out > 0.01 and _steel_y() < -EARTH_IN_M - 0.005:      # (drawn out, never through)
-		out *= 0.7
-		now = RigAnimator._lerp_pose(_earth_pose, pose, out if out > 0.01 else 0.0)
-		weapon.transform = _earth_lay.interpolate_with(rolled, out if out > 0.01 else 0.0)
-		rig.set_pose(now)
 	var step := EARTH_SPEED * maxf(0.0, u - _earth_out.x) * (float(c.length) - a1)
 	for i in 8:
 		if out <= _earth_out.y + 0.001 or _steel_y() - _earth_y <= step:
@@ -1249,7 +1249,7 @@ func _earth(pose: Dictionary) -> void:
 		rig.set_pose(now)
 	_earth_y = _steel_y()
 	anim._last = now
-	_earth_out = Vector2(u, out if out > 0.01 else 0.0)
+	_earth_out = Vector2(u, out)
 
 
 func _steel_y() -> float:
