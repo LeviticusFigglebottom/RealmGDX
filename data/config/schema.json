@@ -7216,6 +7216,44 @@
       "staged": true,
       "reach": "live",
       "proof": ["res://tests/pr/test_three_difficulties.gd"]
+    },
+    {
+      "key": "politics.court_initiative",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "How often a neighbour's court turns to a realm a player rules by itself: a strong one asks a tribute, a friendly or a threatened one offers a pact. 0: never.",
+      "range": [
+        0,
+        4
+      ],
+      "live": true,
+      "staged": true,
+      "reach": "chronicle"
+    },
+    {
+      "key": "weather.consequences",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "weather",
+      "read_by": [
+        "weather"
+      ],
+      "doc": "How hard the weather acts on fire, sight, arrows, roads and trade (0 = it is only seen and heard). Staged: enters KNOB only when set.",
+      "range": [
+        0.0,
+        2.0
+      ],
+      "staged": true,
+      "reach": "live",
+      "proof": [
+        "res://world/weather/tests/test_weather_acts.gd"
+      ]
     }
   ],
   "rng_streams": [

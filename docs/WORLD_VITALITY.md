@@ -15,6 +15,8 @@ Runs of `tools/world_vitality/world_vitality.py` on `chronicle_cli` built from `
 | I. **The v2 map with living politics and economy** (cloud V, before R merged) | `world.generator = v2`, `politics.model = living`, `economy.model = living` | 3 of 6 before; **6 of 6** after |
 | Z. The merged tree (cloud Z, `claude/cloud-z-all`) | R + V + P + X + Y + W + N + T merged, living politics and economy, with a feared realm's peace (`160c803b`); classic and v2 | classic **5 of 6**, v2 **5 of 6** (see run Z) |
 | AA. **Now: cloud PR** | the ceiling as a band; presets that differ in what they lack; a feared crown nobody joins | classic **5 of 6** (free_cities, one probe, 0.064 against 0.060), held-out seeds 11-20 **6 of 6** (see run AA) |
+| U. The history with coups, sieges that are events, free cities that plot (cloud U, `claude/cloud-u-ready`, 2026-12-23) | `world.generator = v2`, `politics.model = living`, `economy.model = living` | **6 of 6** (run U at the end) |
+| UA. The same on `cloud-z-next5` (cloud PR's presets, feasts and feared crowns; `claude/cloud-u-next`) | the same | **5 of 6**: shattered_provinces misses one probe of the small causes (the fire's shift of effective realms, over two standard errors). On seeds 11-20 that probe is inside and another misses (the player's shift of the top share); PR's history without U misses none there. No band of the long run is missed |
 
 Regenerate:
 
@@ -1108,6 +1110,36 @@ Flagon's tables 5400):
 Open: the spots (the granary queue, the quarrel pairs, the crowd before the ruin) are placed from data and need a GPU
 look; the ruin is always `cottage_s` (`ruin_lot`), because the Chronicle does not say which dwelling burned.
 
+## Run AB: the parts of lane PR on one tree (2026-12-23)
+Feasts and the famine that ends, living lairs, prophets, the standstill guard, who governs, realm caps, a century before a journey and the
+memory of fallen rulers were each soaked alone and each held. Together three of six presets missed a band. `world_vitality.py --set
+politics.model=living --set economy.model=living`, seeds 1 to 10, 300 years, all probes.
+
+| Missed on the joined tree | Cause | Now |
+| --- | --- | --- |
+| Prices at the ceiling up to year 10 (dark_age, daggerfall_classic: 2 seeds of 10) | in any famine, also one of three months, half the craft households went to the plough for good. Found by switching the famine's nine levers off one by one: only this one mattered (0.206 to 0.161, se 0.014) | only where the hands on the land would grow under two thirds of what is eaten, or the famine has seen two turns of the year. Dark Age, 40 unseen seeds (11 to 50): 0 over the band at year 10 (4 before) |
+| A small fire moves the realm map (free_cities, daggerfall_classic) | chance: on 39 and 20 unseen seeds the shift of the effective realms is 0.00 (se 0.10) and -0.02 (se 0.35) | no change, no band moved |
+
+A gentler switch alone (one household in five) held the prices but left one famine in 3,000 over five years, the longest 14 years; hence the
+two turns of the year (`SF_FAMINE_LONG`). Longest famine now 1,130 days in 7,682 (three presets, six seeds, 150 years).
+
+**The final soak**
+
+| Preset | Realms, year 10 / 100 / 300 (median) | Top realm's share | People, year 300 to 10 | Prices at the ceiling, worst opening year (median) | Verdict |
+| --- | --- | --- | ---: | ---: | --- |
+| `old_empire` | 3.5 / 5 / 7.5 | 0.85 / 0.85 / 0.38 | 1.13 | 0.16 | within every band |
+| `dark_age` | 4 / 3.5 / 3.5 | 0.45 / 0.50 / 0.47 | 1.02 | 0.21 | within every band |
+| `frontier_colonies` | 5 / 5 / 6.5 | 0.28 / 0.36 / 0.36 | 1.08 | 0.23 | within every band |
+| `free_cities` | 4 / 4 / 4 | 0.43 / 0.43 / 0.50 | 1.62 | 0.16 | within every band |
+| `shattered_provinces` | 10 / 10 / 11 | 0.22 / 0.29 / 0.29 | 0.98 | 0.23 | within every band |
+| `daggerfall_classic` | 6.5 / 8 / 9.5 | 0.33 / 0.37 / 0.31 | 0.93 | 0.30 | within every band |
+
+Free Cities were soaked again with `world.climate` warm: within every band.
+
+**Still open.** The rise target (a small realm rises in 25 to 50 % of runs) is met by dark_age alone: frontier_colonies 2 of 10, daggerfall_classic
+1, shattered_provinces 0, free_cities 9 (7 when warm). Up to year 6 a Dark Age still has 2 of 40 unseen seeds over the opening band; a Dark Age journey begins at year 150 unless the
+player asks for less, and by then the share is about 0.05.
+
 ## P2. The walked valley over a year (Cloud P soak, 2026-12-21)
 
 Sections A to E measure the Chronicle's world over centuries. This one measures the layer the player walks in:
@@ -1240,3 +1272,41 @@ Before: the quiet town stalled (one fact all year), the player's standing, trust
 to their clamps, `sync_all` slowed fivefold within a year, and the people's save grew a kilobyte a day without bound.
 After: every band but S6e holds over the year with and without the player; S6e (the market at its band edges) is the
 Chronicle's, reported for its lane.
+
+## U. Crowns taken by force, sieges remembered (cloud U, 2026-12-23): v2 + living politics and economy, with the probes
+
+Plotters strike by a player's odds (`OP_STRIKE`), sieges are laid and lifted as events, a war names its grievance. 6 presets x 10 seeds x 300 years.
+Before (run Z) 5 of 6; now every preset is within every band. The rise target stays where it was: met in 2, over in 2, under in 1, not held in 1.
+
+### Rise and fall
+
+Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year 300, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt.
+
+One rose (realm) follows each realm by name through every decade: it held settlements but under 0.25 of them at some decade and over 0.40 at 2 decades running later; rose to the top: under 0.25, later the single largest realm (2 decades running). Presets with enough realms (median realms at year 10 >= 4) aim for a rise in 25% to 50% of runs (`world_vitality.py` RISE_*).
+
+| Preset | Great realm broke | One rose | One rose (realm) | Rose to the top | Enough realms | Realm count swing | Pop swing | Wars | Realms fallen | Towns captured | Breakaways | Successions | Plots revealed | Famines | Fires (rebuilt) |
+| --- | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `old_empire` | 9 of 10 | 0 of 10 | 7 of 10 | 10 of 10 | yes | 5.5 | 1.36 | 684.5 | 132.5 | 412.5 | 58 | 120.5 | 58.5 | 516 | 394.5 (97%) |
+| `dark_age` | 0 of 10 | 0 of 10 | 4 of 10 | 4 of 10 | yes | 2 | 1.36 | 109.5 | 27.5 | 50.5 | 11 | 47 | 6.5 | 216 | 173.5 (99%) |
+| `frontier_colonies` | 3 of 10 | 0 of 10 | 5 of 10 | 4 of 10 | no | 2 | 1.41 | 137 | 24 | 45.5 | 7.5 | 41.5 | 5.5 | 164 | 133 (93%) |
+| `free_cities` | 0 of 10 | 0 of 10 | 6 of 10 | 6 of 10 | yes | 1.5 | 1.51 | 114.5 | 19 | 42 | 9 | 52 | 0 | 142.5 | 138.5 (97%) |
+| `shattered_provinces` | 1 of 10 | 1 of 10 | 4 of 10 | 10 of 10 | yes | 5 | 1.30 | 808.5 | 199.5 | 468.5 | 69.5 | 138.5 | 47 | 643 | 471.5 (97%) |
+| `daggerfall_classic` | 2 of 10 | 0 of 10 | 2 of 10 | 10 of 10 | yes | 5 | 1.30 | 1290.5 | 230.5 | 1384.5 | 94.5 | 216 | 139.5 | 1193.5 | 966.5 (97%) |
+
+### Verdict
+
+- `old_empire`: within every band
+- `dark_age`: within every band
+- `frontier_colonies`: within every band
+- `free_cities`: within every band
+- `shattered_provinces`: within every band
+- `daggerfall_classic`: within every band
+
+Rise target (a small realm rose in 25% to 50% of runs; presets with enough realms):
+
+- `old_empire`: 7 of 10, over
+- `dark_age`: 4 of 10, met
+- `frontier_colonies`: 5 of 10, not held (too few realms)
+- `free_cities`: 6 of 10, over
+- `shattered_provinces`: 4 of 10, met
+- `daggerfall_classic`: 2 of 10, under

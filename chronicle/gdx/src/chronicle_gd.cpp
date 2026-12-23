@@ -197,6 +197,7 @@ Array Chronicle::get_settlements() const {
         d["siege_progress"] = bool(d["besieged"]) ? (double)s.siege_progress / (double)chr::FX_ONE : 0.0;
         d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         d["plague"] = chr::id_index(s.province) < w.provinces.size() && w.province(s.province).plague_until > w.tick;
+        d["road_danger"] = fxd(chr::outlaw_danger(w, s));      // 0..1, what the carters reckon with (§20.11)
         out.push_back(d);
     }
     return out;
@@ -918,6 +919,41 @@ bool Chronicle::debug_declare_war(int64_t realm_id, int64_t on_realm_id) {
     return true;
 }
 
+// Cloud WE (SIM_CONTRACT §20.18): the weather on the roads round the players, through the journal (host/system slot).
+bool Chronicle::set_road_weather(bool known, int64_t pass, const String &why, double haul_loss, double host_loss) {
+    if (!ok()) return false;
+    chr::i64 hz = -1;
+    for (chr::u8 h : {chr::CH_WEATHER, chr::CH_MUD, chr::CH_SNOW, chr::CH_STORM})
+        if (why == String(chr::caravan_hazard_token(h))) hz = h;
+    if (known && (hz < 0 || pass < 0 || pass >= chr::RP_COUNT)) return false;
+    auto bp = [](double v) { return (chr::i64)(v <= 0.0 ? 0.0 : v >= 1.0 ? 10000.0 : v * 10000.0 + 0.5); };
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_COMMAND;
+    e.payload[0] = chr::OP_ROAD_WEATHER; e.payload[2] = known ? 1 : 0;
+    if (known) e.payload[3] = pass | hz << 8 | bp(haul_loss) << 16 | bp(host_loss) << 32;
+    ch_->submit(e);
+    return true;
+}
+
+Dictionary Chronicle::get_road_weather() const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::RoadWeather& r = ch_->world().road_weather;
+    d["known"] = r.known != 0; d["pass"] = (int64_t)r.pass; d["why"] = String(chr::caravan_hazard_token(r.why));
+    d["haul_loss"] = r.haul_loss / 10000.0; d["host_loss"] = r.host_loss / 10000.0; d["since"] = (int64_t)r.since;
+    return d;
+}
+
+bool Chronicle::road_over_mountain(int64_t from_id, int64_t to_id) const {
+    if (!ok()) return false;
+    const chr::World& w = ch_->world();
+    for (int64_t id : {from_id, to_id})
+        if (chr::id_type((chr::EntityId)id) != chr::T_SETTLEMENT || chr::id_serial((chr::EntityId)id) == 0 ||
+            chr::id_index((chr::EntityId)id) >= w.settlements.size()) return false;
+    const chr::Settlement &a = w.settlement((chr::EntityId)from_id), &b = w.settlement((chr::EntityId)to_id);
+    return w.over_mountain(a.x, a.z, b.x, b.z);
+}
+
 // ---- M3 SiteDescriptor (chronicle/src/sites.h) ----
 namespace {
 PackedInt32Array ints(const chr::i32* v, int n) { PackedInt32Array a; for (int i = 0; i < n; ++i) a.push_back(v[i]); return a; }
@@ -1301,6 +1337,27 @@ Array Chronicle::war_terms(int64_t actor_id) const {
         d["realm"] = (int64_t)e; d["realm_name"] = S(theme::realm_name(w, e));
         d["town"] = (int64_t)town; d["town_name"] = S(theme::town(w, town));
         d["days"] = (int64_t)((w.tick - war.since) / chr::TICKS_PER_DAY); d["since"] = (int64_t)war.since;
+        // Why (SPEC_LEDGER V155): the grievance the war names, as its event kind, place and year, whether it was theirs, and the temper
+        // of the ruler who declared it, the strongest of his that makes for war.
+        if (war.cause && chr::id_index(war.cause) < w.events.size()) {
+            const chr::Event& we = w.event(war.cause);
+            const chr::EntityId by = we.kind == chr::EK_WAR_DECLARED ? we.actors[0].id : 0;
+            d["declared_by"] = (int64_t)by;
+            if (we.causes[0] && chr::id_index(we.causes[0]) < w.events.size()) {
+                const chr::Event& g = w.event(we.causes[0]);
+                d["why_kind"] = (int64_t)g.kind; d["why_subkind"] = (int64_t)g.subkind; d["why_year"] = (int64_t)chr::year_of(g.tick);
+                d["why_town"] = g.place && chr::id_type(g.place) == chr::T_SETTLEMENT ? S(theme::town(w, g.place)) : String();
+                d["why_ours"] = g.actors[0].id == by;                 // the grievance is a deed of the declaring realm's own (an old victory)
+            }
+            const chr::EntityId rl = we.actors[2].id;
+            if (rl && w.person_exists(rl)) {
+                const chr::Person& r = w.person(rl);
+                static const std::pair<int, const char*> kT[] = {{chr::T_GREEDY, "greedy"}, {chr::T_AMBITIOUS, "ambitious"}, {chr::T_BOLD, "bold"}, {chr::T_HOT, "hot"}, {chr::T_PIOUS, "pious"}, {chr::T_LOYAL, "loyal"}};
+                int best = 15; const char* t = "plain";
+                for (auto& k : kT) if (r.traits[k.first] > best) { best = r.traits[k.first]; t = k.second; }
+                d["why_temper"] = String(t); d["why_ruler"] = S(theme::person_name(w, rl));
+            }
+        }
         d["decree"] = chr::directive_war(w, fid, e); d["upkeep_day"] = chr::war_upkeep_day(w, fid);
         d["enemy_army"] = (int64_t)w.faction(e).army;
         d["levy_cost"] = (int64_t)chr::war_levy_cost(w, fid, war.since);
@@ -1325,7 +1382,7 @@ Array Chronicle::war_terms(int64_t actor_id) const {
                 d["march_tick"] = (int64_t)chr::war_march_tick(w, dv.since);
                 if (w.tick >= chr::war_march_tick(w, dv.since)) continue;
                 std::vector<chr::EntityId> come = chr::war_answerers(w, e, fid);
-                for (chr::EntityId x : chr::league_marchers(w, chr::league_with(w, fid, e)))
+                for (chr::EntityId x : chr::defenders_of(w, fid, e))
                     if (std::find(come.begin(), come.end(), x) == come.end()) come.push_back(x);
                 for (chr::EntityId x : come) {
                     Dictionary a;
@@ -1351,6 +1408,61 @@ Array Chronicle::war_terms(int64_t actor_id) const {
     return out;
 }
 
+// cloud U: the courts the actor's realm may send envoys to (its neighbours and its friends): {realm, realm_name, town, ruler_name, opinion,
+// wants (what a pact asks), pact (sworn), at_war, men, gift_ok, gift_reason, gift_cost, gift_again (tick), pact_ok, pact_reason}.
+Array Chronicle::envoys(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || w.faction(fid).leader != (chr::EntityId)actor_id) return out;
+    std::vector<chr::EntityId> courts = chr::pact_friends(w, fid);
+    const std::vector<chr::EntityId> friends = courts;
+    for (chr::EntityId s : w.faction(fid).settlements)
+        for (chr::u32 j : w.routes[chr::id_index(s)]) {
+            const chr::EntityId o = w.settlements[j].owner;
+            if (o && o != fid && (w.faction(o).flags & chr::FF_ALIVE) && w.faction(o).kind == chr::FK_REALM) courts.push_back(o);
+        }
+    std::sort(courts.begin(), courts.end()); courts.erase(std::unique(courts.begin(), courts.end()), courts.end());
+    for (chr::EntityId o : courts) {
+        const chr::Faction& of = w.faction(o);
+        if (of.settlements.empty()) continue;
+        const chr::Envoy g = chr::envoy_check(w, fid, o, chr::DIR_ENVOY_GIFT), q = chr::envoy_check(w, fid, o, chr::DIR_ENVOY_PACT);
+        Dictionary d;
+        d["realm"] = (int64_t)o; d["realm_name"] = S(theme::realm_name(w, o)); d["town"] = (int64_t)of.settlements[0];
+        d["ruler_name"] = of.leader ? S(theme::person_name(w, of.leader)) : String();
+        d["opinion"] = (int64_t)q.opinion; d["wants"] = (int64_t)q.wants; d["men"] = (int64_t)chr::war_power(w, o); d["at_war"] = w.at_war(fid, o);
+        d["pact"] = std::find(friends.begin(), friends.end(), o) != friends.end();
+        d["gift_ok"] = g.why == chr::DR_OK; d["gift_reason"] = String(chr::directive_reject_token(g.why)); d["gift_cost"] = (int64_t)chr::fxl_floor(g.cost); d["gift_again"] = (int64_t)g.again;
+        d["pact_ok"] = q.why == chr::DR_OK; d["pact_reason"] = String(chr::directive_reject_token(q.why));
+        out.push_back(d);
+    }
+    return out;
+}
+
+// cloud U: the embassies that wait for the actor's answer (only a ruler has any): {realm, realm_name, ruler_name, town, demand, coin,
+// treasury, men, our_men, since, until}.
+Array Chronicle::embassies(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size() || w.faction(fid).leader != (chr::EntityId)actor_id) return out;
+    for (const chr::Embassy& e : chr::embassies(w, fid)) {
+        const chr::Faction& of = w.faction(e.from);
+        if (of.settlements.empty()) continue;
+        Dictionary d;
+        d["realm"] = (int64_t)e.from; d["realm_name"] = S(theme::realm_name(w, e.from)); d["ruler_name"] = of.leader ? S(theme::person_name(w, of.leader)) : String();
+        d["town"] = (int64_t)of.settlements[0]; d["demand"] = e.demand; d["coin"] = (int64_t)e.coin; d["treasury"] = (int64_t)chr::fxl_floor(w.faction(fid).treasury);  // theme-lint: ok (field token)
+        d["men"] = (int64_t)chr::war_power(w, e.from); d["our_men"] = (int64_t)chr::war_power(w, fid);
+        d["since"] = (int64_t)e.since; d["until"] = (int64_t)e.until;
+        out.push_back(d);
+    }
+    return out;
+}
+
 // cloud U: the calls to arms the actor's realm has not answered (only a ruler is called): {partner, partner_name, threat, threat_name,
 // town (of the threat; what a declare_war or leave_league decree names), men (the partner's), threat_men, our_men, until}.
 Array Chronicle::war_calls(int64_t actor_id) const {
@@ -1367,7 +1479,7 @@ Array Chronicle::war_calls(int64_t actor_id) const {
         d["threat"] = (int64_t)k.threat; d["threat_name"] = S(theme::realm_name(w, k.threat));
         d["town"] = (int64_t)w.faction(k.threat).settlements[0];
         d["men"] = (int64_t)chr::war_power(w, k.partner); d["threat_men"] = (int64_t)chr::war_power(w, k.threat); d["our_men"] = (int64_t)chr::war_power(w, fid);
-        d["since"] = (int64_t)k.since; d["until"] = (int64_t)k.until;
+        d["since"] = (int64_t)k.since; d["until"] = (int64_t)k.until; d["pact"] = k.pact;
         d["bound"] = (int64_t)chr::league_with(w, fid, k.threat).size();
         const chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, chr::DIR_DECLARE_WAR, w.faction(k.threat).settlements[0]);
         d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r));
@@ -1498,7 +1610,7 @@ Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const 
     const chr::World& w = ch_->world();
     const chr::TaxStanding st = chr::tax_standing(w, (chr::EntityId)realm_id, (chr::EntityId)person_id);
     d["ruler"] = (int64_t)st.ruler; d["officers_mean"] = (int64_t)st.mean; d["officers"] = (int64_t)st.officers;
-    d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin; d["refuse_unrest"] = fxd(w.P.tax_refuse_unrest);
+    d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin; d["refuse_unrest"] = fxd(w.P.tax_refuse_unrest);  // theme-lint: ok (field token)
     d["refuse_opinion"] = (int64_t)w.P.tax_refuse_opinion;
     return d;
 }
@@ -1623,6 +1735,21 @@ bool Chronicle::submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, in
     ch_->submit_command(pc, next_arrival());
     return true;
 }
+// ---- the heir takes up the road (OP_P_SUCCEED, 20.17): `name` at most 24 bytes of UTF-8, cut at a letter ----
+bool Chronicle::submit_succeed(int64_t actor_id, int64_t slot, const String& name, bool died, int64_t client_seq) {
+    String n = name.strip_edges();
+    while (n.utf8().length() > 24) n = n.substr(0, n.length() - 1);
+    n = n.strip_edges();
+    if (!ok() || slot < 0 || slot > 254 || n.is_empty()) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_SUCCEED;
+    pc.args[0] = died ? 1 : 0;
+    const CharString b = n.utf8();
+    for (int i = 0; i < b.length(); ++i) pc.args[1 + i / 8] = (chr::i64)((chr::u64)pc.args[1 + i / 8] | (chr::u64)(uint8_t)b[i] << (i % 8 * 8));
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
 Dictionary Chronicle::seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const {
     Dictionary d;
     if (!ok()) { d["ok"] = false; d["reason"] = "no_world"; d["reason_code"] = -1; return d; }
@@ -1703,7 +1830,12 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
     ClassDB::bind_method(D_METHOD("debug_declare_war", "realm_id", "on_realm_id"), &Chronicle::debug_declare_war);
+    ClassDB::bind_method(D_METHOD("envoys", "actor_id"), &Chronicle::envoys);
+    ClassDB::bind_method(D_METHOD("embassies", "actor_id"), &Chronicle::embassies);
     ClassDB::bind_method(D_METHOD("war_calls", "actor_id"), &Chronicle::war_calls);
+    ClassDB::bind_method(D_METHOD("set_road_weather", "known", "pass", "why", "haul_loss", "host_loss"), &Chronicle::set_road_weather);
+    ClassDB::bind_method(D_METHOD("get_road_weather"), &Chronicle::get_road_weather);
+    ClassDB::bind_method(D_METHOD("road_over_mountain", "from_id", "to_id"), &Chronicle::road_over_mountain);
     ClassDB::bind_method(D_METHOD("debug_set_host_troops", "army_id", "troops"), &Chronicle::debug_set_host_troops);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &Chronicle::get_site_descriptor_json);
@@ -1746,6 +1878,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("plot_rejections", "since_index"), &Chronicle::plot_rejections);
     ClassDB::bind_method(D_METHOD("plot_actions"), &Chronicle::plot_actions);
     // Succession by claim (OP_P_SEAT, §20.13; cloud-mq-next).
+    ClassDB::bind_method(D_METHOD("submit_succeed", "actor_id", "slot", "name", "died", "client_seq"), &Chronicle::submit_succeed);
     ClassDB::bind_method(D_METHOD("submit_seat", "actor_id", "slot", "realm_id", "claimant_id", "cause_event", "client_seq"), &Chronicle::submit_seat);
     ClassDB::bind_method(D_METHOD("seat_check", "actor_id", "realm_id", "claimant_id"), &Chronicle::seat_check);
     ClassDB::bind_method(D_METHOD("seat_rejections", "since_index"), &Chronicle::seat_rejections);

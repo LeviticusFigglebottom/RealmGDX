@@ -559,6 +559,8 @@ func goal() -> String:
 				obj = String(e.get("title", "")).strip_edges()
 			if obj != "" and (g == "" or String(e.get("quest_id", "")) == pin):
 				g = obj
+	if g == "":
+		g = war_goal(host, slot)
 	if g == "" and tlife != null:
 		g = TownDuty.goal(tlife, host, true)                             # else: who has work for him today
 	if g == "":
@@ -568,3 +570,24 @@ func goal() -> String:
 		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else UiPanelModel.shared_strings().tr_key("hud.goal.free")
 	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
 	return g if g.length() <= cap else g.left(cap - 1).strip_edges() + "…"
+
+
+## "A Land at War" (experiences.json `begins`: at_war): until he has put his hand to a roll the goal is the man who calls for hands
+## (QA V10: the board and the Flagon it named know of no war). "" in every other journey, and where no banner is at war.
+static func war_goal(p_host: Node, slot: int) -> String:
+	var s: Variant = p_host.get(&"session")
+	var j: Variant = (s as Object).get(&"journey") if s != null else null
+	var ex: Variant = (j as Dictionary).get("experience", {}) if j is Dictionary else {}
+	if not (ex is Dictionary) or String(JourneyExperiences.find(String((ex as Dictionary).get("id", ""))).get("begins", "")) != "at_war":
+		return ""
+	var sv := ValleyService.of(p_host)
+	var calling := sv.banners().filter(func(b: Dictionary) -> bool: return ValleyService.calls_to(b) != "")
+	if String(sv.state(slot).get("status", "")) != "" or calling.is_empty():
+		return ""
+	var b0: Dictionary = calling[0]         # which war: named (QA AUDIT_6 no. 5), in the short names people use, to stay on one line
+	return UiPanelModel.shared_strings().tr_key("hud.goal.war", {"who": sv.serjeant_name(), "realm": short_realm(String(b0.get("name", ""))), "foe": short_realm(String(b0.get("enemy_name", "")))})
+
+
+## "the Holy See of Torimund" -> "Torimund"; a name without "of" stays whole.
+static func short_realm(full: String) -> String:
+	return full.get_slice(" of ", 1) if full.contains(" of ") else full

@@ -139,14 +139,16 @@ static void apply_player_siege(World& w, const Command& c, Party& a) {
         a.morale = fx_min(F(12, 10), fx_add(a.morale, F(5, 100)));
     } else {
         const fx back = part(storm ? F(1, 8) : F(1, 3));
-        const bool raised = !storm && s.siege_progress < back;
-        s.siege_progress = raised ? 0 : fx_sub(s.siege_progress, back);
-        a.morale = fx_max(F(2, 10), fx_sub(a.morale, F(1, 10)));
+        // A host in good heart is not driven off by one sally (QA ROWS_1: a siege was over in a day): it has to have been
+        // beaten back at these walls once before. The first defeat takes its heart below 1, whatever the wars gave it.
+        const bool raised = !storm && s.siege_progress < back && a.morale < FX_ONE;
+        s.siege_progress = raised ? 0 : fx_max(0, fx_sub(s.siege_progress, back));
+        a.morale = fx_min(F(95, 100), fx_max(F(2, 10), fx_sub(a.morale, F(1, 10))));
         if (raised) {
             const Settlement& home = w.settlement(a.home);
             const i64 dx = home.x - a.x, dz = home.z - a.z, d = (i64)isqrt_u64((u64)(dx * dx + dz * dz));
             if (d > 0) { const i64 st = d < 32000 ? d : 32000; a.x += (i32)(dx * st / d); a.z += (i32)(dz * st / d); }
-            a.goal = 0; a.created = w.tick + TICKS_PER_DAY; s.besieger = 0;
+            a.goal = 0; a.created = w.tick + TICKS_PER_DAY; siege_lifted(w, sid, SE_DRIVEN_OFF);
             const EventId ev = w.emit(EK_BATTLE, sid, {{town_realm, AR_AGENT}, {host_realm, AR_VICTIM}, {a.id, AR_INSTRUMENT}, {0, AR_INSTRUMENT}, {c.issuer, AR_WITNESS}},
                                       0, 0, fx_from_int((i32)(lost + fell)), F(4, 10), lost + fell, 1, EF_GORE | EF_PLAYER, EO_PLAYER);
             w.witness(ev);
@@ -154,7 +156,7 @@ static void apply_player_siege(World& w, const Command& c, Party& a) {
     }
     a.strength = fx_mul(fx_from_int((i32)a.troops), a.morale);
     if (a.troops < 40) {
-        if (s.besieger == a.id) { s.besieger = 0; s.siege_progress = 0; }
+        if (s.besieger == a.id) { siege_lifted(w, sid, SE_HOST_GONE); s.siege_progress = 0; }
         w.party_died(a);
         if (w.faction(host_realm).army == a.id) w.faction(host_realm).army = 0;
         w.emit(EK_ARMY_DISBANDED, 0, {{host_realm, AR_VICTIM}, {a.id, AR_INSTRUMENT}}, 0, 0, FX_ONE, F(2, 10));
@@ -312,10 +314,21 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         }
         return;
     }
+    if (c.op == OP_STRIKE) { apply_strike(w, c); return; }
+    if (c.op == OP_ROAD_WEATHER) {                                // the host's sky over the players (§20.18)
+        const i64 v = c.a[1], pass = v & 255, why = v >> 8 & 255, cart = v >> 16 & 65535, host = v >> 32 & 65535;
+        if (c.issuer || (c.flags & CF_PLAYER) || c.a[0] < 0 || c.a[0] > 1) return;       // host/system input only
+        if (!c.a[0]) { w.road_weather = RoadWeather{}; return; }
+        if (pass >= RP_COUNT || cart > 10000 || host > 10000) return;
+        if (why != CH_WEATHER && why != CH_MUD && why != CH_SNOW && why != CH_STORM) return;
+        w.road_weather = RoadWeather{1, (u8)pass, (u8)why, (u16)cart, (u16)host, w.tick};
+        return;
+    }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
     if (c.op == OP_P_SEAT) { apply_player_seat(w, c); return; }
+    if (c.op == OP_P_SUCCEED) { apply_player_succeed(w, c); return; }
     if (c.op >= OP_P_DIRECTIVE) { apply_directive(w, c); return; }
     if (c.op != OP_UPRISING) {                                    // OP_UPRISING (v2 politics) is applied below
         if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
@@ -544,7 +557,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             else { n0.government = GOV_FREE_CITY; n0.succession_law = SUCC_ELECTIVE; }
         }
         w.faction(nf.id).lineage_seed = w.person(lid).lineage_seed;
-        EventId ev = w.emit(EK_REVOLT, sid, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, 0, 0,
+        EventId ev = w.emit(EK_REVOLT, sid, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, w.P.politics_living ? town_grievance(w, sid, old) : 0, 0,
                             FXR(w.settlement(sid).population, std::max<u32>(1, w.realm_population(old))), FX_ONE, 1, 0);
         w.set_settlement_owner(sid, nf.id, ev);
         Person& lead = w.person(lid);
@@ -571,8 +584,9 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     case OP_DECLARE_WAR: {
         EntityId a = c.issuer, b = c.target;
         if (a == b || !faction_alive(w, a) || !faction_alive(w, b) || w.at_war(a, b) || (w.pacted(a, b) && !c.cause)) return;
+        const EventId why = c.cause || !w.P.politics_living ? c.cause : war_grievance(w, a, b);   // cloud U: "why" has an answer
         EventId ev = w.emit(EK_WAR_DECLARED, w.faction(b).capital, {{a, AR_AGENT}, {b, AR_TARGET}, {w.faction(a).leader, AR_AGENT}},
-                            c.cause, 0, FX_ONE, F(9, 10));
+                            why, 0, FX_ONE, F(9, 10));
         auto add = [&](EntityId x, EntityId y) {
             auto& v = w.faction(x).wars;
             War war{y, 0, w.tick, ev};
@@ -880,9 +894,19 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         Party& a = w.party(c.issuer);
         Settlement& s = w.settlement(c.target);
         if (!(a.flags & PTF_ALIVE) || !w.at_war(a.owner, s.owner)) return;
-        s.besieger = a.id;
+        // Two hosts before one town: the first keeps the siege, the other helps it on.
+        const bool held = w.P.politics_living && s.besieger && s.besieger != a.id && (w.party(s.besieger).flags & PTF_ALIVE) &&
+                          w.party(s.besieger).goal == s.id && w.at_war(w.party(s.besieger).owner, s.owner);
+        if (w.P.politics_living && s.besieger != a.id && !held) {
+            const EventId lv = w.emit(EK_SIEGE_LAID, s.id, {{a.owner, AR_AGENT}, {s.owner, AR_VICTIM}, {a.id, AR_INSTRUMENT}}, c.cause, 0, FX_ONE,
+                                      fx_add(F(25, 100), FXR(s.tier * 10, 100)), a.troops, s.tier);
+            w.witness(lv);
+        }
+        if (!held) s.besieger = a.id;
         s.siege_progress = fx_add(s.siege_progress, (fx)c.a[0]);
         a.troops -= a.troops / 2000;                          // hourly attrition
+        if (w.road_weather.why == CH_SNOW && w.road_weather.host_loss && w.road_weather_at(s.x, s.z))
+            a.troops -= (u32)((u64)a.troops * w.road_weather.host_loss / 10000 / 500);   // §20.18: a winter siege: frost and hunger
         if (s.siege_progress < FX_ONE) return;
         EntityId loser = s.owner, sid = s.id, aid = a.id, owner = a.owner;
         // A player's realm does not end while it has anything left to give (cloud U): under the walls of its capital

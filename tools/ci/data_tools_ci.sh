@@ -40,6 +40,7 @@
 #                                       money words, twin/misspelt names, (s) plurals and [E] keys, one-line pools)
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
+#       music_synth tests              the score: tuning, rules of composition, bar lines and loudness of every piece (docs/MUSIC.md)
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
 #  (21) copy_write_lint tests + check   no write through a cast to a packed array: it fills a copy
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
@@ -331,6 +332,9 @@ gate "voice_lint self test (a planted fault per rule V01-V07)"    $PY -I -B tool
 gate "voice_lint check (VOICE.md 7: no new findings per file)"    $PY -I -B tools/voice_lint/voice_lint.py check
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
+gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
+gate "level_audit (made sounds held to data/audio/mix.json)"          $PY -B tools/audio_synth/level_audit.py
+gate "music_synth tests (instruments, composition, files)"          pytest_suite tools/music_synth/tests
 gate "audio_bus_lint tests"                                         pytest_suite tools/audio_bus_lint/tests
 gate "audio_bus_lint check (buses only under the audio lock)"       $PY -I -B tools/audio_bus_lint/audio_bus_lint.py
 gate "road_gauge tests"                                           pytest_suite tools/roadside/tests

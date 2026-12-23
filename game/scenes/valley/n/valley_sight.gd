@@ -96,7 +96,8 @@ static func found_now(lv: Node, at: Vector3, reach_m := SIGHT_M) -> bool:
 	var d := Vector2(at.x - p.x, at.z - p.z).length()
 	if d <= AT_M:
 		return true
-	return d <= reach_m and player_sees(lv, at)
+	var we := WeWeatherLife.on(lv)
+	return d <= reach_m * (we.eyes() if we != null else 1.0) and player_sees(lv, at)      # cloud WE: fog and the dark shorten his sight too
 
 
 # ------------------------------------------------------------------ the clearings

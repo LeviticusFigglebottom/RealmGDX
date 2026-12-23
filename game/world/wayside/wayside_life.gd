@@ -521,22 +521,7 @@ func pass_minutes(lv: Node, minutes: int) -> int:
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	if ch == null or minutes <= 0:
 		return 0
-	var t0 := int(ch.call(&"get_tick"))
-	var clock: Variant = lv.get(&"living_clock")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(minutes)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", t0 + minutes)
-		if s.has_method(&"sync_all"):
-			s.call(&"sync_all")
-	var t1 := int(ch.call(&"get_tick"))
-	var rig: Variant = lv.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		var r := rig as AtmosphereRig
-		r.set_hour(fmod(r.get_hour() + float(minutes) / 60.0, 24.0), r.is_clock_held())
-		r.acknowledge_tick(t1)
-	return t1 - t0
+	return int(ValleyOrientation.pass_minutes(lv, minutes).get("advanced_min", 0))
 
 
 func _heal(lv: Node, share: float) -> float:
@@ -629,6 +614,7 @@ func _announce(lv: Node, pos: Vector3) -> void:
 		_toast(lv, WaysideModel.fill(d, String(w.get("toast_" + kind, "")), _vars(lv, sc)))
 		if kind == "hanging" or kind == "funeral":
 			_hear(lv, sc, kind + "_seen")
+			WorldSound.tell(lv, "death", pos)      # cloud AU: the bell tolls
 
 
 # ------------------------------------------------------------------ bodies (only when the valley draws)

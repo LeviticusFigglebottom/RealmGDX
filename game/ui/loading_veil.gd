@@ -47,6 +47,7 @@ var _vignette: TextureRect
 var _title: Label
 var _line: Label
 var _place: Label
+var _doing: Label                      # what is being built just now, under the rule (tell)
 var _bar_back: ColorRect
 var _bar_fill: ColorRect
 var _bar_glint: TextureRect
@@ -184,6 +185,9 @@ func _build() -> void:
 		l.modulate.a = 0.0
 		_head_box.add_child(l)
 		_heads.append(l)
+	_doing = _label(UiArtT.FONT_BODY_ITALIC, 20, pal["muted"] as Color)
+	_doing.custom_minimum_size = Vector2(760, 26)      # its room is kept, so nothing on the card moves when it speaks
+	col.add_child(_doing)
 
 
 func _label(font_path: String, size: int, c: Color) -> Label:
@@ -222,6 +226,7 @@ func raise(title: String, line: String = "", place: String = "", progress: float
 	_place.text = place
 	_place.visible = place != ""
 	set_headlines(PackedStringArray())
+	tell("")
 	set_progress(progress)
 	raised += 1
 	longest_still_ms = 0
@@ -283,6 +288,12 @@ func drawn() -> void:
 		await RenderingServer.frame_post_draw
 		_hide_3d(true)
 		_last_pump_ms = Time.get_ticks_msec()
+
+
+## What is being built just now ("" for nothing to say).
+func tell(what: String) -> void:
+	if _doing.text != what:
+		_doing.text = what
 
 
 ## A known step of the load (0..1): the rule never goes back, and the timed creep (_animate) starts from here.

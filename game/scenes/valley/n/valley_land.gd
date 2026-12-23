@@ -128,6 +128,14 @@ func _actor(slot: int) -> RigActor:
 
 # ------------------------------------------------------------------ building
 
+var _stale := false                   # the ground under it is another (ValleyWorld.ground_is_another)
+
+
+func _on_ground() -> void:
+	_stale = true
+	build.call_deferred(world, visuals)
+
+
 ## Places the land's places on `p_world` (idempotent per world), wires the save capture, the clock and the market
 ## listener, and puts back what the last load restored.
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
@@ -138,8 +146,11 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
 		ad.capture_shared = Callable(self, &"capture_shared")
-	if p_world != world or places.is_empty():
+	if not p_world.ground_is_another.is_connected(_on_ground):
+		p_world.ground_is_another.connect(_on_ground)
+	if p_world != world or places.is_empty() or _stale:
 		_clear()
+		_stale = false
 		world = p_world
 		visuals = p_visuals
 		for row_v: Variant in (data().get("places", []) as Array):
@@ -1094,7 +1105,7 @@ func _apply_market() -> void:
 		if not _written_bp.has(g) or cur != int(_written_bp[g]):
 			base[String(g)] = cur                  # the board (or a load) set it: that is the mean
 		var b := int(base.get(String(g), cur))
-		var eff := glutted_bp(b, int(glut.get(String(g), 0)), band)
+		var eff := glutted_bp(_in_season(b, g), int(glut.get(String(g), 0)), band)
 		mult[g] = eff
 		_written_bp[g] = eff
 		var left := day_stock_left(String(g))
@@ -1216,7 +1227,12 @@ func glut_bp_of_town(sid: int, good: StringName) -> int:
 
 ## A board multiplier (bp) for town `sid` with the player's own glut or dearth there, within the band.
 func town_mult_bp(sid: int, good: StringName, board_bp: int) -> int:
-	return glutted_bp(board_bp, glut_bp_of_town(sid, good), _band())
+	return glutted_bp(_in_season(board_bp, good), glut_bp_of_town(sid, good), _band())
+
+
+## Cloud WE: the board's price in this season (ValleyWeSeasons.worth), the same for him who buys and him who sells.
+func _in_season(board_bp: int, good: StringName) -> int:
+	return roundi(float(board_bp) * ValleyWeSeasons.worth(_session(), String(good)))
 
 
 func base_bp(good: StringName) -> int:
@@ -1679,6 +1695,9 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 		"hunt":
 			var hc := cfg("hunt")
 			facts.append({"k": "Game in the wood", "v": _stock_word(stock("hunt"), int(hc.get("stock_max", 6)))})
+			var wood_law := RealmLawLife.hunt_fact(host, slot)      # cloud U laws: whose game it is
+			if not wood_law.is_empty():
+				facts.append(wood_law)
 			if not has_tool(slot, "bow"):
 				var tb := tool_row("bow")
 				body = line("hunt_need_bow")
@@ -2119,7 +2138,8 @@ func _hunt(slot: int) -> Dictionary:
 	st["hunt"] = left - 1
 	_give(slot, &"meat_fish", meat)
 	_ensure_slot(slot)["hunted"] = int(_ensure_slot(slot)["hunted"]) + 1
-	return {"ok": true, "qty": meat, "line": "Your arrow takes a young deer behind the shoulder. You dress it there: %d of meat." % meat}
+	var by_law := RealmLawLife.took_game(host, slot)
+	return {"ok": true, "qty": meat, "line": "Your arrow takes a young deer behind the shoulder. You dress it there: %d of meat." % meat + (" " + by_law if by_law != "" else "")}
 
 
 func _sell(slot: int, good: StringName) -> Dictionary:

@@ -38,6 +38,7 @@ const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
 const PLANTS_FAR_M := 24.0              # a body moved farther than this waits for the plants round it to stand
+const HOUSES_WAIT_S := 90.0             # ... and this long for the houses of a place (a first visit may have to grow them)
 const PLANTS_WAIT_S := 6.0              # ... but no longer than this once its ground is live
 const ARRIVAL_LIFT := 0.05
 const SWIM_COVE_RECT := Rect2i(92, 608, 168, 120)
@@ -179,6 +180,9 @@ var respawns: int:
 	get: return fall_net.respawns if fall_net != null else 0
 
 ## Arrivals (docs/slice/b1/SAFETY.md): a body set down where the ground is still to come is held there.
+## Belorgard stands on another ground than before in this same ValleyWorld (a journey of another home land was loaded into a running
+## one). Who sets things on that ground once and outlives a load listens and sets them again; what hangs under this node is built anew by every load.
+signal ground_is_another
 signal arrival_held(body: Node3D, at: Vector3)
 signal arrival_released(body: Node3D, at: Vector3, corrected: bool)
 var built_hamlet_idx := 0            # which of the session's hamlets this world was built as (the hub with the region on)
@@ -240,6 +244,9 @@ func build(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionar
 	return build_valley(p_session, hamlet_idx, opts)
 
 
+var _home_ground := Vector2i.MIN          # the home land last built here: [seed, number]
+
+
 ## Builds the complete 512 m x 512 m sculpted Living Valley + 2 km mountain horizon scene!
 func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionary = {}) -> Dictionary:
 	build_timings.clear()
@@ -276,9 +283,17 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
 	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
 	var ground_seed := world_seed_val
-	if session != null and hamlet_idx == 0:
-		ground_seed = session.home_land_seed
+	var land_rev := ValleySession.GROUND_REV
+	if session != null:
+		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
+		if hamlet_idx == 0:
+			ground_seed = session.home_land_seed
 
+	var another := false
+	if hamlet_idx == 0:
+		var land := Vector2i(ground_seed, land_rev)
+		another = _home_ground != Vector2i.MIN and land != _home_ground
+		_home_ground = land
 	_clear_roots()
 	structures.clear()
 	villagers.clear()
@@ -303,7 +318,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	landscape = _LandscapeBuilderT.new()
 	if session != null and session.get(&"chronicle") != null:
 		landscape.burnt = ValleySiege.burnt_sites(session, int(session.active_settlement_id))
-	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
+	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision), land_rev)
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
@@ -314,7 +329,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
@@ -375,7 +390,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			carpet.heads_fn = player_heads
 			_terrain_root.add_child(carpet)
 			ground_carpet = carpet
-		if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		if build_visuals_enabled and WorldSound.on():
 			var voice := WaterVoice.new()
 			voice.flows.append(WaterFlow.belorgard(landscape))
 			if region != null and region.water_flow != null:
@@ -458,11 +473,22 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Bind unified water query across BOTH Valley River/Millpond AND Flooded Reliquary dungeon basins!
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
+	if build_visuals_enabled and DisplayServer.get_name() != "headless":
+		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
+		var under := Underwater.new()
+		under.name = "UnderwaterView"
+		under.river_height = query_water_y
+		under.river = true
+		if region != null and region.look != null:
+			under.river_look = region.look.dress_water
+		add_child(under)
 
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
 
 	_stage("lights_matter_sim")
+	if another:
+		ground_is_another.emit()
 	return {
 		"ok": true,
 		"settlement_id": settlement_id,
@@ -682,7 +708,7 @@ func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
 func terrain_y_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
 	if f != null:
-		return f.height_at(x, z)
+		return f.surface_at(x, z)
 	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
 
 
@@ -1211,7 +1237,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 		p = nearest_ground(world_p)
 		corrected = true
 		_arrival_note("%s was bound for %s, where there is no ground; set down at %s instead" % [body.name, _FallNetT.pos_str(world_p), _FallNetT.pos_str(p)])
-	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or plants_stand(p))):
+	if in_dungeon(p) or (ground_live_at(p.x, p.z) and (from_net or body.global_position.distance_to(p) < PLANTS_FAR_M or (plants_stand(p) and houses_stand(p)))):
 		_set_down(body, mount, p, from_net)
 		if corrected:
 			arrival_released.emit(body, p, true)
@@ -1238,6 +1264,24 @@ func plants_stand(p: Vector3) -> bool:
 		return false
 	var ff: FloraField = overworld.field_nodes if overworld != null else null
 	return ff == null or not ff.is_inside_tree() or ff.stands_at(p)
+
+
+## True when the places round `p` stand whole, as far as they can be told from their silhouettes (RegionPager.houses_stand).
+func houses_stand(p: Vector3) -> bool:
+	return region == null or in_dungeon(p) or region.houses_stand(p)
+
+
+## The loading card's line while the houses round `p` are still to come ("" when none are), in the world's words.
+func houses_words(p: Vector3) -> String:
+	var w: Dictionary = region.houses_to_come(p) if region != null and not in_dungeon(p) else {}
+	if w.is_empty():
+		return ""
+	var there := String(w["name"])
+	if not bool(w["near"]):
+		return "Far roofs rise along the skyline%s." % (", those of %s first" % there if there != "" else "")
+	if int(w["done"]) >= int(w["of"]):
+		return "%s: the last doors are hung." % (there if there != "" else "Close by")
+	return "%s is being raised: %d of %d kinds of building have their timbers up." % [there if there != "" else "What stands close by", w["done"], w["of"]]
 
 
 ## True while `body` (or the mount under it) waits for its ground.
@@ -1354,7 +1398,7 @@ func _tick_holds(dt: float) -> void:
 		var gy := ground_y_at(h.at.x, h.at.z)
 		if _ground_live_round(h.at.x, h.at.z):
 			h.t_ground += dt
-			if not h.net and h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at)):
+			if not h.net and ((h.t_ground < PLANTS_WAIT_S and (h.t < 0.1 or not plants_stand(h.at))) or (h.t_ground < HOUSES_WAIT_S and not houses_stand(h.at))):
 				if h.rider == null:                    # pinned on until the plants in view stand
 					h.body.global_position = h.at
 					if h.body is CharacterBody3D:

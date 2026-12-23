@@ -137,6 +137,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		var a: Array = (dd["hunts"] as Dictionary)[k]
 		hunts[String(k)] = [int(a[0]), int(a[1])] if a.size() >= 2 else [-1, 0]
 	st["hunts"] = hunts
+	if dd.get("hunting") is Dictionary:
+		st["hunting"] = _ints(dd["hunting"])      # cloud WE: licence, bribe, the last unlicensed kill (ValleyHuntingLaw)
 	return {"ok": true, "error": ""}
 
 

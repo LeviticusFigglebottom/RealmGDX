@@ -559,7 +559,7 @@ func near_lines() -> bool:
 	if not is_besieged() or a == null:
 		return false
 	var d := Vector2(a.global_position.x - lines_pos().x, a.global_position.z - lines_pos().z).length()
-	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
+	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d, "", true)   # cloud Z: one press, one owner; foes stand at the lines, they ARE the fight
 
 
 func _sync_prompt() -> void:
@@ -819,8 +819,8 @@ func _sneak(slot: int) -> Dictionary:
 	else:
 		ss["sneaks_caught"] = int(ss.get("sneaks_caught", 0)) + 1
 		res["line"] = words("sneak_caught")
-	if clock is LivingClock and is_instance_valid(clock):
-		ValleyOrientation.pass_minutes(host, 60 * int(sd.get("hours", 4) if through else sd.get("caught_hours", 8)))  # lane N: the sky too
+	if clock is LivingClock and is_instance_valid(clock):       # the sky's hours with the Chronicle's
+		ValleyOrientation.pass_minutes(host, 60 * int(sd.get("hours", 4) if through else sd.get("caught_hours", 8)))
 	(s as Object).call(&"sync_all")
 	_say(String(res.line), slot == local_slot())
 	return res

@@ -1,86 +1,66 @@
 {
-	"bytes": 31212896,
-	"content_version": 2,
+	"bytes": 16033539,
+	"content_version": 3,
 	"files": {
-		"craft_0c9808163184b115f699b086.bin": {
-			"bytes": 100947,
-			"sha256": "52729ab4b969bdab0548b1610e2c0d4009d65414eb09086b5b4695a42549e72e"
+		"craft_0a63d63dfc162d8511fbf916.bin": {
+			"bytes": 89825,
+			"sha256": "1df29f83990bca5936d76d2e35581793bac58ca9f681bbc4ed7ba0b00ec1ddc0"
 		},
-		"craft_11874dd32846a83f336d0135.bin": {
-			"bytes": 47434,
-			"sha256": "9b55cfd37f97c49609ab07c2c3a386adcb59dd0e96320abed67c55580074cbc2"
+		"craft_364781c4b26373ed92e6ae6c.bin": {
+			"bytes": 99100,
+			"sha256": "3257b64d43d4e84309b89d83e97ccd419686fa2173e7dcdd48cd42581526343d"
 		},
-		"craft_169a39c7577dabb8a66ccd21.bin": {
-			"bytes": 45895,
-			"sha256": "07c2bd67468fcdec8018b5dfb746d9c028f45ce9d5ce54ed7e4439e8e43f330a"
+		"craft_566856d0b64d1d2777d89829.bin": {
+			"bytes": 46335,
+			"sha256": "b1a0c80c0d290d03a3ff4b68118442fb70d7cdf32cee25375e3f5507113ea3d6"
 		},
-		"craft_17bd745301c8729409eb7711.bin": {
-			"bytes": 88005,
-			"sha256": "6e41a279561678ab75c525ea159796ca7cbee6bf9be98b46f1b317dca3936d70"
+		"craft_885a13776e4913e188b11788.bin": {
+			"bytes": 83058,
+			"sha256": "f54c8bf7ea08ddc3e2f55f5c856a6a9a357597ec11a720f8bcdf6a6cc24f4988"
 		},
-		"craft_18904f38cd129c312fc9faaa.bin": {
-			"bytes": 90448,
-			"sha256": "b5f479da3bd1c3925da4c77125065b02e6883fea97a3e09a1567c636a84a1c25"
+		"craft_9440a42aaba6a6bb792638b9.bin": {
+			"bytes": 72809,
+			"sha256": "cd07216918fe700d0605f8a9af5e750e70abdfc355233a13c16de3bb68b84a40"
 		},
-		"craft_2a59b7a80484b06c49bf3f01.bin": {
-			"bytes": 84946,
-			"sha256": "fc07ea0f19e794b1a9a229669ee02ec81efed44d9768493583fb738daa222211"
-		},
-		"craft_2dd4ccc550d7ffff6c0da6ba.bin": {
-			"bytes": 46662,
-			"sha256": "4c0ba22377e10b4a6b3b6742438dfd86b31a8b25537fb2897f88602dab5b2642"
-		},
-		"craft_4532ffba6779b22cb25232f5.bin": {
-			"bytes": 48737,
-			"sha256": "349e584b565b583c124a12a55a5bf9e217e8682fbaf18909a1c774a6ca6b55bd"
-		},
-		"craft_49df10db243546fd3991416c.bin": {
-			"bytes": 63742,
-			"sha256": "f5e3e623169641341eec0aa021769522928be1ba2acb71d85f4adf0213150a87"
-		},
-		"craft_4b12c67c1ca0d22011bcbfe5.bin": {
-			"bytes": 73070,
-			"sha256": "97e89214451dec848f7daa323fd2f324f9fc36d98a9a61be2bbcff60479f3b29"
-		},
-		"craft_628b2c24c99bbe3af070316b.bin": {
-			"bytes": 51712,
-			"sha256": "a0326b8d4b78bce02cf3ab6a34446361581a05d0c3151b12eebce29b267c366a"
-		},
-		"craft_693e38fe757be66da4ee8e44.bin": {
-			"bytes": 72801,
-			"sha256": "af2421ee8d2a1c1c84e21f15837456cebe6237f88518a8d4718fea279185ad14"
-		},
-		"craft_72b81742fb73ce6af3e6a0c0.bin": {
-			"bytes": 99795,
-			"sha256": "ca78a14bd83cb939499155663f2ebec99698e0cdf8c0af7056d760f8a6d502e9"
-		},
-		"craft_811c73d0aa06a918b671370f.bin": {
+		"craft_9a893cc8314cda3cfa54fa34.bin": {
 			"bytes": 20100,
 			"sha256": "a948140d6ca8cdce0de4c082a597462273cb436f849ee33522d9d1a098348e33"
 		},
-		"craft_b1ed826b28ced68d63d345d9.bin": {
-			"bytes": 47124,
-			"sha256": "83d131a3277b1976101e96a439fbea2844d964585d62aee2777930b9b7f6cf31"
+		"craft_ad090b747f5a9621b8564de5.bin": {
+			"bytes": 42839,
+			"sha256": "aeb0d7519a0d665b515c96aa353a44d517050c0272d20c5c1921bb1966073226"
 		},
-		"craft_b41cf9b188f39beef10a3f89.bin": {
-			"bytes": 99521,
-			"sha256": "d53518ebd2cf9a20af671408daa23746fdeaf0f6f73b4b9a60989c5d7668d40e"
+		"craft_b9bc515b0b16ba18bfcb69d1.bin": {
+			"bytes": 89825,
+			"sha256": "1df29f83990bca5936d76d2e35581793bac58ca9f681bbc4ed7ba0b00ec1ddc0"
 		},
-		"craft_c80ced0511f11960f084f882.bin": {
-			"bytes": 91109,
-			"sha256": "1a5cf847d51272ba36844345474b9db278a8b066d2dd03333763c3a98988e170"
+		"craft_e31caf471324665189bc4f9c.bin": {
+			"bytes": 48253,
+			"sha256": "57b0ef69e8f381119e1f3f6d582fd28c0754bcaf0ab1e10a76abda0b04eb442f"
 		},
-		"dungeon_86202be56b0acbfdd230241d.bin": {
-			"bytes": 1658646,
-			"sha256": "a4f7aaf4605125d5cdc456e474bb3ef284b555049f6adf3078c72c8dce134de9"
+		"craft_e994858ffcae9f043efa0581.bin": {
+			"bytes": 72331,
+			"sha256": "e0dc74a0ce21a5290c3710df8950edd30bb0d87d6ce0dd93e2be32fc2e0bf65f"
 		},
-		"field_461328eca88e5ea32c3ab387.bin": {
-			"bytes": 3424314,
-			"sha256": "d09cbe574f3d668ca8f539de0a3e36069113c01a25402622032b24c6c0f85b0c"
+		"craft_ea5a63febf488bd1aedabd69.bin": {
+			"bytes": 51640,
+			"sha256": "2709f4e7d187180d649efd0bf76fe19be6ffa93fdf6b38c1df431ee7aee3ee33"
 		},
-		"terrain_a5c5df916cead8463a02c77d.bin": {
-			"bytes": 24957888,
-			"sha256": "1f52dceadb7e76610a2c7bf1af742251d180a89dca7bbce3b99c25f7e8ddaede"
+		"craft_f2be01ad31215bc3d7851931.bin": {
+			"bytes": 63667,
+			"sha256": "17c313e5ce22c1f924c4bef9da4893f0d87d865ce2b2e6d327bac9d0922e813c"
+		},
+		"dungeon_152559f9542b98b6d2abfa35.bin": {
+			"bytes": 1660209,
+			"sha256": "3e3bd9ab1ebc42948465917ba241f32bd0fe0d7ca7481431c956054507002fd9"
+		},
+		"field_5637dd0586825e854d20f927.bin": {
+			"bytes": 3457069,
+			"sha256": "38caab4e2a9f12537bf2bb0322a5e9c7223dba94bb91e6e71b73938361a8a956"
+		},
+		"terrain_7dc32e87795af4548d875f0c.bin": {
+			"bytes": 10136479,
+			"sha256": "c6f63768e1f3d81a3f073868db908afec8789c1d14e217e28496e23e6b55f854"
 		}
 	},
 	"seed": 1

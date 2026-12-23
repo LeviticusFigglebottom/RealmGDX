@@ -289,8 +289,10 @@ func enter() -> Dictionary:
 	if launcher == null:
 		if host != null and host.get("hud") != null:
 			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
 	_entering = true
+	WorldSound.tell(host, "door:open", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 	var slot := int(host.get("local_slot"))
 	var actor: Variant = host.get("player_actor")
 	var pos: Vector3 = (actor as Node3D).global_position if actor is Node3D else Vector3.ZERO
@@ -366,7 +368,7 @@ func _hang_lamp() -> void:
 func _process(_dt: float) -> void:
 	var rig: Variant = host.get("atmosphere_rig") if _lamp != null and host != null else null
 	if rig is AtmosphereRig and is_instance_valid(rig):
-		_lamp.burn((rig as AtmosphereRig).get_hour())
+		_lamp.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 
 
 ## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes
@@ -402,9 +404,9 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 	var target := t_restored + maxi(0, elapsed_min)
 	if entry_minute >= 0:
 		var sky := day_start + entry_minute
-		if sky < t_restored - 720:
-			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step (lane N: the nearer
-			                       # way round; a Chronicle a minute ahead of the sky lost him a day)
+		if t_restored - sky > 720:
+			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step
+		# Less behind than that, an order had run the Chronicle on past the sky: no day is lost for it (it was, before).
 		target = maxi(target, sky + maxi(0, elapsed_min))
 	var clock: Variant = host.get("living_clock")
 	var lc: LivingClock = clock as LivingClock if clock is LivingClock and is_instance_valid(clock) else null
@@ -427,7 +429,7 @@ func pass_time(entry_minute: int, elapsed_min: int) -> Dictionary:
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t_now)
 	if lc != null:
-		lc.set(&"_pending_minutes", float(clampi(target - t_now, 0, maxi(lc.step_minutes - 1, 0))))
+		lc.settle(target - t_now)
 	res["minute_of_day"] = posmod(target, 1440)
 	return res
 

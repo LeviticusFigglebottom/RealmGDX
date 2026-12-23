@@ -81,6 +81,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 // the league pulls it back down.
 constexpr fx kLeagueFear = FXR(40, 100);      // a realm holding over 40% of the world's towns is feared
 constexpr fx kLeagueEase = FXR(30, 100);      // ... and the league disbands once it holds under 30%
+constexpr fx kStrikeMonthly = FXR(6, 100);   // a plot two months old: the monthly chance its leader, of ordinary temper, strikes (cloud U)
 constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ruler of ordinary temper calls a league
 // A realm holding over this share of the world's towns is resented: its towns rise more often (faction_decide). The
 // soak held it at the league's fear: at 0.45-0.50 a frontier colony or a dark-age kingdom kept 0.8 of the world for
@@ -443,6 +444,13 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     }
     if (f.plot) {                                                // the court may uncover the plot
         const Situation& s = w.situation(f.plot);
+        if (living && plot_may_strike(w, f.id)) {                // the plotters' own blow for the crown (players.cpp apply_strike)
+            RngCursor rk(w.R, s.wanting[0], Stream::POL_Plot, 0x57A1ull << 32 | (u64)(u32)(c.tick / TICKS_PER_DAY));
+            const Person& ld = w.person(s.wanting[0]);
+            fx ps = fx_mul(kStrikeMonthly, fx_max(F(3, 10), fx_add(FX_ONE, fx_add(tr(ld, T_BOLD), fx_mul(F(1, 2), tr(ld, T_AMBITIOUS))))));
+            if (ls != FX_ONE) ps = fx_mul(ps, ls);
+            if (rk.chance(ps)) { c.emit(OP_STRIKE, f.id, rk.unit()); return; }
+        }
         i64 members = 0;
         w.each_faction_living(f.id, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s.id) ++members; });
         const Person& lead = w.person(s.wanting[0]);
@@ -514,6 +522,7 @@ void intent_army(Ctx& c) {
     auto move_to = [&](i32 tx, i32 tz) {
         i64 d = dist(a.x, a.z, tx, tz), step = (i64)a.speed * TICKS_PER_HOUR;
         if (w.P.army_speed != FX_ONE && w.live_player()) step = std::max<i64>(1, step * (i64)w.P.army_speed / (i64)FX_ONE);
+        if (w.road_weather.host_loss && w.road_weather_at(a.x, a.z)) step = std::max<i64>(1, step * (10000 - w.road_weather.host_loss) / 10000);   // §20.18
         if (d <= step) c.emit(OP_ARMY_MOVE, a.id, tx, tz);
         else c.emit(OP_ARMY_MOVE, a.id, a.x + (tx - a.x) * step / d, a.z + (tz - a.z) * step / d);
     };
@@ -572,6 +581,8 @@ void intent_army(Ctx& c) {
         RngCursor rs = c.rng(Stream::FIRE_Ignite, goal);         // will the town be put to the torch?
         fx hour = fx_min(prog, F(1, 240));
         if (w.P.siege_rate != FX_ONE && w.live_player()) hour = fx_mul(hour, w.P.siege_rate);
+        // §20.18: a host that lies before a town in deep mud or snow digs and carries by so much less.
+        if (w.road_weather.host_loss && w.road_weather_at(g.x, g.z)) hour = fx_mul(hour, FXR(10000 - w.road_weather.host_loss, 10000));
         // A decree war (cloud U, players.cpp): a realm whose host is beaten and gone cannot hold a town for months. Its
         // siege is over within politics.war_siege_days, so a war already lost comes to its end.
         if (!w.directives.empty() && directive_war(w, a.owner, g.owner) && !party_alive(w, w.faction(g.owner).army))

@@ -221,6 +221,9 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 			news.append("They were due in %s already: %s." % [_place_name(dest), eta])
 		else:
 			news.append("They reckon to reach %s %s." % [_place_name(dest), eta.replace("due ", "")])
+	var fear := ValleyEconomyNews.new(session).carters_fear() if session != null else ""
+	if fear != "":
+		news.append(fear)
 	news.append("%d guards walk with them." % int(p["troops"]))
 	_journal(slot, "Met a caravan on the road", " ".join(news))
 	return _done({"ok": true, "action": "meet", "outcome": "met", "traffic_id": traffic_id,

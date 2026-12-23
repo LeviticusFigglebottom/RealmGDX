@@ -407,7 +407,7 @@ func watch_blaze(slot: int, dt: float, player_pos: Vector3, observers: Array, lo
 	for o: Dictionary in observers:
 		var id := int(o.get("id", 0))
 		var p: Vector3 = o.get("pos", Vector3.INF)
-		if id == 0 or id == pid or not bool(o.get("awake", true)) or p.distance_to(chest) > BLAZE_SEEN_M:
+		if id == 0 or id == pid or not bool(o.get("awake", true)) or p.distance_to(chest) > BLAZE_SEEN_M * float(o.get("sight", 1.0)):
 			continue
 		if los.is_valid() and not bool(los.call(p, player_pos)):
 			continue
@@ -506,6 +506,19 @@ func post_bounty(slot: int, ev: int) -> int:
 func fine_for(ev: int) -> int:
 	var s: Object = store()
 	var e: Dictionary = s.events.get(ev, {})
+	var usual := _usual_fine(ev)
+	# Cloud U laws: a realm that writes a price for the crime (a licence, the wood, a hurt) is asked first. Laying hands
+	# on the watch is no family's quarrel.
+	var book := RealmLawBook.of(session)
+	var dk := int(e.get("deed_kind", -1))
+	if book == null or dk < 0 or dk >= E.DEED_KINDS.size() or String(s.token(int(e.get("subkind", 0)))) == RESIST_SUBKIND:
+		return usual
+	return book.fine(String(E.DEED_KINDS[dk]), usual)
+
+
+func _usual_fine(ev: int) -> int:
+	var s: Object = store()
+	var e: Dictionary = s.events.get(ev, {})
 	if int(e.get("deed_kind", -1)) == E.deed_kind(&"Arson"):
 		if String(s.token(int(e.get("subkind", 0)))) != "granary":
 			return ARSON_CP
@@ -597,6 +610,35 @@ func bounty(slot: int) -> int:
 	return int(c.trials.bounty_by_slot.get(slot, 0)) if c != null else 0
 
 
+## Cloud WE (a stolen horse brought back): the wronged person has their own again and says so. The charge for deed event `ev` is lifted, no
+## guard takes a warrant for it and a late report of it is old news.
+func forgive(slot: int, ev: int) -> void:
+	if ev == 0:
+		return
+	answer_charges(slot, open_charges(slot).filter(func(ch: Dictionary) -> bool: return int(ch.ev) == ev))
+	var s: Object = store()
+	if s != null and s.events.has(ev):
+		PeopleSim._close_warrant(s, ev)
+	_mark_answered(slot, ev)
+
+
+## Cloud WE: whether the watch or the court has had its due for deed event `ev` (a fine paid, a sentence begun, a verdict);
+## a charge that only wore off (decay) was not answered.
+func was_answered(slot: int, ev: int) -> bool:
+	if ev == 0:
+		return false
+	if is_answered(slot, ev):
+		return true
+	var ids := _crime_ids_for(slot, ev)
+	if ids.is_empty():
+		return false
+	var c := cc(slot)
+	for crime: Dictionary in (c.trials.crimes_by_slot.get(slot, []) as Array if c != null else []):
+		if int(crime.get("crime_id", 0)) in ids and bool(crime.get("resolved", false)) and int(crime.get("bounty_delta", 0)) > 0:
+			return true
+	return false
+
+
 # ------------------------------------------------------------------ the one wanted record (AUDIT_1 item 9)
 
 ## THE wanted record of `slot` (one record; everything else reads it): TrialSim's bounty and open charges on the
@@ -651,7 +693,13 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 		return MagicLaw.crime_word(subtype)
 	if subtype == ValleyService.DEED_SUBKIND:
 		return ServiceTerms.words("charge")
+	if subtype == "horse":
+		return "horse theft"                     # cloud WE
 	match kind:
+		"IllegalCasting":
+			return "casting without a licence"
+		"Poach":
+			return "poaching"
 		"Theft", "Pickpocket":
 			return "theft"
 		"Arson":
@@ -662,6 +710,8 @@ static func _crime_word(kind: String, subtype: String = "") -> String:
 			return "murder"
 		"Vandalism":
 			return "damage to property"
+		"Poach":
+			return "poaching"                         # cloud WE
 		"Fine":
 			return "an unpaid fine"
 		"Bribe":
@@ -839,6 +889,9 @@ func refuses_rest(slot: int) -> bool:
 	var d := deeds()
 	if d == null or d.get(&"store") == null:
 		return false
+	var book := RealmLawBook.of(session)
+	if book != null and book.stands("guest_right"):
+		return false                              # cloud U laws: nobody is taken from under an inn's roof
 	return not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() and not disguised(slot)
 
 
@@ -1349,6 +1402,20 @@ func fence_sell(slot: int) -> Dictionary:
 		return {"ok": false, "error": err, "line": why}
 	return {"ok": true, "sold": sold, "paid": paid,
 		"line": "He weighs the goods, counts out %s and the goods vanish under his coat." % VoiceWords.money(paid)}
+
+
+## Cloud WE: the fence buys one stolen thing that is no pack good (a horse), at his cut, with his heat and his lockdown.
+## `thing`: UnderworldSim's goods record. {ok, paid, line}.
+func fence_thing(slot: int, thing: Dictionary) -> Dictionary:
+	var r := _uw_call(slot, func(uw: UnderworldSim) -> Dictionary: return uw.fence_goods(slot, SYNDICATE, thing, now_tick()))
+	if not bool(r.get("ok", false)):
+		return {"ok": false, "error": String(r.get("error", "")),
+			"line": "\"Too many eyes on us this week. Come back when it is quiet.\"" if String(r.get("error", "")) == "fence_lockdown_high_heat" else "\"Not tonight.\""}
+	var paid := int(r.get("payout_cp", 0))
+	var extra := fence_pay(slot, paid) - paid
+	if extra > 0:
+		pay(slot, extra)
+	return {"ok": true, "paid": paid + maxi(0, extra)}
 
 
 ## The fence takes one stolen good to have its marks taken off (UnderworldSim laundering: his fee from the purse,
