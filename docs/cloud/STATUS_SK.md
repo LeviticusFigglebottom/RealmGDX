@@ -2,18 +2,19 @@
 
 **2026-12-23 00:10 UTC: new session started** (carries on from the magic Handoff; INBOX 19:10 ET: magic onto `claude/cloud-z-nextfix` as `claude/cloud-sk-magic-next`).
 
-## Now (2026-12-23, session 3): magic on Z's batch
+## Now (2026-12-23, session 3; 02:55 UTC): magic on Z's batch
 
 | Part | Branch | State |
 | --- | --- | --- |
-| magic on `cloud-z-nextfix` 5eba9717, one merge for Z | `claude/cloud-sk-magic-next` | **WIP**: merged (six conflicts), all SK and magic suites and `test_z_first_hour` running on it |
-| 3. statuses saved and loaded | in the same branch | written; `test_sk_magic_saves`: road part green (rot, water, earth on a foe, a caster's Will; the hero's Will, hush, mantle, burn), barrow part running |
-| 2. `test_life_law`: thefts nobody saw | `claude/cloud-sk-magic-law-next` | measuring |
-| 4. the five missing live proofs | `claude/cloud-sk-magic-proofs-next` | in work |
-| 5. a caster's ten hours against a fighter's | `claude/cloud-sk-magic-balance-next` | in work |
+| magic on `cloud-z-nextfix` 31d22bf7, one merge for Z | `claude/cloud-sk-magic-next` | **WIP, builds.** On the merge with 5eba9717: all 24 SK, magic and first-hour suites green (`test_z_first_hour` 5/5) but MIGHT8, see below; `data_tools_ci` 91/91; overhaul checks rc 0. The merge with 31d22bf7 is not run yet |
+| 3. statuses saved and loaded | in it | done: `test_sk_magic_saves` 6/6 (road, barrow, the hero's Will, hush, mantle, burn; older saves load) |
+| 2. `test_life_law`: thefts nobody saw | `claude/cloud-sk-magic-law-next` 937de264 | cause found (a low crate hid the thief who stood behind it from people beside him); `test_life_law` 22/22 four times running; its last suites run |
+| 4. the five missing live proofs | `claude/cloud-sk-magic-proofs-next` | second seat, lich on foot, wild lair green; the town suite is still red |
+| 5. a caster's ten hours against a fighter's | `claude/cloud-sk-magic-balance-next` | the bench runs, tuning |
 
-**A fault found and fixed on the way:** after a quick load, what spells had left on the bodies of the journey left behind stayed on
-the new bodies with the same names. **For Z, base, not touched:** a quick save keeps no health of the hero: F5 then F9 heals him whole.
+**Faults found and fixed on the way:** after a quick load, what spells had left on bodies stayed on the new bodies of the same names; a mantle
+never reached the war band (2.4 m; they keep 3.1 m); MIGHT8 counted 45 drawn frames for an axe that lands after 27 to 79 (the test's fault).
+**For Z, base, not touched:** a quick save keeps no health of the hero: F5 at 40, F9, and he stands at 100 (measured).
 
 ## Handoff, magic (2026-12-22 22:05 UTC; read this first)
 
