@@ -241,7 +241,7 @@ func plan(lv: Node) -> Dictionary:
 			continue
 		var row: Dictionary = free.pop_at(pick)
 		out["c:" + id] = {"place": want, "side": int(SIDE[mind]), "pos": row["pos"], "yaw": row["yaw"], "sit": row["sit"] if mind != "abstain" or i == 0 else &"",
-			"role": looks.get(String((cs[i] as Dictionary).get("role", "")), looks.get("other", "commoner"))}
+			"role": looks.get(String((cs[i] as Dictionary).get("role", "")), looks.get("other", "commoner")), "resident": _resident(cs[i])}
 	var hl: Array = cfg().get("hearer_looks", ["commoner"])
 	var n := 0
 	for row: Dictionary in free:
@@ -249,6 +249,33 @@ func plan(lv: Node) -> Dictionary:
 			out["h:%d" % n] = {"place": "hearer", "side": 0, "pos": row["pos"], "yaw": row["yaw"], "sit": &"", "role": hl[n % hl.size()]}
 			n += 1
 	return out
+
+
+## The resident of the town who sits as councillor `cd` ("" for the realm's own people).
+static func _resident(cd: Dictionary) -> String:
+	return TownElection.resident_of(int(cd["id"])) if int(cd.get("town", 0)) != 0 else ""
+
+
+## The resident who is in the chamber this evening as the town's chosen councillor ("" on any other), so that he is not at his bench as well.
+static func seated_resident(lv: Node) -> String:
+	if not (state_of(lv) in ["sitting", "risen"]):
+		return ""
+	var c := council(lv)
+	for cd: Dictionary in (c.ledger().factions.get(c.town_faction(), {}) as Dictionary).get("councillors", []):
+		if _resident(cd) != "":
+			return _resident(cd)
+	return ""
+
+
+## How a person of the room looks: the town's resident as he is in the street, anybody else by his role.
+func _looks(lv: Node, s: Dictionary) -> Dictionary:
+	var d := lv.get(&"ai_director") as Object
+	var rs := d.get(&"residents") as ValleyResidents if d != null else null
+	if String(s.get("resident", "")) != "" and rs != null:
+		for a: ValleyResidents.Agent in rs.agents:
+			if a.key == String(s["resident"]):
+				return a.person
+	return {"role": StringName(String(s["role"])), "culture": StringName(_folk(lv))}
 
 
 func _folk(lv: Node) -> String:
@@ -270,7 +297,7 @@ func fill(lv: Node, on: bool) -> void:
 	for id: String in want:
 		var s: Dictionary = want[id]
 		if not _people.has_person(id):
-			_people.person(id, {"role": StringName(String(s["role"])), "culture": StringName(_folk(lv))}, r.at(s["pos"]), float(s["yaw"]), &"idle_look")
+			_people.person(id, _looks(lv, s), r.at(s["pos"]), float(s["yaw"]), &"idle_look")
 		seats[id] = s
 	var sitting := want.values().any(func(s: Dictionary) -> bool: return s["place"] == "speaker")
 	if sitting and _stools.is_empty():
@@ -427,10 +454,7 @@ func floor_card(lv: Node, notice := "") -> void:
 			var won := c.would_win(slot, mid, side)
 			choices.append({"id": "speak:" + side, "text": W("speak_for" if side == "aye" else "speak_against"), "enabled": true,
 				"hint": W("speak_wins", {"names": names(won)}) if not won.is_empty() else W("speak_wins_none")})
-	var rep := c.ledger().get_faction_rep(slot, fid)
-	var seat: Dictionary = FactionLedger.RANK_VERBS["cast_council_vote"]
-	if c.home(slot) == fid and int(rep.get("rank_index", 0)) >= int(seat["min_rank"]) and int(rep.get("standing", 0)) >= int(seat["min_standing"]) \
-			and not (m.get("player_votes", {}) as Dictionary).has(str(slot)):
+	if c.home(slot) == fid and c.ledger().has_ballot(slot, fid) and not (m.get("player_votes", {}) as Dictionary).has(str(slot)):
 		for side: String in ["aye", "nay"]:
 			choices.append({"id": "ballot:" + side, "text": W("ballot_" + side), "hint": W("ballot_hint"), "enabled": true})
 	_present(lv, {"title": W("speak_title"), "subtitle": String(m["title"]), "body": W("speak_done") if spoken else W("speak_body", {"title": m["title"]}),

@@ -55,6 +55,16 @@ and of `towns/council_hall.json` (the council's chamber, TownCouncilHall), when 
     H03 a motion the council may bring (faction_hall.json council.motions) without a line of each side, or lines for no motion
     H04 a word the code asks for is missing, or a prompt does not start with `[@interact] `
     H05 fewer than 8 hearers, or more than the floor holds (12)
+and of `towns/election.json` (the town's election day, TownElection), when the folder has one:
+
+    E01 the day clashes: with market day or its eve (data/ai/valley_clock.json), or with the council's sitting (faction_hall.json)
+    E02 hours out of order (from, crowd, count, until, all before the inns' dusk), or an evening before that is no afternoon
+    E03 not two pledges, or one without words, a platform of the sim's or a motion the hall gives an effect to
+    E04 people: not a resident, an unknown leaning or one outside -100..100, fewer than two for a pledge, too few or an even
+        number of voters
+    E05 a plea that is no platform of the sim's, or without its words
+    E06 a word the code asks for and the file lacks, or one nothing asks for
+    E07 no bound on what one player may do, an offer under the sim's least, or a chance outside 0..100
 
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
@@ -490,6 +500,69 @@ def council_motions(path: Path = FACTION_HALL) -> set[str]:
     return set(json.loads(path.read_text(encoding="utf-8"))["council"]["motions"])
 
 
+TRAITS = {"bold", "kind", "honest", "greedy", "pious", "ambitious", "loyal", "hot"}   # CompanionParty.TRAIT_AXES
+ELECTION_CODE = ROOT / "game" / "world" / "townlife" / "parts" / "town_election.gd"
+
+
+def election_refs(root: Path = ROOT) -> dict:
+    """What an election stands on: the clock, the council, the sim's platforms, the residents, the words the code asks for."""
+    def j(rel: str):
+        return json.loads((root / "data" / rel).read_text(encoding="utf-8"))
+    code = ELECTION_CODE.read_text(encoding="utf-8")
+    calls = [m for line in code.splitlines() for m in re.findall(r"(?<!TownCatalog\.)\bword\((.*)", line)]
+    asked = {w for c in calls for w in re.findall(r'"(\w+)"', c)}
+    must = set(re.findall(r'(?<!TownCatalog\.)\bword\("(\w+)"', code))
+    return {"clock": j("ai/valley_clock.json"), "council": j("progression/faction_hall.json")["council"],
+            "sim": j("politics/election_campaigns.json"), "residents": {r["key"] for r in j("ai/belorgard_residents.json")["residents"]},
+            "asked": asked, "must": must}
+
+
+def validate_election(d: dict, refs: dict) -> list[str]:
+    out: list[str] = []
+    cy, h = d.get("cycle", {}), d.get("hours", {})
+    every, off = cy.get("every_days", 0), cy.get("offset", -1)
+    week, market = refs["clock"]["market_day_every_days"], refs["clock"]["market_day_offset"]
+    sits = refs["council"]["sits_every_days"]
+    if every < 7 or not 0 <= off < every:
+        out.append(f"E01 cycle {cy}: every_days from 7, offset inside it")
+    else:
+        for day in range(off, off + every * week * sits, every):
+            if day % week in (market, (market - 1) % week) or day % sits in (0, sits - 1):      # it sits the evening before it turns
+                out.append(f"E01 day {day}: a market day, its eve or the council's sitting")
+                break
+    order = [h.get(k, -1) for k in ("from", "crowd", "count", "until")]
+    if order != sorted(set(order)) or order[0] < 6 or order[-1] > 18 or not 12 <= h.get("eve", -1) <= 20:
+        out.append(f"E02 hours {h}")
+    platforms = {p["id"] for p in refs["sim"]["platforms"]}
+    pledges = d.get("pledges", {})
+    if len(pledges) != 2:
+        out.append(f"E03 {len(pledges)} pledges, two stand")
+    for pid, p in pledges.items():
+        if pid not in platforms or p.get("motion") not in refs["council"]["motions"] or not all(p.get(k) for k in ("short", "says", "done", "already")):
+            out.append(f"E03 {pid}: platform, motion, short, says, done and already")
+    people = d.get("people", {})
+    for key, p in people.items():
+        t = p.get("traits", {})
+        if key not in refs["residents"] or not t or set(t) - TRAITS or any(not -100 <= v <= 100 for v in t.values()):
+            out.append(f"E04 {key}: a resident with leanings of {sorted(TRAITS)}")
+    for pid in pledges:
+        if sum(p.get("stands") == pid for p in people.values()) < 2:
+            out.append(f"E04 {pid}: fewer than two may stand for it")
+    if d.get("voters", 0) % 2 == 0 or len(people) - len(pledges) < d.get("voters", 0):
+        out.append(f"E04 {d.get('voters')} voters of {len(people)} people")
+    for pid, p in d.get("pleas", {}).items():
+        if pid not in platforms or not p.get("label") or not p.get("care"):
+            out.append(f"E05 {pid}: platform, label and care")
+    words = d.get("words", {})
+    for w in sorted((refs["must"] - set(words)) | (set(words) - refs["asked"])):
+        out.append(f"E06 word '{w}'")
+    lim, o = d.get("limits", {}), d.get("offer", {})
+    if not all(1 <= lim.get(k, 0) <= 3 for k in ("speeches", "bribes")) or o.get("base", 0) < refs["sim"]["bribe_min_units"] \
+            or not 0 <= o.get("told_min", -1) <= o.get("told_max", 101) <= 100:
+        out.append(f"E07 limits {lim}, offer {o}")
+    return out
+
+
 def prop_models() -> set[str]:
     return set(json.loads((ROOT / "data/ai/voxel_props.json").read_text(encoding="utf-8"))["models"])
 
@@ -536,6 +609,9 @@ def main(argv=None) -> int:
     hp = root / "council_hall.json"
     if hp.exists():
         found += validate_hall(json.loads(hp.read_text(encoding="utf-8")), council_motions(), hall_words_asked(HALL_CODE.read_text(encoding="utf-8")))
+    ep = root / "election.json"
+    if ep.exists():
+        found += validate_election(json.loads(ep.read_text(encoding="utf-8")), election_refs())
     for f in found:
         print(f)
     print(f"town_lint: {len(kinds)} kinds, {len(found)} findings")

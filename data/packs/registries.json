@@ -4034,6 +4034,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.election",
+   "match": "themes/*/towns/election.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.blessings",
    "match": "themes/*/towns/blessings.json",
    "collections": []

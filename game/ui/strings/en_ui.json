@@ -912,6 +912,7 @@
     },
     "election.candidate_unnamed": "Unnamed candidate",
     "election.closed_reason": "This ballot has already closed.",
+    "election.count_at_hour": "The town counts its votes itself, on ballot day at {hour}.",
     "election.days_until_ballot": {
       "one": "{count} day until ballot",
       "other": "{count} days until ballot"
