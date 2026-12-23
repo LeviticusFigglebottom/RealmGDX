@@ -123,6 +123,8 @@
   },
   "idle": [
     {"event": "feuds", "verb": "Mediate a feud (the Chronicle's own deed)", "at": "game/quests/quest_director.gd::func deed_mediate_feud"},
+    {"event": "debt (a notice of the board)", "verb": "Settle a debt", "at": "game/quests/quest_director.gd::func deed_settle_debt"},
+    {"event": "a missing person (a notice of the board)", "verb": "Bring the missing home", "at": "game/quests/quest_director.gd::func deed_rescue_missing"},
     {"event": "festivals", "verb": "Enter a festival's tourney", "at": "game/world/festivals/festival_tourney_sim.gd::func enter_tourney"}
   ]
 }

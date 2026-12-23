@@ -6,7 +6,7 @@ extends SceneTree
 ## It judges nothing. One JSON line a run goes to `out=`.
 ##
 ##   gd --headless --fixed-fps 60 --path game --script res://tests/gauges/depth_choices.gd -- out=/tmp/x.jsonl
-##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [days=7] [undo=1]
+##      [start=sandbox] [seed=11] [purse=2000] [only=regex of point ids] [depth=3] [fam=2] [alike=2] [days=7] [undo=1]
 ##      [variants=1] [siege=1]
 ##
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
@@ -20,7 +20,7 @@ const PAGES: Array[StringName] = [&"open_character", &"open_companions", &"open_
 const BATTLE_FRAMES := 5400
 const PACE := 70                  # frames between two presses: what looks once a second (skills, laws) sees each act
 
-var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "mask": ""}
+var opt := {"out": "", "start": "sandbox", "seed": "11", "purse": "2000", "only": "", "depth": "3", "fam": "2", "alike": "2", "days": "7", "undo": "0", "variants": "0", "siege": "0", "mask": ""}
 var mask: RegEx = null            # rows that are no part of the world (depth.py's MASK): a choice that changes only these gets no week
 var chrome := {}                  # the tabs every page of the hub carries
 var p: QP
@@ -535,6 +535,21 @@ func variants(ids: Array) -> void:
 			write({"kind": "disrupt", "what": what, "days": days, "ok": true, "besieged": ValleySiege.of(v).is_besieged(), "offers": await sweep(ids)})
 
 
+## Many points are one card with another face (three carts, fourteen talkers): the first `alike` of each are walked.
+func one_of_a_kind(ids: Array) -> Array:
+	var n := {}
+	var o: Array = []
+	for id: String in ids:
+		var kind := ""
+		for k: String in ["caravan:", "deeds:stall:", "deeds:stall_shut:", "roadlife:", "talk:", "comp:ask:"]:
+			if id.begins_with(k):
+				kind = k
+		n[kind] = int(n.get(kind, 0)) + 1
+		if kind == "" or int(n[kind]) <= int(opt.alike):
+			o.append(id)
+	return o
+
+
 ## The buttons that at least three of the hub's pages share are its tabs, not choices.
 func learn_chrome() -> void:
 	await restore(base_path)
@@ -569,6 +584,9 @@ func _run() -> void:
 	if String(opt.siege) == "1":
 		if not await disrupt("siege"):
 			write({"kind": "note", "text": "no host in the field could lay the siege"})
+			write({"kind": "end", "restores": 0, "restore_checked": 0, "restore_bad": 0, "ms": 0})
+			quit(1)
+			return
 		else:
 			var at := ValleySiege.of(v).lines_pos()
 			p.points = {"side:siege": {"id": "side:siege", "kind": "side", "prompt": "Siege lines", "stand": at, "at": at, "yaw": 0.0, "d": 0.0}}
@@ -601,6 +619,8 @@ func _run() -> void:
 	if String(opt.only) != "":
 		var re := RegEx.create_from_string(String(opt.only))
 		ids = ids.filter(func(x: String) -> bool: return re.search(x) != null)
+	else:
+		ids = one_of_a_kind(ids)
 	if String(opt.variants) == "1":
 		await variants(ids)
 	else:

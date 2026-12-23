@@ -35,10 +35,10 @@ LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warba
 # to be spoken, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in.
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
                   r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
-                  r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick")
+                  r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$")
 # Records: what happened is written down. Alone they are not a change that lasts.
 RECORD = re.compile(r"journal|discovered_rumors|deed_history|deeds_log|/log/|history|line_memory|/seen|toasts|/notices?/|said|last_\w*(tick|day)|"
-                    r"rest_count|skill_book/log|store/(events|info)/|people/log|dialogue/memory|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
+                    r"met_by|_by_encounter|investigation_notes|rest_count|skill_book/log|store/(events|info)/|people/log|dialogue/memory|codex|/count$|visits|KEYF|orientation|discovered|CHRON/players/.*cursor")
 # Owner of a changed row, first match wins.
 OWNERS = [
     ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/(wealth|coin)|realm_collectors/slot|ledger/coin"),
@@ -61,7 +61,7 @@ OWNERS = [
     ("dungeon", r"^DUNG|barrow|site_dungeon"),
 ]
 OWNERS = [(n, re.compile(p)) for n, p in OWNERS]
-SMALL = {"purse", "pack and gear", "shops and prices"}      # what any purchase changes
+SMALL = {"purse", "pack and gear", "shops and prices", "skills"}      # what any purchase changes, and the practice of making it
 
 # System of a moment: first match on "<point> <choices so far> <title>".
 SYSTEMS = [
@@ -195,7 +195,7 @@ def moments(rows):
 
 
 def judge(m):
-    """How many different results the moment's choices have: at once, after a week, and after a week beyond purse and pack."""
+    """How many different results the moment's choices have: at once, after a week, and after a week beyond purse, pack, shop and practice."""
     now = {result(c["now"]) for c in m["choices"]} - {frozenset()}
     week = {result(c["week"]) for c in m["choices"]} - {frozenset()}
     deep = {result(c["week"], SMALL) for c in m["choices"]} - {frozenset()}
@@ -227,7 +227,7 @@ def tables(runs, commit, date):
             seen.add(key)
             uniq.append(m)
     dis = disrupted(runs.get("variants", []))
-    out = ["| System | Moments with a choice | Choices tried | Real decisions (two or more different results) | Take it or leave it | Still different after a week | ... beyond purse, pack and shop | Other systems touched | Interrupted by | Put right |",
+    out = ["| System | Moments with a choice | Choices tried | Real decisions (two or more different results) | Take it or leave it | Still different after a week | ... beyond purse, pack, shop and practice | Other systems touched | Interrupted by | Put right |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     names = ASKED + sorted({m["system"] for m in uniq} - set(ASKED))
     missing, total = [], collections.Counter()
