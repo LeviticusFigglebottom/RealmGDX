@@ -2,6 +2,10 @@
 - branch: NEW = claude/fix-bare-foes @ 60f4e564, OLD = claude/wip-stag-cuts @ 713f8261; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 0 pass, 12 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 12 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+**No difference between the two commits. A deer that runs is never met by the blade (0 of 18 deer), one that is held is always met, with the same health taken in every run.**
+- Why, from the trace: the blade reaches 1.15 m and the lunge adds 0.45; the gaps at the press and after 10 ticks are in the lines below. He runs about a metre in ten ticks, so the blow lands behind him. A deer that flees is out of a dagger's reach before the blow, on both commits.
+- Beside the question: on OLD the barrow's two giant spiders take no health from bolt or cut (EF4, EF5) in all six runs; on NEW in none.
+
 Health taken by the cut (EF2). NEW = 60f4e564, OLD = 713f8261; held = EF_HOLD=1.
 
 | commit | deer | run | hart | buck | yearling |
