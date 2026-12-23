@@ -138,6 +138,7 @@ func _person() -> void:
 	t0 = c.now_tick()
 	for _i in 4:
 		ValleyLawLife.pass_minutes(v, 30)
+	await J.frames(self, 4)                        # (the people's clock is read once a frame)
 	var apart := posmod(ValleyLawLife.of(v).minute_of_day(v) - c.now_tick() % 1440, 1440)
 	_gate("MT2c", c.now_tick() - t0 >= 60 and apart < 60, "half an hour four times (a spell written, Rot learned) is two hours for the town too, not for the sky alone", "%d minutes, the sky %d ahead" % [c.now_tick() - t0, apart])
 
@@ -269,6 +270,7 @@ func _saved() -> void:
 	StationCraft.add_flora(v.session, slot, "herbs", 6)
 	_regard(int(who["id"]), 100)
 	await J.ask_tutor(self, v)
+	var before := _store().opinion(int(who["id"]), ValleyTalk.of(v)._player_person())     # (days of waiting cool a regard a little)
 	if ValleyMagicLife.of(v).card() == null:      # nothing left to ask for: the row is gone, the favour is not
 		_ml()._favour(v)
 	else:
@@ -288,7 +290,7 @@ func _saved() -> void:
 	who = ValleyMagicLife.tutor_of(v)
 	var now := {"owed": c.owed(slot), "open": c.favour_open(slot), "cold": c.knows(slot, "schools", "cold"), "earth": c.knows(slot, "schools", "earth"),
 		"tomes": _tomes().size(), "regard": _store().opinion(int(who["id"]), ValleyTalk.of(v)._player_person())}
-	_gate("MT6", was == now and int(was.owed) == 1 and not bool(was.open) and bool(was.cold) and int(was.tomes) >= 1 and int(was.regard) == 180,
+	_gate("MT6", was == now and int(was.owed) == 1 and not bool(was.open) and bool(was.cold) and int(was.tomes) >= 1 and int(was.regard) == before + 80,
 		"quick save and load keep the favour, the regard, the schools and the book", "%s -> %s" % [was, now])
 
 
@@ -423,8 +425,20 @@ func _until_a_tome() -> int:
 	return -1
 
 
+## The boards of the first stall that somebody keeps, now or some hours on.
+func _any_boards() -> ExchangeWindow:
+	for _i in 10:
+		var w := await _boards()
+		if w != null:
+			return w
+		ValleyLawLife.pass_minutes(v, 150)
+		await J.frames(self, 40)
+	return null
+
+
 func _stall() -> void:
 	var c := _c()
+	_ml().close_card()
 	var wait := _until_a_tome()
 	var left := wait
 	while left > 0:
@@ -435,8 +449,8 @@ func _stall() -> void:
 	await J.frames(self, 80)
 	v.session.surfaces.credit_coin(slot, maxi(0, 300 - c.coin(slot)))
 	v.session.purse.reconcile(slot)
+	var w := await _any_boards()
 	var had := _tomes().map(func(i: ItemModel) -> int: return i.item_id)
-	var w := await _boards()
 	var paid := c.coin(slot)
 	var key := ""
 	var kept := w != null
@@ -489,12 +503,7 @@ func _stall() -> void:
 	var back := not ledger.is_away(slot, it.item_id) and ledger.get_item(slot, it.item_id) != null
 	_gate("MT9c", could and lies and back, "the book is laid down from the pack, lies on the ground and is taken up with the interact key", [could, lies, back, v.interact_prompt()])
 	var coin0 := c.coin(slot)
-	for _i in 6:                                   # the reading took the morning: when the stalls are shut, the next one
-		w = await _boards()
-		if w != null:
-			break
-		ValleyLawLife.pass_minutes(v, 180)
-		await J.frames(self, 40)
+	w = await _any_boards()
 	var sold := w != null and await _deal(w, "mine:%d" % it.item_id)
 	if w != null:
 		await _shut(w)
