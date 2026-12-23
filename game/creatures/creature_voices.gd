@@ -25,6 +25,8 @@ var counts := {"idle": 0, "clip": 0, "greet": 0, "alarm": 0, "foot": 0, "caption
 ## () -> Array of fighting rows ({id, kind, pos, state, hp, fallen}: a bestiary's get_lock_on_candidates) for the
 ## beasts of a dungeon; their wind-up, hurt and death are spoken like the wolves' (`windup`, `hurt`, `kill` rows).
 var fighters: Callable
+## (ear) -> Array of [id, body, pos, clip, running]: the beasts of the open country near the ear (RegionFaunaView.heard).
+var country: Callable
 
 var _doc: Dictionary = {}
 var _rules: Dictionary = {}
@@ -85,6 +87,9 @@ func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardA
 		for g in traffic.groups:
 			if g.mules > 0:
 				_watch(g.id, "mule", g.pos, 0, "", false, gait)
+	if country.is_valid():
+		for w: Array in (country.call(ear) as Array):
+			_watch(int(w[0]), String(w[1]), w[2] as Vector3, 0, String(w[3]), bool(w[4]), "")
 	if combat != null and is_instance_valid(combat):
 		_watch_pack(combat.get(&"_wolves"))
 		_watch_stags(combat.get(&"_stags"))
@@ -195,8 +200,31 @@ func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: S
 		_say(id, species, sp, "windup", p, d, "fight")
 
 
+## The calls of a species; the young of one have its own, higher, and nobody writes them down.
+var _young: Dictionary = {}
+func _row_of(species: String) -> Dictionary:
+	if _species.has(species) or not species.ends_with("_young"):
+		return _species.get(species, {}) as Dictionary
+	if not _young.has(species):
+		var out := (_species.get(species.trim_suffix("_young"), {}) as Dictionary).duplicate(true)
+		for k: Variant in out:
+			if out[k] is Dictionary and (out[k] as Dictionary).has("cue"):
+				var v := out[k] as Dictionary
+				v["pitch"] = float(v.get("pitch", 1.0)) * float(_rules.get("young_pitch", 1.45))
+				v.erase("caption")
+		_young[species] = out
+	return _young[species] as Dictionary
+
+
+## A call that belongs to a clip is said again while the clip goes on: a rattle does not stop because it was heard once.
+func _again(species: String, sp: Dictionary, clip: String) -> bool:
+	var kind := String((sp["clips"] as Dictionary)[clip])
+	var s := float((sp.get(kind, {}) as Dictionary).get("again_s", 0.0))
+	return s > 0.0 and now - float(_last_kind.get(species + "/" + kind, -1000.0)) >= s
+
+
 func _watch(id: int, species: String, p: Vector3, state: int, clip: String, running: bool, gait: String) -> void:
-	var sp: Dictionary = _species.get(species, {}) as Dictionary
+	var sp := _row_of(species)
 	if sp.is_empty():
 		return
 	var d := p.distance_to(_ear)
@@ -216,13 +244,18 @@ func _watch(id: int, species: String, p: Vector3, state: int, clip: String, runn
 	r["clip"] = clip
 	if fresh_run:
 		_alarm(id, species, sp, p, d)
-	elif fresh_clip and (sp.get("clips", {}) as Dictionary).has(clip):
+	elif (sp.get("clips", {}) as Dictionary).has(clip) and _speaks(species, sp, clip, fresh_clip):
 		_say(id, species, sp, String((sp["clips"] as Dictionary)[clip]), p, d, "clip")
 	elif not running:
 		_greet(id, species, sp, r, p, d, gait, state)
 		_idle(id, species, sp, r, p, d)
 	if metres > 0.0 and metres < 3.0:
 		_foot(species, sp, r, p, d, metres, running)
+
+
+func _speaks(species: String, sp: Dictionary, clip: String, fresh: bool) -> bool:      # a herd that takes one pose together says it with one voice
+	var v := sp.get(String((sp["clips"] as Dictionary)[clip]), {}) as Dictionary
+	return _again(species, sp, clip) if v.has("again_s") else fresh
 
 
 func _wait_for(id: int, sp: Dictionary) -> float:

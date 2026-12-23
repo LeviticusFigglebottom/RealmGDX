@@ -145,6 +145,11 @@ func _run() -> void:
 	_ok(not view.drawn.is_empty() and within and far_ok,
 		"near a viewer at %s the pool draws %d group(s): %s of caps %s, %d draw call(s) at most; models ready in %d ms" % [spot, view.drawn.size(), most, caps, most_calls, built_ms])
 	print("  drawn: %s" % ", ".join(view.drawn.map(func(e: Dictionary) -> String: return "%s x%d @%.0fm" % [e["kind"], e["n"], e["d"]])))
+	var told := view.heard(vp)
+	var stray := 0
+	for w: Array in told:
+		stray += 1 if not CreatureLibrary.has(String(w[1])) or String(w[3]) == "" or absf((w[2] as Vector3).y - d.sample_height((w[2] as Vector3).x, (w[2] as Vector3).z)) > 120.0 else 0
+	_ok(not told.is_empty() and stray == 0 and view.heard(Vector3(5000, 0, 5000)).is_empty(), "the voices are told of %d beasts that are drawn, each with its body, its place and what it does (%d astray); far off, of none" % [told.size(), stray])
 	_ok(view.tick_ms_max < 12.0, "a tick costs at most %.2f ms on the main thread %s (cells planned off it; worker batch %.1f ms)" % [view.tick_ms_max, view.tick_parts, view.plan_ms_max])
 	view.tick(1.0 / 30.0, [Vector3(5000, 0, 5000)])
 	_ok(view.drawn.is_empty(), "far from every viewer nothing is drawn")

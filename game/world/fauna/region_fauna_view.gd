@@ -546,6 +546,7 @@ static func _first_clip(c: CreatureCrowd, names: Array) -> String:
 func _draw(picked: Array, dt: float, pts: Array[Vector3] = []) -> void:
 	_built_this_tick = 0
 	_asked_this_tick = 0
+	_drawn = picked
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
 	var refresh := float(_pool.get("ground_y_refresh_s", 0.75))
@@ -621,6 +622,27 @@ func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array, now := fals
 	return rec[0] as PackedFloat32Array
 
 
+## What stands and flies near `ear` as it was last drawn, for the voices: [id, body, pos, clip, runs].
+const HEARD_M := 190.0
+var _drawn: Array = []
+func heard(ear: Vector3) -> Array:
+	var out: Array = []
+	for e: Array in _drawn:
+		var g: Dictionary = e[1]
+		if String(g["cls"]) == "motes" or (g["c"] as Vector2).distance_to(Vector2(ear.x, ear.z)) > HEARD_M:
+			continue
+		var kd: Dictionary = fauna.kinds[String(g["kind"])]
+		var body := String(kd.get("creature", ""))
+		var young := String((FaunaLife.life(kd).get("young", {}) as Dictionary).get("creature", body))
+		var mem: Array = g["m"]
+		for i in mem.size():
+			var m: Dictionary = mem[i]
+			var kid := bool(m.get("kid", false))
+			if m.has("at") and not (hunt != null and hunt.is_out(int(g["id"]), i, kid)):
+				out.append([(int(g["id"]) * 64 + i) ^ 0x46415541, young if kid else body, m["at"], String(m.get("clip", "")), bool(m.get("runs", false))])
+	return out
+
+
 func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, refresh: float, dt: float) -> void:
 	var hs: Dictionary = _herds.get(int(g["id"]), {})
 	var off: Vector2 = hs.get("off", Vector2.ZERO)
@@ -655,6 +677,7 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 		var herd := cr
 		if bool(m.get("kid", false)):
 			if kids == null:
+				m.erase("at")
 				continue
 			cr = kids
 		var clip := ""
@@ -680,6 +703,7 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 		else:
 			clip = _first_clip(cr, IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
 		m["face"] = yaw
+		m["runs"] = moving and not slow
 		if prints and lift <= 0.0 and not floats and (moving or (came and i < 3)):
 			var who := String((FaunaLife.life(kd)["young"] as Dictionary)["creature"]) if bool(m.get("kid", false)) else String(kd.get("creature", ""))
 			if moving:
@@ -690,6 +714,8 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			clip = "swim"
 		elif not moving:
 			clip = cr.by_knees(play, clip)
+		m["clip"] = clip
+		m["at"] = Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)
 		cr.advance(play, clip, dt, (float(kd.get("speed", 7.0)) if not slow else maxf(float(kd.get("amble", 0.0)), 0.7)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
 		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, maxf(ys[i], wl if floats else -INF) + lift, p.y)), play, coat if cr == herd else 0, tint if cr == herd else Color.WHITE)
@@ -727,6 +753,8 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 			gy = sky[clampi(int(((p - c).dot(d) + reach * 0.5) / RegionFauna.FLOOR_STEP_M + 0.5), 0, sky.size() - 1)]
 		var y := gy + float(m["alt"]) + sin(now_t * 0.5 + float(m["ph"]) * TAU) * 1.2
 		var play: CreatureCrowd.Play = plays[i]
+		m["clip"] = clip
+		m["at"] = Vector3(p.x, y, p.y)
 		cr.advance(play, clip, dt, 0.0, 0.3)
 		var s := float(m["s"])
 		var bank := -0.35 * (0.0 if cross else (1.0 if (int(g["id"]) & 1) == 0 else -1.0))

@@ -201,6 +201,8 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices.play = _animal_sound
 	voices.caption_free = func() -> bool: return gate != null and gate.visible_count() == 0
 	voices.fighters = _barrow_fighters
+	if region_fauna != null:
+		voices.country = region_fauna.heard
 	if wild != null:
 		wild.warned.connect(func(species: String, at: Vector3, how: String) -> void:
 			if voices != null:

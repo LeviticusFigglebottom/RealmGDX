@@ -4,6 +4,7 @@ extends SceneTree
 ##   FARM     ten minutes standing by the farm: calls are heard, seldom, from where the animals stand, never the same
 ##            cue twice running, never two of a species close together, and few captions
 ##   EVENTS   a hen scared off, a dog that greets, a cockerel's crow, a herd that bolts, the pack's howl
+##   COUNTRY  the beasts of the lands: a rattle that goes on while the snake stands its ground, a herd with one voice, the young
 ##   NIGHT    the farm sleeps quietly
 ##   SETTINGS calls go out on the SFX bus, and no caption is shown to a player who has switched them off
 ## Run: godot --headless --path game --script res://creatures/tests/test_creature_voices.gd
@@ -61,6 +62,57 @@ func _data() -> void:
 	_ok("DATA", "no animal of the yard or the wilds is without a voice", mute.is_empty(), str(mute))
 
 
+const SILENT := ["cave_beast", "wild_lizard", "storm_eel", "floating_jellyfish", "glow_snail", "stag_beetle", "fire_salamander", "wild_vulture", "sky_ray", "bat"]
+func _country() -> void:
+	var none: Array[YardAnimals] = []
+	var species := AiData.load_doc("animal_voices")["species"] as Dictionary
+	var mute: Array[String] = []
+	var kinds := (DataRoot.load_json("themes/fantasy/lands/fauna.json") as Dictionary).get("kinds", {}) as Dictionary
+	for k: String in kinds:
+		var who := String((kinds[k] as Dictionary).get("creature", ""))
+		if who != "" and not who in SILENT and not species.has(who):
+			mute.append(who)
+	_ok("COUNTRY", "no beast of the lands is mute but those that are", mute.is_empty() and kinds.size() > 40, "%d kinds; %s" % [kinds.size(), mute])
+	var v := CreatureVoices.new(7)
+	var near := {"rows": []}            # a lambda keeps a local as it was: what changes goes into a box
+	v.country = func(_ear: Vector3) -> Array: return near.rows
+	var go := func(secs: float) -> void:
+		for _i in int(secs * 10.0):
+			v.tick(0.1, Vector3.ZERO, "walk", false, none, null, null, null)
+	near.rows = [[1, "rattlesnake", Vector3(5, 0, 0), "stand", false]]
+	go.call(5.0)
+	var before := _count(v, "rattlesnake", "warn")
+	near.rows = [[1, "rattlesnake", Vector3(5, 0, 0), "threat", false]]
+	go.call(10.0)
+	var during := _count(v, "rattlesnake", "warn")
+	near.rows = [[1, "rattlesnake", Vector3(5, 0, 0), "stand", false]]
+	go.call(10.0)
+	_ok("COUNTRY", "a rattlesnake rattles for as long as it stands its ground, and no longer", before == 0 and during >= 4 and during <= 6 and _count(v, "rattlesnake", "warn") == during, "%d, %d, %d" % [before, during, _count(v, "rattlesnake", "warn")])
+	near.rows = []
+	for i in 6:
+		near.rows.append([10 + i, "musk_ox", Vector3(12 + i, 0, 0), "threat", false])
+	go.call(5.0)
+	_ok("COUNTRY", "six musk oxen that close their ring roar with one voice", _count(v, "musk_ox", "warn") == 1, str(_count(v, "musk_ox", "warn")))
+	var pitches := {}
+	v.play = func(cue: StringName, _p: Vector3, _db: float, _r: float, pitch: float, _c: String) -> void: pitches[cue] = pitch
+	near.rows = [[30, "elephant", Vector3(20, 0, 0), "stand", false]]
+	go.call(0.3)
+	near.rows = [[30, "elephant", Vector3(20, 0, 0), "run", true]]
+	go.call(0.3)
+	var old := float(pitches.get(&"elephant_trumpet_1", 0.0))
+	pitches.clear()
+	near.rows = [[31, "elephant_young", Vector3(20, 0, 0), "stand", false]]
+	go.call(0.3)
+	near.rows = [[31, "elephant_young", Vector3(20, 0, 0), "run", true]]
+	go.call(0.3)
+	var calf := float(pitches.get(&"elephant_trumpet_1", 0.0))
+	_ok("COUNTRY", "a calf trumpets like its mother, higher", old > 0.0 and calf > old * 1.3, "%.2f and %.2f" % [old, calf])
+	var deaf := CreatureVoices.new(7)
+	for _i in 100:
+		deaf.tick(0.1, Vector3.ZERO, "walk", false, none, null, null, null)
+	_ok("COUNTRY", "planted: voices that are not told of the lands say nothing of them", deaf.said.is_empty())
+
+
 func _count(v: CreatureVoices, species: String, kind: String) -> int:
 	var n := 0
 	for e in v.said:
@@ -70,6 +122,7 @@ func _count(v: CreatureVoices, species: String, kind: String) -> int:
 
 func _run() -> void:
 	_data()
+	_country()
 	var tmp := OS.get_user_data_dir().path_join("test_creature_voices")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var lv := (ResourceLoader.load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
