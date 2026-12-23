@@ -371,10 +371,10 @@ func _ended(lv: Node, t: TownMatters, row: Dictionary) -> void:
 	var his := {}
 	for k: Variant in (row["said"] as Dictionary).keys() + (row["worked"] as Dictionary).keys() + (row.get("acted", {}) as Dictionary).keys():
 		his[int(String(k))] = true
-	var settled := _settle_wishes(lv, row)
+	var by := _settle_wishes(lv, row)
 	for k: int in his:
 		t.add_news(k, "ends", String(row["id"]), String(row["won"]))
-		if not settled:
+		if k != by:
 			_remember(lv, row, k)
 	for k in SaveGame.SHARED_SECTION:
 		_journal_end(lv, t, row, k)
@@ -458,26 +458,28 @@ static func _ambitions() -> Object:
 
 
 ## A matter that was somebody's own wish ("settles": the ambition's template) is told to PeopleAmbitions, once a claimant, won
-## or not, with the player's deed that brought it about (0 when none did). It writes the event, the mood and the opinions, so
-## where it is here nothing is written besides: true. False without it.
-static func _settle_wishes(lv: Node, row: Dictionary) -> bool:
+## or not, with the player's deed that brought it about (0 when none did). It writes the event, the mood, and what they think
+## of whoever's deed it was: the slot of that one, -1 when it was nobody's (a word, a paper with names) or without it here.
+static func _settle_wishes(lv: Node, row: Dictionary) -> int:
 	var id := String(row["id"])
 	var m := TownMatters.matter(id)
 	var pa := _ambitions() if m.has("settles") else null
 	var d := _session(lv).deeds
 	if pa == null or d == null or not pa.has_method(&"settle"):
-		return false
+		return -1
 	d.ensure()
 	var won := String(row["won"])
 	var deed := 0
+	var by := -1
 	for k: Variant in (row.get("deeds", {}) as Dictionary).keys():
 		if String((row["worked"] as Dictionary).get(k, "")) == won:
 			deed = int((row["deeds"] as Dictionary)[k])
+			by = int(String(k)) if deed != 0 else by
 	for s: String in TownMatters.sides(id):
 		var who := int(d.store.person_by_key(StringName(String((m[s] as Dictionary)["key"]))))
 		if who != 0:
 			pa.call(&"settle", d.store, who, StringName(String(m["settles"])), s == won, deed)
-	return true
+	return by
 
 
 ## The people of a matter think of him by where he stood (their opinion in the town's own store): well when he stood by them,
