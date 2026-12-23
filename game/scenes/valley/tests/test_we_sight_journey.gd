@@ -7,6 +7,7 @@ extends SceneTree
 ##   J2  a storm: the children go in, the market thins, a keeper still trades, the shut stalls lie under a cloth, E at one
 ##       says who is gone and when he is back; fowl and dogs shelter; nobody is posed twice for it (one turn, one plan)
 ##   J3  it passes: the cloths come off and the people are where their day has them
+##   J8  what turned while he slept has long been taken in: nobody walks for it as he wakes
 ##   J4  a plain question in a talk is answered with what truly comes
 ##   J5  sixteen metres from the crag's men in fog nobody stirs and he is told why; PLANTED: the fog lifts and they come
 ##   J6  by night his lantern, lit by its quick key, shows him to all; put out, the dark hides him again
@@ -102,6 +103,7 @@ func _run() -> void:
 		await _j4_talk()
 		await _j5_crag()
 		await _j6_lantern()
+		await _j8_slept()
 	await LJ.finish(self, j)
 	v = null
 	we = null
@@ -308,3 +310,16 @@ func _press_key(code: Key) -> void:
 		e.pressed = down
 		root.push_input(e)
 		await _frames(2)
+
+
+## The weather turns in the hours he sleeps: nobody stands in the storm and walks in before his eyes as he wakes.
+func _j8_slept() -> void:
+	await _esc()
+	for turn: Array in [["clear", "storm"], ["storm", "clear"]]:
+		v.set_live_weather(turn[0])
+		await _to_hour(6.2)
+		v.set_live_weather(turn[1])
+		await _to_hour(14.2)
+		var hard := we.shelter == &"hard"
+		var good := hard and _at("browsing") == 0 and _children_out() == 0 if turn[1] == "storm" else not hard and _at("browsing") > 0
+		_ok(good, "J8 %s when he lay down, %s when he rose: they have long taken it in" % turn, "idling %d, children %d" % [_at("browsing"), _children_out()])

@@ -17,6 +17,7 @@ extends RefCounted
 const WORDS_REL := "realm/weather_words.json"
 const READ_S := 0.25
 const COVER_S := 2.0
+const LEAP_S := 1.0                  # so long after the clock leapt (a night slept) a turn of the weather is an old one
 const CALL_FOR_S := 25.0             # real seconds in which a call may still be made after a turn of the weather
 const SIGN_H := 8                    # a change this near is remarked on
 const STALLS_FROM_H := 7.5
@@ -36,6 +37,7 @@ var said: Array[String] = []         # what was shown to the player here (tests)
 
 var _t := 0.0
 var _cover_t := 0.0
+var _leapt := 0.0
 var _eyes := 1.0
 var _eyes_lit := 1.0
 var _scent := 1.0
@@ -82,6 +84,10 @@ func _minute() -> float:
 func tick(dt: float) -> void:
 	_t += dt
 	_cover_t += dt
+	_leapt = maxf(0.0, _leapt - dt)
+	if director != null and director.clock != null and director.clock.jumped():
+		_leapt = LEAP_S
+		_t = READ_S                  # before the people are put where the new hour has them
 	if _t < READ_S:
 		return
 	var step := _t
@@ -113,14 +119,19 @@ func read(first := false) -> void:
 		y.sheltering = shelter != &""
 	var now := WeatherActs.shelter(v)
 	if director != null and director.settlements != null and is_instance_valid(director.settlements):
-		director.settlements.sky(now, m, first)      # the people of the other settlements go by the same sky
+		director.settlements.sky(now, m, first or _leapt > 0.0)      # the people of the other settlements go by the same sky
 	if now == shelter and not first:
 		return
 	var was := shelter
 	shelter = now
 	if director != null and director.table != null:
-		director.table.sky_turned([] if now == &"" else ["weather_" + String(now)], int(m), first)
+		director.table.sky_turned([] if now == &"" else ["weather_" + String(now)], int(m), first or _leapt > 0.0)
 	if first or director == null:
+		return
+	if _leapt > 0.0:                         # it turned while he slept: they have long gone in or come out
+		_calls.clear()
+		if r != null and not director.clock.jumped():
+			r.settle()
 		return
 	_calls.clear()
 	if now == &"":

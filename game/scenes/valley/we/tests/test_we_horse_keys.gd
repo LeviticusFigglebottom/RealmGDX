@@ -224,9 +224,9 @@ func _take_ride_tie() -> void:
 	home = _vm().rails[HID]["stand"]
 	var way := _trail.duplicate()            # home by the way he came
 	way.reverse()
-	for p: Vector3 in way:
+	for past: Vector3 in way:
 		if _vm().body(slot, HID).global_position.distance_to(home) > 6.0:
-			await _ride(p, 1.6, 12.0)
+			await _ride(past, 1.6, 12.0)
 	var back := await _ride(home, 6.0)
 	_ok("TIE", "the move keys bring her home", back)
 	await _key(&"interact")

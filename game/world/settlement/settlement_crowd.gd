@@ -521,6 +521,7 @@ func sky(asks: StringName, minute: float, first := false) -> void:
 		for a: Agent in tw.agents:
 			a.hours = _hours_under(a, sky_asks)
 			a.hours_was = _hours_under(a, sky_asked)
+			a.synced = a.synced and not first       # put where that weather has them, not walked there
 
 
 ## The day's schedule entries under weather that asks `asks`: whoever would be out of doors, and has no need to, is
