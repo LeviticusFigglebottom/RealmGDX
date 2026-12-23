@@ -30,8 +30,8 @@ const BEL_DIGEST := "ba7fc91e1d7def84/11126"
 ## as steep as it can (biome_flora.json `climbs`; REALM_CLIMB=0 leaves them out: 4337).
 ## Then hawthorn and briar went off the slopes, for what grows where feet and arrows go may not be thorns: 225 fewer; and the oaks and
 ## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
-## The other past made it 6078, the natural slopes 6244.
-const LIVE_DIGEST := "e3d08c7571dbd52b/6244"
+## The other past made it 6078, the natural slopes 6244. Clear ground round everything built (BuiltGround) took 46.
+const LIVE_DIGEST := "707b5885e203055b/6198"
 
 var fails := 0
 
