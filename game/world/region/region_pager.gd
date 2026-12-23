@@ -503,6 +503,39 @@ func _exit_tree() -> void:
 				body.free()
 	if overworld != null and is_instance_valid(overworld) and overworld.bank != null and overworld.bank.region != null:
 		overworld.bank.region.call(&"let_go")          # after the blocks above, which wait for the variants they draw
+	_let_go()
+
+
+## A page knows its blocks and quads, a block its page and its sites, a site its block, the travellers their roadside: rings
+## that count themselves alive for ever. Whoever quick-loaded with the country on kept the whole old country each time (about
+## 320 MB; probe_quickload_kept.gd names it), so the rings are opened when the pager goes.
+func _let_go() -> void:
+	for b in _all_blocks:
+		b.steps.clear()
+		b.out = {}
+		b.runs.clear()
+		b.page = null
+	for run in site_runs:
+		run.block = null
+		run.out = {}
+	for q in _quads:
+		q.page = null
+	for p: Vector2i in pages:
+		var pg: Page = pages[p]
+		pg.blocks.clear()
+		pg.quads.clear()
+	pages.clear()
+	_all_blocks.clear()
+	_near_blocks.clear()
+	_commit.clear()
+	_quads.clear()
+	_quad_busy = null
+	site_runs.clear()
+	_misc_steps.clear()
+	if roadside != null:
+		roadside.travellers = null
+	focus_fn = Callable()
+	priority_fn = Callable()
 
 
 func _process(_dt: float) -> void:

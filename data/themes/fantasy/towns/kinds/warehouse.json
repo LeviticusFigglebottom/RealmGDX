@@ -41,7 +41,7 @@
  "till": [300, 700, 1400, 2600],
  "acts": [
   {
-   "id": "day_labour",
+   "id": "day_labour", "minutes": 360,
    "label": "Hire on for a day's hauling",
    "hint": "Sacks up the hoist, crates down the ramp. Back-breaking work, honest pay.",
    "once_per_day": true,
@@ -58,7 +58,7 @@
    "text": "The clerk chalks your name on the boards. \"Anything you leave there, we'll count.\""
   },
   {
-   "id": "crate_auction",
+   "id": "crate_auction", "minutes": 30,
    "label": "Bid on an unclaimed crate (10 copper)",
    "hint": "Crates nobody came back for. Could be lace. Could be rocks. Could be a dead cat. The factor auctions them each morning.",
    "cost": 10,

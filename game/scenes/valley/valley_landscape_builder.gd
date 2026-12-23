@@ -56,6 +56,7 @@ var max_height: float = 0.0
 var voxel_field: _VoxelFieldT
 var land_rev := _VoxelFieldT.SLOPES_REV      # the ground number its cells are made by (ValleySession.home_land_rev)
 var site_plan: _SitePlanT = null
+var burnt: Array = []                          # site ids to stand burnt out; set before prepare()
 var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
 
 ## Pre-sampled Catmull-Rom polylines for river and roads.
@@ -143,6 +144,9 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_cr
 	lt = Time.get_ticks_usec()
 	site_plan = _SitePlanT.new()
 	site_plan.compute(self, seed_val)
+	for st: Dictionary in site_plan.sites:         # houses a siege burnt (ValleySiege.burnt_sites): grown as shells
+		if burnt.has(String(st.get("id", ""))):
+			st["style"] = {"state": "burnt"}
 	LoadTrace.add("prepare.site_plan", lt)
 	lt = Time.get_ticks_usec()
 	craft_job = null

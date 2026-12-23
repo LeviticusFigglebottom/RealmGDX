@@ -267,6 +267,9 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
 	surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
+	if chronicle != null and chronicle.has_method(&"get_tick"):
+		surfaces.refill_market(mid, int(chronicle.call(&"get_tick")) / 1440, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]), stock,
+			int(cf.get("funds_back_bp", 800)), int(cf.get("stock_back_bp", 2500)))
 	return mid
 
 
@@ -440,16 +443,23 @@ func rest_here(pt: Dictionary) -> Dictionary:
 	var s := _session()
 	var sf: ValleySurfaces = s.get(&"surfaces")
 	var slot := _slot()
+	var fighting := ValleyRest.fight_refusal(host, slot)       # lane N: one rule for every bed
+	if fighting != "":
+		_toast(fighting)
+		return {"ok": false, "error": "fight"}
 	var r := rest(sf, slot, pt["rec"], pt["service"], _chronicle())
 	_reconcile(slot)
 	if bool(r["ok"]):
-		ValleyOrientation.after_rest(host, int(r["rest_count_before"]))
-		_toast(word("rested") % [place_name(pt["rec"]), int(r["paid"])])
-		if host.has_method(&"request_valley_autosave"):
-			host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
+		ValleyOrientation.after_rest(host, int(r["rest_count_before"]), _woken.bind(pt, int(r["paid"])))
 	else:
 		_toast(word("no_bed") % [place_name(pt["rec"]), int(r["rate"])])
 	return r
+
+
+func _woken(pt: Dictionary, paid: int) -> void:
+	_toast(word("rested") % [place_name(pt["rec"]), paid])
+	if host.has_method(&"request_valley_autosave"):
+		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
 
 
 func _reconcile(slot: int) -> void:
