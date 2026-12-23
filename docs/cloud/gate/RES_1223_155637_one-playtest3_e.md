@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_e (final, 19:00 UTC, by GT8)
+# Result 1223_155637_one-playtest3_e (part, 1 to come, 19:00 UTC, by GT8)
 - branch: claude/pc-playtest3@c6f5dee3, some rows @5ab9c11b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -261,5 +261,9 @@ SUMMARY: 10/10 PASS, 0 FAIL
 **Core rows 382 (test_review_loot_rebuild) to 419 (test_db_bosses_e2e), taken by GT8 at the lead's word of 13:23 ET.** Counted as in GT7's, GT4's and GT6's files: the list of b39e1a4d, the five lints first (306 test_wild_scenic_reach, 344 test_world_furnished_inn, 381 test_drop_words). The number stands before each name. Run as the CI script runs them, without extra flags. A red one runs once more alone, then on claude/one 818bd4e4. test_draw_call_count (393) goes last and nearly alone: it needs 5 to 6 GB.
 
 **Which commit:** the rows ran on c6f5dee3; when 5ab9c11b was named (13:49 ET) four were left, three of them begun, and those end on c6f5dee3. test_draw_call_count runs on 5ab9c11b. So do, once more, the two of these rows that meet what is new there (the first morning's words and goals): test_qa_first_hour_and_save_fuzz_bot and test_l10n_runtime_leak_audit. Rows marked _on_5ab9c11b.
+
+**36 of 38 rows were through and green at 18:50 UTC; 393 test_draw_call_count is green on 5ab9c11b (38 checks).** The two repeated on 5ab9c11b are green too.
+
+**The one red: 418 test_db_boss_duels DD1, and it is old.** A player who reads the blows still loses five of the fights: the barrow king by dodge (boss at 32 %) and by guard (21 %), the house founder by guard (4 %), the grey lady by dodge (6 %) and by guard (11 %). The same five with the same health left stood on claude/pc-one-trial 6578bc11 (1223_053618) and on 69aff63f (1223_095739) last night, so it is steady and not of this round; for that reason it was not repeated alone. The trunk 818bd4e4 runs for the verdict (BASE_).
 
 
