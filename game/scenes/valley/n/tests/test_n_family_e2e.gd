@@ -25,7 +25,6 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 
-const LJ := preload("res://tests/life/life_journey.gd")
 
 var _passed := 0
 var _failed := 0

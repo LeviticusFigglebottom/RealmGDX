@@ -71,6 +71,8 @@
   "back": "Back",
   "buy_row": "{item} — {price} {money}",
   "buy_row_hint": "{left} left",
+  "bed_by_day": "Beds are let from dusk ({from}).",
+  "bed_wanted": "No bed here while the watch is after you.",
   "sell_row": "{item} — {price} {money}",
   "sell_row_hint": "You carry {have}.",
   "bought": "You buy {item} for {price} {money}.",

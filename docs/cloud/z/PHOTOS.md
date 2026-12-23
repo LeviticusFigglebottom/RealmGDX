@@ -8,7 +8,7 @@ layer in `chronicle_gd.cpp`; T B9: `save.cpp` `load_bytes`). **Rebuild the Windo
 Journey runs on old native code (and old saves are still refused).
 
 **Conventions.** "NJ" = Title -> New Journey -> Begin (Quick Begin is fine). Unless the entry says otherwise:
-preset Old Empire, seed 11 (most lanes used it). A journey opens at **18:00 on day 1**. Coordinates are valley
+preset Old Empire, seed 11 (most lanes used it). A journey opens at **15:00 on day 1** (18:00 before 22 December: wait with the rest key for the evening shots). Coordinates are valley
 world (x, z) in metres; Belorgard's notice board is at (6.5, -22.5), the market cross (-6, -22), the Sunken
 Flagon's hall (-23, -23.25) with its forecourt to the south around (-22, -14.4), the training yard centre
 (34.75, 16.5), the forge yard (21.75, 15). E = interact. "Sleep" = a night at the Flagon or own bed.
