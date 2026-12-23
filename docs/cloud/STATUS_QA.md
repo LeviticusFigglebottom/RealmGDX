@@ -1,5 +1,14 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 04:08 UTC, QA, URGENT for the lead, before the playtest is published: a tester who still has the 21 December build can lose his new journey.**
+1. Played: a journey saved by `claude/trial-s4b` (e2b820231), then the build of `playtest-2026-12-21` started on the same saves. **Continue is lit and opens an empty journey**: 120 coppers instead of 200, 1 item instead of 14, no quest, no message.
+2. **F5 there writes the empty journey over the real one.** The real one is then only in `quick.rlmsav.bak`, and I expect the next F5 to take that too (not tried). Both builds use the name "Realm" and `user://saves`, so they share the folder by default (read, not tried on Windows).
+3. **Cause, found:** the old build cannot read the barrow of the new save ("DUNG[255].barrow schema_version 4"), and `living_valley.gd` drops the answer: `var init_ld := session.load_valley(...)`, `if ok: ...`, **and no `else`** (line 567 on trial-s4b). A journey that cannot be restored becomes a new one, silently. The old build opens its own saves properly, and the new build its own and those of 18 and 21 December: those are safe.
+4. **The same line is in the new build.** It shows with any save that passes the header and fails inside (tried with a planted newer contract: empty journey, no word). F9 does it right: "The saved journey could not be opened."
+
+**Wanted:** (a) now, in the notes: "Do not open a journey from this build with an older one: it shows an empty journey, and saving there replaces yours. Delete the older build, or copy your saves first." (b) before the build if it can be had: the missing `else`, back to the title with F9's sentence, and nothing saved; then this is the last build that can do it. (c) Raising the save contract does **not** help by itself: I tried 0.5, the old build then refuses as it should, but the Chronicle in the new one refuses it too.
+Steps: `pt_old.gd` on `claude/cloud-qa-pt2`, `part=make` on the new build, `part=load` on the old one, same XDG_DATA_HOME.
+
 **2026-12-23, the third QA session. URGENT for the lead: a second New Journey destroys the first one's save, and nobody is warned. Please do not let the playtest go out before this is mended.**
 Played on `trial-s4b` 180aea6b8 (`pt_oldnew.gd` on `claude/cloud-qa-pt4` b0e51d244), files compared by their sums.
 - **Steps:** New Journey, Begin Journey, F5, quit. Start again: New Journey (it **offers seed 1 again**), Begin Journey, F5, F5. The Load page: "1 saved journey". The first journey's file is in neither `quick.rlmsav` nor its `.bak`. After one F5 it is still in the `.bak`; after two it is gone for good. No word about it on the page or at F5.
