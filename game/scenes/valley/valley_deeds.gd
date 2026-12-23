@@ -716,6 +716,24 @@ func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1
 	return rec
 
 
+## Grain for a hungry town elsewhere (ValleyQuestBoard.grain_calls): its carter loads it at the granary here. Never more
+## than ends the shortage; the Chronicle's grain goes to that town. {ok, measures, more (still missing there), chronicle}.
+func send_grain(slot: int, pos: Vector3, observers: Array, to_sid: int, most: int) -> Dictionary:
+	var n := mini(pack_grain(slot), most)
+	if n <= 0:
+		return {"ok": false, "error": "you carry no grain"}
+	var town: String = session.settlement_name(to_sid)
+	_pack_adjust(slot, 0, -n, "Grain sent to %s" % town, "You gave %s of grain to the carter from %s." % [VoiceWords.count(n, "measure"), town])
+	var rec := record(slot, &"Gift", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "magnitude": 0.8,
+		"subkind": "grain_sent", "place_key": "granary", "chronicle": "deliver_grain", "settlement_id": to_sid, "amount": n * ValleyDeedConsequences.UNITS_PER_MEASURE})
+	var left := ValleyDeedConsequences.shortage(session, to_sid)
+	rec["measures"] = n
+	rec["more"] = maxi(1, int(left.get("measures", 0))) if bool(left.get("open", false)) else 0
+	caption.emit("The carter from %s loads your %s of grain. %s" % [town, VoiceWords.count(n, "measure"),
+		"That is enough to end the hunger there." if int(rec.more) == 0 else "They need %s more." % VoiceWords.count(int(rec.more), "measure")], "deed")
+	return rec
+
+
 ## A crag bandit falls to the player (valley_combat_encounters `combat_hit` with defeated): Kill of an outlaw. The
 ## captain's death is the M4 deed: the watch captain hears it from the player, and the Chronicle's
 ## DEED_KILL_BANDIT_CAPTAIN clears the road.
