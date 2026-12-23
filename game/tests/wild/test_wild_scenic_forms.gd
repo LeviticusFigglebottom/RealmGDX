@@ -238,10 +238,13 @@ func _run() -> void:
 		if WildCountryNests.road_dist(roads, step) > WildCountryNests.road_dist(roads, q) - 9.5 and WildCountryNests.road_dist(roads, q) > 14.0:
 			off.append(str(q))
 	var hill := Hill.new()
-	if WildCountry.steepest(hill, Vector2(0, 0), Vector2(80, 0)) < 0.5 or WildCountry.steepest(hill, Vector2(0, 0), Vector2(0, 80)) > 0.05:
+	if float(WildCountry.look_up(hill, Vector2(0, 0), Vector2(80, 0), 200.0, 2.0)["climb"]) < 0.5 or float(WildCountry.look_up(hill, Vector2(0, 0), Vector2(0, 80), 200.0, 2.0)["climb"]) > 0.05:
 		off.append("the steepest of the way is misread")
-	if not WildCountry.in_view(hill, Vector2(20, 0), Vector2(-60, 0), 200.0, 2.0) or WildCountry.in_view(hill, Vector2(20, 0), Vector2(90, 0), 200.0, 2.0):
+	if bool(WildCountry.look_up(hill, Vector2(20, 0), Vector2(-60, 0), 200.0, 2.0)["hidden"]) or not bool(WildCountry.look_up(hill, Vector2(20, 0), Vector2(90, 0), 200.0, 2.0)["hidden"]):
 		off.append("what the land hides is misread")
+	var two: Array = [{"id": "behind", "points": PackedVector2Array([Vector2(90, 0), Vector2(90, 5)])}, {"id": "before", "points": PackedVector2Array([Vector2(-60, 0), Vector2(-60, 5)])}]
+	if (WildCountry.way_from(hill, two, Vector2(20, 0), 200.0, 2.0)["road"] as Vector2).x > 0.0:
+		off.append("it turns to the road behind the hill, a little nearer, and not to the one that sees it")
 	_gate("SF7", off.is_empty(), "its open side to the road; the way up from it is measured", str(off))
 	print("test_wild_scenic_forms: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)

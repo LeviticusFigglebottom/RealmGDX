@@ -26,6 +26,12 @@ const FARM_POI := "site:farmstead"
 ## What the planner needs of the country. RegionTerrain reads the region's design (never a loaded page: the same
 ## answer whatever is streamed in); tests give their own.
 class CountryTerrain extends WildPlaces.Terrain:
+	func heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+		var out := PackedFloat64Array()
+		out.resize(xs.size())
+		for i in xs.size():
+			out[i] = height(xs[i], zs[i])
+		return out
 	func biome(_x: float, _z: float) -> String:
 		return ""
 	func roads() -> Array:                       # [{id, points: PackedVector2Array}] the country's own roads
@@ -54,6 +60,8 @@ class RegionTerrain extends CountryTerrain:
 		monsters = p_monsters
 	func height(x: float, z: float) -> float:
 		return float(d.call(&"sample_height", x, z))
+	func heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:      # many at once: the native sampler's own way
+		return d.call(&"design_heights", xs, zs)
 	func road_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_road_info", x, z) as Vector2).x
 	func river_edge(x: float, z: float) -> float:
@@ -458,15 +466,15 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 					continue
 				if nests.any(func(n: Dictionary) -> bool: return Vector2((n["pos"] as Vector3).x - q.x, (n["pos"] as Vector3).z - q.z).length() < den_clear_m):
 					continue
-				var row := _row(poi, q, "scenic", {"yaw": road_yaw(roads_v, Vector2(q.x, q.z)), "road": road_point(roads_v, Vector2(q.x, q.z))})
+				var way := way_from(t, roads_v, Vector2(q.x, q.z), seen, ScenicStand.tall_m(poi))
+				var to_road := (way["road"] as Vector2) - Vector2(q.x, q.z)
+				var row := _row(poi, q, "scenic", {"yaw": atan2(to_road.x, to_road.y), "road": way["road"]})
 				if seen > 0.0:
 					tried += 1
 					var rough := unevenness(t, Vector2(q.x, q.z), ScenicStand.radius_of(poi), LEVEL_M)
-					var climb := steepest(t, Vector2(q.x, q.z), row["road"])
-					var beyond := maxf((row["road"] as Vector2).distance_to(Vector2(q.x, q.z)) - seen, 0.0)
-					var hidden := not in_view(t, Vector2(q.x, q.z), row["road"], seen, ScenicStand.tall_m(poi))
-					if rough >= LEVEL_M or climb > RIDE_SLOPE or beyond > 0.0 or hidden:
-						var score := rough + climb * 4.0 + beyond / 40.0 + (1.5 if hidden else 0.0)
+					var beyond := maxf(to_road.length() - seen, 0.0)
+					if rough >= LEVEL_M or float(way["climb"]) > RIDE_SLOPE or beyond > 0.0 or bool(way["hidden"]):
+						var score := rough + 14.0 * maxf(float(way["climb"]) - RIDE_SLOPE, 0.0) + beyond / 20.0 + (3.0 if bool(way["hidden"]) else 0.0)
 						if score < best_s:
 							best_s = score
 							best = row
@@ -481,28 +489,65 @@ func add_scenic(world_seed: int, t: CountryTerrain, out: Array, nests: Array, de
 	return added
 
 
-## From the road, does the land itself leave the top of a thing `tall` metres high at `at` in view? (Farther off than `far` it need not.)
-static func in_view(t: CountryTerrain, at: Vector2, road: Vector2, far: float, tall: float) -> bool:
-	if road.distance_to(at) > far:
-		return true
-	return WildSight.ground_clear(Vector3(road.x, t.height(road.x, road.y) + 1.6, road.y), Vector3(at.x, t.height(at.x, at.y) + maxf(tall * 0.8, 1.0), at.y),
-		func(x: float, z: float) -> float: return t.height(x, z), 3.0, 0.1)
+## The stretch of road a place is best come to from: of the nearest road point and some others about as near, the one whose straight way
+## a horse can climb and from which the land leaves the top of the thing in view. {road: Vector2, climb: metres a metre at the steepest,
+## hidden: the land stands between (only asked within `seen` metres)}.
+static func way_from(t: CountryTerrain, roads: Array, at: Vector2, seen: float, tall: float) -> Dictionary:
+	var near := road_point(roads, at)
+	var near_m := near.distance_to(at)
+	var stops: Array[Vector2] = [near]
+	var far := maxf(near_m * 1.35, minf(seen * 0.95, near_m + 60.0))
+	for rd: Dictionary in roads:
+		var pts: PackedVector2Array = rd["points"]
+		for i in pts.size():
+			if stops.size() >= WAY_STOPS:
+				break
+			var p := pts[i]
+			if p.distance_to(at) <= far and not stops.any(func(o: Vector2) -> bool: return o.distance_to(p) < 24.0):
+				stops.append(p)
+	var best := {}
+	var best_s := INF
+	for road in stops:
+		var w := look_up(t, at, road, seen, tall)
+		var s := maxf(float(w["climb"]) - RIDE_SLOPE, 0.0) * 14.0 + (3.0 if bool(w["hidden"]) else 0.0) + road.distance_to(at) / 400.0
+		if s < best_s:
+			best_s = s
+			best = w
+		if best_s < 0.5:                                 # the nearest will do
+			break
+	return best
 
 
-const SCENIC_TRIES := 40         # spots looked at for one scenic place, those at the wished distance from a road first
+## One straight way from `road` to `at`, its ground read once every 2 m (not beyond 200 m from the place).
+static func look_up(t: CountryTerrain, at: Vector2, road: Vector2, seen: float, tall: float) -> Dictionary:
+	var m := road.distance_to(at)
+	var n := clampi(int(m / 2.0), 1, 100)
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	for i in n + 1:
+		var p := at.move_toward(road, 2.0 * float(i))
+		xs.append(p.x)
+		zs.append(p.y)
+	xs.append(road.x)
+	zs.append(road.y)
+	var hs := t.heights(xs, zs)
+	var climb := 0.0
+	for i in n:
+		climb = maxf(climb, absf(hs[i + 1] - hs[i]) / 2.0)
+	var hidden := false
+	if m <= seen:
+		var top := hs[0] + maxf(tall * 0.8, 1.0)
+		var eye := hs[n + 1] + 1.6
+		for i in range(1, n):
+			if hs[i] > lerpf(top, eye, 2.0 * float(i) / m) - 0.25:
+				hidden = true
+				break
+	return {"road": road, "climb": climb, "hidden": hidden}
+
+
+const WAY_STOPS := 9             # road points looked at for one spot
+const SCENIC_TRIES := 80         # spots looked at for one scenic place, those at the wished distance from a road first
 const SCENIC_APART_M := 120.0    # from any other place at the least (each stands once, so no more is asked); half of it where a land is small
 const LEVEL_M := 1.4             # a form stands on ground no rougher than this from edge to edge, where there is such
 const RIDE_SLOPE := 0.42          # metres up a metre, over two: a horse refuses 36 degrees over her own length (data/ai/mounts.json max_climb_deg), and the ground has steps
 
-
-## The steepest of the straight way from `a` to `b`, metres of height a metre, over 2 m at a time; not beyond 200 m.
-static func steepest(t: CountryTerrain, a: Vector2, b: Vector2) -> float:
-	var n := mini(int(a.distance_to(b) / 2.0), 100)
-	var worst := 0.0
-	var h0 := t.height(a.x, a.y)
-	for i in n:
-		var p := a.move_toward(b, 2.0 * float(i + 1))
-		var h := t.height(p.x, p.y)
-		worst = maxf(worst, absf(h - h0) / 2.0)
-		h0 = h
-	return worst

@@ -10,6 +10,7 @@ const DROP_M := 330.0
 const LIGHT_M := 60.0
 const GAP_R := 2.3                       # half the gap the woods leave from the road to a form, metres
 const GAP_LONGEST_M := 230.0
+const GAP_FAR_M := 60.0
 
 var world: Object = null                 # ground_y_at(x, z)
 var visuals := true
@@ -62,10 +63,12 @@ func ground_held() -> Array:
 		# The gap from the road: whoever goes by looks up it and sees something at its end; a horse goes through.
 		var road: Vector2 = r["road"]
 		var here := Vector2((r["at"] as Vector3).x, (r["at"] as Vector3).z)
-		if road.is_finite() and road.distance_to(here) < GAP_LONGEST_M:
-			var n := int(road.distance_to(here) / 3.0)
+		if road.is_finite():
+			var m := road.distance_to(here)
+			var long := m if m < GAP_LONGEST_M else GAP_FAR_M          # too far for a sight line: the last of the way is kept open all the same
+			var n := int(long / 3.0)
 			for k in n:
-				var c0 := here.lerp(road, float(k + 1) / float(n + 1))
+				var c0 := here.move_toward(road, long * float(k + 1) / float(n + 1))
 				circles.append(Vector3(c0.x, c0.y, GAP_R))
 		if f.has("bare"):
 			var b: Rect2 = f["bare"]
