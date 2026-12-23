@@ -1,6 +1,6 @@
 # STATUS PR
 
-**2026-12-23, 03:52 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
+**2026-12-23, 04:03 UTC.** Your note of 21:58 ET is read. The rules batch for Z is `claude/cloud-pr-rules-one` at `6190b9f62` (on `claude/one` 533491564; 10 suites of 10 green there).
 
 ## Your five points
 | # | State |
@@ -19,13 +19,22 @@
 - The length of a season turns the weather and the talk. Rivers and lakes are offered only with the map that has them.
 
 **Written, last run still queued:** a world of frequent wars opens on one; beasts, the dead and outlaws weigh on the valley's roads by the world's rules; a colony's collector speaks as a neighbour.
-Measured on eight seeds of Shattered Provinces: without the wait the player's own realm is at peace in 4 and no realm is at war in 2; with it, all eight have a war and five have it in the realm he begins in (I said six before; that counted another town). Where the war is others', people name who fights.
+**Correction:** I wrote that all eight seeds of Shattered Provinces open on a war. That was true of the day the wait stopped, not of the day the player arrives: he comes 76 to 196 days later (the date before a holiday), and of five seeds measured then only one still had his war and three had none. The wait now checks the arrival day itself; its gate is running.
 
 **Played by keys** (Dark Age, seed 11, three days, `4d1f3748b`): it reads as its own world in talk and on the board, half so on the road. Three lines spoke against it; two are mended since, not played again.
+
+## `claude/cloud-pr-evening` `b2ba8ca61`: the answer to QA's WORLDS_1 (graded D without it)
+Six suites green, `test_first_evening` 8 of 8, from New Journey in three worlds. **Not played by keys yet.**
+- **The arrival card** says one thing of the world he picked, before it asks its question.
+- **The first stranger** says who rules or what is wrong; a good harvest no longer comes first.
+- **Something to see:** in a war, or where the wild is at its worst, named people come in on foot from the next town on the first day. Never again on a load, never into a save from before.
+- **The night costs more:** in the Dark Age the roads after dark are 2.8 times as busy as in The Old Empire (by day 1.6), and wolves bite 60 % harder and follow farther.
+- **The days that ran backwards on the board:** no clock was wrong. The raid had struck overnight and a new term began. The notice now says "it has struck once already; 3 days before the next".
+- **Prices the other way round** (the Dark Age cheaper than the Empire) are with the centuries part.
 
 ## `docs/cloud/pr/PRESETS.md` (on `claude/cloud-pr-look`)
 All six on the untouched tree. Not kept: Free Cities, Shattered Provinces, Dark Age. Half: Frontier, Old Empire, Wide Country. The second round on the repaired tree is running.
 
 ## Not proved
 - Centuries: the final soak and goldens on the merged tree.
-- No frame seen. `test_wild_road_party` ran past my 600 s limit on this crowded box and is run again with more time; no fault seen in it so far.
+- No frame seen. `test_wild_road_party` ran past my 600 s limit on this crowded box and is run again with more time; it then failed RP4 (a walk-in was drawn but not seen within the walk); the same suite is queued on the tree without my changes, to tell whose it is.
