@@ -7,11 +7,6 @@ extends RefCounted
 
 const PASSABLE := ["open", "door", "bridge", "crawl", "collapse", "flooded", "secret", "lever_gate"]
 
-## A den's count is that of its way; the find and the way round lie in side rooms beside it, two at the most (INBOX_DB 2026-12-23, content).
-const DEN_SIDE := 2
-
-
-
 static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 	var v: Array[String] = []
 	if (plan.get("levels", []) as Array).is_empty():
@@ -134,7 +129,7 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 		var want_lo := int(tr.rooms[0])
 		if nrooms < mini(5, want_lo):
 			v.append("TOO_FEW_ROOMS:%d" % nrooms)
-		if String(plan.get("size", "")) == SiteSize.DEN and (nrooms > (SitePreset.DEN_ROOMS if String(plan.get("preset", "")) != "" else int(tr.rooms[1]) + DEN_SIDE) or (plan.levels as Array).size() != 1):
+		if String(plan.get("size", "")) == SiteSize.DEN and (nrooms > (SitePreset.DEN_ROOMS if String(plan.get("preset", "")) != "" else int(tr.rooms[1])) or (plan.levels as Array).size() != 1):
 			v.append("DEN_TOO_BIG:%d rooms, %d levels" % [nrooms, (plan.levels as Array).size()])
 	return {ok = v.is_empty(), violations = v, reached = (full.reached as Dictionary).size(), rooms = all_ids.size()}
 

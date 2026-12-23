@@ -1,7 +1,7 @@
 class_name SiteSize
 extends RefCounted
 ## The size of a site dungeon, readable from outside (cloud DB "kinds and sizes", docs/cloud/db/KINDS.md): a band
-## from the smallest den (one or two chambers past the mouth, a few minutes) through a hold and a delve to a deep
+## from the smallest den (two or three chambers past the mouth, a few minutes) through a hold and a delve to a deep
 ## delve of many levels (hours). Bands are core data (data/dungeons/site_rules.json `size_bands`: the tiers each
 ## spans, the den's own rules, the minutes a first visit takes); their names and the mouth's line are theme text
 ## (site_text.json `sizes`, kinds' `a_name`); a kind's share of dens is theme data (kinds.json `sizes.den`).
@@ -170,7 +170,7 @@ static func lint(RU: Dictionary, kinds: Dictionary, T: Dictionary) -> Array[Stri
 		if String(S.get("name", "")) == "" or String(S.get("mouth", "")) == "":
 			miss.append("size_text:%s" % String(b))
 	var den_rules: Dictionary = (B.get(DEN, {}) as Dictionary).get("rules", {})
-	if int(den_rules.get("levels", 0)) != 1 or (den_rules.get("rooms", []) as Array).size() != 2 or int((den_rules.get("rooms", [0, 0]) as Array)[1]) > 4:      # (a den is seen through in a few minutes)
+	if int(den_rules.get("levels", 0)) != 1 or (den_rules.get("rooms", []) as Array).size() != 2 or int((den_rules.get("rooms", [0, 0]) as Array)[1]) > 4:
 		miss.append("den:rules")
 	for k: Variant in (kinds.get("kinds", {}) as Dictionary).keys():
 		if String(((T.get("kinds", {}) as Dictionary).get(String(k), {}) as Dictionary).get("a_name", "")) == "":

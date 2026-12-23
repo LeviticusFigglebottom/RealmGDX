@@ -4,7 +4,7 @@ extends SceneTree
 ##      row names species of data/monsters/species.json; SiteSize.lint is clean on the shipped data
 ##   K1 each new kind is reachable in the region: some POI tagged dungeon_entry maps to it (poi_kind), and over 400
 ##      region-like records (those POIs x their biome families) every new kind is planned at least once
-##   K2 dens: a kind with a den share gives dens at tier 1 (and never above it), each one level of 2-3 rooms with no
+##   K2 dens: a kind with a den share gives dens at tier 1 (and never above it), each one level of 2-4 rooms with no
 ##      stair link, lint clean; tiers 1-6 read as hold, hold, delve, delve, deep delve, deep delve
 ##   K3 the mouth line names the kind and the band for every band; the entrance piece of a den stands smaller than a
 ##      deep delve's, and the waymarks grow with the band
@@ -141,7 +141,6 @@ func _run() -> void:
 	_ok("K1", unreached.is_empty() and never.is_empty(), "every new kind is placed by a region dungeon POI and turns up over 440 region-like sites",
 		"unmapped %s, never planned %s; %d kinds seen" % [str(unreached), str(never), seen.size()])
 	# K2 dens and bands
-	var den_rooms: Array = SiteSize.rules(RU, SiteSize.DEN, 1).rooms
 	var dens := 0
 	var den_bad: Array = []
 	var den_above := 0
@@ -160,13 +159,13 @@ func _run() -> void:
 					if String(l.kind) != "surface" and not bool(l.get("shortcut", false)):
 						links += 1
 				var lint := SiteDungeonLint.lint(p, RU)
-				if (p.levels as Array).size() != 1 or int(p.stats.rooms) < int(den_rooms[0]) or int(p.stats.rooms) > int(den_rooms[1]) + SiteDungeonLint.DEN_SIDE or links > 0 or not bool(lint.ok):
+				if (p.levels as Array).size() != 1 or int(p.stats.rooms) < 2 or int(p.stats.rooms) > 4 or links > 0 or not bool(lint.ok):
 					den_bad.append("%s s%d: %d rooms %d levels %s" % [k, s, int(p.stats.rooms), (p.levels as Array).size(), str(lint.violations)])
 	var bands := []
 	for t in range(1, 7):
 		bands.append(SiteSize.band_of_tier(RU, t))
 	_ok("K2", dens >= 40 and den_bad.is_empty() and den_above == 0 and bands == ["hold", "hold", "delve", "delve", "deep_delve", "deep_delve"],
-		"dens at tier 1 only, %d-%d rooms and at most two beside on one level, no stair, lint clean; tiers read as named bands" % [int(den_rooms[0]), int(den_rooms[1])],
+		"dens at tier 1 only, 2-4 rooms on one level, no stair, lint clean; tiers read as named bands",
 		"%d dens, bad %s, above tier 1 %d, bands %s" % [dens, str(den_bad.slice(0, 2)), den_above, str(bands)])
 	# K3 legible from outside
 	var lines: Array = []
