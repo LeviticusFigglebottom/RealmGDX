@@ -42,7 +42,13 @@ The purse stays at 2000 with 160 a day, as decided.
 
 ## 3. A week of mixed work, by keys (`test_n_mixed_week_e2e`)
 
-See STATUS_N for the last run.
+7/7. Mornings at the mill race, afternoons at the face or in the wood by turns; 4680 m walked by the move key, 330 m stepped
+where the body stuck. Earned 184, 168, 224, 145, 160, 145, 134 copper (166 a day). He bought the mare (150) on the first
+day and a war saddle (60) on the last, slept every night in a bed, and held 861 copper at the end. A unit of meat fetched
+48, 46, 38, 34, 27, 28, 28; of stone 48, 42, 39, 38.
+
+That is more than a man, a horse and a wish or two: the default journey's board holds meat and stone at about four times
+their base, and a horse costs nothing to keep. For the lead to say whether that is wanted.
 
 ## 4. The outlying markets (`test_n_away_markets`)
 
@@ -57,3 +63,11 @@ See STATUS_N for the last run.
 
 The produce buyer's card at Belorgard's market cross (`market_cross` + (2.5, 2.5)), by day, with six of one good: the sum
 on the button, "(glutted)" in the facts and the hint under it.
+
+## Tests mended on the way
+
+- `test_n_needs_e2e` NE07 (red on the base): asked for a room at 09:00; it waits for dusk now.
+- `test_n_land_e2e` PEN (red on the base): the crop is ripe in three days and a lone hen fills the basket in four; it waits for both.
+- `test_n_time_e2e` TM08: waits for the Flagon's words when somebody stands in the way.
+
+Red on the base too, not touched: `test_w_fix_forge_live` F2 (5/6 on both).
