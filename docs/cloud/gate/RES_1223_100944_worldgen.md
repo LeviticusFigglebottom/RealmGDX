@@ -21,6 +21,8 @@ seed 3: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, cen
 seed 4: settlement_hamlet_3_b3's door does not face its street (door 14.1 m, centre 16.0 m)
 ```
 
+**test_house_room:** the known red of this lane and no new one: 2 of 20 imperial w3 cottages, the way to the bed_double under 0.9 m, the same as on prod-worldgen2 and on f3419da5 (22 December).
+
 2 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
