@@ -122,3 +122,5 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:53 UTC: 022205 part B, first runs: the standing staff goes down 23 times in 1200 s with the breath, 78 times without; a second run with it clears the barrow after 26. 024951 test_valley_breath: see its RES.
 - 2026-12-23 02:53 UTC: 024951 final: test_valley_breath 9 of 9 on 2b05e7f9, BR2 and BR7 green.
 - 2026-12-23 02:56 UTC: **024947: NS1 is GREEN (66 places, seed 42), not red as expected: the bots stood on seed 11, whose hero's room is another. GT4 runs the same test on seed 11 now.**
+- 2026-12-23 02:58 UTC: **022834_dungeons final: on 7275c47b everything asked is green (way up 6 of 6, journey 13 of 13, hero, fight, interior cut, HUD, leaving_asks), the plant is red.** journey was killed once for memory beside other runs and is green in its second run.
+- 2026-12-23 02:58 UTC: **024947_weapons-stone: with valley_seed = 11 the test finds the fault: seven places so far (7 with full SAFE lines) where the leader stands 2.6 to 3.2 m off on the bier's other side and never strikes. The test should run on seed 11 (or both).** Its end comes in a minute.

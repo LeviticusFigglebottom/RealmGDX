@@ -1,6 +1,6 @@
-# Result 1223_022834_dungeons (part, 02:57 UTC)
+# Result 1223_022834_dungeons (final)
 - branch: claude/prod-vault-heap @ 7275c47b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 6 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 491 objects in 1 runs
+- 7 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 244 objects in 1 runs, 491 objects in 1 runs
 
 - The shipped caches were baked first: the dungeon's file and the manifest differ from the committed ones, the other 14 files are the same. test_leaving_asks is from 021807 (the lead), run here on the newer commit.
 
@@ -48,6 +48,7 @@ SUMMARY test_vault_way_up: 4 passed, 2 failed
 | test_vault_fight | PASS | 68 | 3.9 |  |
 | test_vault_hero | PASS | 56 | 3.9 |  |
 | test_vault_interior_cut | PASS | 42 | 3.8 |  |
+| test_vault_journey | PASS | 303 | 4.8 |  |
 | test_vault_way_up | PASS | 136 | 3.8 |  |
 | test_vault_way_up:plant=heap | red, as the plant must be | 63 | 3.9 |  |
 | test_ws8_vault_hud | PASS | 60 | 3.8 |  |
@@ -57,5 +58,3 @@ test_vault_way_up:plant=heap
   [FAIL] VW2 walking up again, sword and shield: no way of 4-cell rises from cell (340, 8, 349)
   [FAIL] VW2 walking up again, great axe: no way of 4-cell rises from cell (340, 8, 349)
 ```
-
-To come: test_vault_journey
