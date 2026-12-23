@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 7 to come, 18:25 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 6 to come, 18:35 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | again_siege_tunnel | 1 | 190 | 0 | 0 |
 | crypt_plant_stiff | 1 | 194 | 0 | 0 |
 | cult_shrine_plant_deaf | 1 | 197 | 0 | 0 |
+| data_tools | 1 | 1360 | 0 | 0 |
 | haunted_manor_plant_deaf | 1 | 189 | 0 | 0 |
 | mine_plant_forget | 1 | 174 | 0 | 0 |
 | mine_plant_harsh | 1 | 173 | 0 | 0 |
@@ -88,6 +89,61 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   [FAIL] MO11 cult_shrine: 1 in the room and 4 near; 0 called, 0 of them came nearer; 0 boards over: true; 0 stood in them
   [PASS] MO11 cult_shrine: loaded again it does not begin a second time
 SUMMARY test_site_moments: 3 passed, 1 failed
+```
+
+**data_tools** (rc=1, 1360 s)
+```
+15 passed in 1.11s
+28 passed in 0.73s
+321 passed in 2.35s
+39 passed in 0.58s
+19 passed in 0.75s
+25 passed in 0.20s
+21 passed in 0.22s
+3 passed in 0.06s
+1 failed, 47 passed, 1 skipped in 8.50s
+-- FAIL: save_audit tests (9 s)
+-- FAIL: save_audit mapping (--check docs/SAVES.md) (8 s)
+17 passed in 0.13s
+23 passed, 1 skipped in 4.02s
+1 failed, 49 passed in 24.61s
+-- FAIL: input_lint tests (25 s)
+18 passed in 0.27s
+19 passed in 0.17s
+20 passed in 0.55s
+10 passed in 0.11s
+30 passed in 121.82s (0:02:01)
+11 passed in 0.77s
+19 passed in 0.09s
+5 passed in 0.06s
+14 passed in 0.41s
+18 passed in 128.28s (0:02:08)
+22 passed in 0.36s
+27 passed in 11.96s
+15 passed in 0.27s
+14 passed in 0.87s
+14 passed in 1.31s
+12 passed in 10.57s
+407 passed in 59.56s
+-- FAIL: key_text_lint check (no key name in a player sentence: [@action]) (6 s)
+11 passed in 0.07s
+1 failed, 13 passed in 24.37s
+-- FAIL: determinism_lint tests (24 s)
+-- FAIL: raw_rng_lint check (21 s)
+11 passed in 0.09s
+24 passed in 20.09s
+-- FAIL: voice_lint check (VOICE.md 7: no new findings per file) (11 s)
+78 passed in 21.44s
+54 passed in 4.84s
+31 passed in 5.53s
+16 passed in 2.91s
+128 passed in 1.37s
+176 passed in 272.55s (0:04:32)
+8 passed in 0.15s
+3 passed in 0.03s
+11 passed in 2.71s
+5 passed in 0.38s
+== summary (92/99 passed, 1359 s, reports in /tmp/data_tools_ci.wlttZC)
 ```
 
 **haunted_manor_plant_deaf** (rc=1, 189 s)
