@@ -1037,8 +1037,9 @@ func _ensure_ui_built() -> void:
 		_log_visited_lbl.add_theme_font_override(&"font", label_font)
 	_log_visited_lbl.add_theme_font_size_override(&"font_size", 12)
 	_log_visited_lbl.add_theme_color_override(&"font_color", Color("#c7d8a8"))
-	_log_visited_lbl.clip_text = false
-	_log_visited_lbl.size_flags_horizontal = Control.SIZE_SHRINK_END
+	# It grows with every realm seen: it wraps in its half of the line instead of pushing the folio wider.
+	_log_visited_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_log_visited_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log_visited_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_log_visited_lbl.rotation = 0.0
 	log_top.add_child(_log_visited_lbl)
@@ -1213,8 +1214,9 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 
 	# Frame art from the kit: a vellum page for the daylight skins, an iron plate for dark places.
 	var frame_pad := 20.0 if compact else 28.0
-	_overlay_panel.add_theme_stylebox_override(&"panel", Art.slice("forge_iron/plate" if is_dark else "manuscript/page",
-		{content = Vector4(frame_pad + (4.0 if is_dark else 38.0), frame_pad, frame_pad + 4.0, frame_pad)}))   # the page's vine border runs down its left edge
+	var frame := Art.slice("forge_iron/plate" if is_dark else "manuscript/page",
+		{content = Vector4(frame_pad + (4.0 if is_dark else 38.0), frame_pad, frame_pad + 4.0, frame_pad)})   # the page's vine border runs down its left edge
+	_overlay_panel.add_theme_stylebox_override(&"panel", frame)
 
 	var spec := SkinLib.get_skin_spec(_active_skin_id)
 	var ink_col: Color = spec.get("ink_color", Color("#efe8d8") if is_dark else Color("#221e1a"))
@@ -1242,7 +1244,7 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 
 	var safe: Rect2 = Metrics.safe_rect(vs)
 	var target_w := _folio_w(vs)
-	var inner_w := target_w - 2.0 * (frame_pad + 4.0)
+	var inner_w := target_w - frame.get_minimum_size().x
 	# Two cards a row while a card still holds a line of large text; else one under the other.
 	_routes_grid.columns = 2 if text_scale < 1.3 else 1
 	var gaps := (7.0 if compact else 10.0) * float(_routes_grid.columns - 1)
