@@ -121,3 +121,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - 2026-12-23 02:50 UTC: GT4 takes 024947_weapons-stone and 024951_weapons-breath2 (now), then 024748_lead-one, second half of the core list.
 - 2026-12-23 02:53 UTC: 022205 part B, first runs: the standing staff goes down 23 times in 1200 s with the breath, 78 times without; a second run with it clears the barrow after 26. 024951 test_valley_breath: see its RES.
 - 2026-12-23 02:53 UTC: 024951 final: test_valley_breath 9 of 9 on 2b05e7f9, BR2 and BR7 green.
+- 2026-12-23 02:56 UTC: **024947: NS1 is GREEN (66 places, seed 42), not red as expected: the bots stood on seed 11, whose hero's room is another. GT4 runs the same test on seed 11 now.**
