@@ -144,8 +144,8 @@ func _white_home() -> void:
 	var lk := RegionBiomeLook.of_home("taiga", -14.0, 5)
 	var thin := _thinnest(lk)
 	_ok(thin >= 0.99, "a frozen home lies white in field and wood (thinnest snow %.2f)" % thin)
-	var how := lk.pal.get_pixel(RegionBiomeLook.C_SNOW_HOW, 0)
-	lk.pal.set_pixel(RegionBiomeLook.C_SNOW_HOW, 0, Color(1.05, 0.7, how.b, how.a))
+	var how := lk._pal_f[RegionBiomeLook.C_SNOW_HOW]          # what snow_at reads: the copy, not the image
+	lk._pal_f[RegionBiomeLook.C_SNOW_HOW] = Color(1.05, 0.7, how.b, how.a)
 	thin = _thinnest(lk)
 	_ok(thin < 0.9, "planted: snow that thins above the snowline is caught (%.2f)" % thin)
 

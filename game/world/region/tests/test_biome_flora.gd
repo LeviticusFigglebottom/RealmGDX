@@ -20,16 +20,19 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # barn stands now (111, 9) and (120, 12), and three birches and six oaks in the trough west of the stone bridge that was filled to the road's level.
 # Then the wild places got clearings and lanes to the road (ValleySight): 546 plants fewer; without them it is 11634 again. Then no
 # shrub stood in a tree's foot any more: 3 fewer.
-# It was 7f492a19a507ede5/11085: read on nature's branch before the natural slopes were under it; joined with them 178 plants more find a hold.
-const BEL_DIGEST := "43b1a745af026ff2/11263"
+# It was 7f492a19a507ede5/11085: read on nature's branch before the natural slopes were under it; joined with them 178 plants more find a hold
+# (43b1a745af026ff2/11263). Then the slopes' last cures came in (ground number 3: stands, the watering place, the mill race): the same number
+# of plants, some of them a little otherwise on the mended ground.
+const BEL_DIGEST := "646e12a82cf9529d/11263"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
 ## as steep as it can (biome_flora.json `climbs`; REALM_CLIMB=0 leaves them out: 4337).
 ## Then hawthorn and briar went off the slopes, for what grows where feet and arrows go may not be thorns: 225 fewer; and the oaks and
 ## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
-## It was 95c874e9e4693f04/6060, read before the natural slopes were under it (see above): 184 plants more.
-const LIVE_DIGEST := "829c40999256fe37/6244"
+## It was 95c874e9e4693f04/6060, read before the natural slopes were under it (see above): 184 plants more
+## (829c40999256fe37/6244); then the same number again on the ground of number 3.
+const LIVE_DIGEST := "f01f36db5515c65d/6244"
 
 var fails := 0
 
