@@ -27,3 +27,4 @@
 - heartbeat 2026-12-23 12:52 UTC. 1223_124256_weapons-slopes: 0 green, 0 red, 8 to go; z-next4_core: 63 green, 0 red, 361 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
 - 2026-12-23 13:03 UTC: **124256_weapons-slopes (prod-slopes-keep 348afa4fe): test_kept_ground red, the stable stands 0.95 m off when the old journey is loaded inside a running new one; opened from the menu all 70 places are right.** RES has a lead. Seven suites to come.
 - heartbeat 2026-12-23 13:07 UTC. 1223_124256_weapons-slopes: 4 green, 2 red, 2 to go; z-next4_core: 63 green, 0 red, 361 to go; 1223_024748_lead-one: 1 green, 0 red, 209 to go
+- 2026-12-23 13:18 UTC: 124256_weapons-slopes: all eight run, 5 green (test_home_land with them), 3 red, each read in the RES: the stable by quick load, no ground for waystone_cathedral in land 1075298205, a planted fault not caught in belorgard_fit (its base runs).
