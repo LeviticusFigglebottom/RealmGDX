@@ -28,7 +28,10 @@ static func tag(site: Dictionary) -> String:
 	if not (v is Dictionary) or (v as Dictionary).is_empty():
 		return ""
 	var h: Dictionary = v
-	return "|h:%s%s,%s,%s,%d,%s" % ["%s:" % h["trade"] if h.has("trade") else ("own:" if bool(h.get("own", false)) else ""), String(h.get("wealth", "")), String(h.get("role", "")), "+".join(PackedStringArray(h.get("also", []))),
+	var kind := "own:" if bool(h.get("own", false)) else ""
+	if h.has("trade"):
+		kind = String(h["trade"]) + ":"
+	return "|h:%s%s,%s,%s,%d,%s" % [kind, String(h.get("wealth", "")), String(h.get("role", "")), "+".join(PackedStringArray(h.get("also", []))),
 		int(h.get("household", 0)), "+".join(PackedStringArray(h.get("nature", [])))]
 
 
