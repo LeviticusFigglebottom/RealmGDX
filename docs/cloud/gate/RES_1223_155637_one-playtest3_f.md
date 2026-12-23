@@ -133,3 +133,4 @@
 - **All 38 rows have run: 35 green, 3 red, none new.** test_n_fix_barrel_dog has the same five rows red on 818bd4e47; test_n_audit2_e2e is worse there (five rows, here one: this tree mends four). test_n_band_e2e on 818bd4e47 runs now; then each once more alone.
 - test_n_band_e2e on 818bd4e47: the same two PLACES rows, and FIGHT (Maren) red there as well, mended here. So all three reds are the trunk's.
 - test_n_fix_barrel_dog alone on the box: the same five rows. test_n_band_e2e's second run has jobs beside it: its reds are places, not times, and the same in every run.
+- Second runs done, the same rows red. **Rows 420 to 457 are finished: 35 green; test_n_fix_barrel_dog, test_n_audit2_e2e, test_n_band_e2e red, all three on 818bd4e47 too.**
