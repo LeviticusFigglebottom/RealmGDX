@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud DB, spec ledger P43: the ice wight and the storm eel of the Sunken Vault's crypt (VaultCrypt, VaultColdBestiary).
 ## Headless, about a minute and a half.
-##   VC1  both are there, the eel in real water (live matter), in a crypt a body walks down to from the hall; a line on the
+##   VC1  both are there, the eel in real water (live matter), in a crypt that a body reaches on foot from the hall and by the chapel's stair; a line on the
 ##        stair and one at the water's edge come before either has moved
 ##   VC2  the eel gathers for its time, seen, and the water strikes who stands in it; who steps out on dry stone meanwhile is
 ##        not touched
@@ -137,8 +137,8 @@ func _run() -> void:
 	eel = best.the(B.EEL)
 	# VC1
 	var b: DungeonBuilder = d.get("builder")
-	var foot := VaultCrypt.STAIR_FOOT
-	var met := WayT.way_over(b, Vector3i(280, DungeonBuilder.FY, 270), [Vector3i(306, DungeonBuilder.FY - 5, 24), Vector3i(wight.cell as Vector3), Vector3i(eel.cell as Vector3)])
+	# (walked from the crypt's floor outward: up the stair behind the pews, and by the ossuary channel, the drains and the cellar to the hall)
+	var met := WayT.way_over(b, Vector3i(300, DungeonChapel.UY, 53), [Vector3i(306, DungeonBuilder.FY - 5, 24), Vector3i(276, DungeonBuilder.FY, 200), Vector3i(wight.cell as Vector3), Vector3i(eel.cell as Vector3)])
 	var water := best.count_matter(B.ROOM, "water")
 	var lines := vf.lodgers.said
 	hero.global_position = best.cell_to_world(Vector3(330, DungeonChapel.UY + 12, 24))
@@ -149,7 +149,7 @@ func _run() -> void:
 	vf.crypt.tick(DT, vf.rows(), false)
 	eel["wake_m"] = B.EEL_M
 	_ok("VC1", not met.has(false) and water > 300 and best.in_water(Vector3(eel.cell)) and not best.in_water(Vector3(wight.cell)) and first and lines.has(VaultLodgers.line("eel_clue")),
-		"on foot to the stair, the wight and the eel: %s; %d cells of live water; told: %s" % [str(met), water, str(lines)])
+		"on foot between the crypt and the stair, the hall, the wight, the eel: %s; %d cells of live water; told: %s" % [str(met), water, str(lines)])
 
 	# VC2, VP2
 	var mid := at(264, 73)
@@ -234,7 +234,7 @@ func _run() -> void:
 	while held < 30.0:
 		best.tick_combat(DT, vf.rows())
 		held += DT
-		gathered = gathered or String(eel.special) == B.STORM
+		gathered = gathered or (set_in and best.caught and String(eel.special) == B.STORM)
 		if held < 1.0 and best.caught and not set_in:
 			set_in = true
 			where = Vector3(eel.cell)

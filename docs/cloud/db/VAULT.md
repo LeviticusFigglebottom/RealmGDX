@@ -41,7 +41,7 @@ there on foot; planted: a breath without heat).
 ## The crypt: an ice wight and a storm eel (P43)
 
 - **Where**: the crypt under the Sunken Chapel (from the hall by the crack in its north wall, then down the stair behind the
-  north pews): the wight among the sarcophagi, the eel in the flooded south aisle, 3.5 m by 1.1 m of real water. That
+  north pews; or from below, by the inn's cellar, the drains and the ossuary channel): the wight among the sarcophagi, the eel in the flooded south aisle, 3.5 m by 1.1 m of real water. That
   water is live matter (`VaultColdBestiary.flood`: the crypt's own MatterSim arena, water where the builder laid water).
 - **Warned**: rime on the lower steps and smoking breath (a line on the stair); a dead rat with its fur on end in water that
   ticks (a line at the edge). Neither has moved yet.
