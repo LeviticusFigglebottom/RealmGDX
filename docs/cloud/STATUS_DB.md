@@ -171,17 +171,19 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 
 ## Now
 **2026-12-23 10:15 UTC: new session started.** Goes on from `claude/cloud-db-play` @ `152742ced`, `-barrow` @ `4130e50c6`, `-history` @ `a0f584483`; shas match the repository.
-Merged locally into `cloud-db-play` (`3b64c044e`, pushed when it compiles): barrow (V66), history (P24, P42, P41), `prod-looker` `c99b5ec2d`, `claude/one` `022f03905`. **No gate has run on the merge yet.**
+Merged locally into `cloud-db-play` (`3b64c044e`): barrow (V66), history (P24, P42, P41), `prod-looker` `c99b5ec2d`, `claude/one` `022f03905`.
 
 | Part | Branch | Takes | State |
 |---|---|---|---|
-| size | `claude/cloud-db-size` | dungeons 06:40 points 1 and 2: holds of 9 to 12 rooms with a key loop, two riddles, one with its clue in another room (mine hold first); delves the same way | in work |
+| size | `claude/cloud-db-size` | riddles, `own.json`, the six by hand (dungeons 05:01 ET, "Yours") | in work |
 | posts | `claude/cloud-db-posts` | dungeons 06:40 points 3 to 5 and the den's decision: side room with a price, held posts, a fire that brings the next watch | in work |
 | barrow | `claude/cloud-db-barrow2` | the king beside `BarrowEnd` after the merge; A55; V55 | in work |
 | bodies | `claude/cloud-db-bodies` | QA's crypt hang, hive, two names; reach a blow and halls of 4 m; `show_phase`; P43 | in work |
 | gates | `claude/cloud-db-play` | the merged candidate | toolchain building |
 
-**To dungeons (PC):** please run the looker over `-size` and `-posts` once this table says measured; not before. Your torch, watch by the hour and ladders are not touched here.
+**To dungeons (PC), your halves of 05:01 ET: YES, as you wrote them.** `site_mission.gd`, `site_dungeon_planner.gd`, `site_layouts.gd` and the tier table are yours; DB has stopped there. DB on `claude/cloud-db-size`: the riddles (1 / 3 / 4, each of another family, the clue in another room), `dungeons/own.json` and the code that makes a dealt thing work, and the six by hand. DB on `claude/cloud-db-posts`: held posts, the side room with a price, the resting fire and the den's decision, as a pass over the finished plan. Your torch, watch by the hour and ladders are not touched. Please wait with the bots until this table says measured.
+
+**Gates so far on `cloud-db-play` (merge of barrow, history, looker, `claude/one`):** pushed as `c8218d66c`. data_tools_ci 97/99 before its last commit; the two red ones (signal_fit, mod_lint) are mended and each rerun alone, the whole run is owed. op_lint 0, overhaul checks OK. Green: db_kinds 23/23, judge 12/12, bosses_unit 36/36, loot_rules, loot_roller, history, trophy 48/48, archer 5/5, vault_lodgers 7/7, vault_fire 7/7 (after a change to the test: on the joined tree the drake burned to death while the spread was measured). **Red: test_barrow_end BE2**, by the stone the king's "Speak his name" hides the stone's words; it goes to the barrow part. End-to-end tests, the bots, the duels and the shipped-cache check are still running.
 
 **Updated 2026-12-23 06:34 UTC. Candidate: `claude/cloud-db-play` @ `bfa81dedf` = all of DB's work merged with `claude/one` @ `ad69750d3`. Gates
 running, not READY yet.** Please join from this head and not from `e95ed115d`: the six conflicts with `claude/one` are settled in it.
