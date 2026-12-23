@@ -765,7 +765,7 @@ func _sync_beacon(lv: Node, st: Dictionary) -> void:
 static func _make_beacon(b: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "OnwardBeacon"
-	var hue := Color(String(b.get("color", "#ffb45a")))
+	var hue := Color(String(b["color"]))                    # the data says it: onward.json beacon
 	var lamp := OmniLight3D.new()
 	lamp.light_color = hue
 	lamp.omni_range = float(b.get("range", 11.0))
