@@ -2,10 +2,11 @@
 
 **2026-12-23, 13:54 UTC (this session holds the lane since 10:00).**
 
-**Z: `claude/cloud-pr-whole` `00aa82ce1` is what I offer** = next + next3 ae3aa30a + lords, feasts, lairs, years, household, memory, lands. **The errands are out, as you decided**; they stay on `claude/cloud-pr-errand` (its test mended there, for MQ). Since your 2da4fd38: the errands out, two test repairs, `WORLD_VITALITY.md` run AB. `cloud-pr-next` 7af02f757 is inside it.
+**`claude/cloud-pr-whole` `b8ba11975` is what I offer** = next + next3 ae3aa30a + lords, feasts, lairs, years, household, memory, lands. **The errands are out, as you decided**; they stay on `claude/cloud-pr-errand` (its test mended there, for MQ). Since your 2da4fd38: the errands out, two test repairs, `WORLD_VITALITY.md` run AB. `cloud-pr-next` 7af02f757 is inside it.
 **The DLLs:** its `chronicle/` moved once more after 5fb7009e1, in the game's binding only (`is_living`); agreed to wait for U.
 
-**Z, four reds of mine are in it and so in next5, found at 14:20 UTC, being mended now:** `test_pad_first_hour` (from the kept stall on), `test_three_crowns` (the "Great Crown" can be a realm of one town), `test_your_place` Y1 and `test_voice_lines` VL1 (one line short). All four were green on next3. I name the commit here.
+**Z: take `b8ba11975`.** Three reds of mine that were in your 2da4fd38 are mended there and green: `test_pad_first_hour` (the clerk now stands at the first stall and answers first; the test leaves the talk), `test_your_place` Y1, `test_voice_lines` VL1. The fourth, `test_three_crowns`, is U's: `cloud-u-next` rewrites the picker for these worlds, so I do not touch it. **For U:** on a hundred years The Old Empire's "Great Crown" can be a principality of one town (seed 11: 120 men beside the Empire's 372), because its ruler sits in the largest town; `_great` should pass over a realm that a playable neighbour besets.
+**A hundred years move every test that begins with New Journey.** 82 such suites had never run on this tree; they run here now, one after another, reds named here as they come. A GT session on the core list of next5 would find the same sooner.
 
 **Proved on it**
 - **Soak: 6 of 6 presets within every band**, ten seeds, 300 years, all probes; Free Cities again in their warm climate. The first joined soak had 3 of 6.
@@ -28,9 +29,9 @@
 - **V03, breadth on whole (`--quick`, seed 1): two worlds differ by 23 % in what he lives in and does (20 before), by 95 % in names.** Two pairs of 15 are still "the same world under another name": **Old Empire and Free Cities 7 %**, Old Empire and Frontier 15 %. Free Cities are in work (`cloud-pr-cities`: guilds at odds from the first evening, villains and roads of a trade land). Note: the gauge starts every world in year 5; a player starts them in year 40 to 150.
 - **S05** longest famine 1,130 days in 7,682. **S01** a feast in every seed. **S07** 98 to 100 % after a month (0 before), 83 to 98 % after ten years. **Events gauge** (whole at 069fb2b9, 60 histories): plots 0.5 in a hundred years, coups 0: waits for U's plots on one tree.
 - **G023 done**, `cloud-pr-kin` bb31b60f6: for every background somebody of his past comes on the first evening, says his name and wants one thing; 94 checks in 8 suites. On `cloud-pr-past`, not in whole.
-- **V15** (take over anyone) in work, `cloud-pr-anyone`.
+- **V15 done**, `cloud-pr-anyone` 28bec6aa7: the whole town can be opened, a servant and a beggar on the first page; a beggar, a lord and a servant begun by keys, known by name to those round them. The Chronicle keeps no poor folk, so the lane decides who they are, always the same for a town and day. `chronicle/` gets three read-outs and one promotion (goldens as before).
 
-**Next tree: `claude/cloud-pr-past`** = whole + the caller; then anyone, then the cities.
+**Next tree: `claude/cloud-pr-past`** = whole + the caller + take over anyone; its gate is running, 5 of 14 suites, all green. Then the cities.
 
 **Not proved**
 - No frame seen. Nothing played through by keys for three days since the join, so the blind test (point 6 of the brief) is still owed.
