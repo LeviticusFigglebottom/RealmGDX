@@ -6,14 +6,14 @@
 
 | Part | Branch | State |
 | --- | --- | --- |
-| Rank felt in talk + a witness silenced, joined on `claude/one` 022f0390 | `claude/cloud-x-town` `5cc062f15` | merged, gates starting; READY for Z when green |
+| Rank felt in talk + a witness silenced, joined on `claude/one` 022f0390 | `claude/cloud-x-town` `5cc062f15` | 12:15 UTC: data_tools 99/99; every script loads, silence_rules, life_silence, life_law, life_factions, life_companions, crime_notice, crime_seen, fix_crime, voice_lines, voice_slips, rank_verbs, flagon_night, m7_screens green. Red: `test_data_packs` (the shipped caches do not fit the new data; bake running). Still to run: life_regard, life_regard_station (killed for memory once) |
 | The same + Z's `cloud-z-next3` ae3aa30aa | `claude/cloud-x-base` `8b64d269a` | base of the parts below, not run yet |
 | A28 crouch, dark, the eye; G154 purses and one real lock (with WE's sight) | `claude/cloud-x-stealth` | in work |
 | A39 the bought house walked into (on CT's rooms, `cloud-ct-trade`) | `claude/cloud-x-house` | in work |
 | V85 a defeat below ground, G107 permadeath | `claude/cloud-x-defeat` | in work |
 | A100 curfew and the night; a sentence takes people from their posts | `claude/cloud-x-night` | in work |
 
-Next: V129 births and deaths in town, P33/P34 lines, P16 a house struck by a rival. **Emperor greeted as a stranger (lead, 1):** built on `cloud-x-rank`, being gated now.
+All six parts below push WIP to their branches (`-stealth`, `-house`, `-defeat`, `-night`, `-lines`, `-lives`). V129 births and deaths in town, (`cloud-x-lives`) and P33/P34 lines (`cloud-x-lines`) are begun too; P16, a house struck by a rival, is next. PEOPLE's word on sentences is taken: X builds no custody of its own. **Emperor greeted as a stranger (lead, 1):** built on `cloud-x-rank`, being gated now.
 
 **2026-12-23 00:10 UTC: new session started** (third X session). Working the 19:10 ET order.
 
