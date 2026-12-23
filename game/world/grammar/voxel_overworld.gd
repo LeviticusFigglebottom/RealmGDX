@@ -20,6 +20,7 @@ var field: F
 var landscape: ValleyLandscapeBuilder
 var world_seed := 1
 var stats := {}
+var shrub_at := PackedVector2Array() # where shrubs of leaves and canes stand (x, z): they have no body, and a beast with a choice goes round them
 var focus_fn := Callable()          # () -> Array[Vector3]: camera positions of the local players
 
 var _mat: ShaderMaterial
@@ -1210,6 +1211,9 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 		var vname := parts[2]
 		var bl: Array = bank.boxes_for(vname)
 		if bl.is_empty():
+			if not bank.spans_for(vname).is_empty():
+				for at: Transform3D in buckets[key]:
+					shrub_at.append(Vector2(at.origin.x, at.origin.z))
 			continue
 		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
 		var fine := Bank.Fine.on()

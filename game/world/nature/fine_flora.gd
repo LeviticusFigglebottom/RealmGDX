@@ -61,12 +61,10 @@ static func on() -> bool:
 	return OS.get_environment("REALM_FINE_FLORA") != "0"
 
 
-## Collision boxes of a plant from its middle mesh. A tree: one post up to where a rider's head is, from its bark
+## Collision boxes of a tree from its middle mesh (what is no tree: solids(), slabs()): one post up to where a rider's head is, from its bark
 ## at the hip, over the flare of its roots (they are stepped over), then its crown in slices, so a lens is kept out of the leaves.
-static func boxes(arr: Array, tree: bool) -> Array:
+static func boxes(arr: Array) -> Array:
 	var bank: GDScript = load("res://world/foliage/voxel_flora_bank.gd")
-	if not tree:
-		return bank.call(&"boxes_of", arr, 5)
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
@@ -108,22 +106,158 @@ static func boxes(arr: Array, tree: bool) -> Array:
 	return out
 
 
-## The wood of a fallen trunk that a shot meets, in narrow boxes, each inside one of its collision boxes `bl` so a walker meets nothing new.
-static func wood_boxes(v: String, bl: Array) -> Array:
-	var cut: Array[AABB] = []
-	var q: Dictionary = (load("res://world/foliage/voxel_flora_bank.gd").call(&"fine_spec", v) as Dictionary)["p"]
-	var l := float(q["length"])
-	var g := float(q["girth"])
-	for part: Array in [[-l * 0.5 - 0.28, -l * 0.5, 1.25], [-l * 0.5, 0.0, 0.90], [0.0, l * 0.5, 0.72]]:      # the roots, the thick half, the thin
-		var x0 := float(part[0])
-		var rad := g * float(part[2])
-		cut.append(AABB(Vector3(x0, 0.0, -rad), Vector3(float(part[1]) - x0, g * 0.74 + rad, rad * 2.0)))
+## What of a stone, a fallen trunk, a crystal or a cactus stops a man, a lens or a shot: each great piece of drawn stone and wood is a body
+## of its own that follows its drawn corners. Twigs, ferns, flowers and leaves are none; a shrub of leaves and canes has no body at all.
+## `arr`: the near mesh, for that is the one he stands before.
+static func solids(arr: Array, form: String) -> Array:
+	if form in SOFT:
+		return []
+	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var fleshy := form in ["paddles", "shards"]             # flat pads, slim crystals: each of them counts
+	var from := PackedInt32Array()
+	for t in range(0, ii.size(), 3):
+		if kinds[ii[t]].y > 1.5 or fleshy:
+			from.append(t)
+	if form == "rosette":
+		return _heart(vv)
 	var out: Array = []
-	for c: AABB in cut:
-		for bx: Array in bl:
-			var w := c.intersection(AABB((bx[0] as Vector3) - (bx[1] as Vector3) * 0.5, bx[1]))
-			if w.size.x > 0.05 and w.size.y > 0.05 and w.size.z > 0.05:
-				out.append([w.get_center(), w.size, false])
+	for tris: PackedVector3Array in _hanging_together(vv, ii, from):
+		if tris.size() < 24 or (_thickness(tris) < THIN_M and not fleshy):
+			continue
+		var box := AABB(tris[0], Vector3.ZERO)
+		for q: Vector3 in tris:
+			box = box.expand(q)
+		if box.end.y < LOW_M or maxf(box.size.x, maxf(box.size.y, box.size.z)) < 0.2 or box.size.x < 0.02 or box.size.y < 0.02 or box.size.z < 0.02:
+			continue
+		out.append([box.get_center(), box.size, null, Basis.IDENTITY, true, _hull(tris, box)])
+	return out
+
+
+const SOFT := ["mound", "thicket", "tangle", "clump", "bigleaf", "whips"]      # leaves and canes
+const THIN_M := 0.03                  # volume over skin of the thinnest piece that stops a man: a bough 12 cm through
+const LOW_M := 0.12                   # what stands no higher than this is trodden on
+
+
+static func _thickness(tris: PackedVector3Array) -> float:
+	var mid := Vector3.ZERO
+	for q: Vector3 in tris:
+		mid += q / float(tris.size())
+	var skin := 0.0
+	var full := 0.0
+	for t in range(0, tris.size(), 3):
+		var x := (tris[t + 1] - tris[t]).cross(tris[t + 2] - tris[t])
+		skin += x.length() * 0.5
+		full += absf(x.dot(tris[t] - mid)) / 6.0
+	return full / maxf(skin, 0.0001)
+
+
+## The heart of a rosette of swords, where they stand too close to pass: between them, further out, there is room for a leg.
+static func _heart(vv: PackedVector3Array) -> Array:
+	var box := AABB(vv[0], Vector3.ZERO)
+	for q: Vector3 in vv:
+		box = box.expand(q)
+	var half := minf(box.size.x, box.size.z) * 0.18
+	var high := box.end.y * 0.5
+	return [[Vector3(0, high * 0.5, 0), Vector3(half * 2.0, high, half * 2.0), null, Basis.IDENTITY, true, PackedVector3Array()]]
+
+
+## The same for what is built of voxels (graves, columns, hoodoos), whose sides share no corners: each quarter of a metre is parted into
+## the heaps that stand clear of one another there, and like heaps over one another are one body.
+static func slabs(arr: Array) -> Array:
+	const H := 0.25
+	const CELL := 0.125
+	const LIKE := 0.07
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var by := {}                                            # slab -> [the part of each side that lies in it]
+	for t in range(0, ii.size(), 3):
+		var side := PackedVector3Array([vv[ii[t]], vv[ii[t + 1]], vv[ii[t + 2]]])
+		var y0 := minf(side[0].y, minf(side[1].y, side[2].y))
+		var y1 := maxf(side[0].y, maxf(side[1].y, side[2].y))
+		var k0 := int(floor(y0 / H + 0.001))
+		for k in range(k0, maxi(int(ceil(y1 / H - 0.001)) - 1, k0) + 1):
+			var part := side
+			if y1 - y0 > 0.001:
+				part = Geometry3D.clip_polygon(side, Plane(Vector3.UP, float(k + 1) * H + 0.0005))
+				part = Geometry3D.clip_polygon(part, Plane(Vector3.DOWN, 0.0005 - float(k) * H))
+			if part.size() > 2:
+				if not by.has(k):
+					by[k] = []
+				(by[k] as Array).append(part)
+	var ks: Array = by.keys()
+	ks.sort()
+	var made: Array = []                                    # [last slab, box, points, first slab]
+	for k: int in ks:
+		var heap := {}                                      # cell -> heap's number
+		var heaps: Array = []                               # [cells, points]
+		for part: PackedVector3Array in by[k]:
+			var r := Rect2(part[0].x, part[0].z, 0.0, 0.0)
+			for q: Vector3 in part:
+				r = r.expand(Vector2(q.x, q.z))
+			heaps.append([[], part])
+			var at := heaps.size() - 1
+			for cx in range(int(floor(r.position.x / CELL + 0.01)), int(ceil(r.end.x / CELL - 0.01)) + 1):
+				for cz in range(int(floor(r.position.y / CELL + 0.01)), int(ceil(r.end.y / CELL - 0.01)) + 1):
+					var ce := Vector2i(cx, cz)
+					var other: int = heap.get(ce, at)
+					if other != at:                         # two heaps touch: one, under the older's number
+						for moved: Vector2i in heaps[at][0]:
+							heap[moved] = other
+						(heaps[other][0] as Array).append_array(heaps[at][0])
+						heaps[other][1] = (heaps[other][1] as PackedVector3Array) + (heaps[at][1] as PackedVector3Array)
+						heaps[at] = [[], PackedVector3Array()]
+						at = other
+					if not heap.has(ce):
+						heap[ce] = at
+						(heaps[at][0] as Array).append(ce)
+		for hp: Array in heaps:
+			var on: PackedVector3Array = hp[1]
+			if on.is_empty():
+				continue
+			var box := AABB(on[0], Vector3.ZERO)
+			for q: Vector3 in on:
+				box = box.expand(q)
+			var joined := false
+			for o: Array in made:
+				var was: AABB = o[1]
+				if int(o[0]) == k - 1 and k - int(o[3]) < 6 and absf(was.position.x - box.position.x) < LIKE and absf(was.position.z - box.position.z) < LIKE and absf(was.end.x - box.end.x) < LIKE and absf(was.end.z - box.end.z) < LIKE:
+					o[0] = k
+					o[1] = was.merge(box)
+					o[2] = (o[2] as PackedVector3Array) + on
+					joined = true
+					break
+			if not joined:
+				made.append([k, box, on, k])
+	var out: Array = []
+	for o: Array in made:
+		var box: AABB = o[1]
+		if box.size.x < 0.05 or box.size.y < 0.02 or box.size.z < 0.05 or box.end.y < LOW_M:
+			continue
+		out.append([box.get_center(), box.size, null, Basis.IDENTITY, true, _hull(o[2], box)])
+	return out
+
+
+## The corners that make the hull of a piece, some fifty at most, as parts of its box (-0.5 .. 0.5).
+static func _hull(on: PackedVector3Array, box: AABB) -> PackedVector3Array:
+	var unit := {}
+	for q: Vector3 in on:
+		unit[((q - box.get_center()) / box.size).snappedf(0.001)] = true
+	var got := {}
+	for k in 64:                                            # ways spread evenly over the sphere
+		var y := 1.0 - (float(k) + 0.5) / 32.0
+		var way := Vector3(cos(2.39996 * float(k)) * sqrt(1.0 - y * y), y, sin(2.39996 * float(k)) * sqrt(1.0 - y * y))
+		var best := Vector3.ZERO
+		var most := -INF
+		for q2: Vector3 in unit:
+			if q2.dot(way) > most:
+				most = q2.dot(way)
+				best = q2
+		got[best] = true
+	var out := PackedVector3Array()
+	for c: Vector3 in got:
+		out.append(c)
 	return out
 
 
@@ -155,41 +289,12 @@ static func _stems(arr: Array, low: float) -> Array:
 	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	var up := {}                                            # a corner -> the corner that speaks for it
-	var root := func(k: Vector3i) -> Vector3i:
-		var at: Vector3i = k
-		var over: Vector3i = up[at]
-		while over != at:
-			var next: Vector3i = up[over]
-			up[at] = next
-			at = next
-			over = up[at]
-		return at
-	var own: Array[Vector3i] = []
-	var from: PackedInt32Array = []
+	var from := PackedInt32Array()
 	for t in range(0, ii.size(), 3):
-		if kinds[ii[t]].y <= 1.5:
-			continue
-		var ks: Array[Vector3i] = []
-		for k in 3:
-			var key := Vector3i((vv[ii[t + k]] * 500.0).round())
-			if not up.has(key):
-				up[key] = key
-			ks.append(key)
-		up[root.call(ks[1])] = root.call(ks[0])
-		up[root.call(ks[2])] = root.call(ks[0])
-		own.append(ks[0])
-		from.append(t)
-	var by := {}
-	for i in own.size():
-		var r0: Vector3i = root.call(own[i])
-		if not by.has(r0):
-			by[r0] = PackedVector3Array()
-		for k in 3:
-			by[r0].append(vv[ii[from[i] + k]])
+		if kinds[ii[t]].y > 1.5:
+			from.append(t)
 	var out: Array = []
-	for r1: Vector3i in by:
-		var tris: PackedVector3Array = by[r1]
+	for tris: PackedVector3Array in _hanging_together(vv, ii, from):
 		var y0 := INF
 		var y1 := -INF
 		for q: Vector3 in tris:
@@ -211,6 +316,39 @@ static func _stems(arr: Array, low: float) -> Array:
 			tris = both
 		out.append(tris)
 	return out
+
+
+## The sides `from` (first corner of each) in heaps that hang together, corner on corner, as [a, b, c, a, b, c...].
+static func _hanging_together(vv: PackedVector3Array, ii: PackedInt32Array, from: PackedInt32Array) -> Array:
+	var up := {}                                            # a corner -> the corner that speaks for it
+	var root := func(k: Vector3i) -> Vector3i:
+		var at: Vector3i = k
+		var over: Vector3i = up[at]
+		while over != at:
+			var next: Vector3i = up[over]
+			up[at] = next
+			at = next
+			over = up[at]
+		return at
+	var own: Array[Vector3i] = []
+	for t: int in from:
+		var ks: Array[Vector3i] = []
+		for k in 3:
+			var key := Vector3i((vv[ii[t + k]] * 500.0).round())
+			if not up.has(key):
+				up[key] = key
+			ks.append(key)
+		up[root.call(ks[1])] = root.call(ks[0])
+		up[root.call(ks[2])] = root.call(ks[0])
+		own.append(ks[0])
+	var by := {}
+	for i in own.size():
+		var r0: Vector3i = root.call(own[i])
+		if not by.has(r0):
+			by[r0] = PackedVector3Array()
+		for k in 3:
+			by[r0].append(vv[ii[from[i] + k]])
+	return by.values()
 
 
 ## Where the plane at height y cuts a stem.

@@ -28,6 +28,7 @@ var variants := {}                   # id -> spec (from the data)
 var arrays := {}                     # id (and id@far) -> mesh arrays
 var meshes := {}                     # id (and id@far) -> ArrayMesh
 var boxes := {}                      # solid id -> collision boxes (VoxelFloraBank.boxes_of)
+var spans := {}                      # solid id, no tree -> boxes over all that is drawn of it (VoxelFloraBank.spans_for)
 var voxels := {}                     # 1/16 m understory id -> PackedInt32Array [dx, dy, dz, id, ...]
 var info := {}                       # id -> {ms, ids, tris, floating_vox, floating_cells}
 var build_ms := 0
@@ -140,7 +141,7 @@ func _work() -> void:
 			m.surface_set_material(m.get_surface_count() - 1, gmat)
 			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		var fm: ArrayMesh = Kit.to_mesh(res["far"], mat) if res.has("far") else null
-		var bx: Array = Bank.for_shots(v, res["arrays"], Bank.boxes_of(res["arrays"], 5), false) if is_solid(v) and not (res["arrays"] as Array).is_empty() else []
+		var bx: Array = Bank.for_shots(v, Bank.boxes_of(res["arrays"], 5) if is_tree(v) or not Fine.on() else Fine.slabs(res["arrays"])) if is_solid(v) and not (res["arrays"] as Array).is_empty() else []
 		_mutex.lock()
 		arrays[v] = res["arrays"]
 		meshes[v] = m
@@ -152,6 +153,8 @@ func _work() -> void:
 			meshes[v + FAR_SUFFIX] = fm
 		if is_solid(v):
 			boxes[v] = bx
+			if not is_tree(v):
+				spans[v] = Bank.boxes_of(res["arrays"], 5)
 		if res.has("voxels"):
 			voxels[v] = res["voxels"]
 		info[v] = res["info"]
@@ -171,7 +174,13 @@ func _store_fine(v: String, mat: Material, gmat: Material) -> void:
 			m.surface_set_material(m.get_surface_count() - 1, gmat)
 			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		ms.append(m)
-	var bx: Array = Bank.for_shots(v, lv[1]["arrays"], Fine.boxes(lv[1]["arrays"], is_tree(v)), true, lv[1].get("stout", []) if is_tree(v) else null) if is_solid(v) else []
+	var bx: Array = []
+	var room: Array = []
+	if is_solid(v) and is_tree(v):
+		bx = Bank.for_shots(v, Fine.boxes(lv[1]["arrays"]), lv[1].get("stout", []))
+	elif is_solid(v):
+		bx = Bank.for_shots(v, Fine.solids(lv[0]["arrays"], String((variants[v] as Dictionary)["form"])))
+		room = Bank.boxes_of(lv[1]["arrays"], 5)
 	_mutex.lock()
 	arrays[v] = lv[1]["arrays"]
 	meshes[v] = ms[1]
@@ -184,6 +193,8 @@ func _store_fine(v: String, mat: Material, gmat: Material) -> void:
 		meshes[v + FAR_SUFFIX] = ms[2]
 	if is_solid(v):
 		boxes[v] = bx
+		if not is_tree(v):
+			spans[v] = room
 	info[v] = {"ids": 0, "missing": [], "tris": int(float((lv[1]["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size()) / 3.0), "ms": (Time.get_ticks_usec() - t0) / 1000.0}
 	_busy -= 1
 	_mutex.unlock()
