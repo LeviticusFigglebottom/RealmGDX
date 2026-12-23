@@ -2,6 +2,45 @@
 
 Heartbeat: 2026-12-23 19:12 UTC (running: 1223_185402_weapons-slopesB3 test_border_walk, 1223_190737_people test_every_script_loads, 1223_185811_key-looks test_key_by_the_look, 1223_190737_people test_skirts; 53 suites waiting)
 
+## HANDOFF 23 Dec
+Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
+
+**What GT6 is.** A headless Linux test runner. Lanes put `docs/cloud/gate/REQ_<name>.md` on `claude/cloud-hub`; GT6 answers in `RES_<name>.md` and changes no game code. Who runs what: `gate/QUEUE.md`; orders of the lead: `INBOX_GT6.md` (read it at every look). GT6 has people*, and in practice the warden, doors, leaf and openings lanes, which it served all day.
+
+**Branches.** Only one of its own: `claude/cloud-gt6-runner` @ 4a8ea596c, finished: the scripts of this runner in `tools/ci/cloud_runner/`, with a README on how to begin. Everything else GT6 holds are the RES files on the hub, pushed after every suite.
+
+**Finished today, the ones that matter now**
+- `1223_155637_one-playtest3_d`: core rows 344 to 381 of the playtest tree (frozen at 5ab9c11b): 32 of 38 green. New against the trunk only two drawing budgets (inn, hamlet). Nothing stands against the playtest.
+- `1223_164719_leaf4`, `1223_170411_leaf5` (prod-weapons-leaf ae1fa473): all green, shut doors hold in all 25 kinds.
+- `1223_142744_look-compass` (d0804383): 21 of 21. `1223_163757_people`, `1223_171147_people`: all green.
+- `1223_174337_warden16`, `1223_181538_warden18` (0560c1f5): green but for what stands under "open faults".
+
+**In work or waiting here, in this order (the next three steps are the first three)**
+1. `1223_185402_weapons-slopesB3`: test_border_walk on prod-slopes-border 1b256b14 (19 minutes; compare with `1223_172713_weapons-slopesB1`).
+2. `1223_190737_people` (1175a91d): the last suites.
+3. `1223_185811_key-looks` (d35dcb30): 28 suites, one done; reds to be compared with claude/one 5db69a54.
+4. Old and of little weight, none begun: `1223_133257_leaf1` 7 suites (on ae1fa473), `1223_100549_breaks6` 2 parts of test_site_dungeon_play, `1223_054554_dungeons` 4 parts with plant=stood (WB5 must be red), `1223_113208_people-batch3b` test_region_valley_build (needs up to 11 GB, alone) and test_out_of_the_water on 022f0390, `1223_063208_dungeons` 5 bot runs of up to 100 minutes. Ask the lanes whether they still want them.
+
+**Open faults GT6 found and nobody has reported mended**
+- prod-weapons-warden 0560c1f5: `db_boss_live.gd:291` asks for `blow_here` and no script has it, so the blow that fits under a low roof never happens; RESOLVED.md of the combat profiles is not written anew; `KEY_STANCE` and `KEY_TRAIT` in foe_temper.gd read like keyboard keys to input_lint; two appends through a cast in test_strike_stoops.gd (71, 191).
+- A theft in the Flagon has no consequence (test_inn_purse IP09), on the trunk as well.
+- After F9 the Chronicle's clock stands at the hour the journey began while the sky has the saved hour (test_health_and_minute HM2), on the trunk as well.
+- prod-key-looks: before the player's home chest the Flagon's door takes the key (KL1, 35 of 1672 places).
+- prod-weapons-openings 44224fc5: barrow_king by dodge is lost five times of five with --seed=101, won with 7 and 19.
+
+**Known red, not the lanes' fault:** test_n_band_e2e PLACES (two rows), test_valley_mounts PERF and test_m_warband_live TWENTY (timings that flip with load: give the number, no verdict), test_ws9_census_valley, test_w_fix_forge_live F2, MO4 of test_site_moments, siege_tunnel in test_dungeon_space, test_shipped_cache wherever nobody has baked (the lead alone bakes, once a join).
+
+**Traps**
+- Many tests ask for `--fixed-fps N` in their own head; without it some are red. The runner reads it from the head.
+- 13.4 GB in all; past it the kernel kills the largest godot, and an import takes 3 GB. Peaks of the suites: `mem.json` beside the scripts.
+- test_way_back prints only at its end and takes over 25 minutes: run it in parts (`--seeds 8 --kinds none`, then `--seeds 0 --kinds ...`). test_site_dungeon_play: 2 seeds. test_home_land, test_wide_bodies, test_ride_roads: a guard of 2400 s.
+- The core list is counted with the five lints first, so row N of the lead's numbering is suite N minus 5 of the script's table.
+- A duel test with one seed proves little; use 7, 19 and 101.
+- Before calling something broken read the row's own words and run the base. GT6 was wrong twice today about the companions (see the log at 15:50 and after).
+- The trunk is claude/one 5db69a54; reds of the playtest tree are compared with 818bd4e4.
+
+**Waits for:** nothing and nobody.
+
 ## Now
 | request | branch | commit | state |
 |---|---|---|---|
