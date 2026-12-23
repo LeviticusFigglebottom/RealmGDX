@@ -394,6 +394,7 @@ func open_arrest() -> Dictionary:
 	for m: Dictionary in r.menu:
 		if String(m.id).begins_with("arrest:"):
 			choices.append(_arrest_row(String(m.id), String(m.label), r))
+			PrisonBars.on_arrest_row(_session(), player_slot, choices[-1])   # cloud SK magic: who broke out does not pay his way
 	_card_kind = "arrest"
 	_ensure_card()
 	var facts: Array = []

@@ -24,6 +24,7 @@ const WARD_STANDS_S := 60.0
 ## Cloud SK magic: the site id of runes and wards laid on open ground, where no matter site is awake. Their `local_pos`
 ## is a world position; SpellField arms, steps and springs them.
 const WORLD_SITE := "world"
+var world_ice: Array = []              # ice on open water (RiverIce.pack), kept here for the save
 const SPENT_STEPS := 60              # a spent one is kept this long, so the view can show it go
 
 var composer: M9SpellComposer
@@ -1146,7 +1147,7 @@ func export_state_dict() -> Dictionary:
 	wk.sort()
 	for wid_v in wk:
 		w_out[str(int(wid_v))] = (_wards[int(wid_v)] as Dictionary).duplicate(true)
-	return {
+	var out := {
 		"format": SCHEMA_FORMAT,
 		"world_seed_i64": RealmRng.to_hex64(world_seed),
 		"current_tick_i64": RealmRng.to_hex64(current_tick),
@@ -1162,6 +1163,9 @@ func export_state_dict() -> Dictionary:
 		"runes": r_out,
 		"wards": w_out,
 	}
+	if not world_ice.is_empty():
+		out["ice"] = world_ice.duplicate(true)      # absent: open water
+	return out
 
 
 static func _normalize_recipe(raw: Dictionary) -> Dictionary:
@@ -1251,6 +1255,7 @@ func import_state_dict(raw: Variant) -> Dictionary:
 	_slot_licensed = new_lic
 	_runes = new_runes
 	_wards = new_wards
+	world_ice = (d["ice"] as Array).duplicate(true) if d.get("ice") is Array else []
 	return {"ok": true, "slots": _spellbooks.size(), "runes": _runes.size(), "wards": _wards.size()}
 
 

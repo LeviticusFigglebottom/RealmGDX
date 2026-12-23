@@ -82,6 +82,26 @@
   "shrine": {"wild_template": "shrine"},
   "alley": {"law_place": "fence", "offset": [-2.6, -0.8], "reach_m": 1.4}
  },
+ "ice": {
+  "doc": "What cold does to open water in the valley and heat to the ice (game/magic/river_ice.gd). shapes: metres of the water's face a cast takes, by its shape (long_m x wide_m along the way it goes, or reach_m about the place). lasts_s in mild air, up to cold_mult times as long when the air is cold_dc (tenths of a degree) or below, from mild_dc down. keep: patches of one caster at once, the oldest goes first; max_cells: square metres of one patch. crack_s: from then on it shows and is heard. dunk: what a fall through it costs (a player's limp and wind; foes take the statuses wet and chilled). wade_m: water a foe will walk through; swim_mps, how fast one who is in it makes for the bank; give_up_s: he stands at the bank so long before he turns for home; round_m: the longest way round by a bridge he takes.",
+  "lasts_s": 60.0, "cold_mult": 2.0, "mild_dc": 100, "cold_dc": 0, "crack_s": 12.0, "keep": 5, "max_cells": 90, "clear_m": 0.9, "boat_m": 2.4,
+  "shapes": {
+   "touch": {"reach_m": 1.6},
+   "bolt": {"long_m": 6.0, "wide_m": 3.0},
+   "cone": {"reach_m": 5.0},
+   "wave": {"long_m": 9.0, "wide_m": 3.0},
+   "aura": {"reach_m": 2.4, "every_s": 0.25}
+  },
+  "melt": {"touch": 1.4, "bolt": 1.6, "cone": 4.4, "wave": 1.2, "rune": 2.0, "aura": 1.6},
+  "dunk": {"limp_s": 8.0, "wind": 30.0, "reel_s": 1.2},
+  "foes": {"wade_m": 0.85, "swim_mps": 1.5, "give_up_s": 9.0, "round_m": 60.0}
+ },
+ "bars": {
+  "doc": "Rot on the bars of the lock-up (game/scenes/valley/valley_law_life.gd, from the cell's own card). stages casts, each will and bite_hp and minutes of the clock. The guard is at the rail, on his round or dozing, hour by hour (weights by day and by night, drawn from the world's seed): at the rail he sees it, dozing he may hear the last bar go (hears_pct), on his round neither. Caught: more_hours on the sentence, the bars mended, and he stays at the rail for watch_hours.",
+  "stages": 3, "will": 14.0, "bite_hp": 6.0, "minutes": 20, "night_from_h": 21, "night_to_h": 5,
+  "day": {"rail": 50, "round": 50, "doze": 0}, "night": {"rail": 20, "round": 35, "doze": 45},
+  "hears_pct": 40, "more_hours": 4, "watch_hours": 6
+ },
  "bodies": {
   "doc": "What a spell does to a body (game/magic/spell_field.gd). base: raw damage per shape before the school's `hurt`, the recipe's strength and the body's armour. dtype: the damage words of data/monsters (the first the species knows, else the last). dead_from: a body whose weakness to sanctity is at least this recoils from it. mend.aura_m: how far a mantle mends his own (a band on the march keeps about 3.1 m behind him, combat/warband.json).",
   "max_bodies": 32,
