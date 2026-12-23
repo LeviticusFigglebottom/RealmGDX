@@ -13,7 +13,8 @@ extends SceneTree
 ##   ED8  quick save, another vote bought and that count held, quick load: the speech and the first vote are kept, the rest undone
 ##   ED9  the count by the clerk's "wait": a winner, the votes, what the player's word and money did to it
 ##   ED10 the winner sits on the realm's council in the town's chair, five as before, and is found there on the hall's card
-##   ED11 the promise is kept in town: goods cheaper at the stalls, or a watch's shift better paid
+##   ED11 the promise is kept in town: goods cheaper at the stalls, or a watch's shift better paid; or, where the council has it in
+##        force already, the town's keepers ask less (both ways and their planted faults: test_town_election_session ES6)
 ##   ED12 once per election: the table only tells what came of it, by evening all is packed up, everyone back to their day
 ##   ED13 loaded back before the count, sworn to the realm at its hall: he stands himself and votes; a bought vote is told of, and
 ##        the watch wants him
@@ -321,6 +322,9 @@ func _fortnight() -> void:
 	var was := _councillors()
 	var grain0 := v.session.surfaces.buy_price(&"grain") + v.session.surfaces.buy_price(&"cloth") + v.session.surfaces.buy_price(&"luxury")
 	var pay0 := council.watch_pay(100, fid)
+	var ran0: Dictionary = council.effects.duplicate(true)
+	var laws0 := _ledger().get_enacted_policies(fid).size()
+	var shop0 := tl.extra_price_bp(v, _inn())
 	await _meet(TownElection.CLERK)
 	var open_before := String(_c()["state"]) == "open"
 	await D.click("election:wait")
@@ -338,13 +342,14 @@ func _fortnight() -> void:
 	var grain1 := v.session.surfaces.buy_price(&"grain") + v.session.surfaces.buy_price(&"cloth") + v.session.surfaces.buy_price(&"luxury")
 	var pay1 := council.watch_pay(100, fid)
 	var levy := String(c["candidates"][w]["platform_id"]) == "low_levy"
-	_gate("ED11", (grain1 < grain0 and pay1 == pay0) if levy else (pay1 > pay0 and grain1 == grain0), "the promise is kept: %s" % ("goods are cheaper at the stalls" if levy else "a watch's shift pays more"), "stalls %d -> %d, a shift of 100 pays %d -> %d; in force %s" % [grain0, grain1, pay0, pay1, council.effect_lines(fid)])
 	var kind := "lower_tariff" if levy else "fund_watch"
-	_gate("ED11b", _ledger().get_enacted_policies(fid).is_empty() and council.days_left(kind) == 14 and council.enact_pledge(kind, "again", 14) and bool(council.effects[kind].get("pledge", false)),
-		"a promise stands until the next choosing and is no enactment: the council may still pass its own")
-	council.effects[kind].erase("pledge")
-	_gate("ED11p", not council.enact_pledge(kind, "again", 14), "planted: over a motion the council passed, a promise does nothing")
-	council.effects[kind]["pledge"] = true
+	var keepers := tl.extra_price_bp(v, _inn()) - shop0
+	if ran0.has(kind):      # the council had passed it by itself before the day (the town's own matters come before it)
+		_gate("ED11", not bool(c["kept"]) and keepers == int(TownElection.doc()["already_bp"]) and pay1 == pay0 and grain1 == grain0 and _ledger().get_enacted_policies(fid).size() == laws0,
+			"the council had it in force: that is left alone, and the town's keepers ask less instead", "keepers %d bp, a shift of 100 pays %d -> %d, stalls %d -> %d" % [keepers, pay0, pay1, grain0, grain1])
+	else:
+		_gate("ED11", bool(c["kept"]) and keepers == 0 and ((grain1 < grain0 and pay1 == pay0) if levy else (pay1 > pay0 and grain1 == grain0)) and council.days_left(kind) == 14 and _ledger().get_enacted_policies(fid).size() == laws0,
+			"the promise is kept: %s, until the next choosing, and no enactment of the council's" % ("goods are cheaper at the stalls" if levy else "a watch's shift pays more"), "stalls %d -> %d, a shift of 100 pays %d -> %d; in force %s" % [grain0, grain1, pay0, pay1, council.effect_lines(fid)])
 	# ---- once
 	var pr3 := await _meet(TownElection.CLERK)
 	var only: PackedStringArray = D.card_ids()

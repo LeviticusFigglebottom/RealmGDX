@@ -64,7 +64,8 @@ and of `towns/election.json` (the town's election day, TownElection), when the f
         number of voters
     E05 a plea that is no platform of the sim's, or without its words
     E06 a word the code asks for and the file lacks, or one nothing asks for
-    E07 no bound on what one player may do, an offer under the sim's least, or a chance outside 0..100
+    E07 no bound on what one player may do, an offer under the sim's least, a chance outside 0..100, or no easing (to a tenth) where
+        the promise is in force already
 
     python3 -I -B tools/town_life/town_lint.py --check [--min-kinds 30]
     python3 -I -B tools/town_life/town_lint.py --check --root tools/town_life/fixtures/C04_effect   (a planted fault)
@@ -558,7 +559,7 @@ def validate_election(d: dict, refs: dict) -> list[str]:
         out.append(f"E06 word '{w}'")
     lim, o = d.get("limits", {}), d.get("offer", {})
     if not all(1 <= lim.get(k, 0) <= 3 for k in ("speeches", "bribes")) or o.get("base", 0) < refs["sim"]["bribe_min_units"] \
-            or not 0 <= o.get("told_min", -1) <= o.get("told_max", 101) <= 100:
+            or not 0 <= o.get("told_min", -1) <= o.get("told_max", 101) <= 100 or not -1000 <= d.get("already_bp", 0) < 0:
         out.append(f"E07 limits {lim}, offer {o}")
     return out
 

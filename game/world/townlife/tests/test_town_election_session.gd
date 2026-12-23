@@ -12,6 +12,8 @@ extends SceneTree
 ##        planted: a siege that keeps nobody away counts at once
 ##   ES5  the count falls due while the player is in another town: no hustings there, nothing counted there; saved there, loaded,
 ##        come home: counted once, seated, told once; planted: every town taken for home, the hustings stand abroad
+##   ES6  the promise: a new effect until the next choosing and no enactment, so a motion may still be put; over one the council
+##        passed it does nothing, and the keepers ask less instead, until the next choosing; planted: without that motion they do not
 ## Run: godot --headless --path game --script res://world/townlife/tests/test_town_election_session.gd
 
 
@@ -123,6 +125,7 @@ func _run() -> void:
 		_two()
 		_put_off("siege")
 		_put_off("plague")
+		_promise()
 		_elsewhere()
 		var last := lv.session
 		lv.free()
@@ -135,13 +138,16 @@ func _bell() -> void:
 	var d := _next()
 	TownLifeLog.of(lv.session).set_biz(0, "valley:inn", {"friend": 0})      # the bells speak to who has used the town
 	var noon := _ring(d - 1, 11 * 60 + 50, 12 * 60 + 5)
-	var dusk := _ring(d - 1, 17 * 60 + 50, 18 * 60 + 5)
+	var at := 0                                                             # by season
+	for x: Dictionary in TownRhythm.day_of(11, tl.town_of(lv, ""), d - 1, 12.0)["bells"]:
+		at = int(x["hour"]) * 60 if String(x["id"]) == "dusk" else at
+	var dusk := _ring(d - 1, at - 10, at + 5)
 	var c := _of(d)
 	var names: Array = (c.get("candidates", {}) as Dictionary).values().map(func(x: Dictionary) -> String: return String(x["name"]))
 	var says := func(line: String) -> bool: return names.size() == 2 and names.all(func(n: String) -> bool: return line.contains(n)) and line.contains("16:00")
 	_ok("ES1", says.call(dusk) and noon != "" and not says.call(noon), "the dusk bell of the eve names both and the hour", "%s | noon: %s" % [dusk, noon])
 	tl.handlers.erase("election")
-	var bare := _ring(d - 1, 17 * 60 + 55, 18 * 60 + 10) if TownLife.hour_of(lv) < 18.0 else _own_dusk()
+	var bare := _own_dusk()
 	tl.handlers["election"] = el
 	_ok("ES1p", bare != "" and not says.call(bare), "planted: without the part the bell has its own words", bare)
 
@@ -255,6 +261,42 @@ func _put_off(crisis: String) -> void:
 	tl.crises = []
 
 
+func _promise() -> void:
+	var council := ValleyCouncil.of(lv.session)
+	var fl := (lv.session.progression as ProgressionWorld).faction_ledger
+	var fid := council.town_faction()
+	var shop := {"sid": TownLife.VALLEY_SID}
+	var res: Array = []
+	for in_force: bool in [false, true]:
+		var d := _next()
+		council.effects.clear()
+		for p: Dictionary in fl.get_enacted_policies(fid):
+			fl.lapse_policy(fid, String(p["motion_kind"]))
+		_to(d, 10 * 60)
+		el.refresh(tl, lv)
+		if in_force:         # scaffolding: both motions passed a week ago
+			for k: String in ValleyCouncil.wired_motions():
+				council.effects[k] = {"faction_id": fid, "motion_id": "m", "title": k, "enacted_day": d - 7, "peak_bp": 1000, "days": 28}
+		var before: Dictionary = council.effects.duplicate(true)
+		_to(d, 16 * 60)
+		el.refresh(tl, lv)
+		var c := _of(d)
+		var kind := String(TownElection._pledge(String(c["candidates"][String(c["winner_id"])]["platform_id"]))["motion"])
+		res.append({"kept": c.get("kept"), "own": bool((council.effects.get(kind, {}) as Dictionary).get("pledge", false)), "left": council.days_left(kind), "same": council.effects == before,
+			"laws": fl.get_enacted_policies(fid).size(), "bp": el.price_bp(tl, lv, shop), "abroad": el.price_bp(tl, lv, {"sid": "elsewhere"}), "says": el.outcome(lv, c)})
+		if in_force:
+			var last_day := TownElection.next_day(d + 1)
+			_to(last_day, 9 * 60)
+			res.append(el.price_bp(tl, lv, shop))
+	var a: Dictionary = res[0]
+	var b: Dictionary = res[1]
+	var off := int(TownElection.doc()["already_bp"])
+	_ok("ES6", a["kept"] == true and a["own"] and int(a["left"]) == 14 and int(a["laws"]) == 0, "a promise is a new effect for a fortnight, and no enactment", str(a))
+	_ok("ES6b", b["kept"] == false and b["same"] and int(b["bp"]) == off and int(b["abroad"]) == 0 and String(b["says"]).contains("a twentieth") and int(res[2]) == 0, "where the council has it in force that stays, and the town's keepers ask less until the next choosing", str(b))
+	_ok("ES6p", int(a["bp"]) == 0, "planted: without the council's motion the keepers ask what they did")
+	council.effects.clear()
+
+
 func _elsewhere() -> void:
 	var d := _next()
 	_to(d - 1, 17 * 60)
@@ -265,6 +307,7 @@ func _elsewhere() -> void:
 		if int(h["settlement_id"]) != home:
 			other = int(h["settlement_id"])
 			break
+	(lv.session.progression as ProgressionWorld).faction_ledger.set_town_chair(home, {"id": 1, "name": "Whoever Sat Before"})
 	var was := (lv.session.progression as ProgressionWorld).faction_ledger.town_chair(home)
 	var went := lv.session.travel_to_settlement(0, other)
 	if TownLife.today(lv) <= d:

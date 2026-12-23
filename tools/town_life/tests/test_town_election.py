@@ -38,6 +38,7 @@ def test_shipped_election_is_clean():
     ("E06", lambda d: d["words"].update(nobody_asks="x")),
     ("E07", lambda d: d["limits"].update(bribes=99)),
     ("E07", lambda d: d["offer"].update(base=5)),
+    ("E07", lambda d: d.update(already_bp=0)),
 ])
 def test_planted(code, fault):
     d = copy.deepcopy(DOC)
