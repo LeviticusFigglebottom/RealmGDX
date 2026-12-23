@@ -417,7 +417,7 @@ $godotSuites = @(
     @{ Name = "test_sk_wits_keys"; Script = "res://tests/sk/test_sk_wits_keys.gd" },
     # Cloud SK part wits: New Journey -> theft, the fence, walking out, a battle, a plot; the choice card; perks live; save/load.
     @{ Name = "test_sk_wits"; Script = "res://tests/sk/test_sk_wits.gd" },
-    # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
+    # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 12 min; 21 on a full machine)
     @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     # B2 cloud X part 5 (docs/cloud/x/law.md): a theft, the watch, a cell and time served, the fence, a disguise, the assize.
     @{ Name = "test_life_law"; Script = "res://tests/life/test_life_law.gd" },
@@ -532,6 +532,8 @@ $godotSuites = @(
     @{ Name = "test_z_first_hour"; Script = "res://tests/z/test_z_first_hour.gd" },
     # Cloud Z, QA audit 2: no trip while the country is off, the first evening, one shrine, the words at every frame.
     @{ Name = "test_z_audit2"; Script = "res://tests/z/test_z_audit2.gd" },
+    # Cloud Z, QA audit 4: the stations use the one purse, a night watch takes the night, their words are plain (about 3 min).
+    @{ Name = "test_z_stations_purse"; Script = "res://tests/z/test_z_stations_purse.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
@@ -626,6 +628,8 @@ $godotSuites = @(
     @{ Name = "test_settlement_start"; Script = "res://world/settlement/tests/test_settlement_start.gd" },
     @{ Name = "test_settlement_people"; Script = "res://world/settlement/tests/test_settlement_people.gd" },
     @{ Name = "test_settlement_doors"; Script = "res://world/settlement/tests/test_settlement_doors.gd" },
+    @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
+    @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
