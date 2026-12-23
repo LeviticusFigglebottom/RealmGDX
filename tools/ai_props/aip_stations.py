@@ -28,6 +28,7 @@ PAL.update({
     "feather": ("#7c6f5a", "CLOTH"), "felt": ("#4a3f35", "CLOTH"), "felt_d": ("#3a3129", "CLOTH"),
     "lute": ("#9a6f3c", "WOOD"), "lute_d": ("#6e4c27", "WOOD"), "lining": ("#5c2a2c", "CLOTH"),
     "red_s": ("#8a6a52", "CLOTH"),
+    "clay": ("#8f5f43", "MATTE"), "clay_d": ("#754b35", "MATTE"), "slip": ("#b39a6c", "MATTE"),
 })
 
 
@@ -712,6 +713,150 @@ def stocks():
     return s
 
 
+def loom():
+    """W crafts two: a weaver's floor loom, 1.6 m wide: a post-and-rail frame, the warp stretched level from the back
+    beam to the breast beam, two heddle frames and a beater hung from the cap, treadles below, and a hand of finished
+    cloth coming off the front in blue with two red stripes. Use point: before the breast beam (0, 0, 18)."""
+    s = _station()
+    for x in (-14, 12):
+        post(s, x, -11, 15)                                                # back posts
+        post(s, x, 8, 13)                                                  # front posts
+        post(s, x, -2, 27)                                                 # the castle
+        s.box(x, 5, -9, x + 1, 6, 7, "wood")                               # side rails
+        s.box(x, 25, -4, x + 1, 26, 3, "wood")                             # the cap's arms
+    s.box(-12, 25, -2, 11, 26, -1, "wood_l")                               # the cap beam
+    s.box(-14, 13, -11, 13, 14, -10, "wood_l")                             # warp beam
+    s.box(-14, 12, 8, 13, 13, 9, "wood_l")                                 # breast beam
+    s.box(-12, 1, -9, 11, 2, -9, "wood_d")                                 # treadle bar
+    s.box(-14, 1, -9, -13, 2, -9, "wood_d")
+    s.box(12, 1, -9, 13, 2, -9, "wood_d")
+    for x in (-6, -1, 4):
+        s.box(x, 1, -8, x + 1, 1, 6, "wood")                               # treadles
+    for x in range(-10, 10):                                               # the warp, every other end shaded
+        s.box(x, 13, -9, x, 13, 1, "canvas" if x % 2 else "canvas_d")
+    for z in range(2, 8):                                                  # woven cloth
+        s.box(-10, 13, z, 9, 13, z, "wine" if z in (3, 5) else "watch")
+    s.box(-10, 14, 8, 9, 14, 9, "watch")                                   # over the beam and down its front
+    s.box(-10, 8, 10, 9, 14, 10, "watch")
+    s.box(-10, 10, 10, 9, 10, 10, "wine")
+    for z in (-4, -1):                                                     # two heddle frames, their cords to the cap
+        s.box(-10, 19, z, 9, 19, z, "wood_d")
+        s.box(-10, 8, z, 9, 8, z, "wood_d")
+        for x in range(-10, 10, 2):
+            s.box(x, 9, z, x, 18, z, "rope")
+        for x in (-8, 7):
+            s.box(x, 20, z, x, 24, z, "rope")
+            if z == -4:
+                s.box(x, 24, z, x, 25, -3, "rope")
+    for x in (-12, 11):                                                    # the beater, hung from the cap's arms
+        s.box(x, 12, 1, x, 25, 1, "wood")
+    s.box(-12, 14, 1, 11, 15, 1, "wood_l")
+    s.markers = {"use": (0, 0, 18)}
+    return s
+
+
+def yarn_basket():
+    """W crafts two: a wide basket of wound yarn, undyed, blue, red and ochre."""
+    s = _station("goods")
+    for y in range(0, 5):
+        r = 4.2 + 0.3 * y
+        for (a, b, d) in disc_cells(r, 0 if y == 0 else r - 1.3):
+            s.put(a, y, b, "wicker_d" if (y == 0 or (int(math.atan2(b + 0.5, a + 0.5) * 3.0 + 40) + y) % 2) else "wicker")
+    for (a, b, d) in disc_cells(4.6):
+        s.put(a, 3, b, "canvas_s")
+    for (x, z, m) in ((-2.0, -1.5, "canvas"), (2.0, -1.8, "watch"), (1.6, 2.0, "wine"), (-2.2, 2.0, "gold")):
+        s.blob((x, 5.0, z), (2.1, 2.0, 2.1), m)
+    return s
+
+
+def dye_tub():
+    """W crafts two: a low staved tub of blue dye with a hank of wet yarn over its rim and a stirring pole in it."""
+    s = _station("goods")
+    for y in range(0, 9):
+        r = 5.6 + (0.4 if 1 < y < 7 else 0.0)
+        for (a, b, d) in disc_cells(r, 0 if y == 0 else r - 1.4):
+            stave = int((math.atan2(b + 0.5, a + 0.5) + math.pi) * 2.6)
+            s.put(a, y, b, "iron_d" if (y in (2, 6) and d > r - 1.1) else TONES[hash3(stave, 4, 2, 3) % 3])
+    for (a, b, d) in disc_cells(4.7):
+        s.put(a, 6, b, "watch_d")
+    s.box(-2, 7, 4, 1, 9, 6, "watch")                                      # the hank over the rim
+    s.box(-2, 3, 6, 1, 8, 6, "watch")
+    s.line((-2.5, 6.5, -1.5), (-2.5, 15.5, -4.5), "wood_l")                # the pole
+    return s
+
+
+def potters_wheel():
+    """W crafts two: a kick wheel: a heavy flywheel near the ground on an upright shaft, the wheel head at hand
+    height with a jar half drawn on it, a square frame round it with a splash board and the potter's seat behind.
+    Use point: at the front (0, 0, 16)."""
+    s = _station()
+    for (x, z) in ((-11, -11), (9, -11), (-11, 8), (9, 8)):
+        post(s, x, z, 13)
+    for z in (-11, 8):
+        s.box(-9, 11, z, 8, 12, z + 1, "wood")
+        s.box(-9, 0, z, 8, 1, z + 1, "wood_d")
+    for x in (-11, 9):
+        s.box(x, 11, -9, x + 1, 12, 7, "wood")
+    s.box(-1, 0, -9, 0, 0, 7, "wood_d")                                    # the foot bearing's sill
+    for (a, b, d) in disc_cells(7.4):
+        s.box(a, 2, b, a, 3, b, "stone_d" if d > 6.2 else "stone")         # flywheel
+    s.box(-1, 1, -1, 0, 13, 0, "iron_d")                                   # shaft
+    s.box(-9, 10, -1, 8, 10, 0, "wood_d")                                  # the bearing rail
+    s.box(-11, 10, -1, -10, 10, 0, "wood_d")
+    s.box(9, 10, -1, 10, 10, 0, "wood_d")
+    for (a, b, d) in disc_cells(4.6):
+        s.put(a, 14, b, "wood_l" if d > 3.6 else "wood")                   # the head
+    for y, r in ((15, 2.6), (16, 3.3), (17, 3.7), (18, 3.6), (19, 3.0), (20, 2.6), (21, 2.9)):
+        for (a, b, d) in disc_cells(r, 0.0 if y == 15 else r - 1.5):
+            s.put(a, y, b, "clay" if hash3(a, y, b, 5) % 5 else "clay_d")
+    boards(s, -9, 13, -14, 8, 13, -10, 2, 3, 2)                            # the seat behind
+    for x in (-8, 6):
+        s.box(x, 0, -14, x + 1, 12, -14, "wood_d")
+    s.box(3, 13, 8, 8, 14, 9, "clay_d")                                    # wedged clay waiting on the rail
+    s.markers = {"use": (0, 0, 16)}
+    return s
+
+
+def pot_kiln():
+    """W crafts two: a small beehive kiln of clay over a stone ring: a fire mouth in front with embers, a smoke hole."""
+    s = _station()
+    for (a, b, d) in disc_cells(10.4):
+        s.box(a, 0, b, a, 1, b, "stone" if hash3(a // 3, 1, b // 3, 9) % 3 else "stone_d")
+    for y in range(2, 17):
+        r = 9.6 * math.sqrt(max(0.0, 1.0 - ((y - 2) / 15.5) ** 2))
+        for (a, b, d) in disc_cells(max(r, 2.4), max(r, 2.4) - 2.6):
+            s.put(a, y, b, "clay" if hash3(a // 2, y // 2, b // 2, 3) % 4 else "clay_d")
+    for (a, b, d) in disc_cells(1.2):
+        s.put(a, 16, b, None)
+    s.box(-3, 2, 4, 2, 6, 10, None)                                        # the fire mouth
+    s.box(-4, 7, 7, 3, 7, 9, "stone_d")
+    s.box(-3, 2, 4, 2, 2, 7, "char")
+    s.box(-2, 3, 5, 1, 3, 6, "glow")
+    return s
+
+
+def pot_shelf():
+    """W crafts two: a low drying shelf: two boards on uprights with jars, bowls and pitchers on them."""
+    s = _station()
+    for x in (-10, 9):
+        s.box(x, 0, -3, x, 15, 2, "wood_d")
+    boards(s, -9, 3, -3, 8, 3, 2, 2, 3, 4)
+    boards(s, -10, 13, -3, 9, 13, 2, 2, 3, 5)
+    s.box(-9, 8, -3, 8, 8, -3, "wood_d")
+    k = 0
+    for (y0, hs) in ((4, (5, 3, 4)), (14, (4, 6, 3))):
+        for i, h in enumerate(hs):
+            cx = -6 + i * 6
+            m = ("clay", "clay_d", "slip")[k % 3]
+            k += 1
+            for y in range(h):
+                for (a, b, d) in disc_cells(2.6 if 0 < y < h - 1 else 2.1):
+                    s.put(cx + a, y0 + y, b, m)
+            for (a, b, d) in disc_cells(1.1):
+                s.put(cx + a, y0 + h - 1, b, "seam")
+    return s
+
+
 def build():
     return {
         "sparring_ring": sparring_ring(), "guild_strongbox": guild_strongbox(), "war_council_table": war_council_table(),
@@ -721,6 +866,8 @@ def build():
         "cart_body_raided": cart_body_raided(), "cart_wheel_broken": cart_wheel_broken(), "cart_pennant": cart_pennant(),
         "works_scaffold": works_scaffold(), "works_rampart": works_rampart(), "tax_notice": tax_notice(),
         "stocks": stocks(),
+        "loom": loom(), "yarn_basket": yarn_basket(), "dye_tub": dye_tub(),
+        "potters_wheel": potters_wheel(), "pot_kiln": pot_kiln(), "pot_shelf": pot_shelf(),
     }
 
 
@@ -751,6 +898,10 @@ PLACED = {
                        ("bench", (0, 0, -13), 0)],
     "wise_bench": [("table", (0, 0, 0), 0), ("basket_goods", (-21, 0, 2), 0), ("crate", (20, 0, 0), 1),
                    ("stool", (0, 0, 13), 0)],
+    # W crafts two (docs/cloud/w/reach/craft.md section 7): the weaver's loom with its bench, yarn and dye tub, and the
+    # potter's wheel with its kiln and drying shelf.
+    "weavers_loom": [("loom", (0, 0, 0), 0), ("bench", (0, 0, 18), 0), ("yarn_basket", (-21, 0, 5), 0), ("dye_tub", (21, 0, 3), 0)],
+    "potters_yard": [("potters_wheel", (0, 0, 0), 0), ("pot_kiln", (-25, 0, -3), 0), ("pot_shelf", (23, 0, -4), 0)],
     # W travel: the counting house's table in the market (the clerk's stool behind it, the strongbox crate and the
     # lantern pole beside it) and the ferry landing by the jetty (the ferryman's lantern pole, a crate and a barrel).
     "counting_house": [("table", (0, 0, 0), 0), ("stool", (0, 0, -14), 0), ("stool", (0, 0, 14), 0),

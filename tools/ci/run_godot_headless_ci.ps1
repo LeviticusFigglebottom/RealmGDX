@@ -642,6 +642,9 @@ $godotSuites = @(
     # Cloud W: the forge game at the anvil by the player's keys, and a piece ordered from the smith, from New Journey.
     @{ Name = "test_w_forge_game_live"; Script = "res://tests/w_travel/test_w_forge_game_live.gd" },
     @{ Name = "test_w_smith_order_live"; Script = "res://tests/w_travel/test_w_smith_order_live.gd" },
+    # Cloud W: weaving and pottery at the town's loom and wheel from New Journey, and what an hour at them is worth.
+    @{ Name = "test_w_crafts_two_live"; Script = "res://tests/w_travel/test_w_crafts_two_live.gd" },
+    @{ Name = "test_w_crafts_two_pays"; Script = "res://tests/w_travel/test_w_crafts_two_pays.gd" },
     @{ Name = "test_w_ledger_goods"; Script = "res://tests/w_ledger/test_w_ledger_goods.gd" },
     # Audit 1 round 2 (cloud W): the forge's honest worth, its hours and its day bound, played from New Journey.
     @{ Name = "test_w_fix_forge_live"; Script = "res://tests/w_travel/test_w_fix_forge_live.gd" },

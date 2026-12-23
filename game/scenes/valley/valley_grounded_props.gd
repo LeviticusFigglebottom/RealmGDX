@@ -53,6 +53,11 @@ const SPECS: Array[Dictionary] = [
 		"want": Vector2(-16.5, -22.0), "search": 7.0, "face": "point", "face_at": Vector2(-14.5, -14.5), "road_min": 1.0},
 	{"id": "wise_bench", "kind": "craft", "mech": "bench", "prop": "the wise-woman's bench",
 		"want": Vector2(-22.0, 15.0), "search": 9.0, "face": "point", "face_at": Vector2(-8.5, 6.5), "road_min": 1.5},
+	# W crafts two: the weaver's loom by her door, the potter's wheel and kiln by the south cottage.
+	{"id": "weavers_loom", "kind": "craft", "mech": "loom", "prop": "the weaver's loom",
+		"want": Vector2(4.0, -30.0), "search": 11.0, "face": "point", "face_at": Vector2(-6.0, -22.0), "road_min": 1.0},
+	{"id": "potters_yard", "kind": "craft", "mech": "wheel", "prop": "the potter's wheel",
+		"want": Vector2(-10.0, 26.0), "search": 12.0, "face": "point", "face_at": Vector2(-8.5, 6.5), "road_min": 1.0},
 ]
 
 var host: Node = null

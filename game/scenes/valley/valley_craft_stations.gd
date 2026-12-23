@@ -4,6 +4,8 @@ extends Node
 ##   forge    the smithy's forge yard (ValleyWorld.smithy_pos: the hearth's west side, where the smith works it)
 ##   kitchen  the Flagon's yard kitchen (ValleyGroundedProps "flagon_kitchen")
 ##   bench    the wise-woman's bench by the north-west cottage (ValleyGroundedProps "wise_bench")
+##   loom, wheel   (W crafts two) the weaver's loom and the potter's wheel, rows of data with their own words
+##            (StationCraft.town_row); their by-hand way is one loop for both, and what is woven to wear can be put on here
 ## The interact key reaches each through ValleyEconomyBinding.REHOSTS (kind "craft"), so the prompt and the key ask
 ## the same InteractPick as everything else. The card speaks StationCraft only through SIM commands sent with the
 ## player's slot (ValleySession.submit_sim_command -> CommandBus -> ValleySimCommandRouter -> StationCraft):
@@ -60,6 +62,10 @@ static func anchor_of(p_host: Node, station: String) -> Variant:
 			return ValleyGroundedProps.use_point_of(p_host, "flagon_kitchen")
 		"bench":
 			return ValleyGroundedProps.use_point_of(p_host, "wise_bench")
+		"loom":
+			return ValleyGroundedProps.use_point_of(p_host, "weavers_loom")
+		"wheel":
+			return ValleyGroundedProps.use_point_of(p_host, "potters_yard")
 	return null
 
 
@@ -121,18 +127,39 @@ func _on_dismissed() -> void:
 		host.call(&"sync_modal_input_state", true)
 
 
-## The words for a recipe's needs: "1 iron, 1 timber".
-static func needs_text(need: Dictionary) -> String:
+## The words for a recipe's needs: "1 iron, 1 timber"; a data station has its own words for its stuff.
+static func needs_text(need: Dictionary, station := "") -> String:
 	var parts: PackedStringArray = []
+	var own: Dictionary = (StationCraft.town_row(station).get("words", {}) as Dictionary).get("carry", {})
 	for g: String in (need.get("goods", {}) as Dictionary):
-		parts.append("%d %s" % [int(need["goods"][g]), ValleySurfaces.display_name(StringName(g)).to_lower()])
+		parts.append("%d %s" % [int(need["goods"][g]), String(own.get(g, ValleySurfaces.display_name(StringName(g)).to_lower()))])
 	for f: String in (need.get("flora", {}) as Dictionary):
-		parts.append("%d %s" % [int(need["flora"][f]), f.replace("_", " ")])
+		parts.append("%d %s" % [int(need["flora"][f]), String(own.get(f, f.replace("_", " ")))])
 	return ", ".join(parts)
 
 
 func _verb(station: String) -> String:
-	return {"forge": "Forge", "kitchen": "Cook", "bench": "Brew"}[station]
+	return {"forge": "Forge", "kitchen": "Cook", "bench": "Brew"}.get(station, StationCraft.town_word(station, "verb"))
+
+
+## The name of the townsperson whose trade the station is, or `nobody` when there is none about.
+func _keeper_name(station: String) -> String:
+	var key := String(StationCraft.town_row(station).get("keeper", ""))
+	var dl: Variant = _session().get(&"deeds")
+	if key != "" and dl is Object and (dl as Object).has_method(&"ensure"):
+		var store: PersonStore = (dl as Object).call(&"ensure")
+		var id := store.person_by_key(StringName(key)) if store != null else 0
+		if id != 0:
+			return store.display_name(id)
+	return StationCraft.town_word(station, "nobody")
+
+
+## Something off this station that he carries and could wear and does not: the dearest.
+func _to_wear(station: String) -> ItemModel:
+	if StationCraft.town_word(station, "wear") == "":
+		return null
+	var it := _sc().best_piece(_session(), _slot(), station)
+	return it if it != null and not GearCatalog.slots_for(it).is_empty() else null
 
 
 ## The card's choices for the slot's mode and the open loop (ids are what _on_choice understands).
@@ -157,6 +184,9 @@ func choices(station: String) -> Array:
 				out.append({"id": "deep:heat", "text": "Let it cook a while", "hint": "A minute over the fire"})
 				out.append({"id": "deep:stir", "text": "Stir the pot", "hint": "Keep it from catching"})
 				out.append({"id": "deep:finish", "text": "Take it off the fire", "hint": "Too soon is raw; too late is burnt"})
+			_ when StationCraft.is_town(station):
+				for step: String in ["act", "up", "down", "finish"]:
+					out.append({"id": "deep:" + step, "text": StationCraft.town_word(station, step), "hint": StationCraft.town_word(station, step + "_hint")})
 			_:
 				out.append({"id": "deep:warm", "text": "Feed the flame", "hint": "Raise the still's heat"})
 				out.append({"id": "deep:cool", "text": "Damp the flame", "hint": "Lower the still's heat"})
@@ -174,20 +204,20 @@ func choices(station: String) -> Array:
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
 		var need0 := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(r0["id"]), String(m0["id"])))  # cloud SK
 		var short0 := sc.shortfall(sess, slot, need0)
-		out.append({"id": "make", "text": "%s %s (%s)" % [_verb(station), String(r0["label"]), _time_words(station)], "hint": "Takes " + needs_text(need0)
+		out.append({"id": "make", "text": "%s %s (%s)" % [_verb(station), String(r0["label"]), _time_words(station)], "hint": "Takes " + needs_text(need0, station)
 			+ ("" if short0.is_empty() else " (you are short)"), "enabled": short0.is_empty()})
 	else:
 		var p := StationCraft.process_of(station, String(pk["process"]))
 		out.append({"id": "cycle:recipe", "text": "Make: %s" % String(r["label"]), "hint": "Change what you make"})
 		out.append({"id": "cycle:material", "text": "From: %s" % String(m["label"]), "hint": "What it is made of changes its quality and worth"})
-		if mode == "standard":
-			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
-		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"])))  # cloud SK
+		if mode == "standard" or StationCraft.is_town(station):
+			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": StationCraft.town_word(station, "process_hint") if StationCraft.is_town(station) else "How you work it"})
+		var need := StationCraft.forge_need(sess, slot, station, StationCraft.needs(station, String(pk["recipe"]), String(pk["material"]), String(pk["process"])))  # cloud SK
 		var short := sc.shortfall(sess, slot, need)
 		var by_hand := mode == "standard" and station == "forge"
 		out.append({"id": "anvil:begin" if by_hand else ("make" if mode == "standard" else "deep:begin"),
-			"text": "Work it at the anvil (%s)" % _time_words(station) if by_hand else ("%s it (%s)" % [_verb(station), _time_words(station)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station),
-			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
+			"text": "Work it at the anvil (%s)" % _time_words(station) if by_hand else ("%s it (%s)" % [_verb(station), _time_words(station, pk)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station, pk),
+			"hint": "Takes " + needs_text(need, station) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
 	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
 	var full := sc.buyer_full(sess, slot, station)
@@ -201,12 +231,16 @@ func choices(station: String) -> Array:
 		out.append({"id": "sell", "text": "Sell %s your %s (%s)" % [String(StationCraft.STATION_SPECS[station]["buyer"]), best.display_name, VoiceWords.money(int(q["price"]))],
 			"hint": ("It is worth %s, but that is all the coin he has for your work today." % VoiceWords.money(int(q["fair"]))) if bool(q.get("short", false)) else "Fair worth %d; the buyer pays x%.2f; %d sold here today of %d" % [int(q["fair"]), float(q["glut_factor"]), int(q["sold_today"]), int(q.get("sales_cap", StationCraft.SALES_PER_DAY))],
 			"enabled": int(q["sold_today"]) < int(q.get("sales_cap", StationCraft.SALES_PER_DAY)) and int(q["price"]) <= int(q["purse_left"])})
+	var wearable := _to_wear(station)
+	if wearable != null:
+		var called := {"item": wearable.display_name.to_lower()}
+		out.append({"id": "wear", "text": StationCraft.town_word(station, "wear").format(called), "hint": StationCraft.town_word(station, "wear_hint")})
 	if station == "forge":
 		_order_rows(out, sess, sc, slot)
 	for md: String in StationCraft.MODES:
 		if md != mode:
 			out.append({"id": "mode:" + md, "text": {"simple": "Keep it simple", "standard": "Choose the recipe and materials", "deep": "Work it by hand"}[md],
-				"hint": {"simple": "One choice", "standard": "Recipe, material and quench, and your own hammer at the anvil" if station == "forge" else "Recipe, material and process", "deep": "The hammer, the pot or the still, step by step"}[md]})
+				"hint": {"simple": "One choice", "standard": "Recipe, material and quench, and your own hammer at the anvil" if station == "forge" else "Recipe, material and process", "deep": StationCraft.town_word(station, "deep_hint") if StationCraft.is_town(station) else "The hammer, the pot or the still, step by step"}[md]})
 	out.append({"id": "leave", "text": "Leave", "hint": ""})
 	return out
 
@@ -226,10 +260,17 @@ func facts(station: String) -> Array[Dictionary]:
 			f.append({"k": "You carry", "v": "%d meat & fish, %d grain, %d luxury" % [surf.goods_of(slot, &"meat_fish"), surf.goods_of(slot, &"grain"), surf.goods_of(slot, &"luxury")]})
 		"bench":
 			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [StationCraft.flora_count(sess, slot, "herbs"), StationCraft.flora_count(sess, slot, "mushrooms")]})
+		_:
+			var held: PackedStringArray = []
+			var own: Dictionary = (StationCraft.town_row(station)["words"] as Dictionary)["carry"]
+			for good: String in own:
+				held.append("%d %s" % [surf.goods_of(slot, StringName(good)) if ValleySurfaces.BASE_PRICES.has(StringName(good)) else StationCraft.flora_count(sess, slot, good), String(own[good])])
+			f.append({"k": "You carry", "v": ", ".join(held)})
 	var b := sc.buyer_state(sess, slot, station)
 	var purse := sc.buyer_purse(sess, station)
 	if sc.keeper_on_levy(sess, station):
-		f.append({"k": "The smith", "v": "Away with the levy. The journeyman minds the forge and buys from half a purse."})
+		f.append({"k": StationCraft.town_word(station, "keeper_fact"), "v": StationCraft.town_word(station, "away")} if StationCraft.is_town(station)
+			else {"k": "The smith", "v": "Away with the levy. The journeyman minds the forge and buys from half a purse."})
 	f.append({"k": "Buyer's purse today", "v": "%d of %s" % [purse - int(b["spent_cp"]), VoiceWords.money(purse)]})
 	var tel := sc.telemetry(sess, slot)
 	if not tel.is_empty():
@@ -239,17 +280,23 @@ func facts(station: String) -> Array[Dictionary]:
 				f.append({"k": "The swing", "v": "%s  strikes %d/%d" % [_gauge_bar(float(tel["gauge"])), int(tel["strikes"]), int(tel["target"])]})
 			"kitchen":
 				f.append({"k": "The pot", "v": "%d C, %d%% done, stirred %d" % [int(tel["pot_c"]), int(round(float(tel["done"]) * 100.0)), int(tel["stirs"])]})
+			_ when StationCraft.is_town(station):
+				var at := int(tel["temp_c"])
+				var how := "low" if at < int(tel["lo_c"]) else ("high" if at > int(tel["hi_c"]) else "in")
+				f.append({"k": StationCraft.town_word(station, "gauge"), "v": "%s  %s" % [_gauge_bar(float(at) / 100.0, float(int(tel["lo_c"]) + int(tel["hi_c"])) / 200.0), StationCraft.town_word(station, how)]})
+				f.append({"k": "Done", "v": StationCraft.town_word(station, "count").format({"good": int(tel["good_stirs"]), "need": int(((StationCraft.town_row(station)["loop"]) as Dictionary)["need"]), "bad": int(tel["stirs"]) - int(tel["good_stirs"])})})
 			_:
 				f.append({"k": "The still", "v": "%d C (works %d-%d C)  good stirs %d" % [int(tel["temp_c"]), int(tel["lo_c"]), int(tel["hi_c"]), int(tel["good_stirs"])]})
 	return f
 
 
-static func _gauge_bar(g: float) -> String:
+static func _gauge_bar(g: float, best := 0.5) -> String:
 	var n := 9
 	var i := clampi(int(round(g * float(n - 1))), 0, n - 1)
+	var mark := int(round(best * float(n - 1)))
 	var s := ""
 	for k in n:
-		s += "|" if k == i else ("+" if k == n / 2 else "-")
+		s += "|" if k == i else ("+" if k == mark else "-")
 	return s
 
 
@@ -258,10 +305,11 @@ func _present(notice: Dictionary) -> void:
 	if st == "" or card == null:
 		return
 	var spec: Dictionary = StationCraft.STATION_SPECS[st]
+	var town := StationCraft.is_town(st)
 	card.present({
 		"title": String(spec["title"]),
-		"subtitle": "Forging, cooking and brewing" if st == "" else {"forge": "Smithing", "kitchen": "Cooking", "bench": "Alchemy"}[st],
-		"body": {"forge": "The hearth glows under its hood; the anvil stands ready on its stump and the trough is full.",
+		"subtitle": StationCraft.town_word(st, "subtitle") if town else {"forge": "Smithing", "kitchen": "Cooking", "bench": "Alchemy"}[st],
+		"body": StationCraft.town_word(st, "body").format({"keeper": _keeper_name(st)}) if town else {"forge": "The hearth glows under its hood; the anvil stands ready on its stump and the trough is full.",
 			"kitchen": "A scrubbed table under the Flagon's eaves, a pail of water, stores in a barrel and a crate.",
 			"bench": "Bunches of herbs hang over a worn table; a small still sits on a charcoal pan beside the lantern."}[st],
 		"facts": facts(st),
@@ -284,8 +332,9 @@ func send(op: StringName, args: Dictionary) -> Dictionary:
 
 
 ## The time a piece takes, for its button (lane N, QA audit 2): the one number the work passes (StationCraft.WORK_MINUTES).
-static func _time_words(station: String) -> String:
-	return ValleyLand.span_words(int(StationCraft.WORK_MINUTES.get(station, 60)))
+## A data station's piece has its own hours (`pk`: the picked recipe and process).
+static func _time_words(station: String, pk: Dictionary = {}) -> String:
+	return ValleyLand.span_words(StationCraft.minutes_of(station, String(pk["recipe"]), String(pk["process"])) if not pk.is_empty() else int(StationCraft.WORK_MINUTES.get(station, 60)))
 
 
 func _on_choice(id: String) -> void:
@@ -317,6 +366,12 @@ func _on_choice(id: String) -> void:
 		_on_order(id)
 		return
 	match id:
+		"wear":
+			var it := _to_wear(st)
+			if it != null and bool(PlayerGear.of(sess, _slot()).equip(it.item_id).get("ok", false)):
+				last_line = StationCraft.town_word(st, "worn").format({"item": it.display_name.to_lower()})
+				_present({"title": "Done", "text": last_line})
+			return
 		"anvil:begin", "anvil:resume":
 			res = {"ok": true}
 			if id == "anvil:begin":
@@ -334,7 +389,7 @@ func _on_choice(id: String) -> void:
 			res = send(&"station_buy", {"station": st})
 		_:
 			if id.begins_with("deep:"):
-				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "mode": "deep", "step": id.substr(5)})
+				res = send(&"station_craft", {"station": st, "recipe": pk["recipe"], "material": pk["material"], "process": pk["process"], "mode": "deep", "step": id.substr(5)})
 	_say_made(st, id, res)
 
 
@@ -439,7 +494,7 @@ func _say_made(st: String, id: String, res: Dictionary) -> void:
 	last_line = outcome_line(st, id, res)
 	if bool(res.get("ok", false)) and res.has("fair_cp"):
 		# Audit 1 round 2: a piece takes its hours; the walked clock runs them on (the land's own way of passing time).
-		var mins := int(StationCraft.WORK_MINUTES.get(st, 60))
+		var mins := int(res.get("minutes", StationCraft.WORK_MINUTES.get(st, 60)))
 		var land := ValleyLand.of(host) if host != null and is_instance_valid(host) else null
 		if land != null:
 			land.pass_time(mins)
@@ -451,7 +506,9 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 	if not bool(res.get("ok", false)):
 		match String(res.get("error", "")):
 			"short":
-				return "You are short of " + ", ".join(PackedStringArray((res.get("short", {}) as Dictionary).keys())).replace("_", " ") + "."
+				var own: Dictionary = (StationCraft.town_row(station).get("words", {}) as Dictionary).get("carry", {})
+				var short_of := (res.get("short", {}) as Dictionary).keys().map(func(k: Variant) -> String: return String(own.get(k, k)))
+				return "You are short of " + ", ".join(PackedStringArray(short_of)).replace("_", " ") + "."
 			"day cap":
 				return "That is all they will take from you today."
 			"buyer purse":
@@ -466,6 +523,8 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 				return "Your other work still waits for you. Finish that first."
 			"no_strikes_performed":
 				return "You have not struck the iron yet."
+			"nothing worked":
+				return StationCraft.town_word(station, "empty")
 		return "That did not work (%s)." % String(res.get("error", "?"))
 	if res.has("price_cp") and id == "sell":
 		return "Sold for %s." % VoiceWords.money(int(res["price_cp"]))
@@ -478,6 +537,10 @@ static func outcome_line(station: String, id: String, res: Dictionary) -> String
 	if res.has("strike"):
 		var s: Dictionary = res["strike"]
 		return "Strike: %s, the iron %s." % [String(s.get("grade", "")), "in its heat" if bool(s.get("in_heat_window", false)) else String(s.get("heat_zone", ""))]
+	if StationCraft.is_town(station) and id == "deep:begin":
+		return StationCraft.town_word(station, "started")
+	if StationCraft.is_town(station) and id == "deep:act":
+		return StationCraft.town_word(station, "acted_well" if bool(res.get("fits", false)) else "acted_badly")
 	if id == "deep:begin":
 		return "The work is on the fire."
 	return "Done."

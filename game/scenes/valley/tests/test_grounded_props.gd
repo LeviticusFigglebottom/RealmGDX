@@ -16,7 +16,8 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const PROPS := ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade",
-	"hunters_blind", "road_patrol", "wandering_minstrel", "flagon_kitchen", "wise_bench"]   # cloud W craft: + kitchen, bench
+	"hunters_blind", "road_patrol", "wandering_minstrel", "flagon_kitchen", "wise_bench",   # cloud W craft: + kitchen, bench
+	"weavers_loom", "potters_yard"]   # W crafts two
 
 var _passed := 0
 var _failed := 0
@@ -237,7 +238,8 @@ func _gate_draw(sc: LivingValley) -> void:
 			surfaces += (c as MeshInstance3D).mesh.get_surface_count()
 			if (c as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				shadows += 1
-	_ok("DRAW", "10 props = 10 meshes, 10 surfaces, no shadow casters (10 draw calls in all)", meshes == 10 and surfaces == 10 and shadows == 0,
+	var n := PROPS.size()
+	_ok("DRAW", "%d props = as many meshes and surfaces, no shadow casters (one draw call each)" % n, meshes == n and surfaces == n and shadows == 0,
 		"meshes=%d surfaces=%d shadows=%d" % [meshes, surfaces, shadows])
 	gp2._add_wreck(999, {"x_mm": 0, "y_mm": 0, "z_mm": 0, "yaw_mrad": 0})
 	var wn: Variant = (gp2.wrecks[999] as Dictionary)["node"]
