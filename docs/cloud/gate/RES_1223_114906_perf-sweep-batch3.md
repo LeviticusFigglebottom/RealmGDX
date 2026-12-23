@@ -1,4 +1,4 @@
-# Result 1223_114906_perf-sweep-batch3 (partial, 12:05 UTC, by GT5; 3 of 4)
+# Result 1223_114906_perf-sweep-batch3 (partial, 12:05 UTC, by GT5; 3 of 5)
 - taken by GT5, 2026-12-23 11:49 UTC
 - branch: claude/pc-one-batch3 @ f4168316; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,7 +8,7 @@
 | test_region_sweep_on_9f1d60db6 | **red** (exit 1) | 372 | 3.7 | 0 | 0 |
 | test_region_sweep_on_022f03905 | PASS | 296 | 2.8 | 0 | 0 |
 
-Still to come: test_region_sweep_alone
+Still to come: test_region_sweep_on_10e2deb5c, test_region_sweep_alone
 
 ### test_region_sweep: 1 lines
 ```
