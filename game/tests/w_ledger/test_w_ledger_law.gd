@@ -294,7 +294,14 @@ func _run() -> void:
 		await _frames(2)
 	var at_fence := life().card_kind() == "fence" and life().fence_here(v)
 	var n9 := int(wares().stolen)
-	var l9 := law().launder_start(slot)
+	# Cloud X: by his card, as a player does it. PLANTED: with an empty purse the row is shut and says what you have.
+	var had9 := purse()
+	v.session.surfaces.credit_coin(slot, -had9)
+	life().open_fence(v)
+	var shut9 := not await _press_card("launder")
+	v.session.surfaces.credit_coin(slot, had9)
+	life().open_fence(v)
+	var l9 := {"ok": shut9 and await _press_card("launder"), "error": "shut %s, '%s'" % [str(shut9), life().last_line]}
 	var w9 := wares()
 	_gate("WL9", at_fence and bool(l9.get("ok", false)) and int(w9.stolen) == n9 - 1 and old_store().is_empty()
 		and (v.session.hub_cc.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).size() == 1,
@@ -308,8 +315,11 @@ func _run() -> void:
 	await _clear_cards()
 
 	# ---- WL11: laundered, the mark is gone and the honest stall buys ----
+	ValleyLawLife.pass_minutes(v, 60)                       # he said an hour
+	await _walk_use(fence_at, 1.2)
+	var col := {"ok": await _press_card("launder_collect")}
+	await _clear_cards()
 	await _rest()
-	var col := law().launder_collect(slot)
 	var w11 := wares()
 	var c11 := purse()
 	var st11 := await _manned_stall(func(r: Dictionary) -> float: return 100.0 - float(_near(r, 10.0)))

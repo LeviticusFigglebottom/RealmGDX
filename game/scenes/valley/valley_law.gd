@@ -1224,6 +1224,27 @@ func launder_start(slot: int) -> Dictionary:
 	return r
 
 
+## What he asks to take the mark off the next stolen ware in the pack, and how long he needs: {fee, minutes}; {} with
+## nothing to give him.
+func launder_quote(slot: int) -> Dictionary:
+	var c := cc(slot)
+	var goods := stolen_goods(slot)
+	if c == null or goods.is_empty():
+		return {}
+	var q: Dictionary = c.underworld.quote_fence_value(slot, SYNDICATE, int(goods[0].base_value_cp), float(goods[0].notoriety))
+	return {"fee": int(q["launder_fee_cp"]), "minutes": int(q["launder_cooldown_ticks"])} if bool(q.get("ok", false)) else {}
+
+
+## The wares the fence is working on for the slot: {working, ready}.
+func launder_jobs(slot: int) -> Dictionary:
+	var out := {"working": 0, "ready": 0}
+	var c := cc(slot)
+	for j: Dictionary in ((c.underworld.launder_jobs_by_slot.get(slot, {}) as Dictionary).values() if c != null else []):
+		if String(j.get("syndicate_id", "")) == SYNDICATE:
+			out["ready" if now_tick() >= int(j["ready_tick"]) else "working"] += 1
+	return out
+
+
 ## Collects every good the fence has finished with: it comes back into the pack as honest wares (the mark is gone).
 func launder_collect(slot: int) -> Dictionary:
 	var c := cc(slot)

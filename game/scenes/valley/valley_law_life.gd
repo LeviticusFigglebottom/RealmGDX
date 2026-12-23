@@ -300,6 +300,16 @@ func open_fence(lv: Node) -> Dictionary:
 		{"id": "fence_sell", "text": "Sell him your stolen goods (%d)" % goods.size(), "enabled": not goods.is_empty(),
 			"hint": ("He offers %s for the lot." % VoiceWords.money(lw.fence_quote(slot))) if not goods.is_empty() else "You carry nothing he would want."},
 	]
+	# Laundering (LIFE_GAPS 6): the model was whole and his card had no row for it.
+	var lj := lw.launder_jobs(slot)
+	if int(lj.ready) > 0:
+		choices.append({"id": "launder_collect", "text": "Take back what he has cleaned (%d)" % int(lj.ready), "enabled": true,
+			"hint": "No mark on it now. An honest stall will buy it."})
+	var lq := lw.launder_quote(slot)
+	if not lq.is_empty():
+		var can := lw.purse(slot) >= int(lq.fee)
+		choices.append({"id": "launder", "text": "Have him take the mark off one ware (%s)" % VoiceWords.money(int(lq.fee)), "enabled": can,
+			"hint": ("He needs %s. Then an honest stall will buy it." % _hours(int(lq.minutes))) if can else "You have %s." % VoiceWords.money(lw.purse(slot))})
 	if not owned:
 		choices.append({"id": "buy_disguise", "text": "Buy a hood and coat (%s)" % VoiceWords.money(ValleyLaw.DISGUISE_PRICE_CP), "enabled": true,
 			"hint": "In it nobody farther than an arm's length knows your face. Two crimes wear it out."})
@@ -313,7 +323,8 @@ func open_fence(lv: Node) -> Dictionary:
 	return _present(lv, "fence", {"title": "The Hooded Man", "subtitle": "Behind the Sunken Flagon",
 		"body": "A man in a dark hood leans by the rain butt, a shuttered lantern at his feet. \"Buying, selling, or looking for work?\"",
 		"facts": [{"k": "Your purse", "v": VoiceWords.money(lw.purse(slot))},
-			{"k": "Watch on the street", "v": "quiet" if h < 0.4 else ("wary" if h < 0.7 else "everywhere")}],
+			{"k": "Watch on the street", "v": "quiet" if h < 0.4 else ("wary" if h < 0.7 else "everywhere")}]
+			+ ([{"k": "On his bench", "v": "%s of yours" % VoiceWords.count(int(lj.working), "ware")}] if int(lj.working) > 0 else []),
 		"choices": choices})
 
 
@@ -374,6 +385,11 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			match id:
 				"fence_sell":
 					r2 = lw.fence_sell(slot)
+				"launder":
+					r2 = _launder(lw, slot)
+				"launder_collect":
+					var back := int(lw.launder_collect(slot).get("back", 0))
+					r2 = {"line": "He hands over %s, wrapped in sacking. Nobody could say whose they were." % VoiceWords.count(back, "ware")}
 				"buy_disguise":
 					r2 = lw.buy_disguise(slot)
 				"put_on":
@@ -385,6 +401,16 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 				"collect_job":
 					r2 = lw.collect_job(slot)
 			_say(lv, String(r2.get("line", "")))
+
+
+func _launder(lw: ValleyLaw, slot: int) -> Dictionary:
+	var q := lw.launder_quote(slot)
+	var r := lw.launder_start(slot)
+	if bool(r.get("ok", false)):
+		return {"ok": true, "line": "You pay %s. \"Give me %s. Bring nobody.\"" % [VoiceWords.money(int(r.get("fee_cp", 0))), _hours(int(q.get("minutes", 60)))]}
+	if String(r.get("error", "")) == "fence_lockdown_high_heat":
+		return {"ok": false, "line": "\"Too many eyes on us this week. Come back when it is quiet.\""}
+	return {"ok": false, "line": "\"Not tonight.\""}
 
 
 ## `pass_minutes`, then `then`: at once, or, where long hours pass behind the loading card (ValleyOrientation.pass_then),
