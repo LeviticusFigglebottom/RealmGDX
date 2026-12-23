@@ -53,9 +53,23 @@ func _greet(key: String) -> String:
 				await p.key(KEY_E)
 				await p.frames(12)
 				if _talk().is_open() and _talk().talking_key == key:
-					return p.screen_words(_talk().panel)
+					return _words(_talk().panel)
 				await p.close_all()
 	return ""
+
+
+## All that stands written on the open panel (the library's eyes read the first 90 letters of a paragraph).
+func _words(n: Node) -> String:
+	if n is CanvasItem and not (n as CanvasItem).visible:
+		return ""
+	var out := ""
+	if n is RichTextLabel:
+		out = (n as RichTextLabel).get_parsed_text().replace("\n", " ") + " | "
+	elif n is Label:
+		out = (n as Label).text + " | "
+	for c: Node in n.get_children():
+		out += _words(c)
+	return out
 
 
 func _click(prefix: String) -> String:
@@ -99,7 +113,7 @@ func _run() -> void:
 				if p.day() > today and posmod(p.chron(), 1440) >= 6 * 60:
 					break
 				await p.sleep_flagon("the night of day %d" % today)
-	_ok("EW1", taken.size() == 3 and p.day() <= 3, "three errands of three people in three days, by keys", [days, p.keys_used])
+	_ok("EW1", taken.size() == 3 and p.day() <= 3 and days.all(func(d: Array) -> bool: return d[2] == "said first: true"), "three errands of three people in three days, by keys, each spoken of first by the one who has it", [days, p.keys_used])
 	if taken.is_empty():
 		return
 
@@ -114,7 +128,7 @@ func _run() -> void:
 	var w: Dictionary = r2["ways"][0]
 	log.append(await _greet(String(w["at"])) != "")
 	log.append(await _click(ValleyErrandTalk.PREFIX + "say:%s:%s" % [id, w["id"]]))
-	var answer := p.screen_words(_talk().panel) if _talk().panel != null else ""
+	var answer := _words(_talk().panel) if _talk().panel != null else ""
 	await p.close_all()
 	var st := String(p.v.session.quest_log.get_entry(0, ValleyErrands.quest_id_of(id)).get("status", ""))
 	_ok("EW2", st == "completed", "gone to the one it is about, and chosen", [r2["title"], log, answer.left(300)])
@@ -127,5 +141,5 @@ func _run() -> void:
 	var told := await _greet(String(a["who"]))
 	await p.close_all()
 	var want := book2.named(String(a["text"])).trim_prefix("\"").left(40)
-	_ok("EW3", told.contains(want), "days later it is named what he did", [a["who"], want, told.left(400)])
+	_ok("EW3", told.contains(want), "days later it is named what he did", [a["who"], want, told.left(900)])
 	await p.finish()
