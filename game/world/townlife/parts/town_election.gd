@@ -370,7 +370,22 @@ static func _votes_line(c: Dictionary, slot: int) -> String:
 
 ## What follows in town: the promise carried out, or that the council has it in force already.
 static func _follows(c: Dictionary) -> String:
-	return String(_pledge(String(c["candidates"][String(c["winner_id"])]["platform_id"])).get("done" if bool(c.get("kept", true)) else "already", ""))
+	return VoiceWords.fill(String(_pledge(String(c["candidates"][String(c["winner_id"])]["platform_id"])).get("done" if bool(c.get("kept", true)) else "already", "")), {"part": word("part")})
+
+
+## TownLife's price hook: where the council had the promise in force already, the winner eases the town's own shops instead, until
+## the next choosing. Read from the counted campaign, nothing of its own is kept.
+func price_bp(_tl: Object, lv: Node, biz: Dictionary) -> int:
+	var s: Object = lv.get(&"session")
+	var sim: ElectionCampaignSim = s.get(&"election_sim") as ElectionCampaignSim if s != null else null
+	if sim == null or String(biz.get("sid", "")) != TownLife.VALLEY_SID:
+		return 0
+	var day := TownLife.today(lv)
+	var last := {}
+	for c: Dictionary in sim.campaigns.values():
+		if String(c["seat_id"]) == _seat(s) and String(c["state"]) == "closed" and int(c.get("town_day", -1)) > int(last.get("town_day", -1)):
+			last = c
+	return int(doc().get("already_bp", 0)) if not last.is_empty() and not bool(last.get("kept", true)) and day < next_day(int(last["town_day"]) + 1) else 0
 
 
 ## What came of it for this slot: who won and by how much, what the slot's words and money did to it, what follows in town.

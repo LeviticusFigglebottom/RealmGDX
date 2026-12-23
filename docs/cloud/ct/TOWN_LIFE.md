@@ -195,7 +195,7 @@ councillor on the square. `parts/town_election.gd` (TownElection) owns the day a
 |---|---|
 | the vote, who leans to whom, a speech, a bought vote, a ballot | `ElectionCampaignSim` (session `election_sim`): one campaign of the town's seat, `held` until the count's hour; the same campaign the Ledger's page shows. Every act is its op (`election_speech`, `election_bribe`, `election_vote`, `election_stand`, `election_tally`) |
 | the chair | `FactionLedger.set_town_chair`: the winner takes one of the five places on the council of the realm that rules the town, the last of the realm's own gives way; kept through the daily refresh and a load. A player who wins is raised to Elder (`ValleyCausalRipples`, the rule from before) and the chair is theirs |
-| the promise | `ValleyCouncil.enact_pledge`: lower dues (the stalls' relief) or a paid watch (a shift's pay), at the motion's own peak, fading until the next choosing. It is no enactment: an Elder may still put the motion, a passed one takes its place, and one in force is left alone |
+| the promise | `ValleyCouncil.enact_pledge`: lower dues (the stalls' relief) or a paid watch (a shift's pay), at the motion's own peak, fading until the next choosing. It is no enactment: an Elder may still put the motion, a passed one takes its place, and one in force is left alone: then the town's keepers ask a twentieth less instead (`already_bp`, TownLife's price hook) until the next choosing |
 | a bribe that is told | `ValleyCausalRipples`: a crime with the watch |
 
 - **The evening before**, from 16:00: every keeper's card, the dusk bell and the notice board name the two, what each promises and the hour.

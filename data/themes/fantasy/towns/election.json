@@ -1,7 +1,7 @@
 {
  "format": "realm-town-election",
  "schema_version": 1,
- "doc": "Cloud CT, rows A51 and G159: the walked town's election day (TownElection, game/world/townlife/parts/town_election.gd; the vote itself is ElectionCampaignSim). Every `cycle.every_days` days, on `cycle.offset`, two people of the town stand on the square from `hours.from`, and at `hours.count` the votes are counted; whom the town chose sits on its realm's council until the next one and carries out the `pledges` row they stood on (`motion`: a motion of data/progression/faction_hall.json, its effect and fading are ValleyCouncil's). It is named the evening before from `hours.eve` on. `people`: those who may stand (`stands`: a pledge) or vote, by their key in data/ai/belorgard_residents.json, with the leanings the vote reads (politics/election_campaigns.json trait weights). `pleas`: what a speech is spoken to, a platform of that file. `limits`: what one player may do in one election. `offer`: what a vote costs, by honesty, and how likely the asking is told, in hundredths. `at`: the hustings' middle, metres from the middle of the square; the first free row is taken.",
+ "doc": "Cloud CT, rows A51 and G159: the walked town's election day (TownElection, game/world/townlife/parts/town_election.gd; the vote itself is ElectionCampaignSim). Every `cycle.every_days` days, on `cycle.offset`, two people of the town stand on the square from `hours.from`, and at `hours.count` the votes are counted; whom the town chose sits on its realm's council until the next one and carries out the `pledges` row they stood on (`motion`: a motion of data/progression/faction_hall.json, its effect and fading are ValleyCouncil's; while the council has that motion in force already, the town's keepers ask `already_bp` less instead). It is named the evening before from `hours.eve` on. `people`: those who may stand (`stands`: a pledge) or vote, by their key in data/ai/belorgard_residents.json, with the leanings the vote reads (politics/election_campaigns.json trait weights). `pleas`: what a speech is spoken to, a platform of that file. `limits`: what one player may do in one election. `offer`: what a vote costs, by honesty, and how likely the asking is told, in hundredths. `at`: the hustings' middle, metres from the middle of the square; the first free row is taken.",
  "cycle": {"every_days": 14, "offset": 3},
  "hours": {"eve": 16, "from": 8, "crowd": 9, "count": 16, "until": 18},
  "voters": 7,
@@ -17,6 +17,7 @@
  },
  "vote_min_rank": 1,
  "opinion_bp": 200,
+ "already_bp": -500,
  "fame": {"backed": 3, "spoke_against": -2, "found_out": -3},
  "stay_away": [
   "siege",
@@ -28,14 +29,14 @@
    "short": "lower dues",
    "says": "Lower dues at the stalls. A town that trades is a town that eats.",
    "done": "The dues are cut: goods at the stalls cost less from today.",
-   "already": "The dues are low already, by the council's word."
+   "already": "The dues are low already by the council's word, so the shops are eased instead: keepers ask {part} less until the next choosing."
   },
   "strong_watch": {
    "motion": "fund_watch",
    "short": "a stronger watch",
    "says": "A watch that is paid is a watch that stays awake. Give me the purse for it.",
    "done": "The watch gets its purse: a shift on the road pays more from today.",
-   "already": "The watch is well paid already, by the council's word."
+   "already": "The watch is well paid already by the council's word, so the shops are eased instead: keepers ask {part} less until the next choosing."
   }
  },
  "pleas": {
@@ -140,6 +141,7 @@
   ]
  },
  "words": {
+  "part": "a twentieth",
   "eve": "Tomorrow {town} chooses its councillor on the square: {a} for {pa}, or {b} for {pb}. The count is at {count}.",
   "eve_title": "Tomorrow: the town chooses",
   "today": "The town chooses today: {a} or {b}. The count is on the square at {count}.",
