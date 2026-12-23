@@ -1,4 +1,4 @@
-# Result 1223_113102_dungeons (part, 30 to come, 11:53 UTC, by GT8)
+# Result 1223_113102_dungeons (part, 29 to come, 12:21 UTC, by GT8)
 - branch: claude/prod-content@9d3e7139; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | kept | 0 | 666 | 0 | 0 |
 | kept_plant_ignore | 1 | 613 | 0 | 0 |
 | kept_plant_wide | 1 | 568 | 0 | 0 |
+| test_site_dungeon_story | 0 | 95 | 0 | 0 |
 
 All 27 rows whole: `RES_1223_113102_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -45,6 +46,11 @@ SUMMARY test_site_kept: 7 passed, 1 failed
   [PASS] KE4 the save has the plan (3214 letters), and it is the one he gets
   [PASS] KE5 the catacomb entered today is the same under another planner: true
 SUMMARY test_site_kept: 7 passed, 1 failed
+```
+
+**test_site_dungeon_story** (rc=0, 95 s)
+```
+SUMMARY: 112/112 PASS, 0 FAIL
 ```
 
 No test_site_moments and no suite named for the site save on this branch (test_site_kept covers it); blueprint_lint and save_audit are gates of data_tools. test_site_dungeon_play with `--seeds 2` (8 seeds need some two hours here); build by kinds in two parts, entrance by id in three, both at their own seeds.
