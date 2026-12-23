@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 06:27 UTC (running: 053618_one-trial test_z_belorgard_fit, 053618_one-trial test_db_boss_duels, 053618_one-trial test_flagon_night_counts; 249 suites waiting)
+Heartbeat: 2026-12-23 06:30 UTC (running: 053618_one-trial test_z_belorgard_fit, 053618_one-trial test_db_boss_duels, 062433_dungeons test_site_moments; 252 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -10,7 +10,7 @@ Heartbeat: 2026-12-23 06:27 UTC (running: 053618_one-trial test_z_belorgard_fit,
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
 | 052011_dungeons | claude/prod-bow-probe | 49da8971 | 4/4 done, 0 red |
 | 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
-| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 31/37 done, 5 red |
+| 053618_one-trial | claude/pc-one-trial | 6578bc11 | 32/37 done, 6 red |
 | 054125_people | claude/people-bearing | 66df3d8f | 1/13 done, 0 red |
 | 053618_one-trial_base | claude/one (feeder claude/cloud-z-one) | ad69750d | 3/3 done, 2 red |
 | 054554_dungeons | claude/prod-wide-bodies | c9b28ceb | 0/12 done, 0 red |
@@ -18,6 +18,7 @@ Heartbeat: 2026-12-23 06:27 UTC (running: 053618_one-trial test_z_belorgard_fit,
 | 053618_one-trial_s4b | claude/trial-s4b | 427dbe9d | 3/3 done, 0 red |
 | 060123_one-trial2 | claude/pc-one-trial | b6d58511 | 8/8 done, 3 red |
 | 061124_dungeons | claude/prod-hoard-call | 507462ce | 3/13 done, 0 red |
+| 062433_dungeons | claude/prod-moments | 6676012c | 0/4 done, 0 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.
@@ -26,3 +27,4 @@ Heartbeat: 2026-12-23 06:27 UTC (running: 053618_one-trial test_z_belorgard_fit,
 - 2026-12-23 05:37 UTC: GT6 takes 053618_one-trial (6578bc11), before the core rows. 051757_people: all green but `wake`, which finds no place to try.
 - 2026-12-23 05:47 UTC: GT6 takes 054125_people, 054554_dungeons, 054644_dungeons. 053618_one-trial: first red is test_ws8b_valley_barrow (L0 prompt), being run on ad69750d alone.
 - 2026-12-23 06:14 UTC: GT6 takes 060123_one-trial2 (first) and 061124_dungeons.
+- 2026-12-23 06:27 UTC: GT6 takes 062433_dungeons.
