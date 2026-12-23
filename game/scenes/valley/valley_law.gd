@@ -1717,6 +1717,81 @@ static func verdict_words(v: String) -> String:
 	return v
 
 
+# ------------------------------------------------------------------ the town's people under a sentence (docs/cloud/x/night.md)
+
+## The one record of the law carries a townsman's sentence as it carries the player's: who, to what, from when until
+## when, who judged. ValleyCourt's bench and the watch write it here; the bench's `stocks` and `gaol` are read from it
+## (ValleyCourt.town), and so whatever keeps the body there and speaks at the empty post (the people lane's court day).
+## Shared by all players of the session (the town's), saved with the court (CRIM, valley_court "sentences").
+const HELD := "held"            # in the lock-up until the bench sits: no sentence yet
+const STOCKS := "stocks"
+const GAOL := "gaol"
+const KINDS := [HELD, STOCKS, GAOL]
+
+
+func _people() -> Array:
+	return ValleyCourt.state_of(session).get_or_add("sentences", []) as Array
+
+
+## Sentences the townsman `person` (an id of Belorgard's store) to `what` (HELD, STOCKS, GAOL) for `minutes` from now.
+## `opts`: judge (Person id, 0 none), judge_slot (the player slot that judged, -1 none), charge (words), from (tick).
+## A new sentence replaces one still running. Returns the record.
+func sentence_person(person: int, what: String, minutes: int, opts: Dictionary = {}) -> Dictionary:
+	var s: Object = store()
+	if s == null or not s.persons.has(person) or not (what in KINDS) or minutes <= 0:
+		return {}
+	var rows := _people()
+	for i in range(rows.size() - 1, -1, -1):
+		if int(rows[i].person) == person or int(rows[i].until) <= now_tick():      # (and whose time has run)
+			rows.remove_at(i)
+	var judge := int(opts.get("judge", 0))
+	var from := int(opts.get("from", now_tick()))
+	var rec := {"person": person, "key": String((s.extra.get(person, {}) as Dictionary).get("key", "")), "name": String(s.display_name(person)),
+		"what": what, "charge": String(opts.get("charge", "")), "from": from, "until": from + minutes, "judge": judge,
+		"judge_name": String(s.display_name(judge)) if judge != 0 and s.persons.has(judge) else "", "judge_slot": int(opts.get("judge_slot", -1)),
+		"sid": int(session.get(&"active_settlement_id"))}
+	rows.append(rec)
+	return rec.duplicate()
+
+
+## Everybody whose sentence runs now, the oldest first: [{person, key, name, what, charge, from, until (ticks), judge,
+## judge_name, judge_slot, sid}]. `sid` 0: every town.
+func sentenced(sid: int = 0) -> Array:
+	var now := now_tick()
+	var out: Array = []
+	for r: Dictionary in _people():
+		if int(r.until) > now and (sid == 0 or int(r.sid) == sid):
+			out.append(r.duplicate())
+	return out
+
+
+## The sentence of `person` that runs now, {} when they are free.
+func sentence_of(person: int) -> Dictionary:
+	for r: Dictionary in sentenced():
+		if int(r.person) == person:
+			return r
+	return {}
+
+
+## The same by a resident's key (ValleyResidents.Agent.key).
+func sentence_of_key(key: String) -> Dictionary:
+	for r: Dictionary in sentenced():
+		if key != "" and String(r.key) == key:
+			return r
+	return {}
+
+
+## Ends the sentence of `person` before its time (let out, pardoned). Returns the record, {} when there was none.
+func end_sentence_of(person: int) -> Dictionary:
+	var rows := _people()
+	for i in rows.size():
+		if int(rows[i].person) == person:
+			var r: Dictionary = rows[i]
+			rows.remove_at(i)
+			return r
+	return {}
+
+
 # ------------------------------------------------------------------ the loop back to the mean
 
 ## Once a day (any call on a new day catches up): every open crime's bounty wears off by BOUNTY_DECAY_CP a day and

@@ -3384,6 +3384,11 @@
    "collections": []
   },
   {
+   "id": "progression.night_live",
+   "match": "progression/night_live.json",
+   "collections": []
+  },
+  {
    "id": "progression.lord_works_live",
    "match": "progression/lord_works_live.json",
    "collections": []
