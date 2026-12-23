@@ -489,11 +489,6 @@ func mount_vault_fight(build_visuals: bool = true) -> Dictionary:
 	return vault_fight.setup(self, DungeonReliquaryBridge.DEFAULT_SEED, build_visuals)
 
 
-## The altar, the traps, the Warden and the alcove shut on the back key before the pause menu may open.
-func _panel_takes_back() -> bool:
-	return is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open()
-
-
 func is_reliquary_open() -> bool:
 	return is_instance_valid(reliquary_bridge) and reliquary_bridge.is_panel_opened()
 

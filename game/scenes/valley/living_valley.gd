@@ -2070,16 +2070,6 @@ func back_is_taken() -> bool:
 		or (hud_orchestrator != null and (hud_orchestrator.is_dialogue_open() or hud_orchestrator.is_interaction_card_open()))
 
 
-## True while something open closes itself on the back key: a talk, a card, a station, an encounter, a trade window,
-## the road's question. The pause menu asks this before it opens, so it never comes up over them, whatever the order
-## of the nodes in the tree.
-func back_is_taken() -> bool:
-	return is_road_encounter_open() or is_wilderness_site_open() or _exchange_open() or ValleyOrientation.is_asking(self) \
-		or (activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()) \
-		or (pillar_hub != null and is_instance_valid(pillar_hub) and pillar_hub.is_card_open()) \
-		or (hud_orchestrator != null and (hud_orchestrator.is_dialogue_open() or hud_orchestrator.is_interaction_card_open()))
-
-
 ## Play review 7 (lane N fights): a card, the talk panel, a road encounter's or a wild site's card, or the start
 ## choice is open. While it is, nobody strikes the player: hostile brains hold (no new blow, no noticing him) and a
 ## blow already in the air passes through (ValleyCombatEncounters row "held"; a lair's beasts take him as untouchable).
@@ -3603,12 +3593,6 @@ func legacy_key_action(pos: Vector3) -> StringName:
 		return &""
 	var lu := legacy_use(pos)
 	return lu["act"] if not lu.is_empty() else &""
-
-
-## The words for the key below ground: what lies or stands in reach, else the way out.
-func dungeon_prompt() -> String:
-	var words := interact_prompt()
-	return words if words != "" else "[@interact] Leave %s" % dungeon_place_name()
 
 
 func quick_save_path() -> String:
