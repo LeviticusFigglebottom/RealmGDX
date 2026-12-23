@@ -1,6 +1,6 @@
-# Result 1223_054644_dungeons (part, 1 to come, by GT6)
+# Result 1223_054644_dungeons (final, by GT6)
 - branch: claude/prod-moments @ 3565a8fc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly unless said
-- **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 10; leaks at exit: none
+- **0 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 10; leaks at exit: none
 
 It parses and runs. **First run: 12 passed, 3 failed, 5 SCRIPT ERRORs.**
 - The SCRIPT ERROR, five times: `site_moments.gd:384` in `SiteMoments._berth`: Invalid access to property or key 'sand' on a base object of type 'Dictionary'. smugglers_cove is staged in 0 of 6 levels.
@@ -12,6 +12,7 @@ It parses and runs. **First run: 12 passed, 3 failed, 5 SCRIPT ERRORs.**
 | test_site_moments -- --plant=harsh --only=mine | **FAIL** rc=1 | 100 | 0 |
 | test_site_moments | **FAIL** rc=1 | 288 | 5 |
 | test_site_moments -- --plant=forget | **FAIL** rc=1 | 312 | 5 |
+| test_site_moments -- --plant=walled --only=mine | **FAIL** rc=1 | 106 | 0 |
 
 **test_site_moments -- --plant=harsh --only=mine** (rc=1, 100 s)
 ```
@@ -56,6 +57,14 @@ SCRIPT ERROR: Invalid access to property or key 'sand' on a base object of type 
   [FAIL] MO4 a second player from within: "", 0 pulls, open true, written []
   [FAIL] MO7 loaded in the middle of the fight: 0 of them are up
 SUMMARY test_site_moments: 10 passed, 5 failed
+```
+
+**test_site_moments -- --plant=walled --only=mine** (rc=1, 106 s)
+```
+  [FAIL] MO4 from the outside: "[E] Pull the stones away", 9 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 a second player from within: "[E] Make it safe", 0 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 loaded again it is still open, and there is nothing to dig
+SUMMARY test_site_moments: 7 passed, 3 failed
 ```
 
 ## whole output: test_site_moments -- --plant=harsh --only=mine
@@ -184,5 +193,21 @@ SCRIPT ERROR: Invalid access to property or key 'sand' on a base object of type 
   [FAIL] MO7 loaded in the middle of the fight: 0 of them are up
   [PASS] MO5 all down: it is over (true), written true, and they are not there again after a load (0)
 SUMMARY test_site_moments: 10 passed, 5 failed
+```
+
+## whole output: test_site_moments -- --plant=walled --only=mine
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] MO1 3 kinds with a stage []
+  [PASS] MO2 mine: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO7 a save in which nothing has happened has no such row
+  [PASS] MO3 nothing while he stands 0.9 m from the door (true); warned true; not on him in the way (fell: false); then it falls (true), passable false, written ["begun:0"]
+  [PASS] MO3 who stands still through all the stones loses 27 of 100 (100 before)
+  [PASS] MO7 loaded after the fall: the heap lies in way 0 (true), it can be dug
+  [FAIL] MO4 from the outside: "[E] Pull the stones away", 9 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 a second player from within: "[E] Make it safe", 0 pulls, open false, written ["begun:0"]
+  [FAIL] MO4 loaded again it is still open, and there is nothing to dig
+  [PASS] MO8 begun by the second player: it falls here too, and only once: ["begun:0"]
+SUMMARY test_site_moments: 7 passed, 3 failed
 ```
 
