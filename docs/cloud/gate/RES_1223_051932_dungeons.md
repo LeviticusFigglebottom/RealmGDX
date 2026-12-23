@@ -1,5 +1,5 @@
-# Result 1223_051932_dungeons (part, 10:33 UTC, by GT5; 9 parts ended, 1 to come)
-- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=lantern_lit; Linux headless, no GPU, up to 3 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 186
+# Result 1223_051932_dungeons (final, 10:55 UTC, by GT5; 10 parts ended)
+- branch: claude/prod-bow-probe @ 49da8971; run_db_bots, setting=lantern_lit; Linux headless, no GPU, up to 3 other jobs beside; SCRIPT ERROR 0; BOT_ROW lines 200
 - Not a pass or fail run. All BOT_ROW lines stand whole in `RES_1223_051932_dungeons_rows.md` (GT5 may write only RES_ files, so not in gate/rows/). A part is cut at 100 minutes (exit 124).
 
 | part | exit | seconds | what |
@@ -13,6 +13,7 @@
 | expert_1 | 0 | 334 | expert hold, seeds 21,22 barrow,beast_nest,catacomb,cave,crypt,cult_shrine; 12 rows |
 | expert_2 | 0 | 417 | expert hold, seeds 21,22 delve_hold,dragon_roost,fey_hollow,flooded_depth,haunted_manor,ice_cavern; 12 rows |
 | expert_3 | 0 | 317 | expert hold, seeds 21,22 insect_hive,lair,lava_depth,mine,oubliette,ruin_hideout; 12 rows |
+| expert_4 | 0 | 524 | expert hold, seeds 21,22 sewer,siege_tunnel,smugglers_cove,spire,sunken_temple,vault_library,warren; 14 rows |
 
 ```
 steady_1a: BOT_SUMMARY {"steady":{"boss_slain":18,"bosses":18,"cleared":18,"deaths":2,"minutes":76.7,"runs":18,"skipped":6,"supplies":118,"untold_deaths":0}}
@@ -26,4 +27,5 @@ steady_4: BOT_SUMMARY {"steady":{"boss_slain":41,"bosses":42,"cleared":41,"death
 expert_1: BOT_SUMMARY {"expert":{"boss_slain":12,"bosses":12,"cleared":12,"deaths":0,"minutes":32.2,"runs":12,"skipped":0,"supplies":22,"untold_deaths":0}}
 expert_2: BOT_SUMMARY {"expert":{"boss_slain":12,"bosses":12,"cleared":12,"deaths":0,"minutes":36.1,"runs":12,"skipped":0,"supplies":19,"untold_deaths":0}}
 expert_3: BOT_SUMMARY {"expert":{"boss_slain":12,"bosses":12,"cleared":12,"deaths":0,"minutes":27.9,"runs":12,"skipped":0,"supplies":18,"untold_deaths":0}}
+expert_4: BOT_SUMMARY {"expert":{"boss_slain":14,"bosses":14,"cleared":14,"deaths":0,"minutes":35.8,"runs":14,"skipped":0,"supplies":18,"untold_deaths":0}}
 ```
