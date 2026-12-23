@@ -464,8 +464,9 @@ func _arms() -> void:
 			if int(s.tattoo) > 0:
 				o.box(lo, o.mat(&"tattoo", [Color("#2a3a4e"), Color("#22303e")], VoxelPalette.Surface.SKIN), wr + Vector3(0, 0.95, 0), Vector3(2, 0.5, 2), 0.0, {mode = FigureOps.PAINT, only = m(&"skin"), pat = FigureOps.QUILT, pf = 1.4, ps = 0.0, mat2 = m(&"skin")})
 		elif str(s.garb) == "robe" or s.wide_sleeve:
-			# a robe's sleeve opens toward the hand
-			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.5, x - side * 0.1, az, 0.5 * r, 0.5 * r]], op)
+			# A robe's sleeve opens toward the hand and ends at the elbow (a share of the upper arm: the board stretches it,
+			# and half a unit more stood out behind every bent arm like a board).
+			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.08 * maxf(tt - 1.65 - elbow, 0.2), x - side * 0.1, az, 0.62 * r, 0.62 * r]], op)
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.2, x, az - 0.05, 1.0 * r, 1.04 * r], [wrist + 0.45, x, az - 0.05, 1.0 * r, 1.04 * r]], {mode = FigureOps.PAINT, shade = 1.4})      # the dark inside it
 			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		elif kind == "":
@@ -811,7 +812,7 @@ func _plate() -> void:
 		var ua := StringName("upper_arm" + b)
 		var la := StringName("lower_arm" + b)
 		o.cone(ua, iron, Vector3(ax - side * 0.7, tt - 1.8, az * 0.5), 1.1 * r, Vector3(ax, elbow + 0.3, az), 0.95 * r)
-		o.loft(la, iron, 0, 8, [[elbow - 0.75, ax, az, 0.85 * r, 0.9 * r], [elbow, ax, az, 1.12 * r, 1.2 * r], [elbow + 0.75, ax, az, 0.85 * r, 0.9 * r]], {shade = -0.35})                              # the couter
+		o.loft(la, iron, 0, 8, [[elbow - 0.75, ax, az, 0.85 * r, 0.9 * r], [elbow, ax, az, 1.12 * r, 1.2 * r], [elbow + 0.18 * maxf(tt - 1.65 - elbow, 0.2), ax, az, 0.85 * r, 0.9 * r]], {shade = -0.35})      # the couter
 		o.ell(la, iron, Vector3(ax, elbow - 0.05, az - 1.0), Vector3(0.5, 0.6, 0.6))
 		o.loft(la, iron, 0, 8, [[wrist + 0.8, ax, az, 0.8 * r, 0.84 * r], [elbow - 0.6, ax, az, 0.94 * r, 0.98 * r]], {})
 	_greaves()

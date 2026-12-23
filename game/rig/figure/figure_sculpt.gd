@@ -82,6 +82,7 @@ func sculpt(res := RES) -> void:
 	sculptor.call(&"set_relax", RELAX)
 	painted = false
 	_lay_tool()
+	front = _fronts()
 	var c := cloth()
 	if not c.is_empty():
 		sculptor.call(&"set_skirt", FigureOps.bone_index(&"skirt"), FigureOps.bone_index(&"panel_0a"), c.measures[0], c.measures[1], c.measures[3])
@@ -175,6 +176,38 @@ func _lie() -> PackedFloat32Array:
 	for n in trunk:
 		off += lim[n] - (lo + (hi - lo) * at[n])
 	return PackedFloat32Array([lo, hi, off / float(trunk)])
+
+
+var front := PackedFloat32Array()     # how far forward the trunk reaches with all that is worn on it, at FRONT_Y and up by ones
+const FRONT_Y := -2.0                 # units over the trunk's joint, where RigPoseKit puts wrists
+
+
+func _fronts() -> PackedFloat32Array:
+	const FROM := 9.0
+	var b := FigureOps.bone_index(&"torso")
+	var k := scales[b] if b < scales.size() else 1.0
+	var out := PackedFloat32Array()
+	for i in 8:
+		var seen: PackedInt32Array = sculptor.call(LOOK, b, Transform3D(Basis.IDENTITY, Vector3(0.0, FRONT_Y + float(i), FROM)), 0.5, 4, 1, FROM / k)
+		var far: Array[float] = []
+		for e in seen:
+			if e != 0:
+				far.append(FROM - float(e >> 8) * (0.4 / float(RES)) * k)
+		far.sort()
+		out.append(far[far.size() / 2] if not far.is_empty() else -1.0)       # (a button or a pin is not the breast)
+	for i in 8:
+		if out[i] < 0.0:
+			out[i] = out[i - 1] if i > 0 and out[i - 1] > 0.0 else 2.5
+	return out
+
+
+## How far before the trunk's joint the cloth lies at the height `y` (units of 1/16 m).
+func front_at(y: float) -> float:
+	if front.is_empty():
+		return 2.5
+	var u := clampf(y - FRONT_Y, 0.0, float(front.size() - 1))
+	var i := mini(int(u), front.size() - 2)
+	return lerpf(front[i], front[i + 1], u - float(i))
 
 
 const LOOK := &"look"             # the sculptor's own (C++): written as a call, op_lint takes it for every script's look()

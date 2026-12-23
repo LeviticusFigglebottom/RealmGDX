@@ -59,7 +59,7 @@ static func of(look: NpcLook, person: int, mood := 0.0) -> Dictionary:
 	if look != null and age != &"child":
 		_lay(out, FOLK.get(StringName(String(look.recipe.get(&"culture", &""))), {}))
 	if garb in [&"robe", &"dress"]:
-		_lay(out, {stride = 0.74, lift = 0.7, arm = 0.85})       # steps the skirt has room for
+		_lay(out, {stride = 0.68, lift = 0.7, arm = 0.85})       # steps the skirt has room for
 	if mood < -10.0:
 		var k := clampf(-mood / 60.0, 0.0, 1.0)
 		_lay(out, {stride = 1.0 - 0.1 * k, bounce = 1.0 - 0.4 * k, arm = 1.0 - 0.45 * k, lean = 3.0 * k, head = 9.0 * k})

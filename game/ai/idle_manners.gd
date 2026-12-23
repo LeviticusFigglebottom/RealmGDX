@@ -7,7 +7,7 @@ extends RefCounted
 
 const D := PI / 180.0
 ## Wrists in body voxels in the trunk's frame, for the left arm; the right one is mirrored. `l` / `r` name the arms used.
-## [wrist, elbow's way]. trunk and head in degrees. soft: the fingers are bent, not laid out flat.
+## [wrist, elbow's way, and (one hand) which way its back looks]. trunk and head in degrees. soft: the fingers are bent, not laid out flat.
 ## An arm raised to the head goes up in front, its elbow forward: lifted out to the side it leaves the shoulder (SG7).
 const HABITS := {
 	&"hips": {both = [Vector3(3.5, -0.3, 0.4), Vector3(1.0, -0.1, -0.5)]},
@@ -15,7 +15,7 @@ const HABITS := {
 	&"folded": {r = [Vector3(1.1, 2.2, 3.1), Vector3(-1.0, -0.7, 0.2)], l = [Vector3(-0.8, 1.6, 3.7), Vector3(1.0, -0.8, 0.2)], soft = true},
 	&"behind": {both = [Vector3(1.3, -1.7, -2.9), Vector3(1.0, 0.0, -0.8)], trunk = Vector3(-2.5, 0, 0), soft = true},
 	&"clasped": {both = [Vector3(1.0, -1.5, 3.1), Vector3(1.0, -0.6, -0.2)], soft = true},
-	&"sleeves": {r = [Vector3(1.2, 0.5, 3.4), Vector3(-1.0, -0.7, 0.1)], l = [Vector3(-1.2, 0.1, 3.9), Vector3(1.0, -0.7, 0.1)], soft = true},
+	&"sleeves": {r = [Vector3(0.5, 0.3, 3.3), Vector3(-0.8, -1.0, 0.0)], l = [Vector3(-0.5, 0.0, 3.8), Vector3(0.8, -1.0, 0.0)], soft = true},
 	&"prayer": {both = [Vector3(0.75, 2.4, 3.6), Vector3(1.0, -0.8, 0.1)], head = Vector3(14, 0, 0)},
 	&"chin": {r = [Vector3(-0.7, 4.1, 3.6), Vector3(-0.6, -1.0, 0.2)], l = [Vector3(-1.4, 1.0, 3.2), Vector3(1.0, -0.8, 0.1)], head = Vector3(6, 6, 3), soft = true},
 	&"brow": {r = [Vector3(-1.9, 8.7, 3.6), Vector3(-1.0, 0.1, 0.4)], head = Vector3(-4, 0, 0)},
@@ -23,7 +23,7 @@ const HABITS := {
 	&"belt": {r = [Vector3(-2.1, -0.5, 2.9), Vector3(-1.0, -0.3, -0.5)], l = [Vector3(2.1, -0.5, 2.9), Vector3(1.0, -0.3, -0.5)], trunk = Vector3(-3, 0, 0), soft = true},
 	&"back": {both = [Vector3(2.0, -0.4, -2.6), Vector3(1.0, 0.0, -0.9)], trunk = Vector3(-9, 0, 0), head = Vector3(-8, 0, 0)},
 	&"purse": {r = [Vector3(-1.5, 1.2, 4.3), Vector3(-0.8, -1.0, -0.2)], head = Vector3(13, -9, 0), beat = 0.35, soft = true},
-	&"breast": {r = [Vector3(0.7, 2.7, 3.2), Vector3(-1.0, -0.6, 0.1)], trunk = Vector3(-2.5, 0, 0), head = Vector3(-4, 0, 0)},
+	&"breast": {r = [Vector3(-0.5, 2.2, 3.3), Vector3(-1.0, -0.6, 0.1), Vector3(0, 0, 1)], trunk = Vector3(-2.5, 0, 0), head = Vector3(-4, 0, 0)},
 	&"beg": {r = [Vector3(-1.4, 1.7, 5.6), Vector3(-0.8, -1.0, 0.0)], l = [Vector3(1.0, 0.6, 4.4), Vector3(1.0, -0.8, 0.0)], trunk = Vector3(13, 0, 0), head = Vector3(-4, 0, 6)},
 	&"rub": {both = [Vector3(0.75, 0.9, 4.0), Vector3(1.0, -0.7, 0.0)], beat = 0.3, soft = true},
 	&"look": {head = Vector3(0, 34, 0), trunk = Vector3(0, 9, 0)},
@@ -169,7 +169,49 @@ static func lay(p: Dictionary, h: Dictionary, look: NpcLook, u := 0.0, w := 1.0,
 		if wr.z > 2.0:
 			wr.z += belly
 		wr.y += float(h.get("beat", 0.0)) * sin(u * 5.0 + (0.0 if side < 0 else PI))
-		_arm(p, side, wr, pole, w)
+		_arm(p, side, wr, pole, w, e[2] if e.size() > 2 else Vector3.ZERO)
+
+
+## A gesture row (Greetings, Assembly: written as the habits are, with `then`: where the hands go in the `second` half) over
+## any pose by the share `w`, `u` seconds in: trunk, head and the free hands.
+static func hands(p: Dictionary, h: Dictionary, look: NpcLook, u: float, w: float, right := true, left := true, second := 0.0, rig: VoxelRig = null) -> void:
+	if h.is_empty() or w <= 0.0:
+		return
+	_plus(p, &"torso", (h.get("trunk", Vector3.ZERO) as Vector3) * w)
+	_plus(p, &"head", (h.get("head", Vector3.ZERO) as Vector3) * w)
+	if w > 0.5:
+		if h.get("flat", false):
+			p.erase(&"soft_hands")
+		elif h.get("soft", false):
+			p[&"soft_hands"] = Vector3.ONE
+	var belly := 0.9 if look != null and bool(look.dim(&"belly", false)) else 0.0
+	for side: int in [-1, 1]:
+		var k := "r" if side < 0 else "l"
+		var e: Array = h.get(k, h.get("both", []))
+		if e.is_empty() or not (right if side < 0 else left):
+			continue
+		var wr: Vector3 = e[0]
+		var pole: Vector3 = e[1]
+		var then: Array = (h.get("then", {}) as Dictionary).get(k, [])
+		if not then.is_empty():
+			wr = wr.lerp(then[0], second)
+			pole = pole.lerp(then[1], second)
+		if h.has("both") and side < 0:
+			wr.x = -wr.x
+			pole.x = -pole.x
+		if side < 0 or not h.has("r"):
+			wr += (h.get("stroke", Vector3.ZERO) as Vector3) * sin(u * float(h.get("rate", 0.0)))
+		if e.size() > 3:                       # laid on the body: a hand's thickness off the cloth, whoever wears it
+			wr.z = lerpf(float(e[3]) + (rig.figure.sculpt.front_at(wr.y) if rig != null and rig.figure != null and rig.figure.sculpt != null else 2.5 + belly), wr.z, second if not then.is_empty() else 0.0)
+		elif wr.z > 2.0 and wr.y < 5.0:
+			wr.z += belly
+		var turn: Vector3 = e[2] if e.size() > 2 else Vector3.ZERO
+		if h.has("both") and side < 0:
+			turn.x = -turn.x
+		_arm(p, side, wr, pole, w, turn)
+		var rest: StringName = &"rest_r" if side < 0 else &"rest_l"
+		if p.has(rest):
+			p[rest] = (p[rest] as Vector3) * (1.0 - w)
 
 
 ## Only what his line or a sentence about him says he does, over a pose of its own (an inn regular on his bench).
@@ -211,7 +253,10 @@ static func _said(p: Dictionary, look: NpcLook, rig: VoxelRig, habit: StringName
 			wr += (h.get("stroke", Vector3.ZERO) as Vector3) * sin(u * float(h.get("rate", 0.0)))
 		if wr.z > 2.0:
 			wr.z += belly * (1.0 - up)
-		_arm(p, side, wr, pole, w)
+		var turn: Vector3 = e[2] if e.size() > 2 else Vector3.ZERO
+		if h.has("both") and side < 0:
+			turn.x = -turn.x
+		_arm(p, side, wr, pole, w, turn)
 		var rest: StringName = &"rest_r" if side < 0 else &"rest_l"
 		if p.has(rest):
 			p[rest] = (p[rest] as Vector3) * (1.0 - w)         # it leaves the board or the knee for this
@@ -221,23 +266,44 @@ static func _plus(p: Dictionary, bone: StringName, deg: Vector3) -> void:
 	p[bone] = (p.get(bone, Vector3.ZERO) as Vector3) + deg * D
 
 
-## One arm part of the way from where the pose has it to a wrist's place.
+## One arm part of the way (w) from where the pose has it to a wrist's place. The hand goes there on a way of its own, in
+## front of the body: joints turned straight from one pose into the other would swing it out to the side. `out`: which way
+## the back of the hand looks.
 ## The solved arms are kept: a crowd asks for the same few dozen again and again.
 static var _solved := {}
 
 
-static func _arm(p: Dictionary, side: int, wrist: Vector3, pole: Vector3, w: float) -> void:
-	var at := wrist.snapped(Vector3.ONE * 0.02)              # a millimetre and a quarter
-	var key := [side, at, pole]
-	var a: Dictionary = _solved.get(key, {})
-	if a.is_empty():
-		a = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(at), out = Vector3(side, 0.0, 0.2), pole = pole}, 0.5)
-		if _solved.size() > 4000:
-			_solved.clear()
-		_solved[key] = a
+static func _arm(p: Dictionary, side: int, wrist: Vector3, pole: Vector3, w: float, out := Vector3.ZERO) -> void:
+	if w <= 0.0:
+		return
+	var back := Vector3(side, 0.0, 0.2) if out == Vector3.ZERO else out
+	var a: Dictionary
+	var share := 1.0
+	if w < 1.0:
+		var k := "_r" if side < 0 else "_l"
+		var sh := Vector3(RigPoseKit.SHOULDER.x * float(side), RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z)
+		var up := Basis.from_euler(p.get(StringName("upper_arm" + k), Vector3.ZERO))
+		var low := up * Basis.from_euler(p.get(StringName("lower_arm" + k), Vector3.ZERO))
+		var elbow := sh - up.y * RigPoseKit.UPPER
+		var was := elbow - low.y * RigPoseKit.LOWER
+		var bend := elbow - (sh + was) * 0.5
+		var pole0 := bend.normalized() if bend.length() > 0.6 else Vector3(0.3 * float(side), -0.3, -0.9)
+		var at := was.lerp(wrist, w)
+		at.z += sin(PI * w) * clampf((wrist.y - was.y) * 0.22, 0.0, 2.2)
+		a = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(at), out = (low.x * float(side)).lerp(back.normalized(), w), pole = pole0.lerp(pole.normalized(), w)}, 0.5)
+		share = smoothstep(0.0, 0.3, w)
+	else:
+		var at := wrist.snapped(Vector3.ONE * 0.02)              # a millimetre and a quarter
+		var key := [side, at, pole, back]
+		a = _solved.get(key, {})
+		if a.is_empty():
+			a = RigPoseKit.arm(side, {wrist = RigPoseKit.to_board(at), out = back, pole = pole}, 0.5)
+			if _solved.size() > 4000:
+				_solved.clear()
+			_solved[key] = a
 	for b: StringName in a:
 		var n := String(b)
 		if n.begins_with("upper_arm") or n.begins_with("lower_arm") or n.begins_with("hand"):
 			var from := Quaternion(Basis.from_euler(p.get(b, Vector3.ZERO)))
 			var to := Quaternion(Basis.from_euler((a[b] as Vector3) * D))
-			p[b] = Basis(from.slerp(to, w)).get_euler()
+			p[b] = Basis(from.slerp(to, share)).get_euler()

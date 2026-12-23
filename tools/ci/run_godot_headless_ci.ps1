@@ -590,6 +590,10 @@ $godotSuites = @(
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
     @{ Name = "test_hamlet_resident_lod"; Script = "res://scenes/hamlet/tests/test_hamlet_resident_lod.gd" },
     @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
+    @{ Name = "test_greetings"; Script = "res://people/tests/test_greetings.gd" },
+    @{ Name = "test_assembly"; Script = "res://ai/tests/test_assembly.gd" },
+    @{ Name = "test_trouble"; Script = "res://ai/tests/test_trouble.gd" },
+    @{ Name = "test_said_gestures"; Script = "res://dialogue/tests/test_said_gestures.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_journey"; Script = "res://scenes/dungeon/tests/test_vault_journey.gd" },

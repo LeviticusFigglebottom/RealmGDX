@@ -117,37 +117,11 @@ static func tankard_at(at: Vector3, yaw: float) -> Transform3D:
 	return Transform3D(turn, at - turn * foot)
 
 
-## The sack goes over the shoulder (back_sack.gd puts it on the back each frame).
+## The sack goes over the shoulder (back_sack.gd makes it and puts it on the back each frame).
 static func _sack() -> Node3D:
-	var mi := AiVoxelModels.make("sack")
-	if mi == null:
-		return null
 	var out := Node3D.new()
-	out.name = "Prop_sack"
 	out.set_script(preload("res://ai/back_sack.gd"))
-	var belly := Node3D.new()
-	belly.name = "Belly"
-	mi.name = "Mesh"
-	var box := mi.mesh.get_aabb() if mi.mesh != null else AABB()
-	mi.position = -box.get_center()
-	belly.add_child(mi)
-	out.add_child(belly)
-	var neck := MeshInstance3D.new()
-	neck.name = "Neck"
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.0, 1.0 / AiVoxelModels.S, 0.9) * AiVoxelModels.S
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#84745a")
-	mat.roughness = 1.0
-	bm.material = mat
-	neck.mesh = bm
-	neck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	out.add_child(neck)
-	out.set(&"sack", belly)
-	out.set(&"neck", neck)
-	var neck2 := neck.duplicate() as MeshInstance3D
-	out.add_child(neck2)
-	out.set(&"neck2", neck2)
+	out.name = "Prop_sack"
 	return out
 
 

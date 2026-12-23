@@ -15,10 +15,9 @@ const PAUSE_S := 8.0               # after anybody's greeting nobody else greets
 const PAUSE_MORE_S := 14.0
 const AGAIN_S := 900.0             # the same person not again for this long
 const NOT_NOW_S := 150.0           # who let him pass by decides anew after this
-const HOLD_S := 2.8                # a gesture, from beginning to end
-const EASE_S := 0.55
+const HOLD_S := 3.0                # a gesture, from beginning to end
+const EASE_S := 0.66
 const TURN_MAX := deg_to_rad(62.0) # a head turns this far
-const HEAD := deg_to_rad(1.0)
 
 ## Each people's: `open` how ready they are to greet, 0..1; `g` the common gesture, `high` the one for those they honour
 ## (and of their own nobles). Written as IdleManners' habits; `then`: where the hands go in the second half.
@@ -36,20 +35,20 @@ const FOLK := {
 }
 const GESTURES := {
 	&"nod": {head = Vector3(13, 0, 0)},
-	&"brim": {r = [Vector3(-1.7, 8.1, 3.9), Vector3(-1.0, 0.1, 0.4)], head = Vector3(7, 0, 0)},
-	&"bow": {trunk = Vector3(15, 0, 0), head = Vector3(10, 0, 0), r = [Vector3(0.5, 0.6, 3.5), Vector3(-1.0, -0.5, 0.0)]},
-	&"palm": {r = [Vector3(-4.2, 6.2, 3.6), Vector3(-1.0, -0.8, 0.0)], head = Vector3(-5, 0, 0), trunk = Vector3(-2, 0, 0), flat = true},
-	&"fist": {r = [Vector3(0.7, 3.0, 3.2), Vector3(-1.0, -0.5, 0.1)], head = Vector3(8, 0, 0), trunk = Vector3(3, 0, 0)},
-	&"heart": {r = [Vector3(0.6, 2.7, 3.3), Vector3(-1.0, -0.7, 0.1)], head = Vector3(12, 0, 0), trunk = Vector3(6, 0, 0), flat = true},
-	&"heart_bow": {r = [Vector3(0.6, 2.7, 3.3), Vector3(-1.0, -0.7, 0.1)], head = Vector3(13, 0, 0), trunk = Vector3(17, 0, 0), flat = true},
+	&"brim": {r = [Vector3(-3.3, 7.4, 3.8), Vector3(-1.0, -0.4, 0.3), Vector3(-0.4, 1.0, 0.3)], head = Vector3(7, 0, 0)},
+	&"bow": {trunk = Vector3(15, 0, 0), head = Vector3(10, 0, 0), r = [Vector3(-0.4, 0.4, 3.5), Vector3(-1.0, -0.6, 0.9), Vector3(0, 0, 1), 0.6], flat = true},
+	&"palm": {r = [Vector3(-4.4, 4.4, 4.0), Vector3(-0.5, -1.0, 0.0), Vector3(0, 0, -1)], head = Vector3(-5, 0, 0), trunk = Vector3(-2, 0, 0), flat = true},
+	&"fist": {r = [Vector3(-0.2, 2.3, 3.3), Vector3(-1.0, -0.7, 0.9), Vector3(0, 0, 1), 0.65], head = Vector3(8, 0, 0), trunk = Vector3(3, 0, 0), soft = true},
+	&"heart": {r = [Vector3(-0.5, 2.2, 3.3), Vector3(-1.0, -0.7, 0.9), Vector3(0, 0, 1), 0.6], head = Vector3(12, 0, 0), trunk = Vector3(6, 0, 0), flat = true},
+	&"heart_bow": {r = [Vector3(-0.5, 2.2, 3.3), Vector3(-1.0, -0.7, 0.9), Vector3(0, 0, 1), 0.6], head = Vector3(13, 0, 0), trunk = Vector3(17, 0, 0), flat = true},
 	&"clasped_bow": {both = [Vector3(1.0, -1.3, 3.2), Vector3(1.0, -0.6, -0.2)], head = Vector3(12, 0, 0), trunk = Vector3(10, 0, 0)},
-	&"brow_hands": {both = [Vector3(0.8, 5.2, 4.6), Vector3(1.0, -0.9, 0.0)], head = Vector3(11, 0, 0), flat = true},
-	&"brow_bow": {both = [Vector3(0.8, 6.0, 4.8), Vector3(1.0, -0.9, 0.0)], head = Vector3(12, 0, 0), trunk = Vector3(13, 0, 0), flat = true},
+	&"brow_hands": {both = [Vector3(0.75, 2.9, 4.3), Vector3(1.0, -0.9, 0.5), Vector3(0.5, 0, 1), 0.9], head = Vector3(11, 0, 0), flat = true},
+	&"brow_bow": {both = [Vector3(0.75, 3.4, 4.6), Vector3(1.0, -0.9, 0.5), Vector3(0.5, 0, 1), 0.9], head = Vector3(12, 0, 0), trunk = Vector3(13, 0, 0), flat = true},
 	&"open_hand": {r = [Vector3(-2.0, 1.3, 5.4), Vector3(-0.7, -1.0, 0.0)], head = Vector3(6, 0, 0), flat = true},
-	&"from_breast": {r = [Vector3(0.4, 2.8, 3.4), Vector3(-1.0, -0.6, 0.1)], then = {r = [Vector3(-3.9, 2.6, 5.0), Vector3(-0.8, -1.0, 0.0)]}, head = Vector3(5, 0, 0), flat = true},
-	&"wave": {r = [Vector3(-3.0, 7.0, 4.6), Vector3(-0.7, -1.0, 0.0)], stroke = Vector3(0.8, 0.0, 0.0), rate = 9.0, head = Vector3(-4, 0, 4), flat = true},
+	&"from_breast": {r = [Vector3(-0.5, 2.3, 3.4), Vector3(-1.0, -0.7, 0.9), Vector3(0, 0, 1), 0.6], then = {r = [Vector3(-3.9, 2.6, 5.0), Vector3(-0.8, -1.0, 0.0)]}, head = Vector3(5, 0, 0), flat = true},
+	&"wave": {r = [Vector3(-4.6, 6.6, 3.8), Vector3(-0.6, -1.0, 0.0), Vector3(0, 0, -1)], stroke = Vector3(0.8, 0.0, 0.0), rate = 9.0, head = Vector3(-4, 0, 4), flat = true},
 	&"crooked": {trunk = Vector3(7, 0, 5), head = Vector3(6, 0, 13), l = [Vector3(1.6, 2.2, 5.0), Vector3(1.0, -0.8, 0.0)]},
-	&"crooked_bow": {trunk = Vector3(17, 0, 6), head = Vector3(4, 0, 10), l = [Vector3(5.0, 1.0, 1.0), Vector3(1.0, -0.4, -0.4)], r = [Vector3(0.6, 0.8, 3.5), Vector3(-1.0, -0.5, 0.0)]},
+	&"crooked_bow": {trunk = Vector3(17, 0, 6), head = Vector3(4, 0, 10), l = [Vector3(5.0, 1.0, 1.0), Vector3(1.0, -0.4, -0.4)], r = [Vector3(-0.4, 0.4, 3.5), Vector3(-1.0, -0.6, 0.9), Vector3(0, 0, 1), 0.6]},
 	&"both_out": {both = [Vector3(2.0, 1.4, 5.3), Vector3(0.7, -1.0, 0.0)], head = Vector3(8, 0, 0), trunk = Vector3(5, 0, 0), flat = true},
 	&"both_bow": {both = [Vector3(1.8, 2.0, 5.5), Vector3(0.7, -1.0, 0.0)], head = Vector3(10, 0, 0), trunk = Vector3(15, 0, 0), flat = true},
 }
@@ -209,36 +208,11 @@ static func lay(p: Dictionary, rig: CrowdRig, look: NpcLook, dt: float, pos: Vec
 		return
 	var w := smoothstep(0.0, EASE_S, u) * (1.0 - smoothstep(HOLD_S - EASE_S * 1.3, HOLD_S, u))
 	var h: Dictionary = GESTURES[now.g]
-	var second := smoothstep(HOLD_S * 0.34, HOLD_S * 0.56, u)
-	var trunk: Vector3 = h.get("trunk", Vector3.ZERO)
-	p[&"torso"] = (p.get(&"torso", Vector3.ZERO) as Vector3) + trunk * HEAD * w * (0.4 if sitting else 1.0)
+	var seated := sitting or p.has(&"rest_r") or p.has(&"rest_l")
+	var ww := w * (0.4 if seated else 1.0)
+	IdleManners.hands(p, h, look, u, ww, right and not seated, left and not seated, smoothstep(HOLD_S * 0.34, HOLD_S * 0.56, u), rig)
 	var to: Vector3 = (now.at as Vector3) - pos
-	var head := (p.get(&"head", Vector3.ZERO) as Vector3) + (h.get("head", Vector3.ZERO) as Vector3) * HEAD * w
+	var head: Vector3 = p.get(&"head", Vector3.ZERO)
 	var want := clampf(wrapf(atan2(to.x, to.z) - yaw, -PI, PI), -TURN_MAX, TURN_MAX)
 	head.y = lerpf(head.y, want, w)
 	p[&"head"] = head
-	if sitting or p.has(&"rest_r") or p.has(&"rest_l"):
-		return
-	var belly := 0.9 if look != null and bool(look.dim(&"belly", false)) else 0.0
-	if h.get("flat", false):
-		p.erase(&"soft_hands")
-	for side: int in [-1, 1]:
-		var k := "r" if side < 0 else "l"
-		if not (right if side < 0 else left):
-			continue
-		var e: Array = h.get(k, h.get("both", []))
-		if e.is_empty():
-			continue
-		var wr: Vector3 = e[0]
-		var pole: Vector3 = e[1]
-		var then: Array = (h.get("then", {}) as Dictionary).get(k, [])
-		if not then.is_empty():
-			wr = wr.lerp(then[0], second)
-			pole = pole.lerp(then[1], second)
-		if h.has("both") and side < 0:
-			wr.x = -wr.x
-			pole.x = -pole.x
-		wr += (h.get("stroke", Vector3.ZERO) as Vector3) * sin(u * float(h.get("rate", 0.0)))
-		if wr.z > 2.0 and wr.y < 5.0:
-			wr.z += belly
-		IdleManners._arm(p, side, wr, pole, w)

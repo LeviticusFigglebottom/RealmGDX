@@ -39,11 +39,15 @@ func _walk(d: AiDirector, words: Array, trouble: Callable) -> Array[int]:
 				continue
 			trouble.call(a.pos)
 			for step in 12:
-				var before := d.gate.log.size()
+				var before := d.gate.shown
 				d.gate.now_s += 5.0
+				# Whoever has no body yet speaks on the strip. Its captions leave with the frames, and none pass in here: one
+				# left standing would keep everybody quiet for good.
+				if d.gate._strip != null and is_instance_valid(d.gate._strip) and d.gate._strip.has_method(&"clear_captions"):
+					d.gate._strip.call(&"clear_captions")
 				d.residents.tick_barks(1.0, a.pos + Vector3(0, 0, 1.5 if step % 2 == 0 else 12.0), Vector3.ZERO)
-				for k in range(before, d.gate.log.size()):
-					n[1 if String(d.gate.log[k].text) in words else 0] += 1
+				for k in d.gate.shown - before:           # (the log keeps 64 lines and then stays as long as it is)
+					n[1 if String(d.gate.log[-1 - k].text) in words else 0] += 1
 	return n
 
 
@@ -77,9 +81,11 @@ func _run() -> void:
 	foe.set_meta(&"bout", true)
 	var hero := RigActor.new()
 	root.add_child(hero)
+	hero.setup(NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 5, lineage_seed = 5, culture = &"hearthfolk", role = &"commoner", wealth = &"common", sex = &"m", age_band = &"adult"},
+			{culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})), ResourceLoader.load("res://rig/styles/default.tres") as RigStyle, RigBake.material(), null, &"", 1)
 	root.add_child(foe)
 	await physics_frame
-	var blow := {attacker = foe, attacker_id = 9, target = hero, target_id = 1, push = Vector3(0, 0, 1), kind = &"swing", swing = &"right", heavy = false, family = &"blade",
+	var blow := {attacker = foe, attacker_id = 9, target = hero, target_id = 1, push = Vector3(0, 0, 1), dir = Vector3(0, 0, 1), kind = &"swing", swing = &"right", heavy = false, family = &"blade",
 		style = &"simple", stance = &"guard", damage = 1.0, dtype = "cut", knock = 0.0, poise = 0.0, guard_break = false, zone = &"torso", from_back = false, point = Vector3.ZERO, riposte = false}
 	hero.receive_hit(blow.duplicate())
 	var bout := Trouble.any()
@@ -114,8 +120,13 @@ func _run() -> void:
 		var got := _walk(d, words, func(p: Vector3) -> void: Trouble.tell(kind, "t", p + Vector3(3, 0, 0), 60.0))
 		_ok("TR3 by a %s" % kind, got[0] == 0 and got[1] > 0, "%d ordinary lines, %d about it" % got)
 	Trouble.clear()
+	var spent := _walk(d, words, func(_p: Vector3) -> void: pass)
+	# Three walks round the hamlet have used up what these people have to say in a day (LineMemory: nobody says the same
+	# thing twice to the player in a day): the same day is quiet whether there was trouble or not. The next one is not.
+	d.gate.line_memory()._slots.clear()
+	d.gate._line_last.clear()
 	var again := _walk(d, words, func(_p: Vector3) -> void: pass)
-	_ok("TR3 and afterwards they talk again", again[0] > 10 and again[1] == 0, "%d ordinary lines" % again[0])
+	_ok("TR3 and afterwards they talk again", again[0] > 10 and again[1] == 0, "%d ordinary lines the next day, %d more on the same one" % [again[0], spent[0]])
 
 	var who: ValleyResidents.Agent = d.residents.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.rig != null)[0]
 	var at := who.rig.global_position

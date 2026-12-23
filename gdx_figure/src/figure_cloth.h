@@ -24,6 +24,9 @@ private:
 	Transform3D out[PANELS * 2];
 	Vector3 on(int panel, int level) const;
 	void need(const PackedVector3Array &legs, float *a, float *b) const;
+	static const int SPOTS = 18;
+	float slack[SPOTS] = {};
+	void hug(const PackedVector3Array &legs, float *a, float *b, float *rest) const;
 
 protected:
 	static void _bind_methods();

@@ -151,6 +151,12 @@
    "#646e40",
    "#4a522f",
    "#333920"
+  ],
+  "dusk": [
+   "#665465",
+   "#524252",
+   "#3d313e",
+   "#2a212b"
   ]
  },
  "cultures": {
@@ -1906,6 +1912,38 @@
      ],
      "hat": "bonnet",
      "plume": true
+    },
+    "f": {
+     "garb": "dress",
+     "over": "shawl",
+     "tint": {
+      "tunic": "navy|forest",
+      "over": "crimson",
+      "trim": "gold"
+     },
+     "bands": [
+      [
+       "hem",
+       "trim",
+       0.9
+      ],
+      [
+       "cuff",
+       "trim",
+       0.5
+      ],
+      [
+       "yoke",
+       "trim",
+       0
+      ]
+     ],
+     "extras": [
+      "brooch",
+      "torc",
+      "fur_shoulders"
+     ],
+     "hat": "circlet"
     }
    },
    "ruler": {
@@ -1970,10 +2008,10 @@
   },
   "hedgefolk": {
    "tint": {
-    "tunic": "plum|mossy|ochre|teal|mossy|russet|ochre|teal|rose",
+    "tunic": "dusk|mossy|ochre|teal|mossy|russet|ochre|teal|rose",
     "trous": "bark|ink",
     "trim": "ochre|plumgold|leaf",
-    "hat": "plum|mossy|russet|teal"
+    "hat": "bark|mossy|russet|ash|dusk"
    },
    "any": {
     "legs": "stripes",
@@ -2016,7 +2054,7 @@
     "any": {
      "over": "coat",
      "tint": {
-      "over": "plum|teal|forest",
+      "over": "dusk|teal|forest",
       "trim": "ochre"
      },
      "bands": [
@@ -2045,7 +2083,7 @@
      "over": "cloak",
      "tint": {
       "over": "forest",
-      "tunic": "plum",
+      "tunic": "dusk",
       "trim": "ochre"
      },
      "pats": {
@@ -2066,7 +2104,7 @@
     "over": "cloak",
     "tint": {
      "over": "forest",
-     "tunic": "plum",
+     "tunic": "dusk",
      "trim": "gold"
     },
     "pats": {
@@ -2127,7 +2165,7 @@
    "merchant": {
     "over": "coat",
     "tint": {
-     "over": "plum",
+     "over": "dusk",
      "trim": "ochre",
      "tunic": "cream"
     },

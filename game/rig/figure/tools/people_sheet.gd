@@ -10,6 +10,8 @@ extends "res://rig/figure/tools/trade_sheet.gd"
 ##   greet     the ten peoples' greetings: the common one and the one for the honoured, from two sides
 ##   pair      a film's pictures of two peoples side by side (who=wellfolk,fjordfolk): they stand, walk up, greet (frames/)
 ##   gait      the peoples whose walk is pushed furthest, walking: old rider with a sack, canopy farmer, forge smith, robe in a hurry
+##   meet      a council (talk, a hot word, a vote) and a court (an oath, silence, the judgement), as Assembly moves them
+##   rise      how a hand gets there: six moments of a greeting's and a habit's first half second
 ##   twenty    twenty villagers of common means side by side, by trade (who=<people>)
 ##   crowd     a market crowd of one people after another (who=hearthfolk,wellfolk), from 10 m and from among them
 ##   shawl     a clanfolk miner in a shawl over rolled sleeves (test_cover's stranger 1003), arms down and wound up to strike
@@ -29,6 +31,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_size(WINDOW)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 60                         # cloth goes by the real clock: faster frames would blow the skirts up
 	var stage := _stage()
 	var cam := Camera3D.new()
 	cam.fov = 40.0
@@ -46,6 +49,8 @@ func _run() -> void:
 			"greet": await _greet(stage, cam)
 			"pair": await _pair(stage, cam)
 			"gait": await _gait(stage, cam)
+			"meet": await _meet(stage, cam)
+			"rise": await _rise(stage, cam)
 			"crowd": await _crowd(stage, cam)
 			"walk": await _walk(stage, cam)
 			"shawl": await _shawl(stage, cam)
@@ -70,7 +75,7 @@ func _person(p: Dictionary, sculpt := {}) -> CrowdRig:
 	return rig
 
 
-func _stand(rig: CrowdRig, t: float, speed := 0.0, kind := &"") -> void:
+func _stand(rig: CrowdRig, t: float, speed := 0.0, kind := &"", over := Callable()) -> void:
 	var anim: RigAnimator = rig.get_meta(&"anim") if rig.has_meta(&"anim") else null
 	if anim == null:
 		anim = RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
@@ -87,6 +92,8 @@ func _stand(rig: CrowdRig, t: float, speed := 0.0, kind := &"") -> void:
 	if speed == 0.0 and t >= 0.0:
 		IdleManners.apply(pose, look, t)
 	Greetings.lay(pose, rig, look, DT, rig.position, rig.rotation.y)
+	if over.is_valid():
+		over.call(pose)
 	rig.set_pose(pose)
 
 
@@ -470,6 +477,134 @@ func _gait(stage: Node3D, cam: Camera3D) -> void:
 			cells.append([im.get_region(Rect2i(690, 60, 540, 960)), str(e[0]) if shot == 0 else ""])
 		rig.queue_free()
 	await _grid("gait", cells, 8)
+
+
+func _rise(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 30.0
+	var cells: Array = []
+	for e: Array in [["hearthfolk", "brim"], ["wellfolk", "heart"], ["fjordfolk", "palm"], ["clanfolk", "wave"], ["hearthfolk", "look_far"], ["wellfolk", "sleeves"], ["canopy_kin", "stretch"]]:
+		var rig := _person({person_seed = 5150, culture = StringName(e[0]), sex = &"m"})
+		stage.add_child(rig)
+		await _near(rig)
+		rig.rotation.y = 0.35
+		var h: Dictionary = Greetings.GESTURES.get(StringName(e[1]), IdleManners.HABITS.get(StringName(e[1]), {}))
+		cam.look_at_from_position(Vector3(0, 1.3, 4.6), Vector3(0, 1.15, 0))
+		for i in 6:
+			var w := smoothstep(0.0, 1.0, [0.15, 0.3, 0.45, 0.6, 0.8, 1.0][i])
+			for k in 3:
+				_stand(rig, -1.0, 0.0, &"", func(p: Dictionary) -> void: IdleManners.hands(p, h, rig.get_meta(&"look"), 0.0, w, true, true, 0.0, rig))
+				await process_frame
+			cells.append([(await _shot()).get_region(Rect2i(640, 60, 640, 900)), "%s: %s" % e if i == 0 else ""])
+		rig.queue_free()
+	await _grid("rise", cells, 6)
+
+
+func _box(stage: Node3D, size: Vector3, at: Vector3, yaw: float, col: Color, round_it := false) -> Node3D:
+	var m := MeshInstance3D.new()
+	if round_it:
+		var c := CylinderMesh.new()
+		c.top_radius = size.x * 0.5
+		c.bottom_radius = size.x * 0.56
+		c.height = size.y
+		m.mesh = c
+	else:
+		var b := BoxMesh.new()
+		b.size = size
+		m.mesh = b
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	m.material_override = mat
+	stage.add_child(m)
+	m.position = at + Vector3(0, size.y * 0.5, 0)
+	m.rotation.y = yaw
+	return m
+
+
+## Stand-ins for a hall's furniture: only so that nobody sits on air here. The halls have their own.
+func _floor(stage: Node3D, plan: Dictionary, folk: String) -> Array:
+	var things: Array = []
+	var under := String((AssemblyFloor.SEATS[folk] as Array)[1])
+	for r: Dictionary in plan.rows:
+		if r.pos.y > 0.0:
+			things.append(_box(stage, Vector3(2.0, r.pos.y, 1.5), Vector3(r.pos.x, 0, r.pos.z), 0.0, Color("#7a6248")))
+		if r.sit == &"sit":
+			var stone := under in ["stone", "boulder"]
+			things.append(_box(stage, Vector3(0.62, 0.43, 0.42), r.pos, r.yaw, Color("#8b8a84") if stone else Color("#7c5a38"), under in ["boulder", "stump"]))
+		elif r.sit == &"sit_ground":
+			things.append(_box(stage, Vector3(0.95, 0.025, 0.95), r.pos, r.yaw, Color("#9a3f34") if under == "carpet" else Color("#a68a62")))
+	if plan.rail:
+		for sd: int in [-1, 1]:
+			things.append(_box(stage, Vector3(2.4, 0.07, 0.07), Vector3(sd * 1.95, 0.88, AssemblyFloor.RAIL_Z), 0.0, Color("#6d4c2f")))
+			for k in 3:
+				things.append(_box(stage, Vector3(0.09, 0.95, 0.09), Vector3(sd * (0.8 + 1.15 * k), 0, AssemblyFloor.RAIL_Z), 0.0, Color("#5c3f27")))
+	else:
+		things.append(_box(stage, Vector3(0.8, 0.12, 0.8), Vector3(0, 0, -0.75), 0.0, Color("#5a5753"), true))      # the fire
+	return things
+
+
+## A council and a court, each in the hall-less places of AssemblyFloor: the moments one has to be able to read from the back.
+func _meet(stage: Node3D, cam: Camera3D) -> void:
+	cam.fov = 42.0
+	for row: Array in [["council", "hearthfolk"], ["council", "steppe_riders"], ["court", "hearthfolk"]]:
+		var kind := String(row[0])
+		var folk := String(row[1])
+		var a := Assembly.new(kind, 5)
+		var plan := AssemblyFloor.places(kind, folk)
+		var things := _floor(stage, plan, folk)
+		var ids := {}
+		var rigs := {}
+		for i in (plan.rows as Array).size():
+			var r: Dictionary = plan.rows[i]
+			var id := "%s%d" % [r.place, (ids.get(r.place, []) as Array).size()]
+			ids[r.place] = (ids.get(r.place, []) as Array) + [id]
+			var role: StringName = {"judge": &"ruler" if kind == "council" else &"official", "clerk": &"official", "guard": &"guard", "accused": &"beggar", "wronged": &"merchant", "witness": &"farmer",
+				"speaker": [&"merchant", &"smith", &"farmer", &"official", &"priest", &"innkeeper"][i % 6], "hearer": &"commoner"}[r.place]
+			var rig := _person({person_seed = 4100 + i * 173, culture = StringName(folk), sex = &"f" if i % 3 == 2 and r.place != "guard" else &"m", role = role,
+				age_band = &"elder" if kind == "council" and r.place == "speaker" and i % 3 == 0 else &"adult", wealth = &"wealthy" if role in [&"ruler", &"official", &"merchant"] else &"common"})
+			stage.add_child(rig)
+			rigs[id] = rig
+			if r.place == "judge":
+				rig.hold(&"weapon_r", AiProps.make_prop(&"staff"))
+		a.fill(plan, ids)
+		for id: String in rigs:
+			(rigs[id] as Node3D).position = a.stand(id).pos
+		cam.look_at_from_position(Vector3(3.9, 4.1, 6.6) if kind == "council" else Vector3(4.6, 3.6, 6.2), Vector3(0, 0.6, -0.4))
+		for id: String in rigs:
+			await _near(rigs[id])
+		var cells: Array = []
+		var calls: Array = [["quiet talk", "speak", "speaker0", 0.2, "", [1.6, 3.0]], ["another answers, hotly", "speak", "speaker1", 0.95, "", [2.0, 3.0]], ["a vote", "vote", "", 0.0, "", [1.2, 2.0]], ["silence", "hush", "", 0.0, "", [1.15, 3.0]]] if kind == "council" else \
+				[["a witness swears", "oath", "witness0", 0.0, "", [2.2]], ["the wronged one accuses", "speak", "wronged0", 0.9, "", [2.4]], ["silence", "hush", "", 0.0, "", [1.15]],
+				["guilty", "verdict", "accused0", 0.0, "guilty", [3.4, 2.0, 3.0]], ["set free", "verdict", "accused0", 0.0, "free", [3.6, 2.4]]]
+		for c: Array in calls:
+			if c[4] == "free":                    # from the beginning again
+				a = Assembly.new(kind, 5)
+				a.fill(plan, ids)
+			if c[1] == "speak":
+				a.floor_to(c[2], 12.0, c[3], "accused0" if kind == "court" else "")
+			else:
+				a.call_for(c[1], 14.0, c[2], c[4])
+			for wait: float in c[5]:
+				for k in int(wait / DT):
+					a.tick(DT)
+					for id: String in rigs:
+						var rig: CrowdRig = rigs[id]
+						var st := a.stand(id)
+						rig.visible = not st.gone
+						rig.position = st.pos
+						rig.rotation.y = st.yaw
+						if rig.has_meta(&"anim"):
+							(rig.get_meta(&"anim") as RigAnimator).sit = st.sit
+						_stand(rig, -1.0, st.speed, &"", func(p: Dictionary) -> void: a.pose(id, p, rig.get_meta(&"look"), rig))
+					if k % 4 == 0:
+						await process_frame
+				var im: Image = await _shot()
+				im.resize(im.get_width() * 2 / 3, im.get_height() * 2 / 3, Image.INTERPOLATE_LANCZOS)
+				cells.append([im, "%s, %s: %s" % [kind, folk, c[0]]])
+		await _grid("%s_%s" % [kind, folk], cells, 2)
+		for id: String in rigs:
+			(rigs[id] as Node).queue_free()
+		for m: Node in things:
+			m.queue_free()
 
 
 func _walk(stage: Node3D, cam: Camera3D) -> void:

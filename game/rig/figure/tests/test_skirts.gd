@@ -3,6 +3,7 @@ extends SceneTree
 ## drawn cloth itself: the skirt's corners, moved by the panels the rig has just set.
 ##   closed   round the body in 16 directions, from the waist to the hem, there is cloth at every height
 ##   legs in  thigh, knee and shin lie inside it, as far down as it hangs there
+##   hangs    at a walk the hem is not much wider than standing: it swings with the leg and falls back, it is no bell
 ##   planted  with the panels left where they were cut, the same stride does put a leg through it
 ## Run: godot --headless --path game --script res://rig/figure/tests/test_skirts.gd   (exit = failed checks)
 
@@ -77,11 +78,52 @@ func _run() -> void:
 		check(float(worst.through) < 0.012, "%s: no leg comes through (%.0f mm, %s)" % [w[0], float(worst.through) * 1000.0, worst.in])
 		if not String(w[0]) in ["kilt", "wrap skirt", "coat"]:
 			check(float(still.through) > 0.03, "%s: planted, a skirt that does not move is caught (%.0f mm)" % [w[0], float(still.through) * 1000.0])
+		var by_measure := FigureSculpt.new()
+		by_measure.plan(rig.desc)
+		var m: PackedFloat32Array = by_measure.cloth().measures
+		var long := m[2] < -0.6
+		var got := _hem(rig, style, w[1], p, m, 1.0)
+		# (the feet of a stride are apart themselves: a robe that reaches them cannot stay as narrow as a tunic)
+		check(got[0] < (1.8 if long else 1.5) and got[1] < (2.0 if long else 1.75), "%s: at a walk the hem is %.2f times as wide as it is cut on the mean, %.2f at most" % [w[0], got[0], got[1]])
+		got = _hem(rig, style, w[1], p, m, 6.0)
+		check(got[0] > (1.8 if long else 1.5), "%s: planted, a gale in it is caught (%.2f)" % [w[0], got[0]])
 		rig.queue_free()
 		await process_frame
 	FigureModel.settle()
 	print("SKIRTS: %d checks, %d failed" % [checks, fails])
 	quit(fails)
+
+
+## Fore and aft at the hem over two seconds of a walk of 1.4 m/s (a child's as its legs are shorter: the same walk goes by the root of the height), against the cut: [mean, most]. `wind`: times the drag of it.
+func _hem(rig: VoxelRig, style: RigStyle, who: Dictionary, p: Dictionary, m: PackedFloat32Array, wind: float) -> Array:
+	var an := RigAnimator.new(style)
+	an.on_floor = true
+	var pace := 1.4 * minf(1.0, sqrt(rig.height / 1.7))
+	an.speed = pace
+	an.local_vel = Vector3(0, 0, pace)
+	an.walk = WalkStyle.of(NpcAssembler.look_for(p, {culture = who.culture}), 7)
+	var sum := 0.0
+	var most := 0.0
+	for i in 180:
+		rig.set_pose(an.evaluate(1.0 / 60.0))
+		var inv := (rig.bones[&"hips"] as Node3D).global_transform.affine_inverse()
+		var legs := PackedVector3Array()
+		for b: StringName in [&"upper_leg_r", &"lower_leg_r", &"foot_r", &"upper_leg_l", &"lower_leg_l", &"foot_l"]:
+			legs.append(inv * (rig.bones[b] as Node3D).global_position)
+		rig._cloth.call(&"step", RID(), 0, Transform3D.IDENTITY, legs, Vector3(0, 0, -0.22 * pace * wind), 1.0 / 60.0)
+		if i < 60:
+			continue
+		var pn: Array = rig._cloth.call(&"panels")
+		var lo := 9.0
+		var hi := -9.0
+		for k in 8:
+			var t := k * TAU / 8.0
+			var z := ((pn[8 + k] as Transform3D) * Vector3(sin(t) * m[8], m[2], cos(t) * m[9] + m[3])).z
+			lo = minf(lo, z)
+			hi = maxf(hi, z)
+		sum += (hi - lo) / (2.0 * m[9])
+		most = maxf(most, (hi - lo) / (2.0 * m[9]))
+	return [sum / 120.0, most]
 
 
 ## The skirt's corners as they are hung: [places, bones, weights].
