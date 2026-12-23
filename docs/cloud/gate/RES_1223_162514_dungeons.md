@@ -10,4 +10,6 @@
 SUMMARY: 21/21 PASS, 0 FAIL
 ```
 
+21 of 21 green; K0 and K2 are mended.
+
 
