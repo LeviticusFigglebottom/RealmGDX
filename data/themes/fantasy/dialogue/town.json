@@ -2392,6 +2392,55 @@
     "w": 3
    },
    {
+    "t": "somebody has lit a hearth out past the last fence and given it a name. {fact.place}. It is on the smoke already.",
+    "when": [
+     "fact.kind == event.PlaceFounded"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there is a new place on the road, and they call it {fact.place}. A year ago it was grass.",
+    "when": [
+     "fact.kind == event.PlaceFounded"
+    ],
+    "w": 3
+   },
+   {
+    "t": "one more family gone out to {fact.place}, with the bed on the cart and the grandmother on the bed.",
+    "when": [
+     "fact.kind == event.HouseholdCame"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they are taking people in at {fact.place}. You bring your own spoon.",
+    "when": [
+     "fact.kind == event.HouseholdCame"
+    ],
+    "w": 3
+   },
+   {
+    "t": "a family has come back from {fact.place}. They did not say much, and they took the long way round.",
+    "when": [
+     "fact.kind == event.HouseholdLeft"
+    ],
+    "w": 3
+   },
+   {
+    "t": "{fact.place} was robbed in the night. They heard it from here, and thought it was foxes.",
+    "when": [
+     "fact.kind == event.PlaceRaided"
+    ],
+    "w": 3
+   },
+   {
+    "t": "we sent carts to {fact.place}. It is only right. You remember who pays you back, and who does not need to be asked.",
+    "when": [
+     "fact.kind == event.PlaceHelped"
+    ],
+    "w": 3
+   },
+   {
     "t": "there's famine at {fact.place}. Folk eating bark.",
     "when": [
      "fact.kind == event.Famine"

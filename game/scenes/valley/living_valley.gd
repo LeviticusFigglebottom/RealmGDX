@@ -3234,6 +3234,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyEarth.of(self).interact_candidates(pos))  # lane DG: out of a pit too deep to climb
 	out.append_array(ValleyWorks.of(self).interact_candidates(pos))  # lane DG: the doors, beds and fires players built
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
+	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -3385,6 +3386,8 @@ func pick_words(t: Dictionary) -> String:
 			return ValleyEarth.word("way_out_prompt")
 		"needs":  # lane N needs
 			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
+		ValleyHamlet.KIND:  # lane DG
+			return ValleyHamlet.of(self).prompt()
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3478,6 +3481,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return true
 		"needs":  # lane N needs
 			return ValleyNeeds.of(self).interact(t)
+		ValleyHamlet.KIND:  # lane DG
+			return ValleyHamlet.of(self).interact(t)
 		"theme_site":
 			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsu != null and tsu.interact(String(t.ref))

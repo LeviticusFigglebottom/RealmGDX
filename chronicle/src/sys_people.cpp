@@ -679,6 +679,7 @@ void intent_demography(Ctx& c) {
         i32 best = -1;
         for (u32 j : w.routes[id_index(s.id)]) {
             const Settlement& t = w.settlements[j];
+            if (!w.places.empty() && w.place_of(t.id)) continue;   // a player's place takes one household at a time (places.cpp)
             if (t.food_security <= fx_add(fs, F(2, 10)) && ruin <= F(3, 10)) continue;
             if (best < 0 || t.food_security > w.settlements[(size_t)best].food_security) best = (i32)j;
         }

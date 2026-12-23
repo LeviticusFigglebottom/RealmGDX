@@ -366,6 +366,7 @@ func after_world_ready() -> void:
 	ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
 	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
+	ValleyHamlet.of(host).build(host.get("world") as ValleyWorld)  # lane DG: the player's place, its people and its hearth's card
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
 	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold

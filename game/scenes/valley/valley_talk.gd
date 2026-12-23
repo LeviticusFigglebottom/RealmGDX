@@ -83,6 +83,9 @@ func _residents() -> ValleyResidents:
 ## Residents out and about (indoor and away ones cannot be walked up to).
 func _candidates() -> Array:
 	var out: Array = []
+	var hm := host.get_node_or_null(ValleyHamlet.NODE_NAME) as ValleyHamlet if host != null else null
+	if hm != null and hm.people != null:
+		out.append_array(hm.people.talk_candidates())   # lane DG: the people of the player's place
 	var r := _residents()
 	if r == null:
 		return out
@@ -211,6 +214,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = SiteLoot.talk_decorate(self, out, npc)  # cloud DB loot: a keepsake's owner asks for it back
 	out = ValleyRumours.talk_decorate(self, out, npc)  # cloud U part 4: a trader sells the valley's map and a book
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
+	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
 	return ValleyNeeds.of(host).decorate_talk(self, out, npc)  # lane N (QA audit 2): Matron Edyth dresses the hurt from her talk
 
 
@@ -325,6 +329,7 @@ func _scene_choice(choice: String) -> Dictionary:
 	if choice == "topic:rumours" or choice.begins_with("rumours:"): return ValleyRumours.talk_choice(self, choice)  # cloud U part 4: tellers and a trader's map
 	if choice.begins_with("family:"): return ValleyFamily.of(host).talk_choice(self, choice)  # lane N family: courting rows
 	if choice.begins_with("needs:"): return ValleyNeeds.of(host).talk_choice(self, choice)  # lane N (QA audit 2): the healer's rows
+	if choice.begins_with("hamlet:"): return _hamlet_answer(choice)  # lane DG: why they came, how they live
 	if choice.begins_with(SiteLoot.MENU_PREFIX): return SiteLoot.talk_choice(self, choice)  # cloud DB loot: a keepsake goes home
 	if choice.begins_with("maud:") and _is_maud(talking):
 		return _maud_choice(choice)
@@ -354,6 +359,23 @@ func _scene_choice(choice: String) -> Dictionary:
 	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
 	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
 		"outcome": "accepted" if bool(res.get("ok", false)) else "", "accept": res}
+
+
+## Lane DG: the people of the player's place say whose place it is, and what brought them there.
+func _hamlet_talk(resp: Dictionary, npc: int, opening: bool) -> Dictionary:
+	var hm := host.get_node_or_null(ValleyHamlet.NODE_NAME) as ValleyHamlet if host != null else null
+	return hm.people.decorate_talk(self, resp, npc, opening) if hm != null and hm.people != null else resp
+
+
+func _hamlet_answer(choice: String) -> Dictionary:
+	var hm := host.get_node_or_null(ValleyHamlet.NODE_NAME) as ValleyHamlet
+	var pid := _player_person()
+	var svc := _service()
+	var c: Dictionary = Ctx.build(_store(), talking, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, talking], {})
+	return {"npc": talking, "player": pid, "speaker": _giver_name(talking), "closed": false, "outcome": "",
+		"lines": [{"who": talking, "text": hm.people.answer(_resident_key(talking), choice) if hm != null else "", "kind": "hamlet"}],
+		"menu": svc.call(&"_menu", pid, talking, c, sess)}
 
 
 ## Marta's room, asked for in the village: her price and hour, then the night itself.

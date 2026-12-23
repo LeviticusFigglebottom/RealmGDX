@@ -716,6 +716,7 @@ func _register_session_subsystems() -> void:
 	ValleyNeedsSave.register(self)  # lane N needs: Belorgard's fever (TRVL, valley_needs)
 	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 	ValleyWorksSave.register(self)  # lane DG: what each slot has built piece by piece (TRVL, valley_works)
+	ValleyHamletSave.register(self)  # lane DG: the slot's place in the walked valley (TRVL, valley_hamlet)
 	LineMemory.register(self)  # cloud X voice: the lines each slot's player heard today (PLYR, line_memory)
 
 
@@ -3086,6 +3087,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyNeedsSave.begin_load(self)  # lane N needs
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
+	ValleyHamletSave.begin_load(self)  # lane DG
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 

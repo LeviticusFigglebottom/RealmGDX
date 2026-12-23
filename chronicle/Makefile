@@ -92,6 +92,13 @@ build/linux/tax_test: tests/tax_test.cpp $(LIB_LOBJ) $(HDR)
 tax_test: build/linux/tax_test
 .PHONY: tax_test
 
+# A player's place (OP_P_PLACE, §20.13): founding, one household at a time, leaving, levy, raid, help, save/load (tests/places.sh)
+build/linux/places_test: tests/places_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/places_test.cpp $(LIB_LOBJ) -o $@ -pthread
+places_test: build/linux/places_test
+.PHONY: places_test
+
 # Plots against a ruler (OP_P_PLOT, §20.12): standing gates, coup, crushed, betrayed, a nobody's head, rising, save/load (tests/plots.sh)
 build/linux/plots_test: tests/plots_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
