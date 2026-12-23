@@ -285,7 +285,8 @@ func _faces_him(view: RegionFaunaView, hunt: BeastHunt, fh: ForageHunt, fauna: R
 	var was: Vector2 = (g["m"][int(hunt._out[gid].i)]["p"] as Vector2) + off0
 	var now := b.cell_to_world(rec.cell)
 	_ok(Vector2(now.x, now.z).distance_to(was) < 0.5 and String(rec.figure) == "brown_bear" and b.mood == "warn", "the same body on the same spot, and it warns (%.2f m, %s)" % [Vector2(now.x, now.z).distance_to(was), b.mood])
-	_ok(hunt.is_out(gid, 0) and hunt.beasts_near(now, now, 2.0).is_empty(), "there are not two of it")
+	_ok(hunt.is_out(gid, int(hunt._out[gid].i)) and hunt.beasts_near(now, now, 2.0).filter(func(o: Dictionary) -> bool: return String(o.key) == BeastHunt.key_of(gid, int(hunt._out[gid].i))).is_empty(), "there are not two of it")
+	_ok(not hunt.is_out(gid, 7), "the others of its herd are still there")
 	go.call(6.0, 60.0)
 	_ok(hunt._out.is_empty() and wild.all().is_empty() and not hunt.is_out(gid, 0), "he goes, and it is one of its own again")
 	go.call(1.0, 14.0)
