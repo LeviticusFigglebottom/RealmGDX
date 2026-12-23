@@ -977,7 +977,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		target_biome = rlook.biome_at(look_at)
 		_look_key = rlook.viewer_key(look_at)
 		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
-	var snap := session.sync_weather_to_world(weather_biome, -1, true)
+	var snap := session.sync_weather_to_world(weather_biome, -1, true, rlook != null)
 	if rlook != null:
 		snap = rlook.tint_snapshot(snap, look_at)
 		snap["tint_fade_s"] = _weather_carry.fade_s()
@@ -1043,9 +1043,16 @@ func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String)
 	var dt := float(now - _carry_ms) / 1000.0 if _carry_ms >= 0 else 0.0
 	_carry_ms = now
 	var ws := session.weather_sim
+	if ws != null and _weather_carry.weather_biome != ws.surface_land():
+		_weather_carry.adopt(ws.surface_land())            # a journey opened (or begun): the land its weather had come to
+	var share := float(rlook.weights_at(at).get(dominant, 1.0))
+	if world != null and dominant == String(world.biome_id):       # home lives under the journey's climate, as it does without the country
+		var jk := preload("res://core/journey_knobs.gd")
+		var climate := jk.weather_biome(jk.overrides_of(session))
+		dominant = climate if climate != "" else dominant
 	var allowed := func(b: String, st: String) -> bool:
 		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
-	var dec := _weather_carry.decide(dominant, float(rlook.weights_at(at).get(dominant, 1.0)), ws.weather_state if ws != null else "", allowed, dt)
+	var dec := _weather_carry.decide(dominant, share, ws.weather_state if ws != null else "", allowed, dt)
 	var wb := String(dec["biome"])
 	if ws != null and not bool(dec["resync"]) and ws.biome_id != wb and not ws.surface_precipitation_blocked:
 		ws.set_biome(wb, false)            # the front carries on into the new biome; its odds take the next turn
@@ -2005,7 +2012,7 @@ func _process(dt: float) -> void:
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
 		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
-		var amb_temp := 8.0 if _in_dungeon else (float(session.weather_sim.ambient_temp_dc) / 10.0 if session.weather_sim != null else 10.0)
+		var amb_temp := 8.0 if _in_dungeon else WeatherActs.air_c(session)
 		var rain_lvl := 0.0
 		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
 			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)

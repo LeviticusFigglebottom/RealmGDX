@@ -311,7 +311,7 @@ func _sample_exertion(slot: int, a: RigActor, dt: float) -> void:
 func _env(slot: int, exertion: float) -> Dictionary:
 	var s := _session()
 	var in_dungeon := bool(host.get("_in_dungeon")) if host != null else false
-	var amb := 8.0 if in_dungeon else (float(s.weather_sim.ambient_temp_dc) / 10.0 if s.weather_sim != null else 12.0)
+	var amb := 8.0 if in_dungeon else WeatherActs.air_c(s)
 	var rain := 0.0
 	if not in_dungeon and s.weather_sim != null and (s.weather_sim.weather_state in ["rain", "storm"]):
 		rain = clampf(float(s.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)

@@ -536,11 +536,12 @@ func active_hamlet_biome() -> String:
 
 ## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.
 ## Preserves active manual weather override when `preserve_override == true` on surface biomes.
-func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true) -> Dictionary:
+func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true, own_land := false) -> Dictionary:
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
-	elif weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+	elif weather_sim != null and not own_land and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+		# `own_land`: a land of the open country, laid by the planner to the world's climate already, has its own weather.
 		# A surface biome (the valley world's own) lives under the journey's climate; underground ones keep theirs.
 		var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
 		if climate != "":

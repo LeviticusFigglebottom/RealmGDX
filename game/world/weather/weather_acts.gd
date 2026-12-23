@@ -154,14 +154,14 @@ static func fair_in_h(from: Variant, hours := 24) -> float:
 # ------------------------------------------------------------------ arrows and fire
 
 ## The sideways acceleration (m/s2) the wind gives an arrow in flight: none up to `arrow_calm_ms`, then a share of what
-## blows above that.
+## blows above that. Another hard condition leading (thunder, cold) leaves the archer only a part of it (bears).
 static func arrow_push(from: Variant) -> Vector3:
 	var w := wind_ms(from)
 	var v := w.length()
 	var over := v - float(rules().get("arrow_calm_ms", 0.0))
 	if over <= 0.0 or v <= 0.0:
 		return Vector3.ZERO
-	return w / v * over * float(rules().get("arrow_push", 0.0)) * strength(from)
+	return w / v * over * float(rules().get("arrow_push", 0.0)) * strength(from) * bears(from, &"gale")
 
 
 ## The share of an open flame's heat the falling wet takes now, 0..1 (nothing under a roof: the caller knows).
@@ -280,3 +280,82 @@ static func coming(from: Variant, hours := 12) -> Dictionary:
 		if String(t["state"]) != ws.weather_state and int(t["in_ticks"]) <= hours * 60:
 			return {"state": String(t["state"]), "in_hours": float(t["in_ticks"]) / 60.0}
 	return {}
+
+
+# ------------------------------------------------------------------ the open country (docs/cloud/we/country.md)
+
+## The land whose weather and ground this is.
+static func land(from: Variant) -> String:
+	var ws := sim_of(from)
+	return ws.surface_land() if ws != null else ""
+
+
+## How high the rivers run, 0..1 (one level for the whole country): 0 as drawn, 1 in full flood. None with the weather off.
+static func river01(from: Variant) -> float:
+	var ws := sim_of(from)
+	if ws == null or ws.knob_consequences <= 0.0:
+		return 0.0
+	return clampf(float(ws.ground_river_bps) / 10000.0 * minf(1.0, ws.knob_consequences), 0.0, 1.0)
+
+
+## What bears on somebody out of doors now, each 0..1: footing (mud or snow), cold, heat, gale, thunder.
+static func loads(from: Variant) -> Dictionary:
+	var out := {&"footing": 0.0, &"cold": 0.0, &"heat": 0.0, &"gale": 0.0, &"thunder": 0.0}
+	var ws := sim_of(from)
+	if ws == null or strength(ws) <= 0.0:
+		return out
+	var h: Dictionary = rules().get("hard", {})
+	var t := float(ws.ambient_temp_dc) / 10.0
+	out[&"footing"] = clampf((1.0 - pace(ws, FOOT)) / float(h.get("footing_full", 0.25)), 0.0, 1.0)
+	out[&"cold"] = _span(t, h.get("cold_c", [2.0, -12.0]))
+	out[&"heat"] = _span(t, h.get("heat_c", [27.0, 38.0]))
+	out[&"gale"] = _span(wind_ms(ws).length(), h.get("gale_ms", [8.0, 18.0]))
+	out[&"thunder"] = 1.0 if state(ws) == "storm" else 0.0
+	return out
+
+
+static func _span(v: float, ends: Variant) -> float:
+	var a := float((ends as Array)[0])
+	return clampf((v - a) / (float((ends as Array)[1]) - a), 0.0, 1.0)
+
+
+## The one hard condition the weather lays on the player now (a key of `loads`), or &"" when none is hard.
+static func lead(from: Variant) -> StringName:
+	var best: StringName = &""
+	var top := float((rules().get("hard", {}) as Dictionary).get("from", 0.5))
+	var l := loads(from)
+	for k: StringName in [&"thunder", &"cold", &"heat", &"footing", &"gale"]:       # of two alike the first
+		if float(l[k]) >= top and (best == &"" or float(l[k]) > float(l[best])):
+			best = k
+	return best
+
+
+## The share of condition `key` the player is made to bear: the whole of the leading one, of any other only `hard.rest`,
+## and never so much that a second one is hard. The weather does not pile up on him; what he walks into himself (a river
+## in flood, a hilltop under thunder) is no part of this.
+static func bears(from: Variant, key: StringName) -> float:
+	var first := lead(from)
+	if first == &"" or first == key:
+		return 1.0
+	var h: Dictionary = rules().get("hard", {})
+	var v := float(loads(from)[key])
+	return minf(float(h.get("rest", 0.5)), (float(h.get("from", 0.5)) - 0.01) / maxf(0.01, v))
+
+
+## `pace` for the player, his beast and those who fight him: the footing's loss as far as he bears it.
+static func pace_him(from: Variant, who: StringName = FOOT, paved := false) -> float:
+	return 1.0 - (1.0 - pace(from, who, paved)) * bears(from, &"footing")
+
+
+## The air's warmth (C) as his body has it: the sim's own, eased toward a mild day as far as cold or heat is not what leads.
+static func air_c(from: Variant) -> float:
+	var ws := sim_of(from)
+	if ws == null:
+		return 12.0
+	var t := float(ws.ambient_temp_dc) / 10.0
+	var h: Dictionary = rules().get("hard", {})
+	var cold_from := float((h.get("cold_c", [2.0, -12.0]) as Array)[0])
+	var heat_from := float((h.get("heat_c", [27.0, 38.0]) as Array)[0])
+	if t < cold_from:
+		return cold_from + (t - cold_from) * bears(ws, &"cold")
+	return heat_from + (t - heat_from) * bears(ws, &"heat") if t > heat_from else t
