@@ -64,7 +64,7 @@ OWNERS = [
     ("quests and stories", r"^QDIR|quest|map_pins|valley_board|errand|stories|villains"),
     ("skills", r"skill|/xp/|perk|weapon_skills|lessons|trade_skill"),
     ("body and needs", r"vitals|needs|hardship|disease|hunger|/hp|stamina|swim|wounds|buff|livelihoods"),
-    ("shops and prices", r"shops|valley_surfaces|CHRON/prices|town_life|market|price|valley_economy"),
+    ("shops and prices", r"valley_land/(glut|base_bp)|shops|valley_surfaces|CHRON/prices|town_life|market|price|valley_economy"),
     ("pack and gear", r"^LDGR|item|inventory|loadout|gear"),
     ("roads and caravans", r"caravan|road_life|road_encounters|wild_encounters|wayside|CHRON/parties|rumours"),
     ("nature", r"wild_places|wilderness|^GATH|valley_land|valley_water|wildlife|ecology|LAIR"),

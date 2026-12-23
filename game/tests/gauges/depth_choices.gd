@@ -449,8 +449,12 @@ func explore(id: String) -> void:
 		var m: Dictionary = queue.pop_front()
 		for c: String in to_try(m.offers):
 			var path: Array = (m.path as Array) + [c]
-			await restore(base_path)
-			var ok := await walk(id, path)
+			var ok := false
+			for _try in 3:                # what moves (a cart, a walker) may be out of reach for once
+				await restore(base_path)
+				ok = await walk(id, path)
+				if ok:
+					break
 			var res := {"kind": "choice", "point": id, "at": m.path, "moment": m.moment, "title": m.title, "choice": c, "pressed": ok}
 			if not ok:
 				write(res)
