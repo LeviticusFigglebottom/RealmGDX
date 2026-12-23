@@ -1,10 +1,35 @@
 # QA audit 6 (2026-12-23, from 16:00 UTC): the next playtest before the owner gets it
 
-**Tree:** `claude/pc-playtest3` b39e1a4d5, seed 1 (the seed New Journey offers), A Guided Beginning unless said. Drivers and the red test: `claude/cloud-qa-pl3` dc322f312, `game/tests/qa/pt6/`. About 20 runs by keys; no script error in any of them. Three runs were killed for lack of memory and played again.
+**Tree:** `claude/pc-playtest3` b39e1a4d5, seed 1 (the seed New Journey offers), A Guided Beginning unless said. Drivers and the red test: `claude/cloud-qa-pl3` bb2df04fa, `game/tests/qa/pt6/`. About 20 runs by keys; no script error in any of them. Three runs were killed for lack of memory and played again.
 **Pictures:** `look6/`, software renderer, **NOT GPU-verified**: shapes, stance, places and words only; never colour or light (the red and blue grass is this renderer's).
 **First and second page.** From section 2 on, what follows the yard was played on the newer tip 85539dd18; the mended morning (section 6) on `prod-ui-first-morning` 2077447b6; the other worlds on next5 c779857d4.
 
-## Verdict
+## The frozen playtest, 5ab9c11bf: YES or NO?
+**YES, on one condition: the bare hands after the yard are mended, or named in the notes. With neither, NO.**
+Everything else the owner and the lead asked for is in it, and I found nothing that loses a journey, sticks for good or crashes: 11 runs, 0 script errors.
+| Asked | On 5ab9c11bf |
+| --- | --- |
+| The morning above all | **yes.** Board at once, "It opens at half past seven", then a kept stall; `test_q6_morning_errand` green |
+| The yard | **yes.** All its lessons done in an hour, none searched for |
+| The curtain and the lamps | **yes by picture:** no window burns at three in the afternoon any more (`look6/arrival_frozen.jpg`). The curtain's own words I did not see again |
+| The map | **yes, A-** (`look6/map.jpg`) |
+| The stance after a blow, no foe near | ready 6 to 7 s, sword and shield put away after 8 to 9 s |
+| The guard | up only while he holds the button |
+| Saves | the morning at the board and the middle of a bout, each by F5/F9 and by title and Continue: nothing lost. A journey of the published build opens and saves |
+| **The day after the yard** | **no.** Below |
+
+**The condition.** The yard's last lesson lends him a staff. Aldric takes it back, and the pupil's hand is empty; his own sword is in the pack and nobody says so. The next goal is three outlaws. My player, who only does what the goal says, never beat them on this build: **down four times, 148 coppers became 28, and it was two in the morning of the third day.** On the two trees before it he won once with 33 health left, and once after a defeat.
+What it costs, from the same spot with 100 health, the same careful player:
+| | Seconds | Health left |
+| --- | --- | --- |
+| His own sword, three fights | 47, 58, 40 | 38, 58, 90 |
+| Bare hands, two fights | 101, 96 | 5, 9 |
+
+- **The cure:** `game/items/valley_gear.gd` `return_loans`: when what he holds is the loan, his own weapon goes back in his hand. Red test `test_q6_lent_arms.gd`, QL2.
+- **Or the notes:** "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword." (Tried: 1 and Q both do it.)
+- A real player may see the words "Bare hands" in the corner and help himself. Mine did not look, and nothing else tells him.
+
+## Verdict of the first page
 **One thing I would not let the owner meet: the bare hands (1a below). Nothing else met so far stops this build. The owner's first complaint of this morning is answered: he now stands like a man, and the compass knows where he is going.** What is left is no longer the first minute but the first morning: the goal sends the newcomer to shut stalls for the better part of an hour, and **after Ser Aldric's last lesson he goes to three outlaws, and into the barrow, with bare hands.**
 
 ## 1. The owner's five points, as he would meet them
@@ -66,6 +91,22 @@ Three days in The Open World and two in "A Land at War": he tries every word the
 | The errand | **yes.** Board first (07:09), then "Buy at the market. It opens at half past seven", then a stall that is kept. No shut stall in his way; red test green, QE1 to QE3 |
 | The yard | **yes.** All its lessons done in 71 minutes, none searched for; the heavy blow taught as the button held |
 | **The bare hands** | **no, not in it yet.** Fists at the crag again, and this time he was **beaten down**; the crag took him from 09:29 to 14:02 and half his purse (about 74 coppers). QL2 red |
+
+## 7. A second and a third world, on next5 c779857d4 (two evenings and days by the same player, seed 1)
+**They differ now.** Of about 110 sentences heard, prices and buttons left out:
+| | shared with The Old Empire |
+| --- | --- |
+| The Old Empire played again (the control) | 95 |
+| Dark Age | 54 |
+| Frontier Colonies | 60 |
+
+People say where they live: "The Chiefdom of Selarbrook is kin, mostly"; "Keep to the road and be in by dark. That's the only law that matters"; "The woods aren't ours yet. Something else was here first"; and the best of them, "My aunt's village stopped sending letters. Nobody has gone to ask why." The quarrels differ too. **From D+ to C+** (row 1), by words only: the pictures of the two worlds, three days and the other three worlds are not done.
+- **"Something bad happened at the caravan road. What, I couldn't tell you. Something."** answers nearly every second question for rumours (14 of 29), in all three worlds, for two days. (X)
+- "In two days's Harvest Home" (`world.json` 520). "The standing stones is haunted", "the shrine at the wayside shrine heals the sick" (`surfacing/rumours.json` 90, 98). (X, U)
+- "Best harvest I can remember. We'll feast tonight!" is still said in all three.
+
+## 8. The first town beyond Belorgard, on next5 with the country switched on (begun)
+**Halafell: 160 things answer, where 17 did this morning** (`ROWS_2.md`): a bakery, baths, an assize, a smith, an inn, stalls, 37 houses with a room to look round. By night the houses are dark and say so. What the shops sell and do was not reached: my driver knocked at every door until it was night. **Row 4 is not graded yet.**
 
 ## The most useful things to do, in this order
 1. **The banner goes to a stall that is kept, and to the board until one is.** `quest_goal.gd` `_stall` takes the nearest stall and never asks whether anybody stands behind it. **Red test:** `test_q6_morning_errand.gd` (QE1, QE2). (PC interface, MQ)

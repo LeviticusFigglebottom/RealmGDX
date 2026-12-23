@@ -1,5 +1,32 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 19:50 UTC, the fifth QA session, LEAD: the frozen playtest 5ab9c11bf: YES, on one condition: the bare hands after the yard are mended, or named in the notes. With neither, NO.** `qa/AUDIT_6.md`, top. The same player at the crag: with his own sword 38, 58 and 90 health left, with bare hands 5 and 9; following the goal alone he was beaten down four times and never got past it. For the notes: "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword."
+
+## HANDOFF 23 Dec (QA, fifth session, 19:50 UTC)
+**Branches, all pushed, nothing unpushed:**
+| Branch | Sha | What |
+| --- | --- | --- |
+| `claude/cloud-qa-pl3` | bb2df04fa | pc-playtest3 85539dd18 with **all of QA's drivers of all five sessions: use this one** |
+| `claude/cloud-qa-pl3b` | f5a6955ab | the same drivers on the frozen playtest 5ab9c11bf |
+| not pushed, nothing lost | | next5 c779857d4 with the same drivers (a local tree: merge `cloud-qa-pl3` into next5 again) |
+
+**Finished:** AUDIT_6 (the frozen playtest; five saves; the published build's journey; everybody he stops before; an evening without being told; three worlds by words). Findings are in the inboxes of MQ, X, SK, U, Z.
+**Next, in this order:**
+1. When the bare hands are mended: `test_q6_lent_arms`, then `pq_day.gd -- talks=0` to its end on that sha (20 min).
+2. Row 4 on next5: `REALM_REGION=1 ... qa2/qa_play_towns.gd -- towns=2` (it goes to the shops first now); then grade Halafell and a second town.
+3. The pictures of Dark Age and Frontier Colonies on next5: `pq_look.gd -- part=a preset=dark_age out=<folder>`; then three days in the other three worlds (`pq_evening.gd -- way=sandbox preset=<id> days=3`).
+Free after that: a plot that ends in exile or on the gallows, a second ending of The Crown, thirty days in one world.
+
+**What proves what:** `test_q6_morning_errand` (QE1, QE2 the banner and kept stalls, QE3 the control): red on b39e1a4d5, **green** on 5ab9c11bf. `test_q6_lent_arms` (QL2; QL1, QL3 controls): **known red** on 85539dd18, 2077447b6 and 5ab9c11bf. Both in `game/tests/qa/pt6/`; not in CI from my side.
+**Traps:**
+- A picture run takes 7 to 8 GB, a headless one 3. One picture run and two headless ones at most; a 12 GB swap file stopped the kills. At one to four seconds a frame **never time anything in a picture run**: `pq_ease.gd` does it headless.
+- The arrival's question ("The Road In") comes only after its camera has settled; until it is answered the hero stands still. Headless it is never asked, the small card stands instead, and the goal line is empty while the card says the same.
+- `git add game/tests` picks up hundreds of generated `.uid` files. Add by name.
+- In the yard Aldric stands in the line of fire: shoot from the south side. An arrow in him is my driver's fault, not the game's.
+- Every worktree: `bash tools/ci/cloud_linux_toolchain.sh` once (12 min the first time, 1 min after).
+**Decisions:** every replay begins with a minute of only looking; a no is played twice, or against a control, before it is written.
+**Waiting for:** the lead (mend or note), Z (next5 green).
+
 **2026-12-23 19:25 UTC, the fifth QA session, LEAD: the frozen playtest 5ab9c11bf. So far YES; the last word in about half an hour** (the day to its end, two saves, the journey of the published build, the pictures are running).
 - The morning: **yes.** Board first, "It opens at half past seven", a kept stall; the errand test is green here too. The yard: **yes.** The stance after a blow, no foe near: ready 6 to 7 s, all away after 8 to 9 s; the guard never up by itself.
 - **One fault is still in it: bare hands after the yard's last lesson** (`test_q6_lent_arms` QL2 red). It does not stop him: **1 or Q puts his own sword back in his hand** (tried). Who does not notice goes to three outlaws with his fists; my player did, was beaten down once of two and lost half his purse. The cure is small (`game/items/valley_gear.gd`, `return_loans`: when the thing in his hand was the loan, his own weapon again). **If the freeze holds, one sentence for the notes:** "After Ser Aldric's last lesson your hands are empty: press 1 to take up your sword."
