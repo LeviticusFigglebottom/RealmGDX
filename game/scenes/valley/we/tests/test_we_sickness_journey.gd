@@ -9,6 +9,7 @@ extends SceneTree
 ##   SJ5  F5 and F9: as sick as he was, the same people sick, and he is not told of the plague a second time
 ##   SJ6  the healer's draught, dearer while it lasts, cures him: he looks hale and nobody backs off
 ##   SJ7  the Chronicle's plague ends, and the town's with it: told once, nobody sick, the market back
+##   SJ9  a winter's wet under the real sky, in what he wears: chilled, told, and only hours later a fever; indoors not
 ##   SJ8  with needs off he sees the same and can catch none
 ## Planted faults are marked (fault) beside the check that has to catch them.
 ##   godot --headless --path game --script res://scenes/valley/we/tests/test_we_sickness_journey.gd
@@ -87,6 +88,10 @@ func _sick() -> ValleySickness:
 
 func _state() -> Dictionary:
 	return v.session.livelihoods.needs_disease.state_of(v.local_slot)
+
+
+func _live() -> Dictionary:
+	return v.session.livelihoods.needs_disease.ensure_slot(v.local_slot)
 
 
 func _stage() -> String:
@@ -285,6 +290,41 @@ func _story() -> void:
 	var steps := ws.stepped_back
 	await _among_people(1, 1)
 	_ok("SJ6", ws.barks.is_empty() and ws.stepped_back == steps, "nobody backs off from a hale man")
+
+	# ---- the winter's wet
+	(s.weather_sim as WeatherClimateSim).apply_knobs({"time.start_season": "winter"})
+	s.set_weather_mode("snow")
+	LJ.stand(v, needs.point("well") + Vector3(3, 0, 3))
+	await _pass(120)
+	s.set_weather_mode("snow")
+	var thin := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, false, 60)
+	var warm := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.6}, false, 60)
+	var bed := ValleySickness.chill_env(v, {"ambient_temp_c": WeatherActs.air_c(s), "insulation": 0.15}, true, 60)
+	_ok("SJ9", float(thin["chill"]) >= FullNeedsDiseaseSim.CHILL_FROM and float(warm["chill"]) < FullNeedsDiseaseSim.CHILL_FROM and float(bed["chill"]) == 0.0,
+		"the falling snow goes through thin clothes, not through warm ones, and nobody is chilled in bed", [WeatherActs.air_c(s), thin["chill"], warm["chill"]])
+	ws.notices.clear()
+	var worn: Array = []
+	var gear := PlayerGear.of(s, v.local_slot)
+	for where: String in WornLook.ORDER:
+		if gear.worn(where) != null:
+			worn.append(where)
+	var road := ValleyWeRoads.of(v)
+	var told_h := -1
+	var ill_h := -1
+	for h in 60:
+		road._warm[v.local_slot] = 0.15                              # in his shirt
+		road._warm_at[v.local_slot] = Time.get_ticks_msec() + 60000
+		s.set_weather_mode("snow")
+		await _pass(60)
+		if told_h < 0 and ws.notices.has(String(ValleySickness.doc()["chilled"])):
+			told_h = h
+		if (_state()["diseases"] as Dictionary).has("chill_fever"):
+			ill_h = h
+			break
+	road._warm_at.clear()
+	_ok("SJ9", told_h >= 0 and (ill_h < 0 or ill_h - told_h >= 3), "hours in it: told that he is chilled, and hours later the fever", "told in hour %d, sick in hour %d; wears %s" % [told_h, ill_h, worn])
+	_ok("SJ9", ill_h >= 0, "and it does come to a man who stays out in it")
+	s.livelihoods.needs_disease.apply_remedy(v.local_slot, "apothecary_purge")
 
 	# ---- the end of it
 	ValleySickness.planted = "forever"
