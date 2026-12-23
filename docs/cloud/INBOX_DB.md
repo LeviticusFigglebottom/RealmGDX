@@ -366,3 +366,16 @@ drawn. Please tune him with the own body on; I do not shorten what is drawn.
 
 **All six in your fight:** test_lord_fights 99 of 100 on 5e4a8599b (own body, landing, reach, hall, false stroke). The one red is the bog hag, 4.54 m high in a hall
 of 3.6; dungeons raises her halls to 78 voxels. A place already entered in a save keeps its low hall, so your "low" is still needed there.
+
+## 23 December, creatures: three more lords have a body of their own (claude/prod-roost-beast from 87e96fc88)
+Body ids `boss_thorn_queen`, `boss_ember_wyrm`, `boss_rime_wight`. As before the measure is metres from the middle of the body to where the blow is drawn.
+
+| boss | plain | heavy | sweep | hall it needs, high / half | false stroke | gaze | thing taken |
+|---|---|---|---|---|---|---|---|
+| thorn_queen | 2.49 | 2.55 | 2.45 | 3.78 / 2.39 | heavy, then sweep | yes | the white flower |
+| ember_wyrm | 4.22 | 4.25 | 3.21 | 3.64 / 3.27 | heavy, then sweep | no | the last ember |
+| rime_wight | 2.89 | 2.68 | 3.14 | 3.79 / 3.35 | heavy, then sweep | no | the crown |
+
+- rime_wight: in the false stroke only the stump lands: 2.41 m, and to the front only. The true sweep goes all round, 3.14 m. Please let the false one hurt no further than 2.41 m.
+- ember_wyrm, words in boss_text.json that are no longer true of the body: his sweep is no tail ("draws its tail round in a glowing arc", cue `tail_arc_glow`). He goes down flat, one spade of a foot shut under him, and rolls over that flank. The heavy one is as you wrote it: he rears, and his throat brightens.
+- rime_wight: your ending `return_the_crown` fits. In the end the ice falls off him and the crown lies over his eyes on his head.
