@@ -1515,6 +1515,36 @@ Array Chronicle::plot_rejections(int64_t since_index) const {
     }
     return out;
 }
+// ---- succession by claim (OP_P_SEAT, §20.13): submit journals the PlayerCommand; the check is the applier's rule ----
+bool Chronicle::submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t claimant_id, int64_t cause_event, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254 || realm_id <= 0 || claimant_id <= 0) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_SEAT;
+    pc.args[0] = realm_id; pc.args[1] = claimant_id; pc.args[2] = cause_event > 0 ? cause_event : 0;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Dictionary Chronicle::seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const {
+    Dictionary d;
+    if (!ok()) { d["ok"] = false; d["reason"] = "no_world"; d["reason_code"] = -1; return d; }
+    const chr::SeatReject r = chr::seat_check(ch_->world(), (chr::EntityId)actor_id, (chr::EntityId)realm_id, (chr::EntityId)claimant_id);
+    d["ok"] = r == chr::SEATR_OK; d["reason"] = String(chr::seat_reject_token(r)); d["reason_code"] = (int64_t)r;
+    return d;
+}
+Array Chronicle::seat_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] <= 500 || g[i + 3] >= 500 + chr::SEATR_COUNT) continue;   // crown rejections carry 500 + SeatReject
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 500); d["reason"] = String(chr::seat_reject_token((chr::u8)(g[i + 3] - 500)));
+        out.push_back(d);
+    }
+    return out;
+}
 PackedStringArray Chronicle::plot_actions() const {
     PackedStringArray out;
     for (int a = 0; a < chr::PA_COUNT; ++a) out.push_back(String(chr::plot_action_token((chr::u8)a)));
@@ -1613,6 +1643,10 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("plot_targets", "actor_id", "action", "amount_cp"), &Chronicle::plot_targets);
     ClassDB::bind_method(D_METHOD("plot_rejections", "since_index"), &Chronicle::plot_rejections);
     ClassDB::bind_method(D_METHOD("plot_actions"), &Chronicle::plot_actions);
+    // Succession by claim (OP_P_SEAT, §20.13; cloud-mq-next).
+    ClassDB::bind_method(D_METHOD("submit_seat", "actor_id", "slot", "realm_id", "claimant_id", "cause_event", "client_seq"), &Chronicle::submit_seat);
+    ClassDB::bind_method(D_METHOD("seat_check", "actor_id", "realm_id", "claimant_id"), &Chronicle::seat_check);
+    ClassDB::bind_method(D_METHOD("seat_rejections", "since_index"), &Chronicle::seat_rejections);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

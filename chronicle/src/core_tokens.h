@@ -137,6 +137,9 @@ enum Op : u16 {
     // Journaled host/system setup for tests (cloud U, Chronicle.debug_set_host_troops): target = an army, a0 = its
     // troops. Never emitted by the simulation; a save's journal replays it like debug_ignite's OP_FIRE_IGNITE.
     OP_DEBUG_HOST,
+    // Succession by claim (SIM_CONTRACT §20.13): a player's act seats a chosen living claimant on a realm's throne.
+    // target = the realm, a0 = the claimant, a1 = a cause event (the deed that opened the way; 0 = none).
+    OP_P_SEAT,
 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
@@ -184,7 +187,12 @@ enum PlotReject : u8 {
 // How a plot came to light (EK_PLOT_REVEALED.subkind; 0 = the court found it, as before). APPEND-ONLY.
 enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3, PRV_COUNT };
 // EK_SUCCESSION.subkind: 0 = by right or election (as before), 1 = a plot seated a new ruler by force. APPEND-ONLY.
-enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1 };
+enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
+// OP_P_SEAT rejections (diagnostics reason = 500 + code). APPEND-ONLY.
+enum SeatReject : u8 {
+    SEATR_OK = 0, SEATR_NO_ACTOR = 1, SEATR_BAD_REALM = 2, SEATR_DEAD = 3, SEATR_RULES = 4, SEATR_PLAYER = 5, SEATR_NOT_SWORN = 6,
+    SEATR_COUNT
+};
 // EK_VERDICT.subkind of a plotter's sentence (players.cpp). APPEND-ONLY.
 enum PlotSentence : u8 { PS_NONE = 0, PS_PRISON = 1 };
 // Reaction kinds (P1).

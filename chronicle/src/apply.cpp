@@ -219,6 +219,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
     if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
+    if (c.op == OP_P_SEAT) { apply_player_seat(w, c); return; }
     if (c.op >= OP_P_DIRECTIVE) { apply_directive(w, c); return; }
     if (c.op != OP_UPRISING) {                                    // OP_UPRISING (v2 politics) is applied below
         if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
