@@ -12,6 +12,7 @@ import random                                                          # seeded:
 SPECIES = {}
 SITS = (0, 2, 4, 6, 7)                                              # a run of water is ten rings on five bones: which ring has the bone in it
 HOLDS = (0, 0, 1, 1, 2, 2, 3, 4, 4, 4)                                 # and which bone each ring goes with (the last three: the lip)
+CUT = (0, 2, 4, 5, 6)                                                  # the rings that are cut: where the bones are, and closer where it bends
 J = len(SITS)
 #        foot                                                          crest                lip
 WALL = ((1, -4.0), (7, -6.0), (13, -7.2), (19, -7.2), (25, -5.8), (30.5, -2.8), (34.5, 1.8), (36.4, 7.0), (34.6, 12.4), (31.4, 15.4))
@@ -255,6 +256,19 @@ def _wave(k, W):
         L = line_at(x0, h)
         thin = .62 + .3 * h
         bones = ["sway_%s%d" % (run, q) for q in HOLDS]
+        # the dark of it: one broad run under the clear ones; it stops before the crest does
+        a_, b_ = (-4.4, 4.4) if not end else (-4.4, 2.9)
+        up_ = .3 * (run[0] in "db")
+        k.tube("wave_" + run, "deepwater", None, [list(L[q] + V3((a_ + b_) / 2 * sg, 0, 0)) + [(b_ - a_) / 2, max(.3, (THICK[q] * thin + up_) * (.55 if end else 1) - .75)] for q in CUT + (7,)], bones=[bones[q] for q in CUT + (7,)], up=(0, 0, -1), lopsided=True, smooth=2)
+        # and the wall of the hollow: dull dark water in runs, before all that shines. A flat wet face here was a pale square as soon as a light stood right
+        w0, w1 = (-2.3, 2.3) if not end else (-2.3, 2.6)
+        front = []
+        for q in CUT:
+            T = L[q + 1] - L[max(q - 1, 0)]
+            T = T / np.linalg.norm(T)
+            front.append((L[q], V3(0, -T[2], T[1]), THICK[q] * thin + up_ + .3))
+        for m, (x, w, g, mt) in enumerate((((w0 + w1) / 2, (w1 - w0) / 2, 0, "depth"), (-1.5, .34, .28, "depth"), (-.2, .22, .40, "depth_run"), (1.1, .42, .24, "depth"))):
+            k.tube("lining%d_%s" % (m, run), mt, None, [list(p + V3(x * sg, 0, 0) + f * (t + g)) + [w, .14] for p, f, t in front], bones=[bones[q] for q in CUT], up=(0, 0, -1), lopsided=True)
         for m in ((-2.1, 0, 2.1) if not end else (-2.1, 0, 1.45, 2.75)):
             m *= sg
             slim = 1 if not end or m * sg < 0 else (.85, .6, .34)[int((m * sg + .1) / 1.4)]      # the end of the wave runs out thin
@@ -262,10 +276,13 @@ def _wave(k, W):
             thk = [t * thin * slim for t in THICK]
             thk = [t + .15 * (m == 0) + .3 * (run[0] in "db") for t in thk]     # a finger's breadth, so that no two faces lie in one another
             at = [p + V3(m, 0, 0) for p in L]
-            k.tube("wave%d" % i, "deepwater", None, [list(at[q]) + [wide + .5, max(.3, thk[q] - .75)] for q in range(8)], bones=bones[:8], up=(0, 0, -1), lopsided=True, smooth=2)
             T = (L[9] - L[8]) / np.linalg.norm(L[9] - L[8])
             tip = at[9] + T * rnd.uniform(-1.8, 1.6)
-            k.tube("sheet%d" % i, "water", None, [list(at[q]) + [wide, thk[q] if q < 8 else thk[q] * .5] for q in range(9)] + [list(tip) + [wide * .75, .14]], bones=bones, up=(0, 0, -1), caps=[False, True], lopsided=True, smooth=2, loose=[0, .45])
+            k.tube("sheet%d" % i, "water" if m != 2.75 * sg else "depth_run", None, [list(at[q]) + [wide, thk[q] if q < 8 else thk[q] * .5] for q in CUT + (7, 8)] + [list(tip) + [wide * .75, .14]], bones=[bones[q] for q in CUT + (7, 8, 9)], up=(0, 0, -1), caps=[False, True], lopsided=True, smooth=2 if m != 2.75 * sg else 1, loose=[0, .45])
+            if end or run[0] == "a":                                   # where the ends turn over they are thin and flat: threads in them, so that no pane is left
+                for c, (x, w) in enumerate((((-.3, .2) if i % 2 else (.25, .16)),) if m != 2.75 * sg else ()):
+                    for f in (1, -1):
+                        k.tube("vein%d_%d_%d" % (i, c, f > 0), "depth" if i % 2 else "depth_run", None, [list(at[q] + V3(x * wide, 0, 0) + (lambda d: V3(0, -d[2], d[1]) / np.linalg.norm(d))(L[q + 1] - L[q - 1]) * f * (thk[q] * (1 if q < 8 else .5) + .04)) + [w * wide, .07] for q in (6, 7, 8)], bones=[bones[q] for q in (6, 7, 8)], up=(0, 0, -1), lopsided=True)
             last = bones[9]
             # the edge tears: hooks of thin water, a line of small foam, and drops that have left it
             if i % 2 == 0:
@@ -281,7 +298,7 @@ def _wave(k, W):
                 k.block("drop%d" % i, "foam", last, list(tip + V3(j(1.2), rnd.uniform(-3.4, .8), rnd.uniform(.6, 3.4))), (g, g, g), rot=[r(j(45), 1), r(j(45), 1), 0], lopsided=True)
             i += 1
     # what it stands in
-    k.slices("pool", "deepwater", "sway_pool", [(3.6, 0, -2.5, 8.0, 5.0), (2.2, 0, -1, 12.0, 8.4), (.9, 0, 0, 15.2, 10.8), (0, 0, 0, 16.4, 11.8)], c=4.0, smooth=2)
+    k.slices("pool", "deepwater", "sway_pool", [(3.6, 0, -2.5, 8.0, 5.0), (2.2, 0, -1, 12.0, 8.4), (.9, 0, 0, 15.2, 10.8), (0, 0, 0, 16.4, 11.8)], c=4.0)
     n = 16
     for i in range(n):                                                 # tongues of it, running out over the floor and falling back
         a = math.tau * (i + .5) / n
@@ -289,9 +306,9 @@ def _wave(k, W):
         q = "f" if c > .72 else "b" if c < -.72 else "l" if s > 0 else "r"
         L = rnd.uniform(3.4, 6.6) * (1.3 if q == "f" else 1)
         x0, z0 = s * 12.8, c * 8.2
-        k.tube("tongue%d" % i, "deepwater", "sway_swell" + q, [[x0, .7, z0, 3.2, .8], [x0 + s * L * .6, .55, z0 + c * L * .6, 2.8, .55], [x0 + s * L * 1.1, .25, z0 + c * L * 1.1, 1.9, .3], [x0 + s * L * 1.4, .1, z0 + c * L * 1.4, .6, .12]], lopsided=True, smooth=2)
-        for m in range(3):
-            b = a + (m - 1) * .13 + j(.03)
+        k.tube("tongue%d" % i, "deepwater", "sway_swell" + q, [[x0, .7, z0, 3.2, .8], [x0 + s * L * .6, .55, z0 + c * L * .6, 2.8, .55], [x0 + s * L * 1.1, .25, z0 + c * L * 1.1, 1.9, .3], [x0 + s * L * 1.4, .1, z0 + c * L * 1.4, .6, .12]], lopsided=True)
+        for m in range(2):
+            b = a + (m - .5) * .19 + j(.04)
             e = L * rnd.uniform(.95, 1.25)
             g = rnd.uniform(.25, .5)
             k.block("lap%d_%d" % (i, m), "foam", "sway_swell" + q, [math.sin(b) * (12.8 + e), .35, math.cos(b) * (8.2 + e)], (g * 1.1, g * .4, g * .6), rot=[0, r(math.degrees(b) + j(25), 1), 0], lopsided=True)
@@ -301,7 +318,7 @@ def _wave(k, W):
     for i in range(9):
         a = math.tau * (i + j(.3)) / 9
         s, c, L = math.sin(a), math.cos(a), rnd.uniform(3, 7)
-        k.tube("skin_lobe%d" % i, "deepwater", "sway_skin", [[1 + s * 21, .5, 2 + c * 14, 6.0, .7], [1 + s * (25 + L * .6), .5, 2 + c * (17 + L * .6), 4.6, .6], [1 + s * (27 + L), .2, 2 + c * (19 + L), 1.6, .25]], lopsided=True, smooth=2)
+        k.tube("skin_lobe%d" % i, "deepwater", "sway_skin", [[1 + s * 21, .5, 2 + c * 14, 6.0, .7], [1 + s * (25 + L * .6), .5, 2 + c * (17 + L * .6), 4.6, .6], [1 + s * (27 + L), .2, 2 + c * (19 + L), 1.6, .25]], lopsided=True)
     for i, (run, q, x, L, dx, dz) in enumerate((("a_l", 6, 6.6, 6, 2.2, -1.8), ("a_r", 5, -8.4, 5, -2.8, -1.6))):      # drift that is not kept, only carried
         p = line_at(x, RUNS[run][1])[q]
         k.tube("drift%d" % i, "wood", "sway_%s%d" % (run, HOLDS[q]), [list(p + [0, -.5, -1]) + [.36, .3], list(p + [dx * .5, L * .55, dz * .7]) + [.28, .22], list(p + [dx * 1.1, L, dz * 1.2]) + [.08, .08]], lopsided=True)
@@ -318,6 +335,56 @@ def _wave(k, W):
         k.tube("armcoil%d" % q, "deepwater", "sway_arm4", pts, lopsided=True, loose=[0, .2])
     for q, (dx, dy, dz) in enumerate(((-1.7, 1.2, .8), (1.2, -1.4, 1.5), (.4, 2.6, -1.4))):
         k.block("armdrop%d" % q, "foam", "sway_arm4", list(A[-1] + [dx, dy, dz]), (.42, .3, .4), rot=[r(j(30), 1), r(j(40), 1), r(j(30), 1)], lopsided=True)
+
+
+def _line(k):
+    """The foam that runs out over the floor before the blow and lies down where it will land: five pieces, under the floor else."""
+    rnd = random.Random(23)
+    j = lambda q: rnd.uniform(-q, q)                                   # noqa: E731
+    for i in range(5):
+        b, at = "sway_line%d" % i, V3(0, -6, 8)
+        k.bone(b, at, "body")
+        bow = lambda x: -x * x / 100                                   # it is a piece of a ring round him; noqa: E731
+        x = -7.2
+        n = 0
+        while x < 7.2:                                                 # torn: splinters of every length, and gaps
+            L = rnd.uniform(.5, 1.5)
+            k.block("line%d_%d" % (i, n), "foam", b, list(at + V3(x + L, .15, bow(x) + j(.7))), (L, rnd.uniform(.16, .34), rnd.uniform(.22, .5)), rot=[0, r(j(16) + 1.15 * (x + L), 1), 0], lopsided=True)
+            x += 2 * L + rnd.uniform(-.1, .8)
+            n += 1
+        for m in range(6):                                             # and it has left shreds behind it on its way, fewer the farther back
+            x, back, g = rnd.uniform(-7, 7), 1.2 + 9 * rnd.random() ** 1.7, rnd.uniform(.2, .5)
+            k.block("lineshred%d_%d" % (i, m), "foam", b, list(at + V3(x, .1, bow(x) - back)), (g * 1.7, .12, g * .7), rot=[0, r(j(50), 1), 0], lopsided=True)
+        x, L = j(5), rnd.uniform(5, 8)
+        k.tube("linethread%d" % i, "foam", b, [list(at + V3(x + j(1.6), .1, bow(x) - L)) + [.07, .08], list(at + V3(x + j(.9), .12, bow(x) - L * .5)) + [.16, .1], list(at + V3(x, .14, bow(x))) + [.24, .14]], up=[0, 1, 0], lopsided=True)
+
+
+# (which way from him, how far): where the crest comes down, and where the two arms of it sweep
+AHEAD = ((-31, 46), (-15.5, 51.5), (0, 52.5), (15.5, 51.5), (31, 46))
+ASIDE = ((-76, 45), (-52, 50), None, (52, 50), (76, 45))
+
+
+def runs_out(clip, places, when):
+    """Puts the line into a clip that is written already. when: (t, how far out 0..1, how deep under the floor 0..1). Nothing else moves by it."""
+    ks = clip["keys"]
+    names = ["sway_line%d" % i for i in range(5)]
+
+    def way(t):
+        out, deep = (float(np.interp(t, [w[0] for w in when], [w[c] for w in when])) for c in (1, 2))
+        pose = {}
+        for n, q in zip(names, places):
+            if q:
+                a, d = math.radians(q[0]), 13 + (q[1] - 13) * out
+                pose[n] = [0, r(q[0], 1), 0, r(math.sin(a) * d, 1), r(6.4 * (1 - deep), 1), r(math.cos(a) * d - 8, 1)]
+        return pose
+    for t in [w[0] for w in when]:
+        if all(abs(q["t"] - t) > 1e-3 for q in ks):
+            i = max(n for n, q in enumerate(ks) if q["t"] < t)
+            a, b = ks[i], ks[i + 1]
+            u = (t - a["t"]) / (b["t"] - a["t"])
+            ks.insert(i + 1, {"t": t, "pose": {n: [r(x + (y - x) * u, 2) for x, y in zip(v, b["pose"][n])] for n, v in a["pose"].items()}})
+    for q in ks:
+        q["pose"].update(way(q["t"]))
 
 
 def _kept(k):
@@ -392,22 +459,27 @@ def _kept(k):
 
 def boss_flood_spirit():
     k = Kit("boss_flood_spirit", "The spirit of the flood: a wave that stood up in a drowned hall and never fell. It keeps what it took: a shoe, a bell, an oar, a doll, a plank with a name that nobody can read any more, two lamps that still burn. When it rises, look at the things in it. If they rise with it, it will fall on you.", .4)
-    for m, kd in (("deepwater", "chitin"), ("water", "water"), ("rim", "water"), ("foam", "matte"), ("wood", "matte"), ("wood_deep", "matte"), ("board", "matte"), ("iron", "metal"), ("bronze", "metal"), ("weed", "hair"), ("reed", "matte"), ("leather", "leather"), ("rag", "cloth"), ("dress", "cloth"), ("ink", "matte"), ("drowned", "glow")):
+    for m, kd in (("deepwater", "chitin"), ("water", "water"), ("rim", "water"), ("depth", "matte"), ("depth_run", "matte"), ("foam", "matte"), ("wood", "matte"), ("wood_deep", "matte"), ("board", "matte"), ("iron", "metal"), ("bronze", "metal"), ("weed", "hair"), ("reed", "matte"), ("leather", "leather"), ("rag", "cloth"), ("dress", "cloth"), ("ink", "matte"), ("drowned", "glow")):
         k.mat(m, kd)
     k.mat("drowned", "glow", grain=.1, top=0, under=0, edge=0)
     k.finish["deepwater"] = {"grain": .05, "streak": 9, "top": .10, "under": .20, "edge": -.22}      # less than nothing off its edges: a light line runs down every one
     k.finish["water"] = k.finish["rim"] = {"grain": .04, "streak": 12, "top": .12, "under": .16, "edge": -.42}
+    k.finish["depth"] = k.finish["depth_run"] = {"grain": .05, "streak": 9, "top": .04, "under": .16, "edge": 0}
     k.finish["foam"] = {"grain": .06, "streak": 1, "top": .04, "under": .22, "edge": 0}
-    k.colors.update({"deepwater": "#0f2127", "deep": "#0a161a", "light": "#1f3e45", "rim": "#335a5e", "silt": "#3d3c2b", "water": "#142b32", "foam": "#c9d6d4", "foam_deep": "#8fa3a3", "wood": "#5d4a34", "wood_deep": "#33271b", "board": "#7b6a4e", "board_deep": "#4c3f2d", "iron": "#4b4741",
+    k.colors.update({"deepwater": "#0f2127", "depth": "#0d1d23", "depth_run": "#1b3940", "deep": "#0a161a", "light": "#1f3e45", "rim": "#335a5e", "silt": "#3d3c2b", "water": "#142b32", "foam": "#c9d6d4", "foam_deep": "#8fa3a3", "wood": "#5d4a34", "wood_deep": "#33271b", "board": "#7b6a4e", "board_deep": "#4c3f2d", "iron": "#4b4741",
                      "bronze": "#6c5631", "bronze_deep": "#45341d", "verdigris": "#4b6455", "weed": "#39461f", "reed": "#7c7142", "leather": "#573324", "rag": "#a99c7e", "dress": "#66352c", "mud": "#2f2b1d", "ink": "#1c1813", "drowned": "#dbe59a"})
     W = Water(k)
     _wave(k, W)
+    _line(k)
     _kept(k)
     ST, SH = ["wave*", "armcoil*"], ["sheet*"]
     LOW = ["pool", "tongue*", "arm", "armsheet", "skin*"]
     run = {"scale": 1.0, "stretch": [1.5, .045, .06]}                     # threads, and they run with the water
     k.tint("deep", .80, ST, spots=dict(run, min=.52, seed=13))
     k.tint("light", .55, ST + SH, spots=dict(run, min=.70, seed=3))
+    k.tint("deep", .75, ["lining*", "vein*"], spots=dict(run, min=.54, seed=15))
+    k.tint("light", .50, ["lining*", "vein*"], spots=dict(run, min=.74, seed=17))
+    k.tint("silt", .55, ["lining*", "vein*"], spots=dict(run, min=.83, seed=19))
     k.tint("deep", .55, SH, spots=dict(run, min=.62, seed=33))
     k.tint("silt", .70, ST + SH, spots=dict(run, min=.80, seed=29))
     k.tint("silt", .60, LOW, spots={"scale": 1.0, "stretch": [.05, 1, 1.5], "min": .80, "seed": 57})
@@ -417,7 +489,7 @@ def boss_flood_spirit():
     k.tint("rim", .70, SH, z=[12, 70], soft=9)
     k.tint("foam", .75, SH, y=[29, 70], soft=7, spots=dict(run, stretch=[1.9, .10, .12], min=.80, seed=81))      # lacing
     k.tint("foam_deep", .60, SH, y=[8, 70], soft=10, spots=dict(run, stretch=[1.9, .07, .1], min=.83, seed=85))
-    k.tint("foam_deep", .55, ["foam*", "lap*", "drop*", "drip*", "armdrop*"], spots={"scale": .8, "min": .56, "seed": 5})
+    k.tint("foam_deep", .55, ["foam*", "line*", "lap*", "drop*", "drip*", "armdrop*"], spots={"scale": .8, "min": .56, "seed": 5})
     k.tint("wood_deep", .7, ["oar_*", "drift*"], spots={"scale": .9, "min": .55, "seed": 4, "stretch": [1, .25, 1]})
     k.coats = {"flood": {}}
     k.look = {"rim": .35, "glow_energy": 1.6}
@@ -541,6 +613,13 @@ def _flood_clips(k, W):
     ring = lambda rz: S(c=lift1(C, 4), a=lift1(AL, 4), ar=lift1(AR, 4), b=lift1(BL, 3), br=lift1(BR, 3), kept=dict(bell=on(-2.6, 5, 14, 6, 0, rz)))      # noqa: E731
     W.keys("signature", [(0, still), (.12, look_), (.28, look_), (.42, hump), (.60, ring(0)), (.68, ring(44)), (.76, ring(-40)), (.84, ring(24)), end], 4.0)
     W.keys("notice", [s0, (.4, S(c=lift1(C, 3), a=lift1(AL, 3), ar=lift1(AR, 3), face=((0, 28, 5), (-6, 0, 12)))), (.72, S(c=lean(C, 2, 4), a=lean(AL, 2, 4), ar=lean(AR, 2, 4), face=((1, 25, 9), (4, 0, -12)))), end], 1.4)
+    # ---- where it will come down is written on the floor: the foam is there before the blow. In the false one it stays away, until it has turned
+    comes = [(0, 0, 1), (.42, 0, 1), (.47, 0, 0), (.58, .45, 0), (.70, .85, 0), (.80, 1, 0), (1, 1, 0)]
+    goes = [(0, 1, 0), (.62, 1, 0), (.80, .75, .15), (.92, .5, 1), (1, .5, 1)]
+    for a, b, at in (("rear", "strike", AHEAD), ("rear2", "strike2", ASIDE)):
+        runs_out(k.clips[a], at, comes)
+        runs_out(k.clips[b], at, goes)
+    runs_out(k.clips["feint"], ASIDE, [(0, 0, 1), (.56, 0, 1), (.62, 0, 0), (.74, .7, 0), (.84, 1, 0), (1, 1, 0)])
     _the_end(k, W, stand, C, AL, AR, BL, BR, on, lift1, tall_c, tall_a, tall_b)
 
 

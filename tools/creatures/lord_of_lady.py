@@ -108,12 +108,12 @@ class Dress(Water):
         return [w + V3(0, -y * q, 0) + drag * s for y, s in ((1, 0), (6, .1), (11.5, .25), (17, .4))]
 
     @staticmethod
-    def breadth(g, prof, w, Rb, twist, drag):
+    def breadth(g, prof, w, Rb, twist, drag, whole=False):
         a = math.radians(GORES[g])
         pts = [w + Rb @ V3(math.sin(a) * SEWN[0], 0, math.cos(a) * SEWN[1])]
         for i, (q, y) in enumerate(prof[1:], 1):
             u = i / (len(prof) - 1)
-            b = a + math.radians(twist) * u
+            b = a + math.radians(twist) * (1 - (1 - u) ** 3 if whole else u)      # whole: turned near the waist, so that the hem runs straight out from her and closes
             pts.append(w + V3(math.sin(b) * q, y, math.cos(b) * q * .94) + drag * u ** 1.4)
         if w[1] > 9:                                                   # while she floats her hem keeps off the floor, and spreads over it instead
             for p in pts:
@@ -123,19 +123,26 @@ class Dress(Water):
         out = V3(math.sin(a), 0, math.cos(a))
         return pts, out * -T[1] + V3(0, 1, 0) * (T @ out)
 
-    def flow(self, S, stem, pts, back=None):
+    def flow(self, S, stem, pts, back=None, round_=None):
         share, was, n, F0 = self.runs[stem]
         f = drawn(pts)
         P = [f(s) for s in share]
         F = frames(P, was if back is None else back)
+        if round_ is not None:                                         # swung: every breadth lies level across the way out from her, or the hem stands like the blades of a fan
+            for i in range(1, len(P)):
+                T, o = F[i][:, 1], (P[i] - round_) * (1, 0, 1)
+                X = V3(o[2], 0, -o[0]) / max(1e-6, np.linalg.norm(o))
+                X = X - T * (T @ X)
+                X /= np.linalg.norm(X)
+                F[i] = np.stack([X, T, np.cross(T, X)], 1)
         for i in range(n):
             S["%s%d" % (stem, i)] = (P[i], F[i] @ F0[i].T)
 
     def state(self, waist=(0, 24, 0), lean=(0, 0, 0), bust=(0, 0, 0), head=(0, 0, 0), wreath=None, hem=HEM, train=None, hems=None, twist=0, drag=(0, 0, 0), sleeve=SLEEVE, wrist=None, hand=HAND, pole=(.6, -1, -.3),
-              vside=VSIDE, vright=None, vback=VBACK, face=FACE, sash=SASH, eyes=0.0, hollow=None, fan=False, under=1.0):
+              vside=VSIDE, vright=None, vback=VBACK, face=FACE, sash=SASH, eyes=0.0, hollow=None, fan=False, under=1.0, whole=False):
         """One moment. waist: where; lean, bust, head: how the bodice, its upper half and the wreath are turned, each on top of the one below.
         hem: (out, down) of every breadth of the skirt, train of the last, hems {breadth: ..} of single ones; twist: how far round their ends have gone; drag: how far behind.
-        sleeve: from its shoulder; wrist: in the hall, or from the shoulder if None is said of it; vside vback face: from the neck, not turned with it. eyes: 0 shut, 1 on you. under: how much of the underskirt hangs. fan: the veil turns its breadth to you."""
+        sleeve: from its shoulder; wrist: in the hall, or from the shoulder if None is said of it; vside vback face: from the neck, not turned with it. eyes: 0 shut, 1 on you. under: how much of the underskirt hangs. whole: the skirt swings as one. fan: the veil turns its breadth to you."""
         w, drag = np.array(waist, float), np.array(drag, float)
         Rw = falls.rot(lean)
         Rb = Rw @ falls.rot(bust)
@@ -152,7 +159,7 @@ class Dress(Water):
         self.flow(S, "sway_sk", self.under(w, drag, under))
         for g in GORES:
             prof = (hems or {}).get(g) or (hems or {}).get(g[:2]) or (train or TRAIN if g == "gt" else hem)
-            self.flow(S, "sway_" + g, *self.breadth(g, prof, w, Rw, twist, drag))
+            self.flow(S, "sway_" + g, *self.breadth(g, prof, w, Rw, twist, drag, whole), round_=w if whole else None)
         for n, pts, back in (("vl", vside, (1, 0, .2)), ("vr", vright or self.im(vside), (-1, 0, .2)), ("vb", vback, (0, 0, -1)), ("face", face, (0, 0, 1))):
             root = h + Rh @ np.array(pts[0], float)
             P = [root] + [h + np.array(p, float) for p in pts[1:]]
@@ -238,6 +245,16 @@ def _dress(k, D):
             L = rnd.choice((2.0, 3.4, 5.0)) if g == "gt" else rnd.choice((.3, .5, .8, 1.1))      # none long enough to be taken for a foot; only the train has those
             w = rnd.uniform(1.4, 2.1) if L < 4 else .9
             k.tube("rag%d_%s" % (c, g), "satin" if c % 2 else "lace", bones[-1], [list(p) + [w, .13], list(p + T * (1.5 + L * .5) + side_ * j(.3)) + [w * rnd.uniform(.85, 1.05), .11], list(p + T * (1.7 + L) + side_ * j(.8) + V3(0, .4, 0)) + [w * rnd.uniform(.45, .8), .08]], up=list(back), two_sided=True, loose=[.3, .9], **kw)
+    # and a fold between every two of them, sewn to the one before: when she swings the skirt wide it is these that keep it one skirt
+    for g, a, w in (("gf", 22, 1.0), ("ga_l", 60, 1.0), ("gb_l", 97, 1.0), ("gc_l", 132, 1.0), ("gd_l", 165, 1.1)):
+        prof, t = HEM, math.radians(a)
+        out = V3(math.sin(t), 0, math.cos(t))
+        pts = [WAIST + V3(out[0] * SEWN[0], 0, out[2] * SEWN[1])] + [WAIST + V3(out[0] * q, y - .3, out[2] * q * .94) for q, y in prof[1:]]
+        f, T = drawn(pts), pts[1] - pts[0]
+        T /= np.linalg.norm(T)
+        up = out * -T[1] + V3(0, 1, 0) * (T @ out)
+        P = [f(u) - up * .35 for u in SHARE]
+        k.tube("fold%d_l" % a, "satin", None, [list(p) + [q * w, .16] for p, q in zip(P, (.8, 2.0, 3.4, 4.6, 5.6, 5.9, 5.5))], bones=["sway_%s%d" % (g, q) for q in HOLD], up=list(up), two_sided=True, loose=[0, .35])
     # the sleeves: both puffed at the shoulder; the right one has nothing in it down to its end, the left one is torn off over the elbow
     k.slices("puff_l", "satin", "sway_bust", [(y0 + 11.9, 4.6, -.1, 1.2, 1.2), (y0 + 11.0, 5.3, -.1, 2.3, 2.1), (y0 + 9.0, 5.7, 0, 2.5, 2.3), (y0 + 7.4, 5.8, 0, 1.6, 1.6)], c=.9)
     f = drawn([WAIST + SHOULDER * (-1, 1, 1) + p for p in SLEEVE])
@@ -313,12 +330,12 @@ def boss_grey_lady():
                      "mark": "#e2d6c6", "nail": "#5b5156", "wax": "#b5a681", "wax_deep": "#75643f", "twig": "#3b3226", "leaf": "#3c412c", "mould": "#262a2a", "stain": "#443d34", "rust": "#6a4128"})
     D = Dress(k)
     _dress(k, D)
-    SA = ["breadth_*", "bodice", "puff_*", "armsleeve"]
+    SA = ["breadth_*", "fold*", "bodice", "puff_*", "armsleeve"]
     k.tint("satin_deep", .70, SA, spots={"scale": 1.0, "stretch": [.45, .06, .45], "min": .58, "seed": 5})          # folds, long and thin
     k.tint("satin_light", .55, SA, spots={"scale": 1.0, "stretch": [.6, .07, .6], "min": .66, "seed": 9})
-    k.tint("stain", .62, ["breadth_*", "rag*"], y=[-9, 15], soft=8, spots={"scale": .7, "stretch": [.6, .14, .6], "min": .40, "seed": 21})      # it has hung in water to the knee, and the water climbed
-    k.tint("mould", .78, ["breadth_*", "rag*"], y=[-9, 6.5], soft=6)
-    k.tint("mould", .60, ["breadth_*"], y=[-9, 13], soft=5, spots={"scale": .8, "stretch": [.6, .16, .6], "min": .52, "seed": 23})
+    k.tint("stain", .62, ["breadth_*", "fold*", "rag*"], y=[-9, 15], soft=8, spots={"scale": .7, "stretch": [.6, .14, .6], "min": .40, "seed": 21})      # it has hung in water to the knee, and the water climbed
+    k.tint("mould", .78, ["breadth_*", "fold*", "rag*"], y=[-9, 6.5], soft=6)
+    k.tint("mould", .60, ["breadth_*", "fold*"], y=[-9, 13], soft=5, spots={"scale": .8, "stretch": [.6, .16, .6], "min": .52, "seed": 23})
     k.tint("stain", .45, ["tulle_*"], y=[-9, 14], soft=8)
     k.tint("stain", .55, ["cufflace*", "armlace*", "collar*"], spots={"scale": .8, "min": .46, "seed": 27})
     k.tint("satin_light", .28, ["sleeve"], spots={"scale": 2.4, "min": .54, "seed": 9})                                # the empty sleeve: soft clouds, no folds across it
@@ -376,16 +393,16 @@ def _lady_clips(k, D):
     down1 = S(waist=(0, 19, 11), lean=(48, 0, -4), bust=(16, 0, 0), head=(-6, 0, 0), wrist=(4.4, 9.4, 31), hand=((-.05, -.6, .8), (0, .8, .6), .10), pole=(1, .5, -.2), drag=(0, 4, -8), sleeve=((0, 0, 0), (-3, -1.6, -3), (-6, -3, -7.4), (-8, -3, -12), (-10, -1, -16)), vside=((2.4, 5, -.4), (4, 5.4, -4), (6, 4.6, -9), (8, 5, -14), (10, 7, -18)), vback=((0, 5, -2.3), (0, 6, -6), (0, 5.6, -11.6), (0, 6, -17), (0, 9, -22)))
     D.keys("strike", [(0, high1), (LAND, down), (.70, down1), end], .9)
     # ---- NO PARRY: she sinks, and all she has goes out to both sides
-    ray = ((2.7, 0), (8.6, 2.2), (15, 3.6), (21.4, 3), (27.4, 3.4))
-    flat = ((2.7, 0), (7, -2), (12, -5), (16.4, -7.6), (21.4, -8.4))
-    low = dict(fan=True, waist=(0, 13.6, -2), lean=(16, 0, 0), bust=(8, 0, 0), head=(-10, 0, 0), hem=flat, hems={"gb": ray, "gc": ray}, train=((2.7, 0), (8, -2.4), (14, -5.6), (20, -8), (26, -8.4)), pole=(0, 1, -.6), vside=((2.4, 5, -.4), (7, 6.4, -2.4), (12.6, 5, -4), (18, 3, -5), (23.6, 3.4, -5.4)), vback=((0, 5, -2.3), (0, 4, -6.4), (0, .4, -11), (0, -3, -16), (0, -4, -21.4)), sash=((-1.6, -.6, 2.6), (-5, -2, 5), (-9.4, -4, 7), (-14, -5, 7.4)))
+    ray = ((2.7, 0), (8.4, .3), (13.6, -1.8), (18.4, -4.8), (23, -6.6))
+    flat = ((2.7, 0), (7.6, -.9), (12.4, -3.6), (16.4, -7), (20.6, -8.6))
+    low = dict(fan=True, waist=(0, 13.6, -2), lean=(16, 0, 0), bust=(8, 0, 0), head=(-10, 0, 0), hem=flat, hems={"gb": ray, "gc": ray}, train=((2.7, 0), (8, -.6), (13.6, -3), (18.6, -6.4), (24, -8.2)), pole=(0, 1, -.6), vside=((2.4, 5, -.4), (7, 6.4, -2.4), (12.6, 5, -4), (18, 3, -5), (23.6, 3.4, -5.4)), vback=((0, 5, -2.3), (0, 4, -6.4), (0, .4, -11), (0, -3, -16), (0, -4, -21.4)), sash=((-1.6, -.6, 2.6), (-5, -2, 5), (-9.4, -4, 7), (-14, -5, 7.4)))
     side = lambda q: ((0, 0, 0), (-6, .6 + q, .6), (-12, 0 + q, 1), (-18.4, .2 + q, 1), (-24.6, 1.6 + q, .6))      # noqa: E731
     wide = S(wrist=(22.4, 26.5, 1.5), hand=((.97, .10, .2), (0, .98, -.2), .04), sleeve=side(1), **low)
     wide1 = S(**dict(low, waist=(0, 13.2, -2.4), twist=-14), wrist=(22.2, 26, -1), hand=((.95, .08, -.3), (0, .98, .1), .0), sleeve=side(1.4))
     D.keys("rear2", [s0, (.60, wide), (.80, wide), (1, wide1)], 1.0)
-    disc = ((2.7, 0), (9, 1.4), (16, 1.6), (23, .2), (30, -1.4))
-    swept = S(waist=(0, 13, 3), lean=(10, -34, 0), under=.25, head=(0, -10, 0), hem=disc, train=disc, twist=64, wrist=(-3, 17, 26), hand=((-.75, -.1, .66), (.2, .97, .2), .0), pole=(.6, 1, 0), sleeve=((0, 0, 0), (-3, 0, -6), (-3.6, -1, -12.4), (0, -2, -18), (5, -2.4, -22.6)), vside=((2.4, 5, -.4), (6, 5, 2), (10, 2, 5), (13, 0, 9.6), (15, -1, 15)), vright=((-2.4, 5, -.4), (-6, 5, -3.4), (-10, 3, -7), (-13, 1.4, -12), (-14.4, 1, -17.4)), vback=((0, 5, -2.3), (3, 4, -6), (7.4, 2, -9.6), (13, .6, -11.6), (19, .6, -11)))
-    past = S(under=.5, waist=(0, 16, 2), lean=(10, -44, 0), head=(6, -8, 0), hem=((2.7, 0), (8, -1), (13.6, -4), (18.6, -8), (23.6, -9.6)), train=((2.7, 0), (8, -1), (14, -4.6), (20, -9), (26, -10)), twist=88, wrist=(-11, 19, 19), hand=((-.95, -.1, .2), (.2, .5, .8), .1), pole=(.4, 1, .3), sleeve=((0, 0, 0), (-2, -2, -5), (-1, -5, -11), (4, -7, -15.6), (9.6, -7, -17)), vback=((0, 5, -2.3), (3, 3, -6), (7, -1, -9.6), (12, -5, -11.6), (17.6, -6, -12)))
+    disc = ((2.7, 0), (8.2, .4), (15.2, -.4), (23, -2.4), (30.8, -4.9))
+    swept = S(waist=(0, 13, 3), lean=(10, -34, 0), under=.25, head=(0, -10, 0), hem=disc, train=disc, whole=True, twist=54, sash=(SASH[0], (-4.5, 2.2, 7), (-7, 1.4, 12.5), (-8.6, -1, 18)), wrist=(-3, 17, 26), hand=((-.75, -.1, .66), (.2, .97, .2), .0), pole=(.6, 1, 0), sleeve=((0, 0, 0), (-3, 0, -6), (-3.6, -1, -12.4), (0, -2, -18), (5, -2.4, -22.6)), vside=((2.4, 5, -.4), (6, 5, 2), (10, 2, 5), (13, 0, 9.6), (15, -1, 15)), vright=((-2.4, 5, -.4), (-6, 5, -3.4), (-10, 3, -7), (-13, 1.4, -12), (-14.4, 1, -17.4)), vback=((0, 5, -2.3), (3, 4, -6), (7.4, 2, -9.6), (13, .6, -11.6), (19, .6, -11)))
+    past = S(under=.5, waist=(0, 16, 2), lean=(10, -44, 0), head=(6, -8, 0), hem=((2.7, 0), (7.8, -1.2), (12.8, -4.4), (17.2, -8.4), (21.4, -10.2)), train=((2.7, 0), (7.8, -1.2), (13, -4.8), (18, -9), (23, -10.4)), whole=True, twist=74, sash=(SASH[0], (-5, .8, 6.4), (-8.6, -2, 10), (-12, -6, 13)), wrist=(-11, 19, 19), hand=((-.95, -.1, .2), (.2, .5, .8), .1), pole=(.4, 1, .3), sleeve=((0, 0, 0), (-2, -2, -5), (-1, -5, -11), (4, -7, -15.6), (9.6, -7, -17)), vback=((0, 5, -2.3), (3, 3, -6), (7, -1, -9.6), (12, -5, -11.6), (17.6, -6, -12)))
     D.keys("strike2", [(0, wide1), (LAND, swept), (.74, past), end], 1.0)
     # ---- the plain blow: the back of the hand, from her other shoulder outward
     cock = S(waist=(0, 24, -1), lean=(-2, -30, 3), head=(8, 14, 0), wrist=(-5, 33, 11), hand=((-.70, .60, .35), (.2, -.2, .95), .30), pole=(1, -.5, .6), twist=-16)
