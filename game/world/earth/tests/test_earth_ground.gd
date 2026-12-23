@@ -214,7 +214,7 @@ func _mesh(f: VoxelTerrainField) -> void:
 	var whole := _drawn(tile, Vector2i(2, 1))
 	ok(_drawn(rest, Vector2i(2, 1)) == whole and whole.size() >= 1024, "and keeps its neighbour as it was", "%d faces" % whole.size())
 	for p: Vector2i in holes:
-		var s := l.snapshot(p)
+		var s := l.plot_copy(p)
 		t0 = Time.get_ticks_usec()
 		var r := EarthMesher.patch(s, c["plots"][p], true)
 		t1 = Time.get_ticks_usec()
@@ -227,14 +227,14 @@ func _mesh(f: VoxelTerrainField) -> void:
 		for k: Vector4i in got:
 			extra += int(not want.has(k) or int(got[k]) != 1)
 		ok(miss == 0 and extra == 0, "plot %s: every face between ground and air is drawn once" % p, "%d faces, %d missing, %d too many, %.1f ms" % [want.size(), miss, extra, (t1 - t0) / 1000.0])
-	var blind := l.snapshot(Vector2i(1, 0))      # planted: a plot that does not hear of its neighbour's digging
+	var blind := l.plot_copy(Vector2i(1, 0))      # planted: a plot that does not hear of its neighbour's digging
 	var cut_e: Dictionary[int, int] = {}
 	for k: int in blind.e:
 		if (k & 63) >= 1:
 			cut_e[k] = blind.e[k]
 	blind.e = cut_e
 	var rb := _drawn(EarthMesher.patch(blind, c["plots"][Vector2i(1, 0)], true)["arrays"], Vector2i(1, 0))
-	ok(rb != _drawn(EarthMesher.patch(l.snapshot(Vector2i(1, 0)), c["plots"][Vector2i(1, 0)], true)["arrays"], Vector2i(1, 0)), "  planted: blind to the next plot, it differs")
+	ok(rb != _drawn(EarthMesher.patch(l.plot_copy(Vector2i(1, 0)), c["plots"][Vector2i(1, 0)], true)["arrays"], Vector2i(1, 0)), "  planted: blind to the next plot, it differs")
 
 
 func _physics(f: VoxelTerrainField) -> void:
@@ -250,7 +250,7 @@ func _physics(f: VoxelTerrainField) -> void:
 	var c := EarthMesher.cut(M.build_tile(f, 36), holes)
 	for p: Vector2i in holes:
 		var sh := ConcavePolygonShape3D.new()
-		sh.set_faces(EarthMesher.patch(l.snapshot(p), c["plots"][p], true)["tris"])
+		sh.set_faces(EarthMesher.patch(l.plot_copy(p), c["plots"][p], true)["tris"])
 		var cs := CollisionShape3D.new()
 		cs.shape = sh
 		body.add_child(cs)

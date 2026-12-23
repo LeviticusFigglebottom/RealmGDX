@@ -1,7 +1,7 @@
 class_name EarthLedger
 extends RefCounted
 ## Every cell of ground that a hand has changed, and nothing else (lane DG). Main thread only; workers get a copy
-## (`snapshot`). A cell is a 0.25 m cube on the world's own grid (VoxelTerrainField's), so it means the same in
+## (`plot_copy`). A cell is a 0.25 m cube on the world's own grid (VoxelTerrainField's), so it means the same in
 ## Belorgard and on every page of the country, loaded or not.
 ##
 ## Edits lie by plot (8 m x 8 m, 32 x 32 columns). In a save a plot is a string of runs, about a byte a cell.
@@ -247,7 +247,7 @@ func from_dict(d: Dictionary) -> String:
 
 ## All a worker needs to mesh plot `p`: the natural columns and the edits of the plot and one cell round it, on a
 ## 34 x 34 grid. Nothing in it is shared with the ledger.
-func snapshot(p: Vector2i) -> EarthSnap:
+func plot_copy(p: Vector2i) -> EarthSnap:
 	const W := EarthSnap.W
 	var s := EarthSnap.new()
 	s.plot = p

@@ -550,7 +550,7 @@ func _start() -> bool:
 	var snaps: Array[EarthSnap] = []
 	var owns: Array = []
 	for p: Vector2i in plots:
-		snaps.append(ledger.snapshot(p))
+		snaps.append(ledger.plot_copy(p))
 		owns.append(_own.get(p))
 	var job := {"plots": plots, "snaps": snaps, "owns": owns, "opens": not opens.is_empty(), "tile": tile, "visuals": visuals, "out": []}
 	if not opens.is_empty():
