@@ -182,6 +182,11 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var smoke: MultiMeshInstance3D = rg.site_smoke.get(owner.page.id)
 	print("     chimney smoke of page %s: %s" % [owner.page.id, ("%d puffs, 1 MultiMesh" % smoke.multimesh.instance_count) if smoke != null else "none (no chimney cap on its buildings)"])
 	# Before and after: the same site built with each part its own mesh (as before) and merged per material.
+	# Its houses were let go once the stand-in had them: a focus 490 m off asks for them again, as a rider's coming does.
+	at[0] = Vector3(c.x + 490.0, y + 2.0, c.y)
+	t0 = Time.get_ticks_msec()
+	while not rg.sites_kit.site_ready(st) and Time.get_ticks_msec() - t0 < 300000:
+		await process_frame
 	var ow := rg.overworld
 	var old := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), false)
 	var new := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), true)
