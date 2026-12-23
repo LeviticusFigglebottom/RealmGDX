@@ -558,6 +558,7 @@ static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
 	var out: Array = []
 	for l: Dictionary in built.get("ladders", []):
 		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+		c.stuff = StringName(String(l.get("stuff", "iron")))      # (SiteDungeonBuilder._rungs lays them of iron)
 		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
 		if float((l.foot as Vector3).y) < 0.0:
 			_put_well(n, built, off, l)
