@@ -209,7 +209,7 @@
    "slain": "{name} comes apart in a slither of bone and dust, and the pages it held blow out across the floor."
   },
   "bandit_captain": {
-   "names": ["Garret", "Black Wenna", "Corvin", "Haskel", "Roderick", "Maud"],
+   "names": ["Garret", "Black Wat", "Corvin", "Haskel", "Roderick", "Osric"],
    "epithets": ["One-Ear", "the Knife", "Halfhand", "of the Crooked Road", "Redcap"],
    "intro": "{name} kicks a stool out of the way. \"Well. You've come a long way to die in my house.\"",
    "phases": ["", "{name} puts two fingers to the mouth and whistles: the side doors bang open.", "{name} kicks the lamp over into the straw. \"If I burn, you burn.\""],

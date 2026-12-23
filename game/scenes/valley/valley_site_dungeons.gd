@@ -642,6 +642,14 @@ func unmount(slot: int) -> void:
 	slots.erase(slot)
 
 
+## Nobody is left in slot `slot` (its player went out, or was carried out from below): a deeper level is put away, so the
+## mouth leads to the first one again. What was done there is in the save.
+func left(slot: int) -> void:
+	if slots.has(slot) and int(slots[slot].level) > 0:
+		_drain(slot)
+		unmount(slot)
+
+
 ## Waits for every worker and frees every mounted level (the world is being rebuilt or freed).
 func clear() -> void:
 	for s: Variant in _pending.keys():
