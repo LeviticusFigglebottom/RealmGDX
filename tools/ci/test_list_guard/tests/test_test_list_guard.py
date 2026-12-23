@@ -1,5 +1,5 @@
 """Planted faults for tools/ci/test_list_guard and tools/ci/chronicle_standalone.sh."""
-import os, subprocess, sys, textwrap
+import json, os, subprocess, sys, textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -53,6 +53,21 @@ def test_planted_faults(tmp_path):
     assert "child.gd" not in found  # inherits quit() from its parent
     for n in ("ws", "cm", "gone"):
         assert "chronicle/tests/%s.sh missing, empty" % n in found
+
+
+def test_a_test_in_no_list_is_seen(tmp_path):
+    root = make_root(tmp_path, [("a", "res://t/test_a.gd")],
+                     {"t/test_a.gd": GOOD, "t/test_lost.gd": GOOD, "t/test_known.gd": GOOD, "t/test_child.gd": 'extends "res://t/test_a.gd"\n',
+                      "t/test_kit.gd": "extends RefCounted\n"}, {})
+    d = tmp_path / "tools/ci/test_list_guard"
+    d.mkdir()
+    (d / "unlisted.json").write_text(json.dumps({"scripts": {
+        "t/test_known.gd": "needs a graphics card", "t/test_a.gd": "left from before it was listed", "t/test_gone.gd": "a file that is no more"}}))
+    found = g.check(root)[0]
+    assert sorted(f.split(" ")[0] + " " + ("lost" if "lost" in f else "child" if "child" in f else "gone" if "gone" in f else "a") for f in found) \
+        == ["G5 child", "G5 lost", "G6 a", "G6 gone"]
+    (d / "unlisted.json").write_text(json.dumps({"scripts": {"t/test_lost.gd": "", "t/test_child.gd": "a run of test_a with other rules", "t/test_known.gd": "needs a graphics card"}}))
+    assert [f for f in g.check(root)[0] if "without a reason" in f and "lost" in f]
 
 
 def test_chronicle_standalone_planted(tmp_path):
