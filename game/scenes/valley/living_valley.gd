@@ -62,6 +62,7 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 @export var enable_autosave := true
 ## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
 ## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
+var world_visuals := DisplayServer.get_name() != "headless"   # the first world is built to be seen (a headless test of trees says yes)
 var autosave_behind_play := DisplayServer.get_name() != "headless"
 ## Cloud X: the hours of a sleep or a long wait pass a little a frame behind the loading card (ValleyOrientation.pass_then).
 ## Off headless for the same reason; test_sleep_frame turns it on and holds both ways to the same world.
@@ -648,7 +649,7 @@ func _ready() -> void:
 	world = ValleyWorld.new()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
-		build_visuals = DisplayServer.get_name() != "headless",
+		build_visuals = world_visuals,
 		enable_streamer = not _sweep_mode or DisplayServer.get_name() != "headless",
 		legacy_no_collision = _control_legacy,
 		build_dungeon = true,
