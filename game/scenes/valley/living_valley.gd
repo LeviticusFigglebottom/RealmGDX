@@ -3745,9 +3745,11 @@ func action_quick_load(quiet := false) -> Dictionary:
 ## V173: a journey begun in a mod's world goes on without the mod, and says so when it is opened.
 func _say_pack_preset_off() -> void:
 	var said := PackPresets.off_words(session.preset_name, session.pack_preset) if session != null else ""
-	for line: String in [said, CultureRegistry.off_words() if session != null else ""]:
-		if line != "" and hud != null:
-			hud.show_toast(line, 8.0)
+	var more := CultureRegistry.off_words() if session != null else ""
+	if more != "":
+		said = said + "\n" + more if said != "" else more
+	if said != "" and hud != null:
+		hud.show_toast(said, 8.0)
 
 
 ## A journey was loaded over a down or its lost hours: that defeat belongs to the journey left behind. The hero stands
