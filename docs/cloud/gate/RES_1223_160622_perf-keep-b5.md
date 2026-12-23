@@ -1,4 +1,4 @@
-# Result 1223_160622_perf-keep-b5 (partial, 16:27 UTC, by GT5; 8 of 11)
+# Result 1223_160622_perf-keep-b5 (partial, 16:29 UTC, by GT5; 9 of 11)
 - taken by GT5, 2026-12-23 16:08 UTC
 - branch: claude/prod-perf-keep @ 3bc13753; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,8 +12,9 @@
 | test_region_far | PASS | 348 | 4.6 | 0 | 0 |
 | test_region_pages | **red** (exit 1) | 357 | 3.4 | 0 | 1 |
 | test_region_stream_cost | PASS | 342 | 4.7 | 0 | 0 |
+| test_region_safety | PASS | 343 | 3.5 | 0 | 1 |
 
-Still to come: test_region_safety, test_settlement_doors, test_country_holds
+Still to come: test_settlement_doors, test_country_holds
 
 ### test_settlement_actors: failing lines
 ```
@@ -25,6 +26,12 @@ FAILED (1)
 ```
 FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (268bc68b7cbdfc01; shipped -; read this run: on false, off false, user:voxel_field_97006a3beab4ad31e450163b.bin and user:voxel_field_97006a3beab4ad31e450163b.bin)
 REGION PAGES: 1 FAILED
+```
+
+### test_region_safety: 2 lines
+```
+ok   R1 a teleport into the country is held (89 frames, least 0.300 m over the design) and set down on live ground ((600.0, 30.01756, 100.0))
+ok   R1 the loading card came up 554 ms into the 2908 ms hold and is gone once he is set down
 ```
 
 ## Notes
