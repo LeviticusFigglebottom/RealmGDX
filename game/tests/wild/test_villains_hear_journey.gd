@@ -163,7 +163,7 @@ func _hear() -> void:
 	var rec := await _steal()
 	await _frames(70)
 	var heard: Array = (E.ear(roll(), slot)["heard"] as Array) if E.has_ear(roll(), slot) else []
-	_gate("VH2", not rec.is_empty() and not _waiting() and heard.size() == 2 and int(heard[0]["hear"]) > tick() and int(heard[0]["coin"]) == int(rec.get("coin", -1)),
+	_gate("VH2", not rec.is_empty() and not _waiting() and heard.size() == 2 and int(heard[0]["hear"]) > tick() and int(heard[0]["taken"]) == int(rec.get("coin", -1)),
 		"a theft at a stall by keys; word of it is on its way to two villains, and nobody has come yet",
 		"took %s, %s" % [str(rec.get("coin")), str(heard.map(func(h: Dictionary) -> String: return "%s %s in %d min" % [E.role_of(roll(), h.vid), h.route, int(h.hear) - tick()]))])
 	if rec.is_empty():

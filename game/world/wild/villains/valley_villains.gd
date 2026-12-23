@@ -305,13 +305,13 @@ func _on_deed(rec: Dictionary) -> void:
 	var store: Object = (s.get(&"deeds") as ValleyDeeds).store
 	VillainEars.hear(r, int(rec.get("slot", 0)), int(s.get(&"world_seed")), {"kind": String(rec["kind"]), "route": VillainEars.route_of(rec),
 		"ev": int(rec.get("event", 0)), "keeper": keeper, "keeper_name": String(store.call(&"first_name", keeper)) if keeper != 0 and store != null else "",
-		"coin": _coin_of(rec, store), "tick": int(s.get(&"chronicle").call(&"get_tick"))})
+		"taken": _taken_by(rec, store), "tick": int(s.get(&"chronicle").call(&"get_tick"))})
 
 
 ## What a theft took: the record's coin is written after the signal, so the people's own event is read.
-static func _coin_of(rec: Dictionary, store: Object) -> int:
-	if rec.has("coin"):
-		return int(rec["coin"])
+static func _taken_by(rec: Dictionary, store: Object) -> int:
+	if rec.has("coin"):  # theme-lint: ok (ValleyDeeds record key)
+		return int(rec["coin"])  # theme-lint: ok (ValleyDeeds record key)
 	var ev: Dictionary = store.call(&"event", int(rec.get("event", 0))) if store != null else {}
 	var pay: Array = ev.get("payload", [])
 	return int(pay[0]) if not pay.is_empty() else 0
@@ -320,7 +320,7 @@ static func _coin_of(rec: Dictionary, store: Object) -> int:
 func _word_ctx(lv: Node) -> Dictionary:
 	var slot := int(lv.get(&"local_slot"))
 	var law := ValleyLaw.of(lv.get(&"session"))
-	return {"purse": _purse(lv), "wares": law.stolen_goods(slot).size() if law != null else 0,
+	return {"funds": _purse(lv), "wares": law.stolen_goods(slot).size() if law != null else 0,
 		"hunted": law != null and not law.open_charges(slot).is_empty(), "busy": law != null and law.serving(slot)}
 
 
@@ -360,7 +360,7 @@ static func _body_of(w: Dictionary, base: String) -> String:
 func _word_args(lv: Node, r: VillainRoll, w: Dictionary) -> Dictionary:
 	var a := args_of(lv, r, String(w.get("vid", "")))
 	var foe := r.live_of("outlaw")
-	a.merge({"keeper": String(w.get("keeper_name", "")), "coin": VoiceWords.money(int(w.get("coin", 0))), "fine": VoiceWords.money(VillainEars.fine_of(w)),
+	a.merge({"keeper": String(w.get("keeper_name", "")), "taken": VoiceWords.money(int(w.get("taken", 0))), "fine": VoiceWords.money(VillainEars.fine_of(w)),
 		"days": VoiceWords.count(VillainEars.JOB_DAYS, "day"), "cost": VoiceWords.money(VillainEars.RETAINER_CP), "foe": String((r.villains.get(foe, {}) as Dictionary).get("name", "")),
 		"foe_band": VillainRoll.word("kinds.%s.band" % String((r.villains.get(foe, {}) as Dictionary).get("kind", "bandit_chief")))}, true)
 	return a

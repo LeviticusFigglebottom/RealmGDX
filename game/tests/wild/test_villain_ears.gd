@@ -50,8 +50,8 @@ func _roll(snap: Dictionary) -> VillainRoll:
 	return r
 
 
-func _theft(route := "named", at := -1, keeper := KEEPER, coin := 10) -> Dictionary:
-	return {"kind": "Theft", "route": route, "ev": 0x0300000000000011, "keeper": keeper, "keeper_name": "Anna", "coin": coin, "tick": t0 if at < 0 else at}
+func _theft(route := "named", at := -1, keeper := KEEPER, taken := 10) -> Dictionary:
+	return {"kind": "Theft", "route": route, "ev": 0x0300000000000011, "keeper": keeper, "keeper_name": "Anna", "taken": taken, "tick": t0 if at < 0 else at}
 
 
 ## Steps the slot hour by hour from `from` until a messenger of `role` waits. The hour, or -1.
@@ -169,7 +169,7 @@ func _run() -> void:
 
 	# ---- VE4 every answer
 	var lines_bad: Array = []
-	var ctx := {"purse": 200, "wares": 2, "hunted": false}
+	var ctx := {"funds": 200, "wares": 2, "hunted": false}
 	var pays := {}
 	for row: Array in [["outlaw", "Theft"], ["tyrant", "Theft"], ["usurper", "Arson"]]:
 		var role := String(row[0])
@@ -204,7 +204,7 @@ func _run() -> void:
 					ok = ok and float(q.villains[ol]["heat"]) == float(before.heat) + E.BLAME_HEAT and q.grudge(0, ol) == 2.0
 				"tyrant.silent":
 					ok = ok and int(a["keeper_fine"]) == 20 and float(q.villains[ty]["support"]) > float(before.sup)
-				"usurper.coin":
+				"usurper.retainer":
 					ok = ok and a["pay"] == E.RETAINER_CP and q.joined(0, vid) and float(q.villains[ty]["support"]) > float(before.sup) and String(a["recruit"]) == vid
 				"usurper.proof":
 					ok = ok and q.evidence(0, vid) == 1
@@ -221,7 +221,7 @@ func _run() -> void:
 			lines_bad += miss.map(func(p: String) -> String: return "%s.%s" % [key, p])
 	var all_text := JSON.stringify(VillainRoll.words())
 	_gate("VE4-words", lines_bad.is_empty() and not all_text.contains(String.chr(0x2014)), "every answer has its words, its consequence and what the town says of it", lines_bad)
-	var poor: Array = E.choices(_met(snap, "tyrant")[0], 0, {"purse": 3, "wares": 0, "hunted": true})
+	var poor: Array = E.choices(_met(snap, "tyrant")[0], 0, {"funds": 3, "wares": 0, "hunted": true})
 	_gate("VE4-poor", poor.any(func(c: Dictionary) -> bool: return c["id"] == "pay" and not c["enabled"]) and not poor.any(func(c: Dictionary) -> bool: return c["id"] == "own_up"),
 		"an empty purse cannot pay, and one the watch wants already has nothing to own up to")
 
@@ -265,12 +265,12 @@ func _run() -> void:
 	if int(mc[1]) > 0:
 		for id: String in ["hood", "ask", "inform", "refuse"]:
 			var q: VillainRoll = _met(snap2, "cult", "Theft", {"hunted": true})[0]
-			var a: Dictionary = E.answer(q, 0, id, int(mc[1]), {"purse": 100, "hunted": true})
+			var a: Dictionary = E.answer(q, 0, id, int(mc[1]), {"funds": 100, "hunted": true})
 			var ok := bool(a["ok"]) and _missing(String(a["key"]), ["text", "hint", "done", "talk", "memory"]).is_empty()
 			match id:
 				"hood":
 					var fav := _until(q, 0, "cult", int(mc[1]))
-					var ga: Dictionary = E.answer(q, 0, "refuse", fav, {"purse": 0}) if fav > 0 else {}
+					var ga: Dictionary = E.answer(q, 0, "refuse", fav, {"funds": 0}) if fav > 0 else {}
 					ok = ok and bool(a["hood"]) and fav == int(mc[1]) + E.FAVOUR_MIN and bool(ga.get("ok", false)) and q.grudge(0, cu) == 1.0
 				"ask":
 					ok = ok and q.evidence(0, cu) == 1
@@ -356,7 +356,7 @@ func _run() -> void:
 	var m10 := _met(snap, "tyrant")
 	var r10: VillainRoll = m10[0]
 	var d10 := r10.digest()
-	_gate("VE10a", not bool(E.answer(r10, 0, "share", int(m10[1]), ctx)["ok"]) and not bool(E.answer(r10, 0, "pay", int(m10[1]), {"purse": 1})["ok"]) and r10.digest() == d10,
+	_gate("VE10a", not bool(E.answer(r10, 0, "share", int(m10[1]), ctx)["ok"]) and not bool(E.answer(r10, 0, "pay", int(m10[1]), {"funds": 1})["ok"]) and r10.digest() == d10,
 		"planted: another messenger's answer, or one the purse cannot carry, is refused and changes nothing")
 	var forged := r10.to_dict(0)
 	var fe: Dictionary = (forged["ear"] as Dictionary).duplicate(true)

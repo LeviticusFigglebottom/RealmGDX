@@ -38,7 +38,7 @@ const TALK_DAYS := 6
 const TALK_MAX := 3
 const KEEP_TOLD := 4
 
-## Sums, copper. A grab from a stall is 4 to 20 (ValleyDeeds.THEFT_COIN .. THEFT_MAX_COIN) and wares worth 30.
+## Sums, in the money's small unit. A grab from a stall is 4 to 20 (ValleyDeeds.THEFT_COIN .. THEFT_MAX_COIN) and wares worth 30.
 const SHARE_MIN := 4
 const SHARE_MAX := 12
 const WARES_CP := 10             # the runner's price for one lifted good: less than the fence, and no waiting for dark
@@ -100,7 +100,7 @@ static func concerns(r: VillainRoll, s: int, vid: String, kind: String, day: int
 	return false
 
 
-## A crime of slot `s`: {kind, route, ev, keeper, keeper_name, coin, tick}. Returns the ids of the villains it will reach.
+## A crime of slot `s`: {kind, route, ev, keeper, keeper_name, taken, tick}. Returns the ids of the villains it will reach.
 static func hear(r: VillainRoll, s: int, seed_v: int, fact: Dictionary) -> Array[String]:
 	var kind := String(fact.get("kind", ""))
 	var out: Array[String] = []
@@ -125,7 +125,7 @@ static func hear(r: VillainRoll, s: int, seed_v: int, fact: Dictionary) -> Array
 		var late := int(round(float(rt["after_min"]) * (1.4 - r.power(vid)))) \
 			+ RealmRng.draw_int_range(seed_v, person, RealmRng.STREAM_PPL_RUMOUR, tick, s * 2 + 1, 0, JITTER_MIN)
 		going.append({"vid": vid, "kind": kind, "route": route, "ev": int(fact.get("ev", 0)), "keeper": int(fact.get("keeper", 0)),
-			"keeper_name": String(fact.get("keeper_name", "")), "coin": int(fact.get("coin", 0)), "n": 1, "tick": tick, "hear": tick + late})
+			"keeper_name": String(fact.get("keeper_name", "")), "taken": int(fact.get("taken", 0)), "n": 1, "tick": tick, "hear": tick + late})
 	var e := ear(r, s)
 	if route != "named":
 		e["unnamed"] = mini(9, int(e["unnamed"]) + 1)
@@ -141,7 +141,7 @@ static func hear(r: VillainRoll, s: int, seed_v: int, fact: Dictionary) -> Array
 		for h: Dictionary in (e["heard"] as Array) + ([e["word"]] if not (e["word"] as Dictionary).is_empty() else []):
 			if String(h["vid"]) == vid and String(h["kind"]) == kind:      # one matter with one villain, however often
 				h["n"] = mini(9, int(h["n"]) + 1)
-				h["coin"] = int(h["coin"]) + int(g["coin"])
+				h["taken"] = int(h["taken"]) + int(g["taken"])
 				had = true
 		if not had:
 			(e["heard"] as Array).append(g)
@@ -206,7 +206,7 @@ static func _send(r: VillainRoll, s: int, from: Dictionary, stage: String, now: 
 	var vid := String(from["vid"])
 	ear(r, s)["word"] = {"vid": vid, "role": role_of(r, vid), "stage": stage, "kind": String(from.get("kind", "Theft")),
 		"route": String(from.get("route", "named")), "ev": int(from.get("ev", 0)), "keeper": int(from.get("keeper", 0)),
-		"keeper_name": String(from.get("keeper_name", "")), "coin": int(from.get("coin", 0)), "n": int(from.get("n", 1)),
+		"keeper_name": String(from.get("keeper_name", "")), "taken": int(from.get("taken", 0)), "n": int(from.get("n", 1)),
 		"tick": int(from.get("tick", now)), "since": now, "until": now + WAIT_MIN}
 	return {"what": "word", "vid": vid}
 
@@ -236,25 +236,25 @@ static func _close(r: VillainRoll, s: int, now: int) -> void:
 # ------------------------------------------------------------------ the answers
 
 static func share_of(w: Dictionary) -> int:
-	return clampi(int(w.get("coin", 0)) / 2, SHARE_MIN, SHARE_MAX)
+	return clampi(int(w.get("taken", 0)) / 2, SHARE_MIN, SHARE_MAX)
 
 
 static func fine_of(w: Dictionary) -> int:
-	return FINE_MAX if String(w.get("kind", "")) == "Arson" else clampi(int(w.get("coin", 0)) * 2, FINE_MIN, FINE_MAX)
+	return FINE_MAX if String(w.get("kind", "")) == "Arson" else clampi(int(w.get("taken", 0)) * 2, FINE_MIN, FINE_MAX)
 
 
-## What the slot may answer now: [{id, cost, enabled}]. ctx: {purse, wares (lifted goods carried), hunted}.
+## What the slot may answer now: [{id, cost, enabled}]. ctx: {funds, wares (lifted goods carried), hunted}.
 static func choices(r: VillainRoll, s: int, ctx: Dictionary) -> Array:
 	var w := word(r, s)
 	if w.is_empty():
 		return []
-	var purse := int(ctx.get("purse", 0))
+	var funds := int(ctx.get("funds", 0))
 	var out: Array = []
 	var add := func(id: String, cost: int, enabled := true) -> void:
 		out.append({"id": id, "cost": cost, "enabled": enabled})
 	match "%s.%s" % [String(w["role"]), String(w["stage"])]:
 		"outlaw.first":
-			add.call("share", share_of(w), purse >= share_of(w))
+			add.call("share", share_of(w), funds >= share_of(w))
 			add.call("sell", WARES_CP * int(ctx.get("wares", 0)), int(ctx.get("wares", 0)) > 0)
 			add.call("job", JOB_CP)
 			add.call("refuse", 0)
@@ -262,7 +262,7 @@ static func choices(r: VillainRoll, s: int, ctx: Dictionary) -> Array:
 			add.call("take", JOB_CP)
 			add.call("join", JOB_CP)
 		"tyrant.first":
-			add.call("pay", fine_of(w), purse >= fine_of(w))
+			add.call("pay", fine_of(w), funds >= fine_of(w))
 			if not bool(ctx.get("hunted", false)):
 				add.call("own_up", own_up_of(w))
 			if r.live_of("outlaw") != "":
@@ -274,10 +274,10 @@ static func choices(r: VillainRoll, s: int, ctx: Dictionary) -> Array:
 			add.call("inform", 0)
 			add.call("refuse", 0)
 		"cult.favour":
-			add.call("give", FAVOUR_CP, purse >= FAVOUR_CP)
+			add.call("give", FAVOUR_CP, funds >= FAVOUR_CP)
 			add.call("refuse", 0)
 		"usurper.first":
-			add.call("coin", RETAINER_CP)
+			add.call("retainer", RETAINER_CP)
 			add.call("proof", 0)
 			add.call("sell_out", INFORM_CP)
 			add.call("refuse", 0)
@@ -285,11 +285,11 @@ static func choices(r: VillainRoll, s: int, ctx: Dictionary) -> Array:
 
 
 static func own_up_of(w: Dictionary) -> int:
-	return maxi(FINE_MIN, int(w.get("coin", 0)) * OWN_UP_X) if String(w.get("kind", "")) == "Theft" else 200
+	return maxi(FINE_MIN, int(w.get("taken", 0)) * OWN_UP_X) if String(w.get("kind", "")) == "Theft" else 200
 
 
 ## The slot's answer to the messenger. Changes the roll and says what the world owes for it:
-##   {ok, why, key (the choice's words), word, pay (copper into the purse, negative out of it), wares (true: the lifted goods
+##   {ok, why, key (the choice's words), word, pay (into the slot's money, negative out of it), wares (true: the lifted goods
 ##    go), keeper_opinion, keeper_fine, crime {kind, subtype, bounty}, hood, accuse (vid), recruit (vid), foe (vid)}
 static func answer(r: VillainRoll, s: int, id: String, now: int, ctx: Dictionary) -> Dictionary:
 	var w := word(r, s).duplicate(true)
@@ -371,7 +371,7 @@ static func answer(r: VillainRoll, s: int, id: String, now: int, ctx: Dictionary
 			out["pay"] = -cost
 			_feed(v, 1.0)
 			r._grudge_add(s, vid, -1.0)
-		"usurper.first.coin":
+		"usurper.first.retainer":
 			out["pay"] = cost
 			r.act(s, vid, "join", {"day": day})
 			r.add_evidence(s, vid)
@@ -435,7 +435,7 @@ static func between(r: VillainRoll, s: int, vid: String) -> Dictionary:
 
 # ------------------------------------------------------------------ the save
 
-const _INTS: Array[String] = ["ev", "keeper", "coin", "n", "tick", "hear", "since", "until", "due", "done", "day", "said", "last", "cost"]
+const _INTS: Array[String] = ["ev", "keeper", "taken", "n", "tick", "hear", "since", "until", "due", "done", "day", "said", "last", "cost"]
 
 
 static func _clean(d: Variant) -> Dictionary:

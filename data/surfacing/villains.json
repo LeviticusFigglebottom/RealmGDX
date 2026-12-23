@@ -2,7 +2,7 @@
   "format": "realm-villains/1",
   "theme": "fantasy",
   "area": "wild",
-  "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here. The section word: whoever a villain sends when a crime of the player's has reached them (VillainEars): word.<role>.<stage>.body by crime and how it was heard of (theft_named, theft_hood, theft_unseen, arson, any), choices.<id> with text, hint, hint_no (when it cannot be chosen), done (said at once), talk and talk_keeper (what the town and the robbed keeper say of it from the next day), memory and memory_foe (what the villain, or the one it was done to, says of it at home). More placeholders there: keeper, coin, fine, cost, days, foe, foe_band; sums come with their money word.",
+  "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here. The section word: whoever a villain sends when a crime of the player's has reached them (VillainEars): word.<role>.<stage>.body by crime and how it was heard of (theft_named, theft_hood, theft_unseen, arson, any), choices.<id> with text, hint, hint_no (when it cannot be chosen), done (said at once), talk and talk_keeper (what the town and the robbed keeper say of it from the next day), memory and memory_foe (what the villain, or the one it was done to, says of it at home). More placeholders there: keeper, taken, fine, cost, days, foe, foe_band; sums come with their money word.",
   "kinds": {
     "tyrant": {
       "title": "Tyrant",
@@ -440,7 +440,7 @@
           "any": "\"The ruler's men dislike you,\" he says. \"{name} takes that for a reference.\""
         },
         "choices": {
-          "coin": {
+          "retainer": {
             "text": "Take {name}'s coin ({cost})",
             "hint": "You stand with the claimant. If a hard hand holds the town, those who would rise against it gain a friend.",
             "done": "He pays {cost} and has you initial for it, which he seems to find funny. \"The west road,\" he says, \"past the bridge. Somebody will know you.\"",
