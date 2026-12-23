@@ -74,6 +74,24 @@
     "Free": ["You let that one go. I wonder why."], "Trade": ["You paid a fair price. Word gets round."], "Lie": ["You said one thing. I heard another."],
     "Bribe": ["Your coin talks louder than you do."]
   },
+  "habits": {
+    "doc": "What a quirk looks and sounds like of an evening (ValleyHabits): the pose somebody falls into for a moment and what they say in passing. With the speaker's first name at most 48 letters; longer ones are left out for longer names.",
+    "counts_everything": {"pose": "tally", "says": ["Thirty-one. Thirty-two. Hush a moment.", "Nine lamps lit. There were ten.", "That's four times you've walked by."]},
+    "hums_while_working": {"pose": "lean_rest", "says": ["Hm, hm-hm. Is it stuck in your head too?", "I was humming again, wasn't I?", "It's only the one tune. It'll do."]},
+    "whistles": {"pose": "lean_rest", "says": ["I whistle. The dog's stopped minding.", "That was a jig. More or less.", "If I stop whistling, come and look."]},
+    "curious": {"pose": "talk", "says": ["What's in the bag? You needn't say. What?", "Where do you sleep? Is it warm there?", "Who made those boots? Do they pinch?"]},
+    "collects_buttons": {"pose": "pack", "says": ["Is that a horn button? May I see it?", "A hundred and six buttons. All good ones.", "If you lose a button, lose it near me."]},
+    "gambler": {"pose": "talk", "says": ["Heads I buy, tails you do. No? No.", "I'll bet you it rains before midnight.", "The left-hand dog barks first. Wager?"]},
+    "hates_tax_men": {"pose": "idle_look", "says": ["Is that him? The one with the tax book?", "If he asks, I've nothing. Less, even.", "I'd sooner feed rats than the collector."]},
+    "drinker": {"pose": "stand_drink", "says": ["Only the one. Well. Only the one jug.", "It's medicine. Ask anyone. Ask the ale.", "To your health! And again, to mine."]},
+    "whittles": {"pose": "tend", "says": ["It'll be a fox. It's always a fox.", "Mind the shavings. And the knife.", "A spoon, if the wood agrees."]},
+    "loves_cheese": {"pose": "warm_hands", "says": ["Do you smell cheese? I'm sure I do.", "The blue one. With the rind. Oh, the rind.", "I dreamt of a cheese. A big one."]},
+    "fears_water": {"pose": "idle_look", "says": ["I'll go round by the road, not the ford.", "Hear that river? It's listening.", "Don't stand so near the well."]},
+    "fears_dark": {"pose": "lantern", "says": ["Is it me, or is it darker than last night?", "Two lamps. One might go out.", "Walk with me as far as the light, will you?"]},
+    "vain": {"pose": "idle_look", "says": ["The evening light suits me, I'm told.", "Is my collar straight? It is. I know.", "Stand there. You make me look taller."]},
+    "oath_of_silence_on_sundays": {"pose": "guard", "says": ["I say nothing one day in seven. Not today.", "Sundays I only nod. People like me better.", "I swore a silence once. I keep most of it."]},
+    "speaks_in_rhyme": {"pose": "talk", "says": ["The sun's gone down behind the town.", "A cup, a chair, and grey in my hair.", "The night is long, but so's my song."]}
+  },
   "ties": {
     "why": {"maelis_coin|dain_copper": "He bought a harvest out from under her, and she has not forgotten the sum.", "edyth_barrow|wendel_marsh": "He's her brother-in-law. He brings her the first sack every autumn.", "torwald_reed|garren_pike": "They held a bridge together once, the two of them.", "odile_vane|harl_tenpenny": "He mends the temple roof and won't be paid for it.",
       "orin_forge|marta_quillfeather": "She fed him through the winter his fire was out.", "tessa_road|harl_tenpenny": "He pulled her wagon out of the ford.", "lyra_fenwick|torwald_reed": "He taught her the sword and she never lets him forget who's quicker.", "rowan_ash|ser_aldric": "Ser Aldric got him the desk.", "vela_loom|lyra_fenwick": "Lyra found her stolen loom."},

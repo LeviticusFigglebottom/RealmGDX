@@ -61,4 +61,4 @@ static func news_words(text: String) -> String:
 	var at := text.find(body.substr(1, 6))                  # the page's capital back to what the line had: it is said in the middle of a sentence
 	if at > 0:
 		body = text.substr(at - 1, 1) + body.substr(1)
-	return body.trim_suffix(".")
+	return body.replace("1 settlements break away", "one town breaks away").replace("settlements break away", "towns break away").trim_suffix(".")

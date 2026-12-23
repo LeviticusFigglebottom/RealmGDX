@@ -71,7 +71,8 @@ func _run() -> void:
 	for _i in 20:
 		await process_frame
 	v.session.deeds._pack_adjust(slot, 0, 2, "", "")
-	v.session.deeds.deliver_grain(slot, ValleyDeeds.GRANARY_POS, v.deeds_presenter.observers())
+	var by: ValleyResidents.Agent = v.ai_director.residents.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and a.age != "child")[0]
+	v.session.deeds.deliver_grain(slot, by.pos + Vector3(1.5, 0.0, 0.0), v.deeds_presenter.observers())          # somebody of the town sees it
 	v.session.deeds.bandit_slain(slot, ValleyDeeds.CAPTAIN_KEY, Vector3(40, 0, 90))
 	var vn := ValleyLife.of(v).provider("named") as ValleyNamed
 	ValleyNamed.planted_silent = true

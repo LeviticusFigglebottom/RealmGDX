@@ -70,7 +70,7 @@
       {"t": "Gorm Ironhand's lot took the wagons at {fact.place}. That's what I heard, and I believe it.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
       {"t": "three nights they waited for the wagons from {fact.place}. The crag had them by then.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
       {"t": "something bad happened at {fact.place}. What, I couldn't tell you. Something.", "when": ["fact.confidence < 60"], "tags": ["nervous"]},
-      "something happened at {fact.place} with {fact.agent}."
+      {"t": "something happened at {fact.place} with {fact.agent}.", "when": ["fact.kind != event.News", "fact.kind != situation.caravan_missing"]}
     ],
     "rumour.situation": [
       {"t": "The granaries are near empty. {situation.subject} is hoarding, they say.", "when": ["situation.kind == shortage"], "tags": ["gossip"]},
