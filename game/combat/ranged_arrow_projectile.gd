@@ -64,6 +64,8 @@ var gravity: float = GRAVITY
 var air_drag: float = 0.0
 var base_damage: float = 22.0
 var armor_pierce: float = 0.10
+var damage_type := ""                  # what a thrown weapon does ("cut", "crush", "pierce"); "" leaves it to whoever is struck
+var poise_damage := 0.0                # and how far it throws him off his feet; 0 likewise
 var headshot_mult: float = 1.5         # cloud SK: a head shot's bonus (the shooter's ranged.headshot_mult raises it)
 var shooter_id: int = 0
 var collision_mask: int = DEFAULT_COLLISION_MASK
@@ -415,6 +417,8 @@ func lodge_at(
 		"collider": collider,
 		"damage": eff_damage,
 		"armor_pierce": armor_pierce,
+		"damage_type": damage_type,
+		"poise_damage": poise_damage,
 		"impact_material": eff_mat,
 		"is_headshot": eff_headshot,
 		"variant": variant,

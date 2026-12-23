@@ -1248,7 +1248,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)),
 		"armor_pierce": float(hit_info.get("armor_pierce", 0.25)),
-		"poise_damage": 22.0 if variant == "spell_bolt" else 16.0,
+		"poise_damage": 22.0 if variant == "spell_bolt" else float(hit_info["poise_damage"]) if float(hit_info.get("poise_damage", 0.0)) > 0.0 else 16.0,
+		"damage_type": String(hit_info.get("damage_type", "")),
 		"guard_break": variant == "spell_bolt",
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
@@ -1494,6 +1495,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	}
 	if not sk_p.is_empty():
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
+	if String(params.get("damage_type", "")) != "":
+		result["damage_type"] = String(params["damage_type"])
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
 		ally_hit.emit(result)

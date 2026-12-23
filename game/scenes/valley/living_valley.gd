@@ -4935,15 +4935,15 @@ func action_throw(hard: bool) -> Dictionary:
 	var name := Throwing.model(_equipped_world_weapon)
 	if name == "" or player_actor == null or player_projectiles_root == null:
 		return {"ok": false}
-	var f := Throwing.force(hard)
-	var mv := weapon_loadout.get_active_moveset()
+	var f := Throwing.force(name, hard)
+	# How well it is made and of what, as a blow with it would tell (get_active_moveset has both in its damage).
+	var made := float(weapon_loadout.get_active_moveset().get("base_damage", WeaponLoadoutController.NO_PROFILE_DMG)) / WeaponLoadoutController.NO_PROFILE_DMG
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
-	var shot := _solve_shot(float(f.get("speed_mps", 20.0)), RangedArrowProjectile.GRAVITY)
+	var shot := _solve_shot(float(f.speed_mps), RangedArrowProjectile.GRAVITY)
 	var vel: Vector3 = shot["velocity"]
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
-	var proj := RangedArrowProjectile.create_launched(shot["muzzle"], vel, name, tier,
-		snappedf(float(mv.get("base_damage", 18.0)) * float(f.get("dmg", 1.0)), 0.1), float(mv.get("armor_pierce", 0.1)), player_actor.actor_id)
+	var proj := Throwing.missile(name, tier, hard, shot["muzzle"], vel, made, player_actor.actor_id)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
@@ -5291,7 +5291,7 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 		# bolt's here. Either way the HUD line is the hooks' word, not a number.
 		if String(hit_info.get("source", "melee")) != "melee":
 			combat_feel.on_player_hit(hit_info, {"archetype": "spell_staff" if String(hit_info.get("source", "")) == "spell_bolt" else "recurve_bow",
-				"dir": hit_info.get("hit_dir", Vector3.FORWARD)})
+				"weapon_id": Throwing.weapon_id(String(hit_info.get("source", ""))), "dir": hit_info.get("hit_dir", Vector3.FORWARD)})
 		_hud_last_sig = ""
 		return
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:

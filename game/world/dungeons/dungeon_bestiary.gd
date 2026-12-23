@@ -2186,11 +2186,15 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 				rec = r
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
 	if not rec.is_empty():
-		var dtype := "pierce" if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
+		var dtype := String(ELEMENT_DTYPE.get(element, "arcane"))
+		if variant != "spell_bolt":
+			dtype = String(hit_info.get("damage_type", ""))      # a thrown weapon says what it does; an arrow pierces
+			if dtype == "":
+				dtype = "pierce"
 		if bool(rec.lurk):
 			rec.lurk = false                     # a wounded spider lets go of the ceiling
 		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)), dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
-				50, variant)
+				50, variant, float(hit_info.get("poise_damage", 0.0)))
 		res["is_headshot"] = bool(hit_info.get("is_headshot", false))
 	if variant == "spell_bolt":
 		var m := _spell_matter(hit_pos, dir, element, slot)

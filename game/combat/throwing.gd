@@ -1,17 +1,19 @@
 class_name Throwing
 extends RefCounted
 ## Thrown weapons (stage four, round six): what flies, how it turns in the air, how it comes to rest. The numbers are
-## movesets.json `thrown` (a tap flicks it, a hold throws it hard overarm); the damage is the weapon's own (weapons.json).
+## the thing's own, in its row of weapons.json: `dmg` (the kind and the weight of the blow) and `throw` (a tap flicks it,
+## `soft`; a hold throws it `hard`, overarm; `wind` is how much longer than the arm alone it takes to bring back).
+##   id      its row
 ##   turn    how it goes through the air: &"none" point first, &"over" end over end about its middle, &"tumble" a stone
 ##   sticks  what it stays standing in: a javelin in earth and wood, a blade in wood; a stone in nothing
 ##   pose    the body's keys (RigStances throw_<pose>_*): a javelin from over the shoulder, the rest from behind the ear
 ## A flask and a net are thrown for what they do where they land, which nothing answers yet: they are struck with, as before.
 
 const ROWS := {
-	"javelin": {"turn": &"none", "sticks": [&"earth", &"wood"], "pose": &"javelin", "mid": 0.10},
-	"throwing_axe": {"turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.14, "turn_m": 3.4},
-	"throwing_knife": {"turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.06, "turn_m": 2.6},
-	"sling_stone": {"turn": &"tumble", "sticks": [], "pose": &"hand", "mid": 0.03, "turn_m": 1.7},
+	"javelin": {"id": "wpn.thrown.javelin", "turn": &"none", "sticks": [&"earth", &"wood"], "pose": &"javelin", "mid": 0.10},
+	"throwing_axe": {"id": "wpn.thrown.axe", "turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.14, "turn_m": 3.4},
+	"throwing_knife": {"id": "wpn.thrown.knife", "turn": &"over", "sticks": [&"wood"], "pose": &"hand", "mid": 0.06, "turn_m": 2.6},
+	"sling_stone": {"id": "wpn.thrown.rock", "turn": &"tumble", "sticks": [], "pose": &"hand", "mid": 0.03, "turn_m": 1.7},
 }
 const NEAR_M := 1.55             # a foe this near before him is struck with it, not thrown at: a tap, not a held throw
 const STICK_MPS := 7.0
@@ -27,10 +29,46 @@ static func row(name: String) -> Dictionary:
 	return ROWS.get(name, {})
 
 
-## {speed_mps, dmg, poise} of a flick or of the hard throw.
-static func force(hard: bool) -> Dictionary:
+static func weapon_id(name: String) -> String:
+	return String(row(name).get("id", ""))
+
+
+## Its row of weapons.json.
+static func data(name: String) -> Dictionary:
+	return WeaponLoadoutController.get_weapon_entry(weapon_id(name))
+
+
+## What a flick or the hard throw of it does: {speed_mps, damage, damage_type, poise, armor_pierce}. One the data has no
+## `throw` for goes as the thrown family does (movesets.json).
+static func force(name: String, hard: bool) -> Dictionary:
+	var d := data(name)
 	var dirs: Dictionary = (CombatData.combat("movesets").get("families", {}) as Dictionary).get("thrown", {}).get("directions", {})
-	return dirs.get("overhead" if hard else "right", {"speed_mps": 24.0 if hard else 18.0, "dmg": 1.4 if hard else 1.0})
+	var fam: Dictionary = dirs.get("overhead" if hard else "right", {})
+	var f: Dictionary = (d.get("throw", {}) as Dictionary).get("hard" if hard else "soft", {})
+	var most := 0.0
+	var total := 0.0
+	var kind := "crush"
+	for k: String in (d.get("dmg", {}) as Dictionary):
+		var v := float(d.dmg[k])
+		total += v
+		if v > most:
+			most = v
+			kind = k
+	return {"speed_mps": float(f.get("speed_mps", fam.get("speed_mps", 18.0))), "damage": total * float(f.get("dmg", fam.get("dmg", 1.0))),
+		"damage_type": kind, "poise": float(f.get("poise", 16.0)), "armor_pierce": float(d.get("ap", 0.0))}
+
+
+## The thing on its way from `from` at `vel`. `made`: how well it is made and of what, on its damage (1: plain iron).
+static func missile(name: String, tier: String, hard: bool, from: Vector3, vel: Vector3, made: float, shooter: int) -> RangedArrowProjectile:
+	var f := force(name, hard)
+	var p := RangedArrowProjectile.create_launched(from, vel, name, tier, snappedf(float(f.damage) * made, 0.1), float(f.armor_pierce), shooter)
+	p.damage_type = String(f.damage_type)
+	p.poise_damage = float(f.poise)
+	return p
+
+
+static func wind(name: String) -> float:
+	return maxf(0.3, float((data(name).get("throw", {}) as Dictionary).get("wind", 1.0)))
 
 
 ## The thing as it flies: its point along +Z, its middle at the origin, so that it turns about its own weight.
