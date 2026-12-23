@@ -40,3 +40,4 @@ OUT OF THE WATER: 5 FAILED
 
 ## Notes
 - test_settlement_actors: the red row is the test's planted fault, not the game: 0 legs astray as wanted, but with the links taken out seed 4 finds 0 astray too. The same on batch 4 (cef96a0f); green on 6b9b2aab, the fauna branch by itself, so the joined ground or settlements of batch 1 or 2 give a hamlet where the links are not needed. The test needs another seed or settlement for its planted row.
+- test_out_of_the_water is a known red of every tree it ran on (claude/one a62d002e, batch 3); here five rows, listed above.
