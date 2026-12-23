@@ -19,11 +19,13 @@ extends SceneTree
 ##   BK14 runes and wards on open ground are saved and loaded with the bridge, their clocks run, they run out
 ##   BK15 an aura pulses about its caster and ends
 ##   BK16 a known bolt lays its school's status and deals nothing twice
+##   BK17 two players of two slots in one field: each one's spell leaves his own body, bites him, mends him, is told as
+##        his, and his ward turns an arrow at the other's body too (the walked valley seats one: test_sk_magic_seat)
 ## Planted faults: SK_MAGIC_FAULT=<paths under "bodies" in data/magic/walked.json, comma between> takes those rules out
 ## before the run; the gate named here must then fail: shapes.cone.reach_m BK1, statuses.burning.raw BK2, statuses.frozen.s
 ## BK3, schools.charge.leap_wet_m BK4, schools.water.shove_m BK5, schools.earth.poise BK6, schools.rot.bite_hp BK7,
 ## schools.sanctity.hurt_dead BK8, schools.sanctity.hush_s BK9, shapes.bolt.reach_m BK10, shapes.rune.reach_m BK11,
-## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16.
+## turns.else BK12, turns.solid BK13, shapes.rune.keep BK14, shapes.aura.reach_m BK15, schools.charge.leap_m BK16. BK17 fails with SpellField._bind_judge asking the local seat's body alone.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_bodies_keys.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -50,8 +52,13 @@ class FakeLv:
 	var _in_dungeon := false
 	var below: DungeonBestiary = null
 
+	var seats: Dictionary = {}           # slot -> RigActor, when more than one sits here
+
 	func _dungeon_foes() -> DungeonBestiary:
 		return below
+
+	func fight_actor(slot: int) -> RigActor:
+		return seats.get(slot, player_actor)
 
 
 var lv: FakeLv
@@ -196,9 +203,10 @@ func _run() -> void:
 	_saves()
 	_aura()
 	_known_bolt()
+	_two()
 	print("sk_magic_bodies_keys: %d checks, %d failed" % [checks, fails])
 	lv.free()
-	quit(1 if fails > 0 or checks < 16 else 0)
+	quit(1 if fails > 0 or checks < 17 else 0)
 
 
 func _fan() -> void:
@@ -620,3 +628,53 @@ func _known_bolt() -> void:
 	field.bolt_landed(0, {"element": "fire", "position": (f.pos as Vector3) + Vector3(0.0, 1.0, 0.0), "target_id": f.id, "dir": Vector3.FORWARD, "variant": "spell_bolt"})
 	_gate("BK16", nothing and leapt and field.has_status(String(f.id), "burning"), "a known bolt's hurt is its projectile's; the field adds only what the school lays",
 		"cast alone %s, leap %.1f, burning %s" % [nothing, _lost(b), field.statuses(String(f.id))])
+
+
+func _two() -> void:
+	_field()
+	var br := lv.session.m9_spell_bridge
+	br._runes.clear()
+	br._wards.clear()
+	var two := Rig.hero(lv, 1, 2202)
+	two.global_position = hero.global_position + Vector3(12.0, 0.0, 0.0)
+	two.rotation.y = PI
+	(lv.session.game_session as GameSession).slots.join(2202, 0, 1)
+	lv.seats = {0: hero, 1: two}
+	var cast := func(slot: int, school: String, form: String) -> Dictionary:
+		var at: Vector3 = lv.fight_actor(slot).global_position
+		return field.strike(slot, _spell(school, form), at + Vector3(0.0, 1.3, -0.5), at if form == "aura" else at + Vector3(0.0, 1.0 if form != "ward" else 0.0, -1.6))
+	var a := _foe(hero.global_position + Vector3(0.0, 0.0, -1.8))
+	var b := _foe(two.global_position + Vector3(0.0, 0.0, -1.8))
+	var hp := [hero.vitals.hp, two.vitals.hp]
+	cast.call(1, "rot", "touch")
+	var bite := [float(hp[0]) - hero.vitals.hp, float(hp[1]) - two.vitals.hp]
+	var struck := [_lost(a), _lost(b)]
+	var owner := field._st.map(func(e: Dictionary) -> int: return int(e.slot))
+	hero.vitals.hp = 50.0
+	two.vitals.hp = 50.0
+	cast.call(1, "sanctity", "aura")
+	cast.call(0, "heat", "aura")
+	var both := field._auras.size()
+	_time(2.5)
+	var mend := [hero.vitals.hp - 50.0, two.vitals.hp - 50.0]
+	var burnt := [_lost(a) - float(struck[0]), field.has_status(String(b.id), "burning")]
+	field._auras.clear()
+	hero.vitals.hp = hero.vitals.max_hp
+	# slot 0 raises a wall before slot 1: the arrow at slot 1 asks it
+	var at2 := two.global_position
+	field.strike(0, _spell("heat", "ward"), at2, at2 + Vector3(0.0, 0.0, -1.6))
+	_time(0.2)
+	var h0 := hero
+	hero = two
+	var turned: float = _arrow(at2 + Vector3(0.0, 0.0, -12.0)).lost
+	br._wards.clear()
+	field._look_t = 0.0
+	field.tick(0.05)
+	var bare: float = _arrow(at2 + Vector3(0.0, 0.0, -12.0)).lost
+	hero = h0
+	_gate("BK17", bite[0] == 0.0 and float(bite[1]) > 1.0 and struck[0] == 0.0 and float(struck[1]) > 0.0 and owner == [1] and both == 2 and mend[0] == 0.0 and float(mend[1]) >= 10.0
+		and float(burnt[0]) > 5.0 and not burnt[1] and bare > 10.0 and turned < bare * 0.6, "two seats in one field: each spell is its caster's own, a wall is anybody's",
+		"rot by 1 bit %s and struck %s (owner %s); mended %s; by 0's flame %s; arrow at 1: %.1f bare, %.1f behind 0's wall" % [bite, struck, owner, mend, burnt, bare, turned])
+	lv.seats = {}
+	lv.session.game_session.slots.leave(1)
+	two.free()

@@ -13,11 +13,12 @@ static func frames(tree: SceneTree, n: int) -> void:
 
 ## Title -> New Journey by the buttons (audit 1 rule 1): New Journey, seed 11, "The Open World", the wizard's Next
 ## until the creator opens ("Who You Are"), its Next to the discipline page, the "hybrid" discipline's card (a sword
-## and a staff: the default blade start carries no staff), Next to the end, which begins the journey.
-static func begin(tree: SceneTree, tag: String, discipline := "hybrid") -> Dictionary:
+## and a staff: the default blade start carries no staff), Next to the end, which begins the journey. `slot`: the seat
+## the launcher is started for (its own `--slot N`), as a second player at this machine would.
+static func begin(tree: SceneTree, tag: String, discipline := "hybrid", seed_v := 11, slot := 0) -> Dictionary:
 	var tmp := OS.get_user_data_dir().path_join("life_tmp_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
-	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag)
+	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag) if slot == 0 else _seat(tree, tmp, slot)
 	await frames(tree, 4)
 	var menu := launcher.menu_node
 	var fail := func(why: String) -> Dictionary: return {"ok": false, "launcher": launcher, "error": why}
@@ -28,7 +29,7 @@ static func begin(tree: SceneTree, tag: String, discipline := "hybrid") -> Dicti
 	await frames(tree, 3)
 	var spin := menu.find_child("SeedSpin", true, false)
 	if spin is SpinBox:
-		(spin as SpinBox).value = 11
+		(spin as SpinBox).value = seed_v
 	await frames(tree, 2)
 	var eb := menu.find_child("Experience_sandbox", true, false) as Button
 	if eb == null:
@@ -71,6 +72,73 @@ static func begin(tree: SceneTree, tag: String, discipline := "hybrid") -> Dicti
 	if v == null or v.session == null:
 		return {"ok": false, "launcher": launcher, "v": v, "error": "no valley (page %s)" % cv.page}
 	return {"ok": true, "launcher": launcher, "v": v, "tmp": tmp}
+
+
+static func _seat(tree: SceneTree, tmp: String, slot: int) -> RealmLauncher:
+	var launcher := (ResourceLoader.load(FD.LAUNCHER_SCENE) as PackedScene).instantiate() as RealmLauncher
+	launcher.parse_cli_on_ready = false
+	launcher.auto_quit_on_exit = false
+	launcher.enable_menu_backdrop = false
+	launcher.call(&"_apply_cli_storage_overrides", RealmLauncher.parse_cli_args(PackedStringArray(["--slot=%d" % slot,
+		"--saves-root=" + tmp.path_join("saves"), "--prefs-dir=" + tmp.path_join("prefs")])))
+	tree.root.add_child(launcher)
+	return launcher
+
+
+## SK_MAGIC_FAULT=<path in data/magic/walked.json>[=<json value>], ";" between: takes that rule out, or sets it.
+static func plant() -> void:
+	for f: String in OS.get_environment("SK_MAGIC_FAULT").split(";", false):
+		var kv := f.split("=", true, 1)
+		var parts := kv[0].split(".")
+		var d: Dictionary = SpellCraft.rules()
+		for i in parts.size() - 1:
+			d = d.get(parts[i], {})
+		var k := parts[parts.size() - 1]
+		var there := d.has(k)
+		if kv.size() > 1:
+			d[k] = JSON.parse_string(kv[1])
+		else:
+			d.erase(k)
+		print("planted fault: %s (it was there: %s)" % [f, there])
+
+
+## The card of whoever has the key now, its button pressed by its id.
+static func choose(tree: SceneTree, v: LivingValley, id: String) -> bool:
+	var ok := LJ.press_card(v, id)
+	await frames(tree, 4)
+	return ok
+
+
+## Writes the spells at the wise-woman's table by its cards: rows [school, shape].
+static func write(tree: SceneTree, v: LivingValley, rows: Array) -> void:
+	for w: Array in rows:
+		if ValleyMagicLife.of(v).card() == null:
+			await open_place(tree, v, "table")
+		await click(tree, v, "write")
+		await click(tree, v, "school:" + String(w[0]))
+		await click(tree, v, "form:" + String(w[1]))
+		await frames(tree, 2)
+	ValleyMagicLife.of(v).close_card()
+
+
+## Seeds, to save hours: Elements and Mysteries at `level`, the purse at `coin`, the schools and shapes named known.
+static func grant(v: LivingValley, level: int, coin: int, schools: Array, forms: Array) -> void:
+	var slot := v.local_slot
+	var c := ValleyMagicLife.craft(v)
+	SkillBook.of(v.session).seed_slot(slot, {"levels": {"elements": level, "mysteries": level}})
+	v.session.surfaces.credit_coin(slot, maxi(0, coin - c.coin(slot)))
+	v.session.purse.reconcile(slot)
+	for id: String in schools:
+		if not c.knows(slot, "schools", id):
+			(c._st(slot)["schools"] as Array).append(id)
+	for id: String in forms:
+		if not c.knows(slot, "forms", id):
+			(c._st(slot)["forms"] as Array).append(id)
+
+
+static func fill(v: LivingValley) -> void:
+	var w := v._valley_spells().will_of(v.player_actor.actor_id)
+	w["cur"] = w["max"]
 
 
 ## A key, as the player presses it.

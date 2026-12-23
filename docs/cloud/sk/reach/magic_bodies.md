@@ -9,7 +9,8 @@ Design: `docs/cloud/sk/MAGIC.md`. Code: `game/magic/spell_field.gd` (`SpellField
   encounters, the lairs of the open country, the barrow and the site dungeons. Damage goes through each host's own path
   (`_apply_damage_to_target`, `_damage_occupant`), so armour, poise, kills, loot and `combat_hit` are theirs.
 - Palm: one body close by. Dart: flies at 24 m/s, takes the first body, stops at a wall. Fan: all before him, not through
-  walls. Tide-line: goes along the ground through bodies. Mantle: pulses about him for six seconds. Sigil and Wall below.
+  walls. Tide-line: goes along the ground through bodies. Mantle: pulses about him for six seconds (Sanctity's mends his own within 3.8 m, `mend.aura_m`: with
+  its 2.4 m it reached none of a band that follows about 3 m behind him). Sigil and Wall below.
 - Flame burns on (a soaked body does not take fire). Frost slows, and freezes a soaked body fast. Storm leaps to the next
   body, further through the wet. Tide soaks, shoves and puts out. Stone breaks poise and a raised guard and keeps the
   poise low. Rot eats armour (three casts deep) and weakens the arm until the fight is over, and takes 6 health of the
@@ -32,8 +33,11 @@ Design: `docs/cloud/sk/MAGIC.md`. Code: `game/magic/spell_field.gd` (`SpellField
 
 | Test | Result |
 | --- | --- |
-| `test_sk_magic_bodies_keys` (no valley) | 16 of 16 |
+| `test_sk_magic_bodies_keys` (no valley) | 17 of 17 |
 | `test_sk_magic_bodies` (New Journey, keys and cards) | 10 of 10; earlier runs failed on the test's own stands (see below) |
+| `test_sk_magic_town` (New Journey: defence in town, the band mended) | 5 of 5, twice |
+| `test_sk_magic_wilds` (New Journey, country on: a lair on foot) | 6 of 6, twice |
+| `test_sk_magic_seat` (New Journey from the second seat) | 6 of 6, twice |
 | `test_valley_spell_matter` / `_barrow` / `_hud` | 24/24, 6/6, 14/14 |
 | `test_valley_m9_spell_composer_backend` | 16 checks, 0 failed |
 | `test_ws8b_ranged_spells` | 8/8 |
@@ -54,9 +58,12 @@ rules; the archer and the wandering bandits make it the least steady of the test
 ## Not proved
 
 - No picture and no sound has been judged: everything was run headless.
-- Lairs of the open country are the same class as the barrow's bodies, but no spell was cast at one live. Mending a band
-  member and Will after Sanctity were not tried live (Will is proved in the keys test, a band member nowhere).
-- Only one player slot was played. Rules are per slot, but `ward_judge` is set on the local slot's body.
+- Will after Sanctity was not tried live (it is proved in the keys test).
+- Played live since: a wild lair (`test_sk_magic_wilds`), a band member mended by Mantle and Wall (`test_sk_magic_town`),
+  the second seat (`test_sk_magic_seat`). Two players side by side in the walked valley cannot be played: it seats one.
+  The launcher has one `slot` (`game/scenes/launcher.gd`, `--slot N`), `living_valley.gd` boots with
+  `player_slots = [local_slot]`, stands one `player_actor` and answers `fight_actor(_slot)` with him for any slot; the
+  co-op lobby of the menu never opens a valley. Two seats in one field are proved without a valley (BK17).
 - Balance: the numbers are first guesses.
 
 ## Known faults

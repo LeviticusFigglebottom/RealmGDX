@@ -916,7 +916,7 @@ func _tick_auras(dt: float) -> void:
 		var reach := float(shape("aura").get("reach_m", 0.0)) * float(ctx.width)
 		_burst(ctx, a.global_position, a.global_position + Vector3(0.0, 1.1, 0.0), reach)
 		if String(ctx.school) == "sanctity":
-			_mend(slot, "aura", a.global_position, reach)
+			_mend(slot, "aura", a.global_position, maxf(reach, float((school_rule("sanctity").get("mend", {}) as Dictionary).get("aura_m", 0.0))))
 
 
 ## Every body within `reach` of a place on the ground, each once.
@@ -1081,11 +1081,18 @@ func _sync_walls(wards: Array) -> void:
 
 # ------------------------------------------------------------------ what a ward turns
 
+## Every player's body asks the wards about a blow, whichever seat is the local one.
 func _bind_judge() -> void:
 	var host := lv()
-	var a := _actor(int(host.get(&"local_slot"))) if host.get(&"local_slot") != null else _actor(0)
-	if a != null and not a.ward_judge.is_valid():
-		a.ward_judge = _judge
+	var slots: Array = [int(host.get(&"local_slot")) if host.get(&"local_slot") != null else 0]
+	var ses: Variant = host.get(&"session")
+	var gs: Variant = (ses as Object).get(&"game_session") if is_instance_valid(ses) and ses is Object else null
+	if gs is GameSession:
+		slots.append_array((gs as GameSession).slots.players().map(func(r: Dictionary) -> int: return int(r.get("slot", 0))))
+	for s: int in slots:
+		var a := _actor(s)
+		if a != null and not a.ward_judge.is_valid():
+			a.ward_judge = _judge
 
 
 ## RigActor.ward_judge: a blow or an arrow on its way to a player's body.
