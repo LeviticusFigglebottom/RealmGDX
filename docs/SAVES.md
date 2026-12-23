@@ -123,7 +123,7 @@ chunk (§15.1).
 
 | Tag | Owner | Scope | Status |
 |---|---|---|---|
-| `KNOB` `MAP_` `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` `ANML` `PSLT` `DIRV` `STND` `SCHD` | Chronicle §6 tables (contract, hashed) | world | §15.2 (decided or staged) |
+| `KNOB` `MAP_` `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` `ANML` `PSLT` `DIRV` `NEWS` `STND` `SCHD` | Chronicle §6 tables (contract, hashed) | world | §15.2 (decided or staged) |
 | `JRNL` | Chronicle journal of external input since the last keyframe | world | §15.3 |
 | `KEYF` | Chronicle decadal keyframes, `DLT2` | world | §15.2 (staged) |
 | `VOXD` | VoxelWorld edits per 64³ section | world | §15.3 (staged) |

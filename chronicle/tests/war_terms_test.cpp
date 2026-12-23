@@ -830,6 +830,9 @@ int main() {
             g.run_until(midnight(first), nullptr);
             for (auto& x : far) if (x.first == first && (heard(m, x.second, ev) || !(m.person(x.second).flags & PF_ALIVE))) ++after;
             check(before == 0 && after > 0, "news.it_comes_on_the_day_of_the_road", "nearest " + n(first) + ", farthest " + n(last) + " days");
+            int ahead = 0, waiting = 0;
+            for (auto& x : far) if (x.first > first) { ++waiting; if (heard(m, x.second, ev)) ++ahead; }
+            check(waiting > 0 && ahead == 0, "news.farther_towns_do_not_know_yet", n(waiting) + " still to hear");
             Chronicle h(nullptr, 64);
             check(h.load_bytes(road, kSchema, err) && h.world().news.size() >= 1, "news.the_road_is_saved", err);
             h.run_until(midnight(first), nullptr);
