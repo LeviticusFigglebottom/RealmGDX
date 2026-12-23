@@ -84,12 +84,17 @@ func _run() -> void:
 		said.append("%s %d, %.0f ms" % [id, tris, ms])
 		var vs := _corners(m)
 		for p: Vector3 in HARD[id]:
-			if not (m["solids"] as Array).any(func(s: Array) -> bool: return _inside(s, p, 0.0)):
+			if not (m["solids"] as Array).any(func(s: Array) -> bool: return _inside(s, p)):
 				soft.append("%s: walks through %s" % [id, p])
 		for s: Array in m["solids"]:
+			var inv := Transform3D(Basis(Vector3.UP, float(s[2])), s[0] as Vector3).affine_inverse()
+			var box := AABB((s[1] as Vector3) * -0.5, s[1]).grow(0.15)
 			var n := 0
 			for q in vs:
-				n += 1 if _inside(s, q, 0.15) else 0
+				if box.has_point(inv * q):
+					n += 1
+					if n >= 12:
+						break
 			if n < 12:
 				soft.append("%s: a solid at %s with nothing in it" % [id, s[0]])
 		if _corners(ScenicPieces.make(id, 77)) != vs or _corners(_made[id]) != vs:
@@ -112,7 +117,7 @@ func _run() -> void:
 	_gate("SD4", twice.is_empty() and seen.size() == 6, "no two alike, each built once", str(twice))
 
 
-static func _inside(s: Array, p: Vector3, room: float) -> bool:
+static func _inside(s: Array, p: Vector3) -> bool:
 	var l := Transform3D(Basis(Vector3.UP, float(s[2])), s[0] as Vector3).affine_inverse() * p
-	var h: Vector3 = (s[1] as Vector3) * 0.5 + Vector3.ONE * room
+	var h: Vector3 = (s[1] as Vector3) * 0.5
 	return absf(l.x) <= h.x and absf(l.y) <= h.y and absf(l.z) <= h.z
