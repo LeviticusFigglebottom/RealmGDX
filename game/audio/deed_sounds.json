@@ -1,0 +1,491 @@
+{
+ "_doc": "What hands, axes, horses and great bodies do (trees, shoves, falls, puzzle pieces, ladders, the lantern); made by tools/audio_synth/deed_sounds.py, mono.",
+ "sounds": [
+  {
+   "name": "axe_tree_1",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "An axe bites into the green wood of a standing tree, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "axe_tree_2",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "An axe bites into the green wood of a standing tree, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "axe_tree_3",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "An axe bites into the green wood of a standing tree, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "tree_creaks_1",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "prompt": "A tree cut two thirds through leans and creaks, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "tree_creaks_2",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "prompt": "A tree cut two thirds through leans and creaks, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "tree_goes",
+   "kind": "sfx",
+   "seconds": 3.6,
+   "prompt": "The last fibres crack, the bole leans, tears and rushes down; ends with the landing, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "tree_crash_1",
+   "kind": "sfx",
+   "seconds": 2.6,
+   "prompt": "Boughs break, a great bole strikes the ground, jumps once, twigs settle, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "tree_crash_2",
+   "kind": "sfx",
+   "seconds": 2.6,
+   "prompt": "Boughs break, a great bole strikes the ground, jumps once, twigs settle, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "tree_trim",
+   "kind": "sfx",
+   "seconds": 2.3,
+   "prompt": "Four strokes and a length of a lying trunk drops off and rolls once, no music",
+   "category": "matter",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "bite_hide_1",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "Teeth close on a horse's hide and are torn off it, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "bite_hide_2",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "Teeth close on a horse's hide and are torn off it, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "horse_bitten_1",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A bitten horse squeals short and blows, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "horse_bitten_2",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A bitten horse squeals short and blows, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "horse_throws",
+   "kind": "sfx",
+   "seconds": 1.4,
+   "prompt": "A horse rears, screams and comes down on her forefeet, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rider_thrown",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A man in his gear is thrown on the ground and loses his breath, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "horse_bolts",
+   "kind": "sfx",
+   "seconds": 1.3,
+   "prompt": "A frightened horse runs: three hard breaths and a cry, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "shove_board_1",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "A shield's face is driven against a man, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "shove_board_2",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "prompt": "A shield's face is driven against a man, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "shove_hands_1",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "Shoulder and palms against a man, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "shove_hands_2",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "prompt": "Shoulder and palms against a man, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "earth_bites_1",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "prompt": "A long weapon goes into the ground and sticks, the haft shakes, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "earth_bites_2",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "prompt": "A long weapon goes into the ground and sticks, the haft shakes, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "earth_lets_go_1",
+   "kind": "sfx",
+   "seconds": 0.62,
+   "prompt": "It is drawn out of the ground, clods drop from it, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "earth_lets_go_2",
+   "kind": "sfx",
+   "seconds": 0.62,
+   "prompt": "It is drawn out of the ground, clods drop from it, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "beast_falls_1",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "A great body strikes the ground and its breath leaves it, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "beast_falls_2",
+   "kind": "sfx",
+   "seconds": 2.0,
+   "prompt": "A great body strikes the ground and its breath leaves it, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "beast_drops_1",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A heavy beast goes down: haunch, shoulder, head, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "beast_drops_2",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A heavy beast goes down: haunch, shoulder, head, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_tilt_1",
+   "kind": "sfx",
+   "seconds": 0.95,
+   "prompt": "A scale's pan takes a weight, chains run, the beam knocks on its stop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_tilt_2",
+   "kind": "sfx",
+   "seconds": 0.95,
+   "prompt": "A scale's pan takes a weight, chains run, the beam knocks on its stop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_wheel_1",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "An iron wheel is turned, five teeth of its pawl go by, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_wheel_2",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "An iron wheel is turned, five teeth of its pawl go by, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_lever_1",
+   "kind": "sfx",
+   "seconds": 0.75,
+   "prompt": "An iron lever is thrown over and strikes its rest, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_lever_2",
+   "kind": "sfx",
+   "seconds": 0.75,
+   "prompt": "An iron lever is thrown over and strikes its rest, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_key",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "prompt": "A key is taken from its nail, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_peg_1",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A wooden peg is pushed home in a board, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_peg_2",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "prompt": "A wooden peg is pushed home in a board, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_needle",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "prompt": "A brass hand climbs seven teeth and stays, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_strain_1",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A blow at an old bolt, rust runs down, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "hand_strain_2",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "prompt": "A blow at an old bolt, rust runs down, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_wood_1",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wooden rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_wood_2",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wooden rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_wood_3",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wooden rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_wood_4",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wooden rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_iron_1",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wet iron rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_iron_2",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wet iron rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_iron_3",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wet iron rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rung_iron_4",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand and a sole on a wet iron rung, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rope_grip_1",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand closes on a hemp rope and it takes his weight, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rope_grip_2",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand closes on a hemp rope and it takes his weight, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "rope_grip_3",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "prompt": "A hand closes on a hemp rope and it takes his weight, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "ladder_slides",
+   "kind": "loop",
+   "seconds": 3.3,
+   "prompt": "Palms and soles slide down a ladder's rails, a loop, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "lantern_lit",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "A lantern's glass door, a flint, a small wick takes, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "lantern_out",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "A lantern's door, a breath, the wick goes out, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  }
+ ]
+}
