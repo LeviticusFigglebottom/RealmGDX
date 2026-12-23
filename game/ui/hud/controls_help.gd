@@ -217,8 +217,7 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"lock_on"], "Lock on"])
 			rows.append([[&"cast_bolt"], "Cast (a touch up close)"])
 			rows.append([[&"interact"], "Talk, open, use"])
-			rows.append([[&"rest_wait"], "Wait, pass the time"])  # lane N time: ValleyRest
-			rows.append([[&"build_mode"], "Build, with a mallet and a saw"])  # lane DG: ValleyWorks
+			rows.append([[&"rest_wait", &"build_mode"], "Pass the time, build"])  # lane N time: ValleyRest; lane DG: ValleyWorks (one row: the page is full)
 			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
 			rows.append([[&"open_character"], "Character"])
 			rows.append([[&"quick_save"], "Quick save"])
