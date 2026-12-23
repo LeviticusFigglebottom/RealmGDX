@@ -18,6 +18,8 @@ var _f := 0
 var lv: LivingValley
 var a: RigActor
 var tf: TreeFelling
+var heard: Array = []                 # [cue, pitch, s of the tree's own time] of every deed and every layer under a blow
+var _clock := 0.0
 
 
 func _ok(id: String, c: bool, what: String) -> void:
@@ -138,10 +140,13 @@ func _run() -> void:
 	await _frames(20)
 	a = lv.player_actor
 	tf = TreeFelling.of(lv)
+	lv.audio_bridge.bridge_event.connect(_on_heard)
+	process_frame.connect(_on_frame)
 	var out := Vector3(-480.0, 0.0, -440.0)
 	out.y = lv.world.ground_y_at(out.x, out.z)
 	lv.world.teleport_player(a, out)
-	for i in 3600:
+	var since := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - since < 240000:      # (by the clock: the ground is made on workers, a slow machine has more frames to it, not fewer)
 		await process_frame
 		if lv.world.region.ground_live(out.x, out.z) and TreeStock.near(lv.world, out, 90.0).size() > 3:
 			break
@@ -166,6 +171,7 @@ func _run() -> void:
 	if not down:
 		_end()
 		return
+	_sound_rows(n, float(t["height_m"]), float(rec.end))
 	var b := (rec.pivot as Node3D).global_transform
 	var tip := b * Vector3(0.0, float(t["height_m"]) * 0.6, 0.0)
 	_ok("TF2", (rec.way as Vector3).dot(t["face"]) > -0.36 and a.vitals.hp >= hp - 0.01, "away from him (%.2f), and he is whole" % (rec.way as Vector3).dot(t["face"]))
@@ -180,6 +186,37 @@ func _run() -> void:
 	await _wolf_rows()
 	await _walls()
 	_end()
+
+
+func _on_frame() -> void:
+	_clock += minf(root.get_process_delta_time(), 0.05)          # (as TreeFelling counts)
+
+
+func _on_heard(r: Dictionary) -> void:
+	if r.get("cue") is StringName:
+		heard.append([r["cue"], float(r.get("pitch", 1.0)), _clock])
+
+
+## How far the end of the sound of its going is from the landing (s).
+func _off(goes: Array, lands: Array, pitch: float) -> float:
+	return absf(float(goes[2]) + float((TreeFelling.rules()["sounds"] as Dictionary)["goes_s"]) / pitch - float(lands[2]))
+
+
+## The blows, the creak before the last, its going, its landing: each once, in this order, and the going ends as it lands.
+func _sound_rows(blows: int, height: float, end: float) -> void:
+	var of := func(cue: StringName) -> Array: return heard.filter(func(h: Array) -> bool: return h[0] == cue)
+	var axe: Array = of.call(&"axe_tree")
+	var creaks: Array = of.call(&"tree_creaks")
+	var goes: Array = of.call(&"tree_goes")
+	var lands: Array = of.call(&"tree_crash")
+	_ok("TF8", axe.size() == blows and of.call(&"groan").is_empty(), "%d blows, %d sounds of the axe in green wood, and nobody groans as the last one lands" % [blows, axe.size()])
+	_ok("TF8", goes.size() == 1 and lands.size() == 1, "it goes and lands once: %s %s" % [goes, lands])
+	if goes.size() != 1 or lands.size() != 1:
+		return
+	_ok("TF8", not creaks.is_empty() and creaks.all(func(h: Array) -> bool: return float(h[2]) < float(goes[0][2]) and float(h[2]) >= float(axe[0][2])), "%d creaks, not before the first blow and before it goes" % creaks.size())
+	var off := _off(goes[0], lands[0], float(goes[0][1]))
+	_ok("TF8", off < 0.12, "%.1f m tall, %.2f s down: the sound of its going, at pitch %.2f, ends %.2f s from the landing" % [height, TreeFelling.fall_s(height, end), goes[0][1], off])
+	_ok("TF8", _off(goes[0], lands[0], 3.6 / TreeFelling.fall_s(height * 1.5, end)) > 0.12, "planted: pitched for a tree half as tall again it would miss it")
 
 
 func _timber_rows(id: String, rec: Dictionary) -> void:
@@ -199,6 +236,7 @@ func _timber_rows(id: String, rec: Dictionary) -> void:
 	a.vitals.reset()
 	var st0 := a.vitals.stamina
 	lv.use_interact_target(c[0])
+	_ok("TF8", heard.back()[0] == &"tree_trim", "a length taken is heard: %s" % [heard.back()])
 	_ok("TF5", _timber() == had + 1 and int(rec.left) == all - 1 and a.vitals.stamina < st0, "one length: %d timber more, %d of %d lie there still, breath %.0f of %.0f" % [_timber() - had, rec.left, all, a.vitals.stamina, st0])
 	var g := PlayerGear.of(lv.session, lv.local_slot)
 	await _give("wpn.blade.arming")
