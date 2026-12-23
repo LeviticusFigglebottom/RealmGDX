@@ -30,11 +30,12 @@ func _grown(sc: M6SchemaConfig, sd: int, years: int) -> Object:
 
 
 func _wars(ch: Object) -> Array:
-	var roster: Array = M6SpawnPicker.new().inspect_settlements(ch)      # what New Journey itself shows, not what the wait reads
+	var roster: Array = _menu._start_roster() if _menu != null and _menu.watch_mode.ch == ch else M6SpawnPicker.new().inspect_settlements(ch)   # what New Journey shows
 	var own := 0
 	for t: Dictionary in ch.call(&"get_settlements"):
 		if int(t["id"]) == int((roster[0] as Dictionary)["id"]):
 			own = int(t.get("owner", 0))
+			_home_people = int(t["population"])
 	var n := 0
 	var mine := false
 	for r: Dictionary in ch.call(&"get_realms"):
@@ -60,6 +61,7 @@ func _menu_world(preset: String, sd: int) -> Object:
 
 
 var _menu: MainMenu = null
+var _home_people := 0
 
 
 func _session(ov: Dictionary, preset := "old_empire") -> ValleySession:
@@ -88,12 +90,12 @@ func _go() -> void:
 		var ch := await _menu_world("shattered_provinces", sd)
 		var t0 := int(ch.call(&"get_tick"))
 		ch.call(&"run_to_tick", int(JS.opening_start(t0, JK._culture_of(ch, int(JK.first_town(ch)["id"])), _menu._opening_near)["tick"]))
-		open.append([sd, "year %d" % int(ch.call(&"get_year")), _wars(ch), (int(ch.call(&"get_tick")) - t0) / 1440])
+		open.append([sd, "year %d" % int(ch.call(&"get_year")), _wars(ch), (int(ch.call(&"get_tick")) - t0) / 1440, _home_people])
 	var again := await _menu_world("shattered_provinces", 11)
 	var third := await _menu_world("shattered_provinces", 11)
-	print("openings on the day he arrives [seed, year, [realms at war, his own], days run on after the wait]: ", open, " | his own at peace before: ", peace_before)
+	print("openings on the day he arrives [seed, year, [realms at war, his own], days run on after the wait, people in his town]: ", open, " | his own at peace before: ", peace_before)
 	var own_now := open.filter(func(o: Array) -> bool: return bool(o[2][1])).size()
-	u.check(open.all(func(o: Array) -> bool: return int(o[2][0]) > 0 and int(o[3]) == 0) and own_now >= 5
+	u.check(open.all(func(o: Array) -> bool: return int(o[2][0]) > 0 and int(o[3]) == 0) and own_now >= 7
 		and String(again.call(&"state_hash")) == String(third.call(&"state_hash")), "WO01 a feuding land opens on a war, on the day itself", open)
 	u.check(peace_before > SEEDS.size() - own_now and peace_before * 3 >= SEEDS.size(), "WO06 planted fault: without the wait his realm is more often at peace that day", [peace_before, own_now])
 	sc.apply_preset("old_empire")

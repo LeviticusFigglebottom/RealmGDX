@@ -312,6 +312,7 @@ $godotSuites = @(
     @{ Name = "test_world_living_politics"; Script = "res://tests/config_live/test_world_living_politics.gd" },
     @{ Name = "test_world_living_economy"; Script = "res://tests/config_live/test_world_living_economy.gd" },
     @{ Name = "test_valley_vitality"; Script = "res://tests/world/test_valley_vitality.gd" },
+    @{ Name = "test_old_deeds_live"; Script = "res://tests/world/test_old_deeds_live.gd" },
     @{ Name = "test_ruler_war"; Script = "res://world/realm/tests/test_ruler_war.gd" },
     @{ Name = "test_plot_live"; Script = "res://world/realm/tests/test_plot_live.gd" },
     @{ Name = "test_ruler_save"; Script = "res://world/realm/tests/test_ruler_save.gd" },
