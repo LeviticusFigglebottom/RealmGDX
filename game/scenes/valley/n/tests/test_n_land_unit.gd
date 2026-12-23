@@ -3,6 +3,8 @@ extends SceneTree
 ##   BOUND    ValleyLand.glutted_bp keeps every price within economy.price_band (and the surfaces' floor and ceiling)
 ##            and never more than glut_max below the board's mean, over a sweep of means, gluts and bands
 ##   LOOP     the glut a sale adds is capped; a day eases it and it always falls to 0 (the price comes back)
+##   HABIT    the same goods day after day pay less and less, down to about half; a lot is not paid at its first unit's
+##            price; a week left alone brings the price back. Planted: the rule before (half gone overnight, one price)
 ##   DATA     data/ai/land.json names the six places, the tools, and every line the cards use
 ##   SAVE     ValleyLandSave: a slot and the shared record go through make -> JSON -> validate -> read unchanged
 ##   PLANTED  each check catches its fault: a glut function that ignores the band, one that never eases, a save
@@ -75,6 +77,60 @@ static func days_to_clear(fn: Callable, start: int, decay: float) -> int:
 	return -1 if g > 0 else 60
 
 
+## What one seller sees: `qty` units of a good brought every day for `days` days, from a clean market, each day's lot by
+## `lot` (Callable(unit, qty, base, glut, step, max, band) -> copper); the day's take as a share of the first unit's price.
+static func habit(m: Dictionary, good: String, qty: int, days: int, keep: float, lot: Callable) -> Array[float]:
+	var out: Array[float] = []
+	var g := 0
+	var st := ValleyLand.step_of(m, "glut_step_bp", good, 300)
+	var mx := ValleyLand.step_of(m, "glut_max_bp", good, 3000)
+	for _d in days:
+		var unit := int(1000.0 * float(ValleyLand.glutted_bp(10000, g, 4.0)) / 10000.0)
+		out.append(float(lot.call(unit, qty, 10000, g, st, mx, 4.0)) / float(1000 * qty))
+		g = ValleyLand.glut_after_day(ValleyLand.glut_after_sale(g, qty, st, mx), keep, int(m.get("glut_ease_min_bp", 1)))
+	return out
+
+
+## Faults of the habit rule: the same goods day after day pay less and less, never under the floor; a week left alone
+## brings most of the price back; a cartload is not paid at the first unit's price.
+static func habit_faults(m: Dictionary, keep: float, lot: Callable) -> Array[String]:
+	var out: Array[String] = []
+	var few := habit(m, "stone", 3, 14, keep, lot)
+	var many := habit(m, "stone", 6, 14, keep, lot)
+	if few[6] > 0.75:
+		out.append("three a day for a week still pay %.2f" % few[6])
+	if many[13] > 0.55 or many[13] < 0.45:
+		out.append("six a day for two weeks pay %.2f, not about half" % many[13])
+	if habit(m, "stone", 20, 1, keep, lot)[0] > 0.8:
+		out.append("a cartload of twenty pays %.2f of the first unit's price each" % habit(m, "stone", 20, 1, keep, lot)[0])
+	return out
+
+
+func _run_habit(m: Dictionary) -> void:
+	var keep := ValleyLand.keep_of(m, "stone", 1)
+	var lot := Callable(ValleyLand, &"lot_sum")
+	var f := habit_faults(m, keep, lot)
+	_ok("HABIT", "the same goods day after day pay less, down to about half; a cartload is not paid at the first unit's price", f.is_empty(),
+		"%s | three a day %s" % [str(f), str(habit(m, "stone", 3, 7, keep, lot).map(func(x: float) -> String: return "%.2f" % x))])
+	var g := int(m.get("glut_max_bp", 3000))
+	for _d in 7:
+		g = ValleyLand.glut_after_day(g, keep, int(m.get("glut_ease_min_bp", 1)))
+	_ok("HABIT", "a week left alone brings the price back to nine tenths", g <= 1100 and g > 0, "%d bp left" % g)
+	_ok("HABIT", "a dearth and a trader's luxury ease as before (half a day)", ValleyLand.keep_of(m, "stone", -1) == 0.5 and ValleyLand.keep_of(m, "luxury", 1) == 0.5)
+	_ok("PLANTED", "the old rule (half gone overnight, the lot at the first price) is caught on every count",
+		habit_faults(m, 0.5, func(unit: int, qty: int, _b: int, _g: int, _s: int, _m: int, _band: float) -> int: return unit * qty).size() == 3)
+	_ok("HABIT", "a lot pays what the same units sold one by one would", _one_by_one(m) == ValleyLand.lot_sum(1000, 5, 10000, 0, 300, 5000, 4.0), str(_one_by_one(m)))
+
+
+static func _one_by_one(_m: Dictionary) -> int:
+	var sum := 0
+	var g := 0
+	for _i in 5:
+		sum += int(1000.0 * float(ValleyLand.glutted_bp(10000, g, 4.0)) / 10000.0)
+		g = ValleyLand.glut_after_sale(g, 1, 300, 5000)
+	return sum
+
+
 func _run() -> void:
 	print("== lane N land: unit ==")
 	var m := ValleyLand.cfg("market")
@@ -83,8 +139,11 @@ func _run() -> void:
 	_ok("BOUND", "the glutted price stays within the band and within glut_max of the mean", real_v.is_empty(), str(real_v.slice(0, 3)))
 	var capped := ValleyLand.glut_after_sale(0, 1000, int(m.get("glut_step_bp", 300)), gmax)
 	_ok("LOOP", "a sale's glut is capped at glut_max", capped == gmax, "%d" % capped)
-	var d := days_to_clear(Callable(ValleyLand, &"glut_after_day"), gmax, float(m.get("decay_per_day", 0.5)))
-	_ok("LOOP", "a full glut eases to nothing within days", d > 0 and d <= 20, "days=%d" % d)
+	var least := int(m.get("glut_ease_min_bp", 1))
+	var eases := func(before: int, keep: float) -> int: return ValleyLand.glut_after_day(before, keep, least)
+	var d := days_to_clear(eases, gmax, ValleyLand.keep_of(m, "stone", 1))
+	_ok("LOOP", "a full glut eases to nothing within three weeks", d > 0 and d <= 20, "days=%d" % d)
+	_run_habit(m)
 	var pm := int(m.get("purse_mean_cp", 0))
 	var ps := int(m.get("purse_step_cp", 0))
 	_ok("PURSE", "the market's purse comes back from empty and from full to its mean, by at most a day's step", purse_faults(Callable(ValleyLand, &"purse_after_day"), pm, ps).is_empty(),

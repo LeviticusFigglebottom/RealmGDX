@@ -686,6 +686,9 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 ## taken from dusk (ValleyOrientation.may_sleep: a bed let at 15:00 woke the player at 23:00), and nobody lodges whom the
 ## watch holds a warrant for (ValleyLaw.refuses_rest).
 func no_bed(lv: Node) -> String:
+	var fighting := ValleyRest.fight_refusal(lv, _slot(lv))      # lane N: nor while a battle is open or a fight is on
+	if fighting != "":
+		return fighting
 	if not ValleyOrientation.may_sleep(lv):
 		return TownModel.fill(TownCatalog.word("bed_by_day"), {"from": "%02d:00" % ValleyOrientation.SLEEP_FROM_HOUR})
 	var law := ValleyLaw.of(lv.get(&"session")) if lv.get(&"session") != null else null

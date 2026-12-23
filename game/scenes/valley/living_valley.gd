@@ -2849,6 +2849,11 @@ func action_rest_tavern() -> Dictionary:
 		if hud != null:
 			hud.show_toast("The innkeeper looks past you to the door. \"The watch is asking after you. No room here until that's settled.\"")
 		return {"ok": false, "error": "wanted"}
+	var fighting := ValleyRest.fight_refusal(self, local_slot)  # lane N: no room is let in a fight or while a battle is open
+	if fighting != "":
+		if hud != null:
+			hud.show_toast(fighting)
+		return {"ok": false, "error": "fight"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})

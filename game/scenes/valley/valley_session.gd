@@ -4093,6 +4093,7 @@ class _EconSaveAdapter extends RefCounted:
 		var raw_mult: Dictionary = md.get("price_mult_bp", {})
 		for mk in raw_mult:
 			s.market.price_mult_bp[StringName(String(mk))] = int(raw_mult[mk])
+		s.load_places(d)      # lane N: the outlying markets' purses and stocks, written since cloud F and never read back
 		var pc: Dictionary = d.get("pending_compression", {})
 		var sleepers := {}
 		for sk in pc.get("sleepers", {}):
