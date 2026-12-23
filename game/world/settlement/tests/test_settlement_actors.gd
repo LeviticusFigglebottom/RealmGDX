@@ -111,6 +111,29 @@ static func _on_street(rec: Dictionary, p: Vector2) -> bool:
 	return false
 
 
+## Legs of the live residents' walks that no street and no link to the centre leads along (their own doorstep aside).
+static func _astray(rec: Dictionary, tw: SettlementCrowd.Town) -> int:
+	var n := 0
+	var c: Vector2 = rec["pos"]
+	for a: SettlementCrowd.Agent in tw.agents:
+		for rt: Dictionary in a.routes.values():
+			var pts: PackedVector2Array = rt["pts"]
+			for i in range(1, pts.size()):
+				var p := pts[i - 1]
+				var q := pts[i]
+				var l := p.distance_to(q)
+				var own := l <= SettlementCrowd.JOIN_M or (minf(p.distance_to(c), q.distance_to(c)) < 0.1 and l <= SettlementCrowd.CENTRE_JOIN_M + 0.1)
+				for sp: Dictionary in a.spots:
+					own = own or minf(p.distance_to(sp["pt"]), q.distance_to(sp["pt"])) < 0.1 or minf(p.distance_to(sp["apt"]), q.distance_to(sp["apt"])) < 0.1
+				if own:
+					continue
+				var d := INF
+				for st: Dictionary in rec["streets"]:
+					d = minf(d, SettlementPlanner.poly_dist((p + q) * 0.5, st["points"]) - float(st["half_width"]))
+				n += int(d > SettlementCrowd.JOIN_M * 0.5)
+	return n
+
+
 func _run() -> void:
 	var bel := ValleyLandscapeBuilder.new()
 	bel.prepare(1)
@@ -220,6 +243,22 @@ func _run() -> void:
 					off += 1
 					off_at = p
 		_ok(walks > 0 and off == 0, "seed %d: %d walking samples between 07:00 and 08:00, %d off the streets %s" % [s, walks, off, str(off_at) if off > 0 else ""])
+		# ... and leg by leg: within 16 m of the centre the look above lets everything pass.
+		var tw0: SettlementCrowd.Town = sc.towns.filter(func(t: SettlementCrowd.Town) -> bool: return t.live)[0]
+		var stray := _astray(rec, tw0)
+		var kept_adj := tw0.adj
+		tw0.adj = kept_adj.map(func(_x: Variant) -> PackedInt32Array: return PackedInt32Array())     # planted: a net without links
+		tw0.trees.clear()
+		for a3: SettlementCrowd.Agent in tw0.agents:
+			a3.routes.clear()
+		for mi in 60:
+			sc.roster_at(7.0 * 60.0 + float(mi))
+		var cut := _astray(rec, tw0)
+		tw0.adj = kept_adj
+		tw0.trees.clear()
+		for a3: SettlementCrowd.Agent in tw0.agents:
+			a3.routes.clear()
+		_ok(stray == 0 and cut > 0, "seed %d: every leg of a walk follows a street or a link (%d astray); without links %d are found astray" % [s, stray, cut])
 		# Determinism: another director on the same seed puts everyone in the same place.
 		var w2 := _world(design)
 		var d2 := _director(w2, 10.0 * 60.0)
