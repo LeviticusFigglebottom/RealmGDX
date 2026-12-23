@@ -28,6 +28,7 @@ var p: QP
 var v: LivingValley
 var out: FileAccess
 var base_path := ""
+var base_stations := {}          # the stations' own state at the start, see _restore
 var base_tick := 0
 var base_hamlet := 0
 var base_snap := {}
@@ -74,6 +75,7 @@ func save_as(name: String) -> String:
 	if not bool(r.get("ok", false)) or DirAccess.copy_absolute(v.quick_save_path(), to) != OK:
 		push_error("depth: the start could not be saved")
 		quit(2)
+	base_stations = JSON.parse_string(JSON.stringify(v.activity_stations.export_state_dict()))
 	return to
 
 
@@ -114,6 +116,12 @@ func _restore(path: String) -> void:
 		ValleyEconomyBinding.of(v).after_world_ready()
 		v._bind_hud_orchestrator()
 		v._refresh_orchestrator_context()
+	# The game does not take the stations' state back from a save (23 December 2026: ValleyActivityStations.import_state_dict
+	# answers "decode_failed: bare JSON integer ... exceeds 2^53-1", the loader has decoded it before). Without this line
+	# what was practised at the sparring ring before would count as the doing of the next choice.
+	if not bool(v.activity_stations.import_state_dict(base_stations.duplicate(true)).get("ok", false)):
+		push_error("depth: the stations could not be put back")
+		quit(2)
 	restores += 1
 
 
@@ -424,10 +432,11 @@ func walk(id: String, path: Array) -> bool:
 
 func explore(id: String) -> void:
 	await restore(base_path)
-	if restores % 20 == 0:
-		restore_checked += 1
-		if not diff(base_snap, snap()).is_empty():
-			restore_bad += 1
+	restore_checked += 1                  # after every point: nothing of it may be left for the next
+	var stays := diff(base_snap, snap())
+	if not stays.is_empty():
+		restore_bad += 1
+		print("DEPTH restore before %s left %d rows: %s" % [id, stays.size(), str(stays.keys().slice(0, 5))])
 	if not await open_point(id):
 		write({"kind": "point", "point": id, "prompt": prompt_of(id), "reached": false})
 		return

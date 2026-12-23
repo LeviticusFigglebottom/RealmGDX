@@ -41,12 +41,13 @@ WAR_SEED = 9            # A Land at War that has foreign hosts in the field on i
 LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
 
 # Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
-# to be spoken, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
+# to be spoken and sounds that were heard, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
 # the stamp of when a thing was last looked at, the people's copy of the purse.
 WHATS = ["calm", "night", "no coin", "wanted", "siege", "fire"]
 WALKS = ["traveller", "variants", "lord", "siege"]
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
                   r"map_knowledge|fog_cells|xp/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
+                  r"(audio|vfx|caption)_log/|last_(badge|cue|summary)_by_|(decree|plot)_mode$|valley_craft/mode$|"      # sound, pictures and what page a card was on
                   r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
                   r"((^|/|_)tick(_i64)?|/day|_day|_days?_left|/date|/ms)$|persons/\d+/wealth")
 # Records: what happened is written down. Alone they are not a change that lasts.
@@ -56,17 +57,18 @@ RECORD = re.compile(r"journal|discovered_rumors|deed_history|deeds_log|/log/|his
 OWNERS = [
     ("purse", r"(^|/)(coin|coin_cp|purse|purse_cp)(/|$)|persons/\d+/coin|realm_collectors/slot|ledger/coin"),
     ("crime and law", r"valley_law|crime_page|warrant|bounty|crim_|/court|valley_court|infamy"),
+    ("skills", r"sub_sims/combat|activity_stations_state/slots"),                   # practice at the ring, the stables and the trail
+    ("home and land owned", r"property_deeds|valley_homes|homestead|manor|estate|stash"),
+    ("quests and stories", r"^QDIR|quest|map_pins|valley_board|errand|stories|villains"),
     ("family", r"family|spouse|heir|/pets"),
     ("companions and band", r"war_band|warband|companion|retinue|sellsword|/party/"),
-    ("mounts", r"mount|horse|saddle|stable"),
-    ("home and land owned", r"property_deeds|valley_homes|homestead|manor|estate|stash"),
+    ("mounts", r"mount|horse|saddle|stables"),
     ("standing", r"faction_ledger|standing|rank_verbs|reputation|/fame|renown|valley_council|faction_council"),
-    ("quests and stories", r"^QDIR|quest|map_pins|valley_board|errand|stories|villains"),
     ("skills", r"skill|/xp/|perk|weapon_skills|lessons|trade_skill"),
     ("body and needs", r"vitals|needs|hardship|disease|hunger|/hp|stamina|swim|wounds|buff|livelihoods"),
-    ("shops and prices", r"valley_land/(glut|base_bp)|shops|valley_surfaces|CHRON/prices|town_life|market|price|valley_economy"),
+    ("shops and prices", r"valley_land/(glut|base_bp|sold)|valley_craft|shops|valley_surfaces|CHRON/prices|town_life|market|price|valley_economy"),
     ("pack and gear", r"^LDGR|item|inventory|loadout|gear"),
-    ("roads and caravans", r"caravan|road_life|road_encounters|wild_encounters|wayside|CHRON/parties|rumours"),
+    ("roads and caravans", r"caravan|n_water|road_life|road_encounters|wild_encounters|wayside|CHRON/parties|rumours"),
     ("nature", r"wild_places|wilderness|^GATH|valley_land|valley_water|wildlife|ecology|LAIR"),
     ("people's minds", r"valley_people|dialogue|mood|opinion"),
     ("realm", r"^CHRON|politics|directive|siege|war_campaign|realm"),
