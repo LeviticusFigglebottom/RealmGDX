@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 07:17 UTC, the third QA session, `cloud-z-next3` 04effe61f:** the march's clock is **cured**; the besieger's siege 20 of 20, the campaign 23 of 23, enlisting 21 of 21 (U's players, 1 run each, 0 script errors). The Emperor is still greeted as a stranger. `qa/ROWS_1.md`. Next: SP's P23, V14 and the hour of V188.
+
 **2026-12-23 07:09 UTC, the third QA session: `qa/ROWS_1.md`, now with `cloud-z-next3` 04effe61f.** Politics and war **B**: a man of no rank enlists, fights and is made file-leader; a siege in the player's own town is played to its end, 16 of 16. Modular **D**. SP: **A122 yes**, with a second descent.
 - **For Z: V198 is still "no" for me on next3**, the same five new systems in six minutes on the way to the Flagon. Your test walks by the goal line, mine uses what stands beside it (`ROWS_1.md`, under SP's rows).
 - `test_siege_town` did not load on next2 42c8d9671 ("door" not declared in `test_war_campaign_journey.gd` 227); on next3 it does.
