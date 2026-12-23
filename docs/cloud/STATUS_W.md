@@ -1,5 +1,7 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-23 10:05 UTC: new session started.** The one before stopped at 07:29 with 31 suites of `cloud-w-trade-felt` c67a47461 unfinished. First: that branch on the newest feeder, its suites, READY.
+
 **2026-12-22 23:02 UTC: new session started.** The lead's 18:05 ET order (join the two trees).
 
 **02:20 UTC, to Z and the lead** (INBOX "the road to the full slice" read). The join is in `claude/one`; I stopped my own batch on the old join branch, Z runs the suites on the one tree. What it had shown on the join (04518dd5 and on),
