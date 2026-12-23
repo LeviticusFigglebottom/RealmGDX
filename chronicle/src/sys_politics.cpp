@@ -39,15 +39,96 @@ EventId war_cause(const World& w, EntityId a, EntityId b) {
     for (auto& x : w.faction(a).wars) if (x.other == b) return x.cause;
     return 0;
 }
-void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost);
+void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost, fx mean_op);
+
+// ---------------------------------------------------------------- Roads up (politics.model=living)
+// docs/VISION.md section 2.1 and docs/WORLD_VITALITY.md run F: a small realm's ways up to dominance, each from
+// character and circumstance and each with a loop back, so no realm keeps what it wins for free.
+//   1. Leagues: when a realm holds kLeagueFear of the world's towns, its smaller neighbours band together against it
+//      (OP_LEAGUE, EK_ALLIANCE_CALL naming the threat), by their rulers' temper and grudges: they send men to each
+//      other's walls when it besieges one of them (intent_army), weigh their joint strength when they make war on
+//      it, and call each other to its wars once together they outnumber it; a feared realm's own towns rise more
+//      often (OP_UPRISING, past kResentShare, by the square of its share). Loop back: a league forms against
+//      WHOEVER grows, the riser included, and disbands once the threat falls under kLeagueEase.
+//   2. A conquest's momentum (apply.cpp OP_SIEGE): the town's share of the loser's treasury (it pays the next host)
+//      and a lift to the victor's legitimacy (a wider court, war more likely through 3) that tapers to nothing as
+//      the victor nears kLeagueFear and fades as legitimacy drifts back to its mean. Loop back: every town adds
+//      admin load, an overstretched court frays (cohesion) and its far towns rise (OP_UPRISING).
+//   3. An able or beloved ruler (ruler_standing: wits and presence, the court's opinion, legitimacy) widens the
+//      court's capacity and makes war more likely. Loop back: rulers die, and a succession costs legitimacy.
+//   4. Claims by marriage (apply.cpp OP_SUCCEED): when a ruler dies, a realm bound to it by marriage whose ruling
+//      house descends from the late ruler gains a claim (wars three times as likely); with no heir of the blood at
+//      home, the descendant's realm takes the realm whole (a union), unless that would make it feared (then only
+//      the claim). Loop back: a claim is spent at the peace that ends a war between the two (OP_MAKE_PEACE);
+//      foreign towns are twice the work to rule and rise more often; a grown realm is met by a league.
+//   5. Rich towns hire swords (kSellswordProsperity): prosperous trading towns of a realm not yet feared add paid
+//      men to the levy. Loop back: the host's upkeep drains the treasury and a broke realm raises no host; a
+//      feared realm's towns stop paying.
+//   6. A breakaway that keeps going (apply.cpp OP_SIEGE): a realm that rose against another and takes a town from it
+//      gains twice the momentum and a claim on its old lord. Loop back: as 1, 2 and 4.
+// Tuned on the vitality soak (docs/WORLD_VITALITY.md run F): a league that forms before a realm is dominant stops
+// most rises before they happen (a fear at 0.30-0.35 left a rise in 15-30% of runs); at 0.40 the realm may rise and
+// the league pulls it back down.
+constexpr fx kLeagueFear = FXR(40, 100);      // a realm holding over 40% of the world's towns is feared
+constexpr fx kLeagueEase = FXR(30, 100);      // ... and the league disbands once it holds under 30%
+constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ruler of ordinary temper calls a league
+// A realm holding over this share of the world's towns is resented: its towns rise more often (faction_decide). The
+// soak held it at the league's fear: at 0.45-0.50 a frontier colony or a dark-age kingdom kept 0.8 of the world for
+// a century (the convergence band); at 0.40 it does not.
+constexpr fx kResentShare = FXR(40, 100);
+constexpr fx kFearedPeace = FXR(10, 100);   // a feared realm's added monthly peace chance at kLeagueFear (x share^2)
+constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
+constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
+
+u32 held_towns(const World& w) {
+    u32 n = 0;
+    for (auto& g : w.factions) if (g.flags & FF_ALIVE) n += (u32)g.settlements.size();
+    return n;
+}
+fx town_share(const World& w, EntityId id, u32 total) {
+    return faction_alive(w, id) ? FXR((i64)w.faction(id).settlements.size(), std::max<u32>(1, total)) : 0;
+}
+// The threat a league treaty stands against: the target of the treaty's EK_ALLIANCE_CALL.
+EntityId league_threat(const World& w, const War& t) {
+    if (t.kind != TK_LEAGUE || !t.cause || id_index(t.cause) >= w.events.size()) return 0;
+    return w.event(t.cause).actors[1].id;
+}
+EventId league_against(const World& w, const Faction& f, EntityId threat) {
+    for (auto& t : f.treaties) if (t.kind == TK_LEAGUE && league_threat(w, t) == threat) return t.cause;
+    return 0;
+}
+// The people of a league against `threat`: this realm's and every partner's bound to it against that threat.
+u32 league_people(const World& w, const Faction& f, EntityId threat) {
+    u32 n = w.realm_population(f.id);
+    for (auto& t : f.treaties) if (league_threat(w, t) == threat && faction_alive(w, t.other)) n += w.realm_population(t.other);
+    return n;
+}
+// The court's mean opinion of the ruler (-1..1).
+fx court_opinion(const World& w, const Faction& f) {
+    i64 op_sum = 0, op_n = 0;
+    w.each_faction_living(f.id, [&](const Person& p) {
+        if ((p.flags & PF_ALIVE) && p.liege == f.id && p.id != f.leader && p.role != ROLE_CHILD) { op_sum += w.opinion(p, f.leader); ++op_n; }
+    });
+    return op_n ? FXR(op_sum / op_n, 1000) : 0;
+}
+// An able or beloved ruler (-0.5..1): wits and presence above the ordinary (each 20..80, 50 the mean), half the court's
+// opinion, and legitimacy above a half (which a conquest's momentum lifts).
+fx ruler_standing(const World& w, const Faction& f, fx mean_op) {
+    if (!f.leader) return 0;
+    const Person& r = w.person(f.leader);
+    fx s = FXR((i32)r.attributes[2] + (i32)r.attributes[3] - 100, 100);
+    s = fx_add(s, fx_mul(F(1, 2), mean_op));
+    s = fx_add(s, fx_sub(f.legitimacy, F(1, 2)));
+    return fx_clamp(s, -F(1, 2), FX_ONE);
+}
 } // namespace
 
 fx realm_tax_rate(const World& w, const Faction& f) {
     fx tax = F(2, 100);
     if (f.leader) tax = fx_mul(tax, fx_add(FX_ONE, fx_mul(F(1, 2), tr(w.person(f.leader), T_GREEDY))));
-    if (const Directive* d = w.directive_of(f.id)) {
-        if (d->kind == DIR_RAISE_TAXES) tax = fx_mul(tax, w.P.dir_tax_raise);
-        else if (d->kind == DIR_LOWER_TAXES) tax = fx_mul(tax, w.P.dir_tax_lower);
+    if (!w.directives.empty()) {
+        if (w.directive_of(f.id, DIR_RAISE_TAXES)) tax = fx_mul(tax, w.P.dir_tax_raise);
+        else if (w.directive_of(f.id, DIR_LOWER_TAXES)) tax = fx_mul(tax, w.P.dir_tax_lower);
     }
     return tax;
 }
@@ -71,7 +152,8 @@ void faction_pass(Ctx& c, bool decide_only) {
     if (decide_only) {
         // Extra live pass: no stats (cohesion, legitimacy, treasury and weariness stay monthly), only the draws.
         if (!f.leader) return;
-        faction_decide(c, f, w.realm_population(f.id), f.cohesion, f.war_weariness, ls, war_boost, peace_boost);
+        faction_decide(c, f, w.realm_population(f.id), f.cohesion, f.war_weariness, ls, war_boost, peace_boost,
+                       w.P.politics_living ? court_opinion(w, f) : 0);
         return;
     }
     u32 pop = w.realm_population(f.id);
@@ -101,12 +183,10 @@ void faction_pass(Ctx& c, bool decide_only) {
     fx capacity = fx_mul(w.P.admin_mult, fx_add(fx_add(fx_from_int(6), fx_mul(F(3, 2), fx_from_int(cap.tier))),
                                                 fx_add(FXR(wits_pres, 40), fx_mul(fx_from_int(4), f.legitimacy))));
     if (strong) capacity = fx_mul(capacity, F(25, 10));
+    fx mean_op = court_opinion(w, f);
+    // Roads up 3 (living): an able or beloved ruler's court holds more (up to half again).
+    if (w.P.politics_living && ruler) capacity = fx_mul(capacity, fx_add(FX_ONE, fx_mul(F(1, 2), fx_max(0, ruler_standing(w, f, mean_op)))));
     fx ratio = fx_div(capacity, fx_max(FX_ONE, fx_narrow(load)));
-    i64 op_sum = 0, op_n = 0;
-    w.each_faction_living(f.id, [&](const Person& p) {
-        if ((p.flags & PF_ALIVE) && p.liege == f.id && p.id != f.leader && p.role != ROLE_CHILD) { op_sum += w.opinion(p, f.leader); ++op_n; }
-    });
-    fx mean_op = op_n ? FXR(op_sum / op_n, 1000) : 0;
     fx dcoh = fx_mul(F(12, 10000), fx_sub(fx_min(ratio, fx_from_int(2)), FX_ONE));
     dcoh = fx_add(dcoh, fx_mul(F(15, 10000), fx_sub(f.legitimacy, F(1, 2))));
     dcoh = fx_add(dcoh, fx_mul(F(15, 10000), mean_op));
@@ -127,7 +207,7 @@ void faction_pass(Ctx& c, bool decide_only) {
     c.emit(OP_FACTION_STATS, f.id, coh, legit, (i64)((u64)(u32)capacity | ((u64)(u32)fx_narrow(load) << 32)), wear);
     c.emit(OP_FACTION_STATS, f.id, f.treasury + income - upkeep, 0, 0, 0, 0, 1);
     if (!ruler) return;
-    faction_decide(c, f, pop, coh, wear, ls, war_boost, peace_boost);
+    faction_decide(c, f, pop, coh, wear, ls, war_boost, peace_boost, mean_op);
 }
 } // namespace
 
@@ -138,10 +218,12 @@ namespace {
 // The realm's draws (peace, war, levy, annexation, fealty, plot). ls scales every chance (FX_ONE: unchanged);
 // war_boost / peace_boost (ls times politics.live_war_boost / live_peace_boost with a player joined, else FX_ONE)
 // scale war declaration and peace instead.
-void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost) {
+void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost, fx mean_op) {
     const World& w = c.w;
     const Person* ruler = &w.person(f.leader);
-    const Directive* dir = w.directive_of(f.id);         // DIRV: null in every world without directives
+    // DIRV: null in every world without directives; a realm may hold a make-peace and a muster decree together.
+    const Directive* dir_peace = w.directives.empty() ? nullptr : w.directive_of(f.id, DIR_MAKE_PEACE);
+    const Directive* dir_muster = w.directives.empty() ? nullptr : w.directive_of(f.id, DIR_MUSTER);
     // v2 uprisings need the capital's province and the realm's imperial strength (the same pure counter draw as
     // faction_pass: rng() on a fixed key, so recomputing it here is identical and consumes nothing).
     const u32 cp = (u32)id_index(w.settlement(f.capital).province);
@@ -167,37 +249,121 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             p = fx_add(p, fx_mul(F(10, 100), fx_from_int(war.kind)));
             if (c.tick - war.since > 3 * TICKS_PER_YEAR) p = fx_add(p, F(4, 100));
         }
+        // Roads up, loop back (cloud Z, 2026-12-22): a realm already feared (holding kLeagueFear of the world's towns)
+        // sues for peace more readily, by the square of its share over kLeagueFear: its wars end before it swallows
+        // a weakened rival whole (v2 shattered_provinces: the second realm took the leagued first and held 0.8).
+        if (w.P.politics_living) {
+            const u32 held_p = held_towns(w);
+            const fx mine_p = town_share(w, f.id, held_p);
+            if (mine_p >= kLeagueFear) { fx r = fx_div(mine_p, kLeagueFear); p = fx_add(p, fx_mul(kFearedPeace, fx_mul(r, r))); }
+        }
         // A make-peace directive raises the chance of the SAME draw (no extra draw) and becomes a cause of the treaty.
-        const EventId by = dir && dir->kind == DIR_MAKE_PEACE ? dir->event : 0;
+        const EventId by = dir_peace ? dir_peace->event : 0;
         if (by) p = fx_add(p, w.P.dir_peace_bonus);
         p = fx_max(F(5, 1000), p);
         if (peace_boost != FX_ONE) p = fx_mul(p, peace_boost);
         if (rdp.chance(p)) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
     }
+    // Roads up 1 and 3 (politics.model=living): leagues against the strongest, and the ruler's standing.
+    const bool living = w.P.politics_living;
+    const u32 held = living ? held_towns(w) : 0;
+    const fx standing = living ? ruler_standing(w, f, mean_op) : 0;
+    if (living) {
+        RngCursor rl = c.rng(Stream::POL_Policy);
+        const fx mine = town_share(w, f.id, held);
+        bool acted = false;
+        for (auto& t : f.treaties) {                             // a league whose threat has waned disbands
+            if (t.kind != TK_LEAGUE) continue;
+            EntityId th = league_threat(w, t);
+            if (!faction_alive(w, th) || town_share(w, th, held) < kLeagueEase) { c.emit(OP_LEAGUE, th, 1, 0, 0, 0, t.cause); acted = true; break; }
+        }
+        // Call to arms: a league partner is at war with the threat and the league together outnumbers it, so this
+        // realm joins the war (Loyal rulers keep faith, Kind ones hang back). The war's cause is the league. (A weaker
+        // league does not march; it sends men to its partners' walls instead: intent_army's siege.)
+        for (auto& t : f.treaties) {
+            if (acted || t.kind != TK_LEAGUE || over > FX_ONE || f.wars.size() >= 2) continue;   // as any war: the share cap
+            EntityId th = league_threat(w, t);
+            if (!faction_alive(w, th) || w.at_war(f.id, th) || w.pacted(f.id, th) || !w.at_war(t.other, th)) continue;
+            if (league_people(w, f, th) < w.realm_population(th)) continue;   // only when together they outnumber it
+            fx p = fx_mul(kCallToArms, fx_add(FX_ONE, fx_sub(fx_mul(F(1, 2), tr(*ruler, T_LOYAL)), fx_mul(F(1, 2), tr(*ruler, T_KIND)))));
+            if (rl.chance(p)) c.emit(OP_DECLARE_WAR, th, 0, 0, 0, 0, t.cause);
+            acted = true;                                        // one call answered (or refused) a month
+        }
+        // The strongest neighbour, if it holds over kLeagueFear of the world's towns and twice this realm's share,
+        // is feared: the ruler may call (or join) a league against it with another of its smaller neighbours.
+        EntityId th = 0; fx ts = 0;
+        for (EntityId o : nbs) { fx sh = town_share(w, o, held); if (sh > ts) { ts = sh; th = o; } }
+        if (!acted && th && ts >= kLeagueFear && fx_mul(mine, fx_from_int(2)) < ts && !league_against(w, f, th) && !w.pacted(f.id, th)) {
+            const Faction& tf = w.faction(th);
+            // Temper: Bold, Hot and Ambitious rulers move against a rising power, Kind ones less; a grudge against
+            // its ruler doubles the chance, a friendship nearly stops it.
+            fx p = fx_mul(kLeagueChance, fx_max(F(2, 10), fx_add(FX_ONE, fx_mul(F(1, 2), fx_sub(fx_add(fx_add(tr(*ruler, T_BOLD), tr(*ruler, T_HOT)),
+                                                                                                         tr(*ruler, T_AMBITIOUS)), tr(*ruler, T_KIND))))));
+            if (tf.leader) p = fx_mul(p, fx_clamp(fx_sub(FX_ONE, FXR(w.opinion(*ruler, tf.leader), 1000)), F(2, 10), fx_from_int(2)));
+            p = fx_mul(p, fx_div(ts, kLeagueFear));                // the bigger the threat, the sooner
+            if (ls != FX_ONE) p = fx_mul(p, ls);
+            if (rl.chance(p)) {
+                // The partner: another smaller neighbour of the threat, not at war with this realm, whose ruler
+                // thinks worst of the threat's ruler (then lowest id); already in a league against it, preferred.
+                std::vector<EntityId> tnbs = neighbour_realms(w, tf);
+                EntityId best = 0; i64 bk = 0;
+                for (EntityId g : tnbs) {
+                    if (g == f.id || !faction_alive(w, g) || w.at_war(f.id, g) || w.pacted(f.id, g)) continue;
+                    const Faction& gf = w.faction(g);
+                    if (!gf.leader || fx_mul(town_share(w, g, held), fx_from_int(2)) >= ts) continue;
+                    i64 k = (tf.leader ? -(i64)w.opinion(w.person(gf.leader), tf.leader) : 0) + (league_against(w, gf, th) ? 5000 : 0);
+                    if (!best || k > bk) { best = g; bk = k; }
+                }
+                // The league's cause: the threat's latest war, when it is at war (what made its neighbours afraid).
+                EventId why = 0; Tick since = -1;
+                for (auto& x : tf.wars) if (x.since > since) { since = x.since; why = x.cause; }
+                if (best) c.emit(OP_LEAGUE, th, 0, (i64)best, (i64)ts, 0, why);
+            }
+        }
+    }
     if (f.wars.size() < 2 && over <= FX_ONE) {                   // war (v2: never past the share cap)
         fx temper = fx_add(FX_ONE, fx_mul(F(1, 2), fx_add(tr(*ruler, T_BOLD), tr(*ruler, T_AMBITIOUS))));
         temper = fx_max(F(1, 10), fx_sub(temper, fx_mul(F(3, 10), tr(*ruler, T_KIND))));
+        if (living) temper = fx_mul(temper, fx_add(FX_ONE, standing));    // an able, beloved or victorious ruler
         for (EntityId o : nbs) {
             if (w.at_war(f.id, o) || w.pacted(f.id, o)) continue;
-            u32 their = w.realm_population(o);
-            fx rr = fx_clamp(FXR(pop, their ? their : 1), 0, fx_from_int(3));
+            u32 their = w.realm_population(o), ours = pop;
+            EventId league = living ? league_against(w, f, o) : 0;
+            if (living) {
+                // A league weighs its joint strength against the threat, and deters the threat from its members.
+                if (league) ours = league_people(w, f, o);
+                if (league_against(w, w.faction(o), f.id)) their = league_people(w, w.faction(o), f.id);
+            }
+            fx rr = fx_clamp(FXR(ours, their ? their : 1), 0, fx_from_int(3));
             bool claim = std::binary_search(f.claims.begin(), f.claims.end(), o);
             fx p = fx_mul(fx_mul(F(12, 1000), war_curve(w)), fx_mul(temper, rr));
             if (claim) p = fx_mul(p, fx_from_int(3));
+            if (league) p = fx_mul(p, fx_from_int(2));             // a league presses its war on the threat
             if (coh < F(3, 10)) p = fx_mul(p, F(3, 10));
             // Grudges: the ruler's own opinion of the rival ruler.
             const Faction& of = w.faction(o);
             if (of.leader) p = fx_mul(p, fx_clamp(fx_sub(FX_ONE, FXR(w.opinion(*ruler, of.leader), 1000)), F(3, 10), fx_from_int(2)));
             if (war_boost != FX_ONE) p = fx_mul(p, war_boost);
-            if (rw.chance(p)) { c.emit(OP_DECLARE_WAR, o); break; }
+            if (rw.chance(p)) { c.emit(OP_DECLARE_WAR, o, 0, 0, 0, 0, league); break; }
         }
     }
     if (!f.wars.empty() && !party_alive(w, f.army) && (f.treasury > 0 || (w.P.politics_v2 && pop >= 800))) {
         // Levies answer in proportion to cohesion; Bold rulers call up more men.
         fx levy = fx_mul(fx_add(F(6, 10), fx_mul(F(4, 10), coh)), fx_add(FX_ONE, fx_mul(F(2, 10), tr(*ruler, T_BOLD))));
-        if (dir && dir->kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);   // muster directive
+        if (dir_muster) levy = fx_mul(levy, w.P.dir_muster_levy);   // muster directive
         i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
         i64 afford = fxl_floor(f.treasury) / 2;
+        if (living && town_share(w, f.id, held) < kLeagueFear) {
+            // Roads up 5: prosperous trading towns hire swords of their own purse, up to half their own levy again, for a
+            // realm not yet feared (a great realm's towns see no need to pay for its wars).
+            for (EntityId sid : f.settlements) {
+                const Settlement& s = w.settlement(sid);
+                if (s.tier < 2 || !s.caravans || s.prosperity < kSellswordProsperity) continue;
+                i64 hired = fx_floor(fx_mul(fx_from_int((i32)(s.population * 25 / 1000)),
+                                            fx_sub(s.prosperity, F(1, 2))));
+                troops += hired; afford += hired;
+            }
+        }
         // v2: a small realm still calls out its townsfolk (at least 40 men once it has 800 souls), paid or not.
         if (w.P.politics_v2 && pop >= 800) { if (troops < 40) troops = 40; if (afford < 40) afford = 40; }
         c.emit(OP_RAISE_ARMY, f.id, troops < afford ? troops : afford, 0, 0, 0, f.wars[0].cause);
@@ -225,6 +391,16 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (rc.chance(p)) c.emit(OP_JOIN_COLONY, cand);
         }
     }
+    // Roads up, the loop back on whoever rose: a feared realm's towns take heart from its rivals and rise more often,
+    // by twice the square of its share over kResentShare (twice at a half, five times at 0.8). It bites even when
+    // no rival is left to call a league (a league needs two). An imperial court that can hold its realm (`strong`:
+    // the opening map's first realm on about a third of worlds, within kImperialMandateTicks) did not rise, and its
+    // towns are used to it: it is spared, as it is spared most uprisings.
+    fx feared = FX_ONE;
+    if (living && !strong) {
+        const fx mine = town_share(w, f.id, held);
+        if (mine >= kResentShare) { fx r = fx_div(mine, kResentShare); feared = fx_mul(fx_from_int(2), fx_mul(r, r)); }
+    }
     if (w.P.politics_v2 && f.settlements.size() >= 2) {
         // v2: a town held against its grain may rise and declare itself free (OP_UPRISING): towns of another
         // culture, unquiet towns and cities far from the court, more often when the crown's cohesion is low.
@@ -237,6 +413,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             fx p = fx_mul(F(25, 100000), fx_sub(FX_ONE, fx_mul(F(8, 10), coh)));
             if (strong) p = fx_mul(p, F(20, 100));
             if (over > F(8, 10)) p = fx_mul(p, fx_mul(fx_from_int(3), fx_mul(over, over)));   // near or past the cap
+            if (feared != FX_ONE) p = fx_mul(p, feared);
             p = fx_mul(p, fx_add(FX_ONE, fx_mul(fx_from_int(2), s.unrest)));
             if (s.culture != f.culture) p = fx_mul(p, fx_from_int(2));
             if (s.tier >= 2) p = fx_mul(p, F(3, 2));
@@ -315,8 +492,7 @@ void intent_army(Ctx& c) {
     };
     const Settlement& home = w.settlement(a.home);
     if (f.wars.empty()) {
-        const Directive* d = w.directives.empty() ? nullptr : w.directive_of(f.id);
-        const bool mustered = d && d->kind == DIR_MUSTER;   // a muster directive keeps the host under arms at home
+        const bool mustered = !w.directives.empty() && w.directive_of(f.id, DIR_MUSTER);   // a muster directive keeps the host under arms at home
         if (dist(a.x, a.z, home.x, home.z) < 800) { if (!mustered) c.emit(OP_DISBAND, a.id); }
         else move_to(home.x, home.z);
         return;
@@ -333,6 +509,13 @@ void intent_army(Ctx& c) {
             c.emit(OP_BATTLE, o.id, ra, rb2, da, db, war_cause(w, a.owner, o.owner));
         }
         return;                                                   // the lower id initiates
+    }
+    if (!w.directives.empty()) {                                  // a decree war (cloud U, players.cpp): no draw
+        if (war_host_holds(w, a)) return;                         // the host waits at home until the morning
+        if (const EntityId o = war_intercept(w, a)) {             // the realm the decree named goes out to meet it
+            move_to(w.party(o).x, w.party(o).z);
+            return;
+        }
     }
     EntityId goal = a.goal;
     if (!goal || !w.at_war(a.owner, w.settlement(goal).owner)) {
@@ -352,10 +535,20 @@ void intent_army(Ctx& c) {
         // Siege: weeks for a hamlet, months for a walled town (at least 10 days).
         i64 defenders = (i64)g.garrison * (1 + 2 * g.walls) + 20;
         if (w.P.politics_v2) defenders += (i64)g.population / 25 * (1 + g.walls);   // v2: the townsfolk man the walls
+        if (w.P.politics_living && g.owner && league_against(w, w.faction(g.owner), a.owner)) {
+            // Roads up 1: a league sends men to a partner's walls against the threat (up to three times the defence).
+            const u32 own = w.realm_population(g.owner);
+            defenders = fx_floor(fx_mul(fx_from_int((i32)std::min<i64>(defenders, 1 << 14)),
+                                        fx_clamp(FXR(league_people(w, w.faction(g.owner), a.owner), own ? own : 1), FX_ONE, fx_from_int(3))));
+        }
         fx prog = fx_div(FXR(a.troops, defenders), fx_from_int(4000));
         RngCursor rs = c.rng(Stream::FIRE_Ignite, goal);         // will the town be put to the torch?
         fx hour = fx_min(prog, F(1, 240));
         if (w.P.siege_rate != FX_ONE && w.live_player()) hour = fx_mul(hour, w.P.siege_rate);
+        // A decree war (cloud U, players.cpp): a realm whose host is beaten and gone cannot hold a town for months. Its
+        // siege is over within politics.war_siege_days, so a war already lost comes to its end.
+        if (!w.directives.empty() && directive_war(w, a.owner, g.owner) && !party_alive(w, w.faction(g.owner).army))
+            hour = fx_max(hour, fx_div(FX_ONE, fx_from_int(24 * w.P.war_siege_days)) + 1);
         c.emit(OP_SIEGE, goal, hour, rs.unit(), 0, 0, war_cause(w, a.owner, g.owner));
     } else move_to(g.x, g.z);
 }

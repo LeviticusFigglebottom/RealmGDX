@@ -223,6 +223,7 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"court_spectacle_action", CommandOps.Route.SIM, ["spectacle", "action"])
 	CcSession.register_ops()
 	ElectionCampaignSim.register_ops()
+	StationCraft.register_ops()  # cloud W craft: the town's forge, kitchen and bench
 
 
 func _init(p_session: Object = null) -> void:
@@ -313,6 +314,11 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 	var op := cmd.op
 	var a: Dictionary = cmd.args
 
+	# 0. A day's labour (the forge's E, the ledger's work verb): the day's bound first (ValleySkillLessons, one shift
+	# a day, the clock owed its hours), then the surfaces pay it.
+	if op == &"day_labour":
+		return _handle_day_labour(cmd)
+
 	# 1. Built-in `&"craft"` aliases onto forge_item / cook_dish / brew_potion via ItemLedger
 	if op == &"craft":
 		return _handle_craft_alias(cmd)
@@ -338,6 +344,14 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 				return {"ok": false, "error": "no directive desk"}
 			return desk.call(&"issue", slot, dir_id) as Dictionary
 		return _handle_progression(cmd)
+
+	# 5b. Plots against a ruler (OP_P_PLOT, SIM_CONTRACT §20.12): the PlotDesk's bus command goes on to Chronicle.
+	if op == PlotDesk.OP:
+		var pd: Object = _session.call(&"plot_desk") if _session.has_method(&"plot_desk") else null
+		if pd == null:
+			return {"ok": false, "error": "no plot desk"}
+		pd.call(&"route_to_chronicle", cmd)
+		return {"ok": true}
 
 	# 6. M7 ProgressionWorld ops (factions, ranks, council votes, companions, property deeds, weapon skills)
 	if op in PROGRESSION_OPS:
@@ -417,6 +431,12 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 	if op == &"court_spectacle_action":
 		return _handle_court_spectacle_action(cmd)
 
+	if op in StationCraft.OPS:  # cloud W craft: crafting at the town's stations (game/crafting/station_craft.gd)
+		_reconcile_slot_purse(slot)
+		var sc_res := StationCraft.of(_session).handle(_session, cmd)
+		_reconcile_slot_purse(slot)
+		return sc_res
+
 	# 11. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
 	var surf: Variant = _session.get("surfaces")
 	if surf is ValleySurfaces:
@@ -428,6 +448,27 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 
 
 # ------------------------------------------------------------------ Handlers
+
+## AUDIT_1 item 4: every route to a shift ends here, so one rule bounds it: refused (nothing paid, nothing learnt)
+## until the dawn after the last shift; taken, the surfaces pay the wage once and the clock is owed its hours.
+func _handle_day_labour(cmd: GameCommand) -> Dictionary:
+	var surf: Variant = _session.get("surfaces")
+	if not (surf is ValleySurfaces):
+		return {"ok": false, "error": "unhandled sim op: day_labour"}
+	var bounds := ValleySkillLessons.of(_session)
+	if bounds != null:
+		var chk := bounds.bound_check(cmd.slot, "shift")
+		if not bool(chk["ok"]):
+			return {"ok": false, "error": "already worked a shift today", "reason": "worked_today", "again_at": String(chk["at"]),
+				"text": bounds.refusal_line(cmd.slot, "shift")}
+	var r: Dictionary = (surf as ValleySurfaces).handle_sim_command(cmd)
+	_reconcile_slot_purse(cmd.slot)
+	if bool(r.get("ok", false)) and bounds != null:
+		var wp := StringName(str(cmd.args.get("workplace", "")))
+		var hrs := int((ValleySurfaces.WORKPLACES.get(wp, {}) as Dictionary).get("hours", 6))
+		bounds.bound_take(cmd.slot, "shift", hrs * 60)
+	return r
+
 
 func _handle_craft_alias(cmd: GameCommand) -> Dictionary:
 	var a: Dictionary = cmd.args.duplicate(true)
@@ -805,7 +846,8 @@ func _handle_livelihoods_extra(cmd: GameCommand) -> Dictionary:
 		&"farm_fertilize":
 			res = liv.farming_fishing.fertilize_plot(slot, String(a.get("plot_id", "plot_1")), float(a.get("amount", 0.25)))
 		&"fish_salt":
-			res = liv.farming_fishing.salt_fish(slot, int(a.get("catch_id", 1)))
+			res = ValleyLand.salt_one(_session, slot) if int(a.get("catch_id", 1)) == ValleyLand.LEDGER_CATCH \
+				else liv.farming_fishing.salt_fish(slot, int(a.get("catch_id", 1)))
 		&"homestead_start":
 			var h_sid := int(a.get("settlement_id", _slot_settlement(slot)))
 			res = liv.homesteads.start_homestead(
@@ -837,7 +879,7 @@ func _handle_livelihoods_extra(cmd: GameCommand) -> Dictionary:
 			res = liv.homesteads.fire_staff(slot, String(a.get("business_id", "shop_1")), int(a.get("staff_id", 1)))
 		&"business_withdraw":
 			var bid := String(a.get("business_id", "shop_1"))
-			var hst := liv.homesteads.state_of(slot)
+			var hst := liv.homesteads.ensure_slot(slot)  # lane N home: the live slot, not state_of's copy (the till was never emptied)
 			var biz_map: Dictionary = hst.get("businesses", {})
 			if not biz_map.has(bid):
 				return {"ok": false, "error": "unknown_business"}
@@ -1027,7 +1069,7 @@ func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictio
 		elif kind == "drink":
 			effect = liv.needs_disease.drink_water(slot, float(prof.get("hydration", 45.0)), fresh_state != "spoiled", _current_tick(), _slot_settlement(slot))
 		elif kind != "tool":
-			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it)))))
+			var nutr := float(prof.get("nutrition", prof.get("kcal", maxf(8.0, GearCatalog.food_of(it))))) * SiteLoot.meal_k(led, slot)
 			var spoiled := fresh_state == "spoiled"
 			var buff: Dictionary = prof.get("buff", {}) if prof.get("buff") is Dictionary else {}
 			effect = liv.needs_disease.eat_meal(slot, nutr, spoiled, buff, _current_tick(), _slot_settlement(slot))
@@ -1045,6 +1087,18 @@ func _sell_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionar
 	var stolen := (it.owner_of_record > 0 and it.holder_id > 0 and it.owner_of_record != it.holder_id) or bool(it.craft_spec.get("stolen", false))
 	if stolen and not allow_fence:
 		return {"ok": false, "error": "stolen_item_requires_fence", "item_id": item_id}
+	# Cloud W craft: an honest sale of a kind one of the town's craft buyers takes (smith, innkeeper, wise-woman) goes to
+	# that buyer by the same bounded rules as the walked stations (town price band, glut, sales a day, the buyer's purse),
+	# so the Crafting page is no unbounded way round them.
+	if not allow_fence:
+		var sc := StationCraft.of(_session)
+		var st_id := StationCraft.station_for_kind(String(it.template_kind))
+		if sc != null and st_id != "":
+			var sold := sc.sell_item(_session, slot, st_id, item_id)
+			if bool(sold.get("ok", false)):
+				sold["payout_cp"] = int(sold.get("price_cp", 0))
+				sold["via_fence"] = false
+			return sold
 	# One price for a thing everywhere (GearCatalog); a buyer pays a little over half, a fence less.
 	var base_val := int(it.craft_profile.get("value_cp", GearCatalog.price_cp(it)))
 	var mult := ItemTrade.FENCE_PAYS if allow_fence else ItemTrade.SHOP_PAYS
@@ -1109,8 +1163,14 @@ func _handle_stables(cmd: GameCommand) -> Dictionary:
 			if ov.has("travel.mounts") and not bool(ov["travel.mounts"]):
 				return {"ok": false, "error": "mounts_disabled"}
 			return hs.acquire_mount(cmd.slot, String(a.get("breed_id", "courser_swift")), String(a.get("mount_name", "")), a)
-		&"stables_groom":
-			return hs.groom_mount(cmd.slot, mid)
+		&"stables_groom":   # the day's bound, shared with the Royal Stables' card (ValleySkillLessons "groom")
+			var bl := ValleySkillLessons.of(_session)
+			if bl != null and not bool(bl.bound_check(cmd.slot, "groom")["ok"]):
+				return {"ok": false, "error": "already groomed today", "text": bl.refusal_line(cmd.slot, "groom")}
+			var gr := hs.groom_mount(cmd.slot, mid)
+			if bool(gr.get("ok", false)) and bl != null:
+				bl.bound_take(cmd.slot, "groom", ValleySkillLessons.GROOM_MINUTES)
+			return gr
 		&"stables_feed":
 			return hs.feed_mount(cmd.slot, mid, String(a.get("ration_type", "oat_bag")))
 		&"stables_shoe":

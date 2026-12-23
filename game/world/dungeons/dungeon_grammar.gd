@@ -2114,7 +2114,7 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		cx = cx,
 		cz = cz,
 		dais_half = 17 if plan.lairs.is_empty() else 69,      # BarrowHalls: an island to fight on, and ways as wide as any
-		dais_len = 17 if plan.lairs.is_empty() else 104,
+		dais_len = 17 if plan.lairs.is_empty() else 124,      # past the hero's stone (107): a body walks round behind it
 		bridge_half = 7 if plan.lairs.is_empty() else 26,
 		pad = 13 if plan.lairs.is_empty() else 28,
 		way = 9 if plan.lairs.is_empty() else 26,

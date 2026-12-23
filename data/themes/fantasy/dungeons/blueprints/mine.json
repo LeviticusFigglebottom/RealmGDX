@@ -1,0 +1,6712 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "mine",
+ "programme": {
+  "built_for": "miners driving drifts after a metal vein, with a winding shaft, a smithy and bunks underground",
+  "rooms": [
+   {
+    "purpose": "adit_mouth",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "mine_head",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance",
+     "room"
+    ]
+   },
+   {
+    "purpose": "drift_junction",
+    "count": [
+     1,
+     10
+    ],
+    "zone": "any",
+    "roles": [
+     "junction"
+    ]
+   },
+   {
+    "purpose": "foremans_office",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "miners_bunks",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "smithy",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "tool_store",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "winding_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "lever"
+    ]
+   },
+   {
+    "purpose": "winch",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "powder_store",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "ore_chute",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "stope",
+    "count": [
+     1,
+     8
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "worked_out_stope",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "side",
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "pump_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room",
+     "lever"
+    ]
+   },
+   {
+    "purpose": "ore_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "mid",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "sealed_stope",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "shaft_top",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "shaft_bottom",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "collapsed_gallery",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "collapsed_face",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "side",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "flooded_sump",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "mother_lode",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "smithy",
+    "tool_store"
+   ],
+   [
+    "winding_room",
+    "shaft_top"
+   ],
+   [
+    "mine_head",
+    "adit_mouth"
+   ],
+   [
+    "foremans_office",
+    "adit_mouth"
+   ],
+   [
+    "miners_bunks",
+    "adit_mouth"
+   ],
+   [
+    "ore_chute",
+    "stope"
+   ],
+   [
+    "pump_room",
+    "flooded_sump"
+   ],
+   [
+    "winding_room",
+    "mine_head"
+   ]
+  ],
+  "far": [
+   [
+    "miners_bunks",
+    "powder_store"
+   ],
+   [
+    "smithy",
+    "powder_store"
+   ],
+   [
+    "adit_mouth",
+    "mother_lode"
+   ],
+   [
+    "foremans_office",
+    "collapsed_face"
+   ]
+  ],
+  "reuse": {
+   "goblins": {
+    "miners_bunks": "warren_den",
+    "smithy": "goblin_forge",
+    "drift_junction": "toll_post"
+   },
+   "beasts": {
+    "worked_out_stope": "lair",
+    "stope": "den"
+   },
+   "bandits": {
+    "foremans_office": "chief_quarters",
+    "tool_store": "stash",
+    "adit_mouth": "lookout"
+   },
+   "vermin": {
+    "stope": "nest",
+    "powder_store": "nest"
+   },
+   "restless_dead": {
+    "collapsed_face": "miners_grave",
+    "miners_bunks": "risen_shift"
+   }
+  }
+ },
+ "props": {
+  "ore_chute_mouth": {
+   "size": [
+    1.6,
+    1.0,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "pump_rods": {
+   "size": [
+    1.2,
+    0.8,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "powder_keg_stack": {
+   "size": [
+    1.4,
+    1.0,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  }
+ },
+ "blueprints": [
+  {
+   "id": "mine_adit_mouth",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "adit_mouth"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "facing": "n",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       3
+      ],
+      "span": 0.5
+     },
+     "prop": "rails"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "tally_board"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "daylight",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.03,
+      0.7
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.85,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.25
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.15,
+      0.08
+     ],
+     "kind": "crate"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "kind": "tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.55
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "propped",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.12
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        1.0,
+        0.12
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        0.0,
+        0.88
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        1.0,
+        0.88
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "timber_prop"
+      }
+     ]
+    },
+    {
+     "id": "spoil_heaped",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.88,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "spoil_heap"
+      }
+     ]
+    }
+   ],
+   "doc": "The adit where the miners walked in: rails out of the dark, crates by the far frame, the tally board by the door; a loaded cart and the ore heap once the adit is wide."
+  },
+  {
+   "id": "mine_headframe",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "mine_head",
+    "shaft_top"
+   ],
+   "roles": [
+    "entrance",
+    "room",
+    "stair_up"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.3,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.72,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "prop": "rails"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "winding_drum"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.03,
+      0.85
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "shaft_daylight",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.94,
+      0.75
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.35,
+     0.35
+    ],
+    [
+     0.65,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.25,
+      0.05
+     ],
+     "kind": "behind_winch"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.08,
+      0.25
+     ],
+     "kind": "barrel"
+    },
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "shaft_ledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "shaft_wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "sheds",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "workbench"
+      }
+     ]
+    }
+   ],
+   "doc": "The mine head: the shaft collar in the far wall framed in timber with its ladderway and winch, the winding drum and the waiting cart once the room is wide."
+  },
+  {
+   "id": "mine_drift_junction",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "drift_junction"
+   ],
+   "roles": [
+    "junction"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     9
+    ],
+    "d": [
+     7,
+     9
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.6,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "facing": "n",
+     "prop": "rails"
+    },
+    {
+     "at": [
+      0.08,
+      0.08
+     ],
+     "facing": "n",
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      0.92,
+      0.92
+     ],
+     "facing": "n",
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.02,
+      0.15
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.85
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.85
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.25
+     ],
+     "kind": "dropped_pack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": [
+        0.85,
+        0.2
+       ],
+       "facing": "n",
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "points",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.5
+       ],
+       "facing": "e",
+       "prop": "rails"
+      }
+     ]
+    }
+   ],
+   "doc": "Where cross-cuts meet the main drift: timber sets, rails straight through, a sconce at the corner."
+  },
+  {
+   "id": "mine_winding_room",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "winding_room",
+    "winch"
+   ],
+   "roles": [
+    "room",
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.45,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "winding_drum"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lever"
+    },
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tally_board"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.97,
+      0.75
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.15,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.3,
+     0.75
+    ],
+    [
+     0.7,
+     0.75
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "kind": "lever_ledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.25
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.25
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.25
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.25
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.25
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.25
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "two_drums",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "winch"
+      }
+     ]
+    }
+   ],
+   "doc": "The winding room: the winch and its brake lever, the great drum that wound the cage and its counterweight once the room is wide."
+  },
+  {
+   "id": "mine_smithy",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "smithy"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "forge"
+    },
+    {
+     "at": [
+      0.4,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "bellows"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "anvil"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "quench_trough"
+    },
+    {
+     "at": [
+      0.0,
+      0.1
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "workbench"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "ore_pile"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.05
+     ],
+     "kind": "forge",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.3
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.95,
+      0.75
+     ],
+     "kind": "workbench"
+    },
+    {
+     "at": [
+      0.2,
+      0.12
+     ],
+     "kind": "forge_ash"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "kind": "maker_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.55
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "weapon_rack"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.55
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "tool_heaped",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "crate"
+      },
+      {
+       "at": [
+        0.85,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "sack_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The smithy where picks were drawn out and sharpened: anvil, quench trough, racks of tools; the forge and its bellows once the room is wide."
+  },
+  {
+   "id": "mine_tool_store",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "tool_store"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate_stack"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.7,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.06
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.06
+     ],
+     "kind": "crate"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.55
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "timber_pile",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 10.5,
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "The tool store: racks of picks, shovels and wedges, spare timbers, and a cart for hauling them once the store is wide."
+  },
+  {
+   "id": "mine_powder_store",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "powder_store"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "barrel_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "powder_keg_stack"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "powder_keg_stack"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "shelf"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.98
+     ],
+     "kind": "lantern_outside",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.18,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.05,
+      0.8
+     ],
+     "kind": "crate"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "warning_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "powder_keg_stack",
+      "barrel_rack"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "half_used",
+     "weight": 2,
+     "remove": [
+      "powder_keg_stack"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.2
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "barrel"
+      }
+     ]
+    }
+   ],
+   "doc": "The powder store, kept far from the bunks: kegs on racks, no flame inside, the lamp hung outside the door."
+  },
+  {
+   "id": "mine_bunks",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "miners_bunks"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.15
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.15
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "hearth"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "table"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "hearth",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.65,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.15
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.06,
+      0.85
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.3
+     ],
+     "kind": "behind_bunk"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.82,
+      0.05
+     ],
+     "kind": "chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "kind": "carved_name"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "table"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "cots",
+     "weight": 1,
+     "remove": [
+      "bunk"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.15
+       ],
+       "facing": "n",
+       "anchor": "wall:w",
+       "prop": "cot"
+      },
+      {
+       "at": [
+        0.0,
+        0.85
+       ],
+       "facing": "n",
+       "anchor": "wall:w",
+       "prop": "cot"
+      },
+      {
+       "at": [
+        1.0,
+        0.15
+       ],
+       "facing": "n",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "cot"
+      },
+      {
+       "at": [
+        1.0,
+        0.85
+       ],
+       "facing": "n",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "cot"
+      }
+     ]
+    }
+   ],
+   "doc": "The miners' bunks: bunks along the long walls (both, once the room is wide), the hearth at the head and a table for dice in a bigger room."
+  },
+  {
+   "id": "mine_foremans_office",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "foremans_office"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.22,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "map_table"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tally_board"
+    },
+    {
+     "at": [
+      0.4,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chair"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.97,
+      0.75
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.45,
+     0.4
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.7,
+      0.05
+     ],
+     "kind": "strongbox"
+    },
+    {
+     "at": [
+      0.22,
+      0.05
+     ],
+     "kind": "desk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.22,
+      0.05
+     ],
+     "kind": "ledger"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "kind": "map"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.7
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.7
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.7
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.7
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.7
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.7
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "cot_in_corner",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.86,
+        0.0
+       ],
+       "facing": "e",
+       "anchor": "wall:n",
+       "prop": "cot"
+      }
+     ]
+    }
+   ],
+   "doc": "The foreman's office: the desk with the shift book, the strongbox with the keys, the map of the workings on its table once the office is wide."
+  },
+  {
+   "id": "mine_stope",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "stope",
+    "worked_out_stope"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "spoil_heap"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.5,
+      0.75
+     ],
+     "facing": "n",
+     "prop": "rails"
+    },
+    {
+     "at": [
+      0.0,
+      0.72
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.03,
+      0.72
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.06
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.05
+     ],
+     "kind": "ledge"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.1
+     ],
+     "kind": "ore_pile"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "face_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.5
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "working",
+     "weight": 2
+    },
+    {
+     "id": "propped",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.12
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        1.0,
+        0.12
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        0.0,
+        0.88
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        1.0,
+        0.88
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "timber_prop"
+      }
+     ]
+    },
+    {
+     "id": "worked_out",
+     "weight": 2,
+     "remove": [
+      "ore_pile",
+      "cart"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 10.5,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "A stope where the vein was followed up and out: timbered walls, rails to the face; ore piled at the face, spoil kicked back and a cart at the rail end once the stope is wide."
+  },
+  {
+   "id": "mine_ore_chute",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "ore_chute"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.3,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "ore_chute_mouth"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "facing": "n",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       2
+      ],
+      "span": 0.4
+     },
+     "prop": "rails"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.03,
+      0.85
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.18,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.2,
+      0.05
+     ],
+     "kind": "from_above"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.1
+     ],
+     "kind": "ore_pile"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "kind": "chute_scratches"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.85
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.85
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "choked",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "Under an ore chute: the timber mouth where the stope above dropped its ore, a ladder beside; the ore heap and a waiting cart once the room is wide."
+  },
+  {
+   "id": "mine_pump_room",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "pump_room"
+   ],
+   "roles": [
+    "room",
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.8,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "pump_rods"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "sluice"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "valve_wheel"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.97,
+      0.75
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "kind": "valve_ledge"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "water_line"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.4
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.8,
+     "remove": [
+      "lantern_post",
+      "drain_grate"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.4
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.4
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.4
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.4
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.4
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "broken_rods",
+     "weight": 1,
+     "remove": [
+      "pump_rods"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "The pump room that kept the deep workings dry: the pump rods, a valve wheel and the sump water, the sluice once the room is wide."
+  },
+  {
+   "id": "mine_ore_cache",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "ore_cache",
+    "sealed_stope"
+   ],
+   "roles": [
+    "reward",
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     7,
+     10
+    ],
+    "h": [
+     3,
+     4
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "sack_pile"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.03
+     ],
+     "kind": "candles",
+     "h": 0.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.15
+     ],
+     "kind": "strongbox"
+    },
+    {
+     "at": [
+      0.7,
+      0.25
+     ],
+     "kind": "ore_pile"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "dry_stone_wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "collapsed_beam"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cache",
+     "weight": 2
+    },
+    {
+     "id": "sealed",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "A pocket where the best ore was kept back, or a stope walled up when the vein ran rich and someone meant to come back."
+  },
+  {
+   "id": "mine_shaft_bottom",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "shaft_bottom",
+    "shaft_top"
+   ],
+   "roles": [
+    "stair_down",
+    "stair_up"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "winch"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "prop": "rails"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "n",
+     "anchor": "wall:e",
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "torch_sconce"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.02,
+      0.75
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "shaft_light",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "from_above"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.95,
+      0.2
+     ],
+     "kind": "cart"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "kind": "shaft_wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "collapsed_beam"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_midden"
+       },
+       {
+        "at": "wall",
+        "prop": "campfire"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "nest"
+       },
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       },
+       {
+        "at": "wall",
+        "prop": "loot_pile"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       },
+       {
+        "at": "wall",
+        "prop": "web_mass"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       },
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "sump_puddle",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.4
+       ],
+       "facing": "n",
+       "prop": "drain_grate"
+      }
+     ]
+    }
+   ],
+   "doc": "The foot (or head) of a shaft between workings: the ladderway, the counterweight's well, a winch for the kibble."
+  },
+  {
+   "id": "mine_collapsed_gallery",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "collapsed_gallery"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.45,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.55,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "collapsed_beam"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "collapsed_beam"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "s",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "facing": "n",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       2
+      ],
+      "span": 0.4
+     },
+     "prop": "rails"
+    },
+    {
+     "at": [
+      0.35,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      0.65,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      0.0,
+      0.9
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.03,
+      0.9
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.55
+     ],
+     [
+      1.0,
+      0.35
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.35,
+      0.03
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.65,
+      0.03
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.2
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.55
+    ],
+    [
+     0.7,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.25,
+      0.12
+     ],
+     "kind": "behind_rubble"
+    },
+    {
+     "at": [
+      0.75,
+      0.12
+     ],
+     "kind": "behind_rubble"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.2
+     ],
+     "kind": "overturned_cart"
+    },
+    {
+     "at": [
+      0.2,
+      0.08
+     ],
+     "kind": "under_rubble"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "draught_through_rubble"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.75
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.75
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.75
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.75
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.75
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.0,
+         0.75
+        ],
+        "facing": "e",
+        "anchor": "wall:w",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "fresh_fall",
+     "weight": 2
+    },
+    {
+     "id": "old_fall",
+     "weight": 1,
+     "remove": [
+      "timber_prop"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "prop": "timber_frame"
+      },
+      {
+       "at": "wall",
+       "prop": "bones_named"
+      }
+     ]
+    }
+   ],
+   "doc": "A gallery where the roof came down: a beam fallen along the wall, props still standing at the far end; heaps against the far wall and an overturned cart once the gallery is wide."
+  },
+  {
+   "id": "mine_collapsed_face",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "collapsed_face",
+    "worked_out_stope"
+   ],
+   "roles": [
+    "side",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.2,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "rubble"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "collapsed_beam"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.15,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "bones_named"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.95
+     ],
+     "kind": "lantern_dropped",
+     "h": 0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.2
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.1
+     ],
+     "kind": "behind_rubble"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.25
+     ],
+     "kind": "buried_miner"
+    },
+    {
+     "at": [
+      0.85,
+      0.7
+     ],
+     "kind": "ore_pile"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.15,
+      0.03
+     ],
+     "kind": "bones"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.8,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.8,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 2
+    },
+    {
+     "id": "dug_at",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.2,
+        0.0
+       ],
+       "facing": "s",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "spoil_heap"
+      }
+     ]
+    }
+   ],
+   "doc": "The face where the roof came in on the last shift: picks still racked, a crushed beam, a hand under the stone."
+  },
+  {
+   "id": "mine_flooded_sump",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "flooded_sump"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.35
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.7,
+      0.35
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "facing": "n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "sluice"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "walkway_rail"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "pump_rods"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "valve_wheel"
+    },
+    {
+     "at": [
+      0.0,
+      0.72
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "timber_prop"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "cart"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.03,
+      0.85
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "kind": "half_sunk_cart"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "kind": "underwater"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "water_line"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.55
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.2,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.55
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "knee_deep",
+     "weight": 2
+    },
+    {
+     "id": "drained",
+     "weight": 1,
+     "remove": [
+      "pool"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 11.0,
+       "prop": "ore_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The sump the pumps lost: black water over the low floor, rails running into it, the pump rods idle (the sluice jammed open, a cart half sunk, in a bigger sump)."
+  },
+  {
+   "id": "mine_mother_lode",
+   "kinds": [
+    "mine"
+   ],
+   "purposes": [
+    "mother_lode"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     16
+    ],
+    "h": [
+     5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.3,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.4,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "ore_pile"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 14.0,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      1.0,
+      0.25
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 14.5,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "timber_frame"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "min_side": 14.5,
+     "prop": "cart"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 14.5,
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "facing": "n",
+     "repeat": {
+      "along": "v",
+      "n": [
+       2,
+       2
+      ],
+      "span": 0.3
+     },
+     "prop": "rails"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.04
+     ],
+     "kind": "crystal_glow",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.9,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.25
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.04,
+      0.75
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.7,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.05,
+      0.05
+     ],
+     "kind": "corner"
+    },
+    {
+     "at": [
+      0.95,
+      0.05
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "lode"
+    },
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "ore_pile"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "vein"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": [
+        0.2,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 14.5,
+       "prop": "collapsed_beam"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "lantern_post"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "timber_frame",
+      "tally_board"
+     ]
+    },
+    "occupant": {
+     "goblins": {
+      "add": [
+       {
+        "at": [
+         0.6,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "campfire"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ],
+      "remove": [
+       "tally_board"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": [
+         0.6,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "at": [
+         0.6,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "loot_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bedroll"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "at": [
+         1.0,
+         0.62
+        ],
+        "facing": "w",
+        "anchor": "wall:e",
+        "min_side": 14.5,
+        "prop": "web_mass"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.6,
+         0.0
+        ],
+        "facing": "s",
+        "anchor": "wall:n",
+        "min_side": 14.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "lantern_post"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "open",
+     "weight": 3
+    },
+    {
+     "id": "propped",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.12
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        0.0,
+        0.4
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        0.0,
+        0.92
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "timber_prop"
+      },
+      {
+       "at": [
+        1.0,
+        0.92
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 14.5,
+       "prop": "timber_prop"
+      }
+     ]
+    }
+   ],
+   "doc": "The mother lode: the vein opens into a glittering chamber the miners never finished, crystal along the walls, ore heaped and gear left once the chamber is wide; whatever woke here keeps it."
+  }
+ ]
+}

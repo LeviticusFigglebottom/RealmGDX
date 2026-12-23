@@ -20,7 +20,7 @@
       "Hands were raised against {ev.victim}, and folk were watching."
     ],
     "deed.Theft": [
-      "Thief! You were seen.",
+      "Someone cried thief: you were seen.",
       "Eyes followed your hand at {ev.place}.",
       "{ev.victim} knows what is missing, and who stood closest."
     ],
@@ -105,7 +105,7 @@
       "Grey lips and whispered names - yours is first among them."
     ],
     "deed.Pickpocket": [
-      "Hands where we can see them!",
+      "A guard saw your hand in a purse.",
       "Caught with fingers in {ev.victim}'s purse at {ev.place}.",
       "{ev.victim} felt the tug and shouted for the watch."
     ],
@@ -160,14 +160,14 @@
       "Defenders are falling back into the streets of {situation.place}."
     ],
     "situation.fire.simmer": [
-      "Fire in the thatch at {situation.place}!",
-      "Smoke rises over {situation.place} - ring the bell!",
+      "Fire caught the thatch at {situation.place}. The well is near.",
+      "Smoke rises over {situation.place}, and the bell is ringing.",
       "Bucket chains are forming at the well in {situation.place}."
     ],
     "situation.fire.crisis": [
-      "The fire is spreading!",
-      "Roofs are catching down the lane in {situation.place}!",
-      "Flames leap the eaves at {situation.place}; get back or grab a pail!"
+      "The fire is spreading. Every pail helps.",
+      "Roofs are catching down the lane in {situation.place}.",
+      "Flames leap the eaves at {situation.place}. Stand back, or take a pail."
     ],
     "event.WarDeclared": [
       "{ev.agent} has declared war on {ev.target}.",
@@ -192,7 +192,7 @@
     "event.Revolt": [
       "The commons of {ev.place} have risen.",
       "Barricades of carts block the high street of {ev.place}.",
-      "Shuttered shops and angry bells - revolt in {ev.place}!"
+      "Shops are shuttered and the bells ring angrily: {ev.place} is in revolt."
     ],
     "event.RealmFell": [
       "The realm of {ev.target} is no more.",
@@ -215,14 +215,14 @@
       "The seat of {ev.place} is contested in the open."
     ],
     "event.FireStarted": [
-      "Fire!",
-      "Smoke over the roofs of {ev.place}!",
-      "Fire breaks out in {ev.place} - to the well!"
+      "A fire has started.",
+      "Smoke is rising over the roofs of {ev.place}.",
+      "Fire broke out in {ev.place}. The well is the nearest water."
     ],
     "event.FireFought": [
-      "Grab a pail!",
+      "The street has turned out with pails.",
       "A bucket line runs from the well in {ev.place}.",
-      "Hands to the chain - the street is fighting the fire!"
+      "Hands make a chain from the well: the street is fighting the fire."
     ],
     "event.Sacked": [
       "{ev.place} has been sacked.",
@@ -240,9 +240,9 @@
       "Words have given way to blades in {ev.place}."
     ],
     "event.Riot": [
-      "Riot in the market!",
-      "Overturned stalls and flying cobbles in {ev.place}!",
-      "The watch charges with clubs across the square of {ev.place}!"
+      "A riot broke out in the market.",
+      "Stalls are overturned and cobbles fly in {ev.place}.",
+      "The watch charged with clubs across the square of {ev.place}."
     ],
     "event.Purge": [
       "Arrests in the night.",
@@ -265,9 +265,9 @@
       "Steel drawn in form at {ev.place}."
     ],
     "event.Brawl": [
-      "Brawl in the tavern!",
-      "Benches flying and glass breaking at {ev.place}!",
-      "Fists up in {ev.place} - mind your mug!"
+      "A brawl broke out in the tavern.",
+      "Benches fly and glass breaks at {ev.place}.",
+      "Fists are up in {ev.place}. Mind your mug."
     ],
     "event.MonsterRaid": [
       "Something came out of the wilds at {ev.place}.",

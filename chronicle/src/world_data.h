@@ -39,6 +39,19 @@ struct KindDef {
     std::string walls;
     u32 hh_lo = 0, hh_hi = 0;
 };
+// One people culture of data/cultures (v2 genesis): `index` is its CultureId, the place of its id in the sorted
+// list of every registry culture (SIM_CONTRACT 14.3, as the host maps a CultureId back to an id).
+struct CultureDef {
+    std::string id;
+    u16 index = 0;
+    fx weight = FX_ONE;                                     // seeding.default_weight x culture.weights
+    std::vector<std::pair<std::string, fx>> homeland;       // seeding.homeland_biomes
+    std::vector<std::pair<std::string, fx>> tolerated;      // seeding.tolerated_families
+    std::vector<std::string> avoid;                         // seeding.avoid_families
+    i8 means[8] = {};                                       // trait_means
+};
+// Where a culture of this world began (v2): its homeland centre and the biome region round it.
+struct CultureHome { i32 x = 0, z = 0; u16 culture = 0; u8 biome = 255; };
 enum GovV2 : u8 { GOV_MONARCHY = 11, GOV_COUNCIL, GOV_THEOCRACY, GOV_FREE_CITY, GOV_CHIEFDOM };
 struct WorldData {
     std::vector<KindDef> kinds;      // data/structures/settlements.json kinds (v2 site plans), data order
@@ -46,6 +59,8 @@ struct WorldData {
     fx gov_w[5] = {};                // politics.government_mix weights (monarchy, council, theocracy, free_city, chiefdom)
     bool loaded = false;
     std::vector<BiomeDef> biomes;   // enabled surface, non-overlay biomes, sorted by id
+    std::vector<CultureDef> cultures;   // enabled people cultures, sorted by id (empty: the classic culture seeding)
+    std::vector<CultureHome> homes;     // filled by v2 genesis, one per culture slot
 };
 
 // Reads <data_dir>/biomes/_index.json and every listed surface biome. Honours biomes.enabled and biomes.weights.

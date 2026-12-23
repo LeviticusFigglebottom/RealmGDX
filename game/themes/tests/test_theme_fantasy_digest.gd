@@ -28,10 +28,13 @@ const _Engine = preload("res://quests/emergent/rumour_contract_engine.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 ## Section -> hash at claude/overhaul-integration 11bc98df (pre-move producers),
-## with `tg` updated after cloud-m-all added DECREE and REPEAL tags to data/themes/fantasy/chronicle/tags.json.
+## with `tg` updated after cloud-m-all added DECREE and REPEAL tags to data/themes/fantasy/chronicle/tags.json, and
+## `m4`/`m5` after cloud X voice names gave the quest rivals names no Belorgard person has (docs/cloud/x/VOICE.md 6).
+## They were pinned before the voice pass over the same texts; again 2026-12-22 (Z) on the merge: compared line by line with
+## the tree before it, only words moved (coppers for silver and pence, headings in sentence case, the rivals' names).
 const EXPECTED := {
-	"m4": "bf6b050eb07c422c695420500286fd843620ab60c9da21787b7250415cfecf09",
-	"m5": "b8843c8b600300232788fb1ed516ec09de0959e6828ad1e6361ac3b2df0b1828",
+	"m4": "739813dc1db7f7023babf57df10345cace61298f0df697568815d18b399d30b2",
+	"m5": "0d61820a752b0321af3525d87a8a0c65b028afc79c9ea89b39aa7258f438e346",
 	"em": "f8bd41babce4ea983b328bf0630458eb2b7b6d78824451630f0b74d72075e03d",
 	"tg": "03d25d52bdfb8cbffdf237969e6d2bf09aeeeb20728778d75b955d62b8657dce",
 }

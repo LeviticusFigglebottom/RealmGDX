@@ -387,7 +387,7 @@ func _run() -> void:
 	_check(
 		target_seq.size() == 4 and visual_glyphs.size() == 4
 		and int(ac_reset["reset_count"]) == 1 and int(ac_reset["progress_index"]) == 0
-		and String(ac_reset["last_visual_cue"]).contains("RESET"),
+		and String(ac_reset["last_visual_cue"]).contains("starts again"),
 		"3G. Chamber 5 exposes 4 G-33 visual glyphs & wrong flagstone triggers visual RESET cue",
 		"glyphs=%s cue=%s" % [str(visual_glyphs), String(ac_reset["last_visual_cue"])]
 	)
@@ -457,22 +457,25 @@ func _run() -> void:
 		"4A. PlayerSlots sync registers Slot 0 & Slot 1 with independent CaptionStrip instances"
 	)
 
-	var log0_before := bridge.puzzle_engine.get_caption_log(0).size()
-	var log1_before := bridge.puzzle_engine.get_caption_log(1).size()
+	# (by the newest line of each slot: the log of all slots holds so many lines and lets the oldest go, so its length stands still)
+	var newest := func(slot: int) -> int:
+		var rows: Array[Dictionary] = bridge.puzzle_engine.get_caption_log(slot)
+		return int(rows[-1]["seq"]) if not rows.is_empty() else -1
+	var log0_before: int = newest.call(0)
+	var log1_before: int = newest.call(1)
 	bridge.action_inspect_rune_obelisk(0)
 	_check(
 		cap0.visible_caption_count() == 1 and cap1.visible_caption_count() == 0
-		and bridge.puzzle_engine.get_caption_log(0).size() == log0_before + 1
-		and bridge.puzzle_engine.get_caption_log(1).size() == log1_before,
+		and int(newest.call(0)) > log0_before and int(newest.call(1)) == log1_before,
 		"4B. Slot 0 solo inspection routes exclusively to Slot 0 CaptionStrip & log (0 bleed to Slot 1)",
 		"c0=%d c1=%d" % [cap0.visible_caption_count(), cap1.visible_caption_count()]
 	)
 
+	var log0_after: int = newest.call(0)
 	bridge.action_inspect_acoustic_frieze(1)
 	_check(
 		cap0.visible_caption_count() == 1 and cap1.visible_caption_count() == 1
-		and bridge.puzzle_engine.get_caption_log(0).size() == log0_before + 1
-		and bridge.puzzle_engine.get_caption_log(1).size() == log1_before + 1,
+		and int(newest.call(0)) == log0_after and int(newest.call(1)) > log1_before,
 		"4C. Slot 1 solo frieze inspection routes exclusively to Slot 1 CaptionStrip & log (0 bleed to Slot 0)",
 		"c0=%d c1=%d" % [cap0.visible_caption_count(), cap1.visible_caption_count()]
 	)

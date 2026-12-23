@@ -1,0 +1,77 @@
+{
+ "format": "realm-theme-hamlet-roles/1",
+ "theme": "prehistoric",
+ "doc": "The prehistoric theme's structures/hamlet_roles.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
+ "building_groups": {
+  "notable_home_fallback": [
+   "pit_dwelling"
+  ],
+  "smith": [
+   "knapper_hut"
+  ],
+  "merchant": [
+   "trade_stone"
+  ],
+  "farm": [
+   "pit_dwelling"
+  ],
+  "workplace": [
+   "knapper_hut",
+   "pit_dwelling"
+  ],
+  "workplace_first": [
+   "knapper_hut"
+  ],
+  "gather_hall": [
+   "fire_lodge"
+  ]
+ },
+ "resident_roles": {
+  "cottage": [
+   "gatherer",
+   "hunter",
+   "knapper"
+  ],
+  "spouse": [
+   "gatherer"
+  ],
+  "rank_up": [
+   "shaman",
+   "elder"
+  ],
+  "bench": [
+   "elder"
+  ],
+  "shrine_keeper": [
+   "shaman"
+  ]
+ },
+ "female_name_hints": [
+  "ochra"
+ ],
+ "work_order": {
+  "knapper": [
+   "craft",
+   "yard"
+  ],
+  "gatherer": [
+   "yard",
+   "stall"
+  ]
+ },
+ "settlement_types": {
+  "lodging": "guest_hut",
+  "homes": [
+   "pit_dwelling"
+  ],
+  "rich_homes": [
+   "hide_lodge"
+  ],
+  "poor_drop": [
+   "hide_lodge"
+  ],
+  "lodging_kinds": [
+   "guest_hut"
+  ]
+ }
+}

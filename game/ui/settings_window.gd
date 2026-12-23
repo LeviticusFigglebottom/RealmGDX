@@ -168,11 +168,7 @@ const FALLBACK_DEFS: Array[Dictionary] = [
 	{"key": "accessibility.text_size", "type": "float", "default": 1.0, "range": [0.85, 1.75], "step": 0.05, "unit": "x",
 		"group": "accessibility"},
 ]
-const BINDING_GROUPS: Array[String] = ["movement", "camera", "combat", "magic", "world", "ui", "dialogue", "menu"]
-const BINDING_GROUP_HEADERS := {
-	"movement": "Movement", "camera": "Camera", "combat": "Combat", "magic": "Magic", "world": "The World",
-	"ui": "Screens", "dialogue": "Conversation", "menu": "Menus",
-}
+const ControlsPage := preload("res://ui/settings_controls_page.gd")
 
 var prefs: ClientPrefsStore = null
 var player_slot: int = 0
@@ -201,6 +197,7 @@ var _syncing: bool = false
 var _dragging_text: bool = false
 var _defaults_armed_ms: int = -1
 var _is_setup: bool = false
+var _controls_page: ControlsPage = null
 
 
 func _init() -> void:
@@ -349,6 +346,7 @@ func _build() -> void:
 	_pages.clear()
 	_page_boxes.clear()
 	_rows.clear()
+	_controls_page = null
 	_opt_quality = null
 	_opt_fps = null
 	_preview = null
@@ -508,6 +506,7 @@ func _option(names: Array) -> OptionButton:
 	ob.clip_text = true
 	for n: Variant in names:
 		ob.add_item(String(n))
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", ob)   # B9: d-pad steps it
 	return ob
 
 
@@ -607,6 +606,7 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 			sl.focus_mode = Control.FOCUS_ALL
 			sl.scrollable = false  # the wheel scrolls the page, never a value under the cursor
 			sl.editable = editable
+			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_slider", sl)   # B9: d-pad steps it
 			var val := Label.new()
 			val.name = "Value"
 			val.custom_minimum_size = Vector2(84, 0)
@@ -655,66 +655,31 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 	_rows[key] = rec
 
 
+## Settings > Controls: the remapping page (res://ui/settings_controls_page.gd), per player slot.
 func _build_bindings(box: VBoxContainer) -> void:
+	_controls_page = null
 	if input_binder == null:
 		return
-	var by_group := {}
-	for a: Dictionary in input_binder.actions_ordered:
-		var g := String(a.get("group", ""))
-		if not (g in BINDING_GROUPS):
-			continue
-		if not by_group.has(g):
-			by_group[g] = []
-		(by_group[g] as Array).append(a)
-	if by_group.is_empty():
-		return
-	_section(box, "Key Bindings")
-	_add_note(box, "Keyboard and mouse first, then the controller button in brackets.")
-	for g: String in BINDING_GROUPS:
-		if not by_group.has(g):
-			continue
-		var hdr := Label.new()
-		hdr.text = String(BINDING_GROUP_HEADERS.get(g, g.capitalize()))
-		hdr.theme_type_variation = &"HeadingLabel"
-		box.add_child(hdr)
-		var grid := GridContainer.new()
-		grid.name = "Bindings_" + g
-		grid.columns = 3
-		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_theme_constant_override(&"h_separation", 24)
-		grid.add_theme_constant_override(&"v_separation", 6)
-		box.add_child(grid)
-		for a: Dictionary in by_group[g]:
-			var aid := String(a.get("id", ""))
-			var a_lbl := Label.new()
-			a_lbl.text = String(a.get("label", aid.replace("_", " ").capitalize()))
-			a_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			a_lbl.custom_minimum_size = Vector2(220, 0)
-			a_lbl.clip_text = true
-			a_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			grid.add_child(a_lbl)
-			var k_lbl := Label.new()
-			k_lbl.name = "Binding_" + aid
-			k_lbl.text = input_binder.get_binding_display(player_slot, aid)
-			k_lbl.custom_minimum_size = Vector2(260, 0)
-			k_lbl.clip_text = true
-			k_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			k_lbl.add_theme_color_override(&"font_color", Art.accent("menu_gilt"))
-			grid.add_child(k_lbl)
-			var m_lbl := Label.new()
-			m_lbl.name = "Mode_" + aid
-			m_lbl.theme_type_variation = &"SubtitleLabel"
-			m_lbl.custom_minimum_size = Vector2(72, 0)
-			m_lbl.text = _binding_mode(aid)
-			grid.add_child(m_lbl)
+	_controls_page = ControlsPage.new()
+	box.add_child(_controls_page)
+	_controls_page.setup(input_binder, player_slot, {
+		"persist": persist, "prefs": prefs,
+		"write_pref": _write_pref_from_page,
+		"set_status": _set_status,
+	})
 
 
-func _binding_mode(action_id: String) -> String:
-	if input_binder == null:
-		return ""
-	if input_binder.is_toggle_mode(player_slot, action_id):
-		return "Toggle"
-	return "Hold" if (action_id in input_binder.toggleable_hold_actions) else "Press"
+## A hold/toggle switch on the Controls page writes its input.toggle_* pref like the row of the same name.
+func _write_pref_from_page(key: String, value: Variant) -> void:
+	var res := _write(key, value)
+	if bool(res.get("ok", false)):
+		if _rows.has(key):
+			_refresh_row(key)
+		_after_change(key, res["value"])
+
+
+func controls_page() -> Control:
+	return _controls_page
 
 
 func _build_preview(box: VBoxContainer) -> void:
@@ -808,6 +773,7 @@ func _refresh_all() -> void:
 		_opt_quality.select(qi if qi >= 0 else 2)
 	if _opt_fps != null:
 		_opt_fps.select(FPS_CAP_VALUES.find(Engine.max_fps))
+	_refresh_binding_modes()
 	_syncing = false
 
 
@@ -863,6 +829,8 @@ func _apply_live(key: String, value: Variant) -> void:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			"fullscreen":
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	if key == "display.ui_scale" and prefs != null:
+		AccessibilityLive.apply_ui_scale(self, prefs, player_slot)    # B9: the option had no live consumer
 	if key.begins_with("input.") and input_binder != null and prefs != null:
 		input_binder.sync_from_client_prefs(player_slot, prefs)
 		_refresh_binding_modes()
@@ -888,13 +856,8 @@ func _sync_live_camera(want: String) -> void:
 
 
 func _refresh_binding_modes() -> void:
-	if input_binder == null or not _page_boxes.has("controls"):
-		return
-	for a: Dictionary in input_binder.actions_ordered:
-		var aid := String(a.get("id", ""))
-		var m := (_page_boxes["controls"] as Node).find_child("Mode_" + aid, true, false) as Label
-		if m != null:
-			m.text = _binding_mode(aid)
+	if _controls_page != null and is_instance_valid(_controls_page):
+		_controls_page.refresh()
 
 
 # ------------------------------------------------------------------ graphics

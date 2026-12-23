@@ -408,3 +408,76 @@ def test_repo_actions_table_valid_and_covers_game_and_hamlet(tmp_path):
     hit_files = {h["file"] for h in js["raw_hits"]}
     assert hit_files == set(), f"Unexpected raw-key sites: {sorted(hit_files)}"
     assert not any("/tests/" in f for f in hit_files)
+
+
+# ----------------------------------------------------------------------------------------------- pad layers (E07/E09-E12)
+def _with(table: dict, *acts: dict) -> dict:
+    t = copy.deepcopy(table)
+    t["actions"].extend(acts)
+    return t
+
+
+def test_pad_chord_tokens_valid_and_collide_only_when_equal(tmp_path):
+    t = _with(good_table(),
+              make_action("spell_slot_1", label="Flame", group="combat", default_keys=["KEY_5"],
+                          gamepad="JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_X"),
+              make_action("heavy_attack", label="Heavy", group="combat", default_keys=["KEY_6"],
+                          gamepad="JOY_BUTTON_RIGHT_SHOULDER+JOY_AXIS_TRIGGER_RIGHT"))
+    rc, md, js = run_cli(tmp_path, table=t)
+    assert rc == 0, md   # LB+X beside plain X (interact) is a layer, not a clash
+    # planted: the same chord twice in one context -> E09
+    t2 = _with(t, make_action("spell_slot_2", label="Tide", group="combat", default_keys=["KEY_7"],
+                              gamepad="JOY_BUTTON_LEFT_SHOULDER+JOY_BUTTON_X"))
+    rc, _md, js = run_cli(tmp_path, table=t2)
+    assert rc == 1 and ("E09", "spell_slot_2") in error_codes(js)
+    # planted: malformed chords -> E07 (axis modifier, three parts, same button twice, unknown base)
+    for i, bad in enumerate(["JOY_AXIS_TRIGGER_LEFT+JOY_BUTTON_X", "JOY_BUTTON_BACK+JOY_BUTTON_A+JOY_BUTTON_B",
+                             "JOY_BUTTON_X+JOY_BUTTON_X", "JOY_BUTTON_BACK+KEY_E"]):
+        t3 = _with(good_table(), make_action(f"bad_{i}", label="Bad", group="world", default_keys=["KEY_9"], gamepad=bad))
+        rc, _md, js = run_cli(tmp_path, table=t3)
+        assert rc == 1 and ("E07", f"bad_{i}") in error_codes(js), bad
+
+
+def test_hold_action_on_layer_modifier_e10(tmp_path):
+    t = _with(good_table(), make_action("spell_slot_1", label="Flame", group="combat", default_keys=["KEY_5"],
+                                        gamepad="JOY_BUTTON_LEFT_STICK+JOY_BUTTON_A"))
+    rc, _md, js = run_cli(tmp_path, table=t)   # sprint (hold) sits on L3, now a layer modifier in world
+    assert rc == 1 and ("E10", "sprint") in error_codes(js)
+
+
+def test_every_non_debug_action_has_standard_pad_route_e11_e12(tmp_path):
+    # planted: a world action with no pad binding at all
+    t = _with(good_table(), make_action("sit", label="Sit", group="movement", default_keys=["KEY_X"], gamepad=None))
+    rc, _md, js = run_cli(tmp_path, table=t)
+    assert rc == 1 and ("E11", "sit") in error_codes(js)
+    # planted: only a paddle (not on every pad)
+    t = _with(good_table(), make_action("weapon_slot_1", label="Slot 1", group="combat", default_keys=["KEY_1"],
+                                        gamepad="JOY_BUTTON_PADDLE1"))
+    rc, _md, js = run_cli(tmp_path, table=t)
+    assert rc == 1 and ("E11", "weapon_slot_1") in error_codes(js)
+    # a pad_route through bound actions is a route
+    ok_act = make_action("weapon_slot_1", label="Slot 1", group="combat", default_keys=["KEY_1"], gamepad="JOY_BUTTON_PADDLE1")
+    ok_act["pad_route"] = ["interact"]
+    rc, md, js = run_cli(tmp_path, table=_with(good_table(), ok_act))
+    assert rc == 0, md
+    # planted: a route through an unbound action, and a malformed route
+    bad_route = dict(ok_act, pad_route=["dev_console"])
+    rc, _md, js = run_cli(tmp_path, table=_with(good_table(), bad_route))
+    assert rc == 1 and ("E11", "weapon_slot_1") in error_codes(js)
+    bad_route = dict(ok_act, pad_route=["no_such_action"])
+    rc, _md, js = run_cli(tmp_path, table=_with(good_table(), bad_route))
+    assert rc == 1 and ("E12", "weapon_slot_1") in error_codes(js)
+    # debug actions need no pad route
+    assert not any(code == "E11" and subj in ("dev_console", "debug_toggle") for code, subj in error_codes(js))
+
+
+def test_repo_table_planted_missing_pad_binding_fails(tmp_path):
+    actions_path = os.path.join(REPO, "data", "input", "actions.json")
+    table = json.loads(open(actions_path, encoding="utf-8").read())
+    rc, md, js = run_cli(tmp_path, table=table)
+    assert rc == 0, md
+    for a in table["actions"]:
+        if a["id"] == "heavy_attack":
+            a["gamepad"] = None
+    rc, _md, js = run_cli(tmp_path, table=table)
+    assert rc == 1 and ("E11", "heavy_attack") in error_codes(js)

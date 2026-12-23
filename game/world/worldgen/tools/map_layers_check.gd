@@ -25,7 +25,10 @@ func _make(gen: String) -> Object:
 func _initialize() -> void:
 	var c: Object = _make("classic")
 	var h0 := str(c.state_hash())
-	_check("classic_y0_hash", h0 == "0x5b9e0046949f886f", h0)
+	# The year-0 golden of chronicle/tests/goldens/old_empire.golden. It moved from 0x5b9e0046949f886f on 2026-12-21, by two
+	# blessed commits (61344e4ce politics.model, 64f531cf1 economy.model): a new knob is part of the hashed KNOB chunk. The
+	# history did not move: event logs of every preset byte-identical before each bless (goldens/CHANGELOG.md).
+	_check("classic_y0_hash", h0 == "0x70b775e428ccd866", h0)
 	var lc: Dictionary = c.map_layers()
 	_check("classic_layers", str(lc.get("generator", "")) == "classic" and int(lc.get("size", 0)) == 250 and (lc.get("height_m") as PackedFloat32Array).size() == 62500, "size=%d" % int(lc.get("size", 0)))
 	var v: Object = _make("v2")

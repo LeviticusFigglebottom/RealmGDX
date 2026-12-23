@@ -23,7 +23,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var m := AiVoxelModels.model("horse_stand")
 	var o: Array = m.get("origin", [0, 0, 0])
-	for v: Array in (m.get("voxels", []) as Array):
+	for v: Array in AiVoxelModels.cells_of("horse_stand"):
 		_solid[Vector3i(int(v[0]) - int(o[0]), int(v[1]) - int(o[1]), int(v[2]) - int(o[2]))] = true
 	var sd: Array = (m.get("markers", {}) as Dictionary).get("saddle", [0, 28, -1])
 	_seat = Vector3(float(sd[0]) + 0.5, float(sd[1]), float(sd[2]) + 0.5)

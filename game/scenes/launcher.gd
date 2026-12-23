@@ -104,7 +104,7 @@ const ALL_WORLD_SCENES: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_INN, 
 var input_binder: InputBinder = null
 var prefs_store: ClientPrefsStore = null
 var theme_registry: ThemeRegistry = null
-var active_theme_id: String = "fantasy"
+var active_theme_id: String = ThemeData.DEFAULT_ID
 var menu_node: MainMenu = null
 var active_world: Node = null
 var active_scene_id: String = ""
@@ -168,7 +168,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	AutosaveManager.settle_all()                     # a save being written behind play is on disk before the program ends
-	for pw: Node in [_parked_valley, _parked_inn]:   # P1 perf: their detached WorldEnvironments go with them
+	for pw: Node in [_parked_valley, _parked_inn, _inn_build]:   # P1 perf: their detached WorldEnvironments go with them (the inn still being built behind play too)
 		if pw != null and is_instance_valid(pw):
 			WorldParkingT.discard(pw)
 	_teardown_realm_travel_ui(false)
@@ -602,6 +602,11 @@ func _set_menu_active(active: bool) -> void:
 		menu_node.set_process_unhandled_input(active)
 
 
+const SAVE_NOT_OPENED := "The saved journey could not be opened."
+## What the title says under Continue until the next journey starts ("" when nothing).
+var _title_notice := ""
+
+
 ## Shows MainMenu (mounting it on demand) and refreshes `.rlmsav` discovery.
 func enter_menu() -> Dictionary:
 	_ensure_hosts()
@@ -610,6 +615,7 @@ func enter_menu() -> Dictionary:
 	if m == null:
 		return {"ok": false, "error": "MainMenu failed to load"}
 	_set_menu_active(true)
+	m.load_notice = _title_notice
 	m.refresh_save_discovery()
 	m.show_screen(MainMenu.SCREEN_TITLE)
 	active_scene_id = SCENE_MENU
@@ -1158,7 +1164,8 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 
 	var saved_theme := String(hdr.get("theme_id", "")).strip_edges().to_lower()
 	var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
-	if (saved_theme == "" or saved_theme == "fantasy") and chunks_by_tag.has("TRVL"):
+	# An empty header theme, or the default one (older saves wrote the default there), defers to TRVL's own record.
+	if (saved_theme == "" or saved_theme == ThemeData.DEFAULT_ID) and chunks_by_tag.has("TRVL"):
 		var trvl_secs: Dictionary = (chunks_by_tag["TRVL"] as Dictionary).get("decoded_sections", {})
 		var sh_key := str(SaveGame.SHARED_SECTION)
 		if trvl_secs.has(sh_key) and trvl_secs[sh_key] is Dictionary:
@@ -1168,7 +1175,7 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 				if trvl_theme != "":
 					saved_theme = trvl_theme
 	if saved_theme == "":
-		saved_theme = "fantasy"
+		saved_theme = ThemeData.DEFAULT_ID
 
 	world_load_requested.emit(save_path, hdr, route)
 	var session_cfg := {
@@ -1194,7 +1201,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	var cfg := session_config.duplicate(true)
 	var req_theme := String(cfg.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if req_theme == "":
-		req_theme = "fantasy"
+		req_theme = ThemeData.DEFAULT_ID
 	if theme_registry != null and theme_registry.has_pack(req_theme):
 		theme_registry.switch_theme(req_theme)
 		active_theme_id = req_theme
@@ -1277,6 +1284,14 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	active_session_config = cfg
 
 	_world_host.add_child(world_inst)
+	var unread := String(world_inst.get("load_failed")) if _has_property(world_inst, "load_failed") else ""
+	if unread != "":                       # back to the title with a word; the save stays as it is, and nothing is written
+		_transitioning = false
+		_title_notice = SAVE_NOT_OPENED
+		return_to_menu()
+		route_error.emit("invalid_save", unread)
+		return {"ok": false, "code": "invalid_save", "error": unread, "route": route}
+	_title_notice = ""
 	if cfg.has("chronicle"):               # the world has it now; kept here and by the title it would outlive the first loaded save
 		var wm: Variant = menu_node.get(&"watch_mode") if menu_node != null and is_instance_valid(menu_node) else null
 		if wm is Object and (wm as Object).get(&"ch") == cfg["chronicle"]:
@@ -1349,7 +1364,7 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		eff_slot = slot
 	var eff_theme := String(opts.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if eff_theme == "":
-		eff_theme = active_theme_id if active_theme_id != "" else "fantasy"
+		eff_theme = active_theme_id if active_theme_id != "" else ThemeData.DEFAULT_ID
 
 	var from_scene := active_scene_id
 	var was_muted := AudioServer.is_bus_mute(0)
@@ -1980,7 +1995,7 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 		walk_btn = Button.new()
 		walk_btn.name = "WalkModeButton"
 		walk_btn.focus_mode = Control.FOCUS_NONE
-		walk_btn.tooltip_text = "Switch between First-Person Walk Mode and Free-Fly Camera [F12]"
+		walk_btn.tooltip_text = InputPrompt.fill("Switch between First-Person Walk Mode and Free-Fly Camera [@debug_freecam_toggle]")   # the dungeon reads debug_freecam_toggle, never F12
 		walk_btn.rotation = 0.0
 		var sync_walk_btn := func() -> void:
 			if not is_instance_valid(world_inst) or not is_instance_valid(walk_btn):
@@ -2016,7 +2031,10 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 
 	var hint := Label.new()
 	hint.name = "DungeonControlsHint"
-	hint.text = "WASD Move · RMB Look · E Doors · F12 Walk/Fly · Esc Free Cursor"
+	# Actions, not keys (the dungeon's handlers: move_*, block held to look, interact, debug_freecam_toggle, pause).
+	InputPrompt.live(hint, func() -> String:
+		var mv := "[@move_forward]" if InputDeviceMode.is_pad(0) else "[@move_forward][@move_left][@move_back][@move_right]"
+		return mv + " Move · [@block] Look · [@interact] Doors · [@debug_freecam_toggle] Walk/Fly · [@pause] Free Cursor")
 	hint.theme_type_variation = &"SubtitleLabel"
 	hint.add_theme_font_size_override(&"font_size", 13)
 	hint.add_theme_color_override(&"font_color", Color.html("#e4dac6"))

@@ -115,7 +115,7 @@ func use_at(pos: Vector3) -> String:
 	var ds: float = flat.call(stone_at)
 	if dc <= CHEST_REACH_M and (dc <= ds or not opened()):
 		return "chest"
-	if ds <= STONE_REACH_M:
+	if ds <= STONE_REACH_M and (pos - stone_at).dot(facing) > -0.5:      # (its words are on its face: from behind there is nothing to read)
 		return "stone"
 	if pos.distance_to(way_out_at) <= WAY_OUT_REACH_M:
 		return "way_out"
@@ -125,7 +125,7 @@ func use_at(pos: Vector3) -> String:
 func prompt(pos: Vector3) -> String:
 	show_state()                           # a load may have shut the chest again
 	var u := use_at(pos)
-	return "[E] %s" % String((text()["prompts"] as Dictionary)[u]) if u != "" else ""
+	return "[@interact] %s" % String((text()["prompts"] as Dictionary)[u]) if u != "" else ""
 
 
 ## True when the key did something here (the way out is the caller's).
@@ -147,6 +147,11 @@ func _open_chest(valley: Node) -> void:
 	if opened() and (gear as ValleyGear).kept_in(CHEST_ID).is_empty():
 		_say(valley, String(text()["chest_empty"]), 3.5)
 		return
+	if not opened():                       # the first time: whoever keeps this hoard hears the lid
+		var w: Variant = valley.get(&"world")
+		var best: Variant = (w as Object).get(&"dungeon_bestiary") if w is Object and is_instance_valid(w) else null
+		if best is DungeonBestiary and is_instance_valid(best):
+			(best as DungeonBestiary).rouse_keeper(int(valley.get(&"local_slot")), chest_at)
 	(session.get(&"journey") as Dictionary)[MARK] = {"opened": true}
 	show_state()
 	(gear as ValleyGear).open_found(CHEST_ID, func() -> LootBody: return LootBody.barrow_chest(session as ValleySession, text()))

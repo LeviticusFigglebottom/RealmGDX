@@ -662,7 +662,7 @@ func page_title() -> String:
 
 
 func page_subtitle() -> String:
-	return GearCatalog.word("purse_load") % [_cached_coin, _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
+	return GearCatalog.word("purse_load") % [VoiceWords.money(_cached_coin), _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 
 
 func _ensure_ui() -> void:
@@ -897,7 +897,7 @@ func _render_all() -> void:
 	_sync_error_banner()
 
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_coin_lbl.text = GearCatalog.word("purse") % _cached_coin
+	_coin_lbl.text = GearCatalog.word("purse") % VoiceWords.money(_cached_coin)
 	_load_lbl.text = "Load %.1f / %.0f kg" % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 	_load_bar.value = clampf((_cached_total_kg / ItemLedger.CARRY_CAPACITY_KG) * 100.0, 0.0, 100.0)
 
@@ -1113,7 +1113,7 @@ func _render_bag_list() -> void:
 			var k := _socket("goods:" + String(c.get("id", "good")), 56.0)
 			k.icon_key = "tools" if not String(c.get("id", "")) in ["grain", "meat_fish"] else ("bread" if String(c["id"]) == "grain" else "meat")
 			k.count = int(c.get("count", 0))
-			k.tooltip_text = "%s, %d, %.1f kg in bulk" % [Page.plain_name(String(c.get("id", "good"))), k.count, float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]
+			k.tooltip_text = "%s%s, %d, %.1f kg in bulk" % [Page.plain_name(String(c.get("id", "good"))), " (stolen)" if bool(c.get("stolen", false)) else "", k.count, float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]
 			_bag_list.add_child(k)
 	_mark_chosen()
 

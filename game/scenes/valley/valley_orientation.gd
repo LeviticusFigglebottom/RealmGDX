@@ -4,7 +4,8 @@ extends Node
 ## One node under LivingValley (`ValleyOrientation.of(valley)`, built by the one-line hook in `_process`). It feeds the
 ## line (OrientationLine, the session's "orientation" subsystem) from real game events only:
 ##   arrival  the player at the Sunken Flagon's door (FlagonDoor's entry)
-##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta (ValleyTalk)
+##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta under its
+##            roof (ValleyTalk); a word with her in the street does not count
 ##   rest     a night's rest at the Flagon (`after_rest`, the hook in action_rest_tavern, or hours slept inside) and
 ##            the clock past first light
 ##   errand   a purchase on the one purse (ValleySurfaces journal "Bought") and the notice board read (its card, or
@@ -41,6 +42,7 @@ var _encounters_ref: WeakRef = null
 var _talk_ref: WeakRef = null
 var _mounts: Object = null
 var _beat_sig := ""
+var _objective_min := -1
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
@@ -104,6 +106,13 @@ static func after_rest(valley: Node, rest_count_before: int, at_flagon := false)
 		if o.line() != null:
 			o.line().marta_learns(sl, LineT.MARTA_GUEST)
 	var res := sleep_until_morning(valley)
+	# Lane N (QA audit 1 round 2): a night in a bed mends the body, not only the purse's record of it (ValleySurfaces
+	# set its hp to the maximum; the fighter woke at hp 31 of 100 after three paid nights).
+	var pa: Variant = valley.get(&"player_actor")
+	if pa is Object and is_instance_valid(pa) and (pa as Object).get(&"vitals") is Object:
+		var vit: Object = (pa as Object).get(&"vitals")
+		vit.set(&"hp", float(vit.get(&"max_hp")))
+		vit.set(&"stamina", float(vit.get(&"max_stamina")))
 	o._event("rested")
 	o._poll_facts()
 	return res
@@ -135,52 +144,133 @@ static func marta_opens(valley: Node, resp: Dictionary, store: Object) -> Dictio
 var _marta_heard: Dictionary = {}        # the people (a store's instance id) in which she has opened a talk with him
 
 
-## The minute of the day the player sees: the sky's, else the Chronicle's.
-static func _minute_now(valley: Node, tick: int) -> int:
-	var rig: Variant = valley.get(&"atmosphere_rig")
-	if rig is AtmosphereRig and is_instance_valid(rig):
-		return clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
-	return posmod(tick, 1440)
+## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep), counted from the minute
+## the player sees (`visible_minute`). Lane N (QA audit 1 item 8): it used to add the sky's minute to the Chronicle's
+## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
+## sleep just before midnight woke a day late (+1866 min).
+static func sleep_until_morning(valley: Node) -> Dictionary:
+	return pass_minutes(valley, sleep_minutes(posmod(visible_minute(valley), 1440)))
 
 
-## How long a sleep begun at `minute` lasts: to the next WAKE_HOUR when that is at most 14 hours off, else 8 hours.
+## How long a sleep begun at `minute` of the day lasts: to the next WAKE_HOUR when that is at most 14 hours off, else 8.
 static func sleep_minutes(minute: int) -> int:
 	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
 	return 8 * 60 if to_wake == 0 or to_wake > 14 * 60 else to_wake
 
 
-## The hour a sleep begun now ends, as the clock shows it ("07:00").
-static func wake_text(valley: Node) -> String:
-	var now := _minute_now(valley, int((valley.get(&"session").get(&"chronicle") as Object).call(&"get_tick")))
-	var m := posmod(now + sleep_minutes(now), 1440)
-	return "%02d:%02d" % [m / 60, m % 60]
+## Lane N (QA audit 1 item 8): a bed is for the night. One is taken from SLEEP_FROM_HOUR until an hour before first
+## light; a sleep runs to WAKE_HOUR, so a night holds one sleep and no day is slept away. The player's ways to sleep
+## (the Flagon's room, a house, the homestead, a camp) ask this first; `rest_wait` passes the time in between.
+const SLEEP_FROM_HOUR := 18
+const SLEEP_UNTIL_HOUR := 6
 
 
-## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep).
-static func sleep_until_morning(valley: Node) -> Dictionary:
-	var s: Object = valley.get(&"session") as Object
-	var ch: Object = s.get(&"chronicle")
-	var t0 := int(ch.call(&"get_tick"))
+static func may_sleep(valley: Node) -> bool:
+	return may_sleep_at(posmod(visible_minute(valley), 1440))
+
+
+static func may_sleep_at(minute: int) -> bool:
+	return minute >= SLEEP_FROM_HOUR * 60 or minute < SLEEP_UNTIL_HOUR * 60
+
+
+## The absolute game minute the player sees: the Chronicle's tick (it moves in whole steps) set to the sky's minute of
+## the day, the nearer way round (the sky runs up to a step ahead; something that moved the Chronicle alone, behind).
+static func visible_minute(valley: Node) -> int:
+	var s: Object = valley.get(&"session") as Object if valley != null else null
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return 0
+	var t := int(ch.call(&"get_tick"))
 	var rig: Variant = valley.get(&"atmosphere_rig")
-	var minute := _minute_now(valley, t0)
-	var target := t0 - posmod(t0, 1440) + minute + sleep_minutes(minute)
-	if target <= t0:
-		return {"ok": true, "advanced_min": 0}
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		var sky := clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
+		var d := posmod(sky - posmod(t, 1440), 1440)
+		if d > 720:
+			d -= 1440
+		return t + d
 	var clock: Variant = valley.get(&"living_clock")
 	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(target - t0)
-		(clock as LivingClock).flush_jobs()
-	else:
-		ch.call(&"run_to_tick", target)
-		s.call(&"sync_all")
-	var t1 := int(ch.call(&"get_tick"))
+		return t + int(floor((clock as LivingClock).pending_minutes()))
+	return t
+
+
+## Lane N (QA audit 1 round 2): after a quick load the sky shows the loaded Chronicle's minute (it kept the hour of the
+## moment F9 was pressed, so the sky and the Chronicle stood hours apart and the next sleep counted from the wrong
+## hour); nothing is owed on the living clock any more.
+static func sky_to_chronicle(valley: Node) -> void:
+	var s: Object = valley.get(&"session") as Object if valley != null else null
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return
+	var t := int(ch.call(&"get_tick"))
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		var r := rig as AtmosphereRig
+		r.set_hour(float(posmod(t, 1440)) / 60.0, r.is_clock_held())
+		r.acknowledge_tick(t)
+	var clock: Variant = valley.get(&"living_clock")
+	if clock is LivingClock and is_instance_valid(clock):
+		(clock as LivingClock).set(&"_pending_minutes", 0.0)
+
+
+## Lane N (QA audit 1 item 8): the one way the valley's time is passed on purpose (sleep, waiting, a defeat's lost
+## hours, work that takes hours): the visible minute moves exactly `minutes`; the Chronicle follows through the living
+## clock (its refresh jobs and signals), the sky is set to the same minute, and what the Chronicle's whole steps do not
+## take stays owed on the clock. Returns {ok, from_tick, to_tick, target_tick, advanced_min}.
+static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
+	var s: Object = valley.get(&"session") as Object if valley != null else null
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return {"ok": false, "advanced_min": 0}
+	ValleyPassage.finish(valley)          # hours still passing behind a card come first
+	var t0 := int(ch.call(&"get_tick"))
+	var now := visible_minute(valley)
+	if minutes <= 0:
+		return {"ok": true, "from_tick": t0, "to_tick": t0, "target_tick": now, "advanced_min": 0}
+	var target := now + minutes
+	var clock: Variant = valley.get(&"living_clock")
+	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
+	if target > t0:
+		if lc != null:
+			lc.advance_minutes(target - t0)
+			lc.flush_jobs()
+		else:
+			ch.call(&"run_to_tick", target)
+			s.call(&"sync_all")
+	var t1 := _set_sky(valley, target)
+	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
+
+
+## pass_minutes in two halves, for ValleyPassage, which runs LivingClock.step_passage between them: the same target is
+## read here, the same sky and carry are set by `end_minutes`. {} when there is nothing to step (no living clock).
+static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
+	var clock: Variant = valley.get(&"living_clock")
+	if minutes <= 0 or not (clock is LivingClock and is_instance_valid(clock)) or (clock as LivingClock).session == null \
+			or (clock as LivingClock).session.chronicle == null:
+		return {}
+	var target := visible_minute(valley) + minutes
+	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))
+	return {"clock": clock, "target_tick": target}
+
+
+static func end_minutes(valley: Node, move: Dictionary) -> void:
+	_set_sky(valley, int(move["target_tick"]))
+
+
+## The sky shows the minute `target`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
+## Chronicle's tick.
+static func _set_sky(valley: Node, target: int) -> int:
+	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
+	var clock: Variant = valley.get(&"living_clock")
+	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
+	var rig: Variant = valley.get(&"atmosphere_rig")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
 		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t1)
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).set(&"_pending_minutes", float(clampi(target - t1, 0, maxi((clock as LivingClock).step_minutes - 1, 0))))
-	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": target - t0}
+	if lc != null:
+		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
+	return t1
 
 
 ## The one-line hook in LivingValley._process.
@@ -202,6 +292,10 @@ func tick(_dt: float) -> void:
 		return
 	_apply_journey_road(l)
 	_poll_facts()
+	var vm := visible_minute(host)
+	if vm != _objective_min:                      # the goal's words follow the hour, in the journal too
+		_objective_min = vm
+		l.sync_objective(slot, posmod(vm, 1440))
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
 		_close_road_choice()      # answered elsewhere (the journal, the card)
@@ -740,6 +834,15 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	return out
 
 
+## The player stands under the Flagon's roof (the valley's own taproom; the inn scene counts as he walks back out).
+func _in_the_flagon() -> bool:
+	var pa: Variant = host.get(&"player_actor")
+	var w: Variant = host.get(&"world")
+	var ls: Variant = (w as Object).get(&"landscape") if w is Object and is_instance_valid(w) else null
+	return pa is Node3D and is_instance_valid(pa) and ls is Object and (ls as Object).has_method(&"in_tavern") \
+		and bool((ls as Object).call(&"in_tavern", (pa as Node3D).global_position))
+
+
 func _on_talk_responded(resp: Dictionary) -> void:
 	var talk: Object = _talk_ref.get_ref() if _talk_ref != null else null
 	if talk == null:
@@ -748,7 +851,7 @@ func _on_talk_responded(resp: Dictionary) -> void:
 	if key == "":
 		return
 	var extra := talk_lines(key, int(resp.get("npc", 0)))
-	if key == "marta_quillfeather":
+	if key == "marta_quillfeather" and _in_the_flagon():     # "Go into the Flagon": a word in the street is not it
 		_event("welcomed")
 	if extra.is_empty() or bool(resp.get("orientation_lines", false)):
 		return
@@ -809,6 +912,16 @@ func card_beat() -> Dictionary:
 	if l.card_hidden(slot):
 		return {"hidden": true}
 	return l.beat(slot, Callable(self, &"_resolve_tokens"))
+
+
+## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
+## road is not being walked (set aside, finished, or the start choice not answered yet).
+func goal_line() -> String:
+	var l := line()
+	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
+		return ""
+	var sid := l.current_step_id(slot)
+	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440)))) if sid != "" else ""
 
 
 func _overlay() -> Object:
@@ -889,6 +1002,7 @@ func choose(action_id: String) -> bool:
 		return false
 	match action_id:
 		"begin":
+			ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
 			return l.begin(slot)
 		"skip":
 			return l.skip(slot)

@@ -1,0 +1,171 @@
+{
+ "id": "library",
+ "doc": "A library: chained books, a reading room with good light, a copying desk and a librarian who knows where everything is and will not tell you without a reason. Teaches by the hour; pays scribes; sells paper, maps and almanacs.",
+ "from": "The Library Press (game/world/libraries/library_press_sim.gd, the enterprise hub's library): a printing run that pays only if it sells against one illuminated copy bound by hand that teaches longer (acts print_run, bind_manuscript); a banned title printed in secret for three times the price, at the risk of a raid (underground_press); the broadside stock row.",
+ "types": ["library", "printing_house", "monastery"],
+ "frontage": true,
+ "districts": ["temple", "noble", "market"],
+ "tier_min": "town",
+ "rarity": 0.45,
+ "needs": {"wealth_min": 1},
+ "why": "{town} keeps a library because someone rich once died and left their books to it.",
+ "words": {
+  "noun": "library",
+  "verb": "Read at",
+  "names": ["The {town} Library", "The {owner} Bequest", "The Chained Books", "The Reading Room", "The House of Quills", "{owner}'s Book Room"],
+  "greet": ["\"Hands clean? Then you may touch the books. Quietly.\"", "\"Looking for something particular, or just looking?\"", "\"The chains are not for the books' sake. They're for yours.\"", "\"Candles are forbidden. Read by the window or go blind.\""],
+  "crisis": {
+   "siege": "\"If the walls fall they will burn this place first. I am reading as fast as I can.\"",
+   "fire": "\"We carried what we could out into the rain. Mind the wet ones.\"",
+   "plague": "\"Readers by appointment. The fever does not care how learned you are.\"",
+   "famine": "\"Some people eat the bindings, you know. Leather and paste. Hands where I can see them.\"",
+   "war": "\"The captains come for maps. I give them maps. I do not give them the good maps.\"",
+   "unrest": "\"Pamphlets everywhere. Don't bring any in. Don't take any out.\""
+  }
+ },
+ "staff": [
+  {"role": "librarian", "shift": "day", "n": 1},
+  {"role": "scribe", "shift": "day", "n": [1, 3]},
+  {"role": "porter", "shift": "night", "n": [0, 1]}
+ ],
+ "hours": {"open": 8, "close": 19},
+ "stock": [
+  {"id": "almanac", "words": "this year's almanac", "price": 10, "qty": [2, 6], "use": {"keep": "almanac", "buff": {"id": "lesson_seasons", "label": "Lesson: the seasons and the stars", "hours": 72}}},
+  {"id": "paper_ink", "words": "paper, a quill and a pot of ink", "price": 5, "qty": [6, 20], "use": {"keep": "paper_and_ink"}},
+  {"id": "copied_map", "words": "a copied map of the region", "price": 22, "qty": [1, 4], "use": {"keep": "region_map", "buff": {"id": "lesson_roads", "label": "Lesson: the roads of the region", "hours": 168}}},
+  {"id": "reading_hour", "words": "an hour in the reading room", "price": 2, "qty": [10, 30], "use": {"buff": {"id": "studied", "label": "An hour among books", "hours": 6}}},
+  {"id": "broadside", "words": "a printed broadside of the week's news", "price": 1, "qty": [10, 30], "use": {"keep": "broadside", "rumour": true}}
+ ],
+ "buys": ["cloth", "luxury"],
+ "buy_bp": 8000,
+ "till": [60, 160, 380, 750],
+ "acts": [
+  {
+   "id": "study_history",
+   "label": "Study the old chronicles (3 copper)",
+   "hint": "Kings, wars and who betrayed whom. The town respects someone who knows its past.",
+   "cost": 3,
+   "once_per_day": true,
+   "effects": [{"buff": {"id": "lesson_history", "label": "Lesson: the realm's old wars and treaties", "hours": 120}}, {"fame": 1}, {"tire": 60.0}],
+   "text": "Three hours with a chronicle as heavy as a door. You learn which of the old houses has a grudge older than the town."
+  },
+  {
+   "id": "stacks",
+   "label": "Hunt the stacks for a lost book",
+   "hint": "The catalogue lists a bestiary nobody has seen in twenty years. Find it and the librarian will owe you; get lost and you'll miss supper.",
+   "once_per_day": true,
+   "chance": {"p": 0.35, "friend_bp": 30,
+    "win": [{"buff": {"id": "lesson_beasts", "label": "Lesson: the old bestiary's beasts and their weak places", "hours": 168}}, {"fame": 2}, {"friend": 6}, {"coin": 5}],
+    "lose": [{"tire": 60.0}],
+    "win_text": "Behind a row of tax rolls, wrapped in a shirt: the bestiary. The librarian actually smiles, and reads you the chapter on wyverns.",
+    "lose_text": "Dust, mouse droppings, sixty volumes of tithe accounts. The bell rings and you have found nothing."}
+  },
+  {
+   "id": "copy_work",
+   "label": "Copy manuscripts for pay",
+   "hint": "Two hours at the copying desk. Neat hands earn coin; the librarian checks every line.",
+   "once_per_day": true,
+   "chance": {"p": 0.7, "friend_bp": 20,
+    "win": [{"coin": 10}, {"friend": 2}, {"tire": 120.0}],
+    "lose": [{"coin": 3}, {"friend": -1}, {"tire": 120.0}],
+    "win_text": "Twelve clean pages of a herbal. \"Legible. Almost elegant,\" says the librarian, and pays in full.",
+    "lose_text": "A blot on the ninth page. The librarian pays you for eight and sighs as if you had burned the place."}
+  },
+  {
+   "id": "debate",
+   "label": "Debate the librarian",
+   "hint": "Pick a question, any question. The librarian loves an argument and hates losing one.",
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 30,
+    "win": [{"friend": 5}, {"fame": 1}, {"buff": {"id": "sharp_wits", "label": "Wits sharpened by debate", "hours": 12}}],
+    "lose": [{"friend": 1}],
+    "win_text": "\"...Hm. I had not considered it that way.\" Three scribes look up in astonishment.",
+    "lose_text": "Seven citations, two of them in languages you don't read. You concede, and the librarian is gracious about it."}
+  },
+  {
+   "id": "print_run",
+   "label": "Pay for a printing run of broadsides",
+   "hint": "The press in the back room: set the type once, pull two hundred sheets and sell them about the town. Paper is cheap; the setting is not, so a run pays only if it sells.",
+   "cost": 20,
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 20,
+    "win": [{"coin": 34}, {"fame": 2}, {"keep": "broadside"}, {"tire": 60.0}],
+    "lose": [{"coin": 8}, {"keep": "broadside"}, {"tire": 60.0}],
+    "win_text": "The sheets sell before the ink is dry. By supper every tavern in the town has one pinned to the wall, and your name is at the foot of it.",
+    "lose_text": "A wet week. Half the run curls in the damp and the rest go to wrap fish. You sell a few, and keep one to remember it by."}
+  },
+  {
+   "id": "bind_manuscript",
+   "label": "Bind an illuminated copy of your own",
+   "hint": "One copy, by hand, with gold leaf on the capitals. Slow and dear beside the press, but a book read from a fair hand stays with you longer.",
+   "cost": 24,
+   "once_per_day": true,
+   "chance": {"p": 0.65, "friend_bp": 20,
+    "win": [{"keep": "illuminated_copy"}, {"buff": {"id": "lesson_illuminated", "label": "Lesson: a fair copy, read slowly and remembered", "hours": 240}}, {"fame": 1}, {"tire": 120.0}],
+    "lose": [{"keep": "spoiled_folio"}, {"friend": -1}, {"tire": 120.0}],
+    "win_text": "Two days' work in an afternoon. The gold takes, the binding holds, and the librarian turns the pages with a clean cloth and says nothing, which is high praise.",
+    "lose_text": "A breath at the wrong moment and the gold leaf lifts and folds. The capital looks like a squashed wasp. You keep the folio; nobody else would."}
+  },
+  {
+   "id": "underground_press",
+   "label": "Print a forbidden pamphlet in the cellar",
+   "hint": "The title is on the lord's list of banned books. Printed in secret it sells for three times the price, if the watch does not hear the press.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 0,
+    "win": [{"coin": 30}, {"fame": 1}, {"rumour": true}],
+    "lose": [{"law": "Lie"}, {"friend": -12}, {"fame": -2}],
+    "win_text": "A hundred sheets, sold from under coats by nightfall. Everyone has read it and nobody admits to it.",
+    "lose_text": "Boots on the cellar stairs. The watch takes the type, the sheets and your name, and the librarian swears never to have seen you before."}
+  }
+ ],
+ "thief": {
+  "id": "slip_book",
+  "label": "Slip a book under your coat",
+  "hint": "The chains are old and the porter dozes. A book is worth a lot to the right buyer, and a librarian never forgives.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1000,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -70}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "The almanac is warm against your ribs as you walk out past the porter.",
+   "lose_text": "The chain clanks. Every head in the reading room turns. The librarian's voice is very quiet: \"Put. It. Back.\""}
+ },
+ "lord": {
+  "id": "commission_history",
+  "label": "Commission a history of your house (40 copper)",
+  "hint": "A lord's vanity and a lord's legacy: the scribes write you into the chronicle.",
+  "rank_min": 3,
+  "cost": 40,
+  "once_per_day": true,
+  "effects": [{"fame": 5}, {"friend": 8}, {"standing": "civic_service"}],
+  "text": "\"In the year of... and the lord, being wise and of great valour...\" The scribes are very good at this."
+ },
+ "friend": {
+  "id": "locked_shelf",
+  "label": "Ask to see the locked shelf",
+  "hint": "For friends of the library: the books that are not in the catalogue.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "lesson_lore", "label": "Lesson: the forbidden shelf's lore", "hours": 168}}, {"keep": "copied_secret"}, {"tire": 60.0}],
+  "text": "The key is on the librarian's own neck. \"You did not see these. Take notes. Small ones.\""
+ },
+ "wealth": [
+  {"price_bp": 9000, "stock_bp": 6000, "drop": ["copied_map"]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11000, "stock_bp": 12000, "add": [{"id": "herbal", "words": "a bound herbal", "price": 35, "qty": [1, 2], "use": {"keep": "herbal", "buff": {"id": "lesson_herbs", "label": "Lesson: herbs that heal and herbs that kill", "hours": 240}}}]},
+  {"price_bp": 13000, "stock_bp": 14000, "add": [{"id": "herbal", "words": "a bound herbal", "price": 35, "qty": [1, 3], "use": {"keep": "herbal", "buff": {"id": "lesson_herbs", "label": "Lesson: herbs that heal and herbs that kill", "hours": 240}}}, {"id": "illuminated_hours", "words": "an illuminated book of hours", "price": 90, "qty": [0, 1], "use": {"keep": "book_of_hours", "good": ["luxury", 1]}}]}
+ ],
+ "culture": {
+  "latin": {"price_bp": 11000, "add": [{"id": "rhetoric_scroll", "words": "a scroll of rhetoric", "price": 14, "qty": [2, 5], "use": {"keep": "rhetoric_scroll", "buff": {"id": "lesson_rhetoric", "label": "Lesson: the art of persuasion", "hours": 120}}}], "words": {"greet": ["\"Salve. The scrolls are shelved by author, the authors by century.\"", "\"Read aloud if you must, but in good grammar.\""]}},
+  "norse": {"drop": ["almanac"], "add": [{"id": "saga_reading", "words": "a skald's reading of a saga", "price": 4, "qty": [6, 16], "use": {"buff": {"id": "lesson_sagas", "label": "Lesson: the sagas of the old raiders", "hours": 96}}}], "words": {"greet": ["\"Most of what we know is still in the skalds' heads. These are the parts they argued about.\"", "\"Rune-staves on the left. Mind the splinters.\""]}},
+  "fey": {"add": [{"id": "leaf_book", "words": "a book written on living leaves", "price": 30, "qty": [0, 2], "use": {"keep": "leaf_book", "buff": {"id": "lesson_fey", "label": "Lesson: the courtesies of the fair folk", "hours": 168}}}], "words": {"greet": ["\"Some of the books read you back. Be interesting.\""]}},
+  "forgefolk": {"add": [{"id": "ore_ledger", "words": "a miners' ledger of veins and seams", "price": 18, "qty": [1, 3], "use": {"keep": "ore_ledger", "buff": {"id": "lesson_ores", "label": "Lesson: where the ore runs", "hours": 168}}}], "words": {"greet": ["\"Ledgers, assays, maps of the deep seams. Stories are upstairs, for children.\""]}}
+ },
+ "crisis": {
+  "siege": {"price_bp": 12000},
+  "fire": {"stock_bp": 4000, "drop": ["copied_map"]},
+  "plague": {"hours": {"open": 10, "close": 14}},
+  "famine": {"price_bp": 9000},
+  "war": {"price_bp": 13000, "drop": ["copied_map"]},
+  "unrest": {"hours": {"open": 10, "close": 15}}
+ }
+}

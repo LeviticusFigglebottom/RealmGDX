@@ -58,6 +58,7 @@ func _host(vp: SubViewport, session: Object, strings: UiStrings, slot: int, mods
 	h.player_slot = slot
 	h.manage_mouse_mode = false
 	h.input_enabled = false
+	h.include_out_of_play = true   # this suite tests the pursuits pages, out-of-play ones too
 	vp.add_child(h)
 	h.bind({"session": session, "strings": strings, "mods_dir": mods_dir})
 	return h

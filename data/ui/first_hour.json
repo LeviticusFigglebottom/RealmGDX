@@ -1,0 +1,35 @@
+{
+  "format": "realm-first-hour/1",
+  "doc": "The first hour of a journey (QA audit 1 item 7; ValleyFirstHour, scenes/valley/valley_first_hour.gd). One goal line on the HUD at all times, and one pacing gate for the notices that are not the player's business this minute: news, proclamations, the town's talk. Urgent notices (danger, the result of the player's own act) always pass, and count. notices_per_window and names_per_window are the audit's limits for everything on screen in any window_min played minutes (test_z_first_hour measures them). Everything else waits in a short queue and is let out only while the window holds fewer than ambient_notices_per_window notices of any kind, at least min_gap_min after the last one let out, and, for the first first_hour_min minutes, only while the window's new proper names with its own stay within ambient_names_per_window (0: in the first hour, news that names people and places the player has not met waits): the rest of both limits is left for what the player does and whom he meets himself. feed_kinds names the kind of a notice-feed entry by its event name (event.<name>; anything else is news). Kinds listed under hold_until_first_morning wait until the journey's first morning; kinds under per_day speak at most that many times a game day. A held notice that has waited drop_after_min since it could first have shown (the first morning, for the kinds held for it), or that has queue_max newer ones waiting behind it, is let go: the board, the journal and the rumours keep it.",
+  "window_min": 10,
+  "notices_per_window": 4,
+  "ambient_notices_per_window": 3,
+  "min_gap_min": 2,
+  "first_hour_min": 60,
+  "names_per_window": 8,
+  "ambient_names_per_window": 0,
+  "queue_max": 6,
+  "drop_after_min": 90,
+  "hold_until_first_morning": ["proclamation", "villain"],
+  "per_day": {"proclamation": 1, "villain": 1},
+  "feed_kinds": {"Villain": "villain"},
+  "urgent_feed_keys": ["event.FireStarted", "event.Sacked", "event.PlayerJoined", "event.PlayerLeft"],
+  "urgent_importance": 0.95,
+  "new_systems": {
+    "doc": "QA audit 2 #5: a player walked through the valley (the guided road, 'Show me the valley') meets at most one new system in any gap_min played minutes of the first hour: its words come up, and E answers, only once the last new one is that far behind. A system once met stays. `of` names the system of an interact candidate by its kind (life:<provider>, rehost:<kind>); the systems that read the key themselves name their own (ValleyKeyGate.yields). What is not listed is the town itself (talk, shops, stalls, the board, doors, wells, places, a shift, a room, a waystone's words) and is never held.",
+    "gap_min": 10,
+    "of": {
+      "life:companions": "companions",
+      "life:factions": "factions",
+      "life:property": "property",
+      "land": "land",
+      "w_travel": "travel",
+      "w_lord": "decrees",
+      "rehost:station": "stations",
+      "rehost:craft": "crafts"
+    }
+  },
+  "goal": {
+    "max_chars": 96
+  }
+}

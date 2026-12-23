@@ -1,0 +1,106 @@
+# Belorgard as a whole at four hours: the square, the Flagon, the green, both lanes
+shot sq_00_arrival
+hud off
+hour 9
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_09.0_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_09.0_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_09.0_eye_w
+cam -21 3 -5 -23 1.2 -18
+shot sq_09.0_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_09.0_green
+cam 36 2.4 -7 12 1 -12
+shot sq_09.0_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_09.0_lane_w
+hour 12.5
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_12.5_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_12.5_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_12.5_eye_w
+cam -21 3 -5 -23 1.2 -18
+shot sq_12.5_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_12.5_green
+cam 36 2.4 -7 12 1 -12
+shot sq_12.5_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_12.5_lane_w
+hour 18.5
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_18.5_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_18.5_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_18.5_eye_w
+cam -21 3 -5 -23 1.2 -18
+shot sq_18.5_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_18.5_green
+cam 36 2.4 -7 12 1 -12
+shot sq_18.5_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_18.5_lane_w
+hour 21.5
+wait 5
+cam 5 30 28 0 0 -14 60
+shot sq_21.5_high
+cam 15 2.2 -12 -4 1.2 -22
+shot sq_21.5_eye_e
+cam -15 2.2 -13 8 1.2 -22
+shot sq_21.5_eye_w
+cam -21 3 -5 -23 1.2 -18
+shot sq_21.5_flagon
+cam 0 2.4 12 0 1 -12
+shot sq_21.5_green
+cam 36 2.4 -7 12 1 -12
+shot sq_21.5_lane_e
+cam -46 2.4 4 -20 1 -4
+shot sq_21.5_lane_w
+cam off
+hud on
+hud off
+# The Flagon's yard and the market as they stand, close
+hour 18.8
+wait 4
+cam -21 2.6 -7 -23 0.8 -17 65
+shot s2_flagon_yard
+cam -10 2.4 -12 -24 0.8 -16 60
+shot s2_flagon_yard_w
+cam 2 2 -17 10 1 -24 55
+shot s2_boards
+cam 14 2 -23 6 1 -21 55
+shot s2_boards_e
+cam 5 2.2 -4 1.3 1 -12 50
+shot s2_assize
+cam 18 2.2 -4 13.4 0.8 -8.3 50
+shot s2_bench
+cam 4 2.2 -26 10 0.8 -31 60
+shot s2_hall_bank
+cam -4 2.2 13 -10 0.8 9 55
+shot s2_well
+cam -16 2.2 10 -22 0.8 15 50
+shot s2_wise
+cam 50 2.4 -4 57 1 -10 50
+shot s2_lockup
+cam 4 2.2 46 12 0.8 52 55
+shot s2_land_agent
+cam -29 2 3 -36 1 9.5 55
+shot s2_minstrel
+people 1
+hour 12
+wait 4
+cam 2 9 -4 0 0 -20 65
+shot s2_noon_high
+cam -21 2.6 -7 -23 0.8 -17 65
+shot s2_noon_flagon
+cam 2 2 -17 10 1 -24 55
+shot s2_noon_boards

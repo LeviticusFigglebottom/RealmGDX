@@ -48,6 +48,11 @@ func pick_dir(least := DEADZONE) -> StringName:
 	return &"overhead" if sum.y < 0.0 else &"thrust"
 
 
+## The side now guarded ("" in the simple style).
+func guard_dir() -> StringName:
+	return _block_dir
+
+
 ## Returns the commands this frame's input asks for: Array of [op: StringName, args: Dictionary].
 func poll(dt: float, attack_down: bool, block_down: bool) -> Array:
 	_time += dt

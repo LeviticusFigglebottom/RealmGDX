@@ -57,7 +57,7 @@ func _run() -> void:
 	var reg := ThemeRegistry.new()
 	var ops := ThemeOpRegistry.new()
 
-	var disc := reg.discover_packs_in_dir("res://themes/prehistoric/data")
+	var disc := reg.discover_packs_in_dir(DataRoot.path("themes/prehistoric"))   # the data theme folder (B5)
 	var rf := reg.register_pack(FantasyThemeAdapter.build_pack())
 	var pre := reg.get_pack("prehistoric")
 	var fan := reg.get_pack("fantasy")
@@ -222,8 +222,11 @@ func _run() -> void:
 	for oid: String in ["rib_arch", "hearth_stones", "flint_knap_pit", "bone_lodge", "pit_dwelling_shell", "totem_ring"]:
 		if String(ops.get_op_meta(StringName(oid)).get("pack_id", "")) != "prehistoric":
 			pre_ops_ok = false
-	gate("D1", core_ops_before == CORE_OPS and bool(fan_mod["ok"]) and bool(pre_mod["ok"]) and pre_ops_ok and all_ops.size() == 12,
-		"core=%d neutral ops; fantasy +2, prehistoric +6 (rib_arch, hearth_stones, flint_knap_pit, ...) -> total %d ops" % [
+	# B5: the theme also declares post_ring as data (data/themes/prehistoric/structures/ops.json), a 7th op of its own.
+	var post_meta := ops.get_op_meta(&"post_ring")
+	pre_ops_ok = pre_ops_ok and String(post_meta.get("pack_id", "")) == "prehistoric" and bool(post_meta.get("data_defined", false))
+	gate("D1", core_ops_before == CORE_OPS and bool(fan_mod["ok"]) and bool(pre_mod["ok"]) and pre_ops_ok and all_ops.size() == 13,
+		"core=%d neutral ops; fantasy +2, prehistoric +6 script + 1 data op (rib_arch, ..., post_ring) -> total %d ops" % [
 			core_ops_before.size(), all_ops.size()])
 
 	var bogus_plan := {
@@ -328,7 +331,7 @@ func _run() -> void:
 	var removed := ops.unregister_pack_module(pre)
 	var after_unload := ThemePlannerCore.build_structure_in_volume(null, ThemePlannerCore.plan_building(pre, "shelter", PLAN_SEED), pre, ops)
 	var fan_hashes_after := _build_roles(fan, ops)
-	gate("D3", removed == 6 and not ops.has_op(&"rib_arch") and not bool(after_unload["ok"])
+	gate("D3", removed == 7 and not ops.has_op(&"rib_arch") and not ops.has_op(&"post_ring") and not bool(after_unload["ok"])
 			and fan_hashes_after == fan_hashes_before and fan_hashes_before.size() == 3,
 		"unload prehistoric removed %d ops; mammoth_bone_lodge fails '%s'; fantasy 3/3 hashes bit-identical" % [
 			removed, after_unload.get("error", "")])

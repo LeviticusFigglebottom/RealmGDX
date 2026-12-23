@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "fantasy",
+  "skill": {
+    "name": "Blades",
+    "doc": "Swords for one hand, and the long sword in one or two: cut, thrust, parry and answer.",
+    "work": "blade work"
+  },
+  "perks": {
+    "blade_1a": {
+      "name": "Flowing Edge",
+      "doc": "The old swordsman's habit: a sword swing costs 5% less stamina and reaches 0.12 m farther."
+    },
+    "blade_1b": {
+      "name": "Edge Alignment",
+      "doc": "Your cuts land true: every blow you strike with a sword does 12% more damage."
+    },
+    "blade_2a": {
+      "name": "The Bind",
+      "doc": "A parried blade stays bound to yours: your sword breaks 10% more poise."
+    },
+    "blade_2b": {
+      "name": "Patient Guard",
+      "doc": "After a parry you have 0.4 s longer to answer before the opening closes: the riposte comes later and still lands."
+    },
+    "blade_3a": {
+      "name": "Through the Rings",
+      "doc": "Your point finds the gaps in mail: +0.35 armour pierce and a little less stamina a swing."
+    },
+    "blade_3b": {
+      "name": "Even Breath",
+      "doc": "A long fight costs you less: an eighth less stamina for every sword swing."
+    },
+    "blade_4a": {
+      "name": "Master's Answer",
+      "doc": "Your riposte goes past a raised shield: after a parry, or on a reeling foe, his guard does not take your blow."
+    },
+    "blade_4b": {
+      "name": "Bloodwarm",
+      "doc": "Felling a foe with your sword gives you back 15 stamina: keep going down the line."
+    },
+    "blade_5a": {
+      "name": "Dancer's Distance",
+      "doc": "Fight from just outside their reach: 0.15 m more reach and a tenth less stamina a swing."
+    },
+    "blade_5b": {
+      "name": "Sword Drill",
+      "doc": "Leader's: members of your war band who fight with swords hit 15% harder."
+    },
+    "blade_6a": {
+      "name": "Hold the Opening",
+      "doc": "When your sword breaks a guard or a stance, the foe reels 0.3 s longer."
+    },
+    "blade_6b": {
+      "name": "Pommel and Weight",
+      "doc": "Your heavy attack with a sword breaks a raised guard, as an axe's does."
+    },
+    "blade_7a": {
+      "name": "Hammer Cut",
+      "doc": "Your edge breaks a stance: a fifth more poise broken and +0.08 armour pierce."
+    },
+    "blade_7b": {
+      "name": "Waiting Blade",
+      "doc": "A parry leaves the door open 0.3 s longer for your answer."
+    },
+    "blade_8a": {
+      "name": "Keen Edge",
+      "doc": "Every sword blow does 10% more damage."
+    },
+    "blade_8b": {
+      "name": "Line of Swords",
+      "doc": "Leader's: your war band's swordsmen hit 12% harder."
+    },
+    "blade_9a": {
+      "name": "Drive Them Back",
+      "doc": "A blow that lands drives the foe 0.4 m back: you choose where the fight goes."
+    },
+    "blade_9b": {
+      "name": "Second Wind",
+      "doc": "Sword swings cost 15% less stamina."
+    },
+    "blade_10a": {
+      "name": "Sword Saint",
+      "doc": "12% more damage, and a foe your sword staggers reels 0.3 s longer."
+    },
+    "blade_10b": {
+      "name": "Breaker of Lines",
+      "doc": "Each foe you fell gives back 20 stamina, and your band's swordsmen hit 10% harder."
+    }
+  }
+}

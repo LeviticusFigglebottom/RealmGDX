@@ -1,0 +1,3345 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "siege_tunnel",
+ "props": {
+  "sap_gabion": {
+   "size": [
+    1.2,
+    1.2,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "sap_powder_keg": {
+   "size": [
+    0.8,
+    0.8,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "sap_listening_drum": {
+   "size": [
+    0.8,
+    0.8,
+    0.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "sap_fallen_sapper": {
+   "size": [
+    1.0,
+    2.0,
+    0.5
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "sap_prop_bank": {
+   "size": [
+    3.0,
+    0.5,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "an army's sappers, digging under a wall they could not climb, and the defenders' countermines coming to meet them",
+  "rooms": [
+   {
+    "purpose": "sap_head",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "gallery_crossing",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "junction"
+    ]
+   },
+   {
+    "purpose": "mine_gallery",
+    "count": [
+     1,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "siege_powder_store",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "sappers_billet",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "listening_post",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "countermine_breach",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "spoil_pocket",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "paymasters_chest",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "engineers_post",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "prop_release",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "chamber_under_the_wall",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "sally_tunnel",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "sap_ramp",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "deep_countermine",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "camouflet",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "engineers_post",
+    "siege_powder_store"
+   ],
+   [
+    "paymasters_chest",
+    "sappers_billet"
+   ],
+   [
+    "listening_post",
+    "mine_gallery"
+   ],
+   [
+    "prop_release",
+    "gallery_crossing"
+   ]
+  ],
+  "far": [
+   [
+    "chamber_under_the_wall",
+    "sap_head"
+   ],
+   [
+    "sally_tunnel",
+    "sap_head"
+   ]
+  ],
+  "reuse": {
+   "goblins": {
+    "sappers_billet": "goblin_den",
+    "siege_powder_store": "loot_sorting"
+   },
+   "bandits": {
+    "sappers_billet": "bandit_bunks"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "sap_head_room",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "sap_head"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_gabion",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "tool_rack",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "trench_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The sap head: the trench comes in under a roof of timber and turf, gabions on both sides, the old wall overhead."
+  },
+  {
+   "id": "sap_gallery_crossing",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "gallery_crossing"
+   ],
+   "roles": [
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "timber_prop",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "chalk_arrow"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A crossing of galleries, the timber props thicker here, a chalk arrow on one pointing the way to the wall."
+  },
+  {
+   "id": "sap_mine_gallery",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "mine_gallery"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "spoil_heap",
+     "at": "wall",
+     "min_side": 12.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "prop_dates"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A gallery propped every pace with timber, the spoil carried back and banked along the walls."
+  },
+  {
+   "id": "sap_powder_store",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "siege_powder_store"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_powder_keg",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "sap_powder_keg",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "sap_powder_keg",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "crate",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "no_fire_sign"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The powder store: kegs on a dry floor of planks, a sign against fire in three languages."
+  },
+  {
+   "id": "sap_sappers_billet",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "sappers_billet"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bunk",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "bunk",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "brazier",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "table",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "pay_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "Where the sappers slept in shifts: bunks of planks, a cold brazier, dice."
+  },
+  {
+   "id": "sap_listening_post",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "listening_post"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_listening_drum",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "sap_fallen_sapper",
+     "at": "wall"
+    },
+    {
+     "prop": "bench",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "pea_drum"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A listening post: a drum with peas on its skin to catch the enemy's picks, and a sapper still bent over it."
+  },
+  {
+   "id": "sap_countermine_breach",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "countermine_breach"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "rubble_heap",
+     "at": "wall",
+     "min_side": 13.0
+    },
+    {
+     "prop": "sap_fallen_sapper",
+     "at": "wall"
+    },
+    {
+     "prop": "weapon_rack",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "two_uniforms"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "Where the countermine broke through: two tunnels meeting in a burst of rock, and the bones of both sides in the gap."
+  },
+  {
+   "id": "sap_spoil_pocket",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "spoil_pocket"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "spoil_heap",
+     "at": "wall"
+    },
+    {
+     "prop": "rubble",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "lost_tool"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "dumped_spoil"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "campfire",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A pocket where the spoil was dumped when the galleries ran long."
+  },
+  {
+   "id": "sap_paymasters_chest",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "paymasters_chest"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "strongbox",
+     "at": "wall"
+    },
+    {
+     "prop": "desk",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "pay_chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "pay_roll"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "campfire",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The paymaster's corner, where the sappers were paid by lamplight; his chest is still here."
+  },
+  {
+   "id": "sap_engineers_post",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "engineers_post"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "map_table",
+     "at": "wall"
+    },
+    {
+     "prop": "tool_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "wall_plans"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "campfire",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The engineer's post: plans of the wall pinned to a board, a level, the key to the powder store on a nail."
+  },
+  {
+   "id": "sap_prop_release",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "prop_release"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    },
+    {
+     "prop": "lever",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "rope_to_props"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "campfire",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The prop release: the main props tied to one rope, to bring the gallery down behind a retreat."
+  },
+  {
+   "id": "sap_chamber_under_the_wall",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "chamber_under_the_wall"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_powder_keg",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "sap_powder_keg",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "banner",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "generals_seal"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "cut_fuse"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    }
+   ],
+   "doc": "The chamber under the wall: packed with powder that never fired, the fuse cut, and the dead of both sides guarding it."
+  },
+  {
+   "id": "sap_sally_tunnel",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "sally_tunnel"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "timber_prop",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "defenders_cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "hollow_knock"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "campfire",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The defenders' sally tunnel, cut long before the siege, its door hidden in the gallery wall."
+  },
+  {
+   "id": "sap_ramps",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "sap_ramp",
+    "deep_countermine"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "sap_prop_bank",
+     "at": "wall"
+    },
+    {
+     "prop": "winch",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "haul_rope"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A ramp between the levels of the works, planked, with a rope to haul the spoil."
+  },
+  {
+   "id": "sap_camouflet",
+   "kinds": [
+    "siege_tunnel"
+   ],
+   "purposes": [
+    "camouflet"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "rubble_heap",
+     "at": "wall",
+     "min_side": 13.0
+    },
+    {
+     "prop": "rubble_heap",
+     "at": "wall",
+     "min_side": 13.0
+    },
+    {
+     "prop": "sap_fallen_sapper",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "blast_scorch"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sap_powder_keg"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "sap_gabion",
+      "timber_frame",
+      "crate",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "siege_dead": {
+      "add": [
+       {
+        "prop": "sap_fallen_sapper",
+        "at": "wall"
+       },
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       }
+      ]
+     },
+     "goblins": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "campfire",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A camouflet: a chamber blown out under the enemy's gallery to bury them, its roof cracked, its floor a slope of rubble."
+  }
+ ]
+}

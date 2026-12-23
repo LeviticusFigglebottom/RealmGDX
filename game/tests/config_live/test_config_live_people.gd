@@ -39,6 +39,10 @@ class FakeChronicle extends RefCounted:
 	var tick := 0
 	func get_tick() -> int:
 		return tick
+	func event_count() -> int:
+		return 0
+	func get_settlements() -> Array:
+		return []
 
 
 class FakeGameSession extends RefCounted:

@@ -35,6 +35,22 @@ static func door_fault(g: Dictionary) -> String:
 	return ""
 
 
+## What is wrong with a gate's way, "" when nothing: 2.3 m wide and high, from end to end, from below the ground up; and nothing that
+## lies in the ground with air on top of it.
+static func gate_fault(v: VoxelVolume, gy: int) -> String:
+	var sz := v.get_size()
+	for z in sz.z:
+		for x in range(sz.x / 2 - 18, sz.x / 2 + 18):
+			for y in range(0, gy + 37):
+				if v.get_voxel(x, y, z) != 0:
+					return "(something at %d, %d, %d)" % [x - sz.x / 2, y - gy, z]
+	for z2 in sz.z:
+		for x2 in sz.x:
+			if v.get_voxel(x2, gy - 1, z2) != 0 and v.get_voxel(x2, gy, z2) == 0:
+				return "(turf left at %d, %d)" % [x2 - sz.x / 2, z2]
+	return ""
+
+
 func _run() -> void:
 	for t: StringName in CultureForms.LOT_SIZES:
 		var t0 := Time.get_ticks_msec()
@@ -47,6 +63,28 @@ func _run() -> void:
 		_ok(CultureForms.loose_runs(v, CultureForms.Y0).is_empty(), "%s: nothing afloat" % t)
 		if t in [&"yurt", &"villa"]:
 			_ok(CultureForms.grow(t, 101, {"wealth": 2})["vol"].get_data() == v.get_data(), "%s: the same twice" % t)
+	for wt: StringName in CultureForms.WALL_SIZES:                # a wall's pieces: no home behind their doors, but nothing afloat
+		var wg := CultureForms.grow(wt, 101, {})
+		_ok(int(wg["meta"]["pruned"]) < 260 and CultureForms.loose_runs(wg["vol"], CultureForms.Y0).is_empty(), "%s: stands in one piece (%d loose voxels trimmed)" % [wt, int(wg["meta"]["pruned"])])
+	var gate: VoxelVolume = CultureForms.grow(&"gate_ashlar", 101, {})["vol"]
+	var way := true
+	for gz in range(20, 90, 5):
+		for gx in range(64 - 22, 64 + 22, 4):
+			way = way and gate.get_voxel(gx, CultureForms.Y0 + 30, gz) == 0 and gate.get_voxel(gx, CultureForms.Y0 + 5, gz) == 0
+	_ok(way, "a rider passes under the imperial gate's arch")
+	# Every kind of town gate, in several countries: nothing in the way or hanging over it (the street itself runs through), and no
+	# turf of the builder's under it or its walls (a slab of planks hung over the road in the palisade's gate, green at the posts' feet).
+	var craft := preload("res://world/grammar/voxel_craft.gd").new()
+	for kind: String in ["palisade", "gatehouse"]:
+		for where: Array in [["temperate_meadow", "hearthfolk"], ["deepwood", "clanfolk"], ["pine_upland", "fjordfolk"], ["mixed_forest", "fenfolk"]]:
+			var gg: Dictionary = craft.grow_structure(kind, 211, {"biome": where[0], "culture": where[1], "variant": "town", "wealth": 2})
+			_ok(gate_fault(gg["vol"], int(gg["meta"]["gy"])) == "", "%s gate, %s in the %s: the way is clear %s" % [kind, where[1], where[0], gate_fault(gg["vol"], int(gg["meta"]["gy"]))])
+			if where[1] == "clanfolk":
+				var pv: VoxelVolume = gg["vol"]
+				var mid := pv.get_size().x / 2
+				pv.fill_box(Vector3i(mid - 20, int(gg["meta"]["gy"]) + 2, 40), Vector3i(mid + 20, int(gg["meta"]["gy"]) + 5, 70), 1)
+				_ok(gate_fault(pv, int(gg["meta"]["gy"])) != "", "%s gate: planks hung across it are caught" % kind)
+	_ok(gate_fault(gate, CultureForms.Y0) == "", "imperial gate: the way is clear %s" % gate_fault(gate, CultureForms.Y0))
 	var bad := CultureForms.grow(&"yurt", 101, {})
 	var fd: Array = bad["meta"]["front_door"]
 	(bad["vol"] as VoxelVolume).fill_box(Vector3i(int(fd[0]) - 8, int(fd[1]), int(fd[2]) - 1), Vector3i(int(fd[0]) + 8, int(fd[1]) + 20, int(fd[2])), 5)

@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_checksum()
 	_behind_play()
 	_copy()
+	_left_for_later()
 	_ironman()
 	_power_cut()
 	_killed()
@@ -198,7 +199,7 @@ func _copy() -> void:
 	var before := GameSession.encode_game_plan(gs._collect_game_plan())
 	var taken := gs.take_for_save(OS.get_user_data_dir().path_join("copy.chron.tmp"), {}, true)
 	notes.d["packed"][0] = 99
-	(notes.d["words"] as PackedStringArray)[0] = "z"
+	notes.d["words"][0] = "z"
 	notes.d["deep"][0]["in"][0]["n"] = 99
 	inner["purse"][0] = 0
 	inner["of"][0] = 0
@@ -206,6 +207,46 @@ func _copy() -> void:
 	var now := GameSession.encode_game_plan(gs._collect_game_plan())
 	var after := GameSession.encode_game_plan(taken["plan"])
 	_ok(_payloads(before) == _payloads(after) and _payloads(now) != _payloads(before), "S6 lists, packed arrays and held values changed afterwards do not reach what was taken")
+
+
+## What is left to whoever writes the save (checksums, texts, a list's saved form): the same words as made at once, of
+## that moment, and made the same when asked twice.
+func _left_for_later() -> void:
+	var purse := {"coin": 100, "of": [1, {"deep": RealmRng.INT64_MAX}], "name": &"Marta"}
+	var make := func() -> Dictionary:
+		return {
+			"sealed": RealmRng.sealed({"purse": purse.duplicate(true)}, "checksum_sha256"),
+			"text": RealmRng.json_text(RealmRng.sealed({"purse": purse.duplicate(true)}, "checksum_sha256")),
+			"live": RealmRng.sealed({"purse": purse}, "sum"),
+		}
+	var want := RealmRng.canonical_json(make.call())
+	purse.erase("sum")
+	RealmRng.hold_encoding = true
+	var held: Dictionary = make.call()
+	held["formed"] = RealmRng.hold({"n": 1}, func(d: Dictionary) -> void: d["n"] = int(d["n"]) + 1)
+	RealmRng.hold_encoding = false
+	purse["coin"] = 0
+	purse["of"][1]["deep"] = 0
+	var got: Dictionary = RealmRng.encode_json_safe(held)
+	var again: Dictionary = JSON.parse_string(RealmRng.canonical_json(held))
+	var formed: Dictionary = got["formed"]
+	got.erase("formed")
+	_ok(RealmRng.canonical_json(got) == want and String(got["sealed"]["checksum_sha256"]).length() == 64, "S6 checksums and texts left for the writer are the ones made at once, of that moment")
+	# A state of states (the roads' and the wilds' records): each part has its own checksum or its own encoding, and the whole tags every number.
+	var part := {"coin": 7, "far": RealmRng.INT64_MAX, "row": [1, 2, {"n": 3}]}
+	var whole := func() -> Dictionary:
+		return RealmRng.encode_json_safe({"tick": 5, "sims": {"a": RealmRng.sealed(part.duplicate(true), "checksum_sha256", true),
+			"b": RealmRng.plain(RealmRng.encode_json_safe(part, true)), "c": RealmRng.plain(RealmRng.encode_json_safe(part))}}, true)
+	var at_once := RealmRng.canonical_json(whole.call())
+	var in_small := RealmRng.canonical_json({"b": RealmRng.plain(RealmRng.encode_json_safe(part, true))})
+	RealmRng.hold_encoding = true
+	var left: Dictionary = whole.call()
+	var left_small := {"b": RealmRng.plain(RealmRng.encode_json_safe(part, true))}
+	RealmRng.hold_encoding = false
+	part["row"][2]["n"] = 0
+	part["coin"] = 0
+	_ok(RealmRng.canonical_json(left) == at_once and at_once.contains(RealmRng.I64_TAG) and RealmRng.canonical_json(left_small) == in_small, "S6 a state of states left for the writer is the one made at once")
+	_ok(int(formed["n"]) == 2 and int(again["formed"]["n"]) == 2, "S6 a saved form is made once, however often it is read")
 
 
 func _payloads(chunks: Array) -> Array:

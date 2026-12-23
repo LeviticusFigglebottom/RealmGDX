@@ -11,7 +11,7 @@ Eight steps, from dusk on the meadow road to the barrow mouth. Every step comple
 
 | # | Step (journal title) | Completes when (real event) | Reward |
 |---|---|---|---|
-| 1 | Dusk on the Meadow Road | the player stands within 4.5 m of the Sunken Flagon's door (FlagonDoor's `entry()`), or goes through it | — |
+| 1 | Down the Meadow Road | the player stands within 4.5 m of the Sunken Flagon's door (FlagonDoor's `entry()`), or goes through it | — |
 | 2 | A Cup at the Sunken Flagon | back out through the Flagon's door after being inside (the door's `arrive_at = flagon_door`), or a conversation with Marta (WS3's `ValleyTalk.responded`, `talking_key = marta_quillfeather`) | — |
 | 3 | A Night Under the Flagon's Roof | a rest at the Flagon's door (`action_rest_tavern`, the surfaces' rest count grows; the living clock runs to 07:00), or 6 h slept inside the Flagon; **and** the clock past 05:00 of the next day | Flagon latch-token (item; Marta, in the morning) |
 | 4 | Bread, Nails and Notices | a purchase on the one purse (a "Bought" row in ValleySurfaces' journal: the stall card, the Market page) **and** the notice board read (its card, or the hub's notice board) | 10 cp |
@@ -116,7 +116,7 @@ GATES_PLACEHOLDER
 One frame per step, each showing the orientation card in its HUD region (bottom left, above the vitals):
 1. **Offer.** Right after New Journey loads, 18:00, player at spawn on the green. Card: "The Road In" with
    "Show me the valley" / "I know these roads"; no F1 panel over it.
-2. **Dusk on the Meadow Road.** After "Show me the valley", camera behind the player 6 m out from the Flagon's door
+2. **Down the Meadow Road.** After "Show me the valley", camera behind the player 6 m out from the Flagon's door
    (`FlagonDoor.entry().outside + out_dir * 6`), looking at the door, 18:00-18:10: the lamp, the card's step 1 of 8.
 3. **A Cup at the Sunken Flagon.** Inside the inn at the threshold (`InnEvening.SPAWN_V`), facing the room: the inn's
    card reads "A Cup at the Sunken Flagon", not the arrival beats.
@@ -142,8 +142,8 @@ the same strip.
 
 ## Questline text as written (`game/quests/data/orientation.json`)
 
-**Offer card:** "The Road In": "You come to Belorgard as the light goes amber, a stranger with the road still on
-your boots. Smoke from a dozen chimneys, a lamp lit over the tavern door, and somewhere a dog with firm opinions
+**Offer card:** "The Road In": "You come to Belorgard with the afternoon half gone, a stranger with the road still on
+your boots. Smoke from a dozen chimneys, a lamp hung over the tavern door, and somewhere a dog with firm opinions
 about newcomers. Would you be shown the valley, or do you know these roads already?" Choices "Show me the valley"
 (A guided first day: the Flagon, the market, Ser Aldric's yard, the crag, a horse of your own and the barrow mouth.)
 / "I know these roads" (Set the guided day aside. You keep what it would have given you, and Bramble waits for you
@@ -152,18 +152,18 @@ at Harrow's Stable.). Hint: "Walk to the Sunken Flagon to begin. The same choice
 **End:** "The Road In is behind you. The valley is yours now, with all its roads and all its troubles." / skipped:
 "You set the guided road aside. Your things are in your pack, and Bramble waits at Harrow's Stable."
 
-### 1. Dusk on the Meadow Road (`arrival`)
+### 1. Down the Meadow Road (`arrival`)
 
-*First evening · Belorgard* · giver: The road · objective: Reach the door of the Sunken Flagon before full dark.
+*First evening · Belorgard* · giver: The road · objective: Reach the door of the Sunken Flagon before full dark. (After dark: Find the door of the Sunken Flagon by its lamp.)
 
-- **default**: The road brings you in as the light goes amber. Across the green the Sunken Flagon's lamp is already lit. Whatever brought you to this valley, a fire and a bed come first.
-- **blade**: Your sword-arm aches from the road and your shield has taken the shape of your back. Across the green the Sunken Flagon's lamp is already lit. A fire first; the world can wait until morning.
-- **bow**: You have counted three hares and a fox since the bridge without once unslinging the bow. Across the green the Sunken Flagon's lamp is already lit, and the smoke from its chimney smells of mutton.
-- **staff**: The staff is warm under your hand, the way it gets near old places; something in this valley is older than the village. Across the green the Sunken Flagon's lamp is already lit.
-- **hybrid**: Steel on one hip, a spark in your pocket, and nobody here who knows which you will reach for. Across the green the Sunken Flagon's lamp is already lit.
+- **default**: The road brings you in with the afternoon half gone. Across the green hangs the lamp of the Sunken Flagon. Whatever brought you to this valley, a fire and a bed come first.
+- **blade**: Your sword-arm aches from the road and your shield has taken the shape of your back. Across the green hangs the lamp of the Sunken Flagon. A fire first; the world can wait until morning.
+- **bow**: You have counted three hares and a fox since the bridge without once unslinging the bow. Across the green hangs the lamp of the Sunken Flagon, and the smoke from its chimney smells of mutton.
+- **staff**: The staff is warm under your hand, the way it gets near old places; something in this valley is older than the village. Across the green hangs the lamp of the Sunken Flagon.
+- **hybrid**: Steel on one hip, a spark in your pocket, and nobody here who knows which you will reach for. Across the green hangs the lamp of the Sunken Flagon.
 - hint: Walk ({move}) to the door of the Sunken Flagon, west of the green.
 - requires: `{"default": {"at_flagon": 1}}`
-- done: default: The Flagon's lamp throws your shadow long across the forecourt.
+- done: default: The Flagon's door, at last, and the smell of mutton coming out to meet you.
 - reward: `{}`
 
 ### 2. A Cup at the Sunken Flagon (`welcome`)
@@ -274,11 +274,11 @@ at Harrow's Stable.). Hint: "Walk to the Sunken Flagon to begin. The same choice
 - **spell** (Send a spell at the timber man): default: Take up a staff and send a bolt ({cast_bolt}) at a straw man. Fire answers if you ask it plainly. | blade: I am no hedge-witch, but you should feel a staff kick once before you meet one. Cast at a straw man ({cast_bolt}). | staff: Show me what the hedge taught you. Send a bolt ({cast_bolt}) into a straw man, and another, and mind the thatch. | hybrid: Now the spark. Staff in hand, bolt ({cast_bolt}) into a straw man while the steel is still warm. — done: default: Smoke curls off the straw. Aldric steps on it, carefully. "Useful. Terrifying, but useful." | staff: The straw man wears a black scar for its trouble. "I have seen witches less tidy. Do that on the crag."
 
 ### Talk lines (data for the dialogue system)
-- `marta_quillfeather` / welcome / default: Come in out of the dark, then. I'm Marta; this is my Flagon, and that is my ledger, and you are not in it yet.
-- `marta_quillfeather` / welcome / blade: Come in out of the dark. A sword, is it? Hang it by the door. Nobody draws steel under my roof but me, and I only draw ale.
-- `marta_quillfeather` / welcome / bow: Come in out of the dark. Unstring that before you sit, love. The last archer who didn't is why my good cask has a hole in it.
-- `marta_quillfeather` / welcome / staff: Come in out of the dark. A staff-bearer. Mind my thatch with your sparks; the last one cost me a summer.
-- `marta_quillfeather` / welcome / hybrid: Come in out of the dark. A sword and a staff both. Either you're very good or very lost. Sit, and we'll find out which.
+- `marta_quillfeather` / welcome / default: Come in off the road, then. I'm Marta; this is my Flagon, and that is my ledger, and you are not in it yet.
+- `marta_quillfeather` / welcome / blade: Come in off the road. A sword, is it? Hang it by the door. Nobody draws steel under my roof but me, and I only draw ale.
+- `marta_quillfeather` / welcome / bow: Come in off the road. Unstring that before you sit, love. The last archer who didn't is why my good cask has a hole in it.
+- `marta_quillfeather` / welcome / staff: Come in off the road. A staff-bearer. Mind my thatch with your sparks; the last one cost me a summer.
+- `marta_quillfeather` / welcome / hybrid: Come in off the road. A sword and a staff both. Either you're very good or very lost. Sit, and we'll find out which.
 - `marta_quillfeather` / rest / default: Room under the eaves is yours if you've the coin. Mind the third stair; it has opinions.
 - `marta_quillfeather` / errand / default: Grain for the ovens, and read the board. Go on, the morning won't wait and neither will my bread.
 - `ser_aldric` / yard / default: Show me what the road taught you. Then I'll show you what it didn't.

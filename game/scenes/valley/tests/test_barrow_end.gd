@@ -7,9 +7,11 @@ extends SceneTree
 ##   BE6  out of the water of every pool, by the keys, back to the dry floor: nobody is shut in
 ##   BE7  a chest keeps what is left and put in it, over a save and a load, and nothing lies beside it
 ##   BE8  a save made below, loaded: he stands on floor from which the stair is reached
+##   BE9  the first opening wakes the one who keeps the hoard (DungeonBestiary.rouse_keeper): his sound at once, he rises; a
+##        second opening wakes nobody
 ##   BE5  after a save and a load the chest is open, the blade is in the pack, and a second go gives nothing
 ## Plants (`-- plant=<name>`, must go red): `anywhere` (the way out reaches 40 m), `forget` (the chest is not remembered),
-## `afloat` (he hangs over the bier), `leak` (something is missing from the chest after the load), `aloft`.
+## `asleep` (nobody keeps the hoard), `afloat` (he hangs over the bier), `leak` (something is missing from the chest after the load), `aloft`.
 ## Run: godot --headless --path game --script res://scenes/valley/tests/test_barrow_end.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -180,7 +182,9 @@ func _run() -> void:
 	if _plant == "anywhere":
 		end.way_out_at = far
 	var got := [await _go(lv, by_chest), await _go(lv, by_stone), await _go(lv, before), await _go(lv, by_door), await _go(lv, far)]
-	_ok("BE2", got == ["[E] %s" % words["chest"], "[E] %s" % words["stone"], "", "[E] %s" % words["way_out"], ""], "chest, stone, between, way out, 34 m from it: %s" % str(got))
+	var behind := [end.use_at(end.stone_at - end.facing * 1.0 - Vector3(0.0, 1.2, 0.0)), end.use_at(end.stone_at + end.facing * 1.0 - Vector3(0.0, 1.2, 0.0))]
+	_ok("BE2b", behind == ["", "stone"], "a metre behind the stone nothing to read, a metre before it the stone: %s" % str(behind))
+	_ok("BE2", got == ["[@interact] %s" % words["chest"], "[@interact] %s" % words["stone"], "", "[@interact] %s" % words["way_out"], ""], "chest, stone, between, way out, 34 m from it: %s" % str(got))
 
 	lv.action_context_interact()
 	await _settle()
@@ -197,7 +201,19 @@ func _run() -> void:
 	var coin0 := lv.session.purse.coin(lv.local_slot)
 	var n0 := led.list_items(lv.local_slot).size()
 	await _go(lv, by_chest)
+	var foes := lv.world.dungeon_bestiary
+	var keeper := {}
+	for rec: Dictionary in foes.occupants:
+		if bool(rec.leads) and bool(rec.alive) and foes.cell_to_world(rec.cell as Vector3).distance_to(end.chest_at) <= DungeonBestiary.KEEPS_M:
+			keeper = rec
+			rec.awake = false                  # (he may have heard the hero come: here he sleeps again)
+			rec.hurt_by_slot = -1
+			rec["leads"] = _plant != "asleep"
+	var heard: Array[String] = []
+	foes.stirring.connect(func(id: String, _at: Vector3) -> void: heard.append(id))
 	lv.action_context_interact()
+	var roused := heard.duplicate()
+	var rising := not keeper.is_empty() and float(keeper.get("rouse_t", -1.0)) >= 0.0
 	await _settle()
 	var b := _blades(lv)
 	var told := b.size() == 1 and JSON.stringify((b[0] as ItemModel).to_dict()).contains("held a ford")
@@ -206,8 +222,12 @@ func _run() -> void:
 	if _plant == "forget":
 		lv.session.journey.erase(BarrowEnd.MARK)
 		(led.slot_state(lv.local_slot)["containers"] as Dictionary).erase(BarrowEnd.CHEST_ID)
+	if not keeper.is_empty():
+		keeper.awake = false
+		keeper.rouse_t = -1.0
 	lv.action_context_interact()
 	await _settle()
+	_ok("BE9", rising and roused == [String(keeper.id)] and (heard.size() == 1 or _plant == "forget"), "opened: heard %s, he rises: %s; opened again: %d more" % [str(roused), rising, heard.size() - roused.size()])
 	_ok("BE4", b.size() == 1 and told and n1 >= n0 + 2 and coin1 > coin0 and _blades(lv).size() == 1 and lv.session.purse.coin(lv.local_slot) == coin1,
 		"Fordkeeper %d (story %s), %d things more, coin %d to %d; a second go: %d blades" % [b.size(), str(told), n1 - n0, coin0, coin1, _blades(lv).size()])
 

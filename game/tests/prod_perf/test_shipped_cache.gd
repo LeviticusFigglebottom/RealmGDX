@@ -12,6 +12,9 @@ extends SceneTree
 ##         lookup misses); with the shipped data the inn finds its file again
 ##   SC06  the shipped terrain meshes read back (VoxelOverworld's reader) equal the mesher's output for the shipped
 ##         field, on four tiles: the format round-trips and the file matches the field it ships with
+##   SC07  the inn's volume is the one its building scripts make today: built fresh here and compared byte for byte.
+##         (An edit of a building script does not rename the shipped file, so without this the game goes on showing the
+##         old level: the Vault's new stair and heap were in the code and nobody could have walked on them.)
 ##   godot --headless --path game --script res://tests/prod_perf/test_shipped_cache.gd
 
 const ShippedT := preload("res://core/shipped_cache.gd")
@@ -115,8 +118,25 @@ func _run() -> void:
 		"inn=%s other=%s field=%s off=%s" % [inn_hit.get_file(), miss, field_miss, off])
 	_mod_gate(cfg)
 	_terrain_gate(files)
+	_inn_gate(cfg, files)
 	print("PROD_PERF_SHIPPED_CACHE_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+## SC07. The rebake of everything is test_shipped_cache_fresh; this one is short enough to run after every edit.
+func _inn_gate(cfg: DungeonSceneConfig, files: Dictionary) -> void:
+	var fname := ShippedT.file_name("dungeon", DungeonT._ship_identity(cfg))
+	var out := OS.get_user_data_dir().path_join("shipped_inn_now")
+	var t0 := Time.get_ticks_msec()
+	OS.set_environment("REALM_BAKE_SHIPPED", out)
+	DungeonT._generate_builder(cfg, true)
+	OS.unset_environment("REALM_BAKE_SHIPPED")
+	var now := FileAccess.get_sha256(out.path_join(fname))
+	var shipped := String((files.get(fname, {}) as Dictionary).get("sha256", ""))
+	_rm_tree(out)
+	_gate("SC07", now != "" and now == shipped, "the shipped inn is what its building scripts make today",
+		"%s, built in %.1f s%s" % [fname, (Time.get_ticks_msec() - t0) / 1000.0, "" if now == shipped
+			else "; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write"])
 
 
 ## SC05: copies the generators' data folders to user://, changes one structure and one biome file as a mod would,

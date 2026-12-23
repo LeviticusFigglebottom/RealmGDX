@@ -109,7 +109,7 @@ func _valley(gid: String) -> void:
 	var opens := {
 		"the notice board's card": func() -> void: v.deeds_presenter.open_board(),
 		"the granary's card": func() -> void: v.deeds_presenter.open_granary(),
-		"the Flagon's room card": func() -> void: v.ask_rest_tavern(),
+		"the Flagon's room card": func() -> void: ValleyRest.of(v).ask_inn(),
 		"the realm ledger": func() -> void: v.action_toggle_realm_ledger(),
 		"the Chronicle's book": func() -> void: v.action_toggle_book(),
 		"the codex": func() -> void: v.action_open_codex(),

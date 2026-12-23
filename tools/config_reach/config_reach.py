@@ -71,8 +71,24 @@ def load_schema(root: str) -> dict:
         return json.load(f)
 
 
+OUT_OF_PLAY = "data/ui/out_of_play.json"
+
+
+def _out_of_play_knobs() -> set:
+    # The knobs read only by systems no player meets (OutOfPlay.knob_hidden, docs/cloud/ct/LEDGER.md).
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", OUT_OF_PLAY)
+    try:
+        with open(p, encoding="utf-8") as f:
+            return set((json.load(f).get("knobs") or {}).keys())
+    except (OSError, ValueError):
+        return set()
+
+
+_HIDDEN_KNOBS = _out_of_play_knobs()
+
+
 def offered(kd: dict, region: bool = False) -> bool:
-    if kd.get("tier") == "hidden":
+    if kd.get("tier") == "hidden" or kd.get("key") in _HIDDEN_KNOBS:
         return False
     return kd.get("reach") in ("live", "chronicle") or (region and kd.get("reach_region") == "live")
 

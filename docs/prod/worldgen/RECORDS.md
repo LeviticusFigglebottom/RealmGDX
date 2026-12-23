@@ -38,7 +38,7 @@ world has `water` 0/1 from the biome class, `biome` all 255, and a nominal `heig
 | `biome_ids` | PackedStringArray | the surface registry ids this world could use (`data/biomes/<id>.json`, sorted, `biomes.enabled` and zero weights applied); count what `biome` holds for the ones present |
 | `biome_class` | PackedByteArray | the 6 classes the World-tier systems read (as `biome_raster()`) |
 | `province`, `realm` | PackedInt32Array | province index; owning realm serial of the province (0 = none) at the current tick |
-| `road` | - | not yet: comes with roads by caravan use (v2 step 4) |
+| `road` | PackedByteArray | v2: road rank by caravan use, 0 none, 1 track, 2 road, 3 highway (a genesis view from the routes and caravans; no draws; absent on classic) |
 
 `cell_at(x_vox, z_vox) -> Dictionary` returns the same fields for one cell (`biome` as an id string, empty on
 water or classic). A check: `game/world/worldgen/tools/map_layers_check.gd`. Offline pictures from the CLI:
@@ -46,15 +46,19 @@ water or classic). A check: `game/world/worldgen/tools/map_layers_check.gd`. Off
 (tints in `tools/worldgen/biome_tints.json`).
 
 How v2 decides (`chronicle/src/map_v2.cpp`, all draws `rng(seed, 0, WG_*, key)`): the landmass by
-`world.landmass` (coastline: sea on a seeded side of 16; continent and island: a seeded ellipse; archipelago:
-6-13 seeded islands; inland: no sea), warped relief with ridged ranges, the sea as the `world.sea_level` share of
+`world.landmass` (coastline: sea on a seeded side of 16; continent and island: a seeded ellipse with 2-5 satellite lobes and
+1-2 bays; archipelago: 6-13 seeded islands of 2-3 lobes each; inland: no sea), warped relief with ridged ranges, the sea as the `world.sea_level` share of
 the map (at least 35 / 55 / 62 percent for continent / island / archipelago), relief scaled to the world size
 (a 4 km world peaks near 800 m), a priority-flood fill whose order carries rivers (`world.river_density`) and whose
 basins deeper than about 3.5 percent of the relief become lakes (`world.lake_density`), temperature from
-`world.climate` + `world.climate_axis` x `world.climate_spread` + a seeded lean of up to 2.5 C - 6.5 C per km,
+`world.climate` + `world.climate_axis` (tilted by a seeded angle and domain-warped) x `world.climate_spread` + meso noise + a seeded lean of up to 2.5 C - 6.5 C per km,
 rainfall from `world.rainfall` + sea air + uplift - rain shadow along a seeded wind, then the biome with the best
 envelope fit (temperature, rainfall, elevation, slope, coast, river from `data/biomes`) mixed with patch noise by
-`world.climate_fidelity`, cut to `biomes.target_count` and smoothed.
+`world.climate_fidelity`, cut to `biomes.target_count` and smoothed. Roads (`road`): each route's caravan use ranks it
+(highway / road / track) and it is laid as the cheapest path over the land (climb, fords; sea and lakes closed).
+Cultures (v2): each culture slot grows from a seeded homeland land cell; the registry culture is drawn by its fit to
+the homeland biome, and its CultureId is its sorted registry index (`culture_id_from_index`). Numbers and pictures:
+AUDIT.md, "Map v2, organic and distinct".
 
 ## 2. Settlements and their Site (SiteDescriptor)
 
@@ -243,3 +247,14 @@ s4_town_hearthfolk_ride_in.jpg, s4_town_fjordfolk_ride_in.jpg, s4_village_hearth
 
 Not done: the way inside the peoples' own forms and the halls is tight (test_house_room measures it, branch claude/prod-worldgen-rooms);
 cloth, curved domes, moving sails; blank gable walls on the halls; test_region_stream_cost has not passed on a quiet PC.
+
+### The ways a rider takes (2026-12-22; rules in SETTLEMENTS.md section 22)
+
+Picture: pics/s4_gate_no_threshold.jpg (seed 4, year 100: the road from 70 and from 15 metres).
+
+- **Why the horse stuck:** a road was drawn as a slope and walked on as quarter-metre steps; wall, street and road each worked out a gate's
+  height for itself; a wall round a slope carried its gates up to seven metres above their roads.
+- **Why streets were steep in places:** a way was laid as flat discs, the last on top, so a long rise came down to where one disc ended.
+- **What the check found besides:** furniture of a square in the line of its streets, oak boughs at a rider's head, gates across a junction.
+
+Not done: the shipped caches are not rebaked; the cost of grading ways in GDScript is not measured.

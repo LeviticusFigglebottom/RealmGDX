@@ -2,7 +2,7 @@ class_name ValleyRankVerbs
 extends RefCounted
 ## P5 "your place in the world at personal scale" (GAME_PLAN 1, 4.9): the FactionLedger rank a slot holds in the
 ## realm that owns the valley UNLOCKS VERBS in the live valley (data/progression/rank_privileges.json):
-##   outsider  stand a watch unpaid at the road watch's checkpoint (a civic deed: standing, trust)
+##   outsider  stand a night watch unpaid at the road watch's checkpoint (a civic deed: standing, trust)
 ##   initiate  a paid guard shift there, with the watch's notices (hostile hosts near, unrest; pay doubles at war)
 ##   sworn     requisition a weapon from the realm's stores at the drill ring; hold a lord's manor (exchequer)
 ##   warden    lead a war band of max_band_size(slot); call the levy to garrison your estate (exchequer)
@@ -19,6 +19,18 @@ const SUB_NAME := "rank_verbs"
 const SCHEMA_VERSION := 1
 const CHOICE_PREFIX := "rank_"
 const TICKS_PER_DAY := 1440
+## QA audit 4 item 5: a watch takes its hours. The night watch goes out from dusk (WATCH_FROM_HOUR) until two in the
+## morning at the latest and walks until dawn; it can be stood once a night (a night runs from noon to noon, so one
+## begun after midnight is still last evening's). A paid shift is six hours, as the forge's is. The clock is owed the
+## hours through ValleySkillLessons (owe_minutes), which the valley pays on the next frame as it does a forge shift's.
+const WATCH_FROM_HOUR := 18
+const WATCH_LAST_HOUR := 2
+const WATCH_UNTIL_HOUR := 6
+const SHIFT_MINUTES := 6 * 60
+## What one watch weighs as a civic deed (ProgressionWorld.dispatch_deed's magnitude): a whole night unpaid is worth two
+## paid shifts. It was 1.0 and 0.5: one click made a stranger a man of 60 standing.
+const NIGHT_MAGNITUDE := 0.4
+const SHIFT_MAGNITUDE := 0.2
 
 var session: Object = null              # ValleySession (duck-typed)
 var _slots: Dictionary = {}              # slot -> {last_day: {verb: day}, shifts, shift_pay_cp, requisitions}
@@ -190,15 +202,17 @@ static func is_rank_choice(choice_id: String) -> bool:
 
 
 ## Runs a rank verb chosen on a card. Card result shape: {ok, badge, detail, notice_line, audio_cue, sim_result}
-## or {ok: false, error, reason_text}.
-func perform(choice_or_verb: String, slot: int) -> Dictionary:
+## or {ok: false, error, reason_text}. `minute` is the absolute game minute the player sees (ValleyOrientation
+## .visible_minute, up to an hour ahead of the Chronicle's whole steps); without it the Chronicle's tick is the hour.
+func perform(choice_or_verb: String, slot: int, minute: int = -1) -> Dictionary:
+	var now := minute if minute >= 0 else now_tick()
 	var verb_id := choice_or_verb.substr(CHOICE_PREFIX.length()) if is_rank_choice(choice_or_verb) else choice_or_verb
 	var g := gate(slot, verb_id)
 	if not bool(g.get("ok", false)):
 		return {"ok": false, "error": String(g.get("reason", "refused")), "reason_text": String(g.get("reason_text", "")), "gate": g}
 	match verb_id:
 		"volunteer_watch":
-			return _volunteer_watch(slot, g)
+			return _volunteer_watch(slot, g, now)
 		"watch_shift":
 			return _watch_shift(slot, g)
 		"requisition_gear":
@@ -222,14 +236,36 @@ func cooldown_left(slot: int, verb_id: String, every_days: int) -> int:
 	var ld: Dictionary = st["last_day"]
 	if not ld.has(verb_id):
 		return 0
-	return maxi(0, int(ld[verb_id]) + every_days - today())
+	return maxi(0, int(ld[verb_id]) + every_days - (night_of(now_tick()) if verb_id == "volunteer_watch" else today()))
+
+
+## The number of the night the minute `t` belongs to: noon to noon.
+static func night_of(t: int) -> int:
+	return (t - TICKS_PER_DAY / 2) / TICKS_PER_DAY
+
+
+## Minutes a night watch begun at the absolute minute `t` lasts (until dawn), or 0 when the watch does not go out now.
+static func watch_minutes(t: int) -> int:
+	var m := posmod(t, TICKS_PER_DAY)
+	if m < WATCH_FROM_HOUR * 60 and m >= WATCH_LAST_HOUR * 60:
+		return 0
+	return posmod(WATCH_UNTIL_HOUR * 60 - m, TICKS_PER_DAY)
+
+
+## The clock is owed the hours of work taken (the valley pays them on the next frame).
+func _owe(slot: int, minutes: int) -> void:
+	var bl := ValleySkillLessons.of(session)
+	if bl != null:
+		bl.owe_minutes(slot, minutes)
 
 
 func _cooldown_refusal(days: int) -> Dictionary:
 	return {"ok": false, "error": "cooldown", "reason_text": RankPrivileges.word("refused_cooldown", {"days": days})}
 
 
-func _pay(slot: int, cp: int) -> int:
+## The one way a card here pays or takes money: the real purse, every mirror in step. Returns the purse after, -1 when
+## the slot has none.
+func settle(slot: int, cp: int) -> int:
 	var surf: Variant = session.get(&"surfaces")
 	if not (surf is ValleySurfaces) or not (surf as ValleySurfaces).has_player(slot):
 		return -1
@@ -245,12 +281,24 @@ func _pay(slot: int, cp: int) -> int:
 	return (surf as ValleySurfaces).coin_of(slot)
 
 
+## Routine duty earns standing only up to here, and less the nearer the slot stands to it (VISION 2.1 rule 4, the
+## walked valley's soak, docs/WORLD_VITALITY.md section P2): a watch a day made a newcomer the realm's Councillor
+## within two months and pinned standing and trust at their 1000 clamp for the rest of the year. The watch can carry
+## you as far as Warden (450); past that a realm raises you for deeds that matter, not for shifts.
+const ROUTINE_STANDING_CEILING := 450
+
+
 func _civic_deed(slot: int, fid: String, magnitude: float) -> Dictionary:
 	var prog: Variant = session.get(&"progression")
 	if not (prog is ProgressionWorld):
 		return {}
 	var sid := place_of(slot)
 	var fl := _ledger()
+	var have := int(fl.get_faction_rep(slot, fid).get("standing", 0)) if fl.has_slot(slot) else 0
+	var room := clampf(float(ROUTINE_STANDING_CEILING - have) / float(ROUTINE_STANDING_CEILING), 0.0, 1.0)
+	if room <= 0.0:
+		return {"ok": true, "routine_capped": true, "standing_delta": 0}
+	magnitude *= room
 	if not fl.settlements.has(sid):
 		sid = 0
 	return (prog as ProgressionWorld).dispatch_deed(slot, fid, "civic_service", sid, magnitude, {"note": "rank_verbs"})
@@ -261,21 +309,37 @@ func _realm_wars(fid: String) -> int:
 	return int((fl.factions.get(fid, {}) as Dictionary).get("chronicle_wars", 0)) if fl != null else 0
 
 
-func _volunteer_watch(slot: int, g: Dictionary) -> Dictionary:
-	var vd := RankPrivileges.verb("volunteer_watch")
-	var left := cooldown_left(slot, "volunteer_watch", int(vd.get("cooldown_days", 1)))
-	if left > 0:
-		return _cooldown_refusal(left)
-	var fid := String(g["faction"])
-	var deed := _civic_deed(slot, fid, 1.0)
+func _volunteer_watch(slot: int, g: Dictionary, now: int) -> Dictionary:
 	var st := _st(slot)
-	(st["last_day"] as Dictionary)["volunteer_watch"] = today()
+	var tonight := night_of(now)
+	if tonight <= int((st["last_day"] as Dictionary).get("volunteer_watch", tonight - 1)):
+		return {"ok": false, "error": "cooldown", "reason_text": RankPrivileges.word("refused_night")}
+	var minutes := watch_minutes(now)
+	if minutes <= 0:
+		return {"ok": false, "error": "not_night", "reason_text": RankPrivileges.word("refused_by_day", {"from": "%02d:00" % WATCH_FROM_HOUR})}
+	var fid := String(g["faction"])
+	var deed := _civic_deed(slot, fid, NIGHT_MAGNITUDE)
+	(st["last_day"] as Dictionary)["volunteer_watch"] = tonight
 	st["volunteer"] = int(st["volunteer"]) + 1
+	_owe(slot, minutes)
 	var r := rep(slot)
-	var detail := "A night on the road for %s · standing %+d (now %d) · trust %d" % [realm_name(fid),
-		int(deed.get("standing_delta", 0)), int(r.get("standing", 0)), int(r.get("trust", 0))]
-	return {"ok": true, "audio_cue": "step_stone_1", "badge": "WATCH STOOD", "detail": detail,
-		"notice_line": "You stood a night watch for %s unpaid." % realm_name(fid), "sim_result": {"deed": deed, "rep": r}}
+	var detail := RankPrivileges.word("night_done", {"until": "%02d:00" % WATCH_UNTIL_HOUR}) + " " + standing_words(slot, fid)
+	return {"ok": true, "audio_cue": "step_stone_1", "badge": RankPrivileges.word("night_badge"), "detail": detail,
+		"notice_line": RankPrivileges.word("night_notice", {"realm": realm_name(fid)}), "minutes": minutes,
+		"sim_result": {"deed": deed, "rep": r, "minutes": minutes}}
+
+
+## The two standings a watch moves, each by its name. The hall's book reads the realm's (FactionLedger.get_faction_rep);
+## a house in town asks the town's (get_settlement_rep, which PropertyDeeds is given). They are two numbers on purpose:
+## the realm's follows the crown's quarrels and moves with every deed on the road, the town's only with what was done
+## for the town, and a conquered town keeps its own memory under a new realm. QA audit 4 read one as the other because
+## both were called "standing"; so every card names whose it is.
+func standing_words(slot: int, fid: String) -> String:
+	var fl := _ledger()
+	if fl == null or not fl.has_slot(slot):
+		return ""
+	return RankPrivileges.word("standing_both", {"realm": realm_name(fid), "place": _place_name(place_of(slot)),
+		"realm_n": int(rep(slot).get("standing", 0)), "town_n": int(fl.get_settlement_rep(slot, place_of(slot)).get("standing", 0))})
 
 
 ## The watch's notices: hostile hosts within reach of the place, its unrest, the realm's wars (Chronicle numbers).
@@ -316,19 +380,24 @@ func _watch_shift(slot: int, g: Dictionary) -> Dictionary:
 	var fid := String(g["faction"])
 	var wars := _realm_wars(fid)
 	var pay := int(RankPrivileges.knob(session, "player.watch_shift_pay", 18)) * (2 if wars > 0 else 1)
-	var purse_after := _pay(slot, pay)
-	var deed := _civic_deed(slot, fid, 0.5)
+	var council := ValleyCouncil.of(session)   # B2 factions: a funded watch (council motion fund_watch) pays more
+	if council != null:
+		pay = council.watch_pay(pay, fid)
+	var purse_after := settle(slot, pay)
+	var deed := _civic_deed(slot, fid, SHIFT_MAGNITUDE)
 	var st := _st(slot)
 	(st["last_day"] as Dictionary)["watch_shift"] = today()
 	st["shifts"] = int(st["shifts"]) + 1
 	st["shift_pay_cp"] = int(st["shift_pay_cp"]) + pay
+	_owe(slot, SHIFT_MINUTES)
 	var wn := watch_notices(slot)
-	var detail := "Shift paid %d cp%s · %d hostile band(s), %d under arms near · unrest %d%% · purse %d cp" % [pay,
-		" (war pay)" if wars > 0 else "", int(wn["hostile_parties"]), int(wn["hostile_troops"]),
-		int(round(float(wn["unrest"]) * 100.0)), purse_after]
-	return {"ok": true, "audio_cue": "ui_coin_clink", "badge": "SHIFT +%d CP" % pay, "detail": detail,
-		"notice_line": "The watch of %s paid you %d cp for a shift on the road." % [realm_name(fid), pay],
-		"sim_result": {"pay_cp": pay, "wars": wars, "notices": wn, "deed": deed, "purse": purse_after}}
+	var detail := "%s for %s on the road%s. The watch counts %s near, %d under arms, and the town's unrest at %d in the hundred. %s Your purse holds %s." % [
+		VoiceWords.money(pay), VoiceWords.count(SHIFT_MINUTES / 60, "hour"),
+		", at war pay" if wars > 0 else "", VoiceWords.count(int(wn["hostile_parties"]), "hostile band"), int(wn["hostile_troops"]),
+		int(round(float(wn["unrest"]) * 100.0)), standing_words(slot, fid), VoiceWords.money(purse_after)]
+	return {"ok": true, "audio_cue": "ui_coin_clink", "badge": "Shift paid, %s" % VoiceWords.money(pay), "detail": detail,
+		"notice_line": "The watch of %s paid you %s for a shift on the road." % [realm_name(fid), VoiceWords.money(pay)],
+		"sim_result": {"pay_cp": pay, "wars": wars, "notices": wn, "deed": deed, "purse": purse_after, "minutes": SHIFT_MINUTES}}
 
 
 func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
@@ -357,7 +426,7 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	var rolled := LootRoller.roll_npc_weapon(led.data, biome, place, quartermaster, "Quartermaster",
 		String(vd.get("quality", "middling")), seed_v, year, now_tick(), String(vd.get("weapon_base", "wpn.blade.arming")))
 	if not bool(rolled.get("ok", false)):
-		return {"ok": false, "error": "stores_empty", "reason_text": "The stores have nothing to give (%s)." % String(rolled.get("error", ""))}
+		return {"ok": false, "error": "stores_empty", "reason_text": "The stores have nothing to give."}
 	var it: ItemModel = rolled["item"]
 	var gs: GameSession = session.get(&"game_session") as GameSession
 	var pid := int(gs.slots.person_of(slot)) if gs != null and gs.slots.is_active(slot) else 0
@@ -372,9 +441,9 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 	if purse is ValleyPurse:
 		(purse as ValleyPurse).reconcile(slot)
 	var nm := it.display_name if it.display_name != "" else String(vd.get("weapon_base", "a weapon"))
-	return {"ok": true, "audio_cue": "clang_metal", "badge": "REQUISITIONED",
-		"detail": "%s from the stores of %s · next draw in %d day(s)" % [nm, realm_name(fid), every],
-		"notice_line": "Requisitioned %s from the realm's stores." % nm,
+	return {"ok": true, "audio_cue": "clang_metal", "badge": "Requisitioned",
+		"detail": "%s from the stores of %s. You may draw again %s." % [nm, realm_name(fid), "tomorrow" if every == 1 else "in %s" % VoiceWords.count(every, "day")],
+		"notice_line": "The realm's stores gave you %s." % nm,
 		"sim_result": {"item_id": int(added.get("item_id", 0)), "name": nm, "every_days": every}}
 
 
