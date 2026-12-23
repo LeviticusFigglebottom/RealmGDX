@@ -44,9 +44,9 @@ const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "
 ## Shrubs a bolt, an arrow or a thrown weapon flies through: their boxes are far wider than their leaves. They still
 ## stop bodies and the lens. Such boxes hang on bodies of their own, which bear the meta SHOTS_PASS; whoever casts for
 ## a shot goes on past such a body.
-const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket"]
+const SHOTS_FLY_THROUGH: Array[String] = ["hazel", "hawthorn", "holly", "briar", "oak_young", "thicket", "juniper_low", "gorse", "maquis", "bay_shrub", "creosote_bush", "thornbush", "witch_bramble"]
 ## Of these only the wood stops a shot: their old boxes stay for bodies and the lens, and narrow ones inside them take the shot.
-const SHOTS_MEET_WOOD: Array[String] = ["deadfall", "apple_wild"]
+const SHOTS_MEET_WOOD: Array[String] = ["deadfall"]
 const SHOTS_PASS := &"shots_pass"
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
@@ -436,7 +436,49 @@ func _build_variant(vname: String) -> Array:
 
 ## Whether a box of boxes_for() lets a shot through.
 static func lets_through(bx: Array) -> bool:
-	return bx.size() > 2 and bool(bx[2])
+	return bx.size() > 2 and bx[2] is bool and bool(bx[2])
+
+
+## Whether a box stands for shots alone, inside the ones a body meets.
+static func only_shots(bx: Array) -> bool:
+	return bx.size() > 2 and bx[2] is bool and not bool(bx[2])
+
+
+## Whether a box stands for something round (a bole, a thick bough): it is made with eight sides.
+static func is_round(bx: Array) -> bool:
+	return bx.size() > 4 and bool(bx[4])
+
+
+## The corners a stem's shape is given by, as parts of its box; none for a box and for a bough, which is a prism of eight sides.
+static func corners_of(bx: Array) -> PackedVector3Array:
+	return bx[5] if bx.size() > 5 else PackedVector3Array()
+
+
+## The collision shape of a box of boxes_for(), `size` as it stands in the world. A round one has the corners `corners`, or eight sides,
+## that lie on the bole as it is drawn: a square one stopped shots and shoulders a hand's breadth beside the bark. One shape either way.
+static func shape_of(size: Vector3, eight: bool, corners := PackedVector3Array()) -> Shape3D:
+	if not eight:
+		var bs := BoxShape3D.new()
+		bs.size = size
+		return bs
+	var pts := PackedVector3Array()
+	for q: Vector3 in corners:
+		pts.append(q * size)
+	for k in (8 if corners.is_empty() else 0):
+		var a := TAU * (float(k) + 0.5) / 8.0
+		for y: float in [-0.5, 0.5]:
+			pts.append(Vector3(cos(a) * size.x * 0.5, y * size.y, sin(a) * size.z * 0.5))
+	var cs := ConvexPolygonShape3D.new()
+	cs.points = pts
+	cs.set_meta(&"size", size)
+	return cs
+
+
+## How large a plant's collision shape is, box or prism; ZERO for any other.
+static func size_of(shape: Shape3D) -> Vector3:
+	if shape is BoxShape3D:
+		return (shape as BoxShape3D).size
+	return shape.get_meta(&"size", Vector3.ZERO)
 
 
 ## How a box of boxes_for() lies in its plant: upright, but for a bough's.
@@ -446,8 +488,8 @@ static func lie_of(bx: Array) -> Basis:
 
 ## The boxes `bl` of a plant (`stout`: a tree's thick wood, FineMesh), each with a third entry where shots are told apart: true, a shot flies through; false, wood added for
 ## shots alone, inside the others (Fine.wood_boxes).
-static func for_shots(v: String, arr: Array, bl: Array, fine: bool, stout: Variant = null) -> Array:
-	var wood: Array = Fine.wood_boxes(v, arr, bl) if fine and v in SHOTS_MEET_WOOD else []
+static func for_shots(v: String, _arr: Array, bl: Array, fine: bool, stout: Variant = null) -> Array:
+	var wood: Array = Fine.wood_boxes(v, bl) if fine and v in SHOTS_MEET_WOOD else []
 	var tree := not v in SHOTS_FLY_THROUGH and stout is Array
 	if not v in SHOTS_FLY_THROUGH and wood.is_empty() and not tree:
 		return bl
@@ -455,7 +497,8 @@ static func for_shots(v: String, arr: Array, bl: Array, fine: bool, stout: Varia
 	for bx: Array in bl:
 		# A tree's crown is leaves to a shot; its post stops one as it stops a walker.
 		var crown := (bx[0] as Vector3).y - (bx[1] as Vector3).y * 0.5 > Fine.CLEAR_M
-		out.append([bx[0], bx[1], true] if crown or not tree or not wood.is_empty() else [bx[0], bx[1]])
+		var open := crown or not tree or not wood.is_empty()
+		out.append([bx[0], bx[1], true] + bx.slice(3) if open else bx)
 	out.append_array(wood)
 	if tree:
 		out.append_array(Fine.stout_boxes(stout as Array))

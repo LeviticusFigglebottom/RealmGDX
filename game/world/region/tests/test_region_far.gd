@@ -97,6 +97,49 @@ static func _mm_box(mmi: MultiMeshInstance3D) -> AABB:
 
 
 ## Surfaces of the MeshInstance3Ds under a site's node: its draw calls in the colour pass.
+## Far trees against the far ground under their feet, as it lies under shown blocks and as it rises past them.
+func _feet(rg: RegionPager, design: RegionDesign, where: String) -> void:
+	var lk := RegionBiomeLook.new()                          # only its presence counts here: the ground is told, not coloured
+	var pages := {}
+	var low := PackedFloat32Array()
+	var high := PackedFloat32Array()
+	var K := int(RegionGrid.PAGE_M / RegionPager.FAR_CELL)
+	for q: RegionPager.Quad in rg._quads:
+		if q.state != RegionPager.LIVE:
+			continue
+		var p := q.page.id
+		if not pages.has(p):
+			pages[p] = RegionPager.far_ground_arrays(design, p, rg._ring_cols, lk)
+		var v: PackedVector3Array = pages[p][Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = pages[p][Mesh.ARRAY_TEX_UV]
+		var at := {}                                         # cell -> its first vertex
+		for i in range(0, v.size(), 4):
+			at[Vector2i(int(floor(v[i].x / RegionPager.FAR_CELL)), int(floor(v[i].z / RegionPager.FAR_CELL)))] = i
+		for sp: String in q.far:
+			var f: PackedFloat32Array = q.far[sp]
+			for o in range(0, f.size(), FloraField.STRIDE * 7):          # one tree in seven
+				var t := Vector3(f[o + 3], f[o + 7], f[o + 11])
+				var c := Vector2i(int(floor(t.x / RegionPager.FAR_CELL)), int(floor(t.z / RegionPager.FAR_CELL)))
+				if not at.has(c):
+					continue
+				var b: int = at[c]
+				var fx := (t.x - v[b].x) / RegionPager.FAR_CELL
+				var fz := (t.z - v[b].z) / RegionPager.FAR_CELL
+				var sunk := lerpf(lerpf(v[b].y, v[b + 1].y, fx), lerpf(v[b + 3].y, v[b + 2].y, fx), fz)
+				var rise := lerpf(lerpf(uv[b].y, uv[b + 1].y, fx), lerpf(uv[b + 3].y, uv[b + 2].y, fx), fz) - RegionPager.FAR_KIND
+				low.append(t.y - sunk)
+				high.append(t.y - sunk - rise)
+	low.sort()
+	high.sort()
+	var n := low.size()
+	if n == 0:
+		_ok(false, "%s: no far tree to measure" % where)
+		return
+	print("     %s: %d trunks on %d pages. Foot over the far ground, median / 95 in 100 / worst: under shown blocks %.2f / %.2f / %.2f m, past them %.2f / %.2f / %.2f m" % [
+		where, n, pages.size(), low[n / 2], low[n * 95 / 100], low[n - 1], high[n / 2], high[n * 95 / 100], high[n - 1]])
+	_ok(n >= 40 and high[n / 2] < 0.3 and high[n * 95 / 100] < 0.6 and high[n * 5 / 100] > -0.8, "%s: past the shown blocks the trees stand on the far ground (5 in 100 more than %.2f m deep)" % [where, -high[n * 5 / 100]])
+
+
 ## The farmstead's views (PADS.md section 8, and two from afar), counted: [name, eye, looking at, far plane].
 static func _views(rg: RegionPager, st: Dictionary) -> Array:
 	var y := float(st["y"])
@@ -201,6 +244,11 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var smoke: MultiMeshInstance3D = rg.site_smoke.get(owner.page.id)
 	print("     chimney smoke of page %s: %s" % [owner.page.id, ("%d puffs, 1 MultiMesh" % smoke.multimesh.instance_count) if smoke != null else "none (no chimney cap on its buildings)"])
 	# Before and after: the same site built with each part its own mesh (as before) and merged per material.
+	# Its houses were let go once the stand-in had them: a focus 490 m off asks for them again, as a rider's coming does.
+	at[0] = Vector3(c.x + 490.0, y + 2.0, c.y)
+	t0 = Time.get_ticks_msec()
+	while not rg.sites_kit.site_ready(st) and Time.get_ticks_msec() - t0 < 300000:
+		await process_frame
 	var ow := rg.overworld
 	var old := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), false)
 	var new := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), true)
@@ -567,6 +615,14 @@ func _run() -> void:
 			quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
 		_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end%s; no block keeps a far MultiMesh of its own (%d)" % [checked, ", and is their visibility parent" if rg.far_tree_parent else "", block_far])
 		_ok(cam_bad == 0 and cams_checked > 0 and (both == 0 or not rg.far_tree_parent), "from %d camera-block-species cases round the live quads every tree is drawn as exactly one mesh (%d not); the middle and the quad's both drawn in %d (far_tree_parent %s)" % [cams_checked, cam_bad, both, rg.far_tree_parent])
+
+	if VoxelOverworld.Bank.Fine.on():
+		_feet(rg, design, "round (300, 0)")
+		at[0] = Vector3(-600.0, 5.0, -315.0)               # the blighted land of seed 1: a wood seen over bare ground
+		t0 = Time.get_ticks_msec()
+		while not rg.far_trees_settled([at[0]] as Array[Vector3]) and Time.get_ticks_msec() - t0 < 180000:
+			await process_frame
+		_feet(rg, design, "round (-600, -315)")
 
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()

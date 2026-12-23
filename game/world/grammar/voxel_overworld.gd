@@ -673,6 +673,7 @@ func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(sx, field.surface_at(sx, sz) - sink, sz))
 
 
+const FOOT_M := 1.4                  # no shrub, stone or log stands nearer to a tree: its bole would come up through it
 const SCATTER_M := 3.0               # one tree or shrub candidate per cell of this lattice (cell 0 starts at world -256)
 
 
@@ -692,6 +693,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 	# cell is filled exactly as the one loop did. A page's block is scanned in line: it is already on a worker.
 	var rows_out: Array = []
 	rows_out.resize(n)
+	var flora_of: RefCounted = page_flora if is_instance_valid(page_flora) else home_flora
+	var climbers := is_instance_valid(flora_of)
 	var scan_row := func(k: int) -> void:
 		var gj := gj0 + k
 		var row: Array = []
@@ -709,7 +712,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			if road < 2.2 or river < 1.2 or y < field.water_level + 0.3:
 				continue
 			var slope := field.slope_at(x, z)
-			if slope > 0.8:
+			if slope > (0.95 if climbers else 0.8):
 				continue
 			var fw := float(b["forest_weight"])
 			var clump := ValleyLandscapeBuilder._vnoise(x * 0.028 + 9.0, z * 0.028 - 4.0, s + 211)
@@ -759,14 +762,20 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			var hr := field.height_range(x, z, 0.7, 0.7)
 			# Trees may straddle a step (the trunk foot is buried); undergrowth stands on one plateau, or a terrace
 			# would cut it into loose bits.
-			if is_tree:
-				if hr.y - hr.x > 0.55:
+			var rise := hr.y - hr.x
+			var steep := rise > 0.55 or slope > 0.8
+			if is_tree or steep:
+				# On a slope only what can hold there, never on bare rock nor on a road's cut bank.
+				if steep and (not climbers or road < 8.0 or mat == F.Mat.ROCK or mat == F.Mat.SCREE or mat == F.Mat.GRAVEL):
 					continue
-			elif not field.is_flat(x, z, 1.5, 1.5):
+				if steep and rise > float(flora_of.call(&"climb", vname)):
+					continue
+			elif not field.is_flat(x, z, 1.5, 1.5) and not (climbers and rise > 0.0 and float(flora_of.call(&"climb", vname)) > 0.0 and road >= 8.0):
 				continue
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
+			# A tree stands with its downhill foot in the ground, a shrub half way up its step.
 			var foot := field.surface_range(x, z, 0.35, 0.35)
-			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06)
+			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06) if is_tree or rise < 0.1 else foot.x + (foot.y - foot.x) * 0.35
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / REGION_M), int((z + 256.0) / REGION_M), vname]
@@ -778,9 +787,17 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 	else:
 		var scan_grp := WorkerThreadPool.add_group_task(scan_row, n, -1, true, "voxel flora scan")
 		LoadTrace.wait_group(scan_grp)
+	var feet := {}                      # lattice cell -> where its tree stands
+	for k in n:
+		for e: Array in rows_out[k]:
+			if bool(e[2]):
+				var foot := Vector2(float(e[3]), float(e[4]))
+				feet[Vector2i(((foot + Vector2(256.0, 256.0)) / G).floor())] = foot
 	for k in n:
 		for e: Array in rows_out[k]:
 			var key: String = e[0]
+			if not bool(e[2]) and _at_a_foot(feet, Vector2(float(e[3]), float(e[4])), within):
+				continue
 			if not buckets.has(key):
 				buckets[key] = []
 			(buckets[key] as Array).append(e[1])
@@ -794,6 +811,20 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				under_n += 1
 				_count(x, z, "undergrowth")
 	return Vector2i(tree_n, under_n)
+
+
+## True if a shrub at `p` would stand in a tree's foot. A page's block knows nothing of the trees beyond its edge, which belong to the
+## next one, so there it keeps the same way from the edge itself.
+func _at_a_foot(feet: Dictionary, p: Vector2, within: Rect2) -> bool:
+	if _page and not within.grow(-FOOT_M).has_point(p):
+		return true
+	var at := Vector2i(((p + Vector2(256.0, 256.0)) / SCATTER_M).floor())
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var foot: Vector2 = feet.get(at + Vector2i(i, j), Vector2.INF)
+			if foot.distance_squared_to(p) < FOOT_M * FOOT_M:
+				return true
+	return false
 
 
 # ---- what RegionPager uses of this class: a page block's scatter, cover and water are Belorgard's own code over the
@@ -1159,7 +1190,7 @@ static func release_shapes(b: CollisionObject3D) -> void:
 ## Trees, rocks, thickets and deadfall collide: one static body per 128 m region, its boxes (Bank.boxes) shared
 ## between every instance of a variant. No child nodes: the shapes hang on the body's shape owners.
 func _build_flora_collision(buckets: Dictionary) -> void:
-	var shapes := {}                    # "name|k" -> BoxShape3D
+	var shapes := {}                    # "name|k" -> its shape
 	var bodies := {}                    # "rx|rz" -> StaticBody3D; what a shot flies through on another, "rx|rz|open"
 	var croot := Node3D.new()
 	croot.name = "FloraCollision"
@@ -1181,7 +1212,7 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 			var qs := xf.basis.x.length() if fine else sc
 			for k in bl.size():
 				var open := Bank.lets_through(bl[k])
-				var wood := not open and (bl[k] as Array).size() > 2
+				var wood := Bank.only_shots(bl[k])
 				var bkey := parts[0] + "|" + parts[1] + ("|open" if open else ("|wood" if wood else ""))
 				if not bodies.has(bkey):
 					var body := StaticBody3D.new()
@@ -1195,11 +1226,9 @@ func _build_flora_collision(buckets: Dictionary) -> void:
 				var b: StaticBody3D = bodies[bkey]
 				var skey := "%s|%d|%.2f" % [vname, k, qs]
 				if not shapes.has(skey):
-					var bs := BoxShape3D.new()
-					bs.size = (bl[k][1] as Vector3) * qs
-					shapes[skey] = bs
+					shapes[skey] = Bank.shape_of((bl[k][1] as Vector3) * qs, Bank.is_round(bl[k]), Bank.corners_of(bl[k]))
 				var o := b.create_shape_owner(b)
-				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
+				b.shape_owner_add_shape(o, shapes[skey] as Shape3D)
 				b.shape_owner_set_transform(o, Transform3D(rot * Bank.lie_of(bl[k]), xf * (bl[k][0] as Vector3)))
 				n += 0 if wood else 1
 	stats["flora_col_boxes"] = n

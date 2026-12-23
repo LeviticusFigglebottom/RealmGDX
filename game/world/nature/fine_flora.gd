@@ -8,7 +8,7 @@ extends "res://world/nature/fine_mesh.gd"
 ##   far   faceted masses of the same outline and colours (beyond).
 ## Lengths are metres before VoxelFloraBank.TREE_SCALE. Pure: seeded hashes only; any thread.
 
-const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
+const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "stilts", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall"]
 ## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
 ## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
@@ -18,13 +18,15 @@ const HABITS := {
 	"lime": {"wide": 0.27, "stem": 0.24, "up": 1.1, "lean": 0.02, "kink": 0.08, "rings": [[0.36, 0.40, 5, 0.50, 0.95], [0.54, 0.46, 5, 0.54, 1.0], [0.72, 0.36, 4, 0.52, 1.05], [0.88, 0.0, 1, 0.52, 1.15]]},
 	"ash": {"wide": 0.25, "stem": 0.46, "up": 1.9, "lean": 0.03, "kink": 0.10, "rings": [[0.56, 0.52, 4, 0.36, 0.80], [0.71, 0.60, 5, 0.36, 0.85], [0.85, 0.34, 4, 0.34, 0.95], [0.96, 0.0, 1, 0.28, 1.2]]},
 	"beech": {"wide": 0.42, "stem": 0.28, "up": 0.25, "lean": 0.03, "kink": 0.06, "rings": [[0.40, 0.74, 7, 0.40, 0.46], [0.53, 0.66, 6, 0.42, 0.52], [0.68, 0.52, 5, 0.42, 0.56], [0.84, 0.18, 3, 0.42, 0.66]]},
+	"yew": {"wide": 0.52, "stem": 0.16, "up": 0.6, "lean": 0.05, "kink": 0.34, "rings": [[0.42, 0.74, 7, 0.30, 0.44], [0.60, 0.52, 5, 0.34, 0.50], [0.80, 0.22, 3, 0.32, 0.58]]},
 	"maple": {"wide": 0.32, "stem": 0.30, "up": 0.8, "lean": 0.05, "kink": 0.14, "rings": [[0.46, 0.50, 5, 0.50, 0.80], [0.66, 0.46, 5, 0.52, 0.84], [0.84, 0.06, 2, 0.52, 0.84]]},
 	"rowan": {"wide": 0.24, "stem": 0.30, "up": 1.6, "lean": 0.10, "kink": 0.18, "rings": [[0.50, 0.40, 4, 0.48, 1.0], [0.72, 0.36, 3, 0.46, 1.0], [0.90, 0.0, 1, 0.42, 1.1]]},
 	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
 	"poplar": {"wide": 0.105, "stem": 0.12, "up": 3.0, "lean": 0.01, "kink": 0.05, "rings": [[0.27, 0.30, 3, 0.74, 1.7], [0.44, 0.34, 3, 0.78, 1.8], [0.61, 0.30, 3, 0.72, 1.8], [0.77, 0.14, 2, 0.66, 1.9], [0.92, 0.0, 1, 0.46, 2.2]]},
 }
-const HEAD_M := 3.45                 # crowns collide from here up: over a rider's head on the smallest tree, its foot sunk in a slope
+const HEAD_M := 4.05                 # crowns collide from here up: 2.9 m over the ground at its bole on the smallest tree (x 1.09), sunk 1.5 m into the steepest slope one holds on
 const BOLE_M := 1.15                 # a bole's post is as wide as the bole is here, over the flare of its roots
+const MOST_STEMS := 14                 # more stems than these under a crown are one box to a body
 const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
 
 
@@ -91,7 +93,7 @@ static func boxes(arr: Array, tree: bool) -> Array:
 			low = maxf(low, minf(y1, CLEAR_M))
 	var out: Array = []
 	if hi.x > lo.x:
-		out.append([Vector3((lo.x + hi.x) * 0.5, low * 0.5, (lo.y + hi.y) * 0.5), Vector3(hi.x - lo.x, low, hi.y - lo.y)])
+		out.append_array(_posts(arr, Rect2(lo, hi - lo), low))
 	if not keep.is_empty():
 		var up := arr.duplicate()
 		up[Mesh.ARRAY_INDEX] = keep
@@ -104,28 +106,16 @@ static func boxes(arr: Array, tree: bool) -> Array:
 	return out
 
 
-## The wood of a plant that a shot meets, in narrow boxes, each inside one of its collision boxes `bl` so a walker meets nothing new.
-static func wood_boxes(v: String, arr: Array, bl: Array) -> Array:
+## The wood of a fallen trunk that a shot meets, in narrow boxes, each inside one of its collision boxes `bl` so a walker meets nothing new.
+static func wood_boxes(v: String, bl: Array) -> Array:
 	var cut: Array[AABB] = []
-	if v == "deadfall":
-		var q: Dictionary = (load("res://world/foliage/voxel_flora_bank.gd").call(&"fine_spec", v) as Dictionary)["p"]
-		var l := float(q["length"])
-		var g := float(q["girth"])
-		for part: Array in [[-l * 0.5 - 0.28, -l * 0.5, 1.25], [-l * 0.5, 0.0, 0.90], [0.0, l * 0.5, 0.72]]:      # the roots, the thick half, the thin
-			var x0 := float(part[0])
-			var rad := g * float(part[2])
-			cut.append(AABB(Vector3(x0, 0.0, -rad), Vector3(float(part[1]) - x0, g * 0.74 + rad, rad * 2.0)))
-	else:
-		var y := 0.45                                    # below it the roots spread: the first slice reaches down to the ground
-		while y < CLEAR_M - 0.05:
-			var y1 := minf(y + 0.25, CLEAR_M)
-			var foot := _girth(arr, y, y1)
-			if not cut.is_empty() and maxf(foot.size.x, foot.size.y) > 1.25 * maxf(cut[-1].size.x, cut[-1].size.z):
-				foot = Rect2(cut[-1].position.x, cut[-1].position.z, cut[-1].size.x, cut[-1].size.z)       # boughs set in here: the bole goes on as it was
-			if foot.size.x > 0.0:
-				var bot := y if not cut.is_empty() else 0.0
-				cut.append(AABB(Vector3(foot.position.x, bot, foot.position.y), Vector3(foot.size.x, y1 - bot, foot.size.y)))
-			y = y1
+	var q: Dictionary = (load("res://world/foliage/voxel_flora_bank.gd").call(&"fine_spec", v) as Dictionary)["p"]
+	var l := float(q["length"])
+	var g := float(q["girth"])
+	for part: Array in [[-l * 0.5 - 0.28, -l * 0.5, 1.25], [-l * 0.5, 0.0, 0.90], [0.0, l * 0.5, 0.72]]:      # the roots, the thick half, the thin
+		var x0 := float(part[0])
+		var rad := g * float(part[2])
+		cut.append(AABB(Vector3(x0, 0.0, -rad), Vector3(float(part[1]) - x0, g * 0.74 + rad, rad * 2.0)))
 	var out: Array = []
 	for c: AABB in cut:
 		for bx: Array in bl:
@@ -135,7 +125,183 @@ static func wood_boxes(v: String, arr: Array, bl: Array) -> Array:
 	return out
 
 
-## The bole over the walkers' post and the thick boughs, as boxes along them for shots alone: [middle, size, false, how it lies].
+## What stands of a tree between the ground and `low`, a body of its own to each stem, as its drawn corners span it: a straight bole is one; a
+## bent one is cut where it bends, several stems stand each for itself. `whole`: all of the wood there seen from above, the upright
+## box that takes their place where there are more stems than MOST_STEMS.
+static func _posts(arr: Array, whole: Rect2, low: float) -> Array:
+	var square: Array = [[Vector3(whole.get_center().x, low * 0.5, whole.get_center().y), Vector3(whole.size.x, low, whole.size.y)]]
+	var out: Array = []
+	var stems := _stems(arr, low)
+	if stems.size() > MOST_STEMS:
+		return square
+	for tris: PackedVector3Array in stems:
+		var y0 := INF
+		var y1 := -INF
+		for q: Vector3 in tris:
+			y0 = minf(y0, q.y)
+			y1 = maxf(y1, q.y)
+		y1 = minf(y1, low)
+		var from := maxf(y0, minf(BOLE_M, y1 - 0.3))        # over the flare of the roots, which are stepped over
+		if y1 - from < 0.15:
+			continue
+		_stem_posts(tris, from, y1, 0.0 if y0 < 0.3 else from, 3 if stems.size() <= 4 else 1, out)
+	return out if not out.is_empty() else square
+
+
+## The wood a body could meet, stem by stem: the sides that hang together, corner on corner, as [a, b, c, a, b, c...].
+static func _stems(arr: Array, low: float) -> Array:
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var up := {}                                            # a corner -> the corner that speaks for it
+	var root := func(k: Vector3i) -> Vector3i:
+		var at: Vector3i = k
+		var over: Vector3i = up[at]
+		while over != at:
+			var next: Vector3i = up[over]
+			up[at] = next
+			at = next
+			over = up[at]
+		return at
+	var own: Array[Vector3i] = []
+	var from: PackedInt32Array = []
+	for t in range(0, ii.size(), 3):
+		if kinds[ii[t]].y <= 1.5:
+			continue
+		var ks: Array[Vector3i] = []
+		for k in 3:
+			var key := Vector3i((vv[ii[t + k]] * 500.0).round())
+			if not up.has(key):
+				up[key] = key
+			ks.append(key)
+		up[root.call(ks[1])] = root.call(ks[0])
+		up[root.call(ks[2])] = root.call(ks[0])
+		own.append(ks[0])
+		from.append(t)
+	var by := {}
+	for i in own.size():
+		var r0: Vector3i = root.call(own[i])
+		if not by.has(r0):
+			by[r0] = PackedVector3Array()
+		for k in 3:
+			by[r0].append(vv[ii[from[i] + k]])
+	var out: Array = []
+	for r1: Vector3i in by:
+		var tris: PackedVector3Array = by[r1]
+		var y0 := INF
+		var y1 := -INF
+		for q: Vector3 in tris:
+			y0 = minf(y0, q.y)
+			y1 = maxf(y1, q.y)
+		if y1 < BOLE_M or y0 > low - 0.15:                  # roots and young shoots, and what begins over the head
+			continue
+		var mid := _cut(tris, clampf((maxf(y0, BOLE_M) + minf(y1, low)) * 0.5, y0 + 0.01, y1 - 0.01))
+		var box := _span(mid)
+		if minf(box.size.x, box.size.y) * 0.5 < 0.05:              # a twig
+			continue
+		if tris.size() <= 6:                                 # a leaf of wood (a fin's one side): a body needs some thickness
+			var nm := (tris[1] - tris[0]).cross(tris[2] - tris[0]).normalized() * 0.03
+			var both := PackedVector3Array()
+			for q2: Vector3 in tris:
+				both.append(q2 + nm)
+			for q3: Vector3 in tris:
+				both.append(q3 - nm)
+			tris = both
+		out.append(tris)
+	return out
+
+
+## Where the plane at height y cuts a stem.
+static func _cut(tris: PackedVector3Array, y: float) -> PackedVector3Array:
+	var on := PackedVector3Array()
+	for t in range(0, tris.size(), 3):
+		for k in 3:
+			var a := tris[t + k]
+			var b := tris[t + posmod(k + 1, 3)]
+			if (a.y - y) * (b.y - y) < 0.0:
+				on.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
+	return on
+
+
+static func _span(on: PackedVector3Array) -> Rect2:
+	if on.is_empty():
+		return Rect2()
+	var out := Rect2(on[0].x, on[0].z, 0.0, 0.0)
+	for q: Vector3 in on:
+		out = out.expand(Vector2(q.x, q.z))
+	return out
+
+
+## The bodies of one stem from y0 to y1, the lowest drawn down to `foot`; cut in two, `deep` times at most, where the stem leaves the
+## line between its ends or swells.
+static func _stem_posts(tris: PackedVector3Array, y0: float, y1: float, foot: float, deep: int, out: Array) -> void:
+	var lo := _span(_cut(tris, y0 + 0.013))
+	var hi := _span(_cut(tris, y1 - 0.013))
+	var half := _span(_cut(tris, (y0 + y1) * 0.5 + 0.001))
+	if half.size.x <= 0.0:
+		return
+	var r_lo := maxf(lo.size.x, lo.size.y)
+	var r_hi := maxf(hi.size.x, hi.size.y)
+	var r_mid := maxf(half.size.x, half.size.y)
+	var off := ((lo.get_center() + hi.get_center()) * 0.5).distance_to(half.get_center())
+	if deep > 0 and y1 - y0 > 0.2 and (off > maxf(0.03, r_mid * 0.12) or maxf(r_lo, maxf(r_hi, r_mid)) > 1.35 * maxf(minf(r_lo, minf(r_hi, r_mid)), 0.01)):
+		var y := (y0 + y1) * 0.5
+		_stem_posts(tris, y0, y, foot, deep - 1, out)
+		_stem_posts(tris, y, y1, y, deep - 1, out)
+		return
+	var a := Vector3(lo.get_center().x, y0, lo.get_center().y)
+	var b := Vector3(hi.get_center().x, y1, hi.get_center().y)
+	if r_lo <= 0.0 or r_hi <= 0.0:                          # a tip: straight up through its middle
+		a = Vector3(half.get_center().x, y0, half.get_center().y)
+		b = Vector3(half.get_center().x, y1, half.get_center().y)
+	var per := (b - a) / (y1 - y0)                          # how far the axis goes for each metre up
+	a -= per * (y0 - minf(foot, y0))
+	var up := per.normalized()
+	var side := (Vector3.RIGHT - up * up.x).normalized()
+	var lie := Basis(side, up, side.cross(up))
+	# The body the drawn corners between those heights span, down to the foot along the axis.
+	var on := PackedVector3Array()
+	var turned := lie.transposed()
+	for q: Vector3 in tris:
+		if q.y >= y0 and q.y <= y1:
+			on.append(turned * (q - a))
+	for y2: float in [y0 + 0.001, y1 - 0.001]:
+		for q2: Vector3 in _cut(tris, y2):
+			on.append(turned * (q2 - a))
+			if y2 < y0 + 0.01 and foot < y0:
+				on.append(turned * (q2 - per * (y0 - foot) - a))
+	if on.size() < 6:
+		return
+	var box := AABB(on[0], Vector3.ZERO)
+	for q3: Vector3 in on:
+		box = box.expand(q3)
+	if box.size.x < 0.02 or box.size.y < 0.02 or box.size.z < 0.02:
+		return
+	out.append([a + lie * box.get_center(), box.size, null, lie, true, _corners(on, box)])
+
+
+## The corners that make the hull of `on`, two dozen at most, as parts of its box (-0.5 .. 0.5).
+static func _corners(on: PackedVector3Array, box: AABB) -> PackedVector3Array:
+	var unit := PackedVector3Array()
+	for q: Vector3 in on:
+		unit.append((q - box.get_center()) / box.size)
+	var got := {}
+	for k in 12:
+		var a := TAU * (float(k) + 0.5) / 12.0
+		for tilt: float in [-0.5, 0.5]:
+			var way := Vector3(cos(a), tilt, sin(a))
+			var best := unit[0]
+			for q2: Vector3 in unit:
+				if q2.dot(way) > best.dot(way):
+					best = q2
+			got[best] = true
+	var out := PackedVector3Array()
+	for c: Vector3 in got:
+		out.append(c)
+	return out
+
+
+## The bole over the walkers' post and the thick boughs, as prisms along them for shots alone: [middle, size, false, how it lies].
 static func stout_boxes(stout: Array) -> Array:
 	var out: Array = []
 	for w: Array in stout:
@@ -147,31 +313,8 @@ static func stout_boxes(stout: Array) -> Array:
 			a = a.lerp(b, (CLEAR_M - 0.1 - a.y) / (b.y - a.y))
 		var up := (b - a).normalized()
 		var side := up.cross(Vector3.BACK if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
-		out.append([(a + b) * 0.5, Vector3(float(w[2]) * 2.0, a.distance_to(b), float(w[2]) * 2.0), false, Basis(side, up, side.cross(up))])
+		out.append([(a + b) * 0.5, Vector3(float(w[2]) * 2.0, a.distance_to(b), float(w[2]) * 2.0), false, Basis(side, up, side.cross(up)), true])
 	return out
-
-
-## The wood of a mesh between two heights, seen from above.
-static func _girth(arr: Array, y0: float, y1: float) -> Rect2:
-	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
-	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	var lo := Vector2(INF, INF)
-	var hi := Vector2(-INF, -INF)
-	for t in range(0, ii.size(), 3):
-		if kinds[ii[t]].y <= 1.5:
-			continue
-		for k in 3:
-			var a := vv[ii[t + k]]
-			var b := vv[ii[t + posmod(k + 1, 3)]]
-			var on := PackedVector3Array([a]) if a.y >= y0 and a.y <= y1 else PackedVector3Array()
-			for y: float in [y0, y1]:
-				if (a.y - y) * (b.y - y) < 0.0:
-					on.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
-			for q in on:
-				lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.z))
-				hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.z))
-	return Rect2(lo, hi - lo) if hi.x > lo.x else Rect2()
 
 
 ## One plant at one level. `groups`: role -> [hex or linear Color...]; `glows`: roles that glow -> true.
@@ -236,6 +379,7 @@ func grow(form: String) -> void:
 		"weeping": _weeping()
 		"bearded": _bearded()
 		"knees": _knees()
+		"stilts": _stilts()
 		"flat_crown": _flat_crown()  # theme-lint: ok (a tree's crown)
 		"palm": _palm()
 		"tree_fern": _tree_fern()
@@ -263,6 +407,7 @@ func _broad() -> void:
 	var lean := Vector3(r() - 0.5, 0, r() - 0.5) * h * num("tilt", 0.16)
 	var bole := h * num("bole", 0.70)
 	var moss := num("moss", 0.55)
+	bark_skin = "furrow"
 	var pts := trunk(bole, girth, girth * 0.55, lean, num("kink", 0.35), "bark", 8, 5 if h < 5.0 else 7, moss)
 	roots(int(num("roots", 5.0)), girth * 2.6, girth, girth * 2.2, "bark", moss)
 	var top := pts[pts.size() - 1]
@@ -337,6 +482,8 @@ func _habit(hb: Dictionary) -> void:
 	var moss := num("moss", 0.55)
 	stream(50)
 	var bole := h * 0.86
+	bark_skin = {"beech": "scar", "ash": "lattice"}.get(String(p.get("habit", "")), "furrow")
+	airy = num("airy", 0.0) > 0.0
 	var pts := trunk(bole, girth, girth * 0.26, Vector3(r() - 0.5, 0, r() - 0.5) * h * float(hb["lean"]) * 2.0, float(hb["kink"]) * h * 0.13, "bark", 9, 7, moss)
 	roots(int(num("roots", 6.0)), girth * 2.4, girth, girth * 2.0, "bark", moss)
 	var rings: Array = hb["rings"]
@@ -358,6 +505,32 @@ func _habit(hb: Dictionary) -> void:
 			var tall := float(rg[4])
 			ce.y = maxf(ce.y, CLEAR_M + q * tall * 1.12)
 			spots.append([ce, q, tall, lerpf(0.86, 1.08, float(k) / maxf(float(rings.size() - 1), 1.0)) * rr(0.94, 1.06)])
+	# A tree at the wood's edge or alone in a field: a skirt of low boughs, and a crown the wind has been at (`skirt` boughs, `broken` 0..1).
+	var broken := num("broken", 0.0)
+	if broken > 0.0:
+		stream(220)
+		var kept: Array = []
+		for i in spots.size():
+			var s0: Array = spots[i]
+			var gone := r() < broken * 0.32 and i > 0
+			var size_k := rr(1.0 - broken * 0.8, 1.0 + broken * 0.55)
+			var at := (s0[0] as Vector3) + Vector3(rr(-1, 1), rr(-0.4, 0.7), rr(-1, 1)) * w * broken * 0.42
+			var q0 := float(s0[1]) * size_k
+			at.y = maxf(at.y, CLEAR_M + q0 * float(s0[2]) * 1.12)
+			if not gone:
+				kept.append([at, q0, s0[2], s0[3]])
+		spots = kept
+	var skirt := int(num("skirt", 0.0))
+	if skirt > 0:
+		stream(230)
+		var turn2 := r() * TAU
+		for i in skirt:
+			var a4 := turn2 + TAU * (float(i) + rr(-0.35, 0.35)) / float(skirt)
+			var q4 := w * rr(0.17, 0.30)
+			var out4 := w * rr(0.62, 1.04)
+			var y4 := CLEAR_M + q4 * 0.52 + rr(0.0, 0.10) * h
+			var st := along(pts, y4 / bole)
+			spots.append([Vector3(st.x + cos(a4) * out4, y4, st.z + sin(a4) * out4), q4, 0.46, rr(0.80, 0.94)])
 	stream(240)
 	var limbs := 0
 	for s: Array in spots:
@@ -394,24 +567,10 @@ func _birch() -> void:
 	var h := num("height", 90.0) / 16.0 * 1.12
 	var girth := 0.115 + h * 0.008
 	stream(50)
+	bark_skin = "dash" if has("mark") else ""
+	airy = true
 	var pts := trunk(h, girth, 0.028, Vector3(r() - 0.5, 0, r() - 0.5) * 1.5, 0.30, "bark", 7, 9, 0.0)
-	roots(4, girth * 2.0, girth, girth * 1.6, "mark" if has("mark") else "bark", 0.0)
-	if lod == NEAR and has("mark"):
-		stream(150)
-		for i in int(num("marks", 24.0)):
-			var t := rr(0.03, 0.78)
-			var q := along(pts, t)
-			var rad := lerpf(girth, 0.028, pow(t, 0.85)) * 1.03
-			var a := r() * TAU
-			var u := Vector3(cos(a), 0, sin(a))
-			var s := Vector3(-u.z, 0, u.x) * rad * rr(0.55, 1.0)
-			var back := u * s.length() * 0.35
-			var hh := rr(0.02, 0.055)
-			var cc := col("mark", r(), 1.2)
-			cc.a = 0.85
-			var o := q + u * (rad + 0.004)
-			tri(o - s - back, o + Vector3(0, hh, 0), o + s - back, u, cc, cc, cc, Vector3.ZERO, WOOD, Vector2(q.x, q.z))
-			tri(o - s - back, o + s - back, o - Vector3(0, hh, 0), u, cc, cc, cc, Vector3.ZERO, WOOD, Vector2(q.x, q.z))
+	roots(4, girth * 2.0, girth * 1.05, girth * 1.6, "bark", 0.0)            # of its own pale wood: dark ones stood round it like a trivet
 	stream(200)
 	const NB := 9
 	for i in NB:
@@ -437,9 +596,11 @@ func _spire() -> void:
 	var girth := 0.12 + h * 0.013
 	var taper := num("taper", 1.0)
 	var snow := num("snow", 0.0) if has("snow") else 0.0
+	var gaps := num("gaps", 0.0)                         # how thin the lowest whorls have grown
 	tiers = maxi(tiers, int((h - bole) / 0.40))          # no gaps: a frond hides the root of the one above
 	w = maxf(w, h * 0.17 if taper > 0.7 else h * 0.075)
 	stream(50)
+	bark_skin = "plate"
 	var pts := trunk(h, girth, 0.02, Vector3(r() - 0.5, 0, r() - 0.5) * 0.5, 0.10, "bark", 7, 6, 0.35)
 	roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
 	stream(200)
@@ -464,13 +625,15 @@ func _spire() -> void:
 		return
 	for i in tiers:
 		var t := float(i) / float(tiers)
-		var y := lerpf(bole, h * 0.965, t)
+		var y := lerpf(bole, h * 0.97, float(i) / float(maxi(tiers - 1, 1)))
 		var q := w * pow(1.0 - t, taper * 0.82) * rr(0.86, 1.12) + 0.13
 		var nf := int(clampf(5.0 + q * 5.5, 5.0, 12.0) * (1.0 if lod == NEAR else 0.62))
 		var o := along(pts, y / h)
 		var turn := r() * TAU
 		var lit := lerpf(0.80, 1.14, t)
 		for k in nf:
+			if gaps > 0.0 and r() < gaps * (1.0 - t * 1.7):
+				continue
 			var a := turn + TAU * (float(k) + rr(-0.25, 0.25)) / float(nf)
 			var u := Vector3(cos(a), 0, sin(a))
 			var side := Vector3(-u.z, 0, u.x)
@@ -495,9 +658,21 @@ func _spire() -> void:
 						var f := root_p.lerp(tip, 0.36 + 0.30 * float(m))
 						var sl := l * (0.46 - 0.12 * float(m))
 						leaf(f, u * 0.75 + side * s * 0.85 + Vector3(0, -0.10 * droop, 0), sl, sl * 0.46, nm, c0, c1, 0.45, open, false, -0.10)
+	# Young needles sheathe the upper bole, so no bare pole stands out of the crown.
+	var skin_from := h * 0.62
+	var tip_at := pts[pts.size() - 1] + Vector3(0, 0.12, 0)
+	for k in 5:
+		var b1 := TAU * float(k) / 5.0
+		var b2 := b1 + TAU / 5.0
+		var low := along(pts, 0.62)
+		var rs := girth * 0.62 + 0.05
+		var u1 := Vector3(cos(b1), 0, sin(b1))
+		var u2 := Vector3(cos(b2), 0, sin(b2))
+		low.y = skin_from
+		tri(low + u1 * rs, tip_at, low + u2 * rs, (u1 + u2 + Vector3(0, 0.4, 0)).normalized(), col("needle", 0.3, 0.62), col("needle", 0.6, 1.05), col("needle", 0.3, 0.62), Vector3(0.0, 0.05, 0.0), LEAF, Vector2.ZERO, true)
 	for k in 4:
 		var a3 := TAU * float(k) / 4.0
-		leaf(pts[pts.size() - 1] - Vector3(0, 0.25, 0), Vector3(cos(a3) * 0.10, 1, sin(a3) * 0.10), 0.50, 0.09, Vector3(cos(a3), 0.3, sin(a3)).normalized(),
+		leaf(pts[pts.size() - 1] - Vector3(0, 0.42, 0), Vector3(cos(a3) * 0.13, 1, sin(a3) * 0.13), 0.66, 0.11, Vector3(cos(a3), 0.3, sin(a3)).normalized(),
 			col("needle", 0.5, 0.8), col("snow" if snow > 0.0 else "needle", 0.5, 1.1), 0.4)
 
 
@@ -565,33 +740,56 @@ func _snag() -> void:
 ## Willow: a stout bole, arching limbs, curtains of long leaves to a little over a rider's head.
 func _weeping() -> void:
 	var h := num("height", 84.0) / 16.0
+	var rise := num("rise", 1.0)
+	var wide := num("spread", 1.0)
 	const G := 0.30
 	stream(50)
-	var pts := trunk(h * 0.62, G, G * 0.6, Vector3(r() - 0.5, 0, r() - 0.5) * 0.9, 0.4, "bark", 8, 5, 0.8)
+	airy = true
+	bark_skin = "furrow"
+	var side := TAU * r()
+	var lean := Vector3(cos(side), 0.0, sin(side)) * num("lean", 0.4)
+	var pts := trunk(h * 0.62, G, G * 0.6, lean, 0.4, "bark", 8, 5, 0.8)
 	roots(6, 0.8, G, 0.55, "bark", 0.8)
 	stream(200)
-	var ends: Array = []
+	# A high uneven dome: a ring of boughs, each at its own height and lower on the side it leans to, a heart, and a few
+	# boughs that rise above it all.
+	var masses: Array[Vector3] = []
+	var sizes: Array[Vector3] = []
 	var top := pts[pts.size() - 1]
-	for i in 7:
-		var a := TAU * (float(i) + rr(-0.2, 0.2)) / 7.0
-		var reach := rr(1.25, 1.85)
-		var from := along(pts, rr(0.75, 1.0))
-		var to := top + Vector3(cos(a) * reach, rr(0.85, 1.5), sin(a) * reach)
-		bough(from, to, G * 0.36, G * 0.10, "bark", 5, 0.12, 3)
-		ends.append(to)
+	for i in 6:
+		var a := TAU * (float(i) + rr(-0.28, 0.28)) / 6.0
+		var reach := rr(1.05, 1.85) * wide
+		var to := top + Vector3(cos(a) * reach, rr(0.25, 1.15) * rise - 0.35 * cos(a - side), sin(a) * reach)
+		bough(along(pts, rr(0.72, 1.0)), to, G * 0.36, G * 0.10, "bark", 5, 0.12, 3)
+		masses.append(to)
+		sizes.append(Vector3(0.92, rr(0.48, 0.68), 0.92) * rr(0.88, 1.10))
+	masses.append(top + Vector3(0, 1.30 * rise, 0) - lean * 0.2)
+	sizes.append(Vector3(1.12 * wide, 0.86, 1.12 * wide))
+	for i in int(num("risers", 3.0)):
+		var a := side + PI + TAU * (float(i) + rr(-0.3, 0.3)) / maxf(num("risers", 3.0), 1.0)
+		var to := top + Vector3(cos(a) * rr(0.35, 0.95) * wide, (1.95 + 0.55 * float(i) * r()) * rise, sin(a) * rr(0.35, 0.95) * wide)
+		bough(pts[pts.size() - 1], to, G * 0.34, G * 0.08, "bark", 5, 0.05, 3)
+		masses.append(to)
+		sizes.append(Vector3(0.66, 0.60, 0.66) * rr(0.85, 1.15))
 	stream(300)
-	for e: Vector3 in ends:
-		crown(e, Vector3(0.95, 0.48, 0.95), "leaf", 13.0, 0.30, 0.8, 0.34, 0.5)
-	crown(top + Vector3(0, 1.45, 0), Vector3(1.25, 0.62, 1.25), "leaf", 13.0, 0.30, 0.7, 0.34, 0.5, 1.1)
+	for i in masses.size():
+		crown(masses[i], sizes[i], "leaf", 12.0, 0.30, 0.8, 0.34, 0.5, 1.1 if i > 6 else 1.0)
 	stream(400)
+	# The strands hang from the masses' own rims: long ones off the ring, short falls off the boughs above, so the crown comes
+	# down in steps.
 	var strands := int(num("strands", 34.0)) * (3 if lod == NEAR else 1)
 	for i in strands:
-		var a := TAU * (float(i) + r()) / float(strands)
-		var q := rr(1.2, 2.55)
-		var y0 := top.y + 1.15 - (q - 1.4) * 0.35 + rr(-0.25, 0.25)
-		var y1 := rr(1.75, 2.55)
-		var x := top.x * 0.8 + cos(a) * q
-		var z := top.z * 0.8 + sin(a) * q
+		var m := posmod(i, 6) if posmod(i, 4) != 3 else 7 + posmod(i / 4, maxi(masses.size() - 7, 1))
+		m = mini(m, masses.size() - 1)
+		var high := m > 5
+		var out := atan2(masses[m].z - top.z, masses[m].x - top.x)
+		var a := out + rr(-1.5, 1.5)
+		var x := masses[m].x + cos(a) * sizes[m].x * rr(0.55, 1.02)
+		var z := masses[m].z + sin(a) * sizes[m].z * rr(0.55, 1.02)
+		var y0 := masses[m].y + rr(-0.20, 0.15)
+		var y1 := y0 - rr(0.9, 1.7) if high else rr(1.55, 2.75)
+		if y0 - y1 < 0.3:
+			continue
 		var u := Vector3(cos(a), 0.25, sin(a)).normalized()
 		var hh := r()
 		if lod == FAR:
@@ -662,6 +860,46 @@ func _knees() -> void:
 				var y0 := maxf(to.y - 0.1, 2.5)
 				leaf(Vector3(to.x + cos(b) * q * 0.6, y0, to.z + sin(b) * q * 0.6), Vector3(0, -1, 0), rr(0.25, 0.6), 0.08, Vector3(cos(b), 0.2, sin(b)), col("moss", r(), 0.9), col("moss", r(), 1.2), 0.8, 0.7)
 			_k = keep
+
+
+## Mangroves: a bole that begins above the water on arched prop roots, spread like the ribs of an umbrella, under a dense low dome.
+func _stilts() -> void:
+	var h := num("height", 92.0) / 16.0
+	var up := num("up", 1.45)                        # where the roots meet the bole
+	stream(50)
+	var lean := Vector3(r() - 0.5, 0, r() - 0.5) * 0.7
+	var pts := PackedVector3Array()
+	var rad := PackedFloat32Array()
+	for i in 6:
+		var t := float(i) / 5.0
+		pts.append(Vector3(0, lerpf(up - 0.15, h, t), 0) + lean * t * t + Vector3(r() - 0.5, 0, r() - 0.5) * 0.18 * t)
+		rad.append(lerpf(0.17, 0.05, t))
+	limb(pts, rad, "bark", 7, 0.2)
+	stream(120)
+	var count := int(num("props", 11.0)) if lod != FAR else 5
+	for i in count:
+		var a := TAU * (float(i) + rr(-0.28, 0.28)) / float(count)
+		var u := Vector3(cos(a), 0, sin(a))
+		var y := up + rr(-0.12, 0.5)
+		var far_out := rr(0.65, 1.35)
+		var bend := u.cross(Vector3.UP) * rr(-0.12, 0.12)
+		limb(PackedVector3Array([Vector3(0, y, 0) + u * 0.04, u * far_out * 0.42 + bend + Vector3(0, y * 0.88, 0), u * far_out * 0.80 + bend + Vector3(0, y * 0.46, 0), u * far_out - Vector3(0, 0.16, 0)]),
+			PackedFloat32Array([0.085, 0.07, 0.055, 0.045]), "bark", 5, 0.12)
+	stream(200)
+	for i in 9:
+		var t := lerpf(0.38, 0.98, float(i) / 8.0)
+		var from := along(pts, t)
+		var a := 2.4 * float(i) + rr(-0.3, 0.3)
+		var l := lerpf(1.75, 0.25, t) * rr(0.8, 1.2)
+		var to := from + Vector3(cos(a) * l, rr(0.25, 0.5), sin(a) * l)
+		bough(from, to, 0.065, 0.022, "bark", 4, 0.04, 2)
+		var q := lerpf(1.30, 0.85, t) * rr(0.9, 1.1)
+		crown(Vector3(to.x, maxf(to.y, CLEAR_M + q * 0.7), to.z), Vector3(q, q * 0.62, q), "leaf", 21.0, 0.21, 0.05, 0.6, 0.4, rr(0.9, 1.15))
+		if lod == NEAR and i % 2 == 0:               # an air root let down from the bough, over a rider's head
+			var drop := from.lerp(to, 0.7)
+			var end := maxf(CLEAR_M + 0.1, drop.y - rr(0.5, 1.1))
+			if end < drop.y - 0.2:
+				limb(PackedVector3Array([drop, Vector3(drop.x + rr(-0.05, 0.05), end, drop.z + rr(-0.05, 0.05))]), PackedFloat32Array([0.018, 0.010]), "bark", 3)
 
 
 ## Acacias: a forked bole under one flat, wide table of leaf.

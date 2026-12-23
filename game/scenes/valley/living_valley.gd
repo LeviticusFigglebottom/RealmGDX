@@ -1263,7 +1263,7 @@ func _build_orchestrator_sites() -> Array:
 			"id": sid,
 			"name": String(h.get("name", "Hamlet")),
 			"kind": "settlement",
-			"biome": String(h.get("biome", "temperate_meadow")).replace("_", " ").capitalize(),
+			"biome": session.surface_biome(String(h.get("biome", "temperate_meadow"))).replace("_", " ").capitalize(),
 			"culture": String(h.get("culture", "hearthfolk")),
 			"pos": norm_p,
 			"roads": neighbors,
@@ -1729,6 +1729,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
 	# Camera numbers are PlayerController's own now (framed for a scale-1.0 hero); the valley adds nothing.
 	player_ctrl.host_owns_weapon_swap = true
+	world.fight_ctrl_fn = _fighting_controller
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
 	_bind_lock_on_and_aim_hud()
@@ -1879,6 +1880,11 @@ func _starting_view() -> StringName:
 			and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
 		return &"fp"
 	return &"tp"
+
+
+## Whose fight opens the crowns before the lens (ValleyWorld._clear_fight).
+func _fighting_controller() -> PlayerController:
+	return player_ctrl if is_instance_valid(player_ctrl) else null
 
 
 func _lock_on_candidates(p_slot: int = 0) -> Array:

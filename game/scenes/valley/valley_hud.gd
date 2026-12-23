@@ -1945,7 +1945,7 @@ func _draw_valley_map() -> void:
 			var ink := Color(0.98, 0.95, 0.86)
 			_map_canvas.draw_line(pt + Vector2(-5, -5), pt + Vector2(5, 5), ink, 2.5)
 			_map_canvas.draw_line(pt + Vector2(5, -5), pt + Vector2(-5, 5), ink, 2.5)
-		var lbl := "%s (%s)" % [String(h["name"]), String(h["biome"]).replace("_", " ").capitalize()]
+		var lbl := "%s (%s)" % [String(h["name"]), (_cached_session.surface_biome(String(h["biome"])) if _cached_session != null else String(h["biome"])).replace("_", " ").capitalize()]
 		if String(hm["word"]) != "":
 			lbl += " · " + String(hm["word"])
 		_map_canvas.draw_string(font, pt + Vector2(-58, -16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.96, 0.94, 0.86))
