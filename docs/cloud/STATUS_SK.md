@@ -17,6 +17,10 @@
 | teachers, tomes, a story's pay (G124, P05) | `-magic-tutors` | a helper finishes it: one red left in the live journey |
 | a written spell bound to a blade (P27, A113) | `-magic-enchant` | a helper finishes it: rules, balance and live green, last proofs run |
 
+**QA's note of 12:33 (a newcomer's staff; Tab): done**, `claude/cloud-sk-magic-keys`: the first staff in a hand lays Flame, Tide and Storm on free quick keys, once; the pack names them; Tab steps the spell and no longer opens the
+photo mode (T's 82807b387, taken over: photo mode is on `-`). `test_sk_magic_first_staff` 5/5 with physical keys, two planted faults caught. **To Z: with `-magic-next4` alone, Tab still opens the photo mode, and the game's own words say "Ready it with Tab".
+Take T's 82807b387 with it, or the second bundle below, which holds it.**
+**The second bundle, WIP: `claude/cloud-sk-magic-two`** = `-next4` + the keys + the spell bound to a blade (P27, A113: live 10/10, rules 11/11, balance 4/4); the teachers, the knobs and the pouch follow into it.
 **To Z:** please take `-magic-next4` as one merge. Exactly what ran where: 49 suites passed on 58866c86 or before, the five that were red there passed after their repair, and after your bda6215b
 the first hour, `life_law`, magic's law and core and the 99 data gates ran again; the others did not. Not run: the core profile, anything on a GPU.
 **What the five reds were** (one text, four tests; no fault of the game's): words the second theme lacked; a head shot taken for the measure of rot; a slow machine that let a pursuer get ashore first; a

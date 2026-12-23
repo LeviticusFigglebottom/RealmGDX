@@ -241,3 +241,4 @@ Everything else GT4 answered stands in the RES files and in the log below.
 - heartbeat 2026-12-23 13:38 UTC (running: 132354_weapons-slopes2 test_every_place_stands,132354_weapons-slopes2 test_out_of_the_water,132354_weapons-slopes2 test_review_props_travel; 15 waiting)
 - 2026-12-23 13:43 UTC: GT4 takes 133545_values3 and 133939_stoop1, behind the slopes. **Slopes so far (5f029402): kept_ground, grounded_props, waystone_stones, review_props_travel green; the ferry landing and the stones stand again; another_ground red in one row, mostly order (RES).**
 - 2026-12-23 13:51 UTC: **slopes-keep 5f029402: test_out_of_the_water still has batch 3's five reds, at the same spots; in plate he is held near (-69.5, 28.6).** 133939_stoop1: strike_stoops 3 of 5, whole output in the RES.
+- heartbeat 2026-12-23 13:56 UTC (running: 132424_weapons-slopes3 test_house_room,132424_weapons-slopes3 test_region_callers,132424_weapons-slopes3 test_region_far; 19 waiting)

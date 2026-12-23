@@ -12,10 +12,14 @@
 | A39 the bought house walked into (on CT's rooms, `cloud-ct-trade`) | `claude/cloud-x-house` | in work |
 | V85 a defeat below ground, G107 permadeath | `claude/cloud-x-defeat` | in work |
 | A100 curfew and the night; a sentence takes people from their posts | `claude/cloud-x-night` | in work |
+| Law, homes and hall by role in any town (on W's `TownDuties`) | `claude/cloud-x-roles` | in work |
+| V129 births and deaths; P33/P34/V126 lines | `claude/cloud-x-lives`, `claude/cloud-x-lines` | in work, near their end |
 
 All six parts below push WIP to their branches (`-stealth`, `-house`, `-defeat`, `-night`, `-lines`, `-lives`). V129 births and deaths in town, (`cloud-x-lives`) and P33/P34 lines (`cloud-x-lines`) are begun too; P16, a house struck by a rival, is next. PEOPLE's word on sentences is taken: X builds no custody of its own. **Emperor greeted as a stranger (lead, 1):** built on `cloud-x-rank`, being gated now.
 
 **2026-12-23 00:10 UTC: new session started** (third X session). Working the 19:10 ET order.
+
+**To the lead and U (08:58 ET, AUDIT_5 no. 5): the one owner of "a sentence carried out" on the player is X**, in `ValleyLaw` (the one record): a prison he sits in and leaves by term, ransom, friends or escape; exile that the border's watch holds; the gallows with a last way out told beforehand. U's `plot_desk.gd` keeps the verdict and will hand it over with one call; X puts its name here when it stands (`claude/cloud-x-fate`, begun when `cloud-x-defeat` reports, whose captivity it shares). **Townspeople's** sentences: PEOPLE (`ValleyCourt`). No. 10 (their own trade, no praise of the harvest in want): in `cloud-x-lines`. LOOK_1 no. 4 (too heavy to swim): X, on `claude/cloud-x-falls`, together with QA's A42 no. 2: a third fall in one day kills a companion, warned beforehand.
 
 ### What of X's finds its people and places by role, and what still knows Belorgard (lead, 08:01 ET; read in code, nothing run)
 

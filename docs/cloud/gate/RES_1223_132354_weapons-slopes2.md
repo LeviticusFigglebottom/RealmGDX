@@ -1,6 +1,6 @@
-# Result 1223_132354_weapons-slopes2 (part, 13:54 UTC)
+# Result 1223_132354_weapons-slopes2 (part, 13:56 UTC)
 - branch: claude/prod-slopes-keep @ 5f029402; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 5 pass, 2 red; SCRIPT ERROR 0
+- 5 pass, 3 red; SCRIPT ERROR 0
 
 **test_another_ground: red in one row, "369 differ", and by what it prints most of that is order, not place.** `AiDirector.nav.boxes[71]` to `[75]` hold the same five centres in both openings, only in another order; the rows of `_corners` and `_open` printed below follow from those boxes. The test compares by index; compared as a set these would fall away. Apart from them only the camera is printed (its pivot 0.10 m lower, `_tp_pivot_pos`). It prints 40 of the 369, the others were not seen. Whole output:
 ```
@@ -59,6 +59,19 @@ WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for de
 - OW5 in plate: 5 places refuse him for ten seconds (4 allowed). OW6: he stands dry on a low ledge and no further at 1 place, in cloth and in plate (0 allowed).
 - In cloth nobody is held.
 
+**test_every_place_stands: cut at the limit of 1500 s after 9 of its 20 grounds (over two minutes a ground here); 32 rows green, 5 red up to there.** On every one of the nine no finder gives up, all 21 things, the four plots and the stable stand, and the ferry's landing is at (-56.67, -1.0, 27.99). Red is only "each on the ground, none floats":
+
+| home land | floats |
+|---|---|
+| 7 | tax_notice, works_rampart |
+| 42 | tax_notice, works_rampart |
+| 55120011 | tax_notice, works_rampart, stocks |
+| 1700000321 | works_rampart |
+| 2 | works_rampart |
+| 1, 918273, 1075298205, 3 | nothing |
+
+The planted row is green (10 words heard). The other eleven grounds run in two halves, local copies of the test with the list split (every_place_stands_lands_10_to_14 and _15_to_19; each tries the rolled and the old ground too).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_grounded_props | - | PASS | 93 | 3.2 | 0 | 122 | 5f029402 |
@@ -68,6 +81,7 @@ WARNING: 610 ObjectDB instances were leaked at exit (run with `--verbose` for de
 | test_waystone_stones | - | PASS | 120 | 3.3 | 0 | 122 | 5f029402 |
 | test_out_of_the_water | - | RED (exit 5) | 1032 | 3.3 | 0 | 122 | 5f029402 |
 | test_z_belorgard_fit | - | PASS | 784 | 3.1 | 0 | 122 | 5f029402 |
+| test_every_place_stands | - | TIME LIMIT | 1501 | 3.6 | 0 | - | 5f029402 |
 
 test_another_ground, the failing lines:
 ```
@@ -84,4 +98,13 @@ test_out_of_the_water, the failing lines:
   [FAIL] OW2 :: 54 places in plate, 1 hold him, the longest 60.0 s, 41 leaps
 ```
 
-To come: test_every_place_stands
+test_every_place_stands, the failing lines:
+```
+FAIL home land 7 of ground 2: each on the ground, none floats ["tax_notice", "works_rampart"]
+FAIL home land 42 of ground 2: each on the ground, none floats ["tax_notice", "works_rampart"]
+FAIL home land 55120011 of ground 2: each on the ground, none floats ["tax_notice", "works_rampart", "stocks"]
+FAIL home land 1700000321 of ground 2: each on the ground, none floats ["works_rampart"]
+FAIL home land 2 of ground 2: each on the ground, none floats ["works_rampart"]
+```
+
+To come: every_place_stands_lands_10_to_14, every_place_stands_lands_15_to_19
