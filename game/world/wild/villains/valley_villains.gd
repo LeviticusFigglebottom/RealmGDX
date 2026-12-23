@@ -74,7 +74,8 @@ static func snapshot(session: Object) -> Dictionary:
 	var home_name := String(session.call(&"settlement_name", sid)) if session.has_method(&"settlement_name") else ""
 	return {"seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / VillainRoll.TICKS_PER_DAY, "home": sid,
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
-		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair")}
+		"notables": ch.call(&"get_notables", 0), "lairs": ch.call(&"get_sites", "lair"),
+		"kept_out": JourneyWilds.villains_kept_out(JourneyWilds.rules_of(session))}
 
 
 static func _roll(lv: Node) -> VillainRoll:

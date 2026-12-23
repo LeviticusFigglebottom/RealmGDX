@@ -73,7 +73,8 @@ static func read(ch: Object) -> Dictionary:
 	for pv: Dictionary in ch.get_provinces():
 		for aid: int in ch.animals_at(int(pv["id"])):
 			anim.append([aid, int((ch.animal(aid) as Dictionary).get("count", 0))])
-	return {"towns": s.size(), "places": _h(names), "people": _h(size), "town_rows": _h(s), "realms": _h(ch.get_realms()),
+	# The town the journey stands in: its own row (people, stores, prices, unrest, who holds it), apart from the rest.
+	return {"home": _h(s[0] if not s.is_empty() else {}), "towns": s.size(), "places": _h(names), "people": _h(size), "town_rows": _h(s), "realms": _h(ch.get_realms()),
 		"realm_count": (ch.get_realms() as Array).size(), "notables": _h(ch.get_notables(0)), "caravans": _h(ch.get_active_caravans()),
 		"events": int(ch.event_count()), "news": _h(ch.events_since(0, 0.0, false)), "summary": _h(ch.get_summary()),
 		"provinces": _h(ch.get_provinces()), "beasts": _h(anim), "date": String(ch.get_date())}

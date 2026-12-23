@@ -70,8 +70,12 @@ var knobs := {
 	"magic.cell_cap": 20000, "magic.cells_per_second": 60000, "magic.burning_cells_cap": 6000,
 	"magic.cost_scale": 1.0, "magic.backlash": 1.0, "magic.cast_variance": 1.0, "magic.will_regen": 1.0,
 	"perf.matter_radius_m": 24.0, "sim.fire_response": "organised", "sim.fire_response_delay_s": 20.0,
-	"systems.fire_spread": true,
+	"systems.fire_spread": true, "systems.magic": true, "magic.prevalence": "common",
 }
+## How fast Will comes back where magic is rare or everywhere (New Journey, magic.prevalence); in a world without it no
+## spell answers at all (magic_silent).
+const PREVALENCE_WILL := {"none": 0.0, "rare": 0.5, "common": 1.0, "everywhere": 2.0}
+const NO_MAGIC := "no magic here"
 var sites: Array[ValleyMatterSite] = []
 var magic_of := {}                  # site id -> MagicSystem
 var views := {}                     # site id -> Node3D (holder with the site transform) when visuals are on
@@ -279,6 +283,8 @@ func element_of(player_slot: int) -> String:
 ## (120 > 50)", "op paint not available yet (p2)"); the toast says what it means in the world.
 static func refusal_line(why: String) -> String:
 	var w := why.strip_edges().to_lower()
+	if w.begins_with(NO_MAGIC):
+		return "Nothing answers: there is no magic in this world."
 	if w.begins_with("not enough will"):
 		return "The spell fizzles: your will is spent."
 	if w.begins_with("too many cells"):
@@ -573,6 +579,11 @@ func set_resident_position(rid: int, world_pos: Vector3) -> void:
 
 # ------------------------------------------------------------------ casting
 
+## True in a journey begun without magic (New Journey: systems.magic off, or magic.prevalence none).
+func magic_silent() -> bool:
+	return not bool(knobs.get("systems.magic", true)) or String(knobs.get("magic.prevalence", "common")) == "none"
+
+
 ## Casts the slot's selected spell from `world_origin` (the hand) at `world_point` (the crosshair point).
 ## A bolt or touch that lands on no matter site has no matter effect (the staff tracer still flies).
 ## Returns {ok, matter, spell, element, site, why}.
@@ -581,6 +592,11 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	var spell := String(sp.touch if touch else sp.bolt)
 	var out := {ok = false, matter = false, spell = spell, element = String(sp.element), school = String(sp.school),
 		site = "", why = ""}
+	if magic_silent():
+		out.why = NO_MAGIC
+		cast_refused.emit(player_slot, spell, NO_MAGIC)
+		cast_submitted.emit(player_slot, out)
+		return out
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
 		out.why = "slot %d has no body" % player_slot
@@ -812,7 +828,7 @@ func _regen_will(dt: float) -> void:
 		# cloud SK: the caster's mysteries perks (sk_regen): how soon and how fast Will comes back.
 		var rg := sk_regen(b, _slot_of_actor(id))
 		if _will_t - float(w.last_cast) >= float(rg.wait_s) and float(w.cur) < float(w.max):
-			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * float(rg.rate_mult) * dt)
+			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * float(PREVALENCE_WILL.get(String(knobs["magic.prevalence"]), 1.0)) * float(rg.rate_mult) * dt)
 
 
 # ------------------------------------------------------------------ stepping

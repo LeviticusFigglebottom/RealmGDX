@@ -231,7 +231,12 @@ func collect_hooks(lv: Node, pos: Vector3) -> Array:
 					if String(hd.get("source", "")) == "":
 						hd["source"] = n
 					out.append(hd)
+	out.append_array(JourneyWilds.road_hooks(JourneyWilds.rules_of(lv.get(&"session")), _dark(hour_of(lv))))
 	return out
+
+
+static func _dark(hour: float) -> bool:
+	return hour >= WildWorldRead.NIGHT_FROM_H or hour < WildWorldRead.NIGHT_TO_H
 
 
 ## What the director would draw here and now if the stretch were over (tests, the dev overlay): {kind, weights}.
@@ -1132,7 +1137,7 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	var read := WildWorldRead.read(session, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour, "now_min": float(tick)},
 		log.traces(slot, int(p.get("trace_window", 8))), d)
 	var seed := _seed(session)
-	var wts := WildEncounterDirector.weights(d, read["facts"], [], log.barred(slot, p))
+	var wts := WildEncounterDirector.weights(d, read["facts"], JourneyWilds.road_hooks(JourneyWilds.rules_of(session), _dark(hour)), log.barred(slot, p))
 	var keys: Array = wts.keys()
 	keys.sort()
 	var arr: Array = []
