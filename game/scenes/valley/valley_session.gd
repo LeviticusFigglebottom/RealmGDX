@@ -2726,6 +2726,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			"tick": int(chronicle.call(&"get_tick")),
 			"worldline_count": wl_events.size(),
 		})
+		if quest_board != null:
+			quest_board.on_deed(player_slot, deed_kind, sid)
 	return rec
 
 
