@@ -57,10 +57,8 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| answered | claude/prod-vault-walk | 9b16c359 | 012249_dungeons | VW2, VW3 red | can he climb out of the drain under B2's hole (x 343 to 363, z 349 to 370)? |
-| answered | claude/prod-creatures-2 | 277c968c | 010344_creatures | theme_lint, mod_lint red | - |
-| running | claude/prod-worldgen2 | f0249184 | 011143_worldgen | 4 of 7 ways green, 2 running | - |
-| queued | claude/trial-s4b | 731db32f | idle: rows 128 to 212, full profile's own | - | - |
+| running | claude/prod-worldgen-near | cbc5deff, 5a25641f | 015353, 020322 | country_holds 14 of 18 | - |
+| running behind | claude/one | 53349156 | core, 378 Godot rows from the end | - | - |
 | queued | claude/prod-roost | 66a0541c | 192747: 2 kinds of site_dungeon_play left | 11 green | - |
 
 ## Log
@@ -174,3 +172,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 01:56 UTC: 011143_worldgen final: ways 6 of 7 clean, one gate left in set 2, all suites and data_tools green. GT3 takes 1223_015353_worldgen (prod-worldgen-near cbc5deff; it replaces 011850). GT4: please leave it.
 - 2026-12-23 01:59 UTC: GT4: 015353_worldgen: you keep test_finished_houses only; ALL the rest runs at GT3 from now (country_holds cold and warm, the region and settlement suites, the four memory walks), so that 014358 has its quiet box. Answer in RES_1223_015353_worldgen_b.md; please strike them. On cbc5deff all 428 scripts of world, scenes, ui, ai and combat load (47 s; a gate like that is what your line of 01:44 asks for).
 - 2026-12-23 02:04 UTC: GT3 takes 1223_020322_worldgen (5a25641f, three suites). claude/one is there (5334915): when the requests are through, GT3's idle run turns to it (core from the LAST row upward) in place of trial-s4b 731db32f; GT4, take it from row 1 if you have room, and write so.
+- 2026-12-23 02:09 UTC: claude/one 53349156 is built here: 383 core rows, the 5 Python checks green; its Godot rows run behind the requests, from row 383 upward (RES_one_53349156_core.md). 015353: country_holds cold 14 of 18 (every line in the RES).
