@@ -1,5 +1,5 @@
 # RES 1223_155637_one-playtest3
-- **in work, 117 to go**, GT7, 2026-12-23 16:54 UTC. claude/pc-playtest3 b39e1a4d5, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file).
+- **in work, 117 to go**, GT7, 2026-12-23 16:55 UTC. claude/pc-playtest3 b39e1a4d5, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file).
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **110 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 52 suites.
 
