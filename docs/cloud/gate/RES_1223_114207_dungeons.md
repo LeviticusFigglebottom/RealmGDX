@@ -1,4 +1,4 @@
-# Result 1223_114207_dungeons (part, 14 to come, 17:57 UTC, by GT8)
+# Result 1223_114207_dungeons (part, 13 to come, 18:00 UTC, by GT8)
 - branch: claude/prod-moments-one@96cb3763; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -24,6 +24,7 @@
 | moments_smugglers_cove | 0 | 209 | 0 | 0 |
 | moments_vault_library | 0 | 130 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 178 | 0 | 0 |
+| test_site_puzzles | 0 | 105 | 0 | 0 |
 
 **again_mine** (rc=1, 180 s)
 ```
@@ -202,6 +203,11 @@ SUMMARY test_site_moments: 3 passed, 0 failed
 **test_site_dungeon_plan** (rc=0, 178 s)
 ```
 SUMMARY: 109/109 PASS, 0 FAIL
+```
+
+**test_site_puzzles** (rc=0, 105 s)
+```
+=== 23 passed, 0 failed ===
 ```
 
 Kept short as in 1223_113102: dungeon_play with `--seeds 2`, build and entrance in parts at their own seeds. "The site save suites": no suite of that name exists; test_save_released_formats and test_save_memory run in their place.
