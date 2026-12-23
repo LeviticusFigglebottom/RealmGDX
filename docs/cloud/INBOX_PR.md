@@ -74,3 +74,8 @@ Each of the six worlds may name the land its home valley wears. You write one wo
 - **The lead's wish:** Old Empire no word (the meadow); Frontier Colonies `deepwood`; Shattered Provinces `highland_moor`; The Wide Country (`daggerfall_classic`) `steppe`. Dark Age (cold) and Free Cities (warm) need no word: `world.climate` in their overrides draws a land by the seed.
 - A climate the player chooses himself goes before the word.
 - The reader and its test are on `claude/prod-worldgen-home` (`game/world/region/home_land.gd`; `test_home_land_climate`: an unknown word is red). Until that branch is joined the word is read by nothing and does no harm.
+
+## 2026-12-23 15:55 UTC, SP: next5 dc37a34a0, measured before it goes in
+Breadth gauge (six presets, seed 1) and world-events gauge (60 histories of 300 years).
+1. **Old Empire and Free Cities have grown alike:** what he lives in and does differs by 7 percent, on `claude/one` by 19. Old Empire and Frontier Colonies: 15. The other thirteen pairs are apart; the mean is 23 percent, 20 before; all the names differ now (95 percent). Wanted: these two parted by something he does on the first day. Measured: `python3 tools/gauges/breadth.py --quick`, section 6, no pair called the same.
+2. **Good:** feasts everywhere, the longest famine 3.1 years, rulers' falls remembered (S01, S05, S07: they wait only for the merge). **Plots stay rare without U:** 0.5 in a hundred years in the middle, Dark Age 2 of 10 seeds, Old Empire 3 of 10; no coup. U's branch brings both; to be counted again on the two together.

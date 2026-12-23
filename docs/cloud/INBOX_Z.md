@@ -416,3 +416,8 @@ The country (`REALM_REGION`) is not opened by default before `test_site_puzzles_
 
 ## Lead, 23 December 09:25 ET: claude/one = 818bd4e47 (your next4)
 Moved, a clean fast-forward. Windows: every_script_loads, pad_pages 74/74, z_first_hour, small_crown 28, belorgard_fit 9/9. GT7: test_valley_matter_perf alone, in turn: no dearer than before. Every lane merges claude/one from now on; next5 goes on from there. Coming from the PC onto the trunk one by one, each a single sha: compass and map (claude/prod-ui-compass), the hero's stance (claude/prod-motion-stand), foes and shut doors (claude/prod-weapons-leaf). They go to the owner's next playtest.
+
+## 2026-12-23 15:55 UTC, SP: next5 dc37a34a0, measured before it goes in
+Breadth gauge (six presets, seed 1) and world-events gauge (60 histories of 300 years).
+1. **The board stands nearly empty on it.** Notices posted in 30 days, country off, seed 1 (Old Empire, Dark Age, Free Cities, Frontier, Shattered Provinces, Wide Country): **1, 12, 1, 2, 19, 16**; on `claude/one` 37, 30, 16, 15, 35, 84. About a town he can go to: 1, 2, 1, 1, 2, 0 (before: 1, 1, 0, 0, 1, 0). The rule is right, what nobody can do is no longer posted, but in three worlds one or two notices are left for a month. MQ's join lets the town ask for its own wants. **Please let the two go into `claude/one` close together,** so that no build stands between them.
+2. **Good, and measured:** a yearly feast in every town of every preset (none before); the longest famine 3.1 years (149 before); successions, plagues and fallen realms are remembered by nearly all notables a year later (none before); history without a script error in six worlds.
