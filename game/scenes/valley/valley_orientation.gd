@@ -87,8 +87,9 @@ static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
 
 ## The rest hook (LivingValley.action_rest_tavern): when the rest went through (the surfaces' rest count grew), the
 ## living clock runs on to first light (WAKE_HOUR) through LivingClock.advance_minutes, the sky follows, and the
-## orientation counts the night. Returns the clock move.
-static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
+## orientation counts the night. Returns the clock move. `at_flagon`: the bed was Marta's: he has reached her door and been
+## taken in, so the night counts for the whole of the first evening (QA, 2026-12-22). A bed elsewhere is only a night.
+static func after_rest(valley: Node, rest_count_before: int, at_flagon := false) -> Dictionary:
 	var s: Object = valley.get(&"session") as Object
 	if s == null or s.get(&"chronicle") == null:
 		return {}
@@ -96,11 +97,42 @@ static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
 	var ps: Dictionary = (s.get(&"surfaces") as Object).call(&"player_state", sl)
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
 		return {"ok": false, "reason": "no rest"}
-	var res := sleep_until_morning(valley)
 	var o := of(valley)
+	if at_flagon:
+		o._event("at_flagon")
+		o._event("welcomed")
+		if o.line() != null:
+			o.line().marta_learns(sl, LineT.MARTA_GUEST)
+	var res := sleep_until_morning(valley)
 	o._event("rested")
 	o._poll_facts()
 	return res
+
+
+## Marta opens a talk (`resp`, before it is shown; `store`: the people it is held in). To one who has slept in her house, or
+## whom she has spoken with where these people do not remember it (a load builds the village's anew; the Flagon keeps its own), she
+## does not speak as to a new face, nor find his face out a second time.
+static func marta_opens(valley: Node, resp: Dictionary, store: Object) -> Dictionary:
+	var o := of(valley)
+	var l := o.line()
+	var lines: Array = resp.get("lines", [])
+	if l == null or not l.has_slot(o.slot) or store == null or o._marta_heard.has(store.get_instance_id()) or lines.is_empty():
+		return resp
+	o._marta_heard[store.get_instance_id()] = true
+	var knows := l.marta_knows(o.slot)
+	l.marta_learns(o.slot, LineT.MARTA_KNOWS)
+	if knows == LineT.MARTA_NEW or not (String((lines[0] as Dictionary).get("kind", "")) in ["greet", "personal_tie"]):
+		return resp
+	var tie: Dictionary = resp.get("personal_tie", {})
+	var words := LineT.marta_words(knows, String(tie.get("kind", "")), String(tie.get("item", "")))
+	if words == "":
+		return resp
+	var out := resp.duplicate(true)
+	((out["lines"] as Array)[0] as Dictionary)["text"] = words
+	return out
+
+
+var _marta_heard: Dictionary = {}        # the people (a store's instance id) in which she has opened a talk with him
 
 
 ## The minute of the day the player sees: the sky's, else the Chronicle's.
