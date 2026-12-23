@@ -498,7 +498,7 @@ func _f_forty_parasols() -> void:
 			var a := PI * 0.5 + (0.42 + (TAU - 0.84) * (float(k) + 0.5) / float(n0))           # the gap lies towards the road
 			var q := d * rr(0.92, 1.08)
 			var o := on(cos(a) * q, sin(a) * q * 0.92 - 0.6)
-			var role := SHADES[posmod(made * 5 + ring * 2 + int(r() * 2.0), SHADES.size())]
+			var role := SHADES[posmod(made * 3 + ring + int(r() * 2.0), SHADES.size())]
 			made += 1
 			if made in [6, 17, 25, 38]:                                # blown over, on its rim
 				_parasol(o + Vector3(0, 0.52, 0), 0.75, 0.66, role, Vector3(cos(a) * 2.4, -0.9, sin(a) * 2.4))
