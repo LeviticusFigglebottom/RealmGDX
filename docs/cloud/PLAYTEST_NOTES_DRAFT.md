@@ -1,4 +1,4 @@
-# REALM: Living World, playtest of 2026-12-23 (`34a68b2fa`): DRAFT, nothing is published
+# REALM: Living World, playtest of 2026-12-23 (`34a68b2fa`): PUBLISHED as the pre-release `playtest-2026-12-23`
 
 A playtest build of the overhaul in progress. It is a pre-release: `main` has not taken the overhaul yet.
 
