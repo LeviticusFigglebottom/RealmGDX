@@ -591,11 +591,11 @@
     {
       "id": "barrow",
       "card": {
-        "default": "North of the crag the Sunken Barrow opens in the hillside, breathing cold air at the warmest noon.",
-        "blade": "North of the crag the Sunken Barrow opens in the hillside. Men in mail went down there once, the songs say.",
-        "bow": "North of the crag the Sunken Barrow opens in the hillside. No birds nest there; a hunter notices that.",
-        "staff": "North of the crag the Sunken Barrow opens in the hillside. It is why your staff has been warm since the bridge.",
-        "hybrid": "North of the crag the Sunken Barrow opens in the hillside. Steel will not help you in there, and fire may not."
+        "default": "North of the crag Hollowbone Barrow opens in the hillside, breathing cold air at the warmest noon.",
+        "blade": "North of the crag Hollowbone Barrow opens in the hillside. Men in mail went down there once, the songs say.",
+        "bow": "North of the crag Hollowbone Barrow opens in the hillside. No birds nest there; a hunter notices that.",
+        "staff": "North of the crag Hollowbone Barrow opens in the hillside. It is why your staff has been warm since the bridge.",
+        "hybrid": "North of the crag Hollowbone Barrow opens in the hillside. Steel will not help you in there, and fire may not."
       },
       "place": "barrow",
       "eyebrow": "Second day · Hollowbone Barrow",
