@@ -1,3 +1,9 @@
-# Result 1223_122952_weapons-batch4a (part)
-- branch: claude/pc-one-batch4 @ aaf29368
-- taken by GT4, 12:33 UTC
+# Result 1223_122952_weapons-batch4a (part, 12:36 UTC)
+- branch: claude/pc-one-batch4 @ aaf29368; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
+- 1 pass, 0 red; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_aldric_sweep | --fixed-fps 60 | PASS | 113 | 3.1 | 0 | 122 | aaf29368 |
+
+To come: test_door_in_a_fight, test_every_script_loads, test_key_as_told, test_orientation_live, test_pressed_home, data_tools, test_bout_and_guard
