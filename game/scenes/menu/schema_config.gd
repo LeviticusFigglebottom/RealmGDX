@@ -257,14 +257,62 @@ func is_offered(key: String) -> bool:
 		return true
 	if String(kd.get("tier", "advanced")) == "hidden":
 		return false
+	for need: Variant in (kd.get("offered_when", {}) as Dictionary):      # acts only beside another choice (rivers: the map that has them)
+		if not _same_value(get_value(String(need)), (kd["offered_when"] as Dictionary)[need]):
+			return false
 	if String(kd.get("reach", "")) in ["live", "chronicle"]:
 		return true
 	return String(kd.get("reach_region", "")) == "live" and region_offered()
 
 
+## Equal as a rule means it: 0 and 0.0 are one number, also inside a range.
+static func _same_value(a: Variant, b: Variant) -> bool:
+	if a is Array and b is Array:
+		if (a as Array).size() != (b as Array).size():
+			return false
+		for i in (a as Array).size():
+			if not _same_value(a[i], b[i]):
+				return false
+		return true
+	if (a is int or a is float) and (b is int or b is float):
+		return is_equal_approx(float(a), float(b))
+	return str(a) == str(b)
+
+
 ## Whether this journey's world has the region (the country round Belorgard), whose rules are then offered too.
 func region_offered() -> bool:
 	return region_view == 1 if region_view >= 0 else JourneyPlaces.region_on()
+
+
+## Rules a world card sets that wait for the wide country (schema `reach` pending, `reach_region` live), while it is
+## closed: shown with their value and what they wait for, never as a choice.
+func waiting_keys() -> Array[String]:
+	var out: Array[String] = []
+	if region_offered():
+		return out
+	for kd: Dictionary in knobs_ordered:
+		var key := String(kd["key"])
+		if is_offered(key) or String(kd.get("reach", "")) != "pending" or String(kd.get("reach_region", "")) != "live":
+			continue
+		if presets_by_id.values().any(func(p: Dictionary) -> bool: return (p.get("overrides", {}) as Dictionary).has(key)):
+			out.append(key)
+	return out
+
+
+## One waiting rule in a player's words: its name, what the chosen world makes of it, what it does.
+func waiting_text(key: String) -> String:
+	var v: Variant = get_value(key)
+	var said := ""
+	if v is Dictionary:
+		var more: Array = (v as Dictionary).keys().filter(func(b: Variant) -> bool: return float((v as Dictionary)[b]) > 1.0)
+		more.sort()
+		said = "more " + ", ".join(more.map(func(b: Variant) -> String: return String(b).replace("_", " "))) if not more.is_empty() else "as usual"
+	elif v is String:
+		said = option_label(String(v)).to_lower()
+	else:
+		var usual := float((knobs_by_key[key] as Dictionary).get("default", 0.0))
+		said = "as usual" if is_equal_approx(float(v), usual) else ("more than usual" if float(v) > usual else "less than usual")
+	return "%s: %s. %s" % [rule_label(key), said, String(RULE_DOCS.get(key, ""))]
 
 
 ## Keys of every rule the menu offers, in schema order.
@@ -1189,6 +1237,23 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 			list_vb.add_child(entry["row"])
 			widget_registry[key] = entry
 
+	# The lead's order (cloud PR): no rule that does nothing without a word.
+	var waiting := waiting_keys()
+	if not waiting.is_empty():
+		var wide := VBoxContainer.new()
+		wide.name = "WideCountryRules"
+		var wide_lbl := _make_label("The wide country", 17, Color("#e9c77e"))
+		wide_lbl.theme_type_variation = &"SectionLabel"
+		wide.add_child(wide_lbl)
+		wide.add_child(_make_label("The roads out of the valley are still closed. These rules come with the world you chose and shape the country beyond, once it opens.", 14, Color("#bfb4a0"), true))
+		var wide_rows := {}
+		for key: String in waiting:
+			var l := _make_label("", 14, Color("#d8cdb8"), true)
+			wide.add_child(l)
+			wide_rows[key] = l
+		list_vb.add_child(wide)
+		ui_handle["waiting_labels"] = wide_rows
+
 	# Connect preset buttons & filter toolbar.
 	for pid: String in preset_order:
 		var pb: Button = preset_buttons[pid]
@@ -1465,6 +1530,9 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 	for pid in preset_buttons.keys():
 		(preset_buttons[pid] as Button).button_pressed = (String(pid) == active_preset_id)
 
+	for wk: Variant in (ui_handle.get("waiting_labels", {}) as Dictionary):
+		(ui_handle["waiting_labels"][wk] as Label).text = waiting_text(String(wk))
+
 	var ov_count := override_count()
 	(ui_handle["diff_badge_label"] as Label).text = "Nothing changed" if ov_count == 0 else ("%s changed" % VoiceWords.count(ov_count, "rule"))
 
@@ -1656,6 +1724,9 @@ const RULE_LABELS: Dictionary = {
 	"world.climate_spread": "Range of climates",
 	"world.dungeon_density": "Ruins and deep places",
 	"biomes.target_count": "Kinds of country",
+	"biomes.weights": "Kinds of land",
+	"biomes.overlay_rate": "Blighted and haunted land",
+	"content.age_bias": "Age of the ruins",
 	"settlement.density": "How settled the land is",
 	"politics.realm_structure": "One crown or many",
 	"history.epoch_years": "Years of history before you",
@@ -1690,6 +1761,9 @@ const RULE_DOCS: Dictionary = {
 	"world.climate": "How warm the realm is on the whole.",
 	"world.climate_spread": "How much the weather differs from one end of the realm to the other. High values put ice and jungle in one land.",
 	"world.dungeon_density": "How many ruins, lairs and deep places there are to find. 1.0 is the usual number.",
+	"biomes.weights": "Which kinds of land there is most of.",
+	"biomes.overlay_rate": "How much of the land lies under a blight, a curse or old magic.",
+	"content.age_bias": "Whether what stands there is old and worn or newly built.",
 	"biomes.target_count": "How many different kinds of country to grow. 0 lets the size of the realm decide.",
 	"settlement.density": "How many villages and towns are founded. 1.0 is about forty in a realm of middling size.",
 	"politics.realm_structure": "From many small lordships at one end to a single empire at the other.",

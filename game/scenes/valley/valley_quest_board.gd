@@ -45,6 +45,7 @@ func ensure_density() -> Object:
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
 	density.sync_valley_from_chronicle(session.chronicle, 5)
+	density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))   # cloud PR: this world's own troubles
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density
@@ -74,6 +75,7 @@ func on_sync(q_sync: Dictionary) -> void:
 		_density_joined.clear()
 	ensure_density()
 	if density != null:
+		density.kind_lean = TownWorld.board_lean(TownWorld.of_session(session))
 		for slot: int in session.quest_log.slot_ids():
 			_ensure_density_slot(slot)
 		var guard := 0
@@ -158,6 +160,11 @@ static func clock_text(q: Dictionary) -> String:
 	var stage_words := {"simmer": "it simmers", "boil": "it is coming to the boil", "crisis": "it is at crisis",
 		"due": "it falls due", "strike": "it has struck"}
 	var left := "less than a day left" if days <= 0 else ("1 day left" if days == 1 else "%d days left" % days)
+	# A recurring threat (raids) that has struck starts a new term: say so, or the days seem to run backwards (QA WORLDS_1).
+	var struck := int(c.get("strikes", 0))
+	if struck > 0 and stage != "strike":
+		var times := "once" if struck == 1 else ("twice" if struck == 2 else "%d times" % struck)
+		return "it has struck %s already; %s before the next" % [times, left.replace(" left", "")]
 	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
 
 

@@ -252,6 +252,25 @@
       "plotter": "a plot member the speaker knows (only if they hold the fact)",
       "law_harshness": "knob politics.law_harshness (also used by procl.penalty)"
     },
+    "world": {
+      "doc": "What kind of world the town stands in (game/people/town_world.gd), from the live realms and the journey's rules.",
+      "rule": "none | colony | free_city | council | theocracy | chiefdom | vast | feuding | crown",
+      "hold": "firm | shaky, whether people trust the realm to last",
+      "realms": "how many realms stand",
+      "realms_said": "the same, as a person says it",
+      "share": "0..1, the part of the held towns this town's realm holds",
+      "far_a": "a realm at war while the town's own is not (absent otherwise)",
+      "far_b": "whom it fights",
+      "wars": "wars the town's realm is in",
+      "wild": "0..4, monsters.pressure",
+      "dread": "true where nobody gives thanks: the wild at its worst, the dead walking, many outlaws, or a war",
+      "undead": "0..3",
+      "bandits": "0..3",
+      "cults": "0..3",
+      "guilds": "0..3",
+      "magic": "culture | free | licensed | feared | banned",
+      "climate": "frozen | cold | temperate | warm | hot"
+    },
     "quirk": {
       "arg": "argument of the quirk being voiced, rendered via lexicon.quirk_args"
     },

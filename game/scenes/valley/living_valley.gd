@@ -22,6 +22,7 @@ extends Node3D
 
 signal return_to_menu_requested
 
+const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
@@ -3398,7 +3399,8 @@ func pick_words(t: Dictionary) -> String:
 		"deeds_board":
 			return "[@interact] %s" % ThemeData.word("prompt.board", "Read the notice board")
 		"deeds_granary":
-			return "[@interact] %s" % ThemeData.word("prompt.granary", "The tithe granary")
+			var mark := OldDeeds.granary(session.chronicle, session.active_settlement_id, local_slot)   # cloud PR: named for an old deed
+			return "[@interact] %s" % String(mark.get("title", ThemeData.word("prompt.granary", "The tithe granary")))
 		"deeds_stall":
 			return "[@interact] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
