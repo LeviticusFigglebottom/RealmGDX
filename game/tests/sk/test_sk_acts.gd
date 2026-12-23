@@ -261,10 +261,12 @@ func _rest() -> bool:
 	if s.surfaces.coin_of(slot) < 60:
 		s.surfaces.credit_coin(slot, 60)
 		s.purse.reconcile(slot)
-	var until := Time.get_ticks_msec() + 60000                 # (nobody sleeps with a bout on: he walks off, and it is over)
+	# Nobody sleeps with a bout on. Ser Aldric comes after a man who walks off, so the bout lasts its three minutes out.
+	var until := Time.get_ticks_msec() + 600000
 	await LJ.walk_to(self, v, v.player_actor.global_position + Vector3(-40.0, 0.0, 0.0), 0.0)
 	while bool(_aldric()["spar_active"]) and Time.get_ticks_msec() < until:
 		await _frames(10)
+	print("INFO he walked off to %s, Aldric at %s: bout %s, far for %.1f s, %.1f s old" % [v.player_actor.global_position.round(), (_aldric()["pos"] as Vector3).round(), str(_aldric()["spar_active"]), float(_aldric().get("spar_far_t", 0.0)), float(_aldric().get("spar_t", 0.0))])
 	await _to_hour(21)
 	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	await LJ.walk_to(self, v, door, 0.5)

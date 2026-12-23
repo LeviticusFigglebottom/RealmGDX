@@ -234,6 +234,12 @@ func _run() -> void:
 
 func _pursued() -> void:
 	await _walk_on(west_x - 3.5)
+	# As a player lying in wait does: the Flame is in the hand before they come. And the ice is made as fresh as it is after
+	# a crossing in real time (five casts take this machine most of the minute the ice lasts).
+	await J.staff(self, v)
+	await J.ready(self, v, "Flame")
+	for patch: Dictionary in field.ice.patches:
+		patch["left"] = maxf(float(patch["left"]), 45.0)
 	var two := [_outlaw(0), _outlaw(1)]
 	var saw := {"ice": {}, "water": {}}
 	var mid := (east.x + west_x) * 0.5

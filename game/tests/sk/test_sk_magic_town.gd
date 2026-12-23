@@ -426,6 +426,9 @@ func _mends() -> void:
 	var up: Array = []
 	var before := 0.0
 	var c4 := {}
+	var trace: Array = []
+	var on := 0.0
+	var off_m := INF
 	for _try in 4:                                 # again when he has stepped out of where it falls
 		await LJ.walk_to(self, v, body(m).global_position, 1.8)
 		await J.staff(self, v)
@@ -435,16 +438,19 @@ func _mends() -> void:
 		before = _hp(m)
 		c4 = await J.cast(self, v, 4000)
 		up = field._standing(field.bridge(), "ward").slice(-1)     # (in the world: one laid by a cottage is kept in that site's own metres)
-		if not up.is_empty() and SpellField._flat(body(m).global_position, up[0].pos) < 1.3:
+		if up.is_empty() or SpellField._flat(body(m).global_position, up[0].pos) >= 1.3:
+			print("INFO it fell at %s, he stands at %s" % [up[0].pos if not up.is_empty() else "-", body(m).global_position])
+			continue
+		trace.clear()
+		for _i in 10:
+			await _secs(0.5)
+			trace.append("%.1f m %.0f" % [SpellField._flat(body(m).global_position, up[0].pos), _hp(m)])
+		on = _hp(m) - before
+		off_m = SpellField._flat(body(m).global_position, up[0].pos)
+		if off_m <= 1.6:                           # (he has stayed on it: a sword of the band shifts his feet now and then)
 			break
-		print("INFO it fell at %s, he stands at %s" % [up[0].pos if not up.is_empty() else "-", body(m).global_position])
-	var trace: Array = []
-	for _i in 10:
-		await _secs(0.5)
-		trace.append("%.1f m %.0f" % [SpellField._flat(body(m).global_position, up[0].pos) if not up.is_empty() else -1.0, _hp(m)])
+		print("INFO he stepped off it: %s" % [trace])
 	print("INFO the wall of site '%s' at %s, he at %s; the sword: %s" % [up[0].site_id if not up.is_empty() else "-", up[0].pos if not up.is_empty() else "-", here(), trace])
-	var on := _hp(m) - before
-	var off_m := SpellField._flat(body(m).global_position, up[0].pos) if not up.is_empty() else INF
 	# away from it: he calls the sword after him, and the ground mends him no more
 	await J.press(self, &"warband_follow")
 	await LJ.walk_to(self, v, here() + (edge - camp).normalized() * 9.0, 0.0)

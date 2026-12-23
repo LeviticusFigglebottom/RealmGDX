@@ -149,6 +149,10 @@ func _cast(b: WildBestiary, r: Dictionary, spell: String, lo: float, hi: float) 
 		while Time.get_ticks_msec() < end:
 			for h: Dictionary in hits:
 				if String(h.target_id) == String(r.id) and String(h.source) in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
+					# A known bolt to the head hurts half as much again (RangedArrowProjectile): said here, so two bolts compare.
+					var shot_now: Variant = v.last_projectile_fired.get("projectile")
+					var info: Dictionary = (shot_now as RangedArrowProjectile).last_hit_info if spell == "Flame" and is_instance_valid(shot_now) else {}
+					h["body_raw"] = float(h.raw_damage) / (float((shot_now as RangedArrowProjectile).headshot_mult) if bool(info.get("is_headshot", false)) else 1.0)
 					return h
 			await process_frame
 		var shot := v._solve_shot(34.0, 0.0, 0.4)
@@ -206,6 +210,7 @@ func _run() -> void:
 		await _end(j)
 		return
 	keep_well = true
+	v.session.set_weather_mode("clear")            # (a wet hide takes less of a flame: test_sk_magic_rain is about that)
 	var wm: WildMonsters = v.world.wild_monsters
 	var home: Vector2 = pl.at
 	var left := await w.to_place(home, 24.0)
@@ -272,7 +277,8 @@ func _rot(b: WildBestiary) -> void:
 	var deal := float(r.get("sf_deal", 1.0))
 	_whole(r)
 	var again := await _cast(b, r, "Flame", 7.0, 12.0) if bool(r.alive) else {}
-	_gate("MW3", not rot.is_empty() and eaten and deal < 1.0 and float(again.get("raw_damage", 0.0)) > float(bare.get("raw_damage", 999.0)) * 1.15, "rot eats its hide and weakens its arm",
+	print("INFO MW3 the sky: %s %d" % [v.session.weather_sim.weather_state, v.session.weather_sim.precipitation_bps])
+	_gate("MW3", not rot.is_empty() and eaten and deal < 1.0 and float(again.get("body_raw", 0.0)) > float(bare.get("body_raw", 999.0)) * 1.15, "rot eats its hide and weakens its arm",
 		"%s: Flame %s before, %s after; rot %s, arm x%.2f" % [r.id, bare.get("raw_damage", "-"), again.get("raw_damage", "-"), rot.get("damage", "-"), deal])
 
 
