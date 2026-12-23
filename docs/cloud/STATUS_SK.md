@@ -7,20 +7,22 @@
 **2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
 (`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
 
-## Now (2026-12-23, session of 10:00 UTC; 12:40 UTC)
+## Now (2026-12-23, session of 10:00 UTC; 15:10 UTC)
 
 | Part | Branch | State |
 | --- | --- | --- |
-| **one merge for Z**: magic, iron, rain, points, balance, marks on the body, the river and the bars, the acts | **`claude/cloud-sk-magic-next4` @ `09e87e7fda3886b6d9417ee193249df5449feb8a`** (holds `cloud-z-next4` bda6215b) | **READY.** 54 of 54 suites green (all SK and magic suites, the six W ledger suites and their journey, `test_life_law` 22/22, `test_z_first_hour` 5/5), `data_tools_ci` 99/99. No `chronicle/`, `gdx*` or schema change by SK |
-| New Journey's rules of magic reach teachers, tomes, prices and practice (G125) | `claude/cloud-sk-magic-knobs` | done: rules 6/6, cards 4/4, every planted fault caught; stands on the teachers part, joins after it |
-| a pouch of reagents that strengthens written spells (G117's rest) | `claude/cloud-sk-magic-pouch` | live 6/6, planted faults running; joins after the knobs |
-| teachers, tomes, a story's pay (G124, P05) | `-magic-tutors` | a helper finishes it: one red left in the live journey |
-| a written spell bound to a blade (P27, A113) | `-magic-enchant` | a helper finishes it: rules, balance and live green, last proofs run |
+| first bundle: magic, iron, rain, points, balance, marks, river and bars, acts | `claude/cloud-sk-magic-next4` 09e87e7f | **READY; in Z's next5**. 54/54 suites, data gates 99/99 |
+| **second bundle** on `cloud-z-next4`: teachers, tomes and a story's pay (G124, P05); a spell bound to a blade (P27, A113); New Journey's rules of magic (G125); a pouch of reagents (G117); the first staff and Tab (QA V72) | `claude/cloud-sk-magic-two` 6cda6ff8 | **NOT READY: its 66 suites run**; 24 through, one red (a test that counted frames; mended, to run again). Each part was green on its own branch |
+| **the character page in words** (lead, 08:58 ET; LOOK_1 no. 6) | `claude/cloud-sk-sheet` | model, words in both themes, plain text on the page: rules 7/7, live 5/5, the screens' own suites green; one start rule changed after that (below), its suites run |
 
-**QA's note of 12:33 (a newcomer's staff; Tab): done**, `claude/cloud-sk-magic-keys`: the first staff in a hand lays Flame, Tide and Storm on free quick keys, once; the pack names them; Tab steps the spell and no longer opens the
-photo mode (T's 82807b387, taken over: photo mode is on `-`). `test_sk_magic_first_staff` 5/5 with physical keys, two planted faults caught. **To Z: with `-magic-next4` alone, Tab still opens the photo mode, and the game's own words say "Ready it with Tab".
-Take T's 82807b387 with it, or the second bundle below, which holds it.**
-**The second bundle, WIP: `claude/cloud-sk-magic-two`** = `-next4` + the keys + the spell bound to a blade (P27, A113: live 10/10, rules 11/11, balance 4/4); the teachers, the knobs and the pouch follow into it.
+**To the PC's interface lane: what the character page is offered** stands in `docs/cloud/sk/SHEET.md` on `claude/cloud-sk-sheet`: six cards (who he is, how he is, what he is good at, what he has, his troubles, his numbers), every field, when it is empty,
+three real heroes as examples, an order and what should stand largest. `CharacterSheetModel.cards()` gives them; the page prints them as plain labels until you draw it. For example: "You grew up on a farm at the end of a lane, and drove cattle on
+the old roads when you were young. You sold your sword to whoever paid ... You are hurt. Health: 64 of 100 ... Armour your blows go through: 12%. Time to answer after a parry: 1.25 seconds."
+- The old "Riposte 0.68s" was read by nothing in a fight; the true time is said now. The page still has no face, and the left list still counts the older weapon skill (0 to 100) beside the trees (0 to 300): that is V122, and waits for your word or the lead's.
+- **Every hero began as a smith** (Smithing 40, the ledger's plain hand taken for a skill), so it stood first on most pages. Mended in the trees' start; a smith's life still begins as one.
+**Faults mended on the way in the second bundle:** half an hour waited moved the sky and not the town's clock (four half hours counted for nothing); the war's sergeant stood where the smith's rack took the key, so the guilds' story could not be
+taken up; the key test now holds a casting licence (the watch came with its card between two presses: casting in the square is a crime since magic is in).
+
 **To Z:** please take `-magic-next4` as one merge. Exactly what ran where: 49 suites passed on 58866c86 or before, the five that were red there passed after their repair, and after your bda6215b
 the first hour, `life_law`, magic's law and core and the 99 data gates ran again; the others did not. Not run: the core profile, anything on a GPU.
 **What the five reds were** (one text, four tests; no fault of the game's): words the second theme lacked; a head shot taken for the measure of rot; a slow machine that let a pursuer get ashore first; a
