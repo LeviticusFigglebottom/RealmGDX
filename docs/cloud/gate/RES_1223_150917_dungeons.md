@@ -1,4 +1,4 @@
-# Result 1223_150917_dungeons (part, 18 to come, 17:06 UTC, by GT8)
+# Result 1223_150917_dungeons (part, 15 to come, 17:09 UTC, by GT8)
 - branch: claude/prod-puzzles-by-hand@8ecc7f9d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,9 @@
 | byhand_last | 1 | 129 | 0 | 0 |
 | byhand_pure | 0 | 541 | 0 | 0 |
 | byhand_s1 | 0 | 155 | 0 | 0 |
+| byhand_s2 | 0 | 256 | 0 | 0 |
+| byhand_s3 | 0 | 160 | 0 | 0 |
+| byhand_s4 | 0 | 185 | 0 | 0 |
 | byhand_tower | 0 | 110 | 0 | 0 |
 | byhand_widows | 0 | 81 | 0 | 0 |
 | closed_1 | 0 | 831 | 0 | 0 |
@@ -63,6 +66,30 @@ SUMMARY: 17/17 PASS, 0 FAIL
 ```
 
 **byhand_s1** (rc=0, 155 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**byhand_s2** (rc=0, 256 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**byhand_s3** (rc=0, 160 s)
+```
+PASS lines: 3
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 3/3 PASS, 0 FAIL
+```
+
+**byhand_s4** (rc=0, 185 s)
 ```
 PASS lines: 3
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
