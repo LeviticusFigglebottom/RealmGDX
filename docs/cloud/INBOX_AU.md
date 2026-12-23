@@ -93,3 +93,11 @@ Rows in `dungeons/moments.json` on `claude/prod-moments-one` (soon pushed; stand
 | ice_cavern | `open` | `ice_breaks` | 2.4 s | the crack runs toward him, plates part, black water slaps |
 | lava_depth | `warn` | `fall_surges` | 1.6 s | the fire fall swells and spits |
 | lava_depth | `open` | `floor_splits` | 2.0 s | rock splits with a dull tear, then a low roar of heat from it |
+
+## Dungeons lane: sounds for the puzzles worked by hand (claude/prod-puzzles-by-hand)
+Stand-in cues are in `data/themes/fantasy/dungeons/puzzle_hands.json` `sounds` (when -> [cue, pitch, dB]); yours replace the names there. All are heard at the thing itself, up to 28 m, dry room.
+- `bell` one bronze bell, a second and a half; the game pitches it by voice (0.6 deepest to 1.7), so it must bear that. The most wanted.
+- `fire` a brazier catching; `out` a brazier smothered; `grind` a stone ring or gutter turned one place; `metal` a lever thrown, a key taken from its nail
+- `wood` the scale's arm settling, a blow at an old bolt; `water` a basin filling or running over into the next; `lift` a weight or a small thing taken up or set down
+- `bones` a bundle of bones laid down; `plate` a stone plate sinking under a foot; `darts` a volley from the wall, sharp and short; `scrape` a statue moved one pace on rollers
+- `solved` something heavy unlatches behind the wall and settles; `no` a dull catch, it does not move
