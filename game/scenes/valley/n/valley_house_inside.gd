@@ -5,14 +5,15 @@ extends Node3D
 ##   DOOR     a leaf in the front doorway, shut. On the step E is "Go in": it opens and he walks through. From within E
 ##            is "Go out", and he stands before his door. An open door may simply be walked through; it falls shut
 ##            behind him. Two strides off the step the door's old card (furnish, open a shop, sleep) answers as before.
-##   ROOMS    what he bought stands where the house has a place for it (HomesteadRooms: one fixed place a slot); a place
+##   ROOMS    what he bought stands where the house has a place for it (HomesteadRooms), or in
+##            the second place he set it in (E there: "Set your chest here"; saved with the homestead); a place
 ##            still empty is pegged out on the boards, and E there says what could stand in it and opens the card.
 ##   USE      bed: a night in it (ValleyHomestead.sleep_at_home). Chest: goods, things and money put away in the one
 ##            ItemLedger (a container of its own, saved with it). Hearth: warm and dry, or a hot meal of his own goods.
 ##            Bench or shelves: the counter of the shop that needs them, when he has opened it; else they say nothing.
 ##   FAMILY   the spouse at the hours the schedule has them indoors, and the children, stand in the hall while he is
 ##            in (or the door is open) and are spoken to as anybody is (ValleyTalk).
-## Nothing is saved here: the furniture is the homestead's, the chest the ledger's, and whether he is inside is where he
+## Nothing is saved here: the furniture and its places are the homestead's, the chest the ledger's, and whether he is inside is where he
 ## stands (the journey saves that to the millimetre), so F9 finds him in his hall.
 ## Keys come through ValleyLife (provider "homestead"), the valley's one interact pick. Per player slot: the local
 ## slot's house; no singletons; no RNG.
@@ -28,6 +29,7 @@ const WALK_MPS := 2.6
 const SHUT_BEHIND_M := 1.9
 const DOOR_TURN := 5.0                # rad/s
 const USE_REACH_M := 1.1
+const SET_REACH_M := 0.8              # an empty second place says less loudly that it is there
 const CHEST_ROWS := 6
 const BOOK_ID := 1
 
@@ -334,22 +336,31 @@ func _turn_leaf(dt: float) -> void:
 		_leaf.rotation.y = float(_leaf.get_meta(&"yaw0")) + turn
 
 
+## The slot's place he keeps it in now ({} when the house has none), and the one left over.
+func _place_rec(g: Dictionary, k: String, other := false) -> Dictionary:
+	var home: Dictionary = g["home"]
+	var alt: Dictionary = (home["other"] as Dictionary).get(k, {})
+	var first: Dictionary = (home["slots"] as Dictionary).get(k, {})
+	var moved := has_piece(k) and not alt.is_empty() and _homestead().place_of(_slot(), k) == 1
+	return (first if moved else alt) if other else (alt if moved else first)
+
+
 ## Every slot's place: the piece he bought, solid, or the pegs of an empty one.
 func _sync_pieces(g: Dictionary) -> void:
 	var furn := furnishings()
 	var slots: Dictionary = (g["home"] as Dictionary)["slots"]
 	for k: String in slots:
 		var have := String(furn.get(k, ""))
-		if _pieces.has(k) and String((_pieces[k] as Dictionary)["sig"]) == have:
+		var rec := _place_rec(g, k)
+		if _pieces.has(k) and String((_pieces[k] as Dictionary)["sig"]) == have and (_pieces[k] as Dictionary)["lo"] == rec["lo"]:
 			continue
 		if _pieces.has(k):
 			((_pieces[k] as Dictionary)["node"] as Node).queue_free()
-		var rec: Dictionary = slots[k]
 		var n := Node3D.new()
 		n.name = "Place_" + k
 		add_child(n)
 		n.global_transform = Transform3D((g["xf"] as Transform3D).basis, to_world(g, Vector3(rec["lo"] as Vector3i)))
-		_pieces[k] = {"sig": have, "node": n}
+		_pieces[k] = {"sig": have, "node": n, "lo": rec["lo"]}
 		var v: VoxelVolume = rec["vol"] if have != "" else rec["pegs"]
 		if have != "" and k != "hearth":
 			var sz := v.get_size()
@@ -390,9 +401,9 @@ func place_state(slot_key: String) -> String:
 
 
 ## Where a man stands to use the slot's place, and the thing itself (world); {} when the house has none.
-func place_at(slot_key: String) -> Dictionary:
+func place_at(slot_key: String, other := false) -> Dictionary:
 	var g := geo()
-	var rec: Dictionary = ((g["home"] as Dictionary)["slots"] as Dictionary).get(slot_key, {}) if not g.is_empty() else {}
+	var rec := _place_rec(g, slot_key, other) if not g.is_empty() else {}
 	if rec.is_empty():
 		return {}
 	return {"use": to_world(g, _mid(rec["use"] as Vector3i)), "at": to_world(g, _mid(rec["at"] as Vector3i))}
@@ -665,13 +676,16 @@ func candidates(pos: Vector3) -> Array:
 		out.append(_cand("go_out", dw["at"], pos, 1.7))
 	var slots: Dictionary = (g["home"] as Dictionary)["slots"]
 	for k: String in slots:
-		if words_for(k) == "":
-			continue
 		var p := place_at(k)
 		var use: Vector3 = p["use"]
-		if absf(use.y - pos.y) > 1.2 or Vector2(use.x - pos.x, use.z - pos.z).length() > USE_REACH_M:
+		if words_for(k) != "" and absf(use.y - pos.y) <= 1.2 and Vector2(use.x - pos.x, use.z - pos.z).length() <= USE_REACH_M:
+			out.append(_cand(k, p["at"], pos, INF))
+		var o := place_at(k, true)
+		if o.is_empty() or not has_piece(k):
 			continue
-		out.append(_cand(k, p["at"], pos, INF))
+		var ou: Vector3 = o["use"]
+		if absf(ou.y - pos.y) <= 1.2 and Vector2(ou.x - pos.x, ou.z - pos.z).length() <= SET_REACH_M:
+			out.append(_cand("set:" + k, o["at"], pos, INF))
 	for c: Dictionary in children_within:
 		var cp: Vector3 = c["pos"]
 		if int(c["person"]) != 0 and absf(cp.y - pos.y) < 1.5:
@@ -694,6 +708,8 @@ func words_for(ref: String) -> String:
 			return word("go_out")
 	if ref.begins_with("child:"):
 		return "Talk to %s" % String(_child(ref.substr(6)).get("name", ""))
+	if ref.begins_with("set:"):
+		return word("set_here", {"item": word(ref.substr(4))})
 	var have := String(furnishings().get(ref, ""))
 	if have == "":
 		var item := String((ValleyHomestead.cfg().get("furnish", {}) as Dictionary).get(ref, ""))
@@ -741,6 +757,13 @@ func use(ref: String) -> bool:
 			return false
 		talk.talking_key = String(c["key"])
 		return not talk.talk_to(int(c["person"])).is_empty()
+	if ref.begins_with("set:"):
+		var k := ref.substr(4)
+		if not has_piece(k) or not hs.set_place(_slot(), k, 1 - hs.place_of(_slot(), k)):
+			return false
+		_sync_pieces(geo())
+		_toast(word("set_done", {"item": word(k)}))
+		return true
 	if not has_piece(ref):
 		hs.open_card(_slot(), "door")
 		return true

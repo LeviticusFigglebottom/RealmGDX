@@ -11,18 +11,23 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ##   HI06 FAMILY   the spouse stands within at the hours the schedule keeps them in, and is spoken to by E; so is the child;
 ##                 at an hour they are out, nobody stands there
 ##   HI07 SAVE     F5 inside, some change, F9: he is inside at the same place, the furniture and the chest as they were
+##                 (not a coin or a measure more or less)
+##   HI12 AGAIN    F5 in the house, the title, Continue: he, the furniture, the chest and the child as they were
+##   HI11 SET      a piece is set in the house's second place for it by E there, and stands there, solid
 ##   HI08 BED      by night E at the bed sleeps till first light, and he wakes in his house
 ##   HI09 OUT      E at the door leaves him before it, on the ground, and the family is behind the door again
 ##   HI10 DRY      under his roof no rain wets him
 ##   WK06 ERRORS   0 script errors
 ## Planted (N_INSIDE_PLANT=...): box (the finished house one solid block again: HI01, HI03 red), nohold (the spouse is
 ## left to the schedule: HI06 red), nochest (what goes in the chest is not kept in the ledger: HI04 or HI07 red),
-## stay (E at the door inside does nothing: HI09 red).
+## twochest (the chest lies outside the save: what was moved after F5 stays moved: HI07 red), unset (the save forgets where
+## he set his furniture: HI07 red), stay (E at the door inside does nothing: HI09 red).
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_home_inside_e2e.gd
 
 var hs: ValleyHomestead = null
 var hi: ValleyHouseInside = null
 var sl := 0
+var launcher: RealmLauncher = null
 
 
 func _plant(p: String) -> bool:
@@ -157,7 +162,7 @@ func build_house(plan: String) -> bool:
 
 func _run() -> void:
 	print("test_n_home_inside_e2e: a house one lives in%s" % (" [PLANT %s]" % OS.get_environment("N_INSIDE_PLANT") if OS.get_environment("N_INSIDE_PLANT") != "" else ""))
-	await _boot("inside")
+	launcher = (await _boot("inside"))["launcher"]
 	if v == null:
 		_ok("BOOT", "New Journey reaches the valley", false)
 		quit(1)
@@ -181,11 +186,13 @@ func _run() -> void:
 		cs.global_position = rb.get_center()
 	await _door()
 	await _rooms()
+	await _set()
 	await _chest()
 	await _hearth()
 	await _people()
 	await _save()
 	await _bed()
+	await _continue()
 	await _out()
 	_ok("WK06", "0 script errors", trap.count == 0, str(trap.lines))
 	print("N_HOME_INSIDE_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
@@ -251,7 +258,7 @@ func inside_again() -> void:
 
 ## A way for the capsule through the house's voxels, from the door to where the place is used: cells he can stand on, a
 ## step of 4 at most (stairs too), read off the voxels and the pieces.
-func path_to(k: String) -> Array[Vector3]:
+func path_to(k: String, other := false) -> Array[Vector3]:
 	var g := hi.geo()
 	var c: CottageBuilder = g["c"]
 	var vol: VoxelVolume = (g["pf"] as Dictionary)["vol"]
@@ -259,7 +266,7 @@ func path_to(k: String) -> Array[Vector3]:
 	for key: String in ((g["home"] as Dictionary)["slots"] as Dictionary):
 		if key == "hearth":
 			continue
-		var rec: Dictionary = (g["home"] as Dictionary)["slots"][key]
+		var rec := hi._place_rec(g, key)
 		var pv: VoxelVolume = rec["vol"]
 		var lo: Vector3i = rec["lo"]
 		for z in pv.get_size().z:
@@ -284,7 +291,7 @@ func path_to(k: String) -> Array[Vector3]:
 					return false
 		return true
 	var s := ValleyHouseInside.to_vox(g, v.player_actor.global_position)
-	var goal: Vector3i = ((g["home"] as Dictionary)["slots"] as Dictionary)[k]["use"]
+	var goal: Vector3i = hi._place_rec(g, k, other)["use"]
 	var start := Vector3i(floori(s.x), c.y0 + 7, floori(s.z))
 	var from := {start: start}
 	var q: Array[Vector3i] = [start]
@@ -315,6 +322,54 @@ func path_to(k: String) -> Array[Vector3]:
 		cells += 1
 		hit = from[hit]
 	return back
+
+
+## Where the pieces stand in the world: their nodes, and whether something solid is there.
+func stands() -> Dictionary:
+	var out := {}
+	for k: String in hi._pieces:
+		var n3 := (hi._pieces[k] as Dictionary)["node"] as Node3D
+		out[k] = [n3.global_position.snappedf(0.01), n3.has_node("Body")]
+	return out
+
+
+func solid_at(at: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0.0, 1.4, 0.0), at + Vector3(0.0, 0.1, 0.0), 1)
+	q.exclude = [v.player_actor.get_rid()]
+	return not v.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## The bed and the chest set in their second places, walked to by the movement key.
+func _set() -> void:
+	var can: Array = (hs.home(sl)["furnishings"] as Dictionary).keys().filter(func(k: String) -> bool: return not hi.place_at(k, true).is_empty())
+	_ok("HI11", "the house has a second place for some of his furniture", can.has("bed") or can.has("chest"), str(can))
+	for k: String in can:
+		await inside_again()
+		var way := path_to(k, true)
+		var got := not way.is_empty()
+		for p: Vector3 in way:
+			got = got and await walk(p, 0.22 if p != way[-1] else 0.5)
+			if not got:
+				break
+		var old: Vector3 = hi.place_at(k)["at"]
+		var new_at: Vector3 = hi.place_at(k, true)["at"]
+		face(new_at)
+		await _frames(4)
+		var said := words()
+		await _press()
+		await _frames(6)
+		_ok("HI11", "the %s is set in its other place by E there" % k, got and said == "[@interact] " + ValleyHomestead.word("set_here", {"item": ValleyHomestead.word(k)}) and old.distance_to(new_at) > 0.6
+			and (hi.place_at(k)["at"] as Vector3).distance_to(new_at) < 0.01 and solid_at(new_at) and not solid_at(old),
+			"way %d walked %s, HUD '%s', %s -> %s (there %s, left %s)" % [way.size(), str(got), said, str(old), str(new_at), str(solid_at(new_at)), str(solid_at(old))])
+		if hs.card_open():
+			await hs_pick("leave")
+	# with everything in its second place each is still walked to and used
+	var missed: Array[String] = []
+	for k: String in (hs.home(sl)["furnishings"] as Dictionary).keys():
+		await inside_again()
+		if path_to(k).is_empty():
+			missed.append(k)
+	_ok("HI11", "and all is still reached from the door", missed.is_empty(), str(missed))
 
 
 func _chest() -> void:
@@ -474,11 +529,19 @@ func _save() -> void:
 	if _plant("nochest"):
 		lies["grain"] = 1
 	var things := hi.chest_items(sl).size()
+	var stood := stands()
+	var p0 := purse()
+	var g0 := int(v.session.surfaces.goods_of(sl, &"grain"))
 	await _key(KEY_F5)
 	await _frames(20)
 	await _press()
-	await chest_row("take:" + PropertyDeeds.STASH_COIN_ID)
+	var moved := await chest_row("take:" + PropertyDeeds.STASH_COIN_ID)
+	moved = await chest_row("put:grain") and moved
 	await hi_pick("leave")
+	_ok("HI07", "after F5 he moves coin and grain", moved and purse() != p0 and int(hi.chest_goods(sl).get("grain", 0)) != int(lies.get("grain", 0)), str(hi.chest_goods(sl)))
+	var after := hi.chest_goods(sl).duplicate()
+	for k: String in stood:
+		hs.set_place(sl, k, 1 - hs.place_of(sl, k))
 	(hs.home(sl)["furnishings"] as Dictionary)["bed"] = ""
 	var a := v.player_actor
 	a.global_position = front(3.0)
@@ -486,10 +549,76 @@ func _save() -> void:
 	await _key(KEY_F9)
 	await _frames(90)
 	_bind()
+	if _plant("twochest"):
+		_lay(after)
+	if _plant("unset"):
+		(hs.state[sl] as Dictionary).erase("places")
+		await _frames(4)
 	var now := v.player_actor.global_position
 	_ok("HI07", "F9 finds him in his house, where he stood", hi.is_in and now.distance_to(at) < 0.25 and v.player_actor.is_on_floor(), "%s -> %s in %s, toast %s" % [str(at), str(now), str(hi.is_in), hs.last_toast])
 	_ok("HI07", "every piece in its place", hs.home(sl)["furnishings"] == furn and furn.keys().all(func(k: String) -> bool: return hi.place_state(k) == "piece"), str(hs.home(sl)["furnishings"]))
+	_ok("HI07", "and stands where he had set it, in the room itself", stands() == stood and hs.state[sl].has("places"), "%s of %s" % [str(stands()), str(stood)])
+	_ok("HI07", "no coin and no measure lost or doubled", purse() == p0 and int(v.session.surfaces.goods_of(sl, &"grain")) == g0
+		and int(hi.chest_goods(sl).get(PropertyDeeds.STASH_COIN_ID, 0)) + purse() == int(lies.get(PropertyDeeds.STASH_COIN_ID, 0)) + p0
+		and int(hi.chest_goods(sl).get("grain", 0)) + int(v.session.surfaces.goods_of(sl, &"grain")) == int(lies.get("grain", 0)) + g0, "purse %d of %d, grain %d of %d, chest %s" % [purse(), p0, v.session.surfaces.goods_of(sl, &"grain"), g0, str(hi.chest_goods(sl))])
 	_ok("HI07", "the chest holds what it held", hi.chest_goods(sl) == lies and hi.chest_items(sl).size() == things, "%s of %s, things %d of %d" % [str(hi.chest_goods(sl)), str(lies), hi.chest_items(sl).size(), things])
+
+
+## Makes the chest hold `want` whatever the save says (a chest that lies outside the save).
+func _lay(want: Dictionary) -> void:
+	var led := hi._ledger()
+	for id: String in ["grain", PropertyDeeds.STASH_COIN_ID]:
+		var d := int(want.get(id, 0)) - int(hi.chest_goods(sl).get(id, 0))
+		if d > 0:
+			led.add_goods(sl, id, d, {}, hi.chest_id(sl))
+		elif d < 0:
+			led.take_goods(sl, id, -d, hi.chest_id(sl))
+
+
+## The journey saved in the house, the title, Continue: the house, its furniture and its chest as they were left.
+func _continue() -> void:
+	await at_place("chest")
+	await _press()
+	await chest_row("put:" + PropertyDeeds.STASH_COIN_ID)
+	await hi_pick("leave")
+	var at := v.player_actor.global_position
+	var stood := stands()
+	var lies := hi.chest_goods(sl).duplicate()
+	var things := hi.chest_items(sl).size()
+	var p0 := purse()
+	var g0 := int(v.session.surfaces.goods_of(sl, &"grain"))
+	var kids := hi.children_within.size()
+	await _key(KEY_F5)
+	await _frames(20)
+	v.request_return_to_menu()
+	var end := Time.get_ticks_msec() + 120000
+	while Time.get_ticks_msec() < end and not (launcher.active_scene_id == "menu" and launcher.menu_node != null and String(launcher.menu_node.get("current_screen")) == "title"):
+		await process_frame
+	var cont: Dictionary = launcher.menu_node.call(&"trigger_continue") if launcher.menu_node != null else {}
+	end = Time.get_ticks_msec() + 300000
+	while Time.get_ticks_msec() < end and not (launcher.active_scene_id == "valley" and launcher.active_world is LivingValley and bool(launcher.active_world.get("_ready_done"))):
+		await process_frame
+	v = launcher.active_world as LivingValley
+	_ok("HI12", "title, Continue: the valley again", bool(cont.get("ok", false)) and v != null, str(cont.get("error", "")))
+	v.enable_autosave = false
+	_bind()
+	land = ValleyLand.of(v)
+	n = ValleyNeeds.of(v)
+	await _frames(60)
+	if _plant("unset"):
+		(hs.state[sl] as Dictionary).erase("places")
+		await _frames(4)
+	if _plant("twochest"):
+		_lay({})
+	var now := v.player_actor.global_position
+	_ok("HI12", "he stands in his house where he stood", hi.is_in and now.distance_to(at) < 0.25 and v.player_actor.is_on_floor(), "%s -> %s in %s" % [str(at), str(now), str(hi.is_in)])
+	_ok("HI12", "his furniture where he set it", stands() == stood and stood.size() >= 4, "%s of %s" % [str(stands()), str(stood)])
+	_ok("HI12", "the chest, the purse and the pack as they were", hi.chest_goods(sl) == lies and hi.chest_items(sl).size() == things and purse() == p0 and int(v.session.surfaces.goods_of(sl, &"grain")) == g0,
+		"%s of %s, purse %d of %d, grain %d of %d" % [str(hi.chest_goods(sl)), str(lies), purse(), p0, v.session.surfaces.goods_of(sl, &"grain"), g0])
+	_ok("HI12", "the child is within", hi.children_within.size() == kids and kids == 1, str(hi.children_within.size()))
+	await _press()
+	_ok("HI12", "and E opens the chest", hi.card_open() and hi._card_kind == "chest", words())
+	await hi_pick("leave")
 
 
 func _bed() -> void:

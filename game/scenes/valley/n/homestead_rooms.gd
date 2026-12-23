@@ -2,13 +2,15 @@ class_name HomesteadRooms
 extends CottageInterior
 ## Lane N, V118 (docs/cloud/n/reach/home_inside.md): the inside of the player's own homestead. The town grammar's
 ## shell, stairs and stone hearth (CottageInterior), but none of a stranger's furniture: each furnishing slot of the
-## plan gets one fixed place, found once per house, whether or not the player has bought the piece. Runs in
+## plan gets its place, found once per house, whether or not the player has bought the piece, and where the house has the
+## room a second one he may set it in instead. All places are kept free together, so any mix of them can be walked. Runs in
 ## CottageBuilder.build on the worker thread when a plan's `interior` names this script (`rooms`), with
 ##   interior.slots: Array[String]   the plan's furnishing slots (HomesteadBusinessSim slot_types)
 ##
 ## Writes c.anchors[&"home"] = {
 ##   slots: {slot: {at, w, h, floor_y, use: Vector3i (where a man stands to use it), lo: Vector3i, vol: VoxelVolume (the piece
 ##           alone, its cell (0,0,0) at `lo`), pegs: VoxelVolume (the empty place, pegged out)}},
+##   other: {slot: the same}        the second place
 ##   door:  {at, w, h, hinge, vol} (the front door's leaf, taken out of the doorway so that it can shut),
 ##   stand: Array[Vector3i]          spots on the ground floor where the household stands}
 ## All voxels are plan-local, as the prefab's. A slot with no room for it is left out and the log says so.
@@ -22,14 +24,22 @@ const SIZES := {
 	"shelves": [[14, 3, 24]],
 }
 
-var _home := {"slots": {}, "door": {}, "stand": []}
+var _home := {"slots": {}, "other": {}, "door": {}, "stand": []}
 var _spot := {}
+var _shut := {}      # floor -> {cell index: true}: under a piece's place (the pieces are not in the house's own voxels)
 
 
 func build() -> void:
 	_take_leaf()
 	super.build()
 	c.anchors[&"home"] = _home
+
+
+## No way leads through a place: the floor read anew from the voxels does not know of the pieces.
+func _rescan(f: StringName, r: Rect2i) -> void:
+	super._rescan(f, r)
+	for i: int in (_shut.get(f, {}) as Dictionary):
+		fl[f].walk[i] = 0
 
 
 ## The open leaf the builder set in the doorway, out of the house and into a volume of its own (shut: along +x).
@@ -61,7 +71,7 @@ func _volume(size: Vector3i) -> VoxelVolume:
 func _fire(o: Vector3i, a: Vector3i, d: Vector3i, w: int, dep: int) -> void:
 	var far := o + a * (w - 1) + d * (dep - 1) + Vector3i(0, 6, 0)
 	var use := o + a * (w / 2) - d * 12
-	_put("hearth", o, far, a, d, w, 2, use, func() -> void: _burn(o, a, d, w, dep))
+	_put("hearth", o, far, a, d, w, 2, use, func() -> void: _burn(o, a, d, w, dep), &"g")
 
 
 func _burn(o: Vector3i, a: Vector3i, d: Vector3i, w: int, dep: int) -> void:
@@ -69,10 +79,11 @@ func _burn(o: Vector3i, a: Vector3i, d: Vector3i, w: int, dep: int) -> void:
 
 
 ## Draws one piece into a volume of its own: the kits write through `host` and `vol`, which point at it meanwhile.
-func _put(slot: String, p: Vector3i, q: Vector3i, a: Vector3i, d: Vector3i, w: int, h: int, use: Vector3i, draw: Callable) -> void:
+func _put(slot: String, p: Vector3i, q: Vector3i, a: Vector3i, d: Vector3i, w: int, h: int, use: Vector3i, draw: Callable, f: StringName,
+		to := "slots") -> void:
 	var lo := Vector3i(mini(p.x, q.x), p.y, mini(p.z, q.z)) - Vector3i(PAD, 0, PAD)
 	var hi := Vector3i(maxi(p.x, q.x), maxi(q.y, p.y + h), maxi(p.z, q.z)) + Vector3i(PAD, PAD, PAD)
-	_home["slots"][slot] = {"at": Vector3i((p.x + q.x) / 2, p.y, (p.z + q.z) / 2), "w": w, "h": h, "floor_y": p.y, "use": use, "lo": lo,
+	_home[to][slot] = {"f": f, "at": Vector3i((p.x + q.x) / 2, p.y, (p.z + q.z) / 2), "w": w, "h": h, "floor_y": p.y, "use": use, "lo": lo,
 		"a": a, "d": d, "vol": _draw_at(lo, hi, draw), "pegs": _draw_at(lo, hi, func() -> void: _pegged(p, q))}
 
 
@@ -133,19 +144,35 @@ func _furnish() -> void:
 				break
 		if not placed:
 			notes.append("%s: no place for it in this house" % slot)
+	for slot: String in SIZES:
+		var first: Dictionary = (_home["slots"] as Dictionary).get(slot, {})
+		if first.is_empty():
+			continue
+		var size: Array = first["size"]
+		for fr: Array in [[&"u", &"up"], [&"g", &"wing"], [&"g", &"lean"], [&"g", &"main"]]:
+			if _place(slot, fr[0], fr[1], int(size[0]), int(size[1]), int(size[2]), "other"):
+				break
 	_stands()
 
 
-func _place(slot: String, f: StringName, room: StringName, w: int, dep: int, h: int) -> bool:
+func _place(slot: String, f: StringName, room: StringName, w: int, dep: int, h: int, to := "slots") -> bool:
 	if not fl.has(f):
 		return false
 	_spot = {}
 	var keep := func(o: Vector3i, a: Vector3i, d: Vector3i) -> void: _spot = {"o": o, "a": a, "d": d}
-	if not _wall(f, room, w, dep, h, keep, StringName("bed" if slot == "bed" else slot), _score(slot, f)):
+	if not _wall(f, room, w, dep, h, keep, StringName("bed" if slot == "bed" else slot), _score(slot, f) if to == "slots" else _away_from(_home["slots"][slot], f)):
 		return false
 	var o: Vector3i = _spot["o"]
 	var a: Vector3i = _spot["a"]
 	var d: Vector3i = _spot["d"]
+	if h > STEP or slot == "bed":
+		if not _shut.has(f):
+			_shut[f] = {}
+		for i in w:
+			for j in dep:
+				var q := o + a * i + d * j
+				_shut[f][_i(Vector2i(q.x, q.z))] = true
+				fl[f].walk[_i(Vector2i(q.x, q.z))] = 0
 	var use := o - d * 6 + a * (w / 2)
 	var alts: Array = (fl[f].targets as Array)[-1]
 	var seen := _reach(f, fl[f].walk)
@@ -153,8 +180,16 @@ func _place(slot: String, f: StringName, room: StringName, w: int, dep: int, h: 
 		if _served(seen, p):
 			use = Vector3i(p.x, o.y, p.y)
 			break
-	_put(slot, o, o + a * (w - 1) + d * (dep - 1), a, d, w, h, use, func() -> void: _piece(slot, o, a, d, w))
+	_put(slot, o, o + a * (w - 1) + d * (dep - 1), a, d, w, h, use, func() -> void: _piece(slot, o, a, d, w), f, to)
+	_home[to][slot]["size"] = [w, dep, h]
 	return true
+
+
+## The second place: well away from the first, on the other floor or at another wall.
+func _away_from(first: Dictionary, f: StringName) -> Callable:
+	var b := Vector2((first["at"] as Vector3i).x, (first["at"] as Vector3i).z)
+	var same: bool = first["f"] == f
+	return func(_f: StringName, p: Vector2) -> float: return -p.distance_to(b) if same else 0.0
 
 
 func _score(slot: String, f: StringName) -> Callable:
@@ -193,14 +228,14 @@ func _stands() -> void:
 	var seen := _reach(&"g", F.walk)
 	var r: Rect2i = F.rooms["main"]
 	var h: Vector2i = r.get_center()
+	if (_home["slots"] as Dictionary).has("hearth"):
+		var hu: Vector3i = _home["slots"]["hearth"]["use"]
+		h = Vector2i(hu.x, hu.z)
 	var off: Array = [[F.seed, 18]]
-	for k: String in _home["slots"]:
-		var s: Dictionary = _home["slots"][k]
+	for s: Dictionary in (_home["slots"] as Dictionary).values() + (_home["other"] as Dictionary).values():
 		if int(s["floor_y"]) != int(F.y):
 			continue
 		off.append([Vector2i((s["use"] as Vector3i).x, (s["use"] as Vector3i).z), 10])
-		if k == "hearth":
-			h = Vector2i((s["use"] as Vector3i).x, (s["use"] as Vector3i).z)
 	var cells: Array = []
 	for z in range(r.position.y, r.end.y, 2):
 		for x in range(r.position.x, r.end.x, 2):

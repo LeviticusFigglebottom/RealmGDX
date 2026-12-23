@@ -793,6 +793,25 @@ func door_choices(slot: int) -> Array:
 	return out
 
 
+## Which of its two places in the house the piece stands in (HomesteadRooms: 0 its first, 1 the other).
+func place_of(slot: int, slot_key: String) -> int:
+	return int(((state.get(slot, {}) as Dictionary).get("places", {}) as Dictionary).get(slot_key, 0))
+
+
+func set_place(slot: int, slot_key: String, which: int) -> bool:
+	if phase(slot) != "home" or not slot_key in ValleyHomesteadSave.PLACES or not which in [0, 1]:
+		return false
+	var st: Dictionary = state[slot]
+	var pl: Dictionary = (st.get("places", {}) as Dictionary).duplicate()
+	pl.erase(slot_key)
+	if which == 1:
+		pl[slot_key] = 1
+	st.erase("places")
+	if not pl.is_empty():
+		st["places"] = pl
+	return true
+
+
 ## The stuff still wanted on site for the stage the builders are on: {good: n}.
 func missing(slot: int) -> Dictionary:
 	var st: Dictionary = state.get(slot, {})
@@ -1422,7 +1441,7 @@ func capture_slot(slot: int) -> Dictionary:
 	if st.is_empty():
 		return {}
 	return ValleyHomesteadSave.make_slot(int(st["site"]), String(st["plan"]), st["pile"], int(st["paid_stage"]), int(st["work_days"]), String(st["shop"]),
-		int(st.get("settlement", 0)))
+		int(st.get("settlement", 0)), st.get("places", {}))
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
@@ -1430,5 +1449,5 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		state.erase(slot)
 		return
 	state[slot] = ValleyHomesteadSave.make_slot(int(d.get("site", 0)), String(d.get("plan", "")), d.get("pile", {}),
-		int(d.get("paid_stage", -1)), int(d.get("work_days", 0)), String(d.get("shop", "")), int(d.get("settlement", 0)))
+		int(d.get("paid_stage", -1)), int(d.get("work_days", 0)), String(d.get("shop", "")), int(d.get("settlement", 0)), d.get("places", {}))
 	_drop_house(slot)
