@@ -1,10 +1,15 @@
-# Result 1223_133233_worldgen (part, 3 to come, 13:37 UTC, by GT3)
+# Result 1223_133233_worldgen (part, 3 to come, 13:38 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ ecc5410da; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 `game/dialogue/dialogue_context.gd` is still CRLF in all its 312 lines on this branch (since 1f092a55, no word changed).
 
 **For the lane, small but not cosmetic: test_region_plan RGN-H1 is red, the planner calls `pow(` in region_planner.gd:820 and 830 (three times, came with 4a4f80a1).** The rule keeps C-library maths out of the plan because it may round otherwise on Windows than on Linux, and then one seed gives two worlds. All three are squares: `x * x` does it.
-The three RGN-D3 digests differ as expected; values below, a second run follows. They will be others if the squares are written out.
+The three RGN-D3 digests differ as expected; two runs give the same new values: They may change once more when the squares are written out.
+```
+seed1_default 1256e20f1b8cec01b6b676cd8e27c5516447b4d92bb9d517f90badac6120e8ae
+seed7_default 36486ddbc454716b661f34f450ed3a2ad3313f89082a9a5e10d95c40fd191652
+seed424242_tiny_cold f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70fe6d0
+```
 
 **test_region_lands: tiny, small and large, 12 seeds, PASS for the first time. Medium, 40 seeds, one row left:** tundra with 0.56 of its country (frozen, seed 22; 0.5 allowed), the same place since cc6e5360. The new rule, no land more than one step of warmth from its world, holds (9 degrees at most) and catches its two planted cases.
 
