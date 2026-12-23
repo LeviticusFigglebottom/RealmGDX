@@ -3324,7 +3324,8 @@ func interact_candidates() -> Array:
 			if shut >= 0:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
-					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
+					# It only says "closed": anything that answers goes first, but not somebody behind his back when he looks at the stall.
+					"bias_deg": -SHUT_STALL_BIAS_DEG if _looks_at(dp.stall_front_at(shut, pos.y), pos, fwd) else -InteractPick.PRIORITY_DEG})
 	return out
 
 
@@ -3335,6 +3336,9 @@ func warm_interact() -> void:
 	_in_dungeon = false
 	interact_candidates()
 	_in_dungeon = below
+
+
+const SHUT_STALL_BIAS_DEG := 40.0       # over the fixed things' own bonus: whoever stands in the same line of sight still answers
 
 
 ## A thing's place at the player's height: the old checks were all flat, and some anchors carry no height.

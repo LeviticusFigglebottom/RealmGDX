@@ -82,6 +82,9 @@ func _wrongs(at: Dictionary) -> Array:
 					continue                       # not in reach from this side (a wall, a bank); of people and fighters the lists name one, and it must be he
 				n += 1
 				var got := _key()
+				var centred := float(got.get("angle_deg", 180.0)) <= InteractPick.CENTRE_DEG
+				if centred and (id.begins_with("deeds:stall_shut") or id.begins_with("talk:") and bool(got.get("fixed", false))):
+					continue                       # both are in the middle of his view: a shut stall gives way, a counter goes before its keeper (InteractPick 4)
 				if String(got.get("id", "")) != id:
 					bad.append("%s from %d, %.1f m: %s, %.2f m, %.0f degrees" % [id, k * 45, m, got.get("id", "nothing"), float(got.get("distance_m", 0.0)), float(got.get("angle_deg", 0.0))])
 	return [n, bad]
