@@ -6,6 +6,8 @@ extends SceneTree
 ##                       place is the OLD site's, and must not be held against the game)
 ##   --style=guard|parry|dodge|swing   how he answers a blow; what no guard holds is always dodged
 ##   every blow of a boss: its stroke, what it asks for, seconds from the first of the wind-up to the blow, the answer
+##   --fp                in first person
+##   --solve             HARNESS: a puzzle the interact key cannot work is worked by code, to see what lies behind it
 ##   --trace             prints each step of the bot's thinking with its time
 ## HARNESS in every run: he is set down 15 m from the mouth, and the proof bot's memory chooses where to go next.
 ## Prints PLAY_ROW {json} and PLAY_SITES (what lies behind each mouth of the region).
@@ -187,6 +189,9 @@ func _run() -> void:
 	if sd != null and not _is("native"):
 		sd._drain(slot)
 		sd.unmount(slot)
+	if _is("fp"):
+		p.v.toggle_camera_view()                   # (what the view key does)
+		out["view"] = "first person"
 	# up to the mouth by W, down by E
 	var m: Vector2 = ent["mouth"]
 	var to_arch := ((ent["pos"] as Vector2) - m).normalized()
@@ -522,6 +527,15 @@ func _use(id: String, kind: String) -> void:
 					break
 				await p.key("E")
 				await _step(6)
+			var pid := id.substr(7)
+			var pz := SiteLive.puzzle_of(bot.plan, pid)
+			var gave := bot.save.is_puzzle_solved(bot.site_id, pid)
+			(out.get_or_add("puzzle_log", []) as Array).append("%s: %s" % [String(pz.get("family", "")), "gave to the key" if gave else "the key does nothing more"])
+			if not gave and _is("solve"):          # HARNESS: worked by code, for no key of a player's does it
+				for act: Variant in SitePuzzleSolver.solve(pz).get("path", []):
+					sd.use_s_point(slot, id, p.v.local_slot, String(act))
+					await _step(10)
+				(out.puzzle_log as Array).append("HARNESS solved it: %s" % str(bot.save.is_puzzle_solved(bot.site_id, pid)))
 	elif kind == "point":
 		(m.used as Dictionary)[id] = true
 		if id.begins_with("secret:"):
