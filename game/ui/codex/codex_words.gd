@@ -11,7 +11,6 @@ extends RefCounted
 
 const DATA_REL := "ui/codex_words.json"
 const PlayerWordsT := preload("res://ui/kit/player_words.gd")
-const COIN := ValleyDeeds.COIN_WORD
 
 static var _data: Dictionary = {}
 
@@ -108,7 +107,7 @@ static func listed(a: Variant, most := 4) -> String:
 
 
 static func coin(n: int) -> String:
-	return "%d %s" % [n, COIN]
+	return VoiceWords.money(n)
 
 
 ## High, fair or low, for a share of a hundred.
@@ -213,7 +212,7 @@ static func _warmth(c: int) -> String:
 
 
 static func _yields(raw: String) -> String:
-	return RegEx.create_from_string("(\\d)x\\b").sub(raw, "$1", true).replace(" cp", " coppers").to_lower()
+	return RegEx.create_from_string("(\\d)x\\b").sub(raw, "$1", true).to_lower()
 
 
 static func _fauna(out: Dictionary, meta: Dictionary, known: bool) -> void:

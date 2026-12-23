@@ -240,7 +240,8 @@ func tick(dt: float) -> void:
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_props()
-		_sync_prompt()
+		ValleySiegeLook.of(host).step()   # lane N item 26: the town looks and acts besieged (bunting, stalls, people, watch)
+	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 
 ## The Chronicle's word on the town: begun, going on, lifted.
@@ -410,16 +411,8 @@ func near_lines() -> bool:
 
 func _sync_prompt() -> void:
 	var txt := ("[@interact] %s" % words("prompt")) if near_lines() and not _card_open() else ""
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get(&"hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -522,7 +515,7 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var town := String(s.call(&"settlement_name", int(st.siege.sid)))
 	_card.present({"title": words("title"), "subtitle": words("subtitle") % [br, town], "body": words("body") % [br, days(s) + 1],
 		"facts": [{"k": "Breaches", "v": str(int(st.siege.breaches))}, {"k": "Shortage", "v": "%d%%" % roundi(severity(s) * 100.0)},
-			{"k": "Market", "v": "shut" if market_shut(s, slot) else "open"}, {"k": "Purse", "v": "%d copper" % _coin(slot)}],
+			{"k": "Market", "v": "shut" if market_shut(s, slot) else "open"}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}],
 		"notice": notice, "choices": choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)

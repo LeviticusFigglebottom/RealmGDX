@@ -308,24 +308,17 @@ func _run() -> void:
 	var party8 := _party_ids()
 	var band8 := _band_ids()
 	var n8 := life.spoken.size()
-	var e := FlagonDoor.of(v).entry()
-	var door: Vector3 = e["door"]
-	var od: Vector3 = e["out_dir"]
 	var t8: int = life._tick(v)
-	for dist: float in [2.0, 1.5, 2.6, 1.0]:      # under the rest's words: no words, no act (QA audit 1 item 3)
-		await LJ.walk_to(self, v, door + od * dist, 0.0)
-		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(2)
-		if v.hud.prompt_text().contains("Rest at the Tavern"):
-			break
-	await _key(KEY_E)
-	await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
+	var words8 := await LJ.stand_for_rest(self, v)      # under the rest's words: no words, no act (QA audit 1 item 3)
+	if words8:
+		await _key(KEY_E)
+		await LJ.answer_inn(self, v)   # lane N time: the Flagon asks first
 	await _frames(30)
 	await _close()
 	await _frames(60)
 	var slept: int = life._tick(v) - t8
 	_gate("FC8", slept >= 300 and _party_ids() == party8 and _band_ids() == band8 and _spoken_since(n8, ["walked_out", "dismissed", "fallen"]).is_empty(),
-		"a night at the Flagon: nobody leaves the party or the war band", "slept %d min, party %s, band %s" % [slept, str(_party_ids()), str(_band_ids())])
+		"a night at the Flagon: nobody leaves the party or the war band", "the words came: %s, slept %d min, party %s, band %s" % [str(words8), slept, str(_party_ids()), str(_band_ids())])
 
 	# FC9: a deed, then each companion's own words.
 	await LJ.walk_to(self, v, ValleyDeeds.GRANARY_POS, 2.0)

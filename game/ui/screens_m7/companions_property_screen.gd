@@ -812,6 +812,7 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Page.WholeWords.keep(lbl)
 	return lbl
 
 

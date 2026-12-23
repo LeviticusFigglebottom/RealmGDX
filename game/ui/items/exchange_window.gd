@@ -128,6 +128,26 @@ func _side(row: Control, p_name: String, cols: int) -> GridContainer:
 	return g
 
 
+var _cols := COLS_THEIRS
+
+
+## Both heaps stand in as many columns as leave the maker's tag its words: five, fewer on a small canvas.
+func _fit_cols() -> void:
+	if win == null or win.panel == null or not is_inside_tree():
+		return
+	var wells: Array = [_theirs, _mine].map(func(g: GridContainer) -> Control: return g.find_parent("*Well") as Control)
+	var room := Metrics.window_size(Metrics.canvas_size(get_viewport()), Vector2(1120, 660)).x
+	for c in range(_cols, 1, -1):           # only ever fewer: the heaps do not jump as things are looked at
+		_cols = c
+		for w: Control in wells:
+			w.custom_minimum_size.x = c * 64.0 + 34.0
+		for g: GridContainer in [_theirs, _mine]:
+			if g.columns != 1 or g == _mine:
+				g.columns = c
+		if win.panel.get_combined_minimum_size().x <= room + 0.5:
+			break
+
+
 func close() -> void:
 	if is_queued_for_deletion():
 		return
@@ -159,7 +179,7 @@ func refresh() -> void:
 	var purse := session.purse.coin(slot)
 	if shop != null:
 		var k: Dictionary = ItemSources.doc()["keepers"][shop.keeper]
-		win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), GearCatalog.word("have") % [session.settlement_name(shop.place), purse])
+		win.set_title(String(k["title"]).substr(0, 1).to_upper() + String(k["title"]).substr(1), GearCatalog.word("have") % [session.settlement_name(shop.place), VoiceWords.money(purse)])
 		_their_hdr.text = "For sale"
 		if _line.text == "":
 			_line.text = String(k["says"])
@@ -170,10 +190,10 @@ func refresh() -> void:
 		var c := _add(_theirs, "money", null)
 		c.icon_key = GearIcon.MONEY
 		c.count = body.coin_cp
-		c.tooltip_text = GearCatalog.word("money" if body.goods.is_empty() else "money_and_spoil") % body.coin_cp
+		c.tooltip_text = GearCatalog.word("money" if body.goods.is_empty() else "money_and_spoil") % VoiceWords.money(body.coin_cp)
 		c.pressed.connect(func() -> void:
 			var got := body.take_purse(slot)
-			_say(GearCatalog.word("take_money") % got))
+			_say(GearCatalog.word("take_money") % VoiceWords.money(got)))
 	var alike := {}                       # eight loaves are one loaf and an 8
 	for i in their_things().size():
 		var it: ItemModel = their_things()[i]
@@ -205,11 +225,12 @@ func refresh() -> void:
 		_theirs.columns = 1
 		_theirs.add_child(Page.empty_state(Page.line("Nothing more.", "SubtitleLabel")))
 	else:
-		_theirs.columns = COLS_THEIRS
+		_theirs.columns = _cols
 	if _pick != null and not (_pick in their_things()) and gear.item(_pick.item_id) == null:
 		_pick = null
 	_draw_card()
 	_draw_acts()
+	_fit_cols()
 	if keep != "" and _socks.has(keep):
 		(_socks[keep] as Control).grab_focus.call_deferred()
 	elif keep != "":
@@ -254,6 +275,7 @@ func _choose(it: ItemModel, mine: bool) -> void:
 			s.queue_redraw()
 	_draw_card()
 	_draw_acts()
+	_fit_cols()
 
 
 ## A press on a thing already looked at does what the button says; from a body, one press takes.
@@ -282,7 +304,7 @@ func act() -> Dictionary:
 	if shop != null:
 		r = shop.sell(it.item_id) if _pick_mine else shop.buy(it)
 		if bool(r.get("ok", false)):
-			_say(GearCatalog.word("sold") % int(r["got_cp"]) if _pick_mine else GearCatalog.word("bought") % int(r["paid_cp"]))
+			_say(GearCatalog.word("sold") % VoiceWords.money(int(r["got_cp"])) if _pick_mine else GearCatalog.word("bought") % VoiceWords.money(int(r["paid_cp"])))
 	elif _pick_mine:
 		r = body.put(it.item_id, slot)
 	else:
@@ -307,7 +329,7 @@ func take_all() -> void:
 		_say("You take everything.")
 		close()
 		return
-	_say("You take %d things." % int(r["count"]))
+	_say("You take %s." % VoiceWords.count(int(r["count"]), "thing"))
 	refresh()
 
 
@@ -330,9 +352,9 @@ func _draw_card() -> void:
 	if shop != null:
 		if _pick_mine:
 			note = shop.refuses(_pick)
-			price = GearCatalog.word("gives") % shop.pays(_pick) if note == "" else ""
+			price = GearCatalog.word("gives") % VoiceWords.money(shop.pays(_pick)) if note == "" else ""
 		else:
-			price = GearCatalog.word("money") % shop.ask(_pick)
+			price = GearCatalog.word("money") % VoiceWords.money(shop.ask(_pick))
 			if session.purse.coin(slot) < shop.ask(_pick):
 				note = "More than you have."
 	ItemCard.fill(_card, _pick, {"rival": gear.rival_of(_pick), "slot": slot, "price": price, "note": note})

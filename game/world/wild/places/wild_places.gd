@@ -555,6 +555,19 @@ func item_name(id: String) -> String:
 	return String((data.get("items", {}) as Dictionary).get(id, id.replace("_", " ")))
 
 
+## The same good once it has been named: "the sack of flour" (a template that says "the" must not put it before the
+## good's own article: AUDIT_2 #9, "stow the a sack of flour").
+func item_the(id: String) -> String:
+	return definite(item_name(id))
+
+
+static func definite(noun: String) -> String:
+	for art: String in ["a ", "an ", "the "]:
+		if noun.begins_with(art):
+			return "the " + noun.substr(art.length())
+	return noun if noun.split(" ")[0].ends_with("'s") else "the " + noun
+
+
 ## The place's words for filling a template (ritual, boon, item, who, hours...).
 func vars_of(poi: String, states: Array[String]) -> Dictionary:
 	var e: Dictionary = places.get(poi, {})
@@ -565,7 +578,7 @@ func vars_of(poi: String, states: Array[String]) -> Dictionary:
 	return {
 		"title": String(e.get("title", poi)), "Title": cap(String(e.get("title", poi))), "line": String(e.get("line", "")),
 		"ritual": String(e.get("ritual", "")), "ritual_cost": int(e.get("ritual_cost", 0)), "cost": 2,
-		"boon": boon, "boon_text": boon_text(boon), "item": item, "item_name": item_name(item),
+		"boon": boon, "boon_text": boon_text(boon), "item": item, "item_name": item_name(item), "item_the": item_the(item),
 		"pay": int(e.get("pay", 5)), "hours": hours, "hours_word": String((data.get("hours_word", {}) as Dictionary).get(hours, hours)),
 		"hours_hint": String((w.get("hours_hint", {}) as Dictionary).get(hours, "")), "lore": String(e.get("lore", "story")),
 		"who": occupant(poi, states),
@@ -588,9 +601,14 @@ func choices_of(poi: String, states: Array[String]) -> Array:
 	var e: Dictionary = places.get(poi, {})
 	var vars := vars_of(poi, states)
 	var out: Array = []
-	for c_v: Variant in (templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []):
+	var rows: Array = ((templates.get(String(e.get("template", "")), {}) as Dictionary).get("choices", []) as Array).duplicate()
+	for m_v: Variant in e.get("more", []):                 # acts only this place has, before the last ("go on your way")
+		rows.insert(maxi(0, rows.size() - 1), m_v)
+	var also: Dictionary = e.get("also", {})               # what a template's act does besides, here: {choice id: effect keys}
+	for c_v: Variant in rows:
 		var c: Dictionary = (c_v as Dictionary).duplicate(true)
 		var eff: Dictionary = c.get("effect", {})
+		eff.merge(also.get(String(c.get("id", "")), {}) as Dictionary, true)
 		for k: Variant in eff.keys():
 			var v: Variant = eff[k]
 			if v is String and String(v).begins_with("{") and String(v).ends_with("}"):
@@ -683,6 +701,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["drink"] = float(eff.get("drink", 0.0))          # nature_acts.json: thirst quenched (ValleyNeeds)
 	out["risk"] = (eff.get("risk", {}) as Dictionary).duplicate()   # drawn by the caller (RealmRng)
 	out["trace"] = bool(eff.get("trace", false))         # who camped here: a hook for the road director
+	out["sky"] = bool(eff.get("sky", false))             # the moon and the stars: the caller reads them (ValleyWildernessSites.read_sky)
 	out["used_key"] = used_key if bool(eff.get("once_per_day", false)) else ""
 	var setd: Dictionary = out["set"]
 	if eff.has("tend_days"):
@@ -700,5 +719,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	var does := String((w.get("does", {}) as Dictionary).get(String((data.get("boons", {}).get(String(out["boon"]), {}) as Dictionary).get("does", "")), ""))
 	if String(vars["boon_text"]) != "" and does != "":
 		vars["boon_text"] = "%s (%s: %s.)" % [String(vars["boon_text"]), boon_name(String(out["boon"])), does]
+	if bool(out["sky"]):
+		vars["sky_text"] = String(ctx.get("sky_text", ""))
 	out["text"] = fill(String(c.get("result", "")), vars).strip_edges()
 	return out

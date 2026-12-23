@@ -25,6 +25,7 @@ const STALL_REACH_M := 2.6
 const KEEPER_REACH_M := 3.4
 const GUARD_REACH_M := 3.0
 const ARREST_CARD_LEAVE_M := 8.0          # walked this far from the guard, his arrest card is put away
+const COURT_GRACE_S := 30.0              # this long at the assize to give yourself up; then the watch takes you there too
 const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you again this many seconds later
 
 var player_slot := 0
@@ -35,9 +36,11 @@ var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
 var _announced_arrest := 0
 var _resist_grace := 0.0
+var _court_s := 0.0                      # how long the player has stood at the assize
 var _proclaimed_seen := 0
 var _last_proclaim_head := ""
 var _board_day := -1
+var _pages_due := false
 ## WS5b: the guard holding this slot's warrant walks to the player (valley_watch_pursuit.gd).
 var pursuit := ValleyWatchPursuit.new()
 
@@ -138,7 +141,7 @@ func try_interact(pos: Vector3) -> bool:
 	if flat.distance_to(Vector2(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z)) <= GRANARY_REACH_M:
 		open_granary()
 		return true
-	var keeper := _stall_keeper_near(pos)
+	var keeper := _stall_keeper_near(pos) if not ValleySiegeLook.stalls_shut(_session()) else 0
 	if keeper != 0:
 		open_stall(keeper)
 		return true
@@ -176,10 +179,27 @@ func stall_front_at(i: int, y: float) -> Vector3:
 ## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens at half
 ## past seven, and is about the square at midday.
 func closed_stall_line() -> String:
+	if ValleySiegeLook.stalls_shut(_session()):
+		return ValleySiegeLook.word("stall_shut")       # lane N item 26: packed away for the siege
 	var r := _residents()
 	var clock: Variant = r.get(&"clock") if r != null else null
-	var m := int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60
+	return stall_line_now(int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60)
+
+
+## The shut stall's line at minute `m`: by day, the keepers who march with the levy are named.
+func stall_line_now(m: int) -> String:
+	var rw: Variant = _session().get(&"realm_watch")
+	if stalls_kept_at(m) and rw is RealmWatch:
+		var gone := (rw as RealmWatch).levied_keepers()      # AUDIT_2 R3-L8: a levied keeper's stall says so
+		if not gone.is_empty():
+			return "Nobody minds the stall. %s %s with the levy." % [" and ".join(PackedStringArray(gone)), "marches" if gone.size() == 1 else "march"]
 	return stall_line_at(m)
+
+
+## Whether the market's stalls are kept at this minute of the day (a keeper may still step away at midday).
+static func stalls_kept_at(minute: int) -> bool:
+	var h := posmod(minute, 1440) / 60.0
+	return h >= 7.5 and h < 18.0
 
 
 static func stall_line_at(minute: int) -> String:
@@ -215,11 +235,11 @@ func open_granary() -> Dictionary:
 	var need_txt := ""
 	if bool(sh.get("open", false)):
 		facts.append({"k": "Shortage", "v": "grain for %s days, %d days lift it" % [ValleyDeedConsequences._days(float(sh.days_of_grain)), int(sh.lift_days)]})
-		facts.append({"k": "Grain at market", "v": "%d coppers a measure" % int(sh.grain_cp)})
-		need_txt = " %d measure%s would lift the shortage." % [int(sh.measures), "" if int(sh.measures) == 1 else "s"]
+		facts.append({"k": "Grain at market", "v": "%s a measure" % VoiceWords.money(int(sh.grain_cp))})
+		need_txt = " %s would lift the shortage." % VoiceWords.count(int(sh.measures), "measure")
 	var choices: Array = [
 		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
-			"hint": ("You carry %d measure%s of grain." % [grain, "" if grain == 1 else "s"] if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
+			"hint": ("You carry %s of grain." % VoiceWords.count(grain, "measure") if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
 		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned, "harm": true,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
@@ -304,6 +324,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	if law != null and not law.pack_goods(player_slot).is_empty():
 		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
+	choices.append_array(ValleyRumours.stall_choices(valley))   # cloud U: the valley's map, as the innkeeper sells it
 	var deals: Array = []
 	for g2: String in line:
 		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
@@ -353,8 +374,8 @@ func open_arrest() -> Dictionary:
 	if String(r.get("charge_words", "")) != "":
 		# The one wanted record's charge sheet: every crime the town can put to you, named, and what it costs.
 		facts.append({"k": "Charged with", "v": String(r.charge_words)})
-		facts.append({"k": "Fine", "v": "%d %s" % [int(r.get("fine", 0)), ValleyDeeds.COIN_WORD]})
-	facts.append({"k": "Your purse", "v": "%d %s" % [int(r.get("purse", 0)), ValleyDeeds.COIN_WORD]})
+		facts.append({"k": "Fine", "v": VoiceWords.money(int(r.get("fine", 0)))})
+	facts.append({"k": "Your purse", "v": VoiceWords.money(int(r.get("purse", 0)))})
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
 		"body": "\n".join(r.lines), "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
@@ -367,9 +388,9 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 	match id:
 		"arrest:pay":
 			if bool(r.get("affordable", true)):
-				return {"id": id, "text": label, "enabled": true, "hint": "The watch takes %d %s from your purse, and the matter is closed." % [fine, ValleyDeeds.COIN_WORD]}
+				return {"id": id, "text": label, "enabled": true, "hint": "The watch takes %s from your purse, and the matter is closed." % VoiceWords.money(fine)}
 			return {"id": id, "text": label, "enabled": false,
-				"hint": "Your purse holds %d %s, %d short of the fine. The watch does not take promises." % [purse, ValleyDeeds.COIN_WORD, fine - purse]}
+				"hint": "Your purse holds %s, %d short of the fine. The watch does not take promises." % [VoiceWords.money(purse), fine - purse]}
 		"arrest:jail":
 			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
 		_:
@@ -413,6 +434,10 @@ func _on_choice(id: String) -> void:
 			elif id.begins_with("sell:"):
 				_toast(sell_good(StringName(id.trim_prefix("sell:"))))
 				_reopen_stall()
+			elif id.begins_with("rumours:"):
+				_toast(ValleyRumours.stall_buy(valley, id))
+				dl.reconcile_purse(player_slot)
+				_reopen_stall()
 			elif id == "offer_goods":
 				close_card()
 				var law: ValleyLaw = ValleyLaw.of(s)
@@ -433,7 +458,7 @@ func _on_choice(id: String) -> void:
 				_toast(String(rs.get("line", "")))
 				_resist_grace = RESIST_GRACE_S
 			if bool(r.get("paid", false)):
-				_toast("You count %d %s into the guard's hand. Your purse holds %d." % [int(r.fine), ValleyDeeds.COIN_WORD, int(r.purse)])
+				_toast("You count %s into the guard's hand. Your purse holds %d." % [VoiceWords.money(int(r.fine)), int(r.purse)])
 
 
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
@@ -455,8 +480,8 @@ func buy_good(good: StringName) -> String:
 		if barter:
 			return ThemeSitesLedger.word("stall_cannot_pay", "You carry nothing the stall will take for it.")
 		if good == &"grain":
-			return "A measure of grain costs %d coppers today, and your purse holds %d." % [price, c0]
-		return "%s costs %d coppers today, and your purse holds %d." % [ValleySurfaces.display_name(good), price, c0]
+			return "A measure of grain costs %s today, and your purse holds %d." % [VoiceWords.money(price), c0]
+		return "%s costs %s today, and your purse holds %d." % [ValleySurfaces.display_name(good), VoiceWords.money(price), c0]
 	s.surfaces.submit(player_slot, &"buy", {source = &"market", good = good, qty = 1})
 	s.surfaces.flush()
 	if barter:
@@ -472,7 +497,7 @@ func buy_good(good: StringName) -> String:
 			return SettlementServices.word("no_trade_why") % s.surfaces.market_closed_reason
 		return "The stall has no %s to spare today." % gname
 	if good == &"grain":
-		return "You buy a measure of grain for %d coppers." % (c0 - s.surfaces.coin_of(player_slot))
+		return "You buy a measure of grain for %s." % VoiceWords.money(c0 - s.surfaces.coin_of(player_slot))
 	return SettlementServices.word("bought") % [gname, c0 - s.surfaces.coin_of(player_slot)]
 
 
@@ -509,8 +534,11 @@ func _done(rec: Dictionary) -> void:
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
-	if not w.is_empty():
-		_toast("%s saw you." % _deeds().store.first_name(int(w[0])) + (" So did %d other%s." % [w.size() - 1, "" if w.size() == 2 else "s"] if w.size() > 1 else ""))
+	var stand := where_you_stand(rec)
+	if stand != "":
+		_toast(stand)
+	elif not w.is_empty():
+		_toast("%s saw you." % _deeds().store.first_name(int(w[0])) + (" So did %s." % VoiceWords.count(w.size() - 1, "other") if w.size() > 1 else ""))
 	var world: Variant = valley.get(&"world")
 	var ck := String(rec.get("chronicle", ""))
 	if ck != "" and world != null and is_instance_valid(world) and world.has_method(&"apply_deed_voxel_update"):
@@ -518,6 +546,43 @@ func _done(rec: Dictionary) -> void:
 	if ck != "" and bool(rec.get("chronicle_ok", false)):
 		_after_chronicle_deed(ck)
 	deed_done.emit(rec)
+
+
+## Play review item 18: after a crime the player is told where they stand, in the witness rule's own terms: nobody
+## saw (no bystander in sight; a robbed keeper still knows the face across the stall and his word reaches the watch
+## through the town's talk, ValleyLaw.charge_known), seen but not known (the hood), or who
+## saw you and what the watch does about it: a guard within the cry's reach (ValleyLaw.HUE_M) takes the warrant and
+## comes for you; with none near, the witness's word reaches the watch only through the town's talk. "" for a deed
+## that is no crime.
+var last_stand := ""
+
+
+func where_you_stand(rec: Dictionary) -> String:
+	if not ValleyLaw.Judge.is_crime(StringName(String(rec.get("kind", "")))):
+		return ""
+	var st: Object = _deeds().store
+	var w: Array = rec.get("witnesses", [])
+	var vic := int(rec.get("victim", 0))
+	var vname: String = st.first_name(vic) if vic != 0 and st.persons.has(vic) else ""
+	var out := ""
+	var ev := int(rec.get("event", 0))
+	var victim_knows := vname != "" and ev != 0 and bool(rec.get("identified", true)) and not (st.info_row(vic, ev) as Dictionary).is_empty()
+	if w.is_empty() and victim_knows:
+		out = "Nobody else saw you, but %s knows your face. Word will reach the watch through the town's talk." % vname
+	elif w.is_empty():
+		out = "Nobody saw you. Nobody can name you to the watch."
+	elif not bool(rec.get("identified", true)):
+		out = "%s saw someone, but under the hood nobody knows your face." % st.first_name(int(w[0]))
+	else:
+		out = "%s saw you" % st.first_name(int(w[0])) + (", and %s" % VoiceWords.count(w.size() - 1, "other") if w.size() > 1 else "") + "."
+		var guard := String(rec.get("hue_and_cry", ""))
+		var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
+		if gid != 0:
+			out += " The cry reaches %s of the watch, who will come for you." % st.display_name(gid)
+		else:
+			out += " No guard was near enough to hear the cry; word will reach the watch through the town's talk."
+	last_stand = out
+	return out
 
 
 ## A deed of the local player's war band (ValleyWarBand: the captain cut down by a member): the world's side of
@@ -557,7 +622,7 @@ func _after_chronicle_deed(ck: String) -> void:
 
 ## Whether the watch leaves the player be now (ValleyLaw.holds_watch): serving a sentence, standing trial, or wearing
 ## a disguise the warrant's guard has not seen through (he sees through it within ValleyLaw.IDENTIFY_M).
-func _law_holds(dl: Object, pos: Vector3) -> bool:
+func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 	var law: ValleyLaw = ValleyLaw.of(_session())
 	if law == null:
 		return false
@@ -568,12 +633,17 @@ func _law_holds(dl: Object, pos: Vector3) -> bool:
 		var a: Object = res.call(&"agent", String(g.guard_key))
 		if a != null and not (StringName(a.get(&"phase")) in [&"indoors", &"away"]):
 			gpos = a.get(&"pos") as Vector3        # a guard indoors does not see through walls
-	# Giving yourself up: at the assize the court has you, and the watch lets you go before it (ValleyLawLife).
+	# Giving yourself up: at the assize the court has you, and the watch gives you COURT_GRACE_S to go before it (ValleyLawLife).
+	# A wanted player who only stands there is no safer than in the square (QA audit 2: nobody came from 04:00 to 05:00).
 	var life := ValleyLawLife.of(valley)
 	if life != null and pos != Vector3.INF:
 		var pl: Dictionary = life.places(valley)
 		if pl.has("court") and Vector2(pos.x - (pl.court as Vector3).x, pos.z - (pl.court as Vector3).z).length() <= ValleyLawLife.COURT_HOLD_M:
-			return true
+			_court_s = _court_s + dt if not g.is_empty() else 0.0
+			if _court_s <= COURT_GRACE_S:
+				return true
+		else:
+			_court_s = 0.0
 	return law.holds_watch(player_slot, pos, gpos)
 
 
@@ -619,6 +689,34 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 
 # ------------------------------------------------------------------ every frame
 
+## Play review item 28: a shout is heard where it is shouted, while it is news. A crime bark reaches the toast only
+## when its speaker stands within the barks' hearing of the player (BarkDirector.hearing) and no law card (the
+## court, its verdict, the cell) is open: a "Thief! Stop, thief!" queued at the stall does not bury the verdict at
+## the assize. Counted in `shouts_dropped` (tests).
+var shouts_dropped := 0
+## Tests only (test_n_rv_words_e2e ASSIZE, the planted fault): true hears every shout anywhere, as before.
+var planted_hear_all := false
+
+
+func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
+	var dl := _deeds()
+	var hear := float(dl.barks.get(&"hearing")) if dl != null and dl.barks != null else 14.0
+	var sp: Variant = speakers.get(int(l.get("speaker", 0)))
+	var life := ValleyLawLife.of(valley)
+	var ok := planted_hear_all or sp is Vector3 and pos != Vector3.INF and (sp as Vector3).distance_to(pos) <= hear \
+		and (life == null or life.card_kind() == "")
+	if not ok:
+		shouts_dropped += 1
+	return ok
+
+
+## Lane N: the watch does not step in with its words while blades are out round the player (the arrest card opened among
+## the outlaws at their camp, over the fight); it waits till the fight is done.
+func _in_a_fight() -> bool:
+	var ce: Variant = valley.get(&"combat_encounters") if valley != null else null
+	return ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") and bool((ce as Object).call(&"is_player_in_combat", player_slot))
+
+
 func tick(dt: float) -> void:
 	var dl := _deeds()
 	if dl == null or dl.store == null:
@@ -632,10 +730,10 @@ func tick(dt: float) -> void:
 		dl.barks.update(dt, [{"id": pid, "pos": pos}], speakers)
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
-			if String(l.get("kind", "")) == "crime":
+			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
 				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
-	var law_hold := _law_holds(dl, pos)
+	var law_hold := _law_holds(dl, pos, dt)
 	if law_hold:
 		pursuit.release(_residents())
 	else:
@@ -655,9 +753,12 @@ func tick(dt: float) -> void:
 		var first := _board_day < 0
 		_board_day = now / 1440
 		bd.on_sync({})
-		# Cloud M part 4: a new day's famine, badges and prices reach the atlas sites and hub pages.
-		if not first and valley.has_method(&"_refresh_orchestrator_context"):
-			valley.call(&"_refresh_orchestrator_context")
+		_pages_due = not first
+	elif _pages_due and valley.has_method(&"_refresh_orchestrator_context"):
+		# Cloud M part 4: a new day's famine, badges and prices reach the atlas sites and hub pages. On the tick after
+		# the board's (each some 50 ms: together they were a frame of over 0.1 s at every midnight).
+		_pages_due = false
+		valley.call(&"_refresh_orchestrator_context")
 	if bd != null and not bd.proclamations.is_empty():
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:
@@ -678,7 +779,7 @@ func tick(dt: float) -> void:
 	if _announced_arrest != int(g.cause):
 		_announced_arrest = int(g.cause)
 		_toast("%s of the watch is asking after you." % String(g.guard_name))
-	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0:
+	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		open_arrest()

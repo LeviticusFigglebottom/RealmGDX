@@ -519,6 +519,14 @@ func _run() -> void:
 	await _settle(3)
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
 	var errs := _log.call(&"error_count") as int
+	if orphans != 0:      # name them: 2 were seen under heavy load (22 December), never on a quiet machine
+		for id: int in Node.get_orphan_node_ids():
+			var o := instance_from_id(id) as Node
+			if o != null:
+				var held: Array = []
+				for k: StringName in o.get_meta_list():
+					held.append("%s=%s" % [k, str(o.get_meta(k)).left(80)])
+				print("ORPHAN %s '%s' script %s children %d meta %s pos %s" % [o.get_class(), o.name, str(o.get_script()), o.get_child_count(), str(held), str((o as Node3D).position) if o is Node3D else "-"])
 	u.check(errs == 0 and orphans == 0, "zero script errors and zero orphan nodes after teardown", "errors=%d orphans=%d %s" % [errs, orphans, String(_log.call(&"first_errors", 4))])
 	OS.remove_logger(_log)
 	quit(u.finish())

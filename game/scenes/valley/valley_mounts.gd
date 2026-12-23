@@ -792,7 +792,7 @@ func try_interact(slot: int) -> bool:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses"):
 		return {}
 	return t
 
@@ -929,15 +929,8 @@ func prompt_for(slot: int) -> String:
 
 func _sync_prompt() -> void:
 	var txt := prompt_for(_slot())
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get("hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_clear_prompt()
 
 
 func _clear_prompt() -> void:
@@ -981,8 +974,8 @@ func card_choices(slot: int) -> Array:
 	if not (owned.get(slot, {}) as Dictionary).has(hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
-		out.append({"id": "buy", "text": "Buy %s (%d copper)" % [hname, price],
-			"hint": shut if not awake else (("Your purse holds %d copper." % have) if have >= price else ("Your purse holds %d copper; she costs %d." % [have, price])),
+		out.append({"id": "buy", "text": "Buy %s (%s)" % [hname, VoiceWords.money(price)],
+			"hint": shut if not awake else (("Your purse holds %s." % VoiceWords.money(have)) if have >= price else ("Your purse holds %s; she costs %d." % [VoiceWords.money(have), price])),
 			"enabled": awake and have >= price})
 		if quest_offer.has(slot):
 			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": "Maud may have work that would pay for her" if awake else shut, "enabled": awake})
@@ -1012,7 +1005,7 @@ func _present_card(notice: Dictionary) -> void:
 		"subtitle": "%s, stablemaster" % String(MountData.master().get("name", "")),
 		"body": body_line,
 		"facts": [{"k": "Horse", "v": "%s, a bay mare" % String(MountData.horse(hid).get("name", ""))},
-			{"k": "Price", "v": "%d copper" % price_cp(hid)}],
+			{"k": "Price", "v": VoiceWords.money(price_cp(hid))}],
 		"notice": notice,
 		"choices": card_choices(slot),
 		"show_hints": true,
@@ -1226,7 +1219,6 @@ func _physics_process(dt: float) -> void:
 		_apply_rider_skill(slot)
 		for k: Variant in _remark_cool.keys():
 			_remark_cool[k] = float(_remark_cool[k]) - step
-		_sync_prompt()
 
 
 ## prod-first-look: the lantern on the stable's bracket (rendering/hung_lantern.gd), lit with the village's windows.
@@ -1244,6 +1236,8 @@ func _burn_lantern() -> void:
 func _process(dt: float) -> void:
 	_burn_lantern()
 	_drive_camera(_slot(), dt)
+	if terrain != null:
+		_sync_prompt()      # every frame, after the body has moved: the words never lag the key (ValleyKeyGate.put_words)
 
 
 func _residents() -> ValleyResidents:

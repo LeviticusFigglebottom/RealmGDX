@@ -194,7 +194,11 @@ func _build() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override(&"separation", 8)
-	row.add_child(right)
+	# The figure and its buttons scroll together on a canvas too low for both; else this does nothing.
+	var right_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	right_scroll.name = "PreviewScroll"
+	row.add_child(right_scroll)
+	right_scroll.add_child(right)
 	var frame := PanelContainer.new()
 	frame.name = "PreviewFrame"
 	frame.theme_type_variation = &"InnerRecessPanel"
@@ -244,9 +248,25 @@ func _build() -> void:
 	_voice_player.name = "VoicePreview"
 	_voice_player.bus = &"Master"
 	add_child(_voice_player)
+	_left_stack = stack
+	_fit_canvas()
+	get_viewport().size_changed.connect(_fit_canvas)
 	_refresh_preview(true)
 	_rebuild_page()
 	_attach_pad_nav()
+
+
+var _left_stack: Control
+
+
+## On a small canvas (a large interface scale) the choices' column and the figure give way, not the words
+## (docs/cloud/t/UI_SCALE.md).
+func _fit_canvas() -> void:
+	if not is_inside_tree() or _left_stack == null:
+		return
+	var canvas := Metrics.canvas_size(get_viewport())
+	_left_stack.custom_minimum_size.x = minf(LEFT_W, canvas.x * 0.59)
+	preview.custom_minimum_size = Vector2(280, 180) if canvas.y >= 700.0 else Vector2(240, 100)
 
 
 ## The fade at the column's foot: transparent to the window's wine, and "More below" in small italic.
@@ -391,20 +411,15 @@ func _sync_chrome() -> void:
 	_status.text = "%s · %s · %s" % [String(creator.get("name", "")), String(disc.get("title", "")), coin_words(int(der.get("coin_cp", 0)))]
 
 
-## A purse in the game's own money: crowns (10 pennies each), as the inn and the ledger count it.
+## A purse in the game's one money word (VoiceWords.money): "12 coppers", "1 copper"; nothing is "an empty purse".
 static func coin_words(cp: int) -> String:
-	var crowns := cp / 10
-	var pence := cp % 10
-	if crowns == 0 and pence == 0:
+	if cp == 0:
 		return "an empty purse"
-	var out := ("%d crown%s" % [crowns, "" if crowns == 1 else "s"]) if crowns != 0 else ""
-	if pence != 0:
-		out += ("%s%d penn%s" % [" and " if out != "" else "", pence, "y" if pence == 1 else "ies"])
-	return out
+	return VoiceWords.money(cp)
 
 
 ## A lifepath option's effects in player words with their numbers ("Wits +5 · Lore 10, Holy magic 5 · Prayer
-## beads · 4 crowns"), built from the option's own data so the line always says what the choice does.
+## beads · 4 coppers"), built from the option's own data so the line always says what the choice does.
 static func effects_line(o: Dictionary) -> String:
 	var parts: Array[String] = []
 	var at: Dictionary = o.get("attributes", {}) if o.get("attributes") is Dictionary else {}

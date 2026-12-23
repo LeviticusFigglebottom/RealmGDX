@@ -851,6 +851,8 @@ func _ensure_ui() -> void:
 	_filter_btn.custom_minimum_size = Vector2(170, 0)
 	_filter_btn.pressed.connect(cycle_filter_mode)
 	search_row.add_child(_filter_btn)
+	_filter_btn.focus_neighbor_left = _filter_btn.get_path_to(_search_edit)       # also when the field has a line of its own
+	_search_edit.focus_neighbor_bottom = _search_edit.get_path_to(_filter_btn)
 
 	_clear_btn = Button.new()
 	_clear_btn.name = "ClearSearchBtn"
@@ -1011,7 +1013,7 @@ func _render_entry_list() -> void:
 	_left_sec_lbl.text = "%s (%d)" % [CHAPTER_LABELS[_chapter_idx].to_upper(), _filtered_rows.size()]
 
 	var total_pages := get_page_count()
-	_folio_lbl.text = "FOLIO %d / %d" % [_page_idx + 1, total_pages]
+	_folio_lbl.text = "Page %d of %d" % [_page_idx + 1, total_pages]
 	_prev_btn.disabled = (_page_idx <= 0)
 	_next_btn.disabled = (_page_idx >= total_pages - 1)
 
@@ -1068,7 +1070,7 @@ func _render_inspector() -> void:
 
 	var is_wl := bool(_selected_entry.get("worldline", false))
 	var tag_s := String(_selected_entry.get("tag", "RECORD"))
-	var wl_badge := " · ★ A DEED THAT TURNED THE VALLEY" if is_wl else ""
+	var wl_badge := " · ★ a deed that turned the valley" if is_wl else ""
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
 	hdr.text = "%s%s" % [tag_s, wl_badge]

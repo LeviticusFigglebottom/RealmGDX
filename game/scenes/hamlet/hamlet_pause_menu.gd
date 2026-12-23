@@ -136,7 +136,7 @@ func _build() -> void:
 
 	var eyebrow := Label.new()
 	eyebrow.name = "HamletPauseEyebrow"
-	eyebrow.text = "THE REALM · PAUSED"
+	eyebrow.text = "The realm · paused"
 	eyebrow.theme_type_variation = "SectionLabel"
 	v.add_child(eyebrow)
 

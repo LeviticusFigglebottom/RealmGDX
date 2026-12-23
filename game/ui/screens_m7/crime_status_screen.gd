@@ -547,10 +547,7 @@ func refresh() -> void:
 				"locked_down": heat >= cap,
 				"fence_rate_pct": int(round(float(syn.get("base_fence_rate", 0.48)) * 100.0)),
 			})
-		var inv: Dictionary = _session.underworld.items_by_slot.get(player_slot, {})
-		for it_v in inv.values():
-			if it_v is Dictionary and bool((it_v as Dictionary).get("stolen", false)):
-				_cached_hot_items += 1
+		_cached_hot_items += _session.underworld.hot_item_count(player_slot)   # the one inventory's stolen goods too
 		_cached_launder_jobs = (_session.underworld.launder_jobs_by_slot.get(player_slot, {}) as Dictionary).size()
 		for ct_v in (_session.underworld.contracts_by_slot.get(player_slot, []) as Array):
 			if ct_v is Dictionary and String((ct_v as Dictionary).get("status", "")) == "active":
@@ -827,6 +824,7 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Page.WholeWords.keep(lbl)
 	return lbl
 
 

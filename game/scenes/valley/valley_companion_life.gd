@@ -20,6 +20,9 @@ extends RefCounted
 ## by CompanionParty.camp_rest (bounded: +3, never past 50, once a night).
 ## Words are data (data/progression/companion_life.json). Per player slot: everything reads lv.local_slot; the
 ## deed handler judges the deed's own slot. Nothing here draws a random number.
+## What they say (docs/cloud/x/VOICE.md): each companion's own pools ("lines": joined, good, cruel, camp, rain, night,
+## fight, road), chosen by what just happened (taken on, a deed and its nature, a fight), the camp, the weather, the
+## hour and their mood, through the session's LineMemory, so the player does not hear one line twice in a day.
 
 const DATA := "progression/companion_life.json"
 const NODE_NAME := "ValleyCompanionLife"
@@ -52,6 +55,10 @@ const DEED_MAP := {
 }
 ## Chronicle deeds ValleySession.perform_deed already put through CompanionParty.apply_deed.
 const CHRONICLE_JUDGED := ["burn_granary", "raid_caravan", "escort_caravan"]
+## What just happened stays the subject of talk this many game minutes (taken on, a deed, a fight).
+const SITUATION_MIN := 90
+## A deed's nature, judged as a kind and honest soul would (CompanionParty's own judgement): good or cruel.
+const NATURE_JUDGE := {"kind": 100, "honest": 100}
 
 var doc: Dictionary = {}
 ## Every line this put out: {slot, cid, name, kind, line}. Tests read it; the player hears it.
@@ -75,6 +82,11 @@ var _card: InteractionCardPresenter = null
 var _card_ctx: Dictionary = {}
 var _melee: Dictionary = {}         # weapon id -> combat/weapons.json melee row
 var _style: RigStyle = null
+var _recent: Dictionary = {}         # slot -> {kind: good|cruel|fight, tick, cid ("" = all of them)}
+var _joined: Dictionary = {}         # slot -> {companion_id: tick taken on}
+var _moment: Dictionary = {}         # slot -> the last moment's weather and hour tags (a change is remarked on)
+var _combat_bound: Object = null
+var _own_memory: LineMemory = null   # without a session (a scene test): a memory of this provider's own
 var _asking := ""                   # the companion being asked in person now (CompanionParty.recruit_gate lets them in)
 
 
@@ -231,6 +243,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(ap.x - pos.x, ap.z - pos.z).length() <= OFFER_RADIUS_M:
 			out.append({"id": "comp:ask:" + cid, "pos": Vector3(ap.x, pos.y, ap.z), "reach": ASK_REACH_M, "fixed": false,
 				"what": "ask", "cid": cid})
+	if ValleyBandView.foes_engaged(lv, slot):         # lane N review (item 9): no follower offers E while enemies fight you
+		return out
 	var wb := ValleyWarBand.of(lv)
 	for m: Dictionary in cp.get_party(slot):
 		var cid := String(m["companion_id"])
@@ -280,6 +294,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_known.clear()
 		_refresh_known(lv, cp, slot)
 	_bind_deeds(lv)
+	_bind_combat(lv)
+	_remark_on_moment(lv, cp, slot)
 	if _cursor < 0:
 		_cursor = cp.banter_count(slot)
 	if cp.banter_count(slot) > _cursor:
@@ -499,11 +515,31 @@ func try_recruit(lv: Node, cid: String) -> Dictionary:
 		else:
 			r = {"ok": true, "error": "", "line": _line("candidates.%s.accept" % cid, "%s joins you." % nm), "paid": price}
 			_join_band(lv, cp, slot, cid, nm)
+			if not _joined.has(slot):
+				_joined[slot] = {}
+			(_joined[slot] as Dictionary)[cid] = _tick(lv)
 	r["companion_id"] = cid
 	r["name"] = nm
 	last_result = r
 	_say(lv, slot, cid, nm, "recruit" if bool(r["ok"]) else "refusal", String(r.get("line", "")), candidate_body(cid))
+	if bool(r["ok"]):
+		# Taken on: one line of their own over their head (no second notice); talk opens after a deed (audit 1 item 7).
+		var said := companion_line(lv, cid, "joined", true)
+		if said != "":
+			_bark_only(lv, slot, cid, nm, "joined", said)
 	return r
+
+
+## A line said aloud over `cid`'s head and kept in `spoken`, without a notice on the HUD.
+func _bark_only(lv: Node, slot: int, cid: String, nm: String, kind: String, said: String) -> void:
+	spoken.append({"slot": slot, "cid": cid, "name": nm, "kind": kind, "line": _line("reaction_toast", "%s: \"%s\"") % [nm, said]})
+	if slot != _slot(lv):
+		return
+	var a := _body_actor(lv, slot, cid)
+	if a == null:
+		a = candidate_body(cid)
+	if a != null and is_instance_valid(a) and a.is_inside_tree():
+		BarkLabel.spawn(a.get_parent(), a.global_position + Vector3(0.0, a.figure_height, 0.0), said, 3.0, 30, a.actor_id)
 
 
 func _refusal_for(err: String, nm: String, cp: CompanionParty, slot: int) -> String:
@@ -582,7 +618,7 @@ func open_recruit_card(lv: Node, cid: String, notice: Dictionary = {}) -> void:
 		"title": nm, "subtitle": String(tpl.get("quirk", "")).capitalize(),
 		"body": _line("candidates.%s.ask" % cid, ""),
 		"facts": [{"k": "Your party", "v": "%d of %d" % [cp.get_party(slot).size(), cp.companion_cap]},
-			{"k": "Terms", "v": _terms_text(cid)}, {"k": "Purse", "v": "%d copper" % _purse(lv, slot)}],
+			{"k": "Terms", "v": _terms_text(cid)}, {"k": "Purse", "v": VoiceWords.money(_purse(lv, slot))}],
 		"notice": notice,
 		"choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
@@ -845,6 +881,15 @@ func make_camp(lv: Node) -> Dictionary:
 			if a != null and is_instance_valid(a):
 				a.vitals.hp = float(bm["max_hp"])
 		b.morale_restore(slot, String(WarBandData.morale().get("rest", "campfire_rest")))
+	var by_fire := 0
+	for m: Dictionary in cp.get_party(slot):
+		if by_fire >= 2:
+			break
+		var c_id := String(m["companion_id"])
+		var c_line := companion_line(lv, c_id, "camp", true)
+		if c_line != "":
+			_say(lv, slot, c_id, String(m["name"]), "camp_talk", _line("reaction_toast", "%s: \"%s\"") % [String(m["name"]), c_line], null, c_line)
+			by_fire += 1
 	var banter := cp.trigger_camp_banter(slot, t0) if cp.get_party(slot).size() >= 2 else {}
 	if banter.is_empty():
 		var only: Array = cp.get_party(slot)
@@ -975,11 +1020,17 @@ func _companion_choice(lv: Node, cid: String, id: String) -> void:
 	var nm := String(m["name"])
 	match id:
 		"talk":
-			var line := talk_line(lv, cid)
-			if line == "":
+			if not has_judged(lv, cid):         # nothing seen of how you go about things yet (audit 1 item 7): the card says so
 				open_companion_card(lv, cid)
 				return
-			_say(lv, slot, cid, nm, "talk", line, null)
+			var said := companion_line(lv, cid, situation(lv, cid), true)
+			var line := _line("reaction_toast", "%s: \"%s\"") % [nm, said]
+			if said == "":                     # said everything they had today: no line twice in a day
+				var sp := memory(lv).pick(slot, "companion.spent", doc.get("talk_spent", []), {"speaker": cid.hash()})
+				line = String(sp.get("text", "%s says nothing.")) % nm
+				_say(lv, slot, cid, nm, "talk_spent", line, null)
+			else:
+				_say(lv, slot, cid, nm, "talk", line, null, said)
 			open_companion_card(lv, cid, {"title": nm, "text": line})
 		"gear":
 			open_gear_card(lv, cid)
@@ -1000,19 +1051,18 @@ func _companion_choice(lv: Node, cid: String, id: String) -> void:
 # ------------------------------------------------------------------ opinions, leaving and death
 
 ## What `cid` says when you talk to them: nothing until they have judged a deed of yours; then their own words for where
-## they stand (CompanionParty's catalog barks: loyal, strained, else what they said of your last deed).
+## they stand, picked by LineMemory from their pools for the moment (never the same line twice in a day; "" when spent).
 func talk_line(lv: Node, cid: String) -> String:
-	var m := _member(lv, cid)
-	if m.is_empty() or (m.get("reaction_history", []) as Array).is_empty():
+	if not has_judged(lv, cid):
 		return ""
-	var barks: Dictionary = (party(lv).catalog.get(cid, {}) as Dictionary).get("barks", {})
-	var said := String(m.get("last_bark", ""))
-	match String(m["tier"]):
-		"loyal":
-			said = String(barks.get("loyal", said))
-		"strained":
-			said = String(barks.get("strained", said))
-	return _line("talk.said", "%s: \"%s\"") % [String(m["name"]), said]
+	var said := companion_line(lv, cid, situation(lv, cid), true)
+	return _line("talk.said", "%s: \"%s\"") % [String(_member(lv, cid)["name"]), said] if said != "" else ""
+
+
+## Whether `cid`, travelling with you, has judged a deed of yours yet (before that, talk is not open: audit 1 item 7).
+func has_judged(lv: Node, cid: String) -> bool:
+	var m := _member(lv, cid)
+	return not m.is_empty() and not (m.get("reaction_history", []) as Array).is_empty()
 
 
 ## A valley deed of `rec`'s slot that a waiting companion's "deed" terms ask for ("Kind" or "Kind:subkind prefix")
@@ -1083,6 +1133,12 @@ func _voice(lv: Node, slot: int, e: Dictionary) -> void:
 	var line := String(e.get("line", ""))
 	match kind:
 		"reaction", "warning_bark", "loyalty_unlocked", "walked_out":
+			var nature := deed_nature(lv, String(e.get("deed_kind", "")))
+			if nature != "":
+				_recent[slot] = {"kind": nature, "tick": _tick(lv), "cid": ""}
+				if kind == "reaction" and int(e.get("delta", 0)) != 0:
+					var own := companion_line(lv, cid, nature)      # their own words for it, not heard today
+					line = own if own != "" else line
 			_say(lv, slot, cid, nm, kind, _line("reaction_toast", "%s: \"%s\"") % [nm, line], _body_actor(lv, slot, cid), line)
 			if kind == "warning_bark":
 				_say(lv, slot, cid, nm, "strained", _line("strained_toast") % nm, null)
@@ -1173,6 +1229,120 @@ func _tick_leaving(lv: Node, dt: float) -> void:
 
 func leaving_count() -> int:
 	return _leaving.size()
+
+
+# ------------------------------------------------------------------ what they say
+
+## The session's LineMemory (or this provider's own, without a session).
+func memory(lv: Node) -> LineMemory:
+	var m := LineMemory.of(_session(lv))
+	if m != null:
+		return m
+	if _own_memory == null:
+		_own_memory = LineMemory.new()
+	return _own_memory
+
+
+## The lines of `cid` for `sit` (companion_life.json lines; a Chronicle notable speaks the "_any" lines).
+func lines_for(cid: String, sit: String) -> Array:
+	var all: Dictionary = doc.get("lines", {})
+	var own: Dictionary = all.get(cid, all.get("_any", {}))
+	var a: Array = own.get(sit, [])
+	if a.is_empty():
+		a = (all.get("_any", {}) as Dictionary).get(sit, [])
+	return a
+
+
+## good or cruel for a deed kind (CompanionParty's judgement through a kind and honest soul); "" when neither.
+func deed_nature(lv: Node, deed_kind: String) -> String:
+	var cp := party(lv)
+	if cp == null or deed_kind == "" or cp.resolve_canonical_deed(deed_kind) == "":
+		return ""
+	var d := int(cp._compute_approval_delta(deed_kind, NATURE_JUDGE, 1.0).get("delta", 0))
+	return "good" if d > 0 else ("cruel" if d < 0 else "")
+
+
+## What `cid` would talk about now: what just happened (taken on, a deed, a fight) for SITUATION_MIN game minutes,
+## else the camp fire at night, the rain, the night, or the road.
+func situation(lv: Node, cid: String) -> String:
+	var slot := _slot(lv)
+	var now := _tick(lv)
+	var r: Dictionary = _recent.get(slot, {})
+	var jt := int((_joined.get(slot, {}) as Dictionary).get(cid, -(1 << 40)))
+	var rt := int(r.get("tick", -(1 << 40))) if String(r.get("cid", "")) in ["", cid] else -(1 << 40)
+	if now - maxi(jt, rt) <= SITUATION_MIN:
+		return "joined" if jt > rt else String(r["kind"])
+	var tags := LineMemory.moment_of(lv)
+	if _fire != null and is_instance_valid(_fire) and ("night" in tags or "dusk" in tags):
+		return "camp"
+	if "rain" in tags or "snow" in tags:
+		return "rain"
+	if "night" in tags:
+		return "night"
+	return "road"
+
+
+## One line `cid` says about `sit`, not heard today by the local player: chosen by the moment (weather, hour) and
+## the companion's mood. "" when there are no lines.
+func companion_line(lv: Node, cid: String, sit: String, quiet_when_spent := false) -> String:
+	var slot := _slot(lv)
+	var tags := LineMemory.moment_of(lv)
+	var m := _member(lv, cid)
+	if not m.is_empty():
+		tags.append(String(m.get("tier", "neutral")))
+	tags.append(sit)
+	var pool := lines_for(cid, sit)
+	var ctx := {"tags": tags, "speaker": cid.hash(), "quiet_when_spent": quiet_when_spent}
+	var r := memory(lv).pick(slot, "companion.%s.%s" % [cid, sit], pool, ctx)
+	if r.is_empty() and quiet_when_spent and sit != "road":
+		r = memory(lv).pick(slot, "companion.%s.road" % cid, lines_for(cid, "road"), ctx)   # the moment is spent: the road
+	return String(r.get("text", ""))
+
+
+func _bind_combat(lv: Node) -> void:
+	var ce: Variant = lv.get(&"combat_encounters")
+	if ce == null or not is_instance_valid(ce) or ce == _combat_bound:
+		return
+	_combat_bound = ce
+	if (ce as Object).has_signal(&"combat_hit") and not (ce as Object).is_connected(&"combat_hit", _on_combat_hit):
+		(ce as Object).connect(&"combat_hit", _on_combat_hit)
+
+
+## A blow in a fight: for a while after, the party talks of the fight.
+func _on_combat_hit(_info: Dictionary) -> void:
+	var lv := _lv
+	if lv == null or not is_instance_valid(lv):
+		return
+	var cp := party(lv)
+	if cp == null or cp.get_party(_slot(lv)).is_empty():
+		return
+	_recent[_slot(lv)] = {"kind": "fight", "tick": _tick(lv), "cid": ""}
+
+
+## When the rain sets in or night falls, one of the party says so (in turn, from their own lines).
+func _remark_on_moment(lv: Node, cp: CompanionParty, slot: int) -> void:
+	var party_now := cp.get_party(slot)
+	if party_now.is_empty():
+		_moment.erase(slot)
+		return
+	var tags := LineMemory.moment_of(lv)
+	var key := ("rain" if ("rain" in tags or "snow" in tags) else "dry") + ("/night" if "night" in tags else "/day")
+	var was := String(_moment.get(slot, ""))
+	_moment[slot] = key
+	if was == "" or was == key:
+		return
+	var sit := ""
+	if key.begins_with("rain") and not was.begins_with("rain"):
+		sit = "rain"
+	elif key.ends_with("/night") and not was.ends_with("/night"):
+		sit = "night"
+	if sit == "":
+		return
+	var m: Dictionary = party_now[posmod(spoken.size(), party_now.size())]
+	var c_id := String(m["companion_id"])
+	var said := companion_line(lv, c_id, sit, true)
+	if said != "":
+		_say(lv, slot, c_id, String(m["name"]), sit, _line("reaction_toast", "%s: \"%s\"") % [String(m["name"]), said], null, said)
 
 
 # ------------------------------------------------------------------ words

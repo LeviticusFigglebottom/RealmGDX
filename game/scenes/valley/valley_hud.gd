@@ -205,6 +205,7 @@ func _viewport_size() -> Vector2:
 
 func _on_viewport_resized() -> void:
 	_layout()
+	_size_windows()
 
 
 func _hud_scale() -> float:
@@ -447,6 +448,8 @@ func _apply_prompt(raw: String) -> void:
 				if key == mk and mk.begins_with("@"):      # unbound: a readable "(unbound: Interact)", never the id
 					key = InputPrompt.key_for(StringName(mk.substr(1)), active_slot)
 				InputPrompt.watch(StringName(mk.substr(1)) if mk.begins_with("@") else _KeyCapKit.LEGACY_MARKERS.get(mk, &"interact"))
+				# A mouse button is said in words: this HUD's cap draws no mouse ("@mouse_right").
+				key = String(_KeyCapKit.MOUSE_WORDS.get(key, key))
 				words = words.substr(close + 1).strip_edges()
 		_prompt_lbl.text = InputPrompt.fill(words)   # a marker later in the words ("press [@jump] to...") too
 		_prompt_epoch = InputPrompt.epoch()
@@ -1699,6 +1702,9 @@ func _ensure_windows() -> void:
 func _size_windows() -> void:
 	if _book_modal == null:
 		return
+	# The sketch gives way on a small canvas; the words beside it scroll.
+	var canvas := _Metrics.canvas_size(get_viewport())
+	_map_canvas.custom_minimum_size = Vector2(minf(500.0, canvas.x * 0.42), clampf(canvas.y - 300.0, 160.0, 520.0) if canvas.y < 820.0 else 520.0)
 	for w: Control in [_book_modal, _ledger_modal, _wl_modal, _map_modal]:
 		w.call(&"configure", {text_scale = text_scale})
 	_book_ctrl.set_text_scale(text_scale)
@@ -1834,11 +1840,11 @@ func _refresh_map_modal(session: ValleySession) -> void:
 		var pb := session.price_board(session.active_settlement_id)
 		var mlines: PackedStringArray = []
 		for r: Dictionary in pb.get("goods", []).slice(0, 5):
-			mlines.append("• %s — Buy %d cp / Sell %d cp (%s)" % [
+			mlines.append("• %s — buy at %s, sell at %s (%s)" % [
 				String(r["label"]),
-				int(r["shop_buy_cp"]),
-				int(r["shop_sell_cp"]),
-				String(r["band"]).capitalize(),
+				VoiceWords.money(int(r["shop_buy_cp"])),
+				VoiceWords.money(int(r["shop_sell_cp"])),
+				String(r["band"]),
 			])
 		_map_market_lbl.text = "\n".join(mlines) if not mlines.is_empty() else "Market prices unavailable."
 

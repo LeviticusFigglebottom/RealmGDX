@@ -168,7 +168,10 @@ func directive_cards() -> Array:
 		if String(o.get("realm_name", "")) != "":
 			title = t("directive.target.%s" % kind, {"realm": String(o["realm_name"])})
 			hint = t("directive.target_hint.%s" % kind, {"town": String(o.get("town_name", ""))})
-		var c := card("directive.%s" % did, title, [hint], st, enabled, reason)
+		var lines: Array = [hint]
+		if int(o.get("cost", 0)) > 0:      # the sum the Chronicle takes for it (DirectiveDesk.options)
+			lines.append(t("card.directive.cost", {"cost": int(o["cost"])}))
+		var c := card("directive.%s" % did, title, lines, st, enabled, reason)
 		c["directive"] = did
 		c["reason_code"] = why
 		out.append(c)

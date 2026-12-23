@@ -7,6 +7,7 @@ extends Control
 
 const Words := preload("res://ui/codex/codex_words.gd")
 const Plates := preload("res://ui/codex/codex_plates.gd")
+const WholeWords := preload("res://ui/kit/whole_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const PadNav := preload("res://ui/kit/pad_nav.gd")
 const GRAIN := "res://ui/textures/detail/vellum.png"
@@ -43,7 +44,7 @@ var _left_page: PanelContainer = null
 var _chapter_initial: Control = null
 var _title_lbl: Label = null
 var _chapter_sub_lbl: Label = null
-var _tab_row: HBoxContainer = null
+var _tab_row: Container = null
 var _tab_buttons: Dictionary = {}     # chapter_id -> Button
 var _toolbar_row: HBoxContainer = null
 var _search_edit: LineEdit = null
@@ -125,12 +126,13 @@ func set_viewer_slot(p_slot: int) -> void:
 ## The woodcut plate gives way on a short canvas (UI scale 2.0, larger text), so the page's foot stays on the page
 ## (CONTROLS_WORDS.md): on a codex shorter than SHORT_CANVAS_H, never over 30% of its height.
 const SHORT_CANVAS_H := 700.0
+const VERY_SHORT_CANVAS_H := 520.0   # the page itself, not the screen: under this the plate gives a unit for each unit lost
 
 
 func _fit_emblem() -> void:
 	if _emblem_tex == null or compact_inset_mode or size.y < 1.0:
 		return
-	var h := 268.0 if size.y >= SHORT_CANVAS_H else clampf(size.y * 0.3, 118.0, 268.0)
+	var h := 268.0 if size.y >= SHORT_CANVAS_H else clampf(size.y * 0.3 - maxf(0.0, VERY_SHORT_CANVAS_H - size.y), 84.0, 268.0)
 	if not is_equal_approx(_emblem_tex.custom_minimum_size.y, h):
 		_emblem_tex.custom_minimum_size = Vector2(0, h)
 
@@ -262,6 +264,7 @@ func _label(du: float, font: String, role: String, wrap := false) -> Label:
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		WholeWords.keep(l)
 	return l
 
 
@@ -281,9 +284,9 @@ func _ensure_ui() -> void:
 	_root_vbox.add_theme_constant_override("separation", 0)
 	_outer_panel.add_child(_root_vbox)
 
-	_tab_row = HBoxContainer.new()
+	_tab_row = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container     # the chapters stand on two lines before a name is cut
 	_tab_row.name = "ChapterTabsRow"
-	_tab_row.add_theme_constant_override("separation", 3)
+	_tab_row.set(&"separation", 3)
 	_tab_row.visible = not small
 	_root_vbox.add_child(_tab_row)
 	_sync_chapter_tabs()
@@ -425,7 +428,12 @@ func _build_right_page() -> void:
 	var v := VBoxContainer.new()
 	v.name = "DetailFolioVBox"
 	v.add_theme_constant_override("separation", 8)
-	_detail_panel.add_child(v)
+	var page_scroll := (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	page_scroll.name = "DetailPageScroll"
+	_detail_panel.add_child(page_scroll)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(v)
 	_detail_vbox = v
 
 	_emblem_frame = PanelContainer.new()
@@ -458,6 +466,7 @@ func _build_right_page() -> void:
 	_detail_scroll.name = "EntryScroll"
 	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail_scroll.custom_minimum_size.y = 0.0 if small else 130.0     # like the list on the left page
 	v.add_child(_detail_scroll)
 	var body := VBoxContainer.new()
 	body.name = "EntryBody"
@@ -860,7 +869,7 @@ func _add_index_row(entry: Dictionary) -> void:
 	var on := eid == selected_entry_id
 	var b := Button.new()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = true
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.text = ("★ " if bool(entry.get("bookmarked", false)) else "") + String(Words.page(entry, disc)["title"])
 	b.tooltip_text = "Written down" if disc else "Only heard of"

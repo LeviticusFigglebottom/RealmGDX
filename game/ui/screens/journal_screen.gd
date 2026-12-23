@@ -276,7 +276,7 @@ func select_entry_by_id(entry_id: String) -> bool:
 
 func pin_selected_quest() -> bool:
 	if _quest_log == null:
-		set_error("No quest log bound for Slot %d." % player_slot)
+		set_error("There is no journal to pin it in.")
 		return false
 	if _selected_entry.is_empty() or String(_selected_entry.get("_row_kind", "")) != "quest":
 		set_error("Select an active quest to pin.")
@@ -812,21 +812,21 @@ func _render_quest_detail(q: Dictionary) -> void:
 	var st: String = String(q.get("status", "active"))
 	var status_badge := Label.new()
 	status_badge.theme_type_variation = "SectionLabel"
-	var pin_txt: String = " · ★ PINNED" if bool(q.get("is_pinned", false)) else ""
+	var pin_txt: String = " · ★ pinned" if bool(q.get("is_pinned", false)) else ""
 	if st == "active" and String(q.get("clock_kind", "")) == "none":
-		status_badge.text = "◆ ACTIVE%s" % pin_txt
+		status_badge.text = "◆ In hand%s" % pin_txt
 	elif st == "active":
-		status_badge.text = "◆ ACTIVE · %s · %d DAYS LEFT%s" % [
-			String(q.get("urgency_tier", "calm")).to_upper(),
-			int(q.get("days_remaining", 0)),
+		status_badge.text = "◆ In hand · %s · %s left%s" % [
+			String(q.get("urgency_tier", "calm")).replace("_", " ").to_lower(),
+			VoiceWords.count(int(q.get("days_remaining", 0)), "day"),
 			pin_txt,
 		]
 	elif st == "completed":
-		status_badge.text = "● SETTLED · %s" % PlayerWords.dated(FormatLib.format_tick_short(int(q.get("closed_tick", 0))))
+		status_badge.text = "● Settled · %s" % PlayerWords.dated(FormatLib.format_tick_short(int(q.get("closed_tick", 0))))
 	elif st == "moot":
-		status_badge.text = "— MOOT (RESOLVED WITHOUT YOU)"
+		status_badge.text = "— Settled without you"
 	else:
-		status_badge.text = "× FAILED · TOO LATE"
+		status_badge.text = "× Failed · too late"
 	_right_box.add_child(status_badge)
 
 	var dtitle := Label.new()
@@ -1041,7 +1041,7 @@ func _render_chronicle_tab() -> void:
 
 	var rhdr := Label.new()
 	rhdr.theme_type_variation = "SectionLabel"
-	rhdr.text = "RECENT VALLEY ANNALS"
+	rhdr.text = "Lately in the valley"
 	_right_box.add_child(rhdr)
 
 	var recent: Array = _cached_chronicle.get("recent_annals", [])

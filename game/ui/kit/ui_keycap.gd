@@ -197,7 +197,8 @@ const MOUSE_WORDS := {"@mouse_left": "Left Click", "@mouse_right": "Right Click"
 
 
 ## The cap text for a prompt marker: "@interact" or a legacy key marker ("E") gives the action's bound key or pad
-## button; anything else is returned as given.
+## button, "" when the player has bound none (the HUD then draws no cap; it wrote "@interact" on one);
+## anything else is returned as given.
 static func marker_cap(marker: String, pad: bool = false) -> String:
 	var m := marker.strip_edges()
 	var action := StringName()
@@ -210,7 +211,7 @@ static func marker_cap(marker: String, pad: bool = false) -> String:
 	var caps := action_caps(action, pad)
 	if caps.is_empty() and pad:
 		caps = action_caps(action, false)
-	return caps[0] if not caps.is_empty() else m
+	return caps[0] if not caps.is_empty() else ""
 
 
 ## The bound key of an action as plain words for text that draws no cap ("E", "Caps Lock", "Left Click", "X" on a

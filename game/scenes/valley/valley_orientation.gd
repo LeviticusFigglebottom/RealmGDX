@@ -4,7 +4,8 @@ extends Node
 ## One node under LivingValley (`ValleyOrientation.of(valley)`, built by the one-line hook in `_process`). It feeds the
 ## line (OrientationLine, the session's "orientation" subsystem) from real game events only:
 ##   arrival  the player at the Sunken Flagon's door (FlagonDoor's entry)
-##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta (ValleyTalk)
+##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta under its
+##            roof (ValleyTalk); a word with her in the street does not count
 ##   rest     a night's rest at the Flagon (`after_rest`, the hook in action_rest_tavern, or hours slept inside) and
 ##            the clock past first light
 ##   errand   a purchase on the one purse (ValleySurfaces journal "Bought") and the notice board read (its card, or
@@ -42,6 +43,7 @@ var _talk_ref: WeakRef = null
 var _mounts: Object = null
 var _bought_seen := -1
 var _beat_sig := ""
+var _objective_min := -1
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
@@ -184,6 +186,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
 	if ch == null:
 		return {"ok": false, "advanced_min": 0}
+	ValleyPassage.finish(valley)          # hours still passing behind a card come first
 	var t0 := int(ch.call(&"get_tick"))
 	var now := visible_minute(valley)
 	if minutes <= 0:
@@ -198,7 +201,32 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		else:
 			ch.call(&"run_to_tick", target)
 			s.call(&"sync_all")
-	var t1 := int(ch.call(&"get_tick"))
+	var t1 := _set_sky(valley, target)
+	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
+
+
+## pass_minutes in two halves, for ValleyPassage, which runs LivingClock.step_passage between them: the same target is
+## read here, the same sky and carry are set by `end_minutes`. {} when there is nothing to step (no living clock).
+static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
+	var clock: Variant = valley.get(&"living_clock")
+	if minutes <= 0 or not (clock is LivingClock and is_instance_valid(clock)) or (clock as LivingClock).session == null \
+			or (clock as LivingClock).session.chronicle == null:
+		return {}
+	var target := visible_minute(valley) + minutes
+	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))
+	return {"clock": clock, "target_tick": target}
+
+
+static func end_minutes(valley: Node, move: Dictionary) -> void:
+	_set_sky(valley, int(move["target_tick"]))
+
+
+## The sky shows the minute `target`; what the Chronicle's whole steps did not take is owed on the clock. Returns the
+## Chronicle's tick.
+static func _set_sky(valley: Node, target: int) -> int:
+	var t1 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
+	var clock: Variant = valley.get(&"living_clock")
+	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
 	var rig: Variant = valley.get(&"atmosphere_rig")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
@@ -206,7 +234,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 		r.acknowledge_tick(t1)
 	if lc != null:
 		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
-	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
+	return t1
 
 
 ## The one-line hook in LivingValley._process.
@@ -228,6 +256,10 @@ func tick(_dt: float) -> void:
 		return
 	_apply_journey_road(l)
 	_poll_facts()
+	var vm := visible_minute(host)
+	if vm != _objective_min:                      # the goal's words follow the hour, in the journal too
+		_objective_min = vm
+		l.sync_objective(slot, posmod(vm, 1440))
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
 		_close_road_choice()      # answered elsewhere (the journal, the card)
@@ -728,6 +760,15 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	return out
 
 
+## The player stands under the Flagon's roof (the valley's own taproom; the inn scene counts as he walks back out).
+func _in_the_flagon() -> bool:
+	var pa: Variant = host.get(&"player_actor")
+	var w: Variant = host.get(&"world")
+	var ls: Variant = (w as Object).get(&"landscape") if w is Object and is_instance_valid(w) else null
+	return pa is Node3D and is_instance_valid(pa) and ls is Object and (ls as Object).has_method(&"in_tavern") \
+		and bool((ls as Object).call(&"in_tavern", (pa as Node3D).global_position))
+
+
 func _on_talk_responded(resp: Dictionary) -> void:
 	var talk: Object = _talk_ref.get_ref() if _talk_ref != null else null
 	if talk == null:
@@ -736,7 +777,7 @@ func _on_talk_responded(resp: Dictionary) -> void:
 	if key == "":
 		return
 	var extra := talk_lines(key, int(resp.get("npc", 0)))
-	if key == "marta_quillfeather":
+	if key == "marta_quillfeather" and _in_the_flagon():     # "Go into the Flagon": a word in the street is not it
 		_event("welcomed")
 	if extra.is_empty() or bool(resp.get("orientation_lines", false)):
 		return
@@ -806,7 +847,7 @@ func goal_line() -> String:
 	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
 		return ""
 	var sid := l.current_step_id(slot)
-	return _resolve_tokens(_walked_names(LineT.step_text(sid, "objective", l.flavour(slot)))) if sid != "" else ""
+	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440)))) if sid != "" else ""
 
 
 func _overlay() -> Object:
@@ -885,6 +926,7 @@ func choose(action_id: String) -> bool:
 		return false
 	match action_id:
 		"begin":
+			ValleyFirstHour.of(host).shown_round = true      # the first hour brings one new system at a time
 			return l.begin(slot)
 		"skip":
 			return l.skip(slot)

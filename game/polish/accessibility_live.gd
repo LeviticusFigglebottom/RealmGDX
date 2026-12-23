@@ -17,18 +17,21 @@ const MIN_SCALE := 0.75
 const MAX_SCALE := 2.0
 const SCALE_KEY := "display.ui_scale"
 const TEXT_KEY := "accessibility.text_size"
+const TEXT_LARGEST := 1.75
 ## The scales on offer are the slider's own steps.
 const SCALE_STEP := 0.05
 
 ## THE LIMIT, one row per text size, smallest text first: the smallest canvas the pages keep their words on at that
-## text size. A text size between two rows uses the larger one's row. Measured 2026-12-22 (UI_SCALE.md): the Title
-## side (Title, New Journey, Settings, creator, Realm Ledger) cuts nothing down to 1066x600 at text 1.0 and 1280x720 at
-## 1.75; the in-world pages start to lose words under 1280x720 at every text size, so today both rows are that.
-## To loosen the limit once those pages fit a smaller canvas: measure with tests/ui/ui_scale_grid.gd, change the
-## row, run test_text_fit_largest (it measures every row) and test_ui_scale_limit.
+## text size. A text size between two rows uses the larger one's row. Measured 2026-12-22 (UI_SCALE.md): no page of the
+## Title side or the world cuts a word on 1066x600 at text 1.0, 1.25, 1.5 or 1.75, so the interface goes to 150%.
+## To loosen the limit once the pages fit a smaller canvas: measure with tests/ui/ui_scale_grid.gd, change the row, run
+## test_text_fit_largest, test_text_fit_in_world and test_text_fit_world_cards (each walks every row) and
+## test_ui_scale_limit.
 const SMALLEST_CANVAS: Array[Dictionary] = [
-	{"text": 1.0, "canvas": Vector2(1280, 720)},
-	{"text": 1.75, "canvas": Vector2(1280, 720)},
+	{"text": 1.0, "canvas": Vector2(1066, 600)},
+	{"text": 1.25, "canvas": Vector2(1066, 600)},      # the sizes between are rows of their own, so the suites walk them:
+	{"text": 1.5, "canvas": Vector2(1066, 600)},       # a page changes its shape at some of them
+	{"text": 1.75, "canvas": Vector2(1066, 600)},
 ]
 ## The table in force. Only a test puts another one here (to prove the limit follows the text size).
 static var table: Array[Dictionary] = SMALLEST_CANVAS
@@ -144,6 +147,8 @@ static func scale_notice(node: Node, prefs: ClientPrefsStore, slot: int) -> Stri
 		if row_text < text - 0.001 and there > shown + 0.001:
 			out += " With Text Size at %s it can be shown at %s." % [_pct(row_text), _pct(there)]
 			break
+	if text < TEXT_LARGEST - 0.001:
+		out += " For larger words, turn up Text Size: every page keeps its words up to %s." % _pct(TEXT_LARGEST)
 	if w.mode == Window.MODE_WINDOWED or w.mode == Window.MODE_MAXIMIZED:
 		out += " A larger window makes everything in it bigger."
 	return out

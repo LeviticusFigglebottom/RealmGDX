@@ -24,6 +24,8 @@ const MoreBelow := preload("res://ui/kit/more_below.gd")
 const COLS := 2
 ## From this text size the cards stand one a row (two columns break long names at 1.75x on a 1280-wide canvas).
 const LARGE_TEXT := 1.5
+## The same on a canvas narrower than that (a large interface scale): text this large for each 1280 of width.
+const LARGE_TEXT_PER_1280 := 1.27
 
 var spec: Dictionary = {}
 var model: Object = null
@@ -159,7 +161,7 @@ func refresh() -> void:
 				var grid := GridContainer.new()
 				grid.name = "Cards%d" % si
 				grid.columns = 1 if cards.size() == 1 else clampi(int(sec.get("cols", COLS)), 1, COLS)
-				if text_scale >= LARGE_TEXT:
+				if _one_card_a_row():
 					grid.columns = 1   # larger text: one card a row, so a name is never broken in two (CONTROLS_WORDS.md)
 				grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				grid.add_theme_constant_override(&"h_separation", 10)
@@ -174,6 +176,11 @@ func refresh() -> void:
 					grid.add_child(Card.build(shown, th, page_material, text_scale, [] if shared != "" else _verbs_for(sec, c), _on_verb))
 		si += 1
 	_restore_focus.call_deferred(keep)
+
+
+func _one_card_a_row() -> bool:
+	var w := Page.Metrics.canvas_size(get_viewport() if is_inside_tree() else null).x
+	return text_scale >= LARGE_TEXT or text_scale * 1280.0 / w >= LARGE_TEXT_PER_1280
 
 
 ## A section heading: the words, and a hairline from them to the edge of the leaf.

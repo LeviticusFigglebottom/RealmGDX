@@ -119,15 +119,8 @@ func _card_facts() -> String:
 ## A night at the Sunken Flagon: by its door under the rest's words, E, the card's night (minutes slept).
 func _rest() -> int:
 	await _esc()
-	var e := FlagonDoor.of(v).entry()
-	var door: Vector3 = e["door"]
-	var od: Vector3 = e["out_dir"]
-	for dist: float in [2.0, 1.5, 2.6, 1.0]:      # under the rest's words: no words, no act (QA audit 1 item 3)
-		await LJ.walk_to(self, v, door + od * dist, 0.0)
-		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(2)
-		if v.hud.prompt_text().contains("Rest at the Tavern"):
-			break
+	if not await LJ.stand_for_rest(self, v):      # under the rest's words: no words, no act (QA audit 1 item 3)
+		return 0
 	if dp().is_card_open():
 		await _esc()
 	await _key(&"interact")
@@ -205,6 +198,11 @@ func _steal_at(st: Dictionary, quiet := false) -> Dictionary:
 		print("  stall card: %s, prompt '%s'" % [str(LJ.card_ids(v)), LJ.prompt(v)])
 		await _esc()
 		return {}
+	if quiet:                               # a last look over the shoulder: the square moves while the card opens
+		var dl2: ValleyDeeds = v.session.deeds
+		if not CrimeWitness.witnesses(dl2.store, dl2.person_of(slot), int(st.keeper), v.player_actor.global_position, dp().observers(), dp()._los).is_empty():
+			await _esc()
+			return {"skipped": true}
 	await _press_card("steal")
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {}
 
@@ -373,6 +371,7 @@ func _run() -> void:
 	var ids7 := LJ.card_ids(v)
 	var c7 := purse()
 	var b7 := law().bounty(slot)
+	var t7 := tick()
 	await _press_card("plead_guilty")
 	await _frames(4)
 	var line7 := ValleyLawLife.of(v).last_line
@@ -380,10 +379,12 @@ func _run() -> void:
 	var hist: Array = v.session.hub_cc.trials.trial_history_by_slot.get(slot, [])
 	var verdict := String((hist[-1] as Dictionary).get("verdict", "")) if not hist.is_empty() else ""
 	# The magistrate (TrialSim, his traits) gives a fine, or the stocks or the cells: either is the crime answered.
-	var answered := (verdict == "fined" and fine7 > 0 and fine7 <= ValleyLaw.BOUNTY_CAP_CP) or (verdict in ["stocks_pillory", "gaol_sentence"] and law().serving(slot))
+	var answered := (verdict == "fined" and fine7 > 0 and fine7 <= ValleyLaw.BOUNTY_CAP_CP + ValleyLaw.GRANARY_MAX_CP) or (verdict == "gaol_sentence" and law().serving(slot)) \
+		or (verdict == "stocks_pillory" and not law().serving(slot) and tick() - t7 >= ValleyLaw.STOCKS_H * 60 - 5)
 	_gate("CR7", "plead_guilty" in ids7 and line7.begins_with("You confess to") and line7.contains("arson") and line7.contains("theft") and answered,
 		"the assize: a guilty plea is a confession naming the charges; a bounded fine paid or a sentence begun",
 		"prompt '%s' card %s bounty %d: '%s' verdict %s fine %d serving %s" % [p7, str(ids7), b7, line7, verdict, fine7, str(law().serving(slot))])
+	await _press_card("leave")                  # play review item 28: the verdict stays on the court's card until put away
 	if law().serving(slot):
 		await _key(&"interact")                 # the lock-up's card: sit out the sentence on the clock
 		await _press_card("wait_out")
@@ -406,7 +407,8 @@ func _run() -> void:
 		await _frames(3)
 		pursued = pursued or dp().pursuit.is_pursuing()
 		carded = carded or (dp().is_card_open() and "arrest:resist" in LJ.card_ids(v))
-	_gate("CR10", slept10 >= 6 * 60 and v.session.deeds.arrest_goal(slot).is_empty() and not pursued and not carded and not bool(_readers().law_wanted),
+	# How long the night is depends on the hour the cells let the player go (a burnt granary is days in them now).
+	_gate("CR10", slept10 >= 60 and posmod(tick(), 1440) >= 6 * 60 and posmod(tick(), 1440) <= 10 * 60 and v.session.deeds.arrest_goal(slot).is_empty() and not pursued and not carded and not bool(_readers().law_wanted),
 		"the next night sleeps, and in the morning no arrest card comes and nobody pursues",
 		"slept %d min, now %02d:%02d, warrant=%s pursued=%s card=%s" % [slept10, posmod(tick(), 1440) / 60, posmod(tick(), 1440) % 60,
 			str(not v.session.deeds.arrest_goal(slot).is_empty()), str(pursued), str(carded)])

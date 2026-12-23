@@ -146,7 +146,7 @@
   "residents": [
     {
       "key": "orin_forge",
-      "name": "Mastersmith Orin Forge",
+      "name": "Mastersmith Orin Hartley",
       "role": "blacksmith",
       "pious": 15,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -186,7 +186,7 @@
         "age_band": "adult",
         "wealth": "common"
       },
-      "speaker": "Orin Forge"
+      "speaker": "Orin Hartley"
     },
     {
       "key": "marta_quillfeather",
@@ -251,7 +251,7 @@
     },
     {
       "key": "maelis_coin",
-      "name": "Factor Maelis Coin",
+      "name": "Factor Maelis Pryor",
       "role": "merchant",
       "pious": -15,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -300,11 +300,11 @@
         "age_band": "adult",
         "wealth": "wealthy"
       },
-      "speaker": "Maelis Coin"
+      "speaker": "Maelis Pryor"
     },
     {
       "key": "vela_loom",
-      "name": "Mistress Vela Loom",
+      "name": "Mistress Vela Ashcombe",
       "role": "merchant",
       "pious": 10,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -321,7 +321,7 @@
           "zone": [
             "market"
           ],
-          "text": "haggle pair with Dain Copper"
+          "text": "haggle pair with Dain Holloway"
         },
         "18:00": {
           "zone": [
@@ -344,11 +344,11 @@
         "age_band": "adult",
         "wealth": "wealthy"
       },
-      "speaker": "Vela Loom"
+      "speaker": "Vela Ashcombe"
     },
     {
       "key": "dain_copper",
-      "name": "Broker Dain Copper",
+      "name": "Broker Dain Holloway",
       "role": "merchant",
       "pious": -30,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -365,7 +365,7 @@
           "zone": [
             "market"
           ],
-          "text": "haggle pair with Vela Loom"
+          "text": "haggle pair with Vela Ashcombe"
         },
         "18:00": {
           "zone": [
@@ -389,11 +389,11 @@
         "age_band": "adult",
         "wealth": "wealthy"
       },
-      "speaker": "Dain Copper"
+      "speaker": "Dain Holloway"
     },
     {
       "key": "tessa_road",
-      "name": "Caravaner Tessa Road",
+      "name": "Caravaner Tessa Merrow",
       "role": "merchant",
       "pious": 5,
       "pious_source": "game/progression/faction_ledger.gd",
@@ -450,7 +450,7 @@
         "age_band": "adult",
         "wealth": "common"
       },
-      "speaker": "Tessa Road"
+      "speaker": "Tessa Merrow"
     },
     {
       "key": "wendel_marsh",
@@ -931,8 +931,8 @@
         "wealth": "common"
       },
       "name_pool": [
-        "Watchman Bram Holt",
-        "Watchman Osric Thorn",
+        "Watchman Ansel Holt",
+        "Watchman Wat Thorn",
         "Watchman Hale Dunmore",
         "Watchman Jory Wick"
       ],
@@ -1132,9 +1132,9 @@
         "wealth": "common"
       },
       "name_pool": [
-        "Goodwife Hilde Crumb",
-        "Goodwife Annis Oatley",
-        "Goodwife Berta Rye"
+        "Goodwife Agnes Pruett",
+        "Goodwife Annis Tull",
+        "Goodwife Berta Lowe"
       ],
       "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
     },
@@ -1184,7 +1184,7 @@
         "wealth": "common"
       },
       "name_pool": [
-        "Pip Marsh",
+        "Kit Marsh",
         "Wren Marsh",
         "Tam Barrow",
         "Nell Barrow"
@@ -1196,6 +1196,27 @@
     "doc": "What the people do about a crisis the town feels (ResidentScheduleTable._town_act; the reason tokens are TownPressure's, PersonStore.town_reasons, worst first). For each reason, the first rule whose window holds the minute and whose `when` lists the planned activity takes share_pm per mille of the people (one RealmRng STREAM_PPL_SCHEDULE draw per person and rule: the same people every day) to its zone and activity; `not_roles` are never taken. A siege keeps people in and thins the market, a fire draws a crowd to the burning home and ruins set them rebuilding it (`at_ruin`: the plan carries `lot`, ruin_lot below, the home the burned dwelling stands for: the people do not know which house the Chronicle counts as ruined), famine and hunger queue them at the granary in the morning and set them quarrelling on the square in the afternoon, plenty fills the market by day and keeps them late at the Flagon. The watch (`not_roles` guard) keeps its posts, and the keeper and the away are never in a `when` list. A calm town (no reasons) is exactly the base schedule (docs/ai-schedules/golden.json).",
     "ruin_lot": "cottage_s",
     "rules": [
+      {
+        "reason": "siege_shut",
+        "doc": "lane N item 26: while a siege shuts the market (ValleySiegeLook adds this token while ValleySiege.market_shut) the stall keepers, their customers and the road's traders all stay indoors.",
+        "from": "05:00",
+        "to": "23:30",
+        "when": [
+          "stall_front",
+          "closing_stall",
+          "browsing",
+          "checking_caravan",
+          "loading_cart",
+          "hitching_mule",
+          "road_traffic"
+        ],
+        "not_roles": [
+          "guard"
+        ],
+        "share_pm": 1000,
+        "zone": "homes",
+        "activity": "at_home"
+      },
       {
         "reason": "siege",
         "from": "06:00",

@@ -210,8 +210,8 @@ func _rest_at_inn(v: LivingValley) -> int:
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the
 	# common room's "until dusk" comes first.
 	var rq := ValleyRest.of(v)
-	if rq.card_open() and not rq.choice_ids().has("sleep") and rq.choice_ids().has("wait_dusk"):
-		rq._card.choice_selected.emit("wait_dusk")
+	if rq.card_open() and not rq.choice_ids().has("sleep") and (rq.choice_ids().has("wait_dusk") or rq.choice_ids().has("wait_hour")):
+		rq._card.choice_selected.emit("wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour")   # in the hour before dusk only the hour is offered
 		await _frames(3)
 		await _press_action(&"interact")
 		await _frames(3)
@@ -349,7 +349,7 @@ func _run() -> void:
 			_gate("C2", cids.has("v_acquit") and cids.has("v_fine") and cids.has("v_stocks") and cids.has("v_gaol") and cids.has("v_pardon")
 				and ctext.contains(String(cs.get("name", "?"))) and ctext.contains("Charged with"), "a case's card: the accused, the charge, five verdicts",
 				"%s | %s" % [str(cids), ctext.replace("\n", " | ").left(300)])
-			_gate("C2", absf(float(tm.get("harshness", 0.0)) - 2.0) < 0.001 and int(tm.get("fine", -1)) == want_fine and (ctext.contains("%d cp" % want_fine) or ctext.contains("%d coin" % want_fine)),   # cloud Z: T's B5 words the money "coin"
+			_gate("C2", absf(float(tm.get("harshness", 0.0)) - 2.0) < 0.001 and int(tm.get("fine", -1)) == want_fine and (ctext.contains(VoiceWords.money(want_fine)) or ctext.contains("%d cp" % want_fine) or ctext.contains("%d coin" % want_fine)),   # cloud Z: T's B5 words the money "coin"
 				"the fine is the charge's fine x the host's law_harshness, capped", "source %s fine %s want %d" % [str(cs.get("source", "")), str(tm.get("fine", "")), want_fine])
 			_click(v, "back")
 			await _frames(3)

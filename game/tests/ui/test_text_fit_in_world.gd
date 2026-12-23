@@ -1,9 +1,10 @@
 extends SceneTree
 ## Controls words (cloud T): larger text without cut words, the in-world pages (docs/cloud/t/CONTROLS_WORDS.md). The
-## player's prefs say text 1.75; the screen is a 1280x720 canvas (TextFitHost: a 2560x1440 window at UI scale 2.0).
+## player's text size and the canvas are each row of AccessibilityLive.SMALLEST_CANVAS in turn, the smallest canvas the
+## interface scale may leave at that text size (docs/cloud/t/UI_SCALE.md); TextFitHost holds the screen.
 ## In the real LivingValley, pad events only:
 ##
-##   TC   the canvas is really 1280x720, checked again with every page open; planted fault: the headless root window
+##   TC   the canvas is really the size meant, checked again with every page open; planted fault: the headless root window
 ##   TW1  the pause menu (Start): no cut words
 ##   TW2  the hub (Back), every tab stepped with RB, and every tab row and section of its own a page carries: none
 ##   TW3  the Chronicle Book (Back then X), every chapter (RB), and the Worldline (Back then Y): none
@@ -41,27 +42,37 @@ func _own_tabs(tag: String, scr: Control, win: Control) -> void:
 
 ## Every control on the page is reached from where focus lands, by the d-pad (or the right stick, then the d-pad).
 func _reach(tag: String, screen: Control, walk_root: Control = null) -> void:
+	if OS.get_environment("TEXT_FIT_QUICK") != "":
+		return                                # a measuring run wants the words only
 	var r: Dictionary = await Host.Reach.reach(screen, h.vp, {"Close": "B closes the window"}, walk_root)
 	var un: Array = r["unreachable"]
-	h.ok(r["start"] != null and un.is_empty(), "%s: %d controls at text %.2f, all reached by the pad%s" % [tag, (r["interactive"] as Array).size(), Host.TEXT_MAX,
-		(" UNREACHABLE: " + Host.Reach.names(un, screen)) if not un.is_empty() else ""])
+	h.ok(r["start"] != null and un.is_empty(), h.row_tag + "%s: %d controls at text %.2f, all reached by the pad%s" % [tag, (r["interactive"] as Array).size(), h.TEXT_MAX,
+		(" UNREACHABLE: " + String(r["unreachable_names"])) if not un.is_empty() else ""])
 
 
 func _run() -> void:
 	print("=== test_text_fit_in_world ===")
 	h = Host.new(self)
 	await h.check_canvas()
-	var lv := await h.open_valley("words_text_fit_world")
+	await h.open_valley("words_text_fit_world")
+	# Every row of the interface scale's limit, in one journey, as a player turns the text size up.
+	for row: Dictionary in Host.rows():
+		await h.set_row(float(row["text"]), row["canvas"])
+		h.row_tag = "%.2f %dx%d " % [h.TEXT_MAX, h.CANVAS.x, h.CANVAS.y]
+		await _walk()
+	quit(await h.finish("TEXT_FIT_IN_WORLD_SUMMARY"))
 
+
+func _walk() -> void:
+	var lv := h.valley
 	await h.pad(JOY_BUTTON_START)
-	await h.fit("TW1 pause menu", lv.pause_menu.get("_main_view") as Control)
-	await _reach("TW4 pause menu", lv.pause_menu.get("_main_view") as Control)
+	await h.fit("TW1 pause menu", lv.pause_menu.get("_panel") as Control)
+	await _reach("TW4 pause menu", lv.pause_menu.get("_panel") as Control)
 	await h.pad(JOY_BUTTON_B)
 
 	var host := lv.hud_orchestrator.screens_host
 	await h.pad(JOY_BUTTON_BACK)
 	if not h.ok(host.is_open(), "TW2 Back opens the hub"):
-		quit(await h.finish("TEXT_FIT_IN_WORLD_SUMMARY"))
 		return
 	var order: Array[StringName] = host.get_tab_order()
 	var seen := {}
@@ -90,4 +101,3 @@ func _run() -> void:
 	await h.pad(JOY_BUTTON_Y)
 	await h.fit("TW3 Worldline", hud._ledger_modal)
 	await h.pad(JOY_BUTTON_B)
-	quit(await h.finish("TEXT_FIT_IN_WORLD_SUMMARY"))

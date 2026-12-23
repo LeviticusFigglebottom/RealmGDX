@@ -56,6 +56,7 @@ var _tab_buttons: Array[Button] = []
 var _body_box: VBoxContainer
 var _leaf: PanelContainer
 var _leaf_scroll: ScrollContainer
+var _page_scroll: ScrollContainer
 var _page_label: Label
 var _prev_btn: Button
 var _next_btn: Button
@@ -567,6 +568,10 @@ func read_on(delta: int, player_slot: int = -1) -> void:
 		_leaf_scroll.scroll_vertical = int(at + delta * maxf(96.0, bar.page * 0.7))
 		if _leaf_scroll.scroll_vertical != at:
 			return
+		var page_at := _page_scroll.scroll_vertical
+		_page_scroll.scroll_vertical = int(page_at + delta * maxf(96.0, _page_scroll.size.y * 0.6))
+		if _page_scroll.scroll_vertical != page_at:
+			return
 	step_page(delta, player_slot)
 
 
@@ -589,7 +594,11 @@ func _ensure_ui() -> void:
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override(&"separation", 8)
-	parchment.add_child(vbox)
+	# On a low screen the whole leaf scrolls round its own text (which keeps some lines); else this does nothing.
+	_page_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	_page_scroll.name = "PageScroll"
+	parchment.add_child(_page_scroll)
+	_page_scroll.add_child(vbox)
 
 	# Header
 	var hdr_row := HBoxContainer.new()
@@ -642,6 +651,7 @@ func _ensure_ui() -> void:
 	_body_box.add_theme_constant_override(&"separation", 7)
 	_leaf_scroll = ScrollContainer.new()
 	_leaf_scroll.name = "LeafScroll"
+	_leaf_scroll.custom_minimum_size.y = 200.0
 	_leaf_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_leaf_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_leaf_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -796,7 +806,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 		grid.add_child(hl)
 	for g: Dictionary in ledger.get("goods", []):
 		var band := String(g.get("band", "fair"))
-		for cell: String in [String(g.get("label", g.get("theme_id", ""))), _ScreenWords.w("screen.annals.price", {"n": maxi(1, roundi(float(g.get("price", 1.0))))}),
+		for cell: String in [String(g.get("label", g.get("theme_id", ""))), _ScreenWords.w("screen.annals.price", {"n": VoiceWords.money(maxi(1, roundi(float(g.get("price", 1.0)))))}),
 				{"scarce": "Scarce, very dear", "dear": "Dear", "fair": "Fair", "cheap": "Cheap", "glut": "A glut, very cheap"}.get(band, band.capitalize()),
 				_ChronicleFormat.format_int_commas(int(round(float(g.get("stock", 0.0)))))]:
 			var l := Label.new()

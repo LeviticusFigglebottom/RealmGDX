@@ -64,6 +64,7 @@ var session: ValleySession
 var biome_id: StringName = &"temperate_meadow"
 var culture_id: StringName = &"hearthfolk"
 var settlement_id: int = 0
+var place_clearings: Array = []        # lane N review: [{id, pos, road}] the wild places' clearings (ValleySight)
 var settlement_name: String = "Belorgard"
 var build_visuals_enabled := true
 var enable_streamer := true
@@ -332,6 +333,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		if region != null:
 			overworld.ring_design = region.design
 			overworld.ring_holes.append(region.design.extent())
+		place_clearings = ValleySight.clear_for_places(overworld, landscape, session)   # lane N review: wild places in a clearing, seen from the road
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:
@@ -719,7 +721,15 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 			_region_names = RegionNames.new()
 			_region_names.setup(region.design, region.seed_val, hs)
 		return _region_names.name_near(pos.x, pos.z, prev)
-	return landscape.get_district_at(pos) if landscape != null else "Belorgard Valley"
+	return _own_district(landscape.get_district_at(pos) if landscape != null else "Belorgard Valley")
+
+
+## With the region off another town is walked on this same ground under its own name (a waystone trip): there the two
+## districts named after Belorgard say the town the player is in. Belorgard's own ground keeps its words.
+func _own_district(nm: String) -> String:
+	if built_hamlet_idx == 0 or settlement_name.strip_edges() == "" or not nm.begins_with(ValleyMap.HOME_NAME + " "):
+		return nm
+	return settlement_name if nm.ends_with(" Village") else "The country round %s" % settlement_name
 
 
 func get_road_splines() -> Dictionary:
