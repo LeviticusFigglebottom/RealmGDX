@@ -82,7 +82,7 @@ func _census(rg: RegionPager) -> void:
 			var pm: Variant = (rg.sites_kit._prefabs[k] as Dictionary).get("mesh")
 			if pm is ArrayMesh and not seen.has(pm):
 				seen[pm] = true
-				var what := "site kit: prefab meshes kept" if rg.sites_kit._keep.has(k) else "site kit: prefab meshes not let go"
+				var what := "site kit: prefab meshes not let go"
 				by[what] = int(by.get(what, 0)) + _mesh_bytes(pm)
 	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var ms: Array = []
@@ -162,6 +162,10 @@ func _say(what: String, rg: RegionPager) -> void:
 	if not ms.is_empty():
 		print("M    kinds: %d in the country's plan, %d within 600 m of the player, %d grown; growth or cache read median %.0f ms, one in ten over %.0f, worst %.0f; packed away %d MB" % [all_kinds.size(), near_kinds.size(), ms.size(),
 			float(ms[ms.size() / 2]), float(ms[ms.size() * 9 / 10]), float(ms[-1]), _mb(_size(rg.sites_kit._zipped, {}))])
+	var whole := 0
+	for pf: Dictionary in rg.sites_kit._prefabs.values():
+		whole += 0 if pf.has("dropped") else 1
+	print("M    houses held whole now: %d of %d known" % [whole, rg.sites_kit._prefabs.size()])
 	print("M    prefabs %d, with their own mesh still %d; live blocks %d" % [rg.sites_kit._prefabs.size(), meshes, int(rg.stats["blocks_live"])])
 
 func _run() -> void:
@@ -214,6 +218,8 @@ func _run() -> void:
 	await _seconds(8.0)
 	_say("in the place", rg)
 	world.teleport_player(rider, home + Vector3(0, 0.3, 0))
+	if "keep_ms" in rg:                         # what a place leaves behind once its houses' time is up, not while it runs
+		rg.set("keep_ms", 15000)
 	await _seconds(40.0)
 	_say("after leaving", rg)
 	OS.kill(OS.get_process_id())
