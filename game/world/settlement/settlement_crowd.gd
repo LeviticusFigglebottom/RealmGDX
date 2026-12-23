@@ -405,7 +405,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0, a.rig.bearing_of(a.look))
 	ResidentPoses.apply(pose, &"", a.t, a.rig.leg_drop_m)
 	if a.speed_now < 0.05:
-		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null)
+		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null, a.rig)
 	var want_head := 0.0
 	if not is_nan(a.talk_look):
 		want_head = clampf(wrapf(a.talk_look - a.yaw, -PI, PI), -HEAD_YAW_MAX, HEAD_YAW_MAX)

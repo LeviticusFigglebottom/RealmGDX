@@ -834,10 +834,10 @@ func _on_talk_responded(resp: Dictionary) -> void:
 func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
 	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
-		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt",
+		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "open_market": "the Market page", "open_ledger": "\\"}
+		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\"}
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -899,6 +899,8 @@ func _sync_card() -> void:
 	var ov := _overlay()
 	if ov == null or not ov.has_method(&"set_quest_beat"):
 		return
+	if ov.has_method(&"set_in_fight") and host.has_method(&"is_in_fight"):
+		ov.call(&"set_in_fight", bool(host.call(&"is_in_fight")))
 	var b := card_beat()
 	if ValleyArrival.is_arriving(host):
 		b = {}                    # the first sight of the village is the village; the start choice has its own panel
