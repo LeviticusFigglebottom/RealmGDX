@@ -60,7 +60,7 @@ float FigureCloth::kneels(const PackedVector3Array &legs, Vector3 &back) const {
 	for (int l = 0; l < 2; l++) {
 		const Vector3 th = legs[l * 3 + 1] - legs[l * 3], sh = legs[l * 3 + 2] - legs[l * 3 + 1];
 		const float up = std::atan2(std::sqrt(th.x * th.x + th.z * th.z), -th.y), flat = std::atan2(std::sqrt(sh.x * sh.x + sh.z * sh.z), -sh.y);
-		lies = std::min(lies, clampf((flat - 1.1f) / 0.3f, 0.0f, 1.0f) * clampf((0.6f - up) / 0.3f, 0.0f, 1.0f));
+		lies = std::min(lies, clampf((flat - 0.85f) / 0.25f, 0.0f, 1.0f) * clampf((0.8f - up) / 0.3f, 0.0f, 1.0f));
 		back += Vector3(sh.x, 0.0f, sh.z);
 	}
 	if (back.length() < 0.05f) {

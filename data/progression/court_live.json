@@ -109,6 +109,7 @@
     "stocks_title": "The stocks",
     "stocks_body": "{name} kneels in the stocks for {charge}, {hours} more hours. The passers-by have opinions, and rotten fruit.",
     "stocks_body_empty": "The stocks stand empty.",
+    "stocks_talk": "Speak with {name}",
     "stocks_free": "Let them out",
     "stocks_freed": "You let {name} out of the stocks before their time.",
     "ok": "Go on",

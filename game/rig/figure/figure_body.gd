@@ -226,7 +226,7 @@ func _skirts() -> void:
 		skirt(m(&"over"), 2.9, 1.45, 0.4)
 	var long: float = s.get("coat_hem", 0.0)
 	if over in ["coat", "wrap_coat"] and (str(s.garb) == "tunic" or long > 0.0):
-		skirt(m(&"over"), long if long > 0.0 else knee + 0.2, 0.85 if long <= 0.0 else 1.6, 0.12 if long <= 0.0 else 0.42)
+		skirt(m(&"over"), long if long > 0.0 else knee + 0.2, 1.02 if long <= 0.0 else 1.6, 0.12 if long <= 0.0 else 0.42)
 		if over == "coat":
 			# open down the front
 			for b: StringName in [SKIRT]:
@@ -241,7 +241,7 @@ func _skirts() -> void:
 			if str(s.garb) == "kilt":
 				skirt(g, knee + 0.8, 0.7, 0.0, {pat = FigureOps.PLAID, pf = 0.62, ps = 0.2, pd = 0.05, mat2 = m(&"trim") if has(&"trim") else -1})
 			else:
-				skirt(g, knee + 0.6, 0.75)
+				skirt(g, knee + 0.6, 0.9)
 		_:
 			if not over in ["coat", "wrap_coat"] and not bool(piece("plate", false)):
 				var hem: float = piece("hem", ty - 2.1)

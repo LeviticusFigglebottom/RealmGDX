@@ -862,6 +862,8 @@ func _stocks_spec() -> Dictionary:
 	if not st.is_empty():
 		var hours := maxi(1, (int(st["until"]) - _tick() + 59) / 60)
 		body = word("stocks_body", {"name": st["name"], "charge": st["charge"], "hours": hours})
+		if day != null and day._kept.has(int(st["accused"])):
+			choices.append({"id": "talk", "text": word("stocks_talk", st), "hint": "", "enabled": true})
 		choices.append({"id": "free", "text": word("stocks_free"), "hint": "", "enabled": true})
 	choices.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	return {"title": word("stocks_title"), "subtitle": _session().settlement_name(_sid()), "body": body, "facts": [], "choices": choices,
@@ -922,6 +924,12 @@ func _on_choice(id: String) -> void:
 	elif id == "back":
 		_case_open = 0
 		_present(_bench_spec(slot))
+		return
+	elif id == "talk":
+		var a: ValleyResidents.Agent = day._kept.get(int(town(_sid())["stocks"].get("accused", 0)))
+		close_card()
+		if a != null:
+			ValleyTalk.of(host).talk_to_key(a.key)
 		return
 	elif id == "free":
 		var fr := free_stocks(slot)

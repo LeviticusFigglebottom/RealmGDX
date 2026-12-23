@@ -91,12 +91,28 @@ func _candidates() -> Array:
 			continue
 		if a.summoned and a.kept == &"":
 			continue                   # called to the bench of justice: not now
+		if a.kept == &"stocks":
+			continue                   # the stocks' card has the key there: talk (talk_to_key) or let them out
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
-		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
-			"age": a.age, "activity": a.activity})
+		out.append(_cand(a))
 	return out
+
+
+static func _cand(a: ValleyResidents.Agent) -> Dictionary:
+	return {"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")), "age": a.age, "activity": a.activity}
+
+
+## A conversation with this very resident, chosen from another card (who is in the stocks). True when it opened.
+func talk_to_key(key: String) -> bool:
+	var r := _residents()
+	var a := r.agent(key) if r != null else null
+	var id := _person_for(_cand(a)) if a != null and not is_open() else 0
+	if id == 0:
+		return false
+	talking_key = key
+	return not talk_to(id).is_empty()
 
 
 func _person_for(cand: Dictionary) -> int:

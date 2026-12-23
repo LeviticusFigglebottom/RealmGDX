@@ -100,17 +100,23 @@ func _run() -> void:
 		for i in 60:
 			rig._cloth.call(&"step", RID(), 0, Transform3D.IDENTITY, _legs(rig), Vector3.ZERO, 1.0 / 60.0)
 		var up := -9.0
+		var which := -1
 		for r: Array in _ring(rig, m):
-			up = maxf(up, r[2].y - r[1].y)
+			if r[2].y - r[1].y > up:
+				up = r[2].y - r[1].y
+				which = _ring(rig, m).find(r)
 		var wide := 0.0
 		var past := 0.0
+		var at_hem := ""
 		var feet := _legs(rig)
 		for r: Array in _ring(rig, m):
 			wide = maxf(wide, absf(r[2].x))
+			at_hem += "%s>%s " % [(r[1] as Vector3).snapped(Vector3.ONE * 0.01), (r[2] as Vector3).snapped(Vector3.ONE * 0.01)]
 			past = maxf(past, minf(feet[2].z, feet[5].z) - r[2].z)
 		if long:
-			check(wide < m[8] * 1.35 and past < 0.26, "%s: on the knees it lies along the shins, no train behind (%.2f times as wide as cut, %.2f m past the ankles)" % [w[0], wide / m[8], past])
-		check(up < 0.01, "%s: who kneels has the hem on the ground, not standing up round them (%.2f m over the bend)" % [w[0], up])
+			print("      seams, bend>hem: ", at_hem, "legs ", feet)
+			check(wide < m[8] * 1.35 and past < 0.26, "%s: on the knees it lies along the shins, no train behind (%.2f times as wide as cut, %.2f m past the ankles; hem %.2f m, knees %.2f m, feet %.2f m from the middle)" % [w[0], wide / m[8], past, wide, maxf(absf(feet[1].x), absf(feet[4].x)), maxf(absf(feet[2].x), absf(feet[5].x))])
+		check(up < 0.01, "%s: who kneels has the hem on the ground, not standing up round them (%.3f m over the bend, seam %d)" % [w[0], up, which])
 		rig.queue_free()
 		await process_frame
 	for k: int in [5, 8, 11, 17, 20, 29, 32]:

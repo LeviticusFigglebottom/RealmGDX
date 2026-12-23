@@ -455,6 +455,7 @@ func _wake() -> void:
 	var snap: Dictionary = sc._serialize_inn_state()
 	var back := a0.global_position
 	var spots: Array[Vector3] = []
+	var walled := {}
 	for t: TableThings in get_nodes_in_group(TableThings.GROUP):
 		for th: Dictionary in t.things:
 			var v := vox(th.at)
@@ -465,7 +466,10 @@ func _wake() -> void:
 				for up in range(5, DungeonKit.TABLE_H):
 					within = within or sc.solid_v(c + Vector3i(0, up, 0))
 				if within and sc.solid_v(c + Vector3i(0, -1, 0)):
-					spots.append(Vector3(c) + Vector3(0.5, 0, 0.5))
+					if y in [DungeonInn.FY, DungeonInn.DECK_Y]:
+						spots.append(Vector3(c) + Vector3(0.5, 0, 0.5))
+					else:                       # the mugs on the shelf behind the bar: under them is the house wall; and the bar itself
+						walled[Vector3i(c.x, y, 0)] = int(walled.get(Vector3i(c.x, y, 0), 0)) + 1
 	if spots.is_empty():
 		for t: TableThings in get_nodes_in_group(TableThings.GROUP):
 			for th: Dictionary in t.things.slice(0, 3):
@@ -475,16 +479,21 @@ func _wake() -> void:
 					col += "#" if sc.solid_v(Vector3i(floori(v.x), y, floori(v.z))) else "."
 				print("    %s at %s, solid from %d under it: %s" % [th.model, v, DungeonKit.TABLE_H + 3, col])
 		print("    %d groups of things" % get_nodes_in_group(TableThings.GROUP).size())
+	print("    not counted, on no floor of the inn (x, height: how many): ", walled)
 	var stuck := 0
 	var free := 0
 	var low := 0
 	var far := 0.0
+	var away := 0.0
+	var on_floor := 0
 	for v: Vector3 in spots:
 		snap["player_pos"] = [V(v.x, v.y, v.z).x, V(v.x, v.y, v.z).y, V(v.x, v.y, v.z).z]
 		stuck += int(not sc._has_room(v, false))
 		sc._restore_inn_state(snap)
 		var at := a0.global_position
 		free += int(sc._has_room(at / S - Vector3(sc.OFF), false))
+		away = maxf(away, at.distance_to(V(v.x, v.y, v.z)))
+		on_floor += int(absf(at.y - V(v.x, v.y, v.z).y) < 0.3)
 		await frames(30)
 		low += int(a0.global_position.y < at.y - 0.3 and Vector2(a0.global_position.x - at.x, a0.global_position.z - at.z).length() < 0.2)
 		far = maxf(far, a0.global_position.distance_to(at))
@@ -492,6 +501,7 @@ func _wake() -> void:
 			print("    thrown aside: saved at %s, woke at %s, then %s" % [v, vox(at), vox(a0.global_position)])
 	check(spots.size() >= 10 and stuck == spots.size(), "%d places inside tables and benches, %d of them found to hold a body fast" % [spots.size(), stuck])
 	check(free == spots.size(), "restored there, %d of %d stand free" % [free, spots.size()])
+	check(away < 1.7 and on_floor >= spots.size() * 9 / 10, "that is beside the furniture, a step and a half away at most (%.2f m), %d of them on the floor" % [away, on_floor])
 	check(low == 0 and far < 1.0, "half a second later nobody has sunk back into it (%d), nor been thrown aside (%.2f m at most)" % [low, far])
 	var moved := 0
 	var tried := 0

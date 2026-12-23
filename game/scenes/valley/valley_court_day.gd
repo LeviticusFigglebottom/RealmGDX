@@ -17,7 +17,7 @@ extends Node
 ## who is away, until when and who stands in (ValleyCourt.absence).
 ##
 ## Saved: town["sitting"] {case, step, t, slot, cast, missing, verdict, spoken, lean} rides in the court's state (CRIM).
-## After a load it goes on at its step: `called` and `gathering` walk again from where the day has them, `sitting` and
+## After a load it goes on at its step: at `called` and `gathering` they walk again from where the day has them, `sitting` and
 ## `verdict` stand at their places, `home` is at home.
 
 const NODE_NAME := "ValleyCourtDay"
@@ -384,6 +384,9 @@ func _adopt() -> void:
 	var cs := court.case_by_id(int(_st["case"]))
 	if String(_st["step"]) == "home" or (cs.is_empty() and String(_st["verdict"]) == ""):
 		_over()
+		return
+	if String(_st["step"]) == "gathering" and (_one("accused") == 0 or why_not(_one("accused")) == ""):
+		_begin_gathering()                 # the watch has spoken to them already
 		return
 	if String(_st["step"]) in ["called", "gathering"]:
 		_st["step"] = "called"

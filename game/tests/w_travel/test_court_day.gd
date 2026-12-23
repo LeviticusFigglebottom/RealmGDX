@@ -253,10 +253,14 @@ func _with_a_seat(v: LivingValley) -> void:
 	_gate("D3", day.step() == "" and orin.kept == &"stocks" and _held_right(day), "loaded on the way to the stocks: they are there", "%s %s" % [day.step(), orin.kept])
 	var ins := ct.in_stocks()
 	var sp: Vector3 = ValleyLordPlaces.find_lord(v).placed["stocks"]["pos"]
-	var talk := false
-	for c: Node in v.find_children("*", "", true, false):
-		if c is ValleyTalk:
-			talk = (c as ValleyTalk)._candidates().any(func(x: Dictionary) -> bool: return x["key"] == "orin_forge")
+	# (standing by them the key opens the stocks' card, and that opens the conversation: neither hides the other)
+	var vt := ValleyTalk.of(v)
+	var hidden := vt._candidates().any(func(x: Dictionary) -> bool: return x["key"] == "orin_forge")
+	ct.open_card("stocks", v.local_slot)
+	var offers: Array = (ct.last_card["choices"] as Array).map(func(c: Dictionary) -> String: return String(c["id"]))
+	ct._on_choice("talk")
+	var talk := not hidden and offers.has("free") and vt.is_open() and vt.talking_key == "orin_forge"
+	vt.close()
 	_gate("D6", led and Vector2(orin.pos.x - sp.x, orin.pos.z - sp.z).length() < 1.2 and String(ins.get("name", "")).contains("Orin") and ct._prisoner == null and talk,
 		"their own body was led to the stocks and is there, and can be spoken to", "led %s, %s, talk %s" % [led, orin.pos, talk])
 	var ab := ct.absences()
