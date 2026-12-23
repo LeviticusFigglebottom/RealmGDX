@@ -162,6 +162,7 @@ func _run() -> void:
 	var refused := {}
 	_enter()
 	var hops := 0
+	var again := 0
 	var known_at := -1
 	var idle_n := 0
 	var idle_at := -1
@@ -246,6 +247,13 @@ func _run() -> void:
 				await _descend()
 				_enter()
 				continue
+		if not _let_be.is_empty() and again < 4:      # those he let be are all that is left: he turns to them again
+			again += 1
+			_let_be.clear()
+			bot._hunted.clear()
+			hops = 0
+			await _step(30)
+			continue
 		out.ended = "stood_not_knowing"
 		out["left_standing"] = p.foes().map(func(f: Dictionary) -> String: return "%s %.0f m off" % [String(f.name), (f.pos as Vector3).distance_to(_me())])
 		break
