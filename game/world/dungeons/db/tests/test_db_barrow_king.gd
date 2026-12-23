@@ -385,6 +385,7 @@ func _duel(style: String, cfg: Dictionary) -> Dictionary:
 	bot._teardown()
 	SiteDungeonSave.of(vs).shared.erase(String(pl.site_id))      # each comes to a hall where nobody has been
 	SiteDungeonSave.of(vs).slots.clear()
+	SiteDungeonSave.of(vs).loot_world.clear()                    # nor his hoard been taken
 	vs.site_dungeon_roster = {}
 	return out
 

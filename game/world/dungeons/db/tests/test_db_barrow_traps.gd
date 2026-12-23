@@ -13,7 +13,7 @@ extends SceneTree
 ##   BT6  what is spent is saved and loaded; a save without a row finds all of it set; the faction's own save is the same
 ##   BT7  the secret: a wall for bodies and for the dwellers' ways until it is found; no words at it before a clue is read;
 ##        either clue is enough; what is behind it is given once, saved; nobody is walled up by a load
-## Planted: BF1 the spider as it was lets go over one who still stands at the web; BF2 a hollow with a way without its web;
+## Planted: BF1 the spider as it was lets go over one who stands by the door; BF2 a hollow with a way without its web;
 ## BF3 a sign hung round the corner is told by nobody's eyes; BF4 a clue read by another player does not open his wall.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_barrow_traps.gd [-- --seed=N]
 
@@ -182,7 +182,7 @@ func _signs(s: int) -> void:
 	var bad := faults(t.webs)
 	_ok(bad.is_empty(), "BT1 seed %d: %d webs, and no way into the hollow past them" % [s, t.webs.size()], str(bad))
 	var far := 1.0e9
-	var gap := 1.0e9
+	var gaps: Array[float] = []
 	var unseen: Array[String] = []
 	for w: Dictionary in t.webs:
 		var from := _before(w, 3.0)
@@ -196,11 +196,12 @@ func _signs(s: int) -> void:
 				_hero(_before(w, m), t._husk(d))
 				if t.in_sight(hero, t._husk(d)):
 					var p := _w(d.perch)
-					gap = minf(gap, Vector2(p.x - hero.global_position.x, p.z - hero.global_position.z).length())
+					gaps.append(Vector2(p.x - hero.global_position.x, p.z - hero.global_position.z).length())
 					return true
 			return false)
 		if hung.size() != t.drops.size():
 			unseen.append("%s: %d of %d husks" % [w.id, hung.size(), t.drops.size()])
+	var gap: float = gaps.min() if not gaps.is_empty() else 0.0
 	_ok(unseen.is_empty() and far > 2.0 and gap > float(DbBarrowTraps.rules().under_m) + 0.5, "BT1 seed %d: the web is seen from %.1f m, a husk from before the web, %.1f m from under it" % [s, far, gap], str(unseen))
 	var by := _w(t.webs[0].at).distance_to(t.stones) if t.stones.is_finite() else -1.0
 	_ok(by > 1.8 and by < 6.0 and t.drops.all(func(d: Dictionary) -> bool: return d.has("foot")), "BT1 seed %d: loose stones %.1f m before the first web; each thread's end can be reached" % [s, by])
@@ -258,9 +259,9 @@ func _left_alone() -> void:
 	_ok(not bool(_spider().lurk), "BT3 and then it lets go")
 	_mount()
 	_spider().erase("feels")
-	_hero(_before(t.webs[0] if is_instance_valid(t) else _traps().webs[0], 0.8))
+	_hero(_w(_traps().drops[0].foot))
 	_tick(12.0)
-	_ok(not bool(_spider().lurk), "BF1 planted: as it was, it lets go over one who still stands at the web")
+	_ok(not bool(_spider().lurk), "BF1 planted: as it was, it lets go over one who stands by the door")
 
 
 # ------------------------------------------------------------------ BT4, BT5
@@ -355,7 +356,7 @@ func _thread() -> void:
 	_hero(_before(w, 0.6), _traps()._husk(d))
 	_tick(0.1)
 	var p := _shoot(hero.global_position + Vector3(0.0, 1.4, 0.0), _traps()._husk(d), "sling_stone")
-	var at := p.last_hit_info.get("target_id", "")
+	var at := String(p.last_hit_info.get("target_id", ""))
 	p.free()
 	var rec := _spider()
 	hurt = _tick(1.5)

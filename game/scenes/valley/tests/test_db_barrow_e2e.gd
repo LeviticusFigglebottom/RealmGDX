@@ -103,6 +103,20 @@ func _walk(to: Vector3, stop := 0.6, until := Callable()) -> bool:
 	return false
 
 
+## Across the green to the barrow's arch and in under it, looking down its stair.
+func _to_the_mouth() -> String:
+	var w := lv.world
+	var out := w.barrow_out()
+	var on := func(along: float) -> Vector3:
+		var at := w.barrow_pos + out * along
+		return Vector3(at.x, w.ground_y_at(at.x, at.z), at.z)
+	var by := await p.go(on.call(11.0), 1.2)
+	by += ", " + await p.go(on.call(4.0), 0.7, false)
+	p.look_at(on.call(0.0))
+	await p.frames(10)
+	return by
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "")
 	p = QP.new(self, "db_barrow")
@@ -111,10 +125,7 @@ func _run() -> void:
 		_end()
 		return
 	lv = p.v
-	var mouth := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))
-	var by := await p.go(mouth, 1.0)
-	p.look_at(mouth)
-	await p.frames(10)
+	var by := await _to_the_mouth()
 	var words := p.hud_prompt()
 	_ok(lv.world.region == null and words.contains("Hollowbone Barrow"), "BE1 at the barrow's mouth the HUD says what the key does", "%s, by %s" % [words, by])
 	await p.key("E")

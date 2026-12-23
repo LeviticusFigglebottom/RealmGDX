@@ -407,7 +407,7 @@ func _hangs(d: Dictionary) -> bool:
 ## It comes down: where it hangs, or at `at` (world); dazed for `reel_s`; after `slot`.
 func _come_down(d: Dictionary, at: Vector3, reel_s: float, slot: int) -> void:
 	var rec := _rec(d)
-	if rec.is_empty() or not bool(rec.alive) or not bool(rec.get("lurk", false)):
+	if rec.is_empty() or not bool(rec.alive):
 		return
 	rec.lurk = false
 	rec.special = ""
@@ -467,7 +467,8 @@ func spring(id: String, how: String, slot: int) -> bool:
 						_come_down(d, Vector3.INF, 0.6, slot)
 				_say(("web_" + how) if any else ("web_caught_alone" if how == "caught" else "web_torn"))
 	else:
-		if not _hangs(t):
+		# (a stone that grazes the spider too has let it go already: DungeonBestiary heard of the hit first)
+		if not bool(_rec(t).get("alive", false)) or how == "cut" and not _hangs(t):
 			return false
 		_spend(t, slot)
 		if how == "cut":
@@ -701,6 +702,8 @@ func _burn(w: Dictionary, dt: float) -> void:
 	if float(w.burn_acc) < 0.1:
 		return
 	var rx: SimReactor = w.reactor
+	# a thread is too thin to hand its fire on by itself: the draught of the flame carries it outward
+	rx.sim.add_heat(Vector3(BURN_ARENA) * 0.5, minf(3.0 + float(w.burn_t) * float(rules().get("burn_cells_s", 12.0)), 40.0), 90.0)
 	rx.sim.step(minf(float(w.burn_acc), 0.2))
 	w["burn_acc"] = 0.0
 	var left := rx.count_material("mon_web")
