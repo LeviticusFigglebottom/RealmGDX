@@ -1,4 +1,4 @@
-# Result 1223_134045_dungeons (part, 2 to come, 14:02 UTC, by GT8)
+# Result 1223_134045_dungeons (part, 1 to come, 14:05 UTC, by GT8)
 - branch: claude/prod-content@41313160; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | loops_old | 0 | 52 | 0 | 0 |
 | op_lint | 1 | 89 | 0 | 0 |
 | test_site_content | 1 | 175 | 0 | 0 |
+| test_site_dungeon_plan | 0 | 367 | 0 | 0 |
 
 All 129 rows whole: `RES_1223_134045_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
 
@@ -40,6 +41,11 @@ op_lint: FAIL. The head of tools/op_lint/op_lint.py says why, and what to write 
   [FAIL] SC2 6 hand-made; borrowed_supper (hold): own 0 of 1; widows_light (hold): own 0 of 1; house_that_counts (hold): own 0 of 1; last_shift (hold): own 0 of 1; tower_downward (hold): own 0 of 1; drowned_choir (hold): own 0 of 1
 SUMMARY test_site_content: 1 passed, 2 failed
 27 rows
+```
+
+**test_site_dungeon_plan** (rc=0, 367 s)
+```
+SUMMARY: 109/109 PASS, 0 FAIL
 ```
 
 test_site_dungeon_mission does not exist on this commit; no other suite has that name.
