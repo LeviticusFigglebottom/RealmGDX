@@ -463,12 +463,15 @@ void generate_world(World& w) {
         // used up its opening stores of all but grain and stood at the price ceiling. These shares (in a thousand) are
         // use over output at an ordinary yield, with a fifth to a half over for war, waste and trade, the mines' share growing where
         // ore is thin; a town whose land gives more or less of a good than ordinary has more or fewer hands in it.
-        static const i32 hands[NUM_GOODS] = {500, 240, 95, 36, 65, 32, 58, 34};
+        static const i32 hands[NUM_GOODS] = {500, 250, 95, 36, 78, 42, 58, 34};
         if (P.economy_living) for (int g = 0; g < NUM_GOODS; ++g) {
             fx f = fx_div(s.yield[g], ordinary[g]);
             // Food does not travel in bulk (a cart feeds a hamlet for a day): poor land takes more hands to the plough.
             if (g == GOOD_STAPLE && f < FX_ONE) f = fx_div(FX_ONE, fx_max(F(1, 4), f));
             gw[g] = fxl_mul(fxl_from_int(hands[g]), f);
+            // War eats three times the tools (kPerCap, sys_economy.cpp): a country that has fought for generations keeps the
+            // smiths and the miners for it, by politics.war_frequency.
+            if (g == GOOD_TOOL || g == GOOD_METAL) gw[g] = fxl_mul(gw[g], fx_clamp(P.war_frequency, FX_ONE, g == GOOD_TOOL ? fx_from_int(2) : F(3, 2)));
             if (g == GOOD_METAL) gw[g] = fxl_mul(gw[g], fx_clamp(fx_div(F(36, 100), ordinary[g]), FX_ONE, fx_from_int(3)));
         }
         if (P.gen_v2) {

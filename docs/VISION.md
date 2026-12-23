@@ -106,7 +106,7 @@ A preset passes a band when at most one of its ten seeds misses it.
 | No stall | Events per year in each later window ≥ 40% of the year 10–50 rate; at least 1 war, fallen realm or succession per century window. | Something must keep happening. |
 | You matter | At year 100, at least half the seeds show a small cause changed who rules or which realm holds which town (≥ 2%); the same for the player's first year alone and for a ruler's war alone. | A cause, and a player, must reach beyond their own street. |
 | No blow-up | At year 100, the median small cause moves population ≤ 25%, effective realms ≤ 40% (relative) and the top realm's share ≤ 0.25. | It changes the particulars, not the world's character. |
-| Markets move | From year 100: at most half of all (town, good) prices sit below 60% of the good's base, and at most half the towns hold tools at the price floor (≤ 30%). | Pinned prices make trade, caravans and livelihoods meaningless (P8). |
+| Markets move | From year 100: at most half of all (town, good) prices sit below 60% of the good's base, and at most half the towns hold tools at the price floor (≤ 30%). The ceiling likewise (≥ 3.7 times the base): at years 2, 6 and 10, while a journey opens, at most 40% of all prices stand there; from year 100 at most 25%, and no good stands there in more than half the towns. | Pinned prices, low or high, make trade, caravans and livelihoods meaningless (P8), and a want every town shares makes every preset alike. |
 
 ### 4.3 Where it stands (2026-12-21)
 
