@@ -336,6 +336,22 @@ func _run() -> void:
 			for rid: String in ((plan.levels[li] as Dictionary).rooms as Dictionary).keys():
 				if not bot.mem.has(li) or not ((bot.mem[li] as Dictionary).visited as Dictionary).has(rid):
 					unseen.append(rid)
+		# can a person get off the spot he stands on? W and the jump, eight ways, a second and a half each
+		var far: Array = []
+		var at0 := _me()
+		for q in 8:
+			var o := _me()
+			Input.action_press(&"move_forward")
+			for k in 90:
+				p.look_at(o + Vector3(sin(q * TAU / 8.0), 0.0, cos(q * TAU / 8.0)) * 6.0)
+				if k % 30 == 10:
+					Input.action_press(&"jump")
+				elif k % 30 == 14:
+					Input.action_release(&"jump")
+				await _step()
+			Input.action_release(&"move_forward")
+			far.append(snappedf(_me().distance_to(o), 0.1))
+		out["stood_at"] = "%s in %s, nodes known %d, W and jump eight ways: %s m" % [str(at0.snappedf(0.01)), sd.room_at(slot, at0), bot._nodes.size(), str(far)]
 		out["left_shut"] = "level %d shut %s, unseen %s, reach %s, links %s, state %s" % [bot.level, str(shut), str(unseen), str(bot._walk.get("reached_points", [])), str(bot._walk.get("reached_links", [])), str(bot.save.site_state(bot.site_id))]
 		out["left_standing"] = p.foes().map(func(f: Dictionary) -> String: return "%s %.0f m off" % [String(f.name), (f.pos as Vector3).distance_to(_me())])
 		break
