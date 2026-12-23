@@ -148,11 +148,11 @@ func _run() -> void:
 
 		# the Chronicle's plague on it (ValleySickness.take_in): three of those who are out lie sick
 		var ill := {}
-		for k: String in _out(sc.roster_at(16.0 * 60.0 + 50.0)):
+		for k: String in _out(sc.roster_at(10.0 * 60.0 + 30.0)):
 			if ill.size() < 3 and not sc.agent(k).on_duty:
 				ill[k] = 2000
 		sc.ail(tw.idx, true, ill)
-		var morning := _out(sc.roster_at(16.0 * 60.0 + 50.0))
+		var morning := _out(sc.roster_at(10.0 * 60.0 + 30.0))
 		var noon := sc.roster_at(12.0 * 60.0 + 59.0)
 		var kept := morning.filter(func(k: String) -> bool: return ill.has(k) or (sc.agent(k).idle and not sc.agent(k).on_duty))
 		_ok("SS11", ill.size() == 3 and kept.is_empty() and not morning.is_empty() and not _out(noon).is_empty(), "seed %d: a plague: the sick, the idle and the children keep in, the rest go on" % s,
