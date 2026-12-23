@@ -15,7 +15,7 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 ## Found on the first reading (code, not yet a run)
 - In play the rain, storm, blizzard, sandstorm, crickets and dawn chorus layers are made and then muted (`suppress_procedural_audio_in_live_play = true`, set by LivingValley). Rain and storm make no sound.
 - One bed a biome family plays day and night, in every weather, at the same loudness.
-- Beds are MP3: the encoder pads both ends, so a loop has a gap at its joint. New loops are Ogg.
+- (Corrected by measurement: the biome beds, though MP3, have no gap at their joint; Godot cuts the encoder's padding. A joint is heard in amb_tunnel, amb_hall, rat_nest and the four themes. See `au/HEARD.md`.)
 
 ## The owner decides
 Nothing yet.
