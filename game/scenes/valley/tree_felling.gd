@@ -583,7 +583,7 @@ func _begin_saw(id: String, t: Dictionary, part: String, at_m: float) -> void:
 	var y := (float(rules().get("cut_m", 0.55)) if part == "" else at_m) / maxf((t["xf"] as Transform3D).basis.x.length(), 0.01)
 	var out := {}
 	var arr := m.surface_get_arrays(0)       # read here: a worker that asks for a mesh waits for this thread
-	var task := WorkerThreadPool.add_task(func() -> void: out.merge(TreeStock.sawn_arrays(arr, y)), false, "saw a tree")
+	var task := WorkerThreadPool.add_task(func() -> void: out.merge(TreeStock.sawn_arrays(arr, y)), true, "saw a tree")          # (high: the few places for the others may all wait for the main thread, which waits for the saw)
 	_saw[id] = {task = task, out = out, part = part, mat = m.surface_get_material(0)}
 
 
