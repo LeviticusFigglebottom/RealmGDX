@@ -371,7 +371,7 @@ func _setup_cameras() -> void:
 	set_view(&"fp")
 
 
-## Ensures all 131 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
+## Ensures all 132 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
 ## Does not clobber already-registered custom bindings unless `force_apply` is true.
 static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
 	if not force_apply:

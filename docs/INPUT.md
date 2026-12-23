@@ -5,12 +5,12 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (131 actions across 4 contexts and 9 groups; 122 until
+- `data/input/actions.json` — single canonical action table (132 actions across 4 contexts and 9 groups; 122 until
   WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
   `menu_scroll_up` / `menu_scroll_down`, 2026-12-16, 131 with the P5 war band's shouted orders `warband_follow` (F2),
   `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6), 132 with Stage 3's `open_ledger` (`\`, the
   Realm Ledger), and 130 once Stage 3 dropped `cast_touch` (one cast: `cast_bolt` or the staff's attack is a touch up
-  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints, since the quick bar added `use_quick_item` (2026-12-21), `input=131/131 prefs=43`).
+  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints, since the quick bar added `use_quick_item` (2026-12-21) and `dig_tool` (`[`, a spade or pick in hand, 2026-12-23), `input=132/132 prefs=43`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.

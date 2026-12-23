@@ -118,6 +118,7 @@ func _dig_pit(l: EarthLedger) -> void:
 			for y in range(y0, y0 + 3):
 				l.set_cell(Vector3i(x, y, z), 0)
 	l.set_cell(Vector3i(10, l.base_top(10, 20), 20), EarthStrata.SET_STONE)
+	l.set_cell(Vector3i(31, y0 - 3, 20), 0)      # one hollow against the border: its east wall belongs to the next plot
 
 
 func _save(f: VoxelTerrainField) -> void:

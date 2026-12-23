@@ -1,6 +1,6 @@
 extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
-##   - InputBinder (131 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
+##   - InputBinder (132 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
 ##   - ClientPrefsStore (44 prefs: 38 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
 ##   - M6SchemaConfig (276 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
@@ -75,13 +75,13 @@ func _initialize() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T1: InputBinder (131 actions, 6 toggleable hold, rebinding, 2-slot isolation)
+# T1: InputBinder (132 actions, 6 toggleable hold, rebinding, 2-slot isolation)
 # ------------------------------------------------------------------------------
 
 func _test_input_binder() -> void:
 	var tmp := _make_temp_dir("input")
 	var ib := InputBinder.new(true, "", tmp)
-	_check(ib.action_count() == 131, "input_122_actions", "got %d" % ib.action_count())
+	_check(ib.action_count() == 132, "input_122_actions", "got %d" % ib.action_count())
 
 	var toggles := ib.get_toggleable_hold_actions()
 	_check(toggles.size() == 6, "input_6_toggleable_hold", "got %s" % str(toggles))
@@ -89,7 +89,7 @@ func _test_input_binder() -> void:
 		_check(expected in toggles, "input_toggleable_%s" % expected)
 
 	var reg := ib.apply_slot_to_input_map(0)
-	_check(bool(reg["ok"]) and int(reg["registered"]) == 131, "input_register_all_122", str(reg))
+	_check(bool(reg["ok"]) and int(reg["registered"]) == 132, "input_register_all_122", str(reg))
 	for rec: Dictionary in ib.actions_ordered:
 		var aid := String(rec["id"])
 		_check(InputMap.has_action(StringName(aid)), "inputmap_has_%s" % aid)
