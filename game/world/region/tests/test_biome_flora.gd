@@ -25,7 +25,9 @@ const BEL_DIGEST := "7f492a19a507ede5/11085"
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
 ## as steep as it can (biome_flora.json `climbs`; REALM_CLIMB=0 leaves them out: 4337).
-const LIVE_DIGEST := "33a3215eee8e3a6e/6285"
+## Then hawthorn and briar went off the slopes, for what grows where feet and arrows go may not be thorns: 225 fewer; and the oaks and
+## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
+const LIVE_DIGEST := "95c874e9e4693f04/6060"
 
 var fails := 0
 
