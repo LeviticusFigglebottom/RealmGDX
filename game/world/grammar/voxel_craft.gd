@@ -1167,8 +1167,8 @@ func _falls_rock(sd: int) -> Dictionary:
 		for y in int(b[2]):
 			var t := float(y) / float(b[2])
 			var rr: float = float(b[3]) * pow(1.0 - t * t * t, 0.5) + 0.5 * sin(float(y) * 0.45 + float(b[0]))
-			# Dark where the water keeps it wet, moss on the crown.
-			p.drum(&"dark" if t < 0.3 else (&"dstone" if t < 0.85 else &"stone"), int(b[0]) + int(t * 2.0), int(b[1]), y, y, maxf(rr, 1.5))
+			# Dark stone, moss on the crown. (A black foot read as a hollow under the boulder wherever it stood dry.)
+			p.drum(&"dstone" if t < 0.85 else &"stone", int(b[0]) + int(t * 2.0), int(b[1]), y, y, maxf(rr, 1.5))
 		p.drum(&"moss", int(b[0]) + 2, int(b[1]), int(b[2]) - 1, int(b[2]) - 1, float(b[3]) * 0.45)
 	return _finish(p)
 
