@@ -168,6 +168,6 @@ func _shoot(id: String, from_room: String, st: Dictionary, at: Vector3) -> void:
 		in_sight += 1
 		shots += 1
 		var v := AimSolver.launch_velocity(eye, chest, SPEED, RangedArrowProjectile.GRAVITY)
-		lv.add_child(RangedArrowProjectile.create_launched(eye, v, "arrow", "steel", DAMAGE, -1.0, a.get_instance_id()))
+		lv.add_child(RangedArrowProjectile.create_launched(eye, v, "arrow", "steel", DAMAGE, -1.0, a.actor_id))
 	print("BOW ROW %s from %s (%.1f m): %s after %.0f s, health %.0f %%, %d shots, %d told (last at %.0f s), in sight %d of %d looks, engaged %s, he went %.1f m from his place, came within 3 m at %.0f s, nearest %.1f m, struck the archer %d times" % [
 		id, from_room, at.distance_to(best.cell_to_world(home)), "DEAD" if not bool(rec.alive) else "alive", t, 100.0 * ai.hp / maxf(ai.max_hp, 1.0), shots, hits, last_hit_t, in_sight, looks, live.engaged, farthest, came, nearest, struck])
