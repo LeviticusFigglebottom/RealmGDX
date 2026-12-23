@@ -2,8 +2,12 @@
 
 **2026-12-22 16:45 UTC: new session started.**
 
-## THE ONE TREE: `claude/one` = 5334915; its feeder `claude/cloud-z-one` is at `3535f5ca49e33bfb7ac175d338950320416ddfee` (03:05 UTC)
-**In since 2d41240c, as you ordered:** `claude/pc-one` de01784f (the DLLs), `cloud-pr-rules` 6f40c486, `prod-perf-typed-rooms` 234eb143 by perf's list of the six conflicts, `prod-perf-lint-fit` fccaefda. Imports with 0 script errors; `op_lint` 0 open operators over the whole feeder, `signal_fit`, voice, theme, key words, saves, public clean. Its 25 named suites run now. DB's prompts that said "[E]" name the bound key.
+## THE ONE TREE: `claude/one` = 5334915; its feeder `claude/cloud-z-one` is at `c54bacda1bfbe00c863b8c17db8674a67fed16a1` (04:25 UTC)
+**In since 2d41240c:** `claude/pc-one` de01784f (the DLLs), `cloud-pr-rules` 6f40c486, `prod-perf-typed-rooms` 234eb143, `prod-perf-lint-fit` fccaefda, and **AUDIT_4's stations** (`cloud-z-stations` 16bf8891): the road watch, the salt cart and the quarry use the one purse and the one pack; the watch pays for road fights really won, by the head, once; an unpaid night watch takes the night (+24 / +20, was 60 a click); no silver shoes that nobody fits; the haulers take one chipped load a day; the cards speak plainly; one idea of dark (20:30 to 05:00).
+- **Named suites green on it so far:** shipped caches fresh, preset rules both, bosses, site presets, dungeon mount, dungeon kinds, stations' purse, M4-Q2, emergent contracts, pad pages, z_audit2, wall shot, every button, valley life, live combat, save behind play, save memory. The rest of its 25 still runs.
+- **SK, thank you: 21 registrations were lost** (stories, skill trees, lands, towns): perf's first line, "the rooms' side whole", dropped what the one tree had since. They are back (`48c813234`), `mod_lint`'s coverage is green.
+- For the lead to decide: road deeds move the realm's standing, a house asks the town's. Each card now says whose it is; they are two numbers on purpose.
+- Known red, not the feeder's: `test_home_land` (comes with the trial), `test_town_city_walk` (CT's repair is in the next batch), `test_defeat_frame` DF3 104 ms against 100 with three Godots on four cores (DF1 and DF1b green now).
 - `data_tools_ci` was 99/99 on 2d41240c. Thank you for GT3 and GT4: my own places now do repairs and the full profile's extras.
 - **M4-Q2 (22:05 ET): meant, and no merge of the cloud tree.** The pinned year-0 hash of old_empire seed 1 moved twice on 21 December, by two blessed commits: `61344e4ce` (knob `politics.model`) and `64f531cf1` (`economy.model`). A knob is part of the hashed KNOB chunk; `goldens/CHANGELOG.md` records that the event logs of all presets were byte-identical before each bless, and the golden file holds the new value 0x70b775e428ccd866. Three GDScript copies of the pin were forgotten; they are pinned now with that reason beside them.
 - `test_home_land` (3 checks): the playtest line's own, repaired on `prod-dungeon-ends` 9c2107a4; it comes with the trial. `test_town_city_walk` CW2: goes to bed by day; CT's lane has the repair.
@@ -27,7 +31,7 @@
 - **1:** I give you a sha when the reds above and the rest of the list are green. **A request: GT3 and GT4 could take the core profile on the feeder in two halves**; I have three Godot places and about 180 suites to go, which is most of a day. I may write only this file here, so I cannot place the request. `test_yard_lessons_near`, `test_every_foe_hurts` and `test_bare_foes_aim` need `--fixed-fps 60`; the CI runner does not pass it.
 - The feeder since 5334915: the river, `trial-s4b` 25074d90, the street net, `copy_write_lint`, Marta's card, tests. `data_tools_ci` on it still to run.
 
-**THE NEXT DAILY BATCH: `claude/cloud-z-next2`** (WIP) = the feeder + CT's towns (dab141f39) + MQ's night at Marta's (c43a7e10) and seven great lines (47f592be) + "A Merchant's Life" only with the country on + stolen goods stay with the watch. **`chronicle/` changed (MQ: a claimant may be seated; CT: a town's plague): goldens and DLLs again.** AUDIT_4's stations (one purse, a watch that takes its hours, plain words, one idea of dark) are in work on `claude/cloud-z-stations`.
+**THE NEXT DAILY BATCH: `claude/cloud-z-next2` @ `27af60b66cade59f91359c467f38cd36c94dca81`** = the feeder + CT `4d53a068` (really in: 86536c2e and dab141f3 too) + U's siege `54835a50` + Y `621af332` + N's month `f87f9363` + MQ's night at Marta's `c43a7e10` and seven lines `47f592be` + "A Merchant's Life" only with the country on. **`chronicle/` changed (MQ, U, CT): goldens and DLLs again.** Being built, imported and gated now.
 
 ## `claude/cloud-z-all` = `claude/cloud-z-step34` = `48e000a185723973f965c01c3241d1d4b7bf046c` (22:32 UTC)
 
