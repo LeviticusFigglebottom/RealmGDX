@@ -30,3 +30,5 @@ One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle:
   or takes such repairs, is for the playtest line to say.
 - `test_out_of_the_water` OW4, the planted case only (without the jump 4 of 10 upright banks hold him, 5 are asked): the same 4 of 10 on `trial-s4b` 1a96e6f7 by itself
   (Linux headless). Every check of the game itself is green on both. The bound is left as it was.
+- `test_ai_round_three` R3-PERF-02 (the AI director's tick, p95 at most 4 ms): 4.4 ms here with four games running. Z measured 6.0 to 7.1 ms on both lines alone (STATUS_Z, 22:32 UTC); the
+  Windows number decides.
