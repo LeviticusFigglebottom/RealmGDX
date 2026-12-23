@@ -1546,9 +1546,7 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"logistics_log": logistics_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
-	if include_checksum:
-		body["checksum_sha256"] = RealmRng.hash_variant(body)
-	return body
+	return RealmRng.sealed(body, "checksum_sha256", true) if include_checksum else body
 
 
 ## Restores exact `MercenaryCompanySim` state from `export_state_dict`, rejecting tampered snapshots!

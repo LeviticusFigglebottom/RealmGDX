@@ -232,6 +232,20 @@ func _left_for_later() -> void:
 	var formed: Dictionary = got["formed"]
 	got.erase("formed")
 	_ok(RealmRng.canonical_json(got) == want and String(got["sealed"]["checksum_sha256"]).length() == 64, "S6 checksums and texts left for the writer are the ones made at once, of that moment")
+	# A state of states (the roads' and the wilds' records): each part has its own checksum or its own encoding, and the whole tags every number.
+	var part := {"coin": 7, "far": RealmRng.INT64_MAX, "row": [1, 2, {"n": 3}]}
+	var whole := func() -> Dictionary:
+		return RealmRng.encode_json_safe({"tick": 5, "sims": {"a": RealmRng.sealed(part.duplicate(true), "checksum_sha256", true),
+			"b": RealmRng.plain(RealmRng.encode_json_safe(part, true)), "c": RealmRng.plain(RealmRng.encode_json_safe(part))}}, true)
+	var at_once := RealmRng.canonical_json(whole.call())
+	var in_small := RealmRng.canonical_json({"b": RealmRng.plain(RealmRng.encode_json_safe(part, true))})
+	RealmRng.hold_encoding = true
+	var left: Dictionary = whole.call()
+	var left_small := {"b": RealmRng.plain(RealmRng.encode_json_safe(part, true))}
+	RealmRng.hold_encoding = false
+	part["row"][2]["n"] = 0
+	part["coin"] = 0
+	_ok(RealmRng.canonical_json(left) == at_once and at_once.contains(RealmRng.I64_TAG) and RealmRng.canonical_json(left_small) == in_small, "S6 a state of states left for the writer is the one made at once")
 	_ok(int(formed["n"]) == 2 and int(again["formed"]["n"]) == 2, "S6 a saved form is made once, however often it is read")
 
 

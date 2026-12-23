@@ -479,14 +479,28 @@ static func hold(v: Dictionary, then := Callable()) -> Dictionary:
 
 
 ## `body` with its own checksum (hash_variant) under `key`; while a save is taken, both are left to whoever writes it.
-static func sealed(body: Dictionary, key: String) -> Dictionary:
+## `own`: the caller made every part of `body` for this save (nothing in play holds any of it), so it is not copied again.
+static func sealed(body: Dictionary, key: String, own := false) -> Dictionary:
 	if holding():
 		var h := Held.new()
-		h.value = body.duplicate(true)
+		h.value = body if own else body.duplicate(true)
 		h.seal = key
 		return {HELD: h}
 	body[key] = hash_variant(body)
 	return body
+
+
+## decode_json_safe(v) of a state that will be encoded again as a part of a larger one; while a save is taken it stays held
+## and is encoded once, with the larger one.
+static func plain(v: Variant) -> Variant:
+	if holding() and v is Dictionary and (v as Dictionary).size() == 1 and (v as Dictionary).get(HELD) is Held:
+		var h: Held = v[HELD]
+		if h.seal == "" and not h.text:
+			var free := Held.new()
+			free.value = h.value
+			free.then = h.then
+			return {HELD: free}
+	return decode_json_safe(v)
 
 
 ## canonical_json(v), made by whoever writes the save while one is taken.
@@ -553,7 +567,7 @@ static func _encode_safe(v: Variant, tag: bool, depth: int, err: Array) -> Varia
 			held.open()
 			if held.text:
 				return canonical_json(held.value)
-			var out_h: Variant = _encode_safe(held.value, held.tag, depth, err)
+			var out_h: Variant = _encode_safe(held.value, held.tag or tag, depth, err)     # what tags every int tags its parts' too
 			if not err.is_empty():
 				return null
 			for k0: Variant in d:                 # what was put into it afterwards
@@ -710,7 +724,7 @@ static func _safe_text(v: Variant, tag: bool, depth: int, err: Array) -> String:
 				held.open()
 				if held.text:
 					return _quote_json_string(canonical_json(held.value))
-				return _safe_text(held.value, held.tag, depth, err)
+				return _safe_text(held.value, held.tag or tag, depth, err)
 			var got: Variant = _encode_safe(d, tag, depth, err)
 			return _stringify_canonical(got) if err.is_empty() else ""
 		var keys: Array[String] = []
