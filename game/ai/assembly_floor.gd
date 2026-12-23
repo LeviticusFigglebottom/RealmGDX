@@ -21,10 +21,26 @@ const RADIUS := 2.5
 
 
 ## {rows: [{place, pos, yaw, sit, side}], mid, out, player_listen: {pos, yaw}, player_step_in: {pos, yaw}, rail}
+##   bench    the same in the open, round a table and a dock bench that stand there (the valley's bench of justice)
 static func places(kind: String, folk: String, elders := 6, commons := 8) -> Dictionary:
 	var sit: StringName = (SEATS.get(folk, SEATS["hearthfolk"]) as Array)[0]
 	var rows: Array = []
 	var out := {"rows": rows, "mid": Vector3(0, 0, 0.1 if kind == "court" else -0.1), "out": Vector3(0, 0, 7.0), "led": Vector3(-4.6, 0, 1.45), "rail": kind == "court"}
+	if kind == "bench":              # the court in the open (ValleyCourt): the clerk's table at the origin, his stool behind it, the dock's bench before it
+		out.merge({"mid": Vector3(0, 0, 1.38), "out": Vector3(0, 0, 8.5), "led": Vector3(-3.8, 0, 2.1)}, true)
+		rows.append(_row("judge", Vector3(0, 0, -0.88), Vector3.ZERO, &"sit", 0))
+		rows.back()["rise"] = Vector3(-0.55, 0, 0.0)          # beside his stool: before it is the table
+		rows.append(_row("accused", Vector3(0, 0, 1.38), Vector3.ZERO, &"sit", 0))
+		for sd: int in [-1, 1]:
+			rows.append(_row("guard", Vector3(sd * 0.95, 0, 2.15), Vector3(sd * 0.95, 0, -3), &"", 0))
+		rows.append(_row("wronged", Vector3(2.2, 0, 0.5), Vector3(0, 0, 0.4), &"", 1))
+		for i in commons:
+			var sd := -1 if i % 2 == 0 else 1
+			var n := i / 2
+			rows.append(_row("hearer", Vector3(sd * (1.15 + 0.86 * (n % 3) + 0.3 * (n / 3)), 0, 3.5 + 0.85 * (n / 3) - 0.3 * (n % 3)), Vector3.ZERO, &"", sd))
+		out["player_listen"] = {"pos": Vector3(0, 0, 3.7), "yaw": PI}
+		out["player_step_in"] = {"pos": Vector3(-1.5, 0, 0.9), "yaw": PI}
+		return out
 	if kind == "court":
 		rows.append(_row("judge", Vector3(0, STEP_M, -2.7), Vector3.ZERO, sit, 0))
 		rows.append(_row("clerk", Vector3(-1.7, 0, -2.5), Vector3(-0.4, 0, 0), sit, 0))

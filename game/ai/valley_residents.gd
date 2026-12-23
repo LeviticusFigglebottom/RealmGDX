@@ -98,6 +98,10 @@ class Agent extends RefCounted:
 	var bark_t := 0.0
 	var draws := 0
 	var hidden_as_duelist := false
+	## Called away from their day (a court: ValleyCourtDay, who holds them in external_hold): no plan, no passing word.
+	var summoned := false
+	var kept: StringName = &""     # &"stocks", &"gaol": there until the sentence has run (ValleyCourtDay), one may talk with them
+	var staged: Assembly = null   # where something is decided: their hands, eyes and seat are its
 
 
 var clock: ValleyClock = null
@@ -289,6 +293,8 @@ func _goods_list() -> Array:
 func settle() -> void:
 	_slots.clear()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		places.release_seat(a.key)
 		a.seat_id = ""
 		a.zone = ""
@@ -296,6 +302,8 @@ func settle() -> void:
 	var minute := clock.minute_of_day()
 	var market := clock.is_market_day()
 	for a: Agent in agents:
+		if a.summoned:
+			continue
 		var plan := table.at_person(a.person, minute, market)
 		_begin(a, plan, true)
 	_last_minute = minute
@@ -571,6 +579,8 @@ func tick(dt: float, players: Array = []) -> void:
 		var market := clock.is_market_day()
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else 1.0
 		for a: Agent in agents:
+			if a.summoned:
+				continue
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
 				_fs["begin"] = int(_fs.get("begin", 0)) + 1
@@ -718,6 +728,11 @@ func _tick_agent(a: Agent, dt: float) -> void:
 	a.glide_to = Vector3.INF
 	a.glide_yaw = NAN
 	a.speed_now = 0.0
+	if a.kept != &"":
+		a.vel = Vector2.ZERO
+		a.put = a.pos
+		a.base = Vector2(a.pos.x, a.pos.z)
+		return
 	a.vel = Vector2.ZERO
 	a.hidden_as_duelist = false
 	if a.phase == PH_INDOORS or a.phase == PH_AWAY:
@@ -757,7 +772,8 @@ func glide(a: Agent, to: Vector3, pace: float, yaw := NAN) -> void:
 
 func _glide(a: Agent, dt: float) -> void:
 	if a.glide_to == Vector3.INF or dt <= 0.0:
-		a.vel = Vector2.ZERO                  # the holder writes pos and speed_now itself (watch), or they stand (talk)
+		if not a.summoned:                    # (a court's people step aside and back: it says which way)
+			a.vel = Vector2.ZERO                  # the holder writes pos and speed_now itself (watch), or they stand (talk)
 		return
 	if not is_nan(a.glide_yaw):
 		a.yaw = PathWalk.turn(a.yaw, a.glide_yaw, dt)
@@ -1032,7 +1048,7 @@ func _sync_props(a: Agent, night: bool) -> void:
 	var want_l := a.prop_l
 	if bool(a.act.get("patrol", false)) and night:
 		want_l = StringName(String(a.act.get("night_prop", "lantern")))
-	if a.phase == PH_WALK and not (a.prop in [&"spear", &"sack", &"tankard", &"hoe", &"scythe", &"ledger"]):
+	if a.phase == PH_WALK and not (a.prop in [&"spear", &"staff", &"sack", &"tankard", &"hoe", &"scythe", &"ledger"]):
 		want_r = &""         # tools are for the work spot; a hammer is not carried through the square
 	if a.prop == &"ledger":
 		want_l = &"ledger"
@@ -1072,11 +1088,22 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	var sitting := a.seated and a.phase == PH_AT
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
-	a.anim.sit = &"sit" if sitting else &""
+	if a.staged != null:
+		a.anim.sit = a.staged.stand(a.key).sit
+		sitting = a.anim.sit != &""
+	elif a.kept == &"gaol":
+		a.anim.sit = &"sit_ground"
+		sitting = true
+	else:
+		a.anim.sit = &"sit" if sitting else &""
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0, a.rig.bearing_of(a.look))
 	var kind := a.pose_kind
-	if a.phase == PH_WALK:
+	if a.staged != null:
+		kind = &""
+	elif a.kept != &"":
+		kind = &"stocks" if a.kept == &"stocks" else &""
+	elif a.phase == PH_WALK:
 		kind = &""
 		if a.held_r == &"spear":
 			kind = &"patrol"
@@ -1095,11 +1122,14 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	elif kind == &"sit":
 		kind = &""
 	ResidentPoses.apply(pose, kind, a.t, a.rig.leg_drop_m)
-	if kind == &"" and a.speed_now < 0.05 and not sitting:
+	if a.staged != null:
+		a.staged.pose(a.key, pose, a.look, a.rig, sitting)
+	elif kind == &"" and a.speed_now < 0.05 and not sitting:
 		IdleManners.apply(pose, a.look, a.t, a.held_r == &"", a.held_l == &"", a.rig)
 	if a.held_l == &"lantern":
 		ResidentPoses.apply(pose, &"lantern", a.t)
-	_head_look(a, pose, pdt, pts)
+	if a.staged == null:
+		_head_look(a, pose, pdt, pts)
 	Greetings.lay(pose, a.rig, a.look, pdt, a.pos, a.yaw, a.held_r == &"", a.held_l == &"", sitting)
 	a.rig.glide(a.pose_wait + dt if a.pose_wait > 0.0 and not a.rig.overlooked else 0.0)
 	a.rig.set_pose(pose)
@@ -1153,7 +1183,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()

@@ -89,6 +89,8 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
+		if a.summoned and a.kept == &"":
+			continue                   # called to the bench of justice: not now
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
 		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
 			continue
@@ -489,7 +491,7 @@ func _hold_begin() -> bool:
 	_held_activity = a.activity
 	_held_pose = a.pose_kind
 	a.speed_now = 0.0
-	if not a.seated:
+	if not a.seated and a.kept == &"":
 		a.pose_kind = &""            # they put down the work to talk
 	return true
 
@@ -505,7 +507,7 @@ func _hold_tick(dt: float) -> void:
 	# Two players talking to one resident: the lowest slot is faced.
 	var slots := _talk_slots(r, _held_eid).keys()
 	slots.sort()
-	if int(slots[0]) != player_slot or a.seated:
+	if int(slots[0]) != player_slot or a.seated or a.kept != &"":
 		return
 	var p := _player_body()
 	if p == null:

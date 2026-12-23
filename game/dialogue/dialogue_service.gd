@@ -665,6 +665,10 @@ func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 		memory(player_id).mark_told(npc, int(r.event))
 
 
+## What somebody says of the bench of justice today (ValleyCourt.talk_line): (npc, seed, max) -> {} | {text, symbol}.
+var court_line_fn := Callable()
+
+
 ## True when the town has a trouble to talk of (TownStory.live_matters: coming, here, easing or lately over).
 func _town_troubled() -> bool:
 	var st: Variant = store.get(&"town_story")
@@ -678,6 +682,9 @@ func _topic_town(player_id: int, npc: int, lines: Array) -> void:
 	var tl: Dictionary = Town.line(store, grammar, npc, player_id, "talk", _seed(npc, "town_talk", int(store.tick) / 60), mem, ov)
 	if tl.is_empty():
 		return
+	var cl: Dictionary = court_line_fn.call(npc, _seed(npc, "court_talk", int(store.tick) / 60), 400) if court_line_fn.is_valid() else {}
+	if not cl.is_empty():
+		_line(lines, npc, String(cl.text), "topic")
 	_line(lines, npc, String(tl.text), "topic")
 	var dl: Dictionary = Town.deed_line(store, grammar, npc, player_id, {"reason": String(tl.reason), "stage": String(tl.stage)},
 		_seed(npc, "town_deed", player_id), mem, ov)

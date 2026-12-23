@@ -166,8 +166,29 @@ func _run() -> void:
 	var now := _pose(a, "h8")
 	var cut := rad_to_deg(Quaternion(Basis.from_euler(down.get(&"upper_arm_r", Vector3.ZERO))).angle_to(Quaternion(Basis.from_euler(now.get(&"upper_arm_r", Vector3.ZERO)))))
 	_ok("AS5 cut short in the middle, the hand still comes down slowly", _hand(down) > 0.5 and cut < 24.0, "%.0f degrees" % cut)
+	var hu := _floor("council", "steppe_riders")
+	hu.call_for("vote", 4.0)
+	for k in int(3.0 / DT):
+		hu.tick(DT)
+		for id: String in hu.seats:
+			_pose(hu, id)
+	hu.call_for("hush", 6.0)
+	var last := 0.0
+	var rose := INF
+	for k in int(5.0 / DT):
+		hu.tick(DT)
+		for id: String in hu.seats:
+			var p := _pose(hu, id)
+			if hu.seats[id].place != "judge" and hu.seats[id].get("does", {}) == Assembly.AYE and float(hu.seats[id].get("share", 0.0)) > 0.4:
+				last = maxf(last, k * DT)
+			if hu.seats[id].place == "judge" and float(hu.seats[id].up) > 0.0:
+				rose = minf(rose, k * DT)
+	_ok("AS5 the hands come down, then the head rises", last > 0.0 and rose > last and rose < 3.0, "hands %.1f s, head %.1f s" % [last, rose])
+	var mat := hu.stand("speaker0")
+	var seat_at := (mat.pos as Vector3) - Basis(Vector3.UP, float(mat.yaw)) * Vector3(0, 0, 5.2 / 16.0)
+	_ok("AS5 who sits on the ground sits on the middle of the mat", Vector2(seat_at.x - hu.seats["speaker0"].home.x, seat_at.z - hu.seats["speaker0"].home.z).length() < 0.05, str(seat_at))
 	var wide: Array = []
-	for row: Dictionary in Assembly.SPEAK.values() + Assembly.LISTEN.values() + [Assembly.NAY, Assembly.OATH, Assembly.KNOCK, Assembly.HOLD_STILL, Assembly.BOUND, Assembly.TAKE_ARMS]:
+	for row: Dictionary in Assembly.SPEAK.values() + Assembly.LISTEN.values() + [Assembly.NAY, Assembly.OATH, Assembly.KNOCK, Assembly.HOLD_STILL, Assembly.BOUND, Assembly.TAKE_ARMS, Assembly.HOLD_ARMS, Assembly.PAY]:
 		for k: String in ["r", "l", "both"]:
 			if row.has(k):
 				var s := 1 if k != "r" else -1
@@ -182,7 +203,7 @@ func _run() -> void:
 	_ok("AS5 a vote is an arm stretched up, the hand over the hats", (Assembly.AYE.r[0] as Vector3).y > 11.0 and high.y > 0.7, "upper arm %s" % high)
 
 	var tight: Array = []
-	for kind: String in ["council", "court"]:
+	for kind: String in ["council", "court", "bench"]:
 		for folk: String in AssemblyFloor.SEATS:
 			var pl := AssemblyFloor.places(kind, folk)
 			var rows: Array = pl.rows
@@ -196,11 +217,11 @@ func _run() -> void:
 				for f: Vector3 in free:
 					if rows[i].place != "accused" and Vector2(f.x - rows[i].pos.x, f.z - rows[i].pos.z).length() < 0.62:
 						tight.append([kind, folk, rows[i].place, "way"])
-			if rows[0].place != "judge" or rows[0].pos.y < 0.2 or rows.any(func(r: Dictionary) -> bool: return r.place != "judge" and r.pos.y > 0.0):
+			if rows[0].place != "judge" or (rows[0].pos.y < 0.2 and kind != "bench") or rows.any(func(r: Dictionary) -> bool: return r.place != "judge" and r.pos.y > 0.0):
 				tight.append([kind, folk, "the head"])
 	_ok("AS7 room for everybody, the way and the player's places free, the head higher", tight.is_empty(), str(tight.slice(0, 6)))
 
-	for run: Array in [["council", "speak", "speaker1", 0.95, ""], ["court", "verdict", "accused0", 0.0, "guilty"], ["court", "verdict", "accused0", 0.0, "free"]]:
+	for run: Array in [["council", "speak", "speaker1", 0.95, ""], ["court", "verdict", "accused0", 0.0, "guilty"], ["court", "verdict", "accused0", 0.0, "free"], ["bench", "verdict", "accused0", 0.0, "fined"], ["bench", "verdict", "accused0", 0.0, "guilty"], ["bench", "verdict", "accused0", 0.0, "free"]]:
 		var h := _floor(run[0], "hearthfolk")
 		if run[1] == "speak":
 			h.floor_to("speaker0", 3.0, 0.2)
@@ -217,6 +238,9 @@ func _run() -> void:
 		var open := 9.0
 		var hides := ""
 		var met := false
+		var listen: Vector3 = AssemblyFloor.places(run[0], "hearthfolk").player_listen.pos
+		var paid := false
+		var close := 9.0
 		var was_at := {}
 		for k in int(15.5 / DT):
 			h.tick(DT)
@@ -226,10 +250,13 @@ func _run() -> void:
 				var at: Vector3 = h.stand(id).pos
 				fast = maxf(fast, at.distance_to(was_at.get(id, at)) / DT - float(h.stand(id).speed))
 				was_at[id] = at
-				open = minf(open, (at * Vector3(1, 0, 1)).distance_to(AssemblyFloor.places(run[0], "hearthfolk").player_listen.pos))
+				open = minf(open, (at * Vector3(1, 0, 1)).distance_to(listen))
 				if run[0] == "council" and id != "judge0" and absf(at.x) < 0.45 and at.z < -0.6:
 					hides = id
-				met = met or (id == run[2] and h.does(id) == Assembly.TAKE_ARMS and h.does(h.kin()) == Assembly.TAKE_ARMS)
+				paid = paid or h.does(id) == Assembly.PAY
+				met = met or (id == run[2] and h.does(id) == Assembly.TAKE_ARMS and h.does(h.kin()) == Assembly.HOLD_ARMS)
+				if met and run[4] == "free":
+					close = minf(close, h.stand(run[2]).pos.distance_to(h.stand(h.kin()).pos))
 				held = held or h.does(id) in [Assembly.HOLD_BACK, Assembly.HOLD_BACK_L]
 				pointed = pointed or (id == run[2] and h.does(id) == Assembly.POINT)
 				for o: String in all:
@@ -242,12 +269,17 @@ func _run() -> void:
 		var how := "nearest %.2f m (%s), gone %s" % [near, pair, gone]
 		_ok("AS8 %s %s: nobody through another, nobody slides" % [run[1], run[4]], near > 0.42 and fast < 0.9, how)
 		_ok("AS8 %s %s: the player's place stays free, nobody stands before the head" % [run[1], run[4]], open > 0.55 and hides == "", "%.2f m, %s" % [open, hides])
+		if run[4] == "free":
+			var apart := absf((h.stand(h.kin()).pos as Vector3).x)
+			_ok("AS9 %s: they take each other's arms, an arm's length apart, and not through the rail" % run[0], met and close > 0.7 and (h.rail_at == INF or apart < AssemblyFloor.GAP - 0.3), "%.2f m, %.2f from the middle" % [close, apart])
 		if run[1] == "speak":
 			_ok("AS8 the hot one points and is held back", held and pointed, "%s %s" % [held, pointed])
 			h.call_for("rest", 8.0)
 			for k in int(7.0 / DT):
 				h.tick(DT)
 			_ok("AS8 all come home and sit", h.seats.keys().all(func(id: String) -> bool: return (h.seats[id].pos as Vector3).distance_to(h.seats[id].home) < 0.05 and h.stand(id).sit == h.seats[id].sit))
+		elif run[4] == "fined":
+			_ok("AS9 fined: he pays at the table and goes alone, the watch stays", paid and knees == 0.0 and gone.has("accused0") and not gone.has("guard0"), "%s %s" % [paid, gone])
 		elif run[4] == "guilty":
 			_ok("AS9 guilty: to his knees, led off between two, somebody walks out", knees > 0.95 and gone.has("accused0") and gone.has("guard0") and gone.has("guard1") and gone.any(func(id: String) -> bool: return id.begins_with("hearer")), str(gone))
 		else:

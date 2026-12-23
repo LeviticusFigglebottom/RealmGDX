@@ -251,21 +251,53 @@ func _until_court_hours(v: LivingValley, ct: ValleyCourt, max_nights: int = 3) -
 		n += 1
 
 
+## Lets the town's own time run until the sitting is at `step` ("": over), in steps of a tenth of a second.
+func _until(ct: ValleyCourt, step: String, most := 480.0) -> bool:
+	for i in int(most * 10.0):
+		ct.day.residents().tick(0.1)
+		ct.day.tick(0.1)
+		if ct.day.step() == step:
+			return true
+		if i % 200 == 199:
+			await process_frame
+	return false
+
+
+## The accused is up and about (a case called while they sleep waits: test_court_day D4).
+func _awake(ct: ValleyCourt, case_id: int) -> void:
+	var a := ct.day._agent(int(ct.case_by_id(case_id).get("accused", 0)))
+	if a != null and a.phase in [ValleyResidents.PH_INDOORS, ValleyResidents.PH_AWAY]:
+		a.phase = ValleyResidents.PH_AT
+		a.activity = "browsing"
+
+
+## Calls the case on the open bench card and waits until its people stand; then its card is opened with the interact key.
+func _call(v: LivingValley, ct: ValleyCourt, case_id: String) -> bool:
+	_awake(ct, int(case_id.substr(5)))
+	if not _click(v, case_id):
+		return false
+	if not await _until(ct, "sitting"):
+		return false
+	ct.close_card()
+	await _open_bench(v)
+	return true
+
+
 ## Hears one case through the cards: the bench, the case, the verdict. Returns the court's last verdict ({} if none).
 func _hear(v: LivingValley, ct: ValleyCourt, verdict: String, prefer_kin: bool = false) -> Dictionary:
 	var ids := await _open_bench(v)
-	var case_id := ""
+	var case_id := "case_%d" % int(ct.day.sitting()["case"]) if ct.day.step() == "sitting" else ""
 	for id: String in ids:
 		if id.begins_with("case_"):
 			var cs := ct.case_by_id(int(id.substr(5)))
-			if case_id == "" or (prefer_kin and not cs.is_empty() and not ct.kin_of(int(cs["accused"])).is_empty()):
+			if ct.day.step() == "" and (case_id == "" or prefer_kin and not cs.is_empty() and not ct.kin_of(int(cs["accused"])).is_empty()):
 				case_id = id
 	if case_id == "":
 		ct.close_card()
 		await _frames(2)
 		return {"error": "no case on the bench card %s" % str(ids)}
 	var before := ct.last_verdict
-	if not _click(v, case_id):
+	if ct.day.step() == "" and not await _call(v, ct, case_id):
 		return {"error": "could not open " + case_id}
 	await _frames(3)
 	if not _click(v, "v_" + verdict):
@@ -278,6 +310,7 @@ func _hear(v: LivingValley, ct: ValleyCourt, verdict: String, prefer_kin: bool =
 	var done := _card_text(v)
 	_click(v, "ok")
 	await _frames(3)
+	await _until(ct, "")
 	if r == before:
 		return {"error": "no verdict"}
 	var out := r.duplicate()
@@ -336,10 +369,9 @@ func _run() -> void:
 		# C2: a case's card
 		var first := ""
 		for id: String in ids:
-			if id.begins_with("case_"):
+			if id.begins_with("case_") and (first == "" or not ct.kin_of(int(ct.case_by_id(int(id.substr(5)))["accused"])).is_empty()):
 				first = id
-				break
-		if first != "" and _click(v, first):
+		if first != "" and await _call(v, ct, first):
 			await _frames(3)
 			var cids := _card_ids(v)
 			var ctext := _card_text(v)
@@ -356,7 +388,6 @@ func _run() -> void:
 		ct.close_card()
 		await _frames(2)
 		# C3: to the stocks
-		var tick0 := int(v.session.chronicle.call(&"get_tick"))
 		var r3 := await _hear(v, ct, "stocks", true)
 		_gate("C3", bool(r3.get("ok", false)) and String(r3.get("done_text", "")).contains("stocks"), "To the stocks: the bench has spoken", str(r3.get("error", r3.get("line", ""))))
 		if bool(r3.get("ok", false)):
@@ -389,8 +420,6 @@ func _run() -> void:
 			_gate("C3", not (r3.get("kin", []) as Array).is_empty() and int(r3.get("kin_delta", 0)) < 0 and String(r3.get("done_text", "")).contains("think the worse"),
 				"the accused's people are told and think the worse of the judge (the done card says so)", "%s: %d" % [String(r3.get("kin_names", "")), int(r3.get("kin_delta", 0))])
 			_gate("C3", int(r3.get("plaintiff_delta", 0)) > 0 or int((r3["case"] as Dictionary).get("plaintiff", 0)) == 0, "the plaintiff thinks the better of the judge", str(r3.get("plaintiff_delta", 0)))
-			_gate("C3", int(v.session.chronicle.call(&"get_tick")) - tick0 >= int(cc["sit_minutes"]), "the case took the bench's time on the living clock",
-				"%d min" % (int(v.session.chronicle.call(&"get_tick")) - tick0))
 			ids = await _open_bench(v)
 			var roll := _card_text(v)
 			_gate("C3", roll.contains(who) and roll.contains("The roll"), "the bench's roll shows the verdict", roll.replace("\n", " | ").left(240))

@@ -301,6 +301,13 @@ static func _arm(p: Dictionary, side: int, wrist: Vector3, pole: Vector3, w: flo
 			if _solved.size() > 4000:
 				_solved.clear()
 			_solved[key] = a
+	# An arm lifted over the shoulder: the sleeve's ball lies under the joint while the arm hangs, and would swing out over
+	# it, a hand's breadth off the body. The shoulder comes in and down by as much, so the ball stays where it was.
+	if wrist.y > 8.0:
+		var ball := Vector3(-0.6 * float(side), -1.1, -0.2)
+		var up_b := Basis.from_euler((a[StringName("upper_arm" + ("_r" if side < 0 else "_l"))] as Vector3) * D)
+		var sk := StringName("shoulder" + ("_r" if side < 0 else "_l"))
+		p[sk] = (p.get(sk, Vector3.ZERO) as Vector3) + (ball - up_b * ball) / 16.0 * w
 	for b: StringName in a:
 		var n := String(b)
 		if n.begins_with("upper_arm") or n.begins_with("lower_arm") or n.begins_with("hand"):

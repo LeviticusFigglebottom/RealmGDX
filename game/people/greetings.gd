@@ -140,7 +140,7 @@ func tick(dt: float, who: Dictionary, people: Array, hour: float, weather: Strin
 				continue
 			var rig := a.get(&"rig") as CrowdRig
 			var look := a.get(&"look") as NpcLook
-			if rig == null or look == null or not bool(a.get(&"drawn")) or not is_nan(float(a.get(&"talk_look"))):
+			if rig == null or look == null or not bool(a.get(&"drawn")) or not is_nan(float(a.get(&"talk_look"))) or a.get(&"summoned") == true:
 				continue
 			# each sees the other: he does not call after a back, nor greet out of the corner of his eye
 			if fwd != Vector3.ZERO and Vector2(dx, dz).normalized().dot(Vector2(fwd.x, fwd.z).normalized()) < 0.25:

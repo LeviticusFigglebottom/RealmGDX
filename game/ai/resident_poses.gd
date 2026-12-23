@@ -174,6 +174,13 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"lower_arm_l", Vector3(-96.0, 0.0, 0.0))
 			_put(p, &"torso", Vector3(12.0 + 2.0 * sin(t * 0.8), 0.0, 0.0))
 			_put(p, &"head", Vector3(24.0, 0.0, 0.0))
+		&"stocks":
+			# On the knees behind the board, neck and wrists through its holes.
+			apply(p, &"kneel", t, leg_drop_m)
+			for sd: String in ["r", "l"]:
+				_put(p, StringName("upper_arm_" + sd), Vector3(-84.0, 0.0, 0.0))
+				_put(p, StringName("lower_arm_" + sd), Vector3(-6.0, 0.0, 0.0))
+			_put(p, &"head", Vector3(18.0 + 3.0 * sin(t * 0.37), 14.0 * sin(t * 0.23), 0.0))
 		&"tend":
 			var s := sin(t * 1.3)
 			_put(p, &"upper_arm_r", Vector3(-56.0 + 10.0 * s, 0.0, -8.0))
@@ -331,5 +338,5 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 
 static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
-		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
+		&"idle_look", &"hawk", &"pack", &"kneel", &"stocks", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
 		&"tally", &"shoulder", &"sack", &"staff", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]

@@ -180,16 +180,17 @@ void FigureCloth::hug(const PackedVector3Array &p, float *a, float *b, float *re
 		hang(i);
 	}
 	const float l1 = std::max(waist - ring, 0.05f), l2 = std::max(ring - hem, 0.02f);
-	static const float AT[SPOTS / 2] = { 0.35f, 0.6f, 0.8f, 1.0f, 1.2f, 1.4f, 1.6f, 1.8f, 2.0f };
+	static const float AT[SPOTS / 2] = { 0.35f, 0.6f, 0.8f, 1.0f, 1.2f, 1.4f, 1.6f, 1.8f, 2.0f, 3.0f };	// the last: the head of the shin, above the joint; it tips forward as the knee bends
+	const float HEAD = 0.1f;
 	for (int round = 0; round < (rest ? 1 : 10); round++) {
 		float most = 0.0f;
 		for (int q = 0; q < SPOTS; q++) {
 			const int l = q / (SPOTS / 2);
 			const float t = AT[q % (SPOTS / 2)];
 			const Vector3 hip = p[l * 3], knee = p[l * 3 + 1], ankle = p[l * 3 + 2];
-			const Vector3 at = t <= 1.0f ? hip.lerp(knee, t) : knee.lerp(ankle, t - 1.0f);
+			const Vector3 at = t <= 1.0f ? hip.lerp(knee, t) : (t < 2.5f ? knee.lerp(ankle, t - 1.0f) : knee + (knee - ankle).normalized() * HEAD);
 			const Vector3 bone = t <= 1.0f ? knee - hip : ankle - knee;
-			const float r = (t <= 1.0f ? thigh : (t < 1.9f ? shin : shin * 0.55f)) - slack[q];
+			const float r = (t <= 1.0f ? thigh : (t < 1.9f || t > 2.5f ? shin : shin * 0.55f)) - slack[q];
 			// a limb that leans is longer in a level section, the way it leans
 			const float len = std::max(bone.length(), 0.01f), up = std::max(std::fabs(bone.y) / len, 0.35f);
 			// the section of the cloth at this height
@@ -268,7 +269,9 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 		need(legs, a, b);
 		for (int i = 0; i < PANELS; i++) {
 			a[i] = clampf(a[i] - base_a[i], 0.0f, 1.9f) * lifted;
-			b[i] = clampf(b[i] - base_b[i], 0.0f, 1.8f) * lifted;
+			// the lower half lies down flat behind who kneels: cut aslant it would stand up past level
+			const Vector3 cut = on(i, 2) - on(i, 1);
+			b[i] = clampf(b[i] - base_b[i], 0.0f, 1.5f - std::max(std::atan2(std::sqrt(cut.x * cut.x + cut.z * cut.z), ring - hem), 0.0f)) * lifted;
 		}
 	}
 	float open = 0.0f;

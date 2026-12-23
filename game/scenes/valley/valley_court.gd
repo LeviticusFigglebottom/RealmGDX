@@ -23,6 +23,10 @@ extends Node
 ## (mercy, severity, venal) is read out on its card. Disruptable: anyone may let a prisoner out of the stocks (a Free
 ## deed; not the bench's officer: the court's fine). Host override: the journey's politics.law_harshness scales the
 ## fines and gaol days (clamped).
+## Held before one's eyes (ValleyCourtDay): a case chosen at the bench is called; the watch fetches the accused, everybody
+## walks to their place, and the case's card opens only when they stand. A sitting's hour passes by itself; the card's
+## `sit_minutes` are for a bench without people (a paper court). What was judged is talked of for the rest of the day
+## (talk_line), and who comes back from gaol or the stocks speaks of that for `back_days`.
 ## Saved: the court's state (docket, roll, week, stocks, gaol, repute) is the town's, in CRIM (`valley_court`, mixed:
 ## shared section; the slot sections carry the cases the slot has heard). Per player slot: the judge is the slot that
 ## chose; no singletons; no RNG (the watch's picks hash the world seed and the day); words from
@@ -50,6 +54,7 @@ var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _case_open := 0
 var _prisoner: Node3D = null
+var day: ValleyCourtDay = null
 
 
 static func live_cfg() -> Dictionary:
@@ -80,6 +85,11 @@ static func of(p_host: Node) -> ValleyCourt:
 	var c := ValleyCourt.new()
 	c.name = NODE_NAME
 	c.host = p_host
+	c.day = ValleyCourtDay.new()
+	c.day.name = ValleyCourtDay.NODE_NAME
+	c.day.court = c
+	c.day.host = p_host
+	c.add_child(c.day)
 	p_host.add_child(c)
 	return c
 
@@ -410,14 +420,18 @@ func repute_word(t: Dictionary) -> String:
 # ------------------------------------------------------------------ the verdict
 
 ## `slot` judges case `case_id` with `verdict` (acquit | fine | stocks | gaol | pardon). Returns {ok, error?, ...}.
-func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
+## `reeve`: the town's own judge, a Person of its store, where no player sits (slot -1): the fine is then the town's.
+func judge(slot: int, case_id: int, verdict: String, reeve: int = 0) -> Dictionary:
 	var s := _session()
 	var store := _store()
 	if s == null or store == null:
 		return {"ok": false, "error": "no_session"}
-	if not bool(may_judge(slot).get("ok", false)):
+	if reeve == 0 and not bool(may_judge(slot).get("ok", false)):
 		return {"ok": false, "error": "no_right"}
-	var why := closed_why()
+	var seen := day != null and day.can_sit()
+	if seen and not day.stands_for(case_id):
+		return {"ok": false, "error": "not_gathered", "why": word("not_gathered")}
+	var why := "" if seen else closed_why()
 	if why != "":
 		return {"ok": false, "error": "closed", "why": why}
 	var cs := case_by_id(case_id)
@@ -432,7 +446,7 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	var accused := int(cs["accused"])
 	var plaintiff := int(cs["plaintiff"])
 	var deeds: ValleyDeeds = s.deeds
-	var judge_pid := deeds.join_slot(slot)
+	var judge_pid := reeve if reeve != 0 else deeds.join_slot(slot)
 	var kin := kin_of(accused)
 	var before: Dictionary = {}
 	for q: int in kin + [accused, plaintiff]:
@@ -461,7 +475,7 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	if dp is ValleyDeedsPresenter and is_instance_valid(dp):
 		observers = (dp as ValleyDeedsPresenter).observers()
 	var rec := deeds.record(slot, StringName(dk), {"victim": accused, "pos": bench, "observers": observers,
-		"flags": E.DF_PUBLIC if verdict == "stocks" else 0, "subkind": "court_" + verdict})
+		"flags": E.DF_PUBLIC if verdict == "stocks" else 0, "subkind": "court_" + verdict}) if reeve == 0 else _reeve_deed(deeds, reeve, dk, accused, verdict)
 	var ev_id := int(rec.get("event", 0))
 	if ev_id != 0:
 		for q: int in kin:
@@ -488,7 +502,9 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 	while roll.size() > int(c.get("roll_keep", 12)):
 		roll.remove_at(0)
 	var heard: Dictionary = state_of(s)["heard"]
-	heard[str(slot)] = int(heard.get(str(slot), 0)) + 1
+	if reeve == 0:
+		heard[str(slot)] = int(heard.get(str(slot), 0)) + 1
+	_remember(t, cs, verdict, vword, kin, now)
 	# How the accused's people take it.
 	var kin_delta := 0
 	var kin_names: PackedStringArray = []
@@ -497,16 +513,19 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 		kin_names.append(store.display_name(q))
 	var town_name := s.settlement_name(sid)
 	var line := word("notice", {"town": town_name, "name": String(cs["name"]), "charge": String(cs["charge"]), "verdict": vword})
-	if s.notice_feed != null and s.notice_feed.has_slot(slot):
-		s.notice_feed.push_notice(slot, "event.Verdict", {"text": line, "settlement_id": sid, "player_settlement_id": sid,
-			"in_settlement": true, "tick": now, "now_ms": now * 1000, "importance": 0.5, "player_caused": true,
+	var cried := slot if reeve == 0 else int(host.get(&"local_slot"))
+	if s.notice_feed != null and s.notice_feed.has_slot(cried) and (reeve == 0 or day._player_near(ValleyCourtDay.LEFT_M)):
+		s.notice_feed.push_notice(cried, "event.Verdict", {"text": line, "settlement_id": sid, "player_settlement_id": sid,
+			"in_settlement": true, "tick": now, "now_ms": now * 1000, "importance": 0.5, "player_caused": reeve == 0,
 			"event_id": ev_id if ev_id != 0 else int(cs["id"])})
 	if s.surfaces != null and s.surfaces.has_player(slot):
 		s.surfaces.submit(slot, &"add_journal", {"kind": &"court", "title": word("journal_title", {"town": town_name}), "body": line})
 		s.surfaces.flush()
 	# An hour of the court's time on the living clock (the Chronicle steps whole hours).
 	var rt := ValleyRoadTravel.find(host)
-	if rt != null and int(c.get("sit_minutes", 60)) > 0:
+	if seen:
+		day.verdict_said(verdict)
+	elif rt != null and int(c.get("sit_minutes", 60)) > 0:
 		rt._advance_clock(int(c.get("sit_minutes", 60)))
 	refresh_visuals()
 	last_verdict = {"ok": true, "case": cs.duplicate(), "verdict": verdict, "verdict_words": vword, "coin": coin, "event": ev_id,
@@ -515,6 +534,101 @@ func judge(slot: int, case_id: int, verdict: String) -> Dictionary:
 		"plaintiff_delta": int(store.opinion(plaintiff, judge_pid)) - int(before.get(plaintiff, 0)) if plaintiff != 0 else 0,
 		"witnesses": (rec.get("witnesses", []) as Array).size(), "line": line}
 	return last_verdict
+
+
+## The reeve's judgement as a deed of theirs: the town's opinions move by the same rules as after a player's.
+func _reeve_deed(deeds: ValleyDeeds, reeve: int, kind: String, accused: int, verdict: String) -> Dictionary:
+	var store: Object = deeds.ensure()
+	var saw: Array = day._everyone().filter(func(id: int) -> bool: return id != reeve and id != accused)
+	store.submit_deed(ValleyDeeds.Witness.deed(kind, reeve, [accused], int(store.venue), 1.0, saw, 2 if not saw.is_empty() else 1,
+		[0, E.DF_PUBLIC if verdict == "stocks" else 0], -1, "court_" + verdict))
+	store.advance_ticks(0)
+	return {"event": deeds._last_deed_event(reeve, E.deed_kind(StringName(kind))), "witnesses": saw}
+
+
+# ------------------------------------------------------------------ what the town says of it
+
+## Keeps what the last sittings decided, and who was there, for the talk of the day.
+func _remember(t: Dictionary, cs: Dictionary, verdict: String, vword: String, kin: Array[int], now: int) -> void:
+	var told: Array = t.get("told", [])
+	told.append({"tick": now, "accused": int(cs["accused"]), "name": day._short(int(cs["accused"])) if day.can_sit() else String(cs["name"]),
+		"wronged": int(cs["plaintiff"]), "charge": String(cs["charge"]), "verdict": vword, "kin": kin.duplicate(),
+		"how": "free" if verdict in ValleyCourtDay.FREE else ("fined" if verdict == "fine" else "guilty"),
+		"there": Array(day._everyone()) if day.can_sit() else []})
+	while told.size() > 4:
+		told.remove_at(0)
+	t["told"] = told
+	if verdict in ["stocks", "gaol"]:
+		var back: Dictionary = t.get("back", {})
+		back[str(int(cs["accused"]))] = {"until": now + (int(cfg().get("stocks_hours", 24)) * 60 if verdict == "stocks" else int(terms(cs)["days"]) * DAY), "how": verdict}
+		t["back"] = back
+
+
+## One line of a pool of the court's words, not longer than `most` (the shortest pools have two short ones), "" when none fits.
+static func pick_line(pool: String, seed: int, args: Dictionary, most := 400) -> String:
+	var fits: Array[String] = []
+	for l: Variant in (live_cfg().get("lines", {}) as Dictionary).get(pool, []):
+		var line := VoiceWords.fill(String(l), args)
+		if line.length() <= most:
+			fits.append(line)
+	return fits[_mix(seed, fits.size(), 7919) % fits.size()] if not fits.is_empty() else ""
+
+
+## What `speaker` says of the bench today: who was there by the part they had, others as hearsay; who was locked up, of
+## that, for `back_days`. {text, symbol} or {}.
+func talk_line(speaker: int, seed: int, most := 400) -> Dictionary:
+	var t := town(_sid())
+	var now := _tick()
+	var b: Dictionary = (t.get("back", {}) as Dictionary).get(str(speaker), {})
+	if not b.is_empty() and now < int(b["until"]) + int(cfg().get("back_days", 3)) * DAY:
+		var pool := "talk_back" if now >= int(b["until"]) else "talk_kept"
+		var said := pick_line(pool, seed, {}, most)
+		return {"text": said, "symbol": "court." + pool} if said != "" else {}
+	var told: Array = t.get("told", [])
+	for i in range(told.size() - 1, -1, -1):
+		var r: Dictionary = told[i]
+		if now - int(r["tick"]) > int(cfg().get("talk_hours", 16)) * 60:
+			break
+		var how := String(r["how"])
+		var pool := ""
+		if speaker == int(r["accused"]):
+			pool = "talk_accused_" + how
+		elif speaker == int(r["wronged"]):
+			pool = "talk_wronged_" + ("free" if how == "free" else "guilty")
+		elif speaker in r["kin"]:
+			pool = "talk_kin_" + how
+		elif speaker in r["there"] or _mix(seed, speaker, 53) % 3 == 0:
+			pool = "talk_town_" + how
+		else:
+			continue
+		var line := pick_line(pool, seed + i, {"name": r["name"], "charge": r["charge"], "verdict": r["verdict"]}, most)
+		if line != "":
+			return {"text": line, "symbol": "court." + pool}
+	return {}
+
+
+## Who is kept from their work now: [{key, name, kind, text}] with until when and who stands in.
+func absences() -> Array:
+	var out: Array = []
+	var store := _store()
+	if day == null or store == null or not day.can_sit():
+		return out
+	var t := town(_sid())
+	for id: int in day._kept:
+		var a: ValleyResidents.Agent = day._kept[id]
+		var until := int(t["stocks"].get("until", 0)) if a.kept == &"stocks" else 0
+		for g: Dictionary in t["gaol"]:
+			if a.kept == &"gaol" and int(g["accused"]) == id:
+				until = maxi(until, int(g["until"]))
+		var stand_in := ""
+		for o: ValleyResidents.Agent in day.residents().agents:
+			if o != a and o.kept == &"" and o.age != "child" and (String(o.person.get("role", "")) == String(a.person.get("role", "")) or day._person(o) in kin_of(id)):
+				stand_in = o.speaker
+				break
+		var args := {"name": a.speaker, "until": word("until", {"day": until / DAY, "hour": "%02d:00" % (posmod(until, DAY) / 60)}), "other": stand_in}
+		out.append({"key": a.key, "name": a.speaker, "kind": String(a.kept),
+			"text": word("away_" + String(a.kept), args) + " " + word("stands_in" if stand_in != "" else "nobody_stands_in", args)})
+	return out
 
 
 ## Lets the prisoner out of the stocks before their time (anyone may: a Free deed; not the bench's officer: the
@@ -558,7 +672,7 @@ func refresh_visuals() -> void:
 		st = {}
 	var lp := ValleyLordPlaces.find_lord(host)
 	var spot: Variant = lp.placed["stocks"]["pos"] if lp != null and lp.placed.has("stocks") else null
-	if st.is_empty() or not (spot is Vector3):
+	if st.is_empty() or not (spot is Vector3) or (day != null and (day.on_the_way(int(st["accused"])) or day.in_person(int(st["accused"])))):      # (their own body is there, or on its way)
 		if _prisoner != null and is_instance_valid(_prisoner):
 			_prisoner.queue_free()
 		_prisoner = null
@@ -599,9 +713,14 @@ func refresh_visuals() -> void:
 ## Who is in the stocks now: {name, accused, until, pos} or {}.
 func in_stocks() -> Dictionary:
 	var st: Dictionary = town(_sid())["stocks"]
-	if st.is_empty() or _prisoner == null or not is_instance_valid(_prisoner):
+	if st.is_empty():
 		return {}
 	var out := st.duplicate()
+	if day != null and day._kept.has(int(st["accused"])):
+		out["pos"] = (day._kept[int(st["accused"])] as ValleyResidents.Agent).pos
+		return out
+	if _prisoner == null or not is_instance_valid(_prisoner):
+		return {}
 	out["pos"] = _prisoner.global_position
 	return out
 
@@ -611,6 +730,8 @@ func in_stocks() -> Dictionary:
 func prompt(model: String, slot: int) -> String:
 	if model == "stocks":
 		return word("stocks_prompt")
+	if day != null and day.step() == "sitting":
+		return word("bench_prompt_hear" if bool(may_judge(slot).get("ok", false)) else "bench_prompt_plead" if day.can_plead() else "bench_prompt_other")
 	return word("bench_prompt" if bool(may_judge(slot).get("ok", false)) else "bench_prompt_other")
 
 
@@ -618,8 +739,22 @@ func open_card(ref: String, slot: int) -> Dictionary:
 	_card_slot = slot
 	if ref == "stocks":
 		return _present(_stocks_spec())
+	if ref.begins_with("away:"):
+		return _present(_away_spec(ref.substr(5)))
 	_case_open = 0
+	if day != null and day.step() == "sitting" and bool(may_judge(slot).get("ok", false)):
+		return open_case(slot, int(day.sitting()["case"]))
 	return _present(_bench_spec(slot))
+
+
+## The card of the case that stands before the bench.
+func open_case(slot: int, case_id: int) -> Dictionary:
+	var cs := case_by_id(case_id)
+	if cs.is_empty() or not bool(may_judge(slot).get("ok", false)):
+		return {"ok": false}
+	_card_slot = slot
+	_case_open = case_id
+	return _present(_case_spec(cs))
 
 
 func _roll_facts(t: Dictionary) -> Array[Dictionary]:
@@ -644,13 +779,20 @@ func _bench_spec(slot: int) -> Dictionary:
 	var body := ""
 	if not bool(right.get("ok", false)):
 		body = word("bench_body_other", a)
+		if day != null and day.step() != "":
+			body += "\n" + _sitting_words()
+			if day.can_plead():
+				choices.append({"id": "plead_for", "text": word("plead_for"), "hint": word("h_plead_for"), "enabled": true})
+				choices.append({"id": "plead_against", "text": word("plead_against"), "hint": word("h_plead_against"), "enabled": true})
 	else:
 		var why := closed_why()
 		var dk := docket(sid)
 		a["waiting"] = dk.size()
 		a["judged"] = heard_this_week(sid)
 		body = word("bench_body_judge", a)
-		if why != "":
+		if day != null and day.step() != "":
+			body += "\n" + _sitting_words()
+		elif why != "":
 			body += "\n" + word("bench_closed", {"why": why})
 		elif dk.is_empty():
 			body += "\n" + word("no_cases")
@@ -660,6 +802,13 @@ func _bench_spec(slot: int) -> Dictionary:
 	choices.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	return {"title": word("bench_title", a), "subtitle": String(a["realm"]), "body": body, "facts": _roll_facts(t), "choices": choices,
 		"ref": "court_bench"}
+
+
+## How far the sitting is, and who does not come to it.
+func _sitting_words() -> String:
+	var st := day.sitting()
+	var cs := case_by_id(int(st["case"]))
+	return (word("sitting_" + String(st["step"]), {"name": String(cs.get("name", ""))}) + " " + ValleyCourtDay.missing_words(st["missing"])).strip_edges()
 
 
 func _case_spec(cs: Dictionary) -> Dictionary:
@@ -690,7 +839,8 @@ func _case_spec(cs: Dictionary) -> Dictionary:
 		{"k": word("case_k_fine"), "v": VoiceWords.money(int(tm["fine"]))},
 	]
 	return {"title": word("case_title", cs), "subtitle": String(cs["charge"]),
-		"body": word("case_body", {"charge": cs["charge"], "plaintiff": cs["plaintiff_name"], "evidence": ev}), "facts": facts,
+		"body": (word("case_body", {"charge": cs["charge"], "plaintiff": cs["plaintiff_name"], "evidence": ev})
+			+ " " + (ValleyCourtDay.missing_words(day.sitting().get("missing", [])) if day != null else "")).strip_edges(), "facts": facts,
 		"choices": choices, "ref": "court_case"}
 
 
@@ -718,6 +868,14 @@ func _stocks_spec() -> Dictionary:
 		"ref": "stocks"}
 
 
+func _away_spec(key: String) -> Dictionary:
+	for ab: Dictionary in absences():
+		if String(ab["key"]) == key:
+			return {"title": word("away_title", ab), "subtitle": _session().settlement_name(_sid()), "body": String(ab["text"]), "facts": [],
+				"choices": [{"id": "leave", "text": word("leave"), "hint": "", "enabled": true}], "ref": "away"}
+	return _bench_spec(_card_slot)
+
+
 func _present(spec: Dictionary) -> Dictionary:
 	spec["realm_material"] = "forge_iron"
 	if _card == null or not is_instance_valid(_card):
@@ -740,6 +898,9 @@ func _on_choice(id: String) -> void:
 	var slot := _card_slot
 	if id.begins_with("case_"):
 		var cs := case_by_id(int(id.substr(5)))
+		if not cs.is_empty() and day != null and day.can_sit():
+			_call(slot, cs)
+			return
 		if not cs.is_empty():
 			_case_open = int(cs["id"])
 			_present(_case_spec(cs))
@@ -753,6 +914,11 @@ func _on_choice(id: String) -> void:
 		_toast(String(r.get("why", r.get("error", ""))))
 		_present(_bench_spec(slot))
 		return
+	elif id.begins_with("plead_"):
+		if day.plead(slot, 1 if id == "plead_for" else -1):
+			_toast(word("pled_for" if id == "plead_for" else "pled_against"))
+	elif id == "back" and day != null and day.step() == "sitting":
+		pass                               # they stand there still: the bench's key opens the case again
 	elif id == "back":
 		_case_open = 0
 		_present(_bench_spec(slot))
@@ -761,6 +927,17 @@ func _on_choice(id: String) -> void:
 		var fr := free_stocks(slot)
 		if bool(fr.get("ok", false)):
 			_toast(word("stocks_freed", fr))
+	close_card()
+
+
+## The watch is sent for the accused; the card opens again when they stand.
+func _call(slot: int, cs: Dictionary) -> void:
+	var r := day.call_case(int(cs["id"]), slot)
+	var who := ValleyCourtDay.missing_words(r["missing"])
+	if bool(r["ok"]):
+		_toast((word("called", cs) + " " + who).strip_edges())
+	else:
+		_toast((who + " " + word("case_waits")).strip_edges())
 	close_card()
 
 

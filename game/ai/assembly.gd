@@ -8,7 +8,7 @@ extends RefCounted
 ##   a.seat("aldith", "speaker", at, yaw, {lean = 0.7})      # lean: how he takes the matter, -1 against .. 1 for
 ##   a.tick(dt)                                              # left alone, the floor goes round the speakers by itself
 ##   a.floor_to("aldith", 6.0, 0.8)                          # or whoever runs the matter says who speaks, and how hotly
-##   a.call_for("vote" | "verdict" | "oath" | "hush", 5.0, "aldith", "guilty" | "free")
+##   a.call_for("vote" | "verdict" | "oath" | "hush", 5.0, "aldith", "guilty" | "fined" | "free")
 ##   a.stand("aldith")                                       # {pos, yaw, speed, sit, gone}: people get up, step forward, walk out
 ##   a.pose("aldith", pose, look, rig, sitting)              # over a finished pose, before it is set
 ##   a.seat("player", "player", at, yaw); a.move("player", at)      # all eyes are his while he has the floor
@@ -61,8 +61,11 @@ const HOLD_STILL := {r = [Vector3(-3.0, 3.9, 5.0), Vector3(-0.6, -1.0, 0.0), Vec
 const POINT := {r = [Vector3(-1.5, 3.3, 7.3), Vector3(-0.7, -1.0, 0.0)], trunk = Vector3(7, 0, 0), stroke = Vector3(0.0, 0.35, 0.0), rate = 6.0, soft = true}
 const HOLD_BACK := {r = [Vector3(-6.3, 2.6, 2.6), Vector3(-0.3, -1.0, -0.4)], trunk = Vector3(0, -8, 0), soft = true}      # a hand round the arm of the one beside him
 const HOLD_BACK_L := {l = [Vector3(6.3, 2.6, 2.6), Vector3(0.3, -1.0, -0.4)], trunk = Vector3(0, 8, 0), soft = true}
-const TAKE_ARMS := {both = [Vector3(2.4, 2.4, 6.6), Vector3(0.8, -1.0, 0.0)], head = Vector3(5, 0, 5), trunk = Vector3(7, 0, 0), soft = true}      # who has him back
+const TAKE_ARMS := {both = [Vector3(2.1, 3.1, 6.2), Vector3(0.8, -1.0, 0.0)], head = Vector3(5, 0, 5), trunk = Vector3(7, 0, 0), soft = true}      # who has him back
+const HOLD_ARMS := {both = [Vector3(3.4, 2.0, 6.2), Vector3(0.9, -0.8, 0.0)], head = Vector3(5, 0, -5), trunk = Vector3(5, 0, 0), soft = true}      # and the other: hands outside and under those
+const PAY := {r = [Vector3(-1.0, 0.4, 6.4), Vector3(-0.8, -1.0, 0.0)], trunk = Vector3(6, 0, 0), head = Vector3(12, 0, 0), soft = true}      # the coins on the table
 const RISE_M := 0.42               # who gets up from a seat stands before it, not in it
+const SQUAT_M := 0.33              # so far behind the feet is the seat of who sits on the ground (rig_style_defaults sit_ground)
 const PART_M := 0.95               # the two halves of a crowd draw this far apart, each
 const HIDE_FACE := {both = [Vector3(1.0, 5.2, 3.6), Vector3(1.0, -0.9, 0.2)], head = Vector3(22, 0, 0), trunk = Vector3(9, 0, 0)}
 const RELIEF := {r = [Vector3(-0.5, 2.2, 3.3), Vector3(-1.0, -0.7, 0.9), Vector3(0, 0, 1), 0.6], head = Vector3(-14, 0, 0), trunk = Vector3(-3, 0, 0), flat = true}
@@ -75,6 +78,7 @@ var seats := {}                    # id -> {place, pos, yaw, lean, n, late}
 ## What goes on: {what: speak | rest | vote | verdict | oath | hush, who: id, from, until, heat 0..1}
 var now := {"what": "rest", "who": "", "from": 0.0, "until": 1.5, "heat": 0.0}
 var _turn := 0
+var _hands := 0.0                  # so long a hush waits for raised hands before the head rises
 var _before := ""                  # who spoke before the one who speaks now
 var mid := Vector3(0, 0, 0.1)      # the clear floor, and the way out of the hall
 var way_out := Vector3(0, 0, 7.0)
@@ -91,7 +95,7 @@ func _init(p_kind := "council", p_seed := 1) -> void:
 func seat(id: String, place: String, at: Vector3, yaw: float, more := {}) -> void:
 	var n := seats.size()
 	seats[id] = {"place": place, "pos": at, "yaw": yaw, "home": at, "face": yaw, "lean": float(more.get("lean", FigureFaces.roll(seed_val + n * 131, 811) * 2.0 - 1.0)), "n": seed_val * 31 + n * 977,
-		"late": 0.15 + 0.75 * FigureFaces.roll(seed_val + n * 131, 812), "sit": StringName(more.get("sit", &"")), "staff": bool(more.get("staff", false)), "up": 0.0, "speed": 0.0, "gone": false, "sunk": 0.0}
+		"late": 0.15 + 0.75 * FigureFaces.roll(seed_val + n * 131, 812), "sit": StringName(more.get("sit", &"")), "rise": more.get("rise", Vector3(0, 0, RISE_M)), "staff": bool(more.get("staff", false)), "up": 0.0, "speed": 0.0, "off": false, "gone": false, "sunk": 0.0}
 
 
 ## Everybody at the places of AssemblyFloor, turned and put at `at`: ids[place] = the ids for that place, in its order.
@@ -106,7 +110,7 @@ func fill(floor_plan: Dictionary, ids: Dictionary, at := Transform3D.IDENTITY) -
 		var them: Array = ids.get(r.place, [])
 		if k < them.size():
 			var n := seats.size()
-			seat(String(them[k]), r.place, at * (r.pos as Vector3), at.basis.get_euler().y + float(r.yaw), {"sit": r.sit, "staff": r.place == "judge",
+			seat(String(them[k]), r.place, at * (r.pos as Vector3), at.basis.get_euler().y + float(r.yaw), {"sit": r.sit, "rise": r.get("rise", Vector3(0, 0, RISE_M)), "staff": r.place == "judge",
 				"lean": float(r.side) * lerpf(0.25, 0.95, FigureFaces.roll(seed_val + n * 131, 817))})
 		used[r.place] = k + 1
 
@@ -128,6 +132,11 @@ func leave(id: String) -> void:
 func _begin(what: String, who: String, secs: float, heat: float, outcome := "") -> void:
 	if now.what == "speak" and now.who != who:
 		_before = String(now.who)
+	_hands = 0.0
+	if what == "hush":
+		for id: String in seats:
+			if seats[id].get("does", {}) == AYE:
+				_hands = 1.7
 	now = {"what": what, "who": who, "from": t, "until": t + secs, "heat": clampf(heat, 0.0, 1.0), "outcome": outcome}
 
 
@@ -170,10 +179,16 @@ var _last := ""
 func stand(id: String) -> Dictionary:
 	var s: Dictionary = seats[id]
 	var at: Vector3 = s.pos
-	if s.sit == &"sit":                    # up on his feet before the seat, and back over it as he sits down
-		var near := 1.0 - clampf(at.distance_to(s.home) / 0.7, 0.0, 1.0)
-		at += Vector3(sin(float(s.face)), 0.0, cos(float(s.face))) * RISE_M * smoothstep(0.0, 1.0, float(s.up) / RISE_S) * near
+	if s.sit == &"sit" and not s.off:      # up on his feet before the seat, and back over it as he sits down
+		at += _rise(s) * smoothstep(0.0, 1.0, float(s.up) / RISE_S)
+	elif s.sit == &"sit_ground" and s.get("down", true):      # on the ground the body leans back from where the feet were: the seat is the middle of the mat
+		at += Basis(Vector3.UP, float(s.face)) * Vector3(0, 0, SQUAT_M) * (1.0 - smoothstep(0.0, 1.0, float(s.up) / RISE_S)) + Vector3(0, 0.03, 0)
 	return {"pos": at, "yaw": s.yaw, "speed": s.speed, "sit": s.sit if s.get("down", true) else &"", "gone": s.gone}
+
+
+## From the seat to where he stands before it.
+static func _rise(s: Dictionary) -> Vector3:
+	return Basis(Vector3.UP, float(s.face)) * (s.rise as Vector3)
 
 
 ## Down the hall, from the head to the way in.
@@ -195,6 +210,19 @@ func kin() -> String:
 				least = d
 				best = id
 	return best
+
+
+## Where the freed one's kin comes to meet them: where the rail is open, on their own side of the player's place; without a
+## rail before their own.
+const MEET_M := 0.8
+func _meeting(own: String) -> Vector3:
+	var home: Vector3 = seats[own].home
+	if rail_at == INF:
+		return home
+	var ax := _down()
+	var lat := (home - mid) - ax * (home - mid).dot(ax)
+	lat.y = 0.0
+	return Vector3(mid.x, home.y, mid.z) + ax * (rail_at + 0.35) + lat.normalized() * 0.64
 
 
 ## The one who holds back the hot one: the nearest at his side, from 2.2 s on; "" while it is quiet.
@@ -220,7 +248,7 @@ func leaver() -> String:
 	var least := INF
 	for id: String in seats:
 		var s: Dictionary = seats[id]
-		var minds := float(s.lean) * (1.0 if now.outcome == "guilty" else -1.0)
+		var minds := float(s.lean) * (-1.0 if now.outcome == "free" else 1.0)
 		if s.place == "hearer" and minds < -0.2:
 			var d := (s.home as Vector3).distance_to(way_out) + minds
 			if d < least:
@@ -272,12 +300,13 @@ func _wants(id: String, s: Dictionary) -> Dictionary:
 			if now.who == id:
 				return {"up": true}
 		"hush":
-			if s.place == "judge":
+			if s.place == "judge" and u >= _hands:
 				return {"up": true}
 		"verdict":
 			if s.place == "judge":
 				return {"up": true}
 			var hard: bool = now.outcome == "guilty"
+			var fined: bool = now.outcome == "fined"
 			if now.outcome == "" or not seats.has(now.who):
 				return {}
 			var him0: Vector3 = seats[now.who].home
@@ -285,6 +314,8 @@ func _wants(id: String, s: Dictionary) -> Dictionary:
 			if s.place == "guard":
 				var by := home - him0
 				var wide := by - ax2 * by.dot(ax2)
+				if fined:                       # they step back: he goes past them alone
+					return {"pos": home + wide * 0.3 + ax2 * 0.5} if u > 2.6 else {}
 				if not hard:                    # they step aside from him
 					return {"pos": home + wide * 1.2 - ax2 * 0.3} if u > 2.6 else {}
 				if u > LED_S:                   # one before him and one behind
@@ -293,12 +324,15 @@ func _wants(id: String, s: Dictionary) -> Dictionary:
 			var own_kin := kin()
 			if now.who == id and hard and u > LED_S:
 				return {"pos": way_led, "yaw": INF, "leaves": true}
-			if now.who == id and not hard and u > 4.4 and own_kin != "":      # and the first thing he does is go to his own
-				var to_kin := (seats[own_kin].home as Vector3) - ax2 * 0.72
-				var at_rail := (to_kin - mid).dot(ax2) - (rail_at - 0.4)
-				var look := (seats[own_kin].home as Vector3) - (to_kin - ax2 * maxf(0.0, at_rail))
-				return {"pos": to_kin - ax2 * maxf(0.0, at_rail), "yaw": atan2(look.x, look.z) if (s.pos as Vector3).distance_to(to_kin) < 1.0 else INF}
-			if s.place == "wronged" and not hard and u > 3.4:                  # she turns her back on it
+			if now.who == id and fined and u > 2.8:                # he pays at the table and goes on his own feet
+				var at_table := home - ax2 * 0.72
+				return {"up": true, "pos": at_table, "yaw": atan2(-ax2.x, -ax2.z)} if u < 6.8 else {"pos": way_led, "yaw": INF, "leaves": true}
+			if now.who == id and not fined and not hard and u > 4.4 and own_kin != "":      # and the first thing he does is go to his own
+				var spot := _meeting(own_kin) - ax2 * MEET_M
+				return {"pos": spot, "yaw": atan2(ax2.x, ax2.z) if (s.pos as Vector3).distance_to(spot) < 1.0 else INF}
+			if id == own_kin and now.outcome == "free" and u > 4.0:
+				return {"pos": _meeting(id), "yaw": atan2(-ax2.x, -ax2.z)}
+			if s.place == "wronged" and now.outcome == "free" and u > 3.4:                  # she turns her back on it
 				var away := home - him0
 				away -= ax2 * away.dot(ax2)
 				away = away.normalized() - ax2 * 0.35
@@ -309,6 +343,8 @@ func _wants(id: String, s: Dictionary) -> Dictionary:
 				var off := home - mid
 				off -= ax2 * off.dot(ax2)
 				return {"pos": home + off.normalized() * PART_M}
+			if now.who == id:
+				return {"up": true}                # it is said to his face, standing
 	return {}
 
 
@@ -319,6 +355,16 @@ func _go(dt: float) -> void:
 			continue
 		var w := _wants(id, s)
 		var goal: Vector3 = w.get("pos", s.home)
+		if s.sit == &"sit":                    # he walks off from before his seat, and comes back to there
+			if not s.off and float(s.up) >= RISE_S and (goal - (s.home as Vector3)).length() > 0.03:
+				s["off"] = true
+				s["pos"] = (s.pos as Vector3) + _rise(s)
+			elif s.off and goal.distance_to(s.home) <= 0.03:
+				goal = (s.home as Vector3) + _rise(s)
+				if (goal - (s.pos as Vector3)).length() < 0.03:
+					s["off"] = false
+					s["pos"] = s.home
+					goal = s.home
 		var to := goal - (s.pos as Vector3)
 		var flat := Vector3(to.x, 0.0, to.z)
 		var far := flat.length()
@@ -394,7 +440,9 @@ func does(id: String) -> Dictionary:
 	var s: Dictionary = seats[id]
 	var own: bool = now.who == id or (s.place == "judge" and String(now.what) in ["hush", "verdict"])      # his to begin
 	var u := t - float(now.from) - (0.0 if own else float(s.late))
-	if now.what == "hush" and not own and place_talks(s) and t - float(now.from) < 0.3 + 3.0 * float(s.late):
+	if now.what == "hush" and s.place == "judge" and u < _hands:
+		return {}
+	if now.what == "hush" and not own and place_talks(s) and t - float(now.from) < (0.1 + 0.9 * float(s.late) if _hands > 0.0 else 0.3 + 3.0 * float(s.late)):
 		return s.get("does", {})           # they fall silent one after another, each in the middle of something
 	if u < 0.0:
 		return {}                          # it has not reached him yet
@@ -416,15 +464,18 @@ func does(id: String) -> Dictionary:
 			if now.outcome != "" and u > 2.6:
 				var hard: bool = now.outcome == "guilty"
 				var own_kin := kin()
-				var met: bool = not hard and own_kin != "" and seats.has(now.who) and (seats[now.who].pos as Vector3).distance_to(seats[own_kin].pos) < 1.15
+				var fined: bool = now.outcome == "fined"
+				var met: bool = now.outcome == "free" and own_kin != "" and seats.has(now.who) and (seats[now.who].pos as Vector3).distance_to(seats[own_kin].pos) < 1.15
+				if now.who == id and fined:
+					return PAY if u > 4.0 and u < 6.8 else {}
 				if now.who == id:
 					return {} if float(s.sunk) > 0.0 or hard else (TAKE_ARMS if met else (RELIEF if u < 4.6 else {}))
 				if id == own_kin:
-					return HIDE_FACE if hard else (TAKE_ARMS if met else RELIEF)
+					return HIDE_FACE if hard else (HOLD_ARMS if met else (LISTEN[&"folded"] if fined else RELIEF))
 				if place == "wronged":
-					return RELIEF if hard else HIDE_FACE
+					return RELIEF if hard else (LISTEN[&"nod"] if fined else HIDE_FACE)
 				if place == "hearer" and u < 7.0:
-					var glad := float(s.lean) * (1.0 if hard else -1.0)
+					var glad := float(s.lean) * (-1.0 if now.outcome == "free" else 1.0)
 					return LISTEN[&"nod"] if glad > 0.3 else (LISTEN[&"shake"] if glad < -0.3 else LISTEN[&"folded"])
 	if now.who == id and now.what == "speak":
 		var beat := 2.1 + 1.5 * FigureFaces.roll(int(s.n), 831)
