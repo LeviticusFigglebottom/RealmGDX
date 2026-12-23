@@ -944,7 +944,7 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 		d = KeyChoice.eyed(p - w, face)
 		if String(id).begins_with("key:") and _held_by_a_puzzle(slot, String(id).trim_prefix("key:")):
 			d += POINT_REACH_M                       # not his yet: what gives it comes before it
-		if d < bd:
+		if d < bd and not SiteDoors.barred(self, slot, w, p, String(id)):
 			bd = d
 			best = {kind = "point", id = String(id), pos = p}
 	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
@@ -961,7 +961,7 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 		var d := KeyChoice.eyed(p - w, face)
 		if seen.has(String((sps[id] as Dictionary).get("ref", ""))):
 			d += POINT_REACH_M                  # (two notes on one spot: what he has read lets the other speak)
-		if d < bd:
+		if d < bd and not SiteDoors.barred(self, slot, w, p):
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
 	var works := puzzle_stage(slot)
@@ -978,7 +978,7 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 		bids.sort()
 		for id: Variant in bids:
 			var d := KeyChoice.eyed((bps[id] as Vector3) - w, face)
-			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
+			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, bps[id] as Vector3):
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
 	var at_end := climbed_to(slot, w)               # at the far end of a ladder: nothing else is nearer
@@ -992,7 +992,7 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 		pids.sort()
 		for id: Variant in pids:
 			var d := KeyChoice.eyed((pps[id] as Vector3) - w, face)
-			if (pps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
+			if (pps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd and not SiteDoors.barred(self, slot, w, pps[id] as Vector3):
 				bd = d
 				best = {kind = "p", id = "p|" + String(id), pos = pps[id]}
 	var lps: Dictionary = built.get("link_points", {})

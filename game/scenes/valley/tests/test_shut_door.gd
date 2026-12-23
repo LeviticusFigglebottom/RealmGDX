@@ -10,6 +10,7 @@ extends SceneTree
 ##        the beast, not against the lord of the place
 ##   SD5  it never closes on anyone: a foe in the frame, a body, the hero's own body, a heap
 ##   SD6  one with hands who goes home opens what was shut between
+##   SD7  what lies behind a shut door has no word on the screen, and has it again when the door stands open
 ##   SDF  planted: a foe with hands whom nobody lets work the door stays outside
 ## godot --headless --path game --script res://scenes/valley/tests/test_shut_door.gd
 
@@ -260,6 +261,20 @@ func _run() -> void:
 	await _frames(3)
 	var w := best.paths.way(best.world_to_cell(sides[0]), best.world_to_cell(sides[1]))
 	_ok("SD3", not w.is_empty() and w[-1].distance_to(best.world_to_cell(sides[1])) * ValleySiteDungeons.S < 0.6, "open again its ways lead on")
+
+	# SD7 a snare laid just behind the door
+	var mps: Dictionary = (sd.state(slot).built as Dictionary).mission_points
+	await _reset()
+	await _put(sides[1])
+	var snare := best.world_to_cell(_spot(1.0, 0.3))
+	mps["trap:test"] = {pos = Vector3i(snare) + ((sd.state(slot).built as Dictionary).origin as Vector3i), kind = "trap"}
+	var reach := sd._stand_world(slot, (mps["trap:test"] as Dictionary).pos as Vector3i).distance_to(a.global_position)
+	var seen := String(sd.nearest_use(slot, a.global_position).get("id", ""))
+	SiteDoors.work(sd, slot, lv.local_slot, id)
+	var hidden := String(sd.nearest_use(slot, a.global_position).get("id", ""))
+	_ok("SD7", seen == "trap:test" and hidden == "d|" + id, "a snare %.1f m off, the door open: %s; shut: %s" % [reach, seen, hidden])
+	mps.erase("trap:test")
+	await _reset()
 
 	# SD5 nobody shut into the leaf
 	var mid := Vector3((box[0].x + box[1].x) * 0.5, box[0].y + 0.05, (box[0].z + box[1].z) * 0.5)
