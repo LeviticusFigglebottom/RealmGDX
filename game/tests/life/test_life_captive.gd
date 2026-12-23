@@ -120,6 +120,24 @@ func _run() -> void:
 		await _pick("pay")
 
 	_gate("CA6", await _held_again(), "held again")
+	# The other end of the rope: the hour he was taken is moved (staged) until the journey's own draw goes against him.
+	var live: Dictionary = ValleyCaptive._all(v.session)[str(v.local_slot)]
+	while RealmRng.draw_f01(RealmRng.hash_string("captive|%d|%d|%d|0" % [int(v.session.world_seed), v.local_slot, int(live["since"])]), 0,
+			RealmRng.STREAM_PLR_DEFEAT, ValleyCaptive.DRAW_SLIP) < ValleyCaptive.slip_chance(live):
+		live["since"] = int(live["since"]) - 1
+	var night := ValleyCaptive.is_night(ValleyCaptive._minute(v))
+	var t2 := chron()
+	hp0 = v.player_actor.hp
+	had = purse()
+	await _pick("slip")
+	_gate("CA5", night and ValleyCaptive.holds(v) and v.player_actor.hp < hp0 and chron() - t2 >= 180 and purse() == had and not downed()
+		and ValleyCaptive.slip_chance(ValleyCaptive.state(v.session, v.local_slot)) > 0.7, "caught at it: beaten, three hours gone, held yet, and the rope has given",
+		"hp %.0f -> %.0f, %d minutes, '%s'" % [hp0, v.player_actor.hp, chron() - t2, _cap().last_line])
+	await key(KEY_E)
+	await _frames(5)
+	var sb: Button = _cap()._card.card().call(&"choice_button", "slip")
+	_gate("CA5", sb != null and sb.disabled, "one try a night")
+	_cap()._card.dismiss()
 	ransom = int(ValleyCaptive.state(v.session, v.local_slot).get("ransom", 0))
 	had = purse()
 	await _pick("pay")
@@ -144,8 +162,10 @@ func _run() -> void:
 	_gate("CA7", pal != "" and await _held_again(), "held with a companion at his side (staged)", pal)
 	ransom = int(ValleyCaptive.state(v.session, v.local_slot).get("ransom", 0))
 	had = purse()
+	var dark0 := ValleyCaptive.is_night(ValleyCaptive._minute(v))      # sent for by night, they need two hours: it may be dawn by then
+	t2 = chron()
 	await _pick("friend")
-	_gate("CA7", not ValleyCaptive.holds(v) and purse() == had - ceili(ransom * 0.5) and _cap().last_line.contains(pal) and ValleyCaptive.is_night(ValleyCaptive._minute(v)), "they come after dark, for half the sum",
+	_gate("CA7", not ValleyCaptive.holds(v) and purse() == had - ceili(ransom * 0.5) and _cap().last_line.contains(pal) and (dark0 or ValleyCaptive.is_night(ValleyCaptive._minute(v))) and chron() - t2 >= 120, "they come after dark, for half the sum",
 		"purse %d -> %d of %d; '%s'" % [had, purse(), ransom, _cap().last_line])
 
 	v.session.surfaces.credit_coin(v.local_slot, -purse())
