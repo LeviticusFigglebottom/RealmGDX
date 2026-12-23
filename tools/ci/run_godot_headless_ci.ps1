@@ -510,10 +510,20 @@ $godotSuites = @(
     @{ Name = "test_wild_country_places"; Script = "res://tests/wild/test_wild_country_places.gd" },
     # Cloud Y: REALM_REGION=1 set by the test; by keys out of Belorgard to one of the country's own dens or hunting grounds: found in sight, its card changes something, kept by a save (about 10 min).
     @{ Name = "test_wild_country_nests"; Script = "res://tests/wild/test_wild_country_nests.gd" },
+    # Cloud Y: the scenic places by biome, their acts and where the country sets them down (headless, seconds).
+    @{ Name = "test_wild_scenic"; Script = "res://tests/wild/test_wild_scenic.gd" },
+    # The same as a player meets one: REALM_REGION=1 set by the test, by keys to the nearest, its card, a load (about 10 min).
+    @{ Name = "test_wild_scenic_reach"; Script = "res://tests/wild/test_wild_scenic_reach.gd" },
+    # Cloud Y, days two to four: the threads that call him onward, their data and rules (headless, seconds).
+    @{ Name = "test_onward_data"; Script = "res://tests/wild/test_onward_data.gd" },
+    # The same as a player meets them: New Journey by clicks, keys and card buttons, a load in the middle (minutes).
+    @{ Name = "test_onward_journey"; Script = "res://tests/wild/test_onward_journey.gd" },
     # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
     @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
     # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
     @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
+    # Cloud Y: the towns down the road have their own people, trade and trouble (New Journey by keys, two towns, F5/F9).
+    @{ Name = "test_onward_villages"; Script = "res://tests/wild/test_onward_villages.gd" },
     # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
     @{ Name = "test_story_fight_fall"; Script = "res://tests/stories/test_story_fight_fall.gd" },
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },

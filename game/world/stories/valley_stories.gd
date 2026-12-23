@@ -49,7 +49,7 @@ static func snapshot(session: Object) -> Dictionary:
 	var ch: Object = session.get(&"chronicle") as Object if session != null else null
 	if ch == null:
 		return {}
-	var sid := int(session.get(&"active_settlement_id"))
+	var sid := AwayTown.home_of(session) if AwayTown.is_away(session) else int(session.get(&"active_settlement_id"))   # cloud Y: theirs is the home town
 	var setl := {}
 	var realm := 0
 	for s_v: Variant in ch.call(&"get_settlements"):
@@ -302,7 +302,7 @@ static func anchor_pos(anchor_id: String) -> Vector3:
 ## anchor share it (the card offers the first; the next waits its turn): one body per anchor.
 func spots(lv: Node) -> Array:
 	var e := _engine(lv)
-	if e == null:
+	if e == null or AwayTown.is_away(lv):   # cloud Y: they are met in the home town
 		return []
 	var out: Array = []
 	var used := {}
