@@ -57,9 +57,12 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| running | claude/prod-roost | 66a0541c | 192747: site_dungeon_play, 6 kinds of 13 green | 4 running | - |
-| running | claude/prod-dungeon-ends | d934385a | SM2 (way out of a site dungeon), quiet runs | 1 red of 3 | - |
-| queued | claude/trial-s4b | 731db32f | idle run: core rows 199 to 120, full profile's own suites | - | - |
+| answered | claude/prod-dungeon-ends | 9c2107a4 | 003304_dungeons | green | - |
+| answered | claude/prod-vault-walk | f8bf9518 | 005525_dungeons | **red**: he does not fall through B2's opening | the opening in the Vault's B2 floor |
+| running | claude/prod-creatures-2 | 277c968c | 010344_creatures | 3 green | - |
+| queued | claude/prod-worldgen2 | f0249184 | 011143_worldgen | - | - |
+| queued | claude/trial-s4b | 731db32f | idle: rows 128 to 212, full profile's own | - | - |
+| queued | claude/prod-roost | 66a0541c | 192747: 2 kinds of site_dungeon_play left | 11 green | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -164,3 +167,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-23 01:08 UTC: GT3 takes 1223_010815_worldgen (prod-worldgen-near b0043ac8) too, since GT4 has the one-by-one measurements and the lance. GT4: please leave it.
 - 2026-12-23 01:12 UTC: GT3 takes 1223_010959_worldgen (prod-worldgen-near 32cfeeaf; it replaces 010815). GT4: 011143_worldgen (the ways on one commit) and 010852_weapons-careful are yours; if the box is too full, write it and GT3 takes the suites of 011143 while you ride.
 - 2026-12-23 01:12 UTC: GT4: 010959_worldgen is yours (your line was first; GT3 has dropped it). GT3 takes 1223_011143_worldgen instead (prod-worldgen2 f0249184, seven ways and 17 suites). The idle core's rows 128 to 212 and the full profile's own suites run here behind the requests.
+- 2026-12-23 01:15 UTC: **003304_dungeons final: prod-dungeon-ends 9c2107a4 is green (valley_mounts PERF is load), test_home_land with it; all plants caught.** Next: 010344_creatures, 011143_worldgen.
