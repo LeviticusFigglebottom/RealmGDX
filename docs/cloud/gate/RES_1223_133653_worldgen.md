@@ -1,4 +1,4 @@
-# Result 1223_133653_worldgen (part, 3 to come, 13:45 UTC, by GT3)
+# Result 1223_133653_worldgen (part, 3 to come, 13:46 UTC, by GT3)
 - branch: claude/prod-worldgen-duty @ 9c3e31a85; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_settlement_actors, three red rows:** in seeds 1 and 4 nobody walks between 07:00 and 08:00 (0 walking samples), and so the planted net without links catches nobody either. On the lead's batch 3 only that planted row was red, with 46 samples. The same three in a second run and on the parent ecc5410d: **not from the duty work, older.** One run on the home branch 5f10b7bc follows, to tell from which side it came.
@@ -10,11 +10,12 @@
 
 **test_town_kinds1, one row:** PLAN, "no kind of batch 1 in every town": inn, smith and stable are in every town now, which the new duties want (smith and stable at least). As with kinds2, the row and the duties contradict each other.
 
-5 pass, 9 not; SCRIPT ERROR 0; leaks at exit: none
+5 pass, 10 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_settlement_actors | **red** | 74 | 1.9 | 3 |
+| test_settlement_actors.on_home_5f10b7bc | **red** | 74 | 1.9 | 3 |
 | test_settlement_actors.on_parent_ecc5410d | **red** | 71 | 1.9 | 3 |
 | test_settlement_actors.run2 | **red** | 72 | 2.0 | 3 |
 | test_settlement_tiers | **red** | 247 | 2.0 | 3 |
@@ -35,6 +36,15 @@ FAIL seed 1: 0 walking samples between 07:00 and 08:00, 0 off the streets
 FAIL seed 4: 0 walking samples between 07:00 and 08:00, 0 off the streets 
 FAIL planted: a net without links leaves walkers off the streets ()
 FAILED (3)
+```
+
+test_settlement_actors.on_home_5f10b7bc:
+```
+FAIL seed 1: 0 walking samples between 07:00 and 08:00, 0 off the streets 
+FAIL seed 1: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
+FAIL seed 4: 0 walking samples between 07:00 and 08:00, 0 off the streets 
+FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
+FAILED (4)
 ```
 
 test_settlement_actors.on_parent_ecc5410d:
