@@ -15,7 +15,7 @@
 | Branch | sha | State |
 | --- | --- | --- |
 | `claude/cloud-sk-magic-next4` | 09e87e7fda3886b6d9417ee193249df5449feb8a | green, merged by Z into next5 (magic whole, marks, river and bars, acts, points) |
-| **`claude/cloud-sk-bundle2`** | e0488a8c646cd959b2aa1098220382f7e724174e | **the one to take, in work:** the second bundle + the teachers, on `cloud-z-next5` ad56426c. Every script loads; data gates 101 of 102 (`audio_audit` is red on next5 alone too; Z has mended it since); its 72 suites run, the first reds are below |
+| **`claude/cloud-sk-bundle2`** | e0488a8c646cd959b2aa1098220382f7e724174e | **the one to take, in work:** the second bundle + the teachers, on `cloud-z-next5` ad56426c. Every script loads; data gates 101 of 102 (`audio_audit` is red on next5 alone too; Z has mended it since); its 72 suites run, see step 1 below |
 | `claude/cloud-sk-magic-next5` | ab9d8a2dfbfb941c01abba23447f19d146bacba1 | the second bundle without the teachers, on next5 d3586a40. On the next5 of 16:00 UTC 63 of its 67 suites were green and data gates 99/99. Contained in bundle2 |
 | `claude/cloud-sk-teachers` | 26031bdf2c87e6ab045789eaad2330719c875383 | the teachers and books, green on their own branch (rules 9/9, live 11/11, first hour 5/5, gates 99/99). Contained in bundle2 |
 | `-magic-two`, `-sheet`, `-magic-tutors`, `-magic-enchant`, `-magic-knobs`, `-magic-pouch`, `-magic-keys` | see `git branch -r` | parts, each green on its own; all contained in bundle2; nothing to do there |
@@ -26,9 +26,10 @@ a pouch of reagents (G117: `reach/magic_pouch.md`); the first staff lays its spe
 twelve townspeople teach their trade and six books can be found (P01, V122: `reach/teachers.md`).
 
 ### Next, in order
-1. **bundle2 to the end.** Known red on it: `test_sk_finesse` (after the stalls the interact key opens nothing, so bow, horse and night fail one after another), `test_sk_acts` ACT1 and ACT6 (the forge's card does not open), `test_sk_balance` BL4 to BL6 (fighters lose
-   26 blood a fight, casters 12). All three were green on next4. **Not yet known whether SK's or next5's own:** the same three run on a clean next5 (ad56426c) now. If red there too: write it to Z and the lane that moved the ground, the stalls or the blows; if green there, it is SK's.
-   `test_w_one_ledger_journey` J5 to J8 (no house can be bought at its door) is **red on clean next5 as well**: X or W. Done when: every suite named `test_sk_*` in the CI list, `test_life_law`, the `test_w_ledger_*` and `test_z_first_hour` are green or written to their owner.
+1. **bundle2 to the end.** 32 of its 72 suites have run (20:00 UTC), 29 green. The three red (`test_sk_finesse`, `test_sk_acts` ACT1 and ACT6, `test_sk_balance` BL4 to BL6) are red line for line on a clean next5 (ad56426c) too, **so not SK's code**,
+   and no fault a player meets: a passer-by's open talk kept the key at the stall; in a bout the forge offers nothing now, on purpose (ValleyKeyGate); the bench judged by one seed what swings by as much. Mended in the tests at `4705006e5`, limits unchanged; they run again now.
+   The other 40 suites follow (`docs`: every `test_sk_*` in the CI list, `test_life_law`, `test_w_ledger_*`, `test_z_first_hour`, `test_town_home_journey`).
+   `test_w_one_ledger_journey` J5 to J8 (no house can be bought at its door, bid 8000000001) is **red on clean next5 as well**: X or W.
 2. Merge Z's newest next5 (or next6) into bundle2, load every script, name the sha READY to Z. **Do not bake the shipped caches** (the lead does, once per join): `test_data_packs` is red on one cache line until then.
 3. V122: the twenty skills and their tiers drawn on the K page. It waits for the lead's word on who draws it; `SkillTreeModel` has all of it.
 Ideas, not begun: a teacher for engineering, unlearning a perk of the skills other than weapons, rivals, the bench of fights with a pouch and a bound blade.
