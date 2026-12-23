@@ -14,8 +14,8 @@ New in it, the month (`docs/cloud/n/reach/month.md`):
 - **Fault cured: food of one's own was never used up**; one measure of grain fed a man for ever.
 - The building site's buy button leaves a room and a meal; at dusk the wait card offers first light.
 
-Gates on that sha: week 28/28, orders 9/9, month 7/7 and land unit 32/32 (both before the merge of `31d22bf7`, which changes three tests only), battle rest 8/8, away markets 8/8, weave 51/51, time 13/13, needs 16/16, cards 43/43, words 23/23, audit2 11/11, home unit 22/22, W's land 22/22 and
-one-ledger journey 10/10, released saves exit 0, data_tools 93/93. Land e2e 45/45 and home e2e 60/60 ran before the turn-down button. The walked week was 7/7 on `cloud-n-week` and is running again here. Not run: the full core profile; a GPU.
+Gates on that sha: week 28/28, month 7/7, walked week 7/7 (166 a day), land e2e 45/45, home e2e 60/60, battle rest 8/8, away markets 8/8, weave 51/51, time 13/13, needs 16/16, cards 43/43, words 23/23, audit2 11/11, home unit 22/22, W's land 22/22 and
+one-ledger journey 10/10, released saves exit 0, data_tools 93/93. Orders 9/9 and land unit 32/32 ran just before the merge of `31d22bf7` (three tests only). Red on the base too: W's `test_w_fix_forge_live` F2 (5/6). Not run: the full core profile; a GPU.
 
 **For the lead to decide:** (1) after about day 20 nothing is left to work for and the purse grows by 100 or more a day: which of a second plot, hired hands, a caravan share, the boat, a wedding or a town office should take it up? (2) Is 166 a day for mixed work wanted? (3) Should a horse cost something to keep?
 **SK and W, by reading only:** with trade perks that bring a buyer's price to three quarters, one unit bought and sold again may come out a copper ahead.
