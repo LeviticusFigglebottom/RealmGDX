@@ -26,6 +26,7 @@ extends Node
 const NODE_NAME := "ValleyFirstHour"
 const DATA_REL := "ui/first_hour.json"
 const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
+const _QuestGoal := preload("res://quests/quest_goal.gd")
 const GOAL_EVERY_S := 0.5
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
@@ -410,8 +411,27 @@ func meet(system: String, who := "") -> void:
 		o.line().set_first_met(int(host.get(&"local_slot")), met)
 
 
+## The person the followed quest leads to goes before anyone beside them: "Spar with Ser Aldric" is what the card asks,
+## so the key does not offer his neighbour. {} when nobody is asked for, or they are out of reach or behind him.
+func _who_the_goal_asks_for(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
+	if host == null or cands.size() < 2:                # nobody to go before
+		return {}
+	var g := _QuestGoal.goal(host, int(host.get(&"local_slot")))
+	if not bool(g.get("person", false)):
+		return {}
+	var at: Vector3 = g["pos"]
+	var theirs := cands.filter(func(c: Dictionary) -> bool:
+		var p: Vector3 = c["pos"]
+		return Vector2(p.x - at.x, p.z - at.z).length() < 0.5)
+	return rule.pick(theirs, pos, fwd) if not InteractPick.choose(theirs, pos, fwd).is_empty() else {}
+
+
 ## LivingValley.interact_target: the pick among what may come up now.
 func pick(rule: InteractPick, cands: Array, pos: Vector3, fwd: Vector3) -> Dictionary:
+	var asked := _who_the_goal_asks_for(rule, cands, pos, fwd)
+	if not asked.is_empty():
+		meet(system_of(asked))
+		return asked
 	if not pacing_systems():
 		return rule.pick(cands, pos, fwd)
 	var t := rule.pick(cands.filter(func(c: Dictionary) -> bool: return may_meet(system_of(c), who_of(c))), pos, fwd)
@@ -464,6 +484,7 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
+	h.set_goal_on_card(_card_tells_goal())
 	var g := goal()
 	if g != h.goal_text():
 		_learn(g)
@@ -485,11 +506,23 @@ func _release() -> void:
 			return
 
 
-## The goal line: the guided road's step, else the pinned or first active quest, else what anyone can do in town.
+## The corner card is open on the very step the goal line would name.
+func _card_tells_goal() -> bool:
+	var orch: Variant = host.get(&"hud_orchestrator")
+	var ov: Variant = (orch as Object).get(&"onboarding_overlay") if is_instance_valid(orch) else null
+	var slot := int(host.get(&"local_slot"))
+	if not is_instance_valid(ov) or bool((ov as Object).get(&"compact_quest")) or not (ov as Object).call(&"has_quest_beat", slot) or not (ov as Object).call(&"is_effectively_visible", slot):
+		return false
+	return String(_QuestGoal.tracked(host, slot).get("quest_kind", "")) == OrientationLine.QUEST_KIND
+
+
+## The goal line: the quest he tracks in the journal, the guided road's step in its own words; else the road's step,
+## else the first active quest, else what anyone can do in town. The compass follows the same choice (QuestGoal.tracked).
 func goal() -> String:
 	var g := ""
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
-	if o != null:
+	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
+	if o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
