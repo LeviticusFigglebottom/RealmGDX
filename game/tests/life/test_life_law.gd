@@ -191,8 +191,8 @@ func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {"pressed": true}
 
 
-## Lifts from stalls until someone sees it (whether a bystander notices is drawn once per person and hour, so each
-## try goes to another manned stall, the best placed first). Returns the last deed record.
+## Lifts from stalls until someone sees it: the test goes where people stand, not where they look, so a try can fall
+## behind every back; the next goes to another manned stall. Returns the last deed record.
 func _named_theft(first: Dictionary) -> Dictionary:
 	var rec := await _at_stall(first, "steal")
 	var tried := {int(first.i): true}

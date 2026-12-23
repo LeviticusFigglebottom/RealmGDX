@@ -167,3 +167,17 @@ Test: `game/tests/life/test_fix_crime.gd` (CR0-CR12, registered in CI), from New
 
 Test: `game/tests/life/test_crime_seen.gd` (CS1-CS9, two journeys). PC: burn the granary at 18:00 and stay (who
 points, the captain's stride as he follows you round the square); the assize card's "Charges" line.
+
+## Who sees it (branch `claude/cloud-sk-magic-law-next`)
+
+`test_life_law` failed one run in four: six thefts in the open market and nobody saw one. Measured in the walked market
+(40 moments over seven days, every kept stall, 166 theft spots): two rules let people off who stood facing the thief.
+
+| Rule | Was | Now |
+| --- | --- | --- |
+| The sight line to a player | one ray to the **feet**: a chest-high stack or a stall's low side hid the whole theft | `ValleyDeedsPresenter._los`: the spot, the chest or the head shows. Crouched, the body is as low as it is drawn, so crouching behind cover hides |
+| The notice roll (`realistic`) | 30 to 98 per cent for everybody, keyed to person and tick; the walked Chronicle's tick moves an hour at a time, so whoever missed one theft missed every theft of that hour | within earshot (4 m), or within 10 m and facing (60 degrees either side): sees it, no roll. The roll is left for the doubtful edge: 10 to 18 m, or the corner of an eye |
+
+What a player reads: nobody within 4 m, nobody within 10 m looking this way, or something between that covers your
+height. Magic uses the same eyes (`MagicLaw`, on top of its witness radius). The knob `player.crime_witnesses`, the
+Deed, the hood and the roguery keys are as they were. Test: `game/tests/life/test_witness_rule.gd` (WR1-WR9, seconds).

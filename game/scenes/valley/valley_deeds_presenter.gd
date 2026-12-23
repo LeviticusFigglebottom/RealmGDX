@@ -24,6 +24,7 @@ const STALL_REACH_M := 2.6
 ## noon Maelis stood 0.9 m aside her spot and her stall read as unkept).
 const KEEPER_REACH_M := 3.4
 const GUARD_REACH_M := 3.0
+const ON_BODY_M := 1.0                    # an act this close to the player's middle is done with the body (_los)
 const ARREST_CARD_LEAVE_M := 8.0          # walked this far from the guard, his arrest card is put away
 const COURT_GRACE_S := 30.0              # this long at the assize to give yourself up; then the watch takes you there too
 const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you again this many seconds later
@@ -84,7 +85,23 @@ func observers() -> Array:
 	return People.observers_from_residents(dl.ensure(), _residents())
 
 
+## A clear line from an eye to an act. An act where the player stands (`to` on the body: the feet, the hand of a cast)
+## is seen when that spot, the chest or the head shows: what hides only the feet (a crate, a fence, a stall's low side)
+## hides nobody, unless they crouch behind it.
 func _los(from: Vector3, to: Vector3) -> bool:
+	if _ray_clear(from, to):
+		return true
+	var a: Variant = valley.get(&"player_actor") if valley != null else null
+	if not (a is RigActor and is_instance_valid(a)):
+		return false
+	var feet := (a as RigActor).global_position
+	var tall := RigActor.CROUCH_HEIGHT if (a as RigActor).crouched else RigActor.HEIGHT
+	if Vector2(to.x - feet.x, to.z - feet.z).length() > ON_BODY_M or to.y < feet.y - 0.5 or to.y > feet.y + RigActor.HEIGHT + 0.5:
+		return false
+	return _ray_clear(from, feet + Vector3(0.0, tall * 0.7, 0.0)) or _ray_clear(from, feet + Vector3(0.0, tall * 0.92, 0.0))
+
+
+func _ray_clear(from: Vector3, to: Vector3) -> bool:
 	if not is_inside_tree():
 		return true
 	var w := get_viewport().find_world_3d() if get_viewport() != null else null
