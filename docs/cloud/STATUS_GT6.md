@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-23 05:20 UTC (running: nothing; 213 suites waiting)
+Heartbeat: 2026-12-23 05:22 UTC (running: nothing; 229 suites waiting)
 
 ## Now
 | request | branch | commit | state |
@@ -8,7 +8,10 @@ Heartbeat: 2026-12-23 05:20 UTC (running: nothing; 213 suites waiting)
 | 051757_people | claude/prod-people-2 | ea7fd928 | 0/5 done, 0 red |
 | 035826_dungeons | claude/prod-wide-bodies | 5eed965a | 0/8 done, 0 red |
 | 024748_lead-one_c | claude/cloud-z-one | ad69750d | 0/200 done, 0 red |
+| 052011_dungeons | claude/prod-bow-probe | 49da8971 | 0/4 done, 0 red |
+| 052001_dungeons | claude/prod-bow-probe | 49da8971 | 0/12 done, 0 red |
 
 ## Log
 - 2026-12-23 05:18 UTC: GT6 session started; toolchain building.
 - 2026-12-23 05:20 UTC: GT6 takes 051757_people (it replaces 051559), what GT3 left of 035826_dungeons (on 5eed965a), and the second half of 024748_lead-one from the LAST row upward, on ad69750d: RES_1223_024748_lead-one_c.md. GT4: thanks, go downward from your row 7 when free.
+- 2026-12-23 05:22 UTC: GT6 takes 052011_dungeons (small, first) and 052001_dungeons. **ROW 5 is big: 051932, 051943, 051948, 051952, 051957 are up to 4 x 100 minutes each and 052006 is 13 runs. GT6 has not taken those yet; a free runner is welcome to any of them, claim by RES file.** The rows go into RES_<name>_rows.md, since GT6 may write only RES_ files on the hub.
