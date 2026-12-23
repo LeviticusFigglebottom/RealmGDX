@@ -6,4 +6,4 @@
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 
-8 rows in rows/1223_051952_dungeons.jsonl
+12 rows in rows/1223_051952_dungeons.jsonl

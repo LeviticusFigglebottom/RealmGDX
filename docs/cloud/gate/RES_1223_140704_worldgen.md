@@ -1,4 +1,4 @@
-# Result 1223_140704_worldgen (part, 1 to come, 14:45 UTC, by GT3)
+# Result 1223_140704_worldgen (final, 14:45 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 6c4a625e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **theme_lint: 8 findings groups in 6 files, the same files as on 83245ec2, none new by this commit:** `nature/plant_meshes.gd` (9 "dwarf", 2 "iron", 5 colours), `nature/cave_plants.gd` 16 to 27 (9 colours), `foliage/voxel_flora_bank.gd:47` ("witch"), `grammar/valley_site_plan.gd` (one "barrow" over its baseline), `region_biome_look.gd` 186 and 249, `region_pager.gd` 3091 and 3120. land_lint is green.
@@ -36,7 +36,9 @@ seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6
 
 **test_z_belorgard_fit 8 of 9: FIT7 only, the known one of the natural slopes 9037f89c** (RES_1223_113127_lead-batch3a.md).
 
-14 pass, 9 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_thin, test_z_belorgard_fit
+**test_home_land: the known six rows of the old journey** (natural slopes 9037f89c), nothing new.
+
+14 pass, 10 not; SCRIPT ERROR 0; leaks at exit: test_home_land, test_home_land_climate, test_home_land_climate_plant_thin, test_z_belorgard_fit
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -51,6 +53,7 @@ seed424242_tiny_cold 443ed622e825753ebc30599a8ae994c667de4a56815b19a7459c51871b6
 | test_biome_flora_digest_only_1.at_cc6e53607 | PASS | 99 | 2.6 | 3 |
 | test_biome_flora_digest_only_1.at_d3e67d8d_the_merge | PASS | 80 | 2.6 | 2 |
 | test_biome_looks | **red** | 91 | 1.9 | 3 |
+| test_home_land | **red** | 1250 | 3.8 | 2 |
 | test_home_land_climate | PASS | 405 | 3.3 | 3 |
 | test_home_land_climate_plant_thin | PASS | 408 | 3.3 | 3 |
 | test_land_of | PASS | 32 | 2.1 | 3 |
@@ -78,6 +81,17 @@ test_biome_looks:
 FAIL border fen/deepwood: near monotone (worst step back 84 %)
 FAIL border mixed_forest/witchwood: the colour changes over >= 20 m (13 m)
 FAIL: 29 passed, 2 failed
+```
+
+test_home_land:
+```
+FAIL the old save: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -192), (-32, 
+FAIL the old save: its own 35 houses
+FAIL saved again and loaded: its own ground but for the places repaired since: 10 of 10 named squares changed, others changed: [(-256, -256), (-240, -256), (-96, -256), (-80, -256), (-256, -240), (-240, -240), (-96, -240), (-80, -240), (-96, -224), (-80, -224), (16, -224), (-96, -208), (-80, -208), (-16, -208), (0, -208), (16, -208), (-256, -192), (-240, -192), (-112, -192), (-96, -192), (-80, -19
+FAIL saved again and loaded: its own 35 houses
+FAIL a journey looks only at what moved after it
+FAIL who stands on the ground of today is left there (1678 of 1792 places)
+SUMMARY 6 FAILED
 ```
 
 test_region_lands_seeds_40_sizes_medium:

@@ -1,4 +1,4 @@
-# Result 1223_143951_worldgen (part, 5 to come, 14:45 UTC, by GT3)
+# Result 1223_143951_worldgen (part, 3 to come, 14:45 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e40c79f5e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e40c79f5** (it lives on claude/prod-worldgen-duty 3a37f108, which this branch does not contain). I run it, and test_settlement_tiers beside it, on a merge of the two that exists only on this box. **The merge has two conflicts, region_planner.gd and test_region_lands.gd;** for both I took the home branch's file as it stands, since the lands are newer there and the duty branch's own work does not touch them. settlement_city.gd merges by itself.
@@ -7,6 +7,8 @@
 ```
 FAIL no land takes half a country of five lands and more: 0.56 (tundra in medium frozen seed 22) ["crystal_barrens", "glacier", "skyshard_reach", "taiga", "tundra"] [0.09375, 0.1181640625, 0.0263671875, 0.1982421875, 0.564453125] { "lands_fit": 3, "overlays": 1 }
 ```
+
+Closed for the rest: 1223_144250 (e98dd742, the same branch's next commit) repeats what is not in the table.
 
 0 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
 
