@@ -184,6 +184,35 @@ func _run() -> void:
 	holder.remove_child(b4)
 	b4.free()
 
+	# ---------------------------------------------------------------- S4b she lands where he stood when she let go
+	var fell: Array[String] = []
+	var fair := true
+	for off: float in [0.4, 1.6]:              # still within her blow, and out of it
+		var b4b := Rig.bestiary(holder, main)
+		var sq: Dictionary = Rig.first(b4b, "giant_spider")
+		Rig.freeze_others(b4b, [String(sq.id)])
+		var stood := b4b.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sq.cell), 3.0, 5.5, 4.0)))
+		hero.global_position = stood
+		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
+		var hq := hero.hp
+		var moved := false
+		for _i in 40:
+			b4b.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+			if String(sq.special) == "drop" and not moved:
+				moved = true
+				var away := (stood - b4b.cell_to_world(sq.cell)) * Vector3(1, 0, 1)
+				hero.global_position = stood + away.normalized() * off
+			elif moved and String(sq.special) == "":
+				break
+		var landed := Vector2(b4b.cell_to_world(sq.cell).x - stood.x, b4b.cell_to_world(sq.cell).z - stood.z).length()
+		fair = fair and moved and not bool(sq.lurk) and landed < 1.6 and (hero.hp < hq) == (off < 1.0)
+		fell.append("he %.1f m from the place: she lands %.2f m from it, health %.0f to %.0f" % [off, landed, hq, hero.hp])
+		b4b.prepare_for_teardown()
+		holder.remove_child(b4b)
+		b4b.free()
+	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
+
 	# ---------------------------------------------------------------- S5 the spider's web-spit
 	var b5 := Rig.bestiary(holder, main)
 	var sp5: Dictionary = Rig.first(b5, "giant_spider")

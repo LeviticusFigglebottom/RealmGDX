@@ -71,7 +71,9 @@ const WEB_SHOT_MIN_M := 3.0          # nearer than this the spider bites instead
 const WEB_SHOT_COOL_S := 5.0
 const WEB_SHOT_SPAN := 3             # the silk a spit lays: a small sheet at the quarry's feet (MatterSim mon_web)
 const DROP_MIN_M := 2.0              # a lurking spider whose quarry is already this near simply comes down
-const DROP_WARN_S := 1.6             # it moves on its web this long, seen and heard, before it may let go
+const DROP_WARN_S := 1.2             # it moves on its web this long, seen and heard, before it may let go
+const DROP_FALL_S := 0.8             # then the place is settled: it comes down where he stood when it let go
+const DROP_HIT_M := 0.9              # and strikes him if he is still this near to that place
 const DROP_WARN_M := 2.0             # and it begins to while he is still this far outside its reach
 const DROP_NEXT_S := 7.0             # one at a time: the next of that room lets go this long after, or when the first is dead
 const LURK_UP_M := 1.7               # how high a lurking spider clings above its stand cell
@@ -873,7 +875,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 		if reeling:
 			st = "staggered" if String(rec.reel_kind) == "staggered" else "recover"
 		var lurking := bool(rec.alive) and bool(rec.get("lurk", false))
-		var feet := cell_to_world(rec.cell) if lurking else pos
+		var feet := cell_to_world(rec["drop_at"] if String(rec.special) == "drop" else rec.cell) if lurking else pos      # (the ring is where it will land)
 		out.append({
 			"id": String(rec.id),
 			"encounter_id": String(rec.id),
@@ -1793,6 +1795,8 @@ static func _hook_unless(resolved: Dictionary, kind: String) -> Array:
 
 ## The wind-up the body is holding now: its special's, or its first attack's.
 func _cur_windup(rec: Dictionary) -> float:
+	if String(rec.special) == "drop":
+		return DROP_FALL_S
 	if String(rec.special) != "":
 		return maxf(0.05, float(_attack((rec.ai as MonsterAI).species_data, String(rec.special)).get("windup_s", 0.5)))
 	return float(rec.windup_s)
@@ -1925,6 +1929,7 @@ func _nearest_quarry(rec: Dictionary, rows: Array) -> Dictionary:
 
 ## The last spider of each room to let go: room -> {t, uid}.
 var _dropped: Dictionary = {}
+var _drop_shows: Dictionary = {}        # occupant id -> DropWarning
 
 
 ## Another of its room has come down within DROP_NEXT_S and lives: this one stays up, still and quiet.
@@ -1971,6 +1976,7 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 			_dropped[String(rec.room_id)] = {t = sim_time, uid = String(rec.id)}
 			_face(rec, (q.actor as RigActor).global_position)
 			rec.special = "drop"
+			rec["drop_at"] = world_to_cell((q.actor as RigActor).global_position)
 			rec.special_slot = int(q.slot)
 			rec.hold_t = _cur_windup(rec)
 		return true
@@ -2005,22 +2011,18 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 	var actor := row.get("actor") as RigActor if not row.is_empty() else null
 	if kind == "drop":
 		rec.lurk = false
+		_come_down(rec)
 	if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
 		return
 	match kind:
 		"drop":
-			# It lets go of the ceiling and lands at the quarry's side, fangs first.
-			var pc := world_to_cell(actor.global_position)
-			var me := Vector3(rec.cell)
-			var flat := Vector3(me.x - pc.x, 0.0, me.z - pc.z)
-			var gap := (PLAYER_RADIUS_M + float(rec.radius)) / S + 1.0
-			var land := pc + (flat.normalized() * gap if flat.length() > 0.01 else Vector3(gap, 0.0, 0.0))
-			var st := _stand_at(land)
-			if st.x >= 0:
-				rec.cell = Vector3(land.x, float(st.y), land.z)
-			ai.cell_pos = Vector3(rec.cell)
 			_face(rec, actor.global_position)
-			rec.attack_t = 0.0
+			var place := cell_to_world(rec["drop_at"] as Vector3)
+			if Vector2(place.x - actor.global_position.x, place.z - actor.global_position.z).length() > DROP_HIT_M:
+				rec.reel_t = float(rec.recover_s)          # he stepped away: it strikes the floor and must gather itself
+				rec.reel_kind = "recover"
+				_say("drop", "Something heavy drops from the dark above, and misses you.")
+				return
 			_say("drop", "Something heavy drops onto you from the dark above!")
 			var dmg := float((ai.species_data.get("stats", {}) as Dictionary).get("damage", 12.0)) * float(atk.get("damage_mult", 1.0))
 			var info := _blow(rec, actor, dmg)
@@ -2050,6 +2052,46 @@ func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
 				"slot": slot, "placed": placed, "blame_slot": ai.blame_slot, "room_id": String(rec.arena)})
 			_matter_dirty = true
 			_say("web_shot", "The spider spits a rope of silk. It clings to your legs.")
+
+
+## It lets go of the ceiling and lands beside the place where its quarry stood when it did.
+func _come_down(rec: Dictionary) -> void:
+	var pc: Vector3 = rec["drop_at"]
+	var me := Vector3(rec.cell)
+	var flat := Vector3(me.x - pc.x, 0.0, me.z - pc.z)
+	var gap := (PLAYER_RADIUS_M + float(rec.radius)) / S + 1.0
+	var land := pc + (flat.normalized() * gap if flat.length() > 0.01 else Vector3(gap, 0.0, 0.0))
+	var st := _stand_at(land)
+	if st.x >= 0:
+		rec.cell = Vector3(land.x, float(st.y), land.z)
+	(rec.ai as MonsterAI).cell_pos = Vector3(rec.cell)
+	rec.attack_t = 0.0
+
+
+## The shadow and the dust of the one that stirs or falls: under him while it stirs, on its place once it has let go.
+func _show_drops(dt: float) -> void:
+	for rec: Dictionary in occupants:
+		var falling := String(rec.special) == "drop"
+		var at := Vector3.INF
+		var grown := 0.0
+		if bool(rec.alive) and bool(rec.get("lurk", false)) and (falling or float(rec.get("stir_t", -1.0)) >= 0.0):
+			if falling:
+				at = rec["drop_at"]
+				grown = lerpf(0.5, 1.0, 1.0 - float(rec.hold_t) / DROP_FALL_S)
+			else:
+				var q := _nearest_quarry(rec, _rows)
+				if not q.is_empty() and float(q.dist) <= float(_attack((rec.ai as MonsterAI).species_data, "drop").get("reach_m", 6.0)) + DROP_WARN_M:
+					at = world_to_cell((q.actor as RigActor).global_position)
+					grown = 0.5 * clampf((sim_time - float(rec.stir_t)) / DROP_WARN_S, 0.0, 1.0)
+		var show := _drop_shows.get(String(rec.id), null) as DropWarning
+		if at.is_finite():
+			if show == null:
+				show = DropWarning.new()
+				add_child(show)
+				_drop_shows[String(rec.id)] = show
+			show.show_at((at + local_off) * S, grown, float(rec.yaw), dt)
+		elif show != null and show.visible:
+			show.away()
 
 
 func _add_lair_box(arena: Dictionary, box: Array) -> void:
@@ -2841,6 +2883,7 @@ func _sync_visuals(dt: float) -> void:
 	if not visuals_built:
 		return
 	_sync_crowds(dt)
+	_show_drops(dt)
 	for rec: Dictionary in occupants:
 		var mmi: MultiMeshInstance3D = _species_mm.get(rec.species, null)
 		if mmi == null or int(rec.mm_index) < 0:
