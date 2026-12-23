@@ -218,7 +218,14 @@ static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: 
 	var cover: PackedFloat32Array = skin[1]
 	var wlv: PackedFloat32Array = skin[2]
 	var flows := is_instance_valid(flow)
-	var up_at := func(x: float, z: float) -> float: return float(rises.call(x, z)) if rises.is_valid() else 0.0
+	var shares := {}
+	var up_at := func(x: float, z: float) -> float:
+		if not rises.is_valid():
+			return 0.0
+		var at := Vector2i(roundi(x * 2.0), roundi(z * 2.0))
+		if not shares.has(at):                 # asked by every quad that meets there
+			shares[at] = float(rises.call(x, z))
+		return shares[at]
 	var whole_w := tops                    # the water as it stands when it is up
 	if not brim.is_empty():
 		whole_w = tops.duplicate()

@@ -39,6 +39,7 @@ const SCRAMBLE_M := 8.0
 var balked := &""                    # why she would not swim the water that stopped her last: &"wide", &"flood", &"deep"
 var _ashore_dir := Vector3.ZERO
 var _ashore_t := 0.0
+var _bank_t := 0.0                   # so long yet she looks along the bank for a way up
 var _wet_at := Vector2.INF           # where she last stood in water
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
@@ -340,8 +341,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var pos := global_position
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
-		if ridden and afloat() and (ahead or dir.dot(fwd) > -0.7):
-			dir = _around(dir, dt)           # swimming she finds herself the place where the bank lets her out
+		_bank_t = maxf(0.0, _bank_t - dt)
+		if ridden and (_bank_t > 0.0 or afloat()) and (ahead or dir.dot(fwd) > -0.7):
+			dir = _around(dir, dt)           # coming out of the river she finds herself the place where the bank lets her up
 		var along := dir.dot(fwd)
 		# Back, or the view turned round and forward pressed? The direction is the same; for forward she comes about (she
 		# crept backwards at 0.8 m/s for as long as it was held).
@@ -394,6 +396,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			refusal = why
 			refusals[why] = int(refusals.get(why, 0)) + 1
 			refused.emit(why)
+			if why in [&"slope", &"wall"] and _wet_at.distance_squared_to(Vector2(pos.x, pos.z)) < SCRAMBLE_M * SCRAMBLE_M and terrain.swims(pos) != &"deep":
+				_bank_t = 1.5                 # a steep bank of the open country's river
 			want = 0.0
 			if signf(speed) == s:
 				speed = 0.0                 # she balks at the edge

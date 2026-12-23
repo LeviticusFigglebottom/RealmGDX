@@ -36,7 +36,7 @@ uniform float fall_top_y = 10.95;    // the upper river
 uniform float rise = 0.0;            // metres over the level it is drawn at
 uniform float quicker = 1.0;         // the current against the one drawn
 uniform float silt = 0.0;            // how brown it runs, 0..1
-uniform vec3 silt_color : source_color = vec3(0.36, 0.26, 0.15);
+uniform vec3 silt_color : source_color = vec3(0.50, 0.38, 0.23);
 
 #include "res://shaders/include/region_look.gdshaderinc"
 #include "res://shaders/include/river_body.gdshaderinc"
@@ -152,7 +152,7 @@ void fragment() {
 	float weeds = clear;
 	if (brown > 0.0) {                                // the earth it carries: nobody sees its bed
 		sc_ = mix(sc_, silt_color, brown * 0.85);
-		dc_ = mix(dc_, silt_color * 0.55, brown * 0.85);
+		dc_ = mix(dc_, silt_color * 0.72, brown * 0.9);
 		clear = mix(clear, 0.08, brown);
 	}
 	float churn = COLOR.g;
