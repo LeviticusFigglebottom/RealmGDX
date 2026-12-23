@@ -1134,8 +1134,10 @@
           "hint": "Half an hour, and they will be gone.",
           "minutes": 30,
           "trace": "waited",
-          "outcome": "They feed, and drag what is left away into the trees."
-        },
+          "outcome": "They feed, and drag what is left away into the trees.",
+     "hungry": {"hint": "Half an hour in the dark, and they are not the only hungry ones.", "odds": {"base": 0.4, "skill": 0.03, "count": -0.05},
+      "win": {"trace": "waited", "outcome": "They feed, and drag what is left away. Something else was watching too, and thought better of it."},
+      "lose": {"hp": -22, "trace": "mauled", "outcome": "One of them never was at the kill. It comes from behind, and you leave blood on the road before you are clear."}}},
         {
           "id": "fight",
           "label": "Drive them off the kill",
