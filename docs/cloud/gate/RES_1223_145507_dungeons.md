@@ -1,4 +1,4 @@
-# Result 1223_145507_dungeons (part, 1 to come, 16:10 UTC, by GT8)
+# Result 1223_145507_dungeons (final, 16:36 UTC, by GT8)
 - branch: claude/prod-content@ca752673; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -8,6 +8,7 @@
 | test_db_kinds | 1 | 69 | 0 | 0 |
 | test_site_content | 1 | 197 | 0 | 0 |
 | test_site_dungeon_plan | 0 | 437 | 0 | 0 |
+| test_site_kept | 0 | 2423 | 0 | 0 |
 | test_site_presets | 0 | 286 | 0 | 0 |
 
 All 178 rows whole: `RES_1223_145507_dungeons_rows.md` (GT8 may push only RES_*.md files, so not in rows/*.jsonl; every line is one row).
@@ -65,6 +66,11 @@ SUMMARY test_site_content: 1 passed, 2 failed
   [PASS] [G:vault_library] planted: an open way beside lock lock0 is told
   [PASS] [G:warren] planted: an open way beside lock lock0 is told
 SUMMARY: 134/134 PASS, 0 FAIL
+```
+
+**test_site_kept** (rc=0, 2423 s)
+```
+SUMMARY test_site_kept: 16 passed, 0 failed
 ```
 
 **test_site_presets** (rc=0, 286 s)
