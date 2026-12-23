@@ -26,6 +26,7 @@ var seed_v := 0
 var cur: Dictionary = {}          # {id, began, decide, lean, talked_day, heard, said: {slot: side}, worked: {slot: side}, names: {slot: [keys]}, motion}
 var rest_until := -1
 var count := 0                    # matters begun so far (which talk, which matter next)
+var named: Dictionary = {}         # {slot: [store event ids somebody of the town has named to him]} (ValleyNamed)
 var seat := ""                    # who has the guild seat (a resident's key), until `seat_until`
 var seat_until := -1
 var news: Dictionary = {}         # {slot: [{kind: "sits"|"ends", id, day, row}]}: what somebody still has to come and tell him
@@ -496,7 +497,7 @@ func on_leave_slot(_slot: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true), "seat": seat, "seat_until": seat_until}
+	return {"schema_version": SCHEMA_VERSION, "day": day, "seed": str(seed_v), "cur": cur.duplicate(true), "rest_until": rest_until, "count": count, "past": past.duplicate(true), "news": news.duplicate(true), "seat": seat, "seat_until": seat_until, "named": _as_text(named)}
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
@@ -513,11 +514,22 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 	count = int(d.get("count", 0))
 	past = (d.get("past", []) as Array).filter(func(p: Variant) -> bool: return p is Dictionary and not matter(String((p as Dictionary).get("id", ""))).is_empty())
 	seat = String(d.get("seat", ""))
+	named = {}
+	for k: Variant in (d_in as Dictionary).get("named", {}):
+		named[String(k)] = ((d_in as Dictionary)["named"][k] as Array).map(func(x: Variant) -> int: return String(x).to_int())
 	seat_until = int(d.get("seat_until", -1))
 	news = {}
 	for k: Variant in (d.get("news", {}) as Dictionary if d.get("news") is Dictionary else {}).keys():
 		news[String(k)] = ((d["news"] as Dictionary)[k] as Array).filter(func(n: Variant) -> bool: return n is Dictionary and (String((n as Dictionary).get("kind", "")) == "word" or not matter(String((n as Dictionary).get("id", ""))).is_empty()))
 	return {"ok": true, "error": ""}
+
+
+## Ids are wider than JSON's numbers: they go as text.
+static func _as_text(ids: Dictionary) -> Dictionary:
+	var out := {}
+	for k: Variant in ids:
+		out[k] = (ids[k] as Array).map(func(x: Variant) -> String: return str(int(x)))
+	return out
 
 
 ## JSON gives whole numbers back as floats.

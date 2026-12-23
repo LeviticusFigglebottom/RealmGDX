@@ -243,6 +243,10 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,
 	}
+	var told := String((store.names.get(int(ev.id), {}) as Dictionary).get("news", ""))
+	if told != "":
+		f.news = told
+		f.kind = "event.News"
 	if agent != 0:
 		f.agent = _who(store, holder, agent, viewer)
 	if victim != 0:

@@ -154,6 +154,13 @@ func sync(lv: Node) -> Array:
 	var out := t.advance(snapshot(s))
 	t.call_after()
 	if s.deeds != null and s.deeds.store != null:
+		var at_odds := {}
+		if not t.cur.is_empty():
+			var mm := TownMatters.matter(String(t.cur["id"]))
+			for x: String in TownMatters.sides_of(String(t.cur["id"])):
+				var foe: Dictionary = mm["b" if x == "a" else "a"]
+				at_odds[String((mm[x] as Dictionary)["key"])] = {"other": String(foe["name"]), "title": String(mm["title"])}
+		s.deeds.store.set_meta(&"at_odds", at_odds)            # what is said of either when somebody is asked about them (PeopleTies)
 		s.deeds.store.set_meta(&"town_seat", t.seat)          # who has it says so of himself (DialogueContext)
 	for e: Dictionary in out:
 		if e.has("began"):

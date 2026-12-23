@@ -108,6 +108,33 @@ func on_sync(q_sync: Dictionary) -> void:
 	_open_seen = still
 
 
+## Cloud MQ (SPEC_LEDGER G131): an errand he took and left has closed without him: somebody of the town comes and says who
+## saw to it and what came of it (TownMatters' runner, within its days).
+func _left(slot: int, q: Dictionary, entry: Dictionary, state: String, said: String) -> void:
+	if int(q.get("resolved_by_slot", -1)) == slot or not (state in ["moot", "failed"]) or String(entry.get("status", "")) == "completed":
+		return
+	var t := TownMatters.of(session)
+	if t == null:
+		return
+	var words: Dictionary = TownMatters.data().get("left", {})
+	var what := ""
+	var id := int(q.get("close_event", 0))
+	if id != 0:
+		for ev: Dictionary in session.chronicle.call(&"events_since", id - 1, 0.0, false):
+			if int(ev.get("id", 0)) == id:
+				what = PeopleTies.news_words(String(ev.get("text", "")))
+			break
+	if what == "":
+		what = String(q.get("moot_cause", q.get("close_cause", "")))
+		if what.contains("]"):
+			what = what.get_slice("]", 1).strip_edges()       # "Y2 M07 - [Caravan] A missing caravan reaches ..."
+		elif what.contains("rganically") or what.contains("player"):
+			what = ""                                            # the log's own words, nobody's in the town
+	what = what.trim_suffix(".")
+	var args := {"title": String((q.get("surfaces", {}) as Dictionary).get("title", "")), "event": (what.left(1).to_upper() + what.substr(1) + ". ") if what != "" else "", "said": said if state == "moot" else ""}      # the giver's thanks are not for him who let it run out
+	t.add_word(slot, String(words.get("title", "")).format(args), String(words.get(state, "")).format(args).replace(". \"", ".\""))
+
+
 func _proclaim(q: Dictionary, state: String, source: String) -> void:
 	var qid := String(q.get("quest_id", ""))
 	if qid == "" or _seen_closed.has(qid):
@@ -139,6 +166,7 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 		for slot: int in session.quest_log.slot_ids():
 			var ent: Dictionary = session.quest_log.get_entry(slot, qid)
 			if not ent.is_empty():
+				_left(slot, q, ent, state, said)
 				_pin(slot, ("Settled: %s" % title) if state != "failed" else ("Too late: %s" % title), int(q.get("settlement_id", 0)))
 	elif session != null and density != null:
 		for slot: int in density.slot_ids():

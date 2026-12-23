@@ -64,7 +64,12 @@
       {"t": "someone broke into the crypt at {fact.place}. Scattered bones like kindling.", "when": ["fact.kind in [deed.Desecrate, event.Desecration]"], "tags": ["dark"]},
       {"t": "{fact.agent} saved {fact.victim} from {fact.place}. Brave as a badger.", "when": ["fact.kind in [deed.Rescue, event.Rescue]"], "tags": ["warm", "whimsy"]},
       {"t": "there was trouble with {fact.agent} at {fact.place}. Fists and furniture.", "when": ["fact.kind in [deed.Assault, deed.Wound]"], "tags": ["crude"]},
-      {"t": "something bad happened at {fact.place}. What, I couldn't tell you. Something.", "tags": ["nervous"]},
+      {"t": "{fact.news}.", "when": ["fact.kind == event.News"], "w": 80},
+      {"t": "{fact.news}. The carters brought it.", "when": ["fact.kind == event.News"], "w": 40},
+      {"t": "the wagons never came through at {fact.place}. The men on the crag had them, everybody says so.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
+      {"t": "Gorm Ironhand's lot took the wagons at {fact.place}. That's what I heard, and I believe it.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
+      {"t": "three nights they waited for the wagons from {fact.place}. The crag had them by then.", "when": ["fact.kind == situation.caravan_missing"], "w": 60},
+      {"t": "something bad happened at {fact.place}. What, I couldn't tell you. Something.", "when": ["fact.confidence < 60"], "tags": ["nervous"]},
       "something happened at {fact.place} with {fact.agent}."
     ],
     "rumour.situation": [

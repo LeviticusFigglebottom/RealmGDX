@@ -44,6 +44,47 @@
     "runner_close": "Thank {who}",
     "deed_side": "spoke for {who} over {title}"
   },
+  "left": {
+    "doc": "An errand he took and left, told by the runner when it closed without him (ValleyQuestBoard._left): who, and what came of it. {event} is the Chronicle's own sentence.",
+    "title": "{title}", "moot": "\"You had '{title}' in hand. It's settled, and not by you. {event}{said}\"", "failed": "\"'{title}', that was yours. The time ran out on it. {event}\""
+  },
+  "ballads": {
+    "doc": "The Flagon's singer, one song a season, on the biggest event of the year before it (ValleyStories.season_song). {event} is the Chronicle's own sentence, with its real names. By what happened; 'any' for the rest.",
+    "title": "The song this season",
+    "war": "Put down your cup and count your sons,\n{event}.\nThe drums were cheap, the bread was not,\nand somebody's boots still stand by the door.",
+    "battle": "The crows were early, the priests were late.\n{event}.\nAsk me who won it, I'll tell you true:\nthe crows did, friend, and the ground.",
+    "throne": "A chair is a chair till somebody's in it.\n{event}.\nBow to the new one, bow to the old one,\nand mind your hat when they pass in the road.",
+    "death": "Ring it slow, ring it slow.\n{event}.\nThey owed me a drink, and I'll owe it them back,\non the day somebody rings it for me.",
+    "hunger": "Thin was the soup and thinner the cook.\n{event}.\nWe sang for our supper and supper sang back,\nand both of us sounded hollow.",
+    "fire": "Red at the window, red on the snow.\n{event}.\nThey built it again, with the very same draught,\nin the very same corner, gods help them.",
+    "any": "Here is a true thing, sing it with me.\n{event}.\nIt's all that I know and it's all that I'll say,\ntill somebody fills this up."
+  },
+  "named": {
+    "doc": "What somebody of the town says to him, unasked, the day after a deed (ValleyNamed): by deed kind and what it was; at most 'Name: ' + the line = 48 letters with a name of 7. Only what the speaker has heard and what is in the people's store.",
+    "Kill:bandit": ["You're the one who went up the crag.", "One less on the crag. That was you?", "They say you drew on the crag's men."],
+    "Kill:bandit_captain": ["Gorm's dead, and it was you. Well done.", "So you're the one who finished Gorm."],
+    "Kill": ["There's blood on your name since then.", "I know what you did. We all do."],
+    "Gift:grain": ["You brought that grain. Bless you.", "The sacks were yours, then. Thank you."],
+    "Gift": ["You gave, when you needn't have.", "I heard you gave. That was well done."],
+    "Theft": ["Mind your pockets. That's the one.", "I know about your fingers, stranger."],
+    "Arson": ["That's who set the fire. I know it.", "I can still smell that fire on you."],
+    "Assault": ["There goes the one with the fists.", "Keep your hands to yourself today."],
+    "Rescue": ["You went in for them. I wouldn't have.", "That was brave, what you did."],
+    "Escort": ["You walked that cart in. Good of you."], "Heal": ["You saw to the hurt. I heard."], "Mediate": ["You got them talking. That's not easy."],
+    "Free": ["You let that one go. I wonder why."], "Trade": ["You paid a fair price. Word gets round."], "Lie": ["You said one thing. I heard another."],
+    "Bribe": ["Your coin talks louder than you do."]
+  },
+  "ties": {
+    "why": {"maelis_coin|dain_copper": "He bought a harvest out from under her, and she has not forgotten the sum.", "edyth_barrow|wendel_marsh": "He's her brother-in-law. He brings her the first sack every autumn.", "torwald_reed|garren_pike": "They held a bridge together once, the two of them.", "odile_vane|harl_tenpenny": "He mends the temple roof and won't be paid for it.",
+      "orin_forge|marta_quillfeather": "She fed him through the winter his fire was out.", "tessa_road|harl_tenpenny": "He pulled her wagon out of the ford.", "lyra_fenwick|torwald_reed": "He taught her the sword and she never lets him forget who's quicker.", "rowan_ash|ser_aldric": "Ser Aldric got him the desk.", "vela_loom|lyra_fenwick": "Lyra found her stolen loom."},
+    "doc": "What a townsman adds about somebody's nearest tie to a third (PeopleTies): by bond, else by a strong liking or dislike. {first} is who was asked about.",
+    "now": ["Just now it's {title}, with {other}.", "Ask about {title} and you'll hear {other}'s name with it."],
+    "rival": ["Don't seat {first} next to {third}.", "{first} and {third} can't share a room.", "If {third} says yes, {first} says no. It's quicker that way."],
+    "kin": ["{third} is family to {first}.", "{first} and {third} are kin. It shows at table."],
+    "spouse": ["{first} is married to {third}."], "mentor": ["{third} taught {first} the trade."], "debt": ["There's money owing between {first} and {third}."],
+    "oath": ["{first} and {third} are sworn friends."], "likes": ["{first} would do anything for {third}.", "You'll often see {first} with {third}.", "{first} thinks the world of {third}."],
+    "dislikes": ["{first} has no time for {third}."]
+  },
   "ambitions": {
     "doc": "What each of the town's people is after, said in 'about yourself' (dialogue: ambition.target). The three rivals want the seat; the rest have wants of their own.",
     "rivals": "the guild seat", "holder": "a second term in the guild seat",

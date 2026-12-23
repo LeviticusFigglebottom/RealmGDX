@@ -313,9 +313,61 @@ func spots(lv: Node) -> Array:
 		used[at] = true
 		m["pos"] = anchor_pos(at)
 		out.append(m)
-	if not e.songs.is_empty():
+	if not e.songs.is_empty() or _sings_tonight(lv, e):
 		out.append({"line": "", "singer": true, "at": "singer", "pos": anchor_pos("singer"), "who": {"name": StoryEngine.word("singer.name")}})
 	return out
+
+
+const SEASON_DAYS := 28
+const SONG_KINDS := {"WarDeclared": "war", "Battle": "battle", "FellInBattle": "battle", "Sacked": "battle", "SettlementCaptured": "battle", "Massacre": "battle", "Succession": "throne", "SuccessionCrisis": "throne", "RealmFell": "throne",
+	"Revolt": "throne", "Coronation": "throne", "Death": "death", "Killed": "death", "Execution": "death", "Famine": "hunger", "PlagueDeath": "hunger", "FireStarted": "fire", "BuildingBurned": "fire"}
+static var _season_cache: Dictionary = {}
+
+
+## Cloud MQ (SPEC_LEDGER G026): the song of this season (28 days): the biggest thing the Chronicle holds of the year before the
+## season began, in its own names; the same all season, the next one another. "" when the year held nothing.
+static func season_song(session: Object, day: int) -> String:
+	var ch: Object = session.get(&"chronicle") as Object if session != null else null
+	if ch == null or day < 0:
+		return ""
+	var n := day / SEASON_DAYS
+	var key := "%d:%d:%d" % [int(session.get(&"world_seed")), n, ch.get_instance_id()]
+	if _season_cache.has(key):
+		return String(_season_cache[key])
+	var best := _year_song(ch, n)
+	if n > 0 and not best.is_empty() and int(best["id"]) == int(_year_song(ch, n - 1).get("id", -1)):
+		best = _year_song(ch, n, 1)                  # not what they sang all last season
+	var out := ""
+	if not best.is_empty():
+		var words: Dictionary = TownMatters.data().get("ballads", {})
+		var what := PeopleTies.news_words(String(best["text"]))
+		out = String(words.get(String(SONG_KINDS.get(String(PeopleEnums.EVENT_KINDS[int(best["kind"])]), "any")), words.get("any", ""))).format({"event": what.left(1).to_upper() + what.substr(1)})
+	_season_cache[key] = out
+	return out
+
+
+## Of the biggest things of the year before season `n` (at most four), the one whose turn it is.
+static func _year_song(ch: Object, n: int, skip := 0) -> Dictionary:
+	var until := n * SEASON_DAYS * StoryEngine.TICKS_PER_DAY
+	var top: Array = []
+	for ev: Dictionary in ch.call(&"events_since", 0, 0.3, false):
+		var t := int(ev.get("tick", 0))
+		var k := int(ev.get("kind", 0))
+		if t >= until - 365 * StoryEngine.TICKS_PER_DAY and t < until and k > 0 and k < PeopleEnums.EVENT_KINDS.size() and PeopleTies.news_words(String(ev.get("text", ""))) != "":
+			top.append(ev)
+	top.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var x := float(a.get("importance", 0.0))
+		var y := float(b.get("importance", 0.0))
+		return x > y if not is_equal_approx(x, y) else int(a["id"]) < int(b["id"]))
+	top = top.slice(0, 4)
+	return top[posmod(n + skip, top.size())] if not top.is_empty() else {}
+
+
+## The singer has a season's song from his third evening on, at the Flagon's porch.
+static func _sings_tonight(lv: Node, e: StoryEngine) -> bool:
+	var ai := lv.get(&"ai_director") as AiDirector
+	var h := ai.clock.hour_f() if ai != null and ai.clock != null else 0.0
+	return h >= 17.0 and h < 23.5 and not e.quiet(int(lv.get(&"local_slot"))) and season_song(lv.get(&"session"), e.day) != ""
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
@@ -386,6 +438,9 @@ func card_spec(lv: Node) -> Dictionary:
 	var slot := int(lv.get(&"local_slot"))
 	if bool(_ctx.get("singer", false)):
 		var lines_txt: Array[String] = []
+		var season := season_song(lv.get(&"session"), e.day)
+		if season != "":
+			lines_txt.append(season)
 		for sg: Dictionary in e.songs:
 			lines_txt.append(String(sg.get("text", "")))
 		return {"title": StoryEngine.word("singer.title"), "subtitle": StoryEngine.word("singer.subtitle", {"home": String(e.names.get("home", ""))}),

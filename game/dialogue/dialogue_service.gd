@@ -638,6 +638,9 @@ func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Ar
 	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id, {"quirk_tics": false} if sym == "people.trait_gossip" else {}), "topic", feel)
 	if sym != "people.trait_gossip" and int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
 		_line(lines, npc, _say(c, "people.trait_gossip", _seed(npc, "pole", subj), player_id, {"quirk_tics": false}), "topic")
+	var tie := PeopleTies.line(store, npc, subj, _seed(npc, "tie", subj)) if not denied else ""      # cloud MQ (G049): and whom they get on with, or do not
+	if tie != "":
+		_line(lines, npc, tie, "topic")
 
 
 func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
