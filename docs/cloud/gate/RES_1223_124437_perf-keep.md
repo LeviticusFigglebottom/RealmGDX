@@ -1,4 +1,4 @@
-# Result 1223_124437_perf-keep (partial, 13:49 UTC, by GT5; 6 of 11)
+# Result 1223_124437_perf-keep (partial, 13:50 UTC, by GT5; 7 of 11)
 - taken by GT5, 2026-12-23 12:46 UTC
 - branch: claude/prod-perf-keep @ c2b24555; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_town_variants | PASS | 68 | 2.2 | 0 | 0 |
 | test_valley_ground | **red** (exit 1) | 138 | 2.0 | 0 | 0 |
 | test_region_sites | PASS | 173 | 2.9 | 0 | 0 |
+| test_settlement_actors | **red** (exit 1) | 43 | 2.0 | 0 | 0 |
 
-Still to come: test_settlement_actors, test_settlement_doors, test_ways_ridden, test_region_pages, test_region_safety
+Still to come: test_settlement_doors, test_ways_ridden, test_region_pages, test_region_safety
 
 ### test_region_sweep: 4 lines
 ```
@@ -30,6 +31,12 @@ REGION SWEEP: 1 FAILED
 ### test_valley_ground: failing lines
 ```
   [FAIL] no 0.25 m stair drawn across a road bed (road_ledges=1)
+```
+
+### test_settlement_actors: failing lines
+```
+FAIL seed 4: every leg of a walk follows a street or a link (0 astray); without links 0 are found astray
+FAILED (1)
 ```
 
 ## Notes
