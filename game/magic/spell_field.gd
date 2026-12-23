@@ -762,7 +762,7 @@ func _tick_auras(dt: float) -> void:
 		var reach := float(shape("aura").get("reach_m", 0.0)) * float(ctx.width)
 		_burst(ctx, a.global_position, a.global_position + Vector3(0.0, 1.1, 0.0), reach)
 		if String(ctx.school) == "sanctity":
-			_mend(slot, "aura", a.global_position, reach)
+			_mend(slot, "aura", a.global_position, maxf(reach, float((school_rule("sanctity").get("mend", {}) as Dictionary).get("aura_m", 0.0))))
 
 
 ## Every body within `reach` of a place on the ground, each once.

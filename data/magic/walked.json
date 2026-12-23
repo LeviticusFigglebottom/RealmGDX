@@ -77,7 +77,7 @@
   "alley": {"law_place": "fence", "offset": [-2.6, -0.8], "reach_m": 1.4}
  },
  "bodies": {
-  "doc": "What a spell does to a body (game/magic/spell_field.gd). base: raw damage per shape before the school's `hurt`, the recipe's strength and the body's armour. dtype: the damage words of data/monsters (the first the species knows, else the last). dead_from: a body whose weakness to sanctity is at least this recoils from it.",
+  "doc": "What a spell does to a body (game/magic/spell_field.gd). base: raw damage per shape before the school's `hurt`, the recipe's strength and the body's armour. dtype: the damage words of data/monsters (the first the species knows, else the last). dead_from: a body whose weakness to sanctity is at least this recoils from it. mend.aura_m: how far a mantle mends his own (a band on the march keeps about 3.1 m behind him, combat/warband.json).",
   "max_bodies": 32,
   "max_flights": 8,
   "base": {"touch": 26.0, "bolt": 22.0, "cone": 15.0, "wave": 17.0, "rune": 32.0, "aura": 5.0, "ward": 7.0},
@@ -100,7 +100,7 @@
    "earth": {"hurt": 0.9, "pierce": 0.1, "poise": 60.0, "dtype": ["earth", "crush"], "breaks_guard": true},
    "rot": {"hurt": 0.55, "pierce": 0.5, "poise": 6.0, "dtype": ["rot"], "bite_hp": 6.0},
    "sanctity": {"hurt": 0.3, "pierce": 0.3, "poise": 8.0, "dtype": ["sanctity"], "dead_from": 1.8, "hurt_dead": 0.8, "bones_m": 1.2,
-    "mend": {"touch": 22.0, "aura": 5.0, "ward": 3.0}, "hush_s": 12.0}
+    "mend": {"touch": 22.0, "aura": 5.0, "ward": 3.0, "aura_m": 3.8}, "hush_s": 12.0}
   },
   "statuses": {
    "burning": {"s": 5.0, "every_s": 0.5, "raw": 3.0, "pierce": 0.7},

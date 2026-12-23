@@ -149,7 +149,7 @@ static func _pack(led: ItemLedger, s: int) -> Dictionary:
 
 
 func _run() -> void:
-	var j: Dictionary = await J.begin(self, "sk_magic_wilds")
+	var j: Dictionary = await J.begin(self, "sk_magic_wilds", "hybrid", 1)
 	v = j.get("v")
 	if not bool(j.get("ok", false)) or v.world.region == null:
 		_gate("MW0", false, "New Journey boots with the country on", String(j.get("error", "")))

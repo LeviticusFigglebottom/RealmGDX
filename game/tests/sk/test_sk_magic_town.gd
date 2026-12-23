@@ -3,17 +3,17 @@ extends SceneTree
 ## and Sanctity mending the player's war band (SpellField._mend). Keys through Input, cards by their buttons.
 ## Seeded, said here: Elements and Mysteries at 12, the purse at 400, Sanctity, the Mantle and the Wall known (learning is
 ## test_sk_magic_core / _places); the toll-takers are put ahead on the road as test_sk_magic_foes does it (the draw of
-## what waits there is test_wild_encounters_journey's), nearer the town than the road's own draw would (it keeps 85 m:
-## they stand 88 m out), their number moved on to one without a caster. Everything after is played: E, "Fight them", and
-## the hero runs back to the town's edge with them behind him, inside their own leash (40 m). His health is kept up (not
+## what waits there is test_wild_encounters_journey's), 64 m from the square, where the road's own draw puts them before
+## one who comes home by it (26 m ahead of him, from 85 m out), their number moved on to one without a caster. Everything after is played: E, "Fight them", and
+## the hero runs back into the town with them behind him, inside their own leash (40 m). His health is kept up (not
 ## during the mending) and his Will filled before a cast. He walks as LifeJourney walks: the body stepped over the ground.
-##   MD0  New Journey; two spells written by the cards, two swords hired at the yard's card, told to hold at the town's edge
+##   MD0  New Journey; two spells written by the cards, two swords hired at the yard's card, told to hold a little way in
 ##   MD1  toll-takers on him inside the town, before eyes: Flame at them is defence: no warning, no deed, no bounty
 ##        Fault: law.defence_m=0
 ##   MD2  they lie dead; the same Flame from the same place, before eyes, with nobody on him: a warning, then a charge
 ##        Fault: law.defence_m=0 leaves it green (it is MD1's planted side); law.harmful_schools=[] fails it
-##   MD3  a sword hurt in that fight, beside him: his Sanctity Mantle mends them both; a Flame Mantle's wait does not
-##        Fault: bodies.schools.sanctity.mend.aura
+##   MD3  a sword hurt in that fight, following him as the band walks: his Sanctity Mantle mends them both; a Flame
+##        Mantle's wait does not. Fault: bodies.schools.sanctity.mend.aura, or mend.aura_m (it reached 2.4 m: nobody)
 ##   MD4  the Sanctity Wall's ground mends the hurt sword who stands on it, and not one who stands off it
 ##        Fault: bodies.schools.sanctity.mend.ward
 ## SK_MAGIC_FAULT=<path>[=<json>] plants one (sk_magic_journey.gd plant).
@@ -21,15 +21,16 @@ extends SceneTree
 
 const J := preload("res://tests/sk/sk_magic_journey.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
-const TOLL_M := 88.0
+const TOLL_M := 64.0
 
 var checks := 0
 var fails := 0
 var v: LivingValley
 var slot := 0
 var keep_well := false
-var edge := Vector3.ZERO          # where he turns on them, inside the town
+var edge := Vector3.ZERO          # where his swords hold and he turns on them, inside the town
 var camp := Vector3.ZERO          # where they stood
+var stood := Vector3.INF          # where he cast at them
 var trail: Array[Vector3] = []    # the road between, from the edge out
 
 
@@ -138,7 +139,7 @@ func _seen_place() -> Vector3:
 	return best
 
 
-## The road whose stretch at the town's edge has the most people who could see him.
+## The road whose stretch inside the town has the most people who could see him.
 func _pick_road(wild: WildEncounters) -> String:
 	var obs: Array = v._deeds_presenter().observers()
 	var best := ""
@@ -249,7 +250,7 @@ func _run() -> void:
 	await _secs(2.0)
 	var law := ValleyLaw.of(v.session)
 	_gate("MD0", names.size() == 3 and hired == 2 and road != "" and band().order_of(slot) == "hold" and MagicLaw.in_town(v, here()) and law.bounty(slot) == 0,
-		"three spells written, two swords hired and holding at the town's edge", "%s, hired %d, order %s, edge %s of %s" % [names, hired, band().order_of(slot), edge, road])
+		"three spells written, two swords hired and holding on the road into the town", "%s, hired %d, order %s, edge %s of %s" % [names, hired, band().order_of(slot), edge, road])
 	if hired < 1 or road == "":
 		await _end(j)
 		return
@@ -298,6 +299,7 @@ func _defence(wild: WildEncounters, road: String, law: ValleyLaw) -> void:
 		print("INFO cast at %s, %.1f m off, eyes %d, a foe on him %s: %s" % [f.id, d, eyes, on_him, r])
 		if String(r.get("crime", "")) == "unlicensed" and eyes > 0:
 			got.append(String(r.what))
+			stood = here()
 			saw += eyes
 			closest = minf(closest, d)
 	_gate("MD1", n >= 2 and got.size() == 2 and got.all(func(w: String) -> bool: return w == "defence") and MagicLaw.in_town(v, here())
@@ -331,16 +333,20 @@ func _worst() -> Dictionary:
 # ------------------------------------------------------------------ MD2
 
 func _alone(law: ValleyLaw) -> void:
-	await LJ.walk_to(self, v, edge, 0.0)
+	if stood != Vector3.INF:
+		await LJ.walk_to(self, v, stood, 0.0)
 	await _secs(4.0)
 	var foe_near := MagicLaw.defending(v, slot, here())
 	var said: Array = []
 	var t0 := Time.get_ticks_msec()
 	while said.size() < 2 and Time.get_ticks_msec() - t0 < 150000:
 		if eyes_now() == 0:
+			var q := _seen_place()
+			if Time.get_ticks_msec() - t0 > 15000 and q != Vector3.INF:
+				await LJ.walk_to(self, v, q, 0.0)
 			await _secs(0.5)
 			continue
-		var out := edge + (camp - edge).normalized() * 12.0 + Vector3(0.0, 7.0, 0.0)
+		var out := here() + (camp - edge).normalized() * 12.0 + Vector3(0.0, 7.0, 0.0)
 		var r := await _flame(func() -> Vector3: return out)
 		if String(r.get("what", "")) in ["warned", "charged", "defence"]:
 			said.append(String(r.what))
@@ -366,8 +372,9 @@ func _mends() -> void:
 		return
 	var m: Dictionary = w.m
 	var hero := v.player_actor
-	await LJ.walk_to(self, v, body(m).global_position, 1.2)
-	await _secs(1.0)
+	await J.press(self, &"warband_follow")         # as they walk with him: behind him and to the side
+	await LJ.walk_to(self, v, edge + (edge - camp).normalized() * 6.0, 0.0)
+	await _secs(5.0)
 	hero.vitals.hp = minf(hero.vitals.hp, hero.vitals.max_hp - 40.0)
 	var r_out := {}
 	for school: String in ["Flame", "Sanctity"]:
@@ -383,10 +390,12 @@ func _mends() -> void:
 	var f: Array = r_out.Flame
 	var s: Array = r_out.Sanctity
 	_gate("MD3", f[0] and s[0] and absf(float(f[1])) < 0.5 and float(s[1]) >= minf(20.0, float(w.hurt) - 0.5) and float(s[2]) > 15.0,
-		"his Sanctity Mantle mends the hurt sword beside him and himself; a Flame Mantle nobody",
+		"his Sanctity Mantle mends the hurt sword who follows him and himself; a Flame Mantle nobody",
 		"%s was %.0f down; [cast, sword, self, metres off] Flame %s, Sanctity %s" % [m.name, w.hurt, f, s])
 
 	# ---- the wall: hallowed ground
+	await J.press(self, &"warband_hold")
+	await _secs(2.0)
 	w = _worst()
 	if w.is_empty():                               # mended whole: the same sword, hurt again as the fight hurt him
 		body(m).vitals.hp = body(m).vitals.max_hp - 30.0
@@ -405,8 +414,8 @@ func _mends() -> void:
 	var off_m := SpellField._flat(body(m).global_position, up[0].pos) if not up.is_empty() else INF
 	# away from it: he calls the sword after him, and the ground mends him no more
 	await J.press(self, &"warband_follow")
-	await LJ.walk_to(self, v, edge + (edge - camp).normalized() * 9.0, 0.0)
-	await _secs(3.0)
+	await LJ.walk_to(self, v, here() + (edge - camp).normalized() * 9.0, 0.0)
+	await _secs(4.0)
 	body(m).vitals.hp = minf(body(m).vitals.hp, body(m).vitals.max_hp - 10.0)
 	before = _hp(m)
 	await _secs(4.0)
