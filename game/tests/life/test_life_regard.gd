@@ -405,7 +405,7 @@ func _run() -> void:
 	for kd: String in ["guard", "trader"]:
 		var who := await _talk_kind([kd])
 		if who != "":
-			texts[kd] = String(_greet().get("text", "")) if _in("talk", "warden", kd, _greet().get("text", "")) else "? " + String(_greet().get("text", ""))
+			texts[kd] = String(_greet().get("text", "")) if _in("talk", "warden", kd, _greet().get("text", "")) else "NOT OF THE POOL: " + String(_greet().get("text", ""))
 		await _end_talk()
 	await _talk_same()
 	var g4 := _greet()
@@ -421,7 +421,7 @@ func _run() -> void:
 	var g4s := _greet()
 	await _end_talk()
 	v.session.deeds.store.nudge_rel(npc_s, v.session.deeds.person_of(slot), 300 + op0)
-	var all4: bool = String(g4n.get("news", "")) == "warden" and texts.size() == 2 and not str(texts).contains("? ") and String(g4.get("regard", "")) == "warden" \
+	var all4: bool = String(g4n.get("news", "")) == "warden" and texts.size() == 2 and not str(texts).contains("NOT OF THE POOL") and String(g4.get("regard", "")) == "warden" \
 		and _in("talk", "warden", kind, g4.get("text", "")) and title == "Warden" and _in("talk", "warden", "sour", g4s.get("text", ""))
 	_gate("RG4", all4, "a Warden is spoken to as one, by each in his own way, and by one who dislikes him as he pleases",
 		"news: %s | %s | %s: %s | sour %s: %s" % [g4n.get("text", ""), str(texts), same, g4.get("text", ""), sour_key, g4s.get("text", "")])
