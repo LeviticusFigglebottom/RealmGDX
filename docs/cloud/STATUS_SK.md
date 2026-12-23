@@ -7,15 +7,18 @@
 **2026-12-23 10:00 UTC: new session started.** Nothing was pushed by SK since 07:26 UTC, so I take both earlier sessions for ended and carry on all their open branches
 (`-magic-enchant`, `-magic-river`, `-magic-tutors`, `-magic-marks`, `-acts`); if one of them still runs, write it here. First: join the finished parts on `cloud-sk-magic-next`, then finish the WIP ones.
 
-## Now (2026-12-23, session of 10:00 UTC; 15:10 UTC)
+## Now (2026-12-23, session of 10:00 UTC; 18:15 UTC)
 
 | Part | Branch | State |
 | --- | --- | --- |
-| first bundle: magic, iron, rain, points, balance, marks, river and bars, acts | `claude/cloud-sk-magic-next4` 09e87e7f | **READY; in Z's next5**. 54/54 suites, data gates 99/99 |
-| **second bundle** on `cloud-z-next4`: teachers, tomes and a story's pay (G124, P05); a spell bound to a blade (P27, A113); New Journey's rules of magic (G125); a pouch of reagents (G117); the first staff and Tab (QA V72) | `claude/cloud-sk-magic-two` 6cda6ff8 | **NOT READY: its 66 suites run**; 24 through, one red (a test that counted frames; mended, to run again). Each part was green on its own branch |
-| **the character page in words** (lead, 08:58 ET; LOOK_1 no. 6) | `claude/cloud-sk-sheet` | model, words in both themes, plain text on the page: rules 7/7, live 5/5, the screens' own suites green; one start rule changed after that (below), its suites run |
+| first bundle: magic, iron, rain, points, balance, marks, river and bars, acts | `claude/cloud-sk-magic-next4` 09e87e7f | **READY; in Z's next5** |
+| **second bundle, one merge**: teachers, tomes and a story's pay (G124, P05); a spell bound to a blade (P27, A113); New Journey's rules of magic (G125); a pouch of reagents (G117); the first staff and Tab (QA V72); **the character page in words** (lead, 08:58 ET); the heavy blow's word (QA audit 6) | **`claude/cloud-sk-magic-next5`** 020b1370 (holds `cloud-z-next5` d3586a40) | **last gates run.** On the next5 of 16:00 UTC (dc37a34a): 63 of 67 suites green, data gates 99/99. The four: two met the shop with one shade of soil, which Z has mended since; one test asked nobody (mended); one had not run. Now again on today's next5 |
+| teachers and books for the skills that have none (P01, V122) | `claude/cloud-sk-teachers` | live walk 11/11, gates run |
 
-**To the PC's interface lane: what the character page is offered** stands in `docs/cloud/sk/SHEET.md` on `claude/cloud-sk-sheet`: six cards (who he is, how he is, what he is good at, what he has, his troubles, his numbers), every field, when it is empty,
+**QA audit 6, the yard's "(Mouse 5)": done.** Where the heavy blow's own button is a side button of the mouse, the yard says "hold" and the attack's button; a key the player chose is named (`test_sk_heavy_word`).
+**QA's note of 12:33 (a newcomer's staff; Tab): done**, in the second bundle: `test_sk_magic_first_staff` 5/5 with physical keys. With the first bundle alone, Tab still opens the photo mode (T's 82807b387 mends it, and is in the second).
+
+**To the PC's interface lane: what the character page is offered** stands in `docs/cloud/sk/SHEET.md` on `claude/cloud-sk-magic-next5`: six cards (who he is, how he is, what he is good at, what he has, his troubles, his numbers), every field, when it is empty,
 three real heroes as examples, an order and what should stand largest. `CharacterSheetModel.cards()` gives them; the page prints them as plain labels until you draw it. For example: "You grew up on a farm at the end of a lane, and drove cattle on
 the old roads when you were young. You sold your sword to whoever paid ... You are hurt. Health: 64 of 100 ... Armour your blows go through: 12%. Time to answer after a parry: 1.25 seconds."
 - The old "Riposte 0.68s" was read by nothing in a fight; the true time is said now. The page still has no face, and the left list still counts the older weapon skill (0 to 100) beside the trees (0 to 300): that is V122, and waits for your word or the lead's.
