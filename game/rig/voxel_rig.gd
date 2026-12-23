@@ -1305,6 +1305,7 @@ func _arm_off_hilt() -> void:
 
 ## An arm that swings back stops short of what is slung there: elbow, forearm and hand keep before the board and the bow.
 const ARM_ROUND := 0.07
+var reaching := Vector2.ZERO          # right, left: how far a hand is on its way to what is there (RigActor._put_away)
 
 
 func _arm_off_back() -> void:
@@ -1329,6 +1330,7 @@ func _arm_off_back() -> void:
 					deep = maxf(deep, GearSeat.into(at, trunk.affine_inverse() * p, ARM_ROUND))
 				if deep > 0.0:
 					want = maxf(want, deep / maxf(sh.distance_to(p), 0.2))
+			want *= 1.0 - (reaching.x if sfx == "_r" else reaching.y)
 			if want < 0.004:
 				break
 			var right := _body.global_basis.x.normalized() if arm.is_inside_tree() else Vector3.RIGHT

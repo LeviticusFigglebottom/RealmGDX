@@ -1137,9 +1137,13 @@ func _put_away(dt: float) -> void:
 		elif anim.reach_t < 0.0:
 			anim.reach_t = 0.0
 			anim.reach_back = weapon == null or ArmsWorn.on_back(weapon)
-		elif anim.reach_t >= RigAnimator.REACH_S * 0.5:
+			anim.reach_draws = not want
+			anim.reach_left = weapon != null and (weapon.get_meta(&"in_hand_at") if weapon.has_meta(&"in_hand_at") else weapon.get_parent().name) == &"weapon_l"
+		elif anim.reach_t >= anim.reach_s() * 0.5:
 			rig.stowed = want
 	anim.stowed = rig.stowed
+	var over := anim.reach_w if anim.reach_t >= 0.0 and anim.reach_back and not anim.reach_plain else 0.0
+	rig.reaching = Vector2(0.0, over) if anim.reach_left else Vector2(over, 0.0)
 	anim.long_skirt = rig.long_skirt
 	anim.hilt_by_hand = rig.long_skirt and rig.hilt_at_left()
 
