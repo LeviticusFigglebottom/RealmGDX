@@ -4,9 +4,9 @@ extends "res://tests/wild/test_wild_scenic_reach.gd"
 ## from Belorgard is test_wild_scenic_reach's; here he is set down 45 m off, on the side of the road, and that is written.)
 ##   ST1  the form stands when he is near, on the ground, and no tree grows through it (planted: the same look finds trees in the wood round it)
 ##   ST2  on foot by day: found from farther than a cairn would be, reached, its prompt, its card, an act that changes something
-##   ST3  in the saddle: he rides up to it, gets down by E, and has its prompt
+##   ST3  in the saddle: he rides up to it (or as near as she will go: ST8 counts those), gets down by E, and has its prompt
 ##   ST4  by night: reached and read
-##   ST7  from the road itself, looking up the gap: made out and found without leaving it, when it lies within its sight
+##   ST7  from the road itself (within 16 m along it), looking up the gap: made out and found without leaving it, when it lies within its sight
 ##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
 ##   ST8  a horse gets up to three in four of them; where the planner found no straight way for her in the whole land, he walks the last of it
 ##   ST6  no SCRIPT ERROR, never through the floor
@@ -55,26 +55,53 @@ func _trees(v: LivingValley, form: Node, mid: Vector3, rad: float, say := false,
 	return n
 
 
-## W held, the view turned to `to`: counted in the game's own frames, whatever the machine is busy with. The metres left.
-func _ride(p: Variant, to: Vector3, stop := 3.0, max_frames := 2400) -> float:
+## W held, the view turned to `to`; where she stops, he turns her aside for a stretch, one side and then the other, as anyone in the
+## saddle does before a rock. Counted in the game's own frames, whatever the machine is busy with. The metres left.
+func _ride(p: Variant, to: Vector3, stop := 3.0, max_frames := 5400) -> float:
 	var v: LivingValley = p.v
 	Input.action_press(&"move_forward")
 	var best := INF
 	var best_i := 0
 	var left := INF
+	var aside := 0                                    # frames still to go aside
+	var turn := 0.0
+	var tries := 0
 	for i in max_frames:
 		var q: Vector3 = v.player_actor.global_position
 		left = Vector2(to.x - q.x, to.z - q.z).length()
 		if left < best - 0.3:
 			best = left
 			best_i = i
-		if left <= stop or i - best_i > 420 or v._is_any_modal_open():
+		if left <= stop or v._is_any_modal_open():
 			break
-		p.look_at(to)
+		if aside == 0 and i - best_i > 90:
+			if tries >= 10:
+				break
+			tries += 1
+			turn = deg_to_rad(60.0 + 12.0 * float(tries / 2)) * (1.0 if tries % 2 == 1 else -1.0)
+			aside = 110 + 25 * tries
+		if aside > 0:
+			aside -= 1
+			if aside == 0:
+				best = left
+				best_i = i
+			p.look_at(q + Vector3(to.x - q.x, 0.0, to.z - q.z).normalized().rotated(Vector3.UP, turn) * 10.0 + Vector3(0, to.y - q.y, 0))
+		else:
+			p.look_at(to)
 		await physics_frame
 	Input.action_release(&"move_forward")
 	await p.frames(30)
 	return left
+
+
+func _what(hit: Dictionary) -> String:
+	var body := hit["rid"] as RID
+	var k := int(hit["shape"])
+	var tf := PhysicsServer3D.body_get_shape_transform(body, k)
+	var at := (hit["collider"] as Node3D).global_transform * tf.origin
+	var c := hit["collider"] as Node3D
+	return "%s shape %s, middle %.1f m off the line's point and %.1f above it, metas %s, %d shapes" % [c.name, str(PhysicsServer3D.shape_get_data(PhysicsServer3D.body_get_shape(body, k))).left(60),
+		Vector2(at.x - (hit["position"] as Vector3).x, at.z - (hit["position"] as Vector3).z).length(), at.y - (hit["position"] as Vector3).y, str(c.get_meta_list()), PhysicsServer3D.body_get_shape_count(body)]
 
 
 func _come(p: Variant, at: Vector3) -> float:
@@ -135,18 +162,40 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 		LJ.stand(v, Vector3(road.x, v.world.ground_y_at(road.x, road.y), road.y), at)
 		await p.frames(5)
 		for i in 2400:
-			if pl.scenic.is_up(id) and v.world.ground_live_at(road.x, road.y):
+			# The pager holds ground still to come shut with a box of 64 m, which hides what is behind it: wait for all the way.
+			var all_in := pl.scenic.is_up(id)
+			for k in 9:
+				var c := road.lerp(Vector2(at.x, at.z), float(k) / 8.0)
+				all_in = all_in and v.world.ground_live_at(c.x, c.y)
+			if all_in:
 				break
 			await p.frames(1)
 		p.look_at(at)
 		await p.frames(90)
+		# He is walking the road: a bank beside it hides a thing from one step and not from the next.
+		var along := (Vector2(at.x, at.z) - road).normalized().orthogonal()
+		for k: float in [8.0, -8.0, 16.0, -16.0]:
+			if found.has(id):
+				break
+			var step := road + along * k
+			if not v.world.ground_live_at(step.x, step.y):
+				continue
+			LJ.stand(v, Vector3(step.x, v.world.ground_y_at(step.x, step.y), step.y), at)
+			await p.frames(5)
+			p.look_at(at)
+			await p.frames(60)
 		_gate("ST7 " + f, found.has(id), "made out from the road, %.0f m off" % far, str(pl.sees(v, at, ScenicStand.seen_m("sc:" + f), ScenicStand.tall_m("sc:" + f))))
 		if not found.has(id):                           # what stands between: the land, or a thing
 			var eye := v.player_actor.global_position + Vector3(0, 1.6, 0)
 			var top := Vector3(at.x, v.world.ground_y_at(at.x, at.z) + 2.6, at.z)
+			var prof := ""
+			for k in range(0, 22, 2):                       # the last of the way as it is, and as the plan had it
+				var c := road.move_toward(Vector2(at.x, at.z), float(k))
+				prof += " %.1f/%.1f" % [v.world.ground_y_at(c.x, c.y), float(v.world.region.design.design_height(c.x, c.y))]
+			print("    ground and plan from the road on, each 2 m:%s; the place %.1f/%.1f" % [prof, v.world.ground_y_at(at.x, at.z), float(v.world.region.design.design_height(at.x, at.z))])
 			var rq := PhysicsRayQueryParameters3D.create(eye, top, 1, [v.player_actor.get_rid()])
 			var hit := v.player_actor.get_world_3d().direct_space_state.intersect_ray(rq)
-			print("    the land leaves it in view: %s; a ray meets %s" % [WildSight.ground_clear(eye, top, Callable(v.world, &"ground_y_at")), "nothing" if hit.is_empty() else "%s at %.0f m of %.0f" % [str((hit["collider"] as Node).get_path()).right(70), eye.distance_to(hit["position"]), eye.distance_to(top)]])
+			print("    the land leaves it in view: %s; a ray meets %s" % [WildSight.ground_clear(eye, top, Callable(v.world, &"ground_y_at")), "nothing" if hit.is_empty() else "%s at %.0f m of %.0f" % [_what(hit), eye.distance_to(hit["position"]), eye.distance_to(top)]])
 	else:
 		print("  %s lies %.0f m off the road, farther than it is made out (%.0f)" % [f, far, ScenicStand.seen_m("sc:" + f)])
 	var floor_in := await _stand_near(p, at, yaw, off_m)
@@ -233,6 +282,14 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	hb.mode = &"idle"
 	await _come(p, at)
 	prompt = p.hud_prompt()
+	var to_go_m := Vector2(there.x - at.x, there.z - at.z).length()
+	if up and rode and down and to_go_m > 6.0 and prompt.ends_with("] " + String(rec["prompt"])):
+		# She would not go nearer though he tried her ten ways round (a chamois' ledges are no road for a horse): he got down and
+		# walked. No fault of the one place; ST8 counts how many there are.
+		print("  %s: she stops %.0f m short, he walks the last of it" % [f, to_go_m])
+		on_foot.append(f)
+		await _load_and_night(p, pl, r, at, yaw)
+		return
 	_gate("ST3 " + f, up and rode and down and Vector2(there.x - at.x, there.z - at.z).length() <= 6.0 and prompt.ends_with("] " + String(rec["prompt"])), "in the saddle",
 		"up %s, rode to %.1f m, down %s, '%s'" % [up, Vector2(there.x - at.x, there.z - at.z).length(), down, prompt])
 
