@@ -403,6 +403,9 @@ $godotSuites = @(
     @{ Name = "test_play_log"; Script = "res://tests/playlog/test_play_log.gd" },
     @{ Name = "test_journey_rules_page"; Script = "res://tests/ui/test_journey_rules_page.gd" },
     @{ Name = "test_journey_forecast"; Script = "res://scenes/menu/tests/test_journey_forecast.gd" },
+    # Cloud T: rules that clash are told with advice, a changed realm is called custom, a size above the tried one is warned of; the web view stand-in says it is away.
+    @{ Name = "test_journey_clash"; Script = "res://scenes/menu/tests/test_journey_clash.gd" },
+    @{ Name = "test_web_view_stub"; Script = "res://tests/ui/test_web_view_stub.gd" },
     @{ Name = "test_vault_key_as_told"; Script = "res://scenes/dungeon/tests/test_vault_key_as_told.gd" },
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },

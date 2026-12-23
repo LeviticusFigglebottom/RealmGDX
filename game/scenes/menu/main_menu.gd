@@ -2530,6 +2530,7 @@ func _build_realm_page() -> void:
 	_preset_forecast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_preset_forecast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	seed_row.add_child(_preset_forecast_lbl)
+	_wizard_body.add_child(_custom_line())
 	_wizard_body.add_child(_forecast_line())
 
 	_build_setting_row()
@@ -2539,7 +2540,36 @@ func _build_realm_page() -> void:
 
 ## Cloud T (GAME_PLAN 5.4): twenty years of the realm under the rules as they stand, told on both pages that set them.
 func _forecast_line() -> Control:
-	return JourneyForecast.make(schema_config, func() -> int: return JourneyKnobsT.prologue_years(schema_config))
+	var f := JourneyForecast.make(schema_config, func() -> int: return JourneyKnobsT.prologue_years(schema_config))
+	f.advice_taken.connect(func() -> void: _update_preset_forecast_label(true))
+	return f
+
+
+## Cloud T (P103): the realm's name on this page: custom once the player changed one of its rules, by the same reading as
+## the Chronicle's book (JourneyRules). What the way to begin sets by itself is no change of the player's.
+func realm_name() -> String:
+	return JourneyRules.realm_name(_preset_label(schema_config.active_preset_id), schema_config.get_user_overrides(), _way_rules())
+
+
+func _way_rules() -> Dictionary:
+	return JourneyExperiences.find(experience_id).get("rules", {})
+
+
+func _custom_line() -> Control:
+	var l := _label("", &"", true)
+	l.name = "CustomRealmLine"
+	l.visible = false
+	return l
+
+
+func _sync_custom_line() -> void:
+	var l := _wizard_body.get_node_or_null(^"CustomRealmLine") as Label if _wizard_body != null else null
+	if l == null:
+		return
+	var n := JourneyRules.changed_count(schema_config.get_user_overrides(), _way_rules())
+	l.visible = n > 0
+	if n > 0:
+		l.text = UiPanelModel.shared_strings().tr_plural("menu.realm.custom_line", n, {"realm": _preset_label(schema_config.active_preset_id), "count": n})
 
 
 ## The setting, only when more than one has a world to begin in.
@@ -2593,7 +2623,8 @@ static func _theme_tagline_for_pack(pack: Dictionary) -> String:
 
 func _update_preset_forecast_label(run_live := false) -> void:
 	_crowns_may_have_changed()
-	var preset_lbl := _preset_label(schema_config.active_preset_id)
+	var preset_lbl := realm_name()
+	_sync_custom_line()
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and not _on_origin_page():
 		_wizard_status_lbl.text = "%s · Seed %d" % [preset_lbl, schema_config.active_seed]
 	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl):
@@ -3120,6 +3151,11 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 		})
 	else:
 		_advanced_body.add_child(_forecast_line())
+		var ahead := _advanced_body.get_child(0) as JourneyForecast
+		ahead.advice = false                    # this page's own panel tells the clashes, each time the rules are weighed anew
+		ahead.reckoned.connect(func(ok: bool, report: String) -> void:
+			if schema_ui_handle.has("forecast_hits_vb"):
+				schema_config.display_forecast_in_ui(schema_ui_handle, schema_config.weighed(ok, report)))
 		schema_ui_handle = schema_config.build_ui(_advanced_body, {
 			"default_tier": "basic",
 			"compact": false,

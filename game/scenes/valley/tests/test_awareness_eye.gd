@@ -27,6 +27,7 @@ var v: LivingValley
 class Store extends RefCounted:
 	var seed := 77
 	var tick := 0
+	var events := {}                       # no deed yet at this tick (CrimeWitness.deeds_this_tick)
 	func knob(_k: String, d: Variant) -> Variant:
 		return d
 	func first_name(id: int) -> String:
