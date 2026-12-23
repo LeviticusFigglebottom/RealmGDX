@@ -1,4 +1,4 @@
-# Result 1223_063307_bossviews (part, 07:18 UTC)
+# Result 1223_063307_bossviews (part, 07:21 UTC)
 - branch: claude/prod-weapons-both-views @ ac0fc425; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 4 pass, 0 red; SCRIPT ERROR 0; leaks at exit: none
 
