@@ -1301,7 +1301,8 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 	var row := _styled_panel(Color("#1d1712"), Color("#4f402e"), 6 if compact else 8)
 	row.name = "KnobRow_" + key.replace(".", "_")
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.tooltip_text = String(RULE_DOCS.get(key, _player_doc(doc)))
+	var plain := JourneyWords.page_line(key)       # V02: what a player will see of it, for every offered rule
+	row.tooltip_text = String(RULE_DOCS.get(key, plain if plain != "" else _player_doc(doc)))
 
 	var row_vb := VBoxContainer.new()
 	row_vb.add_theme_constant_override(&"separation", 2)
@@ -1337,10 +1338,9 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 	name_hb.add_child(exp_badge["panel"])
 
 	if not compact:
-		var short_doc := String(RULE_DOCS.get(key, _player_doc(doc)))
-		if short_doc.length() > 170:
-			short_doc = short_doc.substr(0, 167).strip_edges() + "..."
-		left_vb.add_child(_make_label(short_doc, 14, Color("#bfb4a0"), true))
+		var line_lbl := _make_label(plain if plain != "" else String(RULE_DOCS.get(key, _player_doc(doc))), 14, Color("#bfb4a0"), true)
+		line_lbl.name = "RuleLine"
+		left_vb.add_child(line_lbl)
 
 	# Dynamic type-specific widget
 	var ctrl_holder := HBoxContainer.new()
@@ -1509,7 +1509,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 		"type": ktype,
 		"group": group_id,
 		"tier": tier,
-		"doc_lower": (doc + " " + rule_label(key)).to_lower(),
+		"doc_lower": (doc + " " + plain + " " + rule_label(key)).to_lower(),
 		"row": row,
 		"key_label": meta_lbl,
 		"controls": controls,

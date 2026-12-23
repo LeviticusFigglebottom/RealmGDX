@@ -54,6 +54,7 @@ const CASTER_KEYS: Array[String] = [
 	"magic.cost_scale", "magic.backlash", "magic.cast_variance", "magic.will_regen", "magic.schools",
 	"magic.cell_cap", "magic.cells_per_second", "magic.burning_cells_cap", "perf.matter_radius_m",
 	"sim.fire_response", "sim.fire_response_delay_s", "systems.fire_spread",
+	"systems.magic", "magic.prevalence",
 ]
 
 ## NotablesV2Sim.configure keys (Council politics, plots, elections, succession crises & law harshness).

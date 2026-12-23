@@ -4903,6 +4903,10 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		return {"ok": false}
 	if element == "arcane":
 		element = _valley_spells().element_of(local_slot)
+	if _valley_spells().magic_silent():            # a journey begun without magic: the staff is a stick, no bolt flies
+		_set_staff_rig_charge(0.0)
+		_staff_charge_t = 0.0
+		return {"ok": false, "spell": _valley_spells().cast(local_slot, player_actor.global_position, player_actor.global_position)}
 	var clamped_c := clampf(charge_amount, 0.3, 1.0)
 	_set_staff_rig_charge(clamped_c)
 	var mv := weapon_loadout.get_active_moveset()

@@ -45,8 +45,9 @@ static func entries(preset: String, seed_val: int, overrides: Dictionary, way: D
 			continue
 		var was: Variant = usual.get(key, kd.get("default"))
 		var now: Variant = overrides.get(key, was)
+		var plain := JourneyWords.page_line(key)        # the line it had on New Journey's page
 		var row := {"kind": "rule", "key": key, "name": sc.rule_label(key), "value": value_words(kd, now), "was": value_words(kd, was),
-			"doc": String(M6SchemaConfig.RULE_DOCS.get(key, M6SchemaConfig._player_doc(String(kd.get("doc", "")))))}
+			"doc": plain if plain != "" else String(M6SchemaConfig.RULE_DOCS.get(key, M6SchemaConfig._player_doc(String(kd.get("doc", "")))))}
 		if not M6SchemaConfig._values_equal(now, was):
 			row["kind"] = "changed"
 			row["by_way"] = way.has(key) and M6SchemaConfig._values_equal(now, way[key])
