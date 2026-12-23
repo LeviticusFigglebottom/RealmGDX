@@ -11,27 +11,43 @@ line, a tale, a form or an outcome (`test_wild_scenic` SC1).
   care (a place looked after is spoken of in town); the other is often a taking, with a price: an ill omen, a hurt, or the
   place bare for days. The effects are those the wild places had; nothing new to learn.
 
-## The ten that stand (2026-12-23)
+## The 24 that have a form (2026-12-23)
 
-Chosen from the table for being furthest from anything the game has, and from each other: one lone thing a man made, one crowd, one
-pendulum, one sphere, one farm adrift, one mast of flags, one shop counter on ice, one drift of colour, one light that beats by night, one thing too small to see.
+**First the ten furthest** from anything the game has and from each other: one lone thing a man made, one crowd, one pendulum, one sphere, one farm adrift, one mast of flags, one shop
+counter on ice, one drift of colour, one light that beats by night, one thing too small to see. **Then every place a player can meet today**: on the seeds looked at (5 and 11) the
+country has six lands (birch hills, highland moor, mixed forest, pine upland, temperate meadow, witchwood), so twelve of the 74 stand in it, and all twelve have a form (marked *).
+**Then four more** for lands to come.
 
 | Place | What carries it | What moves | By night |
 | --- | --- | --- | --- |
 | `door_in_sand` | carved frame, blue leaf, brass ring, a pot of dried paint | a cat beside it | - |
 | `one_tree` | a rope fence and a signboard round a tree as high as a knee | the owl on the board | - |
-| `scarecrow_wedding` | twenty guests, a bride, a groom, each dressed for themselves | veil and hems, barley, crows | - |
+| `scarecrow_wedding` * | twenty guests, a bride, a groom, each dressed for themselves | veil and hems, barley, crows | - |
 | `long_swing` | a leaning red fin 11 m tall with a lip | the swing, one breath in six seconds | - |
 | `down_moon` | a chalk ball twice a man's height, the groove it rolls in | two sheep | shows white |
 | `stray_field` | a raft of logs with beans, cabbages, sunflowers, a hut, a gate | leaves | - |
-| `eleven_shirts` | a mast with four yards | eleven shirts, with the game's own wind | - |
-| `returned_things` | seven boulders on stems of ice, laid with what was lost | meltwater | - |
+| `eleven_shirts` * | a mast with four yards | eleven shirts, with the game's own wind | - |
+| `returned_things` | seven boulders on stems of ice, laid with what was lost | - | - |
 | `glass_shore` | three hundred glass balls on shingle | those afloat ride and knock | - |
-| `lamp_trees` | three mangroves on their roots | leaves | a hundred and fifty fireflies beating as one, and their light |
+| `lamp_trees` | three mangroves on their roots | leaves | fireflies beating as one, and their light |
+| `acorn_bank` * | a silver trunk set with hundreds of acorns, a brass plate | a bird | - |
+| `gourd_council` * | nineteen carved faces in a ring, no two cut alike, one not cut yet | leaves | all of them lit, flickering |
+| `hay_cathedral` * | a shaggy loaf 6 m high under a thatch cap, ladder, nook | two cats, straw | - |
+| `borrowed_axe` * | an oak with a lip of bark grown over the iron | the coat | - |
+| `letter_trees` * | nine birches in a row with six lines of names each | leaves | - |
+| `crooked_house` * | a leaning black cottage on a bird's feet, the furrows behind it | - | its one round window |
+| `answering_hollow` * | two rings of white birches with black eyes, a wall with a gap | gold leaves still falling | - |
+| `two_crofts` * | one kept house and one ruin back to back on one chimney | a sheep | the window, the embers |
+| `stump_school` * | eleven stumps and a tall one, slates, a bell | the bell | - |
+| `echo_saw` * | a shingled shed, one pale plank on the bench, two hats | the wheel turns | - |
+| `bell_field` | forty bells on a wire between two bent larches | every bell to its own time | - |
+| `hour_graves` | a black needle 9 m tall, twelve slabs in half a ring | its shadow, with the game's own sun | - |
+| `basket_shop` | a limestone needle 13 m tall with trees for hair | the basket and its rope | - |
+| `leashed_stone` | a rock 9 m up on a ship's chain | it rides and tugs, pebbles rise | - |
 
-Code: `game/world/wild/places/scenic_forms.gd` (the shapes, on workers), `scenic_stand.gd` (up within 260 m, gone beyond 330 m), shades in
+Code: `game/world/wild/places/scenic_forms.gd` and `scenic_forms_b.gd` (the shapes, on workers), `scenic_stand.gd` (up within 260 m, gone beyond 330 m), shades in
 `data/themes/fantasy/lands/scenic_palette.json`, shader `scenic_form.gdshader`. The woods keep off their ground (`NaturePlaces.hold`). They turn
-their open side to the nearest road, stand on the most level ground there is, follow what slope is left, and are found from as far off as they are tall and strange (70 to 160 m).
+their open side to the nearest road, stand on the most level ground there is, follow what slope is left, and are found from as far off as they are tall and strange (60 to 170 m).
 To look at them: `scenic_studio.gd` (its head says how). Every other scenic place still has a plain cairn.
 
 Sounds wanted (AU): shirts beating, the swing's rope, glass knocking on glass, crows at the wedding; later bells (`bell_field`), the blowhole's note, the

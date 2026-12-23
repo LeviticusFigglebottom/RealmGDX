@@ -47,6 +47,28 @@ func _trees(v: LivingValley, form: Node, mid: Vector3, rad: float) -> int:
 	return n
 
 
+## W held, the view turned to `to`: counted in the game's own frames, whatever the machine is busy with. The metres left.
+func _ride(p: Variant, to: Vector3, stop := 3.0, max_frames := 2400) -> float:
+	var v: LivingValley = p.v
+	Input.action_press(&"move_forward")
+	var best := INF
+	var best_i := 0
+	var left := INF
+	for i in max_frames:
+		var q: Vector3 = v.player_actor.global_position
+		left = Vector2(to.x - q.x, to.z - q.z).length()
+		if left < best - 0.3:
+			best = left
+			best_i = i
+		if left <= stop or i - best_i > 420 or v._is_any_modal_open():
+			break
+		p.look_at(to)
+		await physics_frame
+	Input.action_release(&"move_forward")
+	await p.frames(30)
+	return left
+
+
 func _come(p: Variant, at: Vector3) -> float:
 	var left: float = await _hike(p, at)
 	p.look_at(at)
@@ -89,6 +111,8 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	var found: Dictionary = pl.store(v).slot(v.local_slot)["discovered"]
 	var known0 := found.has(id)
 	var floor_in := await _stand_near(p, at, yaw, OFF_M)
+	if not floor_in:                                  # a busy machine: the ground gets another while
+		floor_in = await ground_ready(p, v.player_actor.global_position, at)
 	for i in 600:
 		if pl.scenic.is_up(id):
 			break
@@ -102,7 +126,7 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	for k in 12:
 		var q := mid + Vector3(cos(TAU * k / 12.0), 0, sin(TAU * k / 12.0)) * (rad + 9.0 + 6.0 * float(k % 3))
 		round_it += _trees(v, node, Vector3(q.x, v.world.ground_y_at(q.x, q.z), q.z), 6.0)
-	_gate("ST1 " + f, floor_in and node != null and inside == 0 and absf(node.global_position.y - v.world.ground_y_at(mid.x, mid.z)) < 0.05, "stands on the ground, no tree through it", "%d inside, %d round it, at %s" % [inside, round_it, str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
+	_gate("ST1 " + f, floor_in and node != null and inside == 0 and absf(node.global_position.y - v.world.ground_y_at(mid.x, mid.z)) < 0.05, "stands on the ground, no tree through it", "floor %s, %d inside, %d round it, ground %.2f, at %s" % [floor_in, inside, round_it, v.world.ground_y_at(mid.x, mid.z), str(node.global_position.snappedf(0.1)) if node != null else "nowhere"])
 	var seen_at := found.has(id)
 	var left := await _come(p, at)
 	var prompt: String = p.hud_prompt()
@@ -133,7 +157,9 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	await p.key("E")
 	await p.frames(60)
 	var up := vm.is_mounted(v.local_slot)
-	left = await _come(p, at)
+	var from: Vector3 = v.player_actor.global_position
+	left = await _ride(p, at)
+	print("  rode from %s to %s, %.1f m left" % [str(from.snappedf(0.1)), str(v.player_actor.global_position.snappedf(0.1)), left])
 	var rode := vm.is_mounted(v.local_slot)
 	var there: Vector3 = v.player_actor.global_position
 	await p.frames(60)

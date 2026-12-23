@@ -274,9 +274,11 @@ func rope(a: Vector3, b: Vector3, rad: float, sag: float, role := "rope", steps 
 func patch(x: float, z: float, rx: float, rz: float, role: String, up := 0.02, tone := 1.0, sides := 14) -> void:
 	var ce := on(x, z, up)
 	var ring := PackedVector3Array()
+	var p1a := r() * TAU
+	var p2a := r() * TAU
 	for s in sides:
 		var a := TAU * float(s) / float(sides)
-		var q := rr(0.82, 1.10)
+		var q := 0.96 + 0.07 * sin(a * 3.0 + p1a) + 0.05 * sin(a * 5.0 + p2a) + rr(-0.02, 0.02)
 		ring.append(on(x + cos(a) * rx * q, z + sin(a) * rz * q, up * 0.5))
 	var t0 := r()
 	for s in sides:
@@ -517,7 +519,7 @@ func _f_scarecrow_wedding() -> void:
 # ------------------------------------------------------------------ the long swing
 
 ## Walls of rock from rings of corners, foot to top, banded like the canyon's.
-func _strata(rings: Array[PackedVector3Array], bands: Array[String]) -> void:
+func _strata(rings: Array[PackedVector3Array], bands: Array[String], streak := "") -> void:
 	for i in rings.size() - 1:
 		var lo := rings[i]
 		var hi := rings[i + 1]
@@ -534,7 +536,8 @@ func _strata(rings: Array[PackedVector3Array], bands: Array[String]) -> void:
 			nm = nm.normalized()
 			if nm.dot((lo[s] + lo[s2]) * 0.5 - ce) < 0.0:
 				nm = -nm
-			var cc := col(role, VoxelVolume.hash3(i, 5, sd + 3), rr(1.25, 1.38) * (0.88 + 0.12 * nm.y))
+			var run := streak != "" and VoxelVolume.hash3(s, int(float(i) * 0.16), sd + 77) > 0.80      # water has run down here
+			var cc := col(streak if run else role, VoxelVolume.hash3(i, 5, sd + 3), rr(1.25, 1.38) * (0.88 + 0.12 * nm.y))
 			cc.a = clampf(0.75 + 0.35 * nm.y, 0.3, 1.0)
 			var foot := Color(cc.r * 0.8, cc.g * 0.8, cc.b * 0.8, cc.a * 0.8)
 			var m2 := Vector2(ce.x, ce.z)

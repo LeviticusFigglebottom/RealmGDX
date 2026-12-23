@@ -81,7 +81,7 @@ func _gourd(rad: float, squash: float, face: int, lit := true) -> void:
 				q.append(Vector3(sin(th) * cos(ph) * rad * rib, (cos(th) + 0.95) * rad * squash, sin(th) * sin(ph) * rad * rib))
 			var mid := (q[0] + q[1] + q[2] + q[3]) * 0.25
 			var nm := (mid - Vector3(0, 0.95 * rad * squash, 0)).normalized()
-			var cc := col("gourd", VoxelVolume.hash3(posmod(i, 2), face, sd), 0.82 + 0.25 * nm.y)
+			var cc := col("gourd", VoxelVolume.hash3(3, face, sd), (0.80 + 0.22 * nm.y) * (1.0 if posmod(i, 2) == 0 else 0.90))
 			quad(q[0], q[1], q[2], q[3], nm, cc, cc, STONE)
 	limb(PackedVector3Array([Vector3(0, 1.88 * rad * squash, 0), Vector3(0.02, 2.05 * rad * squash + 0.03, 0.01), Vector3(0.06, 2.15 * rad * squash + 0.05, 0.02)]), PackedFloat32Array([0.05, 0.035, 0.025]), "bean", 5)
 	if not lit:
@@ -90,7 +90,7 @@ func _gourd(rad: float, squash: float, face: int, lit := true) -> void:
 		var up := clampf(y, -0.8, 0.8)
 		var ring := sqrt(maxf(1.0 - up * up, 0.05))
 		var ph := x / maxf(ring, 0.2)
-		return Vector3(sin(ph) * ring * rad * 1.005, (up + 0.95) * rad * squash, cos(ph) * ring * rad * 1.005)
+		return Vector3(sin(ph) * ring * rad * 1.04, (up + 0.95) * rad * squash, cos(ph) * ring * rad * 1.04)
 	_of(LAMP, func() -> void:
 		var wide := 0.26 + 0.05 * float(posmod(face, 3))
 		for s: float in [-1.0, 1.0]:
@@ -170,35 +170,37 @@ func _f_hay_cathedral() -> void:
 	# A loaf 6 m high, shaggy, with a combed thatch cap.
 	const RINGS := 9
 	var sides := 22
-	var ring_at := func(t: float, s: int) -> Vector3:
-		var a := TAU * float(s) / float(sides)
+	var ring_at := func(t: float, sf: float) -> Vector3:
+		var s := int(sf)
+		var a := TAU * sf / float(sides)
 		var belly := (1.0 + 0.10 * sin(t * PI)) * (1.0 - 0.10 * t)
 		var lump := 0.96 + 0.09 * VoxelVolume.hash3(posmod(s, sides), int(t * 20.0), sd)
 		return Vector3(cos(a) * 3.35 * belly * lump, 4.0 * t - (0.2 if t <= 0.0 else 0.0), sin(a) * 2.45 * belly * lump)
 	for j in RINGS - 1:
 		for s in sides:
-			var q0: Vector3 = ring_at.call(float(j) / float(RINGS - 1), s)
-			var q1: Vector3 = ring_at.call(float(j) / float(RINGS - 1), s + 1)
-			var q2: Vector3 = ring_at.call(float(j + 1) / float(RINGS - 1), s + 1)
-			var q3: Vector3 = ring_at.call(float(j + 1) / float(RINGS - 1), s)
+			var q0: Vector3 = ring_at.call(float(j) / float(RINGS - 1), float(s))
+			var q1: Vector3 = ring_at.call(float(j) / float(RINGS - 1), float(s + 1))
+			var q2: Vector3 = ring_at.call(float(j + 1) / float(RINGS - 1), float(s + 1))
+			var q3: Vector3 = ring_at.call(float(j + 1) / float(RINGS - 1), float(s))
 			var nm := Vector3((q0.x + q1.x) * 0.5, 0.4, (q0.z + q1.z) * 0.8).normalized()
-			var cc := col("straw", VoxelVolume.hash3(s, j, sd + 9), rr(0.86, 1.0))
+			var cc := col("straw", 0.5, rr(0.90, 0.98))
 			quad(q0, q1, q2, q3, nm, cc, cc, STONE)
-	for k in 620:
+	for k in 900:
 		var t := r() * 0.98
 		var a := r() * float(sides)
-		var o: Vector3 = ring_at.call(t, int(a))
+		var o: Vector3 = ring_at.call(t, a)
 		var u := Vector3(o.x, 0.0, o.z * 1.6).normalized()
 		if o.z > 1.3 and absf(o.x - 1.7) < 0.55 and o.y < 1.0:
 			continue
 		leaf(o - u * 0.05, u * 0.55 + Vector3(rr(-0.5, 0.5), -0.75, rr(-0.5, 0.5)), rr(0.28, 0.55), 0.07, u, col("straw", r(), 0.85), col("straw", r(), 1.15), 0.12)
+	turned(Vector3(0, 3.9, 0), PackedVector2Array([Vector2(0.0, 3.0), Vector2(0.7, 2.55), Vector2(1.5, 1.6), Vector2(2.15, 0.85)]), 18, "reed", STONE, 0.7, 0.74)
 	# The cap: four courses of long straw, a plaited ridge, ropes with stones against the wind.
 	for row in 5:
 		var y := 6.15 - 0.52 * float(row)
 		var out := 0.25 + 0.56 * float(row)
 		for s in 46 + row * 6:
 			var a := TAU * float(s) / float(46 + row * 6) + rr(-0.03, 0.03)
-			var o := Vector3(cos(a) * (0.9 + out) * 1.02, y, sin(a) * (0.15 + out) * 0.98)
+			var o := Vector3(cos(a) * (0.95 + out) * 1.06, y, sin(a) * (0.55 + out) * 0.95)
 			var u := Vector3(cos(a), 0, sin(a) * 1.2).normalized()
 			leaf(o - u * 0.35 + Vector3(0, 0.28, 0), u * 0.95 + Vector3(0, -0.75, 0), rr(0.95, 1.15), 0.26, (u * 0.6 + Vector3.UP).normalized(), col("reed", r(), 0.85), col("reed", r(), 1.10), 0.03)
 	limb(PackedVector3Array([Vector3(-1.15, 6.1, 0), Vector3(0, 6.32, 0), Vector3(1.15, 6.1, 0)]), PackedFloat32Array([0.10, 0.13, 0.10]), "reed", 7, 0.3)
@@ -239,8 +241,8 @@ func _f_borrowed_axe() -> void:
 		var s0 := along(pts, 0.62 + 0.05 * float(k))
 		var e := s0 + Vector3(cos(a) * rr(1.8, 2.7), rr(0.9, 1.7), sin(a) * rr(1.8, 2.7))
 		bough(s0, e, 0.24, 0.08, "bark", 7, 0.10, 3, 0.5)
-		crown(e + Vector3(0, 0.3, 0), Vector3(rr(1.1, 1.5), rr(0.7, 0.95), rr(1.1, 1.5)), "leaf", 11.0, 0.24, 0.1, 0.55, 0.5)
-	crown(pts[7] + Vector3(0, 1.0, 0), Vector3(1.9, 1.2, 1.9), "leaf", 11.0, 0.24, 0.1, 0.55, 0.5)
+		crown(e + Vector3(0, 0.3, 0), Vector3(rr(1.1, 1.5), rr(0.7, 0.95), rr(1.1, 1.5)), "leaf", 11.0, 0.24, 0.1, 0.62, 0.5, 1.45)
+	crown(pts[7] + Vector3(0, 1.0, 0), Vector3(1.9, 1.2, 1.9), "leaf", 11.0, 0.24, 0.1, 0.62, 0.5, 1.45)
 	# The living lip that has grown over the iron, the handle polished by a hundred pulls, the coat.
 	var o := Vector3(0.0, 1.34, TR * 0.93)
 	mass(o, Vector3(0.23, 0.27, 0.12), "bark", 0.20, 1.5, 0.0, 0.8, STONE)
@@ -304,27 +306,27 @@ func _letter_birch(k: int, phase: float) -> void:
 		var y := 0.75 + 0.20 * float(row) + rr(-0.04, 0.04)
 		var ce := along(pts, y / h)
 		var rb := lerpf(r0, 0.05, y / h) * 1.015
-		var a := PI * 0.5 - 0.95 + rr(-0.15, 0.15)
+		var a := PI * 0.5 + 0.95 + rr(-0.15, 0.15)
 		var letters := 4 + int(r() * 4.0)
 		var a0 := a
 		for l in letters:
 			var w := rr(0.13, 0.22)
 			match int(r() * 5.0):
-				0: _mark(ce, rb, a, a, -0.055, 0.055, 0.022); _mark(ce, rb, a, a + w, 0.05, 0.05, 0.018); _mark(ce, rb, a, a + w * 0.8, 0.0, 0.0, 0.018)
-				1: _mark(ce, rb, a, a + w * 0.5, -0.055, 0.055, 0.022); _mark(ce, rb, a + w * 0.5, a + w, 0.055, -0.055, 0.022); _mark(ce, rb, a + w * 0.2, a + w * 0.8, -0.01, -0.01, 0.016)
-				2: _mark(ce, rb, a, a, -0.055, 0.055, 0.022); _mark(ce, rb, a, a + w, -0.055, -0.055, 0.018)
-				3: _mark(ce, rb, a, a + w, 0.055, -0.055, 0.022); _mark(ce, rb, a, a + w, -0.055, 0.055, 0.022)
-				_: _mark(ce, rb, a, a, -0.055, 0.055, 0.022); _mark(ce, rb, a, a + w, 0.055, -0.055, 0.02); _mark(ce, rb, a + w, a + w, -0.055, 0.055, 0.022)
-			a += w + 0.09
+				0: _mark(ce, rb, a, a, -0.055, 0.055, 0.022); _mark(ce, rb, a, a - w, 0.05, 0.05, 0.018); _mark(ce, rb, a, a - w * 0.8, 0.0, 0.0, 0.018)
+				1: _mark(ce, rb, a, a - w * 0.5, -0.055, 0.055, 0.022); _mark(ce, rb, a - w * 0.5, a - w, 0.055, -0.055, 0.022); _mark(ce, rb, a - w * 0.2, a - w * 0.8, -0.01, -0.01, 0.016)
+				2: _mark(ce, rb, a, a, -0.055, 0.055, 0.022); _mark(ce, rb, a, a - w, -0.055, -0.055, 0.018)
+				3: _mark(ce, rb, a, a - w, 0.055, -0.055, 0.022); _mark(ce, rb, a, a - w, -0.055, 0.055, 0.022)
+				_: _mark(ce, rb, a, a, -0.055, 0.055, 0.022); _mark(ce, rb, a, a - w, 0.055, -0.055, 0.02); _mark(ce, rb, a - w, a - w, -0.055, 0.055, 0.022)
+			a -= w + 0.09
 		if r() < 0.36:                                 # he came back
-			_mark(ce, rb, a0 - 0.03, a - 0.05, -0.095, -0.095, 0.016)
+			_mark(ce, rb, a0 + 0.03, a + 0.05, -0.095, -0.095, 0.016)
 	for q in 8:
 		var t := rr(0.45, 0.95)
 		var s0 := along(pts, t)
 		var a := float(q) * 2.4 + phase
 		var e := s0 + Vector3(cos(a) * rr(0.7, 1.2), rr(0.3, 0.8), sin(a) * rr(0.7, 1.2))
 		bough(s0, e, 0.045, 0.012, "witchbark", 4, 0.06, 2)
-		crown(e, Vector3(0.62, 0.50, 0.62), "sunpetal", 13.0, 0.13, 0.5, 0.6, 0.8, 0.85)
+		_spray(e, Vector3(0.66, 0.52, 0.66), "larchneedle", 105, 0.13, 0.95)
 	if k == 6:                                       # the knife, rusty, left in a fork
 		plank(Vector3(0.02, 1.95, r0), Vector3(0.10, 2.10, r0 + 0.10), 0.03, 0.02, "wood")
 		plank(Vector3(-0.05, 1.82, r0 - 0.06), Vector3(0.02, 1.95, r0), 0.028, 0.006, "iron", Vector3.UP, METAL)
@@ -369,6 +371,7 @@ func _f_crooked_house() -> void:
 				var a := atan2(sz, sx * 0.4) + (float(t) - 1.0) * 0.55
 				var f0 := kn + Vector3(sx * 0.05, 0.12, sz * 0.25)
 				limb(PackedVector3Array([f0, f0 + Vector3(cos(a) * 0.24, 0.05, sin(a) * 0.24), f0 + Vector3(cos(a) * 0.46, -0.13, sin(a) * 0.46)]), PackedFloat32Array([0.075, 0.055, 0.015]), "root", 5, 0.3)
+	box(o + b * Vector3(0, 1.05, 0), Vector3(W - 0.10, 2.05, D - 0.10), b, "ink", WOOD, 0.8)
 	# The box of it: dark boards, no two of a width, wider above than below.
 	for side in 4:
 		var yaw := PI * 0.5 * float(side)
@@ -558,8 +561,8 @@ func _f_basket_shop() -> void:
 			var flute := 0.86 + 0.26 * VoxelVolume.hash3(s, sd, 11) + 0.08 * VoxelVolume.hash3(s, i, sd + 1)
 			ring.append(Vector3(cos(a) * fat * flute + 0.35 * sin(t * 2.4), y - (0.6 if i == 0 else 0.0), sin(a) * fat * flute - 0.6 + 0.25 * sin(t * 3.0)))
 		rings.append(ring)
-	var bands: Array[String] = ["karst", "karst", "karst", "karstrust", "karst", "karst", "karst", "karst", "karstrust", "karst", "karst"]
-	_strata(rings, bands)
+	var bands: Array[String] = ["karst"]
+	_strata(rings, bands, "karstrust")
 	stream(1800)
 	for k in 26:                                      # ferns in the cracks
 		var i := 2 + int(r() * 22.0)
@@ -608,8 +611,7 @@ func _f_basket_shop() -> void:
 func _f_leashed_stone() -> void:
 	var rock := Vector3(-2.4, 9.6, -1.6)
 	var ring := Vector3(1.1, 0.25, 0.7)
-	# A round cold shade of its own under it, where the turf is paler; pebbles that have begun to think of leaving.
-	patch(-2.0, -1.2, 3.4, 3.0, "heathgreen", 0.015, 1.15, 26)
+	# Its shade is the sun's own work; pebbles that have begun to think of leaving.
 	_hung(Vector3(rock.x, rock.y + 10.0, rock.z), func() -> void:
 		pin_y = 0.0
 		_floating(rock))
@@ -748,7 +750,7 @@ func _eyed_birch(k: int, look: float) -> void:
 		var a := float(q) * 2.4 + float(k)
 		var e := s0 + Vector3(cos(a) * rr(0.5, 1.0), rr(0.2, 0.7), sin(a) * rr(0.5, 1.0))
 		bough(s0, e, 0.032, 0.010, "witchbark", 4, 0.06, 2)
-		crown(e, Vector3(0.52, 0.42, 0.52), "sunpetal", 9.0, 0.13, 0.5, 0.6, 0.8, 0.85)
+		_spray(e, Vector3(0.58, 0.46, 0.58), "sunpetal", 48, 0.15, 0.95)
 
 
 # ------------------------------------------------------------------ the wall between two hearths
@@ -764,18 +766,32 @@ func _croft(s: float, kept: bool) -> void:
 				var x := 0.25 + 0.44 * float(k) + 0.2 * float(posmod(row, 2))
 				if side > 0.0 and x > 1.75 and x < 2.75 and row < 7:
 					continue                              # the door
-				if not kept and y > 1.55 - 0.5 * absf(sin(float(k) * 1.3 + side)):
+				if not kept and not (side > 0.0 and x > 1.2 and x < 3.3) and y > 1.55 - 0.5 * absf(sin(float(k) * 1.3 + side)):
 					continue
-				_block(on(s * x, side * D, y), Vector3(0.46, 0.25, 0.44), rr(-0.06, 0.06), "stone", 0.15 if kept else 0.7)
+				_block(on(s * x, side * D, y), Vector3(0.46, 0.25, 0.44), rr(-0.06, 0.06), "slab", 0.15 if kept else 0.6)
 		for k in 7:
 			var z := -D + 0.42 + 0.42 * float(k)
 			if kept or y < 1.2 + 0.4 * sin(float(k) * 1.7):
-				_block(on(s * L, z, y), Vector3(0.44, 0.25, 0.44), rr(-0.06, 0.06), "stone", 0.15 if kept else 0.7)
+				_block(on(s * L, z, y), Vector3(0.44, 0.25, 0.44), rr(-0.06, 0.06), "slab", 0.15 if kept else 0.6)
 	_solid(Vector3(s * 0.95, 0.9, D), Vector3(1.7, 1.8, 0.45))
 	_solid(Vector3(s * 3.4, 0.9, D), Vector3(1.4, 1.8, 0.45))
 	_solid(Vector3(s * 2.0, 0.9, -D), Vector3(4.2, 1.8, 0.45))
 	_solid(Vector3(s * L, 0.9, 0), Vector3(0.45, 1.8, 3.3))
 	if kept:
+		for side: float in [-1.0, 1.0]:                 # what the turf lies on
+			for row in 5:
+				var t0 := float(row) / 5.0
+				var t1 := float(row + 1) / 5.0
+				var a0 := Vector3(s * 0.05, 2.88 - 1.25 * pow(t0, 1.35), side * lerpf(0.0, D + 0.40, t0))
+				var a1 := Vector3(s * 0.05, 2.88 - 1.25 * pow(t1, 1.35), side * lerpf(0.0, D + 0.40, t1))
+				var l := Vector3(s * 4.25, 0, 0)
+				quad(a0, a0 + l, a1 + l, a1, Vector3(0, 1, side * 0.7).normalized(), col("turf", 0.1, 0.6), col("turf", 0.1, 0.6), STONE)
+		for z in 7:                                     # and the end wall up to it
+			for y2 in 6:
+				var zz := -1.26 + 0.42 * float(z)
+				var yy := 1.80 + 0.24 * float(y2)
+				if yy < 2.80 - 1.25 * pow(absf(zz) / (D + 0.40), 1.35):
+					_block(on(s * L, zz, yy), Vector3(0.44, 0.25, 0.44), rr(-0.06, 0.06), "slab", 0.15)
 		for side: float in [-1.0, 1.0]:                 # turf laid like fish scales over a low round roof, roped with stones
 			for row in 6:
 				for k in 9:
@@ -818,11 +834,11 @@ func _f_two_crofts() -> void:
 			var z := (float(k) - float(cnt - 1) * 0.5) * 0.44
 			if absf(z) < 0.40 and y < 0.80:
 				continue
-			_block(Vector3(0.0, y, z), Vector3(0.50, 0.25, 0.46), rr(-0.05, 0.05), "stone", 0.25)
+			_block(Vector3(0.0, y, z), Vector3(0.50, 0.25, 0.46), rr(-0.05, 0.05), "slab", 0.25)
 	for row in 4:
 		for k in 4:
 			var a := TAU * (float(k) + 0.5) / 4.0
-			_block(Vector3(cos(a) * 0.22, 2.75 + 0.22 * float(row), sin(a) * 0.22), Vector3(0.34, 0.23, 0.34), rr(-0.1, 0.1), "stone", 0.1)
+			_block(Vector3(cos(a) * 0.22, 2.75 + 0.22 * float(row), sin(a) * 0.22), Vector3(0.34, 0.23, 0.34), rr(-0.1, 0.1), "slab", 0.1)
 	_solid(Vector3(0, 1.4, 0), Vector3(0.6, 2.8, 3.2))
 	_block(Vector3(0.34, 0.06, 0), Vector3(0.9, 0.14, 1.1), 0.0, "stone", 0.0)
 	for k in 14:
@@ -865,7 +881,7 @@ func _f_stump_school() -> void:
 		var cnt := 4 if row < 2 else 3
 		for k in cnt:
 			var x := (float(k) - float(cnt - 1) * 0.5) * 1.35 + (0.34 if cnt == 4 and k > 1 else (-0.34 if cnt == 4 else 0.0)) + rr(-0.08, 0.08)
-			var o := on(x if absf(x) > 0.5 or row != 2 else x + 0.95 * (1.0 if x >= 0.0 else -1.0), -0.9 + 1.35 * float(row) + rr(-0.08, 0.08))
+			var o := on(x if row != 2 else ([-1.45, 1.30, 2.55][k] as float), -0.9 + 1.35 * float(row) + rr(-0.08, 0.08))
 			var h := 0.28 + 0.06 * float(row)
 			_stump(o, rr(0.24, 0.30), h)
 			_solid(o + Vector3(0, h * 0.5, 0), Vector3(0.5, h, 0.5))
@@ -878,7 +894,9 @@ func _f_stump_school() -> void:
 	stream(2500)
 	for k in 12:
 		var a := TAU * float(k) / 12.0
-		_fern(on(cos(a) * rr(3.6, 5.0), -0.4 + sin(a) * rr(3.6, 4.6) * (0.6 if sin(a) > 0.0 else 1.0)), rr(0.7, 1.1)) if absf(cos(a)) > 0.35 or sin(a) < 0.0 else tufts(1.6, 3.4, 0.4, 6, 0.2, 0.04, "fern", "fern")
+		if absf(cos(a)) < 0.35 and sin(a) > 0.0:
+			continue                                  # the way in
+		_fern(on(cos(a) * rr(3.6, 5.0), -0.4 + sin(a) * rr(3.6, 4.6) * (0.6 if sin(a) > 0.0 else 1.0)), rr(0.7, 1.1))
 	# The oak that was left to hold the bell; under it, a row of pegs with one small cap.
 	_put(on(-3.4, -3.3), 0.0, func() -> void:
 		var pts := PackedVector3Array([Vector3(0, -0.2, 0), Vector3(0.10, 1.4, 0), Vector3(0.0, 2.9, 0.1), Vector3(0.25, 4.6, 0)])
@@ -889,7 +907,7 @@ func _f_stump_school() -> void:
 			var a := TAU * float(q) / 5.0 + 0.5
 			var c1 := Vector3(0.2, 4.3, 0) + Vector3(cos(a) * 1.5, rr(-0.2, 0.6), sin(a) * 1.5)
 			bough(Vector3(0.15, 3.6, 0), c1, 0.11, 0.04, "bark", 5, 0.08)
-			crown(c1, Vector3(1.05, 0.75, 1.05), "leaf", 11.0, 0.22, 0.1, 0.55, 0.5)
+			crown(c1, Vector3(1.05, 0.75, 1.05), "leaf", 11.0, 0.22, 0.1, 0.62, 0.5, 1.45)
 		crown(e + Vector3(0.3, 0.45, 0), Vector3(0.7, 0.4, 0.6), "leaf", 11.0, 0.2, 0.1, 0.55, 0.5)
 		var hook := Vector3(1.75, 2.62, 0.68)
 		_hung(hook, func() -> void: _of(METAL + HANGS, func() -> void:
@@ -987,9 +1005,19 @@ func _f_echo_saw() -> void:
 				quad(b * Vector3(cos(a0) * 0.10, 0.02, sin(a0) * 0.10), b * Vector3(cos(a1) * 0.10, 0.02, sin(a1) * 0.10), b * Vector3(cos(a1) * 0.08, 0.13, sin(a1) * 0.08), b * Vector3(cos(a0) * 0.08, 0.13, sin(a0) * 0.08), b * Vector3(cos(a0), 0.2, sin(a0)), c0, c0, CLOTH, true)
 				tri(b * Vector3(cos(a0) * 0.08, 0.13, sin(a0) * 0.08), b * Vector3(cos(a1) * 0.08, 0.13, sin(a1) * 0.08), b * Vector3(0, 0.12, 0), b.y, c0, c0, c0, Vector3.ZERO, CLOTH, Vector2.ZERO, true))
 	mass(on(1.2, -1.5, -0.02), Vector3(0.9, 0.34, 0.6), "moss", 0.18, 0.85, 0.0, 0.95, STONE, -0.2)
-	patch(0.6, 0.9, 1.9, 0.9, "needle", 0.015, 1.0, 16)
+	patch(0.6, 0.9, 1.9, 0.9, "sack", 0.015, 0.8, 22)
 	for k in 5:                                       # logs that are still waiting
 		var row := 0 if k < 3 else 1
 		var z := 3.15 - 0.36 * (float(k) if k < 3 else float(k) - 2.5)
 		limb(PackedVector3Array([on(2.2, z, 0.17 + 0.30 * float(row)), on(5.6, z, 0.17 + 0.30 * float(row))]), PackedFloat32Array([0.18, 0.165]), "needle", 9, 0.08, 0.4)
 	_solid(on(3.9, 2.8, 0.35), Vector3(3.5, 0.7, 1.1))
+
+
+## Loose leaves about a twig's end, with sky between them.
+func _spray(ce: Vector3, rad: Vector3, role: String, count: int, size: float, tone := 1.0) -> void:
+	for k in count:
+		var u := Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1))
+		if u.length() > 1.0:
+			u = u.normalized() * rr(0.6, 1.0)
+		var nm := (u + Vector3(0, 0.6, 0)).normalized()
+		leaf(ce + Vector3(u.x * rad.x, u.y * rad.y, u.z * rad.z), Vector3(rr(-1, 1), rr(-1.1, 0.1), rr(-1, 1)), size * rr(0.75, 1.25), size * 0.7, nm, col(role, r(), tone * 0.85), col(role, r(), tone * 1.12), 0.6)

@@ -97,6 +97,9 @@ void light() {
 		att = mix(att, 1.0, LIGHT_IS_DIRECTIONAL ? 0.65 : 0.0);           // ... and its own shade is thin
 		ndl = max(ndl, 0.35 * clamp(dot(-NORMAL, LIGHT), 0.0, 1.0));      // thin stuff: the sun shows through
 	}
+	if (made < 1.5) {
+		ndl = mix(ndl, clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0), 0.45);        // a leaf's two sides are lit nearly alike
+	}
 	DIFFUSE_LIGHT += ndl * att * LIGHT_COLOR / PI * shade;
 	if (made > 4.5 && made < 6.5) {
 		vec3 hv = normalize(LIGHT + VIEW);

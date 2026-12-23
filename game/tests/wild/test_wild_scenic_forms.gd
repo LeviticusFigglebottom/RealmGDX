@@ -24,8 +24,11 @@ var fails := 0
 
 class Slope extends RefCounted:
 	var k := 0.0
+	var laid := true                 # false: only the plan's heights, half a metre off
 	func ground_y_at(x: float, z: float) -> float:
-		return 40.0 + x * k + z * k * 0.5
+		return 40.0 + x * k + z * k * 0.5 - (0.0 if laid else 0.5)
+	func terrain_field_at(_x: float, _z: float) -> Variant:
+		return self if laid else null
 
 
 func _initialize() -> void:
@@ -258,6 +261,21 @@ func _stand_checks() -> void:
 		var mid := ScenicStand.middle(at, 0.7, "down_moon")
 		if absf(node.position.y - w.ground_y_at(mid.x, mid.z)) > 0.01 or Vector2(node.position.x - mid.x, node.position.z - mid.z).length() > 0.01:
 			bad.append("stands at %s" % str(node.position))
+	st.tend([at + Vector3(ScenicStand.DROP_M + 20.0, 0, 0)] as Array[Vector3], 0.0)      # and again, from far off, before the ground is laid
+	w.laid = false
+	for lay in 2:
+		for i in 300:
+			st.tend([at + Vector3(150, 0, 0)] as Array[Vector3], 0.0)
+			await process_frame
+			if st.is_up("wc:sc:down_moon:1") and st._busy.is_empty():
+				break
+		w.laid = true
+		if lay == 0:
+			st.tend([at + Vector3(150, 0, 0)] as Array[Vector3], 0.0)
+	node = st.node_of("wc:sc:down_moon:1")
+	var m2 := ScenicStand.middle(at, 0.7, "down_moon")
+	if node == null or absf(node.global_position.y - w.ground_y_at(m2.x, m2.z)) > 0.01:
+		bad.append("left where the plan had it when the ground came in")
 	st.tend([at + Vector3(ScenicStand.DROP_M + 20.0, 0, 0)] as Array[Vector3], 0.0)
 	if st.is_up("wc:sc:down_moon:1"):
 		bad.append("never let go")
