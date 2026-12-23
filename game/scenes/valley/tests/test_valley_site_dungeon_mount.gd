@@ -360,7 +360,7 @@ func _region_on() -> void:
 			quiet += int(String(got.get("kind", "")) in ["", "b", "link"] or ValleyKeyGate.fight_keeps_point(String(got.id), spots.get(String(got.id), {})))
 		_ok(quiet == spots.size() and offered > 0 and String(sd.nearest_use(lslot, lv.player_actor.global_position, true).get("kind", "")) == "link",
 			"SM12 in a fight the level offers only doors, gates and ways (%d places, %d offer something in peace), and the stair" % [quiet, offered])
-		await _door_in_a_fight(sd)
+		await _door_in_a_fight(lv, sd)
 		var tc := Time.get_ticks_usec()
 		var took := lv.site_dungeon_interact()
 		var call_ms := (Time.get_ticks_usec() - tc) / 1000.0
@@ -573,7 +573,7 @@ func _through_door(lv: Node) -> void:
 
 
 ## A shut door with a foe two metres behind him: it says what it says in peace, and the key works it.
-func _door_in_a_fight(sd: ValleySiteDungeons) -> void:
+func _door_in_a_fight(lv: LivingValley, sd: ValleySiteDungeons) -> void:
 	var a := lv.player_actor
 	var stood := a.global_position
 	var was_in := lv._in_dungeon
