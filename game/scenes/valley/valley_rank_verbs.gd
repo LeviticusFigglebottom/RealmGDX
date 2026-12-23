@@ -452,7 +452,7 @@ func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
 	var n := 0
 	var nm := ""
 	for i in maxi(1, int(ration.get("per_day", 1))):
-		var it := GearMaker.make(led.data, String(ration.get("item", "kit.bread")),
+		var it := GearMaker.make(led.data, "kit." + String(ration.get("thing", "bread")),
 			GearMaker.context(session, int(led.slot_state(slot).get("person_id", 0)), "middling", today() * 8 + i))
 		if it != null and bool(pg.take_new(it, false).get("ok", false)):
 			n += 1
@@ -465,13 +465,13 @@ func _draw_rations(slot: int, g: Dictionary) -> Dictionary:
 
 
 ## The slot's row of what the town has already spoken of: {fid, rank, fallen (news), told (notice), day, told_day,
-## news, news_day, ask_day, asks, promise}. Begun with the rank he has now: the town knows that already.
+## news, news_day, ask_day, asks, asked_by (Person ids as text), promise}. Begun with the rank he has now: the town knows that already.
 func regard_row(slot: int) -> Dictionary:
 	var st := _st(slot)
 	var fid := home_faction(slot)
 	if not (st.get("regard") is Dictionary):
 		st["regard"] = {"fid": fid, "rank": int(rep(slot).get("rank_index", 0)), "fallen": false, "told": false, "day": -1000, "told_day": -1000,
-			"news": "", "news_day": -1000, "ask_day": -1000, "asks": 0, "promise": {}}
+			"news": "", "news_day": -1000, "ask_day": -1000, "asks": 0, "asked_by": [], "promise": {}}
 	var row: Dictionary = st["regard"]
 	if fid != "" and String(row["fid"]) != fid:          # another realm holds the place: its notice has said so
 		row.merge({"fid": fid, "rank": int(rep(slot).get("rank_index", 0)), "fallen": false, "told": false, "news": ""}, true)
@@ -521,8 +521,16 @@ func _tell_fall(slot: int) -> void:
 	row["told"] = now_fallen
 	row["told_day"] = today()
 	var idx := int(r.get("rank_index", 0))
-	_notice(slot, RankPrivileges.word("fall_told" if now_fallen else "recovery_told", {"realm": realm_name(home_faction(slot)),
+	_tell(slot, RankPrivileges.word("fall_told" if now_fallen else "recovery_told", {"realm": realm_name(home_faction(slot)),
 		"rank": RankPrivileges.rank_label(idx), "need": RankPrivileges.rank_min_standing(idx), "have": int(r.get("standing", 0))}))
+
+
+## A notice of the slot's own standing: on the screen now and in the journal (_notice waits for his next arrival).
+func _tell(slot: int, text: String) -> void:
+	var nf: Variant = session.get(&"notice_feed")
+	if nf is NoticeFeed and (nf as NoticeFeed).has_slot(slot):
+		(nf as NoticeFeed).push_event(slot, "event.OfficeGranted", {"settlement_id": place_of(slot), "tick": now_tick(), "importance": 0.95,
+			"player_caused": true, "force_now": true, "toast_when_override": true, "text": text})
 
 
 func asks_today(slot: int) -> int:
@@ -530,10 +538,18 @@ func asks_today(slot: int) -> int:
 	return int(row["asks"]) if int(row["ask_day"]) == today() else 0
 
 
-func note_ask(slot: int) -> void:
+func note_ask(slot: int, npc: int) -> void:
 	var row := regard_row(slot)
+	var by: Array = row["asked_by"] if asks_today(slot) > 0 else []
+	by.append(str(npc))
+	row["asked_by"] = by
 	row["asks"] = asks_today(slot) + 1
 	row["ask_day"] = today()
+
+
+## Whether `npc` has asked the slot for something today already.
+func has_asked(slot: int, npc: int) -> bool:
+	return asks_today(slot) > 0 and (regard_row(slot)["asked_by"] as Array).has(str(npc))
 
 
 ## The shift the slot has promised the watch: {quest, npc (a Person id, as text), name, due} ({} when none).
@@ -575,7 +591,7 @@ func _close_promise(slot: int, kept: bool) -> void:
 		else:
 			(ql as PlayerQuestLog).fail_quest(slot, String(p["quest"]), now_tick(), String(cfg.get("broken_note", "")))
 	opinion_moves(slot, int(p["npc"]), int(ValleyRegard.rule("kept_opinion_pm" if kept else "broken_opinion_pm", 0)))
-	_notice(slot, String(cfg.get("kept" if kept else "broken", "")).format({"name": String(p["name"])}))
+	_tell(slot, String(cfg.get("kept" if kept else "broken", "")).format({"name": String(p["name"])}))
 
 
 ## A resident thinks better or worse of the slot's player (thousandths), as a talk's charm does (DialogueService).
@@ -587,6 +603,7 @@ func opinion_moves(slot: int, npc: int, pm: int) -> void:
 	var pid := (d as ValleyDeeds).person_of(slot)
 	if pid != 0 and (d as ValleyDeeds).dialogue != null:
 		(d as ValleyDeeds).dialogue.call(&"_converse", pid, npc, 0, pm)
+		(d as ValleyDeeds).store.call(&"advance_ticks", 0)          # felt at once, not at the town's next hour
 
 
 func _regard_day(slot: int) -> void:
@@ -799,6 +816,7 @@ static func _regard_from(d: Dictionary) -> Dictionary:
 		out[k] = int(d.get(k, -1000))
 	out["rank"] = clampi(int(d.get("rank", 0)), 0, FactionLedger.RANK_LADDER.size() - 1)
 	out["asks"] = maxi(0, int(d.get("asks", 0)))
+	out["asked_by"] = ((d["asked_by"] as Array).map(func(x: Variant) -> String: return str(x)) if d.get("asked_by") is Array else [])
 	var p: Variant = d.get("promise", {})
 	if p is Dictionary and String((p as Dictionary).get("quest", "")) != "":
 		out["promise"] = {"quest": String(p["quest"]), "npc": str(p.get("npc", "0")), "name": String(p.get("name", "")), "due": int(p.get("due", 0))}

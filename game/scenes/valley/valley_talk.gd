@@ -281,7 +281,7 @@ func _regard_ask(resp: Dictionary, npc: int) -> void:
 	var a := ValleyRegard.ask_for(_session(), player_slot, npc, _kind_of_speaker(npc), _opinion_of(npc), not n.is_empty())
 	if a.is_empty():
 		return
-	ValleyRankVerbs.of(_session()).note_ask(player_slot)
+	ValleyRankVerbs.of(_session()).note_ask(player_slot, npc)
 	_ask[npc] = a
 	lines.append({"who": npc, "text": String(a["text"]), "kind": "hook"})
 	resp["lines"] = lines

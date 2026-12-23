@@ -224,7 +224,7 @@ static func ask_for(session: Object, slot: int, npc: int, kind: String, opinion:
 	if rg in [NOBODY, "wanted", "fallen", "ruler"] or kind == "child" or opinion <= int(rule("ask_opinion", -10)):
 		return {}
 	var rv := ValleyRankVerbs.of(session)
-	if rv.asks_today(slot) >= int(rule("asks_per_day", 2)):
+	if rv.asks_today(slot) >= int(rule("asks_per_day", 2)) or rv.has_asked(slot, npc):
 		return {}
 	var chances: Dictionary = rule("ask_chance", {})
 	var i := 0

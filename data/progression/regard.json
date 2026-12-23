@@ -34,7 +34,7 @@
   "broken_opinion_pm": -80,
   "room_share_bp": 5000,
   "rations": {
-   "item": "kit.bread",
+   "thing": "bread",
    "per_day": 1
   }
  },

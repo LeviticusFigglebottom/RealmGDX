@@ -171,6 +171,31 @@ func _talk_any(keys: Array) -> String:
 	return ""
 
 
+## Speaks with somebody of one of `kinds` (as the talk itself takes them), waiting for people to be about.
+func _talk_kind(kinds: Array, skip := "") -> String:
+	for _i in 60:
+		for kind: String in ["trader", "common", "guard", "old"]:
+			for k: String in _about(kind):
+				var id := _npc(k)
+				if k == skip or (id != 0 and not kinds.has(talk()._kind_of_speaker(id))):
+					continue
+				if await _talk_to(k):
+					if kinds.has(talk()._kind_of_speaker(talk().talking)):
+						return k
+					await _end_talk()
+		await _frames(30)
+	return ""
+
+
+## Speaks with the resident greeted at every stage, waiting for them.
+func _talk_same() -> bool:
+	for _i in 200:
+		if await _talk_to(same):
+			return true
+		await _frames(30)
+	return false
+
+
 ## The people about now of one kind of speaker, the nearest first.
 func _about(kind: String) -> Array:
 	var out: Array = []
@@ -266,11 +291,11 @@ func _errand() -> Dictionary:
 
 ## Talks with people of `kind` until one brings an ask of `want`; his key. The town draws who asks on a day, so on a day
 ## when none does, the player sleeps and tries the next.
-func _find_ask(kinds: Array, want: String, skip := "") -> String:
-	for _day in 5:
+func _find_ask(kinds: Array, want: String) -> String:
+	for _day in 6:
 		for kind: String in kinds:
 			for k: String in _about(kind):
-				if k == skip or not await _talk_to(k):
+				if not await _talk_to(k):
 					continue
 				if String((talk()._ask.get(talk().talking, {}) as Dictionary).get("kind", "")) == want:
 					return k
@@ -343,10 +368,10 @@ func _run() -> void:
 	var bread2 := v.session.m9_world.item_ledger.list_items(slot).size()
 	var again := String(hall().last_result.get("reason_text", ""))
 	await _press("leave")
-	await _talk_any(_about("trader") + _about("common") + _about("guard") + _about("old"))
+	await _talk_kind(["trader", "common", "guard", "old"])
 	var g3n := _greet()
 	await _end_talk()
-	var ok3 := await _talk_to(same)
+	var ok3 := await _talk_same()
 	var g3 := _greet()
 	var kind := talk()._kind_of_speaker(talk().talking) if ok3 else ""
 	var asked3 := _row("regard:no") != null
@@ -373,19 +398,16 @@ func _run() -> void:
 		"%d, was %d; %s" % [p0 - purse(), full, card])
 	await _until_about("guard", 1)
 	await _until_about("trader", 1)
-	await _talk_any(_about("trader") + _about("common") + _about("guard"))
+	await _talk_kind(["trader", "common", "guard", "old"])
 	var g4n := _greet()
 	await _end_talk()
 	var texts := {}
 	for kd: String in ["guard", "trader"]:
-		var who := await _talk_any(_about(kd))
+		var who := await _talk_kind([kd])
 		if who != "":
 			texts[kd] = String(_greet().get("text", "")) if _in("talk", "warden", kd, _greet().get("text", "")) else "? " + String(_greet().get("text", ""))
 		await _end_talk()
-	for _i in 200:
-		if await _talk_to(same):
-			break
-		await _frames(30)
+	await _talk_same()
 	var g4 := _greet()
 	var title := String((v.session.deeds.store.extra[v.session.deeds.person_of(slot)] as Dictionary).get("rank_title", ""))
 	await _end_talk()
@@ -431,12 +453,11 @@ func _run() -> void:
 	await _answer("regard:no")
 	await _end_talk()
 	await _frames(4)
-	v.session.deeds.sync()
 	_gate("RG7", g7 != "" and two and _op(g7) < op7 and _errand().is_empty() and rv().promise(slot).is_empty(), "a guard asks the Warden for a shift; a no costs his good opinion",
 		"%s: %s | %d -> %d" % [g7, line7, op7, _op(g7) if g7 != "" else 0])
 
 	# ---- RG8 taken, broken, and by F9 kept
-	var g8 := await _find_ask(["guard"], "watch", g7)
+	var g8 := await _find_ask(["guard"], "watch")
 	var yes8 := await _answer("regard:yes")
 	await _end_talk()
 	var q8 := _errand()
@@ -461,7 +482,6 @@ func _run() -> void:
 	await _key(KEY_E)
 	await _press("rank_watch_shift")
 	await _key(KEY_ESCAPE)
-	v.session.deeds.sync()
 	_gate("RG8", g8 != "" and yes8 and String(q8.get("status", "")) == "active" and broken == "failed" and op8b < op8 and back
 		and String(_errand().get("status", "")) == "completed" and _op(g8) > op8,
 		"a promise to the watch: in the journal, broken by two idle nights, whole again after F9, kept by a shift",
@@ -494,13 +514,10 @@ func _run() -> void:
 	var fell := _told("has fallen to") - fell0
 	var rate_f := v.session.surfaces.room_rate(FlagonRoom.INN_ID, slot)
 	await _until_about("trader", 1)
-	await _talk_any(_about("trader") + _about("common") + _about("guard") + _about("old"))
+	await _talk_kind(["trader", "common", "guard", "old"])
 	var g10n := _greet()
 	await _end_talk()
-	for _i in 200:
-		if await _talk_to(same):
-			break
-		await _frames(30)
+	await _talk_same()
 	var g10 := _greet()
 	await _end_talk()
 	await _open_hall()
@@ -520,10 +537,7 @@ func _run() -> void:
 	cc.trials.wanted_by_slot[slot] = true                      # by code: a warrant for thirty coppers
 	cc.trials.bounty_by_slot[slot] = 30
 	await _until_about("common", 1)
-	for _i in 200:
-		if await _talk_to(same):
-			break
-		await _frames(30)
+	await _talk_same()
 	var g11 := _greet()
 	var ask11 := _row("regard:no") != null
 	await _end_talk()
@@ -552,7 +566,7 @@ func _run() -> void:
 	ValleyRegard.planted_nobody = true
 	await _night()
 	await _until_about("trader", 1)
-	await _talk_any(_about("trader") + _about("common") + _about("guard"))
+	await _talk_kind(["trader", "common", "guard", "old"])
 	var g14 := _greet()
 	await _end_talk()
 	ValleyRegard.planted_nobody = false
@@ -564,10 +578,10 @@ func _run() -> void:
 func _hear_twelve() -> Dictionary:
 	var said := {}
 	var out := {"known": 0, "repeats": 0, "grammar": 0}
-	var who := await _talk_any(_about("trader") + _about("common") + _about("guard"))
+	var who := await _talk_kind(["trader", "common", "guard", "old"])
 	for _i in 12:
 		if who == "" or not await _talk_to(who):
-			who = await _talk_any(_about("trader") + _about("common") + _about("guard"))
+			who = await _talk_kind(["trader", "common", "guard", "old"])
 		var g := _greet()
 		if g.has("regard"):
 			out["known"] += 1
