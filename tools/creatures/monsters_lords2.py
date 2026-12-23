@@ -257,7 +257,7 @@ def boss_goblin_warchief():
     k = Kit("boss_goblin_warchief", "The goblin warchief: twice as broad as any of them, a cooking pot for a crown, and on his back the throne he does not trust them with: every shield they ever took, lashed into a fan. It opens when he means it.", .22)
     H = 27.0
     goblin_body(k, H, sh=5.4, shy=.67, chest=(4.3, 3.2), waist=(4.0, 3.4), hips=(3.7, 2.9), belly=(4.7, 4.1, 1.2), thick=1.22, head=(3.5, 3.9, 3.4), hand=1.7, foot=(1.5, 3.0, .75), hipx=2.4, fore=(1.6, 4.0), arm=.43, neck_y=H * .70, head_y=H * .84)
-    std_mats(k, skin="#545c36", deep="#2c321d", light="#7d7a4a", inner="#a8664c", eye="#f2c53a", hide="#5a4230", hide_deep="#33251a", iron="#6d6b66", iron_deep="#3b3a38", rust="#75472a", wood="#6b4a2e", wood_deep="#3f2b1a", red="#5f2c26", blue="#35424f", ochre="#8a703c", sallow="#8a7440", seam="#a58a72", dirt="#2a2218", bone="#c3b48f", rope="#87734a", gold="#a98436", fur="#54463a", fur_deep="#30271f", soot="#1c1a19", black="#26221f", white="#b9b09a")
+    std_mats(k, skin="#4b5031", deep="#2a2e1c", light="#7d7a4a", inner="#a8664c", eye="#f2c53a", hide="#5a4230", hide_deep="#33251a", iron="#6d6b66", iron_deep="#3b3a38", rust="#75472a", wood="#6b4a2e", wood_deep="#3f2b1a", red="#5f2c26", blue="#35424f", ochre="#8a703c", sallow="#8a7440", seam="#a58a72", dirt="#2a2218", bone="#c3b48f", rope="#87734a", gold="#a98436", fur="#54463a", fur_deep="#30271f", soot="#1c1a19", black="#26221f", white="#b9b09a")
     for m, kd, f in (("hide", "leather", {}), ("iron", "metal", {}), ("gold", "metal", {}), ("wood", "matte", dict(grain=.16, streak=4)), ("red", "matte", dict(grain=.12)), ("blue", "matte", dict(grain=.12)), ("ochre", "matte", dict(grain=.12)), ("black", "matte", dict(grain=.1)), ("white", "matte", dict(grain=.1)), ("bone", "matte", {}), ("rope", "matte", {}), ("fur", "hair", dict(grain=.26, streak=3)), ("soot", "matte", {})):
         k.mat(m, kd, **f)
     face(k, crown=.74, nose="hook", nose_size=(1.5, 1.2), ear="long", ear_len=1.35, ear_up=.30, eye=(.46, .06, .20, .15), jaw=(1.02, .44, 1.08), brow=(.98, .30, .18), tusks=[(.60, 1.5, .26, True), (.36, .9, .20, False)], cheek=1.14)
@@ -352,13 +352,14 @@ def boss_goblin_warchief():
     k.tint("iron_deep", .6, mats=["iron"], spots={"scale": 1.1, "min": .58, "seed": 39})
     # skin and paint
     k.tint("light", .55, ["torso"], z=[1.0, 99], y=[hip, sy - .5], soft=.8)
-    k.tint("deep", .55, ["torso", "arm_*", "leg_*"], spots={"scale": 1.2, "min": .58, "seed": 5})
+    k.tint("deep", .3, ["torso", "arm_*", "leg_*"], spots={"scale": 2.4, "min": .54, "seed": 5, "stretch": [1, .45, 1]})
     k.tint("light", .4, ["nose", "cheek_*", "jaw", "brow"])
     k.tint("inner", .4, ["nose"], y=[0, hy - hh * .12], soft=.4)
     k.tint("deep", .5, ["palm_*", "finger*", "toe*", "foot_*", "rgt_*"])
     body_ = ["torso", "arm_*", "leg_*", "skull", "jaw", "nose", "ear*", "brow", "cheek_*", "neck*", "belly*"]
-    k.tint("sallow", .55, body_, spots={"scale": 1.6, "min": .56, "seed": 12})
-    k.tint("deep", .4, body_, spots={"scale": .7, "min": .60, "seed": 44})
+    k.tint("sallow", .26, body_, spots={"scale": 3.0, "min": .52, "seed": 12})
+    k.tint("sallow", .22, body_, spots={"scale": .5, "min": .62, "seed": 13})
+    k.tint("deep", .24, body_, spots={"scale": .45, "min": .60, "seed": 44})
     k.tint("dirt", .7, ["arm_*", "leg_*", "torso", "palm_*", "foot_*"], spots={"scale": 1.0, "min": .55, "seed": 31, "stretch": [1, .4, 1]}, y=[0, hip * .55], soft=2.5)
     k.tint("dirt", .55, ["skull", "jaw"], y=[0, hy - hh * .5], soft=1.2)
     for i, (x0, y0, w0, seed) in enumerate(((1.8, cy + 1.2, 2.6, 0), (-2.2, cy - 1.0, 2.2, 0), (hw * .55, hy + hh * .1, .9, 0))):      # old cuts, healed badly
