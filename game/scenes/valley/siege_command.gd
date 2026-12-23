@@ -233,7 +233,7 @@ func _open(slot: int, n: Array, with_town: bool, center: Vector3, dir: Vector3, 
 	var vb := ValleyBattle.of(vs.host)
 	if not vb.is_active():
 		vb.clear_field()                      # the men of a fight just ended leave the ground
-	var r := vb.open_local(slot, {"why": "siege", "names": _names(with_town), "n": n, "realms": realms, "center": center, "dir": dir, "on_close": on_close, "open_text": text})
+	var r := vb.open_local(slot, {"why": "siege", "names": _names(with_town), "n": n, "realms": realms, "center": center, "dir": dir, "on_battle_over": on_close, "open_text": text})
 	r["fight"] = bool(r.get("ok", false))
 	return r
 

@@ -7,7 +7,7 @@ extends Node
 ##            on the road.
 ##   COMING   a body on the road in (the wayfarers' stone side, SPAWN_M from the player and not in view), running round the
 ##            houses (TownNav) to wherever the lord is; he follows a lord who walks on, and waits outside a door.
-##   HEARD    the interact key within REACH_M: a card with what he saw, and what to do for him: bread and coin, or the road
+##   HEARD    the interact key within REACH_M: a card with what he saw, and what to do for him: bread and a tip, or the road
 ##            back. Then he goes, walking, until out of sight.
 ##   LATE     not heard within LATE_MIN of the valley's time: he leaves his word at the board, and the notice says so.
 ## Nothing here changes the war; the envoys' cards wait for him (holds_terms) for at most HOLD_S of play.
@@ -223,16 +223,8 @@ func is_card_open() -> bool:
 
 func _sync_prompt() -> void:
 	var txt := "[@interact] %s" % ValleyWarCampaign.words("messenger.prompt") if _near() and not is_card_open() else ""
+	_prompt_owned = ValleyKeyGate.put_words(_host(), txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = _host().get(&"hud") if _host() != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -260,7 +252,7 @@ func hear() -> void:
 	var s := campaign._session()
 	var purse := int(s.surfaces.coin_of(slot)) if s.surfaces.has_player(slot) else 0
 	_card.present({"title": ValleyWarCampaign.words("messenger.title"), "subtitle": "", "body": ValleyWarCampaign.words("messenger.body") % String(w.text), "facts": [],
-		"choices": [{"id": "messenger_coin", "text": ValleyWarCampaign.words("messenger.coin") % TIP_CP, "hint": ValleyWarCampaign.words("messenger.coin_hint"), "enabled": purse >= TIP_CP},
+		"choices": [{"id": "messenger_tip", "text": ValleyWarCampaign.words("messenger.tip") % TIP_CP, "hint": ValleyWarCampaign.words("messenger.tip_hint"), "enabled": purse >= TIP_CP},
 			{"id": "messenger_go", "text": ValleyWarCampaign.words("messenger.go"), "hint": "", "enabled": true}],
 		"show_hints": true, "realm_material": ValleyWarCampaign.words("card_material")})
 	if _host().has_method(&"sync_modal_input_state"):
@@ -269,14 +261,14 @@ func hear() -> void:
 
 func _on_choice(id: String) -> void:
 	var slot := campaign.local_slot()
-	if id == "messenger_coin":
+	if id == "messenger_tip":
 		var s := campaign._session()
 		s.surfaces.credit_coin(slot, -TIP_CP)
 		if s.purse != null:
 			s.purse.reconcile(slot)
 		if s.deeds != null:
 			s.deeds.reconcile_purse(slot)
-			s.deeds.call(&"record", slot, &"Gift", {"magnitude": 0.2, "subkind": "messenger", "coin": TIP_CP})
+			s.deeds.call(&"record", slot, &"Gift", {"magnitude": 0.2, "subkind": "messenger", "amount": TIP_CP})
 	_card.dismiss()
 	_on_dismissed()                      # a card closed by its own choice does not say so
 

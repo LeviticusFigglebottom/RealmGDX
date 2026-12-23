@@ -16,7 +16,7 @@ extends Node
 ##       &"map"     (day rollover) the local map from the Chronicle and the structure states;
 ##                  together these are ValleySession.sync_all(), split so each lands in its own frame;
 ##       &"scene"   (day rollover, or every `scene_refresh_minutes`) the scene's weather/sky/calendar refresh.
-##   - A new journey starts at `DEFAULT_JOURNEY_START_HOUR` (18:00, dusk) of its start day (decision Q4):
+##   - A new journey starts at `DEFAULT_JOURNEY_START_HOUR` (15:00) of its start day:
 ##     `begin_journey()` moves a fresh Chronicle (minute 0 of a day) to that hour BEFORE the AtmosphereRig takes its
 ##     first snapshot, and the rig then starts its clock at the snapshot's own time of day.
 ##
@@ -53,8 +53,8 @@ signal day_rolled(day_start_tick: int, days_crossed: int)
 const TICKS_PER_DAY := 1440
 const DEFAULT_STEP_MINUTES := 60
 const PUMP_S := 0.25                 # seconds between reads of the sky clock (P1 perf, round six)
-## Decision Q4: a new journey arrives at dusk.
-const DEFAULT_JOURNEY_START_HOUR := 18.0
+## When a new journey arrives: the journey's own number (JourneyStart).
+const DEFAULT_JOURNEY_START_HOUR := float(preload("res://scenes/valley/journey_start.gd").START_HOUR)
 ## Weather and sky are refreshed at most this often (game minutes) between day rollovers.
 const DEFAULT_SCENE_REFRESH_MINUTES := 180
 ## Chronicle events below this importance are left to the world (prices, books, talk): no notice item.
@@ -204,6 +204,26 @@ func begin_journey(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary
 	if rig != null:
 		rig.acknowledge_tick(_known_tick)
 	return {"ok": true, "moved": true, "tick": _known_tick, "from_tick": t0, "usec": usec}
+
+
+## The Chronicle is saved on its last whole step; the sky has run on since. Both go into the save (hundredths of a minute),
+## so that a journey saved at 18:41 comes back at 18:41 (QA AUDIT_PLAYTEST_2). {} while an authored hour holds the sky.
+func minutes_to_save() -> Dictionary:
+	if rig == null or not is_instance_valid(rig) or rig.is_clock_held():
+		return {}
+	return {"sky_c": roundi(rig.get_hour() * 6000.0), "ahead_c": roundi((_pending_minutes + maxf(0.0, rig.get_run_minutes() - _last_run_minutes)) * 100.0)}
+
+
+## Puts back what `minutes_to_save` gave, after the Chronicle was loaded. A save without it stands at the Chronicle's minute.
+func restore_minutes(d: Dictionary) -> void:
+	if rig == null or not is_instance_valid(rig) or rig.is_clock_held() or not (d.get("sky_c") is float or d.get("sky_c") is int):
+		return
+	_known_tick = _tick()
+	_event_cursor = _event_count()
+	_last_run_minutes = rig.get_run_minutes()
+	_pending_minutes = clampf(float(d.get("ahead_c", 0)) / 100.0, 0.0, float(step_minutes))
+	rig.set_hour(clampf(float(d["sky_c"]) / 6000.0, 0.0, 23.9999), false)
+	rig.acknowledge_tick(_known_tick)
 
 
 # ------------------------------------------------------------------------------ the clock
@@ -433,6 +453,13 @@ func _run_job(job: StringName) -> void:
 var _quest_places: Array[int] = []      # places whose quests the day's job has still to word
 var _quest_ctx := {}
 const QUESTS_FRAME_USEC := 4000
+
+## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
+## already under way begins again).
+func refresh_quests() -> void:
+	_quest_places.clear()
+	_queue(&"quests")
+
 
 ## The day's quests, a few places a frame: the realm's 700 worded at once were a frame of 2 s and more every morning.
 func _sync_quests() -> void:

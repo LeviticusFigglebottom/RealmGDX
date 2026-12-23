@@ -178,7 +178,7 @@ func _run() -> void:
 			await _save(s[0])
 		# High above the seam, a free camera: what the player never sees but a mistake would show.
 		var cam := Camera3D.new()
-		cam.far = 1600.0
+		GraphicsQuality.see_far(cam)       # as far as a player sees: with the region, to the far ring's end
 		root.add_child(cam)
 		for s2: Array in [["y_above_seam", Vector3(200, 90, 130), Vector3(290, 0, -40)], ["z_above_page", Vector3(250, 170, 250), Vector3(520, 0, -20)]]:
 			cam.global_position = s2[1]

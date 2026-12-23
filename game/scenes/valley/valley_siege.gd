@@ -308,8 +308,8 @@ func tick(dt: float) -> void:
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_props()
-		_sync_prompt()
 		ValleySiegeLook.of(host).step()   # lane N item 26: the town looks and acts besieged (bunting, stalls, people, watch)
+	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 
 ## The Chronicle's word on the town: begun, going on, lifted.
@@ -380,7 +380,7 @@ func begin(s: Object, sid: int, army: int, besieger_realm: int, realm: int, towa
 func _closed(s: Object, sg: Dictionary, outcome: String) -> Dictionary:
 	if outcome == "raised" and int(sg.get("done_bp", 0)) >= 9000:
 		outcome = "yielded"
-	var sev := maxf(severity(s), 0.6 if outcome == "taken" else 0.0)
+	var sev := maxf(severity(s), 0.6 if outcome == "taken" else 0.3)      # no siege leaves the larders as they were
 	return {"sid": int(sg.sid), "since_tick": int(sg.since_tick), "end_tick": _tick_of(s), "breaches": int(sg.breaches), "outcome": outcome,
 		"severity_bp": roundi(sev * 10000.0), "dir_mx": int(sg.get("dir_mx", 1000)), "dir_mz": int(sg.get("dir_mz", 0))}
 
@@ -566,16 +566,8 @@ func _sync_prompt() -> void:
 	var txt := ("[@interact] %s" % words("prompt")) if near_lines() and not _card_open() else ""
 	if command.near_climb():
 		txt = "[@interact] %s" % command.climb_prompt()
+	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
-	var h: Variant = host.get(&"hud") if host != null else null
-	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
-		return
-	if txt != "":
-		(h as Object).call(&"show_prompt", txt)
-		_prompt_owned = true
-	elif _prompt_owned:
-		_prompt_owned = false
-		(h as Object).call(&"clear_prompt")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -752,7 +744,7 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	var face := dir() if defend else -dir()
 	var d := {"why": "siege_assault", "names": ["the militia of %s" % town, br] if defend else [br, "the militia of %s" % town],
 		"n": [tn, bn] if defend else [bn, tn], "realms": [int(st.siege.realm), int(st.siege.besieger_realm)] if defend else [int(st.siege.besieger_realm), int(st.siege.realm)],
-		"center": center, "dir": face, "on_close": _on_assault_closed.bind(slot, defend),
+		"center": center, "dir": face, "on_battle_over": _on_assault_closed.bind(slot, defend),
 		"open_text": "The besiegers come at the walls of %s." % town if defend else "You go at the walls of %s with the besiegers." % town}
 	var r := ValleyBattle.of(host).open_local(slot, d)
 	r["fight"] = bool(r.get("ok", false))

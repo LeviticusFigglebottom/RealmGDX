@@ -180,7 +180,7 @@ static func ruins(owner_node: Node3D, wall: Vector3, dir: Vector3, breaches: int
 # ------------------------------------------------------------------ shared camp pieces (sellswords' camp, muster field)
 
 ## A banner on a pole at `at` (ground level), the cloth facing `yaw`: the ready cloth nearest `cloth`.
-static func banner(parent: Node3D, at: Vector3, yaw: float, cloth: Color, nm: String = "Banner") -> Node3D:
+static func camp_banner(parent: Node3D, at: Vector3, yaw: float, cloth: Color, nm: String = "Banner") -> Node3D:
 	var model := "banner_grey"
 	if cloth.r > cloth.b * 1.5:
 		model = "banner_red"
@@ -190,7 +190,7 @@ static func banner(parent: Node3D, at: Vector3, yaw: float, cloth: Color, nm: St
 
 
 ## A tent at `at` (ground level), its mouth to `yaw`.
-static func tent(parent: Node3D, at: Vector3, yaw: float, nm: String = "Tent") -> MeshInstance3D:
+static func camp_tent(parent: Node3D, at: Vector3, yaw: float, nm: String = "Tent") -> MeshInstance3D:
 	return _model(parent, "camp_tent", at, yaw, nm)
 
 

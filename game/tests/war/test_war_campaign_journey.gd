@@ -206,14 +206,11 @@ func _pledge() -> String:
 	return got
 
 
-## The Flagon by its door: E, then a choice of the inn's card ("sleep" or "wait_hour").
+## The Flagon by its door: E, then a choice of the inn's card ("sleep", waiting for dusk first when it is day, or
+## "wait_hour").
 func _flagon(choice: String) -> bool:
-	var e := FlagonDoor.of(v).entry()
-	var door: Vector3 = e["door"]
-	var od: Vector3 = e["out_dir"]
-	await _walk(door + od * 2.0, 0.0)
-	LJ.face(v, door + od * 6.0)
-	await _frames(3)
+	if not await LJ.stand_for_rest(self, v):       # where the HUD offers the room (no words, no act)
+		return false
 	await _press(&"interact")
 	await _frames(3)
 	var rq := ValleyRest.of(v)
@@ -221,6 +218,10 @@ func _flagon(choice: String) -> bool:
 		if rq.card_open():
 			break
 		await _frames(1)
+	if choice == "sleep":            # a journey opens at 15:00 and rooms are let from dusk: he waits in the common room first
+		var slept := await LJ.answer_inn(self, v)
+		await _close_cards()
+		return slept
 	if not rq.card_open() or not rq.choice_ids().has(choice):
 		if not rq.card_open():
 			print("  the inn did not ask: player %s, door %s, open: %s, battle %s" % [str(v.player_actor.global_position), str(door), _open_things(), str(ValleyBattle.of(v).is_active())])

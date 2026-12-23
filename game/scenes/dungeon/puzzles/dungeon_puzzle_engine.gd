@@ -265,11 +265,13 @@ const FLAGSTONE_SPECS := {
 	},
 }
 
+## What the saint kept: real things of the items catalogue (items.json `things`, the same ids and prices). 900 pence by the
+## book, about 495 in a market's hand: three times the purse a journey begins with, what a hard place should pay.
 const VAULT_TREASURE_TABLE := [
-	{"item_id": "saint_aldric_reliquary_chalice", "label": "Gilded Reliquary Chalice of Saint Aldric", "value_pence": 4800, "rarity": "relic"},
-	{"item_id": "sunforged_ward_signet", "label": "Sunforged Bronze Ward-Signet", "value_pence": 2400, "rarity": "masterwork"},
-	{"item_id": "barony_chronicle_codex", "label": "Illuminated Barony Vault Codex", "value_pence": 1850, "rarity": "lore"},
-	{"item_id": "silver_groat_coffer", "label": "Sealed Coffer of Silver Groats", "value_pence": 1600, "rarity": "coin"},
+	{"item_id": "saint_aldric_reliquary_chalice", "label": "Gilded Reliquary Chalice of Saint Aldric", "value_pence": 420, "rarity": "relic"},
+	{"item_id": "sunforged_ward_signet", "label": "Sunforged Bronze Ward-Signet", "value_pence": 150, "rarity": "masterwork"},
+	{"item_id": "barony_chronicle_codex", "label": "Illuminated Barony Vault Codex", "value_pence": 190, "rarity": "lore"},
+	{"item_id": "silver_groat_coffer", "label": "Coffer of Worn Silver Groats", "value_pence": 140, "rarity": "coin"},
 ]
 
 # ==============================================================================
@@ -1558,6 +1560,18 @@ func step_flagstone(slot_id: int, stone_id: String) -> Dictionary:
 # ==============================================================================
 # Master Reliquary Vault Seal & Chronicle Discovery Record
 # ==============================================================================
+
+## A vault that was emptied on an earlier visit: the seals stay broken and nothing lies in it.
+func open_emptied() -> void:
+	for id: String in _mechanisms:
+		(_mechanisms[id] as Dictionary)["solved"] = true
+	_vault["engaged_locks"] = MECHANISM_IDS.duplicate()
+	_vault["locks_engaged_count"] = MECHANISM_IDS.size()
+	_vault["vault_unlocked"] = true
+	_vault["emptied"] = true
+	_vault["chronicle_record"] = {"relics": [], "total_treasure_pence": 0,
+		"chronicle_summary": "The seals are broken and the coffer is empty. What the saint kept went home with you."}
+
 
 func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
 	var engaged: Array = _vault["engaged_locks"]

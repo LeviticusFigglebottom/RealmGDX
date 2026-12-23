@@ -171,3 +171,15 @@ a small crown mostly loses the wars it begins.
    by the east road toward Ulengard, 08:00-09:00.
 4. "March with the host now": the muster field's edge, the hour lines, and the battle opening around the player.
 5. After the battle, the envoy's terms card. After the peace: the notice board and the O panel's treasury.
+
+## The messenger (the lead's slice plan and QA, 2026-12-23)
+
+- A battle the ruler was not in is told to him by a **runner from the host** (`game/world/realm/war_messenger.gd`): a toast says one is on the road; he comes in
+  out of sight, runs round the houses to wherever the ruler stands, follows a ruler who walks on and waits outside a door. "[interact] Hear the messenger": a
+  card with his own words; bread, a bed and 10 copper (a `Gift` deed the town sees), or back to the host. Only then do the board and the feed have it. Unheard for three
+  hours, he leaves his word at the board. The envoy's terms wait for him, at most 75 s of play. The word is saved; his body sets out again after a load.
+- On the march and at the camp's night the **sky goes with the Chronicle** (`ValleyOrientation.pass_minutes`).
+- A charge shouted by a ruler without a band is taken up by the line, which goes at once.
+- `test_war_*`: MARCH 23, STAY 18, LOSE 11, WALLS and FALL 14, HOST 20, TOWN 16 checks.
+- **Photograph:** seed 11, great crown, declare, sleep, wait at the Flagon until the battle is over, step outside: the runner on the square; the card; his walk away. At night
+  he carries a lantern. **Bodies and poses that do not exist yet:** a runner's dust and satchel, a bow or a knee before the ruler, a rider's horse.

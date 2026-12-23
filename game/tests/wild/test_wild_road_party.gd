@@ -22,6 +22,7 @@ var fails := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")       # a player has trips only while the wide country is on (QA audit 2 #2)
 	_run.call_deferred()
 
 
@@ -64,10 +65,12 @@ static func _st(v: LivingValley) -> Dictionary:
 ## E at the wayfarers' waystone, then the first trip's button that goes somewhere other than `avoid`.
 func _trip(p: Variant, rt: ValleyRoadTravel) -> Dictionary:
 	await p.close_all()
+	var rec: Dictionary = rt.town_post(p.v.world.hamlet_index_at(p.v.player_actor.global_position))   # a town's road post
 	var st := ValleyWaystoneStones.find(p.v)
-	if st == null or not st.placed.has("waystone_wayfarer"):
-		return {"ok": false, "error": "no wayfarers' waystone"}
-	var rec: Dictionary = st.placed["waystone_wayfarer"]
+	if rec.is_empty():
+		if st == null or not st.placed.has("waystone_wayfarer"):
+			return {"ok": false, "error": "no wayfarers' waystone"}
+		rec = st.placed["waystone_wayfarer"]
 	await p.go(rec["use"], 1.2)
 	p.look_at(rec["pos"])
 	await p.frames(6)
@@ -87,6 +90,10 @@ func _trip(p: Variant, rt: ValleyRoadTravel) -> Dictionary:
 		await p.frames(1)
 		if rt.last_trip != before and not rt.last_trip.is_empty():
 			break
+	for _i in 1800:                                 # the country holds him until the ground there is live
+		if not p.v.world.is_held(p.v.player_actor):
+			break
+		await p.frames(1)
 	await p.frames(20)
 	return {"ok": rt.last_trip != before, "trip": rt.last_trip.duplicate(true), "pick": pick}
 
@@ -96,11 +103,15 @@ func _trip(p: Variant, rt: ValleyRoadTravel) -> Dictionary:
 func _walk_ring(p: Variant, metres: float, stop_when: Callable) -> float:
 	var walked := 0.0
 	var a0: Vector3 = p.v.player_actor.global_position
-	var ang := atan2(a0.z, a0.x)
+	var mid := Vector3.ZERO                          # the town he is at (its pad's middle; Belorgard's is the origin)
+	for pl: Dictionary in p.v.world.hamlet_places:
+		if int(pl["idx"]) == p.v.world.hamlet_index_at(a0):
+			mid = Vector3((pl["pos"] as Vector2).x, 0.0, (pl["pos"] as Vector2).y)
+	var ang := atan2(a0.z - mid.z, a0.x - mid.x)
 	for i in 60:
 		ang += 0.24
 		var r := 125.0 if i % 2 == 0 else 150.0
-		var to := Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+		var to := mid + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
 		var a: Vector3 = p.v.player_actor.global_position
 		await p.go(to, 2.5, false)
 		var b: Vector3 = p.v.player_actor.global_position
@@ -205,7 +216,9 @@ func _run() -> void:
 	var seen := func() -> bool:
 		var e := wild.live_of(slot)
 		return not e.is_empty() and bool(e.get("seen", false))
-	await _walk_ring(p, 900.0, seen)
+	# 1,600 m (was 900): lane Y's second pass keeps 210 s of play and an uneven gap between meetings, and the one drawn at
+	# the end of a 906 m walk had not been reached.
+	await _walk_ring(p, 1600.0, seen)
 	var met: Dictionary = wild.live_of(slot).duplicate()
 	if met.is_empty() or not bool(met.get("seen", false)):
 		_gate("RP4", false, "a walk-in is drawn and seen on the walk on", "walked %.0f m, last_draw=%s" % [float(st["walked_m"]) - wm, str(wild.last_draw.get("reason", ""))])

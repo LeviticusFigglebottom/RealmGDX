@@ -6,6 +6,7 @@ extends SceneTree
 ##   GOSSIP  (17) "Tell me about someone": the intro is followed by the gossip itself, a line naming a real person of
 ##           the town; the menu names others to ask about, a way back to the topics and Farewell (not only Court and
 ##           Farewell); asking about one of them answers, and the topics come back
+##   NIGHT   a night at the Flagon really passes (without it the thefts were tried at dusk, as the stalls shut)
 ##   THEFT   (18) a theft at a manned stall by the card's button says where the player stands: "Nobody saw you" /
 ##           "Nobody else saw you, but <keeper> knows your face" / "<Name> saw you" with what the watch does, and
 ##           each claim is the deed's own record (witnesses, the keeper's memory of it, the hue and cry); twice
@@ -233,6 +234,7 @@ func _run() -> void:
 	await close_all()
 	var slept := await _rest()
 	print("  a night at the Flagon: %d min, now %s" % [slept, _clock()])
+	_ok("NIGHT", "a night at the Flagon brings the morning, when the stalls are kept", slept >= 6 * 60, "%d min, %s" % [slept, _clock()])
 	var recs := await _gate_theft()
 	await close_all()
 	await _gate_assize(recs)
@@ -331,9 +333,13 @@ func _rest() -> int:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
-	await go(door + od * 5.0, 0.6)
-	look_at(door)
-	await frames(2)
+	await go(door + od * 2.2, 0.5)               # under the rest's words (3 m): from 5 m E did nothing and no night passed
+	for dist: float in [2.0, 1.5, 2.6]:
+		look_at(door + od * 10.0)
+		await frames(3)
+		if v.hud.prompt_text().contains("Rest at the Tavern"):
+			break
+		await LJ.walk_to(self, v, door + od * dist, 0.0)
 	await key(KEY_E)
 	await LJ.answer_inn(self, v)                 # the Flagon asks first (lane N time): "Take a room for the night"
 	await frames(6)
@@ -373,6 +379,9 @@ func _keeper_pos(keeper: int, fallback: Vector3) -> Vector3:
 
 
 ## Walk up to the stall by keys, face the keeper, E, the card's "steal". The deed record ({} when none).
+var _stall_at := Vector3.INF
+
+
 func _steal(st: Dictionary, quiet := false) -> Dictionary:
 	var kp := _keeper_pos(int(st.keeper), st.front)
 	await go(st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.6)
@@ -406,6 +415,8 @@ func _steal(st: Dictionary, quiet := false) -> Dictionary:
 		await close_all()
 		return {}
 	var n0 := _recs.size()
+	if _stall_at == Vector3.INF:
+		_stall_at = kp                  # where the first robbed keeper stood
 	await press_card("steal")
 	await frames(4)
 	return _recs[-1] if _recs.size() > n0 else {}
@@ -464,11 +475,19 @@ func _gate_assize(recs: Array) -> void:
 	var law := ValleyLaw.of(v.session)
 	var stall_keeper := int((recs[0] as Dictionary).get("victim", 0)) if not recs.is_empty() else 0
 	var court: Vector3 = life.places(v).court
-	await go(court, 1.0)
-	look_at(court)
-	await phys(2)
-	await key(KEY_E)
-	await frames(6)
+	# The watch may meet him on the way (the cry reached it): he puts its card away (Esc) and walks on; before the court
+	# nobody of the watch comes (ValleyDeedsPresenter's law hold), and the plea is his to make.
+	for _try in 6:
+		await close_all()
+		await go(court, 1.0)
+		look_at(court)
+		await phys(2)
+		if card_title() == "":
+			await key(KEY_E)
+			await frames(6)
+		if card_title() == "The Assize":
+			break
+		print("    on the way to the court: card '%s'" % card_title())
 	var ids := LJ.card_ids(v)
 	var charges := law.open_charges(slot).map(func(c: Dictionary) -> String: return String(c.kind))
 	_ok("ASSIZE", "at the assize the court hears the keeper's word: the theft is on the sheet and the plea offered",
@@ -499,7 +518,8 @@ func _gate_assize(recs: Array) -> void:
 	await frames(4)
 	_ok("ASSIZE", "\"Leave the court\" (or \"Go with the guard\") puts the card away", card_title() == "" or life.card_kind() != "verdict", card_title())
 	# A shout at the stall is heard at the stall: the keeper's cry does not reach the player at the court.
-	var kp := _keeper_pos(stall_keeper, Vector3.INF)
+	# Taken from where he stood at the theft: by now he may have gone in, or be walking past the court.
+	var kp := _stall_at if _stall_at != Vector3.INF else _keeper_pos(stall_keeper, Vector3.INF)
 	var shout := {"speaker": stall_keeper, "kind": "crime", "text": "Thief!"}
 	# (before the fix every shout was toasted wherever the player stood: heard everywhere)
 	var rule := dp().has_method(&"crime_shout_heard")

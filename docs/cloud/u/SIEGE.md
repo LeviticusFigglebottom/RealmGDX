@@ -64,11 +64,11 @@ evening: two storms and two days of engines take a town.
   nothing, a sally that never raises, no rest for the beaten host, gates open at any time, the floor left at 40. The rest check first
   missed its fault (the host had gone for another town) and now looks at the host itself.
 - `game/tests/war/test_siege_journey.gd` (in the headless CI list), both from New Journey by buttons, walking, the interact key and clicks:
-  - HOST 18/18: declare, the battle by news, "Fight on", the card, the ride, the camp, a storm and its climb, a day of engines, the gates
+  - HOST 20/20: declare, the battle by news, "Fight on", the card, the ride, the camp, a storm and its climb, a day of engines, the gates
     asked for, the town taken on the third day, the town afterwards.
-  - TOWN 15/15: the beset crown, the battle lost, the host before his own town, sallies and the walls, F5/F9, the peace under the walls.
-    The test's player, swinging by keys and with no war band, won two fights of five and held out five days instead of three. **Not seen in the
-    walked town:** a siege raised. The Chronicle's test proves that rule; the journey accepts either end.
+  - TOWN 16/16: the beset crown, the battle lost, the host before his own town, sallies and the walls, F5/F9, the peace under the walls.
+    The test's player swings by keys, with no war band. In one run the first morning's sally won (three men by his own hand) and **raised the siege**; in
+    others he held out three to five days and the peace was dictated. The journey accepts either end.
 
 ## Photograph (PC, GPU)
 

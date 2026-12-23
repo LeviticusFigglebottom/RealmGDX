@@ -294,6 +294,7 @@ func _go(poly: PackedVector2Array, riding: bool, label: String, near := 6.0, lim
 				var gp := poly[mini(_goal, poly.size() - 1)]
 				print("WALK: STUCK %s at (%.1f, %.1f, y %.1f), going to (%.1f, %.1f); collision live here %s, at the goal %s" % [label, _p2().x, _p2().y,
 					_rider.global_position.y, gp.x, gp.y, _rg.collision_live(_p2().x, _p2().y), _rg.collision_live(gp.x, gp.y)])
+				print("WALK: why: %s" % _why_stuck(gp, riding))
 				if _stuck_n <= 3:
 					await _save("stuck_%d" % _stuck_n)
 				await _until(func() -> bool: return _rg.collision_live(gp.x, gp.y), 30.0)
@@ -312,6 +313,34 @@ func _go(poly: PackedVector2Array, riding: bool, label: String, near := 6.0, lim
 	if label != "":
 		_step(label, ok, "%.0f m of path, ended %.1f m from its end at (%.1f, %.1f)" % [length, _p2().distance_to(end), _p2().x, _p2().y])
 	return ok
+
+
+## What stands before him: the horse's own refusal with her numbers, and the first solid on a line to the next point, from the shin
+## to over the horse's chest (its node, its place and the kind of the plant or site it belongs to when it says so).
+func _why_stuck(gp: Vector2, riding: bool) -> String:
+	var out := PackedStringArray()
+	var at := _rider.global_position if not riding or _horse == null else _horse.global_position
+	var d := (gp - Vector2(at.x, at.z)).normalized()
+	if riding and _horse != null:
+		var f := _horse.forward()
+		out.append("the horse refuses '%s' (refusals %s), at (%.2f, %.2f, %.2f) heading (%.2f, %.2f), speed %.2f" % [
+			_horse.call("_blocked_along", f, 1.0), str(_horse.refusals), at.x, at.y, at.z, f.x, f.z, _horse.speed])
+		d = Vector2(f.x, f.z)
+	var gs := PackedStringArray()
+	for k in 9:
+		gs.append("%.2f" % _world.ground_y_at(at.x + d.x * 0.4 * k, at.z + d.y * 0.4 * k))
+	out.append("ground every 0.4 m ahead %s" % " ".join(gs))
+	for h: float in [0.3, 0.6, 0.9, 1.2]:
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, h, 0), at + Vector3(d.x * 4.0, h, d.y * 4.0), 0xFFFFFFFF)
+		q.exclude = [_rider.get_rid()]
+		var hit := root.world_3d.direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			out.append("%.1f m up: nothing in 4 m" % h)
+		else:
+			var c := hit["collider"] as Node
+			out.append("%.1f m up: %s at %.2f m, normal %s, layer %d" % [h, str(c.get_path()) if c != null else "a body without a node",
+				(hit["position"] as Vector3).distance_to(q.from), str((hit["normal"] as Vector3).snappedf(0.01)), PhysicsServer3D.body_get_collision_layer(hit["rid"])])
+	return "; ".join(out)
 
 
 ## The stick: region_ride's on a horse; on foot the same, walking, with a 1.2 m reach on each point.

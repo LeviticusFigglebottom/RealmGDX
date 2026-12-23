@@ -179,6 +179,13 @@ func is_present() -> bool:
 	return mode != &"away"
 
 
+## What a sentence about them, or their line, says they do goes over the bench's pose; not over a walk, a fight or a fire.
+func _pose(pose: Dictionary) -> void:
+	if mode in [&"seat", &"stand", &"talk"] and not is_down():
+		IdleManners.gesture(pose, null, rig)
+	super._pose(pose)
+
+
 func tick(dt: float) -> void:
 	if mode == &"away":
 		return

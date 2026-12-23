@@ -64,9 +64,18 @@ var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var world_seed: int = 1
+## The seed of the home valley's ground, plots and growth (Belorgard, hamlet 0). It is one hand-made place, HOME_LAND, in every
+## journey begun with the country off since 2026-12-22; the journey's own seed still makes its history, people and other towns. A save without the
+## field was played on the ground of its own world_seed and keeps that.
+const HOME_LAND := 1
+var home_land_seed: int = HOME_LAND
 var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
+## The walked world's word on the roads, set by ValleyRoadTravel while a valley is up (not saved): `road_gate` () ->
+## why nobody can travel ("" when they can), `road_trip` (slot, settlement id) -> the trip itself, body and all.
+var road_gate := Callable()
+var road_trip := Callable()
 var structure_states: Dictionary = {}     # settlement_id: int -> {granary_burned, granary_condition, ...}
 var deed_history: Array[Dictionary] = []
 var voxel_hashes: Dictionary = {}         # settlement_id: int -> String (updated by ValleyWorld)
@@ -247,7 +256,7 @@ func _wire_live_hooks() -> void:
 		livelihoods.needs_disease.needs_sim = needs
 		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
 		if swim != null and livelihoods.water_field != null and not swim.water_query.is_valid():
-			swim.water_query = Callable(livelihoods.water_field, &"surface_y")
+			swim.water_query = livelihoods.water_field.query_world_y
 	if m13_session != null:
 		m13_session.attach_notice_feed(notice_feed)
 		if hub_notables != null:
@@ -739,7 +748,7 @@ static func _settlement_exists(ch: Object, sid: int) -> bool:
 ##
 ## New Journey keys (WS1, all optional): `chronicle` (the wizard's live Chronicle, adopted when its state hash
 ## matches `chronicle_state_hash`), `settlement_id` (the chosen start settlement), `adopt_person`, `background`
-## (the wizard background Dictionary), `opening_start` (true: run the clock to `start_hour` (default 18:00) on the
+## (the wizard background Dictionary), `opening_start` (true: run the clock to `start_hour` (default 15:00) on the
 ## OPENING start date and draw the background's personal tie), `history_years` (years to replay when the wizard
 ## world cannot be adopted), `start_hour_by_clock` (true: run only to minute 0 of the OPENING day and let WS4's
 ## LivingClock.begin_journey set `start_hour`; the Living Valley sets it).
@@ -781,6 +790,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	)
 	if adopt_wizard and wizard_ch.has_method(&"get_seed"):
 		world_seed = int(wizard_ch.call(&"get_seed"))
+	# Decided once, here, and then only read: the switch may have moved when the save is opened. A journey begun with the country
+	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
+	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() else HOME_LAND))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -874,7 +886,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	DelveSettings.stamp_journey(journey, overrides)   # cloud DB: the delve setting kept with the journey (a load has no overrides)
 	var opening_start := bool(opts.get("opening_start", false))
 	if opening_start:
-		# OPENING (slice plan Q4): a new journey starts at dusk (`start_hour`, default 18:00), a few days before a
+		# OPENING (slice plan Q4): a new journey starts in the afternoon (`start_hour`, default 15:00), a few days before a
 		# core holiday.
 		var near_days := int(overrides.get(_JourneyStart.NEAR_HOLIDAY_KNOB, _JourneyStart.DEFAULT_NEAR_HOLIDAY_DAYS))
 		var start_h := _JourneyStart.start_hour_from_config(opts)
@@ -3244,6 +3256,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		if not valid_slots.has(nd_sl):
 			needs.unregister_slot(nd_sl)
 
+	if not _valley_adapter.restored_shared:
+		home_land_seed = world_seed      # a save from before the valley kept its own state
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
 	if _valley_adapter.restored_theme_id != "":
@@ -3674,6 +3688,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	const SCHEMA_VERSION := 1
 	var _session: ValleySession
 	var restored_valley_map: Dictionary = {}
+	var restored_shared := false
 	var restored_theme_id: String = ""
 	var restored_player_needs_mode: StringName = &""
 	var restored_weather_state: Dictionary = {}
@@ -3698,6 +3713,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 
 	func begin_staged_load() -> void:
 		restored_valley_map = {}
+		restored_shared = false
 		restored_theme_id = ""
 		restored_player_needs_mode = &""
 		restored_weather_state = {}
@@ -3744,6 +3760,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"weather_override": _session.weather_override_state,
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
+			"home_land_seed": _session.home_land_seed,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
 			"structure_states": st_ser,
@@ -3815,6 +3832,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_player_needs_mode = &""
 		_session.preset_name = String(vs.get("preset_name", _session.preset_name))
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
+		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
+		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
 
@@ -3983,7 +4002,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.preset_name must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

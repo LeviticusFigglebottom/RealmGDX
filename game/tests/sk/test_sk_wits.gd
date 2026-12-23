@@ -356,7 +356,7 @@ func _uw_raw_quote() -> int:
 	var c: CcSession = v.session.hub_cc
 	var t := 0
 	for it: Dictionary in law().stolen_goods(slot):
-		t += int(c.underworld.quote_fence(slot, ValleyLaw.SYNDICATE, String(it.item_id)).get("buy_payout_cp", 0))
+		t += int(c.underworld.quote_fence_value(slot, ValleyLaw.SYNDICATE, int(it.base_value_cp), float(it.notoriety)).get("buy_payout_cp", 0))   # the goods are in the one ledger (W)
 	return t
 
 
@@ -368,7 +368,7 @@ func _open_battle(vb: ValleyBattle) -> Dictionary:
 	if bool(r.get("ok", false)):
 		return r
 	var r2 := vb.open_local(slot, {"why": "sk_test", "names": ["your company", "the raiders"], "leaders": ["", ""], "n": [4, 4],
-		"realms": [0, 0], "on_close": func(_o: int, _l: Array, _b: Dictionary) -> String: return ""})
+		"realms": [0, 0], "on_battle_over": func(_o: int, _l: Array, _b: Dictionary) -> String: return ""})
 	r2["via"] = "open_local (force: %s)" % String(r.get("reason", ""))
 	return r2
 

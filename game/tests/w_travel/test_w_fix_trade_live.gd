@@ -16,6 +16,8 @@ extends SceneTree
 ##   T6  LEARN     the wayfarers' waystone tells, for a destination, what a good in the pack fetches there and here.
 ##   T7  AWAY      after the trip, a stall there pays the price the waystone told (the glut of home stays home),
 ##                 so buying in one town and selling in another earns or loses by a price you could have learnt.
+##   (Played with the wide country on, REALM_REGION=1: without it there is no other town to trade with, and the
+##   waystone offers no trip: QA audit 2 #2, test_z_audit2 ZB1. T7's stalls are that town's own.)
 ##   T8  SAVE      quick save and load keep the pack and the glutted board.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_fix_trade_live.gd
 const QP := preload("res://tests/qa/qa_play_common.gd")
@@ -28,6 +30,7 @@ var _failed := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_REGION", "1")
 	_run.call_deferred()
 
 
@@ -96,6 +99,38 @@ func _claimer() -> String:
 		if k in ["maelis_coin", "vela_loom", "dain_copper", "tessa_road", "harl_tenpenny"]:
 			out.append("%s:%s/%s/%s@(%.1f,%.1f)" % [k.get_slice("_", 0), String(a.activity), String(a.phase), String(a.get("slot_key")).get_slice(":", 2), a.pos.x, a.pos.z])
 	return "(%s)" % ", ".join(out)
+
+
+## The country's town he has come to: each of its stalls in turn, walked to, E pressed. The first with a card that has
+## `want` on it: {card, at} ({} when none).
+func _town_stall(want: String) -> Dictionary:
+	var v := p.v
+	for _i in 1800:                                  # held until the ground there is live
+		if not v.world.is_held(v.player_actor):
+			break
+		await p.frames(1)
+	await p.frames(30)
+	var sid := int(v.session.active_settlement_id)
+	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(v), SettlementServices.kit_of(v)):
+		if String(pt["kind"]) != "stall" or int((pt["rec"] as Dictionary).get("settlement_id", 0)) != sid:
+			continue
+		var at: Vector3 = pt["pos"]
+		for k in 8:
+			var ang := TAU * float(k) / 8.0
+			await p.run_to(at + Vector3(sin(ang), 0.0, cos(ang)) * 1.6)
+			LJ.face(v, at)
+			await p.frames(3)
+			if not p.v.interact_prompt().contains("Trade"):
+				continue
+			await p.press(&"interact")
+			await p.frames(4)
+			var c := p.read_card()
+			print("  [there] %s at %s: %s" % [String(c.get("title", "")), str(at), str((c.get("choices", []) as Array).map(func(x: Dictionary) -> String: return String(x.id)))])
+			if not _choice(c, want).is_empty():
+				return {"card": c, "at": at}
+			await p.close_all()
+			break
+	return {}
 
 
 func _choice(c: Dictionary, prefix: String) -> Dictionary:
@@ -196,7 +231,7 @@ func _run() -> void:
 	var bg := bid.trim_prefix("buy:")
 	var g0 := int(p.state().inv.get(bg, 0))
 	var pb0 := p.purse()
-	var bprice := sf.buy_price(StringName(bg)) if bg != "" else 0
+	var bprice := sf.buy_price_for(p.v.local_slot, StringName(bg)) if bg != "" else 0
 	if bid != "":
 		await p.click_choice([bid])
 	_gate("T4", bid != "" and int(p.state().inv.get(bg, 0)) == g0 + 1 and pb0 - p.purse() == bprice,
@@ -236,6 +271,8 @@ func _run() -> void:
 			await p.click_choice([trip_id])
 			await p.frames(60)
 			await p.close_all()
+			_gate("T7", p.v.world.region != null and p.v.world.hamlet_index_at(p.v.player_actor.global_position) == p.v._hamlet_idx and p.v._hamlet_idx != 0,
+				"AWAY: the trip ends at %s, not on Belorgard's square" % p.v.session.settlement_name(), str(p.v.player_actor.global_position))
 	else:
 		_gate("T6", false, "LEARN: the wayfarers' waystone was not found by the survey")
 
@@ -244,18 +281,13 @@ func _run() -> void:
 		var gid := String(told.id)
 		var sold_there := -1
 		var there_card := ""
-		for i in _stall_count():
-			var rr := await _visit_stall(i)
+		var rr := await _town_stall("sell:" + gid)
+		if not rr.is_empty():
 			there_card = String(_choice(rr.card, "sell:" + gid).get("text", ""))
-			if there_card == "":
-				print("  [there] stall %d: %s %s" % [i, String(rr.card.get("title", "")), str((rr.card.get("choices", []) as Array).map(func(x: Dictionary) -> String: return String(x.id)))])
-				await p.close_all()
-				continue
 			var p0 := p.purse()
 			if await p.click_choice(["sell:" + gid]) != "":
 				sold_there = p.purse() - p0
 			await p.close_all()
-			break
 		_gate("T7", sold_there == int(told.there),
 			"AWAY: a stall in %s pays the %d the waystone told for %s (home's glut stays home)" % [String(p.v.session.settlement_name()), int(told.there), String(told.good)],
 			"paid %d, card '%s', told %s" % [sold_there, there_card, str(told)])

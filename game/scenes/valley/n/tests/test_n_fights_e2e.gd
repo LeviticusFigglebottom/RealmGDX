@@ -28,12 +28,13 @@ extends SceneTree
 const LJ := preload("res://tests/life/life_journey.gd")
 const _Defeat := preload("res://scenes/valley/valley_defeat.gd")
 const SEED := 12
+var seed_two := SEED                              # the seed whose road held two toll-takers
 const CHIEF_SEEDS: Array[int] = [13, 14, 15]     # tried in turn when SEED's journey has no outlaw chief
 const LOOKOUT := Vector3(-66.0, 0.0, 156.0)       # ValleyVillains.LOOKOUT_POS
 const PATH_UP := Vector3(-56.0, 0.0, 174.0)       # the switchback's bend below the camp
 const CAMP := Vector3(-42.0, 0.0, 172.0)
 const STEP_M := 8.0
-const MAX_LEGS := 40
+const MAX_LEGS := 14
 
 
 class ErrorTrap extends Logger:
@@ -261,19 +262,21 @@ func nearest_camp_man() -> float:
 func _run() -> void:
 	_t0 = Time.get_ticks_msec()
 	print("== lane N play review: fair fights (items 7, 10, 22-23, 24) ==")
-	var j: Dictionary = await _boot("n_fights_1")
-	if j.is_empty():
-		quit(1)
-		return
+	var j: Dictionary = {}
 	# A developer's shortcut (never in CI): "careful" runs only the careful fight, "crag" only the parley and the camp, "fall" only the second journey.
 	var only := OS.get_environment("N_FIGHTS_ONLY")
 	var e: Dictionary = {}
-	if only == "fall":
-		pass
-	elif only != "crag":
-		e = await _find_toll_takers()
-		_ok("CAREFUL", "walking the road, two toll-takers wait ahead (seed %d)" % SEED, not e.is_empty() and int((e.get("cast", {}) as Dictionary).get("count", 0)) == 2,
+	if only == "fall" or only == "crag":
+		j = await _boot("n_fights_1")
+	else:
+		var je := await _boot_with_two("n_fights_1")
+		j = je[0]
+		e = je[1]
+		_ok("CAREFUL", "walking the road, two toll-takers wait ahead (seed %d)" % seed_two, not e.is_empty() and int((e.get("cast", {}) as Dictionary).get("count", 0)) == 2,
 			str(e.get("kind", "")))
+	if j.is_empty():
+		quit(maxi(1, _failed))
+		return
 	if not e.is_empty():
 		await _gate_careful(e)
 	if only != "fall" and only != "careful":
@@ -298,9 +301,10 @@ func _run() -> void:
 	if only == "crag" or only == "careful":
 		quit(_failed)
 		return
-	j = await _boot("n_fights_2")
+	var je2 := await _boot_with_two("n_fights_2")
+	j = je2[0]
 	if not j.is_empty():
-		e = await _find_toll_takers()
+		e = je2[1]
 		if not e.is_empty():
 			await _gate_fall(e)
 		else:
@@ -309,6 +313,29 @@ func _run() -> void:
 	_ok("ERRORS", "0 SCRIPT ERROR in the run", trap.count == 0, str(trap.lines))
 	print("== %d passed, %d failed ==" % [_passed, _failed])
 	quit(_failed)
+
+
+## A journey whose road holds two toll-takers ahead: [journey, encounter]. Which seed has them moves with the world's
+## content (test_toll_takers_strike), so the seeds are tried in turn; the one that did serves the second journey.
+func _boot_with_two(tag: String) -> Array:
+	var order: Array[int] = [seed_two]
+	for sd: int in [SEED] + CHIEF_SEEDS:
+		if not order.has(sd):
+			order.append(sd)
+	var j: Dictionary = {}
+	for sd: int in order:
+		if v != null:
+			await LJ.finish(self, j)
+			v = null
+		j = await _boot("%s_%d" % [tag, sd], sd)
+		if j.is_empty():
+			return [j, {}]
+		var e := await _find_toll_takers()
+		if not e.is_empty():
+			seed_two = sd
+			return [j, e]
+		print("    seed %d: no two toll-takers on the road" % sd)
+	return [j, {}]
 
 
 func _chief() -> String:
@@ -366,8 +393,10 @@ func _find_toll_takers() -> Dictionary:
 		await LJ.walk_to(self, v, _road_pt(r0, sc), 0.0)
 		var e := wild.live_of(v.local_slot)
 		if not e.is_empty() and String(e.get("state", "")) == "waiting":
-			# Two of them is the fight measured here; a larger party is left alone (walked round, by the card).
-			if String(e["kind"]) == "highwaymen" and int((e.get("cast", {}) as Dictionary).get("count", 0)) == 2:
+			# Two of them is the fight measured here; a larger party sends the test to another journey.
+			if String(e["kind"]) == "highwaymen" and int((e.get("cast", {}) as Dictionary).get("count", 0)) != 2:
+				return {}
+			if String(e["kind"]) == "highwaymen":
 				print("    toll-takers wait at (%.0f, %.0f) on %s (%.0f s)" % [(e["pos"] as Vector3).x, (e["pos"] as Vector3).z, best, now_s()])
 				return e
 			await LJ.walk_to(self, v, e["pos"], 1.6)

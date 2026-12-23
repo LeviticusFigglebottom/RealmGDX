@@ -139,10 +139,10 @@ func _put(b: Body) -> void:
 		if not vi.is_inside_tree():
 			continue
 		var x := vi.global_transform
-		if int(e[1]) >= 0 and vr != null and vr._skin_last.size() > int(e[1]):
+		if int(e[1]) >= 0 and vr != null:
 			# in a hand: with the hand as the skin draws it, between its last two poses
 			var bone := vr._bone_list[int(e[1])]
-			x = vr.global_transform * vr._skin_last[int(e[1])] * bone.global_transform.affine_inverse() * x
+			x = vr.global_transform * vr.drawn_bone(int(e[1])) * bone.global_transform.affine_inverse() * x
 		RenderingServer.instance_set_transform(vi.get_instance(), move * x)
 
 

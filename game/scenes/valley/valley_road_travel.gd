@@ -13,6 +13,10 @@ extends Node
 ##            through ValleyCombatEncounters: pay, fight, or run), a caravan (escort for a fee and standing, or raid
 ##            for loot, a bounty and a Chronicle raid deed that its destination's market feels), the road watch (pay
 ##            your fines or refuse), pilgrims (alms, news of other markets), a broken cart (help, or pick it over).
+##   Country  a trip ends at the town it was for, so there are trips only while the wide country is built round Belorgard
+##            (ValleyWorld.region). Without it another town would be Belorgard's own square under another name: the
+##            waystone, the map, the ledger's atlas and the ferry then say the roads are shut (`roads_shut`). Each town
+##            of the country has a road post where its road comes in, with the same card, for the way on or back.
 ##   News     a card on arrival: hours on the road and the date, the arrival digest (NoticeFeed), how the market
 ##            here compares with the one left, and what happened on the road.
 ##   Bank     the counting house's table in the market (ValleyTravelPlaces): deposit, withdraw, a letter of credit
@@ -35,6 +39,7 @@ const TICK_S := 0.25
 const STREAM_KEY_ROAD := 0x5452564C   # key namespace for this file's draws on STREAM_TRV_ENCOUNTER
 const ENCOUNTER_KINDS: Array[String] = ["road_bandits", "caravan_merchant", "patrol_watch", "pilgrim_news", "broken_wagon"]
 
+
 static var _cfg: Dictionary = {}
 
 var host: Node = null
@@ -49,6 +54,11 @@ var _card_kind := ""          # "bank" | "ferry" | "road" | "news"
 var _card_slot := 0
 var _accum := 0.0
 var _debts_seen: Dictionary = {}   # slot -> debt situations already posted as fines
+var _posts_world: ValleyWorld = null
+var _post_nodes: Dictionary = {}   # hamlet idx -> MeshInstance3D
+## Tests and developer tools only: trips with the country off, as before QA audit 2 (the valley built anew as the
+## other hamlet). No player's way sets it.
+var rebuild_trips := false
 
 
 static func live_cfg() -> Dictionary:
@@ -80,7 +90,40 @@ static func of(p_host: Node) -> ValleyRoadTravel:
 	rt.name = NODE_NAME
 	rt.host = p_host
 	p_host.add_child(rt)
+	rt._hook_session()
 	return rt
+
+
+## Why nobody can travel to another town now, in the world's words ("" when the roads are open).
+func roads_shut() -> String:
+	var w := _world()
+	return word("roads_shut") if w != null and w.region == null and not rebuild_trips else ""
+
+
+## A trip asked for by the settlement's id (the map, the ledger's atlas): the same road as the waystone's. Deferred, as
+## perform_trip is: the button that asked is still up.
+func trip_to(slot: int, sid: int) -> Dictionary:
+	var shut := roads_shut()
+	if shut != "":
+		return {"ok": false, "error": shut}
+	if host != null and bool(host.get(&"_in_dungeon")):
+		return {"ok": false, "error": word("map_from_below")}
+	var idx := int(host.call(&"hamlet_index_for", sid)) if host != null else -1
+	var w := _world()
+	if idx < 0 or (w != null and w.region != null and not w.hamlet_in_country(idx)):
+		return {"ok": false, "error": word("no_road_there")}
+	if _busy(slot):
+		return {"ok": false, "error": word("trip_busy")}
+	call_deferred(&"travel", slot, idx, "road")
+	return {"ok": true, "deferred": true}
+
+
+## The session's own pages (the ledger's atlas) ask the walked world about the roads through these.
+func _hook_session() -> void:
+	var s := _session()
+	if s != null:
+		s.road_gate = roads_shut
+		s.road_trip = trip_to
 
 
 static func is_trip_choice(choice_id: String) -> bool:
@@ -211,7 +254,9 @@ func _process(dt: float) -> void:
 func tick() -> void:
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
+	_hook_session()
 	ensure_places()
+	_tick_posts()
 	var slot := local_slot()
 	_tick_fight(slot)
 	check_defaults(slot)
@@ -240,6 +285,11 @@ func interact_candidates(pos: Vector3) -> Array:
 			out.append({"id": "travel:" + String(near["id"]), "kind": "w_travel", "ref": String(near["mech"]),
 				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": ValleyTravelPlaces.INTERACT_RADIUS_M,
 				"fixed": true, "prompt": "[@interact] " + word(key)})
+	var post := town_post(_post_near(pos))
+	if not post.is_empty():
+		out.append({"id": "travel:post:%d" % int(post["idx"]), "kind": "w_travel", "ref": "road_post",
+			"pos": Vector3((post["pos"] as Vector3).x, pos.y, (post["pos"] as Vector3).z), "reach": ValleyTravelPlaces.INTERACT_RADIUS_M,
+			"fixed": true, "prompt": "[@interact] " + word("post_prompt")})
 	var p: Dictionary = pending.get(local_slot(), {})
 	if not p.is_empty() and String(p.get("stage", "")) == "open":
 		var at: Vector3 = p["pos"]
@@ -258,9 +308,82 @@ func interact(t: Dictionary) -> bool:
 			return bool(open_bank(slot).get("ok", false))
 		"ferry_landing":
 			return bool(open_ferry(slot).get("ok", false))
+		"road_post":
+			return bool(open_post(slot).get("ok", false))
 		"road":
 			return bool(open_road(slot).get("ok", false))
 	return false
+
+
+# ------------------------------------------------------------------ the towns' road posts (the country on)
+
+const POST_ASIDE_M := 3.0      # from the middle of the road the traveller arrives on
+const POST_DRAW_M := 220.0
+const POST_PROP := "waystone_wayfarer"
+
+
+## The road post of the country's town `idx`: {idx, pos (its foot), use (where it is read from), yaw}; {} for Belorgard
+## (its wayfarers' waystone is the post) and with the country off.
+func town_post(idx: int) -> Dictionary:
+	var w := _world()
+	if w == null or w.region == null or idx < 0 or idx == w.built_hamlet_idx or not w.hamlet_in_country(idx):
+		return {}
+	var use := w.hamlet_arrival(idx)
+	var c: Vector2 = RegionPlaces.by_idx(w.hamlet_places, idx)["pos"]
+	var out_dir := Vector3(use.x - c.x, 0.0, use.z - c.y).normalized()
+	var side := Vector3(-out_dir.z, 0.0, out_dir.x)
+	for sgn: float in [1.0, -1.0]:                # the dry side of the road
+		var at := use + side * sgn * POST_ASIDE_M
+		at.y = w.ground_y_at(at.x, at.z)
+		if w.query_water_y(at) < at.y + 0.1 or sgn < 0.0:
+			return {"idx": idx, "pos": at, "use": at - side * sgn * 1.4, "yaw": atan2(-side.x * sgn, -side.z * sgn)}
+	return {}
+
+
+func _post_near(pos: Vector3) -> int:
+	var w := _world()
+	return w.hamlet_index_at(pos) if w != null and w.region != null else -1
+
+
+## The stone itself, drawn only near the player (the same stone as Belorgard's wayfarers' waystone).
+func _tick_posts() -> void:
+	var w := _world()
+	if w != _posts_world:
+		for n: Variant in _post_nodes.values():
+			if n is Node and is_instance_valid(n):
+				(n as Node).queue_free()
+		_post_nodes.clear()
+		_posts_world = w
+	var pp: Variant = _player_pos()
+	if w == null or w.region == null or not (pp is Vector3) or DisplayServer.get_name() == "headless":
+		return
+	var idx := _post_near(pp)
+	if _post_nodes.has(idx):
+		return
+	var post := town_post(idx)
+	if post.is_empty() or (post["pos"] as Vector3).distance_to(pp) > POST_DRAW_M:
+		return
+	var me := AiVoxelModels.merged(ValleyGroundedProps.parts_of(POST_PROP))
+	if me == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "RoadPost_%d" % idx
+	mi.mesh = me
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_transform = Transform3D(Basis(Vector3.UP, float(post["yaw"])), post["pos"])
+	_post_nodes[idx] = mi
+
+
+func open_post(slot: int) -> Dictionary:
+	var c := waystone_card(slot)
+	var choices: Array[Dictionary] = []
+	choices.append_array(c["choices"])
+	choices.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
+	var s := _session()
+	_present("post", slot, {"title": word("post_title", {"place": s.settlement_name(_here(slot))}), "subtitle": "", "body": word("post_body"),
+		"facts": c["facts"], "choices": choices, "realm_material": "forge_iron"})
+	return {"ok": true}
 
 
 # ------------------------------------------------------------------ the card
@@ -315,6 +438,10 @@ func _on_choice(choice_id: String) -> void:
 				close_card()
 		"road":
 			road_act(slot, choice_id)
+		"post":
+			close_card()
+			if is_trip_choice(choice_id):
+				perform_trip(choice_id, slot)
 		_:
 			close_card()
 
@@ -345,6 +472,10 @@ func destinations(slot: int) -> Array[Dictionary]:
 func waystone_card(slot: int) -> Dictionary:
 	var facts: Array[Dictionary] = []
 	var choices: Array[Dictionary] = []
+	var shut := roads_shut()
+	if shut != "":
+		facts.append({"k": word("trip_fact_k"), "v": shut})
+		return {"facts": facts, "choices": choices}
 	var dests := destinations(slot)
 	facts.append({"k": word("trip_fact_k"), "v": word("trip_fact_v", {"count": dests.size()})})
 	var busy := _busy(slot)
@@ -453,11 +584,11 @@ func price_word(slot: int, sid: int) -> String:
 		var has := s.surfaces.goods_of(slot, gsn) > 0
 		if carried and not has:
 			continue
-		var here_cp := s.surfaces.sell_price(gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
+		var here_cp := s.surfaces.sell_price_for(slot, gsn) if ValleySurfaces.BASE_PRICES.has(gsn) else int((home[g] as Dictionary)["shop_sell_cp"])
 		var there_cp := int(r["shop_sell_cp"])
 		if land != null and ValleySurfaces.BASE_PRICES.has(gsn):
 			var bp := land.town_mult_bp(sid, gsn, clampi(int(round(float(r["index_ratio"]) * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP))
-			there_cp = maxi(1, (int(ValleySurfaces.BASE_PRICES[gsn]) * bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+			there_cp = s.surfaces.sell_price_at(slot, gsn, bp)
 		var d := there_cp - here_cp
 		if (has and not carried) or d > best_d:
 			best_d = d
@@ -489,6 +620,8 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	var w := _world()
 	if s == null or w == null:
 		return _done({"ok": false, "error": "no session"})
+	if roads_shut() != "":
+		return _done({"ok": false, "error": roads_shut()})
 	if _busy(slot):
 		return _done({"ok": false, "error": word("trip_busy")})
 	var hams: Array = s.valley_map.hamlets
@@ -525,7 +658,7 @@ func travel(slot: int, idx: int, mode: String = "road") -> Dictionary:
 	var res: Dictionary = cmd.get("result", {})
 	# The walked world: the destination's ground, the body set down on the road in.
 	host.call(&"_travel_to_hamlet", idx)
-	var arrive := _arrival_point()
+	var arrive := _arrival_point(idx)
 	var hc := host.get(&"hud_orchestrator") as Object
 	if hc != null and hc.has_method(&"close_screens"):
 		hc.call(&"close_screens")
@@ -583,9 +716,16 @@ func _advance_clock(minutes: int) -> Dictionary:
 
 ## Sets the body down by the wayfarers' stone, the road in (it stands where the road leaves the green). Returns
 ## {at: where the body stands, out: the road's direction away from the green}.
-func _arrival_point() -> Dictionary:
+func _arrival_point(idx: int = -1) -> Dictionary:
 	var w := _world()
 	var a: Variant = host.get(&"player_actor")
+	if w != null and w.region != null and idx >= 0 and idx != w.built_hamlet_idx and w.hamlet_in_country(idx):
+		# The country is one world: LivingValley._travel_to_hamlet has set him down on that town's road, looking in. The
+		# wayfarers' stone below is Belorgard's.
+		var p := w.hamlet_arrival(idx)
+		var c: Vector2 = RegionPlaces.by_idx(w.hamlet_places, idx)["pos"]
+		var out_dir := Vector3(p.x - c.x, 0.0, p.z - c.y)
+		return {"at": p, "out": out_dir.normalized() if out_dir.length() > 0.5 else Vector3(-1.0, 0.0, 0.0)}
 	var stone: Variant = ValleyWaystoneStones.stone_of(host, TRAVEL_WAYSTONE)
 	var base: Vector3 = stone if stone is Vector3 else (a as Node3D).global_position if a is Node3D else Vector3.ZERO
 	var centre := Vector3(w.player_spawn.x, 0.0, w.player_spawn.z) if w != null else Vector3.ZERO
@@ -1382,7 +1522,30 @@ func _ferry_ends() -> Array[int]:
 			a = i
 		elif k == String(fc.get("dest_hamlet", "west_lakeland")):
 			b = i
+	if b < 0:
+		b = _ferry_town(a)
 	return [a, b]
+
+
+## With the country on the roster is the plan's own towns: the ferry goes to the nearest of the lakeland, else to the
+## nearest town there is.
+func _ferry_town(home: int) -> int:
+	var w := _world()
+	if w == null or w.region == null or home < 0:
+		return -1
+	var hams: Array = _session().valley_map.hamlets
+	var best := -1
+	var best_s := INF
+	for i in hams.size():
+		if i == home or not w.hamlet_in_country(i):
+			continue
+		var d := (RegionPlaces.by_idx(w.hamlet_places, i)["pos"] as Vector2).length()
+		if not String((hams[i] as Dictionary).get("biome", "")).contains("lake"):
+			d += 1000000.0
+		if d < best_s:
+			best_s = d
+			best = i
+	return best
 
 
 ## Whether the crossing runs now for the slot: {open, why, fare, hours, dest_idx, dest}.
@@ -1409,6 +1572,9 @@ func ferry_status(slot: int) -> Dictionary:
 	if not bool(plan.get("ok", false)):
 		out["open"] = false
 		out["why"] = String(plan.get("error", ""))
+	if roads_shut() != "":
+		out["open"] = false
+		out["why"] = word("ferry_shut")
 	return out
 
 

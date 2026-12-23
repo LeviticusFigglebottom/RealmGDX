@@ -25,11 +25,12 @@ const BANDIT_HOARD := "camp_loot"
 
 ## Q5: legacy mechanics re-hosted on grounded voxel props that already stand in the valley.
 ## anchor: "smithy" = the forge (ValleyWorld.smithy_pos), "campfire" = the nearest roadside campfire,
-## "shrine" = the wayside shrine vignette (shrine_pos), "quarry" = the old quarry (quarry_pos).
+## "quarry" = the old quarry (quarry_pos).
 const REHOSTS: Array[Dictionary] = [
 	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "the forge's farrier anvil", "prompt": "See the farrier"},
 	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire", "prompt": "Sit by the travellers' fire"},
-	{"kind": "site", "id": "standing_stone_shrine", "anchor": "shrine", "prop": "the wayside shrine", "prompt": "Look over the old shrine"},
+	# The wayside shrine is not here: it is a wild place with its own words and card (cloud Y's ValleyPlaces, "wayshrine"),
+	# and the reading of the sky is on that card. Two prompts for one stone was QA audit 2 #7.
 	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face", "prompt": "Look over the old quarry"},
 	# Props lane: the mechanics that had no grounded prop now stand on their own (ValleyGroundedProps, anchor
 	# "prop:<id>" = that prop's use point).
@@ -523,9 +524,12 @@ func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "no ledger or no loot"}
 	var st: Dictionary = led.slot_state(slot)
 	var ids: Array = []
-	for it: Variant in loot.get("items", []):
+	var found: Array = loot.get("items", [])
+	for i in found.size():
+		var it: Variant = found[i]
 		if it is ItemModel:
 			it = ItemSources.real_thing(it as ItemModel, led.data, String(loot.get("hoard_id", "")), GearMaker.context(session, int(loot.get("occupant_no", 0))))
+			found[i] = it                 # what he is told he takes is what he gets (DungeonBestiary._loot_text)
 			var add := PlayerGear.new(led, slot).take_new(it as ItemModel)
 			if bool(add.get("ok", false)):
 				ids.append(int(add["item_id"]))
@@ -580,8 +584,6 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 	match anchor:
 		"smithy":
 			return world.smithy_pos
-		"shrine":
-			return world.shrine_pos
 		"quarry":
 			return world.quarry_pos
 		"campfire":
@@ -773,9 +775,17 @@ func capture_player_slot(slot: int) -> Dictionary:
 		var mouth := SettlementEntrances.to_save(host) if ValleyWorld.in_dungeon(a.global_position) else {}
 		if not mouth.is_empty():
 			rec["mouth"] = mouth        # ENTRANCES.md: the mouth this player went in by, for the way out after a load
+		_add_vitals(rec, a)
 		return rec
-	return ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
+	var rec1 := ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
 		bool(host.get("_in_dungeon")), lo_d)
+	_add_vitals(rec1, a)
+	return rec1
+
+
+func _add_vitals(rec: Dictionary, a: Node3D) -> void:
+	if a is RigActor and (a as RigActor).vitals != null:
+		rec["vitals"] = ValleyEconomySave.make_vitals((a as RigActor).vitals, (a as RigActor).is_down())
 
 
 func capture_shared() -> Dictionary:
@@ -791,6 +801,11 @@ func capture_shared() -> Dictionary:
 		out["activity_stations_state"] = (st as ValleyActivityStations).export_state_dict()
 	if caravans != null:
 		out["caravans_state"] = caravans.export_state_dict()
+	var lc: Variant = host.get("living_clock")
+	if lc is LivingClock and is_instance_valid(lc):
+		var cl := (lc as LivingClock).minutes_to_save()
+		if not cl.is_empty():
+			out["clock"] = cl
 	return out
 
 
@@ -820,6 +835,9 @@ func apply_restored() -> Dictionary:
 			(st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
 		if sh.get("caravans_state") is Dictionary and caravans != null:
 			caravans.import_state_dict(sh["caravans_state"])
+		var lc: Variant = host.get("living_clock")
+		if sh.get("clock") is Dictionary and lc is LivingClock and is_instance_valid(lc):
+			(lc as LivingClock).restore_minutes(sh["clock"])
 		res["shared"] = true
 	var d := session.player_save.take_restored_slot(_slot())
 	if d.is_empty():
@@ -833,6 +851,8 @@ func apply_restored() -> Dictionary:
 		(vg as ValleyGear).sync(true)
 		res["loadout"] = true
 	var actor: Variant = host.get("player_actor")
+	if d.get("vitals") is Dictionary and actor is RigActor and is_instance_valid(actor) and (actor as RigActor).vitals != null:
+		ValleyEconomySave.restore_vitals(d["vitals"], (actor as RigActor).vitals, LivingValley.UP_AFTER_FALL)
 	# b1 safety: where the record puts the player is the world's answer (ValleyWorld.restore_place), and setting him
 	# down is an arrival (ValleyWorld.arrive holds him until the ground there is live). A record made in the barrow
 	# goes back into the barrow, at the same place.

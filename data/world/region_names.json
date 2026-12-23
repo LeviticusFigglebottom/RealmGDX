@@ -54,7 +54,10 @@
     "jungle": ["The Green Deep", "Vinehall", "The Humming Wilds"],
     "river_delta": ["The Many Mouths", "Silt Reaches", "The Braided Water"],
     "skyshard_reach": ["The Shard Reach", "Stargrave", "The Floating Stones"],
-    "karst": ["The Needle Spires", "Hollowstone", "The Sinkhole Downs"]
+    "karst": ["The Needle Spires", "Hollowstone", "The Sinkhole Downs"],
+    "olive_terraces": ["The Olive Steps", "Whitewall Hills", "The Cypress Rise"],
+    "laurel_forest": ["The Dripping Wood", "Laurelmist", "The Cloud Holt"],
+    "cactus_scrub": ["The Thorn Flats", "Caliche Reach", "The Spine Country"]
   },
   "default": ["The Wild Country", "The Far Reaches", "The Quiet Lands", "The Borderwold"]
 }

@@ -925,6 +925,11 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var r := wp.resolve(poi, choice_id, ctx)
 	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
 		return r
+	if bool(r.get("sky", false)):                 # only a reading that is granted is made (it teaches a star shape)
+		var ws: Variant = lv.get(&"wilderness_sites")
+		if ws is ValleyWildernessSites and is_instance_valid(ws):
+			ctx["sky_text"] = (ws as ValleyWildernessSites).read_sky(_slot(lv))
+			r = wp.resolve(poi, choice_id, ctx)
 	var slot := _slot(lv)
 	var st := store(lv)
 	var s := _session(lv)
