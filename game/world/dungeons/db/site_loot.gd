@@ -121,7 +121,8 @@ static func after_progress(session: Object, slot: int, site_id: String, action: 
 		if room != "" and room == String(m.get("boss_room", "")):
 			out = _boss(session, slot, plan, m, save, cat)
 		else:
-			out = _grant(session, slot, plan, SiteLootRoller.slice_for(m, room), save, cat)
+			var laid: Dictionary = plan.get("laid", {})            # laid there by hand (DbBarrow's secret), else drawn
+			out = _grant(session, slot, plan, laid[room] if laid.has(room) else SiteLootRoller.slice_for(m, room), save, cat)
 		out["room"] = room
 	if "boss_slain" in (res.get("events", []) as Array) and not SiteLootBook.boss_taken(save, site_id) and not (m.get("boss", {}) as Dictionary).is_empty():
 		var b := _boss(session, slot, plan, m, save, cat)

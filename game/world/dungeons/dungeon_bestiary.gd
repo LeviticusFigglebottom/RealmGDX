@@ -1283,7 +1283,7 @@ static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
 		if n > 1:
 			said[i] = "%d × %s" % [n, said[i]]
 	var nm := String(rec.display_name)
-	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower()
+	var who := nm if rec.has("db_boss") and nm != nm.to_lower() else "The " + nm.to_lower().trim_prefix("the ")
 	if said.is_empty():
 		return "%s falls. It carried nothing of worth." % who
 	return "%s falls. You take: %s." % [who.left(1).to_upper() + who.substr(1), ", ".join(said)]
@@ -2214,6 +2214,9 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 	var q := _nearest_quarry(rec, rows)
 	if bool(rec.lurk):
 		if q.is_empty():
+			return true
+		if rec.has("feels") and not bool((rec["feels"] as Callable).call(rec, q)):   # cloud DB: the thread it hangs by (DbBarrowTraps)
+			rec["stir_t"] = -1.0
 			return true
 		var drop := _attack(ai.species_data, "drop")
 		var d := float(q.dist)

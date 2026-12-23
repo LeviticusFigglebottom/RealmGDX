@@ -8,7 +8,8 @@ extends ValleySiteDungeons
 ## marked `hosted`: DbBossLive then asks nothing of a level's furnishing). What the grammar built is not touched.
 ##   survey()   on the worker that builds it: where the boss waits, the room before his, the floor of the two
 ##   guests()   before the bestiary is set up: the boss as one body more, never part of the faction's own save
-##   stand()    when it stands: his fight (DbBossLive), and what is laid out and drawn for it (DbBarrowThings)
+##   stand()    when it stands: his fight (DbBossLive), what is laid out and drawn for it (DbBarrowThings), the place's
+##              two traps with their signs (DbBarrowTraps) and its one secret (DbBarrowSecret)
 ##   words_at() / interact()   the interact key below ground (LivingValley.site_dungeon_prompt / _interact)
 ## Saved where every site dungeon is (SiteDungeonSave, DUNG "site_dungeons", under the id home_site.json gives): a save
 ## from before this has no row for it and finds the boss on his seat.
@@ -22,6 +23,8 @@ static var _rules := {}
 static var _rules_lock := Mutex.new()        # (the worker that builds the place reads them too)
 
 var things: DbBarrowThings = null
+var traps: DbBarrowTraps = null
+var secret: DbBarrowSecret = null
 var found := {}                      # survey's answer
 
 
@@ -56,11 +59,17 @@ static func plan_for(seed_v: int, hall: String) -> Dictionary:
 	var fac := String(D.get("faction", ""))
 	return {site_id = String(D.get("site_id", "")), kind = String(D.get("kind", "")), faction = fac, seed = seed_v, tier = int(D.get("tier", 1)),
 		hosted = true, has_boss = true, digest = "hosted:%d" % seed_v, levels = [{}], words = text().get("words", {}),
-		learnt_from = D.get("learnt_from", []), mission = {rewards = []},
+		learnt_from = D.get("learnt_from", []), mission = {rewards = []}, laid = _laid(D),
 		occupants = {faction = fac, packs = [
 			{role = "boss", level = 0, room = hall, species = String(D.get("boss_species", ""))},
 			# (his household is a pack too, and no kill of it is told to the save: the boss's fall alone does not clear the place)
 			{role = "guard", level = 0, room = hall, species = String(D.get("household", ""))}]}}
+
+
+## What lies behind the secret, as a slice of the loot's manifest under the secret's own id (SiteLoot.after_progress).
+static func _laid(D: Dictionary) -> Dictionary:
+	var K: Dictionary = D.get("secret", {})
+	return {String(K.get("id", "")): {room = String(K.get("id", "")), finds = K.get("finds", []), cp = int(K.get("cp", 0)), goods = []}} if K.has("id") else {}
 
 
 ## The plan of `site_id` when it is this place, {} for any other (ValleySession.record_site_dungeon_progress).
@@ -95,6 +104,9 @@ static func survey(built: Dictionary, reach: Dictionary, others: Array) -> Dicti
 	var before := _room_before(p, hall)
 	var out := {hall = hall, before = before, rooms = rooms, floor = _floor_of([rooms[hall], rooms[before]], reach), seat = {}}
 	out["seat"] = _seat(p, rooms[hall], reach, others)
+	out["rest"] = _rest(rooms[hall], reach, out.seat)
+	out["traps"] = DbBarrowTraps.survey(p, rooms, reach, others)
+	out["secret"] = DbBarrowSecret.survey(p, rooms, reach)
 	return out
 
 
@@ -203,6 +215,35 @@ static func _seat(p: DungeonGrammar.Plan, r: Dictionary, reach: Dictionary, othe
 	return best
 
 
+## Where his name may be spoken to him: by his seat, but in a hall with a bier out of reach of the stone and the chest there,
+## whose words the key has for its own while he lives.
+static func _rest(r: Dictionary, reach: Dictionary, seat: Dictionary) -> Vector3i:
+	if seat.is_empty():
+		return Vector3i.ZERO
+	var home: Vector3i = seat.cell
+	var bier: Dictionary = r.get("bier", {})
+	if bier.is_empty():
+		return home
+	var off := (maxf(BarrowEnd.STONE_REACH_M, BarrowEnd.CHEST_REACH_M) + POINT_REACH_M + 0.2) * 16.0
+	var lo: Vector3i = r["lo"]
+	var hi: Vector3i = r["hi"]
+	var best := home
+	var bd := INF
+	for q_v: Variant in reach:
+		var q: Vector3i = q_v
+		if q.x < lo.x + 8 or q.x >= hi.x - 8 or q.z < lo.z + 8 or q.z >= hi.z - 8 or absi(q.y - int(r["floor_y"])) > 4:
+			continue
+		var s: Vector3i = bier["stone"]
+		var c: Vector3i = bier["chest"]
+		if Vector2(q.x - s.x, q.z - s.z).length() < off or Vector2(q.x - c.x, q.z - c.z).length() < off:
+			continue
+		var d := Vector3(q).distance_to(Vector3(home)) + float(posmod(q.x * 7 + q.z * 13, 97)) * 0.0001     # (ties: the same one each time)
+		if d < bd:
+			bd = d
+			best = q
+	return best
+
+
 # ------------------------------------------------------------------ on the main thread
 
 ## The body the bestiary is given beside the faction's own ([] when he is slain or gone, unless he is fielded dead for the
@@ -234,7 +275,7 @@ func stand(root: Node3D, best: DungeonBestiary, built: Dictionary, off: Vector3,
 	var session: Object = world.get(&"session")
 	var near := near_in(session)
 	var view := {volume = built["volume"], origin = built.get("origin", Vector3i.ZERO), entrance_pos = built["entrance_pos"], entry = String((built["plan"] as DungeonGrammar.Plan).entrance_room_id),
-		kind = String(pl.kind), rooms = found.rooms, mission_points = {"boss": {pos = found.seat.cell, room = hall}}, link_points = {}}
+		kind = String(pl.kind), rooms = found.rooms, mission_points = {"boss": {pos = found.seat.cell, room = hall}, "rest": {pos = found.rest, room = hall}}, link_points = {}}
 	var bodies := {}
 	for g: Dictionary in best.guests:
 		bodies[String(g.species)] = [[SiteDungeonSave.pack_key(DbBossBook.boss_pack(pl)), 1]]
@@ -253,7 +294,23 @@ func stand(root: Node3D, best: DungeonBestiary, built: Dictionary, off: Vector3,
 		slots[HERE]["boss"] = boss
 	things = DbBarrowThings.new()
 	things.setup(self, root, visuals)
+	if not (found.get("traps", {}) as Dictionary).is_empty():
+		traps = DbBarrowTraps.new()
+		traps.setup(self, root, best, found.traps, visuals)
+	if not (found.get("secret", {}) as Dictionary).is_empty():
+		secret = DbBarrowSecret.new()
+		secret.setup(self, root, found.secret, visuals)
+	hush()
 	found.erase("floor")
+
+
+## Whoever carries a thing that quiets some dwellers (SiteLoot.quiets) is noticed by them later here too.
+func hush() -> void:
+	var best: DungeonBestiary = slots[HERE].bestiary
+	for q: Dictionary in SiteLoot.quiets(world.get(&"session")):
+		for rec: Dictionary in best.occupants:
+			if (q.get("species", []) as Array).has(String(rec.species)) and not rec.has("wake_m"):
+				rec["wake_m"] = DungeonBestiary.WAKE_M * clampf(float(q.get("mult", 1.0)), 0.3, 1.0)
 
 
 func boss_live() -> DbBossLive:
@@ -265,7 +322,8 @@ func is_here(w: Vector3) -> bool:
 	return slots.has(HERE) and ValleyWorld.dungeon_slot_at(w) == HERE
 
 
-## What is in reach of `w`: the boss's points (his book, his other way out, what he left), as a site level's are.
+## What is in reach of `w`: the boss's points (his book, his other way out, what he left), as a site level's are; else
+## the traps' ("t|") and the secret's ("n|").
 func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	if slot != HERE or not is_here(w) or at_mouth(HERE, w):
 		return {}
@@ -280,12 +338,29 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "b", id = "b|" + String(id), pos = pts[id]}
+	for more: Array in [["t", traps.use_points(w) if traps != null and is_instance_valid(traps) else {}], ["n", secret.use_points(w, _slot_here()) if secret != null and is_instance_valid(secret) else {}]]:
+		var here: Dictionary = more[1]
+		for id: String in here:
+			var d := ((here[id] as Dictionary).pos as Vector3).distance_to(w)
+			if d < bd:
+				bd = d
+				best = {kind = String(more[0]), id = "%s|%s" % [more[0], id], pos = (here[id] as Dictionary).pos}
 	return best
+
+
+## The player whose keys and HUD this scene has.
+func _slot_here() -> int:
+	var lv := world.get_parent() if world != null else null
+	return int(lv.get(&"local_slot")) if lv != null and lv.get(&"local_slot") != null else 0
 
 
 ## The HUD's words for what is in reach of `w` ("" when nothing is).
 func words_at(w: Vector3) -> String:
-	return use_prompt(HERE, nearest_use(HERE, w))
+	var u := nearest_use(HERE, w)
+	match String(u.get("kind", "")):
+		"t": return traps.prompt(String(u.id).substr(2), _slot_here())
+		"n": return secret.prompt(String(u.id).substr(2))
+	return use_prompt(HERE, u)
 
 
 ## The interact key at `w` by `player_slot`; true when something was in reach. `lv`: the scene that shows what came of it.
@@ -293,7 +368,11 @@ func interact(lv: Node, w: Vector3, player_slot: int) -> bool:
 	var u := nearest_use(HERE, w)
 	if u.is_empty():
 		return false
-	var res := use_point(HERE, String(u.id), player_slot, room_at(HERE, w))
+	var res := {}
+	match String(u.kind):
+		"t": res = {text = traps.use(String(u.id).substr(2), player_slot)}
+		"n": res = {text = secret.use(String(u.id).substr(2), player_slot, lv)}
+		_: res = use_point(HERE, String(u.id), player_slot, room_at(HERE, w))
 	var hud: Variant = lv.get(&"hud") if lv != null else null
 	if hud is Object and is_instance_valid(hud) and String(res.get("text", "")) != "":
 		(hud as Object).call(&"show_toast", String(res.text))

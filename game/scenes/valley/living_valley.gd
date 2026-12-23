@@ -2659,6 +2659,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if by_mouth.is_empty():
 			by_mouth = world.barrow_way_up()
 		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
+		if not restoring and world.site_dungeons != null:
+			world.site_dungeons.left(int(by_mouth.get("slot", 0)))      # cloud DB: the mouth leads to the first level again
 		if by_mouth.has("yaw"):
 			player_actor.face_yaw = float(by_mouth["yaw"])
 			player_actor.rotation.y = player_actor.face_yaw
