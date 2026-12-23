@@ -63,6 +63,7 @@ var _post_m14_epoch_captured: bool = false
 var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
+var pack_preset: Dictionary = {}        # V173: a mod's world preset, whole, so that the journey lasts without the mod (saved)
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
 var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
 var world_seed: int = 1
@@ -265,6 +266,8 @@ func _wire_live_hooks() -> void:
 		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
 		if swim != null and livelihoods.water_field != null and not swim.water_query.is_valid():
 			swim.water_query = livelihoods.water_field.query_world_y
+	if progression != null:                    # a load brings a new feed: skills, factions, companions, houses told the old one
+		progression.attach_notice_feed(notice_feed)
 	if m13_session != null:
 		m13_session.attach_notice_feed(notice_feed)
 		if hub_notables != null:
@@ -710,6 +713,7 @@ func _register_session_subsystems() -> void:
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillagesLog.register(self)  # cloud Y: what each slot did in the towns away from home (PLYR, villages)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
+	TownMatters.register(self)  # cloud MQ: what the town quarrels about, shared (LAIR, matters)
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
@@ -780,6 +784,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
 	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
 	own_rules = _JourneyKnobs.own_rows(preset_name, overrides).duplicate(true)
+	pack_preset = PackPresets.to_save(preset_name)
 	rules_kept = true
 	var sim_overrides := LiveCadence.with_live_knobs(overrides, opts)   # what the Chronicle is told: it knows its preset itself
 	overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, overrides), opts)
@@ -2478,6 +2483,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
 	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
+	TownMatters.apply_market(self)  # cloud MQ: how the town's last quarrels ended, in its prices
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
 
@@ -3794,6 +3800,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		}
 		if _session.rules_kept:
 			out["own_rules"] = _session.own_rules.duplicate(true)
+		if not _session.pack_preset.is_empty():
+			out["pack_preset"] = _session.pack_preset.duplicate(true)
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
 		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
@@ -3859,6 +3867,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		# A save from before the rules were kept (every published one) plays on by the rules it had: none of its preset's.
 		_session.rules_kept = vs.has("own_rules")
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
+		_session.pack_preset = (vs.get("pack_preset", {}) as Dictionary).duplicate(true)
+		PackPresets.keep(_session.preset_name, _session.pack_preset)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
@@ -4031,6 +4041,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.preset_name must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
+		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
+			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "home_land_seed", "ground_rev", "jump_in_year", "active_settlement_id"]:

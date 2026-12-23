@@ -11,6 +11,7 @@ const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 var tree: SceneTree
 var launcher: RealmLauncher = null
 var v: LivingValley = null
+var page_seen := {}               # New Journey's page under the chosen setting: the same, up to Quick Begin
 var seen := {}                    # drawn text -> "where: source"
 var log: Array[String] = []
 var keys := 0
@@ -147,7 +148,10 @@ func begin_from_title(theme_id: String, seed_text := "") -> Dictionary:
 	out.step = "setting"
 	if not await press_named(menu, "ThemeSelectButton_%s" % theme_id):
 		return out
-	await frames(3)
+	var had := seen.duplicate()
+	seen.clear()
+	await frames(6)
+	look()
 	if seed_text != "":
 		out.step = "seed"
 		var spin := menu.find_child("SeedSpin", true, false) as SpinBox
@@ -158,6 +162,8 @@ func begin_from_title(theme_id: String, seed_text := "") -> Dictionary:
 				await tap((KEY_0 + ch.to_int()) as Key, 1)
 			await tap(KEY_ENTER)
 	out.step = "begin"
+	page_seen = seen.duplicate()
+	seen.merge(had)
 	if not await press_named(menu, "WizardQuickBeginButton"):
 		return out
 	out.step = "valley"

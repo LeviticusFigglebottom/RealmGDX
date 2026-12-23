@@ -112,3 +112,16 @@ def test_kit_adds_a_world_preset_and_planted_change_of_the_games_own_is_refused(
     code, text, _ = run([str(kit), "--strict"], tmp_path, "rep2")
     assert code != 0, text
     assert "the game's own and stays as it is" in text and "config is closed to packs" in text, text
+
+
+def test_kit_brings_a_story_and_a_kind_of_dungeon(tmp_path):
+    """V177, V176: both are new files and rows; a row that is not shaped like the game's own is refused (planted)."""
+    code, text, _ = run([KIT, "--strict"], tmp_path)
+    assert code == 0 and "stories/lines/last_dry_peat.json" in text and "peat_cutting" in text, text
+    kit = copy_kit(tmp_path)
+    p = kit / "data" / "themes" / "fantasy" / "dungeons" / "kinds.json"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    doc["kinds"]["peat_cutting"]["pitch"] = "wide"
+    write(p, doc)
+    code, text, _ = run([str(kit), "--strict"], tmp_path, "bad")
+    assert code != 0 and "pitch" in text, text

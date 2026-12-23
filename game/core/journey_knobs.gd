@@ -54,6 +54,7 @@ const CASTER_KEYS: Array[String] = [
 	"magic.cost_scale", "magic.backlash", "magic.cast_variance", "magic.will_regen", "magic.schools",
 	"magic.cell_cap", "magic.cells_per_second", "magic.burning_cells_cap", "perf.matter_radius_m",
 	"sim.fire_response", "sim.fire_response_delay_s", "systems.fire_spread",
+	"systems.magic", "magic.prevalence",
 ]
 
 ## NotablesV2Sim.configure keys (Council politics, plots, elections, succession crises & law harshness).
@@ -131,6 +132,17 @@ static func preset_rules(preset: String) -> Dictionary:
 		if ov is Dictionary:
 			for k: Variant in ov as Dictionary:
 				out[String(k)] = _typed(String((defs.get(String(k), {}) as Dictionary).get("type", "")), (ov as Dictionary)[k])
+	_preset_cache[preset] = out
+	return out.duplicate(true)
+
+
+## The rules of a preset whose pack is off, as the journey's save has them (PackPresets.keep). Returns them typed.
+static func keep_preset_rules(preset: String, rules: Dictionary) -> Dictionary:
+	var defs := _knob_defs()
+	var out := {}
+	for k: Variant in rules:
+		if defs.has(String(k)):
+			out[String(k)] = _typed(String((defs[String(k)] as Dictionary).get("type", "")), rules[k])
 	_preset_cache[preset] = out
 	return out.duplicate(true)
 

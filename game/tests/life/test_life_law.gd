@@ -178,6 +178,16 @@ func _in_view(st: Dictionary) -> float:
 	return -1.0 if n == 0 else float(n * 100 + _near(st, 4.0) * 10 + _near(st, 10.0))
 
 
+## The same with no watchman within a sprint of it. LW16's thief means to reach the alley: with the captain 9 m off he
+## was caught on the way (as he should be), and LW17 asks what the watch does about a man it has not caught.
+func _in_view_no_watch(st: Dictionary) -> float:
+	for key: StringName in [&"torwald_reed", &"garren_pike"]:
+		var a: Object = v.ai_director.residents.call(&"agent", String(key))
+		if a != null and Vector2(a.pos.x - st.front.x, a.pos.z - st.front.z).length() < 22.0:
+			return -1.0
+	return _in_view(st)
+
+
 ## Walks to the stall, faces its keeper, opens the stall card and presses `choice`. Returns the deed record or {}.
 func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	var kp := _keeper_pos(st)
@@ -211,15 +221,21 @@ func _at_stall(st: Dictionary, choice: String) -> Dictionary:
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {"pressed": true}
 
 
+## Nobody saw the last lift, but its keeper counted the till and the charge stands on the sheet: named as well (LW3 takes both;
+## three stalls in one morning with every head turned away came up on cloud-z-next4, and the captain's card before the fourth).
+var _by_till := false
+
+
 ## Lifts from stalls until someone sees it (whether a bystander notices is drawn per person and deed; each try goes to
 ## another manned stall, the best watched first). Returns the last deed record.
-func _named_theft(first: Dictionary) -> Dictionary:
+func _named_theft(first: Dictionary, want := _in_view) -> Dictionary:
+	_by_till = false
 	var rec := await _at_stall(first, "steal")
 	var tried := {int(first.i): true}
 	for _try in 6:
 		if not (rec.get("witnesses", []) as Array).is_empty():
 			break
-		var nxt := await _manned_stall(func(r: Dictionary) -> float: return -1.0 if tried.has(int(r.i)) else _in_view(r), 30.0)
+		var nxt := await _manned_stall(func(r: Dictionary) -> float: return -1.0 if tried.has(int(r.i)) else float(want.call(r)), 30.0)
 		if nxt.is_empty():
 			tried.clear()
 			await _frames(60)
@@ -227,6 +243,7 @@ func _named_theft(first: Dictionary) -> Dictionary:
 		tried[int(nxt.i)] = true
 		var more := await _at_stall(nxt, "steal")
 		if more.is_empty() and not law().open_charges(slot).is_empty():
+			_by_till = true
 			break        # the watch came before the next stall: the last keeper counted the till and named the thief
 		rec = more
 	return rec
@@ -265,8 +282,9 @@ func _run() -> void:
 	var b1 := law().bounty(slot)
 	var stolen1 := law().stolen_goods(slot).size()
 	print("  purse after the theft: %d" % purse())
-	_gate("LW3", not (rec.get("witnesses", []) as Array).is_empty() and bool(rec.get("identified", false)) and b1 >= ValleyLaw.FINE_MIN_CP and b1 <= ValleyLaw.BOUNTY_CAP_CP and stolen1 >= 1,
-		"the theft is witnessed and named: a bounty, wares marked stolen", "witnesses=%d bounty=%d stolen=%d hue=%s" % [(rec.get("witnesses", []) as Array).size(), b1, stolen1, str(rec.get("hue_and_cry", ""))])
+	var seen := not (rec.get("witnesses", []) as Array).is_empty() and bool(rec.get("identified", false))
+	_gate("LW3", (seen or (_by_till and not law().open_charges(slot).is_empty())) and b1 >= ValleyLaw.FINE_MIN_CP and b1 <= ValleyLaw.BOUNTY_CAP_CP and stolen1 >= 1,
+		"the theft is witnessed and named: a bounty, wares marked stolen", "witnesses=%d by_till=%s bounty=%d stolen=%d hue=%s" % [(rec.get("witnesses", []) as Array).size(), str(_by_till), b1, stolen1, str(rec.get("hue_and_cry", ""))])
 
 	# ---- LW4-LW5: the watch comes; go quietly ----
 	var t0 := Time.get_ticks_msec()
@@ -384,8 +402,8 @@ func _run() -> void:
 	await _walk_use(fence_at, 1.2)
 	await _press_card("take_off")
 	var undisguised := not law().disguised(slot)
-	var st3 := await _manned_stall(_in_view)
-	var rec3: Dictionary = await _named_theft(st3) if not st3.is_empty() else {}
+	var st3 := await _manned_stall(_in_view_no_watch)
+	var rec3: Dictionary = await _named_theft(st3, _in_view_no_watch) if not st3.is_empty() else {}
 	var b16 := law().bounty(slot)
 	_gate("LW16", undisguised and bool(rec3.get("identified", false)) and b16 > 0, "undisguised, the next theft is named and posts a bounty", "bounty %d" % b16)
 

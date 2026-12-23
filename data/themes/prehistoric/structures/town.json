@@ -97,6 +97,11 @@
   [-11.0, 26.0, 2.0]
  ],
  "offers": [
+  "rule:*",
+  "!rule:politics.directive_wall_cost",
+  "!rule:politics.tax_cp_per_coin",
+  "!rule:politics.war_upkeep",
+  "!rule:player.watch_shift_pay",
   "theme_site:*",
   "talk:*",
   "line:greet",

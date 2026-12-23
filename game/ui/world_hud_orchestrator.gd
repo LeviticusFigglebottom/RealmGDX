@@ -5231,6 +5231,10 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 	atlas_overlay.survey_requested.connect(func(_sl: int, _gx: int, _gz: int) -> void: survey_area_for_slot())
 	atlas_overlay.pin_requested.connect(func(_sl: int, gx: int, gz: int, pt: String, lbl: String) -> void: place_atlas_pin(pt, lbl, gx, gz))
 	atlas_wrap.add_child(atlas_overlay)
+	# Pins and sky lines are written after the page is laid out: the leaf grows with them, or its foot is cut off.
+	var leaf := atlas_overlay.get_node(^"AtlasMargin") as Control
+	leaf.minimum_size_changed.connect(func() -> void: _fit_atlas_leaf.call_deferred())
+	leaf.resized.connect(func() -> void: _fit_atlas_leaf.call_deferred())
 	PadNavT.attach(atlas_win, {"preferred": func() -> Control: return PadNavT.first_focusable(atlas_overlay)})
 	# Keep canonical InputMap action catcher last in hud_root so `open_map`/`menu_back` stay authoritative.
 	if _atlas_action_catcher != null and is_instance_valid(_atlas_action_catcher):
@@ -5240,6 +5244,19 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 	atlas_overlay.place_name = _last_place_name
 	atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 	return atlas_overlay
+
+
+## The atlas's leaf and the page it stands on, as tall as each other. Rows written again are tall for one moment (a
+## wrapping line without a width), and a leaf that grew for them does not shrink back by itself.
+func _fit_atlas_leaf() -> void:
+	if atlas_overlay == null or not is_instance_valid(atlas_overlay) or not atlas_overlay.is_visible_in_tree():
+		return
+	_fit_surface_wraps()
+	var leaf := atlas_overlay.get_node_or_null(^"AtlasMargin") as Control
+	if leaf != null:
+		var want := leaf.get_combined_minimum_size().max(atlas_overlay.size)
+		if leaf.size.y > want.y + 0.5:
+			leaf.size = want
 
 
 func _set_atlas_visible_internal(open_now: bool) -> void:

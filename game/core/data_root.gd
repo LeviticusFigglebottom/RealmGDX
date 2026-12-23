@@ -121,7 +121,7 @@ static func presets_dir() -> String:
 static func preset_path(preset_name: String) -> String:
 	var stem := preset_name.trim_suffix(".json")
 	var p := presets_dir().path_join(stem + ".json")
-	if DataPacks.is_active() and not FileAccess.file_exists(p):      # V173: a pack's own preset, handed over whole
+	if not FileAccess.file_exists(p):      # V173: a pack's own preset, handed over whole; with the pack off, the one a save brought
 		var packs := (load("res://core/pack_presets.gd") as GDScript).call(&"path_of", stem) as String
 		return packs if packs != "" else p
 	return p

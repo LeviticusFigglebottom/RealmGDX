@@ -2,7 +2,7 @@
  "format": "realm-theme-work/1",
  "schema_version": 1,
  "theme": "prehistoric",
- "doc": "What the player's days in this theme's camp are made of (ThemeLife, game/world/theme_sites/theme_life.gd, says what every key means). The first work ends in a choice: the clan's racks or the outcasts' child. What was chosen changes what stands by the next morning, who asks for what, what Ama trades, and what people say.",
+ "doc": "What the player's days in this theme's camp are made of (ThemeLife, game/world/theme_sites/theme_life.gd, says what every key means). The first work ends in a choice: the clan's racks or the outcasts' child. The second day follows from it, the third from the second, the fourth from the night's weather, and the fifth from what hangs on the racks by then. What was chosen changes what stands, who asks for what, what the clan has to eat, and what people say.",
  "arrival": {
   "title": "The Smoke of a Camp",
   "nobody": "a walker",
@@ -13,70 +13,108 @@
  "goals": [
   {
    "id": "put_right",
-   "when": {
-    "days": {"robbed_racks": 1},
-    "not": ["made_good", "taken:make_good"]
-   },
+   "when": {"days": {"robbed_racks": 1}, "not": ["made_good", "taken:make_good"]},
    "text": "The baskets were counted in the night, and nobody meets your eye. Go to Nira at the bone lodge."
   },
   {
    "id": "find_mara",
-   "when": {
-    "not": ["met:long_hearth"]
-   },
+   "when": {"not": ["met:long_hearth"]},
    "text": "Cross the camp to the long hearth and ask Mara for a place by the fire."
   },
   {
    "id": "first_night",
-   "when": {
-    "not": ["slept", "taken:bare_racks"]
-   },
+   "when": {"not": ["slept", "taken:bare_racks"]},
    "text": "Eat at the long hearth, then ask Nira at the bone lodge for work. The furs are for the night."
   },
   {
    "id": "find_nira",
-   "when": {
-    "not": ["met:bone_lodge"]
-   },
+   "when": {"not": ["met:bone_lodge"]},
    "text": "Nira sits before the bone lodge, west of the great fire. Ask what the clan needs."
   },
   {
    "id": "take_first",
-   "when": {
-    "not": ["taken:bare_racks"]
-   },
+   "when": {"not": ["taken:bare_racks"]},
    "text": "The drying racks are bare. Tell Nira you will see to it."
   },
   {
    "id": "trade",
-   "when": {
-    "has": ["done:bare_racks"],
-    "not": ["traded"]
-   },
+   "when": {"has": ["done:bare_racks"], "not": ["traded"]},
    "text": "Ama trades in the ring of posts, south-west of the fire. See what your goods are worth."
   },
   {
    "id": "next_morning",
-   "when": {
-    "until": {"done:bare_racks": 1}
-   },
+   "when": {"until": {"done:bare_racks": 1}},
    "text": "Sleep by the long hearth, and see what the morning makes of what you did."
   },
   {
    "id": "ukko",
-   "when": {
-    "has": ["racks_full"],
-    "not": ["taken:small_tracks"]
-   },
+   "when": {"has": ["racks_full"], "not": ["taken:small_tracks"]},
    "text": "Old Ukko is waiting for you at the drying racks. He has seen tracks."
   },
   {
    "id": "nira_again",
-   "when": {
-    "has": ["fed_outcasts"],
-    "not": ["taken:raise_roof"]
-   },
+   "when": {"has": ["fed_outcasts"], "days": {"fed_outcasts": 1}, "not": ["taken:raise_roof"]},
    "text": "Nira wants you at the bone lodge. She has slept on it."
+  },
+  {
+   "id": "third_racks",
+   "when": {"days": {"done:small_tracks": 1}, "has": ["wolves_came"], "not": ["taken:wolf_side"]},
+   "text": "Something was at the drying racks in the night. Ukko is standing in front of them."
+  },
+  {
+   "id": "third_pit",
+   "when": {"days": {"done:raise_roof": 1}, "not": ["taken:winter_pit"]},
+   "text": "Nira is counting what the clan has left. She wants you at the bone lodge."
+  },
+  {
+   "id": "fourth_roof",
+   "when": {"days": {"third_day": 1}, "night": ["rain", "storm", "snow", "blizzard"], "not": ["fourth_day"]},
+   "text": "A hut came down in the night. Nira is asking for you at the bone lodge."
+  },
+  {
+   "id": "fourth_herd",
+   "when": {"days": {"third_day": 1}, "not": ["fourth_day"]},
+   "text": "Tova ran in before light with news. Nira is asking for you at the bone lodge."
+  },
+  {
+   "id": "fifth_full",
+   "when": {"days": {"fourth_day": 1}, "store": {"min": 6}, "not": ["fifth_day"]},
+   "text": "The racks are heavy, and two old men are not speaking. Nira will tell you why."
+  },
+  {
+   "id": "fifth_thin",
+   "when": {"days": {"fourth_day": 1}, "store": {"max": 5}, "not": ["fifth_day"]},
+   "text": "It is quiet round the pot. Nira wants a word, at the bone lodge."
+  },
+  {
+   "id": "wait_small_tracks",
+   "when": {"has": ["done:small_tracks"], "until": {"done:small_tracks": 1}},
+   "text": "Sleep by the long hearth. The camp will have made up its mind about it by the morning."
+  },
+  {
+   "id": "wait_raise_roof",
+   "when": {"has": ["done:raise_roof"], "until": {"done:raise_roof": 1}},
+   "text": "Sleep by the long hearth. Nira was counting on her fingers when you passed."
+  },
+  {
+   "id": "wait_third_day",
+   "when": {"has": ["third_day"], "until": {"third_day": 1}},
+   "text": "Sleep by the long hearth, and listen to what the night does."
+  },
+  {
+   "id": "wait_fourth_day",
+   "when": {"has": ["fourth_day"], "until": {"fourth_day": 1}},
+   "text": "Sleep by the long hearth. Tomorrow somebody will have to count what hangs on the racks."
+  },
+  {
+   "id": "wait_fifth_day",
+   "when": {"has": ["fifth_day"], "until": {"fifth_day": 1}},
+   "text": "Sleep by the long hearth. By morning everybody will know what you said."
+  },
+  {
+   "id": "thin_store",
+   "when": {"has": ["fifth_day"], "store": {"max": 3}},
+   "text": "There is little on the racks. The clan could use whatever the weir gives you."
   },
   {"id": "free", "text": "The day is yours: work for Nira or Ukko, trade at the ring, hear Kael at the totems."}
  ],
@@ -103,7 +141,8 @@
      "give": {"mammoth_hide": 1, "smoked_meat": 2},
      "flags": ["racks_full"],
      "line": "{keeper} hangs the fish in rows and does not speak until they are done. \"There,\" he says. Out by the path, somebody lets a fire burn low.",
-     "outcome": "You hung three baskets on the clan's racks."
+     "outcome": "You hung three baskets on the clan's racks.",
+     "store": 3
     },
     {
      "id": "feed",
@@ -122,10 +161,7 @@
   {
    "id": "make_good",
    "giver": "bone_lodge",
-   "when": {
-    "days": {"robbed_racks": 1},
-    "not": ["made_good"]
-   },
+   "when": {"days": {"robbed_racks": 1}, "not": ["made_good"]},
    "title": "What You Owe the Racks",
    "days": 5,
    "ask": "\"Two baskets,\" she says, and lets that stand between you for a while. \"Ukko counts them every night. He did not say a name. He only looked at your tent-place. You will put it right, and then nobody will say it again.\"",
@@ -155,16 +191,15 @@
      "take": {"river_fish": 3},
      "flags": ["made_good", "ukko_told"],
      "line": "{keeper} counts them. Then he counts them again, for the pleasure of it. \"Three,\" he says. \"I was only missing two. You must be bad at counting.\"",
-     "outcome": "You hung three baskets for the two you took."
+     "outcome": "You hung three baskets for the two you took.",
+     "store": 3
     }
    ]
   },
   {
    "id": "small_tracks",
    "giver": "racks_hung",
-   "when": {
-    "days": {"racks_full": 1}
-   },
+   "when": {"days": {"racks_full": 1}},
    "title": "Small Tracks",
    "days": 3,
    "ask": "\"Ketu's fire is dead,\" he says. \"They went in the night, north, past the last tents. I am old, and I did not see anything. If somebody were to go after them, they should take two hides. It is cold, in the lee of nothing.\"",
@@ -202,9 +237,7 @@
   {
    "id": "raise_roof",
    "giver": "bone_lodge",
-   "when": {
-    "days": {"fed_outcasts": 1}
-   },
+   "when": {"days": {"fed_outcasts": 1}},
    "title": "A Roof for Three",
    "days": 3,
    "ask": "\"I put that man out,\" she says. \"I would again. But I will not have it said that a child froze within sight of my fire. You began this. Cut three bundles of poles at the birch stand, south-east, and raise them a roof. Where you raise it, I leave to you.\"",
@@ -241,15 +274,243 @@
    ]
   },
   {
+   "id": "wolf_side",
+   "giver": ["racks_bare", "racks_hung"],
+   "when": {"days": {"done:small_tracks": 1}, "has": ["wolves_came"]},
+   "title": "The Side Without a Fire",
+   "days": 3,
+   "ask": "\"Wolves,\" he says. \"Two baskets, and they pulled a pole down to get them. They came in by the path. They never came by the path before. There was always somebody sitting there with a fire.\" He lets you work that out.",
+   "accept": "I will see to that side",
+   "taken": "\"Fire, or fish,\" says {keeper}. \"Wolves understand both. Only one of them makes them come back.\"",
+   "need": {"good": "bone_poles", "count": 2},
+   "objective": "Cut two bundles at the birch stand for a fire by the path ({have} of {count}). Or leave two baskets of fish at the wood's edge.",
+   "ready": "Light a fire where the outcasts' fire was, by the path. Or leave two baskets of fish at the birch stand, where the wood begins.",
+   "ends": [
+    {
+     "id": "light_path",
+     "at": ["cold_fire", "old_fire_place"],
+     "text": "Build the fire up again, and light it",
+     "hint": "Somebody will have to sit by it, every night.",
+     "short": "Two bundles of poles are needed.",
+     "take": {"bone_poles": 2},
+     "give": {"smoked_meat": 1},
+     "flags": ["path_fire", "third_day"],
+     "line": "It takes slowly, on old ash. At dusk Garo comes with a hide round him and sits down without a word. After a while Ayla brings him a bowl.",
+     "outcome": "You lit a fire on the side the wolves came from."
+    },
+    {
+     "id": "feed_wolves",
+     "at": "birch_stand",
+     "text": "Set two baskets down where the wood begins",
+     "hint": "Then they need not come to the racks. Not tonight.",
+     "short": "Two baskets are needed. The weir has them.",
+     "take": {"river_fish": 2},
+     "flags": ["wolves_fed", "third_day"],
+     "line": "You are not back at the first tent when you hear the wattle break. They were waiting. They knew before you did.",
+     "outcome": "You fed the wolves at the wood's edge."
+    }
+   ]
+  },
+  {
+   "id": "winter_pit",
+   "giver": "bone_lodge",
+   "when": {"days": {"done:raise_roof": 1}},
+   "title": "Under the Stones",
+   "days": 3,
+   "ask": "\"There is a roof on them. Good. Now count,\" she says. \"{Store}. That is what hangs there, for all of us. Behind the lodge there is meat under the stones. It is for the deep of winter, when nothing moves. We could open it now. Or somebody could ask Ketu where he found fish, all those weeks, with nobody to help him. I will not ask him. I put him out.\"",
+   "accept": "Leave it to me",
+   "taken": "\"Either way,\" says {keeper}, \"I want to be told, and not to find out.\"",
+   "objective": "Open the stones behind Nira's lodge, or take Ketu a hide and ask him where he fishes.",
+   "ends": [
+    {
+     "id": "open_pit",
+     "at": "winter_stones",
+     "text": "Lift the stones, and carry the meat to the racks",
+     "hint": "The clan eats well now. The deep of winter is another day.",
+     "short": "",
+     "store": 5,
+     "flags": ["racks_filled", "pit_open", "third_day"],
+     "line": "It takes four of you to move the lid. The smell of last year comes up. Nobody says much on the way to the racks, and everybody walks fast.",
+     "outcome": "You opened the winter pit, and the clan ate."
+    },
+    {
+     "id": "ask_ketu",
+     "at": ["ketu_tent", "outcast_home"],
+     "text": "Give Ketu a hide, and ask where he fished",
+     "hint": "He will have to come down to the weir, with everybody looking.",
+     "short": "You came with no hide to give.",
+     "take": {"mammoth_hide": 1},
+     "store": 3,
+     "flags": ["racks_filled", "ketu_shared", "third_day"],
+     "line": "He turns the hide over, and then he laughs, once. \"Under the bank, below your own weir,\" he says. \"You have been fishing the wrong side of it since your mothers' time.\" He shows Ukko the same evening.",
+     "outcome": "Ketu showed the clan the other side of the weir."
+    }
+   ]
+  },
+  {
+   "id": "roof_down",
+   "giver": "bone_lodge",
+   "when": {"days": {"third_day": 1}, "not": ["fourth_day"], "night": ["rain", "storm", "snow", "blizzard"]},
+   "title": "The Hut That Came Down",
+   "days": 2,
+   "ask": "\"You heard it in the night, or you sleep like a stone,\" she says. \"Sana's hut. The whole weather side. They are in with Keri, five of them, and she has room for two. There is a day in it if there are covers. Two whole hides. Or there are the covers off the racks, and then the fish must take its chance.\"",
+   "accept": "I will find them covers",
+   "taken": "\"Before dark,\" says {keeper}. \"It is not finished with us, up there.\"",
+   "need": {"good": "mammoth_hide", "count": 2},
+   "objective": "Bring Keri two hides for Sana's roof ({have} of {count}; Ama trades them), or ask Ukko for the covers off his racks.",
+   "ready": "Take your two hides to Keri's pit-house, where Sana's family is. Or ask Ukko for the covers off his racks.",
+   "ends": [
+    {
+     "id": "own_hides",
+     "at": "pit_dwelling",
+     "text": "Give two hides of your own for the roof",
+     "hint": "Sana will sew your mark into it.",
+     "short": "Two hides are asked. Ama trades them at the ring.",
+     "take": {"mammoth_hide": 2},
+     "flags": ["roof_mine", "fourth_day"],
+     "line": "Sana has the first one threaded before you have let go of it. \"The short one goes at the back,\" she says. \"No. The short one is me. Hold this.\"",
+     "outcome": "Sana's roof is made of your hides."
+    },
+    {
+     "id": "rack_covers",
+     "at": ["racks_bare", "racks_hung"],
+     "text": "Ask for the covers off the racks",
+     "hint": "Fish keeps badly under an open sky.",
+     "short": "",
+     "store": -2,
+     "flags": ["racks_open", "fourth_day"],
+     "line": "{keeper} unties them himself, one knot at a time. \"I would have done the same,\" he says. \"I would have wanted somebody to ask me, though. So. You asked.\"",
+     "outcome": "The covers off the racks went onto Sana's roof."
+    }
+   ]
+  },
+  {
+   "id": "herd_near",
+   "giver": "bone_lodge",
+   "when": {"days": {"third_day": 1}, "not": ["fourth_day"]},
+   "title": "What Tova Saw",
+   "days": 2,
+   "ask": "\"Tova came in before light,\" she says. \"Deer, crossing at the ford, half a night's run from here. Torak wants to run. His hunters have broken points and thin bellies, and there are {store} between us and nothing. If they go they eat first, and if they come back empty, I will remember who said go. So say.\"",
+   "accept": "I will ask round, and say",
+   "taken": "\"Three flints for new points, if it is yes,\" says {keeper}. \"If it is no, tell Ukko. He has his heart set on it, one way or the other.\"",
+   "need": {"good": "flint", "count": 3},
+   "objective": "Bring Mara three flints for the hunters' points, and they go tonight ({have} of {count}). Or tell Ukko they stay.",
+   "ready": "Give the three flints to Mara, who is packing for the hunters. Or tell Ukko at the racks that they stay.",
+   "ends": [
+    {
+     "id": "send_hunt",
+     "at": "long_hearth",
+     "text": "Give three flints for points. They go tonight",
+     "hint": "They will eat a basket before they leave.",
+     "short": "Three flints are asked. Ama has them, for hides.",
+     "take": {"flint": 3},
+     "store": -1,
+     "flags": ["hunt_sent", "fourth_day"],
+     "line": "Toro strikes the points while they stand round him, eating. By the time the last one is bound they have stopped talking, and then they are gone.",
+     "outcome": "You sent the hunters to the ford."
+    },
+    {
+     "id": "keep_home",
+     "at": ["racks_bare", "racks_hung"],
+     "text": "Tell Ukko the hunters stay, and fish",
+     "hint": "Two sure baskets. The herd will not wait.",
+     "short": "",
+     "store": 2,
+     "flags": ["hunt_kept", "fourth_day"],
+     "line": "\"Good,\" says {keeper}. Then: \"I would have liked some liver.\" By evening there are nine hunters at the weir, getting in one another's way.",
+     "outcome": "The hunters stayed home and fished."
+    }
+   ]
+  },
+  {
+   "id": "full_racks",
+   "giver": "bone_lodge",
+   "when": {"days": {"fourth_day": 1}, "not": ["fifth_day"], "store": {"min": 6}},
+   "title": "Eat It or Keep It",
+   "days": 2,
+   "ask": "\"{Store},\" she says, and she is nearly smiling. \"Kael says we eat, all of us, tonight, and let the winter hear us laugh. Ukko says hang it and guard it, and laugh in spring. They have both stopped speaking to me. You filled those racks as much as anybody. Go and tell one of them he is right.\"",
+   "accept": "I will tell one of them",
+   "taken": "\"Do not tell me which,\" says {keeper}. \"I will smell it.\"",
+   "objective": "Tell Mara there is a feast tonight, or tell Ukko it all stays on the racks.",
+   "ends": [
+    {
+     "id": "feast",
+     "at": "long_hearth",
+     "text": "Tell Mara: tonight everybody eats",
+     "hint": "Four baskets, gone by morning.",
+     "short": "",
+     "store": -4,
+     "flags": ["feasted", "place_kept", "ate", "fifth_day"],
+     "line": "They sit so close that there is no inside or outside to it. Esa drums on the pot. Somebody hangs your bundle on the wall over the best place, and that is where it stays.",
+     "outcome": "You said: tonight, everybody eats."
+    },
+    {
+     "id": "keep_all",
+     "at": ["racks_bare", "racks_hung"],
+     "text": "Tell Ukko it stays where it hangs",
+     "hint": "He has a knife he gives to people he trusts.",
+     "short": "",
+     "give": {"obsidian": 1},
+     "store": 1,
+     "flags": ["kept_it", "fifth_day"],
+     "line": "{keeper} says nothing. He goes behind the fish, and comes back with a black blade, and puts it in your hand as if you had asked for it.",
+     "outcome": "You said: it stays on the racks."
+    }
+   ]
+  },
+  {
+   "id": "who_waits",
+   "giver": "bone_lodge",
+   "when": {"days": {"fourth_day": 1}, "not": ["fifth_day"], "store": {"max": 5}},
+   "title": "Who Waits",
+   "days": 2,
+   "ask": "\"There is not a bowl for everybody tonight,\" she says. She says it quite calmly. \"{Store}, and all these people. If the hunters eat, they can go out again. If the old ones eat, there will be old ones. I have said it every winter for eleven winters. This once I would like somebody else to say it.\"",
+   "accept": "I will say it",
+   "taken": "\"Say it out loud,\" says {keeper}. \"It is worse if you mumble.\"",
+   "objective": "Tell Mara that the hunters eat first. Or go to Kael at the totems and tell him that the old ones do. Or give Mara three bundles of your own meat.",
+   "ends": [
+    {
+     "id": "hunters_eat",
+     "at": "long_hearth",
+     "text": "Say it: tonight the hunters eat first",
+     "hint": "The old ones will tell you they were not hungry.",
+     "short": "",
+     "flags": ["hunters_first", "fifth_day"],
+     "line": "Torak eats without looking up. Across the fire Kael turns his bowl over, very gently, and puts his hands in his sleeves.",
+     "outcome": "You said that the hunters eat first."
+    },
+    {
+     "id": "old_eat",
+     "at": "totem_ring",
+     "text": "Say it: tonight the old ones eat first",
+     "hint": "The hunters go out on nothing.",
+     "short": "",
+     "flags": ["old_first", "fifth_day"],
+     "line": "{keeper} looks at you for a long moment. \"I had my speech ready,\" he says. \"The one where I am not hungry. It is a good speech. I will keep it for another year.\"",
+     "outcome": "You said that the old ones eat first."
+    },
+    {
+     "id": "own_meat",
+     "at": "long_hearth",
+     "text": "Put three bundles of your own meat in the pot",
+     "hint": "Then nobody waits.",
+     "short": "Three bundles are needed. Ama trades meat for fish.",
+     "take": {"smoked_meat": 3},
+     "store": 1,
+     "flags": ["fed_all", "fifth_day"],
+     "line": "Mara counts the bundles, and counts the bowls, and then she has something in her eye, she says, from the smoke. There is a bowl for everybody.",
+     "outcome": "Nobody waited. It was your meat."
+    }
+   ]
+  },
+  {
    "id": "days_catch",
    "giver": "bone_lodge",
    "repeat": true,
-   "when": {
-    "days": {"done:bare_racks": 1}
-   },
+   "when": {"days": {"done:bare_racks": 1}, "store": {"max": 8}},
    "title": "The Day's Catch",
    "days": 1,
-   "ask": "\"Two baskets for today's pot,\" she says. \"Only that.\"",
+   "ask": "\"{Store} on the racks,\" she says. \"Two more for today's pot would let us leave those where they hang. Only that.\"",
    "accept": "Two baskets, today",
    "taken": "{keeper} is already talking to somebody else.",
    "need": {"good": "river_fish", "count": 2},
@@ -265,7 +526,8 @@
      "take": {"river_fish": 2},
      "give": {"smoked_meat": 1, "peat_charcoal": 1},
      "line": "Mara guts them without looking. \"That is today seen to,\" she says.",
-     "outcome": "You brought the day's catch."
+     "outcome": "You brought the day's catch.",
+     "store": 2
     }
    ]
   },
@@ -273,10 +535,7 @@
    "id": "rack_poles",
    "giver": "racks_hung",
    "repeat": true,
-   "when": {
-    "days": {"done:bare_racks": 1},
-    "has": ["done:small_tracks"]
-   },
+   "when": {"days": {"done:bare_racks": 1}, "any": ["done:small_tracks", "done:winter_pit"]},
    "title": "Poles for the Racks",
    "days": 2,
    "ask": "\"That end one is held up by the fish,\" he says. \"Two bundles of birch, if you are going that way.\"",
@@ -297,84 +556,428 @@
      "line": "Ukko leans on the new pole with his whole weight, which is not much. \"Good,\" he says.",
      "outcome": "You mended the drying racks."
     }
-   ]
+   ],
+   "every": 3
   }
  ],
  "mentions": [
   {
    "id": "robbed",
-   "when": {
-    "days": {"robbed_racks": 1},
-    "not": ["made_good"]
+   "when": {"days": {"robbed_racks": 1}, "not": ["made_good"]},
+   "text": [
+    "Two baskets gone, and every tent knows it. I am not saying who. I am only not lending anybody my knife.",
+    "People are counting things today. I counted my own children, and I am fairly sure of them.",
+    "It is not the fish. It is that now we all look at one another."
+   ],
+   "own": {
+    "marta_quillfeather": "I have moved my good ladle. I have not said why. You can guess why.",
+    "rowan_ash": "I make a notch when something comes in. I had to scrape two off. It does not scrape clean, you know."
    },
-   "text": "Two baskets gone, and every tent knows it. I am not saying who. I am only not lending anybody my knife.",
-   "bark": "Count your baskets."
+   "bark": ["Count your baskets.", "Somebody ate well."]
   },
   {
    "id": "righted",
-   "when": {
-    "has": ["made_good"]
-   },
-   "text": "So you put it right. Most only put it off. Here, sit nearer.",
+   "when": {"has": ["made_good"], "until": {"made_good": 3}},
+   "text": [
+    "So you put it right. Most only put it off. Here, sit nearer.",
+    "I had a hard word ready for you. I shall have to find someone else for it.",
+    "It was said out loud and it is done. We are not a clan for chewing on things."
+   ],
    "bark": "It was put right. Leave it."
   },
   {
-   "id": "home",
-   "when": {
-    "has": ["outcasts_home"]
+   "id": "feasted",
+   "when": {"days": {"feasted": 1}, "until": {"feasted": 3}},
+   "text": [
+    "Is it over? Nobody told my head.",
+    "I found a boot on the racks. It is not mine. I have asked everybody, and nobody has two feet.",
+    "My little one fell asleep standing up, with a rib in each hand. We carried him home like that."
+   ],
+   "own": {
+    "marta_quillfeather": "I scoured the pot with sand, twice, and it still smells happy.",
+    "orin_forge": "I danced. I am told I danced. My knee has told me most of it.",
+    "vela_loom": "Harn has torn three pairs of leggings, and says all three were the same jump.",
+    "harl_tenpenny": "I jumped the fire. Did you see me jump the fire? Sana saw me. Sana will not discuss it.",
+    "ser_aldric": "I made a speech. Was it long? Nobody will look at me and say.",
+    "rowan_ash": "Four baskets. I cut the notches off this morning, and I was singing while I did it. Do not tell Ukko.",
+    "odile_vane": "I drummed on the pot until Mara took it away to wash. Then I drummed on Bodo."
    },
-   "text": "There are two more bowls at the long hearth since you came. People were loud about it for a day. Then the girl laughed at something, and that was that.",
-   "bark": "The little one laughed today."
+   "bark": ["My head. My poor head.", "Who has my other boot?", "Sing it again. No, don't."]
+  },
+  {
+   "id": "kept",
+   "when": {"days": {"kept_it": 1}, "until": {"kept_it": 3}},
+   "text": [
+    "All that fish, and we had broth. Well. It was broth with a view.",
+    "It is the right thing. I keep telling my belly so, and it keeps asking who I am.",
+    "You can smell the racks from my bed. I dreamed I was one of them."
+   ],
+   "own": {
+    "marta_quillfeather": "I had the big pot out. I put the big pot back. That is all I will say about it.",
+    "rowan_ash": "Not one notch down in the night. I went and looked at it by torchlight, as other people look at the moon.",
+    "harl_tenpenny": "I had a new jump ready, too.",
+    "ser_aldric": "You chose the winter over the evening. It is what I would have said. It is why nobody asks me to feasts."
+   },
+   "bark": ["Still there. All of it.", "Broth. With a view."]
+  },
+  {
+   "id": "hunters_ate",
+   "when": {"days": {"hunters_first": 1}, "until": {"hunters_first": 3}},
+   "text": [
+    "A whole deer! And I looked over at Kael, and he was clapping, sitting down.",
+    "We ate because they ate first. I know it. I still did not like the sound of that bowl being turned over."
+   ],
+   "own": {
+    "ser_aldric": "I ate with old Kael looking on. It was the best meat I ever had, and it would not go down.",
+    "torwald_reed": "When you have eaten you can run all night. I ran for the two of us, me and my grandmother. She gave me hers, when nobody was looking.",
+    "marta_quillfeather": "Kael has eaten today. I stood over him. He says I breathe on people.",
+    "odile_vane": "My mother told them she was not hungry. She said it before anybody asked. That was how I knew."
+   },
+   "bark": "Deer! They brought in a deer!"
+  },
+  {
+   "id": "old_ate",
+   "when": {"days": {"old_first": 1}, "until": {"old_first": 3}},
+   "text": [
+    "They came home with nothing, and nobody said a word, and somebody had kept the fire up for them. I will remember that longer than the deer.",
+    "My grandfather had two bowls. He told us about the ice again. All of it. We let him."
+   ],
+   "own": {
+    "ser_aldric": "My hunters went out empty and came back empty. I am angry, and I do not know at whom. Not at you. I have tried.",
+    "torwald_reed": "I had him. I had a deer in front of me. My arm went like wet string.",
+    "marta_quillfeather": "Kael asked for more. Asked! I have waited three winters for that man to ask for more.",
+    "garren_pike": "We walked home slowly. I thought they would all be asleep. They were all up, with the fire high."
+   },
+   "bark": ["Nothing. Not so much as a hare.", "The old ones are singing!"]
+  },
+  {
+   "id": "all_ate",
+   "when": {"days": {"fed_all": 1}, "until": {"fed_all": 3}},
+   "text": [
+    "There was a bowl for me, and I kept looking round for whoever had gone without it. There was nobody.",
+    "Three bundles! My brother has never given me so much as a bone to suck.",
+    "I have been told it was your meat. I ate it very politely."
+   ],
+   "own": {
+    "marta_quillfeather": "I count bowls in my sleep. This time they came out even. I woke up to make sure.",
+    "rowan_ash": "Your three bundles are not on my stick. I tried to work out where to cut it. In the end I cut a small sun.",
+    "ser_aldric": "I was ready to hear one hard answer or the other. You gave a third. I am annoyed that I did not think of it."
+   },
+   "bark": "Everybody ate. Everybody!"
+  },
+  {
+   "id": "hunt_out",
+   "when": {"has": ["hunt_sent"], "until": {"hunt_sent": 1}},
+   "text": [
+    "Did you see them go? Not one of them looked back. You are not supposed to look back.",
+    "Nine of them gone, and the camp sounds like a pot with the lid off."
+   ],
+   "own": {
+    "orin_forge": "Nine points, and I was happy with six of them. I have not told the other three hunters.",
+    "marta_quillfeather": "I gave the last one the end of the marrow. He said he would bring me an antler. They always say antler. I wanted a kidney.",
+    "lyra_fenwick": "I am left behind to watch. Somebody has to. I walked as far as the bridge with them and then I walked back."
+   },
+   "bark": ["Good legs, all of you!", "They're over the bridge."]
+  },
+  {
+   "id": "hunt_back",
+   "when": {"has": ["hunt_came"], "until": {"hunt_came": 2}},
+   "text": [
+    "Four deer! I have blood on my best hood, and I am never washing it.",
+    "I heard shouting, and I took up a stick, and it was only happiness.",
+    "My sister's man carried one the whole way, alone. He will be telling us about it until we die."
+   ],
+   "own": {
+    "orin_forge": "The three points that I was worried about are the three that held. I will never understand stone.",
+    "ser_aldric": "The herd was where Tova said, and the wind was where I wanted it. I waited all my life for a night like that. I would do it again tonight.",
+    "marta_quillfeather": "I got my kidney.",
+    "tessa_road": "I said the ford, and it was the ford. Nobody has thanked me. I am only mentioning it.",
+    "torwald_reed": "We ran, and we lay in the wet, and then it was all at once. I do not remember any of it. I remember it every time I shut my eyes.",
+    "vela_loom": "Four skins to scrape. Four! I have not sat down, and I have not complained, either. Until now."
+   },
+   "bark": ["Four deer! Four!", "Mind the antlers!", "Liver! Who's for liver?"]
+  },
+  {
+   "id": "hunt_stayed",
+   "when": {"days": {"hunt_kept": 1}, "until": {"hunt_kept": 3}},
+   "text": [
+    "The hunters are fishing. Do not laugh where they can see you.",
+    "We ate, and nobody is cold, and nobody is lying hurt at the ford. I try to think of it like that."
+   ],
+   "own": {
+    "tessa_road": "I ran all night to say the herd was there. It is not there now. I am going to go and sit down somewhere by myself.",
+    "ser_aldric": "You said stay, and we stayed, and we ate. I dreamed about them, though. They walked right through the camp, and nobody got up.",
+    "torwald_reed": "I caught a fish. I put a spear through it. Ukko says you are supposed to leave some of the fish.",
+    "rowan_ash": "Two baskets in, for certain, against a herd, perhaps. My stick likes certain. I did not sleep well, for all that."
+   },
+   "bark": ["Left foot! There, by your left foot!", "That's a boot. Throw it back."]
+  },
+  {
+   "id": "roof_yours",
+   "when": {"has": ["roof_mine"], "until": {"roof_mine": 3}},
+   "text": [
+    "They say Sana's roof is made out of your bedding. Is it true? What do you sleep on?",
+    "I walked by the new roof. It does not even flap.",
+    "Two whole hides. I would have given one, and mentioned it for years."
+   ],
+   "own": {
+    "vela_loom": "Your mark is over the door, on the inside. It is the first thing I see when I wake. After Harn's feet.",
+    "harl_tenpenny": "We are dry. I lay awake and listened to us being dry.",
+    "marta_quillfeather": "Give away your hides, and then come and ask me for a warm place to sleep. You are worse than my brother. Sit down."
+   },
+   "bark": "Dry as bone in there now."
+  },
+  {
+   "id": "roof_racks",
+   "when": {"has": ["racks_open"], "until": {"racks_open": 3}},
+   "text": [
+    "Somebody's dinner is keeping Sana dry. It could be mine. I do not grudge it. Much.",
+    "The racks look cold without their covers. I know it is only fish."
+   ],
+   "own": {
+    "vela_loom": "I am lying under the clan's fish covers. I smell of trout and I am ashamed, and I am so warm.",
+    "harl_tenpenny": "There is a fish scale in my ear. I am not complaining. I am telling you.",
+    "rowan_ash": "I went to count, and there was a crow on every pole, counting too."
+   },
+   "bark": ["Shoo! Get off it! Shoo!", "Crows on the racks again!"]
+  },
+  {
+   "id": "fire_path",
+   "when": {"has": ["path_fire"], "until": {"path_fire": 3}},
+   "text": [
+    "There is a fire by the path again. I had not known I was missing it.",
+    "My boys want to go and sit out there tonight. I have said no. I will be going myself."
+   ],
+   "own": {
+    "garren_pike": "I sat at the path. You hear them out there, talking it over. Then you put a log on, and they go quiet.",
+    "lyra_fenwick": "I take the second half of the night at the path. It is mine. I have told Garo, and I have told the wolves.",
+    "odile_vane": "We put a man out, and then the wolves came in at the hole. I have been trying to make that into a song, and it will not be a funny one."
+   },
+   "bark": ["Who has the path tonight?", "I'll take the path. Go on."],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
+  },
+  {
+   "id": "fish_wolves",
+   "when": {"has": ["wolves_fed"], "until": {"wolves_fed": 4}, "not": ["path_fire"]},
+   "text": [
+    "They did not come near the racks. They sat just past the light, and waited. As you do for somebody you know.",
+    "You fed them? With fish? My uncle fed one once. I have two uncles now, and I used to have three."
+   ],
+   "own": {
+    "garren_pike": "I counted seven of them, at the wood. They were not hunting. They were queueing.",
+    "lyra_fenwick": "Do not feed them again. I mean it kindly. A wolf that is hungry is afraid of us. A wolf that is waiting is not.",
+    "rowan_ash": "I do not know what to call it on the stick. It is not eaten. It is not lost. I have put a small tooth."
+   },
+   "bark": ["Seven. Just sitting there.", "Keep the dogs in tonight."]
+  },
+  {
+   "id": "wolves_come",
+   "when": {"has": ["wolves_came"], "until": {"third_day": 1}, "not": ["third_day"]},
+   "text": [
+    "Wolves, right in among the racks! And nobody woke. I would have woken, I think.",
+    "They pulled the pole down like a child pulls a sleeve. And then they went out again by the path."
+   ],
+   "own": {
+    "torwald_reed": "I found one print by my own door. It was facing in.",
+    "garren_pike": "They came by the path. I have been saying for days that it was too quiet on that side. I said it to myself, mostly.",
+    "marta_quillfeather": "Two baskets. I hope that they choke. No, I do not. I hope they had cubs."
+   },
+   "bark": ["They came right in!", "Did nobody hear it?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
+  },
+  {
+   "id": "pit_out",
+   "when": {"has": ["pit_open"], "until": {"pit_open": 3}},
+   "text": [
+    "We ate last year's meat. It tasted of stone, and I had three bowls.",
+    "It is a strange thing, to eat your winter while there is still a leaf on the tree."
+   ],
+   "own": {
+    "rowan_ash": "The old meat has its own stick. I burned the stick. It is bad luck to keep an empty one.",
+    "marta_quillfeather": "I cooked it for half a day. I talked to it. You have to, with old meat.",
+    "ser_aldric": "The pit was my father's. He dug it the year he buried two of us. He would have opened it for less than this. I think so."
+   },
+   "bark": ["The pit's open! Bring a knife!", "Is that last year's? Give it here."]
+  },
+  {
+   "id": "ketu_fish",
+   "when": {"has": ["ketu_shared"], "until": {"ketu_shared": 3}},
+   "text": [
+    "He just walked down there, and got in, and pointed. All of us stood on the bank with our mouths open.",
+    "The wrong side! Since before my mother! I laughed so much that I had to hold on to a post."
+   ],
+   "own": {
+    "tessa_road": "I have crossed that river more times than anybody, and I never once looked under the bank. My feet are ashamed.",
+    "ser_aldric": "I stood with the others when he was put out. I held his spear so he could not take it with him. I gave it back to him at the weir. He said it had got heavier.",
+    "marta_quillfeather": "He came up for his bowl by himself. I had it in my hand. I had it in my hand every night, if you want to know."
+   },
+   "bark": ["Under the bank! Look!", "Move over, there's room."],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
+  },
+  {
+   "id": "home_now",
+   "when": {"has": ["outcasts_home"], "until": {"outcasts_home": 1}},
+   "text": [
+    "You brought them right in, past everybody. I have never heard it so quiet with so many people in it.",
+    "There is shouting in the lodge. It is about them, and it is about you. I would eat somewhere else for now.",
+    "Did you see her hands? She has my old mittens on. I do not know how that happened."
+   ],
+   "own": {
+    "marta_quillfeather": "I moved over. That is all I did. I have a wide behind, and I moved it.",
+    "ser_aldric": "Nira put him out and you brought him in, and I am the one who has to sit between. Do you play at knucklebones? I need to think about something else.",
+    "torwald_reed": "I should have stopped you at the first tent. I saw the child, and I looked at the sky for a while."
+   },
+   "bark": ["Is that Ketu? That's Ketu!", "Two more bowls, somebody."],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
+  },
+  {
+   "id": "home",
+   "when": {"days": {"outcasts_home": 1}, "until": {"outcasts_home": 3}},
+   "text": [
+    "There are two more bowls at the long hearth since you came. People were loud about it all evening. Then the girl laughed at something, and that was that.",
+    "They were still arguing when I fell asleep. This morning the girl had Nira's dog by the ear, and nobody said a word.",
+    "I said some things last night, about Ketu. I would sooner you did not tell him."
+   ],
+   "own": {
+    "marta_quillfeather": "She sleeps with one hand in my sleeve. I have been stirring with the wrong arm since daybreak.",
+    "vela_loom": "I have cut down a hood for her. It has ears. She did not ask for ears. She has not taken it off.",
+    "orin_forge": "He struck one flake beside me, and I put my own hammer down to look. I have not told him so. I might.",
+    "odile_vane": "I beat the drum for a birth. Nobody could tell me what to beat for a coming back. So I beat it twice.",
+    "rowan_ash": "Two notches. I had scraped them off, last autumn. You can still see where, and I cut in the same place."
+   },
+   "bark": ["The little one laughed. Hear it?", "Who gave her a whistle?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "left",
-   "when": {
-    "days": {"left_them": 1}
+   "when": {"days": {"left_them": 1}, "until": {"left_them": 3}},
+   "text": [
+    "You found Ketu, they say, and let him walk. I keep looking north. I do not know what for.",
+    "It was his to choose. I say that, and then I think of how small the tracks were."
+   ],
+   "own": {
+    "marta_quillfeather": "I put out a bowl this morning, and then I took it in again. I do not know which was worse.",
+    "lyra_fenwick": "I followed them as far as the pines. Two sets, side by side, and then only the big ones, deeper. He was carrying her.",
+    "orin_forge": "Those blades he gave you. That is the best work in this camp, and it was done with cold hands."
    },
-   "text": "You found Ketu, they say, and let him walk. I keep looking north. I do not know what for.",
-   "bark": "Nobody north this morning."
+   "bark": "Nobody north this morning.",
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "apart",
-   "when": {
-    "days": {"outcasts_apart": 1}
+   "when": {"days": {"outcasts_apart": 1}, "until": {"outcasts_apart": 3}},
+   "text": [
+    "I went by the tent on the path. He had the door turned to us. I had not thought he would.",
+    "I hear you built it well. I hear he said so. He did not use to say so of anybody.",
+    "I waved. I do not know why. The child waved back, and then I had to go and be busy somewhere."
+   ],
+   "own": {
+    "marta_quillfeather": "I sent something out to the path. It was only a pot. It happened to have dinner in it.",
+    "garren_pike": "Smoke by the path is good. Something always wants to come in by that side.",
+    "vela_loom": "The lashing on that tent is good. Who taught you to lash? The hides, though. Send her to me about the hides."
    },
-   "text": "I went by the tent on the path. He had the door turned to us. I had not thought he would.",
-   "bark": "There's smoke by the path. Good smoke."
+   "bark": "There's smoke by the path. Good smoke.",
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "hung_cost",
-   "when": {
-    "days": {"racks_full": 1},
-    "not": ["done:small_tracks"]
+   "when": {"days": {"racks_full": 1}, "until": {"racks_full": 2}, "not": ["done:small_tracks"]},
+   "text": [
+    "Every pole has fish on it, and they say that was you. My mother ate twice. But Ketu's fire is cold this morning. Did you see how small those tracks are?",
+    "We slept with full bellies. Then somebody went out for water, and came back, and said there was nobody by the path any more.",
+    "Nobody told them to go. That is what I keep saying. Nobody told them to stay, either."
+   ],
+   "own": {
+    "marta_quillfeather": "I had a bone put by for that child. I was going to walk out with it today.",
+    "garren_pike": "I had the watch. I heard them go, and I did not call out. There. Now you know it too.",
+    "lyra_fenwick": "North. The big one stepping in front, to break the snow or the mud for the small one. You can read it from here.",
+    "rowan_ash": "I have all of them on my stick but those two. I never cut them off. I only stopped counting that side.",
+    "ser_aldric": "A full rack and a cold fire, in one night. That is a bad trade, and I do not know who made it."
    },
-   "text": "Every pole has fish on it, and they say that was you. My mother ate twice. But Ketu's fire is cold this morning. Did you see how small those tracks are?",
-   "bark": "Fish on every pole!"
+   "bark": ["Fish on every pole!", "Their fire's out. See?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
   },
   {
    "id": "fed_cost",
-   "when": {
-    "days": {"fed_outcasts": 1},
-    "not": ["done:raise_roof"]
+   "when": {"days": {"fed_outcasts": 1}, "until": {"fed_outcasts": 2}, "not": ["done:raise_roof"]},
+   "text": [
+    "It was three baskets, was it? To him? We had broth last night you could see the stones through. I am not saying you were wrong. I am saying I was hungry.",
+    "Everybody knows, and everybody is waiting for somebody else to say it. So. I am saying it. Good morning.",
+    "My boy asked why they had fish and we had not. I am still working on an answer."
+   ],
+   "own": {
+    "marta_quillfeather": "I put a stone in the pot, for the sound. Do not tell the little ones.",
+    "garren_pike": "I was on watch, and I could hear that child eating. You would not think it would carry.",
+    "ser_aldric": "I would not have done it. I have been lying awake over why I would not have done it.",
+    "rowan_ash": "There are three baskets that I know were caught, and I cannot find them on any pole. I am not asking. I count, that is all.",
+    "lyra_fenwick": "You will not hear it from the others. There was no coughing by the path last night."
    },
-   "text": "It was three baskets, was it? To him? We had broth last night you could see the stones through. I am not saying you were wrong. I am saying I was hungry.",
-   "bark": "Thin broth again."
+   "bark": ["Thin broth again.", "Who's got a stone for the pot?"],
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
+  },
+  {
+   "id": "hand",
+   "when": {"has": ["hand_on_stone"], "until": {"hand_on_stone": 4}},
+   "text": [
+    "I went by the stone. That is your hand by my sister's. She'd have moved over for you. She never moved over for me.",
+    "Yours is a big one. Mine is the one with the thumb folded in. I was five, and I was cold.",
+    "So now you will have to stay, or come back. That is how the stone works."
+   ],
+   "own": {
+    "odile_vane": "Kael heard you blow the colour. He says that everybody holds their breath too long, and you did, too.",
+    "rowan_ash": "There are more hands on the stone than notches on my stick. I used to think I had counted wrong."
+   },
+   "bark": "There's a new hand on the stone."
+  },
+  {
+   "id": "one_basket",
+   "when": {"has": ["hung_own"], "until": {"hung_own": 1}},
+   "text": [
+    "Ukko has told everybody that you hung fish without being asked. He has told me three times.",
+    "I saw you at the racks. You could have traded that. I would have traded that."
+   ],
+   "own": {"marta_quillfeather": "I heard. One more basket is one more ladle all round. I can do that sum."},
+   "bark": "More for the racks!"
   },
   {
    "id": "hung_now",
-   "when": {
-    "has": ["racks_full"]
+   "when": {"has": ["racks_full"], "until": {"racks_full": 1}},
+   "text": [
+    "You filled the racks. I saw Ukko smile. He will say it was the smoke in his eyes.",
+    "I had forgotten what they looked like full. I went round the back, to see if it was the same there.",
+    "Three baskets. My arms hurt from watching you."
+   ],
+   "own": {
+    "marta_quillfeather": "Tonight I will not put the stone in the pot. You did not know about the stone. Forget I spoke.",
+    "rowan_ash": "Three up. I cut the notches deep. It is not often that I get to.",
+    "ser_aldric": "A walker comes in off the trail, and does in one day what I have been asking nine people to do. I shall be mentioning you."
    },
-   "text": "You filled the racks. I saw Ukko smile. He will say it was the smoke in his eyes.",
-   "bark": "The racks are full. Look at them!"
+   "bark": ["The racks are full. Look at them!", "That's proper fish, that is."]
   },
   {
    "id": "fed_now",
-   "when": {
-    "has": ["fed_outcasts"]
+   "when": {"has": ["fed_outcasts"], "until": {"fed_outcasts": 1}},
+   "text": [
+    "I saw you out by the path with the baskets. All of them. Does Nira know?",
+    "That was our dinner you walked past me with. I did not stop you. I have been standing here since.",
+    "The racks are as bare as they were. I only mention it, in case you had forgotten."
+   ],
+   "own": {
+    "marta_quillfeather": "I saw. I was fetching water, and I saw. I shall say that I was looking at the water.",
+    "lyra_fenwick": "She ate the head first. That is how you know a child has been hungry for a long time."
    },
-   "text": "I saw you out by the path with the baskets. All of them. Does Nira know?",
-   "bark": "Bare racks. You'd think I'd be used to it."
+   "bark": "Bare racks. You'd think I'd be used to it.",
+   "not_who": ["ketu_out", "ketu_in", "ketu_north", "ketu_girl"]
+  },
+  {
+   "id": "place",
+   "when": {"days": {"place_kept": 1}, "until": {"place_kept": 4}},
+   "text": "I see your bundle on the wall by the hearth. Mara does not hang up what she thinks will be leaving."
+  },
+  {
+   "id": "hanging",
+   "when": {"hours": {"hung_own": 20}, "until": {"hung_own": 3}},
+   "text": "That fish of yours is drying well. I went and looked. I look at everybody's."
   }
  ],
  "talk": [
@@ -382,55 +985,92 @@
    "id": "who_mara",
    "who": ["marta_quillfeather"],
    "ask": "Who keeps this fire?",
-   "says": ["I do. My mother did. If it goes out, that is the end of us, she said. It went out twice when I was small. She lit it again and told nobody. So.", "Everybody. I only shout at them about it."]
+   "says": [
+    "I do. My mother did. If it goes out, that is the end of us, she said. It went out twice when I was small. She lit it again and told nobody. So.",
+    "Everybody. I only shout at them about it.",
+    "Tonight, me. Tomorrow, me. If you are asking who should: somebody younger, who does not burn things."
+   ]
   },
   {
    "id": "who_toro",
    "who": ["orin_forge"],
    "ask": "How do you strike a blade?",
-   "says": ["You find the line in the stone where it already wants to break. Then you agree with it. Hard.", "Flint is honest. Obsidian is a liar, and very beautiful. Mind your fingers with both."]
+   "says": [
+    "You find the line in the stone where it already wants to break. Then you agree with it. Hard.",
+    "Flint is honest. Obsidian is a liar, and very beautiful. Mind your fingers with both.",
+    "Do not look at the stone. Look at the blade inside it, and then take away the rest. I know. My father said that, too, and I hit him."
+   ]
   },
   {
    "id": "who_ama",
    "who": ["dain_copper", "maelis_coin", "harl_tenpenny"],
    "ask": "What is worth carrying to the ring?",
-   "says": ["It turns with the season. Hides when the wind bites, fish when the racks are bare. Ask Ama today, and ask her again tomorrow.", "Never trade hungry. That is all I know, and I learned it slowly."]
+   "says": [
+    "It turns with the season. Hides when the wind bites, fish when the racks are bare. Ask Ama today, and ask her again tomorrow.",
+    "Never trade hungry. That is all I know, and I learned it slowly.",
+    "Something that is light, and that somebody else has too few of. I have been looking for it for twenty years."
+   ]
   },
   {
    "id": "who_sana",
    "who": ["vela_loom"],
    "ask": "What are you sewing?",
-   "says": ["A hide for somebody not born yet. It will be too big. They all start too big.", "Bone needle, sinew thread, and patience. I am out of patience."]
+   "says": [
+    "A hide for somebody not born yet. It will be too big. They all start too big.",
+    "Bone needle, sinew thread, and patience. I am out of patience.",
+    "A mitten. Somebody sewed the thumb on the outside. I am not saying who, but he was very proud of it."
+   ]
   },
   {
    "id": "who_tova",
    "who": ["tessa_road"],
    "ask": "Where does the trail go?",
-   "says": ["Over the log bridge, and then to whoever is still there. Two clans at the ford. One fewer in the hills than last year.", "I run it so others need not. My feet have opinions about that."]
+   "says": [
+    "Over the log bridge, and then to whoever is still there. Two clans at the ford. One fewer in the hills than last year.",
+    "I run it so others need not. My feet have opinions about that.",
+    "To the ford, and if you do not stop there, to the shore. Nine days. The water there is bad to drink. I tried it for you."
+   ]
   },
   {
    "id": "who_torak",
    "who": ["ser_aldric"],
    "ask": "Are you the one who decides here?",
-   "says": ["I decide when to move camp and when to fight. Nira decides everything that matters.", "I carry the big spear. It is mostly for leaning on."]
+   "says": [
+    "I decide when to move camp and when to fight. Nira decides everything that matters.",
+    "I carry the big spear. It is mostly for leaning on.",
+    "Somebody has to be the one that they are annoyed with. It is restful for the others."
+   ]
   },
   {
    "id": "who_esa",
    "who": ["odile_vane"],
    "ask": "What are the posts for?",
-   "says": ["So the dead have somewhere to stand. Go and hear Kael. He has a tale for each day and will not be hurried.", "I beat the drum when somebody is born. It has been a good year for my arms."]
+   "says": [
+    "So the dead have somewhere to stand. Go and hear Kael. He has a tale for each day and will not be hurried.",
+    "I beat the drum when somebody is born. It has been a good year for my arms.",
+    "To lean a baby against, mostly. The mothers do not mind. They were babies."
+   ]
   },
   {
    "id": "who_watch",
    "who": ["torwald_reed", "garren_pike", "lyra_fenwick"],
    "ask": "What do you watch for?",
-   "says": ["Wolves. Fire. Each other falling asleep.", "There are wolves in the old wood, south-east. They leave us be if we leave them the edges."]
+   "says": [
+    "Wolves. Fire. Each other falling asleep.",
+    "There are wolves in the old wood, south-east. They leave us be if we leave them the edges.",
+    "Smoke that is not ours. I have seen it twice. Both times it was ours.",
+    "Children, going out. Wolves, coming in. You would not believe how often it is the other way about."
+   ]
   },
   {
    "id": "who_ruk",
    "who": ["rowan_ash"],
    "ask": "What is on your tally stick?",
-   "says": ["Mouths. One notch each. I lie about it to Nira when the number is bad. She knows. We manage.", "The speaking stone says it for those who were not there. The stick is for me."]
+   "says": [
+    "Mouths. One notch each. I lie about it to Nira when the number is bad. She knows. We manage.",
+    "The speaking stone says it for those who were not there. The stick is for me.",
+    "Do you want the fish? {Store}. I went round twice."
+   ]
   },
   {
    "id": "ketu_why",
@@ -449,11 +1089,16 @@
     "lyra_fenwick",
     "rowan_ash"
    ],
-   "when": {
-    "has": ["met:outcast_fire"]
-   },
+   "when": {"any": ["met:outcast_fire", "done:bare_racks"]},
    "ask": "Why was Ketu put out?",
-   "says": ["He took meat from the winter store. For the girl's mother. She died anyway. Nobody likes to say that part.", "Nira said the word, but we all stood there."]
+   "says": [
+    "He took meat from the winter store. For the girl's mother. She died anyway. Nobody likes to say that part.",
+    "Nira said the word, but we all stood there.",
+    "Hunger makes a rule, and then somebody has to stand up and be the rule. That year it was Nira.",
+    "He never said he did not do it. I think that is what made her so angry.",
+    "Ask me what I did, when he was put out. I looked at my feet. I can tell you all about my feet.",
+    "A handful of meat. I have dropped more than that on the way from the racks."
+   ]
   },
   {
    "id": "need_work",
@@ -472,11 +1117,15 @@
     "lyra_fenwick",
     "rowan_ash"
    ],
-   "when": {
-    "not": ["taken:bare_racks"]
-   },
+   "when": {"not": ["taken:bare_racks"]},
    "ask": "What needs doing here?",
-   "says": ["Look at the drying racks and ask me again. Better, ask Nira, at the bone lodge.", "Nira. Bone lodge. She will have something. She always does."]
+   "says": [
+    "Look at the drying racks and ask me again. Better, ask Nira, at the bone lodge.",
+    "Nira. Bone lodge. She will have something. She always does.",
+    "You could stand there and look useful. It has worked for Harn. If you mean it, though, go to Nira's lodge.",
+    "I would not ask that out loud. Nira hears it from the lodge. Go on, then, she is in front of it.",
+    "Fish. It is always fish. Nira will tell you how many."
+   ]
   },
   {
    "id": "how_winter",
@@ -495,11 +1144,926 @@
     "lyra_fenwick",
     "rowan_ash"
    ],
-   "when": {
-    "has": ["done:bare_racks"]
-   },
+   "when": {"has": ["done:bare_racks"]},
    "ask": "How will the winter be?",
-   "says": ["Long. They are all long. You stop counting and then one morning there is mud.", "Better than the one with no birds. Do not ask about that one."]
+   "says": [
+    "Long. They are all long. You stop counting and then one morning there is mud.",
+    "Better than the one with no birds. Do not ask about that one.",
+    "Cold at the front and slow at the back, like Ukko.",
+    "I have seen thirty of them. Every one thought that it was the last, too.",
+    "Ask the geese. They left early. I do not like it when they leave early.",
+    "If the racks are full, short. If they are not, do not ask me."
+   ]
+  },
+  {
+   "id": "wolves",
+   "who": [
+    "marta_quillfeather",
+    "orin_forge",
+    "maelis_coin",
+    "vela_loom",
+    "dain_copper",
+    "tessa_road",
+    "harl_tenpenny",
+    "odile_vane",
+    "ser_aldric",
+    "torwald_reed",
+    "garren_pike",
+    "lyra_fenwick",
+    "rowan_ash"
+   ],
+   "when": {"has": ["wolves_came"], "until": {"wolves_came": 4}},
+   "ask": "What will the wolves do now?",
+   "says": [
+    "Come back. They have learned the way. It is what I would do.",
+    "They are only hungry. So are we. We have the better teeth for arguing about it, that is all.",
+    "There used to be somebody sitting on that side. Say what you like about him. He sat there.",
+    "A wolf goes round a fire. It always has. I do not know what it thinks is in there."
+   ]
+  },
+  {
+   "id": "hunters",
+   "who": [
+    "marta_quillfeather",
+    "orin_forge",
+    "maelis_coin",
+    "vela_loom",
+    "dain_copper",
+    "tessa_road",
+    "harl_tenpenny",
+    "odile_vane",
+    "ser_aldric",
+    "torwald_reed",
+    "garren_pike",
+    "lyra_fenwick",
+    "rowan_ash"
+   ],
+   "when": {"has": ["hunt_sent"], "until": {"hunt_sent": 1}},
+   "ask": "Will the hunters find anything?",
+   "says": [
+    "If the wind stays behind the hills. It never does. But if it does.",
+    "Bodo ate two bowls before he left. So that is something found already.",
+    "Torak has not looked so young in years. That alone is worth three flints.",
+    "I do not talk about it while they are out. Nobody does. Now I have. Spit, quick."
+   ]
+  },
+  {
+   "id": "sana_hut",
+   "who": [
+    "marta_quillfeather",
+    "orin_forge",
+    "maelis_coin",
+    "vela_loom",
+    "dain_copper",
+    "tessa_road",
+    "harl_tenpenny",
+    "odile_vane",
+    "ser_aldric",
+    "torwald_reed",
+    "garren_pike",
+    "lyra_fenwick",
+    "rowan_ash"
+   ],
+   "when": {"has": ["taken:roof_down"], "until": {"taken:roof_down": 2}},
+   "ask": "Was anybody hurt when the hut came down?",
+   "says": [
+    "Only Harn's feelings. He built the side that fell.",
+    "No. Sana walked out from under it with her sewing in her hand. She had not dropped a stitch.",
+    "A bowl, a lamp, and one toe. The toe will mend."
+   ]
+  },
+  {
+   "id": "ketu_now",
+   "who": [
+    "marta_quillfeather",
+    "orin_forge",
+    "maelis_coin",
+    "vela_loom",
+    "dain_copper",
+    "tessa_road",
+    "harl_tenpenny",
+    "odile_vane",
+    "ser_aldric",
+    "torwald_reed",
+    "garren_pike",
+    "lyra_fenwick",
+    "rowan_ash"
+   ],
+   "when": {"has": ["outcasts_home"], "days": {"outcasts_home": 1}},
+   "ask": "How is it, with Ketu among us?",
+   "says": [
+    "Strange. He says thank you for things. We never do that. It is catching.",
+    "There is one more at the fire. You would think it would be colder for the rest of us, and it is not.",
+    "I do not sit next to him yet. I sit next to the one who sits next to him.",
+    "He works. He does not talk. If he were not Ketu, I would say he was the best of us."
+   ]
+  }
+ ],
+ "store": {
+  "start": 5,
+  "max": 14,
+  "words": [
+   "nothing at all",
+   "one basket",
+   "two baskets",
+   "three baskets",
+   "four baskets",
+   "five baskets",
+   "six baskets",
+   "seven baskets",
+   "eight baskets",
+   "nine baskets",
+   "ten baskets",
+   "eleven baskets",
+   "twelve baskets",
+   "thirteen baskets",
+   "fourteen baskets"
+  ]
+ },
+ "mornings": [
+  {"id": "eaten", "store": -1},
+  {"id": "foul_night", "when": {"night": ["storm", "snow", "blizzard"]}, "store": -1},
+  {"id": "winter", "when": {"season": ["Winter"], "store": {"min": 5}}, "store": -1},
+  {
+   "id": "wolves",
+   "once": true,
+   "when": {"days": {"racks_full": 1}, "any": ["done:small_tracks"]},
+   "store": -2,
+   "flags": ["wolves_came"]
+  },
+  {"id": "wolves_again", "when": {"days": {"wolves_fed": 2}, "not": ["path_fire"]}, "store": -1},
+  {
+   "id": "open_sky",
+   "when": {"days": {"racks_open": 1}, "until": {"racks_open": 4}, "night": ["rain", "storm", "snow", "blizzard"]},
+   "store": -1
+  },
+  {
+   "id": "hunt_home",
+   "once": true,
+   "when": {"days": {"hunt_sent": 1}},
+   "store": 5,
+   "flags": ["hunt_came"],
+   "line": "There is shouting from the bridge. The hunters are back, and four of them are carrying."
+  },
+  {
+   "id": "hunters_fed",
+   "once": true,
+   "when": {"days": {"hunters_first": 1}},
+   "store": 5,
+   "flags": ["fed_hunt_came"],
+   "line": "Before it is light the hunters come in, bent under a whole deer."
+  },
+  {
+   "id": "hunters_empty",
+   "once": true,
+   "when": {"days": {"old_first": 1}},
+   "flags": ["hunt_failed"],
+   "line": "The hunters came in before light. They are sitting down, and nobody asks them anything."
+  }
+ ],
+ "chat": [
+  {
+   "id": "mara_n_rain",
+   "who": ["marta_quillfeather"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "It came in by the smoke hole and I was up three times with a pot. Four, if you count the time I dreamed it."
+  },
+  {
+   "id": "toro_n_rain",
+   "who": ["orin_forge"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "Wet stone lies to you. It rings one way, and it breaks another. I am not striking anything until it dries."
+  },
+  {
+   "id": "ila_n_rain",
+   "who": ["maelis_coin"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "My amber sweats in the wet. It does. You may laugh. Harn laughed."
+  },
+  {
+   "id": "sana_n_rain",
+   "who": ["vela_loom"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "Sinew goes slack in the rain. I have been round every seam in this camp since daybreak, pulling."
+  },
+  {
+   "id": "dakun_n_rain",
+   "who": ["dain_copper"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "I sat up holding my tent down by one corner. Dakun the tent-peg. That is what my mother would have said."
+  },
+  {
+   "id": "tova_n_rain",
+   "who": ["tessa_road"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "The trail is a stream now, and the stream is a river. I will run tomorrow. Or I will swim."
+  },
+  {
+   "id": "harn_n_rain",
+   "who": ["harl_tenpenny"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "I put my bed on the dry side, and in the night the dry side moved."
+  },
+  {
+   "id": "esa_n_rain",
+   "who": ["odile_vane"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "The drum has gone soft. I am warming her by the fire. You have to go slowly, or she sulks."
+  },
+  {
+   "id": "torak_n_rain",
+   "who": ["ser_aldric"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "Nobody attacks in rain like that. I lay there and enjoyed it. Then I got up, in case."
+  },
+  {
+   "id": "bodo_n_rain",
+   "who": ["torwald_reed"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "I stood my watch under the lookout, and the lookout leaks."
+  },
+  {
+   "id": "garo_n_rain",
+   "who": ["garren_pike"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "All I heard was water. A bear could have come and asked me the way."
+  },
+  {
+   "id": "ayla_n_rain",
+   "who": ["lyra_fenwick"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "Good night for tracks, after. Everything that moved has written its name in the mud."
+  },
+  {
+   "id": "ruk_n_rain",
+   "who": ["rowan_ash"],
+   "when": {"night": ["rain", "storm"]},
+   "text": "I counted drips. I know. I could not stop."
+  },
+  {
+   "id": "mara_n_snow",
+   "who": ["marta_quillfeather"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "There was snow on the bed-furs this morning. On the inside. I swept it up and made broth of it."
+  },
+  {
+   "id": "toro_n_snow",
+   "who": ["orin_forge"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "Cold stone breaks clean. My fingers do not feel it, that is all. I look, now and then, to see that they are all there."
+  },
+  {
+   "id": "sana_n_snow",
+   "who": ["vela_loom"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "Everybody wants mittens today. Where were they all in the summer, when I said so?"
+  },
+  {
+   "id": "tova_n_snow",
+   "who": ["tessa_road"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "I went out before it was light, to be first in the snow. Something with three toes had been before me."
+  },
+  {
+   "id": "torak_n_snow",
+   "who": ["ser_aldric"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "Snow. We will eat what we have, then, and see who we are."
+  },
+  {
+   "id": "garo_n_snow",
+   "who": ["garren_pike"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "It is so quiet when it falls. I clapped once, to see if I had gone deaf."
+  },
+  {
+   "id": "ayla_n_snow",
+   "who": ["lyra_fenwick"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "Fresh snow, and I have read all of it. A fox, two hares, and Harn, who went out twice."
+  },
+  {
+   "id": "harn_n_snow",
+   "who": ["harl_tenpenny"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "If Ayla tells you that I went out twice in the night, it was the broth."
+  },
+  {
+   "id": "ruk_n_snow",
+   "who": ["rowan_ash"],
+   "when": {"night": ["snow", "blizzard"]},
+   "text": "I lost my stick in the snow. I found it by falling over it. It is an honest stick."
+  },
+  {
+   "id": "mara_n_fair",
+   "who": ["marta_quillfeather"],
+   "when": {"days": {"arrived": 1}, "night": ["clear", "overcast", "fog", "heatwave", "sandstorm"]},
+   "text": "Quiet night. Only Bodo, talking in his sleep. He was losing an argument with a goose."
+  },
+  {
+   "id": "bodo_n_fair",
+   "who": ["torwald_reed"],
+   "when": {"days": {"arrived": 1}, "night": ["clear", "overcast", "fog", "heatwave", "sandstorm"]},
+   "text": "Did I talk in the night? Mara is looking at me. What did I say?"
+  },
+  {
+   "id": "toro_n_fair",
+   "who": ["orin_forge"],
+   "when": {"days": {"arrived": 1}, "night": ["clear"]},
+   "text": "There were stars down to the ground last night. I found a good stone by the light of them. It is not so good by day."
+  },
+  {
+   "id": "garo_n_fair",
+   "who": ["garren_pike"],
+   "when": {"days": {"arrived": 1}, "night": ["clear", "overcast", "fog", "heatwave", "sandstorm"]},
+   "text": "It was a long watch, and nothing in it. I made up a wolf, about the middle, for company."
+  },
+  {
+   "id": "ayla_n_fair",
+   "who": ["lyra_fenwick"],
+   "when": {"days": {"arrived": 1}, "night": ["clear", "overcast", "fog", "heatwave", "sandstorm"]},
+   "text": "There was an owl on the lookout all night. She had a better view than Garo, and she did not fall asleep."
+  },
+  {
+   "id": "esa_n_fair",
+   "who": ["odile_vane"],
+   "when": {"days": {"arrived": 1}, "night": ["clear", "overcast", "fog", "heatwave", "sandstorm"]},
+   "text": "I heard my mother's drum last night. It was my own heart, I suppose. It had her way of being late."
+  },
+  {
+   "id": "sana_n_fair",
+   "who": ["vela_loom"],
+   "when": {"days": {"arrived": 1}, "night": ["clear", "overcast", "fog", "heatwave", "sandstorm"]},
+   "text": "Harn snores in twos. In, in. Out, out. I lay there waiting for him to get it right."
+  },
+  {
+   "id": "harn_n_fair",
+   "who": ["harl_tenpenny"],
+   "when": {"days": {"arrived": 1}, "night": ["clear", "overcast", "fog", "heatwave", "sandstorm"]},
+   "text": "I slept like a stone. Sana says like two stones, being rubbed together."
+  },
+  {
+   "id": "ila_s_wet",
+   "who": ["maelis_coin"],
+   "when": {"weather": ["rain", "storm"]},
+   "text": "I have my beads under my hood, and nobody will buy what they cannot see. Come close. Closer. There."
+  },
+  {
+   "id": "dakun_s_wet",
+   "who": ["dain_copper"],
+   "when": {"weather": ["rain", "storm"]},
+   "text": "Trade is slow in the rain. People only want what keeps the rain off, and I have just the one hide, and I am in it."
+  },
+  {
+   "id": "bodo_s_wet",
+   "who": ["torwald_reed"],
+   "when": {"weather": ["rain", "storm"]},
+   "text": "Spears are up under the lodge. A wet shaft bends, and then you have a very long spoon."
+  },
+  {
+   "id": "ila_s_snow",
+   "who": ["maelis_coin"],
+   "when": {"weather": ["snow", "blizzard"]},
+   "text": "Red beads on snow! I dropped a whole string on purpose, to look at it. It took me until midday to find them all."
+  },
+  {
+   "id": "dakun_s_snow",
+   "who": ["dain_copper"],
+   "when": {"weather": ["snow", "blizzard"]},
+   "text": "I will give you a flint for your boots. No? I had to ask. Mine have stopped being boots."
+  },
+  {
+   "id": "esa_s_snow",
+   "who": ["odile_vane"],
+   "when": {"weather": ["snow", "blizzard"]},
+   "text": "Snow makes the drum small. You have to go right up to it, like somebody very old."
+  },
+  {
+   "id": "tova_s_fair",
+   "who": ["tessa_road"],
+   "when": {"days": {"arrived": 1}, "weather": ["clear"]},
+   "text": "You could see the hills from the bridge this morning, every fold. When they look that near, it means to rain."
+  },
+  {
+   "id": "dakun_s_cloud",
+   "who": ["dain_copper"],
+   "when": {"days": {"arrived": 1}, "weather": ["overcast", "fog"]},
+   "text": "That is a sky with something on its mind."
+  },
+  {
+   "id": "garo_s_fog",
+   "who": ["garren_pike"],
+   "when": {"weather": ["fog"]},
+   "text": "I lost Ayla in this, and she was holding my arm."
+  },
+  {
+   "id": "mara_w1",
+   "who": ["marta_quillfeather"],
+   "when": {"days": {"arrived": 1}},
+   "text": "Toro sharpened my knife and will not take anything for it. So I put the marrow in his bowl, and he will not say anything about that. We have gone on like this for nine years."
+  },
+  {
+   "id": "mara_w2",
+   "who": ["marta_quillfeather"],
+   "when": {"days": {"arrived": 2}},
+   "text": "If you want to know how a clan is, look at who washes the bowls. Today it is Bodo. So we are all right."
+  },
+  {
+   "id": "mara_w3",
+   "who": ["marta_quillfeather"],
+   "when": {"days": {"arrived": 3}},
+   "text": "I had two sisters. One went over the bridge with a man from the ford, and one is in the third post at the totems. I cook for all three of us. It is a habit."
+  },
+  {
+   "id": "mara_w4",
+   "who": ["marta_quillfeather"],
+   "when": {"days": {"arrived": 4}},
+   "text": "Ila asked me for a pinch of ash. For her beads, she said. She came back for another pinch, and another. I think she is lonely. I gave her the whole pot to stir."
+  },
+  {
+   "id": "mara_w5",
+   "who": ["marta_quillfeather"],
+   "when": {"days": {"arrived": 5}},
+   "text": "You have stopped looking at the door when you eat. I notice things like that."
+  },
+  {
+   "id": "toro_w1",
+   "who": ["orin_forge"],
+   "when": {"days": {"arrived": 1}},
+   "text": "I have struck this core forty times, and it still has a blade in it somewhere. I can hear it. It is laughing."
+  },
+  {
+   "id": "toro_w2",
+   "who": ["orin_forge"],
+   "when": {"days": {"arrived": 2}},
+   "text": "Bodo brought back a spear I made him, in three pieces, and said that it was like that when he found it."
+  },
+  {
+   "id": "toro_w3",
+   "who": ["orin_forge"],
+   "when": {"days": {"arrived": 3}},
+   "text": "I had a boy to teach, last winter. He had good hands. He has good hands still, but they are at the ford, with a girl's hands in them."
+  },
+  {
+   "id": "toro_w4",
+   "who": ["orin_forge"],
+   "when": {"days": {"arrived": 4}},
+   "text": "I made a knife with no use at all this morning. Too thin to cut. You can see the light through it. I am very pleased with it."
+  },
+  {
+   "id": "toro_w5",
+   "who": ["orin_forge"],
+   "when": {"days": {"arrived": 5}},
+   "text": "Mara knows, you know. She has always known. I go on not saying it, and she goes on giving me marrow."
+  },
+  {
+   "id": "ila_w1",
+   "who": ["maelis_coin"],
+   "when": {"days": {"arrived": 1}},
+   "text": "I found this one in the river, and this one, and this one I had from a man who cried when he let go of it. I wear that one inside."
+  },
+  {
+   "id": "ila_w2",
+   "who": ["maelis_coin"],
+   "when": {"days": {"arrived": 2}},
+   "text": "Everybody says that Ama is the trader. Ama trades hides. I trade in what people look at when they think nobody is watching."
+  },
+  {
+   "id": "ila_w3",
+   "who": ["maelis_coin"],
+   "when": {"days": {"arrived": 3}},
+   "text": "Sana wants red beads for the baby that has not come yet. I said that it would eat them. She said, then make them big."
+  },
+  {
+   "id": "ila_w4",
+   "who": ["maelis_coin"],
+   "when": {"days": {"arrived": 4}},
+   "text": "I have been helping Mara at the pot. Do not tell her, but I only ever wanted somewhere to stand."
+  },
+  {
+   "id": "ila_w5",
+   "who": ["maelis_coin"],
+   "when": {"days": {"arrived": 5}},
+   "text": "I have put a bead by for you. No, you may not see it. It is not finished being mine."
+  },
+  {
+   "id": "sana_w1",
+   "who": ["vela_loom"],
+   "when": {"days": {"arrived": 1}},
+   "text": "My cousin wants her hood the same as mine, only better. I have sewn it the same as mine. I shall tell her that it is better."
+  },
+  {
+   "id": "sana_w2",
+   "who": ["vela_loom"],
+   "when": {"days": {"arrived": 2}},
+   "text": "I broke my good needle. The bone one, my grandmother's. I sat and looked at it, and then I sharpened the short half. It is a good short needle."
+  },
+  {
+   "id": "sana_w3",
+   "who": ["vela_loom"],
+   "when": {"days": {"arrived": 3}},
+   "text": "Torak has a hole in the seat of his leggings, and has had for two days. I have decided to see who tells him."
+  },
+  {
+   "id": "sana_w4",
+   "who": ["vela_loom"],
+   "when": {"days": {"arrived": 4}},
+   "text": "Nobody has told Torak yet. Ruk is keeping count of who has noticed."
+  },
+  {
+   "id": "sana_w5",
+   "who": ["vela_loom"],
+   "when": {"days": {"arrived": 5}},
+   "text": "Sit still a moment. You are the same length as my brother was. Never mind why. Sit still."
+  },
+  {
+   "id": "dakun_w1",
+   "who": ["dain_copper"],
+   "when": {"days": {"arrived": 1}},
+   "text": "I had a very good flint, and I traded it for a better one, and I traded that for a hide, and I traded the hide for the first flint. I have had a busy morning."
+  },
+  {
+   "id": "dakun_w2",
+   "who": ["dain_copper"],
+   "when": {"days": {"arrived": 2}},
+   "text": "Never trade with Harn after he has eaten. He is happy, and he gives things away, and then Sana comes round for them."
+  },
+  {
+   "id": "dakun_w3",
+   "who": ["dain_copper"],
+   "when": {"days": {"arrived": 3}},
+   "text": "A man at the ford once offered me a whole dog for my hat. I think about that dog."
+  },
+  {
+   "id": "dakun_w4",
+   "who": ["dain_copper"],
+   "when": {"days": {"arrived": 4}},
+   "text": "Ama says I talk too much to be a trader. She said it for so long that I sold her a basket."
+  },
+  {
+   "id": "dakun_w5",
+   "who": ["dain_copper"],
+   "when": {"days": {"arrived": 5}},
+   "text": "If you ever go, go by the ford, and ask there for a brown dog with one white ear. Only to see how he is."
+  },
+  {
+   "id": "tova_w1",
+   "who": ["tessa_road"],
+   "when": {"days": {"arrived": 1}},
+   "text": "I have been to the lookout and back while Ruk was cutting one notch. He did not look up. He never looks up."
+  },
+  {
+   "id": "tova_w2",
+   "who": ["tessa_road"],
+   "when": {"days": {"arrived": 2}},
+   "text": "The bridge has a loose log, the fourth. I tell everybody. Everybody finds it anyway, in their own way."
+  },
+  {
+   "id": "tova_w3",
+   "who": ["tessa_road"],
+   "when": {"days": {"arrived": 3}},
+   "text": "At the ford they say that our clan is proud. I said that we are only shy. They laughed, so I may have said it proudly."
+  },
+  {
+   "id": "tova_w4",
+   "who": ["tessa_road"],
+   "when": {"days": {"arrived": 4}},
+   "text": "My mother could run down a deer. I can run down a rumour. It is the same legs."
+  },
+  {
+   "id": "tova_w5",
+   "who": ["tessa_road"],
+   "when": {"days": {"arrived": 5}},
+   "text": "I told them about you at the ford. I made you a little taller. You will have to stand up straight, if they come."
+  },
+  {
+   "id": "harn_w1",
+   "who": ["harl_tenpenny"],
+   "when": {"days": {"arrived": 1}},
+   "text": "Two beads. That is my name, and that is all I had when I came here, too. I have three now. Nobody has changed the name."
+  },
+  {
+   "id": "harn_w2",
+   "who": ["harl_tenpenny"],
+   "when": {"days": {"arrived": 2}},
+   "text": "I carry Sana's work about for her. I say that I am trading. I am mostly being told where to put things."
+  },
+  {
+   "id": "harn_w3",
+   "who": ["harl_tenpenny"],
+   "when": {"days": {"arrived": 3}},
+   "text": "Have you seen Torak from behind? No? Then I have said nothing."
+  },
+  {
+   "id": "harn_w4",
+   "who": ["harl_tenpenny"],
+   "when": {"days": {"arrived": 4}},
+   "text": "It will be a girl. Sana says a boy. Keri says that it will be a baby, and to go away."
+  },
+  {
+   "id": "harn_w5",
+   "who": ["harl_tenpenny"],
+   "when": {"days": {"arrived": 5}},
+   "text": "I am learning to sew. It is a secret. Look at this. No, it is a mitten. It is a mitten from this side."
+  },
+  {
+   "id": "esa_w1",
+   "who": ["odile_vane"],
+   "when": {"days": {"arrived": 1}},
+   "text": "Kael tells the tales, and I make them stop in the right place. You would be surprised how much of it is the stopping."
+  },
+  {
+   "id": "esa_w2",
+   "who": ["odile_vane"],
+   "when": {"days": {"arrived": 2}},
+   "text": "I have a new skin on the drum. It belonged to a goat who hated me. We get on much better now."
+  },
+  {
+   "id": "esa_w3",
+   "who": ["odile_vane"],
+   "when": {"days": {"arrived": 3}},
+   "text": "There is a beat for a birth, and one for a death, and one for a wolf. I made one this morning for when nothing at all has happened. I shall need it more."
+  },
+  {
+   "id": "esa_w4",
+   "who": ["odile_vane"],
+   "when": {"days": {"arrived": 4}},
+   "text": "Kael forgot a name yesterday. One of the mothers, on the second post. I beat over it, and nobody heard. He knew, though. He held my wrist after."
+  },
+  {
+   "id": "esa_w5",
+   "who": ["odile_vane"],
+   "when": {"days": {"arrived": 5}},
+   "text": "I have been working on a beat for you. It has a limp in it. I like it."
+  },
+  {
+   "id": "torak_w1",
+   "who": ["ser_aldric"],
+   "when": {"days": {"arrived": 1}},
+   "text": "When I was made chief, I asked my father what a chief does. He said: stand where they can see you. So here I am. Standing."
+  },
+  {
+   "id": "torak_w2",
+   "who": ["ser_aldric"],
+   "when": {"days": {"arrived": 2}},
+   "text": "Bodo wants to be chief after me. I have shown him where I stand. He says it looks dull. He is nearly ready."
+  },
+  {
+   "id": "torak_w3",
+   "who": ["ser_aldric"],
+   "when": {"days": {"arrived": 3}},
+   "text": "People smile when they walk behind me today. I think I must be doing something well."
+  },
+  {
+   "id": "torak_w4",
+   "who": ["ser_aldric"],
+   "when": {"days": {"arrived": 4}},
+   "text": "There was a hole in my leggings. For three days! Do you know who told me? Pip. He is six. He will go far."
+  },
+  {
+   "id": "torak_w5",
+   "who": ["ser_aldric"],
+   "when": {"days": {"arrived": 5}},
+   "text": "You asked nobody for a place here. You only went on doing things until there was one. I have been meaning to say so."
+  },
+  {
+   "id": "bodo_w1",
+   "who": ["torwald_reed"],
+   "when": {"days": {"arrived": 1}},
+   "text": "I drill them until they hate me, and then I drill them until they forget to. That is the whole of it."
+  },
+  {
+   "id": "bodo_w2",
+   "who": ["torwald_reed"],
+   "when": {"days": {"arrived": 2}},
+   "text": "Garo threw his spear into a tree and we cannot get it out. We are using it to hang things on."
+  },
+  {
+   "id": "bodo_w3",
+   "who": ["torwald_reed"],
+   "when": {"days": {"arrived": 3}},
+   "text": "I am First-Spear because I was the first to put my hand up. The question was who would fetch water."
+  },
+  {
+   "id": "bodo_w4",
+   "who": ["torwald_reed"],
+   "when": {"days": {"arrived": 4}},
+   "text": "There is a bear in the old wood. I have not told Torak. She has a cub. I should like to go on not having told Torak."
+  },
+  {
+   "id": "bodo_w5",
+   "who": ["torwald_reed"],
+   "when": {"days": {"arrived": 5}},
+   "text": "If you stay, I will have to teach you to stand. You stand like somebody about to leave."
+  },
+  {
+   "id": "garo_w1",
+   "who": ["garren_pike"],
+   "when": {"days": {"arrived": 1}},
+   "text": "People think that a watchman looks. Mostly he listens. Mostly he listens to himself being cold."
+  },
+  {
+   "id": "garo_w2",
+   "who": ["garren_pike"],
+   "when": {"days": {"arrived": 2}},
+   "text": "Ayla can tell who is coming by the way they walk. I can tell by the way they eat. You, I heard from the lodge."
+  },
+  {
+   "id": "garo_w3",
+   "who": ["garren_pike"],
+   "when": {"days": {"arrived": 3}},
+   "text": "My spear is still in that tree. Somebody has hung a wet hood on it. It is Bodo's. I am leaving it there."
+  },
+  {
+   "id": "garo_w4",
+   "who": ["garren_pike"],
+   "when": {"days": {"arrived": 4}},
+   "text": "Do not tell anybody, but I like the nights. All of you asleep, and me knowing it."
+  },
+  {
+   "id": "garo_w5",
+   "who": ["garren_pike"],
+   "when": {"days": {"arrived": 5}},
+   "text": "I got my spear back! I had only to ask Ayla. She pushed it. I had been pulling for four days."
+  },
+  {
+   "id": "ayla_w1",
+   "who": ["lyra_fenwick"],
+   "when": {"days": {"arrived": 1}},
+   "text": "There is a lynx beyond the birches. You will not see her. I tell you so that you know she has seen you."
+  },
+  {
+   "id": "ayla_w2",
+   "who": ["lyra_fenwick"],
+   "when": {"days": {"arrived": 2}},
+   "text": "I grew up in the fen. Everything there moves a little. It took me a year to trust this hill."
+  },
+  {
+   "id": "ayla_w3",
+   "who": ["lyra_fenwick"],
+   "when": {"days": {"arrived": 3}},
+   "text": "You put your left foot down harder than your right. I do not know what hurt you. I only know that it did."
+  },
+  {
+   "id": "ayla_w4",
+   "who": ["lyra_fenwick"],
+   "when": {"days": {"arrived": 4}},
+   "text": "Garo talks in the dark so that I will know he is not afraid. I let him. It is a good voice for it."
+  },
+  {
+   "id": "ayla_w5",
+   "who": ["lyra_fenwick"],
+   "when": {"days": {"arrived": 5}},
+   "text": "Your feet have changed. You walk like somebody who knows where the holes are."
+  },
+  {
+   "id": "ruk_w1",
+   "who": ["rowan_ash"],
+   "when": {"days": {"arrived": 1}},
+   "text": "You are a notch now. I cut you in the first night. A small one, at the end, where it could be smoothed over if you left."
+  },
+  {
+   "id": "ruk_w2",
+   "who": ["rowan_ash"],
+   "when": {"days": {"arrived": 2}},
+   "text": "Ukko and I count the same racks, and get two answers. We do not speak of it. We each take the lower one to Nira."
+  },
+  {
+   "id": "ruk_w3",
+   "who": ["rowan_ash"],
+   "when": {"days": {"arrived": 3}},
+   "text": "I have a stick for the mouths, a stick for the fish, and one for how many people have not told Torak about his leggings. That one is nearly full."
+  },
+  {
+   "id": "ruk_w4",
+   "who": ["rowan_ash"],
+   "when": {"days": {"arrived": 4}},
+   "text": "My wife used to say that I would count the stars, if they would only stand still. I did, once. For her. I told her a number. It was made up."
+  },
+  {
+   "id": "ruk_w5",
+   "who": ["rowan_ash"],
+   "when": {"days": {"arrived": 5}},
+   "text": "I went over your notch today, with the good knife. It is as deep as the others."
+  },
+  {
+   "id": "g_sky_wet",
+   "when": {"weather": ["rain", "storm"]},
+   "text": [
+    "Everything I own is wet, and I own two things.",
+    "My boots are drying. These are Garo's boots. He does not know.",
+    "The dogs have all come inside. All of them. It smells like a dog in there with a camp in it."
+   ]
+  },
+  {
+   "id": "g_sky_snow",
+   "when": {"weather": ["snow", "blizzard"]},
+   "text": [
+    "I ate some of the snow. It was all right.",
+    "I made a mammoth out of snow, and Bodo walked round it with his spear up. He did!",
+    "Stamp your feet before you go in, or Mara will stamp them for you."
+   ]
+  },
+  {
+   "id": "g_thin",
+   "when": {"days": {"arrived": 2}, "store": {"max": 3}},
+   "text": [
+    "Is it my belly making that noise or yours?",
+    "I looked at the racks and then I went and looked at them again. It was the same.",
+    "We played at who can chew the longest. There was nothing to chew. I won."
+   ]
+  },
+  {
+   "id": "g_fat",
+   "when": {"days": {"arrived": 2}, "store": {"min": 7}},
+   "text": [
+    "I had seconds. I just want to tell somebody.",
+    "Ukko gave me a fish to hold. Then he asked for it back. But I held it.",
+    "You can hear people breathing slower, when there is fish on the poles."
+   ]
+  },
+  {
+   "id": "g1",
+   "when": {"days": {"arrived": 1}},
+   "text": [
+    "You are the walker. I knew it. You have the shoes for it.",
+    "I am not doing anything. I am allowed.",
+    "If you go to hear Kael, sit at the front. He spits, but you hear the ends.",
+    "Have you seen my dog? He is this high, and he is not sorry."
+   ]
+  },
+  {
+   "id": "g2",
+   "when": {"days": {"arrived": 2}},
+   "text": [
+    "Somebody has been moving the log I sit on. A little further from the fire, every night. I am going to stay up and see who.",
+    "I can whistle, but only going in.",
+    "They have changed the watch. It is worse now. I like it.",
+    "My tooth came out in the broth. Mara gave it back to me."
+   ]
+  },
+  {
+   "id": "g3",
+   "when": {"days": {"arrived": 3}},
+   "text": [
+    "I know who moves the log. It is Ukko. I have decided to let him.",
+    "Do you ever think about the moon? No? Well. It is up there.",
+    "Torak told me that I was tall. I am not. He was looking at somebody behind me.",
+    "I ran all the way round the camp and nobody saw."
+   ]
+  },
+  {
+   "id": "g4",
+   "when": {"days": {"arrived": 4}},
+   "text": [
+    "You have been here long enough that I ought to ask what you are called. It is too late now. I will ask somebody.",
+    "I had a bad dream, and you were in it, and you were quite helpful.",
+    "There were geese this morning. Going, or coming? I forgot to look."
+   ]
+  },
+  {
+   "id": "g5",
+   "when": {"days": {"arrived": 5}},
+   "text": [
+    "My mother says you are one of us now. She said it as if she was sorry for you.",
+    "I saved you a place. Then I sat in it. But I did save it."
+   ]
+  }
+ ],
+ "quiet": [
+  "A nod, and a finger to the lips. There is a child asleep somewhere near.",
+  "A hand comes up, and goes back to work.",
+  "A smile, with something held between the teeth: a needle, or a bone.",
+  "A shrug, and a look at the sky, and another shrug.",
+  "Two fingers point you to a warm place to stand. That seems to be all.",
+  "A mouthful is chewed, for a long time, and waved at you.",
+  "You stand together for a while and watch the smoke. It is not a bad way to talk."
+ ],
+ "greet": [
+  {
+   "when": {"days": {"arrived": 2}},
+   "text": [
+    "Ah, the walker.",
+    "Morning, or whatever it is.",
+    "You look less thin.",
+    "There's a warm stone here, if you want it.",
+    "I was going to come and find you. Then I sat down.",
+    "Oh, it's only you. Good.",
+    "Did Mara feed you? She'll say she did.",
+    "Mind my foot.",
+    "You've still got your boots, I see. Well done.",
+    "Come round this side. The smoke hates me.",
+    "Hold still. No. It was a leaf.",
+    "Back from the river?",
+    "Is it cold out there, or is it me?",
+    "Quick, look busy. No, it's nobody.",
+    "There you go again, walking about.",
+    "Here. Half of this is yours.",
+    "I know that cough. No, that was the dog.",
+    "Don't get up. Oh, you're standing.",
+    "You walk like one of us now. Flat.",
+    "I've been saving up something to tell you."
+   ]
   }
  ]
 }

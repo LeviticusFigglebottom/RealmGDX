@@ -7,7 +7,7 @@
  "themes": [
   "fantasy"
  ],
- "description": "The modding kit's worked example: one biome, one culture, one building, one quest, one item, one spell and one world to begin in, all data, no code (docs/MODDING.md).",
+ "description": "The modding kit's worked example: one biome, one culture, one building, one quest, one item, one spell, one world to begin in, one story and one kind of dungeon, all data, no code (docs/MODDING.md).",
  "authors": [
   "RealmGDX"
  ],

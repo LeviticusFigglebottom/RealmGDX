@@ -11,6 +11,8 @@ const DIR := "config/presets"
 const OUT_DIR := "user://pack_presets"
 const MAX_CHAIN := 4
 
+static var _kept_paths := {}          # preset id -> the file written for a journey whose pack is off
+
 
 static func rel_of(id: String) -> String:
 	return "%s/%s.json" % [DIR, id]
@@ -33,9 +35,9 @@ static func ids() -> Array[String]:
 	return out
 
 
-## The name of the pack preset `id` comes from ("heathland_kit").
+## The name of the pack preset `id` comes from ("Heathland kit").
 static func pack_of(id: String) -> String:
-	return String(DataPacks.layer_with(rel_of(id)).get("id", "")).trim_prefix("pack:")
+	return String(DataPacks.layer_with(rel_of(id)).get("title", ""))
 
 
 ## Whether the preset is there under setting `theme_id` too: a pack may be for some settings only.
@@ -83,17 +85,56 @@ static func fault(id: String) -> String:
 	return ""
 
 
-## The file the Chronicle reads preset `id` from: the pack's preset with all it inherits, written to the user's folder.
-## "" when it cannot be written.
-static func path_of(id: String) -> String:
+## The pack preset `id` with all it inherits already in it ({} when it is not there).
+static func whole_doc(id: String) -> Dictionary:
 	var chain := _chain(id)
 	if chain.is_empty():
-		return ""
-	# Typed by the schema: JSON reads 150 as 150.0, and the Chronicle takes no such number for a whole one.
-	var whole: Dictionary = (load("res://core/journey_knobs.gd") as GDScript).call(&"preset_rules", id)
+		return {}
 	var doc: Dictionary = chain[0].duplicate(true)
 	doc["inherits"] = null
-	doc["overrides"] = whole
+	# Typed by the schema: JSON reads 150 as 150.0, and the Chronicle takes no such number for a whole one.
+	doc["overrides"] = (load("res://core/journey_knobs.gd") as GDScript).call(&"preset_rules", id)
+	return doc
+
+
+## The file the Chronicle reads preset `id` from: the pack's preset with all it inherits, written to the user's folder.
+## With the pack off, the one a journey brought back (`keep`). "" when there is none or it cannot be written.
+static func path_of(id: String) -> String:
+	var doc := whole_doc(id)
+	if doc.is_empty():
+		return String(_kept_paths.get(id, ""))
+	return _write(id, doc)
+
+
+## What a journey begun in preset `id` saves of it, so that it lasts without its pack: {pack, doc}. {} for the game's own.
+static func to_save(id: String) -> Dictionary:
+	return {"pack": pack_of(id), "doc": whole_doc(id)} if is_packs(id) and not _chain(id).is_empty() else {}
+
+
+## A saved journey's preset (`to_save`) when its pack is off now: its rules are read from the save. True when that is so.
+static func keep(id: String, saved: Dictionary) -> bool:
+	var doc: Variant = saved.get("doc")
+	if not (doc is Dictionary) or not id.is_valid_filename() or is_packs(id) or FileAccess.file_exists(DataRoot.path(rel_of(id))):
+		return false
+	var rules: Variant = (doc as Dictionary).get("overrides")
+	if not (rules is Dictionary):
+		return false
+	var whole: Dictionary = (doc as Dictionary).duplicate(true)
+	whole["overrides"] = (load("res://core/journey_knobs.gd") as GDScript).call(&"keep_preset_rules", id, rules)
+	_kept_paths[id] = _write(id, whole)
+	return true
+
+
+## What the player is told of a journey whose preset's pack is off ("" when there is nothing to say).
+static func off_words(id: String, saved: Dictionary) -> String:
+	if saved.is_empty() or is_packs(id):
+		return ""
+	var doc: Variant = saved.get("doc")
+	var label := String((doc as Dictionary).get("label", id)) if doc is Dictionary else id
+	return "\"%s\" comes from the mod \"%s\", which is off. This journey keeps its rules and goes on." % [label, String(saved.get("pack", ""))]
+
+
+static func _write(id: String, doc: Dictionary) -> String:
 	var text := JSON.stringify(doc, "\t")
 	var p := ProjectSettings.globalize_path(OUT_DIR.path_join(id + ".json"))
 	if FileAccess.file_exists(p) and FileAccess.get_file_as_string(p) == text:

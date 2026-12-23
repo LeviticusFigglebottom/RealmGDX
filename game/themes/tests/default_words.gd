@@ -4,6 +4,9 @@ extends RefCounted
 ## the words the second theme's own manifest forbids. A name the second theme also uses in its own data is not one.
 ## Not a test: preload it.
 
+## The words for coin: never the second theme's.
+const COIN: Array[String] = ["coin", "coins", "copper", "coppers", "silver", "purse", "money", "crowns", "penny", "pennies", "pence", "shilling", "shillings", "coinage", "wages"]
+
 var terms: Array[String] = []
 var _re: RegEx = null
 
@@ -69,7 +72,7 @@ func _init(theme_id: String) -> void:
 			if st is Dictionary and String((st as Dictionary).get("title", "")) != "":
 				out[String(st["title"])] = true
 	# The words for coin are never the second theme's, whatever its own files say.
-	var never: Array = ["coin", "coins", "copper", "coppers", "silver", "purse", "money", "crowns", "penny", "pennies", "pence"]
+	var never := COIN        # whatever its own files say
 	for w: String in never:
 		out[w] = true
 	var own: Dictionary = DataRoot.load_core_json("themes/%s/theme.json" % theme_id)

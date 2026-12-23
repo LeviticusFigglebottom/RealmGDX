@@ -440,7 +440,7 @@ GUIDE_KEY_ROWS = [
     (["menu_scroll_up", "menu_scroll_down"], "{0}, {1}", "Scroll a long page"),
     (["menu_back"], "{0}", "Close the open book or window"),
     (["open_travel"], "{0}", "The waypost: travel to another place"),
-    (["toggle_help"], "{0}", "Show or hide a reminder of the keys"),
+    (["toggle_help"], "{0}", "The first keys; again: every key; again: away"),
     (["quick_save"], "{0}", "Quick save"), (["quick_load"], "{0}", "Load your quick save"),
     (["debug_freecam_toggle", "menu_back"], "{0}", "Photo mode; {1} to leave it"),
     (["pause"], "{0}", "Pause: Resume, Journal & Map, Settings,"),

@@ -19,6 +19,7 @@ var words: Label
 var _scene: Object = null
 var _view: Control = null
 var _leave := Callable()
+var _asked_from: Control = null      # the button that asked: the focus goes back to it on Stay
 
 
 func _init() -> void:
@@ -57,6 +58,7 @@ func ask(scene: Object, view: Control, leave: Callable) -> bool:
 		else "This place keeps no save. If you leave now, your journey goes on from where it was last saved."
 	if not keeps and scene.get("leave_words") is String and String(scene.get("leave_words")) != "":
 		words.text = String(scene.get("leave_words"))
+	_asked_from = view.get_viewport().gui_get_focus_owner() if view.is_inside_tree() else null
 	view.visible = false
 	visible = true
 	var first := save_btn if keeps else stay_btn
@@ -86,6 +88,10 @@ func stay() -> void:
 	_leave = Callable()
 	if _view != null and is_instance_valid(_view):
 		_view.visible = true
+		# The pressed button is gone with the question: a pad with no focus anywhere could not walk the menu any more.
+		if _asked_from != null and is_instance_valid(_asked_from) and _asked_from.is_visible_in_tree():
+			_asked_from.grab_focus()
+	_asked_from = null
 
 
 func _on_save() -> void:

@@ -19,16 +19,36 @@
    "reach": 3.4,
    "says": [
     {
-     "when": {
-      "has": ["outcasts_home"]
-     },
-     "text": "{keeper} tips her head toward the new tent. \"Ketu knapped all night. There is black glass on the stone, and he asks only flint for it.\""
+     "when": {"days": {"feasted": 1}, "until": {"feasted": 2}},
+     "text": "{keeper} is laughing at something Harn said. \"Eat first, trade after, he told me. After last night I could trade standing on my head.\""
     },
     {
-     "when": {
-      "has": ["outcasts_apart"]
-     },
+     "when": {"days": {"hunt_came": 0}, "until": {"hunt_came": 1}, "has": ["hunt_came"]},
+     "text": "{keeper} holds up a deer's shin and sights along it. \"Four carried in, and every one of them wants a knife for his share. Good day for flint. Good day for me.\""
+    },
+    {
+     "when": {"days": {"ketu_shared": 1}, "until": {"ketu_shared": 2}},
+     "text": "{keeper} has a string of small dry fish on her arm. \"From the wrong side of the weir,\" she says. \"Ketu's side. They taste the same. I had expected them to taste cleverer.\""
+    },
+    {
+     "when": {"days": {"outcasts_home": 1}, "until": {"outcasts_home": 3}},
+     "text": "{keeper} tips her head toward the mended tent. \"Ketu has been knapping since before it was light. There is black glass on the stone, and he asks only flint for it.\""
+    },
+    {
+     "when": {"has": ["outcasts_home"], "until": {"outcasts_home": 1}},
+     "text": "{keeper} tips her head toward the new tent. \"Ketu asked me for a flint core before he asked me for a bowl. He wants to work. Bring him flint and he will give black glass for it.\""
+    },
+    {
+     "when": {"has": ["outcasts_apart"], "until": {"outcasts_apart": 3}},
      "text": "{keeper} looks past you to the path. \"The one out there sends obsidian in with the child. He will not come himself. He asks flint for it.\""
+    },
+    {
+     "when": {"weather": ["rain", "storm"]},
+     "text": "{keeper} has a hide over the trading stone and rain running off her elbows. \"Wet flint, wet hides, wet me. Everything is worth what it was worth dry, only heavier.\""
+    },
+    {
+     "when": {"weather": ["snow", "blizzard"]},
+     "text": "{keeper} blows on her fingers. \"The snow keeps the talkers home. Quick, then. What do you carry?\""
     }
    ],
    "lines": {
@@ -50,48 +70,115 @@
    "spot": [4.4, 0.4],
    "reach": 3.0,
    "says": [
+    {"when": {"days": {"robbed_racks": 1}, "not": ["made_good"]}, "text": "{keeper} does not ask you to sit."},
     {
-     "when": {"days": {"robbed_racks": 1}, "not": ["made_good"]},
-     "text": "{keeper} does not ask you to sit."
-    },
-    {
-     "when": {
-      "has": ["fed_outcasts"],
-      "until": {"fed_outcasts": 1}
-     },
+     "when": {"has": ["fed_outcasts"], "until": {"fed_outcasts": 1}},
      "text": "{keeper} does not look up. \"The racks are bare, and I can smell the weir on your hands. Sleep on it. I will.\""
     },
     {
-     "when": {
-      "has": ["racks_full"],
-      "until": {"racks_full": 1}
-     },
+     "when": {"has": ["racks_full"], "until": {"racks_full": 1}},
      "text": "{keeper} puts down her awl. \"I counted them myself. Three baskets, hung and salted with smoke. Eat with us tonight.\""
     },
     {
-     "when": {
-      "has": ["outcasts_home"]
-     },
+     "when": {"days": {"feasted": 1}, "until": {"feasted": 2}},
+     "text": "{keeper} has a bone comb in her hair. You have not seen it before. \"It was my mother's,\" she says, before you can speak. \"It was a feast. Do not make anything of it.\""
+    },
+    {
+     "when": {"days": {"kept_it": 1}, "until": {"kept_it": 2}},
+     "text": "{keeper} looks at the racks, and then at you. \"Kept,\" she says. \"Ukko slept out there. With a stick. He is sixty.\""
+    },
+    {
+     "when": {"days": {"hunters_first": 1}, "until": {"hunters_first": 2}},
+     "text": "{keeper} is weighing a deer's liver in her two hands. \"They ate first, and look,\" she says. \"I am going to take this to Kael myself. Do not tell him I said anything.\""
+    },
+    {
+     "when": {"days": {"old_first": 1}, "until": {"old_first": 2}},
+     "text": "{keeper} speaks low. \"They came back with nothing. Torak says the points were good and the legs were not. The old ones are up and about, all the same, and that was the choice. I will not say it was wrong.\""
+    },
+    {
+     "when": {"days": {"fed_all": 1}, "until": {"fed_all": 2}},
+     "text": "{keeper} pushes a bowl over to you. \"Your meat. Sit and eat some of it,\" she says. \"I have led this clan for eleven winters, and nobody has ever just put more in the pot.\""
+    },
+    {
+     "when": {"has": ["hunt_came"], "until": {"hunt_came": 1}},
+     "text": "{keeper} has blood to the elbows and is almost young. \"Four deer,\" she says. \"I had a whole speech for if they came back empty. I will find another use for it.\""
+    },
+    {
+     "when": {"days": {"hunt_kept": 1}, "until": {"hunt_kept": 2}},
+     "text": "{keeper} is watching the hunters mend nets, badly. \"The herd will be over the ridge by now,\" she says. \"I know. You need not look like that. We ate.\""
+    },
+    {
+     "when": {"days": {"roof_mine": 1}, "until": {"roof_mine": 2}},
+     "text": "{keeper} looks across at Sana's hut. \"Two hides, and they were yours,\" she says. \"I saw the mark. She has sewn it where I cannot help seeing it.\""
+    },
+    {
+     "when": {"days": {"racks_open": 1}, "until": {"racks_open": 2}},
+     "text": "{keeper} squints at the sky. \"Sana is dry and the fish is not,\" she says. \"That is what it is to lead people. You move the wet about.\""
+    },
+    {
+     "when": {"days": {"pit_open": 1}, "until": {"pit_open": 2}},
+     "text": "{keeper} does not lift her eyes from the awl. \"I walked by the stones this morning,\" she says. \"The lid is back on. There is nothing under it, and still I walked round.\""
+    },
+    {
+     "when": {"days": {"ketu_shared": 1}, "until": {"ketu_shared": 2}},
+     "text": "{keeper} speaks as if to the awl. \"He stood in the water beside Ukko, showing him. My people, and that man. I stood behind the lodge until I had finished being angry.\""
+    },
+    {
+     "when": {"days": {"path_fire": 1}, "until": {"path_fire": 2}},
+     "text": "{keeper} has the look of someone who slept. \"Nothing came by the path,\" she says. \"I lay there waiting for it, and it was morning.\""
+    },
+    {
+     "when": {"days": {"wolves_fed": 1}, "until": {"wolves_fed": 3}, "not": ["path_fire"]},
+     "text": "{keeper} points with the awl. \"Tracks round the back of Bodo's tent. They are looking for the one who sets out fish. You taught them that we have some.\""
+    },
+    {
+     "when": {"days": {"outcasts_home": 1}, "until": {"outcasts_home": 2}},
      "text": "{keeper} watches the child chase a dog round the fire. \"One more mouth. Two more hands. I have made worse trades.\""
     },
     {
-     "when": {
-      "has": ["left_them"]
-     },
+     "when": {"has": ["outcasts_home"], "until": {"outcasts_home": 1}},
+     "text": "{keeper} is looking at the new tent and not at you. \"You did not ask me,\" she says. \"No. If you had asked me I would have had to answer. Go and eat something.\""
+    },
+    {
+     "when": {"has": ["left_them"], "until": {"left_them": 2}},
      "text": "{keeper} is quiet a while. \"You found them and you came back alone. That is an answer too.\""
     },
     {
-     "when": {
-      "has": ["outcasts_apart"]
-     },
+     "when": {"has": ["outcasts_apart"], "until": {"outcasts_apart": 2}},
      "text": "{keeper} nods toward the path. \"A roof out there is still a roof. We will see what the thaw says.\""
+    },
+    {
+     "when": {"weather": ["rain", "storm"]},
+     "text": "{keeper} sits just inside, out of the wet, with her feet drawn up. \"Come in or go away,\" she says. \"Do not stand there making a puddle of my door.\""
+    },
+    {
+     "when": {"weather": ["snow", "blizzard"]},
+     "text": "{keeper} has snow on her shoulders and has not noticed. \"Listen,\" she says. \"No river. That is how you know it is cold.\""
+    },
+    {
+     "when": {"store": {"max": 3}, "days": {"done:bare_racks": 1}},
+     "text": "{keeper} is counting on a knotted string. \"{Store} on the racks,\" she says. \"I would like that better if I did not know how many bowls there are.\""
     }
    ],
    "lines": {
     "greet": "{keeper} sits under the great ribs, mending a spear-thong. \"The clan always needs hands. Hear what is asked.\"",
     "taken": "{keeper} presses an ochre mark on your wrist. \"Now the clan knows you carry it.\"",
-    "none": "\"Nothing more today,\" she says. \"Come back after the next sleep.\""
-   }
+    "none": [
+     {
+      "when": {"until": {"third_day": 1}},
+      "text": "\"Nothing more today,\" she says. \"Come back after the next sleep.\""
+     },
+     {
+      "when": {"store": {"min": 9}},
+      "text": "\"I have nothing for you, and I am glad of it,\" she says. \"Go and be idle where people can see you. It cheers them up.\""
+     },
+     {
+      "when": {},
+      "text": "\"Not today,\" she says. \"Whatever you lift out of the weir, though, I will not send back.\""
+     }
+    ]
+   },
+   "store_fact": "On the racks"
   },
   {
    "id": "totem_ring",
@@ -109,10 +196,80 @@
     "\"Each post is a mother of the clan. The red ones walked here from the ice, and the first of them carried the fire in a horn. It has not gone out since.\"",
     "\"A hunter once followed the herds so far that he forgot the way home. So he became the wind on the ridge. When it blows from there, we put out a bowl.\"",
     "\"The moon had a brother who ate and ate, and gave nothing back. You will have noticed there is only the moon.\"",
-    "\"When a child is named, we cut a notch. When an old one goes, we fill it with ochre. Run your thumb down this post. That is everybody.\""
+    "\"When a child is named, we cut a notch. When an old one goes, we fill it with ochre. Run your thumb down this post. That is everybody.\"",
+    "\"There was a woman who wanted the river to stop talking. She sat by it all her life, to tell it so. Now nobody can say which of the two is talking.\"",
+    "\"Two brothers shared one bearskin. When it was cold they could not agree whose turn it was, so they made a third brother, to blame. That is where wolves come from.\"",
+    "\"The first dog did not come for the meat. Everybody says it was the meat. It came because somebody was laughing, and it wanted to know at what.\""
+   ],
+   "lines": {"greet": "{keeper} strikes the drum once and waits for it to finish."},
+   "says": [
+    {
+     "when": {"days": {"hunters_first": 1}, "until": {"hunters_first": 2}},
+     "text": "{keeper} is lying down, with the drum on his chest. \"I am not ill,\" he says. \"I am being thin. It takes all morning. I will tell it from here.\""
+    },
+    {
+     "when": {"days": {"old_first": 1}, "until": {"old_first": 3}},
+     "text": "{keeper} has cut a new notch in the lowest post, low down, where a child could reach it. \"That is for whoever said it,\" he says. \"I did not ask the name. The post does not need the name.\""
+    },
+    {
+     "when": {"days": {"feasted": 1}, "until": {"feasted": 2}},
+     "text": "{keeper} has lost his voice, and is delighted about it. \"I sang,\" he whispers. \"All of them. Even the one with the goose.\""
+    },
+    {
+     "when": {"weather": ["rain", "storm"]},
+     "text": "{keeper} moves the drum out of the drip. \"She does not like the wet,\" he says. \"The drum. I do not mind it. Nobody has to tune me.\""
+    },
+    {
+     "when": {"weather": ["snow", "blizzard"]},
+     "text": "{keeper} has brushed the snow off every post before his own shoulders."
+    }
+   ]
+  },
+  {
+   "id": "hand_stone",
+   "type": "hand_stone",
+   "offset": [-30.0, -31.0],
+   "use": "look",
+   "uses": ["acts"],
+   "name": "The Stone of Hands",
+   "prompt": "Look at the painted hands",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.2],
+   "reach": 2.8,
+   "when": {"not": ["hand_on_stone"]},
+   "says": [
+    {
+     "when": {"has": ["done:bare_racks"]},
+     "text": "Hands, big and small, one over another, and a herd walking above them. Somebody has wetted the ochre in the hollow and set a clean reed beside it. There is one bare place, about as high as your shoulder."
+    }
+   ],
+   "acts": [
+    {
+     "id": "press_hand",
+     "when": {"has": ["done:bare_racks"]},
+     "text": "Lay your hand in the bare place, and blow the colour round it",
+     "hint": "Nobody takes a hand off this stone again.",
+     "flags": ["hand_on_stone"],
+     "line": "The colour is cold on your knuckles. When you take your hand away, it stays."
+    }
    ],
    "lines": {
-    "greet": "{keeper} strikes the drum once and waits for it to finish."
+    "greet": "Hands, big and small, one over another, and a herd walking above them. The ochre in the hollow is dry. This is for people who belong here, and nobody has said that you do."
+   }
+  },
+  {
+   "id": "hand_stone_yours",
+   "type": "hand_stone_yours",
+   "offset": [-30.0, -31.0],
+   "use": "look",
+   "name": "The Stone of Hands",
+   "prompt": "Find your hand among the others",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.2],
+   "reach": 2.8,
+   "when": {"has": ["hand_on_stone"]},
+   "lines": {
+    "greet": "There it is, between a child's and one with a finger missing. You try your hand against it. It still fits."
    }
   },
   {
@@ -130,22 +287,44 @@
    "reach": 2.8,
    "says": [
     {
-     "when": {
-      "has": ["outcasts_home"]
-     },
+     "when": {"has": ["taken:roof_down"], "not": ["done:roof_down"]},
+     "text": "{keeper} is sitting outside her own house. \"Five of them, and Sana hums,\" she says. \"They are good people. I am only having a small rest from how good they are.\""
+    },
+    {
+     "when": {"days": {"done:roof_down": 1}, "until": {"done:roof_down": 3}},
+     "text": "{keeper} has her house to herself, and is looking round it. \"Quiet,\" she says. \"I cannot say I like it. Sana left me a pair of mittens, sewn shut at the wrong end, so I would have something to complain about.\""
+    },
+    {
+     "when": {"has": ["hunt_came"], "until": {"hunt_came": 1}},
+     "text": "{keeper} is boiling cloths. \"Somebody cut himself on a deer, somebody cut himself on a knife, and somebody was sick from eating,\" she says. \"It was a very good morning.\""
+    },
+    {
+     "when": {"days": {"outcasts_home": 2}, "until": {"outcasts_home": 4}},
      "text": "{keeper} is grinding willow bark. \"The child's cough is going. Two nights by a real fire did more than I could.\""
     },
     {
-     "when": {
-      "days": {"racks_full": 1}
-     },
+     "when": {"days": {"outcasts_home": 1}, "until": {"outcasts_home": 2}},
+     "text": "{keeper} is grinding willow bark. \"She coughed till the middle of the night, that child, and then she slept. I sat up for the second half anyway. It was so quiet.\""
+    },
+    {
+     "when": {"has": ["outcasts_home"], "until": {"outcasts_home": 1}},
+     "text": "{keeper} has the small girl's foot in her lap, and is looking at it very seriously. \"No frost in it,\" she says at last. \"You were in time. Not by much.\""
+    },
+    {
+     "when": {"days": {"racks_full": 1}, "until": {"racks_full": 3}},
      "text": "{keeper} is slow to answer. \"There was a cough out by the path, nights. I was going to go out to it. Now there is no cough.\""
     },
     {
-     "when": {
-      "has": ["fed_outcasts"]
-     },
+     "when": {"has": ["fed_outcasts"], "until": {"fed_outcasts": 2}},
      "text": "{keeper} leans close. \"I saw what you did with the fish. I would not shout it at Nira's door. But I saw it.\""
+    },
+    {
+     "when": {"weather": ["rain", "storm"]},
+     "text": "{keeper} has every bowl she owns set out under the drips. \"Hear that?\" she says. \"I have moved the small one twice. It is nearly a tune.\""
+    },
+    {
+     "when": {"weather": ["snow", "blizzard"]},
+     "text": "{keeper} is knocking snow off the smoke hole with a stick. \"Come in, come in. You are letting the winter in, and it was here first.\""
     }
    ],
    "lines": {
@@ -164,41 +343,63 @@
    "uses": ["eat", "acts"],
    "spot": [0.9, 2.4],
    "reach": 3.0,
-   "prompts": [
-    {
-     "when": {
-      "not": ["met:long_hearth"]
-     },
-     "text": "Ask {keeper} for a place by the fire"
-    }
-   ],
+   "prompts": [{"when": {"not": ["met:long_hearth"]}, "text": "Ask {keeper} for a place by the fire"}],
    "says": [
     {
-     "when": {
-      "not": ["ate"]
-     },
+     "when": {"not": ["ate", "slept"]},
      "text": "{keeper} looks you up and down and moves a log with her foot. \"A walker, and thin. There are guest furs along that side. The first night is a guest's. Put something in the pot if you have it, and eat.\""
     },
     {
-     "when": {
-      "days": {"racks_full": 1},
-      "until": {"racks_full": 2},
-      "not": ["outcasts_home"]
-     },
+     "when": {"days": {"racks_full": 1}, "until": {"racks_full": 2}, "not": ["outcasts_home"]},
      "text": "{keeper} ladles deep. \"Fish in the pot, and I did not have to water it. The old ones slept through the night.\" She looks toward the path. \"Quiet out there, though.\""
     },
     {
-     "when": {
-      "days": {"fed_outcasts": 1},
-      "until": {"fed_outcasts": 2}
-     },
+     "when": {"days": {"fed_outcasts": 1}, "until": {"fed_outcasts": 2}},
      "text": "{keeper} ladles thin. \"It is mostly water. Nobody has said anything to you, have they? They will. Ketu's child ate, I heard. I am only telling you what I heard.\""
     },
     {
-     "when": {
-      "has": ["outcasts_home"]
-     },
+     "when": {"days": {"feasted": 1}, "until": {"feasted": 2}},
+     "text": "{keeper} is scraping the pot, and there is not much to scrape. \"Four baskets in one night,\" she says. \"I have not heard Ukko so quiet since he lost the tooth. Your bundle is up there, on the wall. It stays there.\""
+    },
+    {
+     "when": {"has": ["hunters_first"], "until": {"hunters_first": 1}},
+     "text": "{keeper} has kept a bowl warm under a stone. \"For Kael,\" she says. \"He says he is not hungry. He has been saying it since you spoke up. I will sit on him, if I have to.\""
+    },
+    {
+     "when": {"has": ["old_first"], "until": {"old_first": 2}},
+     "text": "{keeper} is letting Kael have the ladle. \"He says he will stir,\" she says. \"He is not stirring. He is looking for the big pieces. Let him.\""
+    },
+    {
+     "when": {"has": ["fed_all"], "until": {"fed_all": 2}},
+     "text": "{keeper} gives you the bowl with the bone rim. \"Whoever fills the pot gets that one,\" she says. \"Do not drop it. My mother dropped it, and look at it.\""
+    },
+    {
+     "when": {"has": ["hunt_came"], "until": {"hunt_came": 1}},
+     "text": "{keeper} is feeding nine hunters who say they are too tired to eat. \"So tired,\" she says. \"Look at them. I have had to hide the marrow.\""
+    },
+    {
+     "when": {"has": ["hunt_sent"], "until": {"hunt_sent": 1}},
+     "text": "{keeper} is tying up small bundles of dried meat, nine of them, and one very small one. \"For the dog,\" she says. \"She does as much as Bodo.\""
+    },
+    {
+     "when": {"has": ["outcasts_home"], "until": {"outcasts_home": 2}},
      "text": "{keeper} has set out one bowl more than she used to. She does not mention it."
+    },
+    {
+     "when": {"days": {"outcasts_home": 2}, "until": {"outcasts_home": 3}},
+     "text": "{keeper} is watching the girl show a dog how to sit. \"She asked me what is for breakfast,\" she says. \"Asked, as if there was always going to be one.\""
+    },
+    {
+     "when": {"weather": ["rain", "storm"]},
+     "text": "{keeper} has hides hung all along the hearth, steaming. \"Sit between two of them and you will come out cured,\" she says."
+    },
+    {
+     "when": {"weather": ["snow", "blizzard"]},
+     "text": "{keeper} feeds the fire one whole log, and then, after a look at the door, another. \"Do not tell Nira,\" she says. \"It is snowing. I am allowed.\""
+    },
+    {
+     "when": {"store": {"max": 2}, "days": {"done:bare_racks": 1}},
+     "text": "{keeper} stirs, and listens to the spoon. \"When it knocks, that is meat,\" she says. \"I have not heard it knock today.\""
     }
    ],
    "eat": {
@@ -206,7 +407,13 @@
     "text": "Put a bundle of smoked meat in the pot and eat",
     "hint": "Hot broth, and it stays with you for hours.",
     "short": "You have no smoked meat to put in. Ama trades it at the ring.",
-    "line": "You eat with the camp until the bowl is warm and empty."
+    "line": "You eat with the camp until the bowl is warm and empty.",
+    "lines": [
+     "You eat with the camp until the bowl is warm and empty.",
+     "Somebody passes you the bowl without looking who it is for. You eat. It is hot all the way down.",
+     "You eat slowly, because everybody else does. Nobody gets up first.",
+     "Somebody tells the one about the bear, and gets it wrong, and you eat until it is finished."
+    ]
    },
    "acts": [
     {
@@ -247,12 +454,29 @@
      "line": "You sleep by a fire that others fed. Nobody says a word about it. You notice them not saying it."
     },
     "shut": "You slept on others' wood last time. Bring the fire something first. The weir gives fish to anybody.",
-    "line": "You sleep among the others, warm on one side. The fire is still going when you wake.",
+    "line": "You sleep in your place. Somebody has turned your boots to the fire, and it was not you.",
+    "lines": [
+     {
+      "when": {"night": ["rain", "storm"]},
+      "text": "The whole hearth lies awake for a while, listening to it beat on the hides. Then it is morning, and the fire is still going."
+     },
+     {
+      "when": {"night": ["snow", "blizzard"]},
+      "text": "Snow finds the smoke hole and hisses in the fire, all night. You wake warm on one side, under somebody else's fur."
+     },
+     {
+      "when": {"has": ["feasted"], "until": {"feasted": 2}},
+      "text": "You sleep late, and full. When you wake there are nine of you in a row like fish."
+     },
+     {
+      "when": {"until": {"done:bare_racks": 2}},
+      "text": "You sleep among the others, warm on one side. The fire is still going when you wake."
+     },
+     {"when": {}, "text": "You sleep in your place. Somebody has turned your boots to the fire, and it was not you."}
+    ],
     "save": "A night at the long hearth"
    },
-   "lines": {
-    "greet": "{keeper} nods at the empty log. \"Sit. It costs nothing to sit.\""
-   }
+   "lines": {"greet": "{keeper} nods at the empty log. \"Sit. It costs nothing to sit.\""}
   },
   {
    "id": "racks_bare",
@@ -266,13 +490,51 @@
    "facing": [0, 0, 1],
    "spot": [0.0, 2.6],
    "reach": 3.2,
-   "when": {
-    "not": ["racks_full"]
-   },
+   "when": {"not": ["racks_full", "racks_filled"]},
    "lines": {
     "greet": "{keeper} runs a hand along a bare pole. \"In a good autumn you could not see me through the fish. Look now. You can see all of me.\"",
-    "none": "\"Bring something to hang,\" he says, \"and I will have something to do.\""
-   }
+    "none": "\"When there is something to hang,\" he says, \"I will have something to do.\""
+   },
+   "store_fact": "On the racks",
+   "uses": ["acts"],
+   "acts": [
+    {
+     "id": "hang_one",
+     "when": {"has": ["gathered:river_fish"], "not": ["taken:bare_racks"], "store": {"max": 9}},
+     "text": "Hang a basket for the clan: {take}",
+     "hint": "He writes nobody's name on it. Everybody will know.",
+     "short": "You carry no fish. The weir has it for anybody.",
+     "take": [{"river_fish": 1}],
+     "store": 1,
+     "flags": ["hung_own"],
+     "line": "{keeper} takes the basket out of your hands, and holds the first fish up against the light. \"There,\" he says. \"Now I have something to do.\""
+    },
+    {
+     "id": "hang_more",
+     "when": {"has": ["done:bare_racks"], "store": {"max": 9}},
+     "text": "Hang a basket for the clan: {take}",
+     "hint": "He writes nobody's name on it. Everybody will know.",
+     "short": "You carry no fish. The weir has it for anybody.",
+     "take": [{"river_fish": 1}],
+     "store": 1,
+     "flags": ["hung_own"],
+     "line": "{keeper} takes the basket out of your hands, and holds the first fish up against the light. \"There,\" he says. \"Now I have something to do.\""
+    }
+   ],
+   "says": [
+    {
+     "when": {"carries": {"river_fish": 1}, "not": ["taken:bare_racks"]},
+     "text": "{keeper} looks at what you carry before he looks at you. \"Is that for me to hang,\" he says, \"or are you only walking your fish about?\""
+    },
+    {
+     "when": {"carries": {"river_fish": 1}, "has": ["done:bare_racks"], "store": {"max": 9}},
+     "text": "{keeper} looks at what you carry before he looks at you. \"Is that for me to hang,\" he says, \"or are you only walking your fish about?\""
+    },
+    {
+     "when": {"store": {"max": 3}, "days": {"done:bare_racks": 1}},
+     "text": "You can see {keeper} from one end to the other. \"{Store},\" he says. \"I have spread them out, so it looks like more. Does it look like more?\""
+    }
+   ]
   },
   {
    "id": "racks_hung",
@@ -282,13 +544,25 @@
    "uses": ["acts"],
    "acts": [
     {
+     "id": "hang_one",
+     "when": {"store": {"max": 9}},
+     "text": "Hang a basket for the clan: {take}",
+     "hint": "He writes nobody's name on it. Everybody will know.",
+     "short": "You carry no fish. The weir has it for anybody.",
+     "take": [{"river_fish": 1}],
+     "store": 1,
+     "flags": ["hung_own"],
+     "line": "{keeper} finds a gap that you could not see, and hangs the basket's fish in it one by one. \"It does not look like more,\" he says. \"But it is.\""
+    },
+    {
      "id": "rob",
-     "when": {"has": ["racks_full"], "not": ["robbed_racks"]},
+     "when": {"store": {"min": 2}, "not": ["robbed_racks"]},
      "text": "Lift two baskets while he looks the other way",
      "hint": "They are not yours. He counts them.",
      "give": {"river_fish": 2},
      "flags": ["robbed_racks"],
-     "line": "Two baskets go under your cloak. Behind the fish, {keeper} goes on humming."
+     "line": "Two baskets go under your cloak. Behind the fish, {keeper} goes on humming.",
+     "store": -2
     }
    ],
    "says": [
@@ -299,6 +573,50 @@
     {
      "when": {"has": ["ukko_told"], "until": {"ukko_told": 2}},
      "text": "{keeper} moves along the pole to make room for you. \"Hold this,\" he says, and gives you the good knife."
+    },
+    {
+     "when": {"days": {"done:small_tracks": 1}, "has": ["wolves_came"], "not": ["third_day"]},
+     "text": "{keeper} is holding one end of a broken pole and looking for the other. \"Two baskets,\" he says. \"I heard them, and I lay there. I am sixty. What would I have done? Shown them my stick?\""
+    },
+    {
+     "when": {"days": {"feasted": 1}, "until": {"feasted": 2}},
+     "text": "{keeper} is counting in a whisper. \"{Store},\" he says. \"They ate, and they danced, and one of them hung a boot on my pole. I will say this. It was a good night to be wrong.\""
+    },
+    {
+     "when": {"days": {"kept_it": 1}, "until": {"kept_it": 2}},
+     "text": "{keeper} is sitting with his back against the pole and a stick over his knees. \"{Store},\" he says, without turning round. \"All night. Nothing. I nearly wished something would come.\""
+    },
+    {
+     "when": {"days": {"racks_open": 1}, "until": {"racks_open": 3}, "night": ["rain", "storm", "snow", "blizzard"]},
+     "text": "{keeper} turns a fish over and smells it, and puts it with the bad ones. \"That is what an open sky does,\" he says. \"I do not say anything. I am only showing you the fish.\""
+    },
+    {
+     "when": {"has": ["hunt_came"], "until": {"hunt_came": 1}},
+     "text": "{keeper} is hanging deer beside the fish, and keeps stepping back to look. \"Look at that,\" he says. \"Look at it. I have run out of poles. When did you last hear me say so?\""
+    },
+    {
+     "when": {"days": {"ketu_shared": 1}, "until": {"ketu_shared": 2}},
+     "text": "{keeper} has wet legs, and a wild look. \"Under the bank!\" he says. \"Forty years I have stood on that bank! They were under my feet, and I stood there, telling people about fish!\""
+    },
+    {
+     "when": {"days": {"wolves_fed": 2}, "not": ["path_fire"]},
+     "text": "{keeper} points to a clean gap on the lowest pole. \"They were here again,\" he says. \"One basket. They do not even break anything now. They have manners. You taught them that.\""
+    },
+    {
+     "when": {"days": {"path_fire": 1}, "until": {"path_fire": 2}},
+     "text": "{keeper} looks over at the smoke by the path. \"Garo sat there the whole night, and then Ayla,\" he says. \"I had thought I would sleep. I went and sat with them. It is a good fire.\""
+    },
+    {
+     "when": {"carries": {"river_fish": 1}, "has": ["done:bare_racks"], "store": {"max": 9}},
+     "text": "{keeper} looks at what you carry before he looks at you. \"Is that for me to hang,\" he says, \"or are you only walking your fish about?\""
+    },
+    {
+     "when": {"store": {"max": 3}, "days": {"done:bare_racks": 1}},
+     "text": "You can see {keeper} from one end to the other. \"{Store},\" he says. \"I have spread them out, so it looks like more. Does it look like more?\""
+    },
+    {
+     "when": {"weather": ["rain", "storm"]},
+     "text": "{keeper} has covers over half of it, and himself over the other half. \"Rain gets into a fish,\" he says, \"and then it is only soup that has not been told.\""
     }
    ],
    "keeper": "Old Ukko",
@@ -308,13 +626,21 @@
    "facing": [0, 0, 1],
    "spot": [0.0, 2.6],
    "reach": 3.2,
-   "when": {
-    "has": ["racks_full"]
-   },
+   "when": {"any": ["racks_full", "racks_filled"]},
    "lines": {
     "greet": "{keeper} is somewhere behind the fish. \"That is what an autumn should look like,\" says his voice.",
-    "none": "\"The smoke does the rest,\" he says. \"Go on. Enjoy being useless a while.\""
-   }
+    "none": [
+     {
+      "when": {"until": {"racks_full": 2}},
+      "text": "\"The smoke does the rest,\" he says. \"Go on. Enjoy being useless a while.\""
+     },
+     {
+      "when": {},
+      "text": "\"I have no more poles, and no more to say,\" he says. \"You may stand there and admire it, if you like. I do.\""
+     }
+    ]
+   },
+   "store_fact": "On the racks"
   },
   {
    "id": "fish_weir",
@@ -332,10 +658,32 @@
     "per_day": 4,
     "text": "Work the weir: a basket of fish",
     "hint": "Most of an hour, and cold hands.",
-    "line": "You stand to the thighs in snowmelt and turn the stakes. A basket fills.",
-    "none": "The baskets are empty. The fish come back with the morning."
+    "line": "You stand to the thighs in cold water and turn the stakes. A basket fills.",
+    "lines": [
+     "You stand to the thighs in cold water and turn the stakes. A basket fills.",
+     "A heron watches you work, and leaves when it has seen enough. A basket.",
+     "You lose a glove, and get it back with a fish in it. That makes a basket.",
+     "The wattle has come loose on the far side. You mend it with your teeth, nearly. A basket.",
+     "Your hands stop hurting, which is the time to come out. A basket.",
+     "Something large goes by your leg and does not stop to be a fish. A basket, all the same.",
+     "You hum, and find it is the tune Sana hums. A basket."
+    ],
+    "none": [
+     {
+      "when": {"weather": ["storm", "blizzard"]},
+      "text": "The river is too high to stand in. Two baskets was all it would give today."
+     },
+     {"text": "The baskets are empty. The fish come back with the morning."}
+    ],
+    "days": [
+     {"when": {"weather": ["storm", "blizzard"]}, "per_day": 2},
+     {"when": {"has": ["ketu_shared"]}, "per_day": 5},
+     {"when": {"weather": ["snow"]}, "per_day": 3}
+    ]
    },
-   "lines": {"greet": "The river leans on the stakes. Baskets sway where the wattle narrows, and something bright turns over in one of them."}
+   "lines": {
+    "greet": "The river leans on the stakes. Baskets sway where the wattle narrows, and something bright turns over in one of them."
+   }
   },
   {
    "id": "birch_stand",
@@ -355,6 +703,12 @@
     "text": "Cut and trim: a bundle of poles",
     "hint": "An hour with a borrowed flint.",
     "line": "Flint is slow and birch is stubborn. In the end you have a bundle you can shoulder.",
+    "lines": [
+     "Flint is slow and birch is stubborn. In the end you have a bundle you can shoulder.",
+     "The third tree falls the way you meant it to. You look round, and nobody saw. A bundle.",
+     "You trim, and the bark comes off in long curls, and there is a bundle.",
+     "Something is watching from under the trees. You cut a little faster. A bundle."
+    ],
     "none": "You have cut what the clan allows for a day. The stand has to last."
    },
    "lines": {"greet": "White trunks, trimmed and leaning. A flint blade is tied to the nearest one for whoever comes to work."}
@@ -372,25 +726,24 @@
    "facing": [0, 0, 1],
    "spot": [0.6, 3.4],
    "reach": 3.0,
-   "when": {
-    "until": {"racks_full": 1},
-    "not": ["outcasts_home", "outcasts_apart"]
-   },
+   "when": {"until": {"racks_full": 1}, "not": ["outcasts_home", "outcasts_apart"]},
    "says": [
     {
-     "when": {
-      "has": ["fed_outcasts"]
-     },
+     "when": {"days": {"fed_outcasts": 1}},
      "text": "{keeper} gets up when he sees you. It takes him a moment. \"She slept,\" he says. \"All night. I sat and listened to it.\""
     },
     {
-     "when": {
-      "has": ["gathered:river_fish"]
-     },
+     "when": {"has": ["fed_outcasts"]},
+     "text": "{keeper} has not touched the fish. He is watching the girl, and counting under his breath, a mouthful at a time. \"Slowly,\" he tells her. \"There is more. There is really more.\""
+    },
+    {
+     "when": {"has": ["gathered:river_fish"]},
      "text": "{keeper} looks at your wet hands and then away. The child beside him does not look away. \"They put me out for a thing I did,\" he says. \"She did nothing.\""
     }
    ],
-   "lines": {"greet": "A man with a crag-hunter's scars holds his hands over almost no fire. A small girl watches you from the tent. \"We are not in your camp,\" he says. \"We are beside it. That is allowed.\""}
+   "lines": {
+    "greet": "A man with a crag-hunter's scars holds his hands over almost no fire. A small girl watches you from the tent. \"We are not in your camp,\" he says. \"We are beside it. That is allowed.\""
+   }
   },
   {
    "id": "cold_fire",
@@ -402,11 +755,24 @@
    "facing": [0, 0, 1],
    "spot": [0.0, 2.0],
    "reach": 3.0,
-   "when": {
-    "days": {"racks_full": 1},
-    "not": ["outcasts_apart", "outcasts_home"]
+   "when": {"days": {"racks_full": 1}, "not": ["outcasts_apart", "outcasts_home", "path_fire"]},
+   "lines": {
+    "greet": "The ash is cold through. Two sets of tracks go north round the edge of the camp, one of them very small. Nobody has kicked the poles down. They were laid down, to be found again."
    },
-   "lines": {"greet": "The ash is cold through. Two sets of tracks go north round the edge of the camp, one of them very small. Nobody has kicked the poles down. They were laid down, to be found again."}
+   "uses": ["acts"],
+   "acts": [
+    {
+     "id": "relight",
+     "when": {"has": ["wolves_fed"], "not": ["path_fire"]},
+     "text": "Build a fire here after all, with {take}",
+     "hint": "Then the wolves can find their own supper.",
+     "short": "Two bundles of poles are needed. The birch stand has them.",
+     "take": [{"bone_poles": 2}],
+     "flags": ["path_fire"],
+     "unflags": ["wolves_fed"],
+     "line": "You light it, and stay by it until Ayla comes. \"Took you long enough,\" she says, and sits down, and hands you half of what she is eating."
+    }
+   ]
   },
   {
    "id": "snow_shelter",
@@ -421,10 +787,7 @@
    "facing": [0, 0, 1],
    "spot": [0.6, 3.4],
    "reach": 3.0,
-   "when": {
-    "has": ["taken:small_tracks"],
-    "not": ["done:small_tracks"]
-   },
+   "when": {"has": ["taken:small_tracks"], "not": ["done:small_tracks"]},
    "lines": {
     "greet": "{keeper} is in front of the tent before you have stopped walking, and then sees it is you, and sees the hides. The girl coughs inside. \"You came a long way to be kind,\" he says."
    }
@@ -442,12 +805,32 @@
    "facing": [0, 0, -1],
    "spot": [0.6, -3.6],
    "reach": 3.0,
-   "when": {
-    "has": ["outcasts_home"]
-   },
+   "when": {"has": ["outcasts_home"]},
    "lines": {
-    "greet": "{keeper} is striking flakes from a black core. The girl sorts them by size, very seriously. \"They have asked me to teach the knapping,\" he says. \"Me.\""
-   }
+    "greet": "{keeper} is grinding an edge, and there are two children and a dog leaning on him. \"I used to have quiet,\" he says. \"I did not like it.\""
+   },
+   "says": [
+    {
+     "when": {"days": {"ketu_shared": 1}, "until": {"ketu_shared": 2}},
+     "text": "{keeper} smells of river. \"Your Ukko hugged me,\" he says. \"In the water. I nearly went under.\" He does not seem sorry about it."
+    },
+    {
+     "when": {"days": {"outcasts_home": 3}, "until": {"outcasts_home": 5}},
+     "text": "{keeper} is showing Pip where to strike. \"Not hard. True,\" he says. \"Hard is what you do when you do not know where true is.\""
+    },
+    {
+     "when": {"days": {"outcasts_home": 2}, "until": {"outcasts_home": 3}},
+     "text": "{keeper} holds up a bowl with a bone rim. \"Mara,\" he says. \"She puts it outside the tent and walks off quickly. Every day. I think she thinks I do not know who it is.\""
+    },
+    {
+     "when": {"days": {"outcasts_home": 1}, "until": {"outcasts_home": 2}},
+     "text": "{keeper} is striking flakes from a black core. The girl sorts them by size, very seriously. \"They have asked me to teach the knapping,\" he says. \"Me.\""
+    },
+    {
+     "when": {"has": ["outcasts_home"], "until": {"outcasts_home": 1}},
+     "text": "{keeper} is sitting very straight before the tent, as a guest sits. The girl is asleep with her mouth open. \"I keep waiting for somebody to come and say it,\" he says."
+    }
+   ]
   },
   {
    "id": "outcast_home",
@@ -462,12 +845,107 @@
    "facing": [0, 0, 1],
    "spot": [0.6, 3.6],
    "reach": 3.0,
-   "when": {
-    "has": ["outcasts_apart"]
-   },
+   "when": {"has": ["outcasts_apart"]},
+   "lines": {"greet": "{keeper} has set out a second log on the camp's side of his fire. \"In case,\" he says."},
+   "says": [
+    {
+     "when": {"days": {"ketu_shared": 1}, "until": {"ketu_shared": 2}},
+     "text": "{keeper} smells of river. \"I said I would show one man,\" he says. \"There were fourteen. One of them brought me a hat.\" He is wearing it."
+    },
+    {
+     "when": {"until": {"outcasts_apart": 2}},
+     "text": "{keeper} has turned the door of the tent so that it faces the camp. \"She likes to see the big fire,\" he says. \"I tell her it is the same fire.\""
+    }
+   ]
+  },
+  {
+   "id": "old_fire_place",
+   "type": "cold_ring",
+   "offset": [-43.0, 28.0],
+   "use": "look",
+   "name": "Where Their Fire Was",
+   "prompt": "Look at the old fire",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.0],
+   "reach": 3.0,
+   "when": {"any": ["taken:wolf_side", "wolves_fed"], "has": ["outcasts_home"], "not": ["path_fire"]},
    "lines": {
-    "greet": "{keeper} has turned the door of the tent so that it faces the camp. \"She likes to see the big fire,\" he says. \"I tell her it is the same fire.\""
+    "greet": "Ash, and a ring of stones, and wolf tracks straight through the middle of it. They have stepped in the ash and not minded."
+   },
+   "uses": ["acts"],
+   "acts": [
+    {
+     "id": "relight",
+     "when": {"has": ["wolves_fed"], "not": ["path_fire"]},
+     "text": "Build a fire here after all, with {take}",
+     "hint": "Then the wolves can find their own supper.",
+     "short": "Two bundles of poles are needed. The birch stand has them.",
+     "take": [{"bone_poles": 2}],
+     "flags": ["path_fire"],
+     "unflags": ["wolves_fed"],
+     "line": "You light it, and stay by it until Ayla comes. \"Took you long enough,\" she says, and sits down, and hands you half of what she is eating."
+    }
+   ]
+  },
+  {
+   "id": "path_fire",
+   "type": "path_fire",
+   "offset": [-43.0, 28.0],
+   "use": "look",
+   "name": "The Fire by the Path",
+   "prompt": "Sit a while at the fire by the path",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.4],
+   "reach": 3.0,
+   "when": {"has": ["path_fire"]},
+   "says": [
+    {
+     "when": {"until": {"path_fire": 1}},
+     "text": "There is a hide on a log, still warm, and a bowl beside it. Somebody has only just gone to eat. The path is empty as far as you can see."
+    },
+    {
+     "when": {"days": {"path_fire": 1}, "until": {"path_fire": 3}},
+     "text": "Three logs now, where there was one. Somebody has scratched a wolf on the nearest, running away, with its tail between its legs."
+    }
+   ],
+   "lines": {
+    "greet": "The fire is banked for the day. There are four logs round it, and somebody's knucklebones. It is a place now."
+   }
+  },
+  {
+   "id": "winter_stones",
+   "type": "winter_stones",
+   "offset": [-52.0, 2.0],
+   "use": "look",
+   "name": "The Winter Stones",
+   "prompt": "Look at the winter stones",
+   "facing": [0, 0, 1],
+   "spot": [0.0, 2.4],
+   "reach": 3.0,
+   "says": [
+    {
+     "when": {"has": ["taken:winter_pit"], "not": ["done:winter_pit"]},
+     "text": "Flat stones, laid close, and one great one over them. The moss has grown across the joins. It has been shut since the last snow."
+    },
+    {
+     "when": {"has": ["pit_open"]},
+     "text": "The great stone is back, but the moss is torn all round it. If you put your ear to it, there is nothing to hear."
+    }
+   ],
+   "lines": {
+    "greet": "Flat stones, laid close, with one great one on top, and moss over the joins. Whatever is under there is meant for later."
    }
   }
+ ],
+ "again": [
+  "{keeper} nods at you.",
+  "{keeper} makes room.",
+  "{keeper} looks up, and waits.",
+  "{keeper} raises a hand.",
+  "\"Back again,\" says {keeper}.",
+  "{keeper} has not moved.",
+  "{keeper} goes on working, and listens.",
+  "\"Well?\" says {keeper}.",
+  "{keeper} tips a head at the place beside you."
  ]
 }

@@ -145,6 +145,10 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 		var state := String(j["state"])
 		if state == "lead":
 			continue
+		if state == "asleep":               # a mod's story, and the mod is off: the journal says so
+			if accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
+				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
+			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
 		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
 			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
@@ -780,7 +784,7 @@ func _seat(lv: Node, claimant: int) -> bool:
 		var row: Dictionary = row_v
 		if int(row.get("slot", -1)) == slot:
 			actor = int(row.get("person", 0))
-	var chk: Dictionary = ch.call(&"seat_check", actor, realm, claimant)
+	var chk: Dictionary = ch.call(&"seat_check", actor, realm, claimant)   # signal_fit: ok the Chronicle's own (chronicle/src, OP_P_SEAT), asked for by has_method above
 	last_seat["reason"] = String(chk.get("reason", ""))
 	if not bool(chk.get("ok", false)):
 		return false
@@ -817,7 +821,7 @@ func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 	if world != null and world.get(&"landscape") != null:
 		at.y = float(world.get(&"landscape").call(&"ground_y_at", at.x, at.z))
 	var fid := "story_%s_%d" % [line_id, Time.get_ticks_msec() % 100000]
-	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "duelist", "faction": "story_" + line_id, "role": &"bandit",
+	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "chief", "faction": "story_" + line_id, "role": &"bandit",
 		"gear_kit": StringName(String(f.get("gear", "outlaw"))), "archetype": String(f.get("archetype", "falchion")), "material_tier": "iron", "shield_kind": "",  # theme-lint: ok (combat spec keys and material tier ids)
 		"armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": float(f.get("hp", FIGHT_HP)), "poise": 30.0,  # theme-lint: ok (combat spec keys)
 		"attack_damage": float(f.get("damage", FIGHT_DAMAGE)), "attack_poise": 12.0, "windup_sec": 0.55, "active_sec": 0.15, "recover_sec": 0.55,

@@ -262,3 +262,71 @@ def test_a_country_rule_is_offered_with_the_country_only(tmp_path):
     root = choice_repo(tmp_path, [knob("world.drawn", "chronicle")], READER, {"country_knobs": {"world.drawn": "the open country only"}})
     row = cr.check(root)["rows"][0]
     assert not row["offered"] and row["offered_region"]
+
+
+# ------------------------------------------------------------------ the page's words (R9 to R11)
+
+def words_repo(tmp_path, knobs, words, gd=None):
+    root = make_repo(tmp_path, knobs, gd=gd or {"scenes/valley/reader.gd": 'var v = k.get("world.live_one")\n'},
+                     tests={"test_live.gd": 'const K := "world.live_one"\n'})
+    (tmp_path / cr.WORDS).write_text(json.dumps(words), encoding="utf-8")
+    return root
+
+
+def word_codes(tmp_path, rules, first=(), knobs=None):
+    ks = knobs or [knob("world.live_one", "live", proof=["res://tests/test_live.gd"]), knob("world.drawn", "chronicle")]
+    res = cr.check(words_repo(tmp_path, ks, {"rules": rules, "first_page": list(first)}))
+    return [e for e in res["errors"] if e.startswith(("R9", "R10"))]
+
+
+GOOD = {"world.live_one": {"seen": "valley", "line": "How many wolves come out of the wood at you."},
+        "world.drawn": {"seen": "chronicle", "line": "How many towns the old days knew."}}
+
+
+def test_every_offered_setting_has_its_line(tmp_path):
+    assert word_codes(tmp_path, GOOD) == []
+
+
+def test_planted_setting_without_a_line_is_r9(tmp_path):
+    got = word_codes(tmp_path, {"world.live_one": GOOD["world.live_one"]})
+    assert len(got) == 1 and got[0].startswith("R9 world.drawn")
+
+
+def test_planted_line_with_a_key_or_a_file_in_it_is_r9(tmp_path):
+    bad = dict(GOOD, **{"world.live_one": {"seen": "valley", "line": "Scales monsters.pressure (data/monsters)."}})
+    got = word_codes(tmp_path, bad)
+    assert len(got) == 1 and got[0].startswith("R9 world.live_one")
+
+
+def test_planted_history_setting_that_claims_the_valley_is_r10(tmp_path):
+    for i, row in enumerate(({"seen": "valley", "line": "How many towns the old days knew."},
+                             {"seen": "chronicle", "line": "How many towns you see in the valley."})):
+        d = tmp_path / str(i)
+        d.mkdir()
+        got = word_codes(d, dict(GOOD, **{"world.drawn": row}))
+        assert len(got) == 1 and got[0].startswith("R10 world.drawn"), row
+
+
+def test_the_first_page_holds_eight_a_player_meets(tmp_path):
+    ks = [knob(f"a.k{i}", "live", proof=["res://tests/test_live.gd"]) for i in range(8)]
+    rules = {k["key"]: {"seen": "valley", "line": "How many wolves come out of the wood at you."} for k in ks}
+    ch = [{"value": 0.0, "text": "None"}, {"value": 1.0, "text": "Some"}]
+    first = [{"key": k["key"], "name": "Wolves", "choices": ch} for k in ks]
+    by = {k["key"]: ["x.gd"] for k in ks}
+    oop = {k: {} for k in ("knobs", "knob_options", "country_knobs", "knob_needs")}
+    ks = [dict(k, range=[0.0, 2.0]) for k in ks]
+    run = lambda f, r=rules: [e.split(" ")[0] for e in cr.word_errors({"rules": r, "first_page": f}, ks, by, oop)]
+    assert run(first) == []
+    assert run(first[:7]) == ["R11"]                                                   # planted: one short
+    assert run(first[:7] + [dict(first[7], choices=[ch[0], {"value": 0.5, "text": "x"}])]) == ["R11"]   # no default among them
+    assert run(first[:7] + [dict(first[7], choices=ch + [{"value": 9.0, "text": "x"}])]) == ["R11"]     # out of range
+    met = dict(rules, **{"a.k7": {"seen": "realm", "line": "How many wolves come out of the wood at you."}})
+    assert run(first, met) == ["R11"]                                                  # planted: not met walking
+
+
+def test_real_words_are_whole():
+    root = os.path.abspath(os.path.join(TOOL, "..", ".."))
+    res = cr.check(root)
+    assert [e for e in res["errors"] if e.startswith(("R9", "R10", "R11"))] == []
+    doc = cr.words_of(root)
+    assert len(doc["first_page"]) == 8 and sum(1 for r in res["rows"] if r["offered"]) <= len(doc["rules"])

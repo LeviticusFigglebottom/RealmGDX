@@ -38,6 +38,12 @@ Errors (fail the check):
   R7 a choice (one value of an enum or set) New Journey lists that no reader tells from the others: see dead_options
   R8 an entry of data/ui/out_of_play.json (knobs, knob_options, country_knobs, knob_needs) that names no rule or
      choice, gives no reason, or waits for something the page does not offer
+  R9 a setting the page offers (the wide country's too) without its line in data/config/journey_words.json, or with one
+     that is too short, too long for the page (LINE_MAX) or speaks of keys, files or modules
+  R10 a line that claims the valley (`seen: valley`, or the word itself) for a setting only the history reads: such a
+     setting is `realm`, `chronicle` or `crown`; `country` is for settings met only in the wide country
+  R11 the first page (`first_page`): eight settings, each offered, met walking, named, with choices that hold its default
+     and values it takes
 Warnings: W1 a pending knob that has a reader in game/ or chronicle/src (a candidate to make live; not one whose
              `reach_waits_on` begins "never:", which another page already answers).
           W2 a hidden-tier knob without `reach` (counted pending).
@@ -105,6 +111,80 @@ def options_of(kd: dict, oop: dict | None = None) -> list:
     """The choices New Journey lists for an enum or set knob (M6SchemaConfig.offered_options)."""
     off = set(kd.get("unavailable") or []) | set((_OOP if oop is None else oop)["knob_options"].get(kd["key"], {}))
     return [o for o in kd.get("options") or [] if o not in off]
+
+
+WORDS = "data/config/journey_words.json"
+SEEN = ("valley", "realm", "crown", "chronicle", "country")
+LINE_MIN, LINE_MAX = 20, 150
+FIRST_PAGE = 8
+_JARGON = re.compile(r"[a-z]+_[a-z_]+|[a-z]\.[a-z]|/|\bknob|\bsim\b|\bRNG\b|\bNPC|§|\bM\d")
+
+
+def words_of(root: str) -> dict:
+    try:
+        with open(os.path.join(root, WORDS), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _takes(kd: dict, v, oop: dict) -> bool:
+    t = kd.get("type")
+    if t == "bool":
+        return isinstance(v, bool)
+    if t == "enum":
+        return v in options_of(kd, oop)
+    if t in ("int", "float") and isinstance(v, (int, float)) and not isinstance(v, bool):
+        lo, hi = kd.get("range", [v, v])
+        return lo <= v <= hi and (t == "float" or float(v).is_integer())
+    return False
+
+
+def word_errors(doc: dict, knobs: list, readers_of: dict, oop: dict) -> list:
+    """R9 to R11: `doc` is journey_words.json, `readers_of` {key: files in game/ that read it}."""
+    out = []
+    rules = doc.get("rules") or {}
+    by_key = {k["key"]: k for k in knobs}
+    for key in rules:
+        if key not in by_key:
+            out.append(f"R9 {WORDS}: no such setting {key!r}")
+    for kd in knobs:
+        key = kd["key"]
+        if not offered(kd, True, oop):
+            continue
+        row = rules.get(key) or {}
+        line = str(row.get("line", "")).strip()
+        seen = row.get("seen")
+        if not LINE_MIN <= len(line) <= LINE_MAX:
+            out.append(f"R9 {key}: needs one line of {LINE_MIN} to {LINE_MAX} letters in {WORDS} on what a player will see of it (has {len(line)})")
+            continue
+        if _JARGON.search(line):
+            out.append(f"R9 {key}: its line speaks to the people who write the game: {line!r}")
+        if seen not in SEEN:
+            out.append(f"R9 {key}: `seen` must be one of {', '.join(SEEN)} (got {seen!r})")
+            continue
+        if not readers_of.get(key) and (seen == "valley" or "valley" in line.lower()):
+            out.append(f"R10 {key}: only the realm's history reads it, yet its line claims the valley")
+        in_country = key in oop["country_knobs"] or not offered(kd, False, oop)
+        if (seen == "country") != in_country:
+            out.append(f"R10 {key}: `seen: country` is for settings met only in the wide country (it is {'' if in_country else 'not '}one)")
+    first = doc.get("first_page") or []
+    if len(first) != FIRST_PAGE or len({r.get("key") for r in first}) != FIRST_PAGE:
+        out.append(f"R11 {WORDS}: the first page holds {FIRST_PAGE} settings (has {len(first)})")
+    for r in first:
+        kd = by_key.get(r.get("key"))
+        if kd is None or not offered(kd, False, oop) or (rules.get(kd["key"]) or {}).get("seen") != "valley":
+            out.append(f"R11 first page: {r.get('key')!r} is not a setting the page offers and a player meets walking")
+            continue
+        vals = [c.get("value") for c in r.get("choices", [])]
+        if not str(r.get("name", "")).strip() or len(vals) < 2 or any(not str(c.get("text", "")).strip() for c in r["choices"]):
+            out.append(f"R11 {kd['key']}: needs a name and two or more choices with their words")
+        if kd["default"] not in vals:
+            out.append(f"R11 {kd['key']}: none of its choices is what a journey starts with ({kd['default']!r})")
+        for v in vals:
+            if not _takes(kd, v, oop):
+                out.append(f"R11 {kd['key']}: it does not take the choice {v!r}")
+    return out
 
 
 def cpp_texts(root: str) -> str:
@@ -316,6 +396,8 @@ def check(root: str) -> dict:
                     errors.append(f"R8 {OUT_OF_PLAY} {sect}: {key} needs `when` and a `why`")
             elif len(str(why)) < 12:
                 errors.append(f"R8 {OUT_OF_PLAY} {sect}: {key} has no reason")
+    if os.path.isfile(os.path.join(root, WORDS)) or os.path.isfile(os.path.join(root, "game/scenes/menu/journey_words.gd")):
+        errors.extend(word_errors(words_of(root), knobs, {r["key"]: r["readers"] for r in rows}, oop))
     counts = {r: sum(1 for x in rows if x["reach"] == r) for r in REACHES}
     counts["offered"] = sum(1 for x in rows if x["offered"])
     counts["options"] = sum(len(x.get("options", [])) for x in rows if x["offered"])

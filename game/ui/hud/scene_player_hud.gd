@@ -204,7 +204,12 @@ func _layout() -> void:
 
 func _fit_prompt() -> void:
 	_prompt_panel.reset_size()
-	Layout.place(_prompt_panel, Layout.PROMPT, _viewport_size(), Vector2(0.5, 1.0))
+	var r: Rect2 = Layout.place(_prompt_panel, Layout.PROMPT, _viewport_size(), Vector2(0.5, 1.0))
+	# Large text on a low screen: a prompt too wide to stand between the plates of the bottom row stands over them.
+	for plate: Control in [_plates.vitals, _plates.weapons]:
+		if plate != null and plate.is_visible_in_tree() and Rect2(plate.position, plate.size).grow(-1.0).intersects(r):
+			r.position.y = minf(r.position.y, roundf(plate.position.y - Layout.GAP - r.size.y))
+	_prompt_panel.position = r.position
 
 
 # ------------------------------------------------------------------ feeding the HUD
@@ -337,7 +342,11 @@ func set_place(title: String, sub: String = "") -> void:
 
 
 func toggle_help() -> bool:
-	return _help.toggle() if _help != null else false
+	if _help == null:
+		return false
+	var on: bool = _help.toggle()
+	_layout()
+	return on
 
 
 func is_help_visible() -> bool:

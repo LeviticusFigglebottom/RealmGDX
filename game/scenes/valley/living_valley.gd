@@ -60,6 +60,9 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 ## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
 ## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
 var autosave_behind_play := DisplayServer.get_name() != "headless"
+## Cloud X: the hours of a sleep or a long wait pass a little a frame behind the loading card (ValleyOrientation.pass_then).
+## Off headless for the same reason; test_sleep_frame turns it on and holds both ways to the same world.
+var hours_behind_card := DisplayServer.get_name() != "headless"
 ## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
 @export var show_legacy_kiosk_props := false
 
@@ -711,6 +714,7 @@ func _ready() -> void:
 
 	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
+	_say_pack_preset_off()
 	_warm_spell_looks()
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
@@ -2575,9 +2579,17 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
+	if bool(fl_opts["background"]) and autosave_manager.can_trigger_now():   # a sleep's save is read behind its card
+		var held := session.game_session
+		if ValleyPassage.hold_save(self, func() -> void: _flush_autosave(held, fl_opts)):
+			return {"ok": true, "code": "", "saved": false, "deferred": false, "started": true, "error": ""}
+	return _flush_autosave(session.game_session, fl_opts)
+
+
+func _flush_autosave(gs: GameSession, fl_opts: Dictionary) -> Dictionary:
 	if autosave_manager.has_pending() and autosave_manager.poll():
 		_unsaved_when_taken = _unsaved_s
-	return autosave_manager.flush_pending(session.game_session, fl_opts)
+	return autosave_manager.flush_pending(gs, fl_opts)
 
 
 func _poll_active_notice_bar(now_ms: int = -1) -> int:
@@ -3057,17 +3069,22 @@ func action_rest_tavern() -> Dictionary:
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
-	ValleyOrientation.after_rest(self, rests_before, true)  # prod-quest: a night's rest runs the living clock to first light
 	var rests_after := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	if rests_after <= rests_before:  # cloud X: no room was paid for, so no night passed; say so instead of a sleep
 		if hud != null:
 			hud.show_toast("The innkeeper shakes their head: a room is %s and your purse cannot pay it." % VoiceWords.money(session.surfaces.room_rate(&"sunken_flagon")))
 		return {"ok": false, "error": "no_room"}
+	var out := {}
+	var moved := ValleyOrientation.after_rest(self, rests_before, _wake_at_tavern.bind(rests_before, out), true)  # prod-quest: a night's rest runs the living clock to first light
+	return out if not out.is_empty() else moved
+
+
+func _wake_at_tavern(rests_before: int, out: Dictionary) -> void:
 	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
-	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
+	out.merge(request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true))
 
 
 ## The waystone speaks on the interaction card. `open_codex_overlay` true opens the codex at its chapter instead
@@ -3689,6 +3706,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
 		_forget_defeat()
+		ValleyWarBand.of(self).forget_bodies()
 		_unsaved_s = 0.0
 		_unsaved_when_taken = 0.0
 		var idx := hamlet_index_for(session.active_settlement_id)
@@ -3722,6 +3740,13 @@ func action_quick_load(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
 	return res
+
+
+## V173: a journey begun in a mod's world goes on without the mod, and says so when it is opened.
+func _say_pack_preset_off() -> void:
+	var said := PackPresets.off_words(session.preset_name, session.pack_preset) if session != null else ""
+	if said != "" and hud != null:
+		hud.show_toast(said, 8.0)
 
 
 ## A journey was loaded over a down or its lost hours: that defeat belongs to the journey left behind. The hero stands
@@ -3906,6 +3931,20 @@ func _mount_combat_stack() -> void:
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 
 
+## What a resident says in passing of the town: its quarrel (cloud MQ), else its troubles (ValleyDeeds.town_bark).
+func _town_line(key: String, max_chars: int) -> String:
+	var own := ThemeLife.bark(session, local_slot, key, max_chars)      # B5: the theme's people on what the player did for them
+	if own != "" or not ThemeTown.runs("town_talk"):
+		return own
+	var quarrel := ValleyMatters.town_bark(self, key, max_chars)
+	return quarrel if quarrel != "" else session.deeds.town_bark(local_slot, key, max_chars)
+
+
+## A line of _town_line was heard by the player (B5: the theme's people do not say it again today).
+func _town_said(line: String) -> void:
+	ThemeLife.bark_said(session, local_slot, line)
+
+
 ## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
 func _ai_stack_enabled() -> bool:
 	return bool(session_config.get("ai_stack", true))
@@ -3934,12 +3973,8 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 	})
 	# Cloud P: the residents' barks name the town's troubles (ValleyDeeds.town_bark through TownTalk).
 	if ai_director.residents != null and session != null and session.deeds != null:
-		var dl: ValleyDeeds = session.deeds
-		var sl := local_slot
-		var bs: ValleySession = session
-		ai_director.residents.town_line_fn = func(key: String, max_chars: int) -> String:
-			var own := ThemeLife.bark(bs, sl, key, max_chars)      # B5: the theme's people on what the player did for them
-			return own if own != "" or not ThemeTown.runs("town_talk") else dl.town_bark(sl, key, max_chars)
+		ai_director.residents.town_line_fn = _town_line
+		ai_director.residents.town_said_fn = _town_said
 	# Cloud X voice: the residents and road people speak through the session's LineMemory (no line twice in a day),
 	# by the weather.
 	if ai_director.gate != null and session != null:
@@ -4874,6 +4909,10 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		return {"ok": false}
 	if element == "arcane":
 		element = _valley_spells().element_of(local_slot)
+	if _valley_spells().magic_silent():            # a journey begun without magic: the staff is a stick, no bolt flies
+		_set_staff_rig_charge(0.0)
+		_staff_charge_t = 0.0
+		return {"ok": false, "spell": _valley_spells().cast(local_slot, player_actor.global_position, player_actor.global_position)}
 	var clamped_c := clampf(charge_amount, 0.3, 1.0)
 	_set_staff_rig_charge(clamped_c)
 	var mv := weapon_loadout.get_active_moveset()

@@ -135,7 +135,7 @@ func _run() -> void:
 		await _key(KEY_E)
 		up = not lv._in_dungeon
 		break
-	_ok("KC3b", down.begins_with("Leave ") and down.length() > 6 and up, "in a site's level the HUD names the way out and E takes it", down)
+	_ok("KC3b", LivingValley.WAY_OUT_WORDS.ends_with(down) and down.length() > 6 and up, "in a site's level the HUD names the way out and E takes it", down)
 
 	await _clear()
 	var s0 := _state()

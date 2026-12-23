@@ -279,7 +279,7 @@ whole game can also be played with a gamepad (section 5).
 
   TRAVEL, SAVING AND THE REST
     F7                  The waypost: travel to another place
-    F1                  Show or hide a reminder of the keys
+    F1                  The first keys; again: every key; again: away
     F5                  Quick save
     F9                  Load your quick save
     -                   Photo mode; Esc to leave it

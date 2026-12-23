@@ -10,8 +10,8 @@ import json
 import os
 import shutil
 
-from . import merge, scan
-from .spec import Spec
+from . import merge, refs, scan
+from .spec import Spec, match_path
 
 CORE = "core"
 
@@ -34,6 +34,7 @@ class Resolver:
         self.setup = merge.Report(self.spec.limits["max_report_events"])   # pack-level decisions
         self.layers: list[Layer] = []
         self.packs: list[scan.PackInfo] = []
+        self.owners: dict = {}      # rel -> (row owners, file owner) as `load` last found them
         self._add_theme_layer()
         self._add_packs(list(packs))
 
@@ -171,7 +172,33 @@ class Resolver:
             if ctx.took_file:
                 owner = layer.id
                 gone = ""
+        if owners or owner.startswith("pack:"):
+            doc = refs.refuse_unknown(doc, self._core_doc(rel), rel, owners, owner, self.spec, self._quiet, rep)
+            self.owners[rel] = (dict(owners), owner)
         return doc
+
+    def _core_doc(self, rel: str):
+        path = self._core_path(rel)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+
+    def _quiet(self, rel: str):
+        """The merged document at `rel` for a rule that only asks what it holds."""
+        return self.load(rel) if self.has_overlay(rel) else self._core_doc(rel)
+
+    def pack_rows(self, rel: str, collection: str) -> list:
+        """[(layer, row)] of the rows of a list collection that a pack wrote, in the merged document."""
+        doc = self.load(rel) if self.has_overlay(rel) else None
+        col = self.spec.collection(rel, collection)
+        owners, owner = self.owners.get(rel, ({}, ""))
+        out = []
+        for r in (doc or {}).get(collection, []) if isinstance(doc, dict) else []:
+            by = owners.get((collection, r.get(col["key"])), owner) if isinstance(r, dict) and col else ""
+            if by.startswith("pack:"):
+                out.append((by, r))
+        return out
 
     def _reference_shape(self, rel: str):
         """For a file no lower layer has, in a registry of many files (biomes/<id>.json): the shape of the core
@@ -223,6 +250,24 @@ class Resolver:
         for rel in self.touched():
             self.load(rel, rep)
         return rep
+
+    def advise(self, rep: merge.Report) -> None:
+        """What a maker should know that is no fault of the data: an errand that costs whoever does it more than it
+        pays (a warning), and what of a pack is met only in the wide country (a note). mod_lint's alone."""
+        for by, row in self.pack_rows("quests/errands.json", "errands"):
+            for rid, words in refs.losing_errands([row], self.spec):
+                rep.add("warn", by, "quests/errands.json", "errands", rid, reason=words)
+        for layer in self.layers:
+            wide = self.wide_country(layer)
+            if wide:
+                rep.add("note", layer.id, reason=wide)
+
+    def wide_country(self, layer: Layer) -> str:
+        """What of a pack is met only in the wide country, in words ('' when nothing is)."""
+        rule = self.spec.raw.get("wide_country", {})
+        kinds = [row["what"] for row in rule.get("kinds", [])
+                 if any(match_path(row["match"], rel) for rel in layer.files)]
+        return rule.get("words", "").replace("{kinds}", ", ".join(kinds)) if kinds else ""
 
     def fingerprint(self) -> str:
         """'' with no layer above core; else a SHA-256 over the ordered layers and the bytes they add."""

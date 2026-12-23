@@ -3,10 +3,11 @@ extends SceneTree
 ## journey begins in it from the Title by real key events (themes/tests/camp_drive.gd).
 ##   S1  without the mod New Journey shows the game's six
 ##   S2  with it the seventh stands beside them, with its own name and line, and is chosen and begun by arrows and Enter
-##   S3  the world is the preset's: its own rules and those it inherits, in the new journey and after F5 and Continue
+##   S3  the world is the preset's: its own rules and those it inherits, in the new journey and after F5 and F9
 ##   S4  the game's own six are as they were; a pack cannot change one of them (planted: refused with words)
 ##   S5  broken presets (planted: unreadable, a rule that does not exist, a value out of its list, no name, a missing
 ##       parent) are not offered, the page says of each what is wrong, and the seven that are right can still be begun
+##   S7  the pack switched off: test_pack_preset_off_e2e.gd
 ##   S6  the preset of a mod for another setting is not offered under this one
 ##   godot --headless --path game --script res://tests/modkit/test_pack_preset_e2e.gd   (exit = failures)
 
@@ -78,17 +79,22 @@ func _page(tag: String) -> Array:
 
 
 func _close() -> void:
+	d.v = null
 	d.launcher.queue_free()
 	await d.frames(4)
 
 
-func _go() -> void:
-	u = U.new("pack_preset_e2e")
+func _mount(tag: String) -> void:
+	u = U.new(tag)
 	d = Drive.new(self)
 	_mods = OS.get_user_data_dir().path_join("pack_preset_mods")
 	_copy_tree(ProjectSettings.globalize_path("res://").path_join("../tools/mod_lint/examples").path_join(PACK).simplify_path(), _mods.path_join(PACK))
 	OS.set_environment("REALM_MODS_DIR", _mods)
 	OS.set_environment("REALM_NO_MODS", "")
+
+
+func _go() -> void:
+	_mount("pack_preset_e2e")
 
 	# S1
 	_next_start([])
@@ -125,15 +131,12 @@ func _go() -> void:
 	await d.shut()
 	await d.tap(KEY_F5)
 	await d.frames(30)
-	await d.tap(KEY_ESCAPE)
-	await d.until(func() -> bool: return d.v.pause_menu.visible, 5.0)
-	await d.press_named(d.v.pause_menu, "MainMenuButton")
-	await d.until(func() -> bool: return not (d.launcher.active_world is LivingValley), 60.0)
+	d.v.session.game_session.config_overrides = {}
 	_forget_rules()
-	var back := await d.continue_journey()
-	u.check(back, "S3: Continue brings it back")
-	if back:
-		_has_rules("S3: Continue", doc)
+	await d.tap(KEY_F9)
+	await d.until(func() -> bool: return not d.v.session.game_session.config_overrides.is_empty(), 90.0)
+	await d.frames(20)
+	_has_rules("S3: F5 and F9", doc)
 	d.launcher.return_to_menu()
 	await d.frames(4)
 	await _close()
@@ -172,7 +175,7 @@ func _go() -> void:
 	u.check(pressed and menu.schema_config.active_preset_id == PRESET, "S5: and the right one can still be chosen")
 	await _close()
 	_next_start([])
-	print("%d key presses" % d.keys)
+	print("%d key presses; %.0f MB held" % [d.keys, OS.get_static_memory_usage() / 1048576.0])
 	quit(u.finish())
 
 

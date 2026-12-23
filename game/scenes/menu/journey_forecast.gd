@@ -8,6 +8,7 @@ extends VBoxContainer
 ## The run touches nothing of the menu's: it has its own world, and the journey that then begins is grown afresh.
 
 const Words := preload("res://ui/kit/screen_words.gd")
+const RuleAdvice := preload("res://scenes/menu/rule_advice.gd")
 const YEARS := 20
 const REST_S := 0.7
 const LOOK_S := 0.25
@@ -19,11 +20,15 @@ const HUNGRY_SHARE := 0.25             # a quarter of all town-years in famine i
 const STILL_TURNS := 5                 # fewer turns of power than this (wars, risings, fallen realms, towns taken): it stands still
                                        # (the six realms as they come have 9 or more, three seeds each)
 
+signal advice_taken                    # a clashing rule was set right by the button here
+signal reckoned(ok: bool, report: String)      # the realm is made and its rules weighed (the years come after)
+
 static var _known: Dictionary = {}     # what was asked -> result
 static var _running := 0               # workers at it now (tests)
 
-var schema_config: Object = null       # M6SchemaConfig
+var schema_config: M6SchemaConfig = null
 var prologue: Callable = Callable()    # () -> int: the years before the journey's first day
+var advice := true                     # rules the player set that clash are told here too, with a button that sets them right
 var state := ""                        # "" | waiting | running | told | none
 var result: Dictionary = {}
 var _asked := 0
@@ -32,6 +37,8 @@ var _look := 0.0
 var _job: Job = null
 var _head: Label
 var _body: Label
+var _clashes: VBoxContainer
+var _weighed := false                  # the clashes of what is asked now are told
 
 
 ## One run: made on the main thread, worked on a worker, read once `done`.
@@ -47,6 +54,9 @@ class Job extends RefCounted:
 	var done := false
 	var year := 0
 	var out: Dictionary = {}
+	var weighed := false               # `ok` and `report` stand (they are written before it)
+	var ok := false
+	var report := ""                   # the Chronicle's rule report
 	var task := -1
 	var chronicle: Object = null       # its own, made for it and let go with it
 
@@ -54,10 +64,14 @@ class Job extends RefCounted:
 		var t0: int = Time.get_ticks_msec()
 		var ch: Object = chronicle
 		if not cancelled:
-			if bool(ch.call(&"create_with", preset_path, world_seed, schema_path, sets)):
+			ok = bool(ch.call(&"create_with", preset_path, world_seed, schema_path, sets))
+			report = String(ch.call(&"get_rule_report"))
+			weighed = true
+			if ok:
 				_years(ch)
 			else:
 				out = {"ok": false, "error": String(ch.call(&"get_error"))}
+			out["report"] = report
 		ch = null
 		chronicle = null
 		out["ms"] = Time.get_ticks_msec() - t0
@@ -109,7 +123,7 @@ class Job extends RefCounted:
 			"hungry_share": float(hungry) / float(maxi(town_years, 1))}
 
 
-static func make(p_schema: Object, p_prologue: Callable) -> JourneyForecast:
+static func make(p_schema: M6SchemaConfig, p_prologue: Callable) -> JourneyForecast:
 	var f := JourneyForecast.new()
 	f.name = "RealmForecast"
 	f.schema_config = p_schema
@@ -158,19 +172,59 @@ func _ready() -> void:
 	add_theme_constant_override(&"separation", 2)
 	_head = _line("ForecastVerdict", &"SectionLabel")
 	_body = _line("ForecastWords", &"SubtitleLabel")
+	_clashes = VBoxContainer.new()
+	_clashes.name = "RuleClashes"
+	add_child(_clashes)
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			_let_go())
 
 
+## The rules that clash (RuleAdvice), once the player has set any: what cannot grow, what goes ill together, what was
+## lowered to fit, and a size above the tried one.
+func _tell_clashes(ok: bool, report: String) -> void:
+	_weighed = true
+	reckoned.emit(ok, report)
+	_clear_clashes()
+	var own: Dictionary = schema_config.get_user_overrides()
+	if not advice or own.is_empty():
+		return
+	var hits: Array = M6SchemaConfig.parse_rule_report(report)["hits"]
+	for hit: Dictionary in RuleAdvice.sorted(hits):
+		if String(hit["severity"]) != "info":
+			_clashes.add_child(RuleAdvice.row(schema_config, hit, _label(&""), _advice_taken))
+
+
+func _clear_clashes() -> void:
+	for c: Node in _clashes.get_children():
+		_clashes.remove_child(c)
+		c.queue_free()
+
+
+func _advice_taken() -> void:
+	var next: Control = self                     # the button goes: a pad player is not left standing nowhere
+	for _i in 12:
+		next = next.find_next_valid_focus()
+		if next == null or not is_ancestor_of(next):
+			break
+	if next != null and not is_ancestor_of(next):
+		next.grab_focus()
+	advice_taken.emit()
+
+
 func _line(nm: String, variation: StringName) -> Label:
-	var l := Label.new()
+	var l := _label(variation)
 	l.name = nm
+	add_child(l)
+	return l
+
+
+func _label(variation: StringName) -> Label:
+	var l := Label.new()
 	l.theme_type_variation = variation
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.custom_minimum_size = Vector2(240, 0)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(l)
 	return l
 
 
@@ -200,6 +254,8 @@ func _process(dt: float) -> void:
 		_let_go()
 		_asked = ask
 		_rest = 0.0
+		_weighed = false
+		_clear_clashes()
 		_say("waiting", {})
 	if _known.has(ask):
 		if state != "told" and state != "none":
@@ -208,6 +264,8 @@ func _process(dt: float) -> void:
 		if _rest >= REST_S:
 			_start(before)
 	else:
+		if _job.weighed and not _weighed:
+			_tell_clashes(_job.ok, _job.report)
 		_body.text = Words.w("menu.forecast.looking", {"n": _job.year, "of": YEARS})
 
 
@@ -233,6 +291,8 @@ func _start(before: int) -> void:
 func _say(p_state: String, r: Dictionary) -> void:
 	state = p_state
 	result = r
+	if r.has("report") and not _weighed:
+		_tell_clashes(bool(r["ok"]), String(r["report"]))
 	if p_state == "told":
 		_job = null
 		var v := verdict(r)

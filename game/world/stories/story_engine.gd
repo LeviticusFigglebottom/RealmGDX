@@ -50,6 +50,7 @@ const PRICE_CAP_BP := 2500       # the market's story price term stays within +-
 const STAGES_MIN := 8
 const STAGES_MAX := 12
 const ENDINGS_MIN := 3
+const PACK_STAGES_MIN := 2       # a mod's story may be short (V177)
 const BUILTIN_ENDS: Array[String] = ["refused", "left"]
 const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 ## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
@@ -81,6 +82,7 @@ var session: Object = null        # set by register(); never read by the pure mo
 static var _words: Dictionary = {}
 static var _lines: Dictionary = {}       # op_lint: static ok, the main thread's alone (a worker's own `ready` only shares StoryEngine.ready's name)
 static var _line_order: Array[String] = []       # op_lint: static ok, as _lines
+static var refused: Dictionary = {}       # op_lint: static ok, as _lines. A pack's broken line -> what is wrong with it
 
 
 # ------------------------------------------------------------------ registry (GameSession subsystem)
@@ -110,11 +112,14 @@ static func of(p_session: Object) -> StoryEngine:
 # ------------------------------------------------------------------ data
 
 static func words() -> Dictionary:
-	_theme_fresh()
+	_cache_lock.lock()
+	_theme_fresh_locked()
 	if _words.is_empty():
 		var raw: Variant = DataRoot.load_json(WORDS_PATH)
 		_words = themed(raw, WORDS_PATH) if raw is Dictionary else {}
-	return _words
+	var out := _words
+	_cache_lock.unlock()
+	return out
 
 
 static func word(path: String, args: Dictionary = {}) -> String:
@@ -126,33 +131,57 @@ static func word(path: String, args: Dictionary = {}) -> String:
 	return String(cur).format(args) if cur is String else path
 
 
-static func reload() -> void:
+## Not "reload": from outside that name is the script's own (Script.reload), which does nothing while an engine is alive.
+static func forget() -> void:
+	_cache_lock.lock()
+	_drop_locked()
+	_cache_lock.unlock()
+
+
+static func _drop_locked() -> void:
 	_words = {}
 	_lines = {}
-	_line_order.clear()
+	_line_order = []
 
 
-## Every line in data/stories/lines, by id. A file that does not parse or has the wrong schema is skipped here and
-## reported by validate_all().
+## Every line in data/stories/lines, by id: the game's own and those of the packs that are on. A file that does not parse
+## or has the wrong schema is skipped here and reported by validate_all(); a pack's line with anything wrong in it is
+## left out whole, and the log says what (`refused`).
 static func lines() -> Dictionary:
-	_theme_fresh()
+	_cache_lock.lock()
+	_theme_fresh_locked()
 	if _lines.is_empty():
-		var dir := DataRoot.path(LINES_DIR)
 		var files: Array[String] = []
-		var da := DirAccess.open(dir)
-		if is_instance_valid(da):
-			for f: String in da.get_files():
-				if f.ends_with(".json"):
-					files.append(f)
+		for f: String in DataPacks.files_at(DataRoot.path(LINES_DIR)):
+			if f.ends_with(".json"):
+				files.append(f)
 		files.sort()
+		refused.clear()
 		for f: String in files:
 			var raw: Variant = DataRoot.load_json(LINES_DIR.path_join(f))
 			if raw is Dictionary and String((raw as Dictionary).get("schema", "")) == LINE_SCHEMA:
 				var id := String((raw as Dictionary).get("id", ""))
+				var wrong := validate_line(raw, true) if is_packs(f) else ([] as Array[String])
+				if not wrong.is_empty():
+					refused[id] = wrong
+					push_warning("StoryEngine: the story in %s of \"%s\" is left out: %s" % [LINES_DIR.path_join(f), String(DataPacks.layer_with(LINES_DIR.path_join(f)).get("title", "")), "; ".join(PackedStringArray(wrong.slice(0, 4)))])
+					continue
 				if id != "" and not _lines.has(id):
 					_lines[id] = themed(raw, LINES_DIR.path_join(f))
 					_line_order.append(id)
-	return _lines
+	var out := _lines
+	_cache_lock.unlock()
+	return out
+
+
+## Whether the line file `f` is a pack's own (not the game's, changed or not).
+static func is_packs(f: String) -> bool:
+	return DataPacks.has_overlay(LINES_DIR.path_join(f)) and not FileAccess.file_exists(DataRoot.path(LINES_DIR.path_join(f)))
+
+
+## Whether the line is there now: a story a mod brought sleeps while the mod is off, and goes on when it is on again.
+static func is_here(line_id: String) -> bool:
+	return lines().has(line_id)
 
 
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
@@ -161,12 +190,13 @@ static func lines() -> Dictionary:
 const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note"]
 
 static var _words_theme := ""
+static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
 
 
 ## The cached words and lines follow the active theme: a theme change drops them so they are read again.
-static func _theme_fresh() -> void:
+static func _theme_fresh_locked() -> void:
 	if _words_theme != ThemeData.active_id():
-		reload()
+		_drop_locked()
 		_words_theme = ThemeData.active_id()
 
 
@@ -281,7 +311,8 @@ static func _placeholders(text: String) -> Array[String]:
 ## or more endings besides refusal, every target known, every stage reachable from the start, every ending reachable,
 ## no stage that cannot reach an ending, every speaker a role, every anchor known, every placeholder a role or a
 ## built-in word, adapt rules and clocks well formed, a way to refuse at the lead and to leave later.
-static func validate_line(def: Dictionary) -> Array[String]:
+## `short`: a pack's story, which may have few stages and one ending; everything else is asked of it too.
+static func validate_line(def: Dictionary, short := false) -> Array[String]:
 	var errs: Array[String] = []
 	var id := String(def.get("id", ""))
 	if String(def.get("schema", "")) != LINE_SCHEMA:
@@ -295,14 +326,15 @@ static func validate_line(def: Dictionary) -> Array[String]:
 	var ends: Dictionary = def.get("endings", {})
 	var roles: Dictionary = def.get("roles", {})
 	var anc := anchors()
-	if stages.size() < STAGES_MIN or stages.size() > STAGES_MAX:
-		errs.append("%s: %d stages (want %d-%d)" % [id, stages.size(), STAGES_MIN, STAGES_MAX])
+	var fewest := PACK_STAGES_MIN if short else STAGES_MIN
+	if stages.size() < fewest or stages.size() > STAGES_MAX:
+		errs.append("%s: %d stages (want %d-%d)" % [id, stages.size(), fewest, STAGES_MAX])
 	var real_ends := 0
 	for e: String in ends.keys():
 		if not (e in BUILTIN_ENDS):
 			real_ends += 1
-	if real_ends < ENDINGS_MIN:
-		errs.append("%s: %d endings (want %d or more)" % [id, real_ends, ENDINGS_MIN])
+	if real_ends < (1 if short else ENDINGS_MIN):
+		errs.append("%s: %d endings (want %d or more)" % [id, real_ends, 1 if short else ENDINGS_MIN])
 	if not stages.has(String(def.get("start", ""))):
 		errs.append("%s: start stage %s missing" % [id, String(def.get("start", ""))])
 	if not ends.has(String(def.get("orphan", ""))):
@@ -492,7 +524,7 @@ static func validate_line(def: Dictionary) -> Array[String]:
 
 ## Every line and every problem: {ok, lines: n, errors: [..]}. Also catches files that do not parse.
 static func validate_all() -> Dictionary:
-	reload()
+	forget()
 	var errs: Array[String] = []
 	var dir := DataRoot.path(LINES_DIR)
 	var da := DirAccess.open(dir)
@@ -531,7 +563,7 @@ func runs(s: int) -> Dictionary:
 func active_count(s: int) -> int:
 	var n := 0
 	for r: Dictionary in (_slot(s)["runs"] as Dictionary).values():
-		if String(r.get("state", "")) == "active":
+		if String(r.get("state", "")) == "active" and is_here(String(r.get("line", ""))):
 			n += 1
 	return n
 
@@ -806,6 +838,10 @@ func step_day(snap: Dictionary, d: int) -> void:
 		ids.sort()
 		for lid: String in ids:
 			var run: Dictionary = runs(s)[lid]
+			if not is_here(lid):
+				if String(run.get("state", "")) == "lead":
+					runs(s).erase(lid)
+				continue
 			if String(run.get("state", "")) == "done":
 				_step_after(snap, s, run, d)
 			if not (String(run.get("state", "")) in ["lead", "active"]):
@@ -995,6 +1031,8 @@ func ready(run: Dictionary) -> bool:
 	if not (String(run.get("state", "")) in ["lead", "active"]):
 		return false
 	var st := stage_of(run)
+	if st.is_empty():
+		return false
 	if day < int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)):
 		return false
 	return minutes_to_hours(st) == 0
@@ -1316,6 +1354,10 @@ func journal(s: int) -> Array:
 	for lid: String in ids:
 		var run: Dictionary = runs(s)[lid]
 		var def := line(lid)
+		if def.is_empty():
+			if String(run["state"]) == "active":
+				out.append({"line": lid, "title": lid, "state": "asleep", "stage": String(run["stage"]), "who": "", "where": "", "why": word("asleep"), "clock_days": -1})
+			continue
 		var st := stage_of(run)
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),

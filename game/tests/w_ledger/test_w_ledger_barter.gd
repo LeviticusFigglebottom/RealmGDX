@@ -109,7 +109,8 @@ func _go() -> void:
 	menu.set_wizard_step(MainMenu.STEP_REALM)
 	await _frames(2)
 	var btn := menu.find_child("ThemeSelectButton_%s" % theme_id, true, false) as Button
-	if btn != null:
+	var offered := btn != null      # the page is made anew when the setting changes, its button with it
+	if offered:
 		btn.pressed.emit()
 	menu.select_preset("old_empire")
 	menu.set_world_seed(9)
@@ -119,8 +120,8 @@ func _go() -> void:
 	for _i in 20:
 		await physics_frame
 	var v := launcher.active_world as LivingValley
-	u.check(btn != null and bool(launch.get("ok", false)) and v != null and v.session != null and ThemeData.active_id() == theme_id,
-		"New Journey in '%s' opens the walked valley" % theme_id, launch.get("error", ""))
+	u.check(offered and bool(launch.get("ok", false)) and v != null and v.session != null and ThemeData.active_id() == theme_id,
+		"New Journey in '%s' opens the walked valley" % theme_id, [offered, launch.get("ok"), launch.get("error", ""), v != null, ThemeData.active_id()])
 	if v == null or v.session == null:
 		quit(u.finish())
 		return

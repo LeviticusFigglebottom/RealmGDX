@@ -177,6 +177,14 @@ func _stall() -> void:
 		# fall net carried him away from the stall before he could press.
 		front.y = v.world.ground_y_at(front.x, front.z)
 		v.player_actor.global_position = front
+		# He faces the keeper over the counter, as a player who walked up does. Left with the way he looked last (at the last
+		# talk or door), the keeper was behind him, and the key rightly had nothing to say.
+		for o: Dictionary in dp.observers():
+			var at: Vector3 = o.pos
+			if ValleyPeople.is_manning(o) and Vector2(at.x - front.x, at.z - front.z).length() < ValleyDeedsPresenter.KEEPER_REACH_M:
+				v.player_actor.face_yaw = ResidentTalk.yaw_toward(front, at)
+				v.player_ctrl.cam_yaw = atan2(-(at.x - front.x), -(at.z - front.z))
+				break
 		await h.settle(8)
 		await h.pad(JOY_BUTTON_X)
 		await h.settle(3)

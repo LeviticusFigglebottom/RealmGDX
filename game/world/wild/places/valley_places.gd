@@ -255,6 +255,7 @@ func nest_state(lv: Node, id: String) -> Dictionary:
 	var st := store(lv)
 	if st == null:
 		return {}
+	wn.rules = JourneyWilds.den_scales(JourneyWilds.rules_of(_session(lv)))
 	if not st.nests.has(id):
 		var f := wn.fresh_state(id)
 		f["day"] = today(lv)
@@ -1214,10 +1215,23 @@ func _raids_word(id: String, ns: Dictionary, day: int) -> String:
 
 
 func _yield_words(goods: Array) -> String:
+	if goods.is_empty():
+		return "nothing worth carrying home"
 	var parts: Array[String] = []
 	for g: Dictionary in goods:
 		parts.append(wp.item_name(String(g["id"])) if int(g.get("count", 1)) <= 1 else "%d x %s" % [int(g["count"]), wp.item_name(String(g["id"]))])
 	return ", ".join(parts)
+
+
+## What the hero brings home of `goods` under New Journey's rule on gathering; what comes to nothing is left out.
+func _brought_home(lv: Node, goods: Array, key: int, day: int, n: int) -> Array:
+	var out: Array = []
+	for i in goods.size():
+		var g: Dictionary = goods[i]
+		g["count"] = JourneyWilds.gathered(_session(lv), int(g.get("count", 1)), RealmRng.draw_f01(_seed(lv), key + i, STREAM_HUNT, day, 16384 + n))
+		if int(g["count"]) > 0:
+			out.append(g)
+	return out
 
 
 func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
@@ -1247,7 +1261,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				p = minf(0.95, p + LUCK_STALK)
 			out["chance"] = p
 			if RealmRng.draw_f01(_seed(lv), key, STREAM_HUNT, day, slot * 64 + n_today) < p and wn.take(id, ns, 1) == 1:
-				var goods: Array = (wn.rec(id).get("yield", []) as Array).duplicate(true)
+				var goods := _brought_home(lv, (wn.rec(id).get("yield", []) as Array).duplicate(true), key, day, slot * 64 + n_today)
 				give(lv, goods)
 				out["taken"] = 1
 				out["goods"] = goods
@@ -1277,6 +1291,7 @@ func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 					var goods: Array = []
 					for g: Dictionary in (wn.rec(id).get("yield", []) as Array):
 						goods.append({"id": String(g["id"]), "count": int(g.get("count", 1)) * caught})
+					goods = _brought_home(lv, goods, key, day, 8192 + slot)
 					give(lv, goods)
 					out["taken"] = caught
 					out["goods"] = goods
@@ -1381,7 +1396,7 @@ func _calm_pack(lv: Node) -> void:
 		return
 	for id: String in wn.ids:
 		if String(wn.rec(id).get("fight", "")) == "live_pack":
-			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv))
+			ce.call(&"set_wolves_lie_low", int(nest_state(lv, id).get("paused_until", -1)) > today(lv) or is_zero_approx(wn.rule("keep")))
 
 
 ## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too.

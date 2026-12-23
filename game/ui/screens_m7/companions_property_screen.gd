@@ -980,23 +980,9 @@ func _render_overview_tab() -> void:
 		hbtn.pressed.connect(set_selected_hearth.bind(_selected_building_id))
 		arow.add_child(hbtn)
 
-		var stw_sel := get_property_stewardship(_selected_building_id)
-		var lbtn := Button.new()
-		lbtn.name = "LeasePropBtn"
-		lbtn.text = tr_key("ui.cp.btn_end_lease") if bool(stw_sel["leased"]) else tr_key("ui.cp.btn_lease")
-		lbtn.theme_type_variation = "PrimaryButton"
-		lbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_apply_compact_btn(lbtn, 4, 2)
-		lbtn.pressed.connect(toggle_property_lease.bind(_selected_building_id))
-		arow.add_child(lbtn)
-
-		var tbtn := Button.new()
-		tbtn.name = "TransferPropBtn"
-		tbtn.text = tr_key("ui.cp.btn_transfer")
-		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_apply_compact_btn(tbtn, 4, 2)
-		tbtn.pressed.connect(transfer_property_deed.bind(_selected_building_id, -1))
-		arow.add_child(tbtn)
+		# No Lease and no Transfer here (cloud X, LIFE_GAPS plan 2): the lease lived in the page and was never paid, and
+		# Transfer gave the house to the bailiff in one press, unpaid. A room is let at the house's own door (ValleyHomes).
+		# toggle_property_lease and transfer_property_deed stay for the callers that wire them.
 
 
 func _render_companions_tab() -> void:

@@ -139,7 +139,12 @@ func _build() -> void:
 	_menu_scroll.follow_focus = true
 	_menu_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(_menu_scroll)
-	_menu_scroll.add_child(_main_view)
+	# The buttons and the question that takes their place share the scroll: under it, the question ran off the screen.
+	var list := VBoxContainer.new()
+	list.name = "PauseMenuList"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_scroll.add_child(list)
+	list.add_child(_main_view)
 
 	_menu_buttons.clear()
 
@@ -237,7 +242,7 @@ func _build() -> void:
 	_menu_buttons.append(_btn_quit)
 
 	_leave_q = LeaveQuestion.new()
-	v.add_child(_leave_q)
+	list.add_child(_leave_q)
 	_leave_q.build(func(txt: String, node_name: String, cb: Callable, primary: bool) -> Button:
 		var b := _make_button(txt, cb)
 		b.name = node_name
@@ -357,15 +362,16 @@ func _apply_theme() -> void:
 	_panel.add_theme_stylebox_override(&"panel", arch)
 	var inner := rect.size - arch.get_minimum_size()
 	# Honour the player's text size as far as the arch allows: first tighten the spacing, then step the size down.
+	_eyebrow.visible = true
 	var want := Metrics.text_scale(text_scale)
 	var eff := want
 	var tight := false
 	while true:
 		_style_column(eff, tight)
-		var list_h := _main_view.get_combined_minimum_size().y
+		var list_h := maxf(_main_view.get_combined_minimum_size().y, _leave_q.get_combined_minimum_size().y if _leave_q.visible else 0.0)
 		_menu_scroll.custom_minimum_size.y = 0.0
 		var need := _root_vbox.get_combined_minimum_size()
-		_menu_scroll.custom_minimum_size.y = maxf(120.0, minf(list_h, inner.y - need.y))
+		_menu_scroll.custom_minimum_size.y = maxf(100.0, minf(list_h, inner.y - need.y))
 		need.y += list_h
 		if (need.x <= inner.x + 0.5 and need.y <= inner.y + 0.5) or (tight and eff <= 0.85):
 			break
@@ -374,6 +380,9 @@ func _apply_theme() -> void:
 		else:
 			eff = maxf(0.85, eff - 0.05)
 	_effective_scale = eff
+	# Still too tall (a place's long line on the lowest canvas): the small words over the name go first.
+	if _root_vbox.get_combined_minimum_size().y > inner.y + 0.5:
+		_eyebrow.visible = false
 	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_panel.position = rect.position.round()
 	_panel.size = rect.size.round()

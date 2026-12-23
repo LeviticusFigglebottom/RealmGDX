@@ -19,10 +19,23 @@ static func schema() -> M6SchemaConfig:
 	return _schema
 
 
-## The page's entries, in order: {kind: start | changed | head | rule, key, name, value, was, doc}.
-static func entries(preset: String, seed_val: int, overrides: Dictionary) -> Array[Dictionary]:
+## What a realm is called: its own name, or custom once the player changed a rule of it (docs/GAME_PLAN.md 5.2). `way`:
+## the rules the chosen way to begin sets by itself (experiences.json `rules`), which are nobody's change.
+static func realm_name(label: String, overrides: Dictionary, way: Dictionary) -> String:
+	return Words.w("menu.realm.custom", {"realm": label}) if changed_count(overrides, way) > 0 else label
+
+
+static func changed_count(overrides: Dictionary, way: Dictionary) -> int:
+	var n := 0
+	for key: String in overrides:
+		n += int(schema().is_offered(key) and not (way.has(key) and M6SchemaConfig._values_equal(overrides[key], way[key])))
+	return n
+
+
+## The page's entries, in order: {kind: start | changed | head | rule, key, name, value, was, doc, by_way}.
+static func entries(preset: String, seed_val: int, overrides: Dictionary, way: Dictionary = {}) -> Array[Dictionary]:
 	var sc := schema()
-	var out: Array[Dictionary] = [{"kind": "start", "key": "", "name": String(sc.get_preset(preset).get("label", M6SchemaConfig.option_label(preset))), "value": str(seed_val)}]
+	var out: Array[Dictionary] = [{"kind": "start", "key": "", "name": "", "value": str(seed_val)}]
 	var usual := LiveCadence.with_live_knobs(Knobs.world_rules(preset, {}))
 	var changed: Array[Dictionary] = []
 	var by_group: Dictionary = {}
@@ -32,16 +45,20 @@ static func entries(preset: String, seed_val: int, overrides: Dictionary) -> Arr
 			continue
 		var was: Variant = usual.get(key, kd.get("default"))
 		var now: Variant = overrides.get(key, was)
+		var plain := JourneyWords.page_line(key)        # the line it had on New Journey's page
 		var row := {"kind": "rule", "key": key, "name": sc.rule_label(key), "value": value_words(kd, now), "was": value_words(kd, was),
-			"doc": String(M6SchemaConfig.RULE_DOCS.get(key, M6SchemaConfig._player_doc(String(kd.get("doc", "")))))}
+			"doc": plain if plain != "" else String(M6SchemaConfig.RULE_DOCS.get(key, M6SchemaConfig._player_doc(String(kd.get("doc", "")))))}
 		if not M6SchemaConfig._values_equal(now, was):
 			row["kind"] = "changed"
+			row["by_way"] = way.has(key) and M6SchemaConfig._values_equal(now, way[key])
 			changed.append(row)
 			continue
 		var gid := String(kd.get("group", ""))
 		if not by_group.has(gid):
 			by_group[gid] = []
 		(by_group[gid] as Array).append(row)
+	var label := String(sc.get_preset(preset).get("label", M6SchemaConfig.option_label(preset)))
+	out[0]["name"] = label if changed.all(func(r: Dictionary) -> bool: return bool(r["by_way"])) else Words.w("menu.realm.custom", {"realm": label})
 	out.append_array(changed)
 	for g: Dictionary in sc.groups_ordered:
 		var rows: Array = by_group.get(String(g["id"]), [])
@@ -53,7 +70,14 @@ static func entries(preset: String, seed_val: int, overrides: Dictionary) -> Arr
 
 
 static func of_session(session: Object) -> Array[Dictionary]:
-	return entries(String(session.get(&"preset_name")), int(session.get(&"world_seed")), Knobs.overrides_of(session))
+	return entries(String(session.get(&"preset_name")), int(session.get(&"world_seed")), Knobs.overrides_of(session), way_rules(session))
+
+
+## The rules this journey's way to begin set by itself.
+static func way_rules(session: Object) -> Dictionary:
+	var j: Variant = session.get(&"journey")
+	var way: Variant = (j as Dictionary).get("experience") if j is Dictionary else null
+	return JourneyExperiences.find(String((way as Dictionary).get("id", ""))).get("rules", {}) if way is Dictionary else {}
 
 
 ## A rule's value as New Journey words it.
