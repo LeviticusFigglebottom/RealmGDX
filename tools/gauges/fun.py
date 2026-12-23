@@ -39,6 +39,7 @@ MEASURES = [
     ("longest empty stretch", "The longest play time between two new things: a prompt, notice, spoken line, offer, place name, errand, mark, foe, wound or gain he has not had before (views of the land cannot be counted)."),
     ("empty hours", "How often an hour of the game's clock (75 seconds of play) went by awake without one new thing."),
     ("walking, reading, acting, waiting", "Each second of play is one of these: moving; a page or talk open; a foe on him, a swing or a key; none of them."),
+    ("longest under one goal line", "The longest play time in which the goal line on the screen said the same (an errand he cannot do, or does not know how to)."),
     ("repeated lines an hour", "Lines spoken to him or in his hearing, word for word as one he heard before, for each hour of play."),
     ("repeated errands an hour", "Errands offered that are an earlier one with only the names changed (\"Bread for X\", \"Bread for Y\"), for each hour of play."),
     ("failures that lead on", "Of his falls, lost bouts and refused choices, those after which the game gave a new goal, errand, mark, rumour or journal line within a minute of play."),
@@ -251,8 +252,8 @@ class Journey:
                 what = "lost a bout" if self.spar(r) else "fell"
             elif r["k"] == "outcome" and not r["changed"] and not ASKING.search(r["id"]) and REFUSED.search(r["said"]):
                 what = "refused"
-            elif r["k"] == "used" and not r["answered"]:
-                what = "no answer to E"
+            elif r["k"] == "used" and not r["answered"] and not any(q["text"] != r["prompt"] and -1.0 <= q["t"] - r["t"] <= 0.2 for q in self.of("prompt")):
+                what = "no answer to E"                  # (mounting a horse changes nothing but the words of the prompt)
             elif r["k"] == "quest" and r["status"] in ("failed", "moot"):
                 what = "errand lost"
             elif r["k"] == "goal_stuck":
@@ -300,6 +301,7 @@ def table(js):
         rows.append([n + " (min of play / game min)"] + [when(j, n) for j in js])
     rows.append(["longest empty stretch, min of play"] + [f"{j.empty['s'] / 60:.1f}" for j in js])
     rows.append(["empty hours of the clock, of all awake"] + [f"{j.empty_hours} of {j.play / HOUR_S:.0f}" for j in js])
+    rows.append(["longest under one goal line, min of play"] + [f"{goal_still(j)[0] / 60:.0f}" for j in js])
     rows.append(["different real choices offered an hour of play"] + [f"{j.choices / (j.play / 3600):.0f}" for j in js])
     for c in PLAY:
         rows.append([c] + [f"{100 * j.secs[c] / max(1, j.play):.0f}%" for j in js])
@@ -317,6 +319,28 @@ def table(js):
     return "\n".join(out + ["| " + " | ".join(r) + " |" for r in rows])
 
 
+def goal_still(j):
+    """The longest play time with one and the same goal line on the screen, and that line."""
+    g = [(r["p"], r["text"]) for r in j.of("goal")] + [(j.play, "")]
+    return max(((b[0] - a[0], a[1]) for a, b in zip(g, g[1:])), default=(0.0, ""))
+
+
+def alike(js):
+    """How much of what one journey showed him the other showed too, word for word (names of people and towns are words too)."""
+    def words(j):
+        return {norm(r["text"]) for r in j.of("prompt", "notice", "line", "goal")} - {""}
+
+    out = ["\n**The same player twice: of all different prompts, notices, lines and goals the two journeys showed, so many were word for word in both**\n"]
+    for i, a in enumerate(js):
+        for b in js[i + 1:]:
+            x, y = a.head, b.head
+            if x["who"] == y["who"] and (x["preset"] == y["preset"]) != (x["seed"] == y["seed"]):
+                s, t = words(a), words(b)
+                what = "another world" if x["preset"] != y["preset"] else "another seed"
+                out.append(f"- {what}: {x['who']}, {x['preset']} {x['seed']} and {y['preset']} {y['seed']}: {100 * len(s & t) / max(1, len(s | t)):.0f}% ({len(s & t)} of {len(s | t)})")
+    return "\n".join(out) if len(out) > 1 else ""
+
+
 def details(js):
     out = []
     for j in js:
@@ -330,6 +354,7 @@ def details(js):
         out.append("- emptiest: " + "; ".join(f"{x['s'] / 60:.1f} min from {clock(j, x['g0'])} ({', '.join(f'{k} {v / 60:.1f}' for k, v in x['doing'].most_common(2))}), ended by a {x['ends']}" for x in top))
         out.append("- lines most repeated: " + "; ".join(f"{n}x \"{t[:70]}\"" for t, n in j.top_lines))
         out.append("- notices most repeated: " + "; ".join(f"{n}x \"{t[:70]}\"" for _b, n, t in sorted(j.again, key=lambda x: -x[1])[:3]))
+        out.append(f"- the goal line that stood longest: {goal_still(j)[0] / 60:.0f} min, \"{goal_still(j)[1]}\"")
         rep = [f"{n}x \"{k}\"" for k, n in j.errand_kinds.most_common(4) if n > 1]
         out.append("- errands repeated: " + ("; ".join(rep) or "none"))
         f = collections.Counter((a, b) for a, b, _r in j.failures)
@@ -443,9 +468,9 @@ def self_test_count(out):
             got = {"play": round(j.play), "first choice": round(j.first["first choice"][0]), "words": j.first["first choice"][2], "told": round(j.first["first choice that told"][0]),
                    "danger": round(j.first["first danger"][0]), "reward": round(j.first["first reward"][0]), "surprise": j.first["first surprise"][2], "empty": round(j.empty["s"]),
                    "walking": round(j.secs["walking"]), "reading": round(j.secs["reading"]), "acting": round(j.secs["acting"]), "waiting": round(j.secs["waiting"]), "helped": round(j.secs["helped"]),
-                   "lines repeated": j.repeated_lines, "errands": j.errand_n, "errands repeated": j.repeated_errands, "falls": [f[1] for f in j.failures], "notices": j.notices}
+                   "lines repeated": j.repeated_lines, "errands": j.errand_n, "errands repeated": j.repeated_errands, "falls": [f[1] for f in j.failures], "notices": j.notices, "goal stood": round(goal_still(j)[0])}
             want = {"play": 1200, "first choice": 60, "words": "a card", "told": 120, "danger": 420, "reward": 360, "surprise": "A bell rings.", "empty": 60,
-                    "walking": 600, "reading": 240, "acting": 120, "waiting": 240, "helped": 100, "lines repeated": 1, "errands": 2, "errands repeated": 1, "falls": [True, False], "notices": 2}
+                    "walking": 600, "reading": 240, "acting": 120, "waiting": 240, "helped": 100, "lines repeated": 1, "errands": 2, "errands repeated": 1, "falls": [True, False], "notices": 2, "goal stood": 690}
             for k in want:
                 if got[k] != want[k]:
                     good = False
@@ -487,6 +512,7 @@ def main():
     print(f"Commit {sha}, {datetime.date.today()}. Headless; nothing here judges the look, the sound or the frame rate.\n")
     print(table(js))
     print(details(js))
+    print(alike(js))
     print("\nWhat each row means:\n\n" + "\n".join(f"- **{n}**: {d}" for n, d in MEASURES))
     print("\nA fault is: " + "; ".join(FAULTS) + ".")
     missing = len(paths) - len(js) + sum(1 for j in js if j.end is None)
