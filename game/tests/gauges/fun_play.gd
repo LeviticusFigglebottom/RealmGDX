@@ -633,7 +633,7 @@ func lessons() -> void:
 		if step() != "yard" or done() or night():
 			return
 		pg = ValleyOrientation.of(p.v).line().state(0).get("progress", {})
-		if int(pg.get("guard", 0)) >= 2 and int(pg.get("parry", 0)) >= 2 and int(pg.get("heavy", 0)) >= 1:
+		if int(pg.get("guard", 0)) >= 2 and int(pg.get("parry", 0)) >= 2:
 			break
 		var at: Dictionary = p.v.combat_encounters.get_target_status("duelist_ser_aldric")
 		await p.go(at.get("pos", Vector3(34, 0, 16)), 1.8)
@@ -658,6 +658,15 @@ func lessons() -> void:
 		p.ev("fight", {"downed": r.downed, "hp0": r.hp0, "hp1": r.hp1, "kills": r.kills, "secs": r.secs, "spar": true})
 		p.ev("lessons", {"done": ValleyOrientation.of(p.v).line().state(0).get("progress", {})})
 		await up()
+	pg = ValleyOrientation.of(p.v).line().state(0).get("progress", {})
+	if step() == "yard" and int(pg.get("heavy", 0)) < 1:       # the heavy blow, at the straw man: he keeps still
+		var post := Vector3(31.4, 0, 13.3)
+		await p.go(post, 1.6)
+		for _k in 3:
+			p.look_at(post)
+			await p.wait_frames(8)
+			await hold(0.8)
+			await p.wait_frames(40)
 	await p.go(Vector3(26.5, 0, 13.4), 0.5)
 	var hits: Array = []                             # what his shots met, for the journal
 	var on_hit := func(h: Dictionary) -> void: hits.append("%s %s" % [h.get("source", "?"), h.get("target_id", "?")])
