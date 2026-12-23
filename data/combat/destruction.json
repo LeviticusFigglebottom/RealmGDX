@@ -23,15 +23,21 @@
     "doc": "cap on cells touched per hit (perf guardrail, like magic's cap per cast)"
   },
   "places": {
-    "doc": "What a blow breaks in a dungeon (SiteBreak): the shut wooden doors and the crates and barrels. work = the weapon's voxel_power x its damage types' share x vs_type[type][class], a heavy blow x heavy. `whole` is what it takes; a blow whose light work is under `bites` does nothing to it (a sword does not open an oak door). noise_m: how far each blow is heard, and the last one. A door of iron bars, a seal and a secret wall give to nothing.",
+    "doc": "What a blow breaks in a dungeon (SiteBreak): the shut wooden doors and the crates and barrels. work = the weapon's voxel_power x its damage types' share x vs_type[type][class], a heavy blow x heavy. `whole` is what it takes; a blow whose light work is under `bites` does nothing to it (a sword does not open an oak door). noise_m: how far each blow is heard, and the last one. Whoever is in the room on either side of a door hears it however far off he stands. A door of iron bars, a seal, a secret wall and an iron-bound door give to nothing: iron-bound (SiteMission.bound) is the door a riddle guards and the last one before the lord of the place, unless the plan's lock says `bound` itself. A crate looked into gives what it holds; a broken one loses it spoils_pct of the time.",
     "heavy": 1.5,
     "door": { "class": "timber", "whole": 6.0, "bites": 0.7, "noise_m": 9.0, "noise_broken_m": 18.0 },
     "crate": { "class": "furniture", "whole": 1.6, "bites": 0.0, "noise_m": 4.0, "noise_broken_m": 7.0 },
     "barrel": { "class": "furniture", "whole": 1.6, "bites": 0.0, "noise_m": 4.0, "noise_broken_m": 7.0 },
     "least_blows_share": 0.25,
-    "holds": { "share_pct": 45, "things": ["torch", "torch", "bandages", "bread", "cheese", "salted_provisions", "small_beer", "rope"] },
+    "holds": { "share_pct": 45, "spoils_pct": 50, "things": ["torch", "torch", "bandages", "bread", "cheese", "salted_provisions", "small_beer", "rope"] },
     "text": {
       "stout": "The edge skips off the planks. It wants an axe or a hammer.",
+      "bound": "The blow rings off the iron. Bands this thick give to a key and to nothing else.",
+      "bound_lock": "It is locked, and bound with iron. No axe opens this one: the key must be somewhere below.",
+      "look": "[@interact] Look inside",
+      "holds": "Inside: %s.",
+      "empty": "Nothing in it.",
+      "spoiled": "Whatever was in it is spoiled.",
       "splits": "The planks are splitting.",
       "broken_door": "The door is down.",
       "found": "Among the splinters: %s."

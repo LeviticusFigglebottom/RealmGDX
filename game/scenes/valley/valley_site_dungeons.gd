@@ -435,7 +435,8 @@ static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
 		for id: Variant in st.get(pair[1], []):
 			out.append("%s:%s" % [pair[0], String(id)])
 	for id: Variant in st.get("broken", []):
-		out.append(String(id))
+		if not String(id).begins_with(SiteBreak.LOOKED):
+			out.append(String(id))
 	out.sort()
 	return out
 
@@ -995,7 +996,7 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 		if p.distance_to(w) <= LINK_REACH_M and d < bd:
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
-	return best
+	return best if not best.is_empty() else SiteBreak.unlooked_near(self, slot, w)
 
 
 ## True when the voxel under `w` in slot `slot` is open lava (SiteDungeonBuilder.hazard_ids).
@@ -1055,6 +1056,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		return SiteLive.prompt(sp, solved)
 	if String(u.kind) == "h":
 		return puzzle_stage(slot).prompt(String(u.id).substr(2)) if puzzle_stage(slot) != null else ""
+	if String(u.kind) == "thing":
+		return String((SiteBreak.rules().get("text", {}) as Dictionary).get("look", ""))
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	var pl := SitePostsLive.here(slots[slot])   # cloud DB: a thing that asks says what, before it is paid
@@ -1139,6 +1142,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 		if bl is DbBossLive and is_instance_valid(bl):
 			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
 		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
+	if point_id.begins_with("t|"):
+		return SiteBreak.look_in(self, slot, player_slot, point_id.substr(2))
 	if point_id.begins_with(EarthWaysHeap.POINT):   # lane DG ways: the dungeons lane's heap, with a tool in the pack
 		var stage: Variant = (slots[slot] as Dictionary).get("stage", null)
 		var by_tool := EarthWaysHeap.press(self, slot, player_slot, Callable(stage as Object, &"use").bind(point_id.substr(2), player_slot) if stage is Object else Callable())
@@ -1167,6 +1172,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	if not bool(ps.ok):
 		if out.why == "no_key" and String(out.text) == "":
 			out.text = where_the_key(st.plan, point_id.trim_prefix("lock:"))
+			if SiteBreak.is_bound(st.built, point_id):
+				out.text = (String(out.text) + " " + String((SiteBreak.rules().get("text", {}) as Dictionary).get("bound_lock", ""))).strip_edges()
 		return out
 	for step: Array in ps.steps:
 		var r: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",

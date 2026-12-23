@@ -7,6 +7,10 @@ extends SceneTree
 ##   SB4  each blow is heard: a dweller near by who had noticed nobody comes; one far off does not
 ##   SB5  a crate breaks, stays broken when the level is built again and in a saved and read back state; what it held is
 ##        the same each time and lands in the pack; an old save without the set reads as before
+##   SB8  looking into a crate gives what it holds and calls nobody; once only, and a blow after it finds nothing. Breaking
+##        never gives more than looking: it spoils about half
+##   SB9  a door a riddle guards, and the last one before the lord, is bound with iron: it looks it, no axe opens it, the
+##        key does; the others have no iron and give. Whoever is in the room behind a door hears the blow on it
 ##   SB6  a foe in reach comes before the door
 ##   SB7  combat.destruction off: the wood is left alone
 ##   SBF  planted: without the thing handed to the swing nothing breaks
@@ -70,7 +74,7 @@ func _table() -> void:
 
 
 ## The first level with a thing of `kind` still whole: {slot, level, thing}.
-func _find(kind: String) -> Dictionary:
+func _find(kind: String, bound := false) -> Dictionary:
 	for e: Dictionary in lv.world.region.design.entrances:
 		var s := int(e["slot"])
 		var st0 := sd.state(s) if sd != null else {}
@@ -80,7 +84,7 @@ func _find(kind: String) -> Dictionary:
 				continue
 			sd = lv.world.site_dungeons
 			for t: Dictionary in SiteBreak.things(sd, s):
-				if String(t.kind) == kind and (kind != "door" or String(t.id).begins_with("lock:")):
+				if String(t.kind) == kind and (kind != "door" or (String(t.id).begins_with("lock:") and bool(t.get("bound", false)) == bound)):
 					var at := _before(s, t)
 					if at.is_finite():
 						return {slot = s, level = l, thing = t, at = at}
@@ -169,6 +173,90 @@ func _told(line: String) -> bool:
 		if (n as RichTextLabel).get_parsed_text().contains(line) or (n as RichTextLabel).text.contains(line):
 			return true
 	return false
+
+
+## SB8: his hand in a crate, by the key.
+func _look_in() -> void:
+	var k := _find("barrel")
+	if k.is_empty():
+		k = _find("crate")
+	if k.is_empty():
+		_ok("SB8", false, "there is one to look into")
+		return
+	var slot := int(k.slot)
+	var st := sd.state(slot)
+	var id := String(k.thing.id)
+	await _stand(k)
+	_hush(slot)
+	var foes: Variant = st.get("bestiary", null)
+	if foes is DungeonBestiary:
+		for rec: Dictionary in (foes as DungeonBestiary).occupants:
+			rec.awake = false
+			rec.called_slot = -1
+	# straight to the thing: a clue or a chest in reach would come first at the key
+	var u := SiteBreak.unlooked_near(sd, slot, a.global_position)
+	_ok("SB8", String(u.get("id", "")) == "t|" + id and sd.use_prompt(slot, u).contains("Look inside"), "in reach of the hand he is asked to look inside (%s)" % str(u))
+	var r := sd.use_point(slot, "t|" + id, lv.local_slot)
+	var called := foes is DungeonBestiary and (foes as DungeonBestiary).occupants.any(func(o: Dictionary) -> bool: return int(o.called_slot) >= 0)
+	_ok("SB8", bool(r.ok) and String(r.text) != "" and not called, "he looks (%s) and nobody hears it" % String(r.text))
+	_ok("SB8", not bool(sd.use_point(slot, "t|" + id, lv.local_slot).ok) and String(SiteBreak.unlooked_near(sd, slot, a.global_position).get("id", "")) != "t|" + id, "a second look is not offered")
+	await _give("wpn.heavy.axe")
+	var s := await _swing(k, 5)
+	_ok("SB8", bool((s[1] as Dictionary).get("broken", false)) and String(s[1].found) == "" and not bool(s[1].spoiled), "broken after it, it holds nothing more %s" % str(s[1]))
+
+
+## The voxels of a door that are iron, as a share of it.
+func _iron(slot: int, t: Dictionary) -> float:
+	var built: Dictionary = sd.state(slot).built
+	var o: Vector3i = built.origin
+	var ids: Array = (built.pal as VoxelPalette).groups[&"iron"]
+	var n := 0
+	var fe := 0
+	for x in range(int(t.lo.x), int(t.hi.x)):
+		for y in range(int(t.lo.y), int(t.hi.y)):
+			for z in range(int(t.lo.z), int(t.hi.z)):
+				var v := (built.volume as VoxelVolume).get_voxel(x - o.x, y - o.y, z - o.z)
+				if v == 0:
+					continue
+				n += 1
+				fe += int(v in ids)
+	return float(fe) / float(maxi(n, 1))
+
+
+func _bound_door(save: SiteDungeonSave) -> void:
+	var d := _find("door", true)
+	_ok("SB9", not d.is_empty(), "there is a door bound with iron (%s)" % str(d.get("thing", {}).get("id", "")))
+	if d.is_empty():
+		return
+	var slot := int(d.slot)
+	var site := String(sd.state(slot).site_id)
+	var ref := String(d.thing.id).substr(5)
+	var look := _iron(slot, d.thing)
+	await _stand(d)
+	var foes: Variant = sd.state(slot).get("bestiary", null)
+	var e := SiteMission._edge_by_id(sd.state(slot).plan, String(d.thing.edge))
+	if foes is DungeonBestiary:
+		var behind := 0
+		for rec: Dictionary in (foes as DungeonBestiary).occupants:
+			rec.awake = false
+			rec.called_slot = -1
+			behind += int(String(rec.room_id) in [String(e.a), String(e.b)])
+		var came := SiteBreak.hear(sd.state(slot), sd, slot, a.global_position, lv.local_slot, 0.0, String(d.thing.edge))
+		_ok("SB9", came == behind, "of those behind the door all hear it, however far (%d of %d)" % [came, behind])
+	_hush(slot)
+	await _give("wpn.heavy.great_axe")
+	var s := await _swing(d, 9)
+	_ok("SB9", bool((s[1] as Dictionary).get("bound", false)) and not save.is_lock_open(site, ref) and _told(String(SiteBreak.rules().text.bound)), "nine blows of a great axe do nothing to it, and he is told (%d)" % int(s[0]))
+	var r := sd.use_point(slot, "lock:" + ref, lv.local_slot)
+	_ok("SB9", not bool(r.ok) and String(r.text) == String(SiteBreak.rules().text.bound_lock), "the lock says that it is the key it wants")
+	save.take_key(lv.local_slot, site, ref)
+	_ok("SB9", bool(sd.use_point(slot, "lock:" + ref, lv.local_slot).ok) and save.is_lock_open(site, ref), "and the key opens it")
+	var w := _find("door")
+	if w.is_empty():
+		print("     every other locked door is down: the plain one cannot be looked at")
+		return
+	var plain := _iron(int(w.slot), w.thing)
+	_ok("SB9", look > 0.3 and plain < 0.05, "iron in the bound door %.2f, in the plain one %.2f" % [look, plain])
 
 
 func _run() -> void:
@@ -265,9 +353,21 @@ func _run() -> void:
 		var n0 := (led.slot_state(lv.local_slot).get("items", {}) as Dictionary).size() if led.slot_state(lv.local_slot).get("items", {}) is Dictionary else 0
 		var held := 0
 		for i in 40:
-			held += int(SiteBreak._found(sd, "probe", lv.local_slot, "crate:%d" % i) != "")
+			held += int(SiteBreak._found(sd, "probe", lv.local_slot, "crate:%d" % i, false) != "")
 		print("     40 crates: %d held something (items in the pack %d before)" % [held, n0])
-		_ok("SB5", held >= 8 and held <= 30 and SiteBreak._found(sd, "probe", lv.local_slot, "crate:3") == SiteBreak._found(sd, "probe", lv.local_slot, "crate:3"), "some hold a small thing, the same one each time (%d of 40)" % held)
+		_ok("SB5", held >= 8 and held <= 30 and SiteBreak._found(sd, "probe", lv.local_slot, "crate:3", false) == SiteBreak._found(sd, "probe", lv.local_slot, "crate:3", false), "some hold a small thing, the same one each time (%d of 40)" % held)
+		var whole := 0
+		var lost := 0
+		for i in 200:
+			var q := SiteBreak._found(sd, "probe", lv.local_slot, "barrel:%d" % i, false)
+			var w := SiteBreak._found(sd, "probe", lv.local_slot, "barrel:%d" % i, true)
+			whole += int(q != "")
+			lost += int(q != "" and w == SiteBreak.SPOILED)
+			if w != SiteBreak.SPOILED and w != q:
+				lost = -10000
+		_ok("SB8", lost > whole / 4 and lost < whole * 3 / 4, "of %d that held something the blow spoiled %d, and gave nothing the hand would not have" % [whole, lost])
+		await _look_in()
+		await _bound_door(save)
 		# SB6
 		var far := _find("barrel") if String(k.thing.kind) == "crate" else _find("crate")
 		var b6: Variant = sd.state(int(far.slot)).get("bestiary", null) if not far.is_empty() else null
