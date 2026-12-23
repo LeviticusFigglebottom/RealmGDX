@@ -185,7 +185,7 @@ const PF_MOST_BYTES := 1 << 28           # no house unpacks to more
 const PF_PREFIX := "craftpf_"
 const PF_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
 	Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]
-const PF_META_SKIP: Array[String] = ["mesh", "vol", "surfaces", "col", "grow_ms", "pf_cached", "coarse"]
+const PF_META_SKIP: Array[String] = ["mesh", "vol", "hung", "surfaces", "col", "grow_ms", "pf_cached", "coarse"]
 const NATIVE_LIBS: Array[String] = ["realm_voxel.windows.template_debug.x86_64.dll",
 	"realm_voxel.windows.template_release.x86_64.dll", "librealm_voxel.linux.template_debug.x86_64.so",
 	"librealm_voxel.linux.template_release.x86_64.so"]

@@ -1457,6 +1457,7 @@ func bare_cells() -> Dictionary:
 
 func _process(dt: float) -> void:
 	_lod_timer -= dt
+	_within_step(dt, _lod_timer <= 0.0)
 	if _lod_timer > 0.0:
 		return
 	_lod_timer = 0.25
@@ -1506,6 +1507,64 @@ func _follow_the_night() -> void:
 		return
 	var count := get_tree().get_node_count_in_group(WINDOW_LIGHTS)
 	set_night((rig as AtmosphereRig).get_night_factor(), count != _lights_seen)
+
+
+## A window is one pane with two sides. Seen from the street by day it holds the dim of the room; seen from the room it is where the
+## light comes from. The glass cannot know which side the eye is on, so each local camera under a roof between walls is told to the
+## glow shader (`within`: where it is, and how far it has come in, 0 to 1).
+const WITHIN_MAX := 4
+const WITHIN_FADE_S := 0.35
+const WITHIN_UP_M := 7.0
+const WITHIN_SIDE_M := 11.0
+var _within: Array[Vector4] = []
+var _within_goal: Array[float] = []
+
+
+func _within_step(dt: float, look: bool) -> void:
+	if look:
+		var eyes: Array[Vector3] = []
+		if focus_fn.is_valid():
+			eyes = focus_fn.call()
+		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+		if eyes.is_empty() and cam != null:
+			eyes.append(cam.global_position)
+		var n := mini(eyes.size(), WITHIN_MAX)
+		while _within.size() > n:
+			_within.pop_back()
+			_within_goal.pop_back()
+		for i in n:
+			if i >= _within.size():
+				_within.append(Vector4.ZERO)
+				_within_goal.append(0.0)
+			_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within[i].w)
+			_within_goal[i] = 1.0 if under_roof(eyes[i]) else 0.0
+	var moved := look
+	for i in _within.size():
+		var w := move_toward(_within[i].w, _within_goal[i], dt / WITHIN_FADE_S)
+		if w != _within[i].w:
+			_within[i].w = w
+			moved = true
+	if moved and visuals:
+		var row := PackedVector4Array()
+		row.resize(WITHIN_MAX)
+		for i in _within.size():
+			row[i] = _within[i]
+		glow_material().set_shader_parameter(&"within", row)
+
+
+## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
+## not enough: under a tavern's eaves its wall, a cottage over the way and a post made a room of the yard.)
+func under_roof(p: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var space := get_world_3d().direct_space_state
+	if space == null or space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0.0, WITHIN_UP_M, 0.0), 1)).is_empty():
+		return false
+	var walls := 0
+	for k in 8:
+		var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 8.0)
+		walls += 0 if space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * WITHIN_SIDE_M, 1)).is_empty() else 1
+	return walls >= 6
 
 
 ## Sets the lit windows for night factor `t` (0 day .. 1 night); a step under 0.02 is let be.
