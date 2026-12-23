@@ -2553,6 +2553,8 @@ func _mill_plants() -> void:
 		(kinds[wd[0]] as Array).append(Vector4(wat.x, wat.y, wd[2], TAU * _h2(roundi(wat.x * 10.0), roundi(wat.y * 10.0), 919)))
 	if home_look() != null and bool(home_look().wear.get("no_ferns", false)):
 		kinds.erase("ferns")
+		if bool(home_look().wear.get("winter", false)):
+			kinds.erase("reeds")                         # frozen into the ice
 	for kd: String in kinds:
 		var list: Array = kinds[kd]
 		var mm := MultiMesh.new()

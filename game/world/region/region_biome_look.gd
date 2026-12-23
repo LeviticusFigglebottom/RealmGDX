@@ -241,7 +241,7 @@ func _build_palette() -> void:
 		var sn: Array = snow.get("hex", ["#eef0f4"])
 		pal.set_pixel(C_SNOW, s, _lin(String(sn[0]), tone))
 		var sk: Dictionary = e.get("skin", {})
-		pal.set_pixel(C_SNOW_HOW, s, Color(maxf(float(snow.get("least", 0.0)), (0.94 if bool(wear.get("winter", false)) else WORN_SNOW) if worn != "" and id == worn and not snow.is_empty() else 0.0), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
+		pal.set_pixel(C_SNOW_HOW, s, Color(maxf(float(snow.get("least", 0.0)), (1.05 if bool(wear.get("winter", false)) else WORN_SNOW) if worn != "" and id == worn and not snow.is_empty() else 0.0), float(snow.get("most", 1.0)), float(sk.get("wet", 0.0)), float(sk.get("scars", 0.0))))
 		pal.set_pixel(C_SKIN, s, Color(float(sk.get("grass", 1.0)), float(sk.get("ripples", 0.0)), float(sk.get("cracks", 0.0)), float(sk.get("ice", 0.0))))
 		var layered := String(st.get("mode", "hash")) == "layers"
 		pal.set_pixel(C_BEDS, s, Color(float(st.get("tilt", 0.07 if layered else 0.03)), float(st.get("warp_m", 2.2 if layered else 0.8)),
@@ -564,9 +564,13 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 	var own := Color(minf(tgt.r * lit, 1.0), minf(tgt.g * lit, 1.0), minf(tgt.b * lit, 1.0), c.a)
 	var peaks := float(wear.get("peaks_y", 0.0))
 	if peaks > 0.0 and white <= 0.0:       # bare rock to near the top, and snow on the highest heads alone
-		var bare := clampf(lit * 0.62, 0.5, 0.86)        # sunlit rock, no chalk: at full lightness it was as white as the snow
+		var bare := clampf(lit * 0.62, 0.5, 0.80)        # sunlit rock, no chalk: at full lightness it was as white as the snow
+		var own_rock := String(wear.get("peak_rock", ""))
+		if own_rock != "" and rocky:
+			var pr := Color(own_rock).srgb_to_linear()
+			tgt = Color(tgt.r, tgt.g, tgt.b).lerp(pr, 0.75)
 		var rock := Color(minf(tgt.r * bare, 1.0), minf(tgt.g * bare, 1.0), minf(tgt.b * bare, 1.0), c.a)
-		return c.lerp(rock.lerp(c, smoothstep(peaks - 15.0, peaks + 35.0, y)), k)
+		return c.lerp(rock.lerp(c, smoothstep(peaks - 8.0, peaks + 14.0, y)), k)
 	return c.lerp(tinted.lerp(own, lerpf(0.8, 1.0, clampf(white / tot, 0.0, 1.0))), k)
 
 

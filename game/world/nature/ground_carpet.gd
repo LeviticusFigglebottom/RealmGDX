@@ -23,6 +23,7 @@ const REL := "lands/ground_plants.json"
 const CELL := 8.0
 const RINGS := {"near": 40.0, "mid": 68.0, "far": 90.0}   # a cell is made when its middle is this near a lens
 const HEAVY := ["fern", "bracken", "bluebell", "bramble", "heather"]
+const WINTER := ["deadstalk", "pebbles", "needles", "cones", "acorns", "stubble", "frozen_reed", "snow_lichen", "feather_grass"]      # what stands over deep snow
 const VILLAGE := ["daisy", "buttercup", "clover", "poppy", "dock", "nettle", "yarrow", "reed", "cattail", "sedge", "moss", "fern"]
 const LITE_FROM := Vector2(19.0, 27.0)       # these kinds are drawn by their light mesh beyond this, the full one within
 const KEEP_M := 14.0
@@ -84,6 +85,7 @@ var _q := -1.0
 var _rk := 1.0                                # REACH of the preset in force
 var _nature: NatureDesign = null
 var _basin := "temperate_meadow"
+var _winter := false      # the basin lies under deep snow
 var _climate := false                 # Belorgard has another climate's ground: its colours come from the look's table too
 var bloom: BloomMap = null                      # the flowers beyond the reach of the plants, in the tint of the ground
 var _build_task := -1
@@ -105,6 +107,7 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	if &"home_land" in p_overworld and String(p_overworld.get(&"home_land")) != "":
 		_basin = String(p_overworld.get(&"home_land"))          # another climate lies on Belorgard
 		_climate = true
+		_winter = bool(preload("res://world/region/home_land.gd").wear(_basin).get("winter", false))
 	_nature = NatureDesign.new(p_seed)
 	var raw: Variant = ThemeData.load_json(REL)
 	_data = raw if raw is Dictionary else {}
@@ -832,7 +835,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					continue
 				if tomb.y > 0.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 11) < 0.55 * tomb.y:
 					kind = "asphodel"
-				if kind == "":
+				if kind == "" or (home and _winter and not WINTER.has(kind)):
 					continue
 				if path2 < 0.9 and hab == "forest":
 					continue
