@@ -1,3 +1,10 @@
-# Result 1223_144347_weapons-batch5a (part)
-- branch: claude/pc-one-batch5 @ 6db56d50
-- taken by GT4, 14:47 UTC
+# Result 1223_144347_weapons-batch5a (part, 14:55 UTC)
+- branch: claude/pc-one-batch5 @ 6db56d50; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
+- 2 pass, 0 red; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_door_in_a_fight | - | PASS | 217 | 3.7 | 0 | 122 | 6db56d50 |
+| test_bout_and_guard | - | PASS | 247 | 4.2 | 0 | 122 | 6db56d50 |
+
+To come: test_siege_town, test_small_crown, test_valley_mounts, test_valley_saddle, test_war_march
