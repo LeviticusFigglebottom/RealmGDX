@@ -11,4 +11,4 @@ What the states mean:
 - **Missing:** nothing, or data that nothing reads.
 - **Not measured:** nobody could tell; "PC:" means it needs eyes, ears or a graphics card.
 
-Read the counts with care: two sources that ask for the same thing may still have a row each (V is the vision, the slice plan and the owner's words; G and P the game plan; A the gap audit; S what the gauges found). "DIFFERS" in the last column marks sources that contradict each other.
+Where two sources ask for the same thing, they share a row and the second stands under "also" with its old number. Some near-doubles remain. V is the vision, the slice plan and the owner's words; G and P the game plan; A the gap audit; S what the gauges found. "DIFFERS" in the last column marks sources that contradict each other.
