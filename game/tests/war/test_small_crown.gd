@@ -13,9 +13,18 @@ var _called := false
 
 func _run() -> void:
 	print("== a small crown calls a league ==")
-	await _journey_league("small_crown", SEED, "")                              # a league the realms formed before him
+	var only := OS.get_environment("U_SMALL_ONLY")                               # "formed" | "called": one of the two, for a quick look
+	if only != "called":
+		await _journey_league("small_crown", SEED, "")                              # a league the realms formed before him
+	if only == "formed":
+		_done()
+		return
 	await _journey_league("small_crown_call", 6, "shattered_provinces")         # one he must call himself
 	_ok("CALL", "in the second world the league was not there: it was called by the click", _called)
+	_done()
+
+
+func _done() -> void:
 	print("war_campaign_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
 
@@ -102,7 +111,19 @@ func _journey_league(tag: String, seed_val: int, preset: String) -> void:
 	await _hours_until(func() -> bool: return not _told("league").is_empty() or not _told("battle").is_empty(), 6)
 	_ok("LEAGUE", "at the march the partners' banners stand in the small crown's own host", not _told("league").is_empty() and String(_told("league")[0].text).contains("%d men in all" % (alone + bound)),
 		"alone %d, bound %d: %s" % [alone, bound, str(_told("league"))])
-	await _hours_until(func() -> bool: return not _told("battle").is_empty(), 30)
+	# Two hosts that lie an hour apart meet before the ruler's own door: then he stands in it, and no runner is needed.
+	var vb := ValleyBattle.of(v)
+	await _hours_until(func() -> bool: return not _told("battle").is_empty() or vb.is_active() or not vb.history.is_empty(), 30)
+	if _told("battle").is_empty() and (vb.is_active() or not vb.history.is_empty()):
+		var t_end := Time.get_ticks_msec() + 180000
+		while vb.history.is_empty() and Time.get_ticks_msec() < t_end:
+			await _frames(10)
+		var h: Dictionary = vb.history.back() if not vb.history.is_empty() else {}
+		_ok("LEAGUE", "the battle comes to the ruler's own door: the whole league stands in his host, the end is told there, and no runner comes for it",
+			bool(h.get("ok", false)) and not String(h.get("text", "")).is_empty() and (_wc().slot_state(v.local_slot).get("word", {}) as Dictionary).is_empty(), str(h).left(500))
+		await _close_cards()
+		await _quit_journey()
+		return
 	_ok("LEAGUE", "and the battle is fought by them all", not _told("battle").is_empty(), str(_told("battle")).left(300))
 	if _told("battle").is_empty() or _told("league").is_empty():
 		print("  told: %s; hour %d, wars %s" % [str(_wc().log_lines.map(func(l: Dictionary) -> String: return "%d %s" % [int(l.t), l.kind])), _hour(), str(_pol())])

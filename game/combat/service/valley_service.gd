@@ -714,7 +714,7 @@ func discharge_sum(slot: int) -> int:
 	return ServiceTerms.discharge_sum(int(st.end) - int(st.start), int(st.battles), _mult())
 
 
-func discharge(slot: int) -> Dictionary:
+func muster_out(slot: int) -> Dictionary:
 	var st := state(slot)
 	if String(st.status) != ServiceTerms.SERVING or today() < int(st.end):
 		return {"ok": false}
@@ -1247,7 +1247,7 @@ func choose(slot: int, kind: String, id: String) -> Dictionary:
 		"speak":
 			r = speak(slot)
 		"discharge":
-			r = discharge(slot)
+			r = muster_out(slot)
 		"desert_yes":
 			r = desert(slot, "walk")
 			_page = ""

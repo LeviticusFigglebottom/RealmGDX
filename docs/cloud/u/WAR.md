@@ -183,3 +183,22 @@ a small crown mostly loses the wars it begins.
 - `test_war_*`: MARCH 23, STAY 18, LOSE 11, WALLS and FALL 14, HOST 20, TOWN 16 checks.
 - **Photograph:** seed 11, great crown, declare, sleep, wait at the Flagon until the battle is over, step outside: the runner on the square; the card; his walk away. At night
   he carries a lantern. **Bodies and poses that do not exist yet:** a runner's dust and satchel, a bow or a knee before the ruler, a rider's horse.
+
+## Small realms with weight (the lead's slice plan, 2026-12-23)
+
+- **Who may call:** a ruler whom a bordering neighbour outweighs calls a league against it at the map table, Realm decrees. The row says beforehand who would swear, how
+  many men would march, what the envoys' gifts cost (25 coin a realm) and that the great neighbour will hold it against him. Realms join that border or fear the same neighbour and
+  are at war with nobody; no more than `politics.war_league_max` (3) march, the strongest first, so a league is a match for an empire and not half a world.
+- **What it is:** treaties in the Chronicle (`DIR_CALL_LEAGUE` 14), saved with it. The partners man his walls, and when he declares war on that neighbour their men stand in **his** host at 08:00.
+  Seed 11, the beset crown: 40 men become 160. Shattered Provinces, seed 6: 40 become 246 against 247. The war's own row counts them before the click.
+- **What it does not do yet:** a partner cannot be asked for coin, does not call on you for its own wars, and does not leave when you lose. Refusals: `DR_NO_PARTNER` 17, `DR_NOT_FEARED` 18.
+- **A player's ruler no longer falls in a battle he never saw.** The Chronicle named a bold ruler commander of his host, a player's too; its dice could kill him while he sat at the inn, and the
+  crown went to a stranger. An officer leads a player's host now (`commander`, apply.cpp); neither a battle's nor a town fire's lot takes a player.
+- Tests: `war_terms_test` [11] and [12]; `game/tests/war/test_small_crown.gd` (two worlds: a league that had formed by itself, and one he calls; `U_SMALL_ONLY=formed|called`).
+
+## How the war stands, from above and from below
+
+- One card (`game/world/realm/war_stands.gd`) at the map table and from the recruiting serjeant: who fights whom, both hosts by number and place, battles won and lost, the league, and then
+  **what is open to this player now and where**: a ruler, a soldier of the host and a bystander read the same war and different roads into it.
+- **A reign never ends without a word:** whatever took the crown (a claimant, a rising, a union, a war) is told once, on a card, in the history's own words for it.
+- **Photograph:** the card at the map table on the evening of a declaration; the league's row; the host leaving with several realms' banners. **Missing:** the partners' own colours on their men; envoys as bodies.
