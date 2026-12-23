@@ -1,4 +1,4 @@
-# Result 1223_125532_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_125532_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ 1f092a557; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **A thing beside the tests: 1f092a55 turns all 312 lines of `game/dialogue/dialogue_context.gd` into CRLF and changes no word in them.** Everybody else's edit of that file will conflict with it; better taken back before the merge.
@@ -21,7 +21,7 @@ The huge worlds left over from the older requests are run on the newer 4a4f80a1 
 
 **test_region_far 27 of 28, the same row at the same place as on the home branch 5f10b7bc (113753):** page (-1, 1), at (-420, 572), one far cell level with the field cell it should lie under. Two runs on two commits, so it is steady and older than this commit; green on 31a91c20.
 
-2 pass, 10 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 10 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

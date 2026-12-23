@@ -1,4 +1,4 @@
-# Result 1223_150029_worldgen (final, 15:13 UTC, by GT3)
+# Result 1223_150029_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ ab13c99e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **ab13c99e: test_settlement_actors is green for the first time, 39 of 39:** 37 and 8 walkers in the morning, and the planted net without links is caught (seed 1: 11 astray).
@@ -11,7 +11,7 @@ Why, as I read it: the planner wears a wide land back only from four lands on (`
 
 **test_settlement_tiers PASS, 21 of 21: the castle's chapel faces its yard, seeds 1 to 4 have no fault left.**
 
-2 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

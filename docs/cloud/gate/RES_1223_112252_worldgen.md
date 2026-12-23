@@ -1,4 +1,4 @@
-# Result 1223_112252_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_112252_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-ways-m-7c3fb50 @ daa9bd474; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **daa9bd47, set=0, alone on the box: PASS, 0 places, 699 s; the longest wait for ground 39.7 s, road_1 at (60.0, -700.0).** Two waits ran out without counting, road_8 105 s and road_13 68 s: why, stands in RES_1223_112238_worldgen.md.
@@ -13,7 +13,7 @@
 
 In the block jobs c81b5789 stands apart: half the time in all and no job over 0.7 s. The printed waits include the two that ran out by the test's own look-ahead (road_8, road_13) and the planted one.
 
-1 pass, 0 not; SCRIPT ERROR 0; leaks at exit: none
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

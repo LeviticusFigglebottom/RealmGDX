@@ -1,11 +1,11 @@
-# Result 1223_113049_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_113049_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ cc6e53607; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 By the lane's word (1223_113753) only the three test_region_lands runs, test_region_sites and data_tools are run here; the rest goes to the newer 77091d61.
 
 **Closed: 83245ec2 (1223_123238 and 1223_123244) contains this commit and repeats these suites; test_region_sites runs there too.** Medium, 40 seeds, on cc6e5360, five red rows: frozen 3 lands in some seeds (4 wanted) and hot 4 (5 wanted); smallest whole piece 0.07 km2 (badlands, hot, seed 12); a strange land with 0.25 of its country (crystal_barrens, temperate, seed 5; 0.22 allowed); one land over half a country, 0.56 (tundra, frozen, seed 22).
 
-0 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

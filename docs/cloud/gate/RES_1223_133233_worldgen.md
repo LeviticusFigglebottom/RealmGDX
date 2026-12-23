@@ -1,4 +1,4 @@
-# Result 1223_133233_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_133233_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-land @ ecc5410da; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 `game/dialogue/dialogue_context.gd` is still CRLF in all its 312 lines on this branch (since 1f092a55, no word changed).
@@ -16,7 +16,7 @@ seed424242_tiny_cold f6609fc728447bc7d6f7f10795549ec36e843f65d8c7d46cb2e18156b70
 
 **test_region_sweep: red as on the branch's earlier commits and on 5f10b7bc alone** (RES_1223_125532_worldgen.md: older than this work, GT5 has it); this run had three jobs beside it.
 
-3 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+3 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

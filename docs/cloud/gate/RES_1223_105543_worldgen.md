@@ -1,4 +1,4 @@
-# Result 1223_105543_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_105543_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ c22ba2b4c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_region_plan: only the three RGN-D3 digests differ, and two runs give the same new values (not blessed here); the cold world has enough lands again (RGN-F1 green):**
@@ -10,7 +10,7 @@ seed424242_tiny_cold cdcf0a11cb19c0fb021a8a4ec70f15ebd6b5b8b94934d2877a944fcdbb9
 
 **The lands, 40 seeds: tiny and small all green, medium one red row (frozen: 3 lands in some seeds, 4 wanted; the mean 4.0 is met).** Every whole piece is 0.13 km2 or more now. Large had its frozen and cold rows done when it was stopped: frozen red in the same way (least 3, mean 4.5), cold green. Large's rest and huge were not run: replaced by 1223_110451 (6e9cf217). The bars were changed in this commit (least 4 cold and 5 hot beside a mean of 5 and 7).
 
-3 pass, 3 not; SCRIPT ERROR 0; leaks at exit: none
+3 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

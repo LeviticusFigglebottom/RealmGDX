@@ -1,4 +1,4 @@
-# Result 1223_144250_worldgen (final, 15:37 UTC, by GT3)
+# Result 1223_144250_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e98dd7428; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e98dd742 either;** the duty branch 3a37f108 has it. The run on a local merge of the two (home e40c79f5 and duty 3a37f108) is PASS, 40 villages and towns: RES_1223_143951_worldgen.md.
@@ -24,7 +24,7 @@ The suites not in the table when 1223_150029 came are run on that request's newe
 
 **test_z_belorgard_fit on ab13c99e: FIT7 only, the known one.** test_home_land has the old journey's known rows (mended on prod-slopes-keep bd0264cb).
 
-1 pass, 8 not; SCRIPT ERROR 0; leaks at exit: test_home_land.on_ab13c99e, test_home_land_climate_plant_thin.on_ab13c99e, test_z_belorgard_fit.on_ab13c99e
+1 pass, 8 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land.on_ab13c99e, test_home_land_climate_plant_thin.on_ab13c99e, test_z_belorgard_fit.on_ab13c99e
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

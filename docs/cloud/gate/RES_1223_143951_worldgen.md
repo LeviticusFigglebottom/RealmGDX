@@ -1,4 +1,4 @@
-# Result 1223_143951_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_143951_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e40c79f5e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e40c79f5** (it lives on claude/prod-worldgen-duty 3a37f108, which this branch does not contain). I run it, and test_settlement_tiers beside it, on a merge of the two that exists only on this box. **The merge has two conflicts, region_planner.gd and test_region_lands.gd;** for both I took the home branch's file as it stands, since the lands are newer there and the duty branch's own work does not touch them. settlement_city.gd merges by itself.
@@ -13,7 +13,7 @@ Closed for the rest: 1223_144250 (e98dd742, the same branch's next commit) repea
 **On the local merge of home e40c79f5 and duty 3a37f108 test_town_duties is PASS: 40 villages and towns, nothing lacking.** test_settlement_people PASS on e40c79f5.
 test_settlement_tiers on the same local merge: the two known places (the castle's chapel, seeds 1 and 3; mended on prod-worldgen-forms 58325f1f).
 
-2 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

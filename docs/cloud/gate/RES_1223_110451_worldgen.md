@@ -1,11 +1,11 @@
-# Result 1223_110451_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_110451_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 6e9cf217b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Closed: replaced by 1223_110612_worldgen (5b2718e6); what is not in the table was not finished.
 test_region_plan once on this commit, before it was replaced: only the three digests differ (values below).
 test_region_plan ran once on this commit before it was replaced: only the three digests differ (values below).
 
-0 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

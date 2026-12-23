@@ -1,4 +1,4 @@
-# Result 1223_144359_worldgen (final, 15:18 UTC, by GT3)
+# Result 1223_144359_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-water @ d2c1757f6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_great_water does not parse on d2c1757f: line 128 uses `RegionPlanInputs`, which nothing declares** (it is no class_name; test_region_plan.gd:7 has `const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")`). All four runs end after 2 s with it. Rows named REPAIRED_COPY are the same file with that one line added, a scratch copy of mine that is not committed.
@@ -16,7 +16,7 @@ seed424242_tiny_cold 064d8ca06cab05f232e9a6579b6e726a9204a61671012147d4c8c659ae5
 
 **The plants mountain and puddle are caught by their own rows, three each** (mountain: "past the pages there is no land in it" and the water's level in the south; puddle: "strand to land on, water to swim in, to sail on"). **plant=dry too** ("the river runs into it", 99 m aside, in all three worlds). The three points in the water of frozen medium seed 1 and the validator's bar show in every run beside them.
 
-0 pass, 10 not; SCRIPT ERROR 4; leaks at exit: none
+0 pass, 10 not; SCRIPT ERROR lines 4; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

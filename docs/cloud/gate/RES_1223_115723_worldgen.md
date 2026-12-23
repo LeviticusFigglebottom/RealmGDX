@@ -1,11 +1,11 @@
-# Result 1223_115723_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_115723_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **5f10b7bc: test_home_land_climate PASS (328 s). With plant=word it FAILS as it must: the one red row is the planted one, "every world's word is a land the basin can wear", no_such_land in all six presets.** Both leak 488 objects at exit (122 is one world's SoundBank.warm(), known since f24d5a31; 488 is four worlds).
 
 **test_ways_ridden set=0: PASS, 0 places, 458 s, one or two jobs beside it; the longest wait for ground 48.7 s, road_1 at (60.0, -680.0); 6.0 GB.** That makes four commits green today (with a7d32472, c81b5789, daa9bd47 alone on the box: RES_1223_112252_worldgen.md).
 
-2 pass, 1 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_word
+2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_word
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

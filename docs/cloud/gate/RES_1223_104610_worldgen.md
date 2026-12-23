@@ -1,11 +1,11 @@
-# Result 1223_104610_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_104610_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 323921807; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Against 8fc3b4b5 (103640): red rows medium 4 (was 7), huge 2 (was 5), tiny 1. Every land that needs no coast now comes somewhere, in each of the three sizes.** Means in medium: frozen 3.6 lands, cold 5.9, temperate 8.5, warm 8.5, hot 8.0; in huge 3.7, 6.5, 11.1, 11.1, 10.4.
 **Left:** frozen worlds hold 3 lands in some seeds (4 wanted), with only 2 to 3 sets in 40; medium cold 4 (5 wanted); medium hot 5 (7 wanted) and tiny hot 4 (5 wanted); the smallest whole piece is 0.05 km2 in medium (pine_upland, temperate, seed 10) and in huge (glacier, cold, seed 30).
 The test's bars were changed in the same commit: for frozen and cold worlds two different sets are now enough (5 of 40 before), which turns the frozen "worlds differ" rows green by itself (2 sets in tiny and medium, 3 in huge); the cold ones (7 to 13 sets) would pass by the old bar too; in tiny and small the smallest piece may be 0.06 km2 (0.1 before). By the old bars tiny would be red there (0.07) too.
 
-0 pass, 3 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

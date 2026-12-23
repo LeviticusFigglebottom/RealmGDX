@@ -1,4 +1,4 @@
-# Result 1223_100944_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_100944_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ f3d5b9bd8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **data_tools: 94 gates pass, 5 fail, all of them by files this commit adds or touches:**
@@ -28,7 +28,7 @@ A second run of test_settlement_tiers gives the same seven.
 
 **test_settlement_placement: 250 faults, all one kind:** every piece of a harbour (quay_stone, quay_wattle, quay_log, lamp_post, crates, barrels, harbour_crane ...) names an owner that is not there, `harbour`. The check's list of owners does not know the harbour, or the planner writes no such owner; nothing else is loose or askew.
 
-4 pass, 7 not; SCRIPT ERROR 0; leaks at exit: none
+4 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

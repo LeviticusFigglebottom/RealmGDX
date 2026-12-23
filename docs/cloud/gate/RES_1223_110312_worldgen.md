@@ -1,4 +1,4 @@
-# Result 1223_110312_worldgen (final, 14:53 UTC, by GT3)
+# Result 1223_110312_worldgen (final, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-forms @ 58325f1f2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_people_halls: 7 red rows, all geometry (13 s, no load in it).** council_hearthfolk: something stands on the floor at (57, -62), 28 high, and the way from the door to the player's place is blocked at (-11, 25) in council and court. council_steppe: 491 loose voxels had to be trimmed, and something at (-62, -9), 30 high. **Two of the seven are the test's planted faults that it does not catch (a bench across the way in, a narrow door), so its greens on those points prove little yet.** A second run follows.
@@ -10,7 +10,7 @@ A second run of test_people_halls gives the same seven rows.
 
 **test_rooms_owed, three red rows:** council_hall and moot_hall have a step of 0.44 m at the door (open floor 2.12 and 1.38 m), and the peoples' rules name council_hearthfolk and council_steppe, which are not in the list of buildings. 68 of 96 kinds still owe a room.
 
-0 pass, 5 not; SCRIPT ERROR 0; leaks at exit: none
+0 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

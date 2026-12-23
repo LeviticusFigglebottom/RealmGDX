@@ -1,4 +1,4 @@
-# Result 1223_103330_creatures (final, 14:53 UTC, by GT3)
+# Result 1223_103330_creatures (final, 16:09 UTC, by GT3)
 - branch: claude/prod-roost-beast @ 1911b53f1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_dungeon_roost is green on 1911b53f: the fight room has its floor again** (it was red on 9066083b and on the probe 09573912).
@@ -8,7 +8,7 @@ Its file is there (`data/themes/fantasy/lands/fauna_creatures/wild_antelope.json
 A second run of test_biome_fauna gives the same row.
 test_dungeon_space is green, the siege tunnel included.
 
-6 pass, 4 not; SCRIPT ERROR 0; leaks at exit: test_biome_fauna, test_biome_fauna.run2
+6 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_biome_fauna, test_biome_fauna.run2
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|

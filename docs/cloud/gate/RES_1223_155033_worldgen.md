@@ -1,4 +1,4 @@
-# Result 1223_155033_worldgen (part, 4 to come, 16:03 UTC, by GT3)
+# Result 1223_155033_worldgen (part, 4 to come, 16:09 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 0569b1cf7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_biome_flora does not parse on 0569b1cf: lines 148 and 149 use `what`, which nothing declares** (beside `var at := {}` it wants `var what := {}`). test_every_script_loads names it as well. I run a scratch copy with that one line added (REPAIRED_COPY).
@@ -15,7 +15,7 @@ seed424242_tiny_cold be1ebb4ba91915eaeed8752243e9dd4b3d67c274b6b66e994e87a80d1f4
 
 **test_biome_looks 30 of 31: the one known border,** mixed_forest / witchwood at (-656, -246), 13 m (20 wanted).
 
-0 pass, 4 not; SCRIPT ERROR 2; leaks at exit: none
+0 pass, 4 not; SCRIPT ERROR lines 2; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
