@@ -86,9 +86,10 @@ func _test_biome_loader_all_37() -> void:
 	var surface_ids := BiomeLoader.canonical_biome_ids("", false, true)
 	var base_surface_ids := BiomeLoader.canonical_biome_ids("", false, false)
 
-	_check(all_ids.size() == 40, "biome_loader.canonical_count_40", "got %d" % all_ids.size())
-	_check(surface_ids.size() == 39, "biome_loader.surface_count_39", "got %d" % surface_ids.size())
-	_check(base_surface_ids.size() == 35, "biome_loader.base_surface_count_35", "got %d" % base_surface_ids.size())
+	# With the country off the lists hold 37 biomes; its three more are in a file of the country's own (745024fc7).
+	_check(all_ids.size() == 37, "biome_loader.canonical_count_37", "got %d" % all_ids.size())
+	_check(surface_ids.size() == 36, "biome_loader.surface_count_36", "got %d" % surface_ids.size())
+	_check(base_surface_ids.size() == 32, "biome_loader.base_surface_count_32", "got %d" % base_surface_ids.size())
 	for required_id: String in [
 		"temperate_meadow", "mixed_forest", "pine_upland", "lakeland", "deepwood",
 		"underdeep", "ashlands", "desert_dunes", "obsidian_fields", "blighted_land", "skyshard_reach",
@@ -117,7 +118,7 @@ func _test_biome_loader_all_37() -> void:
 
 	# Load all 37 canonical biomes.
 	var biomes := loader.load_all_biomes(true, true)
-	_check(biomes.size() == 40, "biome_loader.loaded_all_40", "got %d" % biomes.size())
+	_check(biomes.size() == 37, "biome_loader.loaded_all_37", "got %d" % biomes.size())
 	_check(loader.missing_groups.is_empty(), "biome_loader.zero_missing_groups",
 			", ".join(loader.missing_groups))
 	_check(loader.next_id > ref_pal._entries.size() and loader.next_id < 65535,
@@ -164,7 +165,7 @@ func _test_biome_loader_all_37() -> void:
 	var hash37 := ts37.map_hash()
 	_check(hash37.length() == 16, "streamer.map_hash_all_37", hash37)
 	var counts37 := ts37.biome_counts(Vector3i(-16384, 0, -16384), Vector3i(16384, 0, 16384), 512)
-	_check(counts37.size() == 40, "streamer.biome_counts_all_40", "size=%d" % counts37.size())
+	_check(counts37.size() == 37, "streamer.biome_counts_all_37", "size=%d" % counts37.size())
 	var populated_biomes := 0
 	var count_list: Array[int] = []
 	for c: int in counts37:
@@ -471,7 +472,7 @@ func _test_teardown_and_auto_exit_tree(orphans_baseline: int) -> void:
 		"auto_process": false,
 	})
 	_check(ok2, "lifecycle.re_setup_ok")
-	_check(host.loaded_biome_ids().size() == 35, "lifecycle.surface_base_35_biomes")
+	_check(host.loaded_biome_ids().size() == 32, "lifecycle.surface_base_32_biomes")
 	_record("surface_base_map_hash", host.map_hash())
 
 	var p2 := Vector3(12.0, host.ground_height_m(12.0, 12.0), 12.0)
