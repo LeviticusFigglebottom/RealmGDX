@@ -1,19 +1,26 @@
-# Result 1223_144250_worldgen (part, 7 to come, 14:49 UTC, by GT3)
+# Result 1223_144250_worldgen (part, 6 to come, 14:50 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ e98dd7428; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_town_duties is not on e98dd742 either;** the duty branch 3a37f108 has it. The run on a local merge of the two (home e40c79f5 and duty 3a37f108) is PASS, 40 villages and towns: RES_1223_143951_worldgen.md.
 
-1 pass, 1 not; SCRIPT ERROR 0; leaks at exit: none
+1 pass, 2 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_region_lands_seeds_40_sizes_medium | **red** | 125 | 1.9 | 2 |
+| test_settlement_actors | **red** | 100 | 1.9 | 3 |
 | test_settlement_people | PASS | 89 | 2.0 | 3 |
 
 test_region_lands_seeds_40_sizes_medium:
 ```
 FAIL no land takes half a country of five lands and more: 0.56 (tundra in medium frozen seed 22) ["crystal_barrens", "glacier", "skyshard_reach", "taiga", "tundra"] [0.09375, 0.1181640625, 0.0263671875, 0.1982421875, 0.564453125] { "lands_fit": 3, "overlays": 1 }
 SUMMARY 1 FAILED (200 worlds)
+```
+
+test_settlement_actors:
+```
+FAIL planted: a net without links leaves walkers off the streets ()
+FAILED (1)
 ```
 
 test_region_lands_seeds_40_sizes_medium, all L, T, W, Q and S lines:
