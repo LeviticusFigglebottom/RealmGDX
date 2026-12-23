@@ -11,8 +11,8 @@
 | Branch | sha | State |
 | --- | --- | --- |
 | `claude/one` | 5db69a54a16447aaca0c8e773e0e65a8856fac9d | the trunk, moved by the lead alone |
-| `claude/cloud-z-next5` | 5415a6cab95f7afef565d460da918e8f35c20f7d | **the batch for the trunk.** It holds `claude/one` 5db69a54 and fast-forwards from it. Every script loads (on ad56426c); named rows run, see below. The last commit is work in hand: its rows had not ended |
-| `claude/cloud-z-next6` | 1434536661529b99fdb278035df7ef82bd8f7a20 | **in work, the batch after it:** next5 at ad56426c + WE's last two test commits + SP's gauges fdccb01a + **T's `cloud-t-one` 2769db13, 25 files settled by hand.** Loaded once: two start-up errors in the map's inks, mended in its last commit, not loaded again since. No row has run on it |
+| `claude/cloud-z-next5` | e8bf19df02 | **the batch for the trunk.** It holds `claude/one` 5db69a54 and fast-forwards from it. Every script loads; named rows run, see below. WE's 004288cd (READY) is in it |
+| `claude/cloud-z-next6` | 315c159a520cadd04ab6d835454bfb530c8fde3d | **in work, the batch after it:** next5 + SP's gauges fdccb01a + **T's `cloud-t-one` 2769db13, 25 files settled by hand.** Every script loads. Its first rows run now (m6_integrated, menu offer, awareness eye, key_as_told, life_law, string table, camp, first hour) |
 | `claude/cloud-z-next4`, `-next3` | 818bd4e4, 0db9468c | in the trunk, done |
 | `claude/cloud-z-trial5` | 597de7c8 | dead trial; only its notes on N's price rule are of use |
 
@@ -21,17 +21,19 @@
 ### Finished since 18:11
 The new trunk, G067, `pc-playtest3` 85539dd1 and PR's b8ba1197 are in; AUDIT_6 rows 5 and 6; SP's S25; a call to arms that comes (`war_brought`). **The lead's two of 13:59 ET:**
 - **The clock after a load (HM2): cured,** `test_health_and_minute` green. A save holds one hour of the sky's lead over the Chronicle at most, the rest was lost. The Chronicle now lives those hours before every save (`LivingClock.catch_up`).
-- **The theft in the Flagon (IP09): cause found, cure in, its row running.** By day the regulars are out of the inn, yet their purse could be lifted from the place where they had sat; nobody was there to see it. An absent person cannot be robbed now, and the test comes at seven in the evening. If IP09 is still red then, look at `InnBubble.witnesses_of` and `InnDeedsBridge.apply_to_valley`.
+- **The theft in the Flagon (IP09): cured, `test_inn_purse` green;** a day later eleven people of Belorgard hold the news, first from Marta. By day the regulars are out of the inn, yet their purse could be lifted from the place where they had sat; nobody was there to see it. An absent person cannot be robbed now, and the test comes at seven in the evening.
 - And: the guild's clerk was called up with the levy, so nobody gave the guild's work or wrote a hunting licence. The clerk stays now (`RealmWatch.LEVY_JOBS`).
 
 ### Next, in order
-1. **next5 to the end:** `test_inn_purse`, `test_war_reasons` (asked every second year now; six kinds of cause exist), `test_town_givers`, `test_every_script_loads`, then the rows listed below, then `data_tools_ci` whole (last run: 1 red of 103, `audio_audit`, mended since and green alone). Then name the sha to the lead for `claude/one`.
+1. **next5 to the end:** the rows listed below, then `data_tools_ci` whole (last run: 1 red of 103, `audio_audit`, mended since and green alone). Then name the sha to the lead for `claude/one`.
 2. **next6:** toolchain, every script loads, T's named rows and next5's first hour; merge next5's later commits; then W's `cloud-w-joined-next5` (no conflict at 64da2de8), DB's `cloud-db-play` (8 files) and `cloud-mq-join` (17 files), each when READY.
 3. The long play of sixty days on next5 (`tests/z/test_z_long_play.gd -- --days=60`): S9 should be cured by PR's c9c47a7c; S16 (147 KB a day stay, 128 allowed) is open.
 
 ### Which rows prove what, on next5 (ad56426c or later)
-- **Green:** z_first_hour, z_one_teacher, z_stations_kept, war_is_named, war_brought, pad_first_hour, your_place, life_family_home, health_and_minute, weather_acts, we_house_unit, we_wind_shot, we_horse_unit, we_roads_unit, we_sight, we_start_season, we_settlement_sky. On 3401bc86: save_released, ruler_save, z_one_on_the_way, siege_town, envoys.
-- **Not run yet on it:** z_belorgard_fit (running), war_march, z_opening_hour, w_feared_roads, the other rows of WE, map_truth, life_law, data_packs, valley_mounts, first_ten_minutes, first_evening, orientation_live, z_audit2, the sieges and wars, rumours, valley_matters, laws_journey, sk_magic_law, town_life_journey, n_needs, crime_seen, fix_crime, fix_companions, foes_come, every_foe_hurts; and, in no list, `test_region_sweep`, `test_out_of_the_water`, `test_shut_leaf`, `test_home_land`.
+- **Green:** z_first_hour, z_one_teacher, z_stations_kept, war_is_named, war_brought, pad_first_hour, your_place, life_family_home, health_and_minute, inn_purse, town_givers, war_reasons, map_truth, we_fire_weather, we_fire_journey, we_horse_e2e, we_poaching_e2e, weather_acts, we_house_unit, we_wind_shot, we_horse_unit, we_roads_unit, we_sight, we_start_season, we_settlement_sky. On 3401bc86: save_released, ruler_save, z_one_on_the_way, siege_town, envoys.
+- **Red until the lead's bake, as it must be:** `data_packs` (one check: the shipped cache is not hit), since the caches are the trunk's.
+- **Killed for memory by my own fourth game, to run again:** we_roads_e2e. **Mended by WE, to run again:** we_ice_e2e. **Red:** `w_travel_live` (U's bridge warden stands before the waystone; W has the answer in `cloud-w-joined-next5`).
+- **Not run yet on it:** z_belorgard_fit, war_march, z_opening_hour, w_feared_roads, life_law, valley_mounts, first_ten_minutes, first_evening, orientation_live, z_audit2, the sieges and wars, rumours, valley_matters, laws_journey, sk_magic_law, town_life_journey, n_needs, crime_seen, fix_crime, fix_companions, foes_come, every_foe_hurts; and, in no list, `test_region_sweep`, `test_out_of_the_water`, `test_shut_leaf`, `test_home_land`.
 - **Known red, with their lanes:** `n_family_e2e` (N: the suitor not found on later days, dice, barrel, the hound), `sk_magic_marks` MK11, `sk_magic_town` MD2, `sk_river` RV2 and RV3 (SK), `life_regard` RG10 (X), `town_work_time` WT3 and WT6 (T), `w_fix_ruler_live` R7 (W or U), `n_week_e2e` WK01 and `b5_second_theme_journey` J6 (W's note).
 
 ### Decisions and traps
