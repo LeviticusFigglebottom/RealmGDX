@@ -41,9 +41,10 @@
     "guard_up_blocks": 2
   },
   "stances": {
-    "guard": {"shield": true, "ring_m": 0.45, "close_in": false, "circle": 0.6, "cooldown": 1.35, "keep_mult": 1.15, "counter_windup": 0.75, "counter_doc": "stances.json gives a counter x0.6 after a block; a foe's keeps more of its telegraph, and never less than the floor"},
-    "flow": {"shield": true, "ring_m": 0.1, "close_in": false, "circle": 1.35, "cooldown": 1.0, "keep_mult": 1.0, "follow_s": 0.35, "follow_doc": "after a blow that was rolled from he comes again this soon, once"},
-    "press": {"shield": false, "ring_m": 0.0, "close_in": true, "circle": 0.5, "cooldown": 0.9, "keep_mult": 0.85, "push_m": 0.3, "step_mps": 1.4, "push_doc": "a blow that lands drives the struck man back so far, and he steps after him"}
+    "doc": "ring_m: how far the stance moves the ring his kind of fighter waits in (combat_enemies.json strafe_m), never nearer than reach + 0.55; back: how fast he backs off behind his shield.",
+    "guard": {"shield": true, "ring_m": 0.45, "back": 0.6, "circle": 0.6, "cooldown": 1.35, "keep_mult": 1.15, "counter_windup": 0.75, "counter_doc": "stances.json gives a counter x0.6 after a block; a foe's keeps more of its telegraph, and never less than the floor"},
+    "flow": {"shield": true, "ring_m": 0.2, "circle": 1.35, "cooldown": 1.0, "keep_mult": 1.0, "follow_s": 0.35, "follow_doc": "after a blow that was rolled from he comes again this soon, once"},
+    "press": {"shield": false, "ring_m": -0.35, "circle": 0.5, "cooldown": 0.9, "keep_mult": 0.85, "push_m": 0.3, "step_mps": 1.4, "push_doc": "a blow that lands drives the struck man back so far, and he steps after him"}
   },
   "wind": {
     "swing": 20.0,
@@ -57,8 +58,9 @@
   },
   "opened_by": {
     "shove_reach_m": 1.75,
+    "shove_give_m": 0.5,
     "shove_arc_deg": 100.0,
     "shove_knock_m": 0.35,
-    "doc": "The player's shove meets a foe of the valley inside this, centre to centre: a raised guard is thrown open (impact_feel.json stagger.guard_break_s), an open man loses poise (movesets.json shove)."
+    "doc": "The player's shove meets a foe of the valley who is inside this as it begins, centre to centre, and has not got shove_give_m farther when it lands: a raised guard is thrown open (impact_feel.json stagger.guard_break_s), an open man loses poise (movesets.json shove)."
   }
 }
