@@ -8,6 +8,7 @@
   },
   "perks": {
     "elements_2a": {
+      "name": "Paid in Blood",
       "doc": "When your Will is spent, a calling of fire, frost, sky or wind still goes: it takes your own blood for the rest, never the last of it."
     }
   },

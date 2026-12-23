@@ -26,6 +26,7 @@
       "name": "Heavy Load"
     },
     "trade_2b": {
+      "name": "Barter on the Trail",
       "doc": "Those you meet on the way will barter for what you carry: up to three measures of what you have most of."
     }
   },
