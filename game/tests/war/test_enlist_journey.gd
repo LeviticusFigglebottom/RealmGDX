@@ -56,7 +56,7 @@ func _frames(n: int) -> void:
 
 func _run() -> void:
 	print("== war for one who rules nothing: enlist, march, be paid, rise, desert, make good ==")
-	var only := OS.get_environment("U_ENLIST_ONLY")
+	var only := _only()
 	for j: String in ["serve", "field", "miss", "fell", "peace", "walk", "absent"]:
 		if only == "" or only == j:
 			print("-- %s" % j.to_upper())
@@ -64,6 +64,12 @@ func _run() -> void:
 			await _quit_journey()
 	print("enlist_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
+
+
+## One journey alone: the CI rows of their own (test_enlist_<journey>.gd) name it, or U_ENLIST_ONLY; "" plays them all (longer
+## than a CI row may take).
+func _only() -> String:
+	return OS.get_environment("U_ENLIST_ONLY")
 
 
 # ------------------------------------------------------------------ the player's means
@@ -580,6 +586,19 @@ func _journey_peace() -> void:
 	_ok("STANDS", "asked how the war stands, the serjeant says it from below: the realm is at peace, and what a man on the roll has to do", _card_text().contains("is at peace") and _card_text().contains("You serve in this host"), _card_text().left(400))
 	await _click("go_on")
 	await _close_cards()
+	# The end of a reign (setup by hand: the campaign is told that he wore the crown an hour ago; the realm stands and is another's).
+	var wc := ValleyWarCampaign.of(v)
+	wc.slot_state(v.local_slot)["reign"] = rid
+	var fallen := func() -> Array: return wc.log_lines.filter(func(l: Dictionary) -> bool: return String(l.kind) == "fallen")
+	wc._last_tick = -1                      # the next look at the Chronicle, which it takes by itself
+	await _frames(30)
+	_ok("REIGN", "a crown that has passed from him is told on a card, with what is left to him", (fallen.call() as Array).size() == 1
+		and _card_text().contains("has passed from you") and _card_text().contains("You keep your life"), _card_text().left(400))
+	await _click("go_on")
+	await _close_cards()
+	wc.slot_state(v.local_slot)["reign"] = rid
+	wc._reign_step(v.local_slot)
+	_ok("REIGN", "and told once", (fallen.call() as Array).size() == 1 and int(wc.slot_state(v.local_slot).get("reign", -1)) == 0)
 	await _wait(func() -> bool: return _day() - int(_st().roll) >= 3, 90)
 	await _to_post()
 	await _click("roll")

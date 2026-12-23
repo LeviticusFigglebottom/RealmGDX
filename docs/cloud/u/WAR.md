@@ -214,3 +214,22 @@ a small crown mostly loses the wars it begins.
 - Tests: `war_terms_test` [13], [14], [15]; `game/tests/war/test_war_brought.gd` CALL and BROUGHT (the attacker's order is a labelled setup, `Chronicle.debug_declare_war`).
 - **Not done:** a partner cannot be sent coin instead of men; an ally's host does not march at his side as bodies of its own colours; the enemy can still let a war go without asking him.
 - **Photograph:** the herald's card; the rider's card. **Missing bodies:** a herald at the gate, the rider and his horse.
+
+## Planted faults of the league, the card, the messenger and the reign (one copy of the game, 2026-12-23)
+
+| Fault | Caught by |
+| --- | --- |
+| The partners' coming is not told at the march | small crown LEAGUE |
+| The card leaves the league out | small crown STANDS |
+| The board has the battle before any runner | STAY: MESSENGER, and what follows it |
+| The end of a reign is marked and not shown | enlist PEACE: REIGN |
+| A player's ruler commands his host; the lot may take him | `war_terms_test` [12] (2 checks) |
+| No join, a free league, no grudge, any neighbour | `war_terms_test` [11] |
+
+| Fault (the wars he did not begin, `war_terms_test`) | Caught by |
+| --- | --- |
+| A player's realm decides for itself again | [15]: six wars in his name |
+| A war brought to him is not held as a decree war | [13] (5 checks), [14] |
+| His league stays at home when he is attacked | [14] `his_league_stands_in_his_host` |
+| No answer never lapses | [14] three days' silence |
+| A called war still needs a common border | [14] beyond the border |

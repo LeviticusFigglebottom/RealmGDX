@@ -78,7 +78,7 @@ Shared files touched, each by a few lines:
 ## Tests
 
 - `res://tests/war/test_service_rules.gd`: 15 checks, seconds.
-- `res://tests/war/test_enlist_journey.gd`: seven journeys; `U_ENLIST_ONLY=serve|field|miss|fell|peace|walk|absent`
+- `res://tests/war/test_enlist_journey.gd`: seven journeys (`test_enlist_<journey>.gd`: a CI row each); `U_ENLIST_ONLY=serve|field|miss|fell|peace|walk|absent`
   runs one. All of them: about 25 minutes on a shared 4-core box; one: 3 to 7.
 
 | Journey | World | Played | Checks |
