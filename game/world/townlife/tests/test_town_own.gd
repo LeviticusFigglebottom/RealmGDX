@@ -81,6 +81,10 @@ func _initialize() -> void:
 	# Taxes are taken; a lord pays none in their own town; more in war.
 	var wr := TownOwn.week_result(e, 12, quiet)
 	_ok(int(wr["tax"]) > 0, "the town's levy is taken (%d)" % int(wr["tax"]))
+	_ok(wr["hard"] == [] and TownOwn.week_result(e, 12, siege)["hard"] == ["siege"], "a week keeps what kept custom away: nothing in quiet times")
+	var e_hard := e.merged({"ledger": [{"week": 12, "takings": 9, "wages": 2, "tax": 1, "theft": 0, "net": 6, "quit": "", "hard": ["fire", "war"]}, {"week": 13, "takings": 9, "wages": 2, "tax": 1, "theft": 0, "net": 6, "quit": ""}]}, true)
+	var told := TownOwn.summary(e_hard, "Testford").split("\n")
+	_ok(told[1].contains("the fire and the war") and not told[0].contains("Custom was thin"), "and the week's line says it; a week of an older save says nothing (%s)" % told[1])
 	_ok(int(TownOwn.week_result(e, 12, quiet.merged({"lord": true}, true))["tax"]) == 0, "a lord pays no levy in their own town")
 	var war := TownOwn.week_result(e, 12, {"seed": SEED, "slot": SLOT, "crises": ["war"], "lord": false})
 	_ok(int(war["tax"]) * 10000 / maxi(1, int(war["takings"])) > int(wr["tax"]) * 10000 / maxi(1, int(wr["takings"])), "the levy is higher in war")

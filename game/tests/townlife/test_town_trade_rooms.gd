@@ -40,7 +40,7 @@ func _to_door(h: Dictionary) -> void:
 
 
 func _until(site: String, state: String) -> bool:
-	for _i in 26:
+	for _i in 50:             # a rest day in between: shut from one evening to the morning after the next
 		if hv.home_state(v, site) == state:
 			return true
 		ValleyOrientation.pass_minutes(v, 60)

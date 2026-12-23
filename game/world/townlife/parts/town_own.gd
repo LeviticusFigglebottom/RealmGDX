@@ -13,7 +13,7 @@ extends RefCounted
 ##   entry {bid, sid, kind, name, wealth, founded, building_id, pos [x, y, z], paid, since (day), week (first week not
 ##          yet settled), markup, till, staff [{name, trait, wage}], rival {name, markup, strength, gone, gone_week,
 ##          bought}, ledger [{week, takings, wages, tax, theft, net, quit}] (newest last, at most ledger_keep),
-##          bad_run, offer, sab_week, serial}
+##          bad_run, offer, sab_week, serial}. A week also keeps `hard`, the crises that thinned its custom (absent in older saves).
 ## Time is lazy: weeks are settled from TownLife.today(lv) when a card opens, or in tick at most once a day.
 ## Dice: RealmRng STREAM_TWN_ACT, keys 0x0A00.. (this part's namespace), entity from the slot and the business.
 
@@ -115,7 +115,8 @@ static func normalize(rec: Dictionary) -> Dictionary:
 			if l_v is Dictionary:
 				var l: Dictionary = l_v
 				led.append({"week": int(l.get("week", 0)), "takings": int(l.get("takings", 0)), "wages": int(l.get("wages", 0)),
-					"tax": int(l.get("tax", 0)), "theft": int(l.get("theft", 0)), "net": int(l.get("net", 0)), "quit": String(l.get("quit", ""))})
+					"tax": int(l.get("tax", 0)), "theft": int(l.get("theft", 0)), "net": int(l.get("net", 0)), "quit": String(l.get("quit", "")),
+					"hard": (l.get("hard", []) as Array).map(func(c: Variant) -> String: return String(c)) if l.get("hard", []) is Array else []})
 		e["ledger"] = led
 		owned[String(bid_v)] = e
 	return rec
@@ -319,8 +320,11 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 	f *= float(int((mk.get("margin_bp", {}) as Dictionary).get(m, 2800))) / BP
 	f *= float(staff_bp(e.get("staff", []) as Array)) / BP
 	var cb := cfg("crisis_bp")
+	var hard: Array = []             # what kept custom away, for the week's line
 	for c: Variant in crises:
 		f *= float(int(cb.get(String(c), BP))) / BP
+		if int(cb.get(String(c), BP)) < BP and not hard.has(String(c)):
+			hard.append(String(c))
 	var rbp := rival_share_bp(e)
 	f *= float(BP - rbp) / BP
 	f *= 1.0 + RealmRng.draw_bell(seed, ent, RealmRng.STREAM_TWN_ACT, K_NOISE, float(wk.get("noise", 0.12)) * 0.5, week)
@@ -342,7 +346,7 @@ static func week_result(e: Dictionary, week: int, ctx: Dictionary) -> Dictionary
 	var tax := 0
 	if not bool(ctx.get("lord", false)):
 		tax = (takings * int(tx.get("war_bp" if "war" in crises else "bp", 1000))) / BP
-	return {"week": week, "takings": takings, "wages": wages, "tax": tax, "theft": theft, "net": takings - theft - wages - tax, "rival_bp": rbp}
+	return {"week": week, "takings": takings, "wages": wages, "tax": tax, "theft": theft, "net": takings - theft - wages - tax, "rival_bp": rbp, "hard": hard}
 
 
 ## Moves the rival one week on: back toward its mean, knocked by your low prices, fed by your high ones; it reacts to
@@ -392,7 +396,7 @@ static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 		e["till"] = mini(till, cap)
 		var led: Array = e.get("ledger", []) as Array
 		led.append({"week": wn, "takings": int(r["takings"]), "wages": int(r["wages"]), "tax": int(r["tax"]), "theft": int(r["theft"]),
-			"net": int(r["net"]), "quit": String(r["quit"])})
+			"net": int(r["net"]), "quit": String(r["quit"]), "hard": (r["hard"] as Array).duplicate()})
 		while led.size() > int(wk.get("ledger_keep", 4)):
 			led.pop_front()
 		e["ledger"] = led
@@ -932,6 +936,10 @@ static func summary(e: Dictionary, town_name: String) -> String:
 		var theft := TownModel.fill(word("theft_part"), {"theft": int(l["theft"])}) if int(l["theft"]) > 0 else ""
 		var line := TownModel.fill(word("week_line"), {"week": int(l["week"]) - week_of(int(e.get("since", 0))) + 1, "takings": int(l["takings"]), "wages": int(l["wages"]), "tax": int(l["tax"]),
 			"theft": theft, "net_word": word("net_gain") if int(l["net"]) >= 0 else word("net_loss"), "net": absi(int(l["net"])), "money": mw})
+		var hard: Array = (l.get("hard", []) as Array).map(func(c: Variant) -> String: return _trait("hard", String(c)))
+		if not hard.is_empty():
+			var last := String(hard.pop_back())
+			line += " " + TownModel.fill(word("hard_line"), {"what": last if hard.is_empty() else word("hard_and") % [", ".join(PackedStringArray(hard)), last]})
 		if String(l.get("quit", "")) != "":
 			line += " " + TownModel.fill(word("staff_quit"), {"who": String(l["quit"])})
 		lines.append(line)
