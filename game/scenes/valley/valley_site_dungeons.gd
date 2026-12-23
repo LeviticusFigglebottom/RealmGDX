@@ -598,6 +598,8 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		p[1] = int(p[1]) - 1
 		if tid == "site_%s#0" % String(p[0]) and _is_boss_pack(st.plan, String(p[0])):
 			p[1] = 0           # cloud DB: the boss itself fell: its pack is slain though its held escort still stands
+		if int(p[1]) == 0 and _is_boss_pack(st.plan, String(p[0])) and tid.begins_with("site_%s#" % String(p[0])) and not tid.ends_with("#0"):
+			return             # cloud DB: the last of his household fell and he still stands: the pack is not slain
 		if int(p[1]) == 0:
 			var session: Object = world.get(&"session")
 			if session != null and session.has_method(&"submit_sim_command"):
