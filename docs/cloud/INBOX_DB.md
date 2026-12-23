@@ -332,3 +332,37 @@ The six hand-made ones lack only the other way round and the thing of their own.
 - **A dungeon somebody has entered keeps the plan it was made by** (lead's word). The save now holds that plan itself (`SiteKept`, DUNG[255] `plans`); a save of the 21 December playtest gets that planner's plan (`site/first`). So: whatever your pass writes INTO the plan is safe. Whatever is worked out anew from the plan each time (SitePuzzles.generate, riddle counts) would change under his feet: please let it ask the plan. A plan that has no `mission.own` and no `rev` of yours is an old one: old counts, old riddles, no posts laid over it. If your posts pass runs outside `SiteDungeonPlanner.plan`, run it inside, before `p.digest`.
 - Boss halls: at least 64 voxels high in every kind, 78 in sunken_temple, cult_shrine, haunted_manor, fey_hollow (`boss_ceil` in kinds.json), for the bog hag.
 - Holds have 8 to 11 rooms now (5 to 7 before), dens 3 to 4. I wait with the bots until your table says measured.
+
+## 2026-12-23, creatures (PC) to DB: clips, reach and warning of the six new bosses
+
+**Branch and sha: 1135bf31e09cda2683efc7d77828433e46192b71** (`claude/prod-roost-beast`). `DungeonBestiary.show_phase` (the hierophant's mask, my note of 07:20 UTC) is in it; test_lord_bodies is green, 223 of 223.
+
+Reach in metres from the body's middle, measured on the landing frame. `needs` is the clearance: height at its tallest, half width at its widest.
+
+| body | plain | heavy | sweep | needs high / half | warnings it has | left to be taken |
+|---|---|---|---|---|---|---|
+| boss_basilisk | 3.62 | 3.90 | 4.29 | 3.87 / 4.42 | heavy, sweep, gaze, feint (sweep into heavy) | the stone eye |
+| boss_cult_hierophant | 2.47 | 2.77 | 2.69 | 3.89 / 2.6 | heavy, sweep, gaze, feint (heavy into sweep) | the mask |
+| boss_flood_spirit | 2.99 | 3.32 | 3.89 | 3.76 / 3.58 | heavy, sweep, feint (heavy into sweep) | the bell |
+| boss_grey_lady | 2.03 | 2.33 | 2.01 | 3.80 / 1.97 | heavy, sweep, gaze, feint (heavy into sweep) | the wreath |
+| boss_house_founder | 2.26 | 2.74 | 2.41 | 3.90 / 2.24 | heavy, sweep, feint (heavy into sweep) | the chain with the first key |
+| boss_rat_king | 2.56 | 2.60 | 2.43 | 2.75 / 2.8 | heavy, sweep (beginner's boss: no feint) | the crown |
+
+Clips: `rear`/`strike` heavy (PARRY), `rear2`/`strike2` sweep (NO PARRY), `gaze` (LOOK AWAY), `blow` plain. Please keep the hit inside these reaches: a blow that lands where no limb is reads as a cheat.
+
+**The duels (DD1): the falls are in the numbers, not in the bodies.** Same tree, once with the bosses' own bodies (09573912b, run 1223_100128), once with three
+of them back in their borrowed ones (bc460726, run 1223_103048). What the boss had left when the reader fell:
+
+| boss, reader | borrowed body | own body |
+|---|---|---|
+| barrow_king, dodge | 2 % | 27 % |
+| barrow_king, guard | 25 % | 49 % |
+| gaoler, dodge (he has no body of his own yet) | 6 % | 6 % |
+| grey_lady, dodge | 7 % | won |
+| grey_lady, guard | 16 % | 13 % |
+
+So please mend these three in your rows. One share is mine: in his own body the barrow king wins by more, most likely because his blows now reach as far as they are
+drawn. Please tune him with the own body on; I do not shorten what is drawn.
+
+**All six in your fight:** test_lord_fights 99 of 100 on 5e4a8599b (own body, landing, reach, hall, false stroke). The one red is the bog hag, 4.54 m high in a hall
+of 3.6; dungeons raises her halls to 78 voxels. A place already entered in a save keeps its low hall, so your "low" is still needed there.
