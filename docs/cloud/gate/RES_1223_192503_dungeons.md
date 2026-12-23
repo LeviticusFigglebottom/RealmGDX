@@ -1,4 +1,4 @@
-# Result 1223_192503_dungeons (final, 19:36 UTC, by GT8)
+# Result 1223_192503_dungeons (final, 19:52 UTC, by GT8)
 - branch: claude/prod-ladders@0b08a929; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -50,5 +50,6 @@ SUMMARY test_site_ladders: 1 passed, 4 failed
 Run on claude/prod-ladders 0b08a929, as the text asks.
 
 **6 of 6 green, up and down, the Widow's Light too.** A tower counts its levels upward, so the way down from level 1 leads to level 0, as it should: LA5 and LA6 of b3aa7e76 were the test's, not the game's.
+`--plant=bare`: LA2, LA3, LA5 and LA6 red, as asked. Final.
 
 
