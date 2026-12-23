@@ -20,6 +20,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
+const SHARE := 4                        # a plot's collision lies in SHARE x SHARE parts
 const STEP_BUDGET_US := 1500            # a frame, for putting finished ground in place
 const RIM := 3                          # cells: digging this near a plot's edge opens the next plot too
 
@@ -670,6 +671,8 @@ func _run_steps(us: int) -> bool:
 		match what[0]:
 			"plot":
 				_put_plot(what[1], what[2])
+			"floor":
+				_put_floor(what[1], what[2])
 			"sink":
 				_put_sunk(what[1])
 			"cut":
@@ -810,8 +813,11 @@ func _start_job() -> bool:
 			job["nodes"] = tn
 	if visuals:
 		job["mat"] = _material(tile if not opens.is_empty() else _tile_of(plots[0]))
+	var had: Array = []
 	for p: Vector2i in plots:
 		_dirty.erase(p)
+		had.append((_nodes[p] as Dictionary)["parts"] if _nodes.has(p) else [])
+	job["had"] = had
 	_job = job
 	_task = WorkerThreadPool.add_task(_work.bind(job), true, "earth")
 	stats["jobs"] = int(stats["jobs"]) + 1
@@ -857,10 +863,14 @@ static func _work(job: Dictionary) -> void:
 	var out: Array = []
 	for i in plots.size():
 		var r: Dictionary = EarthMesher.patch(snaps[i], owns[i], true)
-		var sh := ConcavePolygonShape3D.new()
-		var tris: PackedVector3Array = r["tris"]
-		sh.set_faces(tris)
-		out.append([sh, _mesh(r["arrays"], mat) if show else null, int(r["faces"])])
+		var parts: Array = EarthMesher.parts(r["tris"], snaps[i].plot, SHARE)
+		var had: Array = (job["had"] as Array)[i]
+		var new: Array = []                 # [which part, its triangles]: only those that differ from what stands
+		for k: int in parts.size():
+			var now: PackedVector3Array = parts[k]
+			if had.is_empty() or now != (had[k] as PackedVector3Array):
+				new.append([k, now])
+		out.append([new, _mesh(r["arrays"], mat) if show else null, parts])
 	job["out"] = out
 	job["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 
@@ -886,7 +896,10 @@ func _swap() -> void:
 	for s: EarthSnap in job["snaps"]:
 		ledger.keep_base(s)
 	for i in plots.size():
-		_steps.append(["plot", plots[i], job["out"][i]])
+		var row: Array = job["out"][i]
+		_steps.append(["plot", plots[i], row])
+		for part: Array in row[0]:
+			_steps.append(["floor", plots[i], part])
 	if bool(job["opens"]):
 		for sk: Array in job["sinks"]:
 			_steps.append(["sink", sk])
@@ -898,28 +911,47 @@ func _swap() -> void:
 
 func _put_plot(p: Vector2i, row: Array) -> void:
 	var n: Dictionary = _nodes.get(p, {})
-	if not n.is_empty():
-		(n["shape"] as CollisionShape3D).shape = row[0]
+	if n.is_empty():
+		var body := StaticBody3D.new()
+		body.name = "EarthPlot_%d_%d" % [p.x, p.y]
+		body.set_meta(&"earth", true)
+		body.collision_layer = 1
+		body.collision_mask = 0
+		n = {"body": body, "shapes": {}}
 		if row[1] != null:
-			(n["mi"] as MeshInstance3D).mesh = row[1]
+			var mi := MeshInstance3D.new()
+			mi.name = "Mesh"
+			mi.mesh = row[1]
+			body.add_child(mi)
+			n["mi"] = mi
+		_root.add_child(body)
+		_nodes[p] = n
+	elif row[1] != null:
+		(n["mi"] as MeshInstance3D).mesh = row[1]
+	n["parts"] = row[2]
+
+
+## One part of a plot's floor and walls (two metres square). Making a shape is the main thread's (the physics server builds
+## its tree there), and it costs by the triangle: a stroke changes one part or two, never the plot.
+func _put_floor(p: Vector2i, part: Array) -> void:
+	var n: Dictionary = _nodes[p]
+	var shapes: Dictionary = n["shapes"]
+	var cs: CollisionShape3D = shapes.get(part[0])
+	var tris: PackedVector3Array = part[1]
+	if tris.is_empty():
+		if cs != null:
+			cs.queue_free()
+			shapes.erase(part[0])
 		return
-	var body := StaticBody3D.new()
-	body.name = "EarthPlot_%d_%d" % [p.x, p.y]
-	body.set_meta(&"earth", true)
-	body.collision_layer = 1
-	body.collision_mask = 0
-	var cs := CollisionShape3D.new()
-	cs.shape = row[0]
-	body.add_child(cs)
-	n = {"body": body, "shape": cs}
-	if row[1] != null:
-		var mi := MeshInstance3D.new()
-		mi.name = "Mesh"
-		mi.mesh = row[1]
-		body.add_child(mi)
-		n["mi"] = mi
-	_root.add_child(body)
-	_nodes[p] = n
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(tris)
+	if cs == null:
+		cs = CollisionShape3D.new()
+		cs.shape = sh
+		(n["body"] as Node).add_child(cs)
+		shapes[part[0]] = cs
+	else:
+		cs.shape = sh
 
 
 ## The plots of a finished opening are live: strokes in them mesh them anew.

@@ -252,6 +252,7 @@ func _house(e: ValleyEarth) -> void:
 	await put(Vector3(at.x, at.y + 0.1, at.z))
 	var out := Vector3(plan[0].x * 0.25 + 0.125, o.y, plan[0].z * 0.25 + 0.125)
 	_ok("CE3", "he can go down and come up", e.open_between(v.player_actor.global_position, out, 2) and e.open_between(out, at, 2), "%s to %s" % [str(out), str(at)])
+	await close_all()
 	var foot := _step_mid(plan, false)
 	var head := _step_mid(plan, true)
 	var l1 := await walk_keys(Vector3(foot.x, 0.0, foot.z), 0.3, 8.0)

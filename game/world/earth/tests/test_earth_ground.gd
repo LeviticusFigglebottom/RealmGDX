@@ -158,6 +158,26 @@ func _lodes(f: VoxelTerrainField) -> void:
 	var blind := l.plot_copy(p)
 	blind.o.fill(0)
 	ok(_reds(EarthMesher.patch(blind, c1[p], true)["arrays"]) == red0, "  planted: a mesher told of no outcrop draws grass over it")
+	# Its floor in parts: nothing lost, and one more cell gone changes few of them.
+	var whole: PackedVector3Array = r1["tris"]
+	var pa := EarthMesher.parts(whole, p, 4)
+	var sum := 0
+	for bag: PackedVector3Array in pa:
+		sum += bag.size()
+	l.set_cell(Vector3i(40, l.base_top(40, 9) - 1, 9), 0)
+	var pb := EarthMesher.parts(EarthMesher.patch(l.plot_copy(p), c1[p], true)["tris"], p, 4)
+	var changed := 0
+	for k in 16:
+		changed += int(pa[k] != pb[k])
+	ok(sum == whole.size() and changed >= 1 and changed <= 4, "a floor in sixteen parts is the whole floor, and a stroke changes few of them", "%d of 16" % changed)
+	var kept := l.plot_copy(p)
+	l.live.clear()
+	var anew := l.plot_copy(p)
+	ok(kept.e == anew.e and kept.t == anew.t, "the copy kept up to date is the copy read anew", "%d cells" % kept.e.size())
+	l.live[p].e.clear()
+	ok(l.plot_copy(p).e != anew.e, "  planted: one that missed the stroke is told apart")
+	l.live.clear()
+	l.set_cell(Vector3i(40, l.base_top(40, 9) - 1, 9), l.natural(Vector3i(40, l.base_top(40, 9) - 1, 9)))
 	# Dug, saved, read back: the dug ore is gone and the rest is where it was.
 	var n0 := 0
 	for c: Vector3i in cells:

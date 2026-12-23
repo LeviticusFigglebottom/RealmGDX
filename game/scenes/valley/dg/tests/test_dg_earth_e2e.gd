@@ -342,14 +342,14 @@ func _play(lv: LivingValley) -> void:
 			worst = maxf(worst, absf(y - float(before[k])))
 	_ok("GROUND", "opening the ground moves no floor", fell == 0 and worst < 0.02 and not e._open.is_empty(), "%d rays, %d fell through, worst %.3f m; %d plots open" % [before.size(), fell, worst, e._open.size()])
 	var orphan := EarthLedger.plot_of(floori(at.x * 4.0), floori(at.y * 4.0))          # planted: the same rays with one plot's floor away
-	var cs := e._nodes[orphan]["shape"] as CollisionShape3D
-	cs.disabled = true
+	var floor_of := e._nodes[orphan]["body"] as StaticBody3D
+	floor_of.collision_layer = 0
 	await _frames(3)
 	var gone := 0
 	for k: Vector2i in before:
 		var y2 := _floor(lv, at.x + float(k.x) * 0.5, at.y + float(k.y) * 0.5)
 		gone += int(is_nan(y2) or absf(y2 - float(before[k])) > 1.0)
-	cs.disabled = false
+	floor_of.collision_layer = 1
 	await _frames(3)
 	_ok("GROUND", "planted: a plot without its floor is seen", gone > 0, "%d rays" % gone)
 
@@ -495,7 +495,7 @@ func _play(lv: LivingValley) -> void:
 		land.card().dismiss()
 		await _frames(4)
 	print("  (info) %s" % str(e.stats))
-	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000, "%d us" % int(e.stats["swap_us_max"]))
+	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000 and int(e.stats["start_us_max"]) < 8000, "%d us, a job begun in %d us" % [int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])])
 
 	# SAVE
 	await _wait_until(func() -> bool: return not e.busy(), 10.0)

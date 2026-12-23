@@ -93,6 +93,9 @@ func _hitch(at: Vector3) -> void:
 	e.stats["by"] = {}
 	var worst := 0
 	var n := 0
+	var held: Array[int] = []
+	var most := 0
+	var noise := 0
 	for i in 200:
 		var g := Vector2.from_angle(float(i) * 2.399) * (0.5 + 5.5 * sqrt(float(i) / 200.0))
 		var x := floori((at.x + g.x) * 4.0)
@@ -104,11 +107,23 @@ func _hitch(at: Vector3) -> void:
 		n += (e.dig(slot, cells, &"spade")["cells"] as Array).size()
 		worst = maxi(worst, Time.get_ticks_usec() - t0)
 		await process_frame
+		held.append(maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])))
+		e.stats["swap_us_max"] = 0
+		e.stats["start_us_max"] = 0
+		most = maxi(most, held[-1])
+		t0 = Time.get_ticks_usec()                  # the machine's own noise: the same sum, never the same time
+		var k := 0
+		for q in 12000:
+			k += q & 7
+		noise = maxi(noise, Time.get_ticks_usec() - t0)
 	while e.busy():
 		await process_frame
 	var ms := float(OS.get_environment("DG_HITCH_MS")) if OS.get_environment("DG_HITCH_MS") != "" else 4.0
 	_ok("HO4", "opening eight plots and more holds the main thread shortly", opening < ms * 1000.0 and e._open.size() - from >= 8, "%d us; %d plots" % [opening, e._open.size() - from])
-	_ok("HO4", "two hundred strokes: each job taken and started in time", n > 400 and maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])) < ms * 1000.0, "%d cells; swap %d us, start %d us, a stroke itself %d us; worker job %.0f ms; %s" % [n, e.stats["swap_us_max"], e.stats["start_us_max"], worst, e.stats["job_ms_max"], str(e.stats["by"])])
+	most = maxi(most, maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])))
+	held.sort()
+	_ok("HO4", "two hundred strokes: each job taken and started in time", n > 400 and most < ms * 1000.0, "%d cells; median frame %d us, 95 of 100 under %d us, longest %d us; a stroke itself %d us at most; a sum of about half a millisecond took up to %d us; worker job %.0f ms; %s"
+		% [n, held[held.size() / 2], held[held.size() * 95 / 100], most, worst, noise, e.stats["job_ms_max"], str(e.stats["by"])])
 
 
 func put(at: Vector3) -> void:
@@ -141,16 +156,13 @@ func _shots(at: Vector3) -> void:
 	_ok("HO1", "a shot in the pit stops in its wall", to.is_finite() and absf(to.x - (floorf((c.x + 1.0) * 4.0) * 0.25)) < 0.05 and to.y < at.y - 0.3, "at %s, %.2f m under the grass" % [str(to), at.y - to.y])
 	var h2 := await _shoot(Vector3(c.x + 0.1, at.y + 2.0, c.z + 0.1), Vector3(0, -1, 0))
 	_ok("HO1", "one from above in its floor", absf((h2.get("position", Vector3.INF) as Vector3).y - fl) < 0.05, str(h2.get("position")))
-	var off: Array[CollisionShape3D] = []
 	for p: Vector2i in e._nodes:
-		var cs := e._nodes[p]["shape"] as CollisionShape3D
-		cs.disabled = true
-		off.append(cs)
+		(e._nodes[p]["body"] as StaticBody3D).collision_layer = 0
 	await frames(3)
 	var h3 := await _shoot(from, Vector3(1, 0, 0))
 	_ok("HO1", "planted: without the plot's walls it flies on", h3.is_empty() or (h3["position"] as Vector3).distance_to(to) > 1.0, str(h3.get("position")))
-	for cs2: CollisionShape3D in off:
-		cs2.disabled = false
+	for p: Vector2i in e._nodes:
+		(e._nodes[p]["body"] as StaticBody3D).collision_layer = 1
 	await frames(3)
 
 
@@ -213,9 +225,9 @@ func _horse(at: Vector3) -> void:
 	hb.terrain = ter
 	_ok("HO2", "a trench two metres deep stops her at its edge", stop < at.x + 0.3 and stop > from.x + 2.0, "%.1f m on, the edge at %.1f" % [stop - from.x, at.x - from.x])
 	_ok("HO2", "planted: by the ground as it was she runs on", on > at.x + 2.0, "%.1f m on" % (on - from.x))
-	# Filled to within three quarters of a metre of the top.
+	# Filled to within a metre of the top.
 	for c: Vector3i in _box(at + Vector3(1.0, 0, 0), 1.0, 2.5, 2.25):
-		if float(c.y) * 0.25 < at.y - 0.95:
+		if float(c.y) * 0.25 < at.y - 1.2:
 			e.ledger.set_cell(c, EarthStrata.SET_EARTH)
 			e._touch(c)
 	await settle_ground()

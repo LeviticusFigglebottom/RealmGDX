@@ -325,6 +325,29 @@ static func patch(s: EarthSnap, own: Quads, open: bool) -> Dictionary:
 	return {"arrays": out.arrays(), "tris": tris, "faces": faces.size() / 5}
 
 
+## A plot's triangles by the part of it they lie in: `share` x `share` squares, row by row, by each one's middle.
+static func parts(tris: PackedVector3Array, plot: Vector2i, share: int) -> Array:
+	var bags: Array[PackedVector3Array] = []
+	bags.resize(share * share)
+	var side: float = 8.0 / float(share)
+	var ox: float = float(plot.x) * 8.0
+	var oz: float = float(plot.y) * 8.0
+	for i in range(0, tris.size(), 3):
+		var a: Vector3 = tris[i]
+		var b: Vector3 = tris[i + 1]
+		var c: Vector3 = tris[i + 2]
+		var x: int = clampi(floori(((a.x + b.x + c.x) / 3.0 - ox) / side), 0, share - 1)
+		var z: int = clampi(floori(((a.z + b.z + c.z) / 3.0 - oz) / side), 0, share - 1)
+		var k: int = z * share + x
+		bags[k].append(a)
+		bags[k].append(b)
+		bags[k].append(c)
+	var out: Array = []
+	for bag: PackedVector3Array in bags:
+		out.append(bag)
+	return out
+
+
 static func _light(s: EarthSnap, i: int, y: int, j: int) -> int:
 	if i < 0 or j < 0 or i >= EarthSnap.W or j >= EarthSnap.W:
 		return 255
