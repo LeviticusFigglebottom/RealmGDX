@@ -2,23 +2,29 @@
 - branch: claude/prod-worldgen2 @ 6ea82415; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 4 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
 
+**The six measurements in short** (static memory in MB, peak so far in brackets):
+
+| run | country | place | menu | at home | in the place | 40 s after leaving | seconds |
+|---|---|---|---|---|---|---|---|
+| 1 | off | home | 695 (695) | 1171 (1172) | - | - | 123 |
+| 2 | on | home | 695 (695) | 2161 (2196) | - | - | 126 |
+| 3 | on | village:hearthfolk whole: true | 695 (695) | 2251 (2434) | 2370 (2487) | 2385 (2487) | 293 |
+| 4 | on | town:fjordfolk whole: true | 695 (695) | 2229 (2749) | 2440 (2749) | 2438 (2749) | 310 |
+| 5 | on | city:imperial whole: true | 695 (695) | 2349 (3073) | 2534 (3073) | 2502 (3073) | 372 |
+
+The runs ended themselves (exit 137 is the tool's own way out after its last line); none hit the 700 MB guard. Memory 16 GB, 4 cores, the shells may use 13.4 GB; at most two other jobs beside. The user folder was empty before run 1 and shared by all six.
+
 The six measurements, one after the other, one user folder for all (4 cores; the shells may use 13.4 GB of 15; at most two other test jobs beside):
 ```
 user folder files before run 1: 0
                total        used        free      shared  buff/cache   available
 Mem:           16087         597       15130          16         631       15489
 4
-/home/user/gt/logs/memwalk.sh: line 5:  3949 Killed                  REALM_REGION=$reg $G --headless --path $W --script res://world/region/tools/memory_walk.gd -- --saves-root=$T/s$n --prefs-dir=$T/p$n quit_s=1500 wait_s=900 home_s=400 min_free_mb=700 place=$place > $O/run$n.log 2>&1
-RUN 1 region=0 place=home exit 137 123 s
 RUN 1 region=0 place=home exit 137 123 s
 (the tool ends itself by kill when it has said its lines: exit 137 is its good end)
-/home/user/gt/logs/memwalk.sh: line 5:  9223 Killed                  REALM_REGION=$reg $G --headless --path $W --script res://world/region/tools/memory_walk.gd -- --saves-root=$T/s$n --prefs-dir=$T/p$n quit_s=1500 wait_s=900 home_s=400 min_free_mb=700 place=$place > $O/run$n.log 2>&1
 RUN 2 region=1 place=home exit 137 126 s
-/home/user/gt/logs/memwalk.sh: line 5: 10074 Killed                  REALM_REGION=$reg $G --headless --path $W --script res://world/region/tools/memory_walk.gd -- --saves-root=$T/s$n --prefs-dir=$T/p$n quit_s=1500 wait_s=900 home_s=400 min_free_mb=700 place=$place > $O/run$n.log 2>&1
 RUN 3 region=1 place=village:hearthfolk exit 137 293 s
-/home/user/gt/logs/memwalk.sh: line 5: 13866 Killed                  REALM_REGION=$reg $G --headless --path $W --script res://world/region/tools/memory_walk.gd -- --saves-root=$T/s$n --prefs-dir=$T/p$n quit_s=1500 wait_s=900 home_s=400 min_free_mb=700 place=$place > $O/run$n.log 2>&1
 RUN 4 region=1 place=town:fjordfolk exit 137 310 s
-/home/user/gt/logs/memwalk.sh: line 5: 15689 Killed                  REALM_REGION=$reg $G --headless --path $W --script res://world/region/tools/memory_walk.gd -- --saves-root=$T/s$n --prefs-dir=$T/p$n quit_s=1500 wait_s=900 home_s=400 min_free_mb=700 place=$place > $O/run$n.log 2>&1
 RUN 5 region=1 place=city:imperial exit 137 372 s
 RUN 6 pf_read_bench n=20 exit 0 9 s
 ```
