@@ -67,7 +67,7 @@ func _run() -> void:
 
 func _words() -> void:
 	var src := ""
-	for f: String in ["valley_hamlet", "valley_hamlet_people", "valley_hamlet_raid", "valley_hamlet_fire"]:
+	for f: String in ["valley_hamlet", "valley_hamlet_people", "valley_hamlet_raid", "valley_hamlet_fire", "valley_hamlet_fallen", "valley_hamlet_stand"]:
 		src += FileAccess.get_file_as_string("res://scenes/valley/dg/%s.gd" % f)
 	var re := RegEx.create_from_string("word\\(\"([a-z0-9_]+)\"")
 	var words: Dictionary = (ValleyHamlet.data()["words"] as Dictionary).duplicate()

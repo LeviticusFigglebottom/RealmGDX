@@ -5,6 +5,7 @@ extends RefCounted
 ##   cell    out of the lock-up by a hole under its bars (EarthWaysCell; its rows stand on the lock-up's own card)
 ##   siege   a sap under the besiegers' palisade (EarthWaysSiege)
 ##   grave   a man nobody has buried, and mounds to rob or to leave (EarthWaysGrave)
+##   fallen  who died in a raid of the player's own place (ValleyHamletFallen)
 ##   cache   a buried chest, and what the player buries himself (EarthWaysCache)
 ##   cellar  a room under his own house, or one everybody forgot (EarthWaysCellar)
 ##   ditch   what fire and water make of dug ground (EarthWaysDitch)
@@ -24,6 +25,7 @@ var grave := EarthWaysGrave.new()
 var cache := EarthWaysCache.new()
 var ditch := EarthWaysDitch.new()
 var cellar := EarthWaysCellar.new()
+var fallen: ValleyHamletFallen = null      # the dead of the player's own place, kept with it
 var last_line := ""               # tests: the last thing a way said
 var lines: Array[String] = []     # tests: the last few, newest last
 var _card: InteractionCardPresenter = null
@@ -223,7 +225,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	if lw != null and lw.serving(slot_of(lv)):
 		return []                                 # in the lock-up its own card has the rows
 	var out: Array = []
-	for nm: String in ["siege", "grave", "cellar", "cache"]:
+	fallen = ValleyHamlet.of(lv).fallen if lv is LivingValley else null
+	for nm: String in ["siege", "grave", "cellar", "cache"] + (["fallen"] if fallen != null else []):
 		for c: Dictionary in _part(nm).call(&"candidates", lv, pos):
 			c["part"] = nm
 			c["id"] = "earth_ways:%s:%s" % [nm, String(c.get("ref", ""))]
@@ -242,6 +245,8 @@ func _part(nm: String) -> Object:
 			return cache
 		"cellar":
 			return cellar
+		"fallen":
+			return fallen
 	return null
 
 

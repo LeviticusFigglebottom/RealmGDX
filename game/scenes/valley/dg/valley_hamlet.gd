@@ -59,6 +59,7 @@ var state: Dictionary = {}
 var people: ValleyHamletPeople = null
 var raid := ValleyHamletRaid.new(self)      # the raid the Chronicle tells of, met while it lasts
 var blaze := ValleyHamletFire.new(self)     # the fire the Chronicle tells of, burning
+var fallen := ValleyHamletFallen.new(self)  # who died in a raid, until they are buried and after
 var last_toast := ""
 var last_result: Dictionary = {}
 var told: Array[Dictionary] = []          # what the player was told of the place, newest last ({kind, text, tick})
@@ -207,6 +208,7 @@ func _on_advanced(_from: int, _to: int, _days: int) -> void:
 func _process(dt: float) -> void:
 	raid.tick(dt)
 	blaze.tick(dt)
+	fallen.tick(dt)
 	_accum += dt
 	if _accum < TICK_S or world == null:
 		return
@@ -569,6 +571,7 @@ func tell_news(slot: int) -> int:
 	var total := int(ch.call(&"event_count"))
 	var from := int(rec["seen_event"])
 	if from >= total:
+		fallen.keep(slot)
 		return 0
 	rec["seen_event"] = total
 	var pid := int(p["id"])
@@ -589,11 +592,14 @@ func tell_news(slot: int) -> int:
 			continue
 		n += 1
 		say(slot, line, int(ev["kind"]), int(ev["tick"]), int(ev["id"]))
+		if int(ev["kind"]) == EK_RAIDED and int(ev.get("payload1", 0)) > 0:
+			fallen.told(slot, ev)
 		var hid := _actor_id(ev, 0)
 		if int(ev["kind"]) == EK_CAME:
 			household_came.emit(slot, hid)
 		elif int(ev["kind"]) == EK_LEFT:
 			household_left.emit(slot, hid)
+	fallen.keep(slot)
 	return n
 
 
@@ -1042,6 +1048,7 @@ func capture_slot(slot: int) -> Dictionary:
 func apply_restored(slot: int, d: Dictionary) -> void:
 	raid.clear()
 	blaze.clear()
+	fallen.clear()
 	state.erase(slot)
 	if not d.is_empty():
 		state[slot] = ValleyHamletSave.make_slot(d)

@@ -25,6 +25,7 @@ const PACK_ROLES: Array[String] = ["wolf_alpha", "wolf_runner", "wolf_stalker"]
 static var planted: StringName = &""
 
 var hamlet: ValleyHamlet = null
+var stand: ValleyHamletStand = null    # the settlers who come out to him
 var live: Dictionary = {}              # {slot, event, tick, who, men: [{id, job, share, goal, at_goal, state}], met}
 var last_who := 0                     # who came last: what is told of it when they are gone
 var _look := 0.0
@@ -32,6 +33,7 @@ var _look := 0.0
 
 func _init(p_hamlet: ValleyHamlet) -> void:
 	hamlet = p_hamlet
+	stand = ValleyHamletStand.new(p_hamlet)
 
 
 static func num(key: String) -> float:
@@ -198,6 +200,7 @@ func _run(dt: float) -> void:
 		_end()                                   # he went away: they get away with what they have
 		return
 	var down := hero.is_down()
+	stand.tick(enc, slot, live["men"], _dist(slot), dt)
 	var fire := hamlet._hearth_of(slot)
 	var busy := false
 	var running := false
@@ -274,6 +277,7 @@ func _end() -> void:
 	var event := int(live["event"])
 	var lit := bool(live["lit"])
 	var enc := _encounters()
+	stand.clear(enc)
 	for m: Dictionary in live["men"]:
 		if enc != null:
 			var f: Dictionary = enc._targets_by_id.get(String(m["id"]), {})
@@ -295,6 +299,7 @@ func _end() -> void:
 
 func clear() -> void:
 	var enc := _encounters()
+	stand.clear(enc)
 	for m: Dictionary in live.get("men", []):
 		if enc != null:
 			_take_off(enc, String(m["id"]))

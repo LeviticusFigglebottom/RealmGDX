@@ -11,7 +11,7 @@ var fire := Vector3.ZERO
 ## Three houses of 4 x 4 m round a hearth in the open, a bed in each, with a name and food in the store.
 func found() -> bool:
 	hm = ValleyHamlet.of(lv)
-	var o := find_ground(20.0, 16.0, 0.5, 66, 70.0)
+	var o := await clear_ground(20.0, 16.0, 0.5, 66, 70.0)
 	if not o.is_finite():
 		ok("PLACE", "there is ground for a place", false, false)
 		return false

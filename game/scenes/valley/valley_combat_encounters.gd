@@ -2968,6 +2968,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 		return
 	var id := String(w["id"])
 	var pos: Vector3 = w["pos"] as Vector3
+	if w.has("pack") and battle_rows_fn.is_valid():
+		rows = battle_rows_fn.call(w, rows)      # lane DG perils: a place's own people stand against its pack too
 	var row := _pick_target(w, rows)
 	var has_target := not row.is_empty()
 	var player_pos: Vector3 = (row["pos"] as Vector3) if has_target else pos + Vector3(0.0, 0.0, 4000.0)

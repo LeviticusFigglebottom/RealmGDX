@@ -30,6 +30,7 @@ class Folk extends RefCounted:
 	var anim: RigAnimator = null
 	var look: NpcLook = null
 	var held := false
+	var fights := false          # out with the raiders (ValleyHamletStand): another body has his place
 	var eid := 0                 # their number among those who fight a fire (ValleySpellCaster.residents)
 	var water := ""              # what the fire has them do: "", fetch, throw, flee
 	var pose_accum := 0.0
@@ -107,7 +108,8 @@ func refresh() -> void:
 	var hour := float(posmod(ValleyOrientation.visible_minute(hamlet.host), 1440)) / 60.0
 	var hide := hamlet.raid.on_now(slot)            # robbers at the door: everybody is indoors
 	for f: Folk in folk:
-		_plan(f, "in" if hide else phase_at(hour, f.age))
+		if not f.fights:
+			_plan(f, "in" if hide else phase_at(hour, f.age))
 
 
 func _rebuild(slot: int, p: Dictionary, rows: Array) -> void:
@@ -117,13 +119,9 @@ func _rebuild(slot: int, p: Dictionary, rows: Array) -> void:
 	var let: Array = sv.get("let", [])
 	var next: Array[Folk] = []
 	var cap := int(ValleyHamlet.rule("people_max"))
-	var s := hamlet._session()
-	var sd := int(s.get(&"world_seed")) if s != null else 1
-	var culture := hamlet._culture()
 	for hi in rows.size():
 		var h: Dictionary = rows[hi]
 		var hid := int(h["id"])
-		var family := hamlet.family_name(hid)
 		var ms: Array = h["members"]
 		var newcomer := hamlet._now() - int(h["since"]) < ValleyHamlet.TICKS_PER_DAY and int(h["from"]) != 0
 		for mi in ms.size():
@@ -132,7 +130,8 @@ func _rebuild(slot: int, p: Dictionary, rows: Array) -> void:
 			var m: Dictionary = ms[mi]
 			if int(m["age"]) < 4:
 				continue                         # carried, asleep, or under the table
-			var key := "%s%d:%d" % [TALK_KEY, hid & 0xFFFFFFFF, mi]
+			var first_mi := hamlet.fallen.first_place(slot, hid, mi)
+			var key := "%s%d:%d" % [TALK_KEY, hid & 0xFFFFFFFF, first_mi]
 			var f: Folk = _by_key.get(key, null)
 			if f == null:
 				f = Folk.new()
@@ -140,8 +139,8 @@ func _rebuild(slot: int, p: Dictionary, rows: Array) -> void:
 				f.hid = hid
 				f.seed_v = AiData.key_id(key)
 				f.sex = "f" if int(m["sex"]) == 1 else "m"
-				f.first = HamletPeople.generate(culture, "given_f" if f.sex == "f" else "given_m", sd, f.seed_v)
-				f.full_name = "%s %s" % [f.first, family]
+				f.full_name = full_name(hid, first_mi, f.sex)
+				f.first = f.full_name.get_slice(" ", 0)
 				f.pos = _come_from(f) if newcomer else Vector3(_fire.x, _fire.y, _fire.z)
 				f.phase = "" if newcomer else "?"
 			f.role = String(m["role"])
@@ -159,6 +158,13 @@ func _rebuild(slot: int, p: Dictionary, rows: Array) -> void:
 			_drop_rig(f3)
 	folk = next
 	_by_key = keep
+
+
+## The name of whoever is the `mi`-th of the household `hid`, the same for good.
+func full_name(hid: int, mi: int, sex: String) -> String:
+	var s := hamlet._session()
+	var sd := int(s.get(&"world_seed")) if s != null else 1
+	return "%s %s" % [HamletPeople.generate(hamlet._culture(), "given_f" if sex == "f" else "given_m", sd, AiData.key_id("%s%d:%d" % [TALK_KEY, hid & 0xFFFFFFFF, mi])), hamlet.family_name(hid)]
 
 
 static func age_band(years: int) -> String:
@@ -374,6 +380,8 @@ func _fire_crew() -> void:
 
 func _move(f: Folk, dt: float, eye: Vector3) -> void:
 	f.t += dt
+	if f.fights:
+		return
 	if f.water != "":
 		var here := Vector2(f.pos.x, f.pos.z)
 		var to := HandBars.slide(here, here.move_toward(f.target, 3.2 * dt), dt)
@@ -404,7 +412,7 @@ func _move(f: Folk, dt: float, eye: Vector3) -> void:
 
 ## Out of doors: not asleep, or still on the way in.
 func out_of_doors(f: Folk) -> bool:
-	return f.phase != "in" or f.walk != null or f.water != ""
+	return not f.fights and (f.phase != "in" or f.walk != null or f.water != "")
 
 
 # ------------------------------------------------------------------ talk (ValleyTalk)
@@ -433,6 +441,9 @@ func decorate_talk(talk: ValleyTalk, resp: Dictionary, npc: int, opening: bool) 
 		return resp
 	if opening:
 		var lines: Array = resp.get("lines", [])
+		var thanks := hamlet.fallen.thanks(hamlet._slot(), f.hid)
+		if thanks != "":
+			lines.append({"who": npc, "text": thanks, "kind": "hamlet"})
 		lines.append({"who": npc, "text": ValleyHamlet.word("child_greet" if f.age == "child" else "greet", {"place": place}, f.seed_v), "kind": "hamlet"})
 		resp["lines"] = lines
 	var menu: Array = (resp.get("menu", []) as Array).duplicate()

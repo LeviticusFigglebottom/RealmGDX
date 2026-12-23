@@ -12,6 +12,7 @@ var launcher: Node = null
 var lv: LivingValley = null
 var w: ValleyWorks = null
 var slot := 0
+var _shut := {}                     # ground that turned out to have something on it
 
 
 func _initialize() -> void:
@@ -185,16 +186,37 @@ func find_ground(sx := 4.0, sz := 4.0, rim := 1.25, from_ring := 20, road_m := 9
 					good = absf(lv.world.terrain_y_at(q.x, q.y) - y) < 0.3 and w.land_why(slot, q) == ""
 					z += 0.5
 				x += 0.5
-			if not good:
-				continue
-			var probe := PhysicsShapeQueryParameters3D.new()
-			var box := BoxShape3D.new()
-			box.size = Vector3(sx + rim * 2.0, 2.4, sz + rim * 2.0)
-			probe.shape = box
-			probe.transform.origin = Vector3(p.x + sx * 0.5, y + 1.7, p.y + sz * 0.5)
-			probe.collision_mask = 1
-			if lv.world.get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty():
+			if good and not _shut.has(p) and nothing_on(Vector3(p.x, y, p.y), sx, sz, rim):
 				return Vector3(p.x, y, p.y)
+	return Vector3.INF
+
+
+## Whether nothing solid stands on that ground now.
+func nothing_on(o: Vector3, sx: float, sz: float, rim: float) -> bool:
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(sx + rim * 2.0, 2.4, sz + rim * 2.0)
+	probe.shape = box
+	probe.transform.origin = Vector3(o.x + sx * 0.5, o.y + 1.7, o.z + sz * 0.5)
+	probe.collision_mask = 1
+	return lv.world.get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty()
+
+
+## find_ground, and gone there to see: trees and rocks far from the player have no bodies yet.
+func clear_ground(sx: float, sz: float, rim: float, from_ring: int, road_m := 999.0) -> Vector3:
+	for _i in 12:
+		var o := find_ground(sx, sz, rim, from_ring, road_m)
+		if not o.is_finite():
+			return o
+		await stand(o + Vector3(sx * 0.5, 0.0, sz * 0.5))
+		await frames(40)
+		lv.player_actor.global_position.y += 40.0              # he is a body too
+		await frames(1)
+		var open := nothing_on(o, sx, sz, rim)
+		await stand(o + Vector3(sx * 0.5, 0.0, sz * 0.5))
+		if open:
+			return o
+		_shut[Vector2(o.x, o.z)] = true
 	return Vector3.INF
 
 
