@@ -306,11 +306,12 @@ func _run() -> void:
 	await _craft_choose(v, "make")
 	var best := sc.best_piece(v.session, slot, "forge")
 	var q: Dictionary = sc.quote(v.session, slot, "forge", best) if best != null else {}
-	var plain := maxi(1, int(round(float(q.get("fair", 0)) * float(q.get("town", 1.0)) * float(q.get("glut_factor", 1.0)))))
+	# W: a piece's fair worth has the town's prices in it already (StationCraft.town_cost), so they are not counted again.
+	var plain := maxi(1, int(round(float(q.get("fair", 0)) * float(q.get("glut_factor", 1.0)))))
 	var c2 := surf.coin_of(slot)
 	var sold := await _craft_choose(v, "sell")
 	var c3 := surf.coin_of(slot)
-	_gate("GRIT8", best != null and int(q.get("price", 0)) > plain and absf(float(q.get("price", 0)) - float(q.get("fair", 0)) * float(q.get("town", 1.0)) * float(q.get("glut_factor", 1.0)) * 1.12) <= 1.0
+	_gate("GRIT8", best != null and int(q.get("price", 0)) > plain and absf(float(q.get("price", 0)) - float(q.get("fair", 0)) * float(q.get("glut_factor", 1.0)) * 1.12) <= 1.0
 		and bool(sold.get("ok", false)) and c3 - c2 == int(sold.get("price_cp", -1)) and StationCraft.sales_cap(v.session, slot, "forge") == StationCraft.SALES_PER_DAY,
 		"Smith's Word: the forge's buyer pays an eighth more and the sale pays it; the other side's day cap is not raised",
 		"quote %s plain %d sold %s purse %d->%d" % [str(q), plain, str(sold), c2, c3])
