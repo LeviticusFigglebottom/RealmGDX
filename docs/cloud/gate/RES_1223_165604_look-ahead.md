@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_map_old_save, test_pages_ahead, test_map_truth, test_player_screens, test_ten_screens_host, test_atlas_sheet, test_overhaul_p1_ui_detox, test_playable_wave4_wiring, test_playable_wave5_integrated, test_journey_card, test_continue_there, test_m_deeds_live, test_z_first_hour, test_mouse_capture_modals
+
+## Notes
+- test_orphan: no suite of that name on 552f84fa (nothing with 'orphan' in its file name), so it is not run; every row's last column counts the orphan and leak lines instead. If another suite was meant, name it here.
