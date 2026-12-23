@@ -784,10 +784,16 @@ func _stance(p: Dictionary, dt: float) -> void:
 	if ws == &"fists":
 		free_w *= maxf(ready_w, maxf(block_w, attack_w))      # out of a fight empty hands hang and swing as anybody's do
 	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
+	var led := free_w > 0.0 and free_w < 1.0 and sit_w <= 0.0 and not reach_plain and ws != &"fists"
+	if led:                                  # the hands fill or empty: each goes its way, not joint by joint
+		for side in [-1, 1]:
+			if wsp.has(&"upper_arm_r" if side < 0 else &"upper_arm_l"):
+				p.merge(RigPoseKit.travel(side, p, wsp, Vector3.INF, free_w), true)
 	for b in wsp:
 		var v: Vector3 = wsp[b]
 		if b in ARMS:
-			p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w)
+			if not led:
+				p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w)
 		elif b == &"hips":
 			# A side-on stance turns the hips while standing; walking, the legs face the way they go and the
 			# torso takes the whole turn instead.
@@ -807,7 +813,15 @@ func _stance(p: Dictionary, dt: float) -> void:
 	var slide := (spec.get("gear_ik", Vector3.ZERO) as Vector3).z * free_w * (1.0 - attack_w)
 	# The off hand is on a two-handed haft as far as the stance says (a carry out of the fight may leave it free:
 	# the greatsword on the shoulder, the spear upright); a stance that does not say holds it.
-	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0) * (0.0 if stowed else 1.0)
+	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0)
+	# It lets go before the other takes the weapon to its place, and comes to it again as the arms fill (it jumped 86 cm in a tick).
+	if not reach_plain:
+		_on_haft = 0.0 if stowed else minf(_on_haft + maxf(dt, 0.0) / HAFT_S, 1.0) if dt > 0.0 and not attacking and not blocking else 1.0
+		two *= smoothstep(0.0, 1.0, _on_haft)
+		if reach_t >= 0.0 and not reach_draws:
+			two *= 1.0 - smoothstep(0.0, 0.45, reach_t / reach_s())
+	elif stowed:
+		two = 0.0
 	if fsm != null and fsm.is_attack():
 		two = 1.0
 	p[&"gear_ik"] = Vector3(two if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
@@ -1716,26 +1730,50 @@ func begin_mount(kind: StringName, from: Vector3, armed := false, turn := 0.0) -
 ## The hand goes for the weapon at the belt, or over the right shoulder, and comes back (RigActor._put_away): `reach_t`
 ## seconds into it, below 0 when it is not. Half way the weapon changes places.
 const REACH_S := 0.42
+const REACH_BACK_S := 0.6           # over the shoulder is twice as far
+const REACH_VIA := {false: Vector3(-3.0, -0.5, 6.0), true: Vector3(-9.0, 5.5, 5.5)}      # voxels: before the belt; out and up at his side
 var reach_t := -1.0
 var reach_back := false
+var reach_draws := false            # it comes out; false: it is put away
+var reach_w := 0.0
+var reach_left := false             # with the hand that will hold it (a bow)
+var reach_plain := false            # test_at_ease plant=3: joint by joint, as it was
+const HAFT_S := 0.4                 # the off hand comes to a haft
+var _on_haft := 1.0
 var stowed := false                # nothing in the hands: they have the reins, or swing empty
 const FILL_S := 0.22                # from empty hands to the carry, and back
 var _full_w := 1.0
 var _mclip_waits := false
 
 
+func reach_s() -> float:
+	return REACH_BACK_S if reach_back else REACH_S
+
+
 func _reach_layer(p: Dictionary, dt: float) -> void:
 	reach_t += dt
-	var w := smoothstep(0.0, 0.42, reach_t / REACH_S) * (1.0 - smoothstep(0.58, 1.0, reach_t / REACH_S))
-	var arm := RigPoseKit.pose({r = RigStances.REACH_BACK if reach_back else RigStances.REACH_BELT})
+	var w := smoothstep(0.0, 0.45, reach_t / reach_s()) * (1.0 - smoothstep(0.55, 1.0, reach_t / reach_s()))
+	reach_w = w
+	var to: Dictionary = RigStances.REACH_BACK if reach_back else RigStances.REACH_BELT
+	var via: Vector3 = REACH_VIA[reach_back]
+	if reach_left:
+		via.x = -via.x
+		to = to.duplicate()
+		for k: String in to:
+			to[k] = (to[k] as Vector3) * Vector3(-1.0, 1.0, 1.0)
+	var arm := RigPoseKit.pose({l = to} if reach_left else {r = to})
 	var ap := {}
 	for b in arm:
 		if b in ARMS:
 			ap[b] = arm[b]
-	_blend_into(p, ap, w, false)
-	_add(p, &"torso", Vector3(0.0, (-8.0 if reach_back else 10.0) * w, 0.0))
-	if reach_t >= REACH_S:
+	if reach_plain:
+		_blend_into(p, ap, w, false)
+	else:
+		p.merge(RigPoseKit.travel(1 if reach_left else -1, p, ap, via, w), true)
+	_add(p, &"torso", Vector3(0.0, (-8.0 if reach_back else 10.0) * (-w if reach_left else w), 0.0))
+	if reach_t >= reach_s():
 		reach_t = -1.0
+		reach_w = 0.0
 
 
 func mount_active() -> bool:
