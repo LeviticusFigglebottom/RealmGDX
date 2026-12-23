@@ -25,12 +25,24 @@ std::string place_name(u32 seed) {
     u64 h = mix64(seed);
     return std::string(kOn[h % 30]) + kMid[(h >> 8) % 12] + kEnd[(h >> 16) % 16];
 }
-std::string person_name(const World& w, EntityId id) {
-    if (!id || !w.person_exists(id)) return "nobody";
-    const Person& p = w.person(id);
-    u64 h = mix64(p.name_seed);
+static std::string seeded_name(u64 seed) {
+    u64 h = mix64(seed);
     return std::string(kGiven[h % 32]) + " of " + place_name((u32)(h >> 20));
 }
+std::string person_name_at(const World& w, EntityId id, Tick t) {
+    if (!id || !w.person_exists(id)) return "nobody";
+    const Heir* now = nullptr;                              // the last heir who had the id by then
+    for (auto& h : w.heirs) {
+        if (h.person != id) continue;
+        if (h.since <= t) now = &h;
+        else if (!now) return seeded_name(h.was);           // before the first of them: the one the id was made for
+    }
+    if (!now) return seeded_name(w.person(id).name_seed);
+    char b[25] = {};
+    for (int i = 0; i < 24; ++i) b[i] = (char)(now->name[i / 8] >> (i % 8 * 8) & 0xFF);
+    return b;
+}
+std::string person_name(const World& w, EntityId id) { return person_name_at(w, id, w.tick); }
 std::string realm_name(const World& w, EntityId id) {
     if (!id || id_type(id) != T_FACTION || id_index(id) >= w.factions.size()) return "the free folk";
     const Faction& f = w.faction(id);
@@ -83,6 +95,7 @@ std::string date(Tick t) {
 
 std::string describe(const World& w, const Event& e) {
     auto A = [&](int i) { return e.actors[i].id; };
+    auto person_name = [&](const World& x, EntityId id) { return person_name_at(x, id, e.tick); };   // as they were called then
     char b[512];
     switch (e.kind) {
     case EK_WAR_DECLARED: std::snprintf(b, sizeof b, "WAR       %s declares war on %s", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;

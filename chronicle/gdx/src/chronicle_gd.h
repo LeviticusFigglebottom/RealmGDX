@@ -78,6 +78,7 @@ public:
     Array plot_rejections(int64_t since_index) const;
     PackedStringArray plot_actions() const;
     // Succession by claim (OP_P_SEAT, SIM_CONTRACT §20.13; chronicle/src/players.cpp). Journaled like every player command.
+    bool submit_succeed(int64_t actor_id, int64_t slot, const String& name, bool died, int64_t client_seq);   // OP_P_SUCCEED
     bool submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t claimant_id, int64_t cause_event, int64_t client_seq);
     Dictionary seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const;
     Array seat_rejections(int64_t since_index) const;

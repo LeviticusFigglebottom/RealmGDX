@@ -1699,6 +1699,21 @@ bool Chronicle::submit_seat(int64_t actor_id, int64_t slot, int64_t realm_id, in
     ch_->submit_command(pc, next_arrival());
     return true;
 }
+// ---- the heir takes up the road (OP_P_SUCCEED, 20.17): `name` at most 24 bytes of UTF-8, cut at a letter ----
+bool Chronicle::submit_succeed(int64_t actor_id, int64_t slot, const String& name, bool died, int64_t client_seq) {
+    String n = name.strip_edges();
+    while (n.utf8().length() > 24) n = n.substr(0, n.length() - 1);
+    n = n.strip_edges();
+    if (!ok() || slot < 0 || slot > 254 || n.is_empty()) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_SUCCEED;
+    pc.args[0] = died ? 1 : 0;
+    const CharString b = n.utf8();
+    for (int i = 0; i < b.length(); ++i) pc.args[1 + i / 8] = (chr::i64)((chr::u64)pc.args[1 + i / 8] | (chr::u64)(uint8_t)b[i] << (i % 8 * 8));
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
 Dictionary Chronicle::seat_check(int64_t actor_id, int64_t realm_id, int64_t claimant_id) const {
     Dictionary d;
     if (!ok()) { d["ok"] = false; d["reason"] = "no_world"; d["reason_code"] = -1; return d; }
@@ -1824,6 +1839,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("plot_rejections", "since_index"), &Chronicle::plot_rejections);
     ClassDB::bind_method(D_METHOD("plot_actions"), &Chronicle::plot_actions);
     // Succession by claim (OP_P_SEAT, §20.13; cloud-mq-next).
+    ClassDB::bind_method(D_METHOD("submit_succeed", "actor_id", "slot", "name", "died", "client_seq"), &Chronicle::submit_succeed);
     ClassDB::bind_method(D_METHOD("submit_seat", "actor_id", "slot", "realm_id", "claimant_id", "cause_event", "client_seq"), &Chronicle::submit_seat);
     ClassDB::bind_method(D_METHOD("seat_check", "actor_id", "realm_id", "claimant_id"), &Chronicle::seat_check);
     ClassDB::bind_method(D_METHOD("seat_rejections", "since_index"), &Chronicle::seat_rejections);

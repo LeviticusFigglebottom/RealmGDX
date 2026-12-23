@@ -375,6 +375,10 @@ struct Deed {
 // notables (from standing 2) and the realm's court (from 3) hear of it when word has come as far as they live, not at once. In order of
 // the telling; gone when it has reached everybody it goes to. Absent from a world without one.
 struct News { EventId event = 0; EntityId agent = 0, place = 0; Tick since = 0; i32 change = 0; u8 salience = 0, reach = 0; };
+// An heir who plays on (HEIR, optional table; cloud U, SPEC_LEDGER V95): the slot's person keeps its id and is somebody else from
+// `since` on. `name`: what the family calls him (0-padded UTF-8); `was`: the name seed of whoever the id meant before, for events
+// older than `since`; `parent`: the parent's own record. In the order they happened; absent from a world without one.
+struct Heir { EntityId person = 0, parent = 0; Tick since = 0; u64 was = 0; u64 name[3] = {}; };
 // Directive (DIRV, staged optional contract table; P5 leader verbs): one active row per faction, sorted by
 // faction. A row lives from `since` (the tick the directive was taken) until `until` (it lapses at the first
 // daily pass at or after it). `target` is the settlement of a build_wall (0 otherwise); `event` is the
@@ -481,6 +485,7 @@ struct World {
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
     std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction, kind, target
+    std::vector<Heir> heirs;                                      // HEIR: players whose child has taken up the road
     std::vector<News> news;                                       // NEWS: deeds on their way to other towns
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
