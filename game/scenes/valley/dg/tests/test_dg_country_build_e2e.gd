@@ -9,7 +9,6 @@ extends "res://scenes/valley/dg/tests/dg_alive_base.gd"
 ##   SAVE     Save, title, Continue inside a house: the same pieces, the same place, he stands on its floor
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_country_build_e2e.gd
 
-const HOUSES: Array[Vector2] = [Vector2(-12, -2), Vector2(8, -2), Vector2(-2, -14)]      # north-west corners, from the hearth
 const NAME := "Farhearth"
 
 var hm: ValleyHamlet = null
@@ -65,25 +64,6 @@ func to_hour(h: int) -> void:
 
 # ------------------------------------------------------------------ the ground
 
-func _level(p: Vector2, size: float, y: float) -> bool:
-	var x := -1.0
-	while x < size + 1.0:
-		var z := -1.0
-		while z < size + 1.0:
-			var q := p + Vector2(x + 0.125, z + 0.125)
-			if absf(lv.world.terrain_y_at(q.x, q.y) - y) > 0.3 or w.land_why(slot, q) != "":
-				return false
-			z += 0.5
-		x += 0.5
-	var probe := PhysicsShapeQueryParameters3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(size + 2.5, 2.4, size + 2.5)
-	probe.shape = box
-	probe.transform.origin = Vector3(p.x + size * 0.5, y + 1.7, p.y + size * 0.5)
-	probe.collision_mask = 1
-	return lv.world.get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty()
-
-
 ## A hearth's spot on a page of the country with room for three houses round it, or INF.
 func _spot() -> Vector2:
 	for at0: Vector2 in [Vector2(380, 60), Vector2(-380, 40), Vector2(60, -400), Vector2(-40, 400), Vector2(420, -160), Vector2(-420, 200), Vector2(330, 330)]:
@@ -94,12 +74,7 @@ func _spot() -> Vector2:
 				var c := (at0 + Vector2.from_angle(TAU * float(k) / 16.0) * float(r)).round()
 				if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(30.0).has_point(c) or not lv.world.ground_live_at(c.x, c.y):
 					continue
-				w._keep_at = Vector2(INF, INF)
-				w._gather_keep(c)
-				var good := _level(c - Vector2(1, 1), 2.0, lv.world.terrain_y_at(c.x, c.y))
-				for o in HOUSES:
-					var p := c + o
-					good = good and lv.world.ground_live_at(p.x, p.y) and _level(p, 4.0, lv.world.terrain_y_at(p.x + 2.0, p.y + 2.0))
+				var good := HOUSES.all(func(o: Vector2) -> bool: return lv.world.ground_live_at(c.x + o.x, c.y + o.y)) and room_for_three(c)
 				if good:
 					return c
 	return Vector2.INF

@@ -2,8 +2,8 @@
 
 | Item | State |
 |---|---|
-| 1. Building and the hamlet in the open country | in work: `test_dg_country_build_e2e.gd` is written, never run yet; nothing repaired yet |
-| 2. A second player | not begun |
+| 1. Building and the hamlet in the open country | in work: `test_dg_country_build_e2e.gd` is written, not yet run on the mended base |
+| 2. A second player | `ValleyEarth.capture_slot` lost the clods of a slot without hands here: mended; `test_dg_two_slots_e2e.gd` written, not yet run |
 | 3. A fire burning at the save | code in: `alight` in the works' save row, `ValleyWorksFire.alight`, `relight`; gate EMBERS in `test_dg_alive_fire_e2e`, not yet run |
 | 4. Carts and a road dug through | code in: `game/ai/road_breaks.gd`, hooks in `road_traffic.gd`, news in `valley_caravan_parties.gd`; `game/ai/tests/test_road_breaks.gd` written, not yet green |
 | 5. A man walled in with no door | code in: `HandBars.shut_in`, calls in `valley_residents.gd`, a line in `valley_talk.gd`; no test yet |

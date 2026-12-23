@@ -4,6 +4,7 @@ extends SceneTree
 ## click does; the click itself is test_dg_works_e2e's). Every check is asked twice: as it is, and with a planted fault.
 
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
+const HOUSES: Array[Vector2] = [Vector2(-12, -2), Vector2(8, -2), Vector2(-2, -14)]      # a place's three houses: north-west corners from its hearth
 
 var passed := 0
 var failed := 0
@@ -196,6 +197,38 @@ func find_ground(sx := 4.0, sz := 4.0, rim := 1.25, from_ring := 20, road_m := 9
 			if lv.world.get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty():
 				return Vector3(p.x, y, p.y)
 	return Vector3.INF
+
+
+## Level, free ground of `size` x `size` metres from `p`, at the height `y`.
+func level_at(p: Vector2, size: float, y: float) -> bool:
+	var x := -1.0
+	while x < size + 1.0:
+		var z := -1.0
+		while z < size + 1.0:
+			var q := p + Vector2(x + 0.125, z + 0.125)
+			if absf(lv.world.terrain_y_at(q.x, q.y) - y) > 0.3 or w.land_why(slot, q) != "":
+				return false
+			z += 0.5
+		x += 0.5
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(size + 2.5, 2.4, size + 2.5)
+	probe.shape = box
+	probe.transform.origin = Vector3(p.x + size * 0.5, y + 1.7, p.y + size * 0.5)
+	probe.collision_mask = 1
+	return lv.world.get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty()
+
+
+## Room for a hearth at `c` and HOUSES round it.
+func room_for_three(c: Vector2) -> bool:
+	w._keep_at = Vector2(INF, INF)
+	w._gather_keep(c)
+	if not level_at(c - Vector2(1, 1), 2.0, lv.world.terrain_y_at(c.x, c.y)):
+		return false
+	for o in HOUSES:
+		if not level_at(c + o, 4.0, lv.world.terrain_y_at(c.x + o.x + 2.0, c.y + o.y + 2.0)):
+			return false
+	return true
 
 
 ## Sets one piece as the click does: the record the ghost would have, by the works' own rules. Its id, or 0.
