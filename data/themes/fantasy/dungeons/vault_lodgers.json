@@ -1,0 +1,11 @@
+{
+ "format": "realm-vault-lodgers",
+ "schema_version": 1,
+ "doc": "What the Sunken Vault's lodgers say of themselves before they are met and while they are fought (game/scenes/dungeon/vault_lodgers.gd). {item}: the thing's name as its card has it.",
+ "lines": {
+  "ooze_clue": "A sword lies by the gate, eaten as thin as a leaf. The flags under it are pitted.",
+  "ooze_bites_blade": "The slime clings to your {item} and hisses. The metal is pitting.",
+  "ooze_bites_armour": "The slime runs down your {item}, and the metal smokes.",
+  "ooze_no_bite": "The slime slides off your {item}. There is no metal in it to eat."
+ }
+}
