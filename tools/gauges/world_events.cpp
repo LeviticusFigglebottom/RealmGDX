@@ -1,5 +1,5 @@
 // Gauge: world events, followed day by day (tools/gauges/world_events.py builds and runs it).
-// The event log tells that a war was declared; it does not tell that a town was besieged (no event is written for it),
+// The event log tells that a war was declared; whether a siege is an event depends on the Chronicle (none before cloud U's history),
 // how long a famine lasted, or whether anybody still speaks of a sack ten years on. This program steps one world a day
 // at a time and writes one row per spell: kind, start, end, what began it, how it ended, and what was left of it.
 //   world_events <schema> <preset.json> <seed> <years> [--plant KIND]
@@ -132,6 +132,7 @@ int main(int argc, char** argv) {
     Track war{"war", {}, {}}, siege{"siege", {}, {}}, famine{"famine", {}, {}}, plague{"plague", {}, {}}, drought{"drought", {}, {}}, fire{"fire", {}, {}};
     std::map<std::string, Track> sit;                         // situations by kind (feud, threat, plot, ...)
     std::unordered_map<u64, u64> famine_ev;                   // settlement -> its last famine event
+    std::unordered_map<u64, u64> siege_ev;                    // settlement -> its last siege event; stays empty in a Chronicle that writes none
     size_t sit_cur = 0; std::vector<size_t> sit_open;
     size_t cur = 0, watch30 = 0, watch1 = 0, watch10 = 0;     // spells are in order of start, so a cursor each is enough
     for (long day = 0; day < days; ++day) {
@@ -140,6 +141,9 @@ int main(int argc, char** argv) {
         for (; cur < w.events.size(); ++cur) {
             const Event& e = w.events[cur];
             if (e.kind == EK_FAMINE) famine_ev[e.place] = e.id;
+#ifdef HAS_SIEGE_LAID                                         // set by world_events.py when core_tokens.h has the kind
+            if (e.kind == EK_SIEGE_LAID) siege_ev[e.place] = e.id;
+#endif
             const std::string p = point_word(e);
             if (p.empty() || p == g_plant) continue;
             const size_t i = open_spell(p, day, e.id, e.place && id_type(e.place) == T_SETTLEMENT ? e.place : 0, began_by(w, e.id));
@@ -154,7 +158,7 @@ int main(int argc, char** argv) {
         for (auto& s : w.settlements) {
             if (s.besieger && id_index(s.besieger) < w.parties.size()) {
                 const Party& a = w.party(s.besieger);
-                if ((a.flags & PTF_ALIVE) && a.goal == s.id && w.at_war(a.owner, s.owner)) siege.on({s.id, a.owner}, day, 0, s.id, "a war");
+                if ((a.flags & PTF_ALIVE) && a.goal == s.id && w.at_war(a.owner, s.owner)) siege.on({s.id, a.owner}, day, siege_ev[s.id], s.id, "a war");
             }
             if (s.flags & SF_FAMINE) famine.on({s.id, 0}, day, famine_ev[s.id], s.id, began_by(w, famine_ev[s.id]));
             if (s.fire_active) fire.on({s.id, s.fire_event}, day, s.fire_event, s.id, began_by(w, s.fire_event));
