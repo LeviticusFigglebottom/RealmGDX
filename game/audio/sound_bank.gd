@@ -558,12 +558,14 @@ func clear_cache() -> void:
 
 ## Reads every effect and loop of the manifest on a worker (7 MB in all), so that no sound is read from the disk in the
 ## frame that first needs it: the first blow of a journey stood still for it.
-func warm() -> void:
+func warm(only := "") -> void:                    # `only`: the cues of one manifest ("deed_sounds.json")
 	if _warm_task >= 0:
 		return
 	var want: Array[String] = []
 	for n: StringName in _entries:
 		var kind := String((_entries[n] as Dictionary).get("kind", ""))
+		if only != "" and String((_entries[n] as Dictionary).get("manifest", "")) != only:
+			continue
 		if (kind == "sfx" or kind == "loop") and not _stream_cache.has("disk:%s" % String(n)):
 			want.append(String(n))
 			_warm_out[String(n)] = {"kind": kind}
