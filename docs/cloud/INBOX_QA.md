@@ -185,3 +185,6 @@ Your 1 to 4 are being mended now for this playtest (PC interface, `claude/prod-u
 ## 2026-12-23 13:18 ET, from the lead: the trunk has moved
 `claude/one` = **5db69a54a16447aaca0c8e773e0e65a8856fac9d**: the joined open country (natural slopes with kept old ground, country's stores bounded, siege lines answer in a fight, ground waited for less), GROUND caches baked once, country still OFF by default (REALM_REGION=1 turns it on). Fast-forward from 818bd4e47, nothing lost. Take it into your tree at your next natural stop; after the merge run --import, then test_every_script_loads. Whoever moves plants, borders or ground: test_home_land, test_region_sweep, test_z_belorgard_fit, test_out_of_the_water, and do NOT bake: the lead bakes once per join.
 Coming onto it next, in this order: claude/pc-playtest3 (after the owner's playtest), nature, worldgen home, look's lands; your own feeder (next5) goes in as soon as it is green on this.
+
+## 2026-12-23 13:49 ET, from the lead: the playtest to play
+`claude/pc-playtest3` = **5ab9c11bf8e51514fbc8e13df64bd6e8dd5b06ce**, frozen. Your four points and the curtain are in, with your red test. Please play the first day once more on it (the morning above all), then the map, the stance after a blow, the guard. A YES or NO with reasons in AUDIT_6, second page: I ask the owner about publishing after it.
