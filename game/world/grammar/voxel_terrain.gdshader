@@ -189,6 +189,10 @@ void fragment() {
 			vec3 stone = alb * (1.0 + s.y * 0.06);
 			vec3 joint = state == 2 ? mix(alb * 0.5, vec3(0.105, 0.19, 0.045), 0.8) : alb * 0.56;
 			alb = mix(alb * 0.95, mix(stone, joint, s.x), fade);
+		} else if (fade <= 0.0) {
+			// Too far for any pattern below to show: nothing of it is worked out.
+			rough = mat == M_RUT ? 0.84 : (mat == M_WET ? 0.42 : rough);
+			spec = mat == M_WET ? 0.38 : spec;
 		} else if (mat == M_KERB) {
 			// Kerb blocks: one cell wide (the mesher's cell is the block), a joint every half metre.
 			vec2 l = v - floor(v / 8.0) * 8.0;
@@ -242,7 +246,7 @@ void fragment() {
 			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0));
 			alb = mix(alb, d, fade);
 		}
-	} else if (abs(world_nrm.y) < 0.5 && face_kind > 1.5 && face_kind < 2.1) {
+	} else if (fade > 0.0 && abs(world_nrm.y) < 0.5 && face_kind > 1.5 && face_kind < 2.1) {
 		// Rock faces: course blocks, joints every 8 voxels along the face and 4 up.
 		vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
 		float row = floor(f.y / 8.0);

@@ -296,13 +296,31 @@ func _fine_trees(rg: RegionPager, at: Vector3) -> void:
 	var bad := 0
 	for sp2: String in ff._far:                          # Belorgard's own trees are in the same sets, under the key (0, 0)
 		far_n += ((ff._far[sp2] as Dictionary).get(Vector2i.ZERO, PackedFloat32Array()) as PackedFloat32Array).size() / FloraField.STRIDE
-	for id: String in ff._far_nodes:
+	for id: Array in ff._far_nodes:
 		var mi: MultiMeshInstance3D = ff._far_nodes[id]
 		drawn += mi.multimesh.instance_count
 		if mi.get_instance_shader_parameter(&"lod_hide") != Vector2(FloraField.FAR_HIDE, 0.0):
 			bad += 1
-	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (one an outline: %s), each tree folding away inside %.0f m (%d do not)" % [
-		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), ff._far_nodes.keys(), FloraField.FAR_HIDE, bad])
+	_ok(quads > 0 and bad == 0 and far_n >= field_n and drawn == far_n, "round (%.0f, %.0f): %d quads hold %d far trees, drawn as %d in %d MultiMeshes (one an outline and square of 512 m), each tree folding away inside %.0f m (%d do not)" % [
+		at.x, at.z, quads, far_n, drawn, ff._far_nodes.size(), FloraField.FAR_HIDE, bad])
+	# Another quality in the middle of play: every square's trees fold away at the new reach (its loop once stopped at the first).
+	var was := GraphicsQuality.current_preset
+	var eyes := ff.focus_fn
+	ff.focus_fn = func() -> Array[Vector3]: return [at] as Array[Vector3]        # nobody plays in this test: the field waits for a lens
+	for pr: int in [0, was]:
+		GraphicsQuality.current_preset = pr
+		var rk: float = FloraField.REACH[clampi(pr, 0, 3)]
+		for i in 2000:                       # a refill under way is waited for first
+			ff._process(0.0)
+			if ff.reach_k == rk:
+				break
+			OS.delay_msec(2)
+		var want := Vector2(FloraField.FAR_HIDE * rk, 0.0)
+		var off := 0
+		for id2: Array in ff._far_nodes:
+			off += int((ff._far_nodes[id2] as GeometryInstance3D).get_instance_shader_parameter(&"lod_hide") != want)
+		_ok(off == 0, "quality %d: the far trees of every square fold away inside %.0f m (%d do not)" % [pr, want.x, off])
+	ff.focus_fn = eyes
 
 
 func _run() -> void:
