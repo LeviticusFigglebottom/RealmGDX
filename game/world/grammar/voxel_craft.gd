@@ -1595,12 +1595,14 @@ func _training_yard(sd: int) -> Dictionary:
 func _lamp_post(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 24, 64, 24, sd)
 	p.drum(&"cobble", 0, 0, 0, 1, 3.0)
-	p.box(&"oak", -1, 0, -1, 0, 44, 0)
-	p.box(&"oak", -1, 43, -1, 0, 44, 6)
-	p.box(&"iron", -2, 36, 4, 1, 36, 7)
-	p.box(&"lamp", -1, 37, 5, 0, 40, 6)
-	p.box(&"iron", -2, 41, 4, 1, 41, 7)
-	p.light(p.cx, 39 + p.gy, p.cz + 6, Color(1.0, 0.78, 0.46), 1.8, 7.0)
+	# What hangs from a post by a way hangs over a rider's head: nothing under 3 m (tests/world/test_over_the_way.gd).
+	p.box(&"oak", -1, 0, -1, 0, 58, 0)
+	p.box(&"oak", -1, 57, -1, 0, 58, 6)
+	p.beam(&"oak", Vector3(0, 51, 0), Vector3(0, 57, 4), 1)
+	p.box(&"iron", -2, 50, 4, 1, 50, 7)
+	p.box(&"lamp", -1, 51, 5, 0, 54, 6)
+	p.box(&"iron", -2, 55, 4, 1, 55, 7)
+	p.light(p.cx, 53 + p.gy, p.cz + 6, Color(1.0, 0.78, 0.46), 2.1, 8.0)
 	return _finish(p)
 
 

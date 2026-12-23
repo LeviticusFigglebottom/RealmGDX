@@ -22,12 +22,12 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 	var fire := Color(1.0, 0.66, 0.34)
 	match kind:
 		"lamp_steppe":
-			p.box(&"oak", -1, 0, -1, 0, 50, 0)
-			p.drum(&"iron", 0, 0, 51, 52, 3.0)
-			p.drum(&"trunk", 0, 0, 40, 49, 2.6)
-			p.box(&"lamp", 3, 30, -1, 5, 34, 1)
-			p.box(&"iron", 0, 35, 0, 5, 35, 0)
-			p.light(int(p.cx) + 4, 32 + int(p.gy), int(p.cz), fire, 1.7, 7.0)
+			p.box(&"oak", -1, 0, -1, 0, 68, 0)
+			p.drum(&"iron", 0, 0, 69, 70, 3.0)
+			p.drum(&"trunk", 0, 0, 58, 67, 2.6)
+			p.box(&"lamp", 3, 49, -1, 5, 53, 1)
+			p.box(&"iron", 0, 54, 0, 5, 54, 0)
+			p.light(int(p.cx) + 4, 51 + int(p.gy), int(p.cz), fire, 2.0, 8.0)
 		"lamp_fjord":
 			p.box(&"oak", -2, 0, -2, 2, 34, 2)
 			p.box(&"trunk", -3, 12, -3, 3, 14, 3)
@@ -47,13 +47,13 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.drum(&"sand", 0, 0, 40, 41, 1.6)
 			p.light(int(p.cx), 33 + int(p.gy), int(p.cz), Color(1.0, 0.8, 0.5), 1.8, 7.0)
 		"lamp_fen":
-			for y in 48:
-				var bend := int(float(y * y) / 210.0)
+			for y in 66:
+				var bend := int(float(y * y) / 400.0)
 				p.box(&"trunk", bend - 1, y, 0, bend, y, 1)
-			p.box(&"iron", 10, 38, 0, 10, 46, 0)
-			p.box(&"lamp", 8, 32, -1, 12, 37, 2)
-			p.box(&"iron", 8, 38, -1, 12, 38, 2)
-			p.light(int(p.cx) + 10, 34 + int(p.gy), int(p.cz), Color(0.95, 0.9, 0.6), 1.7, 7.0)
+			p.box(&"iron", 10, 56, 0, 10, 64, 0)
+			p.box(&"lamp", 8, 50, -1, 12, 55, 2)
+			p.box(&"iron", 8, 56, -1, 12, 56, 2)
+			p.light(int(p.cx) + 10, 52 + int(p.gy), int(p.cz), Color(0.95, 0.9, 0.6), 1.7, 7.0)
 		"lamp_canopy":
 			p.box(&"trunk", -3, 0, -3, 3, 40, 3)
 			for y2: int in [8, 20, 32]:
@@ -85,14 +85,14 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.drum(&"moss", 0, 0, 24, 24, 3.0)
 			p.light(int(p.cx), 17 + int(p.gy), int(p.cz) + 7, fire, 1.6, 6.0)
 		"lamp_hedge":
-			for k in 60:
+			for k in 82:
 				var a := float(k) * 0.11
-				var yy := k if k < 40 else 40 + int(8.0 * sin(float(k - 40) * 0.16))
-				var xx := int(2.0 * sin(a)) if k < 40 else int(8.0 * (1.0 - cos(float(k - 40) * 0.16)))
+				var yy := k if k < 62 else 62 + int(8.0 * sin(float(k - 62) * 0.16))
+				var xx := int(2.0 * sin(a)) if k < 62 else int(8.0 * (1.0 - cos(float(k - 62) * 0.16)))
 				p.box(&"trunk", xx - 1, yy, -1, xx, yy, 0)
-			p.box(&"iron", 15, 32, 0, 15, 40, 0)
-			p.drum(&"lamp", 15, 0, 27, 31, 2.6)
-			p.light(int(p.cx) + 15, 29 + int(p.gy), int(p.cz), Color(1.0, 0.82, 0.5), 1.7, 7.0)
+			p.box(&"iron", 15, 54, 0, 15, 62, 0)
+			p.drum(&"lamp", 15, 0, 49, 53, 2.6)
+			p.light(int(p.cx) + 15, 51 + int(p.gy), int(p.cz), Color(1.0, 0.82, 0.5), 1.7, 7.0)
 		"wall_post":
 			# where a palisade turns: a clump of the thickest trunks, bound, taller than the wall it ties
 			for c2: Array in [[0, 0], [-7, -3], [7, -3], [-5, 6], [5, 6]]:
