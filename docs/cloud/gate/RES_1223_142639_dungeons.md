@@ -1,10 +1,27 @@
-# Result 1223_142639_dungeons (part, 19 to come, 16:14 UTC, by GT8)
+# Result 1223_142639_dungeons (part, 17 to come, 16:17 UTC, by GT8)
 - branch: claude/prod-moments-one@7ebcd06d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|
+| moments_barrow | 0 | 174 | 0 | 0 |
+| moments_mine | 0 | 165 | 0 | 0 |
 | moments_spire | 1 | 108 | 0 | 0 |
 | op_lint | 0 | 83 | 0 | 0 |
+
+**moments_barrow** (rc=0, 174 s)
+```
+  [PASS] MO2 barrow: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 barrow: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+SUMMARY test_site_moments: 6 passed, 0 failed
+```
+
+**moments_mine** (rc=0, 165 s)
+```
+  [PASS] MO2 mine: staged in 6 of 6 levels, new faults of the walk [], no room in []
+  [PASS] MO30 mine: nothing of it stands on a stair, on a bridge or before a door []; planted, one that does is found: true, on a bridge 0 of 0
+  [PASS] MO8 begun by the second player: it falls here too (true, in it ''), and only once: ["begun:0"]
+SUMMARY test_site_moments: 11 passed, 0 failed
+```
 
 **moments_spire** (rc=1, 108 s)
 ```
