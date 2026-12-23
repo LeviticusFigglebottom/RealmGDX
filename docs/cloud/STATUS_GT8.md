@@ -25,3 +25,4 @@
 - heartbeat 2026-12-23 14:27 UTC: running c3.test_site_kept s6.test_another_ground s6.test_n_water_e2e s6.test_out_of_the_water; 80 parts waiting
 - heartbeat 2026-12-23 14:43 UTC: running h3.op_lint s6.test_every_place_stands s6.test_every_place_stands_b s6.test_every_place_stands_c; 95 parts waiting
 - heartbeat 2026-12-23 15:01 UTC: running c5.test_db_judge c5.test_db_kinds h3.test_site_closed s6.test_every_place_stands_c; 88 parts waiting
+- heartbeat 2026-12-23 15:18 UTC: running l6.growth_by_kind l6.growth_by_kind_plant_same sn.test_home_land sn.test_out_of_the_water; 105 parts waiting
