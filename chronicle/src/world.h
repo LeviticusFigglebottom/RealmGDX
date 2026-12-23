@@ -712,6 +712,8 @@ struct World {
                  fx magnitude, fx importance, i64 p0 = 0, i64 p1 = 0, u16 flags = 0, u8 origin = EO_CHRONICLE);
     EntityId spawn_person(EntityId residence, EntityId liege, TagId role, EntityId parent, Tick birth, EntityId parent2 = 0);
     EntityId promote_member(EntityId household, u32 member_index, TagId role, EntityId liege, EventId cause);
+    // The person a household member would be if promoted now (id 0: none, or promoted already). Reads only.
+    Person member_person(EntityId household, u32 member_index) const;
     EntityId promote_from(EntityId settlement, TagId role, EntityId liege, EventId cause);   // eldest free adult
     EntityId spawn_household(EntityId settlement, TagId role, u8 good);
     void rebuild_settlement_cache(Settlement& s, bool workers = true);

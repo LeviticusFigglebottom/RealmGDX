@@ -1627,6 +1627,7 @@ Dictionary keys are documented in `docs/API_CHRONICLE.md` (to be written with th
 | `submit_deed(deed: Dictionary) -> int` | a Deed from a Bubble's DeedResolver (§10.1), stamped with that Bubble's slot. Floats are converted here and journaled. |
 | `bubble_enter(slot, site)`, `bubble_leave(slot, site)`, `set_focus_province(slot, id)` | per-slot tier changes (journaled, §20.4) |
 | `promote(settlement, household, member_index) -> int`, `demote(person)` | §11 (journaled) |
+| `commoners(settlement_id) -> Array`, `household_people(household_id) -> Array`, `promote(household_id, member, role) -> bool` | cloud PR, bound: a town's grown household members who have no Person row, with the id, name, sex, age and traits `World::member_person` says they will keep; who lives in a house; and one of them raised by a journaled `Promote` (§11.2) at the next tick, with a role word (never ruler, heir, noble or child). The first two only read |
 | `request_compression(slot, factor)` | v0.3: a slot asks for sleep/travel compression; applied only when every active slot has an open request (§20.6) |
 | `set_knob(key, value)` | live `world` knobs, host only (§13.1); `player`-scope knobs are set on the slot's `PLYR` data without a command |
 

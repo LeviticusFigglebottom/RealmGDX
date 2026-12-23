@@ -25,6 +25,9 @@
     "address.from_noble": ["commoner", "good fellow", "you there", "traveller"],
     "address.from_child": ["mister", "missus", "stranger"],
     "address.stranger": ["stranger", "traveller", "friend", "outlander", "wanderer"],
+    "address.known": ["{listener.first}", "neighbour", "{listener.first}"],
+    "address.known.rule": ["{listener.style}", "{listener.style}", "{listener.first}"],
+    "address.known.beggar": ["{listener.first}", "{listener.first}", {"t": "you", "tags": ["cold", "curt"]}, {"t": "love", "tags": ["warm"]}],
     "address.cold": ["you", "traveller", "stranger"],
     "address.neutral": ["friend", "traveller", "neighbour", "{listener.name}"],
 
@@ -60,6 +63,49 @@
       {"t": "Oh, hello! Are you lost? Everybody's a little lost.", "tags": ["whimsy", "warm"]},
       {"t": "You've come at an odd hour, {listener.address}. The dark does strange things to travellers.", "tags": ["dark"], "when": ["place.time in [night, small_hours]"]},
       "Hello, stranger.", "Good day to you, traveller."
+    ],
+    "greet.known": [
+      {"t": "{listener.first}! How are things at home?", "tags": ["warm", "chatty"]},
+      {"t": "There you are, {listener.first}. I wondered when you'd be by.", "tags": ["warm", "gossip"]},
+      {"t": "{listener.first}. What is it now?", "tags": ["cold", "curt"]},
+      {"t": "Oh, it's only you, {listener.first}. You gave me a turn.", "tags": ["nervous"]},
+      {"t": "Well, {listener.first}. What's the talk at your end of town?", "tags": ["gossip", "folksy"]},
+      {"t": "{listener.first}, sit a minute. Everyone I like is always on their way somewhere.", "tags": ["merry", "chatty"]},
+      {"t": "Still with us, {listener.first}? So am I, more or less.", "tags": ["gloomy", "weary"]},
+      {"t": "The gods keep you, {listener.first}, today as every day.", "tags": ["pious"]},
+      {"t": "{listener.first}. I haven't anything to lend, if that's it.", "tags": ["greedy"]},
+      "Hello, {listener.first}.", "Good to see you, {listener.first}."
+    ],
+    "greet.known.rule": [
+      {"t": "{listener.style|cap}. If I'd known {listener.first} was coming I'd have swept the step.", "tags": ["warm", "folksy"]},
+      {"t": "Make way there, it's {listener.first}. What can I do for you, {listener.style}?", "tags": ["flatter", "chatty"]},
+      {"t": "{listener.style|cap}. {listener.first} on foot, and nobody sent ahead. Is something wrong?", "tags": ["nervous", "gossip"]},
+      {"t": "I was only just saying that {listener.first} would want to hear of it. And here you are, {listener.style}.", "tags": ["gossip"]},
+      {"t": "{listener.first}. {listener.style|cap}. My knees bend by themselves these days, and then they stay there.", "tags": ["weary", "merry"]},
+      {"t": "The gods keep you, {listener.style}. We pray for {listener.first} by name, on the days we remember.", "tags": ["pious"]},
+      {"t": "{listener.style|cap}. {listener.first} never comes down here for nothing.", "tags": ["cold", "curt"]},
+      "Good day to you, {listener.style}. It does folk good to see {listener.first} about.", "{listener.style|cap}. {listener.first}. I'm at your service."
+    ],
+    "greet.known.servant": [
+      {"t": "{listener.first}! Do they know you're out, or shall I not have seen you?", "tags": ["merry", "gossip"]},
+      {"t": "There's {listener.first}. How are they treating you up at the house?", "tags": ["warm", "chatty"]},
+      {"t": "{listener.first}, you're thinner. Does nobody feed you up there?", "tags": ["warm", "folksy"]},
+      {"t": "{listener.first}. If the house wants something, the house can pay for it this time.", "tags": ["greedy", "curt"]},
+      {"t": "What does your house want now, {listener.first}?", "tags": ["cold", "curt"]},
+      {"t": "Quietly, {listener.first}. If you're here, somebody up there wants something.", "tags": ["nervous"]},
+      {"t": "Rest your feet, {listener.first}. The great can fetch their own water for once.", "tags": ["merry", "brave"]},
+      "Hello, {listener.first}. Sent out again?", "{listener.first}. What's the word from the house?"
+    ],
+    "greet.known.beggar": [
+      {"t": "It's you, {listener.first}. I've nothing today, and I'm sorry for it.", "tags": ["warm", "gloomy"]},
+      {"t": "{listener.first}. Same bowl, I see. Did you sleep dry, at least?", "tags": ["warm", "folksy"]},
+      {"t": "There's {listener.first}. If there's a crust left at the end of the day, it's yours.", "tags": ["warm", "merry"]},
+      {"t": "Not on my step, {listener.first}.", "tags": ["cold", "curt"]},
+      {"t": "You again, {listener.first}. The answer is what it was.", "tags": ["cold", "greedy"]},
+      {"t": "I know, {listener.first}, I know. I'd give if I had it.", "tags": ["nervous", "weary"]},
+      {"t": "Bless you, {listener.first}. The gods count what we give you, so remind them I did, once.", "tags": ["pious"]},
+      {"t": "{listener.first}, you hear everything from down there. What's the talk?", "tags": ["gossip", "chatty"]},
+      "{listener.first}. You look cold. You always look cold.", "Hello, {listener.first}. Mind the wheels."
     ],
     "greet.again": [
       {"t": "{listener.name}! Back again.", "tags": ["warm"]},

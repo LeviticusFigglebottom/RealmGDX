@@ -218,8 +218,10 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	var goal: Dictionary = store.goals_of(npc)
 	if StringName(goal.get("goal", "")) == &"arrest" and int(goal.target) == player_id:
 		return _arrest_open(player_id, npc, sess, goal)
-	_line(lines, npc, _say(c, "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting}), "greet")
 	var hostile := int(c.rel.opinion) <= -70
+	# Someone who has always lived here (KnownHere) is met by name the first time the player speaks with each of them.
+	var home := KnownHere.greeting(store, player_id) if mem.days_since_talk(npc, store.day_of(store.tick)) >= 999 and not hostile and not bool(c.settlement.get("fire.active", false)) else ""
+	_line(lines, npc, _say(c, home if home != "" else "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting and home == ""}), "greet")
 	# The town's trouble, or what the player did about it, when the town has one (TownTalk; a quiet town adds nothing).
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
 	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \
@@ -255,7 +257,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 			_line(lines, npc, hook.text, "deed", String(hook.get("feel", "")))
 			mem.mark_told(npc, int(hook.event))
 	# First-meeting quirk tic, guaranteed for notables (P4: visible within 30 s).
-	if first_meeting and (int(store.persons[npc].flags) & E.P_NOTABLE):
+	if (first_meeting or home != "") and (int(store.persons[npc].flags) & E.P_NOTABLE):
 		var tic: String = grammar.realise("quirk.tic", c, _seed(npc, "tic"), {"transforms": false})
 		if tic != "":
 			_line(lines, npc, tic, "tic")

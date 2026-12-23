@@ -115,6 +115,7 @@ static var _knob_aliases_cache: Dictionary = {}
 static var _head_aabb_cache: Dictionary = {}     # VoxelVolume instance_id -> tight occupied AABB (in part-local metres)
 var local_name := "Wayfarer"
 var local_preset := ""
+var local_journey := {}          # cloud PR: {background, adopt_person} of the journey that came in by the door (KnownHere)
 var region: MatterRegion
 var registry: MatterRegistry
 var mview
@@ -1716,7 +1717,7 @@ func _blp_join_body() -> void:
 	input_binder.apply_slot_to_input_map(local_slot)
 	_ensure_screen_actions()
 	var lt := Time.get_ticks_usec()
-	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
+	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset, local_journey)
 	LoadTrace.add("inn.people_join_player", lt)
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW

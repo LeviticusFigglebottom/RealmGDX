@@ -27,8 +27,10 @@ std::string place_name(u32 seed) {
 }
 std::string person_name(const World& w, EntityId id) {
     if (!id || !w.person_exists(id)) return "nobody";
-    const Person& p = w.person(id);
-    u64 h = mix64(p.name_seed);
+    return given_name(w.person(id).name_seed);
+}
+std::string given_name(u32 name_seed) {
+    u64 h = mix64(name_seed);
     return std::string(kGiven[h % 32]) + " of " + place_name((u32)(h >> 20));
 }
 std::string realm_name(const World& w, EntityId id) {

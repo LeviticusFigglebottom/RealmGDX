@@ -1037,7 +1037,7 @@ static func _journey_background_record(bg: Dictionary) -> Dictionary:
 		return {}
 	var out := {}
 	for k: String in ["id", "title", "archetype", "character_name", "settlement_id", "settlement_name", "culture",
-			"summary", "history_hook", "starting_coin", "starting_gear", "skills", "social_ties", "adopt_person", "signature"]:
+			"summary", "history_hook", "starting_coin", "starting_gear", "skills", "social_ties", "adopt_person", "signature", "station", "sex"]:
 		if bg.has(k):
 			var v: Variant = bg[k]
 			out[k] = (v as Dictionary).duplicate(true) if v is Dictionary else ((v as Array).duplicate(true) if v is Array else v)
