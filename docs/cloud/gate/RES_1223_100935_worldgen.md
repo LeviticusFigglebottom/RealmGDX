@@ -1,4 +1,4 @@
-# Result 1223_100935_worldgen (final, 10:32 UTC, by GT3)
+# Result 1223_100935_worldgen (final, 10:37 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ 7c1422a05; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_region_lands parses and is red, 13 rows (80 worlds, 8 seeds): counts from fixed seeds, so load has no part in it.** The bar is 5 lands in a tiny world and 7 in every other (the message prints the number found, not the bar: "at least 6 lands" means 6 where 7 are wanted). Tiny misses it in frozen, cold and hot; medium in all five climates (frozen 3, cold 4 to 5, temperate and warm 6, hot 5 to 6). Frozen worlds are one and the same set in all 8 seeds, cold ones two sets. The smallest whole piece is 0.07 km2 (highland_moor, tiny temperate, seed 5; bar 0.1). Nine lands come in none of the 80 worlds: alpine, badlands, cactus_scrub, chalk_downs, desert_dunes, fen, lakeland, redrock_canyon, steppe. The 40 seeds a size follow below.
@@ -132,7 +132,7 @@ test_region_plan.run2:
   [FAIL] [RGN-F1] world.climate cold: a valid plan that differs from the others -- ["biomes: 5 biomes, an automatic count wants at least 6"]
 ```
 
-test_region_lands_seeds_40_sizes_huge, all L and T lines:
+test_region_lands_seeds_40_sizes_huge, all L, T, Q and S lines:
 ```
 L huge    frozen    lands 3 to 4, mean 3.1; 2 different sets in 40; smallest whole piece 0.17 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (573 ms a world)
 L         { "glacier": 40, "temperate_meadow": 40, "tundra": 40, "skyshard_reach": 3 }
@@ -176,7 +176,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 16  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_sizes_large, all L and T lines:
+test_region_lands_seeds_40_sizes_large, all L, T, Q and S lines:
 ```
 L large   frozen    lands 3 to 4, mean 3.1; 2 different sets in 40; smallest whole piece 0.19 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (329 ms a world)
 L         { "glacier": 40, "temperate_meadow": 40, "tundra": 40, "skyshard_reach": 3 }
@@ -220,7 +220,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 16  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_sizes_medium, all L and T lines:
+test_region_lands_seeds_40_sizes_medium, all L, T, Q and S lines:
 ```
 L medium  frozen    lands 3 to 3, mean 3.0; 1 different sets in 40; smallest whole piece 0.10 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (298 ms a world)
 L         { "glacier": 40, "temperate_meadow": 40, "tundra": 40 }
@@ -264,7 +264,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 19  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_sizes_small, all L and T lines:
+test_region_lands_seeds_40_sizes_small, all L, T, Q and S lines:
 ```
 L small   frozen    lands 3 to 3, mean 3.0; 1 different sets in 40; smallest whole piece 0.06 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (285 ms a world)
 L         { "glacier": 40, "temperate_meadow": 40, "tundra": 40 }
@@ -308,7 +308,7 @@ T tundra             frozen 40  cold 40  temperate 0  warm 0  hot 0
 T witchwood          frozen 0  cold 0  temperate 16  warm 0  hot 0
 ```
 
-test_region_lands_seeds_40_sizes_tiny, all L and T lines:
+test_region_lands_seeds_40_sizes_tiny, all L, T, Q and S lines:
 ```
 L tiny    frozen    lands 3 to 3, mean 3.0; 1 different sets in 40; smallest whole piece 0.08 km2; in every one: ["glacier", "temperate_meadow", "tundra"] (168 ms a world)
 L         { "glacier": 40, "temperate_meadow": 40, "tundra": 40 }

@@ -1,4 +1,4 @@
-# Result 1223_100128_creatures (final, 10:36 UTC, by GT3)
+# Result 1223_100128_creatures (final, 10:37 UTC, by GT3)
 - branch: claude/prod-lord-probe @ 09573912b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_lord_fights 87 of 88: LF4, the bog hag stands 4.54 m high in a hall 3.6 m high.** Every other of the 15 lords passes LF1 to LF5. It is a measure, not a time, so load has no part in it; a second run follows. roost_dragon is not laid out in this hall (hearth_drake stands there), the test's own remark.
