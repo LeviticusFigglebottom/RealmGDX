@@ -39,8 +39,11 @@ func line_count() -> int:
 	return _lines
 
 
-## True for a sentence that may take more than one line: it asks the row for a share, not for its whole length.
+## True for a sentence that may take more than one line: it asks the row for a share, not for its whole length. A button
+## may too, when it wraps and its page says so (meta wraps_in_row, with WholeWords.keep): a long deed on a narrow page.
 static func _wraps(c: Control) -> bool:
+	if c is Button:
+		return (c as Button).autowrap_mode != TextServer.AUTOWRAP_OFF and c.has_meta(&"wraps_in_row")
 	return c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF
 
 

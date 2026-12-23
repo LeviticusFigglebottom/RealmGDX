@@ -215,6 +215,12 @@ $godotSuites = @(
     @{ Name = "test_text_fit_in_world"; Script = "res://tests/ui/test_text_fit_in_world.gd" },
     @{ Name = "test_text_fit_world_cards"; Script = "res://tests/ui/test_text_fit_world_cards.gd" },
     @{ Name = "test_text_fit_inn_talk"; Script = "res://tests/ui/test_text_fit_inn_talk.gd" },
+    # Screens (cloud T, docs/cloud/t/SCREENS.md): every lane's card in the valley, then the pages of the valley, hamlet, inn and Vault: opened, no cut words, stands well at 16:9 and 21:9 and with the largest text, focus seen, d-pad reach, B; planted faults caught (4 to 9 min each).
+    @{ Name = "test_every_card"; Script = "res://tests/ui/test_every_card.gd" },
+    @{ Name = "test_every_place_page"; Script = "res://tests/ui/test_every_place_page.gd" },
+    @{ Name = "test_every_place_page_hamlet"; Script = "res://tests/ui/test_every_place_page_hamlet.gd" },
+    @{ Name = "test_every_place_page_inn"; Script = "res://tests/ui/test_every_place_page_inn.gd" },
+    @{ Name = "test_every_place_page_vault"; Script = "res://tests/ui/test_every_place_page_vault.gd" },
     # Controls words (cloud T): colour is never the only sign (valley map marks, a card's shut choice, status badges; planted colour-only pair caught).
     @{ Name = "test_colour_not_alone"; Script = "res://tests/ui/test_colour_not_alone.gd" },
     # Cloud T: a crime, an attack or an end is never the first focus of a card (planted: the marks taken off).

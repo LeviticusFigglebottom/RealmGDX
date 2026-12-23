@@ -9,6 +9,8 @@ extends CanvasLayer
 const SkinLib := preload("res://ui/ui_skin.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
+const PadNavT := preload("res://ui/kit/pad_nav.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
 
 var demo: Node
 var prefs_store: ClientPrefsStore
@@ -22,6 +24,8 @@ var pref_controls: Dictionary = {}
 
 var _root: PanelContainer
 var _scroll: ScrollContainer
+var _column: VBoxContainer
+var _column_scroll: ScrollContainer
 var _title: Label
 var _status: Label
 var _btn_resume: Button
@@ -132,7 +136,14 @@ func _build() -> void:
 	var v := VBoxContainer.new()
 	v.name = "HamletPauseColumn"
 	v.add_theme_constant_override("separation", 10)
-	_root.add_child(v)
+	# Larger text or a low screen: the whole menu scrolls inside its frame and follows the focus.
+	_column = v
+	_column_scroll = (load("res://ui/kit/outer_scroll.gd") as GDScript).new() as ScrollContainer
+	_column_scroll.name = "HamletPauseScroll"
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_root.add_child(_column_scroll)
+	_column_scroll.add_child(v)
+	v.minimum_size_changed.connect(func() -> void: _fit_height.call_deferred())
 
 	var eyebrow := Label.new()
 	eyebrow.name = "HamletPauseEyebrow"
@@ -243,9 +254,9 @@ func _build() -> void:
 	_btn_photo.name = "PhotoModeButton"
 	v.add_child(_btn_photo)
 
-	var actions_row := HBoxContainer.new()
+	var actions_row := (load("res://ui/kit/word_row.gd") as GDScript).new() as Container
 	actions_row.name = "HamletPauseActions"
-	actions_row.add_theme_constant_override("separation", 12)
+	actions_row.set(&"separation", 12)
 	v.add_child(actions_row)
 
 	_btn_resume = _make_button("Resume", func() -> void: close(true), "PrimaryButton")
@@ -262,7 +273,22 @@ func _build() -> void:
 	help.text = ("The controls are listed in play: %s" % help_caps[0]) if not help_caps.is_empty() else ""
 	help.theme_type_variation = "SubtitleLabel"
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(help)
+	for l: Label in [_title, _status]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# By pad: the focus stands on Resume when the menu opens (it stood nowhere, and no direction found a button).
+	PadNavT.attach(_root, {"preferred": func() -> Control: return _btn_resume, "scroll": _column_scroll})
+
+
+## The frame is as tall as what it holds, up to the safe height of the screen.
+func _fit_height() -> void:
+	if _column_scroll == null or not is_inside_tree():
+		return
+	_column_scroll.custom_minimum_size.y = 0.0
+	var room := Metrics.safe_rect(Metrics.canvas_size(get_viewport())).size.y - _root.get_combined_minimum_size().y
+	_column_scroll.custom_minimum_size.y = minf(_column.get_combined_minimum_size().y, room)
+	_root.reset_size()
 
 
 func _apply_theme() -> void:
@@ -302,6 +328,7 @@ func _apply_theme() -> void:
 		sl.add_theme_stylebox_override("slider", slider_bg)
 		sl.add_theme_stylebox_override("grabber_area", slider_fill)
 		sl.add_theme_stylebox_override("grabber_area_highlight", slider_hl)
+	_fit_height()
 
 
 func refresh_prefs() -> void:

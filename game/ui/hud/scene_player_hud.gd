@@ -12,6 +12,7 @@ const Layout := preload("res://ui/kit/hud_layout.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const HelpT := preload("res://ui/hud/controls_help.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
+const PlayerText := preload("res://ui/kit/player_text.gd")
 
 var player_slot := 0
 var scene_id: StringName = &"hamlet"
@@ -53,6 +54,33 @@ func setup(p_scene_id: StringName, p_scene: Object, p_slot: int, opts: Dictionar
 func _ready() -> void:
 	layer = Metrics.LAYER_HUD
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	text_scale = PlayerText.at(scene, text_scale)
+	_build()
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+## The player turned the text size: the HUD is built again in it.
+func set_text_scale(s: float) -> void:
+	if is_equal_approx(s, text_scale):
+		return
+	text_scale = s
+	if _root == null:
+		return
+	var help_up := is_help_visible()
+	var pairs := _prompt_pairs
+	remove_child(_root)
+	_root.queue_free()
+	_prompt_sig = ""
+	_build()
+	_layout()
+	set_prompt(pairs)
+	set_blocked(_blocked)
+	if help_up != is_help_visible():
+		toggle_help()
+
+
+func _build() -> void:
 	_root = Control.new()
 	_root.name = "HudRoot"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -132,9 +160,6 @@ func _ready() -> void:
 	_help = HelpT.new()
 	_root.add_child(_help)
 	_help.bind_scene(scene_id, scene, player_slot)
-
-	get_viewport().size_changed.connect(_layout)
-	_layout()
 
 
 func _exit_tree() -> void:
@@ -272,7 +297,14 @@ func set_crosshair_wanted(on: bool) -> void:
 var _prompt_pairs: Array = []
 
 
-func _process(_dt: float) -> void:
+var _scale_t := 0.0
+
+
+func _process(dt: float) -> void:
+	_scale_t += dt
+	if _scale_t >= 0.5:
+		_scale_t = 0.0
+		set_text_scale(PlayerText.at(scene, text_scale))
 	if not _prompt_pairs.is_empty() and not _prompt_sig.begins_with(str(KeyCapT.glyph_stamp()) + "#"):
 		set_prompt(_prompt_pairs)
 	var p := get_tree().paused

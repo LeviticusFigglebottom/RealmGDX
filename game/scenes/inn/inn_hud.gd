@@ -96,7 +96,7 @@ func _ready() -> void:
 
 	var vs := _viewport_size()
 	var vh := int(round(vs.y))
-	_fs = SkinLib.body_font_size(vh, 1.0)
+	_fs = SkinLib.body_font_size(vh, Metrics.hud_text_scale(text_scale))
 	active_skin_id = SkinLib.resolve_skin_id("hud", {})
 	active_spec = SkinLib.get_skin_spec(active_skin_id)
 	active_theme = SkinLib.build_theme(active_skin_id, 1.0, vh)
@@ -414,7 +414,7 @@ func _layout() -> void:
 		return
 	var vs := _viewport_size()
 	var vh := int(round(vs.y))
-	_fs = SkinLib.body_font_size(vh, 1.0)
+	_fs = SkinLib.body_font_size(vh, Metrics.hud_text_scale(text_scale))
 
 	bars_top = _plates.layout(vs) - 10.0
 	_layout_spell()

@@ -155,8 +155,10 @@ static func place(c: Control, id: StringName, canvas: Vector2, align: Vector2 = 
 	tag(c, id)
 	c.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var ms := c.get_combined_minimum_size()
-	var w := r.size.x if fill_w else minf(maxf(ms.x, 1.0), r.size.x)
-	var h := minf(maxf(ms.y, 1.0), r.size.y)
+	# A cluster is never drawn smaller than it needs. One larger than its region (large text on a low screen) is placed by
+	# its real size, so it grows into the world from the edge it stands on, never over that edge.
+	var w := maxf(r.size.x, ms.x) if fill_w else maxf(ms.x, 1.0)
+	var h := maxf(ms.y, 1.0)
 	var pos := Vector2(r.position.x + (r.size.x - w) * align.x, r.position.y + (r.size.y - h) * align.y)
 	c.position = pos.round()
 	c.size = Vector2(w, h)

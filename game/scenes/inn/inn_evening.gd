@@ -1814,6 +1814,7 @@ func _blp_talk_hud() -> void:
 			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
 			panel.show_response(_with_room(ValleyStories.inn_decorate(self, resp))))
 	hud = HudT.new()
+	hud.text_scale = float(prefs.get_pref("accessibility.text_size")) if prefs != null else 1.0      # the player's, as in the valley
 	hud.scene = self
 	add_child(hud)
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars

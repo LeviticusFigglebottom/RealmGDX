@@ -257,7 +257,9 @@ func _layout() -> void:
 	panel.reset_size()
 	panel.size.x = w
 	# Left of the figure, which stands at the middle of the screen; on a narrow screen it gives way downward instead.
-	panel.position = Vector2(safe.position.x + minf(48.0, safe.size.x * 0.03), maxf(safe.position.y, (safe.end.y + safe.position.y - panel.size.y) * 0.62)).round()
+	# On a screen wider than 16:9 it keeps to the middle frame, beside the figure and not at the far edge.
+	var left := Metrics.hud_frame(canvas).position.x
+	panel.position = Vector2(left + minf(48.0, safe.size.x * 0.03), maxf(safe.position.y, (safe.end.y + safe.position.y - panel.size.y) * 0.62)).round()
 
 
 func _focus(i: int) -> void:
