@@ -362,6 +362,7 @@ folders) to a chunk.
 | `game/ui/models/war_band_model.gd` | `none:derived` | - | headless P5 war-band panel model: `snapshot` reads `WarBandSave`, never saved separately |
 | `game/ui/models/companion_party_model.gd` | `none:derived` | - | headless M7 companion-party panel model: `snapshot` reads `ProgressionWorld.companion_party`, never saved separately |
 | `game/ui/models/skill_tree_model.gd` | `none:derived` | - | cloud SK skill tree panel model: `snapshot` reads the session's `SkillBook`, never saved separately |
+| `game/ui/models/character_sheet_model.gd` | `none:derived` | - | cloud SK character sheet model: `snapshot` reads the session (journey, skill book, law, band, homes) and the hero's body, never saved separately |
 | `game/ui/models/atlas_travel_model.gd` | `none:derived` | - | headless M4/M8 world-atlas & fast-travel panel model: `snapshot` reads `ValleySession` travel state, never saved separately |
 | `game/ui/models/site_dungeon_model.gd` | `none:derived` | - | headless Cloud K site-dungeon explorer model: `snapshot` reads `SiteDungeonSave` & `SiteDungeonRoster`, never saved separately |
 | `game/ui/models/law_crime_model.gd` | `none:derived` | - | headless M7 law/bounty/trial/disguise panel model: `snapshot` reads `CcSession`, never saved separately |
