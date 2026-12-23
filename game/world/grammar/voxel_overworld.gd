@@ -648,6 +648,7 @@ func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(sx, field.height_at(sx, sz) - sink, sz))
 
 
+const FOOT_M := 1.4                  # no shrub, stone or log stands nearer to a tree: its bole would come up through it
 const SCATTER_M := 3.0               # one tree or shrub candidate per cell of this lattice (cell 0 starts at world -256)
 
 
@@ -752,9 +753,17 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 	else:
 		var scan_grp := WorkerThreadPool.add_group_task(scan_row, n, -1, true, "voxel flora scan")
 		LoadTrace.wait_group(scan_grp)
+	var feet := {}                      # lattice cell -> where its tree stands
+	for k in n:
+		for e: Array in rows_out[k]:
+			if bool(e[2]):
+				var foot := Vector2(float(e[3]), float(e[4]))
+				feet[Vector2i(((foot + Vector2(256.0, 256.0)) / G).floor())] = foot
 	for k in n:
 		for e: Array in rows_out[k]:
 			var key: String = e[0]
+			if not bool(e[2]) and _at_a_foot(feet, Vector2(float(e[3]), float(e[4])), within):
+				continue
 			if not buckets.has(key):
 				buckets[key] = []
 			(buckets[key] as Array).append(e[1])
@@ -768,6 +777,20 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				under_n += 1
 				_count(x, z, "undergrowth")
 	return Vector2i(tree_n, under_n)
+
+
+## True if a shrub at `p` would stand in a tree's foot. A page's block knows nothing of the trees beyond its edge, which belong to the
+## next one, so there it keeps the same way from the edge itself.
+func _at_a_foot(feet: Dictionary, p: Vector2, within: Rect2) -> bool:
+	if _page and not within.grow(-FOOT_M).has_point(p):
+		return true
+	var at := Vector2i(((p + Vector2(256.0, 256.0)) / SCATTER_M).floor())
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var foot: Vector2 = feet.get(at + Vector2i(i, j), Vector2.INF)
+			if foot.distance_squared_to(p) < FOOT_M * FOOT_M:
+				return true
+	return false
 
 
 # ---- what RegionPager uses of this class: a page block's scatter, cover and water are Belorgard's own code over the

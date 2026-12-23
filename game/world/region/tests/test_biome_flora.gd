@@ -44,6 +44,25 @@ static func hash_arrays(ctx: HashingContext, arr: Array) -> void:
 	ctx.update((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).to_byte_array())
 
 
+## (undergrowth nearer to a tree than its foot, all undergrowth) over the buckets of a page's blocks. `plant`: as if each stood by a tree.
+static func at_feet(sets: Array, bank: Object, plant := false) -> Vector2i:
+	var feet: PackedVector2Array = []
+	var low: PackedVector2Array = []
+	for buckets: Dictionary in sets:
+		for key: String in buckets:
+			var tree := bool(bank.call(&"is_tree", key.get_slice("|", 2)))
+			for xf: Transform3D in buckets[key]:
+				(feet if tree else low).append(Vector2(xf.origin.x, xf.origin.z))
+	var bad := 0
+	for i in low.size():
+		var p := feet[i % feet.size()] + Vector2(0.9, 0.0) if plant else low[i]
+		for f: Vector2 in feet:
+			if f.distance_to(p) < VoxelOverworld.FOOT_M - 0.1:
+				bad += 1
+				break
+	return Vector2i(bad, low.size())
+
+
 ## Belorgard's flora: the scatter over its whole square (with the keep-outs the build set) and the shared variants.
 static func bel_digest(ow: VoxelOverworld, meshes := true) -> String:
 	var buckets := {}
@@ -454,6 +473,12 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 		for key2: String in a0:
 			same = same and a1.has(key2) and str(a0[key2]) == str(a1[key2])
 	_ok(same, "D the same page scattered twice gives the same flora, block for block")
+	var sets: Array = (runs[0][0] as Array).map(func(b: Array) -> Dictionary: return b[2])
+	var bank_d: Object = vw.overworld.bank
+	var in_feet := at_feet(sets, bank_d)
+	var planted := at_feet(sets, bank_d, true)
+	_ok(in_feet.x == 0 and in_feet.y > 100, "D no shrub, stone or log of the page stands in a tree's foot (%d of %d; set beside their trees on purpose: %d)" % [in_feet.x, in_feet.y, planted.x])
+	_ok(planted.x == planted.y, "D the check finds each that is put there (%d of %d)" % [planted.x, planted.y])
 	var new_max := 0
 	var old_max := 0
 	var new_sum := 0
