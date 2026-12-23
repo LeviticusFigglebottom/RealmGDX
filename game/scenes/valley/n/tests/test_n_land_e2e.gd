@@ -374,7 +374,8 @@ func _play(lv: LivingValley) -> void:
 	var ripe := false
 	var days := 0
 	var mult_glut := int(s.surfaces.market.price_mult_bp.get(&"meat_fish", 10000))
-	while days < 14 and not ripe:
+	var basket := int(ValleyLand.cfg("pen").get("per_measure", 1))      # one hen fills the market's basket in so many days
+	while days < 21 and not (ripe and int(land.slot_state(slot)["eggs"]) >= basket):
 		await _sleep(lv)
 		days += 1
 		if await _open(lv, land, "field"):

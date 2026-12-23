@@ -3,7 +3,7 @@
   "id": "past",
   "title": "What You Left Behind",
   "summary": "Someone has come to {home} asking for you by a name you stopped using. The person who tied you to this town knows why, and has not told you everything.",
-  "lead": {"priority": 10},
+  "lead": {"priority": 10, "first_hour": true},
   "requires": [],
   "material": "forge_iron",
   "orphan": "unsaid",
@@ -116,7 +116,7 @@
          "hint": "A fine, a bad name for a season, and the thing finally said out loud."},
         {"id": "again", "text": "One more try with {hunter}. Alone.", "fight": {"role": "hunter", "hp": 70, "damage": 13, "win": "s9", "lose": "s10"},
          "hint": "They are hurt too. So are you."},
-        {"id": "go", "text": "Pack in the night. Let them think me dead.", "next": "s10", "hint": "Easy to do once. You know; you did it before."}
+        {"id": "go", "text": "Slip away at dusk. Let them think me dead.", "next": "s10", "hint": "Easy to do once. You know; you did it before."}
       ]
     },
     "s8": {
@@ -142,7 +142,7 @@
       ]
     },
     "s10": {
-      "act": 3, "at": "south_road", "who": "hunter",
+      "act": 3, "at": "south_road", "hours": "dusk", "who": "hunter",
       "title": "The south road at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a milestone on the south road, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not draw. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this road.\"",
       "journal": "{hunter} waits on the south road. Leave for good, or go back.",
@@ -157,12 +157,16 @@
       "title": "Paid in full",
       "text": "The coin goes, and with it the last thread to the old life. {hunter} rides out on the river road. {tie} pays you back a copper at a time for the rest of the year, and you let them.",
       "later": "A year on, nobody remembers the stranger. {tie} still leaves a copper on your table every market day, long after the sum is paid.",
+      "after": {"at": "flagon", "who": "tie", "title": "That's One",
+        "body": "{tie} puts one copper on the bench between you, squarely, like a game piece. \"That's one.\" A grin, a bit shaky. \"I went by the bridge this morning and nobody was on it. I stood there like a fool, looking at nobody.\" The copper is pushed an inch closer. \"I'll be at this all year. You could tell me to stop.\" And then, quickly: \"Don't.\""},
       "effects": [{"do": "mark", "key": "past.debt", "value": "paid"}, {"do": "mood", "by": 1}, {"do": "rumour", "text": "Someone in {home} paid off an old debt nobody knew they had."}]
     },
     "named": {
       "title": "Both names",
       "text": "On market day you stand by the fountain and say it: who you were, what was put on you, what you did about it. There is a silence. Then old {elder} starts clapping, slowly, and does not stop until others join.",
       "later": "A year on, children in {home} play a game where one of them says a secret name and the others have to guess the true one. Your old name has become a joke you are in on.",
+      "after": {"at": "fountain", "who": "elder", "title": "I've Put In a Dog",
+        "body": "{elder} is holding court at the fountain, telling your story wrong. \"And then there were six of them, with axes...\" A wink at you. \"It was a bit dull, the way you told it. I've put in a dog.\" The children want to know what the dog was called. {elder} looks round at you, all innocence. \"Go on. They've got both your names now. You may as well give them the dog's.\""},
       "effects": [{"do": "mark", "key": "past.name", "value": "spoken"}, {"do": "renown", "by": 3}, {"do": "mood", "by": 2},
         {"do": "song", "text": "The one with two names, who said them both in the square at {home}."}, {"do": "nudge", "on": "reeve", "trait": "honest", "by": 6},
         {"do": "proclaim", "text": "Heard in the square at {home}: {you} gave their old name freely, and the hall finds no case to answer.", "title": "Market day"}]
@@ -171,12 +175,16 @@
       "title": "Buried",
       "text": "The name goes back in the ground. {tie} keeps it. {elder} will die with it. {reeve} keeps a drawer with a lock, and nods to you in the street with a little too much warmth.",
       "later": "A year on, {reeve} still sends for you now and then, for small favours. You always go.",
+      "after": {"at": "hall", "who": "reeve", "title": "A Small Thing",
+        "body": "{reeve} is glad to see you. That is the trouble. \"A small thing. There's a family behind on the tithe, and they'd open the door to you.\" A drawer is nudged shut with one knee; it was already shut. \"I wouldn't ask, only we understand each other. I do like that, don't you? Having somebody one needn't explain things to.\""},
       "effects": [{"do": "mark", "key": "past.owned_by", "value": "reeve"}, {"do": "rumour", "text": "{reeve} has someone in {home} on a short string, they say."}]
     },
     "betrayed": {
       "title": "A name for a name",
       "text": "{tie} crosses the bridge and does not come back. {hunter} nods once, as if to a colleague. Your slate is clean. You will not find a soul in {home} who says it was right, and you will not find many who would have done better.",
       "later": "A year on, {tie}'s girl works at the mill. She is polite to you. She has been told her parent went south for work.",
+      "after": {"at": "cottage", "who": "elder", "title": "The Room Upstairs",
+        "body": "{elder} is clearing out {tie}'s room, because nobody else would. \"There was a loaf on the table. One bite out of it.\" A blanket is folded, and folded again. \"And this. It has your name on.\" A small parcel, and in it a whistle, badly carved, with a good deal of trouble taken. \"For your birthday, I'd say. That's not for weeks yet.\" {elder} doesn't look up. \"Take it, will you? I don't want it in my house.\""},
       "effects": [{"do": "mark", "key": "past.betrayed", "value": true}, {"do": "kill", "on": "tie"}, {"do": "deed", "kind": "BETRAY", "on": "tie"}, {"do": "mood", "by": -4},
         {"do": "song", "text": "The bridge at {home}, where one crossed and one came back."}]
     },
@@ -184,18 +192,24 @@
       "title": "Answered",
       "text": "You stand in the realm hall while {reeve} reads the paper aloud. A fine, a season of sideways looks, a debt worked off with your own hands. It is the first time in years you have slept without listening for the door.",
       "later": "A year on, people say you are the most honest soul in {home}, mostly as a joke, and you let them.",
+      "after": {"at": "hall", "who": "reeve", "title": "Half Done",
+        "body": "{reeve} has your name in the book with a line half through it. \"Fourteen days' work owed, seven done. I've had people do less and complain more.\" The pen is put down. \"I read your paper out to the whole hall. I've been thinking since what mine would say.\" A long silence, for a reeve. \"The well rope wants mending tomorrow. There's bread if you're early. I'd be glad of the company, as it happens.\""},
       "effects": [{"do": "mark", "key": "past.answered", "value": true}, {"do": "bounty", "by": 40, "crime": "Theft"}, {"do": "mood", "by": 1}, {"do": "renown", "by": 1}]
     },
     "gone": {
       "title": "Gone again",
       "text": "You leave {home} by the south road, the way you came into the old life. Behind you, the town tells it four ways by morning, and in every one of them you are braver than you were.",
       "later": "A year on, there is a story at the Flagon about the one who vanished. It is not a true story. It is a good one.",
+      "after": {"at": "south_road", "who": "tie", "title": "Socks",
+        "body": "{tie} is on the south road with a bundle, out of breath. \"Everyone said you'd gone by the river. I said the south road, because I know you.\" The bundle is bread, and socks. \"I'm not asking you back. I'm only not having you go without socks.\" You both look at the road for a while. \"They've got you fighting six men, at the Flagon. You'd like it. You win.\""},
       "effects": [{"do": "mark", "key": "past.gone", "value": true}, {"do": "song", "text": "The one who came to {home} with someone else's debt, and walked out with it."}, {"do": "mood", "by": -1}]
     },
     "unsaid": {
       "title": "Unsaid",
       "text": "{tie} is dead, and the truth about the debt went with them. {hunter} hears of it, shrugs, and leaves town: there is nobody left to collect from who would know what they owe.",
       "later": "A year on, you still sometimes catch yourself turning to tell {tie} something.",
+      "after": {"at": "cottage", "who": "elder", "title": "Twenty Years",
+        "body": "{elder} has put a candle in the window for {tie}, and has let it burn down. \"That stranger asked me where the grave was, before going. Stood by it a good while, hat off.\" A hand wipes the sill. \"Did {tie} ever tell you what it was about? No. Nor me. It was on the tip of my tongue to ask for twenty years.\" The stub is pinched out. \"Ask people things, {you}. That's all I've got for you. Ask them.\""},
       "effects": [{"do": "mark", "key": "past.debt", "value": "died"}]
     }
   },

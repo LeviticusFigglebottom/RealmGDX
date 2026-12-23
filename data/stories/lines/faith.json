@@ -56,7 +56,7 @@
       ]
     },
     "f3": {
-      "act": 1, "at": "fountain", "who": "cleric",
+      "act": 1, "at": "fountain", "wait_days": 1, "who": "cleric",
       "title": "The Old Faith",
       "body": "{cleric} kept the shrine forty years and is losing it in a week. 'They come to me for comfort and go to {zealot} for bread. I don't blame them. I blame the bread.' A hard look. 'Miracles are real. I've seen one. It didn't come in a basket with a crowd watching.' Then, quieter: 'And I can't feed them either. The tithe went to the granary like it always does, and {merchant} says it's all spoken for.'",
       "journal": "{cleric} wants the shrine back and cannot feed the town.",
@@ -78,7 +78,7 @@
       ]
     },
     "f4": {
-      "act": 2, "at": "mill", "who": "doubter",
+      "act": 2, "at": "mill", "hours": "day", "who": "doubter",
       "title": "The Doubter's Sum",
       "body": "{doubter} has a slate covered in chalk. 'The mill ground three hundred loaves' worth this month. {zealot} gave out five hundred at the shrine. I counted. So either two hundred loaves came from heaven, or they came from somewhere with a door.' A shrug. 'I'd love it to be heaven. Heaven doesn't bother me. Lies do. Sit up with me tonight on the shrine path and we'll see what walks up it.'",
       "journal": "Watch the shrine path all night with {doubter}.",
@@ -91,9 +91,9 @@
       ]
     },
     "f5": {
-      "act": 2, "at": "shrine", "who": "doubter",
+      "act": 2, "at": "shrine", "hours": "dawn", "who": "doubter",
       "title": "What Came Up the Path",
-      "body": "Before dawn a handcart comes up the shrine path, its wheels wrapped in sacking. Six grain sacks. The carter wears {merchant}'s colours and does not look round. {zealot} meets the cart, lays a hand on each sack, and the carter weeps and goes. {doubter} is grinning in the dark. 'There. Theft, or a bribe, or a granary hand who believes. Any of those. Not heaven.' A pause. 'Probably not heaven.'",
+      "body": "In the grey before sunrise a handcart comes up the shrine path, its wheels wrapped in sacking. Six grain sacks. The carter wears {merchant}'s colours and does not look round. {zealot} meets the cart, lays a hand on each sack, and the carter weeps and goes. {doubter} is grinning in the half-light. 'There. Theft, or a bribe, or a granary hand who believes. Any of those. Not heaven.' A pause. 'Probably not heaven.'",
       "journal": "You saw the cart on the shrine path. Decide who to tell.",
       "choices": [
         {"id": "keep", "text": "Keep it to yourself, for now.", "hint": "You hold the proof. Nobody knows you have it.",
@@ -106,7 +106,7 @@
       ]
     },
     "f5n": {
-      "act": 2, "at": "shrine", "who": "doubter",
+      "act": 2, "at": "shrine", "hours": "dawn", "who": "doubter",
       "title": "Nothing on the Path",
       "body": "The night is long and empty. Nobody comes up the shrine path. At dawn {zealot} kneels by the basket, and when the crowd arrives it is full. {doubter} has gone pale. 'I watched. You watched. I counted what went in yesterday, and nothing did.' The slate is wiped clean with a sleeve. 'I don't know what I believe. I know what I saw, and I saw nothing, and they're eating.'",
       "journal": "You saw nothing. The basket was full anyway.",
@@ -121,7 +121,7 @@
       ]
     },
     "f6": {
-      "act": 2, "at": "granary", "who": "merchant",
+      "act": 2, "at": "granary", "wait_days": 1, "who": "merchant",
       "title": "The Granary Keeper",
       "body": "{merchant} sits on a grain sack behind a locked door, eating an apple very slowly. 'Spoken for. All of it. Contracts with the quartermaster of {realm}, at the spring price.' A bite. 'Hungry? Everyone's hungry. Hunger is a season. Contracts are forever.' Then, sharper: 'And I'm missing sacks. Some holy beggar at the shrine hands out my grain and calls it heaven. You want to help {home}? Help me hang a thief.'",
       "journal": "{merchant} hoards the grain and wants the saint accused.",
@@ -189,7 +189,7 @@
       ]
     },
     "f8": {
-      "act": 4, "at": "granary", "who": "zealot",
+      "act": 4, "at": "granary", "wait_days": 1, "who": "zealot",
       "title": "Before the Granary Door",
       "body": "Everyone is here. The faithful with baskets, and some with axes. {cleric} in the old robes. {doubter} with the slate. {merchant} behind the door, shouting about contracts. {zealot} stands between the crowd and the door, barefoot, and looks at you as if you were the one who decides. Perhaps you are. The town is hungry, and somebody has to be right about heaven by suppertime.",
       "journal": "Decide what {home} believes, and who eats.",
@@ -222,6 +222,8 @@
       "title": "The New Church",
       "text": "You kneel, and {home} kneels with you. {zealot} opens the granary with a word, and {merchant}, white to the lips, does not argue with a thousand hungry believers. Bread goes round. So do the rules.",
       "later": "A year on, the shrine has a roof and a bell. Bread is cheap. Fast days are kept, and the names of those who don't keep them are read out on the green. {cleric} sweeps the old steps and says nothing, very loudly.",
+      "after": {"at": "shrine", "who": "farmer", "title": "Good Bread",
+        "body": "{farmer} has a loaf under each arm. \"Fed. All four of mine, every day. I'd kiss the saint's feet, and I have.\" A lower voice. \"My eldest fell asleep at second prayers. They read the name out on the green. Nine years old.\" The loaves are shifted, carefully. \"It's good bread. I want you to know I know it's good bread.\""},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "new"},
         {"do": "price", "by": -500},
@@ -236,6 +238,8 @@
       "title": "The Cult Broken",
       "text": "The guard take {zealot} off the stone with sticks. The crowd go for the guard. By nightfall there are broken shutters down the whole lane and two in the healer's house who won't walk again. {zealot} goes to the cells singing.",
       "later": "A year on, the quarry hollow is empty but for a ring of burned-down candles that somebody keeps relighting. Bread is dear. The granary has a guard now. Nobody in {home} says the saint's name aloud. The children know it anyway.",
+      "after": {"at": "shrine", "who": "cleric", "title": "What They Sing",
+        "body": "{cleric} is picking bits of shutter out of the shrine's ditch. \"I prayed for the crowd to go home. One should be careful.\" A splinter is looked at, and pocketed. \"They sing in the cells now. Not only {zealot}. All of them. Last week the gaoler asked me for wool to put in his ears. Yesterday he asked me for the words.\""},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "broken"},
         {"do": "deed", "kind": "IMPRISON", "on": "zealot"},
@@ -250,6 +254,8 @@
       "title": "The Old Faith's Miracle",
       "text": "{cleric} takes {zealot}'s hands in front of everyone and calls it a blessing come home. The basket goes on the old altar. {merchant}, seeing which way the wind blows, discovers some grain that was not spoken for after all.",
       "later": "A year on, bread is still given at the shrine, under {cleric}'s eye, on the old days, in the old words. {zealot} sits at the back now, barefoot and very quiet. Some say the basket is not as full as it was. Some say it never was.",
+      "after": {"at": "shrine", "who": "zealot", "title": "The Broom",
+        "body": "{zealot} is sweeping the shrine steps, barefoot, badly. \"They gave me a broom. And a stool. There's soup at noon.\" The sweeping stops. \"People touch the altar now, and not my sleeve. I sleep right through the night.\" Bare toes curl on the stone. \"Nobody has asked me for a miracle in seven days. I keep reaching for one. Like a tooth that's gone.\""},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "old"},
         {"do": "deed", "kind": "MEDIATE", "on": "cleric"},
@@ -263,6 +269,8 @@
       "title": "The Doors Came Down",
       "text": "You put your shoulder to the door and a hundred hands come after it. Grain pours into the lane like water. {merchant} stands in the ruin of the store and gives your name to the guard, carefully, twice.",
       "later": "A year on, nobody in {home} went hungry that winter, and {realm} has a price on your head for it. People buy you drinks and watch the door. {merchant} has new locks and a long memory.",
+      "after": {"at": "granary", "who": "merchant", "title": "A New Lock",
+        "body": "{merchant} is fitting a lock the size of a loaf. \"Forty sacks. Eleven of them were seed, for spring. Nobody shouted about the seed, did they? It isn't a good word to shout.\" A nail goes in. \"They'll have eaten well. When the thaw comes they'll ask me what they're to plant, and I shall give them your name. I've given it to everyone else.\""},
       "effects": [
         {"do": "mark", "key": "faith.granary", "value": "opened"},
         {"do": "deed", "kind": "THEFT", "on": "merchant"},
@@ -276,6 +284,8 @@
       "title": "The Saint Unmasked",
       "text": "You tell it plain: the cart, the sacks, the colours. {zealot} neither denies it nor confesses. 'The bread was real. You ate it.' The crowd turns away a few at a time until there is no crowd. By morning {zealot} is gone down the highroad, barefoot.",
       "later": "A year on, {home} remembers the winter after. The granary stayed shut, bread stayed dear, and three small graves were dug before spring. {doubter} was right, and nobody gives thanks for it. At the shrine somebody still leaves an empty basket, just in case.",
+      "after": {"at": "fountain", "who": "doubter", "title": "Right",
+        "body": "{doubter} is alone at the fountain, where there used to be company. \"I was right.\" It doesn't sound like winning. \"I went down the back lane this morning to say so. They had a pot on, with a belt in it. A belt.\" The water runs. \"Every word we told them was true. I keep going back over it, looking for the mistake.\""},
       "effects": [
         {"do": "mark", "key": "faith.saint", "value": "fraud"},
         {"do": "deed", "kind": "ACCUSE", "on": "zealot"},
@@ -289,6 +299,8 @@
       "title": "The Martyr",
       "text": "{zealot} is dead. Before the body is cold, {home} has decided how it happened, and who did it, and that the bread was holy after all.",
       "later": "A year on, there is a chapel where the shrine stood, built by hands that had nothing to give but work. Bread is sold cheap there on the saint's day. {cleric} preaches in it, because somebody must. Nobody asks any more whether the miracle was real. Martyrs settle that kind of question.",
+      "after": {"at": "shrine", "who": "cleric", "title": "Two Hundred Candles",
+        "body": "There are two hundred candles at the shrine, and {cleric} is trying to put some of them out before the roof goes. \"They've cut up the robe for keepsakes. There's enough of that robe about by now to dress a regiment.\" A pinched wick. \"A woman asked was I there at the end. I said no. She kissed my hand for being modest.\" One candle is left burning. \"I'll have to preach it. The worst is, I'll preach it well.\""},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "martyr"},
         {"do": "mood", "by": 2},
@@ -301,6 +313,8 @@
       "title": "A Hungry Winter",
       "text": "Nobody opens anything. Nobody blesses anything. The crowd goes home, and so do you.",
       "later": "A year on, {home} remembers a winter of thin soup and small graves. {merchant} sold the grain in spring, at a very good price. The basket at the shrine is empty, and nobody remembers who left it there.",
+      "after": {"at": "green", "who": "farmer", "title": "Nettles",
+        "body": "{farmer} is boiling something on the green, where the firewood is anyone's. \"Nettles. You get used to them.\" A spoon goes round the pot. \"I'm not here to shame you. You did nothing. So did I. So did {merchant}, with the door shut and forty sacks behind it.\" The smallest child looks at you without much interest. \"That's what I can't get over. How easy it was.\""},
       "effects": [
         {"do": "mark", "key": "faith.church", "value": "none"},
         {"do": "price", "by": 500},

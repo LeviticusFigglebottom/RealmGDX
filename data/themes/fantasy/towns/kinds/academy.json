@@ -42,7 +42,7 @@
  "till": [150, 350, 700, 1300],
  "acts": [
   {
-   "id": "fencing",
+   "id": "fencing", "minutes": 60,
    "label": "Take a fencing lesson in the yard (12 copper)",
    "hint": "An hour with the fencing master: footwork, the bind, and how not to die. Leaves you bruised and better.",
    "cost": 12,
@@ -51,7 +51,7 @@
    "text": "\"Again. Again. Your feet are lying to me. Again.\" By the end your arm burns and your guard is truer."
   },
   {
-   "id": "disputation",
+   "id": "disputation", "minutes": 120,
    "label": "Stand at the public disputation (5 copper entry)",
    "hint": "Defend a thesis before the masters and a jeering crowd of students. Carry the day and the city knows your name; fall and the students make up a song.",
    "cost": 5,
@@ -63,7 +63,7 @@
     "lose_text": "A pale boy of sixteen takes your thesis apart like a roast chicken. By evening there is a song about you."}
   },
   {
-   "id": "master_lesson",
+   "id": "master_lesson", "minutes": 240,
    "label": "Buy a private lesson from a master (20 copper)",
    "hint": "Pick your art: the master teaches it in an afternoon what a book takes a month to.",
    "cost": 20,
@@ -75,7 +75,7 @@
     "lose_text": "The master is drunk by the third hour. You learn a little, and a great deal about his first wife."}
   },
   {
-   "id": "matriculate",
+   "id": "matriculate", "minutes": 30,
    "label": "Matriculate: your name in the rector's book (20 copper)",
    "hint": "A year as a scholar of the academy: the masters know your face, lectures are yours to sit, and the examiners are kinder to their own.",
    "cost": 20,
@@ -84,7 +84,7 @@
    "text": "The rector's clerk writes your name in the great book, takes your oath to obey the statutes, and hands you a copy of them rolled and tied."
   },
   {
-   "id": "examination",
+   "id": "examination", "minutes": 240,
    "label": "Sit the examination for the bachelor's degree (40 copper)",
    "hint": "Three masters, a morning of questions on grammar, logic and the stars, and a vote. Pass and you are a bachelor of the arts for life. Fail and the fee is gone; come back next term. The masters are kinder to scholars they know.",
    "cost": 40,
@@ -96,7 +96,7 @@
     "lose_text": "The third master asks you to prove the earth is round from the shadows. You cannot. The fee goes into the academy's chest."}
   },
   {
-   "id": "ward_circle",
+   "id": "ward_circle", "minutes": 180,
    "label": "Stand in the masters' warding circle (10 copper)",
    "hint": "When the stars stand right the old masters raise a ward over the hall and need a steady pair of hands in the circle. A good night teaches you more than a year of books; a bad one throws you across the floor.",
    "cost": 10,
@@ -119,7 +119,7 @@
    "lose_text": "The porter clears his throat behind you. \"The rector will want a word. So will the watch.\""}
  },
  "lord": {
-  "id": "scholarship",
+  "id": "scholarship", "minutes": 30,
   "label": "Found a scholarship in your name (60 copper)",
   "hint": "A lord's patronage: a poor student's keep for a year, and a chair named for your house.",
   "rank_min": 3,
@@ -129,7 +129,7 @@
   "text": "The rector reads your name aloud in the great hall. A farmer's son from the hills bows to you, red to the ears."
  },
  "friend": {
-  "id": "audit",
+  "id": "audit", "minutes": 120,
   "label": "Sit in on the masters' own seminar",
   "hint": "For friends of the academy: the masters argue among themselves, and you may listen.",
   "min_friend": 50,

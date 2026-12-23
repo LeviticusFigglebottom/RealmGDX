@@ -346,18 +346,22 @@ func _run() -> void:
 		"out %d -> %d" % [int(c0.out), int(c1.out)])
 	_ok("PEOPLE", "whoever is out hurries (x%.1f)" % residents().hurry, residents().hurry > 1.4)
 	var dd: ValleyDeeds = v.session.get(&"deeds")
-	var talk := {}
-	for t in 40:
+	var talked := {}                # reason -> lines: the town has other troubles too, and one line proves nothing
+	var lines: Array[String] = []
+	for t in 240:
 		for a: ValleyResidents.Agent in residents().agents:
 			var tl: Dictionary = dd.town_bark_line(slot, a.key, 60)
 			if not tl.is_empty():
-				talk = tl
-				talk["who"] = a.key
-				break
-		if not talk.is_empty():
+				talked[String(tl.reason)] = int(talked.get(String(tl.reason), 0)) + 1
+				lines.append("%s: %s" % [a.key, String(tl.text)])
+		if lines.size() >= 9:
 			break
 		await frames(1)
-	_ok("PEOPLE", "what people say in the street is of the siege", String(talk.get("reason", "")) == "siege", "%s: %s" % [String(talk.get("who", "")), String(talk.get("text", ""))])
+	var most := 0
+	for r: String in talked:
+		if r != "siege":
+			most = maxi(most, int(talked[r]))
+	_ok("PEOPLE", "what people say in the street is of the siege more than of anything else", int(talked.get("siege", 0)) > most, "%s %s" % [str(talked), str(lines)])
 
 	# ---- MARKET: E at a stall
 	var front: Vector3 = v._deeds_presenter().stall_front_at(0, v.player_actor.global_position.y)

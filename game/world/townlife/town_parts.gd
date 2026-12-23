@@ -5,13 +5,18 @@ extends RefCounted
 ##   handle(tl, lv, biz, act, ctx) -> {ok, text, effects}   an act whose `handler` is the part's name
 ##   choose(tl, lv, biz, id) -> Dictionary                   a card choice whose id starts with "<name>:"
 ##   extra_choices(tl, lv, biz, st) -> Array                 choices added to every business's main card
+##   extra_body(tl, lv, biz, st) -> String                   words above the greeting on every business's main card
+##   price_bp(tl, lv, biz) -> int                            basis points added to that business's prices
+##   about_more(tl, lv, sid) -> Array                       lines added to what a town's keepers say of it (TownAbout)
 ##   rhythm_at(tl, lv, sid) -> Dictionary                    (the rhythm part only) the town's day
 ##   tick(tl, lv, dt)                                        on the valley's frame
 
 
 static func register_all(tl: Object) -> void:
+	(tl as Object).call(&"add_handler", "about", TownAbout.new())  # cloud CT: ask a keeper about the town (parts/town_about.gd)
 	(tl as Object).call(&"add_handler", "arena", TownArena.new())  # cloud CT: bouts, betting, the champion (parts/town_arena.gd)
 	(tl as Object).call(&"add_handler", "bank", TownBank.new())  # cloud CT: deposits, loans, letters of credit, the vault (parts/town_bank.gd)
 	(tl as Object).call(&"add_handler", "brew", TownBrew.new())  # cloud CT: the alchemist's bench through StationCraft (parts/town_brew.gd)
+	(tl as Object).call(&"add_handler", "matter", TownMatter.new())  # cloud CT: what is going on in a town, over days; the regular's usual (parts/town_matter.gd)
 	(tl as Object).call(&"add_handler", "own", TownOwn.new())  # cloud CT: buy or found a business (parts/town_own.gd)
 	(tl as Object).call(&"add_handler", "rhythm", TownRhythm.new())  # cloud CT: market days, feasts, curfew, bells (parts/town_rhythm.gd)

@@ -926,10 +926,7 @@ class _M4CottageShell extends CottageBuilder:
 		return _pane(lu, h)
 
 	func _pane(lu: int, h: int) -> int:
-		if posmod(lu + h, 4) == 0 or posmod(lu - h, 4) == 0:
-			return pal.groups[_m.lead][0]
-		var pg: Array = pal.groups[_m.pane]
-		return pg[mini(pg.size() - 1, posmod(lu + h, 8) / 4)]
+		return pal.groups[_m.pane][0]                    # the leading is voxel_glow.gdshader's
 
 	func _door_plank(lu: int, h: int) -> int:
 		if (h >= 12 and h <= 13 or h >= 27 and h <= 28) and lu <= 9:

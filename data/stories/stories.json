@@ -9,12 +9,49 @@
   "put_aside": "Put this business aside",
   "put_aside_hint": "The story closes for you. The world goes on without you in it.",
   "put_aside_done": "You let it go. Somebody else will carry it, or nobody will.",
+  "refused_done": "You say no, and mean it. They go to look for somebody else.",
   "costs": "Costs {cost} copper.",
   "odds": "About {odds} it goes your way.",
   "days": "{days} days",
   "act": "{title} - act {act}",
   "since": "Since you last spoke: {text}",
-  "next_meeting": "Next: {who}, at {where}. It is in your journal.",
+  "next_meeting": "{speaker}: \"Look for {who}. {where}{when}.\" It is in your journal and marked on your map.",
+  "next_meeting_told": "Next is {who}. {where}{when}. It is in your journal and marked on your map.",
+  "next_meeting_self": "{speaker}: \"Look for me. {where}{when}.\" It is in your journal and marked on your map.",
+  "when": {
+    "one": ", tomorrow",
+    "many": ", in {days} days"
+  },
+  "pin": {
+    "lead": "{who} asks for you ({title})",
+    "meet": "{who}{when} ({title})",
+    "after": "{who} has a word for you ({title})"
+  },
+  "after": {
+    "told": "{who} is looking for you: {where}.",
+    "subtitle": "{title} - a week on"
+  },
+  "lead_told": "{who} is asking for you: {where}.",
+  "due_told": "{title}: {who} is waiting for you now: {where}.",
+  "where_when": "{where}, {when}",
+  "hours": {
+    "_doc": "Spans of the day a stage may keep (a line's stage \"hours\": key). from/to are game hours (to < from wraps midnight); when is said on the card and in the journal. Kept to the sky clock's phases (AtmosphereRig.time_of_day_label_for_hour).",
+    "dawn": {"from": 5, "to": 8, "when": "at dawn"},
+    "morning": {"from": 7, "to": 12, "when": "in the morning"},
+    "day": {"from": 8, "to": 18, "when": "by day"},
+    "noon": {"from": 11, "to": 14, "when": "about noon"},
+    "dusk": {"from": 17.5, "to": 21, "when": "at dusk"},
+    "night": {"from": 21, "to": 5, "when": "after dark"},
+    "midnight": {"from": 23, "to": 2, "when": "about midnight"}
+  },
+  "ask": {
+    "label": "Anyone need a hand?",
+    "label_again": "Anyone else?",
+    "lead": "{who} was in here asking after someone handy. {where}, if you want it.",
+    "other": "Not that one? {who} was asking too. {where}, if you want it.",
+    "busy": "You've your hands full already, by the look of you. Finish something first.",
+    "none": "Nothing I've heard of. Quiet, for once. Ask me again in a day or two."
+  },
   "proclaim_title": "By the town's word",
   "why": {
     "purse": "(not enough coin)",
@@ -27,11 +64,12 @@
   "facts": {
     "who": "Who",
     "where": "Where",
+    "when": "When",
     "purse": "Your purse",
     "clock": "Time left"
   },
   "journal": {
-    "line": "{title}: {who}, {where}. {why}"
+    "line": "{title}: {who}, {where}{when}. {why}"
   },
   "notes": {
     "recast": "{old} is dead. {new} stands where they stood.",
@@ -59,7 +97,11 @@
         -14.5,
         -14.5
       ],
-      "_src": "Flagon door (-14.5,-14.5) per REACH; 5 m clear of the door and its companions"
+      "door": [
+        -5.0,
+        5.0
+      ],
+      "_src": "door: metres aside and out from the Flagon's own door (ValleyStories.anchor_pos): 7 m off, clear of the rest at 2.4 m and the way in. at: the old door (-14.5,-14.5), for a world without one"
     },
     "singer": {
       "name": "the Flagon's porch",
@@ -71,7 +113,11 @@
         -14.5,
         -14.5
       ],
-      "_src": "3.9 m from the Flagon door; kitchen want (-16.5,-22) clear"
+      "door": [
+        4.0,
+        1.8
+      ],
+      "_src": "door: on the other side of the door from 'flagon', by the wall"
     },
     "green": {
       "name": "the green",
@@ -124,14 +170,14 @@
     "yard": {
       "name": "the training yard",
       "at": [
-        30.0,
-        19.0
+        40.5,
+        21.5
       ],
       "face": [
         34.0,
         16.0
       ],
-      "_src": "valley_war_band.gd YARD_FALLBACK (34,16); Bram (28,11), sellsword captain (25,23.5), muster (35.5,23.6) all over 6 m"
+      "_src": "east side of valley_war_band.gd YARD_FALLBACK (34,16). Was (30,19): the smith's armory rack stands there (valley_combat_encounters.gd _armory_rack_pos about (30.5,18.6)) and its prompt won E (PLAY.md G3). Muster (35.5,23.6) 5.6 m, Ser Aldric's duelist (35.5,16) 7.4 m, drill master about (42.6,17.4) 4.6 m"
     },
     "highroad": {
       "name": "the east highroad",
@@ -196,14 +242,14 @@
     "cottage": {
       "name": "the back-lane cottage",
       "at": [
-        -27.5,
-        35.5
+        -29.0,
+        33.0
       ],
       "face": [
         -30.0,
         38.0
       ],
-      "_src": "cottage_back_sw door (-30,38)"
+      "_src": "(-27.5,35.5) stands in a house of the walled town; cottage_back_sw door (-30,38)"
     },
     "deepwood": {
       "name": "the deepwood trail",
@@ -220,14 +266,14 @@
     "terraces": {
       "name": "the wheat terraces",
       "at": [
-        132.0,
-        46.0
+        128.0,
+        48.0
       ],
       "face": [
         136.0,
         48.0
       ],
-      "_src": "wheat terraces (136,48)"
+      "_src": "wheat terraces (136,48), at the edge of the field: (132,46) could not be reached on foot in the merged country (probe_anchor_reach.gd stopped at (128.7,48.3), 4 m short, a talk reaches 2.6 m)"
     },
     "stones": {
       "name": "the standing stones",
