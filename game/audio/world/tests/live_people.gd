@@ -95,6 +95,16 @@ func _run() -> void:
 		print("PEOPLE largest settlement %s tier %s, %d buildings: %s" % [best.rec.get("id"), best.rec.get("tier"), (best.rec["buildings"] as Array).size(), PeopleEars._belfry(best.rec, pv.cfg["bells"], 0.0)])
 		b = await _stay("that settlement, 10:00", Vector3(at.x + 3.0, 0, at.y + 3.0), 10.0, 45.0)
 		_want(b.keys().any(func(k: String) -> bool: return k.begins_with("step") or k.begins_with("voice") or k.begins_with("work")) or String(pv._loops[0]["cue"]) != "", "the settlement is heard to live")
+	_hour(11.0)
+	var crag: Vector3 = v.world.watchtower_pos
+	LJ.stand(v, Vector3(crag.x + 9.0, 0, crag.z))
+	await p.idle(1.0)
+	pv.said.clear()
+	t0 = pv.now
+	for i in 2:
+		await p.fight(25.0, "outlaws")
+	b = _tell("a fight at the crag", 0, t0)
+	_want(b.keys().any(func(k: String) -> bool: return k.begins_with("blow pe_")), "blows, by what they struck")
 	LJ.stand(v, green)
 	await p.idle(2.0)
 	var sg: Object = v.get_node_or_null(^"ValleySiege")
