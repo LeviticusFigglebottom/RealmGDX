@@ -1,4 +1,4 @@
-# Result 1223_113221_dungeons-batch3c (part, 1 to come, 12:42 UTC, by GT8)
+# Result 1223_113221_dungeons-batch3c (final, 13:35 UTC, by GT8)
 - branch: claude/pc-one-batch3@31a91c20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -17,6 +17,7 @@
 | test_voxel_threads | 0 | 1 | 0 | 0 |
 | test_walk_smooth | 124 | 1501 | 0 | 0 |
 | test_wildlife_ecology_integrated | 0 | 2 | 0 | 1 |
+| walk_smooth_hamlet_alone | 0 | 740 | 0 | 0 |
 
 **test_biome_fauna** (rc=0, 103 s)
 ```
@@ -96,8 +97,17 @@ SUMMARY: 31/31 PASS, 0 FAIL (1204 ms)
 WILDLIFE ECOLOGY SUITE: 37 passed, 0 failed
 ```
 
+**walk_smooth_hamlet_alone** (rc=0, 740 s)
+```
+== test_walk_smooth: 52 passed, 0 failed ==
+```
+
 **test_shipped_cache SC06 is red because of the test, not the cache.** `_terrain_gate` reads the shipped field with `_cache_read`, which leaves `fld.bends` empty; the game fills it with `make_bends()` afterwards. So the test meshes the ground without its slopes (tile 0: 97332 vertices) and compares it with the sloping one that ships (4956). Tried here in a copy of that check: with `fld.make_bends()` after the read, all slots of tiles 0, 9, 27 and 63 are equal to the shipped file to the last value. The mend is that one line in `game/tests/prod_perf/test_shipped_cache.gd::_terrain_gate`; the baked files are right. claude/one 022f03905 not run: its shipped cache is another one, from before the slopes. (GT8 changed nothing on the branch.)
 
 **test_walk_smooth: 434 checks green, the three `hamlet@...` rows without a measurement: the kernel killed the child for memory** ("Killed" in the log; it needs about 7 GB and had four jobs beside it). No verdict on the branch; `only=hamlet` runs again nearly alone. The rc 124 is my guard of 1500 s: the suite had just ended its last line.
+
+**`only=hamlet`, nearly alone: 52 of 52 green, 740 s.** So test_walk_smooth is green on this branch; it only cannot share a small box.
+
+In all: 13 of 14 green, test_shipped_cache red by its own fault as told above.
 
 
