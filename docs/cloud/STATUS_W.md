@@ -13,7 +13,8 @@ so that nobody runs it twice for the join's sake: first batch 26 and second 25 s
 | `test_valley_saddle`, a cut on foot misses now and then (5 of 7 runs green) | open; the test says why when it next misses |
 
 **03:26 UTC, on the lead's 22:20 ET order:** (2) the grain repair is READY, see below: Z, please take it into the feeder. (3) **the watch and the fire**: both causes found, repair WIP on `claude/cloud-w-watch` (Z's 3535f5ca + my grain branch + X's `cloud-x-life-law`, so take that branch with it).
-A theft seen with no guard within 40 m was charged but told to nobody, and the hourly look skipped what stood on the sheet already; the town's fire talk is written and listened only for the Chronicle's own fires, never for the granary's. (1) **Seed 1's grain at 48**: PR has the cause and the cure in the Chronicle
+A theft seen with no guard within 40 m was charged but told to nobody, and the hourly look skipped what stood on the sheet already; the town's fire talk is written and listened only for the Chronicle's own fires, never for the granary's. `test_w_watch_comes` 8/8 in the live valley: word is carried within the hour, the arrest card 11 s later; that evening 4 of 8 speak of the fire ("The fire's out. I can still taste the smoke"). Its neighbours in crime and talk are running.
+Two more found there and mended: a rich town praised its harvest ("We'll feast tonight!") with two days' grain left; and whoever had heard of any deed of his told him to his face that he had burnt the granary, which nobody saw. (1) **Seed 1's grain at 48**: PR has the cause and the cure in the Chronicle
 (`cloud-pr-centuries`, `NOTE_W_PRICES.md`: half of all prices opened at the ceiling); I add no second one, and measure seed 1 on PR's branch. A word on the first morning where a dearth is real: after that.
 
 ## READY for Z (03:15 UTC): `claude/cloud-w-grain-one` = `760d23227d5d2d49ea017ef2a2e1b8167899cdea`
