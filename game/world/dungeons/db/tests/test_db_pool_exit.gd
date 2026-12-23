@@ -4,7 +4,7 @@ extends SceneTree
 ##   PX1 every depth from hip to over the head, the water level with the rim or up to 0.45 m under it
 ##   PX2 he does not climb what is no bank: a wall two metres over the water holds him
 ##   PX3 a hero who only wades beside a wall is not lifted by the same keys (he jumps, and comes down)
-## Planted: PP1 with the climb ended as his chest leaves the water (what it was) the cove's pool (1.33 m, 0.15 m) holds him.
+## Planted: PP1 without the jump out of the water (RigActor.leap_out) the cove's pool (1.33 m, 0.15 m) holds him.
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_pool_exit.gd
 
 const DT := 1.0 / 60.0
@@ -14,17 +14,6 @@ const UNDER := [0.0, 0.15, 0.3, 0.45]
 var _pass := 0
 var _fail := 0
 var _n := 0
-
-
-class OldSwim:
-	extends SwimController
-	## The controller as it was: no longer swimming once his chest is out.
-	func step_actor(slot_key: int, actor: CharacterBody3D, want_xz: Vector3, vertical_cmd: float, want_jump: bool, dt: float) -> Dictionary:
-		var st := ensure_slot(slot_key)
-		var wy := query_water_y(actor.global_position)
-		if (wy - actor.global_position.y) / BODY_HEIGHT < SWIM_SUBMERSION:
-			st["swimming"] = false
-		return super.step_actor(slot_key, actor, want_xz, vertical_cmd, want_jump, dt)
 
 
 func _ok(id: String, cond: bool, what: String) -> void:
@@ -59,11 +48,12 @@ func _try(deep: float, under: float, wall := 0.0, old := false) -> Dictionary:
 	_box(pool, Vector3(2.0, -deep - 1.0, -2.0), Vector3(6.0, wall, 2.0))
 	_box(pool, Vector3(-6.0, -deep - 1.0, -2.0), Vector3(-2.0, 0.0, 2.0))
 	var query := func(p: Vector3) -> float: return -under if absf(p.x - at.x) < 2.0 else -INF
-	var swim: SwimController = OldSwim.new(query) if old else SwimController.new(query)
+	var swim: SwimController = SwimController.new(query)
 	var mat := StandardMaterial3D.new()
 	var hero := RigWorld.spawn_actor(root, at + Vector3(1.5, -deep + 0.02, 0.0), PI * 0.5, mat, mat, {}, &"blade", 700 + _n)
 	hero.slot = 0
 	hero.set_swim_controller(swim)
+	hero.leap_out = not old
 	hero.set_physics_process(false)
 	for _i in 3:
 		await physics_frame
