@@ -1,4 +1,4 @@
-# Result 1223_155637_one-playtest3_f (partial, 19:28 UTC, by GT5; 40 of 44)
+# Result 1223_155637_one-playtest3_f (partial, 19:31 UTC, by GT5; 41 of 44)
 - taken by GT5, 2026-12-23 18:27 UTC
 - branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 - **The lead's share for GT5 (INBOX 13:24 ET): core rows 420 (test_db_loot_rules) to 457 (test_n_month_e2e)**, counted as in the other parts: the list of b39e1a4d, 457 rows, the five static checks first. The long suites go first. A red one runs once more alone, then on claude/one 818bd4e47.
@@ -46,8 +46,9 @@
 | test_n_fix_barrel_dog_on_818bd4e4 | **red** (exit 5) | 111 | 3.1 | 0 | 1 |
 | test_n_orders_e2e | PASS | 139 | 3.4 | 0 | 1 |
 | test_n_audit2_e2e_on_818bd4e4 | **red** (exit 5) | 131 | 3.1 | 1 | 1 |
+| test_n_band_e2e_on_818bd4e4 | **red** (exit 3) | 319 | 3.0 | 1 | 1 |
 
-Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_audit2_e2e_again_alone, test_n_fix_barrel_dog_again_alone
+Still to come: test_n_band_e2e_again_alone, test_n_audit2_e2e_again_alone, test_n_fix_barrel_dog_again_alone
 
 ### test_n_fix_barrel_dog: failing lines
 ```
@@ -92,6 +93,15 @@ Still to come: test_n_band_e2e_on_818bd4e4, test_n_band_e2e_again_alone, test_n_
   [PASS] ERRORS :: 0 SCRIPT ERROR -- []
 ```
 
+### test_n_band_e2e_on_818bd4e4: failing lines
+```
+  [FAIL] PLACES :: no tree or thicket within 8 m of any place, nest or ground -- crowded: ["wp:standing_stones(4, nearest 17.0 m (box (15.82759, 1.87, 14.04253)))", "deepwood_wolf_den(2, nearest 15.6 m (box (12.00744, 2.108, 11.38424)))"]
+  [FAIL] PLACES :: from the road at the end of its way, each place the ground lets be seen is in view (13 of 14 ways) -- hidden: ["wp:fairy_ring from (129, 148): CraftCollision_54@(132,11.8,153),CraftCollision_54@(132,11.9,153),CraftCollision_54@(132,11.7,153),CraftCollision_54@(132,11.7,153)"]
+  [FAIL] FIGHT :: E beside Maren in the fight opens no follower's card -- pressed []
+  [PASS] ERRORS :: 0 SCRIPT ERROR in the run -- []
+```
+
 ## Notes
 - SCRIPT ERROR: none so far; a 1 in that column would be the suites' own row 'ERRORS :: 0 SCRIPT ERROR in the run', which the counter took for one (put right).
 - test_n_audit2_e2e and test_n_band_e2e are red in the rows GT3 explained in part b: BARREL_E is the test's own plant (Emeric of Pellenford stands nearer than the barrel), the two PLACES rows are as on claude/one 022f0390. test_n_rv_words_e2e, red there, is green here. **test_n_fix_barrel_dog is the same Emeric, but there it is the game's own row: at 15:12 the player walks up to the performer's barrel by keys and the key offers to speak with Emeric, not the barrel.** The runs on 818bd4e47 and the second runs follow.
+- **All 38 rows have run: 35 green, 3 red, none new.** test_n_fix_barrel_dog has the same five rows red on 818bd4e47; test_n_audit2_e2e is worse there (five rows, here one: this tree mends four). test_n_band_e2e on 818bd4e47 runs now; then each once more alone.
