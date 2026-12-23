@@ -11,7 +11,7 @@ esc
 use 28.75 11.5 bram
 note Bram's card: terms, "join" and why it is shut or open
 shot bram_card
-pick join
+pick join|leave
 wait 1
 esc
 use -29 -16.8 hilda|hearthguard|brennick
@@ -24,9 +24,11 @@ note those who joined behind you: beside, not in, one another
 cam 0 1.8 -13 0 1 -5 55
 shot band_front
 cam off
-use -0.5 -6 speak with sister maren
+follower maren
 shot follower_card
-pick weapon|give
+pick gear
+shot gear_card
+pick lend
 note a weapon given
 shot weapon_given
 esc
@@ -39,9 +41,12 @@ cam off
 till 21
 at 70 -6 90 -8
 wait 2
-use 70 -6 speak with sister maren
+wait 4
+follower maren
 pick camp
-wait 2.5
+wait 0.4
+shot camp_first
+wait 2
 note a fire ahead of you and the party round it
 shot camp
 wait 1

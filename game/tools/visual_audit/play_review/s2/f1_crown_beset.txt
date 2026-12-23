@@ -12,7 +12,7 @@ begin
 note the ruler's arrival: the card "Your Place"
 shot ruler_arrival
 esc
-use -33.5 -24 map table|council|study
+use war_council_table map table|council|study
 note the war-council table's card
 shot table
 pick realm_decrees|decree

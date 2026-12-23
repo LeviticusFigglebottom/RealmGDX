@@ -2,8 +2,7 @@
 hour 11
 at -31 -20 -33.5 -24
 shot plt_table
-walk -33 -22.6 4
-key interact
+use war_council_table map table
 shot plt_card
 pick realm_plots
 shot plt_page

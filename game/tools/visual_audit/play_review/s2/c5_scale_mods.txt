@@ -22,6 +22,6 @@ click WizardBackButton
 click ModsLinkButton
 note the heathland kit in the list, and what its button says
 shot mods_list
-click heath
+click heath|turn on|turn_on
 wait 1
 shot mods_on

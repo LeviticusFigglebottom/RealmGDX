@@ -1,14 +1,14 @@
 #! seed=11 exp=ruler quit_s=285
 # A ruler's peace: decrees that show in the town, the court, the stocks
 till 17
-use -33.5 -24 map table|council|study
+use war_council_table map table|council|study
 pick realm_decrees|decree
 note the decrees' page
 shot decrees
 pick tax|raise
 wait 0.6
 esc
-use -33.5 -24 map table|council|study
+use war_council_table map table|council|study
 pick realm_decrees|decree
 pick wall|build
 wait 0.6

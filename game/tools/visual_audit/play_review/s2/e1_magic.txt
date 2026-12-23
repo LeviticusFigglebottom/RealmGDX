@@ -2,15 +2,6 @@
 # Spells in the training yard and before the law (docs/cloud/sk/reach/magic_*.md)
 till 10
 do s.surfaces.credit_coin(0, 500)
-find -19 15 writing|write|table
-note the writing table
-shot table
-key interact
-note the table's card: schools, shapes, what is shut and why
-shot table_card
-pick rule|law
-shot table_rule
-esc
 at 34 17.2 34 13.3
 key weapon_slot_2
 wait 1
@@ -47,9 +38,4 @@ screen open_crime crime_magic
 use 88 -14.4 shrine|kneel
 note the shrine's card with the vigil
 shot shrine_vigil
-esc
-till 20
-use -30.8 -28.6 alley|rot|page
-note the stained pages by the alley
-shot alley_rot
 esc

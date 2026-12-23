@@ -6,12 +6,12 @@ wait 4
 click Crown_great
 begin
 esc
-use -33.5 -24 map table|council|study
+use war_council_table map table|council|study
 pick realm_plots|plots
 note the plots page
 shot plots
 key ui_cancel
-use -33.5 -24 map table|council|study
+use war_council_table map table|council|study
 pick realm_decrees|decree
 shot decrees
 pick muster
@@ -20,7 +20,7 @@ esc
 at 4 0 6 8
 note the levy on the green
 shot levy
-use -33.5 -24 map table|council|study
+use war_council_table map table|council|study
 pick realm_decrees|decree
 pick war|declare
 wait 1

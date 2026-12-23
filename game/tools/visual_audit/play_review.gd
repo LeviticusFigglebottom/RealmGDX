@@ -218,7 +218,7 @@ func _lines(lines: PackedStringArray) -> void:
 
 
 static func w0_in_menu(ln: String) -> bool:
-	return ln.get_slice(" ", 0) in ["click", "shot", "wait", "size", "note", "expect", "begin", "rule", "hover", "scroll"]
+	return ln.get_slice(" ", 0) in ["click", "shot", "wait", "size", "note", "expect", "begin", "rule", "hover", "scroll"] or ln.begins_with("do tool._scale")
 
 
 func _finish() -> void:
@@ -319,7 +319,7 @@ func _do(ln: String) -> void:
 			if e.parse(src, ["v", "s", "a", "life", "tool"]) != OK:
 				print("play_review: do: %s" % e.get_error_text())
 				return
-			var r: Variant = e.execute([v, v.session, v.player_actor, ValleyLife.of(v), self], self, true)
+			var r: Variant = e.execute([v, v.session, v.player_actor, ValleyLife.of(v), self] if v != null else [null, null, null, null, self], self, true)
 			print("play_review: do %s = %s" % [src, str(r).left(600)])
 			await _frames(2)
 		"hours":                                       # the living clock run on, an hour at a time
@@ -380,6 +380,19 @@ func _do(ln: String) -> void:
 			await _to_stall()
 		"talk":
 			await _to_person(w[1], float(w[2]) if w.size() > 2 else 1.7)
+		"follower":                                    # one of your own band, where they stand now: "follower maren", then their card
+			var open := false
+			for _t in 4:                                 # they walk: what was in reach is a stride off when E goes down
+				var fb: Vector3 = _follower(w[1])
+				if fb == Vector3.INF or open:
+					break
+				if await _find(fb.x, fb.z, "speak with"):
+					await _act(&"interact")
+					await _seconds(0.9)
+					open = not _choices().is_empty()
+			if not open:
+				_miss += 1
+				print("play_review: EXPECT MISS no card of a follower like %s" % w[1])
 		"people":
 			_people(float(w[1]))
 		"note":
@@ -389,7 +402,12 @@ func _do(ln: String) -> void:
 		"find":
 			await _find(float(w[1]), float(w[2]), " ".join(w.slice(3)))
 		"use":
-			if await _find(float(w[1]), float(w[2]), " ".join(w.slice(3))):
+			var by_name := not w[1].is_valid_float()        # `use war_council_table map table`: where the game has put it, not where the plan wants it
+			var named: Array = _place(w[1]) if by_name else []
+			if by_name and named.is_empty():
+				_miss += 1
+				print("play_review: NOT FOUND: no place named %s" % w[1])
+			elif await _find((named[0] as Vector3).x if by_name else float(w[1]), (named[0] as Vector3).z if by_name else float(w[2]), " ".join(w.slice(2 if by_name else 3))):
 				await _act(&"interact")
 				await _seconds(0.9)
 		"till":
@@ -423,7 +441,7 @@ func _do(ln: String) -> void:
 		"towns":
 			for e: Dictionary in _towns():
 				var t: Dictionary = e["town"]
-				print("play_review: town %s, %s, %s, at %s, %d businesses: %s" % [t["name"], t["tier"], t["culture"], t["centre"], (e["businesses"] as Array).size(), ",".join(TownDrive.kinds_of(e).keys())])
+				print("play_review: town %s, %s, %s, at %s, %d businesses: %s" % [t["name"], t["tier"], t["culture"], t["centre"], (e["businesses"] as Array).size(), ",".join(_kinds_of(e).keys())])
 		"town":
 			await _town(int(w[1]))
 		"keepers":
@@ -539,32 +557,47 @@ func _click(want: String) -> void:
 					await _seconds(0.8)
 					return
 	_miss += 1
-	print("play_review: EXPECT MISS no button '%s'" % want)
+	var seen: PackedStringArray = []
+	for n: Node in root.find_children("*", "BaseButton", true, false):
+		if (n as BaseButton).is_visible_in_tree():
+			seen.append("%s:%s%s" % [n.name, (n as Button).text if n is Button else "", "(off)" if (n as BaseButton).disabled else ""])
+	print("play_review: EXPECT MISS no button '%s'; there are: %s" % [want, " | ".join(seen).left(900)])
 
 
 func _esc() -> void:
 	await _leave_card()
-	for _i in 5:
-		if not v._is_any_modal_open():
-			break
-		await _act(&"ui_cancel")
-		await _frames(4)
-	if v.pause_menu != null and v.pause_menu.visible:
-		await _act(&"ui_cancel")
-	for _i in 60:                      # a talk says its farewell and fades
+	for _i in 5:                       # a page fades, a talk says its farewell: a second Esc on top of the first opens the pause again
 		if not v._is_any_modal_open():
 			return
-		await _frames(1)
+		for down: bool in [true, false]:   # the key itself: a page may listen to menu_back or pause and not to ui_cancel
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_ESCAPE
+			ev.physical_keycode = KEY_ESCAPE
+			ev.pressed = down
+			Input.parse_input_event(ev)
+			await _frames(3)
+		var end := Time.get_ticks_msec() + 1500
+		while Time.get_ticks_msec() < end and v._is_any_modal_open():
+			await _frames(1)
 	if v._is_any_modal_open():
 		print("play_review: EXPECT MISS something stays open after Esc: orientation %s, exchange %s, hud %s, cards %s" % [ValleyOrientation.is_asking(v), v._exchange_open(), v.hud_orchestrator != null and v.hud_orchestrator.is_any_modal_open(), _choices().size()])
 		_miss += 1
+
+
+## kind -> its first business in the town `e`.
+static func _kinds_of(e: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for b: Dictionary in (e.get("businesses", []) as Array):
+		if not out.has(String(b["kind"])):
+			out[String(b["kind"])] = b
+	return out
 
 
 ## The generated towns, the one with the most kinds of business first.
 func _towns() -> Array:
 	var tl := ValleyLife.of(v).provider("townlife") as TownLife
 	var out: Array = tl.towns(v).filter(func(e: Dictionary) -> bool: return bool((e["town"] as Dictionary).get("own_people", false)))
-	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return TownDrive.kinds_of(x).size() > TownDrive.kinds_of(y).size())
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return _kinds_of(x).size() > _kinds_of(y).size())
 	return out
 
 
@@ -592,7 +625,7 @@ func _keepers(i: int, most: int, nm: String) -> void:
 		return
 	var tl := ValleyLife.of(v).provider("townlife") as TownLife
 	var c: Vector2 = ((all[i] as Dictionary)["town"] as Dictionary)["centre"]
-	var by_kind := TownDrive.kinds_of(all[i])
+	var by_kind: Dictionary = _kinds_of(all[i])
 	var done := 0
 	for k: String in by_kind:
 		var b: Dictionary = by_kind[k]
@@ -905,6 +938,15 @@ func _as_lord(old: LivingValley, tmp: String) -> LivingValley:
 
 
 ## In front of a resident whose key holds `part` ("any": the nearest).
+func _follower(part: String) -> Vector3:
+	var cp := (ValleyLife.of(v).provider("companions") as ValleyCompanionLife).party(v)
+	for m: Dictionary in cp.get_party(0) if cp != null else []:
+		var a := ValleyWarBand.of(v).body_of(0, String(m["companion_id"])).get("actor") as Node3D
+		if is_instance_valid(a) and String((cp.catalog.get(String(m["companion_id"]), {}) as Dictionary).get("name", "")).to_lower().contains(part):
+			return a.global_position
+	return Vector3.INF
+
+
 func _to_person(part: String, dist: float) -> void:
 	var best: Dictionary = {}
 	for c: Dictionary in ValleyTalk.of(v)._candidates():

@@ -16,15 +16,11 @@ mouth 1 9
 shot mouth1
 mouth 2 9
 shot mouth2
-mouth 3 9
-shot mouth3
-mouth 4 9
-shot mouth4
 till 19.5
-mouth 5 9
+mouth 0 9
 note at dusk: waymark cairns, the cairn lamps
-shot mouth5_dusk
-mouth 6 9
-shot mouth6_dusk
-mouth 7 9
-shot mouth7_dusk
+shot mouth0_dusk
+mouth 1 9
+shot mouth1_dusk
+mouth 2 9
+shot mouth2_dusk
