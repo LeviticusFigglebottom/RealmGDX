@@ -1,93 +1,71 @@
-# What a player hears today
+# What a player hears
 
-Second version, 2026-12-23, lane "heard" on `claude/one` 533491564. Nobody has listened. **[m]** = measured by `HeardGauge` in a headless run, **[c]** = read in the code. More runs follow; the scenes not run yet are marked so.
-Levels are LUFS at the listener's place with the default sliders (music 0.7, ambience 0.8): file loudness, volume, distance and buses; without echo, filters and masking. Loudness and joints of the files themselves: `OLD_LEVELS.md`.
+Third version, 2026-12-23, on `claude/cloud-au-all`, seed 11 (the siege: seed 3, "A Land at War"). **Nobody has listened: everything here is measured.** The first two versions described the game before this lane; the column "before" is theirs.
+LUFS and true peak are of the mixer's own output (`heard_session.gd rec=1`, then `tools/audio_synth/play_sheet.py`), default sliders. What sounds, from where and how often comes from `HeardGauge` in the same runs. To listen: `sheets/a_day_with_closed_eyes.ogg`, 2:41, cut from these recordings.
 
-## In short
-1. Outdoors a player hears one bed, always the same one, day and night, in every weather and every biome, and little else. [m day; c rest]
-2. In the village one tune (`shop_theme`, 130 s) runs without a pause at every hour, 9 dB above the bed. [m] Outside it there is no music at all. [m]
-3. Rain, storm, blizzard, sandstorm, crickets, dawn birds: asked for by the game, made silent by it. The caption says rain and nothing rains. [c]
-4. Nobody but the hero makes a step. No people, no tools, no hearth, no bell, no door in the valley. [c]
-5. **In the Vault two musics play at once, all the time:** `dungeon_theme` (-25.9 LUFS) and a three-second procedural "wilderness" stem (-23.9), over a procedural meadow bed with songbirds (-21.3, the loudest thing down there). [m]
-6. A fire in a house takes all 32 voices within 75 s and never gives them back. [m]
-
-## By scene
-| Scene | What sounds, file | LUFS | How often | Where there is nothing |
+## Scene by scene
+| Scene | LUFS | Peak dB | What is heard now | Before |
 | --- | --- | --- | --- | --- |
-| Title | `music/shop_theme.mp3` | -26.5 | without a pause | [m] |
-| Green, 05:30 to 17:30 | `music/shop_theme.mp3` | -33.5 | without a pause | people, tools, bell, birds by the hour, hearths, doors [m] |
-| | `amb/amb_temperate.mp3` | -42.2 | without a pause, the same at every hour | [m] |
-| | cockerel, dog, hens, cat, mule | -40 to -59 | 2 to 6 a minute; up to 30 s with none | [m] |
-| His steps on the green | `step_stone_1/3/2`, `step_grass` | -39 / -47 / -54, -23 | 170 a minute | one variant in three is 15 dB under the next; grass is 16 dB above the loudest stone [m] |
-| | `bird_song_1..3` (NatureVoice) | -38 to -48 | 8 to 10 a minute, at 05:30 as at noon | dawn is no thicker than noon [m] |
-| River by the mill | the bed, birds, and the river 7.6 m off (WaterVoice, made at start) | -42.2, -40, -49.6 | without a pause | the river lies 7 dB under the bed [m] |
-| Wood's edge, outside the village | the bed, birds | -42.2, -40 | 12 a minute | leaves, wind, a woodpecker, any other life [m] |
-| Green at 20:30, 23:30, 03:00 | the same tune | -33.5 | without a pause, all night | crickets: asked for, muted, and captioned [m] |
-| | the same bed | -42.2 | without a pause | |
-| | moth, mule, one far wolf (-66, lost) | -54 to -59 | 0 to 4 a minute; 32 s with none | owl, watch, inn from outside [m] |
-| Rain, storm, snow, blizzard, sandstorm on the green | the same tune and bed, dogs and cocks as on a clear day | | | rain, thunder, wind, snow, sand: nothing at all [m] |
-| Storm, under the smithy's roof | the same again, no quieter and no duller | | | roof [m] |
-| Beside the smithy, ten in the morning | tune, bed, birds | | | 45 s without one hammer stroke [m] |
-| His own shift at the forge (E) | coin -12.8, his master's gibberish voice -16.9 | | once | `anvil_hit` is played at the world's origin, 33 m off and out of reach: he hammers and hears nothing [m] |
-| Inn, where he comes in, 20:30 | `inn_theme` | -27.9 | without a pause | talk: nobody speaks, no murmur, though `talk_murmur` is on disk [m] |
-| | hearth layer (procedural, everywhere alike) | -26.7 | without a pause | |
-| | meadow bed and daylight birds (procedural), indoors, at night | -28.1, -39.2 | without a pause | |
-| | `amb_tunnel`, not `amb_inn` until he walks in | -40.5 | without a pause | |
-| | moth on a lamp | -40, -57 | 68 a minute | |
-| | people's steps: cloth (made) -24.7, wood -35 | | 90 a minute | `step_wood_3` is silent, one in three |
-| Vault, where he comes in | see 5 above; `amb_hall` -25.6; torches, drips, dice, mugs, a cheer | -30 to -65 | 180 a minute, 24 voices on average | |
-| Barrow, ride, fight, siege, country by biome | runs under way | | | |
+| Green, 05:30 | -33.5 | -19.4 | thrushes and larks, a cock, a cow, the last crickets, the first door, the home piece | one bed and one tune, the same at every hour |
+| Green, 08:00 and 12:00 | -28.9, -28.4 | -16 | talk by number, the smith from 25 m, doors, people's steps, dogs, finches | no people, no tools, no doors |
+| Green, 17:30 | -31.5 | -18.1 | thrushes again, packing up, talk thinning | as at noon |
+| Green, 20:30, 23:30, 03:00 | -34.4, -33.7, -32.4 | -20 | crickets, an owl, two of the watch on their round, the night piece | the shop's tune all night |
+| River by the mill, day and night | -33.6, -33.2 | -18, -15 | the river (made at start), wind, birds or owl; the village behind | river 7 dB under the bed |
+| Wood's edge, day and night | -34.4, -36.3 | -21 | leaves, birds; at night up to 12 s without an event | bed and birds |
+| Overcast, fog, rain, storm (green, noon) | -28.2, -29.1, -25.6, -21.0 | -4.2 at most | rain by its strength, on leaves; gusts; thunder after its lightning | **rain and storm were silent** |
+| Snow, blizzard, sandstorm | -30.0, -24.2, -22.7 | -6.6 at most | each its own | silent |
+| Storm under the smithy's roof | -25.8 | -11.6 | dull outside, rain on the roof | no difference |
+| Beside the smithy, 10:00 | -30.7 | -17.4 | hammer in its rhythm, quench, the drill yard, the quern far off | 45 s without one stroke |
+| His own shift | -20.8 | -6.5 | seven strokes where he stands and the tub, the coin at -26, his master's word at -22 | strokes at the world's origin, unheard; the coin at -12.8 |
+| Ride: whistle, gallop, walk | -27.7, -30.2, -30.4 | -12.7 | hooves by ground, the mare's breath, birds that flush | (not measured) |
+| Outlaws at the crag, wolves | -24.2, -23.1 | -0.9, -4.2 | blows by weapon and by what they strike, his own voice, the fight's piece, no bird | no music; his voice 190 m off |
+| Siege: the town, before the lines, the assault | -21.2, -23.9, -20.7 | 0.1 | siege bell, horn and drums from the camp, war piece; no bird sings | nothing of its own |
+| Before the inn's door, 20:30 | -33.7 | -20.6 | the song and the guests through the wall | the shop's tune |
+| Inn: the passage where he comes in, the common room | -35.2, -27.5 | -7 | dry air and the lute round the corner; inside the guests, by how many are there | two beds, a meadow with day birds |
+| Vault: where he comes in, the hall | -35.8, -25.0 | -9.4 | drips and torches, his steps on stone, one piece of music, goblins at dice | **-14.7: two musics and a sunny meadow over all of it; his steps and blows unheard** |
+| Barrow: its mouth, below | -33.2, -34.9 | -20 | the mouth breathes; crypt air, something far off | `amb_crypt` |
 
-## Which bed a biome would have
-The harness asked for each of the 37 [m]; in play only the start's biome is ever asked for (`set_biome_ambience` has four callers in LivingValley: the start, a new hamlet, the barrow's door down and up; none when he walks into another biome) [c].
-
-| Bed (-15 dB) | LUFS | Biomes |
+| Country (11:00, clear) | LUFS | What it has of its own |
 | --- | --- | --- |
-| amb_temperate | -40.3 | temperate_meadow, mixed_forest, deepwood, birch_hills, blossom_vale, chalk_downs |
-| amb_highland | -39.1 | pine_upland, highland_moor, alpine, karst |
-| amb_wetland | -38.4 | lakeland, fen, river_delta |
-| amb_dark | -42.0 | witchwood, blighted_land, necropolis_plain, warscar |
-| amb_coastal | -40.0 | salt_marsh, coastal_cliffs, archipelago |
-| amb_cold | -41.3 | glacier, taiga, tundra |
-| amb_arid | -39.7 | redrock_canyon, badlands, steppe |
-| amb_hot | -40.2 | savanna, desert_dunes, oasis |
-| amb_volcanic | -41.3 | ashlands, obsidian_fields |
-| amb_arcane | -39.8 | fungal_forest, crystal_barrens, skyshard_reach |
-| amb_tropical | -38.5 | mangrove, jungle |
-| amb_tunnel | -47.6 | underdeep |
+| birch_hills | -37.1 | wind in leaf, tits, a twig |
+| highland_moor | -32.9 | wind in rock and grass, grouse, curlew |
+| mixed_forest | -39.1 | jay, thrush, chiffchaff |
+| pine_upland | -36.6 | wind in needles, chiffchaff |
+| temperate_meadow | -37.9 | grass, finches, grasshoppers, bees |
+| witchwood | -35.6 | bare wind, raven, a bough, whispers |
 
-## Faults and gaps, the worst first
-| | What | Where | How known |
-| --- | --- | --- | --- |
-| 0 | **The Vault plays two musics and a sunny meadow.** Its own DungeonAudio plays `dungeon_theme` and `amb_hall`; the world HUD it mounts gets a context without "dungeon" and is not muted as in the valley, so it adds the wilderness stem, `meadow_breeze_birds` and day birds. The inn has the same meadow and birds, but switches one music off (`music_on = false`) | `dungeon_world_hud.gd` mount, `inn_evening.gd` 2071 | [m] |
-| 1 | **A burning house fills the pool.** `matter_fire_spread` is a loop; the bridge starts a new one every 2.4 s and nothing stops them. 31 still ran 20 s after the fire was out; every other effect then steals from them. Reached where MatterWatch is attached: the inn. | `world_audio_bridge.gd` tick (3), `sound_bank.gd` play_3d | [m] `scen=housefire` |
-| 2 | Weather and night make no sound: seven layers asked for, all muted by `suppress_procedural_audio_in_live_play` | `living_valley.gd` 1423, 1431 | [m] |
-| 3 | Captions tell of rain, thunder, crickets and birdsong that nobody can hear | `spatial_acoustics_director.gd` `_evaluate_environmental_captions` | [m] five of them |
-| 4 | Four of seven music states have no file and are muted: wilderness, dungeon, fight, victory. So the road, the barrow and every fight are without music, and a blow struck on the green cuts the tune off | `adaptive_music.gd` STUDIO_STATE_CUES | [m] wilderness; [c] rest |
-| 5 | The bed never changes with the biome, the hour or the weather | see above | [m] hours; [c] biome |
-| 6 | `shop_theme` never pauses and has 0.77 s of silence at its joint; `dungeon_theme`, `inn_theme` and `chapel_theme` fade out and begin again loud (57, 22 and 20 dB from one half second to the other) | played over the joint by Godot's own decoder | [m] |
-| 7 | One step on wood in three is nothing: `step_wood_3` peaks at -52.7 dB; `step_stone_2` lies 15 dB under `step_stone_1`; `step_grass` 26 dB above `step_dirt_1` | files, see `OLD_LEVELS.md` | [m] |
-| 8 | 20 cues have no file and are made in the frame that wants them, 9 to 17 ms each: splash, dive, surfacing, landing on grass, dirt, mud, metal, cloth; steps on mud, metal, cloth, glass; the skeleton's cries | `sound_bank.gd` resolve_stream_info | [m] |
-| 9 | Steps, hurt and death only for the hero: `attach_actor` is called for him alone in the valley. Villagers, travellers, outlaws and soldiers walk without a sound | `living_valley.gd` 1718 | [c] |
-| 10 | No fire is heard in the valley: hearth, forge, torch, campfire have files (`fire_*`) that only the Vault and the inn use | no caller | [c] |
-| 11 | The siege's camp, the host and the assault have no sound of their own | `valley_siege.gd`, `valley_war_band.gd` | [c] |
-| 12 | The work shifts' sounds (`play_sfx` without a place) are played at Vector3.ZERO: the anvil, and by the same line the coin, the saw and the scythe. The coin at the forge is a second, from the HUD | `valley_surfaces.gd` 562, 627, 645, 672, 686 | [m] anvil; [c] rest |
-| 13 | The gibberish voice of a bark (-16.9) is 16 dB over the music and is made on the main thread | `sound_bank.gd` _on_material_bark_voiced | [m] |
-| 14 | Voices spent on sounds out of reach: a mule called 60 m off | `creature_voices.gd` | [m] |
+The other 31 are held by the recipes' own tests (`test_places_voice`, `test_place_sounds.py`: no two alike, night is not day), not by a recording: this seed's country has only six.
 
-Correction to STATUS_AU: the **biome beds** have no gap at their joint. The MP3s carry the encoder's padding note and Godot cuts it: played over the joint, none dips by more than 9 dB for 4 ms. A joint is heard in `amb_tunnel` (step 18 times the usual), `amb_hall` (9), `rat_nest` (108 ms hole) and the four themes.
+In every scene of every run: no click (`play_sheet.py`, with a planted one that is found), never two musics but for the 0.2 s of a cut, no sound made in the frame that asked for it (three files were still read there: two in the inn, one in the Vault, under 1 ms each but for the old `inn_theme`), no caption without its sound. The assault's 0.1 dB is the wave between two samples under the limiter at -1; the limiter now stands at -2 (not recorded again).
 
-## What headless hides, and what was done about it
-Master is muted by every check: left out. The bank's cooldown (0.14 s a cue) is off: switched on. In the first weather run the birds sang on in the storm: in play they stop (`GroundCarpet.calm` under 0.25: rain, snow, storm); the harness now does the same, and the rows above leave those birds out. WaterVoice and NatureVoice come only with the visuals: made by the harness as ValleyWorld makes them. The title's tune is not made: made with the same call. A bolt's own sound where it lands is left out headless and sounds in play [c].
+## Faults of the earlier versions
+| | Then | Now |
+| --- | --- | --- |
+| 0 | the Vault's two musics and meadow | mended, `test_score_in_vault` |
+| 1 | a burning house fills all 32 voices | mended |
+| 2, 3 | weather and night silent, but captioned | sound; a caption only with its sound |
+| 4, 6 | four music states without a file; a tune without a pause and with a gap at its joint | 32 pieces, minutes between them |
+| 5 | one bed whatever the biome, hour and weather | mended |
+| 7 | one step on wood in three is nothing | steps by ground and weight; the old files get a trim by table |
+| 8 | 20 cues made in the frame that asks, 9 to 24 ms | none left |
+| 9 | only the hero's feet are heard | everybody's within 15 m, five at once |
+| 10, 11 | no hearth, forge or campfire; no siege | mended |
+| 12 | the shift at the world's origin | mended |
+| 13 | a bark 16 dB over the music | 11 dB over it, and the music gives way |
+| 14 | voices spent on sounds out of reach | not begun when nobody would hear them |
 
-## Cost today
-| What | Measured on this machine (4 cores shared) |
+## What it costs (4 shared cores, two other sessions beside it)
+| | |
 | --- | --- |
-| Memory, as MP3 bytes | effects 1.61 MB, loops 2.15, beds 6.80, themes 9.46; animals 1.66 and horses 0.19 beside them |
-| First use on the main thread | a bed 0.8 ms (worst 0.9), a theme 6.2 (8.2), an effect 0.24; animals and horses are never warmed, 0.3 ms each at their first call |
-| Made on the main thread | the 20 cues of fault 8: 11.6 ms in the middle, 17.2 at worst, 251 ms together |
-| `DungeonAudio.setup` | 79 ms with nothing loaded (the Vault does not prefetch), 2.3 ms after `prefetch` (the inn does) |
-| Frame cost of the audio nodes, the doors | next version |
+| A frame, all sound nodes, 300 frames on the green | 326 us on average, 99 in 100 under 1.6 ms, worst 2.1 ms (WorldSound with its layers: 299 us on average) |
+| By part, 600 frames | places 188 us, people 278, music 68, mix 31, fires 21; the facts 366 us, five times a second |
+| Memory in the valley, compressed | 17.3 MB: effects 10.3, loops 3.5, music 2.0, beds 0.3, players 1.2 |
+| The barrow's door | sound 0.8 ms on the main thread (the door's save 1.7 s and its pages 0.25 s are not ours) |
+
+## Not covered
+- Weddings, funerals, council and court were tested with made-up inputs, not met in a recording. The assault had ten men.
+- The Vault's taps of moths on lamps and mugs come 100 to 150 a minute, 8 dB and more under the bed: is that too busy? For the ear.
+- Headless there is no camera wheel, no controller, no surround: panning was not looked at.
 
 ## Run it again
-`REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/heard_session.gd -- scen=day out=DIR` (branch `claude/cloud-au-heard`); `scen`: day night weather forge inn barrow vault ride fight siege biomes cost, and without the valley beds menu housefire. `rec=1` records the mixer beside it when `world_recorder.gd` (mix lane) is merged.
+`REALM_WORLD_SOUND=1 godot --headless --path game --script res://tools/audio/heard_session.gd -- scen=day rec=1 out=DIR`, then `python3 tools/audio_synth/play_sheet.py DIR`. `scen`: day night weather forge inn barrow ride fight cost; `scen=siege seed=3`; `scen=vault --player-session`; `REALM_REGION=1` with `scen=biomes`; without the valley beds menu housefire.
