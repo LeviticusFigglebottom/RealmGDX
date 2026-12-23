@@ -1,0 +1,5 @@
+# Request 1223_015353_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-near
+- commit: cbc5deffd43fb883a82b8f4d4f2e4f0d1beefcba
+- suites: REPLACES 1223_011850_worldgen (06fad1b3 did not compile; thank you for the scratch copy). FIRST load game/world/region/region_pager.gd and tell at once if it does not compile. test_finished_houses, then test_country_holds with user args cold=1 (allow 45 minutes; then again without args), then test_region_far test_region_sites test_region_safety test_region_sweep test_region_stream_cost test_town_variants test_settlement_doors test_settlement_people test_settlement_build test_settlement_dress test_settlement_services test_arrival_card test_loading_veil; then on one start each, one process a place: REALM_REGION=1 world/region/tools/memory_walk.gd with place=home, village:hearthfolk, town:fjordfolk, city:imperial (its head says how; keep the user cache between them). Print every line of test_country_holds and test_finished_houses, the M lines of memory_walk without 'card buffers', and FAIL / ERROR / SCRIPT ERROR lines of the others
