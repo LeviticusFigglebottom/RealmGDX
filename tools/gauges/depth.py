@@ -41,18 +41,20 @@ CROWN = "great"         # the card of "Rule a Realm" the lord begins with
 WAR_SEED = 9            # A Land at War that has foreign hosts in the field on its first day; at seed 11 the walked valley saw none in 60 days
 LORD = r"war_council|faction_hall|lord:|court|assize|counting|open_council|warband|drill|arrival:"
 
-# Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
-# to be spoken and sounds that were heard, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
-# the stamp of when a thing was last looked at, the people's copy of the purse.
 # Disruptions: walk -> what is done to the town, and after how many days its cards are read again. The siege is laid in a
 # world at war, where a week took ten times as long to pass (150 s against 15): it is followed for a week.
 DISRUPT = {"variants": (["calm", "night", "no coin", "wanted", "fire"], [0, 7, 28]), "wartime": (["calm", "siege"], [0, 7])}
 WALKS = ["traveller", "variants", "lord", "siege", "wartime"]
+
+# Rows that are no part of the world: counters of the save itself, clocks and places of the player's body, words that wait
+# to be spoken and sounds that were heard, the picture of where he has stood, the practice of walking up, the order two cries of one day are cried in,
+# (and whether the board has cried a closed notice yet: at war two idle weeks differ by one notice there),
+# the stamp of when a thing was last looked at, the people's copy of the purse.
 MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/clock/|pos_mm|/yaw|/barks/|store/rev$|store/_dirty|"
                   r"map_knowledge|fog_cells|(xp|level)/scouting|skill_book/total_xp|notice_feed|autosave|CHRON/hash|\$i64|walked_mm|"
                   r"(audio|vfx|caption)_log/|last_(badge|cue|summary)_by_|(decree|plot)_mode$|valley_craft/mode$|"      # sound, pictures and what page a card was on
                   r"needs(_sim)?/(body_temp_c|cold|wetness|stamina_regen_mult)$|store/_(arrival|serial|tag_index)|wild_encounters/last_min|"      # rain on the coat, counters
-                  r"board/proclamations|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
+                  r"board/(proclamations|_open_seen|_seen_closed)|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
                   r"((^|/|_)tick(_i64)?|/day|_day|_days?_left|/date|/ms)$|persons/\d+/wealth")
 # Records: what happened is written down. Alone they are not a change that lasts.
 RECORD = re.compile(r"town_life/(biz/[^/]+/(done/|serial$)|parts/own/(serial|v)$)|rumours/told/|road_life/met/[^/]+/did|"
@@ -120,6 +122,8 @@ ASKED = ["trade", "crafting", "day labour", "home", "family", "needs", "skills",
          "magic", "combat", "quests", "dungeon", "war", "politics and decrees", "plots", "economy", "crises (siege)", "nature and gathering", "talk"]
 WHY_NOT = {
     "magic": "the spell in hand is thrown by aim, not chosen on a card; no card or page of the walk offers one",
+    "family": "the family's card did not open for a man without one",
+    "companions": "the two who were asked show 'Take ... on' shut and nothing else; no other choice to try",
     "combat": "a fight is played with the mouse and the feet; the gauge has no hand for it",
     "dungeon": "below ground the key acts on rooms, not on cards; the gauge does not walk the levels",
 }
@@ -438,13 +442,14 @@ def noise_words(runs):
     out = []
     for tag, rows in runs.items():
         n = next((r for r in rows if r["kind"] == "noise"), None)
-        e = next((r for r in rows if r["kind"] == "end"), None)
-        if n:
-            left = [k for k in n["same"] if not MASK.search(k)]
-            out.append(f"- {tag}: {n['paths']} rows compared a run; two restores differ in {len(n['restore'])}; two weeks of doing nothing differ in {len(n['same'])}, "
-                       f"all in the notice bar's order" * (not left) + f", {len(left)} unmasked" * bool(left)
-                       + f"; two seconds of standing elsewhere change {len(n['idle'])} rows, masked. " + (f"{e['restores']} restores, {e['restore_checked']} of them compared whole with the start, {e['restore_bad']} bad; {e['ms'] // 60000} minutes." if e else
-                                                                                                               "Killed before its end; the point it was at was walked again by the next."))
+        if not n:
+            continue
+        left = [k for k in n["same"] if not MASK.search(k)]
+        e = rows[-1]
+        out.append(f"- {tag}: {n['paths']} rows compared a run; two restores differ in {len(n['restore'])}; two weeks of doing nothing differ in {len(n['same'])}, "
+                   + (f"{len(left)} of them not masked" if left else "all masked") + f"; two seconds of standing elsewhere change {len(n['idle'])}, masked. "
+                   + ("Stopped before its end; what it had not finished is in the next." if cut(rows) else
+                      f"{e['restores']} restores, {e['restore_checked']} compared whole with the start, {e['restore_bad']} bad; {e['ms'] // 60000} minutes."))
     return "\n".join(out)
 
 
