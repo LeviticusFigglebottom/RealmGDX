@@ -7173,7 +7173,7 @@
       "default": "usual",
       "tier": "basic",
       "group": "difficulty",
-      "read_by": ["economy"],
+      "read_by": ["player"],
       "doc": "What a stall pays a seller, as a share of its own price (ValleySurfaces.TRADE_TERMS): generous 0.85, usual 0.75, hard 0.5. Whatever perks stand beside it, a stall never pays more than nine tenths of what the same buyer would pay it. Never read by the Chronicle.",
       "options": ["generous", "usual", "hard"],
       "staged": true,
