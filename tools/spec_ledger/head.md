@@ -1,8 +1,8 @@
 # The spec ledger
 
-Every demand the owner or the plan makes that can be checked, one row each, with its state on `claude/one` 533491564. Kept by lane SP. Data and checks: `tools/spec_ledger/` on `claude/cloud-sp-gauges`; this page is made from them, so do not edit it by hand.
+Every demand the owner or the plan makes that can be checked, one row each, with its state on `claude/one` ad69750d3 (most rows were read on 533491564 and looked through again for what the merge changed). Kept by lane SP. Data and checks: `tools/spec_ledger/` on `claude/cloud-sp-gauges`; this page is made from them, so do not edit it by hand.
 
-**First version, 23 December 2026: coarse.** Most rows were measured by reading code, tests and QA's plays, not by a new run. No QA play was made on this very commit; plays on its ancestors count. "Nothing found" means a search found nothing.
+**First version, 23 December 2026: coarse.** Most rows were measured by reading code, tests and QA's plays, not by a new run. No QA play was made on these very commits; plays on its ancestors count. "Nothing found" means a search found nothing.
 
 What the states mean:
 - **Met:** a player, or a run driven by a player's keys, has met it whole. A test alone is never enough.

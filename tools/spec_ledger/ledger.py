@@ -5,6 +5,7 @@
     python3 tools/spec_ledger/ledger.py --check            check only (exit 1 on a fault)
     python3 tools/spec_ledger/ledger.py --counts           one line a slice row
     python3 tools/spec_ledger/ledger.py --diff OLD.tsv     what went up and what went down since OLD
+    python3 tools/spec_ledger/ledger.py --arrived REF      rows that wait on a commit which REF already holds: measure them again
     python3 tools/spec_ledger/ledger.py --self-test        planted faults: each check catches its own
 """
 import argparse
@@ -12,6 +13,7 @@ import collections
 import csv
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -97,6 +99,18 @@ def diff(old, new):
     return up, down
 
 
+def arrived(rows, ref, root=ROOT):
+    """[(row, sha)] for every commit named under "next" that `ref` holds. Unknown commits are left out."""
+    out, known = [], {}
+    for r in rows:
+        for sha in re.findall(r"\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b", r["next"]):
+            if sha not in known:
+                known[sha] = subprocess.run(["git", "merge-base", "--is-ancestor", sha, ref], cwd=root, stderr=subprocess.DEVNULL).returncode == 0
+            if known[sha]:
+                out.append((r, sha))
+    return out
+
+
 def self_test():
     good = dict(zip(COLS, ["X1", "1", "a demand", "VISION.md:1", "yes", "yes", "qa/play/PLAY_1.md:3", "met", "Z", "-"]))
     cases = [("a clean row", {}, None), ("unknown state", {"state": "done"}, "unknown state"), ("met by a test alone", {"evidence": "test_x.gd"}, "without a play"),
@@ -122,6 +136,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--counts", action="store_true")
     ap.add_argument("--diff")
+    ap.add_argument("--arrived")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -136,6 +151,9 @@ def main():
         up, down = diff(load(a.diff), rows)
         print(f"up {len(up)}, down {len(down)}")
         print("\n".join(["UP   " + x for x in up] + ["DOWN " + x for x in down]))
+    if a.arrived:
+        for r, sha in arrived(rows, a.arrived):
+            print(f"{r['id']} [{r['state']}] {sha}: {r['demand']}")
     if a.write and not bad:
         with open(os.path.join(HERE, "head.md"), encoding="utf-8") as f:
             text = render(rows, f.read())
