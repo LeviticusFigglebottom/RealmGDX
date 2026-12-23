@@ -1,6 +1,496 @@
 {
  "format": "realm-errands/1",
  "schema_version": 1,
- "doc": "Errands: small authored quests a data pack posts on the settlement's notice board (ValleyErrands, docs/MODDING.md). The game ships none; a pack adds rows. Row: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}.",
- "errands": []
+ "doc": "Errands: small authored quests (ValleyErrands, docs/MODDING.md). Two kinds of row. A data pack's row is posted on the settlement's notice board: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}. The game's own rows are asked by a resident in talk (docs/cloud/mq/ENDS.md): giver (a resident's key), theme (only under this theme), hook (what the giver says first), ask, objective, days (until it is too late), step (optional: at, label, says, objective: somebody to ask first), ways (two ways to end it: id, at (whom he tells), label, says, did (the journal), pay or cost, deed {kind, to}: a ValleyDeeds kind towards a resident, after {who, days, text, pay, good}: what comes of it days later, naming what he did). {resident_key} is that resident's name.",
+ "words": {
+  "what": "What is it?",
+  "take": "I will do it.",
+  "no": "Not today.",
+  "taken": "\"Good. I will be here.\"",
+  "refused": "\"Well. It will keep, or it will not.\"",
+  "poor": "You have not the money for that.",
+  "sends": "{who} sends you word. {text}",
+  "late": "You left it too long, and somebody else saw to it.",
+  "title": "About \"{title}\""
+ },
+ "errands": [
+  {
+   "id": "wendels_count",
+   "theme": "fantasy",
+   "giver": "wendel_marsh",
+   "title": "The Count at the Granary",
+   "hook": "\"You can walk faster than I can. Would you carry something for me?\"",
+   "ask": "\"This is my count for the clerk. Take it to {rowan_ash}. If he asks about the oats, you know nothing about the oats.\"",
+   "objective": "Take {wendel_marsh}'s count to {rowan_ash}, and decide what to say about the oats.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "ways": [
+    {
+     "id": "quiet",
+     "at": "rowan_ash",
+     "label": "Hand over the count and say nothing",
+     "says": "He runs a finger down the page and stops near the end. \"Hm. Good. Tell him it is in order.\" He does not sound sure.",
+     "did": "You gave the clerk the count and said nothing about the oats.",
+     "deed": {
+      "kind": "Gift",
+      "to": "wendel_marsh"
+     },
+     "after": {
+      "who": "wendel_marsh",
+      "days": 3,
+      "text": "\"You never said a word to {rowan_ash} about the oats. I found them. Mice had made a road behind the boards. This is for you, and the mice send nothing.\"",
+      "good": [
+       "grain",
+       2
+      ]
+     }
+    },
+    {
+     "id": "tell",
+     "at": "rowan_ash",
+     "label": "Hand it over and tell him to ask about the oats",
+     "says": "He looks up slowly. \"He told you not to say that, I think.\" He counts some money out for you, and then he puts on his hat and goes to see the granary.",
+     "did": "You told the clerk to ask about the oats.",
+     "pay": 12,
+     "after": {
+      "who": "rowan_ash",
+      "days": 3,
+      "text": "\"You told me to ask about the oats, so I asked. It was mice. {wendel_marsh} is not speaking to me, and he will not be speaking to you. But there are new boards at the back, and the count is right.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_slate",
+   "theme": "fantasy",
+   "giver": "marta_quillfeather",
+   "title": "A Slate at the Flagon",
+   "hook": "\"You have an honest face. Can you ask a man for money without starting a fight?\"",
+   "ask": "\"{garren_pike} has a slate here as long as his arm. Eighteen, it comes to. I cannot ask him, he is the watch. You can. Or shut it some other way. I only want it wiped.\"",
+   "objective": "Get {garren_pike}'s slate at the Flagon settled: ask him for it, or pay it yourself.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "ways": [
+    {
+     "id": "ask",
+     "at": "garren_pike",
+     "label": "Tell him that {marta_quillfeather} wants the slate paid",
+     "says": "He goes red up to the ears. \"She sent you? In the street?\" He pays you all of it, in very small money, counting out loud. You take it to the Flagon, less your share.",
+     "did": "You asked the sergeant for the money in the street, and he paid.",
+     "pay": 8,
+     "after": {
+      "who": "marta_quillfeather",
+      "days": 3,
+      "text": "\"He paid, thanks to you. He also drinks standing by the door now and says good evening like a man at a burial. Still. A wiped slate is a wiped slate.\""
+     }
+    },
+    {
+     "id": "pay",
+     "at": "garren_pike",
+     "label": "Say that the slate is paid, and pay it yourself (18)",
+     "says": "\"Paid? Who by?\" You say you could not tell him. He looks at you for some time. \"Hm,\" he says.",
+     "did": "You paid the sergeant's slate yourself.",
+     "cost": 18,
+     "deed": {
+      "kind": "Gift",
+      "to": "garren_pike"
+     },
+     "after": {
+      "who": "garren_pike",
+      "days": 3,
+      "text": "\"I asked {marta_quillfeather} who wiped my slate. She said she could not tell me, and then she looked at your boots. Here is what I owe you, and some over. Do not do it again. I liked it too much.\"",
+      "pay": 24
+     }
+    }
+   ]
+  },
+  {
+   "id": "bread_at_the_shrine",
+   "theme": "fantasy",
+   "giver": "odile_vane",
+   "title": "Bread at the Shrine",
+   "hook": "\"May I ask you something odd? It is about bread.\"",
+   "ask": "\"Every morning there is a loaf on the shrine step, still warm. Nobody has told me why. {lyra_fenwick} walks at night. Ask her who leaves it. Then come and tell me, if you think that I should know.\"",
+   "objective": "Ask {lyra_fenwick} who leaves bread at the shrine. Then speak with {odile_vane}.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "step": {
+    "at": "lyra_fenwick",
+    "label": "Ask who leaves bread at the shrine",
+    "says": "\"{edyth_barrow}. Before light, every day, with her hood up. She made me swear not to tell the Sister. I never swore not to tell you.\"",
+    "objective": "{edyth_barrow} leaves the bread, and does not want it known. Tell {odile_vane}, or do not."
+   },
+   "ways": [
+    {
+     "id": "name",
+     "at": "odile_vane",
+     "label": "Tell her that it is {edyth_barrow}",
+     "says": "\"{edyth_barrow}? But she tells everyone that she does not pray.\" {odile_vane} is quiet. \"I will not say that I know. Thank you.\"",
+     "did": "You told Sister Odile who leaves the bread.",
+     "pay": 10,
+     "after": {
+      "who": "odile_vane",
+      "days": 3,
+      "text": "\"You gave me her name, so I got up early and left a jug of milk beside the step. The loaf was there. The milk was gone. Neither of us has said a word. It is the best talk we have had in years.\""
+     }
+    },
+    {
+     "id": "keep",
+     "at": "odile_vane",
+     "label": "Say that {lyra_fenwick} saw nobody",
+     "says": "\"Nobody.\" She smiles a little. \"Then it is a gift, and I should stop asking.\"",
+     "did": "You told Sister Odile that nobody was seen.",
+     "deed": {
+      "kind": "Gift",
+      "to": "edyth_barrow"
+     },
+     "after": {
+      "who": "edyth_barrow",
+      "days": 3,
+      "text": "\"{lyra_fenwick} says that you know about the bread and that you held your tongue. Good. I had a boy once who liked it warm. Here, take this, and hold your tongue about that too.\"",
+      "pay": 16
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_east_post",
+   "theme": "fantasy",
+   "giver": "torwald_reed",
+   "title": "The Empty Post",
+   "hook": "\"A word, and quietly. It is about one of mine.\"",
+   "ask": "\"{garren_pike} was not at the east post on two nights. I could ask him, and then he would lie, and then I would have to do something. Ask him for me. Then tell me what I need to know.\"",
+   "objective": "Ask {garren_pike} where he was. Then speak with {torwald_reed}.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "step": {
+    "at": "garren_pike",
+    "label": "Ask where he was on those nights",
+    "says": "\"Who wants to know? Him?\" He rubs his eyes. \"My mother is ill. She is worst after midnight. There. Now you know it, and I wish you did not.\"",
+    "objective": "{garren_pike} sat up with his sick mother. Speak with {torwald_reed}."
+   },
+   "ways": [
+    {
+     "id": "truth",
+     "at": "torwald_reed",
+     "label": "Tell him that {garren_pike} sits up with his sick mother",
+     "says": "He lets out a breath. \"The fool. He could have said.\" He pays you and says that you were never here.",
+     "did": "You told the captain where the sergeant goes at night.",
+     "pay": 12,
+     "after": {
+      "who": "garren_pike",
+      "days": 3,
+      "text": "\"You told the captain. I was ready to be angry. He gave me the day watch for a month and sent his own wife round with soup. She is a bad cook. My mother is better. I do not say it is the soup.\"",
+      "pay": 6
+     }
+    },
+    {
+     "id": "cover",
+     "at": "torwald_reed",
+     "label": "Say that he was at his post and it was dark",
+     "says": "\"Dark,\" he says. \"Yes. Night often is.\" He does not pay you, and he does not ask again.",
+     "did": "You told the captain that the sergeant was at his post.",
+     "deed": {
+      "kind": "Lie",
+      "to": "torwald_reed"
+     },
+     "after": {
+      "who": "torwald_reed",
+      "days": 3,
+      "text": "\"You told me that {garren_pike} was at his post. Last night he was not, and I stood there for him myself, in the rain. I know about his mother now. The next time, tell me the truth. I am not made of wood.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_whistle",
+   "theme": "fantasy",
+   "giver": "garren_pike",
+   "title": "The Sergeant's Whistle",
+   "hook": "\"You did not see me ask you this.\"",
+   "ask": "\"I left my whistle with {orin_forge}. He mended my buckle and I was short, so he keeps it. A sergeant without a whistle is just a man shouting. Get it back. I do not mind how.\"",
+   "objective": "Get {garren_pike}'s whistle back from {orin_forge}.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "ways": [
+    {
+     "id": "pay",
+     "at": "orin_forge",
+     "label": "Pay what he owes for the buckle (8)",
+     "says": "\"That is all I wanted.\" He takes the whistle down from a nail, blows the soot out of it, and both of you jump.",
+     "did": "You paid for the sergeant's buckle and got his whistle back.",
+     "cost": 8,
+     "deed": {
+      "kind": "Gift",
+      "to": "garren_pike"
+     },
+     "after": {
+      "who": "garren_pike",
+      "days": 3,
+      "text": "\"You paid {orin_forge} for my buckle. I have it here, with a bit for your trouble. I blew the whistle twice this week, and people ran both times. The right way, too.\"",
+      "pay": 18
+     }
+    },
+    {
+     "id": "bluff",
+     "at": "orin_forge",
+     "label": "Say that the captain has sent for it",
+     "says": "He goes pale and hands it over at once. \"I did not know that it was the captain's business. Tell him that I never blew it.\"",
+     "did": "You frightened the smith with the captain's name, and got the whistle.",
+     "pay": 6,
+     "deed": {
+      "kind": "Lie",
+      "to": "orin_forge"
+     },
+     "after": {
+      "who": "orin_forge",
+      "days": 3,
+      "text": "\"I met {torwald_reed} and begged his pardon about the whistle. He had no idea what I meant. So that was you. I would have given it to you for a kind word, you know.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_lost_knife",
+   "theme": "fantasy",
+   "giver": "lyra_fenwick",
+   "title": "A Knife by the Road",
+   "hook": "\"You know people. Do you know this knife?\"",
+   "ask": "\"I found it by the east road. It is a good one, and there is a mark on it. {orin_forge} will know his own work. Ask him whose it is. Then do what is right. I am on watch, and I have no time to do right by a knife.\"",
+   "objective": "Ask {orin_forge} whose knife {lyra_fenwick} found.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "step": {
+    "at": "orin_forge",
+    "label": "Show him the knife with the mark",
+    "says": "\"That is mine. I made it for {ser_aldric}, years ago. He gave it to a boy, I think. The boy went away.\"",
+    "objective": "The knife was {ser_aldric}'s gift to a boy. Take it to him, or sell it to {orin_forge}."
+   },
+   "ways": [
+    {
+     "id": "return",
+     "at": "ser_aldric",
+     "label": "Give him the knife",
+     "says": "He holds it across both palms. \"I gave this to a boy who carried my shield. He went home along the east road.\" He puts it away inside his coat, not at his belt.",
+     "did": "You gave the knife back to Ser Aldric.",
+     "deed": {
+      "kind": "Gift",
+      "to": "ser_aldric"
+     },
+     "after": {
+      "who": "ser_aldric",
+      "days": 3,
+      "text": "\"You brought me that knife. I walked out along the road to where she found it, and I put a stone there. It is not much of a stone. If you pass it, you might nod.\"",
+      "pay": 14
+     }
+    },
+    {
+     "id": "sell",
+     "at": "orin_forge",
+     "label": "Sell it back to him for the iron",
+     "says": "He weighs it, and does not look at you. \"It is a good blade. I will not melt it. But I will pay you for it, if that is what you want.\"",
+     "did": "You sold the knife to the smith.",
+     "pay": 20,
+     "after": {
+      "who": "lyra_fenwick",
+      "days": 3,
+      "text": "\"I asked {orin_forge} about the knife. He says that you sold it to him, and that he took it to {ser_aldric} himself and would not take money. So it came right. I only thought that it would come right by you.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_levy_roll",
+   "theme": "fantasy",
+   "giver": "rowan_ash",
+   "title": "Fifty-Nine or Sixty",
+   "hook": "\"How old would you say that {wendel_marsh} is? No, do not guess. Ask him.\"",
+   "ask": "\"A man of sixty is off the levy roll. {wendel_marsh} says sixty. My book says fifty-nine. I am a clerk, I cannot write what I would like to. Ask him, and tell me a number, and I will write it.\"",
+   "objective": "Ask {wendel_marsh} how old he is. Then tell {rowan_ash} what to write.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "step": {
+    "at": "wendel_marsh",
+    "label": "Ask how old he is",
+    "says": "\"Sixty.\" He looks at the sky. \"At harvest. If you count from when my mother told people, it is sixty now.\"",
+    "objective": "{wendel_marsh} is sixty at harvest, and fifty-nine today. Tell {rowan_ash} what to write."
+   },
+   "ways": [
+    {
+     "id": "sixty",
+     "at": "rowan_ash",
+     "label": "Tell him to write sixty",
+     "says": "He dips the pen and writes it at once, rather large. \"There. It is in ink. Ink is always right.\"",
+     "did": "You had the clerk write sixty.",
+     "deed": {
+      "kind": "Gift",
+      "to": "wendel_marsh"
+     },
+     "after": {
+      "who": "wendel_marsh",
+      "days": 3,
+      "text": "\"Sixty! {rowan_ash} says that you told him so. My sister heard of it, and now she wants to know why I am two years older than she is, when I was always one. But I am off the roll. Take this. It is from an old man.\"",
+      "pay": 10
+     }
+    },
+    {
+     "id": "fifty_nine",
+     "at": "rowan_ash",
+     "label": "Tell him to write fifty-nine",
+     "says": "He writes it and blots it. \"It is the truth, then. He will be sixty at harvest, if there is a harvest.\" He pays you the town's fee for a witness.",
+     "did": "You had the clerk write fifty-nine.",
+     "pay": 14,
+     "after": {
+      "who": "wendel_marsh",
+      "days": 3,
+      "text": "\"Fifty-nine, you told him. Well, it is so. I went to the yard with the others and {ser_aldric} looked at my knees and sent me home. He said that the realm would have to manage. I had a good day, as it happens.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "bitter_tea",
+   "theme": "fantasy",
+   "giver": "edyth_barrow",
+   "title": "Bitter Tea",
+   "hook": "\"Are you good with stubborn men?\"",
+   "ask": "\"{ser_aldric} has a cough that he says is dust. This is for it. It is the worst thing I make. If he knows that, he will pour it on the grass. Get it into him.\"",
+   "objective": "Get {edyth_barrow}'s tea into {ser_aldric}.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "ways": [
+    {
+     "id": "warn",
+     "at": "ser_aldric",
+     "label": "Say what it is, and that it is very bitter",
+     "says": "\"Bitter,\" he says. He looks at the yard, where people are watching, and drinks it standing up. One eye closes by itself.",
+     "did": "You told Ser Aldric what was in the cup, and he drank it.",
+     "pay": 10,
+     "after": {
+      "who": "ser_aldric",
+      "days": 3,
+      "text": "\"I still have the cough. But it is a smaller cough. You said that it was bitter and you were right, and so now I believe you about other things. It is a pity. I was happier before.\""
+     }
+    },
+    {
+     "id": "trick",
+     "at": "ser_aldric",
+     "label": "Say that it is a cup of good broth",
+     "says": "He takes a great mouthful. There is a silence. He swallows it, since a knight does not spit. \"Broth,\" he says.",
+     "did": "You told Ser Aldric that the tea was broth.",
+     "deed": {
+      "kind": "Lie",
+      "to": "ser_aldric"
+     },
+     "after": {
+      "who": "edyth_barrow",
+      "days": 3,
+      "text": "\"His cough is gone. He came to tell me so himself, and he told me about the broth. I laughed until I had to sit down. He did not. Here. I would keep out of his way at sword practice.\"",
+      "pay": 16
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_iron_rose",
+   "theme": "fantasy",
+   "giver": "orin_forge",
+   "title": "An Iron Rose",
+   "hook": "\"You. You go to the Flagon, do you not? Come here. Closer. Nobody is to hear.\"",
+   "ask": "\"I made this. It is a rose. It is meant to be a rose. Give it to {marta_quillfeather}. You need not say who it is from. Or you may. I have thought about it all week, and I cannot tell which.\"",
+   "objective": "Give {marta_quillfeather} the iron rose, and say who made it, or do not.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "ways": [
+    {
+     "id": "say",
+     "at": "marta_quillfeather",
+     "label": "Say that {orin_forge} made it",
+     "says": "\"{orin_forge} did?\" She turns it round and pricks her thumb. \"It has thorns. He put thorns on it. That man thinks of everything except how to come in and sit down.\"",
+     "did": "You told Marta who made the rose.",
+     "deed": {
+      "kind": "Gift",
+      "to": "orin_forge"
+     },
+     "after": {
+      "who": "orin_forge",
+      "days": 3,
+      "text": "\"You told her. She came to the forge, at noon, in front of everybody, and asked if I could make a vase to go with it. A vase! Out of iron! I am on the third one. Take this, please. I am very happy and I have burned my hand.\"",
+      "pay": 20
+     }
+    },
+    {
+     "id": "hide",
+     "at": "marta_quillfeather",
+     "label": "Say that it was left on the step",
+     "says": "\"On my step?\" She looks out of the door both ways, and then puts the rose behind the bar, where people can see it. She pays you for carrying it in.",
+     "did": "You told Marta that the rose was left on the step.",
+     "pay": 8,
+     "after": {
+      "who": "marta_quillfeather",
+      "days": 3,
+      "text": "\"I have asked eleven men about that rose. Nine of them said yes, it was theirs. {orin_forge} only dropped his cup. I am not a fool, you know. I will let him sweat until the feast.\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_letter",
+   "theme": "fantasy",
+   "giver": "ser_aldric",
+   "title": "A Letter for Ser Aldric",
+   "hook": "\"I have a letter here. I seem to have mislaid my eyes.\"",
+   "ask": "\"It is from my sister. The hand is very small, and I am very old. Take it to {odile_vane}, she reads well. Then come and tell me what it says. In your own words. You need not dress it up.\"",
+   "objective": "Have {odile_vane} read {ser_aldric}'s letter. Then tell him what it says.",
+   "days": 8,
+   "goal": {},
+   "reward": {},
+   "step": {
+    "at": "odile_vane",
+    "label": "Ask her to read Ser Aldric's letter",
+    "says": "She reads it twice and gives it back folded. \"His sister is ill. She asks him to come, or to write. She says that she forgives him for the pony. He cannot read, you know. He has never told anyone. Be careful with him.\"",
+    "objective": "His sister is ill, and asks {ser_aldric} to come or to write. Tell him what the letter says, or something kinder."
+   },
+   "ways": [
+    {
+     "id": "truth",
+     "at": "ser_aldric",
+     "label": "Tell him that his sister is ill and asks for him",
+     "says": "He stands very straight. \"I see. And the road is long.\" He asks you to say it again, and you do. Then he thanks you and gives you more than you wanted.",
+     "did": "You told Ser Aldric what was in the letter.",
+     "pay": 15,
+     "after": {
+      "who": "ser_aldric",
+      "days": 3,
+      "text": "\"You told me the truth about the letter. {odile_vane} wrote for me, and I made the words. I said that I was sorry about the pony. We were nine. It is a strange thing, to be sorry for fifty years and only need one page.\""
+     }
+    },
+    {
+     "id": "kind",
+     "at": "ser_aldric",
+     "label": "Tell him that all is well at home",
+     "says": "\"Ah.\" His shoulders come down. \"Good. Good. She always did fuss.\" He folds the letter small and puts it away.",
+     "did": "You told Ser Aldric that all was well.",
+     "deed": {
+      "kind": "Lie",
+      "to": "ser_aldric"
+     },
+     "after": {
+      "who": "odile_vane",
+      "days": 3,
+      "text": "\"He told me what you said was in the letter. I did not put him right. Then I lay awake, and in the morning I did. He was not angry with you. He said that it was a kind lie, and that he has told a few. But he has written to her now.\""
+     }
+    }
+   ]
+  }
+ ]
 }

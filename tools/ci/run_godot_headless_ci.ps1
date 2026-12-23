@@ -510,6 +510,10 @@ $godotSuites = @(
     @{ Name = "test_board_ends"; Script = "res://tests/world/test_board_ends.gd" },
     # Cloud MQ: a notice's matter ended on foot by the interact key and the cards; the places clear; a save in the middle (about 1 min).
     @{ Name = "test_board_ends_walked"; Script = "res://tests/world/test_board_ends_walked.gd" },
+    # Cloud MQ: the residents' ten errands: both ends of each, what comes of them days later, three planted faults (about half a minute).
+    @{ Name = "test_errands"; Script = "res://tests/world/test_errands.gd" },
+    # Cloud MQ: three different errands reached by keys in three days, one ended, named days later (about 5 min).
+    @{ Name = "test_errands_walked"; Script = "res://tests/world/test_errands_walked.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a

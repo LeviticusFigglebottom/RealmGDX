@@ -33,9 +33,10 @@ var _open_seen: Dictionary = {}            # Chronicle quest ids open at the las
 ## Errands a data pack posts on the board, and the town's own work when the world posts little (ValleyErrands).
 var errands: ValleyErrands = null
 ## The town's own work as it was drawn, {day, rows} (ValleyErrands.refresh), and the taken matters' places and steps, "slot:quest
-## id" -> {at, done, mode} (BoardEnds). Both are saved with the board.
+## id" -> {at, done, mode} (BoardEnds). They are saved with the board.
 var town_work: Dictionary = {}
 var ends_state: Dictionary = {}
+var asked_state: Dictionary = {}           # "slot:errand id" -> what became of a resident's errand (ValleyErrands.asked_state)
 var _ends: BoardEnds = null
 
 
@@ -49,7 +50,7 @@ func ensure_density() -> Object:
 		return density
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
 	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
-	density.sync_valley_from_chronicle(session.chronicle, 5)
+	density.sync_valley_from_chronicle(session.chronicle, 5, int(session.active_settlement_id))
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)
 	return density
