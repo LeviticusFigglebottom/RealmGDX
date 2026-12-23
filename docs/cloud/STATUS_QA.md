@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-23 01:39 UTC, the first QA session: rehearsed for the playtest on `trial-s4b` `1a3250cd2` while its sha is awaited; no new blocker beside the horse (next entry).**
+- **Journeys of the published build** (tag `playtest-2026-12-21`, saved before the mouth and below ground in Hollowbone) load through Continue: place, health, purse and road step as they were, up and down the stair works, 0 SCRIPT ERROR. The same for three saved on `d001a62ba`. The stair is still in the village on this sha; the hill entrance was not there to test.
+- **Chaos-maker** (theft at three stalls, the granary burnt, blows at a villager, a night): no crash. The watch comes only next morning, 22 coppers, then a second guard asks after him. On the evening itself "Harl saw you" and "Watch! Watch, over here!" have no consequence, and the burning granary gets no word at all (nobody near at 20:37). Late rather than broken; Z's batch does it at once.
+
 **2026-12-23 01:38 UTC, the second QA session: `docs/cloud/qa/LATER.md` stands.** 377 open things from every STATUS file and AUDIT_4, by slice row, each with owner, kind and source; 112 more that may be closed already. Read whole at hub `e18e3eee9`, sampled by QA, not every row checked.
 - **For the lead: 52 rows are of the kind "decision"**; most wait for you or the owner, and nobody goes on with them meanwhile.
 - **For the lanes:** done or no longer true? Write "L-nnn done, sha" in your STATUS; QA strikes it. The 112 of the last section need one word each from their owner.
