@@ -884,7 +884,7 @@ func _render_rules(items: Array) -> void:
 				_entry(_ScreenWords.w("screen.rules.start_head"), _ScreenWords.w("screen.rules.start", {"realm": r["name"], "seed": r["value"]}))
 			"changed":
 				_entry(String(r["name"]), _ScreenWords.w("screen.rules.changed", {"value": r["value"], "was": r["was"]}), [String(r["doc"])],
-					_ScreenWords.w("screen.rules.mark"))
+					_ScreenWords.w("screen.rules.mark_way" if bool(r.get("by_way", false)) else "screen.rules.mark"))
 			"head":
 				var h := Label.new()
 				h.theme_type_variation = &"HeadingLabel"
