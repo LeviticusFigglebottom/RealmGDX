@@ -32,3 +32,25 @@ idea of fog (they read the sim past `WeatherActs`), the barks. A waiting road en
 ## Changes in the lane lead's files
 `weather_acts.gd`: `state()` answers fog in a dawn mist; `coming()` tells of the mist. `weather_climate_sim.gd`: `get_snapshot()` and `to_calendar_extra()` go through
 `WeOpenSky`; the sim's own `weather_state`, its chain and its save are untouched. `weather_acts.json`: the row `open`.
+
+## Tests
+`test_we_open_sky` 22/22 (rules; each check asked of a broken world too), `test_we_open_sky_journey` 17/17 (New Journey, seed 15, W, crouch, F5, F9, the traveller's
+card; faults: consequences 0, the same height standing and crouched, a settlement). In both, the planted faults are caught.
+In the journey the clock is run on to a bolt, the body and the horse are set down on the hill, the roof that shades him is a box put there, and in OJ6 60 of heat is given him.
+
+## Not proved
+- No frame was drawn. The hum is an electric cue pitched up, very soft.
+- Hilltops are few: some 2 to 3 % of the ground and 1 to 4 % of the roads (seeds 1, 4, 15) stand high enough on foot; more from the saddle.
+- The planner's own countries of those seeds hold no dry land: there heat comes only with a heatwave. The dunes and the savanna are proved by rule, not walked.
+- Dawn mist, the gale and the cattle lying down are not in the journey; mist and gale are proved in the unit test, the cattle by nothing.
+- A save made in the second or two between a bolt's minute and its fall, while the warning still runs, loses that bolt.
+- The hero's drink at a country river works while he wades (it did before); no new wells.
+
+## For the PC to look at
+- The cap over the land ahead (`WeLandCap`, 90 soft boxes, faded in over 6 s) at noon and dusk: too plain, too square, too near? Fog low, storm tall, sand as a wall.
+- Dawn mist over fen and lake, 4:00 to 10:00: it moves by the hour (the sim's step), so it may come and go in jumps.
+- The bolt on him and beside him, on foot and mounted; the horse's shy; "Hot" beside the bars.
+- Cattle lying down and herds standing with rain six to eight hours off.
+
+## Numbers someone may want to change (`open`)
+`storm.chance` 0.6 in each 24 minutes (30 s), `harm` 0.4, `rise_m` 1.5; `heat.regen_loss` 0.3, `mount` 0.45, `rise_s` 0.8; `gale.loss` 0.3; `mist.often` 1.0.

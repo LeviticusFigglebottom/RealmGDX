@@ -161,10 +161,14 @@ func _story() -> void:
 		"he stayed: hurt, staggered, on his feet", "%.0f -> %.0f, %s" % [hp, a.vitals.hp, ActionFSM.State.keys()[a.fsm.state]])
 	# ---- the same bolt again
 	var ch := v.session.chronicle.get_instance_id()
-	await LJ.press(self, v, &"quick_load")
 	v.session.needs.ensure_slot(0)["heat"] = 0.0
-	await _loaded(ch)
+	await LJ.press(self, v, &"quick_load")
+	for _i in 2400:                          # as the journey opens, before the storm's cool air has it off him
+		if v.session.chronicle != null and v.session.chronicle.get_instance_id() != ch:
+			break
+		await process_frame
 	var back := float(v.session.needs.state_of(0)["heat"])
+	await _loaded(ch)
 	_gate("OJ5", had > 15.0 and back > had - 12.0 and back <= had, "a save and a load keep the heat in him", "%.0f, %.0f" % [had, back])
 	a = v.player_actor
 	o = _sky()
