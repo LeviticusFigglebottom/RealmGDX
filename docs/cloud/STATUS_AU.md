@@ -5,7 +5,7 @@ Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measure
 ## Now
 | Part | Branch | Commit | State | Gates | What the PC must hear or look at |
 | --- | --- | --- | --- | --- | --- |
-| Common ground: SoundFacts, WorldSound, au_kit | `claude/cloud-au-base` | pushed | works in the real valley | test_world_sound 9/0, audio_audit 21, kit 6 | - |
+| Common ground: SoundFacts, WorldSound, au_kit | `claude/cloud-au-base` | pushed | works in the real valley | test_world_sound 9/0, audio_audit 20, kit 6 | - |
 | 1 What is heard today | `claude/cloud-au-heard` | - | started | - | - |
 | 2 Places | `claude/cloud-au-places` | - | started | - | - |
 | 3 People and events | `claude/cloud-au-people` | - | started | - | - |
