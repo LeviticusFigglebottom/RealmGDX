@@ -28,7 +28,15 @@ the landmarks, the fighting grounds and the watch's rounds (`ValleyGroundedProps
 no wall within two squares, short goods.
 
 ## What is proved
-PROVED_TABLE
+| Suite | Result | What |
+|---|---|---|
+| `game/world/works/tests/test_works_unit.gd` | 35 of 35 | the house by its shape (one piece short is none), the grid, what the roof leans on, the save's bytes, the walls, roof, doorway, footing, hearth, bed and fence as voxels and as solid boxes |
+| `game/scenes/valley/dg/tests/test_dg_works_e2e.gd` | 34 of 34, at the commit before the last changes; its process gave exit code 2, not explained for certain (the wrapper script was edited while it ran) | New Journey, the tool, card, key, mouse and pad; ten refusals; a 4 x 4 m house set; the door walked through, the wall not; fire, meal, bed; taking down; save, title, Continue. Main thread: asking for a look 0.3 to 2 ms, taking it under 0.1 ms, one look at the land 0.15 ms; the drawing itself (about 0.3 s) on a worker |
+| `test_input_and_prefs_wiring`, `test_m6_integrated` | green (19,896 of 19,896 in the second) | 132 actions |
+
+**Written and not yet run:** the e2e's three newest checks (the earth's guard and the simple block against a stand-in, the ghost in third person), and with them the
+last code change (the guard asked again every tenth of a second, and its depth). **Not run after the wiring:** `test_n_home_unit`, `test_n_home_e2e`, `test_launcher`,
+`test_release_readiness`, `test_pad_layout_routes`, `test_hud_layout`, `test_w_craft_live`, `test_n_land_e2e`, `test_m_warband_live`, `test_grand_full_game_e2e`.
 
 Each check is asked twice: as it is, and with a fault planted that it must catch.
 
@@ -39,8 +47,8 @@ Each check is asked twice: as it is, and with a fault planted that it must catch
 - Residents, beasts and carts do not know the new walls: their paths are not asked again. Places they use, and the watch's rounds, are kept clear; a wanderer may still walk into a wall, or stand in it.
 - Building outside Belorgard's own page (the country) goes by the same rules, but no suite builds there.
 - Fire does not burn a player's house, no siege or raid breaks it, and no smoke rises from its stack.
-- The simple block (`ValleyEarth.set_block`) and the guard against digging under walls (`add_guard`) are wired by name; they were run against a stand-in with the contract's calls, not
-  against the earth lane's node, which is not on this branch.
+- The simple block (`ValleyEarth.set_block`) and the guard against digging under walls (`add_guard`) are wired by name; the checks written for them use a stand-in with
+  the contract's calls and have not been run; the earth lane's own node is not on this branch.
 - A second player's pieces were tried as records of slot 1, not with a second player.
 - In the e2e the coin and half the stone are given by code, the player is set down where he would walk to, and the view is turned by writing the camera's angles.
 
