@@ -20,13 +20,13 @@
   "damp": {"rain": 0.55, "storm": 0.85, "snow": 0.3, "blizzard": 0.55, "fog": 0.05},
   "carry": {"from_ms": 4.0, "full_ms": 14.0, "reach_m": 14.0},
   "pace": {
-    "mud": {"foot": 0.12, "horse": 0.22, "cart": 0.45, "host": 0.35},
-    "snow": {"foot": 0.25, "horse": 0.2, "cart": 0.5, "host": 0.45},
+    "mud": {"foot": 0.12, "mount": 0.22, "haul": 0.45, "host": 0.35},
+    "snow": {"foot": 0.25, "mount": 0.2, "haul": 0.5, "host": 0.45},
     "paved_share": 0.2,
     "floor": 0.4
   },
   "mud_from": 0.25,
   "pass": {"hard": 0.35, "shut": 0.65},
-  "ice": {"man": 0.3, "horse": 0.6, "cart": 0.85},
+  "ice": {"man": 0.3, "mount": 0.6, "haul": 0.85},
   "lightning_h": 0.04
 }
