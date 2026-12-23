@@ -1,0 +1,5 @@
+# Request 1223_194320_key-looks-b
+- lane: key-looks-b
+- branch: claude/prod-key-looks
+- commit: b86fa50b6af8929f77a30ba7b5e4f04282e5a645
+- suites: test_key_by_the_look test_n_needs_e2e test_n_family_e2e test_n_land_e2e test_grounded_props test_prop_collision test_overhaul_p6b_live_combat test_bout_and_guard test_valley_mounts test_w_craft_live test_w_travel_live test_w_lord_live test_w_court_live test_z_audit2 test_z_belorgard_fit test_controls_remap_journey test_input_prompt_words test_z_first_hour test_every_script_loads test_m_deeds_live test_pad_pages test_valley_deeds_live test_flagon_night_counts test_onward_villages test_site_puzzles_by_hand test_first_morning
