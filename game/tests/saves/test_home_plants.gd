@@ -8,6 +8,7 @@ extends SceneTree
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const DIR := "res://tests/saves/fixtures/released/"
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const Stock := preload("res://world/nature/tree_stock.gd")
 
 var fails := 0
 var tmp := ""
@@ -35,7 +36,7 @@ static func plants(lv: LivingValley) -> Array:
 		var tree: bool = ow.bank.is_tree(kind)
 		for xf0: Transform3D in b[k]:
 			var xf := FloraField.pose(xf0, tree)
-			out.append([kind, xf.origin, float(TreeStock._row(ow.bank, kind, xf)["radius_m"]) if tree else 0.3, tree])
+			out.append([kind, xf.origin, float(Stock._row(ow.bank, kind, xf)["radius_m"]) if tree else 0.3, tree])
 	return out
 
 
@@ -111,7 +112,7 @@ func _run() -> void:
 	var spoil := OS.get_cmdline_user_args().has("plant=1")
 	tmp = OS.get_user_data_dir().path_join("home_plants_test")
 	DirAccess.make_dir_recursive_absolute(tmp)
-	for old: String in ["home_land_seed7_f3", "playtest-2026-12-21_valley_f3"]:
+	for old: String in ["home_land_seed7_f3", "playtest-2026-12-21_valley_f3", "playtest-2026-12-23_slopes_f3"]:
 		var p := tmp.path_join(old + ".rlmsav")
 		var f := FileAccess.open(p, FileAccess.WRITE)
 		f.store_buffer(FileAccess.get_file_as_bytes(DIR + old + ".rlmsav.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))

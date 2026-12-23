@@ -279,8 +279,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# Belorgard's ground, plots and growth are the journey's home land, whatever the switches say today: the houses, chests and
 	# heroes of its saves stand on it. (A country of another seed does not yet join its rim: owed before the country is on.)
 	var ground_seed := world_seed_val
-	if session != null and hamlet_idx == 0:
-		ground_seed = session.home_land_seed
+	var land_rev := ValleySession.GROUND_REV
+	if session != null:
+		land_rev = session.home_land_rev        # the other hamlets' own basins as well: all are cut from one field
+		if hamlet_idx == 0:
+			ground_seed = session.home_land_seed
 
 	_clear_roots()
 	structures.clear()
@@ -304,7 +307,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 	# 2. Prepare the valley's design, its site plan and the voxel ground (ValleyLandscapeBuilder.prepare).
 	landscape = _LandscapeBuilderT.new()
-	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
+	landscape.prepare(ground_seed, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision), land_rev)
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
