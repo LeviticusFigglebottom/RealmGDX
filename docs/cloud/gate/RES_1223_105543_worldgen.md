@@ -1,4 +1,4 @@
-# Result 1223_105543_worldgen (part, 5 to come, 11:01 UTC, by GT3)
+# Result 1223_105543_worldgen (part, 3 to come, 11:03 UTC, by GT3)
 - branch: claude/prod-worldgen-lands @ c22ba2b4c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_region_plan: only the three RGN-D3 digests differ, and two runs give the same new values (not blessed here); the cold world has enough lands again (RGN-F1 green):**
@@ -8,7 +8,7 @@ seed7_default 3685559d0d0869b7226731e5dbe324ed91c6c7e2c13c16463a781c997fa2b021
 seed424242_tiny_cold cdcf0a11cb19c0fb021a8a4ec70f15ebd6b5b8b94934d2877a944fcdbb9e1108
 ```
 
-1 pass, 3 not; SCRIPT ERROR 0; leaks at exit: none
+2 pass, 3 not; SCRIPT ERROR 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ seed424242_tiny_cold cdcf0a11cb19c0fb021a8a4ec70f15ebd6b5b8b94934d2877a944fcdbb9
 | test_region_lands_seeds_40_tiny | PASS | 223 | - | 4 |
 | test_region_plan | **red** | 86 | 1.9 | 3 |
 | test_region_plan.run2 | **red** | 102 | 1.9 | 3 |
+| test_region_sites | PASS | 247 | 2.8 | 3 |
 
 test_region_lands_seeds_40_medium:
 ```
