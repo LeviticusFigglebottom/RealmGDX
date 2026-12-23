@@ -1905,6 +1905,13 @@ a decree war. When the siege of a **player's** capital succeeds while the realm 
 otherwise the town falls and the realm with it (`RealmFell`), and the player lives on as a subject. A player's realm is not
 annexed in peace. No draw anywhere; only worlds with a decree war or a player on a throne are touched.
 
+`leave_league 15` (cloud U; a1 = a town of the realm it is against; applied at once): the ruler's treaties of that league go, and each partner's ruler thinks 150 the
+worse of him. It is the answer "no" to a **call to arms** (`war_calls`: a league partner of a realm a player rules is at war with their threat). `declare_war` is the
+answer "yes", and for a called war it needs no common border. Three days (`kCallDays`, counted from the war, the treaty or the reign, whichever is last) without an answer leave the
+league for him: the same event with payload[1] = 0. Refusal: `DR_NO_PARTNER`. **A realm a player rules draws as before but acts only by decree:** no war, league, union or peace of
+its own (`faction_decide`, `played`). **A war another ruler declares on it** (`war_brought`) stands as that ruler's `declare_war` directive on its capital, so the rules of
+a decree war hold for both sides, and `war_answer` also brings the player's own league. No format change: directives, treaties and events as before.
+
 ### 20.9 Live politics cadence (staged, 2026-12-18)
 
 At the live time scale (1 game day ≈ 30 real minutes) the monthly faction/injector pass (P7) runs once every ~15 real

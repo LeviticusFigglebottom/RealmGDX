@@ -42,6 +42,9 @@ const WAR_ID := "declare_war"
 ## Cloud U: a small crown's league against a neighbour that outweighs it (Chronicle DIR_CALL_LEAGUE). One choice for each such
 ## neighbour, "call_league:<town>"; applied at once.
 const LEAGUE_ID := "call_league"
+## "leave_league:<town>": out of the league against that town's realm (Chronicle DIR_LEAVE_LEAGUE); the answer to a call to arms he will not follow.
+const LEAVE_ID := "leave_league"
+const LEAVE_KIND := 15
 const LEAGUE_KIND := 14
 
 
@@ -57,7 +60,7 @@ static func is_directive(directive_id: String) -> bool:
 			return true
 	if directive_id.begins_with("terms_") and directive_id.get_slice(":", 1).is_valid_int():
 		return TERMS.any(func(t: Dictionary) -> bool: return String(t["id"]) == kind_of(directive_id))
-	return (directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":")) and directive_id.get_slice(":", 1).is_valid_int()
+	return (directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":")) and directive_id.get_slice(":", 1).is_valid_int()
 
 
 ## Chronicle refusal tokens (DirectiveReject) in the words a player reads.
@@ -379,7 +382,17 @@ func league_options(player_slot: int) -> Array[Dictionary]:
 			if would.is_empty():
 				row["hint"] = row["reason_text"]
 		out.append(row)
+		if not bound.is_empty():
+			out.append({"id": "%s:%d" % [LEAVE_ID, int(t.get("settlement", 0))], "kind": LEAVE_KIND, "label": ValleyWarCampaign.words("league.leave") % them, "realm_name": them,
+				"target": int(t.get("settlement", 0)), "enabled": true, "reason": "", "reason_text": "", "hint": ValleyWarCampaign.words("league.leave_hint")})
 	return out
+
+
+## The calls to arms of league partners the slot's ruler has not answered (Chronicle.war_calls).
+func calls(player_slot: int) -> Array:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	return ch.call(&"war_calls", pid) if ch != null and pid != 0 and ch.has_method(&"war_calls") else []
 
 
 ## Issues directive `directive_id` for `player_slot`. Goes CommandBus -> Chronicle.submit_directive; with
@@ -388,7 +401,7 @@ func league_options(player_slot: int) -> Array[Dictionary]:
 func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dictionary:
 	var kind_row := {}
 	var war_town := 0
-	if directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with("terms_"):
+	if directive_id.begins_with(WAR_ID + ":") or directive_id.begins_with(LEAGUE_ID + ":") or directive_id.begins_with(LEAVE_ID + ":") or directive_id.begins_with("terms_"):
 		war_town = int(directive_id.get_slice(":", 1))
 	for k: Dictionary in TERMS:
 		if String(k["id"]) == kind_of(directive_id):
@@ -398,6 +411,8 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 			kind_row = k
 	if directive_id.begins_with(LEAGUE_ID + ":"):
 		kind_row = {"id": LEAGUE_ID, "kind": LEAGUE_KIND}
+	if directive_id.begins_with(LEAVE_ID + ":"):
+		kind_row = {"id": LEAVE_ID, "kind": LEAVE_KIND}
 	if kind_row.is_empty():
 		return _fail(player_slot, "bad_kind")
 	for o: Dictionary in options(player_slot):

@@ -191,7 +191,7 @@ a small crown mostly loses the wars it begins.
   are at war with nobody; no more than `politics.war_league_max` (3) march, the strongest first, so a league is a match for an empire and not half a world.
 - **What it is:** treaties in the Chronicle (`DIR_CALL_LEAGUE` 14), saved with it. The partners man his walls, and when he declares war on that neighbour their men stand in **his** host at 08:00.
   Seed 11, the beset crown: 40 men become 160. Shattered Provinces, seed 6: 40 become 246 against 247. The war's own row counts them before the click.
-- **What it does not do yet:** a partner cannot be asked for coin, does not call on you for its own wars, and does not leave when you lose. Refusals: `DR_NO_PARTNER` 17, `DR_NOT_FEARED` 18.
+- **What it does not do yet:** a partner cannot be asked for coin and does not leave when you lose (its own calls: "The wars he did not begin"). Refusals: `DR_NO_PARTNER` 17, `DR_NOT_FEARED` 18.
 - **A player's ruler no longer falls in a battle he never saw.** The Chronicle named a bold ruler commander of his host, a player's too; its dice could kill him while he sat at the inn, and the
   crown went to a stranger. An officer leads a player's host now (`commander`, apply.cpp); neither a battle's nor a town fire's lot takes a player.
 - Tests: `war_terms_test` [11] and [12]; `game/tests/war/test_small_crown.gd` (two worlds: a league that had formed by itself, and one he calls; `U_SMALL_ONLY=formed|called`).
@@ -202,3 +202,15 @@ a small crown mostly loses the wars it begins.
   **what is open to this player now and where**: a ruler, a soldier of the host and a bystander read the same war and different roads into it.
 - **A reign never ends without a word:** whatever took the crown (a claimant, a rising, a union, a war) is told once, on a card, in the history's own words for it.
 - **Photograph:** the card at the map table on the evening of a declaration; the league's row; the host leaving with several realms' banners. **Missing:** the partners' own colours on their men; envoys as bodies.
+
+## The wars he did not begin (2026-12-23, `claude/cloud-u-whole`)
+
+- **Nothing is done in his name.** The Chronicle decided for a player's realm as for any other: in three reigns of sixty years it declared six wars he never ordered, and could sign a peace, join a
+  league or swallow a neighbour. It still makes the draws (nothing else in the month shifts) and no longer acts on them.
+- **A war brought to him** is the same large event as his own: a herald's card with both hosts by number and who stands beside him, the levy called out the same evening, the march at 08:00, those who
+  fear the attacker and his own league in his host, a battle, a siege, terms. "Call a league tonight" stands on the card where somebody would answer.
+- **A league partner calls to arms:** a rider's card with three hosts by number and the last hour for an answer. March (his war too, border or not), stay at home (out of the league, and
+  remembered), or let the rider wait: asked again a day later, and after three days the silence is the answer. The decrees page has the same two roads.
+- Tests: `war_terms_test` [13], [14], [15]; `game/tests/war/test_war_brought.gd` CALL and BROUGHT (the attacker's order is a labelled setup, `Chronicle.debug_declare_war`).
+- **Not done:** a partner cannot be sent coin instead of men; an ally's host does not march at his side as bodies of its own colours; the enemy can still let a war go without asking him.
+- **Photograph:** the herald's card; the rider's card. **Missing bodies:** a herald at the gate, the rider and his horse.

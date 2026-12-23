@@ -87,7 +87,9 @@ static func open_to(c: ValleyWarCampaign, slot: int, w: Dictionary, rules: bool,
 		if desk != null:
 			if desk.terms_options(slot).any(func(o: Dictionary) -> bool: return bool(o.get("enabled", false)) and not String(o.id).begins_with("terms_recall")):
 				out.append(_w("do.terms"))
-			var lg := desk.league_options(slot)
+			for k: Dictionary in desk.calls(slot):
+				out.append(_w("do.call") % [String(k.partner_name), String(k.threat_name), ValleyWarCampaign.when(int(k.until), c._now())])
+			var lg := desk.league_options(slot).filter(func(o: Dictionary) -> bool: return String(o.id).begins_with(DirectiveDesk.LEAGUE_ID))
 			for o: Dictionary in lg:
 				if not (o.get("bound", []) as Array).is_empty():
 					out.append(_w("do.league_stands") % [String(o.realm_name), DirectiveDesk.answer_men(o.bound)])
