@@ -70,6 +70,7 @@ var restored_echo: Dictionary = {}
 var day_runs := 0
 var hands: ValleyHands = null           # the hired hands (valley_hands.gd)
 var angling: ValleyAngling = null       # the rod in hand (valley_angling.gd)
+var hunt: ValleyHunt = null             # the valley's own beasts, hunted (valley_hunt.gd)
 
 var _written_bp: Dictionary = {}     # good -> the multiplier this node last wrote to the market
 var _card: InteractionCardPresenter = null
@@ -145,6 +146,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 			_place(row_v as Dictionary)
 		hands = ValleyHands.new(self)
 		angling = ValleyAngling.new(self)
+		hunt = ValleyHunt.make(self)
 		_place(ValleyHands.data().get("place", {}) as Dictionary)
 	_bind_clock()
 	_bind_surfaces()
@@ -318,7 +320,7 @@ func _new_shared() -> Dictionary:
 
 static func _new_slot() -> Dictionary:
 	return {"rent_until": -1, "hens": 0, "goats": 0, "fed_day": -1, "eggs": 0, "milk": 0,
-		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "best_g": 0, "sold": {}}
+		"caught": 0, "dug": 0, "hunted": 0, "harvested": 0, "best_g": 0, "scraps": 0, "sold": {}}
 
 
 func _ensure_slot(slot: int) -> Dictionary:
@@ -1208,6 +1210,12 @@ func interact(t: Dictionary) -> bool:
 		return false
 	if angling.out_for(_slot()):
 		angling.press()
+		return true
+	if id.begins_with(ValleyHunt.PREFIX):
+		last_result = hunt.dress(_slot(), id)
+		last_line = String(last_result["line"])
+		_toast(last_line)
+		worked.emit(_slot(), "dress", last_result)
 		return true
 	open_card(_slot(), id)
 	return true
