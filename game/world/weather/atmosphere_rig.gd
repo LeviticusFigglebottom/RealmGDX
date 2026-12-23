@@ -326,6 +326,12 @@ static var NIGHT_FILL := 0.16
 ## Round ten: the environment's glow strength at full night, so lit windows halo and read from across the valley.
 static var NIGHT_WINDOW_GLOW := 0.9
 
+const HAZE_UNDER_SKY := 0.9            # the lightest a land's haze gets by fair day, as a share of the sky over its mountains
+
+static func _luma(c: Color) -> float:
+	return c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
+
+
 static func night_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
 		return 1.0 - smoothstep(4.3, 5.9, hour_f)
@@ -912,6 +918,17 @@ func _apply_lighting(hour_f: float) -> void:
 				fog_dens = lerpf(maxf(fog_dens, _biome_fog_dens), _biome_fog_dens, day_t)
 				fog_col = fog_col.lerp(_biome_fog_col, 0.8 * day_t * (1.0 - 0.65 * maxf(golden_t, rose_factor_for_hour(hour_f))))      # the evening colours every land's haze
 				fog_aerial = lerpf(fog_aerial, 0.16, day_t)
+				# One rule for every land (test_land_haze): a mountain stands darker than the sky over it, never a pale wall. By day
+				# the haze is held under the sky's own lightness ten degrees up; at dawn and dusk it takes the colour of the sky behind
+				# it, on that side, and the sun's glow is not laid over it a second time.
+				var sky_up := _luma(sky_top.srgb_to_linear().lerp(sky_hor.srgb_to_linear(), 0.62))
+				var fog_lin := fog_col.srgb_to_linear()
+				var over := _luma(fog_lin) / maxf(sky_up * HAZE_UNDER_SKY, 0.0001)
+				if over > 1.0:
+					fog_col = fog_col.lerp((fog_lin / over).linear_to_srgb(), day_t)
+				var low_sun := maxf(golden_t, rose_factor_for_hour(hour_f))
+				fog_aerial = lerpf(fog_aerial, 0.75, low_sun * day_t)
+				fog_scatter *= 1.0 - 0.9 * low_sun * day_t
 			else:
 				fog_dens = maxf(fog_dens, _biome_fog_dens)
 				fog_col = fog_col.lerp(_biome_fog_col, 0.55 * day_t)

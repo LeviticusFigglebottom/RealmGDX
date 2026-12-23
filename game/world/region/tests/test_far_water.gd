@@ -41,7 +41,10 @@ func _past_edge(d: RegionDesign, s: String) -> void:
 			var far := maxf(absf(line[k].x), absf(line[k].y)) - edge
 			if far < 0.0:
 				if not road:
-					step = maxf(step, absf(line[k].z - d.water_at(line[k].x, line[k].y)))
+					var off := absf(line[k].z - d.water_at(line[k].x, line[k].y))
+					if off > 0.3:
+						print("     world %s: at (%.1f, %.1f) the course has %.2f, the design %.2f, its river's edge %.1f m off" % [s, line[k].x, line[k].y, line[k].z, d.water_at(line[k].x, line[k].y), d._query_river_info(line[k].x, line[k].y).x])
+					step = maxf(step, off)
 			elif far < RegionDesign.RIM_FROM_M:
 				var cell := VoxelOverworld._ring_stream(d, ways, line[k].x - 8.0, line[k].y - 8.0, 16.0)
 				var mid := cell[2 * (VoxelOverworld.RING_FINE + 1) + 2]

@@ -535,7 +535,11 @@ func _setup_river() -> void:
 		var gi := _add_gap(float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94, 70.0, -1.0)
 		var w_end := float(hw[a])
 		_edge_ways.append([pts[a], Vector2(dx, dz), gi, s2[a], grade if end == 0 else -grade, w_end, false])
-		for k in range(1, steps + 1):
+		# One that leaves the bounds at a slant needs more of them to come past the pages' edge.
+		var more := steps
+		while more < steps + 24 and absf(float(pts[a].y) + dz * float(more) * 16.0 - dx * _gap_off(gi, float(more) * 16.0)) < ext + 32.0:
+			more += 1
+		for k in range(1, more + 1):
 			var d := float(k) * 16.0
 			var off := _gap_off(gi, d)
 			var px := float(pts[a].x) + dx * d + dz * off
@@ -1059,7 +1063,14 @@ func _setup_roads() -> void:
 			# The pass winds, and the road with it.
 			var gi := _add_gap(float(pe.x), float(pe.y), dx, dz, 16.0, 96.0, 0.86, 80.0, -1.0)
 			_edge_ways.append([pe, Vector2(dx, dz), gi, 0.0, 0.0, 3.0, true])
-			for q in range(1, int(ceil((ext - half + 48.0) / 6.0)) + 1):
+			var qn := int(ceil((ext - half + 48.0) / 6.0))
+			for more in 40:                 # one that leaves at a slant needs more to come past the pages' edge
+				var last := float(qn) * 6.0
+				var lo := _gap_off(gi, last)
+				if maxf(absf(float(pe.x) + dx * last + dz * lo), absf(float(pe.y) + dz * last - dx * lo)) >= ext + 12.0:
+					break
+				qn += 1
+			for q in range(1, qn + 1):
 				var off := _gap_off(gi, float(q) * 6.0)
 				poly.append(Vector2(float(pe.x) + dx * float(q) * 6.0 + dz * off, float(pe.y) + dz * float(q) * 6.0 - dx * off))
 			if end == 1:

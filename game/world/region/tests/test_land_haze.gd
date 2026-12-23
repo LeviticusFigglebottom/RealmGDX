@@ -10,7 +10,8 @@ const UP_DEG := [4.0, 10.0]                  # how high the skyline stands over 
 const BY_DAY := 1.0                          # a ridge at most this much of the sky's lightness over it (linear) by day ...
 const AT_RIM := 1.04                         # ... and at the very horizon
 const AT_DUSK := 1.06
-const HUE_OFF := 0.09                        # at dusk, the last ridge's hue off the sky's on that side (difference of rgb shares)
+const HUE_OFF := 0.09                        # at dusk, the haze's hue off the sky's on that side (difference of rgb shares)
+const STONE := 0.18                          # white chalk and snow may outshine the sky: the haze is judged on stone no lighter than this
 const FORM := 0.13                           # what is left of the last ridge's own light and shade behind the haze
 const OLD_MOOR := {"fog_color": "#a8b0b8", "fog_density": 0.003}
 
@@ -79,6 +80,7 @@ func _measure(land: Dictionary, air: Dictionary, h: float) -> Dictionary:
 	var rock: Array = (land.get("ground", {}) as Dictionary).get("rock", ["#808080"])
 	for hx: String in rock:
 		stone += _v(Color(hx).srgb_to_linear()) / float(rock.size())
+	stone *= minf(1.0, STONE / maxf(_light(stone), 0.0001))
 	var around := _v(sky.sky_top_color.srgb_to_linear()).lerp(_v(sky.ground_horizon_color.srgb_to_linear()), 0.5) * env.ambient_light_energy
 	var pale := 0.0
 	var hue := 0.0
@@ -96,7 +98,7 @@ func _measure(land: Dictionary, air: Dictionary, h: float) -> Dictionary:
 				var ridge := lit.lerp(haze, 1.0 - exp(-r * env.fog_density))
 				pale = maxf(pale, _light(ridge) / _light(over) / (AT_DUSK if h >= 17.0 else (AT_RIM if up < 5.0 else BY_DAY)))
 				if r == RIDGES[-1]:
-					var d := ridge / maxf(ridge.x + ridge.y + ridge.z, 0.0001) - over / maxf(over.x + over.y + over.z, 0.0001)
+					var d := haze / maxf(haze.x + haze.y + haze.z, 0.0001) - over / maxf(over.x + over.y + over.z, 0.0001)
 					hue = maxf(hue, maxf(absf(d.x), maxf(absf(d.y), absf(d.z))))
 	return {"pale": snappedf(pale, 0.001), "form": snappedf(exp(-RIDGES[-1] * env.fog_density), 0.001), "hue": snappedf(hue, 0.001)}
 
