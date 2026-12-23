@@ -27,7 +27,7 @@
     "doc": "What each work needs, who sells it, and its price. A bought tool is a thing in the pack (ItemLedger item `kit.<thing>`, items.json things): carried, it does the work; sold, lost or left in a chest, it does not.",
     "rod": {"name": "a hazel rod and a tin of worms", "price_cp": 12, "seller": "The miller's boy", "gear": "rod_worm", "thing": "fishing_rod"},
     "pick": {"name": "a quarry pick", "price_cp": 30, "seller": "The quarry's foreman", "thing": "quarry_pick"},
-    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow", "gives": "wpn.ranged.shortbow", "doc": "Hers is a real shortbow, held in the hand and shot (ValleyHunt); any bow of his own does as well. An older save's kit.hunting_bow still counts for the two hours in the wood. She never sells it for less than a shop would pay for it that day (ValleyLand.tool_price)."},
+    "bow": {"name": "a hunting bow and arrows", "price_cp": 45, "seller": "The warden at the spoor post", "thing": "hunting_bow", "gives": "wpn.ranged.shortbow", "mark": "the warden", "doc": "Hers is a real shortbow, held in the hand and shot (ValleyHunt); any bow of his own does as well. An older save's kit.hunting_bow still counts for the two hours in the wood. It is cheap because it bears her mark: no shop buys it (ItemTrade.MARK_KEY)."},
     "hoe": {"name": "a hoe", "price_cp": 0, "seller": "The barn's farmer", "doc": "Comes with the strip."}
   },
   "field": {

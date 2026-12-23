@@ -19,9 +19,12 @@ With a bow in hand, a thrown weapon or a bolt he can take a deer, a boar or a ra
 - A beast killed is gone from the country for 24 days, over loads too, and deer and boar come off the same stock as the hunting
   ground's own two hours: a wood hunted hard is an empty one. The buyer's glut bounds the rest.
 
-The hunting ground's card stays, for who has no bow in hand or no patience. The stag herd by the east wood (combat lane) and the
-hunter's blind (wilderness sites) are as they were; **three ways remain of the four QA counted, and which of them should go is for
-the lead**: I would let the blind tell where the herds stand today, and nothing else.
+**One trade, one card** (SP's order 3). The spoor post by the wood and the hunter's blind each had a card of their own beside the
+hunting ground's; both are the hunting ground now. The card reads the tracks ("deer, 110 paces to the south"), which is where the
+nearest herd really stands; offers two hours in the wood for who has no patience; and by day the warden sells a bow. That bow is a
+shortbow that goes into the hand and shoots; it costs 45, bears her mark, and no shop buys it on. Any bow of his own does as well.
+What he brings back goes to the one produce buyer. The stag herd (combat lane) and lane Y's hunting lodge are not mine; Y, the seam for
+yours (A05) is `ValleyHunt`: add a beast to `land.json` `stalk.beasts` and it can be shot and dressed.
 
 ## Proof: `test_n_hunt_e2e`
 
