@@ -582,7 +582,8 @@ static func is_narration(text: String) -> bool:
 	if t.length() < 8:
 		return false
 	var first := t.substr(0, 1)
-	return first == first.to_upper() and first != first.to_lower() and (t.ends_with(".") or t.ends_with("!")) and t.contains(" ")
+	var last := t.trim_suffix("\"")          # (it may end on what somebody says)
+	return first == first.to_upper() and first != first.to_lower() and (last.ends_with(".") or last.ends_with("!")) and t.contains(" ")
 
 
 ## Which part of a long line is on show at the record's age.

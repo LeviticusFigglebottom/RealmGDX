@@ -41,6 +41,9 @@ var strokes_shown := 0
 var _pose := {"arm": Vector3.ZERO, "turn": 0.0, "lean": 0.0, "out": 0.0}
 var _since := 9.0                      # seconds since the last blow fell
 var _last := ""
+var _false_s := 0.0                   # the stroke he is in is a false one, and turns this long before it lands (0: it is what it seems)
+var _spoke := false                    # something was said in this step
+var _warned := false                   # what stands on the strip is the warning of a blow
 var _walked := 0.0
 var _was := Vector3.ZERO
 var _shield_home := Transform3D.IDENTITY
@@ -301,9 +304,18 @@ func _run(dt: float) -> void:
 		_home(_line("yielded"), "retreated")
 		return
 	var n0 := swing_n
+	var t0 := turned_n
+	_spoke = false
+	var warned := _warned
 	step()
+	if swing_n != n0 or turned_n != t0:
+		if _spoke:
+			_warned = true
+		elif warned:
+			_hush()                        # the warning of the blow before must not stand under this one
 	if swing_n != n0:
 		strokes_shown += 1
+		_false_s = float(_cur.get("turns_s", 0.0)) if not (_cur.get("into", {}) as Dictionary).is_empty() else 0.0
 	if String(_cur.get("stroke", "")) != "" and active:      # (a false stroke turns into the other while it is up)
 		_last = String(_cur.stroke)
 	if fight.phase > 0:                    # (a blow moves the phase, between two frames)
@@ -336,8 +348,17 @@ func _home(line: String, status := "retreated") -> void:
 	hz.record_live_duel(_striker, status, strokes_shown)
 
 
+func _hush() -> void:
+	_warned = false
+	var strip := hz.get_slot_caption_strip(_striker) if is_instance_valid(hz) else null
+	if strip != null:
+		strip.clear_captions()
+
+
 func _say(t: String) -> void:
 	super._say(t)
+	_spoke = true
+	_warned = false
 	if t.strip_edges() != "" and is_instance_valid(hz):
 		var strip := hz.get_slot_caption_strip(_striker)
 		if strip == null:
@@ -370,6 +391,8 @@ func _on_dust(at: Vector3, much: float) -> void:
 ## The moment he is in, as VaultWardenBody knows it: [state, t]. Pure, from the record and the clocks (tests read it).
 func moment(rec: Dictionary, walking: bool) -> Array:
 	if active and not rec.is_empty():
+		if float(rec.hold_t) > VaultWardenBody.SWING_S and _false_s > 0.0:
+			return ["feint", VaultWardenBody.false_t(float(rec.windup_s) - float(rec.hold_t), float(rec.windup_s), _false_s)]
 		if float(rec.hold_t) > 0.0 and VaultWardenBody.STROKES.has(_last):
 			return [_last, VaultWardenBody.stroke_t(float(rec.windup_s) - float(rec.hold_t), float(rec.windup_s))]
 		if _falling >= 0.0 and _falling < 1.2:
@@ -419,17 +442,24 @@ func _show(dt: float) -> void:
 	_body.position = piv.position
 	_body.rotation.y = _body_yaw
 	var m := moment(rec, walking)
+	_body.visor("out" if done != "" and _kneel < 0.0 else "")     # he has given the seal and his watch is over
 	_body.show_moment(String(m[0]), float(m[1]), dt)
 	_light(m, dt)
 
 
-## The cold light behind the visor: low while he waits, gathering through a wind-up, out when he has knelt.
+const VISOR_COLOR := {"cold": Color("#5ad4ff"), "amber": Color("#ffa52e"), "green": Color("#6fe39a"), "out": Color("#5ad4ff")}
+
+
+## How strong the light behind the visor is: low while he waits, gathering through a wind-up, out when his watch is over.
+## Its colour is the body's (VaultWardenBody.light_in).
 func visor_light(m: Array) -> float:
 	var t := float(m[1])
+	if String(m[0]) == "feint":
+		return lerpf(1.0, 2.2, smoothstep(0.0, VaultWardenBody.FALSE_UP, t))
 	if VaultWardenBody.STROKES.has(String(m[0])):
 		return lerpf(1.0, 2.2, smoothstep(0.0, VaultWardenBody.HELD, t)) if t < VaultWardenBody.LANDS else lerpf(2.2, 1.0, clampf((t - VaultWardenBody.LANDS) * 4.0, 0.0, 1.0))
 	if String(m[0]) == "kneel":
-		return 0.0 if done != "" and _kneel > KNEEL_S else 1.0 - t
+		return 1.0
 	return 0.0 if done != "" else 1.0
 
 
@@ -443,6 +473,7 @@ func _light(m: Array, dt: float) -> void:
 	l.global_position = _body.point("visor") + _body.global_basis.z * 0.5
 	_glow = lerpf(_glow, VISOR_ENERGY * visor_light(m), 1.0 - exp(-14.0 * dt))
 	l.light_energy = _glow
+	l.light_color = l.light_color.lerp(VISOR_COLOR[_body.light_in(String(m[0]), float(m[1]))], 1.0 - exp(-14.0 * dt))
 
 
 # ------------------------------------------------------------------ the statue

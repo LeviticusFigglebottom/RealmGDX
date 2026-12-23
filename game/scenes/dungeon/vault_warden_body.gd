@@ -3,12 +3,17 @@ extends Node3D
 ## The Vault Warden as he is seen: a man who stood so long that he became his own statue (tools/creatures/monsters_boss.py).
 ## Whoever runs his fight says which moment he is in; this shows it, and lets the hall feel it: grit falls from his joints,
 ## dust jumps from the flagstones under each step, the light behind his visor gathers before a blow (the shader's), and when
-## he has knelt it goes out. Feet at this node's origin, facing +z, 2.6 m. Two draw calls for him and his dust, one for the
+## he has knelt it turns green, for he yields. Feet at this node's origin, facing +z, 2.6 m. Two draw calls for him and his dust, one for the
 ## shield where it lies.
 ##
 ##   show_moment(state, t, dt)   state: plinth step_down stand walk reel shield_falls kneel, or a stroke (STROKES); t 0..1.
 ##                               In a stroke the wind-up is 0 .. LANDS, the blow lands at LANDS, the rest is follow-through.
 ##   stroke_t(gone, total)       a wind-up's own time turned into t: up in RAISE_S, held, down in SWING_S.
+##   show_false(gone, total, turns_s, dt)   the false overhead: raised like the true one until `turns_s` before it lands, then
+##                               he drops behind it and it is the great sweep. After `total` go on with "great_sweep" from LANDS.
+##   visor(light)                cold | amber | green | out; "" (the start) leaves it to the moment: amber in a great sweep and
+##                               from the turn of a false overhead, green once he has knelt, cold in all others. Out: the seal
+##                               he held out is taken as well.
 
 signal step(foot: int, at: Vector3)            # 0 left, 1 right: it has just come down
 signal dust(at: Vector3, much: float)
@@ -19,6 +24,9 @@ const RAISED := 0.36
 const HELD := 0.5
 const RAISE_S := 0.45
 const SWING_S := 0.24
+const FALSE_TURN := 0.45                       # in the clip `feint`: up to here it is the overhead
+const FALSE_UP := 0.28
+const LIGHTS := {"cold": "wakeful", "amber": "amber", "green": "green", "out": "spent"}      # a coat each
 const GRAINS := 72
 const GRAVITY := 7.0
 
@@ -37,7 +45,7 @@ var _was := Vector3.INF
 var _foot := -1
 var _state := ""
 var _t := 0.0
-var _spent := 0.0
+var _light := ""                                # what visor() asked for
 var _grit: MultiMeshInstance3D = null
 var _grains: Array[Dictionary] = []
 var _next := 0
@@ -98,6 +106,33 @@ static func stroke_t(gone: float, total: float) -> float:
 	return lerpf(RAISED, HELD, clampf((gone - up) / maxf(total - SWING_S - up, 0.05), 0.0, 1.0))
 
 
+func visor(light: String) -> void:
+	_light = light if LIGHTS.has(light) else ""
+
+
+## The light behind the visor in this moment: a key of LIGHTS.
+func light_in(state: String, t: float) -> String:
+	if _light != "":
+		return _light
+	if state == "great_sweep" and t <= LANDS + 0.1 or state == "feint" and t > FALSE_TURN:
+		return "amber"
+	return "green" if state == "kneel" and t > 0.8 else "cold"
+
+
+static func false_t(gone: float, total: float, turns_s: float) -> float:
+	var turn := maxf(total - turns_s, 0.05)
+	if gone < turn:
+		return lerpf(0.0, FALSE_UP, smoothstep(0.0, 1.0, gone / minf(RAISE_S, turn))) if gone < minf(RAISE_S, turn) else lerpf(FALSE_UP, FALSE_TURN, (gone - minf(RAISE_S, turn)) / maxf(turn - minf(RAISE_S, turn), 0.01))
+	return lerpf(FALSE_TURN, 1.0, clampf((gone - turn) / maxf(turns_s - SWING_S, 0.05), 0.0, 1.0))
+
+
+func show_false(gone: float, total: float, turns_s: float, dt: float) -> void:
+	if total - gone > SWING_S:
+		show_moment("feint", false_t(gone, total, turns_s), dt)
+	else:
+		show_moment("great_sweep", stroke_t(gone, total), dt)
+
+
 func show_moment(state: String, t: float, dt: float) -> void:
 	if _with == null:
 		return
@@ -110,15 +145,14 @@ func show_moment(state: String, t: float, dt: float) -> void:
 		moved = Vector2(global_position.x - _was.x, global_position.z - _was.z).length()
 	_was = global_position
 	walked += moved
-	var held := state in STROKES or state in ["step_down", "reel", "shield_falls", "kneel"]
+	var held := state in STROKES or state in ["feint", "step_down", "reel", "shield_falls", "kneel"]
 	var fade := 0.10 if state in STROKES else 0.22
 	body.advance(_play, state, dt, moved, fade)
 	if held:
 		_play.phase = clampf(t, 0.0, 1.0)
 	other.visible = false
-	_spent = move_toward(_spent, 1.0 if state == "kneel" and t > 0.8 else 0.0, dt * 1.5)
 	body.begin()
-	body.add(Transform3D.IDENTITY, _play, 1 if _spent > 0.5 else 0)
+	body.add(Transform3D.IDENTITY, _play, maxi(0, body.model.coats.find(String(LIGHTS[light_in(state, t)]))))
 	body.finish()
 	_feel(state, t, dt)
 	_state = state
@@ -160,7 +194,7 @@ func _shield_step(dt: float) -> void:
 	_shield.finish()
 
 
-## Where a point of him is now, in the world: weapon_r weapon_l halberd_tip halberd_edge visor head shield foot_l foot_r.
+## Where a point of him is now, in the world: weapon_r weapon_l halberd_tip halberd_edge visor head shield seal foot_l foot_r.
 func point(what: String) -> Vector3:
 	var clip := String((_bare if two_handed else _with).model.clip_names[_play.clip]) if _with != null else "stand"
 	var id := "vault_warden_bare" if two_handed else "vault_warden"

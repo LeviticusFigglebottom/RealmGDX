@@ -10,6 +10,7 @@ extends SceneTree
 ##   VW8  in the fight no prompt offers E and the plates in the floor sleep; after it both are as before
 ##   VW10 to VW14  his words, what asking changes, beaten stays beaten and the plates know the seal, struck down he wakes at
 ##        the way in, who draws off is come for, and with his four fires lit he is relieved without a blow
+##   VW15 the words under a blow are that blow's
 ##   VW7  walking off yields, falling loses: no seal, he is home, and he can be taken on again; a save in mid-fight
 ##        gives no seal and leaves him to be fought
 ## godot --headless --path game --script res://scenes/dungeon/tests/test_vault_warden.gd -- --player-session
@@ -128,6 +129,20 @@ func _run() -> void:
 	var lit := _stroke(order.find("great_sweep"), "back")
 	_ok(shortest >= 0.6 and float(lit.tell) > float(tells.great_sweep) + 0.1, "VW4 the shortest tell is %.2f s; the sweep's %.2f s is %.2f with every brazier lit" % [shortest, tells.great_sweep, lit.tell])
 
+	# ---------------------------------------------------------------- VW15: what is said under a blow is of that blow
+	var warns := func(hush: bool) -> Array:
+		wf._told.erase("great_sweep")
+		wf._told["overhead"] = true
+		_stroke(order.find("great_sweep"), "back")
+		var under_sweep := _strip()
+		wf._warned = wf._warned and hush
+		_stroke(order.find("overhead"), "side")
+		return [under_sweep, _strip()]
+	var w1: Array = warns.call(true)
+	var w2: Array = warns.call(false)
+	_ok(String(w1[0]).begins_with("No guard will hold that.") and String(w1[0]).contains("The Vault Warden turns") and String(w1[1]) == "" and String(w2[1]).begins_with("No guard"),
+		"VW15 the sweep's warning opens with what to do and is gone under the next blow; planted: left alone it stands there still (%s)" % str(w1))
+
 	# ---------------------------------------------------------------- VW5
 	var nearest := 9.0
 	var pair := ""
@@ -241,9 +256,30 @@ func _run() -> void:
 	# ---------------------------------------------------------------- VW9
 	var missing := ["step_down", "stand", "shield_falls", "kneel", "plinth", "overhead", "left_cut", "right_cut", "thrust", "great_sweep"].filter(func(k: String) -> bool: return not seen.has(k))
 	_ok(wf._body != null and not piv.visible and missing.is_empty(), "VW9 he is seen as the stone knight and the plates are hidden; every moment of the fight was shown (missing: %s)" % str(missing))
-	_ok(_gathers() and wf.visor_light(["kneel", 1.0]) <= 0.0, "VW9 the light behind the visor gathers before a blow and is out when he has knelt")
+	_ok(_gathers() and wf.visor_light(["kneel", 1.0]) > 0.9 and wf.visor_light(["plinth", 0.0]) <= 0.0, "VW9 the light behind the visor gathers before a blow, stays while he kneels and is out when his watch is over")
+	_ok(_false_up(0.8) and not _false_up(0.0), "VW9 a false overhead goes up as `feint` and comes down as the great sweep; planted: with no false stroke marked it does not")
 	print("test_vault_warden: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+## A false stroke of 1.6 s that turns `turns` before it lands, seen through: the moments it shows.
+func _false_up(turns: float) -> bool:
+	var was := [wf.active, wf._last, wf._false_s]
+	wf.active = true
+	wf._last = "great_sweep"
+	wf._false_s = turns
+	var up := wf.moment({hold_t = 1.2, windup_s = 1.6, reel_kind = "", reel_t = 0.0, reel_s = 1.0}, false)
+	var turned := wf.moment({hold_t = 0.4, windup_s = 1.6, reel_kind = "", reel_t = 0.0, reel_s = 1.0}, false)
+	var lands := wf.moment({hold_t = 0.1, windup_s = 1.6, reel_kind = "", reel_t = 0.0, reel_s = 1.0}, false)
+	wf.active = was[0]
+	wf._last = was[1]
+	wf._false_s = was[2]
+	return String(up[0]) == "feint" and float(up[1]) <= VaultWardenBody.FALSE_TURN and String(turned[0]) == "feint" and float(turned[1]) > VaultWardenBody.FALSE_TURN and String(lands[0]) == "great_sweep"
+
+
+func _strip() -> String:
+	var strip := hz.get_slot_caption_strip(0)
+	return "" if strip == null or strip._active_captions.is_empty() else String(strip._active_captions[0].raw_text)
 
 
 func _gathers() -> bool:

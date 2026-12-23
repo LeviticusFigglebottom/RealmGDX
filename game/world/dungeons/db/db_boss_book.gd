@@ -169,7 +169,25 @@ static func line(c: Dictionary, path: String, extra: Dictionary = {}, T: Diction
 	var vals := {"name": String(c.get("name", "")), "given": String(c.get("given", "")), "body": String(c.get("body", "")),
 		"place": String(c.get("place", "")), "near": String(c.get("near", ""))}
 	vals.merge(extra, true)
-	return _fill(String(v), vals)
+	return _sentences(_fill(String(v), vals))
+
+
+## What is said as a blow is raised. A strip shows a long line in parts and the blow does not wait for the second one, so
+## what to do about it stands first.
+static func told(c: Dictionary, blow: String, read: String) -> String:
+	var says := line(c, "reads/" + read) if read != "" else ""
+	return (says + " " + line(c, "tells/" + blow)).strip_edges()
+
+
+## A name ("the Vault Warden") that opens a sentence has its capital.
+static func _sentences(s: String) -> String:
+	var out := s
+	for end: String in [". ", "! ", "? "]:
+		var i := out.find(end + "the ")
+		while i >= 0:
+			out = out.substr(0, i + end.length()) + "T" + out.substr(i + end.length() + 1)
+			i = out.find(end + "the ", i + 1)
+	return "T" + out.substr(1) if out.begins_with("the ") and s.ends_with(".") else out
 
 
 static func _walk(root: Variant, path: String) -> Variant:

@@ -289,15 +289,13 @@ func step() -> void:
 		if String(w.stroke) != "":
 			if not _told.has(w.stroke):
 				_told[w.stroke] = true
-				var ts := DbBossBook.line(card, "tells/%s" % String(w.stroke))
-				if String(w.read) != "":
-					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
+				var ts := DbBossBook.told(card, String(w.stroke), String(w.read))
 				if _names_answers(striker):
 					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
 				_say(ts)
 			_cue(fight.phase, "stroke_" + String(w.stroke))
 		if String(w.sig) != "":
-			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
+			var t := DbBossBook.told(card, String(w.sig), String(w.read))
 			if known(striker):
 				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
 			_say(t)

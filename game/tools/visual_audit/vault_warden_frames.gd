@@ -100,7 +100,7 @@ func _run() -> void:
 	for v: StringName in [&"tp", &"fp"]:
 		pc.set_view(v)
 		var here := vf.bestiary.cell_to_world(rec.cell)
-		var off := vf.stand_near(here + (hero.global_position - here).normalized() * 8.0, here, 7.0)
+		var off := vf.stand_near(here + (hero.global_position - here).normalized() * (8.0 if v == &"tp" else 5.0), here, 7.0 if v == &"tp" else 4.0)
 		if off.x >= 0:
 			hero.global_position = vf.bestiary.cell_to_world(Vector3(off))
 		_face(here)
@@ -154,6 +154,9 @@ func _face(p: Vector3) -> void:
 	hero.face_yaw = atan2(to.x, to.z)
 	hero.rotation.y = hero.face_yaw
 	pc.cam_yaw = wrapf(hero.face_yaw + PI, -PI, PI)
+	if pc.view == &"fp":                       # a player looks him in the face
+		var eye := hero.global_position + Vector3.UP * 1.6
+		pc.cam_pitch = atan2(p.y + 2.0 - eye.y, Vector2(to.x, to.z).length())
 
 
 func _swing() -> void:
