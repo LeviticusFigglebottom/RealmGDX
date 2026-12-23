@@ -1,7 +1,7 @@
 # RES 1223_155637_one-playtest3
-- **in work, 16 to go**, GT7, 2026-12-23 19:09 UTC. claude/pc-playtest3, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file). Begun on b39e1a4d5; since 17:03 UTC on **a3cfded76** (lead, 12:02 ET), with the eight suites the lead names run there again or for the first time. Every row says its commit. Since 17:41 UTC on **85539dd18** (lead, 12:36 ET). The frozen **5ab9c11bf** (lead, 13:48 ET): the eight suites named there and the three series alone.
+- **in work, 15 to go**, GT7, 2026-12-23 19:11 UTC. claude/pc-playtest3, the core profile, **rows 1 to 228** (GT3 has 229 to 457 in its own file). Begun on b39e1a4d5; since 17:03 UTC on **a3cfded76** (lead, 12:02 ET), with the eight suites the lead names run there again or for the first time. Every row says its commit. Since 17:41 UTC on **85539dd18** (lead, 12:36 ET). The frozen **5ab9c11bf** (lead, 13:48 ET): the eight suites named there and the three series alone.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **234 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 141 suites.
+- **234 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 142 suites.
 
 - **IN SHORT, 18:40 UTC: every one of rows 1 to 228 has its verdict, and the rows new here (test_town_at_peace, and the five of the lead's list that are not in the core) are green. No red names a new fault of the game.** Two are the trunk's old ones (`test_ws8_dungeon_occupants` W3, the spider's web; `test_esc_takes_the_top` ET5, the test's plant). Three are timings with jobs beside (`test_ai_round_three`, `test_valley_matter_perf`, `test_valley_mounts`): the first and the last run alone in turn with the trunk after the repeats; matter_perf is red on the trunk too when jobs run beside and was level alone this afternoon, but on the trunk, not on the playtest. `test_valley_deeds_live` was red once in three (see below).
 - GT3's share, rows 229 to 457 (test_sk_might to the end), is in its own answer; `test_fix_companions` runs there first of all.
@@ -35,6 +35,8 @@
     - claude/one 818bd4e47: does not exist there 0 s
 - `test_ai_round_three (alone, in turn)` [5ab9c11b] rc 1, 180 s, 0 SCRIPT ERROR, peak 2935 MB, alone
     - [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21120, "mean": 3.163, "p50": 3.035, "p95": 4.829, "p99": 5.852, "max": 22.444 } with_build={ "n": 30, "mean": 12.511, "p50": 11.576, "p95": 19.935, "p99": 23.454, "max": 23.454 } residents={ "n": 21150, "mean": 1.074, "p50": 1.009, "p95": 1.757, "p99": 2.309, "m
+- `test_ai_round_three (alone, in turn)` [5ab9c11b] rc 1, 164 s, 0 SCRIPT ERROR, peak 2923 MB, alone
+    - [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21120, "mean": 2.93, "p50": 2.87, "p95": 4.055, "p99": 4.963, "max": 19.622 } with_build={ "n": 30, "mean": 11.435, "p50": 10.712, "p95": 20.765, "p99": 21.659, "max": 21.659 } residents={ "n": 21150, "mean": 0.998, "p50": 0.933, "p95": 1.618, "p99": 2.063, "max
     - claude/one 818bd4e47: RED too (rc 1): [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21120, "mean": 2.84, "p50": 2.789, "p95":  168 s
 
 ## Green on b39e1a4d (seconds)
