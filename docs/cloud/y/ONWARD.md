@@ -36,13 +36,14 @@ carter first or having broken the wax each opens or shuts a choice there.
 
 `$GODOT --headless --path game --script res://tests/wild/tools/onward_days.gd -- days=3 seed=13 night=3 pick=good` plays days
 two to four by keys and card buttons (a talk in town, the teller, the thread, a round of one road), prints every card and a
-table. Play is time out of doors, not sleep. Two runs, before two later small changes (the lamp prefers high ground, the next
+table. Play is time out of doors, not sleep. Three runs, the first two before two later small changes (the lamp prefers high ground, the next
 thread another road), old_empire, 0 SCRIPT ERROR:
 
 | Seed, choices | Day | Play | Things met an hour | Notices per ten minutes of play | Longest with nothing new |
 | --- | --- | --- | --- | --- | --- |
 | 13, the first offered | 2 / 3 / 4 | 3.5 / 4.4 / 2.3 min | 51 / 41 / 80 | 11.4 / 9.1 / 8.8 (4 / 4 / 2) | 103 / 166 / 74 s |
 | 5, the last offered | 2 / 3 / 4 / 5 | 4.3 / 1.9 / 2.1 / 1.7 min | 28 / 93 / 56 / 73 | 11.5 / 15.5 / 4.7 / 6.0 (5 / 3 / 1 / 1) | 193 / 47 / 90 / 70 s |
+| 5, the first offered, no round of the roads (final rules but the light) | 2 / 3 / 4 | 1.2 / 1.7 / 4.4 min | 104 / 107 / 41 | 34.6 / 17.8 / 6.9 (4 / 3 / 3; the threads' own 2 a day) | 37 / 67 / 172 s |
 
 The days are short because the driver goes straight to the thread, so the rates are high and rest on few events (2 or 3 a day).
 In brackets the notices themselves: the threads' own are one or two a day, the rest are sleep, tolls, needs and proclamations.
