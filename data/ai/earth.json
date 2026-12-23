@@ -8,9 +8,9 @@
     "pick": {"thing": "quarry_pick", "loose": 0.8, "rock": 1.0, "stamina": 7.0, "beat_s": 1.1, "price_cp": 30},
     "hands": {"thing": "", "loose": 0.25, "rock": 0.0, "stamina": 3.0, "beat_s": 1.0}
   },
-  "strokes": {"turf": 1.4, "earth": 1.0, "clay": 1.8, "sand": 0.8, "gravel": 1.4, "stone": 3.0, "stained": 2.8, "iron_ore": 3.6, "silver_ore": 4.0, "coal": 2.2, "set_earth": 0.8, "set_wood": 2.0, "set_stone": 3.0},
+  "strokes": {"turf": 1.4, "earth": 1.0, "clay": 1.8, "sand": 0.8, "gravel": 1.4, "stone": 3.0, "stained": 2.8, "red_ore": 3.6, "pale_ore": 4.0, "coal": 2.2, "set_earth": 0.8, "set_wood": 2.0, "set_stone": 3.0},
   "minutes": {"loose": 1, "rock": 3, "pay_in": 15},
-  "yields": {"stone": ["stone", 12], "stained": ["stone", 12], "iron_ore": ["iron", 4], "silver_ore": ["luxury", 5]},
+  "yields": {"stone": ["stone", 12], "stained": ["stone", 12], "red_ore": ["iron", 4], "pale_ore": ["luxury", 5]},
   "blocks": {"set_earth": {"spoil": 1}, "set_wood": {"good": "timber", "per": 4}, "set_stone": {"good": "stone", "per": 4}},
   "tones": {
     "turf": ["#6b4a2b", "#5c3f24"],
@@ -20,8 +20,8 @@
     "gravel": ["#8e8a82", "#7a7670", "#837e76", "#68645e"],
     "stone": ["#8c7a64", "#807870", "#7c6a54", "#746452"],
     "stained": ["#8f6648", "#80583c", "#865f45", "#714c34"],
-    "iron_ore": ["#8a3f22", "#6f2f1a", "#7b3720", "#9a5330"],
-    "silver_ore": ["#b9c0c8", "#8f98a3", "#a4adb7", "#cdd3d9"],
+    "red_ore": ["#8a3f22", "#6f2f1a", "#7b3720", "#9a5330"],
+    "pale_ore": ["#b9c0c8", "#8f98a3", "#a4adb7", "#cdd3d9"],
     "coal": ["#26262a", "#1c1c20", "#2e2e33", "#222226"],
     "set_earth": ["#74512f", "#6b4a2b", "#63452a", "#5c3f24"],
     "set_wood": ["#8a6a44", "#7d5f3c", "#836440", "#775a38"],
@@ -54,5 +54,5 @@
     "way_out_prompt": "[@interact] Climb out",
     "prompt": "{tool}: {ground}"
   },
-  "ground": {"turf": "turf", "earth": "earth", "clay": "clay", "sand": "sand", "gravel": "gravel", "stone": "stone", "stained": "stained stone", "iron_ore": "iron ore", "silver_ore": "silver ore", "coal": "coal", "set_earth": "packed earth", "set_wood": "timber", "set_stone": "laid stone"}
+  "ground": {"turf": "turf", "earth": "earth", "clay": "clay", "sand": "sand", "gravel": "gravel", "stone": "stone", "stained": "stained stone", "red_ore": "iron ore", "pale_ore": "silver ore", "coal": "coal", "set_earth": "packed earth", "set_wood": "timber", "set_stone": "laid stone"}
 }

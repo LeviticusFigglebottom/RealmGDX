@@ -18,8 +18,8 @@ const SAND := 4
 const GRAVEL := 5
 const STONE := 6
 const STAINED := 7
-const ORE_IRON := 8
-const ORE_SILVER := 9
+const ORE_RED := 8
+const ORE_PALE := 9
 const COAL := 10
 ## Blocks set by hand (the one simple block of the brief): earth, wood and stone.
 const SET_EARTH := 16
@@ -29,15 +29,15 @@ const MAX_ID := 18
 ## The key of each in data/ai/earth.json.
 const NAMES := {
 	TURF: "turf", EARTH: "earth", CLAY: "clay", SAND: "sand",
-	GRAVEL: "gravel", STONE: "stone", STAINED: "stained", ORE_IRON: "iron_ore",
-	ORE_SILVER: "silver_ore", COAL: "coal", SET_EARTH: "set_earth",
+	GRAVEL: "gravel", STONE: "stone", STAINED: "stained", ORE_RED: "red_ore",
+	ORE_PALE: "pale_ore", COAL: "coal", SET_EARTH: "set_earth",
 	SET_WOOD: "set_wood", SET_STONE: "set_stone",
 }
 
 const VEIN_HALF := 0.050             # half width of a vein in each field
 const STAIN_HALF := 0.115            # ... and of the stained stone round it
 const VEIN_SCALE := 1.0 / 13.0       # a vein bends over about 3 m
-const SILVER_DEPTH := 12             # silver lies at least this many cells down
+const PALE_DEPTH := 12             # pale ore lies at least this many cells down
 const FIELD_CLASS := {               # what the surface tells of the ground: 0 turf over earth, 1 earth, 2 sand, 3 gravel, 4 rock
 	F.Mat.MEADOW: 0, F.Mat.LUSH: 0, F.Mat.DRY: 0, F.Mat.FOREST: 0, F.Mat.VERGE: 0, F.Mat.STUBBLE: 0, F.Mat.MOSS: 0,
 	F.Mat.DIRT: 1, F.Mat.RUT: 1, F.Mat.SOIL: 1, F.Mat.YARD: 1, F.Mat.MUD: 1, F.Mat.SILT: 1,
@@ -117,14 +117,14 @@ static func natural(cx: int, cy: int, cz: int, top: int, ground: int, s: int) ->
 	var v: float = vein_at(cx, cy, cz, s)
 	if v < VEIN_HALF:
 		var k: float = noise3(float(cx) / 90.0, float(cy) / 60.0, float(cz) / 90.0, s + 307)
-		if k > 0.66 and depth >= SILVER_DEPTH:
-			return ORE_SILVER
-		return ORE_IRON
+		if k > 0.66 and depth >= PALE_DEPTH:
+			return ORE_PALE
+		return ORE_RED
 	return STAINED if v < STAIN_HALF else STONE
 
 
 static func is_ore(m: int) -> bool:
-	return m >= ORE_IRON and m <= COAL
+	return m >= ORE_RED and m <= COAL
 
 
 static func is_loose(m: int) -> bool:
