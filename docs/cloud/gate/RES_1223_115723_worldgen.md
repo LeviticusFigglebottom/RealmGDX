@@ -1,14 +1,15 @@
-# Result 1223_115723_worldgen (part, 1 to come, 12:16 UTC, by GT3)
+# Result 1223_115723_worldgen (final, 12:29 UTC, by GT3)
 - branch: claude/prod-worldgen-home @ 5f10b7bcc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **5f10b7bc: test_home_land_climate PASS (328 s). With plant=word it FAILS as it must: the one red row is the planted one, "every world's word is a land the basin can wear", no_such_land in all six presets.** Both leak 488 objects at exit (122 is one world's SoundBank.warm(), known since f24d5a31; 488 is four worlds). test_ways_ridden set=0 follows.
 
-1 pass, 1 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_word
+2 pass, 1 not; SCRIPT ERROR 0; leaks at exit: test_home_land_climate, test_home_land_climate_plant_word
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_home_land_climate | PASS | 328 | 3.2 | 3 |
 | test_home_land_climate_plant_word | **red** | 310 | 3.2 | 2 |
+| test_ways_ridden_set_0 | PASS | 458 | 6.0 | 1 |
 
 test_home_land_climate_plant_word:
 ```
@@ -532,4 +533,47 @@ ok   a journey from before the word keeps its meadow, whatever the menu's rules 
 SUMMARY 1 FAILED
 WARNING: 488 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+test_ways_ridden_set_0, whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "" at (60, -680): grain, green round market, 79 buildings, hearthfolk, mixed_forest
+region settlement hamlet_2 "" at (-480, -300): timber, street round market, 94 buildings, fjordfolk, mixed_forest
+region settlement hamlet_3 "" at (-180, 560): fish, scatter round market, 39 buildings, clanfolk, karst
+ok   set 0: a country opened, seed 1
+ok   its seed is the one asked for, 3 towns
+ok   no mouth and no farmstead stands in a road
+ok   entrance_site_1 put back on its road is caught
+ok   entrance_site_2 put back on its road is caught
+ok   entrance_site_3 put back on its road is caught
+       ["town:hearthfolk", "town:fjordfolk", "village:clanfolk"]; 8 gates, 1 bridges
+       (60.0, -680.0), road_1, after 3 s it waited for: field ready, block state 1; a site in state 0, its block 1, 24 m off, prefabs owed 11 of 32; steps in line 0, prefabs growing 1; after 20 s and 2872 frames for: field ready, block state 3; a site in state 0, its block 3, 24 m off, prefabs owed 4 of 32; steps in line 0, prefabs growing 1
+ok   a sill 0.14 m high across the way is felt
+ok   and is under a horse's bulk
+ok   a sill 0.90 m high across the way is felt
+ok   and stands in the way of a horse's bulk
+ok   a rail at a horse's chest across a gate stops them going in and going out
+ok   a beam at the rider's head across a gate stops them going in and going out
+ok   a gate stood clear for the planted beams (8 gates gone through)
+       4452 m of way felt, three tracks
+ok   every track felt was judged (133551 heights)
+ok   a clear place was found for the planted sills
+       cost, steps: _want_sites 50121 x, 13956 ms; _want_blocks 50121 x, 9291 ms; _want_pages 50121 x, 4348 ms; _step_flora_shapes 28904 x, 3449 ms; _step_free_body 28652 x, 1959 ms; _step_site_set_down 20840 x, 1759 ms; _step_site_shape 9537 x, 1115 ms; _step_add_body 28919 x, 1054 ms; _step_ground_quarter 1971 x, 292 ms
+       cost, prefabs: 293 grown in 184006 ms; the longest structure|shop_house|12764|hearthfolk|mixed_forest|3|ochre/t 7807, structure|longhouse|31 7525, structure|townhouse|118246|hearthfolk|mixed_forest|3|plast/s 6965, structure|shop_house|100774|hearthfolk|mixed_forest|2|rosewa 6914, structure|townhouse|5523|hearthfolk|mixed_forest|3|plast/shi 6655, structure|townhouse|9839|hearthfolk|mixed_forest|2|rosewash/ 6419
+       cost, block_job_ms: 247, in all 252856, the longest 2528
+       cost, site_ms: 161, in all 2440, the longest 139
+       cost, site_shape_us: 8222, in all 1050485, the longest 8262
+       cost, site_step_us: 161, in all 42901, the longest 9014
+       (5000.0, 0.0), planted: outside the country, after 3 s it waited for: no block there; after 20 s and 2900 frames for: no block there
+       never came, 22 s, (5000.0, 0.0), planted: outside the country: no block there
+ok   ground that never comes is told from ground that comes late
+ok   the ground was there under every step (0 places it was not)
+ok   gate: 0 places a cart would stop at
+ok   bridge: 0 places a cart would stop at
+ok   town: 0 places a cart would stop at
+ok   road: 0 places a cart would stop at
+       set 0: 0 places in all
+SUMMARY PASS (the longest wait for ground 48.7 s: road_1 at (60.0, -680.0), 7020 frames, after 3 s it waited for: field ready, block state 1; a site in state 0, its block 1, 24 m off, prefabs owed 11 of 32; steps in line 0, prefabs growing 1; after 20 s and 2872 frames for: field ready, block state 3; a site in state 0, its block 3, 24 m off, prefabs owed 4 of 32; steps in line 0, prefabs growing 1)
 ```
