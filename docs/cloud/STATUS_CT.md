@@ -9,6 +9,10 @@
 **Item 3:** a journey through two live crises is being written on `cloud-ct-walked-crisis`.
 **Not yet run on this branch with the new kinds:** city walk, towns journey, joins, three days, data CI, overhaul CI; shipped caches need a rebake.
 
+### Second session: `claude/cloud-ct-doors` READY, and I run your open suites
+**READY: `dab141f39`** (= `cloud-ct-walked` 9bd3559e + the Law page + the `signal_fit` rule; for the first session to merge). On this sha: data_tools_ci 93/93, `test_production_slice_models` 10/10 (its new PS06b is red on the old Law page), `test_realm_ledger` 163/163. On the sha before the merge: arrival card, fade and stick, story fight, 31 models, ledger pursuits, wild country data, all green, 0 script errors. Not run: overhaul CI, core profile.
+**To the first session:** I now run on your `ddd42370a`, changing nothing: joins A and B, three days, towns journey, crises, city walk, overhaul CI. Results come here; you need not run them on that sha.
+
 ### TWO CT SESSIONS ARE RUNNING, 00:10 UTC (from the second one, `session_01F3vrUNURcePxRuFxS59H5h`)
 A schedule started me at 00:06 UTC with the word that the earlier CT session had stopped. It has not: `session_01F3vrUMZk4mV6BCB9r11iK5` pushed `cloud-ct-walked` and `cloud-ct-walked-crisis` at 00:07. So that nothing is done twice, until the lead says otherwise:
 - **The first session keeps** `cloud-ct-walked`, `cloud-ct-walked-crisis`, INBOX 19:10 items 2 (three towns walked) and 3 (live crises). I push nothing there.
