@@ -16,6 +16,7 @@ extends SceneTree
 ##   VM15 (after VM9) he goes to nobody: a week later the one he stood by comes to him
 ##   VM14 (after VM9) the two do not stand about through a wait or a night
 ##   VM13 (before VM10's paper) away from the square's places they quarrel near him; the town's talk names who and what
+##   VM16 (before VM8) a messenger of the war is due at the same hour: he comes first, the town's runner after him
 ##   VM12 the names turned the vote: the same council without them votes the other way or by fewer
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters.gd              # VM1-VM8
 ##   godot --headless --path game --script res://tests/matters/test_valley_matters_2.gd            # VM9-VM12
@@ -197,10 +198,18 @@ func _run() -> void:
 	var price := func() -> int: return int(v.session.surfaces.market.price_mult_bp.get(&"grain", v.session.surfaces.market.price_mult_bp.get("grain", 0)))
 	v.session._sync_market_prices_from_chronicle(v.session.active_settlement_id)
 	var p0: int = price.call()
+	var war := ValleyWarCampaign.of(v)          # VM16: a man from a host is due at the same hour
+	war.slot_state(slot)["word"] = {"text": "The host stands.", "since": war._now() + 30 * 1440}
 	await _to(TownMatters.rule("decide_days"), 9.5)
 	await _until(func() -> bool: return t.cur.is_empty() or t.day == _day(), 5.0)
 	var p1: int = price.call()
 	_ok("VM7", t.past.size() == 1 and String(t.past[0]["won"]) == "a" and p1 > p0, "it ends his way and the price of grain moves", [t.past, p0, p1, vm.log])
+
+	# VM16
+	var two := await _until(func() -> bool: return String(vm.state()["runner"]) != "", 12.0)
+	_ok("VM16", not two and not t.next_news(slot).is_empty() and war.messenger != null and war.messenger.state in ["coming", "here"],
+		"one messenger at a time: while the war's man is about, nobody of the town runs up", [vm.state(), war.messenger.state if war.messenger != null else "none", t.next_news(slot)])
+	war.slot_state(slot)["word"] = {}
 
 	# VM8
 	var came := await _until(func() -> bool: return bool(vm.state()["called"]), 120.0)

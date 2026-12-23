@@ -513,10 +513,18 @@ static func names(id: String) -> Dictionary:
 
 # ------------------------------------------------------------------ the runner
 
+## Somebody of the town is on his way to the player now (WarMessenger waits for him).
+static func runner_out(lv: Node) -> bool:
+	if lv == null or not lv.has_meta(ValleyLife.META):
+		return false
+	var vm := ValleyLife.of(lv).provider(NAME) as ValleyMatters
+	return vm != null and vm._run != null
+
+
 func _send_runner(lv: Node) -> void:
 	var t := _tm(lv)
 	var res := _res(lv)
-	if t == null or res == null or not _free(lv) or not _ctx.is_empty():
+	if t == null or res == null or not _free(lv) or not _ctx.is_empty() or WarMessenger.afoot(lv, _slot(lv)):
 		return
 	var n := t.next_news(_slot(lv))
 	if n.is_empty() or _hour(lv) < 7.0 or _hour(lv) >= 21.0:
