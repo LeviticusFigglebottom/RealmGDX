@@ -1,0 +1,8 @@
+# Result 1223_155637_one-playtest3_f (partial, 18:27 UTC, by GT5; 0 of 38)
+- taken by GT5, 2026-12-23 18:27 UTC
+- branch: claude/pc-playtest3 @ c6f5dee3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_n_fights_e2e, test_n_month_e2e, test_n_week_e2e, test_n_mixed_week_e2e, test_db_loot_rules, test_db_loot_roller, test_db_loot_ten, test_db_loot_reach, test_db_bots, test_l10n_locale_pack_override, test_m12_structure_registry_planner_coverage, test_m13_sdk_scaffold_roundtrip, test_n_land_unit, test_n_land_e2e, test_w_ledger_land, test_n_needs_unit, test_n_needs_e2e, test_n_home_unit, test_n_home_e2e, test_n_water_rules, test_n_water_e2e, test_n_family_unit, test_n_family_e2e, test_n_fix_barrel_dog, test_n_weave_unit, test_n_weave_e2e, test_n_healer_e2e, test_n_time_e2e, test_n_siege_look_e2e, test_n_cards_e2e, test_n_rv_words_e2e, test_n_rv_plots_e2e, test_n_band_e2e, test_n_audit2_e2e, test_n_wading_e2e, test_n_battle_rest_e2e, test_n_away_markets, test_n_orders_e2e
