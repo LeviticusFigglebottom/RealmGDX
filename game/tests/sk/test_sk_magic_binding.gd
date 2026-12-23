@@ -14,7 +14,7 @@ extends SceneTree
 ##   BL6  its last blow is told, the Will is his again, the next blow is plain steel
 ##   BL7  filled again at the table by its card, for herbs alone
 ##   BL8  Rot on the drawn blade in the street: a cry and one charge, not a second that day (with the blade put away: none)
-##   BL9  let go of at the table: the blade is plain, the Will free
+##   BL9  the watch's fine paid by its card if it reaches him; let go of at the table: the blade is plain, the Will free
 ## Planted faults (SK_MAGIC_FAULT, sk_magic_journey.gd plant): binding.level=0 BL0, binding.hold_will BL2, binding.charges=1 BL3
 ## to BL5, bodies.statuses.burning.s BL4, binding.renew.cost BL7, binding.look_s=9999 BL8.
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_binding.gd
@@ -267,6 +267,7 @@ func _road() -> void:
 		if left() < n0 and tells[0] == "":
 			tells[0] = str(SpellField.of(v).statuses(String(_foe().get("id", ""))).keys()) + " " + _bar()
 		return left() < n0)
+	await J.frames(self, 6)                            # (the HUD reads the blade on its next frame)
 	_gate("BL4", met and left() == n0 - 1 and String(tells[0]).contains("burning") and String(tells[0]).contains("Alight") and hud_name().contains("(%d)" % left()), "a foe on the road burns by the blade",
 		"%d presses, he %.0f->%.0f, %s, HUD '%s'" % [swings, h0, float(_foe().get("hp", 0.0)), tells[0], hud_name()])
 
@@ -391,8 +392,18 @@ func _street() -> void:
 
 	var p0 := pool()
 	await J.open_place(self, v, "table")
+	var fined := -1
+	for _i in 3:                                       # (the watch he was cried to may reach him first: he pays by their card)
+		if not "arrest:pay" in ids():
+			break
+		var c1 := craft().coin(slot)
+		await J.choose(self, v, "arrest:pay")
+		await J.frames(self, 40)
+		fined = c1 - craft().coin(slot)
+		await _esc()
+		await J.open_place(self, v, "table")
 	var row := ids().filter(func(id: String) -> bool: return id.begins_with("loose|"))
 	var ok := row.size() == 1 and await J.click(self, v, String(row[0]))
 	await J.frames(self, 6)
-	_gate("BL9", ok and left() == -1 and is_equal_approx(pool(), p0 + 16.0) and not hud_name().contains("Rot"), "let go of, the blade is plain and the Will free", "%s Will %.0f->%.0f HUD '%s'" % [row, p0, pool(), hud_name()])
+	_gate("BL9", ok and left() == -1 and is_equal_approx(pool(), p0 + 16.0) and not hud_name().contains("Rot"), "let go of, the blade is plain and the Will free", "%s Will %.0f->%.0f HUD '%s', fined %d, card %s" % [row, p0, pool(), hud_name(), fined, ids()])
 	ml().close_card()

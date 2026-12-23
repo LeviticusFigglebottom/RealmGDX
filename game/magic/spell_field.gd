@@ -300,11 +300,11 @@ func _ctx(slot: int, recipe: Dictionary) -> Dictionary:
 
 ## What the school takes of its caster besides Will: rot a bite of his own health (never the last point), sanctity the
 ## coming back of his Will for a while.
-func _price(slot: int, rule: Dictionary) -> void:
+func _price(slot: int, rule: Dictionary, share := 1.0) -> void:
 	var a := _actor(slot)
 	if a == null:
 		return
-	var bite := float(rule.get("bite_hp", 0.0))
+	var bite := float(rule.get("bite_hp", 0.0)) * share
 	if bite > 0.0 and a.vitals != null and a.vitals.hp > 1.0:
 		a.vitals.hp = maxf(1.0, a.vitals.hp - bite)
 	if rule.has("hush_s") and _caster() != null:
@@ -666,8 +666,8 @@ func blow(slot: int, recipe: Dictionary, id: String, dir: Vector3) -> bool:
 		return true
 	if not (row.side in ["foe", "game"]) or not _takes(row, school):
 		return false
-	_price(slot, rule)
 	var b: Dictionary = rules().get("blow", {})
+	_price(slot, rule, float(b.get("bite", 1.0)))
 	var ctx := _ctx(slot, recipe)
 	ctx["shove"] = 0.0
 	last = {"slot": slot, "school": school, "form": "blow", "hits": [id], "bones": 0, "leapt": ""}

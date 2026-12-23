@@ -11,6 +11,7 @@ extends SceneTree
 ## Seeds: `SK_BIND="seeds=2;builds=sword,axe;schools=heat"` for a wider or a narrower look (no gates then).
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_binding_balance.gd
 
+const J := preload("res://tests/sk/sk_magic_journey.gd")
 const Rig := preload("res://tests/sk/sk_duel_rig.gd")
 const HOUR := 3.0
 const SEQ := [["day", 2], ["three", 1], ["mail", 1], ["bones", 1]]
@@ -58,6 +59,7 @@ func _run() -> void:
 	var opt := {}
 	for kv: String in OS.get_environment("SK_BIND").split(";", false):
 		opt[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
+	J.plant()                                          # (SK_MAGIC_FAULT, to try a number)
 	rig = Rig.new()
 	var err: String = await rig.setup(self)
 	if err != "":

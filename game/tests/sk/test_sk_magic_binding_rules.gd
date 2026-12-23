@@ -74,6 +74,8 @@ func _left() -> int:
 
 func _take(archetype: String, shield := "", cell := 1) -> ItemModel:
 	rig.lv.action_equip_weapon_in_slot(cell, archetype, "steel", shield)
+	var g: PlayerGear = rig.lv.valley_gear.gear        # (it comes to the hand by itself only in the cell in use)
+	g.equip(int(g.quick(cell).get("item_id", 0)), "main_hand")
 	return SpellBinding.in_hand(c, S)
 
 
