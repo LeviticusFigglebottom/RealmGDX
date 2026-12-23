@@ -220,4 +220,6 @@ op_lint (Python): **pass**, 0 open operators, 89 worker entries.
 
 Parts named BASE_ ran on claude/one 022f03905. The plants eternal and still are red as they should be: eternal CL2 (also CL4, CL7), still DW3 and DW4.
 
+**test_crafting_integrated C1: red on the base too** (claude/one 022f03905, the same three numbers): light_damage of worked examples C, F and G in examples.json (9.3, 11.8, 22.5) is not what craft_profile.gd gives now (11.3, 14.4, 25.9). Not the light's doing; somebody owns either the examples or the formula.
+
 
