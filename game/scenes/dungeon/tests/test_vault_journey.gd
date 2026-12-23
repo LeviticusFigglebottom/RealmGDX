@@ -11,6 +11,7 @@ extends SceneTree
 ##   VJ8  a stolen thing and a lent one go down and come home exactly as they were, with everything else he carries
 ##   VJ9  struck down below he keeps all of it, and gets nothing twice
 ##   VJ10 back to the title out of the vault: he stands where he set out, without the relics and without their mark
+##   VJ11 the menu's way out asks first, in the vault's own words: Esc and Stay leave him there, Leave is the title
 ##   VJ7  a second visit: the coffer stands open and empty, and gives nothing twice
 ## Plant: `-- plant=handover` (the altar tells nobody) turns VJ3 red.
 ##   godot --headless --path game --script res://scenes/dungeon/tests/test_vault_journey.gd
@@ -43,6 +44,11 @@ func _frames(n: int) -> void:
 func _as_player(n: Node) -> void:
 	if "player_session_override" in n:
 		n.set("player_session_override", 1)
+
+
+func _press(menu: Node, node_name: String) -> void:
+	(menu.find_child(node_name, true, false) as Button).pressed.emit()
+	await _frames(3)
 
 
 static func names(led: ItemLedger, slot: int) -> Array[String]:
@@ -254,8 +260,34 @@ func _run() -> void:
 	break_seals(d.get("reliquary_bridge") as DungeonReliquaryBridge)
 	await _frames(2)
 	var below := relics_in(vj.ledger, 0).size()
-	launcher.return_to_menu()
+	# He leaves by the menu, as a player does: it asks, Esc and Stay leave him where he is, Leave takes him to the title.
+	var menu: ValleyPauseMenu = d.get("vault_pause")
+	menu.open()
+	await _press(menu, "MainMenuButton")
+	var q: LeaveQuestion = menu._leave_q
+	var asked := q.is_asking() and not q.save_btn.visible and q.leave_btn.visible and q.stay_btn.visible
+	var said := q.words.text
+	var want_words := "Nothing is saved down here. Leave now and your journey goes on from the hour you set out, without what you found."
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
 	await _frames(3)
+	var up := esc.duplicate() as InputEventKey
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(3)
+	var by_esc := not q.is_asking() and menu.visible and launcher.active_world == d
+	await _press(menu, "MainMenuButton")
+	var again := q.is_asking()
+	await _press(menu, "StayButton")
+	var by_stay := again and not q.is_asking() and menu.visible and launcher.active_world == d
+	await _press(menu, "MainMenuButton")
+	await _press(menu, "LeaveButton")
+	var gone_up := launcher.active_world == null and launcher.menu_node != null and launcher.menu_node.visible and not paused
+	_ok("VJ11", asked and said == want_words and by_esc and by_stay and gone_up,
+		"the way out by the menu asks '%s'; Esc stays %s, Stay stays %s, Leave is the title %s" % [said, by_esc, by_stay, gone_up])
 	var newest: Dictionary = {}
 	for sv_v: Dictionary in launcher.menu_node.discovered_saves:
 		if String(sv_v.get("label", "")).contains("Setting out"):

@@ -71,6 +71,12 @@ var world_seed: int = 1
 ## field was played on the ground of its own world_seed and keeps that.
 const HOME_LAND := 1
 var home_land_seed: int = HOME_LAND
+## Which state of the home valley's ground a save was made on. Whoever changes that ground raises it by one in the same commit and
+## names his squares in ValleySitePlan.MOVED_GROUND. A save with a lower number (none = 0: every journey released up to 2026-12-22)
+## has who and what stood there set on the ground of today, once (ValleyWorld.settled); the next save carries this number.
+const GROUND_REV := 1
+var ground_rev: int = GROUND_REV               # what a save writes
+var saved_ground_rev: int = GROUND_REV         # what the save this journey was loaded from said
 var jump_in_year: int = 2
 var active_settlement_id: int = 0
 var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
@@ -3266,6 +3272,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			needs.unregister_slot(nd_sl)
 
 	if not _valley_adapter.restored_shared:
+		saved_ground_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
@@ -3775,6 +3782,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
 			"home_land_seed": _session.home_land_seed,
+			"ground_rev": _session.ground_rev,
 			"jump_in_year": _session.jump_in_year,
 			"active_settlement_id": _session.active_settlement_id,
 			"structure_states": st_ser,
@@ -3852,6 +3860,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
+		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
 		restored_shared = true
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
@@ -4023,7 +4032,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "ground_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

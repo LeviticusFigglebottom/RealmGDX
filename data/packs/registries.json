@@ -3051,6 +3051,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.hollowbone",
+   "match": "themes/*/dungeons/hollowbone.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.judge",
    "match": "themes/*/dungeons/judge.json",
    "collections": []

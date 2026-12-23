@@ -41,12 +41,23 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-## He does not fight back here and the levels' foes are awake: on a slow machine they had him down (and out at the mouth)
-## before he stood at the point. These tests prove what the key does there, not that he lives: he is kept whole.
+## The other way out is tried in peace: a troll that reaches the pillar first carries the row's answer off with the hero.
+var _peace := false
+
+
+func _hold_foes() -> void:
+	var foes := lv._dungeon_foes() if is_instance_valid(lv) and lv.player_actor != null else null
+	for rec: Dictionary in foes.occupants if foes != null else []:
+		rec.hold_t = 1e9
+	_heal()
+
+
 func _frames(n: int) -> void:
 	for _i in n:
-		if lv != null and lv.player_actor != null and lv.player_actor.vitals != null:
-			lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp
+		if _peace:
+			_hold_foes()
+		elif lv != null and lv.player_actor != null and lv.player_actor.vitals != null:
+			lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp      # (these tests prove what the key does, not that he lives)
 		await physics_frame
 
 
@@ -237,7 +248,9 @@ func _go_to_level(slot: int, want: int) -> bool:
 		var t0 := Time.get_ticks_msec()
 		await _descended()
 		while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
-			await _frames(1)
+			if _peace:
+				_hold_foes()
+			await physics_frame
 		await _frames(6)
 	return int(sd.state(slot).level) == want
 
@@ -467,6 +480,7 @@ func _end_site(e: Dictionary) -> void:
 	var slot := int(e["slot"])
 	var c: Dictionary = e._card
 	var en: Dictionary = e._ending
+	_peace = true
 	var entered := await _enter(e)
 	var live0 := _live(slot)
 	if entered and bool(en.get("needs_known", false)) and live0 != null and live0.use_points().has("survivor"):

@@ -954,8 +954,17 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 			out.ok = false
 			out.why = String(r.get("error", inner.get("error", "refused")))
 			break
+		if String(step[0]) == "loot_reward" and bool(inner.get("first", false)):
+			_rouse_keeper(slot, ((st.built as Dictionary).get("mission_points", {}) as Dictionary).get(point_id, {}), String(step[1]), player_slot)
 	out.opened = sync_blockers(slot)
 	return out
+
+
+## Whoever opens a hoard wakes the one who keeps it (DungeonBestiary.rouse_keeper).
+func _rouse_keeper(slot: int, point: Dictionary, room: String, player_slot: int) -> void:
+	var best: Variant = (slots[slot] as Dictionary).get("bestiary", null)
+	if best is DungeonBestiary and is_instance_valid(best) and point.get("pos", null) is Vector3i:
+		(best as DungeonBestiary).rouse_keeper(player_slot, _stand_world(slot, point["pos"] as Vector3i), room)
 
 
 ## Cloud S: `player_slot` uses clue, lore, mark or puzzle point `sid` (SiteLive.points) of slot `slot` with `action`
@@ -985,6 +994,9 @@ func use_s_point(slot: int, sid: String, player_slot: int, action: String) -> Di
 		var c: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
 			{site_id = String(st.site_id), action = String(step[0]), arg = step[1]}) as Dictionary
 		(out.results as Array).append(c)
+		var ci: Dictionary = c.get("result", c) if c.get("result", null) is Dictionary else c
+		if String(step[0]) == "loot_reward" and bool(ci.get("first", false)):
+			_rouse_keeper(slot, sp, String(step[1]), player_slot)
 	if not (r.steps as Array).is_empty():
 		out.opened = sync_blockers(slot)
 	return out
@@ -1012,8 +1024,8 @@ func sync_blockers(slot: int) -> Array:
 			cleared[String(id)] = true
 			done.append(String(id))
 			var foes: Variant = st.get("bestiary", null)
-			if foes is DungeonBestiary and is_instance_valid(foes) and (foes as DungeonBestiary).paths != null:
-				(foes as DungeonBestiary).paths.open_door(String(id))
+			if foes is DungeonBestiary and is_instance_valid(foes):
+				(foes as DungeonBestiary).door_opened(String(id))
 			for b: Dictionary in built.blockers:
 				if String(b.id) == String(id):
 					var lo: Vector3i = (b.lo as Vector3i) - origin

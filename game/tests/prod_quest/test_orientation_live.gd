@@ -12,7 +12,8 @@ extends SceneTree
 ##   OQ08  the straw men: a quick cut, a heavy blow, an arrow and a spell bolt, each a real combat_hit
 ##   OQ09  the Watchtower Crag: the three outlaws fall to the player's swings
 ##   OQ10  Harrow's Stable: Maud's earn choice on the stable card gives Bramble
-##   OQ11  saddled, ride to the Sunken Barrow's archway: the line ends; journal, pins and rewards per step
+##   OQ11  saddled, ride to the archway of the Hollowbone Barrow: the line ends; journal, pins and rewards per step
+##   OQ11b off the horse, in by the archway, the hero's chest, up again at the archway: the horse stands where he left it
 ##   OQ12  the card follows the line at every step and steps aside at the end; zero orphans
 ##   godot --headless --path game --script res://tests/prod_quest/test_orientation_live.gd
 
@@ -402,8 +403,38 @@ func _run() -> void:
 			items.append(it.base_id)
 	_gate("OQ11", on_foot_no and saddled and rode and l.status(slot) == LineT.ST_COMPLETE and journal_ok and int(end_st.coin_cp) == 75
 		and items == ["orient.flagon_token", "orient.yard_whetstone", "orient.barrow_rubbing"] and (end_st.get("set_aside", []) as Array).is_empty(),
-		"saddled, Bramble to the Sunken Barrow's archway: the line ends; every step closed in the journal and pinned; 75 cp and three gifts",
+		"saddled, Bramble to the archway of the Hollowbone Barrow: the line ends; every step closed in the journal and pinned; 75 cp and three gifts",
 		[on_foot_no, saddled, rode, v.player_actor.global_position.distance_to(bp2), l.status(slot), int(end_st.coin_cp), items])
+
+	# ---- OQ11b and in: the archway is the way down, and the way up again
+	var off_horse := mounts.try_interact(slot) and not mounts.is_mounted(slot)
+	var horse_at := hb.global_position
+	_stand(v, v.world.barrow_way_up()["pos"], bp2)
+	await _physics(4)
+	var words := v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position)
+	var not_the_horse := mounts.interact_target(slot).is_empty()
+	v.action_context_interact()
+	await _physics(4)
+	var below := v._in_dungeon
+	for rec: Dictionary in v.world.dungeon_bestiary.occupants:
+		rec.hold_t = 1e9
+	var end := v.world.barrow_end
+	v.world.teleport_player(v.player_actor, end.chest_at + end.facing * 1.2)
+	await _physics(3)
+	v.action_context_interact()
+	await _physics(3)
+	var blade := s.m9_world.item_ledger.list_items(slot).any(func(it: ItemModel) -> bool: return it.display_name == "Fordkeeper")
+	v.world.teleport_player(v.player_actor, end.way_out_at)
+	await _physics(3)
+	v.action_context_interact()
+	await _physics(6)
+	var up := v.player_actor.global_position.distance_to(v.world.barrow_way_up()["pos"])
+	_gate("OQ11b", off_horse and not_the_horse and words == "[@interact] " + String(BarrowEnd.text()["prompts"]["mouth"]) and below and blade and not v._in_dungeon and up < 1.0
+		and hb.global_position.distance_to(horse_at) < 0.5 and mounts.owns_horse(slot),
+		"off the horse, E at the archway goes down, the hero's chest gives his sword, and he comes up at the archway where the horse stands",
+		[off_horse, not_the_horse, words, below, blade, up, hb.global_position.distance_to(horse_at)])
+	if v.valley_gear._exchange != null:
+		(v.valley_gear._exchange as ExchangeWindow).close()
 
 	# ---- OQ12 the card, events, orphans
 	await _frames(2)
