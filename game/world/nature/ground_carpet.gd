@@ -126,7 +126,8 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 
 
 static func _prepare(def: Dictionary, own: Dictionary) -> Dictionary:
-	var out := {"hollows": bool(own.get("hollows", false))}      # its plants keep to the hollows, the crests are bare
+	var out := {"hollows": bool(own.get("hollows", false)),      # its plants keep to the hollows, the crests are bare
+		"wash": own.get("wash", [])}                             # these kinds alone do: drifts along the dry beds, hardly one on the open ground
 	for hab: String in def:
 		var src: Dictionary = own.get(hab, def[hab])
 		if not own.has(hab) and own.has("else") and hab in ["lush", "dry", "verge"]:
@@ -749,7 +750,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if wild else 0.0
 			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade, _nature.stand(sx, sz) if wild else 0.0,
 				_hollow(design, sx, sz) if bool(hb.get("hollows", false)) and is_instance_valid(design) else 1.0,
-				Burial.at(graves, Vector2(sx, sz)) if not graves.is_empty() else Vector2(INF, 0.0)]
+				Burial.at(graves, Vector2(sx, sz)) if not graves.is_empty() else Vector2(INF, 0.0),
+				0.04 + 0.96 * smoothstep(0.30, 0.62, _hollow(design, sx, sz)) if not (hb["wash"] as Array).is_empty() and is_instance_valid(design) else 1.0]
 	# Round houses the geese and the goats keep the grass down, and only what thrives there flowers: a village is where a
 	# view has the most to draw already, and each kind of plant is a draw.
 	var grazed := false
@@ -817,7 +819,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					var lp := PackedFloat32Array()
 					for e: Array in list:
 						var w := VLB._vnoise(x * float(e[2]) * 1.9 + float(e[4]) * 7.3, z * float(e[2]) * 1.9 - float(e[4]) * 3.1, s + 9200 + int(e[4]))
-						lp.append(float(e[1]) * smoothstep(float(e[3]), float(e[3]) + 0.16, w))
+						lp.append(float(e[1]) * smoothstep(float(e[3]), float(e[3]) + 0.16, w) * (float(sub[10]) if (hb2["wash"] as Array).has(e[0]) else 1.0))
 					ps[hab] = lp
 				var lp2: PackedFloat32Array = ps[hab]
 				for q in list.size():
