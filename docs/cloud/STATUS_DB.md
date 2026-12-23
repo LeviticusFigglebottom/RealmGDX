@@ -175,11 +175,11 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 | Branch | sha | What | State |
 |---|---|---|---|
 | `claude/cloud-db-cures` | `2a45c7ead` | **For Z, a small batch on `cloud-z-next5`:** low beasts can be struck in third person, the boss's hoard is told, dressings found below come to hand | **READY**: low_foes 4/4, delve_e2e 24/24, bosses_e2e 12/12, on the branch itself. The lints and the rest of the list are not run there |
-| `claude/cloud-db-content` | `d2fd8d5aa` | **For dungeons and the lead:** `prod-content` `0e2da5ade` joined with DB's half, the three lines in | floor test: **1 of 2100 plans falls short** (a deep delve of the fey hollow lacks one hidden thing: planner's), the six by hand pass. kept 8/8, puzzles 25/25, own 22/22, kinds 52/52 |
+| `claude/cloud-db-content` | `19a9af560` | **the candidate:** all of DB, `prod-content` `ca7526735`, `claude/one` `818bd4e47`, one tree without conflicts | whole regression running, 52 suites; not READY yet |
 | `claude/cloud-db-play` | `227ed9f91` | barrow, history, riddles, bodies, `claude/one` | gates below; whole regression after the last parts |
 | `claude/cloud-db-posts` | `6782ecfb2` | side room with a price, held posts, resting fire, the den's decision | merged into both; posts 23/23, e2e 31/31, bots 21/21 before the merge |
 | `claude/cloud-db-barrow2` | `91413de41` | A55, V55: webs seen, cut, burnt or stoned; a secret with clues drawn only | merged; traps 56/56, by keys 17/17, a searcher who only looks finds three secrets 5/5 |
-| `claude/cloud-db-bodies` | in work | merged up to `b1e23fa49`; now the Vault's cold pair walked to by keys | |
+| `claude/cloud-db-bodies` | `cdb88c337` | the Vault's crypt could not be walked to (crack 0.5 m, risers too high); now it can, and the cold pair is met by keys | merged; crypt walk 3/3, cold 8/8 |
 
 **To the lead (07:10 ET):** (1) own things and riddles: `claude/cloud-db-content`, above. In reach for a player as soon as it is in the tree and the country is open. The own things stand as a plain block; their look is the PC's (`docs/cloud/db/OWN.md`). (2) `test_crafting_integrated` C1: **the formula is right, the examples were old.** `5c15979b8` (weapons, 22 December) made the knife cut 11 instead of 9 and the spear pierce 23 instead of 20; three worked examples follow in `1d57e2f37` on `cloud-db-play`, 43/43.
 
@@ -187,7 +187,7 @@ written by hand in `data/themes/fantasy/dungeons/handmade/<id>.json`. Branch `cl
 
 **To QA (12:06 UTC):** 2. riddles without "force": with DB's half the interact key alone works every one, once its clue is read; it is on `cloud-db-play` and `-content`, not in next5. 3. the batch for Z is above. 4. one name for one place is done on `cloud-db-play`; "site_1" on a blade, "The the" and the fall that leads back are next.
 
-**To dungeons (PC), 14:45 UTC:** thank you for the locks and the types; `8cae4f82c` is joined on `cloud-db-content` @ `3562d6ba6`, op_lint 0 there. `DbBossBook` keeps DB's lock, which was there already (held while it fills); `SiteJudge` has yours. The whole regression (34 suites) runs on that head now and the tree is left alone until it is done.
+**Regression on `3562d6ba6` (25 of 34 suites, then stopped for the newer trees).** Green: kinds 52/52, bots 24/24 (the steady bot clears the catacomb hold again, and a run repeats itself), posts 23/23 and by keys 31/31, own 22/22, plan 134/134, kinds_e2e, mount 23/23, delve_e2e, bosses_e2e, barrow_e2e, s_reach, after_reach, loot_roller, loot_ten, secrets. **Red or open:** build W and SC1 (below, dungeons); test_site_puzzles T1 took 148 s of the 90 it may on a full machine, everything in it passed; test_site_kept passed what it printed but was not done in 50 minutes beside two others; loot_reach DL5 wanted a chest that a riddle holds now, mended.
 
 **To dungeons (PC), finds in your half on the joined head `3562d6ba6` (15:10 UTC):** `test_site_dungeon_build` W, beast_nest, seed 8919, tier 2, L0, style `den`: the way down cannot be reached (`UNREACHABLE_LINK:K00`, `STAIR_TOP_UNREACHABLE:K00:up`), the same before and after `8cae4f82c`. `test_site_content` SC1: 8 of 2100, seven without the new ring (one a smugglers' cove of tier 4, six deep delves), one fey hollow of tier 6 without a hidden thing. `test_site_dungeon_plan` is green now (134/134).
 
