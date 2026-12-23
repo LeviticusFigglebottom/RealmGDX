@@ -1,4 +1,4 @@
-# Result 1223_191357_dungeons (part, 1 to come, 19:22 UTC, by GT8)
+# Result 1223_191357_dungeons (final, 19:28 UTC, by GT8)
 - branch: claude/prod-ladders@b3aa7e76; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | rc | s | SCRIPT ERROR | leak lines |
@@ -9,6 +9,7 @@
 | ladders_plant_bare | 1 | 143 | 0 | 0 |
 | lambda_lint | 0 | 4 | 0 | 0 |
 | op_lint | 0 | 101 | 0 | 0 |
+| test_barrow_keeps_him | 0 | 563 | 0 | 1 |
 | test_valley_site_dungeon_mount | 0 | 204 | 0 | 3 |
 
 **ladder_in_play** (rc=0, 127 s)
@@ -96,6 +97,11 @@ SUMMARY test_site_ladders: 1 passed, 4 failed
 
 **op_lint** (rc=0, 101 s)
 ```
+```
+
+**test_barrow_keeps_him** (rc=0, 563 s)
+```
+SUMMARY: 4/4 PASS, 0 FAIL
 ```
 
 **test_valley_site_dungeon_mount** (rc=0, 204 s)
