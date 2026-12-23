@@ -857,9 +857,9 @@ func step_day(snap: Dictionary, d: int) -> void:
 			if not (String(run.get("state", "")) in ["lead", "active"]):
 				continue
 			_watch(snap, s, run, d)
-			var alone: Dictionary = (line(lid).get("lead", {}) as Dictionary).get("settles", {}) if String(run.get("state", "")) == "lead" else {}
+			var alone: Dictionary = (line(lid).get("lead", {}) as Dictionary).get("settles", {}) if _untouched(run) else {}
 			if not alone.is_empty() and d >= int(run.get("started", d)) + int(alone["days"]):
-				_finish(s, run, String(alone["end"]), d)        # nobody took it up: it came out without the player
+				_finish(s, run, String(alone["end"]), d)        # nobody took it up, or only off the board: it came out without the player
 			if String(run.get("state", "")) == "active":
 				_tick_clock(s, run, d)
 		_offer_lead(snap, s, d)
@@ -1362,11 +1362,16 @@ func board(s: int) -> Array:
 		if nt.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
 			continue
 		var by := int(run.get("started", day)) + int((lead.get("settles", {}) as Dictionary).get("days", 0))
-		if String(run["state"]) == "active":
+		if not _untouched(run):
 			by = int(run.get("clock_due", -1)) if int(run.get("clock_due", -1)) >= 0 else day
 		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"])), "objective": fmt(s, run, String(nt["objective"])),
 			"days": maxi(0, by - day), "taken": String(run["state"]) == "active"})
 	return out
+
+
+## A lead, or a line taken off the board whose first meeting has not been had yet.
+static func _untouched(run: Dictionary) -> bool:
+	return String(run.get("state", "")) == "lead" or (String(run.get("state", "")) == "active" and String(run.get("stage", "")) == String(line(String(run["line"])).get("start", "")))
 
 
 ## The player takes a posted lead off the board: the line is open and its first meeting still to come. False when none waits.

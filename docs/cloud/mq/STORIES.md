@@ -174,7 +174,7 @@ and only where the world is such (`requires: ["guild_town"]`: the realm is a fre
 - `sets`: `[{"id", "good", "args"}]`, one of which this world has (by its seed; `run.set`): the two guilds, the matter, both cases, the
   proof, who was behind it and the good whose price it moves. Every set names the same words. A theme words them by `id`.
 - `lead.notice` `{title, text, objective}`: the lead hangs on the notice board (`StoryEngine.board`), first, and is taken up there.
-- `lead.settles` `{days, end}`: a lead nobody took up ends by itself. `town_talk: true`: the townsfolk speak of it, open and for
+- `lead.settles` `{days, end}`: a lead nobody took up, or only off the board, ends by itself. `town_talk: true`: the townsfolk speak of it, open and for
   `TALK_DAYS` after (`town_facts`, `TownWorld` facts `quarrel*`, pools `world.quarrel.open` / `.settled`).
 - Effects: `price` with a `good` moves that good only (`good_bp`, saved; absent in older saves); `standing` `{deed, by}` is heard by the
   realm (FactionLedger); `expose` `{on}` puts the watch after a villain (VillainRoll). Role rule `trade_master`: the guild master the

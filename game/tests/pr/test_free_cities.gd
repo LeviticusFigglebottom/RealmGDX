@@ -181,10 +181,16 @@ func _alone(v: LivingValley, a: StoryEngine) -> void:
 	b.choose(0, "halls", "no", {})
 	at.call(b, 3)
 	a.drain(0)
+	var t := StoryEngine.new()              # taken off the board and then forgotten: settled all the same
+	t.join(0)
+	at.call(t, 0)
+	var took := t.take_up(0, "halls") and int(t.board(0)[0]["days"]) == 2
+	at.call(t, 2)
+	took = took and String(t.run_of(0, "halls").get("ending", "")) == "alone"
 	var c := StoryEngine.new()
 	c.load_shared_dict(JSON.parse_string(JSON.stringify(a.save_shared_dict())))
 	c.from_dict(0, JSON.parse_string(JSON.stringify(a.to_dict(0))))
-	u.check(first == "lead" and String(run.get("state", "")) == "done" and String(run.get("ending", "")) == "alone" and ValleySurfaces.BASE_PRICES.has(StringName(String(a.good_bp.keys()[0]))) and c.digest() == a.digest()
+	u.check(took and first == "lead" and String(run.get("state", "")) == "done" and String(run.get("ending", "")) == "alone" and ValleySurfaces.BASE_PRICES.has(StringName(String(a.good_bp.keys()[0]))) and c.digest() == a.digest()
 		and String(b.run_of(0, "halls").get("state", "")) == "refused" and b.board(0).is_empty() and String(a.town_facts().get("quarrel_end", "")) == "alone",
 		"FC08 left alone it is settled without him; refused it is over; kept in a save", [first, run.get("ending", ""), a.good_bp, b.run_of(0, "halls").get("state", "")])
 	# sixty worlds: each of the three quarrels is met, and a broker with proof is believed about as often as the card says

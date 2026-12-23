@@ -166,12 +166,7 @@
           "hint": "The council will settle it without you.",
           "next": "end:refused"
         }
-      ],
-      "clock": {
-        "days": 2,
-        "next": "h8",
-        "text": "The day of the hearing has come. You have heard neither side."
-      }
+      ]
     },
     "h2": {
       "act": 1,
