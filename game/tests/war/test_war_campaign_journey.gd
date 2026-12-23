@@ -224,7 +224,7 @@ func _flagon(choice: String) -> bool:
 		return slept
 	if not rq.card_open() or not rq.choice_ids().has(choice):
 		if not rq.card_open():
-			print("  the inn did not ask: player %s, door %s, open: %s, battle %s" % [str(v.player_actor.global_position), str(door), _open_things(), str(ValleyBattle.of(v).is_active())])
+			print("  the inn did not ask: player %s, door %s, open: %s, battle %s" % [str(v.player_actor.global_position), str(FlagonDoor.of(v).entry()["door"]), _open_things(), str(ValleyBattle.of(v).is_active())])
 		await _close_cards()
 		return false
 	rq._card.choice_selected.emit(choice)
